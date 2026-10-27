@@ -1,7 +1,5 @@
 # CLAUDE.md
 
-The development rules for this repo are the `claude/*.md` sections and the `skills/` folder in `lioneil/agent-kit`. A local machine loads them from the agent-kit install in `~/.claude`. A cloud session has no install: attach `lioneil/agent-kit`, clone it, read every `claude/*.md` file before starting work, and read a skill's `SKILL.md` before using it. The `tracker` CLI is `tools/tracker/tracker.py` in that repo; run it as `python3 <clone>/tools/tracker/tracker.py`.
-
 ## Branches
 
 Name a feature branch `feature/{subject}` and a bug-fix branch `bugfix/{subject}`.
