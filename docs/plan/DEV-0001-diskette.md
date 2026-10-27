@@ -297,7 +297,7 @@ class Tickets extends Command
 - Produces: MCP tool `ticket_search` with an optional string argument `status`, returning the matching rows as JSON text
 - Produces: local MCP server `diskette`, started with `php artisan mcp:start diskette`
 
-- [ ] **Step 1: Install the package and publish the routes file**
+- [x] **Step 1: Install the package and publish the routes file**
 
 ```bash
 cd /storage/development/lioneil/diskette
@@ -305,7 +305,7 @@ composer require laravel/mcp
 php artisan vendor:publish --tag=ai-routes
 ```
 
-- [ ] **Step 2: Write the failing test** in `tests/Feature/TicketSearchToolTest.php`
+- [x] **Step 2: Write the failing test** in `tests/Feature/TicketSearchToolTest.php`
 
 ```php
 <?php
@@ -339,8 +339,8 @@ test('ticket_search returns the tickets in the requested column', function () {
 
 If `assertDontSee` does not exist in the installed `laravel/mcp` version, drop that line; `assertSee('Cache the config')` alone still proves the filtered call returns the `todo` ticket.
 
-- [ ] **Step 3: Run it, watch it fail:** `./vendor/bin/pest tests/Feature/TicketSearchToolTest.php` FAILS with `Class "App\Mcp\Servers\DisketteServer" not found`.
-- [ ] **Step 4: Minimal implementation**
+- [x] **Step 3: Run it, watch it fail:** `./vendor/bin/pest tests/Feature/TicketSearchToolTest.php` FAILS with `Class "App\Mcp\Servers\DisketteServer" not found`.
+- [x] **Step 4: Minimal implementation**
 
 `app/Mcp/Tools/TicketSearchTool.php`:
 
@@ -419,8 +419,8 @@ use Laravel\Mcp\Facades\Mcp;
 Mcp::local('diskette', DisketteServer::class);
 ```
 
-- [ ] **Step 5: Run it, watch it pass:** `./vendor/bin/pest` PASSES (the example tests, `TicketsCommandTest` and `TicketSearchToolTest`).
-- [ ] **Step 6: Commit:** `git add -A && git commit -m "feat: expose ticket_search over a local MCP server"`.
+- [x] **Step 5: Run it, watch it pass:** `./vendor/bin/pest` PASSES (the example tests, `TicketsCommandTest` and `TicketSearchToolTest`).
+- [x] **Step 6: Commit:** `git add -A && git commit -m "feat: expose ticket_search over a local MCP server"`.
 
 ### Task 4: Linux static binary
 
