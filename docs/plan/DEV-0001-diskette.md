@@ -1010,8 +1010,8 @@ Storage, index, lock and `doctor`; ticket CRUD, comments and links; the sprint a
 
 ### Task 7: Design, plan and build DEV-0002
 
-- [ ] **Step 1:** `tracker move DEV-0002 in-progress`, then run the brainstorming skill on DEV-0002 in `/storage/development/lioneil/diskette`, starting from the On-disk model, Concurrency, Interfaces and Errors sections of `/storage/development/lioneil/diskette/docs/specs/DEV-0001-diskette.md` and its Code layout, and from `/storage/development/lioneil/diskette/docs/wiki/go-static-binary-spike.md`. Decide how the `yaml.v3` frontmatter parser handles unquoted titles containing `: `, which are not valid YAML but occur in existing tickets.
-- [ ] **Step 2:** Write `docs/specs/DEV-0002-core.md` and `docs/plan/DEV-0002-core.md` (planning skill), then build with the delegating skill. That plan starts by deleting the Laravel app and its spike build files and moving `go/` into the spec's code layout.
+- [x] **Step 1:** `tracker move DEV-0002 in-progress`, then run the brainstorming skill on DEV-0002 in `/storage/development/lioneil/diskette`, starting from the On-disk model, Concurrency, Interfaces and Errors sections of `/storage/development/lioneil/diskette/docs/specs/DEV-0001-diskette.md` and its Code layout, and from `/storage/development/lioneil/diskette/docs/wiki/go-static-binary-spike.md`. Decide how the `yaml.v3` frontmatter parser handles unquoted titles containing `: `, which are not valid YAML but occur in existing tickets.
+- [x] **Step 2:** Split DEV-0002 into DEV-0008 (foundation), DEV-0009 (content and roster), DEV-0010 (sprints) and DEV-0011 (health and import). Each gets its own spec under `docs/specs/` and plan under `docs/plan/`, built in that order with the delegating skill. DEV-0008 starts by deleting the Laravel app and its spike build files and replacing `go/` with the spec's code layout.
 - [ ] **Step 3:** Import this repo with `diskette import`, then `diskette check` exits 0. From here on this repo is tracked with `diskette` in place of `tracker`.
 
 ### Testing
