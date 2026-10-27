@@ -26,19 +26,10 @@ for sub in ("framework/cache/data", "framework/views", "logs"):
 env = dict(os.environ, DISKETTE_CWD=repo, DISKETTE_STORAGE_PATH=storage)
 
 
-def run(*args, stdin=None, timeout=300, linger=0):
+def run(*args, stdin=None, timeout=300):
     started = time.perf_counter()
     try:
-        if linger:
-            # The Go MCP server drops in-flight requests when stdin reaches EOF, so keep it open until they are answered.
-            proc = subprocess.Popen([binary, *args], cwd=repo, env=env, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
-            proc.stdin.write(stdin)
-            proc.stdin.flush()
-            time.sleep(linger)
-            stdout, stderr = proc.communicate(timeout=timeout)
-            done = subprocess.CompletedProcess(proc.args, proc.returncode, stdout, stderr)
-        else:
-            done = subprocess.run([binary, *args], cwd=repo, env=env, input=stdin, capture_output=True, text=True, timeout=timeout)
+        done = subprocess.run([binary, *args], cwd=repo, env=env, input=stdin, capture_output=True, text=True, timeout=timeout)
         out = done.stdout
         if done.returncode != 0:
             print(f"{' '.join(args)} exited {done.returncode}: {done.stderr[-500:]}", file=sys.stderr)
@@ -71,5 +62,26 @@ messages = [
     {"jsonrpc": "2.0", "method": "notifications/initialized"},
     {"jsonrpc": "2.0", "id": 2, "method": "tools/call", "params": {"name": "ticket_search", "arguments": {}}},
 ]
-mcp, _ = run(*mcp_args, stdin="".join(json.dumps(m) + "\n" for m in messages), timeout=20, linger=1 if go else 0)
+
+
+def converse(messages):
+    # Wait for each response before the next message, as an MCP client does: the Go server drops requests still in flight when stdin closes.
+    proc = subprocess.Popen([binary, *mcp_args], cwd=repo, env=env, stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True)
+    out = ""
+    for message in messages:
+        proc.stdin.write(json.dumps(message) + "\n")
+        proc.stdin.flush()
+        if "id" in message:
+            out += proc.stdout.readline()
+    proc.stdin.close()
+    proc.wait(timeout=20)
+    return out
+
+
+if go:
+    mcp = converse(messages)
+else:
+    mcp, _ = run(*mcp_args, stdin="".join(json.dumps(m) + "\n" for m in messages), timeout=20)
 print(f"mcp_tool_call_ok {'Cache the config' in mcp}")
+if "Cache the config" not in mcp:
+    print(f"mcp output: {mcp[-500:]}", file=sys.stderr)
