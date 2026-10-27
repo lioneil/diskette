@@ -1,5 +1,7 @@
 # FrankenPHP static binary spike
 
+Superseded: this build passed the gate, but the same spike in Go was about ten times smaller and faster, so Diskette is written in Go. See the [Go static binary spike](go-static-binary-spike.md). The consequences listed below applied to the Laravel stack only.
+
 Measured on 2026-10-27 with `scripts/spike-measure.py`, in the `spike-static-build` workflow ([run 40574762869](https://github.com/lioneil/diskette/actions/runs/40574762869)) on GitHub-hosted `ubuntu-latest` and `macos-14` runners. The binary is Laravel 13 plus `laravel/mcp`, embedded with FrankenPHP's static builder.
 
 | Measure | Linux x86_64 | macOS arm64 |

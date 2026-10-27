@@ -4,21 +4,23 @@
 
 **Code:** DEV-0001 · **Date:** 2026-10-27
 
-**Goal:** Prove the Laravel plus FrankenPHP single-binary stack with a spike, then build Diskette through six child tickets, each with its own spec and plan.
+**Goal:** Prove a single-binary stack with a spike, then build Diskette through six child tickets, each with its own spec and plan. The spike measured Laravel on FrankenPHP (Tasks 1 to 6) and then Go (Task 6b); Diskette is written in Go.
 
 **Architecture:** This is the umbrella plan for the spec at `/storage/development/lioneil/diskette/docs/specs/DEV-0001-diskette.md`. Phase 1 is the spike, planned here step by step: a Laravel app with one artisan command that lists tickets into SQLite and one MCP tool, embedded into a FrankenPHP static binary and measured. Phases 2 to 7 each take one child ticket (DEV-0002 to DEV-0007) through the brainstorming, planning, delegating and verification skills; their step-level plans are written when each ticket is picked up.
 
-**Tech stack:** PHP 8.5 (local CLI), Laravel 13, Pest, `laravel/mcp`, FrankenPHP static builder (`dunglas/frankenphp:static-builder-gnu`), Docker 29 with buildx, Python 3 for the measurement script, GitHub Actions `macos-14` for the macOS build.
+**Tech stack, Phase 2 onwards:** Go 1.26, `modernc.org/sqlite`, `modelcontextprotocol/go-sdk`, `cobra`, `go test` with `testscript`, Vue 3 with Vite, GoReleaser. See the spec's Stack and Code layout.
+
+**Tech stack, Phase 1 spike:** PHP 8.5 (local CLI), Laravel 13, Pest, `laravel/mcp`, FrankenPHP static builder (`dunglas/frankenphp:static-builder-gnu`), Docker 29 with buildx, Python 3 for the measurement script, GitHub Actions `macos-14` for the macOS build.
 
 ## Global constraints
 
 - Repo: `/storage/development/lioneil/diskette`, branch `main`. Commits use the repo-local identity John Lioneil Dionisio <john.dionisio1@gmail.com> (already set with `git config --local`).
 - Commit messages are a Conventional Commits subject line only, with no trailer of any kind (no `Co-Authored-By`, no `Generated with`, no session URL).
 - Source files, test names and commit messages that touch source never mention ticket codes, phases, tasks, acceptance criteria, specs or plans. Commits whose diff is only `docs/` may name the ticket code.
-- Tests are Pest, happy paths plus a test only where it guards a real invariant. Tests use real temp directories and real SQLite; the filesystem is never mocked.
+- Tests are `go test` (Pest for the PHP spike), happy paths plus a test only where it guards a real invariant. Tests use real temp directories and real SQLite; the filesystem is never mocked.
 - Markdown is never hard-wrapped: one paragraph, bullet or table cell per line.
 - Until DEV-0002 ships `diskette import`, this repo is tracked with agent-kit's installed `tracker` CLI (`tracker move`, and `tracker build` before every commit).
-- Spike code is in `app/Spike/` and is replaced by DEV-0002's domain layer; DEV-0002 deletes `app/Spike/` once its own commands cover the same behaviour.
+- Spike code is the Laravel app (`app/`, `bootstrap/`, `config/`, `routes/`, `tests/` and the rest of the skeleton, plus `static-build.Dockerfile` and `spike-static-build.yml`) and the Go spike in `go/`. DEV-0002 deletes the Laravel app, moves the Go code into the spec's code layout, and replaces the spike code with its domain layer.
 
 ## Code grounding
 
@@ -1008,8 +1010,8 @@ Storage, index, lock and `doctor`; ticket CRUD, comments and links; the sprint a
 
 ### Task 7: Design, plan and build DEV-0002
 
-- [ ] **Step 1:** `tracker move DEV-0002 in-progress`, then run the brainstorming skill on DEV-0002 in `/storage/development/lioneil/diskette`, starting from the On-disk model, Concurrency, Interfaces and Errors sections of `/storage/development/lioneil/diskette/docs/specs/DEV-0001-diskette.md` and from `/storage/development/lioneil/diskette/docs/wiki/frankenphp-static-binary-spike.md`. Decide the frontmatter parser so unquoted titles containing `: ` keep parsing.
-- [ ] **Step 2:** Write `docs/specs/DEV-0002-core.md` and `docs/plan/DEV-0002-core.md` (planning skill), then build with the delegating skill. That plan deletes `app/Spike/`, `app/Console/Commands/Tickets.php` and `app/Mcp/Tools/TicketSearchTool.php` once the core commands replace them.
+- [ ] **Step 1:** `tracker move DEV-0002 in-progress`, then run the brainstorming skill on DEV-0002 in `/storage/development/lioneil/diskette`, starting from the On-disk model, Concurrency, Interfaces and Errors sections of `/storage/development/lioneil/diskette/docs/specs/DEV-0001-diskette.md` and its Code layout, and from `/storage/development/lioneil/diskette/docs/wiki/go-static-binary-spike.md`. Decide how the `yaml.v3` frontmatter parser handles unquoted titles containing `: `, which are not valid YAML but occur in existing tickets.
+- [ ] **Step 2:** Write `docs/specs/DEV-0002-core.md` and `docs/plan/DEV-0002-core.md` (planning skill), then build with the delegating skill. That plan starts by deleting the Laravel app and its spike build files and moving `go/` into the spec's code layout.
 - [ ] **Step 3:** Import this repo with `diskette import`, then `diskette check` exits 0. From here on this repo is tracked with `diskette` in place of `tracker`.
 
 ### Testing
@@ -1045,7 +1047,7 @@ N/A: DEV-0003's plan carries the procedure, run from a real Claude Code session 
 
 ## Phase 4: Web board (DEV-0004)
 
-The Vue 3 SPA from `/home/lioneil/Code/lioneil/agent-kit/tools/docs/` ported onto Laravel's JSON API, with kanban, backlog, sprint planning, burndown, velocity, epic views, browser CRUD and settings.
+The Vue 3 SPA from `/home/lioneil/Code/lioneil/agent-kit/tools/docs/` ported onto the Go server's JSON API and embedded in the binary, with kanban, backlog, sprint planning, burndown, velocity, epic views, browser CRUD and settings.
 
 ### Task 9: Design, plan and build DEV-0004
 
@@ -1089,14 +1091,14 @@ Release builds for Linux, macOS and Windows, an install script, self-update with
 
 ### Task 11: Design, plan and build DEV-0006
 
-- [ ] **Step 1:** `diskette move DEV-0006 in-progress`; run the brainstorming skill on DEV-0006, reading the consequences section of `/storage/development/lioneil/diskette/docs/wiki/frankenphp-static-binary-spike.md` and agent-kit's `/home/lioneil/Code/lioneil/agent-kit/install.sh`, `/home/lioneil/Code/lioneil/agent-kit/setup.sh`, `/home/lioneil/Code/lioneil/agent-kit/hooks/ota-update.py` and `/home/lioneil/Code/lioneil/agent-kit/skills/track/SKILL.md`.
+- [ ] **Step 1:** `diskette move DEV-0006 in-progress`; run the brainstorming skill on DEV-0006, reading `/storage/development/lioneil/diskette/docs/wiki/go-static-binary-spike.md` and agent-kit's `/home/lioneil/Code/lioneil/agent-kit/install.sh`, `/home/lioneil/Code/lioneil/agent-kit/setup.sh`, `/home/lioneil/Code/lioneil/agent-kit/hooks/ota-update.py` and `/home/lioneil/Code/lioneil/agent-kit/skills/track/SKILL.md`.
 - [ ] **Step 2:** Write `docs/specs/DEV-0006-distribution.md` and `docs/plan/DEV-0006-distribution.md`; build with the delegating skill. The agent-kit changes are committed in the agent-kit repo with that repo's git identity.
 
 ### Testing
 
 - [ ] **Unit** · Defined in DEV-0006's plan.
 - [ ] **Feature** · Defined in DEV-0006's plan, including the CI smoke job per platform.
-- [ ] **Verification** · Spec VP-7 (binaries run without PHP) and VP-8 (agent-kit cutover).
+- [ ] **Verification** · Spec VP-7 (binaries run with no runtime installed) and VP-8 (agent-kit cutover).
 
 ##### Manual *(covers VP-7, VP-8)*
 N/A: DEV-0006's plan carries the install and cutover procedure.
@@ -1105,7 +1107,7 @@ N/A: DEV-0006's plan carries the install and cutover procedure.
 
 ## Phase 7: AI chat with your own key (DEV-0007)
 
-A chat panel that calls the MCP tool set through Prism, with keys in the per-user SQLite.
+A chat panel that calls the MCP tool set through the Anthropic and OpenAI Go SDKs, with keys in the per-user SQLite.
 
 ### Task 12: Design, plan and build DEV-0007
 

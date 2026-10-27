@@ -1,5 +1,7 @@
 # Go static binary spike
 
+Decision (2026-10-27): Diskette is written in Go. The spec's Stack and Code layout sections describe the result.
+
 The same spike as the [FrankenPHP static binary spike](frankenphp-static-binary-spike.md), written in Go: `diskette list` scans `docs/dev`, writes the SQLite index and prints the table, and `diskette mcp` answers `ticket_search` over stdio. SQLite is `modernc.org/sqlite` (pure Go, so no C compiler is needed and every platform cross-compiles), and MCP is the official `modelcontextprotocol/go-sdk`. Each binary is built with `CGO_ENABLED=0 go build -trimpath -ldflags "-s -w"`.
 
 Measured on 2026-10-27 with `scripts/spike-measure.py --go`, in the `spike-go-build` workflow ([run 40599019724](https://github.com/lioneil/diskette/actions/runs/40599019724)) on GitHub-hosted runners.

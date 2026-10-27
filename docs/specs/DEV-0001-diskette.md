@@ -18,7 +18,7 @@ The name comes from the idea that a diskette holds one project: each ticket fold
 | Topic | Decision |
 |---|---|
 | Name | Diskette. CLI binary `diskette`, alias `dsk`. |
-| Stack | Full Laravel app (Laravel Zero has no HTTP layer, and the board, chat and MCP over HTTP need one), packaged with FrankenPHP's static binary build. MCP through `laravel/mcp`; BYOK chat through Prism. The front end is the Vue 3 SPA from agent-kit's docs viewer, served by Laravel against a JSON API. |
+| Stack | Go, built with `CGO_ENABLED=0` into one static binary per platform. SQLite through `modernc.org/sqlite` (pure Go, with FTS5), MCP through the official `modelcontextprotocol/go-sdk`, the CLI through `cobra`, HTTP through the standard library's `net/http`. BYOK chat through `anthropic-sdk-go` and `openai-go`. The front end is the Vue 3 SPA from agent-kit's docs viewer, built with Vite and embedded with `go:embed`, against a JSON API. The spike measured Go against Laravel on FrankenPHP; see [the Go spike](../wiki/go-static-binary-spike.md). |
 | Source of truth | Markdown files in git hold everything a teammate needs: tickets, status, sprints, the roster, the code counter. SQLite is a gitignored index plus local state, and `diskette reindex` rebuilds the index from the files. |
 | Team model | A small team collaborating over git. A committed roster lists every person and agent that can be named on a ticket. No accounts and no server auth. |
 | Status | The status folder is the status: `docs/dev/<column>/DEV-0001/`. A move renames the ticket folder. |
@@ -29,19 +29,39 @@ The name comes from the idea that a diskette holds one project: each ticket fold
 
 ## Architecture
 
-One Laravel app with a domain layer (tickets, comments, links, sprints, roster, workflow, wiki) and three interfaces that call the same domain services. Only the domain layer reads or writes files. AI chat calls the MCP tool set through Prism tool calls, so the chat can do exactly what an agent can.
+One Go program with a domain layer (tickets, comments, links, sprints, roster, workflow, wiki) and three interfaces that call the same domain services. Only the domain layer reads or writes files. AI chat passes the MCP tool set to the model as tool definitions and runs each tool call in-process, so the chat can do exactly what an agent can.
 
 ```mermaid
 flowchart LR
-  cli["CLI (artisan commands)"] --> svc["Domain services"]
+  cli["CLI (cobra commands)"] --> svc["Domain services"]
   http["HTTP JSON API + Vue SPA"] --> svc
   mcp["MCP server (stdio and HTTP)"] --> svc
-  chat["BYOK chat (Prism)"] --> mcp
+  chat["BYOK chat (Anthropic and OpenAI SDKs)"] --> mcp
   svc --> lock["flock on .diskette/lock"]
   svc --> store["TicketStore: markdown files"]
   svc --> index["Index: state.sqlite"]
   svc --> events["Events: notifications and hooks"]
 ```
+
+**Code layout**
+
+```
+cmd/diskette/      main: wires the CLI
+internal/
+  domain/          tickets, comments, links, sprints, roster, workflow, wiki services
+  store/           markdown and frontmatter, atomic writes, content hashes
+  index/           state.sqlite: embedded migrations, FTS5, mtime rescan
+  lock/            the repo-wide file lock (gofrs/flock, Windows included)
+  api/             the JSON shapes shared by CLI --json, MCP and HTTP
+  cli/             cobra commands and table output
+  mcpserver/       MCP tools and resources over stdio and streamable HTTP
+  httpserver/      /api, the embedded SPA, Host/Origin checks, bearer token
+  chat/            BYOK providers and the tool-call loop
+  events/          notifiers and hooks
+web/               Vue 3 + Vite SPA, built before `go build` and embedded
+```
+
+Frontmatter is read and written with the `yaml.v3` node API, so an edit keeps the user's field order and comments. Wiki history and diffs come from the local `git` binary. Releases are built by GoReleaser for Linux, macOS and Windows on amd64 and arm64.
 
 A mutation takes the lock, validates (roster handles, allowed columns, reserved names, the expected hash), writes atomically, updates the index, then fires events. A read answers from the index after a cheap mtime scan of the status folders re-parses any file changed outside Diskette, so edits made in an editor appear without a file watcher.
 
@@ -49,7 +69,7 @@ A mutation takes the lock, validates (roster handles, allowed columns, reserved 
 
 Each sub-project gets its own spec, plan and build cycle. Sub-project specs are written in this repo; once core can import a `tracker` layout, Diskette tracks itself.
 
-0. **Spike (about a day).** A FrankenPHP static binary containing SQLite, one artisan command and one MCP tool, built on Linux and macOS. Record binary size and CLI cold start. A binary over 150 MB, or a median start over 300 ms for a ticket listing after the first run, reopens the stack decision. The first run unpacks the embedded app once per binary version and is recorded separately.
+0. **Spike (done).** A ticket listing into SQLite and one MCP tool, built as a single binary and measured against a gate of 150 MB and a 300 ms median listing start. Laravel on FrankenPHP passed at 124 to 144 MB and 156 to 210 ms ([results](../wiki/frankenphp-static-binary-spike.md)). The same spike in Go measured about 12 MB and single-digit milliseconds on Linux and macOS, and built on Windows too ([results](../wiki/go-static-binary-spike.md)), so Diskette is written in Go.
 1. **Core.** Storage, index, lock, `doctor`; ticket CRUD, comments and links; sprint and roster domain; CLI parity with `tracker`; the importer.
 2. **MCP server.**
 3. **Web board.** Kanban, backlog, sprint planning, burndown, velocity, epic views, CRUD in the browser, the settings screen.
@@ -154,7 +174,7 @@ Both run in WAL mode with a busy timeout, so the web server and CLI processes sh
 
 ## Interfaces
 
-The CLI with `--json`, the MCP tools and the HTTP API return identical JSON shapes, built from one set of Laravel API resources.
+The CLI with `--json`, the MCP tools and the HTTP API return identical JSON shapes, built from one set of Go structs in `internal/api`.
 
 **CLI**
 
@@ -194,7 +214,7 @@ A file that fails to parse, or a code found in two folders, flags that ticket an
 
 ## Testing
 
-Pest, happy paths plus a test only where it guards a real invariant. Domain tests run against a real temp directory and real SQLite; the filesystem is never mocked. One contract test asserts that the CLI `--json`, MCP and HTTP return identical shapes for the same operation. One concurrency test runs parallel processes minting codes and asserts every code is unique. One importer test imports a fixture copy of a `tracker` layout and asserts the resulting board. CI builds the binary per platform and runs `init`, `new`, `move` and `list` with it. The web board sub-project defines its own browser tests.
+`go test`, happy paths plus a test only where it guards a real invariant. CLI end-to-end tests are `testscript` scripts run against the built binary. Domain tests run against a real temp directory and real SQLite; the filesystem is never mocked. One contract test asserts that the CLI `--json`, MCP and HTTP return identical shapes for the same operation. One concurrency test runs parallel processes minting codes and asserts every code is unique. One importer test imports a fixture copy of a `tracker` layout and asserts the resulting board. CI builds the binary per platform and runs `init`, `new`, `move` and `list` with it. The web board sub-project defines its own Vitest and Playwright tests.
 
 ## Out of scope
 
@@ -212,7 +232,7 @@ Pest, happy paths plus a test only where it guards a real invariant. Domain test
 4. An agent using `diskette mcp --as claude` can create, update, comment on and move a ticket with `claude` recorded as reporter or author, and a stale `expected_hash` is refused with a conflict.
 5. Every ticket and sprint operation is available in the browser through `diskette serve`, and the wiki supports `[[links]]`, editing, history, backlinks and search.
 6. With a saved BYOK key, the chat files a ticket through the MCP tool set.
-7. Each release is a single binary per platform (Linux, macOS, Windows) that runs without PHP installed.
+7. Each release is a single binary per platform (Linux, macOS, Windows) that runs with no runtime or library installed.
 8. Two processes minting tickets at the same moment never produce the same code.
 9. agent-kit no longer ships `tracker.py`, and its `track` skill uses Diskette's commands.
 
@@ -250,7 +270,7 @@ Pest, happy paths plus a test only where it guards a real invariant. Domain test
 
 **VP-7: Binary distribution (AC 7)**
 - Preconditions: release artifacts built in CI for Linux, macOS and Windows.
-- Expectations: each binary runs on a machine with no PHP installed.
+- Expectations: each binary runs on a machine with no Go, PHP or other runtime installed.
 - Verified when: the CI smoke job runs `init`, `new`, `move` and `list` with each binary and exits 0.
 
 **VP-8: agent-kit cutover (AC 9)**
