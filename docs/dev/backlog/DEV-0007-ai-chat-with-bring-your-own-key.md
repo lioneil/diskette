@@ -5,4 +5,4 @@ priority: Low
 size: M
 ---
 
-Child of DEV-0001 (spec: docs/specs/DEV-0001-diskette.md). A chat panel in the web board that calls the MCP tool set through Prism with a key from the per-user SQLite, supporting Anthropic, OpenAI, Gemini and Ollama, with chat history in state.sqlite. Done when the spec's VP-6 passes.
+Child of DEV-0001 (spec: docs/specs/DEV-0001-diskette.md). A chat panel in the web board that calls the MCP tool set through the Anthropic and OpenAI Go SDKs with a key from the per-user SQLite, supporting Anthropic, OpenAI, Gemini and Ollama, with chat history in state.sqlite. Done when the spec's VP-6 passes.

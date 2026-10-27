@@ -5,7 +5,7 @@ priority: High
 size: L
 ---
 
-Separate the `tracker` CLI from agent-kit (`/home/lioneil/Code/lioneil/agent-kit`, `tools/tracker/tracker.py`) into Diskette, a standalone Laravel app shipped as one binary, with Jira-like sprints, kanban and ticket CRUD, an MCP server, a GitHub-style wiki and BYOK AI chat. Spec: [DEV-0001 spec](../../specs/DEV-0001-diskette.md).
+Separate the `tracker` CLI from agent-kit (`/home/lioneil/Code/lioneil/agent-kit`, `tools/tracker/tracker.py`) into Diskette, a standalone Go program shipped as one binary, with Jira-like sprints, kanban and ticket CRUD, an MCP server, a GitHub-style wiki and BYOK AI chat. Spec: [DEV-0001 spec](../../specs/DEV-0001-diskette.md).
 
 ### Need / Pain / Gain
 
@@ -27,7 +27,7 @@ As a developer working with AI agents in a git repo, I want a file-based tracker
 4. [ ] **Given** `diskette mcp --as claude` is registered with an agent, **when** the agent creates, updates, comments on and moves a ticket, **then** the files show `claude` as reporter or author, and a stale `expected_hash` is refused with a conflict.
 5. [ ] **Given** `diskette serve`, **when** the user opens the board, **then** they can do every ticket and sprint operation in the browser, and browse and edit the wiki with `[[links]]`, history and search.
 6. [ ] **Given** a saved BYOK key, **when** the user asks the chat to file a bug, **then** the ticket is created through the same tools MCP exposes.
-7. [ ] The release is a single binary per platform (Linux, macOS, Windows) that runs without PHP installed.
+7. [ ] The release is a single binary per platform (Linux, macOS, Windows) that runs with no runtime or library installed.
 8. [ ] Two processes minting tickets at the same moment never produce the same code.
 9. [ ] agent-kit no longer ships `tracker.py`, and its `track` skill uses Diskette's commands.
 
@@ -42,4 +42,4 @@ As a developer working with AI agents in a git repo, I want a file-based tracker
 ### Additional Information
 
 - Related: agent-kit backlog items absorbed here: sprint system, in-GUI ticket CRUD, desktop packaging, settings modal, notification settings, Obsidian-style wiki links, wiki related-files panel, splitting `tracker.py`.
-- Open questions: none. The spike (FrankenPHP static binary size and cold start) can reopen the stack choice.
+- Open questions: none. The spike settled the stack: Go, measured against Laravel on FrankenPHP ([Go spike](../../wiki/go-static-binary-spike.md)).
