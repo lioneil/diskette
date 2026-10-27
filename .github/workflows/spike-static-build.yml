@@ -3,6 +3,28 @@ name: spike-static-build
 on: workflow_dispatch
 
 jobs:
+  linux:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build the static binary
+        env:
+          COMPOSER_AUTH: '{"github-oauth":{"github.com":"${{ github.token }}"}}'
+        run: |
+          docker build --secret id=composer_auth,env=COMPOSER_AUTH -t diskette-static -f static-build.Dockerfile .
+          mkdir -p dist
+          docker cp "$(docker create --name diskette-static-tmp diskette-static)":/go/src/app/dist/frankenphp-linux-x86_64 dist/diskette-linux-x86_64
+          docker rm diskette-static-tmp
+
+      - name: Measure
+        run: python3 scripts/spike-measure.py dist/diskette-linux-x86_64
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: diskette-linux-x86_64
+          path: dist/diskette-linux-x86_64
+
   macos:
     runs-on: macos-14
     steps:

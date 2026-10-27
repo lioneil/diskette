@@ -3,7 +3,7 @@ FROM --platform=linux/amd64 dunglas/frankenphp:static-builder-gnu
 WORKDIR /go/src/app/dist/app
 COPY . .
 
-RUN rm -rf tests/ docs/ \
+RUN --mount=type=secret,id=composer_auth,env=COMPOSER_AUTH rm -rf tests/ docs/ \
  && cp .env.example .env \
  && sed -i 's/^APP_ENV=.*/APP_ENV=production/; s/^APP_DEBUG=.*/APP_DEBUG=false/; s/^CACHE_STORE=.*/CACHE_STORE=array/; s/^SESSION_DRIVER=.*/SESSION_DRIVER=array/; s/^LOG_CHANNEL=.*/LOG_CHANNEL=stderr/' .env \
  && composer install --ignore-platform-reqs --no-dev -a \
