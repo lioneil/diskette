@@ -64,7 +64,7 @@ The repo stops being a Laravel app and becomes a Go module with the error and JS
 - Produces: `api.Ticket`, `api.Error`, `api.ErrorEnvelope`.
 - Produces: `cli.Execute(args []string, stdin io.Reader, stdout, stderr io.Writer) int`.
 
-- [ ] **Step 1: Remove the Laravel app and the spike build**
+- [x] **Step 1: Remove the Laravel app and the spike build**
 
 ```bash
 cd /home/user/diskette
@@ -72,7 +72,7 @@ git rm -r -q app artisan bootstrap composer.json composer.lock config database p
 rm -rf vendor node_modules .env dist
 ```
 
-- [ ] **Step 2: Rewrite the repo dotfiles.** `.gitignore`:
+- [x] **Step 2: Rewrite the repo dotfiles.** `.gitignore`:
 
 ```
 .DS_Store
@@ -116,7 +116,7 @@ trim_trailing_whitespace = false
 indent_size = 2
 ```
 
-- [ ] **Step 3: Start the module**
+- [x] **Step 3: Start the module**
 
 ```bash
 cd /home/user/diskette
@@ -125,7 +125,7 @@ go mod edit -go=1.26.0
 go get github.com/spf13/cobra@latest
 ```
 
-- [ ] **Step 4: Write the failing test** in `internal/fail/fail_test.go`
+- [x] **Step 4: Write the failing test** in `internal/fail/fail_test.go`
 
 ```go
 package fail
@@ -161,8 +161,8 @@ func TestSuggestNearest(t *testing.T) {
 }
 ```
 
-- [ ] **Step 5: Run it, watch it fail:** `go test ./internal/fail/` FAILS to compile with `undefined: Kind`.
-- [ ] **Step 6: Write `internal/fail/fail.go`**
+- [x] **Step 5: Run it, watch it fail:** `go test ./internal/fail/` FAILS to compile with `undefined: Kind`.
+- [x] **Step 6: Write `internal/fail/fail.go`**
 
 ```go
 // Package fail carries the error kinds that every interface maps to exit codes.
@@ -256,8 +256,8 @@ func distance(a, b string) int {
 }
 ```
 
-- [ ] **Step 7: Run it, watch it pass:** `go test ./internal/fail/` PASSES.
-- [ ] **Step 8: Write `internal/api/api.go`**
+- [x] **Step 7: Run it, watch it pass:** `go test ./internal/fail/` PASSES.
+- [x] **Step 8: Write `internal/api/api.go`**
 
 ```go
 // Package api holds the JSON shapes the CLI, the MCP server and the HTTP API all return.
@@ -296,7 +296,7 @@ type ErrorEnvelope struct {
 }
 ```
 
-- [ ] **Step 9: Write `internal/cli/root.go`** (later tasks add commands to `root.AddCommand`)
+- [x] **Step 9: Write `internal/cli/root.go`** (later tasks add commands to `root.AddCommand`)
 
 ```go
 // Package cli is the diskette command line.
@@ -379,7 +379,7 @@ func args(n int, usage string) cobra.PositionalArgs {
 
 `printJSON` and `args` are unused until Task 7; if `go vet` flags them, keep them anyway (vet does not report unused unexported functions; `staticcheck` would, and is not run).
 
-- [ ] **Step 10: Write `cmd/diskette/main.go`**
+- [x] **Step 10: Write `cmd/diskette/main.go`**
 
 ```go
 package main
@@ -395,7 +395,7 @@ func main() {
 }
 ```
 
-- [ ] **Step 11: Write `.github/workflows/ci.yml`**
+- [x] **Step 11: Write `.github/workflows/ci.yml`**
 
 ```yaml
 name: ci
@@ -439,15 +439,15 @@ jobs:
         run: go build -o dist/ ./cmd/diskette
 ```
 
-- [ ] **Step 12: Point the README at the new build.** In `README.md`, replace the Building code block with:
+- [x] **Step 12: Point the README at the new build.** In `README.md`, replace the Building code block with:
 
 ```bash
 go test ./...
 go build -o dist/ ./cmd/diskette
 ```
 
-- [ ] **Step 13: Check it all:** `go mod tidy && gofmt -l . && go vet ./... && go test ./... && go build -o dist/ ./cmd/diskette && ./dist/diskette --help` prints nothing from `gofmt`, passes, and prints the help with the `--json` flag. `git ls-files | grep -E '\.php$|composer\.(json|lock)$'` prints nothing.
-- [ ] **Step 14: Commit:** `git add -A && git commit -m "build: replace the Laravel app with the Go module"`.
+- [x] **Step 13: Check it all:** `go mod tidy && gofmt -l . && go vet ./... && go test ./... && go build -o dist/ ./cmd/diskette && ./dist/diskette --help` prints nothing from `gofmt`, passes, and prints the help with the `--json` flag. `git ls-files | grep -E '\.php$|composer\.(json|lock)$'` prints nothing.
+- [x] **Step 14: Commit:** `git add -A && git commit -m "build: replace the Laravel app with the Go module"`.
 
 ### Testing
 
@@ -479,8 +479,8 @@ go build -o dist/ ./cmd/diskette
 - Produces: `config.Config` with fields `Project{Key, Name}`, `Root string`, `Workflow{Columns, Resolved, Hidden []string}`, `Types []string`, `LocalKinds []string`, `Roster []config.Member{Handle, Name, Email, Kind}`, `Dir string`.
 - Produces: `config.Init(dir, key, name string) (*config.Config, error)`, `config.Find(dir string) (*config.Config, error)`, `config.Load(dir string) (*config.Config, error)`, `(*Config).Validate() error`, `(*Config).StateDir() string`, `(*Config).TicketsDir() string`, `HasColumn`, `IsResolved`, `IsHidden`, `HasType(name string) bool`, `Handles() []string`, `ColumnIndex(name string) int`.
 
-- [ ] **Step 1: Add the YAML module:** `go get go.yaml.in/yaml/v3@latest` (if it does not resolve, `go get gopkg.in/yaml.v3@latest` and use that import path in every file of this plan).
-- [ ] **Step 2: Write the failing test** in `internal/config/config_test.go`
+- [x] **Step 1: Add the YAML module:** `go get go.yaml.in/yaml/v3@latest` (if it does not resolve, `go get gopkg.in/yaml.v3@latest` and use that import path in every file of this plan).
+- [x] **Step 2: Write the failing test** in `internal/config/config_test.go`
 
 ```go
 package config
@@ -553,8 +553,8 @@ func TestFindOutsideAProject(t *testing.T) {
 }
 ```
 
-- [ ] **Step 3: Run it, watch it fail:** `go test ./internal/config/` FAILS to compile with `undefined: Init`.
-- [ ] **Step 4: Write `internal/config/config.go`**
+- [x] **Step 3: Run it, watch it fail:** `go test ./internal/config/` FAILS to compile with `undefined: Init`.
+- [x] **Step 4: Write `internal/config/config.go`**
 
 ```go
 // Package config loads and creates a project's .diskette/config.yml.
@@ -784,8 +784,8 @@ func gitConfig(dir, key string) string {
 }
 ```
 
-- [ ] **Step 5: Run it, watch it pass:** `go test ./internal/config/` PASSES.
-- [ ] **Step 6: Commit:** `gofmt -l . && go vet ./... && git add -A && git commit -m "feat: initialise and load a project config"`.
+- [x] **Step 5: Run it, watch it pass:** `go test ./internal/config/` PASSES.
+- [x] **Step 6: Commit:** `gofmt -l . && go vet ./... && git add -A && git commit -m "feat: initialise and load a project config"`.
 
 ### Task 3: Ticket file store
 
@@ -800,7 +800,7 @@ func gitConfig(dir, key string) string {
 - Produces: `store.Read(path string) (*store.Doc, error)`, `store.Write(path string, data []byte, expectedHash string) (string, error)`, `store.Rename(from, to string) error`.
 - Produces: `store.Ticket{Code, Column, Path string; Doc *store.Doc}`, `store.LoadTicket(path string) (*store.Ticket, error)`, `(*Ticket).API(projectDir string) api.Ticket`, `store.FileName(code, slug string) string`, `store.Slug(title string) string`, `store.CodeLess(a, b string) bool`.
 
-- [ ] **Step 1: Write the failing test** in `internal/store/store_test.go`
+- [x] **Step 1: Write the failing test** in `internal/store/store_test.go`
 
 ```go
 package store
@@ -927,8 +927,8 @@ func TestLoadTicketAndAPI(t *testing.T) {
 }
 ```
 
-- [ ] **Step 2: Run it, watch it fail:** `go test ./internal/store/` FAILS to compile with `undefined: Parse`.
-- [ ] **Step 3: Write `internal/store/doc.go`**
+- [x] **Step 2: Run it, watch it fail:** `go test ./internal/store/` FAILS to compile with `undefined: Parse`.
+- [x] **Step 3: Write `internal/store/doc.go`**
 
 ```go
 // Package store reads and writes ticket files. It knows nothing about the index or the lock.
@@ -1133,7 +1133,7 @@ func (d *Doc) Bytes() ([]byte, error) {
 }
 ```
 
-- [ ] **Step 4: Write `internal/store/file.go`**
+- [x] **Step 4: Write `internal/store/file.go`**
 
 ```go
 package store
@@ -1206,7 +1206,7 @@ func Rename(from, to string) error {
 }
 ```
 
-- [ ] **Step 5: Write `internal/store/ticket.go`**
+- [x] **Step 5: Write `internal/store/ticket.go`**
 
 ```go
 package store
@@ -1307,8 +1307,8 @@ func codeNumber(code string) int {
 }
 ```
 
-- [ ] **Step 6: Run it, watch it pass:** `go test ./internal/store/` PASSES. If `TestRewriteKeepsOrderCommentsAndUnknownFields` differs only in where the encoder places the `# sizing from the old tracker` comment, keep the comment and the field order intact and adjust `want` to the encoder's placement; if the comment is lost, fix `put`/`Bytes` instead.
-- [ ] **Step 7: Commit:** `gofmt -l . && go vet ./... && git add -A && git commit -m "feat: read and write ticket files with frontmatter and content hashes"`.
+- [x] **Step 6: Run it, watch it pass:** `go test ./internal/store/` PASSES. If `TestRewriteKeepsOrderCommentsAndUnknownFields` differs only in where the encoder places the `# sizing from the old tracker` comment, keep the comment and the field order intact and adjust `want` to the encoder's placement; if the comment is lost, fix `put`/`Bytes` instead.
+- [x] **Step 7: Commit:** `gofmt -l . && go vet ./... && git add -A && git commit -m "feat: read and write ticket files with frontmatter and content hashes"`.
 
 ### Task 4: Repo-wide lock
 
@@ -1320,8 +1320,8 @@ func codeNumber(code string) int {
 - Consumes: `fail.New(kind fail.Kind, message, hint string) *fail.Error`, `fail.LockBusy`.
 - Produces: `lock.Acquire(stateDir string) (*lock.Lock, error)`, `(*Lock).Release() error`, `lock.Timeout time.Duration` (5 s, a variable so tests can shorten it).
 
-- [ ] **Step 1: Add the module:** `go get github.com/gofrs/flock@latest`.
-- [ ] **Step 2: Write the failing test** in `internal/lock/lock_test.go`
+- [x] **Step 1: Add the module:** `go get github.com/gofrs/flock@latest`.
+- [x] **Step 2: Write the failing test** in `internal/lock/lock_test.go`
 
 ```go
 package lock
@@ -1360,8 +1360,8 @@ func TestASecondWriterWaitsThenGivesUp(t *testing.T) {
 }
 ```
 
-- [ ] **Step 3: Run it, watch it fail:** `go test ./internal/lock/` FAILS to compile with `undefined: Timeout`.
-- [ ] **Step 4: Write `internal/lock/lock.go`**
+- [x] **Step 3: Run it, watch it fail:** `go test ./internal/lock/` FAILS to compile with `undefined: Timeout`.
+- [x] **Step 4: Write `internal/lock/lock.go`**
 
 ```go
 // Package lock serialises writers with an exclusive lock on .diskette/lock.
@@ -1403,8 +1403,8 @@ func Acquire(stateDir string) (*Lock, error) {
 func (l *Lock) Release() error { return l.f.Unlock() }
 ```
 
-- [ ] **Step 5: Run it, watch it pass:** `go test ./internal/lock/` PASSES.
-- [ ] **Step 6: Commit:** `gofmt -l . && go vet ./... && git add -A && git commit -m "feat: serialise writers with a repo-wide file lock"`.
+- [x] **Step 5: Run it, watch it pass:** `go test ./internal/lock/` PASSES.
+- [x] **Step 6: Commit:** `gofmt -l . && go vet ./... && git add -A && git commit -m "feat: serialise writers with a repo-wide file lock"`.
 
 ### Task 5: SQLite index
 
