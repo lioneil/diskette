@@ -567,7 +567,7 @@ mcp, _ = run("php-cli", "artisan", "mcp:start", "diskette", stdin="".join(json.d
 print(f"mcp_tool_call_ok {'Cache the config' in mcp}")
 ```
 
-- [x] **Step 2: Run it on the Linux binary:** `python3 scripts/spike-measure.py dist/diskette-linux-x86_64` prints seven `key value` lines, including `lists_fixture True` and `mcp_tool_call_ok True`. Keep the output for Task 6.
+- [ ] **Step 2: Run it on the Linux binary:** `python3 scripts/spike-measure.py dist/diskette-linux-x86_64` prints seven `key value` lines, including `lists_fixture True` and `mcp_tool_call_ok True`. Keep the output for Task 6.
 - [x] **Step 3: Write `.github/workflows/spike-static-build.yml`**
 
 ```yaml
@@ -613,7 +613,7 @@ jobs:
 The workflow deletes `docs/` and `tests/` only inside the runner's checkout.
 
 - [x] **Step 4: Commit:** `git add -A && git commit -m "build: measure the static binary and build it on macOS"`.
-- [x] **Step 5 (needs the user): Publish the repo and run the workflow.** Creating the GitHub repo and pushing to it is the user's decision. Once the user has created `lioneil/diskette` and added it as `origin`: `git push -u origin main && gh workflow run spike-static-build.yml && gh run watch`. Copy the seven `key value` lines from the **Measure** step's log for Task 6.
+- [ ] **Step 5 (needs the user): Publish the repo and run the workflow.** Creating the GitHub repo and pushing to it is the user's decision. Once the user has created `lioneil/diskette` and added it as `origin`: `git push -u origin main && gh workflow run spike-static-build.yml && gh run watch`. Copy the seven `key value` lines from the **Measure** step's log for Task 6.
 
 ### Task 6: Record the results and apply the gate
 
