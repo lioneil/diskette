@@ -97,7 +97,7 @@ rm -rf /storage/development/lioneil/diskette-skeleton
 - Produces: `TicketIndex::write(string $root, array $tickets): string` returning the SQLite path `<root>/.diskette/state.sqlite`
 - Produces: `php artisan tickets`, a compact table with headers `ID`, `P`, `STATUS`, `TITLE`
 
-- [ ] **Step 1: Write the failing test** in `tests/Feature/TicketsCommandTest.php`
+- [x] **Step 1: Write the failing test** in `tests/Feature/TicketsCommandTest.php`
 
 ```php
 <?php
@@ -130,8 +130,8 @@ test('lists the tickets under the current directory and indexes them', function 
 });
 ```
 
-- [ ] **Step 2: Run it, watch it fail:** `./vendor/bin/pest tests/Feature/TicketsCommandTest.php` FAILS with `The command "tickets" does not exist.`
-- [ ] **Step 3: Minimal implementation**
+- [x] **Step 2: Run it, watch it fail:** `./vendor/bin/pest tests/Feature/TicketsCommandTest.php` FAILS with `The command "tickets" does not exist.`
+- [x] **Step 3: Minimal implementation**
 
 `app/Spike/Workdir.php`:
 
@@ -281,8 +281,8 @@ class Tickets extends Command
 }
 ```
 
-- [ ] **Step 4: Run it, watch it pass:** `./vendor/bin/pest tests/Feature/TicketsCommandTest.php` PASSES.
-- [ ] **Step 5: Commit:** `git add -A && git commit -m "feat: list tickets from docs/dev into a SQLite index"`.
+- [x] **Step 4: Run it, watch it pass:** `./vendor/bin/pest tests/Feature/TicketsCommandTest.php` PASSES.
+- [x] **Step 5: Commit:** `git add -A && git commit -m "feat: list tickets from docs/dev into a SQLite index"`.
 
 ### Task 3: The `ticket_search` MCP tool
 
