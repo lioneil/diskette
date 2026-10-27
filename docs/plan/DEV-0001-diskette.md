@@ -433,7 +433,7 @@ Mcp::local('diskette', DisketteServer::class);
 - Consumes: environment variable `DISKETTE_STORAGE_PATH`, an absolute writable directory containing `framework/cache/data`, `framework/views` and `logs`
 - Produces: `dist/diskette-linux-x86_64`, run as `dist/diskette-linux-x86_64 php-cli artisan <command>`
 
-- [ ] **Step 1: Make the storage path configurable.** `bootstrap/app.php` ends with a chain from `Application::configure(basePath: dirname(__DIR__))` to `->create();` that it returns directly. Assign the result, set the storage path when the variable is present, then return it:
+- [x] **Step 1: Make the storage path configurable.** `bootstrap/app.php` ends with a chain from `Application::configure(basePath: dirname(__DIR__))` to `->create();` that it returns directly. Assign the result, set the storage path when the variable is present, then return it:
 
 ```php
 $app = Application::configure(basePath: dirname(__DIR__))
@@ -447,8 +447,8 @@ if ($storage = getenv('DISKETTE_STORAGE_PATH')) {
 return $app;
 ```
 
-- [ ] **Step 2: Run the suite:** `./vendor/bin/pest` PASSES (nothing sets the variable in tests, so behaviour is unchanged).
-- [ ] **Step 3: Write `static-build.Dockerfile`**
+- [x] **Step 2: Run the suite:** `./vendor/bin/pest` PASSES (nothing sets the variable in tests, so behaviour is unchanged).
+- [x] **Step 3: Write `static-build.Dockerfile`**
 
 ```dockerfile
 FROM --platform=linux/amd64 dunglas/frankenphp:static-builder-gnu
@@ -466,7 +466,7 @@ WORKDIR /go/src/app/
 RUN EMBED=dist/app/ PHP_EXTENSIONS=ctype,curl,dom,fileinfo,filter,iconv,mbstring,openssl,pcntl,pdo,pdo_sqlite,phar,posix,session,sodium,sqlite3,tokenizer,xml,xmlwriter,zlib ./build-static.sh
 ```
 
-- [ ] **Step 4: Write `.dockerignore`**
+- [x] **Step 4: Write `.dockerignore`**
 
 ```
 .git
@@ -477,7 +477,7 @@ dist
 .env
 ```
 
-- [ ] **Step 5: Ignore build output:** `printf '/dist\n' >> .gitignore`.
+- [x] **Step 5: Ignore build output:** `printf '/dist\n' >> .gitignore`.
 - [ ] **Step 6: Build and extract the binary.** The first build compiles PHP and can take 20 to 40 minutes.
 
 ```bash
@@ -502,7 +502,7 @@ If the build fails on an extension name, remove that name from `PHP_EXTENSIONS`,
 - Consumes: a built binary path, run as `<binary> php-cli artisan tickets` and `<binary> php-cli artisan mcp:start diskette`
 - Produces: `python3 scripts/spike-measure.py <binary>` prints one `key value` line each for `size_mb`, `first_run_ms`, `lists_fixture`, `warm_median_ms`, `optimized_warm_median_ms`, `native_cwd_is_repo`, `mcp_tool_call_ok`
 
-- [ ] **Step 1: Write `scripts/spike-measure.py`**
+- [x] **Step 1: Write `scripts/spike-measure.py`**
 
 ```python
 #!/usr/bin/env python3
@@ -567,8 +567,8 @@ mcp, _ = run("php-cli", "artisan", "mcp:start", "diskette", stdin="".join(json.d
 print(f"mcp_tool_call_ok {'Cache the config' in mcp}")
 ```
 
-- [ ] **Step 2: Run it on the Linux binary:** `python3 scripts/spike-measure.py dist/diskette-linux-x86_64` prints seven `key value` lines, including `lists_fixture True` and `mcp_tool_call_ok True`. Keep the output for Task 6.
-- [ ] **Step 3: Write `.github/workflows/spike-static-build.yml`**
+- [x] **Step 2: Run it on the Linux binary:** `python3 scripts/spike-measure.py dist/diskette-linux-x86_64` prints seven `key value` lines, including `lists_fixture True` and `mcp_tool_call_ok True`. Keep the output for Task 6.
+- [x] **Step 3: Write `.github/workflows/spike-static-build.yml`**
 
 ```yaml
 name: spike-static-build
@@ -612,8 +612,8 @@ jobs:
 
 The workflow deletes `docs/` and `tests/` only inside the runner's checkout.
 
-- [ ] **Step 4: Commit:** `git add -A && git commit -m "build: measure the static binary and build it on macOS"`.
-- [ ] **Step 5 (needs the user): Publish the repo and run the workflow.** Creating the GitHub repo and pushing to it is the user's decision. Once the user has created `lioneil/diskette` and added it as `origin`: `git push -u origin main && gh workflow run spike-static-build.yml && gh run watch`. Copy the seven `key value` lines from the **Measure** step's log for Task 6.
+- [x] **Step 4: Commit:** `git add -A && git commit -m "build: measure the static binary and build it on macOS"`.
+- [x] **Step 5 (needs the user): Publish the repo and run the workflow.** Creating the GitHub repo and pushing to it is the user's decision. Once the user has created `lioneil/diskette` and added it as `origin`: `git push -u origin main && gh workflow run spike-static-build.yml && gh run watch`. Copy the seven `key value` lines from the **Measure** step's log for Task 6.
 
 ### Task 6: Record the results and apply the gate
 
