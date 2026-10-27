@@ -2,9 +2,13 @@ name: spike-static-build
 
 on: workflow_dispatch
 
+permissions:
+  contents: read
+
 jobs:
   linux:
     runs-on: ubuntu-latest
+    timeout-minutes: 90
     steps:
       - uses: actions/checkout@v4
 
@@ -27,6 +31,7 @@ jobs:
 
   macos:
     runs-on: macos-14
+    timeout-minutes: 90
     steps:
       - uses: actions/checkout@v4
 

@@ -28,6 +28,8 @@ def run(*args, stdin=None, timeout=300):
     try:
         done = subprocess.run([binary, *args], cwd=repo, env=env, input=stdin, capture_output=True, text=True, timeout=timeout)
         out = done.stdout
+        if done.returncode != 0:
+            print(f"{' '.join(args)} exited {done.returncode}: {done.stderr[-500:]}", file=sys.stderr)
     except subprocess.TimeoutExpired as expired:
         out = expired.stdout or ""
         out = out.decode() if isinstance(out, bytes) else out
