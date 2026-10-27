@@ -49,6 +49,9 @@ jobs:
           php artisan key:generate --force
 
       - name: Build the static binary
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          SPC_CMD_VAR_FRANKENPHP_GO_LDFLAGS: -s -w
         run: |
           git clone --depth 1 https://github.com/php/frankenphp "$RUNNER_TEMP/frankenphp"
           cd "$RUNNER_TEMP/frankenphp"

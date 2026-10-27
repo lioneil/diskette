@@ -478,7 +478,7 @@ dist
 ```
 
 - [x] **Step 5: Ignore build output:** `printf '/dist\n' >> .gitignore`.
-- [ ] **Step 6: Build and extract the binary.** The first build compiles PHP and can take 20 to 40 minutes.
+- [x] **Step 6: Build and extract the binary.** The first build compiles PHP and can take 20 to 40 minutes.
 
 ```bash
 cd /storage/development/lioneil/diskette
@@ -490,8 +490,8 @@ docker rm diskette-static-tmp
 
 If the build fails on an extension name, remove that name from `PHP_EXTENSIONS`, rebuild, and note the removal for the spike page written in Task 6.
 
-- [ ] **Step 7: Smoke-run it:** `dist/diskette-linux-x86_64 php-cli artisan --version` prints `Laravel Framework 13.x.y`.
-- [ ] **Step 8: Commit:** `git add -A && git commit -m "build: embed the app in a FrankenPHP static binary"`.
+- [x] **Step 7: Smoke-run it:** `dist/diskette-linux-x86_64 php-cli artisan --version` prints `Laravel Framework 13.x.y`.
+- [x] **Step 8: Commit:** `git add -A && git commit -m "build: embed the app in a FrankenPHP static binary"`.
 
 ### Task 5: Measurement script and the macOS build
 
@@ -567,7 +567,7 @@ mcp, _ = run("php-cli", "artisan", "mcp:start", "diskette", stdin="".join(json.d
 print(f"mcp_tool_call_ok {'Cache the config' in mcp}")
 ```
 
-- [ ] **Step 2: Run it on the Linux binary:** `python3 scripts/spike-measure.py dist/diskette-linux-x86_64` prints seven `key value` lines, including `lists_fixture True` and `mcp_tool_call_ok True`. Keep the output for Task 6.
+- [x] **Step 2: Run it on the Linux binary:** `python3 scripts/spike-measure.py dist/diskette-linux-x86_64` prints seven `key value` lines, including `lists_fixture True` and `mcp_tool_call_ok True`. Keep the output for Task 6.
 - [x] **Step 3: Write `.github/workflows/spike-static-build.yml`**
 
 ```yaml
@@ -613,14 +613,14 @@ jobs:
 The workflow deletes `docs/` and `tests/` only inside the runner's checkout.
 
 - [x] **Step 4: Commit:** `git add -A && git commit -m "build: measure the static binary and build it on macOS"`.
-- [ ] **Step 5 (needs the user): Publish the repo and run the workflow.** Creating the GitHub repo and pushing to it is the user's decision. Once the user has created `lioneil/diskette` and added it as `origin`: `git push -u origin main && gh workflow run spike-static-build.yml && gh run watch`. Copy the seven `key value` lines from the **Measure** step's log for Task 6.
+- [x] **Step 5 (needs the user): Publish the repo and run the workflow.** Creating the GitHub repo and pushing to it is the user's decision. Once the user has created `lioneil/diskette` and added it as `origin`: `git push -u origin main && gh workflow run spike-static-build.yml && gh run watch`. Copy the seven `key value` lines from the **Measure** step's log for Task 6.
 
 ### Task 6: Record the results and apply the gate
 
 **Files:**
 - Create: `docs/wiki/frankenphp-static-binary-spike.md`
 
-- [ ] **Step 1: Write the page** in this shape, filling every `<...>` cell with the value the measurement script printed for that key on that platform:
+- [x] **Step 1: Write the page** in this shape, filling every `<...>` cell with the value the measurement script printed for that key on that platform:
 
 ```markdown
 # FrankenPHP static binary spike
@@ -643,14 +643,14 @@ Decision: <go or no-go>, because <one sentence comparing the numbers with the 15
 Consequences for later work: <how the CLI will be invoked without typing `php-cli artisan`, given that artisan already defines `list`; whether `DISKETTE_CWD` is still needed given the `getcwd()` result>.
 ```
 
-- [ ] **Step 2: Apply the gate.** Go when both platforms show a binary of at most 150 MB, a median `tickets` start of at most 300 ms (the after-`optimize` figure counts), `lists_fixture True` and `mcp_tool_call_ok True`. Otherwise stop, leave Phases 2 to 7 unstarted, and bring the page to the user to reopen the stack decision; the spec names Go as the alternative stack.
-- [ ] **Step 3: Commit:** `tracker build && git add -A && git commit -m "docs: record the static binary spike results"`.
+- [x] **Step 2: Apply the gate.** Go when both platforms show a binary of at most 150 MB, a median `tickets` start of at most 300 ms (the after-`optimize` figure counts), `lists_fixture True` and `mcp_tool_call_ok True`. Otherwise stop, leave Phases 2 to 7 unstarted, and bring the page to the user to reopen the stack decision; the spec names Go as the alternative stack.
+- [x] **Step 3: Commit:** `tracker build && git add -A && git commit -m "docs: record the static binary spike results"`.
 
 ### Testing
 
-- [ ] **Unit** · N/A: the spike classes are exercised end to end by the two feature tests and are replaced by the core domain layer.
-- [ ] **Feature** · `tests/Feature/TicketsCommandTest.php`: `artisan tickets` in a temp repo prints `DEV-0001`, priority `2`, `todo`, `Cache the config`, and writes the row to `.diskette/state.sqlite`. `tests/Feature/TicketSearchToolTest.php`: `ticket_search` with `status=todo` returns `Cache the config` and leaves out the `done` ticket.
-- [ ] **Verification** · The spike gate from the spec's build order (step 0), a precondition for VP-7: on Linux and macOS the binary is at most 150 MB, the median `tickets` start is at most 300 ms, the fixture ticket is listed, and the MCP call returns it. Tick only after `docs/wiki/frankenphp-static-binary-spike.md` records those numbers.
+- [x] **Unit** · N/A: the spike classes are exercised end to end by the two feature tests and are replaced by the core domain layer.
+- [x] **Feature** · `tests/Feature/TicketsCommandTest.php`: `artisan tickets` in a temp repo prints `DEV-0001`, priority `2`, `todo`, `Cache the config`, and writes the row to `.diskette/state.sqlite`. `tests/Feature/TicketSearchToolTest.php`: `ticket_search` with `status=todo` returns `Cache the config` and leaves out the `done` ticket.
+- [x] **Verification** · The spike gate from the spec's build order (step 0), a precondition for VP-7: on Linux and macOS the binary is at most 150 MB, the median `tickets` start is at most 300 ms, the fixture ticket is listed, and the MCP call returns it. Tick only after `docs/wiki/frankenphp-static-binary-spike.md` records those numbers.
 
 ##### Manual *(covers the spike gate)*
 1. `cd /storage/development/lioneil/diskette`
