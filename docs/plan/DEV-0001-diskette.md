@@ -662,7 +662,7 @@ The PHP binary passed the gate. This task builds the same three capabilities in 
 - Produces: `diskette list`, a borderless table with headers `ID`, `P`, `STATUS`, `TITLE`; `diskette mcp`, a stdio MCP server named `Diskette` with the read-only `ticket_search` tool and its optional `status` filter
 - Produces: `python3 scripts/spike-measure.py --go <binary>` prints `size_mb`, `first_run_ms`, `lists_fixture`, `warm_median_ms` and `mcp_tool_call_ok`; without `--go` the output is unchanged
 
-- [ ] **Step 1: Create the module**
+- [x] **Step 1: Create the module**
 
 ```bash
 mkdir go && cd go
@@ -670,7 +670,7 @@ go mod init diskette
 go get github.com/modelcontextprotocol/go-sdk@v1.8.0 modernc.org/sqlite@v1.61.0
 ```
 
-- [ ] **Step 2: Write the failing tests** in `go/tickets_test.go`
+- [x] **Step 2: Write the failing tests** in `go/tickets_test.go`
 
 ```go
 package main
@@ -763,8 +763,8 @@ func TestTicketSearchFiltersByStatus(t *testing.T) {
 }
 ```
 
-- [ ] **Step 3: Run them, watch them fail:** `cd go && go test ./...` FAILS to compile with `undefined: list` and `undefined: newServer`.
-- [ ] **Step 4: Minimal implementation**
+- [x] **Step 3: Run them, watch them fail:** `cd go && go test ./...` FAILS to compile with `undefined: list` and `undefined: newServer`.
+- [x] **Step 4: Minimal implementation**
 
 `go/tickets.go`:
 
@@ -977,13 +977,13 @@ func list(w io.Writer, root string) error {
 }
 ```
 
-- [ ] **Step 5: Run them, watch them pass:** `cd go && go mod tidy && go vet ./... && go test ./...` PASSES.
-- [ ] **Step 6: Teach the measurement script the Go commands.** In `scripts/spike-measure.py`, read a leading `--go` flag, take the binary from the last argument, run `list` and `mcp` in place of `php-cli artisan tickets` and `php-cli artisan mcp:start diskette`, and skip the `optimize` and `getcwd()` lines for Go (Go has no app to optimize, and `lists_fixture` already proves the working directory, since the Go binary ignores `DISKETTE_CWD`).
-- [ ] **Step 7: Build and measure locally:** `cd go && CGO_ENABLED=0 go build -trimpath -ldflags "-s -w" -o ../dist/diskette-go . && cd .. && python3 scripts/spike-measure.py --go dist/diskette-go` prints five lines including `lists_fixture True` and `mcp_tool_call_ok True`. Read the script's diff to confirm the PHP commands and output lines are unchanged without `--go`.
-- [ ] **Step 8: Write `.github/workflows/spike-go-build.yml`.** It runs on `push` to the files above and on `workflow_dispatch`, with a matrix of `ubuntu-latest` (`diskette-linux-x86_64`), `macos-14` (`diskette-macos-arm64`) and `windows-latest` (`diskette-windows-x86_64.exe`), `fail-fast: false`, bash as the default shell. Steps: checkout, `actions/setup-go@v5` with `go-version-file: go/go.mod` and `cache-dependency-path: go/go.sum`, `actions/setup-python@v5` with `3.x`, `go test ./...` in `go/`, `CGO_ENABLED=0 go build -trimpath -ldflags "-s -w" -o ../dist/<binary> .` in `go/`, `python scripts/spike-measure.py --go dist/<binary>`, then upload the binary.
-- [ ] **Step 9: Commit:** `git add go scripts/spike-measure.py .github/workflows/spike-go-build.yml && git commit -m "feat: build the ticket listing and MCP search as a Go binary"`.
-- [ ] **Step 10: Push and read the run.** Pushing the branch starts the workflow. Copy each platform's five `key value` lines from its **Measure** log.
-- [ ] **Step 11: Record the comparison** in `docs/wiki/go-static-binary-spike.md`: the Go results per platform beside the PHP numbers from `docs/wiki/frankenphp-static-binary-spike.md`, the run link, and what the Go binary leaves out that the PHP one has (the HTTP server and Laravel's framework code). The stack decision is the user's; the page states the numbers and stops there. Commit: `tracker build && git add -A && git commit -m "docs: record the Go spike results"`.
+- [x] **Step 5: Run them, watch them pass:** `cd go && go mod tidy && go vet ./... && go test ./...` PASSES.
+- [x] **Step 6: Teach the measurement script the Go commands.** In `scripts/spike-measure.py`, read a leading `--go` flag, take the binary from the last argument, run `list` and `mcp` in place of `php-cli artisan tickets` and `php-cli artisan mcp:start diskette`, and skip the `optimize` and `getcwd()` lines for Go (Go has no app to optimize, and `lists_fixture` already proves the working directory, since the Go binary ignores `DISKETTE_CWD`).
+- [x] **Step 7: Build and measure locally:** `cd go && CGO_ENABLED=0 go build -trimpath -ldflags "-s -w" -o ../dist/diskette-go . && cd .. && python3 scripts/spike-measure.py --go dist/diskette-go` prints five lines including `lists_fixture True` and `mcp_tool_call_ok True`. Read the script's diff to confirm the PHP commands and output lines are unchanged without `--go`.
+- [x] **Step 8: Write `.github/workflows/spike-go-build.yml`.** It runs on `push` to the files above and on `workflow_dispatch`, with a matrix of `ubuntu-latest` (`diskette-linux-x86_64`), `macos-14` (`diskette-macos-arm64`) and `windows-latest` (`diskette-windows-x86_64.exe`), `fail-fast: false`, bash as the default shell. Steps: checkout, `actions/setup-go@v5` with `go-version-file: go/go.mod` and `cache-dependency-path: go/go.sum`, `actions/setup-python@v5` with `3.x`, `go test ./...` in `go/`, `CGO_ENABLED=0 go build -trimpath -ldflags "-s -w" -o ../dist/<binary> .` in `go/`, `python scripts/spike-measure.py --go dist/<binary>`, then upload the binary.
+- [x] **Step 9: Commit:** `git add go scripts/spike-measure.py .github/workflows/spike-go-build.yml && git commit -m "feat: build the ticket listing and MCP search as a Go binary"`.
+- [x] **Step 10: Push and read the run.** Pushing the branch starts the workflow. Copy each platform's five `key value` lines from its **Measure** log.
+- [x] **Step 11: Record the comparison** in `docs/wiki/go-static-binary-spike.md`: the Go results per platform beside the PHP numbers from `docs/wiki/frankenphp-static-binary-spike.md`, the run link, and what the Go binary leaves out that the PHP one has (the HTTP server and Laravel's framework code). The stack decision is the user's; the page states the numbers and stops there. Commit: `tracker build && git add -A && git commit -m "docs: record the Go spike results"`.
 
 ### Testing
 
