@@ -47,15 +47,15 @@ stays navigable in the docs viewer.
 
 ## Todo
 
-| Code | Status | Item | Priority | Size |
-|---|---|---|---|---|
-| DEV-0001 | &#9744; | Diskette: standalone file-based issue tracker with sprints, MCP and BYOK chat | High | L |
+_None._
 
 ---
 
 ## In Progress
 
-_None._
+| Code | Status | Item | Priority | Size |
+|---|---|---|---|---|
+| DEV-0001 | &#9744; | Diskette: standalone file-based issue tracker with sprints, MCP and BYOK chat | High | L |
 
 ---
 
