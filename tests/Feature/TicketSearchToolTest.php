@@ -6,10 +6,10 @@ use Illuminate\Support\Facades\File;
 
 beforeEach(function () {
     $this->root = sys_get_temp_dir().'/diskette-mcp-'.uniqid();
-    File::ensureDirectoryExists($this->root.'/docs/dev/todo/DEV-0001');
-    File::ensureDirectoryExists($this->root.'/docs/dev/done/DEV-0002');
-    File::put($this->root.'/docs/dev/todo/DEV-0001/DEV-0001-ticket-cache-the-config.md', "---\ntitle: Cache the config\n---\n");
-    File::put($this->root.'/docs/dev/done/DEV-0002/DEV-0002-ticket-ship-it.md', "---\ntitle: Ship it\n---\n");
+    File::ensureDirectoryExists($this->root.'/docs/dev/todo/ABC-0001');
+    File::ensureDirectoryExists($this->root.'/docs/dev/done/ABC-0002');
+    File::put($this->root.'/docs/dev/todo/ABC-0001/ABC-0001-ticket-cache-the-config.md', "---\ntitle: Cache the config\n---\n");
+    File::put($this->root.'/docs/dev/done/ABC-0002/ABC-0002-ticket-ship-it.md', "---\ntitle: Ship it\n---\n");
     $this->previousCwd = getcwd();
     chdir($this->root);
 });

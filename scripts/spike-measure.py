@@ -11,9 +11,9 @@ import time
 binary = os.path.abspath(sys.argv[1])
 
 repo = os.path.realpath(tempfile.mkdtemp(prefix="diskette-repo-"))
-ticket_dir = os.path.join(repo, "docs", "dev", "todo", "DEV-0001")
+ticket_dir = os.path.join(repo, "docs", "dev", "todo", "ABC-0001")
 os.makedirs(ticket_dir)
-with open(os.path.join(ticket_dir, "DEV-0001-ticket-cache-the-config.md"), "w") as f:
+with open(os.path.join(ticket_dir, "ABC-0001-ticket-cache-the-config.md"), "w") as f:
     f.write("---\ntitle: Cache the config\npriority: High\n---\n\nBody.\n")
 
 storage = tempfile.mkdtemp(prefix="diskette-storage-")
@@ -44,7 +44,7 @@ print(f"size_mb {os.path.getsize(binary) / 1_000_000:.1f}")
 
 out, first_ms = run("php-cli", "artisan", "tickets")
 print(f"first_run_ms {first_ms:.0f}")
-print(f"lists_fixture {'DEV-0001' in out}")
+print(f"lists_fixture {'ABC-0001' in out}")
 print(f"warm_median_ms {warm_median():.0f}")
 
 run("php-cli", "artisan", "optimize")
