@@ -1,0 +1,57 @@
+name: spike-go-build
+
+on:
+  push:
+    paths:
+      - 'go/**'
+      - 'scripts/spike-measure.py'
+      - '.github/workflows/spike-go-build.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-latest
+            binary: diskette-linux-x86_64
+          - os: macos-14
+            binary: diskette-macos-arm64
+          - os: windows-latest
+            binary: diskette-windows-x86_64.exe
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go/go.mod
+          cache-dependency-path: go/go.sum
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.x'
+
+      - name: Test
+        working-directory: go
+        run: go test ./...
+
+      - name: Build
+        working-directory: go
+        run: CGO_ENABLED=0 go build -trimpath -ldflags "-s -w" -o ../dist/${{ matrix.binary }} .
+
+      - name: Measure
+        run: python scripts/spike-measure.py --go dist/${{ matrix.binary }}
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.binary }}
+          path: dist/${{ matrix.binary }}

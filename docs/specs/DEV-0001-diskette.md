@@ -173,6 +173,8 @@ The CLI with `--json`, the MCP tools and the HTTP API return identical JSON shap
 
 **HTTP.** `diskette serve` exposes `/api/...` (a REST mirror of the domain services), the SPA and the MCP HTTP endpoint. It listens on 127.0.0.1 by default, rejects requests whose `Host` or `Origin` is not localhost, and requires a bearer token on the MCP endpoint. The token is printed at startup and stored in the per-user SQLite.
 
+**Front-end build.** The SPA is built with Vite for production and embedded in the binary. The release build minifies JavaScript and CSS, tree-shakes unused code, splits code per route with lazy-loaded views, and ships no source maps. Fonts are subset WOFF2, SVGs are optimised, and raster images are AVIF or WebP. Every asset is precompressed to Brotli and gzip at build time; `serve` picks the variant from `Accept-Encoding`, gives hashed filenames `Cache-Control: immutable` with a one-year max age, and serves `index.html` with `no-cache`. `index.html` preloads the entry chunk and the fonts. CI fails the build when the gzipped initial JavaScript passes a size budget set in the board's plan.
+
 ## Wiki
 
 Pages are markdown files under `docs/wiki/`, committed with the code. `[[Page Name]]`, `[[label|Page Name]]` and `[[DEV-0001]]` resolve to wiki pages and tickets; a link to a missing page renders red and opens the page editor. `home.md` is the landing page, `sidebar.md` and `footer.md` render on every page. Pages support create, edit, rename (rewriting links to the page) and delete in the browser, per-page history and diffs from `git log`, full-text search, and a backlinks panel listing the pages and tickets that link to the page.

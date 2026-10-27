@@ -8,7 +8,10 @@ import sys
 import tempfile
 import time
 
-binary = os.path.abspath(sys.argv[1])
+go = sys.argv[1] == "--go"
+binary = os.path.abspath(sys.argv[-1])
+list_args = ("list",) if go else ("php-cli", "artisan", "tickets")
+mcp_args = ("mcp",) if go else ("php-cli", "artisan", "mcp:start", "diskette")
 
 repo = os.path.realpath(tempfile.mkdtemp(prefix="diskette-repo-"))
 ticket_dir = os.path.join(repo, "docs", "dev", "todo", "ABC-0001")
@@ -37,26 +40,48 @@ def run(*args, stdin=None, timeout=300):
 
 
 def warm_median(runs=10):
-    return statistics.median(run("php-cli", "artisan", "tickets")[1] for _ in range(runs))
+    return statistics.median(run(*list_args)[1] for _ in range(runs))
 
 
 print(f"size_mb {os.path.getsize(binary) / 1_000_000:.1f}")
 
-out, first_ms = run("php-cli", "artisan", "tickets")
+out, first_ms = run(*list_args)
 print(f"first_run_ms {first_ms:.0f}")
 print(f"lists_fixture {'ABC-0001' in out}")
 print(f"warm_median_ms {warm_median():.0f}")
 
-run("php-cli", "artisan", "optimize")
-print(f"optimized_warm_median_ms {warm_median():.0f}")
+if not go:
+    run("php-cli", "artisan", "optimize")
+    print(f"optimized_warm_median_ms {warm_median():.0f}")
 
-cwd, _ = run("php-cli", "-r", "echo getcwd();")
-print(f"native_cwd_is_repo {os.path.realpath(cwd.strip() or '/') == repo}")
+    cwd, _ = run("php-cli", "-r", "echo getcwd();")
+    print(f"native_cwd_is_repo {os.path.realpath(cwd.strip() or '/') == repo}")
 
 messages = [
     {"jsonrpc": "2.0", "id": 1, "method": "initialize", "params": {"protocolVersion": "2025-06-18", "capabilities": {}, "clientInfo": {"name": "spike", "version": "0"}}},
     {"jsonrpc": "2.0", "method": "notifications/initialized"},
     {"jsonrpc": "2.0", "id": 2, "method": "tools/call", "params": {"name": "ticket_search", "arguments": {}}},
 ]
-mcp, _ = run("php-cli", "artisan", "mcp:start", "diskette", stdin="".join(json.dumps(m) + "\n" for m in messages), timeout=20)
+
+
+def converse(messages):
+    # Wait for each response before the next message, as an MCP client does: the Go server drops requests still in flight when stdin closes.
+    proc = subprocess.Popen([binary, *mcp_args], cwd=repo, env=env, stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True)
+    out = ""
+    for message in messages:
+        proc.stdin.write(json.dumps(message) + "\n")
+        proc.stdin.flush()
+        if "id" in message:
+            out += proc.stdout.readline()
+    proc.stdin.close()
+    proc.wait(timeout=20)
+    return out
+
+
+if go:
+    mcp = converse(messages)
+else:
+    mcp, _ = run(*mcp_args, stdin="".join(json.dumps(m) + "\n" for m in messages), timeout=20)
 print(f"mcp_tool_call_ok {'Cache the config' in mcp}")
+if "Cache the config" not in mcp:
+    print(f"mcp output: {mcp[-500:]}", file=sys.stderr)
