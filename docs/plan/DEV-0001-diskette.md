@@ -646,6 +646,345 @@ Consequences for later work: <how the CLI will be invoked without typing `php-cl
 - [x] **Step 2: Apply the gate.** Go when both platforms show a binary of at most 150 MB, a median `tickets` start of at most 300 ms (the after-`optimize` figure counts), `lists_fixture True` and `mcp_tool_call_ok True`. Otherwise stop, leave Phases 2 to 7 unstarted, and bring the page to the user to reopen the stack decision; the spec names Go as the alternative stack.
 - [x] **Step 3: Commit:** `tracker build && git add -A && git commit -m "docs: record the static binary spike results"`.
 
+### Task 6b: The same spike in Go, for comparison
+
+The PHP binary passed the gate. This task builds the same three capabilities in Go (a `list` command that indexes into SQLite, and `ticket_search` over stdio MCP) so the user can compare both stacks on the same runners before Phase 2. The user switches stacks if the Go numbers are clearly better.
+
+**Files:**
+- Create: `go/go.mod`, `go/go.sum`, `go/tickets.go`, `go/mcp.go`, `go/main.go`
+- Test: `go/tickets_test.go`
+- Modify: `scripts/spike-measure.py`
+- Create: `.github/workflows/spike-go-build.yml`, `docs/wiki/go-static-binary-spike.md`
+
+**Interfaces:**
+- Produces: `Scan(root string) ([]Ticket, error)`, the same rows and order as `TicketScan::scan`
+- Produces: `WriteIndex(root string, tickets []Ticket) (string, error)`, the same `<root>/.diskette/state.sqlite` table as `TicketIndex::write`
+- Produces: `diskette list`, a borderless table with headers `ID`, `P`, `STATUS`, `TITLE`; `diskette mcp`, a stdio MCP server named `Diskette` with the read-only `ticket_search` tool and its optional `status` filter
+- Produces: `python3 scripts/spike-measure.py --go <binary>` prints `size_mb`, `first_run_ms`, `lists_fixture`, `warm_median_ms` and `mcp_tool_call_ok`; without `--go` the output is unchanged
+
+- [ ] **Step 1: Create the module**
+
+```bash
+mkdir go && cd go
+go mod init diskette
+go get github.com/modelcontextprotocol/go-sdk@v1.8.0 modernc.org/sqlite@v1.61.0
+```
+
+- [ ] **Step 2: Write the failing tests** in `go/tickets_test.go`
+
+```go
+package main
+
+import (
+	"bytes"
+	"context"
+	"database/sql"
+	"os"
+	"path/filepath"
+	"strings"
+	"testing"
+
+	"github.com/modelcontextprotocol/go-sdk/mcp"
+)
+
+func fixture(t *testing.T) string {
+	root := t.TempDir()
+	tickets := map[string]string{
+		"todo/ABC-0001/ABC-0001-ticket-cache-the-config.md": "---\ntitle: Cache the config\npriority: High\n---\n\nBody.\n",
+		"done/ABC-0002/ABC-0002-ticket-ship-it.md":           "---\ntitle: Ship it\n---\n\nBody.\n",
+	}
+	for name, body := range tickets {
+		path := filepath.Join(root, "docs", "dev", filepath.FromSlash(name))
+		if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(path, []byte(body), 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+	return root
+}
+
+func TestListPrintsTheTicketsAndIndexesThem(t *testing.T) {
+	root := fixture(t)
+	var out bytes.Buffer
+
+	if err := list(&out, root); err != nil {
+		t.Fatal(err)
+	}
+
+	lines := strings.Split(strings.TrimSpace(out.String()), "\n")
+	want := [][]string{{"ID", "P", "STATUS", "TITLE"}, {"ABC-0001", "2", "todo", "Cache", "the", "config"}, {"ABC-0002", "3", "done", "Ship", "it"}}
+	if len(lines) != len(want) {
+		t.Fatalf("got %d lines:\n%s", len(lines), out.String())
+	}
+	for i, fields := range want {
+		if got := strings.Fields(lines[i]); strings.Join(got, " ") != strings.Join(fields, " ") {
+			t.Errorf("line %d: got %q, want %q", i, got, fields)
+		}
+	}
+
+	db, err := sql.Open("sqlite", filepath.Join(root, ".diskette", "state.sqlite"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer db.Close()
+	var title string
+	if err := db.QueryRow("SELECT title FROM tickets WHERE code = 'ABC-0001'").Scan(&title); err != nil {
+		t.Fatal(err)
+	}
+	if title != "Cache the config" {
+		t.Errorf("indexed title %q", title)
+	}
+}
+
+func TestTicketSearchFiltersByStatus(t *testing.T) {
+	root := fixture(t)
+	ctx := context.Background()
+	serverTransport, clientTransport := mcp.NewInMemoryTransports()
+	if _, err := newServer(root).Connect(ctx, serverTransport, nil); err != nil {
+		t.Fatal(err)
+	}
+	session, err := mcp.NewClient(&mcp.Implementation{Name: "test", Version: "0"}, nil).Connect(ctx, clientTransport, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer session.Close()
+
+	result, err := session.CallTool(ctx, &mcp.CallToolParams{Name: "ticket_search", Arguments: map[string]any{"status": "todo"}})
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	text := result.Content[0].(*mcp.TextContent).Text
+	if !strings.Contains(text, "Cache the config") || strings.Contains(text, "Ship it") {
+		t.Errorf("unexpected result: %s", text)
+	}
+}
+```
+
+- [ ] **Step 3: Run them, watch them fail:** `cd go && go test ./...` FAILS to compile with `undefined: list` and `undefined: newServer`.
+- [ ] **Step 4: Minimal implementation**
+
+`go/tickets.go`:
+
+```go
+package main
+
+import (
+	"database/sql"
+	"os"
+	"path/filepath"
+	"regexp"
+	"sort"
+	"strings"
+
+	_ "modernc.org/sqlite"
+)
+
+type Ticket struct {
+	Code     string `json:"code"`
+	Status   string `json:"status"`
+	Priority int    `json:"priority"`
+	Title    string `json:"title"`
+}
+
+var priorities = map[string]int{"Highest": 1, "High": 2, "Medium": 3, "Low": 4, "Lowest": 5}
+
+var frontmatterPattern = regexp.MustCompile(`(?s)\A---\n(.*?)\n---\n`)
+
+func Scan(root string) ([]Ticket, error) {
+	files, err := filepath.Glob(filepath.Join(root, "docs", "dev", "*", "*", "*-ticket-*.md"))
+	if err != nil {
+		return nil, err
+	}
+
+	tickets := []Ticket{}
+	for _, file := range files {
+		text, err := os.ReadFile(file)
+		if err != nil {
+			return nil, err
+		}
+		fields := frontmatter(string(text))
+		priority, ok := priorities[fields["priority"]]
+		if !ok {
+			priority = 3
+		}
+		dir := filepath.Dir(file)
+		tickets = append(tickets, Ticket{Code: filepath.Base(dir), Status: filepath.Base(filepath.Dir(dir)), Priority: priority, Title: fields["title"]})
+	}
+
+	sort.Slice(tickets, func(i, j int) bool { return tickets[i].Code < tickets[j].Code })
+
+	return tickets, nil
+}
+
+func frontmatter(text string) map[string]string {
+	fields := map[string]string{}
+	match := frontmatterPattern.FindStringSubmatch(text)
+	if match == nil {
+		return fields
+	}
+	for _, line := range strings.Split(match[1], "\n") {
+		if key, value, ok := strings.Cut(line, ":"); ok {
+			fields[strings.TrimSpace(key)] = strings.TrimSpace(value)
+		}
+	}
+	return fields
+}
+
+func WriteIndex(root string, tickets []Ticket) (string, error) {
+	dir := filepath.Join(root, ".diskette")
+	if err := os.MkdirAll(dir, 0o755); err != nil {
+		return "", err
+	}
+	path := filepath.Join(dir, "state.sqlite")
+
+	db, err := sql.Open("sqlite", path)
+	if err != nil {
+		return "", err
+	}
+	defer db.Close()
+
+	for _, statement := range []string{
+		"PRAGMA journal_mode=WAL",
+		"CREATE TABLE IF NOT EXISTS tickets (code TEXT PRIMARY KEY, status TEXT, priority INTEGER, title TEXT)",
+	} {
+		if _, err := db.Exec(statement); err != nil {
+			return "", err
+		}
+	}
+
+	tx, err := db.Begin()
+	if err != nil {
+		return "", err
+	}
+	defer tx.Rollback()
+	if _, err := tx.Exec("DELETE FROM tickets"); err != nil {
+		return "", err
+	}
+	for _, t := range tickets {
+		if _, err := tx.Exec("INSERT INTO tickets (code, status, priority, title) VALUES (?, ?, ?, ?)", t.Code, t.Status, t.Priority, t.Title); err != nil {
+			return "", err
+		}
+	}
+
+	return path, tx.Commit()
+}
+```
+
+`go/mcp.go`:
+
+```go
+package main
+
+import (
+	"context"
+	"encoding/json"
+
+	"github.com/modelcontextprotocol/go-sdk/mcp"
+)
+
+type searchInput struct {
+	Status string `json:"status,omitempty" jsonschema:"Only return tickets in this column, for example todo."`
+}
+
+func newServer(root string) *mcp.Server {
+	server := mcp.NewServer(&mcp.Implementation{Name: "Diskette", Version: "0.0.1"}, nil)
+
+	mcp.AddTool(server, &mcp.Tool{
+		Name:        "ticket_search",
+		Description: "Lists the tickets under docs/dev in the current directory, optionally only those in one column.",
+		Annotations: &mcp.ToolAnnotations{ReadOnlyHint: true},
+	}, func(ctx context.Context, req *mcp.CallToolRequest, in searchInput) (*mcp.CallToolResult, any, error) {
+		tickets, err := Scan(root)
+		if err != nil {
+			return nil, nil, err
+		}
+		matches := []Ticket{}
+		for _, t := range tickets {
+			if in.Status == "" || t.Status == in.Status {
+				matches = append(matches, t)
+			}
+		}
+		text, err := json.MarshalIndent(matches, "", "    ")
+		if err != nil {
+			return nil, nil, err
+		}
+		return &mcp.CallToolResult{Content: []mcp.Content{&mcp.TextContent{Text: string(text)}}}, nil, nil
+	})
+
+	return server
+}
+```
+
+`go/main.go`:
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+	"io"
+	"os"
+	"text/tabwriter"
+
+	"github.com/modelcontextprotocol/go-sdk/mcp"
+)
+
+func main() {
+	root, err := os.Getwd()
+	if err == nil {
+		switch command(os.Args) {
+		case "list":
+			err = list(os.Stdout, root)
+		case "mcp":
+			err = newServer(root).Run(context.Background(), &mcp.StdioTransport{})
+		default:
+			fmt.Fprintln(os.Stderr, "usage: diskette list|mcp")
+			os.Exit(2)
+		}
+	}
+	if err != nil {
+		fmt.Fprintln(os.Stderr, err)
+		os.Exit(1)
+	}
+}
+
+func command(args []string) string {
+	if len(args) < 2 {
+		return ""
+	}
+	return args[1]
+}
+
+func list(w io.Writer, root string) error {
+	tickets, err := Scan(root)
+	if err != nil {
+		return err
+	}
+	if _, err := WriteIndex(root, tickets); err != nil {
+		return err
+	}
+
+	table := tabwriter.NewWriter(w, 0, 0, 2, ' ', 0)
+	fmt.Fprintln(table, "ID\tP\tSTATUS\tTITLE")
+	for _, t := range tickets {
+		fmt.Fprintf(table, "%s\t%d\t%s\t%s\n", t.Code, t.Priority, t.Status, t.Title)
+	}
+	return table.Flush()
+}
+```
+
+- [ ] **Step 5: Run them, watch them pass:** `cd go && go mod tidy && go vet ./... && go test ./...` PASSES.
+- [ ] **Step 6: Teach the measurement script the Go commands.** In `scripts/spike-measure.py`, read a leading `--go` flag, take the binary from the last argument, run `list` and `mcp` in place of `php-cli artisan tickets` and `php-cli artisan mcp:start diskette`, and skip the `optimize` and `getcwd()` lines for Go (Go has no app to optimize, and `lists_fixture` already proves the working directory, since the Go binary ignores `DISKETTE_CWD`).
+- [ ] **Step 7: Build and measure locally:** `cd go && CGO_ENABLED=0 go build -trimpath -ldflags "-s -w" -o ../dist/diskette-go . && cd .. && python3 scripts/spike-measure.py --go dist/diskette-go` prints five lines including `lists_fixture True` and `mcp_tool_call_ok True`. Read the script's diff to confirm the PHP commands and output lines are unchanged without `--go`.
+- [ ] **Step 8: Write `.github/workflows/spike-go-build.yml`.** It runs on `push` to the files above and on `workflow_dispatch`, with a matrix of `ubuntu-latest` (`diskette-linux-x86_64`), `macos-14` (`diskette-macos-arm64`) and `windows-latest` (`diskette-windows-x86_64.exe`), `fail-fast: false`, bash as the default shell. Steps: checkout, `actions/setup-go@v5` with `go-version-file: go/go.mod` and `cache-dependency-path: go/go.sum`, `actions/setup-python@v5` with `3.x`, `go test ./...` in `go/`, `CGO_ENABLED=0 go build -trimpath -ldflags "-s -w" -o ../dist/<binary> .` in `go/`, `python scripts/spike-measure.py --go dist/<binary>`, then upload the binary.
+- [ ] **Step 9: Commit:** `git add go scripts/spike-measure.py .github/workflows/spike-go-build.yml && git commit -m "feat: build the ticket listing and MCP search as a Go binary"`.
+- [ ] **Step 10: Push and read the run.** Pushing the branch starts the workflow. Copy each platform's five `key value` lines from its **Measure** log.
+- [ ] **Step 11: Record the comparison** in `docs/wiki/go-static-binary-spike.md`: the Go results per platform beside the PHP numbers from `docs/wiki/frankenphp-static-binary-spike.md`, the run link, and what the Go binary leaves out that the PHP one has (the HTTP server and Laravel's framework code). The stack decision is the user's; the page states the numbers and stops there. Commit: `tracker build && git add -A && git commit -m "docs: record the Go spike results"`.
+
 ### Testing
 
 - [x] **Unit** · N/A: the spike classes are exercised end to end by the two feature tests and are replaced by the core domain layer.
