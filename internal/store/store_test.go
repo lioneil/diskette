@@ -1,0 +1,122 @@
+package store
+
+import (
+	"os"
+	"path/filepath"
+	"strings"
+	"testing"
+
+	"go.yaml.in/yaml/v3"
+
+	"github.com/lioneil/diskette/internal/fail"
+)
+
+func TestRewriteKeepsOrderCommentsAndUnknownFields(t *testing.T) {
+	input := "---\ntitle: Cache the config\n# sizing from the old tracker\nsize: M\npriority: High # bumped after the outage\n---\n\nBody.\n"
+	d, err := Parse([]byte(input))
+	if err != nil {
+		t.Fatal(err)
+	}
+	d.Set("priority", "Low")
+	d.SetList("labels", []string{"perf", "cache"})
+	out, err := d.Bytes()
+	if err != nil {
+		t.Fatal(err)
+	}
+	want := "---\ntitle: Cache the config\n# sizing from the old tracker\nsize: M\npriority: Low # bumped after the outage\nlabels: [perf, cache]\n---\n\nBody.\n"
+	if string(out) != want {
+		t.Errorf("got:\n%s\nwant:\n%s", out, want)
+	}
+}
+
+func TestLenientTitleReadsAndIsRewrittenAsValidYAML(t *testing.T) {
+	d, err := Parse([]byte("---\ntitle: Fix: the parser\npriority: High\nsize: M\n---\n\nBody.\n"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !d.Lenient || d.Get("title") != "Fix: the parser" || d.Get("size") != "M" {
+		t.Fatalf("lenient=%v title=%q size=%q", d.Lenient, d.Get("title"), d.Get("size"))
+	}
+	out, err := d.Bytes()
+	if err != nil {
+		t.Fatal(err)
+	}
+	again, err := Parse(out)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if again.Lenient || again.Get("title") != "Fix: the parser" {
+		t.Errorf("rewrite is not valid YAML:\n%s", out)
+	}
+	var check map[string]any
+	front := strings.Split(string(out), "---\n")[1]
+	if err := yaml.Unmarshal([]byte(front), &check); err != nil {
+		t.Errorf("frontmatter does not parse: %v", err)
+	}
+}
+
+func TestWindowsLineEndings(t *testing.T) {
+	d, err := Parse([]byte("---\r\ntitle: Cache the config\r\npriority: High\r\n---\r\n\r\nBody.\r\n"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if d.Get("title") != "Cache the config" || d.Get("priority") != "High" || d.Body != "\nBody.\n" {
+		t.Errorf("title=%q priority=%q body=%q", d.Get("title"), d.Get("priority"), d.Body)
+	}
+}
+
+func TestWriteRefusesAStaleHash(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "ABC-0001-ticket-x.md")
+	first, err := Write(path, []byte("one\n"), "")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := Write(path, []byte("two\n"), "not-the-hash"); fail.As(err).Kind != fail.Conflict {
+		t.Fatalf("stale hash: %v", err)
+	}
+	if _, err := Write(path, []byte("two\n"), first); err != nil {
+		t.Fatal(err)
+	}
+	if data, _ := os.ReadFile(path); string(data) != "two\n" {
+		t.Errorf("file holds %q", data)
+	}
+}
+
+func TestSlug(t *testing.T) {
+	cases := map[string]string{
+		"Cache the config":     "cache-the-config",
+		"Core: storage, index": "core-storage-index",
+		"  !!!  ":              "untitled",
+		"Core foundation: Go layout, file store, lock, index and ticket CRUD": "core-foundation-go-layout-file-store-lock-index-and-ticket",
+	}
+	for title, want := range cases {
+		if got := Slug(title); got != want {
+			t.Errorf("Slug(%q) = %q, want %q", title, got, want)
+		}
+	}
+}
+
+func TestCodeLessComparesNumbers(t *testing.T) {
+	if !CodeLess("ABC-9999", "ABC-10000") || CodeLess("ABC-0002", "ABC-0001") {
+		t.Error("codes must sort by number")
+	}
+}
+
+func TestLoadTicketAndAPI(t *testing.T) {
+	project := t.TempDir()
+	path := filepath.Join(project, "docs", "dev", "todo", "ABC-0001", "ABC-0001-ticket-cache-the-config.md")
+	if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(path, []byte("---\ntitle: Cache the config\npriority: High\nlabels: [perf]\npoints: 3\n---\n\nBody.\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	ticket, err := LoadTicket(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	a := ticket.API(project)
+	if a.Code != "ABC-0001" || a.Column != "todo" || a.Title != "Cache the config" || a.Path != "docs/dev/todo/ABC-0001/ABC-0001-ticket-cache-the-config.md" || len(a.Labels) != 1 || *a.Points != 3 || a.Body != "Body.\n" || len(a.Hash) != 64 {
+		t.Errorf("got %+v", a)
+	}
+}
