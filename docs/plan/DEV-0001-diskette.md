@@ -650,7 +650,7 @@ Consequences for later work: <how the CLI will be invoked without typing `php-cl
 
 - [x] **Unit** · N/A: the spike classes are exercised end to end by the two feature tests and are replaced by the core domain layer.
 - [x] **Feature** · `tests/Feature/TicketsCommandTest.php`: `artisan tickets` in a temp repo prints `DEV-0001`, priority `2`, `todo`, `Cache the config`, and writes the row to `.diskette/state.sqlite`. `tests/Feature/TicketSearchToolTest.php`: `ticket_search` with `status=todo` returns `Cache the config` and leaves out the `done` ticket.
-- [ ] **Verification** · The spike gate from the spec's build order (step 0), a precondition for VP-7: on Linux and macOS the binary is at most 150 MB, the median `tickets` start is at most 300 ms, the fixture ticket is listed, and the MCP call returns it. Tick only after `docs/wiki/frankenphp-static-binary-spike.md` records those numbers.
+- [x] **Verification** · The spike gate from the spec's build order (step 0), a precondition for VP-7: on Linux and macOS the binary is at most 150 MB, the median `tickets` start is at most 300 ms, the fixture ticket is listed, and the MCP call returns it. Tick only after `docs/wiki/frankenphp-static-binary-spike.md` records those numbers.
 
 ##### Manual *(covers the spike gate)*
 1. `cd /storage/development/lioneil/diskette`
