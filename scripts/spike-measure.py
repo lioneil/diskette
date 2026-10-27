@@ -8,7 +8,10 @@ import sys
 import tempfile
 import time
 
-binary = os.path.abspath(sys.argv[1])
+go = sys.argv[1] == "--go"
+binary = os.path.abspath(sys.argv[-1])
+list_args = ("list",) if go else ("php-cli", "artisan", "tickets")
+mcp_args = ("mcp",) if go else ("php-cli", "artisan", "mcp:start", "diskette")
 
 repo = os.path.realpath(tempfile.mkdtemp(prefix="diskette-repo-"))
 ticket_dir = os.path.join(repo, "docs", "dev", "todo", "ABC-0001")
@@ -23,10 +26,19 @@ for sub in ("framework/cache/data", "framework/views", "logs"):
 env = dict(os.environ, DISKETTE_CWD=repo, DISKETTE_STORAGE_PATH=storage)
 
 
-def run(*args, stdin=None, timeout=300):
+def run(*args, stdin=None, timeout=300, linger=0):
     started = time.perf_counter()
     try:
-        done = subprocess.run([binary, *args], cwd=repo, env=env, input=stdin, capture_output=True, text=True, timeout=timeout)
+        if linger:
+            # The Go MCP server drops in-flight requests when stdin reaches EOF, so keep it open until they are answered.
+            proc = subprocess.Popen([binary, *args], cwd=repo, env=env, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
+            proc.stdin.write(stdin)
+            proc.stdin.flush()
+            time.sleep(linger)
+            stdout, stderr = proc.communicate(timeout=timeout)
+            done = subprocess.CompletedProcess(proc.args, proc.returncode, stdout, stderr)
+        else:
+            done = subprocess.run([binary, *args], cwd=repo, env=env, input=stdin, capture_output=True, text=True, timeout=timeout)
         out = done.stdout
         if done.returncode != 0:
             print(f"{' '.join(args)} exited {done.returncode}: {done.stderr[-500:]}", file=sys.stderr)
@@ -37,26 +49,27 @@ def run(*args, stdin=None, timeout=300):
 
 
 def warm_median(runs=10):
-    return statistics.median(run("php-cli", "artisan", "tickets")[1] for _ in range(runs))
+    return statistics.median(run(*list_args)[1] for _ in range(runs))
 
 
 print(f"size_mb {os.path.getsize(binary) / 1_000_000:.1f}")
 
-out, first_ms = run("php-cli", "artisan", "tickets")
+out, first_ms = run(*list_args)
 print(f"first_run_ms {first_ms:.0f}")
 print(f"lists_fixture {'ABC-0001' in out}")
 print(f"warm_median_ms {warm_median():.0f}")
 
-run("php-cli", "artisan", "optimize")
-print(f"optimized_warm_median_ms {warm_median():.0f}")
+if not go:
+    run("php-cli", "artisan", "optimize")
+    print(f"optimized_warm_median_ms {warm_median():.0f}")
 
-cwd, _ = run("php-cli", "-r", "echo getcwd();")
-print(f"native_cwd_is_repo {os.path.realpath(cwd.strip() or '/') == repo}")
+    cwd, _ = run("php-cli", "-r", "echo getcwd();")
+    print(f"native_cwd_is_repo {os.path.realpath(cwd.strip() or '/') == repo}")
 
 messages = [
     {"jsonrpc": "2.0", "id": 1, "method": "initialize", "params": {"protocolVersion": "2025-06-18", "capabilities": {}, "clientInfo": {"name": "spike", "version": "0"}}},
     {"jsonrpc": "2.0", "method": "notifications/initialized"},
     {"jsonrpc": "2.0", "id": 2, "method": "tools/call", "params": {"name": "ticket_search", "arguments": {}}},
 ]
-mcp, _ = run("php-cli", "artisan", "mcp:start", "diskette", stdin="".join(json.dumps(m) + "\n" for m in messages), timeout=20)
+mcp, _ = run(*mcp_args, stdin="".join(json.dumps(m) + "\n" for m in messages), timeout=20, linger=1 if go else 0)
 print(f"mcp_tool_call_ok {'Cache the config' in mcp}")
