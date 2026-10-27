@@ -34,7 +34,7 @@ func Scan(root string) ([]Ticket, error) {
 		if err != nil {
 			return nil, err
 		}
-		fields := frontmatter(string(text))
+		fields := frontmatter(strings.ReplaceAll(string(text), "\r\n", "\n"))
 		priority, ok := priorities[fields["priority"]]
 		if !ok {
 			priority = 3

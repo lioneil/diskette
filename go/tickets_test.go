@@ -86,3 +86,23 @@ func TestTicketSearchFiltersByStatus(t *testing.T) {
 		t.Errorf("unexpected result: %s", text)
 	}
 }
+
+func TestScanReadsFrontmatterWithWindowsLineEndings(t *testing.T) {
+	root := t.TempDir()
+	path := filepath.Join(root, "docs", "dev", "todo", "ABC-0003", "ABC-0003-ticket-crlf.md")
+	if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(path, []byte("---\r\ntitle: Cache the config\r\npriority: High\r\n---\r\n\r\nBody.\r\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+
+	tickets, err := Scan(root)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	if len(tickets) != 1 || tickets[0].Title != "Cache the config" || tickets[0].Priority != 2 {
+		t.Errorf("got %+v", tickets)
+	}
+}
