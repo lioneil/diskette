@@ -49,7 +49,7 @@ A mutation takes the lock, validates (roster handles, allowed columns, reserved 
 
 Each sub-project gets its own spec, plan and build cycle. Sub-project specs are written in this repo; once core can import a `tracker` layout, Diskette tracks itself.
 
-0. **Spike (about a day).** A FrankenPHP static binary containing SQLite, one artisan command and one MCP tool, built on Linux and macOS. Record binary size and CLI cold start. A binary over 150 MB or a cold start over 300 ms for `diskette list` reopens the stack decision.
+0. **Spike (about a day).** A FrankenPHP static binary containing SQLite, one artisan command and one MCP tool, built on Linux and macOS. Record binary size and CLI cold start. A binary over 150 MB, or a median start over 300 ms for a ticket listing after the first run, reopens the stack decision. The first run unpacks the embedded app once per binary version and is recorded separately.
 1. **Core.** Storage, index, lock, `doctor`; ticket CRUD, comments and links; sprint and roster domain; CLI parity with `tracker`; the importer.
 2. **MCP server.**
 3. **Web board.** Kanban, backlog, sprint planning, burndown, velocity, epic views, CRUD in the browser, the settings screen.

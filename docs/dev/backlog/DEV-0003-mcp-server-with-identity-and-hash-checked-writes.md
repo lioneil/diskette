@@ -1,0 +1,8 @@
+---
+title: MCP server with identity and hash-checked writes
+type: feature
+priority: High
+size: M
+---
+
+Child of DEV-0001 (spec: docs/specs/DEV-0001-diskette.md). Expose the domain services as the spec's ~15 MCP tools and two resources through laravel/mcp, over stdio (diskette mcp --as <handle>) and over HTTP while serve runs. Done when the spec's VP-4 passes from a real Claude Code session.

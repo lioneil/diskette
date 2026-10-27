@@ -34,7 +34,14 @@ stays navigable in the docs viewer.
 
 ## Backlog
 
-_None._
+| Code | Status | Item | Priority | Size |
+|---|---|---|---|---|
+| DEV-0003 | &#9744; | MCP server with identity and hash-checked writes | High | M |
+| DEV-0002 | &#9744; | Core: storage, index, ticket CRUD, sprints, roster and the importer | High | L |
+| DEV-0006 | &#9744; | Distribution and agent-kit cutover | Medium | M |
+| DEV-0005 | &#9744; | Wiki: GitHub-style pages with links, history, backlinks and search | Medium | M |
+| DEV-0004 | &#9744; | Web board: kanban, backlog, sprint planning, burndown and browser CRUD | Medium | L |
+| DEV-0007 | &#9744; | AI chat with bring-your-own key | Low | M |
 
 ---
 
