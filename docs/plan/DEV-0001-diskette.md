@@ -57,7 +57,7 @@ A Laravel app that lists tickets into SQLite and answers one MCP tool call, buil
 **Interfaces:**
 - Produces: `php artisan --version` prints `Laravel Framework 13.` followed by the patch version; `./vendor/bin/pest` runs the skeleton's example tests.
 
-- [ ] **Step 1: Create the skeleton beside the repo**
+- [x] **Step 1: Create the skeleton beside the repo**
 
 ```bash
 cd /storage/development/lioneil
@@ -75,15 +75,15 @@ composer require pestphp/pest pestphp/pest-plugin-laravel --dev -W
 ./vendor/bin/pest --init
 ```
 
-- [ ] **Step 2: Copy it into the repo and remove the scratch copy**
+- [x] **Step 2: Copy it into the repo and remove the scratch copy**
 
 ```bash
 rsync -a --exclude .git /storage/development/lioneil/diskette-skeleton/ /storage/development/lioneil/diskette/
 rm -rf /storage/development/lioneil/diskette-skeleton
 ```
 
-- [ ] **Step 3: Run it:** `cd /storage/development/lioneil/diskette && php artisan --version && ./vendor/bin/pest` prints `Laravel Framework 13.x.y`, then the example tests PASS.
-- [ ] **Step 4: Commit:** `git add -A && git commit -m "chore: scaffold the Laravel app with Pest"`.
+- [x] **Step 3: Run it:** `cd /storage/development/lioneil/diskette && php artisan --version && ./vendor/bin/pest` prints `Laravel Framework 13.x.y`, then the example tests PASS.
+- [x] **Step 4: Commit:** `git add -A && git commit -m "chore: scaffold the Laravel app with Pest"`.
 
 ### Task 2: The `tickets` command and the SQLite index
 
@@ -97,7 +97,7 @@ rm -rf /storage/development/lioneil/diskette-skeleton
 - Produces: `TicketIndex::write(string $root, array $tickets): string` returning the SQLite path `<root>/.diskette/state.sqlite`
 - Produces: `php artisan tickets`, a compact table with headers `ID`, `P`, `STATUS`, `TITLE`
 
-- [ ] **Step 1: Write the failing test** in `tests/Feature/TicketsCommandTest.php`
+- [x] **Step 1: Write the failing test** in `tests/Feature/TicketsCommandTest.php`
 
 ```php
 <?php
@@ -130,8 +130,8 @@ test('lists the tickets under the current directory and indexes them', function 
 });
 ```
 
-- [ ] **Step 2: Run it, watch it fail:** `./vendor/bin/pest tests/Feature/TicketsCommandTest.php` FAILS with `The command "tickets" does not exist.`
-- [ ] **Step 3: Minimal implementation**
+- [x] **Step 2: Run it, watch it fail:** `./vendor/bin/pest tests/Feature/TicketsCommandTest.php` FAILS with `The command "tickets" does not exist.`
+- [x] **Step 3: Minimal implementation**
 
 `app/Spike/Workdir.php`:
 
@@ -281,8 +281,8 @@ class Tickets extends Command
 }
 ```
 
-- [ ] **Step 4: Run it, watch it pass:** `./vendor/bin/pest tests/Feature/TicketsCommandTest.php` PASSES.
-- [ ] **Step 5: Commit:** `git add -A && git commit -m "feat: list tickets from docs/dev into a SQLite index"`.
+- [x] **Step 4: Run it, watch it pass:** `./vendor/bin/pest tests/Feature/TicketsCommandTest.php` PASSES.
+- [x] **Step 5: Commit:** `git add -A && git commit -m "feat: list tickets from docs/dev into a SQLite index"`.
 
 ### Task 3: The `ticket_search` MCP tool
 
@@ -297,7 +297,7 @@ class Tickets extends Command
 - Produces: MCP tool `ticket_search` with an optional string argument `status`, returning the matching rows as JSON text
 - Produces: local MCP server `diskette`, started with `php artisan mcp:start diskette`
 
-- [ ] **Step 1: Install the package and publish the routes file**
+- [x] **Step 1: Install the package and publish the routes file**
 
 ```bash
 cd /storage/development/lioneil/diskette
@@ -305,7 +305,7 @@ composer require laravel/mcp
 php artisan vendor:publish --tag=ai-routes
 ```
 
-- [ ] **Step 2: Write the failing test** in `tests/Feature/TicketSearchToolTest.php`
+- [x] **Step 2: Write the failing test** in `tests/Feature/TicketSearchToolTest.php`
 
 ```php
 <?php
@@ -339,8 +339,8 @@ test('ticket_search returns the tickets in the requested column', function () {
 
 If `assertDontSee` does not exist in the installed `laravel/mcp` version, drop that line; `assertSee('Cache the config')` alone still proves the filtered call returns the `todo` ticket.
 
-- [ ] **Step 3: Run it, watch it fail:** `./vendor/bin/pest tests/Feature/TicketSearchToolTest.php` FAILS with `Class "App\Mcp\Servers\DisketteServer" not found`.
-- [ ] **Step 4: Minimal implementation**
+- [x] **Step 3: Run it, watch it fail:** `./vendor/bin/pest tests/Feature/TicketSearchToolTest.php` FAILS with `Class "App\Mcp\Servers\DisketteServer" not found`.
+- [x] **Step 4: Minimal implementation**
 
 `app/Mcp/Tools/TicketSearchTool.php`:
 
@@ -419,8 +419,8 @@ use Laravel\Mcp\Facades\Mcp;
 Mcp::local('diskette', DisketteServer::class);
 ```
 
-- [ ] **Step 5: Run it, watch it pass:** `./vendor/bin/pest` PASSES (the example tests, `TicketsCommandTest` and `TicketSearchToolTest`).
-- [ ] **Step 6: Commit:** `git add -A && git commit -m "feat: expose ticket_search over a local MCP server"`.
+- [x] **Step 5: Run it, watch it pass:** `./vendor/bin/pest` PASSES (the example tests, `TicketsCommandTest` and `TicketSearchToolTest`).
+- [x] **Step 6: Commit:** `git add -A && git commit -m "feat: expose ticket_search over a local MCP server"`.
 
 ### Task 4: Linux static binary
 
@@ -433,7 +433,7 @@ Mcp::local('diskette', DisketteServer::class);
 - Consumes: environment variable `DISKETTE_STORAGE_PATH`, an absolute writable directory containing `framework/cache/data`, `framework/views` and `logs`
 - Produces: `dist/diskette-linux-x86_64`, run as `dist/diskette-linux-x86_64 php-cli artisan <command>`
 
-- [ ] **Step 1: Make the storage path configurable.** `bootstrap/app.php` ends with a chain from `Application::configure(basePath: dirname(__DIR__))` to `->create();` that it returns directly. Assign the result, set the storage path when the variable is present, then return it:
+- [x] **Step 1: Make the storage path configurable.** `bootstrap/app.php` ends with a chain from `Application::configure(basePath: dirname(__DIR__))` to `->create();` that it returns directly. Assign the result, set the storage path when the variable is present, then return it:
 
 ```php
 $app = Application::configure(basePath: dirname(__DIR__))
@@ -447,8 +447,8 @@ if ($storage = getenv('DISKETTE_STORAGE_PATH')) {
 return $app;
 ```
 
-- [ ] **Step 2: Run the suite:** `./vendor/bin/pest` PASSES (nothing sets the variable in tests, so behaviour is unchanged).
-- [ ] **Step 3: Write `static-build.Dockerfile`**
+- [x] **Step 2: Run the suite:** `./vendor/bin/pest` PASSES (nothing sets the variable in tests, so behaviour is unchanged).
+- [x] **Step 3: Write `static-build.Dockerfile`**
 
 ```dockerfile
 FROM --platform=linux/amd64 dunglas/frankenphp:static-builder-gnu
@@ -466,7 +466,7 @@ WORKDIR /go/src/app/
 RUN EMBED=dist/app/ PHP_EXTENSIONS=ctype,curl,dom,fileinfo,filter,iconv,mbstring,openssl,pcntl,pdo,pdo_sqlite,phar,posix,session,sodium,sqlite3,tokenizer,xml,xmlwriter,zlib ./build-static.sh
 ```
 
-- [ ] **Step 4: Write `.dockerignore`**
+- [x] **Step 4: Write `.dockerignore`**
 
 ```
 .git
@@ -477,7 +477,7 @@ dist
 .env
 ```
 
-- [ ] **Step 5: Ignore build output:** `printf '/dist\n' >> .gitignore`.
+- [x] **Step 5: Ignore build output:** `printf '/dist\n' >> .gitignore`.
 - [ ] **Step 6: Build and extract the binary.** The first build compiles PHP and can take 20 to 40 minutes.
 
 ```bash
@@ -502,7 +502,7 @@ If the build fails on an extension name, remove that name from `PHP_EXTENSIONS`,
 - Consumes: a built binary path, run as `<binary> php-cli artisan tickets` and `<binary> php-cli artisan mcp:start diskette`
 - Produces: `python3 scripts/spike-measure.py <binary>` prints one `key value` line each for `size_mb`, `first_run_ms`, `lists_fixture`, `warm_median_ms`, `optimized_warm_median_ms`, `native_cwd_is_repo`, `mcp_tool_call_ok`
 
-- [ ] **Step 1: Write `scripts/spike-measure.py`**
+- [x] **Step 1: Write `scripts/spike-measure.py`**
 
 ```python
 #!/usr/bin/env python3
@@ -568,7 +568,7 @@ print(f"mcp_tool_call_ok {'Cache the config' in mcp}")
 ```
 
 - [ ] **Step 2: Run it on the Linux binary:** `python3 scripts/spike-measure.py dist/diskette-linux-x86_64` prints seven `key value` lines, including `lists_fixture True` and `mcp_tool_call_ok True`. Keep the output for Task 6.
-- [ ] **Step 3: Write `.github/workflows/spike-static-build.yml`**
+- [x] **Step 3: Write `.github/workflows/spike-static-build.yml`**
 
 ```yaml
 name: spike-static-build
@@ -612,7 +612,7 @@ jobs:
 
 The workflow deletes `docs/` and `tests/` only inside the runner's checkout.
 
-- [ ] **Step 4: Commit:** `git add -A && git commit -m "build: measure the static binary and build it on macOS"`.
+- [x] **Step 4: Commit:** `git add -A && git commit -m "build: measure the static binary and build it on macOS"`.
 - [ ] **Step 5 (needs the user): Publish the repo and run the workflow.** Creating the GitHub repo and pushing to it is the user's decision. Once the user has created `lioneil/diskette` and added it as `origin`: `git push -u origin main && gh workflow run spike-static-build.yml && gh run watch`. Copy the seven `key value` lines from the **Measure** step's log for Task 6.
 
 ### Task 6: Record the results and apply the gate
