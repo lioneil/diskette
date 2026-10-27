@@ -17,7 +17,7 @@ A `diskette` binary that can initialise a project, create, show, edit, move, fin
 - Delete `go/`; its scan, index and MCP code is rewritten into the packages below.
 - The Go module is `github.com/lioneil/diskette` at the repo root, with the layout from DEV-0001's Code layout section. This ticket creates `cmd/diskette/` and `internal/{config,store,lock,index,domain,api,cli}`.
 - `.github/workflows/ci.yml` runs on every push and pull request: `gofmt -l` must print nothing, then `go vet ./...`, `go test ./...` and `go build ./cmd/diskette` on `ubuntu-latest`, `macos-14` and `windows-latest`.
-- `.gitignore` drops the Laravel entries and keeps `/dist` and `/.diskette/`. `.gitattributes` keeps only `* text=auto eol=lf`, so checkouts on Windows keep LF test fixtures. `.editorconfig` drops the Docker Compose section and sets tabs for `*.go`.
+- `.gitignore` drops the Laravel entries and the spike's `/.diskette` entry (a project commits `.diskette/config.yml` and `sequence`, and `.diskette/.gitignore` already leaves out the lock and the index), and keeps `/dist`. `.gitattributes` keeps only `* text=auto eol=lf`, so checkouts on Windows keep LF test fixtures. `.editorconfig` drops the Docker Compose section and sets tabs for `*.go`.
 - The README's build section points at `go build ./cmd/diskette`.
 
 ## Design
@@ -168,4 +168,4 @@ Comments, links, `doc`, roster commands, `whoami` and `reporter` defaulting (DEV
 **VP-5: List, board and errors (AC 7, AC 8, AC 9)**
 - Preconditions: an initialised project with tickets across columns, types, priorities, assignees and labels, one of them archived.
 - Expectations: each filter and free-text query returns the matching set; the archived ticket appears only with `--all` or `status=archived`; `build` and `check` agree; errors use the documented codes and shape.
-- Verified when: the `list`, `build`, `check` and error testscript cases pass, `diskette check` exits 1 after a `new` and 0 after `diskette build`, and `diskette edit ABC-0001 --priority Urgent --json` exits 2 with `{"error":{"code":"validation",...,"hint":...}}` on stdout.
+- Verified when: the `list`, `build`, `check` and error testscript cases pass, `diskette check` exits 1 after a `new` and 0 after `diskette build`, and `diskette edit ABC-0001 --priority Hihg --json` exits 2 with `{"error":{"code":"validation",...,"hint":...}}` on stdout.
