@@ -57,7 +57,7 @@ A Laravel app that lists tickets into SQLite and answers one MCP tool call, buil
 **Interfaces:**
 - Produces: `php artisan --version` prints `Laravel Framework 13.` followed by the patch version; `./vendor/bin/pest` runs the skeleton's example tests.
 
-- [ ] **Step 1: Create the skeleton beside the repo**
+- [x] **Step 1: Create the skeleton beside the repo**
 
 ```bash
 cd /storage/development/lioneil
@@ -75,15 +75,15 @@ composer require pestphp/pest pestphp/pest-plugin-laravel --dev -W
 ./vendor/bin/pest --init
 ```
 
-- [ ] **Step 2: Copy it into the repo and remove the scratch copy**
+- [x] **Step 2: Copy it into the repo and remove the scratch copy**
 
 ```bash
 rsync -a --exclude .git /storage/development/lioneil/diskette-skeleton/ /storage/development/lioneil/diskette/
 rm -rf /storage/development/lioneil/diskette-skeleton
 ```
 
-- [ ] **Step 3: Run it:** `cd /storage/development/lioneil/diskette && php artisan --version && ./vendor/bin/pest` prints `Laravel Framework 13.x.y`, then the example tests PASS.
-- [ ] **Step 4: Commit:** `git add -A && git commit -m "chore: scaffold the Laravel app with Pest"`.
+- [x] **Step 3: Run it:** `cd /storage/development/lioneil/diskette && php artisan --version && ./vendor/bin/pest` prints `Laravel Framework 13.x.y`, then the example tests PASS.
+- [x] **Step 4: Commit:** `git add -A && git commit -m "chore: scaffold the Laravel app with Pest"`.
 
 ### Task 2: The `tickets` command and the SQLite index
 
