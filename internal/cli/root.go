@@ -5,11 +5,14 @@ import (
 	"encoding/json"
 	"fmt"
 	"io"
+	"os"
 	"strings"
 
 	"github.com/spf13/cobra"
 
 	"github.com/lioneil/diskette/internal/api"
+	"github.com/lioneil/diskette/internal/config"
+	"github.com/lioneil/diskette/internal/domain"
 	"github.com/lioneil/diskette/internal/fail"
 )
 
@@ -35,6 +38,7 @@ func Execute(args []string, stdin io.Reader, stdout, stderr io.Writer) int {
 	root.SetFlagErrorFunc(func(c *cobra.Command, err error) error {
 		return fail.New(fail.Validation, err.Error(), "run "+c.CommandPath()+" --help")
 	})
+	root.AddCommand(a.initCmd(), a.newCmd(), a.showCmd(), a.findCmd())
 	root.SetArgs(args)
 	root.SetIn(stdin)
 	root.SetOut(stdout)
@@ -75,4 +79,34 @@ func args(n int, usage string) cobra.PositionalArgs {
 		}
 		return nil
 	}
+}
+
+// service opens the project that contains the working directory.
+func (a *app) service() (*domain.Service, error) {
+	wd, err := os.Getwd()
+	if err != nil {
+		return nil, err
+	}
+	cfg, err := config.Find(wd)
+	if err != nil {
+		return nil, err
+	}
+	return domain.Open(cfg)
+}
+
+// fresh opens the project and refreshes the index, printing what the refresh skipped to stderr.
+func (a *app) fresh() (*domain.Service, error) {
+	s, err := a.service()
+	if err != nil {
+		return nil, err
+	}
+	ch, err := s.Refresh()
+	if err != nil {
+		s.Close()
+		return nil, err
+	}
+	for _, w := range ch.Warnings {
+		fmt.Fprintln(a.stderr, "warning: "+w)
+	}
+	return s, nil
 }
