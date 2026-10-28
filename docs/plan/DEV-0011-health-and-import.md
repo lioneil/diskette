@@ -2703,7 +2703,7 @@ and in `internal/cli/root.go` append `a.doctorCmd(), a.checkCmd()` to the `root.
 - Consumes: `config.Load(dir string) (*config.Config, error)`.
 - Produces: `config.InitAt(dir, key, name, root string) (*config.Config, error)`; `config.Init(dir, key, name string) (*config.Config, error)` keeps its behaviour by calling `InitAt` with `docs/dev`.
 
-- [ ] **Step 1: Write the failing test.** Append to `internal/config/config_test.go`:
+- [x] **Step 1: Write the failing test.** Append to `internal/config/config_test.go`:
 
 ```go
 func TestInitAtPutsTheTicketsUnderTheRoot(t *testing.T) {
@@ -2721,8 +2721,8 @@ func TestInitAtPutsTheTicketsUnderTheRoot(t *testing.T) {
 }
 ```
 
-- [ ] **Step 2: Run it, watch it fail.** `go test ./internal/config/ -run TestInitAt` fails to compile: `undefined: InitAt`.
-- [ ] **Step 3: Take the root as an argument.** In `internal/config/config.go`, replace the line `func Init(dir, key, name string) (*Config, error) {` with:
+- [x] **Step 2: Run it, watch it fail.** `go test ./internal/config/ -run TestInitAt` fails to compile: `undefined: InitAt`.
+- [x] **Step 3: Take the root as an argument.** In `internal/config/config.go`, replace the line `func Init(dir, key, name string) (*Config, error) {` with:
 
 ```go
 func Init(dir, key, name string) (*Config, error) { return InitAt(dir, key, name, "docs/dev") }
@@ -2733,8 +2733,8 @@ func InitAt(dir, key, name, root string) (*Config, error) {
 
 and in the `&Config{...}` literal of what is now `InitAt`, change `Root:    "docs/dev",` to `Root:    root,`.
 
-- [ ] **Step 4: Run it, watch it pass.** `go test ./internal/config/` → `ok`.
-- [ ] **Step 5: Commit.** `test -z "$(gofmt -l .)" && go vet ./...` prints nothing and exits 0; then `git add internal && git -c user.name="John Lioneil Dionisio" -c user.email="john.dionisio1@gmail.com" commit -m "feat(config): init a project at a given root"`.
+- [x] **Step 4: Run it, watch it pass.** `go test ./internal/config/` → `ok`.
+- [x] **Step 5: Commit.** `test -z "$(gofmt -l .)" && go vet ./...` prints nothing and exits 0; then `git add internal && git -c user.name="John Lioneil Dionisio" -c user.email="john.dionisio1@gmail.com" commit -m "feat(config): init a project at a given root"`.
 
 ### Task 13: The importer
 
