@@ -29,7 +29,7 @@ func TestInitWritesTheProject(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	for path, want := range map[string]string{".diskette/.gitignore": "local.yml\n", ".gitignore": "/docs/dev/**/ABC-[0-9][0-9][0-9][0-9]-progress-*.md\n/docs/dev/**/ABC-[0-9][0-9][0-9][0-9][0-9]-progress-*.md\n/docs/dev/**/ABC-[0-9][0-9][0-9][0-9][0-9][0-9]-progress-*.md\n"} {
+	for path, want := range map[string]string{".diskette/.gitignore": "local.yml\n", ".gitignore": "/docs/dev/**/progress/*\n"} {
 		data, err := os.ReadFile(filepath.Join(dir, path))
 		if err != nil || !strings.Contains(string(data), want) {
 			t.Errorf("%s: %q %v", path, data, err)
@@ -137,7 +137,7 @@ func TestIgnoreKindAppendsTheLineOnce(t *testing.T) {
 		}
 	}
 	data, _ := os.ReadFile(path)
-	if string(data) != "/dist\n/docs/dev/**/ABC-[0-9][0-9][0-9][0-9]-progress-*.md\n/docs/dev/**/ABC-[0-9][0-9][0-9][0-9][0-9]-progress-*.md\n/docs/dev/**/ABC-[0-9][0-9][0-9][0-9][0-9][0-9]-progress-*.md\n" {
+	if string(data) != "/dist\n/docs/dev/**/progress/*\n" {
 		t.Errorf("got %q", data)
 	}
 }
@@ -182,7 +182,7 @@ func TestIgnoreKindWithTheProjectFolderAsRoot(t *testing.T) {
 		t.Fatal(err)
 	}
 	data, _ := os.ReadFile(filepath.Join(cfg.Dir, ".gitignore"))
-	if !strings.HasPrefix(string(data), "/**/ABC-[0-9][0-9][0-9][0-9]-progress-*.md\n") {
+	if !strings.HasPrefix(string(data), "/**/progress/*\n") {
 		t.Errorf("got %q", data)
 	}
 }

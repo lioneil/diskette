@@ -538,7 +538,7 @@ func TestDocAddsAFileOnceAndIgnoresLocalKinds(t *testing.T) {
 	if _, _, err := s.Doc(ticket.Code, "notes"); err != nil {
 		t.Fatal(err)
 	}
-	if !strings.Contains(read(t, s, ".gitignore"), "/docs/dev/**/ABC-[0-9][0-9][0-9][0-9]-notes-*.md\n/docs/dev/**/ABC-[0-9][0-9][0-9][0-9][0-9]-notes-*.md\n/docs/dev/**/ABC-[0-9][0-9][0-9][0-9][0-9][0-9]-notes-*.md\n") {
+	if !strings.Contains(read(t, s, ".gitignore"), "/docs/dev/**/notes/*\n") {
 		t.Errorf(".gitignore:\n%s", read(t, s, ".gitignore"))
 	}
 	for _, kind := range []string{"my-spec", "ticket", "comment", "Spec"} {
@@ -1130,5 +1130,26 @@ func TestDoctorFixReportsABrokenSprintFileInsteadOfFailing(t *testing.T) {
 	}
 	if len(warned) != 1 {
 		t.Errorf("warnings %q, want one about the sprint log", warned)
+	}
+}
+
+func TestALocalKindDocumentLivesInItsOwnFolder(t *testing.T) {
+	s := setup(t)
+	s.Create(NewTicket{Title: "Cache the config"})
+	d, created, err := s.Doc("ABC-0001", "progress")
+	if err != nil || !created || d.Path != "docs/dev/backlog/ABC-0001/progress/ABC-0001-progress-cache-the-config.md" {
+		t.Fatalf("doc %+v %v %v", d, created, err)
+	}
+	writeFile(t, s, "docs/dev/backlog/ABC-0001/progress/notes.md", "Scratch.\n")
+	if _, _, err := s.Doc("ABC-0001", "spec"); err != nil {
+		t.Fatal(err)
+	}
+	docs, err := s.Docs("ABC-0001")
+	if err != nil || len(docs) != 2 || docs[0].Kind != "progress" || docs[1].Kind != "spec" {
+		t.Fatalf("docs %+v %v", docs, err)
+	}
+	again, created, err := s.Doc("ABC-0001", "progress")
+	if err != nil || created || again.Path != d.Path {
+		t.Errorf("second doc %+v %v %v", again, created, err)
 	}
 }

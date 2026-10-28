@@ -1,7 +1,9 @@
 package domain
 
 import (
+	"errors"
 	"fmt"
+	"io/fs"
 	"os"
 	"path/filepath"
 	"regexp"
@@ -18,7 +20,7 @@ var docKindPattern = regexp.MustCompile(`^[a-z][a-z0-9]*$`)
 
 // Doc adds a document of kind to the ticket's folder, headed with the ticket's title, and reports whether it
 // wrote one: when the ticket has a document of that kind already, that one is returned. A kind in local_kinds
-// is first added to the project's .gitignore.
+// is first added to the project's .gitignore, and its document goes in the <kind>/ folder of the ticket's folder.
 func (s *Service) Doc(code, kind string) (api.DocFile, bool, error) {
 	var out api.DocFile
 	created := false
@@ -47,7 +49,14 @@ func (s *Service) Doc(code, kind string) (api.DocFile, bool, error) {
 		}
 		ticketFile := s.abs(t.Path)
 		slug := strings.TrimSuffix(strings.TrimPrefix(filepath.Base(ticketFile), code+"-ticket-"), ".md")
-		path := filepath.Join(filepath.Dir(ticketFile), store.DocFileName(code, kind, slug))
+		dir := filepath.Dir(ticketFile)
+		if slices.Contains(s.cfg.LocalKinds, kind) {
+			dir = filepath.Join(dir, kind)
+			if err := os.MkdirAll(dir, 0o755); err != nil {
+				return err
+			}
+		}
+		path := filepath.Join(dir, store.DocFileName(code, kind, slug))
 		if _, err := store.Write(path, []byte("# "+t.Title+"\n"), ""); err != nil {
 			return err
 		}
@@ -57,23 +66,39 @@ func (s *Service) Doc(code, kind string) (api.DocFile, bool, error) {
 	return out, created, err
 }
 
-// Docs lists the documents in a ticket's folder other than the ticket file, in file name order.
+// Docs lists the documents in a ticket's folder other than the ticket file, and in its local kinds' folders,
+// in file name order.
 func (s *Service) Docs(code string) ([]api.DocFile, error) {
 	t, err := s.Get(code)
 	if err != nil {
 		return nil, err
 	}
 	dir := filepath.Dir(s.abs(t.Path))
-	entries, err := os.ReadDir(dir)
-	if err != nil {
+	out := []api.DocFile{}
+	add := func(dir, only string) error {
+		entries, err := os.ReadDir(dir)
+		if err != nil {
+			if only != "" && errors.Is(err, fs.ErrNotExist) {
+				return nil
+			}
+			return err
+		}
+		for _, e := range entries {
+			if kind, ok := store.DocKind(code, e.Name()); ok && !e.IsDir() && kind != "ticket" && (only == "" || kind == only) {
+				out = append(out, api.DocFile{Kind: kind, Path: s.rel(filepath.Join(dir, e.Name()))})
+			}
+		}
+		return nil
+	}
+	if err := add(dir, ""); err != nil {
 		return nil, err
 	}
-	out := []api.DocFile{}
-	for _, e := range entries {
-		if kind, ok := store.DocKind(code, e.Name()); ok && !e.IsDir() && kind != "ticket" {
-			out = append(out, api.DocFile{Kind: kind, Path: s.rel(filepath.Join(dir, e.Name()))})
+	for _, kind := range s.cfg.LocalKinds {
+		if err := add(filepath.Join(dir, kind), kind); err != nil {
+			return nil, err
 		}
 	}
+	slices.SortFunc(out, func(a, b api.DocFile) int { return strings.Compare(filepath.Base(a.Path), filepath.Base(b.Path)) })
 	return out, nil
 }
 
