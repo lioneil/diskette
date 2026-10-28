@@ -3545,8 +3545,8 @@ func (a *app) deleteCmd() *cobra.Command {
 - Produces: `domain.Rank(priority string) int` (Highest 1 to Lowest 5, Medium for missing), `cli.parseQuery(argv []string, all bool) (index.Query, error)`, `cli.writeTable(w io.Writer, tickets []api.Ticket) error`.
 - Produces: `diskette list [QUERY...] [--all]`.
 
-- [ ] **Step 1: Add the module:** `go get golang.org/x/term@latest`.
-- [ ] **Step 2: Write the failing tests.** `internal/cli/table_test.go`:
+- [x] **Step 1: Add the module:** `go get golang.org/x/term@latest`.
+- [x] **Step 2: Write the failing tests.** `internal/cli/table_test.go`:
 
 ```go
 package cli
@@ -3686,8 +3686,8 @@ type: task
 ---
 ```
 
-- [ ] **Step 3: Run them, watch them fail:** `go test ./internal/cli/ ./cmd/diskette/` FAILS: cli with `undefined: writeTable`, the scripts with `unknown command "list"`.
-- [ ] **Step 4: Write `internal/domain/board.go`** (Task 11 adds the board itself to this file)
+- [x] **Step 3: Run them, watch them fail:** `go test ./internal/cli/ ./cmd/diskette/` FAILS: cli with `undefined: writeTable`, the scripts with `unknown command "list"`.
+- [x] **Step 4: Write `internal/domain/board.go`** (Task 11 adds the board itself to this file)
 
 ```go
 package domain
@@ -3703,7 +3703,7 @@ func Rank(priority string) int {
 }
 ```
 
-- [ ] **Step 5: Write `internal/cli/table.go`**
+- [x] **Step 5: Write `internal/cli/table.go`**
 
 ```go
 package cli
@@ -3783,7 +3783,7 @@ func terminal(w io.Writer) (bool, int) {
 }
 ```
 
-- [ ] **Step 6: Write `internal/cli/list.go`** and add `a.listCmd()` to `root.AddCommand` in `internal/cli/root.go`.
+- [x] **Step 6: Write `internal/cli/list.go`** and add `a.listCmd()` to `root.AddCommand` in `internal/cli/root.go`.
 
 ```go
 package cli
@@ -3865,8 +3865,8 @@ func parseQuery(argv []string, all bool) (index.Query, error) {
 }
 ```
 
-- [ ] **Step 7: Run them, watch them pass:** `go test ./internal/cli/ ./cmd/diskette/` PASSES.
-- [ ] **Step 8: Commit:** `gofmt -l . && go vet ./... && go test ./... && git add -A && git commit -m "feat: list tickets with filters, free text and a borderless table"`.
+- [x] **Step 7: Run them, watch them pass:** `go test ./internal/cli/ ./cmd/diskette/` PASSES.
+- [x] **Step 8: Commit:** `gofmt -l . && go vet ./... && go test ./... && git add -A && git commit -m "feat: list tickets with filters, free text and a borderless table"`.
 
 ### Task 11: Build and check the board file
 
