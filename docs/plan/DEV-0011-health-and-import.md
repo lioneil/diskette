@@ -71,7 +71,7 @@ Reuse and confidence:
 - Consumes: `store.Write(path string, data []byte, expectedHash string) (string, error)`, `store.HashBytes(data []byte) string`.
 - Produces: `mdlink.Link{Start, End, Open, Close int; Target, Text string}` (`Open` is -1 when no `[` opens the link), `mdlink.IsRelative(target string) bool`, `mdlink.Split(target string) (string, string)`, `mdlink.Find(text string) []Link`, `mdlink.Rewrite(text, oldDir, newDir string, mapPath func(string) (string, bool)) (string, bool)`, `type mdlink.Moves map[string]string`, `(Moves).Map(path string) (string, bool)`, `(Moves).Invert() Moves`, `(Moves).From() []string`, `(Moves).To() []string`, `mdlink.Files(roots ...string) ([]string, error)` (a root may be a single file), `mdlink.Sources(files, targets []string) ([]string, error)`, `mdlink.Failure{Path string; Err error}`, `mdlink.RewriteFiles(files []string, moves, redirects Moves) ([]string, []Failure)`, `mdlink.Unlink(text, dir string, drop func(string) bool) (string, bool)` (replaces a link by its text, an image by its alt text; the importer's test covers it).
 
-- [ ] **Step 1: Write the failing tests.** Create `internal/mdlink/mdlink_test.go`:
+- [x] **Step 1: Write the failing tests.** Create `internal/mdlink/mdlink_test.go`:
 
 ```go
 package mdlink
@@ -177,8 +177,8 @@ func TestSourcesAndRewriteFilesFollowAMove(t *testing.T) {
 }
 ```
 
-- [ ] **Step 2: Run them, watch them fail.** `go test ./internal/mdlink/` fails to compile: `undefined: Find`, `undefined: Rewrite`, `undefined: Moves`, `undefined: Sources`.
-- [ ] **Step 3: Write the package.** Create `internal/mdlink/mdlink.go`:
+- [x] **Step 2: Run them, watch them fail.** `go test ./internal/mdlink/` fails to compile: `undefined: Find`, `undefined: Rewrite`, `undefined: Moves`, `undefined: Sources`.
+- [x] **Step 3: Write the package.** Create `internal/mdlink/mdlink.go`:
 
 ```go
 // Package mdlink finds and rewrites the relative links of Markdown files when files and folders move.
@@ -617,8 +617,8 @@ func RewriteFiles(files []string, moves, redirects Moves) ([]string, []Failure) 
 }
 ```
 
-- [ ] **Step 4: Run them, watch them pass.** `go test ./internal/mdlink/` → `ok`.
-- [ ] **Step 5: Commit.** `test -z "$(gofmt -l .)" && go vet ./...` prints nothing and exits 0; then `git add internal/mdlink && git -c user.name="John Lioneil Dionisio" -c user.email="john.dionisio1@gmail.com" commit -m "feat(mdlink): find and rewrite relative markdown links"`.
+- [x] **Step 4: Run them, watch them pass.** `go test ./internal/mdlink/` → `ok`.
+- [x] **Step 5: Commit.** `test -z "$(gofmt -l .)" && go vet ./...` prints nothing and exits 0; then `git add internal/mdlink && git -c user.name="John Lioneil Dionisio" -c user.email="john.dionisio1@gmail.com" commit -m "feat(mdlink): find and rewrite relative markdown links"`.
 
 ### Task 2: Move keeps links working
 
@@ -633,7 +633,7 @@ func RewriteFiles(files []string, moves, redirects Moves) ([]string, []Failure) 
 - Consumes: `mdlink.Files(roots ...string) ([]string, error)`, `mdlink.Sources(files, targets []string) ([]string, error)`, `(mdlink.Moves).From() []string`, `(mdlink.Moves).To() []string`, `mdlink.RewriteFiles(files []string, moves, redirects Moves) ([]string, []Failure)`, `mdlink.Failure{Path string; Err error}`, `(*config.Config).TicketsDir() string`, `(*Service).rel(path string) string`, `(*Service).abs(rel string) string`, `(*Service).Move(code, column string, pos *int) (api.Ticket, error)`, `(*Service).Update(code string, e Edit) (api.Ticket, error)`, the test helpers `setup(t *testing.T) *Service` and `read(t *testing.T, s *Service, rel string) string` in `internal/domain/domain_test.go`.
 - Produces: `(*config.Config).LinkRoots() []string`, the field `Service.Warn func(message string)`, `(*Service).rewriteLinks(moves mdlink.Moves)`, the test helper `writeFile(t *testing.T, s *Service, rel, text string)`.
 
-- [ ] **Step 1: Write the failing test.** Append to `internal/domain/domain_test.go` (its imports already hold `os`, `path/filepath` and `strings`):
+- [x] **Step 1: Write the failing test.** Append to `internal/domain/domain_test.go` (its imports already hold `os`, `path/filepath` and `strings`):
 
 ```go
 // writeFile writes text to a file given relative to the project, making its folder.
@@ -677,8 +677,8 @@ func TestMoveKeepsLinksIntoAndOutOfTheFolder(t *testing.T) {
 }
 ```
 
-- [ ] **Step 2: Run it, watch it fail.** `go test ./internal/domain/ -run TestMoveKeepsLinksIntoAndOutOfTheFolder` → FAIL, three lines such as `docs/wiki/notes.md has no [A](../dev/done/ABC-0001/ABC-0001-ticket-a.md)`.
-- [ ] **Step 3: Name the folders whose links are kept.** In `internal/config/config.go`, right after the line `func (c *Config) HasType(name string) bool    { return slices.Contains(c.Types, name) }`, add:
+- [x] **Step 2: Run it, watch it fail.** `go test ./internal/domain/ -run TestMoveKeepsLinksIntoAndOutOfTheFolder` → FAIL, three lines such as `docs/wiki/notes.md has no [A](../dev/done/ABC-0001/ABC-0001-ticket-a.md)`.
+- [x] **Step 3: Name the folders whose links are kept.** In `internal/config/config.go`, right after the line `func (c *Config) HasType(name string) bool    { return slices.Contains(c.Types, name) }`, add:
 
 ```go
 // LinkRoots are the folders whose Markdown files have their relative links kept working: the tickets root, which
@@ -688,7 +688,7 @@ func (c *Config) LinkRoots() []string {
 }
 ```
 
-- [ ] **Step 4: Add the warning hook and the rewrite.** In `internal/domain/service.go`, add `"fmt"` to the standard imports and `"github.com/lioneil/diskette/internal/mdlink"` after the `lock` import. Add a field to `Service` after `GitEmail func() string`:
+- [x] **Step 4: Add the warning hook and the rewrite.** In `internal/domain/service.go`, add `"fmt"` to the standard imports and `"github.com/lioneil/diskette/internal/mdlink"` after the `lock` import. Add a field to `Service` after `GitEmail func() string`:
 
 ```go
 	// Warn reports something that went wrong after a change was made, such as a link left unrewritten.
@@ -730,7 +730,7 @@ func (s *Service) rewriteLinks(moves mdlink.Moves) {
 }
 ```
 
-- [ ] **Step 5: Rewrite after a cross-column move.** In `internal/domain/move.go`, add `"github.com/lioneil/diskette/internal/mdlink"` to the imports after the `index` import, and in `Move`, after the loop `for _, w := range others { ... }` and before its `return nil`, add:
+- [x] **Step 5: Rewrite after a cross-column move.** In `internal/domain/move.go`, add `"github.com/lioneil/diskette/internal/mdlink"` to the imports after the `index` import, and in `Move`, after the loop `for _, w := range others { ... }` and before its `return nil`, add:
 
 ```go
 		if cross {
@@ -740,8 +740,8 @@ func (s *Service) rewriteLinks(moves mdlink.Moves) {
 
 A move within one column has `cross` false, so it renames nothing and rewrites nothing. `Archive` calls `Move`, so it rewrites too.
 
-- [ ] **Step 6: Run it, watch it pass.** `go test ./internal/domain/` → `ok`.
-- [ ] **Step 7: Print the warnings.** In `internal/cli/root.go`, change the end of `service` from `return domain.Open(cfg)` to:
+- [x] **Step 6: Run it, watch it pass.** `go test ./internal/domain/` → `ok`.
+- [x] **Step 7: Print the warnings.** In `internal/cli/root.go`, change the end of `service` from `return domain.Open(cfg)` to:
 
 ```go
 	s, err := domain.Open(cfg)
@@ -752,7 +752,7 @@ A move within one column has `cross` false, so it renames nothing and rewrites n
 	return s, nil
 ```
 
-- [ ] **Step 8: Drive it end to end.** In `cmd/diskette/testdata/move.txtar`, insert before the line `-- no.txt --`:
+- [x] **Step 8: Drive it end to end.** In `cmd/diskette/testdata/move.txtar`, insert before the line `-- no.txt --`:
 
 ```
 # moving keeps relative links into and out of the ticket's folder working
@@ -788,14 +788,14 @@ Leads to [Linked](../ABC-0004/ABC-0004-ticket-linked.md).
 
 At that point of the script ABC-0002 was deleted with `--hard` and the sequence is 3, so `new 'Linked'` mints ABC-0004, and ABC-0001 is back in `backlog`.
 
-- [ ] **Step 9: Run the script.** `go test ./cmd/diskette/ -run TestScripts/move` → `ok`.
-- [ ] **Step 10: Commit.** `test -z "$(gofmt -l .)" && go vet ./... && go test ./internal/... ./cmd/...` → every package `ok`; then `git add internal cmd && git -c user.name="John Lioneil Dionisio" -c user.email="john.dionisio1@gmail.com" commit -m "feat(domain): keep relative links working when a ticket moves"`.
+- [x] **Step 9: Run the script.** `go test ./cmd/diskette/ -run TestScripts/move` → `ok`.
+- [x] **Step 10: Commit.** `test -z "$(gofmt -l .)" && go vet ./... && go test ./internal/... ./cmd/...` → every package `ok`; then `git add internal cmd && git -c user.name="John Lioneil Dionisio" -c user.email="john.dionisio1@gmail.com" commit -m "feat(domain): keep relative links working when a ticket moves"`.
 
 ### Testing
 
-- [ ] **Unit** · `internal/mdlink/mdlink_test.go`: `TestFindSkipsCodeAndReadsEveryForm`, `TestRewriteFollowsMovesBothWays`, `TestMovesMapFilesInsideAMovedFolder`, `TestSourcesAndRewriteFilesFollowAMove`. `internal/domain/domain_test.go`: `TestMoveKeepsLinksIntoAndOutOfTheFolder`.
-- [ ] **Feature** · `cmd/diskette/testdata/move.txtar`: a move to `review` rewrites the moved ticket's link out (anchor kept) and the staying ticket's link in.
-- [ ] **Verification** · Spec VP-3, its move step (its renumber step is proven with Phase 2). Tick only after Verified when holds (use the verification skill).
+- [x] **Unit** · `internal/mdlink/mdlink_test.go`: `TestFindSkipsCodeAndReadsEveryForm`, `TestRewriteFollowsMovesBothWays`, `TestMovesMapFilesInsideAMovedFolder`, `TestSourcesAndRewriteFilesFollowAMove`. `internal/domain/domain_test.go`: `TestMoveKeepsLinksIntoAndOutOfTheFolder`.
+- [x] **Feature** · `cmd/diskette/testdata/move.txtar`: a move to `review` rewrites the moved ticket's link out (anchor kept) and the staying ticket's link in.
+- [x] **Verification** · Spec VP-3, its move step (its renumber step is proven with Phase 2). Tick only after Verified when holds (use the verification skill).
 
 ##### Manual *(covers VP-3, the move step)*
 
