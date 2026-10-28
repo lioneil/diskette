@@ -671,3 +671,70 @@ func TestAddAndRemoveSetTheSprintField(t *testing.T) {
 		t.Errorf("removed %+v %v", removed, err)
 	}
 }
+
+func TestReconcileLogsEachScopeChangeOnce(t *testing.T) {
+	s := setup(t)
+	three := 3
+	a, err := s.Create(NewTicket{Title: "A", Points: &three})
+	if err != nil {
+		t.Fatal(err)
+	}
+	b, err := s.Create(NewTicket{Title: "B"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	one, err := s.NewSprint(SprintInput{Name: "One"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := s.AddToSprint(one.Code, []string{a.Code}); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := s.StartSprint(one.Code); err != nil {
+		t.Fatal(err)
+	}
+
+	// A hand edit puts B in the sprint; the next sprint command logs it once.
+	path := filepath.Join(s.cfg.Dir, b.Path)
+	data, err := os.ReadFile(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(path, []byte(strings.Replace(string(data), "title: B\n", "title: B\nsprint: SPRINT-0001\n", 1)), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	got, err := s.Sprint(one.Code)
+	if err != nil || len(got.Added) != 1 || got.Added[0].Code != b.Code || got.Added[0].At == "" {
+		t.Fatalf("added %+v %v", got.Added, err)
+	}
+
+	// Reading again, or rebuilding the index, adds nothing.
+	if got, err = s.Sprint(one.Code); err != nil || len(got.Added) != 1 {
+		t.Fatalf("second read %+v %v", got.Added, err)
+	}
+	s.Close()
+	for _, name := range []string{"state.sqlite", "state.sqlite-wal", "state.sqlite-shm"} {
+		os.Remove(filepath.Join(s.cfg.StateDir(), name))
+	}
+	fresh, err := Open(s.cfg)
+	if err != nil {
+		t.Fatal(err)
+	}
+	fresh.Now, fresh.GitEmail = s.Now, s.GitEmail
+	t.Cleanup(func() { fresh.Close() })
+	if got, err = fresh.Sprint(one.Code); err != nil || len(got.Added) != 1 || len(got.Removed) != 0 {
+		t.Fatalf("after rebuild %+v %+v %v", got.Added, got.Removed, err)
+	}
+
+	// Removing A and deleting B are both logged, B with now as its time.
+	if _, err := fresh.RemoveFromSprint([]string{a.Code}); err != nil {
+		t.Fatal(err)
+	}
+	if err := fresh.Remove(b.Code); err != nil {
+		t.Fatal(err)
+	}
+	got, err = fresh.Sprint(one.Code)
+	if err != nil || len(got.Removed) != 2 || got.Removed[0].Code != a.Code || *got.Removed[0].Points != 3 || got.Removed[1].Code != b.Code || got.Removed[1].At != "2026-10-27T14:02:00+08:00" {
+		t.Errorf("removed %+v %v", got.Removed, err)
+	}
+}

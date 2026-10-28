@@ -412,3 +412,71 @@ func (s *Service) RemoveFromSprint(codes []string) ([]api.Ticket, error) {
 	}
 	return out, nil
 }
+
+// reconcile appends to the active sprint's added and removed lists each membership change they do not record yet.
+// A code is a logged member while it appears more often in committed and added than in removed; the actual members
+// are the tickets whose sprint field names the sprint. Comparing the two logs a change made by hand or on another
+// clone exactly once, at the ticket file's modification time. The caller holds the lock and has refreshed the index.
+func (s *Service) reconcile() error {
+	sp, err := s.active()
+	if err != nil || sp == nil {
+		return err
+	}
+	d := sp.Doc
+	count := map[string]int{}
+	points := map[string]*int{}
+	for _, key := range []string{"committed", "added"} {
+		for _, e := range d.GetEntries(key) {
+			count[e.Code]++
+			points[e.Code] = e.Points
+		}
+	}
+	for _, e := range d.GetEntries("removed") {
+		count[e.Code]--
+	}
+	members, err := s.members(sp.Code)
+	if err != nil {
+		return err
+	}
+	in := map[string]bool{}
+	var added, removed []api.SprintEntry
+	for _, t := range members {
+		in[t.Code] = true
+		if count[t.Code] <= 0 {
+			added = append(added, api.SprintEntry{Code: t.Code, Points: t.Points, At: s.modified(t.Path)})
+		}
+	}
+	var gone []string
+	for code, n := range count {
+		if n > 0 && !in[code] {
+			gone = append(gone, code)
+		}
+	}
+	sort.Slice(gone, func(i, j int) bool { return store.CodeLess(gone[i], gone[j]) })
+	for _, code := range gone {
+		e := api.SprintEntry{Code: code, Points: points[code], At: s.stamp()}
+		t, ok, err := s.ix.Get(code)
+		if err != nil {
+			return err
+		}
+		if ok {
+			e.Points, e.At = t.Points, s.modified(t.Path)
+		}
+		removed = append(removed, e)
+	}
+	if len(added)+len(removed) == 0 {
+		return nil
+	}
+	d.AppendEntries("added", added)
+	d.AppendEntries("removed", removed)
+	return s.writeSprint(sp)
+}
+
+// modified is the modification time of a file given relative to the project, or now when it cannot be read.
+func (s *Service) modified(rel string) string {
+	info, err := os.Stat(s.abs(rel))
+	if err != nil {
+		return s.stamp()
+	}
+	return info.ModTime().In(s.Now().Location()).Format(time.RFC3339)
+}

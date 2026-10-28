@@ -48,7 +48,8 @@ func (s *Service) Get(code string) (api.Ticket, error) {
 	return t, nil
 }
 
-// mutate runs fn holding the repo lock, with the index refreshed before and after.
+// mutate runs fn holding the repo lock, with the index refreshed before and after, then logs any scope change of the
+// active sprint.
 func (s *Service) mutate(fn func() error) error {
 	l, err := lock.Acquire(s.cfg.StateDir())
 	if err != nil {
@@ -61,8 +62,10 @@ func (s *Service) mutate(fn func() error) error {
 	if err := fn(); err != nil {
 		return err
 	}
-	_, err = s.ix.Refresh()
-	return err
+	if _, err := s.ix.Refresh(); err != nil {
+		return err
+	}
+	return s.reconcile()
 }
 
 // load reads an indexed ticket's file.
