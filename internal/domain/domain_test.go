@@ -405,3 +405,43 @@ func TestArchiveThenRemove(t *testing.T) {
 		t.Errorf("get after remove: %v", err)
 	}
 }
+
+func TestLinkWritesOneSideAndUnlinkRemovesIt(t *testing.T) {
+	s := setup(t)
+	a, _ := s.Create(NewTicket{Title: "A"})
+	b, _ := s.Create(NewTicket{Title: "B"})
+	if _, err := s.Link(a.Code, "blocks", b.Code); err != nil {
+		t.Fatal(err)
+	}
+	if !strings.Contains(read(t, s, a.Path), "links: {blocks: [ABC-0002]}\n") || strings.Contains(read(t, s, b.Path), "links:") {
+		t.Fatalf("a:\n%s\nb:\n%s", read(t, s, a.Path), read(t, s, b.Path))
+	}
+	before := read(t, s, a.Path)
+	if _, err := s.Link(a.Code, "blocks", b.Code); err != nil || read(t, s, a.Path) != before {
+		t.Errorf("a repeated link changed the file: %v", err)
+	}
+	if _, err := s.Link(b.Code, "relates", a.Code); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := s.Link(a.Code, "relates", b.Code); err != nil || strings.Contains(read(t, s, a.Path), "relates") {
+		t.Errorf("relates was written twice: %v", err)
+	}
+	if _, err := s.Unlink(a.Code, "relates", b.Code); err != nil || strings.Contains(read(t, s, b.Path), "links:") {
+		t.Errorf("relates was not removed from the other side: %v", err)
+	}
+	if _, err := s.Unlink(a.Code, "blocks", b.Code); err != nil || strings.Contains(read(t, s, a.Path), "links:") {
+		t.Errorf("unlink: %v", err)
+	}
+	if _, err := s.Unlink(a.Code, "blocks", b.Code); fail.As(err).Message != "ABC-0001 does not block ABC-0002" {
+		t.Errorf("unlinking a missing link: %v", err)
+	}
+	if _, err := s.Link(a.Code, "block", b.Code); fail.As(err).Hint != "did you mean blocks?" {
+		t.Errorf("bad kind: %v", err)
+	}
+	if _, err := s.Link(a.Code, "blocks", a.Code); fail.As(err).Kind != fail.Validation {
+		t.Errorf("self link: %v", err)
+	}
+	if _, err := s.Link(a.Code, "blocks", "ABC-0099"); fail.As(err).Kind != fail.NotFound {
+		t.Errorf("missing target: %v", err)
+	}
+}
