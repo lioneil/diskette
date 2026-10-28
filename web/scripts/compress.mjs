@@ -1,4 +1,4 @@
-import { readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs'
+import { readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs'
 import { join, extname } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import zlib from 'node:zlib'
@@ -14,13 +14,17 @@ function walk(dir) {
   })
 }
 
+// Only the compressed copies are embedded in the binary. index.html stays raw as well: it is small, and the server
+// looks for it to tell a missing build from a real one.
 for (const file of walk(dist)) {
   if (!compressible.has(extname(file))) continue
   const data = readFileSync(file)
+  const gz = zlib.gzipSync(data, { level: 9 })
   writeFileSync(`${file}.br`, zlib.brotliCompressSync(data, {
     params: { [zlib.constants.BROTLI_PARAM_QUALITY]: 11 },
   }))
-  writeFileSync(`${file}.gz`, zlib.gzipSync(data, { level: 9 }))
+  writeFileSync(`${file}.gz`, gz)
+  if (file !== join(dist, 'index.html')) rmSync(file)
 }
 
 const html = readFileSync(join(dist, 'index.html'), 'utf8')
@@ -40,7 +44,7 @@ for (const tag of html.match(/<link\b[^>]*>/g) ?? []) {
 
 let bytes = 0
 for (const url of initial) {
-  bytes += zlib.gzipSync(readFileSync(join(dist, url)), { level: 9 }).length
+  bytes += statSync(join(dist, `${url}.gz`)).size
 }
 const kb = Math.round(bytes / 1024)
 console.log(`initial JavaScript: ${kb} KB gzipped (budget ${budgetKB} KB)`)

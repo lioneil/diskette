@@ -1,6 +1,8 @@
 package httpserver_test
 
 import (
+	"bytes"
+	"compress/gzip"
 	"net/http"
 	"net/http/httptest"
 	"strings"
@@ -41,6 +43,39 @@ func TestAssetsPickAVariantAndCacheHashedFilesForever(t *testing.T) {
 		if w.Code != http.StatusOK || w.Body.String() != "<!doctype html><title>Board</title>" || w.Header().Get("Content-Type") != "text/html; charset=utf-8" || w.Header().Get("Cache-Control") != "no-cache" || w.Header().Get("Content-Encoding") != "" {
 			t.Errorf("%s: %d %q %v", target, w.Code, w.Body, w.Header())
 		}
+	}
+}
+
+func TestAssetsServeAFileThatOnlyExistsCompressed(t *testing.T) {
+	var gz bytes.Buffer
+	zw := gzip.NewWriter(&gz)
+	_, _ = zw.Write([]byte("console.log(1)"))
+	_ = zw.Close()
+	_, h := open(t, fstest.MapFS{
+		"index.html":            {Data: []byte("<!doctype html><title>Board</title>")},
+		"assets/app-1a2b.js.br": {Data: []byte("brotli bytes")},
+		"assets/app-1a2b.js.gz": {Data: gz.Bytes()},
+	})
+	for _, c := range []struct{ accept, body, encoding string }{
+		{"br, gzip", "brotli bytes", "br"},
+		{"gzip", gz.String(), "gzip"},
+		{"", "console.log(1)", ""},
+		{"br;q=0, gzip;q=0", "console.log(1)", ""},
+	} {
+		w := get(h, "/assets/app-1a2b.js", "Accept-Encoding", c.accept)
+		if w.Code != http.StatusOK || w.Body.String() != c.body || w.Header().Get("Content-Encoding") != c.encoding {
+			t.Errorf("%q: %d %q %q", c.accept, w.Code, w.Body, w.Header().Get("Content-Encoding"))
+		}
+		if w.Header().Get("Content-Type") != "text/javascript; charset=utf-8" || w.Header().Get("Vary") != "Accept-Encoding" || w.Header().Get("Cache-Control") != "public, max-age=31536000, immutable" {
+			t.Errorf("%q headers: %v", c.accept, w.Header())
+		}
+	}
+	r := httptest.NewRequest(http.MethodHead, "/assets/app-1a2b.js", nil)
+	r.Host = "127.0.0.1:7700"
+	w := httptest.NewRecorder()
+	h.ServeHTTP(w, r)
+	if w.Code != http.StatusOK || w.Body.Len() != 0 || w.Header().Get("Content-Encoding") != "" {
+		t.Errorf("HEAD: %d %q %v", w.Code, w.Body, w.Header())
 	}
 }
 

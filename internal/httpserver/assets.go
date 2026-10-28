@@ -2,6 +2,8 @@ package httpserver
 
 import (
 	"bytes"
+	"compress/gzip"
+	"io"
 	"io/fs"
 	"mime"
 	"net/http"
@@ -35,16 +37,16 @@ func (s *Server) asset(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	name := strings.TrimPrefix(r.URL.Path, "/")
-	if isVariant(name) || !isFile(s.assets, name) {
+	if isVariant(name) || !hasFile(s.assets, name) {
 		name = "index.html"
 	}
-	if !isFile(s.assets, name) {
+	if !hasFile(s.assets, name) {
 		w.Header().Set("Content-Type", "text/html; charset=utf-8")
 		w.Header().Set("Cache-Control", "no-cache")
 		_, _ = w.Write([]byte(missingBuild))
 		return
 	}
-	file, encoding := name, ""
+	file, encoding := "", ""
 	for _, enc := range encodings {
 		if !isFile(s.assets, name+enc.ext) {
 			continue
@@ -54,13 +56,8 @@ func (s *Server) asset(w http.ResponseWriter, r *http.Request) {
 			file, encoding = name+enc.ext, enc.name
 		}
 	}
-	data, err := fs.ReadFile(s.assets, file)
-	if err != nil {
-		writeError(w, err)
-		return
-	}
-	if encoding != "" {
-		w.Header().Set("Content-Encoding", encoding)
+	if encoding == "" && isFile(s.assets, name) {
+		file = name
 	}
 	if t := mime.TypeByExtension(path.Ext(name)); t != "" {
 		w.Header().Set("Content-Type", t)
@@ -70,7 +67,44 @@ func (s *Server) asset(w http.ResponseWriter, r *http.Request) {
 	} else {
 		w.Header().Set("Cache-Control", "no-cache")
 	}
+	if file == "" {
+		s.inflate(w, r, name+".gz")
+		return
+	}
+	data, err := fs.ReadFile(s.assets, file)
+	if err != nil {
+		writeError(w, err)
+		return
+	}
+	if encoding != "" {
+		w.Header().Set("Content-Encoding", encoding)
+	}
 	http.ServeContent(w, r, name, time.Time{}, bytes.NewReader(data))
+}
+
+// inflate serves a gzip file to a client that takes no compressed coding, as plain bytes of unknown length.
+func (s *Server) inflate(w http.ResponseWriter, r *http.Request, name string) {
+	f, err := s.assets.Open(name)
+	if err != nil {
+		writeError(w, err)
+		return
+	}
+	defer f.Close()
+	zr, err := gzip.NewReader(f)
+	if err != nil {
+		writeError(w, err)
+		return
+	}
+	defer zr.Close()
+	w.WriteHeader(http.StatusOK)
+	if r.Method != http.MethodHead {
+		_, _ = io.Copy(w, zr)
+	}
+}
+
+// hasFile reports whether name is a file in the build, as itself or as a compressed copy of itself.
+func hasFile(fsys fs.FS, name string) bool {
+	return isFile(fsys, name) || isFile(fsys, name+".gz") || isFile(fsys, name+".br")
 }
 
 // isFile reports whether name is a file in fsys.
