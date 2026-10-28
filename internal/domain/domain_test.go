@@ -1082,3 +1082,30 @@ func TestDoctorFixLogsARenumberedTicketInTheActiveSprint(t *testing.T) {
 		t.Errorf("sprint log lacks the renumbered ticket:\n%s", log)
 	}
 }
+
+func TestDoctorFixRenumbersAboveTheHighestCodeWhenTheSequenceIsLow(t *testing.T) {
+	s := setup(t)
+	if _, err := s.Create(NewTicket{Title: "First"}); err != nil {
+		t.Fatal(err)
+	}
+	writeFile(t, s, "docs/dev/todo/ABC-0001/ABC-0001-ticket-later.md", "---\ntitle: Later\ncreated: 2026-10-28T09:00:00+08:00\n---\n")
+	writeFile(t, s, "docs/dev/backlog/ABC-0005/ABC-0005-ticket-far.md", "---\ntitle: Far\n---\n")
+
+	fixed, err := s.Doctor(true)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var kinds []string
+	for _, p := range fixed {
+		kinds = append(kinds, p.Kind)
+	}
+	if !slices.Equal(kinds, []string{"sequence", "duplicate"}) || fixed[1].Message != "renumbered docs/dev/todo/ABC-0001/ABC-0001-ticket-later.md to ABC-0006" {
+		t.Fatalf("fixed %+v", fixed)
+	}
+	if later, err := s.Get("ABC-0006"); err != nil || later.Title != "Later" {
+		t.Errorf("later %+v %v", later, err)
+	}
+	if seq := read(t, s, ".diskette/sequence"); seq != "6\n" {
+		t.Errorf("sequence %q", seq)
+	}
+}
