@@ -3872,7 +3872,7 @@ replacing the current `path := filepath.Join(filepath.Dir(ticketFile), store.Doc
 
 ## User Testing Guide
 
-*Rehearsed 2026-10-28: driven end to end, 4 steps corrected.*
+*Rehearsed 2026-10-28: driven end to end twice, 5 steps corrected.*
 *Needs you: nothing.*
 
 ### Setup
@@ -3881,7 +3881,7 @@ replacing the current `path := filepath.Join(filepath.Dir(ticketFile), store.Doc
 2. Copy agent-kit's tracker tree into a scratch repo and commit it: `rm -rf /tmp/import-try && mkdir /tmp/import-try && cd /tmp/import-try && git init -q && git config user.email you@example.com && git config user.name You && cp -r /home/user/agent-kit/docs . && git add -A && git commit -qm tracker && D=/tmp/diskette-try/diskette`. Run every step after this one in this same shell, from `/tmp/import-try`, so `$D` stays set.
 3. Put back the one artifact the tracker keeps out of git, which a ticket links to: `mkdir -p docs/dev/artifacts/DEV-20260703-095202 && printf '<svg/>\n' > docs/dev/artifacts/DEV-20260703-095202/01-tracker-icon.svg`.
 
-### Walkthrough *(covers VP-1, VP-2, VP-3, VP-4, VP-5)*
+### Walkthrough *(covers VP-1, VP-2, VP-3, VP-4, VP-5, VP-7)*
 
 1. Import: `$D import; echo "exit $?"`. Expect `imported 74 tickets into docs/dev`, `no problems` and `exit 0`.
 2. Look around: `ls docs docs/dev/review/DEV-0001`. Expect `dev`, `sdd` and `wiki`, then DEV-0001's `-plan-`, `-spec-` and `-ticket-` files in one folder. Open `docs/dev/review/DEV-0001/DEV-0001-ticket-export-the-kit-s-skills-with-tracker-cursor.md` and see `created:` and `updated:` stamped from git.
@@ -3895,7 +3895,8 @@ replacing the current `path := filepath.Join(filepath.Dir(ticketFile), store.Doc
 10. `grep -h 'subagent default\](' docs/dev/review/DEV-0001/*-ticket-*.md && ls docs/dev/done/DEV-0004`. Expect `Followed by [the subagent default](../../done/DEV-0004/DEV-0004-ticket-default-subagents-to-sonnet-via-the-installer.md).` and the `DEV-0004-plan-`, `DEV-0004-spec-` and `DEV-0004-ticket-` files.
 11. Reindex without a terminal: `$D reindex </dev/null; echo "exit $?"`. Expect `error: reindex asks before it rebuilds, and stdin is not a terminal`, `hint: run diskette reindex --force`, `exit 2`.
 12. Reindex in your terminal: `$D reindex`, answer `y`. Expect `indexed 75 tickets`. Then `$D list --all | grep -c '^DEV-'` prints `75`.
-13. This repo: `cd /home/user/diskette && /tmp/diskette-try/diskette check; echo "exit $?"`. Expect `no problems` and `exit 0`, and `ls docs/dev/in-progress/DEV-0011` lists this plan, its spec and its ticket.
+13. A working document goes in its own ignored folder: `$D doc DEV-0001 progress && echo scratch > docs/dev/review/DEV-0001/progress/notes.md && grep progress .gitignore && git status --short docs/dev/review/DEV-0001/progress`. Expect `docs/dev/review/DEV-0001/progress/DEV-0001-progress-export-the-kit-s-skills-with-tracker-cursor.md`, then `/docs/dev/**/progress/*`, and nothing from `git status`, since the whole folder is ignored.
+14. This repo: `cd /home/user/diskette && /tmp/diskette-try/diskette check; echo "exit $?"`. Expect `no problems` and `exit 0`, and `ls docs/dev/review/DEV-0011` lists this plan, its spec and its ticket.
 
 ### Cleanup
 
