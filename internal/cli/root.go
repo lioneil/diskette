@@ -17,7 +17,9 @@ import (
 )
 
 type app struct {
-	json   bool
+	json bool
+	// exit is the exit code when the command succeeds: check sets 1 when it finds a problem.
+	exit   int
 	stdin  io.Reader
 	stdout io.Writer
 	stderr io.Writer
@@ -39,7 +41,7 @@ func Execute(args []string, stdin io.Reader, stdout, stderr io.Writer) int {
 	root.SetFlagErrorFunc(func(c *cobra.Command, err error) error {
 		return fail.New(fail.Validation, err.Error(), "run "+c.CommandPath()+" --help")
 	})
-	root.AddCommand(a.initCmd(), a.newCmd(), a.showCmd(), a.findCmd(), a.editCmd(), a.moveCmd(), a.deleteCmd(), a.listCmd(), a.whoamiCmd(), a.teamCmd(), a.commentCmd(), a.linkCmd(), a.unlinkCmd(), a.docCmd(), a.sprintCmd(), a.reindexCmd(), a.renumberCmd())
+	root.AddCommand(a.initCmd(), a.newCmd(), a.showCmd(), a.findCmd(), a.editCmd(), a.moveCmd(), a.deleteCmd(), a.listCmd(), a.whoamiCmd(), a.teamCmd(), a.commentCmd(), a.linkCmd(), a.unlinkCmd(), a.docCmd(), a.sprintCmd(), a.reindexCmd(), a.renumberCmd(), a.doctorCmd(), a.checkCmd())
 	root.SetArgs(args)
 	root.SetIn(stdin)
 	root.SetOut(stdout)
@@ -50,7 +52,7 @@ func Execute(args []string, stdin io.Reader, stdout, stderr io.Writer) int {
 		}
 		return a.report(err)
 	}
-	return 0
+	return a.exit
 }
 
 // report prints err (as the error shape with --json) and returns its exit code.

@@ -1,0 +1,73 @@
+# a clean project has no problems
+exec git init -q
+exec git config user.email ada@example.com
+exec git config user.name 'Ada Lovelace'
+diskette init --key ABC
+diskette new 'Cache the config'
+diskette new 'Fix the parser'
+diskette new 'Write the docs'
+diskette check
+stdout '^no problems$'
+
+# a branch adds a file under the old column after another moves the ticket, a ticket is made by hand with a code in
+# use, a link points where a ticket never was, and the sequence is lowered
+diskette move ABC-0001 done
+mkdir docs/dev/backlog/ABC-0001
+cp extra.md docs/dev/backlog/ABC-0001/extra.md
+mkdir docs/dev/todo/ABC-0002
+cp handmade.md docs/dev/todo/ABC-0002/ABC-0002-ticket-handmade.md
+cp docs-ticket.md docs/dev/backlog/ABC-0003/ABC-0003-ticket-write-the-docs.md
+cp low-sequence.txt .diskette/sequence
+
+! diskette check
+stdout '^split  ABC-0001  is in backlog and done$'
+stdout '^duplicate  ABC-0002  2 tickets share this code$'
+stdout '^sequence  ABC-0003  \.diskette/sequence is 1, below ABC-0003$'
+stdout '^link  docs/dev/backlog/ABC-0003/ABC-0003-ticket-write-the-docs\.md  \.\./\.\./todo/ABC-0001/ABC-0001-ticket-cache-the-config\.md does not exist$'
+! stdout 'no problems'
+diskette doctor
+stdout '^split  ABC-0001'
+diskette doctor --json
+stdout '"kind":"duplicate","code":"ABC-0002","paths":\["docs/dev/backlog/ABC-0002/ABC-0002-ticket-fix-the-parser.md","docs/dev/todo/ABC-0002/ABC-0002-ticket-handmade.md"\]'
+
+# doctor --fix merges the split, renumbers the later duplicate and repairs the link
+diskette doctor --fix
+stdout '^fixed split  ABC-0001  merged into docs/dev/done/ABC-0001$'
+stdout '^fixed duplicate  ABC-0002  renumbered docs/dev/todo/ABC-0002/ABC-0002-ticket-handmade\.md to ABC-0004$'
+stdout '^fixed link  docs/dev/backlog/ABC-0003/ABC-0003-ticket-write-the-docs\.md  \.\./\.\./todo/ABC-0001/ABC-0001-ticket-cache-the-config\.md now points at \.\./\.\./done/ABC-0001/ABC-0001-ticket-cache-the-config\.md$'
+stdout '^no problems$'
+exists docs/dev/done/ABC-0001/extra.md
+! exists docs/dev/backlog/ABC-0001
+exists docs/dev/todo/ABC-0004/ABC-0004-ticket-handmade.md
+grep '^4$' .diskette/sequence
+diskette check
+stdout '^no problems$'
+
+# a file that fails to parse is reported, and only check fails on it
+cp broken.md docs/dev/done/ABC-0001/ABC-0001-ticket-cache-the-config.md
+! diskette check
+stdout '^parse  ABC-0001  docs/dev/done/ABC-0001/ABC-0001-ticket-cache-the-config\.md has no frontmatter block$'
+diskette doctor --fix
+stdout '^parse  ABC-0001'
+
+-- extra.md --
+Notes a branch added before it saw the move.
+-- handmade.md --
+---
+title: Handmade
+type: task
+priority: Low
+created: 2099-01-01T00:00:00Z
+---
+-- docs-ticket.md --
+---
+title: Write the docs
+type: feature
+priority: Medium
+---
+
+Explain [the cache](../../todo/ABC-0001/ABC-0001-ticket-cache-the-config.md).
+-- low-sequence.txt --
+1
+-- broken.md --
+Lost its frontmatter in a bad merge.
