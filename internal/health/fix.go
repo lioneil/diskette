@@ -89,23 +89,28 @@ func merge(cfg *config.Config, folders []string) (string, error) {
 			}
 		}
 	}
-	// Each file of a copy maps to its place in the keeper, kept or not, so links into the copies follow; a moved file is
-	// rewritten too, since it now sits in another column.
-	moves, moved := mdlink.Moves{}, []string{}
+	// A file that moves is in moves, and is rewritten too since it now sits in another column. A file the keeper's newer
+	// copy replaces, and the copy's folder, are only in redirects, so links into them follow the keeper while the keeper's
+	// own files are not taken for moved ones.
+	moves, redirects, moved := mdlink.Moves{}, mdlink.Moves{}, []string{}
+	var losing []string
 	for _, folder := range folders {
 		if folder == keeper {
 			continue
 		}
+		losing = append(losing, folder)
+		redirects[folder] = keeper
 		err := filepath.WalkDir(folder, func(p string, d fs.DirEntry, err error) error {
 			if err != nil || d.IsDir() {
 				return err
 			}
 			r, _ := filepath.Rel(folder, p)
 			dest := filepath.Join(keeper, r)
-			moves[p] = dest
 			if info, err := os.Stat(dest); err == nil && !info.ModTime().Before(modTime(p)) {
+				redirects[p] = dest
 				return nil
 			}
+			moves[p] = dest
 			if err := os.MkdirAll(filepath.Dir(dest), 0o755); err != nil {
 				return err
 			}
@@ -123,7 +128,7 @@ func merge(cfg *config.Config, folders []string) (string, error) {
 	if err != nil {
 		return "", err
 	}
-	sources, err := mdlink.Sources(files, moves.From())
+	sources, err := mdlink.Sources(files, append(moves.From(), losing...))
 	if err != nil {
 		return "", err
 	}
@@ -131,7 +136,7 @@ func merge(cfg *config.Config, folders []string) (string, error) {
 	if err != nil {
 		return "", err
 	}
-	if _, failed := mdlink.RewriteFiles(append(sources, movedDocs...), moves, nil); len(failed) > 0 {
+	if _, failed := mdlink.RewriteFiles(append(sources, movedDocs...), moves, redirects); len(failed) > 0 {
 		return "", fmt.Errorf("links in %s were not rewritten: %w", rel(cfg, failed[0].Path), failed[0].Err)
 	}
 	return "merged into " + rel(cfg, keeper), nil

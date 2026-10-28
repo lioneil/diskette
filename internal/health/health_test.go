@@ -10,6 +10,7 @@ import (
 
 	"github.com/lioneil/diskette/internal/api"
 	"github.com/lioneil/diskette/internal/config"
+	"github.com/lioneil/diskette/internal/mdlink"
 )
 
 func setup(t *testing.T) *config.Config {
@@ -121,5 +122,65 @@ func TestFixMergesASplitRaisesTheSequenceAndRepairsALink(t *testing.T) {
 	left, err := Scan(cfg)
 	if err != nil || len(left) != 1 || left[0].Message != "missing.md does not exist" {
 		t.Errorf("left %+v %v", left, err)
+	}
+}
+
+func TestFixMergeKeepsEveryLinkResolving(t *testing.T) {
+	cfg := setup(t)
+	stale := time.Now().Add(-time.Hour)
+	losing := []string{
+		write(t, cfg, "docs/dev/backlog/ABC-0001/ABC-0001-ticket-a.md", "---\ntitle: A\n---\n\nOld.\n"),
+		write(t, cfg, "docs/dev/backlog/ABC-0001/notes.md", "[s](shared.md)\n"),
+		write(t, cfg, "docs/dev/backlog/ABC-0001/shared.md", "Old.\n"),
+	}
+	for _, path := range losing {
+		if err := os.Chtimes(path, stale, stale); err != nil {
+			t.Fatal(err)
+		}
+	}
+	write(t, cfg, "docs/dev/done/ABC-0001/ABC-0001-ticket-a.md", "---\ntitle: A\n---\n\n[own](comments/c.md) [n](../../backlog/ABC-0001/notes.md)\n")
+	write(t, cfg, "docs/dev/done/ABC-0001/comments/c.md", "Only in the kept copy.\n")
+	write(t, cfg, "docs/dev/done/ABC-0001/shared.md", "Newer.\n")
+	// A second file of the same name keeps the link repair from guessing the way back to comments/c.md.
+	write(t, cfg, "docs/wiki/c.md", "Unrelated.\n")
+	write(t, cfg, "docs/wiki/folder.md", "[f](../dev/backlog/ABC-0001/) [g](../dev/backlog/ABC-0001) [s](../dev/backlog/ABC-0001/shared.md)\n")
+
+	if _, err := Fix(cfg, func(string) (string, error) { return "", nil }); err != nil {
+		t.Fatal(err)
+	}
+
+	for _, rel := range []string{
+		"docs/dev/done/ABC-0001/ABC-0001-ticket-a.md",
+		"docs/dev/done/ABC-0001/notes.md",
+		"docs/wiki/folder.md",
+	} {
+		file := filepath.Join(cfg.Dir, filepath.FromSlash(rel))
+		data, err := os.ReadFile(file)
+		if err != nil {
+			t.Fatal(err)
+		}
+		links := mdlink.Find(string(data))
+		if len(links) == 0 {
+			t.Errorf("%s: no links", rel)
+		}
+		for _, l := range links {
+			p, _ := mdlink.Split(l.Target)
+			if _, err := os.Stat(filepath.Join(filepath.Dir(file), filepath.FromSlash(p))); err != nil {
+				t.Errorf("%s: %s: %v", rel, l.Target, err)
+			}
+		}
+	}
+	ticket, _ := os.ReadFile(filepath.Join(cfg.TicketsDir(), "done", "ABC-0001", "ABC-0001-ticket-a.md"))
+	if !strings.Contains(string(ticket), "[own](comments/c.md) [n](notes.md)") {
+		t.Errorf("ticket %q", ticket)
+	}
+	left, err := Scan(cfg)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, p := range left {
+		if p.Kind == "link" {
+			t.Errorf("link problem after Fix: %+v", p)
+		}
 	}
 }
