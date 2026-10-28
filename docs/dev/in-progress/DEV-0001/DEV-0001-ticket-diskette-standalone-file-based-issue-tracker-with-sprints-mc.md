@@ -4,7 +4,7 @@ type: feature
 priority: High
 size: L
 created: 2026-10-27T15:00:36+08:00
-updated: 2026-10-27T23:15:33Z
+updated: 2026-10-29T01:02:24+08:00
 ---
 
 Separate the `tracker` CLI from agent-kit (`/home/lioneil/Code/lioneil/agent-kit`, `tools/tracker/tracker.py`) into Diskette, a standalone Go program shipped as one binary, with Jira-like sprints, kanban and ticket CRUD, an MCP server, a GitHub-style wiki and BYOK AI chat. Spec: [DEV-0001 spec](DEV-0001-spec-diskette.md).
@@ -23,14 +23,14 @@ As a developer working with AI agents in a git repo, I want a file-based tracker
 
 ### Acceptance Criteria
 
-1. [ ] **Given** a repo with a `tracker` layout, **when** `diskette import` runs, **then** every ticket appears in the same column under the new layout with its code unchanged, and `diskette check` exits 0.
-2. [ ] **Given** an initialised repo, **when** a ticket is created, edited, commented on, linked, moved and archived through the CLI, **then** each change is visible as a markdown file change under `docs/dev/` and in `diskette list`.
+1. [x] **Given** a repo with a `tracker` layout, **when** `diskette import` runs, **then** every ticket appears in the same column under the new layout with its code unchanged, and `diskette check` exits 0.
+2. [x] **Given** an initialised repo, **when** a ticket is created, edited, commented on, linked, moved and archived through the CLI, **then** each change is visible as a markdown file change under `docs/dev/` and in `diskette list`.
 3. [ ] **Given** a sprint with committed tickets, **when** it is started, worked and completed, **then** the board shows its scope and burndown, unresolved tickets move to the next sprint, and velocity is recorded.
 4. [ ] **Given** `diskette mcp --as claude` is registered with an agent, **when** the agent creates, updates, comments on and moves a ticket, **then** the files show `claude` as reporter or author, and a stale `expected_hash` is refused with a conflict.
 5. [ ] **Given** `diskette serve`, **when** the user opens the board, **then** they can do every ticket and sprint operation in the browser, and browse and edit the wiki with `[[links]]`, history and search.
 6. [ ] **Given** a saved BYOK key, **when** the user asks the chat to file a bug, **then** the ticket is created through the same tools MCP exposes.
 7. [ ] The release is a single binary per platform (Linux, macOS, Windows) that runs with no runtime or library installed.
-8. [ ] Two processes minting tickets at the same moment never produce the same code.
+8. [x] Two processes minting tickets at the same moment never produce the same code.
 9. [ ] agent-kit no longer ships `tracker.py`, and its `track` skill uses Diskette's commands.
 
 ### Out of Scope
