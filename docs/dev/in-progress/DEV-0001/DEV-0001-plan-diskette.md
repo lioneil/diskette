@@ -14,7 +14,7 @@
 
 ## Global constraints
 
-- Repo: `/storage/development/lioneil/diskette`, branch `main`. Commits use the repo-local identity John Lioneil Dionisio <john.dionisio1@gmail.com> (already set with `git config --local`).
+- Repo: `/storage/development/lioneil/diskette`, branch `main`. Commits use the repo-local identity John Lioneil Dionisio <your email> (already set with `git config --local`).
 - Commit messages are a Conventional Commits subject line only, with no trailer of any kind (no `Co-Authored-By`, no `Generated with`, no session URL).
 - Source files, test names and commit messages that touch source never mention ticket codes, phases, tasks, acceptance criteria, specs or plans. Commits whose diff is only `docs/` may name the ticket code.
 - Tests are `go test` (Pest for the PHP spike), happy paths plus a test only where it guards a real invariant. Tests use real temp directories and real SQLite; the filesystem is never mocked.

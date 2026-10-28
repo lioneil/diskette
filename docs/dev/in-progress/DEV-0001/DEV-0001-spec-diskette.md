@@ -81,7 +81,8 @@ Each sub-project gets its own spec, plan and build cycle. Sub-project specs are 
 
 ```
 .diskette/
-  config.yml        committed: project key, tickets root, workflow, types, team
+  config.yml        committed: project key, tickets root, workflow, types
+  team.yml          the team; committed, or kept out of git by a project that wants its team private
   sequence          committed: last number minted
   templates/        committed, optional: overrides of the built-in type templates
   .gitignore        written by Diskette: lock, *.sqlite*, local.yml
@@ -116,9 +117,13 @@ workflow:
   hidden: [archived]
 types: [feature, task, bug, epic]
 local_kinds: [progress]
-team:
-  - { handle: lioneil, name: John Lioneil Dionisio, email: john.dionisio1@gmail.com }
-  - { handle: claude, name: Claude, kind: agent }
+```
+
+**team.yml**
+
+```yaml
+- { handle: lioneil, name: John Lioneil Dionisio }
+- { handle: claude, name: Claude, kind: agent }
 ```
 
 Entering a `resolved` column stamps `resolved:` on the ticket. `hidden` columns are left off the board by default. Each `local_kinds` entry makes Diskette add a matching pattern to the repo's `.gitignore`, so progress ledgers stay out of git.
@@ -149,7 +154,7 @@ Each link is written on one ticket only; the index derives the inverse ("is bloc
 
 **Sprints** are files in `docs/dev/sprints/`. Frontmatter holds `name`, `state` (planned, active, closed), `start`, `end`, a `committed:` snapshot of codes and points taken when the sprint starts, and an `added:`/`removed:` log of scope changes. The body holds the goal and the retro notes. Sprint membership is the ticket's `sprint:` field. When a ticket's `sprint:` is hand-edited, the reindex logs the scope change with the file's mtime. At most one sprint is active per project. Completing a sprint moves every unresolved ticket to the next planned sprint (or the backlog when none exists) and records the moved tickets and the completed points in the closed sprint's file. Burndown is computed from the committed snapshot, the scope log and each ticket's `resolved` time; velocity is the completed points per closed sprint.
 
-**The team** is the list of handles in `config.yml`. Assignee, reporter, comment author and `@mentions` must name a team handle; an unknown handle is refused with a suggestion. Emails give Gravatar avatars. Each clone maps its user to a handle in the gitignored `.diskette/local.yml`, defaulting to the handle whose email matches `git config user.email`. The team is a directory of names, with no accounts behind it; git history is the audit trail.
+**The team** is the list of handles in `team.yml`. Assignee, reporter, comment author and `@mentions` must name a team handle; an unknown handle is refused with a suggestion. An email is written only when a member is added with `--email`, and gives a Gravatar avatar. Each clone maps its user to a handle in the gitignored `.diskette/local.yml`, defaulting to the member whose email matches `git config user.email`, then the one whose name matches `git config user.name`. The team is a directory of names, with no accounts behind it; git history is the audit trail.
 
 **SQLite.** Two gitignored files:
 

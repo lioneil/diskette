@@ -12,7 +12,7 @@
 
 ## Global constraints
 
-- Repo: `/home/user/diskette`, branch `feat/DEV-0011-health-and-import` (it exists and is checked out). Commit as `git -c user.name="John Lioneil Dionisio" -c user.email="john.dionisio1@gmail.com" commit -m "<subject>"`.
+- Repo: `/home/user/diskette`, branch `feat/DEV-0011-health-and-import` (it exists and is checked out). Commit as `git -c user.name="John Lioneil Dionisio" -c user.email="<your email>" commit -m "<subject>"`.
 - Commit messages are a Conventional Commits subject line only: no body, no trailer of any kind, no AI attribution.
 - Source files, comments, test names, fixtures and commit messages that touch source never mention ticket codes such as DEV-0011, phases, tasks, acceptance criteria, specs, plans, or the `docs/plan`, `docs/specs` and `docs/dev` paths of this repo's tracker. Fixture tickets use the key `ABC` (legacy codes such as `ABC-20260703-024622a` where legacy codes matter); sprint codes are `SPRINT-0001` and up. A fixture tracker tree has its own `docs/specs/` and `docs/plan/` folders, since that is the layout `import` reads; those are product input, not this repo's tracker.
 - No em dashes or en dashes anywhere: code, comments, docs, fixtures, commit messages.
@@ -618,7 +618,7 @@ func RewriteFiles(files []string, moves, redirects Moves) ([]string, []Failure) 
 ```
 
 - [x] **Step 4: Run them, watch them pass.** `go test ./internal/mdlink/` → `ok`.
-- [x] **Step 5: Commit.** `test -z "$(gofmt -l .)" && go vet ./...` prints nothing and exits 0; then `git add internal/mdlink && git -c user.name="John Lioneil Dionisio" -c user.email="john.dionisio1@gmail.com" commit -m "feat(mdlink): find and rewrite relative markdown links"`.
+- [x] **Step 5: Commit.** `test -z "$(gofmt -l .)" && go vet ./...` prints nothing and exits 0; then `git add internal/mdlink && git -c user.name="John Lioneil Dionisio" -c user.email="<your email>" commit -m "feat(mdlink): find and rewrite relative markdown links"`.
 
 ### Task 2: Move keeps links working
 
@@ -789,7 +789,7 @@ Leads to [Linked](../ABC-0004/ABC-0004-ticket-linked.md).
 At that point of the script ABC-0002 was deleted with `--hard` and the sequence is 3, so `new 'Linked'` mints ABC-0004, and ABC-0001 is back in `backlog`.
 
 - [x] **Step 9: Run the script.** `go test ./cmd/diskette/ -run TestScripts/move` → `ok`.
-- [x] **Step 10: Commit.** `test -z "$(gofmt -l .)" && go vet ./... && go test ./internal/... ./cmd/...` → every package `ok`; then `git add internal cmd && git -c user.name="John Lioneil Dionisio" -c user.email="john.dionisio1@gmail.com" commit -m "feat(domain): keep relative links working when a ticket moves"`.
+- [x] **Step 10: Commit.** `test -z "$(gofmt -l .)" && go vet ./... && go test ./internal/... ./cmd/...` → every package `ok`; then `git add internal cmd && git -c user.name="John Lioneil Dionisio" -c user.email="<your email>" commit -m "feat(domain): keep relative links working when a ticket moves"`.
 
 ### Testing
 
@@ -936,7 +936,7 @@ func (ix *Index) Reset() error {
 ```
 
 - [x] **Step 5: Run the index and store tests.** `go test ./internal/index/ ./internal/store/` → both `ok`. `TestRefreshFindsTicketsInAProjectFolderWithGlobCharacters` and `TestRefreshFollowsASymlinkedTicketFolder` still pass, so the moved walk keeps both behaviours.
-- [x] **Step 6: Commit.** `test -z "$(gofmt -l .)" && go vet ./...` prints nothing and exits 0; then `git add internal && git -c user.name="John Lioneil Dionisio" -c user.email="john.dionisio1@gmail.com" commit -m "feat(index): add reset and list ticket files in the store"`.
+- [x] **Step 6: Commit.** `test -z "$(gofmt -l .)" && go vet ./...` prints nothing and exits 0; then `git add internal && git -c user.name="John Lioneil Dionisio" -c user.email="<your email>" commit -m "feat(index): add reset and list ticket files in the store"`.
 
 ### Task 4: Reindex
 
@@ -1093,7 +1093,7 @@ func (a *app) reindexCmd() *cobra.Command {
 and in `internal/cli/root.go` append `a.reindexCmd()` to the `root.AddCommand(...)` call, after `a.sprintCmd()`.
 
 - [x] **Step 5: Run them, watch them pass.** `go test ./internal/domain/ ./internal/cli/` → both `ok`.
-- [x] **Step 6: Commit.** `test -z "$(gofmt -l .)" && go vet ./...` prints nothing and exits 0; then `git add internal && git -c user.name="John Lioneil Dionisio" -c user.email="john.dionisio1@gmail.com" commit -m "feat(cli): add reindex"`.
+- [x] **Step 6: Commit.** `test -z "$(gofmt -l .)" && go vet ./...` prints nothing and exits 0; then `git add internal && git -c user.name="John Lioneil Dionisio" -c user.email="<your email>" commit -m "feat(cli): add reindex"`.
 
 ### Task 5: Renumber in the domain
 
@@ -1397,7 +1397,7 @@ func (s *Service) mentions(code string, skip ...string) ([]string, error) {
 Two choices this code makes: a ticket with its folder to itself has every file named after the old code renamed, comments included, while a ticket sharing its folder takes only its ticket file and the documents with its own subject, leaving the rest listed in `Left` (the other ticket's ticket file is not listed). `freeCode` keeps minting while a column already has a folder of that code, since the index does not know a folder that holds no ticket file.
 
 - [x] **Step 4: Run them, watch them pass.** `go test ./internal/domain/` → `ok`.
-- [x] **Step 5: Commit.** `test -z "$(gofmt -l .)" && go vet ./...` prints nothing and exits 0; then `git add internal && git -c user.name="John Lioneil Dionisio" -c user.email="john.dionisio1@gmail.com" commit -m "feat(domain): renumber a ticket and rewrite the links to it"`.
+- [x] **Step 5: Commit.** `test -z "$(gofmt -l .)" && go vet ./...` prints nothing and exits 0; then `git add internal && git -c user.name="John Lioneil Dionisio" -c user.email="<your email>" commit -m "feat(domain): renumber a ticket and rewrite the links to it"`.
 
 ### Task 6: The renumber command
 
@@ -1542,7 +1542,7 @@ func (a *app) renumberCmd() *cobra.Command {
 and in `internal/cli/root.go` append `a.renumberCmd()` to the `root.AddCommand(...)` call, after `a.reindexCmd()`.
 
 - [x] **Step 4: Run it, watch it pass.** `go test ./cmd/diskette/ -run TestScripts/renumber` → `ok`.
-- [x] **Step 5: Commit.** `test -z "$(gofmt -l .)" && go vet ./... && go test ./internal/... ./cmd/...` → every package `ok`; then `git add internal cmd && git -c user.name="John Lioneil Dionisio" -c user.email="john.dionisio1@gmail.com" commit -m "feat(cli): add renumber"`.
+- [x] **Step 5: Commit.** `test -z "$(gofmt -l .)" && go vet ./... && go test ./internal/... ./cmd/...` → every package `ok`; then `git add internal cmd && git -c user.name="John Lioneil Dionisio" -c user.email="<your email>" commit -m "feat(cli): add renumber"`.
 
 ### Testing
 
@@ -1962,7 +1962,7 @@ func (s *scanner) references() {
 ```
 
 - [x] **Step 5: Run it, watch it pass.** `go test ./internal/health/` → `ok`.
-- [x] **Step 6: Commit.** `test -z "$(gofmt -l .)" && go vet ./...` prints nothing and exits 0; then `git add internal && git -c user.name="John Lioneil Dionisio" -c user.email="john.dionisio1@gmail.com" commit -m "feat(health): find problems in the ticket files"`.
+- [x] **Step 6: Commit.** `test -z "$(gofmt -l .)" && go vet ./...` prints nothing and exits 0; then `git add internal && git -c user.name="John Lioneil Dionisio" -c user.email="<your email>" commit -m "feat(health): find problems in the ticket files"`.
 
 ### Task 8: Git dates and document names in the store
 
@@ -2084,7 +2084,7 @@ func SplitDocName(name string) (code, kind, subject string, ok bool) {
 ```
 
 - [x] **Step 5: Run them, watch them pass.** `go test ./internal/store/` → `ok`.
-- [x] **Step 6: Commit.** `test -z "$(gofmt -l .)" && go vet ./...` prints nothing and exits 0; then `git add internal && git -c user.name="John Lioneil Dionisio" -c user.email="john.dionisio1@gmail.com" commit -m "feat(store): read git dates and split document names"`.
+- [x] **Step 6: Commit.** `test -z "$(gofmt -l .)" && go vet ./...` prints nothing and exits 0; then `git add internal && git -c user.name="John Lioneil Dionisio" -c user.email="<your email>" commit -m "feat(store): read git dates and split document names"`.
 
 ### Task 9: The fixes
 
@@ -2386,7 +2386,7 @@ func relink(cfg *config.Config, file, target string) (string, error) {
 The duplicate fix is tested through `Doctor` with the real `renumber` (`TestDoctorRenumbersTheLaterDuplicate` in `internal/domain/domain_test.go`); here the callback fails the test if it is called.
 
 - [x] **Step 4: Run it, watch it pass.** `go test ./internal/health/` → `ok`.
-- [x] **Step 5: Commit.** `test -z "$(gofmt -l .)" && go vet ./...` prints nothing and exits 0; then `git add internal && git -c user.name="John Lioneil Dionisio" -c user.email="john.dionisio1@gmail.com" commit -m "feat(health): merge splits, renumber duplicates, raise the sequence and repair links"`.
+- [x] **Step 5: Commit.** `test -z "$(gofmt -l .)" && go vet ./...` prints nothing and exits 0; then `git add internal && git -c user.name="John Lioneil Dionisio" -c user.email="<your email>" commit -m "feat(health): merge splits, renumber duplicates, raise the sequence and repair links"`.
 
 ### Task 10: Doctor in the domain
 
@@ -2476,7 +2476,7 @@ func (s *Service) Doctor(fix bool) ([]api.Problem, error) {
 ```
 
 - [x] **Step 4: Run it, watch it pass.** `go test ./internal/domain/` → `ok`.
-- [x] **Step 5: Commit.** `test -z "$(gofmt -l .)" && go vet ./...` prints nothing and exits 0; then `git add internal && git -c user.name="John Lioneil Dionisio" -c user.email="john.dionisio1@gmail.com" commit -m "feat(domain): add doctor"`.
+- [x] **Step 5: Commit.** `test -z "$(gofmt -l .)" && go vet ./...` prints nothing and exits 0; then `git add internal && git -c user.name="John Lioneil Dionisio" -c user.email="<your email>" commit -m "feat(domain): add doctor"`.
 
 ### Task 11: The doctor and check commands
 
@@ -2664,7 +2664,7 @@ func (a *app) writeProblems(problems []api.Problem) error {
 and in `internal/cli/root.go` append `a.doctorCmd(), a.checkCmd()` to the `root.AddCommand(...)` call, after `a.renumberCmd()`.
 
 - [x] **Step 5: Run it, watch it pass.** `go test ./cmd/diskette/ -run TestScripts/doctor` → `ok`. In the script the duplicate's renumber mints past the lowered sequence (it skips ABC-0002 and ABC-0003, which the index knows) and writes 4, so no sequence repair is left to print; `TestFixMergesASplitRaisesTheSequenceAndRepairsALink` covers that repair.
-- [x] **Step 6: Commit.** `test -z "$(gofmt -l .)" && go vet ./... && go test ./internal/... ./cmd/...` → every package `ok`; then `git add internal cmd && git -c user.name="John Lioneil Dionisio" -c user.email="john.dionisio1@gmail.com" commit -m "feat(cli): add doctor and check"`.
+- [x] **Step 6: Commit.** `test -z "$(gofmt -l .)" && go vet ./... && go test ./internal/... ./cmd/...` → every package `ok`; then `git add internal cmd && git -c user.name="John Lioneil Dionisio" -c user.email="<your email>" commit -m "feat(cli): add doctor and check"`.
 
 ### Testing
 
@@ -2734,7 +2734,7 @@ func InitAt(dir, key, name, root string) (*Config, error) {
 and in the `&Config{...}` literal of what is now `InitAt`, change `Root:    "docs/dev",` to `Root:    root,`.
 
 - [x] **Step 4: Run it, watch it pass.** `go test ./internal/config/` → `ok`.
-- [x] **Step 5: Commit.** `test -z "$(gofmt -l .)" && go vet ./...` prints nothing and exits 0; then `git add internal && git -c user.name="John Lioneil Dionisio" -c user.email="john.dionisio1@gmail.com" commit -m "feat(config): init a project at a given root"`.
+- [x] **Step 5: Commit.** `test -z "$(gofmt -l .)" && go vet ./...` prints nothing and exits 0; then `git add internal && git -c user.name="John Lioneil Dionisio" -c user.email="<your email>" commit -m "feat(config): init a project at a given root"`.
 
 ### Task 13: The importer
 
@@ -3414,7 +3414,7 @@ func cleanUp(files, folders []string) error {
 ```
 
 - [x] **Step 4: Run them, watch them pass.** `go test ./internal/importer/` → `ok`.
-- [x] **Step 5: Commit.** `test -z "$(gofmt -l .)" && go vet ./...` prints nothing and exits 0; then `git add internal && git -c user.name="John Lioneil Dionisio" -c user.email="john.dionisio1@gmail.com" commit -m "feat(importer): import a tracker layout in place"`.
+- [x] **Step 5: Commit.** `test -z "$(gofmt -l .)" && go vet ./...` prints nothing and exits 0; then `git add internal && git -c user.name="John Lioneil Dionisio" -c user.email="<your email>" commit -m "feat(importer): import a tracker layout in place"`.
 
 ### Task 14: The import command
 
@@ -3621,7 +3621,7 @@ func (a *app) importCmd() *cobra.Command {
 and in `internal/cli/root.go` append `a.importCmd()` to the `root.AddCommand(...)` call, after `a.checkCmd()`.
 
 - [x] **Step 4: Run it, watch it pass.** `go test ./cmd/diskette/ -run TestScripts/import` → `ok`.
-- [x] **Step 5: Commit.** `test -z "$(gofmt -l .)" && go vet ./... && go test ./internal/... ./cmd/...` → every package `ok`; then `git add internal cmd && git -c user.name="John Lioneil Dionisio" -c user.email="john.dionisio1@gmail.com" commit -m "feat(cli): add import"`.
+- [x] **Step 5: Commit.** `test -z "$(gofmt -l .)" && go vet ./... && go test ./internal/... ./cmd/...` → every package `ok`; then `git add internal cmd && git -c user.name="John Lioneil Dionisio" -c user.email="<your email>" commit -m "feat(cli): add import"`.
 
 ### Testing
 
@@ -3685,7 +3685,7 @@ The whole branch passes the checks the `ci` workflow runs, before the last phase
 - [x] **Step 1: Format and vet.** `cd /home/user/diskette && test -z "$(gofmt -l .)" && go vet ./... && echo clean`. Expect `clean`.
 - [x] **Step 2: Test without the cache.** `go test -count=1 ./...`. Expect every package `ok` and `internal/api` with `[no test files]`.
 - [x] **Step 3: Build.** `go build -o /tmp/diskette-suite/ ./cmd/diskette && /tmp/diskette-suite/diskette --help | grep -E '^  (check|doctor|import|reindex|renumber) '`. Expect five lines, one per new command. Then `rm -rf /tmp/diskette-suite`.
-- [x] **Step 4: Fix and commit only when a step failed.** Use the debugging skill on the failure, fix the code, rerun Steps 1 to 3, and commit with a subject naming the fix, such as `git add internal cmd && git -c user.name="John Lioneil Dionisio" -c user.email="john.dionisio1@gmail.com" commit -m "fix(health): <what was wrong>"`. With all three steps green, there is nothing to commit.
+- [x] **Step 4: Fix and commit only when a step failed.** Use the debugging skill on the failure, fix the code, rerun Steps 1 to 3, and commit with a subject naming the fix, such as `git add internal cmd && git -c user.name="John Lioneil Dionisio" -c user.email="<your email>" commit -m "fix(health): <what was wrong>"`. With all three steps green, there is nothing to commit.
 
 ### Testing
 
@@ -3733,7 +3733,7 @@ board: diskette
 - [x] **Step 7: Look at the result.** `ls docs/dev/in-progress/DEV-0011 && cat .diskette/sequence && test ! -e docs/DEVELOPMENT.md && echo gone`. Expect `DEV-0011-plan-health-and-import.md`, `DEV-0011-spec-health-and-import.md`, `DEV-0011-ticket-health-and-import-doctor-reindex-renumber-and-the-tracker-im.md`, then `11`, then `gone`.
 - [x] **Step 8: Stage.** `git add -A docs .diskette .gitignore .agent-kit.md && git diff --cached --name-only | grep -E '^(\.agent-kit\.md|\.diskette/|\.gitignore)'`. Expect exactly `.agent-kit.md`, `.diskette/.gitignore`, `.diskette/config.yml`, `.diskette/sequence` and `.gitignore`: `.diskette/.gitignore` keeps `state.sqlite` and `lock` out. (`git status` may show `.diskette/sequence` as a rename of `docs/dev/_sequence`, since both hold `11`.)
 - [x] **Step 9: Run the checks.** `test -z "$(gofmt -l .)" && go vet ./... && go test -count=1 ./...` → every package `ok`.
-- [x] **Step 10: Commit.** This commit holds only docs and project files, so it names the board: `git -c user.name="John Lioneil Dionisio" -c user.email="john.dionisio1@gmail.com" commit -m "docs: import the tracker board into diskette"`. Then `rm -rf /tmp/diskette-import`.
+- [x] **Step 10: Commit.** This commit holds only docs and project files, so it names the board: `git -c user.name="John Lioneil Dionisio" -c user.email="<your email>" commit -m "docs: import the tracker board into diskette"`. Then `rm -rf /tmp/diskette-import`.
 
 ### Testing
 
@@ -3850,7 +3850,7 @@ replacing the current `path := filepath.Join(filepath.Dir(ticketFile), store.Doc
 
 - [x] **Step 6: This repo's `.gitignore`.** In `/home/user/diskette/.gitignore`, replace the three `/docs/dev/**/DEV-[0-9]...-progress-*.md` lines with the single line `/docs/dev/**/progress/*`. Then `git check-ignore -q docs/dev/review/DEV-0011/progress/notes.md && echo ignored`. Expect `ignored`.
 
-- [x] **Step 7: Commit.** `gofmt -l .` prints nothing, `go vet ./...` exits 0, `go test -count=1 ./...` passes. `git add internal/config internal/domain cmd/diskette/testdata/content.txtar .gitignore && git -c user.name="John Lioneil Dionisio" -c user.email="john.dionisio1@gmail.com" commit -m "feat: keep local documents in a folder of their own"`.
+- [x] **Step 7: Commit.** `gofmt -l .` prints nothing, `go vet ./...` exits 0, `go test -count=1 ./...` passes. `git add internal/config internal/domain cmd/diskette/testdata/content.txtar .gitignore && git -c user.name="John Lioneil Dionisio" -c user.email="<your email>" commit -m "feat: keep local documents in a folder of their own"`.
 
 ### Testing
 

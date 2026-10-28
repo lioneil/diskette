@@ -42,7 +42,7 @@ Reuse and confidence: `AddMember`'s node editing (`internal/config/config.go:339
 
 - [ ] **Step 1:** `printf '.diskette/team.yml\n' >> .git/info/exclude`; remove the `team:` block from `.diskette/config.yml`; write `.diskette/team.yml` as `- handle: lioneil\n  name: John Lioneil Dionisio\n`; `diskette whoami lioneil`.
 - [ ] **Step 2:** add to `CLAUDE.md` a `## Team` section: this repo keeps `.diskette/team.yml` out of git; in a fresh clone run `printf '.diskette/team.yml\n' >> .git/info/exclude`, `diskette team add lioneil --name "John Lioneil Dionisio"` and `diskette whoami lioneil`.
-- [ ] **Step 3:** replace the owner's email in the tracked docs: the DEV-0001 spec's config example and team paragraph describe `.diskette/team.yml` with `lioneil` and no email; every plan's commit command reads `-c user.email=<your email>`. `git grep -c 'john.dionisio1@gmail.com'` prints nothing.
+- [ ] **Step 3:** replace the owner's email in the tracked docs: the DEV-0001 spec's config example and team paragraph describe `.diskette/team.yml` with `lioneil` and no email; every plan's commit command reads `-c user.email=<your email>`. `git grep -c '@gmail\.com'` prints nothing.
 - [ ] **Step 4:** `diskette check` prints `no problems`. Commit `docs: keep this repo's team out of git and drop the owner's email`.
 
 ### Testing
@@ -57,7 +57,7 @@ Reuse and confidence: `AddMember`'s node editing (`internal/config/config.go:339
 2. `rm -rf /tmp/team-try && mkdir /tmp/team-try && cd /tmp/team-try && git init -q && git config user.email ada@example.com && git config user.name 'Ada Lovelace' && $D init --key ABC && cat .diskette/team.yml && grep -c team .diskette/config.yml; $D whoami --json`. Expect `- handle: ada` and `  name: Ada Lovelace` with no `email`, `0`, and `"handle":"ada"` with `"source":"git"`.
 3. `rm .diskette/team.yml && $D new 'Cache the config' && $D list && $D new 'Fix it' --assignee ada; echo "exit $?"`. Expect the ticket listed, then `hint: run diskette team add HANDLE` and `exit 2`.
 4. `printf 'team:\n  - {handle: ada, name: Ada}\n' >> .diskette/config.yml && $D list; echo "exit $?"`. Expect an error naming `team.yml` and `exit 2`.
-5. `cd /home/user/diskette && git ls-files .diskette && git check-ignore -q .diskette/team.yml && echo excluded && $D whoami && git grep -c 'john.dionisio1@gmail.com'; echo "grep exit $?"`. Expect no `team.yml` in the list, `excluded`, `lioneil (John Lioneil Dionisio)`, and `grep exit 1`.
+5. `cd /home/user/diskette && git ls-files .diskette && git check-ignore -q .diskette/team.yml && echo excluded && $D whoami && git grep -c '@gmail\.com'; echo "grep exit $?"`. Expect no `team.yml` in the list, `excluded`, `lioneil (John Lioneil Dionisio)`, and `grep exit 1`.
 6. `test -z "$(gofmt -l .)" && go vet ./... && go test -count=1 ./... 2>&1 | grep -v '^ok'`. Expect only the `internal/api [no test files]` line.
 7. Cleanup: `rm -rf /tmp/team-try /tmp/team-manual`.
 

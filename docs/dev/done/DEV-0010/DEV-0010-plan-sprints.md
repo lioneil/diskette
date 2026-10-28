@@ -12,7 +12,7 @@
 
 ## Global constraints
 
-- Repo: `/home/user/diskette`, branch `feat/DEV-0010-sprints`. Commit as `git -c user.name="John Lioneil Dionisio" -c user.email="john.dionisio1@gmail.com" commit -m "<subject>"`.
+- Repo: `/home/user/diskette`, branch `feat/DEV-0010-sprints`. Commit as `git -c user.name="John Lioneil Dionisio" -c user.email="<your email>" commit -m "<subject>"`.
 - Commit messages are a Conventional Commits subject line only, with no body and no trailer of any kind.
 - Source files, comments, test names, fixtures and commit messages that touch source never mention ticket codes such as DEV-0010, phases, tasks, acceptance criteria, specs, plans or `docs/plan`/`docs/specs`/`docs/dev` paths of this repo's tracker. Fixture ticket codes use the key `ABC`; sprint codes are `SPRINT-0001` and up.
 - No em dashes or en dashes anywhere, in code, comments, docs or commit messages.

@@ -93,7 +93,7 @@ Rewriting git history to drop the email from earlier commits; a migration comman
 **VP-3: This repo (AC 5)**
 - Preconditions: the branch checked out.
 - Expectations: the team is out of git and the email is gone from the tracked files.
-- Verified when: `git ls-files .diskette` lists no `team.yml`, `git check-ignore -q .diskette/team.yml` succeeds, `diskette whoami` prints `lioneil`, and `git grep -c 'john.dionisio1@gmail.com'` finds nothing.
+- Verified when: `git ls-files .diskette` lists no `team.yml`, `git check-ignore -q .diskette/team.yml` succeeds, `diskette whoami` prints `lioneil`, and `git grep -c '@gmail\.com'` finds nothing.
 
 **VP-4: Suite (AC 6)**
 - Preconditions: the branch checked out.

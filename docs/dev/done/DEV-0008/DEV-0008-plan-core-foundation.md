@@ -12,7 +12,7 @@
 
 ## Global constraints
 
-- Repo: `/home/user/diskette`, branch `feature/DEV-0008-core-foundation`. Commit as `git -c user.name="John Lioneil Dionisio" -c user.email="john.dionisio1@gmail.com" commit -m "<subject>"`.
+- Repo: `/home/user/diskette`, branch `feature/DEV-0008-core-foundation`. Commit as `git -c user.name="John Lioneil Dionisio" -c user.email="<your email>" commit -m "<subject>"`.
 - Commit messages are a Conventional Commits subject line only, with no body and no trailer of any kind.
 - Source files, comments, test names, fixtures and commit messages that touch source never mention ticket codes such as DEV-0008, phases, tasks, acceptance criteria, specs, plans or `docs/plan`/`docs/specs`/`docs/dev` paths of this repo's tracker. Fixture codes use the key `ABC`.
 - No em dashes or en dashes anywhere, in code, comments, docs or commit messages.
@@ -4181,7 +4181,7 @@ func TestExitCodesAndTheErrorShape(t *testing.T) {
 2. On your machine, check out the branch and build it the same way: `git fetch origin feature/DEV-0008-core-foundation && git checkout feature/DEV-0008-core-foundation && go build -o dist/ ./cmd/diskette`, then `export DSK=$PWD/dist/diskette`.
 
 ### Walkthrough *(covers VP-2, VP-3, VP-4, VP-5)*
-1. `mkdir /tmp/dsk-demo && cd /tmp/dsk-demo && git init -q && $DSK init --key DEMO` and expect `initialised DEMO in docs/dev`; `cat .diskette/config.yml` shows a roster entry whose `handle` is the part of your git email before the `@` (for `john.dionisio1@gmail.com`, `john-dionisio1`).
+1. `mkdir /tmp/dsk-demo && cd /tmp/dsk-demo && git init -q && $DSK init --key DEMO` and expect `initialised DEMO in docs/dev`; `cat .diskette/config.yml` shows a roster entry whose `handle` is the part of your git email before the `@` (for `ada.lovelace@example.com`, `ada-lovelace`).
 2. `$DSK new "Cache the config" --priority High --label perf` and expect `DEMO-0001	docs/dev/backlog/DEMO-0001/DEMO-0001-ticket-cache-the-config.md`.
 3. `$DSK new "Fix the parser" --type bug` and `$DSK new "Ship the release" --type task`.
 4. `$DSK list` in a terminal (not piped) and expect a borderless table with a bold header, the three tickets in `backlog`, and `P` values `2`, `3`, `3`.
