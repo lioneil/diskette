@@ -1,0 +1,71 @@
+# reindex asks first, so without a terminal it needs --force
+exec git init -q
+exec git config user.email ada@example.com
+exec git config user.name 'Ada Lovelace'
+diskette init --key ABC
+diskette new 'Cache the config'
+diskette new 'Fix the parser'
+! diskette reindex
+stderr '^error: reindex asks before it rebuilds, and stdin is not a terminal$'
+stderr '^hint: run diskette reindex --force$'
+diskette reindex --force
+stdout '^indexed 2 tickets$'
+diskette list
+stdout 'ABC-0001'
+stdout 'ABC-0002'
+
+# two tickets that link to each other keep both links through a move and a renumber
+cp cache.md docs/dev/backlog/ABC-0001/ABC-0001-ticket-cache-the-config.md
+cp parser.md docs/dev/backlog/ABC-0002/ABC-0002-ticket-fix-the-parser.md
+diskette move ABC-0002 todo
+grep '\(\.\./\.\./todo/ABC-0002/ABC-0002-ticket-fix-the-parser\.md\)' docs/dev/backlog/ABC-0001/ABC-0001-ticket-cache-the-config.md
+grep '\(\.\./\.\./backlog/ABC-0001/ABC-0001-ticket-cache-the-config\.md#plan\)' docs/dev/todo/ABC-0002/ABC-0002-ticket-fix-the-parser.md
+diskette renumber ABC-0002
+stdout '^renumbered ABC-0002 to ABC-0003$'
+stdout '^still mentions ABC-0002: docs/dev/backlog/ABC-0001/ABC-0001-ticket-cache-the-config\.md$'
+exists docs/dev/todo/ABC-0003/ABC-0003-ticket-fix-the-parser.md
+! exists docs/dev/todo/ABC-0002
+grep '^Tracked as ABC-0003\.$' docs/dev/todo/ABC-0003/ABC-0003-ticket-fix-the-parser.md
+grep '\(\.\./\.\./todo/ABC-0003/ABC-0003-ticket-fix-the-parser\.md\)' docs/dev/backlog/ABC-0001/ABC-0001-ticket-cache-the-config.md
+grep '\(\.\./\.\./backlog/ABC-0001/ABC-0001-ticket-cache-the-config\.md#plan\)' docs/dev/todo/ABC-0003/ABC-0003-ticket-fix-the-parser.md
+grep '^links: \{relates: \[ABC-0002\]\}$' docs/dev/backlog/ABC-0001/ABC-0001-ticket-cache-the-config.md
+diskette renumber ABC-0003 --json
+stdout '"code":"ABC-0004"'
+
+# a code two ticket files share is renumbered by path
+cp other.md docs/dev/backlog/ABC-0001/ABC-0001-ticket-other.md
+! diskette renumber ABC-0001
+stderr '^error: ABC-0001 is the code of docs/dev/backlog/ABC-0001/ABC-0001-ticket-cache-the-config\.md and docs/dev/backlog/ABC-0001/ABC-0001-ticket-other\.md$'
+stderr '^hint: run diskette renumber docs/dev/backlog/ABC-0001/ABC-0001-ticket-other\.md$'
+diskette renumber docs/dev/backlog/ABC-0001/ABC-0001-ticket-other.md
+stdout '^renumbered ABC-0001 to ABC-0005$'
+exists docs/dev/backlog/ABC-0005/ABC-0005-ticket-other.md
+exists docs/dev/backlog/ABC-0001/ABC-0001-ticket-cache-the-config.md
+
+-- cache.md --
+---
+title: Cache the config
+type: feature
+priority: Medium
+links: {relates: [ABC-0002]}
+---
+
+## Plan
+
+Blocked by [the parser](../ABC-0002/ABC-0002-ticket-fix-the-parser.md).
+-- parser.md --
+---
+title: Fix the parser
+type: bug
+priority: High
+---
+
+Unblocks [the cache](../ABC-0001/ABC-0001-ticket-cache-the-config.md#plan).
+
+Tracked as ABC-0002.
+-- other.md --
+---
+title: Other
+type: task
+priority: Low
+---
