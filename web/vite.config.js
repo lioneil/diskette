@@ -34,7 +34,4 @@ export default defineConfig({
       '/files': { target: 'http://127.0.0.1:7700', changeOrigin: true },
     },
   },
-  test: {
-    environment: 'node',
-  },
 })
