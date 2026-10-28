@@ -57,7 +57,6 @@ _None._
 
 | Code | Status | Item | Priority | Size |
 |---|---|---|---|---|
-| DEV-0008 | &#9744; | Core foundation: Go layout, file store, lock, index and ticket CRUD | High | L |
 | DEV-0002 | &#9744; | Core: storage, index, ticket CRUD, sprints, roster and the importer | High | L |
 | DEV-0001 | &#9744; | Diskette: standalone file-based issue tracker with sprints, MCP and BYOK chat | High | L |
 
@@ -65,7 +64,9 @@ _None._
 
 ## Review
 
-_None._
+| Code | Status | Item | Priority | Size |
+|---|---|---|---|---|
+| DEV-0008 | &#9744; | Core foundation: Go layout, file store, lock, index and ticket CRUD | High | L |
 
 ---
 
