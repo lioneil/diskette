@@ -10,6 +10,7 @@ import (
 
 	"github.com/lioneil/diskette/internal/config"
 	"github.com/lioneil/diskette/internal/fail"
+	"github.com/lioneil/diskette/internal/store"
 )
 
 // tree writes files given relative to dir, making their folders.
@@ -138,5 +139,49 @@ func TestImportRefusesBeforeWritingAnything(t *testing.T) {
 	tree(t, dir, map[string]string{"docs/dev/todo/ABC-0002-fix-the-parser.md": "---\ntitle: Fix the parser\n---\n", "docs/dev/done/XYZ-0003-other.md": "---\ntitle: Other\n---\n"})
 	if _, err := Run(dir); fail.As(err).Message != "every code must start with ABC-, and these do not: XYZ-0003" {
 		t.Errorf("prefixes: %v", err)
+	}
+}
+
+func TestImportKeepsTrackerValuesAsWritten(t *testing.T) {
+	dir := t.TempDir()
+	tree(t, dir, map[string]string{
+		"docs/dev/todo/ABC-0001-fix-the-parser.md": "---\ntitle: Fix bug #42 in parser\nsummary: |\npriority: High\nsize: ~\norder: 3\n---\n\nBody.\n",
+	})
+	if _, err := Run(dir); err != nil {
+		t.Fatal(err)
+	}
+	path := "docs/dev/todo/ABC-0001/ABC-0001-ticket-fix-the-parser.md"
+	d, err := store.Read(filepath.Join(dir, filepath.FromSlash(path)))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got := d.Get("title"); got != "Fix bug #42 in parser" {
+		t.Errorf("title reads %q", got)
+	}
+	if got := d.Get("summary"); got != "|" {
+		t.Errorf("summary reads %q", got)
+	}
+	file := read(t, dir, path)
+	for _, want := range []string{"priority: High\n", "size: ~\n", "order: 3\n"} {
+		if !strings.Contains(file, want) {
+			t.Errorf("no %q in:\n%s", want, file)
+		}
+	}
+}
+
+func TestImportUnlinksFoldersTheCleanUpRemoves(t *testing.T) {
+	dir := t.TempDir()
+	tree(t, dir, map[string]string{
+		"docs/dev/todo/ABC-0001-fix-the-parser.md": "---\ntitle: Fix the parser\n---\n",
+		"docs/plan/README.md":                      "# Plans\n",
+		"docs/reviews/ABC-0009-no-ticket.md":       "# Review of a ticket that is gone\n",
+		"docs/wiki/home.md":                        "All [plans](../plan/), the [plan folder](../plan), and the [reviews](../reviews/).\n",
+	})
+	if _, err := Run(dir); err != nil {
+		t.Fatal(err)
+	}
+	want := "All plans, the plan folder, and the [reviews](../reviews/).\n"
+	if got := read(t, dir, "docs/wiki/home.md"); got != want {
+		t.Errorf("home.md is %q, want %q", got, want)
 	}
 }

@@ -284,8 +284,12 @@ func frontmatter(dir string, t *ticket, resolved bool) error {
 	return nil
 }
 
-// readTicket reads a tracker ticket file. The tracker reads each frontmatter line as key: value with the value a plain
-// string, so a line that YAML reads as something else, such as "title: [Branding] Add icons", is single-quoted first.
+// frontmatterLine is a top-level key: value line of a tracker ticket's frontmatter.
+var frontmatterLine = regexp.MustCompile(`^([A-Za-z0-9_.-]+):(.*)$`)
+
+// readTicket reads a tracker ticket file. The tracker reads each frontmatter line as key: value with the value the plain
+// text after the first colon, so a line whose value YAML reads as anything else, such as "title: [Branding] Add icons"
+// or "title: Fix bug #42", is single-quoted first and reads back as written.
 func readTicket(path string) (*store.Doc, error) {
 	data, err := os.ReadFile(path)
 	if err != nil {
@@ -296,19 +300,27 @@ func readTicket(path string) (*store.Doc, error) {
 	if ok && strings.HasPrefix(text, "---\n") {
 		lines := strings.Split(front, "\n")
 		for i, line := range lines {
-			key, value, found := strings.Cut(line, ": ")
-			if value = strings.TrimSpace(value); !found || value == "" || strings.HasPrefix(line, " ") || strings.HasPrefix(line, "#") {
+			m := frontmatterLine.FindStringSubmatch(line)
+			if m == nil {
 				continue
 			}
-			var node yaml.Node
-			if yaml.Unmarshal([]byte(line), &node) == nil && len(node.Content) == 1 && len(node.Content[0].Content) == 2 && node.Content[0].Content[1].Kind == yaml.ScalarNode {
-				continue
+			if value := strings.TrimSpace(m[2]); value != "" && !readsAsWritten(line, value) {
+				lines[i] = m[1] + ": '" + strings.ReplaceAll(value, "'", "''") + "'"
 			}
-			lines[i] = key + ": '" + strings.ReplaceAll(value, "'", "''") + "'"
 		}
 		text = "---\n" + strings.Join(lines, "\n") + "\n---" + rest
 	}
 	return store.Parse([]byte(text))
+}
+
+// readsAsWritten reports whether YAML reads the line as a single scalar whose text is value.
+func readsAsWritten(line, value string) bool {
+	var node yaml.Node
+	if yaml.Unmarshal([]byte(line), &node) != nil || len(node.Content) != 1 || len(node.Content[0].Content) != 2 {
+		return false
+	}
+	scalar := node.Content[0].Content[1]
+	return scalar.Kind == yaml.ScalarNode && scalar.Value == value
 }
 
 // planDocs moves each <code>-<slug>.md in folder to its ticket's folder, as <code>-<kind>-<slug>.md, or under its own
@@ -376,8 +388,8 @@ func (p *plan) checkTargets(dir string) error {
 }
 
 // apply carries out the plan: the renames in order, the ticket frontmatter, the links of the moved files and of every
-// Markdown file under the tracker folder and the tickets root that links into a moved path, the links to the files the
-// clean up deletes, the sequence, and the clean up of the tracker's own files.
+// Markdown file under the tracker folder and the tickets root that links into a moved path, the links to the files and
+// folders the clean up deletes, the sequence, and the clean up of the tracker's own files.
 func (p *plan) apply(cfg *config.Config, tracker string) error {
 	moves := mdlink.Moves{}
 	for _, m := range p.moves {
@@ -417,7 +429,7 @@ func (p *plan) apply(cfg *config.Config, tracker string) error {
 	if err != nil {
 		return err
 	}
-	if err := unlink(files, removed); err != nil {
+	if err := unlink(files, slices.Concat(removed, emptied(removed, folders))); err != nil {
 		return err
 	}
 	if err := p.sequence(cfg, filepath.Join(tracker, "dev")); err != nil {
@@ -426,8 +438,8 @@ func (p *plan) apply(cfg *config.Config, tracker string) error {
 	return cleanUp(removed, folders)
 }
 
-// unlink replaces each link to a file the clean up deletes by the link's text, or an image's alt text, so no link is
-// left pointing at a file that is gone.
+// unlink replaces each link to a file or folder the clean up deletes by the link's text, or an image's alt text, so no
+// link is left pointing at something that is gone.
 func unlink(files, removed []string) error {
 	sources, err := mdlink.Sources(files, removed)
 	if err != nil {
@@ -447,6 +459,21 @@ func unlink(files, removed []string) error {
 		}
 	}
 	return nil
+}
+
+// emptied lists the folders that hold nothing but removed files, the ones the clean up deletes.
+func emptied(removed, folders []string) []string {
+	var out []string
+	for _, folder := range folders {
+		entries, err := os.ReadDir(folder)
+		if err != nil {
+			continue
+		}
+		if !slices.ContainsFunc(entries, func(e fs.DirEntry) bool { return !slices.Contains(removed, filepath.Join(folder, e.Name())) }) {
+			out = append(out, folder)
+		}
+	}
+	return out
 }
 
 // sequence sets .diskette/sequence to the largest of itself, dev/_sequence and the highest KEY-<digits> code.
