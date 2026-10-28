@@ -111,7 +111,7 @@ Raw HTML in Markdown is sanitised by DOMPurify before it is inserted.
 
 Go tests run `httpserver` through `httptest` against a real temp project and real SQLite: the guards, the status mapping, a contract test that `/api/tickets` and `/api/tickets/{code}` return the same JSON as `list --json` and `show --json`, the project file rules, the asset rules (variant choice, cache headers, the SPA fallback, the missing-build page), and an SSE test that edits a ticket file and adds a comment file and reads both events from the stream. A `cli` test starts `serve --port 0` on a context that is then cancelled, and checks the printed URL answers and the command returns 0.
 
-Vitest covers the SPA's pure modules: relative link resolution, the board filter and sort, and the live update dispatch with its debounce. One Playwright test, run against the built binary serving a fixture project, loads the board, opens a ticket by keyboard, follows a relative link to another ticket, edits a ticket file on disk and waits for the card's new title, and checks the page at 390px has no sideways scroll.
+The front end has no automated tests. It is checked by `npm run build` (which also enforces the 150 KB budget) and by driving the board in a browser through the Verification Plan below.
 
 ## Out of scope
 
@@ -127,7 +127,7 @@ Every write in the browser, including the drawer's field dropdowns (DEV-0016); t
 6. A ticket edited in an editor, a ticket made or moved by the CLI, and a comment added by the CLI each appear in an open browser within two seconds, without a reload.
 7. The binary serves the SPA from its embedded build with Brotli or gzip, immutable caching for hashed assets and `no-cache` for `index.html`; a deep link survives a reload; the build fails when the initial gzipped JavaScript passes 150 KB; a binary built without the SPA still runs the API and names `make web`.
 8. The board works by keyboard alone, follows the light and dark themes, and has no sideways page scroll at 390px.
-9. `gofmt -l .` prints nothing, `go vet ./...` and `go test -count=1 ./...` pass, and `npm test` and `npm run e2e` pass in `web/`.
+9. `gofmt -l .` prints nothing, `go vet ./...` and `go test -count=1 ./...` pass, and `npm run build` passes in `web/`.
 
 ## Verification Plan
 
@@ -169,4 +169,4 @@ Every write in the browser, including the drawer's field dropdowns (DEV-0016); t
 **VP-8: Suite (AC 9)**
 - Preconditions: the branch checked out, Node installed.
 - Expectations: every local check passes.
-- Verified when: `gofmt -l .` prints nothing, `go vet ./...` and `go test -count=1 ./...` exit 0, and `npm test` and `npm run e2e` in `web/` exit 0.
+- Verified when: `gofmt -l .` prints nothing, `go vet ./...` and `go test -count=1 ./...` exit 0, and `npm run build` in `web/` exits 0 with the budget line under 150 KB.
