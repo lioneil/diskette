@@ -6,10 +6,7 @@ import Avatar from '../controls/Avatar.vue'
 import TypeGlyph from './TypeGlyph.vue'
 import { labelClass } from '../../lib/labels.js'
 
-const props = defineProps({
-  ticket: { type: Object, required: true },
-  resolved: { type: Boolean, default: false },
-})
+const props = defineProps({ ticket: { type: Object, required: true } })
 
 const route = useRoute()
 
@@ -23,7 +20,7 @@ const selected = computed(() => route.params.code === props.ticket.code)
     <router-link
       :to="`/board/${ticket.code}`"
       class="kcard"
-      :class="{ done: resolved, selected }"
+      :class="{ selected }"
       :data-code="ticket.code"
     >
       <div class="k-top">

@@ -122,7 +122,7 @@ const commands = computed(() => {
         router.push('/board')
       },
     },
-    { label: 'Open settings', icon: 'settings', run: () => show('settings') },
+    { label: 'Open settings', icon: 'settings', kbd: ['mod', ','], run: () => show('settings') },
     { label: 'Theme: follow the system', icon: 'monitor', run: pickTheme('system', 'Theme follows the system') },
     { label: 'Theme: light', icon: 'sun', run: pickTheme('light', 'Light theme') },
     { label: 'Theme: dark', icon: 'moon', run: pickTheme('dark', 'Dark theme') },
@@ -141,6 +141,11 @@ const commands = computed(() => {
 
 useShortcuts({
   palette: openPalette,
+  // The same key closes settings again; over another dialog it does nothing.
+  settings: () => {
+    if (overlay.value === 'settings') hide()
+    else if (!overlay.value) show('settings')
+  },
   shortcuts: () => show('shortcuts'),
   side: toggleSide,
   overlay: () => !!overlay.value,

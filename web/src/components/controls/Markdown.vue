@@ -166,5 +166,5 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <div ref="host" class="dk-md" @click="onClick"></div>
+  <div ref="host" class="dk-md" :data-path="path" @click="onClick"></div>
 </template>

@@ -4,6 +4,8 @@ import { useRoute } from 'vue-router'
 import Icon from '../icons/Icon.vue'
 import Markdown from '../controls/Markdown.vue'
 import DocSection from '../controls/DocSection.vue'
+import CopyButton from '../controls/CopyButton.vue'
+import OutlineRail from '../controls/OutlineRail.vue'
 import TypeGlyph from './TypeGlyph.vue'
 import TicketMeta from './TicketMeta.vue'
 import TicketLinks from '../ticket/TicketLinks.vue'
@@ -33,6 +35,9 @@ const shown = computed(() => (ticket.value?.code === props.code ? ticket.value :
 // Documents and comments resolve their links against the tickets root, which is the ticket file's
 // path without its column folder, ticket folder and file name.
 const root = computed(() => (shown.value ? shown.value.path.split('/').slice(0, -3).join('/') : ''))
+// A spec is read before its plan, so those two lead; other documents keep the server's file name order.
+const RANK = { spec: 0, plan: 1 }
+const docs = computed(() => [...(shown.value?.docs || [])].sort((a, b) => (RANK[a.kind] ?? 2) - (RANK[b.kind] ?? 2)))
 
 watch(
   () => props.code,
@@ -171,30 +176,20 @@ onBeforeUnmount(() => {
       <TypeGlyph v-if="shown" :type="shown.type" />
       <span class="dk-dcode">{{ code }}</span>
       <template v-if="shown">
-        <button
-          class="btn ghost icon-only sm"
-          type="button"
+        <CopyButton
+          class="sm"
           data-tip="Copy file path"
           aria-label="Copy the ticket's file path"
-          @click="copyPath(shown.path)"
-        >
-          <Icon name="copy" />
-        </button>
-        <button
-          class="btn ghost icon-only sm"
-          type="button"
-          data-tip="Copy link"
-          aria-label="Copy link to this ticket"
-          @click="copyLink"
-        >
-          <Icon name="link" />
-        </button>
+          :copy="() => copyPath(shown.path)"
+        />
+        <CopyButton class="sm" icon="link" data-tip="Copy link" aria-label="Copy link to this ticket" :copy="copyLink" />
       </template>
       <button ref="closeBtn" class="btn ghost icon-only sm" type="button" aria-label="Close ticket" @click="emit('close')">
         <Icon name="x" />
       </button>
     </div>
 
+    <OutlineRail v-if="shown" :scroller="bodyEl" />
     <div ref="bodyEl" class="drawer-body">
       <div v-if="notFound" class="empty">
         <div class="glyph"><Icon name="search" /></div>
@@ -225,10 +220,10 @@ onBeforeUnmount(() => {
           <h5>Links <em>{{ shown.links.length }}</em></h5>
           <TicketLinks :links="shown.links" />
         </div>
-        <div v-if="shown.docs?.length" class="kd-sec">
-          <h5>Documents <em>{{ shown.docs.length }}</em></h5>
+        <div v-if="docs.length" class="kd-sec">
+          <h5>Documents <em>{{ docs.length }}</em></h5>
           <div class="dk-docs">
-            <DocSection v-for="d in shown.docs" :key="d.path" :doc="d" :root="root" :target="route.query.doc === d.path" />
+            <DocSection v-for="d in docs":key="d.path" :doc="d" :root="root" :target="route.query.doc === d.path" />
           </div>
         </div>
         <div class="kd-sec">

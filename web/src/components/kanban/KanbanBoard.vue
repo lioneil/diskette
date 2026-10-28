@@ -1,5 +1,5 @@
 <script setup>
-import { computed, nextTick, onBeforeUnmount, onMounted, reactive, ref, watch } from 'vue'
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import BoardToolbar from '../board/BoardToolbar.vue'
 import KanbanColumn from './KanbanColumn.vue'
@@ -9,12 +9,11 @@ import { useBoardView } from '../../composables/useBoardView.js'
 import { DEFAULT_FILTERS } from '../../lib/boardView.js'
 
 const { error, load } = useBoard()
-const { text, filters, viewColumns } = useBoardView()
+const { text, filters, viewColumns, collapsed, toggleColumn } = useBoardView()
 
 const route = useRoute()
 const router = useRouter()
 const board = ref(null)
-const collapsed = reactive(new Set())
 
 // The route names the open ticket. While one is open the board and the sidebar sit under a scrim and
 // are inert (the shell sets that), so Tab and clicks reach only the panel. When it closes, focus goes
@@ -39,11 +38,6 @@ const close = () => router.push('/board')
 const filtering = computed(
   () => text.value.trim() !== '' || Object.keys(DEFAULT_FILTERS).some((k) => filters[k].length),
 )
-
-function toggle(name) {
-  if (collapsed.has(name)) collapsed.delete(name)
-  else collapsed.add(name)
-}
 
 // A plain wheel over the board's empty space scrolls it sideways; inside a column it scrolls that
 // column as usual, and Shift+wheel is left to the browser, which already scrolls sideways. Wheel
@@ -131,7 +125,7 @@ onBeforeUnmount(() => {
         :column="c"
         :collapsed="collapsed.has(c.name)"
         :filtering="filtering"
-        @toggle="toggle"
+        @toggle="toggleColumn"
       />
     </div>
   </div>

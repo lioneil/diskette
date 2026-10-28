@@ -27,6 +27,7 @@ onMounted(() => closeBtn.value?.focus())
         <dl class="dk-keys">
           <dt>Search tickets</dt><dd><Kbd mod /><Kbd>K</Kbd></dd>
           <dt>Run a command</dt><dd><Kbd mod /><Kbd>Shift</Kbd><Kbd>P</Kbd></dd>
+          <dt>Open settings</dt><dd><Kbd mod /><Kbd>,</Kbd></dd>
           <dt>Filter the board</dt><dd><Kbd>/</Kbd></dd>
           <dt>Move between cards</dt><dd><Kbd>←</Kbd><Kbd>↑</Kbd><Kbd>↓</Kbd><Kbd>→</Kbd></dd>
           <dt>Open the focused ticket</dt><dd><Kbd>Enter</Kbd></dd>

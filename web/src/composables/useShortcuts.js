@@ -5,9 +5,9 @@ export const isMac = /Mac|iPhone|iPad/.test(platform)
 
 const typing = (el) => !!el && (/^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName) || el.isContentEditable)
 
-// The app-wide keys. The handlers are { palette(prefill), shortcuts(), side(), escape() }, and
-// overlay() says whether a dialog or the palette is open, which keeps the plain keys quiet.
-export function useShortcuts({ palette, shortcuts, side, escape, overlay }) {
+// The app-wide keys. The handlers are { palette(prefill), settings(), shortcuts(), side(), escape() },
+// and overlay() says whether a dialog or the palette is open, which keeps the plain keys quiet.
+export function useShortcuts({ palette, settings, shortcuts, side, escape, overlay }) {
   function onKey(e) {
     const mod = e.ctrlKey || e.metaKey
     const k = e.key
@@ -20,6 +20,12 @@ export function useShortcuts({ palette, shortcuts, side, escape, overlay }) {
     if (mod && e.shiftKey && !e.altKey && k.toLowerCase() === 'p') {
       e.preventDefault()
       palette('>')
+      return
+    }
+    // Ctrl+, is the settings key in browsers and editors alike.
+    if (mod && !e.altKey && !e.shiftKey && k === ',') {
+      e.preventDefault()
+      settings()
       return
     }
     if (k === 'Escape') {

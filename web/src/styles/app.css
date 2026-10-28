@@ -115,9 +115,9 @@ body { overflow: hidden; }
 .dk-board-wrap .kcol-body { padding-top: 6px; }
 .dk-board-wrap .kcol-head .btn .i { transition: transform var(--dur) var(--ease-out); }
 .dk-board-wrap .kcol.collapsed .kcol-head .btn .i { transform: rotate(90deg); }
+/* An expanded head centres its dot in a 24px row under 9px of padding; this puts a collapsed lane's dot at that height. */
+.dk-board-wrap .kcol.collapsed .kcol-head { padding-top: 17px; }
 .dk-board-wrap .kcard { cursor: pointer; color: inherit; text-decoration: none; }
-/* A done title is struck through in full ink, so the line reads as decided */
-.dk-board-wrap .kcard.done .k-title { text-decoration-color: var(--text); text-decoration-thickness: 1.5px; }
 .k-meta .dk-sprint { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 
 /* Avatars sit in flex rows that would otherwise left-align their initials */
@@ -212,6 +212,34 @@ body.dk-resizing { cursor: col-resize; user-select: none; }
 .dk-docs .accordion summary .dk-doc-copy { margin: -2px 0; color: var(--text-dim); }
 .dk-docs .accordion summary .dk-doc-copy .i, .dk-docs .accordion[open] summary .dk-doc-copy .i { transform: none; }
 .dk-docs .accordion[open] summary .i:first-child { transform: none; }
+
+/* Outline: marks in the drawer's left gutter, and the headings over them on hover or focus */
+.dk-outline { position: absolute; z-index: 2; top: 71px; left: 3px; }
+.dk-outline-rail { display: flex; flex-direction: column; gap: 14px; padding: 6px 4px; max-height: calc(100dvh - 200px); overflow: hidden; border-radius: var(--radius-sm); outline-offset: 0; }
+.dk-outline-rail .marks { display: flex; flex-direction: column; gap: 6px; }
+.dk-outline-rail .mark { display: block; height: 2px; width: 12px; border-radius: 1px; background: var(--border-strong); flex-shrink: 0; transition: width var(--dur-fast) var(--ease), background var(--dur-fast) var(--ease); }
+.dk-outline-rail .mark.l2 { width: 9px; margin-left: 3px; }
+.dk-outline-rail .mark.l3 { width: 6px; margin-left: 6px; }
+.dk-outline-rail .mark.on { background: var(--accent); width: 14px; margin-left: 0; }
+.dk-outline-pop { position: absolute; top: 0; left: 0; width: min(300px, calc(var(--dk-drawer-w, 480px) - 40px)); max-height: calc(100dvh - 200px); overflow-y: auto; display: flex; flex-direction: column; gap: 1px; padding: 6px; background: var(--surface); border: 1px solid var(--border-strong); border-radius: var(--radius-btn); box-shadow: var(--shadow-float); opacity: 0; visibility: hidden; translate: -4px 0; transition: opacity var(--dur-fast) var(--ease) 120ms, translate var(--dur-fast) var(--ease) 120ms, visibility 0s linear 260ms; }
+.dk-outline:hover .dk-outline-pop, .dk-outline:focus-within .dk-outline-pop { opacity: 1; visibility: visible; translate: 0 0; transition-delay: 0s; }
+.dk-outline-pop .grp { display: flex; flex-direction: column; gap: 1px; }
+.dk-outline-pop .grp + .grp { margin-top: 6px; padding-top: 6px; border-top: 1px solid var(--border); }
+.dk-outline-pop .grp-head { display: flex; align-items: baseline; gap: 6px; min-width: 0; margin: 0; padding: 4px 8px 3px; font-size: var(--fs-xs); color: var(--text-dim); white-space: nowrap; }
+.dk-outline-pop .grp-head b { color: var(--text); font-weight: 700; flex-shrink: 0; }
+.dk-outline-pop .grp-head span { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.dk-outline-pop button { display: block; width: 100%; text-align: left; border: 0; background: none; font: inherit; font-size: var(--fs-sm); line-height: 1.35; color: var(--text-dim); padding: 5px 8px; border-radius: var(--radius-sm); cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; flex-shrink: 0; }
+.dk-outline-pop button.l1 { color: var(--text); font-weight: 600; }
+.dk-outline-pop button.l2 { padding-left: 18px; }
+.dk-outline-pop button.l3 { padding-left: 30px; }
+.dk-outline-pop button:hover { background: var(--hover); color: var(--text); }
+.dk-outline-pop button.on { background: var(--hover); color: var(--text); font-weight: 600; }
+.dk-outline + .drawer-body { padding-left: 34px; }
+
+/* A copy button swaps its icon for a check while the copy is fresh. scale leaves the accordion's transform rules alone. */
+.btn.dk-copy.done, .dk-docs .accordion summary .dk-doc-copy.done { color: var(--success); }
+.dk-copy-enter-active, .dk-copy-leave-active { transition: opacity 110ms var(--ease), scale 160ms var(--ease-out); }
+.dk-copy-enter-from, .dk-copy-leave-to { opacity: 0; scale: 0.4; }
 .dk-docs .accordion[open] .acc-body { animation: dk-drop var(--dur) var(--ease-out); }
 .dk-doc-body { padding: 4px 0 6px; }
 .dk-doc-body .sk { display: flex; flex-direction: column; gap: 8px; }
@@ -277,7 +305,7 @@ body.dk-resizing { cursor: col-resize; user-select: none; }
 .dk-settings .dialog-head { padding: 14px 16px 14px 22px; }
 .dk-settings .dialog-body { padding: 4px 22px 24px; color: var(--text); }
 .dk-set { padding-top: 20px; }
-.dk-set .section-label { font-family: var(--font-sans); letter-spacing: 0.03em; }
+.dk-set .section-label { font-family: var(--font-sans); font-weight: 700; letter-spacing: 0.03em; }
 .dk-set-desc { margin: 4px 0 12px; font-size: var(--fs-md); color: var(--text-dim); line-height: 1.5; }
 .dk-set-desc code, .dk-set-card code { font-family: var(--font-mono); font-size: 0.92em; overflow-wrap: anywhere; }
 .dk-set-card { border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); }
@@ -333,6 +361,7 @@ body.dk-resizing { cursor: col-resize; user-select: none; }
   .dk-drawer.dk-leaving { animation-name: dk-sheet-out; }
   .dk-resize { display: none; }
   .dk-drawer-scrim { position: fixed; z-index: calc(var(--z-sheet) - 1); }
+  .dk-outline { display: none; }
   .dk-drawer .grabber { display: block; width: 36px; height: 4px; border-radius: 4px; background: var(--border-strong); margin: 8px auto 0; flex-shrink: 0; }
   .dk-drawer .drawer-head { min-height: 46px; }
   .dk-drawer .drawer-body { padding: 14px 18px calc(24px + env(safe-area-inset-bottom)); }
@@ -358,4 +387,5 @@ body.dk-resizing { cursor: col-resize; user-select: none; }
   .dk-menu, .dk-banner, .dk-drawer, .dk-drawer-scrim, .dk-side, .dk-scrim, .dk-live.pulse .status-dot,
   .backdrop, .backdrop .dialog, .backdrop.dk-leaving, .backdrop.dk-leaving .dialog,
   .dk-palette .dialog.palette, .backdrop.dk-settings .dialog, .backdrop.dk-shortcuts .dialog { animation: none !important; }
+  .dk-copy .i, .dk-outline-pop { transition: none !important; }
 }

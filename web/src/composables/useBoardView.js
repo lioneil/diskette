@@ -47,6 +47,29 @@ const viewColumns = computed(() =>
   groupByColumn(sortTickets(filterTickets(tickets.value, text.value, filters), sort), columns.value),
 )
 
+// The collapsed lanes, by column name. They last until the page closes.
+const collapsed = reactive(new Set())
+
+function toggleColumn(name) {
+  if (collapsed.has(name)) collapsed.delete(name)
+  else collapsed.add(name)
+}
+
+const shownNames = () => columns.value.filter((c) => !c.hidden).map((c) => c.name)
+
+// True when name is the one lane left open, every other one collapsed.
+function isolated(name) {
+  const names = shownNames()
+  return names.length > 1 && !collapsed.has(name) && names.every((n) => n === name || collapsed.has(n))
+}
+
+// Collapses every lane but name, or, when name is already the only one open, opens them all again.
+function isolateColumn(name) {
+  const open = isolated(name)
+  collapsed.clear()
+  if (!open) for (const n of shownNames()) if (n !== name) collapsed.add(n)
+}
+
 export function useBoardView() {
-  return { text, filters, sort, viewColumns }
+  return { text, filters, sort, viewColumns, collapsed, toggleColumn, isolated, isolateColumn }
 }

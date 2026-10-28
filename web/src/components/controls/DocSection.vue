@@ -2,6 +2,7 @@
 import { computed, nextTick, onMounted, ref, watch } from 'vue'
 import Icon from '../icons/Icon.vue'
 import Markdown from './Markdown.vue'
+import CopyButton from './CopyButton.vue'
 import { getFile } from '../../api.js'
 import { useCopy } from '../../composables/useCopy.js'
 
@@ -23,7 +24,8 @@ const loading = ref(false)
 
 const fileName = computed(() => props.doc.path.split('/').pop())
 const kind = computed(() => props.doc.kind.charAt(0).toUpperCase() + props.doc.kind.slice(1))
-const fileUrl = computed(() => '/files/' + props.doc.path.split('/').map(encodeURIComponent).join('/'))
+const icon = computed(() => ({ spec: 'notebook-pen', plan: 'list-ordered' })[props.doc.kind] || 'file-text')
+const fileUrl =computed(() => '/files/' + props.doc.path.split('/').map(encodeURIComponent).join('/'))
 
 async function onToggle() {
   if (!el.value.open || text.value !== null || loading.value) return
@@ -52,16 +54,13 @@ watch(() => props.target, reveal)
 <template>
   <details ref="el" class="accordion" :data-kind="doc.kind" @toggle="onToggle">
     <summary>
-      <Icon name="file-text" />{{ kind }}<span class="fn">{{ fileName }}</span>
-      <button
-        class="btn ghost icon-only xs dk-doc-copy"
-        type="button"
+      <Icon :name="icon" />{{ kind }}<span class="fn">{{ fileName }}</span>
+      <CopyButton
+        class="xs dk-doc-copy"
         :aria-label="`Copy the path of ${fileName}`"
         title="Copy path"
-        @click.prevent.stop="copyPath(doc.path)"
-      >
-        <Icon name="copy" />
-      </button>
+        :copy="() => copyPath(doc.path)"
+      />
       <Icon name="chevron-down" />
     </summary>
     <div class="acc-body">

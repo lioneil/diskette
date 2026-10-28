@@ -31,7 +31,7 @@ const title = computed(() => columnTitle(props.column.name))
       </button>
     </div>
     <div class="kcol-body" role="list">
-      <KanbanCard v-for="t in column.tickets" :key="t.code" :ticket="t" :resolved="column.resolved" />
+      <KanbanCard v-for="t in column.tickets" :key="t.code" :ticket="t" />
       <div v-if="!column.tickets.length" class="kcol-empty">
         {{ filtering ? 'No tickets match the filters.' : 'Nothing here.' }}
       </div>

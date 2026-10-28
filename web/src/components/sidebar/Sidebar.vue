@@ -1,9 +1,10 @@
 <script setup>
-import { computed } from 'vue'
+import { computed, nextTick } from 'vue'
 import Avatar from '../controls/Avatar.vue'
 import Icon from '../icons/Icon.vue'
 import { useBoard } from '../../composables/useBoard.js'
 import { useMeta } from '../../composables/useMeta.js'
+import { useBoardView } from '../../composables/useBoardView.js'
 import { columnDot, columnTitle } from '../../lib/columns.js'
 // Sidebar glyphs: Streamline Freehand Duotone (free set), https://streamlinehq.com
 import board from '../../assets/freehand/board.svg?raw'
@@ -15,6 +16,7 @@ import chat from '../../assets/freehand/chat.svg?raw'
 const emit = defineEmits(['settings', 'navigate'])
 const { columns, tickets } = useBoard()
 const { meta } = useMeta()
+const { isolated, isolateColumn } = useBoardView()
 
 const later = [
   { name: 'Sprints', glyph: sprints, hint: 'Comes with sprint planning' },
@@ -28,8 +30,11 @@ const count = (name) => tickets.value.filter((t) => t.column === name).length
 const total = computed(() => shown.value.reduce((n, c) => n + count(c.name), 0))
 const me = computed(() => meta.value?.me)
 
-// Brings a column to the left edge of the board.
-function goTo(name) {
+// Collapses every other lane so the column stands alone, or opens them all again when it already
+// does, and brings the column to the left edge of the board.
+async function goTo(name) {
+  isolateColumn(name)
+  await nextTick()
   document.getElementById(`col-${name}`)?.scrollIntoView({ inline: 'start', block: 'nearest', behavior: 'smooth' })
   emit('navigate')
 }
@@ -46,7 +51,15 @@ function goTo(name) {
     </nav>
     <p class="section-label">Columns</p>
     <nav aria-label="Columns">
-      <a v-for="c in shown" :key="c.name" class="nav-row" href="#" @click.prevent="goTo(c.name)">
+      <a
+        v-for="c in shown"
+        :key="c.name"
+        :class="['nav-row', { active: isolated(c.name) }]"
+        href="#"
+        :aria-current="isolated(c.name) ? 'true' : undefined"
+        :title="isolated(c.name) ? 'Show every column' : `Show only ${columnTitle(c.name)}`"
+        @click.prevent="goTo(c.name)"
+      >
         <span class="status-dot" :style="{ '--dot': columnDot(c.name) }" aria-hidden="true"></span>
         {{ columnTitle(c.name) }}
         <span class="dk-count">{{ count(c.name) }}</span>

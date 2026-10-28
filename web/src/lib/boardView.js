@@ -74,5 +74,5 @@ export function sortTickets(tickets, sort) {
 export function groupByColumn(tickets, columns) {
   return columns
     .filter((c) => !c.hidden)
-    .map((c) => ({ name: c.name, resolved: c.resolved, tickets: tickets.filter((t) => t.column === c.name) }))
+    .map((c) => ({ name: c.name, tickets: tickets.filter((t) => t.column === c.name) }))
 }

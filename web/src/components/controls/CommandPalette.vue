@@ -12,7 +12,8 @@ import { columnDot, columnTitle } from '../../lib/columns.js'
 import { debounce } from '../../lib/live.js'
 
 // Opens over the command centre. Empty, it lists the tickets opened lately; text searches tickets;
-// a leading > switches to commands. commands is [{ label, icon, kbd?, run }].
+// a leading > switches to commands. commands is [{ label, icon, kbd?, run }]; a kbd key of 'mod' is
+// the platform's command key.
 const props = defineProps({ commands: { type: Array, default: () => [] } })
 const emit = defineEmits(['close', 'open'])
 const query = defineModel('query', { type: String, default: '' })
@@ -176,7 +177,7 @@ onMounted(() => {
           >
             <Icon :name="c.icon" />
             <span class="t"><template v-for="(p, n) in parts(c.label, term)" :key="n"><mark v-if="p.mark">{{ p.text }}</mark><template v-else>{{ p.text }}</template></template></span>
-            <span class="meta"><Kbd v-for="k in c.kbd || []" :key="k">{{ k }}</Kbd></span>
+            <span class="meta"><Kbd v-for="k in c.kbd || []" :key="k" :mod="k === 'mod'">{{ k }}</Kbd></span>
           </button>
           <div v-if="!items.length" class="palette-empty">No command matches “{{ term }}”.</div>
         </template>
