@@ -3,12 +3,14 @@ package domain
 import (
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 	"testing"
 	"time"
 
 	"github.com/lioneil/diskette/internal/config"
 	"github.com/lioneil/diskette/internal/fail"
+	"github.com/lioneil/diskette/internal/index"
 )
 
 func setup(t *testing.T) *Service {
@@ -160,5 +162,61 @@ func TestUpdateRefusesAStaleHash(t *testing.T) {
 	}
 	if _, err := s.Update(ticket.Code, Edit{Title: &title, ExpectedHash: ticket.Hash}); err != nil {
 		t.Errorf("current hash: %v", err)
+	}
+}
+
+func TestMoveStampsResolvedAndReordersTheLane(t *testing.T) {
+	s := setup(t)
+	for _, title := range []string{"First", "Second", "Third"} {
+		if _, err := s.Create(NewTicket{Title: title}); err != nil {
+			t.Fatal(err)
+		}
+	}
+	done, err := s.Move("ABC-0001", "done", nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if done.Column != "done" || done.Resolved != "2026-10-27T14:02:00+08:00" {
+		t.Fatalf("got %+v", done)
+	}
+	back, err := s.Move("ABC-0001", "backlog", nil)
+	if err != nil || back.Resolved != "" {
+		t.Fatalf("got %+v %v", back, err)
+	}
+	top := 0
+	if _, err := s.Move("ABC-0003", "backlog", &top); err != nil {
+		t.Fatal(err)
+	}
+	lane, err := s.List(index.Query{Columns: []string{"backlog"}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	var codes []string
+	for _, ticket := range lane {
+		codes = append(codes, ticket.Code)
+	}
+	if !slices.Equal(codes, []string{"ABC-0003", "ABC-0001", "ABC-0002"}) {
+		t.Errorf("lane %v", codes)
+	}
+}
+
+func TestArchiveThenRemove(t *testing.T) {
+	s := setup(t)
+	ticket, err := s.Create(NewTicket{Title: "Old idea"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	archived, err := s.Archive(ticket.Code)
+	if err != nil || archived.Column != "archived" || archived.Resolved == "" {
+		t.Fatalf("got %+v %v", archived, err)
+	}
+	if err := s.Remove(ticket.Code); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := os.Stat(filepath.Join(s.Config().TicketsDir(), "archived", ticket.Code)); !os.IsNotExist(err) {
+		t.Errorf("folder still there: %v", err)
+	}
+	if _, err := s.Get(ticket.Code); fail.As(err).Kind != fail.NotFound {
+		t.Errorf("get after remove: %v", err)
 	}
 }

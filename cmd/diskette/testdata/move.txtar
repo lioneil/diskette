@@ -1,0 +1,44 @@
+diskette init --key ABC
+diskette new 'First'
+diskette new 'Second'
+diskette new 'Third'
+
+# moving into a resolved column stamps resolved, moving out clears it
+diskette move ABC-0001 done
+exists docs/dev/done/ABC-0001/ABC-0001-ticket-first.md
+! exists docs/dev/backlog/ABC-0001
+grep '^resolved: ' docs/dev/done/ABC-0001/ABC-0001-ticket-first.md
+diskette move ABC-0001 backlog
+! grep '^resolved:' docs/dev/backlog/ABC-0001/ABC-0001-ticket-first.md
+
+# --index places the ticket in its lane and renumbers order
+diskette move ABC-0003 backlog --index 0
+grep '^order: 1$' docs/dev/backlog/ABC-0003/ABC-0003-ticket-third.md
+grep '^order: 2$' docs/dev/backlog/ABC-0001/ABC-0001-ticket-first.md
+grep '^order: 3$' docs/dev/backlog/ABC-0002/ABC-0002-ticket-second.md
+
+# an unknown column suggests the nearest
+! diskette move ABC-0001 dne
+stderr 'did you mean done'
+
+# delete archives
+diskette delete ABC-0002
+stdout 'archived ABC-0002'
+exists docs/dev/archived/ABC-0002/ABC-0002-ticket-second.md
+
+# delete --hard asks first and keeps the ticket on no
+stdin no.txt
+diskette delete ABC-0002 --hard
+stdout 'kept ABC-0002'
+exists docs/dev/archived/ABC-0002
+stdin yes.txt
+diskette delete ABC-0002 --hard
+stdout 'deleted ABC-0002'
+! exists docs/dev/archived/ABC-0002
+! diskette delete ABC-0001 --hard --json
+stdout '"code":"validation"'
+
+-- no.txt --
+n
+-- yes.txt --
+y
