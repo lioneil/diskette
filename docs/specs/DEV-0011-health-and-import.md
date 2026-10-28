@@ -66,7 +66,7 @@ Both scan the files directly, never the index, under the lock, and find these pr
 | `link` | A relative link in a scanned file points at a path that does not exist. | Rewritten when exactly one scanned file has the target's file name, or the same kind and subject under another code (a renumbered ticket's file). Otherwise reported. |
 | `reference` | A ticket's `parent:` or `links:` names a code with no ticket. | Reported. |
 
-`--fix` runs the fixes in the table's order, so a merge or renumber happens before the link scan, then scans again and reports what is left. Bare code mentions (`links:`, `parent:`, sprint logs and text such as "DEV-0012") that pointed at a renumbered duplicate are reported as `reference` problems only when the code is gone; Diskette never guesses which of two tickets they meant.
+`--fix` runs the fixes in the order split, sequence, duplicate, then link, so the sequence is raised before a duplicate is renumbered and a merge or renumber happens before the link scan, then scans again and reports what is left. Bare code mentions (`links:`, `parent:`, sprint logs and text such as "DEV-0012") that pointed at a renumbered duplicate are reported as `reference` problems only when the code is gone; Diskette never guesses which of two tickets they meant.
 
 Output is one line per problem: `<kind>  <code or path>  <message>`, each fixed one prefixed with `fixed`, and `no problems` when the scan is clean. `--json` prints an array of `{kind, code, paths, message, fixed}`. `doctor` exits 0 whatever it finds. `check` takes no `--fix`, prints the same lines, and exits 1 when any problem is found, else 0.
 
