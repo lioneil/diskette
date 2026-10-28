@@ -3772,7 +3772,7 @@ A review amendment: a `local_kinds` document (`progress`) lives in a `progress/`
 - Consumes: `ensureLine(path, line string) error` (`internal/config/config.go`), `store.DocFileName(code, kind, slug string) string`, `store.DocKind(code, name string) (string, bool)`, `store.Write(path string, data []byte, expectedHash string) (string, error)`.
 - Produces: `(*Config).IgnoreKind(kind string) error` writing `/<root>/**/<kind>/*`; `(*Service).Doc(code, kind string) (api.DocFile, bool, error)` writing `<ticket folder>/<kind>/<code>-<kind>-<slug>.md` for a local kind; `(*Service).Docs(code string) ([]api.DocFile, error)` listing local kind documents too, in file name order.
 
-- [ ] **Step 1: Write the failing tests.** In `internal/config/config_test.go`, change the expected `.gitignore` in the `Init` test (line 32) to `"/docs/dev/**/progress/*\n"` and the expected file in `TestIgnoreKindAppendsTheLineOnce` to `"/dist\n/docs/dev/**/progress/*\n"`. Append to `internal/domain/domain_test.go`:
+- [x] **Step 1: Write the failing tests.** In `internal/config/config_test.go`, change the expected `.gitignore` in the `Init` test (line 32) to `"/docs/dev/**/progress/*\n"` and the expected file in `TestIgnoreKindAppendsTheLineOnce` to `"/dist\n/docs/dev/**/progress/*\n"`. Append to `internal/domain/domain_test.go`:
 
 ```go
 func TestALocalKindDocumentLivesInItsOwnFolder(t *testing.T) {
@@ -3813,9 +3813,9 @@ diskette new 'Show a progress bar'
 
 (`git check-ignore` matches a path whether or not the file exists, so `notes.md` needs no file.) Read the `show` output format in `internal/cli/show.go` and tighten the `stdout 'progress'` line to the exact row `show` prints for a document, so it cannot match the ticket title.
 
-- [ ] **Step 2: Run them, watch them fail.** `go test -count=1 ./internal/config/ ./internal/domain/ ./cmd/diskette/`. Expect the config tests to report the three per-length patterns, the domain test to report the document path without `progress/`, and the `content` script to fail at the `.gitignore` grep.
+- [x] **Step 2: Run them, watch them fail.** `go test -count=1 ./internal/config/ ./internal/domain/ ./cmd/diskette/`. Expect the config tests to report the three per-length patterns, the domain test to report the document path without `progress/`, and the `content` script to fail at the `.gitignore` grep.
 
-- [ ] **Step 3: One `.gitignore` line per local kind.** Replace the body of `IgnoreKind` in `internal/config/config.go`, and its doc comment, with:
+- [x] **Step 3: One `.gitignore` line per local kind.** Replace the body of `IgnoreKind` in `internal/config/config.go`, and its doc comment, with:
 
 ```go
 // IgnoreKind adds the line that keeps a local kind's folder out of git to the project's .gitignore, once:
@@ -3831,7 +3831,7 @@ func (c *Config) IgnoreKind(kind string) error {
 
 Remove the `strings` import only if nothing else in the file uses it.
 
-- [ ] **Step 4: Write and list local documents in their folder.** In `internal/domain/docs.go`, in `Doc`, build the path in the kind's folder for a local kind and create the folder:
+- [x] **Step 4: Write and list local documents in their folder.** In `internal/domain/docs.go`, in `Doc`, build the path in the kind's folder for a local kind and create the folder:
 
 ```go
 		dir := filepath.Dir(ticketFile)
@@ -3846,17 +3846,17 @@ Remove the `strings` import only if nothing else in the file uses it.
 
 replacing the current `path := filepath.Join(filepath.Dir(ticketFile), store.DocFileName(code, kind, slug))` line. Update its doc comment to say a local kind's document goes in the `<kind>/` folder of the ticket's folder. In `Docs`, after reading the ticket folder, also read each `s.cfg.LocalKinds` subfolder (skip one that does not exist) and add the entries whose `store.DocKind(code, name)` is that kind; then sort the list by file name (`filepath.Base` of the path) so the order stays file name order. Update its doc comment to say it includes the local kinds' folders.
 
-- [ ] **Step 5: Run them, watch them pass.** `go test -count=1 ./internal/config/ ./internal/domain/ ./cmd/diskette/` → `ok` three times.
+- [x] **Step 5: Run them, watch them pass.** `go test -count=1 ./internal/config/ ./internal/domain/ ./cmd/diskette/` → `ok` three times.
 
-- [ ] **Step 6: This repo's `.gitignore`.** In `/home/user/diskette/.gitignore`, replace the three `/docs/dev/**/DEV-[0-9]...-progress-*.md` lines with the single line `/docs/dev/**/progress/*`. Then `git check-ignore -q docs/dev/review/DEV-0011/progress/notes.md && echo ignored`. Expect `ignored`.
+- [x] **Step 6: This repo's `.gitignore`.** In `/home/user/diskette/.gitignore`, replace the three `/docs/dev/**/DEV-[0-9]...-progress-*.md` lines with the single line `/docs/dev/**/progress/*`. Then `git check-ignore -q docs/dev/review/DEV-0011/progress/notes.md && echo ignored`. Expect `ignored`.
 
-- [ ] **Step 7: Commit.** `gofmt -l .` prints nothing, `go vet ./...` exits 0, `go test -count=1 ./...` passes. `git add internal/config internal/domain cmd/diskette/testdata/content.txtar .gitignore && git -c user.name="John Lioneil Dionisio" -c user.email="john.dionisio1@gmail.com" commit -m "feat: keep local documents in a folder of their own"`.
+- [x] **Step 7: Commit.** `gofmt -l .` prints nothing, `go vet ./...` exits 0, `go test -count=1 ./...` passes. `git add internal/config internal/domain cmd/diskette/testdata/content.txtar .gitignore && git -c user.name="John Lioneil Dionisio" -c user.email="john.dionisio1@gmail.com" commit -m "feat: keep local documents in a folder of their own"`.
 
 ### Testing
 
-- [ ] **Unit** · `internal/config/config_test.go`: the `Init` and `IgnoreKind` tests expect `/docs/dev/**/progress/*`. `internal/domain/domain_test.go`: `TestALocalKindDocumentLivesInItsOwnFolder`.
-- [ ] **Feature** · `cmd/diskette/testdata/content.txtar`: `doc ABC-0001 progress` writes into `progress/`, git ignores that file and `notes.md` beside it, `show` lists the document.
-- [ ] **Verification** · Spec VP-7. Tick only after Verified when holds (use the verification skill).
+- [x] **Unit** · `internal/config/config_test.go`: the `Init` and `IgnoreKind` tests expect `/docs/dev/**/progress/*`. `internal/domain/domain_test.go`: `TestALocalKindDocumentLivesInItsOwnFolder`.
+- [x] **Feature** · `cmd/diskette/testdata/content.txtar`: `doc ABC-0001 progress` writes into `progress/`, git ignores that file and `notes.md` beside it, `show` lists the document.
+- [x] **Verification** · Spec VP-7. Tick only after Verified when holds (use the verification skill).
 
 ##### Manual *(covers VP-7)*
 
