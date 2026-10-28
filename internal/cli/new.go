@@ -1,0 +1,48 @@
+package cli
+
+import (
+	"fmt"
+
+	"github.com/spf13/cobra"
+
+	"github.com/lioneil/diskette/internal/domain"
+)
+
+func (a *app) newCmd() *cobra.Command {
+	var in domain.NewTicket
+	var points int
+	c := &cobra.Command{
+		Use:   `new "Title"`,
+		Short: "Create a ticket in the first column",
+		Args:  args(1, `new "Title" [flags]`),
+		RunE: func(c *cobra.Command, argv []string) error {
+			in.Title = argv[0]
+			if c.Flags().Changed("points") {
+				in.Points = &points
+			}
+			s, err := a.service()
+			if err != nil {
+				return err
+			}
+			defer s.Close()
+			t, err := s.Create(in)
+			if err != nil {
+				return err
+			}
+			if a.json {
+				return a.printJSON(t)
+			}
+			fmt.Fprintf(a.stdout, "%s\t%s\n", t.Code, t.Path)
+			return nil
+		},
+	}
+	f := c.Flags()
+	f.StringVar(&in.Type, "type", "", "feature, task, bug or epic (default feature)")
+	f.StringVar(&in.Priority, "priority", "", "Highest, High, Medium, Low or Lowest (default Medium)")
+	f.StringVar(&in.Assignee, "assignee", "", "roster handle")
+	f.IntVar(&points, "points", 0, "story points")
+	f.StringVar(&in.Due, "due", "", "due date, YYYY-MM-DD")
+	f.StringVar(&in.Parent, "parent", "", "code of the parent epic")
+	f.StringArrayVar(&in.Labels, "label", nil, "label (repeatable)")
+	return c
+}

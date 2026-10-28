@@ -193,6 +193,8 @@ The CLI with `--json`, the MCP tools and the HTTP API return identical JSON shap
 
 **HTTP.** `diskette serve` exposes `/api/...` (a REST mirror of the domain services), the SPA and the MCP HTTP endpoint. It listens on 127.0.0.1 by default, rejects requests whose `Host` or `Origin` is not localhost, and requires a bearer token on the MCP endpoint. The token is printed at startup and stored in the per-user SQLite.
 
+**Live updates.** Agents and editors change ticket files from other processes, so `serve` runs the index refresh once a second and pushes each change (added, updated, removed or moved code, with its new hash) to browsers as Server-Sent Events on `/api/events`. The SPA keeps one `EventSource` open, refetches a changed ticket in place, and reloads the board after a reconnect. A ticket open for editing in the browser shows a changed-on-disk notice, and its save sends the hash it started from, so a concurrent change returns a 409 instead of being overwritten.
+
 **Front-end build.** The SPA is built with Vite for production and embedded in the binary. The release build minifies JavaScript and CSS, tree-shakes unused code, splits code per route with lazy-loaded views, and ships no source maps. Fonts are subset WOFF2, SVGs are optimised, and raster images are AVIF or WebP. Every asset is precompressed to Brotli and gzip at build time; `serve` picks the variant from `Accept-Encoding`, gives hashed filenames `Cache-Control: immutable` with a one-year max age, and serves `index.html` with `no-cache`. `index.html` preloads the entry chunk and the fonts. CI fails the build when the gzipped initial JavaScript passes a size budget set in the board's plan.
 
 ## Wiki

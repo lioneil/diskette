@@ -1,0 +1,14 @@
+diskette init --key ABC
+! diskette check
+stderr 'DEVELOPMENT.md is stale'
+diskette build
+stdout 'wrote docs/dev/DEVELOPMENT.md'
+diskette check
+stdout 'up to date'
+
+diskette new 'Cache the config' --priority High
+! diskette check
+diskette build
+grep '^\| \[ABC-0001\]\(backlog/ABC-0001/ABC-0001-ticket-cache-the-config.md\) \| 2 \| Cache the config \|' docs/dev/DEVELOPMENT.md
+grep '^## archived$' docs/dev/DEVELOPMENT.md
+diskette check

@@ -1,0 +1,75 @@
+// Package domain is the ticket API the command line, the MCP server and the HTTP API call.
+// Every change takes the repo lock, refreshes the index, validates, writes the files and refreshes again.
+package domain
+
+import (
+	"path/filepath"
+	"time"
+
+	"github.com/lioneil/diskette/internal/api"
+	"github.com/lioneil/diskette/internal/config"
+	"github.com/lioneil/diskette/internal/fail"
+	"github.com/lioneil/diskette/internal/index"
+	"github.com/lioneil/diskette/internal/lock"
+	"github.com/lioneil/diskette/internal/store"
+)
+
+type Service struct {
+	cfg *config.Config
+	ix  *index.Index
+	// Now is the clock used for created, updated and resolved stamps.
+	Now func() time.Time
+}
+
+func Open(cfg *config.Config) (*Service, error) {
+	ix, err := index.Open(cfg)
+	if err != nil {
+		return nil, err
+	}
+	return &Service{cfg: cfg, ix: ix, Now: time.Now}, nil
+}
+
+func (s *Service) Close() error                             { return s.ix.Close() }
+func (s *Service) Config() *config.Config                   { return s.cfg }
+func (s *Service) Refresh() (index.Changes, error)          { return s.ix.Refresh() }
+func (s *Service) List(q index.Query) ([]api.Ticket, error) { return s.ix.List(q) }
+
+// Get returns an indexed ticket. Callers refresh first when the files may have changed.
+func (s *Service) Get(code string) (api.Ticket, error) {
+	t, ok, err := s.ix.Get(code)
+	if err != nil {
+		return t, err
+	}
+	if !ok {
+		return t, fail.New(fail.NotFound, "no ticket "+code, "run diskette list --all to see every code")
+	}
+	return t, nil
+}
+
+// mutate runs fn holding the repo lock, with the index refreshed before and after.
+func (s *Service) mutate(fn func() error) error {
+	l, err := lock.Acquire(s.cfg.StateDir())
+	if err != nil {
+		return err
+	}
+	defer l.Release()
+	if _, err := s.ix.Refresh(); err != nil {
+		return err
+	}
+	if err := fn(); err != nil {
+		return err
+	}
+	_, err = s.ix.Refresh()
+	return err
+}
+
+// load reads an indexed ticket's file.
+func (s *Service) load(code string) (*store.Ticket, error) {
+	t, err := s.Get(code)
+	if err != nil {
+		return nil, err
+	}
+	return store.LoadTicket(filepath.Join(s.cfg.Dir, filepath.FromSlash(t.Path)))
+}
+
+func (s *Service) stamp() string { return s.Now().Format(time.RFC3339) }

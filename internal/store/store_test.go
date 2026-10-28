@@ -1,0 +1,239 @@
+package store
+
+import (
+	"os"
+	"path/filepath"
+	"runtime"
+	"strings"
+	"testing"
+
+	"go.yaml.in/yaml/v3"
+
+	"github.com/lioneil/diskette/internal/fail"
+)
+
+func TestRewriteKeepsOrderCommentsAndUnknownFields(t *testing.T) {
+	input := "---\ntitle: Cache the config\n# sizing from the old tracker\nsize: M\npriority: High # bumped after the outage\n---\n\nBody.\n"
+	d, err := Parse([]byte(input))
+	if err != nil {
+		t.Fatal(err)
+	}
+	d.Set("priority", "Low")
+	d.SetList("labels", []string{"perf", "cache"})
+	out, err := d.Bytes()
+	if err != nil {
+		t.Fatal(err)
+	}
+	want := "---\ntitle: Cache the config\n# sizing from the old tracker\nsize: M\npriority: Low # bumped after the outage\nlabels: [perf, cache]\n---\n\nBody.\n"
+	if string(out) != want {
+		t.Errorf("got:\n%s\nwant:\n%s", out, want)
+	}
+}
+
+func TestLenientTitleReadsAndIsRewrittenAsValidYAML(t *testing.T) {
+	d, err := Parse([]byte("---\ntitle: Fix: the parser\npriority: High\nsize: M\n---\n\nBody.\n"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !d.Lenient || d.Get("title") != "Fix: the parser" || d.Get("size") != "M" {
+		t.Fatalf("lenient=%v title=%q size=%q", d.Lenient, d.Get("title"), d.Get("size"))
+	}
+	out, err := d.Bytes()
+	if err != nil {
+		t.Fatal(err)
+	}
+	again, err := Parse(out)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if again.Lenient || again.Get("title") != "Fix: the parser" {
+		t.Errorf("rewrite is not valid YAML:\n%s", out)
+	}
+	var check map[string]any
+	front := strings.Split(string(out), "---\n")[1]
+	if err := yaml.Unmarshal([]byte(front), &check); err != nil {
+		t.Errorf("frontmatter does not parse: %v", err)
+	}
+}
+
+func TestWindowsLineEndings(t *testing.T) {
+	d, err := Parse([]byte("---\r\ntitle: Cache the config\r\npriority: High\r\n---\r\n\r\nBody.\r\n"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if d.Get("title") != "Cache the config" || d.Get("priority") != "High" || d.Body != "\nBody.\n" {
+		t.Errorf("title=%q priority=%q body=%q", d.Get("title"), d.Get("priority"), d.Body)
+	}
+}
+
+func TestLeadingByteOrderMark(t *testing.T) {
+	d, err := Parse([]byte("\ufeff---\ntitle: Cache the config\n---\n\nBody.\n"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if d.Get("title") != "Cache the config" || d.Body != "\nBody.\n" {
+		t.Errorf("title=%q body=%q", d.Get("title"), d.Body)
+	}
+}
+
+func TestWriteRefusesAStaleHash(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "ABC-0001-ticket-x.md")
+	first, err := Write(path, []byte("one\n"), "")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := Write(path, []byte("two\n"), "not-the-hash"); fail.As(err).Kind != fail.Conflict {
+		t.Fatalf("stale hash: %v", err)
+	}
+	if _, err := Write(path, []byte("two\n"), first); err != nil {
+		t.Fatal(err)
+	}
+	if data, _ := os.ReadFile(path); string(data) != "two\n" {
+		t.Errorf("file holds %q", data)
+	}
+}
+
+func TestWriteKeepsTheFileMode(t *testing.T) {
+	if runtime.GOOS == "windows" {
+		t.Skip("file modes are not meaningful on Windows")
+	}
+	path := filepath.Join(t.TempDir(), "ABC-0001-ticket-x.md")
+	if _, err := Write(path, []byte("one\n"), ""); err != nil {
+		t.Fatal(err)
+	}
+	mode := func() os.FileMode {
+		info, err := os.Stat(path)
+		if err != nil {
+			t.Fatal(err)
+		}
+		return info.Mode().Perm()
+	}
+	if got := mode(); got != 0o644 {
+		t.Errorf("new file mode %o, want 644", got)
+	}
+	if err := os.Chmod(path, 0o640); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := Write(path, []byte("two\n"), ""); err != nil {
+		t.Fatal(err)
+	}
+	if got := mode(); got != 0o640 {
+		t.Errorf("rewritten file mode %o, want 640", got)
+	}
+}
+
+func TestSlug(t *testing.T) {
+	cases := map[string]string{
+		"Cache the config":     "cache-the-config",
+		"Core: storage, index": "core-storage-index",
+		"  !!!  ":              "untitled",
+		"Core foundation: Go layout, file store, lock, index and ticket CRUD": "core-foundation-go-layout-file-store-lock-index-and-ticket",
+	}
+	for title, want := range cases {
+		if got := Slug(title); got != want {
+			t.Errorf("Slug(%q) = %q, want %q", title, got, want)
+		}
+	}
+}
+
+func TestCodeLessComparesNumbers(t *testing.T) {
+	if !CodeLess("ABC-9999", "ABC-10000") || CodeLess("ABC-0002", "ABC-0001") {
+		t.Error("codes must sort by number")
+	}
+}
+
+func TestLoadTicketAndAPI(t *testing.T) {
+	project := t.TempDir()
+	path := filepath.Join(project, "docs", "dev", "todo", "ABC-0001", "ABC-0001-ticket-cache-the-config.md")
+	if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(path, []byte("---\ntitle: Cache the config\npriority: High\nlabels: [perf]\npoints: 3\n---\n\nBody.\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	ticket, err := LoadTicket(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	a := ticket.API(project)
+	if a.Code != "ABC-0001" || a.Column != "todo" || a.Title != "Cache the config" || a.Path != "docs/dev/todo/ABC-0001/ABC-0001-ticket-cache-the-config.md" || len(a.Labels) != 1 || *a.Points != 3 || a.Body != "Body.\n" || len(a.Hash) != 64 {
+		t.Errorf("got %+v", a)
+	}
+}
+
+func TestRepairKeepsBlockListsAndNestedMaps(t *testing.T) {
+	input := "---\ntitle: Fix: the parser\nlabels:\n  - perf\n  - cache\nlinks:\n  blocks: [ABC-0002]\n  related:\n    - ABC-0003\n# kept comment\nsize: M\n---\n\nBody.\n"
+	d, err := Parse([]byte(input))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !d.Lenient || d.Get("title") != "Fix: the parser" {
+		t.Fatalf("lenient=%v title=%q", d.Lenient, d.Get("title"))
+	}
+	d.Set("priority", "Low")
+	out, err := d.Bytes()
+	if err != nil {
+		t.Fatalf("Bytes: %v", err)
+	}
+	text := string(out)
+	for _, want := range []string{"title: 'Fix: the parser'\n", "# kept comment\n", "priority: Low\n"} {
+		if !strings.Contains(text, want) {
+			t.Errorf("missing %q in:\n%s", want, text)
+		}
+	}
+	var check struct {
+		Labels []string            `yaml:"labels"`
+		Links  map[string][]string `yaml:"links"`
+	}
+	front := strings.Split(text, "---\n")[1]
+	if err := yaml.Unmarshal([]byte(front), &check); err != nil {
+		t.Fatalf("frontmatter does not parse: %v\n%s", err, text)
+	}
+	if len(check.Labels) != 2 || check.Labels[0] != "perf" || len(check.Links["blocks"]) != 1 || len(check.Links["related"]) != 1 {
+		t.Errorf("labels or links lost:\n%s", text)
+	}
+}
+
+func TestPartiallyReadFrontmatterReadsButRefusesToWrite(t *testing.T) {
+	input := "---\ntitle: Fix: the parser\nnotes: [unclosed\n  - item\npriority: High\n---\n\nBody.\n"
+	d, err := Parse([]byte(input))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if d.Get("title") != "Fix: the parser" || d.Get("priority") != "High" {
+		t.Errorf("title=%q priority=%q", d.Get("title"), d.Get("priority"))
+	}
+	if _, err := d.Bytes(); err == nil || fail.As(err).Kind != fail.Validation {
+		t.Fatalf("Bytes: %v", err)
+	}
+}
+
+func TestAnythingReadLineByLineRefusesToWrite(t *testing.T) {
+	input := "---\ntitle: 'unclosed\nlabels: [perf, cache]\npriority: High\n---\n\nBody.\n"
+	d, err := Parse([]byte(input))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got := d.GetList("labels"); len(got) != 2 || got[0] != "perf" || got[1] != "cache" || d.Get("priority") != "High" {
+		t.Errorf("labels=%v priority=%q", got, d.Get("priority"))
+	}
+	if _, err := d.Bytes(); err == nil || fail.As(err).Kind != fail.Validation {
+		t.Fatalf("Bytes: %v", err)
+	}
+}
+
+func TestRepairIgnoresColonsInsideAComment(t *testing.T) {
+	d, err := Parse([]byte("---\ntitle: Fix the parser # see: notes\nsummary: Fix: the parser\n---\n\nBody.\n"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got := d.Get("title"); got != "Fix the parser" {
+		t.Errorf("title %q", got)
+	}
+	if got := d.Get("summary"); got != "Fix: the parser" {
+		t.Errorf("summary %q", got)
+	}
+	if _, err := d.Bytes(); err != nil {
+		t.Errorf("Bytes: %v", err)
+	}
+}

@@ -1,0 +1,526 @@
+// Package index keeps .diskette/state.sqlite in line with the ticket files and answers queries from it.
+package index
+
+import (
+	"database/sql"
+	"errors"
+	"fmt"
+	"io/fs"
+	"os"
+	"path/filepath"
+	"slices"
+	"sort"
+	"strings"
+	"time"
+
+	"modernc.org/sqlite"
+	sqlitelib "modernc.org/sqlite/lib"
+
+	"github.com/lioneil/diskette/internal/api"
+	"github.com/lioneil/diskette/internal/config"
+	"github.com/lioneil/diskette/internal/store"
+)
+
+const schemaVersion = "2"
+
+const schema = `
+CREATE TABLE meta (key TEXT PRIMARY KEY, value TEXT NOT NULL);
+CREATE TABLE tickets (
+	code TEXT PRIMARY KEY,
+	column_name TEXT NOT NULL,
+	path TEXT NOT NULL,
+	mtime INTEGER NOT NULL,
+	size INTEGER NOT NULL,
+	hash TEXT NOT NULL,
+	title TEXT NOT NULL,
+	type TEXT NOT NULL,
+	priority TEXT NOT NULL,
+	assignee TEXT NOT NULL,
+	reporter TEXT NOT NULL,
+	points INTEGER,
+	due TEXT NOT NULL,
+	parent TEXT NOT NULL,
+	ord INTEGER,
+	created TEXT NOT NULL,
+	updated TEXT NOT NULL,
+	resolved TEXT NOT NULL,
+	body TEXT NOT NULL
+);
+CREATE TABLE labels (code TEXT NOT NULL, label TEXT NOT NULL);
+CREATE INDEX labels_code ON labels (code);
+CREATE VIRTUAL TABLE tickets_fts USING fts5 (code UNINDEXED, title, body);
+`
+
+const ticketColumns = `code, column_name, path, hash, title, type, priority, assignee, reporter, points, due, parent, ord, created, updated, resolved, body`
+
+// errSchema marks a database that was written by another schema version or is not an index at all.
+var errSchema = errors.New("index schema is not this version's")
+
+// Index is the SQLite cache of the ticket files, kept current by Refresh and read by Get and List.
+type Index struct {
+	db  *sql.DB
+	cfg *config.Config
+}
+
+// Changes lists the codes a refresh found added, updated, removed or moved, and anything it skipped.
+type Changes struct {
+	Added, Updated, Removed, Moved []string
+	Warnings                       []string
+}
+
+// Query filters a listing. Values within one field are ORed, fields are ANDed, and Text is matched
+// word by word as prefixes. Hidden columns are left out unless All is set or Columns names them.
+type Query struct {
+	Columns, Types, Priorities, Assignees, Labels []string
+	Text                                          string
+	All                                           bool
+}
+
+// Open opens the project's index. A database from another schema, or a corrupt one, is deleted and
+// rebuilt from the ticket files; any other error (a busy database, say) is returned and the files are kept.
+func Open(cfg *config.Config) (*Index, error) {
+	ix, err := open(cfg, statePath(cfg))
+	if err == nil || !isRebuildable(err) {
+		return ix, err
+	}
+	removeState(statePath(cfg))
+	return open(cfg, statePath(cfg))
+}
+
+func statePath(cfg *config.Config) string { return filepath.Join(cfg.StateDir(), "state.sqlite") }
+
+func removeState(path string) {
+	for _, suffix := range []string{"", "-wal", "-shm"} {
+		os.Remove(path + suffix)
+	}
+}
+
+// isCorrupt reports whether err says the database file is damaged or not a database.
+func isCorrupt(err error) bool {
+	var se *sqlite.Error
+	if !errors.As(err, &se) {
+		return false
+	}
+	switch se.Code() & 0xff {
+	case sqlitelib.SQLITE_CORRUPT, sqlitelib.SQLITE_NOTADB:
+		return true
+	}
+	return false
+}
+
+func isRebuildable(err error) bool { return errors.Is(err, errSchema) || isCorrupt(err) }
+
+func open(cfg *config.Config, path string) (*Index, error) {
+	dsn := "file:" + filepath.ToSlash(path) + "?_pragma=busy_timeout(5000)&_txlock=immediate"
+	db, err := sql.Open("sqlite", dsn)
+	if err != nil {
+		return nil, err
+	}
+	db.SetMaxOpenConns(1)
+	if err := enableWAL(db); err != nil {
+		db.Close()
+		return nil, err
+	}
+	ix := &Index{db: db, cfg: cfg}
+	if err := ix.ensureSchema(); err != nil {
+		db.Close()
+		return nil, err
+	}
+	return ix, nil
+}
+
+// enableWAL switches the database to write-ahead logging. SQLite needs an exclusive lock for the
+// switch and fails with SQLITE_BUSY at once, without calling the busy handler, when another process
+// holds the file, so processes opening a brand-new index together retry until the switch succeeds.
+func enableWAL(db *sql.DB) error {
+	deadline := time.Now().Add(5 * time.Second)
+	for {
+		_, err := db.Exec(`PRAGMA journal_mode = WAL`)
+		var se *sqlite.Error
+		if err == nil || !errors.As(err, &se) || se.Code()&0xff != sqlitelib.SQLITE_BUSY || time.Now().After(deadline) {
+			return err
+		}
+		time.Sleep(10 * time.Millisecond)
+	}
+}
+
+// Close releases the database connection.
+func (ix *Index) Close() error { return ix.db.Close() }
+
+// ensureSchema creates the tables in an empty database and refuses any other schema version.
+func (ix *Index) ensureSchema() error {
+	tx, err := ix.db.Begin()
+	if err != nil {
+		return err
+	}
+	defer tx.Rollback()
+	var version string
+	err = tx.QueryRow(`SELECT value FROM meta WHERE key = 'schema_version'`).Scan(&version)
+	switch {
+	case err == nil && version == schemaVersion:
+		return tx.Commit()
+	case err == nil:
+		return fmt.Errorf("%w: version %s, want %s", errSchema, version, schemaVersion)
+	}
+	var tables int
+	if err := tx.QueryRow(`SELECT count(*) FROM sqlite_master`).Scan(&tables); err != nil {
+		return err
+	}
+	if tables > 0 {
+		return fmt.Errorf("%w: unknown tables", errSchema)
+	}
+	if _, err := tx.Exec(schema); err != nil {
+		return err
+	}
+	if _, err := tx.Exec(`INSERT INTO meta (key, value) VALUES ('schema_version', ?)`, schemaVersion); err != nil {
+		return err
+	}
+	return tx.Commit()
+}
+
+type fileState struct {
+	path        string
+	mtime, size int64
+}
+
+// Refresh re-reads every ticket file whose path, mtime or size changed since the last refresh,
+// drops rows whose file is gone, and reports the changes.
+// A database that turns out corrupt is deleted and rebuilt once before the error is given up on.
+func (ix *Index) Refresh() (Changes, error) {
+	ch, err := ix.refresh()
+	if err == nil || !isCorrupt(err) {
+		return ch, err
+	}
+	ix.db.Close()
+	removeState(statePath(ix.cfg))
+	fresh, err := open(ix.cfg, statePath(ix.cfg))
+	if err != nil {
+		return Changes{}, err
+	}
+	*ix = *fresh
+	return ix.refresh()
+}
+
+// ticketFiles lists the ticket files of every column folder, as <column>/<code>/<code>-ticket-*.md.
+// It walks the folders instead of globbing so a project path with glob characters still works.
+func (ix *Index) ticketFiles() ([]string, error) {
+	var paths []string
+	for _, column := range ix.cfg.Workflow.Columns {
+		columnDir := filepath.Join(ix.cfg.TicketsDir(), column)
+		folders, err := os.ReadDir(columnDir)
+		if errors.Is(err, fs.ErrNotExist) {
+			continue
+		}
+		if err != nil {
+			return nil, err
+		}
+		for _, folder := range folders {
+			if !isFolder(columnDir, folder) {
+				continue
+			}
+			files, err := os.ReadDir(filepath.Join(columnDir, folder.Name()))
+			if errors.Is(err, fs.ErrNotExist) {
+				continue
+			}
+			if err != nil {
+				return nil, err
+			}
+			for _, file := range files {
+				if ok, _ := filepath.Match(folder.Name()+"-ticket-*.md", file.Name()); ok {
+					paths = append(paths, filepath.Join(columnDir, folder.Name(), file.Name()))
+				}
+			}
+		}
+	}
+	return paths, nil
+}
+
+func (ix *Index) refresh() (Changes, error) {
+	var ch Changes
+	// The transaction is immediate, so it holds the write lock from here. The folders are listed only
+	// after that, so a refresh that read them cannot commit over the rows of a writer that came later.
+	tx, err := ix.db.Begin()
+	if err != nil {
+		return ch, err
+	}
+	defer tx.Rollback()
+	found := map[string]fileState{}
+	paths, err := ix.ticketFiles()
+	if err != nil {
+		return ch, err
+	}
+	for _, path := range paths {
+		info, err := os.Stat(path)
+		if err != nil {
+			continue
+		}
+		code := filepath.Base(filepath.Dir(path))
+		state := fileState{path, info.ModTime().UnixNano(), info.Size()}
+		if prev, dup := found[code]; dup {
+			ch.Warnings = append(ch.Warnings, fmt.Sprintf("%s is in two folders: %s and %s", code, prev.path, path))
+			if prev.mtime >= state.mtime {
+				continue
+			}
+		}
+		found[code] = state
+	}
+
+	known := map[string]fileState{}
+	rows, err := tx.Query(`SELECT code, path, mtime, size FROM tickets`)
+	if err != nil {
+		return ch, err
+	}
+	for rows.Next() {
+		var code string
+		var state fileState
+		if err := rows.Scan(&code, &state.path, &state.mtime, &state.size); err != nil {
+			rows.Close()
+			return ch, err
+		}
+		known[code] = state
+	}
+	if err := rows.Err(); err != nil {
+		rows.Close()
+		return ch, err
+	}
+	if err := rows.Close(); err != nil {
+		return ch, err
+	}
+
+	for code, state := range found {
+		old, ok := known[code]
+		if ok && old == state {
+			continue
+		}
+		ticket, err := store.LoadTicket(state.path)
+		if err != nil {
+			ch.Warnings = append(ch.Warnings, "skipped "+err.Error())
+			continue
+		}
+		if err := upsert(tx, ticket.API(ix.cfg.Dir), state); err != nil {
+			return ch, err
+		}
+		switch {
+		case !ok:
+			ch.Added = append(ch.Added, code)
+		case filepath.Dir(filepath.Dir(old.path)) != filepath.Dir(filepath.Dir(state.path)):
+			ch.Moved = append(ch.Moved, code)
+		default:
+			ch.Updated = append(ch.Updated, code)
+		}
+	}
+	for code := range known {
+		if _, ok := found[code]; !ok {
+			if err := remove(tx, code); err != nil {
+				return ch, err
+			}
+			ch.Removed = append(ch.Removed, code)
+		}
+	}
+	for _, list := range [][]string{ch.Added, ch.Updated, ch.Removed, ch.Moved} {
+		sort.Slice(list, func(i, j int) bool { return store.CodeLess(list[i], list[j]) })
+	}
+	return ch, tx.Commit()
+}
+
+func upsert(tx *sql.Tx, t api.Ticket, state fileState) error {
+	if err := remove(tx, t.Code); err != nil {
+		return err
+	}
+	res, err := tx.Exec(`INSERT INTO tickets (code, column_name, path, mtime, size, hash, title, type, priority, assignee, reporter, points, due, parent, ord, created, updated, resolved, body)
+		VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+		t.Code, t.Column, state.path, state.mtime, state.size, t.Hash, t.Title, t.Type, t.Priority, t.Assignee, t.Reporter, t.Points, t.Due, t.Parent, t.Order, t.Created, t.Updated, t.Resolved, t.Body)
+	if err != nil {
+		return err
+	}
+	for _, label := range t.Labels {
+		if _, err := tx.Exec(`INSERT INTO labels (code, label) VALUES (?, ?)`, t.Code, label); err != nil {
+			return err
+		}
+	}
+	rowid, err := res.LastInsertId()
+	if err != nil {
+		return err
+	}
+	_, err = tx.Exec(`INSERT INTO tickets_fts (rowid, code, title, body) VALUES (?, ?, ?, ?)`, rowid, t.Code, t.Title, t.Body)
+	return err
+}
+
+// remove deletes a ticket's rows. The search row shares the ticket row's rowid, so it is deleted by key.
+func remove(tx *sql.Tx, code string) error {
+	var rowid int64
+	switch err := tx.QueryRow(`SELECT rowid FROM tickets WHERE code = ?`, code).Scan(&rowid); {
+	case errors.Is(err, sql.ErrNoRows):
+	case err != nil:
+		return err
+	default:
+		if _, err := tx.Exec(`DELETE FROM tickets_fts WHERE rowid = ?`, rowid); err != nil {
+			return err
+		}
+	}
+	for _, q := range []string{`DELETE FROM tickets WHERE code = ?`, `DELETE FROM labels WHERE code = ?`} {
+		if _, err := tx.Exec(q, code); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+// Get returns the indexed ticket with code, and false when there is none.
+func (ix *Index) Get(code string) (api.Ticket, bool, error) {
+	tickets, err := ix.query(`SELECT `+ticketColumns+` FROM tickets WHERE code = ?`, code)
+	if err != nil || len(tickets) == 0 {
+		return api.Ticket{}, false, err
+	}
+	return tickets[0], true, nil
+}
+
+// List returns the tickets matching q, in workflow column order, then lane order, then code.
+func (ix *Index) List(q Query) ([]api.Ticket, error) {
+	var where []string
+	var args []any
+	in := func(expr string, values []string) {
+		if len(values) == 0 {
+			return
+		}
+		where = append(where, expr+" IN ("+strings.TrimSuffix(strings.Repeat("?, ", len(values)), ", ")+")")
+		for _, v := range values {
+			args = append(args, v)
+		}
+	}
+	in("column_name", q.Columns)
+	in("type", q.Types)
+	in("priority", q.Priorities)
+	in("assignee", q.Assignees)
+	if len(q.Labels) > 0 {
+		where = append(where, "code IN (SELECT code FROM labels WHERE label IN ("+strings.TrimSuffix(strings.Repeat("?, ", len(q.Labels)), ", ")+"))")
+		for _, l := range q.Labels {
+			args = append(args, l)
+		}
+	}
+	if match := ftsQuery(q.Text); match != "" {
+		where = append(where, "code IN (SELECT code FROM tickets_fts WHERE tickets_fts MATCH ?)")
+		args = append(args, match)
+	}
+	if !q.All {
+		for _, hidden := range ix.cfg.Workflow.Hidden {
+			if !slices.Contains(q.Columns, hidden) {
+				where = append(where, "column_name != ?")
+				args = append(args, hidden)
+			}
+		}
+	}
+	text := `SELECT ` + ticketColumns + ` FROM tickets`
+	if len(where) > 0 {
+		text += " WHERE " + strings.Join(where, " AND ")
+	}
+	tickets, err := ix.query(text, args...)
+	if err != nil {
+		return nil, err
+	}
+	sort.SliceStable(tickets, func(i, j int) bool { return ix.less(tickets[i], tickets[j]) })
+	return tickets, nil
+}
+
+func (ix *Index) less(a, b api.Ticket) bool {
+	if ca, cb := ix.cfg.ColumnIndex(a.Column), ix.cfg.ColumnIndex(b.Column); ca != cb {
+		return ca < cb
+	}
+	switch {
+	case a.Order != nil && b.Order != nil && *a.Order != *b.Order:
+		return *a.Order < *b.Order
+	case a.Order != nil && b.Order == nil:
+		return true
+	case a.Order == nil && b.Order != nil:
+		return false
+	}
+	return store.CodeLess(a.Code, b.Code)
+}
+
+// ftsQuery turns free text into an FTS5 query that matches every word as a prefix.
+func ftsQuery(text string) string {
+	var terms []string
+	for _, word := range strings.Fields(text) {
+		if word = strings.ReplaceAll(word, `"`, ""); word != "" {
+			terms = append(terms, `"`+word+`"*`)
+		}
+	}
+	return strings.Join(terms, " ")
+}
+
+func (ix *Index) query(text string, args ...any) ([]api.Ticket, error) {
+	rows, err := ix.db.Query(text, args...)
+	if err != nil {
+		return nil, err
+	}
+	var out []api.Ticket
+	for rows.Next() {
+		var t api.Ticket
+		var path string
+		var points, order sql.NullInt64
+		if err := rows.Scan(&t.Code, &t.Column, &path, &t.Hash, &t.Title, &t.Type, &t.Priority, &t.Assignee, &t.Reporter, &points, &t.Due, &t.Parent, &order, &t.Created, &t.Updated, &t.Resolved, &t.Body); err != nil {
+			rows.Close()
+			return nil, err
+		}
+		if points.Valid {
+			n := int(points.Int64)
+			t.Points = &n
+		}
+		if order.Valid {
+			n := int(order.Int64)
+			t.Order = &n
+		}
+		rel, err := filepath.Rel(ix.cfg.Dir, path)
+		if err != nil {
+			rel = path
+		}
+		t.Path = filepath.ToSlash(rel)
+		t.Labels = []string{}
+		out = append(out, t)
+	}
+	if err := rows.Err(); err != nil {
+		rows.Close()
+		return nil, err
+	}
+	if err := rows.Close(); err != nil {
+		return nil, err
+	}
+	if len(out) == 0 {
+		return out, nil
+	}
+	labels := map[string][]string{}
+	rows, err = ix.db.Query(`SELECT code, label FROM labels ORDER BY rowid`)
+	if err != nil {
+		return nil, err
+	}
+	for rows.Next() {
+		var code, label string
+		if err := rows.Scan(&code, &label); err != nil {
+			rows.Close()
+			return nil, err
+		}
+		labels[code] = append(labels[code], label)
+	}
+	if err := rows.Err(); err != nil {
+		rows.Close()
+		return nil, err
+	}
+	if err := rows.Close(); err != nil {
+		return nil, err
+	}
+	for i := range out {
+		if l, ok := labels[out[i].Code]; ok {
+			out[i].Labels = l
+		}
+	}
+	return out, nil
+}
+
+// isFolder reports whether a directory entry is a folder, following a symlink to its target.
+func isFolder(dir string, entry os.DirEntry) bool {
+	if entry.Type()&fs.ModeSymlink == 0 {
+		return entry.IsDir()
+	}
+	info, err := os.Stat(filepath.Join(dir, entry.Name()))
+	return err == nil && info.IsDir()
+}

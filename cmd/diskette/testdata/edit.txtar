@@ -1,0 +1,59 @@
+diskette init --key ABC
+diskette new 'Cache the config'
+
+# edit sets only the given fields
+diskette edit ABC-0001 --title 'Cache the resolved config' --priority Highest --label perf --label cache
+grep '^title: Cache the resolved config$' docs/dev/backlog/ABC-0001/ABC-0001-ticket-cache-the-config.md
+grep '^priority: Highest$' docs/dev/backlog/ABC-0001/ABC-0001-ticket-cache-the-config.md
+grep '^labels: \[perf, cache\]$' docs/dev/backlog/ABC-0001/ABC-0001-ticket-cache-the-config.md
+grep '^type: feature$' docs/dev/backlog/ABC-0001/ABC-0001-ticket-cache-the-config.md
+
+# --body - replaces the body from stdin
+stdin body.txt
+diskette edit ABC-0001 --body -
+grep 'Read the config once per request.' docs/dev/backlog/ABC-0001/ABC-0001-ticket-cache-the-config.md
+! grep '### User Story' docs/dev/backlog/ABC-0001/ABC-0001-ticket-cache-the-config.md
+
+# a hand-written ticket with an unquoted colon in its title and a field diskette does not know
+mkdir docs/dev/todo/ABC-0007
+cp lenient.md docs/dev/todo/ABC-0007/ABC-0007-ticket-fix-the-parser.md
+diskette show ABC-0007
+stdout 'title +Fix: the parser'
+diskette edit ABC-0007 --priority Low
+grep '^title: ''Fix: the parser''$' docs/dev/todo/ABC-0007/ABC-0007-ticket-fix-the-parser.md
+grep '^size: M$' docs/dev/todo/ABC-0007/ABC-0007-ticket-fix-the-parser.md
+grep '^priority: Low$' docs/dev/todo/ABC-0007/ABC-0007-ticket-fix-the-parser.md
+
+# a ticket whose frontmatter cannot be read in full is shown but never rewritten
+mkdir docs/dev/todo/ABC-0008
+cp broken.md docs/dev/todo/ABC-0008/ABC-0008-ticket-broken.md
+cp broken.md broken.orig
+diskette show ABC-0008
+stdout 'title +Fix: the parser'
+! diskette edit ABC-0008 --priority Low
+stderr 'could not be read in full'
+cmp docs/dev/todo/ABC-0008/ABC-0008-ticket-broken.md broken.orig
+
+-- body.txt --
+Read the config once per request.
+-- lenient.md --
+---
+title: Fix: the parser
+type: bug
+priority: Medium
+size: M
+created: 2026-10-20T09:00:00+08:00
+updated: 2026-10-20T09:00:00+08:00
+---
+
+The parser rejects a colon in a title.
+-- broken.md --
+---
+title: Fix: the parser
+type: bug
+notes: [unclosed
+  - item
+priority: Medium
+---
+
+The frontmatter has a line no repair can read.

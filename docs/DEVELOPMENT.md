@@ -36,8 +36,10 @@ stays navigable in the docs viewer.
 
 | Code | Status | Item | Priority | Size |
 |---|---|---|---|---|
+| DEV-0009 | &#9744; | Ticket content and roster: comments, links, docs and handles | High | M |
+| DEV-0010 | &#9744; | Sprints: plan, start, scope changes and complete | High | M |
+| DEV-0011 | &#9744; | Health and import: doctor, reindex, renumber and the tracker importer | High | M |
 | DEV-0003 | &#9744; | MCP server with identity and hash-checked writes | High | M |
-| DEV-0002 | &#9744; | Core: storage, index, ticket CRUD, sprints, roster and the importer | High | L |
 | DEV-0006 | &#9744; | Distribution and agent-kit cutover | Medium | M |
 | DEV-0005 | &#9744; | Wiki: GitHub-style pages with links, history, backlinks and search | Medium | M |
 | DEV-0004 | &#9744; | Web board: kanban, backlog, sprint planning, burndown and browser CRUD | Medium | L |
@@ -55,13 +57,16 @@ _None._
 
 | Code | Status | Item | Priority | Size |
 |---|---|---|---|---|
+| DEV-0002 | &#9744; | Core: storage, index, ticket CRUD, sprints, roster and the importer | High | L |
 | DEV-0001 | &#9744; | Diskette: standalone file-based issue tracker with sprints, MCP and BYOK chat | High | L |
 
 ---
 
 ## Review
 
-_None._
+| Code | Status | Item | Priority | Size |
+|---|---|---|---|---|
+| DEV-0008 | &#9744; | Core foundation: Go layout, file store, lock, index and ticket CRUD | High | L |
 
 ---
 

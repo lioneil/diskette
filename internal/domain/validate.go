@@ -1,0 +1,117 @@
+package domain
+
+import (
+	"fmt"
+	"slices"
+	"strings"
+	"time"
+
+	"github.com/lioneil/diskette/internal/fail"
+	"github.com/lioneil/diskette/internal/index"
+)
+
+var priorities = []string{"Highest", "High", "Medium", "Low", "Lowest"}
+
+func invalid(field, value string, options []string) error {
+	return fail.New(fail.Validation, fmt.Sprintf("%s %q is not valid", field, value), fail.Suggest(value, options))
+}
+
+func checkTitle(title string) error {
+	if strings.TrimSpace(title) == "" {
+		return fail.New(fail.Validation, "a ticket needs a title", "")
+	}
+	return nil
+}
+
+func (s *Service) checkType(value string) error {
+	if !s.cfg.HasType(value) {
+		return invalid("type", value, s.cfg.Types)
+	}
+	return nil
+}
+
+func checkPriority(value string) error {
+	if !slices.Contains(priorities, value) {
+		return invalid("priority", value, priorities)
+	}
+	return nil
+}
+
+func (s *Service) checkColumn(value string) error {
+	if !s.cfg.HasColumn(value) {
+		return invalid("column", value, s.cfg.Workflow.Columns)
+	}
+	return nil
+}
+
+func (s *Service) checkAssignee(value string) error {
+	if value != "" && !slices.Contains(s.cfg.Handles(), value) {
+		return invalid("assignee", value, s.cfg.Handles())
+	}
+	return nil
+}
+
+func checkDue(value string) error {
+	if value == "" {
+		return nil
+	}
+	if _, err := time.Parse("2006-01-02", value); err != nil {
+		return fail.New(fail.Validation, fmt.Sprintf("due %q is not a YYYY-MM-DD date", value), "")
+	}
+	return nil
+}
+
+func checkPoints(points *int) error {
+	if points != nil && *points < 0 {
+		return fail.New(fail.Validation, "points must be zero or more", "")
+	}
+	return nil
+}
+
+// checkParent allows only an existing epic as the parent, and no parent for an epic.
+func (s *Service) checkParent(parent, childType string) error {
+	if parent == "" {
+		return nil
+	}
+	if childType == "epic" {
+		return fail.New(fail.Validation, "an epic cannot have a parent", "")
+	}
+	p, getErr := s.Get(parent)
+	if getErr != nil && fail.As(getErr).Kind != fail.NotFound {
+		return getErr
+	}
+	if getErr == nil && p.Type == "epic" {
+		return nil
+	}
+	epics, err := s.epicCodes()
+	if err != nil {
+		return err
+	}
+	if getErr != nil {
+		return fail.New(fail.Validation, fmt.Sprintf("parent %s does not exist", parent), fail.Suggest(parent, epics))
+	}
+	return fail.New(fail.Validation, fmt.Sprintf("%s is a %s, and only an epic can be a parent", parent, p.Type), fail.Suggest(parent, epics))
+}
+
+// epicCodes lists the code of every epic, the candidates for a parent.
+func (s *Service) epicCodes() ([]string, error) {
+	tickets, err := s.ix.List(index.Query{Types: []string{"epic"}, All: true})
+	if err != nil {
+		return nil, err
+	}
+	codes := make([]string, 0, len(tickets))
+	for _, t := range tickets {
+		codes = append(codes, t.Code)
+	}
+	return codes, nil
+}
+
+// first returns the first non-nil error.
+func first(errs ...error) error {
+	for _, err := range errs {
+		if err != nil {
+			return err
+		}
+	}
+	return nil
+}

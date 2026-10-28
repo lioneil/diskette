@@ -1,0 +1,399 @@
+package domain
+
+import (
+	"maps"
+	"os"
+	"path/filepath"
+	"slices"
+	"strings"
+	"testing"
+	"time"
+
+	"github.com/lioneil/diskette/internal/config"
+	"github.com/lioneil/diskette/internal/fail"
+	"github.com/lioneil/diskette/internal/index"
+)
+
+func setup(t *testing.T) *Service {
+	t.Helper()
+	cfg, err := config.Init(t.TempDir(), "ABC", "")
+	if err != nil {
+		t.Fatal(err)
+	}
+	cfg.Roster = []config.Member{{Handle: "ada", Name: "Ada Lovelace"}}
+	s, err := Open(cfg)
+	if err != nil {
+		t.Fatal(err)
+	}
+	s.Now = func() time.Time { return time.Date(2026, 10, 27, 14, 2, 0, 0, time.FixedZone("", 8*3600)) }
+	t.Cleanup(func() { s.Close() })
+	return s
+}
+
+func read(t *testing.T, s *Service, rel string) string {
+	t.Helper()
+	data, err := os.ReadFile(filepath.Join(s.Config().Dir, filepath.FromSlash(rel)))
+	if err != nil {
+		t.Fatal(err)
+	}
+	return string(data)
+}
+
+func TestCreateWritesATicketFromTheTemplate(t *testing.T) {
+	s := setup(t)
+	points := 3
+	ticket, err := s.Create(NewTicket{Title: "Cache the config", Priority: "High", Assignee: "ada", Points: &points, Labels: []string{"perf"}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if ticket.Code != "ABC-0001" || ticket.Column != "backlog" || ticket.Path != "docs/dev/backlog/ABC-0001/ABC-0001-ticket-cache-the-config.md" {
+		t.Fatalf("got %+v", ticket)
+	}
+	file := read(t, s, ticket.Path)
+	for _, want := range []string{"title: Cache the config\n", "type: feature\n", "priority: High\n", "assignee: ada\n", "labels: [perf]\n", "points: 3\n", "created: 2026-10-27T14:02:00+08:00\n", "### User Story"} {
+		if !strings.Contains(file, want) {
+			t.Errorf("missing %q in:\n%s", want, file)
+		}
+	}
+	second, err := s.Create(NewTicket{Title: "Fix the parser", Type: "bug"})
+	if err != nil || second.Code != "ABC-0002" || !strings.Contains(read(t, s, second.Path), "### Steps to Reproduce") {
+		t.Fatalf("second: %+v %v", second, err)
+	}
+	if seq := read(t, s, ".diskette/sequence"); seq != "2\n" {
+		t.Errorf("sequence %q", seq)
+	}
+}
+
+func TestCreateValidatesWithHints(t *testing.T) {
+	s := setup(t)
+	cases := []struct {
+		in   NewTicket
+		hint string
+	}{
+		{NewTicket{Title: "A", Priority: "Hihg"}, "did you mean High?"},
+		{NewTicket{Title: "A", Type: "featur"}, "did you mean feature?"},
+		{NewTicket{Title: "A", Assignee: "adda"}, "did you mean ada?"},
+		{NewTicket{Title: "A", Due: "next week"}, ""},
+		{NewTicket{Title: "  "}, ""},
+	}
+	for _, c := range cases {
+		_, err := s.Create(c.in)
+		if f := fail.As(err); err == nil || f.Kind != fail.Validation || f.Hint != c.hint {
+			t.Errorf("%+v: got %v (hint %q)", c.in, err, fail.As(err).Hint)
+		}
+	}
+	story, err := s.Create(NewTicket{Title: "A story"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := s.Create(NewTicket{Title: "Child", Parent: story.Code}); fail.As(err).Kind != fail.Validation {
+		t.Errorf("a feature as parent: %v", err)
+	}
+	epic, err := s.Create(NewTicket{Title: "An epic", Type: "epic"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := s.Create(NewTicket{Title: "Child", Parent: epic.Code}); err != nil {
+		t.Errorf("an epic as parent: %v", err)
+	}
+	if _, err := s.Create(NewTicket{Title: "Child", Parent: "ABC-0099"}); fail.As(err).Kind != fail.Validation || fail.As(err).Message != "parent ABC-0099 does not exist" {
+		t.Errorf("a missing parent: %v", err)
+	}
+}
+
+func TestATemplateInTheProjectOverridesTheBuiltIn(t *testing.T) {
+	s := setup(t)
+	dir := filepath.Join(s.Config().StateDir(), "templates")
+	if err := os.MkdirAll(dir, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(dir, "task.md"), []byte("Do {{title}} ({{code}}).\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	ticket, err := s.Create(NewTicket{Title: "Ship it", Type: "task"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if ticket.Body != "Do Ship it (ABC-0001).\n" {
+		t.Errorf("body %q", ticket.Body)
+	}
+}
+
+func TestUpdateSetsOnlyTheGivenFieldsAndKeepsUnknownOnes(t *testing.T) {
+	s := setup(t)
+	ticket, err := s.Create(NewTicket{Title: "Cache the config"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	path := filepath.Join(s.Config().Dir, filepath.FromSlash(ticket.Path))
+	file := read(t, s, ticket.Path)
+	if err := os.WriteFile(path, []byte(strings.Replace(file, "priority: Medium\n", "priority: Medium # agreed in planning\nsize: M\n", 1)), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	priority, labels := "High", []string{"perf", "cache"}
+	updated, err := s.Update(ticket.Code, Edit{Priority: &priority, Labels: &labels})
+	if err != nil {
+		t.Fatal(err)
+	}
+	file = read(t, s, updated.Path)
+	for _, want := range []string{"title: Cache the config\n", "priority: High # agreed in planning\n", "size: M\n", "labels: [perf, cache]\n"} {
+		if !strings.Contains(file, want) {
+			t.Errorf("missing %q in:\n%s", want, file)
+		}
+	}
+}
+
+func TestEmptyLabelsAreDropped(t *testing.T) {
+	s := setup(t)
+	ticket, err := s.Create(NewTicket{Title: "Cache the config", Labels: []string{"", "perf"}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if file := read(t, s, ticket.Path); !strings.Contains(file, "labels: [perf]\n") {
+		t.Errorf("labels not filtered:\n%s", file)
+	}
+	bare, err := s.Create(NewTicket{Title: "No labels", Labels: []string{""}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if file := read(t, s, bare.Path); strings.Contains(file, "labels:") {
+		t.Errorf("empty label written:\n%s", file)
+	}
+	labels := []string{"", "cache", ""}
+	updated, err := s.Update(ticket.Code, Edit{Labels: &labels})
+	if err != nil || len(updated.Labels) != 1 || updated.Labels[0] != "cache" {
+		t.Errorf("update: %+v %v", updated.Labels, err)
+	}
+}
+
+func TestUpdateRefusesAStaleHash(t *testing.T) {
+	s := setup(t)
+	ticket, err := s.Create(NewTicket{Title: "Cache the config"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	title := "Cache the resolved config"
+	before := read(t, s, ticket.Path)
+	if _, err := s.Update(ticket.Code, Edit{Title: &title, ExpectedHash: "stale"}); fail.As(err).Kind != fail.Conflict {
+		t.Errorf("got %v", err)
+	}
+	if after := read(t, s, ticket.Path); after != before {
+		t.Errorf("a refused edit changed the file")
+	}
+	priority := "Hihg"
+	if _, err := s.Update(ticket.Code, Edit{Priority: &priority, ExpectedHash: "stale"}); fail.As(err).Kind != fail.Conflict {
+		t.Errorf("stale hash with an invalid priority: got %v", err)
+	}
+	if _, err := s.Update(ticket.Code, Edit{Title: &title, ExpectedHash: ticket.Hash}); err != nil {
+		t.Errorf("current hash: %v", err)
+	}
+}
+
+func TestMoveStampsResolvedAndReordersTheLane(t *testing.T) {
+	s := setup(t)
+	for _, title := range []string{"First", "Second", "Third"} {
+		if _, err := s.Create(NewTicket{Title: title}); err != nil {
+			t.Fatal(err)
+		}
+	}
+	done, err := s.Move("ABC-0001", "done", nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if done.Column != "done" || done.Resolved != "2026-10-27T14:02:00+08:00" {
+		t.Fatalf("got %+v", done)
+	}
+	back, err := s.Move("ABC-0001", "backlog", nil)
+	if err != nil || back.Resolved != "" {
+		t.Fatalf("got %+v %v", back, err)
+	}
+	top := 0
+	if _, err := s.Move("ABC-0003", "backlog", &top); err != nil {
+		t.Fatal(err)
+	}
+	lane, err := s.List(index.Query{Columns: []string{"backlog"}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	var codes []string
+	for _, ticket := range lane {
+		codes = append(codes, ticket.Code)
+	}
+	if !slices.Equal(codes, []string{"ABC-0003", "ABC-0001", "ABC-0002"}) {
+		t.Errorf("lane %v", codes)
+	}
+
+	if lane[0].Order == nil || *lane[0].Order != 1 {
+		t.Fatalf("order before the move: %v", lane[0].Order)
+	}
+	elsewhere, err := s.Move("ABC-0003", "todo", nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if elsewhere.Order != nil || strings.Contains(read(t, s, elsewhere.Path), "order:") {
+		t.Errorf("order survived a move to another column: %v", elsewhere.Order)
+	}
+}
+
+func TestMovingAPartlyReadTicketLeavesItInPlace(t *testing.T) {
+	s := setup(t)
+	ticket, err := s.Create(NewTicket{Title: "Fix the parser"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	path := filepath.Join(s.Config().Dir, filepath.FromSlash(ticket.Path))
+	broken := "---\ntitle: Fix: the parser\nnotes: [unclosed\n  - item\n---\n\nBody.\n"
+	if err := os.WriteFile(path, []byte(broken), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := s.Move(ticket.Code, "todo", nil); fail.As(err).Kind != fail.Validation {
+		t.Fatalf("move: %v", err)
+	}
+	if data, err := os.ReadFile(path); err != nil || string(data) != broken {
+		t.Errorf("file changed or moved: %v\n%s", err, data)
+	}
+}
+
+// snapshot maps every file under the tickets directory to its bytes.
+func snapshot(t *testing.T, s *Service) map[string]string {
+	t.Helper()
+	files := map[string]string{}
+	err := filepath.WalkDir(s.Config().TicketsDir(), func(path string, d os.DirEntry, err error) error {
+		if err != nil || d.IsDir() {
+			return err
+		}
+		data, err := os.ReadFile(path)
+		files[path] = string(data)
+		return err
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	return files
+}
+
+// changed lists the paths whose bytes differ, or that exist on only one side.
+func changed(before, after map[string]string) []string {
+	var out []string
+	for p, b := range before {
+		if a, ok := after[p]; !ok || a != b {
+			out = append(out, filepath.Base(p))
+		}
+	}
+	for p := range after {
+		if _, ok := before[p]; !ok {
+			out = append(out, "new:"+filepath.Base(p))
+		}
+	}
+	slices.Sort(out)
+	return out
+}
+
+// laneWithAPartlyReadMiddle builds todo = A(1), B(2, partly read), C(3) plus D in backlog.
+func laneWithAPartlyReadMiddle(t *testing.T) *Service {
+	t.Helper()
+	s := setup(t)
+	for _, title := range []string{"A", "B", "C", "D"} {
+		if _, err := s.Create(NewTicket{Title: title}); err != nil {
+			t.Fatal(err)
+		}
+	}
+	for i, code := range []string{"ABC-0001", "ABC-0002", "ABC-0003"} {
+		if _, err := s.Move(code, "todo", &i); err != nil {
+			t.Fatal(err)
+		}
+	}
+	b, err := s.Get("ABC-0002")
+	if err != nil {
+		t.Fatal(err)
+	}
+	broken := "---\ntitle: B\norder: 2\nnotes: [unclosed\n  - item\n---\n\nBody.\n"
+	if err := os.WriteFile(filepath.Join(s.Config().Dir, filepath.FromSlash(b.Path)), []byte(broken), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	return s
+}
+
+func TestMoveIntoALaneWithAPartlyReadNeighbourChangesNothing(t *testing.T) {
+	s := laneWithAPartlyReadMiddle(t)
+	before := snapshot(t, s)
+	top := 0
+	if _, err := s.Move("ABC-0004", "todo", &top); fail.As(err).Kind != fail.Validation {
+		t.Fatalf("cross-column move: %v", err)
+	}
+	if after := snapshot(t, s); !maps.Equal(before, after) {
+		t.Errorf("files changed or moved: %v", changed(before, after))
+	}
+	if _, err := s.Move("ABC-0003", "todo", &top); fail.As(err).Kind != fail.Validation {
+		t.Fatalf("same-column move: %v", err)
+	}
+	if after := snapshot(t, s); !maps.Equal(before, after) {
+		t.Errorf("files changed after the same-column move: %v", changed(before, after))
+	}
+}
+
+func TestArchiveThenRemove(t *testing.T) {
+	s := setup(t)
+	ticket, err := s.Create(NewTicket{Title: "Old idea"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	archived, err := s.Archive(ticket.Code)
+	if err != nil || archived.Column != "archived" || archived.Resolved == "" {
+		t.Fatalf("got %+v %v", archived, err)
+	}
+	if err := s.Remove(ticket.Code); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := os.Stat(filepath.Join(s.Config().TicketsDir(), "archived", ticket.Code)); !os.IsNotExist(err) {
+		t.Errorf("folder still there: %v", err)
+	}
+	if _, err := s.Get(ticket.Code); fail.As(err).Kind != fail.NotFound {
+		t.Errorf("get after remove: %v", err)
+	}
+}
+
+func TestBoardLinksAreRelativeWhenTheRootHasADotPrefix(t *testing.T) {
+	s := setup(t)
+	s.Config().Root = "./docs/dev"
+	if _, err := s.Create(NewTicket{Title: "Fix the parser"}); err != nil {
+		t.Fatal(err)
+	}
+	board, err := s.Board()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if want := "[ABC-0001](backlog/ABC-0001/ABC-0001-ticket-fix-the-parser.md)"; !strings.Contains(board, want) {
+		t.Errorf("missing %q in:\n%s", want, board)
+	}
+}
+
+func TestBoardListsEveryColumnAndGoesStale(t *testing.T) {
+	s := setup(t)
+	if _, err := s.Create(NewTicket{Title: "Fix | the parser", Priority: "High", Assignee: "ada"}); err != nil {
+		t.Fatal(err)
+	}
+	if stale, err := s.Stale(); err != nil || !stale {
+		t.Fatalf("before build: stale=%v err=%v", stale, err)
+	}
+	if err := s.Build(); err != nil {
+		t.Fatal(err)
+	}
+	board := read(t, s, "docs/dev/DEVELOPMENT.md")
+	for _, want := range []string{"## backlog\n", "## archived\n", "| [ABC-0001](backlog/ABC-0001/ABC-0001-ticket-fix-the-parser.md) | 2 | Fix \\| the parser | ada |\n", "No tickets.\n"} {
+		if !strings.Contains(board, want) {
+			t.Errorf("missing %q in:\n%s", want, board)
+		}
+	}
+	if stale, err := s.Stale(); err != nil || stale {
+		t.Errorf("after build: stale=%v err=%v", stale, err)
+	}
+
+	crlf := strings.ReplaceAll(board, "\n", "\r\n")
+	if err := os.WriteFile(s.BoardPath(), []byte(crlf), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if stale, err := s.Stale(); err != nil || stale {
+		t.Errorf("CRLF checkout: stale=%v err=%v", stale, err)
+	}
+}

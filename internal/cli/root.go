@@ -1,0 +1,118 @@
+// Package cli is the diskette command line.
+package cli
+
+import (
+	"encoding/json"
+	"fmt"
+	"io"
+	"os"
+	"strings"
+
+	"github.com/spf13/cobra"
+
+	"github.com/lioneil/diskette/internal/api"
+	"github.com/lioneil/diskette/internal/config"
+	"github.com/lioneil/diskette/internal/domain"
+	"github.com/lioneil/diskette/internal/fail"
+)
+
+type app struct {
+	json   bool
+	stdin  io.Reader
+	stdout io.Writer
+	stderr io.Writer
+}
+
+// Execute runs the command line and returns the process exit code.
+func Execute(args []string, stdin io.Reader, stdout, stderr io.Writer) int {
+	a := &app{stdin: stdin, stdout: stdout, stderr: stderr}
+	root := &cobra.Command{
+		Use:           "diskette",
+		Short:         "A local-first issue tracker that keeps tickets as markdown files",
+		Args:          cobra.NoArgs,
+		RunE:          func(c *cobra.Command, _ []string) error { return c.Help() },
+		SilenceErrors: true,
+		SilenceUsage:  true,
+	}
+	root.CompletionOptions.DisableDefaultCmd = true
+	root.PersistentFlags().BoolVar(&a.json, "json", false, "print JSON")
+	root.SetFlagErrorFunc(func(c *cobra.Command, err error) error {
+		return fail.New(fail.Validation, err.Error(), "run "+c.CommandPath()+" --help")
+	})
+	root.AddCommand(a.initCmd(), a.newCmd(), a.showCmd(), a.findCmd(), a.editCmd(), a.moveCmd(), a.deleteCmd(), a.listCmd(), a.buildCmd(), a.checkCmd())
+	root.SetArgs(args)
+	root.SetIn(stdin)
+	root.SetOut(stdout)
+	root.SetErr(stderr)
+	if err := root.Execute(); err != nil {
+		if strings.HasPrefix(err.Error(), "unknown command") {
+			err = fail.New(fail.Validation, err.Error(), "run diskette --help")
+		}
+		return a.report(err)
+	}
+	return 0
+}
+
+// report prints err (as the error shape with --json) and returns its exit code.
+func (a *app) report(err error) int {
+	f := fail.As(err)
+	if a.json {
+		_ = a.encode(api.ErrorEnvelope{Error: api.Error{Code: string(f.Kind), Message: f.Message, Hint: f.Hint}})
+	} else {
+		fmt.Fprintln(a.stderr, "error: "+f.Message)
+		if f.Hint != "" {
+			fmt.Fprintln(a.stderr, "hint: "+f.Hint)
+		}
+	}
+	return fail.ExitCode(f)
+}
+
+// printJSON writes v as one line of JSON.
+func (a *app) printJSON(v any) error { return a.encode(v) }
+
+// encode writes v as JSON without escaping <, > and &, so ticket bodies keep their markup readable.
+func (a *app) encode(v any) error {
+	enc := json.NewEncoder(a.stdout)
+	enc.SetEscapeHTML(false)
+	return enc.Encode(v)
+}
+
+// args checks the number of positional arguments and reports a mismatch as a validation error.
+func args(n int, usage string) cobra.PositionalArgs {
+	return func(_ *cobra.Command, got []string) error {
+		if len(got) != n {
+			return fail.New(fail.Validation, fmt.Sprintf("expected %d argument(s), got %d", n, len(got)), "usage: diskette "+usage)
+		}
+		return nil
+	}
+}
+
+// service opens the project that contains the working directory.
+func (a *app) service() (*domain.Service, error) {
+	wd, err := os.Getwd()
+	if err != nil {
+		return nil, err
+	}
+	cfg, err := config.Find(wd)
+	if err != nil {
+		return nil, err
+	}
+	return domain.Open(cfg)
+}
+
+// fresh opens the project and refreshes the index, printing what the refresh skipped to stderr.
+func (a *app) fresh() (*domain.Service, error) {
+	s, err := a.service()
+	if err != nil {
+		return nil, err
+	}
+	ch, err := s.Refresh()
+	if err != nil {
+		s.Close()
+		return nil, err
+	}
+	for _, w := range ch.Warnings {
+		fmt.Fprintln(a.stderr, "warning: "+w)
+	}
+	return s, nil
+}

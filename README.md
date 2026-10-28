@@ -7,9 +7,8 @@ Diskette is in early development and written in Go. The web board is a Vue 3 sin
 ## Building
 
 ```bash
-cd go
 go test ./...
-CGO_ENABLED=0 go build -trimpath -ldflags "-s -w" -o ../dist/diskette .
+go build -o dist/ ./cmd/diskette
 ```
 
 ## Why Go
