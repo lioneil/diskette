@@ -7,9 +7,11 @@ import (
 	"io/fs"
 	"net"
 	"net/http"
+	"net/netip"
 	"os"
 	"os/signal"
 	"strconv"
+	"strings"
 	"syscall"
 	"time"
 
@@ -40,6 +42,12 @@ func (a *app) serveCmd() *cobra.Command {
 				if err != nil {
 					return err
 				}
+				if port < 0 || port > 65535 {
+					return fail.New(fail.Validation, fmt.Sprintf("port %d is out of range", port), "run diskette serve --port N with a port from 0 to 65535")
+				}
+				if !usableHost(host) {
+					return fail.New(fail.Validation, fmt.Sprintf("host %q is not an address, localhost or this machine's name", host), "run diskette serve --host with an address this machine has")
+				}
 				ln, err := net.Listen("tcp", net.JoinHostPort(host, strconv.Itoa(port)))
 				if errors.Is(err, syscall.EADDRINUSE) {
 					return fail.New(fail.Validation, err.Error(), "run diskette serve --port N with a free port")
@@ -58,8 +66,16 @@ func (a *app) serveCmd() *cobra.Command {
 					}
 				}
 				ctx, stop := serveContext()
-				defer stop()
-				go srv.Watch(ctx)
+				watched := make(chan struct{})
+				go func() {
+					srv.Watch(ctx)
+					close(watched)
+				}()
+				// Stopping the watcher and waiting for it keeps a refresh from running against a closed service.
+				defer func() {
+					stop()
+					<-watched
+				}()
 				// Request contexts end with ctx, so an open event stream closes at once on shutdown.
 				hs := &http.Server{Handler: srv, BaseContext: func(net.Listener) context.Context { return ctx }}
 				served := make(chan error, 1)
@@ -83,6 +99,16 @@ func (a *app) serveCmd() *cobra.Command {
 	c.Flags().StringVar(&host, "host", "127.0.0.1", "the address to listen on, 0.0.0.0 for every interface")
 	c.Flags().IntVar(&port, "port", 7700, "the port to listen on, 0 for any free one")
 	return c
+}
+
+// usableHost reports whether host is an IP literal, localhost or this machine's hostname, which need no DNS lookup to
+// listen on.
+func usableHost(host string) bool {
+	if _, err := netip.ParseAddr(host); err == nil || strings.EqualFold(host, "localhost") {
+		return true
+	}
+	name, err := os.Hostname()
+	return err == nil && strings.EqualFold(host, name)
 }
 
 // machineHosts lists the names and addresses a board bound to bind is reached by: the bind address, this machine's
