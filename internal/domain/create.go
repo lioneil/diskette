@@ -1,0 +1,112 @@
+package domain
+
+import (
+	"embed"
+	"fmt"
+	"os"
+	"path/filepath"
+	"strconv"
+	"strings"
+
+	"github.com/lioneil/diskette/internal/api"
+	"github.com/lioneil/diskette/internal/store"
+)
+
+//go:embed templates/*.md
+var templates embed.FS
+
+type NewTicket struct {
+	Title, Type, Priority, Assignee, Due, Parent string
+	Points                                       *int
+	Labels                                       []string
+}
+
+// Create mints the next code and writes the ticket into the first column, with the body from its type's template.
+func (s *Service) Create(in NewTicket) (api.Ticket, error) {
+	if in.Type == "" {
+		in.Type = "feature"
+	}
+	if in.Priority == "" {
+		in.Priority = "Medium"
+	}
+	var code string
+	err := s.mutate(func() error {
+		if err := first(checkTitle(in.Title), s.checkType(in.Type), checkPriority(in.Priority), s.checkAssignee(in.Assignee), checkDue(in.Due), checkPoints(in.Points), s.checkParent(in.Parent, in.Type)); err != nil {
+			return err
+		}
+		var err error
+		if code, err = s.mint(); err != nil {
+			return err
+		}
+		body, err := s.template(in.Type)
+		if err != nil {
+			return err
+		}
+		d := store.NewDoc("\n" + strings.NewReplacer("{{code}}", code, "{{title}}", in.Title).Replace(body))
+		now := s.stamp()
+		d.Set("title", in.Title)
+		d.Set("type", in.Type)
+		d.Set("priority", in.Priority)
+		d.Set("assignee", in.Assignee)
+		d.SetList("labels", in.Labels)
+		if in.Points != nil {
+			d.SetInt("points", *in.Points)
+		}
+		d.SetTime("due", in.Due)
+		d.Set("parent", in.Parent)
+		d.SetTime("created", now)
+		d.SetTime("updated", now)
+		data, err := d.Bytes()
+		if err != nil {
+			return err
+		}
+		dir := filepath.Join(s.cfg.TicketsDir(), s.cfg.Workflow.Columns[0], code)
+		if err := os.MkdirAll(dir, 0o755); err != nil {
+			return err
+		}
+		_, err = store.Write(filepath.Join(dir, store.FileName(code, store.Slug(in.Title))), data, "")
+		return err
+	})
+	if err != nil {
+		return api.Ticket{}, err
+	}
+	return s.Get(code)
+}
+
+// mint takes the next number from .diskette/sequence, skipping codes already in use. The caller holds the lock.
+func (s *Service) mint() (string, error) {
+	path := filepath.Join(s.cfg.StateDir(), "sequence")
+	data, err := os.ReadFile(path)
+	if err != nil {
+		return "", err
+	}
+	n, err := strconv.Atoi(strings.TrimSpace(string(data)))
+	if err != nil {
+		return "", fmt.Errorf("%s: %w", path, err)
+	}
+	for {
+		n++
+		code := fmt.Sprintf("%s-%04d", s.cfg.Project.Key, n)
+		if _, used, err := s.ix.Get(code); err != nil {
+			return "", err
+		} else if used {
+			continue
+		}
+		if _, err := store.Write(path, []byte(strconv.Itoa(n)+"\n"), ""); err != nil {
+			return "", err
+		}
+		return code, nil
+	}
+}
+
+// template is .diskette/templates/<type>.md when present, else the built-in one, else an empty body.
+func (s *Service) template(typ string) (string, error) {
+	if data, err := os.ReadFile(filepath.Join(s.cfg.StateDir(), "templates", typ+".md")); err == nil {
+		return string(data), nil
+	}
+	data, err := templates.ReadFile("templates/" + typ + ".md")
+	if err != nil {
+		return "", nil
+	}
+	return string(data), nil
+}
