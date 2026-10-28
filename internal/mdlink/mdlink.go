@@ -150,7 +150,7 @@ func codeRanges(text string) [][2]int {
 				out = append(out, [2]int{fenceStart, lineEnd})
 				fence, prose = 0, lineEnd
 			}
-		case strings.HasPrefix(line, "```") || strings.HasPrefix(line, "~~~"):
+		case fenceOpen(line):
 			out = append(out, spans(text, prose, lineStart)...)
 			fence, fenceLen, fenceStart = line[0], runLength(line, line[0]), lineStart
 		}
@@ -164,6 +164,16 @@ func codeRanges(text string) [][2]int {
 
 // spans lists the inline code spans in text[from:to]: a run of backticks closed by a run of the same length before
 // the paragraph ends. A run with no match is plain text.
+// fenceOpen reports whether a line opens a fenced code block. A backtick fence's info string, the rest of the line,
+// may not hold a backtick, so "```code``` text" is an inline code span rather than a fence.
+func fenceOpen(line string) bool {
+	if line == "" || (line[0] != '`' && line[0] != '~') {
+		return false
+	}
+	n := runLength(line, line[0])
+	return n >= 3 && (line[0] == '~' || !strings.Contains(line[n:], "`"))
+}
+
 func spans(text string, from, to int) [][2]int {
 	var out [][2]int
 	for i := from; i < to; {
@@ -219,7 +229,7 @@ func Rewrite(text, oldDir, newDir string, mapPath func(string) (string, bool)) (
 	var b strings.Builder
 	last, changed := 0, false
 	for _, l := range Find(text) {
-		if !IsRelative(l.Target) {
+		if l.Start < last || !IsRelative(l.Target) {
 			continue
 		}
 		p, anchor := Split(l.Target)

@@ -99,3 +99,23 @@ func TestSourcesAndRewriteFilesFollowAMove(t *testing.T) {
 		}
 	}
 }
+
+func TestFenceOpenerWithBacktickInInfoIsInlineCode(t *testing.T) {
+	text := "```code``` see [a](b.md)\n[c](d.md)\n"
+	want := []string{"b.md", "d.md"}
+	if got := targets(text); !slices.Equal(got, want) {
+		t.Errorf("got %q", got)
+	}
+}
+
+func TestRewriteSkipsLinkOverlappingAnEarlierOne(t *testing.T) {
+	dir := filepath.FromSlash("/p/docs")
+	moves := Moves{
+		filepath.Join(dir, "x](y.md)"): filepath.Join(dir, "new", "x.md"),
+		filepath.Join(dir, "y.md"):     filepath.Join(dir, "new", "y.md"),
+	}
+	got, changed := Rewrite("[a](x](y.md))", dir, dir, moves.Map)
+	if !changed || got != "[a](new/x.md)" {
+		t.Errorf("got %q", got)
+	}
+}
