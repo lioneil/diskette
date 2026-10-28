@@ -12,15 +12,15 @@
 
 ## Global constraints
 
-- Repo: `/home/user/diskette`, branch `feat/DEV-0004-web-board` (it exists and is checked out). Commit as `git -c user.name="John Lioneil Dionisio" -c user.email="john.dionisio1@gmail.com" commit -m "<subject>"`.
+- Repo: `/storage/development/lioneil/diskette`, branch `feature/DEV-0004-web-board` (it exists and is checked out). Commit as `git -c user.name="John Lioneil Dionisio" -c user.email="john.dionisio1@gmail.com" commit -m "<subject>"`.
 - Commit messages are a Conventional Commits subject line only: no body, no trailer of any kind, no AI attribution.
 - Source files, comments, test names, fixtures and commit messages that touch source never mention ticket codes such as DEV-0004, phases, tasks, acceptance criteria, specs, plans, or the `docs/dev` paths of this repo's tracker. Fixture projects use the key `ABC`.
 - No em dashes or en dashes anywhere: code, comments, docs, fixtures, commit messages.
 - Tests: TDD; happy paths plus a test only where it guards a real invariant; real temp directories and real SQLite; the filesystem is never mocked.
 - Before every commit: `gofmt -l .` prints nothing, `go vet ./...` exits 0, and the package's tests pass; a commit that changes `web/` also passes `npm test` in `web/`. Before the last code commit, `go test -count=1 ./...` passes.
 - The server binds to `127.0.0.1` only. Every API error is `{"error":{"code","message","hint"}}` with the status mapped from the `fail` kind: `validation` 422, `not_found` 404, `conflict` 409, `lock_busy` 503, `internal` 500; a guard refusal is 403 with code `forbidden`.
-- The front end follows Gesso's conventions (`/home/user/gesso/CLAUDE.md`): tokens only, scoped selectors, Lucide icons copied verbatim, visible focus, full keyboard use, no sideways page scroll at 390px.
-- Node is at `/opt/node22/bin` in this container; Chromium for Playwright is at `/opt/pw-browsers/chromium`.
+- The front end follows Gesso's conventions (`/storage/development/codrasil/gesso/CLAUDE.md`): tokens only, scoped selectors, Lucide icons copied verbatim, visible focus, full keyboard use, no sideways page scroll at 390px.
+- Node 22 is on `PATH` through nvm; Playwright's Chromium is in `~/.cache/ms-playwright` (run `npx playwright install chromium` in `web/` if the installed Playwright wants a newer build).
 
 ## Code grounding
 
@@ -315,7 +315,7 @@ func (a *app) listCmd() *cobra.Command {
 
 **Interfaces:**
 - Consumes: `domain.Open(cfg *config.Config) (*domain.Service, error)`, `Service.GitEmail func() string`, `Service.GitName func() string`, `(*domain.Service).Close() error`, `(*domain.Service).Config() *config.Config`, `(*domain.Service).Refresh() (index.Changes, error)`, `(*domain.Service).Team() []api.Member`, `(*domain.Service).Me() (api.Me, error)`, `(*domain.Service).SetMe(handle string) (api.Me, error)`, `config.Init(dir, key, name string) (*config.Config, error)`, `config.Member{Handle, Name, Email, Kind string}`, `(*config.Config).IsResolved(name string) bool`, `(*config.Config).IsHidden(name string) bool`, `config.Config.Project{Key, Name string}`, `config.Config.Workflow.Columns []string`, `fail.As(err error) *fail.Error`, `fail.New(kind fail.Kind, message, hint string) *fail.Error`, `fail.Validation`, `fail.NotFound`, `fail.Conflict`, `fail.LockBusy`, `api.ErrorEnvelope{Error api.Error}`, `api.Error{Code, Message, Hint string}`, `api.Member`, `api.Me`.
-- Produces: `api.Column{Name string; Resolved, Hidden bool}`, `api.Meta{Name, Key string; Columns []api.Column; Team []api.Member; Me *api.Me}`, `api.Event{Kind, Code, Hash string}`, `httpserver.Server`, `httpserver.New(svc *domain.Service, assets fs.FS) *httpserver.Server`, `(*Server).ServeHTTP(w http.ResponseWriter, r *http.Request)`, `loopback(host string) bool`, `(*Server).read(w http.ResponseWriter, fn func() (any, error))`, `(*Server).refresh() error`, `writeJSON(w http.ResponseWriter, status int, v any)`, `writeError(w http.ResponseWriter, err error)`, `status(f *fail.Error) int`, `forbidden(w http.ResponseWriter, message string)`, `(*Server).meta(w http.ResponseWriter, r *http.Request)`, `(*Server).noRoute(w http.ResponseWriter, r *http.Request)`, and the test helpers `open(t *testing.T, assets fs.FS) (*domain.Service, *httpserver.Server)` and `get(h http.Handler, target string, header ...string) *httptest.ResponseRecorder`.
+- Produces: `api.Column{Name string; Resolved, Hidden bool}`, `api.Meta{Name, Key, Dir string; Columns []api.Column; Team []api.Member; Me *api.Me}`, `api.Event{Kind, Code, Hash string}`, `httpserver.Server`, `httpserver.New(svc *domain.Service, assets fs.FS) *httpserver.Server`, `(*Server).ServeHTTP(w http.ResponseWriter, r *http.Request)`, `loopback(host string) bool`, `(*Server).read(w http.ResponseWriter, fn func() (any, error))`, `(*Server).refresh() error`, `writeJSON(w http.ResponseWriter, status int, v any)`, `writeError(w http.ResponseWriter, err error)`, `status(f *fail.Error) int`, `forbidden(w http.ResponseWriter, message string)`, `(*Server).meta(w http.ResponseWriter, r *http.Request)`, `(*Server).noRoute(w http.ResponseWriter, r *http.Request)`, and the test helpers `open(t *testing.T, assets fs.FS) (*domain.Service, *httpserver.Server)` and `get(h http.Handler, target string, header ...string) *httptest.ResponseRecorder`.
 
 Reuse and confidence:
 - Routing is the standard `http.ServeMux` with method and wildcard patterns. Rejected: a router module; `go.mod` has none and the routes are a handful of GETs.
@@ -334,6 +334,7 @@ import (
 	"io/fs"
 	"net/http"
 	"net/http/httptest"
+	"strconv"
 	"testing"
 	"testing/fstest"
 
@@ -406,8 +407,9 @@ func TestGuardsRefuseAnotherHostOrOrigin(t *testing.T) {
 func TestMetaDescribesTheProject(t *testing.T) {
 	svc, h := open(t, fstest.MapFS{})
 	columns := `[{"name":"backlog","resolved":false,"hidden":false},{"name":"todo","resolved":false,"hidden":false},{"name":"in-progress","resolved":false,"hidden":false},{"name":"review","resolved":false,"hidden":false},{"name":"done","resolved":true,"hidden":false},{"name":"archived","resolved":true,"hidden":true}]`
+	head := `{"name":"Shop","key":"ABC","dir":` + strconv.Quote(svc.Config().Dir) + `,"columns":`
 	w := get(h, "/api/meta")
-	want := `{"name":"Shop","key":"ABC","columns":` + columns + `,"team":[{"handle":"ada","name":"Ada Lovelace"}],"me":null}` + "\n"
+	want := head + columns + `,"team":[{"handle":"ada","name":"Ada Lovelace"}],"me":null}` + "\n"
 	if w.Code != http.StatusOK || w.Header().Get("Content-Type") != "application/json" || w.Body.String() != want {
 		t.Fatalf("no handle: %d %q\n%s", w.Code, w.Header().Get("Content-Type"), w.Body)
 	}
@@ -415,7 +417,7 @@ func TestMetaDescribesTheProject(t *testing.T) {
 		t.Fatal(err)
 	}
 	w = get(h, "/api/meta")
-	want = `{"name":"Shop","key":"ABC","columns":` + columns + `,"team":[{"handle":"ada","name":"Ada Lovelace"}],"me":{"handle":"ada","name":"Ada Lovelace","source":"set"}}` + "\n"
+	want = head + columns + `,"team":[{"handle":"ada","name":"Ada Lovelace"}],"me":{"handle":"ada","name":"Ada Lovelace","source":"set"}}` + "\n"
 	if w.Body.String() != want {
 		t.Errorf("with a handle:\n%s", w.Body)
 	}
@@ -430,7 +432,7 @@ func TestAnUnknownAPIPathIsNotFound(t *testing.T) {
 }
 ```
 
-- [ ] **Step 2: Run them, watch them fail.** `go test ./internal/httpserver/` → FAIL, `[build failed]`: `no non-test Go files in /home/user/diskette/internal/httpserver`.
+- [ ] **Step 2: Run them, watch them fail.** `go test ./internal/httpserver/` → FAIL, `[build failed]`: `no non-test Go files in /storage/development/lioneil/diskette/internal/httpserver`.
 - [ ] **Step 3: Add the shapes.** Append to `internal/api/api.go`:
 
 ```go
@@ -441,10 +443,12 @@ type Column struct {
 	Hidden   bool   `json:"hidden"`
 }
 
-// Meta describes the project to the web board. Me is null when this clone has no handle.
+// Meta describes the project to the web board. Dir is the project folder's absolute path, which the board
+// joins to a ticket's path to copy it. Me is null when this clone has no handle.
 type Meta struct {
 	Name    string   `json:"name"`
 	Key     string   `json:"key"`
+	Dir     string   `json:"dir"`
 	Columns []Column `json:"columns"`
 	Team    []Member `json:"team"`
 	Me      *Me      `json:"me"`
@@ -601,7 +605,7 @@ func (s *Server) meta(w http.ResponseWriter, r *http.Request) {
 		for i, name := range cfg.Workflow.Columns {
 			columns[i] = api.Column{Name: name, Resolved: cfg.IsResolved(name), Hidden: cfg.IsHidden(name)}
 		}
-		m := api.Meta{Name: cfg.Project.Name, Key: cfg.Project.Key, Columns: columns, Team: s.svc.Team()}
+		m := api.Meta{Name: cfg.Project.Name, Key: cfg.Project.Key, Dir: cfg.Dir, Columns: columns, Team: s.svc.Team()}
 		if me, err := s.svc.Me(); err == nil {
 			m.Me = &me
 		}
@@ -768,7 +772,7 @@ func (s *Server) meta(w http.ResponseWriter, r *http.Request) {
 		for i, name := range cfg.Workflow.Columns {
 			columns[i] = api.Column{Name: name, Resolved: cfg.IsResolved(name), Hidden: cfg.IsHidden(name)}
 		}
-		m := api.Meta{Name: cfg.Project.Name, Key: cfg.Project.Key, Columns: columns, Team: s.svc.Team()}
+		m := api.Meta{Name: cfg.Project.Name, Key: cfg.Project.Key, Dir: cfg.Dir, Columns: columns, Team: s.svc.Team()}
 		if me, err := s.svc.Me(); err == nil {
 			m.Me = &me
 		}
@@ -1841,8 +1845,8 @@ and append to `.gitignore`:
 
 Run every step in one shell: the steps share `D` and `PID`.
 
-1. Build: `rm -rf /tmp/serve-manual && mkdir -p /tmp/serve-manual && cd /home/user/diskette && go build -o /tmp/serve-manual/diskette ./cmd/diskette`.
-2. Copy the repo, which keeps `.diskette/team.yml` and `.diskette/local.yml`, the two files git does not hold: `cp -r /home/user/diskette /tmp/serve-manual/repo && cd /tmp/serve-manual/repo && D=/tmp/serve-manual/diskette`.
+1. Build: `rm -rf /tmp/serve-manual && mkdir -p /tmp/serve-manual && cd /storage/development/lioneil/diskette && go build -o /tmp/serve-manual/diskette ./cmd/diskette`.
+2. Copy the repo, which keeps `.diskette/team.yml` and `.diskette/local.yml`, the two files git does not hold: `cp -r /storage/development/lioneil/diskette /tmp/serve-manual/repo && cd /tmp/serve-manual/repo && D=/tmp/serve-manual/diskette`.
 3. Start it: `$D serve > /tmp/serve-manual/serve.log 2>&1 & PID=$!; sleep 1; cat /tmp/serve-manual/serve.log`. Expect `serving diskette at http://127.0.0.1:7700`.
 4. A page: `curl -si http://127.0.0.1:7700/board/DEV-0004 | grep -E '^(HTTP|Cache-Control|Content-Type)|make web'`. Expect `HTTP/1.1 200 OK`, `Cache-Control: no-cache`, `Content-Type: text/html; charset=utf-8` and `<p>This diskette was built without its web board. Run <code>make web</code> in the diskette source folder, then build diskette again.</p>` (the SPA is not built in this phase).
 5. A second server on the same port: `$D serve; echo "exit $?"`. Expect `error: listen tcp 127.0.0.1:7700: bind: address already in use`, `hint: run diskette serve --port N with a free port` and `exit 2`.
@@ -1854,17 +1858,17 @@ Run every step in one shell: the steps share `D` and `PID`.
 11. Everything else under `/files/`: `for p in .diskette/config.yml go.mod docs/dev/in-progress/DEV-0004; do curl -s -o /dev/null -w "$p %{http_code}\n" http://127.0.0.1:7700/files/$p; done; curl -s --path-as-is -w ' %{http_code}\n' http://127.0.0.1:7700/files/docs/dev/../../go.mod`. Expect `.diskette/config.yml 404`, `go.mod 404`, `docs/dev/in-progress/DEV-0004 404`, then `{"error":{"code":"not_found","message":"no file docs/dev/../../go.mod"}}` and ` 404` (`--path-as-is` keeps curl from cleaning the path itself).
 12. Live updates from the CLI, which refreshes the shared index itself: `curl -sN --max-time 4 http://127.0.0.1:7700/api/events > /tmp/serve-manual/events.txt & sleep 1; C=$($D new 'Live' | cut -f1); sleep 1; $D comment $C 'hello' > /dev/null; wait $!; cat /tmp/serve-manual/events.txt; $D show $C --json | jq -r .hash`. Expect `retry: 2000`, `data: {"kind":"added","code":"DEV-0018","hash":"<H>"}` and `data: {"kind":"updated","code":"DEV-0018","hash":"<H>"}`, each followed by a blank line, then `<H>` again: the three hashes are equal. `DEV-0018` is the next code at the time of writing; `$C` holds whichever code `new` printed.
 13. Stop it with the signal Ctrl+C sends: `kill -INT $PID; wait $PID; echo "exit $?"`. Expect `exit 0`.
-14. Cleanup: `cd /home/user/diskette && rm -rf /tmp/serve-manual`.
+14. Cleanup: `cd /storage/development/lioneil/diskette && rm -rf /tmp/serve-manual`.
 
 ## Phase 2: The board in the browser
 
 The viewer's Vue SPA, ported onto the API from Phase 1 and restyled with Gesso, is built, precompressed and embedded, and shows the board, every ticket and live changes.
 
-This phase is planned to the task and behaviour level. The component markup is written during implementation against Gesso's kits, since `/home/user/gesso/index.html` holds the reference markup for every part named below. The pure modules are specified test first with their cases.
+This phase is planned to the task and behaviour level. The component markup is written during implementation against Gesso's kits, since `/storage/development/codrasil/gesso/index.html` holds the reference markup for every part named below. The pure modules are specified test first with their cases.
 
-Every task in this phase reads, before it starts: `/home/user/gesso/CLAUDE.md` (Gesso's anatomy and conventions) and the agent-kit viewer at `/home/user/agent-kit/tools/docs/src/` (the code being ported). The API it consumes, served by Phase 1:
+Every task in this phase reads, before it starts: `/storage/development/codrasil/gesso/CLAUDE.md` (Gesso's anatomy and conventions), the agent-kit viewer at `/home/lioneil/Code/lioneil/agent-kit/tools/docs/src/` (the code being ported), and the approved mockup at `/storage/development/lioneil/diskette/docs/dev/in-progress/DEV-0004/progress/mockup/` (`index.html`, `styles/app.css`, `app.js`). The mockup is the visual and behavioural target: its `app.css` rules move into `web/src/styles/app.css` and the components, keeping the `dk-` prefix, and its `app.js` behaviour is reimplemented in Vue. Its field dropdowns, notifications bell and "Mockup:" palette commands are not built here (DEV-0016, DEV-0018, mockup-only). The API it consumes, served by Phase 1:
 
-- `GET /api/meta` → `{name, key, columns: [{name, resolved, hidden}], team: [{handle, name, email?, kind?}], me: {handle, name, source} | null}`.
+- `GET /api/meta` (`dir` is the project folder's absolute path) → `{name, key, dir, columns: [{name, resolved, hidden}], team: [{handle, name, email?, kind?}], me: {handle, name, source} | null}`.
 - `GET /api/tickets?q=QUERY&all=1` → `[Ticket]` without `body`. Ticket keys: `code, column, title, type, priority, assignee?, reporter?, labels[], points?, due?, parent?, sprint?, order?, created?, updated?, resolved?, path, hash`. Priorities: Highest, High, Medium, Low, Lowest.
 - `GET /api/tickets/{code}` → the Ticket with `body`, `links: [{kind, code, title?}]` (kinds `blocks`, `blocked-by`, `relates`, `duplicates`, `duplicated-by`), `docs: [{kind, path}]`, `comments: [{id, author, created, reply_to?, path, body}]`.
 - `GET /api/sprints` → `[{code, name, state, start?, end?, goal?, ...}]`.
@@ -1876,14 +1880,14 @@ Every task in this phase reads, before it starts: `/home/user/gesso/CLAUDE.md` (
 
 **Files:** `web/package.json`, `web/package-lock.json`, `web/vite.config.js`, `web/index.html`, `web/scripts/compress.mjs`, `web/public/fonts/eb-garamond-latin-wght-normal.woff2`, `web/src/styles/{imago-tokens,imago-components,app}.css`, `web/src/main.js`, `web/src/router.js`, `web/src/App.vue`. `web/.gitignore`, `web/embed.go` and `web/dist/.gitkeep` already exist from Task 6.
 
-Reuse and confidence: the Vite and plugin setup mirrors `/home/user/agent-kit/tools/docs/package.json` and its Vite config, upgraded to current pinned versions. Rejected: a compression plugin for Vite, a dependency where `node:zlib` does the same in thirty lines.
+Reuse and confidence: the Vite and plugin setup mirrors `/home/lioneil/Code/lioneil/agent-kit/tools/docs/package.json` and its Vite config, upgraded to current pinned versions. Rejected: a compression plugin for Vite, a dependency where `node:zlib` does the same in thirty lines.
 
 - [ ] **Step 1: Packages.** In `web/`, `npm init -y`, then install with exact versions (`npm install --save-exact`) checked with `npm view <pkg> time` to be at least two weeks old: `vue`, `vue-router`, `marked`, `dompurify`, `mermaid`; dev: `vite`, `@vitejs/plugin-vue`, `vitest`, `@playwright/test`, `@fontsource-variable/eb-garamond`. Set `"type": "module"`, `"private": true` and the four scripts: `dev` `vite`, `build` `vite build && node scripts/compress.mjs`, `test` `vitest run`, `e2e` `npm run build && playwright test`.
-- [ ] **Step 2: Gesso styles.** Copy the inner text of `<style id="imago-tokens">` and `<style id="imago-components">` from `/home/user/gesso/index.html` verbatim into `web/src/styles/imago-tokens.css` and `imago-components.css` with a Node one-liner that slices between the opening tag and the next `</style>`, and prepend `/* Copied verbatim from Gesso vN. */` with the version from the guide's `<span class="badge sg-ver">vN</span>`. Copy `node_modules/@fontsource-variable/eb-garamond/files/eb-garamond-latin-wght-normal.woff2` to `web/public/fonts/`. `app.css` opens with the `@font-face` for `'EB Garamond'` at `/fonts/eb-garamond-latin-wght-normal.woff2`, weight `400 800`, `font-display: swap`.
+- [ ] **Step 2: Gesso styles.** Copy the inner text of `<style id="imago-tokens">` and `<style id="imago-components">` from `/storage/development/codrasil/gesso/index.html` verbatim into `web/src/styles/imago-tokens.css` and `imago-components.css` with a Node one-liner that slices between the opening tag and the next `</style>`, and prepend `/* Copied verbatim from Gesso vN. */` with the version from the guide's `<span class="badge sg-ver">vN</span>`. Copy `node_modules/@fontsource-variable/eb-garamond/files/eb-garamond-latin-wght-normal.woff2` to `web/public/fonts/`. `app.css` opens with the `@font-face` for `'EB Garamond'` at `/fonts/eb-garamond-latin-wght-normal.woff2`, weight `400 800`, `font-display: swap`.
 - [ ] **Step 3: Vite config.** `build.sourcemap: false`, output under `assets/` with hashed names, Mermaid split into its own chunk by the dynamic `import('mermaid')` that Task 11 adds. `build.emptyOutDir: false` with a small plugin in the config that empties `dist/` except `.gitkeep` at build start, so `go build` keeps compiling `web.Dist` after a build. `server.proxy` sends `/api` and `/files` to `http://127.0.0.1:7700`. `test.environment: 'node'`.
 - [ ] **Step 4: `compress.mjs`.** Walk `dist/`; for each `.js`, `.css`, `.svg` and `.html`, write `<file>.br` (`zlib.brotliCompressSync` at quality 11) and `<file>.gz` (`zlib.gzipSync` at level 9). Read `dist/index.html`, collect the `src` of its module script and the `href` of each `<link rel="modulepreload">`, sum their gzipped sizes, print `initial JavaScript: N KB gzipped (budget 150 KB)`, and exit 1 when N passes 150.
 - [ ] **Step 5: A shell that renders.** `index.html` mounts `#app` and preloads `/fonts/eb-garamond-latin-wght-normal.woff2` (`as="font" type="font/woff2" crossorigin`). `main.js` imports the three style files in token, component, app order and mounts `App.vue` with the router; `router.js` uses `createWebHistory` with `/` redirecting to `/board` and `/board/:code?` lazily importing `KanbanBoard.vue` (an empty placeholder until Task 10).
-- [ ] **Step 6: Build.** `cd /home/user/diskette/web && npm run build` → Vite writes `dist/index.html` and `dist/assets/*`, the compress script prints the initial size under 150 KB, and `ls -a dist` still lists `.gitkeep`. Then `cd .. && go build ./... && git status --short web/dist` → nothing listed.
+- [ ] **Step 6: Build.** `cd /storage/development/lioneil/diskette/web && npm run build` → Vite writes `dist/index.html` and `dist/assets/*`, the compress script prints the initial size under 150 KB, and `ls -a dist` still lists `.gitkeep`. Then `cd .. && go build ./... && git status --short web/dist` → nothing listed.
 - [ ] **Step 7: Commit.** `git add web && git -c user.name="John Lioneil Dionisio" -c user.email="john.dionisio1@gmail.com" commit -m "build: scaffold the web board with Gesso styles and precompressed assets"`.
 
 ### Task 9: Links, filters and live dispatch, test first
@@ -1897,7 +1901,7 @@ Reuse and confidence: the Vite and plugin setup mirrors `/home/user/agent-kit/to
 - `filterTickets(tickets, text, filters) => Ticket[]`, `sortTickets(tickets, sort) => Ticket[]`, `groupByColumn(tickets, columns) => [{name, resolved, tickets}]` (non-hidden columns only, in config order)
 - `dispatch(event: {kind, code, hash}, openCode: string | null) => {reloadBoard: boolean, refetchTicket: boolean}`, `debounce(fn, ms) => (...args) => void`
 
-Reuse and confidence: `boardView.js` mirrors `/home/user/agent-kit/tools/docs/src/boardView.js` with Diskette's fields in place of size, spec and plan flags; `live.js` takes the dispatch out of `useLiveUpdates.js` there so it can be tested without a DOM. Rejected: testing these through mounted components, which needs jsdom for no gain.
+Reuse and confidence: `boardView.js` mirrors `/home/lioneil/Code/lioneil/agent-kit/tools/docs/src/boardView.js` with Diskette's fields in place of size, spec and plan flags; `live.js` takes the dispatch out of `useLiveUpdates.js` there so it can be tested without a DOM. Rejected: testing these through mounted components, which needs jsdom for no gain.
 
 - [ ] **Step 1: Write the failing tests.** `links.test.js`, with root `docs/dev` and the source `docs/dev/backlog/ABC-0001/ABC-0001-ticket-first.md`:
   - `../ABC-0002/ABC-0002-ticket-second.md` → `{route: '/board/ABC-0002'}`; the same link from a file in another column (`../../todo/ABC-0002/ABC-0002-ticket-second.md`) → `{route: '/board/ABC-0002'}`.
@@ -1907,22 +1911,22 @@ Reuse and confidence: `boardView.js` mirrors `/home/user/agent-kit/tools/docs/sr
   - a link that climbs above the project folder resolves to `{href: '/files/<cleaned path>'}` without `..` segments, and the server's 404 handles it.
 
   `boardView.test.js`: text matches code and title case-insensitively; type, priority, assignee, label and sprint filters each narrow; an empty filter keeps all; `manual` keeps the server order; `priority` puts Highest first and unset last; `code` orders `ABC-0002` before `ABC-0010`; `updated` puts the newest first; `groupByColumn` drops hidden columns and keeps config order with empty columns present. `live.test.js`: every kind reloads the board; `updated` for the open code refetches it and for another code does not; `removed` of the open code refetches (so the drawer can show not-found); `debounce` collapses three calls inside 150 ms into one (with Vitest fake timers).
-- [ ] **Step 2: Run them, watch them fail.** `cd /home/user/diskette/web && npx vitest run src/lib` → FAIL, the three modules cannot be resolved.
+- [ ] **Step 2: Run them, watch them fail.** `cd /storage/development/lioneil/diskette/web && npx vitest run src/lib` → FAIL, the three modules cannot be resolved.
 - [ ] **Step 3: Implement the three modules.** `resolveLink` joins `href` (without its `#fragment`) onto the directory of `fromPath` with POSIX path rules, normalises `.` and `..`, then tests the result against `TICKET_FILE` built from `root`, then against `<root>/<column>/<CODE>/<file>`, and returns the matching shape.
 - [ ] **Step 4: Run them, watch them pass.** Same command → `Test Files  3 passed (3)`.
 - [ ] **Step 5: Commit.** `git add web/src/lib && git -c user.name="John Lioneil Dionisio" -c user.email="john.dionisio1@gmail.com" commit -m "feat(web): resolve relative links, filter and sort tickets, and dispatch live updates"`.
 
 ### Task 10: The board
 
-**Files:** `web/src/api.js`; `web/src/composables/{useMeta,useBoard,useBoardView}.js`; `web/src/components/kanban/{KanbanBoard,KanbanColumn,KanbanCard}.vue`, `web/src/components/board/{BoardToolbar,FilterPopover,SortControl,SearchInput}.vue` and the Lucide icons they use, ported from the same paths under `/home/user/agent-kit/tools/docs/src/components/`.
+**Files:** `web/src/api.js`; `web/src/composables/{useMeta,useBoard,useBoardView}.js`; `web/src/components/kanban/{KanbanBoard,KanbanColumn,KanbanCard}.vue`, `web/src/components/board/{BoardToolbar,FilterPopover,SortControl,SearchInput}.vue` and the Lucide icons they use, ported from the same paths under `/home/lioneil/Code/lioneil/agent-kit/tools/docs/src/components/`.
 
 **Interfaces (consumed):** `GET /api/meta`, `GET /api/tickets`, `filterTickets`, `sortTickets`, `groupByColumn`, `DEFAULT_FILTERS`, `DEFAULT_SORT` from Task 9. **(Produced):** `getMeta()`, `getTickets(q?, all?)`, `getTicket(code)`, `getSprints()`, `getFile(path)` (text), `openEvents(onEvent, onOpen, onError)`, each throwing an `Error` carrying the API's `message` and `hint`; `useBoard() => {columns, tickets, loading, error, load}`; `useBoardView() => {text, filters, sort, viewColumns}`.
 
 Reuse and confidence: `useBoard` mirrors the viewer's `composables/useBoard.js` without `move` (drag and drop is a later change); `useBoardView` mirrors `composables/useBoardView.js` with storage reads and writes inside `try`. Rejected: Pinia, a store library for two module-level refs.
 
 - [ ] **Step 1: Port the API client and composables.** Module-level refs as in the viewer, so the board, the palette and the live updates share one copy. `useBoardView` stores `{filters, sort}` under the key `diskette.board.view` and falls back to the defaults when storage throws or holds something unreadable.
-- [ ] **Step 2: Port the board onto Gesso.** Copy the four kanban and four toolbar components, drop drag and drop, `featured_image`, size, and the spec and plan flags, and rewrite their templates onto the Gesso kanban kit (`kcol`, `kcol-head`, `kcol-body`, `kcol-empty`, `kcard`, `k-top`, `k-title`, `k-meta`, `k-labels`), `.badge` for priority, `.btn` variants and the menu panel for the filter and sort controls, and `.field` with `.input` for the text filter. A card shows code, title, type icon, priority, assignee, points, labels and sprint; it is a link to `/board/<CODE>`, so Tab reaches it and Enter opens it. Each column head shows its count. The board frame scrolls sideways; the page never does.
-- [ ] **Step 3: Check it by hand against the dev server.** In one terminal `cd /home/user/diskette && go run ./cmd/diskette serve`; in another `cd web && npm run dev`, then open the printed Vite URL at `/board`. Expect this repo's columns and tickets; type `web` in the filter and expect only the web board tickets; reload and expect the filter kept.
+- [ ] **Step 2: Port the board onto Gesso, to the mockup.** Copy the four kanban and four toolbar components, drop drag and drop, `featured_image`, size, and the spec and plan flags, and rewrite their templates onto the Gesso kanban kit (`kcol`, `kcol-head`, `kcol-body`, `kcol-empty`, `kcard`, `k-top`, `k-title`, `k-meta`, `k-labels`, `.prio`, `.label`, `.avatar`) and the mockup's `dk-` classes. A card shows code, type icon, points, title, labels, priority, sprint, comment and document counts and the assignee's avatar (an agent's is the bot glyph); it is a link to `/board/<CODE>`, so Tab reaches it and Enter opens it, and arrow keys move between cards. A resolved column's titles are struck through in `--text`. Each column head has its status dot, count and a collapse button (the column narrows to a rail with a `flex-basis` transition). `BoardToolbar` is the mockup's one-row `.dk-head`: title and count on the left; on the right the white `.field-text` filter (`/` focuses it), borderless `btn ghost sm` filter menus in Gesso's `.menu-panel` with `.mi` rows (assignee rows lead with the avatar, which the tick replaces when chosen), a "Clear" button with an `x` icon while a filter is on, Gesso's `.vsep`, then the sort menu; it wraps into two rows under a `container` query at 940px. The board has no padding: the columns carry the gutters as margin (first and last) and the board pads only its top, so columns are `max-height: 100%`, end flush with the bottom, and the board never scrolls vertically. A wheel over empty board space eases `scrollLeft` toward an accumulated target each frame (at least 1px a step, instant under reduced motion); Shift+wheel and wheels inside a column are left to the browser. The page never scrolls sideways.
+- [ ] **Step 3: Check it by hand against the dev server.** In one terminal `cd /storage/development/lioneil/diskette && go run ./cmd/diskette serve`; in another `cd web && npm run dev`, then open the printed Vite URL at `/board`. Expect this repo's columns and tickets; type `web` in the filter and expect only the web board tickets; reload and expect the filter kept.
 - [ ] **Step 4: Build and test.** `npm test && npm run build` → tests pass, budget printed under 150 KB.
 - [ ] **Step 5: Commit.** `git add web && git -c user.name="John Lioneil Dionisio" -c user.email="john.dionisio1@gmail.com" commit -m "feat(web): show the kanban board with filters and sorting"`.
 
@@ -1932,26 +1936,26 @@ Reuse and confidence: `useBoard` mirrors the viewer's `composables/useBoard.js` 
 
 **Interfaces (consumed):** `GET /api/tickets/{code}`, `GET /files/<path>`, `resolveLink(href, fromPath, root)` from Task 9, the route `/board/:code` with an optional `doc` query. **(Produced):** `useTicket() => {ticket, notFound, loading, load(code)}`.
 
-Reuse and confidence: the drawer mirrors the viewer's `ItemDetail.vue` and `DocSection.vue`, with Diskette's `docs` list in place of the tracker's specs and plans, and Gesso's docked panel and bottom sheet in place of the viewer's `ResizablePanel`. Rejected: keeping `ResizablePanel`, whose resize logic Gesso's panel does not need.
+Reuse and confidence: the drawer mirrors the viewer's `ItemDetail.vue` and `DocSection.vue`, with Diskette's `docs` list in place of the tracker's specs and plans, and the mockup's overlay panel and bottom sheet in place of the viewer's `ResizablePanel`. The resize is the mockup's pointer-capture handle (`.dk-resize`, `role="separator"`), a few lines in the component. Rejected: keeping `ResizablePanel`, which docks the panel beside the board.
 
-- [ ] **Step 1: The drawer.** `KanbanBoard` opens `ItemDetail` when the route has a code: Gesso's docked panel at desktop width, its bottom sheet at 640px and below. It shows the title and code; `TicketMeta` as Gesso's meta grid (type, priority, column, assignee, reporter, points, sprint, parent as a link, labels, due, created, updated, resolved, each row only when set); the body through `Markdown`; `TicketLinks` grouped by kind, each title a link to its ticket; one `DocSection` per entry of `docs` (Gesso accordion, collapsed, titled by kind and file name, fetching `/files/<path>` on first open); `TicketComments` in order, with replies indented under their `reply_to`. An unknown code shows "No ticket <CODE>" with a link back to the board.
+- [ ] **Step 1: The drawer.** `KanbanBoard` opens `ItemDetail` when the route has a code, inside a `<Transition>`: a panel absolutely placed over the board's right side above `.dk-drawer-scrim` (clicking it routes to `/board`; the main area and sidebar are `inert` while it is open), and a bottom sheet over a fixed scrim at 760px and below. Its left edge resizes it between 360px and `innerWidth - 160`, by pointer drag, by the arrow keys (Shift for 96px steps), Home and End, and a double-click back to 480px; the width is kept in `localStorage` under `diskette.drawer.width` inside `try`. The 55px head has the type icon, the code, a copy-path button (copies `meta.dir + '/' + ticket.path` and toasts "Copied <file name>"), a copy-link button and close. Then the serif title; `TicketMeta` as the meta grid (type, priority, column, assignee, reporter, points, sprint, parent as a link, labels, due, created, updated, resolved, each row only when set), each value a 24px `.dk-slot` glyph then its text, the four editable-later fields read-only; the body through `Markdown`; `TicketLinks` grouped by kind, each title a link to its ticket; one `DocSection` per entry of `docs` (Gesso accordion read as a file row: file icon, kind, file name, a copy-path button that does not toggle the section, the caret; collapsed; fetching `/files/<path>` on first open with a skeleton meanwhile); `TicketComments` in order, with replies indented under their `reply_to`, or the CLI hint when there are none. An unknown code shows "No ticket <CODE>" with a link back to the board.
 - [ ] **Step 2: Markdown.** `Markdown.vue` renders with `marked`, sanitises with DOMPurify, then rewrites every `a[href]` and `img[src]` with `resolveLink` against the file the text came from: routes navigate through the router (a `doc` result adds `?doc=<path>`, which expands that section and scrolls it into view), `href` results become `/files/...`, external links get `target="_blank" rel="noopener"`, anchors scroll inside the drawer. A `mermaid` code block triggers `await import('mermaid')` and renders in place; no Mermaid code loads otherwise.
-- [ ] **Step 3: Focus.** Escape closes the drawer by routing to `/board`; focus returns to the card that opened it, found by its code. The bottom sheet traps focus while open (`useFocusTrap`, ported).
-- [ ] **Step 4: Check it by hand.** With the two dev servers from Task 10, open `/board/DEV-0004`: expect its fields, body, and its spec and plan as sections; click the DEV-0016 link in its body and expect DEV-0016's drawer; reload on `/board/DEV-0004` and expect the drawer open; press Escape and expect focus on the DEV-0004 card.
+- [ ] **Step 3: Focus.** Escape or the scrim closes the drawer by routing to `/board`, after clearing `inert`; focus returns to the card that opened it, found by its code. The drawer traps focus while open (`useFocusTrap`, ported).
+- [ ] **Step 4: Check it by hand.** With the two dev servers from Task 10, open `/board/DEV-0004`: expect its fields, body, and its spec and plan as sections; the copy-path buttons put `/storage/development/lioneil/diskette/docs/dev/in-progress/DEV-0004/DEV-0004-ticket-…md` and the spec's path on the clipboard; drag the left edge and expect the width kept after a reload; click the DEV-0016 link in its body and expect DEV-0016's drawer; reload on `/board/DEV-0004` and expect the drawer open; click the scrim, open it again and press Escape, and each time expect focus on the DEV-0004 card.
 - [ ] **Step 5: Build, test, check the budget, commit.** `npm test && npm run build` → pass, and the budget line still under 150 KB with Mermaid outside it. `git add web && git -c user.name="John Lioneil Dionisio" -c user.email="john.dionisio1@gmail.com" commit -m "feat(web): open a ticket with its fields, body, links, documents and comments"`.
 
 ### Task 12: The shell and live updates
 
-**Files:** `web/src/App.vue`; `web/src/composables/{useLiveUpdates,useTheme,useShortcuts}.js`; `web/src/components/sidebar/Sidebar.vue`, `web/src/components/controls/{CommandPalette,ShortcutsModal,ThemeSwitcher,Kbd}.vue` (ported); `web/src/components/shell/OfflineBanner.vue` (new).
+**Files:** `web/src/App.vue`; `web/src/composables/{useLiveUpdates,useTheme,useShortcuts}.js`; `web/src/components/sidebar/Sidebar.vue`, `web/src/components/controls/{CommandPalette,ShortcutsModal,Kbd}.vue` (ported); `web/src/components/shell/{AppBar,CommandCentre,SettingsModal,OfflineBanner}.vue` (new); `web/src/assets/freehand/{board,sprints,reports,wiki,chat}.svg`, copied from `/home/lioneil/Downloads/freehand-icons/` (Layouts-Top-Three-Columns, Focus-Motion, Performance-Increase-Clipboard, Bookmarks-Document, Messages-Bubble-Square-Text) with the `#0c6fff` fills given `class="tint"` and the `#020202` fills `class="ink"`, as the mockup's sprite does.
 
 **Interfaces (consumed):** `GET /api/meta`, `GET /api/tickets?q=`, `GET /api/events`, `dispatch` and `debounce` from Task 9, `useBoard().load`, `useTicket().load`. **(Produced):** `useLiveUpdates() => {start, connected}`.
 
 Reuse and confidence: the viewer's `useLiveUpdates.js`, `useTheme.js`, `useShortcuts.js`, `CommandPalette.vue` and `Sidebar.vue` are ported with the wiki and logs parts removed. Rejected: one `EventSource` per view, which multiplies connections and misses events between mounts.
 
 - [ ] **Step 1: Live updates.** One `EventSource` on `/api/events` for the app's lifetime. Each event goes through `dispatch`: a board reload debounced by 150 ms, and a refetch of the open ticket that keeps the drawer's scroll position. On `open` after an error, and on focus or visibility after 30 s or more away, reload the board and the open ticket. `connected` is false while the stream is down; `OfflineBanner` shows "Can't reach diskette serve. Retrying." while it is false.
-- [ ] **Step 2: The shell.** The sidebar shows the project name from `/api/meta`, a Board link and the theme switch (light, dark, system), which sets `data-theme` on `<html>` or removes it for system and remembers the choice in `localStorage` inside `try`. Below 640px the sidebar becomes a slide-in menu under a top bar with a menu button; following a link closes it. The document title is `<project name> board`.
-- [ ] **Step 3: Palette and shortcuts.** Cmd+K on macOS, Ctrl+K elsewhere, opens Gesso's command palette; typing queries `/api/tickets?q=<text>` (debounced 150 ms), arrows move, Enter opens the ticket. `?` opens the shortcuts dialog. Key hints read the platform from `navigator.platform` (or `userAgentData`).
-- [ ] **Step 4: Check it by hand.** Serve a copy so the test writes stay out of the branch: `rm -rf /tmp/web-dev && cp -r /home/user/diskette /tmp/web-dev && cd /tmp/web-dev && go run ./cmd/diskette serve`, and `cd /home/user/diskette/web && npm run dev` in a second terminal. With `/board/DEV-0004` open, run `go run /home/user/diskette/cmd/diskette comment DEV-0004 "live"` from `/tmp/web-dev`: the comment appears within two seconds. Stop the Go server and expect the banner; start it again and expect the banner gone and the board reloaded. Then `rm -rf /tmp/web-dev`.
+- [ ] **Step 2: The shell.** `AppBar` is the mockup's 48px `.dk-bar`: the sidebar toggle (`[` too) and the project name from `/api/meta` in the navy serif with its key as a `.badge` on the left, `CommandCentre` in the middle, and on the right the Live pill (from `connected`), the shortcuts button and the Settings button, whose tooltips open downward. The sidebar has no project name, search or theme switch: Board with its count, the columns with counts (each scrolls the board to its column), the later views disabled with the freehand icons, and `me` at the bottom opening Settings. `SettingsModal` is Gesso's flush dialog with a borderless close and sections of titled rows: Appearance with the theme as a `.btn-group` of `btn depressed sm` buttons (System, Light, Dark) that sets `data-theme` on `<html>` or removes it for system and remembers the choice in `localStorage` inside `try`; This board with the project, `dir`, the served address and `me`. At 760px and below the sidebar slides in over a scrim that starts under the bar, the project name hides and the command centre fills the bar. The drawer, sidebar, menus, palette, dialogs and scrims enter and leave through `<Transition>` with the mockup's keyframes. The document title is `<project name> board`.
+- [ ] **Step 3: Palette and shortcuts.** The command centre, Cmd+K on macOS and Ctrl+K elsewhere open Gesso's command palette in place over it (`.dk-palette`); empty, it lists recently opened tickets; typing queries `/api/tickets?q=<text>` (debounced 150 ms), arrows move, Enter opens the ticket. Cmd+Shift+P or Ctrl+Shift+P, or a leading `>`, lists the commands (go to the board, open settings, the three themes, show shortcuts, toggle the sidebar, copy the open ticket's link). `?` opens the shortcuts dialog. Key hints read the platform from `navigator.platform` (or `userAgentData`).
+- [ ] **Step 4: Check it by hand.** Serve a copy so the test writes stay out of the branch: `rm -rf /tmp/web-dev && cp -r /storage/development/lioneil/diskette /tmp/web-dev && cd /tmp/web-dev && go run ./cmd/diskette serve`, and `cd /storage/development/lioneil/diskette/web && npm run dev` in a second terminal. With `/board/DEV-0004` open, run `go run /storage/development/lioneil/diskette/cmd/diskette comment DEV-0004 "live"` from `/tmp/web-dev`: the comment appears within two seconds. Stop the Go server and expect the banner; start it again and expect the banner gone and the board reloaded. Then `rm -rf /tmp/web-dev`.
 - [ ] **Step 5: Build, test, commit.** `npm test && npm run build` → pass, budget under 150 KB. `git add web && git -c user.name="John Lioneil Dionisio" -c user.email="john.dionisio1@gmail.com" commit -m "feat(web): add the shell, command palette, themes and live updates"`.
 
 ### Task 13: End to end
@@ -1964,7 +1968,7 @@ Reuse and confidence: Playwright's `webServer` starts the fixture and waits for 
 
 - [ ] **Step 1: The fixture.** `fixture.mjs` builds the binary with `go build -o <tmp>/diskette ../cmd/diskette` (after `npm run build`, so the SPA is embedded), makes a temp project, runs `init --key ABC`, makes `ABC-0001` "First ticket" and `ABC-0002` "Second ticket", gives `ABC-0001` a body linking to `../ABC-0002/<its ticket file name>`, writes the project path to `web/test-results/fixture-dir`, and runs `diskette serve --port 7799` in the project until killed. `playwright.config.js` sets `webServer: {command: 'node e2e/fixture.mjs', url: 'http://127.0.0.1:7799/api/meta'}`, `use.baseURL`, and `launchOptions.executablePath` from `PW_CHROMIUM_PATH` when set.
 - [ ] **Step 2: The test.** `board.spec.js`: load `/board` and expect both cards; Tab to the "First ticket" card and press Enter; expect the drawer and the URL `/board/ABC-0001`; click the link to the second ticket and expect `/board/ABC-0002`; read the project path, rewrite `ABC-0002`'s `title:` line on disk to `title: Renamed on disk`, and expect the card to read "Renamed on disk" within 5 s without a reload; set the viewport to 390 by 844 and expect `document.documentElement.scrollWidth` to equal 390.
-- [ ] **Step 3: Run it.** `cd /home/user/diskette/web && PW_CHROMIUM_PATH=/opt/pw-browsers/chromium npm run e2e` → `1 passed`.
+- [ ] **Step 3: Run it.** `cd /storage/development/lioneil/diskette/web && npm run e2e` → `1 passed`.
 - [ ] **Step 4: Commit.** `git add web && git -c user.name="John Lioneil Dionisio" -c user.email="john.dionisio1@gmail.com" commit -m "test(web): drive the board end to end against the built binary"`.
 
 ### Testing
@@ -1974,15 +1978,15 @@ Reuse and confidence: Playwright's `webServer` starts the fixture and waits for 
 - [ ] **Verification** · Spec VP-1 (its `make build` and SPA checks), VP-5, VP-6, VP-7. Tick only after Verified when holds (use the verification skill).
 
 ##### Manual *(covers VP-1, VP-5, VP-6, VP-7)*
-1. Build: `cd /home/user/diskette && make build` → the budget line under 150 KB, then `./diskette` exists.
-2. Copy the repo with its untracked team files: `rm -rf /tmp/board-manual && cp -r /home/user/diskette /tmp/board-manual && cd /tmp/board-manual && ./diskette serve` → `serving diskette at http://127.0.0.1:7700`. Leave it running.
+1. Build: `cd /storage/development/lioneil/diskette && make build` → the budget line under 150 KB, then `./diskette` exists.
+2. Copy the repo with its untracked team files: `rm -rf /tmp/board-manual && cp -r /storage/development/lioneil/diskette /tmp/board-manual && cd /tmp/board-manual && ./diskette serve` → `serving diskette at http://127.0.0.1:7700`. Leave it running.
 3. In a second terminal: `curl -s http://127.0.0.1:7700/ | grep -c '<div id="app">'` → `1`.
 4. Open http://127.0.0.1:7700/board at 1280px. Expect the backlog, todo, in-progress, review and done columns, DEV-0004 in in-progress, DEV-0016 and DEV-0017 in backlog, and no archived column.
 5. Filter by type `bug` → only DEV-0013. Clear it and sort by priority → DEV-0003 (High) first in backlog.
 6. Click DEV-0004 → `/board/DEV-0004` with its fields, body, and the spec and plan sections. Open the spec section → it renders with its tables.
 7. Click the DEV-0016 link in the body → DEV-0016's drawer. Back → DEV-0004. Reload → still open. Escape → closed, focus on the DEV-0004 card.
 8. Tab through the toolbar and cards and press Enter on one → its drawer opens. Cmd+K or Ctrl+K, type `MCP`, Enter → DEV-0003's drawer.
-9. Switch to dark → the board is dark and readable. At 390px wide (device toolbar) → `document.documentElement.scrollWidth` in the console equals `390`, and the drawer is a bottom sheet.
+9. Settings → Dark → the board is dark and readable. At 390px wide (device toolbar) → `document.documentElement.scrollWidth` in the console equals `390`, and the drawer is a bottom sheet.
 10. With DEV-0004 open, from `/tmp/board-manual` in the second terminal: `./diskette new "Live check" --type task` → a card in backlog within two seconds; `./diskette move DEV-0018 todo` → it moves within two seconds; `./diskette comment DEV-0004 "hello"` → the comment appears in the drawer within two seconds.
 11. Headers: `A=$(curl -s http://127.0.0.1:7700/ | grep -o '/assets/[^"]*\.js' | head -1); curl -sI -H 'Accept-Encoding: br, gzip' http://127.0.0.1:7700$A | grep -iE 'content-encoding|cache-control'` → `Content-Encoding: br` and `Cache-Control: public, max-age=31536000, immutable`; the same with `-H 'Accept-Encoding: gzip'` → `Content-Encoding: gzip`; `curl -sI http://127.0.0.1:7700/ | grep -i cache-control` → `Cache-Control: no-cache`.
 12. Cleanup: Ctrl+C the server (it exits 0), then `rm -rf /tmp/board-manual`.
@@ -1995,11 +1999,11 @@ Every local check passes on the branch, and the board is proven against the spec
 
 **Files:** none changed unless a check fails.
 
-- [ ] **Step 1: Format and vet** `cd /home/user/diskette && gofmt -l . && go vet ./...` → no output from `gofmt`, exit 0.
+- [ ] **Step 1: Format and vet** `cd /storage/development/lioneil/diskette && gofmt -l . && go vet ./...` → no output from `gofmt`, exit 0.
 - [ ] **Step 2: Go tests** `go test -count=1 ./...` → every package `ok`, none `FAIL`.
-- [ ] **Step 3: Front-end unit tests** `cd /home/user/diskette/web && npm test` → Vitest reports every file passed, 0 failed.
-- [ ] **Step 4: Build with the SPA** `cd /home/user/diskette && make build` → the compress script prints the initial gzipped JavaScript size under 150 KB and `./diskette` exists. `git status --short` lists nothing under `web/dist/` and no `diskette` binary (both ignored).
-- [ ] **Step 5: End to end** `cd /home/user/diskette/web && npm run e2e` → Playwright reports every test passed.
+- [ ] **Step 3: Front-end unit tests** `cd /storage/development/lioneil/diskette/web && npm test` → Vitest reports every file passed, 0 failed.
+- [ ] **Step 4: Build with the SPA** `cd /storage/development/lioneil/diskette && make build` → the compress script prints the initial gzipped JavaScript size under 150 KB and `./diskette` exists. `git status --short` lists nothing under `web/dist/` and no `diskette` binary (both ignored).
+- [ ] **Step 5: End to end** `cd /storage/development/lioneil/diskette/web && npm run e2e` → Playwright reports every test passed.
 - [ ] **Step 6: Clean tree** `git status --short` prints nothing. If a step above needed a fix, it was committed with its own Conventional Commits subject.
 
 ### Testing
@@ -2009,7 +2013,7 @@ Every local check passes on the branch, and the board is proven against the spec
 - [ ] **Verification** · Spec VP-8: tick when `gofmt -l .` prints nothing, `go vet ./...` and `go test -count=1 ./...` exit 0, and `npm test` and `npm run e2e` in `web/` exit 0.
 
 ##### Manual *(covers VP-8)*
-1. `cd /home/user/diskette && gofmt -l .` → no output.
+1. `cd /storage/development/lioneil/diskette && gofmt -l .` → no output.
 2. `go vet ./... && echo vet-ok` → `vet-ok`.
 3. `go test -count=1 ./... 2>&1 | grep -c FAIL` → `0`.
 4. `cd web && npm test` → the last lines read `Test Files  3 passed (3)` with no failures.
@@ -2020,21 +2024,21 @@ Every local check passes on the branch, and the board is proven against the spec
 *Needs you: a browser on your machine for steps 2 to 14 of the Walkthrough.*
 
 ### Setup
-1. Build the binary with the board embedded: `cd /home/user/diskette && make build`. The last lines print the initial JavaScript size (under 150 KB) and `./diskette` exists.
-2. Make a scratch copy to serve, so nothing you do touches the branch: `rm -rf /tmp/board-try && cp -r /home/user/diskette /tmp/board-try && cd /tmp/board-try && ./diskette whoami lioneil`. If `whoami` says `lioneil` is not on the team, run `./diskette team add lioneil --name "John Lioneil Dionisio"` first.
+1. Build the binary with the board embedded: `cd /storage/development/lioneil/diskette && make build`. The last lines print the initial JavaScript size (under 150 KB) and `./diskette` exists.
+2. Make a scratch copy to serve, so nothing you do touches the branch: `rm -rf /tmp/board-try && cp -r /storage/development/lioneil/diskette /tmp/board-try && cd /tmp/board-try && ./diskette whoami lioneil`. If `whoami` says `lioneil` is not on the team, run `./diskette team add lioneil --name "John Lioneil Dionisio"` first.
 3. Start the server: `./diskette serve`. It prints `serving diskette at http://127.0.0.1:7700` and keeps running. Leave this terminal open.
 
 ### Walkthrough *(covers VP-1, VP-2, VP-3, VP-4, VP-5, VP-6, VP-7)*
 1. In a second terminal: `curl -s http://127.0.0.1:7700/api/meta | head -c 120` → JSON starting `{"name":"diskette","key":"DEV","columns":[{"name":"backlog"`.
 2. Open http://127.0.0.1:7700/board in a browser. Expect the columns backlog, todo, in-progress, review and done, with DEV-0004 in in-progress and DEV-0016 and DEV-0017 in backlog. There is no archived column.
-3. Click the DEV-0004 card. Expect the URL to become http://127.0.0.1:7700/board/DEV-0004 and a drawer on the right with the title "Web board: serve, the JSON API, live updates and the read-only board", its type, priority, column and reporter, the body, and two collapsed sections for the spec and the plan.
+3. Click the DEV-0004 card. Expect the URL to become http://127.0.0.1:7700/board/DEV-0004 and a panel sliding over the board from the right, above a dimmed board, with the title "Web board: serve, the JSON API, live updates and the read-only board", its type, priority, column and reporter, the body, and two collapsed sections for the spec and the plan.
 4. Open the spec section. Expect the spec rendered as formatted text, with its tables drawn as tables.
 5. In the drawer body, click the DEV-0016 link. Expect the drawer to switch to DEV-0016 and the URL to become `/board/DEV-0016`. Press the browser's back button: the drawer shows DEV-0004 again.
 6. Reload the page. Expect the drawer still open on DEV-0004.
 7. Press Escape. Expect the drawer to close and focus to be on the DEV-0004 card.
 8. Press Cmd+K (macOS) or Ctrl+K. Type `MCP`. Expect DEV-0003 in the results; press Enter and expect its drawer.
 9. In the toolbar, filter by type `bug` and expect only DEV-0013 left on the board; clear the filter and sort by priority: DEV-0003 (High) comes before the Medium tickets in backlog.
-10. Switch the theme to dark with the sidebar's theme switch. Expect the whole board dark with readable text.
+10. Open Settings with the gear in the top bar and choose Dark. Expect the whole board dark with readable text.
 11. In the second terminal, from `/tmp/board-try`, run `./diskette new "Live check" --type task`. Within two seconds, without reloading, a "Live check" card appears in backlog.
 12. Run `./diskette move DEV-0018 todo` (the code `new` printed). Within two seconds the card moves to todo.
 13. Open DEV-0004 in the browser, then run `./diskette comment DEV-0004 "hello from the CLI"`. Within two seconds the comment appears at the end of the drawer.
