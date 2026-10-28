@@ -214,3 +214,17 @@ func TestAddMemberChecksTheFileNotTheLoadedTeam(t *testing.T) {
 		t.Errorf("reloaded %v %v", reloaded, err)
 	}
 }
+
+func TestInitAtPutsTheTicketsUnderTheRoot(t *testing.T) {
+	cfg, err := InitAt(t.TempDir(), "ABC", "", "notes/dev")
+	if err != nil {
+		t.Fatal(err)
+	}
+	loaded, err := Load(cfg.Dir)
+	if err != nil || loaded.Root != "notes/dev" {
+		t.Fatalf("loaded %+v %v", loaded, err)
+	}
+	if _, err := os.Stat(filepath.Join(cfg.Dir, "notes", "dev", "backlog", ".gitkeep")); err != nil {
+		t.Error(err)
+	}
+}

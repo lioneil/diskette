@@ -171,7 +171,10 @@ func (c *Config) Validate() error {
 }
 
 // Init makes dir a project: the config, the code sequence, the state .gitignore and one folder per column.
-func Init(dir, key, name string) (*Config, error) {
+func Init(dir, key, name string) (*Config, error) { return InitAt(dir, key, name, "docs/dev") }
+
+// InitAt makes dir a project whose tickets are under root, a path relative to dir with / separators.
+func InitAt(dir, key, name, root string) (*Config, error) {
 	if !keyPattern.MatchString(key) {
 		return nil, fail.New(fail.Validation, fmt.Sprintf("invalid key %q", key), "use 2 to 10 capital letters or digits, starting with a letter, such as DEV")
 	}
@@ -183,7 +186,7 @@ func Init(dir, key, name string) (*Config, error) {
 	}
 	c := &Config{
 		Project: Project{Key: key, Name: name},
-		Root:    "docs/dev",
+		Root:    root,
 		Workflow: Workflow{
 			Columns:  []string{"backlog", "todo", "in-progress", "review", "done", "archived"},
 			Resolved: []string{"done", "archived"},
