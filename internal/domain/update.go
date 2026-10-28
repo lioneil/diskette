@@ -4,6 +4,7 @@ import (
 	"strings"
 
 	"github.com/lioneil/diskette/internal/api"
+	"github.com/lioneil/diskette/internal/fail"
 	"github.com/lioneil/diskette/internal/store"
 )
 
@@ -24,6 +25,9 @@ func (s *Service) Update(code string, e Edit) (api.Ticket, error) {
 			return err
 		}
 		d := t.Doc
+		if e.ExpectedHash != "" && e.ExpectedHash != d.Hash {
+			return fail.New(fail.Conflict, code+" changed since it was read", "its current hash is "+d.Hash)
+		}
 		typ := pick(e.Type, d.Get("type"))
 		parent := pick(e.Parent, d.Get("parent"))
 		checks := []error{}
@@ -77,7 +81,7 @@ func (s *Service) Update(code string, e Edit) (api.Ticket, error) {
 		if err != nil {
 			return err
 		}
-		_, err = store.Write(t.Path, data, e.ExpectedHash)
+		_, err = store.Write(t.Path, data, d.Hash)
 		return err
 	})
 	if err != nil {

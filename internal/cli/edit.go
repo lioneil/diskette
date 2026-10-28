@@ -91,7 +91,7 @@ func (a *app) editCmd() *cobra.Command {
 	f.IntVar(&points, "points", 0, "story points")
 	f.StringVar(&due, "due", "", "due date, YYYY-MM-DD, or empty to clear")
 	f.StringVar(&parent, "parent", "", "code of the parent epic, or empty to clear")
-	f.StringArrayVar(&labels, "label", nil, "label (repeatable); replaces the labels")
+	f.StringArrayVar(&labels, "label", nil, "label (repeatable); replaces the labels, and --label \"\" clears them")
 	f.StringVar(&body, "body", "", "new body text, or - to read it from stdin")
 	f.StringVar(&bodyFile, "body-file", "", "read the new body from a file")
 	f.StringVar(&e.ExpectedHash, "expected-hash", "", "refuse the edit unless the file still has this hash")

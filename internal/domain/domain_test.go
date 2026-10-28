@@ -147,8 +147,16 @@ func TestUpdateRefusesAStaleHash(t *testing.T) {
 		t.Fatal(err)
 	}
 	title := "Cache the resolved config"
+	before := read(t, s, ticket.Path)
 	if _, err := s.Update(ticket.Code, Edit{Title: &title, ExpectedHash: "stale"}); fail.As(err).Kind != fail.Conflict {
 		t.Errorf("got %v", err)
+	}
+	if after := read(t, s, ticket.Path); after != before {
+		t.Errorf("a refused edit changed the file")
+	}
+	priority := "Hihg"
+	if _, err := s.Update(ticket.Code, Edit{Priority: &priority, ExpectedHash: "stale"}); fail.As(err).Kind != fail.Conflict {
+		t.Errorf("stale hash with an invalid priority: got %v", err)
 	}
 	if _, err := s.Update(ticket.Code, Edit{Title: &title, ExpectedHash: ticket.Hash}); err != nil {
 		t.Errorf("current hash: %v", err)
