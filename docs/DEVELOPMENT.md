@@ -64,15 +64,17 @@ _None._
 
 ## Review
 
-| Code | Status | Item | Priority | Size |
-|---|---|---|---|---|
-| DEV-0008 | &#9744; | Core foundation: Go layout, file store, lock, index and ticket CRUD | High | L |
+_None._
 
 ---
 
 ## Done
 
 _Recently completed. Pruned manually._
+
+| Code | Status | Item | Priority | Size |
+|---|---|---|---|---|
+| DEV-0008 | &#9745; | Core foundation: Go layout, file store, lock, index and ticket CRUD | High | L |
 
 ---
 
