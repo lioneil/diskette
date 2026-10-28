@@ -2004,23 +2004,24 @@ Every local check passes on the branch, and the board is proven against the spec
 
 ## User Testing Guide
 
-*Needs you: a browser on your machine for steps 2 to 14 of the Walkthrough.*
+*Rehearsed 2026-10-28: driven end to end twice, 6 steps corrected; the second run passed all 22 steps.*
+*Needs you: nothing beyond a browser on your machine for steps 2 to 14 of the Walkthrough.*
 
 ### Setup
 1. Build the binary with the board embedded: `cd /storage/development/lioneil/diskette && make build`. The last lines print the initial JavaScript size (under 150 KB) and `./diskette` exists.
-2. Make a scratch copy to serve, so nothing you do touches the branch: `rm -rf /tmp/board-try && cp -r /storage/development/lioneil/diskette /tmp/board-try && cd /tmp/board-try && ./diskette whoami lioneil`. If `whoami` says `lioneil` is not on the team, run `./diskette team add lioneil --name "John Lioneil Dionisio"` first.
+2. Make a scratch copy to serve, so nothing you do touches the branch, and work in it from here on: `rm -rf /tmp/board-try && cp -r /storage/development/lioneil/diskette /tmp/board-try && cd /tmp/board-try && ./diskette whoami lioneil`. If `whoami` says `lioneil` is not on the team (this clone keeps no team file), run `./diskette team add lioneil --name "John Lioneil Dionisio"`, then `./diskette whoami lioneil` again; it prints `lioneil (John Lioneil Dionisio)`.
 3. Start the server: `./diskette serve`. It prints `serving diskette at http://127.0.0.1:7700` and keeps running. Leave this terminal open.
 
 ### Walkthrough *(covers VP-1, VP-2, VP-3, VP-4, VP-5, VP-6, VP-7)*
-1. In a second terminal: `curl -s http://127.0.0.1:7700/api/meta | head -c 120` → JSON starting `{"name":"diskette","key":"DEV","columns":[{"name":"backlog"`.
-2. Open http://127.0.0.1:7700/board in a browser. Expect the columns backlog, todo, in-progress, review and done, with DEV-0004 in in-progress and DEV-0016 and DEV-0017 in backlog. There is no archived column.
-3. Click the DEV-0004 card. Expect the URL to become http://127.0.0.1:7700/board/DEV-0004 and a panel sliding over the board from the right, above a dimmed board, with the title "Web board: serve, the JSON API, live updates and the read-only board", its type, priority, column and reporter, the body, and two collapsed sections for the spec and the plan.
-4. Open the spec section. Expect the spec rendered as formatted text, with its tables drawn as tables.
+1. In a second terminal: `curl -s http://127.0.0.1:7700/api/meta | head -c 120` → JSON starting `{"name":"diskette","key":"DEV","dir":"/tmp/board-try","columns":[{"name":"backlog"`.
+2. Open http://127.0.0.1:7700/board in a browser. Expect the columns Backlog, Todo, In progress, Review and Done, with DEV-0001 and DEV-0004 in In progress and DEV-0016 and DEV-0017 in Backlog. There is no Archived column.
+3. Click the DEV-0004 card. Expect the URL to become http://127.0.0.1:7700/board/DEV-0004 and a panel sliding over the board from the right, above a dimmed board, with the title "Web board: serve, the JSON API, live updates and the read-only board", its type, priority, column, assignee, created and updated dates, the body, and, scrolling down, a Documents list with two collapsed rows, the plan and the spec.
+4. Click the spec's row (not its copy icon). Expect it to open with the spec rendered as formatted text: headings, and its tables drawn as tables.
 5. In the drawer body, click the DEV-0016 link. Expect the drawer to switch to DEV-0016 and the URL to become `/board/DEV-0016`. Press the browser's back button: the drawer shows DEV-0004 again.
 6. Reload the page. Expect the drawer still open on DEV-0004.
 7. Press Escape. Expect the drawer to close and focus to be on the DEV-0004 card.
 8. Press Cmd+K (macOS) or Ctrl+K. Type `MCP`. Expect DEV-0003 in the results; press Enter and expect its drawer.
-9. In the toolbar, filter by type `bug` and expect only DEV-0013 left on the board; clear the filter and sort by priority: DEV-0003 (High) comes before the Medium tickets in backlog.
+9. In the board header, open the Type menu and choose `bug`: only DEV-0013 is left on the board. Press Clear, then open the sort menu (the button reading "Manual order") and choose Priority: DEV-0003 (High) comes before the Medium tickets in Backlog.
 10. Open Settings with the gear in the top bar and choose Dark. Expect the whole board dark with readable text.
 11. In the second terminal, from `/tmp/board-try`, run `./diskette new "Live check" --type task`. Within two seconds, without reloading, a "Live check" card appears in backlog.
 12. Run `./diskette move <code> todo`, with the code `new` printed in the last step (DEV-0019 at the time of writing). Within two seconds the card moves to todo.
