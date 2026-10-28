@@ -228,3 +228,20 @@ func TestInitAtPutsTheTicketsUnderTheRoot(t *testing.T) {
 		t.Error(err)
 	}
 }
+
+func TestInitAtRefusesARootOutsideTheProjectBeforeWriting(t *testing.T) {
+	dir := filepath.Join(t.TempDir(), "project")
+	if err := os.Mkdir(dir, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	_, err := InitAt(dir, "ABC", "", "../outside")
+	var e *fail.Error
+	if !errors.As(err, &e) || e.Kind != fail.Validation {
+		t.Fatalf("err = %v, want a validation error", err)
+	}
+	for _, p := range []string{filepath.Join(dir, ".diskette"), filepath.Join(dir, "..", "outside")} {
+		if _, err := os.Stat(p); !os.IsNotExist(err) {
+			t.Errorf("%s exists after a refused init", p)
+		}
+	}
+}

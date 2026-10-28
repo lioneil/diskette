@@ -197,6 +197,9 @@ func InitAt(dir, key, name, root string) (*Config, error) {
 		Team:       gitUser(dir),
 		Dir:        dir,
 	}
+	if err := c.Validate(); err != nil {
+		return nil, err
+	}
 	data, err := encode(c)
 	if err != nil {
 		return nil, err
