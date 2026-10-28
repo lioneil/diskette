@@ -380,3 +380,20 @@ func TestALinkShowsOnBothTickets(t *testing.T) {
 		t.Errorf("after the link was removed: %+v", in)
 	}
 }
+
+func TestListFiltersBySprint(t *testing.T) {
+	cfg, ix := setup(t)
+	write(t, cfg, "backlog", "ABC-0001", "title: A\nsprint: SPRINT-0001\n", "")
+	write(t, cfg, "archived", "ABC-0002", "title: B\nsprint: SPRINT-0001\n", "")
+	write(t, cfg, "backlog", "ABC-0003", "title: C\n", "")
+	if _, err := ix.Refresh(); err != nil {
+		t.Fatal(err)
+	}
+	got, err := ix.List(Query{Sprints: []string{"SPRINT-0001"}, All: true})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(got) != 2 || got[0].Code != "ABC-0001" || got[1].Code != "ABC-0002" || got[0].Sprint != "SPRINT-0001" {
+		t.Errorf("%+v", got)
+	}
+}
