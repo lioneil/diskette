@@ -41,17 +41,11 @@ func (s *Service) Move(code, column string, pos *int) (api.Ticket, error) {
 }
 
 // relocate renames the ticket folder into column, stamping resolved when it enters a resolved column
-// and clearing it when it leaves one.
+// and clearing it when it leaves one. The old lane position is dropped, since order only means something within a column.
 func (s *Service) relocate(t *store.Ticket, column string) error {
 	target := filepath.Join(s.cfg.TicketsDir(), column, t.Code)
 	if _, err := os.Stat(target); err == nil {
 		return fail.New(fail.Validation, t.Code+" already has a folder in "+column, "")
-	}
-	if err := os.MkdirAll(filepath.Dir(target), 0o755); err != nil {
-		return err
-	}
-	if err := store.Rename(filepath.Dir(t.Path), target); err != nil {
-		return err
 	}
 	d := t.Doc
 	switch from, to := s.cfg.IsResolved(t.Column), s.cfg.IsResolved(column); {
@@ -60,9 +54,17 @@ func (s *Service) relocate(t *store.Ticket, column string) error {
 	case from && !to:
 		d.Delete("resolved")
 	}
+	d.Delete("order")
 	d.SetTime("updated", s.stamp())
+	// Render before renaming, so a file that refuses to be rewritten is not left in the new column unchanged.
 	data, err := d.Bytes()
 	if err != nil {
+		return err
+	}
+	if err := os.MkdirAll(filepath.Dir(target), 0o755); err != nil {
+		return err
+	}
+	if err := store.Rename(filepath.Dir(t.Path), target); err != nil {
 		return err
 	}
 	_, err = store.Write(filepath.Join(target, filepath.Base(t.Path)), data, d.Hash)

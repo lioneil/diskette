@@ -80,5 +80,5 @@ func (s *Service) Stale() (bool, error) {
 	if err != nil {
 		return false, err
 	}
-	return string(current) != board, nil
+	return strings.ReplaceAll(string(current), "\r\n", "\n") != board, nil
 }

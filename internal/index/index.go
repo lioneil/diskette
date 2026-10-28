@@ -5,6 +5,7 @@ import (
 	"database/sql"
 	"errors"
 	"fmt"
+	"io/fs"
 	"os"
 	"path/filepath"
 	"slices"
@@ -200,36 +201,70 @@ func (ix *Index) Refresh() (Changes, error) {
 	return ix.refresh()
 }
 
-func (ix *Index) refresh() (Changes, error) {
-	var ch Changes
-	found := map[string]fileState{}
+// ticketFiles lists the ticket files of every column folder, as <column>/<code>/<code>-ticket-*.md.
+// It walks the folders instead of globbing so a project path with glob characters still works.
+func (ix *Index) ticketFiles() ([]string, error) {
+	var paths []string
 	for _, column := range ix.cfg.Workflow.Columns {
-		paths, err := filepath.Glob(filepath.Join(ix.cfg.TicketsDir(), column, "*", "*-ticket-*.md"))
-		if err != nil {
-			return ch, err
+		columnDir := filepath.Join(ix.cfg.TicketsDir(), column)
+		folders, err := os.ReadDir(columnDir)
+		if errors.Is(err, fs.ErrNotExist) {
+			continue
 		}
-		for _, path := range paths {
-			info, err := os.Stat(path)
-			if err != nil {
+		if err != nil {
+			return nil, err
+		}
+		for _, folder := range folders {
+			if !folder.IsDir() {
 				continue
 			}
-			code := filepath.Base(filepath.Dir(path))
-			state := fileState{path, info.ModTime().UnixNano(), info.Size()}
-			if prev, dup := found[code]; dup {
-				ch.Warnings = append(ch.Warnings, fmt.Sprintf("%s is in two folders: %s and %s", code, prev.path, path))
-				if prev.mtime >= state.mtime {
-					continue
+			files, err := os.ReadDir(filepath.Join(columnDir, folder.Name()))
+			if errors.Is(err, fs.ErrNotExist) {
+				continue
+			}
+			if err != nil {
+				return nil, err
+			}
+			for _, file := range files {
+				if ok, _ := filepath.Match(folder.Name()+"-ticket-*.md", file.Name()); ok {
+					paths = append(paths, filepath.Join(columnDir, folder.Name(), file.Name()))
 				}
 			}
-			found[code] = state
 		}
 	}
+	return paths, nil
+}
 
+func (ix *Index) refresh() (Changes, error) {
+	var ch Changes
+	// The transaction is immediate, so it holds the write lock from here. The folders are listed only
+	// after that, so a refresh that read them cannot commit over the rows of a writer that came later.
 	tx, err := ix.db.Begin()
 	if err != nil {
 		return ch, err
 	}
 	defer tx.Rollback()
+	found := map[string]fileState{}
+	paths, err := ix.ticketFiles()
+	if err != nil {
+		return ch, err
+	}
+	for _, path := range paths {
+		info, err := os.Stat(path)
+		if err != nil {
+			continue
+		}
+		code := filepath.Base(filepath.Dir(path))
+		state := fileState{path, info.ModTime().UnixNano(), info.Size()}
+		if prev, dup := found[code]; dup {
+			ch.Warnings = append(ch.Warnings, fmt.Sprintf("%s is in two folders: %s and %s", code, prev.path, path))
+			if prev.mtime >= state.mtime {
+				continue
+			}
+		}
+		found[code] = state
+	}
+
 	known := map[string]fileState{}
 	rows, err := tx.Query(`SELECT code, path, mtime, size FROM tickets`)
 	if err != nil {

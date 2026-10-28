@@ -27,6 +27,9 @@ func TestExitCodesAndTheErrorShape(t *testing.T) {
 	if code, _, _ := run(t, "init", "--key", "ABC"); code != 0 {
 		t.Fatal("init failed")
 	}
+	if code, _, stderr := run(t, "init", "--key", "ABC"); code != 2 || !strings.Contains(stderr, "already a diskette project") {
+		t.Errorf("second init: %d %q", code, stderr)
+	}
 	if code, _, _ := run(t, "new", "Cache the config"); code != 0 {
 		t.Fatal("new failed")
 	}

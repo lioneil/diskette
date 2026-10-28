@@ -198,6 +198,36 @@ func TestMoveStampsResolvedAndReordersTheLane(t *testing.T) {
 	if !slices.Equal(codes, []string{"ABC-0003", "ABC-0001", "ABC-0002"}) {
 		t.Errorf("lane %v", codes)
 	}
+
+	if lane[0].Order == nil || *lane[0].Order != 1 {
+		t.Fatalf("order before the move: %v", lane[0].Order)
+	}
+	elsewhere, err := s.Move("ABC-0003", "todo", nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if elsewhere.Order != nil || strings.Contains(read(t, s, elsewhere.Path), "order:") {
+		t.Errorf("order survived a move to another column: %v", elsewhere.Order)
+	}
+}
+
+func TestMovingAPartlyReadTicketLeavesItInPlace(t *testing.T) {
+	s := setup(t)
+	ticket, err := s.Create(NewTicket{Title: "Fix the parser"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	path := filepath.Join(s.Config().Dir, filepath.FromSlash(ticket.Path))
+	broken := "---\ntitle: Fix: the parser\nnotes: [unclosed\n  - item\n---\n\nBody.\n"
+	if err := os.WriteFile(path, []byte(broken), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := s.Move(ticket.Code, "todo", nil); fail.As(err).Kind != fail.Validation {
+		t.Fatalf("move: %v", err)
+	}
+	if data, err := os.ReadFile(path); err != nil || string(data) != broken {
+		t.Errorf("file changed or moved: %v\n%s", err, data)
+	}
 }
 
 func TestArchiveThenRemove(t *testing.T) {
@@ -240,5 +270,13 @@ func TestBoardListsEveryColumnAndGoesStale(t *testing.T) {
 	}
 	if stale, err := s.Stale(); err != nil || stale {
 		t.Errorf("after build: stale=%v err=%v", stale, err)
+	}
+
+	crlf := strings.ReplaceAll(board, "\n", "\r\n")
+	if err := os.WriteFile(s.BoardPath(), []byte(crlf), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if stale, err := s.Stale(); err != nil || stale {
+		t.Errorf("CRLF checkout: stale=%v err=%v", stale, err)
 	}
 }

@@ -296,3 +296,27 @@ func TestRemovingTicketsClearsTheirSearchRows(t *testing.T) {
 		t.Fatalf("fts rows %d %v", rows, err)
 	}
 }
+
+func TestRefreshFindsTicketsInAProjectFolderWithGlobCharacters(t *testing.T) {
+	dir := filepath.Join(t.TempDir(), "p[1]")
+	if err := os.Mkdir(dir, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	cfg, err := config.Init(dir, "ABC", "")
+	if err != nil {
+		t.Fatal(err)
+	}
+	ix, err := Open(cfg)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer ix.Close()
+	write(t, cfg, "backlog", "ABC-0001", "title: Cache the config\n", "Body.")
+	ch, err := ix.Refresh()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !slices.Equal(ch.Added, []string{"ABC-0001"}) {
+		t.Fatalf("added %v", ch.Added)
+	}
+}

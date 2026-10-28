@@ -3,6 +3,7 @@ package store
 import (
 	"os"
 	"path/filepath"
+	"runtime"
 	"strings"
 	"testing"
 
@@ -79,6 +80,35 @@ func TestWriteRefusesAStaleHash(t *testing.T) {
 	}
 	if data, _ := os.ReadFile(path); string(data) != "two\n" {
 		t.Errorf("file holds %q", data)
+	}
+}
+
+func TestWriteKeepsTheFileMode(t *testing.T) {
+	if runtime.GOOS == "windows" {
+		t.Skip("file modes are not meaningful on Windows")
+	}
+	path := filepath.Join(t.TempDir(), "ABC-0001-ticket-x.md")
+	if _, err := Write(path, []byte("one\n"), ""); err != nil {
+		t.Fatal(err)
+	}
+	mode := func() os.FileMode {
+		info, err := os.Stat(path)
+		if err != nil {
+			t.Fatal(err)
+		}
+		return info.Mode().Perm()
+	}
+	if got := mode(); got != 0o644 {
+		t.Errorf("new file mode %o, want 644", got)
+	}
+	if err := os.Chmod(path, 0o640); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := Write(path, []byte("two\n"), ""); err != nil {
+		t.Fatal(err)
+	}
+	if got := mode(); got != 0o640 {
+		t.Errorf("rewritten file mode %o, want 640", got)
 	}
 }
 

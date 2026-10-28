@@ -35,12 +35,20 @@ func Write(path string, data []byte, expectedHash string) (string, error) {
 			return "", fail.New(fail.Conflict, filepath.Base(path)+" changed since it was read", "its current hash is "+hash)
 		}
 	}
+	mode := os.FileMode(0o644)
+	if info, err := os.Stat(path); err == nil {
+		mode = info.Mode().Perm()
+	}
 	tmp, err := os.CreateTemp(filepath.Dir(path), ".diskette-*.tmp")
 	if err != nil {
 		return "", err
 	}
 	defer os.Remove(tmp.Name())
 	if _, err := tmp.Write(data); err != nil {
+		tmp.Close()
+		return "", err
+	}
+	if err := tmp.Chmod(mode); err != nil && runtime.GOOS != "windows" {
 		tmp.Close()
 		return "", err
 	}
