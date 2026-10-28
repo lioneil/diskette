@@ -23,6 +23,9 @@ import (
 // File is the config path relative to the project folder.
 const File = ".diskette/config.yml"
 
+// TeamFile is the team path relative to the project folder.
+const TeamFile = ".diskette/team.yml"
+
 type Project struct {
 	Key  string `yaml:"key"`
 	Name string `yaml:"name"`
@@ -47,7 +50,8 @@ type Config struct {
 	Workflow   Workflow `yaml:"workflow"`
 	Types      []string `yaml:"types"`
 	LocalKinds []string `yaml:"local_kinds"`
-	Team       []Member `yaml:"team"`
+	// Team is read from team.yml, not config.yml.
+	Team []Member `yaml:"-"`
 
 	// Dir is the project folder, the one holding .diskette/.
 	Dir string `yaml:"-"`
@@ -118,8 +122,43 @@ func Load(dir string) (*Config, error) {
 	if err := yaml.Unmarshal(data, &c); err != nil {
 		return nil, fail.New(fail.Validation, "config.yml: "+err.Error(), "")
 	}
+	var keys map[string]yaml.Node
+	if err := yaml.Unmarshal(data, &keys); err != nil {
+		return nil, fail.New(fail.Validation, "config.yml: "+err.Error(), "")
+	}
+	if _, ok := keys["team"]; ok {
+		return nil, fail.New(fail.Validation, "config.yml team: the team lives in "+TeamFile, "move the team: list to "+TeamFile)
+	}
 	c.Dir = dir
+	_, team, err := readTeam(dir)
+	if err != nil {
+		return nil, err
+	}
+	if err := team.Decode(&c.Team); err != nil {
+		return nil, fail.New(fail.Validation, "team.yml: "+err.Error(), "")
+	}
 	return &c, c.Validate()
+}
+
+// readTeam parses team.yml in dir and returns its document and its root list. A missing or empty file gives an
+// empty list, so a project need not have a team.
+func readTeam(dir string) (doc, list *yaml.Node, err error) {
+	data, err := os.ReadFile(filepath.Join(dir, TeamFile))
+	if err != nil && !errors.Is(err, fs.ErrNotExist) {
+		return nil, nil, err
+	}
+	doc = &yaml.Node{}
+	if err := yaml.Unmarshal(data, doc); err != nil {
+		return nil, nil, fail.New(fail.Validation, "team.yml: "+err.Error(), "")
+	}
+	if len(doc.Content) == 0 {
+		list = &yaml.Node{Kind: yaml.SequenceNode}
+		return &yaml.Node{Kind: yaml.DocumentNode, Content: []*yaml.Node{list}}, list, nil
+	}
+	if list = doc.Content[0]; list.Kind != yaml.SequenceNode {
+		return nil, nil, fail.New(fail.Validation, "team.yml is not a YAML list", "")
+	}
+	return doc, list, nil
 }
 
 func (c *Config) Validate() error {
@@ -157,13 +196,14 @@ func (c *Config) Validate() error {
 	if !c.HasColumn("archived") {
 		return bad("workflow.columns", "must include archived")
 	}
+	teamError := func(message string) error { return fail.New(fail.Validation, "team.yml: "+message, "") }
 	seen := map[string]bool{}
 	for _, m := range c.Team {
 		if !handlePattern.MatchString(m.Handle) {
-			return bad("team", m.Handle+" is not a valid handle")
+			return teamError(m.Handle + " is not a valid handle")
 		}
 		if seen[m.Handle] {
-			return bad("team", m.Handle+" appears twice")
+			return teamError(m.Handle + " appears twice")
 		}
 		seen[m.Handle] = true
 	}
@@ -208,6 +248,13 @@ func InitAt(dir, key, name, root string) (*Config, error) {
 		return nil, err
 	}
 	files := map[string]string{"config.yml": string(data), "sequence": "0\n", ".gitignore": "lock\n*.sqlite*\nlocal.yml\n"}
+	if len(c.Team) > 0 {
+		team, err := encode(c.Team)
+		if err != nil {
+			return nil, err
+		}
+		files["team.yml"] = string(team)
+	}
 	for file, content := range files {
 		if err := os.WriteFile(filepath.Join(c.StateDir(), file), []byte(content), 0o644); err != nil {
 			return nil, err
@@ -230,7 +277,8 @@ func InitAt(dir, key, name, root string) (*Config, error) {
 	return c, nil
 }
 
-// gitUser is the team entry for the git user configured in dir, or an empty team.
+// gitUser is the team entry for the git user configured in dir, or an empty team. It holds no email: a member's
+// email is written only when the member is added with one.
 func gitUser(dir string) []Member {
 	email := gitConfig(dir, "user.email")
 	local, _, _ := strings.Cut(email, "@")
@@ -242,7 +290,7 @@ func gitUser(dir string) []Member {
 	if name == "" {
 		name = handle
 	}
-	return []Member{{Handle: handle, Name: name, Email: email}}
+	return []Member{{Handle: handle, Name: name}}
 }
 
 func gitConfig(dir, key string) string {
@@ -334,39 +382,20 @@ func encode(v any) ([]byte, error) {
 	return buf.Bytes(), nil
 }
 
-// AddMember appends m to the team in config.yml. It edits the YAML tree, so the file keeps its comments and
-// field order, and the new entry copies the style of the entry before it, so a list of {handle: ...} stays one.
+// AddMember appends m to the team in team.yml, creating the file when it is missing. It edits the YAML tree, so
+// the file keeps its comments, and the new entry copies the style of the entry before it, so a list of
+// {handle: ...} stays one.
 func (c *Config) AddMember(m Member) error {
 	if !handlePattern.MatchString(m.Handle) {
 		return fail.New(fail.Validation, fmt.Sprintf("%q is not a valid handle", m.Handle), "use lowercase letters, digits and hyphens, starting with a letter or digit")
 	}
-	file := filepath.Join(c.Dir, File)
-	data, err := os.ReadFile(file)
+	doc, team, err := readTeam(c.Dir)
 	if err != nil {
 		return err
 	}
-	var doc yaml.Node
-	if err := yaml.Unmarshal(data, &doc); err != nil || len(doc.Content) == 0 || doc.Content[0].Kind != yaml.MappingNode {
-		return fail.New(fail.Validation, "config.yml is not a YAML mapping", "")
-	}
-	root := doc.Content[0]
-	var team *yaml.Node
-	for i := 0; i+1 < len(root.Content); i += 2 {
-		if root.Content[i].Value == "team" {
-			team = root.Content[i+1]
-		}
-	}
-	if team == nil {
-		team = &yaml.Node{Kind: yaml.SequenceNode}
-		root.Content = append(root.Content, &yaml.Node{Kind: yaml.ScalarNode, Value: "team"}, team)
-	}
 	var current []Member
-	if team.Kind == yaml.SequenceNode {
-		if err := team.Decode(&current); err != nil {
-			return fail.New(fail.Validation, "config.yml team: "+err.Error(), "")
-		}
-	} else {
-		*team = yaml.Node{Kind: yaml.SequenceNode}
+	if err := team.Decode(&current); err != nil {
+		return fail.New(fail.Validation, "team.yml: "+err.Error(), "")
 	}
 	for _, member := range current {
 		if member.Handle == m.Handle {
@@ -384,11 +413,11 @@ func (c *Config) AddMember(m Member) error {
 		entry.Style = team.Content[n-1].Style
 	}
 	team.Content = append(team.Content, &entry)
-	out, err := encode(&doc)
+	out, err := encode(doc)
 	if err != nil {
 		return err
 	}
-	if _, err := store.Write(file, out, ""); err != nil {
+	if _, err := store.Write(filepath.Join(c.Dir, TeamFile), out, ""); err != nil {
 		return err
 	}
 	c.Team = append(current, m)

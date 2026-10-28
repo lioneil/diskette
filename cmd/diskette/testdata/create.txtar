@@ -7,7 +7,9 @@ stdout 'initialised ABC in docs/dev'
 exists .diskette/sequence
 exists .diskette/.gitignore
 exists docs/dev/archived/.gitkeep
-grep 'handle: ada' .diskette/config.yml
+grep 'handle: ada' .diskette/team.yml
+! grep 'email' .diskette/team.yml
+! grep 'team' .diskette/config.yml
 ! diskette init --key ABC
 stderr 'already a diskette project'
 

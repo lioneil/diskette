@@ -79,8 +79,8 @@ func TestAddMemberDefaultsTheNameToTheHandle(t *testing.T) {
 	if team := s.Team(); team[len(team)-1] != (api.Member{Handle: "claude", Name: "claude", Kind: "agent"}) {
 		t.Errorf("team %+v", team)
 	}
-	if !strings.Contains(read(t, s, ".diskette/config.yml"), "handle: claude") {
-		t.Error("config.yml has no claude")
+	if !strings.Contains(read(t, s, ".diskette/team.yml"), "handle: claude") {
+		t.Error("team.yml has no claude")
 	}
 }
 

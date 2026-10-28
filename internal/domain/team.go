@@ -8,7 +8,7 @@ import (
 	"github.com/lioneil/diskette/internal/fail"
 )
 
-// Team lists the team in config.yml order.
+// Team lists the team in team.yml order.
 func (s *Service) Team() []api.Member {
 	out := make([]api.Member, len(s.cfg.Team))
 	for i, m := range s.cfg.Team {

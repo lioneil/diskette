@@ -1,13 +1,14 @@
-# whoami falls back to the git email, and init keeps local files out of git
+# whoami reads the handle set for this clone, and init keeps local files out of git
 exec git init -q
 exec git config user.email ada@example.com
 exec git config user.name 'Ada Lovelace'
 diskette init --key ABC
+diskette whoami ada
 diskette whoami
 stdout '^ada \(Ada Lovelace\)$'
 diskette whoami --json
 stdout '"handle":"ada"'
-stdout '"source":"git"'
+stdout '"source":"set"'
 grep '^local.yml$' .diskette/.gitignore
 grep '^/docs/dev/\*\*/progress/\*$' .gitignore
 ! grep 'progress-\*\.md' .gitignore
@@ -15,10 +16,10 @@ grep '^/docs/dev/\*\*/progress/\*$' .gitignore
 # team add appends a member and team list prints the team
 diskette team add claude --name Claude --agent
 stdout '^added claude \(Claude\)$'
-grep 'kind: agent' .diskette/config.yml
+grep 'kind: agent' .diskette/team.yml
 diskette team list
 stdout '^HANDLE +NAME +EMAIL +KIND$'
-stdout '^ada +Ada Lovelace +ada@example.com *$'
+stdout '^ada +Ada Lovelace *$'
 stdout '^claude +Claude +agent$'
 diskette team list --json
 stdout '"handle":"claude","name":"Claude","kind":"agent"'
