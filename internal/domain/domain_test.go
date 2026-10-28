@@ -115,3 +115,42 @@ func TestATemplateInTheProjectOverridesTheBuiltIn(t *testing.T) {
 		t.Errorf("body %q", ticket.Body)
 	}
 }
+
+func TestUpdateSetsOnlyTheGivenFieldsAndKeepsUnknownOnes(t *testing.T) {
+	s := setup(t)
+	ticket, err := s.Create(NewTicket{Title: "Cache the config"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	path := filepath.Join(s.Config().Dir, filepath.FromSlash(ticket.Path))
+	file := read(t, s, ticket.Path)
+	if err := os.WriteFile(path, []byte(strings.Replace(file, "priority: Medium\n", "priority: Medium # agreed in planning\nsize: M\n", 1)), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	priority, labels := "High", []string{"perf", "cache"}
+	updated, err := s.Update(ticket.Code, Edit{Priority: &priority, Labels: &labels})
+	if err != nil {
+		t.Fatal(err)
+	}
+	file = read(t, s, updated.Path)
+	for _, want := range []string{"title: Cache the config\n", "priority: High # agreed in planning\n", "size: M\n", "labels: [perf, cache]\n"} {
+		if !strings.Contains(file, want) {
+			t.Errorf("missing %q in:\n%s", want, file)
+		}
+	}
+}
+
+func TestUpdateRefusesAStaleHash(t *testing.T) {
+	s := setup(t)
+	ticket, err := s.Create(NewTicket{Title: "Cache the config"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	title := "Cache the resolved config"
+	if _, err := s.Update(ticket.Code, Edit{Title: &title, ExpectedHash: "stale"}); fail.As(err).Kind != fail.Conflict {
+		t.Errorf("got %v", err)
+	}
+	if _, err := s.Update(ticket.Code, Edit{Title: &title, ExpectedHash: ticket.Hash}); err != nil {
+		t.Errorf("current hash: %v", err)
+	}
+}

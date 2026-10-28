@@ -1,0 +1,99 @@
+package cli
+
+import (
+	"fmt"
+	"io"
+	"os"
+
+	"github.com/spf13/cobra"
+
+	"github.com/lioneil/diskette/internal/domain"
+	"github.com/lioneil/diskette/internal/fail"
+)
+
+func (a *app) editCmd() *cobra.Command {
+	var title, typ, priority, assignee, due, parent, body, bodyFile string
+	var points int
+	var labels []string
+	var e domain.Edit
+	c := &cobra.Command{
+		Use:   "edit CODE",
+		Short: "Change a ticket's fields or body",
+		Args:  args(1, "edit CODE [flags]"),
+		RunE: func(c *cobra.Command, argv []string) error {
+			f := c.Flags()
+			for _, field := range []struct {
+				name string
+				from *string
+				to   **string
+			}{
+				{"title", &title, &e.Title}, {"type", &typ, &e.Type}, {"priority", &priority, &e.Priority},
+				{"assignee", &assignee, &e.Assignee}, {"due", &due, &e.Due}, {"parent", &parent, &e.Parent},
+			} {
+				if f.Changed(field.name) {
+					*field.to = field.from
+				}
+			}
+			if f.Changed("points") {
+				e.Points = &points
+			}
+			if f.Changed("label") {
+				kept := []string{}
+				for _, l := range labels {
+					if l != "" {
+						kept = append(kept, l)
+					}
+				}
+				e.Labels = &kept
+			}
+			if f.Changed("body") && f.Changed("body-file") {
+				return fail.New(fail.Validation, "give --body or --body-file, not both", "")
+			}
+			switch {
+			case f.Changed("body-file"):
+				data, err := os.ReadFile(bodyFile)
+				if err != nil {
+					return fail.New(fail.Validation, fmt.Sprintf("cannot read %s: %v", bodyFile, err), "")
+				}
+				text := string(data)
+				e.Body = &text
+			case f.Changed("body") && body == "-":
+				data, err := io.ReadAll(a.stdin)
+				if err != nil {
+					return err
+				}
+				text := string(data)
+				e.Body = &text
+			case f.Changed("body"):
+				e.Body = &body
+			}
+			s, err := a.service()
+			if err != nil {
+				return err
+			}
+			defer s.Close()
+			t, err := s.Update(argv[0], e)
+			if err != nil {
+				return err
+			}
+			if a.json {
+				return a.printJSON(t)
+			}
+			fmt.Fprintf(a.stdout, "%s\t%s\n", t.Code, t.Path)
+			return nil
+		},
+	}
+	f := c.Flags()
+	f.StringVar(&title, "title", "", "new title")
+	f.StringVar(&typ, "type", "", "feature, task, bug or epic")
+	f.StringVar(&priority, "priority", "", "Highest, High, Medium, Low or Lowest")
+	f.StringVar(&assignee, "assignee", "", "roster handle, or empty to clear")
+	f.IntVar(&points, "points", 0, "story points")
+	f.StringVar(&due, "due", "", "due date, YYYY-MM-DD, or empty to clear")
+	f.StringVar(&parent, "parent", "", "code of the parent epic, or empty to clear")
+	f.StringArrayVar(&labels, "label", nil, "label (repeatable); replaces the labels")
+	f.StringVar(&body, "body", "", "new body text, or - to read it from stdin")
+	f.StringVar(&bodyFile, "body-file", "", "read the new body from a file")
+	f.StringVar(&e.ExpectedHash, "expected-hash", "", "refuse the edit unless the file still has this hash")
+	return c
+}
