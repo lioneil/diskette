@@ -20,7 +20,7 @@ func setup(t *testing.T) *Service {
 	if err != nil {
 		t.Fatal(err)
 	}
-	cfg.Roster = []config.Member{{Handle: "ada", Name: "Ada Lovelace"}}
+	cfg.Team = []config.Member{{Handle: "ada", Name: "Ada Lovelace"}}
 	s, err := Open(cfg)
 	if err != nil {
 		t.Fatal(err)
@@ -28,6 +28,18 @@ func setup(t *testing.T) *Service {
 	s.Now = func() time.Time { return time.Date(2026, 10, 27, 14, 2, 0, 0, time.FixedZone("", 8*3600)) }
 	t.Cleanup(func() { s.Close() })
 	return s
+}
+
+func TestAnUnknownHandleIsNotOnTheTeam(t *testing.T) {
+	s := setup(t)
+	_, err := s.Create(NewTicket{Title: "A", Assignee: "adda"})
+	if f := fail.As(err); f.Kind != fail.Validation || f.Message != "adda is not on the team" || f.Hint != "did you mean ada?" {
+		t.Errorf("near: %q (hint %q)", f.Message, f.Hint)
+	}
+	_, err = s.Create(NewTicket{Title: "A", Assignee: "zzzzzzzz"})
+	if f := fail.As(err); f.Hint != "run diskette team list" {
+		t.Errorf("far: hint %q", f.Hint)
+	}
 }
 
 func read(t *testing.T, s *Service, rel string) string {

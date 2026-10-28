@@ -5,6 +5,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"strings"
 	"testing"
 
 	"github.com/lioneil/diskette/internal/fail"
@@ -35,8 +36,15 @@ func TestInitWritesTheProject(t *testing.T) {
 	if cfg.Project.Name != filepath.Base(dir) {
 		t.Errorf("name %q", cfg.Project.Name)
 	}
-	if len(cfg.Roster) != 1 || cfg.Roster[0].Handle != "ada-lovelace" || cfg.Roster[0].Name != "Ada Lovelace" {
-		t.Errorf("roster %+v", cfg.Roster)
+	if len(cfg.Team) != 1 || cfg.Team[0].Handle != "ada-lovelace" || cfg.Team[0].Name != "Ada Lovelace" {
+		t.Errorf("team %+v", cfg.Team)
+	}
+	data, err := os.ReadFile(filepath.Join(dir, File))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !strings.Contains(string(data), "\nteam:\n") {
+		t.Errorf("config.yml has no team key:\n%s", data)
 	}
 
 	sub := filepath.Join(dir, "docs", "dev")

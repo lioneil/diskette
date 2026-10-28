@@ -44,11 +44,23 @@ func (s *Service) checkColumn(value string) error {
 	return nil
 }
 
-func (s *Service) checkAssignee(value string) error {
-	if value != "" && !slices.Contains(s.cfg.Handles(), value) {
-		return invalid("assignee", value, s.cfg.Handles())
+// checkHandle refuses a handle that is not on the team, suggesting the nearest one.
+func (s *Service) checkHandle(value string) error {
+	if slices.Contains(s.cfg.Handles(), value) {
+		return nil
 	}
-	return nil
+	hint := fail.Suggest(value, s.cfg.Handles())
+	if hint == "" {
+		hint = "run diskette team list"
+	}
+	return fail.New(fail.Validation, value+" is not on the team", hint)
+}
+
+func (s *Service) checkAssignee(value string) error {
+	if value == "" {
+		return nil
+	}
+	return s.checkHandle(value)
 }
 
 func checkDue(value string) error {

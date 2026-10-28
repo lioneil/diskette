@@ -87,7 +87,7 @@ func (a *app) editCmd() *cobra.Command {
 	f.StringVar(&title, "title", "", "new title")
 	f.StringVar(&typ, "type", "", "feature, task, bug or epic")
 	f.StringVar(&priority, "priority", "", "Highest, High, Medium, Low or Lowest")
-	f.StringVar(&assignee, "assignee", "", "roster handle, or empty to clear")
+	f.StringVar(&assignee, "assignee", "", "team handle, or empty to clear")
 	f.IntVar(&points, "points", 0, "story points")
 	f.StringVar(&due, "due", "", "due date, YYYY-MM-DD, or empty to clear")
 	f.StringVar(&parent, "parent", "", "code of the parent epic, or empty to clear")

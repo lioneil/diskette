@@ -1,4 +1,4 @@
-# init seeds the roster from git and refuses to run twice
+# init seeds the team from git and refuses to run twice
 exec git init -q
 exec git config user.email ada@example.com
 exec git config user.name 'Ada Lovelace'

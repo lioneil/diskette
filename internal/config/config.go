@@ -43,7 +43,7 @@ type Config struct {
 	Workflow   Workflow `yaml:"workflow"`
 	Types      []string `yaml:"types"`
 	LocalKinds []string `yaml:"local_kinds"`
-	Roster     []Member `yaml:"roster"`
+	Team       []Member `yaml:"team"`
 
 	// Dir is the project folder, the one holding .diskette/.
 	Dir string `yaml:"-"`
@@ -65,8 +65,8 @@ func (c *Config) IsHidden(name string) bool   { return slices.Contains(c.Workflo
 func (c *Config) HasType(name string) bool    { return slices.Contains(c.Types, name) }
 
 func (c *Config) Handles() []string {
-	handles := make([]string, len(c.Roster))
-	for i, m := range c.Roster {
+	handles := make([]string, len(c.Team))
+	for i, m := range c.Team {
 		handles[i] = m.Handle
 	}
 	return handles
@@ -148,12 +148,12 @@ func (c *Config) Validate() error {
 		return bad("workflow.columns", "must include archived")
 	}
 	seen := map[string]bool{}
-	for _, m := range c.Roster {
+	for _, m := range c.Team {
 		if !handlePattern.MatchString(m.Handle) {
-			return bad("roster", m.Handle+" is not a valid handle")
+			return bad("team", m.Handle+" is not a valid handle")
 		}
 		if seen[m.Handle] {
-			return bad("roster", m.Handle+" appears twice")
+			return bad("team", m.Handle+" appears twice")
 		}
 		seen[m.Handle] = true
 	}
@@ -181,7 +181,7 @@ func Init(dir, key, name string) (*Config, error) {
 		},
 		Types:      []string{"feature", "task", "bug", "epic"},
 		LocalKinds: []string{"progress"},
-		Roster:     gitUser(dir),
+		Team:       gitUser(dir),
 		Dir:        dir,
 	}
 	data, err := yaml.Marshal(c)
@@ -209,7 +209,7 @@ func Init(dir, key, name string) (*Config, error) {
 	return c, nil
 }
 
-// gitUser is the roster entry for the git user configured in dir, or an empty roster.
+// gitUser is the team entry for the git user configured in dir, or an empty team.
 func gitUser(dir string) []Member {
 	email := gitConfig(dir, "user.email")
 	local, _, _ := strings.Cut(email, "@")
