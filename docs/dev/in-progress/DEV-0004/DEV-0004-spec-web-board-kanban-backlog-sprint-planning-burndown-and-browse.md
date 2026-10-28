@@ -42,6 +42,8 @@ All routes are `GET` in this ticket and return JSON written without HTML escapin
 | `/api/sprints` | `[Sprint]` | `diskette sprint list --json` |
 | `/api/events` | Server-Sent Events, below | (new) |
 
+Every listed ticket, in `list --json`, in `/api/tickets` and on `show --json`, carries `comment_count` and `doc_count`, the numbers of comments and documents `show` would list (each left out when zero), so the cards can show them without a request per ticket.
+
 `q` takes the `list` query language (`assignee=claude type=bug free text`); its parser moves from the CLI into `index.ParseQuery` so both share it, and an unknown key is a 422 naming the nearest key. `me` is null when `whoami` would fail.
 
 ### Project files
