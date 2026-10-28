@@ -46,6 +46,7 @@ diskette comment ABC-0001 Agreed --reply-to 20261028-090000-claude
 stderr 'ABC-0001 has no comment 20261028-000000-claude'
 ! diskette comment ABC-0001 'ping @cluade'
 stderr 'cluade is not on the team'
+stderr 'did you mean claude\?'
 stdin reply.txt
 diskette comment ABC-0002 -
 diskette link ABC-0001 blocks ABC-0002

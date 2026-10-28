@@ -493,6 +493,34 @@ func TestMentions(t *testing.T) {
 	if !slices.Equal(got, []string{"ada", "bob", "claude"}) {
 		t.Errorf("got %v", got)
 	}
+	for _, text := range []string{"run ``@x`` here", "~~~\n@y\n~~~", "````\n```\n@y\n````", "```py\n@z"} {
+		if got := mentions(text); len(got) != 0 {
+			t.Errorf("%q: got %v", text, got)
+		}
+	}
+	if got := mentions("ada`x`@bob and `lone @cy"); !slices.Equal(got, []string{"bob", "cy"}) {
+		t.Errorf("joined text: %v", got)
+	}
+}
+
+func TestCommentsListAFileThatDoesNotParse(t *testing.T) {
+	s := setup(t)
+	ticket, _ := s.Create(NewTicket{Title: "Cache the config"})
+	dir := filepath.Join(s.Config().Dir, "docs", "dev", "backlog", ticket.Code, "comments")
+	if err := os.MkdirAll(dir, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	name := ticket.Code + "-comment-20261028-100000-ada.md"
+	if err := os.WriteFile(filepath.Join(dir, name), []byte("oops\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	comments, err := s.Comments(ticket.Code)
+	if err != nil || len(comments) != 1 {
+		t.Fatalf("%+v %v", comments, err)
+	}
+	if c := comments[0]; c.ID != "20261028-100000-ada" || c.Body != "oops\n" || c.Author != "" || c.Created != "" {
+		t.Errorf("got %+v", c)
+	}
 }
 
 func TestDocAddsAFileOnceAndIgnoresLocalKinds(t *testing.T) {
