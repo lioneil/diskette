@@ -21,7 +21,7 @@ import (
 	"github.com/lioneil/diskette/internal/store"
 )
 
-const schemaVersion = "2"
+const schemaVersion = "3"
 
 const schema = `
 CREATE TABLE meta (key TEXT PRIMARY KEY, value TEXT NOT NULL);
@@ -48,6 +48,9 @@ CREATE TABLE tickets (
 );
 CREATE TABLE labels (code TEXT NOT NULL, label TEXT NOT NULL);
 CREATE INDEX labels_code ON labels (code);
+CREATE TABLE links (code TEXT NOT NULL, kind TEXT NOT NULL, target TEXT NOT NULL);
+CREATE INDEX links_code ON links (code);
+CREATE INDEX links_target ON links (target);
 CREATE VIRTUAL TABLE tickets_fts USING fts5 (code UNINDEXED, title, body);
 `
 
@@ -297,7 +300,7 @@ func (ix *Index) refresh() (Changes, error) {
 			ch.Warnings = append(ch.Warnings, "skipped "+err.Error())
 			continue
 		}
-		if err := upsert(tx, ticket.API(ix.cfg.Dir), state); err != nil {
+		if err := upsert(tx, ticket.API(ix.cfg.Dir), ticket.Doc.GetLinks(), state); err != nil {
 			return ch, err
 		}
 		switch {
@@ -323,7 +326,7 @@ func (ix *Index) refresh() (Changes, error) {
 	return ch, tx.Commit()
 }
 
-func upsert(tx *sql.Tx, t api.Ticket, state fileState) error {
+func upsert(tx *sql.Tx, t api.Ticket, links map[string][]string, state fileState) error {
 	if err := remove(tx, t.Code); err != nil {
 		return err
 	}
@@ -336,6 +339,13 @@ func upsert(tx *sql.Tx, t api.Ticket, state fileState) error {
 	for _, label := range t.Labels {
 		if _, err := tx.Exec(`INSERT INTO labels (code, label) VALUES (?, ?)`, t.Code, label); err != nil {
 			return err
+		}
+	}
+	for _, kind := range store.LinkKinds {
+		for _, target := range links[kind] {
+			if _, err := tx.Exec(`INSERT INTO links (code, kind, target) VALUES (?, ?, ?)`, t.Code, kind, target); err != nil {
+				return err
+			}
 		}
 	}
 	rowid, err := res.LastInsertId()
@@ -358,7 +368,7 @@ func remove(tx *sql.Tx, code string) error {
 			return err
 		}
 	}
-	for _, q := range []string{`DELETE FROM tickets WHERE code = ?`, `DELETE FROM labels WHERE code = ?`} {
+	for _, q := range []string{`DELETE FROM tickets WHERE code = ?`, `DELETE FROM labels WHERE code = ?`, `DELETE FROM links WHERE code = ?`} {
 		if _, err := tx.Exec(q, code); err != nil {
 			return err
 		}
@@ -523,4 +533,43 @@ func isFolder(dir string, entry os.DirEntry) bool {
 	}
 	info, err := os.Stat(filepath.Join(dir, entry.Name()))
 	return err == nil && info.IsDir()
+}
+
+var inverse = map[string]string{"blocks": "blocked-by", "relates": "relates", "duplicates": "duplicated-by"}
+
+// Links returns a ticket's own links in the order written, then the inverse of every link another ticket holds
+// to it, grouped as blocked-by, relates, duplicated-by. Each link carries the other ticket's title.
+func (ix *Index) Links(code string) ([]api.Link, error) {
+	own, err := ix.links(`SELECT l.kind, l.target, coalesce(t.title, '') FROM links l LEFT JOIN tickets t ON t.code = l.target WHERE l.code = ? ORDER BY l.rowid`, code)
+	if err != nil {
+		return nil, err
+	}
+	in, err := ix.links(`SELECT l.kind, l.code, coalesce(t.title, '') FROM links l LEFT JOIN tickets t ON t.code = l.code WHERE l.target = ? ORDER BY l.rowid`, code)
+	if err != nil {
+		return nil, err
+	}
+	sort.SliceStable(in, func(i, j int) bool {
+		return slices.Index(store.LinkKinds, in[i].Kind) < slices.Index(store.LinkKinds, in[j].Kind)
+	})
+	for i := range in {
+		in[i].Kind = inverse[in[i].Kind]
+	}
+	return append(own, in...), nil
+}
+
+func (ix *Index) links(query, code string) ([]api.Link, error) {
+	rows, err := ix.db.Query(query, code)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	out := []api.Link{}
+	for rows.Next() {
+		var l api.Link
+		if err := rows.Scan(&l.Kind, &l.Code, &l.Title); err != nil {
+			return nil, err
+		}
+		out = append(out, l)
+	}
+	return out, rows.Err()
 }

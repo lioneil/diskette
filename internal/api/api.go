@@ -46,3 +46,11 @@ type Me struct {
 	Member
 	Source string `json:"source"`
 }
+
+// Link is one link of a ticket: its own kinds blocks, relates and duplicates, or the inverses blocked-by,
+// relates and duplicated-by for a link another ticket holds. Title is empty when the other ticket does not exist.
+type Link struct {
+	Kind  string `json:"kind"`
+	Code  string `json:"code"`
+	Title string `json:"title,omitempty"`
+}

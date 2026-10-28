@@ -10,6 +10,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/lioneil/diskette/internal/api"
 	"github.com/lioneil/diskette/internal/config"
 )
 
@@ -344,5 +345,38 @@ func TestRefreshFollowsASymlinkedTicketFolder(t *testing.T) {
 	}
 	if !slices.Equal(ch.Added, []string{"ABC-0001"}) {
 		t.Errorf("added %v", ch.Added)
+	}
+}
+
+func TestALinkShowsOnBothTickets(t *testing.T) {
+	cfg, ix := setup(t)
+	write(t, cfg, "backlog", "ABC-0001", "title: Cache the config\nlinks: {blocks: [ABC-0002, ABC-0009], relates: [ABC-0003]}\n", "Body.")
+	write(t, cfg, "backlog", "ABC-0002", "title: Fix the parser\n", "Body.")
+	write(t, cfg, "backlog", "ABC-0003", "title: Docs\nlinks: {duplicates: [ABC-0002]}\n", "Body.")
+	if _, err := ix.Refresh(); err != nil {
+		t.Fatal(err)
+	}
+	own, err := ix.Links("ABC-0001")
+	if err != nil {
+		t.Fatal(err)
+	}
+	wantOwn := []api.Link{{Kind: "blocks", Code: "ABC-0002", Title: "Fix the parser"}, {Kind: "blocks", Code: "ABC-0009"}, {Kind: "relates", Code: "ABC-0003", Title: "Docs"}}
+	if !slices.Equal(own, wantOwn) {
+		t.Errorf("ABC-0001 %+v", own)
+	}
+	in, err := ix.Links("ABC-0002")
+	if err != nil {
+		t.Fatal(err)
+	}
+	wantIn := []api.Link{{Kind: "blocked-by", Code: "ABC-0001", Title: "Cache the config"}, {Kind: "duplicated-by", Code: "ABC-0003", Title: "Docs"}}
+	if !slices.Equal(in, wantIn) {
+		t.Errorf("ABC-0002 %+v", in)
+	}
+	write(t, cfg, "backlog", "ABC-0001", "title: Cache the config\n", "Body.")
+	if _, err := ix.Refresh(); err != nil {
+		t.Fatal(err)
+	}
+	if in, _ := ix.Links("ABC-0002"); len(in) != 1 || in[0].Kind != "duplicated-by" {
+		t.Errorf("after the link was removed: %+v", in)
 	}
 }
