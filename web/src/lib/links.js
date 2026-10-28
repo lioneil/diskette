@@ -11,14 +11,20 @@ function trimSlashes(s) {
   return s.replace(/^\/+|\/+$/g, '')
 }
 
+// The path prefix for a tickets root; a project rooted at its folder has none.
+function prefixFor(root) {
+  const trimmed = trimSlashes(root)
+  return trimmed === '' || trimmed === '.' ? '' : `${escapeRegExp(trimmed)}/`
+}
+
 // <root>/<column>/<CODE>/<CODE>-ticket-<slug>.md
 export function ticketFileFor(root) {
-  return new RegExp(`^${escapeRegExp(trimSlashes(root))}/[^/]+/${CODE}/\\1-ticket-.+\\.md$`)
+  return new RegExp(`^${prefixFor(root)}[^/]+/${CODE}/\\1-ticket-.+\\.md$`)
 }
 
 // <root>/<column>/<CODE>/<file>.md, any document that belongs to a ticket.
 function ticketDocFor(root) {
-  return new RegExp(`^${escapeRegExp(trimSlashes(root))}/[^/]+/${CODE}/[^/]+\\.md$`)
+  return new RegExp(`^${prefixFor(root)}[^/]+/${CODE}/[^/]+\\.md$`)
 }
 
 export const TICKET_FILE = ticketFileFor('docs/dev')

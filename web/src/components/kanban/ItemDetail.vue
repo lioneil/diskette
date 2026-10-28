@@ -21,7 +21,7 @@ const route = useRoute()
 const { ticket, notFound, error, load } = useTicket()
 const { copy, copyPath } = useCopy()
 
-const copyLink = () => copy(window.location.href, 'Link copied')
+const copyLink = () => copy(`${window.location.origin}/board/${props.code}`, 'Link copied')
 
 const panel = ref(null)
 const bodyEl = ref(null)
@@ -38,6 +38,8 @@ watch(
   (code) => {
     if (bodyEl.value) bodyEl.value.scrollTop = 0
     load(code)
+    // Following a ticket link inside the drawer removes the clicked link, which drops focus to the body.
+    if (closeBtn.value) nextTick(() => closeBtn.value?.focus({ preventScroll: true }))
   },
   { immediate: true },
 )

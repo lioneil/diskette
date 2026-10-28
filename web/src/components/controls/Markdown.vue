@@ -45,6 +45,7 @@ function rewriteLinks(frag) {
       const to = router.resolve({ path: r.route, query: r.doc ? { doc: r.doc } : {} })
       a.setAttribute('href', to.href)
       a.dataset.route = to.fullPath
+      a.removeAttribute('target')
     } else if (r.href) {
       a.setAttribute('href', r.href)
       a.setAttribute('target', '_blank')
@@ -117,8 +118,8 @@ function paint() {
   const dirty = marked.parse(stripFrontmatter(props.source), { gfm: true, async: false })
   const frag = DOMPurify.sanitize(dirty, {
     RETURN_DOM_FRAGMENT: true,
-    FORBID_TAGS: ['style', 'form'],
-    FORBID_ATTR: ['style', 'srcset'],
+    FORBID_TAGS: ['style', 'form', 'video', 'audio', 'source'],
+    FORBID_ATTR: ['style', 'srcset', 'data-route', 'data-jump', 'data-anchor'],
   })
   rewriteLinks(frag)
   rewriteImages(frag)

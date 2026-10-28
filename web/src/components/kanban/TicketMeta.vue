@@ -31,13 +31,15 @@ const stamps = computed(() =>
     <dt>Type</dt>
     <dd><span class="dk-pick dk-static"><span class="dk-slot"><TypeGlyph :type="ticket.type" /></span><span class="dk-val">{{ cap(ticket.type) }}</span></span></dd>
 
-    <dt>Priority</dt>
-    <dd>
-      <span class="dk-pick dk-static">
-        <span class="dk-slot"><span :class="['prio', prio, 'dk-sq']" aria-hidden="true"></span></span>
-        <span class="dk-val"><span :class="['prio', prio, 'dk-nosq']">{{ ticket.priority }}</span></span>
-      </span>
-    </dd>
+    <template v-if="ticket.priority">
+      <dt>Priority</dt>
+      <dd>
+        <span class="dk-pick dk-static">
+          <span class="dk-slot"><span :class="['prio', prio, 'dk-sq']" aria-hidden="true"></span></span>
+          <span class="dk-val"><span :class="['prio', prio, 'dk-nosq']">{{ ticket.priority }}</span></span>
+        </span>
+      </dd>
+    </template>
 
     <dt>Column</dt>
     <dd>
