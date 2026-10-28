@@ -49,7 +49,7 @@ func (s *Service) Get(code string) (api.Ticket, error) {
 }
 
 // mutate runs fn holding the repo lock, with the index refreshed before and after, then logs any scope change of the
-// active sprint.
+// active sprint. It refuses to start while the active sprint file cannot be loaded or rewritten.
 func (s *Service) mutate(fn func() error) error {
 	l, err := lock.Acquire(s.cfg.StateDir())
 	if err != nil {
@@ -57,6 +57,9 @@ func (s *Service) mutate(fn func() error) error {
 	}
 	defer l.Release()
 	if _, err := s.ix.Refresh(); err != nil {
+		return err
+	}
+	if err := s.checkActiveWritable(); err != nil {
 		return err
 	}
 	if err := fn(); err != nil {

@@ -13,6 +13,7 @@ import (
 	"github.com/lioneil/diskette/internal/config"
 	"github.com/lioneil/diskette/internal/fail"
 	"github.com/lioneil/diskette/internal/index"
+	"github.com/lioneil/diskette/internal/store"
 )
 
 func setup(t *testing.T) *Service {
@@ -608,7 +609,7 @@ func TestSprintsAreNumberedAndOnlyOneIsActive(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if started.State != "active" || started.Start != "2026-10-27" || started.End != "2026-11-09" || started.ScopePoints != 3 || len(started.Committed) != 2 || started.Committed[0].Code != a.Code || *started.Committed[0].Points != 3 {
+	if started.State != "active" || started.Start != "2026-10-27" || started.End != "2026-11-09" || started.ScopePoints != 3 || len(started.Committed) != 2 || started.Committed[0].Code != a.Code || started.Committed[0].Points == nil || *started.Committed[0].Points != 3 {
 		t.Errorf("started %+v", started)
 	}
 	if _, err := s.StartSprint(two.Code); err == nil || fail.As(err).Message != "SPRINT-0001 is active" {
@@ -795,6 +796,9 @@ func TestCompleteMovesUnresolvedTicketsOn(t *testing.T) {
 	if _, err := s.AddToSprint(one.Code, []string{b.Code}); err == nil || fail.As(err).Message != "SPRINT-0001 is closed" {
 		t.Errorf("join closed: %v", err)
 	}
+	if _, err := s.Update(a.Code, Edit{Sprint: &one.Code}); err != nil {
+		t.Errorf("unchanged closed sprint: %v", err)
+	}
 
 	// With no planned sprint left, completing takes the ticket out of any sprint and leaves its column alone.
 	if _, err := s.StartSprint(two.Code); err != nil {
@@ -806,5 +810,42 @@ func TestCompleteMovesUnresolvedTicketsOn(t *testing.T) {
 	}
 	if got, _ := s.Get(b.Code); got.Sprint != "" || got.Column != "backlog" {
 		t.Errorf("b after the last sprint %+v", got)
+	}
+}
+
+func TestABrokenActiveSprintFileStopsAWriteBeforeItLands(t *testing.T) {
+	s := setup(t)
+	a, err := s.Create(NewTicket{Title: "A"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	one, err := s.NewSprint(SprintInput{Name: "One"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := s.AddToSprint(one.Code, []string{a.Code}); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := s.StartSprint(one.Code); err != nil {
+		t.Fatal(err)
+	}
+	path := filepath.Join(s.cfg.Dir, filepath.FromSlash(one.Path))
+	if err := os.WriteFile(path, []byte("---\nname: One\nstate: active\ncommitted: [unclosed\n---\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	sp, err := store.LoadSprint(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := sp.Doc.Bytes(); err == nil {
+		t.Fatal("the test frontmatter should be read only in part")
+	}
+
+	_, err = s.Create(NewTicket{Title: "X"})
+	if f := fail.As(err); f.Kind != fail.Validation || !strings.HasPrefix(f.Message, "docs/dev/sprints/SPRINT-0001-one.md: ") {
+		t.Fatalf("create: %v", err)
+	}
+	if _, err := s.Get("ABC-0002"); err == nil || fail.As(err).Kind != fail.NotFound {
+		t.Errorf("ABC-0002 was written: %v", err)
 	}
 }

@@ -86,6 +86,20 @@ func (s *Service) active() (*store.Sprint, error) {
 	return nil, nil
 }
 
+// checkActiveWritable fails when the active sprint file cannot be loaded or rewritten. It runs before a write
+// because a change made first could not be logged in that file afterwards.
+func (s *Service) checkActiveWritable() error {
+	sp, err := s.active()
+	if err != nil || sp == nil {
+		return err
+	}
+	if _, err := sp.Doc.Bytes(); err != nil {
+		f := fail.As(err)
+		return fail.New(fail.Validation, s.rel(sp.Path)+": "+f.Message, f.Hint)
+	}
+	return nil
+}
+
 // SprintCode resolves a sprint reference, a code or "current", to the sprint's code.
 func (s *Service) SprintCode(ref string) (string, error) {
 	sp, err := s.sprint(ref)

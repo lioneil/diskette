@@ -53,7 +53,7 @@ func (s *Service) Update(code string, e Edit) (api.Ticket, error) {
 		if err := first(checks...); err != nil {
 			return err
 		}
-		if e.Sprint != nil && *e.Sprint != "" {
+		if e.Sprint != nil && *e.Sprint != "" && *e.Sprint != d.Get("sprint") {
 			joined, err := s.joinable(*e.Sprint)
 			if err != nil {
 				return err
