@@ -74,7 +74,7 @@ Reuse and confidence:
 - `ParseQuery` and `QueryKeys` move verbatim from `internal/cli/list.go:61-89` and `:13`, and their test from `internal/cli/table_test.go:30-41`. Rejected: a second parser in `httpserver`, which would drift from the CLI's.
 - `Tickets` takes the column check, the sprint resolution and the body blanking from `internal/cli/list.go:31-51`, and leaves the refresh to its caller as `Get` does (`internal/domain/service.go:45`). Rejected: repeating those lines in the handler, which would need its own copy of the column hint. `list` now blanks bodies for the table too, which prints no body.
 
-- [ ] **Step 1: Write the failing tests.** Create `internal/index/query_test.go` (the CLI's `TestParseQuery`, moved):
+- [x] **Step 1: Write the failing tests.** Create `internal/index/query_test.go` (the CLI's `TestParseQuery`, moved):
 
 ```go
 package index
@@ -174,8 +174,8 @@ func TestTicketsResolvesTheSprintAndLeavesOutBodies(t *testing.T) {
 }
 ```
 
-- [ ] **Step 2: Run them, watch them fail.** `go test ./internal/index/ -run TestParseQuery` fails to compile: `undefined: ParseQuery`. `go test ./internal/domain/ -run TestTickets` fails to compile: `s.Tickets undefined (type *Service has no field or method Tickets)`.
-- [ ] **Step 3: Move the parser.** Create `internal/index/query.go`:
+- [x] **Step 2: Run them, watch them fail.** `go test ./internal/index/ -run TestParseQuery` fails to compile: `undefined: ParseQuery`. `go test ./internal/domain/ -run TestTickets` fails to compile: `s.Tickets undefined (type *Service has no field or method Tickets)`.
+- [x] **Step 3: Move the parser.** Create `internal/index/query.go`:
 
 ```go
 package index
@@ -221,7 +221,7 @@ func ParseQuery(argv []string, all bool) (Query, error) {
 }
 ```
 
-- [ ] **Step 4: Add the shared listing.** Create `internal/domain/list.go`:
+- [x] **Step 4: Add the shared listing.** Create `internal/domain/list.go`:
 
 ```go
 package domain
@@ -261,7 +261,7 @@ func (s *Service) Tickets(q index.Query) ([]api.Ticket, error) {
 }
 ```
 
-- [ ] **Step 5: Make list use both.** Replace `internal/cli/list.go` with:
+- [x] **Step 5: Make list use both.** Replace `internal/cli/list.go` with:
 
 ```go
 package cli
@@ -303,8 +303,8 @@ func (a *app) listCmd() *cobra.Command {
 }
 ```
 
-- [ ] **Step 6: Run them, watch them pass.** `go test ./internal/index/ ./internal/domain/ ./internal/cli/ && go test ./cmd/diskette/ -run TestScripts/list` → four `ok` lines; `list.txtar` still passes unchanged, so the table, the JSON without bodies and both "did you mean" hints are kept.
-- [ ] **Step 7: Commit.** `test -z "$(gofmt -l .)" && go vet ./...` prints nothing and exits 0; then `git add internal/index internal/domain internal/cli && git -c user.name="John Lioneil Dionisio" -c user.email="john.dionisio1@gmail.com" commit -m "refactor: share the list query parser and ticket listing outside the cli"`.
+- [x] **Step 6: Run them, watch them pass.** `go test ./internal/index/ ./internal/domain/ ./internal/cli/ && go test ./cmd/diskette/ -run TestScripts/list` → four `ok` lines; `list.txtar` still passes unchanged, so the table, the JSON without bodies and both "did you mean" hints are kept.
+- [x] **Step 7: Commit.** `test -z "$(gofmt -l .)" && go vet ./...` prints nothing and exits 0; then `git add internal/index internal/domain internal/cli && git -c user.name="John Lioneil Dionisio" -c user.email="john.dionisio1@gmail.com" commit -m "refactor: share the list query parser and ticket listing outside the cli"`.
 
 ### Task 2: The server, its guards and the meta route
 
@@ -325,7 +325,7 @@ Reuse and confidence:
 - `read` refreshes before each read. In this task `refresh` only refreshes the index, as `(*app).fresh` does (`internal/cli/root.go:131-145`); Task 5 replaces it with the refresh that also announces changes.
 - The tests are in package `httpserver_test`, because Task 3's contract test imports `cli`, which imports `httpserver` from Task 7 on, and an internal test package importing `cli` would be an import cycle.
 
-- [ ] **Step 1: Write the failing tests.** Create `internal/httpserver/server_test.go`:
+- [x] **Step 1: Write the failing tests.** Create `internal/httpserver/server_test.go`:
 
 ```go
 package httpserver_test
@@ -432,8 +432,8 @@ func TestAnUnknownAPIPathIsNotFound(t *testing.T) {
 }
 ```
 
-- [ ] **Step 2: Run them, watch them fail.** `go test ./internal/httpserver/` → FAIL, `[build failed]`: `no non-test Go files in /storage/development/lioneil/diskette/internal/httpserver`.
-- [ ] **Step 3: Add the shapes.** Append to `internal/api/api.go`:
+- [x] **Step 2: Run them, watch them fail.** `go test ./internal/httpserver/` → FAIL, `[build failed]`: `no non-test Go files in /storage/development/lioneil/diskette/internal/httpserver`.
+- [x] **Step 3: Add the shapes.** Append to `internal/api/api.go`:
 
 ```go
 // Column is one workflow column as the web board shows it.
@@ -462,7 +462,7 @@ type Event struct {
 }
 ```
 
-- [ ] **Step 4: Write the server.** Create `internal/httpserver/server.go`:
+- [x] **Step 4: Write the server.** Create `internal/httpserver/server.go`:
 
 ```go
 // Package httpserver serves the web board on loopback: the JSON API, the project files and the SPA.
@@ -585,7 +585,7 @@ func forbidden(w http.ResponseWriter, message string) {
 }
 ```
 
-- [ ] **Step 5: Add the meta route.** Create `internal/httpserver/api.go`:
+- [x] **Step 5: Add the meta route.** Create `internal/httpserver/api.go`:
 
 ```go
 package httpserver
@@ -619,8 +619,8 @@ func (s *Server) noRoute(w http.ResponseWriter, r *http.Request) {
 }
 ```
 
-- [ ] **Step 6: Run them, watch them pass.** `go test ./internal/httpserver/` → `ok`.
-- [ ] **Step 7: Commit.** `test -z "$(gofmt -l .)" && go vet ./...` prints nothing and exits 0; then `git add internal/api internal/httpserver && git -c user.name="John Lioneil Dionisio" -c user.email="john.dionisio1@gmail.com" commit -m "feat(httpserver): add the loopback server with its guards and the meta route"`.
+- [x] **Step 6: Run them, watch them pass.** `go test ./internal/httpserver/` → `ok`.
+- [x] **Step 7: Commit.** `test -z "$(gofmt -l .)" && go vet ./...` prints nothing and exits 0; then `git add internal/api internal/httpserver && git -c user.name="John Lioneil Dionisio" -c user.email="john.dionisio1@gmail.com" commit -m "feat(httpserver): add the loopback server with its guards and the meta route"`.
 
 ### Task 3: Tickets, a ticket and sprints, the same as the CLI
 
@@ -636,7 +636,7 @@ Reuse and confidence:
 - Each handler calls the domain method its CLI command calls: `Tickets` as `list` does since Task 1, `Show` as `show` does (`internal/cli/show.go:26`), `Sprints` as `sprint list` does (`internal/cli/sprint.go:186`), so the shapes match by construction. The contract test proves it by running `cli.Execute` in the same project and comparing decoded JSON values. Rejected: golden JSON files, which pin a snapshot and say nothing about the CLI.
 - The status mapping is proven on real failures: an unknown code (404), an unknown query key (422) and a sprint read while another process holds the lock (503). A conflict needs a write, and no route writes yet.
 
-- [ ] **Step 1: Write the failing tests.** Create `internal/httpserver/api_test.go`:
+- [x] **Step 1: Write the failing tests.** Create `internal/httpserver/api_test.go`:
 
 ```go
 package httpserver_test
@@ -732,8 +732,8 @@ func TestAReadWaitsOnAWriterThenReportsTheLock(t *testing.T) {
 }
 ```
 
-- [ ] **Step 2: Run them, watch them fail.** `go test ./internal/httpserver/ -run 'TestTheAPI|TestARead'` → FAIL: each target reports a 404 such as `api {"error":{"code":"not_found","message":"no route GET /api/tickets"}}`, and `TestAReadWaitsOnAWriterThenReportsTheLock` reports `404 {"error":{"code":"not_found","message":"no route GET /api/sprints"}}`.
-- [ ] **Step 3: Register the routes.** In `New` in `internal/httpserver/server.go`, replace:
+- [x] **Step 2: Run them, watch them fail.** `go test ./internal/httpserver/ -run 'TestTheAPI|TestARead'` → FAIL: each target reports a 404 such as `api {"error":{"code":"not_found","message":"no route GET /api/tickets"}}`, and `TestAReadWaitsOnAWriterThenReportsTheLock` reports `404 {"error":{"code":"not_found","message":"no route GET /api/sprints"}}`.
+- [x] **Step 3: Register the routes.** In `New` in `internal/httpserver/server.go`, replace:
 
 ```go
 	s.mux.HandleFunc("GET /api/meta", s.meta)
@@ -750,7 +750,7 @@ with:
 	s.mux.HandleFunc("/api/", s.noRoute)
 ```
 
-- [ ] **Step 4: Add the handlers.** Replace `internal/httpserver/api.go` with:
+- [x] **Step 4: Add the handlers.** Replace `internal/httpserver/api.go` with:
 
 ```go
 package httpserver
@@ -808,8 +808,8 @@ func (s *Server) noRoute(w http.ResponseWriter, r *http.Request) {
 }
 ```
 
-- [ ] **Step 5: Run them, watch them pass.** `go test ./internal/httpserver/` → `ok`.
-- [ ] **Step 6: Commit.** `test -z "$(gofmt -l .)" && go vet ./...` prints nothing and exits 0; then `git add internal/httpserver && git -c user.name="John Lioneil Dionisio" -c user.email="john.dionisio1@gmail.com" commit -m "feat(httpserver): add the ticket and sprint routes"`.
+- [x] **Step 5: Run them, watch them pass.** `go test ./internal/httpserver/` → `ok`.
+- [x] **Step 6: Commit.** `test -z "$(gofmt -l .)" && go vet ./...` prints nothing and exits 0; then `git add internal/httpserver && git -c user.name="John Lioneil Dionisio" -c user.email="john.dionisio1@gmail.com" commit -m "feat(httpserver): add the ticket and sprint routes"`.
 
 ### Task 4: Project files
 
@@ -829,7 +829,7 @@ Reuse and confidence:
 - `.diskette` is refused by name, since a project whose `root` is `.` has its state folder under the tickets root; `TestFilesNeverServesTheStateFolder` makes that project.
 - `Cache-Control: no-cache` lets a document edited on disk show on the board's next fetch; the spec names no cache header for `/files/`.
 
-- [ ] **Step 1: Write the failing tests.** Create `internal/httpserver/files_test.go`:
+- [x] **Step 1: Write the failing tests.** Create `internal/httpserver/files_test.go`:
 
 ```go
 package httpserver_test
@@ -902,8 +902,8 @@ func TestFilesNeverServesTheStateFolder(t *testing.T) {
 }
 ```
 
-- [ ] **Step 2: Run them, watch them fail.** `go test ./internal/httpserver/ -run TestFiles` → FAIL: `ticket: 404 "text/plain; charset=utf-8"` (the mux's own 404, no route takes `/files/` yet) and `under the root: 404`.
-- [ ] **Step 3: Route and refuse unclean paths.** In `internal/httpserver/server.go`, replace the imports:
+- [x] **Step 2: Run them, watch them fail.** `go test ./internal/httpserver/ -run TestFiles` → FAIL: `ticket: 404 "text/plain; charset=utf-8"` (the mux's own 404, no route takes `/files/` yet) and `under the root: 404`.
+- [x] **Step 3: Route and refuse unclean paths.** In `internal/httpserver/server.go`, replace the imports:
 
 ```go
 	"net/http"
@@ -951,7 +951,7 @@ with:
 }
 ```
 
-- [ ] **Step 4: Serve the files.** Create `internal/httpserver/files.go`:
+- [x] **Step 4: Serve the files.** Create `internal/httpserver/files.go`:
 
 ```go
 package httpserver
@@ -1010,8 +1010,8 @@ func (s *Server) file(w http.ResponseWriter, r *http.Request) {
 }
 ```
 
-- [ ] **Step 5: Run them, watch them pass.** `go test ./internal/httpserver/` → `ok`.
-- [ ] **Step 6: Commit.** `test -z "$(gofmt -l .)" && go vet ./...` prints nothing and exits 0; then `git add internal/httpserver && git -c user.name="John Lioneil Dionisio" -c user.email="john.dionisio1@gmail.com" commit -m "feat(httpserver): serve project files under the link roots"`.
+- [x] **Step 5: Run them, watch them pass.** `go test ./internal/httpserver/` → `ok`.
+- [x] **Step 6: Commit.** `test -z "$(gofmt -l .)" && go vet ./...` prints nothing and exits 0; then `git add internal/httpserver && git -c user.name="John Lioneil Dionisio" -c user.email="john.dionisio1@gmail.com" commit -m "feat(httpserver): serve project files under the link roots"`.
 
 ### Task 5: Live updates
 
@@ -1032,7 +1032,7 @@ Reuse and confidence:
 - The first refresh only records the folders, so starting the server announces nothing.
 - `export_test.go` gives the external tests `pingInterval`. Rejected: an exported setter, which would add test-only API to the package.
 
-- [ ] **Step 1: Write the failing test.** Create `internal/httpserver/export_test.go`:
+- [x] **Step 1: Write the failing test.** Create `internal/httpserver/export_test.go`:
 
 ```go
 package httpserver
@@ -1174,8 +1174,8 @@ func TestEventsAnnounceEditsCommentsAndOtherWriters(t *testing.T) {
 
 The edit bumps the ticket file's modification time a minute ahead, so the index sees the change whatever the file system's time resolution.
 
-- [ ] **Step 2: Run it, watch it fail.** `go test ./internal/httpserver/ -run TestEvents` fails to compile: `undefined: pingInterval`.
-- [ ] **Step 3: Give the server its streams.** In `internal/httpserver/server.go`, replace the end of the `Server` struct:
+- [x] **Step 2: Run it, watch it fail.** `go test ./internal/httpserver/ -run TestEvents` fails to compile: `undefined: pingInterval`.
+- [x] **Step 3: Give the server its streams.** In `internal/httpserver/server.go`, replace the end of the `Server` struct:
 
 ```go
 	mux    *http.ServeMux
@@ -1229,7 +1229,7 @@ func (s *Server) refresh() error {
 }
 ```
 
-- [ ] **Step 4: Write the hub.** Create `internal/httpserver/events.go`:
+- [x] **Step 4: Write the hub.** Create `internal/httpserver/events.go`:
 
 ```go
 package httpserver
@@ -1432,8 +1432,8 @@ func (s *Server) events(w http.ResponseWriter, r *http.Request) {
 }
 ```
 
-- [ ] **Step 5: Run it, watch it pass.** `go test -race -count=1 ./internal/httpserver/` → `ok` (about 4 s: the ticker steps wait for one tick each).
-- [ ] **Step 6: Commit.** `test -z "$(gofmt -l .)" && go vet ./...` prints nothing and exits 0; then `git add internal/httpserver && git -c user.name="John Lioneil Dionisio" -c user.email="john.dionisio1@gmail.com" commit -m "feat(httpserver): stream live updates as server-sent events"`.
+- [x] **Step 5: Run it, watch it pass.** `go test -race -count=1 ./internal/httpserver/` → `ok` (about 4 s: the ticker steps wait for one tick each).
+- [x] **Step 6: Commit.** `test -z "$(gofmt -l .)" && go vet ./...` prints nothing and exits 0; then `git add internal/httpserver && git -c user.name="John Lioneil Dionisio" -c user.email="john.dionisio1@gmail.com" commit -m "feat(httpserver): stream live updates as server-sent events"`.
 
 ### Task 6: The embedded front end
 
@@ -1452,7 +1452,7 @@ Reuse and confidence:
 - `web/embed.go` embeds `all:dist`, so the committed `.gitkeep` keeps the pattern valid before any build; without `all:` an unbuilt `dist` fails to compile.
 - The `Content-Type` comes from the uncompressed name, so `app.js.br` is still `text/javascript`.
 
-- [ ] **Step 1: Write the failing tests.** Create `internal/httpserver/assets_test.go`:
+- [x] **Step 1: Write the failing tests.** Create `internal/httpserver/assets_test.go`:
 
 ```go
 package httpserver_test
@@ -1507,8 +1507,8 @@ func TestABuildWithoutTheBoardNamesMakeWeb(t *testing.T) {
 }
 ```
 
-- [ ] **Step 2: Run them, watch them fail.** `go test ./internal/httpserver/ -run 'TestAssets|TestABuild'` → FAIL: every target answers `404 "404 page not found\n"`, and `page: 404 "text/plain; charset=utf-8" 404 page not found`.
-- [ ] **Step 3: Route the rest.** In `New` in `internal/httpserver/server.go`, replace:
+- [x] **Step 2: Run them, watch them fail.** `go test ./internal/httpserver/ -run 'TestAssets|TestABuild'` → FAIL: every target answers `404 "404 page not found\n"`, and `page: 404 "text/plain; charset=utf-8" 404 page not found`.
+- [x] **Step 3: Route the rest.** In `New` in `internal/httpserver/server.go`, replace:
 
 ```go
 	s.mux.HandleFunc("GET /files/{path...}", s.file)
@@ -1521,7 +1521,7 @@ with:
 	s.mux.HandleFunc("/", s.asset)
 ```
 
-- [ ] **Step 4: Serve the assets.** Create `internal/httpserver/assets.go`:
+- [x] **Step 4: Serve the assets.** Create `internal/httpserver/assets.go`:
 
 ```go
 package httpserver
@@ -1610,7 +1610,7 @@ func accepts(header, encoding string) bool {
 }
 ```
 
-- [ ] **Step 5: Embed the build.** Create `web/embed.go`:
+- [x] **Step 5: Embed the build.** Create `web/embed.go`:
 
 ```go
 // Package web holds the web board's front end, built into dist by npm run build.
@@ -1635,8 +1635,8 @@ an empty `web/dist/.gitkeep` (`mkdir -p web/dist && : > web/dist/.gitkeep`), and
 /playwright-report
 ```
 
-- [ ] **Step 6: Run them, watch them pass.** `go test ./internal/httpserver/ && go build ./web/` → `ok` and no output. `git check-ignore -v web/dist/.gitkeep web/dist/index.html` prints `web/.gitignore:2:!/dist/.gitkeep	web/dist/.gitkeep` (kept) and `web/.gitignore:1:/dist/*	web/dist/index.html` (ignored).
-- [ ] **Step 7: Commit.** `test -z "$(gofmt -l .)" && go vet ./...` prints nothing and exits 0; then `git add internal/httpserver web && git -c user.name="John Lioneil Dionisio" -c user.email="john.dionisio1@gmail.com" commit -m "feat(httpserver): serve the embedded front end with precompressed variants"`.
+- [x] **Step 6: Run them, watch them pass.** `go test ./internal/httpserver/ && go build ./web/` → `ok` and no output. `git check-ignore -v web/dist/.gitkeep web/dist/index.html` prints `web/.gitignore:2:!/dist/.gitkeep	web/dist/.gitkeep` (kept) and `web/.gitignore:1:/dist/*	web/dist/index.html` (ignored).
+- [x] **Step 7: Commit.** `test -z "$(gofmt -l .)" && go vet ./...` prints nothing and exits 0; then `git add internal/httpserver web && git -c user.name="John Lioneil Dionisio" -c user.email="john.dionisio1@gmail.com" commit -m "feat(httpserver): serve the embedded front end with precompressed variants"`.
 
 ### Task 7: The serve command and the build
 
@@ -1656,7 +1656,7 @@ Reuse and confidence:
 - `serveContext` is a package var a test replaces, like `lock.Timeout` (`internal/lock/lock.go:16`).
 - `.PHONY: web build` is needed: `web` is also a folder, so without it `make web` reports the target up to date and builds nothing.
 
-- [ ] **Step 1: Write the failing test.** Create `internal/cli/serve_test.go`:
+- [x] **Step 1: Write the failing test.** Create `internal/cli/serve_test.go`:
 
 ```go
 package cli
@@ -1722,8 +1722,8 @@ func TestServeAnswersUntilInterrupted(t *testing.T) {
 }
 ```
 
-- [ ] **Step 2: Run it, watch it fail.** `go test ./internal/cli/ -run TestServe` fails to compile: `undefined: serveContext`.
-- [ ] **Step 3: Write the command.** Create `internal/cli/serve.go`:
+- [x] **Step 2: Run it, watch it fail.** `go test ./internal/cli/ -run TestServe` fails to compile: `undefined: serveContext`.
+- [x] **Step 3: Write the command.** Create `internal/cli/serve.go`:
 
 ```go
 package cli
@@ -1811,8 +1811,8 @@ with:
 a.checkCmd(), a.importCmd(), a.serveCmd())
 ```
 
-- [ ] **Step 4: Run it, watch it pass.** `go test ./internal/cli/ -run TestServe` → `ok`.
-- [ ] **Step 5: Add the build targets.** Create `Makefile` (recipe lines start with a tab):
+- [x] **Step 4: Run it, watch it pass.** `go test ./internal/cli/ -run TestServe` → `ok`.
+- [x] **Step 5: Add the build targets.** Create `Makefile` (recipe lines start with a tab):
 
 ```make
 .PHONY: web build
@@ -1832,21 +1832,21 @@ and append to `.gitignore`:
 
 `make -n build` prints `cd web && npm ci && npm run build` and `go build -o diskette ./cmd/diskette`. `make web` itself runs once the front end's `web/package.json` exists.
 
-- [ ] **Step 6: Run the suite.** `test -z "$(gofmt -l .)" && go vet ./... && go test -count=1 ./...` → every package `ok`, with `internal/httpserver` among them and `web` reporting `[no test files]`.
-- [ ] **Step 7: Commit.** `git add internal/cli Makefile .gitignore && git -c user.name="John Lioneil Dionisio" -c user.email="john.dionisio1@gmail.com" commit -m "feat(cli): add serve and the make targets for the web build"`.
+- [x] **Step 6: Run the suite.** `test -z "$(gofmt -l .)" && go vet ./... && go test -count=1 ./...` → every package `ok`, with `internal/httpserver` among them and `web` reporting `[no test files]`.
+- [x] **Step 7: Commit.** `git add internal/cli Makefile .gitignore && git -c user.name="John Lioneil Dionisio" -c user.email="john.dionisio1@gmail.com" commit -m "feat(cli): add serve and the make targets for the web build"`.
 
 ### Testing
 
-- [ ] **Unit** · `internal/index/query_test.go`: `TestParseQuery`. `internal/domain/domain_test.go`: `TestTicketsResolvesTheSprintAndLeavesOutBodies`.
-- [ ] **Feature** · `internal/httpserver/server_test.go`: `TestGuardsRefuseAnotherHostOrOrigin`, `TestMetaDescribesTheProject`, `TestAnUnknownAPIPathIsNotFound`. `internal/httpserver/api_test.go`: `TestTheAPIReturnsWhatTheCLIPrints`, `TestAReadWaitsOnAWriterThenReportsTheLock`. `internal/httpserver/files_test.go`: `TestFilesServesTheLinkRootsOnly`, `TestFilesNeverServesTheStateFolder`. `internal/httpserver/events_test.go`: `TestEventsAnnounceEditsCommentsAndOtherWriters`. `internal/httpserver/assets_test.go`: `TestAssetsPickAVariantAndCacheHashedFilesForever`, `TestABuildWithoutTheBoardNamesMakeWeb`. `internal/cli/serve_test.go`: `TestServeAnswersUntilInterrupted`. `cmd/diskette/testdata/list.txtar`, unchanged, still passes.
-- [ ] **Verification** · Spec VP-1, VP-2, VP-3, VP-4. Tick only after Verified when holds (use the verification skill). VP-1 builds with `make build` and expects `/` to return the SPA; the SPA and `web/package.json` arrive with the front-end phase, so this Manual builds with `go build` and `/` returns the page naming `make web`. VP-1's `make build` and SPA checks are completed after the front-end phase.
+- [x] **Unit** · `internal/index/query_test.go`: `TestParseQuery`. `internal/domain/domain_test.go`: `TestTicketsResolvesTheSprintAndLeavesOutBodies`.
+- [x] **Feature** · `internal/httpserver/server_test.go`: `TestGuardsRefuseAnotherHostOrOrigin`, `TestMetaDescribesTheProject`, `TestAnUnknownAPIPathIsNotFound`. `internal/httpserver/api_test.go`: `TestTheAPIReturnsWhatTheCLIPrints`, `TestAReadWaitsOnAWriterThenReportsTheLock`. `internal/httpserver/files_test.go`: `TestFilesServesTheLinkRootsOnly`, `TestFilesNeverServesTheStateFolder`. `internal/httpserver/events_test.go`: `TestEventsAnnounceEditsCommentsAndOtherWriters`. `internal/httpserver/assets_test.go`: `TestAssetsPickAVariantAndCacheHashedFilesForever`, `TestABuildWithoutTheBoardNamesMakeWeb`. `internal/cli/serve_test.go`: `TestServeAnswersUntilInterrupted`. `cmd/diskette/testdata/list.txtar`, unchanged, still passes.
+- [x] **Verification** · Spec VP-1, VP-2, VP-3, VP-4. Tick only after Verified when holds (use the verification skill). VP-1 builds with `make build` and expects `/` to return the SPA; the SPA and `web/package.json` arrive with the front-end phase, so this Manual builds with `go build` and `/` returns the page naming `make web`. VP-1's `make build` and SPA checks are completed after the front-end phase. *Verified 2026-10-28: Manual steps 1 to 14 driven against a real `serve` on a copy of the repo, 14/14 held (step 12's live events also cover part of VP-6); `go test -count=1 ./...` all ok, `gofmt -l .` empty, `go vet ./...` clean.*
 
 ##### Manual *(covers VP-1, VP-2, VP-3, VP-4)*
 
 Run every step in one shell: the steps share `D` and `PID`.
 
 1. Build: `rm -rf /tmp/serve-manual && mkdir -p /tmp/serve-manual && cd /storage/development/lioneil/diskette && go build -o /tmp/serve-manual/diskette ./cmd/diskette`.
-2. Copy the repo, which keeps `.diskette/team.yml` and `.diskette/local.yml`, the two files git does not hold: `cp -r /storage/development/lioneil/diskette /tmp/serve-manual/repo && cd /tmp/serve-manual/repo && D=/tmp/serve-manual/diskette`.
+2. Copy the repo, which keeps `.diskette/team.yml` and `.diskette/local.yml` if this clone has them (git holds neither): `cp -r /storage/development/lioneil/diskette /tmp/serve-manual/repo && cd /tmp/serve-manual/repo && D=/tmp/serve-manual/diskette`. Then `$D whoami lioneil`; if it says `lioneil` is not on the team, run `$D team add lioneil --name "John Lioneil Dionisio"` and `$D whoami lioneil` again. Without a handle `me` is null in step 7 and `comment` in step 12 fails for want of an author.
 3. Start it: `$D serve > /tmp/serve-manual/serve.log 2>&1 & PID=$!; sleep 1; cat /tmp/serve-manual/serve.log`. Expect `serving diskette at http://127.0.0.1:7700`.
 4. A page: `curl -si http://127.0.0.1:7700/board/DEV-0004 | grep -E '^(HTTP|Cache-Control|Content-Type)|make web'`. Expect `HTTP/1.1 200 OK`, `Cache-Control: no-cache`, `Content-Type: text/html; charset=utf-8` and `<p>This diskette was built without its web board. Run <code>make web</code> in the diskette source folder, then build diskette again.</p>` (the SPA is not built in this phase).
 5. A second server on the same port: `$D serve; echo "exit $?"`. Expect `error: listen tcp 127.0.0.1:7700: bind: address already in use`, `hint: run diskette serve --port N with a free port` and `exit 2`.
@@ -1856,8 +1856,8 @@ Run every step in one shell: the steps share `D` and `PID`.
 9. The errors: `curl -s -w ' %{http_code}\n' http://127.0.0.1:7700/api/tickets/DEV-9999; curl -s -w ' %{http_code}\n' 'http://127.0.0.1:7700/api/tickets?q=bogus%3D1'`. Expect `{"error":{"code":"not_found","message":"no ticket DEV-9999","hint":"run diskette list --all to see every code"}}` then ` 404`, and `{"error":{"code":"validation","message":"unknown query key bogus"}}` then ` 422`.
 10. A spec: `curl -sI http://127.0.0.1:7700/files/docs/dev/in-progress/DEV-0004/DEV-0004-spec-web-board-kanban-backlog-sprint-planning-burndown-and-browse.md | grep -E '^(HTTP|Content-Type|Content-Security-Policy|X-Content-Type-Options)'`. Expect `HTTP/1.1 200 OK`, `Content-Security-Policy: sandbox`, `Content-Type: text/markdown; charset=utf-8` and `X-Content-Type-Options: nosniff`.
 11. Everything else under `/files/`: `for p in .diskette/config.yml go.mod docs/dev/in-progress/DEV-0004; do curl -s -o /dev/null -w "$p %{http_code}\n" http://127.0.0.1:7700/files/$p; done; curl -s --path-as-is -w ' %{http_code}\n' http://127.0.0.1:7700/files/docs/dev/../../go.mod`. Expect `.diskette/config.yml 404`, `go.mod 404`, `docs/dev/in-progress/DEV-0004 404`, then `{"error":{"code":"not_found","message":"no file docs/dev/../../go.mod"}}` and ` 404` (`--path-as-is` keeps curl from cleaning the path itself).
-12. Live updates from the CLI, which refreshes the shared index itself: `curl -sN --max-time 4 http://127.0.0.1:7700/api/events > /tmp/serve-manual/events.txt & sleep 1; C=$($D new 'Live' | cut -f1); sleep 1; $D comment $C 'hello' > /dev/null; wait $!; cat /tmp/serve-manual/events.txt; $D show $C --json | jq -r .hash`. Expect `retry: 2000`, `data: {"kind":"added","code":"DEV-0018","hash":"<H>"}` and `data: {"kind":"updated","code":"DEV-0018","hash":"<H>"}`, each followed by a blank line, then `<H>` again: the three hashes are equal. `DEV-0018` is the next code at the time of writing; `$C` holds whichever code `new` printed.
-13. Stop it with the signal Ctrl+C sends: `kill -INT $PID; wait $PID; echo "exit $?"`. Expect `exit 0`.
+12. Live updates from the CLI, which refreshes the shared index itself: `curl -sN --max-time 4 http://127.0.0.1:7700/api/events > /tmp/serve-manual/events.txt & sleep 1; C=$($D new 'Live' | cut -f1); sleep 1; $D comment $C 'hello' > /dev/null; wait $!; cat /tmp/serve-manual/events.txt; $D show $C --json | jq -r .hash`. Expect `retry: 2000`, `data: {"kind":"added","code":"DEV-0019","hash":"<H>"}` and `data: {"kind":"updated","code":"DEV-0019","hash":"<H>"}`, each followed by a blank line, then `<H>` again: the three hashes are equal. `DEV-0019` is the next code at the time of writing; `$C` holds whichever code `new` printed.
+13. Stop it with the signal Ctrl+C sends while a stream is still open: `curl -sN http://127.0.0.1:7700/api/events > /dev/null & S=$!; sleep 1; kill -INT $PID; wait $PID; echo "exit $?"; kill $S`. Expect `exit 0` at once, well inside the one-second grace.
 14. Cleanup: `cd /storage/development/lioneil/diskette && rm -rf /tmp/serve-manual`.
 
 ## Phase 2: The board in the browser
