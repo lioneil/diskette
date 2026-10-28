@@ -265,3 +265,36 @@ func TestLinksRoundTripInKindOrder(t *testing.T) {
 		t.Errorf("empty links kept:\n%s", data)
 	}
 }
+
+func TestSetLinksEditsTheExistingMappingInPlace(t *testing.T) {
+	input := "---\ntitle: A\nlinks:\n  # waiting on the vendor fix\n  blocks: ABC-0001   # hand-written\n  causes: [ABC-0003]\n---\n"
+	d, err := Parse([]byte(input))
+	if err != nil {
+		t.Fatal(err)
+	}
+	links := d.GetLinks()
+	if !slices.Equal(links["blocks"], []string{"ABC-0001"}) {
+		t.Fatalf("read %v", links)
+	}
+	links["relates"] = []string{"ABC-0003"}
+	d.SetLinks(links)
+	data, err := d.Bytes()
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, want := range []string{"# waiting on the vendor fix", "# hand-written", "blocks: ABC-0001", "causes: [ABC-0003]", "relates: [ABC-0003]"} {
+		if !strings.Contains(string(data), want) {
+			t.Errorf("want %q in:\n%s", want, data)
+		}
+	}
+	if strings.Index(string(data), "blocks:") > strings.Index(string(data), "relates:") || strings.Index(string(data), "relates:") > strings.Index(string(data), "causes:") {
+		t.Errorf("kinds out of place:\n%s", data)
+	}
+
+	links["blocks"] = []string{"ABC-0001", "ABC-0002"}
+	d.SetLinks(links)
+	data, _ = d.Bytes()
+	if !strings.Contains(string(data), "blocks: [ABC-0001, ABC-0002]") || !strings.Contains(string(data), "# hand-written") {
+		t.Errorf("scalar not widened:\n%s", data)
+	}
+}

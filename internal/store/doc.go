@@ -254,7 +254,8 @@ func (d *Doc) Bytes() ([]byte, error) {
 // LinkKinds are the kinds of link a ticket holds, in the order they are written.
 var LinkKinds = []string{"blocks", "relates", "duplicates"}
 
-// GetLinks returns the links field as kind to codes, for the kinds in LinkKinds only.
+// GetLinks returns the links field as kind to codes, for the kinds in LinkKinds only. A kind written as a single
+// code instead of a list is read as a list of one.
 func (d *Doc) GetLinks() map[string][]string {
 	out := map[string][]string{}
 	i := d.find("links")
@@ -263,44 +264,127 @@ func (d *Doc) GetLinks() map[string][]string {
 	}
 	m := d.fields.Content[i+1]
 	for j := 0; j+1 < len(m.Content); j += 2 {
-		kind, codes := m.Content[j].Value, m.Content[j+1]
-		if !slices.Contains(LinkKinds, kind) || codes.Kind != yaml.SequenceNode {
+		kind := m.Content[j].Value
+		if !slices.Contains(LinkKinds, kind) {
 			continue
 		}
-		for _, item := range codes.Content {
+		out[kind] = linkCodes(m.Content[j+1])
+		if len(out[kind]) == 0 {
+			delete(out, kind)
+		}
+	}
+	return out
+}
+
+// linkCodes lists the codes in a link kind's value, a sequence of codes or a single code.
+func linkCodes(n *yaml.Node) []string {
+	var out []string
+	switch n.Kind {
+	case yaml.ScalarNode:
+		if n.Value != "" && n.Tag != "!!null" {
+			out = append(out, n.Value)
+		}
+	case yaml.SequenceNode:
+		for _, item := range n.Content {
 			if item.Kind == yaml.ScalarNode && item.Value != "" {
-				out[kind] = append(out[kind], item.Value)
+				out = append(out, item.Value)
 			}
 		}
 	}
 	return out
 }
 
-// SetLinks writes the links field as a flow map in LinkKinds order, leaving out kinds with no codes and keeping
-// any other kinds already in the file after them. With nothing left, the field is removed.
+// SetLinks writes the links field. An existing mapping is edited in place, so its comments, its style and any
+// other kinds in it stay: a known kind keeps its key and value nodes and gets the new codes, a kind with no codes
+// is removed, and a missing kind is added before the first kind that comes after it in LinkKinds, or after the
+// last known kind. With no mapping yet, a flow mapping is written in LinkKinds order. With nothing left, the
+// field is removed.
 func (d *Doc) SetLinks(links map[string][]string) {
-	m := &yaml.Node{Kind: yaml.MappingNode, Style: yaml.FlowStyle}
-	for _, kind := range LinkKinds {
-		if len(links[kind]) == 0 {
-			continue
-		}
-		seq := &yaml.Node{Kind: yaml.SequenceNode, Style: yaml.FlowStyle}
-		for _, code := range links[kind] {
-			seq.Content = append(seq.Content, &yaml.Node{Kind: yaml.ScalarNode, Tag: "!!str", Value: code})
-		}
-		m.Content = append(m.Content, &yaml.Node{Kind: yaml.ScalarNode, Value: kind}, seq)
-	}
-	if i := d.find("links"); i >= 0 && d.fields.Content[i+1].Kind == yaml.MappingNode {
-		old := d.fields.Content[i+1]
-		for j := 0; j+1 < len(old.Content); j += 2 {
-			if !slices.Contains(LinkKinds, old.Content[j].Value) {
-				m.Content = append(m.Content, old.Content[j], old.Content[j+1])
+	i := d.find("links")
+	if i < 0 || d.fields.Content[i+1].Kind != yaml.MappingNode {
+		m := &yaml.Node{Kind: yaml.MappingNode, Style: yaml.FlowStyle}
+		for _, kind := range LinkKinds {
+			if len(links[kind]) > 0 {
+				m.Content = append(m.Content, &yaml.Node{Kind: yaml.ScalarNode, Value: kind}, linkSequence(links[kind], nil))
 			}
 		}
+		if len(m.Content) == 0 {
+			d.Delete("links")
+			return
+		}
+		d.put("links", m)
+		return
+	}
+	m := d.fields.Content[i+1]
+	kept := m.Content[:0:0]
+	present := map[string]bool{}
+	for j := 0; j+1 < len(m.Content); j += 2 {
+		key, value := m.Content[j], m.Content[j+1]
+		if slices.Contains(LinkKinds, key.Value) {
+			codes := links[key.Value]
+			if len(codes) == 0 || len(linkCodes(value)) == 0 {
+				continue
+			}
+			present[key.Value] = true
+			value = editedLinks(value, codes)
+		}
+		kept = append(kept, key, value)
+	}
+	m.Content = kept
+	for k, kind := range LinkKinds {
+		if present[kind] || len(links[kind]) == 0 {
+			continue
+		}
+		at, last := len(m.Content), -1
+		for j := 0; j+1 < len(m.Content); j += 2 {
+			if n := slices.Index(LinkKinds, m.Content[j].Value); n > k {
+				at = j
+				break
+			} else if n >= 0 {
+				last = j
+			}
+		}
+		if at == len(m.Content) && last >= 0 {
+			at = last + 2
+		}
+		pair := []*yaml.Node{{Kind: yaml.ScalarNode, Value: kind}, linkSequence(links[kind], nil)}
+		m.Content = slices.Insert(m.Content, at, pair...)
 	}
 	if len(m.Content) == 0 {
 		d.Delete("links")
-		return
 	}
-	d.put("links", m)
+}
+
+// editedLinks returns the value of a link kind holding codes. A value that already holds exactly those codes is
+// returned as it is; a sequence keeps its node, style and item nodes, and a single code becomes a flow sequence
+// that keeps the comments.
+func editedLinks(value *yaml.Node, codes []string) *yaml.Node {
+	if slices.Equal(linkCodes(value), codes) {
+		return value
+	}
+	if value.Kind == yaml.SequenceNode {
+		old := value.Content
+		value.Content = nil
+		for _, code := range codes {
+			item := &yaml.Node{Kind: yaml.ScalarNode, Tag: "!!str", Value: code}
+			if at := slices.IndexFunc(old, func(n *yaml.Node) bool { return n.Value == code }); at >= 0 {
+				item = old[at]
+			}
+			value.Content = append(value.Content, item)
+		}
+		return value
+	}
+	return linkSequence(codes, value)
+}
+
+// linkSequence is a flow sequence of codes. It takes the comments of replaced, when there is one.
+func linkSequence(codes []string, replaced *yaml.Node) *yaml.Node {
+	seq := &yaml.Node{Kind: yaml.SequenceNode, Style: yaml.FlowStyle}
+	if replaced != nil {
+		seq.HeadComment, seq.LineComment, seq.FootComment = replaced.HeadComment, replaced.LineComment, replaced.FootComment
+	}
+	for _, code := range codes {
+		seq.Content = append(seq.Content, &yaml.Node{Kind: yaml.ScalarNode, Tag: "!!str", Value: code})
+	}
+	return seq
 }
