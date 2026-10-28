@@ -1,0 +1,101 @@
+package mdlink
+
+import (
+	"os"
+	"path/filepath"
+	"slices"
+	"strings"
+	"testing"
+)
+
+func targets(text string) []string {
+	var out []string
+	for _, l := range Find(text) {
+		out = append(out, l.Target)
+	}
+	return out
+}
+
+func TestFindSkipsCodeAndReadsEveryForm(t *testing.T) {
+	text := "See [spec](spec.md#goal \"Title\") and ![shot](<a b.png>).\n" +
+		"Inline `[no](code.md)` stays.\n" +
+		"```go\n[no](fenced.md)\n```\n" +
+		"  ~~~\n  [no](indented.md)\n  ~~~\n" +
+		"[web](https://example.com) [top](/abs.md) [here](#anchor) [paren](a(1).md)\n"
+	want := []string{"spec.md#goal", "a b.png", "https://example.com", "/abs.md", "#anchor", "a(1).md"}
+	if got := targets(text); !slices.Equal(got, want) {
+		t.Errorf("got %q", got)
+	}
+}
+
+func TestRewriteFollowsMovesBothWays(t *testing.T) {
+	root := filepath.FromSlash("/p/docs/dev")
+	moves := Moves{filepath.Join(root, "backlog", "ABC-0001"): filepath.Join(root, "done", "ABC-0001")}
+
+	// a file that stayed, linking into the moved folder, with an anchor
+	stayed := "[a](../ABC-0001/ABC-0001-ticket-a.md#notes) [web](https://x.y/z.md) [abs](/etc/x.md)\n```\n[a](../ABC-0001/ABC-0001-ticket-a.md)\n```\n"
+	dir := filepath.Join(root, "backlog", "ABC-0002")
+	got, changed := Rewrite(stayed, dir, dir, moves.Map)
+	want := "[a](../../done/ABC-0001/ABC-0001-ticket-a.md#notes) [web](https://x.y/z.md) [abs](/etc/x.md)\n```\n[a](../ABC-0001/ABC-0001-ticket-a.md)\n```\n"
+	if !changed || got != want {
+		t.Errorf("stayed:\n%s", got)
+	}
+
+	// a file that moved, linking out to a file that stayed and to a sibling that moved with it
+	moved := "[b](../ABC-0002/ABC-0002-ticket-b.md) [spec](ABC-0001-spec-a.md)\n"
+	got, _ = Rewrite(moved, filepath.Join(root, "backlog", "ABC-0001"), filepath.Join(root, "done", "ABC-0001"), moves.Map)
+	if got != "[b](../../backlog/ABC-0002/ABC-0002-ticket-b.md) [spec](ABC-0001-spec-a.md)\n" {
+		t.Errorf("moved:\n%s", got)
+	}
+
+	if _, changed := Rewrite("[c](../ABC-0003/x.md)\n", dir, dir, moves.Map); changed {
+		t.Error("a link outside the moves changed")
+	}
+}
+
+func TestMovesMapFilesInsideAMovedFolder(t *testing.T) {
+	m := Moves{filepath.FromSlash("/a/old"): filepath.FromSlash("/a/new"), filepath.FromSlash("/a/old/x.md"): filepath.FromSlash("/a/new/y.md")}
+	for from, want := range map[string]string{"/a/old/z.md": "/a/new/z.md", "/a/old/x.md": "/a/new/y.md", "/a/old": "/a/new"} {
+		if got, ok := m.Map(filepath.FromSlash(from)); !ok || got != filepath.FromSlash(want) {
+			t.Errorf("%s: %q %v", from, got, ok)
+		}
+	}
+	if _, ok := m.Map(filepath.FromSlash("/a/older/z.md")); ok {
+		t.Error("a sibling folder with the same prefix was mapped")
+	}
+}
+
+func TestSourcesAndRewriteFilesFollowAMove(t *testing.T) {
+	root := t.TempDir()
+	write := func(rel, text string) string {
+		path := filepath.Join(root, filepath.FromSlash(rel))
+		if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(path, []byte(text), 0o644); err != nil {
+			t.Fatal(err)
+		}
+		return path
+	}
+	moved := write("done/ABC-0001/ABC-0001-ticket-a.md", "[b](../ABC-0002/ABC-0002-ticket-b.md)\n")
+	other := write("backlog/ABC-0002/ABC-0002-ticket-b.md", "[a](../ABC-0001/ABC-0001-ticket-a.md)\n")
+	unrelated := write("backlog/ABC-0003/ABC-0003-ticket-c.md", "[b](../ABC-0002/ABC-0002-ticket-b.md)\n")
+	files, err := Files(root, filepath.Join(root, "missing"))
+	if err != nil || len(files) != 3 {
+		t.Fatalf("files %v %v", files, err)
+	}
+	moves := Moves{filepath.Join(root, "backlog", "ABC-0001"): filepath.Join(root, "done", "ABC-0001")}
+	sources, err := Sources(files, moves.From())
+	if err != nil || !slices.Equal(sources, []string{other}) {
+		t.Fatalf("sources %v %v, not %s", sources, err, unrelated)
+	}
+	written, failed := RewriteFiles(append(sources, moved, moved), moves, nil)
+	if len(written) != 2 || len(failed) != 0 {
+		t.Fatalf("written %v failed %v", written, failed)
+	}
+	for path, want := range map[string]string{moved: "../../backlog/ABC-0002/ABC-0002-ticket-b.md", other: "../../done/ABC-0001/ABC-0001-ticket-a.md"} {
+		if data, _ := os.ReadFile(path); !strings.Contains(string(data), "("+want+")") {
+			t.Errorf("%s:\n%s", path, data)
+		}
+	}
+}
