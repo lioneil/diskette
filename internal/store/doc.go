@@ -11,13 +11,16 @@ import (
 	"strings"
 
 	"go.yaml.in/yaml/v3"
+
+	"github.com/lioneil/diskette/internal/fail"
 )
 
 // Doc is a markdown file with YAML frontmatter.
 type Doc struct {
 	Hash    string // sha256 of the bytes the doc was read from; empty for a new doc
 	Body    string // everything after the closing ---, as written
-	Lenient bool   // the frontmatter was not valid YAML and was read line by line
+	Lenient bool   // the frontmatter was not valid YAML as written
+	partial bool   // some frontmatter lines could not be read, so rewriting the file would drop them
 	fields  *yaml.Node
 }
 
@@ -32,8 +35,9 @@ func HashBytes(data []byte) string {
 	return hex.EncodeToString(sum[:])
 }
 
-// Parse reads a doc from a file's bytes. Frontmatter that is not valid YAML is read line by line,
-// taking everything after a key's first colon as its value, so titles such as "Fix: the parser" still read.
+// Parse reads a doc from a file's bytes. Frontmatter that is not valid YAML is first repaired by quoting
+// values that contain a colon, such as the title "Fix: the parser". If that still fails it is read line
+// by line, and a doc with lines that could not be read refuses to be written back.
 func Parse(data []byte) (*Doc, error) {
 	text := strings.ReplaceAll(string(data), "\r\n", "\n")
 	rest, ok := strings.CutPrefix(text, "---\n")
@@ -59,24 +63,64 @@ func Parse(data []byte) (*Doc, error) {
 
 	d := NewDoc(body)
 	d.Hash = HashBytes(data)
-	var root yaml.Node
-	err := yaml.Unmarshal([]byte(front), &root)
-	switch {
-	case err == nil && root.Kind == 0:
-		return d, nil
-	case err == nil && len(root.Content) == 1 && root.Content[0].Kind == yaml.MappingNode:
-		d.fields = root.Content[0]
+	if fields, ok := decodeFields(front); ok {
+		d.fields = fields
 		return d, nil
 	}
 	d.Lenient = true
+	if repaired := quoteColonValues(front); repaired != front {
+		if fields, ok := decodeFields(repaired); ok {
+			d.fields = fields
+			return d, nil
+		}
+	}
 	for _, line := range strings.Split(front, "\n") {
+		trimmed := strings.TrimSpace(line)
+		if trimmed == "" || strings.HasPrefix(trimmed, "#") {
+			continue
+		}
 		key, value, ok := strings.Cut(line, ":")
 		key, value = strings.TrimSpace(key), strings.TrimSpace(value)
-		if ok && key != "" && value != "" && !strings.HasPrefix(key, "#") {
+		if ok && key != "" && value != "" && line[0] != ' ' && line[0] != '\t' {
 			d.put(key, &yaml.Node{Kind: yaml.ScalarNode, Value: value})
+		} else {
+			d.partial = true
 		}
 	}
 	return d, nil
+}
+
+// decodeFields parses frontmatter text as a YAML mapping. Empty text is an empty mapping.
+func decodeFields(front string) (*yaml.Node, bool) {
+	var root yaml.Node
+	if err := yaml.Unmarshal([]byte(front), &root); err != nil {
+		return nil, false
+	}
+	switch {
+	case root.Kind == 0:
+		return &yaml.Node{Kind: yaml.MappingNode}, true
+	case len(root.Content) == 1 && root.Content[0].Kind == yaml.MappingNode:
+		return root.Content[0], true
+	}
+	return nil, false
+}
+
+// quoteColonValues single-quotes the value of each top-level "key: value" line whose unquoted value
+// contains ": ", the usual reason a hand-written title is not valid YAML.
+func quoteColonValues(front string) string {
+	lines := strings.Split(front, "\n")
+	for i, line := range lines {
+		if line == "" || line[0] == ' ' || line[0] == '\t' || line[0] == '#' || line[0] == '-' {
+			continue
+		}
+		key, value, ok := strings.Cut(line, ": ")
+		value = strings.TrimSpace(value)
+		if !ok || value == "" || strings.ContainsAny(value[:1], `'"[{`) || !strings.Contains(value, ": ") {
+			continue
+		}
+		lines[i] = key + ": '" + strings.ReplaceAll(value, "'", "''") + "'"
+	}
+	return strings.Join(lines, "\n")
 }
 
 func (d *Doc) find(key string) int {
@@ -182,6 +226,9 @@ func (d *Doc) put(key string, value *yaml.Node) {
 
 // Bytes renders the file: the frontmatter between --- lines, then the body.
 func (d *Doc) Bytes() ([]byte, error) {
+	if d.partial {
+		return nil, fail.New(fail.Validation, "the frontmatter is not valid YAML and could not be read in full, so it was not rewritten", "fix the frontmatter by hand, for example by quoting values that contain a colon")
+	}
 	var buf bytes.Buffer
 	buf.WriteString("---\n")
 	if len(d.fields.Content) > 0 {

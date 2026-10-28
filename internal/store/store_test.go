@@ -120,3 +120,50 @@ func TestLoadTicketAndAPI(t *testing.T) {
 		t.Errorf("got %+v", a)
 	}
 }
+
+func TestRepairKeepsBlockListsAndNestedMaps(t *testing.T) {
+	input := "---\ntitle: Fix: the parser\nlabels:\n  - perf\n  - cache\nlinks:\n  blocks: [ABC-0002]\n  related:\n    - ABC-0003\n# kept comment\nsize: M\n---\n\nBody.\n"
+	d, err := Parse([]byte(input))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !d.Lenient || d.Get("title") != "Fix: the parser" {
+		t.Fatalf("lenient=%v title=%q", d.Lenient, d.Get("title"))
+	}
+	d.Set("priority", "Low")
+	out, err := d.Bytes()
+	if err != nil {
+		t.Fatalf("Bytes: %v", err)
+	}
+	text := string(out)
+	for _, want := range []string{"title: 'Fix: the parser'\n", "# kept comment\n", "priority: Low\n"} {
+		if !strings.Contains(text, want) {
+			t.Errorf("missing %q in:\n%s", want, text)
+		}
+	}
+	var check struct {
+		Labels []string            `yaml:"labels"`
+		Links  map[string][]string `yaml:"links"`
+	}
+	front := strings.Split(text, "---\n")[1]
+	if err := yaml.Unmarshal([]byte(front), &check); err != nil {
+		t.Fatalf("frontmatter does not parse: %v\n%s", err, text)
+	}
+	if len(check.Labels) != 2 || check.Labels[0] != "perf" || len(check.Links["blocks"]) != 1 || len(check.Links["related"]) != 1 {
+		t.Errorf("labels or links lost:\n%s", text)
+	}
+}
+
+func TestPartiallyReadFrontmatterReadsButRefusesToWrite(t *testing.T) {
+	input := "---\ntitle: Fix: the parser\nnotes: [unclosed\n  - item\npriority: High\n---\n\nBody.\n"
+	d, err := Parse([]byte(input))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if d.Get("title") != "Fix: the parser" || d.Get("priority") != "High" {
+		t.Errorf("title=%q priority=%q", d.Get("title"), d.Get("priority"))
+	}
+	if _, err := d.Bytes(); err == nil || fail.As(err).Kind != fail.Validation {
+		t.Fatalf("Bytes: %v", err)
+	}
+}
