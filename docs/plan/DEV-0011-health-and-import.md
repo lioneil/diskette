@@ -1105,7 +1105,7 @@ and in `internal/cli/root.go` append `a.reindexCmd()` to the `root.AddCommand(..
 - Consumes: `(*Service).mutate(fn func() error) error`, `(*Service).mint() (string, error)` (takes the next number from `.diskette/sequence`, skipping codes in the index, and writes it back), `(*Service).Get(code string) (api.Ticket, error)`, `(*Service).rel(path string) string`, `(*Service).abs(rel string) string`, `(*Service).rewriteLinks(moves mdlink.Moves)`, `(*config.Config).LinkRoots() []string`, `store.TicketFolders(ticketsDir string, columns []string) ([]string, error)`, `store.TicketFiles(ticketsDir string, columns []string) ([]string, error)`, `store.DocKind(code, name string) (string, bool)`, `store.DocFileName(code, kind, slug string) string`, `store.Rename(from, to string) error`, `store.Write(path string, data []byte, expectedHash string) (string, error)`, `store.HashBytes(data []byte) string`, `mdlink.Files(roots ...string) ([]string, error)`, `type mdlink.Moves map[string]string`, the test helpers `setup`, `read` and `writeFile(t *testing.T, s *Service, rel, text string)` in `internal/domain/domain_test.go`.
 - Produces: `domain.Renumbered{Old string; Ticket api.Ticket; Left, Mentions []string}`, `(*Service).Renumber(ref string) (Renumbered, error)` (ref is a code or an absolute ticket file path), and, for the caller that already holds the lock, `(*Service).renumber(path string) (Renumbered, error)`, whose result carries only `Ticket.Code`.
 
-- [ ] **Step 1: Write the failing tests.** Append to `internal/domain/domain_test.go`:
+- [x] **Step 1: Write the failing tests.** Append to `internal/domain/domain_test.go`:
 
 ```go
 func TestRenumberAFolderOfItsOwn(t *testing.T) {
@@ -1180,8 +1180,8 @@ func TestRenumberOneOfTwoTicketsInAFolder(t *testing.T) {
 }
 ```
 
-- [ ] **Step 2: Run them, watch them fail.** `go test ./internal/domain/ -run TestRenumber` fails to compile: `s.Renumber undefined`.
-- [ ] **Step 3: Write the renumber.** Create `internal/domain/renumber.go`:
+- [x] **Step 2: Run them, watch them fail.** `go test ./internal/domain/ -run TestRenumber` fails to compile: `s.Renumber undefined`.
+- [x] **Step 3: Write the renumber.** Create `internal/domain/renumber.go`:
 
 ```go
 package domain
@@ -1396,8 +1396,8 @@ func (s *Service) mentions(code string, skip ...string) ([]string, error) {
 
 Two choices this code makes: a ticket with its folder to itself has every file named after the old code renamed, comments included, while a ticket sharing its folder takes only its ticket file and the documents with its own subject, leaving the rest listed in `Left` (the other ticket's ticket file is not listed). `freeCode` keeps minting while a column already has a folder of that code, since the index does not know a folder that holds no ticket file.
 
-- [ ] **Step 4: Run them, watch them pass.** `go test ./internal/domain/` → `ok`.
-- [ ] **Step 5: Commit.** `test -z "$(gofmt -l .)" && go vet ./...` prints nothing and exits 0; then `git add internal && git -c user.name="John Lioneil Dionisio" -c user.email="john.dionisio1@gmail.com" commit -m "feat(domain): renumber a ticket and rewrite the links to it"`.
+- [x] **Step 4: Run them, watch them pass.** `go test ./internal/domain/` → `ok`.
+- [x] **Step 5: Commit.** `test -z "$(gofmt -l .)" && go vet ./...` prints nothing and exits 0; then `git add internal && git -c user.name="John Lioneil Dionisio" -c user.email="john.dionisio1@gmail.com" commit -m "feat(domain): renumber a ticket and rewrite the links to it"`.
 
 ### Task 6: The renumber command
 
@@ -1410,7 +1410,7 @@ Two choices this code makes: a ticket with its folder to itself has every file n
 - Consumes: `(*Service).Renumber(ref string) (Renumbered, error)` with `Renumbered{Old string; Ticket api.Ticket; Left, Mentions []string}`, `(*app).with(fn func(*domain.Service) error) error`, `(*app).printJSON(v any) error`, `args(n int, usage string) cobra.PositionalArgs`; the built `diskette` binary through testscript (`cmd/diskette/main_test.go` registers it, and `TestScripts` runs every file in `cmd/diskette/testdata`).
 - Produces: `(*app).renumberCmd() *cobra.Command`. Output: `renumbered <OLD> to <NEW>`, then one `left in the old folder: <path>` line per file left behind, then one `still mentions <OLD>: <path>` line per file; `--json` prints the ticket.
 
-- [ ] **Step 1: Write the script.** Create `cmd/diskette/testdata/renumber.txtar`:
+- [x] **Step 1: Write the script.** Create `cmd/diskette/testdata/renumber.txtar`:
 
 ```
 # reindex asks first, so without a terminal it needs --force
@@ -1486,8 +1486,8 @@ priority: Low
 ---
 ```
 
-- [ ] **Step 2: Run it, watch it fail.** `go test ./cmd/diskette/ -run TestScripts/renumber` → FAIL at `diskette renumber ABC-0002` with `unknown command "renumber"`.
-- [ ] **Step 3: Add the command.** Create `internal/cli/renumber.go`:
+- [x] **Step 2: Run it, watch it fail.** `go test ./cmd/diskette/ -run TestScripts/renumber` → FAIL at `diskette renumber ABC-0002` with `unknown command "renumber"`.
+- [x] **Step 3: Add the command.** Create `internal/cli/renumber.go`:
 
 ```go
 package cli
@@ -1541,14 +1541,14 @@ func (a *app) renumberCmd() *cobra.Command {
 
 and in `internal/cli/root.go` append `a.renumberCmd()` to the `root.AddCommand(...)` call, after `a.reindexCmd()`.
 
-- [ ] **Step 4: Run it, watch it pass.** `go test ./cmd/diskette/ -run TestScripts/renumber` → `ok`.
-- [ ] **Step 5: Commit.** `test -z "$(gofmt -l .)" && go vet ./... && go test ./internal/... ./cmd/...` → every package `ok`; then `git add internal cmd && git -c user.name="John Lioneil Dionisio" -c user.email="john.dionisio1@gmail.com" commit -m "feat(cli): add renumber"`.
+- [x] **Step 4: Run it, watch it pass.** `go test ./cmd/diskette/ -run TestScripts/renumber` → `ok`.
+- [x] **Step 5: Commit.** `test -z "$(gofmt -l .)" && go vet ./... && go test ./internal/... ./cmd/...` → every package `ok`; then `git add internal cmd && git -c user.name="John Lioneil Dionisio" -c user.email="john.dionisio1@gmail.com" commit -m "feat(cli): add renumber"`.
 
 ### Testing
 
-- [ ] **Unit** · `internal/index/index_test.go`: `TestResetEmptiesTheIndexUntilTheNextRefresh`. `internal/domain/domain_test.go`: `TestReindexRebuildsFromTheFiles`, `TestRenumberAFolderOfItsOwn`, `TestRenumberOneOfTwoTicketsInAFolder`. `internal/cli/reindex_test.go`: `TestReindexNeedsForceWithoutATerminal`.
-- [ ] **Feature** · `cmd/diskette/testdata/renumber.txtar`: `reindex` refuses without a terminal and rebuilds with `--force`; two linked tickets keep both links through a `move` and a `renumber`; `renumber` lists the file whose `links:` still names the old code; a shared code is refused with the path hint and renumbered by path.
-- [ ] **Verification** · Spec VP-3 and VP-4. Tick only after Verified when holds (use the verification skill).
+- [x] **Unit** · `internal/index/index_test.go`: `TestResetEmptiesTheIndexUntilTheNextRefresh`. `internal/domain/domain_test.go`: `TestReindexRebuildsFromTheFiles`, `TestRenumberAFolderOfItsOwn`, `TestRenumberOneOfTwoTicketsInAFolder`. `internal/cli/reindex_test.go`: `TestReindexNeedsForceWithoutATerminal`.
+- [x] **Feature** · `cmd/diskette/testdata/renumber.txtar`: `reindex` refuses without a terminal and rebuilds with `--force`; two linked tickets keep both links through a `move` and a `renumber`; `renumber` lists the file whose `links:` still names the old code; a shared code is refused with the path hint and renumbered by path.
+- [x] **Verification** · Spec VP-3 and VP-4. Tick only after Verified when holds (use the verification skill).
 
 ##### Manual *(covers VP-3, VP-4)*
 
