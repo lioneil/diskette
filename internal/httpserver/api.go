@@ -1,0 +1,53 @@
+package httpserver
+
+import (
+	"net/http"
+	"strings"
+
+	"github.com/lioneil/diskette/internal/api"
+	"github.com/lioneil/diskette/internal/fail"
+	"github.com/lioneil/diskette/internal/index"
+)
+
+// meta describes the project, its columns and team, and me, which is null when whoami would fail.
+func (s *Server) meta(w http.ResponseWriter, r *http.Request) {
+	s.read(w, func() (any, error) {
+		cfg := s.svc.Config()
+		columns := make([]api.Column, len(cfg.Workflow.Columns))
+		for i, name := range cfg.Workflow.Columns {
+			columns[i] = api.Column{Name: name, Resolved: cfg.IsResolved(name), Hidden: cfg.IsHidden(name)}
+		}
+		m := api.Meta{Name: cfg.Project.Name, Key: cfg.Project.Key, Dir: cfg.Dir, Columns: columns, Team: s.svc.Team()}
+		if me, err := s.svc.Me(); err == nil {
+			m.Me = &me
+		}
+		return m, nil
+	})
+}
+
+// tickets lists the tickets matching the q query without their bodies, as diskette list --json does. all=1 takes in
+// the hidden columns.
+func (s *Server) tickets(w http.ResponseWriter, r *http.Request) {
+	q, err := index.ParseQuery(strings.Fields(r.URL.Query().Get("q")), r.URL.Query().Get("all") == "1")
+	if err != nil {
+		writeError(w, err)
+		return
+	}
+	s.read(w, func() (any, error) { return s.svc.Tickets(q) })
+}
+
+// ticket returns one ticket with its links, documents and comments, as diskette show --json does.
+func (s *Server) ticket(w http.ResponseWriter, r *http.Request) {
+	code := r.PathValue("code")
+	s.read(w, func() (any, error) { return s.svc.Show(code) })
+}
+
+// sprints lists the sprints, as diskette sprint list --json does.
+func (s *Server) sprints(w http.ResponseWriter, r *http.Request) {
+	s.read(w, func() (any, error) { return s.svc.Sprints() })
+}
+
+// noRoute answers an /api/ path no route takes.
+func (s *Server) noRoute(w http.ResponseWriter, r *http.Request) {
+	writeError(w, fail.New(fail.NotFound, "no route "+r.Method+" "+r.URL.Path, ""))
+}

@@ -2,12 +2,10 @@ package cli
 
 import (
 	"bytes"
-	"slices"
 	"strings"
 	"testing"
 
 	"github.com/lioneil/diskette/internal/api"
-	"github.com/lioneil/diskette/internal/fail"
 )
 
 func TestTableIsBorderlessAndAligned(t *testing.T) {
@@ -24,18 +22,5 @@ func TestTableIsBorderlessAndAligned(t *testing.T) {
 		"ABC-0002  3  todo" + strings.Repeat(" ", 15) + "Ship it\n"
 	if out.String() != want {
 		t.Errorf("got:\n%q\nwant:\n%q", out.String(), want)
-	}
-}
-
-func TestParseQuery(t *testing.T) {
-	q, err := parseQuery([]string{"status=todo", "label=perf", "label=parser", "cache", "config"}, false)
-	if err != nil {
-		t.Fatal(err)
-	}
-	if !slices.Equal(q.Columns, []string{"todo"}) || !slices.Equal(q.Labels, []string{"perf", "parser"}) || q.Text != "cache config" {
-		t.Errorf("got %+v", q)
-	}
-	if _, err := parseQuery([]string{"staus=todo"}, false); fail.As(err).Hint != "did you mean status?" {
-		t.Errorf("unknown key: %v", err)
 	}
 }

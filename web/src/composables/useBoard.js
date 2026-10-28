@@ -1,0 +1,24 @@
+import { computed, ref } from 'vue'
+import { getTickets } from '../api.js'
+import { useMeta } from './useMeta.js'
+
+const tickets = ref([])
+const error = ref(null)
+
+const { meta, loadMeta } = useMeta()
+const columns = computed(() => meta.value?.columns ?? [])
+
+// load({ fresh: true }) fetches the project's details again as well.
+async function load(options) {
+  error.value = null
+  try {
+    const [, list] = await Promise.all([loadMeta(options?.fresh === true), getTickets()])
+    tickets.value = list
+  } catch (e) {
+    error.value = e
+  }
+}
+
+export function useBoard() {
+  return { columns, tickets, error, load }
+}

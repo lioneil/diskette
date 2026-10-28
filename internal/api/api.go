@@ -22,6 +22,11 @@ type Ticket struct {
 	Path     string   `json:"path"`
 	Hash     string   `json:"hash"`
 	Body     string   `json:"body,omitempty"`
+
+	// CommentCount and DocCount are the lengths of the comments and docs a show of the ticket lists. Listings and
+	// show fill them; the index does not.
+	CommentCount int `json:"comment_count,omitempty"`
+	DocCount     int `json:"doc_count,omitempty"`
 }
 
 type Error struct {
@@ -120,4 +125,29 @@ type Problem struct {
 	Paths   []string `json:"paths"`
 	Message string   `json:"message"`
 	Fixed   bool     `json:"fixed"`
+}
+
+// Column is one workflow column as the web board shows it.
+type Column struct {
+	Name     string `json:"name"`
+	Resolved bool   `json:"resolved"`
+	Hidden   bool   `json:"hidden"`
+}
+
+// Meta describes the project to the web board. Dir is the project folder's absolute path, which the board
+// joins to a ticket's path to copy it. Me is null when this clone has no handle.
+type Meta struct {
+	Name    string   `json:"name"`
+	Key     string   `json:"key"`
+	Dir     string   `json:"dir"`
+	Columns []Column `json:"columns"`
+	Team    []Member `json:"team"`
+	Me      *Me      `json:"me"`
+}
+
+// Event is one live update: Kind is added, updated, removed or moved, and Hash is empty for removed.
+type Event struct {
+	Kind string `json:"kind"`
+	Code string `json:"code"`
+	Hash string `json:"hash"`
 }

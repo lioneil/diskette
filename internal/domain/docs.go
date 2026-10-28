@@ -73,6 +73,12 @@ func (s *Service) Docs(code string) ([]api.DocFile, error) {
 	if err != nil {
 		return nil, err
 	}
+	return s.docsOf(t)
+}
+
+// docsOf lists the documents of the indexed ticket t, as Docs does.
+func (s *Service) docsOf(t api.Ticket) ([]api.DocFile, error) {
+	code := t.Code
 	dir := filepath.Dir(s.abs(t.Path))
 	out := []api.DocFile{}
 	add := func(dir, only string) error {
@@ -120,5 +126,6 @@ func (s *Service) Show(code string) (api.Detail, error) {
 	if err != nil {
 		return api.Detail{}, err
 	}
+	t.DocCount, t.CommentCount = len(docs), len(comments)
 	return api.Detail{Ticket: t, Links: links, Docs: docs, Comments: comments}, nil
 }
