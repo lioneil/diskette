@@ -35,7 +35,11 @@ function normalise(path) {
 }
 
 export function resolveLink(href, fromPath, root) {
-  if (href.startsWith('#')) return { anchor: decodeURIComponent(href.slice(1)) }
+  if (href.startsWith('#')) {
+    let fragment = href.slice(1)
+    try { fragment = decodeURIComponent(fragment) } catch { /* keep the raw text */ }
+    return { anchor: fragment }
+  }
   if (/^[a-z][a-z0-9+.-]*:/i.test(href) || href.startsWith('//')) return { external: href }
 
   const hash = href.indexOf('#')
