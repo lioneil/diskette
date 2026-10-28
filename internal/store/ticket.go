@@ -138,6 +138,22 @@ func Slug(title string) string {
 	return s
 }
 
+// CodePattern matches a ticket code: KEY-<digits>, or a legacy KEY-<date>-<time> code with an optional letter after
+// the time, as in ABC-20260703-024622a.
+const CodePattern = `[A-Z][A-Z0-9]*-(?:[0-9]{8}-[0-9]{6}[a-z]?|[0-9]+)`
+
+var docName = regexp.MustCompile(`^(` + CodePattern + `)-([a-z][a-z0-9]*)-(.+)\.md$`)
+
+// SplitDocName cuts a file name of the form <code>-<kind>-<subject>.md into its parts, and reports false for any
+// other name.
+func SplitDocName(name string) (code, kind, subject string, ok bool) {
+	m := docName.FindStringSubmatch(name)
+	if m == nil {
+		return "", "", "", false
+	}
+	return m[1], m[2], m[3], true
+}
+
 // CodeLess orders codes by number, so ABC-10000 sorts after ABC-9999.
 func CodeLess(a, b string) bool {
 	na, nb := codeNumber(a), codeNumber(b)
