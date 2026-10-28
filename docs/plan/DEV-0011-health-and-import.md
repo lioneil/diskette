@@ -2750,7 +2750,7 @@ What `Run` does, in order: the tracker folder is `.agent-kit.md`'s `tracker_dir`
 
 Two choices this code makes beyond the letter of the spec. Redirects: the tracker left links to a ticket's file name under a column the ticket has since left, so each ticket's file name under every other column maps to its new path, and those links resolve after the import. Quoting: the tracker reads every frontmatter value as a plain string, so `readTicket` single-quotes a value YAML would read as something else (such as `title: [Branding] Add icon support to tracker`) before parsing, and the ticket stays writable.
 
-- [ ] **Step 1: Write the failing tests.** Create `internal/importer/importer_test.go`:
+- [x] **Step 1: Write the failing tests.** Create `internal/importer/importer_test.go`:
 
 ```go
 package importer
@@ -2897,8 +2897,8 @@ func TestImportRefusesBeforeWritingAnything(t *testing.T) {
 }
 ```
 
-- [ ] **Step 2: Run them, watch them fail.** `go test ./internal/importer/` fails to compile: `undefined: Run`.
-- [ ] **Step 3: Write the importer.** Create `internal/importer/importer.go`:
+- [x] **Step 2: Run them, watch them fail.** `go test ./internal/importer/` fails to compile: `undefined: Run`.
+- [x] **Step 3: Write the importer.** Create `internal/importer/importer.go`:
 
 ```go
 // Package importer turns agent-kit's tracker layout into a Diskette project in place: flat ticket files under
@@ -3413,8 +3413,8 @@ func cleanUp(files, folders []string) error {
 }
 ```
 
-- [ ] **Step 4: Run them, watch them pass.** `go test ./internal/importer/` → `ok`.
-- [ ] **Step 5: Commit.** `test -z "$(gofmt -l .)" && go vet ./...` prints nothing and exits 0; then `git add internal && git -c user.name="John Lioneil Dionisio" -c user.email="john.dionisio1@gmail.com" commit -m "feat(importer): import a tracker layout in place"`.
+- [x] **Step 4: Run them, watch them pass.** `go test ./internal/importer/` → `ok`.
+- [x] **Step 5: Commit.** `test -z "$(gofmt -l .)" && go vet ./...` prints nothing and exits 0; then `git add internal && git -c user.name="John Lioneil Dionisio" -c user.email="john.dionisio1@gmail.com" commit -m "feat(importer): import a tracker layout in place"`.
 
 ### Task 14: The import command
 
@@ -3427,7 +3427,7 @@ func cleanUp(files, folders []string) error {
 - Consumes: `importer.Run(dir string) (importer.Result, error)` with `Result{Root string; Tickets int; Left []string; Problems []api.Problem}`, `(*app).writeProblems(problems []api.Problem) error`, the field `app.exit int`, `count(n int, noun string) string`, `(*app).printJSON(v any) error`, `args(n int, usage string) cobra.PositionalArgs`; the built `diskette` binary through testscript.
 - Produces: `(*app).importCmd() *cobra.Command`. Output: `imported <N> tickets into <root>`, then one `left in place: <path>` line per leftover, then the problem lines or `no problems`; exit 1 when the scan finds a problem; `--json` prints the `Result`.
 
-- [ ] **Step 1: Write the script.** Create `cmd/diskette/testdata/import.txtar` (it holds a fenced block, so the fence around it here is four backticks):
+- [x] **Step 1: Write the script.** Create `cmd/diskette/testdata/import.txtar` (it holds a fenced block, so the fence around it here is four backticks):
 
 ````
 # a tracker layout, committed, imports in place with every link still working
@@ -3572,8 +3572,8 @@ From the [spec](../specs/ABC-0003-ship-the-importer.md).
 [cache](../dev/backlog/ABC-0001-cache-the-config.md)
 ````
 
-- [ ] **Step 2: Run it, watch it fail.** `go test ./cmd/diskette/ -run TestScripts/import` → FAIL at `diskette import` with `unknown command "import"`.
-- [ ] **Step 3: Add the command.** Create `internal/cli/import.go`:
+- [x] **Step 2: Run it, watch it fail.** `go test ./cmd/diskette/ -run TestScripts/import` → FAIL at `diskette import` with `unknown command "import"`.
+- [x] **Step 3: Add the command.** Create `internal/cli/import.go`:
 
 ```go
 package cli
@@ -3620,14 +3620,14 @@ func (a *app) importCmd() *cobra.Command {
 
 and in `internal/cli/root.go` append `a.importCmd()` to the `root.AddCommand(...)` call, after `a.checkCmd()`.
 
-- [ ] **Step 4: Run it, watch it pass.** `go test ./cmd/diskette/ -run TestScripts/import` → `ok`.
-- [ ] **Step 5: Commit.** `test -z "$(gofmt -l .)" && go vet ./... && go test ./internal/... ./cmd/...` → every package `ok`; then `git add internal cmd && git -c user.name="John Lioneil Dionisio" -c user.email="john.dionisio1@gmail.com" commit -m "feat(cli): add import"`.
+- [x] **Step 4: Run it, watch it pass.** `go test ./cmd/diskette/ -run TestScripts/import` → `ok`.
+- [x] **Step 5: Commit.** `test -z "$(gofmt -l .)" && go vet ./... && go test ./internal/... ./cmd/...` → every package `ok`; then `git add internal cmd && git -c user.name="John Lioneil Dionisio" -c user.email="john.dionisio1@gmail.com" commit -m "feat(cli): add import"`.
 
 ### Testing
 
-- [ ] **Unit** · `internal/config/config_test.go`: `TestInitAtPutsTheTicketsUnderTheRoot`. `internal/importer/importer_test.go`: `TestImportMovesTicketsDocsAndLinks` (paths, kept keys, git dates, a legacy code with a letter, a stale column link, a link and an image to deleted tracker files turned into their text, the clean up, the sequence), `TestImportRefusesBeforeWritingAnything` (no frontmatter, then two prefixes; `.diskette/` is never written).
-- [ ] **Feature** · `cmd/diskette/testdata/import.txtar`: a committed tracker tree with a ticket in every column, two legacy codes, a spec, a plan, a review, an artifact and cross links imports with `no problems`; `list --all --json` keeps every code in its column; `check` exits 0; a second `import` is refused.
-- [ ] **Verification** · Spec VP-1. Tick only after Verified when holds (use the verification skill). The tracker keeps artifacts out of git, so the artifact one agent-kit ticket links to is missing from its tree; VP-1's preconditions include an artifact, and the Manual puts it back before the import.
+- [x] **Unit** · `internal/config/config_test.go`: `TestInitAtPutsTheTicketsUnderTheRoot`. `internal/importer/importer_test.go`: `TestImportMovesTicketsDocsAndLinks` (paths, kept keys, git dates, a legacy code with a letter, a stale column link, a link and an image to deleted tracker files turned into their text, the clean up, the sequence), `TestImportRefusesBeforeWritingAnything` (no frontmatter, then two prefixes; `.diskette/` is never written).
+- [x] **Feature** · `cmd/diskette/testdata/import.txtar`: a committed tracker tree with a ticket in every column, two legacy codes, a spec, a plan, a review, an artifact and cross links imports with `no problems`; `list --all --json` keeps every code in its column; `check` exits 0; a second `import` is refused.
+- [x] **Verification** · Spec VP-1. Tick only after Verified when holds (use the verification skill). The tracker keeps artifacts out of git, so the artifact one agent-kit ticket links to is missing from its tree; VP-1's preconditions include an artifact, and the Manual puts it back before the import.
 
 ##### Manual *(covers VP-1)*
 
@@ -3682,16 +3682,16 @@ The whole branch passes the checks the `ci` workflow runs, before the last phase
 **Interfaces:**
 - Consumes: the checks in `.github/workflows/ci.yml`: `test -z "$(gofmt -l .)"`, `go vet ./...`, `go test ./...`, `go build -o dist/ ./cmd/diskette`.
 
-- [ ] **Step 1: Format and vet.** `cd /home/user/diskette && test -z "$(gofmt -l .)" && go vet ./... && echo clean`. Expect `clean`.
-- [ ] **Step 2: Test without the cache.** `go test -count=1 ./...`. Expect every package `ok` and `internal/api` with `[no test files]`.
-- [ ] **Step 3: Build.** `go build -o /tmp/diskette-suite/ ./cmd/diskette && /tmp/diskette-suite/diskette --help | grep -E '^  (check|doctor|import|reindex|renumber) '`. Expect five lines, one per new command. Then `rm -rf /tmp/diskette-suite`.
-- [ ] **Step 4: Fix and commit only when a step failed.** Use the debugging skill on the failure, fix the code, rerun Steps 1 to 3, and commit with a subject naming the fix, such as `git add internal cmd && git -c user.name="John Lioneil Dionisio" -c user.email="john.dionisio1@gmail.com" commit -m "fix(health): <what was wrong>"`. With all three steps green, there is nothing to commit.
+- [x] **Step 1: Format and vet.** `cd /home/user/diskette && test -z "$(gofmt -l .)" && go vet ./... && echo clean`. Expect `clean`.
+- [x] **Step 2: Test without the cache.** `go test -count=1 ./...`. Expect every package `ok` and `internal/api` with `[no test files]`.
+- [x] **Step 3: Build.** `go build -o /tmp/diskette-suite/ ./cmd/diskette && /tmp/diskette-suite/diskette --help | grep -E '^  (check|doctor|import|reindex|renumber) '`. Expect five lines, one per new command. Then `rm -rf /tmp/diskette-suite`.
+- [x] **Step 4: Fix and commit only when a step failed.** Use the debugging skill on the failure, fix the code, rerun Steps 1 to 3, and commit with a subject naming the fix, such as `git add internal cmd && git -c user.name="John Lioneil Dionisio" -c user.email="john.dionisio1@gmail.com" commit -m "fix(health): <what was wrong>"`. With all three steps green, there is nothing to commit.
 
 ### Testing
 
-- [ ] **Unit** · N/A: this phase adds no code; Steps 1 to 3 run every unit test in the repo.
-- [ ] **Feature** · N/A: Step 2 runs every testscript in `cmd/diskette/testdata`.
-- [ ] **Verification** · Spec VP-6. Tick only after Verified when holds (use the verification skill).
+- [x] **Unit** · N/A: this phase adds no code; Steps 1 to 3 run every unit test in the repo.
+- [x] **Feature** · N/A: Step 2 runs every testscript in `cmd/diskette/testdata`.
+- [x] **Verification** · Spec VP-6. Tick only after Verified when holds (use the verification skill).
 
 ##### Manual *(covers VP-6)*
 
