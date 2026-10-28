@@ -146,7 +146,7 @@ onBeforeUnmount(() => document.removeEventListener('keydown', onEscape, true))
       <div class="dialog-head">
         <span class="field-text">
           <Icon name="search" />
-          <span v-if="commandMode" class="dk-mode">Commands</span>
+          <span v-if="commandMode" class="dk-mode" role="img" aria-label="Commands" title="Commands"><Icon name="square-terminal" /></span>
           <input
             ref="input"
             v-model="query"
