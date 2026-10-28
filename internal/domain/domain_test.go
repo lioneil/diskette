@@ -967,6 +967,35 @@ func TestRenumberAFolderOfItsOwn(t *testing.T) {
 	}
 }
 
+func TestRenumberKeepsLinksToFilesLeftBehind(t *testing.T) {
+	s := setup(t)
+	a, _ := s.Create(NewTicket{Title: "A"})
+	writeFile(t, s, "docs/dev/backlog/ABC-0001/ABC-0001-ticket-other.md", "---\ntitle: Other\n---\n")
+	writeFile(t, s, "docs/dev/backlog/ABC-0001/ABC-0001-spec-other.md", "Spec for ABC-0001.\n\n[t](ABC-0001-ticket-a.md)\n\n[c](comments/ABC-0001-comment-x.md)\n\n[o](ABC-0001-ticket-other.md)\n")
+	writeFile(t, s, "docs/dev/backlog/ABC-0001/comments/ABC-0001-comment-x.md", "---\nauthor: ada\n---\n")
+
+	if _, err := s.Renumber(s.abs("docs/dev/backlog/ABC-0001/ABC-0001-ticket-other.md")); err != nil {
+		t.Fatal(err)
+	}
+	specPath := "docs/dev/backlog/ABC-0002/ABC-0002-spec-other.md"
+	spec := read(t, s, specPath)
+	if !strings.HasPrefix(spec, "Spec for ABC-0002.") {
+		t.Errorf("plain text not renumbered:\n%s", spec)
+	}
+	for _, link := range []string{"[t](../ABC-0001/ABC-0001-ticket-a.md)", "[c](../ABC-0001/comments/ABC-0001-comment-x.md)", "[o](ABC-0002-ticket-other.md)"} {
+		if !strings.Contains(spec, link) {
+			t.Errorf("want %s in:\n%s", link, spec)
+		}
+		target := link[strings.Index(link, "(")+1 : len(link)-1]
+		if _, err := os.Stat(filepath.Join(filepath.Dir(s.abs(specPath)), target)); err != nil {
+			t.Errorf("%s does not resolve: %v", link, err)
+		}
+	}
+	if _, err := os.Stat(s.abs(a.Path)); err != nil {
+		t.Errorf("the other ticket moved: %v", err)
+	}
+}
+
 func TestRenumberOneOfTwoTicketsInAFolder(t *testing.T) {
 	s := setup(t)
 	a, _ := s.Create(NewTicket{Title: "A"})

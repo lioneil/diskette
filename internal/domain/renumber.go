@@ -160,7 +160,8 @@ func (s *Service) split(path, target string, moves mdlink.Moves, out *Renumbered
 	})
 }
 
-// replaceCode replaces the old code with the new one in every Markdown file under dir.
+// replaceCode replaces the old code with the new one in every Markdown file under dir, except inside link targets,
+// which the link rewrite maps through the moves.
 func replaceCode(dir, old, code string) error {
 	pattern := regexp.MustCompile(`\b` + regexp.QuoteMeta(old) + `\b`)
 	return filepath.WalkDir(dir, func(p string, d fs.DirEntry, err error) error {
@@ -171,10 +172,19 @@ func replaceCode(dir, old, code string) error {
 		if err != nil {
 			return err
 		}
-		if !pattern.Match(data) {
+		text := string(data)
+		var out strings.Builder
+		last := 0
+		for _, l := range mdlink.Find(text) {
+			out.WriteString(pattern.ReplaceAllString(text[last:l.Start], code))
+			out.WriteString(text[l.Start:l.End])
+			last = l.End
+		}
+		out.WriteString(pattern.ReplaceAllString(text[last:], code))
+		if out.String() == text {
 			return nil
 		}
-		_, err = store.Write(p, pattern.ReplaceAll(data, []byte(code)), store.HashBytes(data))
+		_, err = store.Write(p, []byte(out.String()), store.HashBytes(data))
 		return err
 	})
 }
