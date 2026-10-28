@@ -1,0 +1,51 @@
+exec git init -q
+exec git config user.email ada@example.com
+diskette init --key ABC
+diskette new 'Cache the config' --priority High --assignee ada --label perf
+diskette new 'Fix the parser' --type bug --label parser
+diskette new 'Ship the release' --type task
+diskette move ABC-0003 done
+diskette new 'Old idea'
+diskette delete ABC-0004
+
+# the table: header, rows in column order, archived hidden
+diskette list
+stdout '^ID +P +STATUS +ASSIGNEE +TITLE$'
+stdout '^ABC-0001 +2 +backlog +ada +Cache the config$'
+stdout '^ABC-0003 +3 +done +Ship the release$'
+! stdout 'ABC-0004'
+
+# keys AND across each other and OR within one key
+diskette list type=bug
+stdout 'ABC-0002'
+! stdout 'ABC-0001'
+diskette list label=perf label=parser
+stdout 'ABC-0001'
+stdout 'ABC-0002'
+diskette list assignee=ada priority=High
+stdout 'ABC-0001'
+! stdout 'ABC-0002'
+diskette list status=done
+stdout 'ABC-0003'
+! stdout 'ABC-0001'
+
+# free text matches words by prefix
+diskette list pars
+stdout 'ABC-0002'
+! stdout 'ABC-0001'
+
+# hidden columns show with --all or when named
+diskette list --all
+stdout 'ABC-0004'
+diskette list status=archived
+stdout 'ABC-0004'
+
+# JSON leaves out the body
+diskette list --json type=bug
+stdout '"code":"ABC-0002"'
+! stdout '"body"'
+
+# an unknown key suggests the nearest one
+! diskette list staus=done
+stderr 'unknown query key staus'
+stderr 'did you mean status'

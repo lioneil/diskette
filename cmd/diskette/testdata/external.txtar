@@ -1,0 +1,33 @@
+diskette init --key ABC
+diskette new 'Cache the config'
+diskette new 'Fix the parser'
+diskette new 'Ship it'
+diskette list
+stdout 'Cache the config'
+
+# an editor rewrites one ticket, someone adds a folder by hand and deletes another
+cp edited.md docs/dev/backlog/ABC-0001/ABC-0001-ticket-cache-the-config.md
+mkdir docs/dev/todo/ABC-0009
+cp added.md docs/dev/todo/ABC-0009/ABC-0009-ticket-added-by-hand.md
+rm docs/dev/backlog/ABC-0003
+
+diskette list
+stdout 'Cache the resolved config'
+stdout '^ABC-0009 +3 +todo +Added by hand$'
+! stdout 'ABC-0003'
+diskette show ABC-0001
+stdout 'title +Cache the resolved config'
+
+-- edited.md --
+---
+title: Cache the resolved config
+type: feature
+priority: Medium
+---
+
+Edited in a text editor.
+-- added.md --
+---
+title: Added by hand
+type: task
+---
