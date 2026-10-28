@@ -2881,7 +2881,7 @@ func (a *app) findCmd() *cobra.Command {
 - Produces: `domain.Edit{Title, Type, Priority, Assignee, Due, Parent, Body *string; Points *int; Labels *[]string; ExpectedHash string}`, `(*Service).Update(code string, e domain.Edit) (api.Ticket, error)`.
 - Produces: `diskette edit CODE [--title] [--type] [--priority] [--assignee] [--points] [--due] [--parent] [--label L]... [--body TEXT|-] [--body-file F] [--expected-hash H]`.
 
-- [ ] **Step 1: Write the failing tests.** Append to `internal/domain/domain_test.go`:
+- [x] **Step 1: Write the failing tests.** Append to `internal/domain/domain_test.go`:
 
 ```go
 func TestUpdateSetsOnlyTheGivenFieldsAndKeepsUnknownOnes(t *testing.T) {
@@ -2965,8 +2965,8 @@ size: M
 The old tracker wrote this title unquoted.
 ```
 
-- [ ] **Step 2: Run them, watch them fail:** `go test ./internal/domain/ ./cmd/diskette/` FAILS: domain with `undefined: Edit`, the script with `unknown command "edit"`.
-- [ ] **Step 3: Write `internal/domain/update.go`**
+- [x] **Step 2: Run them, watch them fail:** `go test ./internal/domain/ ./cmd/diskette/` FAILS: domain with `undefined: Edit`, the script with `unknown command "edit"`.
+- [x] **Step 3: Write `internal/domain/update.go`**
 
 ```go
 package domain
@@ -3076,7 +3076,7 @@ func (s *Service) Update(code string, e Edit) (api.Ticket, error) {
 }
 ```
 
-- [ ] **Step 4: Write `internal/cli/edit.go`** and add `a.editCmd()` to `root.AddCommand` in `internal/cli/root.go`.
+- [x] **Step 4: Write `internal/cli/edit.go`** and add `a.editCmd()` to `root.AddCommand` in `internal/cli/root.go`.
 
 ```go
 package cli
@@ -3168,8 +3168,8 @@ func (a *app) editCmd() *cobra.Command {
 }
 ```
 
-- [ ] **Step 5: Run them, watch them pass:** `go test ./internal/domain/ ./cmd/diskette/` PASSES. If the lenient rewrite quotes the title with double quotes, the YAML is still valid: change the `grep` in `edit.txtar` to `'^title: "Fix: the parser"$'`.
-- [ ] **Step 6: Commit:** `gofmt -l . && go vet ./... && go test ./... && git add -A && git commit -m "feat: edit ticket fields and bodies with hash checks"`.
+- [x] **Step 5: Run them, watch them pass:** `go test ./internal/domain/ ./cmd/diskette/` PASSES. If the lenient rewrite quotes the title with double quotes, the YAML is still valid: change the `grep` in `edit.txtar` to `'^title: "Fix: the parser"$'`.
+- [x] **Step 6: Commit:** `gofmt -l . && go vet ./... && go test ./... && git add -A && git commit -m "feat: edit ticket fields and bodies with hash checks"`.
 
 ### Task 9: Move and delete
 
