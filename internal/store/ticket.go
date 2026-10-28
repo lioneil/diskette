@@ -1,6 +1,9 @@
 package store
 
 import (
+	"errors"
+	"io/fs"
+	"os"
 	"path/filepath"
 	"regexp"
 	"strconv"
@@ -57,6 +60,62 @@ func (t *Ticket) API(projectDir string) api.Ticket {
 }
 
 func FileName(code, slug string) string { return code + "-ticket-" + slug + ".md" }
+
+// TicketFolders lists the folders in each column under ticketsDir, as <column>/<code>, in column order and then name
+// order. It reads the folders instead of globbing so a project path with glob characters still works, and it follows
+// a symlinked folder.
+func TicketFolders(ticketsDir string, columns []string) ([]string, error) {
+	var out []string
+	for _, column := range columns {
+		columnDir := filepath.Join(ticketsDir, column)
+		entries, err := os.ReadDir(columnDir)
+		if errors.Is(err, fs.ErrNotExist) {
+			continue
+		}
+		if err != nil {
+			return nil, err
+		}
+		for _, e := range entries {
+			if isFolder(columnDir, e) {
+				out = append(out, filepath.Join(columnDir, e.Name()))
+			}
+		}
+	}
+	return out, nil
+}
+
+// TicketFiles lists the ticket files in the column folders under ticketsDir, as <column>/<code>/<code>-ticket-*.md.
+func TicketFiles(ticketsDir string, columns []string) ([]string, error) {
+	folders, err := TicketFolders(ticketsDir, columns)
+	if err != nil {
+		return nil, err
+	}
+	var out []string
+	for _, folder := range folders {
+		files, err := os.ReadDir(folder)
+		if errors.Is(err, fs.ErrNotExist) {
+			continue
+		}
+		if err != nil {
+			return nil, err
+		}
+		for _, file := range files {
+			if ok, _ := filepath.Match(filepath.Base(folder)+"-ticket-*.md", file.Name()); ok {
+				out = append(out, filepath.Join(folder, file.Name()))
+			}
+		}
+	}
+	return out, nil
+}
+
+// isFolder reports whether a directory entry is a folder, following a symlink to its target.
+func isFolder(dir string, entry os.DirEntry) bool {
+	if entry.Type()&fs.ModeSymlink == 0 {
+		return entry.IsDir()
+	}
+	info, err := os.Stat(filepath.Join(dir, entry.Name()))
+	return err == nil && info.IsDir()
+}
 
 var nonSlug = regexp.MustCompile(`[^a-z0-9]+`)
 

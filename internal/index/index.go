@@ -5,7 +5,6 @@ import (
 	"database/sql"
 	"errors"
 	"fmt"
-	"io/fs"
 	"os"
 	"path/filepath"
 	"slices"
@@ -205,40 +204,6 @@ func (ix *Index) Refresh() (Changes, error) {
 	return ix.refresh()
 }
 
-// ticketFiles lists the ticket files of every column folder, as <column>/<code>/<code>-ticket-*.md.
-// It walks the folders instead of globbing so a project path with glob characters still works.
-func (ix *Index) ticketFiles() ([]string, error) {
-	var paths []string
-	for _, column := range ix.cfg.Workflow.Columns {
-		columnDir := filepath.Join(ix.cfg.TicketsDir(), column)
-		folders, err := os.ReadDir(columnDir)
-		if errors.Is(err, fs.ErrNotExist) {
-			continue
-		}
-		if err != nil {
-			return nil, err
-		}
-		for _, folder := range folders {
-			if !isFolder(columnDir, folder) {
-				continue
-			}
-			files, err := os.ReadDir(filepath.Join(columnDir, folder.Name()))
-			if errors.Is(err, fs.ErrNotExist) {
-				continue
-			}
-			if err != nil {
-				return nil, err
-			}
-			for _, file := range files {
-				if ok, _ := filepath.Match(folder.Name()+"-ticket-*.md", file.Name()); ok {
-					paths = append(paths, filepath.Join(columnDir, folder.Name(), file.Name()))
-				}
-			}
-		}
-	}
-	return paths, nil
-}
-
 func (ix *Index) refresh() (Changes, error) {
 	var ch Changes
 	// The transaction is immediate, so it holds the write lock from here. The folders are listed only
@@ -249,7 +214,7 @@ func (ix *Index) refresh() (Changes, error) {
 	}
 	defer tx.Rollback()
 	found := map[string]fileState{}
-	paths, err := ix.ticketFiles()
+	paths, err := store.TicketFiles(ix.cfg.TicketsDir(), ix.cfg.Workflow.Columns)
 	if err != nil {
 		return ch, err
 	}
@@ -375,6 +340,21 @@ func remove(tx *sql.Tx, code string) error {
 		}
 	}
 	return nil
+}
+
+// Reset empties the index tables, so the next refresh reads every ticket file again.
+func (ix *Index) Reset() error {
+	tx, err := ix.db.Begin()
+	if err != nil {
+		return err
+	}
+	defer tx.Rollback()
+	for _, table := range []string{"tickets", "labels", "links", "tickets_fts"} {
+		if _, err := tx.Exec(`DELETE FROM ` + table); err != nil {
+			return err
+		}
+	}
+	return tx.Commit()
 }
 
 // Get returns the indexed ticket with code, and false when there is none.
@@ -526,15 +506,6 @@ func (ix *Index) query(text string, args ...any) ([]api.Ticket, error) {
 		}
 	}
 	return out, nil
-}
-
-// isFolder reports whether a directory entry is a folder, following a symlink to its target.
-func isFolder(dir string, entry os.DirEntry) bool {
-	if entry.Type()&fs.ModeSymlink == 0 {
-		return entry.IsDir()
-	}
-	info, err := os.Stat(filepath.Join(dir, entry.Name()))
-	return err == nil && info.IsDir()
 }
 
 var inverse = map[string]string{"blocks": "blocked-by", "relates": "relates", "duplicates": "duplicated-by"}

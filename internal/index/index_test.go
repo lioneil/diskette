@@ -397,3 +397,24 @@ func TestListFiltersBySprint(t *testing.T) {
 		t.Errorf("%+v", got)
 	}
 }
+
+func TestResetEmptiesTheIndexUntilTheNextRefresh(t *testing.T) {
+	cfg, ix := setup(t)
+	write(t, cfg, "backlog", "ABC-0001", "title: Cache the config\nlabels: [perf]\n", "Body.")
+	if _, err := ix.Refresh(); err != nil {
+		t.Fatal(err)
+	}
+	if err := ix.Reset(); err != nil {
+		t.Fatal(err)
+	}
+	if tickets, err := ix.List(Query{All: true}); err != nil || len(tickets) != 0 {
+		t.Fatalf("after reset %v %v", tickets, err)
+	}
+	ch, err := ix.Refresh()
+	if err != nil || !slices.Equal(ch.Added, []string{"ABC-0001"}) {
+		t.Fatalf("refresh %+v %v", ch, err)
+	}
+	if tickets, err := ix.List(Query{Labels: []string{"perf"}, Text: "cache"}); err != nil || len(tickets) != 1 {
+		t.Errorf("rebuilt %v %v", tickets, err)
+	}
+}
