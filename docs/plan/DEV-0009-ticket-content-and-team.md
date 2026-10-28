@@ -1999,7 +1999,7 @@ func writeComments(w io.Writer, comments []api.Comment) {
 8. `/tmp/diskette show ABC-0001`: expect `blocks  ABC-0002 Fix the parser`, the spec row, and both comments with the reply indented. `/tmp/diskette show ABC-0002 --json`: expect `{"kind":"blocked-by","code":"ABC-0001","title":"Cache the config"}` in `links`.
 9. `/tmp/diskette whoami --json`: expect `"source":"git"`. `/tmp/diskette team add claude --agent`, then `grep '# who works here' .diskette/config.yml` still matches. `/tmp/diskette whoami claude && /tmp/diskette whoami --json`: expect `"source":"set"`. `/tmp/diskette new 'Agent ticket' && grep reporter docs/dev/backlog/ABC-0003/*.md`: expect `reporter: claude`.
 10. Each of these exits 2 (`echo $?`) with `not on the team` and `did you mean`: `/tmp/diskette new X --assignee adaa`, `/tmp/diskette whoami cluade`, `/tmp/diskette comment ABC-0001 'ping @cluade'`.
-11. `git add -A && git commit -qm content && /tmp/diskette doc ABC-0001 progress && git status --porcelain`: expect only ` M .gitignore`; `git check-ignore docs/dev/backlog/ABC-0001/ABC-0001-progress-cache-the-config.md` prints the path.
+11. `git add -A && git commit -qm content && /tmp/diskette doc ABC-0001 progress && git status --porcelain`: expect no output; `git check-ignore docs/dev/backlog/ABC-0001/ABC-0001-progress-cache-the-config.md` prints the path. `/tmp/diskette new 'Show a progress bar' && git status --porcelain`: expect the new ticket folder listed.
 12. Cleanup: `rm -rf /tmp/dk /tmp/diskette`.
 
 ## User Testing Guide
@@ -2020,7 +2020,7 @@ func writeComments(w io.Writer, comments []api.Comment) {
 6. `/tmp/diskette link ABC-0001 blocks ABC-0002` and `/tmp/diskette doc ABC-0001 spec`.
 7. `/tmp/diskette show ABC-0001`: expect the `blocks` row, the `spec` row, and a `Comments` section with your reply indented under the first comment. `/tmp/diskette show ABC-0002`: expect `blocked by  ABC-0001 Cache the config`.
 8. `/tmp/diskette comment ABC-0001 'ping @cluade'`: expect `error: cluade is not on the team` and `hint: did you mean claude?`, exit code 2.
-9. `git add -A && git commit -qm demo`, then `/tmp/diskette doc ABC-0001 progress` and `git status --porcelain`: expect only `.gitignore` changed; the progress file is ignored.
+9. `git add -A && git commit -qm demo`, then `/tmp/diskette doc ABC-0001 progress` and `git status --porcelain`: expect no output, since the progress file is ignored.
 
 ### Cleanup
 

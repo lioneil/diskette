@@ -38,7 +38,7 @@ Each clone maps its user to one team handle, "me".
 
 Every handle Diskette is given must be on the team: `assignee`, `reporter`, a comment's author, `whoami HANDLE`, and `@handle` mentions in a comment. An unknown handle exits 2 with `<handle> is not on the team` and the nearest handle as the hint, or `run diskette team list` when none is close.
 
-A mention is `@` followed by a handle, where the `@` starts the text or follows a character that is not a letter, digit, `.`, `_` or `@`, so email addresses are not mentions. Mentions inside inline code spans and fenced code blocks are ignored.
+A mention is `@` followed by a handle, where the `@` starts the text or follows a character that is not a letter, digit, `.`, `_` or `@`, so email addresses are not mentions. Mentions inside inline code spans and fenced code blocks (backtick or tilde fences, where an unclosed fence runs to the end of the text) are ignored.
 
 ### Comments
 
@@ -55,7 +55,7 @@ Editing and deleting comments come with the web board's comment actions (DEV-000
 
 `diskette link A KIND B` prints `<A> <KIND> <B>` and records that A blocks, relates to or duplicates B. `diskette unlink A KIND B` removes it. `KIND` is `blocks`, `relates` or `duplicates`; another word exits 2 with the nearest kind as the hint.
 
-- **On disk.** A link is written on A only, as `links: {blocks: [B], ...}` in A's frontmatter, kinds in the order blocks, relates, duplicates, codes in the order added. A kind with no codes is left out, and `links` is removed when every kind is empty. Writing a link stamps A's `updated`.
+- **On disk.** A link is written on A only, as `links: {blocks: [B], ...}` in A's frontmatter, kinds in the order blocks, relates, duplicates, codes in the order added. A kind with no codes is left out, and `links` is removed when every kind is empty. Writing a link stamps A's `updated`. The `links` field is edited in place, so comments inside it survive, and a kind written as a single code is read as a one-item list.
 - **Rules.** A and B must both exist, and A cannot link to itself. Adding a link that already exists changes nothing. `relates` goes both ways, so `link A relates B` changes nothing when B already relates to A, and `unlink A relates B` removes the link from whichever ticket holds it. Unlinking a link that does not exist exits 2 with `<A> does not block <B>` (or `relate to`, `duplicate`). Unlinking does not require B to exist, so a link to a deleted ticket can be removed.
 - **Index.** A `links(code, kind, target)` table holds every written link. The index schema version goes to 3, so existing indexes are rebuilt on the next open. Links whose target no longer exists are kept and shown; DEV-0011's `doctor` reports them.
 - **Inverses.** Reading a ticket's links returns its own links plus the inverse of every link naming it: `blocked-by` for `blocks`, `relates` for `relates`, `duplicated-by` for `duplicates`.
@@ -66,7 +66,7 @@ Editing and deleting comments come with the web board's comment actions (DEV-000
 
 - The file is `<CODE>-<KIND>-<slug>.md`, where the slug is the ticket file's slug, with the body `# <ticket title>` and a trailing newline. When a document of that kind already exists, its path is printed and nothing is written.
 - `KIND` must match `^[a-z][a-z0-9]*$` (no hyphen, so the file name splits back into code, kind and slug) and must not be `ticket` or `comment`.
-- When the kind is in `local_kinds`, Diskette first makes sure the project's `.gitignore` (beside `.diskette/`) has the line `/<root>/**/*-<KIND>-*.md`, creating the file or appending the line as needed. `init` does the same for each of its `local_kinds`.
+- When the kind is in `local_kinds`, Diskette first makes sure the project's `.gitignore` (beside `.diskette/`) has the lines `/<root>/**/<KEY>-[0-9][0-9][0-9][0-9]-<KIND>-*.md` and the same with five and six digits, creating the file or appending the lines as needed. Anchoring the kind to the code means a ticket, document or comment whose name only contains the word (a ticket titled "Show a progress bar") is never ignored. With `root: .` the prefix is `/`. `init` does the same for each of its `local_kinds`.
 
 ### show
 
@@ -77,7 +77,7 @@ Editing and deleting comments come with the web board's comment actions (DEV-000
 
 and after the body a `Comments` section with each comment as `<author>  <created>  <id>` followed by its text, replies indented two spaces under the comment they answer, in file name order.
 
-`show --json` adds three arrays to the ticket object: `links` (`{kind, code, title}`), `docs` (`{kind, path}`) and `comments` (`{id, author, created, reply_to, path, body}`). Docs and comments are read from the ticket folder on each call and are not indexed.
+`show --json` adds three arrays to the ticket object: `links` (`{kind, code, title}`, with `title` left out when the other ticket does not exist), `docs` (`{kind, path}`) and `comments` (`{id, author, created, reply_to, path, body}`, with `reply_to` only on a reply). A comment file that does not parse is listed with its raw text as the body and no author. Docs and comments are read from the ticket folder on each call and are not indexed.
 
 ### Domain and packages
 
@@ -125,8 +125,8 @@ Editing and deleting comments (DEV-0004), indexing and searching comments, `@men
 
 **VP-3: Local kinds stay out of git (AC 5)**
 - Preconditions: the same repo with everything committed.
-- Expectations: `doc A progress` writes the progress file and the `.gitignore` line.
-- Verified when: `git status --porcelain` lists only `.gitignore`, and `git check-ignore` matches the progress file.
+- Expectations: `doc A progress` writes the progress file, which the `.gitignore` lines leave out of git.
+- Verified when: `git status --porcelain` lists nothing, since `init` already wrote the lines for `progress`; `git check-ignore` matches the progress file; and a ticket titled "Show a progress bar" is not ignored.
 
 **VP-4: Cross-platform suite (AC 6)**
 - Preconditions: the branch pushed.
