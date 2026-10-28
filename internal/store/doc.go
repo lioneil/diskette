@@ -250,3 +250,57 @@ func (d *Doc) Bytes() ([]byte, error) {
 	buf.WriteString(d.Body)
 	return buf.Bytes(), nil
 }
+
+// LinkKinds are the kinds of link a ticket holds, in the order they are written.
+var LinkKinds = []string{"blocks", "relates", "duplicates"}
+
+// GetLinks returns the links field as kind to codes, for the kinds in LinkKinds only.
+func (d *Doc) GetLinks() map[string][]string {
+	out := map[string][]string{}
+	i := d.find("links")
+	if i < 0 || d.fields.Content[i+1].Kind != yaml.MappingNode {
+		return out
+	}
+	m := d.fields.Content[i+1]
+	for j := 0; j+1 < len(m.Content); j += 2 {
+		kind, codes := m.Content[j].Value, m.Content[j+1]
+		if !slices.Contains(LinkKinds, kind) || codes.Kind != yaml.SequenceNode {
+			continue
+		}
+		for _, item := range codes.Content {
+			if item.Kind == yaml.ScalarNode && item.Value != "" {
+				out[kind] = append(out[kind], item.Value)
+			}
+		}
+	}
+	return out
+}
+
+// SetLinks writes the links field as a flow map in LinkKinds order, leaving out kinds with no codes and keeping
+// any other kinds already in the file after them. With nothing left, the field is removed.
+func (d *Doc) SetLinks(links map[string][]string) {
+	m := &yaml.Node{Kind: yaml.MappingNode, Style: yaml.FlowStyle}
+	for _, kind := range LinkKinds {
+		if len(links[kind]) == 0 {
+			continue
+		}
+		seq := &yaml.Node{Kind: yaml.SequenceNode, Style: yaml.FlowStyle}
+		for _, code := range links[kind] {
+			seq.Content = append(seq.Content, &yaml.Node{Kind: yaml.ScalarNode, Tag: "!!str", Value: code})
+		}
+		m.Content = append(m.Content, &yaml.Node{Kind: yaml.ScalarNode, Value: kind}, seq)
+	}
+	if i := d.find("links"); i >= 0 && d.fields.Content[i+1].Kind == yaml.MappingNode {
+		old := d.fields.Content[i+1]
+		for j := 0; j+1 < len(old.Content); j += 2 {
+			if !slices.Contains(LinkKinds, old.Content[j].Value) {
+				m.Content = append(m.Content, old.Content[j], old.Content[j+1])
+			}
+		}
+	}
+	if len(m.Content) == 0 {
+		d.Delete("links")
+		return
+	}
+	d.put("links", m)
+}
