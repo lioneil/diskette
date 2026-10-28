@@ -34,6 +34,7 @@ func Execute(args []string, stdin io.Reader, stdout, stderr io.Writer) int {
 		SilenceErrors: true,
 		SilenceUsage:  true,
 	}
+	root.CompletionOptions.DisableDefaultCmd = true
 	root.PersistentFlags().BoolVar(&a.json, "json", false, "print JSON")
 	root.SetFlagErrorFunc(func(c *cobra.Command, err error) error {
 		return fail.New(fail.Validation, err.Error(), "run "+c.CommandPath()+" --help")
@@ -56,7 +57,7 @@ func Execute(args []string, stdin io.Reader, stdout, stderr io.Writer) int {
 func (a *app) report(err error) int {
 	f := fail.As(err)
 	if a.json {
-		_ = json.NewEncoder(a.stdout).Encode(api.ErrorEnvelope{Error: api.Error{Code: string(f.Kind), Message: f.Message, Hint: f.Hint}})
+		_ = a.encode(api.ErrorEnvelope{Error: api.Error{Code: string(f.Kind), Message: f.Message, Hint: f.Hint}})
 	} else {
 		fmt.Fprintln(a.stderr, "error: "+f.Message)
 		if f.Hint != "" {
@@ -67,8 +68,13 @@ func (a *app) report(err error) int {
 }
 
 // printJSON writes v as one line of JSON.
-func (a *app) printJSON(v any) error {
-	return json.NewEncoder(a.stdout).Encode(v)
+func (a *app) printJSON(v any) error { return a.encode(v) }
+
+// encode writes v as JSON without escaping <, > and &, so ticket bodies keep their markup readable.
+func (a *app) encode(v any) error {
+	enc := json.NewEncoder(a.stdout)
+	enc.SetEscapeHTML(false)
+	return enc.Encode(v)
 }
 
 // args checks the number of positional arguments and reports a mismatch as a validation error.

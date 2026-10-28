@@ -66,6 +66,16 @@ func TestWindowsLineEndings(t *testing.T) {
 	}
 }
 
+func TestLeadingByteOrderMark(t *testing.T) {
+	d, err := Parse([]byte("\ufeff---\ntitle: Cache the config\n---\n\nBody.\n"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if d.Get("title") != "Cache the config" || d.Body != "\nBody.\n" {
+		t.Errorf("title=%q body=%q", d.Get("title"), d.Body)
+	}
+}
+
 func TestWriteRefusesAStaleHash(t *testing.T) {
 	path := filepath.Join(t.TempDir(), "ABC-0001-ticket-x.md")
 	first, err := Write(path, []byte("one\n"), "")

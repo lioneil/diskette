@@ -71,7 +71,7 @@ func (s *Service) Update(code string, e Edit) (api.Ticket, error) {
 			d.SetInt("points", *e.Points)
 		}
 		if e.Labels != nil {
-			d.SetList("labels", *e.Labels)
+			d.SetList("labels", nonEmpty(*e.Labels))
 		}
 		if e.Body != nil {
 			d.Body = bodyText(*e.Body)
@@ -103,4 +103,15 @@ func bodyText(body string) string {
 		return ""
 	}
 	return "\n" + strings.TrimLeft(strings.TrimRight(body, "\n"), "\n") + "\n"
+}
+
+// nonEmpty returns values without the empty strings, which a blank --label would otherwise write as "".
+func nonEmpty(values []string) []string {
+	kept := make([]string, 0, len(values))
+	for _, v := range values {
+		if v != "" {
+			kept = append(kept, v)
+		}
+	}
+	return kept
 }

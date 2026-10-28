@@ -61,6 +61,27 @@ func TestValidateRejectsReservedColumns(t *testing.T) {
 	}
 }
 
+func TestValidateRejectsUnsafeColumnsAndRoots(t *testing.T) {
+	cases := map[string]func(*Config){
+		"column ../x":      func(c *Config) { c.Workflow.Columns = []string{"backlog", "../x", "archived"} },
+		"column Bad":       func(c *Config) { c.Workflow.Columns = []string{"backlog", "Bad", "archived"} },
+		"root /abs":        func(c *Config) { c.Root = "/abs" },
+		"root ../out":      func(c *Config) { c.Root = "../out" },
+		"root a/../../out": func(c *Config) { c.Root = "a/../../out" },
+	}
+	for name, mutate := range cases {
+		cfg := &Config{Project: Project{Key: "ABC"}, Root: "docs/dev", Workflow: Workflow{Columns: []string{"backlog", "archived"}}}
+		mutate(cfg)
+		if err := cfg.Validate(); err == nil || fail.As(err).Kind != fail.Validation {
+			t.Errorf("%s: got %v", name, err)
+		}
+	}
+	ok := &Config{Project: Project{Key: "ABC"}, Root: "docs/dev", Workflow: Workflow{Columns: []string{"backlog", "in-progress", "archived"}}}
+	if err := ok.Validate(); err != nil {
+		t.Errorf("valid config: %v", err)
+	}
+}
+
 func TestFindOutsideAProject(t *testing.T) {
 	if _, err := Find(t.TempDir()); err == nil || fail.As(err).Message != "not a diskette project (run diskette init)" {
 		t.Errorf("got %v", err)

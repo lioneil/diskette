@@ -25,6 +25,8 @@ stdout 'hash +[0-9a-f]{64}'
 diskette show ABC-0001 --json
 stdout '"code":"ABC-0001"'
 stdout '"assignee":"ada"'
+stdout '<!-- one-line summary'
+! stdout 'u003c'
 diskette find ABC-0001
 stdout '^backlog\tdocs/dev/backlog/ABC-0001/ABC-0001-ticket-cache-the-config.md$'
 ! diskette show ABC-0099

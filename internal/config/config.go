@@ -52,6 +52,7 @@ type Config struct {
 var (
 	keyPattern    = regexp.MustCompile(`^[A-Z][A-Z0-9]{1,9}$`)
 	handlePattern = regexp.MustCompile(`^[a-z0-9][a-z0-9-]*$`)
+	columnPattern = regexp.MustCompile(`^[a-z0-9][a-z0-9-]*$`)
 	nonHandle     = regexp.MustCompile(`[^a-z0-9-]+`)
 	reserved      = []string{"sprints", "releases"}
 )
@@ -121,10 +122,19 @@ func (c *Config) Validate() error {
 	if c.Root == "" {
 		return bad("root", "is empty")
 	}
+	if strings.HasPrefix(c.Root, "/") || strings.HasPrefix(c.Root, `\`) || filepath.IsAbs(c.Root) || filepath.VolumeName(c.Root) != "" {
+		return bad("root", "must be relative to the project folder")
+	}
+	if slices.Contains(strings.FieldsFunc(c.Root, func(r rune) bool { return r == '/' || r == '\\' }), "..") {
+		return bad("root", "must stay inside the project folder, so it cannot contain ..")
+	}
 	if len(c.Workflow.Columns) == 0 {
 		return bad("workflow.columns", "is empty")
 	}
 	for _, column := range c.Workflow.Columns {
+		if !columnPattern.MatchString(column) {
+			return bad("workflow.columns", column+" is not a valid column name")
+		}
 		if slices.Contains(reserved, column) {
 			return bad("workflow.columns", column+" is a reserved name")
 		}

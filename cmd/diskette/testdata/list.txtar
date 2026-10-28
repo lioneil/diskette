@@ -49,3 +49,8 @@ stdout '"code":"ABC-0002"'
 ! diskette list staus=done
 stderr 'unknown query key staus'
 stderr 'did you mean status'
+
+# an unknown column suggests the nearest one
+! diskette list status=dne
+stderr 'unknown column dne'
+stderr 'did you mean done'

@@ -28,6 +28,11 @@ func (a *app) listCmd() *cobra.Command {
 				return err
 			}
 			defer s.Close()
+			for _, column := range q.Columns {
+				if !s.Config().HasColumn(column) {
+					return fail.New(fail.Validation, "unknown column "+column, fail.Suggest(column, s.Config().Workflow.Columns))
+				}
+			}
 			tickets, err := s.List(q)
 			if err != nil {
 				return err

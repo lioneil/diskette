@@ -50,7 +50,7 @@ func (s *Service) Create(in NewTicket) (api.Ticket, error) {
 		d.Set("type", in.Type)
 		d.Set("priority", in.Priority)
 		d.Set("assignee", in.Assignee)
-		d.SetList("labels", in.Labels)
+		d.SetList("labels", nonEmpty(in.Labels))
 		if in.Points != nil {
 			d.SetInt("points", *in.Points)
 		}

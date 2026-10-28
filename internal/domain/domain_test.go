@@ -142,6 +142,29 @@ func TestUpdateSetsOnlyTheGivenFieldsAndKeepsUnknownOnes(t *testing.T) {
 	}
 }
 
+func TestEmptyLabelsAreDropped(t *testing.T) {
+	s := setup(t)
+	ticket, err := s.Create(NewTicket{Title: "Cache the config", Labels: []string{"", "perf"}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if file := read(t, s, ticket.Path); !strings.Contains(file, "labels: [perf]\n") {
+		t.Errorf("labels not filtered:\n%s", file)
+	}
+	bare, err := s.Create(NewTicket{Title: "No labels", Labels: []string{""}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if file := read(t, s, bare.Path); strings.Contains(file, "labels:") {
+		t.Errorf("empty label written:\n%s", file)
+	}
+	labels := []string{"", "cache", ""}
+	updated, err := s.Update(ticket.Code, Edit{Labels: &labels})
+	if err != nil || len(updated.Labels) != 1 || updated.Labels[0] != "cache" {
+		t.Errorf("update: %+v %v", updated.Labels, err)
+	}
+}
+
 func TestUpdateRefusesAStaleHash(t *testing.T) {
 	s := setup(t)
 	ticket, err := s.Create(NewTicket{Title: "Cache the config"})
@@ -248,6 +271,21 @@ func TestArchiveThenRemove(t *testing.T) {
 	}
 	if _, err := s.Get(ticket.Code); fail.As(err).Kind != fail.NotFound {
 		t.Errorf("get after remove: %v", err)
+	}
+}
+
+func TestBoardLinksAreRelativeWhenTheRootHasADotPrefix(t *testing.T) {
+	s := setup(t)
+	s.Config().Root = "./docs/dev"
+	if _, err := s.Create(NewTicket{Title: "Fix the parser"}); err != nil {
+		t.Fatal(err)
+	}
+	board, err := s.Board()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if want := "[ABC-0001](backlog/ABC-0001/ABC-0001-ticket-fix-the-parser.md)"; !strings.Contains(board, want) {
+		t.Errorf("missing %q in:\n%s", want, board)
 	}
 }
 

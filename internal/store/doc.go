@@ -39,7 +39,7 @@ func HashBytes(data []byte) string {
 // values that contain a colon, such as the title "Fix: the parser". If that still fails it is read line
 // by line, and a doc with lines that could not be read refuses to be written back.
 func Parse(data []byte) (*Doc, error) {
-	text := strings.ReplaceAll(string(data), "\r\n", "\n")
+	text := strings.ReplaceAll(strings.TrimPrefix(string(data), "\ufeff"), "\r\n", "\n")
 	rest, ok := strings.CutPrefix(text, "---\n")
 	if !ok {
 		return nil, ErrNoFrontmatter
