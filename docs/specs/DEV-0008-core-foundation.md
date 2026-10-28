@@ -47,7 +47,7 @@ Frontmatter fields and their order on creation: `title`, `type`, `priority`, `as
 
 `store` reads and writes ticket files and knows nothing about SQLite or the lock.
 
-- **Parsing.** CRLF is normalised to LF before parsing. The frontmatter is the block between a leading `---` line and the next `---` line. It is parsed into a `yaml.v3` node tree so a rewrite keeps field order, comments and fields Diskette does not know (for example tracker's `size`). When YAML parsing fails, a lenient parser reads each `key: value` line, taking everything after the first `: ` as a plain string; the ticket reads normally and is marked lenient. A file with no frontmatter block is a parse failure.
+- **Parsing.** CRLF is normalised to LF before parsing. The frontmatter is the block between a leading `---` line and the next `---` line. It is parsed into a `yaml.v3` node tree so a rewrite keeps field order, comments and fields Diskette does not know (for example tracker's `size`). When YAML parsing fails, Diskette first repairs top-level `key: value` lines whose value contains `: ` by quoting the value, and parses again, so block lists, nested maps and comments survive. If that still fails, a lenient parser reads each `key: value` line, taking everything after the first `: ` as a plain string; the ticket reads normally. When the lenient parser could not capture every line (an indented line, a key with no value), the ticket is read but never rewritten: an edit, move or reorder of it fails with a validation error asking for the frontmatter to be fixed by hand. A file with no frontmatter block is a parse failure. A leading UTF-8 byte order mark is ignored.
 - **Writing.** A field change edits the node tree and re-encodes it; a lenient ticket is re-encoded from its fields as valid YAML, quoting values that need it. Files are written with LF endings to a temp file in the same folder, synced, then renamed over the target.
 - **Hash.** The hash is the hex sha256 of the file's bytes on disk. Every read returns it; every write takes the hash it started from and refuses with a conflict when the file's current hash differs.
 - **Moving.** A move renames the ticket folder into the target column. On Windows a rename that fails with a sharing or access error is retried every 100 ms for up to 2 s, then fails naming the folder.
@@ -60,7 +60,7 @@ Frontmatter fields and their order on creation: `title`, `type`, `priority`, `as
 
 `index` manages `.diskette/state.sqlite`, opened with `modernc.org/sqlite` in WAL mode with a 5 s busy timeout.
 
-- **Schema.** `meta(key, value)` holds the schema version. `tickets` has one row per code with every frontmatter field, the column, the path, the file's mtime in nanoseconds, its size and its hash. `labels(code, label)`. `tickets_fts` is an FTS5 table over code, title and body.
+- **Schema.** `meta(key, value)` holds the schema version. `tickets` has one row per code with every frontmatter field, the column, the path, the file's mtime in nanoseconds, its size and its hash. `labels(code, label)`. `tickets_fts` is an FTS5 table over title and body, keyed by the ticket row.
 - **Refresh.** `Refresh()` globs `<root>/*/*/*-ticket-*.md`, compares each file's path, mtime and size with the index, re-parses changed files, deletes rows whose file is gone, and returns the changes as `Changes{Added, Updated, Removed, Moved []string}` (codes). Every read command calls it first, so edits made in an editor or by an agent appear in the next read. The web board's live updates (DEV-0004) poll the same call. A file that fails to parse is skipped with a warning on stderr naming it. A code found in two folders keeps the newest file in the index and prints a warning naming both paths; DEV-0011's `doctor` resolves it.
 - **Rebuild.** A schema version mismatch, or an error opening or querying the database, deletes `state.sqlite` and its WAL files and rebuilds from the files.
 
@@ -111,7 +111,8 @@ Built-in templates per type are embedded in the binary. `feature` and `bug` are 
 | `validation` | 2 | Bad field value, unknown column, type, handle or query key, reserved name, unknown ticket code (`not_found` is reported with this exit too), `init` in a project. |
 | `conflict` | 3 | `--expected-hash` or the hash read at the start of the command differs from the file's current hash. |
 | `lock_busy` | 4 | The lock was not acquired within 5 s; message `another diskette process is writing`. |
-| `internal` | 1 | Anything else. |
+| `stale` | 1 | `check` found `DEVELOPMENT.md` out of date. |
+| `internal` | 1 | Anything else, including running outside a project. |
 
 Without `--json` the CLI prints `error: <message>` and, when present, `hint: <hint>` to stderr. With `--json` it prints the error shape on stdout. Exit codes are the same either way.
 
