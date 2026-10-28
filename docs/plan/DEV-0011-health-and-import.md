@@ -824,7 +824,7 @@ At that point of the script ABC-0002 was deleted with `--hard` and the sequence 
 - Consumes: `(*Index).Refresh() (Changes, error)`, `(*Index).List(q Query) ([]api.Ticket, error)`, the test helpers `setup(t *testing.T) (*config.Config, *Index)` and `write(t *testing.T, cfg *config.Config, column, code, front, body string) string` in `internal/index/index_test.go`.
 - Produces: `store.TicketFolders(ticketsDir string, columns []string) ([]string, error)`, `store.TicketFiles(ticketsDir string, columns []string) ([]string, error)`, `(*Index).Reset() error`.
 
-- [ ] **Step 1: Write the failing test.** Append to `internal/index/index_test.go`:
+- [x] **Step 1: Write the failing test.** Append to `internal/index/index_test.go`:
 
 ```go
 func TestResetEmptiesTheIndexUntilTheNextRefresh(t *testing.T) {
@@ -849,8 +849,8 @@ func TestResetEmptiesTheIndexUntilTheNextRefresh(t *testing.T) {
 }
 ```
 
-- [ ] **Step 2: Run it, watch it fail.** `go test ./internal/index/ -run TestReset` fails to compile: `ix.Reset undefined (type *Index has no field or method Reset)`.
-- [ ] **Step 3: Move the folder walk to the store.** In `internal/store/ticket.go`, add `"errors"`, `"io/fs"` and `"os"` to the imports, and right after `func FileName(code, slug string) string { return code + "-ticket-" + slug + ".md" }` add:
+- [x] **Step 2: Run it, watch it fail.** `go test ./internal/index/ -run TestReset` fails to compile: `ix.Reset undefined (type *Index has no field or method Reset)`.
+- [x] **Step 3: Move the folder walk to the store.** In `internal/store/ticket.go`, add `"errors"`, `"io/fs"` and `"os"` to the imports, and right after `func FileName(code, slug string) string { return code + "-ticket-" + slug + ".md" }` add:
 
 ```go
 // TicketFolders lists the folders in each column under ticketsDir, as <column>/<code>, in column order and then name
@@ -910,7 +910,7 @@ func isFolder(dir string, entry os.DirEntry) bool {
 }
 ```
 
-- [ ] **Step 4: Use it in the index and add Reset.** In `internal/index/index.go`: delete the method `ticketFiles` (its comment and body, lines 208-240) and the function `isFolder` (lines 531-538), remove the `"io/fs"` import, and in `refresh` change `paths, err := ix.ticketFiles()` to:
+- [x] **Step 4: Use it in the index and add Reset.** In `internal/index/index.go`: delete the method `ticketFiles` (its comment and body, lines 208-240) and the function `isFolder` (lines 531-538), remove the `"io/fs"` import, and in `refresh` change `paths, err := ix.ticketFiles()` to:
 
 ```go
 	paths, err := store.TicketFiles(ix.cfg.TicketsDir(), ix.cfg.Workflow.Columns)
@@ -935,8 +935,8 @@ func (ix *Index) Reset() error {
 }
 ```
 
-- [ ] **Step 5: Run the index and store tests.** `go test ./internal/index/ ./internal/store/` → both `ok`. `TestRefreshFindsTicketsInAProjectFolderWithGlobCharacters` and `TestRefreshFollowsASymlinkedTicketFolder` still pass, so the moved walk keeps both behaviours.
-- [ ] **Step 6: Commit.** `test -z "$(gofmt -l .)" && go vet ./...` prints nothing and exits 0; then `git add internal && git -c user.name="John Lioneil Dionisio" -c user.email="john.dionisio1@gmail.com" commit -m "feat(index): add reset and list ticket files in the store"`.
+- [x] **Step 5: Run the index and store tests.** `go test ./internal/index/ ./internal/store/` → both `ok`. `TestRefreshFindsTicketsInAProjectFolderWithGlobCharacters` and `TestRefreshFollowsASymlinkedTicketFolder` still pass, so the moved walk keeps both behaviours.
+- [x] **Step 6: Commit.** `test -z "$(gofmt -l .)" && go vet ./...` prints nothing and exits 0; then `git add internal && git -c user.name="John Lioneil Dionisio" -c user.email="john.dionisio1@gmail.com" commit -m "feat(index): add reset and list ticket files in the store"`.
 
 ### Task 4: Reindex
 
@@ -950,7 +950,7 @@ func (ix *Index) Reset() error {
 - Consumes: `lock.Acquire(stateDir string) (*lock.Lock, error)`, `(*lock.Lock).Release() error`, `(*index.Index).Reset() error`, `(*index.Index).Refresh() (index.Changes, error)` (`Changes.Added []string`, `Changes.Warnings []string`), `Service.Warn func(message string)`, `(*app).with(fn func(*domain.Service) error) error`, `count(n int, noun string) string` (`internal/cli/sprint.go`), `args(n int, usage string) cobra.PositionalArgs`, `fail.New(kind fail.Kind, message, hint string) *fail.Error`, the test helper `run(t *testing.T, args ...string) (int, string, string)` in `internal/cli/errors_test.go`, which passes a `strings.Reader` as stdin.
 - Produces: `(*Service).Reindex() (int, error)`, `isTerminal(r io.Reader) bool`, `(*app).reindexCmd() *cobra.Command`.
 
-- [ ] **Step 1: Write the failing tests.** Append to `internal/domain/domain_test.go`:
+- [x] **Step 1: Write the failing tests.** Append to `internal/domain/domain_test.go`:
 
 ```go
 func TestReindexRebuildsFromTheFiles(t *testing.T) {
@@ -997,8 +997,8 @@ func TestReindexNeedsForceWithoutATerminal(t *testing.T) {
 }
 ```
 
-- [ ] **Step 2: Run them, watch them fail.** `go test ./internal/domain/ -run TestReindex` fails to compile: `s.Reindex undefined`. `go test ./internal/cli/ -run TestReindex` → FAIL: `without --force: 2 "error: unknown command \"reindex\" for \"diskette\"\nhint: run diskette --help\n"`.
-- [ ] **Step 3: Rebuild in the domain.** Create `internal/domain/reindex.go`:
+- [x] **Step 2: Run them, watch them fail.** `go test ./internal/domain/ -run TestReindex` fails to compile: `s.Reindex undefined`. `go test ./internal/cli/ -run TestReindex` → FAIL: `without --force: 2 "error: unknown command \"reindex\" for \"diskette\"\nhint: run diskette --help\n"`.
+- [x] **Step 3: Rebuild in the domain.** Create `internal/domain/reindex.go`:
 
 ```go
 package domain
@@ -1028,7 +1028,7 @@ func (s *Service) Reindex() (int, error) {
 }
 ```
 
-- [ ] **Step 4: Ask on a terminal only.** Append to `internal/cli/table.go` (it already imports `io`, `os` and `golang.org/x/term`):
+- [x] **Step 4: Ask on a terminal only.** Append to `internal/cli/table.go` (it already imports `io`, `os` and `golang.org/x/term`):
 
 ```go
 // isTerminal reports whether r is a terminal, so a command can ask a question on it.
@@ -1092,8 +1092,8 @@ func (a *app) reindexCmd() *cobra.Command {
 
 and in `internal/cli/root.go` append `a.reindexCmd()` to the `root.AddCommand(...)` call, after `a.sprintCmd()`.
 
-- [ ] **Step 5: Run them, watch them pass.** `go test ./internal/domain/ ./internal/cli/` → both `ok`.
-- [ ] **Step 6: Commit.** `test -z "$(gofmt -l .)" && go vet ./...` prints nothing and exits 0; then `git add internal && git -c user.name="John Lioneil Dionisio" -c user.email="john.dionisio1@gmail.com" commit -m "feat(cli): add reindex"`.
+- [x] **Step 5: Run them, watch them pass.** `go test ./internal/domain/ ./internal/cli/` → both `ok`.
+- [x] **Step 6: Commit.** `test -z "$(gofmt -l .)" && go vet ./...` prints nothing and exits 0; then `git add internal && git -c user.name="John Lioneil Dionisio" -c user.email="john.dionisio1@gmail.com" commit -m "feat(cli): add reindex"`.
 
 ### Task 5: Renumber in the domain
 
