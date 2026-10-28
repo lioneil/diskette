@@ -1,6 +1,7 @@
 package domain
 
 import (
+	"encoding/json"
 	"maps"
 	"os"
 	"path/filepath"
@@ -1190,6 +1191,50 @@ func TestALocalKindDocumentLivesInItsOwnFolder(t *testing.T) {
 	again, created, err := s.Doc("ABC-0001", "progress")
 	if err != nil || created || again.Path != d.Path {
 		t.Errorf("second doc %+v %v %v", again, created, err)
+	}
+}
+
+func TestTicketsCountCommentsAndDocumentsAndShowAgrees(t *testing.T) {
+	s := setup(t)
+	if _, err := s.SetMe("ada"); err != nil {
+		t.Fatal(err)
+	}
+	busy, _ := s.Create(NewTicket{Title: "Busy"})
+	quiet, _ := s.Create(NewTicket{Title: "Quiet"})
+	for _, text := range []string{"one", "two"} {
+		if _, err := s.Comment(busy.Code, NewComment{Text: text}); err != nil {
+			t.Fatal(err)
+		}
+	}
+	for _, kind := range []string{"spec", "plan"} {
+		if _, _, err := s.Doc(busy.Code, kind); err != nil {
+			t.Fatal(err)
+		}
+	}
+	writeFile(t, s, "docs/dev/backlog/"+busy.Code+"/progress/notes.md", "Scratch.\n")
+	tickets, err := s.Tickets(index.Query{})
+	if err != nil || len(tickets) != 2 {
+		t.Fatalf("%+v %v", tickets, err)
+	}
+	if tickets[0].CommentCount != 2 || tickets[0].DocCount != 2 || tickets[1].CommentCount != 0 || tickets[1].DocCount != 0 {
+		t.Errorf("counts: %+v", tickets)
+	}
+	for _, code := range []string{busy.Code, quiet.Code} {
+		d, err := s.Show(code)
+		if err != nil {
+			t.Fatal(err)
+		}
+		listed := tickets[0]
+		if code == quiet.Code {
+			listed = tickets[1]
+		}
+		if d.CommentCount != len(d.Comments) || d.DocCount != len(d.Docs) || d.CommentCount != listed.CommentCount || d.DocCount != listed.DocCount {
+			t.Errorf("%s: show %d/%d, list %d/%d", code, d.CommentCount, d.DocCount, listed.CommentCount, listed.DocCount)
+		}
+	}
+	out, err := json.Marshal(tickets[1])
+	if err != nil || strings.Contains(string(out), "_count") {
+		t.Errorf("a ticket with none omits both keys: %s %v", out, err)
 	}
 }
 

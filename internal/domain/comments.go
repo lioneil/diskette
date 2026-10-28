@@ -96,20 +96,13 @@ func (s *Service) Comments(code string) ([]api.Comment, error) {
 	if err != nil {
 		return nil, err
 	}
-	dir := filepath.Join(filepath.Dir(s.abs(t.Path)), "comments")
-	entries, err := os.ReadDir(dir)
-	if errors.Is(err, fs.ErrNotExist) {
-		return []api.Comment{}, nil
-	}
+	dir, names, err := s.commentFiles(t)
 	if err != nil {
 		return nil, err
 	}
 	out := []api.Comment{}
-	for _, e := range entries {
-		if e.IsDir() || !strings.HasPrefix(e.Name(), code+"-comment-") || !strings.HasSuffix(e.Name(), ".md") {
-			continue
-		}
-		path := filepath.Join(dir, e.Name())
+	for _, name := range names {
+		path := filepath.Join(dir, name)
 		d, err := store.Read(path)
 		if err != nil {
 			raw, readErr := os.ReadFile(path)
@@ -121,6 +114,26 @@ func (s *Service) Comments(code string) ([]api.Comment, error) {
 		out = append(out, s.commentAPI(code, path, d))
 	}
 	return out, nil
+}
+
+// commentFiles returns the comments folder of the indexed ticket t and the names of the comment files in it, in file
+// name order. A ticket with no comments folder has none.
+func (s *Service) commentFiles(t api.Ticket) (string, []string, error) {
+	dir := filepath.Join(filepath.Dir(s.abs(t.Path)), "comments")
+	entries, err := os.ReadDir(dir)
+	if errors.Is(err, fs.ErrNotExist) {
+		return dir, nil, nil
+	}
+	if err != nil {
+		return dir, nil, err
+	}
+	var names []string
+	for _, e := range entries {
+		if !e.IsDir() && strings.HasPrefix(e.Name(), t.Code+"-comment-") && strings.HasSuffix(e.Name(), ".md") {
+			names = append(names, e.Name())
+		}
+	}
+	return dir, names, nil
 }
 
 func (s *Service) commentAPI(code, path string, d *store.Doc) api.Comment {

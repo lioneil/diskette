@@ -22,6 +22,11 @@ type Ticket struct {
 	Path     string   `json:"path"`
 	Hash     string   `json:"hash"`
 	Body     string   `json:"body,omitempty"`
+
+	// CommentCount and DocCount are the lengths of the comments and docs a show of the ticket lists. Listings and
+	// show fill them; the index does not.
+	CommentCount int `json:"comment_count,omitempty"`
+	DocCount     int `json:"doc_count,omitempty"`
 }
 
 type Error struct {
