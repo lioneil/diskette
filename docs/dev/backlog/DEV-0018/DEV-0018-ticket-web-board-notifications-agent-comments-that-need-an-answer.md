@@ -6,7 +6,7 @@ created: 2026-10-28T20:19:01+08:00
 updated: 2026-10-28T20:19:21+08:00
 ---
 
-Child of [DEV-0001](../../in-progress/DEV-0001/DEV-0001-ticket-diskette-standalone-file-based-issue-tracker-with-sprints-mc.md), built on the board from [DEV-0004](../../in-progress/DEV-0004/DEV-0004-ticket-web-board-kanban-backlog-sprint-planning-burndown-and-browse.md). Add a notifications bell to the board's app bar: a red dot while anything is unread, and a popover that lists what other people and agents did, newest first. The design is in DEV-0004's mockup (`progress/mockup/`, the bell next to Settings).
+Child of [DEV-0001](../../in-progress/DEV-0001/DEV-0001-ticket-diskette-standalone-file-based-issue-tracker-with-sprints-mc.md), built on the board from [DEV-0004](../../review/DEV-0004/DEV-0004-ticket-web-board-kanban-backlog-sprint-planning-burndown-and-browse.md). Add a notifications bell to the board's app bar: a red dot while anything is unread, and a popover that lists what other people and agents did, newest first. The design is in DEV-0004's mockup (`progress/mockup/`, the bell next to Settings).
 
 ### Need / Pain / Gain
 
