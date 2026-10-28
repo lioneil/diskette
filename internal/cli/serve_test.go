@@ -127,7 +127,7 @@ func TestServeHostBeyondLoopbackWarns(t *testing.T) {
 	if took := time.Since(start); took > 900*time.Millisecond {
 		t.Errorf("serve took %s to start and stop", took)
 	}
-	if !strings.HasPrefix(line, "serving Shop at http://") || strings.Contains(line, "127.0.0.1") {
+	if !strings.HasPrefix(line, "serving Shop at http://"+lanAddress()+":") || strings.Contains(line, "127.0.0.1") {
 		t.Errorf("printed %q", line)
 	}
 	if !strings.Contains(stderr.String(), "warning: the board has no login, and anyone on your network can read every ticket") {

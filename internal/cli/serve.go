@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"io"
 	"io/fs"
 	"net"
 	"net/http"
@@ -58,11 +59,11 @@ func (a *app) serveCmd() *cobra.Command {
 				bound := ln.Addr().(*net.TCPAddr)
 				shown := bound.String()
 				srv := httpserver.New(s, assets)
-				if !bound.IP.IsLoopback() {
-					fmt.Fprintln(a.stderr, "warning: the board has no login, and anyone on your network can read every ticket")
+				open := !bound.IP.IsLoopback()
+				if open {
 					srv.AllowHosts(machineHosts(bound.IP)...)
-					if name, err := os.Hostname(); err == nil && bound.IP.IsUnspecified() {
-						shown = net.JoinHostPort(name, strconv.Itoa(bound.Port))
+					if bound.IP.IsUnspecified() {
+						shown = net.JoinHostPort(lanAddress(), strconv.Itoa(bound.Port))
 					}
 				}
 				ctx, stop := serveContext()
@@ -80,7 +81,7 @@ func (a *app) serveCmd() *cobra.Command {
 				hs := &http.Server{Handler: srv, BaseContext: func(net.Listener) context.Context { return ctx }}
 				served := make(chan error, 1)
 				go func() { served <- hs.Serve(ln) }()
-				fmt.Fprintf(a.stdout, "serving %s at http://%s\n", s.Config().Project.Name, shown)
+				announce(a.stdout, a.stderr, s.Config().Project.Name, "http://"+shown, open)
 				select {
 				case err := <-served:
 					return err
@@ -99,6 +100,44 @@ func (a *app) serveCmd() *cobra.Command {
 	c.Flags().StringVar(&host, "host", "127.0.0.1", "the address to listen on, 0.0.0.0 for every interface")
 	c.Flags().IntVar(&port, "port", 7700, "the port to listen on, 0 for any free one")
 	return c
+}
+
+const (
+	infoBadge = "\x1b[97;44;1m"
+	warnBadge = "\x1b[30;43;1m"
+	yellow    = "\x1b[33m"
+)
+
+const openWarning = "the board has no login, and anyone on your network can read every ticket"
+
+// announce prints the board's address, and the warning when it is open to the network. A terminal gets badged
+// lines; anything else gets one plain line per message, which scripts can read.
+func announce(stdout, stderr io.Writer, name, url string, open bool) {
+	if color, _ := terminal(stdout); color {
+		fmt.Fprintf(stdout, "\n  %s INFO %s Serving %s at %s%s%s\n", infoBadge, reset, name, bold, url, reset)
+		if open {
+			fmt.Fprintf(stderr, "\n  %s WARN %s %s.\n", warnBadge, reset, strings.ToUpper(openWarning[:1])+openWarning[1:])
+		}
+		fmt.Fprintf(stdout, "\n  %sPress %sCtrl+C%s%s to stop the server.%s\n\n", dim, reset+yellow, reset, dim, reset)
+		return
+	}
+	if open {
+		fmt.Fprintln(stderr, "warning: "+openWarning)
+	}
+	fmt.Fprintf(stdout, "serving %s at %s\n", name, url)
+}
+
+// lanAddress is the address other machines on the network reach this one by: the source address of the route to a
+// non-local address, found without sending a packet. Without such a route it is the hostname.
+func lanAddress() string {
+	if c, err := net.Dial("udp4", "192.0.2.1:9"); err == nil {
+		defer c.Close()
+		return c.LocalAddr().(*net.UDPAddr).IP.String()
+	}
+	if name, err := os.Hostname(); err == nil {
+		return name
+	}
+	return "0.0.0.0"
 }
 
 // usableHost reports whether host is an IP literal, localhost or this machine's hostname, which need no DNS lookup to
