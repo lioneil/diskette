@@ -1,10 +1,13 @@
 package index
 
 import (
+	"database/sql"
 	"os"
 	"path/filepath"
 	"slices"
+	"strings"
 	"testing"
+	"time"
 
 	"github.com/lioneil/diskette/internal/config"
 )
@@ -138,5 +141,158 @@ func TestSchemaMismatchRebuilds(t *testing.T) {
 	}
 	if !slices.Equal(ch.Added, []string{"ABC-0001"}) {
 		t.Errorf("rebuilt index added %v", ch.Added)
+	}
+}
+
+func TestDuplicateCodeKeepsNewerFileAndWarns(t *testing.T) {
+	cfg, ix := setup(t)
+	older := write(t, cfg, "backlog", "ABC-0001", "title: Stale copy\n", "Body.")
+	newer := write(t, cfg, "todo", "ABC-0001", "title: Fresh copy\n", "Body.")
+	now := time.Now()
+	if err := os.Chtimes(older, now.Add(-time.Hour), now.Add(-time.Hour)); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.Chtimes(newer, now, now); err != nil {
+		t.Fatal(err)
+	}
+
+	ch, err := ix.Refresh()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(ch.Warnings) != 1 || !strings.Contains(ch.Warnings[0], older) || !strings.Contains(ch.Warnings[0], newer) {
+		t.Fatalf("warnings %v", ch.Warnings)
+	}
+	got, ok, err := ix.Get("ABC-0001")
+	if err != nil || !ok || got.Title != "Fresh copy" || got.Column != "todo" {
+		t.Fatalf("get: %+v %v %v", got, ok, err)
+	}
+}
+
+func TestTicketWithoutFrontmatterIsSkipped(t *testing.T) {
+	cfg, ix := setup(t)
+	write(t, cfg, "backlog", "ABC-0001", "title: Fine\n", "Body.")
+	bad := filepath.Join(cfg.TicketsDir(), "backlog", "ABC-0002", "ABC-0002-ticket-x.md")
+	if err := os.MkdirAll(filepath.Dir(bad), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(bad, []byte("just prose, no frontmatter\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+
+	ch, err := ix.Refresh()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !slices.Equal(ch.Added, []string{"ABC-0001"}) {
+		t.Errorf("added %v", ch.Added)
+	}
+	if len(ch.Warnings) != 1 || !strings.Contains(ch.Warnings[0], bad) {
+		t.Errorf("warnings %v", ch.Warnings)
+	}
+}
+
+func corrupt(t *testing.T, cfg *config.Config) {
+	t.Helper()
+	path := filepath.Join(cfg.StateDir(), "state.sqlite")
+	for _, suffix := range []string{"-wal", "-shm"} {
+		os.Remove(path + suffix)
+	}
+	if err := os.WriteFile(path, []byte(strings.Repeat("this is not a database ", 400)), 0o644); err != nil {
+		t.Fatal(err)
+	}
+}
+
+func TestOpenRebuildsACorruptDatabase(t *testing.T) {
+	cfg, ix := setup(t)
+	write(t, cfg, "backlog", "ABC-0001", "title: Cache the config\n", "Body.")
+	if _, err := ix.Refresh(); err != nil {
+		t.Fatal(err)
+	}
+	ix.Close()
+	corrupt(t, cfg)
+
+	again, err := Open(cfg)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer again.Close()
+	ch, err := again.Refresh()
+	if err != nil || !slices.Equal(ch.Added, []string{"ABC-0001"}) {
+		t.Fatalf("refresh: %v %v", ch, err)
+	}
+}
+
+func TestOpenKeepsADatabaseThatIsBusy(t *testing.T) {
+	cfg, ix := setup(t)
+	write(t, cfg, "backlog", "ABC-0001", "title: Cache the config\n", "Body.")
+	if _, err := ix.Refresh(); err != nil {
+		t.Fatal(err)
+	}
+	// Another process holds the write lock, so a second Open cannot create or check the schema.
+	tx, err := ix.db.Begin()
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer tx.Rollback()
+	if _, err := tx.Exec(`UPDATE meta SET value = value`); err != nil {
+		t.Fatal(err)
+	}
+	other, err := Open(cfg)
+	if err == nil {
+		other.Close()
+		t.Fatal("Open succeeded while another connection held the write lock")
+	}
+	if _, statErr := os.Stat(filepath.Join(cfg.StateDir(), "state.sqlite")); statErr != nil {
+		t.Fatalf("database was deleted: %v", statErr)
+	}
+	var version string
+	if err := tx.QueryRow(`SELECT value FROM meta WHERE key = 'schema_version'`).Scan(&version); err != nil {
+		t.Fatalf("database content was lost: %v", err)
+	}
+}
+
+func TestRefreshHealsADatabaseThatTurnsCorrupt(t *testing.T) {
+	cfg, ix := setup(t)
+	write(t, cfg, "backlog", "ABC-0001", "title: Cache the config\n", "Body.")
+	if _, err := ix.Refresh(); err != nil {
+		t.Fatal(err)
+	}
+	ix.Close()
+	corrupt(t, cfg)
+	// Reopen without the schema check, as if the file went bad after Open succeeded.
+	db, err := sql.Open("sqlite", "file:"+filepath.ToSlash(filepath.Join(cfg.StateDir(), "state.sqlite")))
+	if err != nil {
+		t.Fatal(err)
+	}
+	healed := &Index{db: db, cfg: cfg}
+	defer func() { healed.Close() }()
+
+	ch, err := healed.Refresh()
+	if err != nil || !slices.Equal(ch.Added, []string{"ABC-0001"}) {
+		t.Fatalf("refresh: %v %v", ch, err)
+	}
+}
+
+func TestRemovingTicketsClearsTheirSearchRows(t *testing.T) {
+	cfg, ix := setup(t)
+	gone := write(t, cfg, "backlog", "ABC-0001", "title: Cache the config\n", "uniqueword")
+	write(t, cfg, "backlog", "ABC-0002", "title: Fix the parser\n", "Body.")
+	if _, err := ix.Refresh(); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.RemoveAll(filepath.Dir(gone)); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := ix.Refresh(); err != nil {
+		t.Fatal(err)
+	}
+	found, err := ix.List(Query{Text: "uniqueword"})
+	if err != nil || len(found) != 0 {
+		t.Fatalf("search after removal: %v %v", found, err)
+	}
+	var rows int
+	if err := ix.db.QueryRow(`SELECT count(*) FROM tickets_fts`).Scan(&rows); err != nil || rows != 1 {
+		t.Fatalf("fts rows %d %v", rows, err)
 	}
 }

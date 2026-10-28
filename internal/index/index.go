@@ -11,14 +11,15 @@ import (
 	"sort"
 	"strings"
 
-	_ "modernc.org/sqlite"
+	"modernc.org/sqlite"
+	sqlitelib "modernc.org/sqlite/lib"
 
 	"github.com/lioneil/diskette/internal/api"
 	"github.com/lioneil/diskette/internal/config"
 	"github.com/lioneil/diskette/internal/store"
 )
 
-const schemaVersion = "1"
+const schemaVersion = "2"
 
 const schema = `
 CREATE TABLE meta (key TEXT PRIMARY KEY, value TEXT NOT NULL);
@@ -50,6 +51,10 @@ CREATE VIRTUAL TABLE tickets_fts USING fts5 (code UNINDEXED, title, body);
 
 const ticketColumns = `code, column_name, path, hash, title, type, priority, assignee, reporter, points, due, parent, ord, created, updated, resolved, body`
 
+// errSchema marks a database that was written by another schema version or is not an index at all.
+var errSchema = errors.New("index schema is not this version's")
+
+// Index is the SQLite cache of the ticket files, kept current by Refresh and read by Get and List.
 type Index struct {
 	db  *sql.DB
 	cfg *config.Config
@@ -69,18 +74,39 @@ type Query struct {
 	All                                           bool
 }
 
-// Open opens the project's index, rebuilding it from scratch when it is unreadable or from another schema.
+// Open opens the project's index. A database from another schema, or a corrupt one, is deleted and
+// rebuilt from the ticket files; any other error (a busy database, say) is returned and the files are kept.
 func Open(cfg *config.Config) (*Index, error) {
-	path := filepath.Join(cfg.StateDir(), "state.sqlite")
-	ix, err := open(cfg, path)
-	if err == nil {
-		return ix, nil
+	ix, err := open(cfg, statePath(cfg))
+	if err == nil || !isRebuildable(err) {
+		return ix, err
 	}
+	removeState(statePath(cfg))
+	return open(cfg, statePath(cfg))
+}
+
+func statePath(cfg *config.Config) string { return filepath.Join(cfg.StateDir(), "state.sqlite") }
+
+func removeState(path string) {
 	for _, suffix := range []string{"", "-wal", "-shm"} {
 		os.Remove(path + suffix)
 	}
-	return open(cfg, path)
 }
+
+// isCorrupt reports whether err says the database file is damaged or not a database.
+func isCorrupt(err error) bool {
+	var se *sqlite.Error
+	if !errors.As(err, &se) {
+		return false
+	}
+	switch se.Code() & 0xff {
+	case sqlitelib.SQLITE_CORRUPT, sqlitelib.SQLITE_NOTADB:
+		return true
+	}
+	return false
+}
+
+func isRebuildable(err error) bool { return errors.Is(err, errSchema) || isCorrupt(err) }
 
 func open(cfg *config.Config, path string) (*Index, error) {
 	dsn := "file:" + filepath.ToSlash(path) + "?_pragma=journal_mode(WAL)&_pragma=busy_timeout(5000)&_txlock=immediate"
@@ -97,6 +123,7 @@ func open(cfg *config.Config, path string) (*Index, error) {
 	return ix, nil
 }
 
+// Close releases the database connection.
 func (ix *Index) Close() error { return ix.db.Close() }
 
 // ensureSchema creates the tables in an empty database and refuses any other schema version.
@@ -112,14 +139,14 @@ func (ix *Index) ensureSchema() error {
 	case err == nil && version == schemaVersion:
 		return tx.Commit()
 	case err == nil:
-		return fmt.Errorf("index schema %s is not %s", version, schemaVersion)
+		return fmt.Errorf("%w: version %s, want %s", errSchema, version, schemaVersion)
 	}
 	var tables int
 	if err := tx.QueryRow(`SELECT count(*) FROM sqlite_master`).Scan(&tables); err != nil {
 		return err
 	}
 	if tables > 0 {
-		return errors.New("index schema is unknown")
+		return fmt.Errorf("%w: unknown tables", errSchema)
 	}
 	if _, err := tx.Exec(schema); err != nil {
 		return err
@@ -137,7 +164,23 @@ type fileState struct {
 
 // Refresh re-reads every ticket file whose path, mtime or size changed since the last refresh,
 // drops rows whose file is gone, and reports the changes.
+// A database that turns out corrupt is deleted and rebuilt once before the error is given up on.
 func (ix *Index) Refresh() (Changes, error) {
+	ch, err := ix.refresh()
+	if err == nil || !isCorrupt(err) {
+		return ch, err
+	}
+	ix.db.Close()
+	removeState(statePath(ix.cfg))
+	fresh, err := open(ix.cfg, statePath(ix.cfg))
+	if err != nil {
+		return Changes{}, err
+	}
+	*ix = *fresh
+	return ix.refresh()
+}
+
+func (ix *Index) refresh() (Changes, error) {
 	var ch Changes
 	found := map[string]fileState{}
 	for _, column := range ix.cfg.Workflow.Columns {
@@ -180,6 +223,10 @@ func (ix *Index) Refresh() (Changes, error) {
 			return ch, err
 		}
 		known[code] = state
+	}
+	if err := rows.Err(); err != nil {
+		rows.Close()
+		return ch, err
 	}
 	if err := rows.Close(); err != nil {
 		return ch, err
@@ -225,7 +272,7 @@ func upsert(tx *sql.Tx, t api.Ticket, state fileState) error {
 	if err := remove(tx, t.Code); err != nil {
 		return err
 	}
-	_, err := tx.Exec(`INSERT INTO tickets (code, column_name, path, mtime, size, hash, title, type, priority, assignee, reporter, points, due, parent, ord, created, updated, resolved, body)
+	res, err := tx.Exec(`INSERT INTO tickets (code, column_name, path, mtime, size, hash, title, type, priority, assignee, reporter, points, due, parent, ord, created, updated, resolved, body)
 		VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
 		t.Code, t.Column, state.path, state.mtime, state.size, t.Hash, t.Title, t.Type, t.Priority, t.Assignee, t.Reporter, t.Points, t.Due, t.Parent, t.Order, t.Created, t.Updated, t.Resolved, t.Body)
 	if err != nil {
@@ -236,12 +283,27 @@ func upsert(tx *sql.Tx, t api.Ticket, state fileState) error {
 			return err
 		}
 	}
-	_, err = tx.Exec(`INSERT INTO tickets_fts (code, title, body) VALUES (?, ?, ?)`, t.Code, t.Title, t.Body)
+	rowid, err := res.LastInsertId()
+	if err != nil {
+		return err
+	}
+	_, err = tx.Exec(`INSERT INTO tickets_fts (rowid, code, title, body) VALUES (?, ?, ?, ?)`, rowid, t.Code, t.Title, t.Body)
 	return err
 }
 
+// remove deletes a ticket's rows. The search row shares the ticket row's rowid, so it is deleted by key.
 func remove(tx *sql.Tx, code string) error {
-	for _, q := range []string{`DELETE FROM tickets WHERE code = ?`, `DELETE FROM labels WHERE code = ?`, `DELETE FROM tickets_fts WHERE code = ?`} {
+	var rowid int64
+	switch err := tx.QueryRow(`SELECT rowid FROM tickets WHERE code = ?`, code).Scan(&rowid); {
+	case errors.Is(err, sql.ErrNoRows):
+	case err != nil:
+		return err
+	default:
+		if _, err := tx.Exec(`DELETE FROM tickets_fts WHERE rowid = ?`, rowid); err != nil {
+			return err
+		}
+	}
+	for _, q := range []string{`DELETE FROM tickets WHERE code = ?`, `DELETE FROM labels WHERE code = ?`} {
 		if _, err := tx.Exec(q, code); err != nil {
 			return err
 		}
@@ -361,6 +423,10 @@ func (ix *Index) query(text string, args ...any) ([]api.Ticket, error) {
 		t.Labels = []string{}
 		out = append(out, t)
 	}
+	if err := rows.Err(); err != nil {
+		rows.Close()
+		return nil, err
+	}
 	if err := rows.Close(); err != nil {
 		return nil, err
 	}
@@ -379,6 +445,10 @@ func (ix *Index) query(text string, args ...any) ([]api.Ticket, error) {
 			return nil, err
 		}
 		labels[code] = append(labels[code], label)
+	}
+	if err := rows.Err(); err != nil {
+		rows.Close()
+		return nil, err
 	}
 	if err := rows.Close(); err != nil {
 		return nil, err
