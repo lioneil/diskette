@@ -126,3 +126,49 @@ func TestFindSkipsLinksInsideHTMLComments(t *testing.T) {
 		t.Errorf("targets %v", got)
 	}
 }
+
+func TestRewrittenLinksAreRelativeForwardSlashPaths(t *testing.T) {
+	root := t.TempDir()
+	write := func(rel, text string) string {
+		path := filepath.Join(root, filepath.FromSlash(rel))
+		if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(path, []byte(text), 0o644); err != nil {
+			t.Fatal(err)
+		}
+		return path
+	}
+	write("docs/dev/done/ABC-0001/ABC-0001-ticket-a.md", "[b](../ABC-0002/ABC-0002-ticket-b.md) [w](../../../wiki/home.md)\n")
+	write("docs/dev/done/ABC-0002/ABC-0002-ticket-b.md", "[a](../ABC-0001/ABC-0001-ticket-a.md#plan)\n")
+	write("docs/wiki/home.md", "[a](../dev/done/ABC-0001/ABC-0001-ticket-a.md) ![shot](../dev/done/ABC-0001/artifacts/)\n")
+	moves := Moves{filepath.Join(root, "docs", "dev", "done", "ABC-0001"): filepath.Join(root, "docs", "dev", "review", "ABC-0001")}
+	if err := os.MkdirAll(filepath.Join(root, "docs", "dev", "review"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.Rename(filepath.Join(root, "docs", "dev", "done", "ABC-0001"), filepath.Join(root, "docs", "dev", "review", "ABC-0001")); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.MkdirAll(filepath.Join(root, "docs", "dev", "review", "ABC-0001", "artifacts"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	files, err := Files(filepath.Join(root, "docs"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, failed := RewriteFiles(files, moves, nil); len(failed) != 0 {
+		t.Fatalf("failed %v", failed)
+	}
+	for _, file := range files {
+		data, _ := os.ReadFile(file)
+		for _, l := range Find(string(data)) {
+			if !IsRelative(l.Target) || strings.Contains(l.Target, `\`) {
+				t.Errorf("%s: %q is not a relative forward-slash path", file, l.Target)
+			}
+			p, _ := Split(l.Target)
+			if _, err := os.Stat(filepath.Join(filepath.Dir(file), filepath.FromSlash(p))); err != nil {
+				t.Errorf("%s: %q does not resolve: %v", file, l.Target, err)
+			}
+		}
+	}
+}
