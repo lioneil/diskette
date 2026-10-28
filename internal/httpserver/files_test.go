@@ -192,6 +192,41 @@ func TestFilesServeOnlyTicketsSprintsAndWikiWhenTheRootIsTheProject(t *testing.T
 	}
 }
 
+func TestFilesRefuseAServeRootLinkedBackToTheProject(t *testing.T) {
+	for name, link := range map[string]string{"wiki": "docs/wiki", "column": "done", "sprints": "sprints"} {
+		t.Run(name, func(t *testing.T) {
+			h, dir := openAtProjectRoot(t)
+			for rel, text := range map[string]string{"go.mod": "module x\n", "web/package.json": "{}\n"} {
+				path := filepath.Join(dir, filepath.FromSlash(rel))
+				if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
+					t.Fatal(err)
+				}
+				if err := os.WriteFile(path, []byte(text), 0o644); err != nil {
+					t.Fatal(err)
+				}
+			}
+			path := filepath.Join(dir, filepath.FromSlash(link))
+			if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
+				t.Fatal(err)
+			}
+			if err := os.RemoveAll(path); err != nil {
+				t.Fatal(err)
+			}
+			if err := os.Symlink(dir, path); err != nil {
+				t.Skipf("symlinks unavailable: %v", err)
+			}
+			for _, target := range []string{"/files/go.mod", "/files/web/package.json", "/files/" + link + "/go.mod"} {
+				if w := get(h, target); w.Code != http.StatusNotFound {
+					t.Errorf("%s: %d %s", target, w.Code, w.Body)
+				}
+			}
+			if w := get(h, "/files/backlog/ABC-0001/ABC-0001-ticket-cache-the-config.md"); w.Code != http.StatusOK {
+				t.Errorf("ticket file: %d %s", w.Code, w.Body)
+			}
+		})
+	}
+}
+
 func TestFilesRefuseAFifoWithoutBlocking(t *testing.T) {
 	h, dir := openAtProjectRoot(t)
 	fifo := filepath.Join(dir, "backlog", "ABC-0001", "pipe.md")

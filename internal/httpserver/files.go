@@ -61,6 +61,7 @@ func (s *Server) file(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	defer f.Close()
+	// Checked again on the open file, in case the path was swapped between the Stat above and the Open.
 	info, err := f.Stat()
 	if err != nil || !info.Mode().IsRegular() {
 		writeError(w, missing)
@@ -92,9 +93,18 @@ func serveRoots(cfg *config.Config, project string) []string {
 	if err != nil || tickets != project {
 		return cfg.LinkRoots()
 	}
-	roots := []string{filepath.Join(project, "sprints"), filepath.Join(project, "docs", "wiki")}
+	candidates := []string{filepath.Join(project, "sprints"), filepath.Join(project, "docs", "wiki")}
 	for _, column := range cfg.Workflow.Columns {
-		roots = append(roots, filepath.Join(project, column))
+		candidates = append(candidates, filepath.Join(project, column))
+	}
+	// A folder that is a link back to the project folder, or to one holding it, would serve everything the narrowing
+	// keeps private, so it is dropped.
+	var roots []string
+	for _, root := range candidates {
+		if resolved, err := filepath.EvalSymlinks(root); err == nil && (resolved == project || strings.HasPrefix(project, resolved+string(filepath.Separator))) {
+			continue
+		}
+		roots = append(roots, root)
 	}
 	return roots
 }
