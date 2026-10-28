@@ -117,7 +117,12 @@ func (a *app) service() (*domain.Service, error) {
 	if err != nil {
 		return nil, err
 	}
-	return domain.Open(cfg)
+	s, err := domain.Open(cfg)
+	if err != nil {
+		return nil, err
+	}
+	s.Warn = func(message string) { fmt.Fprintln(a.stderr, "warning: "+message) }
+	return s, nil
 }
 
 // fresh opens the project and refreshes the index, printing what the refresh skipped to stderr.

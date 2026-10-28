@@ -868,3 +868,43 @@ func TestStartRefusesAHandEditedEndBeforeTheStart(t *testing.T) {
 		t.Errorf("start: %v", err)
 	}
 }
+
+// writeFile writes text to a file given relative to the project, making its folder.
+func writeFile(t *testing.T, s *Service, rel, text string) {
+	t.Helper()
+	path := s.abs(rel)
+	if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(path, []byte(text), 0o644); err != nil {
+		t.Fatal(err)
+	}
+}
+
+func TestMoveKeepsLinksIntoAndOutOfTheFolder(t *testing.T) {
+	s := setup(t)
+	a, _ := s.Create(NewTicket{Title: "A"})
+	b, _ := s.Create(NewTicket{Title: "B"})
+	toB, toA := "See [B](../ABC-0002/ABC-0002-ticket-b.md#notes).", "See [A](../ABC-0001/ABC-0001-ticket-a.md)."
+	if _, err := s.Update(a.Code, Edit{Body: &toB}); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := s.Update(b.Code, Edit{Body: &toA}); err != nil {
+		t.Fatal(err)
+	}
+	writeFile(t, s, "docs/wiki/notes.md", "[A](../dev/backlog/ABC-0001/ABC-0001-ticket-a.md)\n")
+
+	moved, err := s.Move(a.Code, "done", nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for rel, want := range map[string]string{
+		moved.Path:           "[B](../../backlog/ABC-0002/ABC-0002-ticket-b.md#notes)",
+		b.Path:               "[A](../../done/ABC-0001/ABC-0001-ticket-a.md)",
+		"docs/wiki/notes.md": "[A](../dev/done/ABC-0001/ABC-0001-ticket-a.md)",
+	} {
+		if file := read(t, s, rel); !strings.Contains(file, want) {
+			t.Errorf("%s has no %s:\n%s", rel, want, file)
+		}
+	}
+}

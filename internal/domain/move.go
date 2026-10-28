@@ -8,6 +8,7 @@ import (
 	"github.com/lioneil/diskette/internal/api"
 	"github.com/lioneil/diskette/internal/fail"
 	"github.com/lioneil/diskette/internal/index"
+	"github.com/lioneil/diskette/internal/mdlink"
 	"github.com/lioneil/diskette/internal/store"
 )
 
@@ -66,6 +67,9 @@ func (s *Service) Move(code, column string, pos *int) (api.Ticket, error) {
 			if _, err := store.Write(w.path, w.data, w.hash); err != nil {
 				return err
 			}
+		}
+		if cross {
+			s.rewriteLinks(mdlink.Moves{filepath.Dir(t.Path): target})
 		}
 		return nil
 	})

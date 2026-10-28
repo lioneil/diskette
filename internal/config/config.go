@@ -68,6 +68,12 @@ func (c *Config) IsResolved(name string) bool { return slices.Contains(c.Workflo
 func (c *Config) IsHidden(name string) bool   { return slices.Contains(c.Workflow.Hidden, name) }
 func (c *Config) HasType(name string) bool    { return slices.Contains(c.Types, name) }
 
+// LinkRoots are the folders whose Markdown files have their relative links kept working: the tickets root, which
+// holds the sprint files, and docs/wiki.
+func (c *Config) LinkRoots() []string {
+	return []string{c.TicketsDir(), filepath.Join(c.Dir, "docs", "wiki")}
+}
+
 func (c *Config) Handles() []string {
 	handles := make([]string, len(c.Team))
 	for i, m := range c.Team {
