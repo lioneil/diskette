@@ -43,8 +43,8 @@ Run in a project folder that holds a `tracker` layout. The tracker folder is `.a
    - `specs/<CODE>-<slug>.md` becomes `<CODE>-spec-<slug>.md` and `plan/<CODE>-<slug>.md` becomes `<CODE>-plan-<slug>.md`, in the ticket's folder. `reviews/` and `changes/` files keep their names (`<CODE>-review-<date>.md`, `<CODE>-changes-<date>.md`, which already follow `{CODE}-{kind}-{subject}`) and go to the ticket's folder.
    - `dev/artifacts/<CODE>/*` goes to `<CODE>/artifacts/`.
    - A spec, plan, review, changes file or artifact folder whose code has no ticket stays where it is and is listed.
-3. **Frontmatter.** Every key is kept as written, `size` and `order` included. A ticket with no `type` gets `type: feature`. `created` is the date of the ticket file's first git commit (following renames) and `updated` the date of its last; a ticket in a resolved column also gets `resolved` set to that last date. Outside git, or for a file git does not know, the file's modification time is used for all three. Dates are RFC 3339.
-4. **Move and rewrite.** Files are renamed in the order planned, then links in every Markdown file under the tracker folder are rewritten with the move map.
+3. **Frontmatter.** Every key is kept as written, `size` and `order` included. A value the tracker read but YAML rejects, such as `title: [Branding] Add an icon`, is quoted. A ticket with no `type` gets `type: feature`. `created` is the date of the ticket file's first git commit (following renames) and `updated` the date of its last; a ticket in a resolved column also gets `resolved` set to that last date. Outside git, or for a file git does not know, the file's modification time is used for all three. Dates are RFC 3339.
+4. **Move and rewrite.** Files are renamed in the order planned, then links in every Markdown file under the tracker folder are rewritten with the move map. The tracker never rewrote links when a ticket changed column, so a link to a ticket file under the wrong column is mapped by its file name to where the ticket now is. A link to a file the clean up deletes is replaced by its text (an image by its alt text), so `[../DEVELOPMENT.md](../../../DEVELOPMENT.md)` becomes `../DEVELOPMENT.md`.
 5. **Sequence.** `.diskette/sequence` is set to the larger of `dev/_sequence` and the highest number among the `<KEY>-<digits>` codes. Legacy codes do not count.
 6. **Clean up.** It deletes `<tracker>/DEVELOPMENT.md`, `dev/_sequence`, `dev/_index_header.md`, every `dev/_<column>_note.md`, the `README.md` and `.gitignore` of `dev/artifacts/`, and the `README.md` of `specs/`, `plan/`, `reviews/` and `changes/`, then each of those folders that is left empty. `<tracker>/sdd/` and `<tracker>/wiki/` are not touched apart from link rewriting.
 7. **Finish.** It rebuilds the index, runs the `check` scan, and prints `imported <N> tickets into <root>`, then each listed leftover and each problem. It exits 1 when the scan finds a problem, else 0.
@@ -125,7 +125,7 @@ A dry run for `import`; importing into a project that already has Diskette ticke
 ## Verification Plan
 
 **VP-1: Import (AC 1)**
-- Preconditions: a built binary and a temp git repo holding a copy of agent-kit's `docs/` tree, committed, with tickets in every column, legacy codes, specs, plans, a review and an artifact.
+- Preconditions: a built binary and a temp git repo holding a copy of agent-kit's `docs/` tree, committed, with tickets in every column, legacy codes, specs, plans, a review and an artifact. The tracker keeps artifacts out of git, so an artifact a ticket links to is put back by hand first.
 - Expectations: `diskette import` creates one folder per ticket in the matching column with its ticket file, spec, plan, review and artifacts in it.
 - Verified when: every code from the source tree appears in `diskette list --json` in its original column, no relative link in a Markdown file under `docs/` points at a missing path, and `diskette check` exits 0.
 
