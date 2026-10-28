@@ -10,7 +10,7 @@ import (
 // GitDates returns the author dates of the first and the last commit that touched the file at path, following
 // renames. It reports false when git is missing, the file is outside a repository or no commit has it.
 func GitDates(path string) (time.Time, time.Time, bool) {
-	cmd := exec.Command("git", "log", "--follow", "--format=%aI", "--", filepath.Base(path))
+	cmd := exec.Command("git", "log", "--follow", "--format=%aI", "--", ":(literal)"+filepath.Base(path))
 	cmd.Dir = filepath.Dir(path)
 	out, err := cmd.Output()
 	dates := strings.Fields(string(out))

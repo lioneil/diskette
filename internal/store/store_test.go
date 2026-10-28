@@ -370,7 +370,10 @@ func TestGitDatesFollowRenames(t *testing.T) {
 	if err := os.WriteFile(filepath.Join(dir, "a.md"), []byte("a\n"), 0o644); err != nil {
 		t.Fatal(err)
 	}
-	git("2026-07-03T02:46:22+08:00", "add", "a.md")
+	if err := os.WriteFile(filepath.Join(dir, "c1.md"), []byte("c\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	git("2026-07-03T02:46:22+08:00", "add", "a.md", "c1.md")
 	git("2026-07-03T02:46:22+08:00", "commit", "-qm", "add")
 	git("2026-07-05T09:00:00+08:00", "mv", "a.md", "b.md")
 	git("2026-07-05T09:00:00+08:00", "commit", "-qm", "rename")
@@ -384,6 +387,9 @@ func TestGitDatesFollowRenames(t *testing.T) {
 	}
 	if _, _, ok := GitDates(filepath.Join(dir, "new.md")); ok {
 		t.Error("an untracked file has git dates")
+	}
+	if _, _, ok := GitDates(filepath.Join(dir, "c[1].md")); ok {
+		t.Error("a file name with glob characters matched another file's history")
 	}
 }
 
