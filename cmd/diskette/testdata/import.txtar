@@ -1,0 +1,140 @@
+# a tracker layout, committed, imports in place with every link still working
+exec git init -q
+exec git config user.email ada@example.com
+exec git config user.name 'Ada Lovelace'
+env GIT_AUTHOR_DATE=2026-07-03T02:46:22+08:00
+env GIT_COMMITTER_DATE=2026-07-03T02:46:22+08:00
+exec git add -A
+exec git commit -qm tracker
+diskette import
+stdout '^imported 6 tickets into docs/dev$'
+stdout '^left in place: docs/specs/ABC-0099-no-ticket\.md$'
+stdout '^no problems$'
+
+# every ticket keeps its code and its column
+diskette list --all --json
+stdout '"code":"ABC-0001","column":"backlog"'
+stdout '"code":"ABC-20260703-024622a","column":"todo"'
+stdout '"code":"ABC-0003","column":"in-progress"'
+stdout '"code":"ABC-20260703-024622","column":"review"'
+stdout '"code":"ABC-0002","column":"done"'
+stdout '"code":"ABC-0004","column":"archived"'
+
+# the spec, plan, review and artifact move into the ticket's folder, and the tracker's own files go
+exists docs/dev/in-progress/ABC-0003/ABC-0003-ticket-ship-the-importer.md
+exists docs/dev/in-progress/ABC-0003/ABC-0003-spec-ship-the-importer.md
+exists docs/dev/in-progress/ABC-0003/ABC-0003-plan-ship-the-importer.md
+exists docs/dev/in-progress/ABC-0003/ABC-0003-review-2026-07-04.md
+exists docs/dev/in-progress/ABC-0003/artifacts/diagram.png
+exists docs/specs/ABC-0099-no-ticket.md
+! exists docs/DEVELOPMENT.md
+! exists docs/dev/_sequence
+! exists docs/dev/_done_note.md
+! exists docs/dev/artifacts
+! exists docs/plan
+! exists docs/reviews
+grep '^5$' .diskette/sequence
+grep '^  key: ABC$' .diskette/config.yml
+
+# frontmatter keeps every key and gains the git dates
+grep '^size: S$' docs/dev/backlog/ABC-0001/ABC-0001-ticket-cache-the-config.md
+grep '^type: feature$' docs/dev/backlog/ABC-0001/ABC-0001-ticket-cache-the-config.md
+grep '^created: 2026-07-03T02:46:22\+08:00$' docs/dev/backlog/ABC-0001/ABC-0001-ticket-cache-the-config.md
+grep '^resolved: 2026-07-03T02:46:22\+08:00$' docs/dev/done/ABC-0002/ABC-0002-ticket-tidy-the-logs.md
+grep '^title: ''\[Parser\] Fix the parser''$' docs/dev/todo/ABC-20260703-024622a/ABC-20260703-024622a-ticket-fix-the-parser.md
+
+# links are rewritten, a stale column included, and code is left alone
+grep '\[parser\]\(\.\./\.\./todo/ABC-20260703-024622a/ABC-20260703-024622a-ticket-fix-the-parser\.md\)' docs/dev/backlog/ABC-0001/ABC-0001-ticket-cache-the-config.md
+grep '\[logs\]\(\.\./\.\./done/ABC-0002/ABC-0002-ticket-tidy-the-logs\.md\)' docs/dev/backlog/ABC-0001/ABC-0001-ticket-cache-the-config.md
+grep '^    \[not a link\]\(\.\./todo/ABC-20260703-024622a-fix-the-parser\.md\)$' docs/dev/backlog/ABC-0001/ABC-0001-ticket-cache-the-config.md
+grep '!\[diagram\]\(artifacts/diagram\.png\)' docs/dev/in-progress/ABC-0003/ABC-0003-ticket-ship-the-importer.md
+grep '\[spec\]\(ABC-0003-spec-ship-the-importer\.md#goal\)' docs/dev/in-progress/ABC-0003/ABC-0003-ticket-ship-the-importer.md
+grep '\[the ticket\]\(ABC-0003-ticket-ship-the-importer\.md\)' docs/dev/in-progress/ABC-0003/ABC-0003-review-2026-07-04.md
+grep '\[cache\]\(\.\./dev/backlog/ABC-0001/ABC-0001-ticket-cache-the-config\.md\)' docs/wiki/home.md
+diskette check
+stdout '^no problems$'
+
+# import runs once
+! diskette import
+stderr 'this project already has diskette tickets'
+
+-- docs/DEVELOPMENT.md --
+# Board
+
+[dev](./dev/)
+-- docs/dev/_sequence --
+5
+-- docs/dev/_index_header.md --
+# Development
+-- docs/dev/_done_note.md --
+Pruned by hand.
+-- docs/dev/backlog/ABC-0001-cache-the-config.md --
+---
+title: Cache the config
+priority: Medium
+size: S
+---
+
+Needs [parser](../todo/ABC-20260703-024622a-fix-the-parser.md) and [logs](../review/ABC-0002-tidy-the-logs.md).
+
+```
+    [not a link](../todo/ABC-20260703-024622a-fix-the-parser.md)
+```
+-- docs/dev/todo/ABC-20260703-024622a-fix-the-parser.md --
+---
+title: [Parser] Fix the parser
+type: bug
+priority: High
+---
+-- docs/dev/in-progress/ABC-0003-ship-the-importer.md --
+---
+title: Ship the importer
+type: feature
+priority: High
+---
+
+![diagram](../artifacts/ABC-0003/diagram.png) and the [spec](../../specs/ABC-0003-ship-the-importer.md#goal).
+-- docs/dev/review/ABC-20260703-024622-write-the-docs.md --
+---
+title: Write the docs
+type: task
+priority: Low
+---
+-- docs/dev/done/ABC-0002-tidy-the-logs.md --
+---
+title: Tidy the logs
+type: task
+priority: Low
+---
+-- docs/dev/archived/ABC-0004-old-idea.md --
+---
+title: Old idea
+type: feature
+priority: Low
+---
+-- docs/dev/artifacts/README.md --
+# Artifacts
+-- docs/dev/artifacts/ABC-0003/diagram.png --
+png
+-- docs/specs/README.md --
+# Specs
+-- docs/specs/ABC-0003-ship-the-importer.md --
+# Spec
+
+## Goal
+
+Built as the [plan](../plan/ABC-0003-ship-the-importer.md) says, for [the ticket](../dev/in-progress/ABC-0003-ship-the-importer.md).
+-- docs/specs/ABC-0099-no-ticket.md --
+# A spec whose ticket is gone
+-- docs/plan/README.md --
+# Plans
+-- docs/plan/ABC-0003-ship-the-importer.md --
+# Plan
+
+From the [spec](../specs/ABC-0003-ship-the-importer.md).
+-- docs/reviews/README.md --
+# Reviews
+-- docs/reviews/ABC-0003-review-2026-07-04.md --
+# Review of [the ticket](../dev/in-progress/ABC-0003-ship-the-importer.md)
+-- docs/wiki/home.md --
+[cache](../dev/backlog/ABC-0001-cache-the-config.md)
