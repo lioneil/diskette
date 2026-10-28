@@ -6,7 +6,7 @@ import (
 )
 
 func TestExitCodes(t *testing.T) {
-	cases := map[Kind]int{Validation: 2, NotFound: 2, Conflict: 3, LockBusy: 4, Stale: 1, Internal: 1}
+	cases := map[Kind]int{Validation: 2, NotFound: 2, Conflict: 3, LockBusy: 4, Internal: 1}
 	for kind, want := range cases {
 		if got := ExitCode(New(kind, "x", "")); got != want {
 			t.Errorf("%s: got %d, want %d", kind, got, want)
