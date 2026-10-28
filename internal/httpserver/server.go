@@ -6,6 +6,7 @@ import (
 	"io/fs"
 	"net"
 	"net/http"
+	"path"
 	"strings"
 	"sync"
 
@@ -31,6 +32,7 @@ func New(svc *domain.Service, assets fs.FS) *Server {
 	s.mux.HandleFunc("GET /api/tickets/{code}", s.ticket)
 	s.mux.HandleFunc("GET /api/sprints", s.sprints)
 	s.mux.HandleFunc("/api/", s.noRoute)
+	s.mux.HandleFunc("GET /files/{path...}", s.file)
 	return s
 }
 
@@ -46,6 +48,12 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 			forbidden(w, "origin "+origin+" may not call this board")
 			return
 		}
+	}
+	// The mux would answer a path holding . or .. with a redirect to its clean form; a project file path must
+	// already be clean.
+	if strings.HasPrefix(r.URL.Path, "/files/") && path.Clean(r.URL.Path) != r.URL.Path {
+		writeError(w, fail.New(fail.NotFound, "no file "+strings.TrimPrefix(r.URL.Path, "/files/"), ""))
+		return
 	}
 	s.mux.ServeHTTP(w, r)
 }
