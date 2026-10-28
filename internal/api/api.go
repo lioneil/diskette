@@ -64,3 +64,17 @@ type Comment struct {
 	Path    string `json:"path"`
 	Body    string `json:"body"`
 }
+
+// DocFile is a document in a ticket's folder other than the ticket file, such as its spec or plan.
+type DocFile struct {
+	Kind string `json:"kind"`
+	Path string `json:"path"`
+}
+
+// Detail is a ticket with its links in both directions, its documents and its comments.
+type Detail struct {
+	Ticket
+	Links    []Link    `json:"links"`
+	Docs     []DocFile `json:"docs"`
+	Comments []Comment `json:"comments"`
+}

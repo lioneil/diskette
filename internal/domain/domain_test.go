@@ -494,3 +494,57 @@ func TestMentions(t *testing.T) {
 		t.Errorf("got %v", got)
 	}
 }
+
+func TestDocAddsAFileOnceAndIgnoresLocalKinds(t *testing.T) {
+	s := setup(t)
+	ticket, _ := s.Create(NewTicket{Title: "Cache the config"})
+	doc, created, err := s.Doc(ticket.Code, "spec")
+	if err != nil || !created || doc.Path != "docs/dev/backlog/ABC-0001/ABC-0001-spec-cache-the-config.md" || read(t, s, doc.Path) != "# Cache the config\n" {
+		t.Fatalf("%+v %v %v", doc, created, err)
+	}
+	if again, created, err := s.Doc(ticket.Code, "spec"); err != nil || created || again != doc {
+		t.Errorf("second: %+v %v %v", again, created, err)
+	}
+	s.cfg.LocalKinds = append(s.cfg.LocalKinds, "notes")
+	if _, _, err := s.Doc(ticket.Code, "notes"); err != nil {
+		t.Fatal(err)
+	}
+	if !strings.Contains(read(t, s, ".gitignore"), "/docs/dev/**/*-notes-*.md\n") {
+		t.Errorf(".gitignore:\n%s", read(t, s, ".gitignore"))
+	}
+	for _, kind := range []string{"my-spec", "ticket", "comment", "Spec"} {
+		if _, _, err := s.Doc(ticket.Code, kind); fail.As(err).Kind != fail.Validation {
+			t.Errorf("%s: %v", kind, err)
+		}
+	}
+	docs, err := s.Docs(ticket.Code)
+	if err != nil || len(docs) != 2 || docs[0].Kind != "notes" || docs[1].Kind != "spec" {
+		t.Errorf("docs %+v %v", docs, err)
+	}
+}
+
+func TestShowCollectsLinksDocsAndComments(t *testing.T) {
+	s := setup(t)
+	a, _ := s.Create(NewTicket{Title: "A"})
+	b, _ := s.Create(NewTicket{Title: "B"})
+	if _, err := s.SetMe("ada"); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := s.Link(a.Code, "blocks", b.Code); err != nil {
+		t.Fatal(err)
+	}
+	if _, _, err := s.Doc(a.Code, "spec"); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := s.Comment(a.Code, NewComment{Text: "hi"}); err != nil {
+		t.Fatal(err)
+	}
+	da, err := s.Show(a.Code)
+	if err != nil || da.Code != a.Code || len(da.Links) != 1 || len(da.Docs) != 1 || len(da.Comments) != 1 {
+		t.Fatalf("a %+v %v", da, err)
+	}
+	db, err := s.Show(b.Code)
+	if err != nil || len(db.Links) != 1 || db.Links[0] != (api.Link{Kind: "blocked-by", Code: a.Code, Title: "A"}) || len(db.Docs) != 0 || len(db.Comments) != 0 {
+		t.Errorf("b %+v %v", db, err)
+	}
+}
