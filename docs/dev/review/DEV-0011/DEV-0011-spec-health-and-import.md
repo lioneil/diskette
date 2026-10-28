@@ -20,6 +20,7 @@ One package, `mdlink`, rewrites relative Markdown links, and `import`, `move`, `
 - A link is an inline link or image, `[text](target)` or `![alt](target)`, including the `<target>` form and a trailing `#anchor` or title. Links inside fenced code blocks, inline code and HTML comments are left alone, and a percent-encoded target such as `my%20diagram.png` is read as the file it names.
 - A target is relative when it has no URL scheme and does not start with `/` or `#`. Absolute targets and URLs are never touched.
 - Rewriting takes the file's old and new folder and a function that maps an old absolute target path to its new one. Each relative target is resolved against the file's old folder, mapped, and written back relative to the file's new folder, keeping its anchor. A target the function does not map keeps pointing at the same file, so a file that moved still points at targets that stayed put.
+- Every link Diskette writes or rewrites is a path relative to the file that holds it, with forward slashes, so it works on GitHub, in VS Code, in Obsidian and in the web board. Diskette never produces an absolute or root-relative target.
 - A move map is a set of old to new paths for files and folders. A path inside a moved folder maps to the same place inside the new folder.
 - The files scanned are every Markdown file under the tickets root (which holds the sprint files) and under `docs/wiki/`. `import` scans every Markdown file under the tracker folder instead.
 - Links are not indexed. Every caller finds the files that link into a path through one `mdlink` lookup that scans the files on each call, so the files stay the only source of truth and only these few write commands pay for the scan. The wiki's backlinks (DEV-0005) can later back that lookup with an indexed link table without changing its callers.
@@ -119,7 +120,7 @@ TDD, happy paths plus a test where one guards an invariant. Real temp directorie
 
 ## Out of scope
 
-A dry run for `import`; importing into a project that already has Diskette tickets; importing `tracker`'s progress ledgers from `sdd/` into ticket folders; fixing unparsable files; picking an active sprint when several are; rewriting links in Markdown outside the tickets root and `docs/wiki/` (a root `README.md`, for instance); the agent-kit side of the cutover (DEV-0006).
+A dry run for `import`; importing into a project that already has Diskette tickets; importing `tracker`'s progress ledgers from `sdd/` into ticket folders; fixing unparsable files; picking an active sprint when several are; rewriting links in Markdown outside the tickets root and `docs/wiki/` (a root `README.md`, for instance); the agent-kit side of the cutover (DEV-0006); keeping `[[wiki links]]` working when files are renamed (DEV-0005).
 
 ## Acceptance Criteria
 

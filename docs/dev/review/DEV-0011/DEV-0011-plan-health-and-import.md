@@ -3854,7 +3854,7 @@ replacing the current `path := filepath.Join(filepath.Dir(ticketFile), store.Doc
 
 ### Testing
 
-- [x] **Unit** · `internal/config/config_test.go`: the `Init` and `IgnoreKind` tests expect `/docs/dev/**/progress/*`. `internal/domain/domain_test.go`: `TestALocalKindDocumentLivesInItsOwnFolder`.
+- [x] **Unit** · `internal/config/config_test.go`: the `Init` and `IgnoreKind` tests expect `/docs/dev/**/progress/*`. `internal/domain/domain_test.go`: `TestALocalKindDocumentLivesInItsOwnFolder`. `internal/mdlink/mdlink_test.go`: `TestRewrittenLinksAreRelativeForwardSlashPaths` pins the rule that every rewritten link is a relative, forward-slash path that resolves, across the tickets root and `docs/wiki`.
 - [x] **Feature** · `cmd/diskette/testdata/content.txtar`: `doc ABC-0001 progress` writes into `progress/`, git ignores that file and `notes.md` beside it, `show` lists the document.
 - [x] **Verification** · Spec VP-7. Tick only after Verified when holds (use the verification skill).
 
