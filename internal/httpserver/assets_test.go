@@ -40,9 +40,18 @@ func TestAssetsPickAVariantAndCacheHashedFilesForever(t *testing.T) {
 	if w := get(h, "/favicon.svg"); w.Body.String() != "<svg/>" || w.Header().Get("Cache-Control") != "no-cache" || w.Header().Get("Vary") != "" {
 		t.Errorf("unhashed file: %q %v", w.Body, w.Header())
 	}
-	for _, target := range []string{"/", "/board/ABC-0001", "/assets/gone.js", "/assets/app-1a2b.js.br", "/assets/app-1a2b.js.gz"} {
+	for _, target := range []string{"/", "/board/ABC-0001", "/gone.js"} {
 		w := get(h, target)
 		if w.Code != http.StatusOK || w.Body.String() != "<!doctype html><title>Board</title>" || w.Header().Get("Content-Type") != "text/html; charset=utf-8" || w.Header().Get("Cache-Control") != "no-cache" || w.Header().Get("Content-Encoding") != "" {
+			t.Errorf("%s: %d %q %v", target, w.Code, w.Body, w.Header())
+		}
+	}
+	// A missing file under assets/, such as a lazy chunk of an older build, is not found rather than the page, which
+	// the browser would reject as the wrong type.
+	for _, target := range []string{"/assets/gone.js", "/assets/app-1a2b.js.br", "/assets/app-1a2b.js.gz"} {
+		w := get(h, target)
+		want := `{"error":{"code":"not_found","message":"no file ` + strings.TrimPrefix(target, "/") + `"}}` + "\n"
+		if w.Code != http.StatusNotFound || w.Body.String() != want || w.Header().Get("Cache-Control") == "public, max-age=31536000, immutable" {
 			t.Errorf("%s: %d %q %v", target, w.Code, w.Body, w.Header())
 		}
 	}
@@ -174,10 +183,10 @@ func TestAssetsAnswerHeadOfACompressedOnlyFileWithTheInflatedLength(t *testing.T
 
 func TestAssetsFallBackWhenOnlyBrotliExistsAndTheClientTakesNeither(t *testing.T) {
 	_, h := open(t, fstest.MapFS{
-		"index.html":            {Data: []byte("<title>Board</title>")},
-		"assets/app-1a2b.js.br": {Data: []byte("brotli bytes")},
+		"index.html": {Data: []byte("<title>Board</title>")},
+		"app.js.br":  {Data: []byte("brotli bytes")},
 	})
-	if w := get(h, "/assets/app-1a2b.js"); w.Code != http.StatusOK || w.Body.String() != "<title>Board</title>" || w.Header().Get("Cache-Control") != "no-cache" {
+	if w := get(h, "/app.js"); w.Code != http.StatusOK || w.Body.String() != "<title>Board</title>" || w.Header().Get("Cache-Control") != "no-cache" {
 		t.Errorf("%d %q %v", w.Code, w.Body, w.Header())
 	}
 }

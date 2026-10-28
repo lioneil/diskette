@@ -60,7 +60,7 @@ func TestGuardsRefuseAnotherHostOrOrigin(t *testing.T) {
 	forbidden("origin", get(h, "/api/meta", "Origin", "http://evil.test"), "origin http://evil.test may not call this board")
 	forbidden("https origin", get(h, "/api/meta", "Origin", "https://localhost"), "origin https://localhost may not call this board")
 
-	for _, host := range []string{"localhost", "localhost:7700", "[::1]:7700", "127.0.0.1"} {
+	for _, host := range []string{"localhost", "localhost:7700", "[::1]:7700", "127.0.0.1", "127.0.0.2:7700", "127.255.0.1"} {
 		r := httptest.NewRequest(http.MethodGet, "/api/meta", nil)
 		r.Host = host
 		w := httptest.NewRecorder()

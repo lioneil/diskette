@@ -78,8 +78,9 @@ func TestTheAPIReturnsWhatTheCLIPrints(t *testing.T) {
 
 func TestAReadWaitsOnAWriterThenReportsTheLock(t *testing.T) {
 	svc, h := open(t, fstest.MapFS{})
+	was := lock.Timeout
 	lock.Timeout = 100 * time.Millisecond
-	t.Cleanup(func() { lock.Timeout = 5 * time.Second })
+	t.Cleanup(func() { lock.Timeout = was })
 	held, err := lock.Acquire(svc.Config().StateDir())
 	if err != nil {
 		t.Fatal(err)

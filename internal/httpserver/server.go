@@ -88,10 +88,14 @@ func bare(host string) string {
 	return strings.TrimSuffix(strings.TrimPrefix(host, "["), "]")
 }
 
-// loopback reports whether host, without a port, is localhost, 127.0.0.1 or ::1. Any port is allowed so the Vite
-// dev server can call the API.
+// loopback reports whether host, without a port, is localhost or a loopback address such as 127.0.0.1, 127.0.0.2 or
+// ::1. Any port is allowed so the Vite dev server can call the API.
 func loopback(host string) bool {
-	return host == "localhost" || host == "127.0.0.1" || host == "::1"
+	if strings.EqualFold(host, "localhost") {
+		return true
+	}
+	ip := net.ParseIP(host)
+	return ip != nil && ip.IsLoopback()
 }
 
 // read refreshes the index, then runs fn holding the lock and writes what it returns, or its error.

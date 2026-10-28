@@ -13,6 +13,7 @@ import (
 	"time"
 
 	"github.com/lioneil/diskette/internal/api"
+	"github.com/lioneil/diskette/internal/fail"
 )
 
 // missingBuild is every page of a binary built without the front end, which still serves the API.
@@ -43,6 +44,11 @@ func (s *Server) asset(w http.ResponseWriter, r *http.Request) {
 		file, encoding, ok = s.pick(w, name, accept)
 	}
 	if !ok {
+		// A missing hashed file is an error, not the page: the browser would reject the page as the wrong type.
+		if strings.HasPrefix(name, "assets/") {
+			writeError(w, fail.New(fail.NotFound, "no file "+name, ""))
+			return
+		}
 		name = "index.html"
 		if file, encoding, ok = s.pick(w, name, accept); !ok {
 			w.Header().Set("Content-Type", "text/html; charset=utf-8")

@@ -18,6 +18,54 @@ import (
 	"github.com/lioneil/diskette/internal/store"
 )
 
+func TestTheFirstRefreshAnnouncesNothing(t *testing.T) {
+	*httpserver.PingInterval = 50 * time.Millisecond
+	t.Cleanup(func() { *httpserver.PingInterval = 15 * time.Second })
+	svc, h := open(t, fstest.MapFS{})
+	if _, err := svc.Create(domain.NewTicket{Title: "Cache the config"}); err != nil {
+		t.Fatal(err)
+	}
+	ts := httptest.NewServer(h)
+	defer ts.Close()
+
+	client := &http.Client{Timeout: 10 * time.Second}
+	resp, err := client.Get(ts.URL + "/api/events")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer resp.Body.Close()
+	lines := make(chan string, 16)
+	go func() {
+		stream := bufio.NewReader(resp.Body)
+		for {
+			line, err := stream.ReadString('\n')
+			if err != nil {
+				close(lines)
+				return
+			}
+			lines <- strings.TrimSuffix(line, "\n")
+		}
+	}()
+
+	// The first refresh sees the project's tickets for the first time and says nothing about them.
+	meta, err := client.Get(ts.URL + "/api/tickets")
+	if err != nil {
+		t.Fatal(err)
+	}
+	meta.Body.Close()
+	deadline := time.After(400 * time.Millisecond)
+	for quiet := false; !quiet; {
+		select {
+		case line := <-lines:
+			if strings.HasPrefix(line, "data:") {
+				t.Fatalf("announced on the first refresh: %s", line)
+			}
+		case <-deadline:
+			quiet = true
+		}
+	}
+}
+
 func TestEventsAnnounceEditsCommentsAndOtherWriters(t *testing.T) {
 	*httpserver.PingInterval = 50 * time.Millisecond
 	t.Cleanup(func() { *httpserver.PingInterval = 15 * time.Second })
