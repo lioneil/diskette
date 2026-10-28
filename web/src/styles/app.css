@@ -299,14 +299,6 @@ body.dk-resizing { cursor: col-resize; user-select: none; }
 .dk-side.dk-entering { animation: dk-side-in var(--dur) var(--ease-out); }
 .dk-side.dk-leaving { animation: dk-side-out 140ms var(--ease) forwards; }
 
-@media (prefers-reduced-motion: reduce) {
-  .dk-menu.dk-entering, .dk-menu.dk-leaving, .dk-banner.dk-entering, .dk-banner.dk-leaving { animation: none; }
-  .dk-drawer.dk-entering, .dk-drawer.dk-leaving, .dk-drawer-scrim, .dk-drawer-scrim.dk-leaving { animation: none; }
-  .dk-side.dk-entering, .dk-side.dk-leaving, .dk-scrim, .dk-scrim.dk-leaving { animation: none; }
-  .dk-palette .dialog.palette, .backdrop.dk-leaving, .backdrop.dk-leaving .dialog { animation: none; }
-  .dk-live.pulse .status-dot { animation: none; }
-}
-
 /* ---------- Narrower screens ---------- */
 @media (max-width: 760px) {
   .dk-bar { grid-template-columns: auto minmax(0, 1fr) auto; gap: 6px; padding: 0 6px; }
@@ -356,4 +348,11 @@ body.dk-resizing { cursor: col-resize; user-select: none; }
   .dk-settings .dialog-body { padding: 0 16px 20px; }
   .dk-set-row { padding: 14px; }
   .dk-theme .btn { min-height: 40px; }
+}
+
+/* Last in the file and important, so no later or more specific enter or leave rule can outrank it */
+@media (prefers-reduced-motion: reduce) {
+  .dk-menu, .dk-banner, .dk-drawer, .dk-drawer-scrim, .dk-side, .dk-scrim, .dk-live.pulse .status-dot,
+  .backdrop, .backdrop .dialog, .backdrop.dk-leaving, .backdrop.dk-leaving .dialog,
+  .dk-palette .dialog.palette, .backdrop.dk-settings .dialog, .backdrop.dk-shortcuts .dialog { animation: none !important; }
 }

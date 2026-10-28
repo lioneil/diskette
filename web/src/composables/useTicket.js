@@ -21,6 +21,8 @@ export function useTicket() {
       ticket.value = t
     } catch (e) {
       if (mine !== turn) return
+      // A refetch of the ticket on screen that fails for any reason but 404 keeps what is shown.
+      if (e.status !== 404 && ticket.value?.code === code) return
       ticket.value = null
       if (e.status === 404) notFound.value = true
       else error.value = e

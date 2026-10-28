@@ -46,6 +46,21 @@ const closeSheet = () => {
   if (mobile.value) sideShown.value = false
 }
 
+// The open sheet takes focus and the board behind it is inert; closing hands focus back to the toggle,
+// unless something else (a dialog, the ticket panel) has already taken it.
+watch(sideShown, (open) => {
+  if (!mobile.value) return
+  nextTick(() => {
+    if (open) {
+      document.querySelector('.dk-side a, .dk-side button')?.focus()
+      return
+    }
+    const at = document.activeElement
+    if (at && at !== document.body && !at.closest('.dk-side')) return
+    document.querySelector('.dk-bar button[aria-label="Toggle sidebar"]')?.focus()
+  })
+})
+
 // ---------- Dialogs ----------
 // One at a time: the palette, settings or the shortcuts list. The page behind is inert while open.
 const overlay = ref(null)
@@ -174,7 +189,7 @@ onBeforeUnmount(() => phone.removeEventListener('change', onPhone))
       <Transition enter-active-class="dk-entering" leave-active-class="dk-leaving">
         <Sidebar v-if="sideShown" :inert="!!code" @settings="show('settings')" @navigate="closeSheet" />
       </Transition>
-      <main id="main" class="dk-main" :inert="!!code">
+      <main id="main" class="dk-main" :inert="!!code || (mobile && sideShown)">
         <router-view />
       </main>
       <Transition enter-active-class="dk-entering" leave-active-class="dk-leaving">

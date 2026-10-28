@@ -23,6 +23,7 @@ const dialog = ref(null)
 const input = ref(null)
 const selected = ref(0)
 const found = ref([])
+const foundFor = ref(null)
 const settled = ref(null)
 let turn = 0
 
@@ -39,7 +40,9 @@ const items = computed(() => {
     const t = term.value.toLowerCase()
     const byCode = tickets.value.filter((x) => x.code.toLowerCase().includes(t))
     const codes = new Set(byCode.map((x) => x.code))
-    return [...byCode, ...found.value.filter((x) => !codes.has(x.code))].slice(0, 30)
+    // Results fetched for an earlier term are not shown while the next request is pending.
+    const fetched = foundFor.value === term.value ? found.value : []
+    return [...byCode, ...fetched.filter((x) => !codes.has(x.code))].slice(0, 30)
   }
   return recent.value.map((code) => tickets.value.find((t) => t.code === code)).filter(Boolean)
 })
@@ -51,12 +54,13 @@ async function search(text) {
   const mine = ++turn
   try {
     const result = await getTickets(text)
-    if (mine !== turn) return
+    if (mine !== turn || text !== term.value) return
     found.value = result.slice(0, 30)
   } catch {
-    if (mine !== turn) return
+    if (mine !== turn || text !== term.value) return
     found.value = []
   }
+  foundFor.value = text
   settled.value = text
 }
 const later = debounce(search, 150)
@@ -68,7 +72,13 @@ watch(
   },
   { immediate: true },
 )
-watch(items, () => {
+// A reload keeps the highlighted entry while it is still listed; the term and the mode (declared after, so it wins) reset it.
+watch(items, (now, before) => {
+  const was = before[selected.value]
+  const at = was ? now.findIndex((x) => (x.code ?? x.label) === (was.code ?? was.label)) : -1
+  selected.value = at < 0 ? 0 : at
+})
+watch([term, commandMode], () => {
   selected.value = 0
 })
 
@@ -157,7 +167,7 @@ onBeforeUnmount(() => document.removeEventListener('keydown', onEscape, true))
         </button>
       </div>
       <div id="pal-list" class="palette-list" role="listbox" aria-label="Results">
-        <div v-if="!commandMode && items.length" class="palette-group">{{ group }}</div>
+        <div v-if="!commandMode && items.length" class="palette-group" role="presentation">{{ group }}</div>
         <template v-if="commandMode">
           <button
             v-for="(c, i) in items"
