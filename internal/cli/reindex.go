@@ -20,7 +20,7 @@ func (a *app) reindexCmd() *cobra.Command {
 		RunE: func(*cobra.Command, []string) error {
 			if !force {
 				if a.json {
-					return fail.New(fail.Validation, "reindex --json needs --force", "pass --force")
+					return fail.New(fail.Validation, "reindex --json needs --force", "run diskette reindex --force")
 				}
 				if !isTerminal(a.stdin) {
 					return fail.New(fail.Validation, "reindex asks before it rebuilds, and stdin is not a terminal", "run diskette reindex --force")

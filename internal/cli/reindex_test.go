@@ -27,7 +27,7 @@ func TestReindexRefusesToAskUnderJSON(t *testing.T) {
 		t.Fatal("init failed")
 	}
 	code, stdout, stderr := run(t, "reindex", "--json")
-	if code != 2 || stderr != "" || !strings.Contains(stdout, `"message":"reindex --json needs --force"`) || !strings.Contains(stdout, `"hint":"pass --force"`) {
+	if code != 2 || stderr != "" || !strings.Contains(stdout, `"message":"reindex --json needs --force"`) || !strings.Contains(stdout, `"hint":"run diskette reindex --force"`) {
 		t.Errorf("--json without --force: %d %q %q", code, stdout, stderr)
 	}
 	if code, stdout, _ := run(t, "reindex", "--json", "--force"); code != 0 || stdout != "{\"indexed\":0}\n" {
