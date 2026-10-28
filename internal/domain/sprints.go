@@ -289,6 +289,9 @@ func (s *Service) StartSprint(ref string) (api.Sprint, error) {
 			day, _ := time.Parse("2006-01-02", start)
 			d.SetTime("end", day.AddDate(0, 0, 13).Format("2006-01-02"))
 		}
+		if end := d.Get("end"); end < start {
+			return fail.New(fail.Validation, "end "+end+" is before start "+start, "")
+		}
 		d.Set("state", "active")
 		d.SetEntries("committed", committed)
 		return s.writeSprint(sp)

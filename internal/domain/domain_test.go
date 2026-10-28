@@ -849,3 +849,22 @@ func TestABrokenActiveSprintFileStopsAWriteBeforeItLands(t *testing.T) {
 		t.Errorf("ABC-0002 was written: %v", err)
 	}
 }
+
+func TestStartRefusesAHandEditedEndBeforeTheStart(t *testing.T) {
+	s := setup(t)
+	sp, err := s.NewSprint(SprintInput{Name: "One", Start: "2026-11-02"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	path := filepath.Join(s.cfg.Dir, sp.Path)
+	data, err := os.ReadFile(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(path, []byte(strings.Replace(string(data), "start: 2026-11-02\n", "start: 2026-11-02\nend: 2026-11-01\n", 1)), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := s.StartSprint(sp.Code); err == nil || fail.As(err).Message != "end 2026-11-01 is before start 2026-11-02" {
+		t.Errorf("start: %v", err)
+	}
+}
