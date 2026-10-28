@@ -48,6 +48,84 @@ func TestFilesServesTheLinkRootsOnly(t *testing.T) {
 	}
 }
 
+func TestFilesRefuseSymlinksLeavingTheLinkRoots(t *testing.T) {
+	svc, h := open(t, fstest.MapFS{})
+	if _, err := svc.Create(domain.NewTicket{Title: "Cache the config"}); err != nil {
+		t.Fatal(err)
+	}
+	dir := svc.Config().Dir
+	wiki := filepath.Join(dir, "docs", "wiki")
+	if err := os.MkdirAll(wiki, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	outside := t.TempDir()
+	if err := os.WriteFile(filepath.Join(outside, "secret.txt"), []byte("secret\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	tickets := filepath.Join(dir, "docs", "dev", "backlog", "ABC-0001")
+	links := map[string]string{
+		filepath.Join(wiki, "file.txt"):    filepath.Join(outside, "secret.txt"),
+		filepath.Join(wiki, "dir"):         outside,
+		filepath.Join(tickets, "file.txt"): filepath.Join(outside, "secret.txt"),
+		filepath.Join(tickets, "dir"):      outside,
+	}
+	for link, target := range links {
+		if err := os.Symlink(target, link); err != nil {
+			t.Skipf("symlinks unavailable: %v", err)
+		}
+	}
+	for _, target := range []string{
+		"/files/docs/wiki/file.txt", "/files/docs/wiki/dir/secret.txt",
+		"/files/docs/dev/backlog/ABC-0001/file.txt", "/files/docs/dev/backlog/ABC-0001/dir/secret.txt",
+	} {
+		if w := get(h, target); w.Code != http.StatusNotFound {
+			t.Errorf("%s: %d %s", target, w.Code, w.Body)
+		}
+	}
+}
+
+func TestFilesServeSymlinksWithinTheSameLinkRoot(t *testing.T) {
+	svc, h := open(t, fstest.MapFS{})
+	dir := svc.Config().Dir
+	wiki := filepath.Join(dir, "docs", "wiki")
+	if err := os.MkdirAll(filepath.Join(wiki, "real"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(wiki, "real", "page.md"), []byte("# page\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.Symlink(filepath.Join(wiki, "real", "page.md"), filepath.Join(wiki, "alias.md")); err != nil {
+		t.Skipf("symlinks unavailable: %v", err)
+	}
+	w := get(h, "/files/docs/wiki/alias.md")
+	if w.Code != http.StatusOK || w.Body.String() != "# page\n" {
+		t.Errorf("alias: %d %q", w.Code, w.Body)
+	}
+}
+
+func TestFilesRefuseTheStateFolderInAnyCase(t *testing.T) {
+	cfg, err := config.InitAt(t.TempDir(), "ABC", "", ".")
+	if err != nil {
+		t.Fatal(err)
+	}
+	svc, err := domain.Open(cfg)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer svc.Close()
+	upper := filepath.Join(cfg.Dir, ".DISKETTE")
+	if err := os.MkdirAll(upper, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(upper, "config.yml"), []byte("x\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	h := httpserver.New(svc, fstest.MapFS{})
+	if w := get(h, "/files/.DISKETTE/config.yml"); w.Code != http.StatusNotFound {
+		t.Errorf("uppercase state folder: %d", w.Code)
+	}
+}
+
 func TestFilesNeverServesTheStateFolder(t *testing.T) {
 	cfg, err := config.InitAt(t.TempDir(), "ABC", "", ".")
 	if err != nil {
