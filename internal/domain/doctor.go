@@ -7,8 +7,9 @@ import (
 )
 
 // Doctor scans the files for problems under the lock. With fix set it first repairs every problem that has one right
-// answer, renumbering a duplicate as Renumber does, and returns those repairs, marked fixed, ahead of the problems
-// left. It does not go through mutate, so a file that fails to parse is reported instead of stopping it.
+// answer, renumbering a duplicate as Renumber does and logging in the active sprint the scope changes that causes, and
+// returns those repairs, marked fixed, ahead of the problems left. It does not go through mutate, so a file that fails
+// to parse is reported instead of stopping it.
 func (s *Service) Doctor(fix bool) ([]api.Problem, error) {
 	l, err := lock.Acquire(s.cfg.StateDir())
 	if err != nil {
@@ -28,6 +29,9 @@ func (s *Service) Doctor(fix bool) ([]api.Problem, error) {
 			return nil, err
 		}
 		if _, err := s.ix.Refresh(); err != nil {
+			return nil, err
+		}
+		if err := s.reconcile(); err != nil {
 			return nil, err
 		}
 	}

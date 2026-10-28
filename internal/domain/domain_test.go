@@ -1052,3 +1052,33 @@ func TestDoctorRenumbersTheLaterDuplicate(t *testing.T) {
 		t.Errorf("wiki %q", wiki)
 	}
 }
+
+func TestDoctorFixLogsARenumberedTicketInTheActiveSprint(t *testing.T) {
+	s := setup(t)
+	one, err := s.NewSprint(SprintInput{Name: "One"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := s.Create(NewTicket{Title: "First", Sprint: one.Code}); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := s.StartSprint(one.Code); err != nil {
+		t.Fatal(err)
+	}
+	writeFile(t, s, "docs/dev/todo/ABC-0001/ABC-0001-ticket-later.md", "---\ntitle: Later\nsprint: SPRINT-0001\ncreated: 2026-10-28T09:00:00+08:00\n---\n")
+
+	if _, err := s.Doctor(true); err != nil {
+		t.Fatal(err)
+	}
+	files, err := filepath.Glob(s.abs("docs/dev/sprints/SPRINT-0001-*.md"))
+	if err != nil || len(files) != 1 {
+		t.Fatalf("sprint files %v %v", files, err)
+	}
+	log, err := os.ReadFile(files[0])
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !strings.Contains(string(log), "added:") || !strings.Contains(string(log), "ABC-0002") {
+		t.Errorf("sprint log lacks the renumbered ticket:\n%s", log)
+	}
+}
