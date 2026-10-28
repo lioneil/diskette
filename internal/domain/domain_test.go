@@ -924,3 +924,74 @@ func TestReindexRebuildsFromTheFiles(t *testing.T) {
 		t.Errorf("list %v %v", tickets, err)
 	}
 }
+
+func TestRenumberAFolderOfItsOwn(t *testing.T) {
+	s := setup(t)
+	a, _ := s.Create(NewTicket{Title: "A"})
+	b, _ := s.Create(NewTicket{Title: "B"})
+	if _, err := s.Link(a.Code, "relates", b.Code); err != nil {
+		t.Fatal(err)
+	}
+	toB, toA := "See [B](../ABC-0002/ABC-0002-ticket-b.md).", "Tracked as ABC-0002, after [A](../ABC-0001/ABC-0001-ticket-a.md)."
+	if _, err := s.Update(a.Code, Edit{Body: &toB}); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := s.Update(b.Code, Edit{Body: &toA}); err != nil {
+		t.Fatal(err)
+	}
+	if _, _, err := s.Doc(b.Code, "spec"); err != nil {
+		t.Fatal(err)
+	}
+
+	r, err := s.Renumber(b.Code)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if r.Old != "ABC-0002" || r.Ticket.Code != "ABC-0003" || r.Ticket.Path != "docs/dev/backlog/ABC-0003/ABC-0003-ticket-b.md" {
+		t.Fatalf("got %+v", r)
+	}
+	if _, err := os.Stat(s.abs("docs/dev/backlog/ABC-0003/ABC-0003-spec-b.md")); err != nil {
+		t.Errorf("spec not renamed: %v", err)
+	}
+	if _, err := os.Stat(s.abs("docs/dev/backlog/ABC-0002")); !os.IsNotExist(err) {
+		t.Errorf("old folder still there: %v", err)
+	}
+	if file := read(t, s, r.Ticket.Path); !strings.Contains(file, "Tracked as ABC-0003, after [A](../ABC-0001/ABC-0001-ticket-a.md).") {
+		t.Errorf("ticket:\n%s", file)
+	}
+	if file := read(t, s, a.Path); !strings.Contains(file, "[B](../ABC-0003/ABC-0003-ticket-b.md)") {
+		t.Errorf("link not rewritten:\n%s", file)
+	}
+	if !slices.Equal(r.Mentions, []string{a.Path}) {
+		t.Errorf("mentions %v", r.Mentions)
+	}
+}
+
+func TestRenumberOneOfTwoTicketsInAFolder(t *testing.T) {
+	s := setup(t)
+	a, _ := s.Create(NewTicket{Title: "A"})
+	writeFile(t, s, "docs/dev/backlog/ABC-0001/ABC-0001-ticket-other.md", "---\ntitle: Other\n---\n")
+	writeFile(t, s, "docs/dev/backlog/ABC-0001/ABC-0001-spec-other.md", "# Spec for ABC-0001\n")
+	writeFile(t, s, "docs/dev/backlog/ABC-0001/comments/ABC-0001-comment-20261027-140200-ada.md", "---\nauthor: ada\n---\n")
+
+	_, err := s.Renumber(a.Code)
+	if f := fail.As(err); f.Kind != fail.Validation || f.Hint != "run diskette renumber docs/dev/backlog/ABC-0001/ABC-0001-ticket-other.md" {
+		t.Fatalf("shared code: %v (hint %q)", err, f.Hint)
+	}
+	r, err := s.Renumber(s.abs("docs/dev/backlog/ABC-0001/ABC-0001-ticket-other.md"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if r.Ticket.Code != "ABC-0002" || r.Ticket.Title != "Other" {
+		t.Fatalf("got %+v", r.Ticket)
+	}
+	if spec := read(t, s, "docs/dev/backlog/ABC-0002/ABC-0002-spec-other.md"); spec != "# Spec for ABC-0002\n" {
+		t.Errorf("spec %q", spec)
+	}
+	if _, err := os.Stat(s.abs(a.Path)); err != nil {
+		t.Errorf("the other ticket moved: %v", err)
+	}
+	if !slices.Equal(r.Left, []string{"docs/dev/backlog/ABC-0001/comments/ABC-0001-comment-20261027-140200-ada.md"}) {
+		t.Errorf("left %v", r.Left)
+	}
+}
