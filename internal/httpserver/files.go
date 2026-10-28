@@ -6,35 +6,52 @@ import (
 	"path/filepath"
 	"strings"
 
+	"github.com/lioneil/diskette/internal/config"
 	"github.com/lioneil/diskette/internal/fail"
 )
 
 // file serves a project file under the link roots, so the board can show documents and images and follow relative
-// links. Any other path, the .diskette folder and a folder are not found. The headers keep an SVG or HTML file opened
-// on its own from running script with the board's origin, and no-cache lets an edited document show on its next
-// fetch.
+// links. Any other path, a path through a folder or file whose name starts with a dot (.diskette, .git, .env) and a
+// folder are not found. When the tickets root is the project folder, only the column folders, the sprint files and
+// docs/wiki are served. The headers keep an SVG or HTML file opened on its own from running script with the board's
+// origin, and no-cache lets an edited document show on its next fetch.
 func (s *Server) file(w http.ResponseWriter, r *http.Request) {
 	rel := r.PathValue("path")
 	missing := fail.New(fail.NotFound, "no file "+rel, "")
 	local, err := filepath.Localize(rel)
-	if err != nil || strings.EqualFold(strings.SplitN(rel, "/", 2)[0], ".diskette") {
+	if err != nil || dotted(rel) {
 		writeError(w, missing)
 		return
 	}
 	s.mu.Lock()
 	cfg := s.svc.Config()
 	s.mu.Unlock()
-	// Symlinks are resolved on both sides, so a link that leaves a root or reaches the state folder is not found.
+	// Symlinks are resolved on both sides, so a link that leaves a root or reaches a dotted path is not found.
 	path, err := filepath.EvalSymlinks(filepath.Join(cfg.Dir, local))
-	if err != nil || within(path, filepath.Join(cfg.Dir, ".diskette")) {
+	if err != nil {
+		writeError(w, missing)
+		return
+	}
+	project, err := filepath.EvalSymlinks(cfg.Dir)
+	if err != nil {
+		writeError(w, missing)
+		return
+	}
+	// A root outside the project folder is not covered by this check; the request path was checked above.
+	if inProject, err := filepath.Rel(project, path); err == nil && !strings.HasPrefix(inProject, "..") && dotted(filepath.ToSlash(inProject)) {
 		writeError(w, missing)
 		return
 	}
 	inside := false
-	for _, root := range cfg.LinkRoots() {
+	for _, root := range serveRoots(cfg, project) {
 		inside = inside || within(path, root)
 	}
 	if !inside {
+		writeError(w, missing)
+		return
+	}
+	// A pipe or device would block the open, so only a regular file is opened.
+	if info, err := os.Stat(path); err != nil || !info.Mode().IsRegular() {
 		writeError(w, missing)
 		return
 	}
@@ -56,6 +73,30 @@ func (s *Server) file(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("Content-Security-Policy", "sandbox")
 	w.Header().Set("Cache-Control", "no-cache")
 	http.ServeContent(w, r, info.Name(), info.ModTime(), f)
+}
+
+// dotted reports whether a slash-separated path has a segment starting with a dot.
+func dotted(rel string) bool {
+	for _, seg := range strings.Split(rel, "/") {
+		if strings.HasPrefix(seg, ".") {
+			return true
+		}
+	}
+	return false
+}
+
+// serveRoots are the folders /files/ may serve from: the link roots, narrowed when the tickets root is the project
+// folder itself to the column folders, the sprint files and docs/wiki, so the rest of the project stays private.
+func serveRoots(cfg *config.Config, project string) []string {
+	tickets, err := filepath.EvalSymlinks(cfg.TicketsDir())
+	if err != nil || tickets != project {
+		return cfg.LinkRoots()
+	}
+	roots := []string{filepath.Join(project, "sprints"), filepath.Join(project, "docs", "wiki")}
+	for _, column := range cfg.Workflow.Columns {
+		roots = append(roots, filepath.Join(project, column))
+	}
+	return roots
 }
 
 // within reports whether path, once symlinks in both are resolved, is strictly inside dir. A dir that does not exist

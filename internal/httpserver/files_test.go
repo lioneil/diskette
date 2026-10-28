@@ -4,8 +4,10 @@ import (
 	"net/http"
 	"os"
 	"path/filepath"
+	"syscall"
 	"testing"
 	"testing/fstest"
+	"time"
 
 	"github.com/lioneil/diskette/internal/config"
 	"github.com/lioneil/diskette/internal/domain"
@@ -127,6 +129,18 @@ func TestFilesRefuseTheStateFolderInAnyCase(t *testing.T) {
 }
 
 func TestFilesNeverServesTheStateFolder(t *testing.T) {
+	h, _ := openAtProjectRoot(t)
+	if w := get(h, "/files/backlog/ABC-0001/ABC-0001-ticket-cache-the-config.md"); w.Code != http.StatusOK {
+		t.Errorf("under the root: %d", w.Code)
+	}
+	if w := get(h, "/files/.diskette/config.yml"); w.Code != http.StatusNotFound {
+		t.Errorf("state folder: %d", w.Code)
+	}
+}
+
+// openAtProjectRoot makes a project whose tickets root is the project folder, holding one ticket.
+func openAtProjectRoot(t *testing.T) (*httpserver.Server, string) {
+	t.Helper()
 	cfg, err := config.InitAt(t.TempDir(), "ABC", "", ".")
 	if err != nil {
 		t.Fatal(err)
@@ -135,12 +149,63 @@ func TestFilesNeverServesTheStateFolder(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	defer svc.Close()
-	h := httpserver.New(svc, fstest.MapFS{})
-	if w := get(h, "/files/backlog/.gitkeep"); w.Code != http.StatusOK {
-		t.Errorf("under the root: %d", w.Code)
+	t.Cleanup(func() { svc.Close() })
+	if _, err := svc.Create(domain.NewTicket{Title: "Cache the config"}); err != nil {
+		t.Fatal(err)
 	}
-	if w := get(h, "/files/.diskette/config.yml"); w.Code != http.StatusNotFound {
-		t.Errorf("state folder: %d", w.Code)
+	return httpserver.New(svc, fstest.MapFS{}), cfg.Dir
+}
+
+func TestFilesServeOnlyTicketsSprintsAndWikiWhenTheRootIsTheProject(t *testing.T) {
+	h, dir := openAtProjectRoot(t)
+	for rel, text := range map[string]string{
+		".git/config": "[core]\n", ".env": "SECRET=1\n", "go.mod": "module x\n", "web/package.json": "{}\n",
+		"sprints/SPR-0001-one.md": "# one\n", "docs/wiki/page.md": "# page\n",
+		"backlog/ABC-0001/.hidden.md": "x\n",
+	} {
+		path := filepath.Join(dir, filepath.FromSlash(rel))
+		if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(path, []byte(text), 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+	ticket := "/files/backlog/ABC-0001/ABC-0001-ticket-cache-the-config.md"
+	for _, target := range []string{ticket, "/files/sprints/SPR-0001-one.md", "/files/docs/wiki/page.md"} {
+		if w := get(h, target); w.Code != http.StatusOK {
+			t.Errorf("%s: %d %s", target, w.Code, w.Body)
+		}
+	}
+	for _, target := range []string{"/files/.git/config", "/files/.env", "/files/go.mod", "/files/web/package.json", "/files/backlog/ABC-0001/.hidden.md", "/files/.diskette/config.yml"} {
+		if w := get(h, target); w.Code != http.StatusNotFound {
+			t.Errorf("%s: %d %s", target, w.Code, w.Body)
+		}
+	}
+
+	// A link inside a ticket folder that reaches the state folder is not found.
+	if err := os.Symlink(filepath.Join(dir, ".diskette", "config.yml"), filepath.Join(dir, "backlog", "ABC-0001", "state.md")); err != nil {
+		t.Skipf("symlinks unavailable: %v", err)
+	}
+	if w := get(h, "/files/backlog/ABC-0001/state.md"); w.Code != http.StatusNotFound {
+		t.Errorf("link into the state folder: %d %s", w.Code, w.Body)
+	}
+}
+
+func TestFilesRefuseAFifoWithoutBlocking(t *testing.T) {
+	h, dir := openAtProjectRoot(t)
+	fifo := filepath.Join(dir, "backlog", "ABC-0001", "pipe.md")
+	if err := syscall.Mkfifo(fifo, 0o644); err != nil {
+		t.Skipf("fifo unavailable: %v", err)
+	}
+	done := make(chan int, 1)
+	go func() { done <- get(h, "/files/backlog/ABC-0001/pipe.md").Code }()
+	select {
+	case code := <-done:
+		if code != http.StatusNotFound {
+			t.Errorf("fifo: %d", code)
+		}
+	case <-time.After(3 * time.Second):
+		t.Fatal("the request for a fifo blocked")
 	}
 }
