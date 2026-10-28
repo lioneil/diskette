@@ -19,7 +19,7 @@ The [DEV-0001 spec](../DEV-0001/DEV-0001-spec-diskette.md) promises a web board 
 
 ### The `httpserver` package
 
-`httpserver.New(svc *domain.Service, assets fs.FS) http.Handler` builds the whole server: the API, the project files, the SPA and the guards. `serve` passes the embedded SPA; tests pass an `fstest.MapFS`. The handler runs every call to the domain service while holding one mutex, since `Service` is not safe for concurrent use. Reads are cheap, and one browser makes few calls.
+`httpserver.New(svc *domain.Service, assets fs.FS) *Server` builds the whole server, an `http.Handler` holding the API, the project files, the SPA and the guards, and `(*Server).Watch(ctx)` runs the live update ticker until the context ends. `serve` passes the embedded SPA; tests pass an `fstest.MapFS`. The handler runs every call to the domain service while holding one mutex, since `Service` is not safe for concurrent use. Reads are cheap, and one browser makes few calls.
 
 **Guards.** Every request passes two checks before routing, against DNS rebinding and against other sites calling the API from a browser:
 
@@ -98,9 +98,10 @@ Raw HTML in Markdown is sanitised by DOMPurify before it is inserted.
 
 - `internal/httpserver`: `New`, the guards, routes, error mapping, project files, assets, and the live update hub.
 - `internal/index`: gains `ParseQuery`, moved from `internal/cli/list.go`.
+- `internal/domain`: gains `Tickets`, which takes the column check, the sprint resolution and the body blanking out of the `list` command so the CLI and the API share them.
 - `internal/cli`: gains `serve.go`; `list` calls `index.ParseQuery`.
 - `web/`: the SPA and `embed.go`.
-- `api`: gains `Meta`, `Column` and `Event`.
+- `internal/api`: gains `Meta`, `Column` and `Event`.
 
 ## Testing
 
