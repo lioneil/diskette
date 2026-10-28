@@ -2096,7 +2096,7 @@ func SplitDocName(name string) (code, kind, subject string, ok bool) {
 - Consumes: `scan(cfg *config.Config) ([]finding, error)` with `finding{api.Problem; abs []string; target string}`, `health.Scan(cfg *config.Config) ([]api.Problem, error)`, `store.GitDates(path string) (time.Time, time.Time, bool)`, `store.SplitDocName(name string) (code, kind, subject string, ok bool)`, `store.Read(path string) (*store.Doc, error)`, `store.Rename(from, to string) error`, `store.Write(path string, data []byte, expectedHash string) (string, error)`, `store.HashBytes(data []byte) string`, `mdlink.Files(roots ...string) ([]string, error)`, `mdlink.Sources(files, targets []string) ([]string, error)`, `(mdlink.Moves).From() []string`, `mdlink.RewriteFiles(files []string, moves, redirects Moves) ([]string, []Failure)`, `mdlink.Rewrite(text, oldDir, newDir string, mapPath func(string) (string, bool)) (string, bool)`, `mdlink.Split(target string) (string, string)`, the test helpers `setup`, `write` and `kinds` in `internal/health/health_test.go`.
 - Produces: `health.Fix(cfg *config.Config, renumber func(path string) (string, error)) ([]api.Problem, error)`. Fixed messages: `merged into <folder>`, `renumbered <path> to <CODE>` (joined with `; ` when a code has more than two tickets), `raised to <n>`, `<target> now points at <new target>`.
 
-- [ ] **Step 1: Write the failing test.** In `internal/health/health_test.go`, add `"strings"` and `"time"` to the imports and append:
+- [x] **Step 1: Write the failing test.** In `internal/health/health_test.go`, add `"strings"` and `"time"` to the imports and append:
 
 ```go
 func TestFixMergesASplitRaisesTheSequenceAndRepairsALink(t *testing.T) {
@@ -2147,8 +2147,8 @@ func TestFixMergesASplitRaisesTheSequenceAndRepairsALink(t *testing.T) {
 }
 ```
 
-- [ ] **Step 2: Run it, watch it fail.** `go test ./internal/health/` fails to compile: `undefined: Fix`.
-- [ ] **Step 3: Write the fixes.** Create `internal/health/fix.go`:
+- [x] **Step 2: Run it, watch it fail.** `go test ./internal/health/` fails to compile: `undefined: Fix`.
+- [x] **Step 3: Write the fixes.** Create `internal/health/fix.go`:
 
 ```go
 package health
@@ -2385,8 +2385,8 @@ func relink(cfg *config.Config, file, target string) (string, error) {
 
 The duplicate fix is tested through `Doctor` with the real `renumber` (`TestDoctorRenumbersTheLaterDuplicate` in `internal/domain/domain_test.go`); here the callback fails the test if it is called.
 
-- [ ] **Step 4: Run it, watch it pass.** `go test ./internal/health/` → `ok`.
-- [ ] **Step 5: Commit.** `test -z "$(gofmt -l .)" && go vet ./...` prints nothing and exits 0; then `git add internal && git -c user.name="John Lioneil Dionisio" -c user.email="john.dionisio1@gmail.com" commit -m "feat(health): merge splits, renumber duplicates, raise the sequence and repair links"`.
+- [x] **Step 4: Run it, watch it pass.** `go test ./internal/health/` → `ok`.
+- [x] **Step 5: Commit.** `test -z "$(gofmt -l .)" && go vet ./...` prints nothing and exits 0; then `git add internal && git -c user.name="John Lioneil Dionisio" -c user.email="john.dionisio1@gmail.com" commit -m "feat(health): merge splits, renumber duplicates, raise the sequence and repair links"`.
 
 ### Task 10: Doctor in the domain
 
@@ -2398,7 +2398,7 @@ The duplicate fix is tested through `Doctor` with the real `renumber` (`TestDoct
 - Consumes: `lock.Acquire(stateDir string) (*lock.Lock, error)`, `(*index.Index).Refresh() (index.Changes, error)`, `health.Fix(cfg *config.Config, renumber func(path string) (string, error)) ([]api.Problem, error)`, `health.Scan(cfg *config.Config) ([]api.Problem, error)`, `(*Service).renumber(path string) (Renumbered, error)` (the caller holds the lock; `Renumbered.Ticket.Code` is the new code), the test helpers `setup`, `read` and `writeFile` in `internal/domain/domain_test.go`.
 - Produces: `(*Service).Doctor(fix bool) ([]api.Problem, error)`: the repairs, marked `Fixed`, then the problems left.
 
-- [ ] **Step 1: Write the failing test.** Append to `internal/domain/domain_test.go`:
+- [x] **Step 1: Write the failing test.** Append to `internal/domain/domain_test.go`:
 
 ```go
 func TestDoctorRenumbersTheLaterDuplicate(t *testing.T) {
@@ -2430,8 +2430,8 @@ func TestDoctorRenumbersTheLaterDuplicate(t *testing.T) {
 }
 ```
 
-- [ ] **Step 2: Run it, watch it fail.** `go test ./internal/domain/ -run TestDoctor` fails to compile: `s.Doctor undefined`.
-- [ ] **Step 3: Write Doctor.** Create `internal/domain/doctor.go`:
+- [x] **Step 2: Run it, watch it fail.** `go test ./internal/domain/ -run TestDoctor` fails to compile: `s.Doctor undefined`.
+- [x] **Step 3: Write Doctor.** Create `internal/domain/doctor.go`:
 
 ```go
 package domain
@@ -2475,8 +2475,8 @@ func (s *Service) Doctor(fix bool) ([]api.Problem, error) {
 }
 ```
 
-- [ ] **Step 4: Run it, watch it pass.** `go test ./internal/domain/` → `ok`.
-- [ ] **Step 5: Commit.** `test -z "$(gofmt -l .)" && go vet ./...` prints nothing and exits 0; then `git add internal && git -c user.name="John Lioneil Dionisio" -c user.email="john.dionisio1@gmail.com" commit -m "feat(domain): add doctor"`.
+- [x] **Step 4: Run it, watch it pass.** `go test ./internal/domain/` → `ok`.
+- [x] **Step 5: Commit.** `test -z "$(gofmt -l .)" && go vet ./...` prints nothing and exits 0; then `git add internal && git -c user.name="John Lioneil Dionisio" -c user.email="john.dionisio1@gmail.com" commit -m "feat(domain): add doctor"`.
 
 ### Task 11: The doctor and check commands
 
@@ -2489,7 +2489,7 @@ func (s *Service) Doctor(fix bool) ([]api.Problem, error) {
 - Consumes: `(*Service).Doctor(fix bool) ([]api.Problem, error)`, `api.Problem{Kind, Code string; Paths []string; Message string; Fixed bool}`, `(*app).with(fn func(*domain.Service) error) error`, `(*app).printJSON(v any) error`, `args(n int, usage string) cobra.PositionalArgs`; the built `diskette` binary through testscript.
 - Produces: the field `app.exit int` (returned by `Execute` when the command succeeds), `(*app).doctorCmd() *cobra.Command`, `(*app).checkCmd() *cobra.Command`, `(*app).writeProblems(problems []api.Problem) error`. Output: one line per problem, `<kind>  <code, or the first path when there is no code>  <message>`, `fixed ` before a repair, then `no problems` when nothing is left unfixed; `--json` prints the array.
 
-- [ ] **Step 1: Write the script.** Create `cmd/diskette/testdata/doctor.txtar`:
+- [x] **Step 1: Write the script.** Create `cmd/diskette/testdata/doctor.txtar`:
 
 ```
 # a clean project has no problems
@@ -2567,8 +2567,8 @@ Explain [the cache](../../todo/ABC-0001/ABC-0001-ticket-cache-the-config.md).
 Lost its frontmatter in a bad merge.
 ```
 
-- [ ] **Step 2: Run it, watch it fail.** `go test ./cmd/diskette/ -run TestScripts/doctor` → FAIL at the first `diskette check` with `unknown command "check"`.
-- [ ] **Step 3: Return the exit code.** In `internal/cli/root.go`, add a field to `app` right after `json bool`:
+- [x] **Step 2: Run it, watch it fail.** `go test ./cmd/diskette/ -run TestScripts/doctor` → FAIL at the first `diskette check` with `unknown command "check"`.
+- [x] **Step 3: Return the exit code.** In `internal/cli/root.go`, add a field to `app` right after `json bool`:
 
 ```go
 	// exit is the exit code when the command succeeds: check sets 1 when it finds a problem.
@@ -2577,7 +2577,7 @@ Lost its frontmatter in a bad merge.
 
 and change the last line of `Execute` from `return 0` to `return a.exit`.
 
-- [ ] **Step 4: Add the commands.** Create `internal/cli/doctor.go`:
+- [x] **Step 4: Add the commands.** Create `internal/cli/doctor.go`:
 
 ```go
 package cli
@@ -2663,14 +2663,14 @@ func (a *app) writeProblems(problems []api.Problem) error {
 
 and in `internal/cli/root.go` append `a.doctorCmd(), a.checkCmd()` to the `root.AddCommand(...)` call, after `a.renumberCmd()`.
 
-- [ ] **Step 5: Run it, watch it pass.** `go test ./cmd/diskette/ -run TestScripts/doctor` → `ok`. In the script the duplicate's renumber mints past the lowered sequence (it skips ABC-0002 and ABC-0003, which the index knows) and writes 4, so no sequence repair is left to print; `TestFixMergesASplitRaisesTheSequenceAndRepairsALink` covers that repair.
-- [ ] **Step 6: Commit.** `test -z "$(gofmt -l .)" && go vet ./... && go test ./internal/... ./cmd/...` → every package `ok`; then `git add internal cmd && git -c user.name="John Lioneil Dionisio" -c user.email="john.dionisio1@gmail.com" commit -m "feat(cli): add doctor and check"`.
+- [x] **Step 5: Run it, watch it pass.** `go test ./cmd/diskette/ -run TestScripts/doctor` → `ok`. In the script the duplicate's renumber mints past the lowered sequence (it skips ABC-0002 and ABC-0003, which the index knows) and writes 4, so no sequence repair is left to print; `TestFixMergesASplitRaisesTheSequenceAndRepairsALink` covers that repair.
+- [x] **Step 6: Commit.** `test -z "$(gofmt -l .)" && go vet ./... && go test ./internal/... ./cmd/...` → every package `ok`; then `git add internal cmd && git -c user.name="John Lioneil Dionisio" -c user.email="john.dionisio1@gmail.com" commit -m "feat(cli): add doctor and check"`.
 
 ### Testing
 
-- [ ] **Unit** · `internal/health/health_test.go`: `TestScanFindsEachKind`, `TestFixMergesASplitRaisesTheSequenceAndRepairsALink`. `internal/store/store_test.go`: `TestGitDatesFollowRenames`, `TestSplitDocNameKeepsLegacyCodes`. `internal/domain/domain_test.go`: `TestDoctorRenumbersTheLaterDuplicate`.
-- [ ] **Feature** · `cmd/diskette/testdata/doctor.txtar`: a split, a duplicate, a lowered sequence and a broken link make `check` exit 1; `doctor --fix` merges, renumbers and repairs; `check` then exits 0; a file with no frontmatter makes `check` exit 1 with a `parse` line while `doctor --fix` exits 0.
-- [ ] **Verification** · Spec VP-2. Tick only after Verified when holds (use the verification skill). VP-2 names an imported repo; this Manual drives the same four problems on a project made with `init` and `new`, since `import` lands in Phase 4, and the User Testing Guide drives them on an imported one.
+- [x] **Unit** · `internal/health/health_test.go`: `TestScanFindsEachKind`, `TestFixMergesASplitRaisesTheSequenceAndRepairsALink`. `internal/store/store_test.go`: `TestGitDatesFollowRenames`, `TestSplitDocNameKeepsLegacyCodes`. `internal/domain/domain_test.go`: `TestDoctorRenumbersTheLaterDuplicate`.
+- [x] **Feature** · `cmd/diskette/testdata/doctor.txtar`: a split, a duplicate, a lowered sequence and a broken link make `check` exit 1; `doctor --fix` merges, renumbers and repairs; `check` then exits 0; a file with no frontmatter makes `check` exit 1 with a `parse` line while `doctor --fix` exits 0.
+- [x] **Verification** · Spec VP-2. Tick only after Verified when holds (use the verification skill). VP-2 names an imported repo; this Manual drives the same four problems on a project made with `init` and `new`, since `import` lands in Phase 4, and the User Testing Guide drives them on an imported one.
 
 ##### Manual *(covers VP-2)*
 
