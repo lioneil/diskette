@@ -9,7 +9,7 @@ diskette whoami --json
 stdout '"handle":"ada"'
 stdout '"source":"git"'
 grep '^local.yml$' .diskette/.gitignore
-grep '^/docs/dev/\*\*/\*-progress-\*\.md$' .gitignore
+grep '^/docs/dev/\*\*/ABC-\[0-9\]\[0-9\]\[0-9\]\[0-9\]-progress-\*\.md$' .gitignore
 
 # team add appends a member and team list prints the team
 diskette team add claude --name Claude --agent
@@ -79,6 +79,8 @@ stderr 'did you mean blocks\?'
 # a local kind stays out of git
 diskette doc ABC-0001 progress
 exec git check-ignore -q docs/dev/backlog/ABC-0001/ABC-0001-progress-cache-the-config.md
+diskette new 'Show a progress bar'
+! exec git check-ignore -q docs/dev/backlog/ABC-0003/ABC-0003-ticket-show-a-progress-bar.md
 
 # whoami HANDLE switches who this clone acts as
 diskette whoami claude
@@ -86,7 +88,7 @@ stdout '^claude \(Claude\)$'
 diskette whoami --json
 stdout '"source":"set"'
 diskette new 'Agent ticket'
-grep '^reporter: claude$' docs/dev/backlog/ABC-0003/ABC-0003-ticket-agent-ticket.md
+grep '^reporter: claude$' docs/dev/backlog/ABC-0004/ABC-0004-ticket-agent-ticket.md
 
 -- seed.md --
 ---

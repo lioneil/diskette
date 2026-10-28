@@ -509,7 +509,7 @@ func TestDocAddsAFileOnceAndIgnoresLocalKinds(t *testing.T) {
 	if _, _, err := s.Doc(ticket.Code, "notes"); err != nil {
 		t.Fatal(err)
 	}
-	if !strings.Contains(read(t, s, ".gitignore"), "/docs/dev/**/*-notes-*.md\n") {
+	if !strings.Contains(read(t, s, ".gitignore"), "/docs/dev/**/ABC-[0-9][0-9][0-9][0-9]-notes-*.md\n/docs/dev/**/ABC-[0-9][0-9][0-9][0-9][0-9]-notes-*.md\n/docs/dev/**/ABC-[0-9][0-9][0-9][0-9][0-9][0-9]-notes-*.md\n") {
 		t.Errorf(".gitignore:\n%s", read(t, s, ".gitignore"))
 	}
 	for _, kind := range []string{"my-spec", "ticket", "comment", "Spec"} {

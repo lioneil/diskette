@@ -279,8 +279,20 @@ func (c *Config) WriteLocal(l Local) error {
 }
 
 // IgnoreKind makes sure the project's .gitignore leaves out every document of kind under the tickets root.
+// The kind is anchored to the ticket code, so a ticket whose title only contains the word is not ignored.
+// There is one line for each width a code number can have.
 func (c *Config) IgnoreKind(kind string) error {
-	return ensureLine(filepath.Join(c.Dir, ".gitignore"), "/"+path.Clean(filepath.ToSlash(c.Root))+"/**/*-"+kind+"-*.md")
+	prefix := "/"
+	if root := path.Clean(filepath.ToSlash(c.Root)); root != "." {
+		prefix = "/" + root + "/"
+	}
+	for _, digits := range []int{4, 5, 6} {
+		line := prefix + "**/" + c.Project.Key + "-" + strings.Repeat("[0-9]", digits) + "-" + kind + "-*.md"
+		if err := ensureLine(filepath.Join(c.Dir, ".gitignore"), line); err != nil {
+			return err
+		}
+	}
+	return nil
 }
 
 // ensureLine appends line to the file at path unless the file already has it, creating the file when missing.
