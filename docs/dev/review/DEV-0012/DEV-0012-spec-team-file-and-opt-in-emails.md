@@ -42,7 +42,7 @@ The file is a YAML list of members, each `{handle, name, email, kind}` with `ema
 2. the member whose email equals git's `user.email`, ignoring case, among members that have one;
 3. the member whose name equals git's `user.name`, ignoring case.
 
-With no match the command fails as it does today, with the hint `run diskette whoami HANDLE`. When the team is empty, a refused handle (an assignee, a comment author, a mention, `whoami HANDLE`) gets the hint `run diskette team add HANDLE`.
+With no match the command fails as it does today, with the hint `run diskette whoami HANDLE`. When the team is empty, that failure and every refused handle (an assignee, a comment author, a mention, `whoami HANDLE`) get the hint `run diskette team add HANDLE` instead.
 
 ### This repo
 
