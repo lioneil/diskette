@@ -738,3 +738,73 @@ func TestReconcileLogsEachScopeChangeOnce(t *testing.T) {
 		t.Errorf("removed %+v %v", got.Removed, err)
 	}
 }
+
+func TestCompleteMovesUnresolvedTicketsOn(t *testing.T) {
+	s := setup(t)
+	three, five := 3, 5
+	a, err := s.Create(NewTicket{Title: "A", Points: &three})
+	if err != nil {
+		t.Fatal(err)
+	}
+	b, err := s.Create(NewTicket{Title: "B", Points: &five})
+	if err != nil {
+		t.Fatal(err)
+	}
+	one, err := s.NewSprint(SprintInput{Name: "One"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	two, err := s.NewSprint(SprintInput{Name: "Two"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := s.AddToSprint(one.Code, []string{a.Code, b.Code}); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := s.CompleteSprint(one.Code); err == nil || fail.As(err).Message != "SPRINT-0001 is not active" {
+		t.Errorf("planned: %v", err)
+	}
+	if _, err := s.StartSprint(one.Code); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := s.Move(a.Code, "done", nil); err != nil {
+		t.Fatal(err)
+	}
+	closed, err := s.CompleteSprint("current")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if closed.State != "closed" || closed.Closed != "2026-10-27T14:02:00+08:00" || closed.DonePoints != 3 || closed.ScopePoints != 8 {
+		t.Errorf("closed %+v", closed)
+	}
+	if len(closed.Completed) != 1 || closed.Completed[0].Code != a.Code || len(closed.Moved) != 1 || closed.Moved[0] != (api.SprintEntry{Code: b.Code, Points: closed.Moved[0].Points, To: two.Code}) || *closed.Moved[0].Points != 5 {
+		t.Errorf("lists %+v %+v", closed.Completed, closed.Moved)
+	}
+	if got, _ := s.Get(b.Code); got.Sprint != two.Code {
+		t.Errorf("b %+v", got)
+	}
+	if got, _ := s.Get(a.Code); got.Sprint != one.Code {
+		t.Errorf("a %+v", got)
+	}
+
+	// A closed sprint keeps its tickets.
+	empty := ""
+	if _, err := s.Update(a.Code, Edit{Sprint: &empty}); err == nil || fail.As(err).Message != "SPRINT-0001 is closed" {
+		t.Errorf("leave closed: %v", err)
+	}
+	if _, err := s.AddToSprint(one.Code, []string{b.Code}); err == nil || fail.As(err).Message != "SPRINT-0001 is closed" {
+		t.Errorf("join closed: %v", err)
+	}
+
+	// With no planned sprint left, completing takes the ticket out of any sprint and leaves its column alone.
+	if _, err := s.StartSprint(two.Code); err != nil {
+		t.Fatal(err)
+	}
+	again, err := s.CompleteSprint(two.Code)
+	if err != nil || len(again.Moved) != 1 || again.Moved[0].To != "" {
+		t.Fatalf("again %+v %v", again, err)
+	}
+	if got, _ := s.Get(b.Code); got.Sprint != "" || got.Column != "backlog" {
+		t.Errorf("b after the last sprint %+v", got)
+	}
+}

@@ -480,3 +480,66 @@ func (s *Service) modified(rel string) string {
 	}
 	return info.ModTime().In(s.Now().Location()).Format(time.RFC3339)
 }
+
+// CompleteSprint closes the active sprint. It logs any unlogged scope change first, records the resolved tickets as
+// completed, and moves every unresolved ticket to the planned sprint with the lowest number, or out of any sprint
+// when none is planned. The tickets are written before the sprint file.
+func (s *Service) CompleteSprint(ref string) (api.Sprint, error) {
+	var code string
+	err := s.mutate(func() error {
+		sp, err := s.sprint(ref)
+		if err != nil {
+			return err
+		}
+		code = sp.Code
+		if sp.Doc.Get("state") != "active" {
+			return fail.New(fail.Validation, code+" is not active", "only the active sprint can be completed")
+		}
+		if err := s.reconcile(); err != nil {
+			return err
+		}
+		all, err := s.sprints()
+		if err != nil {
+			return err
+		}
+		next := ""
+		for _, other := range all {
+			if other.Code == code {
+				sp = other
+			} else if next == "" && other.Doc.Get("state") == "planned" {
+				next = other.Code
+			}
+		}
+		members, err := s.members(code)
+		if err != nil {
+			return err
+		}
+		var completed, moved []api.SprintEntry
+		var unresolved []string
+		for _, t := range members {
+			if s.cfg.IsResolved(t.Column) {
+				completed = append(completed, api.SprintEntry{Code: t.Code, Points: t.Points})
+				continue
+			}
+			moved = append(moved, api.SprintEntry{Code: t.Code, Points: t.Points, To: next})
+			unresolved = append(unresolved, t.Code)
+		}
+		tickets, err := s.loadAll(unresolved)
+		if err != nil {
+			return err
+		}
+		if err := s.setSprint(tickets, next); err != nil {
+			return err
+		}
+		d := sp.Doc
+		d.Set("state", "closed")
+		d.SetTime("closed", s.stamp())
+		d.SetEntries("completed", completed)
+		d.SetEntries("moved", moved)
+		return s.writeSprint(sp)
+	})
+	if err != nil {
+		return api.Sprint{}, err
+	}
+	return s.view(code, false)
+}
