@@ -15,7 +15,7 @@ Sprints can be created, started, filled, emptied and completed from the CLI. Eac
 
 ### The ticket's sprint field
 
-A ticket joins a sprint through `sprint: SPRINT-0003` in its frontmatter, written after `parent`.
+A ticket joins a sprint through `sprint: SPRINT-0003` in its frontmatter.
 
 - `new --sprint SPRINT`, `edit --sprint SPRINT` and `sprint add` set it; `edit --sprint ""` and `sprint remove` clear it. Setting or clearing it stamps `updated`.
 - The value must name an existing sprint that is not closed, else exit 2 with the nearest sprint code as the hint. A ticket whose sprint is closed keeps it: changing or clearing that field exits 2 with `<SPRINT> is closed`.
@@ -34,9 +34,9 @@ end: 2026-11-15
 committed:
   - { code: DEV-0001, points: 3 }
 added:
-  - { code: DEV-0007, points: 2, at: 2026-11-04T10:12:00+08:00 }
+  - { code: DEV-0007, points: 2, at: '2026-11-04T10:12:00+08:00' }
 removed:
-  - { code: DEV-0001, points: 3, at: 2026-11-05T09:00:00+08:00 }
+  - { code: DEV-0001, points: 3, at: '2026-11-05T09:00:00+08:00' }
 closed: 2026-11-15T17:30:00+08:00
 completed:
   - { code: DEV-0007, points: 2 }
@@ -54,11 +54,11 @@ moved:
 | `sprint start SPRINT` | Refuses unless the sprint is planned and no other sprint is active. Sets `state: active`, sets `start` to today when unset and `end` to `start` plus 13 days (two weeks, both ends counted) when unset, and writes `committed` from the tickets in the sprint, sorted by code. | `started <code>, <N> points committed` |
 | `sprint add SPRINT CODE...` | Sets each ticket's `sprint:`. A ticket already in that sprint is left alone. | `added <codes> to <sprint>` |
 | `sprint remove CODE...` | Clears each ticket's `sprint:`. A ticket with no sprint is left alone. | `removed <codes> from their sprint` |
-| `sprint complete SPRINT` | See below. | `completed <code>: <N> points done, <M> tickets moved to <next or the backlog>` |
+| `sprint complete SPRINT` | See below. | `completed <code>: <N> points done, <M> tickets moved to <next or the backlog>`, or `completed <code>: <N> points done, no tickets moved` |
 | `sprint list` | Every sprint, by code. | Table `CODE  STATE  START  END  POINTS  NAME` |
 | `sprint show SPRINT` | One sprint. | Field rows, then the goal, then a ticket table like `list` |
 
-`POINTS` in `sprint list` is `<done>/<scope>`: for a closed sprint the completed points over completed plus moved points, otherwise the points of the resolved tickets in the sprint over the points of every ticket in it. `sprint show` prints rows for `name`, `state`, `start`, `end`, `closed`, `committed` (`<N> tickets, <P> points`), `added`, `removed`, `completed` and `moved` (each `<N> tickets, <P> points`, rows with no entries left out), then the body, then the tickets in the sprint. Every command takes `--json`: the write commands print the sprint, `list` prints an array of sprints, and `show` prints the sprint with a `tickets` array.
+Counts in this output read `1 ticket` and `1 point` in the singular. `POINTS` in `sprint list` is `<done>/<scope>`: for a closed sprint the completed points over completed plus moved points, otherwise the points of the resolved tickets in the sprint over the points of every ticket in it. `sprint show` prints rows for `code`, `name`, `state`, `start`, `end`, `closed`, `points` (`<done>/<scope>`), `committed`, `added`, `removed`, `completed` and `moved` (each `<N> tickets, <P> points`, a row with no entries left out) and `path`, then the sprint file's body, then the tickets in the sprint. Every command takes `--json`: `sprint remove` prints the changed tickets, the other write commands print the sprint, `list` prints an array of sprints, and `show` prints the sprint with its `body` and a `tickets` array.
 
 Each code given to `sprint add` or `sprint remove` must exist, and the command checks every code before writing any ticket. Adding to or removing from a closed sprint exits 2 with `<SPRINT> is closed`.
 
@@ -66,11 +66,11 @@ Each code given to `sprint add` or `sprint remove` must exist, and the command c
 
 While a sprint is active, its log records every change to its membership, however the change was made. Diskette keeps the log in step with the tickets by reconciling the two:
 
-1. The logged members are the `committed` codes, then each `added` entry adds its code and each `removed` entry takes its code away, in file order.
+1. A code is a logged member when the number of times it appears in `committed` and `added` is greater than the number of times it appears in `removed`.
 2. The actual members are the indexed tickets whose `sprint:` names the sprint, in any column.
-3. Each actual member missing from the log gets an `added` entry, and each logged member no longer actual gets a `removed` entry. `points` is the ticket's points now (for a deleted ticket, its points in its last log entry), and `at` is the ticket file's modification time, or now when the file is gone. New entries are appended in code order.
+3. Each actual member missing from the log gets an `added` entry, and each logged member no longer actual gets a `removed` entry. `points` is the ticket's points now (for a deleted ticket, its points in its last `committed` or `added` entry), and `at` is the ticket file's modification time, or now when the file is gone. New entries are appended in code order.
 
-Reconciling writes the sprint file only when an entry is added. It runs under the lock at the end of every write (`mutate`), and at the start of every `sprint` command. Because it compares the log with the files, a fresh clone, a rebuilt index or a `git pull` of a teammate's already logged change adds nothing, and a hand edit of `sprint:` is logged once, by the next command that reconciles. Planned and closed sprints are never reconciled. A `sprint:` naming a sprint that does not exist is left for DEV-0011's `doctor`.
+Reconciling writes the sprint file only when an entry is added. It runs under the lock at the end of every write (`mutate`) and of every `sprint` command, and `sprint complete` also runs it before closing the sprint. Because it compares the log with the files, a fresh clone, a rebuilt index or a `git pull` of a teammate's already logged change adds nothing, and a hand edit of `sprint:` is logged once, by the next command that reconciles. Planned and closed sprints are never reconciled. A `sprint:` naming a sprint that does not exist is left for DEV-0011's `doctor`.
 
 ### Completing a sprint
 
@@ -85,9 +85,9 @@ The sprint file is written last, after the tickets. Completing does not start th
 ### Packages
 
 - `store`: a `Sprint` type that loads and writes a sprint file, with typed access to its entries.
-- `index`: the `sprint` column, the `sprint` query key, and `Members(sprint)` returning its tickets.
+- `index`: the `sprint` column and the `sprint` query key, which also lists a sprint's tickets.
 - `domain`: `NewSprint`, `StartSprint`, `AddToSprint`, `RemoveFromSprint`, `CompleteSprint`, `Sprints`, `Sprint`, the `current` lookup, the `sprint` field on create and update, and `reconcile` called from `mutate`.
-- `api`: `Sprint` (`code`, `name`, `state`, `start`, `end`, `closed`, `goal`, `committed`, `added`, `removed`, `completed`, `moved`, `done_points`, `scope_points`, `path`, and `tickets` on `show`), `SprintEntry` (`code`, `points`, `at`, `to`), and `sprint` on `Ticket`.
+- `api`: `Sprint` (`code`, `name`, `state`, `start`, `end`, `closed`, `goal`, `committed`, `added`, `removed`, `completed`, `moved`, `done_points`, `scope_points`, `path`, and `body` and `tickets` on `show`), `SprintEntry` (`code`, `points`, `at`, `to`), and `sprint` on `Ticket`.
 - `cli`: the `sprint` command group, `--sprint` on `new` and `edit`, the `sprint` query key, and the `sprint` row in `show`.
 
 ## Testing
