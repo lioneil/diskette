@@ -254,6 +254,7 @@ body.dk-resizing { cursor: col-resize; user-select: none; }
 .dk-md img { max-width: 100%; height: auto; }
 .dk-md .mermaid { text-align: center; margin: 0 0 10px; }
 .dk-md .mermaid svg { max-width: 100%; height: auto; }
+.dk-md .dk-diagram-note { color: var(--text-dim); font-size: var(--fs-md); }
 .dk-md.dk-empty { color: var(--text-dim); }
 
 /* ---------- Command palette, opened over the command centre ---------- */

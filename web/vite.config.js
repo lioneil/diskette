@@ -20,8 +20,20 @@ function cleanDist() {
   }
 }
 
+// Mermaid has no build option for dropping its optional engines, so the packages it imports for them resolve to a
+// module that throws. That keeps about 2.2 MB of source out of the embedded build and disables:
+//   elkjs                    the ELK layout (a flowchart or state diagram that asks for `layout: elk`)
+//   cytoscape and its cose-bilkent and fcose layouts   mindmap and architecture diagrams
+//   katex                    math in diagram labels
+// Every other diagram type renders as usual.
+const unavailable = fileURLToPath(new URL('./src/lib/unavailable.js', import.meta.url))
+const leftOut = ['elkjs/lib/elk.bundled.js', 'cytoscape-cose-bilkent', 'cytoscape-fcose', 'cytoscape', 'katex']
+
 export default defineConfig({
   plugins: [vue(), cleanDist()],
+  resolve: {
+    alias: leftOut.map((find) => ({ find: new RegExp(`^${find.replace(/[./]/g, '\\$&')}$`), replacement: unavailable })),
+  },
   build: {
     sourcemap: false,
     emptyOutDir: false,

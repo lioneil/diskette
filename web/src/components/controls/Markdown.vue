@@ -23,6 +23,8 @@ const host = ref(null)
 const SAFE_EXTERNAL = /^(https?:|mailto:)/i
 let turn = 0
 let diagram = 0
+// The message of the stub that stands in for the diagram engines the build leaves out (lib/unavailable.js).
+const UNAVAILABLE = 'This diagram type is not available in the board.'
 
 // A leading YAML front matter block is data about the file, not part of its text.
 function stripFrontmatter(text) {
@@ -96,7 +98,14 @@ async function renderDiagrams(el, mine) {
   if (!blocks.length) return
   const { default: mermaid } = await import('mermaid')
   if (mine !== turn) return
-  mermaid.initialize({ startOnLoad: false, securityLevel: 'strict', theme: dark() ? 'dark' : 'default' })
+  // The layout is dagre because Mermaid's own default is ELK, which the build leaves out.
+  mermaid.initialize({
+    startOnLoad: false,
+    securityLevel: 'strict',
+    theme: dark() ? 'dark' : 'default',
+    layout: 'dagre',
+    suppressErrorRendering: true,
+  })
   for (const code of blocks) {
     try {
       const { svg } = await mermaid.render(`dk-diagram-${++diagram}`, code.textContent)
@@ -105,8 +114,15 @@ async function renderDiagrams(el, mine) {
       fig.className = 'mermaid'
       fig.innerHTML = svg
       ;(code.closest('pre') || code).replaceWith(fig)
-    } catch {
-      // a diagram that does not parse stays as its source
+    } catch (err) {
+      // A diagram that does not parse stays as its source. One whose engine the board leaves out says so.
+      if (mine !== turn) return
+      if (err?.message === UNAVAILABLE) {
+        const note = document.createElement('p')
+        note.className = 'dk-diagram-note'
+        note.textContent = UNAVAILABLE
+        ;(code.closest('pre') || code).after(note)
+      }
     }
   }
 }
