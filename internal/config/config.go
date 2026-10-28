@@ -17,6 +17,7 @@ import (
 	"go.yaml.in/yaml/v3"
 
 	"github.com/lioneil/diskette/internal/fail"
+	"github.com/lioneil/diskette/internal/store"
 )
 
 // File is the config path relative to the project folder.
@@ -275,7 +276,8 @@ func (c *Config) WriteLocal(l Local) error {
 	if err != nil {
 		return err
 	}
-	return os.WriteFile(filepath.Join(c.Dir, LocalFile), data, 0o644)
+	_, err = store.Write(filepath.Join(c.Dir, LocalFile), data, "")
+	return err
 }
 
 // IgnoreKind makes sure the project's .gitignore leaves out every document of kind under the tickets root.
@@ -309,7 +311,8 @@ func ensureLine(path, line string) error {
 	if len(data) > 0 && data[len(data)-1] != '\n' {
 		data = append(data, '\n')
 	}
-	return os.WriteFile(path, append(data, line+"\n"...), 0o644)
+	_, err = store.Write(path, append(data, line+"\n"...), "")
+	return err
 }
 
 // encode renders v as YAML with two-space indentation, the style config.yml is written in.
@@ -332,9 +335,6 @@ func (c *Config) AddMember(m Member) error {
 	if !handlePattern.MatchString(m.Handle) {
 		return fail.New(fail.Validation, fmt.Sprintf("%q is not a valid handle", m.Handle), "use lowercase letters, digits and hyphens, starting with a letter or digit")
 	}
-	if slices.Contains(c.Handles(), m.Handle) {
-		return fail.New(fail.Validation, m.Handle+" is already on the team", "")
-	}
 	file := filepath.Join(c.Dir, File)
 	data, err := os.ReadFile(file)
 	if err != nil {
@@ -355,8 +355,18 @@ func (c *Config) AddMember(m Member) error {
 		team = &yaml.Node{Kind: yaml.SequenceNode}
 		root.Content = append(root.Content, &yaml.Node{Kind: yaml.ScalarNode, Value: "team"}, team)
 	}
-	if team.Kind != yaml.SequenceNode {
+	var current []Member
+	if team.Kind == yaml.SequenceNode {
+		if err := team.Decode(&current); err != nil {
+			return fail.New(fail.Validation, "config.yml team: "+err.Error(), "")
+		}
+	} else {
 		*team = yaml.Node{Kind: yaml.SequenceNode}
+	}
+	for _, member := range current {
+		if member.Handle == m.Handle {
+			return fail.New(fail.Validation, m.Handle+" is already on the team", "")
+		}
 	}
 	if len(team.Content) == 0 {
 		team.Style = 0
@@ -373,10 +383,10 @@ func (c *Config) AddMember(m Member) error {
 	if err != nil {
 		return err
 	}
-	if err := os.WriteFile(file, out, 0o644); err != nil {
+	if _, err := store.Write(file, out, ""); err != nil {
 		return err
 	}
-	c.Team = append(c.Team, m)
+	c.Team = append(current, m)
 	return nil
 }
 

@@ -53,7 +53,8 @@ func (s *Service) SetMe(handle string) (api.Me, error) {
 	if err := s.checkHandle(handle); err != nil {
 		return api.Me{}, err
 	}
-	if err := s.cfg.WriteLocal(config.Local{Handle: handle}); err != nil {
+	err := s.mutate(func() error { return s.cfg.WriteLocal(config.Local{Handle: handle}) })
+	if err != nil {
 		return api.Me{}, err
 	}
 	return api.Me{Member: s.member(handle), Source: "set"}, nil

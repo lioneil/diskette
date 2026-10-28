@@ -186,3 +186,31 @@ func TestIgnoreKindWithTheProjectFolderAsRoot(t *testing.T) {
 		t.Errorf("got %q", data)
 	}
 }
+
+func TestAddMemberChecksTheFileNotTheLoadedTeam(t *testing.T) {
+	dir := t.TempDir()
+	if err := os.MkdirAll(filepath.Join(dir, ".diskette"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	original := "project: {key: ABC, name: demo}\nroot: docs/dev\nworkflow:\n  columns: [backlog, archived]\ntypes: [task]\nteam:\n  - {handle: ada, name: Ada Lovelace}\n"
+	if err := os.WriteFile(filepath.Join(dir, File), []byte(original), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	first, err := Load(dir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	second, err := Load(dir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := first.AddMember(Member{Handle: "bob", Name: "Bob"}); err != nil {
+		t.Fatal(err)
+	}
+	if err := second.AddMember(Member{Handle: "bob", Name: "Bob"}); fail.As(err).Message != "bob is already on the team" {
+		t.Errorf("second add: %v", err)
+	}
+	if reloaded, err := Load(dir); err != nil || !slices.Equal(reloaded.Handles(), []string{"ada", "bob"}) {
+		t.Errorf("reloaded %v %v", reloaded, err)
+	}
+}
