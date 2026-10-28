@@ -1,0 +1,278 @@
+// Package health finds the problems doctor and check report by reading the files directly, never the index, and
+// repairs the ones that have one right answer. It takes no lock: the caller holds it.
+package health
+
+import (
+	"errors"
+	"fmt"
+	"os"
+	"path/filepath"
+	"regexp"
+	"slices"
+	"sort"
+	"strconv"
+	"strings"
+
+	"github.com/lioneil/diskette/internal/api"
+	"github.com/lioneil/diskette/internal/config"
+	"github.com/lioneil/diskette/internal/mdlink"
+	"github.com/lioneil/diskette/internal/store"
+)
+
+// Kinds are the kinds of problem, in the order they are reported and fixed.
+var Kinds = []string{"parse", "split", "duplicate", "orphan", "sprint", "sequence", "link", "reference"}
+
+// finding is a problem with what a fix needs: the absolute paths behind Paths and, for a link, its target.
+type finding struct {
+	api.Problem
+	abs    []string
+	target string
+}
+
+// Scan reads the files and returns every problem, in the order of Kinds.
+func Scan(cfg *config.Config) ([]api.Problem, error) {
+	found, err := scan(cfg)
+	out := make([]api.Problem, len(found))
+	for i, f := range found {
+		out[i] = f.Problem
+	}
+	return out, err
+}
+
+type scanner struct {
+	cfg     *config.Config
+	folders map[string][]string   // code to its folders, in column order
+	files   map[string][]string   // code to its ticket files
+	tickets map[string]*store.Doc // ticket file to its doc, for the files that parse
+	found   []finding
+}
+
+func scan(cfg *config.Config) ([]finding, error) {
+	s := &scanner{cfg: cfg, folders: map[string][]string{}, files: map[string][]string{}, tickets: map[string]*store.Doc{}}
+	for _, step := range []func() error{s.read, s.sprints, s.sequence, s.links} {
+		if err := step(); err != nil {
+			return nil, err
+		}
+	}
+	s.copies()
+	s.references()
+	sort.SliceStable(s.found, func(i, j int) bool {
+		return slices.Index(Kinds, s.found[i].Kind) < slices.Index(Kinds, s.found[j].Kind)
+	})
+	return s.found, nil
+}
+
+func (s *scanner) rel(path string) string {
+	r, err := filepath.Rel(s.cfg.Dir, path)
+	if err != nil {
+		return path
+	}
+	return filepath.ToSlash(r)
+}
+
+func (s *scanner) add(kind, code, message string, paths ...string) *finding {
+	f := finding{Problem: api.Problem{Kind: kind, Code: code, Message: message}, abs: paths}
+	for _, p := range paths {
+		f.Paths = append(f.Paths, s.rel(p))
+	}
+	s.found = append(s.found, f)
+	return &s.found[len(s.found)-1]
+}
+
+// parseProblem records a file that fails to parse, or that was read line by line and cannot be written back.
+func (s *scanner) parseProblem(code, path string, err error) {
+	why := "has frontmatter that is not valid YAML"
+	if errors.Is(err, store.ErrNoFrontmatter) {
+		why = "has no frontmatter block"
+	}
+	s.add("parse", code, s.rel(path)+" "+why, path)
+}
+
+// readDoc reads a file, and returns nil after recording a parse problem when it fails to parse or cannot be rewritten.
+func (s *scanner) readDoc(code, path string) *store.Doc {
+	d, err := store.Read(path)
+	if err == nil {
+		_, err = d.Bytes()
+	}
+	if err != nil {
+		s.parseProblem(code, path, err)
+		return nil
+	}
+	return d
+}
+
+// read lists the ticket folders and files and reads every ticket and comment file.
+func (s *scanner) read() error {
+	folders, err := store.TicketFolders(s.cfg.TicketsDir(), s.cfg.Workflow.Columns)
+	if err != nil {
+		return err
+	}
+	for _, folder := range folders {
+		code := filepath.Base(folder)
+		s.folders[code] = append(s.folders[code], folder)
+		comments, err := os.ReadDir(filepath.Join(folder, "comments"))
+		if err != nil && !errors.Is(err, os.ErrNotExist) {
+			return err
+		}
+		for _, c := range comments {
+			if !c.IsDir() && strings.HasSuffix(c.Name(), ".md") {
+				s.readDoc(code, filepath.Join(folder, "comments", c.Name()))
+			}
+		}
+	}
+	files, err := store.TicketFiles(s.cfg.TicketsDir(), s.cfg.Workflow.Columns)
+	if err != nil {
+		return err
+	}
+	for _, path := range files {
+		code := filepath.Base(filepath.Dir(path))
+		s.files[code] = append(s.files[code], path)
+		if d := s.readDoc(code, path); d != nil {
+			s.tickets[path] = d
+		}
+	}
+	return nil
+}
+
+// codes lists the codes of every ticket folder, in code order.
+func (s *scanner) codes() []string {
+	out := make([]string, 0, len(s.folders))
+	for code := range s.folders {
+		out = append(out, code)
+	}
+	sort.Slice(out, func(i, j int) bool { return store.CodeLess(out[i], out[j]) })
+	return out
+}
+
+func subject(code, path string) string {
+	return strings.TrimSuffix(strings.TrimPrefix(filepath.Base(path), code+"-ticket-"), ".md")
+}
+
+// copies finds codes held by two ticket files with different subjects, codes whose folder is in two columns as copies
+// of one ticket, and folders that hold no ticket file of a code with no ticket anywhere.
+func (s *scanner) copies() {
+	for _, code := range s.codes() {
+		folders, files := s.folders[code], s.files[code]
+		subjects := map[string]bool{}
+		for _, f := range files {
+			subjects[subject(code, f)] = true
+		}
+		switch {
+		case len(subjects) > 1:
+			s.add("duplicate", code, fmt.Sprintf("%d tickets share this code", len(files)), files...)
+		case len(folders) > 1 && len(files) > 0:
+			columns := make([]string, len(folders))
+			for i, f := range folders {
+				columns[i] = filepath.Base(filepath.Dir(f))
+			}
+			s.add("split", code, "is in "+strings.Join(columns, " and "), folders...)
+		case len(files) == 0:
+			for _, f := range folders {
+				s.add("orphan", code, s.rel(f)+" holds no ticket file", f)
+			}
+		}
+	}
+}
+
+// sprints reads every sprint file and finds more than one active sprint.
+func (s *scanner) sprints() error {
+	dir := filepath.Join(s.cfg.TicketsDir(), "sprints")
+	entries, err := os.ReadDir(dir)
+	if errors.Is(err, os.ErrNotExist) {
+		return nil
+	}
+	if err != nil {
+		return err
+	}
+	var codes, paths []string
+	for _, e := range entries {
+		code, ok := store.SprintCode(e.Name())
+		if !ok || e.IsDir() {
+			continue
+		}
+		path := filepath.Join(dir, e.Name())
+		if d := s.readDoc(code, path); d != nil && d.Get("state") == "active" {
+			codes, paths = append(codes, code), append(paths, path)
+		}
+	}
+	if len(codes) > 1 {
+		s.add("sprint", "", strings.Join(codes, " and ")+" are active at once", paths...)
+	}
+	return nil
+}
+
+// sequence finds a .diskette/sequence lower than the highest KEY-<digits> code.
+func (s *scanner) sequence() error {
+	path := filepath.Join(s.cfg.StateDir(), "sequence")
+	data, err := os.ReadFile(path)
+	if err != nil && !errors.Is(err, os.ErrNotExist) {
+		return err
+	}
+	n, _ := strconv.Atoi(strings.TrimSpace(string(data)))
+	top, code := highest(s.cfg.Project.Key, s.codes())
+	if top > n {
+		s.add("sequence", code, fmt.Sprintf(".diskette/sequence is %d, below %s", n, code), path)
+	}
+	return nil
+}
+
+// highest returns the highest number among the KEY-<digits> codes, with its code. Legacy codes do not count.
+func highest(key string, codes []string) (int, string) {
+	pattern := regexp.MustCompile(`^` + regexp.QuoteMeta(key) + `-([0-9]+)$`)
+	top, code := 0, ""
+	for _, c := range codes {
+		if m := pattern.FindStringSubmatch(c); m != nil {
+			if n, _ := strconv.Atoi(m[1]); n > top {
+				top, code = n, c
+			}
+		}
+	}
+	return top, code
+}
+
+// links finds relative links in the scanned files that point at a path that does not exist.
+func (s *scanner) links() error {
+	files, err := mdlink.Files(s.cfg.LinkRoots()...)
+	if err != nil {
+		return err
+	}
+	for _, file := range files {
+		data, err := os.ReadFile(file)
+		if err != nil {
+			return err
+		}
+		for _, l := range mdlink.Find(string(data)) {
+			p, _ := mdlink.Split(l.Target)
+			if !mdlink.IsRelative(l.Target) || p == "" {
+				continue
+			}
+			if _, err := os.Stat(filepath.Join(filepath.Dir(file), filepath.FromSlash(p))); errors.Is(err, os.ErrNotExist) {
+				s.add("link", "", l.Target+" does not exist", file).target = l.Target
+			}
+		}
+	}
+	return nil
+}
+
+// references finds a parent or a link that names a code with no ticket.
+func (s *scanner) references() {
+	paths := make([]string, 0, len(s.tickets))
+	for path := range s.tickets {
+		paths = append(paths, path)
+	}
+	sort.Strings(paths)
+	for _, path := range paths {
+		d, code := s.tickets[path], filepath.Base(filepath.Dir(path))
+		if parent := d.Get("parent"); parent != "" && len(s.files[parent]) == 0 {
+			s.add("reference", code, "parent "+parent+" has no ticket", path)
+		}
+		links := d.GetLinks()
+		for _, kind := range store.LinkKinds {
+			for _, target := range links[kind] {
+				if len(s.files[target]) == 0 {
+					s.add("reference", code, kind+" "+target+" has no ticket", path)
+				}
+			}
+		}
+	}
+}

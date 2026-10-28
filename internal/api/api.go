@@ -110,3 +110,14 @@ type SprintEntry struct {
 	At     string `json:"at,omitempty"`
 	To     string `json:"to,omitempty"`
 }
+
+// Problem is one thing doctor or check found in the files. Code is empty for a problem that belongs to no ticket, such
+// as a broken link. Paths are relative to the project folder, with / separators. Fixed is set on a repair doctor --fix
+// made, whose Message says what it did.
+type Problem struct {
+	Kind    string   `json:"kind"`
+	Code    string   `json:"code"`
+	Paths   []string `json:"paths"`
+	Message string   `json:"message"`
+	Fixed   bool     `json:"fixed"`
+}
