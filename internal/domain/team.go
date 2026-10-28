@@ -53,7 +53,11 @@ func (s *Service) Me() (api.Me, error) {
 			}
 		}
 	}
-	return api.Me{}, fail.New(fail.Validation, "no handle for this clone", "run diskette whoami HANDLE")
+	hint := "run diskette whoami HANDLE"
+	if len(s.cfg.Team) == 0 {
+		hint = "run diskette team add HANDLE"
+	}
+	return api.Me{}, fail.New(fail.Validation, "no handle for this clone", hint)
 }
 
 // SetMe records in local.yml that this clone acts as handle.

@@ -98,6 +98,9 @@ func TestAnEmptyTeamPointsAtTeamAdd(t *testing.T) {
 	if _, err := s.SetMe("ada"); fail.As(err).Hint != "run diskette team add HANDLE" {
 		t.Errorf("whoami: %v", err)
 	}
+	if _, err := s.Me(); fail.As(err).Hint != "run diskette team add HANDLE" {
+		t.Errorf("me: %v", err)
+	}
 	if _, err := s.Create(NewTicket{Title: "A"}); err != nil {
 		t.Errorf("create: %v", err)
 	}
