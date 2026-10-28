@@ -27,6 +27,9 @@ type Server struct {
 func New(svc *domain.Service, assets fs.FS) *Server {
 	s := &Server{svc: svc, assets: assets, mux: http.NewServeMux()}
 	s.mux.HandleFunc("GET /api/meta", s.meta)
+	s.mux.HandleFunc("GET /api/tickets", s.tickets)
+	s.mux.HandleFunc("GET /api/tickets/{code}", s.ticket)
+	s.mux.HandleFunc("GET /api/sprints", s.sprints)
 	s.mux.HandleFunc("/api/", s.noRoute)
 	return s
 }
