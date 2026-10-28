@@ -1813,7 +1813,7 @@ stdout '"done_points":3'
 
 - [x] **Unit** · `internal/store/store_test.go`: `TestSprintEntriesRoundTripAndKeepComments`, `TestSprintCodeAndBody`. `internal/index/index_test.go`: `TestListFiltersBySprint`. `internal/domain/domain_test.go`: `TestSprintsAreNumberedAndOnlyOneIsActive`, `TestAddAndRemoveSetTheSprintField`, `TestReconcileLogsEachScopeChangeOnce`, `TestCompleteMovesUnresolvedTicketsOn`.
 - [x] **Feature** · `cmd/diskette/testdata/sprints.txtar` drives `sprint new`, `start`, `add`, `remove`, `complete`, `list`, `show`, `new`/`edit --sprint` and `list sprint=current` against the built binary.
-- [ ] **Verification** · Spec VP-1, VP-2, VP-3 and VP-4, by the Manual below and the suite (use the verification skill).
+- [x] **Verification** · Spec VP-1, VP-2, VP-3 and VP-4, by the Manual below and the suite (use the verification skill).
 
 ##### Manual *(covers VP-1, VP-2, VP-3, VP-4)*
 
@@ -1838,7 +1838,7 @@ stdout '"done_points":3'
 
 ## User Testing Guide
 
-*Not yet rehearsed.*
+*Rehearsed 2026-10-28: driven end to end, 0 steps corrected.*
 *Needs you: nothing.*
 
 ### Setup

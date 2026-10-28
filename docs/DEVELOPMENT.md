@@ -55,7 +55,6 @@ _None._
 
 | Code | Status | Item | Priority | Size |
 |---|---|---|---|---|
-| DEV-0010 | &#9744; | Sprints: plan, start, scope changes and complete | High | M |
 | DEV-0002 | &#9744; | Core: storage, index, ticket CRUD, sprints, team and the importer | High | L |
 | DEV-0001 | &#9744; | Diskette: standalone file-based issue tracker with sprints, MCP and BYOK chat | High | L |
 
@@ -63,7 +62,9 @@ _None._
 
 ## Review
 
-_None._
+| Code | Status | Item | Priority | Size |
+|---|---|---|---|---|
+| DEV-0010 | &#9744; | Sprints: plan, start, scope changes and complete | High | M |
 
 ---
 
