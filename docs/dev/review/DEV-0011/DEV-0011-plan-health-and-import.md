@@ -3717,11 +3717,11 @@ The branch's last commit imports this repo's own `tracker` board, so Diskette tr
 **Interfaces:**
 - Consumes: the `diskette` binary built from this branch: `diskette import` (prints `imported <N> tickets into <root>`, the leftovers, then problem lines or `no problems`; exits 1 on a problem) and `diskette check` (exits 0 with `no problems`).
 
-- [ ] **Step 1: Start clean.** `cd /home/user/diskette && git status --short`. Expect nothing under `internal/` or `cmd/`; this plan file may show as modified or untracked, and the import commit carries it.
-- [ ] **Step 2: Count the tracker tickets.** `ls docs/dev/{backlog,todo,in-progress,review,done,archived}/ | grep -c '^DEV-'`. Expect `11` (DEV-0001 to DEV-0011, when this plan was written); a different count is the number Step 4 must print.
-- [ ] **Step 3: Build.** `go build -o /tmp/diskette-import/diskette ./cmd/diskette`.
-- [ ] **Step 4: Import.** `/tmp/diskette-import/diskette import; echo "exit $?"`. Expect `imported 11 tickets into docs/dev`, `no problems` and `exit 0`. On `exit 1`, run `/tmp/diskette-import/diskette doctor --fix`, repair by hand what it reports as left (a link to a file the clean up deleted, for instance), and continue once `check` prints `no problems`.
-- [ ] **Step 5: Stop the tracker here.** Create `/home/user/diskette/.agent-kit.md` holding exactly:
+- [x] **Step 1: Start clean.** `cd /home/user/diskette && git status --short`. Expect nothing under `internal/` or `cmd/`; this plan file may show as modified or untracked, and the import commit carries it.
+- [x] **Step 2: Count the tracker tickets.** `ls docs/dev/{backlog,todo,in-progress,review,done,archived}/ | grep -c '^DEV-'`. Expect `11` (DEV-0001 to DEV-0011, when this plan was written); a different count is the number Step 4 must print.
+- [x] **Step 3: Build.** `go build -o /tmp/diskette-import/diskette ./cmd/diskette`.
+- [x] **Step 4: Import.** `/tmp/diskette-import/diskette import; echo "exit $?"`. Expect `imported 11 tickets into docs/dev`, `no problems` and `exit 0`. On `exit 1`, run `/tmp/diskette-import/diskette doctor --fix`, repair by hand what it reports as left (a link to a file the clean up deleted, for instance), and continue once `check` prints `no problems`.
+- [x] **Step 5: Stop the tracker here.** Create `/home/user/diskette/.agent-kit.md` holding exactly:
 
 ```
 ---
@@ -3729,17 +3729,17 @@ board: diskette
 ---
 ```
 
-- [ ] **Step 6: Check.** `/tmp/diskette-import/diskette check; echo "exit $?"`. Expect `no problems` and `exit 0`.
-- [ ] **Step 7: Look at the result.** `ls docs/dev/in-progress/DEV-0011 && cat .diskette/sequence && test ! -e docs/DEVELOPMENT.md && echo gone`. Expect `DEV-0011-plan-health-and-import.md`, `DEV-0011-spec-health-and-import.md`, `DEV-0011-ticket-health-and-import-doctor-reindex-renumber-and-the-tracker-im.md`, then `11`, then `gone`.
-- [ ] **Step 8: Stage.** `git add -A docs .diskette .gitignore .agent-kit.md && git diff --cached --name-only | grep -E '^(\.agent-kit\.md|\.diskette/|\.gitignore)'`. Expect exactly `.agent-kit.md`, `.diskette/.gitignore`, `.diskette/config.yml`, `.diskette/sequence` and `.gitignore`: `.diskette/.gitignore` keeps `state.sqlite` and `lock` out. (`git status` may show `.diskette/sequence` as a rename of `docs/dev/_sequence`, since both hold `11`.)
-- [ ] **Step 9: Run the checks.** `test -z "$(gofmt -l .)" && go vet ./... && go test -count=1 ./...` → every package `ok`.
-- [ ] **Step 10: Commit.** This commit holds only docs and project files, so it names the board: `git -c user.name="John Lioneil Dionisio" -c user.email="john.dionisio1@gmail.com" commit -m "docs: import the tracker board into diskette"`. Then `rm -rf /tmp/diskette-import`.
+- [x] **Step 6: Check.** `/tmp/diskette-import/diskette check; echo "exit $?"`. Expect `no problems` and `exit 0`.
+- [x] **Step 7: Look at the result.** `ls docs/dev/in-progress/DEV-0011 && cat .diskette/sequence && test ! -e docs/DEVELOPMENT.md && echo gone`. Expect `DEV-0011-plan-health-and-import.md`, `DEV-0011-spec-health-and-import.md`, `DEV-0011-ticket-health-and-import-doctor-reindex-renumber-and-the-tracker-im.md`, then `11`, then `gone`.
+- [x] **Step 8: Stage.** `git add -A docs .diskette .gitignore .agent-kit.md && git diff --cached --name-only | grep -E '^(\.agent-kit\.md|\.diskette/|\.gitignore)'`. Expect exactly `.agent-kit.md`, `.diskette/.gitignore`, `.diskette/config.yml`, `.diskette/sequence` and `.gitignore`: `.diskette/.gitignore` keeps `state.sqlite` and `lock` out. (`git status` may show `.diskette/sequence` as a rename of `docs/dev/_sequence`, since both hold `11`.)
+- [x] **Step 9: Run the checks.** `test -z "$(gofmt -l .)" && go vet ./... && go test -count=1 ./...` → every package `ok`.
+- [x] **Step 10: Commit.** This commit holds only docs and project files, so it names the board: `git -c user.name="John Lioneil Dionisio" -c user.email="john.dionisio1@gmail.com" commit -m "docs: import the tracker board into diskette"`. Then `rm -rf /tmp/diskette-import`.
 
 ### Testing
 
-- [ ] **Unit** · N/A: this phase changes no code.
-- [ ] **Feature** · N/A: the repo itself is the fixture; Step 6 runs `check` on it.
-- [ ] **Verification** · Spec VP-5. Tick only after Verified when holds (use the verification skill), in the plan at its new path, `/home/user/diskette/docs/dev/in-progress/DEV-0011/DEV-0011-plan-health-and-import.md`.
+- [x] **Unit** · N/A: this phase changes no code.
+- [x] **Feature** · N/A: the repo itself is the fixture; Step 6 runs `check` on it.
+- [x] **Verification** · Spec VP-5. Tick only after Verified when holds (use the verification skill), in the plan at its new path, `/home/user/diskette/docs/dev/in-progress/DEV-0011/DEV-0011-plan-health-and-import.md`.
 
 ##### Manual *(covers VP-5)*
 
@@ -3756,13 +3756,13 @@ board: diskette
 
 ## User Testing Guide
 
-*Rehearsal pending: driven end to end on the built branch before review.*
+*Rehearsed 2026-10-28: driven end to end, 4 steps corrected.*
 *Needs you: nothing.*
 
 ### Setup
 
 1. Build the binary from the branch (the agent ran this already; re-run it after any change): `cd /home/user/diskette && go build -o /tmp/diskette-try/diskette ./cmd/diskette`.
-2. Copy agent-kit's tracker tree into a scratch repo and commit it: `rm -rf /tmp/import-try && mkdir /tmp/import-try && cd /tmp/import-try && git init -q && git config user.email you@example.com && git config user.name You && cp -r /home/user/agent-kit/docs . && git add -A && git commit -qm tracker && D=/tmp/diskette-try/diskette`.
+2. Copy agent-kit's tracker tree into a scratch repo and commit it: `rm -rf /tmp/import-try && mkdir /tmp/import-try && cd /tmp/import-try && git init -q && git config user.email you@example.com && git config user.name You && cp -r /home/user/agent-kit/docs . && git add -A && git commit -qm tracker && D=/tmp/diskette-try/diskette`. Run every step after this one in this same shell, from `/tmp/import-try`, so `$D` stays set.
 3. Put back the one artifact the tracker keeps out of git, which a ticket links to: `mkdir -p docs/dev/artifacts/DEV-20260703-095202 && printf '<svg/>\n' > docs/dev/artifacts/DEV-20260703-095202/01-tracker-icon.svg`.
 
 ### Walkthrough *(covers VP-1, VP-2, VP-3, VP-4, VP-5)*
@@ -3771,10 +3771,10 @@ board: diskette
 2. Look around: `ls docs docs/dev/review/DEV-0001`. Expect `dev`, `sdd` and `wiki`, then DEV-0001's `-plan-`, `-spec-` and `-ticket-` files in one folder. Open `docs/dev/review/DEV-0001/DEV-0001-ticket-export-the-kit-s-skills-with-tracker-cursor.md` and see `created:` and `updated:` stamped from git.
 3. Check: `$D check; echo "exit $?"`. Expect `no problems` and `exit 0`; `grep -o 'resolve via [^ ]*' docs/dev/done/DEV-20260703-141231/*-spec-*.md` prints `resolve via ../DEVELOPMENT.md`, the text of a link to the board file the import deleted. Commit the state: `git add -A && git commit -qm imported`.
 4. Make four problems: `cp -rp docs/dev/review/DEV-0001 docs/dev/done/DEV-0001 && echo 'Notes a branch added.' > docs/dev/done/DEV-0001/extra.md && mkdir docs/dev/todo/DEV-0002 && printf -- '---\ntitle: Handmade\ntype: task\npriority: Low\ncreated: 2099-01-01T00:00:00Z\n---\n' > docs/dev/todo/DEV-0002/DEV-0002-ticket-handmade.md && printf '\nSee [the export](../../in-progress/DEV-0001/DEV-0001-ticket-export-the-kit-s-skills-with-tracker-cursor.md).\n' >> docs/dev/review/DEV-0002/DEV-0002-ticket-default-subagents-to-sonnet-via-the-installer.md && echo 1 > .diskette/sequence`.
-5. `$D doctor`. Expect `split  DEV-0001  is in review and done`, `duplicate  DEV-0002  2 tickets share this code`, `sequence  DEV-0002  .diskette/sequence is 1, below DEV-0002` and a `link  docs/dev/review/DEV-0002/...  ../../in-progress/DEV-0001/DEV-0001-ticket-export-the-kit-s-skills-with-tracker-cursor.md does not exist` line. `$D check >/dev/null; echo "exit $?"` prints `exit 1`.
-6. `$D doctor --fix`. Expect `fixed split  DEV-0001  merged into docs/dev/review/DEV-0001`, `fixed duplicate  DEV-0002  renumbered docs/dev/todo/DEV-0002/DEV-0002-ticket-handmade.md to DEV-0003`, a `fixed link` line ending `now points at ../DEV-0001/DEV-0001-ticket-export-the-kit-s-skills-with-tracker-cursor.md`, and `no problems`. `ls docs/dev/review/DEV-0001` now lists `extra.md` too, `cat .diskette/sequence` prints `3`, and `$D check; echo "exit $?"` prints `no problems` and `exit 0`.
+5. `$D doctor`. It exits 0 whatever it finds. Expect `split  DEV-0001  is in review and done`, `duplicate  DEV-0002  2 tickets share this code`, `sequence  DEV-0002  .diskette/sequence is 1, below DEV-0002` and a `link  docs/dev/review/DEV-0002/...  ../../in-progress/DEV-0001/DEV-0001-ticket-export-the-kit-s-skills-with-tracker-cursor.md does not exist` line. `$D check >/dev/null; echo "exit $?"` prints `exit 1`.
+6. `$D doctor --fix`. Expect `fixed split  DEV-0001  merged into docs/dev/review/DEV-0001`, `fixed sequence  DEV-0002  raised to 2`, `fixed duplicate  DEV-0002  renumbered docs/dev/todo/DEV-0002/DEV-0002-ticket-handmade.md to DEV-0003`, a `fixed link` line ending `now points at ../DEV-0001/DEV-0001-ticket-export-the-kit-s-skills-with-tracker-cursor.md`, and `no problems`. `ls docs/dev/review/DEV-0001` now lists `extra.md` too, `cat .diskette/sequence` prints `3`, and `$D check; echo "exit $?"` prints `no problems` and `exit 0`.
 7. Link the two review tickets the other way: `printf '\nFollowed by [the subagent default](../DEV-0002/DEV-0002-ticket-default-subagents-to-sonnet-via-the-installer.md).\n' >> docs/dev/review/DEV-0001/DEV-0001-ticket-export-the-kit-s-skills-with-tracker-cursor.md`.
-8. Move one: `$D move DEV-0002 done && grep -h 'the export\](\|subagent default\](' docs/dev/*/DEV-000*/DEV-000*-ticket-*.md`. Expect `See [the export](../../review/DEV-0001/DEV-0001-ticket-export-the-kit-s-skills-with-tracker-cursor.md).` and `Followed by [the subagent default](../../done/DEV-0002/DEV-0002-ticket-default-subagents-to-sonnet-via-the-installer.md).`
+8. Move one: `$D move DEV-0002 done && grep -h 'the export\](\|subagent default\](' docs/dev/*/DEV-000*/DEV-000*-ticket-*.md`. Expect the move's own line, `DEV-0002` and its new path under `docs/dev/done/DEV-0002/`, then `See [the export](../../review/DEV-0001/DEV-0001-ticket-export-the-kit-s-skills-with-tracker-cursor.md).` and `Followed by [the subagent default](../../done/DEV-0002/DEV-0002-ticket-default-subagents-to-sonnet-via-the-installer.md).`
 9. Renumber it: `$D renumber DEV-0002`. Expect `renumbered DEV-0002 to DEV-0004`, then three `still mentions DEV-0002:` lines for the plan, spec and ticket of `DEV-20260927-014745`, which name the code in their text.
 10. `grep -h 'subagent default\](' docs/dev/review/DEV-0001/*-ticket-*.md && ls docs/dev/done/DEV-0004`. Expect `Followed by [the subagent default](../../done/DEV-0004/DEV-0004-ticket-default-subagents-to-sonnet-via-the-installer.md).` and the `DEV-0004-plan-`, `DEV-0004-spec-` and `DEV-0004-ticket-` files.
 11. Reindex without a terminal: `$D reindex </dev/null; echo "exit $?"`. Expect `error: reindex asks before it rebuilds, and stdin is not a terminal`, `hint: run diskette reindex --force`, `exit 2`.
