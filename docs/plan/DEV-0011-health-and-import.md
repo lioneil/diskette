@@ -1581,7 +1581,7 @@ and in `internal/cli/root.go` append `a.renumberCmd()` to the `root.AddCommand(.
 
 Problem messages, one per kind, in the order of `Kinds` and then in code or path order: `parse` `<path> has no frontmatter block` or `<path> has frontmatter that is not valid YAML` (ticket, comment and sprint files; a file read line by line counts, since it cannot be written back); `split` `is in <column> and <column>` (same subject, or one copy with no ticket file); `duplicate` `<N> tickets share this code` (different subjects, in one folder or two); `orphan` `<folder> holds no ticket file`; `sprint` `<SPRINT> and <SPRINT> are active at once`; `sequence` `.diskette/sequence is <n>, below <CODE>`; `link` `<target> does not exist`; `reference` `parent <CODE> has no ticket` or `<kind> <CODE> has no ticket`. A link or sprint problem has no code.
 
-- [ ] **Step 1: Write the failing test.** Create `internal/health/health_test.go`:
+- [x] **Step 1: Write the failing test.** Create `internal/health/health_test.go`:
 
 ```go
 package health
@@ -1662,8 +1662,8 @@ func TestScanFindsEachKind(t *testing.T) {
 }
 ```
 
-- [ ] **Step 2: Run it, watch it fail.** `go test ./internal/health/` fails to compile: `undefined: api.Problem`, `undefined: Scan`, `undefined: Kinds`.
-- [ ] **Step 3: Add the shape.** Append to `internal/api/api.go`:
+- [x] **Step 2: Run it, watch it fail.** `go test ./internal/health/` fails to compile: `undefined: api.Problem`, `undefined: Scan`, `undefined: Kinds`.
+- [x] **Step 3: Add the shape.** Append to `internal/api/api.go`:
 
 ```go
 // Problem is one thing doctor or check found in the files. Code is empty for a problem that belongs to no ticket, such
@@ -1678,7 +1678,7 @@ type Problem struct {
 }
 ```
 
-- [ ] **Step 4: Write the scan.** Create `internal/health/health.go`:
+- [x] **Step 4: Write the scan.** Create `internal/health/health.go`:
 
 ```go
 // Package health finds the problems doctor and check report by reading the files directly, never the index, and
@@ -1961,8 +1961,8 @@ func (s *scanner) references() {
 }
 ```
 
-- [ ] **Step 5: Run it, watch it pass.** `go test ./internal/health/` → `ok`.
-- [ ] **Step 6: Commit.** `test -z "$(gofmt -l .)" && go vet ./...` prints nothing and exits 0; then `git add internal && git -c user.name="John Lioneil Dionisio" -c user.email="john.dionisio1@gmail.com" commit -m "feat(health): find problems in the ticket files"`.
+- [x] **Step 5: Run it, watch it pass.** `go test ./internal/health/` → `ok`.
+- [x] **Step 6: Commit.** `test -z "$(gofmt -l .)" && go vet ./...` prints nothing and exits 0; then `git add internal && git -c user.name="John Lioneil Dionisio" -c user.email="john.dionisio1@gmail.com" commit -m "feat(health): find problems in the ticket files"`.
 
 ### Task 8: Git dates and document names in the store
 
@@ -1975,7 +1975,7 @@ func (s *scanner) references() {
 - Consumes: the `git` binary.
 - Produces: `store.GitDates(path string) (time.Time, time.Time, bool)` (author dates of the first and last commit of the file, following renames; false outside git or for a file no commit has), `store.CodePattern` (the regexp text `[A-Z][A-Z0-9]*-(?:[0-9]{8}-[0-9]{6}[a-z]?|[0-9]+)`), `store.SplitDocName(name string) (code, kind, subject string, ok bool)`.
 
-- [ ] **Step 1: Write the failing tests.** In `internal/store/store_test.go`, add `"os/exec"` and `"time"` to the imports and append:
+- [x] **Step 1: Write the failing tests.** In `internal/store/store_test.go`, add `"os/exec"` and `"time"` to the imports and append:
 
 ```go
 func TestGitDatesFollowRenames(t *testing.T) {
@@ -2028,8 +2028,8 @@ func TestSplitDocNameKeepsLegacyCodes(t *testing.T) {
 }
 ```
 
-- [ ] **Step 2: Run them, watch them fail.** `go test ./internal/store/` fails to compile: `undefined: GitDates`, `undefined: SplitDocName`.
-- [ ] **Step 3: Read the git dates.** Create `internal/store/git.go`:
+- [x] **Step 2: Run them, watch them fail.** `go test ./internal/store/` fails to compile: `undefined: GitDates`, `undefined: SplitDocName`.
+- [x] **Step 3: Read the git dates.** Create `internal/store/git.go`:
 
 ```go
 package store
@@ -2063,7 +2063,7 @@ func GitDates(path string) (time.Time, time.Time, bool) {
 }
 ```
 
-- [ ] **Step 4: Split document names.** In `internal/store/ticket.go`, right before the comment `// CodeLess orders codes by number, so ABC-10000 sorts after ABC-9999.`, add:
+- [x] **Step 4: Split document names.** In `internal/store/ticket.go`, right before the comment `// CodeLess orders codes by number, so ABC-10000 sorts after ABC-9999.`, add:
 
 ```go
 // CodePattern matches a ticket code: KEY-<digits>, or a legacy KEY-<date>-<time> code with an optional letter after
@@ -2083,8 +2083,8 @@ func SplitDocName(name string) (code, kind, subject string, ok bool) {
 }
 ```
 
-- [ ] **Step 5: Run them, watch them pass.** `go test ./internal/store/` → `ok`.
-- [ ] **Step 6: Commit.** `test -z "$(gofmt -l .)" && go vet ./...` prints nothing and exits 0; then `git add internal && git -c user.name="John Lioneil Dionisio" -c user.email="john.dionisio1@gmail.com" commit -m "feat(store): read git dates and split document names"`.
+- [x] **Step 5: Run them, watch them pass.** `go test ./internal/store/` → `ok`.
+- [x] **Step 6: Commit.** `test -z "$(gofmt -l .)" && go vet ./...` prints nothing and exits 0; then `git add internal && git -c user.name="John Lioneil Dionisio" -c user.email="john.dionisio1@gmail.com" commit -m "feat(store): read git dates and split document names"`.
 
 ### Task 9: The fixes
 
