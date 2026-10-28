@@ -3,6 +3,7 @@ package store
 import (
 	"os"
 	"path/filepath"
+	"reflect"
 	"runtime"
 	"slices"
 	"strings"
@@ -10,6 +11,7 @@ import (
 
 	"go.yaml.in/yaml/v3"
 
+	"github.com/lioneil/diskette/internal/api"
 	"github.com/lioneil/diskette/internal/fail"
 )
 
@@ -296,5 +298,55 @@ func TestSetLinksEditsTheExistingMappingInPlace(t *testing.T) {
 	data, _ = d.Bytes()
 	if !strings.Contains(string(data), "blocks: [ABC-0001, ABC-0002]") || !strings.Contains(string(data), "# hand-written") {
 		t.Errorf("scalar not widened:\n%s", data)
+	}
+}
+
+func TestSprintEntriesRoundTripAndKeepComments(t *testing.T) {
+	d, err := Parse([]byte("---\nname: Checkout polish # kept\nstate: active\ncommitted:\n  - {code: ABC-0001, points: 3}\n---\n\n## Goal\n\nShip it.\n\n## Retro\n"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	three := 3
+	if got := d.GetEntries("committed"); !reflect.DeepEqual(got, []api.SprintEntry{{Code: "ABC-0001", Points: &three}}) {
+		t.Fatalf("committed %+v", got)
+	}
+	d.AppendEntries("committed", []api.SprintEntry{{Code: "ABC-0003", To: "SPRINT-0002"}})
+	d.AppendEntries("added", []api.SprintEntry{{Code: "ABC-0002", At: "2026-10-27T14:02:00+08:00"}})
+	data, err := d.Bytes()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !strings.Contains(string(data), "# kept") {
+		t.Errorf("comment dropped:\n%s", data)
+	}
+	back, err := Parse(data)
+	if err != nil {
+		t.Fatal(err)
+	}
+	want := []api.SprintEntry{{Code: "ABC-0001", Points: &three}, {Code: "ABC-0003", To: "SPRINT-0002"}}
+	if got := back.GetEntries("committed"); !reflect.DeepEqual(got, want) {
+		t.Errorf("committed after append %+v", got)
+	}
+	if got := back.GetEntries("added"); len(got) != 1 || got[0].At != "2026-10-27T14:02:00+08:00" {
+		t.Errorf("added %+v", got)
+	}
+	back.SetEntries("added", nil)
+	if got := back.GetEntries("added"); len(got) != 0 {
+		t.Errorf("added after clearing %+v", got)
+	}
+	if goal := (&Sprint{Doc: back}).Goal(); goal != "Ship it." {
+		t.Errorf("goal %q", goal)
+	}
+}
+
+func TestSprintCodeAndBody(t *testing.T) {
+	if code, ok := SprintCode("SPRINT-0003-checkout-polish.md"); !ok || code != "SPRINT-0003" {
+		t.Errorf("code %q %v", code, ok)
+	}
+	if _, ok := SprintCode("notes.md"); ok {
+		t.Error("notes.md read as a sprint")
+	}
+	if goal := (&Sprint{Doc: NewDoc(SprintBody(""))}).Goal(); goal != "" {
+		t.Errorf("empty goal %q", goal)
 	}
 }

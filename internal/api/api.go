@@ -14,6 +14,7 @@ type Ticket struct {
 	Points   *int     `json:"points,omitempty"`
 	Due      string   `json:"due,omitempty"`
 	Parent   string   `json:"parent,omitempty"`
+	Sprint   string   `json:"sprint,omitempty"`
 	Order    *int     `json:"order,omitempty"`
 	Created  string   `json:"created,omitempty"`
 	Updated  string   `json:"updated,omitempty"`
@@ -77,4 +78,35 @@ type Detail struct {
 	Links    []Link    `json:"links"`
 	Docs     []DocFile `json:"docs"`
 	Comments []Comment `json:"comments"`
+}
+
+// Sprint is one sprint. DonePoints and ScopePoints are the done and total points: for a closed sprint from its
+// completed and moved lists, otherwise from the tickets in it now. Body and Tickets are filled by show only.
+type Sprint struct {
+	Code        string        `json:"code"`
+	Name        string        `json:"name"`
+	State       string        `json:"state"`
+	Start       string        `json:"start,omitempty"`
+	End         string        `json:"end,omitempty"`
+	Closed      string        `json:"closed,omitempty"`
+	Goal        string        `json:"goal,omitempty"`
+	Committed   []SprintEntry `json:"committed"`
+	Added       []SprintEntry `json:"added"`
+	Removed     []SprintEntry `json:"removed"`
+	Completed   []SprintEntry `json:"completed"`
+	Moved       []SprintEntry `json:"moved"`
+	DonePoints  int           `json:"done_points"`
+	ScopePoints int           `json:"scope_points"`
+	Path        string        `json:"path"`
+	Body        string        `json:"body,omitempty"`
+	Tickets     []Ticket      `json:"tickets,omitempty"`
+}
+
+// SprintEntry is a ticket in one of a sprint's lists. At is set on added and removed entries, and To on a moved
+// entry whose ticket went to another sprint.
+type SprintEntry struct {
+	Code   string `json:"code"`
+	Points *int   `json:"points,omitempty"`
+	At     string `json:"at,omitempty"`
+	To     string `json:"to,omitempty"`
 }
