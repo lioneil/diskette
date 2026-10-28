@@ -61,6 +61,34 @@ func writeTable(w io.Writer, tickets []api.Ticket) error {
 	return err
 }
 
+// writeRows prints rows borderless with two spaces between columns, the first row as the header. On a terminal
+// without NO_COLOR the header and the first column are bold.
+func writeRows(w io.Writer, rows [][]string) error {
+	color, _ := terminal(w)
+	widths := make([]int, len(rows[0]))
+	for _, r := range rows {
+		for i, cell := range r {
+			widths[i] = max(widths[i], utf8.RuneCountInString(cell))
+		}
+	}
+	var b strings.Builder
+	for n, r := range rows {
+		for i, cell := range r {
+			text := cell
+			if color && (n == 0 || i == 0) {
+				text = bold + text + reset
+			}
+			b.WriteString(text)
+			if i < len(r)-1 {
+				b.WriteString(strings.Repeat(" ", widths[i]-utf8.RuneCountInString(cell)+2))
+			}
+		}
+		b.WriteString("\n")
+	}
+	_, err := io.WriteString(w, b.String())
+	return err
+}
+
 // terminal reports whether w takes colour and its width: false and 0 unless w is a terminal and NO_COLOR is unset.
 func terminal(w io.Writer) (bool, int) {
 	f, ok := w.(*os.File)
