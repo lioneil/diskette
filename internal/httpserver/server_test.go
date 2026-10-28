@@ -1,0 +1,102 @@
+package httpserver_test
+
+import (
+	"io/fs"
+	"net/http"
+	"net/http/httptest"
+	"strconv"
+	"testing"
+	"testing/fstest"
+
+	"github.com/lioneil/diskette/internal/config"
+	"github.com/lioneil/diskette/internal/domain"
+	"github.com/lioneil/diskette/internal/httpserver"
+)
+
+// open makes a project with the key ABC and Ada on the team, and a server for it with assets.
+func open(t *testing.T, assets fs.FS) (*domain.Service, *httpserver.Server) {
+	t.Helper()
+	cfg, err := config.Init(t.TempDir(), "ABC", "Shop")
+	if err != nil {
+		t.Fatal(err)
+	}
+	cfg.Team = []config.Member{{Handle: "ada", Name: "Ada Lovelace"}}
+	svc, err := domain.Open(cfg)
+	if err != nil {
+		t.Fatal(err)
+	}
+	svc.GitEmail = func() string { return "" }
+	svc.GitName = func() string { return "" }
+	t.Cleanup(func() { svc.Close() })
+	return svc, httpserver.New(svc, assets)
+}
+
+// get sends h a GET for target from the board's own origin, with header holding name and value pairs.
+func get(h http.Handler, target string, header ...string) *httptest.ResponseRecorder {
+	r := httptest.NewRequest(http.MethodGet, target, nil)
+	r.Host = "127.0.0.1:7700"
+	for i := 0; i+1 < len(header); i += 2 {
+		r.Header.Set(header[i], header[i+1])
+	}
+	w := httptest.NewRecorder()
+	h.ServeHTTP(w, r)
+	return w
+}
+
+func TestGuardsRefuseAnotherHostOrOrigin(t *testing.T) {
+	_, h := open(t, fstest.MapFS{})
+	forbidden := func(name string, w *httptest.ResponseRecorder, message string) {
+		t.Helper()
+		want := `{"error":{"code":"forbidden","message":"` + message + `"}}` + "\n"
+		if w.Code != http.StatusForbidden || w.Body.String() != want {
+			t.Errorf("%s: %d %s", name, w.Code, w.Body)
+		}
+	}
+	r := httptest.NewRequest(http.MethodGet, "/api/meta", nil)
+	r.Host = "evil.test:7700"
+	w := httptest.NewRecorder()
+	h.ServeHTTP(w, r)
+	forbidden("host", w, "host evil.test:7700 is not this machine")
+	forbidden("origin", get(h, "/api/meta", "Origin", "http://evil.test"), "origin http://evil.test may not call this board")
+	forbidden("https origin", get(h, "/api/meta", "Origin", "https://localhost"), "origin https://localhost may not call this board")
+
+	for _, host := range []string{"localhost", "localhost:7700", "[::1]:7700", "127.0.0.1"} {
+		r := httptest.NewRequest(http.MethodGet, "/api/meta", nil)
+		r.Host = host
+		w := httptest.NewRecorder()
+		h.ServeHTTP(w, r)
+		if w.Code != http.StatusOK {
+			t.Errorf("host %s: %d %s", host, w.Code, w.Body)
+		}
+	}
+	if w := get(h, "/api/meta", "Origin", "http://localhost:5173"); w.Code != http.StatusOK {
+		t.Errorf("dev server origin: %d %s", w.Code, w.Body)
+	}
+}
+
+func TestMetaDescribesTheProject(t *testing.T) {
+	svc, h := open(t, fstest.MapFS{})
+	columns := `[{"name":"backlog","resolved":false,"hidden":false},{"name":"todo","resolved":false,"hidden":false},{"name":"in-progress","resolved":false,"hidden":false},{"name":"review","resolved":false,"hidden":false},{"name":"done","resolved":true,"hidden":false},{"name":"archived","resolved":true,"hidden":true}]`
+	head := `{"name":"Shop","key":"ABC","dir":` + strconv.Quote(svc.Config().Dir) + `,"columns":`
+	w := get(h, "/api/meta")
+	want := head + columns + `,"team":[{"handle":"ada","name":"Ada Lovelace"}],"me":null}` + "\n"
+	if w.Code != http.StatusOK || w.Header().Get("Content-Type") != "application/json" || w.Body.String() != want {
+		t.Fatalf("no handle: %d %q\n%s", w.Code, w.Header().Get("Content-Type"), w.Body)
+	}
+	if _, err := svc.SetMe("ada"); err != nil {
+		t.Fatal(err)
+	}
+	w = get(h, "/api/meta")
+	want = head + columns + `,"team":[{"handle":"ada","name":"Ada Lovelace"}],"me":{"handle":"ada","name":"Ada Lovelace","source":"set"}}` + "\n"
+	if w.Body.String() != want {
+		t.Errorf("with a handle:\n%s", w.Body)
+	}
+}
+
+func TestAnUnknownAPIPathIsNotFound(t *testing.T) {
+	_, h := open(t, fstest.MapFS{})
+	w := get(h, "/api/x")
+	if w.Code != http.StatusNotFound || w.Body.String() != `{"error":{"code":"not_found","message":"no route GET /api/x"}}`+"\n" {
+		t.Errorf("%d %s", w.Code, w.Body)
+	}
+}
