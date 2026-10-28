@@ -17,7 +17,7 @@ The [DEV-0001 spec](DEV-0001-diskette.md) lists `check`, `doctor [--fix]`, `rein
 
 One package, `mdlink`, rewrites relative Markdown links, and `import`, `move`, `renumber` and `doctor --fix` all use it.
 
-- A link is an inline link or image, `[text](target)` or `![alt](target)`, including the `<target>` form and a trailing `#anchor` or title. Links inside fenced code blocks and inline code are left alone.
+- A link is an inline link or image, `[text](target)` or `![alt](target)`, including the `<target>` form and a trailing `#anchor` or title. Links inside fenced code blocks, inline code and HTML comments are left alone, and a percent-encoded target such as `my%20diagram.png` is read as the file it names.
 - A target is relative when it has no URL scheme and does not start with `/` or `#`. Absolute targets and URLs are never touched.
 - Rewriting takes the file's old and new folder and a function that maps an old absolute target path to its new one. Each relative target is resolved against the file's old folder, mapped, and written back relative to the file's new folder, keeping its anchor. A target the function does not map keeps pointing at the same file, so a file that moved still points at targets that stayed put.
 - A move map is a set of old to new paths for files and folders. A path inside a moved folder maps to the same place inside the new folder.
