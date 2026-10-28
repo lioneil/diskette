@@ -3880,7 +3880,7 @@ func parseQuery(argv []string, all bool) (index.Query, error) {
 - Produces: `(*Service).Board() (string, error)`, `(*Service).BoardPath() string`, `(*Service).Build() error`, `(*Service).Stale() (bool, error)`.
 - Produces: `diskette build`, `diskette check`.
 
-- [ ] **Step 1: Write the failing tests.** Append to `internal/domain/domain_test.go`:
+- [x] **Step 1: Write the failing tests.** Append to `internal/domain/domain_test.go`:
 
 ```go
 func TestBoardListsEveryColumnAndGoesStale(t *testing.T) {
@@ -3925,8 +3925,8 @@ grep '^## archived$' docs/dev/DEVELOPMENT.md
 diskette check
 ```
 
-- [ ] **Step 2: Run them, watch them fail:** `go test ./internal/domain/ ./cmd/diskette/` FAILS: domain with `s.Stale undefined`, the script with `unknown command "check"`.
-- [ ] **Step 3: Add the board to `internal/domain/board.go`** (keep `ranks` and `Rank`; add the imports and these functions)
+- [x] **Step 2: Run them, watch them fail:** `go test ./internal/domain/ ./cmd/diskette/` FAILS: domain with `s.Stale undefined`, the script with `unknown command "check"`.
+- [x] **Step 3: Add the board to `internal/domain/board.go`** (keep `ranks` and `Rank`; add the imports and these functions)
 
 ```go
 import (
@@ -4005,7 +4005,7 @@ func (s *Service) Stale() (bool, error) {
 
 The domain test calls `s.Stale()` right after `Create`, which refreshed inside `mutate`, so the index is current.
 
-- [ ] **Step 4: Write `internal/cli/board.go`** and add `a.buildCmd(), a.checkCmd()` to `root.AddCommand` in `internal/cli/root.go`.
+- [x] **Step 4: Write `internal/cli/board.go`** and add `a.buildCmd(), a.checkCmd()` to `root.AddCommand` in `internal/cli/root.go`.
 
 ```go
 package cli
@@ -4071,8 +4071,8 @@ func (a *app) checkCmd() *cobra.Command {
 }
 ```
 
-- [ ] **Step 5: Run them, watch them pass:** `go test ./internal/domain/ ./cmd/diskette/` PASSES.
-- [ ] **Step 6: Commit:** `gofmt -l . && go vet ./... && go test ./... && git add -A && git commit -m "feat: generate and check the board file"`.
+- [x] **Step 5: Run them, watch them pass:** `go test ./internal/domain/ ./cmd/diskette/` PASSES.
+- [x] **Step 6: Commit:** `gofmt -l . && go vet ./... && go test ./... && git add -A && git commit -m "feat: generate and check the board file"`.
 
 ### Task 12: The error contract
 
@@ -4082,7 +4082,7 @@ func (a *app) checkCmd() *cobra.Command {
 **Interfaces:**
 - Consumes: `cli.Execute(args []string, stdin io.Reader, stdout, stderr io.Writer) int`, `lock.Acquire(stateDir string) (*lock.Lock, error)`, `lock.Timeout`.
 
-- [ ] **Step 1: Write the test** in `internal/cli/errors_test.go`
+- [x] **Step 1: Write the test** in `internal/cli/errors_test.go`
 
 ```go
 package cli
@@ -4145,10 +4145,10 @@ func TestExitCodesAndTheErrorShape(t *testing.T) {
 }
 ```
 
-- [ ] **Step 2: Run it:** `go test ./internal/cli/ -run TestExitCodesAndTheErrorShape`. It PASSES when Tasks 1 to 11 match the spec's error table; any failure here is a bug in the command that returned the wrong kind, so fix that command (not the test) and re-run.
-- [ ] **Step 3: Run the whole suite:** `gofmt -l . && go vet ./... && go test ./...` prints nothing from `gofmt` and PASSES.
-- [ ] **Step 4: Commit:** `git add -A && git commit -m "test: pin exit codes and the JSON error shape"`.
-- [ ] **Step 5: Push and read CI:** `git push -u origin feature/DEV-0008-core-foundation`, then open https://github.com/lioneil/diskette/actions/workflows/ci.yml and expect the run for the pushed head to be green on `ubuntu-latest`, `macos-14` and `windows-latest`. A red run is fixed and pushed before any box below is ticked.
+- [x] **Step 2: Run it:** `go test ./internal/cli/ -run TestExitCodesAndTheErrorShape`. It PASSES when Tasks 1 to 11 match the spec's error table; any failure here is a bug in the command that returned the wrong kind, so fix that command (not the test) and re-run.
+- [x] **Step 3: Run the whole suite:** `gofmt -l . && go vet ./... && go test ./...` prints nothing from `gofmt` and PASSES.
+- [x] **Step 4: Commit:** `git add -A && git commit -m "test: pin exit codes and the JSON error shape"`.
+- [x] **Step 5: Push and read CI:** `git push -u origin feature/DEV-0008-core-foundation`, then open https://github.com/lioneil/diskette/actions/workflows/ci.yml and expect the run for the pushed head to be green on `ubuntu-latest`, `macos-14` and `windows-latest`. A red run is fixed and pushed before any box below is ticked.
 
 ### Testing
 
