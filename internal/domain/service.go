@@ -23,6 +23,8 @@ type Service struct {
 	Now func() time.Time
 	// GitEmail returns git's user.email, used to find me when local.yml names no handle.
 	GitEmail func() string
+	// GitName returns git's user.name, used to find me when no member's email matches.
+	GitName func() string
 	// Warn reports something that went wrong after a change was made, such as a link left unrewritten.
 	Warn func(message string)
 }
@@ -32,7 +34,7 @@ func Open(cfg *config.Config) (*Service, error) {
 	if err != nil {
 		return nil, err
 	}
-	return &Service{cfg: cfg, ix: ix, Now: time.Now, GitEmail: func() string { return config.GitEmail(cfg.Dir) }, Warn: func(string) {}}, nil
+	return &Service{cfg: cfg, ix: ix, Now: time.Now, GitEmail: func() string { return config.GitEmail(cfg.Dir) }, GitName: func() string { return config.GitName(cfg.Dir) }, Warn: func(string) {}}, nil
 }
 
 func (s *Service) Close() error                             { return s.ix.Close() }

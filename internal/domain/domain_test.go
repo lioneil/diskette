@@ -29,6 +29,7 @@ func setup(t *testing.T) *Service {
 	}
 	s.Now = func() time.Time { return time.Date(2026, 10, 27, 14, 2, 0, 0, time.FixedZone("", 8*3600)) }
 	s.GitEmail = func() string { return "" }
+	s.GitName = func() string { return "" }
 	t.Cleanup(func() { s.Close() })
 	return s
 }
@@ -67,6 +68,41 @@ func TestMeComesFromLocalThenTheGitEmail(t *testing.T) {
 	}
 	if me, err := s.Me(); err != nil || me.Handle != "ada" || me.Source != "set" {
 		t.Errorf("after set: %+v %v", me, err)
+	}
+}
+
+func TestMeFallsBackToTheGitName(t *testing.T) {
+	s := setup(t)
+	s.GitName = func() string { return "ada lovelace" }
+	if me, err := s.Me(); err != nil || me.Handle != "ada" || me.Source != "git" {
+		t.Fatalf("by name: %+v %v", me, err)
+	}
+	s.GitName = func() string { return "Grace Hopper" }
+	if _, err := s.Me(); fail.As(err).Message != "no handle for this clone" {
+		t.Errorf("other name: %v", err)
+	}
+	s.cfg.Team = append(s.cfg.Team, config.Member{Handle: "bob", Name: "Ada Lovelace", Email: "bob@example.com"})
+	s.GitName = func() string { return "Ada Lovelace" }
+	s.GitEmail = func() string { return "bob@example.com" }
+	if me, err := s.Me(); err != nil || me.Handle != "bob" {
+		t.Errorf("email before name: %+v %v", me, err)
+	}
+}
+
+func TestAnEmptyTeamPointsAtTeamAdd(t *testing.T) {
+	s := setup(t)
+	s.cfg.Team = nil
+	if _, err := s.Create(NewTicket{Title: "A", Assignee: "ada"}); fail.As(err).Hint != "run diskette team add HANDLE" {
+		t.Errorf("assignee: %v", err)
+	}
+	if _, err := s.SetMe("ada"); fail.As(err).Hint != "run diskette team add HANDLE" {
+		t.Errorf("whoami: %v", err)
+	}
+	if _, err := s.Create(NewTicket{Title: "A"}); err != nil {
+		t.Errorf("create: %v", err)
+	}
+	if _, err := s.List(index.Query{}); err != nil {
+		t.Errorf("list: %v", err)
 	}
 }
 
@@ -721,7 +757,7 @@ func TestReconcileLogsEachScopeChangeOnce(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	fresh.Now, fresh.GitEmail = s.Now, s.GitEmail
+	fresh.Now, fresh.GitEmail, fresh.GitName = s.Now, s.GitEmail, s.GitName
 	t.Cleanup(func() { fresh.Close() })
 	if got, err = fresh.Sprint(one.Code); err != nil || len(got.Added) != 1 || len(got.Removed) != 0 {
 		t.Fatalf("after rebuild %+v %+v %v", got.Added, got.Removed, err)

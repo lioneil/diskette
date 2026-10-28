@@ -1,14 +1,13 @@
-# whoami reads the handle set for this clone, and init keeps local files out of git
+# whoami falls back to the git name, and init keeps local files out of git
 exec git init -q
 exec git config user.email ada@example.com
 exec git config user.name 'Ada Lovelace'
 diskette init --key ABC
-diskette whoami ada
 diskette whoami
 stdout '^ada \(Ada Lovelace\)$'
 diskette whoami --json
 stdout '"handle":"ada"'
-stdout '"source":"set"'
+stdout '"source":"git"'
 grep '^local.yml$' .diskette/.gitignore
 grep '^/docs/dev/\*\*/progress/\*$' .gitignore
 ! grep 'progress-\*\.md' .gitignore
@@ -96,6 +95,17 @@ diskette whoami --json
 stdout '"source":"set"'
 diskette new 'Agent ticket'
 grep '^reporter: claude$' docs/dev/backlog/ABC-0004/ABC-0004-ticket-agent-ticket.md
+
+# without a team file tickets still list, and a handle is refused with the way to add one
+rm .diskette/team.yml
+rm .diskette/local.yml
+diskette list
+stdout 'ABC-0004'
+! diskette new 'Needs a person' --assignee ada
+stderr 'ada is not on the team'
+stderr 'run diskette team add HANDLE'
+! diskette whoami
+stderr 'no handle for this clone'
 
 -- seed.md --
 ---

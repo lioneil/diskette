@@ -26,7 +26,8 @@ func (s *Service) AddMember(m api.Member) (api.Member, error) {
 	return m, err
 }
 
-// Me is the member this clone acts as: the handle in local.yml, else the member whose email is git's user.email.
+// Me is the member this clone acts as: the handle in local.yml, else the member whose email is git's user.email,
+// else the member whose name is git's user.name.
 func (s *Service) Me() (api.Me, error) {
 	l, err := s.cfg.ReadLocal()
 	if err != nil {
@@ -41,6 +42,13 @@ func (s *Service) Me() (api.Me, error) {
 	if email := s.GitEmail(); email != "" {
 		for _, m := range s.cfg.Team {
 			if strings.EqualFold(m.Email, email) {
+				return api.Me{Member: api.Member(m), Source: "git"}, nil
+			}
+		}
+	}
+	if name := s.GitName(); name != "" {
+		for _, m := range s.cfg.Team {
+			if strings.EqualFold(m.Name, name) {
 				return api.Me{Member: api.Member(m), Source: "git"}, nil
 			}
 		}

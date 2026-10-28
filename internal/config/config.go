@@ -426,3 +426,6 @@ func (c *Config) AddMember(m Member) error {
 
 // GitEmail is git's user.email in dir, or "" when it is not set.
 func GitEmail(dir string) string { return gitConfig(dir, "user.email") }
+
+// GitName is git's user.name in dir, or "" when it is not set.
+func GitName(dir string) string { return gitConfig(dir, "user.name") }

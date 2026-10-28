@@ -53,6 +53,9 @@ func (s *Service) checkHandle(value string) error {
 	if hint == "" {
 		hint = "run diskette team list"
 	}
+	if len(s.cfg.Team) == 0 {
+		hint = "run diskette team add HANDLE"
+	}
 	return fail.New(fail.Validation, value+" is not on the team", hint)
 }
 
