@@ -53,7 +53,9 @@ All routes are `GET` in this ticket and return JSON written without HTML escapin
 A refresh function in `httpserver` calls `Service.Refresh` under the mutex, compares a fingerprint of each ticket folder (the count of files below it and the newest modification time among them) with the one it saw last, and publishes one event per changed code:
 
 - `added`, `updated`, `removed` or `moved` from the index's `Changes`, with the ticket's new hash (empty for `removed`);
-- `updated` for a ticket whose folder fingerprint changed while its ticket file did not, which is how a new comment or an edited spec is noticed.
+- `added`, `removed` or `moved` for a folder that appeared, went or changed column, and `updated` for one whose fingerprint changed, when the index did not report that code.
+
+The fingerprints are what catch the CLI's writes: the index is shared, and every CLI write refreshes it itself, so the server's own `Changes` are empty for a ticket the CLI made, moved, edited or commented on. They also catch a new comment or an edited spec, which the index never reports. The first refresh only records the folders, so starting the server announces nothing.
 
 A ticker calls the refresh once a second while at least one browser is connected; the API reads call it too, and since every caller goes through it, no change is reported twice or lost between two callers. `GET /api/events` is an SSE stream: it starts with `retry: 2000`, sends each event as `data: {"kind","code","hash"}`, and sends a `: ping` comment every 15 seconds so proxies and sleeping laptops notice a dead connection. A slow client whose buffer of 64 events fills is disconnected, and its `EventSource` reconnects and reloads.
 
