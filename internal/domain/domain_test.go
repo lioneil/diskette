@@ -1192,3 +1192,30 @@ func TestALocalKindDocumentLivesInItsOwnFolder(t *testing.T) {
 		t.Errorf("second doc %+v %v %v", again, created, err)
 	}
 }
+
+func TestTicketsResolvesTheSprintAndLeavesOutBodies(t *testing.T) {
+	s := setup(t)
+	one, err := s.NewSprint(SprintInput{Name: "One"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, in := range []NewTicket{{Title: "A", Sprint: one.Code}, {Title: "B"}} {
+		if _, err := s.Create(in); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if _, err := s.StartSprint(one.Code); err != nil {
+		t.Fatal(err)
+	}
+	tickets, err := s.Tickets(index.Query{Sprints: []string{"current"}})
+	if err != nil || len(tickets) != 1 || tickets[0].Code != "ABC-0001" || tickets[0].Body != "" {
+		t.Fatalf("current sprint: %+v %v", tickets, err)
+	}
+	if tickets, err := s.Tickets(index.Query{Text: "nothing"}); err != nil || tickets == nil || len(tickets) != 0 {
+		t.Errorf("no match: %#v %v", tickets, err)
+	}
+	_, err = s.Tickets(index.Query{Columns: []string{"dne"}})
+	if f := fail.As(err); f.Kind != fail.Validation || f.Message != "unknown column dne" || f.Hint != "did you mean done?" {
+		t.Errorf("unknown column: %+v", f)
+	}
+}
