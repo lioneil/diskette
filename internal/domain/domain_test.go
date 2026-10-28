@@ -908,3 +908,19 @@ func TestMoveKeepsLinksIntoAndOutOfTheFolder(t *testing.T) {
 		}
 	}
 }
+
+func TestReindexRebuildsFromTheFiles(t *testing.T) {
+	s := setup(t)
+	for _, title := range []string{"A", "B"} {
+		if _, err := s.Create(NewTicket{Title: title}); err != nil {
+			t.Fatal(err)
+		}
+	}
+	n, err := s.Reindex()
+	if err != nil || n != 2 {
+		t.Fatalf("reindex %d %v", n, err)
+	}
+	if tickets, err := s.List(index.Query{All: true}); err != nil || len(tickets) != 2 {
+		t.Errorf("list %v %v", tickets, err)
+	}
+}

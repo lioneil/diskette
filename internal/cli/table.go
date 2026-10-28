@@ -101,3 +101,9 @@ func terminal(w io.Writer) (bool, int) {
 	}
 	return true, width
 }
+
+// isTerminal reports whether r is a terminal, so a command can ask a question on it.
+func isTerminal(r io.Reader) bool {
+	f, ok := r.(*os.File)
+	return ok && term.IsTerminal(int(f.Fd()))
+}
