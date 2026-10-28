@@ -38,11 +38,11 @@ stays navigable in the docs viewer.
 |---|---|---|---|---|
 | DEV-0009 | &#9744; | Ticket content and roster: comments, links, docs and handles | High | M |
 | DEV-0010 | &#9744; | Sprints: plan, start, scope changes and complete | High | M |
+| DEV-0004 | &#9744; | Web board: kanban, backlog, sprint planning, burndown and browser CRUD | Medium | L |
 | DEV-0011 | &#9744; | Health and import: doctor, reindex, renumber and the tracker importer | High | M |
 | DEV-0003 | &#9744; | MCP server with identity and hash-checked writes | High | M |
 | DEV-0006 | &#9744; | Distribution and agent-kit cutover | Medium | M |
 | DEV-0005 | &#9744; | Wiki: GitHub-style pages with links, history, backlinks and search | Medium | M |
-| DEV-0004 | &#9744; | Web board: kanban, backlog, sprint planning, burndown and browser CRUD | Medium | L |
 | DEV-0007 | &#9744; | AI chat with bring-your-own key | Low | M |
 
 ---
