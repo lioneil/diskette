@@ -1978,7 +1978,7 @@ func (ix *Index) query(text string, args ...any) ([]api.Ticket, error) {
 - Produces: `domain.Open(cfg *config.Config) (*domain.Service, error)`, `(*Service).Close() error`, `(*Service).Config() *config.Config`, `(*Service).Refresh() (index.Changes, error)`, `(*Service).Get(code string) (api.Ticket, error)`, `(*Service).List(q index.Query) ([]api.Ticket, error)`, `(*Service).Create(in domain.NewTicket) (api.Ticket, error)`; field `Now func() time.Time`.
 - Produces: `domain.NewTicket{Title, Type, Priority, Assignee, Due, Parent string; Points *int; Labels []string}`.
 
-- [ ] **Step 1: Write the four templates.** `internal/domain/templates/feature.md`:
+- [x] **Step 1: Write the four templates.** `internal/domain/templates/feature.md`:
 
 ```markdown
 <!-- one-line summary of the change; link the source (ticket, chat thread, report) inline -->
@@ -2067,7 +2067,7 @@ As a <specific role>, I want <capability>, so that <benefit>.
 - <!-- a feature, task or bug this epic groups -->
 ```
 
-- [ ] **Step 2: Write the failing test** in `internal/domain/domain_test.go`
+- [x] **Step 2: Write the failing test** in `internal/domain/domain_test.go`
 
 ```go
 package domain
@@ -2186,8 +2186,8 @@ func TestATemplateInTheProjectOverridesTheBuiltIn(t *testing.T) {
 }
 ```
 
-- [ ] **Step 3: Run it, watch it fail:** `go test ./internal/domain/` FAILS to compile with `undefined: Open`.
-- [ ] **Step 4: Write `internal/domain/service.go`**
+- [x] **Step 3: Run it, watch it fail:** `go test ./internal/domain/` FAILS to compile with `undefined: Open`.
+- [x] **Step 4: Write `internal/domain/service.go`**
 
 ```go
 // Package domain is the ticket API the command line, the MCP server and the HTTP API call.
@@ -2267,7 +2267,7 @@ func (s *Service) load(code string) (*store.Ticket, error) {
 func (s *Service) stamp() string { return s.Now().Format(time.RFC3339) }
 ```
 
-- [ ] **Step 5: Write `internal/domain/validate.go`**
+- [x] **Step 5: Write `internal/domain/validate.go`**
 
 ```go
 package domain
@@ -2368,7 +2368,7 @@ func first(errs ...error) error {
 }
 ```
 
-- [ ] **Step 6: Write `internal/domain/create.go`**
+- [x] **Step 6: Write `internal/domain/create.go`**
 
 ```go
 package domain
@@ -2485,8 +2485,8 @@ func (s *Service) template(typ string) (string, error) {
 }
 ```
 
-- [ ] **Step 7: Run it, watch it pass:** `go test ./internal/domain/` PASSES.
-- [ ] **Step 8: Commit:** `gofmt -l . && go vet ./... && git add -A && git commit -m "feat: create tickets from type templates under the repo lock"`.
+- [x] **Step 7: Run it, watch it pass:** `go test ./internal/domain/` PASSES.
+- [x] **Step 8: Commit:** `gofmt -l . && go vet ./... && git add -A && git commit -m "feat: create tickets from type templates under the repo lock"`.
 
 ### Task 7: Commands init, new, show and find
 
