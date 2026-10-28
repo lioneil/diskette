@@ -119,3 +119,10 @@ func TestRewriteSkipsLinkOverlappingAnEarlierOne(t *testing.T) {
 		t.Errorf("got %q", got)
 	}
 }
+
+func TestFindSkipsLinksInsideHTMLComments(t *testing.T) {
+	text := "<!-- [one](a.md) -->\n\n<!--\nhint: [two](b.md)\n-->\n\n[three](c.md) <!-- [four](d.md) --> [five](e.md)\n"
+	if got := targets(text); !slices.Equal(got, []string{"c.md", "e.md"}) {
+		t.Errorf("targets %v", got)
+	}
+}

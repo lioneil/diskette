@@ -132,9 +132,9 @@ func destination(text string, i int) (Link, bool) {
 	return l, true
 }
 
-// codeRanges lists the byte ranges of fenced code blocks and inline code spans. A fence is a line that starts,
-// after any indentation, with three or more backticks or tildes, and it closes at a line holding only a run of the
-// same character at least as long; an unclosed fence runs to the end of the text.
+// codeRanges lists the byte ranges of fenced code blocks, inline code spans and HTML comments, the text that holds no
+// links. A fence is a line that starts, after any indentation, with three or more backticks or tildes, and it closes
+// at a line holding only a run of the same character at least as long; an unclosed fence runs to the end of the text.
 func codeRanges(text string) [][2]int {
 	var out [][2]int
 	fence, fenceLen, fenceStart, prose := byte(0), 0, 0, 0
@@ -172,11 +172,19 @@ func fenceOpen(line string) bool {
 	return n >= 3 && (line[0] == '~' || !strings.Contains(line[n:], "`"))
 }
 
-// spans lists the inline code spans in text[from:to]: a run of backticks closed by a run of the same length before
-// the paragraph ends. A run with no match is plain text.
+// spans lists the inline code spans and the HTML comments in text[from:to]. A code span is a run of backticks closed
+// by a run of the same length before the paragraph ends. A comment runs from <!-- to the next -->, over any lines.
+// A run or an opener with no match is plain text.
 func spans(text string, from, to int) [][2]int {
 	var out [][2]int
 	for i := from; i < to; {
+		if strings.HasPrefix(text[i:to], "<!--") {
+			if j := strings.Index(text[i+4:to], "-->"); j >= 0 {
+				out = append(out, [2]int{i, i + 4 + j + 3})
+				i += 4 + j + 3
+				continue
+			}
+		}
 		if text[i] != '`' {
 			i++
 			continue
