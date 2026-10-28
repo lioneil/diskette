@@ -1961,11 +1961,11 @@ Dropped: the front end has no automated tests. The board is proven by the Manual
 
 - [x] **Unit** · N/A: the front end has no automated tests.
 - [x] **Feature** · N/A: the front end has no automated tests; the Manual walkthrough below drives the board in a browser.
-- [ ] **Verification** · Spec VP-1 (its `make build` and SPA checks), VP-5, VP-6, VP-7. Tick only after Verified when holds (use the verification skill).
+- [x] **Verification** · Spec VP-1 (its `make build` and SPA checks), VP-5, VP-6, VP-7. Tick only after Verified when holds (use the verification skill). *Verified 2026-10-28: the Manual below was driven against the `make build` binary on a scratch copy of the repo at 1280 by 800 and 390 by 844 (11 of 12 steps held at aab4ead; the one failure, Clear under the sort button at 1280, was fixed in 4b97878 and checked headlessly at 390, 760, 941, 1024, 1280 and 1920 with the sidebar and the drawer open and closed). Live updates appeared in 0.2 to 1 s; brotli, gzip and the inflated fallback, immutable and no-cache headers, the deep-link reload and the plain `go build` page naming `make web` all held. Mermaid flowchart, sequence, class, state, ER, gantt, pie, journey, git graph and mindmap rendered; architecture and math showed the not-available note. The board, drawer, shell and header headless checks passed again at 7992d5d.*
 
 ##### Manual *(covers VP-1, VP-5, VP-6, VP-7)*
 1. Build: `cd /storage/development/lioneil/diskette && make build` → the budget line under 150 KB, then `./diskette` exists.
-2. Copy the repo with its untracked team files: `rm -rf /tmp/board-manual && cp -r /storage/development/lioneil/diskette /tmp/board-manual && cd /tmp/board-manual && ./diskette serve` → `serving diskette at http://127.0.0.1:7700`. Leave it running.
+2. Copy the repo with its untracked team files: `rm -rf /tmp/board-manual && cp -r /storage/development/lioneil/diskette /tmp/board-manual && cd /tmp/board-manual`. Run `./diskette whoami lioneil`; if it says `lioneil` is not on the team, run `./diskette team add lioneil --name "John Lioneil Dionisio"` and `./diskette whoami lioneil` (this clone keeps no team file). Then `./diskette serve` → `serving diskette at http://127.0.0.1:7700`. Leave it running.
 3. In a second terminal: `curl -s http://127.0.0.1:7700/ | grep -c '<div id="app">'` → `1`.
 4. Open http://127.0.0.1:7700/board at 1280px. Expect the backlog, todo, in-progress, review and done columns, DEV-0004 in in-progress, DEV-0016 and DEV-0017 in backlog, and no archived column.
 5. Filter by type `bug` → only DEV-0013. Clear it and sort by priority → DEV-0003 (High) first in backlog.
@@ -1973,8 +1973,8 @@ Dropped: the front end has no automated tests. The board is proven by the Manual
 7. Click the DEV-0016 link in the body → DEV-0016's drawer. Back → DEV-0004. Reload → still open. Escape → closed, focus on the DEV-0004 card.
 8. Tab through the toolbar and cards and press Enter on one → its drawer opens. Cmd+K or Ctrl+K, type `MCP`, Enter → DEV-0003's drawer.
 9. Settings → Dark → the board is dark and readable. At 390px wide (device toolbar) → `document.documentElement.scrollWidth` in the console equals `390`, and the drawer is a bottom sheet.
-10. With DEV-0004 open, from `/tmp/board-manual` in the second terminal: `./diskette new "Live check" --type task` → a card in backlog within two seconds; `./diskette move DEV-0018 todo` → it moves within two seconds; `./diskette comment DEV-0004 "hello"` → the comment appears in the drawer within two seconds.
-11. Headers: `A=$(curl -s http://127.0.0.1:7700/ | grep -o '/assets/[^"]*\.js' | head -1); curl -sI -H 'Accept-Encoding: br, gzip' http://127.0.0.1:7700$A | grep -iE 'content-encoding|cache-control'` → `Content-Encoding: br` and `Cache-Control: public, max-age=31536000, immutable`; the same with `-H 'Accept-Encoding: gzip'` → `Content-Encoding: gzip`; `curl -sI http://127.0.0.1:7700/ | grep -i cache-control` → `Cache-Control: no-cache`.
+10. With DEV-0004 open, from `/tmp/board-manual` in the second terminal: `./diskette new "Live check" --type task` → a card in backlog within two seconds; `./diskette move <the code new printed, DEV-0019 at the time of writing> todo` → it moves within two seconds; `./diskette comment DEV-0004 "hello"` → the comment appears in the drawer within two seconds.
+11. Headers: `A=$(curl -s http://127.0.0.1:7700/ | grep -o '/assets/[^"]*\.js' | head -1); curl -sI -H 'Accept-Encoding: br, gzip' http://127.0.0.1:7700$A | grep -iE 'content-encoding|cache-control'` → `Content-Encoding: br` and `Cache-Control: public, max-age=31536000, immutable`; the same with `-H 'Accept-Encoding: gzip'` → `Content-Encoding: gzip`; the same with no `Accept-Encoding` → no `Content-Encoding` (the build embeds only `.br` and `.gz` copies, so the server inflates the gzip copy) and a `Content-Type` of `text/javascript`; `curl -sI http://127.0.0.1:7700/ | grep -i cache-control` → `Cache-Control: no-cache`.
 12. Cleanup: Ctrl+C the server (it exits 0), then `rm -rf /tmp/board-manual`.
 
 ## Phase 3: The suite
@@ -1985,16 +1985,16 @@ Every local check passes on the branch, and the board is proven against the spec
 
 **Files:** none changed unless a check fails.
 
-- [ ] **Step 1: Format and vet** `cd /storage/development/lioneil/diskette && gofmt -l . && go vet ./...` → no output from `gofmt`, exit 0.
-- [ ] **Step 2: Go tests** `go test -count=1 ./...` → every package `ok`, none `FAIL`.
-- [ ] **Step 4: Build with the SPA** `cd /storage/development/lioneil/diskette && make build` → the compress script prints the initial gzipped JavaScript size under 150 KB and `./diskette` exists. `git status --short` lists nothing under `web/dist/` and no `diskette` binary (both ignored).
-- [ ] **Step 6: Clean tree** `git status --short` prints nothing. If a step above needed a fix, it was committed with its own Conventional Commits subject.
+- [x] **Step 1: Format and vet** `cd /storage/development/lioneil/diskette && gofmt -l . && go vet ./...` → no output from `gofmt`, exit 0.
+- [x] **Step 2: Go tests** `go test -count=1 ./...` → every package `ok`, none `FAIL`.
+- [x] **Step 4: Build with the SPA** `cd /storage/development/lioneil/diskette && make build` → the compress script prints the initial gzipped JavaScript size under 150 KB and `./diskette` exists. `git status --short` lists nothing under `web/dist/` and no `diskette` binary (both ignored).
+- [x] **Step 6: Clean tree** `git status --short` prints nothing. If a step above needed a fix, it was committed with its own Conventional Commits subject.
 
 ### Testing
 
-- [ ] **Unit** · N/A: this task runs the Go unit suites written in Tasks 1 to 7.
-- [ ] **Feature** · N/A: this task runs the Go feature suites written in Tasks 1 to 7.
-- [ ] **Verification** · Spec VP-8: tick when `gofmt -l .` prints nothing, `go vet ./...` and `go test -count=1 ./...` exit 0, and `npm run build` in `web/` exits 0 with the budget line under 150 KB.
+- [x] **Unit** · N/A: this task runs the Go unit suites written in Tasks 1 to 7.
+- [x] **Feature** · N/A: this task runs the Go feature suites written in Tasks 1 to 7.
+- [x] **Verification** · Spec VP-8: tick when `gofmt -l .` prints nothing, `go vet ./...` and `go test -count=1 ./...` exit 0, and `npm run build` in `web/` exits 0 with the budget line under 150 KB. *Verified 2026-10-28 at aab4ead: `gofmt -l .` empty, `go vet ./...` clean, `go test -count=1 ./...` ok in every package, `make build` printed `initial JavaScript: 62 KB gzipped (budget 150 KB)`, and `git status --short` was empty afterwards.*
 
 ##### Manual *(covers VP-8)*
 1. `cd /storage/development/lioneil/diskette && gofmt -l .` → no output.
@@ -2023,11 +2023,12 @@ Every local check passes on the branch, and the board is proven against the spec
 9. In the toolbar, filter by type `bug` and expect only DEV-0013 left on the board; clear the filter and sort by priority: DEV-0003 (High) comes before the Medium tickets in backlog.
 10. Open Settings with the gear in the top bar and choose Dark. Expect the whole board dark with readable text.
 11. In the second terminal, from `/tmp/board-try`, run `./diskette new "Live check" --type task`. Within two seconds, without reloading, a "Live check" card appears in backlog.
-12. Run `./diskette move DEV-0018 todo` (the code `new` printed). Within two seconds the card moves to todo.
+12. Run `./diskette move <code> todo`, with the code `new` printed in the last step (DEV-0019 at the time of writing). Within two seconds the card moves to todo.
 13. Open DEV-0004 in the browser, then run `./diskette comment DEV-0004 "hello from the CLI"`. Within two seconds the comment appears at the end of the drawer.
 14. Narrow the window to phone width, or open the browser's device toolbar at 390px wide. Expect the columns to scroll sideways inside the board while the page itself does not, and the drawer to open as a bottom sheet.
 15. `curl -s -o /dev/null -w '%{http_code}\n' -H 'Host: evil.test' http://127.0.0.1:7700/api/meta` → `403`.
 16. `curl -s -o /dev/null -w '%{http_code}\n' http://127.0.0.1:7700/files/go.mod` → `404`.
+17. Stop the server with Ctrl+C and start it open to your network: `./diskette serve --host 0.0.0.0`. Expect `warning: the board has no login, and anyone on your network can read every ticket` and a `serving diskette at http://<your machine's name>:7700` line. The board still opens at http://127.0.0.1:7700/board. Stop it with Ctrl+C; a plain `./diskette serve` prints no warning.
 
 ### Cleanup
 1. Stop the server with Ctrl+C in its terminal; it exits without an error.
