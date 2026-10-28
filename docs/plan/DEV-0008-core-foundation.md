@@ -4173,26 +4173,27 @@ func TestExitCodesAndTheErrorShape(t *testing.T) {
 
 ## User Testing Guide
 
-*Rehearsal pending: a subagent drives this guide end to end before hand-off and records the result here.*
+*Rehearsed 2026-10-28: driven end to end, 4 steps corrected.*
+*Needs you: Setup step 2 (check out and build the branch on your machine).*
 
 ### Setup
 1. Go 1.26 or later is installed (`go version`). The agent builds the binary with `cd /home/user/diskette && go build -o dist/ ./cmd/diskette`.
 2. On your machine, check out the branch and build it the same way: `git fetch origin feature/DEV-0008-core-foundation && git checkout feature/DEV-0008-core-foundation && go build -o dist/ ./cmd/diskette`, then `export DSK=$PWD/dist/diskette`.
 
 ### Walkthrough *(covers VP-2, VP-3, VP-4, VP-5)*
-1. `mkdir /tmp/dsk-demo && cd /tmp/dsk-demo && git init -q && $DSK init --key DEMO` and expect `initialised DEMO in docs/dev`; `cat .diskette/config.yml` shows your git user in the roster.
+1. `mkdir /tmp/dsk-demo && cd /tmp/dsk-demo && git init -q && $DSK init --key DEMO` and expect `initialised DEMO in docs/dev`; `cat .diskette/config.yml` shows a roster entry whose `handle` is the part of your git email before the `@` (for `john.dionisio1@gmail.com`, `john-dionisio1`).
 2. `$DSK new "Cache the config" --priority High --label perf` and expect `DEMO-0001	docs/dev/backlog/DEMO-0001/DEMO-0001-ticket-cache-the-config.md`.
 3. `$DSK new "Fix the parser" --type bug` and `$DSK new "Ship the release" --type task`.
-4. `$DSK list` and expect a borderless table with a bold header, the three tickets in `backlog`, and `P` values `2`, `3`, `3`.
+4. `$DSK list` in a terminal (not piped) and expect a borderless table with a bold header, the three tickets in `backlog`, and `P` values `2`, `3`, `3`.
 5. `$DSK move DEMO-0003 done` then `$DSK list status=done` and expect only `DEMO-0003`; `$DSK show DEMO-0003` shows a `resolved` time.
 6. `$DSK move DEMO-0002 backlog --index 0 && $DSK list status=backlog` and expect `DEMO-0002` above `DEMO-0001`.
 7. `$DSK edit DEMO-0001 --title "Cache the resolved config"` and expect the file name to keep `cache-the-config` (`$DSK find DEMO-0001`).
-8. Open `docs/dev/backlog/DEMO-0002/DEMO-0002-ticket-fix-the-parser.md` in your editor, change the title to `Fix the frontmatter parser`, save, then `$DSK list` and expect the new title without running any other command.
+8. Open `docs/dev/backlog/DEMO-0002/DEMO-0002-ticket-fix-the-parser.md` in your editor (below the frontmatter you will see the bug template's `<!-- -->` hints), change the `title:` line to `title: Fix the frontmatter parser`, save, then `$DSK list` and expect the new title without running any other command.
 9. `$DSK list pars` and expect `DEMO-0002`.
 10. `$DSK delete DEMO-0001` then `$DSK list` (no `DEMO-0001`) and `$DSK list --all` (`DEMO-0001` in `archived`).
 11. `$DSK delete DEMO-0001 --hard`, answer `n`, and expect `kept DEMO-0001`; run it again, answer `y`, and expect `deleted DEMO-0001`.
 12. `$DSK check` and expect `error: DEVELOPMENT.md is stale (run diskette build)`; `$DSK build && $DSK check` and expect `board is up to date`; open `docs/dev/DEVELOPMENT.md` and see one section per column.
-13. `for i in $(seq 1 20); do $DSK new "Parallel $i" & done; wait; cat .diskette/sequence` and expect `23`, with no code listed twice in `$DSK list --all`.
+13. `for i in $(seq 1 20); do $DSK new "Parallel $i" >/dev/null & done; wait; cat .diskette/sequence` and expect `23`, with no code listed twice in `$DSK list --all`.
 14. `$DSK edit DEMO-0002 --priority Hihg` and expect `error: priority "Hihg" is not valid` and `hint: did you mean High?`.
 
 ### Cleanup
