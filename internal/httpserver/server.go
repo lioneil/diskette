@@ -37,6 +37,7 @@ func New(svc *domain.Service, assets fs.FS) *Server {
 	s.mux.HandleFunc("GET /api/events", s.events)
 	s.mux.HandleFunc("/api/", s.noRoute)
 	s.mux.HandleFunc("GET /files/{path...}", s.file)
+	s.mux.HandleFunc("/", s.asset)
 	return s
 }
 
