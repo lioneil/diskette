@@ -19,6 +19,8 @@ type Service struct {
 	ix  *index.Index
 	// Now is the clock used for created, updated and resolved stamps.
 	Now func() time.Time
+	// GitEmail returns git's user.email, used to find me when local.yml names no handle.
+	GitEmail func() string
 }
 
 func Open(cfg *config.Config) (*Service, error) {
@@ -26,7 +28,7 @@ func Open(cfg *config.Config) (*Service, error) {
 	if err != nil {
 		return nil, err
 	}
-	return &Service{cfg: cfg, ix: ix, Now: time.Now}, nil
+	return &Service{cfg: cfg, ix: ix, Now: time.Now, GitEmail: func() string { return config.GitEmail(cfg.Dir) }}, nil
 }
 
 func (s *Service) Close() error                             { return s.ix.Close() }
@@ -73,3 +75,15 @@ func (s *Service) load(code string) (*store.Ticket, error) {
 }
 
 func (s *Service) stamp() string { return s.Now().Format(time.RFC3339) }
+
+// abs turns a path relative to the project folder, with / separators, into an absolute one.
+func (s *Service) abs(rel string) string { return filepath.Join(s.cfg.Dir, filepath.FromSlash(rel)) }
+
+// rel turns an absolute path into one relative to the project folder, with / separators.
+func (s *Service) rel(path string) string {
+	r, err := filepath.Rel(s.cfg.Dir, path)
+	if err != nil {
+		return path
+	}
+	return filepath.ToSlash(r)
+}

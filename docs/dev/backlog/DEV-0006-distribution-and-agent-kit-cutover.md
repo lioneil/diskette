@@ -3,7 +3,7 @@ title: Distribution and agent-kit cutover
 type: feature
 priority: Medium
 size: M
-order: 5
+order: 6
 ---
 
-Child of DEV-0001 (spec: docs/specs/DEV-0001-diskette.md). CI release builds of the static binary for Linux, macOS and Windows, an install script, self-update with stable and nightly channels, then rewrite agent-kit's track skill and guidance against Diskette and stop shipping tracker.py from agent-kit's install.sh. Done when the spec's VP-7 and VP-8 pass.
+Child of DEV-0001 (spec: docs/specs/DEV-0001-diskette.md). CI release builds of the static binary for Linux, macOS and Windows, an install script, self-update with stable and nightly channels, then rewrite agent-kit's track skill and guidance against Diskette and stop shipping tracker.py from agent-kit's install.sh. Going public is part of this ticket: license the code (GPL is the current choice), rewrite the README, make the repo public, and run CI again on every push and pull request on Linux, macOS and Windows, with those three checks required in `.github/rulesets/main.json`. Until then CI runs only by hand, on Linux, because the private repo's Actions minutes ran out. Done when the spec's VP-7 and VP-8 pass.

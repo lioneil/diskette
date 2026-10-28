@@ -1,0 +1,102 @@
+# whoami falls back to the git email, and init keeps local files out of git
+exec git init -q
+exec git config user.email ada@example.com
+exec git config user.name 'Ada Lovelace'
+diskette init --key ABC
+diskette whoami
+stdout '^ada \(Ada Lovelace\)$'
+diskette whoami --json
+stdout '"handle":"ada"'
+stdout '"source":"git"'
+grep '^local.yml$' .diskette/.gitignore
+grep '^/docs/dev/\*\*/ABC-\[0-9\]\[0-9\]\[0-9\]\[0-9\]-progress-\*\.md$' .gitignore
+
+# team add appends a member and team list prints the team
+diskette team add claude --name Claude --agent
+stdout '^added claude \(Claude\)$'
+grep 'kind: agent' .diskette/config.yml
+diskette team list
+stdout '^HANDLE +NAME +EMAIL +KIND$'
+stdout '^ada +Ada Lovelace +ada@example.com *$'
+stdout '^claude +Claude +agent$'
+diskette team list --json
+stdout '"handle":"claude","name":"Claude","kind":"agent"'
+! diskette team add claude
+stderr 'claude is already on the team'
+
+# unknown handles are refused with the nearest one
+! diskette whoami cluade
+stderr 'cluade is not on the team'
+stderr 'did you mean claude\?'
+! diskette new X --assignee adaa --json
+stdout '"code":"validation"'
+stdout 'adaa is not on the team'
+
+# new records me as the reporter
+diskette new 'Cache the config'
+diskette new 'Fix the parser' --type bug
+grep '^reporter: ada$' docs/dev/backlog/ABC-0001/ABC-0001-ticket-cache-the-config.md
+
+# a comment, a reply, a link and a spec appear as files and in show
+diskette comment ABC-0001 'Needs a cache key, @claude. Mail ada@example.com'
+stdout '^\d{8}-\d{6}-ada\tdocs/dev/backlog/ABC-0001/comments/ABC-0001-comment-\d{8}-\d{6}-ada\.md$'
+cp seed.md docs/dev/backlog/ABC-0001/comments/ABC-0001-comment-20261028-090000-claude.md
+diskette comment ABC-0001 Agreed --reply-to 20261028-090000-claude
+! diskette comment ABC-0001 x --reply-to 20261028-000000-claude
+stderr 'ABC-0001 has no comment 20261028-000000-claude'
+! diskette comment ABC-0001 'ping @cluade'
+stderr 'cluade is not on the team'
+stderr 'did you mean claude\?'
+stdin reply.txt
+diskette comment ABC-0002 -
+diskette link ABC-0001 blocks ABC-0002
+stdout '^ABC-0001 blocks ABC-0002$'
+grep '^links: \{blocks: \[ABC-0002\]\}$' docs/dev/backlog/ABC-0001/ABC-0001-ticket-cache-the-config.md
+diskette doc ABC-0001 spec
+stdout '^docs/dev/backlog/ABC-0001/ABC-0001-spec-cache-the-config\.md$'
+grep '^# Cache the config$' docs/dev/backlog/ABC-0001/ABC-0001-spec-cache-the-config.md
+diskette show ABC-0001
+stdout '^blocks +ABC-0002 Fix the parser$'
+stdout '^spec +docs/dev/backlog/ABC-0001/ABC-0001-spec-cache-the-config\.md$'
+stdout '^Comments$'
+stdout '^claude  2026-10-28T09:00:00\+08:00  20261028-090000-claude$'
+stdout '^  ada  \S+  \d{8}-\d{6}-ada$'
+stdout '^  Agreed$'
+diskette show ABC-0002
+stdout '^blocked by +ABC-0001 Cache the config$'
+stdout '^From stdin$'
+diskette show ABC-0002 --json
+stdout '"links":\[\{"kind":"blocked-by","code":"ABC-0001","title":"Cache the config"\}\]'
+stdout '"docs":\[\]'
+
+# unlink removes the link, and a missing link or a bad kind is refused
+diskette unlink ABC-0001 blocks ABC-0002
+! grep 'links:' docs/dev/backlog/ABC-0001/ABC-0001-ticket-cache-the-config.md
+! diskette unlink ABC-0001 blocks ABC-0002
+stderr 'ABC-0001 does not block ABC-0002'
+! diskette link ABC-0001 block ABC-0002
+stderr 'did you mean blocks\?'
+
+# a local kind stays out of git
+diskette doc ABC-0001 progress
+exec git check-ignore -q docs/dev/backlog/ABC-0001/ABC-0001-progress-cache-the-config.md
+diskette new 'Show a progress bar'
+! exec git check-ignore -q docs/dev/backlog/ABC-0003/ABC-0003-ticket-show-a-progress-bar.md
+
+# whoami HANDLE switches who this clone acts as
+diskette whoami claude
+stdout '^claude \(Claude\)$'
+diskette whoami --json
+stdout '"source":"set"'
+diskette new 'Agent ticket'
+grep '^reporter: claude$' docs/dev/backlog/ABC-0004/ABC-0004-ticket-agent-ticket.md
+
+-- seed.md --
+---
+author: claude
+created: 2026-10-28T09:00:00+08:00
+---
+
+Use the resolved path as the key.
+-- reply.txt --
+From stdin

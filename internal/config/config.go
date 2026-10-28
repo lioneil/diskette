@@ -3,9 +3,12 @@ package config
 
 import (
 	"bytes"
+	"errors"
 	"fmt"
+	"io/fs"
 	"os"
 	"os/exec"
+	"path"
 	"path/filepath"
 	"regexp"
 	"slices"
@@ -14,6 +17,7 @@ import (
 	"go.yaml.in/yaml/v3"
 
 	"github.com/lioneil/diskette/internal/fail"
+	"github.com/lioneil/diskette/internal/store"
 )
 
 // File is the config path relative to the project folder.
@@ -43,7 +47,7 @@ type Config struct {
 	Workflow   Workflow `yaml:"workflow"`
 	Types      []string `yaml:"types"`
 	LocalKinds []string `yaml:"local_kinds"`
-	Roster     []Member `yaml:"roster"`
+	Team       []Member `yaml:"team"`
 
 	// Dir is the project folder, the one holding .diskette/.
 	Dir string `yaml:"-"`
@@ -65,8 +69,8 @@ func (c *Config) IsHidden(name string) bool   { return slices.Contains(c.Workflo
 func (c *Config) HasType(name string) bool    { return slices.Contains(c.Types, name) }
 
 func (c *Config) Handles() []string {
-	handles := make([]string, len(c.Roster))
-	for i, m := range c.Roster {
+	handles := make([]string, len(c.Team))
+	for i, m := range c.Team {
 		handles[i] = m.Handle
 	}
 	return handles
@@ -148,12 +152,12 @@ func (c *Config) Validate() error {
 		return bad("workflow.columns", "must include archived")
 	}
 	seen := map[string]bool{}
-	for _, m := range c.Roster {
+	for _, m := range c.Team {
 		if !handlePattern.MatchString(m.Handle) {
-			return bad("roster", m.Handle+" is not a valid handle")
+			return bad("team", m.Handle+" is not a valid handle")
 		}
 		if seen[m.Handle] {
-			return bad("roster", m.Handle+" appears twice")
+			return bad("team", m.Handle+" appears twice")
 		}
 		seen[m.Handle] = true
 	}
@@ -181,17 +185,17 @@ func Init(dir, key, name string) (*Config, error) {
 		},
 		Types:      []string{"feature", "task", "bug", "epic"},
 		LocalKinds: []string{"progress"},
-		Roster:     gitUser(dir),
+		Team:       gitUser(dir),
 		Dir:        dir,
 	}
-	data, err := yaml.Marshal(c)
+	data, err := encode(c)
 	if err != nil {
 		return nil, err
 	}
 	if err := os.MkdirAll(c.StateDir(), 0o755); err != nil {
 		return nil, err
 	}
-	files := map[string]string{"config.yml": string(data), "sequence": "0\n", ".gitignore": "lock\n*.sqlite*\n"}
+	files := map[string]string{"config.yml": string(data), "sequence": "0\n", ".gitignore": "lock\n*.sqlite*\nlocal.yml\n"}
 	for file, content := range files {
 		if err := os.WriteFile(filepath.Join(c.StateDir(), file), []byte(content), 0o644); err != nil {
 			return nil, err
@@ -206,10 +210,15 @@ func Init(dir, key, name string) (*Config, error) {
 			return nil, err
 		}
 	}
+	for _, kind := range c.LocalKinds {
+		if err := c.IgnoreKind(kind); err != nil {
+			return nil, err
+		}
+	}
 	return c, nil
 }
 
-// gitUser is the roster entry for the git user configured in dir, or an empty roster.
+// gitUser is the team entry for the git user configured in dir, or an empty team.
 func gitUser(dir string) []Member {
 	email := gitConfig(dir, "user.email")
 	local, _, _ := strings.Cut(email, "@")
@@ -233,3 +242,153 @@ func gitConfig(dir, key string) string {
 	}
 	return string(bytes.TrimSpace(out))
 }
+
+// LocalFile holds this clone's own settings. .diskette/.gitignore keeps it out of git.
+const LocalFile = ".diskette/local.yml"
+
+// Local is this clone's settings: the team handle this clone acts as.
+type Local struct {
+	Handle string `yaml:"handle,omitempty"`
+}
+
+// ReadLocal returns this clone's settings, empty when local.yml does not exist.
+func (c *Config) ReadLocal() (Local, error) {
+	var l Local
+	data, err := os.ReadFile(filepath.Join(c.Dir, LocalFile))
+	if errors.Is(err, fs.ErrNotExist) {
+		return l, nil
+	}
+	if err != nil {
+		return l, err
+	}
+	if err := yaml.Unmarshal(data, &l); err != nil {
+		return l, fail.New(fail.Validation, "local.yml: "+err.Error(), "")
+	}
+	return l, nil
+}
+
+// WriteLocal saves this clone's settings, first making sure .diskette/.gitignore lists local.yml.
+func (c *Config) WriteLocal(l Local) error {
+	if err := ensureLine(filepath.Join(c.StateDir(), ".gitignore"), "local.yml"); err != nil {
+		return err
+	}
+	data, err := encode(l)
+	if err != nil {
+		return err
+	}
+	_, err = store.Write(filepath.Join(c.Dir, LocalFile), data, "")
+	return err
+}
+
+// IgnoreKind makes sure the project's .gitignore leaves out every document of kind under the tickets root.
+// The kind is anchored to the ticket code, so a ticket whose title only contains the word is not ignored.
+// There is one line for each width a code number can have.
+func (c *Config) IgnoreKind(kind string) error {
+	prefix := "/"
+	if root := path.Clean(filepath.ToSlash(c.Root)); root != "." {
+		prefix = "/" + root + "/"
+	}
+	for _, digits := range []int{4, 5, 6} {
+		line := prefix + "**/" + c.Project.Key + "-" + strings.Repeat("[0-9]", digits) + "-" + kind + "-*.md"
+		if err := ensureLine(filepath.Join(c.Dir, ".gitignore"), line); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+// ensureLine appends line to the file at path unless the file already has it, creating the file when missing.
+func ensureLine(path, line string) error {
+	data, err := os.ReadFile(path)
+	if err != nil && !errors.Is(err, fs.ErrNotExist) {
+		return err
+	}
+	for _, l := range strings.Split(string(data), "\n") {
+		if strings.TrimRight(l, "\r") == line {
+			return nil
+		}
+	}
+	if len(data) > 0 && data[len(data)-1] != '\n' {
+		data = append(data, '\n')
+	}
+	_, err = store.Write(path, append(data, line+"\n"...), "")
+	return err
+}
+
+// encode renders v as YAML with two-space indentation, the style config.yml is written in.
+func encode(v any) ([]byte, error) {
+	var buf bytes.Buffer
+	enc := yaml.NewEncoder(&buf)
+	enc.SetIndent(2)
+	if err := enc.Encode(v); err != nil {
+		return nil, err
+	}
+	if err := enc.Close(); err != nil {
+		return nil, err
+	}
+	return buf.Bytes(), nil
+}
+
+// AddMember appends m to the team in config.yml. It edits the YAML tree, so the file keeps its comments and
+// field order, and the new entry copies the style of the entry before it, so a list of {handle: ...} stays one.
+func (c *Config) AddMember(m Member) error {
+	if !handlePattern.MatchString(m.Handle) {
+		return fail.New(fail.Validation, fmt.Sprintf("%q is not a valid handle", m.Handle), "use lowercase letters, digits and hyphens, starting with a letter or digit")
+	}
+	file := filepath.Join(c.Dir, File)
+	data, err := os.ReadFile(file)
+	if err != nil {
+		return err
+	}
+	var doc yaml.Node
+	if err := yaml.Unmarshal(data, &doc); err != nil || len(doc.Content) == 0 || doc.Content[0].Kind != yaml.MappingNode {
+		return fail.New(fail.Validation, "config.yml is not a YAML mapping", "")
+	}
+	root := doc.Content[0]
+	var team *yaml.Node
+	for i := 0; i+1 < len(root.Content); i += 2 {
+		if root.Content[i].Value == "team" {
+			team = root.Content[i+1]
+		}
+	}
+	if team == nil {
+		team = &yaml.Node{Kind: yaml.SequenceNode}
+		root.Content = append(root.Content, &yaml.Node{Kind: yaml.ScalarNode, Value: "team"}, team)
+	}
+	var current []Member
+	if team.Kind == yaml.SequenceNode {
+		if err := team.Decode(&current); err != nil {
+			return fail.New(fail.Validation, "config.yml team: "+err.Error(), "")
+		}
+	} else {
+		*team = yaml.Node{Kind: yaml.SequenceNode}
+	}
+	for _, member := range current {
+		if member.Handle == m.Handle {
+			return fail.New(fail.Validation, m.Handle+" is already on the team", "")
+		}
+	}
+	if len(team.Content) == 0 {
+		team.Style = 0
+	}
+	var entry yaml.Node
+	if err := entry.Encode(m); err != nil {
+		return err
+	}
+	if n := len(team.Content); n > 0 {
+		entry.Style = team.Content[n-1].Style
+	}
+	team.Content = append(team.Content, &entry)
+	out, err := encode(&doc)
+	if err != nil {
+		return err
+	}
+	if _, err := store.Write(file, out, ""); err != nil {
+		return err
+	}
+	c.Team = append(current, m)
+	return nil
+}
+
+// GitEmail is git's user.email in dir, or "" when it is not set.
+func GitEmail(dir string) string { return gitConfig(dir, "user.email") }

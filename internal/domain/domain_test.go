@@ -9,6 +9,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/lioneil/diskette/internal/api"
 	"github.com/lioneil/diskette/internal/config"
 	"github.com/lioneil/diskette/internal/fail"
 	"github.com/lioneil/diskette/internal/index"
@@ -20,14 +21,66 @@ func setup(t *testing.T) *Service {
 	if err != nil {
 		t.Fatal(err)
 	}
-	cfg.Roster = []config.Member{{Handle: "ada", Name: "Ada Lovelace"}}
+	cfg.Team = []config.Member{{Handle: "ada", Name: "Ada Lovelace"}}
 	s, err := Open(cfg)
 	if err != nil {
 		t.Fatal(err)
 	}
 	s.Now = func() time.Time { return time.Date(2026, 10, 27, 14, 2, 0, 0, time.FixedZone("", 8*3600)) }
+	s.GitEmail = func() string { return "" }
 	t.Cleanup(func() { s.Close() })
 	return s
+}
+
+func TestAnUnknownHandleIsNotOnTheTeam(t *testing.T) {
+	s := setup(t)
+	_, err := s.Create(NewTicket{Title: "A", Assignee: "adda"})
+	if f := fail.As(err); f.Kind != fail.Validation || f.Message != "adda is not on the team" || f.Hint != "did you mean ada?" {
+		t.Errorf("near: %q (hint %q)", f.Message, f.Hint)
+	}
+	_, err = s.Create(NewTicket{Title: "A", Assignee: "zzzzzzzz"})
+	if f := fail.As(err); f.Hint != "run diskette team list" {
+		t.Errorf("far: hint %q", f.Hint)
+	}
+}
+
+func TestMeComesFromLocalThenTheGitEmail(t *testing.T) {
+	s := setup(t)
+	s.cfg.Team = append(s.cfg.Team, config.Member{Handle: "bob", Name: "Bob", Email: "Bob@Example.com"})
+	if _, err := s.Me(); fail.As(err).Message != "no handle for this clone" || fail.As(err).Hint != "run diskette whoami HANDLE" {
+		t.Fatalf("nobody: %v", err)
+	}
+	s.GitEmail = func() string { return "bob@example.com" }
+	if me, err := s.Me(); err != nil || me.Handle != "bob" || me.Source != "git" {
+		t.Fatalf("git: %+v %v", me, err)
+	}
+	ticket, err := s.Create(NewTicket{Title: "A"})
+	if err != nil || ticket.Reporter != "bob" {
+		t.Fatalf("reporter: %+v %v", ticket, err)
+	}
+	if _, err := s.SetMe("adda"); fail.As(err).Hint != "did you mean ada?" {
+		t.Errorf("unknown: %v", err)
+	}
+	if me, err := s.SetMe("ada"); err != nil || me.Handle != "ada" || me.Name != "Ada Lovelace" || me.Source != "set" {
+		t.Fatalf("set: %+v %v", me, err)
+	}
+	if me, err := s.Me(); err != nil || me.Handle != "ada" || me.Source != "set" {
+		t.Errorf("after set: %+v %v", me, err)
+	}
+}
+
+func TestAddMemberDefaultsTheNameToTheHandle(t *testing.T) {
+	s := setup(t)
+	added, err := s.AddMember(api.Member{Handle: "claude", Kind: "agent"})
+	if err != nil || added.Name != "claude" {
+		t.Fatalf("%+v %v", added, err)
+	}
+	if team := s.Team(); team[len(team)-1] != (api.Member{Handle: "claude", Name: "claude", Kind: "agent"}) {
+		t.Errorf("team %+v", team)
+	}
+	if !strings.Contains(read(t, s, ".diskette/config.yml"), "handle: claude") {
+		t.Error("config.yml has no claude")
+	}
 }
 
 func read(t *testing.T, s *Service, rel string) string {
@@ -350,5 +403,176 @@ func TestArchiveThenRemove(t *testing.T) {
 	}
 	if _, err := s.Get(ticket.Code); fail.As(err).Kind != fail.NotFound {
 		t.Errorf("get after remove: %v", err)
+	}
+}
+
+func TestLinkWritesOneSideAndUnlinkRemovesIt(t *testing.T) {
+	s := setup(t)
+	a, _ := s.Create(NewTicket{Title: "A"})
+	b, _ := s.Create(NewTicket{Title: "B"})
+	if _, err := s.Link(a.Code, "blocks", b.Code); err != nil {
+		t.Fatal(err)
+	}
+	if !strings.Contains(read(t, s, a.Path), "links: {blocks: [ABC-0002]}\n") || strings.Contains(read(t, s, b.Path), "links:") {
+		t.Fatalf("a:\n%s\nb:\n%s", read(t, s, a.Path), read(t, s, b.Path))
+	}
+	before := read(t, s, a.Path)
+	if _, err := s.Link(a.Code, "blocks", b.Code); err != nil || read(t, s, a.Path) != before {
+		t.Errorf("a repeated link changed the file: %v", err)
+	}
+	if _, err := s.Link(b.Code, "relates", a.Code); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := s.Link(a.Code, "relates", b.Code); err != nil || strings.Contains(read(t, s, a.Path), "relates") {
+		t.Errorf("relates was written twice: %v", err)
+	}
+	if _, err := s.Unlink(a.Code, "relates", b.Code); err != nil || strings.Contains(read(t, s, b.Path), "links:") {
+		t.Errorf("relates was not removed from the other side: %v", err)
+	}
+	if _, err := s.Unlink(a.Code, "blocks", b.Code); err != nil || strings.Contains(read(t, s, a.Path), "links:") {
+		t.Errorf("unlink: %v", err)
+	}
+	if _, err := s.Unlink(a.Code, "blocks", b.Code); fail.As(err).Message != "ABC-0001 does not block ABC-0002" {
+		t.Errorf("unlinking a missing link: %v", err)
+	}
+	if _, err := s.Link(a.Code, "block", b.Code); fail.As(err).Hint != "did you mean blocks?" {
+		t.Errorf("bad kind: %v", err)
+	}
+	if _, err := s.Link(a.Code, "blocks", a.Code); fail.As(err).Kind != fail.Validation {
+		t.Errorf("self link: %v", err)
+	}
+	if _, err := s.Link(a.Code, "blocks", "ABC-0099"); fail.As(err).Kind != fail.NotFound {
+		t.Errorf("missing target: %v", err)
+	}
+}
+
+func TestCommentWritesAFileAndChecksMentions(t *testing.T) {
+	s := setup(t)
+	ticket, _ := s.Create(NewTicket{Title: "A"})
+	if _, err := s.Comment(ticket.Code, NewComment{Text: "hi"}); fail.As(err).Message != "no handle for this clone" {
+		t.Fatalf("without me: %v", err)
+	}
+	if _, err := s.SetMe("ada"); err != nil {
+		t.Fatal(err)
+	}
+	before := read(t, s, ticket.Path)
+	c, err := s.Comment(ticket.Code, NewComment{Text: "Looks good @ada, mail ada@example.com, run `@decorator`\n"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if c.ID != "20261027-140200-ada" || c.Path != "docs/dev/backlog/ABC-0001/comments/ABC-0001-comment-20261027-140200-ada.md" {
+		t.Fatalf("comment %+v", c)
+	}
+	if got := read(t, s, c.Path); got != "---\nauthor: ada\ncreated: 2026-10-27T14:02:00+08:00\n---\n\nLooks good @ada, mail ada@example.com, run `@decorator`\n" {
+		t.Errorf("file:\n%s", got)
+	}
+	reply, err := s.Comment(ticket.Code, NewComment{Text: "Thanks", ReplyTo: c.ID})
+	if err != nil || reply.ID != "20261027-140201-ada" || !strings.Contains(read(t, s, reply.Path), "reply_to: 20261027-140200-ada\n") {
+		t.Fatalf("reply %+v %v", reply, err)
+	}
+	if read(t, s, ticket.Path) != before {
+		t.Error("a comment changed the ticket file")
+	}
+	if _, err := s.Comment(ticket.Code, NewComment{Text: "ping @adda"}); fail.As(err).Message != "adda is not on the team" {
+		t.Errorf("mention: %v", err)
+	}
+	if _, err := s.Comment(ticket.Code, NewComment{Text: "x", ReplyTo: "20261027-000000-ada"}); fail.As(err).Message != "ABC-0001 has no comment 20261027-000000-ada" {
+		t.Errorf("reply to nothing: %v", err)
+	}
+	if _, err := s.Comment(ticket.Code, NewComment{Text: " \n"}); fail.As(err).Kind != fail.Validation {
+		t.Errorf("blank: %v", err)
+	}
+	comments, err := s.Comments(ticket.Code)
+	if err != nil || len(comments) != 2 || comments[0].Body != "Looks good @ada, mail ada@example.com, run `@decorator`\n" || comments[1].ReplyTo != c.ID || comments[1].Author != "ada" {
+		t.Errorf("comments %+v %v", comments, err)
+	}
+}
+
+func TestMentions(t *testing.T) {
+	got := mentions("@ada and @bob-, not a@b.c or `@x`\n```\n@y\n```\nnor x@z, but (@claude)")
+	if !slices.Equal(got, []string{"ada", "bob", "claude"}) {
+		t.Errorf("got %v", got)
+	}
+	for _, text := range []string{"run ``@x`` here", "~~~\n@y\n~~~", "````\n```\n@y\n````", "```py\n@z"} {
+		if got := mentions(text); len(got) != 0 {
+			t.Errorf("%q: got %v", text, got)
+		}
+	}
+	if got := mentions("ada`x`@bob and `lone @cy"); !slices.Equal(got, []string{"bob", "cy"}) {
+		t.Errorf("joined text: %v", got)
+	}
+}
+
+func TestCommentsListAFileThatDoesNotParse(t *testing.T) {
+	s := setup(t)
+	ticket, _ := s.Create(NewTicket{Title: "Cache the config"})
+	dir := filepath.Join(s.Config().Dir, "docs", "dev", "backlog", ticket.Code, "comments")
+	if err := os.MkdirAll(dir, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	name := ticket.Code + "-comment-20261028-100000-ada.md"
+	if err := os.WriteFile(filepath.Join(dir, name), []byte("oops\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	comments, err := s.Comments(ticket.Code)
+	if err != nil || len(comments) != 1 {
+		t.Fatalf("%+v %v", comments, err)
+	}
+	if c := comments[0]; c.ID != "20261028-100000-ada" || c.Body != "oops\n" || c.Author != "" || c.Created != "" {
+		t.Errorf("got %+v", c)
+	}
+}
+
+func TestDocAddsAFileOnceAndIgnoresLocalKinds(t *testing.T) {
+	s := setup(t)
+	ticket, _ := s.Create(NewTicket{Title: "Cache the config"})
+	doc, created, err := s.Doc(ticket.Code, "spec")
+	if err != nil || !created || doc.Path != "docs/dev/backlog/ABC-0001/ABC-0001-spec-cache-the-config.md" || read(t, s, doc.Path) != "# Cache the config\n" {
+		t.Fatalf("%+v %v %v", doc, created, err)
+	}
+	if again, created, err := s.Doc(ticket.Code, "spec"); err != nil || created || again != doc {
+		t.Errorf("second: %+v %v %v", again, created, err)
+	}
+	s.cfg.LocalKinds = append(s.cfg.LocalKinds, "notes")
+	if _, _, err := s.Doc(ticket.Code, "notes"); err != nil {
+		t.Fatal(err)
+	}
+	if !strings.Contains(read(t, s, ".gitignore"), "/docs/dev/**/ABC-[0-9][0-9][0-9][0-9]-notes-*.md\n/docs/dev/**/ABC-[0-9][0-9][0-9][0-9][0-9]-notes-*.md\n/docs/dev/**/ABC-[0-9][0-9][0-9][0-9][0-9][0-9]-notes-*.md\n") {
+		t.Errorf(".gitignore:\n%s", read(t, s, ".gitignore"))
+	}
+	for _, kind := range []string{"my-spec", "ticket", "comment", "Spec"} {
+		if _, _, err := s.Doc(ticket.Code, kind); fail.As(err).Kind != fail.Validation {
+			t.Errorf("%s: %v", kind, err)
+		}
+	}
+	docs, err := s.Docs(ticket.Code)
+	if err != nil || len(docs) != 2 || docs[0].Kind != "notes" || docs[1].Kind != "spec" {
+		t.Errorf("docs %+v %v", docs, err)
+	}
+}
+
+func TestShowCollectsLinksDocsAndComments(t *testing.T) {
+	s := setup(t)
+	a, _ := s.Create(NewTicket{Title: "A"})
+	b, _ := s.Create(NewTicket{Title: "B"})
+	if _, err := s.SetMe("ada"); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := s.Link(a.Code, "blocks", b.Code); err != nil {
+		t.Fatal(err)
+	}
+	if _, _, err := s.Doc(a.Code, "spec"); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := s.Comment(a.Code, NewComment{Text: "hi"}); err != nil {
+		t.Fatal(err)
+	}
+	da, err := s.Show(a.Code)
+	if err != nil || da.Code != a.Code || len(da.Links) != 1 || len(da.Docs) != 1 || len(da.Comments) != 1 {
+		t.Fatalf("a %+v %v", da, err)
+	}
+	db, err := s.Show(b.Code)
+	if err != nil || len(db.Links) != 1 || db.Links[0] != (api.Link{Kind: "blocked-by", Code: a.Code, Title: "A"}) || len(db.Docs) != 0 || len(db.Comments) != 0 {
+		t.Errorf("b %+v %v", db, err)
 	}
 }

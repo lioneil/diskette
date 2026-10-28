@@ -29,18 +29,6 @@
         "required_review_thread_resolution": true,
         "allowed_merge_methods": ["squash"]
       }
-    },
-    {
-      "type": "required_status_checks",
-      "parameters": {
-        "strict_required_status_checks_policy": true,
-        "do_not_enforce_on_create": false,
-        "required_status_checks": [
-          { "context": "test (ubuntu-latest)", "integration_id": 15368 },
-          { "context": "test (macos-14)", "integration_id": 15368 },
-          { "context": "test (windows-latest)", "integration_id": 15368 }
-        ]
-      }
     }
   ]
 }

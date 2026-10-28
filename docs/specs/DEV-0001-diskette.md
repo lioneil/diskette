@@ -19,8 +19,8 @@ The name comes from the idea that a diskette holds one project: each ticket fold
 |---|---|
 | Name | Diskette. CLI binary `diskette`, alias `dsk`. |
 | Stack | Go, built with `CGO_ENABLED=0` into one static binary per platform. SQLite through `modernc.org/sqlite` (pure Go, with FTS5), MCP through the official `modelcontextprotocol/go-sdk`, the CLI through `cobra`, HTTP through the standard library's `net/http`. BYOK chat through `anthropic-sdk-go` and `openai-go`. The front end is the Vue 3 SPA from agent-kit's docs viewer, built with Vite and embedded with `go:embed`, against a JSON API. The spike measured Go against Laravel on FrankenPHP; see [the Go spike](../wiki/go-static-binary-spike.md). |
-| Source of truth | Markdown files in git hold everything a teammate needs: tickets, status, sprints, the roster, the code counter. SQLite is a gitignored index plus local state, and `diskette reindex` rebuilds the index from the files. |
-| Team model | A small team collaborating over git. A committed roster lists every person and agent that can be named on a ticket. No accounts and no server auth. |
+| Source of truth | Markdown files in git hold everything a teammate needs: tickets, status, sprints, the team, the code counter. SQLite is a gitignored index plus local state, and `diskette reindex` rebuilds the index from the files. |
+| Team model | A small team collaborating over git. A committed team list names every person and agent that can be named on a ticket. No accounts and no server auth. |
 | Status | The status folder is the status: `docs/dev/<column>/DEV-0001/`. A move renames the ticket folder. |
 | Issue types | epic, feature, task, bug. No subtasks. Hierarchy is two levels: an epic is the `parent:` of features, tasks and bugs. |
 | Delete | `delete` moves a ticket to `archived`. Removing the folder needs `delete --hard` with a confirmation, or the web UI's confirm dialog. MCP cannot hard-delete. |
@@ -29,7 +29,7 @@ The name comes from the idea that a diskette holds one project: each ticket fold
 
 ## Architecture
 
-One Go program with a domain layer (tickets, comments, links, sprints, roster, workflow, wiki) and three interfaces that call the same domain services. Only the domain layer reads or writes files. AI chat passes the MCP tool set to the model as tool definitions and runs each tool call in-process, so the chat can do exactly what an agent can.
+One Go program with a domain layer (tickets, comments, links, sprints, team, workflow, wiki) and three interfaces that call the same domain services. Only the domain layer reads or writes files. AI chat passes the MCP tool set to the model as tool definitions and runs each tool call in-process, so the chat can do exactly what an agent can.
 
 ```mermaid
 flowchart LR
@@ -48,7 +48,7 @@ flowchart LR
 ```
 cmd/diskette/      main: wires the CLI
 internal/
-  domain/          tickets, comments, links, sprints, roster, workflow, wiki services
+  domain/          tickets, comments, links, sprints, team, workflow, wiki services
   store/           markdown and frontmatter, atomic writes, content hashes
   index/           state.sqlite: embedded migrations, FTS5, mtime rescan
   lock/            the repo-wide file lock (gofrs/flock, Windows included)
@@ -63,14 +63,14 @@ web/               Vue 3 + Vite SPA, built before `go build` and embedded
 
 Frontmatter is read and written with the `yaml.v3` node API, so an edit keeps the user's field order and comments. Wiki history and diffs come from the local `git` binary. Releases are built by GoReleaser for Linux, macOS and Windows on amd64 and arm64.
 
-A mutation takes the lock, validates (roster handles, allowed columns, reserved names, the expected hash), writes atomically, updates the index, then fires events. A read answers from the index after a cheap mtime scan of the status folders re-parses any file changed outside Diskette, so edits made in an editor appear without a file watcher.
+A mutation takes the lock, validates (team handles, allowed columns, reserved names, the expected hash), writes atomically, updates the index, then fires events. A read answers from the index after a cheap mtime scan of the status folders re-parses any file changed outside Diskette, so edits made in an editor appear without a file watcher.
 
 ## Sub-projects and build order
 
 Each sub-project gets its own spec, plan and build cycle. Sub-project specs are written in this repo; once core can import a `tracker` layout, Diskette tracks itself.
 
 0. **Spike (done).** A ticket listing into SQLite and one MCP tool, built as a single binary and measured against a gate of 150 MB and a 300 ms median listing start. Laravel on FrankenPHP passed at 124 to 144 MB and 156 to 210 ms ([results](../wiki/frankenphp-static-binary-spike.md)). The same spike in Go measured about 12 MB and single-digit milliseconds on Linux and macOS, and built on Windows too ([results](../wiki/go-static-binary-spike.md)), so Diskette is written in Go.
-1. **Core.** Storage, index, lock, `doctor`; ticket CRUD, comments and links; sprint and roster domain; CLI parity with `tracker`; the importer.
+1. **Core.** Storage, index, lock, `doctor`; ticket CRUD, comments and links; sprint and team domain; CLI parity with `tracker`; the importer.
 2. **MCP server.**
 3. **Web board.** Kanban, backlog, sprint planning, burndown, velocity, epic views, CRUD in the browser, the settings screen.
 4. **Wiki.**
@@ -81,10 +81,11 @@ Each sub-project gets its own spec, plan and build cycle. Sub-project specs are 
 
 ```
 .diskette/
-  config.yml        committed: project key, tickets root, workflow, types, roster
+  config.yml        committed: project key, tickets root, workflow, types, team
   sequence          committed: last number minted
   templates/        committed, optional: overrides of the built-in type templates
-  .gitignore        written by Diskette: lock, *.sqlite*
+  .gitignore        written by Diskette: lock, *.sqlite*, local.yml
+  local.yml         gitignored: this clone's handle
   lock              gitignored
   state.sqlite      gitignored
 docs/dev/
@@ -115,7 +116,7 @@ workflow:
   hidden: [archived]
 types: [feature, task, bug, epic]
 local_kinds: [progress]
-roster:
+team:
   - { handle: lioneil, name: John Lioneil Dionisio, email: john.dionisio1@gmail.com }
   - { handle: claude, name: Claude, kind: agent }
 ```
@@ -148,11 +149,11 @@ Each link is written on one ticket only; the index derives the inverse ("is bloc
 
 **Sprints** are files in `docs/dev/sprints/`. Frontmatter holds `name`, `state` (planned, active, closed), `start`, `end`, a `committed:` snapshot of codes and points taken when the sprint starts, and an `added:`/`removed:` log of scope changes. The body holds the goal and the retro notes. Sprint membership is the ticket's `sprint:` field. When a ticket's `sprint:` is hand-edited, the reindex logs the scope change with the file's mtime. At most one sprint is active per project. Completing a sprint moves every unresolved ticket to the next planned sprint (or the backlog when none exists) and records the moved tickets and the completed points in the closed sprint's file. Burndown is computed from the committed snapshot, the scope log and each ticket's `resolved` time; velocity is the completed points per closed sprint.
 
-**The roster** is the list of handles in `config.yml`. Assignee, reporter, comment author and `@mentions` must name a roster handle; an unknown handle is refused with a suggestion. Emails give Gravatar avatars. Each machine maps its user to a handle, defaulting to the handle whose email matches `git config user.email`. The roster is a directory of names, with no accounts behind it; git history is the audit trail.
+**The team** is the list of handles in `config.yml`. Assignee, reporter, comment author and `@mentions` must name a team handle; an unknown handle is refused with a suggestion. Emails give Gravatar avatars. Each clone maps its user to a handle in the gitignored `.diskette/local.yml`, defaulting to the handle whose email matches `git config user.email`. The team is a directory of names, with no accounts behind it; git history is the audit trail.
 
 **SQLite.** Two gitignored files:
 
-- `.diskette/state.sqlite`, per repo: the index of tickets, links, comments and sprints with an FTS5 full-text index, plus the user's handle, board filters, UI state and chat history. `diskette reindex` empties and rebuilds the index tables only.
+- `.diskette/state.sqlite`, per repo: the index of tickets, links, comments and sprints with an FTS5 full-text index, plus board filters, UI state and chat history. `diskette reindex` empties and rebuilds the index tables only.
 - `~/.config/diskette/diskette.sqlite`, per user, mode 600: BYOK API keys, the MCP bearer token and global preferences. Keys are never stored in a repo folder.
 
 Both run in WAL mode with a busy timeout, so the web server and CLI processes share them.
@@ -179,16 +180,16 @@ The CLI with `--json`, the MCP tools and the HTTP API return identical JSON shap
 
 | Area | Commands |
 |---|---|
-| Setup | `init`, `import`, `whoami`, `roster add`, `roster list` |
+| Setup | `init`, `import`, `whoami`, `team add`, `team list` |
 | Tickets | `new "Title" --type --priority --assignee --points --sprint --parent --label`, `show`, `edit CODE --field=value`, `move CODE column [--index N]`, `find`, `list [query]`, `delete [--hard]` |
-| Ticket content | `comment CODE "text" [--reply-to]`, `link CODE blocks CODE`, `doc CODE <kind>` |
+| Ticket content | `comment CODE "text" [--reply-to]`, `link CODE blocks CODE`, `unlink CODE blocks CODE`, `doc CODE <kind>` |
 | Sprints | `sprint new`, `start`, `add`, `remove`, `complete`, `list`, `show` |
 | Health | `check`, `doctor [--fix]`, `reindex`, `renumber` |
 | Runtime | `serve`, `mcp`, `notify`, `self-update`, `channel` |
 
 `list` takes a small query language: `assignee=claude status=review sprint=current type=bug label=perf`, with free text matched through FTS5. Table output is borderless: a bold uppercase header row, columns separated by spaces, the code in bold, the status dimmed, the title last and cut to the terminal width. Default columns are `ID  P  STATUS  ASSIGNEE  TITLE`, where `P` is the priority as a number (Highest 1 to Lowest 5). Colour is off when stdout is not a terminal or `NO_COLOR` is set. The same style applies to every list-shaped command.
 
-**MCP**, about fifteen tools: `ticket_search`, `ticket_get` (returns the content hash), `ticket_create`, `ticket_update` (requires `expected_hash`), `ticket_move`, `ticket_comment`, `ticket_link`, `doc_get`, `doc_write`, `sprint_current`, `sprint_add`, `sprint_remove`, `roster_list`, `wiki_search`, `wiki_get`, `wiki_write`. Resources: `diskette://ticket/<code>` and `diskette://board`. `diskette mcp --as <handle>` sets the identity used for reporter, comment author and "me"; the handle must exist in the roster. Deleting through MCP archives only.
+**MCP**, about fifteen tools: `ticket_search`, `ticket_get` (returns the content hash), `ticket_create`, `ticket_update` (requires `expected_hash`), `ticket_move`, `ticket_comment`, `ticket_link`, `doc_get`, `doc_write`, `sprint_current`, `sprint_add`, `sprint_remove`, `team_list`, `wiki_search`, `wiki_get`, `wiki_write`. Resources: `diskette://ticket/<code>` and `diskette://board`. `diskette mcp --as <handle>` sets the identity used for reporter, comment author and "me"; the handle must be on the team. Deleting through MCP archives only.
 
 **HTTP.** `diskette serve` exposes `/api/...` (a REST mirror of the domain services), the SPA and the MCP HTTP endpoint. It listens on 127.0.0.1 by default, rejects requests whose `Host` or `Origin` is not localhost, and requires a bearer token on the MCP endpoint. The token is printed at startup and stored in the per-user SQLite.
 
@@ -245,7 +246,7 @@ A file that fails to parse, or a code found in two folders, flags that ticket an
 - Verified when: every code from the source tree appears in `diskette list --json` in its original column, and `diskette check` exits 0.
 
 **VP-2: Ticket lifecycle on the CLI (AC 2, AC 8)**
-- Preconditions: an initialised repo with a two-person roster.
+- Preconditions: an initialised repo with a two-person team.
 - Expectations: `new`, `edit`, `comment`, `link`, `move` and `delete` each produce the file change described in the on-disk model; parallel `new` calls produce distinct codes.
 - Verified when: `git status` after each command shows the expected file change, `diskette list` reflects it, and twenty parallel `new` calls yield twenty unique codes.
 
@@ -255,7 +256,7 @@ A file that fails to parse, or a code found in two folders, flags that ticket an
 - Verified when: the closed sprint file lists the moved tickets and completed points, the moved tickets carry `sprint:` of the second sprint, and the board's burndown and velocity match the points.
 
 **VP-4: MCP (AC 4)**
-- Preconditions: `diskette mcp --as claude` registered with a Claude Code session, `claude` in the roster.
+- Preconditions: `diskette mcp --as claude` registered with a Claude Code session, `claude` on the team.
 - Expectations: the agent creates, updates, comments on and moves a ticket; an update with an old hash is refused.
 - Verified when: the ticket file shows `reporter: claude`, the comment file shows `author: claude`, and the stale update returns a conflict error with the current hash.
 

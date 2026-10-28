@@ -32,3 +32,49 @@ type Error struct {
 type ErrorEnvelope struct {
 	Error Error `json:"error"`
 }
+
+// Member is a person or agent on the team. Kind is "agent" for an agent and empty for a person.
+type Member struct {
+	Handle string `json:"handle"`
+	Name   string `json:"name"`
+	Email  string `json:"email,omitempty"`
+	Kind   string `json:"kind,omitempty"`
+}
+
+// Me is the member this clone acts as. Source is "set" when local.yml names it and "git" when git's email matched.
+type Me struct {
+	Member
+	Source string `json:"source"`
+}
+
+// Link is one link of a ticket: its own kinds blocks, relates and duplicates, or the inverses blocked-by,
+// relates and duplicated-by for a link another ticket holds. Title is empty when the other ticket does not exist.
+type Link struct {
+	Kind  string `json:"kind"`
+	Code  string `json:"code"`
+	Title string `json:"title,omitempty"`
+}
+
+// Comment is one comment file. ID is the file name after "comment-", without ".md".
+type Comment struct {
+	ID      string `json:"id"`
+	Author  string `json:"author"`
+	Created string `json:"created"`
+	ReplyTo string `json:"reply_to,omitempty"`
+	Path    string `json:"path"`
+	Body    string `json:"body"`
+}
+
+// DocFile is a document in a ticket's folder other than the ticket file, such as its spec or plan.
+type DocFile struct {
+	Kind string `json:"kind"`
+	Path string `json:"path"`
+}
+
+// Detail is a ticket with its links in both directions, its documents and its comments.
+type Detail struct {
+	Ticket
+	Links    []Link    `json:"links"`
+	Docs     []DocFile `json:"docs"`
+	Comments []Comment `json:"comments"`
+}

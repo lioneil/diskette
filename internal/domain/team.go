@@ -1,0 +1,70 @@
+package domain
+
+import (
+	"strings"
+
+	"github.com/lioneil/diskette/internal/api"
+	"github.com/lioneil/diskette/internal/config"
+	"github.com/lioneil/diskette/internal/fail"
+)
+
+// Team lists the team in config.yml order.
+func (s *Service) Team() []api.Member {
+	out := make([]api.Member, len(s.cfg.Team))
+	for i, m := range s.cfg.Team {
+		out[i] = api.Member(m)
+	}
+	return out
+}
+
+// AddMember adds a person, or an agent when Kind is "agent", to the team. The name defaults to the handle.
+func (s *Service) AddMember(m api.Member) (api.Member, error) {
+	if m.Name == "" {
+		m.Name = m.Handle
+	}
+	err := s.mutate(func() error { return s.cfg.AddMember(config.Member(m)) })
+	return m, err
+}
+
+// Me is the member this clone acts as: the handle in local.yml, else the member whose email is git's user.email.
+func (s *Service) Me() (api.Me, error) {
+	l, err := s.cfg.ReadLocal()
+	if err != nil {
+		return api.Me{}, err
+	}
+	if l.Handle != "" {
+		if err := s.checkHandle(l.Handle); err != nil {
+			return api.Me{}, err
+		}
+		return api.Me{Member: s.member(l.Handle), Source: "set"}, nil
+	}
+	if email := s.GitEmail(); email != "" {
+		for _, m := range s.cfg.Team {
+			if strings.EqualFold(m.Email, email) {
+				return api.Me{Member: api.Member(m), Source: "git"}, nil
+			}
+		}
+	}
+	return api.Me{}, fail.New(fail.Validation, "no handle for this clone", "run diskette whoami HANDLE")
+}
+
+// SetMe records in local.yml that this clone acts as handle.
+func (s *Service) SetMe(handle string) (api.Me, error) {
+	if err := s.checkHandle(handle); err != nil {
+		return api.Me{}, err
+	}
+	err := s.mutate(func() error { return s.cfg.WriteLocal(config.Local{Handle: handle}) })
+	if err != nil {
+		return api.Me{}, err
+	}
+	return api.Me{Member: s.member(handle), Source: "set"}, nil
+}
+
+func (s *Service) member(handle string) api.Member {
+	for _, m := range s.cfg.Team {
+		if m.Handle == handle {
+			return api.Member(m)
+		}
+	}
+	return api.Member{Handle: handle}
+}
