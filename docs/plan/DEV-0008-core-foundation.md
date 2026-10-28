@@ -1418,8 +1418,8 @@ func (l *Lock) Release() error { return l.f.Unlock() }
 - Produces: `index.Open(cfg *config.Config) (*index.Index, error)`, `(*Index).Close() error`, `(*Index).Refresh() (index.Changes, error)`, `(*Index).Get(code string) (api.Ticket, bool, error)`, `(*Index).List(q index.Query) ([]api.Ticket, error)`.
 - Produces: `index.Changes{Added, Updated, Removed, Moved, Warnings []string}`, `index.Query{Columns, Types, Priorities, Assignees, Labels []string; Text string; All bool}`.
 
-- [ ] **Step 1: Add the module:** `go get modernc.org/sqlite@v1.61.0`.
-- [ ] **Step 2: Write the failing test** in `internal/index/index_test.go`
+- [x] **Step 1: Add the module:** `go get modernc.org/sqlite@v1.61.0`.
+- [x] **Step 2: Write the failing test** in `internal/index/index_test.go`
 
 ```go
 package index
@@ -1566,8 +1566,8 @@ func TestSchemaMismatchRebuilds(t *testing.T) {
 }
 ```
 
-- [ ] **Step 3: Run it, watch it fail:** `go test ./internal/index/` FAILS to compile with `undefined: Open`.
-- [ ] **Step 4: Write `internal/index/index.go`**
+- [x] **Step 3: Run it, watch it fail:** `go test ./internal/index/` FAILS to compile with `undefined: Open`.
+- [x] **Step 4: Write `internal/index/index.go`**
 
 ```go
 // Package index keeps .diskette/state.sqlite in line with the ticket files and answers queries from it.
@@ -1964,8 +1964,8 @@ func (ix *Index) query(text string, args ...any) ([]api.Ticket, error) {
 }
 ```
 
-- [ ] **Step 5: Run it, watch it pass:** `go test ./internal/index/` PASSES. If modernc rejects the `_txlock` DSN parameter, check `$(go env GOMODCACHE)/modernc.org/sqlite@v1.61.0/sqlite.go` for the supported name and use it; the transactions must be `BEGIN IMMEDIATE`.
-- [ ] **Step 6: Commit:** `gofmt -l . && go vet ./... && git add -A && git commit -m "feat: index ticket files in SQLite with an mtime refresh"`.
+- [x] **Step 5: Run it, watch it pass:** `go test ./internal/index/` PASSES. If modernc rejects the `_txlock` DSN parameter, check `$(go env GOMODCACHE)/modernc.org/sqlite@v1.61.0/sqlite.go` for the supported name and use it; the transactions must be `BEGIN IMMEDIATE`.
+- [x] **Step 6: Commit:** `gofmt -l . && go vet ./... && git add -A && git commit -m "feat: index ticket files in SQLite with an mtime refresh"`.
 
 ### Task 6: Domain service: create and read
 
