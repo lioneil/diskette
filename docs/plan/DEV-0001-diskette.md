@@ -1006,7 +1006,7 @@ func list(w io.Writer, root string) error {
 
 ## Phase 2: Core (DEV-0002)
 
-Storage, index, lock and `doctor`; ticket CRUD, comments and links; the sprint and roster domain; CLI parity with `tracker`; `diskette import`. It ships on its own: after it, Diskette tracks this repo.
+Storage, index, lock and `doctor`; ticket CRUD, comments and links; the sprint and team domain; CLI parity with `tracker`; `diskette import`. It ships on its own: after it, Diskette tracks this repo.
 
 ### Task 7: Design, plan and build DEV-0002
 

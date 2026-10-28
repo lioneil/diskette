@@ -36,7 +36,6 @@ stays navigable in the docs viewer.
 
 | Code | Status | Item | Priority | Size |
 |---|---|---|---|---|
-| DEV-0009 | &#9744; | Ticket content and roster: comments, links, docs and handles | High | M |
 | DEV-0010 | &#9744; | Sprints: plan, start, scope changes and complete | High | M |
 | DEV-0004 | &#9744; | Web board: kanban, backlog, sprint planning, burndown and browser CRUD | Medium | L |
 | DEV-0011 | &#9744; | Health and import: doctor, reindex, renumber and the tracker importer | High | M |
@@ -57,7 +56,8 @@ _None._
 
 | Code | Status | Item | Priority | Size |
 |---|---|---|---|---|
-| DEV-0002 | &#9744; | Core: storage, index, ticket CRUD, sprints, roster and the importer | High | L |
+| DEV-0009 | &#9744; | Ticket content and team: comments, links, docs and handles | High | M |
+| DEV-0002 | &#9744; | Core: storage, index, ticket CRUD, sprints, team and the importer | High | L |
 | DEV-0001 | &#9744; | Diskette: standalone file-based issue tracker with sprints, MCP and BYOK chat | High | L |
 
 ---
