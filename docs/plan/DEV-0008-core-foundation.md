@@ -2499,8 +2499,8 @@ func (s *Service) template(typ string) (string, error) {
 - Consumes: `config.Init(dir, key, name string) (*config.Config, error)`, `config.Find(dir string) (*config.Config, error)`, `domain.Open(cfg) (*domain.Service, error)`, `(*Service).Create(domain.NewTicket) (api.Ticket, error)`, `(*Service).Get(code string) (api.Ticket, error)`, `(*Service).Refresh() (index.Changes, error)`, `(*Service).Close() error`.
 - Produces: `diskette init --key KEY [--name N]`, `diskette new "Title" [--type] [--priority] [--assignee] [--points] [--due] [--parent] [--label]...`, `diskette show CODE`, `diskette find CODE`, each with `--json`.
 
-- [ ] **Step 1: Add the module:** `go get github.com/rogpeppe/go-internal@latest`.
-- [ ] **Step 2: Write the failing tests.** `cmd/diskette/main_test.go`:
+- [x] **Step 1: Add the module:** `go get github.com/rogpeppe/go-internal@latest`.
+- [x] **Step 2: Write the failing tests.** `cmd/diskette/main_test.go`:
 
 ```go
 package main
@@ -2619,8 +2619,8 @@ stdout '^backlog\tdocs/dev/backlog/ABC-0001/ABC-0001-ticket-cache-the-config.md$
 stderr 'no ticket ABC-0099'
 ```
 
-- [ ] **Step 3: Run them, watch them fail:** `go test ./cmd/diskette/` FAILS: `create.txtar` stops at `diskette init` with `unknown command "init"`, and the parallel test fails at `init`.
-- [ ] **Step 4: Add the service helpers and register the commands in `internal/cli/root.go`.** Add `"os"` and the `config` and `domain` imports, register the commands after the `SetFlagErrorFunc` call, and add the two helpers at the end of the file:
+- [x] **Step 3: Run them, watch them fail:** `go test ./cmd/diskette/` FAILS: `create.txtar` stops at `diskette init` with `unknown command "init"`, and the parallel test fails at `init`.
+- [x] **Step 4: Add the service helpers and register the commands in `internal/cli/root.go`.** Add `"os"` and the `config` and `domain` imports, register the commands after the `SetFlagErrorFunc` call, and add the two helpers at the end of the file:
 
 ```go
 	root.AddCommand(a.initCmd(), a.newCmd(), a.showCmd(), a.findCmd())
@@ -2658,7 +2658,7 @@ func (a *app) fresh() (*domain.Service, error) {
 }
 ```
 
-- [ ] **Step 5: Write `internal/cli/init.go`**
+- [x] **Step 5: Write `internal/cli/init.go`**
 
 ```go
 package cli
@@ -2700,7 +2700,7 @@ func (a *app) initCmd() *cobra.Command {
 }
 ```
 
-- [ ] **Step 6: Write `internal/cli/new.go`**
+- [x] **Step 6: Write `internal/cli/new.go`**
 
 ```go
 package cli
@@ -2753,7 +2753,7 @@ func (a *app) newCmd() *cobra.Command {
 }
 ```
 
-- [ ] **Step 7: Write `internal/cli/show.go`**
+- [x] **Step 7: Write `internal/cli/show.go`**
 
 ```go
 package cli
@@ -2810,7 +2810,7 @@ func (a *app) showCmd() *cobra.Command {
 }
 ```
 
-- [ ] **Step 8: Write `internal/cli/find.go`**
+- [x] **Step 8: Write `internal/cli/find.go`**
 
 ```go
 package cli
@@ -2846,14 +2846,14 @@ func (a *app) findCmd() *cobra.Command {
 }
 ```
 
-- [ ] **Step 9: Run them, watch them pass:** `go test ./cmd/diskette/` PASSES (both `TestScripts/create` and `TestParallelCreatesMintDistinctCodes`).
-- [ ] **Step 10: Commit:** `gofmt -l . && go vet ./... && go test ./... && git add -A && git commit -m "feat: add the init, new, show and find commands"`.
+- [x] **Step 9: Run them, watch them pass:** `go test ./cmd/diskette/` PASSES (both `TestScripts/create` and `TestParallelCreatesMintDistinctCodes`).
+- [x] **Step 10: Commit:** `gofmt -l . && go vet ./... && go test ./... && git add -A && git commit -m "feat: add the init, new, show and find commands"`.
 
 ### Testing
 
-- [ ] **Unit** · `internal/config/config_test.go`: init writes config, sequence, state `.gitignore` and column folders, seeds `ada-lovelace` from git, `Find` works from a subfolder, a second init and a `sprints` column are validation errors, `Find` outside a project names `diskette init`. `internal/store/store_test.go`: a rewrite keeps order, comments and `size: M`; `title: Fix: the parser` reads leniently and is rewritten as valid YAML; CRLF parses; a stale hash is a conflict; slugs; `ABC-9999` sorts before `ABC-10000`; `LoadTicket` and `API` give the relative path, labels, points and hash. `internal/lock/lock_test.go`: a second writer waits for the timeout then gets `lock_busy`. `internal/index/index_test.go`: refresh reports added, updated, moved and removed codes; list filters, searches and hides archived; a schema mismatch rebuilds. `internal/domain/domain_test.go`: create writes the template and fields, mints `ABC-0001` then `ABC-0002`, validation hints, epic-only parents, project template override.
-- [ ] **Feature** · `cmd/diskette/testdata/create.txtar`: `init` (roster from git, refuses twice), `new` (file, frontmatter, template), `show` (text and JSON), `find`, an unknown code. `cmd/diskette/main_test.go` `TestParallelCreatesMintDistinctCodes`: twenty parallel `new` processes print twenty distinct codes and leave `sequence` at 20.
-- [ ] **Verification** · Spec VP-3 (concurrency and the lock): tick only after the parallel test reports twenty distinct codes and `sequence` at 20, and a `new` run while another process holds `.diskette/lock` exits 4 after about 5 s (checked in the Manual below).
+- [x] **Unit** · `internal/config/config_test.go`: init writes config, sequence, state `.gitignore` and column folders, seeds `ada-lovelace` from git, `Find` works from a subfolder, a second init and a `sprints` column are validation errors, `Find` outside a project names `diskette init`. `internal/store/store_test.go`: a rewrite keeps order, comments and `size: M`; `title: Fix: the parser` reads leniently and is rewritten as valid YAML; CRLF parses; a stale hash is a conflict; slugs; `ABC-9999` sorts before `ABC-10000`; `LoadTicket` and `API` give the relative path, labels, points and hash. `internal/lock/lock_test.go`: a second writer waits for the timeout then gets `lock_busy`. `internal/index/index_test.go`: refresh reports added, updated, moved and removed codes; list filters, searches and hides archived; a schema mismatch rebuilds. `internal/domain/domain_test.go`: create writes the template and fields, mints `ABC-0001` then `ABC-0002`, validation hints, epic-only parents, project template override.
+- [x] **Feature** · `cmd/diskette/testdata/create.txtar`: `init` (roster from git, refuses twice), `new` (file, frontmatter, template), `show` (text and JSON), `find`, an unknown code. `cmd/diskette/main_test.go` `TestParallelCreatesMintDistinctCodes`: twenty parallel `new` processes print twenty distinct codes and leave `sequence` at 20.
+- [x] **Verification** · Spec VP-3 (concurrency and the lock): tick only after the parallel test reports twenty distinct codes and `sequence` at 20, and a `new` run while another process holds `.diskette/lock` exits 4 after about 5 s (checked in the Manual below).
 
 ##### Manual *(covers VP-3)*
 1. `cd /home/user/diskette && go build -o dist/ ./cmd/diskette`
