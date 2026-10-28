@@ -4,6 +4,7 @@ import (
 	"database/sql"
 	"os"
 	"path/filepath"
+	"runtime"
 	"slices"
 	"strings"
 	"testing"
@@ -318,5 +319,30 @@ func TestRefreshFindsTicketsInAProjectFolderWithGlobCharacters(t *testing.T) {
 	}
 	if !slices.Equal(ch.Added, []string{"ABC-0001"}) {
 		t.Fatalf("added %v", ch.Added)
+	}
+}
+
+func TestRefreshFollowsASymlinkedTicketFolder(t *testing.T) {
+	if runtime.GOOS == "windows" {
+		t.Skip("symlinks need privileges on Windows")
+	}
+	cfg, ix := setup(t)
+	target := t.TempDir()
+	if err := os.WriteFile(filepath.Join(target, "ABC-0001-ticket-x.md"), []byte("---\ntitle: Cache the config\n---\n\nBody.\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	linked := filepath.Join(cfg.TicketsDir(), "todo", "ABC-0001")
+	if err := os.MkdirAll(filepath.Dir(linked), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.Symlink(target, linked); err != nil {
+		t.Skipf("cannot create a symlink: %v", err)
+	}
+	ch, err := ix.Refresh()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !slices.Equal(ch.Added, []string{"ABC-0001"}) {
+		t.Errorf("added %v", ch.Added)
 	}
 }

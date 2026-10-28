@@ -1,6 +1,7 @@
 package domain
 
 import (
+	"maps"
 	"os"
 	"path/filepath"
 	"slices"
@@ -250,6 +251,84 @@ func TestMovingAPartlyReadTicketLeavesItInPlace(t *testing.T) {
 	}
 	if data, err := os.ReadFile(path); err != nil || string(data) != broken {
 		t.Errorf("file changed or moved: %v\n%s", err, data)
+	}
+}
+
+// snapshot maps every file under the tickets directory to its bytes.
+func snapshot(t *testing.T, s *Service) map[string]string {
+	t.Helper()
+	files := map[string]string{}
+	err := filepath.WalkDir(s.Config().TicketsDir(), func(path string, d os.DirEntry, err error) error {
+		if err != nil || d.IsDir() {
+			return err
+		}
+		data, err := os.ReadFile(path)
+		files[path] = string(data)
+		return err
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	return files
+}
+
+// changed lists the paths whose bytes differ, or that exist on only one side.
+func changed(before, after map[string]string) []string {
+	var out []string
+	for p, b := range before {
+		if a, ok := after[p]; !ok || a != b {
+			out = append(out, filepath.Base(p))
+		}
+	}
+	for p := range after {
+		if _, ok := before[p]; !ok {
+			out = append(out, "new:"+filepath.Base(p))
+		}
+	}
+	slices.Sort(out)
+	return out
+}
+
+// laneWithAPartlyReadMiddle builds todo = A(1), B(2, partly read), C(3) plus D in backlog.
+func laneWithAPartlyReadMiddle(t *testing.T) *Service {
+	t.Helper()
+	s := setup(t)
+	for _, title := range []string{"A", "B", "C", "D"} {
+		if _, err := s.Create(NewTicket{Title: title}); err != nil {
+			t.Fatal(err)
+		}
+	}
+	for i, code := range []string{"ABC-0001", "ABC-0002", "ABC-0003"} {
+		if _, err := s.Move(code, "todo", &i); err != nil {
+			t.Fatal(err)
+		}
+	}
+	b, err := s.Get("ABC-0002")
+	if err != nil {
+		t.Fatal(err)
+	}
+	broken := "---\ntitle: B\norder: 2\nnotes: [unclosed\n  - item\n---\n\nBody.\n"
+	if err := os.WriteFile(filepath.Join(s.Config().Dir, filepath.FromSlash(b.Path)), []byte(broken), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	return s
+}
+
+func TestMoveIntoALaneWithAPartlyReadNeighbourChangesNothing(t *testing.T) {
+	s := laneWithAPartlyReadMiddle(t)
+	before := snapshot(t, s)
+	top := 0
+	if _, err := s.Move("ABC-0004", "todo", &top); fail.As(err).Kind != fail.Validation {
+		t.Fatalf("cross-column move: %v", err)
+	}
+	if after := snapshot(t, s); !maps.Equal(before, after) {
+		t.Errorf("files changed or moved: %v", changed(before, after))
+	}
+	if _, err := s.Move("ABC-0003", "todo", &top); fail.As(err).Kind != fail.Validation {
+		t.Fatalf("same-column move: %v", err)
+	}
+	if after := snapshot(t, s); !maps.Equal(before, after) {
+		t.Errorf("files changed after the same-column move: %v", changed(before, after))
 	}
 }
 

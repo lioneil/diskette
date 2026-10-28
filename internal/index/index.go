@@ -215,7 +215,7 @@ func (ix *Index) ticketFiles() ([]string, error) {
 			return nil, err
 		}
 		for _, folder := range folders {
-			if !folder.IsDir() {
+			if !isFolder(columnDir, folder) {
 				continue
 			}
 			files, err := os.ReadDir(filepath.Join(columnDir, folder.Name()))
@@ -514,4 +514,13 @@ func (ix *Index) query(text string, args ...any) ([]api.Ticket, error) {
 		}
 	}
 	return out, nil
+}
+
+// isFolder reports whether a directory entry is a folder, following a symlink to its target.
+func isFolder(dir string, entry os.DirEntry) bool {
+	if entry.Type()&fs.ModeSymlink == 0 {
+		return entry.IsDir()
+	}
+	info, err := os.Stat(filepath.Join(dir, entry.Name()))
+	return err == nil && info.IsDir()
 }
