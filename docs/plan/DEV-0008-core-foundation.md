@@ -451,8 +451,8 @@ go build -o dist/ ./cmd/diskette
 
 ### Testing
 
-- [ ] **Unit** · `internal/fail/fail_test.go`: each kind's exit code (validation and not_found 2, conflict 3, lock_busy 4, stale and internal 1, a plain error 1); `Suggest("Hihg")` is `did you mean High?`, `Suggest("medium")` is `did you mean Medium?`, `Suggest("Catastrophic")` is empty.
-- [ ] **Feature** · N/A: no command exists yet beyond `--help`; Phase 2 adds the first ones with end-to-end scripts.
+- [x] **Unit** · `internal/fail/fail_test.go`: each kind's exit code (validation and not_found 2, conflict 3, lock_busy 4, stale and internal 1, a plain error 1); `Suggest("Hihg")` is `did you mean High?`, `Suggest("medium")` is `did you mean Medium?`, `Suggest("Catastrophic")` is empty.
+- [x] **Feature** · N/A: no command exists yet beyond `--help`; Phase 2 adds the first ones with end-to-end scripts.
 - [ ] **Verification** · Spec VP-1 (the Go project replaces Laravel): tick only after the `ci` workflow is green on the branch head on `ubuntu-latest`, `macos-14` and `windows-latest` (checked once the branch is pushed at the end of Phase 3, since CI runs on push).
 
 ##### Manual *(covers VP-1)*
@@ -4152,8 +4152,8 @@ func TestExitCodesAndTheErrorShape(t *testing.T) {
 
 ### Testing
 
-- [ ] **Unit** · `internal/domain/domain_test.go`: update keeps the line comment and `size: M` and replaces labels; a stale hash is a conflict; move stamps and clears `resolved` and `--index 0` reorders the lane to `ABC-0003, ABC-0001, ABC-0002`; archive then remove; the board lists every column, escapes `|`, and is stale before a build and current after. `internal/cli/table_test.go`: the exact borderless table; query parsing and the `staus` hint. `internal/cli/errors_test.go`: exit codes 1, 2, 3 and 4 and the one-line JSON error shape.
-- [ ] **Feature** · `cmd/diskette/testdata/edit.txtar` (fields, body from stdin, the lenient ticket keeps `size: M` and becomes valid YAML), `move.txtar` (resolved stamping, lane order, column hint, archive, hard delete with no and yes, `--json` needing `--yes`), `list.txtar` (table, each filter, free text, `--all`, `status=archived`, JSON without body, unknown key), `external.txtar` (an editor's rewrite, a hand-added folder and a hand-deleted one all show in the next `list` and `show`), `board.txtar` (`check` fails, `build`, `check` passes, a new ticket makes it stale again).
+- [x] **Unit** · `internal/domain/domain_test.go`: update keeps the line comment and `size: M` and replaces labels; a stale hash is a conflict; move stamps and clears `resolved` and `--index 0` reorders the lane to `ABC-0003, ABC-0001, ABC-0002`; archive then remove; the board lists every column, escapes `|`, and is stale before a build and current after. `internal/cli/table_test.go`: the exact borderless table; query parsing and the `staus` hint. `internal/cli/errors_test.go`: exit codes 1, 2, 3 and 4 and the one-line JSON error shape.
+- [x] **Feature** · `cmd/diskette/testdata/edit.txtar` (fields, body from stdin, the lenient ticket keeps `size: M` and becomes valid YAML), `move.txtar` (resolved stamping, lane order, column hint, archive, hard delete with no and yes, `--json` needing `--yes`), `list.txtar` (table, each filter, free text, `--all`, `status=archived`, JSON without body, unknown key), `external.txtar` (an editor's rewrite, a hand-added folder and a hand-deleted one all show in the next `list` and `show`), `board.txtar` (`check` fails, `build`, `check` passes, a new ticket makes it stale again).
 - [ ] **Verification** · Spec VP-1, VP-2, VP-4 and VP-5: tick only after the `verification` skill has driven each VP's Verified when against the built binary and the CI run on the pushed head is green on all three operating systems.
 
 ##### Manual *(covers VP-2, VP-4, VP-5)*
