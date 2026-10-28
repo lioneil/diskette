@@ -10,6 +10,7 @@ import (
 	"slices"
 	"sort"
 	"strings"
+	"time"
 
 	"modernc.org/sqlite"
 	sqlitelib "modernc.org/sqlite/lib"
@@ -109,18 +110,37 @@ func isCorrupt(err error) bool {
 func isRebuildable(err error) bool { return errors.Is(err, errSchema) || isCorrupt(err) }
 
 func open(cfg *config.Config, path string) (*Index, error) {
-	dsn := "file:" + filepath.ToSlash(path) + "?_pragma=journal_mode(WAL)&_pragma=busy_timeout(5000)&_txlock=immediate"
+	dsn := "file:" + filepath.ToSlash(path) + "?_pragma=busy_timeout(5000)&_txlock=immediate"
 	db, err := sql.Open("sqlite", dsn)
 	if err != nil {
 		return nil, err
 	}
 	db.SetMaxOpenConns(1)
+	if err := enableWAL(db); err != nil {
+		db.Close()
+		return nil, err
+	}
 	ix := &Index{db: db, cfg: cfg}
 	if err := ix.ensureSchema(); err != nil {
 		db.Close()
 		return nil, err
 	}
 	return ix, nil
+}
+
+// enableWAL switches the database to write-ahead logging. SQLite needs an exclusive lock for the
+// switch and fails with SQLITE_BUSY at once, without calling the busy handler, when another process
+// holds the file, so processes opening a brand-new index together retry until the switch succeeds.
+func enableWAL(db *sql.DB) error {
+	deadline := time.Now().Add(5 * time.Second)
+	for {
+		_, err := db.Exec(`PRAGMA journal_mode = WAL`)
+		var se *sqlite.Error
+		if err == nil || !errors.As(err, &se) || se.Code()&0xff != sqlitelib.SQLITE_BUSY || time.Now().After(deadline) {
+			return err
+		}
+		time.Sleep(10 * time.Millisecond)
+	}
 }
 
 // Close releases the database connection.
