@@ -2,6 +2,7 @@
 import { computed } from 'vue'
 import Icon from '../icons/Icon.vue'
 import KanbanCard from './KanbanCard.vue'
+import { columnDot, columnTitle } from '../../lib/columns.js'
 
 const props = defineProps({
   column: { type: Object, required: true },
@@ -10,25 +11,13 @@ const props = defineProps({
 })
 defineEmits(['toggle'])
 
-// Known columns get their own dot; any other column is neutral.
-const DOTS = {
-  backlog: 'var(--secondary)',
-  todo: 'var(--info)',
-  'in-progress': 'var(--accent)',
-  review: 'var(--warning)',
-  done: 'var(--success)',
-}
-
-const title = computed(() => {
-  const words = props.column.name.replace(/-/g, ' ')
-  return words.charAt(0).toUpperCase() + words.slice(1)
-})
+const title = computed(() => columnTitle(props.column.name))
 </script>
 
 <template>
   <section :class="['kcol', { collapsed }]" :id="`col-${column.name}`" :aria-label="title">
     <div class="kcol-head">
-      <span class="status-dot" :style="{ '--dot': DOTS[column.name] || 'var(--secondary)' }" aria-hidden="true"></span>
+      <span class="status-dot" :style="{ '--dot': columnDot(column.name) }" aria-hidden="true"></span>
       <h4>{{ title }}</h4>
       <span class="wip">{{ column.tickets.length }}</span>
       <button

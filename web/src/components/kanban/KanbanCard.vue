@@ -3,6 +3,8 @@ import { computed } from 'vue'
 import { useRoute } from 'vue-router'
 import Icon from '../icons/Icon.vue'
 import Avatar from '../controls/Avatar.vue'
+import TypeGlyph from './TypeGlyph.vue'
+import { labelClass } from '../../lib/labels.js'
 
 const props = defineProps({
   ticket: { type: Object, required: true },
@@ -10,16 +12,6 @@ const props = defineProps({
 })
 
 const route = useRoute()
-const TYPE_ICON = { feature: 'lightbulb', task: 'square-check', bug: 'bug', epic: 'zap' }
-// Gesso's label tints; a label outside them takes one of its own by a stable hash of the name.
-const LABEL_CLASSES = ['editor', 'bug', 'models', 'ux', 'infra']
-
-function labelClass(name) {
-  if (LABEL_CLASSES.includes(name)) return name
-  let h = 0
-  for (let i = 0; i < name.length; i++) h = (h * 31 + name.charCodeAt(i)) >>> 0
-  return LABEL_CLASSES[h % LABEL_CLASSES.length]
-}
 
 const selected = computed(() => route.params.code === props.ticket.code)
 </script>
@@ -33,7 +25,7 @@ const selected = computed(() => route.params.code === props.ticket.code)
     :data-code="ticket.code"
   >
     <div class="k-top">
-      <span :class="['dk-type', ticket.type]"><Icon :name="TYPE_ICON[ticket.type] || 'square-check'" /></span>
+      <TypeGlyph :type="ticket.type" />
       <span>{{ ticket.code }}</span>
       <span class="grow"></span>
       <span v-if="ticket.points" class="base-tag" :title="`${ticket.points} points`">{{ ticket.points }}</span>

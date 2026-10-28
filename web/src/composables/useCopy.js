@@ -1,0 +1,25 @@
+import { useMeta } from './useMeta.js'
+import { useToast } from './useToast.js'
+
+// Copies text to the clipboard and says so. The clipboard can be refused (no permission, an
+// insecure page), in which case the text is shown so it can be copied by hand.
+export function useCopy() {
+  const { toast } = useToast()
+  const { meta } = useMeta()
+
+  async function copy(text, said) {
+    try {
+      await navigator.clipboard.writeText(text)
+      toast(said)
+    } catch {
+      toast(`Cannot reach the clipboard: ${text}`, 'warning')
+    }
+  }
+
+  // A project file's path, absolute, as an editor or a terminal wants it.
+  function copyPath(path) {
+    return copy(meta.value ? `${meta.value.dir}/${path}` : path, `Copied ${path.split('/').pop()}`)
+  }
+
+  return { copy, copyPath }
+}

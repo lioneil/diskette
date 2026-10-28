@@ -1,7 +1,9 @@
 <script setup>
-import { computed, onBeforeUnmount, onMounted, reactive, ref } from 'vue'
+import { computed, nextTick, onBeforeUnmount, onMounted, reactive, ref, watch } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
 import BoardToolbar from '../board/BoardToolbar.vue'
 import KanbanColumn from './KanbanColumn.vue'
+import ItemDetail from './ItemDetail.vue'
 import { useBoard } from '../../composables/useBoard.js'
 import { useBoardView } from '../../composables/useBoardView.js'
 import { DEFAULT_FILTERS } from '../../lib/boardView.js'
@@ -9,8 +11,36 @@ import { DEFAULT_FILTERS } from '../../lib/boardView.js'
 const { error, load } = useBoard()
 const { text, filters, viewColumns } = useBoardView()
 
+const route = useRoute()
+const router = useRouter()
 const board = ref(null)
 const collapsed = reactive(new Set())
+
+// The route names the open ticket. While one is open the board sits under a scrim and is inert, so
+// Tab and clicks reach only the panel. When it closes, focus goes back to the card that opened it.
+const code = computed(() => route.params.code || '')
+
+function setInert(on) {
+  const main = document.getElementById('main')
+  if (main) main.inert = on
+}
+
+function focusCard(c) {
+  document.querySelector(`.kcard[data-code="${CSS.escape(c)}"]`)?.focus({ preventScroll: true })
+}
+
+watch(
+  code,
+  (c, prev) => {
+    setInert(!!c)
+    if (c || !prev) return
+    const at = document.activeElement
+    if (!at || at === document.body || at.closest('.dk-drawer')) nextTick(() => focusCard(prev))
+  },
+  { immediate: true },
+)
+
+const close = () => router.push('/board')
 
 const filtering = computed(
   () => text.value.trim() !== '' || Object.keys(DEFAULT_FILTERS).some((k) => filters[k].length),
@@ -85,6 +115,7 @@ onMounted(() => {
   board.value.addEventListener('wheel', onWheel, { passive: false })
 })
 onBeforeUnmount(() => {
+  setInert(false)
   board.value?.removeEventListener('wheel', onWheel)
   cancelAnimationFrame(frame)
 })
@@ -109,4 +140,12 @@ onBeforeUnmount(() => {
       />
     </div>
   </div>
+  <Teleport to="#dk-overlays" defer>
+    <Transition enter-active-class="dk-entering" leave-active-class="dk-leaving">
+      <div v-if="code" class="dk-drawer-scrim" aria-hidden="true" @click="close"></div>
+    </Transition>
+    <Transition enter-active-class="dk-entering" leave-active-class="dk-leaving">
+      <ItemDetail v-if="code" :code="code" @close="close" />
+    </Transition>
+  </Teleport>
 </template>
