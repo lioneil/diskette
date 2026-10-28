@@ -1024,3 +1024,31 @@ func TestRenumberOneOfTwoTicketsInAFolder(t *testing.T) {
 		t.Errorf("left %v", r.Left)
 	}
 }
+
+func TestDoctorRenumbersTheLaterDuplicate(t *testing.T) {
+	s := setup(t)
+	first, _ := s.Create(NewTicket{Title: "First"})
+	writeFile(t, s, "docs/dev/todo/ABC-0001/ABC-0001-ticket-later.md", "---\ntitle: Later\ncreated: 2026-10-28T09:00:00+08:00\n---\n")
+	writeFile(t, s, "docs/wiki/later.md", "[later](../dev/todo/ABC-0001/ABC-0001-ticket-later.md)\n")
+
+	found, err := s.Doctor(false)
+	if err != nil || len(found) != 1 || found[0].Kind != "duplicate" || found[0].Fixed {
+		t.Fatalf("found %+v %v", found, err)
+	}
+	fixed, err := s.Doctor(true)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(fixed) != 1 || !fixed[0].Fixed || fixed[0].Message != "renumbered docs/dev/todo/ABC-0001/ABC-0001-ticket-later.md to ABC-0002" {
+		t.Fatalf("fixed %+v", fixed)
+	}
+	if later, err := s.Get("ABC-0002"); err != nil || later.Title != "Later" || later.Column != "todo" {
+		t.Errorf("later %+v %v", later, err)
+	}
+	if kept, err := s.Get(first.Code); err != nil || kept.Title != "First" {
+		t.Errorf("first %+v %v", kept, err)
+	}
+	if wiki := read(t, s, "docs/wiki/later.md"); wiki != "[later](../dev/todo/ABC-0002/ABC-0002-ticket-later.md)\n" {
+		t.Errorf("wiki %q", wiki)
+	}
+}

@@ -1,0 +1,39 @@
+package domain
+
+import (
+	"github.com/lioneil/diskette/internal/api"
+	"github.com/lioneil/diskette/internal/health"
+	"github.com/lioneil/diskette/internal/lock"
+)
+
+// Doctor scans the files for problems under the lock. With fix set it first repairs every problem that has one right
+// answer, renumbering a duplicate as Renumber does, and returns those repairs, marked fixed, ahead of the problems
+// left. It does not go through mutate, so a file that fails to parse is reported instead of stopping it.
+func (s *Service) Doctor(fix bool) ([]api.Problem, error) {
+	l, err := lock.Acquire(s.cfg.StateDir())
+	if err != nil {
+		return nil, err
+	}
+	defer l.Release()
+	var fixed []api.Problem
+	if fix {
+		if _, err := s.ix.Refresh(); err != nil {
+			return nil, err
+		}
+		fixed, err = health.Fix(s.cfg, func(path string) (string, error) {
+			r, err := s.renumber(path)
+			return r.Ticket.Code, err
+		})
+		if err != nil {
+			return nil, err
+		}
+		if _, err := s.ix.Refresh(); err != nil {
+			return nil, err
+		}
+	}
+	left, err := health.Scan(s.cfg)
+	if err != nil {
+		return nil, err
+	}
+	return append(fixed, left...), nil
+}
