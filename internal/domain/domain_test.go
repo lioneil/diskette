@@ -29,6 +29,7 @@ func setup(t *testing.T) *Service {
 	}
 	s.Now = func() time.Time { return time.Date(2026, 10, 27, 14, 2, 0, 0, time.FixedZone("", 8*3600)) }
 	s.GitEmail = func() string { return "" }
+	s.GitName = func() string { return "" }
 	t.Cleanup(func() { s.Close() })
 	return s
 }
@@ -70,6 +71,44 @@ func TestMeComesFromLocalThenTheGitEmail(t *testing.T) {
 	}
 }
 
+func TestMeFallsBackToTheGitName(t *testing.T) {
+	s := setup(t)
+	s.GitName = func() string { return "ada lovelace" }
+	if me, err := s.Me(); err != nil || me.Handle != "ada" || me.Source != "git" {
+		t.Fatalf("by name: %+v %v", me, err)
+	}
+	s.GitName = func() string { return "Grace Hopper" }
+	if _, err := s.Me(); fail.As(err).Message != "no handle for this clone" {
+		t.Errorf("other name: %v", err)
+	}
+	s.cfg.Team = append(s.cfg.Team, config.Member{Handle: "bob", Name: "Ada Lovelace", Email: "bob@example.com"})
+	s.GitName = func() string { return "Ada Lovelace" }
+	s.GitEmail = func() string { return "bob@example.com" }
+	if me, err := s.Me(); err != nil || me.Handle != "bob" {
+		t.Errorf("email before name: %+v %v", me, err)
+	}
+}
+
+func TestAnEmptyTeamPointsAtTeamAdd(t *testing.T) {
+	s := setup(t)
+	s.cfg.Team = nil
+	if _, err := s.Create(NewTicket{Title: "A", Assignee: "ada"}); fail.As(err).Hint != "run diskette team add HANDLE" {
+		t.Errorf("assignee: %v", err)
+	}
+	if _, err := s.SetMe("ada"); fail.As(err).Hint != "run diskette team add HANDLE" {
+		t.Errorf("whoami: %v", err)
+	}
+	if _, err := s.Me(); fail.As(err).Hint != "run diskette team add HANDLE" {
+		t.Errorf("me: %v", err)
+	}
+	if _, err := s.Create(NewTicket{Title: "A"}); err != nil {
+		t.Errorf("create: %v", err)
+	}
+	if _, err := s.List(index.Query{}); err != nil {
+		t.Errorf("list: %v", err)
+	}
+}
+
 func TestAddMemberDefaultsTheNameToTheHandle(t *testing.T) {
 	s := setup(t)
 	added, err := s.AddMember(api.Member{Handle: "claude", Kind: "agent"})
@@ -79,8 +118,8 @@ func TestAddMemberDefaultsTheNameToTheHandle(t *testing.T) {
 	if team := s.Team(); team[len(team)-1] != (api.Member{Handle: "claude", Name: "claude", Kind: "agent"}) {
 		t.Errorf("team %+v", team)
 	}
-	if !strings.Contains(read(t, s, ".diskette/config.yml"), "handle: claude") {
-		t.Error("config.yml has no claude")
+	if !strings.Contains(read(t, s, ".diskette/team.yml"), "handle: claude") {
+		t.Error("team.yml has no claude")
 	}
 }
 
@@ -538,7 +577,7 @@ func TestDocAddsAFileOnceAndIgnoresLocalKinds(t *testing.T) {
 	if _, _, err := s.Doc(ticket.Code, "notes"); err != nil {
 		t.Fatal(err)
 	}
-	if !strings.Contains(read(t, s, ".gitignore"), "/docs/dev/**/ABC-[0-9][0-9][0-9][0-9]-notes-*.md\n/docs/dev/**/ABC-[0-9][0-9][0-9][0-9][0-9]-notes-*.md\n/docs/dev/**/ABC-[0-9][0-9][0-9][0-9][0-9][0-9]-notes-*.md\n") {
+	if !strings.Contains(read(t, s, ".gitignore"), "/docs/dev/**/notes/*\n") {
 		t.Errorf(".gitignore:\n%s", read(t, s, ".gitignore"))
 	}
 	for _, kind := range []string{"my-spec", "ticket", "comment", "Spec"} {
@@ -721,7 +760,7 @@ func TestReconcileLogsEachScopeChangeOnce(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	fresh.Now, fresh.GitEmail = s.Now, s.GitEmail
+	fresh.Now, fresh.GitEmail, fresh.GitName = s.Now, s.GitEmail, s.GitName
 	t.Cleanup(func() { fresh.Close() })
 	if got, err = fresh.Sprint(one.Code); err != nil || len(got.Added) != 1 || len(got.Removed) != 0 {
 		t.Fatalf("after rebuild %+v %+v %v", got.Added, got.Removed, err)
@@ -866,5 +905,290 @@ func TestStartRefusesAHandEditedEndBeforeTheStart(t *testing.T) {
 	}
 	if _, err := s.StartSprint(sp.Code); err == nil || fail.As(err).Message != "end 2026-11-01 is before start 2026-11-02" {
 		t.Errorf("start: %v", err)
+	}
+}
+
+// writeFile writes text to a file given relative to the project, making its folder.
+func writeFile(t *testing.T, s *Service, rel, text string) {
+	t.Helper()
+	path := s.abs(rel)
+	if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(path, []byte(text), 0o644); err != nil {
+		t.Fatal(err)
+	}
+}
+
+func TestMoveKeepsLinksIntoAndOutOfTheFolder(t *testing.T) {
+	s := setup(t)
+	a, _ := s.Create(NewTicket{Title: "A"})
+	b, _ := s.Create(NewTicket{Title: "B"})
+	toB, toA := "See [B](../ABC-0002/ABC-0002-ticket-b.md#notes).", "See [A](../ABC-0001/ABC-0001-ticket-a.md)."
+	if _, err := s.Update(a.Code, Edit{Body: &toB}); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := s.Update(b.Code, Edit{Body: &toA}); err != nil {
+		t.Fatal(err)
+	}
+	writeFile(t, s, "docs/wiki/notes.md", "[A](../dev/backlog/ABC-0001/ABC-0001-ticket-a.md)\n")
+
+	moved, err := s.Move(a.Code, "done", nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for rel, want := range map[string]string{
+		moved.Path:           "[B](../../backlog/ABC-0002/ABC-0002-ticket-b.md#notes)",
+		b.Path:               "[A](../../done/ABC-0001/ABC-0001-ticket-a.md)",
+		"docs/wiki/notes.md": "[A](../dev/done/ABC-0001/ABC-0001-ticket-a.md)",
+	} {
+		if file := read(t, s, rel); !strings.Contains(file, want) {
+			t.Errorf("%s has no %s:\n%s", rel, want, file)
+		}
+	}
+}
+
+func TestReindexRebuildsFromTheFiles(t *testing.T) {
+	s := setup(t)
+	for _, title := range []string{"A", "B"} {
+		if _, err := s.Create(NewTicket{Title: title}); err != nil {
+			t.Fatal(err)
+		}
+	}
+	n, err := s.Reindex()
+	if err != nil || n != 2 {
+		t.Fatalf("reindex %d %v", n, err)
+	}
+	if tickets, err := s.List(index.Query{All: true}); err != nil || len(tickets) != 2 {
+		t.Errorf("list %v %v", tickets, err)
+	}
+}
+
+func TestRenumberAFolderOfItsOwn(t *testing.T) {
+	s := setup(t)
+	a, _ := s.Create(NewTicket{Title: "A"})
+	b, _ := s.Create(NewTicket{Title: "B"})
+	if _, err := s.Link(a.Code, "relates", b.Code); err != nil {
+		t.Fatal(err)
+	}
+	toB, toA := "See [B](../ABC-0002/ABC-0002-ticket-b.md).", "Tracked as ABC-0002, after [A](../ABC-0001/ABC-0001-ticket-a.md)."
+	if _, err := s.Update(a.Code, Edit{Body: &toB}); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := s.Update(b.Code, Edit{Body: &toA}); err != nil {
+		t.Fatal(err)
+	}
+	if _, _, err := s.Doc(b.Code, "spec"); err != nil {
+		t.Fatal(err)
+	}
+
+	r, err := s.Renumber(b.Code)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if r.Old != "ABC-0002" || r.Ticket.Code != "ABC-0003" || r.Ticket.Path != "docs/dev/backlog/ABC-0003/ABC-0003-ticket-b.md" {
+		t.Fatalf("got %+v", r)
+	}
+	if _, err := os.Stat(s.abs("docs/dev/backlog/ABC-0003/ABC-0003-spec-b.md")); err != nil {
+		t.Errorf("spec not renamed: %v", err)
+	}
+	if _, err := os.Stat(s.abs("docs/dev/backlog/ABC-0002")); !os.IsNotExist(err) {
+		t.Errorf("old folder still there: %v", err)
+	}
+	if file := read(t, s, r.Ticket.Path); !strings.Contains(file, "Tracked as ABC-0003, after [A](../ABC-0001/ABC-0001-ticket-a.md).") {
+		t.Errorf("ticket:\n%s", file)
+	}
+	if file := read(t, s, a.Path); !strings.Contains(file, "[B](../ABC-0003/ABC-0003-ticket-b.md)") {
+		t.Errorf("link not rewritten:\n%s", file)
+	}
+	if !slices.Equal(r.Mentions, []string{a.Path}) {
+		t.Errorf("mentions %v", r.Mentions)
+	}
+}
+
+func TestRenumberKeepsLinksToFilesLeftBehind(t *testing.T) {
+	s := setup(t)
+	a, _ := s.Create(NewTicket{Title: "A"})
+	writeFile(t, s, "docs/dev/backlog/ABC-0001/ABC-0001-ticket-other.md", "---\ntitle: Other\n---\n")
+	writeFile(t, s, "docs/dev/backlog/ABC-0001/ABC-0001-spec-other.md", "Spec for ABC-0001.\n\n[t](ABC-0001-ticket-a.md)\n\n[c](comments/ABC-0001-comment-x.md)\n\n[o](ABC-0001-ticket-other.md)\n")
+	writeFile(t, s, "docs/dev/backlog/ABC-0001/comments/ABC-0001-comment-x.md", "---\nauthor: ada\n---\n")
+
+	if _, err := s.Renumber(s.abs("docs/dev/backlog/ABC-0001/ABC-0001-ticket-other.md")); err != nil {
+		t.Fatal(err)
+	}
+	specPath := "docs/dev/backlog/ABC-0002/ABC-0002-spec-other.md"
+	spec := read(t, s, specPath)
+	if !strings.HasPrefix(spec, "Spec for ABC-0002.") {
+		t.Errorf("plain text not renumbered:\n%s", spec)
+	}
+	for _, link := range []string{"[t](../ABC-0001/ABC-0001-ticket-a.md)", "[c](../ABC-0001/comments/ABC-0001-comment-x.md)", "[o](ABC-0002-ticket-other.md)"} {
+		if !strings.Contains(spec, link) {
+			t.Errorf("want %s in:\n%s", link, spec)
+		}
+		target := link[strings.Index(link, "(")+1 : len(link)-1]
+		if _, err := os.Stat(filepath.Join(filepath.Dir(s.abs(specPath)), target)); err != nil {
+			t.Errorf("%s does not resolve: %v", link, err)
+		}
+	}
+	if _, err := os.Stat(s.abs(a.Path)); err != nil {
+		t.Errorf("the other ticket moved: %v", err)
+	}
+}
+
+func TestRenumberOneOfTwoTicketsInAFolder(t *testing.T) {
+	s := setup(t)
+	a, _ := s.Create(NewTicket{Title: "A"})
+	writeFile(t, s, "docs/dev/backlog/ABC-0001/ABC-0001-ticket-other.md", "---\ntitle: Other\n---\n")
+	writeFile(t, s, "docs/dev/backlog/ABC-0001/ABC-0001-spec-other.md", "# Spec for ABC-0001\n")
+	writeFile(t, s, "docs/dev/backlog/ABC-0001/comments/ABC-0001-comment-20261027-140200-ada.md", "---\nauthor: ada\n---\n")
+
+	_, err := s.Renumber(a.Code)
+	if f := fail.As(err); f.Kind != fail.Validation || f.Hint != "run diskette renumber docs/dev/backlog/ABC-0001/ABC-0001-ticket-other.md" {
+		t.Fatalf("shared code: %v (hint %q)", err, f.Hint)
+	}
+	r, err := s.Renumber(s.abs("docs/dev/backlog/ABC-0001/ABC-0001-ticket-other.md"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if r.Ticket.Code != "ABC-0002" || r.Ticket.Title != "Other" {
+		t.Fatalf("got %+v", r.Ticket)
+	}
+	if spec := read(t, s, "docs/dev/backlog/ABC-0002/ABC-0002-spec-other.md"); spec != "# Spec for ABC-0002\n" {
+		t.Errorf("spec %q", spec)
+	}
+	if _, err := os.Stat(s.abs(a.Path)); err != nil {
+		t.Errorf("the other ticket moved: %v", err)
+	}
+	if !slices.Equal(r.Left, []string{"docs/dev/backlog/ABC-0001/comments/ABC-0001-comment-20261027-140200-ada.md"}) {
+		t.Errorf("left %v", r.Left)
+	}
+}
+
+func TestDoctorRenumbersTheLaterDuplicate(t *testing.T) {
+	s := setup(t)
+	first, _ := s.Create(NewTicket{Title: "First"})
+	writeFile(t, s, "docs/dev/todo/ABC-0001/ABC-0001-ticket-later.md", "---\ntitle: Later\ncreated: 2026-10-28T09:00:00+08:00\n---\n")
+	writeFile(t, s, "docs/wiki/later.md", "[later](../dev/todo/ABC-0001/ABC-0001-ticket-later.md)\n")
+
+	found, err := s.Doctor(false)
+	if err != nil || len(found) != 1 || found[0].Kind != "duplicate" || found[0].Fixed {
+		t.Fatalf("found %+v %v", found, err)
+	}
+	fixed, err := s.Doctor(true)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(fixed) != 1 || !fixed[0].Fixed || fixed[0].Message != "renumbered docs/dev/todo/ABC-0001/ABC-0001-ticket-later.md to ABC-0002" {
+		t.Fatalf("fixed %+v", fixed)
+	}
+	if later, err := s.Get("ABC-0002"); err != nil || later.Title != "Later" || later.Column != "todo" {
+		t.Errorf("later %+v %v", later, err)
+	}
+	if kept, err := s.Get(first.Code); err != nil || kept.Title != "First" {
+		t.Errorf("first %+v %v", kept, err)
+	}
+	if wiki := read(t, s, "docs/wiki/later.md"); wiki != "[later](../dev/todo/ABC-0002/ABC-0002-ticket-later.md)\n" {
+		t.Errorf("wiki %q", wiki)
+	}
+}
+
+func TestDoctorFixLogsARenumberedTicketInTheActiveSprint(t *testing.T) {
+	s := setup(t)
+	one, err := s.NewSprint(SprintInput{Name: "One"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := s.Create(NewTicket{Title: "First", Sprint: one.Code}); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := s.StartSprint(one.Code); err != nil {
+		t.Fatal(err)
+	}
+	writeFile(t, s, "docs/dev/todo/ABC-0001/ABC-0001-ticket-later.md", "---\ntitle: Later\nsprint: SPRINT-0001\ncreated: 2026-10-28T09:00:00+08:00\n---\n")
+
+	if _, err := s.Doctor(true); err != nil {
+		t.Fatal(err)
+	}
+	files, err := filepath.Glob(s.abs("docs/dev/sprints/SPRINT-0001-*.md"))
+	if err != nil || len(files) != 1 {
+		t.Fatalf("sprint files %v %v", files, err)
+	}
+	log, err := os.ReadFile(files[0])
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !strings.Contains(string(log), "added:") || !strings.Contains(string(log), "ABC-0002") {
+		t.Errorf("sprint log lacks the renumbered ticket:\n%s", log)
+	}
+}
+
+func TestDoctorFixRenumbersAboveTheHighestCodeWhenTheSequenceIsLow(t *testing.T) {
+	s := setup(t)
+	if _, err := s.Create(NewTicket{Title: "First"}); err != nil {
+		t.Fatal(err)
+	}
+	writeFile(t, s, "docs/dev/todo/ABC-0001/ABC-0001-ticket-later.md", "---\ntitle: Later\ncreated: 2026-10-28T09:00:00+08:00\n---\n")
+	writeFile(t, s, "docs/dev/backlog/ABC-0005/ABC-0005-ticket-far.md", "---\ntitle: Far\n---\n")
+
+	fixed, err := s.Doctor(true)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var kinds []string
+	for _, p := range fixed {
+		kinds = append(kinds, p.Kind)
+	}
+	if !slices.Equal(kinds, []string{"sequence", "duplicate"}) || fixed[1].Message != "renumbered docs/dev/todo/ABC-0001/ABC-0001-ticket-later.md to ABC-0006" {
+		t.Fatalf("fixed %+v", fixed)
+	}
+	if later, err := s.Get("ABC-0006"); err != nil || later.Title != "Later" {
+		t.Errorf("later %+v %v", later, err)
+	}
+	if seq := read(t, s, ".diskette/sequence"); seq != "6\n" {
+		t.Errorf("sequence %q", seq)
+	}
+}
+
+func TestDoctorFixReportsABrokenSprintFileInsteadOfFailing(t *testing.T) {
+	s := setup(t)
+	s.Create(NewTicket{Title: "First"})
+	writeFile(t, s, "docs/dev/sprints/SPRINT-0001-broken.md", "no frontmatter\n")
+	var warned []string
+	s.Warn = func(m string) { warned = append(warned, m) }
+
+	found, err := s.Doctor(true)
+	if err != nil {
+		t.Fatalf("doctor --fix failed: %v", err)
+	}
+	parse := false
+	for _, p := range found {
+		parse = parse || p.Kind == "parse"
+	}
+	if !parse {
+		t.Errorf("found %+v, want a parse problem for the sprint file", found)
+	}
+	if len(warned) != 1 {
+		t.Errorf("warnings %q, want one about the sprint log", warned)
+	}
+}
+
+func TestALocalKindDocumentLivesInItsOwnFolder(t *testing.T) {
+	s := setup(t)
+	s.Create(NewTicket{Title: "Cache the config"})
+	d, created, err := s.Doc("ABC-0001", "progress")
+	if err != nil || !created || d.Path != "docs/dev/backlog/ABC-0001/progress/ABC-0001-progress-cache-the-config.md" {
+		t.Fatalf("doc %+v %v %v", d, created, err)
+	}
+	writeFile(t, s, "docs/dev/backlog/ABC-0001/progress/notes.md", "Scratch.\n")
+	if _, _, err := s.Doc("ABC-0001", "spec"); err != nil {
+		t.Fatal(err)
+	}
+	docs, err := s.Docs("ABC-0001")
+	if err != nil || len(docs) != 2 || docs[0].Kind != "progress" || docs[1].Kind != "spec" {
+		t.Fatalf("docs %+v %v", docs, err)
+	}
+	again, created, err := s.Doc("ABC-0001", "progress")
+	if err != nil || created || again.Path != d.Path {
+		t.Errorf("second doc %+v %v %v", again, created, err)
 	}
 }

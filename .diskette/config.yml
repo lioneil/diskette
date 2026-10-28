@@ -1,0 +1,24 @@
+project:
+  key: DEV
+  name: diskette
+root: docs/dev
+workflow:
+  columns:
+    - backlog
+    - todo
+    - in-progress
+    - review
+    - done
+    - archived
+  resolved:
+    - done
+    - archived
+  hidden:
+    - archived
+types:
+  - feature
+  - task
+  - bug
+  - epic
+local_kinds:
+  - progress

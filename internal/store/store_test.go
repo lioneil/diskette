@@ -2,12 +2,14 @@ package store
 
 import (
 	"os"
+	"os/exec"
 	"path/filepath"
 	"reflect"
 	"runtime"
 	"slices"
 	"strings"
 	"testing"
+	"time"
 
 	"go.yaml.in/yaml/v3"
 
@@ -348,5 +350,60 @@ func TestSprintCodeAndBody(t *testing.T) {
 	}
 	if goal := (&Sprint{Doc: NewDoc(SprintBody(""))}).Goal(); goal != "" {
 		t.Errorf("empty goal %q", goal)
+	}
+}
+
+func TestGitDatesFollowRenames(t *testing.T) {
+	dir := t.TempDir()
+	git := func(date string, args ...string) {
+		t.Helper()
+		cmd := exec.Command("git", args...)
+		cmd.Dir = dir
+		cmd.Env = append(os.Environ(), "GIT_AUTHOR_DATE="+date, "GIT_COMMITTER_DATE="+date)
+		if out, err := cmd.CombinedOutput(); err != nil {
+			t.Fatalf("git %v: %v\n%s", args, err, out)
+		}
+	}
+	git("", "init", "-q")
+	git("", "config", "user.email", "ada@example.com")
+	git("", "config", "user.name", "Ada Lovelace")
+	if err := os.WriteFile(filepath.Join(dir, "a.md"), []byte("a\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(dir, "c1.md"), []byte("c\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	git("2026-07-03T02:46:22+08:00", "add", "a.md", "c1.md")
+	git("2026-07-03T02:46:22+08:00", "commit", "-qm", "add")
+	git("2026-07-05T09:00:00+08:00", "mv", "a.md", "b.md")
+	git("2026-07-05T09:00:00+08:00", "commit", "-qm", "rename")
+
+	first, last, ok := GitDates(filepath.Join(dir, "b.md"))
+	if !ok || first.Format(time.RFC3339) != "2026-07-03T02:46:22+08:00" || last.Format(time.RFC3339) != "2026-07-05T09:00:00+08:00" {
+		t.Errorf("dates %v %v %v", first, last, ok)
+	}
+	if err := os.WriteFile(filepath.Join(dir, "new.md"), []byte("n\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if _, _, ok := GitDates(filepath.Join(dir, "new.md")); ok {
+		t.Error("an untracked file has git dates")
+	}
+	if _, _, ok := GitDates(filepath.Join(dir, "c[1].md")); ok {
+		t.Error("a file name with glob characters matched another file's history")
+	}
+}
+
+func TestSplitDocNameKeepsLegacyCodes(t *testing.T) {
+	for name, want := range map[string][3]string{
+		"ABC-0002-spec-fix-the-parser.md":          {"ABC-0002", "spec", "fix-the-parser"},
+		"ABC-20260703-024622a-plan-in-gui-crud.md": {"ABC-20260703-024622a", "plan", "in-gui-crud"},
+	} {
+		code, kind, subject, ok := SplitDocName(name)
+		if !ok || [3]string{code, kind, subject} != want {
+			t.Errorf("%s: %q %q %q %v", name, code, kind, subject, ok)
+		}
+	}
+	if _, _, _, ok := SplitDocName("README.md"); ok {
+		t.Error("README.md split")
 	}
 }

@@ -1,0 +1,218 @@
+package domain
+
+import (
+	"io/fs"
+	"os"
+	"path/filepath"
+	"regexp"
+	"slices"
+	"sort"
+	"strings"
+
+	"github.com/lioneil/diskette/internal/api"
+	"github.com/lioneil/diskette/internal/fail"
+	"github.com/lioneil/diskette/internal/mdlink"
+	"github.com/lioneil/diskette/internal/store"
+)
+
+// Renumbered is a ticket that took a new code. Left lists the files that stayed in its old folder, which it shared
+// with another ticket, and Mentions the files that still name the old code. Paths are relative to the project.
+type Renumbered struct {
+	Old      string
+	Ticket   api.Ticket
+	Left     []string
+	Mentions []string
+}
+
+// Renumber gives a ticket the next code from the sequence. ref is a code held by one ticket file, or the absolute path
+// of a ticket file, which tells apart two tickets that share a code.
+func (s *Service) Renumber(ref string) (Renumbered, error) {
+	var out Renumbered
+	err := s.mutate(func() error {
+		path, err := s.ticketFile(ref)
+		if err != nil {
+			return err
+		}
+		out, err = s.renumber(path)
+		return err
+	})
+	if err != nil {
+		return Renumbered{}, err
+	}
+	out.Ticket, err = s.Get(out.Ticket.Code)
+	return out, err
+}
+
+// ticketFile finds the one ticket file that ref names, by its absolute path or by its code.
+func (s *Service) ticketFile(ref string) (string, error) {
+	files, err := store.TicketFiles(s.cfg.TicketsDir(), s.cfg.Workflow.Columns)
+	if err != nil {
+		return "", err
+	}
+	var found []string
+	for _, f := range files {
+		if f == ref || filepath.Base(filepath.Dir(f)) == ref {
+			found = append(found, s.rel(f))
+		}
+	}
+	switch len(found) {
+	case 0:
+		return "", fail.New(fail.NotFound, "no ticket "+ref, "run diskette list --all to see every code")
+	case 1:
+		return s.abs(found[0]), nil
+	}
+	return "", fail.New(fail.Validation, ref+" is the code of "+strings.Join(found, " and "), "run diskette renumber "+found[len(found)-1])
+}
+
+// renumber gives the ticket file at path the next code. With the folder to itself, the folder and every file in it
+// named after the old code take the new code. Sharing it, the ticket file and the documents with its subject move to
+// a new folder and everything else stays. The old code is replaced in the moved Markdown files and links to the moved
+// files are rewritten. The caller holds the lock and has refreshed the index.
+func (s *Service) renumber(path string) (Renumbered, error) {
+	folder := filepath.Dir(path)
+	old := filepath.Base(folder)
+	out := Renumbered{Old: old}
+	tickets, err := store.TicketFiles(filepath.Dir(filepath.Dir(folder)), []string{filepath.Base(filepath.Dir(folder))})
+	if err != nil {
+		return out, err
+	}
+	shared := 0
+	for _, t := range tickets {
+		if filepath.Dir(t) == folder {
+			shared++
+		}
+	}
+	code, err := s.freeCode()
+	if err != nil {
+		return out, err
+	}
+	out.Ticket.Code = code
+	target := filepath.Join(filepath.Dir(folder), code)
+	moves := mdlink.Moves{}
+	if shared == 1 {
+		if err := store.Rename(folder, target); err != nil {
+			return out, err
+		}
+		moves[folder] = target
+		err = filepath.WalkDir(target, func(p string, d fs.DirEntry, err error) error {
+			if err != nil || d.IsDir() || !strings.HasPrefix(d.Name(), old+"-") {
+				return err
+			}
+			renamed := filepath.Join(filepath.Dir(p), code+strings.TrimPrefix(d.Name(), old))
+			rel, _ := filepath.Rel(target, p)
+			moves[filepath.Join(folder, rel)] = renamed
+			return store.Rename(p, renamed)
+		})
+	} else {
+		err = s.split(path, target, moves, &out)
+	}
+	if err != nil {
+		return out, err
+	}
+	if err := replaceCode(target, old, code); err != nil {
+		return out, err
+	}
+	s.rewriteLinks(moves)
+	out.Mentions, err = s.mentions(old, target, folder)
+	return out, err
+}
+
+// freeCode mints codes until one has no folder in any column, since a folder the index does not know, such as one
+// holding no ticket file, would otherwise be reused.
+func (s *Service) freeCode() (string, error) {
+	folders, err := store.TicketFolders(s.cfg.TicketsDir(), s.cfg.Workflow.Columns)
+	if err != nil {
+		return "", err
+	}
+	for {
+		code, err := s.mint()
+		if err != nil {
+			return "", err
+		}
+		if !slices.ContainsFunc(folders, func(f string) bool { return filepath.Base(f) == code }) {
+			return code, nil
+		}
+	}
+}
+
+// split moves the ticket file at path and the documents with its subject from their shared folder to target, and
+// lists in out.Left every other file of the folder but the other ticket files.
+func (s *Service) split(path, target string, moves mdlink.Moves, out *Renumbered) error {
+	folder, old, code := filepath.Dir(path), out.Old, out.Ticket.Code
+	subject := strings.TrimSuffix(strings.TrimPrefix(filepath.Base(path), old+"-ticket-"), ".md")
+	if err := os.MkdirAll(target, 0o755); err != nil {
+		return err
+	}
+	return filepath.WalkDir(folder, func(p string, d fs.DirEntry, err error) error {
+		if err != nil || d.IsDir() {
+			return err
+		}
+		kind, ok := store.DocKind(old, d.Name())
+		if filepath.Dir(p) != folder || !ok || kind == "comment" || d.Name() != store.DocFileName(old, kind, subject) {
+			if kind != "ticket" {
+				out.Left = append(out.Left, s.rel(p))
+			}
+			return nil
+		}
+		moved := filepath.Join(target, store.DocFileName(code, kind, subject))
+		moves[p] = moved
+		return store.Rename(p, moved)
+	})
+}
+
+// replaceCode replaces the old code with the new one in every Markdown file under dir, except inside link targets,
+// which the link rewrite maps through the moves.
+func replaceCode(dir, old, code string) error {
+	pattern := regexp.MustCompile(`\b` + regexp.QuoteMeta(old) + `\b`)
+	return filepath.WalkDir(dir, func(p string, d fs.DirEntry, err error) error {
+		if err != nil || d.IsDir() || !strings.HasSuffix(d.Name(), ".md") {
+			return err
+		}
+		data, err := os.ReadFile(p)
+		if err != nil {
+			return err
+		}
+		text := string(data)
+		var out strings.Builder
+		last := 0
+		for _, l := range mdlink.Find(text) {
+			out.WriteString(pattern.ReplaceAllString(text[last:l.Start], code))
+			out.WriteString(text[l.Start:l.End])
+			last = l.End
+		}
+		out.WriteString(pattern.ReplaceAllString(text[last:], code))
+		if out.String() == text {
+			return nil
+		}
+		_, err = store.Write(p, []byte(out.String()), store.HashBytes(data))
+		return err
+	})
+}
+
+// mentions lists the Markdown files under the link roots that still name code, outside the folders skipped.
+func (s *Service) mentions(code string, skip ...string) ([]string, error) {
+	files, err := mdlink.Files(s.cfg.LinkRoots()...)
+	if err != nil {
+		return nil, err
+	}
+	pattern := regexp.MustCompile(`\b` + regexp.QuoteMeta(code) + `\b`)
+	var out []string
+	for _, f := range files {
+		inside := false
+		for _, dir := range skip {
+			inside = inside || strings.HasPrefix(f, dir+string(filepath.Separator))
+		}
+		if inside {
+			continue
+		}
+		data, err := os.ReadFile(f)
+		if err != nil {
+			return nil, err
+		}
+		if pattern.Match(data) {
+			out = append(out, s.rel(f))
+		}
+	}
+	sort.Strings(out)
+	return out, nil
+}

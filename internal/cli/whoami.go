@@ -12,7 +12,7 @@ func (a *app) whoamiCmd() *cobra.Command {
 	return &cobra.Command{
 		Use:   "whoami [HANDLE]",
 		Short: "Print the team handle this clone acts as, or set it",
-		Long:  "Without HANDLE, prints the handle set for this clone, else the team member whose email is git's user.email. With HANDLE, sets it in .diskette/local.yml, which git ignores.",
+		Long:  "Without HANDLE, prints the handle set for this clone, else the team member whose email is git's user.email, else the one whose name is git's user.name. With HANDLE, sets it in .diskette/local.yml, which git ignores.",
 		Args:  maxArgs(1, "whoami [HANDLE]"),
 		RunE: func(_ *cobra.Command, argv []string) error {
 			s, err := a.service()

@@ -8,7 +8,7 @@ import (
 	"github.com/lioneil/diskette/internal/fail"
 )
 
-// Team lists the team in config.yml order.
+// Team lists the team in team.yml order.
 func (s *Service) Team() []api.Member {
 	out := make([]api.Member, len(s.cfg.Team))
 	for i, m := range s.cfg.Team {
@@ -26,7 +26,8 @@ func (s *Service) AddMember(m api.Member) (api.Member, error) {
 	return m, err
 }
 
-// Me is the member this clone acts as: the handle in local.yml, else the member whose email is git's user.email.
+// Me is the member this clone acts as: the handle in local.yml, else the member whose email is git's user.email,
+// else the member whose name is git's user.name.
 func (s *Service) Me() (api.Me, error) {
 	l, err := s.cfg.ReadLocal()
 	if err != nil {
@@ -45,7 +46,18 @@ func (s *Service) Me() (api.Me, error) {
 			}
 		}
 	}
-	return api.Me{}, fail.New(fail.Validation, "no handle for this clone", "run diskette whoami HANDLE")
+	if name := s.GitName(); name != "" {
+		for _, m := range s.cfg.Team {
+			if strings.EqualFold(m.Name, name) {
+				return api.Me{Member: api.Member(m), Source: "git"}, nil
+			}
+		}
+	}
+	hint := "run diskette whoami HANDLE"
+	if len(s.cfg.Team) == 0 {
+		hint = "run diskette team add HANDLE"
+	}
+	return api.Me{}, fail.New(fail.Validation, "no handle for this clone", hint)
 }
 
 // SetMe records in local.yml that this clone acts as handle.

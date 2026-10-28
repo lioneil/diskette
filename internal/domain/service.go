@@ -3,6 +3,7 @@
 package domain
 
 import (
+	"fmt"
 	"path/filepath"
 	"time"
 
@@ -11,6 +12,7 @@ import (
 	"github.com/lioneil/diskette/internal/fail"
 	"github.com/lioneil/diskette/internal/index"
 	"github.com/lioneil/diskette/internal/lock"
+	"github.com/lioneil/diskette/internal/mdlink"
 	"github.com/lioneil/diskette/internal/store"
 )
 
@@ -21,6 +23,10 @@ type Service struct {
 	Now func() time.Time
 	// GitEmail returns git's user.email, used to find me when local.yml names no handle.
 	GitEmail func() string
+	// GitName returns git's user.name, used to find me when no member's email matches.
+	GitName func() string
+	// Warn reports something that went wrong after a change was made, such as a link left unrewritten.
+	Warn func(message string)
 }
 
 func Open(cfg *config.Config) (*Service, error) {
@@ -28,7 +34,7 @@ func Open(cfg *config.Config) (*Service, error) {
 	if err != nil {
 		return nil, err
 	}
-	return &Service{cfg: cfg, ix: ix, Now: time.Now, GitEmail: func() string { return config.GitEmail(cfg.Dir) }}, nil
+	return &Service{cfg: cfg, ix: ix, Now: time.Now, GitEmail: func() string { return config.GitEmail(cfg.Dir) }, GitName: func() string { return config.GitName(cfg.Dir) }, Warn: func(string) {}}, nil
 }
 
 func (s *Service) Close() error                             { return s.ix.Close() }
@@ -92,4 +98,29 @@ func (s *Service) rel(path string) string {
 		return path
 	}
 	return filepath.ToSlash(r)
+}
+
+// rewriteLinks rewrites, for moves that have already happened, the links of the files under the link roots that link
+// into a moved path and of the moved files themselves. A file it cannot rewrite is reported through Warn and left as
+// it is.
+func (s *Service) rewriteLinks(moves mdlink.Moves) {
+	files, err := mdlink.Files(s.cfg.LinkRoots()...)
+	if err != nil {
+		s.Warn("links were not rewritten: " + err.Error())
+		return
+	}
+	sources, err := mdlink.Sources(files, moves.From())
+	if err != nil {
+		s.Warn("links were not rewritten: " + err.Error())
+		return
+	}
+	moved, err := mdlink.Files(moves.To()...)
+	if err != nil {
+		s.Warn("links were not rewritten: " + err.Error())
+		return
+	}
+	_, failed := mdlink.RewriteFiles(append(sources, moved...), moves, nil)
+	for _, f := range failed {
+		s.Warn(fmt.Sprintf("links in %s were not rewritten: %v", s.rel(f.Path), f.Err))
+	}
 }

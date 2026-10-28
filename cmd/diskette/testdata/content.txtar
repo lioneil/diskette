@@ -1,4 +1,4 @@
-# whoami falls back to the git email, and init keeps local files out of git
+# whoami falls back to the git name, and init keeps local files out of git
 exec git init -q
 exec git config user.email ada@example.com
 exec git config user.name 'Ada Lovelace'
@@ -9,15 +9,16 @@ diskette whoami --json
 stdout '"handle":"ada"'
 stdout '"source":"git"'
 grep '^local.yml$' .diskette/.gitignore
-grep '^/docs/dev/\*\*/ABC-\[0-9\]\[0-9\]\[0-9\]\[0-9\]-progress-\*\.md$' .gitignore
+grep '^/docs/dev/\*\*/progress/\*$' .gitignore
+! grep 'progress-\*\.md' .gitignore
 
 # team add appends a member and team list prints the team
 diskette team add claude --name Claude --agent
 stdout '^added claude \(Claude\)$'
-grep 'kind: agent' .diskette/config.yml
+grep 'kind: agent' .diskette/team.yml
 diskette team list
 stdout '^HANDLE +NAME +EMAIL +KIND$'
-stdout '^ada +Ada Lovelace +ada@example.com *$'
+stdout '^ada +Ada Lovelace *$'
 stdout '^claude +Claude +agent$'
 diskette team list --json
 stdout '"handle":"claude","name":"Claude","kind":"agent"'
@@ -77,9 +78,13 @@ stderr 'ABC-0001 does not block ABC-0002'
 ! diskette link ABC-0001 block ABC-0002
 stderr 'did you mean blocks\?'
 
-# a local kind stays out of git
+# a local kind stays out of git, in its own folder beside other working files
 diskette doc ABC-0001 progress
-exec git check-ignore -q docs/dev/backlog/ABC-0001/ABC-0001-progress-cache-the-config.md
+stdout 'docs/dev/backlog/ABC-0001/progress/ABC-0001-progress-cache-the-config.md'
+exec git check-ignore -q docs/dev/backlog/ABC-0001/progress/ABC-0001-progress-cache-the-config.md
+exec git check-ignore -q docs/dev/backlog/ABC-0001/progress/notes.md
+diskette show ABC-0001
+stdout '^progress +docs/dev/backlog/ABC-0001/progress/ABC-0001-progress-cache-the-config\.md$'
 diskette new 'Show a progress bar'
 ! exec git check-ignore -q docs/dev/backlog/ABC-0003/ABC-0003-ticket-show-a-progress-bar.md
 
@@ -90,6 +95,17 @@ diskette whoami --json
 stdout '"source":"set"'
 diskette new 'Agent ticket'
 grep '^reporter: claude$' docs/dev/backlog/ABC-0004/ABC-0004-ticket-agent-ticket.md
+
+# without a team file tickets still list, and a handle is refused with the way to add one
+rm .diskette/team.yml
+rm .diskette/local.yml
+diskette list
+stdout 'ABC-0004'
+! diskette new 'Needs a person' --assignee ada
+stderr 'ada is not on the team'
+stderr 'run diskette team add HANDLE'
+! diskette whoami
+stderr 'no handle for this clone'
 
 -- seed.md --
 ---

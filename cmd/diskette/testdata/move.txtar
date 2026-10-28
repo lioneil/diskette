@@ -38,7 +38,31 @@ stdout 'deleted ABC-0002'
 ! diskette delete ABC-0001 --hard --json
 stdout '"code":"validation"'
 
+# moving keeps relative links into and out of the ticket's folder working
+diskette new 'Linked'
+cp linked.md docs/dev/backlog/ABC-0004/ABC-0004-ticket-linked.md
+cp first.md docs/dev/backlog/ABC-0001/ABC-0001-ticket-first.md
+diskette move ABC-0004 review
+grep '\(\.\./\.\./backlog/ABC-0001/ABC-0001-ticket-first\.md#top\)' docs/dev/review/ABC-0004/ABC-0004-ticket-linked.md
+grep '\(\.\./\.\./review/ABC-0004/ABC-0004-ticket-linked\.md\)' docs/dev/backlog/ABC-0001/ABC-0001-ticket-first.md
+
 -- no.txt --
 n
 -- yes.txt --
 y
+-- linked.md --
+---
+title: Linked
+type: feature
+priority: Medium
+---
+
+Follows [First](../ABC-0001/ABC-0001-ticket-first.md#top).
+-- first.md --
+---
+title: First
+type: feature
+priority: Medium
+---
+
+Leads to [Linked](../ABC-0004/ABC-0004-ticket-linked.md).

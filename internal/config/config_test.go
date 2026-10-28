@@ -22,14 +22,14 @@ func TestInitWritesTheProject(t *testing.T) {
 		}
 	}
 	git("init", "-q")
-	git("config", "user.email", "Ada.Lovelace@example.com")
+	git("config", "user.email", "ada@example.com")
 	git("config", "user.name", "Ada Lovelace")
 
 	cfg, err := Init(dir, "ABC", "")
 	if err != nil {
 		t.Fatal(err)
 	}
-	for path, want := range map[string]string{".diskette/.gitignore": "local.yml\n", ".gitignore": "/docs/dev/**/ABC-[0-9][0-9][0-9][0-9]-progress-*.md\n/docs/dev/**/ABC-[0-9][0-9][0-9][0-9][0-9]-progress-*.md\n/docs/dev/**/ABC-[0-9][0-9][0-9][0-9][0-9][0-9]-progress-*.md\n"} {
+	for path, want := range map[string]string{".diskette/.gitignore": "local.yml\n", ".gitignore": "/docs/dev/**/progress/*\n"} {
 		data, err := os.ReadFile(filepath.Join(dir, path))
 		if err != nil || !strings.Contains(string(data), want) {
 			t.Errorf("%s: %q %v", path, data, err)
@@ -43,15 +43,22 @@ func TestInitWritesTheProject(t *testing.T) {
 	if cfg.Project.Name != filepath.Base(dir) {
 		t.Errorf("name %q", cfg.Project.Name)
 	}
-	if len(cfg.Team) != 1 || cfg.Team[0].Handle != "ada-lovelace" || cfg.Team[0].Name != "Ada Lovelace" {
+	if len(cfg.Team) != 1 || cfg.Team[0] != (Member{Handle: "ada", Name: "Ada Lovelace"}) {
 		t.Errorf("team %+v", cfg.Team)
 	}
 	data, err := os.ReadFile(filepath.Join(dir, File))
 	if err != nil {
 		t.Fatal(err)
 	}
-	if !strings.Contains(string(data), "\nteam:\n") {
-		t.Errorf("config.yml has no team key:\n%s", data)
+	if strings.Contains(string(data), "team") {
+		t.Errorf("config.yml has a team key:\n%s", data)
+	}
+	team, err := os.ReadFile(filepath.Join(dir, TeamFile))
+	if err != nil || string(team) != "- handle: ada\n  name: Ada Lovelace\n" {
+		t.Errorf("team.yml %q %v", team, err)
+	}
+	if loaded, err := Load(dir); err != nil || len(loaded.Team) != 1 || loaded.Team[0].Handle != "ada" {
+		t.Errorf("loaded %+v %v", loaded, err)
 	}
 
 	sub := filepath.Join(dir, "docs", "dev")
@@ -137,7 +144,7 @@ func TestIgnoreKindAppendsTheLineOnce(t *testing.T) {
 		}
 	}
 	data, _ := os.ReadFile(path)
-	if string(data) != "/dist\n/docs/dev/**/ABC-[0-9][0-9][0-9][0-9]-progress-*.md\n/docs/dev/**/ABC-[0-9][0-9][0-9][0-9][0-9]-progress-*.md\n/docs/dev/**/ABC-[0-9][0-9][0-9][0-9][0-9][0-9]-progress-*.md\n" {
+	if string(data) != "/dist\n/docs/dev/**/progress/*\n" {
 		t.Errorf("got %q", data)
 	}
 }
@@ -147,8 +154,12 @@ func TestAddMemberKeepsCommentsAndStyle(t *testing.T) {
 	if err := os.MkdirAll(filepath.Join(dir, ".diskette"), 0o755); err != nil {
 		t.Fatal(err)
 	}
-	original := "project: {key: ABC, name: demo}\nroot: docs/dev\nworkflow:\n  columns: [backlog, archived] # the lanes\ntypes: [task]\nteam:\n  - {handle: ada, name: Ada Lovelace}\n"
+	original := "project: {key: ABC, name: demo}\nroot: docs/dev\nworkflow:\n  columns: [backlog, archived] # the lanes\ntypes: [task]\n"
 	if err := os.WriteFile(filepath.Join(dir, File), []byte(original), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	team := "# the people\n- {handle: ada, name: Ada Lovelace}\n"
+	if err := os.WriteFile(filepath.Join(dir, TeamFile), []byte(team), 0o644); err != nil {
 		t.Fatal(err)
 	}
 	cfg, err := Load(dir)
@@ -158,8 +169,8 @@ func TestAddMemberKeepsCommentsAndStyle(t *testing.T) {
 	if err := cfg.AddMember(Member{Handle: "claude", Name: "Claude", Kind: "agent"}); err != nil {
 		t.Fatal(err)
 	}
-	data, _ := os.ReadFile(filepath.Join(dir, File))
-	for _, want := range []string{"# the lanes", "  - {handle: ada, name: Ada Lovelace}\n", "  - {handle: claude, name: Claude, kind: agent}\n"} {
+	data, _ := os.ReadFile(filepath.Join(dir, TeamFile))
+	for _, want := range []string{"# the people", "- {handle: ada, name: Ada Lovelace}\n", "- {handle: claude, name: Claude, kind: agent}\n"} {
 		if !strings.Contains(string(data), want) {
 			t.Errorf("missing %q in:\n%s", want, data)
 		}
@@ -182,7 +193,7 @@ func TestIgnoreKindWithTheProjectFolderAsRoot(t *testing.T) {
 		t.Fatal(err)
 	}
 	data, _ := os.ReadFile(filepath.Join(cfg.Dir, ".gitignore"))
-	if !strings.HasPrefix(string(data), "/**/ABC-[0-9][0-9][0-9][0-9]-progress-*.md\n") {
+	if !strings.HasPrefix(string(data), "/**/progress/*\n") {
 		t.Errorf("got %q", data)
 	}
 }
@@ -192,8 +203,11 @@ func TestAddMemberChecksTheFileNotTheLoadedTeam(t *testing.T) {
 	if err := os.MkdirAll(filepath.Join(dir, ".diskette"), 0o755); err != nil {
 		t.Fatal(err)
 	}
-	original := "project: {key: ABC, name: demo}\nroot: docs/dev\nworkflow:\n  columns: [backlog, archived]\ntypes: [task]\nteam:\n  - {handle: ada, name: Ada Lovelace}\n"
+	original := "project: {key: ABC, name: demo}\nroot: docs/dev\nworkflow:\n  columns: [backlog, archived]\ntypes: [task]\n"
 	if err := os.WriteFile(filepath.Join(dir, File), []byte(original), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(dir, TeamFile), []byte("- {handle: ada, name: Ada Lovelace}\n"), 0o644); err != nil {
 		t.Fatal(err)
 	}
 	first, err := Load(dir)
@@ -211,6 +225,107 @@ func TestAddMemberChecksTheFileNotTheLoadedTeam(t *testing.T) {
 		t.Errorf("second add: %v", err)
 	}
 	if reloaded, err := Load(dir); err != nil || !slices.Equal(reloaded.Handles(), []string{"ada", "bob"}) {
+		t.Errorf("reloaded %v %v", reloaded, err)
+	}
+}
+
+func TestInitAtPutsTheTicketsUnderTheRoot(t *testing.T) {
+	cfg, err := InitAt(t.TempDir(), "ABC", "", "notes/dev")
+	if err != nil {
+		t.Fatal(err)
+	}
+	loaded, err := Load(cfg.Dir)
+	if err != nil || loaded.Root != "notes/dev" {
+		t.Fatalf("loaded %+v %v", loaded, err)
+	}
+	if _, err := os.Stat(filepath.Join(cfg.Dir, "notes", "dev", "backlog", ".gitkeep")); err != nil {
+		t.Error(err)
+	}
+}
+
+func TestInitAtRefusesARootOutsideTheProjectBeforeWriting(t *testing.T) {
+	dir := filepath.Join(t.TempDir(), "project")
+	if err := os.Mkdir(dir, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	_, err := InitAt(dir, "ABC", "", "../outside")
+	var e *fail.Error
+	if !errors.As(err, &e) || e.Kind != fail.Validation {
+		t.Fatalf("err = %v, want a validation error", err)
+	}
+	for _, p := range []string{filepath.Join(dir, ".diskette"), filepath.Join(dir, "..", "outside")} {
+		if _, err := os.Stat(p); !os.IsNotExist(err) {
+			t.Errorf("%s exists after a refused init", p)
+		}
+	}
+}
+
+const minimalConfig = "project: {key: ABC, name: demo}\nroot: docs/dev\nworkflow:\n  columns: [backlog, archived]\ntypes: [task]\n"
+
+func writeProject(t *testing.T, configYML, teamYML string) string {
+	t.Helper()
+	dir := t.TempDir()
+	if err := os.MkdirAll(filepath.Join(dir, ".diskette"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(dir, File), []byte(configYML), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if teamYML != "" {
+		if err := os.WriteFile(filepath.Join(dir, TeamFile), []byte(teamYML), 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+	return dir
+}
+
+func TestLoadWithoutATeamFileHasAnEmptyTeam(t *testing.T) {
+	cfg, err := Load(writeProject(t, minimalConfig, ""))
+	if err != nil || len(cfg.Team) != 0 {
+		t.Fatalf("got %+v %v", cfg, err)
+	}
+}
+
+func TestLoadRefusesATeamInConfig(t *testing.T) {
+	_, err := Load(writeProject(t, minimalConfig+"team:\n  - {handle: ada, name: Ada}\n", ""))
+	if f := fail.As(err); f.Kind != fail.Validation || !strings.Contains(f.Message, "team.yml") || !strings.Contains(f.Hint, "team.yml") {
+		t.Errorf("got %v", err)
+	}
+}
+
+func TestLoadRefusesATeamFileThatIsNotAList(t *testing.T) {
+	_, err := Load(writeProject(t, minimalConfig, "handle: ada\n"))
+	if f := fail.As(err); f.Kind != fail.Validation || !strings.Contains(f.Message, "team.yml") {
+		t.Errorf("got %v", err)
+	}
+}
+
+func TestLoadRefusesABadOrRepeatedHandleInTheTeamFile(t *testing.T) {
+	for _, team := range []string{"- {handle: Ada, name: Ada}\n", "- {handle: ada, name: Ada}\n- {handle: ada, name: Ada}\n"} {
+		_, err := Load(writeProject(t, minimalConfig, team))
+		if f := fail.As(err); f.Kind != fail.Validation || !strings.HasPrefix(f.Message, "team.yml:") {
+			t.Errorf("%q: got %v", team, err)
+		}
+	}
+}
+
+func TestAddMemberCreatesTheTeamFile(t *testing.T) {
+	dir := writeProject(t, minimalConfig, "")
+	cfg, err := Load(dir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := cfg.AddMember(Member{Handle: "ada", Name: "Ada Lovelace", Email: "ada@example.com"}); err != nil {
+		t.Fatal(err)
+	}
+	data, err := os.ReadFile(filepath.Join(dir, TeamFile))
+	if err != nil || string(data) != "- handle: ada\n  name: Ada Lovelace\n  email: ada@example.com\n" {
+		t.Errorf("team.yml %q %v", data, err)
+	}
+	if config, _ := os.ReadFile(filepath.Join(dir, File)); string(config) != minimalConfig {
+		t.Errorf("config.yml changed: %q", config)
+	}
+	if reloaded, err := Load(dir); err != nil || !slices.Equal(reloaded.Handles(), []string{"ada"}) {
 		t.Errorf("reloaded %v %v", reloaded, err)
 	}
 }

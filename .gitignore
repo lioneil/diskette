@@ -8,3 +8,6 @@ Thumbs.db
 /.cursor/
 /.codex
 /dist
+/build
+/releases
+/docs/dev/**/progress/*
