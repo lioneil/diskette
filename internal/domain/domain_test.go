@@ -576,3 +576,98 @@ func TestShowCollectsLinksDocsAndComments(t *testing.T) {
 		t.Errorf("b %+v %v", db, err)
 	}
 }
+
+func TestSprintsAreNumberedAndOnlyOneIsActive(t *testing.T) {
+	s := setup(t)
+	three := 3
+	a, err := s.Create(NewTicket{Title: "A", Points: &three})
+	if err != nil {
+		t.Fatal(err)
+	}
+	one, err := s.NewSprint(SprintInput{Name: "Checkout polish", Goal: "Ship checkout."})
+	if err != nil || one.Code != "SPRINT-0001" || one.State != "planned" || one.Goal != "Ship checkout." || one.Path != "docs/dev/sprints/SPRINT-0001-checkout-polish.md" {
+		t.Fatalf("one %+v %v", one, err)
+	}
+	two, err := s.NewSprint(SprintInput{Name: "Next", Start: "2026-11-16"})
+	if err != nil || two.Code != "SPRINT-0002" || two.Start != "2026-11-16" {
+		t.Fatalf("two %+v %v", two, err)
+	}
+	if _, err := s.NewSprint(SprintInput{Name: "Bad", Start: "2026-11-16", End: "2026-11-01"}); err == nil || fail.As(err).Message != "end 2026-11-01 is before start 2026-11-16" {
+		t.Errorf("bad dates: %v", err)
+	}
+	if _, err := s.SprintCode("current"); err == nil || fail.As(err).Message != "no active sprint" {
+		t.Errorf("no current: %v", err)
+	}
+	if _, err := s.Create(NewTicket{Title: "B", Sprint: one.Code}); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := s.Update(a.Code, Edit{Sprint: &one.Code}); err != nil {
+		t.Fatal(err)
+	}
+	started, err := s.StartSprint(one.Code)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if started.State != "active" || started.Start != "2026-10-27" || started.End != "2026-11-09" || started.ScopePoints != 3 || len(started.Committed) != 2 || started.Committed[0].Code != a.Code || *started.Committed[0].Points != 3 {
+		t.Errorf("started %+v", started)
+	}
+	if _, err := s.StartSprint(two.Code); err == nil || fail.As(err).Message != "SPRINT-0001 is active" {
+		t.Errorf("second start: %v", err)
+	}
+	if code, err := s.SprintCode("current"); err != nil || code != one.Code {
+		t.Errorf("current %q %v", code, err)
+	}
+	if _, err := s.SprintCode("SPRINT-0010"); err == nil || fail.As(err).Kind != fail.NotFound || fail.As(err).Hint != "did you mean SPRINT-0001?" {
+		t.Errorf("unknown: %v", err)
+	}
+	all, err := s.Sprints()
+	if err != nil || len(all) != 2 || all[1].Code != two.Code {
+		t.Errorf("sprints %+v %v", all, err)
+	}
+	shown, err := s.Sprint("current")
+	if err != nil || len(shown.Tickets) != 2 || !strings.Contains(shown.Body, "Ship checkout.") {
+		t.Errorf("show %+v %v", shown, err)
+	}
+}
+
+func TestAddAndRemoveSetTheSprintField(t *testing.T) {
+	s := setup(t)
+	one, err := s.NewSprint(SprintInput{Name: "One"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	a, err := s.Create(NewTicket{Title: "A", Sprint: one.Code})
+	if err != nil || a.Sprint != one.Code {
+		t.Fatalf("create %+v %v", a, err)
+	}
+	if _, err := s.Create(NewTicket{Title: "X", Sprint: "SPRINT-0010"}); err == nil || fail.As(err).Hint != "did you mean SPRINT-0001?" {
+		t.Errorf("unknown sprint: %v", err)
+	}
+	if _, err := s.Create(NewTicket{Title: "X", Sprint: "current"}); err == nil || fail.As(err).Message != "no active sprint" {
+		t.Errorf("no current: %v", err)
+	}
+	b, err := s.Create(NewTicket{Title: "B"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := s.AddToSprint(one.Code, []string{b.Code, "ABC-0099"}); err == nil || fail.As(err).Kind != fail.NotFound {
+		t.Errorf("unknown ticket: %v", err)
+	}
+	if got, _ := s.Get(b.Code); got.Sprint != "" {
+		t.Errorf("a refused add wrote %s", b.Code)
+	}
+	if _, err := s.AddToSprint(one.Code, []string{b.Code, b.Code}); err != nil {
+		t.Fatal(err)
+	}
+	if got, _ := s.Get(b.Code); got.Sprint != one.Code {
+		t.Errorf("added %+v", got)
+	}
+	empty := ""
+	if got, err := s.Update(b.Code, Edit{Sprint: &empty}); err != nil || got.Sprint != "" {
+		t.Errorf("edit clears %+v %v", got, err)
+	}
+	removed, err := s.RemoveFromSprint([]string{a.Code})
+	if err != nil || len(removed) != 1 || removed[0].Sprint != "" {
+		t.Errorf("removed %+v %v", removed, err)
+	}
+}

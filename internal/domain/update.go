@@ -8,11 +8,11 @@ import (
 	"github.com/lioneil/diskette/internal/store"
 )
 
-// Edit names the fields to change. A nil field is left as it is; an empty Assignee, Due or Parent clears the field.
+// Edit names the fields to change. A nil field is left as it is; an empty Assignee, Due, Parent or Sprint clears the field.
 type Edit struct {
-	Title, Type, Priority, Assignee, Due, Parent, Body *string
-	Points                                             *int
-	Labels                                             *[]string
+	Title, Type, Priority, Assignee, Due, Parent, Sprint, Body *string
+	Points                                                     *int
+	Labels                                                     *[]string
 	// ExpectedHash, when set, must match the ticket file's current hash or the edit is refused as a conflict.
 	ExpectedHash string
 }
@@ -53,6 +53,18 @@ func (s *Service) Update(code string, e Edit) (api.Ticket, error) {
 		if err := first(checks...); err != nil {
 			return err
 		}
+		if e.Sprint != nil && *e.Sprint != "" {
+			joined, err := s.joinable(*e.Sprint)
+			if err != nil {
+				return err
+			}
+			e.Sprint = &joined
+		}
+		if e.Sprint != nil && *e.Sprint != d.Get("sprint") {
+			if err := s.leavable(code, d.Get("sprint")); err != nil {
+				return err
+			}
+		}
 
 		set := func(key string, value *string) {
 			if value != nil {
@@ -64,6 +76,7 @@ func (s *Service) Update(code string, e Edit) (api.Ticket, error) {
 		set("priority", e.Priority)
 		set("assignee", e.Assignee)
 		set("parent", e.Parent)
+		set("sprint", e.Sprint)
 		if e.Due != nil {
 			d.SetTime("due", *e.Due)
 		}
