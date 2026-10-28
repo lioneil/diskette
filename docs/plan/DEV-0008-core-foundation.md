@@ -3183,7 +3183,7 @@ func (a *app) editCmd() *cobra.Command {
 - Produces: `(*Service).Move(code, column string, pos *int) (api.Ticket, error)`, `(*Service).Archive(code string) (api.Ticket, error)`, `(*Service).Remove(code string) error`.
 - Produces: `diskette move CODE COLUMN [--index N]`, `diskette delete CODE [--hard] [--yes]`.
 
-- [ ] **Step 1: Write the failing tests.** Append to `internal/domain/domain_test.go` (add `"slices"` to its imports and `"github.com/lioneil/diskette/internal/index"`):
+- [x] **Step 1: Write the failing tests.** Append to `internal/domain/domain_test.go` (add `"slices"` to its imports and `"github.com/lioneil/diskette/internal/index"`):
 
 ```go
 func TestMoveStampsResolvedAndReordersTheLane(t *testing.T) {
@@ -3292,8 +3292,8 @@ n
 y
 ```
 
-- [ ] **Step 2: Run them, watch them fail:** `go test ./internal/domain/ ./cmd/diskette/` FAILS: domain with `s.Move undefined`, the script with `unknown command "move"`.
-- [ ] **Step 3: Write `internal/domain/move.go`**
+- [x] **Step 2: Run them, watch them fail:** `go test ./internal/domain/ ./cmd/diskette/` FAILS: domain with `s.Move undefined`, the script with `unknown command "move"`.
+- [x] **Step 3: Write `internal/domain/move.go`**
 
 ```go
 package domain
@@ -3418,7 +3418,7 @@ func (s *Service) Remove(code string) error {
 }
 ```
 
-- [ ] **Step 4: Write `internal/cli/move.go`**
+- [x] **Step 4: Write `internal/cli/move.go`**
 
 ```go
 package cli
@@ -3461,7 +3461,7 @@ func (a *app) moveCmd() *cobra.Command {
 }
 ```
 
-- [ ] **Step 5: Write `internal/cli/delete.go`** and add `a.moveCmd(), a.deleteCmd()` to `root.AddCommand` in `internal/cli/root.go`.
+- [x] **Step 5: Write `internal/cli/delete.go`** and add `a.moveCmd(), a.deleteCmd()` to `root.AddCommand` in `internal/cli/root.go`.
 
 ```go
 package cli
@@ -3530,8 +3530,8 @@ func (a *app) deleteCmd() *cobra.Command {
 }
 ```
 
-- [ ] **Step 6: Run them, watch them pass:** `go test ./internal/domain/ ./cmd/diskette/` PASSES.
-- [ ] **Step 7: Commit:** `gofmt -l . && go vet ./... && go test ./... && git add -A && git commit -m "feat: move, reorder, archive and delete tickets"`.
+- [x] **Step 6: Run them, watch them pass:** `go test ./internal/domain/ ./cmd/diskette/` PASSES.
+- [x] **Step 7: Commit:** `gofmt -l . && go vet ./... && go test ./... && git add -A && git commit -m "feat: move, reorder, archive and delete tickets"`.
 
 ### Task 10: List
 
