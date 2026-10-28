@@ -13,7 +13,6 @@ const (
 	NotFound   Kind = "not_found"
 	Conflict   Kind = "conflict"
 	LockBusy   Kind = "lock_busy"
-	Stale      Kind = "stale"
 	Internal   Kind = "internal"
 )
 

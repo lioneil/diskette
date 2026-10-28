@@ -88,7 +88,6 @@ Each sub-project gets its own spec, plan and build cycle. Sub-project specs are 
   lock              gitignored
   state.sqlite      gitignored
 docs/dev/
-  DEVELOPMENT.md    generated board for readers on GitHub
   sprints/SPRINT-0003-checkout-polish.md
   backlog/ todo/ in-progress/ review/ done/ archived/
     DEV-0001/
@@ -184,7 +183,7 @@ The CLI with `--json`, the MCP tools and the HTTP API return identical JSON shap
 | Tickets | `new "Title" --type --priority --assignee --points --sprint --parent --label`, `show`, `edit CODE --field=value`, `move CODE column [--index N]`, `find`, `list [query]`, `delete [--hard]` |
 | Ticket content | `comment CODE "text" [--reply-to]`, `link CODE blocks CODE`, `doc CODE <kind>` |
 | Sprints | `sprint new`, `start`, `add`, `remove`, `complete`, `list`, `show` |
-| Board and health | `build`, `check`, `doctor [--fix]`, `reindex`, `renumber` |
+| Health | `check`, `doctor [--fix]`, `reindex`, `renumber` |
 | Runtime | `serve`, `mcp`, `notify`, `self-update`, `channel` |
 
 `list` takes a small query language: `assignee=claude status=review sprint=current type=bug label=perf`, with free text matched through FTS5. Table output is borderless: a bold uppercase header row, columns separated by spaces, the code in bold, the status dimmed, the title last and cut to the terminal width. Default columns are `ID  P  STATUS  ASSIGNEE  TITLE`, where `P` is the priority as a number (Highest 1 to Lowest 5). Colour is off when stdout is not a terminal or `NO_COLOR` is set. The same style applies to every list-shaped command.
@@ -242,7 +241,7 @@ A file that fails to parse, or a code found in two folders, flags that ticket an
 
 **VP-1: Import (AC 1)**
 - Preconditions: a copy of agent-kit's `docs/dev/` tree with tickets in every column, including legacy codes and artifacts.
-- Expectations: `diskette import` creates one folder per ticket in the matching column with the ticket file, spec, plan and artifacts moved into it, and `docs/dev/DEVELOPMENT.md` is regenerated.
+- Expectations: `diskette import` creates one folder per ticket in the matching column with the ticket file, spec, plan and artifacts moved into it.
 - Verified when: every code from the source tree appears in `diskette list --json` in its original column, and `diskette check` exits 0.
 
 **VP-2: Ticket lifecycle on the CLI (AC 2, AC 8)**
