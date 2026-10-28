@@ -94,6 +94,15 @@ Gives one ticket the next code from the sequence, under the lock.
 - `api`: `Problem` (`kind`, `code`, `paths`, `message`, `fixed`).
 - `cli`: `import`, `doctor`, `check`, `reindex` and `renumber`.
 
+### Local documents
+
+A kind listed in `local_kinds` (`progress` by default) is a working document that stays out of git, and it gets a folder of its own in the ticket's folder, so other working files can sit beside it.
+
+- `diskette doc CODE progress` writes `<column>/<CODE>/progress/<CODE>-progress-<subject>.md`, creating the `progress/` folder. Anything else in that folder, such as `notes.md`, is the user's.
+- The project's `.gitignore` gets one line per local kind, `/<root>/**/<kind>/*`, for example `/docs/dev/**/progress/*`, in place of one pattern per code length.
+- `show` and `doc` list a local kind's document from its folder like any other document. `move`, `renumber` and `doctor --fix` already carry a ticket's subfolders with it.
+- This repo's `.gitignore` swaps its three `progress` patterns for the one line.
+
 ### This repo
 
 The last commit of the branch runs `diskette import` on this repo and adds `board: diskette` to `.agent-kit.md`, so the tracker steps stop running here.
@@ -121,6 +130,7 @@ A dry run for `import`; importing into a project that already has Diskette ticke
 5. `renumber` gives a ticket the next code, renames its files and rewrites links to it, and lists the files that still mention the old code.
 6. This repo is imported and tracked with Diskette, and `diskette check` exits 0 on it.
 7. The suite passes on Linux.
+8. `diskette doc CODE progress` writes the document into the ticket's `progress/` folder, git ignores everything in that folder through one `.gitignore` line, and `show` lists the document.
 
 ## Verification Plan
 
@@ -153,3 +163,8 @@ A dry run for `import`; importing into a project that already has Diskette ticke
 - Preconditions: the branch checked out.
 - Expectations: the local checks the `ci` workflow runs.
 - Verified when: `gofmt -l .` prints nothing, and `go vet ./...` and `go test -count=1 ./...` exit 0.
+
+**VP-7: Local documents (AC 8)**
+- Preconditions: a built binary and an initialised temp git repo with one ticket.
+- Expectations: `doc CODE progress` writes into the ticket's `progress/` folder, and a `notes.md` beside it is ignored too.
+- Verified when: `.gitignore` holds `/docs/dev/**/progress/*` and no per-length pattern, `git check-ignore` matches both files in `progress/`, the ticket file is not ignored, and `show` lists the progress document.

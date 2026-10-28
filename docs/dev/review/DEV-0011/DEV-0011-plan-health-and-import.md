@@ -3754,6 +3754,122 @@ board: diskette
 
 ---
 
+## Phase 7: Local documents in their own folder
+
+A review amendment: a `local_kinds` document (`progress`) lives in a `progress/` folder inside its ticket's folder, beside any other working files, and one `.gitignore` line keeps that folder out of git.
+
+### Task 17: The progress folder
+
+**Files:**
+- Modify: `internal/config/config.go:298-310`: `IgnoreKind` writes one line.
+- Modify: `internal/config/config_test.go:32, 127-142`: the expected `.gitignore` lines.
+- Modify: `internal/domain/docs.go:18-81`: `Doc` writes a local kind into its folder; `Docs` lists it.
+- Modify: `internal/domain/domain_test.go`: a test for `Doc` and `Docs` with a local kind.
+- Modify: `cmd/diskette/testdata/content.txtar:12, 80-84`: the `.gitignore` line and the folder.
+- Modify: `/home/user/diskette/.gitignore`: the three `progress` patterns become one line.
+
+**Interfaces:**
+- Consumes: `ensureLine(path, line string) error` (`internal/config/config.go`), `store.DocFileName(code, kind, slug string) string`, `store.DocKind(code, name string) (string, bool)`, `store.Write(path string, data []byte, expectedHash string) (string, error)`.
+- Produces: `(*Config).IgnoreKind(kind string) error` writing `/<root>/**/<kind>/*`; `(*Service).Doc(code, kind string) (api.DocFile, bool, error)` writing `<ticket folder>/<kind>/<code>-<kind>-<slug>.md` for a local kind; `(*Service).Docs(code string) ([]api.DocFile, error)` listing local kind documents too, in file name order.
+
+- [ ] **Step 1: Write the failing tests.** In `internal/config/config_test.go`, change the expected `.gitignore` in the `Init` test (line 32) to `"/docs/dev/**/progress/*\n"` and the expected file in `TestIgnoreKindAppendsTheLineOnce` to `"/dist\n/docs/dev/**/progress/*\n"`. Append to `internal/domain/domain_test.go`:
+
+```go
+func TestALocalKindDocumentLivesInItsOwnFolder(t *testing.T) {
+	s := setup(t)
+	s.Create(NewTicket{Title: "Cache the config"})
+	d, created, err := s.Doc("ABC-0001", "progress")
+	if err != nil || !created || d.Path != "docs/dev/backlog/ABC-0001/progress/ABC-0001-progress-cache-the-config.md" {
+		t.Fatalf("doc %+v %v %v", d, created, err)
+	}
+	writeFile(t, s, "docs/dev/backlog/ABC-0001/progress/notes.md", "Scratch.\n")
+	if _, err := s.Doc("ABC-0001", "spec"); err != nil {
+		t.Fatal(err)
+	}
+	docs, err := s.Docs("ABC-0001")
+	if err != nil || len(docs) != 2 || docs[0].Kind != "progress" || docs[1].Kind != "spec" {
+		t.Fatalf("docs %+v %v", docs, err)
+	}
+	again, created, err := s.Doc("ABC-0001", "progress")
+	if err != nil || created || again.Path != d.Path {
+		t.Errorf("second doc %+v %v %v", again, created, err)
+	}
+}
+```
+
+In `cmd/diskette/testdata/content.txtar`, change line 12 to `grep '^/docs/dev/\*\*/progress/\*$' .gitignore` and add `! grep 'progress-\*\.md' .gitignore` under it, and replace the two lines after `diskette doc ABC-0001 progress` (around line 81) so the block reads:
+
+```
+# a local kind stays out of git, in its own folder beside other working files
+diskette doc ABC-0001 progress
+stdout 'docs/dev/backlog/ABC-0001/progress/ABC-0001-progress-cache-the-config.md'
+exec git check-ignore -q docs/dev/backlog/ABC-0001/progress/ABC-0001-progress-cache-the-config.md
+exec git check-ignore -q docs/dev/backlog/ABC-0001/progress/notes.md
+diskette show ABC-0001
+stdout 'progress'
+diskette new 'Show a progress bar'
+! exec git check-ignore -q docs/dev/backlog/ABC-0003/ABC-0003-ticket-show-a-progress-bar.md
+```
+
+(`git check-ignore` matches a path whether or not the file exists, so `notes.md` needs no file.) Read the `show` output format in `internal/cli/show.go` and tighten the `stdout 'progress'` line to the exact row `show` prints for a document, so it cannot match the ticket title.
+
+- [ ] **Step 2: Run them, watch them fail.** `go test -count=1 ./internal/config/ ./internal/domain/ ./cmd/diskette/`. Expect the config tests to report the three per-length patterns, the domain test to report the document path without `progress/`, and the `content` script to fail at the `.gitignore` grep.
+
+- [ ] **Step 3: One `.gitignore` line per local kind.** Replace the body of `IgnoreKind` in `internal/config/config.go`, and its doc comment, with:
+
+```go
+// IgnoreKind adds the line that keeps a local kind's folder out of git to the project's .gitignore, once:
+// /<root>/**/<kind>/* ignores everything in a ticket's <kind>/ folder.
+func (c *Config) IgnoreKind(kind string) error {
+	prefix := "/"
+	if root := path.Clean(filepath.ToSlash(c.Root)); root != "." {
+		prefix = "/" + root + "/"
+	}
+	return ensureLine(filepath.Join(c.Dir, ".gitignore"), prefix+"**/"+kind+"/*")
+}
+```
+
+Remove the `strings` import only if nothing else in the file uses it.
+
+- [ ] **Step 4: Write and list local documents in their folder.** In `internal/domain/docs.go`, in `Doc`, build the path in the kind's folder for a local kind and create the folder:
+
+```go
+		dir := filepath.Dir(ticketFile)
+		if slices.Contains(s.cfg.LocalKinds, kind) {
+			dir = filepath.Join(dir, kind)
+			if err := os.MkdirAll(dir, 0o755); err != nil {
+				return err
+			}
+		}
+		path := filepath.Join(dir, store.DocFileName(code, kind, slug))
+```
+
+replacing the current `path := filepath.Join(filepath.Dir(ticketFile), store.DocFileName(code, kind, slug))` line. Update its doc comment to say a local kind's document goes in the `<kind>/` folder of the ticket's folder. In `Docs`, after reading the ticket folder, also read each `s.cfg.LocalKinds` subfolder (skip one that does not exist) and add the entries whose `store.DocKind(code, name)` is that kind; then sort the list by file name (`filepath.Base` of the path) so the order stays file name order. Update its doc comment to say it includes the local kinds' folders.
+
+- [ ] **Step 5: Run them, watch them pass.** `go test -count=1 ./internal/config/ ./internal/domain/ ./cmd/diskette/` → `ok` three times.
+
+- [ ] **Step 6: This repo's `.gitignore`.** In `/home/user/diskette/.gitignore`, replace the three `/docs/dev/**/DEV-[0-9]...-progress-*.md` lines with the single line `/docs/dev/**/progress/*`. Then `git check-ignore -q docs/dev/review/DEV-0011/progress/notes.md && echo ignored`. Expect `ignored`.
+
+- [ ] **Step 7: Commit.** `gofmt -l .` prints nothing, `go vet ./...` exits 0, `go test -count=1 ./...` passes. `git add internal/config internal/domain cmd/diskette/testdata/content.txtar .gitignore && git -c user.name="John Lioneil Dionisio" -c user.email="john.dionisio1@gmail.com" commit -m "feat: keep local documents in a folder of their own"`.
+
+### Testing
+
+- [ ] **Unit** · `internal/config/config_test.go`: the `Init` and `IgnoreKind` tests expect `/docs/dev/**/progress/*`. `internal/domain/domain_test.go`: `TestALocalKindDocumentLivesInItsOwnFolder`.
+- [ ] **Feature** · `cmd/diskette/testdata/content.txtar`: `doc ABC-0001 progress` writes into `progress/`, git ignores that file and `notes.md` beside it, `show` lists the document.
+- [ ] **Verification** · Spec VP-7. Tick only after Verified when holds (use the verification skill).
+
+##### Manual *(covers VP-7)*
+
+1. Build: `cd /home/user/diskette && go build -o /tmp/diskette-manual/diskette ./cmd/diskette`.
+2. Make a project with one ticket: `rm -rf /tmp/progress-manual && mkdir /tmp/progress-manual && cd /tmp/progress-manual && git init -q && git config user.email ada@example.com && git config user.name 'Ada Lovelace' && D=/tmp/diskette-manual/diskette && $D init --key ABC && $D new 'Cache the config'`.
+3. `cat .gitignore`. Expect exactly `/docs/dev/**/progress/*`.
+4. `$D doc ABC-0001 progress`. Expect `docs/dev/backlog/ABC-0001/progress/ABC-0001-progress-cache-the-config.md`.
+5. `echo scratch > docs/dev/backlog/ABC-0001/progress/notes.md && git add -A && git status --short`. Expect only the ticket file and `.gitignore`, `.diskette/` files and the column `.gitkeep` files: nothing under `progress/`.
+6. `$D show ABC-0001`. Expect the progress document in its documents.
+7. Cleanup: `cd / && rm -rf /tmp/progress-manual /tmp/diskette-manual`.
+
+---
+
 ## User Testing Guide
 
 *Rehearsed 2026-10-28: driven end to end, 4 steps corrected.*
