@@ -3,6 +3,8 @@ package httpserver_test
 import (
 	"bytes"
 	"compress/gzip"
+	"errors"
+	"io/fs"
 	"net/http"
 	"net/http/httptest"
 	"strings"
@@ -76,6 +78,107 @@ func TestAssetsServeAFileThatOnlyExistsCompressed(t *testing.T) {
 	h.ServeHTTP(w, r)
 	if w.Code != http.StatusOK || w.Body.Len() != 0 || w.Header().Get("Content-Encoding") != "" {
 		t.Errorf("HEAD: %d %q %v", w.Code, w.Body, w.Header())
+	}
+}
+
+func gzipped(payload string) []byte {
+	var gz bytes.Buffer
+	zw := gzip.NewWriter(&gz)
+	_, _ = zw.Write([]byte(payload))
+	_ = zw.Close()
+	return gz.Bytes()
+}
+
+func TestAssetsRefuseACorruptCompressedFile(t *testing.T) {
+	payload := strings.Repeat("console.log(1);\n", 200)
+	whole := gzipped(payload)
+	flipped := append([]byte(nil), whole...)
+	flipped[len(flipped)-6] ^= 0xff
+	for name, data := range map[string][]byte{"truncated": whole[:len(whole)-10], "checksum": flipped} {
+		_, h := open(t, fstest.MapFS{
+			"index.html":            {Data: []byte("<title>Board</title>")},
+			"assets/app-1a2b.js.gz": {Data: data},
+		})
+		w := get(h, "/assets/app-1a2b.js")
+		if w.Code != http.StatusInternalServerError || strings.Contains(w.Body.String(), "console.log") || !strings.Contains(w.Body.String(), `"error"`) {
+			t.Errorf("%s: %d %q", name, w.Code, w.Body)
+		}
+		if cc := w.Header().Get("Cache-Control"); strings.Contains(cc, "immutable") || strings.Contains(cc, "max-age") {
+			t.Errorf("%s: error response is cacheable: %q", name, cc)
+		}
+	}
+}
+
+// unreadable lists its files but fails to open the named one.
+type unreadable struct {
+	files fstest.MapFS
+	name  string
+}
+
+func (u unreadable) Open(name string) (fs.File, error) {
+	if name == u.name {
+		return nil, errors.New("disk fault")
+	}
+	return u.files.Open(name)
+}
+
+func (u unreadable) Stat(name string) (fs.FileInfo, error) { return fs.Stat(u.files, name) }
+
+func TestAssetsKeepCachingOffAReadFailure(t *testing.T) {
+	both := fstest.MapFS{
+		"index.html":            {Data: []byte("<title>Board</title>")},
+		"assets/app-1a2b.js.br": {Data: []byte("brotli bytes")},
+		"assets/app-1a2b.js.gz": {Data: gzipped("console.log(1)")},
+	}
+	raw := fstest.MapFS{
+		"index.html":         {Data: []byte("<title>Board</title>")},
+		"assets/app-1a2b.js": {Data: []byte("console.log(1)")},
+	}
+	for _, c := range []struct {
+		files        fstest.MapFS
+		fail, accept string
+	}{
+		{both, "assets/app-1a2b.js.br", "br"},
+		{both, "assets/app-1a2b.js.gz", "gzip"},
+		{both, "assets/app-1a2b.js.gz", ""},
+		{raw, "assets/app-1a2b.js", ""},
+	} {
+		_, h := open(t, unreadable{c.files, c.fail})
+		w := get(h, "/assets/app-1a2b.js", "Accept-Encoding", c.accept)
+		if w.Code != http.StatusInternalServerError {
+			t.Errorf("%s: %d %q", c.fail, w.Code, w.Body)
+		}
+		if cc := w.Header().Get("Cache-Control"); cc != "" {
+			t.Errorf("%s: Cache-Control %q on an error", c.fail, cc)
+		}
+		if w.Header().Get("Content-Encoding") != "" {
+			t.Errorf("%s: Content-Encoding on an error: %v", c.fail, w.Header())
+		}
+	}
+}
+
+func TestAssetsAnswerHeadOfACompressedOnlyFileWithTheInflatedLength(t *testing.T) {
+	_, h := open(t, fstest.MapFS{
+		"index.html":            {Data: []byte("<title>Board</title>")},
+		"assets/app-1a2b.js.br": {Data: []byte("brotli bytes")},
+		"assets/app-1a2b.js.gz": {Data: gzipped("console.log(1)")},
+	})
+	r := httptest.NewRequest(http.MethodHead, "/assets/app-1a2b.js", nil)
+	r.Host = "127.0.0.1:7700"
+	w := httptest.NewRecorder()
+	h.ServeHTTP(w, r)
+	if w.Code != http.StatusOK || w.Body.Len() != 0 || w.Header().Get("Content-Type") != "text/javascript; charset=utf-8" || w.Header().Get("Content-Length") != "14" {
+		t.Errorf("HEAD: %d %q %v", w.Code, w.Body, w.Header())
+	}
+}
+
+func TestAssetsFallBackWhenOnlyBrotliExistsAndTheClientTakesNeither(t *testing.T) {
+	_, h := open(t, fstest.MapFS{
+		"index.html":            {Data: []byte("<title>Board</title>")},
+		"assets/app-1a2b.js.br": {Data: []byte("brotli bytes")},
+	})
+	if w := get(h, "/assets/app-1a2b.js"); w.Code != http.StatusOK || w.Body.String() != "<title>Board</title>" || w.Header().Get("Cache-Control") != "no-cache" {
+		t.Errorf("%d %q %v", w.Code, w.Body, w.Header())
 	}
 }
 

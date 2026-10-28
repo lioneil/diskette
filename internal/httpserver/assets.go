@@ -37,27 +37,28 @@ func (s *Server) asset(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	name := strings.TrimPrefix(r.URL.Path, "/")
-	if isVariant(name) || !hasFile(s.assets, name) {
+	accept := r.Header.Get("Accept-Encoding")
+	file, encoding, ok := "", "", false
+	if !isVariant(name) {
+		file, encoding, ok = s.pick(w, name, accept)
+	}
+	if !ok {
 		name = "index.html"
+		if file, encoding, ok = s.pick(w, name, accept); !ok {
+			w.Header().Set("Content-Type", "text/html; charset=utf-8")
+			w.Header().Set("Cache-Control", "no-cache")
+			_, _ = w.Write([]byte(missingBuild))
+			return
+		}
 	}
-	if !hasFile(s.assets, name) {
-		w.Header().Set("Content-Type", "text/html; charset=utf-8")
-		w.Header().Set("Cache-Control", "no-cache")
-		_, _ = w.Write([]byte(missingBuild))
+	data, err := fs.ReadFile(s.assets, file)
+	if err == nil && encoding == "inflate" {
+		data, err = gunzip(data)
+		encoding = ""
+	}
+	if err != nil {
+		writeError(w, err)
 		return
-	}
-	file, encoding := "", ""
-	for _, enc := range encodings {
-		if !isFile(s.assets, name+enc.ext) {
-			continue
-		}
-		w.Header().Set("Vary", "Accept-Encoding")
-		if encoding == "" && accepts(r.Header.Get("Accept-Encoding"), enc.name) {
-			file, encoding = name+enc.ext, enc.name
-		}
-	}
-	if encoding == "" && isFile(s.assets, name) {
-		file = name
 	}
 	if t := mime.TypeByExtension(path.Ext(name)); t != "" {
 		w.Header().Set("Content-Type", t)
@@ -67,44 +68,45 @@ func (s *Server) asset(w http.ResponseWriter, r *http.Request) {
 	} else {
 		w.Header().Set("Cache-Control", "no-cache")
 	}
-	if file == "" {
-		s.inflate(w, r, name+".gz")
-		return
-	}
-	data, err := fs.ReadFile(s.assets, file)
-	if err != nil {
-		writeError(w, err)
-		return
-	}
 	if encoding != "" {
 		w.Header().Set("Content-Encoding", encoding)
 	}
 	http.ServeContent(w, r, name, time.Time{}, bytes.NewReader(data))
 }
 
-// inflate serves a gzip file to a client that takes no compressed coding, as plain bytes of unknown length.
-func (s *Server) inflate(w http.ResponseWriter, r *http.Request, name string) {
-	f, err := s.assets.Open(name)
-	if err != nil {
-		writeError(w, err)
-		return
+// pick chooses the file to send for name: its Brotli or gzip copy when the client takes one, else the file itself,
+// else its gzip copy to inflate (the encoding "inflate"). It marks a response that varies by encoding. ok is false
+// when nothing in the build can answer name.
+func (s *Server) pick(w http.ResponseWriter, name, accept string) (file, encoding string, ok bool) {
+	for _, enc := range encodings {
+		if !isFile(s.assets, name+enc.ext) {
+			continue
+		}
+		w.Header().Set("Vary", "Accept-Encoding")
+		if encoding == "" && accepts(accept, enc.name) {
+			file, encoding = name+enc.ext, enc.name
+		}
 	}
-	defer f.Close()
-	zr, err := gzip.NewReader(f)
-	if err != nil {
-		writeError(w, err)
-		return
+	switch {
+	case encoding != "":
+	case isFile(s.assets, name):
+		file = name
+	case isFile(s.assets, name+".gz"):
+		file, encoding = name+".gz", "inflate"
+	default:
+		return "", "", false
 	}
-	defer zr.Close()
-	w.WriteHeader(http.StatusOK)
-	if r.Method != http.MethodHead {
-		_, _ = io.Copy(w, zr)
-	}
+	return file, encoding, true
 }
 
-// hasFile reports whether name is a file in the build, as itself or as a compressed copy of itself.
-func hasFile(fsys fs.FS, name string) bool {
-	return isFile(fsys, name) || isFile(fsys, name+".gz") || isFile(fsys, name+".br")
+// gunzip inflates data whole, so a truncated or corrupt file fails before any byte is sent.
+func gunzip(data []byte) ([]byte, error) {
+	zr, err := gzip.NewReader(bytes.NewReader(data))
+	if err != nil {
+		return nil, err
+	}
+	defer zr.Close()
+	return io.ReadAll(zr)
 }
 
 // isFile reports whether name is a file in fsys.
