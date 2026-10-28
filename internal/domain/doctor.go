@@ -2,6 +2,7 @@ package domain
 
 import (
 	"github.com/lioneil/diskette/internal/api"
+	"github.com/lioneil/diskette/internal/fail"
 	"github.com/lioneil/diskette/internal/health"
 	"github.com/lioneil/diskette/internal/lock"
 )
@@ -31,8 +32,9 @@ func (s *Service) Doctor(fix bool) ([]api.Problem, error) {
 		if _, err := s.ix.Refresh(); err != nil {
 			return nil, err
 		}
+		// A sprint file that cannot be read is reported by the scan below, so it only skips the log update.
 		if err := s.reconcile(); err != nil {
-			return nil, err
+			s.Warn("the active sprint's log was not updated: " + fail.As(err).Message)
 		}
 	}
 	left, err := health.Scan(s.cfg)

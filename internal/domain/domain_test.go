@@ -1109,3 +1109,26 @@ func TestDoctorFixRenumbersAboveTheHighestCodeWhenTheSequenceIsLow(t *testing.T)
 		t.Errorf("sequence %q", seq)
 	}
 }
+
+func TestDoctorFixReportsABrokenSprintFileInsteadOfFailing(t *testing.T) {
+	s := setup(t)
+	s.Create(NewTicket{Title: "First"})
+	writeFile(t, s, "docs/dev/sprints/SPRINT-0001-broken.md", "no frontmatter\n")
+	var warned []string
+	s.Warn = func(m string) { warned = append(warned, m) }
+
+	found, err := s.Doctor(true)
+	if err != nil {
+		t.Fatalf("doctor --fix failed: %v", err)
+	}
+	parse := false
+	for _, p := range found {
+		parse = parse || p.Kind == "parse"
+	}
+	if !parse {
+		t.Errorf("found %+v, want a parse problem for the sprint file", found)
+	}
+	if len(warned) != 1 {
+		t.Errorf("warnings %q, want one about the sprint log", warned)
+	}
+}
