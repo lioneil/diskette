@@ -15,7 +15,7 @@ The [DEV-0001 spec](../DEV-0001/DEV-0001-spec-diskette.md) promises a web board 
 
 ### `diskette serve`
 
-`diskette serve [--port N]` opens the project that holds the working directory and listens on `127.0.0.1:N`, 7700 by default. `--port 0` takes a free port. Once listening it prints `serving <project name> at http://127.0.0.1:<port>` and runs until SIGINT or SIGTERM, then shuts down, giving open requests a second to finish, and exits 0. A port already in use exits 2 with the hint `run diskette serve --port N with a free port`. The server never binds to another interface; a remote board is out of scope.
+`diskette serve [--host H] [--port N]` opens the project that holds the working directory and listens on `H:N`, `127.0.0.1:7700` by default. `--port 0` takes a free port. Once listening it prints `serving <project name> at http://<host>:<port>` and runs until SIGINT or SIGTERM, then shuts down, giving open requests a second to finish, and exits 0. A port already in use exits 2 with the hint `run diskette serve --port N with a free port`. The board has no login, so binding anything other than a loopback address is an explicit choice: with `--host 0.0.0.0`, `--host ::` or a LAN address it also prints `warning: the board has no login, and anyone on your network can read every ticket`, and for `0.0.0.0` or `::` it prints the URL with this machine's hostname. A remote board with logins is out of scope.
 
 ### The `httpserver` package
 
@@ -23,7 +23,7 @@ The [DEV-0001 spec](../DEV-0001/DEV-0001-spec-diskette.md) promises a web board 
 
 **Guards.** Every request passes two checks before routing, against DNS rebinding and against other sites calling the API from a browser:
 
-- the `Host` header's host is `localhost`, `127.0.0.1` or `[::1]`, with any port;
+- the `Host` header's host is `localhost`, `127.0.0.1` or `[::1]`, with any port, or, when `--host` binds beyond loopback, this machine's hostname or one of its interface addresses;
 - an `Origin` header, when present, is `http://` followed by one of those hosts, with any port.
 
 A request that fails either check gets 403 with the error shape and code `forbidden`. Any loopback port is allowed so the Vite dev server can call the API during front-end work.
@@ -117,11 +117,11 @@ The front end has no automated tests. It is checked by `npm run build` (which al
 
 ## Out of scope
 
-Every write in the browser, including the drawer's field dropdowns (DEV-0016); the backlog, sprint views, charts, epics and every setting beyond the theme (DEV-0017); notifications (DEV-0018); the wiki (DEV-0005); the MCP HTTP endpoint and its bearer token (DEV-0003); a desktop app, which would reuse this handler in a Wails window and is part of distribution (DEV-0006); serving on any interface other than loopback.
+Every write in the browser, including the drawer's field dropdowns (DEV-0016); the backlog, sprint views, charts, epics and every setting beyond the theme (DEV-0017); notifications (DEV-0018); the wiki (DEV-0005); the MCP HTTP endpoint and its bearer token (DEV-0003); a desktop app, which would reuse this handler in a Wails window and is part of distribution (DEV-0006); logins, and any protection for a board served beyond loopback other than the Host and Origin guards.
 
 ## Acceptance Criteria
 
-1. `diskette serve` listens on `127.0.0.1` at the default or given port, prints the URL, exits 0 on interrupt, and exits 2 with a hint when the port is taken.
+1. `diskette serve` listens on `127.0.0.1` at the default or given port, or on the address `--host` names with a warning that the board has no login; it prints the URL, exits 0 on interrupt, and exits 2 with a hint when the port is taken.
 2. A request whose `Host` or `Origin` is not loopback gets 403 with the error shape.
 3. `/api/tickets` and `/api/tickets/{code}` return the same JSON as `list --json` and `show --json`; `/api/meta` and `/api/sprints` return the project, columns, team, me and sprints; errors use the CLI shape with the mapped status.
 4. `/files/` serves files under the link roots only, with the sandbox and nosniff headers, and refuses every other path with 404.
