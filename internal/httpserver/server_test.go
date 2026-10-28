@@ -74,6 +74,34 @@ func TestGuardsRefuseAnotherHostOrOrigin(t *testing.T) {
 	}
 }
 
+func TestGuardsAcceptTheHostsTheyAreTold(t *testing.T) {
+	_, h := open(t, fstest.MapFS{})
+	status := func(host, origin string) int {
+		r := httptest.NewRequest(http.MethodGet, "/api/meta", nil)
+		r.Host = host
+		if origin != "" {
+			r.Header.Set("Origin", origin)
+		}
+		w := httptest.NewRecorder()
+		h.ServeHTTP(w, r)
+		return w.Code
+	}
+	if got := status("box.local", ""); got != http.StatusForbidden {
+		t.Errorf("default server, box.local: %d", got)
+	}
+	h.AllowHosts("box.local", "192.168.1.20")
+	for _, c := range [][2]string{{"box.local:7700", ""}, {"192.168.1.20:7700", ""}, {"box.local:7700", "http://box.local:7700"}} {
+		if got := status(c[0], c[1]); got != http.StatusOK {
+			t.Errorf("host %s origin %q: %d", c[0], c[1], got)
+		}
+	}
+	for _, c := range [][2]string{{"evil.test", ""}, {"box.local:7700", "http://evil.test"}} {
+		if got := status(c[0], c[1]); got != http.StatusForbidden {
+			t.Errorf("host %s origin %q: %d", c[0], c[1], got)
+		}
+	}
+}
+
 func TestMetaDescribesTheProject(t *testing.T) {
 	svc, h := open(t, fstest.MapFS{})
 	columns := `[{"name":"backlog","resolved":false,"hidden":false},{"name":"todo","resolved":false,"hidden":false},{"name":"in-progress","resolved":false,"hidden":false},{"name":"review","resolved":false,"hidden":false},{"name":"done","resolved":true,"hidden":false},{"name":"archived","resolved":true,"hidden":true}]`

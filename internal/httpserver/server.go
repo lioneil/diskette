@@ -25,6 +25,17 @@ type Server struct {
 	// subs holds the open event streams and folders the ticket folders the last refresh saw, both guarded by mu.
 	subs    map[chan api.Event]bool
 	folders map[string]folder
+	// hosts holds the extra host names and addresses the guards accept, set once by AllowHosts before serving.
+	hosts map[string]bool
+}
+
+// AllowHosts makes the Host and Origin guards accept hosts besides loopback, for a board bound beyond it. Call it
+// before serving. IPv6 addresses are given without brackets.
+func (s *Server) AllowHosts(hosts ...string) {
+	s.hosts = make(map[string]bool, len(hosts))
+	for _, h := range hosts {
+		s.hosts[strings.ToLower(h)] = true
+	}
 }
 
 // New builds the server for svc, serving the SPA from assets.
@@ -44,12 +55,12 @@ func New(svc *domain.Service, assets fs.FS) *Server {
 // ServeHTTP refuses a request whose Host or Origin is not this machine, against DNS rebinding and against other
 // sites calling the API from a browser, then routes it.
 func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
-	if !loopback(r.Host) {
+	if !s.allowed(r.Host) {
 		forbidden(w, "host "+r.Host+" is not this machine")
 		return
 	}
 	if origin := r.Header.Get("Origin"); origin != "" {
-		if host, ok := strings.CutPrefix(origin, "http://"); !ok || !loopback(host) {
+		if host, ok := strings.CutPrefix(origin, "http://"); !ok || !s.allowed(host) {
 			forbidden(w, "origin "+origin+" may not call this board")
 			return
 		}
@@ -63,14 +74,23 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	s.mux.ServeHTTP(w, r)
 }
 
-// loopback reports whether host, with or without a port, is localhost, 127.0.0.1 or [::1]. Any port is allowed so
-// the Vite dev server can call the API.
-func loopback(host string) bool {
+// allowed reports whether host, with or without a port, is loopback or one of the hosts AllowHosts was given.
+func (s *Server) allowed(host string) bool {
+	host = bare(host)
+	return loopback(host) || s.hosts[strings.ToLower(host)]
+}
+
+// bare strips the port and any brackets from host.
+func bare(host string) string {
 	if h, _, err := net.SplitHostPort(host); err == nil {
-		host = h
-	} else {
-		host = strings.TrimSuffix(strings.TrimPrefix(host, "["), "]")
+		return h
 	}
+	return strings.TrimSuffix(strings.TrimPrefix(host, "["), "]")
+}
+
+// loopback reports whether host, without a port, is localhost, 127.0.0.1 or ::1. Any port is allowed so the Vite
+// dev server can call the API.
+func loopback(host string) bool {
 	return host == "localhost" || host == "127.0.0.1" || host == "::1"
 }
 
