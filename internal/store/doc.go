@@ -20,7 +20,7 @@ type Doc struct {
 	Hash    string // sha256 of the bytes the doc was read from; empty for a new doc
 	Body    string // everything after the closing ---, as written
 	Lenient bool   // the frontmatter was not valid YAML as written
-	partial bool   // some frontmatter lines could not be read, so rewriting the file would drop them
+	partial bool   // the frontmatter was read line by line, so rewriting the file could drop or re-type values
 	fields  *yaml.Node
 }
 
@@ -37,7 +37,8 @@ func HashBytes(data []byte) string {
 
 // Parse reads a doc from a file's bytes. Frontmatter that is not valid YAML is first repaired by quoting
 // values that contain a colon, such as the title "Fix: the parser". If that still fails it is read line
-// by line, and a doc with lines that could not be read refuses to be written back.
+// by line, and that doc refuses to be written back, since values such as 'x', [a, b] and {..} are kept
+// as plain strings and would be re-encoded with a different meaning.
 func Parse(data []byte) (*Doc, error) {
 	text := strings.ReplaceAll(strings.TrimPrefix(string(data), "\ufeff"), "\r\n", "\n")
 	rest, ok := strings.CutPrefix(text, "---\n")
@@ -74,6 +75,7 @@ func Parse(data []byte) (*Doc, error) {
 			return d, nil
 		}
 	}
+	d.partial = true
 	for _, line := range strings.Split(front, "\n") {
 		trimmed := strings.TrimSpace(line)
 		if trimmed == "" || strings.HasPrefix(trimmed, "#") {
@@ -83,8 +85,6 @@ func Parse(data []byte) (*Doc, error) {
 		key, value = strings.TrimSpace(key), strings.TrimSpace(value)
 		if ok && key != "" && value != "" && line[0] != ' ' && line[0] != '\t' {
 			d.put(key, &yaml.Node{Kind: yaml.ScalarNode, Value: value})
-		} else {
-			d.partial = true
 		}
 	}
 	return d, nil
@@ -106,7 +106,8 @@ func decodeFields(front string) (*yaml.Node, bool) {
 }
 
 // quoteColonValues single-quotes the value of each top-level "key: value" line whose unquoted value
-// contains ": ", the usual reason a hand-written title is not valid YAML.
+// contains ": ", the usual reason a hand-written title is not valid YAML. A trailing " # comment" is not
+// part of the value: it is left outside the quotes and ignored when looking for the colon.
 func quoteColonValues(front string) string {
 	lines := strings.Split(front, "\n")
 	for i, line := range lines {
@@ -114,11 +115,15 @@ func quoteColonValues(front string) string {
 			continue
 		}
 		key, value, ok := strings.Cut(line, ": ")
+		comment := ""
+		if c := strings.Index(value, " #"); c >= 0 {
+			value, comment = value[:c], value[c:]
+		}
 		value = strings.TrimSpace(value)
 		if !ok || value == "" || strings.ContainsAny(value[:1], `'"[{`) || !strings.Contains(value, ": ") {
 			continue
 		}
-		lines[i] = key + ": '" + strings.ReplaceAll(value, "'", "''") + "'"
+		lines[i] = key + ": '" + strings.ReplaceAll(value, "'", "''") + "'" + comment
 	}
 	return strings.Join(lines, "\n")
 }

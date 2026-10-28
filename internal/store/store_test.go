@@ -207,3 +207,33 @@ func TestPartiallyReadFrontmatterReadsButRefusesToWrite(t *testing.T) {
 		t.Fatalf("Bytes: %v", err)
 	}
 }
+
+func TestAnythingReadLineByLineRefusesToWrite(t *testing.T) {
+	input := "---\ntitle: 'unclosed\nlabels: [perf, cache]\npriority: High\n---\n\nBody.\n"
+	d, err := Parse([]byte(input))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got := d.GetList("labels"); len(got) != 2 || got[0] != "perf" || got[1] != "cache" || d.Get("priority") != "High" {
+		t.Errorf("labels=%v priority=%q", got, d.Get("priority"))
+	}
+	if _, err := d.Bytes(); err == nil || fail.As(err).Kind != fail.Validation {
+		t.Fatalf("Bytes: %v", err)
+	}
+}
+
+func TestRepairIgnoresColonsInsideAComment(t *testing.T) {
+	d, err := Parse([]byte("---\ntitle: Fix the parser # see: notes\nsummary: Fix: the parser\n---\n\nBody.\n"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got := d.Get("title"); got != "Fix the parser" {
+		t.Errorf("title %q", got)
+	}
+	if got := d.Get("summary"); got != "Fix: the parser" {
+		t.Errorf("summary %q", got)
+	}
+	if _, err := d.Bytes(); err != nil {
+		t.Errorf("Bytes: %v", err)
+	}
+}
