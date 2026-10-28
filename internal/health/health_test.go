@@ -4,7 +4,9 @@ import (
 	"os"
 	"path/filepath"
 	"slices"
+	"strings"
 	"testing"
+	"time"
 
 	"github.com/lioneil/diskette/internal/api"
 	"github.com/lioneil/diskette/internal/config"
@@ -72,5 +74,52 @@ func TestScanFindsEachKind(t *testing.T) {
 		if !slices.Equal(problems[i].Paths, want[i].Paths) || problems[i].Code != want[i].Code || problems[i].Message != want[i].Message {
 			t.Errorf("%s:\n got %+v\nwant %+v", want[i].Kind, problems[i], want[i])
 		}
+	}
+}
+
+func TestFixMergesASplitRaisesTheSequenceAndRepairsALink(t *testing.T) {
+	cfg := setup(t)
+	old := write(t, cfg, "docs/dev/backlog/ABC-0001/ABC-0001-ticket-a.md", "---\ntitle: A\n---\n\nOld.\n")
+	write(t, cfg, "docs/dev/backlog/ABC-0001/notes.md", "Only in the old copy.\n")
+	write(t, cfg, "docs/dev/done/ABC-0001/ABC-0001-ticket-a.md", "---\ntitle: A\n---\n\nNew.\n")
+	write(t, cfg, "docs/dev/done/ABC-0001/extra.md", "Added on a branch.\n")
+	stale := time.Now().Add(-time.Hour)
+	if err := os.Chtimes(old, stale, stale); err != nil {
+		t.Fatal(err)
+	}
+	write(t, cfg, "docs/dev/todo/ABC-0002/ABC-0002-ticket-b.md", "---\ntitle: B\n---\n")
+	write(t, cfg, "docs/wiki/notes.md", "[b](../dev/backlog/ABC-0002/ABC-0002-ticket-b.md) [notes](../dev/backlog/ABC-0001/notes.md) [x](missing.md)\n")
+
+	fixed, err := Fix(cfg, func(string) (string, error) {
+		t.Fatal("nothing to renumber")
+		return "", nil
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got := kinds(fixed); !slices.Equal(got, []string{"split", "sequence", "link"}) {
+		t.Fatalf("fixed %+v", fixed)
+	}
+	if fixed[0].Message != "merged into docs/dev/done/ABC-0001" || fixed[1].Message != "raised to 2" {
+		t.Errorf("messages %q %q", fixed[0].Message, fixed[1].Message)
+	}
+	for _, rel := range []string{"docs/dev/done/ABC-0001/notes.md", "docs/dev/done/ABC-0001/extra.md"} {
+		if _, err := os.Stat(filepath.Join(cfg.Dir, filepath.FromSlash(rel))); err != nil {
+			t.Errorf("%s: %v", rel, err)
+		}
+	}
+	if data, _ := os.ReadFile(filepath.Join(cfg.TicketsDir(), "done", "ABC-0001", "ABC-0001-ticket-a.md")); !strings.Contains(string(data), "New.") {
+		t.Errorf("the older ticket file won:\n%s", data)
+	}
+	if _, err := os.Stat(filepath.Join(cfg.TicketsDir(), "backlog", "ABC-0001")); !os.IsNotExist(err) {
+		t.Errorf("old copy still there: %v", err)
+	}
+	wiki, _ := os.ReadFile(filepath.Join(cfg.Dir, "docs", "wiki", "notes.md"))
+	if string(wiki) != "[b](../dev/todo/ABC-0002/ABC-0002-ticket-b.md) [notes](../dev/done/ABC-0001/notes.md) [x](missing.md)\n" {
+		t.Errorf("wiki %q", wiki)
+	}
+	left, err := Scan(cfg)
+	if err != nil || len(left) != 1 || left[0].Message != "missing.md does not exist" {
+		t.Errorf("left %+v %v", left, err)
 	}
 }
