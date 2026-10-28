@@ -6,8 +6,11 @@ import (
 	"mime"
 	"net/http"
 	"path"
+	"strconv"
 	"strings"
 	"time"
+
+	"github.com/lioneil/diskette/internal/api"
 )
 
 // missingBuild is every page of a binary built without the front end, which still serves the API.
@@ -26,8 +29,13 @@ var encodings = []struct{ ext, name string }{{".br", "br"}, {".gz", "gzip"}}
 // takes one. Any other path gets index.html, so a deep link such as /board/ABC-0001 loads the app. The hashed files
 // under assets/ never change and are cached for a year; everything else is revalidated on each load.
 func (s *Server) asset(w http.ResponseWriter, r *http.Request) {
+	if r.Method != http.MethodGet && r.Method != http.MethodHead {
+		w.Header().Set("Allow", "GET, HEAD")
+		writeJSON(w, http.StatusMethodNotAllowed, api.ErrorEnvelope{Error: api.Error{Code: "method_not_allowed", Message: "method not allowed"}})
+		return
+	}
 	name := strings.TrimPrefix(r.URL.Path, "/")
-	if !isFile(s.assets, name) {
+	if isVariant(name) || !isFile(s.assets, name) {
 		name = "index.html"
 	}
 	if !isFile(s.assets, name) {
@@ -36,21 +44,23 @@ func (s *Server) asset(w http.ResponseWriter, r *http.Request) {
 		_, _ = w.Write([]byte(missingBuild))
 		return
 	}
-	file := name
+	file, encoding := name, ""
 	for _, enc := range encodings {
 		if !isFile(s.assets, name+enc.ext) {
 			continue
 		}
 		w.Header().Set("Vary", "Accept-Encoding")
-		if file == name && accepts(r.Header.Get("Accept-Encoding"), enc.name) {
-			file = name + enc.ext
-			w.Header().Set("Content-Encoding", enc.name)
+		if encoding == "" && accepts(r.Header.Get("Accept-Encoding"), enc.name) {
+			file, encoding = name+enc.ext, enc.name
 		}
 	}
 	data, err := fs.ReadFile(s.assets, file)
 	if err != nil {
 		writeError(w, err)
 		return
+	}
+	if encoding != "" {
+		w.Header().Set("Content-Encoding", encoding)
 	}
 	if t := mime.TypeByExtension(path.Ext(name)); t != "" {
 		w.Header().Set("Content-Type", t)
@@ -72,11 +82,33 @@ func isFile(fsys fs.FS, name string) bool {
 	return err == nil && !info.IsDir()
 }
 
-// accepts reports whether an Accept-Encoding header names encoding. Quality values are not weighed.
+// isVariant reports whether name is a precompressed variant, which is only ever served in place of its original.
+func isVariant(name string) bool {
+	for _, enc := range encodings {
+		if strings.HasSuffix(name, enc.ext) {
+			return true
+		}
+	}
+	return false
+}
+
+// accepts reports whether an Accept-Encoding header allows encoding: it names it, in any case, with a quality other
+// than zero. Quality values are not weighed against each other.
 func accepts(header, encoding string) bool {
 	for _, part := range strings.Split(header, ",") {
-		token, _, _ := strings.Cut(part, ";")
-		if strings.TrimSpace(token) == encoding {
+		token, params, _ := strings.Cut(part, ";")
+		if !strings.EqualFold(strings.TrimSpace(token), encoding) {
+			continue
+		}
+		accepted := true
+		for _, param := range strings.Split(params, ";") {
+			key, value, _ := strings.Cut(param, "=")
+			if strings.EqualFold(strings.TrimSpace(key), "q") {
+				q, err := strconv.ParseFloat(strings.TrimSpace(value), 64)
+				accepted = err != nil || q != 0
+			}
+		}
+		if accepted {
 			return true
 		}
 	}
