@@ -13,6 +13,7 @@ import (
 	"github.com/lioneil/diskette/internal/config"
 	"github.com/lioneil/diskette/internal/fail"
 	"github.com/lioneil/diskette/internal/index"
+	"github.com/lioneil/diskette/internal/store"
 )
 
 func setup(t *testing.T) *Service {
@@ -574,5 +575,296 @@ func TestShowCollectsLinksDocsAndComments(t *testing.T) {
 	db, err := s.Show(b.Code)
 	if err != nil || len(db.Links) != 1 || db.Links[0] != (api.Link{Kind: "blocked-by", Code: a.Code, Title: "A"}) || len(db.Docs) != 0 || len(db.Comments) != 0 {
 		t.Errorf("b %+v %v", db, err)
+	}
+}
+
+func TestSprintsAreNumberedAndOnlyOneIsActive(t *testing.T) {
+	s := setup(t)
+	three := 3
+	a, err := s.Create(NewTicket{Title: "A", Points: &three})
+	if err != nil {
+		t.Fatal(err)
+	}
+	one, err := s.NewSprint(SprintInput{Name: "Checkout polish", Goal: "Ship checkout."})
+	if err != nil || one.Code != "SPRINT-0001" || one.State != "planned" || one.Goal != "Ship checkout." || one.Path != "docs/dev/sprints/SPRINT-0001-checkout-polish.md" {
+		t.Fatalf("one %+v %v", one, err)
+	}
+	two, err := s.NewSprint(SprintInput{Name: "Next", Start: "2026-11-16"})
+	if err != nil || two.Code != "SPRINT-0002" || two.Start != "2026-11-16" {
+		t.Fatalf("two %+v %v", two, err)
+	}
+	if _, err := s.NewSprint(SprintInput{Name: "Bad", Start: "2026-11-16", End: "2026-11-01"}); err == nil || fail.As(err).Message != "end 2026-11-01 is before start 2026-11-16" {
+		t.Errorf("bad dates: %v", err)
+	}
+	if _, err := s.SprintCode("current"); err == nil || fail.As(err).Message != "no active sprint" {
+		t.Errorf("no current: %v", err)
+	}
+	if _, err := s.Create(NewTicket{Title: "B", Sprint: one.Code}); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := s.Update(a.Code, Edit{Sprint: &one.Code}); err != nil {
+		t.Fatal(err)
+	}
+	started, err := s.StartSprint(one.Code)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if started.State != "active" || started.Start != "2026-10-27" || started.End != "2026-11-09" || started.ScopePoints != 3 || len(started.Committed) != 2 || started.Committed[0].Code != a.Code || started.Committed[0].Points == nil || *started.Committed[0].Points != 3 {
+		t.Errorf("started %+v", started)
+	}
+	if _, err := s.StartSprint(two.Code); err == nil || fail.As(err).Message != "SPRINT-0001 is active" {
+		t.Errorf("second start: %v", err)
+	}
+	if code, err := s.SprintCode("current"); err != nil || code != one.Code {
+		t.Errorf("current %q %v", code, err)
+	}
+	if _, err := s.SprintCode("SPRINT-0010"); err == nil || fail.As(err).Kind != fail.NotFound || fail.As(err).Hint != "did you mean SPRINT-0001?" {
+		t.Errorf("unknown: %v", err)
+	}
+	all, err := s.Sprints()
+	if err != nil || len(all) != 2 || all[1].Code != two.Code {
+		t.Errorf("sprints %+v %v", all, err)
+	}
+	shown, err := s.Sprint("current")
+	if err != nil || len(shown.Tickets) != 2 || !strings.Contains(shown.Body, "Ship checkout.") {
+		t.Errorf("show %+v %v", shown, err)
+	}
+}
+
+func TestAddAndRemoveSetTheSprintField(t *testing.T) {
+	s := setup(t)
+	one, err := s.NewSprint(SprintInput{Name: "One"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	a, err := s.Create(NewTicket{Title: "A", Sprint: one.Code})
+	if err != nil || a.Sprint != one.Code {
+		t.Fatalf("create %+v %v", a, err)
+	}
+	if _, err := s.Create(NewTicket{Title: "X", Sprint: "SPRINT-0010"}); err == nil || fail.As(err).Hint != "did you mean SPRINT-0001?" {
+		t.Errorf("unknown sprint: %v", err)
+	}
+	if _, err := s.Create(NewTicket{Title: "X", Sprint: "current"}); err == nil || fail.As(err).Message != "no active sprint" {
+		t.Errorf("no current: %v", err)
+	}
+	b, err := s.Create(NewTicket{Title: "B"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := s.AddToSprint(one.Code, []string{b.Code, "ABC-0099"}); err == nil || fail.As(err).Kind != fail.NotFound {
+		t.Errorf("unknown ticket: %v", err)
+	}
+	if got, _ := s.Get(b.Code); got.Sprint != "" {
+		t.Errorf("a refused add wrote %s", b.Code)
+	}
+	if _, err := s.AddToSprint(one.Code, []string{b.Code, b.Code}); err != nil {
+		t.Fatal(err)
+	}
+	if got, _ := s.Get(b.Code); got.Sprint != one.Code {
+		t.Errorf("added %+v", got)
+	}
+	empty := ""
+	if got, err := s.Update(b.Code, Edit{Sprint: &empty}); err != nil || got.Sprint != "" {
+		t.Errorf("edit clears %+v %v", got, err)
+	}
+	removed, err := s.RemoveFromSprint([]string{a.Code})
+	if err != nil || len(removed) != 1 || removed[0].Sprint != "" {
+		t.Errorf("removed %+v %v", removed, err)
+	}
+}
+
+func TestReconcileLogsEachScopeChangeOnce(t *testing.T) {
+	s := setup(t)
+	three := 3
+	a, err := s.Create(NewTicket{Title: "A", Points: &three})
+	if err != nil {
+		t.Fatal(err)
+	}
+	b, err := s.Create(NewTicket{Title: "B"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	one, err := s.NewSprint(SprintInput{Name: "One"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := s.AddToSprint(one.Code, []string{a.Code}); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := s.StartSprint(one.Code); err != nil {
+		t.Fatal(err)
+	}
+
+	// A hand edit puts B in the sprint; the next sprint command logs it once.
+	path := filepath.Join(s.cfg.Dir, b.Path)
+	data, err := os.ReadFile(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(path, []byte(strings.Replace(string(data), "title: B\n", "title: B\nsprint: SPRINT-0001\n", 1)), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	got, err := s.Sprint(one.Code)
+	if err != nil || len(got.Added) != 1 || got.Added[0].Code != b.Code || got.Added[0].At == "" {
+		t.Fatalf("added %+v %v", got.Added, err)
+	}
+
+	// Reading again, or rebuilding the index, adds nothing.
+	if got, err = s.Sprint(one.Code); err != nil || len(got.Added) != 1 {
+		t.Fatalf("second read %+v %v", got.Added, err)
+	}
+	s.Close()
+	for _, name := range []string{"state.sqlite", "state.sqlite-wal", "state.sqlite-shm"} {
+		os.Remove(filepath.Join(s.cfg.StateDir(), name))
+	}
+	fresh, err := Open(s.cfg)
+	if err != nil {
+		t.Fatal(err)
+	}
+	fresh.Now, fresh.GitEmail = s.Now, s.GitEmail
+	t.Cleanup(func() { fresh.Close() })
+	if got, err = fresh.Sprint(one.Code); err != nil || len(got.Added) != 1 || len(got.Removed) != 0 {
+		t.Fatalf("after rebuild %+v %+v %v", got.Added, got.Removed, err)
+	}
+
+	// Removing A and deleting B are both logged, B with now as its time.
+	if _, err := fresh.RemoveFromSprint([]string{a.Code}); err != nil {
+		t.Fatal(err)
+	}
+	if err := fresh.Remove(b.Code); err != nil {
+		t.Fatal(err)
+	}
+	got, err = fresh.Sprint(one.Code)
+	if err != nil || len(got.Removed) != 2 || got.Removed[0].Code != a.Code || *got.Removed[0].Points != 3 || got.Removed[1].Code != b.Code || got.Removed[1].At != "2026-10-27T14:02:00+08:00" {
+		t.Errorf("removed %+v %v", got.Removed, err)
+	}
+}
+
+func TestCompleteMovesUnresolvedTicketsOn(t *testing.T) {
+	s := setup(t)
+	three, five := 3, 5
+	a, err := s.Create(NewTicket{Title: "A", Points: &three})
+	if err != nil {
+		t.Fatal(err)
+	}
+	b, err := s.Create(NewTicket{Title: "B", Points: &five})
+	if err != nil {
+		t.Fatal(err)
+	}
+	one, err := s.NewSprint(SprintInput{Name: "One"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	two, err := s.NewSprint(SprintInput{Name: "Two"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := s.AddToSprint(one.Code, []string{a.Code, b.Code}); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := s.CompleteSprint(one.Code); err == nil || fail.As(err).Message != "SPRINT-0001 is not active" {
+		t.Errorf("planned: %v", err)
+	}
+	if _, err := s.StartSprint(one.Code); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := s.Move(a.Code, "done", nil); err != nil {
+		t.Fatal(err)
+	}
+	closed, err := s.CompleteSprint("current")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if closed.State != "closed" || closed.Closed != "2026-10-27T14:02:00+08:00" || closed.DonePoints != 3 || closed.ScopePoints != 8 {
+		t.Errorf("closed %+v", closed)
+	}
+	if len(closed.Completed) != 1 || closed.Completed[0].Code != a.Code || len(closed.Moved) != 1 || closed.Moved[0] != (api.SprintEntry{Code: b.Code, Points: closed.Moved[0].Points, To: two.Code}) || *closed.Moved[0].Points != 5 {
+		t.Errorf("lists %+v %+v", closed.Completed, closed.Moved)
+	}
+	if got, _ := s.Get(b.Code); got.Sprint != two.Code {
+		t.Errorf("b %+v", got)
+	}
+	if got, _ := s.Get(a.Code); got.Sprint != one.Code {
+		t.Errorf("a %+v", got)
+	}
+
+	// A closed sprint keeps its tickets.
+	empty := ""
+	if _, err := s.Update(a.Code, Edit{Sprint: &empty}); err == nil || fail.As(err).Message != "SPRINT-0001 is closed" {
+		t.Errorf("leave closed: %v", err)
+	}
+	if _, err := s.AddToSprint(one.Code, []string{b.Code}); err == nil || fail.As(err).Message != "SPRINT-0001 is closed" {
+		t.Errorf("join closed: %v", err)
+	}
+	if _, err := s.Update(a.Code, Edit{Sprint: &one.Code}); err != nil {
+		t.Errorf("unchanged closed sprint: %v", err)
+	}
+
+	// With no planned sprint left, completing takes the ticket out of any sprint and leaves its column alone.
+	if _, err := s.StartSprint(two.Code); err != nil {
+		t.Fatal(err)
+	}
+	again, err := s.CompleteSprint(two.Code)
+	if err != nil || len(again.Moved) != 1 || again.Moved[0].To != "" {
+		t.Fatalf("again %+v %v", again, err)
+	}
+	if got, _ := s.Get(b.Code); got.Sprint != "" || got.Column != "backlog" {
+		t.Errorf("b after the last sprint %+v", got)
+	}
+}
+
+func TestABrokenActiveSprintFileStopsAWriteBeforeItLands(t *testing.T) {
+	s := setup(t)
+	a, err := s.Create(NewTicket{Title: "A"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	one, err := s.NewSprint(SprintInput{Name: "One"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := s.AddToSprint(one.Code, []string{a.Code}); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := s.StartSprint(one.Code); err != nil {
+		t.Fatal(err)
+	}
+	path := filepath.Join(s.cfg.Dir, filepath.FromSlash(one.Path))
+	if err := os.WriteFile(path, []byte("---\nname: One\nstate: active\ncommitted: [unclosed\n---\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	sp, err := store.LoadSprint(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := sp.Doc.Bytes(); err == nil {
+		t.Fatal("the test frontmatter should be read only in part")
+	}
+
+	_, err = s.Create(NewTicket{Title: "X"})
+	if f := fail.As(err); f.Kind != fail.Validation || !strings.HasPrefix(f.Message, "docs/dev/sprints/SPRINT-0001-one.md: ") {
+		t.Fatalf("create: %v", err)
+	}
+	if _, err := s.Get("ABC-0002"); err == nil || fail.As(err).Kind != fail.NotFound {
+		t.Errorf("ABC-0002 was written: %v", err)
+	}
+}
+
+func TestStartRefusesAHandEditedEndBeforeTheStart(t *testing.T) {
+	s := setup(t)
+	sp, err := s.NewSprint(SprintInput{Name: "One", Start: "2026-11-02"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	path := filepath.Join(s.cfg.Dir, sp.Path)
+	data, err := os.ReadFile(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(path, []byte(strings.Replace(string(data), "start: 2026-11-02\n", "start: 2026-11-02\nend: 2026-11-01\n", 1)), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := s.StartSprint(sp.Code); err == nil || fail.As(err).Message != "end 2026-11-01 is before start 2026-11-02" {
+		t.Errorf("start: %v", err)
 	}
 }

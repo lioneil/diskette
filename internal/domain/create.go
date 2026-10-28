@@ -19,9 +19,9 @@ import (
 var templates embed.FS
 
 type NewTicket struct {
-	Title, Type, Priority, Assignee, Due, Parent string
-	Points                                       *int
-	Labels                                       []string
+	Title, Type, Priority, Assignee, Due, Parent, Sprint string
+	Points                                               *int
+	Labels                                               []string
 }
 
 // Create mints the next code and writes the ticket into the first column, with the body from its type's template.
@@ -44,6 +44,11 @@ func (s *Service) Create(in NewTicket) (api.Ticket, error) {
 			return err
 		}
 		var err error
+		if in.Sprint != "" {
+			if in.Sprint, err = s.joinable(in.Sprint); err != nil {
+				return err
+			}
+		}
 		if code, err = s.mint(); err != nil {
 			return err
 		}
@@ -64,6 +69,7 @@ func (s *Service) Create(in NewTicket) (api.Ticket, error) {
 		}
 		d.SetTime("due", in.Due)
 		d.Set("parent", in.Parent)
+		d.Set("sprint", in.Sprint)
 		d.SetTime("created", now)
 		d.SetTime("updated", now)
 		data, err := d.Bytes()

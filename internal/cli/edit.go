@@ -12,7 +12,7 @@ import (
 )
 
 func (a *app) editCmd() *cobra.Command {
-	var title, typ, priority, assignee, due, parent, body, bodyFile string
+	var title, typ, priority, assignee, due, parent, sprint, body, bodyFile string
 	var points int
 	var labels []string
 	var e domain.Edit
@@ -29,6 +29,7 @@ func (a *app) editCmd() *cobra.Command {
 			}{
 				{"title", &title, &e.Title}, {"type", &typ, &e.Type}, {"priority", &priority, &e.Priority},
 				{"assignee", &assignee, &e.Assignee}, {"due", &due, &e.Due}, {"parent", &parent, &e.Parent},
+				{"sprint", &sprint, &e.Sprint},
 			} {
 				if f.Changed(field.name) {
 					*field.to = field.from
@@ -91,6 +92,7 @@ func (a *app) editCmd() *cobra.Command {
 	f.IntVar(&points, "points", 0, "story points")
 	f.StringVar(&due, "due", "", "due date, YYYY-MM-DD, or empty to clear")
 	f.StringVar(&parent, "parent", "", "code of the parent epic, or empty to clear")
+	f.StringVar(&sprint, "sprint", "", "sprint code, current for the active sprint, or empty to clear")
 	f.StringArrayVar(&labels, "label", nil, "label (repeatable); replaces the labels, and --label \"\" clears them")
 	f.StringVar(&body, "body", "", "new body text, or - to read it from stdin")
 	f.StringVar(&bodyFile, "body-file", "", "read the new body from a file")

@@ -21,7 +21,7 @@ import (
 	"github.com/lioneil/diskette/internal/store"
 )
 
-const schemaVersion = "3"
+const schemaVersion = "4"
 
 const schema = `
 CREATE TABLE meta (key TEXT PRIMARY KEY, value TEXT NOT NULL);
@@ -40,6 +40,7 @@ CREATE TABLE tickets (
 	points INTEGER,
 	due TEXT NOT NULL,
 	parent TEXT NOT NULL,
+	sprint TEXT NOT NULL,
 	ord INTEGER,
 	created TEXT NOT NULL,
 	updated TEXT NOT NULL,
@@ -54,7 +55,7 @@ CREATE INDEX links_target ON links (target);
 CREATE VIRTUAL TABLE tickets_fts USING fts5 (code UNINDEXED, title, body);
 `
 
-const ticketColumns = `code, column_name, path, hash, title, type, priority, assignee, reporter, points, due, parent, ord, created, updated, resolved, body`
+const ticketColumns = `code, column_name, path, hash, title, type, priority, assignee, reporter, points, due, parent, sprint, ord, created, updated, resolved, body`
 
 // errSchema marks a database that was written by another schema version or is not an index at all.
 var errSchema = errors.New("index schema is not this version's")
@@ -74,9 +75,9 @@ type Changes struct {
 // Query filters a listing. Values within one field are ORed, fields are ANDed, and Text is matched
 // word by word as prefixes. Hidden columns are left out unless All is set or Columns names them.
 type Query struct {
-	Columns, Types, Priorities, Assignees, Labels []string
-	Text                                          string
-	All                                           bool
+	Columns, Types, Priorities, Assignees, Labels, Sprints []string
+	Text                                                   string
+	All                                                    bool
 }
 
 // Open opens the project's index. A database from another schema, or a corrupt one, is deleted and
@@ -330,9 +331,9 @@ func upsert(tx *sql.Tx, t api.Ticket, links map[string][]string, state fileState
 	if err := remove(tx, t.Code); err != nil {
 		return err
 	}
-	res, err := tx.Exec(`INSERT INTO tickets (code, column_name, path, mtime, size, hash, title, type, priority, assignee, reporter, points, due, parent, ord, created, updated, resolved, body)
-		VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-		t.Code, t.Column, state.path, state.mtime, state.size, t.Hash, t.Title, t.Type, t.Priority, t.Assignee, t.Reporter, t.Points, t.Due, t.Parent, t.Order, t.Created, t.Updated, t.Resolved, t.Body)
+	res, err := tx.Exec(`INSERT INTO tickets (code, column_name, path, mtime, size, hash, title, type, priority, assignee, reporter, points, due, parent, sprint, ord, created, updated, resolved, body)
+		VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+		t.Code, t.Column, state.path, state.mtime, state.size, t.Hash, t.Title, t.Type, t.Priority, t.Assignee, t.Reporter, t.Points, t.Due, t.Parent, t.Sprint, t.Order, t.Created, t.Updated, t.Resolved, t.Body)
 	if err != nil {
 		return err
 	}
@@ -402,6 +403,7 @@ func (ix *Index) List(q Query) ([]api.Ticket, error) {
 	in("type", q.Types)
 	in("priority", q.Priorities)
 	in("assignee", q.Assignees)
+	in("sprint", q.Sprints)
 	if len(q.Labels) > 0 {
 		where = append(where, "code IN (SELECT code FROM labels WHERE label IN ("+strings.TrimSuffix(strings.Repeat("?, ", len(q.Labels)), ", ")+"))")
 		for _, l := range q.Labels {
@@ -468,7 +470,7 @@ func (ix *Index) query(text string, args ...any) ([]api.Ticket, error) {
 		var t api.Ticket
 		var path string
 		var points, order sql.NullInt64
-		if err := rows.Scan(&t.Code, &t.Column, &path, &t.Hash, &t.Title, &t.Type, &t.Priority, &t.Assignee, &t.Reporter, &points, &t.Due, &t.Parent, &order, &t.Created, &t.Updated, &t.Resolved, &t.Body); err != nil {
+		if err := rows.Scan(&t.Code, &t.Column, &path, &t.Hash, &t.Title, &t.Type, &t.Priority, &t.Assignee, &t.Reporter, &points, &t.Due, &t.Parent, &t.Sprint, &order, &t.Created, &t.Updated, &t.Resolved, &t.Body); err != nil {
 			rows.Close()
 			return nil, err
 		}

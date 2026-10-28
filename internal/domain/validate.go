@@ -63,12 +63,14 @@ func (s *Service) checkAssignee(value string) error {
 	return s.checkHandle(value)
 }
 
-func checkDue(value string) error {
+func checkDue(value string) error { return checkDate("due", value) }
+
+func checkDate(field, value string) error {
 	if value == "" {
 		return nil
 	}
 	if _, err := time.Parse("2006-01-02", value); err != nil {
-		return fail.New(fail.Validation, fmt.Sprintf("due %q is not a YYYY-MM-DD date", value), "")
+		return fail.New(fail.Validation, fmt.Sprintf("%s %q is not a YYYY-MM-DD date", field, value), "")
 	}
 	return nil
 }

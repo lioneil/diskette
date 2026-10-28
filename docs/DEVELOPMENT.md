@@ -36,7 +36,6 @@ stays navigable in the docs viewer.
 
 | Code | Status | Item | Priority | Size |
 |---|---|---|---|---|
-| DEV-0010 | &#9744; | Sprints: plan, start, scope changes and complete | High | M |
 | DEV-0004 | &#9744; | Web board: kanban, backlog, sprint planning, burndown and browser CRUD | Medium | L |
 | DEV-0011 | &#9744; | Health and import: doctor, reindex, renumber and the tracker importer | High | M |
 | DEV-0003 | &#9744; | MCP server with identity and hash-checked writes | High | M |
@@ -65,7 +64,7 @@ _None._
 
 | Code | Status | Item | Priority | Size |
 |---|---|---|---|---|
-| DEV-0009 | &#9744; | Ticket content and team: comments, links, docs and handles | High | M |
+| DEV-0010 | &#9744; | Sprints: plan, start, scope changes and complete | High | M |
 
 ---
 
@@ -75,6 +74,7 @@ _Recently completed. Pruned manually._
 
 | Code | Status | Item | Priority | Size |
 |---|---|---|---|---|
+| DEV-0009 | &#9745; | Ticket content and team: comments, links, docs and handles | High | M |
 | DEV-0008 | &#9745; | Core foundation: Go layout, file store, lock, index and ticket CRUD | High | L |
 
 ---

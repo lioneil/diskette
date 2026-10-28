@@ -1,0 +1,239 @@
+package cli
+
+import (
+	"fmt"
+	"strconv"
+	"strings"
+	"text/tabwriter"
+
+	"github.com/spf13/cobra"
+
+	"github.com/lioneil/diskette/internal/api"
+	"github.com/lioneil/diskette/internal/domain"
+)
+
+func (a *app) sprintCmd() *cobra.Command {
+	sprint := &cobra.Command{
+		Use:   "sprint",
+		Short: "Plan, start and complete sprints",
+		Long:  "Wherever a command takes SPRINT, current names the active sprint.",
+		Args:  args(0, "sprint new|start|add|remove|complete|list|show"),
+		RunE:  func(c *cobra.Command, _ []string) error { return c.Help() },
+	}
+	sprint.AddCommand(a.sprintNewCmd(), a.sprintStartCmd(), a.sprintAddCmd(), a.sprintRemoveCmd(), a.sprintCompleteCmd(), a.sprintListCmd(), a.sprintShowCmd())
+	return sprint
+}
+
+// with opens the project, runs fn and closes the project.
+func (a *app) with(fn func(*domain.Service) error) error {
+	s, err := a.service()
+	if err != nil {
+		return err
+	}
+	defer s.Close()
+	return fn(s)
+}
+
+// count is "1 ticket" or "3 tickets".
+func count(n int, noun string) string {
+	if n == 1 {
+		return "1 " + noun
+	}
+	return strconv.Itoa(n) + " " + noun + "s"
+}
+
+// tally is "<N> tickets, <P> points" for one of a sprint's lists, or "" when it is empty.
+func tally(entries []api.SprintEntry) string {
+	if len(entries) == 0 {
+		return ""
+	}
+	points := 0
+	for _, e := range entries {
+		if e.Points != nil {
+			points += *e.Points
+		}
+	}
+	return count(len(entries), "ticket") + ", " + count(points, "point")
+}
+
+func (a *app) sprintNewCmd() *cobra.Command {
+	var in domain.SprintInput
+	c := &cobra.Command{
+		Use:   `new "Name"`,
+		Short: "Plan a sprint",
+		Args:  args(1, `sprint new "Name" [--goal TEXT] [--start YYYY-MM-DD] [--end YYYY-MM-DD]`),
+		RunE: func(_ *cobra.Command, argv []string) error {
+			in.Name = argv[0]
+			return a.with(func(s *domain.Service) error {
+				sp, err := s.NewSprint(in)
+				if err != nil {
+					return err
+				}
+				if a.json {
+					return a.printJSON(sp)
+				}
+				fmt.Fprintf(a.stdout, "%s\t%s\n", sp.Code, sp.Path)
+				return nil
+			})
+		},
+	}
+	f := c.Flags()
+	f.StringVar(&in.Goal, "goal", "", "what the sprint is for")
+	f.StringVar(&in.Start, "start", "", "first day, YYYY-MM-DD (default: the day it starts)")
+	f.StringVar(&in.End, "end", "", "last day, YYYY-MM-DD (default: two weeks from the start)")
+	return c
+}
+
+func (a *app) sprintStartCmd() *cobra.Command {
+	return &cobra.Command{
+		Use:   "start SPRINT",
+		Short: "Start a planned sprint and record the tickets it commits to",
+		Args:  args(1, "sprint start SPRINT"),
+		RunE: func(_ *cobra.Command, argv []string) error {
+			return a.with(func(s *domain.Service) error {
+				sp, err := s.StartSprint(argv[0])
+				if err != nil {
+					return err
+				}
+				if a.json {
+					return a.printJSON(sp)
+				}
+				fmt.Fprintf(a.stdout, "started %s, %s committed\n", sp.Code, count(sp.ScopePoints, "point"))
+				return nil
+			})
+		},
+	}
+}
+
+func (a *app) sprintAddCmd() *cobra.Command {
+	return &cobra.Command{
+		Use:   "add SPRINT CODE...",
+		Short: "Put tickets in a sprint",
+		Args:  minArgs(2, "sprint add SPRINT CODE..."),
+		RunE: func(_ *cobra.Command, argv []string) error {
+			return a.with(func(s *domain.Service) error {
+				sp, err := s.AddToSprint(argv[0], argv[1:])
+				if err != nil {
+					return err
+				}
+				if a.json {
+					return a.printJSON(sp)
+				}
+				fmt.Fprintf(a.stdout, "added %s to %s\n", strings.Join(argv[1:], ", "), sp.Code)
+				return nil
+			})
+		},
+	}
+}
+
+func (a *app) sprintRemoveCmd() *cobra.Command {
+	return &cobra.Command{
+		Use:   "remove CODE...",
+		Short: "Take tickets out of their sprint",
+		Args:  minArgs(1, "sprint remove CODE..."),
+		RunE: func(_ *cobra.Command, argv []string) error {
+			return a.with(func(s *domain.Service) error {
+				tickets, err := s.RemoveFromSprint(argv)
+				if err != nil {
+					return err
+				}
+				if a.json {
+					return a.printJSON(tickets)
+				}
+				fmt.Fprintf(a.stdout, "removed %s from their sprint\n", strings.Join(argv, ", "))
+				return nil
+			})
+		},
+	}
+}
+
+func (a *app) sprintCompleteCmd() *cobra.Command {
+	return &cobra.Command{
+		Use:   "complete SPRINT",
+		Short: "Close the active sprint and move its open tickets to the next planned sprint",
+		Args:  args(1, "sprint complete SPRINT"),
+		RunE: func(_ *cobra.Command, argv []string) error {
+			return a.with(func(s *domain.Service) error {
+				sp, err := s.CompleteSprint(argv[0])
+				if err != nil {
+					return err
+				}
+				if a.json {
+					return a.printJSON(sp)
+				}
+				if len(sp.Moved) == 0 {
+					fmt.Fprintf(a.stdout, "completed %s: %s done, no tickets moved\n", sp.Code, count(sp.DonePoints, "point"))
+					return nil
+				}
+				to := sp.Moved[0].To
+				if to == "" {
+					to = "the backlog"
+				}
+				fmt.Fprintf(a.stdout, "completed %s: %s done, %s moved to %s\n", sp.Code, count(sp.DonePoints, "point"), count(len(sp.Moved), "ticket"), to)
+				return nil
+			})
+		},
+	}
+}
+
+func (a *app) sprintListCmd() *cobra.Command {
+	return &cobra.Command{
+		Use:   "list",
+		Short: "List the sprints",
+		Args:  args(0, "sprint list"),
+		RunE: func(*cobra.Command, []string) error {
+			return a.with(func(s *domain.Service) error {
+				sprints, err := s.Sprints()
+				if err != nil {
+					return err
+				}
+				if a.json {
+					return a.printJSON(sprints)
+				}
+				rows := [][]string{{"CODE", "STATE", "START", "END", "POINTS", "NAME"}}
+				for _, sp := range sprints {
+					rows = append(rows, []string{sp.Code, sp.State, sp.Start, sp.End, fmt.Sprintf("%d/%d", sp.DonePoints, sp.ScopePoints), sp.Name})
+				}
+				return writeRows(a.stdout, rows)
+			})
+		},
+	}
+}
+
+func (a *app) sprintShowCmd() *cobra.Command {
+	return &cobra.Command{
+		Use:   "show SPRINT",
+		Short: "Print a sprint's fields, goal and tickets",
+		Args:  args(1, "sprint show SPRINT"),
+		RunE: func(_ *cobra.Command, argv []string) error {
+			return a.with(func(s *domain.Service) error {
+				sp, err := s.Sprint(argv[0])
+				if err != nil {
+					return err
+				}
+				if a.json {
+					return a.printJSON(sp)
+				}
+				w := tabwriter.NewWriter(a.stdout, 0, 0, 2, ' ', 0)
+				for _, field := range [][2]string{
+					{"code", sp.Code}, {"name", sp.Name}, {"state", sp.State}, {"start", sp.Start}, {"end", sp.End}, {"closed", sp.Closed},
+					{"points", fmt.Sprintf("%d/%d", sp.DonePoints, sp.ScopePoints)}, {"committed", tally(sp.Committed)}, {"added", tally(sp.Added)},
+					{"removed", tally(sp.Removed)}, {"completed", tally(sp.Completed)}, {"moved", tally(sp.Moved)}, {"path", sp.Path},
+				} {
+					if field[1] != "" {
+						fmt.Fprintf(w, "%s\t%s\n", field[0], field[1])
+					}
+				}
+				if err := w.Flush(); err != nil {
+					return err
+				}
+				fmt.Fprintf(a.stdout, "\n%s", sp.Body)
+				if len(sp.Tickets) == 0 {
+					return nil
+				}
+				fmt.Fprintln(a.stdout)
+				return writeTable(a.stdout, sp.Tickets)
+			})
+		},
+	}
+}

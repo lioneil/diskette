@@ -45,6 +45,7 @@ func (t *Ticket) API(projectDir string) api.Ticket {
 		Points:   d.GetInt("points"),
 		Due:      d.Get("due"),
 		Parent:   d.Get("parent"),
+		Sprint:   d.Get("sprint"),
 		Order:    d.GetInt("order"),
 		Created:  d.Get("created"),
 		Updated:  d.Get("updated"),

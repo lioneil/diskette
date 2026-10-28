@@ -1,0 +1,65 @@
+# sprints are numbered files, and only one can be active
+exec git init -q
+exec git config user.email ada@example.com
+exec git config user.name 'Ada Lovelace'
+diskette init --key ABC
+diskette new 'Cache the config' --points 3
+diskette new 'Fix the parser' --points 5
+diskette new 'Write the docs' --points 2
+diskette new 'Tidy the logs' --points 1
+diskette sprint new 'Checkout polish' --goal 'Ship checkout.'
+stdout '^SPRINT-0001\tdocs/dev/sprints/SPRINT-0001-checkout-polish.md$'
+diskette sprint new 'Next up'
+stdout '^SPRINT-0002\t'
+diskette sprint add SPRINT-0001 ABC-0001 ABC-0002
+stdout '^added ABC-0001, ABC-0002 to SPRINT-0001$'
+grep '^sprint: SPRINT-0001$' docs/dev/backlog/ABC-0001/ABC-0001-ticket-cache-the-config.md
+diskette sprint start SPRINT-0001
+stdout '^started SPRINT-0001, 8 points committed$'
+grep '^state: active$' docs/dev/sprints/SPRINT-0001-checkout-polish.md
+grep '\{code: ABC-0002, points: 5\}' docs/dev/sprints/SPRINT-0001-checkout-polish.md
+! diskette sprint start SPRINT-0002
+stderr 'SPRINT-0001 is active'
+diskette list sprint=current
+stdout 'ABC-0001'
+stdout 'ABC-0002'
+! stdout 'ABC-0003'
+
+# every scope change is logged once
+diskette sprint add current ABC-0003
+diskette edit ABC-0004 --sprint current
+diskette sprint remove ABC-0003
+stdout '^removed ABC-0003 from their sprint$'
+diskette sprint show current
+stdout '^added +2 tickets, 3 points$'
+stdout '^removed +1 ticket, 2 points$'
+stdout 'Ship checkout\.'
+grep -count=2 'code: ABC-0003' docs/dev/sprints/SPRINT-0001-checkout-polish.md
+grep -count=1 'code: ABC-0004' docs/dev/sprints/SPRINT-0001-checkout-polish.md
+rm .diskette/state.sqlite
+diskette sprint show current
+grep -count=2 'code: ABC-0003' docs/dev/sprints/SPRINT-0001-checkout-polish.md
+
+# completing moves the open tickets to the next planned sprint
+diskette move ABC-0001 done
+diskette sprint complete SPRINT-0001
+stdout '^completed SPRINT-0001: 3 points done, 2 tickets moved to SPRINT-0002$'
+grep '^state: closed$' docs/dev/sprints/SPRINT-0001-checkout-polish.md
+grep '\{code: ABC-0002, points: 5, to: SPRINT-0002\}' docs/dev/sprints/SPRINT-0001-checkout-polish.md
+grep '^sprint: SPRINT-0002$' docs/dev/backlog/ABC-0002/ABC-0002-ticket-fix-the-parser.md
+grep '^sprint: SPRINT-0001$' docs/dev/done/ABC-0001/ABC-0001-ticket-cache-the-config.md
+diskette sprint list
+stdout '^SPRINT-0001 +closed +\S+ +\S+ +3/9 +Checkout polish$'
+stdout '^SPRINT-0002 +planned +0/6 +Next up$'
+! diskette edit ABC-0001 --sprint ''
+stderr 'SPRINT-0001 is closed'
+
+# with no planned sprint, completing returns the open tickets to the backlog
+diskette sprint start SPRINT-0002
+diskette sprint complete current
+stdout '^completed SPRINT-0002: 0 points done, 2 tickets moved to the backlog$'
+! grep '^sprint:' docs/dev/backlog/ABC-0002/ABC-0002-ticket-fix-the-parser.md
+grep '\{code: ABC-0002, points: 5\}' docs/dev/sprints/SPRINT-0002-next-up.md
+diskette sprint show SPRINT-0001 --json
+stdout '"state":"closed"'
+stdout '"done_points":3'
