@@ -42,7 +42,7 @@ A mention is `@` followed by a handle, where the `@` starts the text or follows 
 
 ### Comments
 
-`diskette comment CODE TEXT [--reply-to ID]` writes one file in the ticket's `comments/` folder and never writes the ticket file. `TEXT` of `-` reads the comment from stdin. The author is me; the command exits 2 when me cannot be found.
+`diskette comment CODE TEXT [--reply-to ID]` writes one file in the ticket's `comments/` folder and never writes the ticket file. `TEXT` of `-` reads the comment from stdin. The author is me; the command exits 2 when me cannot be found. It prints the comment's ID and path, separated by a tab.
 
 - **File.** `comments/<CODE>-comment-<YYYYMMDD-HHMMSS>-<handle>.md`, with the time in local time. Its frontmatter is `author`, `created` (RFC 3339) and, for a reply, `reply_to`. The body is the text with one trailing newline. When that file name is taken, the time moves on one second until it is free, and `created` matches the name, so file names stay unique and sort in order.
 - **ID.** A comment's ID is the part of its file name after `comment-`, without `.md`, for example `20261028-151000-lioneil`.
@@ -53,10 +53,10 @@ Editing and deleting comments come with the web board's comment actions (DEV-000
 
 ### Links
 
-`diskette link A KIND B` records that A blocks, relates to or duplicates B. `diskette unlink A KIND B` removes it. `KIND` is `blocks`, `relates` or `duplicates`; another word exits 2 with the nearest kind as the hint.
+`diskette link A KIND B` prints `<A> <KIND> <B>` and records that A blocks, relates to or duplicates B. `diskette unlink A KIND B` removes it. `KIND` is `blocks`, `relates` or `duplicates`; another word exits 2 with the nearest kind as the hint.
 
 - **On disk.** A link is written on A only, as `links: {blocks: [B], ...}` in A's frontmatter, kinds in the order blocks, relates, duplicates, codes in the order added. A kind with no codes is left out, and `links` is removed when every kind is empty. Writing a link stamps A's `updated`.
-- **Rules.** A and B must both exist, and A cannot link to itself. Adding a link that already exists changes nothing. `relates` goes both ways, so `link A relates B` changes nothing when B already relates to A, and `unlink A relates B` removes the link from whichever ticket holds it. Unlinking a link that does not exist exits 2 with `<A> does not <kind> <B>`.
+- **Rules.** A and B must both exist, and A cannot link to itself. Adding a link that already exists changes nothing. `relates` goes both ways, so `link A relates B` changes nothing when B already relates to A, and `unlink A relates B` removes the link from whichever ticket holds it. Unlinking a link that does not exist exits 2 with `<A> does not block <B>` (or `relate to`, `duplicate`). Unlinking does not require B to exist, so a link to a deleted ticket can be removed.
 - **Index.** A `links(code, kind, target)` table holds every written link. The index schema version goes to 3, so existing indexes are rebuilt on the next open. Links whose target no longer exists are kept and shown; DEV-0011's `doctor` reports them.
 - **Inverses.** Reading a ticket's links returns its own links plus the inverse of every link naming it: `blocked-by` for `blocks`, `relates` for `relates`, `duplicated-by` for `duplicates`.
 
@@ -70,10 +70,10 @@ Editing and deleting comments come with the web board's comment actions (DEV-000
 
 ### show
 
-`diskette show CODE` prints, after the fields and before the body:
+`diskette show CODE` adds rows to its field table, after `hash` and before the body:
 
-- `links` lines, one per link, as `<kind words> <code> <title>` (`blocked by`, `duplicated by` with a space), or the code alone when the target is missing;
-- `docs` lines, one per document, as `<kind> <path>`;
+- one row per link, named by the kind in words (`blocks`, `blocked by`, `relates`, `duplicates`, `duplicated by`), with the value `<code> <title>`, or the code alone when that ticket does not exist;
+- one row per document, named by its kind, with its path as the value;
 
 and after the body a `Comments` section with each comment as `<author>  <created>  <id>` followed by its text, replies indented two spaces under the comment they answer, in file name order.
 
@@ -121,7 +121,7 @@ Editing and deleting comments (DEV-0004), indexing and searching comments, `@men
 **VP-2: Identity and team (AC 2, AC 3, AC 4)**
 - Preconditions: the same repo, with a comment line added by hand to `config.yml`.
 - Expectations: `whoami` falls back to the git email, `whoami claude` after `team add claude --agent` switches me, and the next ticket and comment carry `claude`; unknown handles are refused.
-- Verified when: `team add` leaves the hand-written comment in `config.yml`, `whoami --json` shows `"source":"git"` then `"source":"set"`, the new ticket has `reporter: claude`, and `diskette new X --assignee lionel`, `diskette whoami bob` and `diskette comment A 'ping @cluade'` each exit 2 with `not on the team` and `did you mean`.
+- Verified when: `team add` leaves the hand-written comment in `config.yml`, `whoami --json` shows `"source":"git"` then `"source":"set"`, the new ticket has `reporter: claude`, and `diskette new X --assignee adaa`, `diskette whoami cluade` and `diskette comment A 'ping @cluade'` each exit 2 with `not on the team` and `did you mean`.
 
 **VP-3: Local kinds stay out of git (AC 5)**
 - Preconditions: the same repo with everything committed.
