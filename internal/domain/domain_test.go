@@ -9,6 +9,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/lioneil/diskette/internal/api"
 	"github.com/lioneil/diskette/internal/config"
 	"github.com/lioneil/diskette/internal/fail"
 	"github.com/lioneil/diskette/internal/index"
@@ -26,6 +27,7 @@ func setup(t *testing.T) *Service {
 		t.Fatal(err)
 	}
 	s.Now = func() time.Time { return time.Date(2026, 10, 27, 14, 2, 0, 0, time.FixedZone("", 8*3600)) }
+	s.GitEmail = func() string { return "" }
 	t.Cleanup(func() { s.Close() })
 	return s
 }
@@ -39,6 +41,45 @@ func TestAnUnknownHandleIsNotOnTheTeam(t *testing.T) {
 	_, err = s.Create(NewTicket{Title: "A", Assignee: "zzzzzzzz"})
 	if f := fail.As(err); f.Hint != "run diskette team list" {
 		t.Errorf("far: hint %q", f.Hint)
+	}
+}
+
+func TestMeComesFromLocalThenTheGitEmail(t *testing.T) {
+	s := setup(t)
+	s.cfg.Team = append(s.cfg.Team, config.Member{Handle: "bob", Name: "Bob", Email: "Bob@Example.com"})
+	if _, err := s.Me(); fail.As(err).Message != "no handle for this clone" || fail.As(err).Hint != "run diskette whoami HANDLE" {
+		t.Fatalf("nobody: %v", err)
+	}
+	s.GitEmail = func() string { return "bob@example.com" }
+	if me, err := s.Me(); err != nil || me.Handle != "bob" || me.Source != "git" {
+		t.Fatalf("git: %+v %v", me, err)
+	}
+	ticket, err := s.Create(NewTicket{Title: "A"})
+	if err != nil || ticket.Reporter != "bob" {
+		t.Fatalf("reporter: %+v %v", ticket, err)
+	}
+	if _, err := s.SetMe("adda"); fail.As(err).Hint != "did you mean ada?" {
+		t.Errorf("unknown: %v", err)
+	}
+	if me, err := s.SetMe("ada"); err != nil || me.Handle != "ada" || me.Name != "Ada Lovelace" || me.Source != "set" {
+		t.Fatalf("set: %+v %v", me, err)
+	}
+	if me, err := s.Me(); err != nil || me.Handle != "ada" || me.Source != "set" {
+		t.Errorf("after set: %+v %v", me, err)
+	}
+}
+
+func TestAddMemberDefaultsTheNameToTheHandle(t *testing.T) {
+	s := setup(t)
+	added, err := s.AddMember(api.Member{Handle: "claude", Kind: "agent"})
+	if err != nil || added.Name != "claude" {
+		t.Fatalf("%+v %v", added, err)
+	}
+	if team := s.Team(); team[len(team)-1] != (api.Member{Handle: "claude", Name: "claude", Kind: "agent"}) {
+		t.Errorf("team %+v", team)
+	}
+	if !strings.Contains(read(t, s, ".diskette/config.yml"), "handle: claude") {
+		t.Error("config.yml has no claude")
 	}
 }
 

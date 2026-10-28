@@ -11,6 +11,7 @@ import (
 	"strings"
 
 	"github.com/lioneil/diskette/internal/api"
+	"github.com/lioneil/diskette/internal/fail"
 	"github.com/lioneil/diskette/internal/store"
 )
 
@@ -36,6 +37,12 @@ func (s *Service) Create(in NewTicket) (api.Ticket, error) {
 		if err := first(checkTitle(in.Title), s.checkType(in.Type), checkPriority(in.Priority), s.checkAssignee(in.Assignee), checkDue(in.Due), checkPoints(in.Points), s.checkParent(in.Parent, in.Type)); err != nil {
 			return err
 		}
+		reporter := ""
+		if me, err := s.Me(); err == nil {
+			reporter = me.Handle
+		} else if fail.As(err).Kind != fail.Validation {
+			return err
+		}
 		var err error
 		if code, err = s.mint(); err != nil {
 			return err
@@ -50,6 +57,7 @@ func (s *Service) Create(in NewTicket) (api.Ticket, error) {
 		d.Set("type", in.Type)
 		d.Set("priority", in.Priority)
 		d.Set("assignee", in.Assignee)
+		d.Set("reporter", reporter)
 		d.SetList("labels", nonEmpty(in.Labels))
 		if in.Points != nil {
 			d.SetInt("points", *in.Points)
