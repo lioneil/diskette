@@ -1,6 +1,6 @@
 # Ticket content and team: Implementation Plan
 
-> **For agentic workers:** REQUIRED: use the delegating skill (recommended) or the executing skill to build this task by task. Steps use `- [ ]` checkboxes.
+> **For agentic workers:** REQUIRED: use the delegating skill (recommended) or the executing skill to build this task by task. Steps use `- [x]` checkboxes.
 
 **Code:** DEV-0009 · **Date:** 2026-10-28 · **Spec:** [DEV-0009-ticket-content-and-team.md](../specs/DEV-0009-ticket-content-and-team.md)
 
@@ -73,7 +73,7 @@ Everything ships together: the commands share the team checks and the `show` out
 - Consumes: `fail.Suggest(value string, options []string) string` (returns `"did you mean X?"` or `""`), `fail.New(kind fail.Kind, message, hint string) *fail.Error`.
 - Produces: `Config.Team []Member` (yaml key `team`), `(*Service).checkHandle(value string) error`.
 
-- [ ] **Step 1: Write the failing tests.** In `internal/config/config_test.go`, change the roster assertion in `TestInitWritesTheProject` to:
+- [x] **Step 1: Write the failing tests.** In `internal/config/config_test.go`, change the roster assertion in `TestInitWritesTheProject` to:
 
 ```go
 	if len(cfg.Team) != 1 || cfg.Team[0].Handle != "ada-lovelace" || cfg.Team[0].Name != "Ada Lovelace" {
@@ -104,8 +104,8 @@ func TestAnUnknownHandleIsNotOnTheTeam(t *testing.T) {
 }
 ```
 
-- [ ] **Step 2: Run them, watch them fail.** `go test ./internal/config/ ./internal/domain/` → FAIL: `cfg.Team undefined`.
-- [ ] **Step 3: Implement.** In `internal/config/config.go`, rename the field and its uses:
+- [x] **Step 2: Run them, watch them fail.** `go test ./internal/config/ ./internal/domain/` → FAIL: `cfg.Team undefined`.
+- [x] **Step 3: Implement.** In `internal/config/config.go`, rename the field and its uses:
 
 ```go
 	Team       []Member `yaml:"team"`
@@ -136,8 +136,8 @@ func (s *Service) checkAssignee(value string) error {
 
 In `internal/cli/new.go` and `internal/cli/edit.go` the `--assignee` help text says `team handle` (edit: `team handle, or empty to clear`). In `cmd/diskette/testdata/create.txtar` line 1 reads `# init seeds the team from git and refuses to run twice`.
 
-- [ ] **Step 4: Run them, watch them pass.** `go test ./...` → ok for every package.
-- [ ] **Step 5: Commit.** `gofmt -l . && go vet ./...`, then commit `refactor: call the roster the team`.
+- [x] **Step 4: Run them, watch them pass.** `go test ./...` → ok for every package.
+- [x] **Step 5: Commit.** `gofmt -l . && go vet ./...`, then commit `refactor: call the roster the team`.
 
 ### Task 2: Local settings, gitignore lines and adding a member in config
 
@@ -153,7 +153,7 @@ In `internal/cli/new.go` and `internal/cli/edit.go` the `--assignee` help text s
   - `(c *Config) AddMember(m Member) error`
   - `GitEmail(dir string) string`
 
-- [ ] **Step 1: Write the failing tests** in `internal/config/config_test.go`:
+- [x] **Step 1: Write the failing tests** in `internal/config/config_test.go`:
 
 ```go
 func TestLocalSettingsRoundTripAndStayIgnored(t *testing.T) {
@@ -241,8 +241,8 @@ Add `"slices"` to the imports. In `TestInitWritesTheProject`, after the `Init` c
 	}
 ```
 
-- [ ] **Step 2: Run them, watch them fail.** `go test ./internal/config/` → FAIL: `cfg.ReadLocal undefined`.
-- [ ] **Step 3: Implement** in `internal/config/config.go`. Add `"errors"`, `"io/fs"` and `"path"` to the imports, then:
+- [x] **Step 2: Run them, watch them fail.** `go test ./internal/config/` → FAIL: `cfg.ReadLocal undefined`.
+- [x] **Step 3: Implement** in `internal/config/config.go`. Add `"errors"`, `"io/fs"` and `"path"` to the imports, then:
 
 ```go
 // LocalFile holds this clone's own settings. .diskette/.gitignore keeps it out of git.
@@ -385,8 +385,8 @@ In `Init`, replace `data, err := yaml.Marshal(c)` with `data, err := encode(c)`,
 	}
 ```
 
-- [ ] **Step 4: Run them, watch them pass.** `go test ./...` → ok for every package.
-- [ ] **Step 5: Commit.** `gofmt -l . && go vet ./...`, then commit `feat: keep a local handle and add team members to config.yml`.
+- [x] **Step 4: Run them, watch them pass.** `go test ./...` → ok for every package.
+- [x] **Step 5: Commit.** `gofmt -l . && go vet ./...`, then commit `feat: keep a local handle and add team members to config.yml`.
 
 ### Task 3: Me, the team and the reporter in the domain
 
@@ -401,7 +401,7 @@ In `Init`, replace `data, err := yaml.Marshal(c)` with `data, err := encode(c)`,
   - `Service.GitEmail func() string`
   - `(s *Service) Team() []api.Member`, `(s *Service) AddMember(m api.Member) (api.Member, error)`, `(s *Service) Me() (api.Me, error)`, `(s *Service) SetMe(handle string) (api.Me, error)`.
 
-- [ ] **Step 1: Write the failing test** in `internal/domain/domain_test.go`. In `setup`, after `s.Now = ...`, add `s.GitEmail = func() string { return "" }` so the machine's git config never leaks into a test. Then add:
+- [x] **Step 1: Write the failing test** in `internal/domain/domain_test.go`. In `setup`, after `s.Now = ...`, add `s.GitEmail = func() string { return "" }` so the machine's git config never leaks into a test. Then add:
 
 ```go
 func TestMeComesFromLocalThenTheGitEmail(t *testing.T) {
@@ -446,8 +446,8 @@ func TestAddMemberDefaultsTheNameToTheHandle(t *testing.T) {
 
 Add `"github.com/lioneil/diskette/internal/api"` to the test imports.
 
-- [ ] **Step 2: Run it, watch it fail.** `go test ./internal/domain/` → FAIL: `s.GitEmail undefined`.
-- [ ] **Step 3: Implement.** In `internal/api/api.go`, add:
+- [x] **Step 2: Run it, watch it fail.** `go test ./internal/domain/` → FAIL: `s.GitEmail undefined`.
+- [x] **Step 3: Implement.** In `internal/api/api.go`, add:
 
 ```go
 // Member is a person or agent on the team. Kind is "agent" for an agent and empty for a person.
@@ -563,8 +563,8 @@ In `internal/domain/create.go`, inside the `mutate` closure right after the vali
 
 and after `d.Set("assignee", in.Assignee)` add `d.Set("reporter", reporter)`. Add `"github.com/lioneil/diskette/internal/fail"` to its imports.
 
-- [ ] **Step 4: Run it, watch it pass.** `go test ./...` → ok for every package.
-- [ ] **Step 5: Commit.** `gofmt -l . && go vet ./...`, then commit `feat: find the clone's handle and record it as the reporter`.
+- [x] **Step 4: Run it, watch it pass.** `go test ./...` → ok for every package.
+- [x] **Step 5: Commit.** `gofmt -l . && go vet ./...`, then commit `feat: find the clone's handle and record it as the reporter`.
 
 ### Task 4: The links field in the frontmatter
 
@@ -575,7 +575,7 @@ and after `d.Set("assignee", in.Assignee)` add `d.Set("reporter", reporter)`. Ad
 - Consumes: `(d *Doc) find(key string) int` (index of the key node in `d.fields.Content`, or -1), `(d *Doc) put(key string, value *yaml.Node)`, `(d *Doc) Delete(key string)`.
 - Produces: `var LinkKinds = []string{"blocks", "relates", "duplicates"}`, `(d *Doc) GetLinks() map[string][]string`, `(d *Doc) SetLinks(links map[string][]string)`.
 
-- [ ] **Step 1: Write the failing test** in `internal/store/store_test.go`:
+- [x] **Step 1: Write the failing test** in `internal/store/store_test.go`:
 
 ```go
 func TestLinksRoundTripInKindOrder(t *testing.T) {
@@ -608,8 +608,8 @@ func TestLinksRoundTripInKindOrder(t *testing.T) {
 
 Add `"slices"` to the imports if missing.
 
-- [ ] **Step 2: Run it, watch it fail.** `go test ./internal/store/` → FAIL: `d.GetLinks undefined`.
-- [ ] **Step 3: Implement** in `internal/store/doc.go`:
+- [x] **Step 2: Run it, watch it fail.** `go test ./internal/store/` → FAIL: `d.GetLinks undefined`.
+- [x] **Step 3: Implement** in `internal/store/doc.go`:
 
 ```go
 // LinkKinds are the kinds of link a ticket holds, in the order they are written.
@@ -667,8 +667,8 @@ func (d *Doc) SetLinks(links map[string][]string) {
 }
 ```
 
-- [ ] **Step 4: Run it, watch it pass.** `go test ./internal/store/` → ok.
-- [ ] **Step 5: Commit.** `gofmt -l . && go vet ./...`, then commit `feat: read and write a ticket's links`.
+- [x] **Step 4: Run it, watch it pass.** `go test ./internal/store/` → ok.
+- [x] **Step 5: Commit.** `gofmt -l . && go vet ./...`, then commit `feat: read and write a ticket's links`.
 
 ### Task 5: Links in the index, both ways
 
@@ -679,7 +679,7 @@ func (d *Doc) SetLinks(links map[string][]string) {
 - Consumes: `store.LinkKinds []string`, `(d *store.Doc) GetLinks() map[string][]string`, `store.LoadTicket(path string) (*store.Ticket, error)` (fields `Code`, `Column`, `Path`, `Doc`), `(t *store.Ticket) API(projectDir string) api.Ticket`.
 - Produces: `api.Link{Kind, Code, Title string}` (json `kind`, `code`, `title,omitempty`), `(ix *Index) Links(code string) ([]api.Link, error)`.
 
-- [ ] **Step 1: Write the failing test** in `internal/index/index_test.go`, using the file's `setup(t) (*config.Config, *Index)` and `write(t, cfg, column, code, front, body string) string` helpers:
+- [x] **Step 1: Write the failing test** in `internal/index/index_test.go`, using the file's `setup(t) (*config.Config, *Index)` and `write(t, cfg, column, code, front, body string) string` helpers:
 
 ```go
 func TestALinkShowsOnBothTickets(t *testing.T) {
@@ -718,8 +718,8 @@ func TestALinkShowsOnBothTickets(t *testing.T) {
 
 Add `"github.com/lioneil/diskette/internal/api"` to the test imports.
 
-- [ ] **Step 2: Run it, watch it fail.** `go test ./internal/index/` → FAIL: `ix.Links undefined`.
-- [ ] **Step 3: Implement.** In `internal/api/api.go`, add:
+- [x] **Step 2: Run it, watch it fail.** `go test ./internal/index/` → FAIL: `ix.Links undefined`.
+- [x] **Step 3: Implement.** In `internal/api/api.go`, add:
 
 ```go
 // Link is one link of a ticket: its own kinds blocks, relates and duplicates, or the inverses blocked-by,
@@ -794,8 +794,8 @@ func (ix *Index) links(query, code string) ([]api.Link, error) {
 }
 ```
 
-- [ ] **Step 4: Run it, watch it pass.** `go test ./internal/index/ ./internal/domain/` → ok (the schema version test sets the version to `0`, so it still proves a rebuild).
-- [ ] **Step 5: Commit.** `gofmt -l . && go vet ./...`, then commit `feat: index links and read them from both tickets`.
+- [x] **Step 4: Run it, watch it pass.** `go test ./internal/index/ ./internal/domain/` → ok (the schema version test sets the version to `0`, so it still proves a rebuild).
+- [x] **Step 5: Commit.** `gofmt -l . && go vet ./...`, then commit `feat: index links and read them from both tickets`.
 
 ### Task 6: Link and unlink in the domain
 
@@ -807,7 +807,7 @@ func (ix *Index) links(query, code string) ([]api.Link, error) {
 - Consumes: `store.LinkKinds`, `(d *store.Doc) GetLinks() map[string][]string`, `(d *store.Doc) SetLinks(map[string][]string)`, `(d *store.Doc) SetTime(key, value string)`, `(d *store.Doc) Bytes() ([]byte, error)`, `store.Write(path string, data []byte, expectedHash string) (string, error)`, `(s *Service) load(code string) (*store.Ticket, error)`, `(s *Service) Get(code string) (api.Ticket, error)`, `invalid(field, value string, options []string) error`, `s.stamp() string`.
 - Produces: `(s *Service) Link(code, kind, target string) (api.Ticket, error)`, `(s *Service) Unlink(code, kind, target string) (api.Ticket, error)`.
 
-- [ ] **Step 1: Write the failing test** in `internal/domain/domain_test.go`:
+- [x] **Step 1: Write the failing test** in `internal/domain/domain_test.go`:
 
 ```go
 func TestLinkWritesOneSideAndUnlinkRemovesIt(t *testing.T) {
@@ -851,8 +851,8 @@ func TestLinkWritesOneSideAndUnlinkRemovesIt(t *testing.T) {
 }
 ```
 
-- [ ] **Step 2: Run it, watch it fail.** `go test ./internal/domain/` → FAIL: `s.Link undefined`.
-- [ ] **Step 3: Implement** `internal/domain/links.go`:
+- [x] **Step 2: Run it, watch it fail.** `go test ./internal/domain/` → FAIL: `s.Link undefined`.
+- [x] **Step 3: Implement** `internal/domain/links.go`:
 
 ```go
 package domain
@@ -956,8 +956,8 @@ func (s *Service) writeLinks(t *store.Ticket, links map[string][]string) error {
 }
 ```
 
-- [ ] **Step 4: Run it, watch it pass.** `go test ./internal/domain/` → ok.
-- [ ] **Step 5: Commit.** `gofmt -l . && go vet ./...`, then commit `feat: link and unlink tickets`.
+- [x] **Step 4: Run it, watch it pass.** `go test ./internal/domain/` → ok.
+- [x] **Step 5: Commit.** `gofmt -l . && go vet ./...`, then commit `feat: link and unlink tickets`.
 
 ### Task 7: Comments
 
@@ -973,7 +973,7 @@ func (s *Service) writeLinks(t *store.Ticket, links map[string][]string) error {
   - `domain.NewComment{Text, ReplyTo string}`, `(s *Service) Comment(code string, in NewComment) (api.Comment, error)`, `(s *Service) Comments(code string) ([]api.Comment, error)`
   - `(s *Service) abs(rel string) string`, `(s *Service) rel(path string) string`
 
-- [ ] **Step 1: Write the failing tests** in `internal/domain/domain_test.go`:
+- [x] **Step 1: Write the failing tests** in `internal/domain/domain_test.go`:
 
 ```go
 func TestCommentWritesAFileAndChecksMentions(t *testing.T) {
@@ -1026,8 +1026,8 @@ func TestMentions(t *testing.T) {
 }
 ```
 
-- [ ] **Step 2: Run them, watch them fail.** `go test ./internal/domain/` → FAIL: `undefined: NewComment`.
-- [ ] **Step 3: Implement.** Create `internal/store/content.go`:
+- [x] **Step 2: Run them, watch them fail.** `go test ./internal/domain/` → FAIL: `undefined: NewComment`.
+- [x] **Step 3: Implement.** Create `internal/store/content.go`:
 
 ```go
 package store
@@ -1233,8 +1233,8 @@ func mentions(text string) []string {
 }
 ```
 
-- [ ] **Step 4: Run them, watch them pass.** `go test ./internal/domain/ ./internal/store/` → ok.
-- [ ] **Step 5: Commit.** `gofmt -l . && go vet ./...`, then commit `feat: comment on tickets`.
+- [x] **Step 4: Run them, watch them pass.** `go test ./internal/domain/ ./internal/store/` → ok.
+- [x] **Step 5: Commit.** `gofmt -l . && go vet ./...`, then commit `feat: comment on tickets`.
 
 ### Task 8: Documents and the show detail
 
@@ -1248,7 +1248,7 @@ func mentions(text string) []string {
   - `api.DocFile{Kind, Path string}`, `api.Detail{Ticket; Links []Link; Docs []DocFile; Comments []Comment}` (json `links`, `docs`, `comments`)
   - `(s *Service) Doc(code, kind string) (api.DocFile, bool, error)` (the bool is true when the file was written), `(s *Service) Docs(code string) ([]api.DocFile, error)`, `(s *Service) Show(code string) (api.Detail, error)`
 
-- [ ] **Step 1: Write the failing tests** in `internal/domain/domain_test.go`:
+- [x] **Step 1: Write the failing tests** in `internal/domain/domain_test.go`:
 
 ```go
 func TestDocAddsAFileOnceAndIgnoresLocalKinds(t *testing.T) {
@@ -1306,8 +1306,8 @@ func TestShowCollectsLinksDocsAndComments(t *testing.T) {
 }
 ```
 
-- [ ] **Step 2: Run them, watch them fail.** `go test ./internal/domain/` → FAIL: `s.Doc undefined`.
-- [ ] **Step 3: Implement.** In `internal/api/api.go`, add:
+- [x] **Step 2: Run them, watch them fail.** `go test ./internal/domain/` → FAIL: `s.Doc undefined`.
+- [x] **Step 3: Implement.** In `internal/api/api.go`, add:
 
 ```go
 // DocFile is a document in a ticket's folder other than the ticket file, such as its spec or plan.
@@ -1429,8 +1429,8 @@ func (s *Service) Show(code string) (api.Detail, error) {
 }
 ```
 
-- [ ] **Step 4: Run them, watch them pass.** `go test ./internal/domain/` → ok.
-- [ ] **Step 5: Commit.** `gofmt -l . && go vet ./...`, then commit `feat: add documents to tickets and collect a ticket's detail`.
+- [x] **Step 4: Run them, watch them pass.** `go test ./internal/domain/` → ok.
+- [x] **Step 5: Commit.** `gofmt -l . && go vet ./...`, then commit `feat: add documents to tickets and collect a ticket's detail`.
 
 ### Task 9: The whoami and team commands
 
@@ -1442,7 +1442,7 @@ func (s *Service) Show(code string) (api.Detail, error) {
 - Consumes: `(a *app) service() (*domain.Service, error)`, `(a *app) printJSON(v any) error`, `args(n int, usage string) cobra.PositionalArgs`, `terminal(w io.Writer) (bool, int)`, constants `bold`, `reset` in `table.go`, `(s *Service) Me() (api.Me, error)`, `(s *Service) SetMe(handle string) (api.Me, error)`, `(s *Service) Team() []api.Member`, `(s *Service) AddMember(m api.Member) (api.Member, error)`.
 - Produces: `(a *app) whoamiCmd() *cobra.Command`, `(a *app) teamCmd() *cobra.Command`, `maxArgs(n int, usage string) cobra.PositionalArgs`, `writeRows(w io.Writer, rows [][]string) error`.
 
-- [ ] **Step 1: Write the failing script.** Create `cmd/diskette/testdata/content.txtar` with this first part; the comment, link and document cases are appended to the same file in the next task:
+- [x] **Step 1: Write the failing script.** Create `cmd/diskette/testdata/content.txtar` with this first part; the comment, link and document cases are appended to the same file in the next task:
 
 ```
 # whoami falls back to the git email, and init keeps local files out of git
@@ -1480,8 +1480,8 @@ stdout '"code":"validation"'
 stdout 'adaa is not on the team'
 ```
 
-- [ ] **Step 2: Run it, watch it fail.** `go test ./cmd/diskette/ -run TestScripts/content` → FAIL: `unknown command "whoami"`.
-- [ ] **Step 3: Implement.** In `internal/cli/root.go`, add after `args`:
+- [x] **Step 2: Run it, watch it fail.** `go test ./cmd/diskette/ -run TestScripts/content` → FAIL: `unknown command "whoami"`.
+- [x] **Step 3: Implement.** In `internal/cli/root.go`, add after `args`:
 
 ```go
 // maxArgs allows up to n positional arguments and reports more as a validation error.
@@ -1648,8 +1648,8 @@ func (a *app) teamCmd() *cobra.Command {
 }
 ```
 
-- [ ] **Step 4: Run it, watch it pass.** `go test ./cmd/diskette/ -run TestScripts/content` → PASS, then `go test ./...` → ok.
-- [ ] **Step 5: Commit.** `gofmt -l . && go vet ./...`, then commit `feat: add the whoami and team commands`.
+- [x] **Step 4: Run it, watch it pass.** `go test ./cmd/diskette/ -run TestScripts/content` → PASS, then `go test ./...` → ok.
+- [x] **Step 5: Commit.** `gofmt -l . && go vet ./...`, then commit `feat: add the whoami and team commands`.
 
 ### Task 10: The comment, link, unlink and doc commands, and the new show
 
@@ -1661,7 +1661,7 @@ func (a *app) teamCmd() *cobra.Command {
 - Consumes: `(s *Service) Comment(code string, in domain.NewComment) (api.Comment, error)`, `domain.NewComment{Text, ReplyTo string}`, `(s *Service) Link(code, kind, target string) (api.Ticket, error)`, `(s *Service) Unlink(code, kind, target string) (api.Ticket, error)`, `(s *Service) Doc(code, kind string) (api.DocFile, bool, error)`, `(s *Service) Show(code string) (api.Detail, error)`, `api.Detail{Ticket; Links []api.Link; Docs []api.DocFile; Comments []api.Comment}`, `(a *app) fresh() (*domain.Service, error)` (opens and refreshes), `a.stdin io.Reader`.
 - Produces: `(a *app) commentCmd()`, `(a *app) linkCmd()`, `(a *app) unlinkCmd()`, `(a *app) docCmd()`, `writeComments(w io.Writer, comments []api.Comment)`.
 
-- [ ] **Step 1: Write the failing script.** Append to `cmd/diskette/testdata/content.txtar`, before any `-- file --` section:
+- [x] **Step 1: Write the failing script.** Append to `cmd/diskette/testdata/content.txtar`, before any `-- file --` section:
 
 ```
 # new records me as the reporter
@@ -1731,8 +1731,8 @@ Use the resolved path as the key.
 From stdin
 ```
 
-- [ ] **Step 2: Run it, watch it fail.** `go test ./cmd/diskette/ -run TestScripts/content` → FAIL: `unknown command "comment"`.
-- [ ] **Step 3: Implement.** Create `internal/cli/comment.go`:
+- [x] **Step 2: Run it, watch it fail.** `go test ./cmd/diskette/ -run TestScripts/content` → FAIL: `unknown command "comment"`.
+- [x] **Step 3: Implement.** Create `internal/cli/comment.go`:
 
 ```go
 package cli
@@ -1978,31 +1978,34 @@ func writeComments(w io.Writer, comments []api.Comment) {
 }
 ```
 
-- [ ] **Step 4: Run it, watch it pass.** `go test ./cmd/diskette/ -run TestScripts/content` → PASS, then `go test -count=1 ./...` → ok for every package.
-- [ ] **Step 5: Commit.** `gofmt -l . && go vet ./...`, then commit `feat: add the comment, link, unlink and doc commands`.
+- [x] **Step 4: Run it, watch it pass.** `go test ./cmd/diskette/ -run TestScripts/content` → PASS, then `go test -count=1 ./...` → ok for every package.
+- [x] **Step 5: Commit.** `gofmt -l . && go vet ./...`, then commit `feat: add the comment, link, unlink and doc commands`.
 
 ### Testing
 
-- [ ] **Unit** · `internal/config/config_test.go`: `local.yml` round trip and its `.gitignore` line, `IgnoreKind` appends once, `AddMember` keeps comments and flow style; `internal/store/store_test.go`: links round trip in kind order; `internal/index/index_test.go`: a link shows on both tickets and goes when removed; `internal/domain/domain_test.go`: handle wording, me from local then git, reporter, link and unlink rules, comments with mentions, replies and collisions, documents and local kinds, show detail.
-- [ ] **Feature** · `cmd/diskette/testdata/content.txtar`: `whoami`, `team list`, `team add`, `comment` (with `--reply-to` and stdin), `link`, `unlink`, `doc`, `show` and `show --json` against the built binary, and `go test -count=1 ./...` green.
-- [ ] **Verification** · Spec VP-1, VP-2, VP-3 and VP-4: tick only after each Verified when holds (use the `verification` skill).
+- [x] **Unit** · `internal/config/config_test.go`: `local.yml` round trip and its `.gitignore` line, `IgnoreKind` appends once, `AddMember` keeps comments and flow style; `internal/store/store_test.go`: links round trip in kind order; `internal/index/index_test.go`: a link shows on both tickets and goes when removed; `internal/domain/domain_test.go`: handle wording, me from local then git, reporter, link and unlink rules, comments with mentions, replies and collisions, documents and local kinds, show detail.
+- [x] **Feature** · `cmd/diskette/testdata/content.txtar`: `whoami`, `team list`, `team add`, `comment` (with `--reply-to` and stdin), `link`, `unlink`, `doc`, `show` and `show --json` against the built binary, and `go test -count=1 ./...` green.
+- [x] **Verification** · Spec VP-1, VP-2, VP-3 and VP-4: tick only after each Verified when holds (use the `verification` skill).
 
 ##### Manual *(covers VP-1, VP-2, VP-3)*
 
 1. Build: `cd /home/user/diskette && go build -o /tmp/diskette ./cmd/diskette`.
 2. Make a repo: `rm -rf /tmp/dk && mkdir /tmp/dk && cd /tmp/dk && git init -q && git config user.email ada@example.com && git config user.name 'Ada Lovelace'`.
 3. `/tmp/diskette init --key ABC && /tmp/diskette new 'Cache the config' && /tmp/diskette new 'Fix the parser' && printf '# who works here\n' >> .diskette/config.yml && git add -A && git commit -qm init`.
-4. `/tmp/diskette comment ABC-0001 'Needs a key'`, then `git status --porcelain`: expect exactly one new file `docs/dev/backlog/ABC-0001/comments/ABC-0001-comment-<time>-ada.md`.
-5. Reply to it with the ID printed in step 4: `/tmp/diskette comment ABC-0001 'Agreed' --reply-to <ID>`, then `git status --porcelain`: expect a second comment file and nothing else.
-6. `/tmp/diskette link ABC-0001 blocks ABC-0002 && git status --porcelain`: expect only `ABC-0001-ticket-cache-the-config.md` modified, with `links: {blocks: [ABC-0002]}`.
-7. `/tmp/diskette doc ABC-0001 spec && git status --porcelain`: expect `ABC-0001-spec-cache-the-config.md` added.
-8. `/tmp/diskette show ABC-0001`: expect `blocks  ABC-0002 Fix the parser`, the spec row, and both comments with the reply indented. `/tmp/diskette show ABC-0002 --json`: expect `{"kind":"blocked-by","code":"ABC-0001","title":"Cache the config"}` in `links`.
-9. `/tmp/diskette whoami --json`: expect `"source":"git"`. `/tmp/diskette team add claude --agent`, then `grep '# who works here' .diskette/config.yml` still matches. `/tmp/diskette whoami claude && /tmp/diskette whoami --json`: expect `"source":"set"`. `/tmp/diskette new 'Agent ticket' && grep reporter docs/dev/backlog/ABC-0003/*.md`: expect `reporter: claude`.
+4. `/tmp/diskette comment ABC-0001 'Needs a key'`, then `git status --porcelain -uall`: expect exactly one new file `docs/dev/backlog/ABC-0001/comments/ABC-0001-comment-<time>-ada.md`.
+5. Reply to it with the ID printed in step 4: `/tmp/diskette comment ABC-0001 'Agreed' --reply-to <ID>`, then `git status --porcelain -uall`: expect the two comment files and nothing else. Commit them: `git add -A && git commit -qm comments`.
+6. `/tmp/diskette link ABC-0001 blocks ABC-0002 && git status --porcelain -uall`: expect only ` M docs/dev/backlog/ABC-0001/ABC-0001-ticket-cache-the-config.md`, and that file has `links: {blocks: [ABC-0002]}`. Commit: `git add -A && git commit -qm link`.
+7. `/tmp/diskette doc ABC-0001 spec && git status --porcelain -uall`: expect only `?? docs/dev/backlog/ABC-0001/ABC-0001-spec-cache-the-config.md`. Commit: `git add -A && git commit -qm spec`.
+8. `/tmp/diskette show ABC-0001`: expect a row `blocks` with `ABC-0002 Fix the parser`, a row `spec` with the spec's path, and both comments under `Comments` with the reply indented. `/tmp/diskette show ABC-0002 --json`: expect `{"kind":"blocked-by","code":"ABC-0001","title":"Cache the config"}` in `links`.
+9. `/tmp/diskette whoami --json`: expect `"source":"git"`. `/tmp/diskette team add claude --agent`, then `grep '# who works here' .diskette/config.yml` still matches. `/tmp/diskette whoami claude && /tmp/diskette whoami --json`: expect `"source":"set"`. `/tmp/diskette new 'Agent ticket' && grep reporter docs/dev/backlog/ABC-0003/*.md`: expect `reporter: claude`. `/tmp/diskette comment ABC-0003 'On it'`: the printed path ends in `-claude.md`, and that file has `author: claude`.
 10. Each of these exits 2 (`echo $?`) with `not on the team` and `did you mean`: `/tmp/diskette new X --assignee adaa`, `/tmp/diskette whoami cluade`, `/tmp/diskette comment ABC-0001 'ping @cluade'`.
-11. `git add -A && git commit -qm content && /tmp/diskette doc ABC-0001 progress && git status --porcelain`: expect no output; `git check-ignore docs/dev/backlog/ABC-0001/ABC-0001-progress-cache-the-config.md` prints the path. `/tmp/diskette new 'Show a progress bar' && git status --porcelain`: expect the new ticket folder listed.
+11. `git add -A && git commit -qm content && /tmp/diskette doc ABC-0001 progress && git status --porcelain -uall`: expect no output; `git check-ignore docs/dev/backlog/ABC-0001/ABC-0001-progress-cache-the-config.md` prints the path. `/tmp/diskette new 'Show a progress bar' && git status --porcelain -uall`: expect ` M .diskette/sequence` and the new ticket file `?? docs/dev/backlog/ABC-0004/ABC-0004-ticket-show-a-progress-bar.md`.
 12. Cleanup: `rm -rf /tmp/dk /tmp/diskette`.
 
 ## User Testing Guide
+
+*Rehearsed 2026-10-28: driven end to end, 3 steps corrected.*
+*Needs you: nothing.*
 
 ### Setup
 
@@ -2013,14 +2016,14 @@ func writeComments(w io.Writer, comments []api.Comment) {
 ### Walkthrough *(covers VP-1, VP-2, VP-3)*
 
 1. `/tmp/diskette whoami`: expect `you (You)`, found from your git email.
-2. `/tmp/diskette team add claude --name Claude --agent`, then `/tmp/diskette team list`: expect a table with `you` and `claude` (kind `agent`).
-3. `/tmp/diskette new 'Cache the config'` and `/tmp/diskette new 'Fix the parser'`. Open `docs/dev/backlog/ABC-0001/ABC-0001-ticket-cache-the-config.md`: expect `reporter: you`.
+2. `/tmp/diskette team add claude --name Claude --agent`, then `/tmp/diskette team list`: expect a table with `you` (KIND blank, since you are a person) and `claude` (KIND `agent`).
+3. `/tmp/diskette new 'Cache the config'` and `/tmp/diskette new 'Fix the parser'`. Open `docs/dev/backlog/ABC-0001/ABC-0001-ticket-cache-the-config.md`: expect `reporter: you` in the frontmatter, above the feature template's empty sections.
 4. `/tmp/diskette comment ABC-0001 'Needs a cache key, @claude'`: it prints the comment's ID and path. Open the file: expect `author: you`.
 5. `/tmp/diskette comment ABC-0001 'Agreed' --reply-to <the ID from step 4>`.
 6. `/tmp/diskette link ABC-0001 blocks ABC-0002` and `/tmp/diskette doc ABC-0001 spec`.
-7. `/tmp/diskette show ABC-0001`: expect the `blocks` row, the `spec` row, and a `Comments` section with your reply indented under the first comment. `/tmp/diskette show ABC-0002`: expect `blocked by  ABC-0001 Cache the config`.
+7. `/tmp/diskette show ABC-0001`: expect the `blocks` row, the `spec` row, and a `Comments` section with your reply indented under the first comment. `/tmp/diskette show ABC-0002`: expect a `blocked by` row with `ABC-0001 Cache the config`.
 8. `/tmp/diskette comment ABC-0001 'ping @cluade'`: expect `error: cluade is not on the team` and `hint: did you mean claude?`, exit code 2.
-9. `git add -A && git commit -qm demo`, then `/tmp/diskette doc ABC-0001 progress` and `git status --porcelain`: expect no output, since the progress file is ignored.
+9. `git add -A && git commit -qm demo`, then `/tmp/diskette doc ABC-0001 progress` (it prints the progress file's path) and `git status --porcelain`: expect no output from `git status`, since the progress file is ignored.
 
 ### Cleanup
 
