@@ -220,3 +220,25 @@ func TestArchiveThenRemove(t *testing.T) {
 		t.Errorf("get after remove: %v", err)
 	}
 }
+
+func TestBoardListsEveryColumnAndGoesStale(t *testing.T) {
+	s := setup(t)
+	if _, err := s.Create(NewTicket{Title: "Fix | the parser", Priority: "High", Assignee: "ada"}); err != nil {
+		t.Fatal(err)
+	}
+	if stale, err := s.Stale(); err != nil || !stale {
+		t.Fatalf("before build: stale=%v err=%v", stale, err)
+	}
+	if err := s.Build(); err != nil {
+		t.Fatal(err)
+	}
+	board := read(t, s, "docs/dev/DEVELOPMENT.md")
+	for _, want := range []string{"## backlog\n", "## archived\n", "| [ABC-0001](backlog/ABC-0001/ABC-0001-ticket-fix-the-parser.md) | 2 | Fix \\| the parser | ada |\n", "No tickets.\n"} {
+		if !strings.Contains(board, want) {
+			t.Errorf("missing %q in:\n%s", want, board)
+		}
+	}
+	if stale, err := s.Stale(); err != nil || stale {
+		t.Errorf("after build: stale=%v err=%v", stale, err)
+	}
+}
