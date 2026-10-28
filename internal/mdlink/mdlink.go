@@ -162,8 +162,6 @@ func codeRanges(text string) [][2]int {
 	return append(out, spans(text, prose, len(text))...)
 }
 
-// spans lists the inline code spans in text[from:to]: a run of backticks closed by a run of the same length before
-// the paragraph ends. A run with no match is plain text.
 // fenceOpen reports whether a line opens a fenced code block. A backtick fence's info string, the rest of the line,
 // may not hold a backtick, so "```code``` text" is an inline code span rather than a fence.
 func fenceOpen(line string) bool {
@@ -174,6 +172,8 @@ func fenceOpen(line string) bool {
 	return n >= 3 && (line[0] == '~' || !strings.Contains(line[n:], "`"))
 }
 
+// spans lists the inline code spans in text[from:to]: a run of backticks closed by a run of the same length before
+// the paragraph ends. A run with no match is plain text.
 func spans(text string, from, to int) [][2]int {
 	var out [][2]int
 	for i := from; i < to; {
