@@ -22,15 +22,19 @@ type Server struct {
 	svc    *domain.Service
 	assets fs.FS
 	mux    *http.ServeMux
+	// subs holds the open event streams and folders the ticket folders the last refresh saw, both guarded by mu.
+	subs    map[chan api.Event]bool
+	folders map[string]folder
 }
 
 // New builds the server for svc, serving the SPA from assets.
 func New(svc *domain.Service, assets fs.FS) *Server {
-	s := &Server{svc: svc, assets: assets, mux: http.NewServeMux()}
+	s := &Server{svc: svc, assets: assets, mux: http.NewServeMux(), subs: map[chan api.Event]bool{}}
 	s.mux.HandleFunc("GET /api/meta", s.meta)
 	s.mux.HandleFunc("GET /api/tickets", s.tickets)
 	s.mux.HandleFunc("GET /api/tickets/{code}", s.ticket)
 	s.mux.HandleFunc("GET /api/sprints", s.sprints)
+	s.mux.HandleFunc("GET /api/events", s.events)
 	s.mux.HandleFunc("/api/", s.noRoute)
 	s.mux.HandleFunc("GET /files/{path...}", s.file)
 	return s
@@ -83,14 +87,6 @@ func (s *Server) read(w http.ResponseWriter, fn func() (any, error)) {
 		return
 	}
 	writeJSON(w, http.StatusOK, v)
-}
-
-// refresh brings the index up to date with the files.
-func (s *Server) refresh() error {
-	s.mu.Lock()
-	defer s.mu.Unlock()
-	_, err := s.svc.Refresh()
-	return err
 }
 
 // writeJSON writes v as JSON without escaping <, > and &, as the CLI prints it.
