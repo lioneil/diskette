@@ -39,7 +39,7 @@ func (a *app) showCmd() *cobra.Command {
 			for _, field := range [][2]string{
 				{"code", t.Code}, {"title", t.Title}, {"status", t.Column}, {"type", t.Type}, {"priority", t.Priority},
 				{"assignee", t.Assignee}, {"reporter", t.Reporter}, {"labels", strings.Join(t.Labels, ", ")}, {"points", points},
-				{"due", t.Due}, {"parent", t.Parent}, {"created", t.Created}, {"updated", t.Updated}, {"resolved", t.Resolved},
+				{"due", t.Due}, {"parent", t.Parent}, {"sprint", t.Sprint}, {"created", t.Created}, {"updated", t.Updated}, {"resolved", t.Resolved},
 				{"path", t.Path}, {"hash", t.Hash},
 			} {
 				if field[1] != "" {
