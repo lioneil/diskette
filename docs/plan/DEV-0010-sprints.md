@@ -1,6 +1,6 @@
 # Sprints: Implementation Plan
 
-> **For agentic workers:** REQUIRED: use the delegating skill (recommended) or the executing skill to build this task by task. Steps use `- [ ]` checkboxes.
+> **For agentic workers:** REQUIRED: use the delegating skill (recommended) or the executing skill to build this task by task. Steps use `- [x]` checkboxes.
 
 **Code:** DEV-0010 · **Date:** 2026-10-28 · **Spec:** [DEV-0010-sprints.md](../specs/DEV-0010-sprints.md)
 
@@ -65,7 +65,7 @@ Everything ships together: the commands share the sprint files and the scope log
 - Consumes: `store.Read(path string) (*Doc, error)`, `(*Doc).find(key string) int`, `(*Doc).put(key string, value *yaml.Node)`, `(*Doc).Delete(key string)`, `(*Doc).Get(key string) string`.
 - Produces: `api.Sprint`, `api.SprintEntry{Code string; Points *int; At, To string}`, `api.Ticket.Sprint string`; `store.SprintPrefix = "SPRINT-"`, `store.Sprint{Code, Path string; Doc *Doc}`, `store.SprintFileName(code, slug string) string`, `store.SprintCode(name string) (string, bool)`, `store.LoadSprint(path string) (*Sprint, error)`, `store.SprintBody(goal string) string`, `(*Sprint).Goal() string`, `(*Sprint).API(projectDir string) api.Sprint`, `(*Doc).GetEntries(key string) []api.SprintEntry`, `(*Doc).SetEntries(key string, entries []api.SprintEntry)`, `(*Doc).AppendEntries(key string, entries []api.SprintEntry)`.
 
-- [ ] **Step 1: Write the failing tests.** Append to `internal/store/store_test.go`, and add `"reflect"` and `"github.com/lioneil/diskette/internal/api"` to its imports:
+- [x] **Step 1: Write the failing tests.** Append to `internal/store/store_test.go`, and add `"reflect"` and `"github.com/lioneil/diskette/internal/api"` to its imports:
 
 ```go
 func TestSprintEntriesRoundTripAndKeepComments(t *testing.T) {
@@ -119,9 +119,9 @@ func TestSprintCodeAndBody(t *testing.T) {
 }
 ```
 
-- [ ] **Step 2: Run them, watch them fail.** `go test ./internal/store/` fails to compile: `undefined: api.SprintEntry`, `d.GetEntries undefined`, `undefined: Sprint`.
+- [x] **Step 2: Run them, watch them fail.** `go test ./internal/store/` fails to compile: `undefined: api.SprintEntry`, `d.GetEntries undefined`, `undefined: Sprint`.
 
-- [ ] **Step 3: Add the API shapes.** In `internal/api/api.go`, add `Sprint` to `Ticket` right after `Parent`:
+- [x] **Step 3: Add the API shapes.** In `internal/api/api.go`, add `Sprint` to `Ticket` right after `Parent`:
 
 ```go
 	Sprint   string   `json:"sprint,omitempty"`
@@ -168,7 +168,7 @@ In `internal/store/ticket.go`, `(*Ticket).API`, add after `Parent:   d.Get("pare
 		Sprint:   d.Get("sprint"),
 ```
 
-- [ ] **Step 4: Write the sprint file.** Create `internal/store/sprint.go`:
+- [x] **Step 4: Write the sprint file.** Create `internal/store/sprint.go`:
 
 ```go
 package store
@@ -340,8 +340,8 @@ func entryNode(e api.SprintEntry) *yaml.Node {
 }
 ```
 
-- [ ] **Step 5: Run them, watch them pass.** `go test ./internal/store/` → `ok`.
-- [ ] **Step 6: Commit.** `gofmt -l . && go vet ./...` print nothing; `git add -A internal && git commit -m "feat(store): read and write sprint files"`.
+- [x] **Step 5: Run them, watch them pass.** `go test ./internal/store/` → `ok`.
+- [x] **Step 6: Commit.** `gofmt -l . && go vet ./...` print nothing; `git add -A internal && git commit -m "feat(store): read and write sprint files"`.
 
 ### Task 2: The sprint column in the index
 
@@ -353,7 +353,7 @@ func entryNode(e api.SprintEntry) *yaml.Node {
 - Consumes: `api.Ticket.Sprint string`.
 - Produces: `index.Query.Sprints []string` (ORed like `Assignees`), schema version `"4"`.
 
-- [ ] **Step 1: Write the failing test.** Append to `internal/index/index_test.go` (the file's `setup(t)` returns `(*config.Config, *Index)`, and `write(t, cfg, column, code, front, body)` writes `---\n<front>---\n\n<body>\n` to `<root>/<column>/<code>/<code>-ticket-x.md`):
+- [x] **Step 1: Write the failing test.** Append to `internal/index/index_test.go` (the file's `setup(t)` returns `(*config.Config, *Index)`, and `write(t, cfg, column, code, front, body)` writes `---\n<front>---\n\n<body>\n` to `<root>/<column>/<code>/<code>-ticket-x.md`):
 
 ```go
 func TestListFiltersBySprint(t *testing.T) {
@@ -374,9 +374,9 @@ func TestListFiltersBySprint(t *testing.T) {
 }
 ```
 
-- [ ] **Step 2: Run it, watch it fail.** `go test ./internal/index/ -run TestListFiltersBySprint` fails to compile: `unknown field Sprints in struct literal`.
+- [x] **Step 2: Run it, watch it fail.** `go test ./internal/index/ -run TestListFiltersBySprint` fails to compile: `unknown field Sprints in struct literal`.
 
-- [ ] **Step 3: Add the column.** In `internal/index/index.go`:
+- [x] **Step 3: Add the column.** In `internal/index/index.go`:
 
 Change `const schemaVersion = "3"` to `const schemaVersion = "4"`.
 
@@ -422,8 +422,8 @@ In `query`, change the scan to:
 		if err := rows.Scan(&t.Code, &t.Column, &path, &t.Hash, &t.Title, &t.Type, &t.Priority, &t.Assignee, &t.Reporter, &points, &t.Due, &t.Parent, &t.Sprint, &order, &t.Created, &t.Updated, &t.Resolved, &t.Body); err != nil {
 ```
 
-- [ ] **Step 4: Run it, watch it pass.** `go test ./internal/index/` → `ok` (the schema test rebuilds from any other version, so it still passes).
-- [ ] **Step 5: Commit.** `gofmt -l . && go vet ./...` print nothing; `git add -A internal && git commit -m "feat(index): index the sprint field"`.
+- [x] **Step 4: Run it, watch it pass.** `go test ./internal/index/` → `ok` (the schema test rebuilds from any other version, so it still passes).
+- [x] **Step 5: Commit.** `gofmt -l . && go vet ./...` print nothing; `git add -A internal && git commit -m "feat(index): index the sprint field"`.
 
 ### Task 3: Creating, starting and reading sprints in the domain
 
@@ -436,7 +436,7 @@ In `query`, change the scan to:
 - Consumes: `(*Service).mutate(fn func() error) error`, `(*Service).rel(path string) string`, `(*Service).stamp() string`, `s.Now func() time.Time`, `s.cfg.TicketsDir() string`, `s.cfg.IsResolved(column string) bool`, `s.ix.List(index.Query) ([]api.Ticket, error)`, `store.LoadSprint`, `store.SprintCode`, `store.SprintFileName`, `store.SprintBody`, `store.SprintPrefix`, `store.Slug(title string) string`, `store.CodeLess(a, b string) bool`, `store.Write(path string, data []byte, expectedHash string) (string, error)`, `first(errs ...error) error`, `fail.Suggest(value string, options []string) string`.
 - Produces: `domain.SprintInput{Name, Goal, Start, End string}`, `(*Service).NewSprint(in SprintInput) (api.Sprint, error)`, `(*Service).StartSprint(ref string) (api.Sprint, error)`, `(*Service).Sprints() ([]api.Sprint, error)`, `(*Service).Sprint(ref string) (api.Sprint, error)`, `(*Service).SprintCode(ref string) (string, error)`, and unexported `sprints`, `sprint`, `active`, `members`, `view`, `writeSprint`, `checkDate`, `pointsOf`, `sumPoints`.
 
-- [ ] **Step 1: Write the failing test.** Append to `internal/domain/domain_test.go` (its `setup(t)` gives a project with key `ABC`, team member `ada`, and a clock fixed at `2026-10-27T14:02:00+08:00`):
+- [x] **Step 1: Write the failing test.** Append to `internal/domain/domain_test.go` (its `setup(t)` gives a project with key `ABC`, team member `ada`, and a clock fixed at `2026-10-27T14:02:00+08:00`):
 
 ```go
 func TestSprintsAreNumberedAndOnlyOneIsActive(t *testing.T) {
@@ -495,7 +495,7 @@ func TestSprintsAreNumberedAndOnlyOneIsActive(t *testing.T) {
 
 This test also uses `NewTicket.Sprint` and `Edit.Sprint`, which Task 4 adds; write Task 3's code and Task 4's field changes before running it. Steps 3 to 5 here add the sprint files; Task 4, Step 3 adds the ticket field. Run this test at the end of Task 4.
 
-- [ ] **Step 2: Add `checkDate`.** In `internal/domain/validate.go`, replace `checkDue` with:
+- [x] **Step 2: Add `checkDate`.** In `internal/domain/validate.go`, replace `checkDue` with:
 
 ```go
 func checkDue(value string) error { return checkDate("due", value) }
@@ -511,7 +511,7 @@ func checkDate(field, value string) error {
 }
 ```
 
-- [ ] **Step 3: Write the sprint files.** Create `internal/domain/sprints.go`:
+- [x] **Step 3: Write the sprint files.** Create `internal/domain/sprints.go`:
 
 ```go
 package domain
@@ -802,8 +802,8 @@ func (s *Service) StartSprint(ref string) (api.Sprint, error) {
 }
 ```
 
-- [ ] **Step 4: Build.** `go build ./...` fails only on the test's `NewTicket.Sprint` and `Edit.Sprint` until Task 4, Step 3; `go vet ./internal/domain/` without the test is clean.
-- [ ] **Step 5: Commit after Task 4.** This task's code is committed with Task 4, once `TestSprintsAreNumberedAndOnlyOneIsActive` passes.
+- [x] **Step 4: Build.** `go build ./...` fails only on the test's `NewTicket.Sprint` and `Edit.Sprint` until Task 4, Step 3; `go vet ./internal/domain/` without the test is clean.
+- [x] **Step 5: Commit after Task 4.** This task's code is committed with Task 4, once `TestSprintsAreNumberedAndOnlyOneIsActive` passes.
 
 ### Task 4: The sprint field on tickets, add and remove
 
@@ -816,7 +816,7 @@ func (s *Service) StartSprint(ref string) (api.Sprint, error) {
 - Consumes: `(*Service).sprint(ref string) (*store.Sprint, error)` (a code, or `"current"` for the active one; `fail.NotFound` with a `did you mean` hint for an unknown code), `(*Service).load(code string) (*store.Ticket, error)`, `(*Service).Get(code string) (api.Ticket, error)`, `(*Service).view(ref string, full bool) (api.Sprint, error)`, `pendingWrite{path string; data []byte; hash string}` from `internal/domain/move.go`.
 - Produces: `NewTicket.Sprint string`, `Edit.Sprint *string`, `(*Service).AddToSprint(ref string, codes []string) (api.Sprint, error)`, `(*Service).RemoveFromSprint(codes []string) ([]api.Ticket, error)`, and unexported `joinable(ref string) (string, error)`, `leavable(code, current string) error`, `loadAll(codes []string) ([]*store.Ticket, error)`, `setSprint(tickets []*store.Ticket, sprint string) error`.
 
-- [ ] **Step 1: Write the failing test.** Append to `internal/domain/domain_test.go`:
+- [x] **Step 1: Write the failing test.** Append to `internal/domain/domain_test.go`:
 
 ```go
 func TestAddAndRemoveSetTheSprintField(t *testing.T) {
@@ -862,9 +862,9 @@ func TestAddAndRemoveSetTheSprintField(t *testing.T) {
 }
 ```
 
-- [ ] **Step 2: Run both sprint tests, watch them fail.** `go test ./internal/domain/ -run 'Sprint'` fails to compile: `unknown field Sprint in struct literal of type NewTicket`, `s.AddToSprint undefined`.
+- [x] **Step 2: Run both sprint tests, watch them fail.** `go test ./internal/domain/ -run 'Sprint'` fails to compile: `unknown field Sprint in struct literal of type NewTicket`, `s.AddToSprint undefined`.
 
-- [ ] **Step 3: Add the field to create and update.** In `internal/domain/create.go`, change `NewTicket` to:
+- [x] **Step 3: Add the field to create and update.** In `internal/domain/create.go`, change `NewTicket` to:
 
 ```go
 type NewTicket struct {
@@ -935,7 +935,7 @@ and add after `set("parent", e.Parent)`:
 		set("sprint", e.Sprint)
 ```
 
-- [ ] **Step 4: Add add, remove and their checks.** Append to `internal/domain/sprints.go`:
+- [x] **Step 4: Add add, remove and their checks.** Append to `internal/domain/sprints.go`:
 
 ```go
 // joinable resolves the sprint a ticket is being put in, refusing a closed one.
@@ -1067,8 +1067,8 @@ func (s *Service) RemoveFromSprint(codes []string) ([]api.Ticket, error) {
 }
 ```
 
-- [ ] **Step 5: Run them, watch them pass.** `go test ./internal/domain/` → `ok` (both `TestSprintsAreNumberedAndOnlyOneIsActive` and `TestAddAndRemoveSetTheSprintField` pass, and the existing tests still pass).
-- [ ] **Step 6: Commit.** `gofmt -l . && go vet ./...` print nothing; `git add -A internal && git commit -m "feat(domain): plan, start, fill and empty sprints"`.
+- [x] **Step 5: Run them, watch them pass.** `go test ./internal/domain/` → `ok` (both `TestSprintsAreNumberedAndOnlyOneIsActive` and `TestAddAndRemoveSetTheSprintField` pass, and the existing tests still pass).
+- [x] **Step 6: Commit.** `gofmt -l . && go vet ./...` print nothing; `git add -A internal && git commit -m "feat(domain): plan, start, fill and empty sprints"`.
 
 ### Task 5: Reconciling the scope log
 
@@ -1081,7 +1081,7 @@ func (s *Service) RemoveFromSprint(codes []string) ([]api.Ticket, error) {
 - Consumes: `(*Service).active() (*store.Sprint, error)` (nil when no sprint is active), `(*Service).members(code string) ([]api.Ticket, error)` (by code), `(*Service).writeSprint(sp *store.Sprint) error`, `(*Service).abs(rel string) string`, `(*Service).stamp() string`, `s.ix.Get(code string) (api.Ticket, bool, error)`, `(*Doc).GetEntries`, `(*Doc).AppendEntries`.
 - Produces: unexported `(*Service).reconcile() error`, `(*Service).modified(rel string) string`; `mutate` calls `reconcile` after its second refresh.
 
-- [ ] **Step 1: Write the failing test.** Append to `internal/domain/domain_test.go`:
+- [x] **Step 1: Write the failing test.** Append to `internal/domain/domain_test.go`:
 
 ```go
 func TestReconcileLogsEachScopeChangeOnce(t *testing.T) {
@@ -1152,9 +1152,9 @@ func TestReconcileLogsEachScopeChangeOnce(t *testing.T) {
 }
 ```
 
-- [ ] **Step 2: Run it, watch it fail.** `go test ./internal/domain/ -run TestReconcileLogsEachScopeChangeOnce` → FAIL at `added [] <nil>`.
+- [x] **Step 2: Run it, watch it fail.** `go test ./internal/domain/ -run TestReconcileLogsEachScopeChangeOnce` → FAIL at `added [] <nil>`.
 
-- [ ] **Step 3: Reconcile.** Append to `internal/domain/sprints.go`:
+- [x] **Step 3: Reconcile.** Append to `internal/domain/sprints.go`:
 
 ```go
 // reconcile appends to the active sprint's added and removed lists each membership change they do not record yet.
@@ -1250,8 +1250,8 @@ func (s *Service) mutate(fn func() error) error {
 }
 ```
 
-- [ ] **Step 4: Run it, watch it pass.** `go test ./internal/domain/` → `ok`.
-- [ ] **Step 5: Commit.** `gofmt -l . && go vet ./...` print nothing; `git add -A internal && git commit -m "feat(domain): log every scope change of the active sprint once"`.
+- [x] **Step 4: Run it, watch it pass.** `go test ./internal/domain/` → `ok`.
+- [x] **Step 5: Commit.** `gofmt -l . && go vet ./...` print nothing; `git add -A internal && git commit -m "feat(domain): log every scope change of the active sprint once"`.
 
 ### Task 6: Completing a sprint
 
@@ -1263,7 +1263,7 @@ func (s *Service) mutate(fn func() error) error {
 - Consumes: `(*Service).sprint`, `(*Service).sprints() ([]*store.Sprint, error)` (in code order), `(*Service).reconcile() error`, `(*Service).members`, `(*Service).loadAll`, `(*Service).setSprint(tickets []*store.Ticket, sprint string) error`, `(*Service).writeSprint`, `(*Service).view`, `s.cfg.IsResolved(column string) bool`.
 - Produces: `(*Service).CompleteSprint(ref string) (api.Sprint, error)`.
 
-- [ ] **Step 1: Write the failing test.** Append to `internal/domain/domain_test.go`:
+- [x] **Step 1: Write the failing test.** Append to `internal/domain/domain_test.go`:
 
 ```go
 func TestCompleteMovesUnresolvedTicketsOn(t *testing.T) {
@@ -1337,9 +1337,9 @@ func TestCompleteMovesUnresolvedTicketsOn(t *testing.T) {
 }
 ```
 
-- [ ] **Step 2: Run it, watch it fail.** `go test ./internal/domain/ -run TestCompleteMovesUnresolvedTicketsOn` fails to compile: `s.CompleteSprint undefined`.
+- [x] **Step 2: Run it, watch it fail.** `go test ./internal/domain/ -run TestCompleteMovesUnresolvedTicketsOn` fails to compile: `s.CompleteSprint undefined`.
 
-- [ ] **Step 3: Complete.** Append to `internal/domain/sprints.go`:
+- [x] **Step 3: Complete.** Append to `internal/domain/sprints.go`:
 
 ```go
 // CompleteSprint closes the active sprint. It logs any unlogged scope change first, records the resolved tickets as
@@ -1408,8 +1408,8 @@ func (s *Service) CompleteSprint(ref string) (api.Sprint, error) {
 
 The loop over `all` reloads `sp` after `reconcile`, which may have rewritten its file and changed its hash.
 
-- [ ] **Step 4: Run it, watch it pass.** `go test ./internal/domain/` → `ok`.
-- [ ] **Step 5: Commit.** `gofmt -l . && go vet ./...` print nothing; `git add -A internal && git commit -m "feat(domain): complete a sprint and move its open tickets on"`.
+- [x] **Step 4: Run it, watch it pass.** `go test ./internal/domain/` → `ok`.
+- [x] **Step 5: Commit.** `gofmt -l . && go vet ./...` print nothing; `git add -A internal && git commit -m "feat(domain): complete a sprint and move its open tickets on"`.
 
 ### Task 7: The sprint commands and the sprint field on the command line
 
@@ -1421,7 +1421,7 @@ The loop over `all` reloads `sp` after `reconcile`, which may have rewritten its
 - Consumes: `domain.SprintInput{Name, Goal, Start, End string}`, `(*Service).NewSprint(SprintInput) (api.Sprint, error)`, `StartSprint(ref string) (api.Sprint, error)`, `AddToSprint(ref string, codes []string) (api.Sprint, error)`, `RemoveFromSprint(codes []string) ([]api.Ticket, error)`, `CompleteSprint(ref string) (api.Sprint, error)`, `Sprints() ([]api.Sprint, error)`, `Sprint(ref string) (api.Sprint, error)` (with `Body` and `Tickets`), `SprintCode(ref string) (string, error)`; `a.service() (*domain.Service, error)`, `a.printJSON(v any) error`, `writeRows(w io.Writer, rows [][]string) error`, `writeTable(w io.Writer, tickets []api.Ticket) error`, `args(n int, usage string) cobra.PositionalArgs`.
 - Produces: `(*app).sprintCmd() *cobra.Command`, `minArgs(n int, usage string) cobra.PositionalArgs`, `count(n int, noun string) string`, `tally(entries []api.SprintEntry) string`.
 
-- [ ] **Step 1: Add `minArgs` and register the group.** In `internal/cli/root.go`, add after `maxArgs`:
+- [x] **Step 1: Add `minArgs` and register the group.** In `internal/cli/root.go`, add after `maxArgs`:
 
 ```go
 // minArgs requires at least n positional arguments and reports fewer as a validation error.
@@ -1437,7 +1437,7 @@ func minArgs(n int, usage string) cobra.PositionalArgs {
 
 and append `a.sprintCmd()` to the `root.AddCommand(...)` list, after `a.docCmd()`.
 
-- [ ] **Step 2: Write the commands.** Create `internal/cli/sprint.go`:
+- [x] **Step 2: Write the commands.** Create `internal/cli/sprint.go`:
 
 ```go
 package cli
@@ -1681,7 +1681,7 @@ func (a *app) sprintShowCmd() *cobra.Command {
 }
 ```
 
-- [ ] **Step 3: Add `--sprint` to new and edit.** In `internal/cli/new.go`, add after the `parent` flag:
+- [x] **Step 3: Add `--sprint` to new and edit.** In `internal/cli/new.go`, add after the `parent` flag:
 
 ```go
 	f.StringVar(&in.Sprint, "sprint", "", "sprint code, or current for the active sprint")
@@ -1699,7 +1699,7 @@ add `{"sprint", &sprint, &e.Sprint},` to the field list after `{"parent", &paren
 	f.StringVar(&sprint, "sprint", "", "sprint code, current for the active sprint, or empty to clear")
 ```
 
-- [ ] **Step 4: Add the `sprint` query key.** In `internal/cli/list.go`, change `queryKeys` to
+- [x] **Step 4: Add the `sprint` query key.** In `internal/cli/list.go`, change `queryKeys` to
 
 ```go
 var queryKeys = []string{"status", "column", "type", "priority", "assignee", "label", "sprint"}
@@ -1722,10 +1722,10 @@ and in `listCmd`'s `RunE`, right after the loop that checks `q.Columns`, add:
 			}
 ```
 
-- [ ] **Step 5: Show the field.** In `internal/cli/show.go`, change `{"due", t.Due}, {"parent", t.Parent},` to `{"due", t.Due}, {"parent", t.Parent}, {"sprint", t.Sprint},`.
+- [x] **Step 5: Show the field.** In `internal/cli/show.go`, change `{"due", t.Due}, {"parent", t.Parent},` to `{"due", t.Due}, {"parent", t.Parent}, {"sprint", t.Sprint},`.
 
-- [ ] **Step 6: Build and run the suite.** `go build ./... && go test ./internal/...` → every package `ok`.
-- [ ] **Step 7: Commit.** `gofmt -l . && go vet ./...` print nothing; `git add -A internal && git commit -m "feat(cli): add the sprint commands and the sprint field"`.
+- [x] **Step 6: Build and run the suite.** `go build ./... && go test ./internal/...` → every package `ok`.
+- [x] **Step 7: Commit.** `gofmt -l . && go vet ./...` print nothing; `git add -A internal && git commit -m "feat(cli): add the sprint commands and the sprint field"`.
 
 ### Task 8: The sprint cycle end to end
 
@@ -1735,7 +1735,7 @@ and in `listCmd`'s `RunE`, right after the loop that checks `q.Columns`, add:
 **Interfaces:**
 - Consumes: the built `diskette` binary through testscript (`cmd/diskette/main_test.go` registers it as the `diskette` command; `TestScripts` runs every file in `testdata`).
 
-- [ ] **Step 1: Write the script.** Create `cmd/diskette/testdata/sprints.txtar`:
+- [x] **Step 1: Write the script.** Create `cmd/diskette/testdata/sprints.txtar`:
 
 ```
 # sprints are numbered files, and only one can be active
@@ -1805,14 +1805,14 @@ stdout '"state":"closed"'
 stdout '"done_points":3'
 ```
 
-- [ ] **Step 2: Run it.** `go test ./cmd/diskette/ -run TestScripts/sprints` → PASS. If a line fails, the testscript log names it; fix the code when the behaviour differs from the spec, and the script only when the script itself is wrong.
-- [ ] **Step 3: Run the whole suite.** `gofmt -l .` prints nothing, `go vet ./...` exits 0, `go test -count=1 ./...` → every package `ok`.
-- [ ] **Step 4: Commit.** `git add -A cmd && git commit -m "test: drive the sprint cycle end to end"`.
+- [x] **Step 2: Run it.** `go test ./cmd/diskette/ -run TestScripts/sprints` → PASS. If a line fails, the testscript log names it; fix the code when the behaviour differs from the spec, and the script only when the script itself is wrong.
+- [x] **Step 3: Run the whole suite.** `gofmt -l .` prints nothing, `go vet ./...` exits 0, `go test -count=1 ./...` → every package `ok`.
+- [x] **Step 4: Commit.** `git add -A cmd && git commit -m "test: drive the sprint cycle end to end"`.
 
 ### Testing
 
-- [ ] **Unit** · `internal/store/store_test.go`: `TestSprintEntriesRoundTripAndKeepComments`, `TestSprintCodeAndBody`. `internal/index/index_test.go`: `TestListFiltersBySprint`. `internal/domain/domain_test.go`: `TestSprintsAreNumberedAndOnlyOneIsActive`, `TestAddAndRemoveSetTheSprintField`, `TestReconcileLogsEachScopeChangeOnce`, `TestCompleteMovesUnresolvedTicketsOn`.
-- [ ] **Feature** · `cmd/diskette/testdata/sprints.txtar` drives `sprint new`, `start`, `add`, `remove`, `complete`, `list`, `show`, `new`/`edit --sprint` and `list sprint=current` against the built binary.
+- [x] **Unit** · `internal/store/store_test.go`: `TestSprintEntriesRoundTripAndKeepComments`, `TestSprintCodeAndBody`. `internal/index/index_test.go`: `TestListFiltersBySprint`. `internal/domain/domain_test.go`: `TestSprintsAreNumberedAndOnlyOneIsActive`, `TestAddAndRemoveSetTheSprintField`, `TestReconcileLogsEachScopeChangeOnce`, `TestCompleteMovesUnresolvedTicketsOn`.
+- [x] **Feature** · `cmd/diskette/testdata/sprints.txtar` drives `sprint new`, `start`, `add`, `remove`, `complete`, `list`, `show`, `new`/`edit --sprint` and `list sprint=current` against the built binary.
 - [ ] **Verification** · Spec VP-1, VP-2, VP-3 and VP-4, by the Manual below and the suite (use the verification skill).
 
 ##### Manual *(covers VP-1, VP-2, VP-3, VP-4)*
