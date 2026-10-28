@@ -5,6 +5,9 @@ export const SORT_FIELDS = ['manual', 'priority', 'code', 'updated']
 export const DEFAULT_FILTERS = { type: [], priority: [], assignee: [], label: [], sprint: [] }
 export const DEFAULT_SORT = { field: 'manual', dir: 'asc' }
 
+// A filter value that selects tickets with no assignee or no sprint.
+export const NONE = '\u0000none'
+
 const NONE_RANK = 99
 
 function matchesText(t, q) {
@@ -12,11 +15,16 @@ function matchesText(t, q) {
   return `${t.title || ''}\n${t.code || ''}`.toLowerCase().includes(q)
 }
 
+// With NONE chosen, a missing value matches as well as any other chosen value.
+function matchesOrNone(chosen, value) {
+  return chosen.includes(value) || (!value && chosen.includes(NONE))
+}
+
 function matchesFilters(t, f) {
   if (f.type?.length && !f.type.includes(t.type)) return false
   if (f.priority?.length && !f.priority.includes(t.priority)) return false
-  if (f.assignee?.length && !f.assignee.includes(t.assignee)) return false
-  if (f.sprint?.length && !f.sprint.includes(t.sprint)) return false
+  if (f.assignee?.length && !matchesOrNone(f.assignee, t.assignee)) return false
+  if (f.sprint?.length && !matchesOrNone(f.sprint, t.sprint)) return false
   if (f.label?.length && !(t.labels || []).some((l) => f.label.includes(l))) return false
   return true
 }

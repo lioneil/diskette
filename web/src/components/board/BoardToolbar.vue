@@ -6,7 +6,7 @@ import FilterPopover from './FilterPopover.vue'
 import SortControl from './SortControl.vue'
 import { useBoard } from '../../composables/useBoard.js'
 import { useBoardView } from '../../composables/useBoardView.js'
-import { DEFAULT_FILTERS, PRIORITY_RANK } from '../../lib/boardView.js'
+import { DEFAULT_FILTERS, NONE, PRIORITY_RANK } from '../../lib/boardView.js'
 
 const { tickets } = useBoard()
 const { text, filters, viewColumns } = useBoardView()
@@ -17,7 +17,7 @@ const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1)
 function values(key, pick) {
   const set = new Set()
   for (const t of tickets.value) for (const v of pick(t)) if (v) set.add(v)
-  for (const v of filters[key]) set.add(v)
+  for (const v of filters[key]) if (v !== NONE) set.add(v)
   return [...set]
 }
 
@@ -38,7 +38,10 @@ const menus = computed(() => [
   {
     key: 'assignee',
     label: 'Assignee',
-    options: values('assignee', (t) => [t.assignee]).sort(byName).map((v) => ({ value: v, label: v, handle: v })),
+    options: [
+      ...values('assignee', (t) => [t.assignee]).sort(byName).map((v) => ({ value: v, label: v, handle: v })),
+      { value: NONE, label: 'Unassigned', nobody: true },
+    ],
   },
   {
     key: 'label',
@@ -48,7 +51,10 @@ const menus = computed(() => [
   {
     key: 'sprint',
     label: 'Sprint',
-    options: values('sprint', (t) => [t.sprint]).sort(byName).map((v) => ({ value: v, label: v })),
+    options: [
+      ...values('sprint', (t) => [t.sprint]).sort(byName).map((v) => ({ value: v, label: v })),
+      { value: NONE, label: 'No sprint' },
+    ],
   },
 ])
 

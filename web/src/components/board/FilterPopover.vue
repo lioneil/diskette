@@ -3,7 +3,7 @@ import { computed } from 'vue'
 import Icon from '../icons/Icon.vue'
 import DropMenu from '../controls/DropMenu.vue'
 
-// One filter menu. options are { value, label, handle? }; the selection is a list of values.
+// One filter menu. options are { value, label, handle?, nobody? }; the selection is a list of values.
 const props = defineProps({
   label: { type: String, required: true },
   options: { type: Array, required: true },
@@ -16,6 +16,7 @@ const items = computed(() =>
     key: o.value,
     label: o.label,
     handle: o.handle,
+    nobody: o.nobody,
     checked: props.modelValue.includes(o.value),
   })),
 )

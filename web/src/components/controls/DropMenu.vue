@@ -33,6 +33,8 @@ async function show(el) {
   pos.value = { top: r.bottom + 4, left: r.left, maxHeight: Math.max(160, window.innerHeight - r.bottom - 16) }
   open.value = true
   document.addEventListener('mousedown', outside)
+  window.addEventListener('resize', dismiss)
+  window.addEventListener('scroll', dismiss, true)
   await nextTick()
   const width = panel.value?.offsetWidth ?? 0
   pos.value.left = Math.max(8, Math.min(r.left, window.innerWidth - width - 8))
@@ -43,8 +45,21 @@ async function show(el) {
 function close(restore) {
   if (!open.value) return
   open.value = false
-  document.removeEventListener('mousedown', outside)
+  unlisten()
   if (restore) anchor?.focus()
+}
+
+function unlisten() {
+  document.removeEventListener('mousedown', outside)
+  window.removeEventListener('resize', dismiss)
+  window.removeEventListener('scroll', dismiss, true)
+}
+
+// The panel is positioned once under its button, so a resize or a scroll anywhere would strand it.
+// Scrolling inside the panel itself (a long list) keeps it open.
+function dismiss(e) {
+  if (e.type === 'scroll' && panel.value?.contains(e.target)) return
+  close(true)
 }
 
 function toggle(e) {
@@ -75,7 +90,7 @@ function keydown(e) {
   if (e.key !== 'Tab') e.preventDefault()
 }
 
-onBeforeUnmount(() => document.removeEventListener('mousedown', outside))
+onBeforeUnmount(unlisten)
 </script>
 
 <template>
@@ -92,7 +107,7 @@ onBeforeUnmount(() => document.removeEventListener('mousedown', outside))
       <button
         v-for="(it, i) in items"
         :key="it.key"
-        :class="['mi', { 'dk-lead': it.handle }]"
+        :class="['mi', { 'dk-lead': it.handle || it.nobody }]"
         type="button"
         :role="role"
         :aria-checked="it.checked"
@@ -102,6 +117,7 @@ onBeforeUnmount(() => document.removeEventListener('mousedown', outside))
         <span class="check">
           <Icon v-if="it.checked" name="check" />
           <Avatar v-else-if="it.handle" :handle="it.handle" />
+          <span v-else-if="it.nobody" class="avatar more dk-nobody" title="Unassigned"><Icon name="user" /></span>
         </span>
         <span class="lbl">{{ it.label }}</span>
       </button>
