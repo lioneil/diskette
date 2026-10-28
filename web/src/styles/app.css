@@ -11,15 +11,68 @@
 html, body { height: 100%; }
 body { overflow: hidden; }
 
-/* A column of the optional banner and the body; the body takes whatever height is left */
+/* A column of bar, optional banner and body; the body takes whatever height is left */
 .dk-app { display: flex; flex-direction: column; height: 100dvh; min-width: 0; }
-.dk-body { position: relative; flex: 1; display: flex; min-height: 0; overflow: hidden; }
-.dk-main { flex: 1; min-width: 0; display: flex; flex-direction: column; container: dk-main / inline-size; }
 
-/* ---------- Load error ---------- */
+/* ---------- App bar ---------- */
+.dk-bar { flex-shrink: 0; display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 12px; height: 48px; padding: 0 10px; background: var(--sidebar); border-bottom: 1px solid var(--border); position: relative; z-index: var(--z-sticky); }
+.dk-bar-start, .dk-bar-end { display: flex; align-items: center; gap: 4px; min-width: 0; }
+.dk-bar-end { justify-content: flex-end; }
+.dk-bar [data-tip]::after { top: calc(100% + 8px); bottom: auto; }
+.dk-bar-end [data-tip]::after { left: auto; right: 0; transform: translate(0, 4px); }
+.dk-bar-end [data-tip]:hover::after, .dk-bar-end [data-tip]:focus-visible::after { transform: none; }
+.dk-bar-start [data-tip]::after { left: 0; transform: translate(0, 4px); }
+.dk-bar-start [data-tip]:hover::after, .dk-bar-start [data-tip]:focus-visible::after { transform: none; }
+.dk-brand { display: inline-flex; align-items: center; gap: 8px; margin-left: 6px; color: var(--heading); text-decoration: none; min-width: 0; }
+.dk-brand b { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-family: var(--font-serif); font-size: var(--fs-title-sm); font-weight: 600; letter-spacing: -0.01em; }
+
+/* The command centre: a search-shaped button in the middle of the bar */
+.dk-command { display: flex; align-items: center; gap: 8px; width: clamp(240px, 38vw, 560px); height: 30px; padding: 0 5px 0 10px; border: 1px solid var(--border-strong); border-radius: var(--radius-control); background: var(--bg); color: var(--text-dim); font: inherit; font-size: var(--fs-md); cursor: pointer; transition: background var(--dur-instant) var(--ease), border-color var(--dur-instant) var(--ease), color var(--dur-instant) var(--ease); }
+.dk-command:hover { background: var(--hover); color: var(--text); }
+.dk-command .i { width: 15px; height: 15px; }
+.dk-command .lbl { flex: 1; min-width: 0; display: inline-flex; align-items: center; justify-content: center; gap: 7px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.dk-command .kbd { height: 20px; font-size: 11px; color: var(--text-dim); }
+
+.dk-live { display: inline-flex; align-items: center; gap: 7px; height: 28px; padding: 0 10px; margin-right: 4px; border: 0; border-radius: var(--radius-pill); background: var(--success-soft); color: var(--success); font: inherit; font-size: var(--fs-sm); font-weight: 600; cursor: default; }
+.dk-live .status-dot { --dot: var(--success); }
+.dk-live.off { background: var(--error-soft); color: var(--error); }
+.dk-live.off .status-dot { --dot: var(--error); }
+.dk-live.pulse .status-dot { animation: dk-pulse 900ms var(--ease-out); }
+@keyframes dk-pulse { 0% { box-shadow: 0 0 0 0 var(--success); } 100% { box-shadow: 0 0 0 6px transparent; } }
+
+/* ---------- Offline and load error banners ---------- */
 .dk-banner { flex-shrink: 0; margin: 0; border-radius: 0; border-bottom: 1px solid var(--border); }
 .dk-banner.callout { padding: 10px 16px; align-items: center; }
 .dk-banner .callout-actions { grid-column: 3; grid-row: 1 / span 2; margin: 0; }
+.dk-banner code { font-family: var(--font-mono); font-size: 0.92em; }
+.dk-banner.dk-entering { animation: dk-drop var(--dur) var(--ease-out); }
+.dk-banner.dk-leaving { animation: dk-fade-out 140ms var(--ease) forwards; }
+
+/* ---------- Body: sidebar, main, drawer ---------- */
+.dk-body { position: relative; flex: 1; display: flex; min-height: 0; overflow: hidden; }
+.dk-main { flex: 1; min-width: 0; display: flex; flex-direction: column; container: dk-main / inline-size; }
+
+.dk-side.sidebar { width: 232px; padding: 14px 8px 10px; gap: 2px; overflow-y: auto; }
+.dk-side .grabber { display: none; }
+.dk-side .section-label { padding: 16px 10px 4px; }
+.dk-side .nav-row { padding: 7px 10px; flex-shrink: 0; }
+.dk-side .nav-row .status-dot { margin: 0 4px; }
+/* Freehand duotone glyphs: the outline follows the row's text colour, the second tone is the accent */
+.dk-fi { display: inline-flex; width: 20px; height: 20px; flex-shrink: 0; margin: -2px 0; }
+.dk-fi svg { width: 100%; height: 100%; }
+.dk-fi .ink { fill: currentColor; }
+.dk-fi .tint { fill: var(--accent); }
+.nav-row[aria-disabled="true"] .dk-fi .tint { fill: currentColor; }
+.dk-count { margin-left: auto; font-size: var(--fs-xs); font-variant-numeric: tabular-nums; color: var(--text-dim); }
+.nav-row[aria-current="page"] .dk-count { color: var(--accent); }
+.nav-row[aria-disabled="true"] { opacity: 0.55; cursor: default; }
+.nav-row[aria-disabled="true"]:hover { background: none; color: var(--text-dim); }
+.dk-side-foot { margin-top: auto; padding-top: 10px; border-top: 1px solid var(--border); }
+.dk-me { display: flex; align-items: center; gap: 10px; width: 100%; padding: 8px 10px; border: 0; border-radius: var(--radius-sm); background: none; color: var(--text); font: inherit; text-align: left; cursor: pointer; }
+.dk-me:hover { background: var(--hover); }
+.dk-me .txt { display: flex; flex-direction: column; min-width: 0; line-height: 1.25; }
+.dk-me .txt b { font-size: var(--fs-md); font-weight: 600; }
+.dk-me .txt span { font-size: var(--fs-xs); color: var(--text-dim); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
 /* Board header: one row on a wide main area */
 .dk-head { flex-shrink: 0; display: flex; align-items: center; gap: 8px 12px; min-height: 55px; padding: 8px 22px; min-width: 0; background: var(--surface); border-bottom: 1px solid var(--border); }
@@ -67,8 +120,9 @@ body { overflow: hidden; }
 .k-meta .dk-sprint { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 
 /* Avatars sit in flex rows that would otherwise left-align their initials */
-.kcard .avatar, .dk-menu .avatar { justify-content: center; align-items: center; line-height: 1; text-align: center; }
+.kcard .avatar, .dk-menu .avatar, .dk-me .avatar { justify-content: center; align-items: center; line-height: 1; text-align: center; }
 .avatar.dk-agent .i, .avatar.dk-nobody .i { width: 13px; height: 13px; }
+.avatar.lg.dk-agent .i, .avatar.lg.dk-nobody .i { width: 17px; height: 17px; }
 .dk-menu .mi .avatar { box-shadow: none; }
 
 /* Priorities Gesso has no tint for take the neighbouring one */
@@ -86,7 +140,9 @@ body { overflow: hidden; }
 /* A row with a leading avatar shows the tick in the avatar's place when it is chosen */
 .dk-menu .mi.dk-lead .check { width: 24px; height: 24px; align-items: center; justify-content: center; }
 .dk-menu .mi.dk-lead { gap: 10px; }
-.dk-menu { animation: dk-pop-in var(--dur-instant) var(--ease-out); transform-origin: top left; }
+.dk-menu { transform-origin: top left; }
+.dk-menu.dk-entering { animation: dk-pop-in var(--dur-instant) var(--ease-out); }
+.dk-menu.dk-leaving { animation: dk-fade-out 90ms var(--ease) forwards; }
 @keyframes dk-pop-in { from { opacity: 0; transform: translateY(-4px) scale(0.98); } }
 
 /* ---------- Ticket drawer ---------- */
@@ -102,6 +158,9 @@ body { overflow: hidden; }
 @keyframes dk-drawer-out { to { opacity: 0; transform: translateX(24px); } }
 @keyframes dk-sheet-in { from { transform: translateY(100%); } }
 @keyframes dk-sheet-out { to { transform: translateY(100%); } }
+@keyframes dk-sink { to { opacity: 0; transform: translateY(6px) scale(0.985); } }
+@keyframes dk-side-in { from { margin-left: -232px; } }
+@keyframes dk-side-out { to { margin-left: -232px; } }
 
 /* Drag the left edge to resize; arrow keys work when the edge has focus */
 .dk-resize { position: absolute; top: 0; bottom: 0; left: -5px; width: 10px; z-index: 1; cursor: col-resize; touch-action: none; }
@@ -196,13 +255,72 @@ body.dk-resizing { cursor: col-resize; user-select: none; }
 .dk-md .mermaid svg { max-width: 100%; height: auto; }
 .dk-md.dk-empty { color: var(--text-dim); }
 
+/* ---------- Command palette, opened over the command centre ---------- */
+.backdrop.dk-palette { align-items: flex-start; padding: 7px 12px 12px; background: rgba(0, 0, 0, 0.14); }
+.dk-palette .dialog.palette { max-width: 640px; animation: dk-pop-in var(--dur-fast) var(--ease-out); transform-origin: top center; }
+.dk-palette .dialog-head { padding: 9px 12px 9px 14px; }
+.dk-palette .dialog-head .field-text input { font-size: var(--fs-base); }
+.dk-palette .palette-row .code { color: var(--text-dim); font-variant-numeric: tabular-nums; flex-shrink: 0; }
+.dk-palette .palette-row .t { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.dk-palette .palette-row .meta { display: inline-flex; align-items: center; gap: 6px; flex-shrink: 0; }
+.dk-palette .palette-row .meta .kbd { height: 20px; font-size: 11px; }
+.dk-palette .palette-row mark { background: none; color: inherit; font-weight: 700; }
+.dk-palette .palette-row[aria-selected="true"] .code { color: var(--accent); }
+.dk-palette-hint { padding: 12px 10px; }
+.dk-mode { display: inline-flex; align-items: center; height: 22px; padding: 0 7px; border-radius: 5px; background: var(--accent-soft); color: var(--accent); font-size: var(--fs-sm); font-weight: 600; flex-shrink: 0; }
+
+/* ---------- Settings and shortcuts ---------- */
+.dk-settings .dialog { max-width: 640px; max-height: min(860px, calc(100dvh - 40px)); }
+.dk-settings .dialog-head { padding: 14px 16px 14px 22px; }
+.dk-settings .dialog-body { padding: 4px 22px 24px; color: var(--text); }
+.dk-set { padding-top: 20px; }
+.dk-set .section-label { font-family: var(--font-sans); letter-spacing: 0.03em; }
+.dk-set-desc { margin: 4px 0 12px; font-size: var(--fs-md); color: var(--text-dim); line-height: 1.5; }
+.dk-set-desc code, .dk-set-card code { font-family: var(--font-mono); font-size: 0.92em; overflow-wrap: anywhere; }
+.dk-set-card { border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); }
+.dk-set-row { display: flex; align-items: flex-start; justify-content: space-between; gap: 20px; padding: 16px 18px; }
+.dk-set-row + .dk-set-row { border-top: 1px solid var(--border); }
+.dk-set-row.dk-set-stack { flex-direction: column; align-items: stretch; gap: 10px; }
+.dk-set-title { display: block; font-size: var(--fs-ui); font-weight: 600; color: var(--text); }
+.dk-theme { display: flex; gap: 6px; }
+.dk-theme .btn { flex: 1; border-color: transparent; }
+.dk-theme .btn[aria-pressed="true"] { border-color: var(--border-strong); }
+.dk-settings .meta-grid { font-size: var(--fs-md); }
+.dk-keys { display: grid; grid-template-columns: 1fr auto; gap: 10px 20px; margin: 0; font-size: var(--fs-md); color: var(--text); }
+.dk-keys dd { margin: 0; display: inline-flex; gap: 4px; justify-content: flex-end; }
+
+/* The phone's sidebar sheet sits over this */
+.dk-scrim { position: fixed; inset: 0; z-index: calc(var(--z-sheet) - 1); background: var(--scrim); animation: fade var(--dur) var(--ease); }
+.dk-scrim.dk-leaving { animation: dk-fade-out var(--dur-fast) var(--ease) forwards; }
+
+/* ---------- Enter and leave. Vue keeps a leaving element in the page until its animation ends. ---------- */
+.backdrop.dk-leaving { animation: dk-fade-out 130ms var(--ease) forwards; }
+.backdrop.dk-leaving .dialog { animation: dk-sink 130ms var(--ease) forwards; }
+.dk-side.dk-entering { animation: dk-side-in var(--dur) var(--ease-out); }
+.dk-side.dk-leaving { animation: dk-side-out 140ms var(--ease) forwards; }
+
 @media (prefers-reduced-motion: reduce) {
-  .dk-menu { animation: none; }
+  .dk-menu.dk-entering, .dk-menu.dk-leaving, .dk-banner.dk-entering, .dk-banner.dk-leaving { animation: none; }
   .dk-drawer.dk-entering, .dk-drawer.dk-leaving, .dk-drawer-scrim, .dk-drawer-scrim.dk-leaving { animation: none; }
+  .dk-side.dk-entering, .dk-side.dk-leaving, .dk-scrim, .dk-scrim.dk-leaving { animation: none; }
+  .dk-palette .dialog.palette, .backdrop.dk-leaving, .backdrop.dk-leaving .dialog { animation: none; }
+  .dk-live.pulse .status-dot { animation: none; }
 }
 
 /* ---------- Narrower screens ---------- */
 @media (max-width: 760px) {
+  .dk-bar { grid-template-columns: auto minmax(0, 1fr) auto; gap: 6px; padding: 0 6px; }
+  .dk-brand, .dk-live .txt, .dk-bar .dk-keys-btn { display: none; }
+  .dk-live { padding: 0 9px; margin-right: 0; }
+  .dk-command { width: 100%; height: 36px; }
+  .dk-command .kbd { display: none; }
+
+  /* On a phone the sidebar is a bottom sheet, like the ticket panel */
+  .dk-side.sidebar { position: fixed; top: auto; left: 0; right: 0; bottom: 0; z-index: var(--z-sheet); width: auto; max-height: 80dvh; padding: 0 8px calc(10px + env(safe-area-inset-bottom)); border-right: 0; border-top: 1px solid var(--border); border-radius: var(--radius-dialog) var(--radius-dialog) 0 0; box-shadow: 0 -12px 40px rgba(0, 0, 0, 0.18); }
+  .dk-side .grabber { display: block; width: 36px; height: 4px; border-radius: 4px; background: var(--border-strong); margin: 8px auto 6px; flex-shrink: 0; }
+  .dk-side.dk-entering { animation-name: dk-sheet-in; }
+  .dk-side.dk-leaving { animation-name: dk-sheet-out; }
+
   .dk-head { padding: 10px 14px; }
   .dk-head h1 { font-size: var(--fs-title-sm); }
   .dk-filter-text .kbd { display: none; }
@@ -225,4 +343,17 @@ body.dk-resizing { cursor: col-resize; user-select: none; }
   .dk-drawer .drawer-body { padding: 14px 18px calc(24px + env(safe-area-inset-bottom)); }
   .dk-drawer .kd-title { font-size: var(--fs-title-sm); }
   .dk-drawer .kd-grid { grid-template-columns: 84px 1fr; }
+
+  .backdrop.dk-palette { padding: 6px 6px 12px; }
+  .dk-palette .dialog-head .field-text input { font-size: 16px; }
+  .dk-palette .palette-row { padding: 11px 10px; }
+  .dk-palette .palette-row .meta { display: none; }
+  .dk-palette .dialog-foot { display: none; }
+  .backdrop.dk-settings, .backdrop.dk-shortcuts { align-items: flex-end; padding: 0; }
+  .dk-settings .dialog, .dk-shortcuts .dialog { max-width: none; border-radius: var(--radius-dialog) var(--radius-dialog) 0 0; max-height: 90dvh; padding-bottom: calc(22px + env(safe-area-inset-bottom)); }
+  .backdrop.dk-settings:not(.dk-leaving) .dialog, .backdrop.dk-shortcuts:not(.dk-leaving) .dialog { animation: dk-sheet-in var(--dur) var(--ease-out); }
+  .backdrop.dk-settings.dk-leaving .dialog, .backdrop.dk-shortcuts.dk-leaving .dialog { animation: dk-sheet-out 140ms var(--ease) forwards; }
+  .dk-settings .dialog-body { padding: 0 16px 20px; }
+  .dk-set-row { padding: 14px; }
+  .dk-theme .btn { min-height: 40px; }
 }

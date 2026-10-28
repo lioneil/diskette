@@ -16,14 +16,10 @@ const router = useRouter()
 const board = ref(null)
 const collapsed = reactive(new Set())
 
-// The route names the open ticket. While one is open the board sits under a scrim and is inert, so
-// Tab and clicks reach only the panel. When it closes, focus goes back to the card that opened it.
+// The route names the open ticket. While one is open the board and the sidebar sit under a scrim and
+// are inert (the shell sets that), so Tab and clicks reach only the panel. When it closes, focus goes
+// back to the card that opened it.
 const code = computed(() => route.params.code || '')
-
-function setInert(on) {
-  const main = document.getElementById('main')
-  if (main) main.inert = on
-}
 
 function focusCard(c) {
   document.querySelector(`.kcard[data-code="${CSS.escape(c)}"]`)?.focus({ preventScroll: true })
@@ -32,12 +28,10 @@ function focusCard(c) {
 watch(
   code,
   (c, prev) => {
-    setInert(!!c)
     if (c || !prev) return
     const at = document.activeElement
     if (!at || at === document.body || at.closest('.dk-drawer')) nextTick(() => focusCard(prev))
   },
-  { immediate: true },
 )
 
 const close = () => router.push('/board')
@@ -115,7 +109,6 @@ onMounted(() => {
   board.value.addEventListener('wheel', onWheel, { passive: false })
 })
 onBeforeUnmount(() => {
-  setInert(false)
   board.value?.removeEventListener('wheel', onWheel)
   cancelAnimationFrame(frame)
 })
@@ -123,11 +116,13 @@ onBeforeUnmount(() => {
 
 <template>
   <BoardToolbar />
-  <div v-if="error" class="callout error dk-banner" role="alert">
-    <span class="callout-title">{{ error.message }}</span>
-    <span v-if="error.hint" class="callout-body">{{ error.hint }}</span>
-    <span class="callout-actions"><button class="btn outline xs" type="button" @click="load">Retry</button></span>
-  </div>
+  <Transition enter-active-class="dk-entering" leave-active-class="dk-leaving">
+    <div v-if="error" class="callout error dk-banner" role="alert">
+      <span class="callout-title">{{ error.message }}</span>
+      <span v-if="error.hint" class="callout-body">{{ error.hint }}</span>
+      <span class="callout-actions"><button class="btn outline xs" type="button" @click="load">Retry</button></span>
+    </div>
+  </Transition>
   <div class="dk-board-wrap">
     <div ref="board" class="board" aria-label="Board" @keydown="onKeydown">
       <KanbanColumn

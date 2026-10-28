@@ -11,6 +11,7 @@ import TicketComments from '../ticket/TicketComments.vue'
 import { useTicket } from '../../composables/useTicket.js'
 import { useCopy } from '../../composables/useCopy.js'
 import { useFocusTrap } from '../../composables/useFocusTrap.js'
+import { useLiveUpdates } from '../../composables/useLiveUpdates.js'
 
 // The ticket panel: it slides over the board's right side, or rises as a sheet on a phone. It
 // shows one ticket in full. Closing is left to the board, which owns the route and the focus.
@@ -43,6 +44,11 @@ watch(
   },
   { immediate: true },
 )
+
+// A change to this ticket on disk fetches it again; the panel keeps its scroll position because the
+// ticket on screen is replaced in place.
+const { refreshed } = useLiveUpdates()
+watch(refreshed, () => load(props.code))
 
 // ---------- Width ----------
 // The left edge drags, and with focus the arrow keys step it. The width is kept in this browser.

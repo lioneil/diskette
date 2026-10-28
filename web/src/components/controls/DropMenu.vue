@@ -96,31 +96,33 @@ onBeforeUnmount(unlisten)
 <template>
   <slot name="trigger" :open="open" :toggle="toggle" />
   <Teleport to="body">
-    <div
-      v-if="open"
-      ref="panel"
-      class="menu-panel dk-menu"
-      role="menu"
-      :style="{ top: pos.top + 'px', left: pos.left + 'px', maxHeight: pos.maxHeight + 'px', overflowY: 'auto' }"
-      @keydown="keydown"
-    >
-      <button
-        v-for="(it, i) in items"
-        :key="it.key"
-        :class="['mi', { 'dk-lead': it.handle || it.nobody }]"
-        type="button"
-        :role="role"
-        :aria-checked="it.checked"
-        tabindex="-1"
-        @click="pick(i)"
+    <Transition enter-active-class="dk-entering" leave-active-class="dk-leaving">
+      <div
+        v-if="open"
+        ref="panel"
+        class="menu-panel dk-menu"
+        role="menu"
+        :style="{ top: pos.top + 'px', left: pos.left + 'px', maxHeight: pos.maxHeight + 'px', overflowY: 'auto' }"
+        @keydown="keydown"
       >
-        <span class="check">
-          <Icon v-if="it.checked" name="check" />
-          <Avatar v-else-if="it.handle" :handle="it.handle" />
-          <span v-else-if="it.nobody" class="avatar more dk-nobody" title="Unassigned"><Icon name="user" /></span>
-        </span>
-        <span class="lbl">{{ it.label }}</span>
-      </button>
-    </div>
+        <button
+          v-for="(it, i) in items"
+          :key="it.key"
+          :class="['mi', { 'dk-lead': it.handle || it.nobody }]"
+          type="button"
+          :role="role"
+          :aria-checked="it.checked"
+          tabindex="-1"
+          @click="pick(i)"
+        >
+          <span class="check">
+            <Icon v-if="it.checked" name="check" />
+            <Avatar v-else-if="it.handle" :handle="it.handle" />
+            <span v-else-if="it.nobody" class="avatar more dk-nobody" title="Unassigned"><Icon name="user" /></span>
+          </span>
+          <span class="lbl">{{ it.label }}</span>
+        </button>
+      </div>
+    </Transition>
   </Teleport>
 </template>
