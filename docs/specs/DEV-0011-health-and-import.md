@@ -22,6 +22,7 @@ One package, `mdlink`, rewrites relative Markdown links, and `import`, `move`, `
 - Rewriting takes the file's old and new folder and a function that maps an old absolute target path to its new one. Each relative target is resolved against the file's old folder, mapped, and written back relative to the file's new folder, keeping its anchor. A target the function does not map keeps pointing at the same file, so a file that moved still points at targets that stayed put.
 - A move map is a set of old to new paths for files and folders. A path inside a moved folder maps to the same place inside the new folder.
 - The files scanned are every Markdown file under the tickets root (which holds the sprint files) and under `docs/wiki/`. `import` scans every Markdown file under the tracker folder instead.
+- Links are not indexed. Every caller finds the files that link into a path through one `mdlink` lookup that scans the files on each call, so the files stay the only source of truth and only these few write commands pay for the scan. The wiki's backlinks (DEV-0005) can later back that lookup with an indexed link table without changing its callers.
 
 ### `move` keeps links working
 
