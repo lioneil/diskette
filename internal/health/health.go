@@ -5,6 +5,7 @@ package health
 import (
 	"errors"
 	"fmt"
+	"net/url"
 	"os"
 	"path/filepath"
 	"regexp"
@@ -246,12 +247,20 @@ func (s *scanner) links() error {
 			if !mdlink.IsRelative(l.Target) || p == "" {
 				continue
 			}
-			if _, err := os.Stat(filepath.Join(filepath.Dir(file), filepath.FromSlash(p))); errors.Is(err, os.ErrNotExist) {
+			if _, err := os.Stat(filepath.Join(filepath.Dir(file), filepath.FromSlash(unescape(p)))); errors.Is(err, os.ErrNotExist) {
 				s.add("link", "", l.Target+" does not exist", file).target = l.Target
 			}
 		}
 	}
 	return nil
+}
+
+// unescape percent-decodes the path of a link target, and keeps the raw path when it does not decode.
+func unescape(p string) string {
+	if decoded, err := url.PathUnescape(p); err == nil {
+		return decoded
+	}
+	return p
 }
 
 // references finds a parent or a link that names a code with no ticket.

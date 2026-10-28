@@ -184,3 +184,19 @@ func TestFixMergeKeepsEveryLinkResolving(t *testing.T) {
 		}
 	}
 }
+
+func TestScanReadsPercentEncodedLinkTargets(t *testing.T) {
+	cfg := setup(t)
+	write(t, cfg, "docs/dev/backlog/ABC-0001/ABC-0001-ticket-a.md", "---\ntitle: A\n---\n\n[d](my%20diagram.png)\n")
+	write(t, cfg, "docs/dev/backlog/ABC-0001/my diagram.png", "png\n")
+
+	problems, err := Scan(cfg)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, p := range problems {
+		if p.Kind == "link" {
+			t.Errorf("link problem %+v", p)
+		}
+	}
+}

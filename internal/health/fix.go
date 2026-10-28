@@ -197,7 +197,7 @@ func relink(cfg *config.Config, file, target string) (string, error) {
 		return "", err
 	}
 	p, _ := mdlink.Split(target)
-	name := filepath.Base(filepath.FromSlash(p))
+	name := filepath.Base(filepath.FromSlash(unescape(p)))
 	code, kind, subject, ok := store.SplitDocName(name)
 	var named, similar []string
 	for _, f := range files {
