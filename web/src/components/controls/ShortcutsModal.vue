@@ -1,26 +1,17 @@
 <script setup>
-import { onBeforeUnmount, onMounted, ref } from 'vue'
+import { onMounted, ref } from 'vue'
 import Icon from '../icons/Icon.vue'
 import Kbd from './Kbd.vue'
+import { useEscapeClose } from '../../composables/useEscapeClose.js'
 import { useFocusTrap } from '../../composables/useFocusTrap.js'
 
 const emit = defineEmits(['close'])
 const dialog = ref(null)
 const closeBtn = ref(null)
 
-function onKey(e) {
-  if (e.key !== 'Escape') return
-  e.preventDefault()
-  e.stopPropagation()
-  emit('close')
-}
-
+useEscapeClose(() => emit('close'))
 useFocusTrap(dialog, () => true)
-onMounted(() => {
-  document.addEventListener('keydown', onKey, true)
-  closeBtn.value?.focus()
-})
-onBeforeUnmount(() => document.removeEventListener('keydown', onKey, true))
+onMounted(() => closeBtn.value?.focus())
 </script>
 
 <template>

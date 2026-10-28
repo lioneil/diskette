@@ -36,7 +36,6 @@ export function getTickets(q, all) {
 }
 
 export const getTicket = (code) => json(`/api/tickets/${encodeURIComponent(code)}`)
-export const getSprints = () => json('/api/sprints')
 
 // A project file as text. The path is relative to the project folder.
 export async function getFile(path) {

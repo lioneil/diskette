@@ -1,10 +1,11 @@
 <script setup>
-import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { computed, nextTick, onMounted, ref, watch } from 'vue'
 import Icon from '../icons/Icon.vue'
 import Kbd from './Kbd.vue'
 import TypeGlyph from '../kanban/TypeGlyph.vue'
 import { getTickets } from '../../api.js'
 import { useBoard } from '../../composables/useBoard.js'
+import { useEscapeClose } from '../../composables/useEscapeClose.js'
 import { useRecent } from '../../composables/useRecent.js'
 import { useFocusTrap } from '../../composables/useFocusTrap.js'
 import { columnDot, columnTitle } from '../../lib/columns.js'
@@ -124,20 +125,12 @@ function onInputKey(e) {
   }
 }
 
-function onEscape(e) {
-  if (e.key !== 'Escape') return
-  e.preventDefault()
-  e.stopPropagation()
-  emit('close')
-}
-
+useEscapeClose(() => emit('close'))
 useFocusTrap(dialog, () => true)
 onMounted(() => {
-  document.addEventListener('keydown', onEscape, true)
   input.value?.focus()
   input.value?.setSelectionRange(query.value.length, query.value.length)
 })
-onBeforeUnmount(() => document.removeEventListener('keydown', onEscape, true))
 </script>
 
 <template>

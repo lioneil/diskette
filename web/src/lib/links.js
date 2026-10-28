@@ -18,16 +18,15 @@ function prefixFor(root) {
 }
 
 // <root>/<column>/<CODE>/<CODE>-ticket-<slug>.md
-export function ticketFileFor(root) {
+function ticketFileFor(root) {
   return new RegExp(`^${prefixFor(root)}[^/]+/${CODE}/\\1-ticket-.+\\.md$`)
 }
 
 // <root>/<column>/<CODE>/<file>.md, any document that belongs to a ticket.
+// A local-kind document sits one folder deeper: <root>/<column>/<CODE>/<kind>/<file>.md.
 function ticketDocFor(root) {
-  return new RegExp(`^${prefixFor(root)}[^/]+/${CODE}/[^/]+\\.md$`)
+  return new RegExp(`^${prefixFor(root)}[^/]+/${CODE}/(?:[^/]+/)?[^/]+\\.md$`)
 }
-
-export const TICKET_FILE = ticketFileFor('docs/dev')
 
 // POSIX join and normalise. Parent segments that climb above the start are dropped.
 function normalise(path) {
@@ -64,5 +63,6 @@ export function resolveLink(href, fromPath, root) {
   const doc = ticketDocFor(root).exec(path)
   if (doc) return withAnchor({ route: `/board/${doc[1]}`, doc: path })
 
-  return { href: `/files/${path}${anchor ? `#${anchor}` : ''}` }
+  const encoded = path.split('/').map(encodeURIComponent).join('/')
+  return { href: `/files/${encoded}${anchor ? `#${anchor}` : ''}` }
 }

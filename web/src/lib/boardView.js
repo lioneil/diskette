@@ -3,7 +3,7 @@
 export const PRIORITY_RANK = { Highest: 0, High: 1, Medium: 2, Low: 3, Lowest: 4 }
 export const SORT_FIELDS = ['manual', 'priority', 'code', 'updated']
 export const DEFAULT_FILTERS = { type: [], priority: [], assignee: [], label: [], sprint: [] }
-export const DEFAULT_SORT = { field: 'manual', dir: 'asc' }
+export const DEFAULT_SORT = { field: 'manual' }
 
 // A filter value that selects tickets with no assignee or no sprint.
 export const NONE = '\u0000none'
@@ -61,17 +61,13 @@ function compare(field, a, b) {
 }
 
 export function sortTickets(tickets, sort) {
-  const { field, dir } = sort || DEFAULT_SORT
+  const { field } = sort || DEFAULT_SORT
+  if (field === 'manual') return [...tickets]
   const indexed = tickets.map((t, i) => [t, i])
-  if (field === 'manual') {
-    if (dir === 'desc') indexed.reverse()
-  } else {
-    indexed.sort((a, b) => {
-      let c = compare(field, a[0], b[0])
-      if (dir === 'desc') c = -c
-      return c !== 0 ? c : a[1] - b[1]
-    })
-  }
+  indexed.sort((a, b) => {
+    const c = compare(field, a[0], b[0])
+    return c !== 0 ? c : a[1] - b[1]
+  })
   return indexed.map((p) => p[0])
 }
 

@@ -20,9 +20,9 @@ const emit = defineEmits(['close'])
 
 const route = useRoute()
 const { ticket, notFound, error, load } = useTicket()
-const { copy, copyPath } = useCopy()
+const { copyPath, copyTicketLink } = useCopy()
 
-const copyLink = () => copy(`${window.location.origin}/board/${props.code}`, 'Link copied')
+const copyLink = () => copyTicketLink(props.code)
 
 const panel = ref(null)
 const bodyEl = ref(null)

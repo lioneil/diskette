@@ -21,5 +21,8 @@ export function useCopy() {
     return copy(meta.value ? `${meta.value.dir}/${path}` : path, `Copied ${path.split('/').pop()}`)
   }
 
-  return { copy, copyPath }
+  // The address that opens a ticket on this board.
+  const copyTicketLink = (code) => copy(`${window.location.origin}/board/${code}`, 'Link copied')
+
+  return { copy, copyPath, copyTicketLink }
 }

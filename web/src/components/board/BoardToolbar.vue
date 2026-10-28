@@ -7,11 +7,10 @@ import SortControl from './SortControl.vue'
 import { useBoard } from '../../composables/useBoard.js'
 import { useBoardView } from '../../composables/useBoardView.js'
 import { DEFAULT_FILTERS, NONE, PRIORITY_RANK } from '../../lib/boardView.js'
+import { cap } from '../../lib/text.js'
 
 const { tickets } = useBoard()
 const { text, filters, viewColumns } = useBoardView()
-
-const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1)
 
 // The values a menu offers: those on the board now, plus any chosen earlier that no ticket has any more.
 function values(key, pick) {
@@ -82,10 +81,10 @@ function clear() {
       <div class="dk-filterbar">
         <div class="dk-filters">
           <FilterPopover v-for="m in menus" :key="m.key" v-model="filters[m.key]" :label="m.label" :options="m.options" />
-          <button v-if="anyMenuFilter" class="btn ghost sm" type="button" @click="clear">
-            <Icon class="s16" name="x" /> Clear
-          </button>
         </div>
+        <button v-if="anyMenuFilter" class="btn ghost sm dk-clear" type="button" @click="clear">
+          <Icon class="s16" name="x" /> Clear
+        </button>
         <span class="vsep" aria-hidden="true"></span>
         <SortControl />
       </div>

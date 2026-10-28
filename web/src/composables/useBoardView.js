@@ -24,10 +24,7 @@ function restore() {
       const list = saved.filters?.[key]
       if (Array.isArray(list) && list.every((v) => typeof v === 'string')) filters[key] = list
     }
-    if (SORT_FIELDS.includes(saved.sort?.field)) {
-      sort.field = saved.sort.field
-      sort.dir = saved.sort.dir === 'desc' ? 'desc' : 'asc'
-    }
+    if (SORT_FIELDS.includes(saved.sort?.field)) sort.field = saved.sort.field
   } catch {
     // unreadable storage leaves the defaults
   }

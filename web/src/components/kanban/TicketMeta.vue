@@ -7,6 +7,7 @@ import { useBoard } from '../../composables/useBoard.js'
 import { columnDot, columnTitle } from '../../lib/columns.js'
 import { formatDate, formatDay, relativeTime } from '../../lib/dates.js'
 import { labelClass } from '../../lib/labels.js'
+import { cap } from '../../lib/text.js'
 
 // The ticket's fields as a grid. Each value is a glyph in a fixed-width slot, then its text, so
 // every row's glyph sits on one line. A row shows only when its field is set.
@@ -16,7 +17,6 @@ const { tickets } = useBoard()
 
 const prio = computed(() => props.ticket.priority?.toLowerCase())
 const parent = computed(() => tickets.value.find((t) => t.code === props.ticket.parent))
-const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1)
 const stamps = computed(() =>
   [
     ['Created', props.ticket.created],

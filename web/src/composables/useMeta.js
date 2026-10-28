@@ -4,9 +4,18 @@ import { getMeta } from '../api.js'
 // One copy for the whole app: the board, the palette and the live updates share it.
 const meta = ref(null)
 
-async function loadMeta() {
-  meta.value = await getMeta()
-  return meta.value
+let pending = null
+
+// Fetches the project's description once: a call while one is loaded or in flight reuses it, and a failed fetch is
+// tried again by the next call.
+function loadMeta() {
+  if (meta.value) return Promise.resolve(meta.value)
+  pending ??= getMeta()
+    .then((m) => (meta.value = m))
+    .finally(() => {
+      pending = null
+    })
+  return pending
 }
 
 export function useMeta() {

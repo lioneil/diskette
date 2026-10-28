@@ -80,12 +80,13 @@ body { overflow: hidden; }
 .dk-head-count { font-size: var(--fs-sm); color: var(--text-dim); font-variant-numeric: tabular-nums; white-space: nowrap; }
 /* Title and count on the left; search, filter menus and sort pushed to the right */
 .dk-tools { flex: 1; min-width: 0; display: flex; align-items: center; justify-content: flex-end; gap: 8px; margin-left: 6px; }
-.dk-filter-text.field-text { width: 240px; flex-shrink: 0; background: var(--surface); }
+.dk-filter-text.field-text { flex: 0 1 240px; min-width: 120px; background: var(--surface); }
 .dk-filter-text .kbd { height: 18px; min-width: 18px; padding: 0 5px; font-size: 11px; color: var(--text-dim); }
 .dk-filterbar { min-width: 0; display: flex; align-items: center; gap: 2px; }
 .dk-filterbar .vsep { margin: 7px 6px; }
-.dk-filters { display: flex; align-items: center; gap: 2px; min-width: 0; }
-.dk-filters .btn { flex-shrink: 0; }
+/* The menus scroll sideways when the row is short of room; Clear and the sort keep their own space beside them. */
+.dk-filters { display: flex; align-items: center; gap: 2px; min-width: 0; overflow-x: auto; scrollbar-width: none; padding: 2px; margin: -2px 0; }
+.dk-filters .btn, .dk-clear { flex-shrink: 0; }
 .dk-fbtn .badge { margin-left: -2px; }
 .dk-fbtn[aria-expanded="true"], .dk-sort[aria-expanded="true"] { background: var(--hover); color: var(--text); }
 .dk-fbtn.on { color: var(--text); }
@@ -98,7 +99,6 @@ body { overflow: hidden; }
   .dk-tools { display: contents; }
   .dk-filter-text.field-text { flex: 1 1 160px; width: auto; margin-left: 6px; }
   .dk-filterbar { flex: 1 1 100%; justify-content: flex-end; }
-  .dk-filters { overflow-x: auto; scrollbar-width: none; padding: 2px; margin: -2px 0; }
 }
 
 /* The board runs edge to edge so columns scroll under its sides; the side gutter is margin on the
@@ -321,7 +321,7 @@ body.dk-resizing { cursor: col-resize; user-select: none; }
   .dk-filter-text .kbd { display: none; }
   /* 16px stops phones from zooming into a focused field */
   .dk-filter-text.field-text input { font-size: 16px; }
-  .dk-filters .btn, .dk-sort { min-height: 36px; }
+  .dk-filters .btn, .dk-clear, .dk-sort { min-height: 36px; }
   .dk-sort-lbl { display: none; }
   .dk-board-wrap .board { --dk-gy: 12px; scroll-snap-type: x mandatory; }
   .dk-board-wrap .kcol { --dk-gx: 14px; flex-basis: min(300px, calc(100vw - 52px)); scroll-snap-align: start; }

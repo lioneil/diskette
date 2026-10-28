@@ -18,7 +18,6 @@ const current = computed(() => SORTS.find((s) => s.key === sort.field)?.label ??
 
 function pick(key) {
   sort.field = key
-  sort.dir = 'asc'
 }
 </script>
 

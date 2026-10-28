@@ -46,6 +46,5 @@ let bytes = 0
 for (const url of initial) {
   bytes += statSync(join(dist, `${url}.gz`)).size
 }
-const kb = Math.round(bytes / 1024)
-console.log(`initial JavaScript: ${kb} KB gzipped (budget ${budgetKB} KB)`)
-if (kb > budgetKB) process.exit(1)
+console.log(`initial JavaScript: ${Math.round(bytes / 1024)} KB gzipped (budget ${budgetKB} KB)`)
+if (bytes > budgetKB * 1024) process.exit(1)

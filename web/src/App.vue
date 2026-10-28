@@ -22,7 +22,7 @@ const { meta, loadMeta } = useMeta()
 const { start, retry, connected } = useLiveUpdates()
 const { remember } = useRecent()
 const { setTheme } = useTheme()
-const { copy } = useCopy()
+const { copyTicketLink } = useCopy()
 const { toast } = useToast()
 
 // The route names the open ticket.
@@ -40,6 +40,8 @@ function onPhone(e) {
 }
 
 const toggleSide = () => {
+  // On a phone with a ticket open the board and sidebar are both inert, so a sheet would be unreachable.
+  if (mobile.value && code.value) return
   sideShown.value = !sideShown.value
 }
 const closeSheet = () => {
@@ -131,7 +133,7 @@ const commands = computed(() => {
     list.push({
       label: 'Copy a link to this ticket',
       icon: 'link',
-      run: then(() => copy(`${window.location.origin}/board/${code.value}`, 'Link copied')),
+      run: then(() => copyTicketLink(code.value)),
     })
   }
   return list

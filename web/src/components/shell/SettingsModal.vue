@@ -1,6 +1,7 @@
 <script setup>
-import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
+import { computed, onMounted, ref } from 'vue'
 import Icon from '../icons/Icon.vue'
+import { useEscapeClose } from '../../composables/useEscapeClose.js'
 import { useMeta } from '../../composables/useMeta.js'
 import { useTheme } from '../../composables/useTheme.js'
 import { useFocusTrap } from '../../composables/useFocusTrap.js'
@@ -18,19 +19,9 @@ const themes = [
 const address = window.location.origin
 const me = computed(() => meta.value?.me)
 
-function onKey(e) {
-  if (e.key !== 'Escape') return
-  e.preventDefault()
-  e.stopPropagation()
-  emit('close')
-}
-
+useEscapeClose(() => emit('close'))
 useFocusTrap(dialog, () => true)
-onMounted(() => {
-  document.addEventListener('keydown', onKey, true)
-  dialog.value?.querySelector('[aria-pressed="true"]')?.focus()
-})
-onBeforeUnmount(() => document.removeEventListener('keydown', onKey, true))
+onMounted(() => dialog.value?.querySelector('[aria-pressed="true"]')?.focus())
 </script>
 
 <template>
