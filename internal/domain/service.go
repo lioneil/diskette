@@ -75,3 +75,15 @@ func (s *Service) load(code string) (*store.Ticket, error) {
 }
 
 func (s *Service) stamp() string { return s.Now().Format(time.RFC3339) }
+
+// abs turns a path relative to the project folder, with / separators, into an absolute one.
+func (s *Service) abs(rel string) string { return filepath.Join(s.cfg.Dir, filepath.FromSlash(rel)) }
+
+// rel turns an absolute path into one relative to the project folder, with / separators.
+func (s *Service) rel(path string) string {
+	r, err := filepath.Rel(s.cfg.Dir, path)
+	if err != nil {
+		return path
+	}
+	return filepath.ToSlash(r)
+}

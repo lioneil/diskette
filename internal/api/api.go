@@ -54,3 +54,13 @@ type Link struct {
 	Code  string `json:"code"`
 	Title string `json:"title,omitempty"`
 }
+
+// Comment is one comment file. ID is the file name after "comment-", without ".md".
+type Comment struct {
+	ID      string `json:"id"`
+	Author  string `json:"author"`
+	Created string `json:"created"`
+	ReplyTo string `json:"reply_to,omitempty"`
+	Path    string `json:"path"`
+	Body    string `json:"body"`
+}

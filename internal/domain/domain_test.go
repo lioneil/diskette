@@ -445,3 +445,52 @@ func TestLinkWritesOneSideAndUnlinkRemovesIt(t *testing.T) {
 		t.Errorf("missing target: %v", err)
 	}
 }
+
+func TestCommentWritesAFileAndChecksMentions(t *testing.T) {
+	s := setup(t)
+	ticket, _ := s.Create(NewTicket{Title: "A"})
+	if _, err := s.Comment(ticket.Code, NewComment{Text: "hi"}); fail.As(err).Message != "no handle for this clone" {
+		t.Fatalf("without me: %v", err)
+	}
+	if _, err := s.SetMe("ada"); err != nil {
+		t.Fatal(err)
+	}
+	before := read(t, s, ticket.Path)
+	c, err := s.Comment(ticket.Code, NewComment{Text: "Looks good @ada, mail ada@example.com, run `@decorator`\n"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if c.ID != "20261027-140200-ada" || c.Path != "docs/dev/backlog/ABC-0001/comments/ABC-0001-comment-20261027-140200-ada.md" {
+		t.Fatalf("comment %+v", c)
+	}
+	if got := read(t, s, c.Path); got != "---\nauthor: ada\ncreated: 2026-10-27T14:02:00+08:00\n---\n\nLooks good @ada, mail ada@example.com, run `@decorator`\n" {
+		t.Errorf("file:\n%s", got)
+	}
+	reply, err := s.Comment(ticket.Code, NewComment{Text: "Thanks", ReplyTo: c.ID})
+	if err != nil || reply.ID != "20261027-140201-ada" || !strings.Contains(read(t, s, reply.Path), "reply_to: 20261027-140200-ada\n") {
+		t.Fatalf("reply %+v %v", reply, err)
+	}
+	if read(t, s, ticket.Path) != before {
+		t.Error("a comment changed the ticket file")
+	}
+	if _, err := s.Comment(ticket.Code, NewComment{Text: "ping @adda"}); fail.As(err).Message != "adda is not on the team" {
+		t.Errorf("mention: %v", err)
+	}
+	if _, err := s.Comment(ticket.Code, NewComment{Text: "x", ReplyTo: "20261027-000000-ada"}); fail.As(err).Message != "ABC-0001 has no comment 20261027-000000-ada" {
+		t.Errorf("reply to nothing: %v", err)
+	}
+	if _, err := s.Comment(ticket.Code, NewComment{Text: " \n"}); fail.As(err).Kind != fail.Validation {
+		t.Errorf("blank: %v", err)
+	}
+	comments, err := s.Comments(ticket.Code)
+	if err != nil || len(comments) != 2 || comments[0].Body != "Looks good @ada, mail ada@example.com, run `@decorator`\n" || comments[1].ReplyTo != c.ID || comments[1].Author != "ada" {
+		t.Errorf("comments %+v %v", comments, err)
+	}
+}
+
+func TestMentions(t *testing.T) {
+	got := mentions("@ada and @bob-, not a@b.c or `@x`\n```\n@y\n```\nnor x@z, but (@claude)")
+	if !slices.Equal(got, []string{"ada", "bob", "claude"}) {
+		t.Errorf("got %v", got)
+	}
+}
