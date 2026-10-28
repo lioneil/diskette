@@ -7,6 +7,7 @@ import (
 	"time"
 
 	"github.com/lioneil/diskette/internal/fail"
+	"github.com/lioneil/diskette/internal/index"
 )
 
 var priorities = []string{"Highest", "High", "Medium", "Low", "Lowest"}
@@ -75,14 +76,34 @@ func (s *Service) checkParent(parent, childType string) error {
 	if childType == "epic" {
 		return fail.New(fail.Validation, "an epic cannot have a parent", "")
 	}
-	p, err := s.Get(parent)
+	p, getErr := s.Get(parent)
+	if getErr != nil && fail.As(getErr).Kind != fail.NotFound {
+		return getErr
+	}
+	if getErr == nil && p.Type == "epic" {
+		return nil
+	}
+	epics, err := s.epicCodes()
 	if err != nil {
 		return err
 	}
-	if p.Type != "epic" {
-		return fail.New(fail.Validation, fmt.Sprintf("%s is a %s, and only an epic can be a parent", parent, p.Type), "")
+	if getErr != nil {
+		return fail.New(fail.Validation, fmt.Sprintf("parent %s does not exist", parent), fail.Suggest(parent, epics))
 	}
-	return nil
+	return fail.New(fail.Validation, fmt.Sprintf("%s is a %s, and only an epic can be a parent", parent, p.Type), fail.Suggest(parent, epics))
+}
+
+// epicCodes lists the code of every epic, the candidates for a parent.
+func (s *Service) epicCodes() ([]string, error) {
+	tickets, err := s.ix.List(index.Query{Types: []string{"epic"}, All: true})
+	if err != nil {
+		return nil, err
+	}
+	codes := make([]string, 0, len(tickets))
+	for _, t := range tickets {
+		codes = append(codes, t.Code)
+	}
+	return codes, nil
 }
 
 // first returns the first non-nil error.

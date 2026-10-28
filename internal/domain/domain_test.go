@@ -93,6 +93,9 @@ func TestCreateValidatesWithHints(t *testing.T) {
 	if _, err := s.Create(NewTicket{Title: "Child", Parent: epic.Code}); err != nil {
 		t.Errorf("an epic as parent: %v", err)
 	}
+	if _, err := s.Create(NewTicket{Title: "Child", Parent: "ABC-0099"}); fail.As(err).Kind != fail.Validation || fail.As(err).Message != "parent ABC-0099 does not exist" {
+		t.Errorf("a missing parent: %v", err)
+	}
 }
 
 func TestATemplateInTheProjectOverridesTheBuiltIn(t *testing.T) {

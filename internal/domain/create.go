@@ -2,7 +2,9 @@ package domain
 
 import (
 	"embed"
+	"errors"
 	"fmt"
+	"io/fs"
 	"os"
 	"path/filepath"
 	"strconv"
@@ -101,10 +103,14 @@ func (s *Service) mint() (string, error) {
 
 // template is .diskette/templates/<type>.md when present, else the built-in one, else an empty body.
 func (s *Service) template(typ string) (string, error) {
-	if data, err := os.ReadFile(filepath.Join(s.cfg.StateDir(), "templates", typ+".md")); err == nil {
+	data, err := os.ReadFile(filepath.Join(s.cfg.StateDir(), "templates", typ+".md"))
+	if err == nil {
 		return string(data), nil
 	}
-	data, err := templates.ReadFile("templates/" + typ + ".md")
+	if !errors.Is(err, fs.ErrNotExist) {
+		return "", err
+	}
+	data, err = templates.ReadFile("templates/" + typ + ".md")
 	if err != nil {
 		return "", nil
 	}
