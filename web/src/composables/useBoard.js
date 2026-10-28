@@ -8,10 +8,11 @@ const error = ref(null)
 const { meta, loadMeta } = useMeta()
 const columns = computed(() => meta.value?.columns ?? [])
 
-async function load() {
+// load({ fresh: true }) fetches the project's details again as well.
+async function load(options) {
   error.value = null
   try {
-    const [, list] = await Promise.all([loadMeta(), getTickets()])
+    const [, list] = await Promise.all([loadMeta(options?.fresh === true), getTickets()])
     tickets.value = list
   } catch (e) {
     error.value = e

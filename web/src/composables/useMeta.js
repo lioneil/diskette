@@ -7,9 +7,9 @@ const meta = ref(null)
 let pending = null
 
 // Fetches the project's description once: a call while one is loaded or in flight reuses it, and a failed fetch is
-// tried again by the next call.
-function loadMeta() {
-  if (meta.value) return Promise.resolve(meta.value)
+// tried again by the next call. fresh fetches it again, for a reload after the page may have missed changes.
+function loadMeta(fresh = false) {
+  if (meta.value && !fresh) return Promise.resolve(meta.value)
   pending ??= getMeta()
     .then((m) => (meta.value = m))
     .finally(() => {

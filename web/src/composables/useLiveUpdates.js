@@ -22,7 +22,7 @@ const { load } = useBoard()
 const reloadBoard = debounce(() => load(), 150)
 
 function reloadAll() {
-  load()
+  load({ fresh: true })
   if (openCode()) refreshed.value++
 }
 

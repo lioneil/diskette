@@ -40,11 +40,11 @@ const selected = computed(() => route.params.code === props.ticket.code)
         <span :class="['prio', ticket.priority?.toLowerCase()]">{{ ticket.priority }}</span>
         <span v-if="ticket.sprint" class="dk-sprint"><Icon name="timer" />{{ ticket.sprint }}</span>
         <span v-if="ticket.comment_count" :title="count(ticket.comment_count, 'comment')">
-          <Icon name="message-square" />{{ ticket.comment_count }}
+          <Icon name="message-square" aria-hidden="true" /><span aria-hidden="true">{{ ticket.comment_count }}</span>
           <span class="sr-only">{{ count(ticket.comment_count, 'comment') }}</span>
         </span>
         <span v-if="ticket.doc_count" :title="count(ticket.doc_count, 'document')">
-          <Icon name="file-text" />{{ ticket.doc_count }}
+          <Icon name="file-text" aria-hidden="true" /><span aria-hidden="true">{{ ticket.doc_count }}</span>
           <span class="sr-only">{{ count(ticket.doc_count, 'document') }}</span>
         </span>
         <span class="grow"></span>
