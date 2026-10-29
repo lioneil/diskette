@@ -23,7 +23,8 @@ export default {
         const at = path.lastIndexOf('/src/');
         if (at < 0) return;
         const rel = path.slice(at + 5);
-        if (!ALLOWED.some((re) => re.test(rel))) context.report({ node, messageId: 'place', data: { path: `src/${rel}` } });
+        if (!ALLOWED.some((re) => re.test(rel)))
+          context.report({ node, messageId: 'place', data: { path: `src/${rel}` } });
       },
     };
   },

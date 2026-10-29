@@ -2,29 +2,47 @@
 // declarations. Behavior comes from a composable, a directive, a library or a renderless component.
 const REACTIVE = new Set(['computed', 'ref', 'shallowRef', 'reactive', 'useTemplateRef']);
 
-const nameOf = (node) =>
-  node?.type === 'CallExpression' && node.callee.type === 'Identifier' ? node.callee.name : '';
+const nameOf = (node) => (node?.type === 'CallExpression' && node.callee.type === 'Identifier' ? node.callee.name : '');
 const isMacro = (node) => /^define[A-Z]/.test(nameOf(node)) || nameOf(node) === 'withDefaults';
 const isComposable = (node) => /^use[A-Z]/.test(nameOf(node));
 
-// Plain data: literals, names, property reads, and arrays and objects of those. No calls, no functions.
-function isData(node) {
+// Inside an array or object literal: literals, names, property reads and nested literals. No calls, no functions.
+function isMember(node) {
   switch (node?.type) {
     case 'Literal':
     case 'Identifier':
       return true;
     case 'MemberExpression':
-      return isData(node.object) && (!node.computed || isData(node.property));
+      return isMember(node.object) && (!node.computed || isMember(node.property));
+    case 'ChainExpression':
+      return isMember(node.expression);
     case 'TemplateLiteral':
-      return node.expressions.every(isData);
+      return node.expressions.every(isMember);
     case 'UnaryExpression':
-      return isData(node.argument);
+      return isMember(node.argument);
     case 'ArrayExpression':
-      return node.elements.every((el) => el === null || isData(el.type === 'SpreadElement' ? el.argument : el));
+      return node.elements.every((el) => el === null || isMember(el.type === 'SpreadElement' ? el.argument : el));
     case 'ObjectExpression':
       return node.properties.every((p) =>
-        p.type === 'SpreadElement' ? isData(p.argument) : !p.method && p.kind === 'init' && isData(p.value),
+        p.type === 'SpreadElement' ? isMember(p.argument) : !p.method && p.kind === 'init' && isMember(p.value),
       );
+    default:
+      return false;
+  }
+}
+
+// A const initializer that is data: a literal, a template literal, a signed literal, or an array or object literal.
+function isData(node) {
+  switch (node?.type) {
+    case 'Literal':
+      return true;
+    case 'TemplateLiteral':
+      return node.expressions.every(isMember);
+    case 'UnaryExpression':
+      return node.argument.type === 'Literal';
+    case 'ArrayExpression':
+    case 'ObjectExpression':
+      return isMember(node);
     default:
       return false;
   }
@@ -42,15 +60,16 @@ function checkStatement(context, node) {
   context.report({ node, messageId: node.type === 'FunctionDeclaration' ? 'function' : 'statement' });
 }
 
-function insideMacro(node) {
-  for (let n = node.parent; n; n = n.parent) if (isMacro(n)) return true;
+// Prop default factories and validators sit inside defineProps() or withDefaults().
+function insidePropsMacro(node) {
+  for (let n = node.parent; n; n = n.parent) if (['defineProps', 'withDefaults'].includes(nameOf(n))) return true;
   return false;
 }
 
 function checkFunction(context, fn) {
-  if (insideMacro(fn)) return;
   const call = fn.parent?.type === 'CallExpression' && fn.parent.arguments.includes(fn) ? fn.parent : null;
-  if (!call || !(nameOf(call) === 'computed' || isComposable(call))) {
+  const allowed = insidePropsMacro(fn) || (call && (nameOf(call) === 'computed' || isComposable(call)));
+  if (!allowed) {
     context.report({ node: fn, messageId: 'function' });
     return;
   }
@@ -78,7 +97,7 @@ export default {
         for (const statement of node.body) checkStatement(context, statement);
       },
       'ArrowFunctionExpression, FunctionExpression'(node) {
-        checkFunction(context, node);
+        if (context.filename.endsWith('.vue')) checkFunction(context, node);
       },
     };
     const services = context.sourceCode.parserServices;
@@ -89,9 +108,17 @@ export default {
       },
       "VAttribute[directive=true][key.name.name='on']"(node) {
         const expression = node.value?.expression;
+        if (!node.key.argument) {
+          context.report({ node: node.value ?? node, messageId: 'handler' });
+          return;
+        }
         if (expression?.type !== 'VOnExpression') return;
         const [first, ...rest] = expression.body;
-        if (!rest.length && first?.type === 'ExpressionStatement' && first.expression.type === 'CallExpression') return;
+        const call = first?.type === 'ExpressionStatement' ? first.expression : null;
+        const isCall =
+          call?.type === 'CallExpression' ||
+          (call?.type === 'ChainExpression' && call.expression.type === 'CallExpression');
+        if (!rest.length && isCall) return;
         context.report({ node: node.value, messageId: 'handler' });
       },
     };

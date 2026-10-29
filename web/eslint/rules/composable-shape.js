@@ -22,14 +22,17 @@ export default {
         const name = file.slice(0, -3);
         const exported = [];
         for (const s of node.body) {
-          if (s.type === 'ExportDefaultDeclaration' || s.type === 'ExportAllDeclaration') exported.push('default');
+          if (s.type === 'ExportDefaultDeclaration') exported.push('default');
+          if (s.type === 'ExportAllDeclaration') exported.push('*');
           if (s.type !== 'ExportNamedDeclaration') continue;
-          if (s.declaration?.type === 'FunctionDeclaration') exported.push(s.declaration.id.name);
+          if (s.declaration?.type === 'FunctionDeclaration' || s.declaration?.type === 'ClassDeclaration')
+            exported.push(s.declaration.id.name);
           if (s.declaration?.type === 'VariableDeclaration')
             exported.push(...s.declaration.declarations.map((d) => d.id.name ?? '(pattern)'));
           for (const spec of s.specifiers) exported.push(spec.exported.name);
         }
-        if (exported.length !== 1 || exported[0] !== name) context.report({ node, messageId: 'exports', data: { name } });
+        if (exported.length !== 1 || exported[0] !== name)
+          context.report({ node, messageId: 'exports', data: { name } });
       },
     };
   },

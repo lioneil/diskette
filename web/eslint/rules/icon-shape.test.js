@@ -16,7 +16,9 @@ tester.run('icon-shape', rule, {
   valid: [
     {
       filename: at,
-      code: icon('<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true"><path d="M18 6 6 18" /></svg>'),
+      code: icon(
+        '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true"><path d="M18 6 6 18" /></svg>',
+      ),
     },
     {
       filename: at,

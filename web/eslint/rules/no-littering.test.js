@@ -10,7 +10,8 @@ const tester = new RuleTester({
   languageOptions: { parser: vueParser, ecmaVersion: 'latest', sourceType: 'module' },
 });
 
-const sfc = (script, template = '<div />') => `<script setup>\n${script}\n</script>\n<template>${template}</template>\n`;
+const sfc = (script, template = '<div />') =>
+  `<script setup>\n${script}\n</script>\n<template>${template}</template>\n`;
 
 tester.run('no-littering', rule, {
   valid: [
@@ -29,19 +30,61 @@ tester.run('no-littering', rule, {
       ),
     },
     { filename: 'Sort.vue', code: sfc("const SORTS = [{ key: 'manual', label: 'Manual order' }];") },
-    { filename: 'Close.vue', code: sfc("const emit = defineEmits(['close']);", '<button @click="emit(\'close\')">x</button>') },
+    {
+      filename: 'Close.vue',
+      code: sfc("const emit = defineEmits(['close']);", '<button @click="emit(\'close\')">x</button>'),
+    },
     { filename: 'Dialog.vue', code: sfc("useEscapeClose(() => emit('close'));") },
     { filename: 'Panel.vue', code: sfc("const panel = useTemplateRef('panel');") },
-    { filename: 'Info.vue', code: sfc('const address = window.location.origin;') },
+    { filename: 'Themes.vue', code: sfc("const THEMES = [{ key: 'light', icon: IconSun }];") },
+    {
+      filename: 'Items.vue',
+      code: sfc('const props = withDefaults(defineProps({ items: Array }), { items: () => [] });'),
+    },
+    { filename: 'Toggle.vue', code: sfc('const a = useA();', '<button @click="toggle">x</button>') },
+    { filename: 'Pick.vue', code: sfc('const a = useA();', '<button @click="$emit(\'pick\', $event)">x</button>') },
+    { filename: 'Menu.vue', code: sfc('const a = useA();', '<button @click="menu?.close()">x</button>') },
+    { filename: 'plain.js', code: 'const f = () => {};' },
   ],
   invalid: [
+    {
+      filename: 'Info.vue',
+      code: sfc('const address = window.location.origin;'),
+      errors: [{ messageId: 'statement' }],
+    },
+    { filename: 'Alias.vue', code: sfc('const toggle = other;'), errors: [{ messageId: 'statement' }] },
+    { filename: 'A.vue', code: sfc('defineExpose({ reset: () => a() });'), errors: [{ messageId: 'function' }] },
+    { filename: 'A.vue', code: sfc('defineEmits({ pick: (v) => !!v });'), errors: [{ messageId: 'function' }] },
+    {
+      filename: 'A.vue',
+      code: sfc('defineProps({ x: { type: Array, default: () => { return []; } } });'),
+      errors: [{ messageId: 'body' }],
+    },
+    { filename: 'A.vue', code: sfc('useThing(() => { a(); });'), errors: [{ messageId: 'body' }] },
+    {
+      filename: 'A.vue',
+      code: sfc('const a = useA();', '<button v-on="{ click: open }">x</button>'),
+      errors: [{ messageId: 'handler' }],
+    },
     { filename: 'A.vue', code: sfc('function toggle() {}'), errors: [{ messageId: 'function' }] },
-    { filename: 'A.vue', code: sfc('const toggle = () => {};'), errors: [{ messageId: 'statement' }, { messageId: 'function' }] },
-    { filename: 'A.vue', code: sfc('watch(x, () => y());'), errors: [{ messageId: 'statement' }, { messageId: 'function' }] },
+    {
+      filename: 'A.vue',
+      code: sfc('const toggle = () => {};'),
+      errors: [{ messageId: 'statement' }, { messageId: 'function' }],
+    },
+    {
+      filename: 'A.vue',
+      code: sfc('watch(x, () => y());'),
+      errors: [{ messageId: 'statement' }, { messageId: 'function' }],
+    },
     { filename: 'A.vue', code: sfc('onMounted(load);'), errors: [{ messageId: 'statement' }] },
     { filename: 'A.vue', code: sfc('let open = ref(false);'), errors: [{ messageId: 'statement' }] },
     { filename: 'A.vue', code: sfc('const n = computed(() => { return 1; });'), errors: [{ messageId: 'body' }] },
-    { filename: 'A.vue', code: sfc('const names = computed(() => items.map((i) => i.name));'), errors: [{ messageId: 'function' }] },
+    {
+      filename: 'A.vue',
+      code: sfc('const names = computed(() => items.map((i) => i.name));'),
+      errors: [{ messageId: 'function' }],
+    },
     {
       filename: 'A.vue',
       code: sfc('const shown = ref(false);', '<button @click="shown = false">x</button>'),

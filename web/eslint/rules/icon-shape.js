@@ -21,7 +21,8 @@ export default {
   create(context) {
     return {
       Program(node) {
-        if (!/^Icon[A-Z][A-Za-z0-9]*\.vue$/.test(basename(context.filename))) context.report({ node, messageId: 'name' });
+        if (!/^Icon[A-Z][A-Za-z0-9]*\.vue$/.test(basename(context.filename)))
+          context.report({ node, messageId: 'name' });
         const template = context.sourceCode.ast.templateBody;
         const roots = template ? elements(template) : [];
         if (roots.length !== 1 || roots[0].name !== 'svg') {

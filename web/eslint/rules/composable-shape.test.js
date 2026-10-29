@@ -22,5 +22,10 @@ tester.run('composable-shape', rule, {
     },
     { filename: at('useA.js'), code: 'export default function useA() {}', errors: [{ messageId: 'exports' }] },
     { filename: at('useA.js'), code: 'export function useB() {}', errors: [{ messageId: 'exports' }] },
+    {
+      filename: at('useA.js'),
+      code: 'export function useA() {}\nexport class Helper {}',
+      errors: [{ messageId: 'exports' }],
+    },
   ],
 });
