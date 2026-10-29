@@ -1675,11 +1675,11 @@ const props = defineProps({
 - Modify: `/storage/development/lioneil/coding.wiki/*.md` where the rehearsal finds a gap
 
 - [x] **Step 1: Check the links** — for every `[[Page Name]]` in the wiki, a file named `Page-Name.md` exists: `grep -rhoe "\[\[[^]]*\]\]" /storage/development/lioneil/coding.wiki` lists them; compare by hand with the file list from `ls /storage/development/lioneil/coding.wiki`.
-- [ ] **Step 2: Rehearse the Formatting and Linting page** with a fresh subagent given only that page's text and a scratch folder `/tmp/claude-1000/-storage-development-lioneil-diskette/1d69683f-7e25-4b47-83f6-274f8752c09c/scratchpad/rehearsal/`: it runs `npm create vite@latest app -- --template vue`, follows the page to install and copy the configs, adds `src/components/demo/Demo.vue` with `function toggle() {}` in `<script setup>`, runs `npm run lint`, and reports whether `local/no-littering` named that line. Every step it could not follow from the page alone is fixed in the page, and the rehearsal runs again from the top until it passes.
+- [x] **Step 2: Rehearse the Formatting and Linting page** *(Rehearsed twice on 2026-10-29: the first run caught the planted line and found 7 gaps; after the fixes the second run caught it again, adopted the fresh template to a clean `npm run lint` and a passing build, specs 60/60, and its 6 remaining polish gaps were fixed in the page.)* with a fresh subagent given only that page's text and a scratch folder `/tmp/claude-1000/-storage-development-lioneil-diskette/1d69683f-7e25-4b47-83f6-274f8752c09c/scratchpad/rehearsal/`: it runs `npm create vite@latest app -- --template vue`, follows the page to install and copy the configs, adds `src/components/demo/Demo.vue` with `function toggle() {}` in `<script setup>`, runs `npm run lint`, and reports whether `local/no-littering` named that line. Every step it could not follow from the page alone is fixed in the page, and the rehearsal runs again from the top until it passes.
 - [x] **Step 3: Rehearse the rule pages** with a fresh subagent given the wiki and the refactored `web/src`: for each rule on each page, it confirms the "Enforced by" names a rule that exists in `web/eslint.config.js`, Prettier, Stylelint or cspell, or says review, and that the Good example passes `web/node_modules/.bin/eslint <file>` when dropped into `web/src` at the path the rule implies. Fix what it finds.
-- [ ] **Step 4: Add real examples** from this refactor where they teach more than the generic ones: `App.vue` before (the 226-line version at `git -C /storage/development/lioneil/diskette show main:web/src/App.vue`) and after; `SettingsModal.vue` before and after with `useSettingsModal.js`; `lib/boardView.js` folded into `useBoardView.js`. Keep each snippet under 40 lines.
-- [ ] **Step 5: Spell check** — `npx --yes cspell@10.4.0 --no-progress --config /storage/development/lioneil/coding.wiki/cspell.json --root /storage/development/lioneil/coding.wiki "**/*.md"` → exits 0.
-- [ ] **Step 6: Commit** — `git -C /storage/development/lioneil/coding.wiki add -A`, then `git -C /storage/development/lioneil/coding.wiki commit -m "docs: add examples from the diskette refactor"`.
+- [x] **Step 4: Add real examples** from this refactor where they teach more than the generic ones: `App.vue` before (the 226-line version at `git -C /storage/development/lioneil/diskette show main:web/src/App.vue`) and after; `SettingsModal.vue` before and after with `useSettingsModal.js`; `lib/boardView.js` folded into `useBoardView.js`. Keep each snippet under 40 lines.
+- [x] **Step 5: Spell check** — `npx --yes cspell@10.4.0 --no-progress --config /storage/development/lioneil/coding.wiki/cspell.json --root /storage/development/lioneil/coding.wiki "**/*.md"` → exits 0.
+- [x] **Step 6: Commit** — `git -C /storage/development/lioneil/coding.wiki add -A`, then `git -C /storage/development/lioneil/coding.wiki commit -m "docs: add examples from the diskette refactor"`.
 
 ### Task 2: Publish the wiki
 
@@ -1694,7 +1694,7 @@ const props = defineProps({
 ### Testing
 
 - [x] **Unit** · N/A — no code in this phase.
-- [ ] **Feature** · The rehearsal in Task 1, Step 2 passes from the top.
+- [x] **Feature** · The rehearsal in Task 1, Step 2 passes from the top.
 - [ ] **Verification** · Spec VP-1 (Task 1, Steps 1 and 5), VP-2 (Task 1, Step 2), VP-6 (Task 2, Step 5).
 
 ##### Manual *(covers VP-6)*
