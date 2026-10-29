@@ -13,4 +13,5 @@ printf '.diskette/team.yml\n' >> .git/info/exclude
 go build -o /tmp/diskette ./cmd/diskette
 /tmp/diskette team add lioneil --name "John Lioneil Dionisio"
 /tmp/diskette whoami lioneil
+make hooks
 ```
