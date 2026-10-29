@@ -4,7 +4,7 @@ import pluginVue from 'eslint-plugin-vue';
 import globals from 'globals';
 import local from './eslint/plugin.js';
 
-const parentImports = { group: ['../*'], message: 'Import across folders with the @/ alias.' };
+const parentImports = { group: ['../**'], message: 'Import across folders with the @/ alias.' };
 const apiImports = { group: ['@/api/*'], message: 'Only composables call the API; reach it through a composable.' };
 
 export default [
