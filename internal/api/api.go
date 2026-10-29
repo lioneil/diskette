@@ -160,3 +160,9 @@ type DocContent struct {
 	Hash    string `json:"hash"`
 	Content string `json:"content"`
 }
+
+// Token is the bearer token that acts as Handle on diskette serve's MCP endpoint.
+type Token struct {
+	Handle string `json:"handle"`
+	Token  string `json:"token"`
+}

@@ -1,0 +1,21 @@
+env HOME=$WORK/home
+env XDG_CONFIG_HOME=$WORK/config
+diskette init --key ABC
+diskette team add claude --agent
+
+# a token is made once, kept in the per-user database and replaced by --rotate
+diskette mcp token claude
+stdout '^dsk_[A-Z2-7]{26}$'
+cp stdout first.txt
+diskette mcp token claude
+cmp stdout first.txt
+exists $WORK/config/diskette/diskette.sqlite
+diskette mcp token claude --rotate
+stdout '^dsk_[A-Z2-7]{26}$'
+! cmp stdout first.txt
+diskette mcp token claude --json
+stdout '^\{"handle":"claude","token":"dsk_[A-Z2-7]{26}"\}$'
+
+# a token is for a handle on the team
+! diskette mcp token claud
+stderr 'hint: did you mean claude\?'

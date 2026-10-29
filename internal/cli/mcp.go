@@ -2,15 +2,18 @@ package cli
 
 import (
 	"errors"
+	"fmt"
 	"io"
 	"sync"
 
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 	"github.com/spf13/cobra"
 
+	"github.com/lioneil/diskette/internal/api"
 	"github.com/lioneil/diskette/internal/domain"
 	"github.com/lioneil/diskette/internal/fail"
 	"github.com/lioneil/diskette/internal/mcpserver"
+	"github.com/lioneil/diskette/internal/userdb"
 )
 
 func (a *app) mcpCmd() *cobra.Command {
@@ -39,6 +42,44 @@ func (a *app) mcpCmd() *cobra.Command {
 		},
 	}
 	c.Flags().StringVar(&as, "as", "", "the team handle the agent acts as")
+	c.AddCommand(a.mcpTokenCmd())
+	return c
+}
+
+func (a *app) mcpTokenCmd() *cobra.Command {
+	var rotate bool
+	c := &cobra.Command{
+		Use:   "token HANDLE",
+		Short: "Print the bearer token an agent sends to diskette serve's MCP endpoint",
+		Long:  "Prints the token that acts as HANDLE, which must be on the team, in this project, making one the first time. While diskette serve runs, an agent sends it as Authorization: Bearer TOKEN to /mcp. The token is kept in diskette.sqlite in your config folder, readable by you alone. --rotate replaces it, and the old one stops working.",
+		Args:  args(1, "mcp token HANDLE [--rotate]"),
+		RunE: func(_ *cobra.Command, argv []string) error {
+			return a.with(func(s *domain.Service) error {
+				if _, err := s.As(argv[0]); err != nil {
+					return err
+				}
+				path, err := userdb.Path()
+				if err != nil {
+					return err
+				}
+				db, err := userdb.Open(path)
+				if err != nil {
+					return err
+				}
+				defer db.Close()
+				token, err := db.Token(s.Config().Dir, argv[0], rotate)
+				if err != nil {
+					return err
+				}
+				if a.json {
+					return a.printJSON(api.Token{Handle: argv[0], Token: token})
+				}
+				fmt.Fprintln(a.stdout, token)
+				return nil
+			})
+		},
+	}
+	c.Flags().BoolVar(&rotate, "rotate", false, "replace the token with a new one")
 	return c
 }
 
