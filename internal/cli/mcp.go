@@ -87,3 +87,20 @@ func (a *app) mcpTokenCmd() *cobra.Command {
 type nopWriteCloser struct{ io.Writer }
 
 func (nopWriteCloser) Close() error { return nil }
+
+// tokenLookup finds the handle an MCP bearer token acts as in project. It opens this user's database for each lookup,
+// so a token minted or rotated while serve runs takes effect at once and a board no agent calls never creates it.
+func tokenLookup(project string) func(string) (string, bool, error) {
+	return func(token string) (string, bool, error) {
+		path, err := userdb.Path()
+		if err != nil {
+			return "", false, err
+		}
+		db, err := userdb.Open(path)
+		if err != nil {
+			return "", false, err
+		}
+		defer db.Close()
+		return db.Handle(project, token)
+	}
+}
