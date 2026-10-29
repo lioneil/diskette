@@ -7,6 +7,7 @@ import (
 	"os"
 	"path/filepath"
 	"reflect"
+	"slices"
 	"strings"
 	"sync"
 	"testing"
@@ -156,3 +157,118 @@ func TestReadToolsReturnWhatTheCLIPrints(t *testing.T) {
 
 // must drops the tool error flag from call's results.
 func must(v any, _ bool) any { return v }
+
+func TestTheToolsAreThirteenAndNoneDeletes(t *testing.T) {
+	_, cs := connect(t)
+	res, err := cs.ListTools(context.Background(), nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var names []string
+	for _, tool := range res.Tools {
+		names = append(names, tool.Name)
+	}
+	slices.Sort(names)
+	want := []string{"doc_get", "doc_write", "sprint_add", "sprint_current", "sprint_remove", "team_list", "ticket_comment", "ticket_create", "ticket_get", "ticket_link", "ticket_move", "ticket_search", "ticket_update"}
+	if !slices.Equal(names, want) {
+		t.Errorf("tools %v", names)
+	}
+}
+
+func TestWritesActAsTheAgentAndNeedAFreshHash(t *testing.T) {
+	svc, cs := connect(t)
+	created, isError := call(t, cs, "ticket_create", map[string]any{"title": "Cache the config", "assignee": "claude", "body": "Read it once."})
+	ticket, _ := created.(map[string]any)
+	if isError || ticket["code"] != "ABC-0001" || ticket["reporter"] != "claude" {
+		t.Fatalf("create: %v", created)
+	}
+	if mine, isError := call(t, cs, "ticket_search", map[string]any{"query": "assignee=me"}); isError || len(mine.([]any)) != 1 {
+		t.Errorf("assignee=me: %v", mine)
+	}
+	if comment, isError := call(t, cs, "ticket_comment", map[string]any{"code": "ABC-0001", "text": "On it."}); isError || comment.(map[string]any)["author"] != "claude" {
+		t.Errorf("comment: %v", comment)
+	}
+	if got, isError := call(t, cs, "ticket_update", map[string]any{"code": "ABC-0001", "expected_hash": "", "title": "Overwrite"}); !isError || errorCode(got) != "validation" {
+		t.Errorf("no hash: %v", got)
+	}
+	read := ticket["hash"].(string)
+	if got, isError := call(t, cs, "ticket_update", map[string]any{"code": "ABC-0001", "expected_hash": read, "priority": "High"}); isError {
+		t.Fatalf("fresh hash: %v", got)
+	}
+	got, isError := call(t, cs, "ticket_update", map[string]any{"code": "ABC-0001", "expected_hash": read, "title": "Overwrite"})
+	current, err := svc.Get("ABC-0001")
+	if err != nil {
+		t.Fatal(err)
+	}
+	e, _ := got.(map[string]any)["error"].(map[string]any)
+	if !isError || e["code"] != "conflict" || e["hint"] != "its current hash is "+current.Hash || current.Title != "Cache the config" {
+		t.Errorf("stale hash: %v", got)
+	}
+	moved, isError := call(t, cs, "ticket_move", map[string]any{"code": "ABC-0001", "column": "archived"})
+	if isError || moved.(map[string]any)["column"] != "archived" {
+		t.Errorf("archive: %v", moved)
+	}
+	if _, err := os.Stat(filepath.Join(svc.Config().Dir, "docs", "dev", "archived", "ABC-0001")); err != nil {
+		t.Errorf("archived folder: %v", err)
+	}
+}
+
+func TestDocWriteNeedsTheHashDocGetReturns(t *testing.T) {
+	_, cs := connect(t)
+	if _, isError := call(t, cs, "ticket_create", map[string]any{"title": "Cache the config"}); isError {
+		t.Fatal("create failed")
+	}
+	written, isError := call(t, cs, "doc_write", map[string]any{"code": "ABC-0001", "kind": "spec", "content": "# Spec"})
+	if isError || written.(map[string]any)["content"] != "# Spec\n" {
+		t.Fatalf("new: %v", written)
+	}
+	if got, isError := call(t, cs, "doc_write", map[string]any{"code": "ABC-0001", "kind": "spec", "content": "Again"}); !isError || errorCode(got) != "validation" {
+		t.Errorf("no hash: %v", got)
+	}
+	doc, _ := call(t, cs, "doc_get", map[string]any{"code": "ABC-0001", "kind": "spec"})
+	hash := doc.(map[string]any)["hash"]
+	if hash != written.(map[string]any)["hash"] {
+		t.Errorf("hash %v, written %v", hash, written)
+	}
+	if got, isError := call(t, cs, "doc_write", map[string]any{"code": "ABC-0001", "kind": "spec", "content": "# Spec, second draft", "expected_hash": hash}); isError {
+		t.Errorf("fresh hash: %v", got)
+	}
+	if got, isError := call(t, cs, "doc_write", map[string]any{"code": "ABC-0001", "kind": "spec", "content": "# Spec, third draft", "expected_hash": hash}); !isError || errorCode(got) != "conflict" {
+		t.Errorf("stale hash: %v", got)
+	}
+}
+
+func TestLinkAndSprintTools(t *testing.T) {
+	svc, cs := connect(t)
+	for _, title := range []string{"Cache the config", "Fix the parser"} {
+		if _, err := svc.Create(domain.NewTicket{Title: title}); err != nil {
+			t.Fatal(err)
+		}
+	}
+	sprint, err := svc.NewSprint(domain.SprintInput{Name: "One"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	links, isError := call(t, cs, "ticket_link", map[string]any{"code": "ABC-0001", "kind": "blocks", "target": "ABC-0002"})
+	if want := []any{map[string]any{"kind": "blocks", "code": "ABC-0002", "title": "Fix the parser"}}; isError || !reflect.DeepEqual(links, want) {
+		t.Errorf("link: %v", links)
+	}
+	links, isError = call(t, cs, "ticket_link", map[string]any{"code": "ABC-0001", "kind": "blocks", "target": "ABC-0002", "remove": true})
+	if left, _ := links.([]any); isError || len(left) != 0 {
+		t.Errorf("unlink: %v", links)
+	}
+	added, isError := call(t, cs, "sprint_add", map[string]any{"sprint": sprint.Code, "codes": []string{"ABC-0001", "ABC-0002"}})
+	if isError || added.(map[string]any)["code"] != sprint.Code {
+		t.Errorf("sprint_add: %v", added)
+	}
+	removed, isError := call(t, cs, "sprint_remove", map[string]any{"codes": []string{"ABC-0002"}})
+	if left, _ := removed.([]any); isError || len(left) != 1 {
+		t.Errorf("sprint_remove: %v", removed)
+	}
+	if one, _ := svc.Get("ABC-0001"); one.Sprint != sprint.Code {
+		t.Errorf("ABC-0001 sprint %q", one.Sprint)
+	}
+	if two, _ := svc.Get("ABC-0002"); two.Sprint != "" {
+		t.Errorf("ABC-0002 sprint %q", two.Sprint)
+	}
+}

@@ -6,6 +6,8 @@ import (
 
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 
+	"github.com/lioneil/diskette/internal/domain"
+	"github.com/lioneil/diskette/internal/fail"
 	"github.com/lioneil/diskette/internal/index"
 )
 
@@ -50,4 +52,120 @@ func (h *handlers) sprintCurrent(_ context.Context, _ *mcp.CallToolRequest, _ no
 
 func (h *handlers) teamList(_ context.Context, _ *mcp.CallToolRequest, _ none) (*mcp.CallToolResult, any, error) {
 	return h.call(func() (any, error) { return h.svc.Team(), nil })
+}
+
+type createInput struct {
+	Title    string   `json:"title" jsonschema:"the ticket's title"`
+	Type     string   `json:"type,omitempty" jsonschema:"feature, task, bug or epic; feature when left out"`
+	Priority string   `json:"priority,omitempty" jsonschema:"Highest, High, Medium, Low or Lowest; Medium when left out"`
+	Assignee string   `json:"assignee,omitempty" jsonschema:"a team handle"`
+	Points   *int     `json:"points,omitempty" jsonschema:"story points"`
+	Due      string   `json:"due,omitempty" jsonschema:"the due date, YYYY-MM-DD"`
+	Parent   string   `json:"parent,omitempty" jsonschema:"the code of the parent epic"`
+	Sprint   string   `json:"sprint,omitempty" jsonschema:"a sprint code, or current for the active sprint"`
+	Labels   []string `json:"labels,omitempty" jsonschema:"the ticket's labels"`
+	Body     string   `json:"body,omitempty" jsonschema:"the Markdown body; the type's template when left out"`
+}
+
+type updateInput struct {
+	Code         string    `json:"code" jsonschema:"the ticket's code, such as ABC-0001"`
+	ExpectedHash string    `json:"expected_hash" jsonschema:"the hash ticket_get returned; the update is refused when the ticket changed since"`
+	Title        *string   `json:"title,omitempty" jsonschema:"the new title"`
+	Type         *string   `json:"type,omitempty" jsonschema:"feature, task, bug or epic"`
+	Priority     *string   `json:"priority,omitempty" jsonschema:"Highest, High, Medium, Low or Lowest"`
+	Assignee     *string   `json:"assignee,omitempty" jsonschema:"a team handle, or empty to clear"`
+	Due          *string   `json:"due,omitempty" jsonschema:"the due date, YYYY-MM-DD, or empty to clear"`
+	Parent       *string   `json:"parent,omitempty" jsonschema:"the code of the parent epic, or empty to clear"`
+	Sprint       *string   `json:"sprint,omitempty" jsonschema:"a sprint code, current for the active sprint, or empty to clear"`
+	Body         *string   `json:"body,omitempty" jsonschema:"the new Markdown body"`
+	Points       *int      `json:"points,omitempty" jsonschema:"story points"`
+	Labels       *[]string `json:"labels,omitempty" jsonschema:"the labels, replacing the current ones; an empty list clears them"`
+}
+
+type moveInput struct {
+	Code     string `json:"code" jsonschema:"the ticket's code, such as ABC-0001"`
+	Column   string `json:"column" jsonschema:"a workflow column; archived archives the ticket"`
+	Position *int   `json:"position,omitempty" jsonschema:"the 0-based position in the column"`
+}
+
+type commentInput struct {
+	Code    string `json:"code" jsonschema:"the ticket's code, such as ABC-0001"`
+	Text    string `json:"text" jsonschema:"the comment in Markdown"`
+	ReplyTo string `json:"reply_to,omitempty" jsonschema:"the ID of the comment this one answers"`
+}
+
+type linkInput struct {
+	Code   string `json:"code" jsonschema:"the code of the ticket the link is written on"`
+	Kind   string `json:"kind" jsonschema:"blocks, relates or duplicates"`
+	Target string `json:"target" jsonschema:"the other ticket's code"`
+	Remove bool   `json:"remove,omitempty" jsonschema:"remove the link instead of adding it"`
+}
+
+type docWriteInput struct {
+	Code         string `json:"code" jsonschema:"the ticket's code, such as ABC-0001"`
+	Kind         string `json:"kind" jsonschema:"the document's kind, one lowercase word such as spec or plan"`
+	Content      string `json:"content" jsonschema:"the whole document in Markdown"`
+	ExpectedHash string `json:"expected_hash,omitempty" jsonschema:"the hash doc_get returned, needed to replace a document and left out to write a new one"`
+}
+
+type sprintAddInput struct {
+	Sprint string   `json:"sprint" jsonschema:"a sprint code, or current for the active sprint"`
+	Codes  []string `json:"codes" jsonschema:"the codes of the tickets to add"`
+}
+
+type codesInput struct {
+	Codes []string `json:"codes" jsonschema:"the codes of the tickets"`
+}
+
+func (h *handlers) ticketCreate(_ context.Context, _ *mcp.CallToolRequest, in createInput) (*mcp.CallToolResult, any, error) {
+	return h.call(func() (any, error) {
+		return h.svc.Create(domain.NewTicket{Title: in.Title, Type: in.Type, Priority: in.Priority, Assignee: in.Assignee, Due: in.Due, Parent: in.Parent, Sprint: in.Sprint, Body: in.Body, Points: in.Points, Labels: in.Labels})
+	})
+}
+
+// ticketUpdate refuses a blank hash, which the CLI allows, so an agent always changes the ticket it read.
+func (h *handlers) ticketUpdate(_ context.Context, _ *mcp.CallToolRequest, in updateInput) (*mcp.CallToolResult, any, error) {
+	return h.call(func() (any, error) {
+		if strings.TrimSpace(in.ExpectedHash) == "" {
+			return nil, fail.New(fail.Validation, "ticket_update needs expected_hash", "call ticket_get "+in.Code+" and send the hash it returns")
+		}
+		return h.svc.Update(in.Code, domain.Edit{Title: in.Title, Type: in.Type, Priority: in.Priority, Assignee: in.Assignee, Due: in.Due, Parent: in.Parent, Sprint: in.Sprint, Body: in.Body, Points: in.Points, Labels: in.Labels, ExpectedHash: in.ExpectedHash})
+	})
+}
+
+func (h *handlers) ticketMove(_ context.Context, _ *mcp.CallToolRequest, in moveInput) (*mcp.CallToolResult, any, error) {
+	return h.call(func() (any, error) { return h.svc.Move(in.Code, in.Column, in.Position) })
+}
+
+func (h *handlers) ticketComment(_ context.Context, _ *mcp.CallToolRequest, in commentInput) (*mcp.CallToolResult, any, error) {
+	return h.call(func() (any, error) {
+		return h.svc.Comment(in.Code, domain.NewComment{Text: in.Text, ReplyTo: in.ReplyTo})
+	})
+}
+
+// ticketLink returns the ticket's links, as diskette link --json prints them.
+func (h *handlers) ticketLink(_ context.Context, _ *mcp.CallToolRequest, in linkInput) (*mcp.CallToolResult, any, error) {
+	return h.call(func() (any, error) {
+		do := h.svc.Link
+		if in.Remove {
+			do = h.svc.Unlink
+		}
+		if _, err := do(in.Code, in.Kind, in.Target); err != nil {
+			return nil, err
+		}
+		d, err := h.svc.Show(in.Code)
+		return d.Links, err
+	})
+}
+
+func (h *handlers) docWrite(_ context.Context, _ *mcp.CallToolRequest, in docWriteInput) (*mcp.CallToolResult, any, error) {
+	return h.call(func() (any, error) { return h.svc.WriteDoc(in.Code, in.Kind, in.Content, in.ExpectedHash) })
+}
+
+func (h *handlers) sprintAdd(_ context.Context, _ *mcp.CallToolRequest, in sprintAddInput) (*mcp.CallToolResult, any, error) {
+	return h.call(func() (any, error) { return h.svc.AddToSprint(in.Sprint, in.Codes) })
+}
+
+func (h *handlers) sprintRemove(_ context.Context, _ *mcp.CallToolRequest, in codesInput) (*mcp.CallToolResult, any, error) {
+	return h.call(func() (any, error) { return h.svc.RemoveFromSprint(in.Codes) })
 }

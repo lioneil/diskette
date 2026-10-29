@@ -30,6 +30,14 @@ func New(svc *domain.Service, mu sync.Locker) *mcp.Server {
 	mcp.AddTool(s, &mcp.Tool{Name: "doc_get", Description: "Read one of a ticket's documents, such as its spec or plan, with the hash doc_write needs.", Annotations: read}, h.docGet)
 	mcp.AddTool(s, &mcp.Tool{Name: "sprint_current", Description: "Read the active sprint with its goal, points and tickets.", Annotations: read}, h.sprintCurrent)
 	mcp.AddTool(s, &mcp.Tool{Name: "team_list", Description: "List the people and agents on the team, whose handles assignees and @mentions take.", Annotations: read}, h.teamList)
+	mcp.AddTool(s, &mcp.Tool{Name: "ticket_create", Description: "Create a ticket in the first column, with you as its reporter."}, h.ticketCreate)
+	mcp.AddTool(s, &mcp.Tool{Name: "ticket_update", Description: "Change a ticket's fields or body; a field left out is kept. Send the hash ticket_get returned as expected_hash."}, h.ticketUpdate)
+	mcp.AddTool(s, &mcp.Tool{Name: "ticket_move", Description: "Move a ticket to a column, optionally to a position in it. Moving it to archived is how a ticket is deleted."}, h.ticketMove)
+	mcp.AddTool(s, &mcp.Tool{Name: "ticket_comment", Description: "Add a comment by you to a ticket, optionally as a reply. Each @handle it mentions must be on the team."}, h.ticketComment)
+	mcp.AddTool(s, &mcp.Tool{Name: "ticket_link", Description: "Record that a ticket blocks, relates to or duplicates another, or remove that link, and return the ticket's links."}, h.ticketLink)
+	mcp.AddTool(s, &mcp.Tool{Name: "doc_write", Description: "Write one of a ticket's documents, such as its spec or plan. Replacing one needs the hash doc_get returned; a new one needs none."}, h.docWrite)
+	mcp.AddTool(s, &mcp.Tool{Name: "sprint_add", Description: "Put tickets in a sprint."}, h.sprintAdd)
+	mcp.AddTool(s, &mcp.Tool{Name: "sprint_remove", Description: "Take tickets out of their sprint."}, h.sprintRemove)
 	return s
 }
 
