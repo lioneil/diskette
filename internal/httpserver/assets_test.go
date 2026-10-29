@@ -215,7 +215,7 @@ func TestABuildWithoutTheBoardNamesMakeWeb(t *testing.T) {
 	if w := get(h, "/board"); w.Code != http.StatusOK || !strings.Contains(w.Body.String(), "<code>make web</code>") || w.Header().Get("Content-Type") != "text/html; charset=utf-8" {
 		t.Errorf("page: %d %q %s", w.Code, w.Header().Get("Content-Type"), w.Body)
 	}
-	if w := get(h, "/api/meta"); w.Code != http.StatusOK {
+	if w := get(h, "/api/v1/meta"); w.Code != http.StatusOK {
 		t.Errorf("api: %d", w.Code)
 	}
 }

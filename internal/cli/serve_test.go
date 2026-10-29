@@ -43,7 +43,7 @@ func TestServeAnswersUntilInterrupted(t *testing.T) {
 		t.Fatalf("printed %q %v", line, err)
 	}
 	_, url, _ := strings.Cut(strings.TrimSpace(line), " at ")
-	resp, err := http.Get(url + "/api/meta")
+	resp, err := http.Get(url + "/api/v1/meta")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -86,7 +86,7 @@ func serveHost(t *testing.T, host string, args ...string) (line string, stderr *
 	if host == "0.0.0.0" {
 		// No kept-alive connection, so the shutdown has nothing to wait for.
 		client := &http.Client{Transport: &http.Transport{DisableKeepAlives: true}}
-		resp, err := client.Get("http://127.0.0.1:" + line[strings.LastIndex(line, ":")+1:len(line)-1] + "/api/meta")
+		resp, err := client.Get("http://127.0.0.1:" + line[strings.LastIndex(line, ":")+1:len(line)-1] + "/api/v1/meta")
 		if err != nil {
 			t.Fatal(err)
 		}

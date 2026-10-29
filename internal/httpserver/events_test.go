@@ -29,7 +29,7 @@ func TestTheFirstRefreshAnnouncesNothing(t *testing.T) {
 	defer ts.Close()
 
 	client := &http.Client{Timeout: 10 * time.Second}
-	resp, err := client.Get(ts.URL + "/api/events")
+	resp, err := client.Get(ts.URL + "/api/v1/events")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -48,7 +48,7 @@ func TestTheFirstRefreshAnnouncesNothing(t *testing.T) {
 	}()
 
 	// The first refresh sees the project's tickets for the first time and says nothing about them.
-	meta, err := client.Get(ts.URL + "/api/tickets")
+	meta, err := client.Get(ts.URL + "/api/v1/tickets")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -87,8 +87,8 @@ func TestEventsAnnounceEditsCommentsAndOtherWriters(t *testing.T) {
 		}
 		resp.Body.Close()
 	}
-	read("/api/meta")
-	resp, err := client.Get(ts.URL + "/api/events")
+	read("/api/v1/meta")
+	resp, err := client.Get(ts.URL + "/api/v1/events")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -130,7 +130,7 @@ func TestEventsAnnounceEditsCommentsAndOtherWriters(t *testing.T) {
 	if err := os.Chtimes(path, later, later); err != nil {
 		t.Fatal(err)
 	}
-	read("/api/tickets")
+	read("/api/v1/tickets")
 	hash := store.HashBytes(data)
 	if line := next(); line != `data: {"kind":"updated","code":"ABC-0001","hash":"`+hash+`"}` {
 		t.Errorf("edit: %s", line)
