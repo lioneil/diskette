@@ -14,7 +14,7 @@ const { isOpen, close } = useShortcutsModal();
         <div class="dialog-body">
           <dl class="dk-keys">
             <dt>Search tickets</dt>
-            <dd><Kbd mod /><Kbd>K</Kbd></dd>
+            <dd><Kbd mod /><Kbd>P</Kbd></dd>
             <dt>Run a command</dt>
             <dd><Kbd mod /><Kbd>Shift</Kbd><Kbd>P</Kbd></dd>
             <dt>Open settings</dt>

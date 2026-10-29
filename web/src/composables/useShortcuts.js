@@ -21,7 +21,7 @@ export function useShortcuts() {
     const mod = e.ctrlKey || e.metaKey;
     const k = e.key;
 
-    if (mod && !e.altKey && k.toLowerCase() === 'k') {
+    if (mod && !e.altKey && !e.shiftKey && k.toLowerCase() === 'p') {
       e.preventDefault();
       palette('');
       return;
