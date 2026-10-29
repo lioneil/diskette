@@ -5,7 +5,8 @@ priority: High
 assignee: lioneil
 reporter: lioneil
 created: 2026-10-29T10:13:45+08:00
-updated: 2026-10-29T13:15:58+08:00
+updated: 2026-10-29T13:51:59+08:00
+resolved: 2026-10-29T13:51:59+08:00
 ---
 
 Write a Frontend Coding Style Guide that extends the Vue style guide, enforce it with ESLint, Prettier, Stylelint and cspell, refactor `web/` until it passes with the board unchanged, and publish the guide as the wiki of the private `codrasil/coding` repository so other projects can adopt it.
