@@ -1,15 +1,11 @@
 <script setup>
-import { computed, nextTick, onMounted, ref, watch } from 'vue'
+import { useTemplateRef } from 'vue'
 import IconChevronDown from '@/components/icons/IconChevronDown.vue'
 import IconExternalLink from '@/components/icons/IconExternalLink.vue'
-import IconFileText from '@/components/icons/IconFileText.vue'
 import IconInfo from '@/components/icons/IconInfo.vue'
-import IconListOrdered from '@/components/icons/IconListOrdered.vue'
-import IconNotebookPen from '@/components/icons/IconNotebookPen.vue'
 import Markdown from './Markdown.vue'
 import CopyButton from '@/components/controls/CopyButton.vue'
-import { getFile } from '@/api/files.js'
-import { useCopy } from '@/composables/useCopy.js'
+import { useDocumentFile } from '@/composables/useDocumentFile.js'
 
 // One document of a ticket, as a Gesso accordion read as a file row. It is collapsed until opened,
 // and fetches the file the first time.
@@ -20,40 +16,12 @@ const props = defineProps({
   target: { type: Boolean, default: false },
 })
 
-const { copyPath } = useCopy()
-
-const el = ref(null)
-const text = ref(null)
-const failure = ref(null)
-const loading = ref(false)
-
-const fileName = computed(() => props.doc.path.split('/').pop())
-const kind = computed(() => props.doc.kind.charAt(0).toUpperCase() + props.doc.kind.slice(1))
-const icon = computed(() => ({ spec: IconNotebookPen, plan: IconListOrdered })[props.doc.kind] || IconFileText)
-const fileUrl =computed(() => '/files/' + props.doc.path.split('/').map(encodeURIComponent).join('/'))
-
-async function onToggle() {
-  if (!el.value.open || text.value !== null || loading.value) return
-  loading.value = true
-  failure.value = null
-  try {
-    text.value = await getFile(props.doc.path)
-  } catch (e) {
-    failure.value = e
-  } finally {
-    loading.value = false
-  }
-}
-
-async function reveal() {
-  if (!props.target || !el.value) return
-  el.value.open = true
-  await nextTick()
-  el.value.scrollIntoView({ block: 'nearest' })
-}
-
-onMounted(reveal)
-watch(() => props.target, reveal)
+const el = useTemplateRef('el')
+const { text, failure, loading, fileName, kind, icon, fileUrl, copyPath, onToggle } = useDocumentFile(
+  () => props.doc,
+  el,
+  () => props.target,
+)
 </script>
 
 <template>
@@ -64,7 +32,7 @@ watch(() => props.target, reveal)
         class="xs dk-doc-copy"
         :aria-label="`Copy the path of ${fileName}`"
         title="Copy path"
-        :copy="() => copyPath(doc.path)"
+        :copy="copyPath"
       />
       <IconChevronDown />
     </summary>

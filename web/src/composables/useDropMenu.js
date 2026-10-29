@@ -1,0 +1,85 @@
+import { nextTick, onBeforeUnmount, ref } from 'vue';
+
+// The open state, position and keyboard handling of a menu that opens under its trigger. panel is the
+// menu's element once it is open.
+export function useDropMenu(props, emit, panel) {
+  const open = ref(false);
+  const pos = ref({ top: 0, left: 0, maxHeight: 0 });
+  let anchor = null;
+
+  function rows() {
+    return [...(panel.value?.querySelectorAll('.mi') ?? [])];
+  }
+
+  function focusRow(i) {
+    const list = rows();
+    if (list.length) list[(i + list.length) % list.length].focus();
+  }
+
+  async function show(el) {
+    anchor = el;
+    const r = el.getBoundingClientRect();
+    pos.value = { top: r.bottom + 4, left: r.left, maxHeight: Math.max(160, window.innerHeight - r.bottom - 16) };
+    open.value = true;
+    document.addEventListener('mousedown', outside);
+    window.addEventListener('resize', dismiss);
+    window.addEventListener('scroll', dismiss, true);
+    await nextTick();
+    const width = panel.value?.offsetWidth ?? 0;
+    pos.value.left = Math.max(8, Math.min(r.left, window.innerWidth - width - 8));
+    const checked = rows().findIndex((row) => row.getAttribute('aria-checked') === 'true');
+    focusRow(props.role === 'menuitemradio' && checked >= 0 ? checked : 0);
+  }
+
+  function close(restore) {
+    if (!open.value) return;
+    open.value = false;
+    unlisten();
+    if (restore) anchor?.focus();
+  }
+
+  function unlisten() {
+    document.removeEventListener('mousedown', outside);
+    window.removeEventListener('resize', dismiss);
+    window.removeEventListener('scroll', dismiss, true);
+  }
+
+  // The panel is positioned once under its button, so a resize or a scroll anywhere would strand it.
+  // Scrolling inside the panel itself (a long list) keeps it open.
+  function dismiss(e) {
+    if (e.type === 'scroll' && panel.value?.contains(e.target)) return;
+    close(true);
+  }
+
+  function toggle(e) {
+    if (open.value) close(true);
+    else show(e.currentTarget);
+  }
+
+  function outside(e) {
+    if (!panel.value?.contains(e.target) && !anchor?.contains(e.target)) close(false);
+  }
+
+  function pick(i) {
+    emit('pick', props.items[i].key);
+    if (props.keepOpen) nextTick(() => focusRow(i));
+    else close(true);
+  }
+
+  function keydown(e) {
+    const list = rows();
+    const i = list.indexOf(document.activeElement);
+    if (e.key === 'Escape') close(true);
+    else if (e.key === 'ArrowDown') focusRow(i + 1);
+    else if (e.key === 'ArrowUp') focusRow(i < 0 ? list.length - 1 : i - 1);
+    else if (e.key === 'Home') focusRow(0);
+    else if (e.key === 'End') focusRow(list.length - 1);
+    else if (e.key === 'Tab') close(false);
+    else return;
+    if (e.key !== 'Tab') e.preventDefault();
+  }
+
+  onBeforeUnmount(unlisten);
+
+  return { open, pos, toggle, pick, keydown };
+}

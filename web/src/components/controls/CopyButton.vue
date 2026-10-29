@@ -1,7 +1,7 @@
 <script setup>
-import { onBeforeUnmount, ref } from 'vue'
 import IconCheck from '@/components/icons/IconCheck.vue'
 import IconCopy from '@/components/icons/IconCopy.vue'
+import { useCopyFeedback } from '@/composables/useCopyFeedback.js'
 
 // An icon button that copies, then shows a check for a moment once the clipboard has the text.
 // copy is a function resolving to whether the copy worked, as useCopy's do.
@@ -10,17 +10,7 @@ const props = defineProps({
   icon: { type: Object, default: () => IconCopy },
 })
 
-const done = ref(false)
-let timer = 0
-
-async function onClick() {
-  if (!(await props.copy())) return
-  done.value = true
-  clearTimeout(timer)
-  timer = setTimeout(() => (done.value = false), 1200)
-}
-
-onBeforeUnmount(() => clearTimeout(timer))
+const { done, onClick } = useCopyFeedback(() => props.copy())
 </script>
 
 <template>

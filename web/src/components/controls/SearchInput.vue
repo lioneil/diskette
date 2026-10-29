@@ -1,33 +1,36 @@
 <script setup>
-import { onBeforeUnmount, onMounted, ref } from 'vue'
+import { useTemplateRef } from 'vue'
 import IconSearch from '@/components/icons/IconSearch.vue'
+import { useSearchShortcut } from '@/composables/useSearchShortcut.js'
 
+// A search field. The board's filter binds "/" to it; the palette turns that off and passes its own
+// attributes, which go to the input, and its own icons through the prefix slot.
+const props = defineProps({
+  placeholder: { type: String, default: 'Filter by code or title' },
+  label: { type: String, default: 'Filter by code or title' },
+  shortcut: { type: Boolean, default: true },
+  // Focuses the field when it mounts, with the caret at the end of its text.
+  focus: { type: Boolean, default: false },
+})
 const model = defineModel({ type: String, default: '' })
-const input = ref(null)
+defineOptions({ inheritAttrs: false })
 
-// "/" jumps to the field unless the key is meant for something else.
-function onKey(e) {
-  if (e.key !== '/' || e.ctrlKey || e.metaKey || e.altKey) return
-  const el = e.target
-  if (el && (/^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName) || el.isContentEditable)) return
-  e.preventDefault()
-  input.value?.focus()
-}
-
-onMounted(() => document.addEventListener('keydown', onKey))
-onBeforeUnmount(() => document.removeEventListener('keydown', onKey))
+const input = useTemplateRef('input')
+useSearchShortcut(input, () => props.shortcut)
 </script>
 
 <template>
-  <span class="field-text sm dk-filter-text">
-    <IconSearch />
+  <span :class="['field-text', { 'sm dk-filter-text': shortcut }]">
+    <slot name="prefix"><IconSearch /></slot>
     <input
       ref="input"
       v-model="model"
-      placeholder="Filter by code or title"
-      aria-label="Filter by code or title"
+      v-autofocus="focus"
+      :placeholder="placeholder"
+      :aria-label="label"
       autocomplete="off"
+      v-bind="$attrs"
     />
-    <span class="kbd" aria-hidden="true">/</span>
+    <span v-if="shortcut" class="kbd" aria-hidden="true">/</span>
   </span>
 </template>
