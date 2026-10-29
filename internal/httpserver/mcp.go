@@ -33,7 +33,8 @@ func (s *Server) serveMCP(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	handle, known := "", false
-	if token, ok := strings.CutPrefix(r.Header.Get("Authorization"), "Bearer "); ok && token != "" {
+	if h := r.Header.Get("Authorization"); len(h) > len("Bearer ") && strings.EqualFold(h[:len("Bearer ")], "Bearer ") {
+		token := h[len("Bearer "):]
 		var err error
 		if handle, known, err = s.tokens(token); err != nil {
 			writeError(w, err)

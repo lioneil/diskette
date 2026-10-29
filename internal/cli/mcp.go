@@ -4,6 +4,8 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"io/fs"
+	"os"
 	"sync"
 
 	"github.com/modelcontextprotocol/go-sdk/mcp"
@@ -92,15 +94,23 @@ func (nopWriteCloser) Close() error { return nil }
 // so a token minted or rotated while serve runs takes effect at once and a board no agent calls never creates it.
 func tokenLookup(project string) func(string) (string, bool, error) {
 	return func(token string) (string, bool, error) {
+		failed := fail.New(fail.Internal, "could not check the MCP token", "")
 		path, err := userdb.Path()
 		if err != nil {
-			return "", false, err
+			return "", false, failed
+		}
+		if _, err := os.Stat(path); errors.Is(err, fs.ErrNotExist) {
+			return "", false, nil
 		}
 		db, err := userdb.Open(path)
 		if err != nil {
-			return "", false, err
+			return "", false, failed
 		}
 		defer db.Close()
-		return db.Handle(project, token)
+		handle, ok, err := db.Handle(project, token)
+		if err != nil {
+			return "", false, failed
+		}
+		return handle, ok, nil
 	}
 }

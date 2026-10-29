@@ -51,7 +51,7 @@ func TestTheMCPEndpointActsAsTheTokensHandle(t *testing.T) {
 	if ticket, err := svc.Get("ABC-0001"); err != nil || ticket.Reporter != "claude" {
 		t.Errorf("reporter: %+v %v", ticket, err)
 	}
-	for _, header := range [][]string{nil, {"Authorization", "Bearer dsk_bad"}, {"Authorization", "dsk_good"}} {
+	for _, header := range [][]string{nil, {"Authorization", "Bearer dsk_bad"}, {"Authorization", "dsk_good"}, {"Authorization", "Bearer "}, {"Authorization", "bearer "}} {
 		r := httptest.NewRequest(http.MethodPost, "/mcp", strings.NewReader(`{"jsonrpc":"2.0","id":1,"method":"tools/list"}`))
 		r.Host = "127.0.0.1:7700"
 		if header != nil {
@@ -61,6 +61,16 @@ func TestTheMCPEndpointActsAsTheTokensHandle(t *testing.T) {
 		h.ServeHTTP(w, r)
 		if w.Code != http.StatusUnauthorized || w.Header().Get("WWW-Authenticate") != "Bearer" || !strings.Contains(w.Body.String(), `"code":"unauthorized"`) {
 			t.Errorf("%v: %d %v %s", header, w.Code, w.Header(), w.Body)
+		}
+	}
+	for _, scheme := range []string{"bearer", "BEARER"} {
+		r := httptest.NewRequest(http.MethodPost, "/mcp", strings.NewReader(`{"jsonrpc":"2.0","id":1,"method":"tools/list"}`))
+		r.Host = "127.0.0.1:7700"
+		r.Header.Set("Authorization", scheme+" dsk_good")
+		w := httptest.NewRecorder()
+		h.ServeHTTP(w, r)
+		if w.Code == http.StatusUnauthorized {
+			t.Errorf("%s scheme refused: %d %s", scheme, w.Code, w.Body)
 		}
 	}
 }
