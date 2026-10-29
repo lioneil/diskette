@@ -11,6 +11,8 @@ go test ./...
 go build -o dist/ ./cmd/diskette
 ```
 
+The web board is linted with `npm --prefix web run lint`. Run `make hooks` once per clone to lint before every push.
+
 ## Why Go
 
 Diskette was prototyped twice, as a Laravel app packaged with FrankenPHP and as a Go program, and both were measured on the same runners. The Go binary was about 12 MB against 124 to 144 MB, and listed tickets in single-digit milliseconds against 156 to 210 ms. The numbers are in [the Go spike results](docs/wiki/go-static-binary-spike.md).

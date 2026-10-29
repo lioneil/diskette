@@ -1,23 +1,23 @@
-import { ref } from 'vue'
-import { getMeta } from '../api.js'
+import { ref } from 'vue';
+import { getMeta } from '@/api/meta.js';
 
 // One copy for the whole app: the board, the palette and the live updates share it.
-const meta = ref(null)
+const meta = ref(null);
 
-let pending = null
+let pending = null;
 
 // Fetches the project's description once: a call while one is loaded or in flight reuses it, and a failed fetch is
 // tried again by the next call. fresh fetches it again, for a reload after the page may have missed changes.
 function loadMeta(fresh = false) {
-  if (meta.value && !fresh) return Promise.resolve(meta.value)
+  if (meta.value && !fresh) return Promise.resolve(meta.value);
   pending ??= getMeta()
     .then((m) => (meta.value = m))
     .finally(() => {
-      pending = null
-    })
-  return pending
+      pending = null;
+    });
+  return pending;
 }
 
 export function useMeta() {
-  return { meta, loadMeta }
+  return { meta, loadMeta };
 }

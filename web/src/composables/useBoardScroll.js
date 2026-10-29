@@ -1,0 +1,88 @@
+import { nextTick, onBeforeUnmount, onMounted, watch } from 'vue';
+import { useTicketRoute } from '@/composables/useTicketRoute.js';
+
+// How the board moves: the wheel glides it sideways and the arrow keys step between cards. While a
+// ticket is open the board and the sidebar sit under a scrim and are inert (the shell sets that), so
+// Tab and clicks reach only the panel. When it closes, focus goes back to the card that opened it.
+export function useBoardScroll(board) {
+  const { code } = useTicketRoute();
+
+  function focusCard(c) {
+    document.querySelector(`.kcard[data-code="${CSS.escape(c)}"]`)?.focus({ preventScroll: true });
+  }
+
+  watch(code, (c, prev) => {
+    if (c || !prev) return;
+    const at = document.activeElement;
+    if (!at || at === document.body || at.closest('.dk-drawer')) nextTick(() => focusCard(prev));
+  });
+
+  // A plain wheel over the board's empty space scrolls it sideways; inside a column it scrolls that
+  // column as usual, and Shift+wheel is left to the browser, which already scrolls sideways. Wheel
+  // ticks add to a target that the board eases toward each frame, so quick ticks glide instead of
+  // stepping, and a new tick mid-glide extends the target rather than restarting it.
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+  let wheelTarget = null;
+  let frame = 0;
+
+  function glide() {
+    const el = board.value;
+    if (!el || wheelTarget === null) return;
+    const diff = wheelTarget - el.scrollLeft;
+    if (Math.abs(diff) <= 1) {
+      el.scrollLeft = wheelTarget;
+      wheelTarget = null;
+      return;
+    }
+    // at least a pixel a frame, since the browser rounds smaller steps away
+    el.scrollLeft += Math.sign(diff) * Math.max(1, Math.abs(diff) * 0.2);
+    frame = requestAnimationFrame(glide);
+  }
+
+  function onWheel(e) {
+    const el = board.value;
+    if (e.shiftKey || e.ctrlKey || e.target.closest('.kcol')) return;
+    if (Math.abs(e.deltaY) <= Math.abs(e.deltaX)) return;
+    const unit = e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? el.clientWidth : 1;
+    e.preventDefault();
+    if (reduceMotion.matches) {
+      el.scrollLeft += e.deltaY * unit;
+      return;
+    }
+    const start = wheelTarget === null;
+    const max = el.scrollWidth - el.clientWidth;
+    wheelTarget = Math.max(0, Math.min(max, (start ? el.scrollLeft : wheelTarget) + e.deltaY * unit));
+    if (start) frame = requestAnimationFrame(glide);
+  }
+
+  // Arrow keys move between cards: up and down within a column, left and right to the neighboring
+  // column that has cards, landing on the same row or the last card there.
+  function onKeydown(e) {
+    const card = e.target.closest?.('.kcard');
+    if (!card || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
+    if (!['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.key)) return;
+    e.preventDefault();
+    const col = card.closest('.kcol');
+    const cards = [...col.querySelectorAll('.kcard')];
+    const idx = cards.indexOf(card);
+    if (e.key === 'ArrowUp' || e.key === 'ArrowDown') {
+      cards[idx + (e.key === 'ArrowUp' ? -1 : 1)]?.focus();
+      return;
+    }
+    const cols = [...board.value.querySelectorAll('.kcol:not(.collapsed)')].filter((c) => c.querySelector('.kcard'));
+    const target = cols[cols.indexOf(col) + (e.key === 'ArrowLeft' ? -1 : 1)];
+    if (!target) return;
+    const next = target.querySelectorAll('.kcard');
+    next[Math.min(idx, next.length - 1)].focus();
+  }
+
+  onMounted(() => {
+    board.value.addEventListener('wheel', onWheel, { passive: false });
+  });
+  onBeforeUnmount(() => {
+    board.value?.removeEventListener('wheel', onWheel);
+    cancelAnimationFrame(frame);
+  });
+
+  return { onKeydown };
+}

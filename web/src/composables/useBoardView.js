@@ -1,30 +1,101 @@
-import { computed, reactive, ref, watch } from 'vue'
-import { useBoard } from './useBoard.js'
-import {
-  DEFAULT_FILTERS,
-  DEFAULT_SORT,
-  SORT_FIELDS,
-  filterTickets,
-  groupByColumn,
-  sortTickets,
-} from '../lib/boardView.js'
+import { computed, reactive, ref, watch } from 'vue';
+import { useBoard } from './useBoard.js';
 
-const STORAGE_KEY = 'diskette.board.view'
+// Filter, sort and grouping for the board. Never mutates its inputs.
 
-const text = ref('')
-const filters = reactive(structuredClone(DEFAULT_FILTERS))
-const sort = reactive({ ...DEFAULT_SORT })
+const PRIORITY_RANK = { Highest: 0, High: 1, Medium: 2, Low: 3, Lowest: 4 };
+const SORT_FIELDS = ['manual', 'priority', 'code', 'updated'];
+const DEFAULT_FILTERS = { type: [], priority: [], assignee: [], label: [], sprint: [] };
+const DEFAULT_SORT = { field: 'manual' };
+
+// A filter value that selects tickets with no assignee or no sprint.
+const NONE = '\u0000none';
+
+const NONE_RANK = 99;
+
+function matchesText(t, q) {
+  if (!q) return true;
+  return `${t.title || ''}\n${t.code || ''}`.toLowerCase().includes(q);
+}
+
+// With NONE chosen, a missing value matches as well as any other chosen value.
+function matchesOrNone(chosen, value) {
+  return chosen.includes(value) || (!value && chosen.includes(NONE));
+}
+
+function matchesFilters(t, f) {
+  if (f.type?.length && !f.type.includes(t.type)) return false;
+  if (f.priority?.length && !f.priority.includes(t.priority)) return false;
+  if (f.assignee?.length && !matchesOrNone(f.assignee, t.assignee)) return false;
+  if (f.sprint?.length && !matchesOrNone(f.sprint, t.sprint)) return false;
+  if (f.label?.length && !(t.labels || []).some((l) => f.label.includes(l))) return false;
+  return true;
+}
+
+function filterTickets(tickets, text, filters) {
+  const q = (text || '').trim().toLowerCase();
+  const f = filters || DEFAULT_FILTERS;
+  return tickets.filter((t) => matchesText(t, q) && matchesFilters(t, f));
+}
+
+function compareCodes(a, b) {
+  const ma = /^(.*?)-?(\d+)$/.exec(a || '');
+  const mb = /^(.*?)-?(\d+)$/.exec(b || '');
+  if (!ma || !mb) return (a || '').localeCompare(b || '');
+  if (ma[1] !== mb[1]) return ma[1] < mb[1] ? -1 : 1;
+  return Number(ma[2]) - Number(mb[2]);
+}
+
+// Negative timestamp, so ascending order is newest first. Unset sorts last.
+function updatedRank(t) {
+  const ms = Date.parse(t.updated || '');
+  return Number.isNaN(ms) ? Infinity : -ms;
+}
+
+function compare(field, a, b) {
+  if (field === 'priority') return (PRIORITY_RANK[a.priority] ?? NONE_RANK) - (PRIORITY_RANK[b.priority] ?? NONE_RANK);
+  if (field === 'code') return compareCodes(a.code, b.code);
+  if (field === 'updated') {
+    const ra = updatedRank(a);
+    const rb = updatedRank(b);
+    return ra === rb ? 0 : ra < rb ? -1 : 1;
+  }
+  return 0;
+}
+
+function sortTickets(tickets, sort) {
+  const { field } = sort || DEFAULT_SORT;
+  if (field === 'manual') return [...tickets];
+  const indexed = tickets.map((t, i) => [t, i]);
+  indexed.sort((a, b) => {
+    const c = compare(field, a[0], b[0]);
+    return c !== 0 ? c : a[1] - b[1];
+  });
+  return indexed.map((p) => p[0]);
+}
+
+function groupByColumn(tickets, columns) {
+  return columns
+    .filter((c) => !c.hidden)
+    .map((c) => ({ name: c.name, tickets: tickets.filter((t) => t.column === c.name) }));
+}
+
+const STORAGE_KEY = 'diskette.board.view';
+
+const text = ref('');
+const filters = reactive(structuredClone(DEFAULT_FILTERS));
+const sort = reactive({ ...DEFAULT_SORT });
 
 // Restores the saved filters and sort. Storage that throws or holds something unreadable leaves the defaults.
 function restore() {
   try {
-    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) ?? 'null')
-    if (!saved || typeof saved !== 'object') return
+    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) ?? 'null');
+    if (!saved || typeof saved !== 'object') return;
     for (const key of Object.keys(DEFAULT_FILTERS)) {
-      const list = saved.filters?.[key]
-      if (Array.isArray(list) && list.every((v) => typeof v === 'string')) filters[key] = list
+      const list = saved.filters?.[key];
+      if (Array.isArray(list) && list.every((v) => typeof v === 'string')) filters[key] = list;
     }
-    if (SORT_FIELDS.includes(saved.sort?.field)) sort.field = saved.sort.field
+    if (SORT_FIELDS.includes(saved.sort?.field)) sort.field = saved.sort.field;
   } catch {
     // unreadable storage leaves the defaults
   }
@@ -32,44 +103,57 @@ function restore() {
 
 function save() {
   try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify({ filters, sort }))
+    localStorage.setItem(STORAGE_KEY, JSON.stringify({ filters, sort }));
   } catch {
     // storage may be full or blocked; the view just is not remembered
   }
 }
 
-restore()
-watch([filters, sort], save, { deep: true })
+restore();
+watch([filters, sort], save, { deep: true });
 
-const { columns, tickets } = useBoard()
+const { columns, tickets } = useBoard();
 
 const viewColumns = computed(() =>
   groupByColumn(sortTickets(filterTickets(tickets.value, text.value, filters), sort), columns.value),
-)
+);
 
 // The collapsed lanes, by column name. They last until the page closes.
-const collapsed = reactive(new Set())
+const collapsed = reactive(new Set());
 
 function toggleColumn(name) {
-  if (collapsed.has(name)) collapsed.delete(name)
-  else collapsed.add(name)
+  if (collapsed.has(name)) collapsed.delete(name);
+  else collapsed.add(name);
 }
 
-const shownNames = () => columns.value.filter((c) => !c.hidden).map((c) => c.name)
+const shownNames = () => columns.value.filter((c) => !c.hidden).map((c) => c.name);
 
 // True when name is the one lane left open, every other one collapsed.
 function isolated(name) {
-  const names = shownNames()
-  return names.length > 1 && !collapsed.has(name) && names.every((n) => n === name || collapsed.has(n))
+  const names = shownNames();
+  return names.length > 1 && !collapsed.has(name) && names.every((n) => n === name || collapsed.has(n));
 }
 
 // Collapses every lane but name, or, when name is already the only one open, opens them all again.
 function isolateColumn(name) {
-  const open = isolated(name)
-  collapsed.clear()
-  if (!open) for (const n of shownNames()) if (n !== name) collapsed.add(n)
+  const open = isolated(name);
+  collapsed.clear();
+  if (!open) for (const n of shownNames()) if (n !== name) collapsed.add(n);
 }
 
 export function useBoardView() {
-  return { text, filters, sort, viewColumns, collapsed, toggleColumn, isolated, isolateColumn }
+  return {
+    text,
+    filters,
+    sort,
+    viewColumns,
+    collapsed,
+    toggleColumn,
+    isolated,
+    isolateColumn,
+    DEFAULT_FILTERS,
+    NONE,
+    PRIORITY_RANK,
+    SORT_FIELDS,
+  };
 }

@@ -1,0 +1,57 @@
+import { computed, nextTick, onBeforeUnmount, onMounted, watch } from 'vue';
+import { useCopy } from '@/composables/useCopy.js';
+import { useLiveUpdates } from '@/composables/useLiveUpdates.js';
+import { useTicket } from '@/composables/useTicket.js';
+
+// A spec is read before its plan, so those two lead; other documents keep the server's file name order.
+const RANK = { spec: 0, plan: 1 };
+
+// What the ticket panel does: loads the ticket asked for, follows changes to it on disk, focuses the
+// close button, and calls onClose on Escape. Closing is left to the board, which owns the route and the focus.
+export function useTicketPanel(props, onClose, { closeBtn, bodyEl }) {
+  const { ticket, notFound, error, load } = useTicket();
+  const { copyPath: copyFilePath, copyTicketLink } = useCopy();
+
+  const copyLink = () => copyTicketLink(props.code);
+
+  // The ticket on screen is the one asked for; until it arrives the panel shows a skeleton.
+  const shown = computed(() => (ticket.value?.code === props.code ? ticket.value : null));
+  const copyPath = () => copyFilePath(shown.value.path);
+  // Documents and comments resolve their links against the tickets root, which is the ticket file's
+  // path without its column folder, ticket folder and file name.
+  const root = computed(() => (shown.value ? shown.value.path.split('/').slice(0, -3).join('/') : ''));
+  const docs = computed(() => [...(shown.value?.docs || [])].sort((a, b) => (RANK[a.kind] ?? 2) - (RANK[b.kind] ?? 2)));
+
+  watch(
+    () => props.code,
+    (code) => {
+      if (bodyEl.value) bodyEl.value.scrollTop = 0;
+      load(code);
+      // Following a ticket link inside the drawer removes the clicked link, which drops focus to the body.
+      if (closeBtn.value) nextTick(() => closeBtn.value?.$el.focus({ preventScroll: true }));
+    },
+    { immediate: true },
+  );
+
+  // A change to this ticket on disk fetches it again; the panel keeps its scroll position because the
+  // ticket on screen is replaced in place.
+  const { refreshed } = useLiveUpdates();
+  watch(refreshed, () => load(props.code));
+
+  function onEscape(e) {
+    if (e.key === 'Escape' && !e.defaultPrevented) {
+      e.preventDefault();
+      onClose();
+    }
+  }
+
+  onMounted(() => {
+    document.addEventListener('keydown', onEscape);
+    nextTick(() => closeBtn.value?.$el.focus({ preventScroll: true }));
+  });
+  onBeforeUnmount(() => {
+    document.removeEventListener('keydown', onEscape);
+  });
+
+  return { ticket: shown, notFound, error, root, docs, copyLink, copyPath };
+}

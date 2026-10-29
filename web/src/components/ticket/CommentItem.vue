@@ -1,13 +1,15 @@
 <script setup>
-import Avatar from '../controls/Avatar.vue'
-import Markdown from '../controls/Markdown.vue'
-import { relativeTime, formatDate } from '../../lib/dates.js'
+import Avatar from '@/components/controls/Avatar.vue';
+import Markdown from '@/components/document/Markdown.vue';
+import { useFormat } from '@/composables/useFormat.js';
 
 // One comment: author, time and Markdown body. The default slot holds the replies under a top comment.
 defineProps({
   comment: { type: Object, required: true },
   root: { type: String, default: '' },
-})
+});
+
+const { relativeTime, formatDate } = useFormat();
 </script>
 
 <template>
@@ -16,10 +18,42 @@ defineProps({
     <div>
       <div class="who">
         <b>{{ comment.author }}</b>
-        <time :datetime="comment.created" :title="formatDate(comment.created)">{{ relativeTime(comment.created) }}</time>
+        <time :datetime="comment.created" :title="formatDate(comment.created)">{{
+          relativeTime(comment.created)
+        }}</time>
       </div>
       <Markdown :source="comment.body" :path="comment.path" :root="root" />
     </div>
     <slot />
   </div>
 </template>
+
+<style scoped>
+.dk-comment {
+  display: grid;
+  grid-template-columns: 28px 1fr;
+  gap: 10px;
+}
+.dk-comment .avatar {
+  width: 28px;
+  height: 28px;
+}
+.dk-comment .who {
+  display: flex;
+  font-size: var(--fs-md);
+  gap: 6px;
+  flex-wrap: wrap;
+  align-items: baseline;
+}
+.dk-comment .who b {
+  font-weight: 600;
+}
+.dk-comment .who time {
+  font-size: var(--fs-xs);
+  color: var(--text-dim);
+}
+.dk-comment .dk-md {
+  margin-top: 2px;
+  font-size: var(--fs-md);
+}
+</style>

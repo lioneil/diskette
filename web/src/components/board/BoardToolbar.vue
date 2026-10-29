@@ -1,75 +1,14 @@
 <script setup>
-import { computed } from 'vue'
-import Icon from '../icons/Icon.vue'
-import SearchInput from './SearchInput.vue'
-import FilterPopover from './FilterPopover.vue'
-import SortControl from './SortControl.vue'
-import { useBoard } from '../../composables/useBoard.js'
-import { useBoardView } from '../../composables/useBoardView.js'
-import { DEFAULT_FILTERS, NONE, PRIORITY_RANK } from '../../lib/boardView.js'
-import { cap } from '../../lib/text.js'
+import IconX from '@/components/icons/IconX.vue';
+import Button from '@/components/controls/Button.vue';
+import SearchInput from '@/components/controls/SearchInput.vue';
+import FilterPopover from './FilterPopover.vue';
+import SortControl from './SortControl.vue';
+import { useBoardFilters } from '@/composables/useBoardFilters.js';
+import { useBoardView } from '@/composables/useBoardView.js';
 
-const { tickets } = useBoard()
-const { text, filters, viewColumns } = useBoardView()
-
-// The values a menu offers: those on the board now, plus any chosen earlier that no ticket has any more.
-function values(key, pick) {
-  const set = new Set()
-  for (const t of tickets.value) for (const v of pick(t)) if (v) set.add(v)
-  for (const v of filters[key]) if (v !== NONE) set.add(v)
-  return [...set]
-}
-
-const byName = (a, b) => a.localeCompare(b)
-const menus = computed(() => [
-  {
-    key: 'type',
-    label: 'Type',
-    options: values('type', (t) => [t.type]).sort(byName).map((v) => ({ value: v, label: cap(v) })),
-  },
-  {
-    key: 'priority',
-    label: 'Priority',
-    options: values('priority', (t) => [t.priority])
-      .sort((a, b) => (PRIORITY_RANK[a] ?? 99) - (PRIORITY_RANK[b] ?? 99))
-      .map((v) => ({ value: v, label: v })),
-  },
-  {
-    key: 'assignee',
-    label: 'Assignee',
-    options: [
-      ...values('assignee', (t) => [t.assignee]).sort(byName).map((v) => ({ value: v, label: v, handle: v })),
-      { value: NONE, label: 'Unassigned', nobody: true },
-    ],
-  },
-  {
-    key: 'label',
-    label: 'Label',
-    options: values('label', (t) => t.labels ?? []).sort(byName).map((v) => ({ value: v, label: v })),
-  },
-  {
-    key: 'sprint',
-    label: 'Sprint',
-    options: [
-      ...values('sprint', (t) => [t.sprint]).sort(byName).map((v) => ({ value: v, label: v })),
-      { value: NONE, label: 'No sprint' },
-    ],
-  },
-])
-
-const anyMenuFilter = computed(() => Object.keys(DEFAULT_FILTERS).some((k) => filters[k].length))
-const filtering = computed(() => anyMenuFilter.value || text.value.trim() !== '')
-
-const total = computed(() => {
-  const names = new Set(viewColumns.value.map((c) => c.name))
-  return tickets.value.filter((t) => names.has(t.column)).length
-})
-const shown = computed(() => viewColumns.value.reduce((n, c) => n + c.tickets.length, 0))
-const count = computed(() => (filtering.value ? `${shown.value} of ${total.value} tickets` : `${total.value} tickets`))
-
-function clear() {
-  for (const k of Object.keys(DEFAULT_FILTERS)) filters[k] = []
-}
+const { text, filters } = useBoardView();
+const { menus, anyMenuFilter, count, clear } = useBoardFilters();
 </script>
 
 <template>
@@ -80,14 +19,108 @@ function clear() {
       <SearchInput v-model="text" />
       <div class="dk-filterbar">
         <div class="dk-filters">
-          <FilterPopover v-for="m in menus" :key="m.key" v-model="filters[m.key]" :label="m.label" :options="m.options" />
+          <FilterPopover
+            v-for="m in menus"
+            :key="m.key"
+            v-model="filters[m.key]"
+            :label="m.label"
+            :options="m.options"
+          />
         </div>
-        <button v-if="anyMenuFilter" class="btn ghost sm dk-clear" type="button" @click="clear">
-          <Icon class="s16" name="x" /> Clear
-        </button>
+        <Button v-if="anyMenuFilter" class="dk-clear" @click="clear"> <IconX class="s16" /> Clear </Button>
         <span class="vsep" aria-hidden="true"></span>
         <SortControl />
       </div>
     </div>
   </header>
 </template>
+
+<style scoped>
+/* Board header: one row on a wide main area */
+.dk-head {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px 12px;
+  min-height: 55px;
+  padding: 8px 22px;
+  min-width: 0;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+}
+.dk-head h1 {
+  margin: 0;
+  font-size: 22px;
+  line-height: 1.1;
+  white-space: nowrap;
+  color: var(--text);
+}
+.dk-head-count {
+  font-size: var(--fs-sm);
+  color: var(--text-dim);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+/* Title and count on the left; search, filter menus and sort pushed to the right */
+.dk-tools {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-left: 6px;
+}
+.dk-filterbar {
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+.dk-filterbar .vsep {
+  margin: 7px 6px;
+}
+/* The menus scroll sideways when the row is short of room; Clear and the sort keep their own space beside them. */
+.dk-filters {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  min-width: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+  padding: 2px;
+  margin: -2px 0;
+}
+.dk-filters :deep(.btn),
+.dk-clear {
+  flex-shrink: 0;
+}
+
+/* When the main area is narrow: title and filter field, then the menus */
+@container dk-main (max-width: 940px) {
+  .dk-head {
+    flex-wrap: wrap;
+    padding: 10px 18px;
+  }
+  .dk-tools {
+    display: contents;
+  }
+  .dk-filterbar {
+    flex: 1 1 100%;
+    justify-content: flex-end;
+  }
+}
+
+@media (max-width: 760px) {
+  .dk-head {
+    padding: 10px 14px;
+  }
+  .dk-head h1 {
+    font-size: var(--fs-title-sm);
+  }
+  .dk-filters :deep(.btn),
+  .dk-clear {
+    min-height: 36px;
+  }
+}
+</style>

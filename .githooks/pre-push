@@ -1,0 +1,14 @@
+#!/bin/sh
+# Refuses a push while the web board fails its lint or the lint rules fail their specs.
+# Enable it once per clone with `make hooks`; skip it for one push with `git push --no-verify`.
+set -e
+
+web="$(git rev-parse --show-toplevel)/web"
+
+if [ ! -d "$web/node_modules" ]; then
+  echo "pre-push: web/node_modules is missing; run 'npm --prefix web ci' first" >&2
+  exit 1
+fi
+
+npm --prefix "$web" run --silent lint
+node --test --test-reporter=dot "$web/eslint/rules/*.test.js"

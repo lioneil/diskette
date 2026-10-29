@@ -1,31 +1,31 @@
-import { useMeta } from './useMeta.js'
-import { useToast } from './useToast.js'
+import { useMeta } from './useMeta.js';
+import { useToast } from './useToast.js';
 
 // Copies text to the clipboard and says so. The clipboard can be refused (no permission, an
 // insecure page), in which case the text is shown so it can be copied by hand. Each copy resolves to
 // whether the clipboard took the text.
 export function useCopy() {
-  const { toast } = useToast()
-  const { meta } = useMeta()
+  const { toast } = useToast();
+  const { meta } = useMeta();
 
   async function copy(text, said) {
     try {
-      await navigator.clipboard.writeText(text)
-      toast(said)
-      return true
+      await navigator.clipboard.writeText(text);
+      toast(said);
+      return true;
     } catch {
-      toast(`Cannot reach the clipboard: ${text}`, 'warning')
-      return false
+      toast(`Cannot reach the clipboard: ${text}`, 'warning');
+      return false;
     }
   }
 
   // A project file's path, absolute, as an editor or a terminal wants it.
   function copyPath(path) {
-    return copy(meta.value ? `${meta.value.dir}/${path}` : path, `Copied ${path.split('/').pop()}`)
+    return copy(meta.value ? `${meta.value.dir}/${path}` : path, `Copied ${path.split('/').pop()}`);
   }
 
   // The address that opens a ticket on this board.
-  const copyTicketLink = (code) => copy(`${window.location.origin}/board/${code}`, 'Link copied')
+  const copyTicketLink = (code) => copy(`${window.location.origin}/board/${code}`, 'Link copied');
 
-  return { copy, copyPath, copyTicketLink }
+  return { copy, copyPath, copyTicketLink };
 }

@@ -1,4 +1,4 @@
-import { onScopeDispose, toValue } from 'vue'
+import { onScopeDispose, toValue } from 'vue';
 
 // Keeps Tab inside a container while it is active, for panels that are not native dialogs.
 // Tab and Shift+Tab wrap at the ends and pull stray focus back in.
@@ -6,33 +6,33 @@ import { onScopeDispose, toValue } from 'vue'
 // container: a ref or getter for the root element, null when closed.
 // active: a ref or getter; the trap intercepts Tab only while it is truthy.
 export function useFocusTrap(container, active) {
-  const SEL = 'button, [href], input:not([type="hidden"]), select, textarea, summary, [tabindex]:not([tabindex="-1"])'
+  const SEL = 'button, [href], input:not([type="hidden"]), select, textarea, summary, [tabindex]:not([tabindex="-1"])';
 
   function focusables() {
-    const el = toValue(container)
-    if (!el) return []
+    const el = toValue(container);
+    if (!el) return [];
     // Enabled and rendered, in document order. offsetParent is null for display: none.
-    return [...el.querySelectorAll(SEL)].filter((n) => !n.disabled && n.offsetParent !== null)
+    return [...el.querySelectorAll(SEL)].filter((n) => !n.disabled && n.offsetParent !== null);
   }
 
   function onKey(e) {
-    if (e.key !== 'Tab' || !toValue(active)) return
-    const items = focusables()
-    if (!items.length) return
-    const first = items[0]
-    const last = items[items.length - 1]
-    const at = document.activeElement
-    const inside = items.includes(at)
+    if (e.key !== 'Tab' || !toValue(active)) return;
+    const items = focusables();
+    if (!items.length) return;
+    const first = items[0];
+    const last = items[items.length - 1];
+    const at = document.activeElement;
+    const inside = items.includes(at);
     if (e.shiftKey && (at === first || !inside)) {
-      e.preventDefault()
-      last.focus()
+      e.preventDefault();
+      last.focus();
     } else if (!e.shiftKey && (at === last || !inside)) {
-      e.preventDefault()
-      first.focus()
+      e.preventDefault();
+      first.focus();
     }
   }
 
   // Capture phase, so the trap runs first wherever focus sits.
-  document.addEventListener('keydown', onKey, true)
-  onScopeDispose(() => document.removeEventListener('keydown', onKey, true))
+  document.addEventListener('keydown', onKey, true);
+  onScopeDispose(() => document.removeEventListener('keydown', onKey, true));
 }

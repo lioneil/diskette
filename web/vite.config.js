@@ -1,10 +1,10 @@
-import { readdirSync, rmSync } from 'node:fs'
-import { fileURLToPath } from 'node:url'
-import { join } from 'node:path'
-import { defineConfig } from 'vite'
-import vue from '@vitejs/plugin-vue'
+import { readdirSync, rmSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import { join } from 'node:path';
+import { defineConfig } from 'vite';
+import vue from '@vitejs/plugin-vue';
 
-const dist = fileURLToPath(new URL('./dist', import.meta.url))
+const dist = fileURLToPath(new URL('./dist', import.meta.url));
 
 // Empties dist/ except .gitkeep, so the embedded directory never goes missing
 // and `go build` keeps compiling after a build.
@@ -14,10 +14,10 @@ function cleanDist() {
     apply: 'build',
     buildStart() {
       for (const name of readdirSync(dist)) {
-        if (name !== '.gitkeep') rmSync(join(dist, name), { recursive: true, force: true })
+        if (name !== '.gitkeep') rmSync(join(dist, name), { recursive: true, force: true });
       }
     },
-  }
+  };
 }
 
 // Mermaid has no build option for dropping its optional engines, so the packages it imports for them resolve to a
@@ -26,13 +26,17 @@ function cleanDist() {
 //   cytoscape and its cose-bilkent and fcose layouts   mindmap and architecture diagrams
 //   katex                    math in diagram labels
 // Every other diagram type renders as usual.
-const unavailable = fileURLToPath(new URL('./src/lib/unavailable.js', import.meta.url))
-const leftOut = ['elkjs/lib/elk.bundled.js', 'cytoscape-cose-bilkent', 'cytoscape-fcose', 'cytoscape', 'katex']
+const unavailable = fileURLToPath(new URL('./stubs/mermaid-unavailable.js', import.meta.url));
+const src = fileURLToPath(new URL('./src/', import.meta.url));
+const leftOut = ['elkjs/lib/elk.bundled.js', 'cytoscape-cose-bilkent', 'cytoscape-fcose', 'cytoscape', 'katex'];
 
 export default defineConfig({
   plugins: [vue(), cleanDist()],
   resolve: {
-    alias: leftOut.map((find) => ({ find: new RegExp(`^${find.replace(/[./]/g, '\\$&')}$`), replacement: unavailable })),
+    alias: [
+      { find: /^@\//, replacement: src },
+      ...leftOut.map((find) => ({ find: new RegExp(`^${find.replace(/[./]/g, '\\$&')}$`), replacement: unavailable })),
+    ],
   },
   build: {
     sourcemap: false,
@@ -46,4 +50,4 @@ export default defineConfig({
       '/files': { target: 'http://127.0.0.1:7700', changeOrigin: true },
     },
   },
-})
+});

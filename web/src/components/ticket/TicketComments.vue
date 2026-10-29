@@ -1,30 +1,15 @@
 <script setup>
-import { computed } from 'vue'
-import Icon from '../icons/Icon.vue'
-import CommentItem from './CommentItem.vue'
+import IconInfo from '@/components/icons/IconInfo.vue';
+import CommentItem from './CommentItem.vue';
+import { useCommentThreads } from '@/composables/useCommentThreads.js';
 
-// The comments in the order the API gives them. A reply sits under the comment it answers; a reply
-// to a reply sits under the same top comment, so threads stay one level deep.
 const props = defineProps({
   code: { type: String, required: true },
   comments: { type: Array, required: true },
   root: { type: String, default: '' },
-})
+});
 
-const threads = computed(() => {
-  const byId = new Map(props.comments.map((c) => [c.id, c]))
-  const topOf = (c) => {
-    const seen = new Set()
-    while (c.reply_to && byId.has(c.reply_to) && !seen.has(c.id)) {
-      seen.add(c.id)
-      c = byId.get(c.reply_to)
-    }
-    return c.id
-  }
-  return props.comments
-    .filter((c) => topOf(c) === c.id)
-    .map((c) => ({ comment: c, replies: props.comments.filter((r) => r.id !== c.id && topOf(r) === c.id) }))
-})
+const { threads } = useCommentThreads(() => props.comments);
 </script>
 
 <template>
@@ -36,6 +21,33 @@ const threads = computed(() => {
     </CommentItem>
   </div>
   <p v-else class="info-note dk-cli-hint">
-    <Icon name="info" /><span>No comments yet. Add one with <code>diskette comment {{ code }} "…"</code>.</span>
+    <IconInfo /><span
+      >No comments yet. Add one with <code>diskette comment {{ code }} "…"</code>.</span
+    >
   </p>
 </template>
+
+<style scoped>
+.dk-thread {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.dk-replies {
+  grid-column: 2;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin-top: 12px;
+  padding-left: 12px;
+  border-left: 2px solid var(--border);
+}
+.dk-cli-hint {
+  margin: 14px 0 0;
+}
+.dk-cli-hint code {
+  font-family: var(--font-mono);
+  font-size: 0.95em;
+  color: var(--text);
+}
+</style>

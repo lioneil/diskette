@@ -1,34 +1,43 @@
 <script setup>
-import { computed } from 'vue'
-import Icon from '../icons/Icon.vue'
-import DropMenu from '../controls/DropMenu.vue'
-import { useBoardView } from '../../composables/useBoardView.js'
+import IconArrowUpDown from '@/components/icons/IconArrowUpDown.vue';
+import IconChevronDown from '@/components/icons/IconChevronDown.vue';
+import Button from '@/components/controls/Button.vue';
+import DropMenu from '@/components/controls/DropMenu.vue';
+import { useBoardSort } from '@/composables/useBoardSort.js';
 
-const SORTS = [
-  { key: 'manual', label: 'Manual order' },
-  { key: 'priority', label: 'Priority' },
-  { key: 'code', label: 'Code' },
-  { key: 'updated', label: 'Recently updated' },
-]
-
-const { sort } = useBoardView()
-
-const items = computed(() => SORTS.map((s) => ({ ...s, checked: sort.field === s.key })))
-const current = computed(() => SORTS.find((s) => s.key === sort.field)?.label ?? SORTS[0].label)
-
-function pick(key) {
-  sort.field = key
-}
+const { sortItems, sortLabel, pickSort } = useBoardSort();
 </script>
 
 <template>
-  <DropMenu :items="items" role="menuitemradio" :keep-open="false" @pick="pick">
+  <DropMenu :items="sortItems" role="menuitemradio" :keep-open="false" @pick="pickSort">
     <template #trigger="{ open, toggle }">
-      <button class="btn ghost sm dk-sort" type="button" aria-haspopup="menu" :aria-expanded="open" @click="toggle">
-        <Icon class="s16" name="arrow-up-down" />
-        <span class="dk-sort-lbl">{{ current }}</span>
-        <Icon class="s14" name="chevron-down" />
-      </button>
+      <Button class="dk-sort" aria-haspopup="menu" :aria-expanded="open" @click="toggle">
+        <IconArrowUpDown class="s16" />
+        <span class="dk-sort-lbl">{{ sortLabel }}</span>
+        <IconChevronDown class="s14" />
+      </Button>
     </template>
   </DropMenu>
 </template>
+
+<style scoped>
+.dk-sort[aria-expanded='true'] {
+  background: var(--hover);
+  color: var(--text);
+}
+.dk-sort {
+  flex-shrink: 0;
+}
+.dk-sort .i:first-child {
+  color: var(--text-dim);
+}
+
+@media (max-width: 760px) {
+  .dk-sort {
+    min-height: 36px;
+  }
+  .dk-sort-lbl {
+    display: none;
+  }
+}
+</style>

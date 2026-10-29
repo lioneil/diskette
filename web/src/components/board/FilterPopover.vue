@@ -1,48 +1,45 @@
 <script setup>
-import { computed } from 'vue'
-import Icon from '../icons/Icon.vue'
-import DropMenu from '../controls/DropMenu.vue'
+import IconChevronDown from '@/components/icons/IconChevronDown.vue';
+import Button from '@/components/controls/Button.vue';
+import DropMenu from '@/components/controls/DropMenu.vue';
+import { useFilterMenu } from '@/composables/useFilterMenu.js';
 
 // One filter menu. options are { value, label, handle?, nobody? }; the selection is a list of values.
 const props = defineProps({
   label: { type: String, required: true },
   options: { type: Array, required: true },
-  modelValue: { type: Array, required: true },
-})
-const emit = defineEmits(['update:modelValue'])
+});
+const selection = defineModel({ type: Array, required: true });
 
-const items = computed(() =>
-  props.options.map((o) => ({
-    key: o.value,
-    label: o.label,
-    handle: o.handle,
-    nobody: o.nobody,
-    checked: props.modelValue.includes(o.value),
-  })),
-)
-
-function toggle(value) {
-  const next = props.modelValue.includes(value)
-    ? props.modelValue.filter((v) => v !== value)
-    : [...props.modelValue, value]
-  emit('update:modelValue', next)
-}
+const { items, pick } = useFilterMenu(() => props.options, selection);
 </script>
 
 <template>
-  <DropMenu :items="items" @pick="toggle">
+  <DropMenu :items="items" @pick="pick">
     <template #trigger="{ open, toggle: onToggle }">
-      <button
-        :class="['btn', 'ghost', 'sm', 'dk-fbtn', { on: modelValue.length }]"
-        type="button"
+      <Button
+        :class="['dk-fbtn', { on: selection.length }]"
         aria-haspopup="menu"
         :aria-expanded="open"
         @click="onToggle"
       >
         {{ label }}
-        <span v-if="modelValue.length" class="badge soft">{{ modelValue.length }}</span>
-        <Icon class="s14" name="chevron-down" />
-      </button>
+        <span v-if="selection.length" class="badge soft">{{ selection.length }}</span>
+        <IconChevronDown class="s14" />
+      </Button>
     </template>
   </DropMenu>
 </template>
+
+<style scoped>
+.dk-fbtn .badge {
+  margin-left: -2px;
+}
+.dk-fbtn[aria-expanded='true'] {
+  background: var(--hover);
+  color: var(--text);
+}
+.dk-fbtn.on {
+  color: var(--text);
+}
+</style>
