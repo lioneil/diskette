@@ -1953,7 +1953,7 @@ with:
 
 ## User Testing Guide
 
-*Rehearsed: not yet, after the build.*
+*Rehearsed 2026-10-29: driven end to end, 2 steps corrected (step 5's tool names carry Claude Code's `mcp__diskette__` prefix, step 14's `serving` is lowercase), then driven again from the top with every step passing.*
 *Needs you: Setup step 3 (a Claude Code login on this machine) and Walkthrough step 15 (watching the board in a browser).*
 
 ### Setup
@@ -1968,7 +1968,7 @@ with:
 2. Run `/tmp/diskette-mcp/diskette mcp`, then `echo $?`. Expect `error: mcp needs --as HANDLE` and `2`.
 3. Run `/tmp/diskette-mcp/diskette mcp --as claud`. Expect `hint: did you mean claude?`.
 4. Register the server: `claude mcp add --scope local diskette -- /tmp/diskette-mcp/diskette mcp --as claude`.
-5. Run `claude -p "Using the diskette MCP tools, list the names of every tool you have from that server, one per line." --allowedTools "mcp__diskette"`. Expect the 13 names `doc_get`, `doc_write`, `sprint_add`, `sprint_current`, `sprint_remove`, `team_list`, `ticket_comment`, `ticket_create`, `ticket_get`, `ticket_link`, `ticket_move`, `ticket_search`, `ticket_update`, with no delete among them.
+5. Run `claude -p "Using the diskette MCP tools, list the names of every tool you have from that server, one per line." --allowedTools "mcp__diskette"`. Expect 13 tools, which Claude Code may print with the `mcp__diskette__` prefix: `doc_get`, `doc_write`, `sprint_add`, `sprint_current`, `sprint_remove`, `team_list`, `ticket_comment`, `ticket_create`, `ticket_get`, `ticket_link`, `ticket_move`, `ticket_search`, `ticket_update`, with no delete among them.
 6. Run `claude -p "Using the diskette MCP tools: create a ticket titled 'Cache the config', add the comment 'On it.' to it, raise its priority to High, then move it to in-progress. Reply with its code only." --allowedTools "mcp__diskette"`. Expect `SHOP-0001`.
 7. Run `cat docs/dev/in-progress/SHOP-0001/SHOP-0001-ticket-cache-the-config.md`. Expect `reporter: claude` and `priority: High`.
 8. Run `cat docs/dev/in-progress/SHOP-0001/comments/*.md`. Expect `author: claude` and `On it.`.
@@ -1977,7 +1977,7 @@ with:
 11. Run `claude -p "Call the diskette ticket_get tool once, for SHOP-9999. Reply with the exact JSON text it returned and nothing else." --allowedTools "mcp__diskette"`. Expect `{"error":{"code":"not_found","message":"no ticket SHOP-9999","hint":"run diskette list --all to see every code"}}`.
 12. Mint a token: `XDG_CONFIG_HOME=/tmp/diskette-mcp/config /tmp/diskette-mcp/diskette mcp token claude`, and again. Expect the same `dsk_` token twice. Keep it as TOKEN: `TOKEN=<the token>`.
 13. Run `ls -l /tmp/diskette-mcp/config/diskette/diskette.sqlite`. Expect `-rw-------`.
-14. In a second terminal in `/tmp/diskette-mcp/shop`, run `XDG_CONFIG_HOME=/tmp/diskette-mcp/config /tmp/diskette-mcp/diskette serve --port 7799`. Expect `Serving Shop at http://127.0.0.1:7799`.
+14. In a second terminal in `/tmp/diskette-mcp/shop`, run `XDG_CONFIG_HOME=/tmp/diskette-mcp/config /tmp/diskette-mcp/diskette serve --port 7799`. Expect `serving Shop at http://127.0.0.1:7799`, then wait a couple of seconds before the next step.
 15. Open http://127.0.0.1:7799/board in a browser and keep it in view.
 16. Back in the first terminal, run `curl -s -i http://127.0.0.1:7799/mcp -H 'Content-Type: application/json' -H 'Accept: application/json, text/event-stream' -d '{"jsonrpc":"2.0","id":1,"method":"tools/list"}'`. Expect `401` and `"code":"unauthorized"`.
 17. Run `curl -s http://127.0.0.1:7799/mcp -H 'Content-Type: application/json' -H 'Accept: application/json, text/event-stream' -H 'MCP-Protocol-Version: 2025-06-18' -H "Authorization: Bearer $TOKEN" -d '{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"ticket_create","arguments":{"title":"Served over HTTP"}}}'`. Expect a result holding `"code":"SHOP-0002"` and `"reporter":"claude"`, and the `SHOP-0002` card on the open board within two seconds.
