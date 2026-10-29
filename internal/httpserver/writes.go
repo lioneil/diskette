@@ -145,3 +145,86 @@ func (s *Server) edit(w http.ResponseWriter, r *http.Request) {
 		return http.StatusOK, t, err
 	})
 }
+
+type moveRequest struct {
+	Column   string `json:"column"`
+	Position *int   `json:"position"`
+}
+
+type linkRequest struct {
+	Kind   string `json:"kind"`
+	Target string `json:"target"`
+}
+
+type docRequest struct {
+	Kind string `json:"kind"`
+}
+
+// move puts a ticket in a column and, when the request gives a position, at that 0-based place in its lane.
+func (s *Server) move(w http.ResponseWriter, r *http.Request) {
+	var in moveRequest
+	if !decodeBody(w, r, &in) {
+		return
+	}
+	code := r.PathValue("code")
+	s.write(w, code, func() (int, any, error) {
+		t, err := s.svc.Move(code, in.Column, in.Position)
+		return http.StatusOK, t, err
+	})
+}
+
+// link records a link on the ticket's file, as diskette link does.
+func (s *Server) link(w http.ResponseWriter, r *http.Request) {
+	var in linkRequest
+	if !decodeBody(w, r, &in) {
+		return
+	}
+	code := r.PathValue("code")
+	s.write(w, code, func() (int, any, error) {
+		t, err := s.svc.Link(code, in.Kind, in.Target)
+		return http.StatusOK, t, err
+	})
+}
+
+// unlink removes a link, as diskette unlink does.
+func (s *Server) unlink(w http.ResponseWriter, r *http.Request) {
+	var in linkRequest
+	if !decodeBody(w, r, &in) {
+		return
+	}
+	code := r.PathValue("code")
+	s.write(w, code, func() (int, any, error) {
+		t, err := s.svc.Unlink(code, in.Kind, in.Target)
+		return http.StatusOK, t, err
+	})
+}
+
+// doc adds a document of a kind to the ticket's folder, as diskette doc does: 201 with the new one, or 200 with the
+// one the ticket already has.
+func (s *Server) doc(w http.ResponseWriter, r *http.Request) {
+	var in docRequest
+	if !decodeBody(w, r, &in) {
+		return
+	}
+	code := r.PathValue("code")
+	s.write(w, code, func() (int, any, error) {
+		d, created, err := s.svc.Doc(code, in.Kind)
+		if created {
+			return http.StatusCreated, d, err
+		}
+		return http.StatusOK, d, err
+	})
+}
+
+// remove archives a ticket, as diskette delete does, or with hard=1 deletes its folder and answers 204.
+func (s *Server) remove(w http.ResponseWriter, r *http.Request) {
+	code := r.PathValue("code")
+	hard := r.URL.Query().Get("hard") == "1"
+	s.write(w, code, func() (int, any, error) {
+		if hard {
+			return http.StatusNoContent, nil, s.svc.Remove(code)
+		}
+		t, err := s.svc.Archive(code)
+		return http.StatusOK, t, err
+	})
+}

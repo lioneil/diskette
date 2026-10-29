@@ -1,17 +1,26 @@
 package httpserver_test
 
 import (
+	"bufio"
+	"bytes"
 	"encoding/json"
 	"io"
+	"io/fs"
 	"net/http"
 	"net/http/httptest"
 	"os"
 	"path/filepath"
+	"reflect"
+	"regexp"
 	"strings"
 	"testing"
 	"testing/fstest"
+	"time"
 
+	"github.com/lioneil/diskette/internal/cli"
+	"github.com/lioneil/diskette/internal/config"
 	"github.com/lioneil/diskette/internal/domain"
+	"github.com/lioneil/diskette/internal/httpserver"
 	"github.com/lioneil/diskette/internal/store"
 )
 
@@ -107,6 +116,195 @@ func TestBadWritesAreRefusedWithTheirStatus(t *testing.T) {
 		w := request(h, local, c.method, c.target, c.body)
 		if w.Code != c.status || w.Body.String() != c.want+"\n" {
 			t.Errorf("%s %s %.40s: %d %s", c.method, c.target, c.body, w.Code, w.Body)
+		}
+	}
+}
+
+// twins makes two projects with the key ABC and Ada on the team, both acting as Ada: one served by the returned
+// server, the other the working directory, where the command line runs.
+func twins(t *testing.T) (*domain.Service, *httpserver.Server, string, string) {
+	t.Helper()
+	var dirs [2]string
+	for i := range dirs {
+		dirs[i] = t.TempDir()
+		if _, err := config.Init(dirs[i], "ABC", "Shop"); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(filepath.Join(dirs[i], config.TeamFile), []byte("- {handle: ada, name: Ada Lovelace}\n"), 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+	cfg, err := config.Load(dirs[0])
+	if err != nil {
+		t.Fatal(err)
+	}
+	svc, err := domain.Open(cfg)
+	if err != nil {
+		t.Fatal(err)
+	}
+	svc.GitEmail = func() string { return "" }
+	svc.GitName = func() string { return "" }
+	t.Cleanup(func() { svc.Close() })
+	if _, err := svc.SetMe("ada"); err != nil {
+		t.Fatal(err)
+	}
+	t.Chdir(dirs[1])
+	if code := cli.Execute([]string{"whoami", "ada"}, strings.NewReader(""), io.Discard, io.Discard); code != 0 {
+		t.Fatalf("whoami exit %d", code)
+	}
+	return svc, httpserver.New(svc, fstest.MapFS{}), dirs[0], dirs[1]
+}
+
+// stamps matches the frontmatter lines holding the time of a write, which differ between two projects.
+var stamps = regexp.MustCompile(`(?m)^(created|updated|resolved): .*\n`)
+
+// files reads every file under dir's docs/dev by its path from there, without the time stamps.
+func files(t *testing.T, dir string) map[string]string {
+	t.Helper()
+	out := map[string]string{}
+	root := filepath.Join(dir, "docs", "dev")
+	err := filepath.WalkDir(root, func(path string, d fs.DirEntry, err error) error {
+		if err != nil || d.IsDir() {
+			return err
+		}
+		data, err := os.ReadFile(path)
+		if err != nil {
+			return err
+		}
+		rel, err := filepath.Rel(root, path)
+		out[filepath.ToSlash(rel)] = stamps.ReplaceAllString(string(data), "")
+		return err
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	return out
+}
+
+// unstamped decodes one JSON value, without the time stamps and the hash, which differ between two projects.
+func unstamped(t *testing.T, data []byte) any {
+	t.Helper()
+	v := decode(t, data)
+	if m, ok := v.(map[string]any); ok {
+		for _, key := range []string{"created", "updated", "resolved", "hash"} {
+			delete(m, key)
+		}
+	}
+	return v
+}
+
+func TestWritesChangeTheFilesAsTheCLIDoes(t *testing.T) {
+	svc, h, served, here := twins(t)
+	for _, c := range []struct {
+		method, target, body string
+		status               int
+		args                 []string
+		// same is set when the command prints with --json what the API answers.
+		same bool
+	}{
+		{"POST", "/api/v1/tickets", `{"title":"Cache the config","priority":"High","assignee":"ada","points":3,"column":"todo"}`, 201, []string{"new", "Cache the config", "--priority", "High", "--assignee", "ada", "--points", "3", "--column", "todo", "--json"}, true},
+		{"POST", "/api/v1/tickets", `{"title":"Fix the parser","type":"bug"}`, 201, []string{"new", "Fix the parser", "--type", "bug", "--json"}, true},
+		{"PATCH", "/api/v1/tickets/ABC-0001", `{"title":"Cache the resolved config","labels":["perf"],"body":"Read it once.","expected_hash":"HASH"}`, 200, []string{"edit", "ABC-0001", "--title", "Cache the resolved config", "--label", "perf", "--body", "Read it once.", "--json"}, true},
+		{"POST", "/api/v1/tickets/ABC-0002/move", `{"column":"todo","position":0}`, 200, []string{"move", "ABC-0002", "todo", "--index", "0", "--json"}, true},
+		{"POST", "/api/v1/tickets/ABC-0001/links", `{"kind":"blocks","target":"ABC-0002"}`, 200, []string{"link", "ABC-0001", "blocks", "ABC-0002"}, false},
+		{"POST", "/api/v1/tickets/ABC-0001/docs", `{"kind":"spec"}`, 201, []string{"doc", "ABC-0001", "spec"}, false},
+		{"POST", "/api/v1/tickets/ABC-0001/docs", `{"kind":"spec"}`, 200, []string{"doc", "ABC-0001", "spec"}, false},
+		{"DELETE", "/api/v1/tickets/ABC-0001/links", `{"kind":"blocks","target":"ABC-0002"}`, 200, []string{"unlink", "ABC-0001", "blocks", "ABC-0002"}, false},
+		{"DELETE", "/api/v1/tickets/ABC-0002", "", 200, []string{"delete", "ABC-0002", "--json"}, true},
+		{"DELETE", "/api/v1/tickets/ABC-0001?hard=1", "", 204, []string{"delete", "ABC-0001", "--hard", "--yes"}, false},
+	} {
+		body := c.body
+		if strings.Contains(body, "HASH") {
+			ticket, err := svc.Get("ABC-0001")
+			if err != nil {
+				t.Fatal(err)
+			}
+			body = strings.ReplaceAll(body, "HASH", ticket.Hash)
+		}
+		w := request(h, local, c.method, c.target, body)
+		var out, errOut bytes.Buffer
+		if code := cli.Execute(c.args, strings.NewReader(""), &out, &errOut); code != 0 || w.Code != c.status {
+			t.Fatalf("%s %s: %d %s\ncli exit %d %s", c.method, c.target, w.Code, w.Body, code, errOut.String())
+		}
+		if c.same && !reflect.DeepEqual(unstamped(t, w.Body.Bytes()), unstamped(t, out.Bytes())) {
+			t.Errorf("%s %s answered\n%s\nthe command printed\n%s", c.method, c.target, w.Body, out.String())
+		}
+		if api, cmd := files(t, served), files(t, here); !reflect.DeepEqual(api, cmd) {
+			t.Errorf("%s %s left the files\n%v\nthe command left\n%v", c.method, c.target, api, cmd)
+		}
+	}
+}
+
+func TestAMoveNeedsATicketAndAColumn(t *testing.T) {
+	svc, h := open(t, fstest.MapFS{})
+	if _, err := svc.Create(domain.NewTicket{Title: "Cache the config"}); err != nil {
+		t.Fatal(err)
+	}
+	for _, c := range []struct {
+		target, body string
+		status       int
+		want         string
+	}{
+		{"/api/v1/tickets/ABC-0099/move", `{"column":"todo"}`, 404, `{"error":{"code":"not_found","message":"no ticket ABC-0099","hint":"run diskette list --all to see every code"}}`},
+		{"/api/v1/tickets/ABC-0001/move", `{"column":"doing"}`, 422, `{"error":{"code":"validation","message":"column \"doing\" is not valid","hint":"did you mean done?"}}`},
+	} {
+		w := request(h, local, "POST", c.target, c.body)
+		if w.Code != c.status || w.Body.String() != c.want+"\n" {
+			t.Errorf("%s: %d %s", c.target, w.Code, w.Body)
+		}
+	}
+}
+
+func TestAWriteIsAnnouncedToOpenBoardsAtOnce(t *testing.T) {
+	*httpserver.PingInterval = 50 * time.Millisecond
+	t.Cleanup(func() { *httpserver.PingInterval = 15 * time.Second })
+	_, h := open(t, fstest.MapFS{})
+	ts := httptest.NewServer(h)
+	defer ts.Close()
+
+	client := &http.Client{Timeout: 10 * time.Second}
+	resp, err := client.Get(ts.URL + "/api/v1/events")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer resp.Body.Close()
+	lines := make(chan string, 16)
+	go func() {
+		stream := bufio.NewReader(resp.Body)
+		for {
+			line, err := stream.ReadString('\n')
+			if err != nil {
+				close(lines)
+				return
+			}
+			lines <- strings.TrimSuffix(line, "\n")
+		}
+	}()
+
+	created, err := client.Post(ts.URL+"/api/v1/tickets", "application/json", strings.NewReader(`{"title":"Cache the config"}`))
+	if err != nil {
+		t.Fatal(err)
+	}
+	data, err := io.ReadAll(created.Body)
+	created.Body.Close()
+	if err != nil {
+		t.Fatal(err)
+	}
+	ticket, _ := decode(t, data).(map[string]any)
+	if created.StatusCode != http.StatusCreated {
+		t.Fatalf("create: %d %s", created.StatusCode, data)
+	}
+	// No watcher runs here, so only the write's own refresh can announce the ticket.
+	want := `data: {"kind":"added","code":"ABC-0001","hash":"` + ticket["hash"].(string) + `"}`
+	deadline := time.After(time.Second)
+	for {
+		select {
+		case line := <-lines:
+			if line == want {
+				return
+			}
+		case <-deadline:
+			t.Fatalf("no %s", want)
 		}
 	}
 }
