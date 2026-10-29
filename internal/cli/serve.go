@@ -10,7 +10,9 @@ import (
 	"net/http"
 	"net/netip"
 	"os"
+	"os/exec"
 	"os/signal"
+	"runtime"
 	"strconv"
 	"strings"
 	"syscall"
@@ -29,15 +31,38 @@ var serveContext = func() (context.Context, context.CancelFunc) {
 	return signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 }
 
+// openBrowser opens url in the default browser without waiting for it. A test replaces it.
+var openBrowser = func(url string) error {
+	cmd := exec.Command("xdg-open", url)
+	switch runtime.GOOS {
+	case "darwin":
+		cmd = exec.Command("open", url)
+	case "windows":
+		cmd = exec.Command("rundll32", "url.dll,FileProtocolHandler", url)
+	}
+	if err := cmd.Start(); err != nil {
+		return err
+	}
+	go cmd.Wait()
+	return nil
+}
+
 func (a *app) serveCmd() *cobra.Command {
 	var host string
 	var port int
+	var network, browse bool
 	c := &cobra.Command{
 		Use:   "serve",
 		Short: "Serve the web board on this machine",
-		Long:  "Serves the web board and its JSON API on 127.0.0.1 until interrupted. --port 0 takes a free port. The board has no login: --host 0.0.0.0, :: or a LAN address opens it to your network and prints a warning.",
-		Args:  args(0, "serve [--host H] [--port N]"),
-		RunE: func(*cobra.Command, []string) error {
+		Long:  "Serves the web board and its JSON API on 127.0.0.1 until interrupted. --port 0 takes a free port. The board has no login: --host 0.0.0.0, :: or a LAN address opens it to your network and prints a warning, and --http is short for --host 0.0.0.0. --open opens the board in the default browser.",
+		Args:  args(0, "serve [--host H | --http] [--port N] [--open]"),
+		RunE: func(c *cobra.Command, _ []string) error {
+			if network {
+				if c.Flags().Changed("host") {
+					return fail.New(fail.Validation, "--http and --host cannot be used together", "run diskette serve --http or diskette serve --host H")
+				}
+				host = "0.0.0.0"
+			}
 			return a.with(func(s *domain.Service) error {
 				assets, err := fs.Sub(web.Dist, "dist")
 				if err != nil {
@@ -82,6 +107,11 @@ func (a *app) serveCmd() *cobra.Command {
 				served := make(chan error, 1)
 				go func() { served <- hs.Serve(ln) }()
 				announce(a.stdout, a.stderr, s.Config().Project.Name, "http://"+shown, open)
+				if browse {
+					if err := openBrowser("http://" + shown); err != nil {
+						fmt.Fprintln(a.stderr, "warning: could not open a browser: "+err.Error())
+					}
+				}
 				select {
 				case err := <-served:
 					return err
@@ -99,6 +129,8 @@ func (a *app) serveCmd() *cobra.Command {
 	}
 	c.Flags().StringVar(&host, "host", "127.0.0.1", "the address to listen on, 0.0.0.0 for every interface")
 	c.Flags().IntVar(&port, "port", 7700, "the port to listen on, 0 for any free one")
+	c.Flags().BoolVar(&network, "http", false, "listen on every interface, the same as --host 0.0.0.0")
+	c.Flags().BoolVar(&browse, "open", false, "open the board in the default browser")
 	return c
 }
 

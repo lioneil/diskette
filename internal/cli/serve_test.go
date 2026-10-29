@@ -4,6 +4,7 @@ import (
 	"bufio"
 	"bytes"
 	"context"
+	"errors"
 	"fmt"
 	"io"
 	"net"
@@ -156,5 +157,66 @@ func TestServeRefusesAPortOutsideTheRange(t *testing.T) {
 		if code != 2 || !strings.Contains(stderr, "hint: run diskette serve --port N with a port from 0 to 65535") || strings.Contains(stderr, "--host") {
 			t.Errorf("port %s: %d %q", port, code, stderr)
 		}
+	}
+}
+
+func TestServeHTTPListensOnEveryInterface(t *testing.T) {
+	t.Chdir(t.TempDir())
+	if code, _, _ := run(t, "init", "--key", "ABC", "--name", "Shop"); code != 0 {
+		t.Fatal("init failed")
+	}
+	line, stderr := serveHost(t, "0.0.0.0", "serve", "--http", "--port", "0")
+	if !strings.HasPrefix(line, "serving Shop at http://"+lanAddress()+":") {
+		t.Errorf("printed %q", line)
+	}
+	if !strings.Contains(stderr.String(), "warning: the board has no login") {
+		t.Errorf("stderr %q", stderr)
+	}
+}
+
+func TestServeRefusesHTTPWithHost(t *testing.T) {
+	t.Chdir(t.TempDir())
+	if code, _, _ := run(t, "init", "--key", "ABC", "--name", "Shop"); code != 0 {
+		t.Fatal("init failed")
+	}
+	if code, _, stderr := run(t, "serve", "--http", "--host", "127.0.0.1", "--port", "0"); code != 2 || !strings.Contains(stderr, "hint: run diskette serve --http or diskette serve --host H") {
+		t.Errorf("%d %q", code, stderr)
+	}
+}
+
+// openWith makes serve's browser launch record the address it opens and return err.
+func openWith(t *testing.T, err error) *string {
+	t.Helper()
+	opened := new(string)
+	original := openBrowser
+	openBrowser = func(url string) error {
+		*opened = url
+		return err
+	}
+	t.Cleanup(func() { openBrowser = original })
+	return opened
+}
+
+func TestServeOpenOpensTheBrowserAtTheAddress(t *testing.T) {
+	t.Chdir(t.TempDir())
+	if code, _, _ := run(t, "init", "--key", "ABC", "--name", "Shop"); code != 0 {
+		t.Fatal("init failed")
+	}
+	opened := openWith(t, nil)
+	line, stderr := serveHost(t, "127.0.0.1", "serve", "--open", "--port", "0")
+	if _, url, _ := strings.Cut(strings.TrimSpace(line), " at "); *opened != url || stderr.Len() != 0 {
+		t.Errorf("opened %q for %q, stderr %q", *opened, line, stderr)
+	}
+}
+
+func TestServeKeepsServingWhenTheBrowserDoesNotOpen(t *testing.T) {
+	t.Chdir(t.TempDir())
+	if code, _, _ := run(t, "init", "--key", "ABC", "--name", "Shop"); code != 0 {
+		t.Fatal("init failed")
+	}
+	openWith(t, errors.New("no browser"))
+	_, stderr := serveHost(t, "127.0.0.1", "serve", "--open", "--port", "0")
+	if !strings.Contains(stderr.String(), "warning: could not open a browser: no browser") {
+		t.Errorf("stderr %q", stderr)
 	}
 }
