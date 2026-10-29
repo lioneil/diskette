@@ -116,7 +116,7 @@ The wiki tools (DEV-0005); prompts, sampling and elicitation; MCP's OAuth flow, 
 1. `diskette mcp --as <handle>` serves the 13 tools and the two resources over stdio and exits 0 when the agent disconnects; without `--as`, or with a handle not on the team, it exits 2 with a hint before serving.
 2. A ticket created through MCP has the handle as its reporter, a comment has it as its author, and `assignee=me` in `ticket_search` matches the handle.
 3. `ticket_update`, and `doc_write` on an existing document, refuse a missing `expected_hash` with a validation error and a stale one with a conflict whose hint carries the current hash; a matching hash writes.
-4. Every tool returns the same JSON as the CLI's `--json` for the same operation, and every error is a tool error carrying the CLI's `{"error":{"code","message","hint"}}`; the resources return the CLI's text.
+4. Every tool returns the same JSON as the CLI's `--json` for the same operation, and every domain error is a tool error carrying the CLI's `{"error":{"code","message","hint"}}` (malformed arguments are the SDK's schema error, also a tool error); the resources return the CLI's text.
 5. No tool removes a file; archiving is `ticket_move` to `archived`.
 6. `diskette mcp token <handle>` prints a token for the handle in this project, the same one each time, kept in the per-user `diskette.sqlite` with mode 600; `--rotate` replaces it and the old one stops working.
 7. While `diskette serve` runs, `/mcp` serves the same tools as the token's handle to a request with a valid bearer token, answers 401 with the error shape without one, and applies the board's `Host` and `Origin` guards.
