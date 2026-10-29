@@ -29,10 +29,14 @@ type Ticket struct {
 	DocCount     int `json:"doc_count,omitempty"`
 }
 
+// Error is an error a user can act on. Hash and Content are set on a conflict over a ticket's file in the HTTP API:
+// the file's current hash and text.
 type Error struct {
 	Code    string `json:"code"`
 	Message string `json:"message"`
 	Hint    string `json:"hint,omitempty"`
+	Hash    string `json:"hash,omitempty"`
+	Content string `json:"content,omitempty"`
 }
 
 type ErrorEnvelope struct {
