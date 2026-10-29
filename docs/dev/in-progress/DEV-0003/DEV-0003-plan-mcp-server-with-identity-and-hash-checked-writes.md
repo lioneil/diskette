@@ -77,7 +77,7 @@ Reuse and confidence:
 - The `Me()` check goes first in `internal/domain/team.go:31`, ahead of `local.yml`, the only change `Create` (`create.go:40-45`) and `Comment` (`comments.go:38`) need. Rejected: a second "actor" method, which every place that asks `Me()` would have to learn.
 - The body uses `bodyText`, the shape `Update` writes (`update.go:113-119`). Rejected: a create followed by an update, which writes the file twice and needs a hash in between.
 
-- [ ] **Step 1: Write the failing test.** Append to `internal/domain/domain_test.go`:
+- [x] **Step 1: Write the failing test.** Append to `internal/domain/domain_test.go`:
 
 ```go
 func TestAsActsAsAHandleOnTheTeam(t *testing.T) {
@@ -118,9 +118,9 @@ func TestAsActsAsAHandleOnTheTeam(t *testing.T) {
 }
 ```
 
-- [ ] **Step 2: Run it, watch it fail.** `go -C /storage/development/lioneil/diskette test ./internal/domain -run TestAsActsAsAHandleOnTheTeam -count=1` fails to compile: `s.As undefined` and `unknown field Body in struct literal of type NewTicket`.
+- [x] **Step 2: Run it, watch it fail.** `go -C /storage/development/lioneil/diskette test ./internal/domain -run TestAsActsAsAHandleOnTheTeam -count=1` fails to compile: `s.As undefined` and `unknown field Body in struct literal of type NewTicket`.
 
-- [ ] **Step 3: Implement.** In `internal/domain/service.go`, replace the struct's first two fields (lines 19-21):
+- [x] **Step 3: Implement.** In `internal/domain/service.go`, replace the struct's first two fields (lines 19-21):
 
 ```go
 type Service struct {
@@ -290,11 +290,11 @@ with:
 		Long:  "Each QUERY term is key=value (status, column, type, priority, assignee, label, sprint) or free text. sprint=current names the active sprint and assignee=me the handle diskette whoami prints. Repeating a key matches any of its values; different keys must all match.",
 ```
 
-- [ ] **Step 4: Run it, watch it pass.** `go -C /storage/development/lioneil/diskette test ./internal/domain ./internal/cli ./cmd/diskette -count=1` passes.
+- [x] **Step 4: Run it, watch it pass.** `go -C /storage/development/lioneil/diskette test ./internal/domain ./internal/cli ./cmd/diskette -count=1` passes.
 
-- [ ] **Step 5: Format and vet.** `gofmt -l cmd internal web/embed.go` prints nothing; `go -C /storage/development/lioneil/diskette vet ./...` exits 0.
+- [x] **Step 5: Format and vet.** `gofmt -l cmd internal web/embed.go` prints nothing; `go -C /storage/development/lioneil/diskette vet ./...` exits 0.
 
-- [ ] **Step 6: Commit.** `git -C /storage/development/lioneil/diskette add internal/domain internal/api internal/cli/list.go`, then `git -C /storage/development/lioneil/diskette commit -m "feat(domain): act as a given team handle and take a body on create"`.
+- [x] **Step 6: Commit.** `git -C /storage/development/lioneil/diskette add internal/domain internal/api internal/cli/list.go`, then `git -C /storage/development/lioneil/diskette commit -m "feat(domain): act as a given team handle and take a body on create"`.
 
 ### Task 2: Reading and writing a document by hash
 
@@ -312,7 +312,7 @@ Reuse and confidence:
 - `docSlot` is the body of today's `Doc` (`internal/domain/docs.go:28-62`) up to the point it writes, so `Doc` and `WriteDoc` share the kind check, the local-kind handling and the file name. Rejected: a second copy of those lines in `WriteDoc`, which would drift on the next naming change.
 - The hash check is `store.Write`'s (`internal/store/file.go:28-37`), the same one `Update` relies on. Rejected: comparing hashes in `WriteDoc`, which would leave a window between the compare and the write.
 
-- [ ] **Step 1: Write the failing test.** Append to `internal/domain/domain_test.go`:
+- [x] **Step 1: Write the failing test.** Append to `internal/domain/domain_test.go`:
 
 ```go
 func TestWriteDocNeedsTheHashOfTheDocumentItReplaces(t *testing.T) {
@@ -354,9 +354,9 @@ func TestWriteDocNeedsTheHashOfTheDocumentItReplaces(t *testing.T) {
 }
 ```
 
-- [ ] **Step 2: Run it, watch it fail.** `go -C /storage/development/lioneil/diskette test ./internal/domain -run TestWriteDocNeedsTheHashOfTheDocumentItReplaces -count=1` fails to compile: `s.ReadDoc undefined`.
+- [x] **Step 2: Run it, watch it fail.** `go -C /storage/development/lioneil/diskette test ./internal/domain -run TestWriteDocNeedsTheHashOfTheDocumentItReplaces -count=1` fails to compile: `s.ReadDoc undefined`.
 
-- [ ] **Step 3: Implement.** Append to `internal/api/api.go`:
+- [x] **Step 3: Implement.** Append to `internal/api/api.go`:
 
 ```go
 // DocContent is a ticket's document with its text and the hash of its bytes, which a write of it sends back.
@@ -481,11 +481,11 @@ func (s *Service) WriteDoc(code, kind, content, expectedHash string) (api.DocCon
 }
 ```
 
-- [ ] **Step 4: Run it, watch it pass.** `go -C /storage/development/lioneil/diskette test ./internal/domain ./internal/cli ./cmd/diskette -count=1` passes, `TestDocAddsAFileOnceAndIgnoresLocalKinds` and `TestALocalKindDocumentLivesInItsOwnFolder` included.
+- [x] **Step 4: Run it, watch it pass.** `go -C /storage/development/lioneil/diskette test ./internal/domain ./internal/cli ./cmd/diskette -count=1` passes, `TestDocAddsAFileOnceAndIgnoresLocalKinds` and `TestALocalKindDocumentLivesInItsOwnFolder` included.
 
-- [ ] **Step 5: Format and vet.** `gofmt -l cmd internal web/embed.go` prints nothing; `go -C /storage/development/lioneil/diskette vet ./...` exits 0.
+- [x] **Step 5: Format and vet.** `gofmt -l cmd internal web/embed.go` prints nothing; `go -C /storage/development/lioneil/diskette vet ./...` exits 0.
 
-- [ ] **Step 6: Commit.** `git -C /storage/development/lioneil/diskette add internal/domain internal/api`, then `git -C /storage/development/lioneil/diskette commit -m "feat(domain): read and write a ticket's documents by hash"`.
+- [x] **Step 6: Commit.** `git -C /storage/development/lioneil/diskette add internal/domain internal/api`, then `git -C /storage/development/lioneil/diskette commit -m "feat(domain): read and write a ticket's documents by hash"`.
 
 ### Task 3: The MCP server and its read tools
 
@@ -505,9 +505,9 @@ Reuse and confidence:
 - `toolError` builds the envelope as `(*app).report` does (`internal/cli/root.go:59-70`). Rejected: returning a Go error from the handler, which the SDK turns into the bare message and drops the code and the hint.
 - `Out` is `any`, so the SDK infers no output schema and sends the domain value as it marshals. Rejected: typed outputs such as `api.Ticket`, whose inferred schema marks `labels` required and non-null and would fail validation on a value the CLI prints today.
 
-- [ ] **Step 1: Add the SDK.** `go -C /storage/development/lioneil/diskette get github.com/modelcontextprotocol/go-sdk@v1.8.0` adds it to `go.mod` as an indirect requirement until code imports it.
+- [x] **Step 1: Add the SDK.** `go -C /storage/development/lioneil/diskette get github.com/modelcontextprotocol/go-sdk@v1.8.0` adds it to `go.mod` as an indirect requirement until code imports it.
 
-- [ ] **Step 2: Write the failing test.** Create `internal/mcpserver/server_test.go`:
+- [x] **Step 2: Write the failing test.** Create `internal/mcpserver/server_test.go`:
 
 ```go
 package mcpserver_test
@@ -670,9 +670,9 @@ func TestReadToolsReturnWhatTheCLIPrints(t *testing.T) {
 func must(v any, _ bool) any { return v }
 ```
 
-- [ ] **Step 3: Run it, watch it fail.** `go -C /storage/development/lioneil/diskette test ./internal/mcpserver -count=1` fails to compile: `no non-test Go files` in `internal/mcpserver`.
+- [x] **Step 3: Run it, watch it fail.** `go -C /storage/development/lioneil/diskette test ./internal/mcpserver -count=1` fails to compile: `no non-test Go files` in `internal/mcpserver`.
 
-- [ ] **Step 4: Implement.** Create `internal/mcpserver/server.go`:
+- [x] **Step 4: Implement.** Create `internal/mcpserver/server.go`:
 
 ```go
 // Package mcpserver serves the domain services to AI agents as MCP tools and resources. A result is the JSON the CLI
@@ -797,13 +797,13 @@ func (h *handlers) teamList(_ context.Context, _ *mcp.CallToolRequest, _ none) (
 }
 ```
 
-- [ ] **Step 5: Tidy the module.** `go -C /storage/development/lioneil/diskette mod tidy` makes the SDK a direct requirement and adds its dependencies to `go.sum`.
+- [x] **Step 5: Tidy the module.** `go -C /storage/development/lioneil/diskette mod tidy` makes the SDK a direct requirement and adds its dependencies to `go.sum`.
 
-- [ ] **Step 6: Run it, watch it pass.** `go -C /storage/development/lioneil/diskette test ./internal/mcpserver -count=1` passes.
+- [x] **Step 6: Run it, watch it pass.** `go -C /storage/development/lioneil/diskette test ./internal/mcpserver -count=1` passes.
 
-- [ ] **Step 7: Format and vet.** `gofmt -l cmd internal web/embed.go` prints nothing; `go -C /storage/development/lioneil/diskette vet ./...` exits 0.
+- [x] **Step 7: Format and vet.** `gofmt -l cmd internal web/embed.go` prints nothing; `go -C /storage/development/lioneil/diskette vet ./...` exits 0.
 
-- [ ] **Step 8: Commit.** `git -C /storage/development/lioneil/diskette add go.mod go.sum internal/mcpserver`, then `git -C /storage/development/lioneil/diskette commit -m "feat(mcp): serve the read tools over MCP"`.
+- [x] **Step 8: Commit.** `git -C /storage/development/lioneil/diskette add go.mod go.sum internal/mcpserver`, then `git -C /storage/development/lioneil/diskette commit -m "feat(mcp): serve the read tools over MCP"`.
 
 ### Task 4: The write tools
 
@@ -821,7 +821,7 @@ Reuse and confidence:
 - Each handler is one domain call through `call`, as the read tools are. `ticket_link` returns `Show(code).Links`, as `internal/cli/link.go:36-41` prints. Rejected: returning the linked ticket, which would differ from `link --json`.
 - The blank-hash refusal is in the tool, since the domain's `Edit.ExpectedHash` is optional for the CLI and the board (`internal/domain/update.go:16-17`). Rejected: making it required in `Update`, which would break `diskette edit` without `--expected-hash`.
 
-- [ ] **Step 1: Write the failing tests.** Append to `internal/mcpserver/server_test.go` (add `"slices"` to its imports):
+- [x] **Step 1: Write the failing tests.** Append to `internal/mcpserver/server_test.go` (add `"slices"` to its imports):
 
 ```go
 func TestTheToolsAreThirteenAndNoneDeletes(t *testing.T) {
@@ -940,9 +940,9 @@ func TestLinkAndSprintTools(t *testing.T) {
 }
 ```
 
-- [ ] **Step 2: Run them, watch them fail.** `go -C /storage/development/lioneil/diskette test ./internal/mcpserver -count=1` fails: `tools [doc_get sprint_current team_list ticket_get ticket_search]`, and the write calls fail with the SDK's unknown tool error.
+- [x] **Step 2: Run them, watch them fail.** `go -C /storage/development/lioneil/diskette test ./internal/mcpserver -count=1` fails: `tools [doc_get sprint_current team_list ticket_get ticket_search]`, and the write calls fail with the SDK's unknown tool error.
 
-- [ ] **Step 3: Implement.** In `internal/mcpserver/server.go`, add after the `team_list` line in `New`:
+- [x] **Step 3: Implement.** In `internal/mcpserver/server.go`, add after the `team_list` line in `New`:
 
 ```go
 	mcp.AddTool(s, &mcp.Tool{Name: "ticket_create", Description: "Create a ticket in the first column, with you as its reporter."}, h.ticketCreate)
@@ -1080,11 +1080,11 @@ func (h *handlers) sprintRemove(_ context.Context, _ *mcp.CallToolRequest, in co
 }
 ```
 
-- [ ] **Step 4: Run them, watch them pass.** `go -C /storage/development/lioneil/diskette test ./internal/mcpserver -count=1` passes.
+- [x] **Step 4: Run them, watch them pass.** `go -C /storage/development/lioneil/diskette test ./internal/mcpserver -count=1` passes.
 
-- [ ] **Step 5: Format and vet.** `gofmt -l cmd internal web/embed.go` prints nothing; `go -C /storage/development/lioneil/diskette vet ./...` exits 0.
+- [x] **Step 5: Format and vet.** `gofmt -l cmd internal web/embed.go` prints nothing; `go -C /storage/development/lioneil/diskette vet ./...` exits 0.
 
-- [ ] **Step 6: Commit.** `git -C /storage/development/lioneil/diskette add internal/mcpserver`, then `git -C /storage/development/lioneil/diskette commit -m "feat(mcp): add the write tools with hash-checked updates"`.
+- [x] **Step 6: Commit.** `git -C /storage/development/lioneil/diskette add internal/mcpserver`, then `git -C /storage/development/lioneil/diskette commit -m "feat(mcp): add the write tools with hash-checked updates"`.
 
 ### Task 5: The board and ticket resources
 
@@ -1101,7 +1101,7 @@ func (h *handlers) sprintRemove(_ context.Context, _ *mcp.CallToolRequest, in co
 Reuse and confidence:
 - The text is written with `SetEscapeHTML(false)` and a trailing newline, as `(*app).encode` writes it (`internal/cli/root.go:75-80`), so the resource and the CLI agree byte for byte. Rejected: `json.Marshal`, which escapes `<`, `>` and `&` in ticket bodies.
 
-- [ ] **Step 1: Write the failing test.** Append to `internal/mcpserver/server_test.go` (add `"io"` to its imports):
+- [x] **Step 1: Write the failing test.** Append to `internal/mcpserver/server_test.go` (add `"io"` to its imports):
 
 ```go
 func TestResourcesAreTheBoardAndATicketAsTheCLIPrintsThem(t *testing.T) {
@@ -1125,9 +1125,9 @@ func TestResourcesAreTheBoardAndATicketAsTheCLIPrintsThem(t *testing.T) {
 }
 ```
 
-- [ ] **Step 2: Run it, watch it fail.** `go -C /storage/development/lioneil/diskette test ./internal/mcpserver -run TestResourcesAreTheBoardAndATicketAsTheCLIPrintsThem -count=1` fails: the client reports an unknown resource for `diskette://board`.
+- [x] **Step 2: Run it, watch it fail.** `go -C /storage/development/lioneil/diskette test ./internal/mcpserver -run TestResourcesAreTheBoardAndATicketAsTheCLIPrintsThem -count=1` fails: the client reports an unknown resource for `diskette://board`.
 
-- [ ] **Step 3: Implement.** In `internal/mcpserver/server.go`, add to the imports:
+- [x] **Step 3: Implement.** In `internal/mcpserver/server.go`, add to the imports:
 
 ```go
 	"bytes"
@@ -1181,9 +1181,9 @@ func (h *handlers) resource(uri string, fn func() (any, error)) (*mcp.ReadResour
 }
 ```
 
-- [ ] **Step 4: Run it, watch it pass.** `go -C /storage/development/lioneil/diskette test ./internal/mcpserver -count=1` passes.
+- [x] **Step 4: Run it, watch it pass.** `go -C /storage/development/lioneil/diskette test ./internal/mcpserver -count=1` passes.
 
-- [ ] **Step 5: Format and vet.** `gofmt -l cmd internal web/embed.go` prints nothing; `go -C /storage/development/lioneil/diskette vet ./...` exits 0.
+- [x] **Step 5: Format and vet.** `gofmt -l cmd internal web/embed.go` prints nothing; `go -C /storage/development/lioneil/diskette vet ./...` exits 0.
 
 - [ ] **Step 6: Commit.** `git -C /storage/development/lioneil/diskette add internal/mcpserver`, then `git -C /storage/development/lioneil/diskette commit -m "feat(mcp): add the board and ticket resources"`.
 
@@ -1202,7 +1202,7 @@ func (h *handlers) resource(uri string, fn func() (any, error)) (*mcp.ReadResour
 Reuse and confidence:
 - The command opens the project through `a.with`, as every sprint command does, and reads and writes `a.stdin` and `a.stdout` through `IOTransport`, so a test drives it through `Execute` with pipes. Rejected: the SDK's `StdioTransport`, which reads `os.Stdin` directly and cannot be tested in process.
 
-- [ ] **Step 1: Write the failing test.** Create `internal/cli/mcp_test.go`:
+- [x] **Step 1: Write the failing test.** Create `internal/cli/mcp_test.go`:
 
 ```go
 package cli
@@ -1266,9 +1266,9 @@ func TestMCPServesAnAgentOnStdinAndStdoutUntilItCloses(t *testing.T) {
 }
 ```
 
-- [ ] **Step 2: Run it, watch it fail.** `go -C /storage/development/lioneil/diskette test ./internal/cli -run TestMCP -count=1` fails: `no handle: 2 "error: unknown command \"mcp\" for \"diskette\"..."`.
+- [x] **Step 2: Run it, watch it fail.** `go -C /storage/development/lioneil/diskette test ./internal/cli -run TestMCP -count=1` fails: `no handle: 2 "error: unknown command \"mcp\" for \"diskette\"..."`.
 
-- [ ] **Step 3: Implement.** Create `internal/cli/mcp.go`:
+- [x] **Step 3: Implement.** Create `internal/cli/mcp.go`:
 
 ```go
 package cli
@@ -1333,19 +1333,19 @@ with:
 	root.AddCommand(a.initCmd(), a.newCmd(), a.showCmd(), a.findCmd(), a.editCmd(), a.moveCmd(), a.deleteCmd(), a.listCmd(), a.whoamiCmd(), a.teamCmd(), a.commentCmd(), a.linkCmd(), a.unlinkCmd(), a.docCmd(), a.sprintCmd(), a.reindexCmd(), a.renumberCmd(), a.doctorCmd(), a.checkCmd(), a.importCmd(), a.serveCmd(), a.mcpCmd())
 ```
 
-- [ ] **Step 4: Run it, watch it pass.** `go -C /storage/development/lioneil/diskette test ./internal/cli -run TestMCP -count=1` passes. If the second test exits 1 because `Run` reports the closed pipe as an error other than `io.EOF` or `io.ErrClosedPipe`, print that error in the test, add its sentinel to the `errors.Is` check, and run it again.
+- [x] **Step 4: Run it, watch it pass.** `go -C /storage/development/lioneil/diskette test ./internal/cli -run TestMCP -count=1` passes. If the second test exits 1 because `Run` reports the closed pipe as an error other than `io.EOF` or `io.ErrClosedPipe`, print that error in the test, add its sentinel to the `errors.Is` check, and run it again.
 
-- [ ] **Step 5: Run the whole suite.** `go -C /storage/development/lioneil/diskette test -count=1 ./...` passes.
+- [x] **Step 5: Run the whole suite.** `go -C /storage/development/lioneil/diskette test -count=1 ./...` passes.
 
-- [ ] **Step 6: Format and vet.** `gofmt -l cmd internal web/embed.go` prints nothing; `go -C /storage/development/lioneil/diskette vet ./...` exits 0.
+- [x] **Step 6: Format and vet.** `gofmt -l cmd internal web/embed.go` prints nothing; `go -C /storage/development/lioneil/diskette vet ./...` exits 0.
 
-- [ ] **Step 7: Commit.** `git -C /storage/development/lioneil/diskette add internal/cli`, then `git -C /storage/development/lioneil/diskette commit -m "feat(cli): serve an agent over MCP with diskette mcp --as"`.
+- [x] **Step 7: Commit.** `git -C /storage/development/lioneil/diskette add internal/cli`, then `git -C /storage/development/lioneil/diskette commit -m "feat(cli): serve an agent over MCP with diskette mcp --as"`.
 
 ### Testing
 
-- [ ] **Unit** · `internal/domain/domain_test.go`: `TestAsActsAsAHandleOnTheTeam` (reporter, author and `assignee=me` follow the copy, the original keeps acting as ada, a create body replaces the template) and `TestWriteDocNeedsTheHashOfTheDocumentItReplaces` (no hash, stale hash, fresh hash, a hash for a missing document, the `ticket` kind).
-- [ ] **Feature** · `internal/mcpserver/server_test.go`: `TestReadToolsReturnWhatTheCLIPrints` (search, get, sprint and team agree with `list`, `show`, `sprint show current` and `team list` `--json`, errors included), `TestTheToolsAreThirteenAndNoneDeletes`, `TestWritesActAsTheAgentAndNeedAFreshHash`, `TestDocWriteNeedsTheHashDocGetReturns`, `TestLinkAndSprintTools`, `TestResourcesAreTheBoardAndATicketAsTheCLIPrintsThem`; `internal/cli/mcp_test.go`: `TestMCPNeedsAHandleOnTheTeam`, `TestMCPServesAnAgentOnStdinAndStdoutUntilItCloses`.
-- [ ] **Verification** · Spec VP-1 and VP-2: tick only after each "Verified when" holds (use the verification skill).
+- [x] **Unit** · `internal/domain/domain_test.go`: `TestAsActsAsAHandleOnTheTeam` (reporter, author and `assignee=me` follow the copy, the original keeps acting as ada, a create body replaces the template) and `TestWriteDocNeedsTheHashOfTheDocumentItReplaces` (no hash, stale hash, fresh hash, a hash for a missing document, the `ticket` kind).
+- [x] **Feature** · `internal/mcpserver/server_test.go`: `TestReadToolsReturnWhatTheCLIPrints` (search, get, sprint and team agree with `list`, `show`, `sprint show current` and `team list` `--json`, errors included), `TestTheToolsAreThirteenAndNoneDeletes`, `TestWritesActAsTheAgentAndNeedAFreshHash`, `TestDocWriteNeedsTheHashDocGetReturns`, `TestLinkAndSprintTools`, `TestResourcesAreTheBoardAndATicketAsTheCLIPrintsThem`; `internal/cli/mcp_test.go`: `TestMCPNeedsAHandleOnTheTeam`, `TestMCPServesAnAgentOnStdinAndStdoutUntilItCloses`.
+- [x] **Verification** · Spec VP-1 and VP-2: tick only after each "Verified when" holds (use the verification skill). Verified 2026-10-29 by driving the Manual below from a real `claude -p` session: 13 tools and no delete, `reporter: claude` and `author: claude` on disk, the stale update refused with the hash `diskette show` printed, `not_found` in the CLI's shape, `mcp` without `--as` and with `--as claud` exiting 2, and `go test -count=1 ./...` passing.
 
 ##### Manual *(covers VP-1, VP-2)*
 
