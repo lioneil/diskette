@@ -1,28 +1,16 @@
 <script setup>
-import { onMounted, ref } from 'vue'
-import IconX from '@/components/icons/IconX.vue'
+import FadeTransition from '@/components/animations/FadeTransition.vue';
 import Kbd from '@/components/controls/Kbd.vue'
-import { useEscapeClose } from '@/composables/useEscapeClose.js'
-import { useFocusTrap } from '@/composables/useFocusTrap.js'
+import Modal from '@/components/controls/Modal.vue';
+import { useShortcutsModal } from '@/composables/useShortcutsModal.js';
 
-const emit = defineEmits(['close'])
-const dialog = ref(null)
-const closeBtn = ref(null)
-
-useEscapeClose(() => emit('close'))
-useFocusTrap(dialog, () => true)
-onMounted(() => closeBtn.value?.focus())
+const { isOpen, close } = useShortcutsModal();
 </script>
 
 <template>
-  <div class="backdrop dk-shortcuts" @mousedown.self="emit('close')">
-    <div ref="dialog" class="dialog" role="dialog" aria-modal="true" aria-labelledby="keys-title">
-      <div class="dialog-head">
-        <h2 id="keys-title" class="dialog-title">Keyboard shortcuts</h2>
-        <button ref="closeBtn" class="btn ghost icon-only sm" type="button" aria-label="Close" @click="emit('close')">
-          <IconX />
-        </button>
-      </div>
+  <Teleport to="body">
+    <FadeTransition>
+      <Modal v-if="isOpen" title="Keyboard shortcuts" backdrop-class="dk-shortcuts" autofocus-close @close="close">
       <div class="dialog-body">
         <dl class="dk-keys">
           <dt>Search tickets</dt><dd><Kbd mod /><Kbd>K</Kbd></dd>
@@ -36,6 +24,7 @@ onMounted(() => closeBtn.value?.focus())
           <dt>Show this list</dt><dd><Kbd>?</Kbd></dd>
         </dl>
       </div>
-    </div>
-  </div>
+      </Modal>
+    </FadeTransition>
+  </Teleport>
 </template>

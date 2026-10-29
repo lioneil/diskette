@@ -1,41 +1,30 @@
 <script setup>
-import { computed, onMounted, ref } from 'vue'
+import { computed } from 'vue'
+import FadeTransition from '@/components/animations/FadeTransition.vue';
+import Modal from '@/components/controls/Modal.vue';
 import IconMonitor from '@/components/icons/IconMonitor.vue'
 import IconMoon from '@/components/icons/IconMoon.vue'
 import IconSun from '@/components/icons/IconSun.vue'
-import IconX from '@/components/icons/IconX.vue'
-import { useEscapeClose } from '@/composables/useEscapeClose.js'
 import { useMeta } from '@/composables/useMeta.js'
+import { useSettingsModal } from '@/composables/useSettingsModal.js';
 import { useTheme } from '@/composables/useTheme.js'
-import { useFocusTrap } from '@/composables/useFocusTrap.js'
 
-const emit = defineEmits(['close'])
 const { meta } = useMeta()
 const { theme, setTheme } = useTheme()
+const { isOpen, close, address } = useSettingsModal();
 
-const dialog = ref(null)
 const themes = [
   { key: 'system', label: 'System', icon: IconMonitor },
   { key: 'light', label: 'Light', icon: IconSun },
   { key: 'dark', label: 'Dark', icon: IconMoon },
 ]
-const address = window.location.origin
 const me = computed(() => meta.value?.me)
-
-useEscapeClose(() => emit('close'))
-useFocusTrap(dialog, () => true)
-onMounted(() => dialog.value?.querySelector('[aria-pressed="true"]')?.focus())
 </script>
 
 <template>
-  <div class="backdrop dk-settings" @mousedown.self="emit('close')">
-    <div ref="dialog" class="dialog flush" role="dialog" aria-modal="true" aria-labelledby="settings-title">
-      <div class="dialog-head">
-        <h2 id="settings-title" class="dialog-title">Settings</h2>
-        <button class="btn ghost icon-only sm" type="button" aria-label="Close" @click="emit('close')">
-          <IconX />
-        </button>
-      </div>
+  <Teleport to="body">
+    <FadeTransition>
+      <Modal v-if="isOpen" title="Settings" backdrop-class="dk-settings" dialog-class="flush" @close="close">
       <div class="dialog-body">
         <section class="dk-set">
           <h3 class="section-label">Appearance</h3>
@@ -47,6 +36,7 @@ onMounted(() => dialog.value?.querySelector('[aria-pressed="true"]')?.focus())
                 <button
                   v-for="t in themes"
                   :key="t.key"
+                  v-autofocus="theme === t.key"
                   class="btn depressed sm"
                   type="button"
                   :aria-pressed="theme === t.key"
@@ -75,6 +65,7 @@ onMounted(() => dialog.value?.querySelector('[aria-pressed="true"]')?.focus())
           </div>
         </section>
       </div>
-    </div>
-  </div>
+      </Modal>
+    </FadeTransition>
+  </Teleport>
 </template>

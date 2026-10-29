@@ -1,28 +1,21 @@
 <script setup>
-import { ref, watch } from 'vue'
 import IconKeyboard from '@/components/icons/IconKeyboard.vue'
 import IconPanelLeft from '@/components/icons/IconPanelLeft.vue'
 import IconSettings from '@/components/icons/IconSettings.vue'
 import CommandPaletteTrigger from '@/components/command/CommandPaletteTrigger.vue'
 import { useMeta } from '@/composables/useMeta.js'
 import { useLiveUpdates } from '@/composables/useLiveUpdates.js'
-
-defineProps({ sideShown: { type: Boolean, default: true } })
-defineEmits(['toggle-side', 'palette', 'shortcuts', 'settings'])
+import { useLivePulse } from '@/composables/useLivePulse.js';
+import { useSettingsModal } from '@/composables/useSettingsModal.js';
+import { useShortcutsModal } from '@/composables/useShortcutsModal.js';
+import { useSidebar } from '@/composables/useSidebar.js';
 
 const { meta } = useMeta()
-const { connected, pulse } = useLiveUpdates()
-
-// A change arriving makes the Live pill ring once.
-const ringing = ref(false)
-let timer
-watch(pulse, () => {
-  ringing.value = true
-  clearTimeout(timer)
-  timer = setTimeout(() => {
-    ringing.value = false
-  }, 900)
-})
+const { connected } = useLiveUpdates()
+const { ringing } = useLivePulse();
+const { shown, toggle } = useSidebar();
+const { open: openShortcuts } = useShortcutsModal();
+const { open: openSettings } = useSettingsModal();
 </script>
 
 <template>
@@ -33,9 +26,9 @@ watch(pulse, () => {
         type="button"
         aria-label="Toggle sidebar"
         aria-controls="side"
-        :aria-expanded="sideShown"
+        :aria-expanded="shown"
         data-tip="Toggle sidebar ([)"
-        @click="$emit('toggle-side')"
+        @click="toggle()"
       >
         <IconPanelLeft />
       </button>
@@ -43,7 +36,7 @@ watch(pulse, () => {
         <b>{{ meta.name }}</b><span class="badge" title="Ticket key">{{ meta.key }}</span>
       </router-link>
     </div>
-    <CommandPaletteTrigger @open="$emit('palette')" />
+    <CommandPaletteTrigger />
     <div class="dk-bar-end">
       <span
         :class="['dk-live', { off: !connected, pulse: ringing }]"
@@ -57,11 +50,11 @@ watch(pulse, () => {
         type="button"
         aria-label="Keyboard shortcuts"
         data-tip="Keyboard shortcuts (?)"
-        @click="$emit('shortcuts')"
+        @click="openShortcuts()"
       >
         <IconKeyboard />
       </button>
-      <button class="btn ghost icon-only sm" type="button" aria-label="Settings" data-tip="Settings" @click="$emit('settings')">
+      <button class="btn ghost icon-only sm" type="button" aria-label="Settings" data-tip="Settings" @click="openSettings()">
         <IconSettings />
       </button>
     </div>

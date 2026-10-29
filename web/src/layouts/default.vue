@@ -1,50 +1,37 @@
 <script setup>
+import { computed } from 'vue';
+import { useRoute } from 'vue-router';
 import AppBar from '@/components/shells/AppBar.vue';
 import OfflineBanner from '@/components/shells/OfflineBanner.vue';
 import Scrim from '@/components/shells/Scrim.vue';
 import Sidebar from '@/components/sidebar/Sidebar.vue';
 import FadeTransition from '@/components/animations/FadeTransition.vue';
+import { useLiveUpdates } from '@/composables/useLiveUpdates.js';
+import { useOverlay } from '@/composables/useOverlay.js';
+import { useSidebar } from '@/composables/useSidebar.js';
 
-defineProps({
-  overlay: { type: String, default: null },
-  code: { type: String, default: '' },
-  mobile: { type: Boolean, default: false },
-  sideShown: { type: Boolean, default: false },
-  connected: { type: Boolean, default: true },
-});
-
-const emit = defineEmits([
-  'toggle-side',
-  'palette',
-  'shortcuts',
-  'settings',
-  'navigate',
-  'close-sheet',
-  'retry',
-]);
+const route = useRoute();
+const ticketOpen = computed(() => !!route.params.code);
+const { isAnyOpen } = useOverlay();
+const { shown, isPhone, closeSheet } = useSidebar();
+const { connected, retry } = useLiveUpdates();
 </script>
 
 <template>
-  <div class="dk-app" :inert="!!overlay">
-    <AppBar
-      :side-shown="sideShown"
-      @toggle-side="emit('toggle-side')"
-      @palette="emit('palette')"
-      @shortcuts="emit('shortcuts')"
-      @settings="emit('settings')"
-    />
+  <div class="dk-app" :inert="isAnyOpen">
+    <AppBar />
     <FadeTransition>
-      <OfflineBanner v-if="!connected" @retry="emit('retry')" />
+      <OfflineBanner v-if="!connected" @retry="retry()" />
     </FadeTransition>
     <div class="dk-body">
       <FadeTransition>
-        <Sidebar v-if="sideShown" :inert="!!code" @settings="emit('settings')" @navigate="emit('navigate')" />
+        <Sidebar v-if="shown" :inert="ticketOpen" />
       </FadeTransition>
-      <main id="main" class="dk-main" :inert="!!code || (mobile && sideShown)">
+      <main id="main" class="dk-main" :inert="ticketOpen || (isPhone && shown)">
         <slot />
       </main>
       <FadeTransition>
-        <Scrim v-if="mobile && sideShown" @close="emit('close-sheet')" />
+        <Scrim v-if="isPhone && shown" @close="closeSheet()" />
       </FadeTransition>
       <div id="dk-overlays"></div>
     </div>

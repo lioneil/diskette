@@ -1,9 +1,11 @@
 <script setup>
 import IconSearch from '@/components/icons/IconSearch.vue'
 import Kbd from '@/components/controls/Kbd.vue'
-import { isMac } from '@/composables/useShortcuts.js'
+import { useCommandPalette } from '@/composables/useCommandPalette.js';
+import { usePlatform } from '@/composables/usePlatform.js';
 
-defineEmits(['open'])
+const { isMac } = usePlatform();
+const { open } = useCommandPalette();
 </script>
 
 <template>
@@ -12,7 +14,7 @@ defineEmits(['open'])
     type="button"
     aria-haspopup="dialog"
     aria-keyshortcuts="Control+K Meta+K"
-    @click="$emit('open')"
+    @click="open()"
   >
     <span class="lbl"><IconSearch /><span>Search diskette</span></span>
     <Kbd>{{ isMac ? '⌘ K' : 'Ctrl K' }}</Kbd>

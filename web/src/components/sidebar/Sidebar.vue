@@ -10,9 +10,12 @@ import IconUser from '@/components/icons/IconUser.vue'
 import { useBoard } from '@/composables/useBoard.js'
 import { useMeta } from '@/composables/useMeta.js'
 import { useBoardView } from '@/composables/useBoardView.js'
+import { useSettingsModal } from '@/composables/useSettingsModal.js';
+import { useSidebar } from '@/composables/useSidebar.js';
 import { columnDot, columnTitle } from '@/lib/columns.js'
 
-const emit = defineEmits(['settings', 'navigate'])
+const { open: openSettings } = useSettingsModal();
+const { closeSheet } = useSidebar();
 const { columns, tickets } = useBoard()
 const { meta } = useMeta()
 const { isolated, isolateColumn } = useBoardView()
@@ -35,7 +38,7 @@ async function goTo(name) {
   isolateColumn(name)
   await nextTick()
   document.getElementById(`col-${name}`)?.scrollIntoView({ inline: 'start', block: 'nearest', behavior: 'smooth' })
-  emit('navigate')
+  closeSheet();
 }
 </script>
 
@@ -43,7 +46,7 @@ async function goTo(name) {
   <aside id="side" class="sidebar dk-side" aria-label="Project">
     <div class="grabber" aria-hidden="true"></div>
     <nav aria-label="Views">
-      <router-link class="nav-row" to="/board" aria-current="page" @click="emit('navigate')">
+      <router-link class="nav-row" to="/board" aria-current="page" @click="closeSheet()">
         <IconFreehandBoard /> Board
         <span class="dk-count">{{ total }}</span>
       </router-link>
@@ -73,7 +76,7 @@ async function goTo(name) {
         class="dk-me"
         type="button"
         :aria-label="me ? `You are ${me.handle}. Open settings` : 'Open settings'"
-        @click="emit('settings')"
+        @click="openSettings()"
       >
         <Avatar v-if="me" class="lg" :handle="me.handle" />
         <span v-else class="avatar lg more dk-nobody"><IconUser /></span>

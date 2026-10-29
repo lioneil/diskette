@@ -1,8 +1,9 @@
 <script setup>
-import { isMac } from '@/composables/useShortcuts.js'
+import { usePlatform } from '@/composables/usePlatform.js';
 
 // A key cap. With mod it shows the platform's command key instead of its slot.
 defineProps({ mod: { type: Boolean, default: false } })
+const { isMac } = usePlatform();
 </script>
 
 <template>
