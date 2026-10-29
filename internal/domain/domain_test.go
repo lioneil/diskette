@@ -1264,3 +1264,78 @@ func TestTicketsResolvesTheSprintAndLeavesOutBodies(t *testing.T) {
 		t.Errorf("unknown column: %+v", f)
 	}
 }
+
+func TestAsActsAsAHandleOnTheTeam(t *testing.T) {
+	s := setup(t)
+	s.cfg.Team = append(s.cfg.Team, config.Member{Handle: "claude", Name: "Claude", Kind: "agent"})
+	if _, err := s.SetMe("ada"); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := s.As("claud"); fail.As(err).Hint != "did you mean claude?" {
+		t.Fatalf("unknown: %v", err)
+	}
+	agent, err := s.As("claude")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if me, err := agent.Me(); err != nil || me.Handle != "claude" || me.Name != "Claude" || me.Source != "as" {
+		t.Fatalf("me: %+v %v", me, err)
+	}
+	ticket, err := agent.Create(NewTicket{Title: "Cache the config", Assignee: "claude", Body: "Read the config once."})
+	if err != nil || ticket.Reporter != "claude" {
+		t.Fatalf("create: %+v %v", ticket, err)
+	}
+	if file := read(t, s, ticket.Path); !strings.HasSuffix(file, "---\n\nRead the config once.\n") || strings.Contains(file, "### User Story") {
+		t.Errorf("body:\n%s", file)
+	}
+	if c, err := agent.Comment(ticket.Code, NewComment{Text: "On it."}); err != nil || c.Author != "claude" {
+		t.Errorf("comment: %+v %v", c, err)
+	}
+	if mine, err := agent.Tickets(index.Query{Assignees: []string{"me"}}); err != nil || len(mine) != 1 || mine[0].Code != ticket.Code {
+		t.Errorf("assignee=me as claude: %+v %v", mine, err)
+	}
+	if theirs, err := s.Tickets(index.Query{Assignees: []string{"me"}}); err != nil || len(theirs) != 0 {
+		t.Errorf("assignee=me as ada: %+v %v", theirs, err)
+	}
+	if me, err := s.Me(); err != nil || me.Handle != "ada" || me.Source != "set" {
+		t.Errorf("the original acts as ada still: %+v %v", me, err)
+	}
+}
+
+func TestWriteDocNeedsTheHashOfTheDocumentItReplaces(t *testing.T) {
+	s := setup(t)
+	ticket, _ := s.Create(NewTicket{Title: "Cache the config"})
+	if _, err := s.ReadDoc(ticket.Code, "spec"); fail.As(err).Kind != fail.NotFound {
+		t.Fatalf("missing: %v", err)
+	}
+	written, err := s.WriteDoc(ticket.Code, "spec", "# Cache the config\n\nRead it once.", "")
+	if err != nil || written.Path != "docs/dev/backlog/ABC-0001/ABC-0001-spec-cache-the-config.md" || read(t, s, written.Path) != "# Cache the config\n\nRead it once.\n" {
+		t.Fatalf("new: %+v %v", written, err)
+	}
+	doc, err := s.ReadDoc(ticket.Code, "spec")
+	if err != nil || doc != written {
+		t.Fatalf("read: %+v %v", doc, err)
+	}
+	if _, err := s.WriteDoc(ticket.Code, "spec", "Overwritten.", ""); fail.As(err).Kind != fail.Validation {
+		t.Errorf("no hash: %v", err)
+	}
+	if err := os.WriteFile(s.abs(doc.Path), []byte("# Edited in an editor\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := s.WriteDoc(ticket.Code, "spec", "Overwritten.", doc.Hash); fail.As(err).Kind != fail.Conflict {
+		t.Errorf("stale hash: %v", err)
+	}
+	current, err := s.ReadDoc(ticket.Code, "spec")
+	if err != nil || current.Content != "# Edited in an editor\n" {
+		t.Fatalf("after the editor: %+v %v", current, err)
+	}
+	if _, err := s.WriteDoc(ticket.Code, "spec", "Rewritten.\n\n", current.Hash); err != nil || read(t, s, doc.Path) != "Rewritten.\n" {
+		t.Errorf("fresh hash: %v %q", err, read(t, s, doc.Path))
+	}
+	if _, err := s.WriteDoc(ticket.Code, "plan", "A plan.", "somehash"); fail.As(err).Kind != fail.Conflict {
+		t.Errorf("hash for a document that is not there: %v", err)
+	}
+	if _, err := s.WriteDoc(ticket.Code, "ticket", "x", ""); fail.As(err).Kind != fail.Validation {
+		t.Errorf("ticket kind: %v", err)
+	}
+}

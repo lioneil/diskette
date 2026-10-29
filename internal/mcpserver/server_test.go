@@ -1,0 +1,301 @@
+package mcpserver_test
+
+import (
+	"bytes"
+	"context"
+	"encoding/json"
+	"io"
+	"os"
+	"path/filepath"
+	"reflect"
+	"slices"
+	"strings"
+	"sync"
+	"testing"
+
+	"github.com/modelcontextprotocol/go-sdk/mcp"
+
+	"github.com/lioneil/diskette/internal/cli"
+	"github.com/lioneil/diskette/internal/config"
+	"github.com/lioneil/diskette/internal/domain"
+	"github.com/lioneil/diskette/internal/mcpserver"
+)
+
+// connect makes a project with the key ABC, Ada and the agent Claude on the team, and a client session with a server
+// that acts as claude.
+func connect(t *testing.T) (*domain.Service, *mcp.ClientSession) {
+	t.Helper()
+	dir := t.TempDir()
+	if _, err := config.Init(dir, "ABC", "Shop"); err != nil {
+		t.Fatal(err)
+	}
+	team := "- {handle: ada, name: Ada Lovelace}\n- {handle: claude, name: Claude, kind: agent}\n"
+	if err := os.WriteFile(filepath.Join(dir, config.TeamFile), []byte(team), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	cfg, err := config.Load(dir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	svc, err := domain.Open(cfg)
+	if err != nil {
+		t.Fatal(err)
+	}
+	svc.GitEmail = func() string { return "" }
+	svc.GitName = func() string { return "" }
+	t.Cleanup(func() { svc.Close() })
+	agent, err := svc.As("claude")
+	if err != nil {
+		t.Fatal(err)
+	}
+	serverSide, clientSide := mcp.NewInMemoryTransports()
+	ctx := context.Background()
+	if _, err := mcpserver.New(agent, &sync.Mutex{}).Connect(ctx, serverSide, nil); err != nil {
+		t.Fatal(err)
+	}
+	cs, err := mcp.NewClient(&mcp.Implementation{Name: "test", Version: "1"}, nil).Connect(ctx, clientSide, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { cs.Close() })
+	return svc, cs
+}
+
+// decode reads one JSON value.
+func decode(t *testing.T, data []byte) any {
+	t.Helper()
+	var v any
+	if err := json.Unmarshal(data, &v); err != nil {
+		t.Fatalf("%v: %s", err, data)
+	}
+	return v
+}
+
+// call calls a tool and returns its structured result as decoded JSON, and whether it was a tool error.
+func call(t *testing.T, cs *mcp.ClientSession, name string, args any) (any, bool) {
+	t.Helper()
+	res, err := cs.CallTool(context.Background(), &mcp.CallToolParams{Name: name, Arguments: args})
+	if err != nil {
+		t.Fatalf("%s: %v", name, err)
+	}
+	data, err := json.Marshal(res.StructuredContent)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return decode(t, data), res.IsError
+}
+
+// printed runs the command line with --json in the working directory and returns what it printed, decoded.
+func printed(t *testing.T, args ...string) any {
+	t.Helper()
+	var out, errOut bytes.Buffer
+	cli.Execute(append(args, "--json"), strings.NewReader(""), &out, &errOut)
+	return decode(t, out.Bytes())
+}
+
+// errorCode is the code of a tool error's {"error":{...}} result, or "" for any other result.
+func errorCode(v any) string {
+	m, _ := v.(map[string]any)
+	e, _ := m["error"].(map[string]any)
+	code, _ := e["code"].(string)
+	return code
+}
+
+func TestReadToolsReturnWhatTheCLIPrints(t *testing.T) {
+	svc, cs := connect(t)
+	points := 3
+	for _, in := range []domain.NewTicket{{Title: "Cache the config", Labels: []string{"perf"}, Points: &points, Assignee: "claude"}, {Title: "Fix the parser", Type: "bug"}} {
+		if _, err := svc.Create(in); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if _, err := svc.Link("ABC-0001", "blocks", "ABC-0002"); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := svc.WriteDoc("ABC-0001", "spec", "# Cache the config\n\nRead it <once> & keep it.", ""); err != nil {
+		t.Fatal(err)
+	}
+	sprint, err := svc.NewSprint(domain.SprintInput{Name: "One", Goal: "Ship it."})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := svc.AddToSprint(sprint.Code, []string{"ABC-0001"}); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := svc.StartSprint(sprint.Code); err != nil {
+		t.Fatal(err)
+	}
+	t.Chdir(svc.Config().Dir)
+
+	for _, c := range []struct {
+		tool    string
+		args    map[string]any
+		isError bool
+		cli     []string
+	}{
+		{"ticket_search", map[string]any{}, false, []string{"list"}},
+		{"ticket_search", map[string]any{"query": "type=bug parser"}, false, []string{"list", "type=bug", "parser"}},
+		{"ticket_search", map[string]any{"query": "assignee=claude", "all": true}, false, []string{"list", "--all", "assignee=claude"}},
+		{"ticket_search", map[string]any{"query": "bogus=1"}, true, []string{"list", "bogus=1"}},
+		{"ticket_get", map[string]any{"code": "ABC-0001"}, false, []string{"show", "ABC-0001"}},
+		{"ticket_get", map[string]any{"code": "ABC-0099"}, true, []string{"show", "ABC-0099"}},
+		{"sprint_current", map[string]any{}, false, []string{"sprint", "show", "current"}},
+		{"team_list", map[string]any{}, false, []string{"team", "list"}},
+	} {
+		got, isError := call(t, cs, c.tool, c.args)
+		if want := printed(t, c.cli...); isError != c.isError || !reflect.DeepEqual(got, want) {
+			t.Errorf("%s %v: error %v\nmcp %v\ncli %v", c.tool, c.args, isError, got, want)
+		}
+	}
+	if code := errorCode(must(call(t, cs, "ticket_get", map[string]any{"code": "ABC-0099"}))); code != "not_found" {
+		t.Errorf("missing ticket: %q", code)
+	}
+	doc, isError := call(t, cs, "doc_get", map[string]any{"code": "ABC-0001", "kind": "spec"})
+	if m, _ := doc.(map[string]any); isError || m["content"] != "# Cache the config\n\nRead it <once> & keep it.\n" || m["hash"] == "" {
+		t.Errorf("doc_get: %v", doc)
+	}
+}
+
+// must drops the tool error flag from call's results.
+func must(v any, _ bool) any { return v }
+
+func TestTheToolsAreThirteenAndNoneDeletes(t *testing.T) {
+	_, cs := connect(t)
+	res, err := cs.ListTools(context.Background(), nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var names []string
+	for _, tool := range res.Tools {
+		names = append(names, tool.Name)
+	}
+	slices.Sort(names)
+	want := []string{"doc_get", "doc_write", "sprint_add", "sprint_current", "sprint_remove", "team_list", "ticket_comment", "ticket_create", "ticket_get", "ticket_link", "ticket_move", "ticket_search", "ticket_update"}
+	if !slices.Equal(names, want) {
+		t.Errorf("tools %v", names)
+	}
+}
+
+func TestWritesActAsTheAgentAndNeedAFreshHash(t *testing.T) {
+	svc, cs := connect(t)
+	created, isError := call(t, cs, "ticket_create", map[string]any{"title": "Cache the config", "assignee": "claude", "body": "Read it once."})
+	ticket, _ := created.(map[string]any)
+	if isError || ticket["code"] != "ABC-0001" || ticket["reporter"] != "claude" {
+		t.Fatalf("create: %v", created)
+	}
+	if mine, isError := call(t, cs, "ticket_search", map[string]any{"query": "assignee=me"}); isError || len(mine.([]any)) != 1 {
+		t.Errorf("assignee=me: %v", mine)
+	}
+	if comment, isError := call(t, cs, "ticket_comment", map[string]any{"code": "ABC-0001", "text": "On it."}); isError || comment.(map[string]any)["author"] != "claude" {
+		t.Errorf("comment: %v", comment)
+	}
+	if got, isError := call(t, cs, "ticket_update", map[string]any{"code": "ABC-0001", "expected_hash": "", "title": "Overwrite"}); !isError || errorCode(got) != "validation" {
+		t.Errorf("no hash: %v", got)
+	}
+	if got, isError := call(t, cs, "ticket_update", map[string]any{"code": "ABC-0001", "title": "Overwrite"}); !isError || errorCode(got) != "validation" {
+		t.Errorf("no hash key: %v", got)
+	}
+	read := ticket["hash"].(string)
+	if got, isError := call(t, cs, "ticket_update", map[string]any{"code": "ABC-0001", "expected_hash": read, "priority": "High"}); isError {
+		t.Fatalf("fresh hash: %v", got)
+	}
+	got, isError := call(t, cs, "ticket_update", map[string]any{"code": "ABC-0001", "expected_hash": read, "title": "Overwrite"})
+	current, err := svc.Get("ABC-0001")
+	if err != nil {
+		t.Fatal(err)
+	}
+	e, _ := got.(map[string]any)["error"].(map[string]any)
+	if !isError || e["code"] != "conflict" || e["hint"] != "its current hash is "+current.Hash || current.Title != "Cache the config" {
+		t.Errorf("stale hash: %v", got)
+	}
+	moved, isError := call(t, cs, "ticket_move", map[string]any{"code": "ABC-0001", "column": "archived"})
+	if isError || moved.(map[string]any)["column"] != "archived" {
+		t.Errorf("archive: %v", moved)
+	}
+	if _, err := os.Stat(filepath.Join(svc.Config().Dir, "docs", "dev", "archived", "ABC-0001")); err != nil {
+		t.Errorf("archived folder: %v", err)
+	}
+}
+
+func TestDocWriteNeedsTheHashDocGetReturns(t *testing.T) {
+	_, cs := connect(t)
+	if _, isError := call(t, cs, "ticket_create", map[string]any{"title": "Cache the config"}); isError {
+		t.Fatal("create failed")
+	}
+	written, isError := call(t, cs, "doc_write", map[string]any{"code": "ABC-0001", "kind": "spec", "content": "# Spec"})
+	if isError || written.(map[string]any)["content"] != "# Spec\n" {
+		t.Fatalf("new: %v", written)
+	}
+	if got, isError := call(t, cs, "doc_write", map[string]any{"code": "ABC-0001", "kind": "spec", "content": "Again"}); !isError || errorCode(got) != "validation" {
+		t.Errorf("no hash: %v", got)
+	}
+	doc, _ := call(t, cs, "doc_get", map[string]any{"code": "ABC-0001", "kind": "spec"})
+	hash := doc.(map[string]any)["hash"]
+	if hash != written.(map[string]any)["hash"] {
+		t.Errorf("hash %v, written %v", hash, written)
+	}
+	if got, isError := call(t, cs, "doc_write", map[string]any{"code": "ABC-0001", "kind": "spec", "content": "# Spec, second draft", "expected_hash": hash}); isError {
+		t.Errorf("fresh hash: %v", got)
+	}
+	if got, isError := call(t, cs, "doc_write", map[string]any{"code": "ABC-0001", "kind": "spec", "content": "# Spec, third draft", "expected_hash": hash}); !isError || errorCode(got) != "conflict" {
+		t.Errorf("stale hash: %v", got)
+	}
+	if got, isError := call(t, cs, "doc_write", map[string]any{"code": "ABC-0001", "kind": "plan", "content": "# Plan", "expected_hash": hash}); !isError || errorCode(got) != "conflict" {
+		t.Errorf("hash for a missing document: %v", got)
+	}
+}
+
+func TestResourcesAreTheBoardAndATicketAsTheCLIPrintsThem(t *testing.T) {
+	svc, cs := connect(t)
+	if _, err := svc.Create(domain.NewTicket{Title: "Cache the config", Body: "Read it <once> & keep it."}); err != nil {
+		t.Fatal(err)
+	}
+	t.Chdir(svc.Config().Dir)
+	ctx := context.Background()
+	for uri, args := range map[string][]string{"diskette://board": {"list", "--json"}, "diskette://ticket/ABC-0001": {"show", "ABC-0001", "--json"}} {
+		res, err := cs.ReadResource(ctx, &mcp.ReadResourceParams{URI: uri})
+		var out bytes.Buffer
+		cli.Execute(args, strings.NewReader(""), &out, io.Discard)
+		if err != nil || len(res.Contents) != 1 || res.Contents[0].MIMEType != "application/json" || res.Contents[0].Text != out.String() {
+			t.Errorf("%s: %v\nmcp %+v\ncli %s", uri, err, res, out.String())
+		}
+	}
+	if _, err := cs.ReadResource(ctx, &mcp.ReadResourceParams{URI: "diskette://ticket/ABC-0099"}); err == nil {
+		t.Error("a missing ticket was read")
+	}
+}
+
+func TestLinkAndSprintTools(t *testing.T) {
+	svc, cs := connect(t)
+	for _, title := range []string{"Cache the config", "Fix the parser"} {
+		if _, err := svc.Create(domain.NewTicket{Title: title}); err != nil {
+			t.Fatal(err)
+		}
+	}
+	sprint, err := svc.NewSprint(domain.SprintInput{Name: "One"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	links, isError := call(t, cs, "ticket_link", map[string]any{"code": "ABC-0001", "kind": "blocks", "target": "ABC-0002"})
+	if want := []any{map[string]any{"kind": "blocks", "code": "ABC-0002", "title": "Fix the parser"}}; isError || !reflect.DeepEqual(links, want) {
+		t.Errorf("link: %v", links)
+	}
+	links, isError = call(t, cs, "ticket_link", map[string]any{"code": "ABC-0001", "kind": "blocks", "target": "ABC-0002", "remove": true})
+	if left, _ := links.([]any); isError || len(left) != 0 {
+		t.Errorf("unlink: %v", links)
+	}
+	added, isError := call(t, cs, "sprint_add", map[string]any{"sprint": sprint.Code, "codes": []string{"ABC-0001", "ABC-0002"}})
+	if isError || added.(map[string]any)["code"] != sprint.Code {
+		t.Errorf("sprint_add: %v", added)
+	}
+	removed, isError := call(t, cs, "sprint_remove", map[string]any{"codes": []string{"ABC-0002"}})
+	if left, _ := removed.([]any); isError || len(left) != 1 {
+		t.Errorf("sprint_remove: %v", removed)
+	}
+	if one, _ := svc.Get("ABC-0001"); one.Sprint != sprint.Code {
+		t.Errorf("ABC-0001 sprint %q", one.Sprint)
+	}
+	if two, _ := svc.Get("ABC-0002"); two.Sprint != "" {
+		t.Errorf("ABC-0002 sprint %q", two.Sprint)
+	}
+}

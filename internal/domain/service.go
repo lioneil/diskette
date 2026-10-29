@@ -19,6 +19,8 @@ import (
 type Service struct {
 	cfg *config.Config
 	ix  *index.Index
+	// as is the handle this service acts as whatever local.yml and git say, set by As.
+	as string
 	// Now is the clock used for created, updated and resolved stamps.
 	Now func() time.Time
 	// GitEmail returns git's user.email, used to find me when local.yml names no handle.

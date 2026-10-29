@@ -10,6 +10,8 @@ import (
 	"strings"
 	"sync"
 
+	"github.com/modelcontextprotocol/go-sdk/mcp"
+
 	"github.com/lioneil/diskette/internal/api"
 	"github.com/lioneil/diskette/internal/domain"
 	"github.com/lioneil/diskette/internal/fail"
@@ -27,6 +29,11 @@ type Server struct {
 	folders map[string]folder
 	// hosts holds the extra host names and addresses the guards accept, set once by AllowHosts before serving.
 	hosts map[string]bool
+	// tokens finds the handle an MCP bearer token acts as, set once by EnableMCP before serving. agents holds the MCP
+	// server built for each handle, guarded by mu, and mcpHandler serves them over streamable HTTP.
+	tokens     func(token string) (string, bool, error)
+	agents     map[string]*mcp.Server
+	mcpHandler http.Handler
 }
 
 // AllowHosts makes the Host and Origin guards accept hosts besides loopback, for a board bound beyond it. Call it
@@ -40,7 +47,9 @@ func (s *Server) AllowHosts(hosts ...string) {
 
 // New builds the server for svc, serving the SPA from assets.
 func New(svc *domain.Service, assets fs.FS) *Server {
-	s := &Server{svc: svc, assets: assets, mux: http.NewServeMux(), subs: map[chan api.Event]bool{}}
+	s := &Server{svc: svc, assets: assets, mux: http.NewServeMux(), subs: map[chan api.Event]bool{}, agents: map[string]*mcp.Server{}}
+	s.mcpHandler = mcp.NewStreamableHTTPHandler(agentFor, &mcp.StreamableHTTPOptions{Stateless: true, JSONResponse: true})
+	s.mux.HandleFunc("/mcp", s.serveMCP)
 	s.mux.HandleFunc("GET /api/meta", s.meta)
 	s.mux.HandleFunc("GET /api/tickets", s.tickets)
 	s.mux.HandleFunc("GET /api/tickets/{code}", s.ticket)

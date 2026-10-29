@@ -7,9 +7,9 @@ import (
 )
 
 // Tickets lists the indexed tickets matching q without their bodies, and an empty list when none match. Each column
-// in q must be a workflow column, and each sprint is a code or current. Callers refresh first. Each ticket carries
-// its comment and document counts, read from its folder, since a new comment or document does not change the
-// ticket file the index is keyed on.
+// in q must be a workflow column, each sprint is a code or current, and an assignee of me is the handle Me returns.
+// Callers refresh first. Each ticket carries its comment and document counts, read from its folder, since a new
+// comment or document does not change the ticket file the index is keyed on.
 func (s *Service) Tickets(q index.Query) ([]api.Ticket, error) {
 	for _, column := range q.Columns {
 		if !s.cfg.HasColumn(column) {
@@ -22,6 +22,15 @@ func (s *Service) Tickets(q index.Query) ([]api.Ticket, error) {
 			return nil, err
 		}
 		q.Sprints[i] = code
+	}
+	for i, handle := range q.Assignees {
+		if handle == "me" {
+			me, err := s.Me()
+			if err != nil {
+				return nil, err
+			}
+			q.Assignees[i] = me.Handle
+		}
 	}
 	tickets, err := s.List(q)
 	if err != nil {

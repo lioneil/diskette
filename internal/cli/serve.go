@@ -35,7 +35,7 @@ func (a *app) serveCmd() *cobra.Command {
 	c := &cobra.Command{
 		Use:   "serve",
 		Short: "Serve the web board on this machine",
-		Long:  "Serves the web board and its JSON API on 127.0.0.1 until interrupted. --port 0 takes a free port. The board has no login: --host 0.0.0.0, :: or a LAN address opens it to your network and prints a warning.",
+		Long:  "Serves the web board and its JSON API on 127.0.0.1 until interrupted. --port 0 takes a free port. The board has no login: --host 0.0.0.0, :: or a LAN address opens it to your network and prints a warning. /mcp serves the MCP tools over HTTP to an agent that sends a token from diskette mcp token.",
 		Args:  args(0, "serve [--host H] [--port N]"),
 		RunE: func(*cobra.Command, []string) error {
 			return a.with(func(s *domain.Service) error {
@@ -59,6 +59,7 @@ func (a *app) serveCmd() *cobra.Command {
 				bound := ln.Addr().(*net.TCPAddr)
 				shown := bound.String()
 				srv := httpserver.New(s, assets)
+				srv.EnableMCP(tokenLookup(s.Config().Dir, a.stderr))
 				open := !bound.IP.IsLoopback()
 				if open {
 					srv.AllowHosts(machineHosts(bound.IP)...)
