@@ -5,7 +5,9 @@ priority: Medium
 reporter: lioneil
 labels: [Quality of Life]
 created: 2026-10-29T09:38:39+08:00
-updated: 2026-10-29T09:38:39+08:00
+updated: 2026-10-29T23:05:57+08:00
+points: 2
+sprint: SPRINT-0001
 ---
 
 Keep the web board's view preferences in `localStorage` so a reload or a new tab opens the board the way the user left it.
