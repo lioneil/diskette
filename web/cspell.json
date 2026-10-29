@@ -1,0 +1,8 @@
+{
+  "version": "0.2",
+  "language": "en-US",
+  "files": ["src/**/*.{js,vue,css}", "eslint/**/*.js", "stubs/**/*.js", "*.config.js", "scripts/**/*.mjs"],
+  "ignorePaths": ["node_modules", "dist", "package-lock.json", "src/styles/imago-tokens.css", "src/styles/imago-components.css"],
+  "words": ["diskette", "Gesso", "Lucide", "Tabler", "Streamline", "mermaid", "dagre", "elkjs", "katex", "cytoscape", "bilkent", "fcose", "dompurify", "fflate", "frontmatter", "composables", "kcard", "kcol", "inert"],
+  "flagWords": ["colour", "colours", "behaviour", "behaviours", "normalise", "normalised", "sanitise", "sanitised", "neighbour", "neighbouring", "centre", "favour", "honour", "organise", "recognise", "initialise", "serialise", "cancelled", "grey"]
+}
