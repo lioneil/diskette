@@ -12,6 +12,7 @@ import (
 
 	"github.com/lioneil/diskette/internal/api"
 	"github.com/lioneil/diskette/internal/fail"
+	"github.com/lioneil/diskette/internal/index"
 	"github.com/lioneil/diskette/internal/store"
 )
 
@@ -167,6 +168,29 @@ func (s *Service) docsOf(t api.Ticket) ([]api.DocFile, error) {
 	}
 	slices.SortFunc(out, func(a, b api.DocFile) int { return strings.Compare(filepath.Base(a.Path), filepath.Base(b.Path)) })
 	return out, nil
+}
+
+// DocKinds lists the kinds of the documents every ticket in the project has, the archived ones included, sorted.
+// Callers refresh first.
+func (s *Service) DocKinds() ([]string, error) {
+	tickets, err := s.List(index.Query{All: true})
+	if err != nil {
+		return nil, err
+	}
+	kinds := []string{}
+	for _, t := range tickets {
+		docs, err := s.docsOf(t)
+		if err != nil {
+			return nil, err
+		}
+		for _, d := range docs {
+			if !slices.Contains(kinds, d.Kind) {
+				kinds = append(kinds, d.Kind)
+			}
+		}
+	}
+	slices.Sort(kinds)
+	return kinds, nil
 }
 
 // Show returns a ticket with its links in both directions, its documents and its comments.

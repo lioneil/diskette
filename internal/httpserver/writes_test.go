@@ -308,3 +308,37 @@ func TestAWriteIsAnnouncedToOpenBoardsAtOnce(t *testing.T) {
 		}
 	}
 }
+
+func TestOnlyThisMachineWritesUntilWritesAreAllowed(t *testing.T) {
+	_, h := open(t, fstest.MapFS{})
+	h.AllowHosts("192.168.1.20")
+	canWrite := func(from string) any {
+		t.Helper()
+		meta, _ := decode(t, request(h, from, "GET", "/api/v1/meta", "").Body.Bytes()).(map[string]any)
+		return meta["can_write"]
+	}
+	w := request(h, lan, "POST", "/api/v1/tickets", `{"title":"From the phone"}`)
+	if w.Code != http.StatusForbidden || w.Body.String() != `{"error":{"code":"forbidden","message":"only the machine serving this board can change its tickets","hint":"restart diskette serve with --allow-writes"}}`+"\n" {
+		t.Errorf("another device: %d %s", w.Code, w.Body)
+	}
+	if got := canWrite(lan); got != false {
+		t.Errorf("can_write for another device: %v", got)
+	}
+	if w := request(h, lan, "GET", "/api/v1/tickets", ""); w.Code != http.StatusOK {
+		t.Errorf("a read from another device: %d %s", w.Code, w.Body)
+	}
+	if w := request(h, local, "POST", "/api/v1/tickets", `{"title":"From the laptop"}`); w.Code != http.StatusCreated {
+		t.Errorf("this machine: %d %s", w.Code, w.Body)
+	}
+	if got := canWrite(local); got != true {
+		t.Errorf("can_write for this machine: %v", got)
+	}
+
+	h.AllowWrites()
+	if w := request(h, lan, "POST", "/api/v1/tickets", `{"title":"From the phone"}`); w.Code != http.StatusCreated {
+		t.Errorf("another device, writes allowed: %d %s", w.Code, w.Body)
+	}
+	if got := canWrite(lan); got != true {
+		t.Errorf("can_write for another device, writes allowed: %v", got)
+	}
+}

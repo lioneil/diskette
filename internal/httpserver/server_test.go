@@ -31,10 +31,11 @@ func open(t *testing.T, assets fs.FS) (*domain.Service, *httpserver.Server) {
 	return svc, httpserver.New(svc, assets)
 }
 
-// get sends h a GET for target from the board's own origin, with header holding name and value pairs.
+// get sends h a GET for target from the board's own origin on this machine, with header holding name and value pairs.
 func get(h http.Handler, target string, header ...string) *httptest.ResponseRecorder {
 	r := httptest.NewRequest(http.MethodGet, target, nil)
 	r.Host = "127.0.0.1:7700"
+	r.RemoteAddr = "127.0.0.1:50123"
 	for i := 0; i+1 < len(header); i += 2 {
 		r.Header.Set(header[i], header[i+1])
 	}
@@ -107,7 +108,7 @@ func TestMetaDescribesTheProject(t *testing.T) {
 	columns := `[{"name":"backlog","resolved":false,"hidden":false},{"name":"todo","resolved":false,"hidden":false},{"name":"in-progress","resolved":false,"hidden":false},{"name":"review","resolved":false,"hidden":false},{"name":"done","resolved":true,"hidden":false},{"name":"archived","resolved":true,"hidden":true}]`
 	head := `{"name":"Shop","key":"ABC","dir":` + strconv.Quote(svc.Config().Dir) + `,"columns":`
 	w := get(h, "/api/v1/meta")
-	want := head + columns + `,"team":[{"handle":"ada","name":"Ada Lovelace"}],"me":null}` + "\n"
+	want := head + columns + `,"team":[{"handle":"ada","name":"Ada Lovelace"}],"me":null,"doc_kinds":[],"can_write":true}` + "\n"
 	if w.Code != http.StatusOK || w.Header().Get("Content-Type") != "application/json" || w.Body.String() != want {
 		t.Fatalf("no handle: %d %q\n%s", w.Code, w.Header().Get("Content-Type"), w.Body)
 	}
@@ -115,7 +116,7 @@ func TestMetaDescribesTheProject(t *testing.T) {
 		t.Fatal(err)
 	}
 	w = get(h, "/api/v1/meta")
-	want = head + columns + `,"team":[{"handle":"ada","name":"Ada Lovelace"}],"me":{"handle":"ada","name":"Ada Lovelace","source":"set"}}` + "\n"
+	want = head + columns + `,"team":[{"handle":"ada","name":"Ada Lovelace"}],"me":{"handle":"ada","name":"Ada Lovelace","source":"set"},"doc_kinds":[],"can_write":true}` + "\n"
 	if w.Body.String() != want {
 		t.Errorf("with a handle:\n%s", w.Body)
 	}
