@@ -293,7 +293,7 @@ The versioned API with every write, the write guard, `--column` on `new` and MCP
 - Consumes: `(*Service).checkColumn(value string) error` (`validate.go:40`, a `fail.Validation` `column "X" is not valid` with a "did you mean" hint), `(*config.Config).IsResolved(name string) bool`, `(*store.Doc).SetTime(key, value string)`, and in tests `setup(t *testing.T) *Service` (clock fixed at `2026-10-27T14:02:00+08:00`), `read(t *testing.T, s *Service, rel string) string`, `(*Service).Move(code, column string, pos *int) (api.Ticket, error)`, `(*Service).List(q index.Query) ([]api.Ticket, error)`.
 - Produces: `domain.NewTicket.Column string`; `(*Service).Create(in NewTicket) (api.Ticket, error)` writes into `in.Column`, or the first column when it is empty.
 
-- [ ] **Step 1: Write the failing test.** Append to `internal/domain/domain_test.go` (its imports already hold `slices`, `strings`, `fail` and `index`):
+- [x] **Step 1: Write the failing test.** Append to `internal/domain/domain_test.go` (its imports already hold `slices`, `strings`, `fail` and `index`):
 
 ```go
 func TestCreateInAColumnPutsTheTicketAtTheBottomOfItsLane(t *testing.T) {
@@ -339,8 +339,8 @@ func TestCreateInAColumnPutsTheTicketAtTheBottomOfItsLane(t *testing.T) {
 }
 ```
 
-- [ ] **Step 2: Run it, watch it fail.** `cd /storage/development/lioneil/diskette && go test ./internal/domain/ -run TestCreateInAColumn` fails to compile: `unknown field Column in struct literal of type NewTicket`.
-- [ ] **Step 3: Implement.** In `internal/domain/create.go`, replace the `NewTicket` type and the comment above `Create` with:
+- [x] **Step 2: Run it, watch it fail.** `cd /storage/development/lioneil/diskette && go test ./internal/domain/ -run TestCreateInAColumn` fails to compile: `unknown field Column in struct literal of type NewTicket`.
+- [x] **Step 3: Implement.** In `internal/domain/create.go`, replace the `NewTicket` type and the comment above `Create` with:
 
 ```go
 // NewTicket is a ticket to create. Body, when not blank, replaces the type's template. Column, when set, is the
@@ -373,8 +373,8 @@ Add `s.checkColumn(in.Column)` as the last argument of the `first(...)` call. Af
 
 and change `dir := filepath.Join(s.cfg.TicketsDir(), s.cfg.Workflow.Columns[0], code)` to `dir := filepath.Join(s.cfg.TicketsDir(), in.Column, code)`.
 
-- [ ] **Step 4: Run it, watch it pass.** `go test ./internal/domain/` → `ok`.
-- [ ] **Step 5: Commit.** `gofmt -l . && go vet ./...` print nothing; `git add internal/domain && git commit -m "feat(domain): create a ticket in any column"`.
+- [x] **Step 4: Run it, watch it pass.** `go test ./internal/domain/` → `ok`.
+- [x] **Step 5: Commit.** `gofmt -l . && go vet ./...` print nothing; `git add internal/domain && git commit -m "feat(domain): create a ticket in any column"`.
 
 ### Task 9: `new --column` and the MCP `column`
 
@@ -387,7 +387,7 @@ and change `dir := filepath.Join(s.cfg.TicketsDir(), s.cfg.Workflow.Columns[0], 
 - Consumes: `domain.NewTicket.Column string`; in MCP tests `connect(t *testing.T) (*domain.Service, *mcp.ClientSession)`, `call(t, cs, name string, args any) (any, bool)`, `errorCode(v any) string`.
 - Produces: `diskette new "Title" --column NAME`; the `ticket_create` tool's `column` argument.
 
-- [ ] **Step 1: Write the failing script.** Create `cmd/diskette/testdata/column.txtar`:
+- [x] **Step 1: Write the failing script.** Create `cmd/diskette/testdata/column.txtar`:
 
 ```
 # new --column starts a ticket in that column, at the bottom of its lane
@@ -429,8 +429,8 @@ func TestCreateStartsInTheColumnItNames(t *testing.T) {
 }
 ```
 
-- [ ] **Step 2: Run them, watch them fail.** `go test ./cmd/diskette/ -run TestScripts/column` fails at `diskette new 'Cache the config' --column todo` with `unknown flag: --column`; `go test ./internal/mcpserver/ -run TestCreateStartsInTheColumnItNames` fails with `create in todo: map[...column:backlog...]`.
-- [ ] **Step 3: Implement.** In `internal/cli/new.go`, change `Short` to `"Create a ticket in the first column, or the one --column names"` and after the `--label` flag add:
+- [x] **Step 2: Run them, watch them fail.** `go test ./cmd/diskette/ -run TestScripts/column` fails at `diskette new 'Cache the config' --column todo` with `unknown flag: --column`; `go test ./internal/mcpserver/ -run TestCreateStartsInTheColumnItNames` fails with `create in todo: map[...column:backlog...]`.
+- [x] **Step 3: Implement.** In `internal/cli/new.go`, change `Short` to `"Create a ticket in the first column, or the one --column names"` and after the `--label` flag add:
 
 ```go
 	f.StringVar(&in.Column, "column", "", "the column to start in, at the bottom of its lane (default the first)")
@@ -443,8 +443,8 @@ In `internal/mcpserver/tools.go`, add as the last field of `createInput`:
 ```
 
 and pass it in `ticketCreate`: `h.svc.Create(domain.NewTicket{Title: in.Title, Type: in.Type, Priority: in.Priority, Assignee: in.Assignee, Due: in.Due, Parent: in.Parent, Sprint: in.Sprint, Column: in.Column, Body: in.Body, Points: in.Points, Labels: in.Labels})`. In `internal/mcpserver/server.go:37`, change the tool's description to `"Create a ticket in the first column, or the one column names, with you as its reporter."`.
-- [ ] **Step 4: Run them, watch them pass.** `gofmt -w internal && go test ./cmd/diskette/ ./internal/mcpserver/ ./internal/cli/` → `ok` three times.
-- [ ] **Step 5: Commit.** `gofmt -l . && go vet ./...` print nothing; `git add internal cmd && git commit -m "feat: start a new ticket in a chosen column from the CLI and MCP"`.
+- [x] **Step 4: Run them, watch them pass.** `gofmt -w internal && go test ./cmd/diskette/ ./internal/mcpserver/ ./internal/cli/` → `ok` three times.
+- [x] **Step 5: Commit.** `gofmt -l . && go vet ./...` print nothing; `git add internal cmd && git commit -m "feat: start a new ticket in a chosen column from the CLI and MCP"`.
 
 ### Task 10: The reads move to `/api/v1`
 
@@ -457,7 +457,7 @@ and pass it in `ticketCreate`: `h.svc.Create(domain.NewTicket{Title: in.Title, T
 - Consumes: `get(h http.Handler, target string, header ...string) *httptest.ResponseRecorder` (`server_test.go:35`).
 - Produces: `GET /api/v1/meta`, `GET /api/v1/tickets`, `GET /api/v1/tickets/{code}`, `GET /api/v1/sprints`, `GET /api/v1/events`; every other path under `/api/` is the JSON 404 `{"error":{"code":"not_found","message":"no route <METHOD> <PATH>"}}`.
 
-- [ ] **Step 1: Write the failing test.** Replace `TestAnUnknownAPIPathIsNotFound` in `internal/httpserver/server_test.go` with:
+- [x] **Step 1: Write the failing test.** Replace `TestAnUnknownAPIPathIsNotFound` in `internal/httpserver/server_test.go` with:
 
 ```go
 func TestAnUnknownAPIPathIsNotFound(t *testing.T) {
@@ -472,8 +472,8 @@ func TestAnUnknownAPIPathIsNotFound(t *testing.T) {
 ```
 
 and point every other test at the new paths: `sed -i 's#"/api/\(meta\|tickets\|sprints\|events\)#"/api/v1/\1#g' internal/httpserver/*_test.go internal/cli/serve_test.go`. Then `grep -n '"/api/' internal/httpserver/*_test.go internal/cli/serve_test.go | grep -v '/api/v1/'` lists only the `/api/x`, `/api/tickets` and `/api/meta` of the test above.
-- [ ] **Step 2: Run them, watch them fail.** `go test ./internal/httpserver/ ./internal/cli/` → FAIL: `/api/tickets: 200 [...]` from the new test, and 404s from every test that now asks for `/api/v1/...`.
-- [ ] **Step 3: Implement.** In `internal/httpserver/server.go`, replace the five read routes with:
+- [x] **Step 2: Run them, watch them fail.** `go test ./internal/httpserver/ ./internal/cli/` → FAIL: `/api/tickets: 200 [...]` from the new test, and 404s from every test that now asks for `/api/v1/...`.
+- [x] **Step 3: Implement.** In `internal/httpserver/server.go`, replace the five read routes with:
 
 ```go
 	s.mux.HandleFunc("GET /api/v1/meta", s.meta)
@@ -499,14 +499,14 @@ export const getTicket = (code) => json(`/api/v1/tickets/${encodeURIComponent(co
 ```
 
 The Vite dev proxy's `'/api'` entry in `web/vite.config.js` already covers `/api/v1`.
-- [ ] **Step 4: Run them, watch them pass.** `go test ./internal/httpserver/ ./internal/cli/` → `ok` twice. Then the SPA's paths, the lint and the build:
+- [x] **Step 4: Run them, watch them pass.** `go test ./internal/httpserver/ ./internal/cli/` → `ok` twice. Then the SPA's paths, the lint and the build:
 
 ```sh
 cd /storage/development/lioneil/diskette
 grep -rnE "['\`]/api/" web/src | grep -v '/api/v1/'   # prints nothing; before this step it listed meta.js, events.js and two lines of tickets.js
 npm --prefix web run lint && npm --prefix web run build   # exits 0; the build ends with: initial JavaScript: 66 KB gzipped (budget 150 KB)
 ```
-- [ ] **Step 5: Commit.** `gofmt -l . && go vet ./...` print nothing; `git add internal web/src/api && git commit -m "feat(api)!: serve the JSON API under /api/v1"`.
+- [x] **Step 5: Commit.** `gofmt -l . && go vet ./...` print nothing; `git add internal web/src/api && git commit -m "feat(api)!: serve the JSON API under /api/v1"`.
 
 ### Task 11: Strict bodies, the write helper, create and edit
 
@@ -518,7 +518,7 @@ npm --prefix web run lint && npm --prefix web run build   # exits 0; the build e
 - Consumes: `(*Server).refresh() error`, `s.mu sync.Mutex`, `writeJSON(w, status int, v any)`, `writeError(w, err error)`, `status(f *fail.Error) int` (`server.go:126-154`); `(*domain.Service).Create(in domain.NewTicket) (api.Ticket, error)`, `(*domain.Service).Update(code string, e domain.Edit) (api.Ticket, error)` (its conflict is `fail.Conflict` `<CODE> changed since it was read` with hint `its current hash is <H>`), `(*domain.Service).Get(code string) (api.Ticket, error)`, `store.HashBytes(data []byte) string`; in tests `open(t, assets fs.FS) (*domain.Service, *httpserver.Server)` (a project with key ABC and `ada` on the team) and `decode(t, data []byte) any`.
 - Produces: `api.Error{Code, Message, Hint, Hash, Content string}` (`hash` and `content` with `omitempty`); `decodeBody(w, r, v any) bool`; `(*Server).write(w, code string, fn func() (int, any, error))`; `(*Server).ticketFile(code string) []byte`; `POST /api/v1/tickets` (201, `Ticket`); `PATCH /api/v1/tickets/{code}` (200, `Ticket`; 428 without `expected_hash`; 409 with `hash` and `content`). In tests: `local = "127.0.0.1"`, `lan = "192.168.1.30"`, `request(h http.Handler, from, method, target, body string) *httptest.ResponseRecorder`.
 
-- [ ] **Step 1: Write the failing tests.** Create `internal/httpserver/writes_test.go`:
+- [x] **Step 1: Write the failing tests.** Create `internal/httpserver/writes_test.go`:
 
 ```go
 package httpserver_test
@@ -635,8 +635,8 @@ func TestBadWritesAreRefusedWithTheirStatus(t *testing.T) {
 }
 ```
 
-- [ ] **Step 2: Run them, watch them fail.** `go test ./internal/httpserver/ -run 'TestAStaleEdit|TestBadWrites'` → FAIL: `stale: 404 {"error":{"code":"not_found","message":"no route PATCH /api/v1/tickets/ABC-0001"}}` and a 404 for each POST.
-- [ ] **Step 3: The conflict fields.** In `internal/api/api.go`, replace `type Error struct {...}` with:
+- [x] **Step 2: Run them, watch them fail.** `go test ./internal/httpserver/ -run 'TestAStaleEdit|TestBadWrites'` → FAIL: `stale: 404 {"error":{"code":"not_found","message":"no route PATCH /api/v1/tickets/ABC-0001"}}` and a 404 for each POST.
+- [x] **Step 3: The conflict fields.** In `internal/api/api.go`, replace `type Error struct {...}` with:
 
 ```go
 // Error is an error a user can act on. Hash and Content are set on a conflict over a ticket's file in the HTTP API:
@@ -650,7 +650,7 @@ type Error struct {
 }
 ```
 
-- [ ] **Step 4: The helper and the two routes.** Create `internal/httpserver/writes.go`:
+- [x] **Step 4: The helper and the two routes.** Create `internal/httpserver/writes.go`:
 
 ```go
 package httpserver
@@ -803,8 +803,8 @@ func (s *Server) edit(w http.ResponseWriter, r *http.Request) {
 ```
 
 The local variable is `done`, since `status` is the function that maps a `fail` kind. In `internal/httpserver/server.go`, after `s.mux.HandleFunc("GET /api/v1/tickets", s.tickets)` add `s.mux.HandleFunc("POST /api/v1/tickets", s.create)`, and after the `GET /api/v1/tickets/{code}` route add `s.mux.HandleFunc("PATCH /api/v1/tickets/{code}", s.edit)`.
-- [ ] **Step 5: Run them, watch them pass.** `go test ./internal/httpserver/` → `ok`.
-- [ ] **Step 6: Commit.** `gofmt -l . && go vet ./...` print nothing; `git add internal && git commit -m "feat(api): create and edit tickets, with a 409 that returns the current file"`.
+- [x] **Step 5: Run them, watch them pass.** `go test ./internal/httpserver/` → `ok`.
+- [x] **Step 6: Commit.** `gofmt -l . && go vet ./...` print nothing; `git add internal && git commit -m "feat(api): create and edit tickets, with a 409 that returns the current file"`.
 
 ### Task 12: Move, links, documents, archive and delete, the same as the CLI
 
@@ -816,7 +816,7 @@ The local variable is `done`, since `status` is the function that maps a `fail` 
 - Consumes: `(*Server).write(w, code string, fn func() (int, any, error))`, `decodeBody(w, r, v any) bool`, `request(h, from, method, target, body string)`, `local`; `(*domain.Service).Move(code, column string, pos *int) (api.Ticket, error)`, `Link(code, kind, target string) (api.Ticket, error)`, `Unlink(code, kind, target string) (api.Ticket, error)`, `Doc(code, kind string) (api.DocFile, bool, error)`, `Archive(code string) (api.Ticket, error)`, `Remove(code string) error`; `cli.Execute(args []string, stdin io.Reader, stdout, stderr io.Writer) int`; `config.Init(dir, key, name string) (*config.Config, error)`, `config.Load(dir string) (*config.Config, error)`, `config.TeamFile`; `(*domain.Service).SetMe(handle string) (api.Me, error)`; `httpserver.PingInterval *time.Duration`.
 - Produces: `POST /api/v1/tickets/{code}/move` (200, `Ticket`), `POST /api/v1/tickets/{code}/links` (200, `Ticket`), `DELETE /api/v1/tickets/{code}/links` (200, `Ticket`), `POST /api/v1/tickets/{code}/docs` (201 or 200, `DocFile`), `DELETE /api/v1/tickets/{code}` (200, archived `Ticket`) and `DELETE /api/v1/tickets/{code}?hard=1` (204).
 
-- [ ] **Step 1: Write the failing tests.** In `internal/httpserver/writes_test.go`, replace the import block with:
+- [x] **Step 1: Write the failing tests.** In `internal/httpserver/writes_test.go`, replace the import block with:
 
 ```go
 import (
@@ -1038,8 +1038,8 @@ func TestAWriteIsAnnouncedToOpenBoardsAtOnce(t *testing.T) {
 ```
 
 `json` stays used by `TestAStaleEditGetsTheCurrentFile`. An `httptest.Server` client connects from 127.0.0.1, so its POST is a loopback write.
-- [ ] **Step 2: Run them, watch them fail.** `go test ./internal/httpserver/ -run 'TestWritesChange|TestAMoveNeeds|TestAWriteIsAnnounced'` → FAIL: `POST /api/v1/tickets/ABC-0002/move: 404 ... no route POST /api/v1/tickets/ABC-0002/move`, and the move cases answer 404 `no route`. `TestAWriteIsAnnouncedToOpenBoardsAtOnce` already passes, since the `create` route refreshes after its write; it stays as the guard on that behaviour.
-- [ ] **Step 3: Implement.** Append to `internal/httpserver/writes.go`:
+- [x] **Step 2: Run them, watch them fail.** `go test ./internal/httpserver/ -run 'TestWritesChange|TestAMoveNeeds|TestAWriteIsAnnounced'` → FAIL: `POST /api/v1/tickets/ABC-0002/move: 404 ... no route POST /api/v1/tickets/ABC-0002/move`, and the move cases answer 404 `no route`. `TestAWriteIsAnnouncedToOpenBoardsAtOnce` already passes, since the `create` route refreshes after its write; it stays as the guard on that behaviour.
+- [x] **Step 3: Implement.** Append to `internal/httpserver/writes.go`:
 
 ```go
 type moveRequest struct {
@@ -1144,8 +1144,8 @@ In `internal/httpserver/server.go`, the routes in `New` become:
 	s.mux.HandleFunc("/api/", s.noRoute)
 ```
 
-- [ ] **Step 4: Run them, watch them pass.** `go test ./internal/httpserver/` → `ok`.
-- [ ] **Step 5: Commit.** `gofmt -l . && go vet ./...` print nothing; `git add internal && git commit -m "feat(api): move, link, unlink, add documents, archive and delete tickets"`.
+- [x] **Step 4: Run them, watch them pass.** `go test ./internal/httpserver/` → `ok`.
+- [x] **Step 5: Commit.** `gofmt -l . && go vet ./...` print nothing; `git add internal && git commit -m "feat(api): move, link, unlink, add documents, archive and delete tickets"`.
 
 ### Task 13: The write guard, `can_write` and `doc_kinds`
 
@@ -1157,7 +1157,7 @@ In `internal/httpserver/server.go`, the routes in `New` become:
 - Consumes: `bare(host string) string` (`server.go:93`, strips a port and brackets), `forbidden`'s envelope shape, `(*Service).docsOf(t api.Ticket) ([]api.DocFile, error)` (`docs.go:141`), `(*Service).List(q index.Query) ([]api.Ticket, error)`, `request`, `local`, `lan`, `(*Server).AllowHosts(hosts ...string)`.
 - Produces: `(*Server).AllowWrites()`; `writing(r *http.Request) bool`; `(*Server).canWrite(r *http.Request) bool`; `(*domain.Service).DocKinds() ([]string, error)` (never nil); `api.Meta.DocKinds []string` (`doc_kinds`) and `api.Meta.CanWrite bool` (`can_write`); a refused write is 403 `{"error":{"code":"forbidden","message":"only the machine serving this board can change its tickets","hint":"restart diskette serve with --allow-writes"}}`.
 
-- [ ] **Step 1: Write the failing tests.** In `internal/httpserver/server_test.go`, make `get` send from this machine: after `r.Host = "127.0.0.1:7700"` add `r.RemoteAddr = "127.0.0.1:50123"`, and change its comment to `// get sends h a GET for target from the board's own origin on this machine, with header holding name and value pairs.` In `TestMetaDescribesTheProject`, the first `want` ends with `,"me":null,"doc_kinds":[],"can_write":true}` + "\n" and the second with `,"me":{"handle":"ada","name":"Ada Lovelace","source":"set"},"doc_kinds":[],"can_write":true}` + "\n". Append to `internal/httpserver/writes_test.go`:
+- [x] **Step 1: Write the failing tests.** In `internal/httpserver/server_test.go`, make `get` send from this machine: after `r.Host = "127.0.0.1:7700"` add `r.RemoteAddr = "127.0.0.1:50123"`, and change its comment to `// get sends h a GET for target from the board's own origin on this machine, with header holding name and value pairs.` In `TestMetaDescribesTheProject`, the first `want` ends with `,"me":null,"doc_kinds":[],"can_write":true}` + "\n" and the second with `,"me":{"handle":"ada","name":"Ada Lovelace","source":"set"},"doc_kinds":[],"can_write":true}` + "\n". Append to `internal/httpserver/writes_test.go`:
 
 ```go
 func TestOnlyThisMachineWritesUntilWritesAreAllowed(t *testing.T) {
@@ -1220,8 +1220,8 @@ func TestDocKindsListsTheKindsOfEveryTicketsDocuments(t *testing.T) {
 }
 ```
 
-- [ ] **Step 2: Run them, watch them fail.** `go test ./internal/httpserver/ ./internal/domain/` fails to compile: `h.AllowWrites undefined` and `s.DocKinds undefined`.
-- [ ] **Step 3: `DocKinds`.** In `internal/domain/docs.go`, add `"github.com/lioneil/diskette/internal/index"` to the imports and, above `Show`:
+- [x] **Step 2: Run them, watch them fail.** `go test ./internal/httpserver/ ./internal/domain/` fails to compile: `h.AllowWrites undefined` and `s.DocKinds undefined`.
+- [x] **Step 3: `DocKinds`.** In `internal/domain/docs.go`, add `"github.com/lioneil/diskette/internal/index"` to the imports and, above `Show`:
 
 ```go
 // DocKinds lists the kinds of the documents every ticket in the project has, the archived ones included, sorted.
@@ -1248,7 +1248,7 @@ func (s *Service) DocKinds() ([]string, error) {
 }
 ```
 
-- [ ] **Step 4: `Meta`.** In `internal/api/api.go`, replace the `Meta` comment and type with:
+- [x] **Step 4: `Meta`.** In `internal/api/api.go`, replace the `Meta` comment and type with:
 
 ```go
 // Meta describes the project to the web board. Dir is the project folder's absolute path, which the board
@@ -1277,7 +1277,7 @@ In `internal/httpserver/api.go`, the comment on `meta` becomes `// meta describe
 		m.DocKinds = kinds
 ```
 
-- [ ] **Step 5: The guard.** In `internal/httpserver/server.go`, add to `Server` after `hosts`:
+- [x] **Step 5: The guard.** In `internal/httpserver/server.go`, add to `Server` after `hosts`:
 
 ```go
 	// writes lets a client on another address change tickets, set once by AllowWrites before serving.
@@ -1320,8 +1320,8 @@ func (s *Server) canWrite(r *http.Request) bool {
 }
 ```
 
-- [ ] **Step 6: Run them, watch them pass.** `go test ./internal/httpserver/ ./internal/domain/ ./internal/cli/` → `ok` three times.
-- [ ] **Step 7: Commit.** `gofmt -l . && go vet ./...` print nothing; `git add internal && git commit -m "feat(api): take writes from this machine only and report can_write and doc_kinds"`.
+- [x] **Step 6: Run them, watch them pass.** `go test ./internal/httpserver/ ./internal/domain/ ./internal/cli/` → `ok` three times.
+- [x] **Step 7: Commit.** `gofmt -l . && go vet ./...` print nothing; `git add internal && git commit -m "feat(api): take writes from this machine only and report can_write and doc_kinds"`.
 
 ### Task 14: `serve --allow-writes` and its warning
 
@@ -1333,7 +1333,7 @@ func (s *Server) canWrite(r *http.Request) bool {
 - Consumes: `(*httpserver.Server).AllowWrites()`, `(*domain.Service).Me() (api.Me, error)`, `openWarning`, `terminal(w io.Writer) (bool, ...)`; in tests `run(t, args ...string) (int, string, string)` and `serveHost(t, host string, args ...string) (line string, stderr *bytes.Buffer)`.
 - Produces: `diskette serve --allow-writes`; `editWarning(s *domain.Service) string`; `announce(stdout, stderr io.Writer, name, url string, open bool, edits string)`.
 
-- [ ] **Step 1: Write the failing test.** Append to `internal/cli/serve_test.go`:
+- [x] **Step 1: Write the failing test.** Append to `internal/cli/serve_test.go`:
 
 ```go
 func TestServeAllowWritesWarnsThatDevicesCanEdit(t *testing.T) {
@@ -1363,8 +1363,8 @@ func TestServeAllowWritesWarnsThatDevicesCanEdit(t *testing.T) {
 }
 ```
 
-- [ ] **Step 2: Run it, watch it fail.** `go test ./internal/cli/ -run TestServeAllowWrites` → FAIL: `printed "" EOF, stderr "error: unknown flag: --allow-writes ..."`.
-- [ ] **Step 3: Implement.** In `internal/cli/serve.go`: `var network, browse, allowWrites bool`; in `Long`, after `--http is short for --host 0.0.0.0.` insert ` Only this machine can change tickets unless --http is given, or --host with --allow-writes, and then other devices change them as this clone's handle.`; `Args: args(0, "serve [--host H [--allow-writes] | --http] [--port N] [--open]")`. After `open := !bound.IP.IsLoopback()` add:
+- [x] **Step 2: Run it, watch it fail.** `go test ./internal/cli/ -run TestServeAllowWrites` → FAIL: `printed "" EOF, stderr "error: unknown flag: --allow-writes ..."`.
+- [x] **Step 3: Implement.** In `internal/cli/serve.go`: `var network, browse, allowWrites bool`; in `Long`, after `--http is short for --host 0.0.0.0.` insert ` Only this machine can change tickets unless --http is given, or --host with --allow-writes, and then other devices change them as this clone's handle.`; `Args: args(0, "serve [--host H [--allow-writes] | --http] [--port N] [--open]")`. After `open := !bound.IP.IsLoopback()` add:
 
 ```go
 				edits := ""
@@ -1419,15 +1419,15 @@ func announce(stdout, stderr io.Writer, name, url string, open bool, edits strin
 }
 ```
 
-- [ ] **Step 4: Run it, watch it pass.** `go test ./internal/cli/` → `ok`.
-- [ ] **Step 5: The whole suite.** `cd /storage/development/lioneil/diskette && test -z "$(gofmt -l .)" && go vet ./... && go test -count=1 ./...` → every package `ok`.
-- [ ] **Step 6: Commit.** `git add internal && git commit -m "feat(cli): let other devices write with serve --allow-writes"`.
+- [x] **Step 4: Run it, watch it pass.** `go test ./internal/cli/` → `ok`.
+- [x] **Step 5: The whole suite.** `cd /storage/development/lioneil/diskette && test -z "$(gofmt -l .)" && go vet ./... && go test -count=1 ./...` → every package `ok`.
+- [x] **Step 6: Commit.** `git add internal && git commit -m "feat(cli): let other devices write with serve --allow-writes"`.
 
 ### Testing
 
-- [ ] **Unit** · `internal/domain/domain_test.go`: `TestCreateInAColumnPutsTheTicketAtTheBottomOfItsLane`, `TestDocKindsListsTheKindsOfEveryTicketsDocuments`.
-- [ ] **Feature** · `internal/httpserver/writes_test.go`: `TestAStaleEditGetsTheCurrentFile`, `TestBadWritesAreRefusedWithTheirStatus`, `TestWritesChangeTheFilesAsTheCLIDoes`, `TestAMoveNeedsATicketAndAColumn`, `TestAWriteIsAnnouncedToOpenBoardsAtOnce`, `TestOnlyThisMachineWritesUntilWritesAreAllowed`. `internal/httpserver/server_test.go`: `TestAnUnknownAPIPathIsNotFound`, `TestMetaDescribesTheProject`. `internal/cli/serve_test.go`: `TestServeAllowWritesWarnsThatDevicesCanEdit`. `internal/mcpserver/server_test.go`: `TestCreateStartsInTheColumnItNames`. `cmd/diskette/testdata/column.txtar`.
-- [ ] **Verification** · Spec VP-1, and the API halves of VP-3 (`curl -X PATCH` without `expected_hash` returns 428; a stale save returns 409 with the current content) and VP-5. Tick only after Verified when holds (use the verification skill). VP-2 to VP-4 and VP-6 need the editing board and are verified in Phase 3.
+- [x] **Unit** · `internal/domain/domain_test.go`: `TestCreateInAColumnPutsTheTicketAtTheBottomOfItsLane`, `TestDocKindsListsTheKindsOfEveryTicketsDocuments`.
+- [x] **Feature** · `internal/httpserver/writes_test.go`: `TestAStaleEditGetsTheCurrentFile`, `TestBadWritesAreRefusedWithTheirStatus`, `TestWritesChangeTheFilesAsTheCLIDoes`, `TestAMoveNeedsATicketAndAColumn`, `TestAWriteIsAnnouncedToOpenBoardsAtOnce`, `TestOnlyThisMachineWritesUntilWritesAreAllowed`. `internal/httpserver/server_test.go`: `TestAnUnknownAPIPathIsNotFound`, `TestMetaDescribesTheProject`. `internal/cli/serve_test.go`: `TestServeAllowWritesWarnsThatDevicesCanEdit`. `internal/mcpserver/server_test.go`: `TestCreateStartsInTheColumnItNames`. `cmd/diskette/testdata/column.txtar`.
+- [x] **Verification** · Spec VP-1, and the API halves of VP-3 (`curl -X PATCH` without `expected_hash` returns 428; a stale save returns 409 with the current content) and VP-5. Tick only after Verified when holds (use the verification skill). VP-2 to VP-4 and VP-6 need the editing board and are verified in Phase 3.
 
 ##### Manual *(covers VP-1, VP-3 API, VP-5)*
 
@@ -1440,7 +1440,7 @@ Run every step in one shell: the steps share `SCR`, `D`, `LAN` and `PID`.
 5. The meta: `curl -s http://127.0.0.1:7701/api/v1/meta | jq -c '{can_write, doc_kinds, me: .me.handle}'`. Expect `{"can_write":true,"doc_kinds":[],"me":"ada"}`.
 6. The board uses only `/api/v1`: open http://localhost:7701/board in Chrome with DevTools' Network panel filtered on `api`, reload, and open ticket ABC-0001. Expect every request to start with `/api/v1/` (`meta`, `tickets`, `tickets/ABC-0001`, `events`) and none to `/api/meta` or `/api/tickets`.
 7. A create in a lane: `curl -s -X POST -H 'Content-Type: application/json' -d '{"title":"Write the docs","type":"task","column":"review"}' http://127.0.0.1:7701/api/v1/tickets | jq -c '{code, column, reporter}'`. Expect `{"code":"ABC-0003","column":"review","reporter":"ada"}`.
-8. A stale save: `H=$(curl -s http://127.0.0.1:7701/api/v1/tickets/ABC-0001 | jq -r .hash); $D edit ABC-0001 --priority High > /dev/null; curl -s -X PATCH -H 'Content-Type: application/json' -d '{"title":"Cache it once","expected_hash":"'$H'"}' http://127.0.0.1:7701/api/v1/tickets/ABC-0001 > $SCR/409.json; jq -r .error.code $SCR/409.json; [ "$(jq -r .error.hash $SCR/409.json)" = "$($D show ABC-0001 --json | jq -r .hash)" ] && echo same hash; jq -r .error.content $SCR/409.json | diff - docs/dev/todo/ABC-0001/ABC-0001-ticket-cache-the-config.md && echo same content`. Expect `conflict`, `same hash` and `same content`.
+8. A stale save: `H=$(curl -s http://127.0.0.1:7701/api/v1/tickets/ABC-0001 | jq -r .hash); $D edit ABC-0001 --priority High > /dev/null; curl -s -X PATCH -H 'Content-Type: application/json' -d '{"title":"Cache it once","expected_hash":"'$H'"}' http://127.0.0.1:7701/api/v1/tickets/ABC-0001 > $SCR/409.json; jq -r .error.code $SCR/409.json; [ "$(jq -r .error.hash $SCR/409.json)" = "$($D show ABC-0001 --json | jq -r .hash)" ] && echo same hash; jq -j .error.content $SCR/409.json | cmp - docs/dev/todo/ABC-0001/ABC-0001-ticket-cache-the-config.md && echo same content`. Expect `conflict`, `same hash` and `same content`.
 9. A save without a hash: `curl -s -X PATCH -H 'Content-Type: application/json' -d '{"title":"Cache it once"}' -w ' %{http_code}\n' http://127.0.0.1:7701/api/v1/tickets/ABC-0001`. Expect `{"error":{"code":"validation","message":"an edit needs expected_hash","hint":"send the hash the edit started from"}}` then ` 428`.
 10. Stop it: `kill $PID; wait $PID`.
 11. The LAN address: `LAN=$(ip route get 192.0.2.1 | awk '{for (i = 1; i < NF; i++) if ($i == "src") print $(i + 1)}'); echo $LAN`. Expect this machine's LAN address (`192.168.1.63` when this plan was written).
