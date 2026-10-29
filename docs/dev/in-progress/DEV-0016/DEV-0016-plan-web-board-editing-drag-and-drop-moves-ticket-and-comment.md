@@ -41,12 +41,12 @@
 - Modify: `internal/mcpserver/tools.go:57-68, 116-120`, `internal/mcpserver/server.go:37`: `column` on `ticket_create`. Test: `internal/mcpserver/server_test.go`.
 - Create: `cmd/diskette/testdata/column.txtar`: `diskette new --column` end to end.
 - Modify: `web/src/api/client.js`, `web/src/api/meta.js`, `web/src/api/events.js`, `web/src/api/tickets.js`: `/api/v1` paths, `send`, the write calls. Create: `web/src/api/sprints.js`.
-- Create: `web/src/composables/useDropPosition.js`, `useEditorKit.js` (Vitest), `useTicketWrites.js` (the optimistic store), `useSprints.js`, `useConfirm.js`, `useAnnounce.js`, `useTicketFields.js`, `useEditSession.js`, `useTitleEdit.js`, `useBodyEditor.js`, `useLaneSortable.js`, `useCardMoves.js`, `useNewTicket.js`, `useAddLink.js`, `useAddDocument.js`, `useTicketActions.js`.
-- Modify: `web/src/composables/useLiveUpdates.js` (`lastEvent`), `useMeta.js` (`canWrite`), `useFocusTrap.js` and `useDropMenu.js` (a menu inside a trapped panel), `useBoardLoad.js` (preload the editor), `useTicketPanel.js` (the store for the open ticket).
+- Create: `web/src/composables/useDropPosition.js`, `useHints.js`, `useEditorKit.js` (Vitest), `useTicketWrites.js` (the optimistic store), `useSprints.js`, `useConfirm.js`, `useAnnounce.js`, `useTicketFields.js`, `useEditSession.js`, `useTitleEdit.js`, `useBodyEditor.js`, `useLaneSortable.js`, `useCardMoves.js`, `useNewTicket.js`, `useAddLink.js`, `useAddDocument.js`, `useTicketActions.js`.
+- Modify: `web/src/composables/useMarkdown.js` (hints in the rendered view), `web/src/styles/app.css` (the `.dk-hint` rule), `web/src/composables/useLiveUpdates.js` (`lastEvent`), `useMeta.js` (`canWrite`), `useFocusTrap.js` and `useDropMenu.js` (a menu inside a trapped panel), `useBoardLoad.js` (preload the editor), `useTicketPanel.js` (the store for the open ticket).
 - Create: `web/src/components/controls/TextField.vue`, `TextArea.vue`, `ConfirmDialog.vue`; `web/src/components/shells/LiveRegion.vue`; `web/src/components/ticket/TicketTitle.vue`, `BodyEditor.vue`, `ConflictNotice.vue`, `TicketMenu.vue`, `AddDocumentModal.vue`; `web/src/components/board/NewTicketModal.vue`; the Lucide icons the approved mockup uses.
 - Modify: `web/src/components/ticket/ItemDetail.vue`, `TicketMeta.vue`, `TicketLinks.vue`; `web/src/components/board/KanbanBoard.vue`, `KanbanColumn.vue`, `KanbanCard.vue`; `web/src/App.vue`.
 - Modify: `web/package.json`, `web/package-lock.json`, `web/vite.config.js`, `web/.prettierignore`, `web/cspell.json`, `.github/workflows/ci.yml`.
-- Create: `web/tests/useDropPosition.test.js`, `web/tests/useEditorKit.test.js`, `web/tests/fixtures/plain.md`, `table.md`, `tasks.md`.
+- Create: `web/tests/useDropPosition.test.js`, `web/tests/useHints.test.js`, `web/tests/useEditorKit.test.js`, `web/tests/fixtures/plain.md`, `table.md`, `tasks.md`, `template-feature.md`, `template-bug.md`, `template-task.md`.
 - Create: `docs/dev/in-progress/DEV-0016/progress/mockup/` (copied from `docs/dev/done/DEV-0004/progress/mockup/`) with `styles/editing.css` and `editor.js` added.
 
 Reuse and confidence:
@@ -61,12 +61,13 @@ Reuse and confidence:
 - Pure logic lives in composables because the style guide bans `lib/` and makes pure logic shared by two composables a composable of its own (`coding.wiki/Composables.md`, "Pure logic is a private function in the composable's file"). `useDropPosition` is shared by drag and drop and the keyboard moves; `useEditorKit` is the one file that imports TipTap, so a dynamic `import()` of it is TipTap's whole chunk. Rejected: `web/src/lib/`, which `local/folder-structure` reports.
 - The optimistic store mirrors the module-level refs of `useBoard` (`web/src/composables/useBoard.js:20-35`) and changes `tickets` in place, so the board, the palette and the drawer all see one copy. Rejected: Pinia, a dependency for one array.
 - Field menus reuse `DropMenu.vue` and `useDropMenu.js`, which already lead a row with an avatar that the tick replaces. Modals reuse `Modal.vue` and `useOverlay.js`. Search in Add link reuses `useTicketSearch.js`. Copying reuses `useCopy().copy`.
-- TipTap round trips Markdown through `@tiptap/markdown` (`contentType: 'markdown'`, `editor.getMarkdown()`), checked on 2026-10-30 under Vitest 5.0.4 and happy-dom 21.0.1: a plain body and a task list come back unchanged, the feature template's `<!-- -->` hints are dropped and an unpadded table is padded, so those two open on the Markdown tab. The build puts the editor in `useEditorKit-<hash>.js` (154 KB gzipped) and leaves the initial JavaScript at 66 KB.
+- TipTap round trips Markdown through `@tiptap/markdown` (`contentType: 'markdown'`, `editor.getMarkdown()`), checked on 2026-10-30 under Vitest 5.0.4 and happy-dom 21.0.1. On its own it drops `<!-- -->` comments, escapes a template's `<placeholders>` to `&lt;...&gt;`, takes `<link or reference>` for a `<link>` element and escapes the `[ ]` of a numbered criterion to `\[ \]`. A `hint` inline atom with its own marked tokenizer (inline for any comment or placeholder, block for a comment alone on its line) keeps each of these exactly, so the feature, bug and task templates, a plain body and a task list all come back byte for byte after trailing whitespace is trimmed; an unpadded table is padded and opens on the Markdown tab. The block tokenizer gives an explicit `start` because the one `@tiptap/markdown` builds when `start` is missing creates a second marked lexer, which empties every other paragraph. Rejected: a block node, which a list item cannot hold first, and the bug template puts its hints in list items. The build puts the editor in `useEditorKit-<hash>.js` (154 KB gzipped) and leaves the initial JavaScript at 66 KB.
+- The rendered view shows the same hints through marked extensions in `useHints.js` that turn each comment and placeholder into `<span class="dk-hint">` holding its words as escaped text, before DOMPurify runs as today; DOMPurify's defaults already allow `span` and `class`, so its configuration is unchanged. The extensions live on a `new Marked(...)` instance in `useMarkdown.js`, apart from the copy of marked inside `@tiptap/markdown`. Rejected: a regular expression over the text before marked, which would also rewrite comments inside code.
 
 Decisions taken while planning, for the user to see:
 
 - **`doc_kinds` on `Meta`.** The Add document modal lists "the document kinds other tickets in the project use", and no route in the spec returns them. `GET /api/v1/meta` gains `doc_kinds`, a sorted array, read when the board loads and on reconnect.
-- **Task lists open visually.** VP-4 expects a task-list body to open on the Markdown tab; TipTap 3.32.0 reproduces `- [ ]` and `- [x]` lists exactly, so such a body opens on the visual tab and the check still leaves `git status` clean. The Vitest case asserts what TipTap does.
+- **Template guidance is kept and shown.** At the user's request, the editor and the drawer show a template's `<!-- -->` comments as greyed hints and the editor saves them back unchanged, so a template body opens on the visual tab. The same atom also keeps the templates' `<placeholders>` (shown greyed, without the brackets) and the `[ ]` of the feature template's numbered criteria, since without them the feature and bug templates still could not round trip. Only a body TipTap reshapes, such as an unpadded table, opens on the Markdown tab.
 - **The no-handle warning.** When other devices can write and this clone has no handle, the second warning reads `devices on your network can edit tickets, and the tickets they create have no reporter`.
 - **A cross-lane drop under another sort** goes to the bottom of the target lane, since the lane on screen is not in manual order.
 - **Points cannot be cleared**, because `domain.Edit` has no way to remove the field (`update.go:83-85`); an empty Points field restores the old value.
@@ -92,18 +93,56 @@ Every task in this phase works in `/storage/development/lioneil/diskette/docs/de
 - [ ] **Step 3: The TipTap loader.** Create `editor.js`. esm.sh serves each package with its dependencies as shared absolute paths, so `@tiptap/pm` is loaded once:
 
 ```js
-// The description editor for the mockup: TipTap 3.32.0 from esm.sh, reading and writing Markdown.
-import { Editor } from 'https://esm.sh/@tiptap/core@3.32.0';
+// The description editor for the mockup: TipTap 3.32.0 from esm.sh, reading and writing Markdown, with a template's
+// comments, placeholders and written checkboxes kept as greyed hints that save back exactly as written.
+import { Editor, Extension, Node } from 'https://esm.sh/@tiptap/core@3.32.0';
 import StarterKit from 'https://esm.sh/@tiptap/starter-kit@3.32.0';
 import { TableKit } from 'https://esm.sh/@tiptap/extension-table@3.32.0';
 import { TaskItem, TaskList } from 'https://esm.sh/@tiptap/extension-list@3.32.0';
 import { Markdown } from 'https://esm.sh/@tiptap/markdown@3.32.0';
+
+const COMMENT = '<!--[\\s\\S]*?-->';
+const PLACEHOLDER = '<(?![a-z][a-z0-9+.-]*:)(?!(?:b|i|u|s|em|strong|code|kbd|sub|sup|mark|small|del|ins|span|br)>)[a-z][^<>=@\\n]*>';
+const KEPT = new RegExp(`^(?:${COMMENT}|${PLACEHOLDER})|^\\[[ xX]\\](?= )`, 'i');
+const LINE = new RegExp(`^ {0,3}(${COMMENT})[ \\t]*(?:\\n+|$)`);
+const NEXT_LINE = new RegExp(`\\n {0,3}${COMMENT}[ \\t]*(?:\\n|$)`);
+const shown = (raw) => (raw.startsWith('[') ? raw : (raw.startsWith('<!--') ? raw.slice(4, -3) : raw.slice(1, -1)).trim());
+
+const Hint = Node.create({
+  name: 'hint',
+  group: 'inline',
+  inline: true,
+  atom: true,
+  addAttributes: () => ({ raw: { default: '<!-- -->' } }),
+  renderHTML: ({ node }) => ['span', { class: 'dk-hint', 'data-raw': node.attrs.raw }, shown(node.attrs.raw)],
+  markdownTokenizer: {
+    name: 'hint',
+    level: 'inline',
+    start: (src) => src.indexOf('<'),
+    tokenize: (src) => (KEPT.test(src) ? { type: 'hint', raw: KEPT.exec(src)[0] } : undefined),
+  },
+  parseMarkdown: (token) => ({ type: 'hint', attrs: { raw: token.raw } }),
+  renderMarkdown: (node) => node.attrs.raw,
+});
+
+const HintLine = Extension.create({
+  name: 'hintLine',
+  markdownTokenizer: {
+    name: 'hintLine',
+    level: 'block',
+    start: (src) => (NEXT_LINE.test(src) ? src.search(NEXT_LINE) + 1 : -1),
+    tokenize: (src) => (LINE.test(src) ? { type: 'hintLine', raw: LINE.exec(src)[0], text: LINE.exec(src)[1] } : undefined),
+  },
+  parseMarkdown: (token) => ({ type: 'paragraph', content: [{ type: 'hint', attrs: { raw: token.text } }] }),
+});
 
 const extensions = () => [
   StarterKit.configure({ link: { openOnClick: false } }),
   TableKit,
   TaskList,
   TaskItem.configure({ nested: true }),
+  Hint,
+  HintLine,
   Markdown,
 ];
 const trimEnd = (text) => text.replace(/\s+$/, '');
@@ -120,6 +159,8 @@ function fidelity(body) {
 window.DKEditor = { createEditor, fidelity };
 window.dispatchEvent(new Event('dk-editor-ready'));
 ```
+
+The `Hint` node and the `HintLine` extension are the same as the board's in `web/src/composables/useEditorKit.js` and `useHints.js`, in one file for the mockup. A template's `<!-- ... -->` comments, its `<placeholders>` and the `[ ]` of its numbered criteria each become an inline atom that shows its words greyed and saves back exactly what was written; a comment alone on its line is a paragraph holding one. Without them, TipTap 3.32.0 drops the comments and escapes the rest (`&lt;`, `\[`), so a new ticket would open on the Markdown tab.
 
 - [ ] **Step 4: Data for every case.** DEV-0004's `data.js` has tickets DEV-0001 to DEV-0017 in backlog, in-progress and done, one active sprint `Sprint 1`, and `PICKS.priority` in `app.js` lists only High, Medium and Low. In `data.js`: set `meta.canWrite = true`; add `{ handle: 'ada', name: 'Ada Lovelace', kind: 'person' }` to `team`; add the planned sprint `{ id: 2, name: 'Sprint 2', state: 'planned', start: '2026-11-10', end: '2026-11-23' }`; set `meta.docKinds = ['design', 'plan', 'spec']`; and add five `todo` tickets with `order` 1 to 5 through the file's `T()` helper: `T('DEV-0018', 'todo', 'Cache the config', 'feature', 'High', { order: 1, body: <the text of internal/domain/templates/feature.md>, docs: [<a design document shaped like the existing doc entries>] })`, `T('DEV-0019', 'todo', 'Fix the parser', 'bug', 'Medium', { order: 2, body: '| A | B |\n|---|---|\n| 1 | 2 |\n' })`, `T('DEV-0020', 'todo', 'Write the docs', 'task', 'Low', { order: 3, body: '- [ ] one\n- [x] two\n' })`, `T('DEV-0021', 'todo', 'Fix the logger', 'bug', 'Low', { order: 4, body: 'Logs lose their last line.\n\nFlush before exit.\n' })` and `T('DEV-0022', 'todo', 'Ship the release', 'feature', 'Medium', { order: 5 })`. A type filter of feature and task then shows DEV-0018, DEV-0020 and DEV-0022 and hides the two bugs. In `app.js`, make `PICKS.priority.values` return `['Highest', 'High', 'Medium', 'Low', 'Lowest']`.
 - [ ] **Step 5: Mockup switches.** Append to the palette list in `app.js:570`: `Mockup: open as another device (read-only)` (toggles `meta.canWrite` and re-renders), `Mockup: change this ticket on disk` (marks the open ticket changed, which shows the changed-on-disk notice over an open title or body edit), `Mockup: make the next save conflict` (the next title or body save answers as a 409), and `Mockup: make the next change fail` (the next field change is refused with the toast `priority "Hihg" is not valid`, and the old value is shown again).
@@ -141,12 +182,29 @@ window.dispatchEvent(new Event('dk-editor-ready'));
 ### Task 3: The description editor
 
 **Files:**
-- Modify: `docs/dev/in-progress/DEV-0016/progress/mockup/app.js` (`renderDrawer` body section), `styles/editing.css`
+- Modify: `docs/dev/in-progress/DEV-0016/progress/mockup/app.js` (`inline()` and the `renderDrawer` body section), `styles/editing.css`
 
-- [ ] **Step 1: Open the editor.** Clicking the rendered body (anywhere but a link), or an **Edit description** button at the end of the body section reachable with Tab, replaces the body with the editor at the same scroll position of `.drawer-body`. The editor runs `window.DKEditor.fidelity(body)`. When `needsMarkdown` is false it opens on the **Visual** tab, a TipTap editor from `window.DKEditor.createEditor(body, element)`. When it is true the bar `Some formatting here can't be edited visually` shows above the editor and it opens on the **Markdown** tab, a plain textarea of the source; the Visual tab stays available with the bar shown. The two tabs are a `role="tablist"`. There is no formatting toolbar: TipTap's Markdown input rules (`**`, `#`, `- [ ]`) and shortcuts format text.
-- [ ] **Step 2: Save and discard.** Ctrl+Enter (Cmd+Enter on a Mac), or focus leaving the editor area, saves and closes it with the toast `Saved the description of DEV-0016`. A body the user did not change closes without a toast and without a save. Escape closes it at once when nothing changed, and otherwise opens the confirm `Discard your changes?` with **Discard** and **Keep editing**.
-- [ ] **Step 3: Check every body.** With the static server running (`python3 -m http.server 7701 --bind 127.0.0.1 --directory /storage/development/lioneil/diskette/docs/dev/in-progress/DEV-0016/progress/mockup`), open http://127.0.0.1:7701/#/board/DEV-0021 (plain body): the Visual tab, no bar. Open DEV-0018 (template hints) and DEV-0019 (table): the bar and the Markdown tab. Open DEV-0020 (task list): the Visual tab, no bar. In each, press Escape without typing: it closes with no toast.
-- [ ] **Step 4: Commit.** `git add docs/dev/in-progress/DEV-0016/progress/mockup && git commit -m "docs: mock the description editor with its Markdown tab"`.
+- [ ] **Step 1: Hints in the rendered body.** In `app.js`'s `inline(text, base)` (`app.js:129` in DEV-0004's copy), set each comment and placeholder aside the way code spans are, right after the code spans and before `esc(t)`:
+
+```js
+    const hints = [];
+    t = t.replace(/<!--([\s\S]*?)-->|<([a-z][^<>=@\n]*)>/gi, (m, comment, placeholder) => {
+      hints.push((comment ?? placeholder).trim());
+      return '\u0001' + (hints.length - 1) + '\u0001';
+    });
+```
+
+and put them back as hints at the end, chained after the line that puts the code spans back:
+
+```js
+      .replace(/\u0001(\d+)\u0001/g, (m, n) => `<span class="dk-hint">${esc(hints[+n])}</span>`);
+```
+
+A comment alone on its line is then a paragraph holding one hint. In `styles/editing.css` add the one hint rule the drawer and the editor share: `.dk-hint { color: var(--text-dim); font-style: italic; }`, plus `.ProseMirror .dk-hint.ProseMirror-selectednode { outline: var(--focus-width) solid var(--accent); border-radius: var(--radius-sm); }` so a selected hint shows it is selected; Backspace or Delete removes it. Opening DEV-0018 shows its section guidance as greyed lines under each heading and its `<placeholders>` greyed inline.
+- [ ] **Step 2: Open the editor.** Clicking the rendered body (anywhere but a link), or an **Edit description** button at the end of the body section reachable with Tab, replaces the body with the editor at the same scroll position of `.drawer-body`. The editor runs `window.DKEditor.fidelity(body)`. When `needsMarkdown` is false it opens on the **Visual** tab, a TipTap editor from `window.DKEditor.createEditor(body, element)`. When it is true the bar `Some formatting here can't be edited visually` shows above the editor and it opens on the **Markdown** tab, a plain textarea of the source; the Visual tab stays available with the bar shown. The two tabs are a `role="tablist"`. There is no formatting toolbar: TipTap's Markdown input rules (`**`, `#`, `- [ ]`) and shortcuts format text.
+- [ ] **Step 3: Save and discard.** Ctrl+Enter (Cmd+Enter on a Mac), or focus leaving the editor area, saves and closes it with the toast `Saved the description of DEV-0016`. A body the user did not change closes without a toast and without a save. Escape closes it at once when nothing changed, and otherwise opens the confirm `Discard your changes?` with **Discard** and **Keep editing**.
+- [ ] **Step 4: Check every body.** With the static server running (`python3 -m http.server 7701 --bind 127.0.0.1 --directory /storage/development/lioneil/diskette/docs/dev/in-progress/DEV-0016/progress/mockup`), open http://127.0.0.1:7701/#/board/DEV-0021 (plain body): the Visual tab, no bar. Open DEV-0018 (feature template): its hints show greyed in the rendered body, and the editor opens on the Visual tab, no bar, with the same greyed hints; click one hint and press Backspace: it is gone. Open DEV-0020 (task list): the Visual tab, no bar. Open DEV-0019 (table): the bar and the Markdown tab, the only one of the four. In each, press Escape without typing: it closes with no toast.
+- [ ] **Step 5: Commit.** `git add docs/dev/in-progress/DEV-0016/progress/mockup && git commit -m "docs: mock the description editor and the template hints"`.
 
 ### Task 4: Drag and drop, keyboard moves and the lane's New ticket
 
@@ -213,7 +271,7 @@ function dropPosition(lane, code, { after = null, before = null } = {}) {
 2. Open http://127.0.0.1:7701/#/board/DEV-0004 in Chrome. Expect the board with the drawer open and no console errors.
 3. Change Priority to High from the keyboard. Expect the toast `DEV-0004 priority set to High` and the card's priority changed.
 4. Click the title, type `Mock title`, press Enter. Expect `Renamed DEV-0004`.
-5. Open http://127.0.0.1:7701/#/board/DEV-0018 and click its body. Expect the bar `Some formatting here can't be edited visually` and the Markdown tab.
+5. Open http://127.0.0.1:7701/#/board/DEV-0018. Expect its section guidance as greyed hint lines in the rendered body. Click the body. Expect the Visual tab with no bar and the same greyed hints. Open DEV-0019 and click its body. Expect the bar `Some formatting here can't be edited visually` and the Markdown tab.
 6. Filter the board to the types feature and task, drag DEV-0022 between DEV-0018 and DEV-0020, clear the filter. Expect the Todo lane DEV-0018, DEV-0022, DEV-0019, DEV-0020, DEV-0021.
 7. Open the New ticket modal in Review, type a title, press Enter. Expect the new card at the bottom of Review and the drawer open on it.
 8. Run `Mockup: open as another device (read-only)` from the palette. Expect no New ticket buttons, no menus and the `Read-only` badge.
@@ -1411,17 +1469,17 @@ The API this phase consumes, served by Phase 2:
 - `POST /api/v1/tickets/{code}/move` `{column, position?}` → 200 Ticket. `POST|DELETE /api/v1/tickets/{code}/links` `{kind, target}` → 200 Ticket. `POST /api/v1/tickets/{code}/docs` `{kind}` → 201 or 200 `{kind, path}`. `DELETE /api/v1/tickets/{code}` → 200 Ticket (archived); `?hard=1` → 204.
 - Errors: `{"error":{"code","message","hint"}}`; 400 for a bad body, 403 `forbidden` for a write from another device, 404, 409, 422, 428.
 
-### Task 15: Vitest, the drop position and the editor fidelity check
+### Task 15: Vitest, the drop position, the hints and the editor fidelity check
 
 **Files:**
-- Modify: `web/package.json`, `web/package-lock.json`, `web/vite.config.js`, `web/.prettierignore`, `.github/workflows/ci.yml`
-- Create: `web/src/composables/useDropPosition.js`, `web/src/composables/useEditorKit.js`
-- Create: `web/tests/useDropPosition.test.js`, `web/tests/useEditorKit.test.js`, `web/tests/fixtures/plain.md`, `web/tests/fixtures/table.md`, `web/tests/fixtures/tasks.md`
+- Modify: `web/package.json`, `web/package-lock.json`, `web/vite.config.js`, `web/.prettierignore`, `.github/workflows/ci.yml`, `web/src/composables/useMarkdown.js`, `web/src/styles/app.css`
+- Create: `web/src/composables/useDropPosition.js`, `web/src/composables/useHints.js`, `web/src/composables/useEditorKit.js`
+- Create: `web/tests/useDropPosition.test.js`, `web/tests/useHints.test.js`, `web/tests/useEditorKit.test.js`, `web/tests/fixtures/plain.md`, `web/tests/fixtures/table.md`, `web/tests/fixtures/tasks.md`, `web/tests/fixtures/template-feature.md`, `web/tests/fixtures/template-bug.md`, `web/tests/fixtures/template-task.md`
 
 **Interfaces:**
-- Produces: `useDropPosition() => { dropPosition(lane: string[], code: string, { after?: string | null, before?: string | null }) => number, placeCard(tickets: Ticket[], code: string, column: string, position: number) => Ticket[] }`; `useEditorKit() => { createEditor(text: string, element?: HTMLElement | null) => Editor, fidelity(body: string) => { serialized: string, needsMarkdown: boolean } }`. `useEditorKit.js` is the only file that imports `@tiptap/*`, and nothing imports it statically.
+- Produces: `useDropPosition() => { dropPosition(lane: string[], code: string, { after?: string | null, before?: string | null }) => number, placeCard(tickets: Ticket[], code: string, column: string, position: number) => Ticket[] }`; `useHints() => { HINT: RegExp, LINE: RegExp, hintStart(src) => number, lineStart(src) => number, hintText(raw: string) => string, markedHints: MarkedExtension[] }`; `useEditorKit() => { createEditor(text: string, element?: HTMLElement | null) => Editor, fidelity(body: string) => { serialized: string, needsMarkdown: boolean } }`. `useEditorKit.js` is the only file that imports `@tiptap/*`, and nothing imports it statically.
 
-Reuse and confidence: both composables follow the style guide's rule that logic shared by two composables is a composable of its own, and the tests import them through the `@/` alias that `web/vite.config.js` already defines. The fidelity test runs real TipTap under happy-dom; the cases below passed in a scratch run on 2026-10-30. Rejected: jsdom, which is heavier for the same result.
+Reuse and confidence: the three composables follow the style guide's rule that logic shared by two composables is a composable of its own (`useHints` is read by `useMarkdown` and `useEditorKit`), and the tests import them through the `@/` alias that `web/vite.config.js` already defines. The fidelity test runs real TipTap under happy-dom; every case below passed in a scratch run on 2026-10-30 (`Tests  22 passed (22)`), and the code passed this repo's eslint, prettier and cspell. Rejected: jsdom, which is heavier for the same result.
 
 - [ ] **Step 1: Dependencies and the runner.** In `/storage/development/lioneil/diskette/web`, with `source ~/.nvm/nvm.sh` done:
 
@@ -1466,6 +1524,8 @@ and `web/tests/fixtures/tasks.md`:
 - [ ] **Feature** · `cmd/diskette/testdata/sprints.txtar` runs the sprint cycle.
 - [ ] **Verification** · tick only after the walkthrough holds.
 ```
+
+and copy the three templates the editor must keep, under names that leave `tasks.md` (a task list) apart from `template-task.md`: `for t in feature bug task; do cp internal/domain/templates/$t.md web/tests/fixtures/template-$t.md; done`.
 
 - [ ] **Step 3: Write the failing drop position test.** Create `web/tests/useDropPosition.test.js`:
 
@@ -1569,7 +1629,118 @@ export function useDropPosition() {
 ```
 
 - [ ] **Step 6: Run it, watch it pass.** `npm --prefix /storage/development/lioneil/diskette/web test` → `Tests  9 passed (9)`.
-- [ ] **Step 7: Write the failing fidelity test.** Create `web/tests/useEditorKit.test.js`:
+- [ ] **Step 7: Write the failing hints test.** Create `web/tests/useHints.test.js`:
+
+```js
+import { readFileSync } from 'node:fs';
+import { Marked } from 'marked';
+import { describe, expect, it } from 'vitest';
+import { useHints } from '@/composables/useHints.js';
+
+const read = (path) => readFileSync(new URL(path, import.meta.url), 'utf8');
+const markdown = new Marked({ gfm: true, async: false }, { extensions: useHints().markedHints });
+const count = (html, text) => html.split(text).length - 1;
+
+describe('markedHints', () => {
+  it('renders the feature template comments as hint lines and its placeholders as hints', () => {
+    const html = markdown.parse(read('./fixtures/template-feature.md'));
+    expect(count(html, '<p><span class="dk-hint">')).toBe(3);
+    expect(html).toContain('<span class="dk-hint">specific role</span>');
+    expect(html).not.toContain('<!--');
+    expect(html).not.toContain('&lt;');
+  });
+
+  it('renders a hint inside a list item', () => {
+    expect(markdown.parse('1. <!-- next action -->\n')).toContain('<span class="dk-hint">next action</span>');
+  });
+
+  it('writes a comment holding markup as text', () => {
+    expect(markdown.parse('<!-- <img src=x onerror=alert(1)> -->\n')).toBe(
+      '<p><span class="dk-hint">&lt;img src=x onerror=alert(1)&gt;</span></p>\n',
+    );
+  });
+
+  it('leaves a comment in code as code', () => {
+    expect(markdown.parse('`<!-- x -->`\n')).toBe('<p><code>&lt;!-- x --&gt;</code></p>\n');
+  });
+
+  it('leaves links, inline HTML tags and URLs in angle brackets alone', () => {
+    const html = markdown.parse('<https://example.com> and <em>this</em>\n');
+    expect(html).not.toContain('dk-hint');
+  });
+});
+```
+
+- [ ] **Step 8: Run it, watch it fail.** `npm --prefix /storage/development/lioneil/diskette/web test` → FAIL: `Failed to resolve import "@/composables/useHints.js"`.
+- [ ] **Step 9: Implement.** Create `web/src/composables/useHints.js`:
+
+```js
+// The guidance a template writes into a ticket's Markdown: comments such as <!-- what should happen --> and
+// placeholders such as <specific role>. The drawer and the editor show each as a greyed hint, and the editor saves it
+// back exactly as written.
+
+// A comment, and a placeholder: words in angle brackets, never a bare inline HTML tag, a URL or an email address.
+const COMMENT = '<!--[\\s\\S]*?-->';
+const PLACEHOLDER =
+  '<(?![a-z][a-z0-9+.-]*:)(?!(?:b|i|u|s|em|strong|code|kbd|sub|sup|mark|small|del|ins|span|br)>)[a-z][^<>=@\\n]*>';
+
+// A hint at the start of the text, and a comment alone on its line. marked asks where the next one may start: a
+// line comment only after a line break, so a comment inside a line never ends the paragraph before it.
+const HINT = new RegExp(`^(?:${COMMENT}|${PLACEHOLDER})`, 'i');
+const LINE = new RegExp(`^ {0,3}(${COMMENT})[ \\t]*(?:\\n+|$)`);
+const NEXT_LINE = new RegExp(`\\n {0,3}${COMMENT}[ \\t]*(?:\\n|$)`);
+const hintStart = (src) => src.indexOf('<');
+const lineStart = (src) => {
+  const i = src.search(NEXT_LINE);
+  return i < 0 ? i : i + 1;
+};
+
+// The words of a hint, without its markers and the spaces around them.
+const hintText = (raw) => (raw.startsWith('<!--') ? raw.slice(4, -3) : raw.slice(1, -1)).trim();
+
+const ENTITIES = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' };
+const hintHtml = (raw) => `<span class="dk-hint">${hintText(raw).replace(/[&<>"]/g, (c) => ENTITIES[c])}</span>`;
+
+// marked extensions that render each hint as a dk-hint span holding its words as escaped text. A comment alone on
+// its line is a paragraph of its own.
+const markedHints = [
+  {
+    name: 'hintLine',
+    level: 'block',
+    start: lineStart,
+    tokenizer(src) {
+      const m = LINE.exec(src);
+      if (m) return { type: 'hintLine', raw: m[0], text: m[1] };
+    },
+    renderer: (token) => `<p>${hintHtml(token.text)}</p>\n`,
+  },
+  {
+    name: 'hint',
+    level: 'inline',
+    start: hintStart,
+    tokenizer(src) {
+      const m = HINT.exec(src);
+      if (m) return { type: 'hint', raw: m[0] };
+    },
+    renderer: (token) => hintHtml(token.raw),
+  },
+];
+
+export function useHints() {
+  return { HINT, LINE, hintStart, lineStart, hintText, markedHints };
+}
+```
+
+- [ ] **Step 10: Run it, watch it pass.** `npm --prefix /storage/development/lioneil/diskette/web test` → `Tests  14 passed (14)`.
+- [ ] **Step 11: Hints in the rendered view.** In `web/src/composables/useMarkdown.js`, change `import { marked } from 'marked';` to `import { Marked } from 'marked';`, add `import { useHints } from '@/composables/useHints.js';`, add above `const SAFE_EXTERNAL`:
+
+```js
+// marked with the hint extensions, so a template's comments and placeholders render as greyed hints.
+const markdown = new Marked({ gfm: true, async: false }, { extensions: useHints().markedHints });
+```
+
+and in `paint()` change `marked.parse(stripFrontmatter(props.source), { gfm: true, async: false })` to `markdown.parse(stripFrontmatter(props.source))`. DOMPurify's defaults already allow `span` with `class`, so its call stays as it is. In `web/src/styles/app.css` add the shared hint rule, which reaches HTML inserted at runtime by both `Markdown.vue` and the editor: `.dk-hint { color: var(--text-dim); font-style: italic; }` and `.ProseMirror .dk-hint.ProseMirror-selectednode { outline: var(--focus-width) solid var(--accent); border-radius: var(--radius-sm); }`, or the approved mockup's version of these two rules in `styles/editing.css`.
+- [ ] **Step 12: Write the failing fidelity test.** Create `web/tests/useEditorKit.test.js`:
 
 ```js
 // @vitest-environment happy-dom
@@ -1578,23 +1749,17 @@ import { describe, expect, it } from 'vitest';
 import { useEditorKit } from '@/composables/useEditorKit.js';
 
 const read = (path) => readFileSync(new URL(path, import.meta.url), 'utf8');
-const { fidelity } = useEditorKit();
+const { createEditor, fidelity } = useEditorKit();
 
 describe('fidelity', () => {
-  it('opens a plain body visually and gives it back unchanged', () => {
-    const body = read('./fixtures/plain.md');
-    const { serialized, needsMarkdown } = fidelity(body);
-    expect(needsMarkdown).toBe(false);
-    expect(serialized.trimEnd()).toBe(body.trimEnd());
-  });
-
-  it('opens a task list visually', () => {
-    expect(fidelity(read('./fixtures/tasks.md')).needsMarkdown).toBe(false);
-  });
-
-  it('opens a template body with HTML comment hints on the Markdown tab', () => {
-    expect(fidelity(read('../../internal/domain/templates/feature.md')).needsMarkdown).toBe(true);
-  });
+  for (const name of ['plain', 'tasks', 'template-feature', 'template-bug', 'template-task']) {
+    it(`opens ${name}.md visually and gives it back unchanged`, () => {
+      const body = read(`./fixtures/${name}.md`);
+      const { serialized, needsMarkdown } = fidelity(body);
+      expect(needsMarkdown).toBe(false);
+      expect(serialized.trimEnd()).toBe(body.trimEnd());
+    });
+  }
 
   it('opens a table it would pad on the Markdown tab', () => {
     expect(fidelity(read('./fixtures/table.md')).needsMarkdown).toBe(true);
@@ -1604,26 +1769,88 @@ describe('fidelity', () => {
     expect(fidelity('One line.\n\n\n').needsMarkdown).toBe(false);
   });
 });
+
+describe('hints', () => {
+  it('holds each comment, placeholder and written checkbox of the feature template as a hint', () => {
+    const editor = createEditor(read('./fixtures/template-feature.md'));
+    const hints = [];
+    editor.state.doc.descendants((node) => {
+      if (node.type.name === 'hint') hints.push(node.attrs.raw);
+    });
+    editor.destroy();
+    expect(hints.filter((raw) => raw.startsWith('<!--'))).toHaveLength(3);
+    expect(hints).toContain('<specific role>');
+    expect(hints).toContain('[ ]');
+  });
+});
 ```
 
-- [ ] **Step 8: Run it, watch it fail.** `npm --prefix /storage/development/lioneil/diskette/web test` → FAIL: `Failed to resolve import "@/composables/useEditorKit.js"`; the drop position file still passes.
-- [ ] **Step 9: Implement.** Create `web/src/composables/useEditorKit.js`:
+Each fixture is read through the `read` helper, since Vite rewrites a `new URL()` whose path is written as a template string, and that read then fails.
+- [ ] **Step 13: Run it, watch it fail.** `npm --prefix /storage/development/lioneil/diskette/web test` → FAIL: `Failed to resolve import "@/composables/useEditorKit.js"`; the other two files still pass.
+- [ ] **Step 14: Implement.** Create `web/src/composables/useEditorKit.js`:
 
 ```js
-import { Editor } from '@tiptap/core';
+import { Editor, Extension, Node } from '@tiptap/core';
 import StarterKit from '@tiptap/starter-kit';
 import { TableKit } from '@tiptap/extension-table';
 import { TaskItem, TaskList } from '@tiptap/extension-list';
 import { Markdown } from '@tiptap/markdown';
+import { useHints } from '@/composables/useHints.js';
 
 // The visual editor for a ticket's body: TipTap, reading and writing Markdown. Only the body editor loads this file,
 // and only through import(), so TipTap is built as a chunk of its own that the board's first load leaves out.
+
+const { HINT, LINE, hintStart, lineStart, hintText } = useHints();
+
+// What the editor keeps exactly as written: a hint, or a checkbox written as text, such as the [ ] of a numbered
+// list, which the Markdown writer would otherwise escape.
+const KEPT = new RegExp(`${HINT.source}|^\\[[ xX]\\](?= )`, 'i');
+const shown = (raw) => (raw.startsWith('[') ? raw : hintText(raw));
+
+// A hint or a kept checkbox: an atom that shows its words greyed and saves back exactly what was written. A comment
+// alone on its line is a paragraph holding one.
+const Hint = Node.create({
+  name: 'hint',
+  group: 'inline',
+  inline: true,
+  atom: true,
+  addAttributes: () => ({ raw: { default: '<!-- -->' } }),
+  parseHTML: () => [{ tag: 'span.dk-hint[data-raw]', getAttrs: (el) => ({ raw: el.dataset.raw }) }],
+  renderHTML: ({ node }) => ['span', { class: 'dk-hint', 'data-raw': node.attrs.raw }, shown(node.attrs.raw)],
+  markdownTokenizer: {
+    name: 'hint',
+    level: 'inline',
+    start: hintStart,
+    tokenize(src) {
+      const m = KEPT.exec(src);
+      if (m) return { type: 'hint', raw: m[0] };
+    },
+  },
+  parseMarkdown: (token) => ({ type: 'hint', attrs: { raw: token.raw } }),
+  renderMarkdown: (node) => node.attrs.raw,
+});
+
+const HintLine = Extension.create({
+  name: 'hintLine',
+  markdownTokenizer: {
+    name: 'hintLine',
+    level: 'block',
+    start: lineStart,
+    tokenize(src) {
+      const m = LINE.exec(src);
+      if (m) return { type: 'hintLine', raw: m[0], text: m[1] };
+    },
+  },
+  parseMarkdown: (token) => ({ type: 'paragraph', content: [{ type: 'hint', attrs: { raw: token.text } }] }),
+});
 
 const extensions = () => [
   StarterKit.configure({ link: { openOnClick: false } }),
   TableKit,
   TaskList,
   TaskItem.configure({ nested: true }),
+  Hint,
+  HintLine,
   Markdown,
 ];
 
@@ -1648,10 +1875,10 @@ export function useEditorKit() {
 }
 ```
 
-StarterKit 3 includes the Link extension, so it is configured there.
-- [ ] **Step 10: Run it, watch it pass.** `npm --prefix /storage/development/lioneil/diskette/web test` → `Test Files  2 passed (2)`, `Tests  14 passed (14)`.
-- [ ] **Step 11: Lint and build.** `npm --prefix /storage/development/lioneil/diskette/web run lint && npm --prefix /storage/development/lioneil/diskette/web run build` exits 0. If `lint:spelling` reports a real name (such as `sortablejs`), add it to the `words` of `web/cspell.json`.
-- [ ] **Step 12: Commit.** `git add web .github && git commit -m "test(web): add Vitest with the drop position and the editor fidelity check"`.
+StarterKit 3 includes the Link extension, so it is configured there. The `Hint` node and `HintLine` are the 43 lines from `// What the editor keeps` to the end of `HintLine`.
+- [ ] **Step 15: Run it, watch it pass.** `npm --prefix /storage/development/lioneil/diskette/web test` → `Test Files  3 passed (3)`, `Tests  22 passed (22)`.
+- [ ] **Step 16: Lint and build.** `npm --prefix /storage/development/lioneil/diskette/web run lint && npm --prefix /storage/development/lioneil/diskette/web run build` exits 0. If `lint:spelling` reports a real name (such as `sortablejs`), add it to the `words` of `web/cspell.json`.
+- [ ] **Step 17: Commit.** `git add web .github && git commit -m "feat(web): show template hints and check the editor fidelity under Vitest"`.
 
 ### Task 16: The API client and the optimistic store
 
@@ -2213,7 +2440,7 @@ In `web/src/composables/useDropMenu.js`, change `else if (e.key === 'Tab') close
   - `keep()`, `take()`, `copy()`, `reload()` call the session's `keepMine(text, said)`, `takeTheirs()`, `copyMine(text)` and `reload(text)`; a draft `reload` resolves replaces `draft` and the editor's content.
   - The editor is destroyed when the edit closes and when the component unmounts.
 - [ ] **Step 3: The component.** `BodyEditor.vue` replaces the body section of `ItemDetail.vue` (the `div.kd-sec` holding `Markdown` or the "No description" text). Closed, it renders the body through `Markdown.vue` as today; with `canWrite` a click on it (anywhere but a link) calls `open`, and an **Edit description** `Button` at the end of the section calls `open` from the keyboard. Open, it renders the `ConflictNotice` (with `markdown` set), the bar `Some formatting here can't be edited visually` when `needsMarkdown`, a `role="tablist"` of **Visual** and **Markdown**, the TipTap mount element on the visual tab and a `TextArea` bound to `draft` on the Markdown tab, with `@keydown="onKeydown"` and `@focusout="onFocusOut"` on the area. **Markup and CSS from the approved mockup** (the description editor in the mockup's `app.js`, `editor.js` and `styles/editing.css`, including the ProseMirror content styles). In `ItemDetail.vue`, pass `:ticket="shown" :writes="writes" :root="root" :scroller="bodyEl"`; `BodyEditor.vue` calls `useBodyEditor(() => props.ticket, props.writes, { area, mount, scroller: () => props.scroller })` with `area` and `mount` from `useTemplateRef`.
-- [ ] **Step 4: Check.** From `/storage/development/lioneil/diskette`, `npm --prefix web run build` exits 0, and `ls web/dist/assets | grep -E '^useEditorKit-.*\.js\.gz$'` lists one file while `grep -c useEditorKit web/dist/index.html` prints `0`. Build and serve a scratch repo with one ticket: `cd /storage/development/lioneil/diskette && make web && SCR=/tmp/claude-1000/-storage-development-lioneil-diskette/1fc2c4a9-7e3b-4315-b4c2-accb3936bb58/scratchpad/board && rm -rf $SCR && mkdir -p $SCR/repo && go build -o $SCR/diskette ./cmd/diskette && cd $SCR/repo && git init -q && git config user.email ada@example.com && git config user.name 'Ada Lovelace' && $SCR/diskette init --key ABC --name Shop && $SCR/diskette team add bob --name 'Bob Builder' && $SCR/diskette new 'Cache the config' && git add -A && git commit -qm seed && $SCR/diskette serve --port 7701`; in a second terminal set the same `SCR`. At http://localhost:7701/board/ABC-0001 (feature template body): click the body, expect the bar and the Markdown tab; press Escape: expect it closed and `git -C $SCR/repo status --short` empty. In a terminal, `cd $SCR/repo && printf 'Read it once.\n\nKeep it.\n' > /tmp/claude-1000/-storage-development-lioneil-diskette/1fc2c4a9-7e3b-4315-b4c2-accb3936bb58/scratchpad/plain.md && $SCR/diskette edit ABC-0001 --body-file /tmp/claude-1000/-storage-development-lioneil-diskette/1fc2c4a9-7e3b-4315-b4c2-accb3936bb58/scratchpad/plain.md && git add -A && git commit -qm plain`; click the body: expect the Visual tab without the bar; change `once` to `twice`, press Ctrl+Enter: expect `Saved the description of ABC-0001` and `git -C $SCR/repo diff -U0` showing only the `updated:` line and `-Read it once.` / `+Read it twice.`. Cleanup: Ctrl+C, `rm -rf $SCR /tmp/claude-1000/-storage-development-lioneil-diskette/1fc2c4a9-7e3b-4315-b4c2-accb3936bb58/scratchpad/plain.md`.
+- [ ] **Step 4: Check.** From `/storage/development/lioneil/diskette`, `npm --prefix web run build` exits 0, and `ls web/dist/assets | grep -E '^useEditorKit-.*\.js\.gz$'` lists one file while `grep -c useEditorKit web/dist/index.html` prints `0`. Build and serve a scratch repo with one ticket: `cd /storage/development/lioneil/diskette && make web && SCR=/tmp/claude-1000/-storage-development-lioneil-diskette/1fc2c4a9-7e3b-4315-b4c2-accb3936bb58/scratchpad/board && rm -rf $SCR && mkdir -p $SCR/repo && go build -o $SCR/diskette ./cmd/diskette && cd $SCR/repo && git init -q && git config user.email ada@example.com && git config user.name 'Ada Lovelace' && $SCR/diskette init --key ABC --name Shop && $SCR/diskette team add bob --name 'Bob Builder' && $SCR/diskette new 'Cache the config' && git add -A && git commit -qm seed && $SCR/diskette serve --port 7701`; in a second terminal set the same `SCR`. At http://localhost:7701/board/ABC-0001 (feature template body): expect its comments as greyed hint lines and its `<placeholders>` greyed in the rendered body; click the body, expect the Visual tab with no bar and the same greyed hints; press Escape: expect it closed and `git -C $SCR/repo status --short` empty. Click the body again, click the first hint, press Backspace, then Ctrl+Enter: expect `git -C $SCR/repo diff -U0` showing the `updated:` line and the `<!-- one-line summary ... -->` line removed, then `git -C $SCR/repo checkout -- .`. In a terminal, `cd $SCR/repo && printf 'Read it once.\n\nKeep it.\n' > /tmp/claude-1000/-storage-development-lioneil-diskette/1fc2c4a9-7e3b-4315-b4c2-accb3936bb58/scratchpad/plain.md && $SCR/diskette edit ABC-0001 --body-file /tmp/claude-1000/-storage-development-lioneil-diskette/1fc2c4a9-7e3b-4315-b4c2-accb3936bb58/scratchpad/plain.md && git add -A && git commit -qm plain`; click the body: expect the Visual tab without the bar; change `once` to `twice`, press Ctrl+Enter: expect `Saved the description of ABC-0001` and `git -C $SCR/repo diff -U0` showing only the `updated:` line and `-Read it once.` / `+Read it twice.`. Cleanup: Ctrl+C, `rm -rf $SCR /tmp/claude-1000/-storage-development-lioneil-diskette/1fc2c4a9-7e3b-4315-b4c2-accb3936bb58/scratchpad/plain.md`.
 - [ ] **Step 5: Commit.** `npm --prefix web run lint && npm --prefix web test && npm --prefix web run build` exit 0; `git add web/src && git commit -m "feat(web): edit a ticket's description with TipTap or as Markdown"`.
 
 ### Task 21: Drag and drop and keyboard moves
@@ -2311,7 +2538,7 @@ The ghost, chosen and drag classes (`ghostClass`, `chosenClass`, `dragClass`) an
 
 - [ ] **Step 1: The behaviour.** Create `web/src/composables/useNewTicket.js`, with `column` and `form` as module-level refs so the lane's button and the modal share them. `open(name)`: sets `column`, resets `form` to `{ title: '', type: 'feature', priority: 'Medium', assignee: '', points: '', sprint: '' }` and `error = ''`, calls `loadSprints()` and `open('new-ticket')` on the overlay. `isOpen` is `active === 'new-ticket'`. `submit()`: a trimmed empty title sets `error = 'A ticket needs a title'` and sends nothing; otherwise `create({ title, type, priority, column, ...assignee, ...points as a number, ...sprint })` with the empty optional fields left out, and on success `close()` and `router.push('/board/<code>')`. `useRouter()` is called inside `useNewTicket`, which a component calls in its setup.
 - [ ] **Step 2: The modal and the button.** `NewTicketModal.vue` is a `Modal` titled `New ticket in <columnTitle(column)>` rendered while `isOpen` (teleported to `body`, as `SettingsModal.vue` does), with, in this tab order: a `TextField` **Title** (focused on open, `commit` calls `submit`, `error` under it), `DropMenu`s **Type**, **Priority**, **Assignee** (team, then Unassigned) and **Sprint** (No sprint, then the planned and active sprints), a `TextField` **Points** (`type="number"`, `commit` calls `submit`), then **Cancel** and **Create**. The Modal's `close` calls `close`, so Escape closes it; Escape inside an open menu closes only the menu. In `KanbanColumn.vue`, after `div.kcol-body` and outside it, render with `canWrite` a full-width **New ticket** `Button` with `IconPlus` that calls `open(column.name)`. Mount `<NewTicketModal />` in `App.vue` after `<SettingsModal />`. **Markup and CSS from the approved mockup** (the lane's New ticket button and modal in the mockup's `app.js` and `styles/editing.css`).
-- [ ] **Step 3: Check.** Build and serve a scratch repo with one ticket: `cd /storage/development/lioneil/diskette && make web && SCR=/tmp/claude-1000/-storage-development-lioneil-diskette/1fc2c4a9-7e3b-4315-b4c2-accb3936bb58/scratchpad/board && rm -rf $SCR && mkdir -p $SCR/repo && go build -o $SCR/diskette ./cmd/diskette && cd $SCR/repo && git init -q && git config user.email ada@example.com && git config user.name 'Ada Lovelace' && $SCR/diskette init --key ABC --name Shop && $SCR/diskette team add bob --name 'Bob Builder' && $SCR/diskette new 'Cache the config' && git add -A && git commit -qm seed && $SCR/diskette serve --port 7701`; in a second terminal set the same `SCR`. At http://localhost:7701/board, Tab to Todo's **New ticket**, press Enter: expect the modal with the focus in Title. Type `Try the modal`, Tab to Type and pick task with the arrows and Enter, Tab to Points, type `2`, press Enter: expect the toast `Created ABC-0002`, the card at the bottom of Todo, the drawer open on ABC-0002, and `git -C $SCR/repo status --short` listing ` M .diskette/sequence` and `?? docs/dev/todo/ABC-0002/`, whose file has `type: task`, `points: 2`, `reporter: ada` and the task template's body. Cleanup: Ctrl+C and `rm -rf $SCR`.
+- [ ] **Step 3: Check.** Build and serve a scratch repo with one ticket: `cd /storage/development/lioneil/diskette && make web && SCR=/tmp/claude-1000/-storage-development-lioneil-diskette/1fc2c4a9-7e3b-4315-b4c2-accb3936bb58/scratchpad/board && rm -rf $SCR && mkdir -p $SCR/repo && go build -o $SCR/diskette ./cmd/diskette && cd $SCR/repo && git init -q && git config user.email ada@example.com && git config user.name 'Ada Lovelace' && $SCR/diskette init --key ABC --name Shop && $SCR/diskette team add bob --name 'Bob Builder' && $SCR/diskette new 'Cache the config' && git add -A && git commit -qm seed && $SCR/diskette serve --port 7701`; in a second terminal set the same `SCR`. At http://localhost:7701/board, Tab to Todo's **New ticket**, press Enter: expect the modal with the focus in Title. Type `Try the modal`, Tab to Type and pick task with the arrows and Enter, Tab to Points, type `2`, press Enter: expect the toast `Created ABC-0002`, the card at the bottom of Todo, the drawer open on ABC-0002, and `git -C $SCR/repo status --short` listing ` M .diskette/sequence` and `?? docs/dev/todo/ABC-0002/`, whose file has `type: task`, `points: 2`, `reporter: ada` and the task template's body. The drawer shows that body's `<!-- one or two sentences: what and why -->` as a greyed hint line and `<the single observable result>` greyed after **Done when:**. Cleanup: Ctrl+C and `rm -rf $SCR`.
 - [ ] **Step 4: Commit.** `npm --prefix web run lint && npm --prefix web test && npm --prefix web run build` exit 0; `git add web/src && git commit -m "feat(web): create a ticket in any lane"`.
 
 ### Task 23: Links, documents, archive and delete
@@ -2349,7 +2576,7 @@ ls web/dist/assets | grep -E '^useEditorKit-.*\.js\.gz$'   # one file: the edito
 grep -c useEditorKit web/dist/index.html                     # 0: the editor is not in the initial JavaScript
 ```
 
-Expect every Go package `ok`, `Tests  14 passed (14)`, the build's `initial JavaScript: N KB gzipped (budget 150 KB)` with N at most 150, one `useEditorKit-<hash>.js.gz`, and `0`.
+Expect every Go package `ok`, `Tests  22 passed (22)`, the build's `initial JavaScript: N KB gzipped (budget 150 KB)` with N at most 150, one `useEditorKit-<hash>.js.gz`, and `0`.
 - [ ] **Step 3: Run the Manual below** and tick the Testing boxes as each holds.
 - [ ] **Step 4: Commit.** `git add web/src && git commit -m "feat(web): hide every editing control on a read-only board"`.
 - [ ] **Step 5: Rehearse the User Testing Guide.** A subagent follows the `## User Testing Guide` cold, from a fresh shell, fixes what it breaks in the guide or the code, and records `*Rehearsed <date>: driven end to end, <N> steps corrected.*` in place of `*Not yet rehearsed.*`.
@@ -2357,7 +2584,7 @@ Expect every Go package `ok`, `Tests  14 passed (14)`, the build's `initial Java
 
 ### Testing
 
-- [ ] **Unit** · `web/tests/useDropPosition.test.js`: a drop after a visible card, hidden cards keeping their places up and down a lane, a drop at the top, no neighbor, and `placeCard` across and within lanes without changing its input. `web/tests/useEditorKit.test.js`: the plain body and the task list open visually and round trip, the feature template and an unpadded table open on the Markdown tab, trailing whitespace is ignored.
+- [ ] **Unit** · `web/tests/useDropPosition.test.js`: a drop after a visible card, hidden cards keeping their places up and down a lane, a drop at the top, no neighbor, and `placeCard` across and within lanes without changing its input. `web/tests/useHints.test.js`: the feature template renders three hint lines and its placeholders as hints with no raw `<!--`, a hint in a list item, a comment holding markup rendered as text, a comment in code left as code, URLs and inline tags left alone. `web/tests/useEditorKit.test.js`: the plain body, the task list and the feature, bug and task templates open visually and round trip byte for byte, the feature template's comments, placeholders and `[ ]` are held as hints, an unpadded table opens on the Markdown tab, trailing whitespace is ignored.
 - [ ] **Feature** · N/A for the Vue code: the spec limits Vitest to the two composables, and the UI is proven in the browser by this phase's Manual. The server side of every operation is covered by `internal/httpserver/writes_test.go` from Phase 2.
 - [ ] **Verification** · Spec VP-1 (the SPA's requests), VP-2, VP-3, VP-4, VP-5 (the board), VP-6, VP-7 (the comparison with the mockup) and VP-8. Tick only after Verified when holds (use the verification skill).
 
@@ -2369,10 +2596,10 @@ Run every step in one shell: the steps share `SCR`, `D`, `F`, `LAN` and `PID`. A
 2. Seed a repo with a two-person team: `cd $SCR/repo && git init -q && git config user.email ada@example.com && git config user.name 'Ada Lovelace' && $D init --key ABC --name Shop && $D team add bob --name 'Bob Builder' && $D new 'Cache the config' --column todo && $D new 'Fix the parser' --type bug --column todo && $D new 'Write the docs' --type task --column todo && $D new 'Fix the logger' --type bug --column todo && $D new 'Ship the release' --type task --column todo && $D new 'Plain body' --type task && $D edit ABC-0006 --body-file $F/plain.md && $D new 'Table body' --type task && $D edit ABC-0007 --body-file $F/table.md && $D new 'Task list body' --type task && $D edit ABC-0008 --body-file $F/tasks.md && $D new 'Checkout' --type epic && $D sprint new 'Board editing' && git add -A && git commit -qm seed`. Expect codes ABC-0001 to ABC-0009 and `SPRINT-0001`.
 3. Serve: `$D serve --port 7701 > $SCR/serve.log 2>&1 & PID=$!; sleep 1; cat $SCR/serve.log`. Expect `serving Shop at http://localhost:7701`. Open http://localhost:7701/board in Chrome with DevTools' Network panel filtered on `api`.
 4. VP-1: reload and use the board through steps 5 to 15. Expect every request to start with `/api/v1/`.
-5. VP-4, no change without typing: open each of ABC-0001 (feature template: the bar and the Markdown tab), ABC-0007 (table: the bar and the Markdown tab), ABC-0008 (task list: Visual, no bar) and ABC-0006 (plain: Visual, no bar); in each click the body, then press Escape. Expect `git -C $SCR/repo status --short` empty.
+5. VP-4, no change without typing: open each of ABC-0001 (feature template: greyed hints in the rendered body, then Visual with the same hints and no bar), ABC-0002 (bug template: Visual with hints in its numbered steps, no bar), ABC-0008 (task list: Visual, no bar), ABC-0006 (plain: Visual, no bar) and ABC-0007 (table: the bar and the Markdown tab, the only one); in each click the body, then press Escape. Expect `git -C $SCR/repo status --short` empty.
 6. VP-4, one word: in ABC-0006 click the body, change `filter` in the first sentence to `sort`, press Ctrl+Enter. Expect `Saved the description of ABC-0006` and `git -C $SCR/repo diff -U0` showing the `updated:` line and one body line changed.
-7. VP-2, create in the second lane: Todo's **New ticket**, title `Try the board`, Enter. Expect `Created ABC-0010`, the card at the bottom of Todo, and `?? docs/dev/todo/ABC-0010/` with ` M .diskette/sequence`.
-8. VP-2, every field of ABC-0010, one at a time, each followed by the `git diff` check: Type bug, Priority High, Assignee bob, Points 3, Due 2026-11-02, Labels `perf`, Sprint SPRINT-0001, Parent ABC-0009, title `Try the whole board`, and the body (Markdown tab, any text). Expect each to change only its own frontmatter line (or the body) and `updated:`, and a toast in its words.
+7. VP-2 and VP-4, create in the second lane: Todo's **New ticket**, title `Try the board`, Enter. Expect `Created ABC-0010`, the card at the bottom of Todo, `?? docs/dev/todo/ABC-0010/` with ` M .diskette/sequence`, and the drawer showing the feature template's guidance as greyed hint lines under its headings before anything is edited.
+8. VP-2, every field of ABC-0010, one at a time, each followed by the `git diff` check: Type bug, Priority High, Assignee bob, Points 3, Due 2026-11-02, Labels `perf`, Sprint SPRINT-0001, Parent ABC-0009, title `Try the whole board`, and the body (on the Visual tab, delete one hint and type a sentence). Expect each to change only its own frontmatter line (or the body) and `updated:`, and a toast in its words.
 9. VP-6 and VP-2, moves: filter Type to feature and task (Todo shows ABC-0001, ABC-0003, ABC-0005), drag ABC-0005 between ABC-0001 and ABC-0003, clear the filter. Expect the lane ABC-0001, ABC-0005, ABC-0002, ABC-0003, ABC-0004, ABC-0010, and `$D list status=todo` in that order, with `order:` 1 to 6 written to those six files. Drag ABC-0010 to In progress: expect its folder under `docs/dev/in-progress/` and its `order:` gone.
 10. VP-6, the keyboard: focus ABC-0003, press Alt+Up. Expect `ABC-0003 moved to position 3 of 5 in Todo` read out (or shown in DevTools' accessibility tree for the live region) and the lane ABC-0001, ABC-0005, ABC-0003, ABC-0002, ABC-0004. Press Alt+Right: expect `ABC-0003 moved to In progress`.
 11. VP-6, Tab: from Todo's New ticket button, Tab through the board into an open drawer to its More actions button. Expect every control reached with a visible focus ring.
@@ -2402,9 +2629,9 @@ Run every step in one shell: the steps share `SCR`, `D`, `F`, `LAN` and `PID`. A
 
 1. Open http://localhost:7701/board in Chrome with DevTools open on the Network panel, filtered on `api`. Expect the board with Backlog, Todo, In progress, Review and Done, and every request starting with `/api/v1/`.
 2. Click ABC-0006 (Plain body), then its description. Expect the editor on the Visual tab with no warning bar. Press Escape. Expect it closed, no toast, and `git -C $SCR/repo status --short` printing nothing.
-3. Click ABC-0001, then its description. Expect the bar `Some formatting here can't be edited visually` and the Markdown tab showing the `<!-- ... -->` hints. Do the same on ABC-0007: the bar and the Markdown tab for its table. Press Escape each time. Expect `git -C $SCR/repo status --short` still empty.
+3. Click ABC-0001. Expect its description to show the feature template's guidance as greyed hint lines under the headings, and placeholders such as `specific role` greyed. Click the description. Expect the Visual tab with no warning bar and the same greyed hints. Click ABC-0007, then its description. Expect the bar `Some formatting here can't be edited visually` and the Markdown tab for its table. Press Escape each time. Expect `git -C $SCR/repo status --short` still empty.
 4. In ABC-0006's description change the word `filter` in the first sentence to `sort` and press Ctrl+Enter. Expect `Saved the description of ABC-0006` and `git -C $SCR/repo diff -U0` showing the `updated:` line and that one sentence changed. Run `git -C $SCR/repo commit -qam step`.
-5. Press Todo's **New ticket** button, type `Try the board`, press Enter. Expect `Created ABC-0009`, a new card at the bottom of Todo and its drawer open.
+5. Press Todo's **New ticket** button, type `Try the board`, press Enter. Expect `Created ABC-0009`, a new card at the bottom of Todo, and its drawer open with the template's section guidance shown as greyed hint lines.
 6. In ABC-0009's drawer change, one at a time: Type to bug, Priority to High, Assignee to bob, Points to 3, Due to 2026-11-02, a label `perf`, Sprint to SPRINT-0001, Parent to ABC-0008, and the title to `Try the whole board`. Expect a toast in the words of each change, the card following along, and `git -C $SCR/repo diff` showing only that field's line and `updated:` each time.
 7. Filter the board by Type to feature and task. Todo shows ABC-0001, ABC-0003 and ABC-0005. Drag ABC-0005 between ABC-0001 and ABC-0003, then clear the filter. Expect Todo in the order ABC-0001, ABC-0005, ABC-0002, ABC-0003, ABC-0004, ABC-0009, and `cd $SCR/repo && $D list status=todo` in the same order.
 8. Click ABC-0003's card, then press Escape to close the drawer with the focus on the card, and press Alt+Up. Expect the card one place up, after ABC-0005. Press Alt+Right. Expect it at the bottom of In progress, still focused.

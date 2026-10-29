@@ -53,7 +53,7 @@ The browser acts as `meta.me`: it is the reporter of the tickets it creates. Wit
 
 **Description.** The body is edited with TipTap, with StarterKit, Table, TaskList, Link and `@tiptap/markdown`, built as a separate chunk that the board preloads once it is idle, so it stays out of the initial JavaScript budget. Clicking the rendered body replaces it with the editor at the same scroll position.
 
-When the editor opens, it parses the body and serialises it again. When the result differs from the body after trimming trailing whitespace, the editor shows the bar "Some formatting here can't be edited visually" and opens on a **Markdown** tab, a plain textarea of the source; the visual tab stays available with the bar shown. A body the user did not change is never sent. Leaving the editor or Ctrl+Enter saves; Escape discards, after a confirm when the text changed.
+The editor keeps each `<!-- -->` comment, such as a template's guidance under a heading, as a greyed italic placeholder line that can be selected and deleted, and saves it back unchanged; it keeps a template's `<placeholders>` and the `[ ]` of its numbered criteria the same way, so a template body opens in the visual editor. The rendered body in the drawer shows each comment and placeholder with the same look, so a new ticket shows its section guidance before anyone edits it. When the editor opens, it parses the body and serialises it again. When the result differs from the body after trimming trailing whitespace, the editor shows the bar "Some formatting here can't be edited visually" and opens on a **Markdown** tab, a plain textarea of the source; the visual tab stays available with the bar shown. A body the user did not change is never sent. Leaving the editor or Ctrl+Enter saves; Escape discards, after a confirm when the text changed.
 
 **Fields.** Type, Priority, Column and Assignee become the dropdowns of DEV-0004's mockup: borderless until hovered, the value's glyph in a fixed slot, and in the Assignee menu the chosen person's avatar replaced by the tick. Points, Due, Labels, Sprint and Parent become inline controls of the same kind. Each choice sends one request and confirms with a toast in the words of the change, such as `Moved DEV-0016 to review`.
 
@@ -133,9 +133,9 @@ Vitest is added to `web/` for two pure modules: the position a drop sends under 
 - Verified when: `diskette edit CODE --priority High` from a terminal shows the changed-on-disk notice; saving the body then returns 409 and offers the three choices; Keep mine writes the edit over the new hash with the new priority kept; and `curl -X PATCH` without `expected_hash` returns 428.
 
 **VP-4: Editor fidelity (AC 4)**
-- Preconditions: tickets whose bodies hold a `<!-- -->` hint, a table and a task list, and one plain body.
-- Expectations: the plain body opens visually; the others open on the Markdown tab with the bar.
-- Verified when: opening and leaving each body without typing leaves `git status` clean, and an edit of one word in the plain body shows a one-line diff.
+- Preconditions: tickets whose bodies hold a type's template with its `<!-- -->` hints, a task list, an unpadded table, and one plain body.
+- Expectations: the template body, the task list and the plain body open visually, the template's hints shown as greyed placeholder lines; only the table body opens on the Markdown tab with the bar.
+- Verified when: opening and leaving each body without typing leaves `git status` clean, an edit of one word in the plain body shows a one-line diff, and a new ticket's drawer shows its template hints as hint lines before it is edited.
 
 **VP-5: Write guard (AC 5)**
 - Preconditions: the binary served once with `--host <LAN address>`, once with `--host <LAN address> --allow-writes` and once with `--http`.
