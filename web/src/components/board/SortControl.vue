@@ -1,6 +1,7 @@
 <script setup>
 import { computed } from 'vue'
-import Icon from '../icons/Icon.vue'
+import IconArrowUpDown from '@/components/icons/IconArrowUpDown.vue'
+import IconChevronDown from '@/components/icons/IconChevronDown.vue'
 import DropMenu from '../controls/DropMenu.vue'
 import { useBoardView } from '../../composables/useBoardView.js'
 
@@ -25,9 +26,9 @@ function pick(key) {
   <DropMenu :items="items" role="menuitemradio" :keep-open="false" @pick="pick">
     <template #trigger="{ open, toggle }">
       <button class="btn ghost sm dk-sort" type="button" aria-haspopup="menu" :aria-expanded="open" @click="toggle">
-        <Icon class="s16" name="arrow-up-down" />
+        <IconArrowUpDown class="s16" />
         <span class="dk-sort-lbl">{{ current }}</span>
-        <Icon class="s14" name="chevron-down" />
+        <IconChevronDown class="s14" />
       </button>
     </template>
   </DropMenu>

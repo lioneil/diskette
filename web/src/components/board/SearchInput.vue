@@ -1,6 +1,6 @@
 <script setup>
 import { onBeforeUnmount, onMounted, ref } from 'vue'
-import Icon from '../icons/Icon.vue'
+import IconSearch from '@/components/icons/IconSearch.vue'
 
 const model = defineModel({ type: String, default: '' })
 const input = ref(null)
@@ -20,7 +20,7 @@ onBeforeUnmount(() => document.removeEventListener('keydown', onKey))
 
 <template>
   <span class="field-text sm dk-filter-text">
-    <Icon name="search" />
+    <IconSearch />
     <input
       ref="input"
       v-model="model"

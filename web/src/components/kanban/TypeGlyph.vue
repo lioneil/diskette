@@ -1,11 +1,14 @@
 <script setup>
-import Icon from '../icons/Icon.vue'
+import IconBug from '@/components/icons/IconBug.vue'
+import IconLightbulb from '@/components/icons/IconLightbulb.vue'
+import IconSquareCheck from '@/components/icons/IconSquareCheck.vue'
+import IconZap from '@/components/icons/IconZap.vue'
 
 defineProps({ type: { type: String, default: 'task' } })
 
-const TYPE_ICON = { feature: 'lightbulb', task: 'square-check', bug: 'bug', epic: 'zap' }
+const TYPE_ICON = { feature: IconLightbulb, task: IconSquareCheck, bug: IconBug, epic: IconZap }
 </script>
 
 <template>
-  <span :class="['dk-type', type]"><Icon :name="TYPE_ICON[type] || 'square-check'" /></span>
+  <span :class="['dk-type', type]"><component :is="TYPE_ICON[type] || IconSquareCheck" /></span>
 </template>

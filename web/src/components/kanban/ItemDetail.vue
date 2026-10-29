@@ -1,7 +1,10 @@
 <script setup>
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
-import Icon from '../icons/Icon.vue'
+import IconInfo from '@/components/icons/IconInfo.vue'
+import IconLink from '@/components/icons/IconLink.vue'
+import IconSearch from '@/components/icons/IconSearch.vue'
+import IconX from '@/components/icons/IconX.vue'
 import Markdown from '../controls/Markdown.vue'
 import DocSection from '../controls/DocSection.vue'
 import CopyButton from '../controls/CopyButton.vue'
@@ -182,17 +185,17 @@ onBeforeUnmount(() => {
           aria-label="Copy the ticket's file path"
           :copy="() => copyPath(shown.path)"
         />
-        <CopyButton class="sm" icon="link" data-tip="Copy link" aria-label="Copy link to this ticket" :copy="copyLink" />
+        <CopyButton class="sm" :icon="IconLink" data-tip="Copy link" aria-label="Copy link to this ticket" :copy="copyLink" />
       </template>
       <button ref="closeBtn" class="btn ghost icon-only sm" type="button" aria-label="Close ticket" @click="emit('close')">
-        <Icon name="x" />
+        <IconX />
       </button>
     </div>
 
     <OutlineRail v-if="shown" :scroller="bodyEl" />
     <div ref="bodyEl" class="drawer-body">
       <div v-if="notFound" class="empty">
-        <div class="glyph"><Icon name="search" /></div>
+        <div class="glyph"><IconSearch /></div>
         <p class="t">No ticket {{ code }}</p>
         <p>No ticket has this code. It may never have existed.</p>
         <div class="actions"><router-link class="btn outline sm" to="/board">Back to the board</router-link></div>
@@ -229,7 +232,7 @@ onBeforeUnmount(() => {
         <div class="kd-sec">
           <h5>Comments <em>{{ shown.comments?.length || 0 }}</em></h5>
           <TicketComments :code="shown.code" :comments="shown.comments || []" :root="root" />
-          <p class="info-note dk-cli-hint"><Icon name="info" /><span>Comments are added from the CLI or by an agent for now.</span></p>
+          <p class="info-note dk-cli-hint"><IconInfo /><span>Comments are added from the CLI or by an agent for now.</span></p>
         </div>
       </template>
     </div>

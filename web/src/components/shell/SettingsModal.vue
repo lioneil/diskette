@@ -1,6 +1,9 @@
 <script setup>
 import { computed, onMounted, ref } from 'vue'
-import Icon from '../icons/Icon.vue'
+import IconMonitor from '@/components/icons/IconMonitor.vue'
+import IconMoon from '@/components/icons/IconMoon.vue'
+import IconSun from '@/components/icons/IconSun.vue'
+import IconX from '@/components/icons/IconX.vue'
 import { useEscapeClose } from '../../composables/useEscapeClose.js'
 import { useMeta } from '../../composables/useMeta.js'
 import { useTheme } from '../../composables/useTheme.js'
@@ -12,9 +15,9 @@ const { theme, setTheme } = useTheme()
 
 const dialog = ref(null)
 const themes = [
-  { key: 'system', label: 'System', icon: 'monitor' },
-  { key: 'light', label: 'Light', icon: 'sun' },
-  { key: 'dark', label: 'Dark', icon: 'moon' },
+  { key: 'system', label: 'System', icon: IconMonitor },
+  { key: 'light', label: 'Light', icon: IconSun },
+  { key: 'dark', label: 'Dark', icon: IconMoon },
 ]
 const address = window.location.origin
 const me = computed(() => meta.value?.me)
@@ -30,7 +33,7 @@ onMounted(() => dialog.value?.querySelector('[aria-pressed="true"]')?.focus())
       <div class="dialog-head">
         <h2 id="settings-title" class="dialog-title">Settings</h2>
         <button class="btn ghost icon-only sm" type="button" aria-label="Close" @click="emit('close')">
-          <Icon name="x" />
+          <IconX />
         </button>
       </div>
       <div class="dialog-body">
@@ -49,7 +52,7 @@ onMounted(() => dialog.value?.querySelector('[aria-pressed="true"]')?.focus())
                   :aria-pressed="theme === t.key"
                   @click="setTheme(t.key)"
                 >
-                  <Icon class="s16" :name="t.icon" /> {{ t.label }}
+                  <component :is="t.icon" class="s16" /> {{ t.label }}
                 </button>
               </div>
             </div>

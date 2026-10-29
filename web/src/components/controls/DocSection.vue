@@ -1,6 +1,11 @@
 <script setup>
 import { computed, nextTick, onMounted, ref, watch } from 'vue'
-import Icon from '../icons/Icon.vue'
+import IconChevronDown from '@/components/icons/IconChevronDown.vue'
+import IconExternalLink from '@/components/icons/IconExternalLink.vue'
+import IconFileText from '@/components/icons/IconFileText.vue'
+import IconInfo from '@/components/icons/IconInfo.vue'
+import IconListOrdered from '@/components/icons/IconListOrdered.vue'
+import IconNotebookPen from '@/components/icons/IconNotebookPen.vue'
 import Markdown from './Markdown.vue'
 import CopyButton from './CopyButton.vue'
 import { getFile } from '@/api/files.js'
@@ -24,7 +29,7 @@ const loading = ref(false)
 
 const fileName = computed(() => props.doc.path.split('/').pop())
 const kind = computed(() => props.doc.kind.charAt(0).toUpperCase() + props.doc.kind.slice(1))
-const icon = computed(() => ({ spec: 'notebook-pen', plan: 'list-ordered' })[props.doc.kind] || 'file-text')
+const icon = computed(() => ({ spec: IconNotebookPen, plan: IconListOrdered })[props.doc.kind] || IconFileText)
 const fileUrl =computed(() => '/files/' + props.doc.path.split('/').map(encodeURIComponent).join('/'))
 
 async function onToggle() {
@@ -54,14 +59,14 @@ watch(() => props.target, reveal)
 <template>
   <details ref="el" class="accordion" :data-kind="doc.kind" @toggle="onToggle">
     <summary>
-      <Icon :name="icon" />{{ kind }}<span class="fn">{{ fileName }}</span>
+      <component :is="icon" />{{ kind }}<span class="fn">{{ fileName }}</span>
       <CopyButton
         class="xs dk-doc-copy"
         :aria-label="`Copy the path of ${fileName}`"
         title="Copy path"
         :copy="() => copyPath(doc.path)"
       />
-      <Icon name="chevron-down" />
+      <IconChevronDown />
     </summary>
     <div class="acc-body">
       <div class="dk-doc-body">
@@ -71,13 +76,13 @@ watch(() => props.target, reveal)
           <div class="skeleton" style="width: 70%"></div>
         </div>
         <p v-else-if="failure" class="info-note warning" role="alert">
-          <Icon name="info" /><span>{{ failure.message }} {{ failure.hint }}</span>
+          <IconInfo /><span>{{ failure.message }} {{ failure.hint }}</span>
         </p>
         <template v-else-if="text !== null">
           <Markdown v-if="text.trim()" :source="text" :path="doc.path" :root="root" />
           <div v-else class="dk-md dk-empty">This file is empty.</div>
           <div class="dk-doc-foot">
-            <a class="btn link sm" :href="fileUrl" target="_blank" rel="noopener">Open file <Icon name="external-link" /></a>
+            <a class="btn link sm" :href="fileUrl" target="_blank" rel="noopener">Open file <IconExternalLink /></a>
           </div>
         </template>
       </div>

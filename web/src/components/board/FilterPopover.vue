@@ -1,6 +1,6 @@
 <script setup>
 import { computed } from 'vue'
-import Icon from '../icons/Icon.vue'
+import IconChevronDown from '@/components/icons/IconChevronDown.vue'
 import DropMenu from '../controls/DropMenu.vue'
 
 // One filter menu. options are { value, label, handle?, nobody? }; the selection is a list of values.
@@ -41,7 +41,7 @@ function toggle(value) {
       >
         {{ label }}
         <span v-if="modelValue.length" class="badge soft">{{ modelValue.length }}</span>
-        <Icon class="s14" name="chevron-down" />
+        <IconChevronDown class="s14" />
       </button>
     </template>
   </DropMenu>

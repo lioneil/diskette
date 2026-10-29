@@ -1,6 +1,14 @@
 <script setup>
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
+import IconColumns3 from '@/components/icons/IconColumns3.vue'
+import IconKeyboard from '@/components/icons/IconKeyboard.vue'
+import IconLink from '@/components/icons/IconLink.vue'
+import IconMonitor from '@/components/icons/IconMonitor.vue'
+import IconMoon from '@/components/icons/IconMoon.vue'
+import IconPanelLeft from '@/components/icons/IconPanelLeft.vue'
+import IconSettings from '@/components/icons/IconSettings.vue'
+import IconSun from '@/components/icons/IconSun.vue'
 import AppBar from './components/shell/AppBar.vue'
 import OfflineBanner from './components/shell/OfflineBanner.vue'
 import SettingsModal from './components/shell/SettingsModal.vue'
@@ -116,23 +124,23 @@ const commands = computed(() => {
   const list = [
     {
       label: 'Go to the board',
-      icon: 'columns-3',
+      icon: IconColumns3,
       run: () => {
         hide(false)
         router.push('/board')
       },
     },
-    { label: 'Open settings', icon: 'settings', kbd: ['mod', ','], run: () => show('settings') },
-    { label: 'Theme: follow the system', icon: 'monitor', run: pickTheme('system', 'Theme follows the system') },
-    { label: 'Theme: light', icon: 'sun', run: pickTheme('light', 'Light theme') },
-    { label: 'Theme: dark', icon: 'moon', run: pickTheme('dark', 'Dark theme') },
-    { label: 'Show keyboard shortcuts', icon: 'keyboard', kbd: ['?'], run: () => show('shortcuts') },
-    { label: 'Toggle the sidebar', icon: 'panel-left', kbd: ['['], run: then(toggleSide) },
+    { label: 'Open settings', icon: IconSettings, kbd: ['mod', ','], run: () => show('settings') },
+    { label: 'Theme: follow the system', icon: IconMonitor, run: pickTheme('system', 'Theme follows the system') },
+    { label: 'Theme: light', icon: IconSun, run: pickTheme('light', 'Light theme') },
+    { label: 'Theme: dark', icon: IconMoon, run: pickTheme('dark', 'Dark theme') },
+    { label: 'Show keyboard shortcuts', icon: IconKeyboard, kbd: ['?'], run: () => show('shortcuts') },
+    { label: 'Toggle the sidebar', icon: IconPanelLeft, kbd: ['['], run: then(toggleSide) },
   ]
   if (code.value) {
     list.push({
       label: 'Copy a link to this ticket',
-      icon: 'link',
+      icon: IconLink,
       run: then(() => copyTicketLink(code.value)),
     })
   }

@@ -1,5 +1,5 @@
 <script setup>
-import Icon from '../icons/Icon.vue'
+import IconSearch from '@/components/icons/IconSearch.vue'
 import Kbd from '../controls/Kbd.vue'
 import { isMac } from '../../composables/useShortcuts.js'
 
@@ -14,7 +14,7 @@ defineEmits(['open'])
     aria-keyshortcuts="Control+K Meta+K"
     @click="$emit('open')"
   >
-    <span class="lbl"><Icon name="search" /><span>Search diskette</span></span>
+    <span class="lbl"><IconSearch /><span>Search diskette</span></span>
     <Kbd>{{ isMac ? '⌘ K' : 'Ctrl K' }}</Kbd>
   </button>
 </template>

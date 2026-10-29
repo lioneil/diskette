@@ -59,7 +59,6 @@ body { overflow: hidden; }
 .dk-side .nav-row .status-dot { margin: 0 4px; }
 /* Freehand duotone glyphs: the outline follows the row's text colour, the second tone is the accent */
 .dk-fi { display: inline-flex; width: 20px; height: 20px; flex-shrink: 0; margin: -2px 0; }
-.dk-fi svg { width: 100%; height: 100%; }
 .dk-fi .ink { fill: currentColor; }
 .dk-fi .tint { fill: var(--accent); }
 .nav-row[aria-disabled="true"] .dk-fi .tint { fill: currentColor; }

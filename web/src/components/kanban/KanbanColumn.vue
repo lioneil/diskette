@@ -1,6 +1,6 @@
 <script setup>
 import { computed } from 'vue'
-import Icon from '../icons/Icon.vue'
+import IconChevronsLeftRight from '@/components/icons/IconChevronsLeftRight.vue'
 import KanbanCard from './KanbanCard.vue'
 import { columnDot, columnTitle } from '../../lib/columns.js'
 
@@ -27,7 +27,7 @@ const title = computed(() => columnTitle(props.column.name))
         :aria-label="`${collapsed ? 'Expand' : 'Collapse'} ${title}`"
         @click="$emit('toggle', column.name)"
       >
-        <Icon name="chevrons-left-right" />
+        <IconChevronsLeftRight />
       </button>
     </div>
     <div class="kcol-body" role="list">

@@ -1,6 +1,8 @@
 <script setup>
 import { ref, watch } from 'vue'
-import Icon from '../icons/Icon.vue'
+import IconKeyboard from '@/components/icons/IconKeyboard.vue'
+import IconPanelLeft from '@/components/icons/IconPanelLeft.vue'
+import IconSettings from '@/components/icons/IconSettings.vue'
 import CommandCentre from './CommandCentre.vue'
 import { useMeta } from '../../composables/useMeta.js'
 import { useLiveUpdates } from '../../composables/useLiveUpdates.js'
@@ -35,7 +37,7 @@ watch(pulse, () => {
         data-tip="Toggle sidebar ([)"
         @click="$emit('toggle-side')"
       >
-        <Icon name="panel-left" />
+        <IconPanelLeft />
       </button>
       <router-link v-if="meta" class="dk-brand" to="/board" :aria-label="`${meta.name} board, key ${meta.key}`">
         <b>{{ meta.name }}</b><span class="badge" title="Ticket key">{{ meta.key }}</span>
@@ -57,10 +59,10 @@ watch(pulse, () => {
         data-tip="Keyboard shortcuts (?)"
         @click="$emit('shortcuts')"
       >
-        <Icon name="keyboard" />
+        <IconKeyboard />
       </button>
       <button class="btn ghost icon-only sm" type="button" aria-label="Settings" data-tip="Settings" @click="$emit('settings')">
-        <Icon name="settings" />
+        <IconSettings />
       </button>
     </div>
   </header>

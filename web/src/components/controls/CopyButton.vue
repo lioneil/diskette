@@ -1,12 +1,13 @@
 <script setup>
 import { onBeforeUnmount, ref } from 'vue'
-import Icon from '../icons/Icon.vue'
+import IconCheck from '@/components/icons/IconCheck.vue'
+import IconCopy from '@/components/icons/IconCopy.vue'
 
 // An icon button that copies, then shows a check for a moment once the clipboard has the text.
 // copy is a function resolving to whether the copy worked, as useCopy's do.
 const props = defineProps({
   copy: { type: Function, required: true },
-  icon: { type: String, default: 'copy' },
+  icon: { type: Object, default: () => IconCopy },
 })
 
 const done = ref(false)
@@ -25,8 +26,8 @@ onBeforeUnmount(() => clearTimeout(timer))
 <template>
   <button class="btn ghost icon-only dk-copy" :class="{ done }" type="button" @click.prevent.stop="onClick">
     <Transition name="dk-copy" mode="out-in">
-      <Icon v-if="done" key="check" name="check" />
-      <Icon v-else key="icon" :name="icon" />
+      <IconCheck v-if="done" key="check" />
+      <component :is="icon" v-else key="icon" />
     </Transition>
   </button>
 </template>

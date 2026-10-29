@@ -1,6 +1,6 @@
 <script setup>
 import { computed } from 'vue'
-import Icon from '../icons/Icon.vue'
+import IconX from '@/components/icons/IconX.vue'
 import SearchInput from './SearchInput.vue'
 import FilterPopover from './FilterPopover.vue'
 import SortControl from './SortControl.vue'
@@ -83,7 +83,7 @@ function clear() {
           <FilterPopover v-for="m in menus" :key="m.key" v-model="filters[m.key]" :label="m.label" :options="m.options" />
         </div>
         <button v-if="anyMenuFilter" class="btn ghost sm dk-clear" type="button" @click="clear">
-          <Icon class="s16" name="x" /> Clear
+          <IconX class="s16" /> Clear
         </button>
         <span class="vsep" aria-hidden="true"></span>
         <SortControl />

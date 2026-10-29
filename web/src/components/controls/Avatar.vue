@@ -1,6 +1,6 @@
 <script setup>
 import { computed } from 'vue'
-import Icon from '../icons/Icon.vue'
+import IconBotMessageSquare from '@/components/icons/IconBotMessageSquare.vue'
 import { useMeta } from '../../composables/useMeta.js'
 
 const props = defineProps({ handle: { type: String, required: true } })
@@ -17,6 +17,6 @@ const initials = computed(() => {
 </script>
 
 <template>
-  <span v-if="agent" class="avatar c3 dk-agent" :title="name"><Icon name="bot-message-square" /></span>
+  <span v-if="agent" class="avatar c3 dk-agent" :title="name"><IconBotMessageSquare /></span>
   <span v-else class="avatar" :title="name">{{ initials }}</span>
 </template>

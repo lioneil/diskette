@@ -1,6 +1,8 @@
 <script setup>
 import { computed, nextTick, onMounted, ref, watch } from 'vue'
-import Icon from '../icons/Icon.vue'
+import IconSearch from '@/components/icons/IconSearch.vue'
+import IconSquareTerminal from '@/components/icons/IconSquareTerminal.vue'
+import IconX from '@/components/icons/IconX.vue'
 import Kbd from './Kbd.vue'
 import TypeGlyph from '../kanban/TypeGlyph.vue'
 import { listTickets } from '@/api/tickets.js'
@@ -139,8 +141,8 @@ onMounted(() => {
     <div ref="dialog" class="dialog flush palette" role="dialog" aria-modal="true" aria-label="Command palette">
       <div class="dialog-head">
         <span class="field-text">
-          <Icon name="search" />
-          <span v-if="commandMode" class="dk-mode" role="img" aria-label="Commands" title="Commands"><Icon name="square-terminal" /></span>
+          <IconSearch />
+          <span v-if="commandMode" class="dk-mode" role="img" aria-label="Commands" title="Commands"><IconSquareTerminal /></span>
           <input
             ref="input"
             v-model="query"
@@ -157,7 +159,7 @@ onMounted(() => {
           />
         </span>
         <button class="btn ghost icon-only sm" type="button" aria-label="Close" @click="emit('close')">
-          <Icon name="x" />
+          <IconX />
         </button>
       </div>
       <div id="pal-list" class="palette-list" role="listbox" aria-label="Results">
@@ -175,7 +177,7 @@ onMounted(() => {
             @mousemove="selected = i"
             @click="run(i)"
           >
-            <Icon :name="c.icon" />
+            <component :is="c.icon" />
             <span class="t"><template v-for="(p, n) in parts(c.label, term)" :key="n"><mark v-if="p.mark">{{ p.text }}</mark><template v-else>{{ p.text }}</template></template></span>
             <span class="meta"><Kbd v-for="k in c.kbd || []" :key="k" :mod="k === 'mod'">{{ k }}</Kbd></span>
           </button>

@@ -1,6 +1,7 @@
 <script setup>
 import { nextTick, onBeforeUnmount, ref } from 'vue'
-import Icon from '../icons/Icon.vue'
+import IconCheck from '@/components/icons/IconCheck.vue'
+import IconUser from '@/components/icons/IconUser.vue'
 import Avatar from './Avatar.vue'
 
 // A menu that opens under its trigger. Items are { key, label, checked, handle? }; a handle leads
@@ -116,9 +117,9 @@ onBeforeUnmount(unlisten)
           @click="pick(i)"
         >
           <span class="check">
-            <Icon v-if="it.checked" name="check" />
+            <IconCheck v-if="it.checked" />
             <Avatar v-else-if="it.handle" :handle="it.handle" />
-            <span v-else-if="it.nobody" class="avatar more dk-nobody" title="Unassigned"><Icon name="user" /></span>
+            <span v-else-if="it.nobody" class="avatar more dk-nobody" title="Unassigned"><IconUser /></span>
           </span>
           <span class="lbl">{{ it.label }}</span>
         </button>

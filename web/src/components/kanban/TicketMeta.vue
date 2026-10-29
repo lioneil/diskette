@@ -1,6 +1,6 @@
 <script setup>
 import { computed } from 'vue'
-import Icon from '../icons/Icon.vue'
+import IconUser from '@/components/icons/IconUser.vue'
 import Avatar from '../controls/Avatar.vue'
 import TypeGlyph from './TypeGlyph.vue'
 import { useBoard } from '../../composables/useBoard.js'
@@ -54,7 +54,7 @@ const stamps = computed(() =>
       <span class="dk-pick dk-static">
         <span class="dk-slot">
           <Avatar v-if="ticket.assignee" :handle="ticket.assignee" />
-          <span v-else class="avatar more dk-nobody" title="Unassigned"><Icon name="user" /></span>
+          <span v-else class="avatar more dk-nobody" title="Unassigned"><IconUser /></span>
         </span>
         <span v-if="ticket.assignee" class="dk-val">{{ ticket.assignee }}</span>
         <span v-else class="dk-val dim">Unassigned</span>

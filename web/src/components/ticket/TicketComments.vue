@@ -1,6 +1,6 @@
 <script setup>
 import { computed } from 'vue'
-import Icon from '../icons/Icon.vue'
+import IconInfo from '@/components/icons/IconInfo.vue'
 import CommentItem from './CommentItem.vue'
 
 // The comments in the order the API gives them. A reply sits under the comment it answers; a reply
@@ -36,6 +36,6 @@ const threads = computed(() => {
     </CommentItem>
   </div>
   <p v-else class="info-note dk-cli-hint">
-    <Icon name="info" /><span>No comments yet. Add one with <code>diskette comment {{ code }} "…"</code>.</span>
+    <IconInfo /><span>No comments yet. Add one with <code>diskette comment {{ code }} "…"</code>.</span>
   </p>
 </template>

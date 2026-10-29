@@ -1,6 +1,6 @@
 <script setup>
 import { onMounted, ref } from 'vue'
-import Icon from '../icons/Icon.vue'
+import IconX from '@/components/icons/IconX.vue'
 import Kbd from './Kbd.vue'
 import { useEscapeClose } from '../../composables/useEscapeClose.js'
 import { useFocusTrap } from '../../composables/useFocusTrap.js'
@@ -20,7 +20,7 @@ onMounted(() => closeBtn.value?.focus())
       <div class="dialog-head">
         <h2 id="keys-title" class="dialog-title">Keyboard shortcuts</h2>
         <button ref="closeBtn" class="btn ghost icon-only sm" type="button" aria-label="Close" @click="emit('close')">
-          <Icon name="x" />
+          <IconX />
         </button>
       </div>
       <div class="dialog-body">
