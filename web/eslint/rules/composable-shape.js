@@ -1,0 +1,36 @@
+import { basename } from 'node:path';
+
+// composables/useX.js exports one named function, useX, and nothing else.
+export default {
+  meta: {
+    type: 'suggestion',
+    docs: { description: 'One composable per file, exported by name' },
+    schema: [],
+    messages: {
+      name: 'A composable file is named useX.js.',
+      exports: 'A composable file exports one named function, {{ name }}, and nothing else.',
+    },
+  },
+  create(context) {
+    return {
+      Program(node) {
+        const file = basename(context.filename);
+        if (!/^use[A-Z][A-Za-z0-9]*\.js$/.test(file)) {
+          context.report({ node, messageId: 'name' });
+          return;
+        }
+        const name = file.slice(0, -3);
+        const exported = [];
+        for (const s of node.body) {
+          if (s.type === 'ExportDefaultDeclaration' || s.type === 'ExportAllDeclaration') exported.push('default');
+          if (s.type !== 'ExportNamedDeclaration') continue;
+          if (s.declaration?.type === 'FunctionDeclaration') exported.push(s.declaration.id.name);
+          if (s.declaration?.type === 'VariableDeclaration')
+            exported.push(...s.declaration.declarations.map((d) => d.id.name ?? '(pattern)'));
+          for (const spec of s.specifiers) exported.push(spec.exported.name);
+        }
+        if (exported.length !== 1 || exported[0] !== name) context.report({ node, messageId: 'exports', data: { name } });
+      },
+    };
+  },
+};
