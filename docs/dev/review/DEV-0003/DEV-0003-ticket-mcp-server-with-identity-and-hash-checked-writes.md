@@ -4,7 +4,7 @@ type: feature
 priority: High
 size: M
 created: 2026-10-27T15:08:53+08:00
-updated: 2026-10-29T17:00:23+08:00
+updated: 2026-10-29T17:08:56+08:00
 ---
 
 Child of DEV-0001 ([DEV-0001 spec](../../in-progress/DEV-0001/DEV-0001-spec-diskette.md)). Expose the domain services to AI agents as 13 MCP tools and two resources through the official MCP Go SDK, over stdio with `diskette mcp --as <handle>` and over HTTP at `/mcp` while `diskette serve` runs, acting as the agent's own team handle and refusing writes made from a stale read. Spec: [DEV-0003 spec](DEV-0003-spec-mcp-server-with-identity-and-hash-checked-writes.md). Plan: [DEV-0003 plan](DEV-0003-plan-mcp-server-with-identity-and-hash-checked-writes.md).
