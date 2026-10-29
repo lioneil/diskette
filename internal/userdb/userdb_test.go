@@ -1,0 +1,48 @@
+package userdb
+
+import (
+	"os"
+	"path/filepath"
+	"regexp"
+	"testing"
+)
+
+func TestATokenActsAsOneHandleInOneProject(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "diskette", "diskette.sqlite")
+	d, err := Open(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer d.Close()
+	token, err := d.Token("/work/shop", "claude", false)
+	if err != nil || !regexp.MustCompile(`^dsk_[A-Z2-7]{26}$`).MatchString(token) {
+		t.Fatalf("token %q %v", token, err)
+	}
+	if again, err := d.Token("/work/shop", "claude", false); err != nil || again != token {
+		t.Errorf("again %q %v", again, err)
+	}
+	if other, err := d.Token("/work/shop", "ada", false); err != nil || other == token {
+		t.Errorf("ada %q %v", other, err)
+	}
+	if handle, ok, err := d.Handle("/work/shop", token); err != nil || !ok || handle != "claude" {
+		t.Errorf("handle %q %v %v", handle, ok, err)
+	}
+	if _, ok, err := d.Handle("/work/cafe", token); err != nil || ok {
+		t.Errorf("another project took the token: %v %v", ok, err)
+	}
+	rotated, err := d.Token("/work/shop", "claude", true)
+	if err != nil || rotated == token {
+		t.Fatalf("rotated %q %v", rotated, err)
+	}
+	if _, ok, _ := d.Handle("/work/shop", token); ok {
+		t.Error("the old token still works")
+	}
+	if handle, ok, _ := d.Handle("/work/shop", rotated); !ok || handle != "claude" {
+		t.Errorf("rotated handle %q %v", handle, ok)
+	}
+	for p, want := range map[string]os.FileMode{path: 0o600, filepath.Dir(path): 0o700} {
+		if info, err := os.Stat(p); err != nil || info.Mode().Perm() != want {
+			t.Errorf("%s: %v %v", p, info.Mode().Perm(), err)
+		}
+	}
+}
