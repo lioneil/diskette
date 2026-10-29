@@ -69,7 +69,7 @@ type createInput struct {
 
 type updateInput struct {
 	Code         string    `json:"code" jsonschema:"the ticket's code, such as ABC-0001"`
-	ExpectedHash string    `json:"expected_hash" jsonschema:"the hash ticket_get returned; the update is refused when the ticket changed since"`
+	ExpectedHash string    `json:"expected_hash,omitempty" jsonschema:"the hash ticket_get returned; the update is refused when the ticket changed since"`
 	Title        *string   `json:"title,omitempty" jsonschema:"the new title"`
 	Type         *string   `json:"type,omitempty" jsonschema:"feature, task, bug or epic"`
 	Priority     *string   `json:"priority,omitempty" jsonschema:"Highest, High, Medium, Low or Lowest"`
@@ -154,7 +154,10 @@ func (h *handlers) ticketLink(_ context.Context, _ *mcp.CallToolRequest, in link
 			return nil, err
 		}
 		d, err := h.svc.Show(in.Code)
-		return d.Links, err
+		if err != nil {
+			return nil, err
+		}
+		return d.Links, nil
 	})
 }
 

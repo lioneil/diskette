@@ -191,6 +191,9 @@ func TestWritesActAsTheAgentAndNeedAFreshHash(t *testing.T) {
 	if got, isError := call(t, cs, "ticket_update", map[string]any{"code": "ABC-0001", "expected_hash": "", "title": "Overwrite"}); !isError || errorCode(got) != "validation" {
 		t.Errorf("no hash: %v", got)
 	}
+	if got, isError := call(t, cs, "ticket_update", map[string]any{"code": "ABC-0001", "title": "Overwrite"}); !isError || errorCode(got) != "validation" {
+		t.Errorf("no hash key: %v", got)
+	}
 	read := ticket["hash"].(string)
 	if got, isError := call(t, cs, "ticket_update", map[string]any{"code": "ABC-0001", "expected_hash": read, "priority": "High"}); isError {
 		t.Fatalf("fresh hash: %v", got)
@@ -235,6 +238,9 @@ func TestDocWriteNeedsTheHashDocGetReturns(t *testing.T) {
 	}
 	if got, isError := call(t, cs, "doc_write", map[string]any{"code": "ABC-0001", "kind": "spec", "content": "# Spec, third draft", "expected_hash": hash}); !isError || errorCode(got) != "conflict" {
 		t.Errorf("stale hash: %v", got)
+	}
+	if got, isError := call(t, cs, "doc_write", map[string]any{"code": "ABC-0001", "kind": "plan", "content": "# Plan", "expected_hash": hash}); !isError || errorCode(got) != "conflict" {
+		t.Errorf("hash for a missing document: %v", got)
 	}
 }
 
