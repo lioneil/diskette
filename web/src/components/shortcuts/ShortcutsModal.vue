@@ -1,9 +1,9 @@
 <script setup>
 import { onMounted, ref } from 'vue'
 import IconX from '@/components/icons/IconX.vue'
-import Kbd from './Kbd.vue'
-import { useEscapeClose } from '../../composables/useEscapeClose.js'
-import { useFocusTrap } from '../../composables/useFocusTrap.js'
+import Kbd from '@/components/controls/Kbd.vue'
+import { useEscapeClose } from '@/composables/useEscapeClose.js'
+import { useFocusTrap } from '@/composables/useFocusTrap.js'
 
 const emit = defineEmits(['close'])
 const dialog = ref(null)

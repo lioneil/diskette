@@ -3,6 +3,7 @@ import { nextTick, onBeforeUnmount, ref } from 'vue'
 import IconCheck from '@/components/icons/IconCheck.vue'
 import IconUser from '@/components/icons/IconUser.vue'
 import Avatar from './Avatar.vue'
+import FadeTransition from '@/components/animations/FadeTransition.vue'
 
 // A menu that opens under its trigger. Items are { key, label, checked, handle? }; a handle leads
 // the row with that person's avatar, which the tick replaces once the item is chosen.
@@ -97,7 +98,7 @@ onBeforeUnmount(unlisten)
 <template>
   <slot name="trigger" :open="open" :toggle="toggle" />
   <Teleport to="body">
-    <Transition enter-active-class="dk-entering" leave-active-class="dk-leaving">
+    <FadeTransition>
       <div
         v-if="open"
         ref="panel"
@@ -124,6 +125,6 @@ onBeforeUnmount(unlisten)
           <span class="lbl">{{ it.label }}</span>
         </button>
       </div>
-    </Transition>
+    </FadeTransition>
   </Teleport>
 </template>

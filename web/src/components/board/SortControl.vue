@@ -2,8 +2,8 @@
 import { computed } from 'vue'
 import IconArrowUpDown from '@/components/icons/IconArrowUpDown.vue'
 import IconChevronDown from '@/components/icons/IconChevronDown.vue'
-import DropMenu from '../controls/DropMenu.vue'
-import { useBoardView } from '../../composables/useBoardView.js'
+import DropMenu from '@/components/controls/DropMenu.vue'
+import { useBoardView } from '@/composables/useBoardView.js'
 
 const SORTS = [
   { key: 'manual', label: 'Manual order' },

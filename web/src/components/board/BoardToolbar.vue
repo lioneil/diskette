@@ -1,13 +1,13 @@
 <script setup>
 import { computed } from 'vue'
 import IconX from '@/components/icons/IconX.vue'
-import SearchInput from './SearchInput.vue'
+import SearchInput from '@/components/controls/SearchInput.vue'
 import FilterPopover from './FilterPopover.vue'
 import SortControl from './SortControl.vue'
-import { useBoard } from '../../composables/useBoard.js'
-import { useBoardView } from '../../composables/useBoardView.js'
-import { DEFAULT_FILTERS, NONE, PRIORITY_RANK } from '../../lib/boardView.js'
-import { cap } from '../../lib/text.js'
+import { useBoard } from '@/composables/useBoard.js'
+import { useBoardView } from '@/composables/useBoardView.js'
+import { DEFAULT_FILTERS, NONE, PRIORITY_RANK } from '@/lib/boardView.js'
+import { cap } from '@/lib/text.js'
 
 const { tickets } = useBoard()
 const { text, filters, viewColumns } = useBoardView()

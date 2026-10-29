@@ -7,9 +7,9 @@ import IconInfo from '@/components/icons/IconInfo.vue'
 import IconListOrdered from '@/components/icons/IconListOrdered.vue'
 import IconNotebookPen from '@/components/icons/IconNotebookPen.vue'
 import Markdown from './Markdown.vue'
-import CopyButton from './CopyButton.vue'
+import CopyButton from '@/components/controls/CopyButton.vue'
 import { getFile } from '@/api/files.js'
-import { useCopy } from '../../composables/useCopy.js'
+import { useCopy } from '@/composables/useCopy.js'
 
 // One document of a ticket, as a Gesso accordion read as a file row. It is collapsed until opened,
 // and fetches the file the first time.

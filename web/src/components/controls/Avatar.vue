@@ -1,7 +1,7 @@
 <script setup>
 import { computed } from 'vue'
 import IconBotMessageSquare from '@/components/icons/IconBotMessageSquare.vue'
-import { useMeta } from '../../composables/useMeta.js'
+import { useMeta } from '@/composables/useMeta.js'
 
 const props = defineProps({ handle: { type: String, required: true } })
 const { meta } = useMeta()

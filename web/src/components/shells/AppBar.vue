@@ -3,9 +3,9 @@ import { ref, watch } from 'vue'
 import IconKeyboard from '@/components/icons/IconKeyboard.vue'
 import IconPanelLeft from '@/components/icons/IconPanelLeft.vue'
 import IconSettings from '@/components/icons/IconSettings.vue'
-import CommandCentre from './CommandCentre.vue'
-import { useMeta } from '../../composables/useMeta.js'
-import { useLiveUpdates } from '../../composables/useLiveUpdates.js'
+import CommandPaletteTrigger from '@/components/command/CommandPaletteTrigger.vue'
+import { useMeta } from '@/composables/useMeta.js'
+import { useLiveUpdates } from '@/composables/useLiveUpdates.js'
 
 defineProps({ sideShown: { type: Boolean, default: true } })
 defineEmits(['toggle-side', 'palette', 'shortcuts', 'settings'])
@@ -43,7 +43,7 @@ watch(pulse, () => {
         <b>{{ meta.name }}</b><span class="badge" title="Ticket key">{{ meta.key }}</span>
       </router-link>
     </div>
-    <CommandCentre @open="$emit('palette')" />
+    <CommandPaletteTrigger @open="$emit('palette')" />
     <div class="dk-bar-end">
       <span
         :class="['dk-live', { off: !connected, pulse: ringing }]"

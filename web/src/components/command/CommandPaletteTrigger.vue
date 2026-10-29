@@ -1,7 +1,7 @@
 <script setup>
 import IconSearch from '@/components/icons/IconSearch.vue'
-import Kbd from '../controls/Kbd.vue'
-import { isMac } from '../../composables/useShortcuts.js'
+import Kbd from '@/components/controls/Kbd.vue'
+import { isMac } from '@/composables/useShortcuts.js'
 
 defineEmits(['open'])
 </script>

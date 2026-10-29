@@ -1,7 +1,7 @@
 import { ref } from 'vue'
 import { openEvents } from '@/api/events.js'
 import { useBoard } from './useBoard.js'
-import { dispatch, debounce } from '../lib/live.js'
+import { dispatch, debounce } from '@/lib/live.js'
 
 // One event stream for the whole app, shared by every caller. connected is false while it is down.
 const connected = ref(true)

@@ -1,7 +1,7 @@
 <script setup>
-import Avatar from '../controls/Avatar.vue'
-import Markdown from '../controls/Markdown.vue'
-import { relativeTime, formatDate } from '../../lib/dates.js'
+import Avatar from '@/components/controls/Avatar.vue'
+import Markdown from '@/components/document/Markdown.vue'
+import { relativeTime, formatDate } from '@/lib/dates.js'
 
 // One comment: author, time and Markdown body. The default slot holds the replies under a top comment.
 defineProps({

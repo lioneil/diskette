@@ -1,16 +1,16 @@
 <script setup>
 import { computed, nextTick } from 'vue'
-import Avatar from '../controls/Avatar.vue'
+import Avatar from '@/components/controls/Avatar.vue'
 import IconFreehandBoard from '@/components/icons/IconFreehandBoard.vue'
 import IconFreehandChat from '@/components/icons/IconFreehandChat.vue'
 import IconFreehandReports from '@/components/icons/IconFreehandReports.vue'
 import IconFreehandSprints from '@/components/icons/IconFreehandSprints.vue'
 import IconFreehandWiki from '@/components/icons/IconFreehandWiki.vue'
 import IconUser from '@/components/icons/IconUser.vue'
-import { useBoard } from '../../composables/useBoard.js'
-import { useMeta } from '../../composables/useMeta.js'
-import { useBoardView } from '../../composables/useBoardView.js'
-import { columnDot, columnTitle } from '../../lib/columns.js'
+import { useBoard } from '@/composables/useBoard.js'
+import { useMeta } from '@/composables/useMeta.js'
+import { useBoardView } from '@/composables/useBoardView.js'
+import { columnDot, columnTitle } from '@/lib/columns.js'
 
 const emit = defineEmits(['settings', 'navigate'])
 const { columns, tickets } = useBoard()

@@ -1,7 +1,7 @@
 <script setup>
 import { computed } from 'vue'
 import IconChevronDown from '@/components/icons/IconChevronDown.vue'
-import DropMenu from '../controls/DropMenu.vue'
+import DropMenu from '@/components/controls/DropMenu.vue'
 
 // One filter menu. options are { value, label, handle?, nobody? }; the selection is a list of values.
 const props = defineProps({

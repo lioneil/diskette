@@ -1,12 +1,12 @@
 <script setup>
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import BoardToolbar from '../board/BoardToolbar.vue'
+import BoardToolbar from '@/components/board/BoardToolbar.vue'
 import KanbanColumn from './KanbanColumn.vue'
-import ItemDetail from './ItemDetail.vue'
-import { useBoard } from '../../composables/useBoard.js'
-import { useBoardView } from '../../composables/useBoardView.js'
-import { DEFAULT_FILTERS } from '../../lib/boardView.js'
+import ItemDetail from '@/components/ticket/ItemDetail.vue'
+import { useBoard } from '@/composables/useBoard.js'
+import { useBoardView } from '@/composables/useBoardView.js'
+import { DEFAULT_FILTERS } from '@/lib/boardView.js'
 
 const { error, load } = useBoard()
 const { text, filters, viewColumns, collapsed, toggleColumn } = useBoardView()

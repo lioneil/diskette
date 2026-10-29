@@ -4,9 +4,9 @@ import { useRoute } from 'vue-router'
 import IconFileText from '@/components/icons/IconFileText.vue'
 import IconMessageSquare from '@/components/icons/IconMessageSquare.vue'
 import IconTimer from '@/components/icons/IconTimer.vue'
-import Avatar from '../controls/Avatar.vue'
-import TypeGlyph from './TypeGlyph.vue'
-import { labelClass } from '../../lib/labels.js'
+import Avatar from '@/components/controls/Avatar.vue'
+import TypeGlyph from '@/components/ticket/TypeGlyph.vue'
+import { labelClass } from '@/lib/labels.js'
 
 const props = defineProps({ ticket: { type: Object, required: true } })
 

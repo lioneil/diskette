@@ -1,8 +1,8 @@
 <script setup>
 import { computed } from 'vue'
-import TypeGlyph from '../kanban/TypeGlyph.vue'
-import { useBoard } from '../../composables/useBoard.js'
-import { columnDot, columnTitle } from '../../lib/columns.js'
+import TypeGlyph from '@/components/ticket/TypeGlyph.vue'
+import { useBoard } from '@/composables/useBoard.js'
+import { columnDot, columnTitle } from '@/lib/columns.js'
 
 // The tickets this one is linked to, grouped by how they are linked. The type and column come from
 // the board's list when that ticket is on it.

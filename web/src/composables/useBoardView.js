@@ -7,7 +7,7 @@ import {
   filterTickets,
   groupByColumn,
   sortTickets,
-} from '../lib/boardView.js'
+} from '@/lib/boardView.js'
 
 const STORAGE_KEY = 'diskette.board.view'
 

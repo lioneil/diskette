@@ -4,10 +4,10 @@ import IconMonitor from '@/components/icons/IconMonitor.vue'
 import IconMoon from '@/components/icons/IconMoon.vue'
 import IconSun from '@/components/icons/IconSun.vue'
 import IconX from '@/components/icons/IconX.vue'
-import { useEscapeClose } from '../../composables/useEscapeClose.js'
-import { useMeta } from '../../composables/useMeta.js'
-import { useTheme } from '../../composables/useTheme.js'
-import { useFocusTrap } from '../../composables/useFocusTrap.js'
+import { useEscapeClose } from '@/composables/useEscapeClose.js'
+import { useMeta } from '@/composables/useMeta.js'
+import { useTheme } from '@/composables/useTheme.js'
+import { useFocusTrap } from '@/composables/useFocusTrap.js'
 
 const emit = defineEmits(['close'])
 const { meta } = useMeta()

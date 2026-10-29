@@ -9,20 +9,19 @@ import IconMoon from '@/components/icons/IconMoon.vue'
 import IconPanelLeft from '@/components/icons/IconPanelLeft.vue'
 import IconSettings from '@/components/icons/IconSettings.vue'
 import IconSun from '@/components/icons/IconSun.vue'
-import AppBar from './components/shell/AppBar.vue'
-import OfflineBanner from './components/shell/OfflineBanner.vue'
-import SettingsModal from './components/shell/SettingsModal.vue'
-import Sidebar from './components/sidebar/Sidebar.vue'
-import CommandPalette from './components/controls/CommandPalette.vue'
-import ShortcutsModal from './components/controls/ShortcutsModal.vue'
-import Toaster from './components/controls/Toaster.vue'
-import { useCopy } from './composables/useCopy.js'
-import { useLiveUpdates } from './composables/useLiveUpdates.js'
-import { useMeta } from './composables/useMeta.js'
-import { useRecent } from './composables/useRecent.js'
-import { useShortcuts } from './composables/useShortcuts.js'
-import { useTheme } from './composables/useTheme.js'
-import { useToast } from './composables/useToast.js'
+import FadeTransition from '@/components/animations/FadeTransition.vue'
+import SettingsModal from '@/components/settings/SettingsModal.vue'
+import DefaultLayout from '@/layouts/default.vue'
+import CommandPalette from '@/components/command/CommandPalette.vue'
+import ShortcutsModal from '@/components/shortcuts/ShortcutsModal.vue'
+import Toaster from '@/components/controls/Toaster.vue'
+import { useCopy } from '@/composables/useCopy.js'
+import { useLiveUpdates } from '@/composables/useLiveUpdates.js'
+import { useMeta } from '@/composables/useMeta.js'
+import { useRecent } from '@/composables/useRecent.js'
+import { useShortcuts } from '@/composables/useShortcuts.js'
+import { useTheme } from '@/composables/useTheme.js'
+import { useToast } from '@/composables/useToast.js'
 
 const route = useRoute()
 const router = useRouter()
@@ -189,32 +188,24 @@ onBeforeUnmount(() => phone.removeEventListener('change', onPhone))
 </script>
 
 <template>
-  <div class="dk-app" :inert="!!overlay">
-    <AppBar
-      :side-shown="sideShown"
-      @toggle-side="toggleSide"
-      @palette="show('palette')"
-      @shortcuts="show('shortcuts')"
-      @settings="show('settings')"
-    />
-    <Transition enter-active-class="dk-entering" leave-active-class="dk-leaving">
-      <OfflineBanner v-if="!connected" @retry="retry" />
-    </Transition>
-    <div class="dk-body">
-      <Transition enter-active-class="dk-entering" leave-active-class="dk-leaving">
-        <Sidebar v-if="sideShown" :inert="!!code" @settings="show('settings')" @navigate="closeSheet" />
-      </Transition>
-      <main id="main" class="dk-main" :inert="!!code || (mobile && sideShown)">
-        <router-view />
-      </main>
-      <Transition enter-active-class="dk-entering" leave-active-class="dk-leaving">
-        <div v-if="mobile && sideShown" class="dk-scrim" aria-hidden="true" @click="sideShown = false"></div>
-      </Transition>
-      <div id="dk-overlays"></div>
-    </div>
-  </div>
+  <DefaultLayout
+    :overlay="overlay"
+    :code="code"
+    :mobile="mobile"
+    :side-shown="sideShown"
+    :connected="connected"
+    @toggle-side="toggleSide"
+    @palette="show('palette')"
+    @shortcuts="show('shortcuts')"
+    @settings="show('settings')"
+    @navigate="closeSheet"
+    @close-sheet="sideShown = false"
+    @retry="retry"
+  >
+    <router-view />
+  </DefaultLayout>
   <Teleport to="body">
-    <Transition enter-active-class="dk-entering" leave-active-class="dk-leaving">
+    <FadeTransition>
       <CommandPalette
         v-if="overlay === 'palette'"
         v-model:query="paletteQuery"
@@ -222,13 +213,13 @@ onBeforeUnmount(() => phone.removeEventListener('change', onPhone))
         @open="openTicket"
         @close="hide()"
       />
-    </Transition>
-    <Transition enter-active-class="dk-entering" leave-active-class="dk-leaving">
+    </FadeTransition>
+    <FadeTransition>
       <SettingsModal v-if="overlay === 'settings'" @close="hide()" />
-    </Transition>
-    <Transition enter-active-class="dk-entering" leave-active-class="dk-leaving">
+    </FadeTransition>
+    <FadeTransition>
       <ShortcutsModal v-if="overlay === 'shortcuts'" @close="hide()" />
-    </Transition>
+    </FadeTransition>
   </Teleport>
   <Toaster />
 </template>

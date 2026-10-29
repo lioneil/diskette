@@ -3,7 +3,7 @@ import { onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { marked } from 'marked'
 import DOMPurify from 'dompurify'
 import { useRouter } from 'vue-router'
-import { resolveLink } from '../../lib/links.js'
+import { resolveLink } from '@/lib/links.js'
 
 // Renders the Markdown of a ticket file. The text can hold raw HTML, so the output is sanitised
 // before it is inserted. Links and images are then resolved against the file the text came from:

@@ -1,13 +1,13 @@
 <script setup>
 import { computed } from 'vue'
 import IconUser from '@/components/icons/IconUser.vue'
-import Avatar from '../controls/Avatar.vue'
+import Avatar from '@/components/controls/Avatar.vue'
 import TypeGlyph from './TypeGlyph.vue'
-import { useBoard } from '../../composables/useBoard.js'
-import { columnDot, columnTitle } from '../../lib/columns.js'
-import { formatDate, formatDay, relativeTime } from '../../lib/dates.js'
-import { labelClass } from '../../lib/labels.js'
-import { cap } from '../../lib/text.js'
+import { useBoard } from '@/composables/useBoard.js'
+import { columnDot, columnTitle } from '@/lib/columns.js'
+import { formatDate, formatDay, relativeTime } from '@/lib/dates.js'
+import { labelClass } from '@/lib/labels.js'
+import { cap } from '@/lib/text.js'
 
 // The ticket's fields as a grid. Each value is a glyph in a fixed-width slot, then its text, so
 // every row's glyph sits on one line. A row shows only when its field is set.

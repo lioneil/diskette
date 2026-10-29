@@ -2,7 +2,7 @@
 import { computed } from 'vue'
 import IconChevronsLeftRight from '@/components/icons/IconChevronsLeftRight.vue'
 import KanbanCard from './KanbanCard.vue'
-import { columnDot, columnTitle } from '../../lib/columns.js'
+import { columnDot, columnTitle } from '@/lib/columns.js'
 
 const props = defineProps({
   column: { type: Object, required: true },
