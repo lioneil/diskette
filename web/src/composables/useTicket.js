@@ -1,5 +1,5 @@
 import { ref } from 'vue'
-import { getTicket } from '../api.js'
+import { getTicket } from '@/api/tickets.js'
 
 // One ticket in full. A load that finishes after a newer one began is dropped, so following a link
 // quickly never shows the earlier ticket.

@@ -1,5 +1,5 @@
 import { ref } from 'vue'
-import { getMeta } from '../api.js'
+import { getMeta } from '@/api/meta.js'
 
 // One copy for the whole app: the board, the palette and the live updates share it.
 const meta = ref(null)

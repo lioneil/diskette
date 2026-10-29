@@ -1,5 +1,5 @@
 import { computed, ref } from 'vue'
-import { getTickets } from '../api.js'
+import { listTickets } from '@/api/tickets.js'
 import { useMeta } from './useMeta.js'
 
 const tickets = ref([])
@@ -12,7 +12,7 @@ const columns = computed(() => meta.value?.columns ?? [])
 async function load(options) {
   error.value = null
   try {
-    const [, list] = await Promise.all([loadMeta(options?.fresh === true), getTickets()])
+    const [, list] = await Promise.all([loadMeta(options?.fresh === true), listTickets()])
     tickets.value = list
   } catch (e) {
     error.value = e

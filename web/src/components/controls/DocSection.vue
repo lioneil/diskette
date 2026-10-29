@@ -3,7 +3,7 @@ import { computed, nextTick, onMounted, ref, watch } from 'vue'
 import Icon from '../icons/Icon.vue'
 import Markdown from './Markdown.vue'
 import CopyButton from './CopyButton.vue'
-import { getFile } from '../../api.js'
+import { getFile } from '@/api/files.js'
 import { useCopy } from '../../composables/useCopy.js'
 
 // One document of a ticket, as a Gesso accordion read as a file row. It is collapsed until opened,

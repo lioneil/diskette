@@ -1,5 +1,5 @@
 import { ref } from 'vue'
-import { openEvents } from '../api.js'
+import { openEvents } from '@/api/events.js'
 import { useBoard } from './useBoard.js'
 import { dispatch, debounce } from '../lib/live.js'
 

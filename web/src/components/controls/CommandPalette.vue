@@ -3,7 +3,7 @@ import { computed, nextTick, onMounted, ref, watch } from 'vue'
 import Icon from '../icons/Icon.vue'
 import Kbd from './Kbd.vue'
 import TypeGlyph from '../kanban/TypeGlyph.vue'
-import { getTickets } from '../../api.js'
+import { listTickets } from '@/api/tickets.js'
 import { useBoard } from '../../composables/useBoard.js'
 import { useEscapeClose } from '../../composables/useEscapeClose.js'
 import { useRecent } from '../../composables/useRecent.js'
@@ -55,7 +55,7 @@ const searched = computed(() => !commandMode.value && term.value !== '' && settl
 async function search(text) {
   const mine = ++turn
   try {
-    const result = await getTickets(text)
+    const result = await listTickets(text)
     if (mine !== turn || text !== term.value) return
     found.value = result.slice(0, 30)
   } catch {

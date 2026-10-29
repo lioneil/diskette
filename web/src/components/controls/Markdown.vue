@@ -23,7 +23,7 @@ const host = ref(null)
 const SAFE_EXTERNAL = /^(https?:|mailto:)/i
 let turn = 0
 let diagram = 0
-// The message of the stub that stands in for the diagram engines the build leaves out (lib/unavailable.js).
+// The message of the stub that stands in for the diagram engines the build leaves out (stubs/mermaid-unavailable.js).
 const UNAVAILABLE = 'This diagram type is not available in the board.'
 
 // A leading YAML front matter block is data about the file, not part of its text.
