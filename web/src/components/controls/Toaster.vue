@@ -1,9 +1,9 @@
 <script setup>
-import IconCheck from '@/components/icons/IconCheck.vue'
-import IconInfo from '@/components/icons/IconInfo.vue'
-import { useToast } from '@/composables/useToast.js'
+import IconCheck from '@/components/icons/IconCheck.vue';
+import IconInfo from '@/components/icons/IconInfo.vue';
+import { useToast } from '@/composables/useToast.js';
 
-const { toasts } = useToast()
+const { toasts } = useToast();
 </script>
 
 <template>

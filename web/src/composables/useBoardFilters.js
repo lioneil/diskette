@@ -22,7 +22,9 @@ export function useBoardFilters() {
     {
       key: 'type',
       label: 'Type',
-      options: values('type', (t) => [t.type]).sort(byName).map((v) => ({ value: v, label: cap(v) })),
+      options: values('type', (t) => [t.type])
+        .sort(byName)
+        .map((v) => ({ value: v, label: cap(v) })),
     },
     {
       key: 'priority',
@@ -35,20 +37,26 @@ export function useBoardFilters() {
       key: 'assignee',
       label: 'Assignee',
       options: [
-        ...values('assignee', (t) => [t.assignee]).sort(byName).map((v) => ({ value: v, label: v, handle: v })),
+        ...values('assignee', (t) => [t.assignee])
+          .sort(byName)
+          .map((v) => ({ value: v, label: v, handle: v })),
         { value: NONE, label: 'Unassigned', nobody: true },
       ],
     },
     {
       key: 'label',
       label: 'Label',
-      options: values('label', (t) => t.labels ?? []).sort(byName).map((v) => ({ value: v, label: v })),
+      options: values('label', (t) => t.labels ?? [])
+        .sort(byName)
+        .map((v) => ({ value: v, label: v })),
     },
     {
       key: 'sprint',
       label: 'Sprint',
       options: [
-        ...values('sprint', (t) => [t.sprint]).sort(byName).map((v) => ({ value: v, label: v })),
+        ...values('sprint', (t) => [t.sprint])
+          .sort(byName)
+          .map((v) => ({ value: v, label: v })),
         { value: NONE, label: 'No sprint' },
       ],
     },
@@ -62,7 +70,9 @@ export function useBoardFilters() {
     return tickets.value.filter((t) => names.has(t.column)).length;
   });
   const shown = computed(() => viewColumns.value.reduce((n, c) => n + c.tickets.length, 0));
-  const count = computed(() => (filtering.value ? `${shown.value} of ${total.value} tickets` : `${total.value} tickets`));
+  const count = computed(() =>
+    filtering.value ? `${shown.value} of ${total.value} tickets` : `${total.value} tickets`,
+  );
 
   function clear() {
     for (const k of Object.keys(DEFAULT_FILTERS)) filters[k] = [];

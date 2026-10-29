@@ -20,9 +20,7 @@ export function useTicketPanel(props, emit, { closeBtn, bodyEl }) {
   // Documents and comments resolve their links against the tickets root, which is the ticket file's
   // path without its column folder, ticket folder and file name.
   const root = computed(() => (shown.value ? shown.value.path.split('/').slice(0, -3).join('/') : ''));
-  const docs = computed(() =>
-    [...(shown.value?.docs || [])].sort((a, b) => (RANK[a.kind] ?? 2) - (RANK[b.kind] ?? 2)),
-  );
+  const docs = computed(() => [...(shown.value?.docs || [])].sort((a, b) => (RANK[a.kind] ?? 2) - (RANK[b.kind] ?? 2)));
 
   watch(
     () => props.code,

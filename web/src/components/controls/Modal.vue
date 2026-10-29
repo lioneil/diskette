@@ -52,3 +52,13 @@ useFocusTrap(dialog, () => true);
     </div>
   </div>
 </template>
+
+<style scoped>
+/* Enter and leave. Vue keeps a leaving element in the page until its animation ends. */
+.backdrop.dk-leaving {
+  animation: dk-fade-out 130ms var(--ease) forwards;
+}
+.backdrop.dk-leaving .dialog {
+  animation: dk-sink 130ms var(--ease) forwards;
+}
+</style>

@@ -1,31 +1,31 @@
-import { ref } from 'vue'
-import { getTicket } from '@/api/tickets.js'
+import { ref } from 'vue';
+import { getTicket } from '@/api/tickets.js';
 
 // One ticket in full. A load that finishes after a newer one began is dropped, so following a link
 // quickly never shows the earlier ticket.
 export function useTicket() {
-  const ticket = ref(null)
-  const notFound = ref(false)
-  const error = ref(null)
-  let turn = 0
+  const ticket = ref(null);
+  const notFound = ref(false);
+  const error = ref(null);
+  let turn = 0;
 
   async function load(code) {
-    const mine = ++turn
-    notFound.value = false
-    error.value = null
+    const mine = ++turn;
+    notFound.value = false;
+    error.value = null;
     try {
-      const t = await getTicket(code)
-      if (mine !== turn) return
-      ticket.value = t
+      const t = await getTicket(code);
+      if (mine !== turn) return;
+      ticket.value = t;
     } catch (e) {
-      if (mine !== turn) return
+      if (mine !== turn) return;
       // A refetch of the ticket on screen that fails for any reason but 404 keeps what is shown.
-      if (e.status !== 404 && ticket.value?.code === code) return
-      ticket.value = null
-      if (e.status === 404) notFound.value = true
-      else error.value = e
+      if (e.status !== 404 && ticket.value?.code === code) return;
+      ticket.value = null;
+      if (e.status === 404) notFound.value = true;
+      else error.value = e;
     }
   }
 
-  return { ticket, notFound, error, load }
+  return { ticket, notFound, error, load };
 }

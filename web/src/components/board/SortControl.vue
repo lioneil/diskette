@@ -1,11 +1,11 @@
 <script setup>
-import IconArrowUpDown from '@/components/icons/IconArrowUpDown.vue'
-import IconChevronDown from '@/components/icons/IconChevronDown.vue'
-import Button from '@/components/controls/Button.vue'
-import DropMenu from '@/components/controls/DropMenu.vue'
-import { useBoardSort } from '@/composables/useBoardSort.js'
+import IconArrowUpDown from '@/components/icons/IconArrowUpDown.vue';
+import IconChevronDown from '@/components/icons/IconChevronDown.vue';
+import Button from '@/components/controls/Button.vue';
+import DropMenu from '@/components/controls/DropMenu.vue';
+import { useBoardSort } from '@/composables/useBoardSort.js';
 
-const { sortItems, sortLabel, pickSort } = useBoardSort()
+const { sortItems, sortLabel, pickSort } = useBoardSort();
 </script>
 
 <template>
@@ -19,3 +19,25 @@ const { sortItems, sortLabel, pickSort } = useBoardSort()
     </template>
   </DropMenu>
 </template>
+
+<style scoped>
+.dk-sort[aria-expanded='true'] {
+  background: var(--hover);
+  color: var(--text);
+}
+.dk-sort {
+  flex-shrink: 0;
+}
+.dk-sort .i:first-child {
+  color: var(--text-dim);
+}
+
+@media (max-width: 760px) {
+  .dk-sort {
+    min-height: 36px;
+  }
+  .dk-sort-lbl {
+    display: none;
+  }
+}
+</style>

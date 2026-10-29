@@ -37,3 +37,29 @@ const { connected, retry } = useLiveUpdates();
     </div>
   </div>
 </template>
+
+<style scoped>
+/* A column of bar, optional banner and body; the body takes whatever height is left */
+.dk-app {
+  display: flex;
+  flex-direction: column;
+  height: 100dvh;
+  min-width: 0;
+}
+
+/* ---------- Body: sidebar, main, drawer ---------- */
+.dk-body {
+  position: relative;
+  flex: 1;
+  display: flex;
+  min-height: 0;
+  overflow: hidden;
+}
+.dk-main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  container: dk-main / inline-size;
+}
+</style>

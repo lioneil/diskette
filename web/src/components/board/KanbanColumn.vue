@@ -1,20 +1,20 @@
 <script setup>
-import { computed } from 'vue'
-import Button from '@/components/controls/Button.vue'
-import IconChevronsLeftRight from '@/components/icons/IconChevronsLeftRight.vue'
-import KanbanCard from './KanbanCard.vue'
-import { useBoard } from '@/composables/useBoard.js'
+import { computed } from 'vue';
+import Button from '@/components/controls/Button.vue';
+import IconChevronsLeftRight from '@/components/icons/IconChevronsLeftRight.vue';
+import KanbanCard from './KanbanCard.vue';
+import { useBoard } from '@/composables/useBoard.js';
 
 const props = defineProps({
   column: { type: Object, required: true },
   collapsed: { type: Boolean, default: false },
   filtering: { type: Boolean, default: false },
-})
-defineEmits(['toggle'])
+});
+defineEmits(['toggle']);
 
-const { columnDot, columnTitle } = useBoard()
+const { columnDot, columnTitle } = useBoard();
 
-const title = computed(() => columnTitle(props.column.name))
+const title = computed(() => columnTitle(props.column.name));
 </script>
 
 <template>
@@ -41,3 +41,51 @@ const title = computed(() => columnTitle(props.column.name))
     </div>
   </section>
 </template>
+
+<style scoped>
+.dk-board-wrap .kcol {
+  --dk-gx: 22px;
+  margin: 0;
+  max-height: 100%;
+}
+.dk-board-wrap .kcol:first-child {
+  margin-left: var(--dk-gx);
+}
+.dk-board-wrap .kcol:last-child {
+  margin-right: var(--dk-gx);
+}
+.dk-board-wrap .kcol {
+  scroll-margin-left: var(--dk-gx);
+  transition:
+    flex-basis var(--dur) var(--ease-out),
+    border-color var(--dur-fast) var(--ease);
+}
+.dk-board-wrap .kcol-head {
+  padding-right: 8px;
+}
+/* Room above the first card for its focus ring, which the scrolling lane would otherwise clip */
+.dk-board-wrap .kcol-body {
+  padding-top: 6px;
+}
+.dk-board-wrap .kcol-head .btn .i {
+  transition: transform var(--dur) var(--ease-out);
+}
+.dk-board-wrap .kcol.collapsed .kcol-head .btn .i {
+  transform: rotate(90deg);
+}
+/* An expanded head centers its dot in a 24px row under 9px of padding; this puts a collapsed lane's dot at that height. */
+.dk-board-wrap .kcol.collapsed .kcol-head {
+  padding-top: 17px;
+}
+
+@media (max-width: 760px) {
+  .dk-board-wrap .kcol {
+    --dk-gx: 14px;
+    flex-basis: min(300px, calc(100vw - 52px));
+    scroll-snap-align: start;
+  }
+  .dk-board-wrap .kcol.collapsed {
+    flex-basis: 46px;
+  }
+}
+</style>

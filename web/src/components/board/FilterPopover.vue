@@ -1,22 +1,21 @@
 <script setup>
-import { computed } from 'vue'
-import IconChevronDown from '@/components/icons/IconChevronDown.vue'
-import Button from '@/components/controls/Button.vue'
-import DropMenu from '@/components/controls/DropMenu.vue'
-import { useBoardFilters } from '@/composables/useBoardFilters.js'
+import { computed } from 'vue';
+import IconChevronDown from '@/components/icons/IconChevronDown.vue';
+import Button from '@/components/controls/Button.vue';
+import DropMenu from '@/components/controls/DropMenu.vue';
+import { useBoardFilters } from '@/composables/useBoardFilters.js';
 
 // One filter menu. options are { value, label, handle?, nobody? }; the selection is a list of values.
 const props = defineProps({
   label: { type: String, required: true },
   options: { type: Array, required: true },
   modelValue: { type: Array, required: true },
-})
-const emit = defineEmits(['update:modelValue'])
+});
+const emit = defineEmits(['update:modelValue']);
 
-const { nextValues, menuItems } = useBoardFilters()
+const { nextValues, menuItems } = useBoardFilters();
 
-const items = computed(() => menuItems(props.options, props.modelValue))
-
+const items = computed(() => menuItems(props.options, props.modelValue));
 </script>
 
 <template>
@@ -35,3 +34,16 @@ const items = computed(() => menuItems(props.options, props.modelValue))
     </template>
   </DropMenu>
 </template>
+
+<style scoped>
+.dk-fbtn .badge {
+  margin-left: -2px;
+}
+.dk-fbtn[aria-expanded='true'] {
+  background: var(--hover);
+  color: var(--text);
+}
+.dk-fbtn.on {
+  color: var(--text);
+}
+</style>

@@ -1,4 +1,4 @@
-import { createRouter, createWebHistory } from 'vue-router'
+import { createRouter, createWebHistory } from 'vue-router';
 
 export default createRouter({
   history: createWebHistory(),
@@ -6,4 +6,4 @@ export default createRouter({
     { path: '/', redirect: '/board' },
     { path: '/board/:code?', component: () => import('@/pages/board/[code].vue') },
   ],
-})
+});
