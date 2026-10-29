@@ -152,3 +152,11 @@ type Event struct {
 	Code string `json:"code"`
 	Hash string `json:"hash"`
 }
+
+// DocContent is a ticket's document with its text and the hash of its bytes, which a write of it sends back.
+type DocContent struct {
+	Kind    string `json:"kind"`
+	Path    string `json:"path"`
+	Hash    string `json:"hash"`
+	Content string `json:"content"`
+}

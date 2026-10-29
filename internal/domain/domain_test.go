@@ -1301,3 +1301,41 @@ func TestAsActsAsAHandleOnTheTeam(t *testing.T) {
 		t.Errorf("the original acts as ada still: %+v %v", me, err)
 	}
 }
+
+func TestWriteDocNeedsTheHashOfTheDocumentItReplaces(t *testing.T) {
+	s := setup(t)
+	ticket, _ := s.Create(NewTicket{Title: "Cache the config"})
+	if _, err := s.ReadDoc(ticket.Code, "spec"); fail.As(err).Kind != fail.NotFound {
+		t.Fatalf("missing: %v", err)
+	}
+	written, err := s.WriteDoc(ticket.Code, "spec", "# Cache the config\n\nRead it once.", "")
+	if err != nil || written.Path != "docs/dev/backlog/ABC-0001/ABC-0001-spec-cache-the-config.md" || read(t, s, written.Path) != "# Cache the config\n\nRead it once.\n" {
+		t.Fatalf("new: %+v %v", written, err)
+	}
+	doc, err := s.ReadDoc(ticket.Code, "spec")
+	if err != nil || doc != written {
+		t.Fatalf("read: %+v %v", doc, err)
+	}
+	if _, err := s.WriteDoc(ticket.Code, "spec", "Overwritten.", ""); fail.As(err).Kind != fail.Validation {
+		t.Errorf("no hash: %v", err)
+	}
+	if err := os.WriteFile(s.abs(doc.Path), []byte("# Edited in an editor\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := s.WriteDoc(ticket.Code, "spec", "Overwritten.", doc.Hash); fail.As(err).Kind != fail.Conflict {
+		t.Errorf("stale hash: %v", err)
+	}
+	current, err := s.ReadDoc(ticket.Code, "spec")
+	if err != nil || current.Content != "# Edited in an editor\n" {
+		t.Fatalf("after the editor: %+v %v", current, err)
+	}
+	if _, err := s.WriteDoc(ticket.Code, "spec", "Rewritten.\n\n", current.Hash); err != nil || read(t, s, doc.Path) != "Rewritten.\n" {
+		t.Errorf("fresh hash: %v %q", err, read(t, s, doc.Path))
+	}
+	if _, err := s.WriteDoc(ticket.Code, "plan", "A plan.", "somehash"); fail.As(err).Kind != fail.Conflict {
+		t.Errorf("hash for a document that is not there: %v", err)
+	}
+	if _, err := s.WriteDoc(ticket.Code, "ticket", "x", ""); fail.As(err).Kind != fail.Validation {
+		t.Errorf("ticket kind: %v", err)
+	}
+}

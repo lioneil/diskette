@@ -25,38 +25,14 @@ func (s *Service) Doc(code, kind string) (api.DocFile, bool, error) {
 	var out api.DocFile
 	created := false
 	err := s.mutate(func() error {
-		if !docKindPattern.MatchString(kind) || kind == "ticket" || kind == "comment" {
-			return fail.New(fail.Validation, fmt.Sprintf("%q is not a document kind", kind), "use one lowercase word other than ticket or comment, such as spec or plan")
-		}
-		t, err := s.Get(code)
+		t, existing, path, err := s.docSlot(code, kind)
 		if err != nil {
 			return err
 		}
-		if slices.Contains(s.cfg.LocalKinds, kind) {
-			if err := s.cfg.IgnoreKind(kind); err != nil {
-				return err
-			}
+		if existing != nil {
+			out = *existing
+			return nil
 		}
-		docs, err := s.Docs(code)
-		if err != nil {
-			return err
-		}
-		for _, d := range docs {
-			if d.Kind == kind {
-				out = d
-				return nil
-			}
-		}
-		ticketFile := s.abs(t.Path)
-		slug := strings.TrimSuffix(strings.TrimPrefix(filepath.Base(ticketFile), code+"-ticket-"), ".md")
-		dir := filepath.Dir(ticketFile)
-		if slices.Contains(s.cfg.LocalKinds, kind) {
-			dir = filepath.Join(dir, kind)
-			if err := os.MkdirAll(dir, 0o755); err != nil {
-				return err
-			}
-		}
-		path := filepath.Join(dir, store.DocFileName(code, kind, slug))
 		if _, err := store.Write(path, []byte("# "+t.Title+"\n"), ""); err != nil {
 			return err
 		}
@@ -64,6 +40,91 @@ func (s *Service) Doc(code, kind string) (api.DocFile, bool, error) {
 		return nil
 	})
 	return out, created, err
+}
+
+// docSlot checks kind and returns code's ticket with its document of that kind, or, when it has none, the path a new
+// one takes. A kind in local_kinds is first added to the project's .gitignore and its folder is made. The caller holds
+// the lock.
+func (s *Service) docSlot(code, kind string) (api.Ticket, *api.DocFile, string, error) {
+	if !docKindPattern.MatchString(kind) || kind == "ticket" || kind == "comment" {
+		return api.Ticket{}, nil, "", fail.New(fail.Validation, fmt.Sprintf("%q is not a document kind", kind), "use one lowercase word other than ticket or comment, such as spec or plan")
+	}
+	t, err := s.Get(code)
+	if err != nil {
+		return api.Ticket{}, nil, "", err
+	}
+	local := slices.Contains(s.cfg.LocalKinds, kind)
+	if local {
+		if err := s.cfg.IgnoreKind(kind); err != nil {
+			return api.Ticket{}, nil, "", err
+		}
+	}
+	docs, err := s.docsOf(t)
+	if err != nil {
+		return api.Ticket{}, nil, "", err
+	}
+	for _, d := range docs {
+		if d.Kind == kind {
+			return t, &d, "", nil
+		}
+	}
+	ticketFile := s.abs(t.Path)
+	slug := strings.TrimSuffix(strings.TrimPrefix(filepath.Base(ticketFile), code+"-ticket-"), ".md")
+	dir := filepath.Dir(ticketFile)
+	if local {
+		dir = filepath.Join(dir, kind)
+		if err := os.MkdirAll(dir, 0o755); err != nil {
+			return api.Ticket{}, nil, "", err
+		}
+	}
+	return t, nil, filepath.Join(dir, store.DocFileName(code, kind, slug)), nil
+}
+
+// ReadDoc returns code's document of kind with its content and the hash a WriteDoc of it sends back.
+func (s *Service) ReadDoc(code, kind string) (api.DocContent, error) {
+	docs, err := s.Docs(code)
+	if err != nil {
+		return api.DocContent{}, err
+	}
+	for _, d := range docs {
+		if d.Kind == kind {
+			data, err := os.ReadFile(s.abs(d.Path))
+			if err != nil {
+				return api.DocContent{}, err
+			}
+			return api.DocContent{Kind: d.Kind, Path: d.Path, Hash: store.HashBytes(data), Content: string(data)}, nil
+		}
+	}
+	return api.DocContent{}, fail.New(fail.NotFound, fmt.Sprintf("%s has no %s document", code, kind), "run diskette doc "+code+" "+kind+" to add one")
+}
+
+// WriteDoc writes content, ended with one newline, as code's document of kind, and returns it with its new hash.
+// Replacing a document needs expectedHash, the hash ReadDoc returned, so a change made since it was read is never
+// overwritten; a new document is written only when no hash is sent.
+func (s *Service) WriteDoc(code, kind, content, expectedHash string) (api.DocContent, error) {
+	var out api.DocContent
+	err := s.mutate(func() error {
+		_, existing, path, err := s.docSlot(code, kind)
+		if err != nil {
+			return err
+		}
+		switch {
+		case existing != nil && expectedHash == "":
+			return fail.New(fail.Validation, fmt.Sprintf("%s has a %s document already", code, kind), "read it first and send the hash it returns")
+		case existing == nil && expectedHash != "":
+			return fail.New(fail.Conflict, fmt.Sprintf("%s has no %s document any more", code, kind), "send no hash to write a new one")
+		case existing != nil:
+			path = s.abs(existing.Path)
+		}
+		data := []byte(strings.TrimRight(content, "\n") + "\n")
+		hash, err := store.Write(path, data, expectedHash)
+		if err != nil {
+			return err
+		}
+		out = api.DocContent{Kind: kind, Path: s.rel(path), Hash: hash, Content: string(data)}
+		return nil
+	})
+	return out, err
 }
 
 // Docs lists the documents in a ticket's folder other than the ticket file, and in its local kinds' folders,
