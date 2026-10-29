@@ -220,3 +220,29 @@ func TestServeKeepsServingWhenTheBrowserDoesNotOpen(t *testing.T) {
 		t.Errorf("stderr %q", stderr)
 	}
 }
+
+func TestServeAllowWritesWarnsThatDevicesCanEdit(t *testing.T) {
+	t.Chdir(t.TempDir())
+	for _, args := range [][]string{{"init", "--key", "ABC", "--name", "Shop"}, {"team", "add", "ada", "--name", "Ada Lovelace"}, {"whoami", "ada"}} {
+		if code, _, stderr := run(t, args...); code != 0 {
+			t.Fatalf("%v: %s", args, stderr)
+		}
+	}
+	const edits = "warning: devices on your network can edit tickets as ada"
+	_, stderr := serveHost(t, "0.0.0.0", "serve", "--host", "0.0.0.0", "--allow-writes", "--port", "0")
+	if !strings.Contains(stderr.String(), "warning: the board has no login") || !strings.Contains(stderr.String(), edits) {
+		t.Errorf("--host with --allow-writes: stderr %q", stderr)
+	}
+	_, stderr = serveHost(t, "0.0.0.0", "serve", "--http", "--port", "0")
+	if !strings.Contains(stderr.String(), edits) {
+		t.Errorf("--http: stderr %q", stderr)
+	}
+	_, stderr = serveHost(t, "0.0.0.0", "serve", "--host", "0.0.0.0", "--port", "0")
+	if strings.Contains(stderr.String(), "can edit tickets") {
+		t.Errorf("--host alone: stderr %q", stderr)
+	}
+	_, stderr = serveHost(t, "127.0.0.1", "serve", "--allow-writes", "--port", "0")
+	if stderr.Len() != 0 {
+		t.Errorf("loopback with --allow-writes: stderr %q", stderr)
+	}
+}
