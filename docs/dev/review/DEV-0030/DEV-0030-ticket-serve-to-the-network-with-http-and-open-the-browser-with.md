@@ -5,7 +5,7 @@ priority: Low
 reporter: lioneil
 labels: [Quality of Life]
 created: 2026-10-29T22:10:53+08:00
-updated: 2026-10-29T22:11:19+08:00
+updated: 2026-10-29T22:14:41+08:00
 ---
 
 Two shortcuts for `diskette serve`: `--http` listens on every interface, the same as `--host 0.0.0.0`, and `--open` opens the board in the default browser once it is serving.
@@ -39,3 +39,16 @@ As someone running the board locally, I want `diskette serve --http --open`, so 
 - Design: none.
 - Related: none.
 - Open questions: none.
+
+### User Testing Guide
+
+*Rehearsed 2026-10-29: driven end to end, 1 step corrected.*
+*Needs you: watching the browser open the board in steps 1 and 2.*
+
+Run from the repo root on `feature/DEV-0030-serve-http-and-open`. Port 7701 keeps clear of a board you may already have running on 7700.
+
+**Setup:** `go build -o /tmp/diskette ./cmd/diskette`
+
+1. Run `/tmp/diskette serve --http --open --port 7701`. Expect `serving diskette at http://<your LAN address>:7701` with the no-login warning, and your default browser opening the board at that address. Stop it with Ctrl+C.
+2. Run `/tmp/diskette serve --open --port 7701`. Expect the board at `http://127.0.0.1:7701` in your browser, and no warning. Stop it with Ctrl+C.
+3. Run `/tmp/diskette serve --http --host 127.0.0.1`. Expect `error: --http and --host cannot be used together`, then `hint: run diskette serve --http or diskette serve --host H`, and exit code 2 (`echo $?`).
