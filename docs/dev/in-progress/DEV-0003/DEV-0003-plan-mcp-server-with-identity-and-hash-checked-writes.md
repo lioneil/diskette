@@ -1386,7 +1386,7 @@ Reuse and confidence:
 - The connection string takes the busy timeout and immediate transactions of the index (`internal/index/index.go:117`). Rejected: copying the index's WAL switch, which retries for brand-new databases opened by many processes at once; a token is read or minted by one command at a time.
 - `crypto/rand.Text` is the standard library's token generator. Rejected: hex of `rand.Read` bytes, which needs a buffer and an encoder for the same 128 bits.
 
-- [ ] **Step 1: Write the failing test.** Create `internal/userdb/userdb_test.go`:
+- [x] **Step 1: Write the failing test.** Create `internal/userdb/userdb_test.go`:
 
 ```go
 package userdb
@@ -1439,9 +1439,9 @@ func TestATokenActsAsOneHandleInOneProject(t *testing.T) {
 }
 ```
 
-- [ ] **Step 2: Run it, watch it fail.** `go -C /storage/development/lioneil/diskette test ./internal/userdb -count=1` fails: `undefined: Open`.
+- [x] **Step 2: Run it, watch it fail.** `go -C /storage/development/lioneil/diskette test ./internal/userdb -count=1` fails: `undefined: Open`.
 
-- [ ] **Step 3: Implement.** Create `internal/userdb/userdb.go`:
+- [x] **Step 3: Implement.** Create `internal/userdb/userdb.go`:
 
 ```go
 // Package userdb is this user's own database, diskette.sqlite in the diskette folder of the user's config folder,
@@ -1530,11 +1530,11 @@ func (d *DB) Handle(project, token string) (string, bool, error) {
 }
 ```
 
-- [ ] **Step 4: Run it, watch it pass.** `go -C /storage/development/lioneil/diskette test ./internal/userdb -count=1` passes.
+- [x] **Step 4: Run it, watch it pass.** `go -C /storage/development/lioneil/diskette test ./internal/userdb -count=1` passes.
 
-- [ ] **Step 5: Format and vet.** `gofmt -l cmd internal web/embed.go` prints nothing; `go -C /storage/development/lioneil/diskette vet ./...` exits 0.
+- [x] **Step 5: Format and vet.** `gofmt -l cmd internal web/embed.go` prints nothing; `go -C /storage/development/lioneil/diskette vet ./...` exits 0.
 
-- [ ] **Step 6: Commit.** `git -C /storage/development/lioneil/diskette add internal/userdb`, then `git -C /storage/development/lioneil/diskette commit -m "feat(userdb): keep MCP bearer tokens in the per-user database"`.
+- [x] **Step 6: Commit.** `git -C /storage/development/lioneil/diskette add internal/userdb`, then `git -C /storage/development/lioneil/diskette commit -m "feat(userdb): keep MCP bearer tokens in the per-user database"`.
 
 ### Task 8: `diskette mcp token HANDLE`
 
@@ -1551,7 +1551,7 @@ func (d *DB) Handle(project, token string) (string, bool, error) {
 Reuse and confidence:
 - `As` checks the handle, the same check `mcp --as` uses, so both commands give the same hint. Rejected: calling the unexported `checkHandle` through a new exported wrapper, which would add a second public way to ask the same question.
 
-- [ ] **Step 1: Write the failing test.** Create `cmd/diskette/testdata/mcp.txtar`:
+- [x] **Step 1: Write the failing test.** Create `cmd/diskette/testdata/mcp.txtar`:
 
 ```
 env HOME=$WORK/home
@@ -1577,9 +1577,9 @@ stdout '^\{"handle":"claude","token":"dsk_[A-Z2-7]{26}"\}$'
 stderr 'hint: did you mean claude\?'
 ```
 
-- [ ] **Step 2: Run it, watch it fail.** `go -C /storage/development/lioneil/diskette test ./cmd/diskette -run TestScripts/mcp -count=1` fails at `diskette mcp token claude` with `expected 0 argument(s), got 2`.
+- [x] **Step 2: Run it, watch it fail.** `go -C /storage/development/lioneil/diskette test ./cmd/diskette -run TestScripts/mcp -count=1` fails at `diskette mcp token claude` with `expected 0 argument(s), got 2`.
 
-- [ ] **Step 3: Implement.** Append to `internal/api/api.go`:
+- [x] **Step 3: Implement.** Append to `internal/api/api.go`:
 
 ```go
 // Token is the bearer token that acts as Handle on diskette serve's MCP endpoint.
@@ -1652,11 +1652,11 @@ func (a *app) mcpTokenCmd() *cobra.Command {
 }
 ```
 
-- [ ] **Step 4: Run it, watch it pass.** `go -C /storage/development/lioneil/diskette test ./cmd/diskette ./internal/cli -count=1` passes.
+- [x] **Step 4: Run it, watch it pass.** `go -C /storage/development/lioneil/diskette test ./cmd/diskette ./internal/cli -count=1` passes.
 
-- [ ] **Step 5: Format and vet.** `gofmt -l cmd internal web/embed.go` prints nothing; `go -C /storage/development/lioneil/diskette vet ./...` exits 0.
+- [x] **Step 5: Format and vet.** `gofmt -l cmd internal web/embed.go` prints nothing; `go -C /storage/development/lioneil/diskette vet ./...` exits 0.
 
-- [ ] **Step 6: Commit.** `git -C /storage/development/lioneil/diskette add internal/cli/mcp.go internal/api cmd/diskette/testdata/mcp.txtar`, then `git -C /storage/development/lioneil/diskette commit -m "feat(cli): mint MCP bearer tokens with diskette mcp token"`.
+- [x] **Step 6: Commit.** `git -C /storage/development/lioneil/diskette add internal/cli/mcp.go internal/api cmd/diskette/testdata/mcp.txtar`, then `git -C /storage/development/lioneil/diskette commit -m "feat(cli): mint MCP bearer tokens with diskette mcp token"`.
 
 ### Task 9: The `/mcp` endpoint under `diskette serve`
 
@@ -1676,7 +1676,7 @@ Reuse and confidence:
 - The servers are kept per handle in `agents`, built on first use. Rejected: building one per request, which reflects the 13 input schemas again on every POST.
 - `tokenLookup` opens the per-user database for each check, so a token minted or rotated while `serve` runs takes effect at once, and a board that no agent calls never creates the file. Rejected: opening it when `serve` starts, which would create it for every board.
 
-- [ ] **Step 1: Write the failing test.** Create `internal/httpserver/mcp_test.go`:
+- [x] **Step 1: Write the failing test.** Create `internal/httpserver/mcp_test.go`:
 
 ```go
 package httpserver_test
@@ -1747,9 +1747,9 @@ func TestTheMCPEndpointActsAsTheTokensHandle(t *testing.T) {
 }
 ```
 
-- [ ] **Step 2: Run it, watch it fail.** `go -C /storage/development/lioneil/diskette test ./internal/httpserver -run TestTheMCPEndpointActsAsTheTokensHandle -count=1` fails to compile: `h.EnableMCP undefined`.
+- [x] **Step 2: Run it, watch it fail.** `go -C /storage/development/lioneil/diskette test ./internal/httpserver -run TestTheMCPEndpointActsAsTheTokensHandle -count=1` fails to compile: `h.EnableMCP undefined`.
 
-- [ ] **Step 3: Implement.** In `internal/httpserver/server.go`, add to the imports:
+- [x] **Step 3: Implement.** In `internal/httpserver/server.go`, add to the imports:
 
 ```go
 	"github.com/modelcontextprotocol/go-sdk/mcp"
@@ -1912,19 +1912,19 @@ with:
 				srv.EnableMCP(tokenLookup(s.Config().Dir))
 ```
 
-- [ ] **Step 4: Run it, watch it pass.** `go -C /storage/development/lioneil/diskette test ./internal/httpserver ./internal/cli -count=1` passes, the serve tests included.
+- [x] **Step 4: Run it, watch it pass.** `go -C /storage/development/lioneil/diskette test ./internal/httpserver ./internal/cli -count=1` passes, the serve tests included.
 
-- [ ] **Step 5: Run the whole suite.** `go -C /storage/development/lioneil/diskette test -count=1 ./...` passes.
+- [x] **Step 5: Run the whole suite.** `go -C /storage/development/lioneil/diskette test -count=1 ./...` passes.
 
-- [ ] **Step 6: Format and vet.** `gofmt -l cmd internal web/embed.go` prints nothing; `go -C /storage/development/lioneil/diskette vet ./...` exits 0.
+- [x] **Step 6: Format and vet.** `gofmt -l cmd internal web/embed.go` prints nothing; `go -C /storage/development/lioneil/diskette vet ./...` exits 0.
 
-- [ ] **Step 7: Commit.** `git -C /storage/development/lioneil/diskette add internal/httpserver internal/cli`, then `git -C /storage/development/lioneil/diskette commit -m "feat(serve): serve the MCP tools at /mcp to a bearer token's handle"`.
+- [x] **Step 7: Commit.** `git -C /storage/development/lioneil/diskette add internal/httpserver internal/cli`, then `git -C /storage/development/lioneil/diskette commit -m "feat(serve): serve the MCP tools at /mcp to a bearer token's handle"`.
 
 ### Testing
 
-- [ ] **Unit** · `internal/userdb/userdb_test.go`: `TestATokenActsAsOneHandleInOneProject` (one token per project and handle, reuse, rotation retires the old one, folder 700 and file 600).
-- [ ] **Feature** · `cmd/diskette/testdata/mcp.txtar`: the token's `dsk_` shape, reuse, the database file, `--rotate`, `--json` and the handle check; `internal/httpserver/mcp_test.go`: `TestTheMCPEndpointActsAsTheTokensHandle` (404 without `EnableMCP`, a client with the token creates a ticket as claude, an unknown token cannot connect, and no header, a bad token or a header without `Bearer ` get 401 with `unauthorized`).
-- [ ] **Verification** · Spec VP-3, VP-4 and VP-5: tick only after each "Verified when" holds (use the verification skill).
+- [x] **Unit** · `internal/userdb/userdb_test.go`: `TestATokenActsAsOneHandleInOneProject` (one token per project and handle, reuse, rotation retires the old one, folder 700 and file 600).
+- [x] **Feature** · `cmd/diskette/testdata/mcp.txtar`: the token's `dsk_` shape, reuse, the database file, `--rotate`, `--json` and the handle check; `internal/httpserver/mcp_test.go`: `TestTheMCPEndpointActsAsTheTokensHandle` (404 without `EnableMCP`, a client with the token creates a ticket as claude, an unknown token cannot connect, and no header, a bad token or a header without `Bearer ` get 401 with `unauthorized`).
+- [x] **Verification** · Spec VP-3, VP-4 and VP-5: tick only after each "Verified when" holds (use the verification skill). Verified 2026-10-29 by driving the Manual below: the same `dsk_` token twice, `-rw-------` in `drwx------`, `claud` exiting 2, 401 `unauthorized` without a token, 403 for `Host: evil.test`, a token create with `reporter: claude` on disk and an `added` event on `/api/events` within the one-second refresh (standing in for the open board), the old token 401 after `--rotate`, a `claude -p` session over `--transport http` creating a ticket as `claude`, and `gofmt`, `vet` and `go test -count=1 ./...` clean. A ticket created in the first second after `serve` starts is absorbed into the first refresh's baseline and announces no event, so wait a moment after starting the board.
 
 ##### Manual *(covers VP-3, VP-4, VP-5)*
 
