@@ -299,3 +299,14 @@ func TestLinkAndSprintTools(t *testing.T) {
 		t.Errorf("ABC-0002 sprint %q", two.Sprint)
 	}
 }
+
+func TestCreateStartsInTheColumnItNames(t *testing.T) {
+	_, cs := connect(t)
+	got, isError := call(t, cs, "ticket_create", map[string]any{"title": "Fix the parser", "column": "todo"})
+	if m, _ := got.(map[string]any); isError || m["column"] != "todo" || m["path"] != "docs/dev/todo/ABC-0001/ABC-0001-ticket-fix-the-parser.md" {
+		t.Errorf("create in todo: %v", got)
+	}
+	if got, isError := call(t, cs, "ticket_create", map[string]any{"title": "Lost", "column": "doing"}); !isError || errorCode(got) != "validation" {
+		t.Errorf("unknown column: %v", got)
+	}
+}

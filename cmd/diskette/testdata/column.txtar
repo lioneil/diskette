@@ -1,0 +1,22 @@
+# new --column starts a ticket in that column, at the bottom of its lane
+exec git init -q
+exec git config user.email ada@example.com
+exec git config user.name 'Ada Lovelace'
+diskette init --key ABC
+diskette new 'Cache the config' --column todo
+stdout '^ABC-0001\tdocs/dev/todo/ABC-0001/ABC-0001-ticket-cache-the-config.md$'
+diskette new 'Fix the parser' --column todo
+diskette move ABC-0002 todo --index 0
+diskette new 'Write the docs' --column todo
+diskette list status=todo
+stdout '(?s)ABC-0002.*ABC-0001.*ABC-0003'
+
+# a resolved column stamps the ticket resolved
+diskette new 'Ship it' --column done
+grep '^resolved: ' docs/dev/done/ABC-0004/ABC-0004-ticket-ship-it.md
+
+# an unknown column is refused with the nearest one
+! diskette new 'Lost' --column doing
+stderr 'column "doing" is not valid'
+stderr 'did you mean done\?'
+! exists docs/dev/doing
