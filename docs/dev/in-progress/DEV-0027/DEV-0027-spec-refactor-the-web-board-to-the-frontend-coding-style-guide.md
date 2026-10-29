@@ -98,6 +98,8 @@ New composables take the behavior out of the components:
 | `useMediaQuery` | `App.vue`'s `matchMedia` listener | Generic |
 | `useSidebar` | `App.vue`'s `sideShown`, `mobile`, `toggleSide`, `closeSheet` and the focus handoff | Built on `useMediaQuery` |
 | `useDocumentTitle` | `App.vue`'s title `watch` | |
+| `useBootstrap` | `App.vue`'s `onMounted` (`loadMeta`, `start`) | The one call `App.vue` makes: loads the project, starts live updates with the open ticket's code, and sets the document title through `useDocumentTitle` |
+| `useOpenTicket` | `App.vue`'s `watch(code)` | The open ticket's code from the route; remembers it in `useRecent` and closes the phone's sidebar sheet when it changes |
 | `useBoardScroll` | `KanbanBoard.vue`'s `glide`, `onWheel`, `onKeydown` and `focusCard` | |
 | `useResizablePanel` | `ItemDetail.vue`'s width, drag and key handling | |
 | `useDropMenu` | `DropMenu.vue`'s functions | A pure DOM part, such as the outside click, may become a directive |
@@ -106,7 +108,7 @@ New composables take the behavior out of the components:
 | `useListNavigation` | `CommandPalette.vue`'s `move`, `run` and key handling | |
 | `useSearchShortcut` | `SearchInput.vue`'s `/` key | |
 
-Smaller extractions follow the same rule for the remaining in-SFC functions (`DocSection`, `CopyButton`, `Sidebar`, `FilterPopover`, `SortControl`, `BoardToolbar`, `TicketComments`). `useShortcuts` stops taking callbacks and calls `useCommandPalette`, `useSettingsModal`, `useShortcutsModal` and `useSidebar` itself. `useLiveUpdates.start` is called from the layout.
+Smaller extractions follow the same rule for the remaining in-SFC functions (`DocSection`, `CopyButton`, `Sidebar`, `FilterPopover`, `SortControl`, `BoardToolbar`, `TicketComments`). `useShortcuts` stops taking callbacks and calls `useCommandPalette`, `useSettingsModal`, `useShortcutsModal` and `useSidebar` itself. `useLiveUpdates.start` is called from `useBootstrap`. `useShortcuts` exports only `useShortcuts`, so `isMac` moves to a `usePlatform` composable. Components that call the API today (`CommandPalette.vue` through `getTickets`, `DocSection.vue` through `getFile`) get it through a composable (`useTicketSearch`, `useDocumentFile`).
 
 ### Styling
 
@@ -116,10 +118,12 @@ Gesso's two files stay global, as a vendored design system. Each rule in `app.cs
 
 All new dev dependencies are pinned to exact versions, like the existing ones.
 
-- **ESLint 9**, flat config in `web/eslint.config.js`, with `eslint-plugin-vue`'s `flat/recommended`, `eslint-config-prettier`, and these settings: `vue/multi-word-component-names` off, `vue/no-reserved-component-names` on, `vue/block-order` script, template, style, `vue/component-api-style` `script-setup`, `vue/define-macros-order`, and `vue/no-v-html` on with one disable in `Markdown.vue`, whose HTML DOMPurify sanitizes.
-- **`no-restricted-imports`**: `@/api/*` only from `composables/`; `../` nowhere in `src/`.
+- **ESLint 10**, flat config in `web/eslint.config.js`, with `eslint-plugin-vue`'s `flat/recommended`, `eslint-config-prettier`, and these settings: `vue/multi-word-component-names` off, `vue/no-reserved-component-names` on, `vue/block-order` script, template, style, `vue/component-api-style` `script-setup`, `vue/define-macros-order`, and `vue/no-v-html` on with one disable in `Markdown.vue`, whose HTML DOMPurify sanitizes.
+- **`no-restricted-imports`**: `@/api/*` only from `composables/` and `api/`; `../` nowhere in `src/`.
+- **`vue/no-restricted-html-elements`**: outside `components/controls/`, the elements `button`, `input`, `select` and `textarea` are reported, so a feature component reaches them through a control. `Button.vue` has a `bare` variant for rows and menu items that carry their own styling.
+- **`vue/no-reserved-component-names`** with `htmlElementCaseSensitive: true`, so `Button` is allowed and `button` is not.
 - **Custom rules**, a local plugin in `web/eslint/rules/`:
-  - `no-littering`: in `<script setup>`, reports any top-level statement other than an import, a `define*` macro call, or a `const` declaration whose initializer is a `use*()`, `computed()`, `ref()`, `shallowRef()`, `reactive()` or `define*()` call, a literal, or an object or array literal that holds no functions. It reports function declarations, and any function expression except `computed`'s getter or an argument to a `use*()` call. In templates it reports a `v-on` handler that is an assignment, a sequence of statements, or anything other than a method reference, a single call, or `$emit(…)`.
+  - `no-littering`: in `<script setup>`, reports any top-level statement other than an import, a `define*` macro call, a `use*()` call, or a `const` declaration whose initializer is a `use*()`, `useTemplateRef()`, `computed()`, `ref()`, `shallowRef()`, `reactive()` or `define*()` call, a literal, or an object or array literal that holds no functions. It reports function declarations, and any function expression except `computed`'s getter or an argument to a `use*()` call, and either of those must have an expression body. In templates it reports a function expression anywhere, and a `v-on` handler that is an assignment, a sequence of statements, or anything other than a method reference, a single call, or `$emit(…)`.
   - `composable-shape`: a file in `composables/` is named `useX.js` and has exactly one export, the named function `useX`.
   - `folder-structure`: a file in `src/` is one of `main.js`, `App.vue`, `router.js`, or is in `api/`, `composables/`, `directives/`, `pages/` (kebab-case or `[param].vue`), `layouts/` (kebab-case), `components/<lowercase>/<PascalCase>.vue`, or `styles/`.
   - `icon-shape`: a file in `components/icons/` is named `Icon<Name>.vue`, and its template is a single `<svg>` with `aria-hidden="true"` and `currentColor` on its stroke or fill.
