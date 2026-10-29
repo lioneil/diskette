@@ -1,13 +1,11 @@
-import { computed, watch } from 'vue';
-import { useRoute, useRouter } from 'vue-router';
+import { watch } from 'vue';
+import { useCloseTicket } from '@/composables/useCloseTicket.js';
 import { useRecent } from '@/composables/useRecent.js';
 
 // The route names the open ticket; opening one adds it to the recently opened list.
 export function useOpenTicket() {
-  const route = useRoute();
-  const router = useRouter();
+  const { code, close } = useCloseTicket();
   const { remember } = useRecent();
-  const code = computed(() => route.params.code || '');
   watch(
     code,
     (c) => {
@@ -15,6 +13,5 @@ export function useOpenTicket() {
     },
     { immediate: true },
   );
-  const close = () => router.push('/board');
   return { code, close };
 }

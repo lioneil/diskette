@@ -1,20 +1,21 @@
 <script setup>
 import IconArrowUpDown from '@/components/icons/IconArrowUpDown.vue'
 import IconChevronDown from '@/components/icons/IconChevronDown.vue'
+import Button from '@/components/controls/Button.vue'
 import DropMenu from '@/components/controls/DropMenu.vue'
-import { useBoardFilters } from '@/composables/useBoardFilters.js'
+import { useBoardSort } from '@/composables/useBoardSort.js'
 
-const { sortItems, sortLabel, pickSort } = useBoardFilters()
+const { sortItems, sortLabel, pickSort } = useBoardSort()
 </script>
 
 <template>
   <DropMenu :items="sortItems" role="menuitemradio" :keep-open="false" @pick="pickSort">
     <template #trigger="{ open, toggle }">
-      <button class="btn ghost sm dk-sort" type="button" aria-haspopup="menu" :aria-expanded="open" @click="toggle">
+      <Button class="dk-sort" aria-haspopup="menu" :aria-expanded="open" @click="toggle">
         <IconArrowUpDown class="s16" />
         <span class="dk-sort-lbl">{{ sortLabel }}</span>
         <IconChevronDown class="s14" />
-      </button>
+      </Button>
     </template>
   </DropMenu>
 </template>

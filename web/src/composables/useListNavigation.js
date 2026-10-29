@@ -1,8 +1,9 @@
 import { nextTick, ref, watch } from 'vue';
 
 // The highlighted entry of a list that arrow keys move through and Enter runs. run receives the item.
-// reset lists sources that put the highlight back on the first entry when they change.
-export function useListNavigation(items, run, reset = []) {
+// reset lists sources that put the highlight back on the first entry when they change. idPrefix starts the DOM id
+// of each entry (the prefix plus its index), which is how the highlighted entry is scrolled into view.
+export function useListNavigation(items, run, idPrefix, reset = []) {
   const selected = ref(0);
 
   // A reload keeps the highlighted entry while it is still listed; the reset sources (declared after, so they win) reset it.
@@ -22,7 +23,7 @@ export function useListNavigation(items, run, reset = []) {
   function move(by) {
     if (!items.value.length) return;
     selected.value = (selected.value + by + items.value.length) % items.value.length;
-    nextTick(() => document.getElementById(`pal-o-${selected.value}`)?.scrollIntoView({ block: 'nearest' }));
+    nextTick(() => document.getElementById(`${idPrefix}${selected.value}`)?.scrollIntoView({ block: 'nearest' }));
   }
 
   function runAt(i) {

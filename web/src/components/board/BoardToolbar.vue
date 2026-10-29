@@ -1,5 +1,6 @@
 <script setup>
 import IconX from '@/components/icons/IconX.vue'
+import Button from '@/components/controls/Button.vue'
 import SearchInput from '@/components/controls/SearchInput.vue'
 import FilterPopover from './FilterPopover.vue'
 import SortControl from './SortControl.vue'
@@ -20,9 +21,9 @@ const { menus, anyMenuFilter, count, clear } = useBoardFilters()
         <div class="dk-filters">
           <FilterPopover v-for="m in menus" :key="m.key" v-model="filters[m.key]" :label="m.label" :options="m.options" />
         </div>
-        <button v-if="anyMenuFilter" class="btn ghost sm dk-clear" type="button" @click="clear">
+        <Button v-if="anyMenuFilter" class="dk-clear" @click="clear">
           <IconX class="s16" /> Clear
-        </button>
+        </Button>
         <span class="vsep" aria-hidden="true"></span>
         <SortControl />
       </div>

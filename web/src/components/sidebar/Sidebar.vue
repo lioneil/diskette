@@ -1,20 +1,22 @@
 <script setup>
 import { computed } from 'vue'
 import Avatar from '@/components/controls/Avatar.vue'
+import Button from '@/components/controls/Button.vue'
 import IconFreehandBoard from '@/components/icons/IconFreehandBoard.vue'
 import IconFreehandChat from '@/components/icons/IconFreehandChat.vue'
 import IconFreehandReports from '@/components/icons/IconFreehandReports.vue'
 import IconFreehandSprints from '@/components/icons/IconFreehandSprints.vue'
 import IconFreehandWiki from '@/components/icons/IconFreehandWiki.vue'
 import IconUser from '@/components/icons/IconUser.vue'
+import { useBoard } from '@/composables/useBoard.js'
 import { useColumnNavigation } from '@/composables/useColumnNavigation.js'
 import { useMeta } from '@/composables/useMeta.js'
 import { useSettingsModal } from '@/composables/useSettingsModal.js';
 import { useSidebar } from '@/composables/useSidebar.js';
-import { columnDot, columnTitle } from '@/lib/columns.js'
 
 const { open: openSettings } = useSettingsModal();
 const { closeSheet } = useSidebar();
+const { columnDot, columnTitle } = useBoard()
 const { columns, total, countOf, isolated, goTo } = useColumnNavigation()
 const { meta } = useMeta()
 
@@ -58,9 +60,9 @@ const me = computed(() => meta.value?.me)
       <component :is="l.glyph" /> {{ l.name }}
     </span>
     <div class="dk-side-foot">
-      <button
+      <Button
+        variant="bare"
         class="dk-me"
-        type="button"
         :aria-label="me ? `You are ${me.handle}. Open settings` : 'Open settings'"
         @click="openSettings()"
       >
@@ -70,7 +72,7 @@ const me = computed(() => meta.value?.me)
           <template v-if="me"><b>{{ me.handle }}</b><span>{{ me.name }}</span></template>
           <template v-else><b>No identity set</b><span>diskette whoami</span></template>
         </span>
-      </button>
+      </Button>
     </div>
   </aside>
 </template>

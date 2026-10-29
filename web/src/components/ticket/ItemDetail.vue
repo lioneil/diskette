@@ -7,6 +7,7 @@ import IconSearch from '@/components/icons/IconSearch.vue'
 import IconX from '@/components/icons/IconX.vue'
 import Markdown from '@/components/document/Markdown.vue'
 import DocSection from '@/components/document/DocSection.vue'
+import Button from '@/components/controls/Button.vue'
 import CopyButton from '@/components/controls/CopyButton.vue'
 import OutlineRail from '@/components/document/OutlineRail.vue'
 import TypeGlyph from './TypeGlyph.vue'
@@ -81,9 +82,9 @@ useFocusTrap(panel, () => true)
         />
         <CopyButton class="sm" :icon="IconLink" data-tip="Copy link" aria-label="Copy link to this ticket" :copy="copyLink" />
       </template>
-      <button ref="closeBtn" class="btn ghost icon-only sm" type="button" aria-label="Close ticket" @click="emit('close')">
+      <Button ref="closeBtn" icon-only aria-label="Close ticket" @click="emit('close')">
         <IconX />
-      </button>
+      </Button>
     </div>
 
     <OutlineRail v-if="shown" :scroller="bodyEl" />

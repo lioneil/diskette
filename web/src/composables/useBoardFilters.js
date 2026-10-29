@@ -1,20 +1,13 @@
 import { computed } from 'vue';
 import { useBoard } from '@/composables/useBoard.js';
 import { useBoardView } from '@/composables/useBoardView.js';
-import { DEFAULT_FILTERS, NONE, PRIORITY_RANK } from '@/lib/boardView.js';
-import { cap } from '@/lib/text.js';
+import { useFormat } from '@/composables/useFormat.js';
 
-const SORTS = [
-  { key: 'manual', label: 'Manual order' },
-  { key: 'priority', label: 'Priority' },
-  { key: 'code', label: 'Code' },
-  { key: 'updated', label: 'Recently updated' },
-];
-
-// The filter menus, the count they produce, and the sort choices of the board's toolbar.
+// The filter menus and the count they produce, for the board's toolbar.
 export function useBoardFilters() {
   const { tickets } = useBoard();
-  const { text, filters, sort, viewColumns } = useBoardView();
+  const { text, filters, viewColumns, DEFAULT_FILTERS, NONE, PRIORITY_RANK } = useBoardView();
+  const { cap } = useFormat();
 
   // The values a menu offers: those on the board now, plus any chosen earlier that no ticket has any more.
   function values(key, pick) {
@@ -90,12 +83,5 @@ export function useBoardFilters() {
       checked: current.includes(o.value),
     }));
 
-  const sortItems = computed(() => SORTS.map((s) => ({ ...s, checked: sort.field === s.key })));
-  const sortLabel = computed(() => SORTS.find((s) => s.key === sort.field)?.label ?? SORTS[0].label);
-
-  function pickSort(key) {
-    sort.field = key;
-  }
-
-  return { menus, anyMenuFilter, filtering, count, clear, nextValues, menuItems, sortItems, sortLabel, pickSort };
+  return { menus, anyMenuFilter, filtering, count, clear, nextValues, menuItems };
 }

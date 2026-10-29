@@ -1,4 +1,5 @@
 <script setup>
+import Button from '@/components/controls/Button.vue'
 import IconKeyboard from '@/components/icons/IconKeyboard.vue'
 import IconPanelLeft from '@/components/icons/IconPanelLeft.vue'
 import IconSettings from '@/components/icons/IconSettings.vue'
@@ -21,9 +22,8 @@ const { open: openSettings } = useSettingsModal();
 <template>
   <header class="dk-bar">
     <div class="dk-bar-start">
-      <button
-        class="btn ghost icon-only sm"
-        type="button"
+      <Button
+        icon-only
         aria-label="Toggle sidebar"
         aria-controls="side"
         :aria-expanded="shown"
@@ -31,7 +31,7 @@ const { open: openSettings } = useSettingsModal();
         @click="toggle()"
       >
         <IconPanelLeft />
-      </button>
+      </Button>
       <router-link v-if="meta" class="dk-brand" to="/board" :aria-label="`${meta.name} board, key ${meta.key}`">
         <b>{{ meta.name }}</b><span class="badge" title="Ticket key">{{ meta.key }}</span>
       </router-link>
@@ -45,18 +45,18 @@ const { open: openSettings } = useSettingsModal();
       >
         <span class="status-dot" aria-hidden="true"></span><span class="txt">{{ connected ? 'Live' : 'Offline' }}</span>
       </span>
-      <button
-        class="btn ghost icon-only sm dk-keys-btn"
-        type="button"
+      <Button
+        icon-only
+        class="dk-keys-btn"
         aria-label="Keyboard shortcuts"
         data-tip="Keyboard shortcuts (?)"
         @click="openShortcuts()"
       >
         <IconKeyboard />
-      </button>
-      <button class="btn ghost icon-only sm" type="button" aria-label="Settings" data-tip="Settings" @click="openSettings()">
+      </Button>
+      <Button icon-only aria-label="Settings" data-tip="Settings" @click="openSettings()">
         <IconSettings />
-      </button>
+      </Button>
     </div>
   </header>
 </template>

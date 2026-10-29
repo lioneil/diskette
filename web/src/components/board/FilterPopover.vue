@@ -1,6 +1,7 @@
 <script setup>
 import { computed } from 'vue'
 import IconChevronDown from '@/components/icons/IconChevronDown.vue'
+import Button from '@/components/controls/Button.vue'
 import DropMenu from '@/components/controls/DropMenu.vue'
 import { useBoardFilters } from '@/composables/useBoardFilters.js'
 
@@ -21,9 +22,8 @@ const items = computed(() => menuItems(props.options, props.modelValue))
 <template>
   <DropMenu :items="items" @pick="emit('update:modelValue', nextValues(modelValue, $event))">
     <template #trigger="{ open, toggle: onToggle }">
-      <button
-        :class="['btn', 'ghost', 'sm', 'dk-fbtn', { on: modelValue.length }]"
-        type="button"
+      <Button
+        :class="['dk-fbtn', { on: modelValue.length }]"
         aria-haspopup="menu"
         :aria-expanded="open"
         @click="onToggle"
@@ -31,7 +31,7 @@ const items = computed(() => menuItems(props.options, props.modelValue))
         {{ label }}
         <span v-if="modelValue.length" class="badge soft">{{ modelValue.length }}</span>
         <IconChevronDown class="s14" />
-      </button>
+      </Button>
     </template>
   </DropMenu>
 </template>

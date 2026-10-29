@@ -1,4 +1,5 @@
 <script setup>
+import Button from '@/components/controls/Button.vue'
 import { useOutline } from '@/composables/useOutline.js'
 
 // A rail of marks in the left gutter, one per heading of the Markdown shown in scroller, with the
@@ -21,16 +22,16 @@ const { headings, groups, active, LEAST, go } = useOutline(() => props.scroller)
     <div class="dk-outline-pop">
       <section v-for="g in groups" :key="g.label + g.file" class="grp" :aria-label="g.label">
         <p class="grp-head" :title="g.file || undefined"><b>{{ g.label }}</b><span v-if="g.file">{{ g.file }}</span></p>
-        <button
+        <Button
           v-for="n in g.items"
           :key="n"
-          type="button"
+          variant="bare"
           :class="[`l${headings[n].level}`, { on: n === active }]"
           :aria-current="n === active ? 'location' : undefined"
           @click="go(n)"
         >
           {{ headings[n].text }}
-        </button>
+        </Button>
       </section>
     </div>
   </nav>

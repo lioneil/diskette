@@ -1,9 +1,0 @@
-// Gesso's label tints; a label outside them takes one of its own by a stable hash of the name.
-const LABEL_CLASSES = ['editor', 'bug', 'models', 'ux', 'infra']
-
-export function labelClass(name) {
-  if (LABEL_CLASSES.includes(name)) return name
-  let h = 0
-  for (let i = 0; i < name.length; i++) h = (h * 31 + name.charCodeAt(i)) >>> 0
-  return LABEL_CLASSES[h % LABEL_CLASSES.length]
-}

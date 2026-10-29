@@ -30,7 +30,7 @@ export function useTicketPanel(props, emit, { closeBtn, bodyEl }) {
       if (bodyEl.value) bodyEl.value.scrollTop = 0;
       load(code);
       // Following a ticket link inside the drawer removes the clicked link, which drops focus to the body.
-      if (closeBtn.value) nextTick(() => closeBtn.value?.focus({ preventScroll: true }));
+      if (closeBtn.value) nextTick(() => closeBtn.value?.$el.focus({ preventScroll: true }));
     },
     { immediate: true },
   );
@@ -49,7 +49,7 @@ export function useTicketPanel(props, emit, { closeBtn, bodyEl }) {
 
   onMounted(() => {
     document.addEventListener('keydown', onEscape);
-    nextTick(() => closeBtn.value?.focus({ preventScroll: true }));
+    nextTick(() => closeBtn.value?.$el.focus({ preventScroll: true }));
   });
   onBeforeUnmount(() => {
     document.removeEventListener('keydown', onEscape);

@@ -7,12 +7,13 @@ import IconTimer from '@/components/icons/IconTimer.vue'
 import Avatar from '@/components/controls/Avatar.vue'
 import TypeGlyph from '@/components/ticket/TypeGlyph.vue'
 import { useFormat } from '@/composables/useFormat.js'
-import { labelClass } from '@/lib/labels.js'
+import { useLabels } from '@/composables/useLabels.js'
 
 const props = defineProps({ ticket: { type: Object, required: true } })
 
 const route = useRoute()
 const { count } = useFormat()
+const { labelClass } = useLabels()
 
 const selected = computed(() => route.params.code === props.ticket.code)
 </script>

@@ -1,7 +1,23 @@
 import { ref } from 'vue'
 import { openEvents } from '@/api/events.js'
 import { useBoard } from './useBoard.js'
-import { dispatch, debounce } from '@/lib/live.js'
+
+// What a live event means for the views on screen.
+function dispatch(event, openCode) {
+  return {
+    reloadBoard: true,
+    refetchTicket: openCode != null && event.code === openCode,
+  };
+}
+
+// Trailing debounce: a burst of calls runs fn once, with the last arguments.
+function debounce(fn, ms) {
+  let timer;
+  return (...args) => {
+    clearTimeout(timer);
+    timer = setTimeout(() => fn(...args), ms);
+  };
+}
 
 // One event stream for the whole app, shared by every caller. connected is false while it is down.
 const connected = ref(true)

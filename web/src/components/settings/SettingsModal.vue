@@ -1,6 +1,7 @@
 <script setup>
 import { computed } from 'vue'
 import FadeTransition from '@/components/animations/FadeTransition.vue';
+import Button from '@/components/controls/Button.vue'
 import Modal from '@/components/controls/Modal.vue';
 import IconMonitor from '@/components/icons/IconMonitor.vue'
 import IconMoon from '@/components/icons/IconMoon.vue'
@@ -33,17 +34,16 @@ const me = computed(() => meta.value?.me)
             <div class="dk-set-row dk-set-stack">
               <span id="theme-lbl" class="dk-set-title">Theme</span>
               <div class="btn-group dk-theme" role="group" aria-labelledby="theme-lbl">
-                <button
+                <Button
                   v-for="t in themes"
                   :key="t.key"
                   v-autofocus="theme === t.key"
-                  class="btn depressed sm"
-                  type="button"
+                  variant="depressed"
                   :aria-pressed="theme === t.key"
                   @click="setTheme(t.key)"
                 >
                   <component :is="t.icon" class="s16" /> {{ t.label }}
-                </button>
+                </Button>
               </div>
             </div>
           </div>

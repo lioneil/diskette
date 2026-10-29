@@ -1,13 +1,15 @@
 <script setup>
 import Avatar from '@/components/controls/Avatar.vue'
 import Markdown from '@/components/document/Markdown.vue'
-import { relativeTime, formatDate } from '@/lib/dates.js'
+import { useFormat } from '@/composables/useFormat.js'
 
 // One comment: author, time and Markdown body. The default slot holds the replies under a top comment.
 defineProps({
   comment: { type: Object, required: true },
   root: { type: String, default: '' },
 })
+
+const { relativeTime, formatDate } = useFormat()
 </script>
 
 <template>

@@ -1,29 +1,20 @@
 <script setup>
-import { computed } from 'vue'
 import IconUser from '@/components/icons/IconUser.vue'
 import Avatar from '@/components/controls/Avatar.vue'
 import TypeGlyph from './TypeGlyph.vue'
 import { useBoard } from '@/composables/useBoard.js'
-import { columnDot, columnTitle } from '@/lib/columns.js'
-import { formatDate, formatDay, relativeTime } from '@/lib/dates.js'
-import { labelClass } from '@/lib/labels.js'
-import { cap } from '@/lib/text.js'
+import { useFormat } from '@/composables/useFormat.js'
+import { useLabels } from '@/composables/useLabels.js'
+import { useTicketMeta } from '@/composables/useTicketMeta.js'
 
 // The ticket's fields as a grid. Each value is a glyph in a fixed-width slot, then its text, so
 // every row's glyph sits on one line. A row shows only when its field is set.
 const props = defineProps({ ticket: { type: Object, required: true } })
 
-const { tickets } = useBoard()
-
-const prio = computed(() => props.ticket.priority?.toLowerCase())
-const parent = computed(() => tickets.value.find((t) => t.code === props.ticket.parent))
-const stamps = computed(() =>
-  [
-    ['Created', props.ticket.created],
-    ['Updated', props.ticket.updated],
-    ['Resolved', props.ticket.resolved],
-  ].filter(([, iso]) => iso),
-)
+const { columnDot, columnTitle } = useBoard()
+const { formatDate, formatDay, relativeTime, cap } = useFormat()
+const { labelClass } = useLabels()
+const { prio, parent, stamps } = useTicketMeta(() => props.ticket)
 </script>
 
 <template>

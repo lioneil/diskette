@@ -2,6 +2,7 @@
 import { useTemplateRef } from 'vue'
 import FadeTransition from '@/components/animations/FadeTransition.vue'
 import BoardToolbar from '@/components/board/BoardToolbar.vue'
+import Button from '@/components/controls/Button.vue'
 import KanbanColumn from './KanbanColumn.vue'
 import ItemDetail from '@/components/ticket/ItemDetail.vue'
 import { useBoardFilters } from '@/composables/useBoardFilters.js'
@@ -25,7 +26,7 @@ const { onKeydown } = useBoardScroll(board)
     <div v-if="error" class="callout error dk-banner" role="alert">
       <span class="callout-title">{{ error.message }}</span>
       <span v-if="error.hint" class="callout-body">{{ error.hint }}</span>
-      <span class="callout-actions"><button class="btn outline xs" type="button" @click="load">Retry</button></span>
+      <span class="callout-actions"><Button variant="outline" size="xs" @click="load">Retry</Button></span>
     </div>
   </FadeTransition>
   <div class="dk-board-wrap">
