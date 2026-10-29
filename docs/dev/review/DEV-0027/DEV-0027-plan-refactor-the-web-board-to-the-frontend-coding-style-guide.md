@@ -1687,27 +1687,27 @@ const props = defineProps({
 
 - [x] **Step 1: Ask the owner to confirm** creating the private repository `codrasil/coding`. Stop until they confirm. *(The owner created it, private, on 2026-10-29.)*
 - [x] **Step 2: Create it** — `gh repo create codrasil/coding --private --description "Coding style guides for codrasil projects"` → prints the URL. *(Done by the owner; the wiki was then enabled with `gh repo edit codrasil/coding --enable-wiki`.)*
-- [ ] **Step 3: Ask the owner to create the first wiki page** at https://github.com/codrasil/coding/wiki (the "Create the first page" button, any text). GitHub creates `coding.wiki.git` only then. Stop until they confirm.
-- [ ] **Step 4: Push** — `git -C /storage/development/lioneil/coding.wiki remote add origin git@github.com:codrasil/coding.wiki.git`, then `git -C /storage/development/lioneil/coding.wiki push --force -u origin HEAD:master`. The force replaces the placeholder page the owner created.
-- [ ] **Step 5: Check** — open https://github.com/codrasil/coding/wiki and expect Home with the sidebar listing every page.
+- [x] **Step 3: Convert to plain repository files.** A wiki on a private repository needs a paid plan, so the owner chose plain files: `[[Page Name]]` links became relative `[Page Name](Page-Name.md)` links, `Home.md` became `README.md`, and `_Sidebar.md` and `_Footer.md` were folded into the README (commit `d6def1c` in the guide's repo). The wiki setting was turned back off.
+- [x] **Step 4: Push** — `git -C /storage/development/lioneil/coding.wiki remote add origin git@github.com:codrasil/coding.git`, then `git -C /storage/development/lioneil/coding.wiki push -u origin main`.
+- [x] **Step 5: Check** — `gh repo view codrasil/coding --json visibility,defaultBranchRef` reports `PRIVATE` and `main`; `gh api repos/codrasil/coding/contents --jq ".[].name"` lists `README.md` and the 11 pages.
 
 ### Testing
 
 - [x] **Unit** · N/A — no code in this phase.
 - [x] **Feature** · The rehearsal in Task 1, Step 2 passes from the top.
-- [ ] **Verification** · Spec VP-1 (Task 1, Steps 1 and 5), VP-2 (Task 1, Step 2), VP-6 (Task 2, Step 5).
+- [x] **Verification** · Spec VP-1 (Task 1, Steps 1 and 5), VP-2 (Task 1, Step 2), VP-6 (Task 2, Step 5).
 
 ##### Manual *(covers VP-6)*
-1. Open https://github.com/codrasil/coding/wiki.
-2. Expect Home, and a sidebar with Home, Principles, Project Structure, Components, Composables, Directives and Renderless Components, Pages, Layouts and Routing, API Layer, Styling, Icons, Formatting and Linting, Vue Style Guide Overrides.
-3. Open Principles, choose the `[[Project Structure]]` link, expect the Project Structure page.
+1. Open https://github.com/codrasil/coding.
+2. Expect the README to render as the guide's home page, listing Principles, Project Structure, Components, Composables, Directives and Renderless Components, Pages, Layouts and Routing, API Layer, Styling, Icons, Formatting and Linting, Vue Style Guide Overrides.
+3. Open Principles, choose the Project Structure link, expect the Project Structure page.
 
 ---
 
 ## User Testing Guide
 
-*Rehearsed 2026-10-29: driven end to end, 3 steps corrected (Setup 2, Walkthrough 4, Walkthrough 8 and 9). Walkthrough 10 waits on the wiki being published.*
-*Needs you: Setup step 2 (stop the `diskette serve` you already have running), and the first wiki page for Walkthrough 10.*
+*Rehearsed 2026-10-29: driven end to end, 3 steps corrected (Setup 2, Walkthrough 4, Walkthrough 8 and 9). Walkthrough 10 rewritten after the guide was published as repository files.*
+*Needs you: Setup step 2 (stop the `diskette serve` you already have running).*
 
 ### Setup
 1. Already done: the branch `refactor/web-style-guide` is checked out in `/storage/development/lioneil/diskette`, and `make build` has produced `/storage/development/lioneil/diskette/diskette` with the refactored board.
@@ -1723,7 +1723,7 @@ const props = defineProps({
 7. Narrow the window below 760px (or open the browser's device toolbar at 390px wide). Expect the sidebar hidden and the app bar's toggle opening it as a bottom sheet.
 8. In a second terminal, run `npm --prefix /storage/development/lioneil/diskette/web run lint`. Expect it to exit 0, with ESLint, Prettier, Stylelint and cspell all clean.
 9. Open `/storage/development/lioneil/diskette/web/src/App.vue`. Expect a script with imports and one `useBootstrap()` call, and a template with the layout and four overlays.
-10. Once the wiki is published, open https://github.com/codrasil/coding/wiki. Expect the guide's Home page and a sidebar listing its pages.
+10. Open https://github.com/codrasil/coding. Expect the README to render as the guide's home page with links to its eleven pages, and the links to open those pages.
 
 ### Cleanup
 1. Stop `./diskette serve` with Ctrl+C.

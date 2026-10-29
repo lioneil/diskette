@@ -161,7 +161,7 @@ The web board has no frontend test framework, and this work adds none. Each cust
 7. [ ] `npm run lint` exits 0 with semicolons throughout, the rule specs pass, `npm run build` exits 0, and `go build ./cmd/diskette` embeds the new build.
 8. [ ] The board behaves as before: the palette, its command mode and its commands, Settings and the theme, the shortcuts dialog, every keyboard shortcut, the sidebar on desktop and as a sheet on a phone, the drawer opening, resizing and closing with focus returned, filters, sort, search, collapsing and isolating lanes, Markdown and Mermaid, and the offline banner with Retry.
 9. [ ] CI runs the lint, the rule specs and the build.
-10. [ ] After the owner confirms, `codrasil/coding` exists as a private repository and its wiki holds the guide.
+10. [ ] After the owner confirms, `codrasil/coding` exists as a private repository and holds the guide. A wiki on a private repository needs a paid plan, so the owner chose plain repository files: `README.md` is the home page and the pages link to each other with relative links.
 
 ## Verification Plan
 
@@ -190,7 +190,7 @@ The web board has no frontend test framework, and this work adds none. Each cust
 - Expectations: every flow listed in AC 8 behaves and looks the same.
 - Verified when: each flow in the plan's manual walkthrough passes on the branch, and the before and after screenshots of the board, an open ticket, the palette and Settings at both widths match.
 
-**VP-6: Published wiki (AC 10)**
-- Preconditions: the owner's confirmation, and the first wiki page created by the owner.
-- Expectations: the draft is pushed to the wiki.
-- Verified when: `gh repo view codrasil/coding` reports a private repository and the wiki shows the Home page and the sidebar.
+**VP-6: Published guide (AC 10)**
+- Preconditions: the owner's confirmation and the private repository `codrasil/coding`.
+- Expectations: the draft is pushed to the repository as plain Markdown files.
+- Verified when: `gh repo view codrasil/coding` reports a private repository, its default branch lists `README.md` and every page, and no page holds a `[[…]]` wiki link.
