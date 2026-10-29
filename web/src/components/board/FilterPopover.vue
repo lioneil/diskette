@@ -1,34 +1,30 @@
 <script setup>
-import { computed } from 'vue';
 import IconChevronDown from '@/components/icons/IconChevronDown.vue';
 import Button from '@/components/controls/Button.vue';
 import DropMenu from '@/components/controls/DropMenu.vue';
-import { useBoardFilters } from '@/composables/useBoardFilters.js';
+import { useFilterMenu } from '@/composables/useFilterMenu.js';
 
 // One filter menu. options are { value, label, handle?, nobody? }; the selection is a list of values.
 const props = defineProps({
   label: { type: String, required: true },
   options: { type: Array, required: true },
-  modelValue: { type: Array, required: true },
 });
-const emit = defineEmits(['update:modelValue']);
+const selection = defineModel({ type: Array, required: true });
 
-const { nextValues, menuItems } = useBoardFilters();
-
-const items = computed(() => menuItems(props.options, props.modelValue));
+const { items, pick } = useFilterMenu(() => props.options, selection);
 </script>
 
 <template>
-  <DropMenu :items="items" @pick="emit('update:modelValue', nextValues(modelValue, $event))">
+  <DropMenu :items="items" @pick="pick">
     <template #trigger="{ open, toggle: onToggle }">
       <Button
-        :class="['dk-fbtn', { on: modelValue.length }]"
+        :class="['dk-fbtn', { on: selection.length }]"
         aria-haspopup="menu"
         :aria-expanded="open"
         @click="onToggle"
       >
         {{ label }}
-        <span v-if="modelValue.length" class="badge soft">{{ modelValue.length }}</span>
+        <span v-if="selection.length" class="badge soft">{{ selection.length }}</span>
         <IconChevronDown class="s14" />
       </Button>
     </template>

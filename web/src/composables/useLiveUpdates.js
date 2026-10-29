@@ -1,21 +1,13 @@
 import { ref } from 'vue';
 import { openEvents } from '@/api/events.js';
 import { useBoard } from './useBoard.js';
+import { useDebounce } from './useDebounce.js';
 
 // What a live event means for the views on screen.
 function dispatch(event, openCode) {
   return {
     reloadBoard: true,
     refetchTicket: openCode != null && event.code === openCode,
-  };
-}
-
-// Trailing debounce: a burst of calls runs fn once, with the last arguments.
-function debounce(fn, ms) {
-  let timer;
-  return (...args) => {
-    clearTimeout(timer);
-    timer = setTimeout(() => fn(...args), ms);
   };
 }
 
@@ -35,7 +27,7 @@ let awaySince = 0;
 let openCode = () => null;
 
 const { load } = useBoard();
-const reloadBoard = debounce(() => load(), 150);
+const reloadBoard = useDebounce(() => load(), 150);
 
 function reloadAll() {
   load({ fresh: true });

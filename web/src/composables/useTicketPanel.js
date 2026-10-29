@@ -7,8 +7,8 @@ import { useTicket } from '@/composables/useTicket.js';
 const RANK = { spec: 0, plan: 1 };
 
 // What the ticket panel does: loads the ticket asked for, follows changes to it on disk, focuses the
-// close button, and closes on Escape. Closing is left to the board, which owns the route and the focus.
-export function useTicketPanel(props, emit, { closeBtn, bodyEl }) {
+// close button, and calls onClose on Escape. Closing is left to the board, which owns the route and the focus.
+export function useTicketPanel(props, onClose, { closeBtn, bodyEl }) {
   const { ticket, notFound, error, load } = useTicket();
   const { copyPath: copyFilePath, copyTicketLink } = useCopy();
 
@@ -41,7 +41,7 @@ export function useTicketPanel(props, emit, { closeBtn, bodyEl }) {
   function onEscape(e) {
     if (e.key === 'Escape' && !e.defaultPrevented) {
       e.preventDefault();
-      emit('close');
+      onClose();
     }
   }
 

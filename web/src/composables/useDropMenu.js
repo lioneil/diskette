@@ -1,8 +1,8 @@
 import { nextTick, onBeforeUnmount, ref } from 'vue';
 
 // The open state, position and keyboard handling of a menu that opens under its trigger. panel is the
-// menu's element once it is open.
-export function useDropMenu(props, emit, panel) {
+// menu's element once it is open. onPick is called with the key of the item chosen.
+export function useDropMenu(props, onPick, panel) {
   const open = ref(false);
   const pos = ref({ top: 0, left: 0, maxHeight: 0 });
   let anchor = null;
@@ -61,7 +61,7 @@ export function useDropMenu(props, emit, panel) {
   }
 
   function pick(i) {
-    emit('pick', props.items[i].key);
+    onPick(props.items[i].key);
     if (props.keepOpen) nextTick(() => focusRow(i));
     else close(true);
   }

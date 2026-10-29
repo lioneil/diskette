@@ -9,12 +9,12 @@ import { useBoardFilters } from '@/composables/useBoardFilters.js';
 import { useBoardLoad } from '@/composables/useBoardLoad.js';
 import { useBoardScroll } from '@/composables/useBoardScroll.js';
 import { useBoardView } from '@/composables/useBoardView.js';
-import { useCloseTicket } from '@/composables/useCloseTicket.js';
+import { useTicketRoute } from '@/composables/useTicketRoute.js';
 
 const { error, load } = useBoardLoad();
 const { viewColumns, collapsed, toggleColumn } = useBoardView();
 const { filtering } = useBoardFilters();
-const { code, close } = useCloseTicket();
+const { code, close } = useTicketRoute();
 
 const board = useTemplateRef('board');
 const { onKeydown } = useBoardScroll(board);

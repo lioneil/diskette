@@ -1,6 +1,4 @@
 <script setup>
-import { computed } from 'vue';
-import { useRoute } from 'vue-router';
 import AppBar from '@/components/shells/AppBar.vue';
 import OfflineBanner from '@/components/shells/OfflineBanner.vue';
 import Scrim from '@/components/shells/Scrim.vue';
@@ -9,9 +7,9 @@ import FadeTransition from '@/components/animations/FadeTransition.vue';
 import { useLiveUpdates } from '@/composables/useLiveUpdates.js';
 import { useOverlay } from '@/composables/useOverlay.js';
 import { useSidebar } from '@/composables/useSidebar.js';
+import { useTicketRoute } from '@/composables/useTicketRoute.js';
 
-const route = useRoute();
-const ticketOpen = computed(() => !!route.params.code);
+const { isOpen: ticketOpen } = useTicketRoute();
 const { isAnyOpen } = useOverlay();
 const { shown, isPhone, closeSheet } = useSidebar();
 const { connected, retry } = useLiveUpdates();

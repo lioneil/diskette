@@ -10,7 +10,7 @@
     "lint:js": "eslint .",
     "lint:format": "prettier --check .",
     "lint:css": "stylelint \"src/**/*.{vue,css}\"",
-    "lint:spelling": "cspell --no-progress .",
+    "lint:spelling": "cspell --no-progress",
     "lint:rules": "node --test \"eslint/rules/*.test.js\"",
     "format": "prettier --write . && eslint --fix ."
   },

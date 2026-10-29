@@ -78,20 +78,5 @@ export function useBoardFilters() {
     for (const k of Object.keys(DEFAULT_FILTERS)) filters[k] = [];
   }
 
-  // The next selection of a menu: the current one without value when it holds it, with value added otherwise.
-  function nextValues(current, value) {
-    return current.includes(value) ? current.filter((v) => v !== value) : [...current, value];
-  }
-
-  // The entries of one menu: its options, each marked when the selection holds it.
-  const menuItems = (options, current) =>
-    options.map((o) => ({
-      key: o.value,
-      label: o.label,
-      handle: o.handle,
-      nobody: o.nobody,
-      checked: current.includes(o.value),
-    }));
-
-  return { menus, anyMenuFilter, filtering, count, clear, nextValues, menuItems };
+  return { menus, anyMenuFilter, filtering, count, clear };
 }

@@ -1,6 +1,5 @@
 <script setup>
 import { computed } from 'vue';
-import { useRoute } from 'vue-router';
 import IconFileText from '@/components/icons/IconFileText.vue';
 import IconMessageSquare from '@/components/icons/IconMessageSquare.vue';
 import IconTimer from '@/components/icons/IconTimer.vue';
@@ -8,14 +7,15 @@ import Avatar from '@/components/controls/Avatar.vue';
 import TypeGlyph from '@/components/ticket/TypeGlyph.vue';
 import { useFormat } from '@/composables/useFormat.js';
 import { useLabels } from '@/composables/useLabels.js';
+import { useTicketRoute } from '@/composables/useTicketRoute.js';
 
 const props = defineProps({ ticket: { type: Object, required: true } });
 
-const route = useRoute();
+const { code } = useTicketRoute();
 const { count } = useFormat();
 const { labelClass } = useLabels();
 
-const selected = computed(() => route.params.code === props.ticket.code);
+const selected = computed(() => code.value === props.ticket.code);
 </script>
 
 <template>
@@ -59,14 +59,6 @@ const selected = computed(() => route.params.code === props.ticket.code);
   min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
-}
-
-/* Avatars sit in flex rows that would otherwise left-align their initials */
-.kcard .avatar {
-  justify-content: center;
-  align-items: center;
-  line-height: 1;
-  text-align: center;
 }
 
 /* Priorities Gesso has no tint for take the neighboring one */

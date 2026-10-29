@@ -1,5 +1,4 @@
 <script setup>
-import { computed } from 'vue';
 import Button from '@/components/controls/Button.vue';
 import IconSearch from '@/components/icons/IconSearch.vue';
 import IconSquareTerminal from '@/components/icons/IconSquareTerminal.vue';
@@ -9,24 +8,18 @@ import SearchInput from '@/components/controls/SearchInput.vue';
 import TypeGlyph from '@/components/ticket/TypeGlyph.vue';
 import { useBoard } from '@/composables/useBoard.js';
 import { useCommandPalette } from '@/composables/useCommandPalette.js';
+import { useCommandPaletteQuery } from '@/composables/useCommandPaletteQuery.js';
 import { useListNavigation } from '@/composables/useListNavigation.js';
 import { useTicketSearch } from '@/composables/useTicketSearch.js';
 
 // The palette's dialog, mounted each time the palette opens so every opening starts fresh. Empty, it lists
 // the tickets opened lately; text searches tickets; a leading > switches to commands.
-const { query, close, openTicket } = useCommandPalette();
+const { close } = useCommandPalette();
+const { query, commandMode, term, choose } = useCommandPaletteQuery();
 const { tickets, columnDot, columnTitle } = useBoard();
 
-const commandMode = computed(() => query.value.startsWith('>'));
-const term = computed(() => (commandMode.value ? query.value.slice(1) : query.value).trim());
-
 const { items, group, searched, parts } = useTicketSearch(term, commandMode);
-const { selected, select, runAt, onKeydown } = useListNavigation(
-  items,
-  (item) => (commandMode.value ? item.run() : openTicket(item.code)),
-  'pal-o-',
-  [term, commandMode],
-);
+const { selected, select, runAt, onKeydown } = useListNavigation(items, choose, 'pal-o-', [term, commandMode]);
 </script>
 
 <template>

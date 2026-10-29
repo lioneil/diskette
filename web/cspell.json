@@ -1,7 +1,16 @@
 {
   "version": "0.2",
   "language": "en-US",
-  "files": ["src/**/*.{js,vue,css}", "eslint/**/*.js", "stubs/**/*.js", "*.config.js", "scripts/**/*.mjs"],
+  "files": [
+    "src/**/*.{js,vue,css}",
+    "eslint/**/*.js",
+    "stubs/**/*.js",
+    "*.config.js",
+    "scripts/**/*.mjs",
+    "index.html",
+    "package.json",
+    "embed.go"
+  ],
   "ignorePaths": [
     "node_modules",
     "dist",

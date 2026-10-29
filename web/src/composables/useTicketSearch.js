@@ -2,16 +2,8 @@ import { computed, ref, watch } from 'vue';
 import { listTickets } from '@/api/tickets.js';
 import { useBoard } from '@/composables/useBoard.js';
 import { useCommands } from '@/composables/useCommands.js';
+import { useDebounce } from '@/composables/useDebounce.js';
 import { useRecent } from '@/composables/useRecent.js';
-
-// Trailing debounce: a burst of calls runs fn once, with the last arguments.
-function debounce(fn, ms) {
-  let timer;
-  return (...args) => {
-    clearTimeout(timer);
-    timer = setTimeout(() => fn(...args), ms);
-  };
-}
 
 // What the command palette lists. Empty, it lists the tickets opened lately; text searches tickets;
 // in command mode it lists the commands. term is the trimmed search text.
@@ -58,7 +50,7 @@ export function useTicketSearch(term, commandMode) {
     foundFor.value = text;
     settled.value = text;
   }
-  const later = debounce(search, 150);
+  const later = useDebounce(search, 150);
 
   watch(
     term,

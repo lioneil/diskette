@@ -1,7 +1,7 @@
-import { computed, effectScope, nextTick, ref, watch } from 'vue';
-import { useRoute } from 'vue-router';
+import { effectScope, nextTick, ref, watch } from 'vue';
 import { useMediaQuery } from '@/composables/useMediaQuery.js';
 import { useOverlay } from '@/composables/useOverlay.js';
+import { useTicketRoute } from '@/composables/useTicketRoute.js';
 
 // Beside the board the sidebar is a column that can be hidden; on a phone it is a bottom sheet over a scrim.
 const PHONE = '(max-width: 760px)';
@@ -10,7 +10,7 @@ let isPhone = null;
 const shown = ref(!window.matchMedia(PHONE).matches);
 
 // The watchers are shared by every caller, so they run once, in a scope no component owns.
-function wire(route) {
+function wire(code) {
   scope = effectScope(true);
   scope.run(() => {
     isPhone = useMediaQuery(PHONE);
@@ -35,23 +35,19 @@ function wire(route) {
         document.querySelector('.dk-bar button[aria-label="Toggle sidebar"]')?.focus();
       });
     });
-    watch(
-      () => route.params.code,
-      (code) => {
-        if (code && isPhone.value) shown.value = false;
-      },
-    );
+    watch(code, (c) => {
+      if (c && isPhone.value) shown.value = false;
+    });
   });
 }
 
 export function useSidebar() {
-  const route = useRoute();
-  if (!scope) wire(route);
-  const ticketOpen = computed(() => !!route.params.code);
+  const { code, isOpen } = useTicketRoute();
+  if (!scope) wire(code);
 
   function toggle() {
     // On a phone with a ticket open the board and sidebar are both inert, so a sheet would be unreachable.
-    if (isPhone.value && ticketOpen.value) return;
+    if (isPhone.value && isOpen.value) return;
     shown.value = !shown.value;
   }
 

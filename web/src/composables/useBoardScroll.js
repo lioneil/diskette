@@ -1,24 +1,21 @@
 import { nextTick, onBeforeUnmount, onMounted, watch } from 'vue';
-import { useRoute } from 'vue-router';
+import { useTicketRoute } from '@/composables/useTicketRoute.js';
 
 // How the board moves: the wheel glides it sideways and the arrow keys step between cards. While a
 // ticket is open the board and the sidebar sit under a scrim and are inert (the shell sets that), so
 // Tab and clicks reach only the panel. When it closes, focus goes back to the card that opened it.
 export function useBoardScroll(board) {
-  const route = useRoute();
+  const { code } = useTicketRoute();
 
   function focusCard(c) {
     document.querySelector(`.kcard[data-code="${CSS.escape(c)}"]`)?.focus({ preventScroll: true });
   }
 
-  watch(
-    () => route.params.code || '',
-    (c, prev) => {
-      if (c || !prev) return;
-      const at = document.activeElement;
-      if (!at || at === document.body || at.closest('.dk-drawer')) nextTick(() => focusCard(prev));
-    },
-  );
+  watch(code, (c, prev) => {
+    if (c || !prev) return;
+    const at = document.activeElement;
+    if (!at || at === document.body || at.closest('.dk-drawer')) nextTick(() => focusCard(prev));
+  });
 
   // A plain wheel over the board's empty space scrolls it sideways; inside a column it scrolls that
   // column as usual, and Shift+wheel is left to the browser, which already scrolls sideways. Wheel

@@ -7,7 +7,6 @@ import IconFreehandChat from '@/components/icons/IconFreehandChat.vue';
 import IconFreehandReports from '@/components/icons/IconFreehandReports.vue';
 import IconFreehandSprints from '@/components/icons/IconFreehandSprints.vue';
 import IconFreehandWiki from '@/components/icons/IconFreehandWiki.vue';
-import IconUser from '@/components/icons/IconUser.vue';
 import { useBoard } from '@/composables/useBoard.js';
 import { useColumnNavigation } from '@/composables/useColumnNavigation.js';
 import { useMeta } from '@/composables/useMeta.js';
@@ -67,7 +66,7 @@ const me = computed(() => meta.value?.me);
         @click="openSettings()"
       >
         <Avatar v-if="me" class="lg" :handle="me.handle" />
-        <span v-else class="avatar lg more dk-nobody"><IconUser /></span>
+        <Avatar v-else class="lg" nobody />
         <span class="txt">
           <template v-if="me"
             ><b>{{ me.handle }}</b
@@ -172,22 +171,6 @@ const me = computed(() => meta.value?.me);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-}
-
-/* Avatars sit in flex rows that would otherwise left-align their initials */
-.dk-me .avatar {
-  justify-content: center;
-  align-items: center;
-  line-height: 1;
-  text-align: center;
-}
-.avatar.dk-nobody .i {
-  width: 13px;
-  height: 13px;
-}
-.avatar.lg.dk-nobody .i {
-  width: 17px;
-  height: 17px;
 }
 
 .dk-side.dk-entering {

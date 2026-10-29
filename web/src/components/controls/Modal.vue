@@ -1,6 +1,7 @@
 <script setup>
 import { useId, useTemplateRef } from 'vue';
 import IconX from '@/components/icons/IconX.vue';
+import Button from './Button.vue';
 import { useEscapeClose } from '@/composables/useEscapeClose.js';
 import { useFocusTrap } from '@/composables/useFocusTrap.js';
 
@@ -37,15 +38,9 @@ useFocusTrap(dialog, () => true);
         <slot name="head">
           <h2 :id="titleId" class="dialog-title">{{ title }}</h2>
         </slot>
-        <button
-          v-autofocus="autofocusClose"
-          class="btn ghost icon-only sm"
-          type="button"
-          aria-label="Close"
-          @click="emit('close')"
-        >
+        <Button v-autofocus="autofocusClose" icon-only aria-label="Close" @click="emit('close')">
           <IconX />
-        </button>
+        </Button>
       </div>
       <slot />
       <div v-if="$slots.foot" class="dialog-foot"><slot name="foot" /></div>

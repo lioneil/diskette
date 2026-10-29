@@ -37,7 +37,7 @@ const {
   docs,
   copyLink,
   copyPath,
-} = useTicketPanel(props, emit, {
+} = useTicketPanel(props, () => emit('close'), {
   closeBtn,
   bodyEl,
 });

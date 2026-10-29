@@ -1,5 +1,4 @@
 <script setup>
-import IconUser from '@/components/icons/IconUser.vue';
 import Avatar from '@/components/controls/Avatar.vue';
 import TypeGlyph from './TypeGlyph.vue';
 import { useBoard } from '@/composables/useBoard.js';
@@ -54,7 +53,7 @@ const { prio, parent, stamps } = useTicketMeta(() => props.ticket);
       <span class="dk-pick dk-static">
         <span class="dk-slot">
           <Avatar v-if="ticket.assignee" :handle="ticket.assignee" />
-          <span v-else class="avatar more dk-nobody" title="Unassigned"><IconUser /></span>
+          <Avatar v-else nobody title="Unassigned" />
         </span>
         <span v-if="ticket.assignee" class="dk-val">{{ ticket.assignee }}</span>
         <span v-else class="dk-val dim">Unassigned</span>
@@ -154,9 +153,5 @@ const { prio, parent, stamps } = useTicketMeta(() => props.ticket);
 }
 .prio.dk-nosq::before {
   display: none;
-}
-.avatar.dk-nobody .i {
-  width: 13px;
-  height: 13px;
 }
 </style>

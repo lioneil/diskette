@@ -1,7 +1,6 @@
 <script setup>
 import { useTemplateRef } from 'vue';
 import IconCheck from '@/components/icons/IconCheck.vue';
-import IconUser from '@/components/icons/IconUser.vue';
 import Avatar from './Avatar.vue';
 import FadeTransition from '@/components/animations/FadeTransition.vue';
 import { useDropMenu } from '@/composables/useDropMenu.js';
@@ -17,7 +16,7 @@ const props = defineProps({
 const emit = defineEmits(['pick']);
 
 const panel = useTemplateRef('panel');
-const { open, pos, toggle, pick, keydown } = useDropMenu(props, emit, panel);
+const { open, pos, toggle, pick, keydown } = useDropMenu(props, (key) => emit('pick', key), panel);
 </script>
 
 <template>
@@ -45,7 +44,7 @@ const { open, pos, toggle, pick, keydown } = useDropMenu(props, emit, panel);
           <span class="check">
             <IconCheck v-if="it.checked" />
             <Avatar v-else-if="it.handle" :handle="it.handle" />
-            <span v-else-if="it.nobody" class="avatar more dk-nobody" title="Unassigned"><IconUser /></span>
+            <Avatar v-else-if="it.nobody" nobody title="Unassigned" />
           </span>
           <span class="lbl">{{ it.label }}</span>
         </button>
@@ -55,17 +54,6 @@ const { open, pos, toggle, pick, keydown } = useDropMenu(props, emit, panel);
 </template>
 
 <style scoped>
-/* Avatars sit in flex rows that would otherwise left-align their initials */
-.dk-menu .avatar {
-  justify-content: center;
-  align-items: center;
-  line-height: 1;
-  text-align: center;
-}
-.avatar.dk-nobody .i {
-  width: 13px;
-  height: 13px;
-}
 .dk-menu .mi .avatar {
   box-shadow: none;
 }
