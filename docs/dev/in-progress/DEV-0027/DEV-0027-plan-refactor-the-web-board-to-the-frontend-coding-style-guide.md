@@ -82,8 +82,8 @@ The examples in this phase are generic (a `SettingsModal`, a `Sidebar`, a `useSi
 **Files:**
 - Create: `/storage/development/lioneil/coding.wiki/Home.md`, `_Sidebar.md`, `_Footer.md`, `cspell.json`
 
-- [ ] **Step 1: Create the repository** — `git init /storage/development/lioneil/coding.wiki`.
-- [ ] **Step 2: Write `cspell.json`**
+- [x] **Step 1: Create the repository** — `git init /storage/development/lioneil/coding.wiki`.
+- [x] **Step 2: Write `cspell.json`**
 
 ```json
 {
@@ -95,23 +95,23 @@ The examples in this phase are generic (a `SettingsModal`, a `Sidebar`, a `useSi
 }
 ```
 
-- [ ] **Step 3: Write `Home.md`.** It says: this is the Frontend Coding Style Guide for codrasil projects built on Vue 3 and Vite; it extends the official [Vue style guide](https://vuejs.org/style-guide/) and keeps its four priority levels (Essential, Strongly Recommended, Recommended, Use with Caution) with links to each of [rules-essential](https://vuejs.org/style-guide/rules-essential.html), [rules-strongly-recommended](https://vuejs.org/style-guide/rules-strongly-recommended.html), [rules-recommended](https://vuejs.org/style-guide/rules-recommended.html) and [rules-use-with-caution](https://vuejs.org/style-guide/rules-use-with-caution.html); everything in the Vue guide applies unless [[Vue Style Guide Overrides]] says otherwise; the pages are listed with one line each; adopting it in a project is three steps (copy the configs from [[Formatting and Linting]], run `npm run lint`, fix in the order the [[Project Structure]] page gives: folders, then littering, then styles).
-- [ ] **Step 4: Write `_Sidebar.md`** — a list of `[[Home]]`, `[[Principles]]`, `[[Project Structure]]`, `[[Components]]`, `[[Composables]]`, `[[Directives and Renderless Components]]`, `[[Pages, Layouts and Routing]]`, `[[API Layer]]`, `[[Styling]]`, `[[Icons]]`, `[[Formatting and Linting]]`, `[[Vue Style Guide Overrides]]`.
-- [ ] **Step 5: Write `_Footer.md`** — one line: "Extends the [Vue style guide](https://vuejs.org/style-guide/). US spelling throughout."
-- [ ] **Step 6: Commit** — `git -C /storage/development/lioneil/coding.wiki add -A`, then `git -C /storage/development/lioneil/coding.wiki commit -m "docs: add the home page, sidebar and footer"`.
+- [x] **Step 3: Write `Home.md`.** It says: this is the Frontend Coding Style Guide for codrasil projects built on Vue 3 and Vite; it extends the official [Vue style guide](https://vuejs.org/style-guide/) and keeps its four priority levels (Essential, Strongly Recommended, Recommended, Use with Caution) with links to each of [rules-essential](https://vuejs.org/style-guide/rules-essential.html), [rules-strongly-recommended](https://vuejs.org/style-guide/rules-strongly-recommended.html), [rules-recommended](https://vuejs.org/style-guide/rules-recommended.html) and [rules-use-with-caution](https://vuejs.org/style-guide/rules-use-with-caution.html); everything in the Vue guide applies unless [[Vue Style Guide Overrides]] says otherwise; the pages are listed with one line each; adopting it in a project is three steps (copy the configs from [[Formatting and Linting]], run `npm run lint`, fix in the order the [[Project Structure]] page gives: folders, then littering, then styles).
+- [x] **Step 4: Write `_Sidebar.md`** — a list of `[[Home]]`, `[[Principles]]`, `[[Project Structure]]`, `[[Components]]`, `[[Composables]]`, `[[Directives and Renderless Components]]`, `[[Pages, Layouts and Routing]]`, `[[API Layer]]`, `[[Styling]]`, `[[Icons]]`, `[[Formatting and Linting]]`, `[[Vue Style Guide Overrides]]`.
+- [x] **Step 5: Write `_Footer.md`** — one line: "Extends the [Vue style guide](https://vuejs.org/style-guide/). US spelling throughout."
+- [x] **Step 6: Commit** — `git -C /storage/development/lioneil/coding.wiki add -A`, then `git -C /storage/development/lioneil/coding.wiki commit -m "docs: add the home page, sidebar and footer"`.
 
 ### Task 2: Principles and Project Structure
 
 **Files:**
 - Create: `/storage/development/lioneil/coding.wiki/Principles.md`, `Project-Structure.md`
 
-- [ ] **Step 1: Write `Principles.md`** with these rules, each in the rule shape:
+- [x] **Step 1: Write `Principles.md`** with these rules, each in the rule shape:
   - **Componentize, always** (Strongly Recommended, review): markup that repeats, or that has its own state or behavior, is a component; feature components reach native interactive elements through `components/controls/` (enforced by `vue/no-restricted-html-elements`).
   - **No littering** (Essential, `local/no-littering`): a component's `<script setup>` only wires. Allowed: imports, `define*` macros, a `use*()` call, and `const` declarations of `ref`, `reactive`, `shallowRef`, `useTemplateRef`, `computed`, a `define*` macro, a composable's return, or plain data. Behavior comes from a composable, a directive, a third-party import, or a renderless component. The Bad example is `const toggleSide = () => { … }` in `App.vue`; the Good example is `export const useSidebarToggle = () => { … }` in `composables/useSidebarToggle.js`, called from `Sidebar.vue` and `AppBar.vue`. State the getter rule: a `computed` getter, or a getter passed to a composable, is one expression with no callbacks inside it; anything longer is a composable.
   - **A component owns its state** (Essential, review): the state a component renders is held by its own composable (`useSettingsModal` for `SettingsModal.vue`), the component reads it there, and every other component opens, closes or toggles it by calling the same composable. Bad: `App.vue` holds `settingsOpen` and passes `:open` and `@close`. Good: `SettingsModal.vue` renders `v-if="isOpen"` from `useSettingsModal()`, and `AppBar.vue` calls `open()`.
   - **SOLID, applied** (Strongly Recommended, review): one table mapping each letter to the frontend: S, a component renders one thing and a composable owns one concern; O, extend a control through props, variants and slots, never by copying it; L, a variant of a control accepts everything the base does; I, a composable returns only what callers use, and a component takes only the props it renders; D, components depend on composables, composables depend on `api/`, and nothing else imports `api/` (enforced by `no-restricted-imports`).
   - **US spelling** (Essential, cspell): code, comments, strings and docs use American English.
-- [ ] **Step 2: Write `Project-Structure.md`**: the tree below, then one rule per folder saying what belongs there and what does not, then the banned folders (`lib/`, `utils/`, `helpers/`, `services/`) and where their contents go instead (pure logic used by one composable becomes a private function in that composable's file; logic used by several becomes its own composable). Enforced by `local/folder-structure`.
+- [x] **Step 2: Write `Project-Structure.md`**: the tree below, then one rule per folder saying what belongs there and what does not, then the banned folders (`lib/`, `utils/`, `helpers/`, `services/`) and where their contents go instead (pure logic used by one composable becomes a private function in that composable's file; logic used by several becomes its own composable). Enforced by `local/folder-structure`.
 
 ```
 src/
@@ -132,17 +132,17 @@ src/
   styles/            global CSS: a vendored design system and the few rules that cannot be scoped
 ```
 
-- [ ] **Step 3: Spell check** — `npx --yes cspell@10.4.0 --no-progress --config /storage/development/lioneil/coding.wiki/cspell.json "/storage/development/lioneil/coding.wiki/**/*.md"` → exits 0; add real proper nouns to `words`, fix anything else.
-- [ ] **Step 4: Commit** — `git -C /storage/development/lioneil/coding.wiki add -A`, then `git -C /storage/development/lioneil/coding.wiki commit -m "docs: add the principles and the project structure"`.
+- [x] **Step 3: Spell check** — `npx --yes cspell@10.4.0 --no-progress --config /storage/development/lioneil/coding.wiki/cspell.json --root /storage/development/lioneil/coding.wiki "**/*.md"` → exits 0; add real proper nouns to `words`, fix anything else.
+- [x] **Step 4: Commit** — `git -C /storage/development/lioneil/coding.wiki add -A`, then `git -C /storage/development/lioneil/coding.wiki commit -m "docs: add the principles and the project structure"`.
 
 ### Task 3: Components, Composables, Directives and Renderless Components
 
 **Files:**
 - Create: `/storage/development/lioneil/coding.wiki/Components.md`, `Composables.md`, `Directives-and-Renderless-Components.md`
 
-- [ ] **Step 1: Write `Components.md`** with rules: **The folder is the namespace** (Essential override, `vue/no-reserved-component-names` with `htmlElementCaseSensitive: true`): `controls/Button.vue`, `sidebar/Sidebar.vue`; the file name is PascalCase and never equal to an HTML element in lowercase. **Component folders** (Strongly Recommended, `local/folder-structure`): `animations/`, `shells/`, `controls/`, `icons/`, then one folder per feature. **Script setup only** (Essential, `vue/component-api-style`). **Block order script, template, style** (Recommended, `vue/block-order`). **Macros first, in order** (Recommended, `vue/define-macros-order`). **Props are declared with types and defaults** (Essential, `vue/require-prop-types`, `vue/require-default-prop`). **Emit only what the component's own markup triggers**; a component that only opens another component's state calls that component's composable instead of emitting up (review). **Controls own native elements** (Strongly Recommended, `vue/no-restricted-html-elements`): outside `controls/`, use `Button`, `SearchInput` and the other controls; `Button` has a `bare` variant for rows and menu items that style themselves. **No `v-html`** (Essential, `vue/no-v-html`) except a sanitized Markdown renderer, with a disable comment naming the sanitizer.
-- [ ] **Step 2: Write `Composables.md`** with rules: **One composable per file, one named export** (Essential, `local/composable-shape`): `composables/useSidebar.js` exports `useSidebar` and nothing else; constants a caller needs are returned from the composable. **Name it after what it owns** (Strongly Recommended, review): `useSettingsModal`, `useBoardView`, `useMediaQuery`. **Shared state lives at module scope** (Strongly Recommended, review): state every caller shares is declared outside the function, and per-instance state inside it; show `useToast` (module-scope `toasts`) beside `useTicket` (per-call `ticket`). **Watchers on shared state run once, in a detached scope** (Strongly Recommended, review): a module-scope `effectScope(true)` created on first use, so the watcher outlives the component that first called the composable. **Inputs are refs or getters, read with `toValue`** (Recommended, review). **Clean up with `onScopeDispose`** (Essential, review): a listener added inside a composable is removed when the calling scope ends. **Pure logic is a private function in the composable's file** (Strongly Recommended, `local/folder-structure` bans `lib/`): it stays testable as a plain function and needs no folder of its own. **Composables call `api/`; components never do** (Essential, `no-restricted-imports`). **When to add Pinia** (Use with Caution, review): only for devtools time travel, SSR hydration, or stores that depend heavily on each other; until then a composable with module-scope state is the store.
-- [ ] **Step 3: Write `Directives-and-Renderless-Components.md`** with rules: **A directive is DOM behavior with no state of its own** (Recommended, review): focusing on mount, an outside click, auto-growing a textarea; registered globally in `main.js` with a kebab-case name (`v-autofocus`). Show `directives/autofocus.js`:
+- [x] **Step 1: Write `Components.md`** with rules: **The folder is the namespace** (Essential override, `vue/no-reserved-component-names` with `htmlElementCaseSensitive: true`): `controls/Button.vue`, `sidebar/Sidebar.vue`; the file name is PascalCase and never equal to an HTML element in lowercase. **Component folders** (Strongly Recommended, `local/folder-structure`): `animations/`, `shells/`, `controls/`, `icons/`, then one folder per feature. **Script setup only** (Essential, `vue/component-api-style`). **Block order script, template, style** (Recommended, `vue/block-order`). **Macros first, in order** (Recommended, `vue/define-macros-order`). **Props are declared with types and defaults** (Essential, `vue/require-prop-types`, `vue/require-default-prop`). **Emit only what the component's own markup triggers**; a component that only opens another component's state calls that component's composable instead of emitting up (review). **Controls own native elements** (Strongly Recommended, `vue/no-restricted-html-elements`): outside `controls/`, use `Button`, `SearchInput` and the other controls; `Button` has a `bare` variant for rows and menu items that style themselves. **No `v-html`** (Essential, `vue/no-v-html`) except a sanitized Markdown renderer, with a disable comment naming the sanitizer.
+- [x] **Step 2: Write `Composables.md`** with rules: **One composable per file, one named export** (Essential, `local/composable-shape`): `composables/useSidebar.js` exports `useSidebar` and nothing else; constants a caller needs are returned from the composable. **Name it after what it owns** (Strongly Recommended, review): `useSettingsModal`, `useBoardView`, `useMediaQuery`. **Shared state lives at module scope** (Strongly Recommended, review): state every caller shares is declared outside the function, and per-instance state inside it; show `useToast` (module-scope `toasts`) beside `useTicket` (per-call `ticket`). **Watchers on shared state run once, in a detached scope** (Strongly Recommended, review): a module-scope `effectScope(true)` created on first use, so the watcher outlives the component that first called the composable. **Inputs are refs or getters, read with `toValue`** (Recommended, review). **Clean up with `onScopeDispose`** (Essential, review): a listener added inside a composable is removed when the calling scope ends. **Pure logic is a private function in the composable's file** (Strongly Recommended, `local/folder-structure` bans `lib/`): it stays testable as a plain function and needs no folder of its own. **Composables call `api/`; components never do** (Essential, `no-restricted-imports`). **When to add Pinia** (Use with Caution, review): only for devtools time travel, SSR hydration, or stores that depend heavily on each other; until then a composable with module-scope state is the store.
+- [x] **Step 3: Write `Directives-and-Renderless-Components.md`** with rules: **A directive is DOM behavior with no state of its own** (Recommended, review): focusing on mount, an outside click, auto-growing a textarea; registered globally in `main.js` with a kebab-case name (`v-autofocus`). Show `directives/autofocus.js`:
 
 ```js
 // Focuses the element when it mounts, or when the bound value turns true. An input also moves its
@@ -160,18 +160,18 @@ export default {
 ```
 
   **A renderless component wraps behavior that needs the component lifecycle and a slot** (Use with Caution, review): `<script setup>` plus a template that is only `<slot v-bind="state" />`; prefer a composable unless the behavior must be placed in a template (for example around a slot from a parent). Show a generic `<MediaQuery query="(max-width: 760px)" v-slot="{ matches }">` example built on `useMediaQuery`.
-- [ ] **Step 4: Spell check** — `npx --yes cspell@10.4.0 --no-progress --config /storage/development/lioneil/coding.wiki/cspell.json "/storage/development/lioneil/coding.wiki/**/*.md"` → exits 0.
-- [ ] **Step 5: Commit** — `git -C /storage/development/lioneil/coding.wiki add -A`, then `git -C /storage/development/lioneil/coding.wiki commit -m "docs: add components, composables, directives and renderless components"`.
+- [x] **Step 4: Spell check** — `npx --yes cspell@10.4.0 --no-progress --config /storage/development/lioneil/coding.wiki/cspell.json --root /storage/development/lioneil/coding.wiki "**/*.md"` → exits 0.
+- [x] **Step 5: Commit** — `git -C /storage/development/lioneil/coding.wiki add -A`, then `git -C /storage/development/lioneil/coding.wiki commit -m "docs: add components, composables, directives and renderless components"`.
 
 ### Task 4: Pages and Layouts, API Layer, Styling, Icons, Overrides
 
 **Files:**
 - Create: `/storage/development/lioneil/coding.wiki/Pages,-Layouts-and-Routing.md`, `API-Layer.md`, `Styling.md`, `Icons.md`, `Vue-Style-Guide-Overrides.md`
 
-- [ ] **Step 1: Write `Pages,-Layouts-and-Routing.md`** with rules: **A routed view is a page** (Essential, `local/folder-structure`): `pages/` mirrors the URL, `pages/board/[code].vue` serves `/board/:code?`, a dynamic segment is bracketed and named for what it holds, the import identifier is PascalCase (`BoardPage`). **A page is thin** (Strongly Recommended, review): it reads the route through a composable and renders feature components. **A frame is a layout** (Strongly Recommended, `local/folder-structure`): `layouts/default.vue` holds the app bar, sidebar, banners and the `<main>` slot; a group of routes with a shared frame uses its layout as the parent record's component. **Routes are written by hand** (Recommended, review). **`App.vue` holds the layout, the router view and the global overlays, nothing else** (Essential, `local/no-littering`): one `useBootstrap()` call is its only logic.
-- [ ] **Step 2: Write `API-Layer.md`** with rules: **One module per REST resource** (Strongly Recommended, `local/folder-structure`): `api/tickets.js` holds `listTickets`, `getTicket`, and later `createTicket`, `updateTicket`, `deleteTicket`; the reason for modules over a file per verb is that a resource's calls change together and a file per call multiplies files without adding meaning. **One client** (Essential, review): `api/client.js` does the `fetch`, turns an error response into an `Error` with `status`, `code` and `hint`, and is the only file that calls `fetch`. **Only composables import `api/`** (Essential, `no-restricted-imports`). Show `api/client.js` and `api/tickets.js` as written in Phase 3, Task 2 of this plan's refactor (copy the code from that task).
-- [ ] **Step 3: Write `Styling.md`** with rules: **Scoped by default** (Strongly Recommended, review): component styles go in `<style scoped>`; `:deep()` styles markup a child renders through `v-html` or a slot; `:slotted()` styles slot content. **Tokens only** (Essential, Stylelint `color-no-hex`, `color-named`): colors, spacing, radii and shadows come from the design system's custom properties. **Global CSS only for a vendored design system and the few rules that cannot be scoped** (Strongly Recommended, review): each global rule outside the vendored files carries a comment saying why it is global.
-- [ ] **Step 4: Write `Icons.md`** with rules: **One SFC per icon** (Essential, `local/icon-shape`): `components/icons/IconSearch.vue`, a template that is a single `<svg>`, no script. **Lucide first, Tabler as the fallback, copied verbatim** (Essential, review): fetch the SVG from `https://raw.githubusercontent.com/lucide-icons/lucide/main/icons/<name>.svg` and keep its children unchanged; a comment above the template names the icon and its URL; any other source is agreed with the project owner first. **`currentColor` on the paint** (Essential, `local/icon-shape`): `stroke="currentColor"` for outline sets like Lucide, `fill="currentColor"` for filled sets, so the icon takes the text color. **Decorative** (Essential, `local/icon-shape`): `aria-hidden="true"` on the `<svg>`; the button or link around it carries the label. **An icon chosen by data holds the component** (Recommended, review): `{ label: 'Light', icon: IconSun }` and `<component :is="item.icon" />`. Show `IconSearch.vue`:
+- [x] **Step 1: Write `Pages,-Layouts-and-Routing.md`** with rules: **A routed view is a page** (Essential, `local/folder-structure`): `pages/` mirrors the URL, `pages/board/[code].vue` serves `/board/:code?`, a dynamic segment is bracketed and named for what it holds, the import identifier is PascalCase (`BoardPage`). **A page is thin** (Strongly Recommended, review): it reads the route through a composable and renders feature components. **A frame is a layout** (Strongly Recommended, `local/folder-structure`): `layouts/default.vue` holds the app bar, sidebar, banners and the `<main>` slot; a group of routes with a shared frame uses its layout as the parent record's component. **Routes are written by hand** (Recommended, review). **`App.vue` holds the layout, the router view and the global overlays, nothing else** (Essential, `local/no-littering`): one `useBootstrap()` call is its only logic.
+- [x] **Step 2: Write `API-Layer.md`** with rules: **One module per REST resource** (Strongly Recommended, `local/folder-structure`): `api/tickets.js` holds `listTickets`, `getTicket`, and later `createTicket`, `updateTicket`, `deleteTicket`; the reason for modules over a file per verb is that a resource's calls change together and a file per call multiplies files without adding meaning. **One client** (Essential, review): `api/client.js` does the `fetch`, turns an error response into an `Error` with `status`, `code` and `hint`, and is the only file that calls `fetch`. **Only composables import `api/`** (Essential, `no-restricted-imports`). Show `api/client.js` and `api/tickets.js` as written in Phase 3, Task 2 of this plan's refactor (copy the code from that task).
+- [x] **Step 3: Write `Styling.md`** with rules: **Scoped by default** (Strongly Recommended, review): component styles go in `<style scoped>`; `:deep()` styles markup a child renders through `v-html` or a slot; `:slotted()` styles slot content. **Tokens only** (Essential, Stylelint `color-no-hex`, `color-named`): colors, spacing, radii and shadows come from the design system's custom properties. **Global CSS only for a vendored design system and the few rules that cannot be scoped** (Strongly Recommended, review): each global rule outside the vendored files carries a comment saying why it is global.
+- [x] **Step 4: Write `Icons.md`** with rules: **One SFC per icon** (Essential, `local/icon-shape`): `components/icons/IconSearch.vue`, a template that is a single `<svg>`, no script. **Lucide first, Tabler as the fallback, copied verbatim** (Essential, review): fetch the SVG from `https://raw.githubusercontent.com/lucide-icons/lucide/main/icons/<name>.svg` and keep its children unchanged; a comment above the template names the icon and its URL; any other source is agreed with the project owner first. **`currentColor` on the paint** (Essential, `local/icon-shape`): `stroke="currentColor"` for outline sets like Lucide, `fill="currentColor"` for filled sets, so the icon takes the text color. **Decorative** (Essential, `local/icon-shape`): `aria-hidden="true"` on the `<svg>`; the button or link around it carries the label. **An icon chosen by data holds the component** (Recommended, review): `{ label: 'Light', icon: IconSun }` and `<component :is="item.icon" />`. Show `IconSearch.vue`:
 
 ```vue
 <!-- Lucide "search", https://lucide.dev/icons/search -->
@@ -183,15 +183,15 @@ export default {
 </template>
 ```
 
-- [ ] **Step 5: Write `Vue-Style-Guide-Overrides.md`**: a table with columns Vue rule, Vue priority, This guide, Why. Rows: **Multi-word component names** (Essential) → single-word names allowed inside a folder, `vue/multi-word-component-names` off, `vue/no-reserved-component-names` with `htmlElementCaseSensitive: true` on; why: the folder names the component's context, SFC templates resolve PascalCase names before HTML elements, and the reserved-names rule still catches a lowercase collision. **Base component names** (Strongly Recommended) → no `Base`/`App`/`V` prefix, the `controls/` folder marks base components; why: the folder already groups them and the prefix would repeat it. **Single-file component filename casing** (Strongly Recommended) → PascalCase for components, kebab-case or `[param]` for pages and layouts; why: pages and layouts are named for URLs and frames, not used as tags.
-- [ ] **Step 6: Spell check** — `npx --yes cspell@10.4.0 --no-progress --config /storage/development/lioneil/coding.wiki/cspell.json "/storage/development/lioneil/coding.wiki/**/*.md"` → exits 0.
-- [ ] **Step 7: Commit** — `git -C /storage/development/lioneil/coding.wiki add -A`, then `git -C /storage/development/lioneil/coding.wiki commit -m "docs: add pages, the API layer, styling, icons and the overrides"`.
+- [x] **Step 5: Write `Vue-Style-Guide-Overrides.md`**: a table with columns Vue rule, Vue priority, This guide, Why. Rows: **Multi-word component names** (Essential) → single-word names allowed inside a folder, `vue/multi-word-component-names` off, `vue/no-reserved-component-names` with `htmlElementCaseSensitive: true` on; why: the folder names the component's context, SFC templates resolve PascalCase names before HTML elements, and the reserved-names rule still catches a lowercase collision. **Base component names** (Strongly Recommended) → no `Base`/`App`/`V` prefix, the `controls/` folder marks base components; why: the folder already groups them and the prefix would repeat it. **Single-file component filename casing** (Strongly Recommended) → PascalCase for components, kebab-case or `[param]` for pages and layouts; why: pages and layouts are named for URLs and frames, not used as tags.
+- [x] **Step 6: Spell check** — `npx --yes cspell@10.4.0 --no-progress --config /storage/development/lioneil/coding.wiki/cspell.json --root /storage/development/lioneil/coding.wiki "**/*.md"` → exits 0.
+- [x] **Step 7: Commit** — `git -C /storage/development/lioneil/coding.wiki add -A`, then `git -C /storage/development/lioneil/coding.wiki commit -m "docs: add pages, the API layer, styling, icons and the overrides"`.
 
 ### Testing
 
-- [ ] **Unit** · N/A — prose pages; cspell is the check, run in each task.
-- [ ] **Feature** · N/A — the configuration page is written and rehearsed in Phase 2.
-- [ ] **Verification** · Spec VP-1 is proven in Phase 4, Task 1, once the Formatting and Linting page exists.
+- [x] **Unit** · N/A — prose pages; cspell is the check, run in each task.
+- [x] **Feature** · N/A — the configuration page is written and rehearsed in Phase 2.
+- [x] **Verification** · Spec VP-1 is proven in Phase 4, Task 1, once the Formatting and Linting page exists.
 
 ##### Manual
 N/A — Phase 4, Task 1 drives the finished wiki.
@@ -208,8 +208,8 @@ All commands in this phase run against `web/`. After this phase `npm --prefix we
 - Modify: `web/package.json`, `.editorconfig`
 - Create: `web/.prettierrc.json`, `web/.prettierignore`
 
-- [ ] **Step 1: Install** — `npm --prefix web install --save-dev --save-exact eslint@10.13.0 @eslint/js@10.0.1 eslint-plugin-vue@10.12.0 vue-eslint-parser@10.4.1 eslint-config-prettier@10.1.8 globals@17.13.0 prettier@3.9.10 stylelint@17.16.0 stylelint-config-html@2.0.0 postcss-html@2.0.0 cspell@10.4.0` → exits 0 and `web/package.json` lists each at the exact version.
-- [ ] **Step 2: Add the scripts** to `web/package.json` so `scripts` reads:
+- [x] **Step 1: Install** — `npm --prefix web install --save-dev --save-exact eslint@10.13.0 @eslint/js@10.0.1 eslint-plugin-vue@10.12.0 vue-eslint-parser@10.4.1 eslint-config-prettier@10.1.8 globals@17.13.0 prettier@3.9.10 stylelint@17.16.0 stylelint-config-html@2.0.0 postcss-html@2.0.0 cspell@10.4.0` → exits 0 and `web/package.json` lists each at the exact version.
+- [x] **Step 2: Add the scripts** to `web/package.json` so `scripts` reads:
 
 ```json
 "scripts": {
@@ -225,7 +225,7 @@ All commands in this phase run against `web/`. After this phase `npm --prefix we
 }
 ```
 
-- [ ] **Step 3: Write `web/.prettierrc.json`**
+- [x] **Step 3: Write `web/.prettierrc.json`**
 
 ```json
 {
@@ -236,7 +236,7 @@ All commands in this phase run against `web/`. After this phase `npm --prefix we
 }
 ```
 
-- [ ] **Step 4: Write `web/.prettierignore`**
+- [x] **Step 4: Write `web/.prettierignore`**
 
 ```
 dist
@@ -246,15 +246,15 @@ src/styles/imago-tokens.css
 src/styles/imago-components.css
 ```
 
-- [ ] **Step 5: Add to `.editorconfig`**, after the `[*.go]` section:
+- [x] **Step 5: Add to `.editorconfig`**, after the `[*.go]` section:
 
 ```ini
 [web/**]
 indent_size = 2
 ```
 
-- [ ] **Step 6: Run Prettier's check** — `npm --prefix web run lint:format` → it lists the files it would change and exits 1. That is expected: Phase 3, Task 9 formats them.
-- [ ] **Step 7: Commit** — `git -C /storage/development/lioneil/diskette add web/package.json web/package-lock.json web/.prettierrc.json web/.prettierignore .editorconfig`, then `git -C /storage/development/lioneil/diskette commit -m "build(web): add the lint and format tooling"`.
+- [x] **Step 6: Run Prettier's check** — `npm --prefix web run lint:format` → it lists the files it would change and exits 1. That is expected: Phase 3, Task 9 formats them.
+- [x] **Step 7: Commit** — `git -C /storage/development/lioneil/diskette add web/package.json web/package-lock.json web/.prettierrc.json web/.prettierignore .editorconfig`, then `git -C /storage/development/lioneil/diskette commit -m "build(web): add the lint and format tooling"`.
 
 ### Task 2: The custom rule `no-littering`, test first
 
@@ -264,7 +264,7 @@ indent_size = 2
 **Interfaces:**
 - Produces: a default-exported ESLint rule object `{ meta, create(context) }` with message ids `statement`, `function`, `body`, `templateFunction`, `handler`.
 
-- [ ] **Step 1: Write the failing test** `web/eslint/rules/no-littering.test.js`
+- [x] **Step 1: Write the failing test** `web/eslint/rules/no-littering.test.js`
 
 ```js
 import { describe, it } from 'node:test';
@@ -330,8 +330,8 @@ tester.run('no-littering', rule, {
 });
 ```
 
-- [ ] **Step 2: Run it, watch it fail** — `node --test web/eslint/rules/no-littering.test.js` → FAIL (`Cannot find module './no-littering.js'`).
-- [ ] **Step 3: Write the rule** `web/eslint/rules/no-littering.js`
+- [x] **Step 2: Run it, watch it fail** — `node --test web/eslint/rules/no-littering.test.js` → FAIL (`Cannot find module './no-littering.js'`).
+- [x] **Step 3: Write the rule** `web/eslint/rules/no-littering.js`
 
 ```js
 // Keeps a component's <script setup> to wiring: imports, macros, composable calls and reactive
@@ -436,8 +436,8 @@ export default {
 };
 ```
 
-- [ ] **Step 4: Run it, watch it pass** — `node --test web/eslint/rules/no-littering.test.js` → every case passes. If an invalid case reports its errors in another order, check the column of each report and reorder the `errors` array to match source order; never drop an expected error.
-- [ ] **Step 5: Commit** — `git -C /storage/development/lioneil/diskette add web/eslint/rules/no-littering.js web/eslint/rules/no-littering.test.js`, then `git -C /storage/development/lioneil/diskette commit -m "build(web): add a lint rule that keeps component scripts to wiring"`.
+- [x] **Step 4: Run it, watch it pass** — `node --test web/eslint/rules/no-littering.test.js` → every case passes. If an invalid case reports its errors in another order, check the column of each report and reorder the `errors` array to match source order; never drop an expected error.
+- [x] **Step 5: Commit** — `git -C /storage/development/lioneil/diskette add web/eslint/rules/no-littering.js web/eslint/rules/no-littering.test.js`, then `git -C /storage/development/lioneil/diskette commit -m "build(web): add a lint rule that keeps component scripts to wiring"`.
 
 ### Task 3: The custom rules `composable-shape`, `folder-structure` and `icon-shape`, test first
 
@@ -447,7 +447,7 @@ export default {
 **Interfaces:**
 - Produces: three default-exported ESLint rule objects. `composable-shape` message ids `name`, `exports`; `folder-structure` message id `place`; `icon-shape` message ids `name`, `root`, `hidden`, `color`.
 
-- [ ] **Step 1: Write the failing tests.** `web/eslint/rules/composable-shape.test.js`:
+- [x] **Step 1: Write the failing tests.** `web/eslint/rules/composable-shape.test.js`:
 
 ```js
 import { describe, it } from 'node:test';
@@ -568,8 +568,8 @@ tester.run('icon-shape', rule, {
 });
 ```
 
-- [ ] **Step 2: Run them, watch them fail** — `npm --prefix web run lint:rules` → the three new files FAIL with `Cannot find module`; `no-littering.test.js` still passes.
-- [ ] **Step 3: Write `web/eslint/rules/composable-shape.js`**
+- [x] **Step 2: Run them, watch them fail** — `npm --prefix web run lint:rules` → the three new files FAIL with `Cannot find module`; `no-littering.test.js` still passes.
+- [x] **Step 3: Write `web/eslint/rules/composable-shape.js`**
 
 ```js
 import { basename } from 'node:path';
@@ -610,7 +610,7 @@ export default {
 };
 ```
 
-- [ ] **Step 4: Write `web/eslint/rules/folder-structure.js`**
+- [x] **Step 4: Write `web/eslint/rules/folder-structure.js`**
 
 ```js
 // Every file under src/ is in one of the folders the style guide allows, named the way that folder names files.
@@ -645,7 +645,7 @@ export default {
 };
 ```
 
-- [ ] **Step 5: Write `web/eslint/rules/icon-shape.js`**
+- [x] **Step 5: Write `web/eslint/rules/icon-shape.js`**
 
 ```js
 import { basename } from 'node:path';
@@ -687,8 +687,8 @@ export default {
 };
 ```
 
-- [ ] **Step 6: Run them, watch them pass** — `npm --prefix web run lint:rules` → all four files pass.
-- [ ] **Step 7: Commit** — `git -C /storage/development/lioneil/diskette add web/eslint/rules`, then `git -C /storage/development/lioneil/diskette commit -m "build(web): add lint rules for composables, folders and icons"`.
+- [x] **Step 6: Run them, watch them pass** — `npm --prefix web run lint:rules` → all four files pass.
+- [x] **Step 7: Commit** — `git -C /storage/development/lioneil/diskette add web/eslint/rules`, then `git -C /storage/development/lioneil/diskette commit -m "build(web): add lint rules for composables, folders and icons"`.
 
 ### Task 4: ESLint configuration
 
@@ -698,7 +698,7 @@ export default {
 **Interfaces:**
 - Consumes: the four rule objects from `web/eslint/rules/{no-littering,composable-shape,folder-structure,icon-shape}.js`, each a default export `{ meta, create(context) }`.
 
-- [ ] **Step 1: Write `web/eslint/plugin.js`**
+- [x] **Step 1: Write `web/eslint/plugin.js`**
 
 ```js
 import composableShape from './rules/composable-shape.js';
@@ -717,7 +717,7 @@ export default {
 };
 ```
 
-- [ ] **Step 2: Write `web/eslint.config.js`**
+- [x] **Step 2: Write `web/eslint.config.js`**
 
 ```js
 import js from '@eslint/js';
@@ -778,16 +778,16 @@ export default [
 ];
 ```
 
-- [ ] **Step 3: Run ESLint** — `npm --prefix web run lint:js` → exits 1 with errors from `local/no-littering`, `local/folder-structure`, `local/composable-shape`, `vue/no-v-html`, `vue/no-restricted-html-elements` and `no-restricted-imports`, and none from a crash or a config error. A message like `Could not find plugin` or `Definition for rule … was not found` is a config bug to fix before going on.
-- [ ] **Step 4: Plant a check** — confirm one known violation by name: `web/node_modules/.bin/eslint web/src/App.vue` → the output includes `local/no-littering` on the `toggleSide` declaration at `src/App.vue:42`.
-- [ ] **Step 5: Commit** — `git -C /storage/development/lioneil/diskette add web/eslint/plugin.js web/eslint.config.js`, then `git -C /storage/development/lioneil/diskette commit -m "build(web): configure ESLint with the Vue rules and the local plugin"`.
+- [x] **Step 3: Run ESLint** — `npm --prefix web run lint:js` → exits 1 with errors from `local/no-littering`, `local/folder-structure`, `local/composable-shape`, `vue/no-v-html`, `vue/no-restricted-html-elements` and `no-restricted-imports`, and none from a crash or a config error. A message like `Could not find plugin` or `Definition for rule … was not found` is a config bug to fix before going on.
+- [x] **Step 4: Plant a check** — confirm one known violation by name: `web/node_modules/.bin/eslint web/src/App.vue` → the output includes `local/no-littering` on the `toggleSide` declaration at `src/App.vue:42`.
+- [x] **Step 5: Commit** — `git -C /storage/development/lioneil/diskette add web/eslint/plugin.js web/eslint.config.js`, then `git -C /storage/development/lioneil/diskette commit -m "build(web): configure ESLint with the Vue rules and the local plugin"`.
 
 ### Task 5: Stylelint and cspell
 
 **Files:**
 - Create: `web/stylelint.config.js`, `web/cspell.json`
 
-- [ ] **Step 1: Write `web/stylelint.config.js`**
+- [x] **Step 1: Write `web/stylelint.config.js`**
 
 ```js
 export default {
@@ -800,8 +800,8 @@ export default {
 };
 ```
 
-- [ ] **Step 2: Run Stylelint** — `npm --prefix web run lint:css` → exits 0 (no SFC has a style block yet, and `app.css` holds no hex color). A config error here is a bug to fix now.
-- [ ] **Step 3: Write `web/cspell.json`**
+- [x] **Step 2: Run Stylelint** — `npm --prefix web run lint:css` → exits 0 (no SFC has a style block yet, and `app.css` holds no hex color). A config error here is a bug to fix now.
+- [x] **Step 3: Write `web/cspell.json`**
 
 ```json
 {
@@ -814,23 +814,23 @@ export default {
 }
 ```
 
-- [ ] **Step 4: Prove it flags British spelling** — `web/node_modules/.bin/cspell --config web/cspell.json --no-progress web/src/lib/links.js` → exits 1 and reports `normalise`. Then `web/node_modules/.bin/cspell --config web/cspell.json --no-progress web/src/components/shell/SettingsModal.vue` → reports `colour`. If either is not reported, the `flagWords` list is not loading: fix the config before continuing.
-- [ ] **Step 5: Run the whole lint** — `npm --prefix web run lint` → exits 1, stopping at ESLint. Record the ESLint problem count from the summary line of `npm --prefix web run lint:js` for the progress note; no other action.
-- [ ] **Step 6: Commit** — `git -C /storage/development/lioneil/diskette add web/stylelint.config.js web/cspell.json`, then `git -C /storage/development/lioneil/diskette commit -m "build(web): add Stylelint and cspell"`.
+- [x] **Step 4: Prove it flags British spelling** — `web/node_modules/.bin/cspell --config web/cspell.json --no-progress web/src/lib/links.js` → exits 1 and reports `normalise`. Then `web/node_modules/.bin/cspell --config web/cspell.json --no-progress web/src/components/shell/SettingsModal.vue` → reports `colour`. If either is not reported, the `flagWords` list is not loading: fix the config before continuing.
+- [x] **Step 5: Run the whole lint** — `npm --prefix web run lint` → exits 1, stopping at ESLint. Record the ESLint problem count from the summary line of `npm --prefix web run lint:js` for the progress note; no other action.
+- [x] **Step 6: Commit** — `git -C /storage/development/lioneil/diskette add web/stylelint.config.js web/cspell.json`, then `git -C /storage/development/lioneil/diskette commit -m "build(web): add Stylelint and cspell"`.
 
 ### Task 6: Makefile and CI
 
 **Files:**
 - Modify: `Makefile`, `.github/workflows/ci.yml`
 
-- [ ] **Step 1: Add the Makefile target.** Change the first line to `.PHONY: web web-lint build release` and add after the `web:` recipe:
+- [x] **Step 1: Add the Makefile target.** Change the first line to `.PHONY: web web-lint build release` and add after the `web:` recipe:
 
 ```make
 web-lint:
 	cd web && npm ci && npm run lint && npm run lint:rules
 ```
 
-- [ ] **Step 2: Add the web steps to CI.** In `.github/workflows/ci.yml`, insert after `- uses: actions/checkout@v4`:
+- [x] **Step 2: Add the web steps to CI.** In `.github/workflows/ci.yml`, insert after `- uses: actions/checkout@v4`:
 
 ```yaml
       - uses: actions/setup-node@v4
@@ -856,23 +856,23 @@ web-lint:
         working-directory: web
 ```
 
-- [ ] **Step 3: Check the YAML parses** — `ruby -ryaml -e "YAML.load_file('.github/workflows/ci.yml')"` → exits 0. If Ruby is missing, `python3 -c "import yaml; yaml.safe_load(open('.github/workflows/ci.yml'))"`.
-- [ ] **Step 4: Commit** — `git -C /storage/development/lioneil/diskette add Makefile .github/workflows/ci.yml`, then `git -C /storage/development/lioneil/diskette commit -m "ci: lint and build the web board"`.
+- [x] **Step 3: Check the YAML parses** — `ruby -ryaml -e "YAML.load_file('.github/workflows/ci.yml')"` → exits 0. If Ruby is missing, `python3 -c "import yaml; yaml.safe_load(open('.github/workflows/ci.yml'))"`.
+- [x] **Step 4: Commit** — `git -C /storage/development/lioneil/diskette add Makefile .github/workflows/ci.yml`, then `git -C /storage/development/lioneil/diskette commit -m "ci: lint and build the web board"`.
 
 ### Task 7: The Formatting and Linting page
 
 **Files:**
 - Create: `/storage/development/lioneil/coding.wiki/Formatting-and-Linting.md`
 
-- [ ] **Step 1: Write the page** with: a **Semicolons** section (the rule: every statement ends with one, enforced by Prettier; why: explicit statement ends, no reliance on automatic semicolon insertion, Prettier's default, consistent with TypeScript and most JavaScript; the case for omitting them is consistency with the Vue docs, and the formatter makes the choice free either way); **Prettier** (the `.prettierrc.json` and `.prettierignore` from Phase 2, Task 1, copied in full); **ESLint** (the `eslint.config.js` and `eslint/plugin.js` from Phase 2, Task 4, copied in full, then a table of every rule the config turns on or changes, each with the page that explains it); **The local rules** (each of the four rule files from Phase 2, Tasks 2 and 3, copied in full inside `<details>`, with one paragraph on what it reports); **Stylelint** and **cspell** (both configs copied in full, and how to add a project word); **Scripts** (the `lint`, `lint:js`, `lint:format`, `lint:css`, `lint:spelling`, `lint:rules` and `format` scripts as written in `web/package.json`, and the install command `npm install --save-dev --save-exact eslint@10.13.0 @eslint/js@10.0.1 eslint-plugin-vue@10.12.0 vue-eslint-parser@10.4.1 eslint-config-prettier@10.1.8 globals@17.13.0 prettier@3.9.10 stylelint@17.16.0 stylelint-config-html@2.0.0 postcss-html@2.0.0 cspell@10.4.0`); **Adopting in a project** (install, copy, run `npm run lint`, then fix in this order: folders and names, then API imports, then littering, then styles, then `npm run format`).
-- [ ] **Step 2: Spell check** — `npx --yes cspell@10.4.0 --no-progress --config /storage/development/lioneil/coding.wiki/cspell.json "/storage/development/lioneil/coding.wiki/**/*.md"` → exits 0.
-- [ ] **Step 3: Commit** — `git -C /storage/development/lioneil/coding.wiki add -A`, then `git -C /storage/development/lioneil/coding.wiki commit -m "docs: add formatting and linting"`.
+- [x] **Step 1: Write the page** with: a **Semicolons** section (the rule: every statement ends with one, enforced by Prettier; why: explicit statement ends, no reliance on automatic semicolon insertion, Prettier's default, consistent with TypeScript and most JavaScript; the case for omitting them is consistency with the Vue docs, and the formatter makes the choice free either way); **Prettier** (the `.prettierrc.json` and `.prettierignore` from Phase 2, Task 1, copied in full); **ESLint** (the `eslint.config.js` and `eslint/plugin.js` from Phase 2, Task 4, copied in full, then a table of every rule the config turns on or changes, each with the page that explains it); **The local rules** (each of the four rule files from Phase 2, Tasks 2 and 3, copied in full inside `<details>`, with one paragraph on what it reports); **Stylelint** and **cspell** (both configs copied in full, and how to add a project word); **Scripts** (the `lint`, `lint:js`, `lint:format`, `lint:css`, `lint:spelling`, `lint:rules` and `format` scripts as written in `web/package.json`, and the install command `npm install --save-dev --save-exact eslint@10.13.0 @eslint/js@10.0.1 eslint-plugin-vue@10.12.0 vue-eslint-parser@10.4.1 eslint-config-prettier@10.1.8 globals@17.13.0 prettier@3.9.10 stylelint@17.16.0 stylelint-config-html@2.0.0 postcss-html@2.0.0 cspell@10.4.0`); **Adopting in a project** (install, copy, run `npm run lint`, then fix in this order: folders and names, then API imports, then littering, then styles, then `npm run format`).
+- [x] **Step 2: Spell check** — `npx --yes cspell@10.4.0 --no-progress --config /storage/development/lioneil/coding.wiki/cspell.json --root /storage/development/lioneil/coding.wiki "**/*.md"` → exits 0.
+- [x] **Step 3: Commit** — `git -C /storage/development/lioneil/coding.wiki add -A`, then `git -C /storage/development/lioneil/coding.wiki commit -m "docs: add formatting and linting"`.
 
 ### Testing
 
-- [ ] **Unit** · `web/eslint/rules/*.test.js`: `npm --prefix web run lint:rules` → 4 files, every case passes.
-- [ ] **Feature** · `web/node_modules/.bin/eslint web/src/App.vue` reports `local/no-littering` at `src/App.vue:42`; cspell reports `normalise` in `src/lib/links.js` and `colour` in `src/components/shell/SettingsModal.vue`.
-- [ ] **Verification** · Spec VP-2 is proven in Phase 4, Task 1 (cold rehearsal of the page in a fresh project).
+- [x] **Unit** · `web/eslint/rules/*.test.js`: `npm --prefix web run lint:rules` → 4 files, every case passes.
+- [x] **Feature** · `web/node_modules/.bin/eslint web/src/App.vue` reports `local/no-littering` at `src/App.vue:42`; cspell reports `normalise` in `src/lib/links.js` and `colour` in `src/components/shell/SettingsModal.vue`.
+- [x] **Verification** · Spec VP-2 is proven in Phase 4, Task 1 (cold rehearsal of the page in a fresh project).
 
 ##### Manual
 N/A — the tooling is checked by the commands in Unit and Feature.
@@ -887,9 +887,9 @@ Each task ends with `npm --prefix web run build` exiting 0, then a commit. `npm 
 
 **Files:** none changed.
 
-- [ ] **Step 1: Build the current board** — `npm --prefix web run build` → exits 0.
-- [ ] **Step 2: Build the before binary** — `go build -o /tmp/claude-1000/-storage-development-lioneil-diskette/1d69683f-7e25-4b47-83f6-274f8752c09c/scratchpad/diskette-before ./cmd/diskette` → exits 0. Keep it for Phase 4.
-- [ ] **Step 3: Screenshot the before state.** Start `/tmp/claude-1000/-storage-development-lioneil-diskette/1d69683f-7e25-4b47-83f6-274f8752c09c/scratchpad/diskette-before serve --port 7701` in the background from the repo root. With the browser tools, at 1440×900 and at 390×844, capture: http://127.0.0.1:7701/board, http://127.0.0.1:7701/board/DEV-0027 (the drawer with this ticket's spec and plan), the palette (Ctrl+K), the palette in command mode (Ctrl+Shift+P), Settings (Ctrl+,), and the shortcuts dialog (`?`). Save them under `/tmp/claude-1000/-storage-development-lioneil-diskette/1d69683f-7e25-4b47-83f6-274f8752c09c/scratchpad/before/`. Stop the server.
+- [x] **Step 1: Build the current board** — `npm --prefix web run build` → exits 0.
+- [x] **Step 2: Build the before binary** — `go build -o /tmp/claude-1000/-storage-development-lioneil-diskette/1d69683f-7e25-4b47-83f6-274f8752c09c/scratchpad/diskette-before ./cmd/diskette` → exits 0. Keep it for Phase 4.
+- [x] **Step 3: Screenshot the before state.** Start `/tmp/claude-1000/-storage-development-lioneil-diskette/1d69683f-7e25-4b47-83f6-274f8752c09c/scratchpad/diskette-before serve --port 7701` in the background from the repo root. With the browser tools, at 1440×900 and at 390×844, capture: http://127.0.0.1:7701/board, http://127.0.0.1:7701/board/DEV-0027 (the drawer with this ticket's spec and plan), the palette (Ctrl+K), the palette in command mode (Ctrl+Shift+P), Settings (Ctrl+,), and the shortcuts dialog (`?`). Save them under `/tmp/claude-1000/-storage-development-lioneil-diskette/1d69683f-7e25-4b47-83f6-274f8752c09c/scratchpad/before/`. Stop the server.
 
 ### Task 2: The `@/` alias, the stub and the API modules
 
@@ -903,8 +903,8 @@ Each task ends with `npm --prefix web run build` exiting 0, then a commit. `npm 
 **Interfaces:**
 - Produces: `getMeta() -> Promise<object>` (`api/meta.js`); `listTickets(q?: string, all?: boolean) -> Promise<object[]>`, `getTicket(code: string) -> Promise<object>` (`api/tickets.js`); `getFile(path: string) -> Promise<string>` (`api/files.js`); `openEvents(onEvent, onOpen, onError) -> EventSource` (`api/events.js`); `request(url: string) -> Promise<Response>`, `json(url: string) -> Promise<any>` (`api/client.js`).
 
-- [ ] **Step 1: Move the stub** — `git -C /storage/development/lioneil/diskette mv web/src/lib/unavailable.js web/stubs/mermaid-unavailable.js`.
-- [ ] **Step 2: Point Vite at it and add the alias.** In `web/vite.config.js`, replace the `unavailable` constant and the `resolve` block with:
+- [x] **Step 1: Move the stub** — `git -C /storage/development/lioneil/diskette mv web/src/lib/unavailable.js web/stubs/mermaid-unavailable.js`.
+- [x] **Step 2: Point Vite at it and add the alias.** In `web/vite.config.js`, replace the `unavailable` constant and the `resolve` block with:
 
 ```js
 const unavailable = fileURLToPath(new URL('./stubs/mermaid-unavailable.js', import.meta.url));
@@ -923,7 +923,7 @@ const leftOut = ['elkjs/lib/elk.bundled.js', 'cytoscape-cose-bilkent', 'cytoscap
 
 Also change the comment in `web/src/components/controls/Markdown.vue:26` from `(lib/unavailable.js)` to `(stubs/mermaid-unavailable.js)`.
 
-- [ ] **Step 3: Write `web/src/api/client.js`** (the body of today's `api.js:1-25`, exported):
+- [x] **Step 3: Write `web/src/api/client.js`** (the body of today's `api.js:1-25`, exported):
 
 ```js
 // The server's API. Every call throws an Error carrying the API's message and hint.
@@ -954,7 +954,7 @@ export async function request(url) {
 export const json = async (url) => (await request(url)).json();
 ```
 
-- [ ] **Step 4: Write the resource modules.** `web/src/api/meta.js`:
+- [x] **Step 4: Write the resource modules.** `web/src/api/meta.js`:
 
 ```js
 import { json } from '@/api/client.js';
@@ -1009,9 +1009,9 @@ export function openEvents(onEvent, onOpen, onError) {
 }
 ```
 
-- [ ] **Step 5: Repoint the importers and delete `api.js`.** `useLiveUpdates.js` imports `openEvents` from `'@/api/events.js'`; `useMeta.js` imports `getMeta` from `'@/api/meta.js'`; `useBoard.js` imports `listTickets` from `'@/api/tickets.js'` and calls `listTickets()` where it called `getTickets()`; `useTicket.js` imports `getTicket` from `'@/api/tickets.js'`; `CommandPalette.vue` imports `listTickets` from `'@/api/tickets.js'` and calls `listTickets(text)` where it called `getTickets(text)` (Task 7 moves this call into a composable); `DocSection.vue` imports `getFile` from `'@/api/files.js'` (Task 7 moves it too). Then `git -C /storage/development/lioneil/diskette rm web/src/api.js`.
-- [ ] **Step 6: Build** — `npm --prefix web run build` → exits 0.
-- [ ] **Step 7: Commit** — `git -C /storage/development/lioneil/diskette add -A web`, then `git -C /storage/development/lioneil/diskette commit -m "refactor(web): split the API client by resource and add the @ alias"`.
+- [x] **Step 5: Repoint the importers and delete `api.js`.** `useLiveUpdates.js` imports `openEvents` from `'@/api/events.js'`; `useMeta.js` imports `getMeta` from `'@/api/meta.js'`; `useBoard.js` imports `listTickets` from `'@/api/tickets.js'` and calls `listTickets()` where it called `getTickets()`; `useTicket.js` imports `getTicket` from `'@/api/tickets.js'`; `CommandPalette.vue` imports `listTickets` from `'@/api/tickets.js'` and calls `listTickets(text)` where it called `getTickets(text)` (Task 7 moves this call into a composable); `DocSection.vue` imports `getFile` from `'@/api/files.js'` (Task 7 moves it too). Then `git -C /storage/development/lioneil/diskette rm web/src/api.js`.
+- [x] **Step 6: Build** — `npm --prefix web run build` → exits 0.
+- [x] **Step 7: Commit** — `git -C /storage/development/lioneil/diskette add -A web`, then `git -C /storage/development/lioneil/diskette commit -m "refactor(web): split the API client by resource and add the @ alias"`.
 
 ### Task 3: One SFC per icon
 
@@ -1023,7 +1023,7 @@ export function openEvents(onEvent, onOpen, onError) {
 **Interfaces:**
 - Produces: components named by PascalCase of the Lucide key with an `Icon` prefix: `search` → `IconSearch`, `square-terminal` → `IconSquareTerminal`, `x` → `IconX`, `check` → `IconCheck`, `chevron-down` → `IconChevronDown`, `chevrons-left-right` → `IconChevronsLeftRight`, `arrow-up-down` → `IconArrowUpDown`, `lightbulb` → `IconLightbulb`, `square-check` → `IconSquareCheck`, `bug` → `IconBug`, `zap` → `IconZap`, `timer` → `IconTimer`, `message-square` → `IconMessageSquare`, `file-text` → `IconFileText`, `notebook-pen` → `IconNotebookPen`, `list-ordered` → `IconListOrdered`, `copy` → `IconCopy`, `link` → `IconLink`, `external-link` → `IconExternalLink`, `info` → `IconInfo`, `user` → `IconUser`, `panel-left` → `IconPanelLeft`, `keyboard` → `IconKeyboard`, `settings` → `IconSettings`, `monitor` → `IconMonitor`, `sun` → `IconSun`, `moon` → `IconMoon`, `columns-3` → `IconColumns3`, `refresh-cw` → `IconRefreshCw`, `unplug` → `IconUnplug`, `bot-message-square` → `IconBotMessageSquare`; the freehand set as `IconFreehandBoard`, `IconFreehandSprints`, `IconFreehandReports`, `IconFreehandWiki`, `IconFreehandChat`.
 
-- [ ] **Step 1: Write each Lucide icon** from its markup in `icons.js`, which was copied verbatim from Lucide, in this exact shape (`IconSearch.vue` shown):
+- [x] **Step 1: Write each Lucide icon** from its markup in `icons.js`, which was copied verbatim from Lucide, in this exact shape (`IconSearch.vue` shown):
 
 ```vue
 <!-- Lucide "search", https://lucide.dev/icons/search -->
@@ -1037,7 +1037,7 @@ export function openEvents(onEvent, onOpen, onError) {
 
 The `class="i"` keeps Gesso's icon sizing; a class a caller passes (`s14`, `s16`) falls through to the `<svg>`.
 
-- [ ] **Step 2: Write each freehand icon** from its file in `web/src/assets/freehand/`, keeping the source comment and the paths verbatim, with `fill="currentColor"` added to every path and the `class` attributes kept (`IconFreehandBoard.vue` shape, paths shortened here only):
+- [x] **Step 2: Write each freehand icon** from its file in `web/src/assets/freehand/`, keeping the source comment and the paths verbatim, with `fill="currentColor"` added to every path and the `class` attributes kept (`IconFreehandBoard.vue` shape, paths shortened here only):
 
 ```vue
 <!-- Streamline Freehand Duotone (free set), https://streamlinehq.com -->
@@ -1051,12 +1051,12 @@ The `class="i"` keeps Gesso's icon sizing; a class a caller passes (`s14`, `s16`
 
 Then in `web/src/styles/app.css`, change the rules at lines 61-65 so the `.dk-fi` box is the `<svg>` itself: `.dk-fi { display: inline-flex; width: 20px; height: 20px; flex-shrink: 0; margin: -2px 0; }`, drop `.dk-fi svg { … }`, keep `.dk-fi .ink`, `.dk-fi .tint` and the `aria-disabled` rule as they are.
 
-- [ ] **Step 3: Replace the uses.** Each `<Icon name="x" />` becomes `<IconX />` with the same classes and attributes, imported from `'@/components/icons/IconX.vue'`. Where data names an icon, the data holds the component: in `App.vue`'s commands, `icon: 'columns-3'` becomes `icon: IconColumns3` (and so on), and `CommandPalette.vue:178` renders `<component :is="c.icon" />`; `SettingsModal.vue`'s `themes` holds `IconMonitor`, `IconSun`, `IconMoon` and renders `<component :is="t.icon" class="s16" />`; `TypeGlyph.vue`'s `TYPE_ICON` map holds components with `IconSquareCheck` as the fallback; `DocSection.vue`'s `icon` computed returns `IconNotebookPen`, `IconListOrdered` or `IconFileText`; `CopyButton.vue`'s `icon` prop becomes `{ type: Object, default: () => IconCopy }` (an object is how Vue passes a component), and `ItemDetail.vue:185` passes `:icon="IconLink"`; `Toaster.vue` renders `<IconCheck v-if="t.kind === 'success'" /><IconInfo v-else />`; `Sidebar.vue` renders `<IconFreehandBoard />` in place of the `v-html` spans and its `later` list holds the four freehand components, rendered with `<component :is="l.glyph" />`.
-- [ ] **Step 4: Delete the old files** — `git -C /storage/development/lioneil/diskette rm web/src/components/icons/Icon.vue web/src/components/icons/icons.js`, then `git -C /storage/development/lioneil/diskette rm -r web/src/assets/freehand`.
-- [ ] **Step 5: Check no old use is left** — `grep -rn -e "<Icon " -e "icons.js" -e "freehand/" web/src` → no output.
-- [ ] **Step 6: Lint the icons** — `web/node_modules/.bin/eslint web/src/components/icons` → no `local/icon-shape` errors.
-- [ ] **Step 7: Build** — `npm --prefix web run build` → exits 0.
-- [ ] **Step 8: Commit** — `git -C /storage/development/lioneil/diskette add -A web`, then `git -C /storage/development/lioneil/diskette commit -m "refactor(web): give every icon its own component"`.
+- [x] **Step 3: Replace the uses.** Each `<Icon name="x" />` becomes `<IconX />` with the same classes and attributes, imported from `'@/components/icons/IconX.vue'`. Where data names an icon, the data holds the component: in `App.vue`'s commands, `icon: 'columns-3'` becomes `icon: IconColumns3` (and so on), and `CommandPalette.vue:178` renders `<component :is="c.icon" />`; `SettingsModal.vue`'s `themes` holds `IconMonitor`, `IconSun`, `IconMoon` and renders `<component :is="t.icon" class="s16" />`; `TypeGlyph.vue`'s `TYPE_ICON` map holds components with `IconSquareCheck` as the fallback; `DocSection.vue`'s `icon` computed returns `IconNotebookPen`, `IconListOrdered` or `IconFileText`; `CopyButton.vue`'s `icon` prop becomes `{ type: Object, default: () => IconCopy }` (an object is how Vue passes a component), and `ItemDetail.vue:185` passes `:icon="IconLink"`; `Toaster.vue` renders `<IconCheck v-if="t.kind === 'success'" /><IconInfo v-else />`; `Sidebar.vue` renders `<IconFreehandBoard />` in place of the `v-html` spans and its `later` list holds the four freehand components, rendered with `<component :is="l.glyph" />`.
+- [x] **Step 4: Delete the old files** — `git -C /storage/development/lioneil/diskette rm web/src/components/icons/Icon.vue web/src/components/icons/icons.js`, then `git -C /storage/development/lioneil/diskette rm -r web/src/assets/freehand`.
+- [x] **Step 5: Check no old use is left** — `grep -rn -e "<Icon " -e "icons.js" -e "freehand/" web/src` → no output.
+- [x] **Step 6: Lint the icons** — `web/node_modules/.bin/eslint web/src/components/icons` → no `local/icon-shape` errors.
+- [x] **Step 7: Build** — `npm --prefix web run build` → exits 0.
+- [x] **Step 8: Commit** — `git -C /storage/development/lioneil/diskette add -A web`, then `git -C /storage/development/lioneil/diskette commit -m "refactor(web): give every icon its own component"`.
 
 ### Task 4: Folders, pages, layout and router
 
@@ -1073,9 +1073,9 @@ Then in `web/src/styles/app.css`, change the rules at lines 61-65 so the `.dk-fi
 - Create: `web/src/pages/board/[code].vue`, `web/src/layouts/default.vue`, `web/src/components/shells/Scrim.vue`, `web/src/components/animations/FadeTransition.vue`
 - Modify: `web/src/router.js`, `web/src/App.vue`, and every import of a moved file
 
-- [ ] **Step 1: Move the files** with the `git mv` list above, one `git -C /storage/development/lioneil/diskette mv <from> <to>` per file.
-- [ ] **Step 2: Rewrite every relative import in `web/src` to `@/`** — every `'../…'` and every cross-folder `'./…'` becomes `'@/…'` with the path from `src/` (for example `import Avatar from '@/components/controls/Avatar.vue';`). An import of a file in the same folder may stay `./`. Then `grep -rn "from '\.\./" web/src` → no output.
-- [ ] **Step 3: Write `web/src/components/animations/FadeTransition.vue`**
+- [x] **Step 1: Move the files** with the `git mv` list above, one `git -C /storage/development/lioneil/diskette mv <from> <to>` per file.
+- [x] **Step 2: Rewrite every relative import in `web/src` to `@/`** — every `'../…'` and every cross-folder `'./…'` becomes `'@/…'` with the path from `src/` (for example `import Avatar from '@/components/controls/Avatar.vue';`). An import of a file in the same folder may stay `./`. Then `grep -rn "from '\.\./" web/src` → no output.
+- [x] **Step 3: Write `web/src/components/animations/FadeTransition.vue`**
 
 ```vue
 <template>
@@ -1087,7 +1087,7 @@ Then in `web/src/styles/app.css`, change the rules at lines 61-65 so the `.dk-fi
 
 Replace each `<Transition enter-active-class="dk-entering" leave-active-class="dk-leaving">` in `App.vue` and `DropMenu.vue:319` with `<FadeTransition>`.
 
-- [ ] **Step 4: Write `web/src/components/shells/Scrim.vue`** — the phone scrim from `App.vue:186-188`, as a component that renders the `div.dk-scrim` with `aria-hidden="true"` and emits `close` on click:
+- [x] **Step 4: Write `web/src/components/shells/Scrim.vue`** — the phone scrim from `App.vue:186-188`, as a component that renders the `div.dk-scrim` with `aria-hidden="true"` and emits `close` on click:
 
 ```vue
 <script setup>
@@ -1099,7 +1099,7 @@ const emit = defineEmits(['close']);
 </template>
 ```
 
-- [ ] **Step 5: Write `web/src/pages/board/[code].vue`** — the page for `/board/:code?`; today it only renders the board, which reads the route itself:
+- [x] **Step 5: Write `web/src/pages/board/[code].vue`** — the page for `/board/:code?`; today it only renders the board, which reads the route itself:
 
 ```vue
 <script setup>
@@ -1111,7 +1111,7 @@ import KanbanBoard from '@/components/board/KanbanBoard.vue';
 </template>
 ```
 
-- [ ] **Step 6: Point the router at the page** — `web/src/router.js`:
+- [x] **Step 6: Point the router at the page** — `web/src/router.js`:
 
 ```js
 import { createRouter, createWebHistory } from 'vue-router';
@@ -1125,10 +1125,10 @@ export default createRouter({
 });
 ```
 
-- [ ] **Step 7: Move the frame into `web/src/layouts/default.vue`.** The layout's template is `App.vue:173-191` (the `div.dk-app` with the AppBar, the OfflineBanner transition, `div.dk-body` with the Sidebar transition, `<main id="main">`, the scrim and `#dk-overlays`), with `<router-view />` replaced by `<slot />` and the scrim `div` replaced by `<Scrim v-if="mobile && sideShown" @close="sideShown = false" />` inside `<FadeTransition>`. For this task the layout takes the state it needs from `App.vue` as props and emits (`overlay`, `code`, `mobile`, `sideShown`, `connected`, and the `toggle-side`, `palette`, `shortcuts`, `settings`, `navigate`, `close-sheet`, `retry` events), so `App.vue` keeps its script unchanged and renders `<DefaultLayout …><router-view /></DefaultLayout>` followed by its `<Teleport>` and `<Toaster />`. Task 5 removes these props when the state moves into composables.
-- [ ] **Step 8: Check the tree** — `web/node_modules/.bin/eslint web/src` → among its errors, `local/folder-structure` appears only for `src/lib/*.js`, which Phase 3, Task 8 removes. Other rules' errors are expected at this point.
-- [ ] **Step 9: Build** — `npm --prefix web run build` → exits 0.
-- [ ] **Step 10: Commit** — `git -C /storage/development/lioneil/diskette add -A web`, then `git -C /storage/development/lioneil/diskette commit -m "refactor(web): move to pages, layouts and component folders by role"`.
+- [x] **Step 7: Move the frame into `web/src/layouts/default.vue`.** The layout's template is `App.vue:173-191` (the `div.dk-app` with the AppBar, the OfflineBanner transition, `div.dk-body` with the Sidebar transition, `<main id="main">`, the scrim and `#dk-overlays`), with `<router-view />` replaced by `<slot />` and the scrim `div` replaced by `<Scrim v-if="mobile && sideShown" @close="sideShown = false" />` inside `<FadeTransition>`. For this task the layout takes the state it needs from `App.vue` as props and emits (`overlay`, `code`, `mobile`, `sideShown`, `connected`, and the `toggle-side`, `palette`, `shortcuts`, `settings`, `navigate`, `close-sheet`, `retry` events), so `App.vue` keeps its script unchanged and renders `<DefaultLayout …><router-view /></DefaultLayout>` followed by its `<Teleport>` and `<Toaster />`. Task 5 removes these props when the state moves into composables.
+- [x] **Step 8: Check the tree** — `web/node_modules/.bin/eslint web/src` → among its errors, `local/folder-structure` appears only for `src/lib/*.js`, which Phase 3, Task 8 removes. Other rules' errors are expected at this point.
+- [x] **Step 9: Build** — `npm --prefix web run build` → exits 0.
+- [x] **Step 10: Commit** — `git -C /storage/development/lioneil/diskette add -A web`, then `git -C /storage/development/lioneil/diskette commit -m "refactor(web): move to pages, layouts and component folders by role"`.
 
 ### Task 5: Dialogs and the sidebar own their state
 
@@ -1151,7 +1151,7 @@ export default createRouter({
 
 The behavior to keep, from `App.vue:66-161`: one dialog at a time; the element focused before the first dialog opened gets focus back when the last one closes; a dialog opened from inside another (a palette command opening Settings) replaces it and keeps the original opener; opening a dialog closes the phone's sidebar sheet; Ctrl+K opens the palette empty, Ctrl+Shift+P opens it with `>`, and the same key while the palette is open closes it, or with a prefill replaces the query; Ctrl+, toggles Settings but does nothing over another dialog; `?` and `[` do nothing while any dialog is open; Escape closes the phone sheet when no dialog is open; opening a ticket from the palette closes the palette without restoring focus.
 
-- [ ] **Step 1: Write `useOverlay.js`**
+- [x] **Step 1: Write `useOverlay.js`**
 
 ```js
 import { computed, nextTick, ref } from 'vue';
@@ -1180,7 +1180,7 @@ export function useOverlay() {
 }
 ```
 
-- [ ] **Step 2: Write the three dialog composables.** `useCommandPalette.js`:
+- [x] **Step 2: Write the three dialog composables.** `useCommandPalette.js`:
 
 ```js
 import { computed, ref } from 'vue';
@@ -1255,7 +1255,7 @@ export function useShortcutsModal() {
 }
 ```
 
-- [ ] **Step 3: Write `useMediaQuery.js` and `useSidebar.js`.**
+- [x] **Step 3: Write `useMediaQuery.js` and `useSidebar.js`.**
 
 ```js
 import { getCurrentScope, onScopeDispose, ref } from 'vue';
@@ -1346,7 +1346,7 @@ export function useSidebar() {
 }
 ```
 
-- [ ] **Step 4: Write `usePlatform.js`** and remove `isMac` from `useShortcuts.js`:
+- [x] **Step 4: Write `usePlatform.js`** and remove `isMac` from `useShortcuts.js`:
 
 ```js
 const platform = typeof navigator === 'undefined' ? '' : navigator.userAgentData?.platform || navigator.platform || '';
@@ -1359,9 +1359,9 @@ export function usePlatform() {
 
 `Kbd.vue` and `CommandPaletteTrigger.vue` read `const { isMac } = usePlatform();`.
 
-- [ ] **Step 5: Write `useCommands.js`** — the `commands` computed from `App.vue:114-141`, moved verbatim, with `show('settings')` as `useSettingsModal().open()`, `show('shortcuts')` as `useShortcutsModal().open()`, `hide()` as `useOverlay().close()`, `hide(false)` as `useOverlay().close({ restore: false })`, `toggleSide` as `useSidebar().toggle`, `code` as `useOpenTicket().code`, and the icon names as the icon components from Task 3. `then(fn)` and `pickTheme(name, said)` stay as private functions inside `useCommands`. Returns `{ commands }`.
-- [ ] **Step 6: Rewrite `useShortcuts.js`** so it takes no arguments and calls the composables itself: `palette('')` → `useCommandPalette().toggle('')`, `palette('>')` → `toggle('>')`, `settings()` → `useSettingsModal().toggle()`, `shortcuts()` → `useShortcutsModal().open()`, `side()` → `useSidebar().toggle()`, `escape()` → `useSidebar().closeOnEscape()`, `overlay()` → `useOverlay().isAnyOpen.value`. The key handling stays verbatim, and the file exports only `useShortcuts`.
-- [ ] **Step 7: Write `useDocumentTitle.js`, `useOpenTicket.js` and `useBootstrap.js`.**
+- [x] **Step 5: Write `useCommands.js`** — the `commands` computed from `App.vue:114-141`, moved verbatim, with `show('settings')` as `useSettingsModal().open()`, `show('shortcuts')` as `useShortcutsModal().open()`, `hide()` as `useOverlay().close()`, `hide(false)` as `useOverlay().close({ restore: false })`, `toggleSide` as `useSidebar().toggle`, `code` as `useOpenTicket().code`, and the icon names as the icon components from Task 3. `then(fn)` and `pickTheme(name, said)` stay as private functions inside `useCommands`. Returns `{ commands }`.
+- [x] **Step 6: Rewrite `useShortcuts.js`** so it takes no arguments and calls the composables itself: `palette('')` → `useCommandPalette().toggle('')`, `palette('>')` → `toggle('>')`, `settings()` → `useSettingsModal().toggle()`, `shortcuts()` → `useShortcutsModal().open()`, `side()` → `useSidebar().toggle()`, `escape()` → `useSidebar().closeOnEscape()`, `overlay()` → `useOverlay().isAnyOpen.value`. The key handling stays verbatim, and the file exports only `useShortcuts`.
+- [x] **Step 7: Write `useDocumentTitle.js`, `useOpenTicket.js` and `useBootstrap.js`.**
 
 ```js
 import { watch } from 'vue';
@@ -1426,7 +1426,7 @@ export function useBootstrap() {
 
 The `remember` watch in `useOpenTicket` runs where the page calls it: `pages/board/[code].vue` adds `useOpenTicket();` to its script.
 
-- [ ] **Step 8: Write `directives/autofocus.js`** and register it in `main.js` as `.directive('autofocus', autofocus)`:
+- [x] **Step 8: Write `directives/autofocus.js`** and register it in `main.js` as `.directive('autofocus', autofocus)`:
 
 ```js
 // Focuses the element when it mounts, unless the bound value is false. An input also moves its caret
@@ -1443,7 +1443,7 @@ export default {
 };
 ```
 
-- [ ] **Step 9: Write `controls/Modal.vue`** — the dialog chrome the three dialogs repeat today (`SettingsModal.vue:28-37`, `ShortcutsModal.vue:18-26`, `CommandPalette.vue:138-162`):
+- [x] **Step 9: Write `controls/Modal.vue`** — the dialog chrome the three dialogs repeat today (`SettingsModal.vue:28-37`, `ShortcutsModal.vue:18-26`, `CommandPalette.vue:138-162`):
 
 ```vue
 <script setup>
@@ -1504,8 +1504,8 @@ useFocusTrap(dialog, () => true);
 
 `useId()` is Vue 3.5's built-in id helper, so the title id is a composable call that `local/no-littering` accepts.
 
-- [ ] **Step 10: Each dialog renders itself from its own state.** `SettingsModal.vue`, `ShortcutsModal.vue` and `CommandPalette.vue` each wrap their markup in `<Teleport to="body"><FadeTransition><Modal v-if="isOpen" … @close="close">…</Modal></FadeTransition></Teleport>`, read `isOpen` and `close` from their composable, drop their own `useEscapeClose`, `useFocusTrap`, backdrop and close button, and put `v-autofocus` on what they focused in `onMounted`: Settings on the theme button with `aria-pressed="true"` (`v-autofocus="theme === t.key"`), Shortcuts on the Modal's close button (it passes `autofocus-close`), the palette on its input. The palette's `v-model:query` becomes `useCommandPalette().query`, its `commands` prop becomes `useCommands().commands`, and its `@open` becomes `openTicket`. `ShortcutsModal`'s body `<div class="dialog-body">` and Settings' body stay inside the default slot.
-- [ ] **Step 11: `App.vue` becomes the bootstrap and the overlays**
+- [x] **Step 10: Each dialog renders itself from its own state.** `SettingsModal.vue`, `ShortcutsModal.vue` and `CommandPalette.vue` each wrap their markup in `<Teleport to="body"><FadeTransition><Modal v-if="isOpen" … @close="close">…</Modal></FadeTransition></Teleport>`, read `isOpen` and `close` from their composable, drop their own `useEscapeClose`, `useFocusTrap`, backdrop and close button, and put `v-autofocus` on what they focused in `onMounted`: Settings on the theme button with `aria-pressed="true"` (`v-autofocus="theme === t.key"`), Shortcuts on the Modal's close button (it passes `autofocus-close`), the palette on its input. The palette's `v-model:query` becomes `useCommandPalette().query`, its `commands` prop becomes `useCommands().commands`, and its `@open` becomes `openTicket`. `ShortcutsModal`'s body `<div class="dialog-body">` and Settings' body stay inside the default slot.
+- [x] **Step 11: `App.vue` becomes the bootstrap and the overlays**
 
 ```vue
 <script setup>
@@ -1530,11 +1530,11 @@ useBootstrap();
 </template>
 ```
 
-- [ ] **Step 12: The layout and the chrome read the composables.** `layouts/default.vue` drops the props and emits added when the frame first moved into it, and reads `useOverlay().isAnyOpen` (for `:inert` on `.dk-app`), `useSidebar()` (`shown`, `isPhone`, `closeSheet`), `useLiveUpdates()` (`connected`, `retry`), and the open ticket's code as `const ticketOpen = computed(() => !!route.params.code);` with `const route = useRoute();` (for the `:inert` on `<main>` and the Sidebar). `AppBar.vue` drops its props and emits and calls `useSidebar()` (`shown`, `toggle`), `useShortcutsModal().open` and `useSettingsModal().open`. `CommandPaletteTrigger.vue` calls `useCommandPalette().open` (`@click="open()"`). `Sidebar.vue` calls `useSettingsModal().open` for the identity button and `useSidebar().closeSheet` where it emitted `navigate`.
-- [ ] **Step 13: Check the old wiring is gone** — `grep -n -e "overlay" -e "show(" -e "toggleSide" web/src/App.vue` → no output.
-- [ ] **Step 14: Build** — `npm --prefix web run build` → exits 0.
-- [ ] **Step 15: Smoke test the dialogs** — `npm --prefix web run build`, then `go build -o /tmp/claude-1000/-storage-development-lioneil-diskette/1d69683f-7e25-4b47-83f6-274f8752c09c/scratchpad/diskette-after ./cmd/diskette`, then serve it in the background from the repo root with `--port 7702`, and in the browser at http://127.0.0.1:7702/board check: Ctrl+K opens the palette and Escape closes it with focus back on the page; Ctrl+Shift+P opens it in command mode; "Open settings" from the palette shows Settings and closing it returns focus to where it was before the palette; Ctrl+, opens and closes Settings; `?` opens the shortcuts; `[` hides and shows the sidebar; at 390×844 the sidebar is a sheet that opening the palette closes. Stop the server.
-- [ ] **Step 16: Commit** — `git -C /storage/development/lioneil/diskette add -A web`, then `git -C /storage/development/lioneil/diskette commit -m "refactor(web): let each dialog and the sidebar own their state"`.
+- [x] **Step 12: The layout and the chrome read the composables.** `layouts/default.vue` drops the props and emits added when the frame first moved into it, and reads `useOverlay().isAnyOpen` (for `:inert` on `.dk-app`), `useSidebar()` (`shown`, `isPhone`, `closeSheet`), `useLiveUpdates()` (`connected`, `retry`), and the open ticket's code as `const ticketOpen = computed(() => !!route.params.code);` with `const route = useRoute();` (for the `:inert` on `<main>` and the Sidebar). `AppBar.vue` drops its props and emits and calls `useSidebar()` (`shown`, `toggle`), `useShortcutsModal().open` and `useSettingsModal().open`. `CommandPaletteTrigger.vue` calls `useCommandPalette().open` (`@click="open()"`). `Sidebar.vue` calls `useSettingsModal().open` for the identity button and `useSidebar().closeSheet` where it emitted `navigate`.
+- [x] **Step 13: Check the old wiring is gone** — `grep -n -e "overlay" -e "show(" -e "toggleSide" web/src/App.vue` → no output.
+- [x] **Step 14: Build** — `npm --prefix web run build` → exits 0.
+- [x] **Step 15: Smoke test the dialogs** — `npm --prefix web run build`, then `go build -o /tmp/claude-1000/-storage-development-lioneil-diskette/1d69683f-7e25-4b47-83f6-274f8752c09c/scratchpad/diskette-after ./cmd/diskette`, then serve it in the background from the repo root with `--port 7702`, and in the browser at http://127.0.0.1:7702/board check: Ctrl+K opens the palette and Escape closes it with focus back on the page; Ctrl+Shift+P opens it in command mode; "Open settings" from the palette shows Settings and closing it returns focus to where it was before the palette; Ctrl+, opens and closes Settings; `?` opens the shortcuts; `[` hides and shows the sidebar; at 390×844 the sidebar is a sheet that opening the palette closes. Stop the server.
+- [x] **Step 16: Commit** — `git -C /storage/development/lioneil/diskette add -A web`, then `git -C /storage/development/lioneil/diskette commit -m "refactor(web): let each dialog and the sidebar own their state"`.
 
 ### Task 6: Extract the board and drawer behavior
 
@@ -1551,12 +1551,12 @@ useBootstrap();
   - `useCommentThreads(comments: () => object[]) -> { threads: ComputedRef<{ comment, replies }[]> }` — today `TicketComments.vue:14-27`.
   - `useBoardFilters() -> { menus, anyMenuFilter, filtering, count, clear(), nextValues(current: string[], value: string): string[], sortItems, sortLabel, pickSort(key: string): void }` — today `BoardToolbar.vue:15-72`, `FilterPopover.vue:16-30` and `SortControl.vue:7-23`.
 
-- [ ] **Step 1: Move each function verbatim** into the composable named in the interface, keeping its comments (in US spelling), and make the component call the composable. A function that reads a template ref takes the ref as an argument, created in the component with `useTemplateRef('name')`. Listeners added in `onMounted` move into the composable with their `onMounted` and `onBeforeUnmount` pairs. `ItemDetail.vue`'s Escape handler (`ItemDetail.vue:127-132`) and its close-button focus on mount (`ItemDetail.vue:136-145`) and on code change (`ItemDetail.vue:42-51`) become `useTicketPanel(props, emit, { closeBtn, bodyEl })` in `web/src/composables/useTicketPanel.js`, which also holds the `refreshed` watch (`ItemDetail.vue:55-56`), the `shown`, `root` and `docs` computeds (`ItemDetail.vue:33-40`) and `copyLink`, and returns `{ ticket: shown, notFound, error, root, docs, copyLink, copyPath }`. `KanbanBoard.vue`'s `close` (`KanbanBoard.vue:36`) is replaced by `useOpenTicket().close` (`useOpenTicket() -> { code, close() }`, where `close()` is `router.push('/board')`), and its `filtering` computed (`KanbanBoard.vue:38-40`) by `useBoardFilters().filtering`, a computed that is true when the search text is not blank or any menu filter has a value.
-- [ ] **Step 2: `FilterPopover.vue` keeps its `v-model`** and emits the next list from `useBoardFilters().nextValues(current, value)`, which returns `current` without `value` when it holds it and with `value` appended otherwise: the template reads `@pick="emit('update:modelValue', nextValues(modelValue, $event))"`.
-- [ ] **Step 3: KanbanCard's `count`** (`KanbanCard.vue:13`) moves into `useFormat` in Task 8; for now import it from a new `web/src/composables/useFormat.js` that returns `{ count }`, which Task 8 extends.
-- [ ] **Step 4: Lint the touched files** — `web/node_modules/.bin/eslint web/src/components/board web/src/components/ticket web/src/components/shells web/src/components/sidebar` → no `local/no-littering` errors in these folders.
-- [ ] **Step 5: Build** — `npm --prefix web run build` → exits 0.
-- [ ] **Step 6: Commit** — `git -C /storage/development/lioneil/diskette add -A web`, then `git -C /storage/development/lioneil/diskette commit -m "refactor(web): move board and drawer behavior into composables"`.
+- [x] **Step 1: Move each function verbatim** into the composable named in the interface, keeping its comments (in US spelling), and make the component call the composable. A function that reads a template ref takes the ref as an argument, created in the component with `useTemplateRef('name')`. Listeners added in `onMounted` move into the composable with their `onMounted` and `onBeforeUnmount` pairs. `ItemDetail.vue`'s Escape handler (`ItemDetail.vue:127-132`) and its close-button focus on mount (`ItemDetail.vue:136-145`) and on code change (`ItemDetail.vue:42-51`) become `useTicketPanel(props, emit, { closeBtn, bodyEl })` in `web/src/composables/useTicketPanel.js`, which also holds the `refreshed` watch (`ItemDetail.vue:55-56`), the `shown`, `root` and `docs` computeds (`ItemDetail.vue:33-40`) and `copyLink`, and returns `{ ticket: shown, notFound, error, root, docs, copyLink, copyPath }`. `KanbanBoard.vue`'s `close` (`KanbanBoard.vue:36`) is replaced by `useOpenTicket().close` (`useOpenTicket() -> { code, close() }`, where `close()` is `router.push('/board')`), and its `filtering` computed (`KanbanBoard.vue:38-40`) by `useBoardFilters().filtering`, a computed that is true when the search text is not blank or any menu filter has a value.
+- [x] **Step 2: `FilterPopover.vue` keeps its `v-model`** and emits the next list from `useBoardFilters().nextValues(current, value)`, which returns `current` without `value` when it holds it and with `value` appended otherwise: the template reads `@pick="emit('update:modelValue', nextValues(modelValue, $event))"`.
+- [x] **Step 3: KanbanCard's `count`** (`KanbanCard.vue:13`) moves into `useFormat` in Task 8; for now import it from a new `web/src/composables/useFormat.js` that returns `{ count }`, which Task 8 extends.
+- [x] **Step 4: Lint the touched files** — `web/node_modules/.bin/eslint web/src/components/board web/src/components/ticket web/src/components/shells web/src/components/sidebar` → no `local/no-littering` errors in these folders.
+- [x] **Step 5: Build** — `npm --prefix web run build` → exits 0.
+- [x] **Step 6: Commit** — `git -C /storage/development/lioneil/diskette add -A web`, then `git -C /storage/development/lioneil/diskette commit -m "refactor(web): move board and drawer behavior into composables"`.
 
 ### Task 7: Extract the controls and document behavior
 
@@ -1575,12 +1575,12 @@ useBootstrap();
   - `useSearchShortcut(input: Ref<HTMLInputElement|null>) -> void` — today `SearchInput.vue:8-18`.
   - `useCopyFeedback(copy: () => Promise<boolean>) -> { done: Ref<boolean>, onClick(): Promise<void> }` — today `CopyButton.vue:12-22`.
 
-- [ ] **Step 1: Move each function verbatim** into the composable named in the interface, keeping its comments (in US spelling), and make the component call the composable. A function that reads a template ref takes the ref as an argument, created in the component with `useTemplateRef('name')`. Listeners added in `onMounted` move into the composable with their `onMounted` and `onBeforeUnmount` pairs. `DocSection.vue`'s `:copy="() => copyPath(doc.path)"` and `ItemDetail.vue`'s `:copy="() => copyPath(shown.path)"` are template functions, which `local/no-littering` reports: give `CopyButton` a `text` prop (a string) as an alternative to `copy`, and have `useCopyFeedback` call `useCopy().copyPath(text)` when `text` is set. The two callers pass `:text="doc.path"` and `:text="shown.path"`.
-- [ ] **Step 2: Markdown keeps its `v-html`-free host.** `Markdown.vue` renders into `host` with `replaceChildren`, which `vue/no-v-html` does not report; it needs no disable comment. Confirm with `grep -rn "eslint-disable" web/src` → no output.
-- [ ] **Step 3: The palette's search field becomes a control.** `CommandPalette.vue` renders its `<input>` through `controls/SearchInput.vue`: add props `placeholder` (default `'Filter by code or title'`), `label` (default the same) and `shortcut` (Boolean, default `true`, binds `/` through `useSearchShortcut` only when true), and forward `$attrs` to the `<input>` with `defineOptions({ inheritAttrs: false })` and `v-bind="$attrs"` on it, so the palette can pass `role="combobox"`, `aria-*`, `v-autofocus` and `@keydown`. The palette passes `:shortcut="false"` and keeps its own icon markup through a `prefix` slot on `SearchInput`.
-- [ ] **Step 4: Lint the touched files** — `web/node_modules/.bin/eslint web/src/components/controls web/src/components/document web/src/components/command` → no `local/no-littering` or `no-restricted-imports` errors.
-- [ ] **Step 5: Build** — `npm --prefix web run build` → exits 0.
-- [ ] **Step 6: Commit** — `git -C /storage/development/lioneil/diskette add -A web`, then `git -C /storage/development/lioneil/diskette commit -m "refactor(web): move control and document behavior into composables"`.
+- [x] **Step 1: Move each function verbatim** into the composable named in the interface, keeping its comments (in US spelling), and make the component call the composable. A function that reads a template ref takes the ref as an argument, created in the component with `useTemplateRef('name')`. Listeners added in `onMounted` move into the composable with their `onMounted` and `onBeforeUnmount` pairs. `DocSection.vue`'s `:copy="() => copyPath(doc.path)"` and `ItemDetail.vue`'s `:copy="() => copyPath(shown.path)"` are template functions, which `local/no-littering` reports: give `CopyButton` a `text` prop (a string) as an alternative to `copy`, and have `useCopyFeedback` call `useCopy().copyPath(text)` when `text` is set. The two callers pass `:text="doc.path"` and `:text="shown.path"`.
+- [x] **Step 2: Markdown keeps its `v-html`-free host.** `Markdown.vue` renders into `host` with `replaceChildren`, which `vue/no-v-html` does not report; it needs no disable comment. Confirm with `grep -rn "eslint-disable" web/src` → no output.
+- [x] **Step 3: The palette's search field becomes a control.** `CommandPalette.vue` renders its `<input>` through `controls/SearchInput.vue`: add props `placeholder` (default `'Filter by code or title'`), `label` (default the same) and `shortcut` (Boolean, default `true`, binds `/` through `useSearchShortcut` only when true), and forward `$attrs` to the `<input>` with `defineOptions({ inheritAttrs: false })` and `v-bind="$attrs"` on it, so the palette can pass `role="combobox"`, `aria-*`, `v-autofocus` and `@keydown`. The palette passes `:shortcut="false"` and keeps its own icon markup through a `prefix` slot on `SearchInput`.
+- [x] **Step 4: Lint the touched files** — `web/node_modules/.bin/eslint web/src/components/controls web/src/components/document web/src/components/command` → no `local/no-littering` or `no-restricted-imports` errors.
+- [x] **Step 5: Build** — `npm --prefix web run build` → exits 0.
+- [x] **Step 6: Commit** — `git -C /storage/development/lioneil/diskette add -A web`, then `git -C /storage/development/lioneil/diskette commit -m "refactor(web): move control and document behavior into composables"`.
 
 ### Task 8: Fold `lib/` into composables and add `Button`
 
@@ -1592,8 +1592,8 @@ useBootstrap();
 **Interfaces:**
 - Produces: `useBoard() -> { columns, tickets, error, load, columnDot(name), columnTitle(name) }`; `useLabels() -> { labelClass(name) }`; `useFormat() -> { formatDay(iso), formatDate(iso), relativeTime(iso, now?), cap(s), count(n, noun) }`; `useBoardView() -> { text, filters, sort, viewColumns, collapsed, toggleColumn, isolated, isolateColumn, DEFAULT_FILTERS, NONE, PRIORITY_RANK, SORT_FIELDS }`.
 
-- [ ] **Step 1: Fold each `lib/` file into its composable as private functions:** `lib/boardView.js` into `useBoardView.js` (its constants that `BoardToolbar` and `useBoardFilters` read are returned from `useBoardView()`); `lib/live.js` into `useLiveUpdates.js` (`dispatch`, and `debounce`, which `useTicketSearch.js` also needs: copy the six-line `debounce` into that file as its own private function, since a composable file exports only its composable); `lib/links.js` into `useMarkdown.js` (done in Task 7; delete the file now); `lib/columns.js` into `useBoard.js`, returned as `columnDot` and `columnTitle`; `lib/labels.js` into a new `useLabels.js`; `lib/dates.js` and `lib/text.js` into `useFormat.js` beside `count`. Every SFC that imported a function from `lib/` gets it from the composable's return. Then `git -C /storage/development/lioneil/diskette rm -r web/src/lib`.
-- [ ] **Step 2: Write `controls/Button.vue`** over Gesso's button classes:
+- [x] **Step 1: Fold each `lib/` file into its composable as private functions:** `lib/boardView.js` into `useBoardView.js` (its constants that `BoardToolbar` and `useBoardFilters` read are returned from `useBoardView()`); `lib/live.js` into `useLiveUpdates.js` (`dispatch`, and `debounce`, which `useTicketSearch.js` also needs: copy the six-line `debounce` into that file as its own private function, since a composable file exports only its composable); `lib/links.js` into `useMarkdown.js` (done in Task 7; delete the file now); `lib/columns.js` into `useBoard.js`, returned as `columnDot` and `columnTitle`; `lib/labels.js` into a new `useLabels.js`; `lib/dates.js` and `lib/text.js` into `useFormat.js` beside `count`. Every SFC that imported a function from `lib/` gets it from the composable's return. Then `git -C /storage/development/lioneil/diskette rm -r web/src/lib`.
+- [x] **Step 2: Write `controls/Button.vue`** over Gesso's button classes:
 
 ```vue
 <script setup>
@@ -1621,29 +1621,29 @@ const props = defineProps({
 </template>
 ```
 
-- [ ] **Step 3: Replace every raw `<button>` outside `controls/`** with `<Button>`: `class="btn ghost icon-only sm"` becomes `<Button icon-only>`, `class="btn depressed sm"` becomes `<Button variant="depressed">`, `class="btn outline xs"` becomes `<Button variant="outline" size="xs">`, `class="btn ghost sm dk-clear"` becomes `<Button class="dk-clear">`, and a button with no `btn` class (palette rows, outline headings, the sidebar's identity row, the card) becomes `<Button variant="bare" class="…the same classes…">`. Every other attribute, `ref` and listener stays on the `<Button>`. A `ref` that code focuses (`closeBtn`) reads `ref.value.$el` where it read `ref.value`.
-- [ ] **Step 4: Check** — `web/node_modules/.bin/eslint web/src` → no `vue/no-restricted-html-elements`, `local/folder-structure` or `local/composable-shape` errors.
-- [ ] **Step 5: Build** — `npm --prefix web run build` → exits 0.
-- [ ] **Step 6: Commit** — `git -C /storage/development/lioneil/diskette add -A web`, then `git -C /storage/development/lioneil/diskette commit -m "refactor(web): fold lib into composables and add a Button control"`.
+- [x] **Step 3: Replace every raw `<button>` outside `controls/`** with `<Button>`: `class="btn ghost icon-only sm"` becomes `<Button icon-only>`, `class="btn depressed sm"` becomes `<Button variant="depressed">`, `class="btn outline xs"` becomes `<Button variant="outline" size="xs">`, `class="btn ghost sm dk-clear"` becomes `<Button class="dk-clear">`, and a button with no `btn` class (palette rows, outline headings, the sidebar's identity row, the card) becomes `<Button variant="bare" class="…the same classes…">`. Every other attribute, `ref` and listener stays on the `<Button>`. A `ref` that code focuses (`closeBtn`) reads `ref.value.$el` where it read `ref.value`.
+- [x] **Step 4: Check** — `web/node_modules/.bin/eslint web/src` → no `vue/no-restricted-html-elements`, `local/folder-structure` or `local/composable-shape` errors.
+- [x] **Step 5: Build** — `npm --prefix web run build` → exits 0.
+- [x] **Step 6: Commit** — `git -C /storage/development/lioneil/diskette add -A web`, then `git -C /storage/development/lioneil/diskette commit -m "refactor(web): fold lib into composables and add a Button control"`.
 
 ### Task 9: Scoped styles, US spelling and formatting
 
 **Files:**
 - Modify: `web/src/styles/app.css` and the `<style scoped>` block of every SFC whose `dk-*` rules it holds; every file Prettier and cspell report
 
-- [ ] **Step 1: Move each `app.css` rule** into the `<style scoped>` block of the component that renders the class, keeping the rule's text. A rule for markup the component does not render itself uses `:deep()` (Markdown's `v-html`-free output under `.dk-md`, Gesso classes on child components) or `:slotted()` (slot content). A rule that must stay global stays in `app.css` with a comment above it saying why: `body`, `html`, the `.dk-resizing` class set on `<body>`, `@media` rules that span several components, and the Teleported `.dk-menu` and dialog rules when the component cannot reach them with `:deep()`.
-- [ ] **Step 2: Fix the spelling** — `npm --prefix web run lint:spelling` → fix each report: British spellings to US (`colour` → `color` in `SettingsModal.vue`'s copy, `normalise` → `normalize`, `sanitised` → `sanitized`, `neighbouring` → `neighboring`), and add real names to `web/cspell.json`'s `words`. Run until it exits 0.
-- [ ] **Step 3: Format** — `npm --prefix web run format` → exits 0.
-- [ ] **Step 4: Lint everything** — `npm --prefix web run lint` → exits 0. Fix what remains by moving logic into composables; no rule is switched off.
-- [ ] **Step 5: Rule specs** — `npm --prefix web run lint:rules` → passes.
-- [ ] **Step 6: Build** — `npm --prefix web run build` → exits 0.
-- [ ] **Step 7: Commit** — `git -C /storage/development/lioneil/diskette add -A web`, then `git -C /storage/development/lioneil/diskette commit -m "refactor(web): scope component styles, use US spelling and format with semicolons"`.
+- [x] **Step 1: Move each `app.css` rule** into the `<style scoped>` block of the component that renders the class, keeping the rule's text. A rule for markup the component does not render itself uses `:deep()` (Markdown's `v-html`-free output under `.dk-md`, Gesso classes on child components) or `:slotted()` (slot content). A rule that must stay global stays in `app.css` with a comment above it saying why: `body`, `html`, the `.dk-resizing` class set on `<body>`, `@media` rules that span several components, and the Teleported `.dk-menu` and dialog rules when the component cannot reach them with `:deep()`.
+- [x] **Step 2: Fix the spelling** — `npm --prefix web run lint:spelling` → fix each report: British spellings to US (`colour` → `color` in `SettingsModal.vue`'s copy, `normalise` → `normalize`, `sanitised` → `sanitized`, `neighbouring` → `neighboring`), and add real names to `web/cspell.json`'s `words`. Run until it exits 0.
+- [x] **Step 3: Format** — `npm --prefix web run format` → exits 0.
+- [x] **Step 4: Lint everything** — `npm --prefix web run lint` → exits 0. Fix what remains by moving logic into composables; no rule is switched off.
+- [x] **Step 5: Rule specs** — `npm --prefix web run lint:rules` → passes.
+- [x] **Step 6: Build** — `npm --prefix web run build` → exits 0.
+- [x] **Step 7: Commit** — `git -C /storage/development/lioneil/diskette add -A web`, then `git -C /storage/development/lioneil/diskette commit -m "refactor(web): scope component styles, use US spelling and format with semicolons"`.
 
 ### Testing
 
-- [ ] **Unit** · `npm --prefix web run lint:rules` → passes.
-- [ ] **Feature** · `npm --prefix web run lint` → exits 0; `npm --prefix web run build` → exits 0; `go build ./cmd/diskette` → exits 0.
-- [ ] **Verification** · Spec VP-3 and VP-4: tree matches the target (`find web/src -type d` lists only `api`, `pages/board`, `layouts`, `components/{animations,shells,command,controls,document,icons,board,ticket,settings,shortcuts,sidebar}`, `composables`, `directives`, `styles`); `grep -rn "eslint-disable" web/src` → no output; every rule left in `app.css` has a comment.
+- [x] **Unit** · `npm --prefix web run lint:rules` → passes.
+- [x] **Feature** · `npm --prefix web run lint` → exits 0; `npm --prefix web run build` → exits 0; `go build ./cmd/diskette` → exits 0.
+- [x] **Verification** · Spec VP-3 and VP-4: tree matches the target (`find web/src -type d` lists only `api`, `pages/board`, `layouts`, `components/{animations,shells,command,controls,document,icons,board,ticket,settings,shortcuts,sidebar}`, `composables`, `directives`, `styles`); `grep -rn "eslint-disable" web/src` → no output; every rule left in `app.css` has a comment.
 
 ##### Manual *(covers VP-5)*
 1. Build the after binary: `npm --prefix web run build`, then `go build -o /tmp/claude-1000/-storage-development-lioneil-diskette/1d69683f-7e25-4b47-83f6-274f8752c09c/scratchpad/diskette-after ./cmd/diskette`.
@@ -1674,26 +1674,26 @@ const props = defineProps({
 **Files:**
 - Modify: `/storage/development/lioneil/coding.wiki/*.md` where the rehearsal finds a gap
 
-- [ ] **Step 1: Check the links** — for every `[[Page Name]]` in the wiki, a file named `Page-Name.md` exists: `grep -rhoe "\[\[[^]]*\]\]" /storage/development/lioneil/coding.wiki` lists them; compare by hand with the file list from `ls /storage/development/lioneil/coding.wiki`.
+- [x] **Step 1: Check the links** — for every `[[Page Name]]` in the wiki, a file named `Page-Name.md` exists: `grep -rhoe "\[\[[^]]*\]\]" /storage/development/lioneil/coding.wiki` lists them; compare by hand with the file list from `ls /storage/development/lioneil/coding.wiki`.
 - [ ] **Step 2: Rehearse the Formatting and Linting page** with a fresh subagent given only that page's text and a scratch folder `/tmp/claude-1000/-storage-development-lioneil-diskette/1d69683f-7e25-4b47-83f6-274f8752c09c/scratchpad/rehearsal/`: it runs `npm create vite@latest app -- --template vue`, follows the page to install and copy the configs, adds `src/components/demo/Demo.vue` with `function toggle() {}` in `<script setup>`, runs `npm run lint`, and reports whether `local/no-littering` named that line. Every step it could not follow from the page alone is fixed in the page, and the rehearsal runs again from the top until it passes.
-- [ ] **Step 3: Rehearse the rule pages** with a fresh subagent given the wiki and the refactored `web/src`: for each rule on each page, it confirms the "Enforced by" names a rule that exists in `web/eslint.config.js`, Prettier, Stylelint or cspell, or says review, and that the Good example passes `web/node_modules/.bin/eslint <file>` when dropped into `web/src` at the path the rule implies. Fix what it finds.
+- [x] **Step 3: Rehearse the rule pages** with a fresh subagent given the wiki and the refactored `web/src`: for each rule on each page, it confirms the "Enforced by" names a rule that exists in `web/eslint.config.js`, Prettier, Stylelint or cspell, or says review, and that the Good example passes `web/node_modules/.bin/eslint <file>` when dropped into `web/src` at the path the rule implies. Fix what it finds.
 - [ ] **Step 4: Add real examples** from this refactor where they teach more than the generic ones: `App.vue` before (the 226-line version at `git -C /storage/development/lioneil/diskette show main:web/src/App.vue`) and after; `SettingsModal.vue` before and after with `useSettingsModal.js`; `lib/boardView.js` folded into `useBoardView.js`. Keep each snippet under 40 lines.
-- [ ] **Step 5: Spell check** — `npx --yes cspell@10.4.0 --no-progress --config /storage/development/lioneil/coding.wiki/cspell.json "/storage/development/lioneil/coding.wiki/**/*.md"` → exits 0.
+- [ ] **Step 5: Spell check** — `npx --yes cspell@10.4.0 --no-progress --config /storage/development/lioneil/coding.wiki/cspell.json --root /storage/development/lioneil/coding.wiki "**/*.md"` → exits 0.
 - [ ] **Step 6: Commit** — `git -C /storage/development/lioneil/coding.wiki add -A`, then `git -C /storage/development/lioneil/coding.wiki commit -m "docs: add examples from the diskette refactor"`.
 
 ### Task 2: Publish the wiki
 
 **Files:** none in the repo.
 
-- [ ] **Step 1: Ask the owner to confirm** creating the private repository `codrasil/coding`. Stop until they confirm.
-- [ ] **Step 2: Create it** — `gh repo create codrasil/coding --private --description "Coding style guides for codrasil projects"` → prints the URL.
+- [x] **Step 1: Ask the owner to confirm** creating the private repository `codrasil/coding`. Stop until they confirm. *(The owner created it, private, on 2026-10-29.)*
+- [x] **Step 2: Create it** — `gh repo create codrasil/coding --private --description "Coding style guides for codrasil projects"` → prints the URL. *(Done by the owner; the wiki was then enabled with `gh repo edit codrasil/coding --enable-wiki`.)*
 - [ ] **Step 3: Ask the owner to create the first wiki page** at https://github.com/codrasil/coding/wiki (the "Create the first page" button, any text). GitHub creates `coding.wiki.git` only then. Stop until they confirm.
 - [ ] **Step 4: Push** — `git -C /storage/development/lioneil/coding.wiki remote add origin git@github.com:codrasil/coding.wiki.git`, then `git -C /storage/development/lioneil/coding.wiki push --force -u origin HEAD:master`. The force replaces the placeholder page the owner created.
 - [ ] **Step 5: Check** — open https://github.com/codrasil/coding/wiki and expect Home with the sidebar listing every page.
 
 ### Testing
 
-- [ ] **Unit** · N/A — no code in this phase.
+- [x] **Unit** · N/A — no code in this phase.
 - [ ] **Feature** · The rehearsal in Task 1, Step 2 passes from the top.
 - [ ] **Verification** · Spec VP-1 (Task 1, Steps 1 and 5), VP-2 (Task 1, Step 2), VP-6 (Task 2, Step 5).
 
@@ -1706,24 +1706,24 @@ const props = defineProps({
 
 ## User Testing Guide
 
-*Rehearsal pending: a subagent drives this guide end to end before the move to review.*
-*Needs you: Setup step 2.*
+*Rehearsed 2026-10-29: driven end to end, 3 steps corrected (Setup 2, Walkthrough 4, Walkthrough 8 and 9). Walkthrough 10 waits on the wiki being published.*
+*Needs you: Setup step 2 (stop the `diskette serve` you already have running), and the first wiki page for Walkthrough 10.*
 
 ### Setup
-1. The branch `refactor/web-style-guide` is checked out in `/storage/development/lioneil/diskette` and built: `make build` has produced `./diskette` with the refactored board.
-2. In a terminal in `/storage/development/lioneil/diskette`, run `./diskette serve` and leave it running.
+1. Already done: the branch `refactor/web-style-guide` is checked out in `/storage/development/lioneil/diskette`, and `make build` has produced `/storage/development/lioneil/diskette/diskette` with the refactored board.
+2. Stop any `diskette serve` you already have running (a server from an older build was holding port 7700 during the rehearsal): press Ctrl+C in its terminal. Then, in a terminal in `/storage/development/lioneil/diskette`, run `./diskette serve` and leave it running.
 
 ### Walkthrough *(covers VP-3, VP-4, VP-5)*
 1. Open http://127.0.0.1:7700/board. Expect the board as you know it.
 2. Press Ctrl+K, type `0027`, press Enter. Expect this ticket's drawer with its Spec and Plan under Documents.
-3. Press Escape. Expect the drawer closed and the card focused.
-4. Press Ctrl+Shift+P, choose "Theme: dark". Expect the dark theme and a toast. Press Ctrl+, and choose System.
+3. Press Escape. Expect the drawer closed and the DEV-0027 card focused.
+4. Press Ctrl+Shift+P, type `dark`, press Enter on "Theme: dark". Expect the dark theme and a short "Dark theme" toast at the bottom. Then press Ctrl+, and choose System.
 5. Press `?`. Expect the shortcuts list. Press Escape.
 6. Press `[` twice. Expect the sidebar to hide, then show.
-7. Narrow the window below 760px. Expect the sidebar hidden and the app bar's toggle opening it as a sheet.
-8. In a second terminal, run `npm --prefix web run lint`. Expect it to exit 0.
-9. Open `web/src/App.vue`. Expect a script with imports and one `useBootstrap()` call, and a template with the layout and four overlays.
-10. Open https://github.com/codrasil/coding/wiki. Expect the guide.
+7. Narrow the window below 760px (or open the browser's device toolbar at 390px wide). Expect the sidebar hidden and the app bar's toggle opening it as a bottom sheet.
+8. In a second terminal, run `npm --prefix /storage/development/lioneil/diskette/web run lint`. Expect it to exit 0, with ESLint, Prettier, Stylelint and cspell all clean.
+9. Open `/storage/development/lioneil/diskette/web/src/App.vue`. Expect a script with imports and one `useBootstrap()` call, and a template with the layout and four overlays.
+10. Once the wiki is published, open https://github.com/codrasil/coding/wiki. Expect the guide's Home page and a sidebar listing its pages.
 
 ### Cleanup
 1. Stop `./diskette serve` with Ctrl+C.

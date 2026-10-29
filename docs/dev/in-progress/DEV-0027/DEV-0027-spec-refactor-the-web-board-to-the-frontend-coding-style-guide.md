@@ -99,7 +99,8 @@ New composables take the behavior out of the components:
 | `useSidebar` | `App.vue`'s `sideShown`, `mobile`, `toggleSide`, `closeSheet` and the focus handoff | Built on `useMediaQuery` |
 | `useDocumentTitle` | `App.vue`'s title `watch` | |
 | `useBootstrap` | `App.vue`'s `onMounted` (`loadMeta`, `start`) | The one call `App.vue` makes: loads the project, starts live updates with the open ticket's code, and sets the document title through `useDocumentTitle` |
-| `useOpenTicket` | `App.vue`'s `watch(code)` | The open ticket's code from the route; remembers it in `useRecent` and closes the phone's sidebar sheet when it changes |
+| `useTicketRoute` | the route reads in `App.vue`, the board and the commands | The one owner of the open ticket's code from the route: `{ code, isOpen, close }` |
+| `useOpenTicket` | `App.vue`'s `watch(code)` | Remembers each opened ticket in `useRecent`; `useSidebar` closes the phone's sheet when a ticket opens |
 | `useBoardScroll` | `KanbanBoard.vue`'s `glide`, `onWheel`, `onKeydown` and `focusCard` | |
 | `useResizablePanel` | `ItemDetail.vue`'s width, drag and key handling | |
 | `useDropMenu` | `DropMenu.vue`'s functions | A pure DOM part, such as the outside click, may become a directive |
@@ -118,7 +119,7 @@ Gesso's two files stay global, as a vendored design system. Each rule in `app.cs
 
 All new dev dependencies are pinned to exact versions, like the existing ones.
 
-- **ESLint 10**, flat config in `web/eslint.config.js`, with `eslint-plugin-vue`'s `flat/recommended`, `eslint-config-prettier`, and these settings: `vue/multi-word-component-names` off, `vue/no-reserved-component-names` on, `vue/block-order` script, template, style, `vue/component-api-style` `script-setup`, `vue/define-macros-order`, and `vue/no-v-html` on with one disable in `Markdown.vue`, whose HTML DOMPurify sanitizes.
+- **ESLint 10**, flat config in `web/eslint.config.js`, with `eslint-plugin-vue`'s `flat/recommended`, `eslint-config-prettier`, and these settings: `vue/multi-word-component-names` off, `vue/no-reserved-component-names` on, `vue/block-order` script, template, style, `vue/component-api-style` `script-setup`, `vue/define-macros-order`, and `vue/no-v-html` on. The Markdown renderer inserts its DOMPurify-sanitized fragment with `replaceChildren`, so it needs no `v-html` and no disable comment.
 - **`no-restricted-imports`**: `@/api/*` only from `composables/` and `api/`; `../` nowhere in `src/`.
 - **`vue/no-restricted-html-elements`**: outside `components/controls/`, the elements `button`, `input`, `select` and `textarea` are reported, so a feature component reaches them through a control. `Button.vue` has a `bare` variant for rows and menu items that carry their own styling.
 - **`vue/no-reserved-component-names`** with `htmlElementCaseSensitive: true`, so `Button` is allowed and `button` is not.
@@ -177,7 +178,7 @@ The web board has no frontend test framework, and this work adds none. Each cust
 **VP-3: Structure and littering (AC 4, AC 5, AC 6)**
 - Preconditions: the refactor complete.
 - Expectations: the tree matches the design and the rules hold with nothing switched off beyond the documented Markdown disable.
-- Verified when: the `src/` tree matches the target, `npm run lint` reports nothing, a search for `eslint-disable` finds only the one in `Markdown.vue`, and `app.css` holds only commented rules.
+- Verified when: the `src/` tree matches the target, `npm run lint` reports nothing, a search for `eslint-disable` in `src/` finds nothing, and `app.css` holds only commented rules.
 
 **VP-4: Builds and specs (AC 7, AC 9)**
 - Preconditions: the refactor complete, dependencies installed with `npm ci`.
