@@ -1,6 +1,8 @@
 package cli
 
 import (
+	"bytes"
+	"io"
 	"os"
 	"path/filepath"
 	"strings"
@@ -24,7 +26,7 @@ func TestTokenLookupNeverCreatesTheDatabase(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if handle, ok, err := tokenLookup("/board")("dsk_garbage"); handle != "" || ok || err != nil {
+	if handle, ok, err := tokenLookup("/board", io.Discard)("dsk_garbage"); handle != "" || ok || err != nil {
 		t.Errorf("lookup: %q %v %v", handle, ok, err)
 	}
 	if _, err := os.Stat(path); !os.IsNotExist(err) {
@@ -47,10 +49,10 @@ func TestTokenLookupFindsATokenInItsProjectOnly(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if handle, ok, err := tokenLookup("/board")(token); handle != "claude" || !ok || err != nil {
+	if handle, ok, err := tokenLookup("/board", io.Discard)(token); handle != "claude" || !ok || err != nil {
 		t.Errorf("same project: %q %v %v", handle, ok, err)
 	}
-	if handle, ok, err := tokenLookup("/other")(token); handle != "" || ok || err != nil {
+	if handle, ok, err := tokenLookup("/other", io.Discard)(token); handle != "" || ok || err != nil {
 		t.Errorf("other project: %q %v %v", handle, ok, err)
 	}
 }
@@ -65,11 +67,15 @@ func TestTokenLookupKeepsThePathOutOfItsError(t *testing.T) {
 	if err := os.MkdirAll(path, 0o700); err != nil {
 		t.Fatal(err)
 	}
-	_, _, err = tokenLookup("/board")("dsk_x")
+	var logged bytes.Buffer
+	_, _, err = tokenLookup("/board", &logged)("dsk_x")
 	if err == nil {
 		t.Fatal("no error")
 	}
 	if err.Error() != "could not check the MCP token" || strings.Contains(err.Error(), home) {
 		t.Errorf("error: %q", err)
+	}
+	if !strings.Contains(logged.String(), "could not check a token") {
+		t.Errorf("log: %q", logged.String())
 	}
 }

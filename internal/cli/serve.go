@@ -59,7 +59,7 @@ func (a *app) serveCmd() *cobra.Command {
 				bound := ln.Addr().(*net.TCPAddr)
 				shown := bound.String()
 				srv := httpserver.New(s, assets)
-				srv.EnableMCP(tokenLookup(s.Config().Dir))
+				srv.EnableMCP(tokenLookup(s.Config().Dir, a.stderr))
 				open := !bound.IP.IsLoopback()
 				if open {
 					srv.AllowHosts(machineHosts(bound.IP)...)
