@@ -3,7 +3,10 @@
 package mcpserver
 
 import (
+	"bytes"
+	"context"
 	"encoding/json"
+	"strings"
 	"sync"
 
 	"github.com/modelcontextprotocol/go-sdk/mcp"
@@ -11,6 +14,7 @@ import (
 	"github.com/lioneil/diskette/internal/api"
 	"github.com/lioneil/diskette/internal/domain"
 	"github.com/lioneil/diskette/internal/fail"
+	"github.com/lioneil/diskette/internal/index"
 )
 
 const instructions = "Diskette keeps this project's tickets as Markdown files in the repository. Read a ticket with ticket_get before you change it and send the hash it returns as expected_hash; a conflict means the file changed since you read it, so read it again. Nothing here removes a file: archive a ticket by moving it to archived."
@@ -38,6 +42,8 @@ func New(svc *domain.Service, mu sync.Locker) *mcp.Server {
 	mcp.AddTool(s, &mcp.Tool{Name: "doc_write", Description: "Write one of a ticket's documents, such as its spec or plan. Replacing one needs the hash doc_get returned; a new one needs none."}, h.docWrite)
 	mcp.AddTool(s, &mcp.Tool{Name: "sprint_add", Description: "Put tickets in a sprint."}, h.sprintAdd)
 	mcp.AddTool(s, &mcp.Tool{Name: "sprint_remove", Description: "Take tickets out of their sprint."}, h.sprintRemove)
+	s.AddResource(&mcp.Resource{URI: "diskette://board", Name: "board", Description: "Every ticket in the visible columns, without bodies.", MIMEType: "application/json"}, h.board)
+	s.AddResourceTemplate(&mcp.ResourceTemplate{URITemplate: "diskette://ticket/{code}", Name: "ticket", Description: "A ticket with its body, links, documents and comments.", MIMEType: "application/json"}, h.ticket)
 	return s
 }
 
@@ -67,4 +73,37 @@ func toolError(err error) *mcp.CallToolResult {
 	e := api.ErrorEnvelope{Error: api.Error{Code: string(f.Kind), Message: f.Message, Hint: f.Hint}}
 	data, _ := json.Marshal(e)
 	return &mcp.CallToolResult{Content: []mcp.Content{&mcp.TextContent{Text: string(data)}}, StructuredContent: e, IsError: true}
+}
+
+func (h *handlers) board(_ context.Context, req *mcp.ReadResourceRequest) (*mcp.ReadResourceResult, error) {
+	return h.resource(req.Params.URI, func() (any, error) { return h.svc.Tickets(index.Query{}) })
+}
+
+func (h *handlers) ticket(_ context.Context, req *mcp.ReadResourceRequest) (*mcp.ReadResourceResult, error) {
+	code := strings.TrimPrefix(req.Params.URI, "diskette://ticket/")
+	return h.resource(req.Params.URI, func() (any, error) { return h.svc.Show(code) })
+}
+
+// resource reads uri as the JSON of fn's value, written as the CLI writes it, holding the lock after a refresh. A
+// missing ticket is the protocol's resource-not-found error.
+func (h *handlers) resource(uri string, fn func() (any, error)) (*mcp.ReadResourceResult, error) {
+	h.mu.Lock()
+	defer h.mu.Unlock()
+	if _, err := h.svc.Refresh(); err != nil {
+		return nil, err
+	}
+	v, err := fn()
+	if err != nil {
+		if fail.As(err).Kind == fail.NotFound {
+			return nil, mcp.ResourceNotFoundError(uri)
+		}
+		return nil, err
+	}
+	var buf bytes.Buffer
+	enc := json.NewEncoder(&buf)
+	enc.SetEscapeHTML(false)
+	if err := enc.Encode(v); err != nil {
+		return nil, err
+	}
+	return &mcp.ReadResourceResult{Contents: []*mcp.ResourceContents{{URI: uri, MIMEType: "application/json", Text: buf.String()}}}, nil
 }

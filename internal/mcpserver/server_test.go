@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"context"
 	"encoding/json"
+	"io"
 	"os"
 	"path/filepath"
 	"reflect"
@@ -241,6 +242,26 @@ func TestDocWriteNeedsTheHashDocGetReturns(t *testing.T) {
 	}
 	if got, isError := call(t, cs, "doc_write", map[string]any{"code": "ABC-0001", "kind": "plan", "content": "# Plan", "expected_hash": hash}); !isError || errorCode(got) != "conflict" {
 		t.Errorf("hash for a missing document: %v", got)
+	}
+}
+
+func TestResourcesAreTheBoardAndATicketAsTheCLIPrintsThem(t *testing.T) {
+	svc, cs := connect(t)
+	if _, err := svc.Create(domain.NewTicket{Title: "Cache the config", Body: "Read it <once> & keep it."}); err != nil {
+		t.Fatal(err)
+	}
+	t.Chdir(svc.Config().Dir)
+	ctx := context.Background()
+	for uri, args := range map[string][]string{"diskette://board": {"list", "--json"}, "diskette://ticket/ABC-0001": {"show", "ABC-0001", "--json"}} {
+		res, err := cs.ReadResource(ctx, &mcp.ReadResourceParams{URI: uri})
+		var out bytes.Buffer
+		cli.Execute(args, strings.NewReader(""), &out, io.Discard)
+		if err != nil || len(res.Contents) != 1 || res.Contents[0].MIMEType != "application/json" || res.Contents[0].Text != out.String() {
+			t.Errorf("%s: %v\nmcp %+v\ncli %s", uri, err, res, out.String())
+		}
+	}
+	if _, err := cs.ReadResource(ctx, &mcp.ReadResourceParams{URI: "diskette://ticket/ABC-0099"}); err == nil {
+		t.Error("a missing ticket was read")
 	}
 }
 
