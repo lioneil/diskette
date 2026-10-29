@@ -2,6 +2,9 @@ module github.com/lioneil/diskette
 
 go 1.26.0
 
+// npm packages can ship Go sources; keep them out of ./... patterns.
+ignore ./web/node_modules
+
 require (
 	github.com/gofrs/flock v0.13.1
 	github.com/rogpeppe/go-internal v1.16.0
