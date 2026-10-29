@@ -11,7 +11,7 @@ go test ./...
 go build -o dist/ ./cmd/diskette
 ```
 
-The web board's code follows the [codrasil Frontend Coding Style Guide](https://github.com/codrasil/coding), enforced by `npm --prefix web run lint`. Run `make hooks` once per clone to lint before every push.
+The web board is linted with `npm --prefix web run lint`. Run `make hooks` once per clone to lint before every push.
 
 ## Why Go
 
