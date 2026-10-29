@@ -2,6 +2,7 @@
 import { computed } from 'vue'
 import IconChevronDown from '@/components/icons/IconChevronDown.vue'
 import DropMenu from '@/components/controls/DropMenu.vue'
+import { useBoardFilters } from '@/composables/useBoardFilters.js'
 
 // One filter menu. options are { value, label, handle?, nobody? }; the selection is a list of values.
 const props = defineProps({
@@ -11,26 +12,14 @@ const props = defineProps({
 })
 const emit = defineEmits(['update:modelValue'])
 
-const items = computed(() =>
-  props.options.map((o) => ({
-    key: o.value,
-    label: o.label,
-    handle: o.handle,
-    nobody: o.nobody,
-    checked: props.modelValue.includes(o.value),
-  })),
-)
+const { nextValues, menuItems } = useBoardFilters()
 
-function toggle(value) {
-  const next = props.modelValue.includes(value)
-    ? props.modelValue.filter((v) => v !== value)
-    : [...props.modelValue, value]
-  emit('update:modelValue', next)
-}
+const items = computed(() => menuItems(props.options, props.modelValue))
+
 </script>
 
 <template>
-  <DropMenu :items="items" @pick="toggle">
+  <DropMenu :items="items" @pick="emit('update:modelValue', nextValues(modelValue, $event))">
     <template #trigger="{ open, toggle: onToggle }">
       <button
         :class="['btn', 'ghost', 'sm', 'dk-fbtn', { on: modelValue.length }]"

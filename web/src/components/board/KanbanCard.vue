@@ -6,13 +6,13 @@ import IconMessageSquare from '@/components/icons/IconMessageSquare.vue'
 import IconTimer from '@/components/icons/IconTimer.vue'
 import Avatar from '@/components/controls/Avatar.vue'
 import TypeGlyph from '@/components/ticket/TypeGlyph.vue'
+import { useFormat } from '@/composables/useFormat.js'
 import { labelClass } from '@/lib/labels.js'
 
 const props = defineProps({ ticket: { type: Object, required: true } })
 
 const route = useRoute()
-
-const count = (n, noun) => `${n} ${noun}${n === 1 ? '' : 's'}`
+const { count } = useFormat()
 
 const selected = computed(() => route.params.code === props.ticket.code)
 </script>

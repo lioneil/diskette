@@ -1,5 +1,5 @@
 <script setup>
-import { computed, nextTick } from 'vue'
+import { computed } from 'vue'
 import Avatar from '@/components/controls/Avatar.vue'
 import IconFreehandBoard from '@/components/icons/IconFreehandBoard.vue'
 import IconFreehandChat from '@/components/icons/IconFreehandChat.vue'
@@ -7,18 +7,16 @@ import IconFreehandReports from '@/components/icons/IconFreehandReports.vue'
 import IconFreehandSprints from '@/components/icons/IconFreehandSprints.vue'
 import IconFreehandWiki from '@/components/icons/IconFreehandWiki.vue'
 import IconUser from '@/components/icons/IconUser.vue'
-import { useBoard } from '@/composables/useBoard.js'
+import { useColumnNavigation } from '@/composables/useColumnNavigation.js'
 import { useMeta } from '@/composables/useMeta.js'
-import { useBoardView } from '@/composables/useBoardView.js'
 import { useSettingsModal } from '@/composables/useSettingsModal.js';
 import { useSidebar } from '@/composables/useSidebar.js';
 import { columnDot, columnTitle } from '@/lib/columns.js'
 
 const { open: openSettings } = useSettingsModal();
 const { closeSheet } = useSidebar();
-const { columns, tickets } = useBoard()
+const { columns, total, countOf, isolated, goTo } = useColumnNavigation()
 const { meta } = useMeta()
-const { isolated, isolateColumn } = useBoardView()
 
 const later = [
   { name: 'Sprints', glyph: IconFreehandSprints, hint: 'Comes with sprint planning' },
@@ -27,19 +25,7 @@ const later = [
   { name: 'Chat', glyph: IconFreehandChat, hint: 'Comes with AI chat' },
 ]
 
-const shown = computed(() => columns.value.filter((c) => !c.hidden))
-const count = (name) => tickets.value.filter((t) => t.column === name).length
-const total = computed(() => shown.value.reduce((n, c) => n + count(c.name), 0))
 const me = computed(() => meta.value?.me)
-
-// Collapses every other lane so the column stands alone, or opens them all again when it already
-// does, and brings the column to the left edge of the board.
-async function goTo(name) {
-  isolateColumn(name)
-  await nextTick()
-  document.getElementById(`col-${name}`)?.scrollIntoView({ inline: 'start', block: 'nearest', behavior: 'smooth' })
-  closeSheet();
-}
 </script>
 
 <template>
@@ -54,7 +40,7 @@ async function goTo(name) {
     <p class="section-label">Columns</p>
     <nav aria-label="Columns">
       <a
-        v-for="c in shown"
+        v-for="c in columns"
         :key="c.name"
         :class="['nav-row', { active: isolated(c.name) }]"
         href="#"
@@ -64,7 +50,7 @@ async function goTo(name) {
       >
         <span class="status-dot" :style="{ '--dot': columnDot(c.name) }" aria-hidden="true"></span>
         {{ columnTitle(c.name) }}
-        <span class="dk-count">{{ count(c.name) }}</span>
+        <span class="dk-count">{{ countOf(c.name) }}</span>
       </a>
     </nav>
     <p class="section-label">Later</p>
