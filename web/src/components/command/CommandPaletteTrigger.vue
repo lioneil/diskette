@@ -10,9 +10,9 @@ const { open } = useCommandPalette();
 </script>
 
 <template>
-  <Button variant="bare" class="dk-command" aria-haspopup="dialog" aria-keyshortcuts="Control+K Meta+K" @click="open()">
+  <Button variant="bare" class="dk-command" aria-haspopup="dialog" aria-keyshortcuts="Control+P Meta+P" @click="open()">
     <span class="lbl"><IconSearch /><span>Search diskette</span></span>
-    <Kbd>{{ isMac ? '⌘ K' : 'Ctrl K' }}</Kbd>
+    <Kbd>{{ isMac ? '⌘ P' : 'Ctrl P' }}</Kbd>
   </Button>
 </template>
 
