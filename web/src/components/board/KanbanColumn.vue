@@ -60,7 +60,7 @@ const title = computed(() => columnTitle(props.column.name));
     flex-basis var(--dur) var(--ease-out),
     border-color var(--dur-fast) var(--ease);
 }
-.dk-board-wrap .kcol-head {
+.dk-board-wrap .kcol:not(.collapsed) .kcol-head {
   padding-right: 8px;
 }
 /* Room above the first card for its focus ring, which the scrolling lane would otherwise clip */

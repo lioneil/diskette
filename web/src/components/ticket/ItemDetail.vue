@@ -252,7 +252,9 @@ useFocusTrap(panel, () => true);
 .dk-drawer .kd-grid :deep(a:hover) {
   text-decoration: underline;
 }
-.dk-drawer .kd-sec h5 em {
+/* Also styles headings in rendered documents inside a section */
+.dk-drawer .kd-sec h5 em,
+.dk-drawer .kd-sec :deep(h5 em) {
   margin-left: 6px;
   margin-right: auto;
 }

@@ -146,9 +146,6 @@ const { selected, select, runAt, onKeydown } = useListNavigation(
 .backdrop.dk-leaving :deep(.dialog) {
   animation: dk-sink 130ms var(--ease) forwards;
 }
-.dk-palette :deep(.dialog-head) {
-  padding: 9px 12px 9px 14px;
-}
 .dk-palette :deep(.dialog-head .field-text input) {
   font-size: var(--fs-base);
 }

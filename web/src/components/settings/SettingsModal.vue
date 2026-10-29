@@ -86,9 +86,6 @@ const me = computed(() => meta.value?.me);
   max-width: 640px;
   max-height: min(860px, calc(100dvh - 40px));
 }
-.dk-settings :deep(.dialog-head) {
-  padding: 14px 16px 14px 22px;
-}
 .dk-settings .dialog-body {
   padding: 4px 22px 24px;
   color: var(--text);
@@ -102,7 +99,6 @@ const me = computed(() => meta.value?.me);
   letter-spacing: 0.03em;
 }
 .dk-set-desc {
-  margin: 4px 0 12px;
   font-size: var(--fs-md);
   color: var(--text-dim);
   line-height: 1.5;
