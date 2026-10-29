@@ -26,9 +26,24 @@ func (s *Service) AddMember(m api.Member) (api.Member, error) {
 	return m, err
 }
 
-// Me is the member this clone acts as: the handle in local.yml, else the member whose email is git's user.email,
-// else the member whose name is git's user.name.
+// As returns a service that acts as handle, which must be on the team, whatever local.yml and git say: it is the
+// reporter of the tickets the copy creates, the author of its comments and me in its queries. The copy shares the
+// index, so close only the service it came from.
+func (s *Service) As(handle string) (*Service, error) {
+	if err := s.checkHandle(handle); err != nil {
+		return nil, err
+	}
+	acting := *s
+	acting.as = handle
+	return &acting, nil
+}
+
+// Me is the member this service acts as: the handle As was given, else the handle in local.yml, else the member whose
+// email is git's user.email, else the member whose name is git's user.name.
 func (s *Service) Me() (api.Me, error) {
+	if s.as != "" {
+		return api.Me{Member: s.member(s.as), Source: "as"}, nil
+	}
 	l, err := s.cfg.ReadLocal()
 	if err != nil {
 		return api.Me{}, err

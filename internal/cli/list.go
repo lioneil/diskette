@@ -11,7 +11,7 @@ func (a *app) listCmd() *cobra.Command {
 	c := &cobra.Command{
 		Use:   "list [QUERY...]",
 		Short: "List tickets",
-		Long:  "Each QUERY term is key=value (status, column, type, priority, assignee, label, sprint) or free text. sprint=current names the active sprint. Repeating a key matches any of its values; different keys must all match.",
+		Long:  "Each QUERY term is key=value (status, column, type, priority, assignee, label, sprint) or free text. sprint=current names the active sprint and assignee=me the handle diskette whoami prints. Repeating a key matches any of its values; different keys must all match.",
 		RunE: func(_ *cobra.Command, argv []string) error {
 			q, err := index.ParseQuery(argv, all)
 			if err != nil {

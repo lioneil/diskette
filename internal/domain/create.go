@@ -18,10 +18,11 @@ import (
 //go:embed templates/*.md
 var templates embed.FS
 
+// NewTicket is a ticket to create. Body, when not blank, replaces the type's template.
 type NewTicket struct {
-	Title, Type, Priority, Assignee, Due, Parent, Sprint string
-	Points                                               *int
-	Labels                                               []string
+	Title, Type, Priority, Assignee, Due, Parent, Sprint, Body string
+	Points                                                     *int
+	Labels                                                     []string
 }
 
 // Create mints the next code and writes the ticket into the first column, with the body from its type's template.
@@ -56,7 +57,11 @@ func (s *Service) Create(in NewTicket) (api.Ticket, error) {
 		if err != nil {
 			return err
 		}
-		d := store.NewDoc("\n" + strings.NewReplacer("{{code}}", code, "{{title}}", in.Title).Replace(body))
+		text := "\n" + strings.NewReplacer("{{code}}", code, "{{title}}", in.Title).Replace(body)
+		if strings.TrimSpace(in.Body) != "" {
+			text = bodyText(in.Body)
+		}
+		d := store.NewDoc(text)
 		now := s.stamp()
 		d.Set("title", in.Title)
 		d.Set("type", in.Type)

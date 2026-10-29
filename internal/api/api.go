@@ -47,7 +47,8 @@ type Member struct {
 	Kind   string `json:"kind,omitempty"`
 }
 
-// Me is the member this clone acts as. Source is "set" when local.yml names it and "git" when git's email matched.
+// Me is the member this clone acts as. Source is "set" when local.yml names it, "git" when git's email or name
+// matched, and "as" when the process was given the handle to act as, as diskette mcp --as is.
 type Me struct {
 	Member
 	Source string `json:"source"`
