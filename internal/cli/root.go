@@ -55,11 +55,31 @@ func Execute(args []string, stdin io.Reader, stdout, stderr io.Writer) int {
 	return a.exit
 }
 
-// report prints err (as the error shape with --json) and returns its exit code.
+const errorBadge = "\x1b[97;41;1m"
+
+// sentence starts s with a capital and ends it with a full stop, for a badged line.
+func sentence(s string) string {
+	if s == "" {
+		return s
+	}
+	s = strings.ToUpper(s[:1]) + s[1:]
+	if !strings.ContainsAny(s[len(s)-1:], ".?!") {
+		s += "."
+	}
+	return s
+}
+
+// report prints err (as the error shape with --json, badged on a terminal) and returns its exit code.
 func (a *app) report(err error) int {
 	f := fail.As(err)
 	if a.json {
 		_ = a.encode(api.ErrorEnvelope{Error: api.Error{Code: string(f.Kind), Message: f.Message, Hint: f.Hint}})
+	} else if color, _ := terminal(a.stderr); color {
+		fmt.Fprintf(a.stderr, "\n  %s ERROR %s %s\n", errorBadge, reset, sentence(f.Message))
+		if f.Hint != "" {
+			fmt.Fprintf(a.stderr, "\n  %s%s%s\n", dim, strings.ToUpper(f.Hint[:1])+f.Hint[1:], reset)
+		}
+		fmt.Fprintln(a.stderr)
 	} else {
 		fmt.Fprintln(a.stderr, "error: "+f.Message)
 		if f.Hint != "" {

@@ -90,6 +90,8 @@ func (a *app) serveCmd() *cobra.Command {
 					if bound.IP.IsUnspecified() {
 						shown = net.JoinHostPort(lanAddress(), strconv.Itoa(bound.Port))
 					}
+				} else {
+					shown = net.JoinHostPort("localhost", strconv.Itoa(bound.Port))
 				}
 				ctx, stop := serveContext()
 				watched := make(chan struct{})
@@ -109,7 +111,11 @@ func (a *app) serveCmd() *cobra.Command {
 				announce(a.stdout, a.stderr, s.Config().Project.Name, "http://"+shown, open)
 				if browse {
 					if err := openBrowser("http://" + shown); err != nil {
-						fmt.Fprintln(a.stderr, "warning: could not open a browser: "+err.Error())
+						if color, _ := terminal(a.stderr); color {
+							fmt.Fprintf(a.stderr, "  %s WARN %s %s\n\n", warnBadge, reset, sentence("could not open a browser: "+err.Error()))
+						} else {
+							fmt.Fprintln(a.stderr, "warning: could not open a browser: "+err.Error())
+						}
 					}
 				}
 				select {

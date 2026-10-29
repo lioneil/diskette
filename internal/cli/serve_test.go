@@ -39,7 +39,7 @@ func TestServeAnswersUntilInterrupted(t *testing.T) {
 	done := make(chan int, 1)
 	go func() { done <- Execute([]string{"serve", "--port", "0"}, strings.NewReader(""), in, io.Discard) }()
 	line, err := bufio.NewReader(out).ReadString('\n')
-	if err != nil || !strings.HasPrefix(line, "serving Shop at http://127.0.0.1:") {
+	if err != nil || !strings.HasPrefix(line, "serving Shop at http://localhost:") {
 		t.Fatalf("printed %q %v", line, err)
 	}
 	_, url, _ := strings.Cut(strings.TrimSpace(line), " at ")
@@ -113,7 +113,7 @@ func TestServeHostLoopbackPrintsNoWarning(t *testing.T) {
 		t.Fatal("init failed")
 	}
 	line, stderr := serveHost(t, "127.0.0.1", "serve", "--host", "127.0.0.1", "--port", "0")
-	if !strings.HasPrefix(line, "serving Shop at http://127.0.0.1:") || stderr.Len() != 0 {
+	if !strings.HasPrefix(line, "serving Shop at http://localhost:") || stderr.Len() != 0 {
 		t.Errorf("printed %q, stderr %q", line, stderr)
 	}
 }
