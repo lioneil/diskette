@@ -22,6 +22,7 @@ Every new feature ticket carries a `### Feature checklist` section, after Accept
 
 - **Settings entry**: what the user can configure, where it appears in the Settings modal, its default, and where it is stored (browser storage, `.diskette/config.yml`, `.diskette/local.yml`).
 - **Keyboard shortcut**: the key that runs it, checked against the browser's reserved keys and the board's existing shortcuts, and its row in the Keyboard shortcuts modal.
+- **Context menu entry**: which context menu it adds to (a card's, the drawer's, a lane's), the item's label, icon and position in that menu, and its keyboard path (the Menu key or Shift+F10 opens the menu where a mouse would right-click).
 - **Keyboard navigation**: how every control is reached and operated without a mouse: Tab order, arrow keys (a dropdown changes its value with the arrows without opening, like a native select), Enter, Space, Escape, and where focus goes after each action.
 - **Accessibility**: accessible names and roles, focus visibility, live announcements, color contrast in both themes, and reduced motion.
 - **Components and styling**: which existing components and Gesso classes it reuses, which new ones it needs and why, and the mockup the user approves before the UI is built.
