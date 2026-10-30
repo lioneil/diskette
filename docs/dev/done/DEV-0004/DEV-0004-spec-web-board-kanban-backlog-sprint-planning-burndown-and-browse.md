@@ -5,7 +5,7 @@
 
 ## Problem
 
-The [DEV-0001 spec](../../in-progress/DEV-0001/DEV-0001-spec-diskette.md) promises a web board next to the CLI, and Diskette has none: tickets can be read only in a terminal or an editor. agent-kit's docs viewer (`tools/docs/` in agent-kit) already has a Vue 3 kanban board, a ticket drawer, Markdown rendering, a command palette and live updates, but it reads the old `tracker` layout through a Python server and has its own look. The board is too large for one change, so it is split into three tickets: this one serves a read-only board; [DEV-0016](../../review/DEV-0016/DEV-0016-ticket-web-board-editing-drag-and-drop-moves-ticket-and-comment.md) adds editing; [DEV-0017](../../backlog/DEV-0017/DEV-0017-ticket-web-board-planning-backlog-sprint-planning-burndown-velocity.md) adds sprints, charts and settings.
+The [DEV-0001 spec](../../in-progress/DEV-0001/DEV-0001-spec-diskette.md) promises a web board next to the CLI, and Diskette has none: tickets can be read only in a terminal or an editor. agent-kit's docs viewer (`tools/docs/` in agent-kit) already has a Vue 3 kanban board, a ticket drawer, Markdown rendering, a command palette and live updates, but it reads the old `tracker` layout through a Python server and has its own look. The board is too large for one change, so it is split into three tickets: this one serves a read-only board; [DEV-0016](../DEV-0016/DEV-0016-ticket-web-board-editing-drag-and-drop-moves-ticket-and-comment.md) adds editing; [DEV-0017](../../backlog/DEV-0017/DEV-0017-ticket-web-board-planning-backlog-sprint-planning-burndown-velocity.md) adds sprints, charts and settings.
 
 ## Goal
 

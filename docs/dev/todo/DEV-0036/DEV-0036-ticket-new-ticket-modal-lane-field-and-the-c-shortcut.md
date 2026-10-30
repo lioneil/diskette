@@ -10,7 +10,7 @@ created: 2026-10-30T15:41:21+08:00
 updated: 2026-10-30T15:41:41+08:00
 ---
 
-Give the New ticket modal a Lane field and open it from anywhere on the board with `c`, building on the modal from [DEV-0016](../../review/DEV-0016/DEV-0016-ticket-web-board-editing-drag-and-drop-moves-ticket-and-comment.md).
+Give the New ticket modal a Lane field and open it from anywhere on the board with `c`, building on the modal from [DEV-0016](../../done/DEV-0016/DEV-0016-ticket-web-board-editing-drag-and-drop-moves-ticket-and-comment.md).
 
 ### Need / Pain / Gain
 
