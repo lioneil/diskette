@@ -64,7 +64,9 @@ const { text, failure, loading, fileName, kind, icon, fileUrl, copyPath, onToggl
 .dk-docs .accordion summary {
   justify-content: flex-start;
   gap: 9px;
-  padding: 11px 0;
+  padding: 11px 10px;
+  margin: 0 -10px;
+  border-radius: var(--radius-sm);
   text-transform: none;
   letter-spacing: 0;
   font-size: var(--fs-md);
