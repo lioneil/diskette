@@ -1,4 +1,6 @@
-import { json } from '@/api/client.js';
+import { json, send } from '@/api/client.js';
+
+const ticketUrl = (code, rest = '') => `/api/v1/tickets/${encodeURIComponent(code)}${rest}`;
 
 export function listTickets(q, all) {
   const params = new URLSearchParams();
@@ -8,4 +10,25 @@ export function listTickets(q, all) {
   return json(`/api/v1/tickets${qs ? `?${qs}` : ''}`);
 }
 
-export const getTicket = (code) => json(`/api/v1/tickets/${encodeURIComponent(code)}`);
+export const getTicket = (code) => json(ticketUrl(code));
+
+// fields holds title and any of type, priority, assignee, points, sprint, column and body.
+export const createTicket = (fields) => send('POST', '/api/v1/tickets', fields);
+
+// fields holds only the fields to change. expectedHash is the hash the change started from.
+export const editTicket = (code, fields, expectedHash) =>
+  send('PATCH', ticketUrl(code), { ...fields, expected_hash: expectedHash });
+
+// position is the 0-based place in the column's lane, or null to leave the order alone.
+export const moveTicket = (code, column, position) =>
+  send('POST', ticketUrl(code, '/move'), position == null ? { column } : { column, position });
+
+export const linkTicket = (code, kind, target) => send('POST', ticketUrl(code, '/links'), { kind, target });
+
+export const unlinkTicket = (code, kind, target) => send('DELETE', ticketUrl(code, '/links'), { kind, target });
+
+export const addDocument = (code, kind) => send('POST', ticketUrl(code, '/docs'), { kind });
+
+export const archiveTicket = (code) => send('DELETE', ticketUrl(code));
+
+export const deleteTicket = (code) => send('DELETE', ticketUrl(code, '?hard=1'));

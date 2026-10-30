@@ -1,0 +1,254 @@
+import {
+  addDocument,
+  archiveTicket,
+  createTicket,
+  deleteTicket,
+  editTicket,
+  getTicket,
+  linkTicket,
+  moveTicket,
+  unlinkTicket,
+} from '@/api/tickets.js';
+import { useBoard } from '@/composables/useBoard.js';
+import { useDropPosition } from '@/composables/useDropPosition.js';
+import { useToast } from '@/composables/useToast.js';
+
+// Every change the board makes to a ticket. A field change shows on the card, and on the open ticket when there is
+// one, as soon as it is chosen; when the server refuses it, the old value is shown again and a toast gives the
+// reason.
+
+// The fields a card holds, which a saved ticket replaces. A field the answer leaves out is one the change cleared.
+const CARD_KEYS = [
+  'code',
+  'column',
+  'title',
+  'type',
+  'priority',
+  'assignee',
+  'reporter',
+  'labels',
+  'points',
+  'due',
+  'parent',
+  'sprint',
+  'order',
+  'created',
+  'updated',
+  'resolved',
+  'path',
+  'hash',
+];
+
+// The kind the other ticket's file holds for a link the drawer shows as an inverse.
+const HELD = { 'blocked-by': 'blocks', 'duplicated-by': 'duplicates' };
+
+const { tickets } = useBoard();
+const { placeCard } = useDropPosition();
+const { toast } = useToast();
+
+// The hashes this board's own writes produced, so their echo on the event stream is not taken for a change on disk,
+// and the write still waiting on each code.
+const own = new Set();
+const pending = new Map();
+
+// Runs request for code and keeps the hash of the ticket it returns as this board's own.
+async function run(code, request) {
+  const sent = request();
+  pending.set(code, sent);
+  try {
+    const saved = await sent;
+    if (saved?.hash) own.add(saved.hash);
+    return saved;
+  } finally {
+    if (pending.get(code) === sent) pending.delete(code);
+  }
+}
+
+const pick = (from, keys) => Object.fromEntries(keys.map((k) => [k, from[k]]));
+const withoutBody = (fields) => Object.fromEntries(Object.entries(fields).filter(([k]) => k !== 'body'));
+
+// Copies fields onto the card code and returns what they were, or null when the board has no such card.
+function patchCard(code, fields) {
+  const i = tickets.value.findIndex((t) => t.code === code);
+  if (i < 0) return null;
+  const before = pick(tickets.value[i], Object.keys(fields));
+  tickets.value = tickets.value.with(i, { ...tickets.value[i], ...fields });
+  return before;
+}
+
+// Whether the event for code carrying hash is the echo of this board's own write, once the write on code settles.
+async function isOwn(code, hash) {
+  await pending.get(code)?.catch(() => {});
+  return own.has(hash);
+}
+
+const fail = (e) => toast(e.message, 'warning');
+
+// open is the ref of the ticket the drawer shows, or null where no ticket is open.
+export function useTicketWrites(open = null) {
+  const isOpen = (code) => open?.value?.code === code;
+
+  // Copies fields onto the open ticket when it is code, and returns what they were.
+  function patchOpen(code, fields) {
+    if (!isOpen(code)) return null;
+    const before = pick(open.value, Object.keys(fields));
+    open.value = { ...open.value, ...fields };
+    return before;
+  }
+
+  // Puts a saved ticket on its card and on the open ticket, which keeps its links, documents and comments.
+  function settle(saved) {
+    patchCard(saved.code, pick(saved, CARD_KEYS));
+    if (isOpen(saved.code)) open.value = { ...open.value, ...pick(saved, CARD_KEYS), body: saved.body };
+  }
+
+  // Fetches the open ticket again after a change to its links or documents, which a saved ticket does not hold.
+  async function reload(code) {
+    if (isOpen(code)) open.value = await getTicket(code);
+  }
+
+  // Changes fields of the ticket code with the hash held for it now. On a 409 it fetches the ticket and tries once
+  // more with the new hash, so another writer's change to some other field never stops the user.
+  async function setFields(code, fields, said) {
+    const hash = isOpen(code) ? open.value.hash : tickets.value.find((t) => t.code === code)?.hash;
+    const card = patchCard(code, fields);
+    const shown = patchOpen(code, fields);
+    try {
+      let saved;
+      try {
+        saved = await run(code, () => editTicket(code, fields, hash));
+      } catch (e) {
+        if (e.status !== 409) throw e;
+        const fresh = await getTicket(code);
+        saved = await run(code, () => editTicket(code, fields, fresh.hash));
+      }
+      settle(saved);
+      toast(said);
+      return saved;
+    } catch (e) {
+      if (card) patchCard(code, card);
+      if (shown) patchOpen(code, shown);
+      fail(e);
+      return null;
+    }
+  }
+
+  // Saves an edit of the title or the body that started from hash. A 409 is handed back for the user to choose what
+  // happens next, so it is neither retried nor shown as a toast. Returns { saved }, { conflict } or { error }.
+  async function saveEdit(code, fields, hash, said) {
+    const card = patchCard(code, withoutBody(fields));
+    const shown = patchOpen(code, fields);
+    try {
+      const saved = await run(code, () => editTicket(code, fields, hash));
+      settle(saved);
+      toast(said);
+      return { saved };
+    } catch (e) {
+      if (card) patchCard(code, card);
+      if (shown) patchOpen(code, shown);
+      if (e.status === 409) return { conflict: e };
+      fail(e);
+      return { error: e };
+    }
+  }
+
+  // Moves the card code to position in column's lane, or with a null position to the bottom of it. The card moves
+  // at once and goes back when the server refuses.
+  async function move(code, column, position) {
+    const card = tickets.value.find((t) => t.code === code);
+    if (!card) return null;
+    const from = { column: card.column, position: tickets.value.filter((t) => t.column === card.column).indexOf(card) };
+    tickets.value = placeCard(tickets.value, code, column, position ?? Infinity);
+    const shown = patchOpen(code, { column });
+    try {
+      const saved = await run(code, () => moveTicket(code, column, position));
+      settle(saved);
+      toast(column === from.column ? `Moved ${code} within ${column}` : `Moved ${code} to ${column}`);
+      return saved;
+    } catch (e) {
+      tickets.value = placeCard(tickets.value, code, from.column, from.position);
+      if (shown) patchOpen(code, shown);
+      fail(e);
+      return null;
+    }
+  }
+
+  // Creates a ticket from fields and puts its card at the bottom of its lane.
+  async function create(fields) {
+    try {
+      const saved = await run('', () => createTicket(fields));
+      tickets.value = [...tickets.value, pick(saved, CARD_KEYS)];
+      toast(`Created ${saved.code}`);
+      return saved;
+    } catch (e) {
+      fail(e);
+      return null;
+    }
+  }
+
+  async function link(code, kind, target) {
+    try {
+      await run(code, () => linkTicket(code, kind, target));
+      await reload(code);
+      toast(`Linked ${code} to ${target}`);
+      return true;
+    } catch (e) {
+      fail(e);
+      return false;
+    }
+  }
+
+  // Removes a link the drawer of code shows. A link the other ticket holds, shown here as blocked-by or
+  // duplicated-by, is removed from that ticket's file.
+  async function unlink(code, shownLink) {
+    const held = HELD[shownLink.kind];
+    const [from, kind, target] = held ? [shownLink.code, held, code] : [code, shownLink.kind, shownLink.code];
+    try {
+      await run(from, () => unlinkTicket(from, kind, target));
+      await reload(code);
+      toast(`Unlinked ${code} and ${shownLink.code}`);
+      return true;
+    } catch (e) {
+      fail(e);
+      return false;
+    }
+  }
+
+  async function addDoc(code, kind) {
+    try {
+      const doc = await run(code, () => addDocument(code, kind));
+      await reload(code);
+      toast(`Added a ${kind} to ${code}`);
+      return doc;
+    } catch (e) {
+      fail(e);
+      return null;
+    }
+  }
+
+  async function archive(code) {
+    try {
+      await run(code, () => archiveTicket(code));
+      tickets.value = tickets.value.filter((t) => t.code !== code);
+      toast(`Archived ${code}`);
+      return true;
+    } catch (e) {
+      fail(e);
+      return false;
+    }
+  }
+
+  async function remove(code) {
+    try {
+      await run(code, () => deleteTicket(code));
+      tickets.value = tickets.value.filter((t) => t.code !== code);
+      toast(`Deleted ${code}`);
+      return true;
+    } catch (e) {
+      fail(e);
+      return false;
+    }
+  }
+
+  return { setFields, saveEdit, move, create, link, unlink, addDoc, archive, remove, isOwn };
+}

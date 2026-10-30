@@ -14,9 +14,10 @@ function dispatch(event, openCode) {
 // One event stream for the whole app, shared by every caller. connected is false while it is down.
 const connected = ref(true);
 // Counters the views watch: refreshed rises when the open ticket should be fetched again, pulse
-// when any change arrived.
+// when any change arrived. lastEvent is the latest event, which an open edit compares with the hash it began from.
 const refreshed = ref(0);
 const pulse = ref(0);
+const lastEvent = ref(null);
 
 const AWAY = 30000;
 
@@ -36,6 +37,7 @@ function reloadAll() {
 
 function onEvent(event) {
   const act = dispatch(event, openCode());
+  lastEvent.value = event;
   pulse.value++;
   if (act.reloadBoard) reloadBoard();
   if (act.refetchTicket) refreshed.value++;
@@ -88,5 +90,5 @@ function retry() {
 }
 
 export function useLiveUpdates() {
-  return { start, retry, connected, refreshed, pulse };
+  return { start, retry, connected, refreshed, pulse, lastEvent };
 }
