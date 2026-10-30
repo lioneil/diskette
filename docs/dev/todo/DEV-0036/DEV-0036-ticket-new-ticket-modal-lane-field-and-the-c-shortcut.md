@@ -38,6 +38,10 @@ As someone working on the board, I want to press `c` and type a new ticket into 
 
 N/A: the modal has no preference to keep.
 
+#### Context menu entry
+
+N/A: the board has no card context menu yet; when DEV-0037 adds one, New ticket belongs in a lane's menu, which that ticket leaves out of scope.
+
 #### Keyboard shortcut
 
 `c` opens the modal. Ctrl/Cmd+N was the first choice, but Chrome and Edge keep it for a new window and never pass it to the page. `c` is free on the board (the shortcuts in use are `?`, `[`, `/`, Ctrl/Cmd+P, Ctrl/Cmd+Shift+P, Ctrl/Cmd+, and Alt with the arrows), is ignored while a text field has focus or a dialog is open, and gets a `New ticket` row in the Keyboard shortcuts modal.
