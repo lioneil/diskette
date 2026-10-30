@@ -20,6 +20,8 @@ export async function request(url, init) {
   } catch {
     const err = new Error('Cannot reach the server.');
     err.hint = 'Run diskette serve in the project folder.';
+    // The offline banner already says so, so views that show load errors can leave this one out.
+    err.offline = true;
     throw err;
   }
   if (!res.ok) throw await fail(res);

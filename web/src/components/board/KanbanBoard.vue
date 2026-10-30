@@ -25,7 +25,7 @@ const { onMoveKey } = useCardMoves();
 <template>
   <BoardToolbar />
   <FadeTransition>
-    <div v-if="error" class="callout error dk-banner" role="alert">
+    <div v-if="error && !error.offline" class="callout error dk-banner" role="alert">
       <span class="callout-title">{{ error.message }}</span>
       <span v-if="error.hint" class="callout-body">{{ error.hint }}</span>
       <span class="callout-actions"><Button variant="outline" size="xs" @click="load">Retry</Button></span>
