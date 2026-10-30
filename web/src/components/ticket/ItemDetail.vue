@@ -111,7 +111,7 @@ useFocusTrap(panel, () => !isAnyOpen.value);
 
     <OutlineRail v-if="shown && !offline" :scroller="bodyEl" />
     <div ref="bodyEl" class="drawer-body" :class="{ 'dk-body-offline': offline }">
-      <TicketOffline v-if="offline" :code="code" />
+      <TicketOffline v-if="offline" />
       <div v-else-if="notFound" class="empty">
         <div class="glyph"><IconSearch /></div>
         <p class="t">No ticket {{ code }}</p>

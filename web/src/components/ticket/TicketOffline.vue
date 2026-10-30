@@ -2,13 +2,12 @@
 import IllustrationPlug from '@/components/illustrations/IllustrationPlug.vue';
 
 // What the ticket panel shows in place of the ticket while the live connection is down.
-defineProps({ code: { type: String, required: true } });
 </script>
 
 <template>
   <div class="dk-offline" role="status">
     <IllustrationPlug class="dk-offline-icon" />
-    <p class="dk-offline-title">Can't open {{ code }}</p>
+    <p class="dk-offline-title">Cannot open ticket</p>
     <p class="dk-offline-text">The Diskette server is offline. This ticket opens again once it's back.</p>
   </div>
 </template>
@@ -41,6 +40,8 @@ defineProps({ code: { type: String, required: true } });
   font-family: var(--font-serif);
   font-size: 20px;
   line-height: 1.25;
+  font-style: italic;
+  font-weight: 700;
   color: var(--heading);
 }
 .dk-offline-text {
