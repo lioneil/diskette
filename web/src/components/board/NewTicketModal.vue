@@ -72,7 +72,7 @@ const rows = [
                         :style="{ '--dot': columnDot(column) }"
                         aria-hidden="true"
                       ></span>
-                      {{ chosen(s.field) }}
+                      <span class="dk-select-text">{{ chosen(s.field) }}</span>
                     </Button>
                   </template>
                 </DropMenu>
@@ -108,8 +108,17 @@ const rows = [
   gap: 12px;
 }
 .dk-form .select {
+  display: flex;
+  align-items: center;
+  gap: 8px;
   padding-right: 28px;
   text-align: left;
+}
+.dk-select-text {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 @media (max-width: 760px) {
   .dk-form-row {
