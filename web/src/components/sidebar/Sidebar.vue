@@ -2,11 +2,11 @@
 import { computed } from 'vue';
 import Avatar from '@/components/controls/Avatar.vue';
 import Button from '@/components/controls/Button.vue';
-import IconFreehandBoard from '@/components/icons/IconFreehandBoard.vue';
-import IconFreehandChat from '@/components/icons/IconFreehandChat.vue';
-import IconFreehandReports from '@/components/icons/IconFreehandReports.vue';
-import IconFreehandSprints from '@/components/icons/IconFreehandSprints.vue';
-import IconFreehandWiki from '@/components/icons/IconFreehandWiki.vue';
+import IllustrationBoard from '@/components/illustrations/IllustrationBoard.vue';
+import IllustrationChat from '@/components/illustrations/IllustrationChat.vue';
+import IllustrationReports from '@/components/illustrations/IllustrationReports.vue';
+import IllustrationSprints from '@/components/illustrations/IllustrationSprints.vue';
+import IllustrationWiki from '@/components/illustrations/IllustrationWiki.vue';
 import { useBoard } from '@/composables/useBoard.js';
 import { useColumnNavigation } from '@/composables/useColumnNavigation.js';
 import { useMeta } from '@/composables/useMeta.js';
@@ -20,10 +20,10 @@ const { columns, total, countOf, isolated, goTo } = useColumnNavigation();
 const { meta } = useMeta();
 
 const later = [
-  { name: 'Sprints', glyph: IconFreehandSprints, hint: 'Comes with sprint planning' },
-  { name: 'Reports', glyph: IconFreehandReports, hint: 'Comes with sprint planning' },
-  { name: 'Wiki', glyph: IconFreehandWiki, hint: 'Comes with the wiki' },
-  { name: 'Chat', glyph: IconFreehandChat, hint: 'Comes with AI chat' },
+  { name: 'Sprints', glyph: IllustrationSprints, hint: 'Comes with sprint planning' },
+  { name: 'Reports', glyph: IllustrationReports, hint: 'Comes with sprint planning' },
+  { name: 'Wiki', glyph: IllustrationWiki, hint: 'Comes with the wiki' },
+  { name: 'Chat', glyph: IllustrationChat, hint: 'Comes with AI chat' },
 ];
 
 const me = computed(() => meta.value?.me);
@@ -34,7 +34,7 @@ const me = computed(() => meta.value?.me);
     <div class="grabber" aria-hidden="true"></div>
     <nav aria-label="Views">
       <router-link class="nav-row" to="/board" aria-current="page" @click="closeSheet()">
-        <IconFreehandBoard /> Board
+        <IllustrationBoard /> Board
         <span class="dk-count">{{ total }}</span>
       </router-link>
     </nav>

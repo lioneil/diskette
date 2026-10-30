@@ -1,5 +1,5 @@
 <script setup>
-import IconFreehandPlug from '@/components/icons/IconFreehandPlug.vue';
+import IllustrationPlug from '@/components/illustrations/IllustrationPlug.vue';
 
 // What the ticket panel shows in place of the ticket while the live connection is down.
 defineProps({ code: { type: String, required: true } });
@@ -7,7 +7,7 @@ defineProps({ code: { type: String, required: true } });
 
 <template>
   <div class="dk-offline" role="status">
-    <IconFreehandPlug class="dk-offline-icon" />
+    <IllustrationPlug class="dk-offline-icon" />
     <p class="dk-offline-title">Can't open {{ code }}</p>
     <p class="dk-offline-text">The Diskette server is offline. This ticket opens again once it's back.</p>
   </div>
