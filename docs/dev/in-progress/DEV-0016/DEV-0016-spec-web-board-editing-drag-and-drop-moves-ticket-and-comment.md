@@ -39,7 +39,7 @@ Errors use the CLI's envelope and the status of their `fail` kind. A hash confli
 
 ### The write guard
 
-The board has no login, and every write from the browser is made as the serving clone's identity. A write (any method other than `GET` and `HEAD` under `/api/v1/`) is allowed when the request comes from a loopback address. A request from another address is allowed only when `serve` runs with `--http`, or with `--host` and the new `--allow-writes` flag; otherwise it returns 403 with the hint `restart diskette serve with --allow-writes`. `--allow-writes` without `--host` or `--http` is accepted and changes nothing, since loopback can always write. When other devices can write, the startup warning gains the line `devices on your network can edit tickets as <handle>`.
+The board has no login, and every write from the browser is made as the serving clone's identity. A write (any method other than `GET` and `HEAD` under `/api/v1/`) is allowed when the request comes from the machine serving the board: from a loopback address, or from the address the server accepted the connection on, which no other device can send from. A request from another address is allowed only when `serve` runs with `--http`, or with `--host` and the new `--allow-writes` flag; otherwise it returns 403 with the hint `restart diskette serve with --allow-writes`. `--allow-writes` without `--host` or `--http` is accepted and changes nothing, since loopback can always write. When other devices can write, the startup warning gains the line `devices on your network can edit tickets as <handle>`.
 
 `Meta` gains `can_write`, computed for the requesting address, and the SPA renders no editing control when it is false. The existing Host and Origin checks run before the guard, unchanged.
 
