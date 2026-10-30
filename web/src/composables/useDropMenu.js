@@ -84,5 +84,5 @@ export function useDropMenu(props, onPick, panel) {
 
   onBeforeUnmount(unlisten);
 
-  return { open, pos, show, toggle, pick, keydown };
+  return { open, pos, show, hide: () => close(false), toggle, pick, keydown };
 }

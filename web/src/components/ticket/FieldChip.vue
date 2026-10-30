@@ -5,7 +5,7 @@ import DropMenu from '@/components/controls/DropMenu.vue';
 
 // One of a ticket's fields as a compact chip: the slot holds its glyph and value, and label, such as
 // "Priority: High", is its accessible name and tooltip. With items it opens that menu; without, it emits open for
-// the popover it hangs from, and expanded says the popover is shown. readOnly makes it plain text, and to makes it
+// the popover it opens, and expanded says the popover is shown. readOnly makes it plain text, and to makes it
 // a link instead.
 const props = defineProps({
   field: { type: String, required: true },
@@ -29,8 +29,9 @@ const opens = computed(() => `Open ${name.value.toLowerCase()} `);
     ><slot
   /></router-link>
   <span v-else-if="readOnly" v-bind="$attrs" class="dk-prop dk-static" :title="label" :data-f="field"
-    ><span class="sr-only">{{ name }}: </span><slot
-  /></span>
+    ><span class="sr-only">{{ label }}</span
+    ><span class="dk-shown" aria-hidden="true"><slot /></span
+  ></span>
   <DropMenu v-else-if="items" :items="items" :role="role" :keep-open="false" @pick="emit('pick', $event)">
     <template #trigger="{ open, toggle }">
       <Button
@@ -96,6 +97,9 @@ a.dk-prop:hover,
 }
 .dk-prop.dk-static {
   cursor: default;
+}
+.dk-shown {
+  display: contents;
 }
 .dk-prop:not(:has(.dk-slot)) {
   padding-left: 8px;

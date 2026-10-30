@@ -51,7 +51,10 @@ const {
   closePop,
   popKey,
   savePoints,
-  commitDue,
+  keyDue,
+  pointerDue,
+  changeDue,
+  saveDue,
   clearDue,
   addLabel,
   removeLabel,
@@ -172,6 +175,7 @@ const {
           class="popover dk-pop"
           role="dialog"
           :aria-label="popName"
+          tabindex="-1"
           :style="{ top: popPos.top + 'px', left: popPos.left + 'px', maxHeight: popPos.maxHeight + 'px' }"
           @keydown="popKey"
         >
@@ -202,13 +206,15 @@ const {
               label="Due date"
               type="date"
               autofocus="select"
-              @change="commitDue"
-              @commit="closePop(true)"
+              @keydown="keyDue"
+              @pointerdown="pointerDue"
+              @change="changeDue"
+              @commit="saveDue"
               @cancel="closePop(true)"
             />
             <div class="dk-pop-act">
               <Button :disabled="!ticket.due" @click="clearDue">Clear date</Button>
-              <Button variant="primary" @click="closePop(true)">Done</Button>
+              <Button variant="primary" @click="saveDue">Done</Button>
             </div>
           </template>
 
@@ -339,6 +345,9 @@ const {
   display: flex;
   flex-direction: column;
   gap: 8px;
+}
+.dk-pop:focus {
+  outline: none;
 }
 .dk-pop.dk-entering {
   animation: dk-pop-in var(--dur-instant) var(--ease-out);

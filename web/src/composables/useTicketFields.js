@@ -1,5 +1,4 @@
-import { computed, markRaw, nextTick, onBeforeUnmount, ref, watch } from 'vue';
-import IconExternalLink from '@/components/icons/IconExternalLink.vue';
+import { computed, nextTick, onBeforeUnmount, ref, watch } from 'vue';
 import { useBoard } from '@/composables/useBoard.js';
 import { useFormat } from '@/composables/useFormat.js';
 import { useMeta } from '@/composables/useMeta.js';
@@ -13,6 +12,8 @@ const DAY = /^\d{4}-\d{2}-\d{2}$/;
 // The fields shown only once set, in the order their chips appear, and their names in the Add menu.
 const OPTIONAL = ['points', 'sprint', 'due', 'parent', 'labels'];
 const ADD_LABEL = { points: 'Points', sprint: 'Sprint', due: 'Due date', parent: 'Parent', labels: 'Labels' };
+// The icon name of each Add row; the view resolves a name to its component.
+const ADD_ICON = { points: 'hash', sprint: 'timer', due: 'calendar', parent: 'corner-down-right', labels: 'tag' };
 const POP_NAME = { points: 'Edit points', due: 'Edit due date', labels: 'Edit labels' };
 // The key of the Parent menu's first item, which opens the parent instead of choosing it.
 const OPEN = '#open';
@@ -70,9 +71,7 @@ export function useTicketFields(ticket, writes, els) {
   const menus = computed(() => {
     const t = ticket();
     const openSprints = sprints.value.filter((s) => s.state === 'planned' || s.state === 'active');
-    const opener = t.parent
-      ? [{ key: OPEN, label: `Open ${t.parent}`, icon: markRaw(IconExternalLink), role: 'menuitem' }]
-      : [];
+    const opener = t.parent ? [{ key: OPEN, label: `Open ${t.parent}`, icon: 'external-link', role: 'menuitem' }] : [];
     return {
       type: mark(
         TYPES.map((key) => ({ key, label: cap(key) })),
@@ -111,7 +110,11 @@ export function useTicketFields(ticket, writes, els) {
           t.parent || '',
         ),
       ],
-      add: OPTIONAL.filter((f) => !isSet(t, f) && offered(t, f)).map((f) => ({ key: f, label: ADD_LABEL[f] })),
+      add: OPTIONAL.filter((f) => !isSet(t, f) && offered(t, f)).map((f) => ({
+        key: f,
+        label: ADD_LABEL[f],
+        icon: ADD_ICON[f],
+      })),
     };
   });
 
@@ -203,6 +206,7 @@ export function useTicketFields(ticket, writes, els) {
     const opener = pop.value?.opener;
     const chip = pop.value && chipOf(pop.value.field);
     if (els.pop.value?.contains(e.target) || opener?.contains(e.target) || chip?.contains(e.target)) return;
+    if (pop.value.field === 'due') sendDue();
     closePop(false);
   }
 
@@ -229,6 +233,7 @@ export function useTicketFields(ticket, writes, els) {
   }
 
   function showPop(field, opener) {
+    if (pop.value?.field === 'due') sendDue();
     if (pop.value) closePop(false);
     resetDraft();
     draft.value.label = '';
@@ -240,8 +245,9 @@ export function useTicketFields(ticket, writes, els) {
 
   // A chip's click opens its popover, or closes it when it is open.
   function togglePop(field) {
-    if (pop.value?.field === field) closePop(true);
-    else showPop(field, chipOf(field));
+    if (pop.value?.field !== field) showPop(field, chipOf(field));
+    else if (field === 'due') saveDue();
+    else closePop(true);
   }
 
   // Closing puts back any text not sent. refocus moves the focus to the field's chip, or to Add.
@@ -270,7 +276,10 @@ export function useTicketFields(ticket, writes, els) {
   watch(chips, () => nextTick(place));
   watch(
     () => ticket().code,
-    () => closePop(false),
+    () => {
+      closePop(false);
+      els.late.value?.hide();
+    },
   );
 
   function popKey(e) {
@@ -312,14 +321,32 @@ export function useTicketFields(ticket, writes, els) {
     closePop(true);
   }
 
-  // A date is sent once the browser holds a whole one. A half-typed date reads as empty with badInput set, and is
-  // never sent as a clear: Clear date is the one way to remove it.
-  function commitDue(e) {
+  // A typed date stays a draft: the browser reports a change on every keystroke once the text parses, which would
+  // send 0002-11-02 and 0020-11-02 on the way to 2026-11-02. The date is sent once, on Enter, on Done, or when the
+  // popover closes other than by Escape. A change that follows no typing, the calendar picker's choice, is sent at
+  // once. A half-typed date reads as empty with badInput set, and a year below 1000 is a step on the way; neither
+  // is sent, and Clear date is the one way to remove a date.
+  let typing = false;
+  function keyDue(e) {
+    if (e.altKey) typing = false;
+    else if (!['Tab', 'Enter', 'Escape', 'Shift'].includes(e.key)) typing = true;
+  }
+  const pointerDue = () => {
+    typing = false;
+  };
+  function sendDue() {
     const t = ticket();
-    const el = e.target;
-    const value = el.value;
-    if (el.validity?.badInput || !DAY.test(value) || value === (t.due || '')) return;
-    writes.setFields(t.code, { due: value }, `${t.code} due ${value}`);
+    const value = draft.value.due;
+    const input = els.pop.value?.querySelector('input[type="date"]');
+    if (input?.validity.badInput || !DAY.test(value) || Number(value.slice(0, 4)) < 1000) return;
+    if (value !== (t.due || '')) writes.setFields(t.code, { due: value }, `${t.code} due ${value}`);
+  }
+  function changeDue() {
+    if (!typing) sendDue();
+  }
+  function saveDue() {
+    sendDue();
+    closePop(true);
   }
 
   function clearDue() {
@@ -374,7 +401,10 @@ export function useTicketFields(ticket, writes, els) {
     closePop,
     popKey,
     savePoints,
-    commitDue,
+    keyDue,
+    pointerDue,
+    changeDue,
+    saveDue,
     clearDue,
     addLabel,
     removeLabel,
