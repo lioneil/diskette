@@ -39,7 +39,18 @@ export default [
     files: ['src/composables/**/*.js', 'src/api/**/*.js'],
     rules: { 'no-restricted-imports': ['error', { patterns: [parentImports] }] },
   },
-  { files: ['src/**/*.vue'], rules: { 'local/no-littering': 'error' } },
+  {
+    files: ['src/**/*.vue'],
+    rules: {
+      'local/no-littering': 'error',
+      'local/no-global-component-class': 'error',
+      'local/no-shared-class': [
+        'error',
+        // The six illustrations each carry dk-fi, a family of glyphs that Sidebar.vue styles, like Gesso's .i.
+        { 'dk-fi': "Names a family of glyphs that their parent, Sidebar.vue, styles, like Gesso's .i." },
+      ],
+    },
+  },
   { files: ['src/composables/**/*.js'], rules: { 'local/composable-shape': 'error' } },
   { files: ['src/components/icons/**/*.vue'], rules: { 'local/icon-shape': 'error' } },
   {
