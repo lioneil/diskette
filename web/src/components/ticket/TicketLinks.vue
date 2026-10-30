@@ -156,6 +156,7 @@ const { kinds, kindLabel, setKind, term, items, open, begin, choose, cancel, sel
 }
 .dk-unlink {
   flex-shrink: 0;
+  margin-right: var(--space-2);
   color: var(--text-dim);
 }
 .dk-none {
