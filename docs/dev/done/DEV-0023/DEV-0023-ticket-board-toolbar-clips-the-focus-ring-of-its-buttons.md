@@ -5,10 +5,10 @@ priority: Medium
 reporter: lioneil
 labels: [Quality of Life]
 created: 2026-10-29T09:38:56+08:00
-updated: 2026-10-31T01:11:23+08:00
+updated: 2026-10-31T02:22:17+08:00
 points: 1
 sprint: SPRINT-0001
-order: 4
+resolved: 2026-10-31T02:22:17+08:00
 ---
 
 A keyboard-focused filter button in the board toolbar shows only the left and right arcs of its focus ring. The top and bottom are cut off.
