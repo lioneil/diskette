@@ -11,8 +11,8 @@ This repo keeps `.diskette/team.yml` out of git through `.git/info/exclude`, so 
 ```
 printf '.diskette/team.yml\n' >> .git/info/exclude
 go build -o /tmp/diskette ./cmd/diskette
-/tmp/diskette team add lioneil --name "John Lioneil Dionisio"
-/tmp/diskette whoami lioneil
+/tmp/diskette team add <username> --name "<full name>"
+/tmp/diskette whoami <username>
 make hooks
 ```
 
