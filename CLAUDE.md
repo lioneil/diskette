@@ -16,6 +16,10 @@ go build -o /tmp/diskette ./cmd/diskette
 make hooks
 ```
 
+## Story points
+
+Estimate tickets on the Fibonacci scale: 1, 2, 3, 5, 8 or 13. At 8, look for natural breaking points and split the ticket, or accept the 8 when it does not divide cleanly. At 13, break the ticket down before starting it. The details are in `docs/wiki/coding/story-points.md`.
+
 ## Feature tickets
 
 Every new feature ticket carries a `### Feature checklist` section, after Acceptance Criteria and before Out of Scope, with one `####` subsection per item below. Each subsection says what the feature does for that item, or `N/A` with a short reason. The checklist exists so a feature ships complete: nothing in it is left for a later ticket to discover.
