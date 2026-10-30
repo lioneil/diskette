@@ -6,6 +6,8 @@ import IconPlus from '@/components/icons/IconPlus.vue';
 import IconSearch from '@/components/icons/IconSearch.vue';
 import IconX from '@/components/icons/IconX.vue';
 import TypeGlyph from '@/components/ticket/TypeGlyph.vue';
+import SectionAddRow from './SectionAddRow.vue';
+import SectionEmpty from './SectionEmpty.vue';
 import { useAddLink } from '@/composables/useAddLink.js';
 import { useBoard } from '@/composables/useBoard.js';
 import { useMeta } from '@/composables/useMeta.js';
@@ -36,7 +38,7 @@ const { kinds, kindLabel, setKind, term, items, open, begin, choose, cancel, sel
 
 <template>
   <div class="dk-links">
-    <p v-if="!groups.length" class="dk-none">No links yet.</p>
+    <SectionEmpty v-if="!groups.length">No links yet.</SectionEmpty>
     <div v-for="g in groups" :key="g.kind">
       <p class="dk-links-kind">{{ g.label }}</p>
       <div v-for="l in g.items" :key="l.code" class="dk-link-row">
@@ -62,9 +64,9 @@ const { kinds, kindLabel, setKind, term, items, open, begin, choose, cancel, sel
       </div>
     </div>
     <template v-if="canWrite && writes">
-      <div v-if="!open" class="dk-add-row">
+      <SectionAddRow v-if="!open">
         <Button id="add-link" aria-expanded="false" @click="begin"><IconPlus /> Add link</Button>
-      </div>
+      </SectionAddRow>
       <div v-else class="dk-link-panel" role="group" aria-label="Add a link">
         <DropMenu :items="kinds" role="menuitemradio" :keep-open="false" @pick="setKind">
           <template #trigger="{ open: shown, toggle }">
@@ -114,7 +116,7 @@ const { kinds, kindLabel, setKind, term, items, open, begin, choose, cancel, sel
               >{{ columnTitle(t.column) }}
             </span>
           </div>
-          <p v-if="!items.length" class="dk-none" role="presentation"><IconSearch /> No ticket matches.</p>
+          <p v-if="!items.length" class="dk-link-no-match" role="presentation"><IconSearch /> No ticket matches.</p>
         </div>
       </div>
     </template>
@@ -158,14 +160,6 @@ const { kinds, kindLabel, setKind, term, items, open, begin, choose, cancel, sel
   flex-shrink: 0;
   margin-right: var(--space-2);
   color: var(--text-dim);
-}
-.dk-none {
-  margin: 0 0 8px;
-  font-size: var(--fs-sm);
-  color: var(--text-dim);
-}
-.dk-add-row {
-  margin-top: 8px;
 }
 .dk-link-panel {
   display: grid;
@@ -221,9 +215,11 @@ const { kinds, kindLabel, setKind, term, items, open, begin, choose, cancel, sel
   color: var(--text-dim);
   flex-shrink: 0;
 }
-.dk-link-results .dk-none {
+.dk-link-no-match {
   margin: 0;
   padding: 8px;
+  font-size: var(--fs-sm);
+  color: var(--text-dim);
 }
 @media (max-width: 760px) {
   .dk-link-panel {

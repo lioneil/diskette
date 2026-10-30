@@ -4,6 +4,7 @@ import Button from '@/components/controls/Button.vue';
 import TextArea from '@/components/controls/TextArea.vue';
 import TextField from '@/components/controls/TextField.vue';
 import Markdown from '@/components/document/Markdown.vue';
+import MarkdownWindow from '@/components/document/MarkdownWindow.vue';
 import IconBold from '@/components/icons/IconBold.vue';
 import IconCode from '@/components/icons/IconCode.vue';
 import IconHash from '@/components/icons/IconHash.vue';
@@ -212,37 +213,19 @@ const conflicted = computed(() => session.state.value === 'conflict');
       @keydown.space.self.prevent="open"
     >
       <Markdown v-if="ticket.body?.trim()" :source="ticket.body" :path="ticket.path" :root="root" />
-      <div v-else class="dk-md dk-empty">No description yet. Click to add one.</div>
+      <MarkdownWindow v-else>No description yet. Click to add one.</MarkdownWindow>
       <span :id="`${id}-hint`" hidden>Click to edit</span>
     </div>
     <template v-else>
       <Markdown v-if="ticket.body?.trim()" :source="ticket.body" :path="ticket.path" :root="root" />
-      <div v-else class="dk-md dk-empty">
+      <MarkdownWindow v-else>
         No description. Add one with <code>diskette edit {{ ticket.code }} --body</code>.
-      </div>
+      </MarkdownWindow>
     </template>
   </div>
 </template>
 
 <style scoped>
-/* The note for a ticket with no description reads like rendered Markdown text */
-.dk-md {
-  font-size: var(--fs-ui);
-  line-height: 1.6;
-  color: var(--text);
-  overflow-wrap: anywhere;
-}
-.dk-md code {
-  font-family: var(--font-mono);
-  font-size: 0.86em;
-  background: var(--surface-2);
-  border: 1px solid var(--border);
-  border-radius: 5px;
-  padding: 0 4px;
-}
-.dk-md.dk-empty {
-  color: var(--text-dim);
-}
 /* The note sits under the toolbar on the toolbar's own surface, edge to edge, with a hairline below */
 .dk-bar-note {
   margin: 0;

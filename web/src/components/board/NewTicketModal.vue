@@ -27,7 +27,7 @@ const rows = [
 <template>
   <Teleport to="body">
     <FadeTransition>
-      <Modal v-if="isOpen" :title="title" backdrop-class="dk-dialog" @close="close">
+      <Modal v-if="isOpen" :title="title" narrow @close="close">
         <div class="dialog-body dk-form">
           <TextField v-model="form.title" label="Title" :error="error" autocomplete="off" autofocus @commit="submit" />
           <div v-for="(row, i) in rows" :key="i" class="dk-form-row">
@@ -90,10 +90,6 @@ const rows = [
 </template>
 
 <style scoped>
-.dk-dialog :deep(.dialog) {
-  max-width: 440px;
-  max-height: calc(100dvh - 40px);
-}
 .dk-form {
   display: flex;
   flex-direction: column;
@@ -127,15 +123,6 @@ const rows = [
   .dk-form .input,
   .dk-form .select {
     font-size: 16px;
-  }
-  .backdrop.dk-dialog {
-    align-items: flex-end;
-    padding: 0;
-  }
-  .dk-dialog :deep(.dialog) {
-    max-width: none;
-    border-radius: var(--radius-dialog) var(--radius-dialog) 0 0;
-    padding-bottom: calc(22px + env(safe-area-inset-bottom));
   }
 }
 </style>

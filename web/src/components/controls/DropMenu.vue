@@ -2,6 +2,7 @@
 import { useTemplateRef } from 'vue';
 import IconCheck from '@/components/icons/IconCheck.vue';
 import Avatar from './Avatar.vue';
+import PriorityMark from '@/components/ticket/PriorityMark.vue';
 import TypeGlyph from '@/components/ticket/TypeGlyph.vue';
 import FadeTransition from '@/components/animations/FadeTransition.vue';
 import { useDropMenu } from '@/composables/useDropMenu.js';
@@ -59,7 +60,7 @@ defineExpose({ show, hide });
             <Avatar v-else-if="it.handle" :handle="it.handle" />
             <Avatar v-else-if="it.nobody" nobody title="Unassigned" />
             <TypeGlyph v-else-if="it.type" :type="it.type" />
-            <span v-else-if="it.prio" :class="['prio', it.prio, 'dk-sq']" aria-hidden="true"></span>
+            <PriorityMark v-else-if="it.prio" :level="it.prio" />
             <span v-else-if="it.dot" class="status-dot" :style="{ '--dot': it.dot }" aria-hidden="true"></span>
             <component :is="it.icon" v-else-if="it.icon" />
             <slot v-else name="lead" :item="it" />
@@ -86,13 +87,10 @@ defineExpose({ show, hide });
 .dk-menu .mi.dk-lead {
   gap: 10px;
 }
-/* A glyph centers in the fixed slot, and the priority square drops its label gap */
+/* A glyph centers in the fixed slot */
 .dk-menu .mi .check {
   align-items: center;
   justify-content: center;
-}
-.dk-menu .mi .prio.dk-sq {
-  gap: 0;
 }
 .dk-menu .mi .prio.highest {
   color: var(--error);

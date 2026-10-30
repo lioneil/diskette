@@ -17,6 +17,10 @@ const props = defineProps({
   autofocusClose: { type: Boolean, default: false },
   // A confirm shows no close button; Escape and its Cancel button still close it.
   closable: { type: Boolean, default: true },
+  // On a phone the dialog is a sheet that rises from the bottom edge; sheet false keeps it a floating dialog.
+  sheet: { type: Boolean, default: true },
+  // A narrow dialog is at most 440px wide, for a short form.
+  narrow: { type: Boolean, default: false },
 });
 const emit = defineEmits(['close']);
 const dialog = useTemplateRef('dialog');
@@ -27,10 +31,10 @@ useFocusTrap(dialog, () => true);
 </script>
 
 <template>
-  <div :class="['backdrop', backdropClass]" @mousedown.self="emit('close')">
+  <div :class="['backdrop', { 'dk-sheet': sheet }, backdropClass]" @mousedown.self="emit('close')">
     <div
       ref="dialog"
-      :class="['dialog', dialogClass]"
+      :class="['dialog', { 'dk-narrow': narrow }, dialogClass]"
       role="dialog"
       aria-modal="true"
       :aria-labelledby="props.title ? titleId : undefined"
@@ -57,5 +61,22 @@ useFocusTrap(dialog, () => true);
 }
 .backdrop.dk-leaving .dialog {
   animation: dk-sink 130ms var(--ease) forwards;
+}
+.dialog.dk-narrow {
+  max-width: 440px;
+  max-height: calc(100dvh - 40px);
+}
+
+/* The phone bottom sheet: the dialog fills the width and sits on the bottom edge, clear of the home indicator */
+@media (max-width: 760px) {
+  .backdrop.dk-sheet {
+    align-items: flex-end;
+    padding: 0;
+  }
+  .dk-sheet .dialog {
+    max-width: none;
+    border-radius: var(--radius-dialog) var(--radius-dialog) 0 0;
+    padding-bottom: calc(22px + env(safe-area-inset-bottom));
+  }
 }
 </style>

@@ -11,6 +11,7 @@ import IconPlus from '@/components/icons/IconPlus.vue';
 import IconTimer from '@/components/icons/IconTimer.vue';
 import IconX from '@/components/icons/IconX.vue';
 import FieldChip from './FieldChip.vue';
+import PriorityMark from './PriorityMark.vue';
 import TypeGlyph from './TypeGlyph.vue';
 import { useBoard } from '@/composables/useBoard.js';
 import { useFormat } from '@/composables/useFormat.js';
@@ -85,7 +86,7 @@ const {
         @pick="pick('priority', $event)"
         @step="step('priority', $event)"
       >
-        <span class="dk-slot"><span :class="['prio', prio, 'dk-sq']" aria-hidden="true"></span></span>
+        <span class="dk-slot"><PriorityMark :level="prio" /></span>
         <span class="dk-val"
           ><span :class="['prio', prio, 'dk-nosq']">{{ ticket.priority || 'None' }}</span></span
         >
@@ -294,9 +295,6 @@ const {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-}
-.prio.dk-sq {
-  gap: 0;
 }
 .prio.dk-nosq::before {
   display: none;

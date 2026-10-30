@@ -59,15 +59,8 @@ const { isOpen, close } = useShortcutsModal();
 }
 
 @media (max-width: 760px) {
-  .backdrop.dk-shortcuts {
-    align-items: flex-end;
-    padding: 0;
-  }
   .dk-shortcuts :deep(.dialog) {
-    max-width: none;
-    border-radius: var(--radius-dialog) var(--radius-dialog) 0 0;
     max-height: 90dvh;
-    padding-bottom: calc(22px + env(safe-area-inset-bottom));
   }
   .backdrop.dk-shortcuts:not(.dk-leaving) :deep(.dialog) {
     animation: dk-sheet-in var(--dur) var(--ease-out);

@@ -1,13 +1,16 @@
 <script setup>
 import { useTemplateRef } from 'vue';
 import { useRoute } from 'vue-router';
-import IconInfo from '@/components/icons/IconInfo.vue';
 import IconLink from '@/components/icons/IconLink.vue';
 import IconSearch from '@/components/icons/IconSearch.vue';
 import IconPlus from '@/components/icons/IconPlus.vue';
 import IconX from '@/components/icons/IconX.vue';
 import DocSection from '@/components/document/DocSection.vue';
 import Button from '@/components/controls/Button.vue';
+import SkeletonLines from '@/components/controls/SkeletonLines.vue';
+import CliHint from './CliHint.vue';
+import SectionAddRow from './SectionAddRow.vue';
+import SectionEmpty from './SectionEmpty.vue';
 import CopyButton from '@/components/controls/CopyButton.vue';
 import OutlineRail from '@/components/document/OutlineRail.vue';
 import TypeGlyph from './TypeGlyph.vue';
@@ -122,14 +125,7 @@ useFocusTrap(panel, () => !isAnyOpen.value);
         <span class="callout-title">{{ error.message }}</span>
         <span v-if="error.hint" class="callout-body">{{ error.hint }}</span>
       </div>
-      <div v-else-if="!shown" class="dk-doc-body" aria-busy="true">
-        <div class="sk">
-          <div class="skeleton" style="height: 24px; width: 70%"></div>
-          <div class="skeleton"></div>
-          <div class="skeleton" style="width: 92%"></div>
-          <div class="skeleton" style="width: 70%"></div>
-        </div>
-      </div>
+      <SkeletonLines v-else-if="!shown" class="dk-loading" aria-busy="true" title />
       <template v-else>
         <TicketTitle :ticket="shown" :writes="writes" />
         <TicketMeta :ticket="shown" :writes="writes" />
@@ -147,19 +143,17 @@ useFocusTrap(panel, () => !isAnyOpen.value);
           <div v-if="docs.length" class="dk-docs">
             <DocSection v-for="d in docs" :key="d.path" :doc="d" :root="root" :target="route.query.doc === d.path" />
           </div>
-          <p v-else class="dk-none">No documents yet.</p>
-          <div v-if="canWrite" class="dk-add-row">
+          <SectionEmpty v-else>No documents yet.</SectionEmpty>
+          <SectionAddRow v-if="canWrite">
             <Button @click="openDocument(shown, writes)"><IconPlus /> Add document</Button>
-          </div>
+          </SectionAddRow>
         </div>
         <div class="kd-sec">
           <h5>
             Comments <em>{{ shown.comments?.length || 0 }}</em>
           </h5>
           <TicketComments :code="shown.code" :comments="shown.comments || []" :root="root" />
-          <p class="info-note dk-cli-hint">
-            <IconInfo /><span>Comments are added from the CLI or by an agent for now.</span>
-          </p>
+          <CliHint>Comments are added from the CLI or by an agent for now.</CliHint>
         </div>
       </template>
     </div>
@@ -260,27 +254,13 @@ useFocusTrap(panel, () => !isAnyOpen.value);
   margin-right: auto;
 }
 
-.dk-doc-body {
+.dk-loading {
   padding: 4px 0 6px;
 }
-.dk-doc-body .sk {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-.dk-doc-body .sk .skeleton {
-  height: 11px;
-}
-.dk-cli-hint {
-  margin: 14px 0 0;
-}
-.dk-none {
-  margin: 0 0 8px;
-  font-size: var(--fs-sm);
-  color: var(--text-dim);
-}
-.dk-add-row {
-  margin-top: 8px;
+/* The drawer reads as one document: its sections and document accordions have no dividing lines. */
+.dk-drawer .kd-sec,
+.dk-drawer :deep(.accordion) {
+  border: 0;
 }
 
 .dk-outline + .drawer-body {

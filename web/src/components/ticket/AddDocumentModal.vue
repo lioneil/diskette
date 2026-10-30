@@ -12,7 +12,7 @@ const { isOpen, code, kinds, newKind, error, selected, pick, submit, close, sele
 <template>
   <Teleport to="body">
     <FadeTransition>
-      <Modal v-if="isOpen" :title="`Add a document to ${code}`" backdrop-class="dk-dialog" @close="close">
+      <Modal v-if="isOpen" :title="`Add a document to ${code}`" narrow @close="close">
         <div class="dialog-body">
           <template v-if="kinds.length">
             <p id="add-doc-help">Pick a document type. Arrow keys move, Enter picks.</p>
@@ -60,10 +60,6 @@ const { isOpen, code, kinds, newKind, error, selected, pick, submit, close, sele
 </template>
 
 <style scoped>
-.dk-dialog :deep(.dialog) {
-  max-width: 440px;
-  max-height: calc(100dvh - 40px);
-}
 .dk-kinds {
   display: flex;
   flex-direction: column;
@@ -115,15 +111,6 @@ const { isOpen, code, kinds, newKind, error, selected, pick, submit, close, sele
 @media (max-width: 760px) {
   .dk-new-kind-row :deep(.input) {
     font-size: 16px;
-  }
-  .backdrop.dk-dialog {
-    align-items: flex-end;
-    padding: 0;
-  }
-  .dk-dialog :deep(.dialog) {
-    max-width: none;
-    border-radius: var(--radius-dialog) var(--radius-dialog) 0 0;
-    padding-bottom: calc(22px + env(safe-area-inset-bottom));
   }
 }
 </style>

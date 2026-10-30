@@ -1,5 +1,5 @@
 <script setup>
-import IconInfo from '@/components/icons/IconInfo.vue';
+import CliHint from './CliHint.vue';
 import CommentItem from './CommentItem.vue';
 import { useCommentThreads } from '@/composables/useCommentThreads.js';
 
@@ -20,11 +20,9 @@ const { threads } = useCommentThreads(() => props.comments);
       </div>
     </CommentItem>
   </div>
-  <p v-else class="info-note dk-cli-hint">
-    <IconInfo /><span
-      >No comments yet. Add one with <code>diskette comment {{ code }} "…"</code>.</span
-    >
-  </p>
+  <CliHint v-else
+    >No comments yet. Add one with <code>diskette comment {{ code }} "…"</code>.</CliHint
+  >
 </template>
 
 <style scoped>
@@ -41,13 +39,5 @@ const { threads } = useCommentThreads(() => props.comments);
   margin-top: 12px;
   padding-left: 12px;
   border-left: 2px solid var(--border);
-}
-.dk-cli-hint {
-  margin: 14px 0 0;
-}
-.dk-cli-hint code {
-  font-family: var(--font-mono);
-  font-size: 0.95em;
-  color: var(--text);
 }
 </style>

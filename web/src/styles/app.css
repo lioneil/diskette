@@ -115,12 +115,6 @@ body.dk-resizing {
   box-shadow: var(--shadow-float);
 }
 
-/* The drawer reads as one document: its sections and document accordions have no dividing lines. */
-.dk-drawer .kd-sec,
-.dk-drawer .accordion {
-  border: 0;
-}
-
 /* A dialog body scrolls, which clips whatever is drawn outside it. Room for a focus ring on every side, taken back
    by the margin, keeps the rings of controls at its edges whole. */
 .dialog-body {

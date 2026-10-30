@@ -12,7 +12,7 @@ const { request, typedText, isOpen, ready, confirm, cancel } = useConfirm();
 <template>
   <Teleport to="body">
     <FadeTransition>
-      <Modal v-if="isOpen" :title="request.title" backdrop-class="dk-dialog" :closable="false" @close="cancel">
+      <Modal v-if="isOpen" :title="request.title" :closable="false" @close="cancel">
         <p class="dk-confirm-text">{{ request.message }}</p>
         <TextField
           v-if="request.typed"
@@ -38,16 +38,5 @@ const { request, typedText, isOpen, ready, confirm, cancel } = useConfirm();
   margin: 0 0 14px;
   font-size: var(--fs-ui);
   color: var(--text-dim);
-}
-@media (max-width: 760px) {
-  .backdrop.dk-dialog {
-    align-items: flex-end;
-    padding: 0;
-  }
-  .dk-dialog :deep(.dialog) {
-    max-width: none;
-    border-radius: var(--radius-dialog) var(--radius-dialog) 0 0;
-    padding-bottom: calc(22px + env(safe-area-inset-bottom));
-  }
 }
 </style>

@@ -151,15 +151,8 @@ const me = computed(() => meta.value?.me);
 }
 
 @media (max-width: 760px) {
-  .backdrop.dk-settings {
-    align-items: flex-end;
-    padding: 0;
-  }
   .dk-settings :deep(.dialog) {
-    max-width: none;
-    border-radius: var(--radius-dialog) var(--radius-dialog) 0 0;
     max-height: 90dvh;
-    padding-bottom: calc(22px + env(safe-area-inset-bottom));
   }
   .backdrop.dk-settings:not(.dk-leaving) :deep(.dialog) {
     animation: dk-sheet-in var(--dur) var(--ease-out);

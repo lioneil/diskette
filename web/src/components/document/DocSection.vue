@@ -4,7 +4,9 @@ import IconChevronDown from '@/components/icons/IconChevronDown.vue';
 import IconExternalLink from '@/components/icons/IconExternalLink.vue';
 import IconInfo from '@/components/icons/IconInfo.vue';
 import Button from '@/components/controls/Button.vue';
+import SkeletonLines from '@/components/controls/SkeletonLines.vue';
 import Markdown from './Markdown.vue';
+import MarkdownWindow from './MarkdownWindow.vue';
 import CopyButton from '@/components/controls/CopyButton.vue';
 import { useDocumentFile } from '@/composables/useDocumentFile.js';
 
@@ -38,18 +40,14 @@ const { text, failure, loading, fileName, kind, icon, fileUrl, copyPath, onToggl
       <IconChevronDown />
     </summary>
     <div class="acc-body">
-      <div class="dk-doc-body">
-        <div v-if="loading" class="sk" aria-label="Loading the document">
-          <div class="skeleton"></div>
-          <div class="skeleton" style="width: 92%"></div>
-          <div class="skeleton" style="width: 70%"></div>
-        </div>
+      <div class="dk-doc-content">
+        <SkeletonLines v-if="loading" aria-label="Loading the document" />
         <p v-else-if="failure" class="info-note warning" role="alert">
           <IconInfo /><span>{{ failure.message }} {{ failure.hint }}</span>
         </p>
         <template v-else-if="text !== null">
           <Markdown v-if="text.trim()" :source="text" :path="doc.path" :root="root" />
-          <div v-else class="dk-md dk-empty">This file is empty.</div>
+          <MarkdownWindow v-else>This file is empty.</MarkdownWindow>
           <div class="dk-doc-foot">
             <Button variant="link" size="sm" :href="fileUrl" target="_blank" rel="noopener">
               Open file <IconExternalLink />
@@ -104,31 +102,12 @@ const { text, failure, loading, fileName, kind, icon, fileUrl, copyPath, onToggl
 .dk-docs .accordion[open] .acc-body {
   animation: dk-drop var(--dur) var(--ease-out);
 }
-.dk-doc-body {
+.dk-doc-content {
   padding: 4px 0 6px;
-}
-.dk-doc-body .sk {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-.dk-doc-body .sk .skeleton {
-  height: 11px;
 }
 .dk-doc-foot {
   display: flex;
   justify-content: flex-end;
   margin-top: 4px;
-}
-
-/* The note for an empty file reads like rendered Markdown text */
-.dk-md {
-  font-size: var(--fs-ui);
-  line-height: 1.6;
-  color: var(--text);
-  overflow-wrap: anywhere;
-}
-.dk-md.dk-empty {
-  color: var(--text-dim);
 }
 </style>
