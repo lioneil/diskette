@@ -5,10 +5,10 @@ priority: High
 assignee: lioneil
 reporter: lioneil
 labels: [web]
-points: 2
+points: 3
 sprint: SPRINT-0001
 created: 2026-10-31T00:58:24+08:00
-updated: 2026-10-31T02:02:10+08:00
+updated: 2026-10-31T02:04:44+08:00
 resolved: 2026-10-31T02:02:10+08:00
 ---
 
