@@ -59,9 +59,13 @@ The editor keeps each `<!-- -->` comment, such as a template's guidance under a 
 
 **Optimistic updates.** The drawer and the card show a new value as soon as it is chosen. When the request fails, the old value returns and the toast carries the error message.
 
+**Notices in the description editor.** Inside the description editor, the bar "Some formatting here can't be edited visually" is a white banner flush under the toolbar, across the editor's full width. The changed-on-disk and 409 notices for the description are banners inside the editor, just above the Save and Cancel buttons; while the 409 notice shows, Save and Cancel are disabled and its own choices (Copy mine, Take theirs, Keep mine) are the way forward. The title's notices stay above the title.
+
 **Conflicts.** An edit of the title or the body records the ticket's hash when it starts. When the event stream reports a change to the ticket while the edit is open, a notice above the field reads `DEV-0016 changed on disk` with **Show changes** and **Reload**, and the edit stays open. When a save returns 409, the notice offers **Keep mine** (save again with the current hash), **Take theirs** (discard the edit and show the current content) and **Copy mine** (copy the edit to the clipboard, then reload). A field change from a dropdown or inline control sends the hash the drawer holds at that moment and refetches and retries once on a 409, so changing a priority while an agent edits the body does not stop the user.
 
 ### The board
+
+**Page title and address.** Opening `/board/<code>` sets the browser tab's title to the ticket's code (`DEV-0016`), and closing the drawer restores the board's title. The board's filters live in the address as query parameters, one indexed key per chosen value (`/board?type[0]=feature&type[1]=bug&priority[0]=High`), so a filtered board can be reloaded, bookmarked and shared; opening a ticket keeps the query, and changing a filter replaces the history entry.
 
 **Drag and drop.** Cards are dragged with SortableJS, which handles mouse, touch, lane auto-scrolling and the drop animation. Dropping a card in another lane moves it there at the dropped position. Inside a lane, a drop reorders the card only while the board sorts by Manual; under another sort the card can still change lanes, a drop inside its own lane puts it back, and a hint reads `Switch to Manual order to reorder`. The position sent is the card's index in the full, unfiltered lane, worked out from the visible card it was dropped after, so filtered-out cards keep their places.
 
