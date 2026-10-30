@@ -8,8 +8,8 @@ defineProps({
   type: { type: String, default: 'text' },
   placeholder: { type: String, default: '' },
   error: { type: String, default: '' },
-  // Focus the input when it mounts.
-  autofocus: { type: Boolean, default: false },
+  // Focus the input when it mounts. 'select' also selects its text.
+  autofocus: { type: [Boolean, String], default: false },
 });
 const emit = defineEmits(['commit', 'cancel']);
 const model = defineModel({ type: String, default: '' });

@@ -12,6 +12,7 @@ import CopyButton from '@/components/controls/CopyButton.vue';
 import OutlineRail from '@/components/document/OutlineRail.vue';
 import TypeGlyph from './TypeGlyph.vue';
 import TicketMeta from './TicketMeta.vue';
+import TicketTitle from './TicketTitle.vue';
 import TicketLinks from '@/components/ticket/TicketLinks.vue';
 import TicketComments from '@/components/ticket/TicketComments.vue';
 import { useFocusTrap } from '@/composables/useFocusTrap.js';
@@ -120,7 +121,7 @@ useFocusTrap(panel, () => !isAnyOpen.value);
         </div>
       </div>
       <template v-else>
-        <h2 class="kd-title">{{ shown.title }}</h2>
+        <TicketTitle :ticket="shown" :writes="writes" />
         <TicketMeta :ticket="shown" :writes="writes" />
         <div class="kd-sec">
           <Markdown v-if="shown.body?.trim()" :source="shown.body" :path="shown.path" :root="root" />
@@ -235,7 +236,7 @@ useFocusTrap(panel, () => !isAnyOpen.value);
 .dk-drawer .drawer-body {
   padding: 16px 22px 28px;
 }
-.dk-drawer .kd-title {
+.dk-drawer :deep(.kd-title) {
   font-size: var(--fs-title);
   margin: 0 0 16px;
 }
@@ -352,7 +353,7 @@ useFocusTrap(panel, () => !isAnyOpen.value);
   .dk-drawer .drawer-body {
     padding: 14px 18px calc(24px + env(safe-area-inset-bottom));
   }
-  .dk-drawer .kd-title {
+  .dk-drawer :deep(.kd-title) {
     font-size: var(--fs-title-sm);
   }
   .dk-drawer .kd-grid {
