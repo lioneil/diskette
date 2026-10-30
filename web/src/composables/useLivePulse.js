@@ -1,7 +1,7 @@
 import { ref, watch } from 'vue';
 import { useLiveUpdates } from '@/composables/useLiveUpdates.js';
 
-// A change arriving makes the Live pill ring once.
+// A change arriving makes the live status icon pulse three times.
 export function useLivePulse() {
   const { pulse } = useLiveUpdates();
   const ringing = ref(false);
@@ -11,7 +11,7 @@ export function useLivePulse() {
     clearTimeout(timer);
     timer = setTimeout(() => {
       ringing.value = false;
-    }, 900);
+    }, 4050);
   });
   return { ringing };
 }

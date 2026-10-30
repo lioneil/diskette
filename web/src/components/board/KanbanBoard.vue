@@ -2,6 +2,7 @@
 import { useTemplateRef } from 'vue';
 import FadeTransition from '@/components/animations/FadeTransition.vue';
 import BoardToolbar from '@/components/board/BoardToolbar.vue';
+import Banner from '@/components/controls/Banner.vue';
 import Button from '@/components/controls/Button.vue';
 import KanbanColumn from './KanbanColumn.vue';
 import ItemDetail from '@/components/ticket/ItemDetail.vue';
@@ -25,11 +26,9 @@ const { onMoveKey } = useCardMoves();
 <template>
   <BoardToolbar />
   <FadeTransition>
-    <div v-if="error && !error.offline" class="callout error dk-banner" role="alert">
-      <span class="callout-title">{{ error.message }}</span>
-      <span v-if="error.hint" class="callout-body">{{ error.hint }}</span>
-      <span class="callout-actions"><Button variant="outline" size="xs" @click="load">Retry</Button></span>
-    </div>
+    <Banner v-if="error && !error.offline" variant="error" :title="error.message" :body="error.hint">
+      <template #actions><Button variant="outline" size="xs" @click="load">Retry</Button></template>
+    </Banner>
   </FadeTransition>
   <div class="dk-board-wrap">
     <div ref="board" class="board" aria-label="Board" @keydown.exact="onKeydown" @keydown.alt="onMoveKey">

@@ -1,4 +1,5 @@
 <script setup>
+import Banner from '@/components/controls/Banner.vue';
 import Button from '@/components/controls/Button.vue';
 import IconRefreshCw from '@/components/icons/IconRefreshCw.vue';
 import IconUnplug from '@/components/icons/IconUnplug.vue';
@@ -10,15 +11,14 @@ const { working, retry } = useRetryButton(() => emit('retry'));
 </script>
 
 <template>
-  <div class="callout warning dk-banner" role="alert">
-    <IconUnplug />
-    <span class="callout-title">Diskette server is offline.</span>
-    <span class="callout-actions">
+  <Banner variant="warning" title="Diskette server is offline." point-at="dk-live">
+    <template #icon><IconUnplug /></template>
+    <template #actions>
       <Button variant="outline" size="xs" :disabled="working" :aria-busy="working" @click="retry">
         <IconRefreshCw class="s14" :class="{ spin: working }" /> {{ working ? 'Retrying…' : 'Retry now' }}
       </Button>
-    </span>
-  </div>
+    </template>
+  </Banner>
 </template>
 
 <style scoped>
