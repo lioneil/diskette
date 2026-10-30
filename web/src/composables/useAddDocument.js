@@ -42,8 +42,8 @@ export function useAddDocument() {
   async function add(kind) {
     const doc = await writes.addDoc(code.value, kind);
     if (!doc) return;
-    if (meta.value && !meta.value.doc_kinds.includes(kind)) {
-      meta.value = { ...meta.value, doc_kinds: [...meta.value.doc_kinds, kind] };
+    if (meta.value && !(meta.value.doc_kinds ?? []).includes(kind)) {
+      meta.value = { ...meta.value, doc_kinds: [...(meta.value.doc_kinds ?? []), kind] };
     }
     close();
   }
@@ -52,7 +52,11 @@ export function useAddDocument() {
 
   function submit() {
     const kind = newKind.value.trim();
-    if (!/^[a-z][a-z0-9]*$/.test(kind) || RESERVED.includes(kind)) {
+    if (RESERVED.includes(kind)) {
+      error.value = 'ticket and comment are reserved, try another word';
+      return;
+    }
+    if (!/^[a-z][a-z0-9]*$/.test(kind)) {
       error.value = 'Use one lowercase word, such as design';
       return;
     }

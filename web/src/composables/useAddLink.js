@@ -9,14 +9,23 @@ const KINDS = [
 ];
 
 // The Add link form of a ticket's drawer: the kind of link, a search for the other ticket, and the choice that
-// writes the link. code is the open ticket's code, or a function returning it.
-export function useAddLink(code, writes) {
+// writes the link. code is the open ticket's code, or a function returning it. links returns the open ticket's links.
+export function useAddLink(code, writes, links) {
   const open = ref(false);
   const kind = ref('blocks');
   const text = ref('');
   const term = computed(() => text.value.trim());
   const { items: found } = useTicketSearch(term, ref(false));
-  const items = computed(() => found.value.filter((t) => t.code !== toValue(code)));
+  // Tickets the open ticket already links to with the chosen kind are left out.
+  const linked = computed(
+    () =>
+      new Set(
+        links()
+          .filter((l) => l.kind === kind.value)
+          .map((l) => l.code),
+      ),
+  );
+  const items = computed(() => found.value.filter((t) => t.code !== toValue(code) && !linked.value.has(t.code)));
   const kinds = computed(() => KINDS.map((k) => ({ ...k, checked: k.key === kind.value })));
   const kindLabel = computed(() => KINDS.find((k) => k.key === kind.value).label);
 

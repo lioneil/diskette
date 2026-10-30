@@ -3,6 +3,7 @@ import Button from '@/components/controls/Button.vue';
 import DropMenu from '@/components/controls/DropMenu.vue';
 import TextField from '@/components/controls/TextField.vue';
 import IconPlus from '@/components/icons/IconPlus.vue';
+import IconSearch from '@/components/icons/IconSearch.vue';
 import IconX from '@/components/icons/IconX.vue';
 import TypeGlyph from '@/components/ticket/TypeGlyph.vue';
 import { useAddLink } from '@/composables/useAddLink.js';
@@ -25,6 +26,7 @@ const { groups } = useTicketLinks(() => props.links);
 const { kinds, kindLabel, setKind, term, items, open, begin, choose, cancel, selected, select, onKeydown } = useAddLink(
   () => props.code,
   props.writes,
+  () => props.links,
 );
 </script>
 
