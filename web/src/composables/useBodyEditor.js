@@ -1,5 +1,5 @@
 import { computed, nextTick, onBeforeUnmount, ref, watch } from 'vue';
-import { useConfirm } from '@/composables/useConfirm.js';
+import { useEditGuard } from '@/composables/useEditGuard.js';
 import { useEditSession } from '@/composables/useEditSession.js';
 import { useMeta } from '@/composables/useMeta.js';
 
@@ -75,7 +75,6 @@ const trimEnd = (text) => text.replace(/\s+$/, '');
 // the description and the element TipTap mounts in, and scroller holds the drawer body. Only save() saves.
 export function useBodyEditor(ticket, writes, { area, mount, scroller }) {
   const { canWrite } = useMeta();
-  const { ask } = useConfirm();
   const session = useEditSession(ticket, 'body', writes);
 
   const editing = ref(false);
@@ -101,6 +100,8 @@ export function useBodyEditor(ticket, writes, { area, mount, scroller }) {
 
   const text = () => (tab.value === 'visual' && editor && changed ? editor.getMarkdown() : draft.value);
   const isChanged = () => trimEnd(text()) !== trimEnd(session.base.value.value ?? '');
+
+  useEditGuard(session, () => editing.value && isChanged());
 
   function refresh() {
     const visual = tab.value === 'visual' && editor !== null;
@@ -227,13 +228,7 @@ export function useBodyEditor(ticket, writes, { area, mount, scroller }) {
       close();
       return;
     }
-    const ok = await ask({
-      title: 'Discard your changes?',
-      message: 'Your edit of the description is not saved.',
-      action: 'Discard',
-      cancel: 'Keep editing',
-    });
-    if (ok) close();
+    if (await session.confirmDiscard()) close();
   }
 
   async function keep() {
@@ -246,8 +241,7 @@ export function useBodyEditor(ticket, writes, { area, mount, scroller }) {
   }
 
   async function copy() {
-    await session.copyMine(text());
-    close();
+    if (await session.copyMine(text())) close();
   }
 
   async function reload() {

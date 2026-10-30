@@ -3,6 +3,9 @@ import { useConfirm } from '@/composables/useConfirm.js';
 import { useCopy } from '@/composables/useCopy.js';
 import { useLiveUpdates } from '@/composables/useLiveUpdates.js';
 
+// The name of each field in a confirm.
+const NAMES = { title: 'title', body: 'description' };
+
 // One open edit of a ticket's title or body. It remembers the hash and text the edit began from, notices when the
 // file changes on disk meanwhile, and keeps the choices a refused save leaves. ticket returns the ticket the drawer
 // shows, field is 'title' or 'body' and writes is the store.
@@ -15,6 +18,8 @@ export function useEditSession(ticket, field, writes) {
   const state = ref('idle');
   const base = ref({ hash: '', value: '' });
   let conflict = null;
+  // The save in flight, which a second Save, Enter or blur waits on instead of sending the same edit again.
+  let saving = null;
 
   const snapshot = () => ({ hash: ticket().hash, value: ticket()[field] });
   // The version on disk, which the drawer shows once it has fetched the ticket again.
@@ -45,7 +50,17 @@ export function useEditSession(ticket, field, writes) {
     conflict = null;
   }
 
-  async function save(value, said) {
+  function save(value, said) {
+    saving ??= send(value, said).finally(() => {
+      saving = null;
+    });
+    return saving;
+  }
+
+  // Resolves once the save in flight, if there is one, has settled.
+  const settled = () => saving ?? Promise.resolve();
+
+  async function send(value, said) {
     if (value === base.value.value) {
       finish();
       return true;
@@ -69,10 +84,22 @@ export function useEditSession(ticket, field, writes) {
 
   const takeTheirs = finish;
 
+  // Ends the edit once it is on the clipboard. Resolves whether it is: the clipboard is out of reach on a page that is
+  // not a secure context, such as the board opened from another device, and then the edit stays open.
   async function copyMine(value) {
-    await copy(value, 'Copied your edit');
-    takeTheirs();
+    const copied = await copy(value, 'Copied your edit', 'Cannot reach the clipboard, so your edit stays open');
+    if (copied) takeTheirs();
+    return copied;
   }
+
+  // Resolves true when the user confirms that the changed edit is to be dropped.
+  const confirmDiscard = () =>
+    ask({
+      title: 'Discard your changes?',
+      message: `Your edit of the ${NAMES[field]} is not saved.`,
+      action: 'Discard',
+      cancel: 'Keep editing',
+    });
 
   // Starts again from the version on disk, after asking when the edit holds changes. Resolves the new text, or null
   // when the user keeps the edit.
@@ -89,5 +116,5 @@ export function useEditSession(ticket, field, writes) {
     return ticket()[field];
   }
 
-  return { state, base, theirs, start, save, keepMine, takeTheirs, copyMine, reload, finish };
+  return { state, base, theirs, start, save, settled, keepMine, takeTheirs, copyMine, confirmDiscard, reload, finish };
 }

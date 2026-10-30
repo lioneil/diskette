@@ -6,7 +6,8 @@ import IconTriangleAlert from '@/components/icons/IconTriangleAlert.vue';
 import { useToggle } from '@/composables/useToggle.js';
 
 // The notice over an open edit: the file changed on disk meanwhile (changed), or the save was refused because it
-// did (conflict). theirs is the version on disk, shown as Markdown when markdown is set.
+// did (conflict). theirs is the version on disk, shown as Markdown when markdown is set. A press on a button keeps
+// the focus in the edit, so the title's blur does not save it first in browsers that do not focus a clicked button.
 defineProps({
   code: { type: String, required: true },
   state: { type: String, required: true },
@@ -31,10 +32,10 @@ const { on: showing, toggle } = useToggle();
         </template>
       </span>
       <span class="callout-actions">
-        <Button variant="outline" size="xs" :aria-expanded="showing" @click="toggle">
+        <Button variant="outline" size="xs" :aria-expanded="showing" @mousedown.prevent @click="toggle">
           {{ showing ? 'Hide changes' : 'Show changes' }}
         </Button>
-        <Button variant="outline" size="xs" @click="emit('reload')">Reload</Button>
+        <Button variant="outline" size="xs" @mousedown.prevent @click="emit('reload')">Reload</Button>
       </span>
     </div>
   </div>
@@ -43,9 +44,9 @@ const { on: showing, toggle } = useToggle();
       <IconTriangleAlert />
       <span class="callout-title">{{ code }} changed since you started editing</span>
       <span class="callout-actions">
-        <Button variant="outline" size="xs" @click="emit('copy')">Copy mine</Button>
-        <Button variant="outline" size="xs" @click="emit('take')">Take theirs</Button>
-        <Button variant="outline" size="xs" @click="emit('keep')">Keep mine</Button>
+        <Button variant="outline" size="xs" @mousedown.prevent @click="emit('copy')">Copy mine</Button>
+        <Button variant="outline" size="xs" @mousedown.prevent @click="emit('take')">Take theirs</Button>
+        <Button variant="outline" size="xs" @mousedown.prevent @click="emit('keep')">Keep mine</Button>
       </span>
     </div>
   </div>

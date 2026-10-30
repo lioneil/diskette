@@ -1,4 +1,5 @@
 import { ref, watch } from 'vue';
+import { useEditGuard } from '@/composables/useEditGuard.js';
 import { useEditSession } from '@/composables/useEditSession.js';
 import { useMeta } from '@/composables/useMeta.js';
 
@@ -9,6 +10,8 @@ export function useTitleEdit(ticket, writes) {
   const editing = ref(false);
   const draft = ref('');
   const error = ref('');
+
+  useEditGuard(session, () => editing.value && draft.value.trim() !== session.base.value.value);
 
   function begin() {
     if (!canWrite.value || editing.value) return;
@@ -51,8 +54,7 @@ export function useTitleEdit(ticket, writes) {
   }
 
   async function copyMine() {
-    await session.copyMine(draft.value);
-    editing.value = false;
+    if (await session.copyMine(draft.value)) editing.value = false;
   }
 
   async function reload() {
