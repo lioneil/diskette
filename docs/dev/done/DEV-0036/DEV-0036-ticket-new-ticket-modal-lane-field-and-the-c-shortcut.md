@@ -7,7 +7,8 @@ reporter: lioneil
 points: 3
 sprint: SPRINT-0001
 created: 2026-10-30T15:41:21+08:00
-updated: 2026-10-30T15:41:41+08:00
+updated: 2026-10-30T23:56:50+08:00
+resolved: 2026-10-30T23:56:50+08:00
 ---
 
 Give the New ticket modal a Lane field and open it from anywhere on the board with `c`, building on the modal from [DEV-0016](../../done/DEV-0016/DEV-0016-ticket-web-board-editing-drag-and-drop-moves-ticket-and-comment.md).
@@ -26,11 +27,11 @@ As someone working on the board, I want to press `c` and type a new ticket into 
 
 ### Acceptance Criteria
 
-1. [ ] **Given** the modal is open, **then** it shows a Lane field after Priority (Title, Type, Priority, Lane, Assignee, Points, Sprint), listing the board's visible columns, and the ticket is created in the chosen lane at its bottom.
-2. [ ] **Given** the modal was opened from a lane's New ticket button, **then** Lane starts on that lane.
-3. [ ] **Given** the board has focus and no dialog is open and no text field has focus, **when** the user presses `c`, **then** the modal opens with focus in Title and Lane on the lane of the focused card, or on the first column when no card has focus.
-4. [ ] The Keyboard shortcuts modal lists `c` as `New ticket`.
-5. [ ] **Given** the board is read-only, **when** the user presses `c`, **then** nothing opens.
+1. [x] **Given** the modal is open, **then** it shows a Lane field after Priority (Title, Type, Priority, Lane, Assignee, Points, Sprint), listing the board's visible columns, and the ticket is created in the chosen lane at its bottom.
+2. [x] **Given** the modal was opened from a lane's New ticket button, **then** Lane starts on that lane.
+3. [x] **Given** the board has focus and no dialog is open and no text field has focus, **when** the user presses `c`, **then** the modal opens with focus in Title and Lane on the lane of the focused card, or on the first column when no card has focus.
+4. [x] The Keyboard shortcuts modal lists `c` as `New ticket`.
+5. [x] **Given** the board is read-only, **when** the user presses `c`, **then** nothing opens.
 
 ### Feature checklist
 

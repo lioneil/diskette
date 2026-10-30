@@ -1,5 +1,8 @@
 import { onBeforeUnmount, onMounted } from 'vue';
+import { useBoard } from '@/composables/useBoard.js';
 import { useCommandPalette } from '@/composables/useCommandPalette.js';
+import { useMeta } from '@/composables/useMeta.js';
+import { useNewTicket } from '@/composables/useNewTicket.js';
 import { useOverlay } from '@/composables/useOverlay.js';
 import { useSettingsModal } from '@/composables/useSettingsModal.js';
 import { useShortcutsModal } from '@/composables/useShortcutsModal.js';
@@ -16,6 +19,16 @@ export function useShortcuts() {
   const { toggle: side, closeOnEscape: escape } = useSidebar();
   const { isAnyOpen } = useOverlay();
   const overlay = () => isAnyOpen.value;
+  const { columns, tickets } = useBoard();
+  const { canWrite } = useMeta();
+  const { open: newTicket } = useNewTicket();
+
+  // The lane of the card holding focus, else the first shown lane; nothing when no lane is shown.
+  function newTicketLane() {
+    const code = document.activeElement?.closest('[data-code]')?.dataset.code;
+    const card = tickets.value.find((t) => t.code === code);
+    return card?.column ?? columns.value.find((c) => !c.hidden)?.name;
+  }
 
   function onKey(e) {
     const mod = e.ctrlKey || e.metaKey;
@@ -48,6 +61,11 @@ export function useShortcuts() {
     } else if (k === '[') {
       e.preventDefault();
       side();
+    } else if (k === 'c' && !e.shiftKey && canWrite.value) {
+      const lane = newTicketLane();
+      if (!lane) return;
+      e.preventDefault();
+      newTicket(lane);
     }
   }
 

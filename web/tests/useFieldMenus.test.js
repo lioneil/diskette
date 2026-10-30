@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { useFieldMenus } from '@/composables/useFieldMenus.js';
 
-const { typeItems, priorityItems, assigneeItems, sprintItems } = useFieldMenus();
+const { typeItems, priorityItems, laneItems, assigneeItems, sprintItems } = useFieldMenus();
 
 const keys = (items) => items.map((it) => it.key);
 const checked = (items) => items.filter((it) => it.checked).map((it) => it.key);
@@ -12,6 +12,15 @@ describe('useFieldMenus', () => {
     expect(typeItems('bug').find((it) => it.key === 'bug').label).toBe('Bug');
     expect(checked(priorityItems('High'))).toEqual(['High']);
     expect(keys(priorityItems('High'))).toEqual(['Highest', 'High', 'Medium', 'Low', 'Lowest']);
+  });
+
+  it('lists the shown lanes with their titles and dots and marks the current one', () => {
+    const columns = [{ name: 'backlog' }, { name: 'in-progress' }, { name: 'archive', hidden: true }];
+    const items = laneItems(columns, 'in-progress');
+    expect(keys(items)).toEqual(['backlog', 'in-progress']);
+    expect(items.map((it) => it.label)).toEqual(['Backlog', 'In progress']);
+    expect(items.every((it) => it.dot)).toBe(true);
+    expect(checked(items)).toEqual(['in-progress']);
   });
 
   it('lists the team with a handle, then Unassigned', () => {

@@ -1,3 +1,4 @@
+import { useBoard } from '@/composables/useBoard.js';
 import { useFormat } from '@/composables/useFormat.js';
 
 const TYPES = ['feature', 'task', 'bug', 'epic'];
@@ -6,10 +7,11 @@ const PRIORITIES = ['Highest', 'High', 'Medium', 'Low', 'Lowest'];
 // Marks the item whose key is current as the chosen one.
 const mark = (items, current) => items.map((it) => ({ ...it, checked: it.key === current }));
 
-// The menus a ticket's type, priority, assignee and sprint are picked from, the same in the New ticket modal and in
+// The menus a ticket's type, priority, lane, assignee and sprint are picked from, the same in the New ticket modal and in
 // the drawer. Each takes the value chosen now; the empty choice, Unassigned or No sprint, comes last.
 export function useFieldMenus() {
   const { cap } = useFormat();
+  const { columnTitle, columnDot } = useBoard();
 
   const typeItems = (current) =>
     mark(
@@ -33,6 +35,15 @@ export function useFieldMenus() {
       current,
     );
 
+  // A hidden column takes no new tickets. Each lane carries its status dot.
+  const laneItems = (columns, current) =>
+    mark(
+      columns
+        .filter((c) => !c.hidden)
+        .map((c) => ({ key: c.name, label: columnTitle(c.name), dot: columnDot(c.name) })),
+      current,
+    );
+
   // Only a planned or an active sprint takes tickets.
   const sprintItems = (sprints, current) =>
     mark(
@@ -45,5 +56,5 @@ export function useFieldMenus() {
       current,
     );
 
-  return { mark, typeItems, priorityItems, assigneeItems, sprintItems };
+  return { mark, typeItems, priorityItems, laneItems, assigneeItems, sprintItems };
 }

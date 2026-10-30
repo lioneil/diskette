@@ -21,6 +21,8 @@ const { isOpen, close } = useShortcutsModal();
             <dd><Kbd mod /><Kbd>,</Kbd></dd>
             <dt>Filter the board</dt>
             <dd><Kbd>/</Kbd></dd>
+            <dt>New ticket</dt>
+            <dd><Kbd>c</Kbd></dd>
             <dt>Move between cards</dt>
             <dd><Kbd>←</Kbd><Kbd>↑</Kbd><Kbd>↓</Kbd><Kbd>→</Kbd></dd>
             <dt>Move the focused card</dt>
