@@ -74,7 +74,7 @@ export function useDropMenu(props, onPick, panel) {
     else if (e.key === 'ArrowUp') focusRow(i < 0 ? list.length - 1 : i - 1);
     else if (e.key === 'Home') focusRow(0);
     else if (e.key === 'End') focusRow(list.length - 1);
-    else if (e.key === 'Tab') close(false);
+    else if (e.key === 'Tab') close(true);
     else return;
     if (e.key !== 'Tab') e.preventDefault();
   }

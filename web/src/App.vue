@@ -3,6 +3,8 @@ import DefaultLayout from '@/layouts/default.vue';
 import CommandPalette from '@/components/command/CommandPalette.vue';
 import SettingsModal from '@/components/settings/SettingsModal.vue';
 import ShortcutsModal from '@/components/shortcuts/ShortcutsModal.vue';
+import ConfirmDialog from '@/components/controls/ConfirmDialog.vue';
+import LiveRegion from '@/components/shells/LiveRegion.vue';
 import Toaster from '@/components/controls/Toaster.vue';
 import { useBootstrap } from '@/composables/useBootstrap.js';
 
@@ -17,4 +19,6 @@ useBootstrap();
   <SettingsModal />
   <ShortcutsModal />
   <Toaster />
+  <ConfirmDialog />
+  <LiveRegion />
 </template>

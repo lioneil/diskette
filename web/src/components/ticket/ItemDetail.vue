@@ -15,6 +15,7 @@ import TicketMeta from './TicketMeta.vue';
 import TicketLinks from '@/components/ticket/TicketLinks.vue';
 import TicketComments from '@/components/ticket/TicketComments.vue';
 import { useFocusTrap } from '@/composables/useFocusTrap.js';
+import { useOverlay } from '@/composables/useOverlay.js';
 import { useResizablePanel } from '@/composables/useResizablePanel.js';
 import { useTicketPanel } from '@/composables/useTicketPanel.js';
 
@@ -24,6 +25,7 @@ const props = defineProps({ code: { type: String, required: true } });
 const emit = defineEmits(['close']);
 
 const route = useRoute();
+const { isAnyOpen } = useOverlay();
 
 const panel = useTemplateRef('panel');
 const bodyEl = useTemplateRef('bodyEl');
@@ -48,7 +50,7 @@ const { width, max, min, initial, dragging, onDown, onMove, onUp, onResizeKey, s
   gap: 160,
 });
 
-useFocusTrap(panel, () => true);
+useFocusTrap(panel, () => !isAnyOpen.value);
 </script>
 
 <template>
