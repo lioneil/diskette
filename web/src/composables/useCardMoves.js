@@ -1,0 +1,62 @@
+import { nextTick } from 'vue';
+import { useAnnounce } from '@/composables/useAnnounce.js';
+import { useBoard } from '@/composables/useBoard.js';
+import { useBoardView } from '@/composables/useBoardView.js';
+import { useDropPosition } from '@/composables/useDropPosition.js';
+import { useMeta } from '@/composables/useMeta.js';
+import { useTicketWrites } from '@/composables/useTicketWrites.js';
+
+const ARROWS = ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'];
+
+// Alt and an arrow key move the focused card: up or down one visible place in its lane, left or right to the bottom
+// of the nearest lane that is not collapsed, where the card stays in sight and keeps the focus. The move is announced for a screen reader.
+export function useCardMoves() {
+  const { tickets, columnTitle } = useBoard();
+  const { sort, viewColumns, collapsed } = useBoardView();
+  const { dropPosition } = useDropPosition();
+  const { canWrite } = useMeta();
+  const { move } = useTicketWrites();
+  const { announce } = useAnnounce();
+
+  const lane = (column) => tickets.value.filter((t) => t.column === column).map((t) => t.code);
+
+  function moveWithin(code, column, shown, key) {
+    if (sort.field !== 'manual') {
+      announce('Switch to Manual order to reorder');
+      return false;
+    }
+    const i = shown.indexOf(code);
+    const up = key === 'ArrowUp';
+    if (i === (up ? 0 : shown.length - 1)) return false;
+    const neighbor = shown[i + (up ? -1 : 1)];
+    move(code, column, dropPosition(lane(column), code, up ? { before: neighbor } : { after: neighbor }));
+    announce(`${code} moved to position ${i + (up ? 0 : 2)} of ${shown.length} in ${columnTitle(column)}`);
+    return true;
+  }
+
+  function moveAcross(code, column, key) {
+    const names = viewColumns.value.map((c) => c.name).filter((n) => n === column || !collapsed.has(n));
+    const target = names[names.indexOf(column) + (key === 'ArrowLeft' ? -1 : 1)];
+    if (!target) return false;
+    move(code, target, null);
+    announce(`${code} moved to ${columnTitle(target)}`);
+    return true;
+  }
+
+  async function onMoveKey(e) {
+    const card = e.target.closest?.('.kcard');
+    if (!card || !canWrite.value || e.ctrlKey || e.metaKey || e.shiftKey || !ARROWS.includes(e.key)) return;
+    e.preventDefault();
+    const code = card.dataset.code;
+    const body = card.closest('[data-column]');
+    const column = body.dataset.column;
+    const shown = [...body.querySelectorAll(':scope > [data-code]')].map((el) => el.dataset.code);
+    const vertical = e.key === 'ArrowUp' || e.key === 'ArrowDown';
+    const moved = vertical ? moveWithin(code, column, shown, e.key) : moveAcross(code, column, e.key);
+    if (!moved) return;
+    await nextTick();
+    document.querySelector(`.kcard[data-code="${CSS.escape(code)}"]`)?.focus({ preventScroll: true });
+  }
+
+  return { onMoveKey };
+}

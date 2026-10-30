@@ -1,8 +1,12 @@
 <script setup>
 import DefaultLayout from '@/layouts/default.vue';
+import NewTicketModal from '@/components/board/NewTicketModal.vue';
 import CommandPalette from '@/components/command/CommandPalette.vue';
 import SettingsModal from '@/components/settings/SettingsModal.vue';
 import ShortcutsModal from '@/components/shortcuts/ShortcutsModal.vue';
+import AddDocumentModal from '@/components/ticket/AddDocumentModal.vue';
+import ConfirmDialog from '@/components/controls/ConfirmDialog.vue';
+import LiveRegion from '@/components/shells/LiveRegion.vue';
 import Toaster from '@/components/controls/Toaster.vue';
 import { useBootstrap } from '@/composables/useBootstrap.js';
 
@@ -15,6 +19,10 @@ useBootstrap();
   </DefaultLayout>
   <CommandPalette />
   <SettingsModal />
+  <NewTicketModal />
+  <AddDocumentModal />
   <ShortcutsModal />
   <Toaster />
+  <ConfirmDialog />
+  <LiveRegion />
 </template>

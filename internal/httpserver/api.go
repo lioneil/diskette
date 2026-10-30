@@ -9,7 +9,8 @@ import (
 	"github.com/lioneil/diskette/internal/index"
 )
 
-// meta describes the project, its columns and team, and me, which is null when whoami would fail.
+// meta describes the project, its columns and team, me, which is null when whoami would fail, the kinds of document
+// its tickets have, and whether the asking board may change tickets.
 func (s *Server) meta(w http.ResponseWriter, r *http.Request) {
 	s.read(w, func() (any, error) {
 		cfg := s.svc.Config()
@@ -17,10 +18,15 @@ func (s *Server) meta(w http.ResponseWriter, r *http.Request) {
 		for i, name := range cfg.Workflow.Columns {
 			columns[i] = api.Column{Name: name, Resolved: cfg.IsResolved(name), Hidden: cfg.IsHidden(name)}
 		}
-		m := api.Meta{Name: cfg.Project.Name, Key: cfg.Project.Key, Dir: cfg.Dir, Columns: columns, Team: s.svc.Team()}
+		m := api.Meta{Name: cfg.Project.Name, Key: cfg.Project.Key, Dir: cfg.Dir, Columns: columns, Team: s.svc.Team(), CanWrite: s.canWrite(r)}
 		if me, err := s.svc.Me(); err == nil {
 			m.Me = &me
 		}
+		kinds, err := s.svc.DocKinds()
+		if err != nil {
+			return nil, err
+		}
+		m.DocKinds = kinds
 		return m, nil
 	})
 }

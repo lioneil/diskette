@@ -1,0 +1,378 @@
+import { computed, nextTick, onBeforeUnmount, ref, watch } from 'vue';
+import { useEditGuard } from '@/composables/useEditGuard.js';
+import { useEditSession } from '@/composables/useEditSession.js';
+import { useMeta } from '@/composables/useMeta.js';
+
+// The toolbar's groups, in the order they show: text, blocks, insert and history.
+const TOOLS = [
+  [
+    { name: 'bold', label: 'Bold', icon: 'bold' },
+    { name: 'italic', label: 'Italic', icon: 'italic' },
+    { name: 'strike', label: 'Strikethrough', icon: 'strikethrough' },
+    { name: 'code', label: 'Inline code', icon: 'code' },
+  ],
+  [
+    { name: 'h2', label: 'Heading 2', icon: 'heading-2' },
+    { name: 'h3', label: 'Heading 3', icon: 'heading-3' },
+    { name: 'bullets', label: 'Bulleted list', icon: 'list' },
+    { name: 'numbers', label: 'Numbered list', icon: 'list-ordered' },
+    { name: 'tasks', label: 'Task list', icon: 'list-todo' },
+    { name: 'quote', label: 'Quote', icon: 'text-quote' },
+    { name: 'codeBlock', label: 'Code block', icon: 'square-code' },
+  ],
+  [
+    { name: 'link', label: 'Link', icon: 'link' },
+    { name: 'table', label: 'Table', icon: 'table' },
+    { name: 'rule', label: 'Divider', icon: 'minus' },
+  ],
+  [
+    { name: 'undo', label: 'Undo', icon: 'undo-2' },
+    { name: 'redo', label: 'Redo', icon: 'redo-2' },
+  ],
+];
+
+const COMMANDS = {
+  bold: (c) => c.toggleBold(),
+  italic: (c) => c.toggleItalic(),
+  strike: (c) => c.toggleStrike(),
+  code: (c) => c.toggleCode(),
+  h2: (c) => c.toggleHeading({ level: 2 }),
+  h3: (c) => c.toggleHeading({ level: 3 }),
+  bullets: (c) => c.toggleBulletList(),
+  numbers: (c) => c.toggleOrderedList(),
+  tasks: (c) => c.toggleTaskList(),
+  quote: (c) => c.toggleBlockquote(),
+  codeBlock: (c) => c.toggleCodeBlock(),
+  rule: (c) => c.setHorizontalRule(),
+  table: (c) => c.insertTable({ rows: 3, cols: 3, withHeaderRow: true }),
+  undo: (c) => c.undo(),
+  redo: (c) => c.redo(),
+};
+
+// The tools that switch a format on and off, and what the editor reports while it is on.
+const PRESSED = {
+  bold: ['bold'],
+  italic: ['italic'],
+  strike: ['strike'],
+  code: ['code'],
+  h2: ['heading', { level: 2 }],
+  h3: ['heading', { level: 3 }],
+  bullets: ['bulletList'],
+  numbers: ['orderedList'],
+  tasks: ['taskList'],
+  quote: ['blockquote'],
+  codeBlock: ['codeBlock'],
+  link: ['link'],
+};
+
+const NAMES = TOOLS.flat().map((t) => t.name);
+const ROVING = ['ArrowLeft', 'ArrowRight', 'Home', 'End'];
+
+const trimEnd = (text) => text.replace(/\s+$/, '');
+
+// The edit of the open ticket's description: TipTap on the Visual tab and the source on the Markdown tab. ticket
+// returns the ticket the drawer shows and writes is the store. area and mount are template refs of the element around
+// the description and the element TipTap mounts in, and scroller holds the drawer body. Only save() saves.
+export function useBodyEditor(ticket, writes, { area, mount, scroller }) {
+  const { canWrite } = useMeta();
+  const session = useEditSession(ticket, 'body', writes);
+
+  const editing = ref(false);
+  const tab = ref('visual');
+  const needsMarkdown = ref(false);
+  const draft = ref('');
+  const pressed = ref({});
+  const able = ref({});
+  const current = ref(NAMES[0]);
+  const linkOpen = ref(false);
+  const linkHref = ref('');
+  const linkError = ref('');
+  const hadLink = ref(false);
+
+  let editor = null;
+  let linkAddress = null;
+  // Whether the Visual tab's text changed since it was last set from draft.
+  let changed = false;
+  let opening = false;
+
+  // The one toolbar button Tab reaches: the last one used, or the first that works.
+  const stop = computed(() => (able.value[current.value] ? current.value : NAMES.find((n) => able.value[n]) || ''));
+
+  const text = () => (tab.value === 'visual' && editor && changed ? editor.getMarkdown() : draft.value);
+  const isChanged = () => trimEnd(text()) !== trimEnd(session.base.value.value ?? '');
+
+  useEditGuard(session, () => editing.value && isChanged());
+
+  function refresh() {
+    const visual = tab.value === 'visual' && editor !== null;
+    pressed.value = Object.fromEntries(
+      Object.entries(PRESSED).map(([name, args]) => [name, visual && editor.isActive(...args)]),
+    );
+    able.value = Object.fromEntries(
+      NAMES.map((name) => [name, visual && (name === 'link' || COMMANDS[name](editor.can().chain()).run())]),
+    );
+  }
+
+  const isActive = (name) => (name in PRESSED ? pressed.value[name] === true : undefined);
+  const canRun = (name) => able.value[name] === true;
+
+  function focusText() {
+    if (tab.value === 'visual' && editor) editor.commands.focus('start', { scrollIntoView: false });
+    else area.value?.querySelector('.dk-src')?.focus({ preventScroll: true });
+  }
+
+  // Replaces the Visual tab's text with draft, outside the undo history.
+  function fill() {
+    editor.chain().setMeta('addToHistory', false).setContent(draft.value, { contentType: 'markdown' }).run();
+    changed = false;
+    refresh();
+  }
+
+  async function mountEditor() {
+    const { useEditorKit } = await import('@/composables/useEditorKit.js');
+    if (!editing.value || editor || !mount.value) return;
+    const kit = useEditorKit();
+    linkAddress = kit.linkAddress;
+    editor = kit.createEditor(draft.value, mount.value);
+    editor.setOptions({
+      editorProps: {
+        attributes: { class: 'dk-md', role: 'textbox', 'aria-multiline': 'true', 'aria-label': 'Description' },
+      },
+    });
+    // The editor tidies a new document on its first transaction, such as adding an empty last paragraph. Running
+    // one now keeps that out of the undo history and out of what counts as a change.
+    editor.view.dispatch(editor.state.tr.setMeta('addToHistory', false));
+    editor.on('update', () => {
+      changed = true;
+    });
+    editor.on('transaction', refresh);
+    editor.on('selectionUpdate', refresh);
+    changed = false;
+    refresh();
+  }
+
+  function destroy() {
+    editor?.destroy();
+    editor = null;
+    changed = false;
+    linkOpen.value = false;
+  }
+
+  async function open() {
+    if (!canWrite.value || editing.value || opening) return;
+    opening = true;
+    const top = scroller.value?.scrollTop ?? 0;
+    try {
+      const { useEditorKit } = await import('@/composables/useEditorKit.js');
+      const body = ticket().body ?? '';
+      const fit = useEditorKit().fidelity(body);
+      session.start();
+      draft.value = body;
+      needsMarkdown.value = fit.needsMarkdown;
+      tab.value = fit.needsMarkdown ? 'markdown' : 'visual';
+      current.value = NAMES[0];
+      editing.value = true;
+      await nextTick();
+      if (tab.value === 'visual') await mountEditor();
+      else refresh();
+      if (scroller.value) scroller.value.scrollTop = top;
+      focusText();
+    } finally {
+      opening = false;
+    }
+  }
+
+  async function close() {
+    destroy();
+    session.finish();
+    editing.value = false;
+    await nextTick();
+    area.value?.querySelector('.dk-editable')?.focus({ preventScroll: true });
+  }
+
+  async function setTab(name) {
+    if (!editing.value || tab.value === name) return;
+    linkOpen.value = false;
+    if (name === 'markdown') {
+      if (editor && changed) draft.value = editor.getMarkdown();
+      tab.value = 'markdown';
+      refresh();
+      await nextTick();
+    } else {
+      tab.value = 'visual';
+      await nextTick();
+      if (editor) fill();
+      else await mountEditor();
+    }
+    focusText();
+  }
+
+  // A click on the description opens it, unless it follows a link or ends a selection of its text.
+  function click(e) {
+    if (e.target.closest('a') || String(window.getSelection()).trim()) return;
+    open();
+  }
+
+  async function save() {
+    if (!editing.value || session.state.value === 'conflict') return;
+    if (!isChanged()) {
+      close();
+      return;
+    }
+    if (await session.save(text(), `Saved the description of ${ticket().code}`)) close();
+  }
+
+  async function discard() {
+    if (!editing.value) return;
+    if (!isChanged()) {
+      close();
+      return;
+    }
+    if (await session.confirmDiscard()) close();
+  }
+
+  async function keep() {
+    if (await session.keepMine(text(), `Saved the description of ${ticket().code}`)) close();
+  }
+
+  function take() {
+    session.takeTheirs();
+    close();
+  }
+
+  async function copy() {
+    if (await session.copyMine(text())) close();
+  }
+
+  async function reload() {
+    const fresh = await session.reload(text());
+    if (fresh === null) return;
+    draft.value = fresh;
+    if (editor) fill();
+  }
+
+  function openLink() {
+    hadLink.value = editor.isActive('link');
+    linkHref.value = hadLink.value ? editor.getAttributes('link').href || '' : '';
+    linkError.value = '';
+    linkOpen.value = true;
+  }
+
+  function closeLink(refocus = true) {
+    linkOpen.value = false;
+    if (refocus) editor?.commands.focus(null, { scrollIntoView: false });
+  }
+
+  function applyLink() {
+    if (!linkHref.value.trim()) return;
+    const href = linkAddress(linkHref.value);
+    if (!href) {
+      linkError.value = 'Use a web or email address';
+      return;
+    }
+    const chain = editor.chain().focus();
+    if (editor.isActive('link')) chain.extendMarkRange('link').setLink({ href }).run();
+    else if (editor.state.selection.empty)
+      chain.insertContent({ type: 'text', text: href, marks: [{ type: 'link', attrs: { href } }] }).run();
+    else chain.setLink({ href }).run();
+    closeLink(false);
+  }
+
+  function removeLink() {
+    editor.chain().focus().extendMarkRange('link').unsetLink().run();
+    closeLink(false);
+  }
+
+  function run(name) {
+    if (!editor || tab.value !== 'visual' || !canRun(name)) return;
+    current.value = name;
+    if (name === 'link') {
+      if (linkOpen.value) closeLink();
+      else openLink();
+      return;
+    }
+    COMMANDS[name](editor.chain().focus()).run();
+  }
+
+  // Arrow keys, Home and End move along the toolbar's buttons, and along the Visual and Markdown tabs.
+  function rove(e) {
+    const tool = e.target.closest('.dk-tb');
+    if (tool) {
+      const tools = [...area.value.querySelectorAll('.dk-tb:not(:disabled)')];
+      const i = tools.indexOf(tool);
+      const next =
+        e.key === 'Home'
+          ? tools[0]
+          : e.key === 'End'
+            ? tools.at(-1)
+            : tools[(i + (e.key === 'ArrowRight' ? 1 : -1) + tools.length) % tools.length];
+      current.value = next.dataset.tool;
+      next.focus();
+    } else {
+      setTab(e.target.dataset.tab === 'visual' ? 'markdown' : 'visual').then(() =>
+        area.value.querySelector('[role="tab"][aria-selected="true"]')?.focus(),
+      );
+    }
+  }
+
+  // Runs before the editor sees the key, so Ctrl+Enter saves where TipTap would add a line break.
+  function onKeydown(e) {
+    if (!editing.value) return;
+    if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
+      e.preventDefault();
+      e.stopPropagation();
+      save();
+    } else if (e.key === 'Escape') {
+      e.preventDefault();
+      e.stopPropagation();
+      if (linkOpen.value) closeLink();
+      else discard();
+    } else if (ROVING.includes(e.key) && e.target.closest?.('.dk-tb, [role="tab"]')) {
+      if (e.target.matches('[role="tab"]') && (e.key === 'Home' || e.key === 'End')) return;
+      e.preventDefault();
+      e.stopPropagation();
+      rove(e);
+    }
+  }
+
+  watch(
+    () => ticket().code,
+    () => {
+      if (!editing.value) return;
+      destroy();
+      session.finish();
+      editing.value = false;
+    },
+  );
+  onBeforeUnmount(destroy);
+
+  return {
+    editing,
+    tab,
+    needsMarkdown,
+    draft,
+    session,
+    tools: TOOLS,
+    stop,
+    linkOpen,
+    linkHref,
+    linkError,
+    hadLink,
+    open,
+    click,
+    setTab,
+    onKeydown,
+    run,
+    isActive,
+    canRun,
+    save,
+    discard,
+    keep,
+    take,
+    copy,
+    reload,
+    applyLink,
+    removeLink,
+    closeLink,
+  };
+}

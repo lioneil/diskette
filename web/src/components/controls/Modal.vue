@@ -15,6 +15,8 @@ const props = defineProps({
   dialogClass: { type: [String, Array], default: '' },
   // Focus the close button when the dialog opens, for a dialog with nothing else to focus.
   autofocusClose: { type: Boolean, default: false },
+  // A confirm shows no close button; Escape and its Cancel button still close it.
+  closable: { type: Boolean, default: true },
 });
 const emit = defineEmits(['close']);
 const dialog = useTemplateRef('dialog');
@@ -38,7 +40,7 @@ useFocusTrap(dialog, () => true);
         <slot name="head">
           <h2 :id="titleId" class="dialog-title">{{ title }}</h2>
         </slot>
-        <Button v-autofocus="autofocusClose" icon-only aria-label="Close" @click="emit('close')">
+        <Button v-if="closable" v-autofocus="autofocusClose" icon-only aria-label="Close" @click="emit('close')">
           <IconX />
         </Button>
       </div>

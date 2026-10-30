@@ -14,9 +14,10 @@ function dispatch(event, openCode) {
 // One event stream for the whole app, shared by every caller. connected is false while it is down.
 const connected = ref(true);
 // Counters the views watch: refreshed rises when the open ticket should be fetched again, pulse
-// when any change arrived.
+// when any change arrived. lastEvent is the latest event, which an open edit compares with the hash it began from.
 const refreshed = ref(0);
 const pulse = ref(0);
+const lastEvent = ref(null);
 
 const AWAY = 30000;
 
@@ -27,15 +28,41 @@ let awaySince = 0;
 let openCode = () => null;
 
 const { load } = useBoard();
-const reloadBoard = useDebounce(() => load(), 150);
+
+// A drag holds the board's reloads: replacing the lanes while SortableJS has moved the dragged card into another one
+// would leave Vue patching a page it no longer matches. The reloads asked for meanwhile run once, on release.
+let held = false;
+let missed = null;
+
+function loadBoard(options) {
+  if (!held) {
+    load(options);
+    return;
+  }
+  missed = { fresh: missed?.fresh === true || options?.fresh === true };
+}
+
+function hold() {
+  held = true;
+}
+
+function release() {
+  held = false;
+  const options = missed;
+  missed = null;
+  if (options) load(options);
+}
+
+const reloadBoard = useDebounce(() => loadBoard(), 150);
 
 function reloadAll() {
-  load({ fresh: true });
+  loadBoard({ fresh: true });
   if (openCode()) refreshed.value++;
 }
 
 function onEvent(event) {
   const act = dispatch(event, openCode());
+  lastEvent.value = event;
   pulse.value++;
   if (act.reloadBoard) reloadBoard();
   if (act.refetchTicket) refreshed.value++;
@@ -88,5 +115,5 @@ function retry() {
 }
 
 export function useLiveUpdates() {
-  return { start, retry, connected, refreshed, pulse };
+  return { start, retry, hold, release, connected, refreshed, pulse, lastEvent };
 }

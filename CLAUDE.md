@@ -11,7 +11,24 @@ This repo keeps `.diskette/team.yml` out of git through `.git/info/exclude`, so 
 ```
 printf '.diskette/team.yml\n' >> .git/info/exclude
 go build -o /tmp/diskette ./cmd/diskette
-/tmp/diskette team add lioneil --name "John Lioneil Dionisio"
-/tmp/diskette whoami lioneil
+/tmp/diskette team add <username> --name "<full name>"
+/tmp/diskette whoami <username>
 make hooks
 ```
+
+## Feature tickets
+
+Every new feature ticket carries a `### Feature checklist` section, after Acceptance Criteria and before Out of Scope, with one `####` subsection per item below. Each subsection says what the feature does for that item, or `N/A` with a short reason. The checklist exists so a feature ships complete: nothing in it is left for a later ticket to discover.
+
+- **Settings entry**: what the user can configure, where it appears in the Settings modal, its default, and where it is stored (browser storage, `.diskette/config.yml`, `.diskette/local.yml`).
+- **Keyboard shortcut**: the key that runs it, checked against the browser's reserved keys and the board's existing shortcuts, and its row in the Keyboard shortcuts modal.
+- **Context menu entry**: which context menu it adds to (a card's, the drawer's, a lane's), the item's label, icon and position in that menu, and its keyboard path (the Menu key or Shift+F10 opens the menu where a mouse would right-click).
+- **Keyboard navigation**: how every control is reached and operated without a mouse: Tab order, arrow keys (a dropdown changes its value with the arrows without opening, like a native select), Enter, Space, Escape, and where focus goes after each action.
+- **Accessibility**: accessible names and roles, focus visibility, live announcements, color contrast in both themes, and reduced motion.
+- **Components and styling**: which existing components and Gesso classes it reuses, which new ones it needs and why, and the mockup the user approves before the UI is built.
+- **Responsive layout**: how it looks and works at 1440 px and at 390 px, with no sideways page scroll.
+- **Read-only board**: what a viewer without write access sees (`can_write` false), and what the server refuses.
+- **Empty, loading and error states**: the copy for each, and the toast wording for each change.
+- **Live updates**: how a change from the CLI, an agent or another browser appears, and what happens on a conflicting save.
+- **CLI, MCP and API parity**: the matching command, MCP tool and `/api/v1` route, or why the feature is browser only.
+- **Documentation**: the `--help` text, README or wiki pages the feature changes.

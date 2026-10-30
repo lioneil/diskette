@@ -1,0 +1,230 @@
+package httpserver
+
+import (
+	"encoding/json"
+	"errors"
+	"io"
+	"net/http"
+	"os"
+	"path/filepath"
+	"strings"
+
+	"github.com/lioneil/diskette/internal/api"
+	"github.com/lioneil/diskette/internal/domain"
+	"github.com/lioneil/diskette/internal/fail"
+	"github.com/lioneil/diskette/internal/store"
+)
+
+// maxBody is the largest request body the API reads, 1 MiB.
+const maxBody = 1 << 20
+
+type createRequest struct {
+	Title    string `json:"title"`
+	Type     string `json:"type"`
+	Priority string `json:"priority"`
+	Assignee string `json:"assignee"`
+	Points   *int   `json:"points"`
+	Sprint   string `json:"sprint"`
+	Column   string `json:"column"`
+	Body     string `json:"body"`
+}
+
+// editRequest names the fields to change; a field left out is kept.
+type editRequest struct {
+	Title        *string   `json:"title"`
+	Type         *string   `json:"type"`
+	Priority     *string   `json:"priority"`
+	Assignee     *string   `json:"assignee"`
+	Due          *string   `json:"due"`
+	Parent       *string   `json:"parent"`
+	Sprint       *string   `json:"sprint"`
+	Points       *int      `json:"points"`
+	Labels       *[]string `json:"labels"`
+	Body         *string   `json:"body"`
+	ExpectedHash string    `json:"expected_hash"`
+}
+
+// decodeBody reads r's body, one JSON value, into v. A body over maxBody, a field v does not have, or anything but
+// one JSON value is answered here with 400, and decodeBody reports false.
+func decodeBody(w http.ResponseWriter, r *http.Request, v any) bool {
+	dec := json.NewDecoder(http.MaxBytesReader(w, r.Body, maxBody))
+	dec.DisallowUnknownFields()
+	err := dec.Decode(v)
+	if err == nil && dec.More() {
+		err = errors.New("more than one JSON value")
+	}
+	if err == nil {
+		return true
+	}
+	message := "the request body is not valid JSON: " + err.Error()
+	var tooBig *http.MaxBytesError
+	switch {
+	case errors.As(err, &tooBig):
+		message = "the request body is over 1 MiB"
+	case errors.Is(err, io.EOF):
+		message = "the request needs a JSON body"
+	case strings.HasPrefix(err.Error(), "json: unknown field "):
+		message = strings.TrimPrefix(err.Error(), "json: ")
+	}
+	writeJSON(w, http.StatusBadRequest, api.ErrorEnvelope{Error: api.Error{Code: string(fail.Validation), Message: message}})
+	return false
+}
+
+// write refreshes the index, runs fn holding the lock and answers with the status and value fn returns, or with no
+// body for a nil value. It then refreshes again, which announces the change to every open board before this answer
+// is written. A conflict over the ticket code includes that ticket file's current hash and text.
+func (s *Server) write(w http.ResponseWriter, code string, fn func() (int, any, error)) {
+	if err := s.refresh(); err != nil {
+		writeError(w, err)
+		return
+	}
+	s.mu.Lock()
+	done, v, err := fn()
+	var current []byte
+	if err != nil && code != "" && fail.As(err).Kind == fail.Conflict {
+		current = s.ticketFile(code)
+	}
+	s.mu.Unlock()
+	if err != nil {
+		f := fail.As(err)
+		e := api.Error{Code: string(f.Kind), Message: f.Message, Hint: f.Hint}
+		if current != nil {
+			e.Hash, e.Content = store.HashBytes(current), string(current)
+		}
+		writeJSON(w, status(f), api.ErrorEnvelope{Error: e})
+		return
+	}
+	// A refresh that fails here is reported by the next read; the change itself was made.
+	_ = s.refresh()
+	if v == nil {
+		w.WriteHeader(done)
+		return
+	}
+	writeJSON(w, done, v)
+}
+
+// ticketFile reads the indexed ticket code's file, or returns nil when it cannot. The caller holds mu.
+func (s *Server) ticketFile(code string) []byte {
+	t, err := s.svc.Get(code)
+	if err != nil {
+		return nil
+	}
+	data, err := os.ReadFile(filepath.Join(s.svc.Config().Dir, filepath.FromSlash(t.Path)))
+	if err != nil {
+		return nil
+	}
+	return data
+}
+
+// create makes a ticket, as diskette new does, in the column the request names or the first one.
+func (s *Server) create(w http.ResponseWriter, r *http.Request) {
+	var in createRequest
+	if !decodeBody(w, r, &in) {
+		return
+	}
+	s.write(w, "", func() (int, any, error) {
+		t, err := s.svc.Create(domain.NewTicket{Title: in.Title, Type: in.Type, Priority: in.Priority, Assignee: in.Assignee, Points: in.Points, Sprint: in.Sprint, Column: in.Column, Body: in.Body})
+		return http.StatusCreated, t, err
+	})
+}
+
+// edit changes the fields the request names, as diskette edit does. It needs the hash the edit started from, so the
+// board never overwrites a ticket it has not read.
+func (s *Server) edit(w http.ResponseWriter, r *http.Request) {
+	var in editRequest
+	if !decodeBody(w, r, &in) {
+		return
+	}
+	if in.ExpectedHash == "" {
+		writeJSON(w, http.StatusPreconditionRequired, api.ErrorEnvelope{Error: api.Error{Code: string(fail.Validation), Message: "an edit needs expected_hash", Hint: "send the hash the edit started from"}})
+		return
+	}
+	code := r.PathValue("code")
+	s.write(w, code, func() (int, any, error) {
+		t, err := s.svc.Update(code, domain.Edit{Title: in.Title, Type: in.Type, Priority: in.Priority, Assignee: in.Assignee, Due: in.Due, Parent: in.Parent, Sprint: in.Sprint, Points: in.Points, Labels: in.Labels, Body: in.Body, ExpectedHash: in.ExpectedHash})
+		return http.StatusOK, t, err
+	})
+}
+
+type moveRequest struct {
+	Column   string `json:"column"`
+	Position *int   `json:"position"`
+}
+
+type linkRequest struct {
+	Kind   string `json:"kind"`
+	Target string `json:"target"`
+}
+
+type docRequest struct {
+	Kind string `json:"kind"`
+}
+
+// move puts a ticket in a column and, when the request gives a position, at that 0-based place in its lane.
+func (s *Server) move(w http.ResponseWriter, r *http.Request) {
+	var in moveRequest
+	if !decodeBody(w, r, &in) {
+		return
+	}
+	code := r.PathValue("code")
+	s.write(w, code, func() (int, any, error) {
+		t, err := s.svc.Move(code, in.Column, in.Position)
+		return http.StatusOK, t, err
+	})
+}
+
+// link records a link on the ticket's file, as diskette link does.
+func (s *Server) link(w http.ResponseWriter, r *http.Request) {
+	var in linkRequest
+	if !decodeBody(w, r, &in) {
+		return
+	}
+	code := r.PathValue("code")
+	s.write(w, code, func() (int, any, error) {
+		t, err := s.svc.Link(code, in.Kind, in.Target)
+		return http.StatusOK, t, err
+	})
+}
+
+// unlink removes a link, as diskette unlink does.
+func (s *Server) unlink(w http.ResponseWriter, r *http.Request) {
+	var in linkRequest
+	if !decodeBody(w, r, &in) {
+		return
+	}
+	code := r.PathValue("code")
+	s.write(w, code, func() (int, any, error) {
+		t, err := s.svc.Unlink(code, in.Kind, in.Target)
+		return http.StatusOK, t, err
+	})
+}
+
+// doc adds a document of a kind to the ticket's folder, as diskette doc does: 201 with the new one, or 200 with the
+// one the ticket already has.
+func (s *Server) doc(w http.ResponseWriter, r *http.Request) {
+	var in docRequest
+	if !decodeBody(w, r, &in) {
+		return
+	}
+	code := r.PathValue("code")
+	s.write(w, code, func() (int, any, error) {
+		d, created, err := s.svc.Doc(code, in.Kind)
+		if created {
+			return http.StatusCreated, d, err
+		}
+		return http.StatusOK, d, err
+	})
+}
+
+// remove archives a ticket, as diskette delete does, or with hard=1 deletes its folder and answers 204.
+func (s *Server) remove(w http.ResponseWriter, r *http.Request) {
+	code := r.PathValue("code")
+	hard := r.URL.Query().Get("hard") == "1"
+	s.write(w, code, func() (int, any, error) {
+		if hard {
+			return http.StatusNoContent, nil, s.svc.Remove(code)
+		}
+		t, err := s.svc.Archive(code)
+		return http.StatusOK, t, err
+	})
+}

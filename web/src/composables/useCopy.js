@@ -2,19 +2,19 @@ import { useMeta } from './useMeta.js';
 import { useToast } from './useToast.js';
 
 // Copies text to the clipboard and says so. The clipboard can be refused (no permission, an
-// insecure page), in which case the text is shown so it can be copied by hand. Each copy resolves to
-// whether the clipboard took the text.
+// insecure page), in which case the text is shown so it can be copied by hand, or failed is said instead when given.
+// Each copy resolves to whether the clipboard took the text.
 export function useCopy() {
   const { toast } = useToast();
   const { meta } = useMeta();
 
-  async function copy(text, said) {
+  async function copy(text, said, failed = `Cannot reach the clipboard: ${text}`) {
     try {
       await navigator.clipboard.writeText(text);
       toast(said);
       return true;
     } catch {
-      toast(`Cannot reach the clipboard: ${text}`, 'warning');
+      toast(failed, 'warning');
       return false;
     }
   }

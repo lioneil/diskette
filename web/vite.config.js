@@ -43,6 +43,9 @@ export default defineConfig({
     emptyOutDir: false,
     assetsDir: 'assets',
   },
+  test: {
+    include: ['tests/**/*.test.js'],
+  },
   server: {
     port: 5173,
     proxy: {

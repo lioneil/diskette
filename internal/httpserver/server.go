@@ -29,6 +29,8 @@ type Server struct {
 	folders map[string]folder
 	// hosts holds the extra host names and addresses the guards accept, set once by AllowHosts before serving.
 	hosts map[string]bool
+	// writes lets a client on another address change tickets, set once by AllowWrites before serving.
+	writes bool
 	// tokens finds the handle an MCP bearer token acts as, set once by EnableMCP before serving. agents holds the MCP
 	// server built for each handle, guarded by mu, and mcpHandler serves them over streamable HTTP.
 	tokens     func(token string) (string, bool, error)
@@ -45,16 +47,27 @@ func (s *Server) AllowHosts(hosts ...string) {
 	}
 }
 
+// AllowWrites lets a client on another address change tickets, which only this machine may do otherwise. Call it
+// before serving.
+func (s *Server) AllowWrites() { s.writes = true }
+
 // New builds the server for svc, serving the SPA from assets.
 func New(svc *domain.Service, assets fs.FS) *Server {
 	s := &Server{svc: svc, assets: assets, mux: http.NewServeMux(), subs: map[chan api.Event]bool{}, agents: map[string]*mcp.Server{}}
 	s.mcpHandler = mcp.NewStreamableHTTPHandler(agentFor, &mcp.StreamableHTTPOptions{Stateless: true, JSONResponse: true})
 	s.mux.HandleFunc("/mcp", s.serveMCP)
-	s.mux.HandleFunc("GET /api/meta", s.meta)
-	s.mux.HandleFunc("GET /api/tickets", s.tickets)
-	s.mux.HandleFunc("GET /api/tickets/{code}", s.ticket)
-	s.mux.HandleFunc("GET /api/sprints", s.sprints)
-	s.mux.HandleFunc("GET /api/events", s.events)
+	s.mux.HandleFunc("GET /api/v1/meta", s.meta)
+	s.mux.HandleFunc("GET /api/v1/tickets", s.tickets)
+	s.mux.HandleFunc("POST /api/v1/tickets", s.create)
+	s.mux.HandleFunc("GET /api/v1/tickets/{code}", s.ticket)
+	s.mux.HandleFunc("PATCH /api/v1/tickets/{code}", s.edit)
+	s.mux.HandleFunc("DELETE /api/v1/tickets/{code}", s.remove)
+	s.mux.HandleFunc("POST /api/v1/tickets/{code}/move", s.move)
+	s.mux.HandleFunc("POST /api/v1/tickets/{code}/links", s.link)
+	s.mux.HandleFunc("DELETE /api/v1/tickets/{code}/links", s.unlink)
+	s.mux.HandleFunc("POST /api/v1/tickets/{code}/docs", s.doc)
+	s.mux.HandleFunc("GET /api/v1/sprints", s.sprints)
+	s.mux.HandleFunc("GET /api/v1/events", s.events)
 	s.mux.HandleFunc("/api/", s.noRoute)
 	s.mux.HandleFunc("GET /files/{path...}", s.file)
 	s.mux.HandleFunc("/", s.asset)
@@ -62,7 +75,8 @@ func New(svc *domain.Service, assets fs.FS) *Server {
 }
 
 // ServeHTTP refuses a request whose Host or Origin is not this machine, against DNS rebinding and against other
-// sites calling the API from a browser, then routes it.
+// sites calling the API from a browser, and a write from another device unless AllowWrites was called, then routes
+// it.
 func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	if !s.allowed(r.Host) {
 		forbidden(w, "host "+r.Host+" is not this machine")
@@ -73,6 +87,10 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 			forbidden(w, "origin "+origin+" may not call this board")
 			return
 		}
+	}
+	if writing(r) && !s.canWrite(r) {
+		writeJSON(w, http.StatusForbidden, api.ErrorEnvelope{Error: api.Error{Code: "forbidden", Message: "only the machine serving this board can change its tickets", Hint: "restart diskette serve with --allow-writes"}})
+		return
 	}
 	// The mux would answer a path holding . or .. with a redirect to its clean form; a project file path must
 	// already be clean.
@@ -105,6 +123,34 @@ func loopback(host string) bool {
 	}
 	ip := net.ParseIP(host)
 	return ip != nil && ip.IsLoopback()
+}
+
+// writing reports whether r asks to change something: any method but GET and HEAD under /api/v1/.
+func writing(r *http.Request) bool {
+	return strings.HasPrefix(r.URL.Path, "/api/v1/") && r.Method != http.MethodGet && r.Method != http.MethodHead
+}
+
+// canWrite reports whether r may change tickets: a request from the machine serving the board always may, one from
+// any other address once AllowWrites was called. The serving machine connects from a loopback address, or from the
+// address that accepted the connection when its browser opens the LAN address serve prints. A TCP handshake cannot
+// complete from a spoofed source, and forwarded headers are never read.
+func (s *Server) canWrite(r *http.Request) bool {
+	if s.writes {
+		return true
+	}
+	ip := net.ParseIP(bare(r.RemoteAddr))
+	if ip == nil {
+		return false
+	}
+	if ip.IsLoopback() {
+		return true
+	}
+	accepted, ok := r.Context().Value(http.LocalAddrContextKey).(net.Addr)
+	if !ok {
+		return false
+	}
+	at := net.ParseIP(bare(accepted.String()))
+	return at != nil && at.Equal(ip)
 }
 
 // read refreshes the index, then runs fn holding the lock and writes what it returns, or its error.

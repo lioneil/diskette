@@ -107,3 +107,49 @@ body.dk-resizing {
     transition: none !important;
   }
 }
+
+/* Global: a template hint is HTML inserted at runtime by the rendered Markdown and by the editor */
+.dk-hint {
+  color: var(--text-dim);
+  font-style: italic;
+}
+.ProseMirror .dk-hint.ProseMirror-selectednode {
+  outline: var(--focus-width) solid var(--accent);
+  border-radius: var(--radius-sm);
+}
+
+/* SortableJS puts these classes on a card's list item while it is dragged, outside the scope of any component */
+.dk-ghost > .kcard {
+  opacity: 1;
+  background: rgba(var(--accent-rgb), 0.06);
+  border: 1.5px dashed var(--accent);
+  box-shadow: none;
+}
+.dk-ghost > .kcard > * {
+  opacity: 0;
+}
+.dk-chosen > .kcard {
+  cursor: grabbing;
+  border-color: var(--accent);
+  box-shadow: var(--shadow-float);
+}
+.dk-drag {
+  transform: rotate(-1.5deg);
+  opacity: 0.95;
+}
+.dk-drag > .kcard {
+  box-shadow: var(--shadow-float);
+}
+
+/* The drawer reads as one document: its sections and document accordions have no dividing lines. */
+.dk-drawer .kd-sec,
+.dk-drawer .accordion {
+  border: 0;
+}
+
+/* A dialog body scrolls, which clips whatever is drawn outside it. Room for a focus ring on every side, taken back
+   by the margin, keeps the rings of controls at its edges whole. */
+.dialog-body {
+  padding: calc(var(--focus-width) + var(--focus-offset));
+  margin: calc(-1 * (var(--focus-width) + var(--focus-offset)));
+}

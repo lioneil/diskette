@@ -50,12 +50,12 @@ var openBrowser = func(url string) error {
 func (a *app) serveCmd() *cobra.Command {
 	var host string
 	var port int
-	var network, browse bool
+	var network, browse, allowWrites bool
 	c := &cobra.Command{
 		Use:   "serve",
 		Short: "Serve the web board on this machine",
-		Long:  "Serves the web board and its JSON API on 127.0.0.1 until interrupted. --port 0 takes a free port. The board has no login: --host 0.0.0.0, :: or a LAN address opens it to your network and prints a warning, and --http is short for --host 0.0.0.0. --open opens the board in the default browser. /mcp serves the MCP tools over HTTP to an agent that sends a token from diskette mcp token.",
-		Args:  args(0, "serve [--host H | --http] [--port N] [--open]"),
+		Long:  "Serves the web board and its JSON API on 127.0.0.1 until interrupted. --port 0 takes a free port. The board has no login: --host 0.0.0.0, :: or a LAN address opens it to your network and prints a warning, and --http is short for --host 0.0.0.0. Only this machine can change tickets unless --http is given, or --host with --allow-writes, and then other devices change them as this clone's handle. --open opens the board in the default browser. /mcp serves the MCP tools over HTTP to an agent that sends a token from diskette mcp token.",
+		Args:  args(0, "serve [--host H [--allow-writes] | --http] [--port N] [--open]"),
 		RunE: func(c *cobra.Command, _ []string) error {
 			if network {
 				if c.Flags().Changed("host") {
@@ -86,6 +86,11 @@ func (a *app) serveCmd() *cobra.Command {
 				srv := httpserver.New(s, assets)
 				srv.EnableMCP(tokenLookup(s.Config().Dir, a.stderr))
 				open := !bound.IP.IsLoopback()
+				edits := ""
+				if open && (network || allowWrites) {
+					srv.AllowWrites()
+					edits = editWarning(s)
+				}
 				if open {
 					srv.AllowHosts(machineHosts(bound.IP)...)
 					if bound.IP.IsUnspecified() {
@@ -109,7 +114,7 @@ func (a *app) serveCmd() *cobra.Command {
 				hs := &http.Server{Handler: srv, BaseContext: func(net.Listener) context.Context { return ctx }}
 				served := make(chan error, 1)
 				go func() { served <- hs.Serve(ln) }()
-				announce(a.stdout, a.stderr, s.Config().Project.Name, "http://"+shown, open)
+				announce(a.stdout, a.stderr, s.Config().Project.Name, "http://"+shown, open, edits)
 				if browse {
 					if err := openBrowser("http://" + shown); err != nil {
 						if color, _ := terminal(a.stderr); color {
@@ -138,6 +143,7 @@ func (a *app) serveCmd() *cobra.Command {
 	c.Flags().IntVar(&port, "port", 7700, "the port to listen on, 0 for any free one")
 	c.Flags().BoolVar(&network, "http", false, "listen on every interface, the same as --host 0.0.0.0")
 	c.Flags().BoolVar(&browse, "open", false, "open the board in the default browser")
+	c.Flags().BoolVar(&allowWrites, "allow-writes", false, "let other devices on the network change tickets, with --host")
 	return c
 }
 
@@ -149,19 +155,37 @@ const (
 
 const openWarning = "the board has no login, and anyone on your network can read every ticket"
 
-// announce prints the board's address, and the warning when it is open to the network. A terminal gets badged
-// lines; anything else gets one plain line per message, which scripts can read.
-func announce(stdout, stderr io.Writer, name, url string, open bool) {
+// editWarning is the warning that other devices can change tickets, as the handle this clone acts as. With no handle,
+// the tickets they create have no reporter.
+func editWarning(s *domain.Service) string {
+	me, err := s.Me()
+	if err != nil {
+		return "devices on your network can edit tickets, and the tickets they create have no reporter"
+	}
+	return "devices on your network can edit tickets as " + me.Handle
+}
+
+// announce prints the board's address, and the warnings when it is open to the network and when other devices can
+// change tickets, which edits is then set to. A terminal gets badged lines; anything else gets one plain line per
+// message, which scripts can read.
+func announce(stdout, stderr io.Writer, name, url string, open bool, edits string) {
+	var warnings []string
+	if open {
+		warnings = append(warnings, openWarning)
+	}
+	if edits != "" {
+		warnings = append(warnings, edits)
+	}
 	if color, _ := terminal(stdout); color {
 		fmt.Fprintf(stdout, "\n  %s INFO %s Serving %s at %s%s%s\n", infoBadge, reset, name, bold, url, reset)
-		if open {
-			fmt.Fprintf(stderr, "\n  %s WARN %s %s.\n", warnBadge, reset, strings.ToUpper(openWarning[:1])+openWarning[1:])
+		for _, w := range warnings {
+			fmt.Fprintf(stderr, "\n  %s WARN %s %s.\n", warnBadge, reset, strings.ToUpper(w[:1])+w[1:])
 		}
 		fmt.Fprintf(stdout, "\n  %sPress %sCtrl+C%s%s to stop the server.%s\n\n", dim, reset+yellow, reset, dim, reset)
 		return
 	}
-	if open {
-		fmt.Fprintln(stderr, "warning: "+openWarning)
+	for _, w := range warnings {
+		fmt.Fprintln(stderr, "warning: "+w)
 	}
 	fmt.Fprintf(stdout, "serving %s at %s\n", name, url)
 }

@@ -1,6 +1,7 @@
 <script setup>
 import Button from '@/components/controls/Button.vue';
 import IconKeyboard from '@/components/icons/IconKeyboard.vue';
+import IconLock from '@/components/icons/IconLock.vue';
 import IconPanelLeft from '@/components/icons/IconPanelLeft.vue';
 import IconSettings from '@/components/icons/IconSettings.vue';
 import CommandPaletteTrigger from '@/components/command/CommandPaletteTrigger.vue';
@@ -11,7 +12,7 @@ import { useSettingsModal } from '@/composables/useSettingsModal.js';
 import { useShortcutsModal } from '@/composables/useShortcutsModal.js';
 import { useSidebar } from '@/composables/useSidebar.js';
 
-const { meta } = useMeta();
+const { meta, canWrite } = useMeta();
 const { connected } = useLiveUpdates();
 const { ringing } = useLivePulse();
 const { shown, toggle } = useSidebar();
@@ -27,7 +28,7 @@ const { open: openSettings } = useSettingsModal();
         aria-label="Toggle sidebar"
         aria-controls="side"
         :aria-expanded="shown"
-        data-tip="Toggle sidebar ([)"
+        title="Toggle sidebar ([)"
         @click="toggle()"
       >
         <IconPanelLeft />
@@ -40,6 +41,15 @@ const { open: openSettings } = useSettingsModal();
     <CommandPaletteTrigger />
     <div class="dk-bar-end">
       <span
+        v-if="meta && !canWrite"
+        class="badge warning dk-readonly"
+        role="img"
+        aria-label="Read-only: only the machine serving this board can change tickets"
+        title="Only the machine serving this board can change tickets"
+      >
+        <IconLock /> <span class="txt-lbl">Read-only</span>
+      </span>
+      <span
         :class="['dk-live', { off: !connected, pulse: ringing }]"
         role="status"
         :title="connected ? 'Watching the ticket files for changes' : 'The connection to diskette serve is down'"
@@ -50,12 +60,12 @@ const { open: openSettings } = useSettingsModal();
         icon-only
         class="dk-keys-btn"
         aria-label="Keyboard shortcuts"
-        data-tip="Keyboard shortcuts (?)"
+        title="Keyboard shortcuts (?)"
         @click="openShortcuts()"
       >
         <IconKeyboard />
       </Button>
-      <Button icon-only aria-label="Settings" data-tip="Settings" @click="openSettings()">
+      <Button icon-only aria-label="Settings" title="Settings" @click="openSettings()">
         <IconSettings />
       </Button>
     </div>
@@ -86,27 +96,6 @@ const { open: openSettings } = useSettingsModal();
 .dk-bar-end {
   justify-content: flex-end;
 }
-.dk-bar [data-tip]::after {
-  top: calc(100% + 8px);
-  bottom: auto;
-}
-.dk-bar-end [data-tip]::after {
-  left: auto;
-  right: 0;
-  transform: translate(0, 4px);
-}
-.dk-bar-end [data-tip]:hover::after,
-.dk-bar-end [data-tip]:focus-visible::after {
-  transform: none;
-}
-.dk-bar-start [data-tip]::after {
-  left: 0;
-  transform: translate(0, 4px);
-}
-.dk-bar-start [data-tip]:hover::after,
-.dk-bar-start [data-tip]:focus-visible::after {
-  transform: none;
-}
 .dk-brand {
   display: inline-flex;
   align-items: center;
@@ -124,6 +113,19 @@ const { open: openSettings } = useSettingsModal();
   font-size: var(--fs-title-sm);
   font-weight: 600;
   letter-spacing: -0.01em;
+}
+
+.dk-readonly {
+  margin-right: 6px;
+  height: 28px;
+  padding: 0 10px;
+  gap: 5px;
+  border-radius: var(--radius-pill);
+  cursor: default;
+}
+.dk-readonly .i {
+  width: 13px;
+  height: 13px;
 }
 
 .dk-live {
@@ -173,6 +175,13 @@ const { open: openSettings } = useSettingsModal();
   .dk-brand,
   .dk-live .txt,
   .dk-bar .dk-keys-btn {
+    display: none;
+  }
+  .dk-readonly {
+    padding: 0 8px;
+    margin-right: 0;
+  }
+  .dk-readonly .txt-lbl {
     display: none;
   }
   .dk-live {

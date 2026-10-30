@@ -4,17 +4,24 @@ import { useRoute } from 'vue-router';
 import IconInfo from '@/components/icons/IconInfo.vue';
 import IconLink from '@/components/icons/IconLink.vue';
 import IconSearch from '@/components/icons/IconSearch.vue';
+import IconPlus from '@/components/icons/IconPlus.vue';
 import IconX from '@/components/icons/IconX.vue';
-import Markdown from '@/components/document/Markdown.vue';
 import DocSection from '@/components/document/DocSection.vue';
 import Button from '@/components/controls/Button.vue';
 import CopyButton from '@/components/controls/CopyButton.vue';
 import OutlineRail from '@/components/document/OutlineRail.vue';
 import TypeGlyph from './TypeGlyph.vue';
+import TicketMenu from './TicketMenu.vue';
 import TicketMeta from './TicketMeta.vue';
+import TicketTitle from './TicketTitle.vue';
+import BodyEditor from '@/components/ticket/BodyEditor.vue';
+import TicketOffline from '@/components/ticket/TicketOffline.vue';
 import TicketLinks from '@/components/ticket/TicketLinks.vue';
 import TicketComments from '@/components/ticket/TicketComments.vue';
+import { useAddDocument } from '@/composables/useAddDocument.js';
 import { useFocusTrap } from '@/composables/useFocusTrap.js';
+import { useMeta } from '@/composables/useMeta.js';
+import { useOverlay } from '@/composables/useOverlay.js';
 import { useResizablePanel } from '@/composables/useResizablePanel.js';
 import { useTicketPanel } from '@/composables/useTicketPanel.js';
 
@@ -24,17 +31,22 @@ const props = defineProps({ code: { type: String, required: true } });
 const emit = defineEmits(['close']);
 
 const route = useRoute();
+const { isAnyOpen } = useOverlay();
+const { canWrite } = useMeta();
+const { open: openDocument } = useAddDocument();
 
 const panel = useTemplateRef('panel');
 const bodyEl = useTemplateRef('bodyEl');
 const closeBtn = useTemplateRef('closeBtn');
 
 const {
+  offline,
   ticket: shown,
   notFound,
   error,
   root,
   docs,
+  writes,
   copyLink,
   copyPath,
 } = useTicketPanel(props, () => emit('close'), {
@@ -48,7 +60,7 @@ const { width, max, min, initial, dragging, onDown, onMove, onUp, onResizeKey, s
   gap: 160,
 });
 
-useFocusTrap(panel, () => true);
+useFocusTrap(panel, () => !isAnyOpen.value);
 </script>
 
 <template>
@@ -82,23 +94,25 @@ useFocusTrap(panel, () => true);
       <TypeGlyph v-if="shown" :type="shown.type" />
       <span class="dk-dcode">{{ code }}</span>
       <template v-if="shown">
-        <CopyButton class="sm" data-tip="Copy file path" aria-label="Copy the ticket's file path" :copy="copyPath" />
+        <CopyButton class="sm" title="Copy file path" aria-label="Copy the ticket's file path" :copy="copyPath" />
         <CopyButton
           class="sm"
           :icon="IconLink"
-          data-tip="Copy link"
+          title="Copy link"
           aria-label="Copy link to this ticket"
           :copy="copyLink"
         />
       </template>
+      <TicketMenu v-if="shown && canWrite && writes" :ticket="shown" :writes="writes" />
       <Button ref="closeBtn" icon-only aria-label="Close ticket" @click="emit('close')">
         <IconX />
       </Button>
     </div>
 
-    <OutlineRail v-if="shown" :scroller="bodyEl" />
-    <div ref="bodyEl" class="drawer-body">
-      <div v-if="notFound" class="empty">
+    <OutlineRail v-if="shown && !offline" :scroller="bodyEl" />
+    <div ref="bodyEl" class="drawer-body" :class="{ 'dk-body-offline': offline }">
+      <TicketOffline v-if="offline" :code="code" />
+      <div v-else-if="notFound" class="empty">
         <div class="glyph"><IconSearch /></div>
         <p class="t">No ticket {{ code }}</p>
         <p>No ticket has this code. It may never have existed.</p>
@@ -117,26 +131,25 @@ useFocusTrap(panel, () => true);
         </div>
       </div>
       <template v-else>
-        <h2 class="kd-title">{{ shown.title }}</h2>
-        <TicketMeta :ticket="shown" />
-        <div class="kd-sec">
-          <Markdown v-if="shown.body?.trim()" :source="shown.body" :path="shown.path" :root="root" />
-          <div v-else class="dk-md dk-empty">
-            No description. Add one with <code>diskette edit {{ shown.code }} --body</code>.
-          </div>
-        </div>
-        <div v-if="shown.links?.length" class="kd-sec">
+        <TicketTitle :ticket="shown" :writes="writes" />
+        <TicketMeta :ticket="shown" :writes="writes" />
+        <BodyEditor :ticket="shown" :writes="writes" :root="root" :scroller="bodyEl" />
+        <div v-if="shown.links?.length || canWrite" class="kd-sec">
           <h5>
-            Links <em>{{ shown.links.length }}</em>
+            Links <em>{{ shown.links?.length || 0 }}</em>
           </h5>
-          <TicketLinks :links="shown.links" />
+          <TicketLinks :links="shown.links || []" :code="shown.code" :writes="writes" />
         </div>
-        <div v-if="docs.length" class="kd-sec">
+        <div v-if="docs.length || canWrite" class="kd-sec">
           <h5>
             Documents <em>{{ docs.length }}</em>
           </h5>
-          <div class="dk-docs">
+          <div v-if="docs.length" class="dk-docs">
             <DocSection v-for="d in docs" :key="d.path" :doc="d" :root="root" :target="route.query.doc === d.path" />
+          </div>
+          <p v-else class="dk-none">No documents yet.</p>
+          <div v-if="canWrite" class="dk-add-row">
+            <Button @click="openDocument(shown, writes)"><IconPlus /> Add document</Button>
           </div>
         </div>
         <div class="kd-sec">
@@ -232,44 +245,19 @@ useFocusTrap(panel, () => true);
 .dk-drawer .drawer-body {
   padding: 16px 22px 28px;
 }
-.dk-drawer .kd-title {
+.dk-drawer .drawer-body.dk-body-offline {
+  display: flex;
+  flex-direction: column;
+}
+.dk-drawer :deep(.kd-title) {
   font-size: var(--fs-title);
   margin: 0 0 16px;
-}
-.dk-drawer .kd-grid {
-  grid-template-columns: 96px 1fr;
-  gap: 8px 12px;
-}
-.dk-drawer .kd-grid :deep(dd) {
-  font-size: var(--fs-md);
-}
-.dk-drawer .kd-grid :deep(.dim) {
-  color: var(--text-dim);
-}
-.dk-drawer .kd-grid :deep(a) {
-  text-decoration: none;
-}
-.dk-drawer .kd-grid :deep(a:hover) {
-  text-decoration: underline;
 }
 /* Also styles headings in rendered documents inside a section */
 .dk-drawer .kd-sec h5 em,
 .dk-drawer .kd-sec :deep(h5 em) {
   margin-left: 6px;
   margin-right: auto;
-}
-
-/* Panel header tooltips open downward and keep to the right edge */
-.dk-drawer .drawer-head [data-tip]::after {
-  top: calc(100% + 8px);
-  bottom: auto;
-  left: auto;
-  right: 0;
-  transform: translate(0, -4px);
-}
-.dk-drawer .drawer-head [data-tip]:hover::after,
-.dk-drawer .drawer-head [data-tip]:focus-visible::after {
-  transform: none;
 }
 
 .dk-doc-body {
@@ -286,25 +274,15 @@ useFocusTrap(panel, () => true);
 .dk-cli-hint {
   margin: 14px 0 0;
 }
-
-/* The note for a ticket with no description reads like rendered Markdown text */
-.dk-md {
-  font-size: var(--fs-ui);
-  line-height: 1.6;
-  color: var(--text);
-  overflow-wrap: anywhere;
-}
-.dk-md code {
-  font-family: var(--font-mono);
-  font-size: 0.86em;
-  background: var(--surface-2);
-  border: 1px solid var(--border);
-  border-radius: 5px;
-  padding: 0 4px;
-}
-.dk-md.dk-empty {
+.dk-none {
+  margin: 0 0 8px;
+  font-size: var(--fs-sm);
   color: var(--text-dim);
 }
+.dk-add-row {
+  margin-top: 8px;
+}
+
 .dk-outline + .drawer-body {
   padding-left: 34px;
 }
@@ -349,11 +327,8 @@ useFocusTrap(panel, () => true);
   .dk-drawer .drawer-body {
     padding: 14px 18px calc(24px + env(safe-area-inset-bottom));
   }
-  .dk-drawer .kd-title {
+  .dk-drawer :deep(.kd-title) {
     font-size: var(--fs-title-sm);
-  }
-  .dk-drawer .kd-grid {
-    grid-template-columns: 84px 1fr;
   }
 }
 </style>

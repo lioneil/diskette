@@ -1339,3 +1339,66 @@ func TestWriteDocNeedsTheHashOfTheDocumentItReplaces(t *testing.T) {
 		t.Errorf("ticket kind: %v", err)
 	}
 }
+
+func TestCreateInAColumnPutsTheTicketAtTheBottomOfItsLane(t *testing.T) {
+	s := setup(t)
+	for _, title := range []string{"Cache the config", "Fix the parser"} {
+		if _, err := s.Create(NewTicket{Title: title, Column: "todo"}); err != nil {
+			t.Fatal(err)
+		}
+	}
+	top := 0
+	if _, err := s.Move("ABC-0002", "todo", &top); err != nil {
+		t.Fatal(err)
+	}
+	third, err := s.Create(NewTicket{Title: "Write the docs", Column: "todo"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if third.Column != "todo" || third.Path != "docs/dev/todo/ABC-0003/ABC-0003-ticket-write-the-docs.md" {
+		t.Fatalf("got %+v", third)
+	}
+	lane, err := s.List(index.Query{Columns: []string{"todo"}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	var codes []string
+	for _, l := range lane {
+		codes = append(codes, l.Code)
+	}
+	if !slices.Equal(codes, []string{"ABC-0002", "ABC-0001", "ABC-0003"}) {
+		t.Errorf("lane %v", codes)
+	}
+	done, err := s.Create(NewTicket{Title: "Ship it", Column: "done"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if file := read(t, s, done.Path); !strings.Contains(file, "resolved: 2026-10-27T14:02:00+08:00\n") {
+		t.Errorf("not stamped resolved:\n%s", file)
+	}
+	_, err = s.Create(NewTicket{Title: "Lost", Column: "doing"})
+	if f := fail.As(err); err == nil || f.Kind != fail.Validation || f.Message != `column "doing" is not valid` || f.Hint != "did you mean done?" {
+		t.Errorf("unknown column: %v (hint %q)", err, f.Hint)
+	}
+}
+
+func TestDocKindsListsTheKindsOfEveryTicketsDocuments(t *testing.T) {
+	s := setup(t)
+	for _, title := range []string{"Cache the config", "Fix the parser"} {
+		if _, err := s.Create(NewTicket{Title: title}); err != nil {
+			t.Fatal(err)
+		}
+	}
+	for _, d := range [][2]string{{"ABC-0001", "spec"}, {"ABC-0001", "plan"}, {"ABC-0002", "design"}, {"ABC-0002", "spec"}} {
+		if _, _, err := s.Doc(d[0], d[1]); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if _, err := s.Archive("ABC-0002"); err != nil {
+		t.Fatal(err)
+	}
+	kinds, err := s.DocKinds()
+	if err != nil || !slices.Equal(kinds, []string{"design", "plan", "spec"}) {
+		t.Errorf("kinds %v %v", kinds, err)
+	}
+}

@@ -18,14 +18,16 @@ import (
 //go:embed templates/*.md
 var templates embed.FS
 
-// NewTicket is a ticket to create. Body, when not blank, replaces the type's template.
+// NewTicket is a ticket to create. Body, when not blank, replaces the type's template. Column, when set, is the
+// column the ticket starts in instead of the first.
 type NewTicket struct {
-	Title, Type, Priority, Assignee, Due, Parent, Sprint, Body string
-	Points                                                     *int
-	Labels                                                     []string
+	Title, Type, Priority, Assignee, Due, Parent, Sprint, Column, Body string
+	Points                                                             *int
+	Labels                                                             []string
 }
 
-// Create mints the next code and writes the ticket into the first column, with the body from its type's template.
+// Create mints the next code and writes the ticket at the bottom of its column's lane, with the body from its type's
+// template. A ticket that starts in a resolved column is stamped resolved.
 func (s *Service) Create(in NewTicket) (api.Ticket, error) {
 	if in.Type == "" {
 		in.Type = "feature"
@@ -33,9 +35,12 @@ func (s *Service) Create(in NewTicket) (api.Ticket, error) {
 	if in.Priority == "" {
 		in.Priority = "Medium"
 	}
+	if in.Column == "" {
+		in.Column = s.cfg.Workflow.Columns[0]
+	}
 	var code string
 	err := s.mutate(func() error {
-		if err := first(checkTitle(in.Title), s.checkType(in.Type), checkPriority(in.Priority), s.checkAssignee(in.Assignee), checkDue(in.Due), checkPoints(in.Points), s.checkParent(in.Parent, in.Type)); err != nil {
+		if err := first(checkTitle(in.Title), s.checkType(in.Type), checkPriority(in.Priority), s.checkAssignee(in.Assignee), checkDue(in.Due), checkPoints(in.Points), s.checkParent(in.Parent, in.Type), s.checkColumn(in.Column)); err != nil {
 			return err
 		}
 		reporter := ""
@@ -77,11 +82,14 @@ func (s *Service) Create(in NewTicket) (api.Ticket, error) {
 		d.Set("sprint", in.Sprint)
 		d.SetTime("created", now)
 		d.SetTime("updated", now)
+		if s.cfg.IsResolved(in.Column) {
+			d.SetTime("resolved", now)
+		}
 		data, err := d.Bytes()
 		if err != nil {
 			return err
 		}
-		dir := filepath.Join(s.cfg.TicketsDir(), s.cfg.Workflow.Columns[0], code)
+		dir := filepath.Join(s.cfg.TicketsDir(), in.Column, code)
 		if err := os.MkdirAll(dir, 0o755); err != nil {
 			return err
 		}

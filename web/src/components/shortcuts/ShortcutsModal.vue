@@ -14,7 +14,7 @@ const { isOpen, close } = useShortcutsModal();
         <div class="dialog-body">
           <dl class="dk-keys">
             <dt>Search tickets</dt>
-            <dd><Kbd mod /><Kbd>K</Kbd></dd>
+            <dd><Kbd mod /><Kbd>P</Kbd></dd>
             <dt>Run a command</dt>
             <dd><Kbd mod /><Kbd>Shift</Kbd><Kbd>P</Kbd></dd>
             <dt>Open settings</dt>
@@ -23,6 +23,8 @@ const { isOpen, close } = useShortcutsModal();
             <dd><Kbd>/</Kbd></dd>
             <dt>Move between cards</dt>
             <dd><Kbd>←</Kbd><Kbd>↑</Kbd><Kbd>↓</Kbd><Kbd>→</Kbd></dd>
+            <dt>Move the focused card</dt>
+            <dd><Kbd>Alt</Kbd><Kbd>←</Kbd><Kbd>↑</Kbd><Kbd>↓</Kbd><Kbd>→</Kbd></dd>
             <dt>Open the focused ticket</dt>
             <dd><Kbd>Enter</Kbd></dd>
             <dt>Close the ticket or a dialog</dt>

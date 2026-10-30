@@ -56,13 +56,13 @@ func TestTheAPIReturnsWhatTheCLIPrints(t *testing.T) {
 		status int
 		args   []string
 	}{
-		{"/api/tickets", 200, []string{"list", "--json"}},
-		{"/api/tickets?q=" + url.QueryEscape("type=bug parser"), 200, []string{"list", "type=bug", "parser", "--json"}},
-		{"/api/tickets?all=1&q=nothing", 200, []string{"list", "--all", "nothing", "--json"}},
-		{"/api/tickets/ABC-0001", 200, []string{"show", "ABC-0001", "--json"}},
-		{"/api/sprints", 200, []string{"sprint", "list", "--json"}},
-		{"/api/tickets/ABC-0099", 404, []string{"show", "ABC-0099", "--json"}},
-		{"/api/tickets?q=" + url.QueryEscape("bogus=1"), 422, []string{"list", "bogus=1", "--json"}},
+		{"/api/v1/tickets", 200, []string{"list", "--json"}},
+		{"/api/v1/tickets?q=" + url.QueryEscape("type=bug parser"), 200, []string{"list", "type=bug", "parser", "--json"}},
+		{"/api/v1/tickets?all=1&q=nothing", 200, []string{"list", "--all", "nothing", "--json"}},
+		{"/api/v1/tickets/ABC-0001", 200, []string{"show", "ABC-0001", "--json"}},
+		{"/api/v1/sprints", 200, []string{"sprint", "list", "--json"}},
+		{"/api/v1/tickets/ABC-0099", 404, []string{"show", "ABC-0099", "--json"}},
+		{"/api/v1/tickets?q=" + url.QueryEscape("bogus=1"), 422, []string{"list", "bogus=1", "--json"}},
 	} {
 		w := get(h, c.target)
 		var out, errOut bytes.Buffer
@@ -71,7 +71,7 @@ func TestTheAPIReturnsWhatTheCLIPrints(t *testing.T) {
 			t.Errorf("%s: %d\napi %s\ncli %s%s", c.target, w.Code, w.Body, out.String(), errOut.String())
 		}
 	}
-	if w := get(h, "/api/tickets/ABC-0001"); !strings.Contains(w.Body.String(), `"body":"Looks <right> & done.\n"`) {
+	if w := get(h, "/api/v1/tickets/ABC-0001"); !strings.Contains(w.Body.String(), `"body":"Looks <right> & done.\n"`) {
 		t.Errorf("escaped: %s", w.Body)
 	}
 }
@@ -86,7 +86,7 @@ func TestAReadWaitsOnAWriterThenReportsTheLock(t *testing.T) {
 		t.Fatal(err)
 	}
 	defer held.Release()
-	if w := get(h, "/api/sprints"); w.Code != http.StatusServiceUnavailable || !strings.Contains(w.Body.String(), `"code":"lock_busy"`) {
+	if w := get(h, "/api/v1/sprints"); w.Code != http.StatusServiceUnavailable || !strings.Contains(w.Body.String(), `"code":"lock_busy"`) {
 		t.Errorf("%d %s", w.Code, w.Body)
 	}
 }

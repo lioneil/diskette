@@ -1,6 +1,6 @@
 // Opens the live event stream. EventSource reconnects on its own after an error.
 export function openEvents(onEvent, onOpen, onError) {
-  const es = new EventSource('/api/events');
+  const es = new EventSource('/api/v1/events');
   es.onopen = () => onOpen?.();
   es.onerror = (e) => onError?.(e);
   es.onmessage = (e) => {
