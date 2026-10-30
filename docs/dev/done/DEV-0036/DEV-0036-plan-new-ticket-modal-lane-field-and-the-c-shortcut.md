@@ -26,4 +26,4 @@
 - [x] `npm --prefix web run lint` exits 0.
 - [x] `npm --prefix web test` passes, including the `laneItems` tests.
 - [x] `npm --prefix web run build` exits 0 within the 150 KB budget.
-- [ ] The visual and keyboard walkthrough in the browser is the user's, later.
+- [x] The visual and keyboard walkthrough in the browser, done by the user on 2026-10-30.
