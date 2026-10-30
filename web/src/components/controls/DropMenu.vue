@@ -75,8 +75,8 @@ defineExpose({ show, hide });
 .dk-menu {
   transform-origin: top left;
 }
-/* A menu of actions has nothing to tick, so its rows start at the edge */
-.dk-menu.dk-actions .check {
+/* A menu of actions has nothing to tick, so a row without an icon starts at the edge */
+.dk-menu.dk-actions .check:empty {
   display: none;
 }
 .dk-menu.dk-entering {
