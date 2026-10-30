@@ -5,7 +5,6 @@ import IconInfo from '@/components/icons/IconInfo.vue';
 import IconLink from '@/components/icons/IconLink.vue';
 import IconSearch from '@/components/icons/IconSearch.vue';
 import IconX from '@/components/icons/IconX.vue';
-import Markdown from '@/components/document/Markdown.vue';
 import DocSection from '@/components/document/DocSection.vue';
 import Button from '@/components/controls/Button.vue';
 import CopyButton from '@/components/controls/CopyButton.vue';
@@ -13,6 +12,7 @@ import OutlineRail from '@/components/document/OutlineRail.vue';
 import TypeGlyph from './TypeGlyph.vue';
 import TicketMeta from './TicketMeta.vue';
 import TicketTitle from './TicketTitle.vue';
+import BodyEditor from '@/components/ticket/BodyEditor.vue';
 import TicketLinks from '@/components/ticket/TicketLinks.vue';
 import TicketComments from '@/components/ticket/TicketComments.vue';
 import { useFocusTrap } from '@/composables/useFocusTrap.js';
@@ -123,12 +123,7 @@ useFocusTrap(panel, () => !isAnyOpen.value);
       <template v-else>
         <TicketTitle :ticket="shown" :writes="writes" />
         <TicketMeta :ticket="shown" :writes="writes" />
-        <div class="kd-sec">
-          <Markdown v-if="shown.body?.trim()" :source="shown.body" :path="shown.path" :root="root" />
-          <div v-else class="dk-md dk-empty">
-            No description. Add one with <code>diskette edit {{ shown.code }} --body</code>.
-          </div>
-        </div>
+        <BodyEditor :ticket="shown" :writes="writes" :root="root" :scroller="bodyEl" />
         <div v-if="shown.links?.length" class="kd-sec">
           <h5>
             Links <em>{{ shown.links.length }}</em>
@@ -291,24 +286,6 @@ useFocusTrap(panel, () => !isAnyOpen.value);
   margin: 14px 0 0;
 }
 
-/* The note for a ticket with no description reads like rendered Markdown text */
-.dk-md {
-  font-size: var(--fs-ui);
-  line-height: 1.6;
-  color: var(--text);
-  overflow-wrap: anywhere;
-}
-.dk-md code {
-  font-family: var(--font-mono);
-  font-size: 0.86em;
-  background: var(--surface-2);
-  border: 1px solid var(--border);
-  border-radius: 5px;
-  padding: 0 4px;
-}
-.dk-md.dk-empty {
-  color: var(--text-dim);
-}
 .dk-outline + .drawer-body {
   padding-left: 34px;
 }

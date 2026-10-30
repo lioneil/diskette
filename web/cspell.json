@@ -52,7 +52,11 @@
     "focusables",
     "noopener",
     "wght",
-    "mindmap"
+    "mindmap",
+    "bodywrap",
+    "bodyedit",
+    "barwrap",
+    "linkpop"
   ],
   "flagWords": [
     "colour",
