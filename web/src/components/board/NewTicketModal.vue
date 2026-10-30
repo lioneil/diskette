@@ -8,11 +8,14 @@ import { useNewTicket } from '@/composables/useNewTicket.js';
 
 const { isOpen, title, form, error, pointsError, busy, menus, chosen, pick, close, submit } = useNewTicket();
 
-const selects = [
-  { field: 'type', label: 'Type' },
-  { field: 'priority', label: 'Priority' },
-  { field: 'assignee', label: 'Assignee' },
-  { field: 'sprint', label: 'Sprint' },
+// The fields under the title in the order they read and Tab, two to a row where the mockup pairs them.
+const rows = [
+  [
+    { field: 'type', label: 'Type' },
+    { field: 'priority', label: 'Priority' },
+  ],
+  [{ field: 'assignee', label: 'Assignee' }, { field: 'points' }],
+  [{ field: 'sprint', label: 'Sprint' }],
 ];
 </script>
 
@@ -22,38 +25,41 @@ const selects = [
       <Modal v-if="isOpen" :title="title" backdrop-class="dk-dialog" @close="close">
         <div class="dialog-body dk-form">
           <TextField v-model="form.title" label="Title" :error="error" autocomplete="off" autofocus @commit="submit" />
-          <div class="dk-form-row">
-            <div v-for="s in selects" :key="s.field" class="field">
-              <span :id="`nt-${s.field}`" class="field-label">{{ s.label }}</span>
-              <DropMenu :items="menus[s.field]" role="menuitemradio" :keep-open="false" @pick="pick(s.field, $event)">
-                <template #trigger="{ open, toggle }">
-                  <Button
-                    :id="`nt-${s.field}-value`"
-                    variant="bare"
-                    class="select"
-                    aria-haspopup="menu"
-                    :aria-expanded="open"
-                    :aria-labelledby="`nt-${s.field} nt-${s.field}-value`"
-                    @click="toggle"
-                  >
-                    {{ chosen(s.field) }}
-                  </Button>
-                </template>
-              </DropMenu>
-            </div>
+          <div v-for="(row, i) in rows" :key="i" :class="['dk-form-row', { 'dk-wide': row.length === 1 }]">
+            <template v-for="s in row" :key="s.field">
+              <TextField
+                v-if="s.field === 'points'"
+                v-model="form.points"
+                label="Points"
+                type="number"
+                min="0"
+                step="1"
+                inputmode="numeric"
+                placeholder="None"
+                autocomplete="off"
+                :error="pointsError"
+                @commit="submit"
+              />
+              <div v-else class="field">
+                <span :id="`nt-${s.field}`" class="field-label">{{ s.label }}</span>
+                <DropMenu :items="menus[s.field]" role="menuitemradio" :keep-open="false" @pick="pick(s.field, $event)">
+                  <template #trigger="{ open, toggle }">
+                    <Button
+                      :id="`nt-${s.field}-value`"
+                      variant="bare"
+                      class="select"
+                      aria-haspopup="menu"
+                      :aria-expanded="open"
+                      :aria-labelledby="`nt-${s.field} nt-${s.field}-value`"
+                      @click="toggle"
+                    >
+                      {{ chosen(s.field) }}
+                    </Button>
+                  </template>
+                </DropMenu>
+              </div>
+            </template>
           </div>
-          <TextField
-            v-model="form.points"
-            label="Points"
-            type="number"
-            min="0"
-            step="1"
-            inputmode="numeric"
-            placeholder="None"
-            autocomplete="off"
-            :error="pointsError"
-            @commit="submit"
-          />
         </div>
         <template #foot>
           <Button @click="close">Cancel</Button>
@@ -81,6 +87,9 @@ const selects = [
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 12px;
+}
+.dk-form-row.dk-wide {
+  grid-template-columns: 1fr;
 }
 .dk-form .select {
   padding-right: 28px;

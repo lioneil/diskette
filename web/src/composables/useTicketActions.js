@@ -3,11 +3,11 @@ import { useConfirm } from '@/composables/useConfirm.js';
 import { useTicketRoute } from '@/composables/useTicketRoute.js';
 
 const ITEMS = [
-  { key: 'archive', label: 'Archive' },
-  { key: 'delete', label: 'Delete permanently' },
+  { key: 'archive', label: 'Archive', glyph: 'archive' },
+  { key: 'delete', label: 'Delete permanently', glyph: 'trash-2', danger: true },
 ];
 
-// The actions of the drawer's header menu. Each asks first, and closes the drawer once the ticket is gone.
+// The actions of the drawer's header menu, each with the key of its glyph. Each asks first, and closes the drawer once the ticket is gone.
 export function useTicketActions(ticket, writes) {
   const { ask } = useConfirm();
   const { close } = useTicketRoute();

@@ -13,13 +13,13 @@ export function useFieldMenus() {
 
   const typeItems = (current) =>
     mark(
-      TYPES.map((key) => ({ key, label: cap(key) })),
+      TYPES.map((key) => ({ key, label: cap(key), type: key })),
       current,
     );
 
   const priorityItems = (current) =>
     mark(
-      PRIORITIES.map((key) => ({ key, label: key })),
+      PRIORITIES.map((key) => ({ key, label: key, prio: key.toLowerCase() })),
       current,
     );
 

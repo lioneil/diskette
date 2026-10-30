@@ -12,7 +12,7 @@ const { request, typedText, isOpen, ready, confirm, cancel } = useConfirm();
 <template>
   <Teleport to="body">
     <FadeTransition>
-      <Modal v-if="isOpen" :title="request.title" backdrop-class="dk-dialog" @close="cancel">
+      <Modal v-if="isOpen" :title="request.title" backdrop-class="dk-dialog" :closable="false" @close="cancel">
         <p class="dk-confirm-text">{{ request.message }}</p>
         <TextField
           v-if="request.typed"

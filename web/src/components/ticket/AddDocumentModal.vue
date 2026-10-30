@@ -48,11 +48,11 @@ const { isOpen, code, kinds, newKind, error, selected, pick, submit, close, sele
               autocomplete="off"
               autocapitalize="off"
               spellcheck="false"
-              placeholder="Such as runbook"
               @commit="submit"
             />
             <Button variant="outline" @click="submit">Add</Button>
           </div>
+          <p v-if="!error" class="field-hint">Name a kind that is not listed, such as runbook.</p>
         </div>
       </Modal>
     </FadeTransition>

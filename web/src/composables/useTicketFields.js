@@ -54,7 +54,7 @@ const offered = (t, f) => !(f === 'parent' && t.type === 'epic');
 // text, which follows the ticket and is put back when a change is not sent.
 export function useTicketFields(ticket, writes, els) {
   const { meta, canWrite } = useMeta();
-  const { tickets, columnTitle } = useBoard();
+  const { tickets, columnTitle, columnDot } = useBoard();
   const { sprints, loadSprints } = useSprints();
   const { formatDay, cap } = useFormat();
   const { open: openTicket } = useTicketRoute();
@@ -86,7 +86,9 @@ export function useTicketFields(ticket, writes, els) {
       type: typeItems(t.type),
       priority: priorityItems(t.priority),
       column: mark(
-        (meta.value?.columns ?? []).filter((c) => !c.hidden).map((c) => ({ key: c.name, label: columnTitle(c.name) })),
+        (meta.value?.columns ?? [])
+          .filter((c) => !c.hidden)
+          .map((c) => ({ key: c.name, label: columnTitle(c.name), dot: columnDot(c.name) })),
         t.column,
       ),
       assignee: assigneeItems(meta.value?.team ?? [], t.assignee || ''),
