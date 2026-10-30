@@ -34,4 +34,31 @@ describe('markedHints', () => {
     const html = markdown.parse('<https://example.com> and <em>this</em>\n');
     expect(html).not.toContain('dk-hint');
   });
+
+  it('leaves real HTML tags alone', () => {
+    for (const tag of [
+      '<br/>',
+      '<br />',
+      '<hr>',
+      '<details>',
+      '</details>',
+      '<summary>',
+      '<div class="x">',
+      '<a href="x">',
+      '<p>',
+    ]) {
+      expect(markdown.parse(`a ${tag} b\n`), tag).not.toContain('dk-hint');
+    }
+  });
+
+  it('still renders multi-word placeholders and comments as hints', () => {
+    for (const [src, words] of [
+      ['<specific role>', 'specific role'],
+      ['<link or reference>', 'link or reference'],
+      ['<precondition>', 'precondition'],
+      ['<!-- note -->', 'note'],
+    ]) {
+      expect(markdown.parse(`a ${src} b\n`), src).toContain(`<span class="dk-hint">${words}</span>`);
+    }
+  });
 });

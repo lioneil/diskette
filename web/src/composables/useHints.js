@@ -2,10 +2,16 @@
 // placeholders such as <specific role>. The drawer and the editor show each as a greyed hint, and the editor saves it
 // back exactly as written.
 
-// A comment, and a placeholder: words in angle brackets, never a bare inline HTML tag, a URL or an email address.
+// HTML elements a ticket body may use as real markup. One written alone in angle brackets, opening, closing or self
+// closing, is a tag and never a hint. Words that merely start with a tag name, such as <link or reference>, are.
+const TAGS =
+  'a abbr b blockquote br code dd del details div dl dt em h1 h2 h3 h4 h5 h6 hr i img ins kbd li mark ol p pre s small span strong sub summary sup table tbody td tfoot th thead tr u ul'.split(
+    ' ',
+  );
+
+// A comment, and a placeholder: words in angle brackets, never an HTML tag, a URL or an email address.
 const COMMENT = '<!--[\\s\\S]*?-->';
-const PLACEHOLDER =
-  '<(?![a-z][a-z0-9+.-]*:)(?!(?:b|i|u|s|em|strong|code|kbd|sub|sup|mark|small|del|ins|span|br)>)[a-z][^<>=@\\n]*>';
+const PLACEHOLDER = `<(?![a-z][a-z0-9+.-]*:)(?!(?:${TAGS.join('|')})\\s*/?>)[a-z][^<>=@\\n]*>`;
 
 // A hint at the start of the text, and a comment alone on its line. marked asks where the next one may start: a
 // line comment only after a line break, so a comment inside a line never ends the paragraph before it.

@@ -13,6 +13,10 @@ const { HINT, LINE, hintStart, lineStart, hintText } = useHints();
 // What the editor keeps exactly as written: a hint, or a checkbox written as text, such as the [ ] of a numbered
 // list, which the Markdown writer would otherwise escape.
 const KEPT = new RegExp(`${HINT.source}|^\\[[ xX]\\](?= )`, 'i');
+const ONE_KEPT = /^\[[ xX]\]$/;
+
+// Whether raw is exactly one hint or kept checkbox, so pasted markup cannot smuggle other Markdown into the body.
+const isKept = (raw) => ONE_KEPT.test(raw) || HINT.exec(raw)?.[0] === raw;
 const shown = (raw) => (raw.startsWith('[') ? raw : hintText(raw));
 
 // A hint or a kept checkbox: an atom that shows its words greyed and saves back exactly what was written. A comment
@@ -23,7 +27,9 @@ const Hint = Node.create({
   inline: true,
   atom: true,
   addAttributes: () => ({ raw: { default: '<!-- -->' } }),
-  parseHTML: () => [{ tag: 'span.dk-hint[data-raw]', getAttrs: (el) => ({ raw: el.dataset.raw }) }],
+  parseHTML: () => [
+    { tag: 'span.dk-hint[data-raw]', getAttrs: (el) => (isKept(el.dataset.raw) ? { raw: el.dataset.raw } : false) },
+  ],
   renderHTML: ({ node }) => ['span', { class: 'dk-hint', 'data-raw': node.attrs.raw }, shown(node.attrs.raw)],
   markdownTokenizer: {
     name: 'hint',
