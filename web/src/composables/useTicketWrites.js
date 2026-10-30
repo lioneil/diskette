@@ -47,13 +47,15 @@ const { placeCard } = useDropPosition();
 const { toast } = useToast();
 
 // The hashes this board's own writes produced, so their echo on the event stream is not taken for a change on disk,
-// and the write still waiting on each code.
+// and the last write waiting on each code.
 const own = new Set();
 const pending = new Map();
 
-// Runs request for code and keeps the hash of the ticket it returns as this board's own.
+// Runs request for code once the write before it on code has been answered, so the server applies a ticket's writes
+// in the order they were made, and keeps the hash of the ticket it returns as this board's own.
 async function run(code, request) {
-  const sent = request();
+  const before = pending.get(code);
+  const sent = before ? before.catch(() => {}).then(request) : request();
   pending.set(code, sent);
   try {
     const saved = await sent;

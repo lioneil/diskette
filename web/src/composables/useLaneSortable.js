@@ -3,13 +3,15 @@ import Sortable from 'sortablejs';
 import { useBoard } from '@/composables/useBoard.js';
 import { useBoardView } from '@/composables/useBoardView.js';
 import { useDropPosition } from '@/composables/useDropPosition.js';
+import { useLiveUpdates } from '@/composables/useLiveUpdates.js';
 import { useMeta } from '@/composables/useMeta.js';
 import { useTicketWrites } from '@/composables/useTicketWrites.js';
 import { useToast } from '@/composables/useToast.js';
 
 // Drag and drop on one lane's list of cards. SortableJS moves the card in the page while it is dragged; on the drop
 // the card is put back where Vue rendered it and the move is made through the store, which renders it in its new
-// place, so the page and Vue's picture of it always agree.
+// place, so the page and Vue's picture of it always agree. Live reloads wait while a card is dragged and until its
+// move is answered.
 export function useLaneSortable(list) {
   const { tickets } = useBoard();
   const { sort } = useBoardView();
@@ -17,12 +19,17 @@ export function useLaneSortable(list) {
   const { canWrite } = useMeta();
   const { move } = useTicketWrites();
   const { toast } = useToast();
+  const { hold, release } = useLiveUpdates();
   let sortable = null;
 
   const visible = (el) => [...el.querySelectorAll(':scope > [data-code]')].map((card) => card.dataset.code);
   const lane = (column) => tickets.value.filter((t) => t.column === column).map((t) => t.code);
 
   function onEnd(e) {
+    drop(e).finally(release);
+  }
+
+  async function drop(e) {
     const code = e.item.dataset.code;
     const column = e.to.dataset.column;
     const shown = visible(e.to);
@@ -38,7 +45,7 @@ export function useLaneSortable(list) {
       return;
     }
     const others = lane(column).filter((c) => c !== code);
-    move(code, column, manual ? dropPosition(lane(column), code, { after, before }) : others.length);
+    await move(code, column, manual ? dropPosition(lane(column), code, { after, before }) : others.length);
   }
 
   onMounted(() => {
@@ -52,6 +59,7 @@ export function useLaneSortable(list) {
       delay: 150,
       delayOnTouchOnly: true,
       disabled: !canWrite.value,
+      onStart: hold,
       onEnd,
     });
   });

@@ -28,10 +28,35 @@ let awaySince = 0;
 let openCode = () => null;
 
 const { load } = useBoard();
-const reloadBoard = useDebounce(() => load(), 150);
+
+// A drag holds the board's reloads: replacing the lanes while SortableJS has moved the dragged card into another one
+// would leave Vue patching a page it no longer matches. The reloads asked for meanwhile run once, on release.
+let held = false;
+let missed = null;
+
+function loadBoard(options) {
+  if (!held) {
+    load(options);
+    return;
+  }
+  missed = { fresh: missed?.fresh === true || options?.fresh === true };
+}
+
+function hold() {
+  held = true;
+}
+
+function release() {
+  held = false;
+  const options = missed;
+  missed = null;
+  if (options) load(options);
+}
+
+const reloadBoard = useDebounce(() => loadBoard(), 150);
 
 function reloadAll() {
-  load({ fresh: true });
+  loadBoard({ fresh: true });
   if (openCode()) refreshed.value++;
 }
 
@@ -90,5 +115,5 @@ function retry() {
 }
 
 export function useLiveUpdates() {
-  return { start, retry, connected, refreshed, pulse, lastEvent };
+  return { start, retry, hold, release, connected, refreshed, pulse, lastEvent };
 }
