@@ -6,7 +6,7 @@ import Modal from '@/components/controls/Modal.vue';
 import TextField from '@/components/controls/TextField.vue';
 import { useNewTicket } from '@/composables/useNewTicket.js';
 
-const { isOpen, title, form, error, menus, chosen, pick, close, submit } = useNewTicket();
+const { isOpen, title, form, error, pointsError, busy, menus, chosen, pick, close, submit } = useNewTicket();
 
 const selects = [
   { field: 'type', label: 'Type' },
@@ -28,11 +28,12 @@ const selects = [
               <DropMenu :items="menus[s.field]" role="menuitemradio" :keep-open="false" @pick="pick(s.field, $event)">
                 <template #trigger="{ open, toggle }">
                   <Button
+                    :id="`nt-${s.field}-value`"
                     variant="bare"
                     class="select"
                     aria-haspopup="menu"
                     :aria-expanded="open"
-                    :aria-labelledby="`nt-${s.field}`"
+                    :aria-labelledby="`nt-${s.field} nt-${s.field}-value`"
                     @click="toggle"
                   >
                     {{ chosen(s.field) }}
@@ -50,12 +51,13 @@ const selects = [
             inputmode="numeric"
             placeholder="None"
             autocomplete="off"
+            :error="pointsError"
             @commit="submit"
           />
         </div>
         <template #foot>
           <Button @click="close">Cancel</Button>
-          <Button variant="primary" @click="submit">Create</Button>
+          <Button variant="primary" :disabled="busy" @click="submit">Create</Button>
         </template>
       </Modal>
     </FadeTransition>

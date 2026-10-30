@@ -15,11 +15,20 @@ const blank = () => ({ title: '', type: 'feature', priority: 'Medium', assignee:
 const column = ref('');
 const form = ref(blank());
 const error = ref('');
-// A refusal of the title goes away as soon as the title changes.
+const pointsError = ref('');
+// True while a create is in flight, so a second submit cannot make a second ticket.
+const busy = ref(false);
+// A refusal of the title or the points goes away as soon as that field changes.
 watch(
   () => form.value.title,
   () => {
     error.value = '';
+  },
+);
+watch(
+  () => form.value.points,
+  () => {
+    pointsError.value = '';
   },
 );
 
@@ -85,6 +94,7 @@ export function useNewTicket() {
   const close = () => overlay.close();
 
   async function submit() {
+    if (busy.value) return;
     const f = form.value;
     const text = f.title.trim();
     if (!text) {
@@ -93,15 +103,25 @@ export function useNewTicket() {
     }
     error.value = '';
     const points = String(f.points).trim();
+    if (points !== '' && !/^\d+$/.test(points)) {
+      pointsError.value = 'Points are a whole number';
+      return;
+    }
+    pointsError.value = '';
     const fields = { title: text, type: f.type, priority: f.priority, column: column.value };
     if (f.assignee) fields.assignee = f.assignee;
-    if (points !== '' && Number.isFinite(Number(points))) fields.points = Number(points);
+    if (points !== '') fields.points = Number(points);
     if (f.sprint) fields.sprint = f.sprint;
-    const saved = await create(fields);
-    if (!saved) return;
-    close();
-    router.push(`/board/${saved.code}`);
+    busy.value = true;
+    try {
+      const saved = await create(fields);
+      if (!saved) return;
+      close();
+      router.push(`/board/${saved.code}`);
+    } finally {
+      busy.value = false;
+    }
   }
 
-  return { isOpen, title, column, form, error, menus, chosen, pick, open, close, submit };
+  return { isOpen, title, column, form, error, pointsError, busy, menus, chosen, pick, open, close, submit };
 }
