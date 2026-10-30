@@ -4,9 +4,11 @@ import Button from '@/components/controls/Button.vue';
 import DropMenu from '@/components/controls/DropMenu.vue';
 import Modal from '@/components/controls/Modal.vue';
 import TextField from '@/components/controls/TextField.vue';
+import { useBoard } from '@/composables/useBoard.js';
 import { useNewTicket } from '@/composables/useNewTicket.js';
 
-const { isOpen, title, form, error, pointsError, busy, menus, chosen, pick, close, submit } = useNewTicket();
+const { columnDot } = useBoard();
+const { isOpen, title, column, form, error, pointsError, busy, menus, chosen, pick, close, submit } = useNewTicket();
 
 // The fields under the title in the order they read and Tab, two to a row where the mockup pairs them.
 const rows = [
@@ -14,8 +16,11 @@ const rows = [
     { field: 'type', label: 'Type' },
     { field: 'priority', label: 'Priority' },
   ],
-  [{ field: 'assignee', label: 'Assignee' }, { field: 'points' }],
-  [{ field: 'sprint', label: 'Sprint' }],
+  [
+    { field: 'lane', label: 'Lane' },
+    { field: 'assignee', label: 'Assignee' },
+  ],
+  [{ field: 'points' }, { field: 'sprint', label: 'Sprint' }],
 ];
 </script>
 
@@ -25,7 +30,7 @@ const rows = [
       <Modal v-if="isOpen" :title="title" backdrop-class="dk-dialog" @close="close">
         <div class="dialog-body dk-form">
           <TextField v-model="form.title" label="Title" :error="error" autocomplete="off" autofocus @commit="submit" />
-          <div v-for="(row, i) in rows" :key="i" :class="['dk-form-row', { 'dk-wide': row.length === 1 }]">
+          <div v-for="(row, i) in rows" :key="i" class="dk-form-row">
             <template v-for="s in row" :key="s.field">
               <TextField
                 v-if="s.field === 'points'"
@@ -61,6 +66,12 @@ const rows = [
                       @click="toggle"
                       @keydown="keys"
                     >
+                      <span
+                        v-if="s.field === 'lane'"
+                        class="status-dot"
+                        :style="{ '--dot': columnDot(column) }"
+                        aria-hidden="true"
+                      ></span>
                       {{ chosen(s.field) }}
                     </Button>
                   </template>
@@ -95,9 +106,6 @@ const rows = [
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 12px;
-}
-.dk-form-row.dk-wide {
-  grid-template-columns: 1fr;
 }
 .dk-form .select {
   padding-right: 28px;

@@ -37,16 +37,17 @@ export function useNewTicket() {
   const overlay = useOverlay();
   const { meta } = useMeta();
   const { sprints, loadSprints } = useSprints();
-  const { columnTitle } = useBoard();
-  const { typeItems, priorityItems, assigneeItems, sprintItems } = useFieldMenus();
+  const { columns } = useBoard();
+  const { typeItems, priorityItems, laneItems, assigneeItems, sprintItems } = useFieldMenus();
   const { create } = useTicketWrites();
 
   const isOpen = computed(() => overlay.active.value === 'new-ticket');
-  const title = computed(() => `New ticket in ${columnTitle(column.value)}`);
+  const title = computed(() => 'New ticket');
 
   const menus = computed(() => ({
     type: typeItems(form.value.type),
     priority: priorityItems(form.value.priority),
+    lane: laneItems(columns.value, column.value),
     assignee: assigneeItems(meta.value?.team ?? [], form.value.assignee),
     sprint: sprintItems(sprints.value, form.value.sprint),
   }));
@@ -55,11 +56,14 @@ export function useNewTicket() {
   const chosen = (field) => menus.value[field].find((it) => it.checked)?.label ?? '';
 
   function pick(field, key) {
-    form.value[field] = key;
+    if (field === 'lane') column.value = key;
+    else form.value[field] = key;
   }
 
+  // A lane that is not shown falls back to the first one that is.
   function open(name) {
-    column.value = name;
+    const shown = columns.value.filter((c) => !c.hidden);
+    column.value = shown.some((c) => c.name === name) ? name : (shown[0]?.name ?? name);
     form.value = blank();
     error.value = '';
     loadSprints();
