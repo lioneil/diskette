@@ -1,6 +1,7 @@
 <script setup>
 import Button from '@/components/controls/Button.vue';
 import IconKeyboard from '@/components/icons/IconKeyboard.vue';
+import IconLock from '@/components/icons/IconLock.vue';
 import IconPanelLeft from '@/components/icons/IconPanelLeft.vue';
 import IconSettings from '@/components/icons/IconSettings.vue';
 import CommandPaletteTrigger from '@/components/command/CommandPaletteTrigger.vue';
@@ -11,7 +12,7 @@ import { useSettingsModal } from '@/composables/useSettingsModal.js';
 import { useShortcutsModal } from '@/composables/useShortcutsModal.js';
 import { useSidebar } from '@/composables/useSidebar.js';
 
-const { meta } = useMeta();
+const { meta, canWrite } = useMeta();
 const { connected } = useLiveUpdates();
 const { ringing } = useLivePulse();
 const { shown, toggle } = useSidebar();
@@ -39,6 +40,15 @@ const { open: openSettings } = useSettingsModal();
     </div>
     <CommandPaletteTrigger />
     <div class="dk-bar-end">
+      <span
+        v-if="meta && !canWrite"
+        class="badge warning dk-readonly"
+        tabindex="0"
+        role="status"
+        data-tip="Only the machine serving this board can change tickets"
+      >
+        <IconLock /> <span class="txt-lbl">Read-only</span>
+      </span>
       <span
         :class="['dk-live', { off: !connected, pulse: ringing }]"
         role="status"
@@ -126,6 +136,24 @@ const { open: openSettings } = useSettingsModal();
   letter-spacing: -0.01em;
 }
 
+.dk-readonly {
+  margin-right: 6px;
+  height: 28px;
+  padding: 0 10px;
+  gap: 5px;
+  border-radius: var(--radius-pill);
+  cursor: default;
+}
+.dk-readonly .i {
+  width: 13px;
+  height: 13px;
+}
+.dk-bar-end .dk-readonly[data-tip]::after {
+  white-space: normal;
+  width: max-content;
+  max-width: 260px;
+}
+
 .dk-live {
   display: inline-flex;
   align-items: center;
@@ -174,6 +202,16 @@ const { open: openSettings } = useSettingsModal();
   .dk-live .txt,
   .dk-bar .dk-keys-btn {
     display: none;
+  }
+  .dk-readonly {
+    padding: 0 8px;
+    margin-right: 0;
+  }
+  .dk-readonly .txt-lbl {
+    display: none;
+  }
+  .dk-bar-end .dk-readonly[data-tip]::after {
+    max-width: 200px;
   }
   .dk-live {
     padding: 0 9px;
