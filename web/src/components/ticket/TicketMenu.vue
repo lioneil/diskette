@@ -25,7 +25,7 @@ const { items, run } = useTicketActions(() => props.ticket, props.writes);
       <Button
         icon-only
         aria-label="More actions"
-        data-tip="More actions"
+        title="More actions"
         aria-haspopup="menu"
         :aria-expanded="open"
         @click="toggle"

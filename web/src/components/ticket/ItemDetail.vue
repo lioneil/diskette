@@ -92,11 +92,11 @@ useFocusTrap(panel, () => !isAnyOpen.value);
       <TypeGlyph v-if="shown" :type="shown.type" />
       <span class="dk-dcode">{{ code }}</span>
       <template v-if="shown">
-        <CopyButton class="sm" data-tip="Copy file path" aria-label="Copy the ticket's file path" :copy="copyPath" />
+        <CopyButton class="sm" title="Copy file path" aria-label="Copy the ticket's file path" :copy="copyPath" />
         <CopyButton
           class="sm"
           :icon="IconLink"
-          data-tip="Copy link"
+          title="Copy link"
           aria-label="Copy link to this ticket"
           :copy="copyLink"
         />
@@ -251,19 +251,6 @@ useFocusTrap(panel, () => !isAnyOpen.value);
 .dk-drawer .kd-sec :deep(h5 em) {
   margin-left: 6px;
   margin-right: auto;
-}
-
-/* Panel header tooltips open downward and keep to the right edge */
-.dk-drawer .drawer-head [data-tip]::after {
-  top: calc(100% + 8px);
-  bottom: auto;
-  left: auto;
-  right: 0;
-  transform: translate(0, -4px);
-}
-.dk-drawer .drawer-head [data-tip]:hover::after,
-.dk-drawer .drawer-head [data-tip]:focus-visible::after {
-  transform: none;
 }
 
 .dk-doc-body {

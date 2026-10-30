@@ -28,7 +28,7 @@ const { open: openSettings } = useSettingsModal();
         aria-label="Toggle sidebar"
         aria-controls="side"
         :aria-expanded="shown"
-        data-tip="Toggle sidebar ([)"
+        title="Toggle sidebar ([)"
         @click="toggle()"
       >
         <IconPanelLeft />
@@ -45,7 +45,7 @@ const { open: openSettings } = useSettingsModal();
         class="badge warning dk-readonly"
         role="img"
         aria-label="Read-only: only the machine serving this board can change tickets"
-        data-tip="Only the machine serving this board can change tickets"
+        title="Only the machine serving this board can change tickets"
       >
         <IconLock /> <span class="txt-lbl">Read-only</span>
       </span>
@@ -60,12 +60,12 @@ const { open: openSettings } = useSettingsModal();
         icon-only
         class="dk-keys-btn"
         aria-label="Keyboard shortcuts"
-        data-tip="Keyboard shortcuts (?)"
+        title="Keyboard shortcuts (?)"
         @click="openShortcuts()"
       >
         <IconKeyboard />
       </Button>
-      <Button icon-only aria-label="Settings" data-tip="Settings" @click="openSettings()">
+      <Button icon-only aria-label="Settings" title="Settings" @click="openSettings()">
         <IconSettings />
       </Button>
     </div>
@@ -95,27 +95,6 @@ const { open: openSettings } = useSettingsModal();
 }
 .dk-bar-end {
   justify-content: flex-end;
-}
-.dk-bar [data-tip]::after {
-  top: calc(100% + 8px);
-  bottom: auto;
-}
-.dk-bar-end [data-tip]::after {
-  left: auto;
-  right: 0;
-  transform: translate(0, 4px);
-}
-.dk-bar-end [data-tip]:hover::after,
-.dk-bar-end [data-tip]:focus-visible::after {
-  transform: none;
-}
-.dk-bar-start [data-tip]::after {
-  left: 0;
-  transform: translate(0, 4px);
-}
-.dk-bar-start [data-tip]:hover::after,
-.dk-bar-start [data-tip]:focus-visible::after {
-  transform: none;
 }
 .dk-brand {
   display: inline-flex;
@@ -147,11 +126,6 @@ const { open: openSettings } = useSettingsModal();
 .dk-readonly .i {
   width: 13px;
   height: 13px;
-}
-.dk-bar-end .dk-readonly[data-tip]::after {
-  white-space: normal;
-  width: max-content;
-  max-width: 260px;
 }
 
 .dk-live {
@@ -209,9 +183,6 @@ const { open: openSettings } = useSettingsModal();
   }
   .dk-readonly .txt-lbl {
     display: none;
-  }
-  .dk-bar-end .dk-readonly[data-tip]::after {
-    max-width: 200px;
   }
   .dk-live {
     padding: 0 9px;
