@@ -83,7 +83,7 @@ const {
       >
         <span class="dk-slot"><span :class="['prio', prio, 'dk-sq']" aria-hidden="true"></span></span>
         <span class="dk-val"
-          ><span :class="['prio', prio, 'dk-nosq']">{{ ticket.priority }}</span></span
+          ><span :class="['prio', prio, 'dk-nosq']">{{ ticket.priority || 'None' }}</span></span
         >
       </FieldChip>
       <FieldChip

@@ -9,10 +9,10 @@ import { useTicketWrites } from '@/composables/useTicketWrites.js';
 const ARROWS = ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'];
 
 // Alt and an arrow key move the focused card: up or down one visible place in its lane, left or right to the bottom
-// of the neighboring lane. The move is announced for a screen reader.
+// of the nearest lane that is not collapsed, where the card stays in sight and keeps the focus. The move is announced for a screen reader.
 export function useCardMoves() {
   const { tickets, columnTitle } = useBoard();
-  const { sort, viewColumns } = useBoardView();
+  const { sort, viewColumns, collapsed } = useBoardView();
   const { dropPosition } = useDropPosition();
   const { canWrite } = useMeta();
   const { move } = useTicketWrites();
@@ -35,7 +35,7 @@ export function useCardMoves() {
   }
 
   function moveAcross(code, column, key) {
-    const names = viewColumns.value.map((c) => c.name);
+    const names = viewColumns.value.map((c) => c.name).filter((n) => n === column || !collapsed.has(n));
     const target = names[names.indexOf(column) + (key === 'ArrowLeft' ? -1 : 1)];
     if (!target) return false;
     move(code, target, null);

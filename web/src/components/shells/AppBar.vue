@@ -43,8 +43,8 @@ const { open: openSettings } = useSettingsModal();
       <span
         v-if="meta && !canWrite"
         class="badge warning dk-readonly"
-        tabindex="0"
-        role="status"
+        role="img"
+        aria-label="Read-only: only the machine serving this board can change tickets"
         data-tip="Only the machine serving this board can change tickets"
       >
         <IconLock /> <span class="txt-lbl">Read-only</span>

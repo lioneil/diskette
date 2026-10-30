@@ -22,7 +22,11 @@ const props = defineProps({
 
 const { canWrite } = useMeta();
 const { columnDot, columnTitle } = useBoard();
-const { groups } = useTicketLinks(() => props.links);
+const { groups, unlink } = useTicketLinks(
+  () => props.links,
+  () => props.code,
+  props.writes,
+);
 const { kinds, kindLabel, setKind, term, items, open, begin, choose, cancel, selected, select, onKeydown } = useAddLink(
   () => props.code,
   props.writes,
@@ -51,7 +55,7 @@ const { kinds, kindLabel, setKind, term, items, open, begin, choose, cancel, sel
           size="xs"
           class="dk-unlink"
           :aria-label="`Remove the link to ${l.code}`"
-          @click="writes.unlink(code, { kind: g.kind, code: l.code })"
+          @click="unlink($event, g.kind, l.code)"
         >
           <IconX />
         </Button>

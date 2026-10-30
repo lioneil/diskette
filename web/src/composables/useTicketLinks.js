@@ -1,4 +1,4 @@
-import { computed } from 'vue';
+import { computed, nextTick } from 'vue';
 import { useBoard } from '@/composables/useBoard.js';
 
 const KINDS = [
@@ -10,8 +10,9 @@ const KINDS = [
 ];
 
 // The tickets a ticket is linked to, grouped by how they are linked. The type and column come from
-// the board's list when that ticket is on it. links returns the ticket's links.
-export function useTicketLinks(links) {
+// the board's list when that ticket is on it. links returns the ticket's links, code returns its code and writes is
+// the store.
+export function useTicketLinks(links, code, writes) {
   const { tickets } = useBoard();
 
   const groups = computed(() =>
@@ -27,5 +28,16 @@ export function useTicketLinks(links) {
     })).filter((g) => g.items.length),
   );
 
-  return { groups };
+  // Removes the link to target from its remove button's click. The button goes with its row, so the focus moves to the
+  // next row's remove button, or to Add link when no row follows.
+  async function unlink(e, kind, target) {
+    const button = e.currentTarget;
+    const list = button.closest('.dk-links');
+    const at = [...list.querySelectorAll('.dk-unlink')].indexOf(button);
+    if (!(await writes.unlink(code(), { kind, code: target }))) return;
+    await nextTick();
+    (list.querySelectorAll('.dk-unlink')[at] ?? document.getElementById('add-link'))?.focus();
+  }
+
+  return { groups, unlink };
 }

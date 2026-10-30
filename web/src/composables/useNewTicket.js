@@ -1,14 +1,12 @@
 import { computed, ref, watch } from 'vue';
 import { useRouter } from 'vue-router';
 import { useBoard } from '@/composables/useBoard.js';
-import { useFormat } from '@/composables/useFormat.js';
+import { useFieldMenus } from '@/composables/useFieldMenus.js';
 import { useMeta } from '@/composables/useMeta.js';
 import { useOverlay } from '@/composables/useOverlay.js';
 import { useSprints } from '@/composables/useSprints.js';
 import { useTicketWrites } from '@/composables/useTicketWrites.js';
 
-const TYPES = ['feature', 'task', 'bug', 'epic'];
-const PRIORITIES = ['Highest', 'High', 'Medium', 'Low', 'Lowest'];
 const blank = () => ({ title: '', type: 'feature', priority: 'Medium', assignee: '', points: '', sprint: '' });
 
 // The lane the New ticket modal creates in and its fields, shared by the lane's button and the modal.
@@ -40,40 +38,17 @@ export function useNewTicket() {
   const { meta } = useMeta();
   const { sprints, loadSprints } = useSprints();
   const { columnTitle } = useBoard();
-  const { cap } = useFormat();
+  const { typeItems, priorityItems, assigneeItems, sprintItems } = useFieldMenus();
   const { create } = useTicketWrites();
 
   const isOpen = computed(() => overlay.active.value === 'new-ticket');
   const title = computed(() => `New ticket in ${columnTitle(column.value)}`);
 
-  const mark = (items, current) => items.map((it) => ({ ...it, checked: it.key === current }));
   const menus = computed(() => ({
-    type: mark(
-      TYPES.map((key) => ({ key, label: cap(key) })),
-      form.value.type,
-    ),
-    priority: mark(
-      PRIORITIES.map((key) => ({ key, label: key })),
-      form.value.priority,
-    ),
-    assignee: mark(
-      [
-        ...(meta.value?.team ?? [])
-          .filter((m) => m.handle)
-          .map((m) => ({ key: m.handle, label: m.handle, handle: m.handle })),
-        { key: '', label: 'Unassigned', nobody: true },
-      ],
-      form.value.assignee,
-    ),
-    sprint: mark(
-      [
-        { key: '', label: 'No sprint' },
-        ...sprints.value
-          .filter((s) => s.state === 'planned' || s.state === 'active')
-          .map((s) => ({ key: s.code, label: `${s.code} ${s.name}` })),
-      ],
-      form.value.sprint,
-    ),
+    type: typeItems(form.value.type),
+    priority: priorityItems(form.value.priority),
+    assignee: assigneeItems(meta.value?.team ?? [], form.value.assignee),
+    sprint: sprintItems(sprints.value, form.value.sprint),
   }));
 
   // The label of the chosen item of a menu, for its trigger.

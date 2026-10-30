@@ -171,8 +171,8 @@ const {
               @commit="applyLink"
               @cancel="closeLink"
             />
-            <Button variant="primary" size="xs" @click="applyLink">Apply</Button>
             <Button size="xs" :disabled="!hadLink" @click="removeLink">Remove link</Button>
+            <Button variant="primary" size="xs" @click="applyLink">Apply</Button>
           </div>
         </div>
         <div

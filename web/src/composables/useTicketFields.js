@@ -1,19 +1,30 @@
 import { computed, nextTick, onBeforeUnmount, ref, watch } from 'vue';
+import IconCalendar from '@/components/icons/IconCalendar.vue';
+import IconCornerDownRight from '@/components/icons/IconCornerDownRight.vue';
+import IconExternalLink from '@/components/icons/IconExternalLink.vue';
+import IconHash from '@/components/icons/IconHash.vue';
+import IconTag from '@/components/icons/IconTag.vue';
+import IconTimer from '@/components/icons/IconTimer.vue';
 import { useBoard } from '@/composables/useBoard.js';
+import { useFieldMenus } from '@/composables/useFieldMenus.js';
 import { useFormat } from '@/composables/useFormat.js';
 import { useMeta } from '@/composables/useMeta.js';
 import { useSprints } from '@/composables/useSprints.js';
 import { useTicketRoute } from '@/composables/useTicketRoute.js';
 
-const TYPES = ['feature', 'task', 'bug', 'epic'];
-const PRIORITIES = ['Highest', 'High', 'Medium', 'Low', 'Lowest'];
 const DAY = /^\d{4}-\d{2}-\d{2}$/;
 
 // The fields shown only once set, in the order their chips appear, and their names in the Add menu.
 const OPTIONAL = ['points', 'sprint', 'due', 'parent', 'labels'];
 const ADD_LABEL = { points: 'Points', sprint: 'Sprint', due: 'Due date', parent: 'Parent', labels: 'Labels' };
-// The icon name of each Add row; the view resolves a name to its component.
-const ADD_ICON = { points: 'hash', sprint: 'timer', due: 'calendar', parent: 'corner-down-right', labels: 'tag' };
+// The icon of each Add row.
+const ADD_ICON = {
+  points: IconHash,
+  sprint: IconTimer,
+  due: IconCalendar,
+  parent: IconCornerDownRight,
+  labels: IconTag,
+};
 const POP_NAME = { points: 'Edit points', due: 'Edit due date', labels: 'Edit labels' };
 // The key of the Parent menu's first item, which opens the parent instead of choosing it.
 const OPEN = '#open';
@@ -47,6 +58,7 @@ export function useTicketFields(ticket, writes, els) {
   const { sprints, loadSprints } = useSprints();
   const { formatDay, cap } = useFormat();
   const { open: openTicket } = useTicketRoute();
+  const { mark, typeItems, priorityItems, assigneeItems, sprintItems } = useFieldMenus();
 
   loadSprints();
 
@@ -65,39 +77,20 @@ export function useTicketFields(ticket, writes, els) {
     },
   );
 
-  const mark = (items, current) => items.map((it) => ({ ...it, checked: it.key === current }));
   const sprintName = (code) => sprints.value.find((s) => s.code === code)?.name || code;
 
   const menus = computed(() => {
     const t = ticket();
-    const openSprints = sprints.value.filter((s) => s.state === 'planned' || s.state === 'active');
-    const opener = t.parent ? [{ key: OPEN, label: `Open ${t.parent}`, icon: 'external-link', role: 'menuitem' }] : [];
+    const opener = t.parent ? [{ key: OPEN, label: `Open ${t.parent}`, icon: IconExternalLink, role: 'menuitem' }] : [];
     return {
-      type: mark(
-        TYPES.map((key) => ({ key, label: cap(key) })),
-        t.type,
-      ),
-      priority: mark(
-        PRIORITIES.map((key) => ({ key, label: key })),
-        t.priority,
-      ),
+      type: typeItems(t.type),
+      priority: priorityItems(t.priority),
       column: mark(
         (meta.value?.columns ?? []).filter((c) => !c.hidden).map((c) => ({ key: c.name, label: columnTitle(c.name) })),
         t.column,
       ),
-      assignee: mark(
-        [
-          ...(meta.value?.team ?? [])
-            .filter((m) => m.handle)
-            .map((m) => ({ key: m.handle, label: m.handle, handle: m.handle })),
-          { key: '', label: 'Unassigned', nobody: true },
-        ],
-        t.assignee || '',
-      ),
-      sprint: mark(
-        [...openSprints.map((s) => ({ key: s.code, label: `${s.code} ${s.name}` })), { key: '', label: 'No sprint' }],
-        t.sprint || '',
-      ),
+      assignee: assigneeItems(meta.value?.team ?? [], t.assignee || ''),
+      sprint: sprintItems(sprints.value, t.sprint || ''),
       parent: [
         ...opener,
         ...mark(
@@ -123,7 +116,8 @@ export function useTicketFields(ticket, writes, els) {
     const t = ticket();
     return {
       type: `Type: ${cap(t.type)}`,
-      priority: `Priority: ${t.priority}`,
+      // A hand-written ticket file may leave out its priority.
+      priority: `Priority: ${t.priority || 'None'}`,
       column: `Column: ${columnTitle(t.column)}`,
       assignee: `Assignee: ${t.assignee || 'Unassigned'}`,
     };
