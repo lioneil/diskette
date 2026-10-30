@@ -3,9 +3,11 @@ package httpserver_test
 import (
 	"bufio"
 	"bytes"
+	"context"
 	"encoding/json"
 	"io"
 	"io/fs"
+	"net"
 	"net/http"
 	"net/http/httptest"
 	"os"
@@ -24,24 +26,28 @@ import (
 	"github.com/lioneil/diskette/internal/store"
 )
 
-// local is this machine's address; lan is another device's on the network.
+// local is this machine's loopback address, self its address on the network, and lan another device's.
 const (
 	local = "127.0.0.1"
+	self  = "192.168.1.20"
 	lan   = "192.168.1.30"
 )
 
 // request sends h a request with a JSON body, or none when body is empty, from the address from. A request from
-// another device names the board by its LAN address, which the test allows with AllowHosts("192.168.1.20").
+// loopback reaches the board on 127.0.0.1; any other reaches it on its LAN address, which the test allows with
+// AllowHosts("192.168.1.20").
 func request(h http.Handler, from, method, target, body string) *httptest.ResponseRecorder {
 	var reader io.Reader
 	if body != "" {
 		reader = strings.NewReader(body)
 	}
 	r := httptest.NewRequest(method, target, reader)
-	r.Host = "127.0.0.1:7700"
+	r.Host = local + ":7700"
 	if from != local {
-		r.Host = "192.168.1.20:7700"
+		r.Host = self + ":7700"
 	}
+	accepted, _ := net.ResolveTCPAddr("tcp", r.Host)
+	r = r.WithContext(context.WithValue(r.Context(), http.LocalAddrContextKey, accepted))
 	r.RemoteAddr = from + ":50123"
 	if body != "" {
 		r.Header.Set("Content-Type", "application/json")
@@ -332,6 +338,13 @@ func TestOnlyThisMachineWritesUntilWritesAreAllowed(t *testing.T) {
 	}
 	if got := canWrite(local); got != true {
 		t.Errorf("can_write for this machine: %v", got)
+	}
+	// A browser on this machine that opens the LAN address serve prints connects from that address.
+	if w := request(h, self, "POST", "/api/v1/tickets", `{"title":"From the laptop on the LAN address"}`); w.Code != http.StatusCreated {
+		t.Errorf("this machine on its LAN address: %d %s", w.Code, w.Body)
+	}
+	if got := canWrite(self); got != true {
+		t.Errorf("can_write for this machine on its LAN address: %v", got)
 	}
 
 	h.AllowWrites()

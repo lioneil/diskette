@@ -130,14 +130,27 @@ func writing(r *http.Request) bool {
 	return strings.HasPrefix(r.URL.Path, "/api/v1/") && r.Method != http.MethodGet && r.Method != http.MethodHead
 }
 
-// canWrite reports whether r may change tickets: a request from a loopback address always may, one from any other
-// address once AllowWrites was called.
+// canWrite reports whether r may change tickets: a request from the machine serving the board always may, one from
+// any other address once AllowWrites was called. The serving machine connects from a loopback address, or from the
+// address that accepted the connection when its browser opens the LAN address serve prints. A TCP handshake cannot
+// complete from a spoofed source, and forwarded headers are never read.
 func (s *Server) canWrite(r *http.Request) bool {
 	if s.writes {
 		return true
 	}
 	ip := net.ParseIP(bare(r.RemoteAddr))
-	return ip != nil && ip.IsLoopback()
+	if ip == nil {
+		return false
+	}
+	if ip.IsLoopback() {
+		return true
+	}
+	accepted, ok := r.Context().Value(http.LocalAddrContextKey).(net.Addr)
+	if !ok {
+		return false
+	}
+	at := net.ParseIP(bare(accepted.String()))
+	return at != nil && at.Equal(ip)
 }
 
 // read refreshes the index, then runs fn holding the lock and writes what it returns, or its error.
