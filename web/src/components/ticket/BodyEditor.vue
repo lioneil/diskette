@@ -93,28 +93,13 @@ const {
   removeLink,
   closeLink,
 } = useBodyEditor(() => props.ticket, props.writes, { area, mount, scroller });
+
+const conflicted = computed(() => session.state.value === 'conflict');
 </script>
 
 <template>
   <div ref="area" class="kd-sec dk-bodywrap" @keydown.capture="onKeydown">
     <div v-if="editing" class="dk-bodyedit">
-      <ConflictNotice
-        :code="ticket.code"
-        :state="session.state.value"
-        :theirs="session.theirs.value"
-        markdown
-        @keep="keep"
-        @take="take"
-        @copy="copy"
-        @reload="reload"
-      />
-      <div v-if="needsMarkdown" class="callout dk-bar-note" role="status">
-        <IconInfo />
-        <span class="callout-title">Some formatting here can't be edited visually</span>
-        <span class="callout-body"
-          >The Markdown tab shows the source as written. The Visual tab can change how it is saved.</span
-        >
-      </div>
       <div class="dk-frame">
         <div class="dk-barwrap">
           <div class="dk-toolbar" role="toolbar" aria-label="Formatting">
@@ -175,6 +160,13 @@ const {
             <Button variant="primary" size="xs" @click="applyLink">Apply</Button>
           </div>
         </div>
+        <div v-if="needsMarkdown" class="callout dk-bar-note" role="status">
+          <IconInfo />
+          <span class="callout-title">Some formatting here can't be edited visually</span>
+          <span class="callout-body"
+            >The Markdown tab shows the source as written. The Visual tab can change how it is saved.</span
+          >
+        </div>
         <div
           :id="`${id}-visual`"
           class="dk-pane"
@@ -193,9 +185,20 @@ const {
         >
           <TextArea v-model="draft" class="dk-src" aria-label="Description, Markdown source" spellcheck="false" />
         </div>
+        <ConflictNotice
+          :code="ticket.code"
+          :state="session.state.value"
+          :theirs="session.theirs.value"
+          inset
+          markdown
+          @keep="keep"
+          @take="take"
+          @copy="copy"
+          @reload="reload"
+        />
         <div class="dk-foot">
-          <Button size="sm" @click="discard">Cancel</Button>
-          <Button variant="primary" size="sm" @click="save">Save</Button>
+          <Button size="sm" :disabled="conflicted" @click="discard">Cancel</Button>
+          <Button variant="primary" size="sm" :disabled="conflicted" @click="save">Save</Button>
         </div>
       </div>
     </div>
@@ -240,8 +243,13 @@ const {
 .dk-md.dk-empty {
   color: var(--text-dim);
 }
+/* The note sits under the toolbar on the toolbar's own surface, edge to edge, with a hairline below */
 .dk-bar-note {
-  margin: 0 0 10px;
+  margin: 0;
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--border);
+  border-radius: 0;
+  background: var(--surface);
   font-size: var(--fs-md);
 }
 
