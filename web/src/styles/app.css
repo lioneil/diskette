@@ -140,3 +140,9 @@ body.dk-resizing {
 .dk-drag > .kcard {
   box-shadow: var(--shadow-float);
 }
+
+/* The drawer reads as one document: its sections and document accordions have no dividing lines. */
+.dk-drawer .kd-sec,
+.dk-drawer .accordion {
+  border: 0;
+}
