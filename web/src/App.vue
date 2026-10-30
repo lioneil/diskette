@@ -1,5 +1,6 @@
 <script setup>
 import DefaultLayout from '@/layouts/default.vue';
+import NewTicketModal from '@/components/board/NewTicketModal.vue';
 import CommandPalette from '@/components/command/CommandPalette.vue';
 import SettingsModal from '@/components/settings/SettingsModal.vue';
 import ShortcutsModal from '@/components/shortcuts/ShortcutsModal.vue';
@@ -17,6 +18,7 @@ useBootstrap();
   </DefaultLayout>
   <CommandPalette />
   <SettingsModal />
+  <NewTicketModal />
   <ShortcutsModal />
   <Toaster />
   <ConfirmDialog />
