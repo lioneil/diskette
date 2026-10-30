@@ -9,6 +9,7 @@ import { useBoardFilters } from '@/composables/useBoardFilters.js';
 import { useBoardLoad } from '@/composables/useBoardLoad.js';
 import { useBoardScroll } from '@/composables/useBoardScroll.js';
 import { useBoardView } from '@/composables/useBoardView.js';
+import { useCardMoves } from '@/composables/useCardMoves.js';
 import { useTicketRoute } from '@/composables/useTicketRoute.js';
 
 const { error, load } = useBoardLoad();
@@ -18,6 +19,7 @@ const { code, close } = useTicketRoute();
 
 const board = useTemplateRef('board');
 const { onKeydown } = useBoardScroll(board);
+const { onMoveKey } = useCardMoves();
 </script>
 
 <template>
@@ -30,7 +32,7 @@ const { onKeydown } = useBoardScroll(board);
     </div>
   </FadeTransition>
   <div class="dk-board-wrap">
-    <div ref="board" class="board" aria-label="Board" @keydown="onKeydown">
+    <div ref="board" class="board" aria-label="Board" @keydown.exact="onKeydown" @keydown.alt="onMoveKey">
       <KanbanColumn
         v-for="c in viewColumns"
         :key="c.name"

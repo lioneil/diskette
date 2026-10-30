@@ -1,9 +1,10 @@
 <script setup>
-import { computed } from 'vue';
+import { computed, useTemplateRef } from 'vue';
 import Button from '@/components/controls/Button.vue';
 import IconChevronsLeftRight from '@/components/icons/IconChevronsLeftRight.vue';
 import KanbanCard from './KanbanCard.vue';
 import { useBoard } from '@/composables/useBoard.js';
+import { useLaneSortable } from '@/composables/useLaneSortable.js';
 
 const props = defineProps({
   column: { type: Object, required: true },
@@ -15,6 +16,9 @@ defineEmits(['toggle']);
 const { columnDot, columnTitle } = useBoard();
 
 const title = computed(() => columnTitle(props.column.name));
+
+const list = useTemplateRef('list');
+useLaneSortable(list);
 </script>
 
 <template>
@@ -33,7 +37,7 @@ const title = computed(() => columnTitle(props.column.name));
         <IconChevronsLeftRight />
       </Button>
     </div>
-    <div class="kcol-body" role="list">
+    <div ref="list" class="kcol-body" role="list" :data-column="column.name">
       <KanbanCard v-for="t in column.tickets" :key="t.code" :ticket="t" />
       <div v-if="!column.tickets.length" class="kcol-empty">
         {{ filtering ? 'No tickets match the filters.' : 'Nothing here.' }}

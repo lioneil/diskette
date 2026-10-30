@@ -19,7 +19,7 @@ const selected = computed(() => code.value === props.ticket.code);
 </script>
 
 <template>
-  <div role="listitem">
+  <div role="listitem" :data-code="ticket.code">
     <router-link :to="`/board/${ticket.code}`" class="kcard" :class="{ selected }" :data-code="ticket.code">
       <div class="k-top">
         <TypeGlyph :type="ticket.type" />

@@ -117,3 +117,26 @@ body.dk-resizing {
   outline: var(--focus-width) solid var(--accent);
   border-radius: var(--radius-sm);
 }
+
+/* SortableJS puts these classes on a card's list item while it is dragged, outside the scope of any component */
+.dk-ghost > .kcard {
+  opacity: 1;
+  background: rgba(var(--accent-rgb), 0.06);
+  border: 1.5px dashed var(--accent);
+  box-shadow: none;
+}
+.dk-ghost > .kcard > * {
+  opacity: 0;
+}
+.dk-chosen > .kcard {
+  cursor: grabbing;
+  border-color: var(--accent);
+  box-shadow: var(--shadow-float);
+}
+.dk-drag {
+  transform: rotate(-1.5deg);
+  opacity: 0.95;
+}
+.dk-drag > .kcard {
+  box-shadow: var(--shadow-float);
+}

@@ -23,6 +23,8 @@ const { isOpen, close } = useShortcutsModal();
             <dd><Kbd>/</Kbd></dd>
             <dt>Move between cards</dt>
             <dd><Kbd>←</Kbd><Kbd>↑</Kbd><Kbd>↓</Kbd><Kbd>→</Kbd></dd>
+            <dt>Move the focused card</dt>
+            <dd><Kbd>Alt</Kbd><Kbd>←</Kbd><Kbd>↑</Kbd><Kbd>↓</Kbd><Kbd>→</Kbd></dd>
             <dt>Open the focused ticket</dt>
             <dd><Kbd>Enter</Kbd></dd>
             <dt>Close the ticket or a dialog</dt>

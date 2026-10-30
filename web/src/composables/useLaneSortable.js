@@ -1,0 +1,60 @@
+import { onBeforeUnmount, onMounted, toValue, watch } from 'vue';
+import Sortable from 'sortablejs';
+import { useBoard } from '@/composables/useBoard.js';
+import { useBoardView } from '@/composables/useBoardView.js';
+import { useDropPosition } from '@/composables/useDropPosition.js';
+import { useMeta } from '@/composables/useMeta.js';
+import { useTicketWrites } from '@/composables/useTicketWrites.js';
+import { useToast } from '@/composables/useToast.js';
+
+// Drag and drop on one lane's list of cards. SortableJS moves the card in the page while it is dragged; on the drop
+// the card is put back where Vue rendered it and the move is made through the store, which renders it in its new
+// place, so the page and Vue's picture of it always agree.
+export function useLaneSortable(list) {
+  const { tickets } = useBoard();
+  const { sort } = useBoardView();
+  const { dropPosition } = useDropPosition();
+  const { canWrite } = useMeta();
+  const { move } = useTicketWrites();
+  const { toast } = useToast();
+  let sortable = null;
+
+  const visible = (el) => [...el.querySelectorAll(':scope > [data-code]')].map((card) => card.dataset.code);
+  const lane = (column) => tickets.value.filter((t) => t.column === column).map((t) => t.code);
+
+  function onEnd(e) {
+    const code = e.item.dataset.code;
+    const column = e.to.dataset.column;
+    const shown = visible(e.to);
+    const at = shown.indexOf(code);
+    const after = shown[at - 1] ?? null;
+    const before = shown[at + 1] ?? null;
+    e.item.remove();
+    e.from.insertBefore(e.item, e.from.children[e.oldIndex] ?? null);
+    if (e.from === e.to && e.oldIndex === e.newIndex) return;
+    const manual = sort.field === 'manual';
+    if (e.from === e.to && !manual) {
+      toast('Switch to Manual order to reorder', 'info');
+      return;
+    }
+    const others = lane(column).filter((c) => c !== code);
+    move(code, column, manual ? dropPosition(lane(column), code, { after, before }) : others.length);
+  }
+
+  onMounted(() => {
+    sortable = Sortable.create(toValue(list), {
+      group: 'diskette-lanes',
+      draggable: '[role="listitem"]',
+      ghostClass: 'dk-ghost',
+      chosenClass: 'dk-chosen',
+      dragClass: 'dk-drag',
+      animation: 150,
+      delay: 150,
+      delayOnTouchOnly: true,
+      disabled: !canWrite.value,
+      onEnd,
+    });
+  });
+  watch(canWrite, (can) => sortable?.option('disabled', !can));
+  onBeforeUnmount(() => sortable?.destroy());
+}
