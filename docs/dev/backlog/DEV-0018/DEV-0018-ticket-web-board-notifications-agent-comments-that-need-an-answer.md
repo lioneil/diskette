@@ -6,7 +6,7 @@ created: 2026-10-28T20:19:01+08:00
 updated: 2026-10-28T20:19:21+08:00
 ---
 
-Child of [DEV-0001](../../in-progress/DEV-0001/DEV-0001-ticket-diskette-standalone-file-based-issue-tracker-with-sprints-mc.md), built on the board from [DEV-0004](../../done/DEV-0004/DEV-0004-ticket-web-board-kanban-backlog-sprint-planning-burndown-and-browse.md). Add a notifications bell to the board's app bar: a red dot while anything is unread, and a popover that lists what other people and agents did, newest first. The design is in DEV-0004's mockup (`progress/mockup/`, the bell next to Settings).
+Child of [DEV-0001](../../in-progress/DEV-0001/DEV-0001-ticket-diskette-standalone-file-based-issue-tracker-with-sprints-mc.md), built on the board from [DEV-0004](../../done/DEV-0004/DEV-0004-ticket-web-board-kanban-backlog-sprint-planning-burndown-and-browse.md). The app bar's live status icon (the radio tower from DEV-0041, which already pulses when a change arrives) becomes the notifications entry, in place of a separate bell: it shows an unread marker while anything is unread, and choosing it opens a popover that lists what other people and agents did, newest first. DEV-0004's mockup (`progress/mockup/`) drew a bell next to Settings; that bell is dropped.
 
 ### Need / Pain / Gain
 
@@ -22,12 +22,12 @@ As the person a project's agents work for, I want the board to collect agent com
 
 ### Acceptance Criteria
 
-1. [ ] **Given** an agent adds a comment to a ticket, **when** the board is open, **then** the bell shows a red dot and the popover lists the comment with the agent, the ticket code and the start of the text, marked as needing an answer.
+1. [ ] **Given** an agent adds a comment to a ticket, **when** the board is open, **then** the live status icon shows the unread marker and the popover lists the comment with the agent, the ticket code and the start of the text, marked as needing an answer.
 2. [ ] **Given** someone other than `whoami`, or an agent, moves a ticket, **when** the popover opens, **then** it lists the move with the ticket code, title, and the column it left and entered; the person's own moves are not listed.
-3. [ ] Choosing a notification opens that ticket, scrolls to and highlights the comment or the card, and marks the notification read; "Mark all as read" clears the dot.
+3. [ ] Choosing a notification opens that ticket, scrolls to and highlights the comment or the card, and marks the notification read; "Mark all as read" clears the unread marker.
 4. [ ] Read state survives a reload and a server restart, and is kept per person, not per browser tab.
-5. [ ] The Settings modal has a switch for agent comments and one for moved cards, and turning one off removes those notifications from the bell.
-6. [ ] With nothing unread the bell has no dot, and an empty popover says what will show up there.
+5. [ ] The Settings modal has a switch for agent comments and one for moved cards, and turning one off removes those notifications from the popover.
+6. [ ] With nothing unread the live status icon has no unread marker, and an empty popover says what will show up there.
 
 ### Out of Scope
 
@@ -37,6 +37,6 @@ As the person a project's agents work for, I want the board to collect agent com
 
 ### Additional Information
 
-- Design: DEV-0004's mockup, `docs/dev/in-progress/DEV-0004/progress/mockup/index.html` (local only, the `progress/` folder is not in git).
-- Related: DEV-0004 (the board, its SSE live updates), DEV-0016 (comments in the browser), DEV-0003 (agent identity through MCP).
-- Open questions: where read state is kept (a local file under `.diskette/`, ignored by git, is the likely answer); how an agent comment is told apart from a person's (the team member's `kind: agent` is the likely answer); whether "needs an answer" is every agent comment or only ones the agent marks as a question.
+- Design: a new mockup of the live status icon with its unread marker and popover. The bell in DEV-0004's mockup, `docs/dev/in-progress/DEV-0004/progress/mockup/index.html` (local only, the `progress/` folder is not in git), is replaced by it.
+- Related: DEV-0041 (the live status icon and its pulse), DEV-0004 (the board, its SSE live updates), DEV-0016 (comments in the browser), DEV-0003 (agent identity through MCP).
+- Open questions: how the unread marker reads next to the icon's red offline state, and how the icon stays a status for screen readers once it is also a button that opens the popover; where read state is kept (a local file under `.diskette/`, ignored by git, is the likely answer); how an agent comment is told apart from a person's (the team member's `kind: agent` is the likely answer); whether "needs an answer" is every agent comment or only ones the agent marks as a question.

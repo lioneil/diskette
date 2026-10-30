@@ -8,6 +8,7 @@ created: 2026-10-29T12:40:00+08:00
 updated: 2026-10-29T23:05:57+08:00
 points: 2
 sprint: SPRINT-0001
+order: 6
 ---
 
 With a ticket open in the drawer, a dialog opened on top of it (Settings, the shortcuts list or the command palette) probably cannot be moved through with Tab: the drawer's focus trap catches the key first. Found by reading the code during a review; not yet reproduced in a browser.
