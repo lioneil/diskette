@@ -16,7 +16,7 @@ const props = defineProps({
   readOnly: { type: Boolean, default: false },
   to: { type: String, default: null },
 });
-const emit = defineEmits(['pick', 'open']);
+const emit = defineEmits(['pick', 'step', 'open']);
 defineOptions({ inheritAttrs: false });
 
 const name = computed(() => props.label.split(': ')[0]);
@@ -32,8 +32,16 @@ const opens = computed(() => `Open ${name.value.toLowerCase()} `);
     ><span class="sr-only">{{ label }}</span
     ><span class="dk-shown" aria-hidden="true"><slot /></span
   ></span>
-  <DropMenu v-else-if="items" :items="items" :role="role" :keep-open="false" @pick="emit('pick', $event)">
-    <template #trigger="{ open, toggle }">
+  <DropMenu
+    v-else-if="items"
+    :items="items"
+    :role="role"
+    :keep-open="false"
+    :name="name"
+    @pick="emit('pick', $event)"
+    @step="emit('step', $event)"
+  >
+    <template #trigger="{ open, toggle, keys }">
       <Button
         v-bind="$attrs"
         variant="bare"
@@ -44,6 +52,7 @@ const opens = computed(() => `Open ${name.value.toLowerCase()} `);
         :aria-label="label"
         :title="label"
         @click="toggle"
+        @keydown="keys"
       >
         <slot />
       </Button>

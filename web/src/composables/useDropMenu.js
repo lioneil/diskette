@@ -1,9 +1,16 @@
 import { nextTick, onBeforeUnmount, ref } from 'vue';
+import { useAnnounce } from '@/composables/useAnnounce.js';
+import { useStepSelect } from '@/composables/useStepSelect.js';
 
 // The open state, position and keyboard handling of a menu that opens under its trigger. panel is the
 // menu's element once it is open. onPick is called with the key of the item chosen. show(el, opener) opens it
 // under el and returns focus to opener when it closes, for a menu opened from somewhere other than its trigger.
-export function useDropMenu(props, onPick, panel) {
+// A menu of radio choices also works like a native select while it is closed and focused: triggerKeydown, on the
+// trigger, steps the choice with the arrows, Home and End by calling onStep with the new key, and opens with Alt+Down.
+// A screen reader hears the new choice named after props.name.
+export function useDropMenu(props, onPick, panel, onStep) {
+  const { stepTarget } = useStepSelect();
+  const { announce } = useAnnounce();
   const open = ref(false);
   const pos = ref({ top: 0, left: 0, maxHeight: 0 });
   let anchor = null;
@@ -82,7 +89,23 @@ export function useDropMenu(props, onPick, panel) {
     if (e.key !== 'Tab') e.preventDefault();
   }
 
+  function triggerKeydown(e) {
+    if (props.role !== 'menuitemradio' || open.value || e.ctrlKey || e.metaKey || e.shiftKey) return;
+    if (e.altKey) {
+      if (e.key !== 'ArrowDown') return;
+      e.preventDefault();
+      show(e.currentTarget);
+      return;
+    }
+    if (!['ArrowUp', 'ArrowDown', 'Home', 'End'].includes(e.key)) return;
+    e.preventDefault();
+    const to = stepTarget(props.items, e.key);
+    if (!to) return;
+    onStep(to.key);
+    if (props.name) announce(`${props.name} ${to.label}`);
+  }
+
   onBeforeUnmount(unlisten);
 
-  return { open, pos, show, hide: () => close(false), toggle, pick, keydown };
+  return { open, pos, show, hide: () => close(false), toggle, pick, keydown, triggerKeydown };
 }

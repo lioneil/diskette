@@ -42,8 +42,15 @@ const rows = [
               />
               <div v-else class="field">
                 <span :id="`nt-${s.field}`" class="field-label">{{ s.label }}</span>
-                <DropMenu :items="menus[s.field]" role="menuitemradio" :keep-open="false" @pick="pick(s.field, $event)">
-                  <template #trigger="{ open, toggle }">
+                <DropMenu
+                  :items="menus[s.field]"
+                  role="menuitemradio"
+                  :keep-open="false"
+                  :name="s.label"
+                  @pick="pick(s.field, $event)"
+                  @step="pick(s.field, $event)"
+                >
+                  <template #trigger="{ open, toggle, keys }">
                     <Button
                       :id="`nt-${s.field}-value`"
                       variant="bare"
@@ -52,6 +59,7 @@ const rows = [
                       :aria-expanded="open"
                       :aria-labelledby="`nt-${s.field} nt-${s.field}-value`"
                       @click="toggle"
+                      @keydown="keys"
                     >
                       {{ chosen(s.field) }}
                     </Button>

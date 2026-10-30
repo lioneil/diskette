@@ -9,9 +9,9 @@ const { sortItems, sortLabel, pickSort } = useBoardSort();
 </script>
 
 <template>
-  <DropMenu :items="sortItems" role="menuitemradio" :keep-open="false" @pick="pickSort">
-    <template #trigger="{ open, toggle }">
-      <Button class="dk-sort" aria-haspopup="menu" :aria-expanded="open" @click="toggle">
+  <DropMenu :items="sortItems" role="menuitemradio" :keep-open="false" name="Sort by" @pick="pickSort" @step="pickSort">
+    <template #trigger="{ open, toggle, keys }">
+      <Button class="dk-sort" aria-haspopup="menu" :aria-expanded="open" @click="toggle" @keydown="keys">
         <IconArrowUpDown class="s16" />
         <span class="dk-sort-lbl">{{ sortLabel }}</span>
         <IconChevronDown class="s14" />

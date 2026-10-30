@@ -40,6 +40,8 @@ const {
   names,
   chips,
   pick,
+  step,
+  flushStep,
   lateItems,
   pickLate,
   add,
@@ -62,7 +64,7 @@ const {
 </script>
 
 <template>
-  <div ref="root" class="dk-fields">
+  <div ref="root" class="dk-fields" @focusout="flushStep">
     <div class="dk-props" role="group" aria-label="Ticket fields">
       <FieldChip
         field="type"
@@ -70,6 +72,7 @@ const {
         :items="canWrite ? menus.type : null"
         :read-only="!canWrite"
         @pick="pick('type', $event)"
+        @step="step('type', $event)"
       >
         <span class="dk-slot"><TypeGlyph :type="ticket.type" /></span>
         <span class="dk-val">{{ cap(ticket.type) }}</span>
@@ -80,6 +83,7 @@ const {
         :items="canWrite ? menus.priority : null"
         :read-only="!canWrite"
         @pick="pick('priority', $event)"
+        @step="step('priority', $event)"
       >
         <span class="dk-slot"><span :class="['prio', prio, 'dk-sq']" aria-hidden="true"></span></span>
         <span class="dk-val"
@@ -92,6 +96,7 @@ const {
         :items="canWrite ? menus.column : null"
         :read-only="!canWrite"
         @pick="pick('column', $event)"
+        @step="step('column', $event)"
       >
         <span class="dk-slot"
           ><span class="status-dot" :style="{ '--dot': columnDot(ticket.column) }" aria-hidden="true"></span
@@ -104,6 +109,7 @@ const {
         :items="canWrite ? menus.assignee : null"
         :read-only="!canWrite"
         @pick="pick('assignee', $event)"
+        @step="step('assignee', $event)"
       >
         <span class="dk-slot">
           <Avatar v-if="ticket.assignee" :handle="ticket.assignee" />
@@ -124,6 +130,7 @@ const {
         :read-only="!canWrite"
         :to="!canWrite && c.field === 'parent' ? `/board/${ticket.parent}` : null"
         @pick="pick(c.field, $event)"
+        @step="step(c.field, $event)"
         @open="togglePop(c.field)"
       >
         <template v-if="c.field === 'labels'">

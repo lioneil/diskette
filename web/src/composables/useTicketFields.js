@@ -28,6 +28,8 @@ const ADD_ICON = {
 const POP_NAME = { points: 'Edit points', due: 'Edit due date', labels: 'Edit labels' };
 // The key of the Parent menu's first item, which opens the parent instead of choosing it.
 const OPEN = '#open';
+// How long the arrow keys must be still before a stepped choice is saved, in milliseconds.
+const STEP_WAIT = 600;
 const FOCUSABLE = 'button:not(:disabled), input:not(:disabled), [href]';
 
 const VOWELS = ['a', 'e', 'i', 'o', 'u'];
@@ -175,6 +177,35 @@ export function useTicketFields(ticket, writes, els) {
     refocus(field);
   }
 
+  // A choice stepped with the arrow keys shows at once and is saved once the keys have been still for STEP_WAIT, so a
+  // run of presses makes one write. queued is { code, field, from, key }: the ticket the steps were made on, so a
+  // switch to another ticket cannot send them to it, the value it had, and the value chosen now.
+  let queued = null;
+  let timer = null;
+
+  function flushStep() {
+    clearTimeout(timer);
+    const q = queued;
+    queued = null;
+    if (!q) return;
+    writes.preview(q.code, { [q.field]: q.from });
+    if (q.key === (q.from || '')) return;
+    if (q.field === 'column') writes.move(q.code, q.key, null);
+    else writes.setFields(q.code, { [q.field]: q.key }, SAID[q.field](q.code, q.key));
+  }
+
+  function step(field, key) {
+    const t = ticket();
+    if (queued && (queued.code !== t.code || queued.field !== field)) flushStep();
+    queued ??= { code: t.code, field, from: t[field], key };
+    queued.key = key;
+    writes.preview(t.code, { [field]: key });
+    clearTimeout(timer);
+    timer = setTimeout(flushStep, STEP_WAIT);
+  }
+
+  onBeforeUnmount(flushStep);
+
   // Sprint or Parent picked from Add: its menu opens where the chip will appear, with nothing marked as chosen.
   const late = ref('sprint');
   const lateItems = computed(() => menus.value[late.value].map((it) => ({ ...it, checked: false })));
@@ -273,6 +304,7 @@ export function useTicketFields(ticket, writes, els) {
   watch(
     () => ticket().code,
     () => {
+      flushStep();
       closePop(false);
       els.late.value?.hide();
     },
@@ -386,6 +418,8 @@ export function useTicketFields(ticket, writes, els) {
     names,
     chips,
     pick,
+    step,
+    flushStep,
     lateItems,
     pickLate,
     add,

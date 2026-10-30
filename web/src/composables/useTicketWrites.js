@@ -115,6 +115,12 @@ export function useTicketWrites(open = null) {
     }
   }
 
+  // Shows fields on the card and on the open ticket without saving them. Showing the values the ticket had puts it back.
+  function preview(code, fields) {
+    patchCard(code, fields);
+    patchOpen(code, fields);
+  }
+
   // Changes fields of the ticket code with the hash held for it now. On a 409 it fetches the ticket and tries once
   // more with the new hash, so another writer's change to some other field never stops the user.
   async function setFields(code, fields, said) {
@@ -259,5 +265,5 @@ export function useTicketWrites(open = null) {
     }
   }
 
-  return { setFields, saveEdit, move, create, link, unlink, addDoc, archive, remove, isOwn };
+  return { preview, setFields, saveEdit, move, create, link, unlink, addDoc, archive, remove, isOwn };
 }
