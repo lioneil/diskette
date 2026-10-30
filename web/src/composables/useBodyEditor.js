@@ -66,8 +66,6 @@ const PRESSED = {
 };
 
 const NAMES = TOOLS.flat().map((t) => t.name);
-// An address without a scheme, a root or an anchor is a web address.
-const ADDRESS = /^([a-z][a-z0-9+.-]*:|\/|#|\.)/i;
 const ROVING = ['ArrowLeft', 'ArrowRight', 'Home', 'End'];
 
 const trimEnd = (text) => text.replace(/\s+$/, '');
@@ -89,9 +87,11 @@ export function useBodyEditor(ticket, writes, { area, mount, scroller }) {
   const current = ref(NAMES[0]);
   const linkOpen = ref(false);
   const linkHref = ref('');
+  const linkError = ref('');
   const hadLink = ref(false);
 
   let editor = null;
+  let linkAddress = null;
   // Whether the Visual tab's text changed since it was last set from draft.
   let changed = false;
   let opening = false;
@@ -130,7 +130,9 @@ export function useBodyEditor(ticket, writes, { area, mount, scroller }) {
   async function mountEditor() {
     const { useEditorKit } = await import('@/composables/useEditorKit.js');
     if (!editing.value || editor || !mount.value) return;
-    editor = useEditorKit().createEditor(draft.value, mount.value);
+    const kit = useEditorKit();
+    linkAddress = kit.linkAddress;
+    editor = kit.createEditor(draft.value, mount.value);
     editor.setOptions({
       editorProps: {
         attributes: { class: 'dk-md', role: 'textbox', 'aria-multiline': 'true', 'aria-label': 'Description' },
@@ -258,6 +260,7 @@ export function useBodyEditor(ticket, writes, { area, mount, scroller }) {
   function openLink() {
     hadLink.value = editor.isActive('link');
     linkHref.value = hadLink.value ? editor.getAttributes('link').href || '' : '';
+    linkError.value = '';
     linkOpen.value = true;
   }
 
@@ -267,9 +270,12 @@ export function useBodyEditor(ticket, writes, { area, mount, scroller }) {
   }
 
   function applyLink() {
-    let href = linkHref.value.trim();
-    if (!href) return;
-    if (!ADDRESS.test(href)) href = `https://${href}`;
+    if (!linkHref.value.trim()) return;
+    const href = linkAddress(linkHref.value);
+    if (!href) {
+      linkError.value = 'Use a web or email address';
+      return;
+    }
     const chain = editor.chain().focus();
     if (editor.isActive('link')) chain.extendMarkRange('link').setLink({ href }).run();
     else if (editor.state.selection.empty)
@@ -356,6 +362,7 @@ export function useBodyEditor(ticket, writes, { area, mount, scroller }) {
     stop,
     linkOpen,
     linkHref,
+    linkError,
     hadLink,
     open,
     click,

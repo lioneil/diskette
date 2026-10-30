@@ -74,6 +74,7 @@ const {
   stop,
   linkOpen,
   linkHref,
+  linkError,
   hadLink,
   open,
   click,
@@ -123,11 +124,12 @@ const {
                 :key="t.name"
                 variant="bare"
                 class="dk-tb"
+                :class="{ active: t.name === 'link' && isActive('link') }"
                 :data-tool="t.name"
                 :aria-label="t.label"
                 :title="t.label"
                 :tabindex="t.name === stop ? 0 : -1"
-                :aria-pressed="isActive(t.name)"
+                :aria-pressed="t.name === 'link' ? undefined : isActive(t.name)"
                 :aria-expanded="t.name === 'link' ? linkOpen : undefined"
                 :disabled="!canRun(t.name)"
                 @mousedown.prevent
@@ -159,6 +161,7 @@ const {
           <div v-if="linkOpen" class="dk-linkpop" role="group" aria-label="Link">
             <TextField
               v-model="linkHref"
+              :error="linkError"
               autofocus="select"
               aria-label="Link address"
               placeholder="Paste or type an address"
@@ -365,7 +368,8 @@ const {
   outline: var(--focus-width) solid var(--accent);
   outline-offset: -1px;
 }
-.dk-tb[aria-pressed='true'] {
+.dk-tb[aria-pressed='true'],
+.dk-tb.active {
   background: var(--accent-soft);
   color: var(--accent);
 }

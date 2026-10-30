@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest';
 import { useEditorKit } from '@/composables/useEditorKit.js';
 
 const read = (path) => readFileSync(new URL(path, import.meta.url), 'utf8');
-const { createEditor, fidelity } = useEditorKit();
+const { createEditor, fidelity, linkAddress } = useEditorKit();
 
 describe('fidelity', () => {
   for (const name of ['plain', 'tasks', 'template-feature', 'template-bug', 'template-task']) {
@@ -86,5 +86,27 @@ describe('real HTML', () => {
     expect(paste('x\n# injected')).not.toContain('injected');
     expect(paste('<!-- a --> b <!-- c -->')).not.toContain('<!--');
     expect(paste('<specific role>')).toBe('<specific role>');
+  });
+});
+
+describe('linkAddress', () => {
+  for (const bad of ['javascript:alert(1)', 'JAVASCRIPT:x', 'data:text/html,x', 'vbscript:x']) {
+    it(`refuses ${bad}`, () => {
+      expect(linkAddress(bad)).toBeNull();
+    });
+  }
+
+  for (const good of ['https://a.b', 'http://a.b', 'mailto:a@b.c', '/docs', '#top', './x']) {
+    it(`accepts ${good}`, () => {
+      expect(linkAddress(good)).toBe(good);
+    });
+  }
+
+  it('makes a bare domain a web address', () => {
+    expect(linkAddress('example.com')).toBe('https://example.com');
+  });
+
+  it('trims the address', () => {
+    expect(linkAddress('  /docs ')).toBe('/docs');
   });
 });

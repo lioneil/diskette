@@ -84,6 +84,20 @@ function fidelity(body) {
   return { serialized, needsMarkdown: trimEnd(serialized) !== trimEnd(body) };
 }
 
+const SCHEME = /^[a-z][a-z0-9+.-]*:/i;
+const SAFE = /^(https?|mailto):/i;
+const RELATIVE = /^[/#.]/;
+
+// The address to link to for what was typed, or null when it is not a web or email address. Only http, https and
+// mailto addresses and relative ones pass, so a script address never reaches the file. An address without a scheme,
+// a root, an anchor or a dot is a web address.
+function linkAddress(typed) {
+  const href = typed.trim();
+  if (!href) return null;
+  if (SCHEME.test(href)) return SAFE.test(href) ? href : null;
+  return RELATIVE.test(href) ? href : `https://${href}`;
+}
+
 export function useEditorKit() {
-  return { createEditor, fidelity };
+  return { createEditor, fidelity, linkAddress };
 }
