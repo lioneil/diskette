@@ -246,22 +246,6 @@ useFocusTrap(panel, () => !isAnyOpen.value);
   font-size: var(--fs-title);
   margin: 0 0 16px;
 }
-.dk-drawer .kd-grid {
-  grid-template-columns: 96px 1fr;
-  gap: 8px 12px;
-}
-.dk-drawer .kd-grid :deep(dd) {
-  font-size: var(--fs-md);
-}
-.dk-drawer .kd-grid :deep(.dim) {
-  color: var(--text-dim);
-}
-.dk-drawer .kd-grid :deep(a) {
-  text-decoration: none;
-}
-.dk-drawer .kd-grid :deep(a:hover) {
-  text-decoration: underline;
-}
 /* Also styles headings in rendered documents inside a section */
 .dk-drawer .kd-sec h5 em,
 .dk-drawer .kd-sec :deep(h5 em) {
@@ -351,9 +335,6 @@ useFocusTrap(panel, () => !isAnyOpen.value);
   }
   .dk-drawer :deep(.kd-title) {
     font-size: var(--fs-title-sm);
-  }
-  .dk-drawer .kd-grid {
-    grid-template-columns: 84px 1fr;
   }
 }
 </style>

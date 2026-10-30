@@ -1,19 +1,16 @@
 import { computed } from 'vue';
-import { useBoard } from '@/composables/useBoard.js';
 
-// What a ticket's field grid derives from the ticket. ticket returns the ticket on show.
+// What a ticket's field chips and the line of dates under them derive from the ticket. ticket returns the ticket
+// on show. stamps are the dates the line names, each { label, iso }, in the order they read.
 export function useTicketMeta(ticket) {
-  const { tickets } = useBoard();
-
   const prio = computed(() => ticket().priority?.toLowerCase());
-  const parent = computed(() => tickets.value.find((t) => t.code === ticket().parent));
   const stamps = computed(() =>
     [
-      ['Created', ticket().created],
-      ['Updated', ticket().updated],
-      ['Resolved', ticket().resolved],
-    ].filter(([, iso]) => iso),
+      { label: 'Opened', iso: ticket().created },
+      { label: 'Updated', iso: ticket().updated },
+      { label: 'Resolved', iso: ticket().resolved },
+    ].filter((s) => s.iso),
   );
 
-  return { prio, parent, stamps };
+  return { prio, stamps };
 }

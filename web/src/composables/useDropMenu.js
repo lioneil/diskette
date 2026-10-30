@@ -1,11 +1,13 @@
 import { nextTick, onBeforeUnmount, ref } from 'vue';
 
 // The open state, position and keyboard handling of a menu that opens under its trigger. panel is the
-// menu's element once it is open. onPick is called with the key of the item chosen.
+// menu's element once it is open. onPick is called with the key of the item chosen. show(el, opener) opens it
+// under el and returns focus to opener when it closes, for a menu opened from somewhere other than its trigger.
 export function useDropMenu(props, onPick, panel) {
   const open = ref(false);
   const pos = ref({ top: 0, left: 0, maxHeight: 0 });
   let anchor = null;
+  let opener = null;
 
   function rows() {
     return [...(panel.value?.querySelectorAll('.mi') ?? [])];
@@ -16,8 +18,9 @@ export function useDropMenu(props, onPick, panel) {
     if (list.length) list[(i + list.length) % list.length].focus();
   }
 
-  async function show(el) {
+  async function show(el, from = el) {
     anchor = el;
+    opener = from;
     const r = el.getBoundingClientRect();
     pos.value = { top: r.bottom + 4, left: r.left, maxHeight: Math.max(160, window.innerHeight - r.bottom - 16) };
     open.value = true;
@@ -35,7 +38,7 @@ export function useDropMenu(props, onPick, panel) {
     if (!open.value) return;
     open.value = false;
     unlisten();
-    if (restore) anchor?.focus();
+    if (restore) opener?.focus();
   }
 
   function unlisten() {
@@ -57,7 +60,7 @@ export function useDropMenu(props, onPick, panel) {
   }
 
   function outside(e) {
-    if (!panel.value?.contains(e.target) && !anchor?.contains(e.target)) close(false);
+    if (!panel.value?.contains(e.target) && !anchor?.contains(e.target) && !opener?.contains(e.target)) close(false);
   }
 
   function pick(i) {
@@ -81,5 +84,5 @@ export function useDropMenu(props, onPick, panel) {
 
   onBeforeUnmount(unlisten);
 
-  return { open, pos, toggle, pick, keydown };
+  return { open, pos, show, toggle, pick, keydown };
 }

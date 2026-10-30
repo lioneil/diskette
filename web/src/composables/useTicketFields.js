@@ -1,42 +1,78 @@
-import { computed, ref, watch } from 'vue';
+import { computed, markRaw, nextTick, onBeforeUnmount, ref, watch } from 'vue';
+import IconExternalLink from '@/components/icons/IconExternalLink.vue';
 import { useBoard } from '@/composables/useBoard.js';
 import { useFormat } from '@/composables/useFormat.js';
 import { useMeta } from '@/composables/useMeta.js';
 import { useSprints } from '@/composables/useSprints.js';
+import { useTicketRoute } from '@/composables/useTicketRoute.js';
 
 const TYPES = ['feature', 'task', 'bug', 'epic'];
 const PRIORITIES = ['Highest', 'High', 'Medium', 'Low', 'Lowest'];
 const DAY = /^\d{4}-\d{2}-\d{2}$/;
 
+// The fields shown only once set, in the order their chips appear, and their names in the Add menu.
+const OPTIONAL = ['points', 'sprint', 'due', 'parent', 'labels'];
+const ADD_LABEL = { points: 'Points', sprint: 'Sprint', due: 'Due date', parent: 'Parent', labels: 'Labels' };
+const POP_NAME = { points: 'Edit points', due: 'Edit due date', labels: 'Edit labels' };
+// The key of the Parent menu's first item, which opens the parent instead of choosing it.
+const OPEN = '#open';
+const FOCUSABLE = 'button:not(:disabled), input:not(:disabled), [href]';
+
 const VOWELS = ['a', 'e', 'i', 'o', 'u'];
 const article = (word) => (VOWELS.includes(word[0]) ? 'an' : 'a');
+const pointsText = (n) => `${n} ${n === 1 ? 'point' : 'points'}`;
+const shortDay = (iso) =>
+  new Date(`${iso}T00:00:00Z`).toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' });
+const pad = (n) => String(n).padStart(2, '0');
 
-// What the drawer's field controls do. ticket returns the open ticket and writes is the store bound to it. menus holds
-// the items of each menu, pick(field, key) applies a choice, and draft holds the text of the points, due date and
-// label fields, which follow the ticket and are put back when a change is not sent.
-export function useTicketFields(ticket, writes) {
+// Today as a calendar day in the viewer's zone, to compare with a due date.
+function today() {
+  const d = new Date();
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+}
+
+const isSet = (t, f) => (f === 'points' ? t.points != null : f === 'labels' ? (t.labels?.length ?? 0) > 0 : !!t[f]);
+// An epic heads the tree, so it takes no parent.
+const offered = (t, f) => !(f === 'parent' && t.type === 'epic');
+
+// What the drawer's field chips do. ticket returns the open ticket and writes is the store bound to it. els holds
+// the template refs: root, the element around the chips; late, the menu that opens Sprint or Parent from Add before
+// their chip exists; pop, the popover. menus holds the items of each menu and chips the optional fields that are set.
+// pick(field, key) applies a menu choice; a popover edits points, the due date or the labels, and draft holds its
+// text, which follows the ticket and is put back when a change is not sent.
+export function useTicketFields(ticket, writes, els) {
   const { meta, canWrite } = useMeta();
   const { tickets, columnTitle } = useBoard();
   const { sprints, loadSprints } = useSprints();
-  const { cap } = useFormat();
+  const { formatDay, cap } = useFormat();
+  const { open: openTicket } = useTicketRoute();
 
   loadSprints();
 
   const draft = ref({ points: '', due: '', label: '' });
+  const pointsError = ref('');
+  function resetDraft() {
+    const t = ticket();
+    draft.value.points = t.points == null ? '' : String(t.points);
+    draft.value.due = t.due || '';
+  }
+  watch(() => [ticket().code, ticket().points, ticket().due], resetDraft, { immediate: true });
   watch(
-    () => [ticket().code, ticket().points, ticket().due],
+    () => draft.value.points,
     () => {
-      draft.value.points = ticket().points == null ? '' : String(ticket().points);
-      draft.value.due = ticket().due || '';
+      pointsError.value = '';
     },
-    { immediate: true },
   );
 
   const mark = (items, current) => items.map((it) => ({ ...it, checked: it.key === current }));
+  const sprintName = (code) => sprints.value.find((s) => s.code === code)?.name || code;
 
   const menus = computed(() => {
     const t = ticket();
     const openSprints = sprints.value.filter((s) => s.state === 'planned' || s.state === 'active');
+    const opener = t.parent
+      ? [{ key: OPEN, label: `Open ${t.parent}`, icon: markRaw(IconExternalLink), role: 'menuitem' }]
+      : [];
     return {
       type: mark(
         TYPES.map((key) => ({ key, label: cap(key) })),
@@ -60,20 +96,64 @@ export function useTicketFields(ticket, writes) {
         t.assignee || '',
       ),
       sprint: mark(
-        [{ key: '', label: 'No sprint' }, ...openSprints.map((s) => ({ key: s.code, label: `${s.code} ${s.name}` }))],
+        [...openSprints.map((s) => ({ key: s.code, label: `${s.code} ${s.name}` })), { key: '', label: 'No sprint' }],
         t.sprint || '',
       ),
-      parent: mark(
-        [
-          { key: '', label: 'No parent' },
-          ...tickets.value
-            .filter((x) => x.type === 'epic' && x.code !== t.code)
-            .map((x) => ({ key: x.code, label: `${x.code} ${x.title}` })),
-        ],
-        t.parent || '',
-      ),
+      parent: [
+        ...opener,
+        ...mark(
+          [
+            ...tickets.value
+              .filter((x) => x.type === 'epic' && x.code !== t.code)
+              .map((x) => ({ key: x.code, label: `${x.code} ${x.title}` })),
+            { key: '', label: 'No parent' },
+          ],
+          t.parent || '',
+        ),
+      ],
+      add: OPTIONAL.filter((f) => !isSet(t, f) && offered(t, f)).map((f) => ({ key: f, label: ADD_LABEL[f] })),
     };
   });
+
+  // The accessible name and tooltip of each core chip.
+  const names = computed(() => {
+    const t = ticket();
+    return {
+      type: `Type: ${cap(t.type)}`,
+      priority: `Priority: ${t.priority}`,
+      column: `Column: ${columnTitle(t.column)}`,
+      assignee: `Assignee: ${t.assignee || 'Unassigned'}`,
+    };
+  });
+
+  const CHIP = {
+    points: (t) => ({ text: pointsText(t.points), label: `Points: ${pointsText(t.points)}` }),
+    sprint: (t) => ({ text: sprintName(t.sprint), label: `Sprint: ${sprintName(t.sprint)}`, menu: 'sprint' }),
+    due: (t) => ({
+      text: `Due ${shortDay(t.due)}`,
+      label: `Due: ${formatDay(t.due)}`,
+      tone: !t.resolved && t.due < today() ? 'dk-overdue' : '',
+    }),
+    parent: (t) => ({ text: t.parent, label: `Parent: ${t.parent}`, menu: 'parent' }),
+    labels: (t) => ({ text: '', label: `Labels: ${t.labels.join(', ')}`, tone: 'dk-labs' }),
+  };
+
+  const chips = computed(() => {
+    const t = ticket();
+    return OPTIONAL.filter((f) => isSet(t, f) && offered(t, f)).map((f) => ({ field: f, ...CHIP[f](t) }));
+  });
+
+  const chipOf = (field) => els.root.value?.querySelector(`[data-f="${field}"]`) ?? null;
+  // Where a field's chip will appear once it is set: before the next optional chip that is shown, or Add.
+  function slotAfter(field) {
+    for (const f of OPTIONAL.slice(OPTIONAL.indexOf(field) + 1)) {
+      const c = chipOf(f);
+      if (c) return c;
+    }
+    return chipOf('add');
+  }
+  // After a change the focus goes to the field's chip, or to Add when the chip is gone.
+  const refocus = (field) => nextTick(() => (chipOf(field) || chipOf('add'))?.focus());
 
   const SAID = {
     type: (code, key) => `${code} is now ${article(key)} ${key}`,
@@ -85,26 +165,167 @@ export function useTicketFields(ticket, writes) {
 
   function pick(field, key) {
     const t = ticket();
-    if (key === (t[field] || '')) return;
-    if (field === 'column') writes.move(t.code, key, null);
-    else writes.setFields(t.code, { [field]: key }, SAID[field](t.code, key));
+    if (key === OPEN) {
+      openTicket(t.parent);
+      return;
+    }
+    if (key !== (t[field] || '')) {
+      if (field === 'column') writes.move(t.code, key, null);
+      else writes.setFields(t.code, { [field]: key }, SAID[field](t.code, key));
+    }
+    refocus(field);
   }
 
-  function setPoints(text) {
-    const t = ticket();
-    const raw = String(text ?? '').trim();
-    const n = /^\d+$/.test(raw) ? Number(raw) : null;
-    if (n === null) draft.value.points = t.points == null ? '' : String(t.points);
-    else if (n !== t.points)
-      writes.setFields(t.code, { points: n }, `${t.code} set to ${n} ${n === 1 ? 'point' : 'points'}`);
+  // Sprint or Parent picked from Add: its menu opens where the chip will appear, with nothing marked as chosen.
+  const late = ref('sprint');
+  const lateItems = computed(() => menus.value[late.value].map((it) => ({ ...it, checked: false })));
+  const pickLate = (key) => pick(late.value, key);
+
+  // ---------- The popover for points, the due date and the labels ----------
+  const pop = ref(null);
+  const popPos = ref({ top: 0, left: 0, maxHeight: 0 });
+  const popName = computed(() => (pop.value ? POP_NAME[pop.value.field] : ''));
+
+  function place() {
+    if (!pop.value) return;
+    const anchor = chipOf(pop.value.field) || slotAfter(pop.value.field) || pop.value.opener;
+    if (!anchor?.isConnected) return;
+    const r = anchor.getBoundingClientRect();
+    const width = els.pop.value?.offsetWidth ?? 0;
+    popPos.value = {
+      top: r.bottom + 4,
+      left: Math.max(8, Math.min(r.left, window.innerWidth - width - 8)),
+      maxHeight: Math.max(160, window.innerHeight - r.bottom - 16),
+    };
   }
 
-  function setDue(text) {
+  function outside(e) {
+    const opener = pop.value?.opener;
+    const chip = pop.value && chipOf(pop.value.field);
+    if (els.pop.value?.contains(e.target) || opener?.contains(e.target) || chip?.contains(e.target)) return;
+    closePop(false);
+  }
+
+  // Escape inside the popover is handled there. With the focus elsewhere, on the page after a click, it still closes
+  // the popover first and leaves the drawer open.
+  function escape(e) {
+    if (e.key !== 'Escape' || els.pop.value?.contains(document.activeElement)) return;
+    e.preventDefault();
+    e.stopPropagation();
+    closePop(true);
+  }
+
+  function listen() {
+    document.addEventListener('keydown', escape, true);
+    document.addEventListener('mousedown', outside);
+    window.addEventListener('resize', place);
+    window.addEventListener('scroll', place, true);
+  }
+  function unlisten() {
+    document.removeEventListener('keydown', escape, true);
+    document.removeEventListener('mousedown', outside);
+    window.removeEventListener('resize', place);
+    window.removeEventListener('scroll', place, true);
+  }
+
+  function showPop(field, opener) {
+    if (pop.value) closePop(false);
+    resetDraft();
+    draft.value.label = '';
+    pointsError.value = '';
+    pop.value = { field, opener };
+    listen();
+    nextTick(place);
+  }
+
+  // A chip's click opens its popover, or closes it when it is open.
+  function togglePop(field) {
+    if (pop.value?.field === field) closePop(true);
+    else showPop(field, chipOf(field));
+  }
+
+  // Closing puts back any text not sent. refocus moves the focus to the field's chip, or to Add.
+  function closePop(refocusChip) {
+    const shown = pop.value;
+    if (!shown) return;
+    pop.value = null;
+    unlisten();
+    resetDraft();
+    draft.value.label = '';
+    pointsError.value = '';
+    if (refocusChip) nextTick(() => (chipOf(shown.field) || chipOf('add') || shown.opener)?.focus());
+  }
+
+  // A field picked from Add opens its editor where its chip will appear.
+  function add(field) {
+    const opener = chipOf('add');
+    const anchor = slotAfter(field) || opener;
+    if (field === 'sprint' || field === 'parent') {
+      late.value = field;
+      els.late.value?.show(anchor, opener);
+    } else showPop(field, opener);
+  }
+
+  // The chips move as fields are set and cleared, so the popover follows its anchor.
+  watch(chips, () => nextTick(place));
+  watch(
+    () => ticket().code,
+    () => closePop(false),
+  );
+
+  function popKey(e) {
+    if (e.key === 'Escape' && !e.defaultPrevented) {
+      e.preventDefault();
+      closePop(true);
+    } else if (e.key === 'Tab') {
+      const list = [...(els.pop.value?.querySelectorAll(FOCUSABLE) ?? [])];
+      if (!list.length) return;
+      const first = list[0];
+      const last = list[list.length - 1];
+      if (e.shiftKey && document.activeElement === first) {
+        e.preventDefault();
+        last.focus();
+      } else if (!e.shiftKey && document.activeElement === last) {
+        e.preventDefault();
+        first.focus();
+      }
+    }
+  }
+
+  // Points take a whole number of zero or more. An empty field puts the old value back; anything else, a number
+  // the browser could not read among it, is refused with a hint and sends nothing.
+  function savePoints() {
     const t = ticket();
-    const value = String(text ?? '').trim();
-    if (value !== '' && !DAY.test(value)) draft.value.due = t.due || '';
-    else if (value !== (t.due || ''))
-      writes.setFields(t.code, { due: value }, value ? `${t.code} due ${value}` : `${t.code} has no due date`);
+    const input = els.pop.value?.querySelector('input');
+    const raw = String(draft.value.points ?? '').trim();
+    if (raw === '' && !input?.validity.badInput) {
+      resetDraft();
+      nextTick(() => input?.select());
+      return;
+    }
+    if (!/^\d+$/.test(raw)) {
+      pointsError.value = 'Points are a whole number';
+      return;
+    }
+    const n = Number(raw);
+    if (n !== t.points) writes.setFields(t.code, { points: n }, `${t.code} set to ${pointsText(n)}`);
+    closePop(true);
+  }
+
+  // A date is sent once the browser holds a whole one. A half-typed date reads as empty with badInput set, and is
+  // never sent as a clear: Clear date is the one way to remove it.
+  function commitDue(e) {
+    const t = ticket();
+    const el = e.target;
+    const value = el.value;
+    if (el.validity?.badInput || !DAY.test(value) || value === (t.due || '')) return;
+    writes.setFields(t.code, { due: value }, `${t.code} due ${value}`);
+  }
+
+  function clearDue() {
+    const t = ticket();
+    if (t.due) writes.setFields(t.code, { due: '' }, `${t.code} has no due date`);
+    closePop(true);
   }
 
   function setLabels(labels) {
@@ -129,7 +350,33 @@ export function useTicketFields(ticket, writes) {
   function removeLabel(label) {
     const labels = ticket().labels || [];
     if (labels.includes(label)) setLabels(labels.filter((l) => l !== label));
+    // The remove button goes with its label, so the focus moves to the field.
+    nextTick(() => els.pop.value?.querySelector('input')?.focus());
   }
 
-  return { canWrite, draft, menus, pick, setPoints, setDue, addLabel, removeLabel };
+  onBeforeUnmount(unlisten);
+
+  return {
+    canWrite,
+    draft,
+    menus,
+    names,
+    chips,
+    pick,
+    lateItems,
+    pickLate,
+    add,
+    pop,
+    popPos,
+    popName,
+    pointsError,
+    togglePop,
+    closePop,
+    popKey,
+    savePoints,
+    commitDue,
+    clearDue,
+    addLabel,
+    removeLabel,
+  };
 }
