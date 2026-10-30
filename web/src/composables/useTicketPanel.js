@@ -37,7 +37,8 @@ export function useTicketPanel(props, onClose, { closeBtn, bodyEl }) {
 
   // A change to this ticket on disk fetches it again; the panel keeps its scroll position because the
   // ticket on screen is replaced in place.
-  const { refreshed } = useLiveUpdates();
+  const { refreshed, connected } = useLiveUpdates();
+  const offline = computed(() => !connected.value);
   watch(refreshed, () => load(props.code));
 
   function onEscape(e) {
@@ -55,5 +56,5 @@ export function useTicketPanel(props, onClose, { closeBtn, bodyEl }) {
     document.removeEventListener('keydown', onEscape);
   });
 
-  return { ticket: shown, notFound, error, root, docs, writes, copyLink, copyPath };
+  return { offline, ticket: shown, notFound, error, root, docs, writes, copyLink, copyPath };
 }

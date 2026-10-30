@@ -15,6 +15,7 @@ import TicketMenu from './TicketMenu.vue';
 import TicketMeta from './TicketMeta.vue';
 import TicketTitle from './TicketTitle.vue';
 import BodyEditor from '@/components/ticket/BodyEditor.vue';
+import TicketOffline from '@/components/ticket/TicketOffline.vue';
 import TicketLinks from '@/components/ticket/TicketLinks.vue';
 import TicketComments from '@/components/ticket/TicketComments.vue';
 import { useAddDocument } from '@/composables/useAddDocument.js';
@@ -39,6 +40,7 @@ const bodyEl = useTemplateRef('bodyEl');
 const closeBtn = useTemplateRef('closeBtn');
 
 const {
+  offline,
   ticket: shown,
   notFound,
   error,
@@ -107,9 +109,10 @@ useFocusTrap(panel, () => !isAnyOpen.value);
       </Button>
     </div>
 
-    <OutlineRail v-if="shown" :scroller="bodyEl" />
-    <div ref="bodyEl" class="drawer-body">
-      <div v-if="notFound" class="empty">
+    <OutlineRail v-if="shown && !offline" :scroller="bodyEl" />
+    <div ref="bodyEl" class="drawer-body" :class="{ 'dk-body-offline': offline }">
+      <TicketOffline v-if="offline" :code="code" />
+      <div v-else-if="notFound" class="empty">
         <div class="glyph"><IconSearch /></div>
         <p class="t">No ticket {{ code }}</p>
         <p>No ticket has this code. It may never have existed.</p>
@@ -241,6 +244,10 @@ useFocusTrap(panel, () => !isAnyOpen.value);
 }
 .dk-drawer .drawer-body {
   padding: 16px 22px 28px;
+}
+.dk-drawer .drawer-body.dk-body-offline {
+  display: flex;
+  flex-direction: column;
 }
 .dk-drawer :deep(.kd-title) {
   font-size: var(--fs-title);
