@@ -1,7 +1,11 @@
 import { onBeforeUnmount, onMounted, watch } from 'vue';
-import { marked } from 'marked';
+import { Marked } from 'marked';
 import DOMPurify from 'dompurify';
 import { useRouter } from 'vue-router';
+import { useHints } from '@/composables/useHints.js';
+
+// marked with the hint extensions, so a template's comments and placeholders render as greyed hints.
+const markdown = new Marked({ gfm: true, async: false }, { extensions: useHints().markedHints });
 
 const SAFE_EXTERNAL = /^(https?:|mailto:)/i;
 // The message of the stub that stands in for the diagram engines the build leaves out (stubs/mermaid-unavailable.js).
@@ -198,7 +202,7 @@ export function useMarkdown(props, host) {
     const el = host.value;
     if (!el) return;
     const mine = ++turn;
-    const dirty = marked.parse(stripFrontmatter(props.source), { gfm: true, async: false });
+    const dirty = markdown.parse(stripFrontmatter(props.source));
     const frag = DOMPurify.sanitize(dirty, {
       RETURN_DOM_FRAGMENT: true,
       FORBID_TAGS: ['style', 'form', 'video', 'audio', 'source'],

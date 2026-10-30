@@ -107,3 +107,13 @@ body.dk-resizing {
     transition: none !important;
   }
 }
+
+/* Global: a template hint is HTML inserted at runtime by the rendered Markdown and by the editor */
+.dk-hint {
+  color: var(--text-dim);
+  font-style: italic;
+}
+.ProseMirror .dk-hint.ProseMirror-selectednode {
+  outline: var(--focus-width) solid var(--accent);
+  border-radius: var(--radius-sm);
+}
