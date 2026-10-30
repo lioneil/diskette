@@ -5,7 +5,7 @@
 
 ## Problem
 
-The web board from [DEV-0004](../../done/DEV-0004/DEV-0004-ticket-web-board-kanban-backlog-sprint-planning-burndown-and-browse.md) is read-only. Every change to a ticket is made with the CLI, through MCP or in an editor, although the domain already has every write the board needs: `Create`, `Update` with an expected hash, `Move` with a position, `Link`, `Unlink`, `Doc`, `Archive` and `Remove`. The HTTP server answers only `GET` requests, and the [parent spec](../DEV-0001/DEV-0001-spec-diskette.md) promises that every ticket operation is available in the browser and that a stale save from the browser returns a 409.
+The web board from [DEV-0004](../../done/DEV-0004/DEV-0004-ticket-web-board-kanban-backlog-sprint-planning-burndown-and-browse.md) is read-only. Every change to a ticket is made with the CLI, through MCP or in an editor, although the domain already has every write the board needs: `Create`, `Update` with an expected hash, `Move` with a position, `Link`, `Unlink`, `Doc`, `Archive` and `Remove`. The HTTP server answers only `GET` requests, and the [parent spec](../../in-progress/DEV-0001/DEV-0001-spec-diskette.md) promises that every ticket operation is available in the browser and that a stale save from the browser returns a 409.
 
 ## Goal
 
