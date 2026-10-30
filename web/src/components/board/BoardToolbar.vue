@@ -80,7 +80,8 @@ const { menus, anyMenuFilter, count, clear } = useBoardFilters();
 .dk-filterbar .vsep {
   margin: 7px 6px;
 }
-/* The menus scroll sideways when the row is short of room; Clear and the sort keep their own space beside them. */
+/* The menus scroll sideways when the row is short of room; Clear and the sort keep their own space beside them.
+   The scroller clips on every side, so room for a focus ring, taken back by the margin, keeps the rings whole. */
 .dk-filters {
   display: flex;
   align-items: center;
@@ -88,8 +89,8 @@ const { menus, anyMenuFilter, count, clear } = useBoardFilters();
   min-width: 0;
   overflow-x: auto;
   scrollbar-width: none;
-  padding: 2px;
-  margin: -2px 0;
+  padding: calc(var(--focus-width) + var(--focus-offset));
+  margin: calc(-1 * (var(--focus-width) + var(--focus-offset)));
 }
 .dk-filters :deep(.btn),
 .dk-clear {
