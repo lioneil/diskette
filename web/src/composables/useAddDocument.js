@@ -1,0 +1,81 @@
+import { computed, ref, watch } from 'vue';
+import { useMeta } from '@/composables/useMeta.js';
+import { useOverlay } from '@/composables/useOverlay.js';
+
+// A spec is read before its plan, so those two lead the kinds offered.
+const FIRST = ['spec', 'plan'];
+const RESERVED = ['ticket', 'comment'];
+
+// The Add document modal's state, shared by the button that opens it and the modal.
+const ticket = ref(null);
+const newKind = ref('');
+const error = ref('');
+const selected = ref(0);
+let writes = null;
+
+watch(newKind, () => {
+  error.value = '';
+});
+
+export function useAddDocument() {
+  const overlay = useOverlay();
+  const { meta } = useMeta();
+
+  const isOpen = computed(() => overlay.active.value === 'add-document' && ticket.value !== null);
+  const code = computed(() => ticket.value?.code ?? '');
+  const kinds = computed(() => {
+    const have = new Set((ticket.value?.docs ?? []).map((d) => d.kind));
+    return [...new Set([...FIRST, ...(meta.value?.doc_kinds ?? [])])].filter((k) => !have.has(k));
+  });
+
+  function open(t, w) {
+    ticket.value = t;
+    writes = w;
+    newKind.value = '';
+    error.value = '';
+    selected.value = 0;
+    overlay.open('add-document');
+  }
+
+  const close = () => overlay.close();
+
+  async function add(kind) {
+    const doc = await writes.addDoc(code.value, kind);
+    if (!doc) return;
+    if (meta.value && !meta.value.doc_kinds.includes(kind)) {
+      meta.value = { ...meta.value, doc_kinds: [...meta.value.doc_kinds, kind] };
+    }
+    close();
+  }
+
+  const pick = (kind) => add(kind);
+
+  function submit() {
+    const kind = newKind.value.trim();
+    if (!/^[a-z][a-z0-9]*$/.test(kind) || RESERVED.includes(kind)) {
+      error.value = 'Use one lowercase word, such as design';
+      return;
+    }
+    add(kind);
+  }
+
+  function select(i) {
+    selected.value = i;
+  }
+
+  // Arrow keys move through the kinds and Enter picks the highlighted one.
+  function onKeydown(e) {
+    const n = kinds.value.length;
+    if (!n) return;
+    const to = { ArrowDown: selected.value + 1, ArrowUp: selected.value - 1, Home: 0, End: n - 1 }[e.key];
+    if (to !== undefined) {
+      e.preventDefault();
+      selected.value = (to + n) % n;
+    } else if (e.key === 'Enter') {
+      e.preventDefault();
+      pick(kinds.value[selected.value]);
+    }
+  }
+
+  return { isOpen, code, kinds, newKind, error, selected, open, pick, submit, close, select, onKeydown };
+}

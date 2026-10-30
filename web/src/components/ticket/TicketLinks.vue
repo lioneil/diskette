@@ -1,30 +1,117 @@
 <script setup>
+import Button from '@/components/controls/Button.vue';
+import DropMenu from '@/components/controls/DropMenu.vue';
+import TextField from '@/components/controls/TextField.vue';
+import IconPlus from '@/components/icons/IconPlus.vue';
+import IconX from '@/components/icons/IconX.vue';
 import TypeGlyph from '@/components/ticket/TypeGlyph.vue';
+import { useAddLink } from '@/composables/useAddLink.js';
 import { useBoard } from '@/composables/useBoard.js';
+import { useMeta } from '@/composables/useMeta.js';
 import { useTicketLinks } from '@/composables/useTicketLinks.js';
 
 // The tickets this one is linked to, grouped by how they are linked. The type and column come from
-// the board's list when that ticket is on it.
-const props = defineProps({ links: { type: Array, required: true } });
+// the board's list when that ticket is on it. Where the board may write, each link has a remove button and the
+// list ends with a form to add one.
+const props = defineProps({
+  links: { type: Array, required: true },
+  code: { type: String, required: true },
+  writes: { type: Object, default: null },
+});
 
+const { canWrite } = useMeta();
 const { columnDot, columnTitle } = useBoard();
 const { groups } = useTicketLinks(() => props.links);
+const { kinds, kindLabel, setKind, term, items, open, begin, choose, cancel, selected, select, onKeydown } = useAddLink(
+  () => props.code,
+  props.writes,
+);
 </script>
 
 <template>
   <div class="dk-links">
+    <p v-if="!groups.length" class="dk-none">No links yet.</p>
     <div v-for="g in groups" :key="g.kind">
       <p class="dk-links-kind">{{ g.label }}</p>
-      <router-link v-for="l in g.items" :key="l.code" :to="`/board/${l.code}`" class="dk-link">
-        <TypeGlyph v-if="l.type" :type="l.type" />
-        <span class="code">{{ l.code }}</span>
-        <span class="t">{{ l.title }}</span>
-        <span v-if="l.column" class="col">
-          <span class="status-dot" :style="{ '--dot': columnDot(l.column) }" aria-hidden="true"></span
-          >{{ columnTitle(l.column) }}
-        </span>
-      </router-link>
+      <div v-for="l in g.items" :key="l.code" class="dk-link-row">
+        <router-link :to="`/board/${l.code}`" class="dk-link">
+          <TypeGlyph v-if="l.type" :type="l.type" />
+          <span class="code">{{ l.code }}</span>
+          <span class="t">{{ l.title }}</span>
+          <span v-if="l.column" class="col">
+            <span class="status-dot" :style="{ '--dot': columnDot(l.column) }" aria-hidden="true"></span
+            >{{ columnTitle(l.column) }}
+          </span>
+        </router-link>
+        <Button
+          v-if="canWrite && writes"
+          icon-only
+          size="xs"
+          class="dk-unlink"
+          :aria-label="`Remove the link to ${l.code}`"
+          @click="writes.unlink(code, { kind: g.kind, code: l.code })"
+        >
+          <IconX />
+        </Button>
+      </div>
     </div>
+    <template v-if="canWrite && writes">
+      <div v-if="!open" class="dk-add-row">
+        <Button id="add-link" aria-expanded="false" @click="begin"><IconPlus /> Add link</Button>
+      </div>
+      <div v-else class="dk-link-panel" role="group" aria-label="Add a link">
+        <DropMenu :items="kinds" role="menuitemradio" :keep-open="false" @pick="setKind">
+          <template #trigger="{ open: shown, toggle }">
+            <Button
+              variant="bare"
+              class="select dk-kind"
+              aria-haspopup="menu"
+              :aria-expanded="shown"
+              aria-label="Kind of link"
+              @click="toggle"
+            >
+              {{ kindLabel }}
+            </Button>
+          </template>
+        </DropMenu>
+        <TextField
+          v-model="term"
+          autofocus
+          autocomplete="off"
+          placeholder="Search by code or title"
+          aria-label="Search tickets to link"
+          role="combobox"
+          aria-expanded="true"
+          aria-controls="link-results"
+          aria-autocomplete="list"
+          :aria-activedescendant="items.length ? `link-option-${selected}` : undefined"
+          @keydown="onKeydown"
+          @cancel="cancel"
+        />
+        <Button size="xs" @click="cancel">Cancel</Button>
+        <div id="link-results" class="dk-link-results" role="listbox" aria-label="Tickets">
+          <div
+            v-for="(t, i) in items"
+            :id="`link-option-${i}`"
+            :key="t.code"
+            class="dk-lr"
+            role="option"
+            :aria-selected="i === selected"
+            @mousemove="select(i)"
+            @click="choose(t.code)"
+          >
+            <TypeGlyph :type="t.type" />
+            <span class="code">{{ t.code }}</span>
+            <span class="t">{{ t.title }}</span>
+            <span class="col">
+              <span class="status-dot" :style="{ '--dot': columnDot(t.column) }" aria-hidden="true"></span
+              >{{ columnTitle(t.column) }}
+            </span>
+          </div>
+          <p v-if="!items.length" class="dk-none" role="presentation"><IconSearch /> No ticket matches.</p>
+        </div>
+      </div>
+    </template>
   </div>
 </template>
 
@@ -39,20 +126,113 @@ const { groups } = useTicketLinks(() => props.links);
   font-size: var(--fs-sm);
   color: var(--text-dim);
 }
+.dk-link-row {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  margin: 0 -8px;
+  border-radius: var(--radius-control);
+}
+.dk-link-row:hover {
+  background: var(--hover);
+}
 .dk-link {
   display: flex;
   align-items: center;
   gap: 8px;
   padding: 6px 8px;
-  margin: 0 -8px;
+  flex: 1;
   border-radius: var(--radius-control);
   color: var(--text);
   text-decoration: none;
   font-size: var(--fs-md);
   min-width: 0;
 }
-.dk-link:hover {
-  background: var(--hover);
+.dk-unlink {
+  flex-shrink: 0;
+  color: var(--text-dim);
+}
+.dk-none {
+  margin: 0 0 8px;
+  font-size: var(--fs-sm);
+  color: var(--text-dim);
+}
+.dk-add-row {
+  margin-top: 8px;
+}
+.dk-link-panel {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px;
+  margin-top: 10px;
+}
+.dk-link-panel .dk-kind {
+  width: auto;
+  padding: 5px 8px;
+  font-size: var(--fs-md);
+}
+.dk-link-results {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-control);
+  background: var(--surface);
+  padding: 3px;
+}
+.dk-lr {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 8px;
+  border-radius: var(--radius-control);
+  font-size: var(--fs-md);
+  cursor: pointer;
+  min-width: 0;
+}
+.dk-lr[aria-selected='true'] {
+  background: var(--accent-soft);
+}
+.dk-lr .code {
+  color: var(--text-dim);
+  font-variant-numeric: tabular-nums;
+  flex-shrink: 0;
+}
+.dk-lr .t {
+  flex: 1;
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.dk-lr .col {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: var(--fs-xs);
+  color: var(--text-dim);
+  flex-shrink: 0;
+}
+.dk-link-results .dk-none {
+  margin: 0;
+  padding: 8px;
+}
+@media (max-width: 760px) {
+  .dk-link-panel {
+    grid-template-columns: 1fr auto;
+  }
+  .dk-link-panel .dk-kind {
+    grid-column: 1 / -1;
+    width: 100%;
+  }
+  .dk-link-panel :deep(.input) {
+    font-size: 16px;
+  }
+  .dk-unlink {
+    min-width: 28px;
+    min-height: 28px;
+  }
 }
 .dk-link .code {
   color: var(--text-dim);

@@ -102,9 +102,15 @@ export function useTicketWrites(open = null) {
     if (isOpen(saved.code)) open.value = { ...open.value, ...pick(saved, CARD_KEYS), body: saved.body };
   }
 
-  // Fetches the open ticket again after a change to its links or documents, which a saved ticket does not hold.
+  // Fetches the open ticket again after a change to its links or documents, which a saved ticket does not hold. The
+  // change is already saved, so a failed fetch leaves what is shown until the next live update.
   async function reload(code) {
-    if (isOpen(code)) open.value = await getTicket(code);
+    if (!isOpen(code)) return;
+    try {
+      open.value = await getTicket(code);
+    } catch {
+      // Nothing to undo: the write succeeded.
+    }
   }
 
   // Changes fields of the ticket code with the hash held for it now. On a 409 it fetches the ticket and tries once
@@ -189,13 +195,13 @@ export function useTicketWrites(open = null) {
   async function link(code, kind, target) {
     try {
       await run(code, () => linkTicket(code, kind, target));
-      await reload(code);
-      toast(`Linked ${code} to ${target}`);
-      return true;
     } catch (e) {
       fail(e);
       return false;
     }
+    await reload(code);
+    toast(`Linked ${code} to ${target}`);
+    return true;
   }
 
   // Removes a link the drawer of code shows. A link the other ticket holds, shown here as blocked-by or
@@ -205,25 +211,26 @@ export function useTicketWrites(open = null) {
     const [from, kind, target] = held ? [shownLink.code, held, code] : [code, shownLink.kind, shownLink.code];
     try {
       await run(from, () => unlinkTicket(from, kind, target));
-      await reload(code);
-      toast(`Unlinked ${code} and ${shownLink.code}`);
-      return true;
     } catch (e) {
       fail(e);
       return false;
     }
+    await reload(code);
+    toast(`Unlinked ${code} and ${shownLink.code}`);
+    return true;
   }
 
   async function addDoc(code, kind) {
+    let doc;
     try {
-      const doc = await run(code, () => addDocument(code, kind));
-      await reload(code);
-      toast(`Added a ${kind} to ${code}`);
-      return doc;
+      doc = await run(code, () => addDocument(code, kind));
     } catch (e) {
       fail(e);
       return null;
     }
+    await reload(code);
+    toast(`Added a ${kind} to ${code}`);
+    return doc;
   }
 
   async function archive(code) {

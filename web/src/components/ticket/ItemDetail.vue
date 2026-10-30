@@ -4,18 +4,22 @@ import { useRoute } from 'vue-router';
 import IconInfo from '@/components/icons/IconInfo.vue';
 import IconLink from '@/components/icons/IconLink.vue';
 import IconSearch from '@/components/icons/IconSearch.vue';
+import IconPlus from '@/components/icons/IconPlus.vue';
 import IconX from '@/components/icons/IconX.vue';
 import DocSection from '@/components/document/DocSection.vue';
 import Button from '@/components/controls/Button.vue';
 import CopyButton from '@/components/controls/CopyButton.vue';
 import OutlineRail from '@/components/document/OutlineRail.vue';
 import TypeGlyph from './TypeGlyph.vue';
+import TicketMenu from './TicketMenu.vue';
 import TicketMeta from './TicketMeta.vue';
 import TicketTitle from './TicketTitle.vue';
 import BodyEditor from '@/components/ticket/BodyEditor.vue';
 import TicketLinks from '@/components/ticket/TicketLinks.vue';
 import TicketComments from '@/components/ticket/TicketComments.vue';
+import { useAddDocument } from '@/composables/useAddDocument.js';
 import { useFocusTrap } from '@/composables/useFocusTrap.js';
+import { useMeta } from '@/composables/useMeta.js';
 import { useOverlay } from '@/composables/useOverlay.js';
 import { useResizablePanel } from '@/composables/useResizablePanel.js';
 import { useTicketPanel } from '@/composables/useTicketPanel.js';
@@ -27,6 +31,8 @@ const emit = defineEmits(['close']);
 
 const route = useRoute();
 const { isAnyOpen } = useOverlay();
+const { canWrite } = useMeta();
+const { open: openDocument } = useAddDocument();
 
 const panel = useTemplateRef('panel');
 const bodyEl = useTemplateRef('bodyEl');
@@ -95,6 +101,7 @@ useFocusTrap(panel, () => !isAnyOpen.value);
           :copy="copyLink"
         />
       </template>
+      <TicketMenu v-if="shown && canWrite && writes" :ticket="shown" :writes="writes" />
       <Button ref="closeBtn" icon-only aria-label="Close ticket" @click="emit('close')">
         <IconX />
       </Button>
@@ -124,18 +131,22 @@ useFocusTrap(panel, () => !isAnyOpen.value);
         <TicketTitle :ticket="shown" :writes="writes" />
         <TicketMeta :ticket="shown" :writes="writes" />
         <BodyEditor :ticket="shown" :writes="writes" :root="root" :scroller="bodyEl" />
-        <div v-if="shown.links?.length" class="kd-sec">
+        <div v-if="shown.links?.length || canWrite" class="kd-sec">
           <h5>
-            Links <em>{{ shown.links.length }}</em>
+            Links <em>{{ shown.links?.length || 0 }}</em>
           </h5>
-          <TicketLinks :links="shown.links" />
+          <TicketLinks :links="shown.links || []" :code="shown.code" :writes="writes" />
         </div>
-        <div v-if="docs.length" class="kd-sec">
+        <div v-if="docs.length || canWrite" class="kd-sec">
           <h5>
             Documents <em>{{ docs.length }}</em>
           </h5>
-          <div class="dk-docs">
+          <div v-if="docs.length" class="dk-docs">
             <DocSection v-for="d in docs" :key="d.path" :doc="d" :root="root" :target="route.query.doc === d.path" />
+          </div>
+          <p v-else class="dk-none">No documents yet.</p>
+          <div v-if="canWrite" class="dk-add-row">
+            <Button @click="openDocument(shown, writes)"><IconPlus /> Add document</Button>
           </div>
         </div>
         <div class="kd-sec">
@@ -284,6 +295,14 @@ useFocusTrap(panel, () => !isAnyOpen.value);
 }
 .dk-cli-hint {
   margin: 14px 0 0;
+}
+.dk-none {
+  margin: 0 0 8px;
+  font-size: var(--fs-sm);
+  color: var(--text-dim);
+}
+.dk-add-row {
+  margin-top: 8px;
 }
 
 .dk-outline + .drawer-body {
