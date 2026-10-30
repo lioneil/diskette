@@ -15,7 +15,7 @@ const { isOpen, code, kinds, newKind, error, selected, pick, submit, close, sele
       <Modal v-if="isOpen" :title="`Add a document to ${code}`" backdrop-class="dk-dialog" @close="close">
         <div class="dialog-body">
           <template v-if="kinds.length">
-            <p id="add-doc-help">Pick a kind. Arrow keys move, Enter picks.</p>
+            <p id="add-doc-help">Pick a document type. Arrow keys move, Enter picks.</p>
             <div
               v-autofocus
               class="dk-kinds"
@@ -39,11 +39,11 @@ const { isOpen, code, kinds, newKind, error, selected, pick, submit, close, sele
               </div>
             </div>
           </template>
-          <p v-else>{{ code }} has every kind in the list.</p>
+          <p v-else>{{ code }} has every document type in the list.</p>
           <div class="dk-new-kind-row">
             <TextField
               v-model="newKind"
-              label="New kind"
+              label="New document type"
               :error="error"
               autocomplete="off"
               autocapitalize="off"
@@ -52,7 +52,7 @@ const { isOpen, code, kinds, newKind, error, selected, pick, submit, close, sele
             />
             <Button variant="outline" @click="submit">Add</Button>
           </div>
-          <p v-if="!error" class="field-hint">Name a kind that is not listed, such as runbook.</p>
+          <p v-if="!error" class="field-hint">Name a document type that is not listed, such as runbook.</p>
         </div>
       </Modal>
     </FadeTransition>
@@ -94,10 +94,9 @@ const { isOpen, code, kinds, newKind, error, selected, pick, submit, close, sele
 .dk-kind-opt[aria-selected='true'] .i {
   color: var(--accent);
 }
-/* The dialog body scrolls and would clip a ring drawn outside the list, so the ring covers the list's border. */
 .dk-kinds:focus-visible {
   outline: var(--focus-width) solid var(--accent);
-  outline-offset: -1px;
+  outline-offset: var(--focus-offset);
 }
 .dk-new-kind-row {
   display: flex;
@@ -107,6 +106,11 @@ const { isOpen, code, kinds, newKind, error, selected, pick, submit, close, sele
 .dk-new-kind-row :deep(.field) {
   flex: 1;
   min-width: 0;
+}
+/* The field and its Add button share the height of the kit's one-line controls. */
+.dk-new-kind-row :deep(.input),
+.dk-new-kind-row :deep(.btn) {
+  height: 40px;
 }
 @media (max-width: 760px) {
   .dk-new-kind-row :deep(.input) {

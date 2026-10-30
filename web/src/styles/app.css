@@ -146,3 +146,10 @@ body.dk-resizing {
 .dk-drawer .accordion {
   border: 0;
 }
+
+/* A dialog body scrolls, which clips whatever is drawn outside it. Room for a focus ring on every side, taken back
+   by the margin, keeps the rings of controls at its edges whole. */
+.dialog-body {
+  padding: calc(var(--focus-width) + var(--focus-offset));
+  margin: calc(-1 * (var(--focus-width) + var(--focus-offset)));
+}
