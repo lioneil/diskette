@@ -94,9 +94,10 @@ const { isOpen, code, kinds, newKind, error, selected, pick, submit, close, sele
 .dk-kind-opt[aria-selected='true'] .i {
   color: var(--accent);
 }
+/* The dialog body scrolls and would clip a ring drawn outside the list, so the ring covers the list's border. */
 .dk-kinds:focus-visible {
   outline: var(--focus-width) solid var(--accent);
-  outline-offset: 2px;
+  outline-offset: -1px;
 }
 .dk-new-kind-row {
   display: flex;
