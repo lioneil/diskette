@@ -32,6 +32,7 @@ export function useDropMenu(props, onPick, panel, onStep) {
     pos.value = { top: r.bottom + 4, left: r.left, maxHeight: Math.max(160, window.innerHeight - r.bottom - 16) };
     open.value = true;
     document.addEventListener('mousedown', outside);
+    window.addEventListener('keydown', escape, true);
     window.addEventListener('resize', dismiss);
     window.addEventListener('scroll', dismiss, true);
     await nextTick();
@@ -50,6 +51,7 @@ export function useDropMenu(props, onPick, panel, onStep) {
 
   function unlisten() {
     document.removeEventListener('mousedown', outside);
+    window.removeEventListener('keydown', escape, true);
     window.removeEventListener('resize', dismiss);
     window.removeEventListener('scroll', dismiss, true);
   }
@@ -66,6 +68,15 @@ export function useDropMenu(props, onPick, panel, onStep) {
     else show(e.currentTarget);
   }
 
+  // Escape closes the menu wherever the focus is, a click on the panel's padding leaves it on the page. The window's
+  // capture phase runs before every other Escape handler, so the drawer or dialog behind the menu stays open.
+  function escape(e) {
+    if (e.key !== 'Escape') return;
+    e.preventDefault();
+    e.stopPropagation();
+    close(true);
+  }
+
   function outside(e) {
     if (!panel.value?.contains(e.target) && !anchor?.contains(e.target) && !opener?.contains(e.target)) close(false);
   }
@@ -79,8 +90,7 @@ export function useDropMenu(props, onPick, panel, onStep) {
   function keydown(e) {
     const list = rows();
     const i = list.indexOf(document.activeElement);
-    if (e.key === 'Escape') close(true);
-    else if (e.key === 'ArrowDown') focusRow(i + 1);
+    if (e.key === 'ArrowDown') focusRow(i + 1);
     else if (e.key === 'ArrowUp') focusRow(i < 0 ? list.length - 1 : i - 1);
     else if (e.key === 'Home') focusRow(0);
     else if (e.key === 'End') focusRow(list.length - 1);
