@@ -2,6 +2,7 @@ import { computed, nextTick, onBeforeUnmount, onMounted, watch } from 'vue';
 import { useCopy } from '@/composables/useCopy.js';
 import { useLiveUpdates } from '@/composables/useLiveUpdates.js';
 import { useTicket } from '@/composables/useTicket.js';
+import { useTicketWrites } from '@/composables/useTicketWrites.js';
 
 // A spec is read before its plan, so those two lead; other documents keep the server's file name order.
 const RANK = { spec: 0, plan: 1 };
@@ -10,6 +11,7 @@ const RANK = { spec: 0, plan: 1 };
 // close button, and calls onClose on Escape. Closing is left to the board, which owns the route and the focus.
 export function useTicketPanel(props, onClose, { closeBtn, bodyEl }) {
   const { ticket, notFound, error, load } = useTicket();
+  const writes = useTicketWrites(ticket);
   const { copyPath: copyFilePath, copyTicketLink } = useCopy();
 
   const copyLink = () => copyTicketLink(props.code);
@@ -53,5 +55,5 @@ export function useTicketPanel(props, onClose, { closeBtn, bodyEl }) {
     document.removeEventListener('keydown', onEscape);
   });
 
-  return { ticket: shown, notFound, error, root, docs, copyLink, copyPath };
+  return { ticket: shown, notFound, error, root, docs, writes, copyLink, copyPath };
 }

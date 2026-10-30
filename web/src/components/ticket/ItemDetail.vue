@@ -37,6 +37,7 @@ const {
   error,
   root,
   docs,
+  writes,
   copyLink,
   copyPath,
 } = useTicketPanel(props, () => emit('close'), {
@@ -120,7 +121,7 @@ useFocusTrap(panel, () => !isAnyOpen.value);
       </div>
       <template v-else>
         <h2 class="kd-title">{{ shown.title }}</h2>
-        <TicketMeta :ticket="shown" />
+        <TicketMeta :ticket="shown" :writes="writes" />
         <div class="kd-sec">
           <Markdown v-if="shown.body?.trim()" :source="shown.body" :path="shown.path" :root="root" />
           <div v-else class="dk-md dk-empty">
