@@ -108,6 +108,7 @@ export function useDropMenu(props, onPick, panel, onStep) {
       return;
     }
     if (!['ArrowUp', 'ArrowDown', 'Home', 'End'].includes(e.key)) return;
+    if (!onStep) return;
     e.preventDefault();
     const to = stepTarget(props.items, e.key);
     if (!to) return;

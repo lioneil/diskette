@@ -16,12 +16,12 @@ export const getTicket = (code) => json(ticketUrl(code));
 export const createTicket = (fields) => send('POST', '/api/v1/tickets', fields);
 
 // fields holds only the fields to change. expectedHash is the hash the change started from.
-export const editTicket = (code, fields, expectedHash) =>
-  send('PATCH', ticketUrl(code), { ...fields, expected_hash: expectedHash });
+export const editTicket = (code, fields, expectedHash, keepalive) =>
+  send('PATCH', ticketUrl(code), { ...fields, expected_hash: expectedHash }, keepalive);
 
 // position is the 0-based place in the column's lane, or null to leave the order alone.
-export const moveTicket = (code, column, position) =>
-  send('POST', ticketUrl(code, '/move'), position == null ? { column } : { column, position });
+export const moveTicket = (code, column, position, keepalive) =>
+  send('POST', ticketUrl(code, '/move'), position == null ? { column } : { column, position }, keepalive);
 
 export const linkTicket = (code, kind, target) => send('POST', ticketUrl(code, '/links'), { kind, target });
 

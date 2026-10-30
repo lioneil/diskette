@@ -122,19 +122,20 @@ export function useTicketWrites(open = null) {
   }
 
   // Changes fields of the ticket code with the hash held for it now. On a 409 it fetches the ticket and tries once
-  // more with the new hash, so another writer's change to some other field never stops the user.
-  async function setFields(code, fields, said) {
+  // more with the new hash, so another writer's change to some other field never stops the user. A keepalive write is
+  // completed by the browser even while the page goes away.
+  async function setFields(code, fields, said, keepalive = false) {
     const hash = isOpen(code) ? open.value.hash : tickets.value.find((t) => t.code === code)?.hash;
     const card = patchCard(code, fields);
     const shown = patchOpen(code, fields);
     try {
       let saved;
       try {
-        saved = await run(code, () => editTicket(code, fields, hash));
+        saved = await run(code, () => editTicket(code, fields, hash, keepalive));
       } catch (e) {
         if (e.status !== 409) throw e;
         const fresh = await getTicket(code);
-        saved = await run(code, () => editTicket(code, fields, fresh.hash));
+        saved = await run(code, () => editTicket(code, fields, fresh.hash, keepalive));
       }
       settle(saved);
       toast(said);
@@ -168,14 +169,14 @@ export function useTicketWrites(open = null) {
 
   // Moves the card code to position in column's lane, or with a null position to the bottom of it. The card moves
   // at once and goes back when the server refuses.
-  async function move(code, column, position) {
+  async function move(code, column, position, keepalive = false) {
     const card = tickets.value.find((t) => t.code === code);
     if (!card) return null;
     const from = { column: card.column, position: tickets.value.filter((t) => t.column === card.column).indexOf(card) };
     tickets.value = placeCard(tickets.value, code, column, position ?? Infinity);
     const shown = patchOpen(code, { column });
     try {
-      const saved = await run(code, () => moveTicket(code, column, position));
+      const saved = await run(code, () => moveTicket(code, column, position, keepalive));
       settle(saved);
       toast(column === from.column ? `Moved ${code} within ${column}` : `Moved ${code} to ${column}`);
       return saved;

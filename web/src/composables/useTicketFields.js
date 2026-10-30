@@ -183,16 +183,18 @@ export function useTicketFields(ticket, writes, els) {
   let queued = null;
   let timer = null;
 
-  function flushStep() {
+  function flush(keepalive) {
     clearTimeout(timer);
     const q = queued;
     queued = null;
     if (!q) return;
     writes.preview(q.code, { [q.field]: q.from });
     if (q.key === (q.from || '')) return;
-    if (q.field === 'column') writes.move(q.code, q.key, null);
-    else writes.setFields(q.code, { [q.field]: q.key }, SAID[q.field](q.code, q.key));
+    if (q.field === 'column') writes.move(q.code, q.key, null, keepalive);
+    else writes.setFields(q.code, { [q.field]: q.key }, SAID[q.field](q.code, q.key), keepalive);
   }
+
+  const flushStep = () => flush(false);
 
   function step(field, key) {
     const t = ticket();
@@ -204,7 +206,21 @@ export function useTicketFields(ticket, writes, els) {
     timer = setTimeout(flushStep, STEP_WAIT);
   }
 
-  onBeforeUnmount(flushStep);
+  // A live update or a save echo during the wait brings the server's value, so the stepped one is shown again and the
+  // next press steps from it.
+  watch(ticket, (t) => {
+    if (queued && t.code === queued.code && t[queued.field] !== queued.key) {
+      writes.preview(queued.code, { [queued.field]: queued.key });
+    }
+  });
+
+  // The page going away does not unmount the drawer, so a step still waiting is sent from here.
+  const sendStep = () => flush(true);
+  window.addEventListener('pagehide', sendStep);
+  onBeforeUnmount(() => {
+    window.removeEventListener('pagehide', sendStep);
+    flushStep();
+  });
 
   // Sprint or Parent picked from Add: its menu opens where the chip will appear, with nothing marked as chosen.
   const late = ref('sprint');
