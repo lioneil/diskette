@@ -16,7 +16,7 @@ const { menus, anyMenuFilter, count, clear } = useBoardFilters();
     <h1>Board</h1>
     <span class="dk-head-count" aria-live="polite">{{ count }}</span>
     <div class="dk-tools" role="toolbar" aria-label="Filter and sort">
-      <SearchInput v-model="text" />
+      <SearchInput v-model="text" clearable />
       <div class="dk-filterbar">
         <div class="dk-filters">
           <FilterPopover
