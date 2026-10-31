@@ -27,6 +27,7 @@ import { useMeta } from '@/composables/useMeta.js';
 import { useOverlay } from '@/composables/useOverlay.js';
 import { useResizablePanel } from '@/composables/useResizablePanel.js';
 import { useTicketPanel } from '@/composables/useTicketPanel.js';
+import { PREFERENCES } from '@/preferences.js';
 
 // The ticket panel: it slides over the board's right side, or rises as a sheet on a phone. It
 // shows one ticket in full. Closing is left to the board, which owns the route and the focus.
@@ -57,7 +58,7 @@ const {
   bodyEl,
 });
 const { width, max, min, initial, dragging, onDown, onMove, onUp, onResizeKey, setWidth } = useResizablePanel(panel, {
-  storageKey: 'diskette.drawer.width',
+  storageKey: PREFERENCES.drawerWidth,
   min: 360,
   initial: 480,
   gap: 160,

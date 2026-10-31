@@ -1,0 +1,18 @@
+// Every key the board keeps in this browser's storage. The page head script in index.html spells the theme keys
+// itself, because it runs before the app loads.
+export const PREFERENCES = Object.freeze({
+  // light or dark; absent means the system theme
+  theme: 'diskette.theme',
+  // where an earlier version kept the theme, read once and moved to theme
+  oldTheme: 'dk-theme',
+  // the board's filters and sort
+  boardView: 'diskette.board.view',
+  // the collapsed lanes, by project folder
+  lanes: 'diskette.board.lanes',
+  // whether the sidebar is shown beside the board
+  sidebar: 'diskette.sidebar',
+  // the tickets opened most recently
+  recent: 'diskette.recent',
+  // the ticket drawer's width
+  drawerWidth: 'diskette.drawer.width',
+});

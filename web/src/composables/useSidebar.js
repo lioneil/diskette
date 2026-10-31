@@ -1,4 +1,5 @@
 import { effectScope, nextTick, ref, watch } from 'vue';
+import { PREFERENCES } from '@/preferences.js';
 import { useMediaQuery } from '@/composables/useMediaQuery.js';
 import { useOverlay } from '@/composables/useOverlay.js';
 import { useTicketRoute } from '@/composables/useTicketRoute.js';
@@ -7,7 +8,17 @@ import { useTicketRoute } from '@/composables/useTicketRoute.js';
 const PHONE = '(max-width: 760px)';
 let scope = null;
 let isPhone = null;
-const shown = ref(!window.matchMedia(PHONE).matches);
+
+// The desktop choice is kept in this browser; a phone starts with the sheet closed and never saves.
+function saved() {
+  try {
+    return localStorage.getItem(PREFERENCES.sidebar) !== 'hidden';
+  } catch {
+    return true;
+  }
+}
+
+const shown = ref(window.matchMedia(PHONE).matches ? false : saved());
 
 // The watchers are shared by every caller, so they run once, in a scope no component owns.
 function wire(code) {
@@ -16,7 +27,15 @@ function wire(code) {
     isPhone = useMediaQuery(PHONE);
     const { isAnyOpen } = useOverlay();
     watch(isPhone, (phone) => {
-      shown.value = !phone;
+      shown.value = phone ? false : saved();
+    });
+    watch(shown, (open) => {
+      if (isPhone.value) return;
+      try {
+        localStorage.setItem(PREFERENCES.sidebar, open ? 'shown' : 'hidden');
+      } catch {
+        // storage may be blocked; the choice lasts until the page closes
+      }
     });
     watch(isAnyOpen, (open) => {
       if (open && isPhone.value) shown.value = false;

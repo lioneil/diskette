@@ -1,5 +1,7 @@
 import { computed, reactive, ref, watch } from 'vue';
+import { PREFERENCES } from '@/preferences.js';
 import { useBoard } from './useBoard.js';
+import { useMeta } from './useMeta.js';
 
 // Filter, sort and grouping for the board. Never mutates its inputs.
 
@@ -80,7 +82,7 @@ function groupByColumn(tickets, columns) {
     .map((c) => ({ name: c.name, tickets: tickets.filter((t) => t.column === c.name) }));
 }
 
-const STORAGE_KEY = 'diskette.board.view';
+const STORAGE_KEY = PREFERENCES.boardView;
 
 const text = ref('');
 const filters = reactive(structuredClone(DEFAULT_FILTERS));
@@ -118,8 +120,50 @@ const viewColumns = computed(() =>
   groupByColumn(sortTickets(filterTickets(tickets.value, text.value, filters), sort), columns.value),
 );
 
-// The collapsed lanes, by column name. They last until the page closes.
+// The collapsed lanes, by column name. They are kept in this browser, per project folder.
 const collapsed = reactive(new Set());
+
+const { meta } = useMeta();
+let lanesRestored = false;
+
+function readLanes() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(PREFERENCES.lanes) ?? 'null');
+    return saved && typeof saved === 'object' ? saved : {};
+  } catch {
+    return {};
+  }
+}
+
+// Restores this folder's collapsed lanes once the folder and its columns are known. Names of lanes that no longer
+// exist are dropped, and a malformed entry leaves every lane expanded.
+watch(
+  [() => meta.value?.dir, columns],
+  ([dir, cols]) => {
+    if (lanesRestored || !dir || !cols.length) return;
+    lanesRestored = true;
+    const names = readLanes()[dir];
+    if (!Array.isArray(names)) return;
+    for (const c of cols) if (names.includes(c.name)) collapsed.add(c.name);
+    saveLanes();
+  },
+  { immediate: true },
+);
+
+// Writes this folder's entry with only the lanes the project still has, so a column removed and added again
+// starts expanded.
+function saveLanes() {
+  const dir = meta.value?.dir;
+  if (!lanesRestored || !dir) return;
+  const names = columns.value.filter((c) => collapsed.has(c.name)).map((c) => c.name);
+  try {
+    localStorage.setItem(PREFERENCES.lanes, JSON.stringify({ ...readLanes(), [dir]: names }));
+  } catch {
+    // storage may be full or blocked; the lanes just are not remembered
+  }
+}
+
+watch(collapsed, saveLanes, { deep: true });
 
 function toggleColumn(name) {
   if (collapsed.has(name)) collapsed.delete(name);

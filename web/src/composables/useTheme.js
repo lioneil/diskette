@@ -1,10 +1,19 @@
 import { ref } from 'vue';
+import { PREFERENCES } from '@/preferences.js';
 
-const KEY = 'dk-theme';
+const KEY = PREFERENCES.theme;
+const OLD_KEY = PREFERENCES.oldTheme;
 
 function stored() {
   try {
-    const t = localStorage.getItem(KEY);
+    let t = localStorage.getItem(KEY);
+    if (t !== 'light' && t !== 'dark') {
+      t = localStorage.getItem(OLD_KEY);
+      if (t === 'light' || t === 'dark') {
+        localStorage.setItem(KEY, t);
+        localStorage.removeItem(OLD_KEY);
+      }
+    }
     return t === 'light' || t === 'dark' ? t : 'system';
   } catch {
     return 'system';

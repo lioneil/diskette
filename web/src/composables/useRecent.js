@@ -1,6 +1,7 @@
 import { ref } from 'vue';
+import { PREFERENCES } from '@/preferences.js';
 
-const KEY = 'diskette.recent';
+const KEY = PREFERENCES.recent;
 const MAX = 6;
 
 function stored() {
