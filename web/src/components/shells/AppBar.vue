@@ -3,6 +3,7 @@ import Button from '@/components/controls/Button.vue';
 import IconPanelLeft from '@/components/icons/IconPanelLeft.vue';
 import CommandPaletteTrigger from '@/components/command/CommandPaletteTrigger.vue';
 import ReadOnlyBadge from '@/components/shells/ReadOnlyBadge.vue';
+import SprintChip from '@/components/shells/SprintChip.vue';
 import LiveStatus from '@/components/shells/LiveStatus.vue';
 import ShortcutsTrigger from '@/components/shortcuts/ShortcutsTrigger.vue';
 import SettingsTrigger from '@/components/settings/SettingsTrigger.vue';
@@ -34,6 +35,7 @@ const { shown, toggle } = useSidebar();
     <CommandPaletteTrigger />
     <div class="dk-bar-end">
       <ReadOnlyBadge />
+      <SprintChip />
       <LiveStatus />
       <ShortcutsTrigger />
       <SettingsTrigger />
