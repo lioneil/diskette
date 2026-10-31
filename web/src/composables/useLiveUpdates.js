@@ -2,6 +2,7 @@ import { ref } from 'vue';
 import { openEvents } from '@/api/events.js';
 import { useBoard } from './useBoard.js';
 import { useDebounce } from './useDebounce.js';
+import { useSprints } from './useSprints.js';
 
 // What a live event means for the views on screen.
 function dispatch(event, openCode) {
@@ -28,6 +29,7 @@ let awaySince = 0;
 let openCode = () => null;
 
 const { load } = useBoard();
+const { reloadSprints } = useSprints();
 
 // A drag holds the board's reloads: replacing the lanes while SortableJS has moved the dragged card into another one
 // would leave Vue patching a page it no longer matches. The reloads asked for meanwhile run once, on release.
@@ -54,9 +56,11 @@ function release() {
 }
 
 const reloadBoard = useDebounce(() => loadBoard(), 150);
+const reloadSprintList = useDebounce(() => reloadSprints(), 150);
 
 function reloadAll() {
   loadBoard({ fresh: true });
+  reloadSprints();
   if (openCode()) refreshed.value++;
 }
 
@@ -65,6 +69,7 @@ function onEvent(event) {
   lastEvent.value = event;
   pulse.value++;
   if (act.reloadBoard) reloadBoard();
+  reloadSprintList();
   if (act.refetchTicket) refreshed.value++;
 }
 

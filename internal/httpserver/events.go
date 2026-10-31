@@ -26,7 +26,8 @@ type folder struct {
 	newest int64
 }
 
-// refresh brings the index up to date with the files and announces each ticket that changed since the last refresh.
+// refresh brings the index up to date with the files and announces each ticket and each sprint file that changed since
+// the last refresh. A sprint event carries the sprint's code and an empty hash.
 // The index reports what this process found changed. Another process, such as the CLI, refreshes the same index
 // after its own writes, so a ticket added, moved or edited there is found through its folder, which also changes
 // when a comment or a document is added. The first refresh only records the folders.
@@ -48,7 +49,10 @@ func (s *Server) refresh() error {
 	}
 	last := s.folders
 	s.folders = seen
-	if last == nil {
+	sprints := sprintFiles(cfg.TicketsDir())
+	lastSprints := s.sprintFolders
+	s.sprintFolders = sprints
+	if last == nil || lastSprints == nil {
 		return nil
 	}
 	kinds := map[string]string{}
@@ -91,7 +95,53 @@ func (s *Server) refresh() error {
 		}
 		s.publish(e)
 	}
+	s.announceSprints(lastSprints, sprints)
 	return nil
+}
+
+// sprintFiles fingerprints each sprint file under the tickets folder by its code. A missing folder has no sprints.
+func sprintFiles(ticketsDir string) map[string]folder {
+	dir := filepath.Join(ticketsDir, "sprints")
+	found := map[string]folder{}
+	entries, _ := os.ReadDir(dir)
+	for _, e := range entries {
+		code, ok := store.SprintCode(e.Name())
+		if !ok || e.IsDir() {
+			continue
+		}
+		info, err := e.Info()
+		if err != nil {
+			continue
+		}
+		found[code] = folder{path: filepath.Join(dir, e.Name()), files: 1, newest: info.ModTime().UnixNano()}
+	}
+	return found
+}
+
+// announceSprints publishes each sprint that was added, changed or removed between two refreshes, without a hash.
+// The caller holds mu.
+func (s *Server) announceSprints(before, now map[string]folder) {
+	kinds := map[string]string{}
+	for code, f := range now {
+		if old, ok := before[code]; !ok {
+			kinds[code] = "added"
+		} else if old != f {
+			kinds[code] = "updated"
+		}
+	}
+	for code := range before {
+		if _, ok := now[code]; !ok {
+			kinds[code] = "removed"
+		}
+	}
+	codes := make([]string, 0, len(kinds))
+	for code := range kinds {
+		codes = append(codes, code)
+	}
+	sort.Slice(codes, func(i, j int) bool { return store.CodeLess(codes[i], codes[j]) })
+	for _, code := range codes {
+		s.publish(api.Event{Kind: kinds[code], Code: code})
+	}
 }
 
 // fingerprint counts the files below a ticket folder and finds the newest modification time among them. A file that
