@@ -305,9 +305,10 @@ const conflicted = computed(() => session.state.value === 'conflict');
     box-shadow: none;
   }
 }
+/* A sticky top is measured inside the scroller's padding, so the toolbar backs up by that padding to pin flush under the drawer header. */
 .dk-barwrap {
   position: sticky;
-  top: 0;
+  top: calc(-1 * var(--dk-body-padding-top, 0px));
   z-index: 4;
 }
 .dk-toolbar {

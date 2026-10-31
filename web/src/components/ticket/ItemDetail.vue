@@ -245,7 +245,8 @@ useFocusTrap(panel, () => !isAnyOpen.value);
   height: 14px;
 }
 .dk-drawer .drawer-body {
-  padding: 16px 22px 28px;
+  --dk-body-padding-top: 16px;
+  padding: var(--dk-body-padding-top) 22px 28px;
 }
 .dk-drawer .drawer-body.dk-body-offline {
   display: flex;
@@ -314,7 +315,8 @@ useFocusTrap(panel, () => !isAnyOpen.value);
     min-height: 46px;
   }
   .dk-drawer .drawer-body {
-    padding: 14px 18px calc(24px + env(safe-area-inset-bottom));
+    --dk-body-padding-top: 14px;
+    padding: var(--dk-body-padding-top) 18px calc(24px + env(safe-area-inset-bottom));
   }
   .dk-drawer :deep(.kd-title) {
     font-size: var(--fs-title-sm);
