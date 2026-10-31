@@ -154,7 +154,8 @@ type Meta struct {
 	CanWrite bool     `json:"can_write"`
 }
 
-// Event is one live update: Kind is added, updated, removed or moved, and Hash is empty for removed.
+// Event is one live update of a ticket or a sprint file: Kind is added, updated, removed or moved, and Hash is empty
+// for removed and for every sprint.
 type Event struct {
 	Kind string `json:"kind"`
 	Code string `json:"code"`

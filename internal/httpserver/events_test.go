@@ -172,3 +172,75 @@ func TestEventsAnnounceEditsCommentsAndOtherWriters(t *testing.T) {
 		t.Error("no ping")
 	}
 }
+
+func TestEventsAnnounceSprintFileChanges(t *testing.T) {
+	svc, h := open(t, fstest.MapFS{})
+	ts := httptest.NewServer(h)
+	defer ts.Close()
+
+	client := &http.Client{Timeout: 3 * time.Second}
+	read := func(target string) {
+		t.Helper()
+		resp, err := client.Get(ts.URL + target)
+		if err != nil {
+			t.Fatal(err)
+		}
+		resp.Body.Close()
+	}
+	read("/api/v1/meta")
+	resp, err := client.Get(ts.URL + "/api/v1/events")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer resp.Body.Close()
+	stream := bufio.NewReader(resp.Body)
+	next := func() string {
+		t.Helper()
+		for {
+			line, err := stream.ReadString('\n')
+			if err != nil {
+				t.Fatalf("stream: %v", err)
+			}
+			line = strings.TrimSuffix(line, "\n")
+			if line != "" && line != ": ping" {
+				return line
+			}
+		}
+	}
+	if line := next(); line != "retry: 2000" {
+		t.Fatalf("first line %q", line)
+	}
+
+	dir := filepath.Join(svc.Config().TicketsDir(), "sprints")
+	if err := os.MkdirAll(dir, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	path := filepath.Join(dir, "SPRINT-0001-board-editing.md")
+	write := func(state string, mtime time.Time) {
+		t.Helper()
+		if err := os.WriteFile(path, []byte("---\nname: Board editing\nstate: "+state+"\n---\n"), 0o644); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.Chtimes(path, mtime, mtime); err != nil {
+			t.Fatal(err)
+		}
+	}
+
+	write("planned", time.Now())
+	read("/api/v1/tickets")
+	if line := next(); line != `data: {"kind":"added","code":"SPRINT-0001","hash":""}` {
+		t.Errorf("added: %s", line)
+	}
+	write("active", time.Now().Add(time.Minute))
+	read("/api/v1/tickets")
+	if line := next(); line != `data: {"kind":"updated","code":"SPRINT-0001","hash":""}` {
+		t.Errorf("updated: %s", line)
+	}
+	if err := os.Remove(path); err != nil {
+		t.Fatal(err)
+	}
+	read("/api/v1/tickets")
+	if line := next(); line != `data: {"kind":"removed","code":"SPRINT-0001","hash":""}` {
+		t.Errorf("removed: %s", line)
+	}
+}
