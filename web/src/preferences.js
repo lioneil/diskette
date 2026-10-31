@@ -15,4 +15,6 @@ export const PREFERENCES = Object.freeze({
   recent: 'diskette.recent',
   // the ticket drawer's width
   drawerWidth: 'diskette.drawer.width',
+  // the empty reading margin to the right of the ticket drawer
+  drawerMargin: 'diskette.drawer.margin',
 });

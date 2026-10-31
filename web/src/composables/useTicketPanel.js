@@ -12,9 +12,11 @@ const RANK = { spec: 0, plan: 1 };
 export function useTicketPanel(props, onClose, { closeBtn, bodyEl }) {
   const { ticket, notFound, error, load } = useTicket();
   const writes = useTicketWrites(ticket);
-  const { copyPath: copyFilePath, copyTicketLink } = useCopy();
+  const { copy, copyPath: copyFilePath, copyTicketLink } = useCopy();
 
   const copyLink = () => copyTicketLink(props.code);
+  /** Copies the ticket's code, the handle it goes by in branches, commits and the CLI. */
+  const copyCode = () => copy(props.code, `Copied ${props.code}`);
 
   // The ticket on screen is the one asked for; until it arrives the panel shows a skeleton.
   const shown = computed(() => (ticket.value?.code === props.code ? ticket.value : null));
@@ -56,5 +58,5 @@ export function useTicketPanel(props, onClose, { closeBtn, bodyEl }) {
     document.removeEventListener('keydown', onEscape);
   });
 
-  return { offline, ticket: shown, notFound, error, root, docs, writes, copyLink, copyPath };
+  return { offline, ticket: shown, notFound, error, root, docs, writes, copyCode, copyLink, copyPath };
 }

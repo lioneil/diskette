@@ -7,6 +7,7 @@ import IconPlus from '@/components/icons/IconPlus.vue';
 import IconX from '@/components/icons/IconX.vue';
 import DocSection from '@/components/document/DocSection.vue';
 import Button from '@/components/controls/Button.vue';
+import ResizeHandle from '@/components/controls/ResizeHandle.vue';
 import SkeletonLines from '@/components/controls/SkeletonLines.vue';
 import CliHint from './CliHint.vue';
 import SectionAddRow from './SectionAddRow.vue';
@@ -22,12 +23,11 @@ import TicketOffline from '@/components/ticket/TicketOffline.vue';
 import TicketLinks from '@/components/ticket/TicketLinks.vue';
 import TicketComments from '@/components/ticket/TicketComments.vue';
 import { useAddDocument } from '@/composables/useAddDocument.js';
+import { useDrawerSize } from '@/composables/useDrawerSize.js';
 import { useFocusTrap } from '@/composables/useFocusTrap.js';
 import { useMeta } from '@/composables/useMeta.js';
 import { useOverlay } from '@/composables/useOverlay.js';
-import { useResizablePanel } from '@/composables/useResizablePanel.js';
 import { useTicketPanel } from '@/composables/useTicketPanel.js';
-import { PREFERENCES } from '@/preferences.js';
 
 // The ticket panel: it slides over the board's right side, or rises as a sheet on a phone. It
 // shows one ticket in full. Closing is left to the board, which owns the route and the focus.
@@ -51,18 +51,14 @@ const {
   root,
   docs,
   writes,
+  copyCode,
   copyLink,
   copyPath,
 } = useTicketPanel(props, () => emit('close'), {
   closeBtn,
   bodyEl,
 });
-const { width, max, min, initial, dragging, onDown, onMove, onUp, onResizeKey, setWidth } = useResizablePanel(panel, {
-  storageKey: PREFERENCES.drawerWidth,
-  min: 360,
-  initial: 480,
-  gap: 160,
-});
+const { drawer, margin } = useDrawerSize();
 
 useFocusTrap(panel, () => !isAnyOpen.value);
 </script>
@@ -74,29 +70,49 @@ useFocusTrap(panel, () => !isAnyOpen.value);
     role="dialog"
     aria-modal="true"
     :aria-label="`Ticket ${code}`"
-    :style="{ '--dk-drawer-w': `${width}px` }"
+    :style="{ '--dk-drawer-w': `${drawer.width.value}px`, '--dk-drawer-margin': `${margin.width.value}px` }"
   >
-    <div
-      class="dk-resize"
-      :class="{ active: dragging }"
-      role="separator"
-      aria-orientation="vertical"
-      aria-label="Resize the ticket panel"
-      tabindex="0"
-      :aria-valuenow="width"
-      :aria-valuemin="min"
-      :aria-valuemax="max"
-      @pointerdown="onDown"
-      @pointermove="onMove"
-      @pointerup="onUp"
-      @pointercancel="onUp"
-      @dblclick="setWidth(initial, true)"
-      @keydown="onResizeKey"
-    ></div>
+    <ResizeHandle
+      label="Resize the ticket panel"
+      :value="drawer.width.value"
+      :min="drawer.min"
+      :max="drawer.max.value"
+      :active="drawer.dragging.value"
+      @pointerdown="drawer.onDown"
+      @pointermove="drawer.onMove"
+      @pointerup="drawer.onUp"
+      @pointercancel="drawer.onUp"
+      @dblclick="drawer.setWidth(drawer.initial, true)"
+      @keydown="drawer.onResizeKey"
+    />
+    <ResizeHandle
+      edge="right"
+      label="Resize the reading margin"
+      :value="margin.width.value"
+      :min="margin.min"
+      :max="margin.max.value"
+      :active="margin.dragging.value"
+      @pointerdown="margin.onDown"
+      @pointermove="margin.onMove"
+      @pointerup="margin.onUp"
+      @pointercancel="margin.onUp"
+      @dblclick="margin.setWidth(margin.initial, true)"
+      @keydown="margin.onResizeKey"
+    />
     <div class="grabber"></div>
     <div class="drawer-head">
       <TypeGlyph v-if="shown" :type="shown.type" />
-      <span class="dk-dcode">{{ code }}</span>
+      <span class="dk-dcode">
+        {{ code }}
+        <CopyButton
+          v-if="shown"
+          size="xs"
+          class="dk-code-copy"
+          title="Copy code"
+          aria-label="Copy the ticket code"
+          :copy="copyCode"
+        />
+      </span>
       <template v-if="shown">
         <CopyButton class="sm" title="Copy file path" aria-label="Copy the ticket's file path" :copy="copyPath" />
         <CopyButton
@@ -166,11 +182,22 @@ useFocusTrap(panel, () => !isAnyOpen.value);
 .dk-drawer.dock-panel {
   position: absolute;
   top: 0;
-  right: 0;
+  right: var(--dk-drawer-margin, 0px);
   bottom: 0;
-  width: min(var(--dk-drawer-w, 480px), 100%);
+  width: min(var(--dk-drawer-w, 480px), calc(100% - var(--dk-drawer-margin, 0px)));
   z-index: 3;
   box-shadow: var(--shadow-panel);
+}
+/* The reading margin is part of the drawer, so a click on it does nothing. At zero width nothing is drawn. */
+.dk-drawer.dock-panel::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 100%;
+  width: var(--dk-drawer-margin, 0px);
+  background: var(--surface);
+  box-shadow: inset 1px 0 var(--border);
 }
 .dk-drawer.dk-entering {
   animation: dk-drawer-in var(--dur) var(--ease-out);
@@ -191,35 +218,6 @@ useFocusTrap(panel, () => !isAnyOpen.value);
   }
 }
 
-/* Drag the left edge to resize; arrow keys work when the edge has focus */
-.dk-resize {
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  left: -5px;
-  width: 10px;
-  z-index: 1;
-  cursor: col-resize;
-  touch-action: none;
-}
-.dk-resize::after {
-  content: '';
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  left: 4px;
-  width: 2px;
-  background: transparent;
-  transition: background var(--dur-fast) var(--ease);
-}
-.dk-resize:hover::after,
-.dk-resize:focus-visible::after,
-.dk-resize.active::after {
-  background: var(--accent);
-}
-.dk-resize:focus-visible {
-  outline: none;
-}
 .dk-drawer .grabber {
   display: none;
 }
@@ -230,12 +228,21 @@ useFocusTrap(panel, () => !isAnyOpen.value);
   gap: 6px;
   padding: 0 10px 0 18px;
 }
+/* The code takes the spare width, so its copy button stays beside it and the other buttons stay right */
 .dk-dcode {
+  display: flex;
+  align-items: center;
+  gap: 2px;
   font-size: var(--fs-md);
   font-weight: 600;
   color: var(--text-dim);
   font-variant-numeric: tabular-nums;
   flex: 1;
+}
+/* The code's own icon matches the code's text size */
+.dk-code-copy :deep(svg) {
+  width: 14px;
+  height: 14px;
 }
 .dk-drawer .drawer-body {
   padding: 16px 22px 28px;
@@ -290,7 +297,8 @@ useFocusTrap(panel, () => !isAnyOpen.value);
   .dk-drawer.dk-leaving {
     animation-name: dk-sheet-out;
   }
-  .dk-resize {
+  .dk-drawer :deep(.dk-resize-handle),
+  .dk-drawer.dock-panel::after {
     display: none;
   }
   .dk-drawer .grabber {
