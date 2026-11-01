@@ -53,6 +53,13 @@ func (s *Server) sprints(w http.ResponseWriter, r *http.Request) {
 	s.read(w, func() (any, error) { return s.svc.Sprints() })
 }
 
+// sprint returns one sprint with its body and tickets, as diskette sprint show --json does. The code current names the
+// active sprint.
+func (s *Server) sprint(w http.ResponseWriter, r *http.Request) {
+	code := r.PathValue("code")
+	s.read(w, func() (any, error) { return s.svc.Sprint(code) })
+}
+
 // noRoute answers an /api/ path no route takes.
 func (s *Server) noRoute(w http.ResponseWriter, r *http.Request) {
 	writeError(w, fail.New(fail.NotFound, "no route "+r.Method+" "+r.URL.Path, ""))

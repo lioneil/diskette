@@ -553,7 +553,7 @@ The board's API can read one sprint and plan, edit, start and complete sprints, 
 - Consumes: `(*Server).read(w, fn func() (any, error))`, `(*domain.Service).Sprint(ref string) (api.Sprint, error)`.
 - Produces: `GET /api/v1/sprints/{code}`, handler `(*Server).sprint`.
 
-- [ ] **Step 1: Write the failing tests.** In `internal/httpserver/api_test.go` add `"os"`, `"path/filepath"` and `"github.com/lioneil/diskette/internal/store"` to the imports, add three rows after the `/api/v1/sprints` row of the table in `TestTheAPIReturnsWhatTheCLIPrints`:
+- [x] **Step 1: Write the failing tests.** In `internal/httpserver/api_test.go` add `"os"`, `"path/filepath"` and `"github.com/lioneil/diskette/internal/store"` to the imports, add three rows after the `/api/v1/sprints` row of the table in `TestTheAPIReturnsWhatTheCLIPrints`:
 
 ```go
 		{"/api/v1/sprints/SPRINT-0001", 200, []string{"sprint", "show", "SPRINT-0001", "--json"}},
@@ -589,9 +589,9 @@ func TestSprintReadsHaveTheHashOfTheFile(t *testing.T) {
 }
 ```
 
-- [ ] **Step 2: Run them, watch them fail.** `cd /storage/development/lioneil/diskette && go test ./internal/httpserver 2>&1 | head -20` → FAIL (`GET /api/v1/sprints/SPRINT-0001` answers 404 `no route GET /api/v1/sprints/SPRINT-0001`).
+- [x] **Step 2: Run them, watch them fail.** `cd /storage/development/lioneil/diskette && go test ./internal/httpserver 2>&1 | head -20` → FAIL (`GET /api/v1/sprints/SPRINT-0001` answers 404 `no route GET /api/v1/sprints/SPRINT-0001`).
 
-- [ ] **Step 3: Minimal implementation.** `internal/httpserver/server.go`, after the `GET /api/v1/sprints` line:
+- [x] **Step 3: Minimal implementation.** `internal/httpserver/server.go`, after the `GET /api/v1/sprints` line:
 
 ```go
 	s.mux.HandleFunc("GET /api/v1/sprints/{code}", s.sprint)
@@ -608,9 +608,9 @@ func (s *Server) sprint(w http.ResponseWriter, r *http.Request) {
 }
 ```
 
-- [ ] **Step 4: Run them, watch them pass.** `cd /storage/development/lioneil/diskette && go test ./internal/httpserver 2>&1 | tail -5` → `ok`. Then the Global Constraints check.
+- [x] **Step 4: Run them, watch them pass.** `cd /storage/development/lioneil/diskette && go test ./internal/httpserver 2>&1 | tail -5` → `ok`. Then the Global Constraints check.
 
-- [ ] **Step 5: Commit.** `cd /storage/development/lioneil/diskette && git add internal && git commit -m "feat: serve one sprint over the API"`.
+- [x] **Step 5: Commit.** `cd /storage/development/lioneil/diskette && git add internal && git commit -m "feat: serve one sprint over the API"`.
 
 ### Task 5: The sprint write routes
 

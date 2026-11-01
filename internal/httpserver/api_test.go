@@ -5,6 +5,8 @@ import (
 	"encoding/json"
 	"net/http"
 	"net/url"
+	"os"
+	"path/filepath"
 	"reflect"
 	"strings"
 	"testing"
@@ -14,6 +16,7 @@ import (
 	"github.com/lioneil/diskette/internal/cli"
 	"github.com/lioneil/diskette/internal/domain"
 	"github.com/lioneil/diskette/internal/lock"
+	"github.com/lioneil/diskette/internal/store"
 )
 
 // decode reads one JSON value.
@@ -61,6 +64,9 @@ func TestTheAPIReturnsWhatTheCLIPrints(t *testing.T) {
 		{"/api/v1/tickets?all=1&q=nothing", 200, []string{"list", "--all", "nothing", "--json"}},
 		{"/api/v1/tickets/ABC-0001", 200, []string{"show", "ABC-0001", "--json"}},
 		{"/api/v1/sprints", 200, []string{"sprint", "list", "--json"}},
+		{"/api/v1/sprints/SPRINT-0001", 200, []string{"sprint", "show", "SPRINT-0001", "--json"}},
+		{"/api/v1/sprints/SPRINT-0099", 404, []string{"sprint", "show", "SPRINT-0099", "--json"}},
+		{"/api/v1/sprints/current", 422, []string{"sprint", "show", "current", "--json"}},
 		{"/api/v1/tickets/ABC-0099", 404, []string{"show", "ABC-0099", "--json"}},
 		{"/api/v1/tickets?q=" + url.QueryEscape("bogus=1"), 422, []string{"list", "bogus=1", "--json"}},
 	} {
@@ -88,5 +94,29 @@ func TestAReadWaitsOnAWriterThenReportsTheLock(t *testing.T) {
 	defer held.Release()
 	if w := get(h, "/api/v1/sprints"); w.Code != http.StatusServiceUnavailable || !strings.Contains(w.Body.String(), `"code":"lock_busy"`) {
 		t.Errorf("%d %s", w.Code, w.Body)
+	}
+}
+
+func TestSprintReadsHaveTheHashOfTheFile(t *testing.T) {
+	svc, h := open(t, fstest.MapFS{})
+	planned, err := svc.NewSprint(domain.SprintInput{Name: "One", Goal: "Ship it."})
+	if err != nil {
+		t.Fatal(err)
+	}
+	data, err := os.ReadFile(filepath.Join(svc.Config().Dir, filepath.FromSlash(planned.Path)))
+	if err != nil {
+		t.Fatal(err)
+	}
+	want := store.HashBytes(data)
+	list, _ := decode(t, get(h, "/api/v1/sprints").Body.Bytes()).([]any)
+	if len(list) != 1 || list[0].(map[string]any)["hash"] != want {
+		t.Errorf("list %v, want hash %s", list, want)
+	}
+	shown, _ := decode(t, get(h, "/api/v1/sprints/SPRINT-0001").Body.Bytes()).(map[string]any)
+	if shown["hash"] != want || shown["goal"] != "Ship it." || shown["body"] == "" {
+		t.Errorf("show %v, want hash %s", shown, want)
+	}
+	if w := get(h, "/api/v1/sprints/SPRINT-0099"); w.Code != http.StatusNotFound || !strings.Contains(w.Body.String(), `"code":"not_found"`) {
+		t.Errorf("unknown: %d %s", w.Code, w.Body)
 	}
 }
