@@ -439,7 +439,7 @@ func renamePriority(path string) (string, error) {
 
 - [x] **Unit** · `internal/store/store_test.go`: the old names read as the new, the file's own value is unchanged. `internal/domain/domain_test.go`: create and update refuse Highest and Lowest with `use Critical` and `use Trivial`; a hand-written file reads as Critical or Trivial through the index; `Rank` runs 1 to 5 and maps the old names. `internal/index/query_test.go`: an old name in `priority=` selects the new one. `internal/health/health_test.go`: the scan reports the `priority` kind, the fix rewrites it and keeps the comment and the `updated` stamp.
 - [x] **Feature** · `cmd/diskette/testdata/edit.txtar` and `doctor.txtar` (run by `go test ./cmd/diskette`): the refusal, `check`, `show`, `list priority=Critical`, `doctor --fix`; `internal/cli/errors_test.go` and `internal/httpserver/writes_test.go` for the CLI and `/api/v1` refusals. `cd /storage/development/lioneil/diskette && go test ./... 2>&1 | tail -20` → all `ok`.
-- [ ] **Verification** · Spec VP-1 (Go part) and VP-2: tick only after their Verified when holds (use the `verification` skill).
+- [x] **Verification** · Spec VP-1 (Go part) and VP-2: tick only after their Verified when holds (use the `verification` skill).
 
 ##### Manual *(covers VP-1 Go part, VP-2)*
 
