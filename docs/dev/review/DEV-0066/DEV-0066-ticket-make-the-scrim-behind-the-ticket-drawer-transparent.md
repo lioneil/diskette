@@ -6,7 +6,7 @@ reporter: lioneil
 points: 1
 sprint: SPRINT-0002
 created: 2026-11-02T01:04:11+08:00
-updated: 2026-11-02T01:04:11+08:00
+updated: 2026-11-02T01:41:19+08:00
 ---
 
 Make the scrim behind an open ticket drawer transparent: the board stays at full brightness while a ticket is open, and the scrim still catches the click that closes the drawer.
