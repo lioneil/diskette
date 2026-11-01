@@ -17,7 +17,6 @@ const { isOpen, code, kinds, newKind, error, selected, pick, submit, close, sele
           <template v-if="kinds.length">
             <p id="add-doc-help">Pick a document type. Arrow keys move, Enter picks.</p>
             <div
-              v-autofocus
               class="dk-kinds"
               role="listbox"
               tabindex="0"
@@ -43,6 +42,7 @@ const { isOpen, code, kinds, newKind, error, selected, pick, submit, close, sele
           <div class="dk-new-kind-row">
             <TextField
               v-model="newKind"
+              autofocus
               label="New document type"
               :error="error"
               autocomplete="off"

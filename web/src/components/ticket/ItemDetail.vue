@@ -10,7 +10,6 @@ import Button from '@/components/controls/Button.vue';
 import ResizeHandle from '@/components/controls/ResizeHandle.vue';
 import SkeletonLines from '@/components/controls/SkeletonLines.vue';
 import CliHint from './CliHint.vue';
-import SectionAddRow from './SectionAddRow.vue';
 import SectionEmpty from './SectionEmpty.vue';
 import CopyButton from '@/components/controls/CopyButton.vue';
 import OutlineRail from '@/components/document/OutlineRail.vue';
@@ -148,22 +147,25 @@ useFocusTrap(panel, () => !isAnyOpen.value);
         <TicketMeta :ticket="shown" :writes="writes" />
         <BodyEditor :ticket="shown" :writes="writes" :root="root" :scroller="bodyEl" />
         <div v-if="shown.links?.length || canWrite" class="kd-sec">
-          <h5>
-            Links <em>{{ shown.links?.length || 0 }}</em>
-          </h5>
           <TicketLinks :links="shown.links || []" :code="shown.code" :writes="writes" />
         </div>
         <div v-if="docs.length || canWrite" class="kd-sec">
           <h5>
             Documents <em>{{ docs.length }}</em>
+            <Button
+              v-if="canWrite"
+              size="xs"
+              class="section-add"
+              aria-label="Add document"
+              @click="openDocument(shown, writes)"
+            >
+              <IconPlus /> Add
+            </Button>
           </h5>
           <div v-if="docs.length" class="dk-docs">
             <DocSection v-for="d in docs" :key="d.path" :doc="d" :root="root" :target="route.query.doc === d.path" />
           </div>
           <SectionEmpty v-else>No documents yet.</SectionEmpty>
-          <SectionAddRow v-if="canWrite">
-            <Button @click="openDocument(shown, writes)"><IconPlus /> Add document</Button>
-          </SectionAddRow>
         </div>
         <div class="kd-sec">
           <h5>
@@ -256,11 +258,16 @@ useFocusTrap(panel, () => !isAnyOpen.value);
   font-size: var(--fs-title);
   margin: 0 0 16px;
 }
-/* Also styles headings in rendered documents inside a section */
+/* A section heading reads from the left: the title, its count, then the section's Add button. The deep selectors
+   reach the Links heading, which TicketLinks renders, and headings in rendered documents inside a section. */
+.dk-drawer .kd-sec h5,
+.dk-drawer .kd-sec :deep(h5) {
+  justify-content: flex-start;
+}
 .dk-drawer .kd-sec h5 em,
 .dk-drawer .kd-sec :deep(h5 em) {
   margin-left: 6px;
-  margin-right: auto;
+  margin-right: 8px;
 }
 
 .dk-loading {
@@ -277,6 +284,10 @@ useFocusTrap(panel, () => !isAnyOpen.value);
 }
 
 @media (max-width: 760px) {
+  /* The heading's Add button keeps a finger-sized hit area on a phone */
+  .dk-drawer :deep(.section-add) {
+    min-height: 28px;
+  }
   /* On a phone the ticket panel is a bottom sheet over a fixed scrim */
   .dk-drawer.dock-panel {
     position: fixed;

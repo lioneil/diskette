@@ -6,7 +6,6 @@ import IconPlus from '@/components/icons/IconPlus.vue';
 import IconSearch from '@/components/icons/IconSearch.vue';
 import IconX from '@/components/icons/IconX.vue';
 import TypeGlyph from '@/components/ticket/TypeGlyph.vue';
-import SectionAddRow from './SectionAddRow.vue';
 import SectionEmpty from './SectionEmpty.vue';
 import { useAddLink } from '@/composables/useAddLink.js';
 import { useBoard } from '@/composables/useBoard.js';
@@ -15,7 +14,7 @@ import { useTicketLinks } from '@/composables/useTicketLinks.js';
 
 // The tickets this one is linked to, grouped by how they are linked. The type and column come from
 // the board's list when that ticket is on it. Where the board may write, each link has a remove button and the
-// list ends with a form to add one.
+// heading's Add button opens a form to add one. The component renders the Links heading and the list.
 const props = defineProps({
   links: { type: Array, required: true },
   code: { type: String, required: true },
@@ -29,7 +28,20 @@ const { groups, unlink } = useTicketLinks(
   () => props.code,
   props.writes,
 );
-const { kinds, kindLabel, setKind, term, items, open, begin, choose, cancel, selected, select, onKeydown } = useAddLink(
+const {
+  kinds,
+  kindLabel,
+  setKind,
+  term,
+  items,
+  open,
+  toggle: toggleForm,
+  choose,
+  cancel,
+  selected,
+  select,
+  onKeydown,
+} = useAddLink(
   () => props.code,
   props.writes,
   () => props.links,
@@ -37,6 +49,21 @@ const { kinds, kindLabel, setKind, term, items, open, begin, choose, cancel, sel
 </script>
 
 <template>
+  <h5>
+    Links <em>{{ links.length }}</em>
+    <Button
+      v-if="canWrite && writes"
+      id="add-link"
+      size="xs"
+      class="section-add"
+      aria-label="Add link"
+      :aria-expanded="open"
+      :aria-controls="open ? 'add-link-panel' : undefined"
+      @click="toggleForm"
+    >
+      <IconPlus /> Add
+    </Button>
+  </h5>
   <div class="dk-links">
     <SectionEmpty v-if="!groups.length">No links yet.</SectionEmpty>
     <div v-for="g in groups" :key="g.kind">
@@ -64,10 +91,7 @@ const { kinds, kindLabel, setKind, term, items, open, begin, choose, cancel, sel
       </div>
     </div>
     <template v-if="canWrite && writes">
-      <SectionAddRow v-if="!open">
-        <Button id="add-link" aria-expanded="false" @click="begin"><IconPlus /> Add link</Button>
-      </SectionAddRow>
-      <div v-else class="dk-link-panel" role="group" aria-label="Add a link">
+      <div v-if="open" id="add-link-panel" class="dk-link-panel" role="group" aria-label="Add a link">
         <DropMenu :items="kinds" role="menuitemradio" :keep-open="false" @pick="setKind">
           <template #trigger="{ open: shown, toggle }">
             <Button

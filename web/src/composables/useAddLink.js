@@ -46,6 +46,13 @@ export function useAddLink(code, writes, links) {
     focusAdd();
   }
 
+  // The heading's Add button opens the form, and closes it when it is already open, so a second click keeps
+  // nothing half typed from being wiped by a fresh start.
+  function toggle() {
+    if (open.value) cancel();
+    else begin();
+  }
+
   async function choose(target) {
     const ok = await writes.link(toValue(code), kind.value, target);
     if (!ok) return;
@@ -63,5 +70,5 @@ export function useAddLink(code, writes, links) {
     },
   );
 
-  return { kinds, setKind, kindLabel, term: text, items, open, begin, choose, cancel, ...nav };
+  return { kinds, setKind, kindLabel, term: text, items, open, begin, toggle, choose, cancel, ...nav };
 }
