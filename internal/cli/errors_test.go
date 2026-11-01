@@ -38,6 +38,10 @@ func TestExitCodesAndTheErrorShape(t *testing.T) {
 	if code != 2 || !strings.Contains(stdout, `{"error":{"code":"validation","message":"priority \"Hihg\" is not valid","hint":"did you mean High?"}}`) {
 		t.Errorf("validation: %d %s", code, stdout)
 	}
+	code, stdout, _ = run(t, "edit", "ABC-0001", "--priority", "Highest", "--json")
+	if code != 2 || !strings.Contains(stdout, `{"error":{"code":"validation","message":"priority \"Highest\" is not valid","hint":"use Critical"}}`) {
+		t.Errorf("renamed priority: %d %s", code, stdout)
+	}
 	if code, _, stderr := run(t, "edit", "ABC-0001", "--title", "X", "--expected-hash", "stale"); code != 3 || !strings.Contains(stderr, "changed since it was read") {
 		t.Errorf("conflict: %d %q", code, stderr)
 	}

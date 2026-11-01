@@ -4,6 +4,7 @@ import (
 	"strings"
 
 	"github.com/lioneil/diskette/internal/fail"
+	"github.com/lioneil/diskette/internal/store"
 )
 
 // QueryKeys are the keys the query language takes, status and column being one key.
@@ -25,7 +26,7 @@ func ParseQuery(argv []string, all bool) (Query, error) {
 		case "type":
 			q.Types = append(q.Types, value)
 		case "priority":
-			q.Priorities = append(q.Priorities, value)
+			q.Priorities = append(q.Priorities, store.CanonicalPriority(value))
 		case "assignee":
 			q.Assignees = append(q.Assignees, value)
 		case "label":

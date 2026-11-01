@@ -43,6 +43,22 @@ grep '^4$' .diskette/sequence
 diskette check
 stdout '^no problems$'
 
+# a file that still says Highest is read as Critical, reported by check, and rewritten by doctor --fix
+mkdir docs/dev/todo/ABC-0005
+cp legacy.md docs/dev/todo/ABC-0005/ABC-0005-ticket-legacy.md
+cp five-sequence.txt .diskette/sequence
+! diskette check
+stdout '^priority  ABC-0005  Highest is now Critical$'
+diskette show ABC-0005
+stdout 'priority +Critical'
+diskette list priority=Critical
+stdout 'ABC-0005'
+diskette doctor --fix
+stdout '^fixed priority  ABC-0005  Highest rewritten to Critical$'
+grep '^priority: Critical$' docs/dev/todo/ABC-0005/ABC-0005-ticket-legacy.md
+diskette check
+stdout '^no problems$'
+
 # a file that fails to parse is reported, and only check fails on it
 cp broken.md docs/dev/done/ABC-0001/ABC-0001-ticket-cache-the-config.md
 ! diskette check
@@ -71,3 +87,15 @@ Explain [the cache](../../todo/ABC-0001/ABC-0001-ticket-cache-the-config.md).
 1
 -- broken.md --
 Lost its frontmatter in a bad merge.
+-- legacy.md --
+---
+title: Legacy
+type: task
+priority: Highest
+created: 2026-10-20T09:00:00+08:00
+updated: 2026-10-20T09:00:00+08:00
+---
+
+A ticket written before the rename.
+-- five-sequence.txt --
+5

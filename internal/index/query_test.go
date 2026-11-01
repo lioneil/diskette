@@ -19,3 +19,13 @@ func TestParseQuery(t *testing.T) {
 		t.Errorf("unknown key: %v", err)
 	}
 }
+
+func TestParseQueryReadsAnOldPriorityNameAsTheNewOne(t *testing.T) {
+	q, err := ParseQuery([]string{"priority=Highest", "priority=Low", "priority=Lowest"}, false)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !slices.Equal(q.Priorities, []string{"Critical", "Low", "Trivial"}) {
+		t.Errorf("got %v", q.Priorities)
+	}
+}

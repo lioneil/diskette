@@ -4,6 +4,7 @@ import IconFileText from '@/components/icons/IconFileText.vue';
 import IconMessageSquare from '@/components/icons/IconMessageSquare.vue';
 import IconTimer from '@/components/icons/IconTimer.vue';
 import Avatar from '@/components/controls/Avatar.vue';
+import PriorityMark from '@/components/ticket/PriorityMark.vue';
 import TypeGlyph from '@/components/ticket/TypeGlyph.vue';
 import { useFormat } from '@/composables/useFormat.js';
 import { useLabels } from '@/composables/useLabels.js';
@@ -32,7 +33,7 @@ const selected = computed(() => code.value === props.ticket.code);
         <span v-for="l in ticket.labels" :key="l" :class="['label', labelClass(l)]">{{ l }}</span>
       </div>
       <div class="k-meta">
-        <span :class="['prio', ticket.priority?.toLowerCase()]">{{ ticket.priority }}</span>
+        <PriorityMark :level="ticket.priority" :label="ticket.priority" />
         <span v-if="ticket.sprint" class="dk-sprint"><IconTimer />{{ ticket.sprint }}</span>
         <span v-if="ticket.comment_count" :title="count(ticket.comment_count, 'comment')">
           <IconMessageSquare aria-hidden="true" /><span aria-hidden="true">{{ ticket.comment_count }}</span>
@@ -61,11 +62,8 @@ const selected = computed(() => code.value === props.ticket.code);
   text-overflow: ellipsis;
 }
 
-/* Priorities Gesso has no tint for take the neighboring one */
-.kcard .prio.highest {
-  color: var(--error);
-}
-.kcard .prio.lowest {
-  color: var(--secondary);
+/* The priority icon is 14px on a card */
+.k-meta {
+  --priority-size: 14px;
 }
 </style>

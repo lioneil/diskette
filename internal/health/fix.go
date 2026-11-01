@@ -16,13 +16,13 @@ import (
 	"github.com/lioneil/diskette/internal/store"
 )
 
-// Fix repairs the split, sequence, duplicate and link problems that have one right answer, kind by kind in that order,
-// scanning afresh before each kind, and returns each repair as a fixed problem. The sequence is raised before a
-// duplicate is renumbered so the new code is above every code in use. renumber gives the ticket file at path the next
-// code and returns that code.
+// Fix repairs the split, sequence, duplicate, link and priority problems that have one right answer, kind by kind in
+// that order, scanning afresh before each kind, and returns each repair as a fixed problem. The sequence is raised
+// before a duplicate is renumbered so the new code is above every code in use. renumber gives the ticket file at path
+// the next code and returns that code.
 func Fix(cfg *config.Config, renumber func(path string) (string, error)) ([]api.Problem, error) {
 	var fixed []api.Problem
-	for _, kind := range []string{"split", "sequence", "duplicate", "link"} {
+	for _, kind := range []string{"split", "sequence", "duplicate", "link", "priority"} {
 		found, err := scan(cfg)
 		if err != nil {
 			return fixed, err
@@ -41,6 +41,8 @@ func Fix(cfg *config.Config, renumber func(path string) (string, error)) ([]api.
 				message, err = raise(cfg, f.Code)
 			case "link":
 				message, err = relink(cfg, f.abs[0], f.target)
+			case "priority":
+				message, err = renamePriority(f.abs[0])
 			}
 			if err != nil {
 				return fixed, err
@@ -233,4 +235,28 @@ func relink(cfg *config.Config, file, target string) (string, error) {
 	}
 	to, _ := filepath.Rel(dir, candidates[0])
 	return target + " now points at " + filepath.ToSlash(to), nil
+}
+
+// renamePriority writes the current name over a renamed priority in a ticket file. Every other field, a comment on the
+// priority line and the updated stamp stay as they were, since the repair is no one's edit. It changes nothing and
+// returns "" when the file no longer holds a renamed name.
+func renamePriority(path string) (string, error) {
+	d, err := store.Read(path)
+	if err != nil {
+		return "", err
+	}
+	old := d.Get("priority")
+	now, renamed := store.RenamedPriorities[old]
+	if !renamed {
+		return "", nil
+	}
+	d.Set("priority", now)
+	data, err := d.Bytes()
+	if err != nil {
+		return "", err
+	}
+	if _, err := store.Write(path, data, d.Hash); err != nil {
+		return "", err
+	}
+	return old + " rewritten to " + now, nil
 }

@@ -38,7 +38,7 @@ func (a *app) newCmd() *cobra.Command {
 	}
 	f := c.Flags()
 	f.StringVar(&in.Type, "type", "", "feature, task, bug or epic (default feature)")
-	f.StringVar(&in.Priority, "priority", "", "Highest, High, Medium, Low or Lowest (default Medium)")
+	f.StringVar(&in.Priority, "priority", "", "Critical, High, Medium, Low or Trivial (default Medium)")
 	f.StringVar(&in.Assignee, "assignee", "", "team handle")
 	f.IntVar(&points, "points", 0, "story points")
 	f.StringVar(&in.Due, "due", "", "due date, YYYY-MM-DD")

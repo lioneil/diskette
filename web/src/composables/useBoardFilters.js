@@ -31,7 +31,7 @@ export function useBoardFilters() {
       label: 'Priority',
       options: values('priority', (t) => [t.priority])
         .sort((a, b) => (PRIORITY_RANK[a] ?? 99) - (PRIORITY_RANK[b] ?? 99))
-        .map((v) => ({ value: v, label: v })),
+        .map((v) => ({ value: v, label: v, prio: v.toLowerCase() })),
     },
     {
       key: 'assignee',

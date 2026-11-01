@@ -57,7 +57,7 @@ func (h *handlers) teamList(_ context.Context, _ *mcp.CallToolRequest, _ none) (
 type createInput struct {
 	Title    string   `json:"title" jsonschema:"the ticket's title"`
 	Type     string   `json:"type,omitempty" jsonschema:"feature, task, bug or epic; feature when left out"`
-	Priority string   `json:"priority,omitempty" jsonschema:"Highest, High, Medium, Low or Lowest; Medium when left out"`
+	Priority string   `json:"priority,omitempty" jsonschema:"Critical, High, Medium, Low or Trivial; Medium when left out"`
 	Assignee string   `json:"assignee,omitempty" jsonschema:"a team handle"`
 	Points   *int     `json:"points,omitempty" jsonschema:"story points"`
 	Due      string   `json:"due,omitempty" jsonschema:"the due date, YYYY-MM-DD"`
@@ -73,7 +73,7 @@ type updateInput struct {
 	ExpectedHash string    `json:"expected_hash,omitempty" jsonschema:"the hash ticket_get returned; the update is refused when the ticket changed since"`
 	Title        *string   `json:"title,omitempty" jsonschema:"the new title"`
 	Type         *string   `json:"type,omitempty" jsonschema:"feature, task, bug or epic"`
-	Priority     *string   `json:"priority,omitempty" jsonschema:"Highest, High, Medium, Low or Lowest"`
+	Priority     *string   `json:"priority,omitempty" jsonschema:"Critical, High, Medium, Low or Trivial"`
 	Assignee     *string   `json:"assignee,omitempty" jsonschema:"a team handle, or empty to clear"`
 	Due          *string   `json:"due,omitempty" jsonschema:"the due date, YYYY-MM-DD, or empty to clear"`
 	Parent       *string   `json:"parent,omitempty" jsonschema:"the code of the parent epic, or empty to clear"`

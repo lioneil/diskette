@@ -1,6 +1,6 @@
 import { computed } from 'vue';
 
-// One filter menu. options returns its { value, label, handle?, nobody? } entries and selection is the ref
+// One filter menu. options returns its { value, label, prio?, handle?, nobody? } entries and selection is the ref
 // holding the chosen values. items are the menu's entries, each marked when chosen; pick toggles a value.
 export function useFilterMenu(options, selection) {
   const items = computed(() =>
@@ -9,6 +9,7 @@ export function useFilterMenu(options, selection) {
       label: o.label,
       handle: o.handle,
       nobody: o.nobody,
+      prio: o.prio,
       checked: selection.value.includes(o.value),
     })),
   );

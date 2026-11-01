@@ -2,7 +2,7 @@ import { useBoard } from '@/composables/useBoard.js';
 import { useFormat } from '@/composables/useFormat.js';
 
 const TYPES = ['feature', 'task', 'bug', 'epic'];
-const PRIORITIES = ['Highest', 'High', 'Medium', 'Low', 'Lowest'];
+const PRIORITIES = ['Critical', 'High', 'Medium', 'Low', 'Trivial'];
 
 // Marks the item whose key is current as the chosen one.
 const mark = (items, current) => items.map((it) => ({ ...it, checked: it.key === current }));

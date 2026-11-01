@@ -4,6 +4,7 @@ import Button from '@/components/controls/Button.vue';
 import DropMenu from '@/components/controls/DropMenu.vue';
 import Modal from '@/components/controls/Modal.vue';
 import TextField from '@/components/controls/TextField.vue';
+import PriorityMark from '@/components/ticket/PriorityMark.vue';
 import { useBoard } from '@/composables/useBoard.js';
 import { useNewTicket } from '@/composables/useNewTicket.js';
 
@@ -72,6 +73,7 @@ const rows = [
                         :style="{ '--dot': columnDot(column) }"
                         aria-hidden="true"
                       ></span>
+                      <PriorityMark v-else-if="s.field === 'priority'" :level="form.priority" />
                       <span class="dk-select-text">{{ chosen(s.field) }}</span>
                     </Button>
                   </template>

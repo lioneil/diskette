@@ -407,3 +407,22 @@ func TestSplitDocNameKeepsLegacyCodes(t *testing.T) {
 		t.Error("README.md split")
 	}
 }
+
+func TestCanonicalPriorityReadsAnOldNameAsTheNewOne(t *testing.T) {
+	for value, want := range map[string]string{"Highest": "Critical", "Lowest": "Trivial", "High": "High", "Critical": "Critical", "": ""} {
+		if got := CanonicalPriority(value); got != want {
+			t.Errorf("%q: got %q, want %q", value, got, want)
+		}
+	}
+	d, err := Parse([]byte("---\ntitle: A\npriority: Highest\n---\n"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	ticket := &Ticket{Code: "ABC-0001", Path: "/p/docs/dev/todo/ABC-0001/ABC-0001-ticket-a.md", Doc: d}
+	if got := ticket.API("/p").Priority; got != "Critical" {
+		t.Errorf("the API shape says %q, want Critical", got)
+	}
+	if got := d.Get("priority"); got != "Highest" {
+		t.Errorf("the file's own value changed to %q", got)
+	}
+}

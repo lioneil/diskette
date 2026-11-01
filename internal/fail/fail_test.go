@@ -18,7 +18,7 @@ func TestExitCodes(t *testing.T) {
 }
 
 func TestSuggestNearest(t *testing.T) {
-	options := []string{"Highest", "High", "Medium", "Low", "Lowest"}
+	options := []string{"Critical", "High", "Medium", "Low", "Trivial"}
 	if got := Suggest("Hihg", options); got != "did you mean High?" {
 		t.Errorf("got %q", got)
 	}

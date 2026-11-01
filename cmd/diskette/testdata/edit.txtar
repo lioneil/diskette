@@ -2,11 +2,17 @@ diskette init --key ABC
 diskette new 'Cache the config'
 
 # edit sets only the given fields
-diskette edit ABC-0001 --title 'Cache the resolved config' --priority Highest --label perf --label cache
+diskette edit ABC-0001 --title 'Cache the resolved config' --priority Critical --label perf --label cache
 grep '^title: Cache the resolved config$' docs/dev/backlog/ABC-0001/ABC-0001-ticket-cache-the-config.md
-grep '^priority: Highest$' docs/dev/backlog/ABC-0001/ABC-0001-ticket-cache-the-config.md
+grep '^priority: Critical$' docs/dev/backlog/ABC-0001/ABC-0001-ticket-cache-the-config.md
 grep '^labels: \[perf, cache\]$' docs/dev/backlog/ABC-0001/ABC-0001-ticket-cache-the-config.md
 grep '^type: feature$' docs/dev/backlog/ABC-0001/ABC-0001-ticket-cache-the-config.md
+
+# an old priority name is refused with the new one
+! diskette edit ABC-0001 --priority Highest
+stderr 'priority "Highest" is not valid'
+stderr 'use Critical'
+grep '^priority: Critical$' docs/dev/backlog/ABC-0001/ABC-0001-ticket-cache-the-config.md
 
 # --body - replaces the body from stdin
 stdin body.txt

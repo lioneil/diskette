@@ -41,7 +41,7 @@ func (t *Ticket) API(projectDir string) api.Ticket {
 		Column:   t.Column,
 		Title:    d.Get("title"),
 		Type:     d.Get("type"),
-		Priority: d.Get("priority"),
+		Priority: CanonicalPriority(d.Get("priority")),
 		Assignee: d.Get("assignee"),
 		Reporter: d.Get("reporter"),
 		Labels:   d.GetList("labels"),

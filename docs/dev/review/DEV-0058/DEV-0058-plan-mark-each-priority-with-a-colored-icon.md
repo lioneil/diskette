@@ -86,7 +86,7 @@ Every Go interface speaks Critical and Trivial, files with the old names read as
 - Produces: `store.RenamedPriorities map[string]string` (`"Highest"` to `"Critical"`, `"Lowest"` to `"Trivial"`) and `store.CanonicalPriority(value string) string`.
 - Consumes: `fail.New(kind fail.Kind, message, hint string) error`, `fail.Validation`, `fail.Suggest(value string, options []string) string`.
 
-- [ ] **Step 1: Write the failing tests.**
+- [x] **Step 1: Write the failing tests.**
 
 Append to `internal/store/store_test.go`:
 
@@ -193,9 +193,9 @@ stderr 'use Critical'
 grep '^priority: Critical$' docs/dev/backlog/ABC-0001/ABC-0001-ticket-cache-the-config.md
 ```
 
-- [ ] **Step 2: Run them, watch them fail.** `cd /storage/development/lioneil/diskette && go test ./internal/store ./internal/domain ./internal/index 2>&1 | head -20` → build FAIL ("undefined: CanonicalPriority"); `go test ./internal/cli ./internal/httpserver ./cmd/diskette 2>&1 | head -20` → FAIL (`priority "Critical" is not valid` for the edit script, hint mismatch in the two JSON cases).
+- [x] **Step 2: Run them, watch them fail.** `cd /storage/development/lioneil/diskette && go test ./internal/store ./internal/domain ./internal/index 2>&1 | head -20` → build FAIL ("undefined: CanonicalPriority"); `go test ./internal/cli ./internal/httpserver ./cmd/diskette 2>&1 | head -20` → FAIL (`priority "Critical" is not valid` for the edit script, hint mismatch in the two JSON cases).
 
-- [ ] **Step 3: Minimal implementation.**
+- [x] **Step 3: Minimal implementation.**
 
 Create `internal/store/priority.go`:
 
@@ -256,11 +256,11 @@ func checkPriority(value string) error {
 
 `internal/cli/new.go:41`: help `"Critical, High, Medium, Low or Trivial (default Medium)"`. `internal/cli/edit.go:90`: `"Critical, High, Medium, Low or Trivial"`. `internal/mcpserver/tools.go:60`: `jsonschema:"Critical, High, Medium, Low or Trivial; Medium when left out"`; `:76`: `jsonschema:"Critical, High, Medium, Low or Trivial"`.
 
-- [ ] **Step 4: Run them, watch them pass.** `cd /storage/development/lioneil/diskette && go test ./... 2>&1 | tail -20` → every package `ok`, none FAIL. `gofmt -l internal cmd` prints nothing. `go vet ./...` exits 0.
+- [x] **Step 4: Run them, watch them pass.** `cd /storage/development/lioneil/diskette && go test ./... 2>&1 | tail -20` → every package `ok`, none FAIL. `gofmt -l internal cmd` prints nothing. `go vet ./...` exits 0.
 
-- [ ] **Step 5: Check the help text.** `go build -o /tmp/diskette ./cmd/diskette && /tmp/diskette new --help | grep priority` → `--priority string   Critical, High, Medium, Low or Trivial (default Medium)`; `/tmp/diskette edit --help | grep priority` → the same without the default; `grep -rn "Highest\|Lowest" internal cmd --include=*.go` lists only `internal/store/priority.go`, test files and the unrelated `highest(` sequence helper in `internal/health`.
+- [x] **Step 5: Check the help text.** `go build -o /tmp/diskette ./cmd/diskette && /tmp/diskette new --help | grep priority` → `--priority string   Critical, High, Medium, Low or Trivial (default Medium)`; `/tmp/diskette edit --help | grep priority` → the same without the default; `grep -rn "Highest\|Lowest" internal cmd --include=*.go` lists only `internal/store/priority.go`, test files and the unrelated `highest(` sequence helper in `internal/health`.
 
-- [ ] **Step 6: Commit.** `cd /storage/development/lioneil/diskette && git add internal cmd && git commit -m "feat: rename the Highest and Lowest priorities to Critical and Trivial"`.
+- [x] **Step 6: Commit.** `cd /storage/development/lioneil/diskette && git add internal cmd && git commit -m "feat: rename the Highest and Lowest priorities to Critical and Trivial"`.
 
 ### Task 2: Report and repair the old names in check and doctor
 
@@ -272,7 +272,7 @@ func checkPriority(value string) error {
 - Consumes: `store.RenamedPriorities`; `store.Read(path string) (*store.Doc, error)`, `(*Doc).Get(key) string`, `(*Doc).Set(key, value string)`, `(*Doc).Bytes() ([]byte, error)`, `store.Write(path string, data []byte, expectedHash string) (string, error)`; the scanner's `add(kind, code, message string, paths ...string) *finding`.
 - Produces: the `priority` kind in `health.Kinds` (last), reported by `Scan` as `{Kind: "priority", Code: <ticket code>, Paths: [<file>], Message: "Highest is now Critical"}`, and repaired by `Fix` with the message `Highest rewritten to Critical`.
 
-- [ ] **Step 1: Write the failing tests.**
+- [x] **Step 1: Write the failing tests.**
 
 In `internal/health/health_test.go`, in `TestScanFindsEachKind` change the ABC-0002 split ticket's file (the `write` of `docs/dev/backlog/ABC-0002/ABC-0002-ticket-split.md`, line 49) to `"---\ntitle: Split\nparent: ABC-0009\npriority: Highest\n---\n\n[gone](../ABC-0009/ABC-0009-ticket-gone.md)\n"`, and append to the `want` list after the `reference` row:
 
@@ -355,9 +355,9 @@ A ticket written before the rename.
 5
 ```
 
-- [ ] **Step 2: Run them, watch them fail.** `cd /storage/development/lioneil/diskette && go test ./internal/health ./cmd/diskette 2>&1 | head -30` → FAIL (`kinds [...]` has no `priority`; the txtar `stdout '^priority  ABC-0005 ...'` does not match).
+- [x] **Step 2: Run them, watch them fail.** `cd /storage/development/lioneil/diskette && go test ./internal/health ./cmd/diskette 2>&1 | head -30` → FAIL (`kinds [...]` has no `priority`; the txtar `stdout '^priority  ABC-0005 ...'` does not match).
 
-- [ ] **Step 3: Minimal implementation.**
+- [x] **Step 3: Minimal implementation.**
 
 `internal/health/health.go`: add `"priority"` at the end of `Kinds` (line 24):
 
@@ -431,15 +431,15 @@ func renamePriority(path string) (string, error) {
 }
 ```
 
-- [ ] **Step 4: Run them, watch them pass.** `cd /storage/development/lioneil/diskette && go test ./... 2>&1 | tail -20` → every package `ok`. `gofmt -l internal cmd` prints nothing; `go vet ./...` exits 0.
+- [x] **Step 4: Run them, watch them pass.** `cd /storage/development/lioneil/diskette && go test ./... 2>&1 | tail -20` → every package `ok`. `gofmt -l internal cmd` prints nothing; `go vet ./...` exits 0.
 
-- [ ] **Step 5: Commit.** `cd /storage/development/lioneil/diskette && git add internal cmd && git commit -m "feat: report and repair the old priority names in check and doctor"`.
+- [x] **Step 5: Commit.** `cd /storage/development/lioneil/diskette && git add internal cmd && git commit -m "feat: report and repair the old priority names in check and doctor"`.
 
 ### Testing
 
-- [ ] **Unit** · `internal/store/store_test.go`: the old names read as the new, the file's own value is unchanged. `internal/domain/domain_test.go`: create and update refuse Highest and Lowest with `use Critical` and `use Trivial`; a hand-written file reads as Critical or Trivial through the index; `Rank` runs 1 to 5 and maps the old names. `internal/index/query_test.go`: an old name in `priority=` selects the new one. `internal/health/health_test.go`: the scan reports the `priority` kind, the fix rewrites it and keeps the comment and the `updated` stamp.
-- [ ] **Feature** · `cmd/diskette/testdata/edit.txtar` and `doctor.txtar` (run by `go test ./cmd/diskette`): the refusal, `check`, `show`, `list priority=Critical`, `doctor --fix`; `internal/cli/errors_test.go` and `internal/httpserver/writes_test.go` for the CLI and `/api/v1` refusals. `cd /storage/development/lioneil/diskette && go test ./... 2>&1 | tail -20` → all `ok`.
-- [ ] **Verification** · Spec VP-1 (Go part) and VP-2: tick only after their Verified when holds (use the `verification` skill).
+- [x] **Unit** · `internal/store/store_test.go`: the old names read as the new, the file's own value is unchanged. `internal/domain/domain_test.go`: create and update refuse Highest and Lowest with `use Critical` and `use Trivial`; a hand-written file reads as Critical or Trivial through the index; `Rank` runs 1 to 5 and maps the old names. `internal/index/query_test.go`: an old name in `priority=` selects the new one. `internal/health/health_test.go`: the scan reports the `priority` kind, the fix rewrites it and keeps the comment and the `updated` stamp.
+- [x] **Feature** · `cmd/diskette/testdata/edit.txtar` and `doctor.txtar` (run by `go test ./cmd/diskette`): the refusal, `check`, `show`, `list priority=Critical`, `doctor --fix`; `internal/cli/errors_test.go` and `internal/httpserver/writes_test.go` for the CLI and `/api/v1` refusals. `cd /storage/development/lioneil/diskette && go test ./... 2>&1 | tail -20` → all `ok`.
+- [x] **Verification** · Spec VP-1 (Go part) and VP-2: tick only after their Verified when holds (use the `verification` skill).
 
 ##### Manual *(covers VP-1 Go part, VP-2)*
 
@@ -466,7 +466,7 @@ The board offers, filters and sorts by Critical and Trivial, and the light theme
 **Interfaces:**
 - Produces: `useFieldMenus().priorityItems(current)` listing `Critical, High, Medium, Low, Trivial`; `useBoardView().PRIORITY_RANK` as `{ Critical: 0, High: 1, Medium: 2, Low: 3, Trivial: 4 }`.
 
-- [ ] **Step 1: Write the failing tests.** In `web/tests/useFieldMenus.test.js:14` change the expectation to `['Critical', 'High', 'Medium', 'Low', 'Trivial']`. Create `web/tests/useBoardViewPriority.test.js`:
+- [x] **Step 1: Write the failing tests.** In `web/tests/useFieldMenus.test.js:14` change the expectation to `['Critical', 'High', 'Medium', 'Low', 'Trivial']`. Create `web/tests/useBoardViewPriority.test.js`:
 
 ```js
 // @vitest-environment happy-dom
@@ -490,13 +490,13 @@ describe('the priority ranks', () => {
 });
 ```
 
-- [ ] **Step 2: Run them, watch them fail.** `cd /storage/development/lioneil/diskette/web && npx vitest run tests/useFieldMenus.test.js tests/useBoardViewPriority.test.js` → 2 FAIL (`Highest` where `Critical` is expected).
+- [x] **Step 2: Run them, watch them fail.** `cd /storage/development/lioneil/diskette/web && npx vitest run tests/useFieldMenus.test.js tests/useBoardViewPriority.test.js` → 2 FAIL (`Highest` where `Critical` is expected).
 
-- [ ] **Step 3: Minimal implementation.** `useFieldMenus.js:5`: `const PRIORITIES = ['Critical', 'High', 'Medium', 'Low', 'Trivial'];`. `useBoardView.js:8`: `const PRIORITY_RANK = { Critical: 0, High: 1, Medium: 2, Low: 3, Trivial: 4 };`.
+- [x] **Step 3: Minimal implementation.** `useFieldMenus.js:5`: `const PRIORITIES = ['Critical', 'High', 'Medium', 'Low', 'Trivial'];`. `useBoardView.js:8`: `const PRIORITY_RANK = { Critical: 0, High: 1, Medium: 2, Low: 3, Trivial: 4 };`.
 
-- [ ] **Step 4: Run them, watch them pass.** `cd /storage/development/lioneil/diskette/web && npx vitest run tests/useFieldMenus.test.js tests/useBoardViewPriority.test.js` → 2 files passed. `npm run lint && npm test` exits 0.
+- [x] **Step 4: Run them, watch them pass.** `cd /storage/development/lioneil/diskette/web && npx vitest run tests/useFieldMenus.test.js tests/useBoardViewPriority.test.js` → 2 files passed. `npm run lint && npm test` exits 0.
 
-- [ ] **Step 5: Commit.** `cd /storage/development/lioneil/diskette && git add web && git commit -m "feat(web): offer Critical and Trivial in the priority menus, filter and sort"`.
+- [x] **Step 5: Commit.** `cd /storage/development/lioneil/diskette && git add web && git commit -m "feat(web): offer Critical and Trivial in the priority menus, filter and sort"`.
 
 ### Task 4: Darker light tokens and the contrast test
 
@@ -508,7 +508,7 @@ describe('the priority ranks', () => {
 - Consumes: the declarations of the light block (`:root {`), `:root[data-theme="dark"]` and `:root:not([data-theme="light"])` in `imago-tokens.css`.
 - Produces: a test that fails when a priority token drops below 3:1 as an icon or 4.5:1 as label text on `--surface`, `--bg`, `--surface-2` or `--hover` in any theme.
 
-- [ ] **Step 1: Write the failing test.** Create `web/tests/priorityContrast.test.js`:
+- [x] **Step 1: Write the failing test.** Create `web/tests/priorityContrast.test.js`:
 
 ```js
 import { readFileSync } from 'node:fs';
@@ -567,9 +567,9 @@ describe('the priority colors', () => {
 });
 ```
 
-- [ ] **Step 2: Run it, watch it fail.** `cd /storage/development/lioneil/diskette/web && npx vitest run tests/priorityContrast.test.js` → FAIL for the light theme on `hover`: `error`, `success`, `info` and `secondary` read below 4.5 (for example `error (--error) reads on hover in the light theme`, `expected 4.4… to be greater than or equal to 4.5`), while `warning` and every dark case pass.
+- [x] **Step 2: Run it, watch it fail.** `cd /storage/development/lioneil/diskette/web && npx vitest run tests/priorityContrast.test.js` → FAIL for the light theme on `hover`: `error`, `success`, `info` and `secondary` read below 4.5 (for example `error (--error) reads on hover in the light theme`, `expected 4.4… to be greater than or equal to 4.5`), while `warning` and every dark case pass.
 
-- [ ] **Step 3: Minimal implementation.** In `web/src/styles/imago-tokens.css` change only the hex values of the four tokens, keeping each line's spacing:
+- [x] **Step 3: Minimal implementation.** In `web/src/styles/imago-tokens.css` change only the hex values of the four tokens, keeping each line's spacing:
 
 ```css
   --secondary: #5d6974; --secondary-soft: #eceff2;
@@ -581,15 +581,15 @@ describe('the priority colors', () => {
 
 and add under line 1 (`/* Copied verbatim from Gesso v13. */`) the line `/* The light --error, --success, --info and --secondary are darker than Gesso's so label text passes 4.5:1 on --hover; tests/priorityContrast.test.js guards them. */`.
 
-- [ ] **Step 4: Run it, watch it pass.** `cd /storage/development/lioneil/diskette/web && npx vitest run tests/priorityContrast.test.js` → 61 tests passed (60 combinations and the shape check). `npm run lint && npm test && npm run build` exits 0.
+- [x] **Step 4: Run it, watch it pass.** `cd /storage/development/lioneil/diskette/web && npx vitest run tests/priorityContrast.test.js` → 61 tests passed (60 combinations and the shape check). `npm run lint && npm test && npm run build` exits 0.
 
-- [ ] **Step 5: Commit.** `cd /storage/development/lioneil/diskette && git add web && git commit -m "fix(web): darken the light contextual colors that miss contrast on hovered rows"`.
+- [x] **Step 5: Commit.** `cd /storage/development/lioneil/diskette && git add web && git commit -m "fix(web): darken the light contextual colors that miss contrast on hovered rows"`.
 
 ### Testing
 
-- [ ] **Unit** · `web/tests/useFieldMenus.test.js` (the five names in order), `web/tests/useBoardViewPriority.test.js` (ranks), `web/tests/priorityContrast.test.js` (all five tokens on all four surfaces in the light theme and both dark blocks). `cd /storage/development/lioneil/diskette/web && npm test` → all files pass.
-- [ ] **Feature** · `cd /storage/development/lioneil/diskette/web && npm run lint && npm run build` exit 0.
-- [ ] **Verification** · Spec VP-4 and the names part of VP-1: tick only after their Verified when holds, including the check that `--error` set back to #cd3131 fails the contrast test (use the `verification` skill).
+- [x] **Unit** · `web/tests/useFieldMenus.test.js` (the five names in order), `web/tests/useBoardViewPriority.test.js` (ranks), `web/tests/priorityContrast.test.js` (all five tokens on all four surfaces in the light theme and both dark blocks). `cd /storage/development/lioneil/diskette/web && npm test` → all files pass.
+- [x] **Feature** · `cd /storage/development/lioneil/diskette/web && npm run lint && npm run build` exit 0.
+- [x] **Verification** · Spec VP-4 and the names part of VP-1: tick only after their Verified when holds, including the check that `--error` set back to #cd3131 fails the contrast test (use the `verification` skill).
 
 ##### Manual *(covers VP-4)*
 
@@ -612,7 +612,7 @@ Each priority is drawn as its own icon in its own token color on the card, the d
 - Produces: `usePriorityMark(level: MaybeRefOrGetter<string>) -> { icon: ComputedRef<Component|null>, tone: ComputedRef<string> }`, where `level` is a priority in any letter case and `tone` is `critical`, `high`, `medium`, `low`, `trivial` or `''`. `PriorityMark.vue` props: `level: string` (default `''`) and `label: string` (default `''`).
 - Consumes: the existing `IconChevronDown.vue`.
 
-- [ ] **Step 1: Write the failing test.** Create `web/tests/usePriorityMark.test.js`:
+- [x] **Step 1: Write the failing test.** Create `web/tests/usePriorityMark.test.js`:
 
 ```js
 import { ref } from 'vue';
@@ -658,9 +658,9 @@ describe('usePriorityMark', () => {
 });
 ```
 
-- [ ] **Step 2: Run it, watch it fail.** `cd /storage/development/lioneil/diskette/web && npx vitest run tests/usePriorityMark.test.js` → FAIL (cannot resolve `@/composables/usePriorityMark.js`).
+- [x] **Step 2: Run it, watch it fail.** `cd /storage/development/lioneil/diskette/web && npx vitest run tests/usePriorityMark.test.js` → FAIL (cannot resolve `@/composables/usePriorityMark.js`).
 
-- [ ] **Step 3: Minimal implementation.** Create the icons, each in the form of `IconChevronDown.vue`.
+- [x] **Step 3: Minimal implementation.** Create the icons, each in the form of `IconChevronDown.vue`.
 
 `web/src/components/icons/IconCriticalAlert.vue`:
 
@@ -780,9 +780,9 @@ const { icon, tone } = usePriorityMark(() => props.level);
 </style>
 ```
 
-- [ ] **Step 4: Run it, watch it pass.** `cd /storage/development/lioneil/diskette/web && npx vitest run tests/usePriorityMark.test.js` → 3 passed. `npm run lint && npm test && npm run build` exits 0 (the `local/icon-shape` rule accepts the four new icons).
+- [x] **Step 4: Run it, watch it pass.** `cd /storage/development/lioneil/diskette/web && npx vitest run tests/usePriorityMark.test.js` → 3 passed. `npm run lint && npm test && npm run build` exits 0 (the `local/icon-shape` rule accepts the four new icons).
 
-- [ ] **Step 5: Commit.** `cd /storage/development/lioneil/diskette && git add web && git commit -m "feat(web): add the priority icons and draw them from one mark"`.
+- [x] **Step 5: Commit.** `cd /storage/development/lioneil/diskette && git add web && git commit -m "feat(web): add the priority icons and draw them from one mark"`.
 
 ### Task 6: Draw the mark on the card, drawer, menus, New ticket modal and filter
 
@@ -794,7 +794,7 @@ const { icon, tone } = usePriorityMark(() => props.level);
 - Consumes: `PriorityMark` props `level` and `label`, and `--priority-size`; menu items `{ key, label, prio?, checked }` (DropMenu draws `PriorityMark` for an item with `prio`, `DropMenu.vue:63`).
 - Produces: `useFilterMenu(options, selection).items[i].prio` copied from the option's `prio`; the Priority filter options carry `prio` (the lowercase level).
 
-- [ ] **Step 1: Write the failing test.** Create `web/tests/useFilterMenu.test.js`:
+- [x] **Step 1: Write the failing test.** Create `web/tests/useFilterMenu.test.js`:
 
 ```js
 import { ref } from 'vue';
@@ -814,9 +814,9 @@ describe('useFilterMenu', () => {
 });
 ```
 
-- [ ] **Step 2: Run it, watch it fail.** `cd /storage/development/lioneil/diskette/web && npx vitest run tests/useFilterMenu.test.js` → FAIL (`expected undefined to be 'critical'`... the item has no `prio`).
+- [x] **Step 2: Run it, watch it fail.** `cd /storage/development/lioneil/diskette/web && npx vitest run tests/useFilterMenu.test.js` → FAIL (`expected undefined to be 'critical'`... the item has no `prio`).
 
-- [ ] **Step 3: Minimal implementation.**
+- [x] **Step 3: Minimal implementation.**
 
 `useFilterMenu.js`: update the header comment to `{ value, label, prio?, handle?, nobody? }` and add `prio: o.prio,` after `nobody: o.nobody,` in the item. `useBoardFilters.js` (the `priority` menu, lines 30-34): `.map((v) => ({ value: v, label: v, prio: v.toLowerCase() }))`.
 
@@ -866,15 +866,15 @@ and in the style block replace the `.prio.dk-nosq::before { display: none; }` ru
                       <PriorityMark v-else-if="s.field === 'priority'" :level="form.priority" />
 ```
 
-- [ ] **Step 4: Run it, watch it pass.** `cd /storage/development/lioneil/diskette/web && npx vitest run tests/useFilterMenu.test.js` → 1 passed. `npm run format` (when Prettier reports a file), then `npm run lint && npm test && npm run build` exits 0. `grep -rn "prio\.\(highest\|lowest\)\|dk-nosq" src` prints nothing.
+- [x] **Step 4: Run it, watch it pass.** `cd /storage/development/lioneil/diskette/web && npx vitest run tests/useFilterMenu.test.js` → 1 passed. `npm run format` (when Prettier reports a file), then `npm run lint && npm test && npm run build` exits 0. `grep -rn "prio\.\(highest\|lowest\)\|dk-nosq" src` prints nothing.
 
-- [ ] **Step 5: Commit.** `cd /storage/development/lioneil/diskette && git add web && git commit -m "feat(web): mark each priority with a colored icon"`.
+- [x] **Step 5: Commit.** `cd /storage/development/lioneil/diskette && git add web && git commit -m "feat(web): mark each priority with a colored icon"`.
 
 ### Testing
 
-- [ ] **Unit** · `web/tests/usePriorityMark.test.js` (level to icon and tone), `web/tests/useFilterMenu.test.js` (the filter rows carry the mark). `cd /storage/development/lioneil/diskette/web && npm test` → all files pass.
-- [ ] **Feature** · `cd /storage/development/lioneil/diskette/web && npm run lint && npm run build` exit 0.
-- [ ] **Verification** · Spec VP-1 (board part) and VP-3: tick only after their Verified when holds (use the `verification` skill).
+- [x] **Unit** · `web/tests/usePriorityMark.test.js` (level to icon and tone), `web/tests/useFilterMenu.test.js` (the filter rows carry the mark). `cd /storage/development/lioneil/diskette/web && npm test` → all files pass.
+- [x] **Feature** · `cd /storage/development/lioneil/diskette/web && npm run lint && npm run build` exit 0.
+- [x] **Verification** · Spec VP-1 (board part) and VP-3: tick only after their Verified when holds (use the `verification` skill).
 
 ##### Manual *(covers VP-1 board part, VP-3)*
 
@@ -883,11 +883,11 @@ and in the style block replace the `.prio.dk-nosq::before { display: none; }` ru
 3. Start the server in the background: `cd $SCRATCH/marks && $SCRATCH/diskette serve --port 7758 > $SCRATCH/serve.log 2>&1 & echo $! > $SCRATCH/serve.pid`.
 4. Write a script in `$SCRATCH/pw/` that launches Chrome headless, opens http://localhost:7758/board at 1440 × 900, and records `pageerror` events and console errors.
 5. On the Backlog lane read each card's priority: expect a diamond with an exclamation mark and the label "Critical" for ABC-0001, an up chevron and "High" for ABC-0002, an equals sign and "Medium" for ABC-0003, a down chevron and "Low" for ABC-0004, a small circle and "Trivial" for ABC-0005, and no icon and no label for ABC-0006. Read `getComputedStyle` of each icon's `color` and expect it to equal the computed value of `--error`, `--warning`, `--success`, `--info` and `--secondary` in turn, and each card label's color to match its icon; each icon 14 px wide. Expect no element with class `prio` in any card.
-6. Open http://localhost:7758/board/ABC-0001. In the priority field expect the diamond icon (16 px, `--error`) and the value "Critical" in the text color. Click the field: the menu lists Critical, High, Medium, Low, Trivial, each with its icon (15 px) in its token color and its label in the text color. Pick "Trivial": the field shows the small circle in `--secondary` and "Trivial", `grep priority docs/dev/backlog/ABC-0001/ABC-0001-ticket-a-critical-ticket.md` in `$SCRATCH/marks` reads `priority: Trivial`, and the card's mark follows. Pick "Critical" again.
-7. Press Escape, open the New ticket modal (the `c` key on a card, or the lane's plus button). The Priority field shows the Medium icon (equals sign, `--success`) and "Medium"; open it and expect the five rows with icons; pick "High" and expect the up chevron in the field.
+6. Open http://localhost:7758/board/ABC-0001. In the priority field expect the diamond icon (16 px, `--error`) and the value "Critical" in the text color. Click the field: the menu lists Critical, High, Medium, Low, Trivial, each unchosen row with its icon (15 px; the chosen row shows the tick in the icon's place) in its token color and its label in the text color. Pick "Trivial": the field shows the small circle in `--secondary` and "Trivial", `grep priority docs/dev/backlog/ABC-0001/ABC-0001-ticket-a-critical-ticket.md` in `$SCRATCH/marks` reads `priority: Trivial`, and the card's mark follows. Pick "Critical" again.
+7. Press Escape, open the New ticket modal (the `c` key on a card, or the lane's plus button). The Priority field shows the Medium icon (equals sign, `--success`) and "Medium"; open it and expect the five rows, each unchosen row with its icon; pick "High" and expect the up chevron in the field.
 8. Close the modal, open the Priority filter in the toolbar: five rows with their icons, Critical first. Tick "Critical": only ABC-0001 stays on the board.
 9. Open ABC-0006: the priority field shows no icon and "None".
-10. Repeat steps 5 and 6 with the init script `localStorage.setItem('diskette.theme', 'dark')` and save screenshots to `$SCRATCH/pw/marks-dark.png` and `$SCRATCH/pw/marks-light.png`; the icons and labels read clearly on the card and in the open menu in both themes.
+10. Repeat steps 5 and 6 once with the init script `localStorage.setItem('diskette.theme', 'light')` and once with `localStorage.setItem('diskette.theme', 'dark')`, and save screenshots to `$SCRATCH/pw/marks-dark.png` and `$SCRATCH/pw/marks-light.png`; the icons and labels read clearly on the card and in the open menu in both themes.
 11. At 390 × 844 repeat step 5: `document.documentElement.scrollWidth` equals `clientWidth` (no sideways scroll), and each card's icon is still 14 px.
 12. Expect no page errors and no console errors.
 13. Cleanup: `kill $(cat $SCRATCH/serve.pid)` and `rm -rf $SCRATCH/marks`.
@@ -896,7 +896,7 @@ and in the style block replace the `.prio.dk-nosq::before { display: none; }` ru
 
 ## User Testing Guide
 
-*Rehearsed: pending, to be driven end to end by a subagent after the build and recorded here with the date and the number of steps corrected.*
+*Rehearsed 2026-11-02: driven end to end twice, 8 steps corrected.*
 *Needs you: nothing.*
 
 ### Setup
@@ -909,11 +909,11 @@ and in the style block replace the `.prio.dk-nosq::before { display: none; }` ru
 ### Walkthrough *(covers VP-1, VP-2, VP-3, VP-4)*
 
 1. Open http://localhost:7758/board at your usual window size. On the Backlog lane each card shows its priority as an icon with its label in one color: a diamond with an exclamation mark for Critical (red), an up chevron for High (amber), an equals sign for Medium (green), a down chevron for Low (blue) and a small circle for Trivial (gray). The ticket "Written before the rename" shows as Critical, like the first card.
-2. Open the card "A High ticket". In the drawer the priority field shows the up chevron and "High". Click it: the menu lists Critical, High, Medium, Low and Trivial, each with its icon in its color. Choose "Low": the field and the card change to the down chevron in blue.
-3. Press Escape to close the drawer, then use the toolbar's Priority filter: the five names with their icons, Critical first. Tick "Critical": both the first card and "Written before the rename" stay. Clear the filter.
-4. Open the New ticket modal (hover a card and press `c`): the Priority field shows the Medium icon and "Medium"; the menu shows the five levels with icons.
-5. Switch your system or the board's Settings theme to dark and back: every icon stays readable on the card, the drawer and the open menu, and the card's label reads clearly on a hovered card.
-6. In a second terminal: `cd /tmp/priority-marks && /storage/development/lioneil/diskette/diskette check`. It prints `priority  ABC-0006  Highest is now Critical` and exits 1. Run `/storage/development/lioneil/diskette/diskette edit ABC-0006 --priority Highest`: it prints `error: priority "Highest" is not valid` and `hint: use Critical`.
+2. Open the card "A High ticket". In the drawer the priority field shows the up chevron and "High". Click the High chip in the drawer: the menu lists Critical, High, Medium, Low and Trivial, each with its icon in its color, except the current value, which shows a check mark in place of its icon. Choose "Low": the field and the card change to the down chevron in blue.
+3. Press Escape to close the drawer, then open the toolbar's Priority filter: it lists the priorities the tickets use, each with its icon, Critical first. High is missing, since step 2 made its only ticket Low. Tick "Critical": the header reads "2 of 6 tickets", and the first card and "Written before the rename" stay. Press the toolbar's "Clear" button, right of the Sprint filter.
+4. Open the New ticket modal (hover a card and press `c`): the Priority field shows the Medium icon and "Medium"; the menu shows the five levels with icons, except Medium, the current value, which shows a check mark in place of its icon.
+5. Open Settings (the gear at the top right) and set Theme to Dark, then back to Light: every icon and label stays readable on the cards, the drawer and the open menu.
+6. In a second terminal: `cd /tmp/priority-marks && /storage/development/lioneil/diskette/diskette check`. It prints `priority  ABC-0006  Highest is now Critical` and exits 1. Run `/storage/development/lioneil/diskette/diskette edit ABC-0006 --priority Highest`: it prints `error: priority "Highest" is not valid` and `hint: use Critical`, and exits 2.
 7. Run `/storage/development/lioneil/diskette/diskette doctor --fix`: `fixed priority  ABC-0006  Highest rewritten to Critical`, then `no problems`. `grep priority docs/dev/backlog/ABC-0006/ABC-0006-ticket-written-before-the-rename.md` reads `priority: Critical`.
 8. Narrow the window to 390 px (DevTools device mode): the icons keep their place on the cards, the drawer and the menus, with no sideways scroll.
 

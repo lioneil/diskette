@@ -5,7 +5,7 @@ import { useMeta } from './useMeta.js';
 
 // Filter, sort and grouping for the board. Never mutates its inputs.
 
-const PRIORITY_RANK = { Highest: 0, High: 1, Medium: 2, Low: 3, Lowest: 4 };
+const PRIORITY_RANK = { Critical: 0, High: 1, Medium: 2, Low: 3, Trivial: 4 };
 const SORT_FIELDS = ['manual', 'priority', 'code', 'updated'];
 const DEFAULT_FILTERS = { type: [], priority: [], assignee: [], label: [], sprint: [] };
 const DEFAULT_SORT = { field: 'manual' };
@@ -84,6 +84,9 @@ function groupByColumn(tickets, columns) {
 
 const STORAGE_KEY = PREFERENCES.boardView;
 
+// Priority names a saved view may still hold, mapped to the names the board uses now.
+const RENAMED_PRIORITIES = { Highest: 'Critical', Lowest: 'Trivial' };
+
 const text = ref('');
 const filters = reactive(structuredClone(DEFAULT_FILTERS));
 const sort = reactive({ ...DEFAULT_SORT });
@@ -95,7 +98,8 @@ function restore() {
     if (!saved || typeof saved !== 'object') return;
     for (const key of Object.keys(DEFAULT_FILTERS)) {
       const list = saved.filters?.[key];
-      if (Array.isArray(list) && list.every((v) => typeof v === 'string')) filters[key] = list;
+      if (!Array.isArray(list) || !list.every((v) => typeof v === 'string')) continue;
+      filters[key] = key === 'priority' ? list.map((v) => RENAMED_PRIORITIES[v] ?? v) : list;
     }
     if (SORT_FIELDS.includes(saved.sort?.field)) sort.field = saved.sort.field;
   } catch {
