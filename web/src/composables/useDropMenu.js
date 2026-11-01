@@ -15,7 +15,7 @@ export function useDropMenu(props, onPick, panel, onStep) {
   const pos = ref({ top: 0, left: 0, maxHeight: 0 });
   // Whether any row has a glyph for the leading slot. A menu with none drops the slot, so its labels start at the edge.
   const hasGlyph = computed(() =>
-    props.items.some((it) => it.handle || it.nobody || it.type || it.prio || it.dot || it.icon),
+    props.items.some((it) => it.handle || it.nobody || it.glyph || it.type || it.prio || it.dot || it.icon),
   );
   let anchor = null;
   let opener = null;

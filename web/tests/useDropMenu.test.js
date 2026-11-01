@@ -26,6 +26,7 @@ describe('hasGlyph', () => {
   it.each([
     ['handle', { handle: 'lioneil' }],
     ['nobody', { nobody: true }],
+    ['glyph', { glyph: 'tag' }],
     ['type', { type: 'bug' }],
     ['prio', { prio: 'high' }],
     ['dot', { dot: '#fff' }],
