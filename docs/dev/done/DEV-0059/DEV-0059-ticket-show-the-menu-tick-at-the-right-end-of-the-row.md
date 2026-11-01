@@ -6,8 +6,9 @@ reporter: lioneil
 points: 2
 sprint: SPRINT-0002
 created: 2026-11-01T23:49:06+08:00
-updated: 2026-11-02T01:13:10+08:00
+updated: 2026-11-02T01:40:05+08:00
 links: {relates: [DEV-0058]}
+resolved: 2026-11-02T01:40:05+08:00
 ---
 
 In a dropdown menu, show the tick for the chosen item at the right end of its row, and keep the row's leading glyph (avatar, type glyph, priority mark, status dot or icon) in place. Today the tick replaces that glyph, so the chosen row loses the very mark that identifies it.
