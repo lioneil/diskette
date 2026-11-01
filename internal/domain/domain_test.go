@@ -1473,3 +1473,123 @@ func TestEverySprintAnswerHasTheHashOfItsFile(t *testing.T) {
 		t.Errorf("complete %+v %v", completed, err)
 	}
 }
+
+// wantRefusal fails the test unless err is a validation error with the given message and hint.
+func wantRefusal(t *testing.T, err error, message, hint string) {
+	t.Helper()
+	if err == nil {
+		t.Errorf("no error, want %q", message)
+		return
+	}
+	if f := fail.As(err); f.Kind != fail.Validation || f.Message != message || f.Hint != hint {
+		t.Errorf("got %v (hint %q), want %q (hint %q)", err, f.Hint, message, hint)
+	}
+}
+
+func str(v string) *string { return &v }
+
+func TestEditSprintChangesTheFieldsEachStateAllows(t *testing.T) {
+	s := setup(t)
+	one, err := s.NewSprint(SprintInput{Name: "Checkout polish", Goal: "Ship checkout.", Start: "2026-11-02", End: "2026-11-13"})
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	// A planned sprint changes every field and keeps its file name.
+	got, err := s.EditSprint(one.Code, SprintEdit{Name: str("Checkout and cart"), Goal: str("Ship checkout and cart."), Start: str("2026-11-03"), End: str("2026-11-16"), ExpectedHash: one.Hash})
+	if err != nil || got.Name != "Checkout and cart" || got.Goal != "Ship checkout and cart." || got.Start != "2026-11-03" || got.End != "2026-11-16" || got.Path != one.Path || got.Hash == one.Hash {
+		t.Fatalf("planned edit %+v %v", got, err)
+	}
+	data, err := os.ReadFile(s.abs(got.Path))
+	if err != nil || !strings.Contains(string(data), "\n## Goal\n\nShip checkout and cart.\n\n## Retro\n") || !strings.Contains(string(data), "name: Checkout and cart\n") {
+		t.Errorf("file %q %v", data, err)
+	}
+	cleared, err := s.EditSprint(one.Code, SprintEdit{Start: str(""), End: str(""), Goal: str("")})
+	if err != nil || cleared.Start != "" || cleared.End != "" || cleared.Goal != "" {
+		t.Fatalf("cleared %+v %v", cleared, err)
+	}
+	if _, err := s.EditSprint(one.Code, SprintEdit{Start: str("2026-11-03"), End: str("2026-11-16")}); err != nil {
+		t.Fatal(err)
+	}
+
+	// An active sprint changes name, goal and end, and refuses a new start.
+	if _, err := s.StartSprint(one.Code); err != nil {
+		t.Fatal(err)
+	}
+	_, err = s.EditSprint(one.Code, SprintEdit{Start: str("2026-11-04")})
+	wantRefusal(t, err, "SPRINT-0001 is active", "only its end can change once it has started")
+	got, err = s.EditSprint("current", SprintEdit{Name: str("Checkout"), Start: str("2026-11-03"), End: str("2026-11-20")})
+	if err != nil || got.Name != "Checkout" || got.Start != "2026-11-03" || got.End != "2026-11-20" {
+		t.Fatalf("active edit %+v %v", got, err)
+	}
+	_, err = s.EditSprint(one.Code, SprintEdit{End: str("")})
+	wantRefusal(t, err, "an active sprint needs an end date", "")
+	_, err = s.EditSprint(one.Code, SprintEdit{End: str("2026-11-01")})
+	wantRefusal(t, err, "end 2026-11-01 is before start 2026-11-03", "")
+
+	// A closed sprint changes name and goal and keeps its dates.
+	if _, err := s.CompleteSprint(one.Code); err != nil {
+		t.Fatal(err)
+	}
+	_, err = s.EditSprint(one.Code, SprintEdit{End: str("2026-11-30")})
+	wantRefusal(t, err, "SPRINT-0001 is closed", "a closed sprint keeps its dates")
+	_, err = s.EditSprint(one.Code, SprintEdit{Start: str("2026-11-01")})
+	wantRefusal(t, err, "SPRINT-0001 is closed", "a closed sprint keeps its dates")
+	got, err = s.EditSprint(one.Code, SprintEdit{Goal: str("Shipped."), End: str("2026-11-20")})
+	if err != nil || got.Goal != "Shipped." || got.End != "2026-11-20" || got.State != "closed" {
+		t.Fatalf("closed edit %+v %v", got, err)
+	}
+}
+
+func TestEditSprintRefusesBadInputAndStaleHashes(t *testing.T) {
+	s := setup(t)
+	one, err := s.NewSprint(SprintInput{Name: "One", Start: "2026-11-16"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, c := range []struct {
+		edit    SprintEdit
+		message string
+	}{
+		{SprintEdit{Name: str("  ")}, "a sprint needs a name"},
+		{SprintEdit{Start: str("soon")}, `start "soon" is not a YYYY-MM-DD date`},
+		{SprintEdit{End: str("2026-13-40")}, `end "2026-13-40" is not a YYYY-MM-DD date`},
+		{SprintEdit{End: str("2026-11-01")}, "end 2026-11-01 is before start 2026-11-16"},
+	} {
+		_, err := s.EditSprint(one.Code, c.edit)
+		wantRefusal(t, err, c.message, "")
+	}
+
+	changed, err := s.EditSprint(one.Code, SprintEdit{Goal: str("Ship it.")})
+	if err != nil {
+		t.Fatal(err)
+	}
+	_, err = s.EditSprint(one.Code, SprintEdit{Name: str("Two"), ExpectedHash: one.Hash})
+	if f := fail.As(err); err == nil || f.Kind != fail.Conflict || f.Message != "SPRINT-0001 changed since it was read" || f.Hint != "its current hash is "+changed.Hash {
+		t.Errorf("stale hash: %v", err)
+	}
+	if got, _ := s.Sprint(one.Code); got.Name != "One" {
+		t.Errorf("the refused edit renamed the sprint to %q", got.Name)
+	}
+
+	_, err = s.EditSprint("SPRINT-0010", SprintEdit{Name: str("Two")})
+	if f := fail.As(err); err == nil || f.Kind != fail.NotFound || f.Hint != "did you mean SPRINT-0001?" {
+		t.Errorf("unknown sprint: %v", err)
+	}
+	_, err = s.EditSprint("current", SprintEdit{Name: str("Two")})
+	wantRefusal(t, err, "no active sprint", "run diskette sprint start SPRINT")
+
+	// Fields sent with the values they have change nothing, so the file is not written.
+	path := s.abs(one.Path)
+	old := time.Date(2026, 10, 1, 9, 0, 0, 0, time.UTC)
+	if err := os.Chtimes(path, old, old); err != nil {
+		t.Fatal(err)
+	}
+	same, err := s.EditSprint(one.Code, SprintEdit{Name: str("One"), Goal: str("Ship it."), Start: str("2026-11-16"), ExpectedHash: changed.Hash})
+	if err != nil || same.Hash != changed.Hash {
+		t.Fatalf("no change %+v %v", same, err)
+	}
+	if info, err := os.Stat(path); err != nil || !info.ModTime().Equal(old) {
+		t.Errorf("the file was rewritten: %v %v", info, err)
+	}
+}

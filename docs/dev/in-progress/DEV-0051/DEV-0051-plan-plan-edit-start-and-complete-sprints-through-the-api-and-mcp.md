@@ -189,7 +189,7 @@ func (sp *Sprint) SetGoal(goal string) {
 - Consumes: `(*Service).sprint(ref string) (*store.Sprint, error)`, `(*Service).mutate(fn func() error) error`, `(*Service).writeSprint(sp *store.Sprint) error`, `(*Service).view(ref string, full bool) (api.Sprint, error)`, `(*store.Sprint).SetGoal`, `(*store.Sprint).Goal`, `checkDate(field, value string) error`, `first(errs ...error) error`, `pick(given *string, current string) string`.
 - Produces: `type SprintEdit struct { Name, Goal, Start, End *string; ExpectedHash string }` and `(*Service).EditSprint(ref string, e SprintEdit) (api.Sprint, error)`.
 
-- [ ] **Step 1: Write the failing tests.** Append to `internal/domain/domain_test.go`:
+- [x] **Step 1: Write the failing tests.** Append to `internal/domain/domain_test.go`:
 
 ```go
 // wantRefusal fails the test unless err is a validation error with the given message and hint.
@@ -315,9 +315,9 @@ func TestEditSprintRefusesBadInputAndStaleHashes(t *testing.T) {
 
 If a helper named `str` already exists in `internal/domain`, rename this one to `strPtr`; `go vet ./internal/domain` reports the clash.
 
-- [ ] **Step 2: Run them, watch them fail.** `cd /storage/development/lioneil/diskette && go test ./internal/domain 2>&1 | head -10` → build FAIL (`undefined: SprintEdit`, `s.EditSprint undefined`).
+- [x] **Step 2: Run them, watch them fail.** `cd /storage/development/lioneil/diskette && go test ./internal/domain 2>&1 | head -10` → build FAIL (`undefined: SprintEdit`, `s.EditSprint undefined`).
 
-- [ ] **Step 3: Minimal implementation.** In `internal/domain/sprints.go`, add after the `SprintInput` type (line 22):
+- [x] **Step 3: Minimal implementation.** In `internal/domain/sprints.go`, add after the `SprintInput` type (line 22):
 
 ```go
 // SprintEdit names the sprint fields to change. A nil field is left as it is; an empty Goal, Start or End clears the
@@ -418,9 +418,9 @@ func (s *Service) SprintFile(ref string) ([]byte, error) {
 }
 ```
 
-- [ ] **Step 4: Run them, watch them pass.** `cd /storage/development/lioneil/diskette && go test ./internal/domain 2>&1 | tail -5` → `ok`. Then the Global Constraints check (`go test ./...`, `gofmt -l internal cmd`, `go vet ./...`).
+- [x] **Step 4: Run them, watch them pass.** `cd /storage/development/lioneil/diskette && go test ./internal/domain 2>&1 | tail -5` → `ok`. Then the Global Constraints check (`go test ./...`, `gofmt -l internal cmd`, `go vet ./...`).
 
-- [ ] **Step 5: Commit.** `cd /storage/development/lioneil/diskette && git add internal && git commit -m "feat: edit a sprint's name, dates and goal"`.
+- [x] **Step 5: Commit.** `cd /storage/development/lioneil/diskette && git add internal && git commit -m "feat: edit a sprint's name, dates and goal"`.
 
 ### Task 3: diskette sprint edit
 
