@@ -43,9 +43,7 @@ const { onMoveKey } = useCardMoves();
     </div>
   </div>
   <Teleport to="#dk-overlays" defer>
-    <FadeTransition>
-      <div v-if="code" class="dk-drawer-scrim" aria-hidden="true" @click="close"></div>
-    </FadeTransition>
+    <div v-if="code" class="dk-drawer-scrim" aria-hidden="true" @click="close"></div>
     <FadeTransition>
       <ItemDetail v-if="code" :code="code" @close="close" />
     </FadeTransition>
@@ -69,16 +67,13 @@ const { onMoveKey } = useCardMoves();
   overflow-y: hidden;
 }
 
-/* The ticket panel slides over the board, above a scrim; clicking the scrim closes it */
+/* The ticket panel slides over the board, above a clear scrim that keeps the board at full brightness; clicking
+   the scrim closes the panel */
 .dk-drawer-scrim {
   position: absolute;
   inset: 0;
   z-index: 2;
-  background: var(--scrim);
-  animation: fade var(--dur) var(--ease);
-}
-.dk-drawer-scrim.dk-leaving {
-  animation: dk-fade-out 140ms var(--ease) forwards;
+  background: transparent;
 }
 
 @media (max-width: 760px) {
