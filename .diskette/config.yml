@@ -1,6 +1,6 @@
 project:
   key: DEV
-  name: diskette
+  name: Diskette
 root: docs/dev
 workflow:
   columns:
