@@ -84,6 +84,9 @@ function groupByColumn(tickets, columns) {
 
 const STORAGE_KEY = PREFERENCES.boardView;
 
+// Priority names a saved view may still hold, mapped to the names the board uses now.
+const RENAMED_PRIORITIES = { Highest: 'Critical', Lowest: 'Trivial' };
+
 const text = ref('');
 const filters = reactive(structuredClone(DEFAULT_FILTERS));
 const sort = reactive({ ...DEFAULT_SORT });
@@ -95,7 +98,8 @@ function restore() {
     if (!saved || typeof saved !== 'object') return;
     for (const key of Object.keys(DEFAULT_FILTERS)) {
       const list = saved.filters?.[key];
-      if (Array.isArray(list) && list.every((v) => typeof v === 'string')) filters[key] = list;
+      if (!Array.isArray(list) || !list.every((v) => typeof v === 'string')) continue;
+      filters[key] = key === 'priority' ? list.map((v) => RENAMED_PRIORITIES[v] ?? v) : list;
     }
     if (SORT_FIELDS.includes(saved.sort?.field)) sort.field = saved.sort.field;
   } catch {
