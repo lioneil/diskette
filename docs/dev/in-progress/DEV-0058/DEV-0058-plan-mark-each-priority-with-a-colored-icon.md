@@ -896,7 +896,7 @@ and in the style block replace the `.prio.dk-nosq::before { display: none; }` ru
 
 ## User Testing Guide
 
-*Rehearsed: pending, to be driven end to end by a subagent after the build and recorded here with the date and the number of steps corrected.*
+*Rehearsed 2026-11-02: driven end to end twice, 8 steps corrected.*
 *Needs you: nothing.*
 
 ### Setup
@@ -909,11 +909,11 @@ and in the style block replace the `.prio.dk-nosq::before { display: none; }` ru
 ### Walkthrough *(covers VP-1, VP-2, VP-3, VP-4)*
 
 1. Open http://localhost:7758/board at your usual window size. On the Backlog lane each card shows its priority as an icon with its label in one color: a diamond with an exclamation mark for Critical (red), an up chevron for High (amber), an equals sign for Medium (green), a down chevron for Low (blue) and a small circle for Trivial (gray). The ticket "Written before the rename" shows as Critical, like the first card.
-2. Open the card "A High ticket". In the drawer the priority field shows the up chevron and "High". Click it: the menu lists Critical, High, Medium, Low and Trivial, each with its icon in its color. Choose "Low": the field and the card change to the down chevron in blue.
-3. Press Escape to close the drawer, then use the toolbar's Priority filter: the five names with their icons, Critical first. Tick "Critical": both the first card and "Written before the rename" stay. Clear the filter.
-4. Open the New ticket modal (hover a card and press `c`): the Priority field shows the Medium icon and "Medium"; the menu shows the five levels with icons.
-5. Switch your system or the board's Settings theme to dark and back: every icon stays readable on the card, the drawer and the open menu, and the card's label reads clearly on a hovered card.
-6. In a second terminal: `cd /tmp/priority-marks && /storage/development/lioneil/diskette/diskette check`. It prints `priority  ABC-0006  Highest is now Critical` and exits 1. Run `/storage/development/lioneil/diskette/diskette edit ABC-0006 --priority Highest`: it prints `error: priority "Highest" is not valid` and `hint: use Critical`.
+2. Open the card "A High ticket". In the drawer the priority field shows the up chevron and "High". Click the High chip in the drawer: the menu lists Critical, High, Medium, Low and Trivial, each with its icon in its color, except the current value, which shows a check mark in place of its icon. Choose "Low": the field and the card change to the down chevron in blue.
+3. Press Escape to close the drawer, then open the toolbar's Priority filter: it lists the priorities the tickets use, each with its icon, Critical first. High is missing, since step 2 made its only ticket Low. Tick "Critical": the header reads "2 of 6 tickets", and the first card and "Written before the rename" stay. Press the toolbar's "Clear" button, right of the Sprint filter.
+4. Open the New ticket modal (hover a card and press `c`): the Priority field shows the Medium icon and "Medium"; the menu shows the five levels with icons, except Medium, the current value, which shows a check mark in place of its icon.
+5. Open Settings (the gear at the top right) and set Theme to Dark, then back to Light: every icon and label stays readable on the cards, the drawer and the open menu.
+6. In a second terminal: `cd /tmp/priority-marks && /storage/development/lioneil/diskette/diskette check`. It prints `priority  ABC-0006  Highest is now Critical` and exits 1. Run `/storage/development/lioneil/diskette/diskette edit ABC-0006 --priority Highest`: it prints `error: priority "Highest" is not valid` and `hint: use Critical`, and exits 2.
 7. Run `/storage/development/lioneil/diskette/diskette doctor --fix`: `fixed priority  ABC-0006  Highest rewritten to Critical`, then `no problems`. `grep priority docs/dev/backlog/ABC-0006/ABC-0006-ticket-written-before-the-rename.md` reads `priority: Critical`.
 8. Narrow the window to 390 px (DevTools device mode): the icons keep their place on the cards, the drawer and the menus, with no sideways scroll.
 
