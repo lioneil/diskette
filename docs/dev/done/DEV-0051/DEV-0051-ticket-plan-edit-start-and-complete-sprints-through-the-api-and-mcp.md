@@ -7,8 +7,9 @@ points: 5
 parent: DEV-0017
 sprint: SPRINT-0002
 created: 2026-11-01T15:07:49+08:00
-updated: 2026-11-02T02:46:19+08:00
+updated: 2026-11-02T03:03:52+08:00
 links: {blocks: [DEV-0052, DEV-0053]}
+resolved: 2026-11-02T03:03:52+08:00
 ---
 
 Add `/api/v1` routes and MCP tools that plan a sprint, change its name, dates and goal, start it and complete it, doing what `diskette sprint new`, `start` and `complete` do today, and add `diskette sprint edit` so the CLI can make every change the API can. The Sprints page (DEV-0052) and the Backlog page (DEV-0053) are built on these routes.
