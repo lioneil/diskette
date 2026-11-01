@@ -1029,7 +1029,7 @@ func (s *Server) completeSprint(w http.ResponseWriter, r *http.Request) {
 
 - [x] **Unit** · `internal/httpserver/api_test.go`: show parity with the CLI for a known code, an unknown code and `current`; the hash on list and show. `internal/httpserver/writes_test.go`: every row of the error table, the 409 body, the 428 answer.
 - [x] **Feature** · `internal/httpserver/writes_test.go`: the twin-project parity test for create, edit, start and complete; the write guard for the four routes; the live events for a create, an edit, a start and a complete. `cd /storage/development/lioneil/diskette && go test -count=3 ./internal/httpserver 2>&1 | tail -5` → `ok`.
-- [ ] **Verification** · Spec VP-3, VP-4, VP-6 and VP-7: tick only after their Verified when holds (use the `verification` skill).
+- [x] **Verification** · Spec VP-3, VP-4, VP-6 and VP-7: tick only after their Verified when holds (use the `verification` skill). Manual driven 2026-11-02 on port 7759 (201, 409 hash equal to sha256sum, 428, 422, complete and live events as written); VP-6 by `TestOnlyThisMachineWritesSprintsUntilWritesAreAllowed`.
 
 ##### Manual *(covers VP-3, VP-4, VP-7)*
 
@@ -1230,7 +1230,7 @@ func (h *handlers) sprintComplete(_ context.Context, _ *mcp.CallToolRequest, in 
 
 - [x] **Unit** · `internal/mcpserver/server_test.go`: the nineteen tool names; `sprint_list` and `sprint_get` against the CLI's JSON, including `current` and an unknown code; each write tool's success and its refusals (blank, missing and whitespace hash, stale hash, a second start, a second complete).
 - [x] **Feature** · `internal/mcpserver/server_test.go`: `TestSprintWriteTools` runs plan, edit, start and complete in order through a client session. `cd /storage/development/lioneil/diskette && go test ./... 2>&1 | tail -20` → all `ok`.
-- [ ] **Verification** · Spec VP-5: tick only after its Verified when holds (use the `verification` skill).
+- [x] **Verification** · Spec VP-5: tick only after its Verified when holds (use the `verification` skill). Manual driven 2026-11-02: nineteen tools over stdio, the instructions name sprint_edit, a whitespace hash is refused.
 
 ##### Manual *(covers VP-5)*
 
