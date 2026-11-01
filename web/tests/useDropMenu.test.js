@@ -1,15 +1,15 @@
 // @vitest-environment happy-dom
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { createApp, h, nextTick, reactive, ref } from 'vue';
 import { useDropMenu } from '@/composables/useDropMenu.js';
 
 // Runs useDropMenu inside a mounted component, since it registers an unmount hook.
-function setup(items) {
+function setup(items, panel = ref(null)) {
   const props = reactive({ items, role: 'menuitemradio', keepOpen: false, name: '' });
   let result;
   const app = createApp({
     setup() {
-      result = useDropMenu(props, () => {}, ref(null));
+      result = useDropMenu(props, () => {}, panel);
       return () => h('div');
     },
   });
@@ -51,6 +51,60 @@ describe('hasGlyph', () => {
     props.items = plain;
     await nextTick();
     expect(menu.hasGlyph.value).toBe(false);
+    app.unmount();
+  });
+});
+
+describe('show', () => {
+  // A trigger at the given top and bottom, and a stand-in panel of the given height (capped at the max height the
+  // menu sets, as the browser would), in a window 844 px tall.
+  async function open(top, bottom, natural) {
+    Object.defineProperty(window, 'innerHeight', { value: 844, configurable: true });
+    const panel = ref(null);
+    const { menu, app } = setup(plain, panel);
+    panel.value = {
+      offsetWidth: 220,
+      get offsetHeight() {
+        return Math.min(natural, menu.pos.value.maxHeight);
+      },
+      querySelectorAll: () => [],
+      contains: () => false,
+    };
+    const trigger = { getBoundingClientRect: () => ({ top, bottom, left: 23, right: 243 }), focus() {} };
+    await menu.show(trigger);
+    menu.hide();
+    app.unmount();
+    return menu.pos.value;
+  }
+
+  it('opens below the trigger when the menu fits there', async () => {
+    expect(await open(100, 130, 200)).toEqual({ top: 134, left: 23, maxHeight: 698 });
+  });
+
+  it('opens above the trigger when the menu does not fit below and there is more room above', async () => {
+    expect(await open(740, 772, 72)).toEqual({ top: 664, left: 23, maxHeight: 724 });
+  });
+
+  it('shrinks a menu taller than either side to the larger side', async () => {
+    expect(await open(300, 330, 900)).toEqual({ top: 334, left: 23, maxHeight: 498 });
+    expect(await open(600, 630, 900)).toEqual({ top: 12, left: 23, maxHeight: 584 });
+  });
+});
+
+describe('at phone width', () => {
+  afterEach(() => vi.restoreAllMocks());
+
+  it('opens as a sheet that stays open when the window resizes or scrolls', async () => {
+    vi.spyOn(window, 'matchMedia').mockReturnValue({ matches: true, addEventListener() {}, removeEventListener() {} });
+    const panel = ref({ offsetWidth: 220, offsetHeight: 72, querySelectorAll: () => [], contains: () => false });
+    const { menu, app } = setup(plain, panel);
+    const trigger = { getBoundingClientRect: () => ({ top: 740, bottom: 772, left: 23, right: 243 }), focus() {} };
+    await menu.show(trigger);
+    expect(menu.isPhone.value).toBe(true);
+    window.dispatchEvent(new Event('resize'));
+    window.dispatchEvent(new Event('scroll'));
+    expect(menu.open.value).toBe(true);
+    menu.hide();
     app.unmount();
   });
 });
