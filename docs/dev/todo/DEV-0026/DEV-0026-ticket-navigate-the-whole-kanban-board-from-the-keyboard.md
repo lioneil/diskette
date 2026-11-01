@@ -5,7 +5,9 @@ priority: Medium
 reporter: lioneil
 labels: [Quality of Life]
 created: 2026-10-29T09:52:30+08:00
-updated: 2026-10-29T14:56:54+08:00
+updated: 2026-11-01T15:11:56+08:00
+sprint: SPRINT-0002
+points: 8
 ---
 
 Make the whole web app operable from the keyboard alone, the way a video game menu is operable from a controller: every UI element can be reached by navigation, focus is always somewhere visible, and the same few keys mean the same thing on every screen. The board is the first and largest surface: Down arrow in the search field moves focus onto the board, and from there the arrow keys reach every card and lane.
@@ -47,6 +49,56 @@ Game menus solve this with a controller, which has no pointer: a D-pad moves a v
 11. [ ] With no cards on the board (an empty project, or a search that matches nothing), Down arrow in the search field does nothing and nothing errors.
 12. [ ] The keys are listed in the keyboard shortcuts dialog.
 
+### Feature checklist
+
+#### Settings entry
+
+N/A: the keys are fixed, like the board's other shortcuts, and each region's last focused element is remembered in memory for the visit only, so nothing is stored.
+
+#### Keyboard shortcut
+
+Down in the search field moves onto the board; Home and End jump within a lane; Up from a lane's first card reaches its header; `/` and Escape return to the search field (`/` already filters the board); the region keys cycle between the sidebar, the toolbar, the board and the open drawer. The keys live in the shared table in `web/src/composables/useShortcutTable.js`: the "On the board" group gains the Down, Home, End and lane header rows, and a new "Anywhere" group holds the region keys, so the Keyboard shortcuts modal lists them (AC 12). `[` is taken (it toggles the sidebar), so the region keys lean to F6 and Shift+F6, which the board does not use; F6 moves focus to the address bar in Chrome and Firefox, so the spec confirms each browser delivers it to the page when `preventDefault` is called.
+
+#### Context menu entry
+
+N/A: navigation adds no actions. The card context menu (DEV-0037) follows the same focus rules: it opens from the focused card with the Menu key or Shift+F10, and Escape returns focus to the card.
+
+#### Keyboard navigation
+
+The Acceptance Criteria are the feature. Where focus goes: Down from the search field to the first card of the first expanded lane with cards; Enter on a card into the drawer, and back to the card when the drawer closes; Escape or `/` from the board to the search field with its text selected; Up from a lane's first card to its header and Down back; a region key to the next region's last focused element; a removed element's focus to the nearest remaining element in its region.
+
+#### Accessibility
+
+Each region is a landmark with a name: the sidebar's `aside` ("Project"), the toolbar's `role="toolbar"` ("Filter and sort"), the board's `main`, and the drawer. Moving between regions announces the region's name through `useAnnounce`. Each region has one Tab stop (roving `tabindex`), and the focused element always shows the app's focus ring, unclipped (DEV-0023), in both themes. Scrolling a focused card into view uses `behavior: 'auto'` under `prefers-reduced-motion`.
+
+#### Components and styling
+
+No new visible component, so no mockup: the focus ring is the app's existing one. New: a `useRegions` composable for the region keys and focus memory, with the board's arrow handling in `KanbanBoard.vue` (`onKeydown`) and `useColumnNavigation` extended for the search field, Home, End and lane headers.
+
+#### Responsive layout
+
+No layout changes. At 390 px the sidebar is a sheet and the drawer covers the board, so the region keys skip the sidebar while its sheet is closed and skip the board while the drawer is open. At 1440 px every region is in the cycle. No sideways scroll.
+
+#### Read-only board
+
+Every navigation key works for a viewer without write access (`can_write` false). The Alt+arrow card moves stay writer only, as DEV-0016 made them, and the server's refusals are unchanged.
+
+#### Empty, loading and error states
+
+With no cards (an empty project, or a search that matches nothing), Down in the search field does nothing (AC 11). While the board loads, Down does nothing. When the stream is down, the offline banner's Retry button is a Tab stop between the app bar and the board. No toasts.
+
+#### Live updates
+
+A card focused when a live update removes or hides it gives its focus to the nearest remaining card in its lane, or the lane header (AC 10). A card moved by the CLI, an agent or another browser keeps focus in its new lane when it stays visible. Nothing is saved, so there is no conflicting save.
+
+#### CLI, MCP and API parity
+
+Browser only: keyboard navigation has no CLI, MCP or API equivalent.
+
+#### Documentation
+
+N/A: the Keyboard shortcuts modal is the documentation for the keys; no `--help`, README or wiki page lists them.
+
 ### Out of Scope
 
 - Moving cards between lanes or reordering them from the keyboard, which belongs with drag-and-drop editing (DEV-0016).
@@ -57,3 +109,6 @@ Game menus solve this with a controller, which has no pointer: a D-pad moves a v
 - Design: none. The focus ring is the app's existing one.
 - Related: DEV-0023 (clipped focus ring in the toolbar), DEV-0025 (search clear button, which shares the search field's Escape key), DEV-0029 (Tab inside a dialog over an open ticket), DEV-0016 (keyboard card moves), DEV-0004 (web board).
 - Open questions: should Escape in the search field clear the text (DEV-0025) and a second Escape leave the field, or should the two keys stay separate? A single rule across both tickets avoids the conflict. Which keys act as the region keys: `[` and `]`, F6 and Shift+F6, or both?
+- Since this ticket was written, the board's `[` key toggles the sidebar and the ticket drawer has its own keys (DEV-0050: `j`, `k`, `r`, `1` to `9`, `e`, `m`, `a`, `p`, `l`, `y`, `Shift+Y`, `.`), so the region keys question leans to F6 and Shift+F6.
+- The Sprints, Backlog and Epics pages planned in this sprint (DEV-0052, DEV-0053, DEV-0054) add `G` sequences to move between pages; the region keys cycle the regions of whichever page is open.
+- If the work runs past 8 points, it splits into board navigation (AC 2 to 6 and 9 to 11) and the regions plus the drawer (AC 1, 7, 8 and 12).
