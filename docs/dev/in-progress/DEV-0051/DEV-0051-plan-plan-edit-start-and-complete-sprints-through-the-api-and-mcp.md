@@ -72,7 +72,7 @@ Every sprint answer from the domain and the CLI has `hash`, `EditSprint` changes
 - Produces: `api.Sprint.Hash string` (`json:"hash"`); `(*store.Sprint).SetGoal(goal string)`.
 - Consumes: `store.Doc.Hash`, `store.HashBytes(data []byte) string`, `Sprint.Goal() string`.
 
-- [ ] **Step 1: Write the failing tests.**
+- [x] **Step 1: Write the failing tests.**
 
 Append to `internal/store/store_test.go`:
 
@@ -136,9 +136,9 @@ func TestEverySprintAnswerHasTheHashOfItsFile(t *testing.T) {
 }
 ```
 
-- [ ] **Step 2: Run them, watch them fail.** `cd /storage/development/lioneil/diskette && go test ./internal/store ./internal/domain 2>&1 | head -20` → build FAIL (`sp.SetGoal undefined`, `planned.Hash undefined`).
+- [x] **Step 2: Run them, watch them fail.** `cd /storage/development/lioneil/diskette && go test ./internal/store ./internal/domain 2>&1 | head -20` → build FAIL (`sp.SetGoal undefined`, `planned.Hash undefined`).
 
-- [ ] **Step 3: Minimal implementation.**
+- [x] **Step 3: Minimal implementation.**
 
 `internal/api/api.go`: change the `Sprint` comment's last sentence to "Body and Tickets are filled by show only. Hash is the hash of the sprint file, which an edit sends back as its expected hash." and add after the `Path` field:
 
@@ -175,9 +175,9 @@ func (sp *Sprint) SetGoal(goal string) {
 }
 ```
 
-- [ ] **Step 4: Run them, watch them pass.** `cd /storage/development/lioneil/diskette && go test ./internal/store ./internal/domain 2>&1 | tail -5` → both `ok`. Then `go test ./... 2>&1 | tail -20` → every package `ok` (the existing sprint JSON comparisons in `httpserver` and `mcpserver` compare the same code on both sides, so the new field does not break them); `gofmt -l internal cmd` prints nothing; `go vet ./...` exits 0.
+- [x] **Step 4: Run them, watch them pass.** `cd /storage/development/lioneil/diskette && go test ./internal/store ./internal/domain 2>&1 | tail -5` → both `ok`. Then `go test ./... 2>&1 | tail -20` → every package `ok` (the existing sprint JSON comparisons in `httpserver` and `mcpserver` compare the same code on both sides, so the new field does not break them); `gofmt -l internal cmd` prints nothing; `go vet ./...` exits 0.
 
-- [ ] **Step 5: Commit.** `cd /storage/development/lioneil/diskette && git add internal && git commit -m "feat: add the file hash to every sprint answer"`.
+- [x] **Step 5: Commit.** `cd /storage/development/lioneil/diskette && git add internal && git commit -m "feat: add the file hash to every sprint answer"`.
 
 ### Task 2: EditSprint
 

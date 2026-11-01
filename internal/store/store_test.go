@@ -426,3 +426,25 @@ func TestCanonicalPriorityReadsAnOldNameAsTheNewOne(t *testing.T) {
 		t.Errorf("the file's own value changed to %q", got)
 	}
 }
+
+func TestSetGoalRewritesOnlyTheGoalSection(t *testing.T) {
+	retro := "## Retro\n\nWent well.\n"
+	for _, c := range []struct{ name, body, goal, want string }{
+		{"replaces the goal", "\n## Goal\n\nShip it.\n\n" + retro, "Ship it twice.", "\n## Goal\n\nShip it twice.\n\n" + retro},
+		{"trims the goal", "\n## Goal\n\nShip it.\n\n" + retro, "  Ship it twice.\n", "\n## Goal\n\nShip it twice.\n\n" + retro},
+		{"clears the goal", "\n## Goal\n\nShip it.\n\n" + retro, "", "\n## Goal\n\n" + retro},
+		{"fills an empty goal", "\n## Goal\n\n" + retro, "Ship it.", "\n## Goal\n\nShip it.\n\n" + retro},
+		{"keeps a body that ends with the goal", "\n## Goal\n\nOld.\n", "New.", "\n## Goal\n\nNew.\n"},
+		{"adds a goal heading ahead of other text", "\n" + retro, "New.", "\n## Goal\n\nNew.\n\n" + retro},
+		{"writes a goal into an empty body", "", "New.", "\n## Goal\n\nNew.\n"},
+	} {
+		sp := &Sprint{Doc: NewDoc(c.body)}
+		sp.SetGoal(c.goal)
+		if sp.Doc.Body != c.want {
+			t.Errorf("%s:\ngot  %q\nwant %q", c.name, sp.Doc.Body, c.want)
+		}
+		if want := strings.TrimSpace(c.goal); sp.Goal() != want {
+			t.Errorf("%s: Goal() is %q, want %q", c.name, sp.Goal(), want)
+		}
+	}
+}

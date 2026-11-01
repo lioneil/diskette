@@ -1441,3 +1441,35 @@ func TestRankRunsFromCriticalToTrivial(t *testing.T) {
 		}
 	}
 }
+
+func TestEverySprintAnswerHasTheHashOfItsFile(t *testing.T) {
+	s := setup(t)
+	fileHash := func(path string) string {
+		t.Helper()
+		data, err := os.ReadFile(s.abs(path))
+		if err != nil {
+			t.Fatal(err)
+		}
+		return store.HashBytes(data)
+	}
+	planned, err := s.NewSprint(SprintInput{Name: "One", Goal: "Ship it."})
+	if err != nil || planned.Hash == "" || planned.Hash != fileHash(planned.Path) {
+		t.Fatalf("planned %+v %v", planned, err)
+	}
+	all, err := s.Sprints()
+	if err != nil || len(all) != 1 || all[0].Hash != planned.Hash {
+		t.Errorf("list %+v %v", all, err)
+	}
+	shown, err := s.Sprint(planned.Code)
+	if err != nil || shown.Hash != planned.Hash {
+		t.Errorf("show %+v %v", shown, err)
+	}
+	started, err := s.StartSprint(planned.Code)
+	if err != nil || started.Hash == planned.Hash || started.Hash != fileHash(started.Path) {
+		t.Errorf("start %+v %v", started, err)
+	}
+	completed, err := s.CompleteSprint(planned.Code)
+	if err != nil || completed.Hash == started.Hash || completed.Hash != fileHash(completed.Path) {
+		t.Errorf("complete %+v %v", completed, err)
+	}
+}

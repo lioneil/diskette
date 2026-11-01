@@ -63,6 +63,29 @@ func (sp *Sprint) Goal() string {
 	return strings.TrimSpace(rest)
 }
 
+// SetGoal replaces the text under the body's Goal heading, up to the next heading, and leaves the heading line, the Retro
+// section and every other line of the body as they were. A body with no Goal heading gets one ahead of its other text.
+func (sp *Sprint) SetGoal(goal string) {
+	section := "## Goal\n"
+	if goal = strings.TrimSpace(goal); goal != "" {
+		section += "\n" + goal + "\n"
+	}
+	before, rest, ok := strings.Cut(sp.Doc.Body, "## Goal\n")
+	if !ok {
+		tail := strings.TrimLeft(sp.Doc.Body, "\n")
+		if tail != "" {
+			tail = "\n" + tail
+		}
+		sp.Doc.Body = "\n" + section + tail
+		return
+	}
+	tail := ""
+	if i := strings.Index(rest, "\n## "); i >= 0 {
+		tail = rest[i:]
+	}
+	sp.Doc.Body = before + section + tail
+}
+
 // API is the sprint's JSON shape without its points, body or tickets, with Path relative to projectDir.
 func (sp *Sprint) API(projectDir string) api.Sprint {
 	rel, err := filepath.Rel(projectDir, sp.Path)
@@ -84,6 +107,7 @@ func (sp *Sprint) API(projectDir string) api.Sprint {
 		Completed: d.GetEntries("completed"),
 		Moved:     d.GetEntries("moved"),
 		Path:      filepath.ToSlash(rel),
+		Hash:      d.Hash,
 	}
 }
 
