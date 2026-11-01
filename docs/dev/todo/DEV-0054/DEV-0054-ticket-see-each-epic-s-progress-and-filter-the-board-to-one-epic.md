@@ -7,7 +7,7 @@ points: 5
 parent: DEV-0017
 sprint: SPRINT-0002
 created: 2026-11-01T15:07:49+08:00
-updated: 2026-11-01T15:11:55+08:00
+updated: 2026-11-02T04:16:40+08:00
 ---
 
 An Epics page lists each epic with its child tickets and its progress, done over total children and done over total points, and a filter limits the board to one epic's tickets. The board's toolbar gains an Epic filter, and the list query language gains `parent=`, so the CLI and agents can ask for the same tickets.
@@ -59,11 +59,11 @@ The page has one `h1`, "Epics". Each epic is an `article` labelled by its title;
 
 #### Components and styling
 
-Reuses `Button`, `DropMenu`, `SectionLabel`, `SkeletonLines`, `TypeGlyph`, `PriorityMark`, `FilterPopover`, the bar styles of `SprintDetails.vue`, and Gesso's `page-head`, `card`, `badge`, `bar` and `meter` classes. New: `web/src/pages/epics/index.vue` and its route, an `EpicCard` component, a `useEpics` composable that groups the board's tickets by parent, an `epic` key in `DEFAULT_FILTERS` and an Epic entry in `useBoardFilters.js`, and a sidebar illustration for Epics, since the sidebar's illustrations cover Board, Sprints, Reports, Wiki and Chat only. The mockup at `progress/mockup/` is approved before the UI is built.
+Reuses `Button`, `DropMenu`, `SectionLabel`, `SkeletonLines`, `TypeGlyph`, `PriorityMark`, `FilterPopover`, the bar styles of `SprintDetails.vue`, and Gesso's `page-head`, `card`, `badge`, `bar` and `meter` classes. New: `web/src/pages/epics/index.vue` and its route, an `EpicCard` component, a `useEpics` composable that groups the board's tickets by parent, an `epic` key in `DEFAULT_FILTERS` and an Epic entry in `useBoardFilters.js`, and a sidebar illustration for Epics, since the sidebar's illustrations cover Board, Planning, Reports, Wiki and Chat only. The mockup at `progress/mockup/` is approved before the UI is built.
 
 #### Responsive layout
 
-At 1440 px the cards form one column up to about 880 px wide. At 390 px they fill the width inside 16 px gutters, the progress numbers wrap under the title, and the children list as two-line rows like the Backlog page's. The Epic filter joins the toolbar's filters, which already fit a phone. No sideways scroll at either width.
+At 1440 px the cards form one column up to about 880 px wide. At 390 px they fill the width inside 16 px gutters, the progress numbers wrap under the title, and the children list as two-line rows like the Planning page's. The Epic filter joins the toolbar's filters, which already fit a phone. No sideways scroll at either width.
 
 #### Read-only board
 
@@ -99,6 +99,6 @@ The help for `diskette list` and the `query` description of `ticket_search` (`in
 ### Additional Information
 
 - Parent: DEV-0017.
-- Related: DEV-0052 (Sprints page, the drawer route question), DEV-0037 (card context menu), DEV-0026 (keyboard navigation).
+- Related: DEV-0052 (Planning page, whose drawer route `/planning/<code>` the Epics page follows), DEV-0037 (card context menu), DEV-0026 (keyboard navigation).
 - Open question: should the epic's own ticket count toward progress when it is moved to done before its children? Proposed: the epic is excluded from its own counts, and its column shows beside its title.
 - Open question: whether the board's cards should show their epic. Proposed: out of scope here, since the filter covers finding an epic's tickets.

@@ -7,7 +7,7 @@ points: 3
 parent: DEV-0017
 sprint: SPRINT-0002
 created: 2026-11-01T15:12:59+08:00
-updated: 2026-11-01T15:12:59+08:00
+updated: 2026-11-02T04:16:40+08:00
 ---
 
 Keep the board's Done column to the current work: while a sprint is active it shows only the tickets resolved since that sprint started, and a setting switches it to the tickets resolved in the last 14 days. A control at the foot of the column shows every done ticket on demand. No file moves or changes: only what the board shows.
@@ -89,10 +89,10 @@ The README's description of the board gains a sentence on the Done column. No `-
 
 - Moving or archiving done tickets.
 - A configurable number of days: the window is 14 days.
-- A Done view per closed sprint (the Sprints page, DEV-0052, lists each sprint's tickets).
+- A Done view per closed sprint (the Planning page, DEV-0052, lists each sprint's tickets).
 
 ### Additional Information
 
-- Related: DEV-0017 (parent epic), DEV-0033 (the active sprint chip and its "Show only its tickets" filter), DEV-0052 (Sprints page), DEV-0037 (card context menu).
+- Related: DEV-0017 (parent epic), DEV-0033 (the active sprint chip and its "Show only its tickets" filter), DEV-0052 (Planning page), DEV-0037 (card context menu).
 - Decided with the user on 2026-11-01: "Active sprint" is the default, "Last 14 days" is the alternative setting.
 - Open question: should the Done column count tickets resolved during the sprint that are not in the sprint? This ticket counts them (it uses the resolved time against the sprint's start), which matches "work finished during this sprint".

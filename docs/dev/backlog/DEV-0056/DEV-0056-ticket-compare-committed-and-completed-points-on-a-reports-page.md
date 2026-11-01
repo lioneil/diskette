@@ -6,7 +6,7 @@ reporter: lioneil
 points: 3
 parent: DEV-0017
 created: 2026-11-01T15:07:49+08:00
-updated: 2026-11-01T15:11:55+08:00
+updated: 2026-11-02T04:16:40+08:00
 ---
 
 The sidebar's Reports entry, a disabled placeholder under "Later" today, opens a Reports page whose first report is a velocity chart: the committed and completed points of each closed sprint, side by side, with the average completed over the last three sprints.
@@ -30,7 +30,7 @@ As someone planning a sprint, I want to see the committed and completed points o
 3. [ ] A line or label shows the average completed points of the last three closed sprints, or of all of them when there are fewer.
 4. [ ] Hovering or focusing a sprint shows its name, code, dates, committed, added (the sum of `added` minus `removed`), completed and moved points.
 5. [ ] The chart shows the last eight closed sprints; a "Show as table" toggle lists every closed sprint with the same numbers.
-6. [ ] Picking a sprint's bars opens the Sprints page with that sprint expanded.
+6. [ ] Picking a sprint's bars opens the Planning page with the Closed sprints open and that sprint expanded.
 7. [ ] **Given** the page is open, **when** a sprint is completed from the CLI, an agent or another browser, **then** the new sprint appears in the chart without a reload.
 
 ### Feature checklist
@@ -49,7 +49,7 @@ N/A: the bars have one action, opening the sprint, which a click or Enter does.
 
 #### Keyboard navigation
 
-The chart is one Tab stop. Left and Right move between sprints and show each one's tooltip, Home and End go to the oldest and newest, Enter opens the sprint on the Sprints page, and Escape hides the tooltip with focus kept on the chart. The "Show as table" toggle follows it in Tab order and Enter or Space flips it. Rows of the table are reached by Tab through their sprint links.
+The chart is one Tab stop. Left and Right move between sprints and show each one's tooltip, Home and End go to the oldest and newest, Enter opens the sprint on the Planning page, and Escape hides the tooltip with focus kept on the chart. The "Show as table" toggle follows it in Tab order and Enter or Space flips it. Rows of the table are reached by Tab through their sprint links.
 
 #### Accessibility
 
@@ -94,6 +94,6 @@ N/A: no `--help`, README or wiki page describes the board's reports.
 ### Additional Information
 
 - Parent: DEV-0017. Reads `GET /api/v1/sprints`, which exists today; `sprint_list` comes with DEV-0051.
-- Related: DEV-0055 (burndown, the same chart styles), DEV-0052 (Sprints page).
+- Related: DEV-0055 (burndown, the same chart styles), DEV-0052 (Planning page).
 - Open question: SPRINT-0001, the only closed sprint, committed 16 points and completed 47, because 27 points were added during it and two tickets grew by 4 points, so committed against completed alone reads as 290 percent delivery. Proposed: the tooltip and table show the added points, and the mockup review decides whether added scope is a third bar.
 - Open question: the completed list records points at close, after re-estimates (DEV-0042 and DEV-0049 grew during SPRINT-0001), while committed records them at the start, so the two bars can differ for reasons other than delivery. See DEV-0055's question on logging re-estimates.
