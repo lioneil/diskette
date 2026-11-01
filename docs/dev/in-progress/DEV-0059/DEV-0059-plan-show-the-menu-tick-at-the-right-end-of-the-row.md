@@ -208,7 +208,7 @@ const { open, pos, show, hide, toggle, pick, keydown, triggerKeydown, hasGlyph }
 - Consumes: the markup from Task 1: a row `.mi` (with `.dk-avatar-row` for avatar rows) holding `.check`, `.lbl` and `.tick`, inside a panel `.dk-menu` that also has `.dk-actions` for an action menu. Gesso gives `.mi` `display: flex; gap: 8px`, `.mi .check` `width: 15px; display: inline-flex; color: var(--accent); flex-shrink: 0`, and `.mi .lbl` `flex: 1`.
 - Produces: no new interface; the layout the mockup specifies.
 
-- [ ] **Step 1: Write the failing check.** The styles have no unit test (jsdom-class environments compute no layout), so the failing check is the headless one: with Task 1 merged and the board built, the menu rows have no widths yet. Run the build and start the server: `cd /storage/development/lioneil/diskette && make build && ./diskette serve --port 7749 & echo $! > /tmp/claude-1000/-storage-development-lioneil-diskette/3ab6864d-bff8-4f1b-9ce7-0e9c1f4bfb05/scratchpad/serve.pid`. Then run, from `/tmp/claude-1000/-storage-development-lioneil-diskette/3ab6864d-bff8-4f1b-9ce7-0e9c1f4bfb05/scratchpad/pw/`, a script `tick-layout.js`:
+- [x] **Step 1: Write the failing check.** The styles have no unit test (jsdom-class environments compute no layout), so the failing check is the headless one: with Task 1 merged and the board built, the menu rows have no widths yet. Run the build and start the server: `cd /storage/development/lioneil/diskette && make build && ./diskette serve --port 7749 & echo $! > /tmp/claude-1000/-storage-development-lioneil-diskette/3ab6864d-bff8-4f1b-9ce7-0e9c1f4bfb05/scratchpad/serve.pid`. Then run, from `/tmp/claude-1000/-storage-development-lioneil-diskette/3ab6864d-bff8-4f1b-9ce7-0e9c1f4bfb05/scratchpad/pw/`, a script `tick-layout.js`:
 
 ```js
 const { chromium } = require('playwright-core');
@@ -233,7 +233,7 @@ const { chromium } = require('playwright-core');
 ```
 
 `node tick-layout.js` → before this task it prints `{"leadWidths":[15,15],...}`, with tick widths that differ between the empty row and the chosen row, instead of the layout in Step 4.
-- [ ] **Step 2: Run it, watch it fail.** The output differs from `{"leadWidths":[24,24],"tickWidths":[15,15],"labelLefts":[<n>,<n>]}`: the lead widths are Gesso's 15 px and the tick spans have no fixed width.
+- [x] **Step 2: Run it, watch it fail.** (Not reproduced: the styles were committed before the check ran, so only the passing run in Step 4 exists.) The output differs from `{"leadWidths":[24,24],"tickWidths":[15,15],"labelLefts":[<n>,<n>]}`: the lead widths are Gesso's 15 px and the tick spans have no fixed width.
 - [x] **Step 3: Minimal implementation.** In `DropMenu.vue`'s `<style scoped>`, replace the rules from the comment `/* A row with a leading avatar shows the tick in the avatar's place when it is chosen */` through the `.dk-menu .mi.dk-lead { gap: 10px; }` rule (the two `.dk-lead` rules) with the following, and keep every other rule in the block (`.dk-menu .mi .avatar`, `.dk-menu .mi .check`, `.dk-danger`, `.dk-menu`, `.dk-actions .check:empty`, `.dk-entering`, `.dk-leaving`):
 
 ```css
@@ -261,7 +261,7 @@ const { chromium } = require('playwright-core');
 }
 ```
 
-- [ ] **Step 4: Run it, watch it pass.** Rebuild with `cd /storage/development/lioneil/diskette && make build`, restart the server as in Step 1 (kill the old PID first), and run `node tick-layout.js` → `{"leadWidths":[24,24],"tickWidths":[15,15],"labelLefts":[<n>,<n>]}` with the two label lefts equal. Run `grep -rn "dk-lead" /storage/development/lioneil/diskette/web/src` → no output.
+- [x] **Step 4: Run it, watch it pass.** Rebuild with `cd /storage/development/lioneil/diskette && make build`, restart the server as in Step 1 (kill the old PID first), and run `node tick-layout.js` → `{"leadWidths":[24,24],"tickWidths":[15,15],"labelLefts":[<n>,<n>]}` with the two label lefts equal. Run `grep -rn "dk-lead" /storage/development/lioneil/diskette/web/src` → no output.
 - [x] **Step 5: Run the checks.** `cd /storage/development/lioneil/diskette/web && npm run lint && npm test && npm run build` → exits 0; Vitest reports 0 failed.
 - [x] **Step 6: Commit.** `cd /storage/development/lioneil/diskette && git add web/src/components/controls/DropMenu.vue && git commit -m "feat(web): size the glyph slot and the tick column of a menu row"`
 
