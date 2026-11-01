@@ -35,7 +35,7 @@
 - Consumes: `bold`, `dim`, `reset` from `internal/cli/table.go:16-20`.
 - Produces: `func writeBadge(w io.Writer, color, first bool, kind badgeKind, message, hint string)` and `func sentence(s string) string`.
 
-- [ ] **Step 1: Write the failing test** in `internal/cli/badge_test.go`:
+- [x] **Step 1: Write the failing test** in `internal/cli/badge_test.go`:
 
 ```go
 package cli
@@ -80,8 +80,8 @@ func TestWriteBadge(t *testing.T) {
 }
 ```
 
-- [ ] **Step 2: Run it, watch it fail**: `go test ./internal/cli -run TestWriteBadge` → FAIL to compile (`undefined: badgeKind`, `undefined: writeBadge`).
-- [ ] **Step 3: Minimal implementation.** Create `internal/cli/badge.go`, and delete `errorBadge` and `sentence` from `internal/cli/root.go` and `infoBadge` and `warnBadge` from the `const` block in `internal/cli/serve.go` (leave `yellow` there):
+- [x] **Step 2: Run it, watch it fail**: `go test ./internal/cli -run TestWriteBadge` → FAIL to compile (`undefined: badgeKind`, `undefined: writeBadge`).
+- [x] **Step 3: Minimal implementation.** Create `internal/cli/badge.go`, and delete `errorBadge` and `sentence` from `internal/cli/root.go` and `infoBadge` and `warnBadge` from the `const` block in `internal/cli/serve.go` (leave `yellow` there):
 
 ```go
 package cli
@@ -167,8 +167,8 @@ func writeBadge(w io.Writer, color, first bool, kind badgeKind, message, hint st
 }
 ```
 
-- [ ] **Step 4: Run it, watch it pass**: `go test ./internal/cli -run TestWriteBadge` → PASS. Then `go build ./...` → exit 0 (the old call sites still compile, since the constants and `sentence` kept their names).
-- [ ] **Step 5: Commit**: `git add internal/cli && git commit -m "refactor(cli): write badged lines through one function"`.
+- [x] **Step 4: Run it, watch it pass**: `go test ./internal/cli -run TestWriteBadge` → PASS. Then `go build ./...` → exit 0 (the old call sites still compile, since the constants and `sentence` kept their names).
+- [x] **Step 5: Commit**: `git add internal/cli && git commit -m "refactor(cli): write badged lines through one function"`.
 
 ### Task 2: The app methods and every call site
 
@@ -182,7 +182,7 @@ func writeBadge(w io.Writer, color, first bool, kind badgeKind, message, hint st
 - Consumes: `func writeBadge(w io.Writer, color, first bool, kind badgeKind, message, hint string)` from `internal/cli/badge.go`; `func terminal(w io.Writer) (bool, int)` from `internal/cli/table.go:94`; `var openBrowser func(url string) error` from `internal/cli/serve.go:35`; `const openWarning string` and `func editWarning(s *domain.Service) string` from `internal/cli/serve.go`.
 - Produces: `func (a *app) info(message string)`, `func (a *app) warn(message string)`, `func (a *app) fail(message, hint string)`, `func (a *app) announce(name, url string, warnings []string)`.
 
-- [ ] **Step 1: Write the failing test.** Append to `internal/cli/serve_test.go` (it already imports `errors` and `strings`, and has the helpers `run`, `openWith` and `serveHost`):
+- [x] **Step 1: Write the failing test.** Append to `internal/cli/serve_test.go` (it already imports `errors` and `strings`, and has the helpers `run`, `openWith` and `serveHost`):
 
 ```go
 func TestServeWarningsKeepTheirOrderWhenPiped(t *testing.T) {
@@ -203,8 +203,8 @@ func TestServeWarningsKeepTheirOrderWhenPiped(t *testing.T) {
 }
 ```
 
-- [ ] **Step 2: Run it, watch it fail**: `go test ./internal/cli -run TestServeWarningsKeepTheirOrderWhenPiped`. Today the browser warning is written after the address, while `serveHost` may already be reading stderr, so the test either fails on the comparison or is racy. If it passes as written, still continue: Step 3 makes the order hold by construction, with the browser opened before anything is printed.
-- [ ] **Step 3: Implement.**
+- [x] **Step 2: Run it, watch it fail**: `go test ./internal/cli -run TestServeWarningsKeepTheirOrderWhenPiped`. Today the browser warning is written after the address, while `serveHost` may already be reading stderr, so the test either fails on the comparison or is racy. If it passes as written, still continue: Step 3 makes the order hold by construction, with the browser opened before anything is printed.
+- [x] **Step 3: Implement.**
 
 Add `badged bool` to the `app` struct in `internal/cli/root.go`:
 
@@ -295,14 +295,14 @@ func (a *app) announce(name, url string, warnings []string) {
 
 Remove imports the compiler reports unused in `serve.go` (`io` may still be used elsewhere in the file; let `go build` decide).
 
-- [ ] **Step 4: Run it, watch it pass**: `go test ./internal/cli` → PASS, including `TestServeWarningsKeepTheirOrderWhenPiped`, `TestServeKeepsServingWhenTheBrowserDoesNotOpen`, `TestServeAllowWritesWarnsThatDevicesCanEdit`, and the `hint:` checks in `mcp_test.go` and `reindex_test.go`. Then `go vet ./internal/cli` → no output.
-- [ ] **Step 5: Commit**: `git add internal/cli && git commit -m "refactor(cli): badge every info, warning and error line through the app"`.
+- [x] **Step 4: Run it, watch it pass**: `go test ./internal/cli` → PASS, including `TestServeWarningsKeepTheirOrderWhenPiped`, `TestServeKeepsServingWhenTheBrowserDoesNotOpen`, `TestServeAllowWritesWarnsThatDevicesCanEdit`, and the `hint:` checks in `mcp_test.go` and `reindex_test.go`. Then `go vet ./internal/cli` → no output.
+- [x] **Step 5: Commit**: `git add internal/cli && git commit -m "refactor(cli): badge every info, warning and error line through the app"`.
 
 ### Testing
 
-- [ ] **Unit** · `internal/cli/badge_test.go`: `TestWriteBadge` covers each kind with color on and off, the first block and later ones, and a hint present and absent, against exact strings.
-- [ ] **Feature** · `internal/cli/serve_test.go`: `TestServeWarningsKeepTheirOrderWhenPiped` pins the three piped warnings in order and the `serving Shop at http://` line; the existing serve, mcp and reindex tests pin the other plain lines. `go test ./...` → 0 failures.
-- [ ] **Verification** · Spec VP-1, VP-2, VP-3, VP-4: tick only after each Verified when holds (use the `verification` skill).
+- [x] **Unit** · `internal/cli/badge_test.go`: `TestWriteBadge` covers each kind with color on and off, the first block and later ones, and a hint present and absent, against exact strings.
+- [x] **Feature** · `internal/cli/serve_test.go`: `TestServeWarningsKeepTheirOrderWhenPiped` pins the three piped warnings in order and the `serving Shop at http://` line; the existing serve, mcp and reindex tests pin the other plain lines. `go test ./...` → 0 failures.
+- [x] **Verification** · Spec VP-1, VP-2, VP-3, VP-4: tick only after each Verified when holds (use the `verification` skill).
 
 ##### Manual *(covers VP-2, VP-4)*
 
@@ -315,6 +315,9 @@ Remove imports the compiler reports unused in `serve.go` (`io` may still be used
 
 ## User Testing Guide
 
+*Rehearsed 2026-11-01: driven end to end, 1 step corrected.*
+*Needs you: Setup step 2 (a real terminal; the rehearsal used a pseudo terminal).*
+
 ### Setup
 
 1. Build the binary: `cd /storage/development/lioneil/diskette && go build -o /tmp/diskette ./cmd/diskette`.
@@ -325,7 +328,7 @@ Remove imports the compiler reports unused in `serve.go` (`io` may still be used
 1. In the repo, run `/tmp/diskette move DEV-9999 todo`. Expect a blank line, a red `ERROR` badge with a sentence ending in a full stop, a blank line, the dimmed hint, and a blank line before the prompt.
 2. Run `/tmp/diskette move DEV-9999 todo 2>&1 | cat`. Expect the plain `error:` line, and a `hint:` line when there is a hint, with no colors and no blank lines.
 3. Run `/tmp/diskette serve --http --port 0`. Expect a blank line, a blue `INFO` badge reading `Serving diskette at http://...` with no full stop, a blank line, a yellow `WARN` badge about the board having no login, a blank line, a second `WARN` about devices editing tickets, a blank line, then `Press Ctrl+C to stop the server.` Press Ctrl+C.
-4. Run `/tmp/diskette serve --http --port 0 2>&1 | cat`, read the lines, then press Ctrl+C. Expect `warning: the board has no login, ...`, `warning: devices on your network can edit tickets as ...` and `serving diskette at http://...`, with no colors and no Ctrl+C line.
+4. Run `/tmp/diskette serve --http --port 0 2>&1 | cat`, read the lines, then press Ctrl+C. Expect `serving diskette at http://...`, then `warning: the board has no login, ...`, then `warning: devices on your network can edit tickets as ...`, with no colors and no Ctrl+C line.
 
 ### Cleanup
 
