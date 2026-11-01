@@ -11,7 +11,7 @@ describe('useFieldMenus', () => {
     expect(keys(typeItems('bug'))).toEqual(['feature', 'task', 'bug', 'epic']);
     expect(typeItems('bug').find((it) => it.key === 'bug').label).toBe('Bug');
     expect(checked(priorityItems('High'))).toEqual(['High']);
-    expect(keys(priorityItems('High'))).toEqual(['Highest', 'High', 'Medium', 'Low', 'Lowest']);
+    expect(keys(priorityItems('High'))).toEqual(['Critical', 'High', 'Medium', 'Low', 'Trivial']);
   });
 
   it('lists the shown lanes with their titles and dots and marks the current one', () => {

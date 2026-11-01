@@ -5,7 +5,7 @@ import { useMeta } from './useMeta.js';
 
 // Filter, sort and grouping for the board. Never mutates its inputs.
 
-const PRIORITY_RANK = { Highest: 0, High: 1, Medium: 2, Low: 3, Lowest: 4 };
+const PRIORITY_RANK = { Critical: 0, High: 1, Medium: 2, Low: 3, Trivial: 4 };
 const SORT_FIELDS = ['manual', 'priority', 'code', 'updated'];
 const DEFAULT_FILTERS = { type: [], priority: [], assignee: [], label: [], sprint: [] };
 const DEFAULT_SORT = { field: 'manual' };
