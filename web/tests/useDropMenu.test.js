@@ -1,5 +1,5 @@
 // @vitest-environment happy-dom
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { createApp, h, nextTick, reactive, ref } from 'vue';
 import { useDropMenu } from '@/composables/useDropMenu.js';
 
@@ -88,5 +88,23 @@ describe('show', () => {
   it('shrinks a menu taller than either side to the larger side', async () => {
     expect(await open(300, 330, 900)).toEqual({ top: 334, left: 23, maxHeight: 498 });
     expect(await open(600, 630, 900)).toEqual({ top: 12, left: 23, maxHeight: 584 });
+  });
+});
+
+describe('at phone width', () => {
+  afterEach(() => vi.restoreAllMocks());
+
+  it('opens as a sheet that stays open when the window resizes or scrolls', async () => {
+    vi.spyOn(window, 'matchMedia').mockReturnValue({ matches: true, addEventListener() {}, removeEventListener() {} });
+    const panel = ref({ offsetWidth: 220, offsetHeight: 72, querySelectorAll: () => [], contains: () => false });
+    const { menu, app } = setup(plain, panel);
+    const trigger = { getBoundingClientRect: () => ({ top: 740, bottom: 772, left: 23, right: 243 }), focus() {} };
+    await menu.show(trigger);
+    expect(menu.isPhone.value).toBe(true);
+    window.dispatchEvent(new Event('resize'));
+    window.dispatchEvent(new Event('scroll'));
+    expect(menu.open.value).toBe(true);
+    menu.hide();
+    app.unmount();
   });
 });

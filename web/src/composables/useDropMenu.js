@@ -1,5 +1,6 @@
 import { computed, nextTick, onBeforeUnmount, ref } from 'vue';
 import { useAnnounce } from '@/composables/useAnnounce.js';
+import { useMediaQuery } from '@/composables/useMediaQuery.js';
 import { useStepSelect } from '@/composables/useStepSelect.js';
 
 // The open state, position and keyboard handling of a menu that opens under its trigger. panel is the
@@ -7,12 +8,14 @@ import { useStepSelect } from '@/composables/useStepSelect.js';
 // under el and returns focus to opener when it closes, for a menu opened from somewhere other than its trigger.
 // A menu of radio choices also works like a native select while it is closed and focused: triggerKeydown, on the
 // trigger, steps the choice with the arrows, Home and End by calling onStep with the new key, and opens with Alt+Down.
-// A screen reader hears the new choice named after props.name.
+// A screen reader hears the new choice named after props.name. At phone width the menu rises as a bottom sheet over a
+// scrim (isPhone), anchored to the window, so it is not placed on its trigger.
 export function useDropMenu(props, onPick, panel, onStep) {
   const { stepTarget } = useStepSelect();
   const { announce } = useAnnounce();
   const open = ref(false);
   const pos = ref({ top: 0, left: 0, maxHeight: 0 });
+  const isPhone = useMediaQuery('(max-width: 760px)');
   // Whether any row has a glyph for the leading slot. A menu with none drops the slot, so its labels start at the edge.
   const hasGlyph = computed(() =>
     props.items.some((it) => it.handle || it.nobody || it.glyph || it.type || it.prio || it.dot || it.icon),
@@ -41,6 +44,16 @@ export function useDropMenu(props, onPick, panel, onStep) {
     window.addEventListener('resize', dismiss);
     window.addEventListener('scroll', dismiss, true);
     await nextTick();
+    if (!isPhone.value) place(r);
+    const checked = rows().findIndex((row) => row.getAttribute('aria-checked') === 'true');
+    focusRow(props.role === 'menuitemradio' && checked >= 0 ? checked : 0);
+  }
+
+  /**
+   * Places the open panel on its trigger.
+   * @param {DOMRect} r - The trigger's box.
+   */
+  function place(r) {
     const width = panel.value?.offsetWidth ?? 0;
     const height = panel.value?.offsetHeight ?? 0;
     // Below the trigger by default; above it when the menu does not fit below and there is more room above. Either
@@ -54,8 +67,6 @@ export function useDropMenu(props, onPick, panel, onStep) {
       left: Math.max(8, Math.min(r.left, window.innerWidth - width - 8)),
       maxHeight: room,
     };
-    const checked = rows().findIndex((row) => row.getAttribute('aria-checked') === 'true');
-    focusRow(props.role === 'menuitemradio' && checked >= 0 ? checked : 0);
   }
 
   function close(restore) {
@@ -73,9 +84,10 @@ export function useDropMenu(props, onPick, panel, onStep) {
   }
 
   // The panel is positioned once under its button, so a resize or a scroll anywhere would strand it.
-  // Scrolling inside the panel itself (a long list) keeps it open.
+  // Scrolling inside the panel itself (a long list) keeps it open, and so does anything on a phone, whose sheet is
+  // anchored to the window.
   function dismiss(e) {
-    if (e.type === 'scroll' && panel.value?.contains(e.target)) return;
+    if (isPhone.value || (e.type === 'scroll' && panel.value?.contains(e.target))) return;
     close(true);
   }
 
@@ -134,5 +146,5 @@ export function useDropMenu(props, onPick, panel, onStep) {
 
   onBeforeUnmount(unlisten);
 
-  return { open, pos, show, hide: () => close(false), toggle, pick, keydown, triggerKeydown, hasGlyph };
+  return { open, pos, show, hide: () => close(false), toggle, pick, keydown, triggerKeydown, hasGlyph, isPhone };
 }
