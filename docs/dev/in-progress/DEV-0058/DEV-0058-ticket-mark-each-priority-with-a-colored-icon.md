@@ -6,7 +6,7 @@ reporter: lioneil
 points: 3
 sprint: SPRINT-0002
 created: 2026-11-01T23:49:06+08:00
-updated: 2026-11-01T23:49:57+08:00
+updated: 2026-11-02T00:06:51+08:00
 ---
 
 Replace the priority square with a Lucide icon in the priority's contextual color, so each level reads at a glance by its shape and its color. The highest level gets a new combined icon, `IconCriticalAlert.vue`: Lucide's `diamond` with the exclamation mark from `circle-alert` inside it.
