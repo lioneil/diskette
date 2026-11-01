@@ -612,7 +612,7 @@ Each priority is drawn as its own icon in its own token color on the card, the d
 - Produces: `usePriorityMark(level: MaybeRefOrGetter<string>) -> { icon: ComputedRef<Component|null>, tone: ComputedRef<string> }`, where `level` is a priority in any letter case and `tone` is `critical`, `high`, `medium`, `low`, `trivial` or `''`. `PriorityMark.vue` props: `level: string` (default `''`) and `label: string` (default `''`).
 - Consumes: the existing `IconChevronDown.vue`.
 
-- [ ] **Step 1: Write the failing test.** Create `web/tests/usePriorityMark.test.js`:
+- [x] **Step 1: Write the failing test.** Create `web/tests/usePriorityMark.test.js`:
 
 ```js
 import { ref } from 'vue';
@@ -658,9 +658,9 @@ describe('usePriorityMark', () => {
 });
 ```
 
-- [ ] **Step 2: Run it, watch it fail.** `cd /storage/development/lioneil/diskette/web && npx vitest run tests/usePriorityMark.test.js` → FAIL (cannot resolve `@/composables/usePriorityMark.js`).
+- [x] **Step 2: Run it, watch it fail.** `cd /storage/development/lioneil/diskette/web && npx vitest run tests/usePriorityMark.test.js` → FAIL (cannot resolve `@/composables/usePriorityMark.js`).
 
-- [ ] **Step 3: Minimal implementation.** Create the icons, each in the form of `IconChevronDown.vue`.
+- [x] **Step 3: Minimal implementation.** Create the icons, each in the form of `IconChevronDown.vue`.
 
 `web/src/components/icons/IconCriticalAlert.vue`:
 
@@ -780,9 +780,9 @@ const { icon, tone } = usePriorityMark(() => props.level);
 </style>
 ```
 
-- [ ] **Step 4: Run it, watch it pass.** `cd /storage/development/lioneil/diskette/web && npx vitest run tests/usePriorityMark.test.js` → 3 passed. `npm run lint && npm test && npm run build` exits 0 (the `local/icon-shape` rule accepts the four new icons).
+- [x] **Step 4: Run it, watch it pass.** `cd /storage/development/lioneil/diskette/web && npx vitest run tests/usePriorityMark.test.js` → 3 passed. `npm run lint && npm test && npm run build` exits 0 (the `local/icon-shape` rule accepts the four new icons).
 
-- [ ] **Step 5: Commit.** `cd /storage/development/lioneil/diskette && git add web && git commit -m "feat(web): add the priority icons and draw them from one mark"`.
+- [x] **Step 5: Commit.** `cd /storage/development/lioneil/diskette && git add web && git commit -m "feat(web): add the priority icons and draw them from one mark"`.
 
 ### Task 6: Draw the mark on the card, drawer, menus, New ticket modal and filter
 
@@ -794,7 +794,7 @@ const { icon, tone } = usePriorityMark(() => props.level);
 - Consumes: `PriorityMark` props `level` and `label`, and `--priority-size`; menu items `{ key, label, prio?, checked }` (DropMenu draws `PriorityMark` for an item with `prio`, `DropMenu.vue:63`).
 - Produces: `useFilterMenu(options, selection).items[i].prio` copied from the option's `prio`; the Priority filter options carry `prio` (the lowercase level).
 
-- [ ] **Step 1: Write the failing test.** Create `web/tests/useFilterMenu.test.js`:
+- [x] **Step 1: Write the failing test.** Create `web/tests/useFilterMenu.test.js`:
 
 ```js
 import { ref } from 'vue';
@@ -814,9 +814,9 @@ describe('useFilterMenu', () => {
 });
 ```
 
-- [ ] **Step 2: Run it, watch it fail.** `cd /storage/development/lioneil/diskette/web && npx vitest run tests/useFilterMenu.test.js` → FAIL (`expected undefined to be 'critical'`... the item has no `prio`).
+- [x] **Step 2: Run it, watch it fail.** `cd /storage/development/lioneil/diskette/web && npx vitest run tests/useFilterMenu.test.js` → FAIL (`expected undefined to be 'critical'`... the item has no `prio`).
 
-- [ ] **Step 3: Minimal implementation.**
+- [x] **Step 3: Minimal implementation.**
 
 `useFilterMenu.js`: update the header comment to `{ value, label, prio?, handle?, nobody? }` and add `prio: o.prio,` after `nobody: o.nobody,` in the item. `useBoardFilters.js` (the `priority` menu, lines 30-34): `.map((v) => ({ value: v, label: v, prio: v.toLowerCase() }))`.
 
@@ -866,14 +866,14 @@ and in the style block replace the `.prio.dk-nosq::before { display: none; }` ru
                       <PriorityMark v-else-if="s.field === 'priority'" :level="form.priority" />
 ```
 
-- [ ] **Step 4: Run it, watch it pass.** `cd /storage/development/lioneil/diskette/web && npx vitest run tests/useFilterMenu.test.js` → 1 passed. `npm run format` (when Prettier reports a file), then `npm run lint && npm test && npm run build` exits 0. `grep -rn "prio\.\(highest\|lowest\)\|dk-nosq" src` prints nothing.
+- [x] **Step 4: Run it, watch it pass.** `cd /storage/development/lioneil/diskette/web && npx vitest run tests/useFilterMenu.test.js` → 1 passed. `npm run format` (when Prettier reports a file), then `npm run lint && npm test && npm run build` exits 0. `grep -rn "prio\.\(highest\|lowest\)\|dk-nosq" src` prints nothing.
 
-- [ ] **Step 5: Commit.** `cd /storage/development/lioneil/diskette && git add web && git commit -m "feat(web): mark each priority with a colored icon"`.
+- [x] **Step 5: Commit.** `cd /storage/development/lioneil/diskette && git add web && git commit -m "feat(web): mark each priority with a colored icon"`.
 
 ### Testing
 
-- [ ] **Unit** · `web/tests/usePriorityMark.test.js` (level to icon and tone), `web/tests/useFilterMenu.test.js` (the filter rows carry the mark). `cd /storage/development/lioneil/diskette/web && npm test` → all files pass.
-- [ ] **Feature** · `cd /storage/development/lioneil/diskette/web && npm run lint && npm run build` exit 0.
+- [x] **Unit** · `web/tests/usePriorityMark.test.js` (level to icon and tone), `web/tests/useFilterMenu.test.js` (the filter rows carry the mark). `cd /storage/development/lioneil/diskette/web && npm test` → all files pass.
+- [x] **Feature** · `cd /storage/development/lioneil/diskette/web && npm run lint && npm run build` exit 0.
 - [ ] **Verification** · Spec VP-1 (board part) and VP-3: tick only after their Verified when holds (use the `verification` skill).
 
 ##### Manual *(covers VP-1 board part, VP-3)*
