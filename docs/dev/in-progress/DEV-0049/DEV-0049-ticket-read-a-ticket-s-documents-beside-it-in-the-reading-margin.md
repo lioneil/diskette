@@ -6,8 +6,9 @@ reporter: lioneil
 labels: [Quality of Life]
 points: 8
 created: 2026-11-01T11:24:00+08:00
-updated: 2026-11-01T12:13:48+08:00
+updated: 2026-11-01T13:04:40+08:00
 sprint: SPRINT-0001
+links: {blocks: [DEV-0050]}
 ---
 
 Open a ticket's Spec, Plan or any other document in a second drawer, stacked between the ticket drawer and the reading margin, and retire the accordion. A click on a document row opens the document drawer with one animation at a comfortable reading width, so the document and the ticket sit side by side and the reading margin keeps its place.
@@ -45,13 +46,11 @@ N/A in the Settings modal: the document drawer's width is set by dragging its ha
 
 #### Keyboard shortcut
 
-Keys that work only while the ticket drawer is open, never while typing in a field, while a dialog, the palette or a menu is open, or with Ctrl, Cmd or Alt held. None clash with the board's keys or the browser's. `j` and `k` open the next and previous ticket in the same column; `r` reads the spec (toggles it in the document drawer); `1` to `9` open the document at that position; `e` edits the description; `m` opens the Status menu to move the ticket; `a`, `p` and `l` open the Assignee, Priority and Labels menus; `y` copies the link and `Shift+Y` the file path; `.` opens the ⋯ menu; `Esc` closes the document drawer first, then the ticket. `e`, `m`, `a`, `p` and `l` need write access and are left out for a viewer without it.
-
-Every shortcut, the board's existing ones included, lives in one shared table (`shortcuts.js`) that `useShortcuts`, a new `useDrawerShortcuts` and the Keyboard shortcuts modal all read, so the modal lists the keys from the same source the handlers use. The modal gains a second group, "In the ticket drawer". Header button tooltips name their key ("Read the spec (R)", "More actions (.)"), and each document row shows its number key on hover or focus.
+None: the keys are DEV-0050.
 
 #### Context menu entry
 
-To be decided at the mockup review: the drawer's context menu could gain "Read <kind> beside the ticket" for each document.
+N/A: decided at the mockup review. A click on a document row opens it, so the drawer's context menu gains no entry.
 
 #### Keyboard navigation
 
@@ -98,6 +97,6 @@ N/A: no `--help`, README or wiki page describes the drawer's layout.
 
 - Related: DEV-0022 (the reading margin), DEV-0048 (the Documents heading).
 - Spec-driven nudge: the empty Documents state reads "No spec yet.", and the Spec row leads the list. An "Add a spec" button is left out for now.
-- Ticket drawer header, decided at the mockup review: a "Read the spec" button (the spec's notebook-pen icon) replaces the copy file path button; Copy link and Copy file path move into the ⋯ menu, which read-only viewers also get, with Archive and Delete only for writers.
-- Mockup approved on 2026-11-01, with these decisions: the margin gives way before the document drawer, and a drag never squeezes the neighbouring panel; the margin's handle moves to the document drawer's right edge while it is open; the outline rail reuses `OutlineRail` and `useOutline` (whose label lookup reads `[data-kind]` in place of `.accordion[data-kind]`), shows from three headings, and hides on a phone; in cover mode the document drawer has no resize handles and the ticket drawer under it is inert; cover and phone open with a reveal from the right edge (280 ms, 180 ms to close); the phone sheet keeps the ticket sheet's geometry; the selected row is accent-soft with an accent icon and kind, with no row dividers; after adding a document, focus goes to its new row and it does not open; tooltips name their key in plain text; in cover mode the field keys close the covering document first; `c` and Alt+arrows count as write keys, so a viewer without write access does not see them in the modal; `l` opens the labels popover; the number hint on rows is hidden on touch screens.
-- No context menu entry: the rows, the header button and the keys cover opening a document.
+- Mockup approved on 2026-11-01, with these decisions: the margin gives way before the document drawer, and a drag never squeezes the neighbouring panel; the margin's handle moves to the document drawer's right edge while it is open; the outline rail reuses `OutlineRail` and `useOutline` (whose label lookup reads `[data-kind]` in place of `.accordion[data-kind]`), shows from three headings, and hides on a phone; in cover mode the document drawer has no resize handles and the ticket drawer under it is inert; cover and phone open with a reveal from the right edge (280 ms, 180 ms to close); the phone sheet keeps the ticket sheet's geometry; the selected row is accent-soft with an accent icon and kind, with no row dividers; after adding a document, focus goes to its new row and it does not open.
+- No context menu entry: the rows cover opening a document.
+- Split: the keys, the Read the spec header button and the ⋯ menu copy items are DEV-0050.
