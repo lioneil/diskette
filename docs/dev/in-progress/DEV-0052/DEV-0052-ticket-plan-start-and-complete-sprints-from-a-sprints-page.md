@@ -3,11 +3,11 @@ title: Plan, start and complete sprints from a Planning page
 type: feature
 priority: Medium
 reporter: lioneil
-points: 5
+points: 8
 parent: DEV-0017
 sprint: SPRINT-0002
 created: 2026-11-01T15:07:49+08:00
-updated: 2026-11-02T04:17:48+08:00
+updated: 2026-11-02T04:47:46+08:00
 ---
 
 The sidebar's Sprints entry, a disabled placeholder under "Later" today, becomes a Planning entry in the Views navigation that opens a Planning page: the active sprint, each planned sprint and the backlog on one page, each sprint headed by its card with its ticket rows under it, and the closed sprints in a collapsed group at the bottom. A writer plans a sprint, edits its name, dates and goal, starts a planned one, and completes the active one after a confirmation that names the open tickets and where they will go. It uses the sprint routes from DEV-0051. Moving tickets between the groups is DEV-0053. The page is named Planning to keep it apart from the board's Backlog column.
@@ -109,4 +109,4 @@ N/A for `--help`, the README and the wiki: the Keyboard shortcuts modal lists th
 - Parent: DEV-0017. Blocked by DEV-0051 (sprint routes). DEV-0053 and DEV-0055 build on this page; DEV-0055 adds its burndown to the active sprint's group.
 - Related: DEV-0033 (the sprint chip), DEV-0037 (card context menu), DEV-0026 (keyboard navigation across the app), DEV-0054 (the Epics page follows this page's drawer route shape).
 - Decided at the mockup review (2026-11-02): one Planning page replaces the planned Sprints and Backlog pages; the drawer route is `/planning/<code>`, closing to `/planning`; the `G` sequences are `G` then `P` and `G` then `B`; the date fields are a native `<input type="date">` in `TextField`, as tall as the text fields.
-- Breaking point at 5 points: the groups with their heads, rows and the empty, loading and error states (about 3), and the plan, edit, start and complete dialogs with the form-modal fix (about 2).
+- Estimated at 8 and kept whole: the groups with their heads, rows and states (about 5) and the plan, edit, start and complete dialogs with the form-modal fix (about 3) divide, but the dialogs open from the groups, so the first half alone would ship a page with no way to act on a sprint.
