@@ -24,7 +24,7 @@
 - A composable file `useX.js` exports exactly one function, `useX` (`local/composable-shape`). A `dk-*` class is written in one component's template only (`local/no-shared-class`).
 - `web/src/styles/imago-components.css` is a verbatim Gesso copy and stays untouched; the new styles go in `DropMenu.vue`'s scoped style.
 - At the end of every task: `cd /storage/development/lioneil/diskette/web && npm run lint && npm test && npm run build` exits 0. Run `npm run format` first when Prettier reports the edited files.
-- Browser checks by an agent use headless Chrome through `playwright-core` installed in `/tmp/claude-1000/-storage-development-lioneil-diskette/0866b3d0-b3dc-4a14-8166-f9128bf92b1d/scratchpad/pw` (CommonJS scripts: `const { chromium } = require('playwright-core')`, `chromium.launch({ executablePath: '/usr/bin/google-chrome', headless: true })`) against `./diskette serve --port 7749` started in the background after `make build`, its PID written to `/tmp/claude-1000/-storage-development-lioneil-diskette/0866b3d0-b3dc-4a14-8166-f9128bf92b1d/scratchpad/serve.pid` and stopped with `kill` afterwards. The User Testing Guide for the human runs the server in the foreground and stops it with Ctrl+C.
+- Browser checks by an agent use headless Chrome through `playwright-core` installed in `/tmp/claude-1000/-storage-development-lioneil-diskette/3ab6864d-bff8-4f1b-9ce7-0e9c1f4bfb05/scratchpad/pw` (CommonJS scripts: `const { chromium } = require('playwright-core')`, `chromium.launch({ executablePath: '/usr/bin/google-chrome', headless: true })`) against `./diskette serve --port 7749` started in the background after `make build`, its PID written to `/tmp/claude-1000/-storage-development-lioneil-diskette/3ab6864d-bff8-4f1b-9ce7-0e9c1f4bfb05/scratchpad/serve.pid` and stopped with `kill` afterwards. The User Testing Guide for the human runs the server in the foreground and stops it with Ctrl+C.
 
 ## Code grounding
 
@@ -208,7 +208,7 @@ const { open, pos, show, hide, toggle, pick, keydown, triggerKeydown, hasGlyph }
 - Consumes: the markup from Task 1: a row `.mi` (with `.dk-avatar-row` for avatar rows) holding `.check`, `.lbl` and `.tick`, inside a panel `.dk-menu` that also has `.dk-actions` for an action menu. Gesso gives `.mi` `display: flex; gap: 8px`, `.mi .check` `width: 15px; display: inline-flex; color: var(--accent); flex-shrink: 0`, and `.mi .lbl` `flex: 1`.
 - Produces: no new interface; the layout the mockup specifies.
 
-- [ ] **Step 1: Write the failing check.** The styles have no unit test (jsdom-class environments compute no layout), so the failing check is the headless one: with Task 1 merged and the board built, the menu rows have no widths yet. Run the build and start the server: `cd /storage/development/lioneil/diskette && make build && ./diskette serve --port 7749 & echo $! > /tmp/claude-1000/-storage-development-lioneil-diskette/0866b3d0-b3dc-4a14-8166-f9128bf92b1d/scratchpad/serve.pid`. Then run, from `/tmp/claude-1000/-storage-development-lioneil-diskette/0866b3d0-b3dc-4a14-8166-f9128bf92b1d/scratchpad/pw/`, a script `tick-layout.js`:
+- [ ] **Step 1: Write the failing check.** The styles have no unit test (jsdom-class environments compute no layout), so the failing check is the headless one: with Task 1 merged and the board built, the menu rows have no widths yet. Run the build and start the server: `cd /storage/development/lioneil/diskette && make build && ./diskette serve --port 7749 & echo $! > /tmp/claude-1000/-storage-development-lioneil-diskette/3ab6864d-bff8-4f1b-9ce7-0e9c1f4bfb05/scratchpad/serve.pid`. Then run, from `/tmp/claude-1000/-storage-development-lioneil-diskette/3ab6864d-bff8-4f1b-9ce7-0e9c1f4bfb05/scratchpad/pw/`, a script `tick-layout.js`:
 
 ```js
 const { chromium } = require('playwright-core');
@@ -269,22 +269,26 @@ const { chromium } = require('playwright-core');
 
 - [x] **Unit** · `web/tests/useDropMenu.test.js`: `hasGlyph` is true when any item has a `handle`, `nobody`, `type`, `prio`, `dot` or `icon`, false for items with only a `key` and a `label`, and follows a change of `props.items`. The row markup is checked in the browser by the Manual below.
 - [x] **Feature** · N/A: the repo has no end-to-end suite. The headless Manual below drives the real menus.
-- [ ] **Verification** · Spec VP-1, VP-2, VP-3, VP-4, VP-5: tick only after Verified when holds for each (use the `verification` skill).
+- [x] **Verification** · Spec VP-1, VP-2, VP-3, VP-4, VP-5 (verified 2026-11-02; one known exception: the New ticket modal's Sprint menu runs 4 px past the window bottom at 390 px, a placement bug that predates this change, filed as DEV-0065): tick only after Verified when holds for each (use the `verification` skill).
 
 ##### Manual *(covers VP-1, VP-2, VP-3, VP-4, VP-5)*
 
-1. Build and serve: `cd /storage/development/lioneil/diskette && make build && ./diskette serve --port 7749 & echo $! > /tmp/claude-1000/-storage-development-lioneil-diskette/0866b3d0-b3dc-4a14-8166-f9128bf92b1d/scratchpad/serve.pid`.
-2. In a playwright script under `/tmp/claude-1000/-storage-development-lioneil-diskette/0866b3d0-b3dc-4a14-8166-f9128bf92b1d/scratchpad/pw/` (Chrome at `/usr/bin/google-chrome`, headless), open http://localhost:7749/board/DEV-0010 at 1440 × 900 in the light theme.
-3. Click the Priority chip (`[data-f="priority"]`). Expect five rows (Critical, High, Medium, Low, Trivial) each with its priority icon in the leading slot, the High row's `.tick` holding an SVG, the other four `.tick` spans empty, and all five `.lbl` left offsets equal.
-4. Press Escape. Click the Type chip (`[data-f="type"]`): the Feature row (DEV-0010 is a feature) keeps its glyph and shows the tick at the right end. Click the Column chip (`[data-f="column"]`): the Done row keeps its status dot and shows the tick. Click the Assignee chip (`[data-f="assignee"]`): the rows are `lioneil` and `Unassigned`, each with a 24 px slot holding an avatar, and the chosen row's tick at the right end.
-5. Press Escape. Open the board at http://localhost:7749/board, click the Sort control: its rows have no `.check` element, the chosen row shows the tick, and the unchosen rows' `.tick` spans are empty. Open each board filter menu (Assignee, Priority, Label, Sprint): each follows the same layout, with a leading slot only where its rows have a glyph.
-6. Press Escape. Open DEV-0010 and click More actions: Copy link, Copy file path, Archive, Delete permanently, each with its icon in a 15 px slot and no `.tick`. Expect no `aria-checked` on any of them.
-7. Click New ticket, open its Type, Priority, Lane, Assignee and Sprint menus: each follows the rule. Close the modal. In the Links section of DEV-0010, click the add button and open the kind menu: no leading slot, the tick at the right end of the chosen kind.
-8. Switch the theme to dark (set `document.documentElement.dataset.theme = 'dark'` in the script) and repeat steps 3 and 5. Resize to 390 × 844 and repeat step 3: `document.documentElement.scrollWidth` equals `window.innerWidth` and each menu panel's bounding box is inside the viewport.
-9. Read the tick's color: `getComputedStyle(document.querySelector('.menu-panel .tick')).color` equals the value `--accent` resolves to in the current theme.
-10. Expect no page errors and no console errors in any step.
-11. Cleanup: `kill $(cat /tmp/claude-1000/-storage-development-lioneil-diskette/0866b3d0-b3dc-4a14-8166-f9128bf92b1d/scratchpad/serve.pid)`.
+`$SCRATCH` is `/tmp/claude-1000/-storage-development-lioneil-diskette/3ab6864d-bff8-4f1b-9ce7-0e9c1f4bfb05/scratchpad`.
 
+1. Build: `cd /storage/development/lioneil/diskette && make build`. Run it once at a time: `make build` runs `npm ci`, which empties `web/node_modules` first.
+2. Make a scratch project: `rm -rf $SCRATCH/proj59 && mkdir -p $SCRATCH/proj59 && cd $SCRATCH/proj59 && git init -q && B=/storage/development/lioneil/diskette/diskette && $B init --key ABC && $B new "A feature" --type feature --priority High --assignee lioneil --label ui && $B new "A task" --type task --priority Low && $B move ABC-0001 done`. The team handle `lioneil` comes from `.diskette/team.yml`; add it with `$B team add lioneil --name "John Lioneil Dionisio"` if `new` refuses it.
+3. Serve in the background: `$B serve --port 7759 > $SCRATCH/serve59.log 2>&1 & echo $! > $SCRATCH/serve59.pid`.
+4. In a playwright script under `$SCRATCH/pw/` (`playwright-core`, Chrome at `/usr/bin/google-chrome`, headless), open http://localhost:7759/board/ABC-0001 at 1440 × 900 with `localStorage` `diskette.theme` set to `light`.
+5. Click the Priority chip (`[data-f="priority"]`). Expect five rows (Critical, High, Medium, Low, Trivial), each with its priority icon in the leading slot, the High row's `.tick` holding an SVG, the other four `.tick` spans empty, and all five `.lbl` left offsets equal.
+6. Press Escape. Click the Type chip (`[data-f="type"]`): the Feature row keeps its glyph and shows the tick at the right end. Click the Column chip (`[data-f="column"]`): the Done row keeps its status dot and shows the tick. Click the Assignee chip (`[data-f="assignee"]`): one row per team member and an Unassigned row, each with a 24 px slot holding an avatar, and the `lioneil` row's tick at the right end.
+7. Press Escape and close the drawer. Click the Sort control (`.dk-sort`): its rows have no `.check` element, the chosen row shows the tick, and the unchosen rows' `.tick` spans are empty. Open each board filter menu (Type, Priority, Assignee, Label, Sprint): a leading slot only where the rows have a glyph (Priority icons, Assignee avatars), and the tick at the right end of each ticked row.
+8. Open ABC-0001 and click More actions: Copy link, Copy file path, Archive, Delete permanently, each with its icon in a 15 px slot, no `.tick` and no `aria-checked`.
+9. Close the drawer. Click New ticket and open its five menus (`[role=dialog] button[aria-haspopup=menu]`: Type, Priority, Lane, Assignee, Sprint): each follows the rule. Close the modal. In ABC-0001's Links section, click the add button and open the kind menu: no leading slot, the tick at the right end of the chosen kind.
+10. Set `diskette.theme` to `dark`, reload, and repeat steps 5 and 7. Then resize to 390 × 844 and repeat step 5: `document.documentElement.scrollWidth` equals `window.innerWidth`, and the menu panel's bounding box is inside the viewport.
+11. Read the tick's color: `getComputedStyle(document.querySelector('.menu-panel .tick')).color` equals the value `--accent` resolves to in the current theme.
+12. Read-only board: route `**/api/v1/meta` in the script and set `can_write` to `false` in its JSON. Open ABC-0001 at 1440 × 900 and at 390 × 844: the drawer's fields show as plain text with no `[aria-haspopup="menu"]`; the Sort menu and the Priority filter follow steps 5 and 7, and the page has no sideways scroll.
+13. Expect no page errors and no console errors in any step.
+14. Cleanup: `kill $(cat $SCRATCH/serve59.pid) && rm -rf $SCRATCH/proj59`.
 ---
 
 ## User Testing Guide
