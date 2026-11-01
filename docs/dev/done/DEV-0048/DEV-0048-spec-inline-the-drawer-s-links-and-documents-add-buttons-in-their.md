@@ -14,12 +14,13 @@ The user approved the mockup on 2026-11-01.
 - The heading lays out from the left: the count sits 6 px after the title (as today) and the button 8 px after the count. This replaces the count's `margin-right: auto`, which pushed anything after it to the right edge.
 - At 760 px and under, the button keeps a 28 px minimum height for touch.
 - Both empty states ("No links yet.", "No documents yet.") are italic, in `SectionEmpty`.
+- Amended on 2026-11-01 after review: the Add document modal opens with focus in its New document type field, which takes the autofocus from the document type list.
 
 ## Design
 
 ### Links
 
-`useAddLink` keeps the add-link panel's `open` state inside `TicketLinks`, so the Links heading moves into `TicketLinks`: its template becomes two root nodes, the `h5` and the existing `div.dk-links`. The `h5` reads `Links <em>{{ links.length }}</em>` and, where the board may write (`canWrite && writes`), the `+ Add` button with `id="add-link"`, `aria-label="Add link"`, `:aria-expanded="open"`, `aria-controls="add-link-panel"`, calling `begin`. The panel `div` gets `id="add-link-panel"`. The button stays in the heading while the panel is open. `useAddLink` already returns focus to `#add-link` on Cancel, Escape and after a link is chosen, so focus lands on the new button with no change there. The bottom `SectionAddRow` goes away.
+`useAddLink` keeps the add-link panel's `open` state inside `TicketLinks`, so the Links heading moves into `TicketLinks`: its template becomes two root nodes, the `h5` and the existing `div.dk-links`. The `h5` reads `Links <em>{{ links.length }}</em>` and, where the board may write (`canWrite && writes`), the `+ Add` button with `id="add-link"`, `aria-label="Add link"`, `:aria-expanded="open"`, `aria-controls="add-link-panel"` while the panel is open, and toggles the panel: `begin` when it is closed, `cancel` when it is open, so a second click never wipes a half-typed search. The panel `div` gets `id="add-link-panel"`. The button stays in the heading while the panel is open. `useAddLink` already returns focus to `#add-link` on Cancel, Escape and after a link is chosen, so focus lands on the new button with no change there. The bottom `SectionAddRow` goes away.
 
 `ItemDetail` keeps the `kd-sec` wrapper and its `v-if`, and drops its own Links `h5`.
 
@@ -38,7 +39,7 @@ In `ItemDetail`, the Documents `h5` gains the same button where `canWrite` holds
 1. Given the board may write, the Links heading reads `Links <count>` followed by a small `+ Add` button on the same line, and the Documents heading reads `Documents <count>` followed by the same button.
 2. The full-width "Add link" and "Add document" rows under the sections are gone.
 3. Clicking the Links `+ Add` opens the add-link panel at the end of the section with focus in its search field, and the button reports `aria-expanded="true"` while the panel is open. Cancel or Escape closes it and focus returns to the button.
-4. Clicking the Documents `+ Add` opens the Add document modal, and closing the modal returns focus to the button.
+4. Clicking the Documents `+ Add` opens the Add document modal with focus in its New document type field, and closing the modal returns focus to the button.
 5. The empty states "No links yet." and "No documents yet." are italic.
 6. Each `+ Add` button has the accessible name "Add link" or "Add document", and is reachable by Tab and operable with Enter and Space.
 7. A viewer without write access sees no `+ Add` button, and the sections otherwise show as before.

@@ -7,7 +7,8 @@ labels: [Quality of Life]
 points: 2
 sprint: SPRINT-0001
 created: 2026-11-01T10:11:34+08:00
-updated: 2026-11-01T10:11:38+08:00
+updated: 2026-11-01T11:22:36+08:00
+resolved: 2026-11-01T11:22:36+08:00
 ---
 
 Move the ticket drawer's "Add link" and "Add document" buttons up into their section headings, as a small `+ Add` button beside the count, and set the empty-state lines in italics.
@@ -34,13 +35,13 @@ As someone editing a ticket in the drawer, I want the add action next to the Lin
 
 ### Acceptance Criteria
 
-1. [ ] **Given** the board may write, **then** the Links heading reads `Links <count>` followed by a small `+ Add` button on the same line, and the Documents heading reads `Documents <count>` followed by the same button.
-2. [ ] The full-width "Add link" and "Add document" rows under the sections are gone.
-3. [ ] **When** the user clicks the Links `+ Add`, **then** the add-link panel opens under the heading as it does today, with focus in its search field, and the button reports `aria-expanded="true"` while the panel is open.
-4. [ ] **When** the user clicks the Documents `+ Add`, **then** the Add document modal opens as it does today.
-5. [ ] The empty states "No links yet." and "No documents yet." are set in italics.
-6. [ ] Each `+ Add` button has an accessible name that says what it adds ("Add link", "Add document"), and is reachable by Tab and operable with Enter and Space.
-7. [ ] **Given** a viewer without write access, **then** no `+ Add` button shows, and the sections show as they do today.
+1. [x] **Given** the board may write, **then** the Links heading reads `Links <count>` followed by a small `+ Add` button on the same line, and the Documents heading reads `Documents <count>` followed by the same button.
+2. [x] The full-width "Add link" and "Add document" rows under the sections are gone.
+3. [x] **When** the user clicks the Links `+ Add`, **then** the add-link panel opens under the heading as it does today, with focus in its search field, and the button reports `aria-expanded="true"` while the panel is open. A second click closes the panel.
+4. [x] **When** the user clicks the Documents `+ Add`, **then** the Add document modal opens with focus in its New document type field.
+5. [x] The empty states "No links yet." and "No documents yet." are set in italics.
+6. [x] Each `+ Add` button has an accessible name that says what it adds ("Add link", "Add document"), and is reachable by Tab and operable with Enter and Space.
+7. [x] **Given** a viewer without write access, **then** no `+ Add` button shows, and the sections show as they do today.
 
 ### Feature checklist
 

@@ -38,7 +38,7 @@
 
 No unit test covers templates in this repo (the Vitest suite in `web/tests/` tests composables), so this task is proven by lint, build and the browser walkthrough in the phase's Testing block.
 
-- [ ] **Step 1: TicketLinks template.** In `web/src/components/ticket/TicketLinks.vue`, make the template two root nodes: a new `h5` before the existing `div.dk-links`. Replace the opening of the template:
+- [x] **Step 1: TicketLinks template.** In `web/src/components/ticket/TicketLinks.vue`, make the template two root nodes: a new `h5` before the existing `div.dk-links`. Replace the opening of the template:
 
 ```vue
 <template>
@@ -79,7 +79,7 @@ with:
 
 Remove the `SectionAddRow` import. Update the component's top comment so it no longer says the list ends with a form to add one: "The Links heading and the tickets this one is linked to, grouped by how they are linked. ... Where the board may write, each link has a remove button, and the heading's Add button opens a form to add one."
 
-- [ ] **Step 2: ItemDetail sections.** In `web/src/components/ticket/ItemDetail.vue`, replace the Links and Documents sections:
+- [x] **Step 2: ItemDetail sections.** In `web/src/components/ticket/ItemDetail.vue`, replace the Links and Documents sections:
 
 ```vue
         <div v-if="shown.links?.length || canWrite" class="kd-sec">
@@ -107,7 +107,7 @@ Remove the `SectionAddRow` import. Update the component's top comment so it no l
 
 Remove the `SectionAddRow` import.
 
-- [ ] **Step 3: Heading styles.** In the same file, replace the count rule:
+- [x] **Step 3: Heading styles.** In the same file, replace the count rule:
 
 ```css
 /* Also styles headings in rendered documents inside a section */
@@ -143,16 +143,16 @@ Inside the existing `@media (max-width: 760px)` block of the same file, add:
   }
 ```
 
-- [ ] **Step 4: Italic empty states.** In `web/src/components/ticket/SectionEmpty.vue`, add `font-style: italic;` to `.dk-section-empty`.
-- [ ] **Step 5: Delete** `web/src/components/ticket/SectionAddRow.vue`, then confirm nothing imports it: `grep -rn SectionAddRow web/src` prints nothing.
-- [ ] **Step 6: Checks.** `cd web && npm run lint && npm test && npm run build` → each exits 0. Run `npm run format` first if Prettier reports the edited files.
-- [ ] **Step 7: Commit.** `git add -A web && git commit -m "feat(web): put the drawer's Links and Documents add buttons in their headings"`.
+- [x] **Step 4: Italic empty states.** In `web/src/components/ticket/SectionEmpty.vue`, add `font-style: italic;` to `.dk-section-empty`.
+- [x] **Step 5: Delete** `web/src/components/ticket/SectionAddRow.vue`, then confirm nothing imports it: `grep -rn SectionAddRow web/src` prints nothing.
+- [x] **Step 6: Checks.** `cd web && npm run lint && npm test && npm run build` → each exits 0. Run `npm run format` first if Prettier reports the edited files.
+- [x] **Step 7: Commit.** `git add -A web && git commit -m "feat(web): put the drawer's Links and Documents add buttons in their headings"`.
 
 ### Testing
 
-- [ ] **Unit** · N/A: the change is template and CSS; the Vitest suite tests composables and must stay green (`cd web && npm test`).
-- [ ] **Feature** · `cd web && npm run lint && npm run build` exit 0; `grep -rn SectionAddRow web/src` finds nothing.
-- [ ] **Verification** · Spec VP-1, VP-2, VP-3: tick only after each Verified when holds (use the `verification` skill).
+- [x] **Unit** · `web/tests/useAddLink.test.js`: `toggle` opens a fresh form and closes an open one without starting it over; the whole Vitest suite stays green (`cd web && npm test`: 126 passed).
+- [x] **Feature** · `cd web && npm run lint && npm run build` exit 0; `grep -rn SectionAddRow web/src` finds nothing.
+- [x] **Verification** · Spec VP-1, VP-2, VP-3: tick only after each Verified when holds (use the `verification` skill).
 
 ##### Manual *(covers VP-2, VP-3)*
 
@@ -160,7 +160,7 @@ Inside the existing `@media (max-width: 760px)` block of the same file, add:
 2. Serve this repo: `./diskette serve --port 7700`, and open http://localhost:7700/board/DEV-0020 at 1440 px wide.
 3. Expect the Links heading to read `Links 1 + Add`, with the button right after the count, and the Documents heading `Documents 0 + Add` over an italic "No documents yet.".
 4. Click the Links `+ Add`. Expect the add-link panel at the end of the Links section with focus in "Search by code or title", and the button's `aria-expanded` to be `true`. Press Escape. Expect the panel to close and focus to be on the Links `+ Add`.
-5. Press Enter on the focused Links `+ Add`. Expect the panel again. Click Cancel. Expect focus back on the button.
+5. Click the Links `+ Add`, type `parser`, then click `+ Add` again. Expect the panel to close, `aria-expanded` to be `false`, and focus on the button. Press Enter. Expect the panel again with an empty search. Click Cancel. Expect focus back on the button.
 6. Tab to the Documents `+ Add` and press Space. Expect the Add document modal. Press Escape. Expect focus back on the Documents `+ Add`.
 7. Open http://localhost:7700/board/DEV-0048. Expect `Documents 2 + Add` over the spec and plan rows, and `Links 0 + Add` over an italic "No links yet.".
 8. Switch to the dark theme and repeat steps 3 and 7 by eye.
@@ -170,6 +170,9 @@ Inside the existing `@media (max-width: 760px)` block of the same file, add:
 
 ## User Testing Guide
 
+*Rehearsed 2026-11-01: driven end to end, 0 steps corrected.*
+*Needs you: Walkthrough step 6 (a second device), optional.*
+
 ### Setup
 
 1. Build the board and the binary: `cd /storage/development/lioneil/diskette && make build`.
@@ -178,7 +181,7 @@ Inside the existing `@media (max-width: 760px)` block of the same file, add:
 ### Walkthrough *(covers VP-2, VP-3)*
 
 1. Open http://localhost:7700/board/DEV-0020. Expect `Links 1 + Add` and `Documents 0 + Add` in the drawer, each button right after its count, and "No documents yet." in italics.
-2. Click the Links `+ Add`. Expect the add-link panel at the end of the Links section with the cursor in its search field. Press Escape. Expect the panel to close.
+2. Click the Links `+ Add`. Expect the add-link panel at the end of the Links section with the cursor in its search field. Click `+ Add` again. Expect the panel to close. Open it once more and press Escape. Expect it to close.
 3. Click the Documents `+ Add`. Expect the Add document modal. Press Escape to close it.
 4. Open http://localhost:7700/board/DEV-0048. Expect `Documents 2 + Add` over the spec and plan rows, and "No links yet." in italics.
 5. Narrow the window to phone width (or open the browser's device toolbar at 390 px). Expect both buttons to stay on their heading lines with no sideways scroll.
