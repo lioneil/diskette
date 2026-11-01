@@ -80,15 +80,27 @@ defineExpose({ show, hide });
   box-shadow: none;
 }
 
-/* A row with a leading avatar shows the tick in the avatar's place when it is chosen */
-.dk-menu .mi.dk-lead .check {
+/* The leading slot of a menu of choices is as wide on every row, so the labels line up. A menu of actions keeps Gesso's width. */
+.dk-menu:not(.dk-actions) .mi .check {
+  width: 18px;
+}
+/* An avatar needs a larger slot and a wider gap than a glyph */
+.dk-menu .mi.dk-avatar-row {
+  gap: 10px;
+}
+.dk-menu .mi.dk-avatar-row .check {
   width: 24px;
   height: 24px;
+}
+/* The tick column ends every row of a menu of choices and is empty on a row that is not chosen */
+.dk-menu .mi .tick {
+  display: inline-flex;
   align-items: center;
   justify-content: center;
-}
-.dk-menu .mi.dk-lead {
-  gap: 10px;
+  flex-shrink: 0;
+  width: 15px;
+  height: 15px;
+  color: var(--accent);
 }
 /* A glyph centers in the fixed slot */
 .dk-menu .mi .check {
