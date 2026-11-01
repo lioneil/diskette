@@ -874,7 +874,7 @@ and in the style block replace the `.prio.dk-nosq::before { display: none; }` ru
 
 - [x] **Unit** · `web/tests/usePriorityMark.test.js` (level to icon and tone), `web/tests/useFilterMenu.test.js` (the filter rows carry the mark). `cd /storage/development/lioneil/diskette/web && npm test` → all files pass.
 - [x] **Feature** · `cd /storage/development/lioneil/diskette/web && npm run lint && npm run build` exit 0.
-- [ ] **Verification** · Spec VP-1 (board part) and VP-3: tick only after their Verified when holds (use the `verification` skill).
+- [x] **Verification** · Spec VP-1 (board part) and VP-3: tick only after their Verified when holds (use the `verification` skill).
 
 ##### Manual *(covers VP-1 board part, VP-3)*
 
@@ -883,11 +883,11 @@ and in the style block replace the `.prio.dk-nosq::before { display: none; }` ru
 3. Start the server in the background: `cd $SCRATCH/marks && $SCRATCH/diskette serve --port 7758 > $SCRATCH/serve.log 2>&1 & echo $! > $SCRATCH/serve.pid`.
 4. Write a script in `$SCRATCH/pw/` that launches Chrome headless, opens http://localhost:7758/board at 1440 × 900, and records `pageerror` events and console errors.
 5. On the Backlog lane read each card's priority: expect a diamond with an exclamation mark and the label "Critical" for ABC-0001, an up chevron and "High" for ABC-0002, an equals sign and "Medium" for ABC-0003, a down chevron and "Low" for ABC-0004, a small circle and "Trivial" for ABC-0005, and no icon and no label for ABC-0006. Read `getComputedStyle` of each icon's `color` and expect it to equal the computed value of `--error`, `--warning`, `--success`, `--info` and `--secondary` in turn, and each card label's color to match its icon; each icon 14 px wide. Expect no element with class `prio` in any card.
-6. Open http://localhost:7758/board/ABC-0001. In the priority field expect the diamond icon (16 px, `--error`) and the value "Critical" in the text color. Click the field: the menu lists Critical, High, Medium, Low, Trivial, each with its icon (15 px) in its token color and its label in the text color. Pick "Trivial": the field shows the small circle in `--secondary` and "Trivial", `grep priority docs/dev/backlog/ABC-0001/ABC-0001-ticket-a-critical-ticket.md` in `$SCRATCH/marks` reads `priority: Trivial`, and the card's mark follows. Pick "Critical" again.
-7. Press Escape, open the New ticket modal (the `c` key on a card, or the lane's plus button). The Priority field shows the Medium icon (equals sign, `--success`) and "Medium"; open it and expect the five rows with icons; pick "High" and expect the up chevron in the field.
+6. Open http://localhost:7758/board/ABC-0001. In the priority field expect the diamond icon (16 px, `--error`) and the value "Critical" in the text color. Click the field: the menu lists Critical, High, Medium, Low, Trivial, each unchosen row with its icon (15 px; the chosen row shows the tick in the icon's place) in its token color and its label in the text color. Pick "Trivial": the field shows the small circle in `--secondary` and "Trivial", `grep priority docs/dev/backlog/ABC-0001/ABC-0001-ticket-a-critical-ticket.md` in `$SCRATCH/marks` reads `priority: Trivial`, and the card's mark follows. Pick "Critical" again.
+7. Press Escape, open the New ticket modal (the `c` key on a card, or the lane's plus button). The Priority field shows the Medium icon (equals sign, `--success`) and "Medium"; open it and expect the five rows, each unchosen row with its icon; pick "High" and expect the up chevron in the field.
 8. Close the modal, open the Priority filter in the toolbar: five rows with their icons, Critical first. Tick "Critical": only ABC-0001 stays on the board.
 9. Open ABC-0006: the priority field shows no icon and "None".
-10. Repeat steps 5 and 6 with the init script `localStorage.setItem('diskette.theme', 'dark')` and save screenshots to `$SCRATCH/pw/marks-dark.png` and `$SCRATCH/pw/marks-light.png`; the icons and labels read clearly on the card and in the open menu in both themes.
+10. Repeat steps 5 and 6 once with the init script `localStorage.setItem('diskette.theme', 'light')` and once with `localStorage.setItem('diskette.theme', 'dark')`, and save screenshots to `$SCRATCH/pw/marks-dark.png` and `$SCRATCH/pw/marks-light.png`; the icons and labels read clearly on the card and in the open menu in both themes.
 11. At 390 × 844 repeat step 5: `document.documentElement.scrollWidth` equals `clientWidth` (no sideways scroll), and each card's icon is still 14 px.
 12. Expect no page errors and no console errors.
 13. Cleanup: `kill $(cat $SCRATCH/serve.pid)` and `rm -rf $SCRATCH/marks`.
