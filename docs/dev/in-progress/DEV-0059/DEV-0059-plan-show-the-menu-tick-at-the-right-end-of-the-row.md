@@ -293,26 +293,29 @@ const { chromium } = require('playwright-core');
 
 ## User Testing Guide
 
-*Rehearsal pending: a subagent drives this guide end to end before it is handed over, and this line then records the date and the number of steps corrected.*
-*Needs you: nothing, or a second device on your network for Walkthrough step 9 (optional).*
+*Rehearsed 2026-11-02: driven end to end once, 6 steps corrected.*
+*Needs you: nothing, or a second device on your network for Walkthrough step 10 (optional).*
 
 ### Setup
 
-1. With DEV-0058 merged, build the board and the binary: `cd /storage/development/lioneil/diskette && make build`.
-2. In one terminal, serve this repo in the foreground: `cd /storage/development/lioneil/diskette && ./diskette serve --port 7700`.
+1. Build the board and the binary: `cd /storage/development/lioneil/diskette && make build`.
+2. Make a scratch project: `mkdir -p /tmp/menu-tick && cd /tmp/menu-tick && git init -q && /storage/development/lioneil/diskette/diskette init --key ABC && /storage/development/lioneil/diskette/diskette team add lioneil --name "John Lioneil Dionisio" && /storage/development/lioneil/diskette/diskette sprint new "Sprint one" && /storage/development/lioneil/diskette/diskette new "An epic" --type epic && /storage/development/lioneil/diskette/diskette new "A feature" --type feature --priority High --parent ABC-0001 --label ui && /storage/development/lioneil/diskette/diskette new "A task" --type task --priority Low && /storage/development/lioneil/diskette/diskette move ABC-0002 done`.
+3. In one terminal, serve it in the foreground: `cd /tmp/menu-tick && /storage/development/lioneil/diskette/diskette serve --port 7711` (any free port works; use it in every address below).
 
 ### Walkthrough *(covers VP-1, VP-2, VP-3, VP-4, VP-5)*
 
-1. Open http://localhost:7700/board/DEV-0010 at full width. Click the Priority chip in the drawer: the High row has its priority icon at the left and a tick at the right end of the row, and the other rows have an icon and no tick. All five labels start at the same left edge.
+1. Open http://localhost:7711/board/ABC-0002 at full width. Click the Priority chip in the drawer: the High row has its priority icon at the left and a tick at the right end of the row, and the other rows have an icon and no tick. All five labels start at the same left edge.
 2. Press Escape. Click the Type chip: Feature keeps its glyph and shows the tick at the right end. Click the Status chip (Column): Done keeps its colored dot and shows the tick at the right end.
-3. Press Escape. Click the Assignee chip: `lioneil` and `Unassigned` each keep their avatar in the left slot. Pick `lioneil`: the menu closes, the chip shows the avatar, and reopening the menu shows the tick at the right end of the `lioneil` row with its avatar still at the left. Pick `Unassigned` to restore the ticket.
-4. Press Escape. Click More actions: Copy link, Copy file path, Archive and Delete permanently keep their icons at the left and show no tick. Press Escape.
-5. Open http://localhost:7700/board. Click the Sort control: the rows have no leading slot, the chosen row shows a tick at the right end. Pick another order and reopen it: the tick moved with the choice. Pick Manual order again.
-6. Click the board's Assignee, Priority, Label and Sprint filters in turn: ticking a value adds its tick at the right end of the row and the menu stays open (a filter is a checkbox menu). Clear the filters.
-7. Click New ticket and open its Type, Priority, Lane, Assignee and Sprint menus: the same layout in each. Close the modal with Escape.
-8. In DEV-0010's Links section, click the add button and open the kind menu: no leading slot, the tick at the right end of the chosen kind. Switch Settings, Appearance to dark and repeat step 1: the tick is the accent color and is readable against the menu panel and the hovered row. Narrow the window to 390 px (DevTools device mode) and repeat step 1: the menu stays inside the window and the page has no sideways scroll.
-9. Optional, needs a second device: stop the server with Ctrl+C, run `cd /storage/development/lioneil/diskette && ./diskette serve --host <this machine's LAN address> --port 7700` (without `--allow-writes`), and open the address it prints on the other device. The drawer shows no field menus, and the Sort control and board filters show the new layout.
+3. Press Escape. Click the Assignee chip: `lioneil` and `Unassigned` each keep their avatar in the left slot. Pick `lioneil`: the menu closes, the chip shows the avatar, and reopening the menu shows the tick at the right end of the `lioneil` row with its avatar still at the left. Pick `Unassigned` again.
+4. Press Escape. Click the Parent chip: "Open ABC-0001" comes first with its icon and no tick column, then the ABC-0001 and "No parent" rows with their labels lined up, and the tick at the right end of the ABC-0001 row. Press Escape.
+5. Click More actions: Copy link, Copy file path, Archive and Delete permanently keep their icons at the left and show no tick. Press Escape and close the drawer.
+6. Click the Sort control (the toolbar button that reads "Manual order"): the rows have no leading slot, and the chosen row shows a tick at the right end. Pick another order and reopen it: the tick moved with the choice. Pick Manual order again.
+7. Click the board's Type, Assignee, Priority, Label and Sprint filters in turn: ticking a value adds its tick at the right end of the row and the menu stays open (a filter is a checkbox menu). With this data, Priority offers High, Medium and Low with their icons at the left, Assignee offers Unassigned with its avatar, and Type, Label and Sprint (only "No sprint") have no leading slot. Clear the filters with the toolbar's Clear button.
+8. Click New ticket and open its Type, Priority, Lane, Assignee and Sprint menus: the same layout in each. Close the modal with Escape.
+9. Open ABC-0002 again. Next to Links, click Add, then the kind button (it reads Blocks) to open the kind menu: no leading slot, the tick at the right end of the chosen kind. Open Settings (the gear at the top right), set Theme to Dark, close Settings with Escape, and with ABC-0002's drawer still open repeat step 1: the tick is the accent color and is readable against the menu panel and the hovered row. Narrow the window to 390 px (DevTools device mode) and repeat step 1: the menu stays inside the window and the page has no sideways scroll. (The New ticket modal's Sprint menu can run a few pixels past the bottom at 390 px; that is a known bug filed separately.)
+10. Optional, needs a second device: stop the server with Ctrl+C, run `cd /tmp/menu-tick && /storage/development/lioneil/diskette/diskette serve --host <this machine's LAN address> --port 7711` (without `--allow-writes`), and open the address it prints on the other device. The drawer shows no field menus, and the Sort control and board filters show the new layout.
 
 ### Cleanup
 
 1. Press Ctrl+C in the server's terminal.
+2. `rm -rf /tmp/menu-tick`.
