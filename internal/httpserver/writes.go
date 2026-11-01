@@ -72,7 +72,7 @@ func decodeBody(w http.ResponseWriter, r *http.Request, v any) bool {
 
 // write refreshes the index, runs fn holding the lock and answers with the status and value fn returns, or with no
 // body for a nil value. It then refreshes again, which announces the change to every open board before this answer
-// is written. A conflict over the ticket code includes that ticket file's current hash and text.
+// is written. A conflict over the ticket or sprint code includes that file's current hash and text.
 func (s *Server) write(w http.ResponseWriter, code string, fn func() (int, any, error)) {
 	if err := s.refresh(); err != nil {
 		writeError(w, err)
@@ -83,6 +83,9 @@ func (s *Server) write(w http.ResponseWriter, code string, fn func() (int, any, 
 	var current []byte
 	if err != nil && code != "" && fail.As(err).Kind == fail.Conflict {
 		current = s.ticketFile(code)
+		if current == nil {
+			current = s.sprintFile(code)
+		}
 	}
 	s.mu.Unlock()
 	if err != nil {
@@ -116,6 +119,24 @@ func (s *Server) ticketFile(code string) []byte {
 	return data
 }
 
+// sprintFile reads the sprint's file, a code or current, or returns nil when it cannot. The caller holds mu.
+func (s *Server) sprintFile(ref string) []byte {
+	data, err := s.svc.SprintFile(ref)
+	if err != nil {
+		return nil
+	}
+	return data
+}
+
+// needHash answers 428 and reports false when an edit sent no expected_hash.
+func needHash(w http.ResponseWriter, hash string) bool {
+	if hash != "" {
+		return true
+	}
+	writeJSON(w, http.StatusPreconditionRequired, api.ErrorEnvelope{Error: api.Error{Code: string(fail.Validation), Message: "an edit needs expected_hash", Hint: "send the hash the edit started from"}})
+	return false
+}
+
 // create makes a ticket, as diskette new does, in the column the request names or the first one.
 func (s *Server) create(w http.ResponseWriter, r *http.Request) {
 	var in createRequest
@@ -135,8 +156,7 @@ func (s *Server) edit(w http.ResponseWriter, r *http.Request) {
 	if !decodeBody(w, r, &in) {
 		return
 	}
-	if in.ExpectedHash == "" {
-		writeJSON(w, http.StatusPreconditionRequired, api.ErrorEnvelope{Error: api.Error{Code: string(fail.Validation), Message: "an edit needs expected_hash", Hint: "send the hash the edit started from"}})
+	if !needHash(w, in.ExpectedHash) {
 		return
 	}
 	code := r.PathValue("code")
@@ -144,6 +164,22 @@ func (s *Server) edit(w http.ResponseWriter, r *http.Request) {
 		t, err := s.svc.Update(code, domain.Edit{Title: in.Title, Type: in.Type, Priority: in.Priority, Assignee: in.Assignee, Due: in.Due, Parent: in.Parent, Sprint: in.Sprint, Points: in.Points, Labels: in.Labels, Body: in.Body, ExpectedHash: in.ExpectedHash})
 		return http.StatusOK, t, err
 	})
+}
+
+type sprintRequest struct {
+	Name  string `json:"name"`
+	Goal  string `json:"goal"`
+	Start string `json:"start"`
+	End   string `json:"end"`
+}
+
+// sprintEditRequest names the sprint fields to change; a field left out is kept.
+type sprintEditRequest struct {
+	Name         *string `json:"name"`
+	Goal         *string `json:"goal"`
+	Start        *string `json:"start"`
+	End          *string `json:"end"`
+	ExpectedHash string  `json:"expected_hash"`
 }
 
 type moveRequest struct {
@@ -226,5 +262,52 @@ func (s *Server) remove(w http.ResponseWriter, r *http.Request) {
 		}
 		t, err := s.svc.Archive(code)
 		return http.StatusOK, t, err
+	})
+}
+
+// newSprint plans a sprint, as diskette sprint new does.
+func (s *Server) newSprint(w http.ResponseWriter, r *http.Request) {
+	var in sprintRequest
+	if !decodeBody(w, r, &in) {
+		return
+	}
+	s.write(w, "", func() (int, any, error) {
+		sp, err := s.svc.NewSprint(domain.SprintInput{Name: in.Name, Goal: in.Goal, Start: in.Start, End: in.End})
+		return http.StatusCreated, sp, err
+	})
+}
+
+// editSprint changes the sprint fields the request names, as diskette sprint edit does. It needs the hash the edit
+// started from, so the board never overwrites a sprint it has not read.
+func (s *Server) editSprint(w http.ResponseWriter, r *http.Request) {
+	var in sprintEditRequest
+	if !decodeBody(w, r, &in) {
+		return
+	}
+	if !needHash(w, in.ExpectedHash) {
+		return
+	}
+	code := r.PathValue("code")
+	s.write(w, code, func() (int, any, error) {
+		sp, err := s.svc.EditSprint(code, domain.SprintEdit{Name: in.Name, Goal: in.Goal, Start: in.Start, End: in.End, ExpectedHash: in.ExpectedHash})
+		return http.StatusOK, sp, err
+	})
+}
+
+// startSprint makes a planned sprint active, as diskette sprint start does.
+func (s *Server) startSprint(w http.ResponseWriter, r *http.Request) {
+	code := r.PathValue("code")
+	s.write(w, "", func() (int, any, error) {
+		sp, err := s.svc.StartSprint(code)
+		return http.StatusOK, sp, err
+	})
+}
+
+// completeSprint closes the active sprint, as diskette sprint complete does.
+func (s *Server) completeSprint(w http.ResponseWriter, r *http.Request) {
+	code := r.PathValue("code")
+	s.write(w, "", func() (int, any, error) {
+		sp, err := s.svc.CompleteSprint(code)
+		return http.StatusOK, sp, err
 	})
 }

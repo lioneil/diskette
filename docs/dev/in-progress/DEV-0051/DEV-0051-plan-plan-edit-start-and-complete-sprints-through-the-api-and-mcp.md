@@ -622,7 +622,7 @@ func (s *Server) sprint(w http.ResponseWriter, r *http.Request) {
 - Consumes: `decodeBody(w, r, v) bool`, `(*Server).write(w, code string, fn func() (int, any, error))`, `domain.SprintInput`, `domain.SprintEdit`, `(*domain.Service).NewSprint`, `EditSprint`, `StartSprint`, `CompleteSprint`, `SprintFile(ref string) ([]byte, error)`, `store.HashBytes`.
 - Produces: `POST /api/v1/sprints`, `PATCH /api/v1/sprints/{code}`, `POST /api/v1/sprints/{code}/start`, `POST /api/v1/sprints/{code}/complete`; `needHash(w, hash string) bool`; a 409 for a sprint includes the file's hash and text.
 
-- [ ] **Step 1: Write the failing tests.** In `internal/httpserver/writes_test.go` add `"slices"` to the imports. Change the `stamps` pattern and the keys `unstamped` drops, since a closed sprint has a `closed` time stamp:
+- [x] **Step 1: Write the failing tests.** In `internal/httpserver/writes_test.go` add `"slices"` to the imports. Change the `stamps` pattern and the keys `unstamped` drops, since a closed sprint has a `closed` time stamp:
 
 ```go
 var stamps = regexp.MustCompile(`(?m)^(created|updated|resolved|closed): .*\n`)
@@ -896,9 +896,9 @@ func TestASprintWriteIsAnnouncedBeforeItIsAnswered(t *testing.T) {
 }
 ```
 
-- [ ] **Step 2: Run them, watch them fail.** `cd /storage/development/lioneil/diskette && go test ./internal/httpserver 2>&1 | head -30` → FAIL (every sprint write answers 404 `no route POST /api/v1/sprints` or 405-equivalent from the catch-all).
+- [x] **Step 2: Run them, watch them fail.** `cd /storage/development/lioneil/diskette && go test ./internal/httpserver 2>&1 | head -30` → FAIL (every sprint write answers 404 `no route POST /api/v1/sprints` or 405-equivalent from the catch-all).
 
-- [ ] **Step 3: Minimal implementation.**
+- [x] **Step 3: Minimal implementation.**
 
 `internal/httpserver/server.go`, after the `GET /api/v1/sprints/{code}` line:
 
@@ -1021,14 +1021,14 @@ func (s *Server) completeSprint(w http.ResponseWriter, r *http.Request) {
 }
 ```
 
-- [ ] **Step 4: Run them, watch them pass.** `cd /storage/development/lioneil/diskette && go test ./internal/httpserver 2>&1 | tail -10` → `ok`. Then run `go test -count=5 ./internal/httpserver 2>&1 | tail -5` → `ok` each time (the event test depends on timing), and the Global Constraints check.
+- [x] **Step 4: Run them, watch them pass.** `cd /storage/development/lioneil/diskette && go test ./internal/httpserver 2>&1 | tail -10` → `ok`. Then run `go test -count=5 ./internal/httpserver 2>&1 | tail -5` → `ok` each time (the event test depends on timing), and the Global Constraints check.
 
-- [ ] **Step 5: Commit.** `cd /storage/development/lioneil/diskette && git add internal && git commit -m "feat: plan, edit, start and complete sprints through the API"`.
+- [x] **Step 5: Commit.** `cd /storage/development/lioneil/diskette && git add internal && git commit -m "feat: plan, edit, start and complete sprints through the API"`.
 
 ### Testing
 
-- [ ] **Unit** · `internal/httpserver/api_test.go`: show parity with the CLI for a known code, an unknown code and `current`; the hash on list and show. `internal/httpserver/writes_test.go`: every row of the error table, the 409 body, the 428 answer.
-- [ ] **Feature** · `internal/httpserver/writes_test.go`: the twin-project parity test for create, edit, start and complete; the write guard for the four routes; the live events for a create, an edit, a start and a complete. `cd /storage/development/lioneil/diskette && go test -count=3 ./internal/httpserver 2>&1 | tail -5` → `ok`.
+- [x] **Unit** · `internal/httpserver/api_test.go`: show parity with the CLI for a known code, an unknown code and `current`; the hash on list and show. `internal/httpserver/writes_test.go`: every row of the error table, the 409 body, the 428 answer.
+- [x] **Feature** · `internal/httpserver/writes_test.go`: the twin-project parity test for create, edit, start and complete; the write guard for the four routes; the live events for a create, an edit, a start and a complete. `cd /storage/development/lioneil/diskette && go test -count=3 ./internal/httpserver 2>&1 | tail -5` → `ok`.
 - [ ] **Verification** · Spec VP-3, VP-4, VP-6 and VP-7: tick only after their Verified when holds (use the `verification` skill).
 
 ##### Manual *(covers VP-3, VP-4, VP-7)*

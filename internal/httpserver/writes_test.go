@@ -14,6 +14,7 @@ import (
 	"path/filepath"
 	"reflect"
 	"regexp"
+	"slices"
 	"strings"
 	"testing"
 	"testing/fstest"
@@ -163,7 +164,7 @@ func twins(t *testing.T) (*domain.Service, *httpserver.Server, string, string) {
 }
 
 // stamps matches the frontmatter lines holding the time of a write, which differ between two projects.
-var stamps = regexp.MustCompile(`(?m)^(created|updated|resolved): .*\n`)
+var stamps = regexp.MustCompile(`(?m)^(created|updated|resolved|closed): .*\n`)
 
 // files reads every file under dir's docs/dev by its path from there, without the time stamps.
 func files(t *testing.T, dir string) map[string]string {
@@ -193,7 +194,7 @@ func unstamped(t *testing.T, data []byte) any {
 	t.Helper()
 	v := decode(t, data)
 	if m, ok := v.(map[string]any); ok {
-		for _, key := range []string{"created", "updated", "resolved", "hash"} {
+		for _, key := range []string{"created", "updated", "resolved", "closed", "hash"} {
 			delete(m, key)
 		}
 	}
@@ -355,4 +356,264 @@ func TestOnlyThisMachineWritesUntilWritesAreAllowed(t *testing.T) {
 	if got := canWrite(lan); got != true {
 		t.Errorf("can_write for another device, writes allowed: %v", got)
 	}
+}
+
+func TestSprintWritesChangeTheFilesAsTheCLIDoes(t *testing.T) {
+	svc, h, served, here := twins(t)
+	for _, c := range []struct {
+		method, target, body string
+		status               int
+		args                 []string
+	}{
+		{"POST", "/api/v1/sprints", `{"name":"Checkout polish","goal":"Ship checkout.","start":"2026-11-02","end":"2026-11-13"}`, 201, []string{"sprint", "new", "Checkout polish", "--goal", "Ship checkout.", "--start", "2026-11-02", "--end", "2026-11-13", "--json"}},
+		{"POST", "/api/v1/sprints", `{"name":"Next up"}`, 201, []string{"sprint", "new", "Next up", "--json"}},
+		{"POST", "/api/v1/tickets", `{"title":"Cache the config","points":3,"sprint":"SPRINT-0001"}`, 201, []string{"new", "Cache the config", "--points", "3", "--sprint", "SPRINT-0001", "--json"}},
+		{"PATCH", "/api/v1/sprints/SPRINT-0001", `{"name":"Checkout and cart","goal":"Ship checkout and cart.","end":"2026-11-16","expected_hash":"HASH"}`, 200, []string{"sprint", "edit", "SPRINT-0001", "--name", "Checkout and cart", "--goal", "Ship checkout and cart.", "--end", "2026-11-16", "--json"}},
+		{"POST", "/api/v1/sprints/SPRINT-0001/start", "", 200, []string{"sprint", "start", "SPRINT-0001", "--json"}},
+		{"POST", "/api/v1/sprints/current/complete", "", 200, []string{"sprint", "complete", "current", "--json"}},
+	} {
+		body := c.body
+		if strings.Contains(body, "HASH") {
+			sprint, err := svc.Sprint("SPRINT-0001")
+			if err != nil {
+				t.Fatal(err)
+			}
+			body = strings.ReplaceAll(body, "HASH", sprint.Hash)
+		}
+		w := request(h, local, c.method, c.target, body)
+		var out, errOut bytes.Buffer
+		if code := cli.Execute(c.args, strings.NewReader(""), &out, &errOut); code != 0 || w.Code != c.status {
+			t.Fatalf("%s %s: %d %s\ncli exit %d %s", c.method, c.target, w.Code, w.Body, code, errOut.String())
+		}
+		if !reflect.DeepEqual(unstamped(t, w.Body.Bytes()), unstamped(t, out.Bytes())) {
+			t.Errorf("%s %s answered\n%s\nthe command printed\n%s", c.method, c.target, w.Body, out.String())
+		}
+		if api, cmd := files(t, served), files(t, here); !reflect.DeepEqual(api, cmd) {
+			t.Errorf("%s %s left the files\n%v\nthe command left\n%v", c.method, c.target, api, cmd)
+		}
+	}
+	closed, err := svc.Sprint("SPRINT-0001")
+	if err != nil || len(closed.Completed) != 0 || len(closed.Moved) != 1 || closed.Moved[0].To != "SPRINT-0002" {
+		t.Errorf("the completed sprint %+v %v", closed, err)
+	}
+}
+
+func TestASprintWriteIsRefusedWithItsStatus(t *testing.T) {
+	svc, h := open(t, fstest.MapFS{})
+	for _, name := range []string{"One", "Two"} {
+		if _, err := svc.NewSprint(domain.SprintInput{Name: name, Start: "2026-11-02", End: "2026-11-13"}); err != nil {
+			t.Fatal(err)
+		}
+	}
+	type refusal struct {
+		method, target, body string
+		status               int
+		want                 string
+	}
+	run := func(rows []refusal) {
+		t.Helper()
+		for _, c := range rows {
+			if strings.Contains(c.body, "HASH") {
+				sprint, err := svc.Sprint("SPRINT-0001")
+				if err != nil {
+					t.Fatal(err)
+				}
+				c.body = strings.ReplaceAll(c.body, "HASH", sprint.Hash)
+			}
+			w := request(h, local, c.method, c.target, c.body)
+			if w.Code != c.status || w.Body.String() != c.want+"\n" {
+				t.Errorf("%s %s %.50s: %d %s", c.method, c.target, c.body, w.Code, w.Body)
+			}
+		}
+	}
+	missingHash := `{"error":{"code":"validation","message":"an edit needs expected_hash","hint":"send the hash the edit started from"}}`
+	run([]refusal{
+		{"POST", "/api/v1/sprints", `{"name":""}`, 422, `{"error":{"code":"validation","message":"a sprint needs a name"}}`},
+		{"POST", "/api/v1/sprints", `{"name":"A","start":"soon"}`, 422, `{"error":{"code":"validation","message":"start \"soon\" is not a YYYY-MM-DD date"}}`},
+		{"POST", "/api/v1/sprints", `{"name":"A","start":"2026-11-16","end":"2026-11-01"}`, 422, `{"error":{"code":"validation","message":"end 2026-11-01 is before start 2026-11-16"}}`},
+		{"POST", "/api/v1/sprints", `{"name":"A","colour":"red"}`, 400, `{"error":{"code":"validation","message":"unknown field \"colour\""}}`},
+		{"PATCH", "/api/v1/sprints/nope", `{"name":"A","expected_hash":"x"}`, 404, `{"error":{"code":"not_found","message":"no sprint nope","hint":"run diskette sprint list"}}`},
+		{"PATCH", "/api/v1/sprints/SPRINT-0001", `{"name":"A"}`, 428, missingHash},
+		{"PATCH", "/api/v1/sprints/SPRINT-0001", `{"name":"A","expected_hash":""}`, 428, missingHash},
+		{"POST", "/api/v1/sprints/SPRINT-0001/complete", "", 422, `{"error":{"code":"validation","message":"SPRINT-0001 is not active","hint":"only the active sprint can be completed"}}`},
+		{"POST", "/api/v1/sprints/current/start", "", 422, `{"error":{"code":"validation","message":"no active sprint","hint":"run diskette sprint start SPRINT"}}`},
+	})
+
+	if _, err := svc.StartSprint("SPRINT-0001"); err != nil {
+		t.Fatal(err)
+	}
+	run([]refusal{
+		{"POST", "/api/v1/sprints/SPRINT-0002/start", "", 422, `{"error":{"code":"validation","message":"SPRINT-0001 is active","hint":"run diskette sprint complete SPRINT-0001"}}`},
+		{"POST", "/api/v1/sprints/SPRINT-0001/start", "", 422, `{"error":{"code":"validation","message":"SPRINT-0001 is active","hint":"only a planned sprint can start"}}`},
+		{"POST", "/api/v1/sprints/SPRINT-0002/complete", "", 422, `{"error":{"code":"validation","message":"SPRINT-0002 is not active","hint":"only the active sprint can be completed"}}`},
+		{"PATCH", "/api/v1/sprints/SPRINT-0001", `{"start":"2026-11-04","expected_hash":"HASH"}`, 422, `{"error":{"code":"validation","message":"SPRINT-0001 is active","hint":"only its end can change once it has started"}}`},
+		{"PATCH", "/api/v1/sprints/SPRINT-0001", `{"end":"","expected_hash":"HASH"}`, 422, `{"error":{"code":"validation","message":"an active sprint needs an end date"}}`},
+	})
+
+	if _, err := svc.CompleteSprint("SPRINT-0001"); err != nil {
+		t.Fatal(err)
+	}
+	run([]refusal{
+		{"PATCH", "/api/v1/sprints/SPRINT-0001", `{"end":"2026-11-30","expected_hash":"HASH"}`, 422, `{"error":{"code":"validation","message":"SPRINT-0001 is closed","hint":"a closed sprint keeps its dates"}}`},
+	})
+}
+
+func TestAStaleSprintEditGetsTheCurrentFile(t *testing.T) {
+	svc, h := open(t, fstest.MapFS{})
+	sprint, err := svc.NewSprint(domain.SprintInput{Name: "Checkout polish", Goal: "Ship checkout."})
+	if err != nil {
+		t.Fatal(err)
+	}
+	goal := "Ship checkout and cart."
+	if _, err := svc.EditSprint(sprint.Code, domain.SprintEdit{Goal: &goal}); err != nil {
+		t.Fatal(err)
+	}
+	data, err := os.ReadFile(filepath.Join(svc.Config().Dir, filepath.FromSlash(sprint.Path)))
+	if err != nil {
+		t.Fatal(err)
+	}
+	current := store.HashBytes(data)
+
+	w := request(h, local, "PATCH", "/api/v1/sprints/SPRINT-0001", `{"name":"Checkout and cart","expected_hash":"`+sprint.Hash+`"}`)
+	var got struct {
+		Error struct{ Code, Message, Hint, Hash, Content string }
+	}
+	if err := json.Unmarshal(w.Body.Bytes(), &got); err != nil {
+		t.Fatal(err)
+	}
+	e := got.Error
+	if w.Code != http.StatusConflict || e.Code != "conflict" || e.Message != "SPRINT-0001 changed since it was read" || e.Hint != "its current hash is "+current || e.Hash != current || e.Content != string(data) {
+		t.Fatalf("stale: %d %s", w.Code, w.Body)
+	}
+
+	// No sprint is active, so current names none.
+	w = request(h, local, "PATCH", "/api/v1/sprints/current", `{"name":"Checkout and cart","expected_hash":"`+e.Hash+`"}`)
+	if w.Code != http.StatusUnprocessableEntity {
+		t.Errorf("current with no active sprint: %d %s", w.Code, w.Body)
+	}
+
+	// Keep mine: the same edit again with the hash the conflict returned.
+	w = request(h, local, "PATCH", "/api/v1/sprints/SPRINT-0001", `{"name":"Checkout and cart","expected_hash":"`+e.Hash+`"}`)
+	if saved, _ := decode(t, w.Body.Bytes()).(map[string]any); w.Code != http.StatusOK || saved["name"] != "Checkout and cart" || saved["goal"] != goal {
+		t.Errorf("keep mine: %d %s", w.Code, w.Body)
+	}
+}
+
+func TestOnlyThisMachineWritesSprintsUntilWritesAreAllowed(t *testing.T) {
+	svc, h := open(t, fstest.MapFS{})
+	if _, err := svc.NewSprint(domain.SprintInput{Name: "One"}); err != nil {
+		t.Fatal(err)
+	}
+	h.AllowHosts("192.168.1.20")
+	forbidden := `{"error":{"code":"forbidden","message":"only the machine serving this board can change its tickets","hint":"restart diskette serve with --allow-writes"}}` + "\n"
+	for _, c := range []struct{ method, target, body string }{
+		{"POST", "/api/v1/sprints", `{"name":"From the phone"}`},
+		{"PATCH", "/api/v1/sprints/SPRINT-0001", `{"name":"From the phone","expected_hash":"x"}`},
+		{"POST", "/api/v1/sprints/SPRINT-0001/start", ""},
+		{"POST", "/api/v1/sprints/SPRINT-0001/complete", ""},
+	} {
+		if w := request(h, lan, c.method, c.target, c.body); w.Code != http.StatusForbidden || w.Body.String() != forbidden {
+			t.Errorf("%s %s from another device: %d %s", c.method, c.target, w.Code, w.Body)
+		}
+	}
+	for _, target := range []string{"/api/v1/sprints", "/api/v1/sprints/SPRINT-0001"} {
+		if w := request(h, lan, "GET", target, ""); w.Code != http.StatusOK {
+			t.Errorf("GET %s from another device: %d %s", target, w.Code, w.Body)
+		}
+	}
+	if all, err := svc.Sprints(); err != nil || len(all) != 1 || all[0].Name != "One" || all[0].State != "planned" {
+		t.Errorf("a refused write changed a sprint: %+v %v", all, err)
+	}
+
+	h.AllowWrites()
+	if w := request(h, lan, "POST", "/api/v1/sprints/SPRINT-0001/start", ""); w.Code != http.StatusOK {
+		t.Errorf("another device, writes allowed: %d %s", w.Code, w.Body)
+	}
+}
+
+func TestASprintWriteIsAnnouncedBeforeItIsAnswered(t *testing.T) {
+	svc, h := open(t, fstest.MapFS{})
+	if _, err := svc.NewSprint(domain.SprintInput{Name: "One", Start: "2026-11-02", End: "2026-11-13"}); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := svc.Create(domain.NewTicket{Title: "Cache the config", Sprint: "SPRINT-0001"}); err != nil {
+		t.Fatal(err)
+	}
+	ts := httptest.NewServer(h)
+	defer ts.Close()
+	client := &http.Client{Timeout: 10 * time.Second}
+
+	// The first request records what the files hold, so only later changes are announced.
+	first, err := client.Get(ts.URL + "/api/v1/meta")
+	if err != nil {
+		t.Fatal(err)
+	}
+	first.Body.Close()
+	stream, err := client.Get(ts.URL + "/api/v1/events")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer stream.Body.Close()
+	lines := make(chan string, 16)
+	go func() {
+		reader := bufio.NewReader(stream.Body)
+		for {
+			line, err := reader.ReadString('\n')
+			if err != nil {
+				close(lines)
+				return
+			}
+			lines <- strings.TrimSuffix(line, "\n")
+		}
+	}()
+
+	// send makes a write and decodes its answer. The pause keeps two writes out of one clock tick, which would leave a
+	// file's fingerprint unchanged.
+	send := func(method, target, body string) map[string]any {
+		t.Helper()
+		time.Sleep(20 * time.Millisecond)
+		req, err := http.NewRequest(method, ts.URL+target, strings.NewReader(body))
+		if err != nil {
+			t.Fatal(err)
+		}
+		req.Header.Set("Content-Type", "application/json")
+		res, err := client.Do(req)
+		if err != nil {
+			t.Fatal(err)
+		}
+		data, err := io.ReadAll(res.Body)
+		res.Body.Close()
+		if err != nil || res.StatusCode >= 300 {
+			t.Fatalf("%s %s: %d %s %v", method, target, res.StatusCode, data, err)
+		}
+		answer, _ := decode(t, data).(map[string]any)
+		return answer
+	}
+	// await waits for one event line that starts with each prefix, in any order.
+	await := func(prefixes ...string) {
+		t.Helper()
+		deadline := time.After(time.Second)
+		for len(prefixes) > 0 {
+			select {
+			case line := <-lines:
+				for i, prefix := range prefixes {
+					if strings.HasPrefix(line, prefix) {
+						prefixes = slices.Delete(prefixes, i, i+1)
+						break
+					}
+				}
+			case <-deadline:
+				t.Fatalf("no event for %q", prefixes)
+			}
+		}
+	}
+
+	two := send("POST", "/api/v1/sprints", `{"name":"Two"}`)
+	await(`data: {"kind":"added","code":"SPRINT-0002","hash":""}`)
+	send("PATCH", "/api/v1/sprints/SPRINT-0002", `{"goal":"Next.","expected_hash":"`+two["hash"].(string)+`"}`)
+	await(`data: {"kind":"updated","code":"SPRINT-0002","hash":""}`)
+	send("POST", "/api/v1/sprints/SPRINT-0001/start", "")
+	await(`data: {"kind":"updated","code":"SPRINT-0001","hash":""}`)
+	send("POST", "/api/v1/sprints/SPRINT-0001/complete", "")
+	await(`data: {"kind":"updated","code":"SPRINT-0001","hash":""}`, `data: {"kind":"updated","code":"ABC-0001","hash":"`)
 }
