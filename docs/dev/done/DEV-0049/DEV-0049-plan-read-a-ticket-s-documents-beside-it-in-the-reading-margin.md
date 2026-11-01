@@ -77,7 +77,7 @@ The ticket drawer and the reading margin move onto `useDrawerStack`, and the tic
 - Consumes: `useMediaQuery(query: string) -> Ref<boolean>`; `PREFERENCES.drawerWidth` (`'diskette.drawer.width'`), `PREFERENCES.drawerMargin` (`'diskette.drawer.margin'`), and the new `PREFERENCES.drawerDocument` (`'diskette.drawer.document'`).
 - Produces: `useDrawerStack({ code: MaybeRefOrGetter<string>, open: MaybeRefOrGetter<boolean> }) -> { ticket: StackPanel, document: StackPanel, margin: StackPanel, beside: ComputedRef<boolean>, cover: ComputedRef<boolean>, animate: Ref<boolean>, moving: Ref<{ duration: number, easing: string } | null>, finalWidth: Ref<number>, style: ComputedRef<Record<string, string>> }`, where `StackPanel = { width: ComputedRef<number>, max: ComputedRef<number>, min: number, initial: number, dragging: Ref<boolean>, onDown(e: PointerEvent), onMove(e: PointerEvent), onUp(), onResizeKey(e: KeyboardEvent), setWidth(w: number, save?: boolean) }`.
 
-- [ ] **Step 1: Write the failing test** `web/tests/useDrawerStack.test.js`:
+- [x] **Step 1: Write the failing test** `web/tests/useDrawerStack.test.js`:
 
 ```js
 // @vitest-environment happy-dom
@@ -337,15 +337,15 @@ describe('the drawer stack', () => {
 });
 ```
 
-- [ ] **Step 2: Run it, watch it fail:** `cd /storage/development/lioneil/diskette/web && npm test -- tests/useDrawerStack.test.js` → FAIL (`Failed to resolve import "@/composables/useDrawerStack.js"`).
-- [ ] **Step 3: Add the key.** In `web/src/preferences.js`, after the `drawerMargin` entry, add:
+- [x] **Step 2: Run it, watch it fail:** `cd /storage/development/lioneil/diskette/web && npm test -- tests/useDrawerStack.test.js` → FAIL (`Failed to resolve import "@/composables/useDrawerStack.js"`).
+- [x] **Step 3: Add the key.** In `web/src/preferences.js`, after the `drawerMargin` entry, add:
 
 ```js
   // the document drawer's width, between the ticket drawer and the reading margin
   drawerDocument: 'diskette.drawer.document',
 ```
 
-- [ ] **Step 4: Create** `web/src/composables/useDrawerStack.js`:
+- [x] **Step 4: Create** `web/src/composables/useDrawerStack.js`:
 
 ```js
 import { computed, onScopeDispose, reactive, ref, toValue, watch } from 'vue';
@@ -564,9 +564,9 @@ export function useDrawerStack({ code, open }) {
 }
 ```
 
-- [ ] **Step 5: Run it, watch it pass:** same command → PASS (19 tests).
-- [ ] **Step 6: Leave the old composables in place for now.** `ItemDetail.vue` still imports `useDrawerSize`; Task 2 switches it over and deletes both files and their test. Run `cd /storage/development/lioneil/diskette/web && npm run lint && npm test && npm run build` → each exits 0.
-- [ ] **Step 7: Commit:** `git add -A web && git commit -m "feat(web): lay out the ticket drawer, a document drawer and the margin as one stack"`.
+- [x] **Step 5: Run it, watch it pass:** same command → PASS (19 tests).
+- [x] **Step 6: Leave the old composables in place for now.** `ItemDetail.vue` still imports `useDrawerSize`; Task 2 switches it over and deletes both files and their test. Run `cd /storage/development/lioneil/diskette/web && npm run lint && npm test && npm run build` → each exits 0.
+- [x] **Step 7: Commit:** `git add -A web && git commit -m "feat(web): lay out the ticket drawer, a document drawer and the margin as one stack"`.
 
 ### Task 2: The drawer panel shell, and the ticket drawer on the stack
 
@@ -580,7 +580,7 @@ export function useDrawerStack({ code, open }) {
 - Consumes: `useDrawerStack({ code, open }) -> { ticket, document, margin, beside, cover, animate, moving, finalWidth, style }` with `StackPanel = { width, max, min, initial, dragging, onDown, onMove, onUp, onResizeKey, setWidth }`; `ResizeHandle` with props `label`, `edge` (`left`|`right`), `value`, `min`, `max`, `active`.
 - Produces: `<DrawerPanel tag panel label margin handles>` with a default slot; its root is `<component :is="tag" class="dock-panel">`.
 
-- [ ] **Step 1: Create** `web/src/components/shells/DrawerPanel.vue`:
+- [x] **Step 1: Create** `web/src/components/shells/DrawerPanel.vue`:
 
 ```vue
 <script setup>
@@ -648,7 +648,7 @@ defineProps({
 </template>
 ```
 
-- [ ] **Step 2: Register the widths.** In `web/src/styles/app.css`, after the `body.dk-resizing` rule, add:
+- [x] **Step 2: Register the widths.** In `web/src/styles/app.css`, after the `body.dk-resizing` rule, add:
 
 ```css
 /* Global: a registered custom property cannot be scoped to a component. The drawer stack's three widths are typed
@@ -670,7 +670,7 @@ defineProps({
 }
 ```
 
-- [ ] **Step 3: The ticket drawer's script.** In `web/src/components/ticket/ItemDetail.vue`: replace the `ResizeHandle` import with `import DrawerPanel from '@/components/shells/DrawerPanel.vue';`, replace `import { useDrawerSize } from '@/composables/useDrawerSize.js';` with `import { useDrawerStack } from '@/composables/useDrawerStack.js';`, rename `const panel = useTemplateRef('panel');` to `const drawer = useTemplateRef('drawer');`, and replace the last lines of the script:
+- [x] **Step 3: The ticket drawer's script.** In `web/src/components/ticket/ItemDetail.vue`: replace the `ResizeHandle` import with `import DrawerPanel from '@/components/shells/DrawerPanel.vue';`, replace `import { useDrawerSize } from '@/composables/useDrawerSize.js';` with `import { useDrawerStack } from '@/composables/useDrawerStack.js';`, rename `const panel = useTemplateRef('panel');` to `const drawer = useTemplateRef('drawer');`, and replace the last lines of the script:
 
 ```js
 const { drawer, margin } = useDrawerSize();
@@ -689,7 +689,7 @@ useFocusTrap(
 );
 ```
 
-- [ ] **Step 4: The ticket drawer's root.** Replace the opening `<aside ...>` through the second `<ResizeHandle ... />` (template lines 66 to 100) with:
+- [x] **Step 4: The ticket drawer's root.** Replace the opening `<aside ...>` through the second `<ResizeHandle ... />` (template lines 66 to 100) with:
 
 ```html
   <DrawerPanel
@@ -709,7 +709,7 @@ useFocusTrap(
 
 and the closing `</aside>` with `</DrawerPanel>`.
 
-- [ ] **Step 5: The ticket drawer's place in the stack.** In the `<style scoped>` block, replace the `.dk-drawer.dock-panel` and `.dk-drawer.dock-panel::after` rules with:
+- [x] **Step 5: The ticket drawer's place in the stack.** In the `<style scoped>` block, replace the `.dk-drawer.dock-panel` and `.dk-drawer.dock-panel::after` rules with:
 
 ```css
 /* The ticket drawer is placed in from the window's right edge by the reading margin and, while one is open beside it, the
@@ -744,15 +744,15 @@ and the closing `</aside>` with `</DrawerPanel>`.
 }
 ```
 
-- [ ] **Step 6: Delete the replaced composables:** `git rm web/src/composables/useDrawerSize.js web/src/composables/useResizablePanel.js web/tests/useResizablePanel.test.js`, then `grep -rn "useDrawerSize\|useResizablePanel" /storage/development/lioneil/diskette/web/src /storage/development/lioneil/diskette/web/tests` prints nothing. The comment in `app.css` over `body.dk-resizing` names "the resize composable", which is still true of `useDrawerStack`.
-- [ ] **Step 7: Checks:** `cd /storage/development/lioneil/diskette/web && npm run lint && npm test && npm run build` → each exits 0.
-- [ ] **Step 8: Commit:** `git add -A web && git commit -m "refactor(web): render the ticket drawer through a shared drawer panel on the stack"`.
+- [x] **Step 6: Delete the replaced composables:** `git rm web/src/composables/useDrawerSize.js web/src/composables/useResizablePanel.js web/tests/useResizablePanel.test.js`, then `grep -rn "useDrawerSize\|useResizablePanel" /storage/development/lioneil/diskette/web/src /storage/development/lioneil/diskette/web/tests` prints nothing. The comment in `app.css` over `body.dk-resizing` names "the resize composable", which is still true of `useDrawerStack`.
+- [x] **Step 7: Checks:** `cd /storage/development/lioneil/diskette/web && npm run lint && npm test && npm run build` → each exits 0.
+- [x] **Step 8: Commit:** `git add -A web && git commit -m "refactor(web): render the ticket drawer through a shared drawer panel on the stack"`.
 
 ### Testing
 
-- [ ] **Unit** · `web/tests/useDrawerStack.test.js`: defaults and stored widths, blocked storage, closed layout, give-way order at 1440, 1100 and 960 px, cover below 940 px and at 390 px, no squeeze, key steps and saving, drag and save, reset, custom properties, glide on open and close, no glide on arrival, with reduced motion or in cover, the final width, cleanup.
-- [ ] **Feature** · `cd /storage/development/lioneil/diskette/web && npm run lint && npm run build` exit 0; `grep -rn "useDrawerSize\|useResizablePanel" web/src web/tests` finds nothing.
-- [ ] **Verification** · Spec VP-1 (the closed-document part): tick only after its Verified when holds (use the `verification` skill).
+- [x] **Unit** · `web/tests/useDrawerStack.test.js`: defaults and stored widths, blocked storage, closed layout, give-way order at 1440, 1100 and 960 px, cover below 940 px and at 390 px, no squeeze, key steps and saving, drag and save, reset, custom properties, glide on open and close, no glide on arrival, with reduced motion or in cover, the final width, cleanup.
+- [x] **Feature** · `cd /storage/development/lioneil/diskette/web && npm run lint && npm run build` exit 0; `grep -rn "useDrawerSize\|useResizablePanel" web/src web/tests` finds nothing.
+- [x] **Verification** · Spec VP-1 (the closed-document part): tick only after its Verified when holds (use the `verification` skill).
 
 ##### Manual *(covers VP-1, with no document open)*
 
@@ -784,7 +784,7 @@ Rows replace the accordion, a click opens the document drawer beside the ticket 
 - Consumes: `useRoute()`, `useRouter().replace(location)`; `useAnnounce() -> { announce(text) }`.
 - Produces: `useDocumentDrawer({ ticket?: MaybeRefOrGetter<{code}|null>, docs?: MaybeRefOrGetter<Doc[]> }) -> { path: ComputedRef<string>, doc: ComputedRef<Doc|null>, byReader: Ref<boolean>, isOpen(path): boolean, open(path): Promise<void>, close({ returnFocus?: boolean }?): Promise<void>, toggle(path, { returnFocus?: boolean }?): Promise<void>, focusRow(path): void }`, with `Doc = { kind: string, path: string }`. Rows are found by `[data-doc-path]`.
 
-- [ ] **Step 1: Write the failing test** `web/tests/useDocumentDrawer.test.js`:
+- [x] **Step 1: Write the failing test** `web/tests/useDocumentDrawer.test.js`:
 
 ```js
 // @vitest-environment happy-dom
@@ -909,8 +909,8 @@ describe('the open document', () => {
 });
 ```
 
-- [ ] **Step 2: Run it, watch it fail:** `cd /storage/development/lioneil/diskette/web && npm test -- tests/useDocumentDrawer.test.js` → FAIL (`Failed to resolve import "@/composables/useDocumentDrawer.js"`).
-- [ ] **Step 3: Create** `web/src/composables/useDocumentDrawer.js`:
+- [x] **Step 2: Run it, watch it fail:** `cd /storage/development/lioneil/diskette/web && npm test -- tests/useDocumentDrawer.test.js` → FAIL (`Failed to resolve import "@/composables/useDocumentDrawer.js"`).
+- [x] **Step 3: Create** `web/src/composables/useDocumentDrawer.js`:
 
 ```js
 import { computed, nextTick, ref, toValue, watch } from 'vue';
@@ -998,9 +998,9 @@ export function useDocumentDrawer({ ticket = null, docs = [] } = {}) {
 }
 ```
 
-- [ ] **Step 4: Run it, watch it pass:** same command → PASS (9 tests).
-- [ ] **Step 5: Checks:** `cd /storage/development/lioneil/diskette/web && npm run lint && npm test && npm run build` → each exits 0.
-- [ ] **Step 6: Commit:** `git add -A web && git commit -m "feat(web): keep the open document in the address"`.
+- [x] **Step 4: Run it, watch it pass:** same command → PASS (9 tests).
+- [x] **Step 5: Checks:** `cd /storage/development/lioneil/diskette/web && npm run lint && npm test && npm run build` → each exits 0.
+- [x] **Step 6: Commit:** `git add -A web && git commit -m "feat(web): keep the open document in the address"`.
 
 ### Task 4: A document's label, and its file for the drawer
 
@@ -1014,7 +1014,7 @@ export function useDocumentDrawer({ ticket = null, docs = [] } = {}) {
 - Produces: `useDocumentLabel(doc: MaybeRefOrGetter<Doc>) -> { kind: ComputedRef<string>, fileName: ComputedRef<string>, icon: ComputedRef<Component>, fileUrl: ComputedRef<string>, copyPath(): Promise<boolean> }`.
 - Produces: `useDocumentFile(doc: MaybeRefOrGetter<Doc>, { body: Ref<HTMLElement|null>, title: Ref<HTMLElement|null>, focus: MaybeRefOrGetter<boolean> }) -> { text: Ref<string|null>, failure: Ref<object|null>, loading: Ref<boolean> }`.
 
-- [ ] **Step 1: Write the failing tests.** `web/tests/useDocumentLabel.test.js`:
+- [x] **Step 1: Write the failing tests.** `web/tests/useDocumentLabel.test.js`:
 
 ```js
 import { describe, expect, it, vi } from 'vitest';
@@ -1182,8 +1182,8 @@ describe('the document file', () => {
 });
 ```
 
-- [ ] **Step 2: Run them, watch them fail:** `cd /storage/development/lioneil/diskette/web && npm test -- tests/useDocumentLabel.test.js tests/useDocumentFile.test.js` → FAIL (`useDocumentLabel.js` does not resolve; `useDocumentFile` is called with the old `(doc, el, target)` signature and has no `loading` on first call).
-- [ ] **Step 3: Create** `web/src/composables/useDocumentLabel.js`:
+- [x] **Step 2: Run them, watch them fail:** `cd /storage/development/lioneil/diskette/web && npm test -- tests/useDocumentLabel.test.js tests/useDocumentFile.test.js` → FAIL (`useDocumentLabel.js` does not resolve; `useDocumentFile` is called with the old `(doc, el, target)` signature and has no `loading` on first call).
+- [x] **Step 3: Create** `web/src/composables/useDocumentLabel.js`:
 
 ```js
 import { computed, toValue } from 'vue';
@@ -1222,7 +1222,7 @@ export function useDocumentLabel(doc) {
 }
 ```
 
-- [ ] **Step 4: Replace** `web/src/composables/useDocumentFile.js` with:
+- [x] **Step 4: Replace** `web/src/composables/useDocumentFile.js` with:
 
 ```js
 import { nextTick, ref, toValue, watch } from 'vue';
@@ -1296,9 +1296,9 @@ export function useDocumentFile(doc, { body, title, focus }) {
 
 `DocSection.vue` still calls `useDocumentFile` with the old arguments until Task 6 rewrites it. Lint, the tests and the build stay green (nothing checks the call's shape), but the accordion stops loading its text in the browser, so Phase 2 ships only once Tasks 6 and 7 are in.
 
-- [ ] **Step 5: Run them, watch them pass:** same command → PASS (12 tests).
-- [ ] **Step 6: Checks:** `cd /storage/development/lioneil/diskette/web && npm run lint && npm test && npm run build` → each exits 0.
-- [ ] **Step 7: Commit:** `git add -A web && git commit -m "feat(web): load a document for the document drawer and reload it live"`.
+- [x] **Step 5: Run them, watch them pass:** same command → PASS (12 tests).
+- [x] **Step 6: Checks:** `cd /storage/development/lioneil/diskette/web && npm run lint && npm test && npm run build` → each exits 0.
+- [x] **Step 7: Commit:** `git add -A web && git commit -m "feat(web): load a document for the document drawer and reload it live"`.
 
 ### Task 5: Outline groups read any element that names a kind
 
@@ -1310,7 +1310,7 @@ export function useDocumentFile(doc, { body, title, focus }) {
 - Consumes: `useOutline(scroller: () => HTMLElement|null) -> { headings, groups, active, LEAST, go }`.
 - Produces: no new exports; a heading inside any `[data-kind]` element groups under that kind and its Markdown file name.
 
-- [ ] **Step 1: Write the failing test** `web/tests/useOutline.test.js`:
+- [x] **Step 1: Write the failing test** `web/tests/useOutline.test.js`:
 
 ```js
 // @vitest-environment happy-dom
@@ -1344,11 +1344,11 @@ describe('the outline', () => {
 });
 ```
 
-- [ ] **Step 2: Run it, watch it fail:** `cd /storage/development/lioneil/diskette/web && npm test -- tests/useOutline.test.js` → FAIL (the group's label is `'Ticket'`).
-- [ ] **Step 3: Change the lookup.** In `web/src/composables/useOutline.js`, replace `const doc = h.closest('.accordion[data-kind]');` with `const doc = h.closest('[data-kind]');`.
-- [ ] **Step 4: Run it, watch it pass:** same command → PASS.
-- [ ] **Step 5: Checks:** `cd /storage/development/lioneil/diskette/web && npm run lint && npm test && npm run build` → each exits 0.
-- [ ] **Step 6: Commit:** `git add -A web && git commit -m "refactor(web): read an outline group's kind from any element that names one"`.
+- [x] **Step 2: Run it, watch it fail:** `cd /storage/development/lioneil/diskette/web && npm test -- tests/useOutline.test.js` → FAIL (the group's label is `'Ticket'`).
+- [x] **Step 3: Change the lookup.** In `web/src/composables/useOutline.js`, replace `const doc = h.closest('.accordion[data-kind]');` with `const doc = h.closest('[data-kind]');`.
+- [x] **Step 4: Run it, watch it pass:** same command → PASS.
+- [x] **Step 5: Checks:** `cd /storage/development/lioneil/diskette/web && npm run lint && npm test && npm run build` → each exits 0.
+- [x] **Step 6: Commit:** `git add -A web && git commit -m "refactor(web): read an outline group's kind from any element that names one"`.
 
 ### Task 6: Each document as one row
 
@@ -1361,7 +1361,7 @@ describe('the outline', () => {
 - Consumes: `useDocumentLabel(doc) -> { kind, fileName, icon, copyPath }`; `useDocumentDrawer() -> { isOpen(path), toggle(path), focusRow(path) }`; `writes.addDoc(code, kind): Promise<{ kind, path } | null>` (resolves after the ticket has reloaded).
 - Produces: `<DocSection :doc>`; the row's toggle has `data-doc-path`.
 
-- [ ] **Step 1: Replace** `web/src/components/document/DocSection.vue` with:
+- [x] **Step 1: Replace** `web/src/components/document/DocSection.vue` with:
 
 ```vue
 <script setup>
@@ -1480,7 +1480,7 @@ const { isOpen, toggle } = useDocumentDrawer();
 </style>
 ```
 
-- [ ] **Step 2: The Documents section.** In `web/src/components/ticket/ItemDetail.vue`, replace:
+- [x] **Step 2: The Documents section.** In `web/src/components/ticket/ItemDetail.vue`, replace:
 
 ```html
           <div v-if="docs.length" class="dk-docs">
@@ -1509,7 +1509,7 @@ Remove `import { useRoute } from 'vue-router';` and `const route = useRoute();`,
 }
 ```
 
-- [ ] **Step 3: Focus the new row after adding.** In `web/src/composables/useAddDocument.js`, change the import to `import { computed, nextTick, ref, watch } from 'vue';`, add `import { useDocumentDrawer } from '@/composables/useDocumentDrawer.js';`, add `const { focusRow } = useDocumentDrawer();` under `const { meta } = useMeta();`, and replace `add`:
+- [x] **Step 3: Focus the new row after adding.** In `web/src/composables/useAddDocument.js`, change the import to `import { computed, nextTick, ref, watch } from 'vue';`, add `import { useDocumentDrawer } from '@/composables/useDocumentDrawer.js';`, add `const { focusRow } = useDocumentDrawer();` under `const { meta } = useMeta();`, and replace `add`:
 
 ```js
   // The new document's row takes the focus, so it can be read or copied from there; the document does not open.
@@ -1525,8 +1525,8 @@ Remove `import { useRoute } from 'vue-router';` and `const route = useRoute();`,
   }
 ```
 
-- [ ] **Step 4: Checks:** `cd /storage/development/lioneil/diskette/web && npm run lint && npm test && npm run build` → each exits 0. Until Task 7 lands, a row toggles `?doc=` without a drawer to show it; the phase ships with Task 7.
-- [ ] **Step 5: Commit:** `git add -A web && git commit -m "feat(web): show each document as a row that toggles it"`.
+- [x] **Step 4: Checks:** `cd /storage/development/lioneil/diskette/web && npm run lint && npm test && npm run build` → each exits 0. Until Task 7 lands, a row toggles `?doc=` without a drawer to show it; the phase ships with Task 7.
+- [x] **Step 5: Commit:** `git add -A web && git commit -m "feat(web): show each document as a row that toggles it"`.
 
 ### Task 7: The document drawer
 
@@ -1540,7 +1540,7 @@ Remove `import { useRoute } from 'vue-router';` and `const route = useRoute();`,
 - Consumes: `useDocumentLabel(doc) -> { kind, fileName, icon, fileUrl, copyPath }`; `useDocumentFile(doc, { body, title, focus }) -> { text, failure, loading }`; `useDocumentDrawer({ ticket, docs }) -> { doc, byReader, close, ... }`; `useDrawerStack({ code, open }) -> { document, margin, beside, cover, animate, moving, finalWidth, style }`; `DrawerPanel` props `tag`, `panel`, `label`, `margin`, `handles`; `Markdown` props `source`, `path`, `root`; `OutlineRail` prop `scroller`; `SkeletonLines` prop `title`; `MarkdownWindow`; `CopyButton` prop `copy`.
 - Produces: `<DocumentDrawer :doc :root :panel :margin :cover :final-width :focus-on-open>`; `useTicketPanel(...)` also returns `documents`.
 
-- [ ] **Step 1: Escape and the open document in the ticket panel.** In `web/src/composables/useTicketPanel.js`, add `import { useDocumentDrawer } from '@/composables/useDocumentDrawer.js';`, add after the `docs` computed:
+- [x] **Step 1: Escape and the open document in the ticket panel.** In `web/src/composables/useTicketPanel.js`, add `import { useDocumentDrawer } from '@/composables/useDocumentDrawer.js';`, add after the `docs` computed:
 
 ```js
   // The document read beside the ticket, named in the address.
@@ -1561,7 +1561,7 @@ replace `onEscape` with:
 
 and return `documents` with the rest: `return { offline, ticket: shown, notFound, error, root, docs, documents, writes, copyCode, copyLink, copyPath };`.
 
-- [ ] **Step 2: Create** `web/src/components/document/DocumentDrawer.vue`:
+- [x] **Step 2: Create** `web/src/components/document/DocumentDrawer.vue`:
 
 ```vue
 <script setup>
@@ -1849,7 +1849,7 @@ const { close } = useDocumentDrawer();
 </style>
 ```
 
-- [ ] **Step 3: The ticket drawer holds the document drawer.** In `web/src/components/ticket/ItemDetail.vue`: add `import DocumentDrawer from '@/components/document/DocumentDrawer.vue';`, change `import { useTemplateRef } from 'vue';` to `import { computed, useTemplateRef } from 'vue';`, add `documents` to the names taken from `useTicketPanel(...)`, and replace `const stack = useDrawerStack({ code: '', open: false });` with:
+- [x] **Step 3: The ticket drawer holds the document drawer.** In `web/src/components/ticket/ItemDetail.vue`: add `import DocumentDrawer from '@/components/document/DocumentDrawer.vue';`, change `import { useTemplateRef } from 'vue';` to `import { computed, useTemplateRef } from 'vue';`, add `documents` to the names taken from `useTicketPanel(...)`, and replace `const stack = useDrawerStack({ code: '', open: false });` with:
 
 ```js
 const shownCode = computed(() => shown.value?.code ?? '');
@@ -1879,15 +1879,15 @@ On the `DrawerPanel` root, replace `:margin="stack.margin"` with `:margin="stack
     </Transition>
 ```
 
-- [ ] **Step 4: Reduced motion.** In `web/src/styles/app.css`, inside `@media (prefers-reduced-motion: reduce)`, add `.dk-document-drawer,` to the `animation: none !important` list, and add `.dk-document-swap-enter-active,` and `.dk-document-swap-leave-active` to the `transition: none !important` list.
-- [ ] **Step 5: Checks:** `cd /storage/development/lioneil/diskette/web && npm run lint && npm test && npm run build` → each exits 0.
-- [ ] **Step 6: Commit:** `git add -A web && git commit -m "feat(web): read a ticket's documents in a drawer beside it"`.
+- [x] **Step 4: Reduced motion.** In `web/src/styles/app.css`, inside `@media (prefers-reduced-motion: reduce)`, add `.dk-document-drawer,` to the `animation: none !important` list, and add `.dk-document-swap-enter-active,` and `.dk-document-swap-leave-active` to the `transition: none !important` list.
+- [x] **Step 5: Checks:** `cd /storage/development/lioneil/diskette/web && npm run lint && npm test && npm run build` → each exits 0.
+- [x] **Step 6: Commit:** `git add -A web && git commit -m "feat(web): read a ticket's documents in a drawer beside it"`.
 
 ### Testing
 
-- [ ] **Unit** · `web/tests/useDocumentDrawer.test.js`: open and close through the address with filters kept, toggle, unknown doc, focus return, announcements, quiet arrival, removal. `web/tests/useDocumentLabel.test.js`: kind, file name, icons, encoded address, copy. `web/tests/useDocumentFile.test.js`: skeleton, first-load failure, switch from the top, live reload keeping scroll and text, overtaken answers, heading focus. `web/tests/useOutline.test.js`: a `[data-kind]` group.
-- [ ] **Feature** · `cd /storage/development/lioneil/diskette/web && npm run lint && npm run build` exit 0; `grep -rn "accordion" web/src/components/ticket web/src/components/document web/src/composables` finds nothing.
-- [ ] **Verification** · Spec VP-1, VP-2, VP-3, VP-4, VP-6 (the beside-the-ticket part) and VP-7 (states and focus after adding): tick only after each Verified when holds (use the `verification` skill).
+- [x] **Unit** · `web/tests/useDocumentDrawer.test.js`: open and close through the address with filters kept, toggle, unknown doc, focus return, announcements, quiet arrival, removal. `web/tests/useDocumentLabel.test.js`: kind, file name, icons, encoded address, copy. `web/tests/useDocumentFile.test.js`: skeleton, first-load failure, switch from the top, live reload keeping scroll and text, overtaken answers, heading focus. `web/tests/useOutline.test.js`: a `[data-kind]` group.
+- [x] **Feature** · `cd /storage/development/lioneil/diskette/web && npm run lint && npm run build` exit 0; `grep -rn "accordion" web/src/components/ticket web/src/components/document web/src/composables` finds nothing.
+- [x] **Verification** · Spec VP-1, VP-2, VP-3, VP-4, VP-6 (the beside-the-ticket part) and VP-7 (states and focus after adding): tick only after each Verified when holds (use the `verification` skill).
 
 ##### Manual *(covers VP-1, VP-2, VP-3, VP-4, VP-6, VP-7)*
 
@@ -1934,7 +1934,7 @@ In a window narrower than 940 px and on a phone, the open document covers the ti
 - Consumes: `useFocusTrap(container: MaybeRefOrGetter<HTMLElement|null>, active: MaybeRefOrGetter<boolean>)`.
 - Produces: no new exports; controls inside an `[inert]` element are left out of the Tab cycle.
 
-- [ ] **Step 1: Write the failing test.** Append to `web/tests/useFocusTrap.test.js` (its `byId` and `tab` helpers are at the top of the file):
+- [x] **Step 1: Write the failing test.** Append to `web/tests/useFocusTrap.test.js` (its `byId` and `tab` helpers are at the top of the file):
 
 ```js
 // A document covering the ticket drawer: the ticket's controls are inert, so Tab cycles through the document's.
@@ -1968,8 +1968,8 @@ describe('a document covering the ticket', () => {
 });
 ```
 
-- [ ] **Step 2: Run it, watch it fail:** `cd /storage/development/lioneil/diskette/web && npm test -- tests/useFocusTrap.test.js` → FAIL (focus goes to `t1`).
-- [ ] **Step 3: Skip inert controls.** In `web/src/composables/useFocusTrap.js`, replace the two lines:
+- [x] **Step 2: Run it, watch it fail:** `cd /storage/development/lioneil/diskette/web && npm test -- tests/useFocusTrap.test.js` → FAIL (focus goes to `t1`).
+- [x] **Step 3: Skip inert controls.** In `web/src/composables/useFocusTrap.js`, replace the two lines:
 
 ```js
     // Enabled and rendered, in document order. offsetParent is null for display: none.
@@ -1984,9 +1984,9 @@ with:
     return [...el.querySelectorAll(SEL)].filter((n) => !n.disabled && n.offsetParent !== null && !n.closest('[inert]'));
 ```
 
-- [ ] **Step 4: Run it, watch it pass:** same command → PASS (3 tests).
-- [ ] **Step 5: Checks:** `cd /storage/development/lioneil/diskette/web && npm run lint && npm test && npm run build` → each exits 0.
-- [ ] **Step 6: Commit:** `git add -A web && git commit -m "fix(web): leave inert controls out of the focus trap"`.
+- [x] **Step 4: Run it, watch it pass:** same command → PASS (3 tests).
+- [x] **Step 5: Checks:** `cd /storage/development/lioneil/diskette/web && npm run lint && npm test && npm run build` → each exits 0.
+- [x] **Step 6: Commit:** `git add -A web && git commit -m "fix(web): leave inert controls out of the focus trap"`.
 
 ### Task 9: Covering the ticket, and the phone sheet
 
@@ -1999,7 +1999,7 @@ with:
 - Consumes: `useDrawerStack(...) -> { cover: ComputedRef<boolean> }`; `useDocumentDrawer() -> { close({ returnFocus }) }`.
 - Produces: `DocumentDrawer` gains the prop `code: string` (the ticket's code, which the back button names).
 
-- [ ] **Step 1: Create** `web/src/components/icons/IconArrowLeft.vue`:
+- [x] **Step 1: Create** `web/src/components/icons/IconArrowLeft.vue`:
 
 ```vue
 <!-- Lucide "arrow-left", https://lucide.dev/icons/arrow-left -->
@@ -2011,7 +2011,7 @@ with:
 </template>
 ```
 
-- [ ] **Step 2: The back button.** In `web/src/components/document/DocumentDrawer.vue`: add `import IconArrowLeft from '@/components/icons/IconArrowLeft.vue';`; add to the JSDoc `@property {string} code - The ticket's code, which the back button names.` and to `defineProps` `code: { type: String, required: true },`; make the header start with:
+- [x] **Step 2: The back button.** In `web/src/components/document/DocumentDrawer.vue`: add `import IconArrowLeft from '@/components/icons/IconArrowLeft.vue';`; add to the JSDoc `@property {string} code - The ticket's code, which the back button names.` and to `defineProps` `code: { type: String, required: true },`; make the header start with:
 
 ```html
         <Button
@@ -2028,7 +2028,7 @@ with:
 
 and add `v-if="!cover"` to the "Close the ..." button.
 
-- [ ] **Step 3: Cover and phone styles.** In the same file's `<style scoped>`, after the `.dk-document-drawer.cover.dock-panel` rule, add:
+- [x] **Step 3: Cover and phone styles.** In the same file's `<style scoped>`, after the `.dk-document-drawer.cover.dock-panel` rule, add:
 
 ```css
 .dk-document-drawer.cover.dock-panel {
@@ -2097,7 +2097,7 @@ and at the end of the block:
 }
 ```
 
-- [ ] **Step 4: The ticket under the cover.** In `web/src/components/ticket/ItemDetail.vue`: on the `DrawerPanel` root add `:handles="!stack.cover.value"`; wrap the ticket's own content (the `.grabber`, the `.drawer-head`, the `OutlineRail` and the `.drawer-body`, everything before the `<Transition>`) in:
+- [x] **Step 4: The ticket under the cover.** In `web/src/components/ticket/ItemDetail.vue`: on the `DrawerPanel` root add `:handles="!stack.cover.value"`; wrap the ticket's own content (the `.grabber`, the `.drawer-head`, the `OutlineRail` and the `.drawer-body`, everything before the `<Transition>`) in:
 
 ```html
     <div class="dk-ticket-view" :inert="stack.cover.value">
@@ -2114,21 +2114,21 @@ add `:code="code"` to `<DocumentDrawer>`, and add to the styles:
 }
 ```
 
-- [ ] **Step 5: Checks:** `cd /storage/development/lioneil/diskette/web && npm run lint && npm test && npm run build` → each exits 0.
-- [ ] **Step 6: Commit:** `git add -A web && git commit -m "feat(web): cover the ticket drawer with the document in a narrow window and on a phone"`.
+- [x] **Step 5: Checks:** `cd /storage/development/lioneil/diskette/web && npm run lint && npm test && npm run build` → each exits 0.
+- [x] **Step 6: Commit:** `git add -A web && git commit -m "feat(web): cover the ticket drawer with the document in a narrow window and on a phone"`.
 
 ### Testing
 
-- [ ] **Unit** · `web/tests/useFocusTrap.test.js`: Tab and Shift+Tab wrap inside the document past the inert ticket; the existing dialog cases stay green.
-- [ ] **Feature** · `cd /storage/development/lioneil/diskette/web && npm run lint && npm run build` exit 0.
-- [ ] **Verification** · Spec VP-5, VP-6 (cover part), VP-7 (390 px layout): tick only after each Verified when holds (use the `verification` skill).
+- [x] **Unit** · `web/tests/useFocusTrap.test.js`: Tab and Shift+Tab wrap inside the document past the inert ticket; the existing dialog cases stay green.
+- [x] **Feature** · `cd /storage/development/lioneil/diskette/web && npm run lint && npm run build` exit 0.
+- [x] **Verification** · Spec VP-5, VP-6 (cover part), VP-7 (390 px layout): tick only after each Verified when holds (use the `verification` skill).
 
 ##### Manual *(covers VP-5, VP-6, VP-7)*
 
 1. Build: `cd /storage/development/lioneil/diskette/web && npm run build && cd .. && go build -o diskette ./cmd/diskette`.
 2. Start the server: `cd /storage/development/lioneil/diskette && ./diskette serve --port 7749 > /tmp/claude-1000/-storage-development-lioneil-diskette/0866b3d0-b3dc-4a14-8166-f9128bf92b1d/scratchpad/serve.log 2>&1 & echo $! > /tmp/claude-1000/-storage-development-lioneil-diskette/0866b3d0-b3dc-4a14-8166-f9128bf92b1d/scratchpad/serve.pid`.
-3. In a playwright script under `/tmp/claude-1000/-storage-development-lioneil-diskette/0866b3d0-b3dc-4a14-8166-f9128bf92b1d/scratchpad/pw/` (Chrome at `/usr/bin/google-chrome`, headless, `reducedMotion: 'no-preference'`), open http://localhost:7749/board/DEV-0033 at 900 × 900 and click the Spec row.
-4. At 100 ms, the document drawer's computed `clip-path` is an inset with a left value above 0 (the reveal is running). At 500 ms: `section.dk-document-drawer` covers `aside.dk-drawer` inside its 1 px left border (at 900 px: the drawer at left 220, width 480; the document at left 221, width 479), the header starts with "Back to DEV-0033", there is no "Close the spec" button, the drawer has no `.dk-resize-handle`, and `.dk-ticket-view` has the `inert` attribute.
+3. In a playwright script under `/tmp/claude-1000/-storage-development-lioneil-diskette/0866b3d0-b3dc-4a14-8166-f9128bf92b1d/scratchpad/pw/` (Chrome at `/usr/bin/google-chrome`, headless, `reducedMotion: 'no-preference'`), add the init script `localStorage.setItem('diskette.drawer.margin', '200')` (the positions below assume a 200 px margin), open http://localhost:7749/board/DEV-0033 at 900 × 900 and click the Spec row.
+4. At 100 ms, the document drawer's computed `clip-path` is an inset with a left value above 0 (the reveal is running). At 500 ms: `section.dk-document-drawer` covers `aside.dk-drawer` inside its 1 px left border (at 900 px: the drawer at left 220, width 480; the document at left 221, width 479), the header starts with an icon button whose accessible name is "Back to DEV-0033", there is no "Close the spec" button, the drawer has no `.dk-resize-handle`, and `.dk-ticket-view` has the `inert` attribute.
 5. Press Tab ten times: `document.activeElement` stays inside `section.dk-document-drawer` each time.
 6. Click "Back to DEV-0033": at 300 ms the drawer is gone, focus is on the Spec row, and `.dk-ticket-view` is no longer inert. Open the spec again and press Escape: the same result.
 7. Widen the window to 1440 with the spec open: the drawer moves beside the ticket at 680 px with a close button. Narrow it to 900: it covers again.
@@ -2143,34 +2143,34 @@ add `:code="code"` to `<DocumentDrawer>`, and add to the styles:
 
 ## User Testing Guide
 
-*Rehearsal: pending. A subagent drives this guide end to end once the last phase is built, and records the line here before the move to review.*
+*Rehearsed 2026-11-01: driven end to end, 5 steps corrected.*
 *Needs you: Setup step 3 (a browser with DevTools device mode and reduced motion emulation), and Walkthrough step 17 (a second device on your network), optional.*
 
 ### Setup
 
 1. Build the board and the binary: `cd /storage/development/lioneil/diskette && make build`.
 2. Make a scratch project for the live checks: `rm -rf /tmp/dk-reading && mkdir /tmp/dk-reading && cd /tmp/dk-reading && git init -q && /storage/development/lioneil/diskette/diskette init --key ABC && /storage/development/lioneil/diskette/diskette new "Cache the config" && /storage/development/lioneil/diskette/diskette doc ABC-0001 spec && /storage/development/lioneil/diskette/diskette doc ABC-0001 plan && /storage/development/lioneil/diskette/diskette doc ABC-0001 design`, then `{ printf '# Cache the config\n\n'; for n in 1 2 3 4 5 6; do printf '## Part %s\n\n' $n; for l in 1 2 3 4 5 6 7 8; do printf 'Line %s of part %s, long enough to wrap once the drawer is at its reading width of about seventy characters.\n\n' $l $n; done; done; } > /tmp/dk-reading/docs/dev/backlog/ABC-0001/ABC-0001-spec-cache-the-config.md` and `: > /tmp/dk-reading/docs/dev/backlog/ABC-0001/ABC-0001-plan-cache-the-config.md`.
-3. Use a Chromium browser with DevTools open: device mode for 900 px and 390 px widths, and Rendering → "Emulate CSS media feature prefers-reduced-motion".
+3. Use a Chromium browser with DevTools open: device mode for 900 px and 390 px widths, and the Rendering panel (DevTools menu, More tools, Rendering) → "Emulate CSS media feature prefers-reduced-motion".
 4. In one terminal, serve this repo in the foreground: `cd /storage/development/lioneil/diskette && ./diskette serve --port 7700`.
 
 ### Walkthrough *(covers VP-1 to VP-7)*
 
 1. Open http://localhost:7700/board/DEV-0033 in a window 1440 px wide. In the Documents section, two rows read "Spec DEV-0033-spec-show-the-active-sprint-on-the-web-board.md" and "Plan DEV-0033-plan-show-the-active-sprint-on-the-web-board.md", each with a copy button at its end, and no chevrons.
-2. Click the Spec row. The document drawer grows in from the margin's edge while the ticket drawer slides left, in about a quarter second. The address ends with `?doc=docs/dev/done/DEV-0033/DEV-0033-spec-show-the-active-sprint-on-the-web-board.md` (encoded). The Spec row is tinted with the accent. Lines read at about 70 characters.
+2. Click the Spec row. The document drawer grows in from the margin's edge while the ticket drawer slides left, in about a quarter second. The address ends with `?doc=` followed by the spec's path, `docs/dev/done/DEV-0033/DEV-0033-spec-show-the-active-sprint-on-the-web-board.md`. The Spec row is tinted with the accent. Lines read at about 70 characters.
 3. Hover the left gutter of the document: the outline lists the spec's headings under "Spec". Pick "Verification Plan": the document scrolls there. Scroll the document: the ticket beside it does not move.
 4. Click the Plan row: the content changes with a short crossfade, no slide; the Plan row is now the tinted one. In the plan's first line, click the spec's file name link: the spec comes back.
 5. Drag the document drawer's left edge to make it narrower, then reload the page: the spec reopens at once at the new width. Double click the edge: back to 680 px.
 6. Press Escape: the drawer slides closed and focus is on the Spec row. Press Escape again: the ticket closes. Reopen DEV-0033, click the Spec row, then click it again: the drawer closes and focus stays on the row.
 7. Narrow the window to about 1100 px with the spec open: the margin is gone and the document is narrower. Widen it again: the margin returns.
-8. Switch the device toolbar to 900 px wide and open the spec: it covers the ticket drawer with a reveal from the right, starts with "Back to DEV-0033", and Tab stays inside it. Click the back button: the ticket shows with focus on the Spec row.
+8. Switch the device toolbar to 900 px wide and open the spec: it covers the ticket drawer with a reveal from the right, starts with a back arrow (named "Back to DEV-0033"), and Tab stays inside it. Click the back arrow: the ticket shows with focus on the Spec row.
 9. Switch to 390 px, open DEV-0033 and tap the Spec row: the document is a sheet over the ticket's sheet with a back button. Tap back: the ticket sheet, with focus on the Spec row. The page never scrolls sideways.
 10. Back at 1440 px, turn on reduced motion emulation, open and close the spec: the drawers change place at once. Turn the emulation off.
 11. Open http://localhost:7700/board/DEV-0022: the Documents section reads "No spec yet.".
 12. Open DEV-0033's spec, then press Ctrl+P, type `DEV-0010` and press Enter: the document drawer is gone. Paste http://localhost:7700/board/DEV-0010?doc=docs%2Fdev%2Fdone%2FDEV-0010%2FDEV-0010-plan-sprints.md into the address bar: DEV-0010's plan opens.
-13. Switch to dark in Settings and look over the open drawer and the selected row: text and tint read clearly. Compare with the mockup at `/storage/development/lioneil/diskette/docs/dev/in-progress/DEV-0049/progress/mockup/index.html` set to dark.
+13. Switch to dark in Settings and look over the open drawer and the selected row: text and tint read clearly. Compare with the mockup at `/storage/development/lioneil/diskette/docs/dev/in-progress/DEV-0049/progress/mockup/index.html#/board/DEV-0004` set to dark, with its Spec row clicked to open the document drawer.
 14. Stop the server with Ctrl+C. In the same terminal, serve the scratch project: `cd /tmp/dk-reading && /storage/development/lioneil/diskette/diskette serve --port 7701`, and open http://localhost:7701/board/ABC-0001. Open the Spec and scroll a little. In a second terminal run `printf '\n## Added from the terminal\n\nA line written while the drawer was open.\n' >> /tmp/dk-reading/docs/dev/backlog/ABC-0001/ABC-0001-spec-cache-the-config.md`: within a couple of seconds the new section appears and the scroll position stays.
 15. Click the Plan row: "This file is empty.". Click the Design row, then run `rm /tmp/dk-reading/docs/dev/backlog/ABC-0001/ABC-0001-design-cache-the-config.md`: the drawer closes on its own.
-16. Click "Add document", type `notes` and press Enter: a Notes row appears with the focus on it, and nothing opens.
+16. Click "Add" beside the Documents heading, type `notes` and press Enter: a Notes row appears with the focus on it, and nothing opens.
 17. Optional, needs a second device: stop the server, run `cd /storage/development/lioneil/diskette && ./diskette serve --host <this machine's LAN address> --port 7700` (without `--allow-writes`), and open the address it prints on the other device. Documents open and close the same way, and no "Add document" button shows.
 
 ### Cleanup

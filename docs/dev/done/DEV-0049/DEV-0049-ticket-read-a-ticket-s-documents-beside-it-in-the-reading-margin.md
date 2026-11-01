@@ -6,9 +6,10 @@ reporter: lioneil
 labels: [Quality of Life]
 points: 8
 created: 2026-11-01T11:24:00+08:00
-updated: 2026-11-01T13:04:40+08:00
+updated: 2026-11-01T13:51:48+08:00
 sprint: SPRINT-0001
 links: {blocks: [DEV-0050]}
+resolved: 2026-11-01T13:51:48+08:00
 ---
 
 Open a ticket's Spec, Plan or any other document in a second drawer, stacked between the ticket drawer and the reading margin, and retire the accordion. A click on a document row opens the document drawer with one animation at a comfortable reading width, so the document and the ticket sit side by side and the reading margin keeps its place.
@@ -27,16 +28,16 @@ As someone reviewing a ticket's spec or plan, I want to open the document beside
 
 ### Acceptance Criteria
 
-1. [ ] Each document row in the Documents section is one button: its kind icon, kind and file name, with the copy button kept at its end. The accordion, its chevron and the inline rendering of documents are gone.
-2. [ ] **When** the user clicks a document row on a wide screen, **then** a document drawer opens with one animation between the ticket drawer and the reading margin, and the ticket drawer slides left to make room. The document drawer holds a header with the kind, file name, copy path, open file and close buttons, and the rendered document below it, scrolling on its own.
-3. [ ] The document drawer opens at a comfortable reading width (about 70 characters of body text). Its left edge is a resize handle, like the ticket drawer's, and its width is remembered under its own key. The reading margin keeps its width and position.
-4. [ ] When the window runs short of room for the ticket drawer, the document drawer, the margin and the board's gap, the margin gives way first, then the document drawer narrows to its minimum (about 420 px). Dragging one handle never squeezes the other panel. The margin returns to its saved width when the document drawer closes.
-5. [ ] **When** the user closes the document drawer (its close button, Escape inside it, or the open row again), **then** it animates closed, the ticket drawer slides back, and focus returns to the row.
-6. [ ] **Given** a document is open, **when** the user clicks another document's row, **then** the document drawer shows that document without animating again, and the open document's row shows as selected.
-7. [ ] **Given** a window too narrow for both drawers at their minimums, or a phone, **when** the user opens a document, **then** the document drawer covers the ticket drawer (on a phone, a full sheet over the ticket's sheet) with a back button that returns to the ticket and puts focus on the row.
-8. [ ] The open document is named in the address (`?doc=<path>`, the link the accordion used, so existing links open the drawer), and a reload or a shared link opens it again. Opening another ticket closes the document drawer.
-9. [ ] With reduced motion, the drawers change place at once, with no animation.
-10. [ ] The document drawer carries its own jump-to-section outline (`OutlineRail`, as the ticket body has) at the left of its scrolling body, built from the open document's headings, tracking the section in view, and rebuilt when another document opens. It works beside the ticket drawer's own outline.
+1. [x] Each document row in the Documents section is one button: its kind icon, kind and file name, with the copy button kept at its end. The accordion, its chevron and the inline rendering of documents are gone.
+2. [x] **When** the user clicks a document row on a wide screen, **then** a document drawer opens with one animation between the ticket drawer and the reading margin, and the ticket drawer slides left to make room. The document drawer holds a header with the kind, file name, copy path, open file and close buttons, and the rendered document below it, scrolling on its own.
+3. [x] The document drawer opens at a comfortable reading width (about 70 characters of body text). Its left edge is a resize handle, like the ticket drawer's, and its width is remembered under its own key. The reading margin keeps its width and position.
+4. [x] When the window runs short of room for the ticket drawer, the document drawer, the margin and the board's gap, the margin gives way first, then the document drawer narrows to its minimum (about 420 px). Dragging one handle never squeezes the other panel. The margin returns to its saved width when the document drawer closes.
+5. [x] **When** the user closes the document drawer (its close button, Escape inside it, or the open row again), **then** it animates closed, the ticket drawer slides back, and focus returns to the row.
+6. [x] **Given** a document is open, **when** the user clicks another document's row, **then** the document drawer shows that document without animating again, and the open document's row shows as selected.
+7. [x] **Given** a window too narrow for both drawers at their minimums, or a phone, **when** the user opens a document, **then** the document drawer covers the ticket drawer (on a phone, a full sheet over the ticket's sheet) with a back button that returns to the ticket and puts focus on the row.
+8. [x] The open document is named in the address (`?doc=<path>`, the link the accordion used, so existing links open the drawer), and a reload or a shared link opens it again. Opening another ticket closes the document drawer.
+9. [x] With reduced motion, the drawers change place at once, with no animation.
+10. [x] The document drawer carries its own jump-to-section outline (`OutlineRail`, as the ticket body has) at the left of its scrolling body, built from the open document's headings, tracking the section in view, and rebuilt when another document opens. It works beside the ticket drawer's own outline.
 
 ### Feature checklist
 
