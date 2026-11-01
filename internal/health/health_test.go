@@ -46,7 +46,7 @@ func kinds(problems []api.Problem) []string {
 func TestScanFindsEachKind(t *testing.T) {
 	cfg := setup(t)
 	write(t, cfg, "docs/dev/backlog/ABC-0001/ABC-0001-ticket-broken.md", "no frontmatter\n")
-	write(t, cfg, "docs/dev/backlog/ABC-0002/ABC-0002-ticket-split.md", "---\ntitle: Split\nparent: ABC-0009\n---\n\n[gone](../ABC-0009/ABC-0009-ticket-gone.md)\n")
+	write(t, cfg, "docs/dev/backlog/ABC-0002/ABC-0002-ticket-split.md", "---\ntitle: Split\nparent: ABC-0009\npriority: Highest\n---\n\n[gone](../ABC-0009/ABC-0009-ticket-gone.md)\n")
 	write(t, cfg, "docs/dev/done/ABC-0002/notes.md", "Added on a branch.\n")
 	write(t, cfg, "docs/dev/backlog/ABC-0003/ABC-0003-ticket-one.md", "---\ntitle: One\n---\n")
 	write(t, cfg, "docs/dev/todo/ABC-0003/ABC-0003-ticket-two.md", "---\ntitle: Two\n---\n")
@@ -70,6 +70,7 @@ func TestScanFindsEachKind(t *testing.T) {
 		{Kind: "sequence", Code: "ABC-0004", Paths: []string{".diskette/sequence"}, Message: ".diskette/sequence is 0, below ABC-0004"},
 		{Kind: "link", Paths: []string{"docs/dev/backlog/ABC-0002/ABC-0002-ticket-split.md"}, Message: "../ABC-0009/ABC-0009-ticket-gone.md does not exist"},
 		{Kind: "reference", Code: "ABC-0002", Paths: []string{"docs/dev/backlog/ABC-0002/ABC-0002-ticket-split.md"}, Message: "parent ABC-0009 has no ticket"},
+		{Kind: "priority", Code: "ABC-0002", Paths: []string{"docs/dev/backlog/ABC-0002/ABC-0002-ticket-split.md"}, Message: "Highest is now Critical"},
 	}
 	for i := range want {
 		if !slices.Equal(problems[i].Paths, want[i].Paths) || problems[i].Code != want[i].Code || problems[i].Message != want[i].Message {
@@ -198,5 +199,39 @@ func TestScanReadsPercentEncodedLinkTargets(t *testing.T) {
 		if p.Kind == "link" {
 			t.Errorf("link problem %+v", p)
 		}
+	}
+}
+
+func TestFixRewritesARenamedPriorityAndKeepsTheRestOfTheFile(t *testing.T) {
+	cfg := setup(t)
+	top := write(t, cfg, "docs/dev/todo/ABC-0001/ABC-0001-ticket-top.md", "---\ntitle: Top\npriority: Highest # agreed in planning\nlabels: [perf]\nupdated: 2026-10-20T09:00:00+08:00\n---\n\nBody.\n")
+	bottom := write(t, cfg, "docs/dev/todo/ABC-0002/ABC-0002-ticket-bottom.md", "---\ntitle: Bottom\npriority: Lowest\n---\n")
+	write(t, cfg, "docs/dev/todo/ABC-0003/ABC-0003-ticket-fine.md", "---\ntitle: Fine\npriority: High\n---\n")
+	if err := os.WriteFile(filepath.Join(cfg.StateDir(), "sequence"), []byte("3\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+
+	fixed, err := Fix(cfg, func(string) (string, error) {
+		t.Fatal("nothing to renumber")
+		return "", nil
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got := kinds(fixed); !slices.Equal(got, []string{"priority", "priority"}) {
+		t.Fatalf("fixed %+v", fixed)
+	}
+	if fixed[0].Message != "Highest rewritten to Critical" || fixed[1].Message != "Lowest rewritten to Trivial" || !fixed[0].Fixed {
+		t.Errorf("messages %q %q", fixed[0].Message, fixed[1].Message)
+	}
+	data, _ := os.ReadFile(top)
+	if want := "---\ntitle: Top\npriority: Critical # agreed in planning\nlabels: [perf]\nupdated: 2026-10-20T09:00:00+08:00\n---\n\nBody.\n"; string(data) != want {
+		t.Errorf("top:\n%s", data)
+	}
+	if data, _ := os.ReadFile(bottom); !strings.Contains(string(data), "priority: Trivial\n") {
+		t.Errorf("bottom:\n%s", data)
+	}
+	if left, err := Scan(cfg); err != nil || len(left) != 0 {
+		t.Errorf("left %+v %v", left, err)
 	}
 }

@@ -21,7 +21,7 @@ import (
 )
 
 // Kinds are the kinds of problem, in the order they are reported and fixed.
-var Kinds = []string{"parse", "split", "duplicate", "orphan", "sprint", "sequence", "link", "reference"}
+var Kinds = []string{"parse", "split", "duplicate", "orphan", "sprint", "sequence", "link", "reference", "priority"}
 
 // finding is a problem with what a fix needs: the absolute paths behind Paths and, for a link, its target.
 type finding struct {
@@ -57,6 +57,7 @@ func scan(cfg *config.Config) ([]finding, error) {
 	}
 	s.copies()
 	s.references()
+	s.priorities()
 	sort.SliceStable(s.found, func(i, j int) bool {
 		return slices.Index(Kinds, s.found[i].Kind) < slices.Index(Kinds, s.found[j].Kind)
 	})
@@ -263,14 +264,19 @@ func unescape(p string) string {
 	return p
 }
 
-// references finds a parent or a link that names a code with no ticket.
-func (s *scanner) references() {
+// ticketPaths lists the paths of the ticket files that parsed, sorted.
+func (s *scanner) ticketPaths() []string {
 	paths := make([]string, 0, len(s.tickets))
 	for path := range s.tickets {
 		paths = append(paths, path)
 	}
 	sort.Strings(paths)
-	for _, path := range paths {
+	return paths
+}
+
+// references finds a parent or a link that names a code with no ticket.
+func (s *scanner) references() {
+	for _, path := range s.ticketPaths() {
 		d, code := s.tickets[path], filepath.Base(filepath.Dir(path))
 		if parent := d.Get("parent"); parent != "" && len(s.files[parent]) == 0 {
 			s.add("reference", code, "parent "+parent+" has no ticket", path)
@@ -282,6 +288,16 @@ func (s *scanner) references() {
 					s.add("reference", code, kind+" "+target+" has no ticket", path)
 				}
 			}
+		}
+	}
+}
+
+// priorities finds a ticket file that holds a priority name that was renamed, such as Highest for Critical.
+func (s *scanner) priorities() {
+	for _, path := range s.ticketPaths() {
+		old := s.tickets[path].Get("priority")
+		if now, renamed := store.RenamedPriorities[old]; renamed {
+			s.add("priority", filepath.Base(filepath.Dir(path)), old+" is now "+now, path)
 		}
 	}
 }
