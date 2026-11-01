@@ -5,7 +5,7 @@
 
 ## Problem
 
-The [DEV-0001 spec](../../in-progress/DEV-0001/DEV-0001-spec-diskette.md) promises that AI agents use Diskette through an MCP server, and Diskette has none: an agent can only shell out to the CLI, which writes as whoever `whoami` names, usually the human at the keyboard, and which lets an agent overwrite a ticket the human edited a moment earlier unless it remembers to pass `--expected-hash`. The domain layer already has everything the tools need (ticket CRUD, comments, links, documents, sprints, the team, content hashes and the conflict error), so this ticket adds the protocol surface, an identity per agent, and the hash rule.
+The [DEV-0001 spec](../DEV-0001/DEV-0001-spec-diskette.md) promises that AI agents use Diskette through an MCP server, and Diskette has none: an agent can only shell out to the CLI, which writes as whoever `whoami` names, usually the human at the keyboard, and which lets an agent overwrite a ticket the human edited a moment earlier unless it remembers to pass `--expected-hash`. The domain layer already has everything the tools need (ticket CRUD, comments, links, documents, sprints, the team, content hashes and the conflict error), so this ticket adds the protocol surface, an identity per agent, and the hash rule.
 
 ## Goal
 

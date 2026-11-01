@@ -3,10 +3,10 @@ title: 'Web board notifications: agent comments that need an answer, and moved c
 type: feature
 priority: Medium
 created: 2026-10-28T20:19:01+08:00
-updated: 2026-10-28T20:19:21+08:00
+updated: 2026-11-01T15:06:20+08:00
 ---
 
-Child of [DEV-0001](../../in-progress/DEV-0001/DEV-0001-ticket-diskette-standalone-file-based-issue-tracker-with-sprints-mc.md), built on the board from [DEV-0004](../../done/DEV-0004/DEV-0004-ticket-web-board-kanban-backlog-sprint-planning-burndown-and-browse.md). The app bar's live status icon (the radio tower from DEV-0041, which already pulses when a change arrives) becomes the notifications entry, in place of a separate bell: it shows an unread marker while anything is unread, and choosing it opens a popover that lists what other people and agents did, newest first. DEV-0004's mockup (`progress/mockup/`) drew a bell next to Settings; that bell is dropped.
+Follows [DEV-0001](../../done/DEV-0001/DEV-0001-ticket-diskette-standalone-file-based-issue-tracker-with-sprints-mc.md), built on the board from [DEV-0004](../../done/DEV-0004/DEV-0004-ticket-web-board-kanban-backlog-sprint-planning-burndown-and-browse.md). The app bar's live status icon (the radio tower from DEV-0041, which already pulses when a change arrives) becomes the notifications entry, in place of a separate bell: it shows an unread marker while anything is unread, and choosing it opens a popover that lists what other people and agents did, newest first. DEV-0004's mockup (`progress/mockup/`) drew a bell next to Settings; that bell is dropped.
 
 ### Need / Pain / Gain
 

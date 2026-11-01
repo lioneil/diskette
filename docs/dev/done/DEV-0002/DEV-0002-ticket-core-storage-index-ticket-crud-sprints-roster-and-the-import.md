@@ -4,8 +4,9 @@ type: feature
 priority: High
 size: L
 created: 2026-10-27T15:08:53+08:00
-updated: 2026-10-28T08:29:28Z
+updated: 2026-11-01T15:06:06+08:00
 resolved: 2026-10-28T08:29:28Z
+parent: DEV-0001
 ---
 
 Child of DEV-0001 (spec: docs/specs/DEV-0001-diskette.md). Build the domain layer and CLI: ticket folders under status columns, the {CODE}-{kind}-{subject}.md naming, frontmatter fields, comment files, one-sided links, sprint files with committed snapshots and scope logs, the team, the flock plus hash-checked atomic writes, the state.sqlite index with FTS5, doctor/check/reindex/renumber, the borderless list output, and diskette import from a tracker layout. Done when the spec's VP-1, VP-2 and VP-3 (CLI side) pass and Diskette tracks its own repo after importing it.

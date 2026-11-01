@@ -5,7 +5,7 @@
 
 ## Problem
 
-The [DEV-0001 spec](../../in-progress/DEV-0001/DEV-0001-spec-diskette.md) lists `check`, `doctor [--fix]`, `reindex`, `renumber` and `import` as core commands, and none of them exist yet. The index already notices a code in two folders and a file that fails to parse, but it only prints a warning and keeps one copy; nothing repairs the files. Two branches that mint the same code have no way out short of hand renaming. Moving a ticket breaks every relative Markdown link into or out of its folder. Diskette also cannot read agent-kit's `tracker` layout, so this repo is still tracked with `tracker`, and DEV-0002 closes only when Diskette tracks itself.
+The [DEV-0001 spec](../DEV-0001/DEV-0001-spec-diskette.md) lists `check`, `doctor [--fix]`, `reindex`, `renumber` and `import` as core commands, and none of them exist yet. The index already notices a code in two folders and a file that fails to parse, but it only prints a warning and keeps one copy; nothing repairs the files. Two branches that mint the same code have no way out short of hand renaming. Moving a ticket breaks every relative Markdown link into or out of its folder. Diskette also cannot read agent-kit's `tracker` layout, so this repo is still tracked with `tracker`, and DEV-0002 closes only when Diskette tracks itself.
 
 ## Goal
 

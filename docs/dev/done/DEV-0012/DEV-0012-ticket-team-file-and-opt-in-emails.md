@@ -4,8 +4,9 @@ type: feature
 priority: High
 reporter: lioneil
 created: 2026-10-28T09:16:54Z
-updated: 2026-10-28T09:32:01Z
+updated: 2026-11-01T15:06:06+08:00
 resolved: 2026-10-28T09:32:01Z
+parent: DEV-0001
 ---
 
 Move the team out of `.diskette/config.yml` into `.diskette/team.yml` and stop writing emails unless asked, so a project can keep its team out of git while its config stays shared. This repo keeps its `team.yml` out of git and uses the handle `lioneil`. Spec: [DEV-0012-spec-team-file-and-opt-in-emails.md](DEV-0012-spec-team-file-and-opt-in-emails.md).

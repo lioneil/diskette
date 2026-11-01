@@ -13,7 +13,7 @@ Comments, links and documents can be added through the CLI and show up as files 
 
 ## Rename: roster to team
 
-The list of handles is called the team everywhere: the `team:` key in `config.yml`, the `team` command, the `team_list` MCP tool and the error text. No project uses the `roster:` key yet, so there is no migration. The [DEV-0001 spec](../../in-progress/DEV-0001/DEV-0001-spec-diskette.md) and the open tickets are updated to the new word; the DEV-0008 spec and plan stay as written.
+The list of handles is called the team everywhere: the `team:` key in `config.yml`, the `team` command, the `team_list` MCP tool and the error text. No project uses the `roster:` key yet, so there is no migration. The [DEV-0001 spec](../DEV-0001/DEV-0001-spec-diskette.md) and the open tickets are updated to the new word; the DEV-0008 spec and plan stay as written.
 
 ## Design
 

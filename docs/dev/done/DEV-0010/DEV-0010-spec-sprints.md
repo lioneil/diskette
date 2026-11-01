@@ -5,7 +5,7 @@
 
 ## Problem
 
-The [DEV-0001 spec](../../in-progress/DEV-0001/DEV-0001-spec-diskette.md) promises sprints: a sprint is planned, started with a committed snapshot, changes scope while it runs, and completes by moving its unresolved tickets on. Diskette has none of it yet. Tickets have no `sprint:` field, there are no sprint files, and no command plans, starts or completes a sprint. The web board's burndown and velocity (DEV-0004) need the snapshot and the scope log this ticket records.
+The [DEV-0001 spec](../DEV-0001/DEV-0001-spec-diskette.md) promises sprints: a sprint is planned, started with a committed snapshot, changes scope while it runs, and completes by moving its unresolved tickets on. Diskette has none of it yet. Tickets have no `sprint:` field, there are no sprint files, and no command plans, starts or completes a sprint. The web board's burndown and velocity (DEV-0004) need the snapshot and the scope log this ticket records.
 
 ## Goal
 

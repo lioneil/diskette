@@ -5,7 +5,7 @@
 
 ## Problem
 
-Diskette is now a Go project (see [DEV-0001's spec](../../in-progress/DEV-0001/DEV-0001-spec-diskette.md) and [the Go spike](../../../wiki/go-static-binary-spike.md)), but the repo still holds the Laravel spike app, and the Go code is a two-command spike in `go/`. Nothing yet stores, edits or moves tickets in the layout the DEV-0001 spec defines. DEV-0002 (Core) was split into four tickets; this is the first, and DEV-0009 (content and roster), DEV-0010 (sprints) and DEV-0011 (health and import) build on it.
+Diskette is now a Go project (see [DEV-0001's spec](../DEV-0001/DEV-0001-spec-diskette.md) and [the Go spike](../../../wiki/go-static-binary-spike.md)), but the repo still holds the Laravel spike app, and the Go code is a two-command spike in `go/`. Nothing yet stores, edits or moves tickets in the layout the DEV-0001 spec defines. DEV-0002 (Core) was split into four tickets; this is the first, and DEV-0009 (content and roster), DEV-0010 (sprints) and DEV-0011 (health and import) build on it.
 
 ## Goal
 
