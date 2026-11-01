@@ -1,4 +1,5 @@
 /* Copied verbatim from Gesso v13. */
+/* The light --error, --success, --info and --secondary are darker than Gesso's so label text passes 4.5:1 on --hover; tests/priorityContrast.test.js guards them. */
 :root {
   color-scheme: light;
 
@@ -28,11 +29,11 @@
 
   /* Contextual (base + soft fill) */
   --primary: #1848cc;   --primary-soft: #e8eeff;
-  --secondary: #5f6b76; --secondary-soft: #eceff2;
-  --success: #0a7a51;   --success-soft: #e2f2ea;
+  --secondary: #5d6974; --secondary-soft: #eceff2;
+  --success: #0a764f;   --success-soft: #e2f2ea;
   --warning: #8c5e00;   --warning-soft: #f7edda;
-  --error: #cd3131;     --error-soft: #fcf0f0;
-  --info: #3a6ea5;      --info-soft: #e7eef6;
+  --error: #c12e2e;     --error-soft: #fcf0f0;
+  --info: #386a9e;      --info-soft: #e7eef6;
 
   /* Chat + transparency */
   --bubble-user: #ffffff;
