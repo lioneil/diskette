@@ -6,7 +6,7 @@ reporter: lioneil
 labels: [Quality of Life]
 points: 8
 created: 2026-11-01T11:24:00+08:00
-updated: 2026-11-01T11:52:05+08:00
+updated: 2026-11-01T11:53:36+08:00
 sprint: SPRINT-0001
 ---
 
@@ -35,6 +35,7 @@ As someone reviewing a ticket's spec or plan, I want to open the document beside
 7. [ ] **Given** a window too narrow for both drawers at their minimums, or a phone, **when** the user opens a document, **then** the document drawer covers the ticket drawer (on a phone, a full sheet over the ticket's sheet) with a back button that returns to the ticket and puts focus on the row.
 8. [ ] The open document is named in the address (`?doc=<path>`, the link the accordion used, so existing links open the drawer), and a reload or a shared link opens it again. Opening another ticket closes the document drawer.
 9. [ ] With reduced motion, the drawers change place at once, with no animation.
+10. [ ] The document drawer carries its own jump-to-section outline (`OutlineRail`, as the ticket body has) at the left of its scrolling body, built from the open document's headings, tracking the section in view, and rebuilt when another document opens. It works beside the ticket drawer's own outline.
 
 ### Feature checklist
 
@@ -60,7 +61,7 @@ Each row is a toggle button with `aria-pressed` and the name "Read the <kind>, <
 
 #### Components and styling
 
-Proposed split, settled with the mockup: the drawers become a stack that shares one width calculation. `useDrawerSize` grows into a stack of three panels (ticket, document, margin) with one clamp and the give-way order above; a `DrawerPanel.vue` shell holds a panel and its resize handle, used by both drawers; `DocumentDrawer.vue` holds the document's header and body; a shared `useDocumentDrawer` composable knows which document is open, with open, close and toggle. `DocSection` shrinks to a row, and rendering moves to `DocumentDrawer` alone, so `useDocumentFile` serves the drawer. It reuses `Markdown`, `OutlineRail`, `CopyButton`, `Button` and the Lucide icons. Mockup: `progress/mockup/`, approved before the Vue work starts.
+Proposed split, settled with the mockup: the drawers become a stack that shares one width calculation. `useDrawerSize` grows into a stack of three panels (ticket, document, margin) with one clamp and the give-way order above; a `DrawerPanel.vue` shell holds a panel and its resize handle, used by both drawers; `DocumentDrawer.vue` holds the document's header and body; a shared `useDocumentDrawer` composable knows which document is open, with open, close and toggle. `DocSection` shrinks to a row, and rendering moves to `DocumentDrawer` alone, so `useDocumentFile` serves the drawer. It reuses `Markdown`, `OutlineRail` (as is, for the document's jump-to-section rail), `CopyButton`, `Button` and the Lucide icons. Mockup: `progress/mockup/`, approved before the Vue work starts.
 
 #### Responsive layout
 
