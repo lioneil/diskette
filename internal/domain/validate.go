@@ -31,6 +31,8 @@ func (s *Service) checkType(value string) error {
 	return nil
 }
 
+// checkPriority accepts the five priorities and refuses a renamed old name with a hint naming its new name, because
+// the spelling suggestion would point Highest at High.
 func checkPriority(value string) error {
 	if slices.Contains(priorities, value) {
 		return nil

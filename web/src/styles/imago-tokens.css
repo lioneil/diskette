@@ -1,4 +1,4 @@
-/* Copied verbatim from Gesso v13. */
+/* Copied from Gesso v13, except the light contextual tokens noted below. */
 /* The light --error, --success, --info and --secondary are darker than Gesso's so label text passes 4.5:1 on --hover; tests/priorityContrast.test.js guards them. */
 :root {
   color-scheme: light;

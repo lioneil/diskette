@@ -16,10 +16,10 @@ import (
 	"github.com/lioneil/diskette/internal/store"
 )
 
-// Fix repairs the split, sequence, duplicate, link and priority problems that have one right answer, kind by kind in that order,
-// scanning afresh before each kind, and returns each repair as a fixed problem. The sequence is raised before a
-// duplicate is renumbered so the new code is above every code in use. renumber gives the ticket file at path the next
-// code and returns that code.
+// Fix repairs the split, sequence, duplicate, link and priority problems that have one right answer, kind by kind in
+// that order, scanning afresh before each kind, and returns each repair as a fixed problem. The sequence is raised
+// before a duplicate is renumbered so the new code is above every code in use. renumber gives the ticket file at path
+// the next code and returns that code.
 func Fix(cfg *config.Config, renumber func(path string) (string, error)) ([]api.Problem, error) {
 	var fixed []api.Problem
 	for _, kind := range []string{"split", "sequence", "duplicate", "link", "priority"} {
