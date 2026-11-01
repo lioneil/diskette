@@ -91,5 +91,5 @@ N/A
 
 ### Additional Information
 
-- Requested on 2026-11-01.
+- Requested on 2026-11-01. Mockup approved on 2026-11-02.
 - Related: DEV-0058 (priority icons, which this keeps visible on the chosen row).
