@@ -8,12 +8,13 @@ import FadeTransition from '@/components/animations/FadeTransition.vue';
 import { useDropMenu } from '@/composables/useDropMenu.js';
 
 // A menu that opens under its trigger. Items are { key, label, checked, handle?, type?, prio?, dot?, icon?, danger?,
-// role? }. A row leads with one glyph, which the tick replaces once the item is chosen: a handle gives that person's
+// role? }. A row leads with one glyph that stays whether or not the item is chosen: a handle gives that person's
 // avatar, a type its glyph, a prio (a lowercase priority) its icon, a dot (a color) a status dot, an icon the icon
-// component, and the lead slot draws any other from the item's glyph key. danger paints the row in the error color.
-// role overrides the menu's role for one row. show(el, opener) opens the menu without its trigger and hide closes it.
-// A radio menu steps its choice from the closed trigger, which binds keys to its keydown: step is emitted with the new
-// key, and name is what a screen reader hears before the new label.
+// component, and the lead slot draws any other from the item's glyph key. A menu whose rows have no glyph has no leading
+// slot. The chosen item of a checkbox or radio menu shows a tick in a column at the right end of the row, after the
+// label. danger paints the row in the error color. role overrides the menu's role for one row. show(el, opener) opens
+// the menu without its trigger and hide closes it. A radio menu steps its choice from the closed trigger, which binds
+// keys to its keydown: step is emitted with the new key, and name is what a screen reader hears before the new label.
 const props = defineProps({
   items: { type: Array, required: true },
   role: { type: String, default: 'menuitemcheckbox' },
@@ -24,7 +25,7 @@ const props = defineProps({
 const emit = defineEmits(['pick', 'step']);
 
 const panel = useTemplateRef('panel');
-const { open, pos, show, hide, toggle, pick, keydown, triggerKeydown } = useDropMenu(
+const { open, pos, show, hide, toggle, pick, keydown, triggerKeydown, hasGlyph } = useDropMenu(
   props,
   (key) => emit('pick', key),
   panel,
@@ -48,16 +49,15 @@ defineExpose({ show, hide });
         <button
           v-for="(it, i) in items"
           :key="it.key"
-          :class="['mi', { 'dk-lead': it.handle || it.nobody, 'dk-danger': it.danger }]"
+          :class="['mi', { 'dk-avatar-row': it.handle || it.nobody, 'dk-danger': it.danger }]"
           type="button"
           :role="it.role || role"
           :aria-checked="(it.role || role) === 'menuitem' ? undefined : it.checked"
           tabindex="-1"
           @click="pick(i)"
         >
-          <span class="check">
-            <IconCheck v-if="it.checked" />
-            <Avatar v-else-if="it.handle" :handle="it.handle" />
+          <span v-if="role === 'menuitem' || hasGlyph" class="check">
+            <Avatar v-if="it.handle" :handle="it.handle" />
             <Avatar v-else-if="it.nobody" nobody title="Unassigned" />
             <TypeGlyph v-else-if="it.type" :type="it.type" />
             <PriorityMark v-else-if="it.prio" :level="it.prio" />
@@ -66,6 +66,9 @@ defineExpose({ show, hide });
             <slot v-else name="lead" :item="it" />
           </span>
           <span class="lbl">{{ it.label }}</span>
+          <span v-if="(it.role || role) !== 'menuitem'" class="tick" aria-hidden="true">
+            <IconCheck v-if="it.checked" />
+          </span>
         </button>
       </div>
     </FadeTransition>

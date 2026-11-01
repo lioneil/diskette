@@ -1,4 +1,4 @@
-import { nextTick, onBeforeUnmount, ref } from 'vue';
+import { computed, nextTick, onBeforeUnmount, ref } from 'vue';
 import { useAnnounce } from '@/composables/useAnnounce.js';
 import { useStepSelect } from '@/composables/useStepSelect.js';
 
@@ -13,6 +13,10 @@ export function useDropMenu(props, onPick, panel, onStep) {
   const { announce } = useAnnounce();
   const open = ref(false);
   const pos = ref({ top: 0, left: 0, maxHeight: 0 });
+  // Whether any row has a glyph for the leading slot. A menu with none drops the slot, so its labels start at the edge.
+  const hasGlyph = computed(() =>
+    props.items.some((it) => it.handle || it.nobody || it.type || it.prio || it.dot || it.icon),
+  );
   let anchor = null;
   let opener = null;
 
@@ -118,5 +122,5 @@ export function useDropMenu(props, onPick, panel, onStep) {
 
   onBeforeUnmount(unlisten);
 
-  return { open, pos, show, hide: () => close(false), toggle, pick, keydown, triggerKeydown };
+  return { open, pos, show, hide: () => close(false), toggle, pick, keydown, triggerKeydown, hasGlyph };
 }
