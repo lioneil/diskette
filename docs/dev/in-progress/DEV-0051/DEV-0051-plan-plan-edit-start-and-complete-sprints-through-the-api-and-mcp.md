@@ -432,7 +432,7 @@ func (s *Service) SprintFile(ref string) ([]byte, error) {
 - Consumes: `domain.SprintEdit`, `(*domain.Service).EditSprint`, `(*app).with`, `(*app).printJSON`, `args(n int, usage string) cobra.PositionalArgs`.
 - Produces: `diskette sprint edit SPRINT [--name] [--goal] [--start] [--end] [--expected-hash]`.
 
-- [ ] **Step 1: Write the failing test.** Append to the end of `cmd/diskette/testdata/sprints.txtar` (after the last `stdout '"done_points":3'` line):
+- [x] **Step 1: Write the failing test.** Append to the end of `cmd/diskette/testdata/sprints.txtar` (after the last `stdout '"done_points":3'` line):
 
 ```
 
@@ -468,9 +468,9 @@ stdout '"hash":"[0-9a-f]{64}"'
 stderr 'a sprint needs a name'
 ```
 
-- [ ] **Step 2: Run it, watch it fail.** `cd /storage/development/lioneil/diskette && go test ./cmd/diskette -run 'TestScript/sprints' 2>&1 | head -20` → FAIL at `diskette sprint edit --help` (`unknown command "edit" for "diskette sprint"`). If the test function has another name, `go test ./cmd/diskette 2>&1 | head -20` shows the failing script.
+- [x] **Step 2: Run it, watch it fail.** `cd /storage/development/lioneil/diskette && go test ./cmd/diskette -run 'TestScript/sprints' 2>&1 | head -20` → FAIL at `diskette sprint edit --help` (`unknown command "edit" for "diskette sprint"`). If the test function has another name, `go test ./cmd/diskette 2>&1 | head -20` shows the failing script.
 
-- [ ] **Step 3: Minimal implementation.** In `internal/cli/sprint.go` change the usage line (line 20) to `args(0, "sprint new|edit|start|add|remove|complete|list|show")`, the `AddCommand` call to `sprint.AddCommand(a.sprintNewCmd(), a.sprintEditCmd(), a.sprintStartCmd(), ...)` with the rest unchanged, and add after `sprintNewCmd`:
+- [x] **Step 3: Minimal implementation.** In `internal/cli/sprint.go` change the usage line (line 20) to `args(0, "sprint new|edit|start|add|remove|complete|list|show")`, the `AddCommand` call to `sprint.AddCommand(a.sprintNewCmd(), a.sprintEditCmd(), a.sprintStartCmd(), ...)` with the rest unchanged, and add after `sprintNewCmd`:
 
 ```go
 func (a *app) sprintEditCmd() *cobra.Command {
@@ -517,14 +517,14 @@ func (a *app) sprintEditCmd() *cobra.Command {
 }
 ```
 
-- [ ] **Step 4: Run it, watch it pass.** `cd /storage/development/lioneil/diskette && go test ./cmd/diskette ./internal/cli 2>&1 | tail -5` → both `ok`. Then the Global Constraints check.
+- [x] **Step 4: Run it, watch it pass.** `cd /storage/development/lioneil/diskette && go test ./cmd/diskette ./internal/cli 2>&1 | tail -5` → both `ok`. Then the Global Constraints check.
 
-- [ ] **Step 5: Commit.** `cd /storage/development/lioneil/diskette && git add internal cmd && git commit -m "feat: add diskette sprint edit"`.
+- [x] **Step 5: Commit.** `cd /storage/development/lioneil/diskette && git add internal cmd && git commit -m "feat: add diskette sprint edit"`.
 
 ### Testing
 
-- [ ] **Unit** · `internal/store/store_test.go`: `SetGoal` for each body shape. `internal/domain/domain_test.go`: the hash on every answer; the fields each state allows and refuses; bad input; a stale hash; an edit that changes nothing writes nothing.
-- [ ] **Feature** · `cmd/diskette/testdata/sprints.txtar`: `sprint edit` on a planned, active and closed sprint, the refusal messages, the printed code and path, `--json`, the stale hash. `cd /storage/development/lioneil/diskette && go test ./... 2>&1 | tail -20` → all `ok`.
+- [x] **Unit** · `internal/store/store_test.go`: `SetGoal` for each body shape. `internal/domain/domain_test.go`: the hash on every answer; the fields each state allows and refuses; bad input; a stale hash; an edit that changes nothing writes nothing.
+- [x] **Feature** · `cmd/diskette/testdata/sprints.txtar`: `sprint edit` on a planned, active and closed sprint, the refusal messages, the printed code and path, `--json`, the stale hash. `cd /storage/development/lioneil/diskette && go test ./... 2>&1 | tail -20` → all `ok`.
 - [ ] **Verification** · Spec VP-1 and VP-2: tick only after their Verified when holds (use the `verification` skill).
 
 ##### Manual *(covers VP-1, VP-2)*

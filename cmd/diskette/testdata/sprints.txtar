@@ -63,3 +63,34 @@ grep '\{code: ABC-0002, points: 5\}' docs/dev/sprints/SPRINT-0002-next-up.md
 diskette sprint show SPRINT-0001 --json
 stdout '"state":"closed"'
 stdout '"done_points":3'
+
+# edit changes a sprint's name, goal and dates by its state
+diskette sprint edit --help
+stdout '--expected-hash'
+diskette sprint new 'Third' --goal 'Old goal.' --start 2026-11-02 --end 2026-11-13
+stdout '^SPRINT-0003\t'
+diskette sprint edit SPRINT-0003 --name 'Third try' --goal 'New goal.' --start 2026-11-03 --end 2026-11-16
+stdout '^SPRINT-0003\tdocs/dev/sprints/SPRINT-0003-third\.md$'
+grep '^name: Third try$' docs/dev/sprints/SPRINT-0003-third.md
+grep '^start: 2026-11-03$' docs/dev/sprints/SPRINT-0003-third.md
+grep '^end: 2026-11-16$' docs/dev/sprints/SPRINT-0003-third.md
+grep '^New goal\.$' docs/dev/sprints/SPRINT-0003-third.md
+grep '^## Retro$' docs/dev/sprints/SPRINT-0003-third.md
+! grep 'Old goal' docs/dev/sprints/SPRINT-0003-third.md
+! diskette sprint edit SPRINT-0003 --expected-hash 0000
+stderr 'SPRINT-0003 changed since it was read'
+diskette sprint start SPRINT-0003
+! diskette sprint edit SPRINT-0003 --start 2026-11-05
+stderr 'SPRINT-0003 is active'
+stderr 'only its end can change once it has started'
+diskette sprint edit current --end 2026-11-20
+grep '^end: 2026-11-20$' docs/dev/sprints/SPRINT-0003-third.md
+diskette sprint complete current
+! diskette sprint edit SPRINT-0003 --end 2026-11-30
+stderr 'SPRINT-0003 is closed'
+stderr 'a closed sprint keeps its dates'
+diskette sprint edit SPRINT-0003 --goal 'Retold after the close.' --json
+stdout '"goal":"Retold after the close\."'
+stdout '"hash":"[0-9a-f]{64}"'
+! diskette sprint edit SPRINT-0003 --name ''
+stderr 'a sprint needs a name'
