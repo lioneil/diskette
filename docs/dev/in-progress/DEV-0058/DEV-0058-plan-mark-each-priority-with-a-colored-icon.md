@@ -466,7 +466,7 @@ The board offers, filters and sorts by Critical and Trivial, and the light theme
 **Interfaces:**
 - Produces: `useFieldMenus().priorityItems(current)` listing `Critical, High, Medium, Low, Trivial`; `useBoardView().PRIORITY_RANK` as `{ Critical: 0, High: 1, Medium: 2, Low: 3, Trivial: 4 }`.
 
-- [ ] **Step 1: Write the failing tests.** In `web/tests/useFieldMenus.test.js:14` change the expectation to `['Critical', 'High', 'Medium', 'Low', 'Trivial']`. Create `web/tests/useBoardViewPriority.test.js`:
+- [x] **Step 1: Write the failing tests.** In `web/tests/useFieldMenus.test.js:14` change the expectation to `['Critical', 'High', 'Medium', 'Low', 'Trivial']`. Create `web/tests/useBoardViewPriority.test.js`:
 
 ```js
 // @vitest-environment happy-dom
@@ -490,13 +490,13 @@ describe('the priority ranks', () => {
 });
 ```
 
-- [ ] **Step 2: Run them, watch them fail.** `cd /storage/development/lioneil/diskette/web && npx vitest run tests/useFieldMenus.test.js tests/useBoardViewPriority.test.js` → 2 FAIL (`Highest` where `Critical` is expected).
+- [x] **Step 2: Run them, watch them fail.** `cd /storage/development/lioneil/diskette/web && npx vitest run tests/useFieldMenus.test.js tests/useBoardViewPriority.test.js` → 2 FAIL (`Highest` where `Critical` is expected).
 
-- [ ] **Step 3: Minimal implementation.** `useFieldMenus.js:5`: `const PRIORITIES = ['Critical', 'High', 'Medium', 'Low', 'Trivial'];`. `useBoardView.js:8`: `const PRIORITY_RANK = { Critical: 0, High: 1, Medium: 2, Low: 3, Trivial: 4 };`.
+- [x] **Step 3: Minimal implementation.** `useFieldMenus.js:5`: `const PRIORITIES = ['Critical', 'High', 'Medium', 'Low', 'Trivial'];`. `useBoardView.js:8`: `const PRIORITY_RANK = { Critical: 0, High: 1, Medium: 2, Low: 3, Trivial: 4 };`.
 
-- [ ] **Step 4: Run them, watch them pass.** `cd /storage/development/lioneil/diskette/web && npx vitest run tests/useFieldMenus.test.js tests/useBoardViewPriority.test.js` → 2 files passed. `npm run lint && npm test` exits 0.
+- [x] **Step 4: Run them, watch them pass.** `cd /storage/development/lioneil/diskette/web && npx vitest run tests/useFieldMenus.test.js tests/useBoardViewPriority.test.js` → 2 files passed. `npm run lint && npm test` exits 0.
 
-- [ ] **Step 5: Commit.** `cd /storage/development/lioneil/diskette && git add web && git commit -m "feat(web): offer Critical and Trivial in the priority menus, filter and sort"`.
+- [x] **Step 5: Commit.** `cd /storage/development/lioneil/diskette && git add web && git commit -m "feat(web): offer Critical and Trivial in the priority menus, filter and sort"`.
 
 ### Task 4: Darker light tokens and the contrast test
 
@@ -508,7 +508,7 @@ describe('the priority ranks', () => {
 - Consumes: the declarations of the light block (`:root {`), `:root[data-theme="dark"]` and `:root:not([data-theme="light"])` in `imago-tokens.css`.
 - Produces: a test that fails when a priority token drops below 3:1 as an icon or 4.5:1 as label text on `--surface`, `--bg`, `--surface-2` or `--hover` in any theme.
 
-- [ ] **Step 1: Write the failing test.** Create `web/tests/priorityContrast.test.js`:
+- [x] **Step 1: Write the failing test.** Create `web/tests/priorityContrast.test.js`:
 
 ```js
 import { readFileSync } from 'node:fs';
@@ -567,9 +567,9 @@ describe('the priority colors', () => {
 });
 ```
 
-- [ ] **Step 2: Run it, watch it fail.** `cd /storage/development/lioneil/diskette/web && npx vitest run tests/priorityContrast.test.js` → FAIL for the light theme on `hover`: `error`, `success`, `info` and `secondary` read below 4.5 (for example `error (--error) reads on hover in the light theme`, `expected 4.4… to be greater than or equal to 4.5`), while `warning` and every dark case pass.
+- [x] **Step 2: Run it, watch it fail.** `cd /storage/development/lioneil/diskette/web && npx vitest run tests/priorityContrast.test.js` → FAIL for the light theme on `hover`: `error`, `success`, `info` and `secondary` read below 4.5 (for example `error (--error) reads on hover in the light theme`, `expected 4.4… to be greater than or equal to 4.5`), while `warning` and every dark case pass.
 
-- [ ] **Step 3: Minimal implementation.** In `web/src/styles/imago-tokens.css` change only the hex values of the four tokens, keeping each line's spacing:
+- [x] **Step 3: Minimal implementation.** In `web/src/styles/imago-tokens.css` change only the hex values of the four tokens, keeping each line's spacing:
 
 ```css
   --secondary: #5d6974; --secondary-soft: #eceff2;
@@ -581,14 +581,14 @@ describe('the priority colors', () => {
 
 and add under line 1 (`/* Copied verbatim from Gesso v13. */`) the line `/* The light --error, --success, --info and --secondary are darker than Gesso's so label text passes 4.5:1 on --hover; tests/priorityContrast.test.js guards them. */`.
 
-- [ ] **Step 4: Run it, watch it pass.** `cd /storage/development/lioneil/diskette/web && npx vitest run tests/priorityContrast.test.js` → 61 tests passed (60 combinations and the shape check). `npm run lint && npm test && npm run build` exits 0.
+- [x] **Step 4: Run it, watch it pass.** `cd /storage/development/lioneil/diskette/web && npx vitest run tests/priorityContrast.test.js` → 61 tests passed (60 combinations and the shape check). `npm run lint && npm test && npm run build` exits 0.
 
-- [ ] **Step 5: Commit.** `cd /storage/development/lioneil/diskette && git add web && git commit -m "fix(web): darken the light contextual colors that miss contrast on hovered rows"`.
+- [x] **Step 5: Commit.** `cd /storage/development/lioneil/diskette && git add web && git commit -m "fix(web): darken the light contextual colors that miss contrast on hovered rows"`.
 
 ### Testing
 
-- [ ] **Unit** · `web/tests/useFieldMenus.test.js` (the five names in order), `web/tests/useBoardViewPriority.test.js` (ranks), `web/tests/priorityContrast.test.js` (all five tokens on all four surfaces in the light theme and both dark blocks). `cd /storage/development/lioneil/diskette/web && npm test` → all files pass.
-- [ ] **Feature** · `cd /storage/development/lioneil/diskette/web && npm run lint && npm run build` exit 0.
+- [x] **Unit** · `web/tests/useFieldMenus.test.js` (the five names in order), `web/tests/useBoardViewPriority.test.js` (ranks), `web/tests/priorityContrast.test.js` (all five tokens on all four surfaces in the light theme and both dark blocks). `cd /storage/development/lioneil/diskette/web && npm test` → all files pass.
+- [x] **Feature** · `cd /storage/development/lioneil/diskette/web && npm run lint && npm run build` exit 0.
 - [ ] **Verification** · Spec VP-4 and the names part of VP-1: tick only after their Verified when holds, including the check that `--error` set back to #cd3131 fails the contrast test (use the `verification` skill).
 
 ##### Manual *(covers VP-4)*
