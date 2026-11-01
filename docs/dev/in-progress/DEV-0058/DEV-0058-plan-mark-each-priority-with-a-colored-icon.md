@@ -86,7 +86,7 @@ Every Go interface speaks Critical and Trivial, files with the old names read as
 - Produces: `store.RenamedPriorities map[string]string` (`"Highest"` to `"Critical"`, `"Lowest"` to `"Trivial"`) and `store.CanonicalPriority(value string) string`.
 - Consumes: `fail.New(kind fail.Kind, message, hint string) error`, `fail.Validation`, `fail.Suggest(value string, options []string) string`.
 
-- [ ] **Step 1: Write the failing tests.**
+- [x] **Step 1: Write the failing tests.**
 
 Append to `internal/store/store_test.go`:
 
@@ -193,9 +193,9 @@ stderr 'use Critical'
 grep '^priority: Critical$' docs/dev/backlog/ABC-0001/ABC-0001-ticket-cache-the-config.md
 ```
 
-- [ ] **Step 2: Run them, watch them fail.** `cd /storage/development/lioneil/diskette && go test ./internal/store ./internal/domain ./internal/index 2>&1 | head -20` → build FAIL ("undefined: CanonicalPriority"); `go test ./internal/cli ./internal/httpserver ./cmd/diskette 2>&1 | head -20` → FAIL (`priority "Critical" is not valid` for the edit script, hint mismatch in the two JSON cases).
+- [x] **Step 2: Run them, watch them fail.** `cd /storage/development/lioneil/diskette && go test ./internal/store ./internal/domain ./internal/index 2>&1 | head -20` → build FAIL ("undefined: CanonicalPriority"); `go test ./internal/cli ./internal/httpserver ./cmd/diskette 2>&1 | head -20` → FAIL (`priority "Critical" is not valid` for the edit script, hint mismatch in the two JSON cases).
 
-- [ ] **Step 3: Minimal implementation.**
+- [x] **Step 3: Minimal implementation.**
 
 Create `internal/store/priority.go`:
 
@@ -256,11 +256,11 @@ func checkPriority(value string) error {
 
 `internal/cli/new.go:41`: help `"Critical, High, Medium, Low or Trivial (default Medium)"`. `internal/cli/edit.go:90`: `"Critical, High, Medium, Low or Trivial"`. `internal/mcpserver/tools.go:60`: `jsonschema:"Critical, High, Medium, Low or Trivial; Medium when left out"`; `:76`: `jsonschema:"Critical, High, Medium, Low or Trivial"`.
 
-- [ ] **Step 4: Run them, watch them pass.** `cd /storage/development/lioneil/diskette && go test ./... 2>&1 | tail -20` → every package `ok`, none FAIL. `gofmt -l internal cmd` prints nothing. `go vet ./...` exits 0.
+- [x] **Step 4: Run them, watch them pass.** `cd /storage/development/lioneil/diskette && go test ./... 2>&1 | tail -20` → every package `ok`, none FAIL. `gofmt -l internal cmd` prints nothing. `go vet ./...` exits 0.
 
-- [ ] **Step 5: Check the help text.** `go build -o /tmp/diskette ./cmd/diskette && /tmp/diskette new --help | grep priority` → `--priority string   Critical, High, Medium, Low or Trivial (default Medium)`; `/tmp/diskette edit --help | grep priority` → the same without the default; `grep -rn "Highest\|Lowest" internal cmd --include=*.go` lists only `internal/store/priority.go`, test files and the unrelated `highest(` sequence helper in `internal/health`.
+- [x] **Step 5: Check the help text.** `go build -o /tmp/diskette ./cmd/diskette && /tmp/diskette new --help | grep priority` → `--priority string   Critical, High, Medium, Low or Trivial (default Medium)`; `/tmp/diskette edit --help | grep priority` → the same without the default; `grep -rn "Highest\|Lowest" internal cmd --include=*.go` lists only `internal/store/priority.go`, test files and the unrelated `highest(` sequence helper in `internal/health`.
 
-- [ ] **Step 6: Commit.** `cd /storage/development/lioneil/diskette && git add internal cmd && git commit -m "feat: rename the Highest and Lowest priorities to Critical and Trivial"`.
+- [x] **Step 6: Commit.** `cd /storage/development/lioneil/diskette && git add internal cmd && git commit -m "feat: rename the Highest and Lowest priorities to Critical and Trivial"`.
 
 ### Task 2: Report and repair the old names in check and doctor
 
@@ -272,7 +272,7 @@ func checkPriority(value string) error {
 - Consumes: `store.RenamedPriorities`; `store.Read(path string) (*store.Doc, error)`, `(*Doc).Get(key) string`, `(*Doc).Set(key, value string)`, `(*Doc).Bytes() ([]byte, error)`, `store.Write(path string, data []byte, expectedHash string) (string, error)`; the scanner's `add(kind, code, message string, paths ...string) *finding`.
 - Produces: the `priority` kind in `health.Kinds` (last), reported by `Scan` as `{Kind: "priority", Code: <ticket code>, Paths: [<file>], Message: "Highest is now Critical"}`, and repaired by `Fix` with the message `Highest rewritten to Critical`.
 
-- [ ] **Step 1: Write the failing tests.**
+- [x] **Step 1: Write the failing tests.**
 
 In `internal/health/health_test.go`, in `TestScanFindsEachKind` change the ABC-0002 split ticket's file (the `write` of `docs/dev/backlog/ABC-0002/ABC-0002-ticket-split.md`, line 49) to `"---\ntitle: Split\nparent: ABC-0009\npriority: Highest\n---\n\n[gone](../ABC-0009/ABC-0009-ticket-gone.md)\n"`, and append to the `want` list after the `reference` row:
 
@@ -355,9 +355,9 @@ A ticket written before the rename.
 5
 ```
 
-- [ ] **Step 2: Run them, watch them fail.** `cd /storage/development/lioneil/diskette && go test ./internal/health ./cmd/diskette 2>&1 | head -30` → FAIL (`kinds [...]` has no `priority`; the txtar `stdout '^priority  ABC-0005 ...'` does not match).
+- [x] **Step 2: Run them, watch them fail.** `cd /storage/development/lioneil/diskette && go test ./internal/health ./cmd/diskette 2>&1 | head -30` → FAIL (`kinds [...]` has no `priority`; the txtar `stdout '^priority  ABC-0005 ...'` does not match).
 
-- [ ] **Step 3: Minimal implementation.**
+- [x] **Step 3: Minimal implementation.**
 
 `internal/health/health.go`: add `"priority"` at the end of `Kinds` (line 24):
 
@@ -431,14 +431,14 @@ func renamePriority(path string) (string, error) {
 }
 ```
 
-- [ ] **Step 4: Run them, watch them pass.** `cd /storage/development/lioneil/diskette && go test ./... 2>&1 | tail -20` → every package `ok`. `gofmt -l internal cmd` prints nothing; `go vet ./...` exits 0.
+- [x] **Step 4: Run them, watch them pass.** `cd /storage/development/lioneil/diskette && go test ./... 2>&1 | tail -20` → every package `ok`. `gofmt -l internal cmd` prints nothing; `go vet ./...` exits 0.
 
-- [ ] **Step 5: Commit.** `cd /storage/development/lioneil/diskette && git add internal cmd && git commit -m "feat: report and repair the old priority names in check and doctor"`.
+- [x] **Step 5: Commit.** `cd /storage/development/lioneil/diskette && git add internal cmd && git commit -m "feat: report and repair the old priority names in check and doctor"`.
 
 ### Testing
 
-- [ ] **Unit** · `internal/store/store_test.go`: the old names read as the new, the file's own value is unchanged. `internal/domain/domain_test.go`: create and update refuse Highest and Lowest with `use Critical` and `use Trivial`; a hand-written file reads as Critical or Trivial through the index; `Rank` runs 1 to 5 and maps the old names. `internal/index/query_test.go`: an old name in `priority=` selects the new one. `internal/health/health_test.go`: the scan reports the `priority` kind, the fix rewrites it and keeps the comment and the `updated` stamp.
-- [ ] **Feature** · `cmd/diskette/testdata/edit.txtar` and `doctor.txtar` (run by `go test ./cmd/diskette`): the refusal, `check`, `show`, `list priority=Critical`, `doctor --fix`; `internal/cli/errors_test.go` and `internal/httpserver/writes_test.go` for the CLI and `/api/v1` refusals. `cd /storage/development/lioneil/diskette && go test ./... 2>&1 | tail -20` → all `ok`.
+- [x] **Unit** · `internal/store/store_test.go`: the old names read as the new, the file's own value is unchanged. `internal/domain/domain_test.go`: create and update refuse Highest and Lowest with `use Critical` and `use Trivial`; a hand-written file reads as Critical or Trivial through the index; `Rank` runs 1 to 5 and maps the old names. `internal/index/query_test.go`: an old name in `priority=` selects the new one. `internal/health/health_test.go`: the scan reports the `priority` kind, the fix rewrites it and keeps the comment and the `updated` stamp.
+- [x] **Feature** · `cmd/diskette/testdata/edit.txtar` and `doctor.txtar` (run by `go test ./cmd/diskette`): the refusal, `check`, `show`, `list priority=Critical`, `doctor --fix`; `internal/cli/errors_test.go` and `internal/httpserver/writes_test.go` for the CLI and `/api/v1` refusals. `cd /storage/development/lioneil/diskette && go test ./... 2>&1 | tail -20` → all `ok`.
 - [ ] **Verification** · Spec VP-1 (Go part) and VP-2: tick only after their Verified when holds (use the `verification` skill).
 
 ##### Manual *(covers VP-1 Go part, VP-2)*
