@@ -116,6 +116,7 @@ func TestBadWritesAreRefusedWithTheirStatus(t *testing.T) {
 		{"POST", "/api/v1/tickets", `{"title":"A"} {}`, 400, `{"error":{"code":"validation","message":"the request body is not valid JSON: more than one JSON value"}}`},
 		{"POST", "/api/v1/tickets", "", 400, `{"error":{"code":"validation","message":"the request needs a JSON body"}}`},
 		{"POST", "/api/v1/tickets", `{"title":"A","priority":"Hihg"}`, 422, `{"error":{"code":"validation","message":"priority \"Hihg\" is not valid","hint":"did you mean High?"}}`},
+		{"POST", "/api/v1/tickets", `{"title":"A","priority":"Lowest"}`, 422, `{"error":{"code":"validation","message":"priority \"Lowest\" is not valid","hint":"use Trivial"}}`},
 		{"PATCH", "/api/v1/tickets/ABC-0099", `{"title":"A","expected_hash":"x"}`, 404, `{"error":{"code":"not_found","message":"no ticket ABC-0099","hint":"run diskette list --all to see every code"}}`},
 		{"PUT", "/api/v1/tickets/ABC-0001", `{}`, 404, `{"error":{"code":"not_found","message":"no route PUT /api/v1/tickets/ABC-0001"}}`},
 	} {

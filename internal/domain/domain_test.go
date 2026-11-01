@@ -1402,3 +1402,42 @@ func TestDocKindsListsTheKindsOfEveryTicketsDocuments(t *testing.T) {
 		t.Errorf("kinds %v %v", kinds, err)
 	}
 }
+
+func TestAWriteNamingARenamedPriorityIsRefusedWithTheNewName(t *testing.T) {
+	s := setup(t)
+	for old, now := range map[string]string{"Highest": "Critical", "Lowest": "Trivial"} {
+		_, err := s.Create(NewTicket{Title: "A", Priority: old})
+		if f := fail.As(err); f.Kind != fail.Validation || f.Message != `priority "`+old+`" is not valid` || f.Hint != "use "+now {
+			t.Errorf("create %s: got %v (hint %q)", old, err, f.Hint)
+		}
+		ticket, err := s.Create(NewTicket{Title: "B", Priority: now})
+		if err != nil || ticket.Priority != now {
+			t.Fatalf("create %s: %+v %v", now, ticket, err)
+		}
+		if _, err := s.Update(ticket.Code, Edit{Priority: &old}); fail.As(err).Hint != "use "+now {
+			t.Errorf("update %s: got %v", old, err)
+		}
+	}
+}
+
+func TestAFileWithAnOldPriorityNameReadsAsTheNewOne(t *testing.T) {
+	s := setup(t)
+	writeFile(t, s, "docs/dev/todo/ABC-0001/ABC-0001-ticket-old-top.md", "---\ntitle: Old top\npriority: Highest\n---\n")
+	writeFile(t, s, "docs/dev/todo/ABC-0002/ABC-0002-ticket-old-bottom.md", "---\ntitle: Old bottom\npriority: Lowest\n---\n")
+	if _, err := s.ix.Refresh(); err != nil {
+		t.Fatal(err)
+	}
+	for code, want := range map[string]string{"ABC-0001": "Critical", "ABC-0002": "Trivial"} {
+		if got, err := s.Get(code); err != nil || got.Priority != want {
+			t.Errorf("%s: got %+v %v, want %s", code, got, err, want)
+		}
+	}
+}
+
+func TestRankRunsFromCriticalToTrivial(t *testing.T) {
+	for priority, want := range map[string]int{"Critical": 1, "Highest": 1, "High": 2, "Medium": 3, "Low": 4, "Trivial": 5, "Lowest": 5, "": 3} {
+		if got := Rank(priority); got != want {
+			t.Errorf("%q: got %d, want %d", priority, got, want)
+		}
+	}
+}

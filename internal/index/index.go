@@ -20,7 +20,7 @@ import (
 	"github.com/lioneil/diskette/internal/store"
 )
 
-const schemaVersion = "4"
+const schemaVersion = "5"
 
 const schema = `
 CREATE TABLE meta (key TEXT PRIMARY KEY, value TEXT NOT NULL);
