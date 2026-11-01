@@ -589,7 +589,7 @@ and add under line 1 (`/* Copied verbatim from Gesso v13. */`) the line `/* The 
 
 - [x] **Unit** · `web/tests/useFieldMenus.test.js` (the five names in order), `web/tests/useBoardViewPriority.test.js` (ranks), `web/tests/priorityContrast.test.js` (all five tokens on all four surfaces in the light theme and both dark blocks). `cd /storage/development/lioneil/diskette/web && npm test` → all files pass.
 - [x] **Feature** · `cd /storage/development/lioneil/diskette/web && npm run lint && npm run build` exit 0.
-- [ ] **Verification** · Spec VP-4 and the names part of VP-1: tick only after their Verified when holds, including the check that `--error` set back to #cd3131 fails the contrast test (use the `verification` skill).
+- [x] **Verification** · Spec VP-4 and the names part of VP-1: tick only after their Verified when holds, including the check that `--error` set back to #cd3131 fails the contrast test (use the `verification` skill).
 
 ##### Manual *(covers VP-4)*
 
