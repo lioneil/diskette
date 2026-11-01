@@ -91,7 +91,7 @@ defineExpose({ openField });
       >
         <span class="dk-slot"><PriorityMark :level="prio" /></span>
         <span class="dk-val"
-          ><span :class="['prio', prio, 'dk-nosq']">{{ ticket.priority || 'None' }}</span></span
+          ><span class="dk-priority-value">{{ ticket.priority || 'None' }}</span></span
         >
       </FieldChip>
       <FieldChip
@@ -299,8 +299,8 @@ defineExpose({ openField });
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-.prio.dk-nosq::before {
-  display: none;
+.dk-priority-value {
+  font-weight: 600;
 }
 .dk-props .avatar {
   width: 16px;

@@ -9,7 +9,7 @@ import { useDropMenu } from '@/composables/useDropMenu.js';
 
 // A menu that opens under its trigger. Items are { key, label, checked, handle?, type?, prio?, dot?, icon?, danger?,
 // role? }. A row leads with one glyph, which the tick replaces once the item is chosen: a handle gives that person's
-// avatar, a type its glyph, a prio (a lowercase priority) its square, a dot (a color) a status dot, an icon the icon
+// avatar, a type its glyph, a prio (a lowercase priority) its icon, a dot (a color) a status dot, an icon the icon
 // component, and the lead slot draws any other from the item's glyph key. danger paints the row in the error color.
 // role overrides the menu's role for one row. show(el, opener) opens the menu without its trigger and hide closes it.
 // A radio menu steps its choice from the closed trigger, which binds keys to its keydown: step is emitted with the new
@@ -89,21 +89,9 @@ defineExpose({ show, hide });
 }
 /* A glyph centers in the fixed slot */
 .dk-menu .mi .check {
+  --priority-size: 15px;
   align-items: center;
   justify-content: center;
-}
-.dk-menu .mi .prio.highest {
-  color: var(--error);
-}
-.dk-menu .mi .prio.highest::before {
-  border-radius: 50%;
-  box-shadow: 0 0 0 2px var(--error-soft);
-}
-.dk-menu .mi .prio.lowest {
-  color: var(--text-dim);
-}
-.dk-menu .mi .prio.lowest::before {
-  border-radius: 50%;
 }
 .dk-menu .mi.dk-danger {
   color: var(--error);
