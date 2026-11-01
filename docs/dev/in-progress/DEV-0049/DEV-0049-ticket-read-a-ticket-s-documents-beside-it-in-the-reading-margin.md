@@ -6,7 +6,7 @@ reporter: lioneil
 labels: [Quality of Life]
 points: 8
 created: 2026-11-01T11:24:00+08:00
-updated: 2026-11-01T11:53:36+08:00
+updated: 2026-11-01T12:07:02+08:00
 sprint: SPRINT-0001
 ---
 
@@ -45,7 +45,9 @@ N/A in the Settings modal: the document drawer's width is set by dragging its ha
 
 #### Keyboard shortcut
 
-None proposed: the document drawer opens from a document row, and Escape inside it closes it. To be confirmed against the board's shortcuts at the mockup review.
+Keys that work only while the ticket drawer is open, never while typing in a field, while a dialog, the palette or a menu is open, or with Ctrl, Cmd or Alt held. None clash with the board's keys or the browser's. `j` and `k` open the next and previous ticket in the same column; `r` reads the spec (toggles it in the document drawer); `1` to `9` open the document at that position; `e` edits the description; `m` opens the Status menu to move the ticket; `a`, `p` and `l` open the Assignee, Priority and Labels menus; `y` copies the link and `Shift+Y` the file path; `.` opens the ⋯ menu; `Esc` closes the document drawer first, then the ticket. `e`, `m`, `a`, `p` and `l` need write access and are left out for a viewer without it.
+
+Every shortcut, the board's existing ones included, lives in one shared table (`shortcuts.js`) that `useShortcuts`, a new `useDrawerShortcuts` and the Keyboard shortcuts modal all read, so the modal lists the keys from the same source the handlers use. The modal gains a second group, "In the ticket drawer". Header button tooltips name their key ("Read the spec (R)", "More actions (.)"), and each document row shows its number key on hover or focus.
 
 #### Context menu entry
 
@@ -96,4 +98,5 @@ N/A: no `--help`, README or wiki page describes the drawer's layout.
 
 - Related: DEV-0022 (the reading margin), DEV-0048 (the Documents heading).
 - Spec-driven nudge: the empty Documents state reads "No spec yet.", and the Spec row leads the list. An "Add a spec" button is left out for now.
-- Open questions for the mockup review: the icon's exact glyph; whether the drawer's context menu gains an entry; whether a keyboard shortcut is wanted.
+- Ticket drawer header, decided at the mockup review: a "Read the spec" button (the spec's notebook-pen icon) replaces the copy file path button; Copy link and Copy file path move into the ⋯ menu, which read-only viewers also get, with Archive and Delete only for writers.
+- Open question for the mockup review: whether the drawer's context menu gains an entry.
