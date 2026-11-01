@@ -29,10 +29,9 @@ As someone changing a ticket's field from a menu, I want the chosen row to keep 
 1. [ ] **Given** a menu row with a leading glyph is chosen, **then** the glyph stays in the leading slot and a tick shows at the right end of the row, after the label.
 2. [ ] **Given** a row is not chosen, **then** its right end is empty, and the labels of chosen and unchosen rows line up.
 3. [ ] **Given** a menu whose rows have no glyph (the sort menu, the link kinds), **then** the empty leading slot is dropped and the tick shows at the right end as in criterion 1.
-4. [ ] A row with a shortcut hint (`.sc`) shows the hint before the tick.
-5. [ ] Action menus (`role="menuitem"`, no choice) are unchanged.
-6. [ ] The avatar override in `DropMenu.vue` that swapped the avatar for the tick (`.dk-lead`) is removed, since the avatar no longer gives way.
-7. [ ] Every checkbox and radio menu on the board follows the rule: the drawer's field menus, the New ticket modal, the board filters, the sort menu and the Add link kinds.
+4. [ ] Action menus (`role="menuitem"`, no choice) are unchanged.
+5. [ ] The avatar override in `DropMenu.vue` that swapped the avatar for the tick (`.dk-lead`) is removed, since the avatar no longer gives way.
+6. [ ] Every checkbox and radio menu on the board follows the rule: the drawer's field menus, the New ticket modal, the board filters, the sort menu and the Add link kinds.
 
 ### Feature checklist
 
