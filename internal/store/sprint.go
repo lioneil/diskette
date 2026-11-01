@@ -51,16 +51,56 @@ func SprintBody(goal string) string {
 	return "\n## Goal\n\n" + goal + "\n\n## Retro\n"
 }
 
+var (
+	goalHeading    = regexp.MustCompile(`(?m)^## Goal[ \t]*$`)
+	sectionHeading = regexp.MustCompile(`(?m)^## `)
+)
+
+// goalSection splits a body at its Goal section. before is the text ahead of the heading line, text is the section
+// under the heading, and tail is what follows the section, starting at the blank line ahead of the next heading. The
+// heading is a whole line, so a deeper heading or a line that only ends in "## Goal" does not match.
+func goalSection(body string) (before, text, tail string, ok bool) {
+	loc := goalHeading.FindStringIndex(body)
+	if loc == nil {
+		return "", "", "", false
+	}
+	before, rest := body[:loc[0]], strings.TrimPrefix(body[loc[1]:], "\n")
+	if next := sectionHeading.FindStringIndex(rest); next != nil {
+		i := next[0]
+		if i > 0 && rest[i-1] == '\n' {
+			i--
+		}
+		return before, rest[:i], rest[i:], true
+	}
+	return before, rest, "", true
+}
+
 // Goal returns the text under the body's Goal heading, up to the next heading.
 func (sp *Sprint) Goal() string {
-	_, rest, ok := strings.Cut(sp.Doc.Body, "## Goal\n")
+	_, text, _, ok := goalSection(sp.Doc.Body)
 	if !ok {
 		return ""
 	}
-	if i := strings.Index(rest, "\n## "); i >= 0 {
-		rest = rest[:i]
+	return strings.TrimSpace(text)
+}
+
+// SetGoal replaces the text under the body's Goal heading, up to the next heading, and leaves the heading line, the Retro
+// section and every other line of the body as they were. A body with no Goal heading gets one ahead of its other text.
+func (sp *Sprint) SetGoal(goal string) {
+	section := "## Goal\n"
+	if goal = strings.TrimSpace(goal); goal != "" {
+		section += "\n" + goal + "\n"
 	}
-	return strings.TrimSpace(rest)
+	before, _, tail, ok := goalSection(sp.Doc.Body)
+	if !ok {
+		tail := strings.TrimLeft(sp.Doc.Body, "\n")
+		if tail != "" {
+			tail = "\n" + tail
+		}
+		sp.Doc.Body = "\n" + section + tail
+		return
+	}
+	sp.Doc.Body = before + section + tail
 }
 
 // API is the sprint's JSON shape without its points, body or tickets, with Path relative to projectDir.
@@ -84,6 +124,7 @@ func (sp *Sprint) API(projectDir string) api.Sprint {
 		Completed: d.GetEntries("completed"),
 		Moved:     d.GetEntries("moved"),
 		Path:      filepath.ToSlash(rel),
+		Hash:      d.Hash,
 	}
 }
 

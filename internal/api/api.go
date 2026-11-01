@@ -29,8 +29,8 @@ type Ticket struct {
 	DocCount     int `json:"doc_count,omitempty"`
 }
 
-// Error is an error a user can act on. Hash and Content are set on a conflict over a ticket's file in the HTTP API:
-// the file's current hash and text.
+// Error is an error a user can act on. Hash and Content are set on a conflict over a ticket's or a sprint's file in the
+// HTTP API: the file's current hash and text.
 type Error struct {
 	Code    string `json:"code"`
 	Message string `json:"message"`
@@ -91,7 +91,8 @@ type Detail struct {
 }
 
 // Sprint is one sprint. DonePoints and ScopePoints are the done and total points: for a closed sprint from its
-// completed and moved lists, otherwise from the tickets in it now. Body and Tickets are filled by show only.
+// completed and moved lists, otherwise from the tickets in it now. Body and Tickets are filled by show only. Hash is the
+// hash of the sprint file, which an edit sends back as its expected hash.
 type Sprint struct {
 	Code        string        `json:"code"`
 	Name        string        `json:"name"`
@@ -108,6 +109,7 @@ type Sprint struct {
 	DonePoints  int           `json:"done_points"`
 	ScopePoints int           `json:"scope_points"`
 	Path        string        `json:"path"`
+	Hash        string        `json:"hash"`
 	Body        string        `json:"body,omitempty"`
 	Tickets     []Ticket      `json:"tickets,omitempty"`
 }

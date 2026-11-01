@@ -22,6 +22,14 @@ type SprintInput struct {
 	Name, Goal, Start, End string
 }
 
+// SprintEdit names the sprint fields to change. A nil field is left as it is; an empty Goal, Start or End clears the
+// field.
+type SprintEdit struct {
+	Name, Goal, Start, End *string
+	// ExpectedHash, when set, must match the sprint file's current hash or the edit is refused as a conflict.
+	ExpectedHash string
+}
+
 func (s *Service) sprintsDir() string { return filepath.Join(s.cfg.TicketsDir(), "sprints") }
 
 // sprints loads every sprint file, in code order.
@@ -246,6 +254,91 @@ func (s *Service) NewSprint(in SprintInput) (api.Sprint, error) {
 		return api.Sprint{}, err
 	}
 	return s.view(code, false)
+}
+
+// EditSprint changes a sprint's name, goal, start or end and keeps the rest of its file, including the scope lists and
+// the Retro section. Name and goal change in any state, start and end while the sprint is planned, and only end while
+// it is active, since the burndown counts from the start. A closed sprint keeps its dates. A field sent with the
+// value it already has is no change, and an edit that changes nothing writes nothing. The file keeps its name.
+func (s *Service) EditSprint(ref string, e SprintEdit) (api.Sprint, error) {
+	var code string
+	err := s.mutate(func() error {
+		sp, err := s.sprint(ref)
+		if err != nil {
+			return err
+		}
+		code = sp.Code
+		d := sp.Doc
+		if e.ExpectedHash != "" && e.ExpectedHash != d.Hash {
+			return fail.New(fail.Conflict, code+" changed since it was read", "its current hash is "+d.Hash)
+		}
+		if e.Name != nil && strings.TrimSpace(*e.Name) == "" {
+			return fail.New(fail.Validation, "a sprint needs a name", "")
+		}
+		var checks []error
+		if e.Start != nil {
+			checks = append(checks, checkDate("start", *e.Start))
+		}
+		if e.End != nil {
+			checks = append(checks, checkDate("end", *e.End))
+		}
+		if err := first(checks...); err != nil {
+			return err
+		}
+		start, end := pick(e.Start, d.Get("start")), pick(e.End, d.Get("end"))
+		if (e.Start != nil || e.End != nil) && start != "" && end != "" && end < start {
+			return fail.New(fail.Validation, "end "+end+" is before start "+start, "")
+		}
+		startChanges := e.Start != nil && *e.Start != d.Get("start")
+		endChanges := e.End != nil && *e.End != d.Get("end")
+		switch d.Get("state") {
+		case "closed":
+			if startChanges || endChanges {
+				return fail.New(fail.Validation, code+" is closed", "a closed sprint keeps its dates")
+			}
+		case "active":
+			if startChanges {
+				return fail.New(fail.Validation, code+" is active", "only its end can change once it has started")
+			}
+			if endChanges && *e.End == "" {
+				return fail.New(fail.Validation, "an active sprint needs an end date", "")
+			}
+		}
+		changed := false
+		if e.Name != nil && *e.Name != d.Get("name") {
+			d.Set("name", *e.Name)
+			changed = true
+		}
+		if startChanges {
+			d.SetTime("start", *e.Start)
+			changed = true
+		}
+		if endChanges {
+			d.SetTime("end", *e.End)
+			changed = true
+		}
+		if e.Goal != nil && strings.TrimSpace(*e.Goal) != sp.Goal() {
+			sp.SetGoal(*e.Goal)
+			changed = true
+		}
+		if !changed {
+			return nil
+		}
+		return s.writeSprint(sp)
+	})
+	if err != nil {
+		return api.Sprint{}, err
+	}
+	return s.view(code, false)
+}
+
+// SprintFile reads a sprint's file, the bytes its hash covers. ref is a code or current.
+func (s *Service) SprintFile(ref string) ([]byte, error) {
+	sp, err := s.sprint(ref)
+	if err != nil {
+		return nil, err
+	}
+	return os.ReadFile(sp.Path)
 }
 
 // StartSprint makes a planned sprint active. It fills in an unset start (today) and end (two weeks on, both ends

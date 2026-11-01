@@ -7,7 +7,7 @@ points: 5
 parent: DEV-0017
 sprint: SPRINT-0002
 created: 2026-11-01T15:07:49+08:00
-updated: 2026-11-01T15:11:56+08:00
+updated: 2026-11-02T02:46:19+08:00
 links: {blocks: [DEV-0052, DEV-0053]}
 ---
 
@@ -105,6 +105,6 @@ The writes run through `Server.write` (`internal/httpserver/writes.go`), whose s
 
 - Parent: DEV-0017. Blocks DEV-0052 (Sprints page) and DEV-0053 (Backlog page).
 - Related: DEV-0010 (sprints in the CLI), DEV-0003 (MCP with hash-checked writes), DEV-0004 (the JSON API and live updates).
-- Open question: which fields may change on an active or a closed sprint? Proposed: name and goal on any sprint; start and end on a planned sprint, and only the end on an active one, because the burndown (DEV-0055) counts from the start.
-- Open question: should the API get sprint add and remove routes after all, so the Backlog page can move several selected tickets in one request? Multi-select is out of scope for DEV-0053, so this ticket leaves them out.
+- Decided with the user on 2026-11-02: name and goal may change on any sprint; start and end on a planned sprint; only the end on an active one, because the burndown (DEV-0055) counts from the start; neither date on a closed one. Any other change answers 422 with a hint.
+- Sprint add and remove routes stay out: multi-select is out of scope for DEV-0053, and the ticket PATCH already sets `sprint`.
 - Estimate: 5 holds because the routes and tools are thin over the domain; `EditSprint` with the goal rewrite and the hash is the only new domain logic.

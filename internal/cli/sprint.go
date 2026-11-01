@@ -17,10 +17,10 @@ func (a *app) sprintCmd() *cobra.Command {
 		Use:   "sprint",
 		Short: "Plan, start and complete sprints",
 		Long:  "Wherever a command takes SPRINT, current names the active sprint.",
-		Args:  args(0, "sprint new|start|add|remove|complete|list|show"),
+		Args:  args(0, "sprint new|edit|start|add|remove|complete|list|show"),
 		RunE:  func(c *cobra.Command, _ []string) error { return c.Help() },
 	}
-	sprint.AddCommand(a.sprintNewCmd(), a.sprintStartCmd(), a.sprintAddCmd(), a.sprintRemoveCmd(), a.sprintCompleteCmd(), a.sprintListCmd(), a.sprintShowCmd())
+	sprint.AddCommand(a.sprintNewCmd(), a.sprintEditCmd(), a.sprintStartCmd(), a.sprintAddCmd(), a.sprintRemoveCmd(), a.sprintCompleteCmd(), a.sprintListCmd(), a.sprintShowCmd())
 	return sprint
 }
 
@@ -81,6 +81,49 @@ func (a *app) sprintNewCmd() *cobra.Command {
 	f.StringVar(&in.Goal, "goal", "", "what the sprint is for")
 	f.StringVar(&in.Start, "start", "", "first day, YYYY-MM-DD (default: the day it starts)")
 	f.StringVar(&in.End, "end", "", "last day, YYYY-MM-DD (default: two weeks from the start)")
+	return c
+}
+
+func (a *app) sprintEditCmd() *cobra.Command {
+	var name, goal, start, end string
+	var e domain.SprintEdit
+	c := &cobra.Command{
+		Use:   "edit SPRINT",
+		Short: "Change a sprint's name, goal or dates",
+		Long:  "Name and goal change in any state. Start and end change while the sprint is planned, only end changes while it is active, and a closed sprint keeps its dates. An empty --goal, --start or --end clears the field.",
+		Args:  args(1, "sprint edit SPRINT [--name TEXT] [--goal TEXT] [--start YYYY-MM-DD] [--end YYYY-MM-DD] [--expected-hash HASH]"),
+		RunE: func(c *cobra.Command, argv []string) error {
+			f := c.Flags()
+			for _, field := range []struct {
+				name string
+				from *string
+				to   **string
+			}{
+				{"name", &name, &e.Name}, {"goal", &goal, &e.Goal}, {"start", &start, &e.Start}, {"end", &end, &e.End},
+			} {
+				if f.Changed(field.name) {
+					*field.to = field.from
+				}
+			}
+			return a.with(func(s *domain.Service) error {
+				sp, err := s.EditSprint(argv[0], e)
+				if err != nil {
+					return err
+				}
+				if a.json {
+					return a.printJSON(sp)
+				}
+				fmt.Fprintf(a.stdout, "%s\t%s\n", sp.Code, sp.Path)
+				return nil
+			})
+		},
+	}
+	f := c.Flags()
+	f.StringVar(&name, "name", "", "new name")
+	f.StringVar(&goal, "goal", "", "what the sprint is for, or empty to clear")
+	f.StringVar(&start, "start", "", "first day, YYYY-MM-DD, or empty to clear; a planned sprint only")
+	f.StringVar(&end, "end", "", "last day, YYYY-MM-DD; not on a closed sprint")
+	f.StringVar(&e.ExpectedHash, "expected-hash", "", "refuse the edit unless the file still has this hash")
 	return c
 }
 

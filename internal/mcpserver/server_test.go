@@ -140,6 +140,9 @@ func TestReadToolsReturnWhatTheCLIPrints(t *testing.T) {
 		{"ticket_get", map[string]any{"code": "ABC-0001"}, false, []string{"show", "ABC-0001"}},
 		{"ticket_get", map[string]any{"code": "ABC-0099"}, true, []string{"show", "ABC-0099"}},
 		{"sprint_current", map[string]any{}, false, []string{"sprint", "show", "current"}},
+		{"sprint_list", map[string]any{}, false, []string{"sprint", "list"}},
+		{"sprint_get", map[string]any{"sprint": "current"}, false, []string{"sprint", "show", "current"}},
+		{"sprint_get", map[string]any{"sprint": "SPRINT-0099"}, true, []string{"sprint", "show", "SPRINT-0099"}},
 		{"team_list", map[string]any{}, false, []string{"team", "list"}},
 	} {
 		got, isError := call(t, cs, c.tool, c.args)
@@ -159,7 +162,7 @@ func TestReadToolsReturnWhatTheCLIPrints(t *testing.T) {
 // must drops the tool error flag from call's results.
 func must(v any, _ bool) any { return v }
 
-func TestTheToolsAreThirteenAndNoneDeletes(t *testing.T) {
+func TestTheToolsAreNineteenAndNoneDeletes(t *testing.T) {
 	_, cs := connect(t)
 	res, err := cs.ListTools(context.Background(), nil)
 	if err != nil {
@@ -170,7 +173,7 @@ func TestTheToolsAreThirteenAndNoneDeletes(t *testing.T) {
 		names = append(names, tool.Name)
 	}
 	slices.Sort(names)
-	want := []string{"doc_get", "doc_write", "sprint_add", "sprint_current", "sprint_remove", "team_list", "ticket_comment", "ticket_create", "ticket_get", "ticket_link", "ticket_move", "ticket_search", "ticket_update"}
+	want := []string{"doc_get", "doc_write", "sprint_add", "sprint_complete", "sprint_current", "sprint_edit", "sprint_get", "sprint_list", "sprint_new", "sprint_remove", "sprint_start", "team_list", "ticket_comment", "ticket_create", "ticket_get", "ticket_link", "ticket_move", "ticket_search", "ticket_update"}
 	if !slices.Equal(names, want) {
 		t.Errorf("tools %v", names)
 	}
@@ -308,5 +311,66 @@ func TestCreateStartsInTheColumnItNames(t *testing.T) {
 	}
 	if got, isError := call(t, cs, "ticket_create", map[string]any{"title": "Lost", "column": "doing"}); !isError || errorCode(got) != "validation" {
 		t.Errorf("unknown column: %v", got)
+	}
+}
+
+func TestSprintWriteTools(t *testing.T) {
+	svc, cs := connect(t)
+	created, isError := call(t, cs, "sprint_new", map[string]any{"name": "Checkout polish", "goal": "Ship checkout.", "start": "2026-11-02", "end": "2026-11-13"})
+	sprint, _ := created.(map[string]any)
+	if isError || sprint["code"] != "SPRINT-0001" || sprint["state"] != "planned" || sprint["hash"] == "" || sprint["goal"] != "Ship checkout." {
+		t.Fatalf("sprint_new: %v", created)
+	}
+	if _, err := svc.Create(domain.NewTicket{Title: "Cache the config", Sprint: "SPRINT-0001"}); err != nil {
+		t.Fatal(err)
+	}
+	if got, isError := call(t, cs, "sprint_new", map[string]any{"name": ""}); !isError || errorCode(got) != "validation" {
+		t.Errorf("blank name: %v", got)
+	}
+
+	for name, args := range map[string]map[string]any{
+		"a blank hash":      {"sprint": "SPRINT-0001", "expected_hash": "", "name": "Overwrite"},
+		"no hash":           {"sprint": "SPRINT-0001", "name": "Overwrite"},
+		"a blank-only hash": {"sprint": "SPRINT-0001", "expected_hash": "  ", "name": "Overwrite"},
+	} {
+		if got, isError := call(t, cs, "sprint_edit", args); !isError || errorCode(got) != "validation" {
+			t.Errorf("sprint_edit with %s: %v", name, got)
+		}
+	}
+	read := sprint["hash"].(string)
+	edited, isError := call(t, cs, "sprint_edit", map[string]any{"sprint": "SPRINT-0001", "expected_hash": read, "name": "Checkout and cart", "goal": "Ship both."})
+	if m, _ := edited.(map[string]any); isError || m["name"] != "Checkout and cart" || m["goal"] != "Ship both." || m["hash"] == read {
+		t.Fatalf("sprint_edit: %v", edited)
+	}
+	if got, isError := call(t, cs, "sprint_edit", map[string]any{"sprint": "SPRINT-0001", "expected_hash": read, "name": "Stale"}); !isError || errorCode(got) != "conflict" {
+		t.Errorf("stale hash: %v", got)
+	}
+
+	started, isError := call(t, cs, "sprint_start", map[string]any{"sprint": "SPRINT-0001"})
+	if m, _ := started.(map[string]any); isError || m["state"] != "active" || len(m["committed"].([]any)) != 1 {
+		t.Fatalf("sprint_start: %v", started)
+	}
+	if got, isError := call(t, cs, "sprint_start", map[string]any{"sprint": "SPRINT-0001"}); !isError || errorCode(got) != "validation" {
+		t.Errorf("second start: %v", got)
+	}
+
+	completed, isError := call(t, cs, "sprint_complete", map[string]any{"sprint": "current"})
+	m, _ := completed.(map[string]any)
+	if isError || m["state"] != "closed" || len(m["completed"].([]any)) != 0 || len(m["moved"].([]any)) != 1 {
+		t.Fatalf("sprint_complete: %v", completed)
+	}
+	if moved := m["moved"].([]any)[0].(map[string]any); moved["code"] != "ABC-0001" || moved["to"] != nil {
+		t.Errorf("moved entry: %v", moved)
+	}
+	if got, isError := call(t, cs, "sprint_complete", map[string]any{"sprint": "SPRINT-0001"}); !isError || errorCode(got) != "validation" {
+		t.Errorf("second complete: %v", got)
+	}
+}
+
+func TestTheInstructionsSayWhereSprintEditGetsItsHash(t *testing.T) {
+	_, cs := connect(t)
+	got := cs.InitializeResult().Instructions
+	if !strings.Contains(got, "sprint_edit") || !strings.Contains(got, "sprint_get") {
+		t.Errorf("instructions %q", got)
 	}
 }
