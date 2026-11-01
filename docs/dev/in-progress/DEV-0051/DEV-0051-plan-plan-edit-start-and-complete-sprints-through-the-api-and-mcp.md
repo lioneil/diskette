@@ -525,7 +525,7 @@ func (a *app) sprintEditCmd() *cobra.Command {
 
 - [x] **Unit** · `internal/store/store_test.go`: `SetGoal` for each body shape. `internal/domain/domain_test.go`: the hash on every answer; the fields each state allows and refuses; bad input; a stale hash; an edit that changes nothing writes nothing.
 - [x] **Feature** · `cmd/diskette/testdata/sprints.txtar`: `sprint edit` on a planned, active and closed sprint, the refusal messages, the printed code and path, `--json`, the stale hash. `cd /storage/development/lioneil/diskette && go test ./... 2>&1 | tail -20` → all `ok`.
-- [ ] **Verification** · Spec VP-1 and VP-2: tick only after their Verified when holds (use the `verification` skill).
+- [x] **Verification** · Spec VP-1 and VP-2: tick only after their Verified when holds (use the `verification` skill). Manual driven 2026-11-02: hash matched sha256sum, active and closed refusals as written.
 
 ##### Manual *(covers VP-1, VP-2)*
 
