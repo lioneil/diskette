@@ -22,7 +22,7 @@ Estimate tickets on the Fibonacci scale: 1, 2, 3, 5, 8 or 13. At 8, look for nat
 
 ## Feature tickets
 
-Every new feature ticket carries a `### Feature checklist` section, after Acceptance Criteria and before Out of Scope, with one `####` subsection per item below. Each subsection says what the feature does for that item, or `N/A` with a short reason. The checklist exists so a feature ships complete: nothing in it is left for a later ticket to discover.
+Every new feature ticket carries a `### Feature checklist` section, after Acceptance Criteria and before Out of Scope, with one `####` subsection per item below. Each subsection says what the feature does for that item, or reads a bare `N/A` when the item does not apply, or `Unchanged` when the feature leaves it as it is. The checklist exists so a feature ships complete: nothing in it is left for a later ticket to discover.
 
 - **Settings entry**: what the user can configure, where it appears in the Settings modal, its default, and where it is stored (browser storage, `.diskette/config.yml`, `.diskette/local.yml`).
 - **Keyboard shortcut**: the key that runs it, checked against the browser's reserved keys and the board's existing shortcuts, and its row in the Keyboard shortcuts modal.

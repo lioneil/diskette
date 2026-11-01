@@ -45,19 +45,19 @@ As someone scanning the board, I want each priority to show its own icon in its 
 
 #### Settings entry
 
-N/A: the icons are the board's look for priority, with nothing to configure.
+N/A
 
 #### Keyboard shortcut
 
-N/A: no new action. The priority field keeps its existing shortcut in the drawer.
+N/A
 
 #### Context menu entry
 
-N/A: no new action. The card context menu (DEV-0037), when it lists priorities, uses the same icons through `PriorityMark.vue`.
+N/A
 
 #### Keyboard navigation
 
-Unchanged: the priority menu, the drawer field and the filter keep their Tab order and arrow keys. The icon is decoration inside controls that already work from the keyboard.
+Unchanged
 
 #### Accessibility
 
@@ -89,7 +89,7 @@ Browser only: the change is how the board draws a priority. The CLI, MCP and `/a
 
 #### Documentation
 
-N/A: no `--help`, README or wiki text describes the priority square.
+N/A
 
 ### Out of Scope
 

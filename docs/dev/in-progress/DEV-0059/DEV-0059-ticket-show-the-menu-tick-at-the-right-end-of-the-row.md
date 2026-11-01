@@ -6,7 +6,7 @@ reporter: lioneil
 points: 2
 sprint: SPRINT-0002
 created: 2026-11-01T23:49:06+08:00
-updated: 2026-11-02T00:06:51+08:00
+updated: 2026-11-02T00:08:26+08:00
 links: {relates: [DEV-0058]}
 ---
 
@@ -38,19 +38,19 @@ As someone changing a ticket's field from a menu, I want the chosen row to keep 
 
 #### Settings entry
 
-N/A: the tick's place is the menu's look, with nothing to configure.
+N/A
 
 #### Keyboard shortcut
 
-N/A: no new action.
+N/A
 
 #### Context menu entry
 
-N/A: no new action. The card context menu (DEV-0037), when it lists choices, uses `DropMenu.vue` and so the same layout.
+N/A
 
 #### Keyboard navigation
 
-Unchanged: arrow keys move through the rows, Enter and Space pick, Escape closes, and a radio trigger still steps its choice with the arrows while closed. Focus stays where it goes today.
+Unchanged
 
 #### Accessibility
 
@@ -70,7 +70,7 @@ A viewer without write access sees no field menus, as today, and the board filte
 
 #### Empty, loading and error states
 
-N/A: the menus have no new states, and the toasts after a pick are unchanged.
+N/A
 
 #### Live updates
 
@@ -82,7 +82,7 @@ Browser only: a menu layout.
 
 #### Documentation
 
-N/A: no `--help`, README or wiki text describes the tick.
+N/A
 
 ### Out of Scope
 
