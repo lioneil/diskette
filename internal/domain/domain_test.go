@@ -1541,6 +1541,62 @@ func TestEditSprintChangesTheFieldsEachStateAllows(t *testing.T) {
 	}
 }
 
+func TestEditSprintKeepsTheScopeListsAndTheRetro(t *testing.T) {
+	s := setup(t)
+	one, err := s.NewSprint(SprintInput{Name: "Checkout polish", Goal: "Ship checkout.", Start: "2026-11-02", End: "2026-11-13"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	a, err := s.Create(NewTicket{Title: "A", Sprint: one.Code})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := s.StartSprint(one.Code); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := s.CompleteSprint(one.Code); err != nil {
+		t.Fatal(err)
+	}
+	path := s.abs(one.Path)
+	data, err := os.ReadFile(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(path, []byte(strings.TrimRight(string(data), "\n")+"\nThe retro line.\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	before, err := os.ReadFile(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	got, err := s.EditSprint(one.Code, SprintEdit{Name: str("Checkout and cart"), Goal: str("Ship checkout and cart.")})
+	if err != nil || got.Path != one.Path {
+		t.Fatalf("edit %+v %v", got, err)
+	}
+	after, err := os.ReadFile(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	list := func(data []byte) string {
+		var kept []string
+		for _, line := range strings.Split(string(data), "\n") {
+			if strings.Contains(line, a.Code) || strings.HasPrefix(line, "committed:") || strings.HasPrefix(line, "moved:") || strings.HasPrefix(line, "completed:") {
+				kept = append(kept, line)
+			}
+		}
+		return strings.Join(kept, "\n")
+	}
+	if list(before) == "" || list(before) != list(after) {
+		t.Errorf("scope lists changed:\nbefore %q\nafter  %q", list(before), list(after))
+	}
+	if !strings.HasSuffix(string(after), "\n## Retro\nThe retro line.\n") {
+		t.Errorf("retro line lost: %q", after)
+	}
+	if !strings.Contains(string(after), "name: Checkout and cart\n") || !strings.Contains(string(after), "\n## Goal\n\nShip checkout and cart.\n") {
+		t.Errorf("edit not written: %q", after)
+	}
+}
+
 func TestEditSprintRefusesBadInputAndStaleHashes(t *testing.T) {
 	s := setup(t)
 	one, err := s.NewSprint(SprintInput{Name: "One", Start: "2026-11-16"})

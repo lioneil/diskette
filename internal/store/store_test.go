@@ -427,6 +427,18 @@ func TestCanonicalPriorityReadsAnOldNameAsTheNewOne(t *testing.T) {
 	}
 }
 
+func TestGoalReadsOnlyAWholeLineHeading(t *testing.T) {
+	for _, c := range []struct{ name, body, want string }{
+		{"deeper heading", "\n## Retro\n\n### Goal\nnot it\n", ""},
+		{"trailing spaces", "\n## Goal \t\n\nShip.\n\n## Retro\n", "Ship."},
+		{"heading at the end", "\n## Goal", ""},
+	} {
+		if got := (&Sprint{Doc: NewDoc(c.body)}).Goal(); got != c.want {
+			t.Errorf("%s: Goal() is %q, want %q", c.name, got, c.want)
+		}
+	}
+}
+
 func TestSetGoalRewritesOnlyTheGoalSection(t *testing.T) {
 	retro := "## Retro\n\nWent well.\n"
 	for _, c := range []struct{ name, body, goal, want string }{
@@ -437,6 +449,10 @@ func TestSetGoalRewritesOnlyTheGoalSection(t *testing.T) {
 		{"keeps a body that ends with the goal", "\n## Goal\n\nOld.\n", "New.", "\n## Goal\n\nNew.\n"},
 		{"adds a goal heading ahead of other text", "\n" + retro, "New.", "\n## Goal\n\nNew.\n\n" + retro},
 		{"writes a goal into an empty body", "", "New.", "\n## Goal\n\nNew.\n"},
+		{"ignores a deeper Goal heading", "\n## Retro\n\n### Goal\nkeep me\n", "New.", "\n## Goal\n\nNew.\n\n## Retro\n\n### Goal\nkeep me\n"},
+		{"ignores a Goal line that ends another line", "\n## Retro\n\nsee ## Goal\nkeep me\n", "New.", "\n## Goal\n\nNew.\n\n## Retro\n\nsee ## Goal\nkeep me\n"},
+		{"matches a heading with trailing spaces", "\n## Goal \t\n\nShip.\n\n" + retro, "New.", "\n## Goal\n\nNew.\n\n" + retro},
+		{"matches a heading at the end of the body", "\n## Goal", "New.", "\n## Goal\n\nNew.\n"},
 	} {
 		sp := &Sprint{Doc: NewDoc(c.body)}
 		sp.SetGoal(c.goal)
