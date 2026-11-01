@@ -30,7 +30,7 @@
 
 - Modify: `web/src/composables/useDropMenu.js:1,11-100`: import `computed`, add `hasGlyph`, return it. The file's other behavior (`rows()` finds rows by `.mi`, `show`, `keydown`, `triggerKeydown`) stays.
 - Modify: `web/src/components/controls/DropMenu.vue`: the template's row (lines 48 to 69 before DEV-0058), the script's destructuring of `useDropMenu` (line 27), the header comment (lines 10 to 16) and the scoped style (the `.dk-lead` rules at lines 80 to 89).
-- Create: `web/tests/DropMenu.test.js`: the component test for the new markup.
+- Create: `web/tests/useDropMenu.test.js`: the composable test for `hasGlyph`.
 - Read, not changed: the callers `web/src/components/ticket/FieldChip.vue`, `TicketMeta.vue`, `TicketLinks.vue`, `TicketMenu.vue` and `web/src/components/board/NewTicketModal.vue`, `FilterPopover.vue`, `SortControl.vue`, which pass `items` and `role` and need no change.
 - Read, not changed: `web/src/styles/imago-components.css:304-310` (Gesso's `.mi`, `.check`, `.lbl`, `.chev`).
 
@@ -55,122 +55,74 @@ A slice that ships alone: every checkbox and radio menu on the board keeps its g
 **Files:**
 - Modify: `web/src/composables/useDropMenu.js`
 - Modify: `web/src/components/controls/DropMenu.vue` (template, script destructuring, header comment)
-- Test: `web/tests/DropMenu.test.js`
+- Test: `web/tests/useDropMenu.test.js`
 
 **Interfaces:**
 - Consumes: `useDropMenu(props, onPick, panel, onStep)` where `props` is `{ items: Array, role: string, keepOpen: boolean, name: string }`; each item is `{ key, label, checked, handle?, nobody?, type?, prio?, dot?, icon?, danger?, role? }`.
 - Produces: `useDropMenu(...)` returns `{ open, pos, show, hide, toggle, pick, keydown, triggerKeydown, hasGlyph }` where `hasGlyph` is `ComputedRef<boolean>`, true when any item has a `handle`, `nobody`, `type`, `prio`, `dot` or `icon`. `DropMenu` exposes `{ show(el: HTMLElement, opener?: HTMLElement): Promise<void>, hide(): void }`, as today.
 
-- [ ] **Step 1: Write the failing test.** Create `web/tests/DropMenu.test.js`:
+- [x] **Step 1: Write the failing test.** Create `web/tests/useDropMenu.test.js`, which calls `useDropMenu` inside a minimal mounted component (the composable registers an unmount hook) and checks `hasGlyph`. The markup rules (glyph kept, `.tick` only on the chosen row, order `check`, `lbl`, `tick`, `aria-checked`, `dk-avatar-row`, no `.check` for glyphless menus, action menus unchanged) are checked in the browser, since the repo tests composables only:
 
 ```js
 // @vitest-environment happy-dom
-import { afterEach, describe, expect, it } from 'vitest';
-import { createApp, h, nextTick, ref } from 'vue';
-import DropMenu from '@/components/controls/DropMenu.vue';
+import { describe, expect, it } from 'vitest';
+import { createApp, h, nextTick, reactive, ref } from 'vue';
+import { useDropMenu } from '@/composables/useDropMenu.js';
 
-let app;
-
-// Mounts a DropMenu with the given props, opens it under a button and returns its rows.
-async function openMenu(props) {
-  const host = document.createElement('div');
-  const trigger = document.createElement('button');
-  document.body.append(host, trigger);
-  const menu = ref(null);
-  app = createApp({ render: () => h(DropMenu, { ref: menu, ...props }) });
-  app.mount(host);
-  await menu.value.show(trigger);
-  await nextTick();
-  return [...document.querySelectorAll('.menu-panel .mi')];
+// Runs useDropMenu inside a mounted component, since it registers an unmount hook.
+function setup(items) {
+  const props = reactive({ items, role: 'menuitemradio', keepOpen: false, name: '' });
+  let result;
+  const app = createApp({
+    setup() {
+      result = useDropMenu(props, () => {}, ref(null));
+      return () => h('div');
+    },
+  });
+  app.mount(document.createElement('div'));
+  return { props, menu: result, app };
 }
 
-const lead = (row) => row.querySelector('.check');
-const tick = (row) => row.querySelector('.tick');
-
-afterEach(() => {
-  app.unmount();
-  document.body.innerHTML = '';
-});
-
-const typeItems = [
-  { key: 'feature', label: 'Feature', type: 'feature', checked: false },
-  { key: 'task', label: 'Task', type: 'task', checked: true },
-  { key: 'bug', label: 'Bug', type: 'bug', checked: false },
+const plain = [
+  { key: 'manual', label: 'Manual order', checked: false },
+  { key: 'priority', label: 'Priority', checked: true },
 ];
 
-describe('a menu of choices whose rows have a glyph', () => {
-  it('keeps the glyph in the leading slot of the chosen row', async () => {
-    const rows = await openMenu({ items: typeItems, role: 'menuitemradio' });
-    expect(lead(rows[1]).querySelector('.dk-type')).not.toBeNull();
-    expect(lead(rows[1]).querySelector('svg.i')).not.toBeNull();
-    expect(lead(rows[0]).querySelector('.dk-type')).not.toBeNull();
+describe('hasGlyph', () => {
+  it.each([
+    ['handle', { handle: 'lioneil' }],
+    ['nobody', { nobody: true }],
+    ['type', { type: 'bug' }],
+    ['prio', { prio: 'high' }],
+    ['dot', { dot: '#fff' }],
+    ['icon', { icon: {} }],
+  ])('is true when an item has a %s', (_name, extra) => {
+    const { menu, app } = setup([...plain, { key: 'x', label: 'X', checked: false, ...extra }]);
+    expect(menu.hasGlyph.value).toBe(true);
+    app.unmount();
   });
 
-  it('shows the tick in a trailing span, on the chosen row only', async () => {
-    const rows = await openMenu({ items: typeItems, role: 'menuitemradio' });
-    expect(rows.every((row) => tick(row))).toBe(true);
-    expect(tick(rows[1]).querySelector('svg')).not.toBeNull();
-    expect(tick(rows[0]).children).toHaveLength(0);
-    expect(tick(rows[2]).children).toHaveLength(0);
-    expect(lead(rows[1]).querySelectorAll('svg')).toHaveLength(1);
+  it('is false when items have only a key and a label', () => {
+    const { menu, app } = setup(plain);
+    expect(menu.hasGlyph.value).toBe(false);
+    app.unmount();
   });
 
-  it('draws the label, then the tick, as the last child of the row', async () => {
-    const rows = await openMenu({ items: typeItems, role: 'menuitemradio' });
-    const names = [...rows[1].children].map((child) => child.className.split(' ')[0]);
-    expect(names).toEqual(['check', 'lbl', 'tick']);
-  });
-
-  it('keeps aria-checked as the state and hides the tick from screen readers', async () => {
-    const rows = await openMenu({ items: typeItems, role: 'menuitemradio' });
-    expect(rows.map((row) => row.getAttribute('aria-checked'))).toEqual(['false', 'true', 'false']);
-    expect(tick(rows[1]).getAttribute('aria-hidden')).toBe('true');
-  });
-
-  it('marks a row with an avatar so it gets the wider slot', async () => {
-    const items = [
-      { key: '', label: 'Unassigned', nobody: true, checked: true },
-      { key: 'lioneil', label: 'lioneil', handle: 'lioneil', checked: false },
-    ];
-    const rows = await openMenu({ items, role: 'menuitemradio' });
-    expect(rows.every((row) => row.classList.contains('dk-avatar-row'))).toBe(true);
-    expect(lead(rows[0]).querySelector('.avatar')).not.toBeNull();
-    expect(tick(rows[0]).querySelector('svg')).not.toBeNull();
-  });
-});
-
-describe('a menu of choices whose rows have no glyph', () => {
-  const sortItems = [
-    { key: 'manual', label: 'Manual order', checked: false },
-    { key: 'priority', label: 'Priority', checked: true },
-  ];
-
-  it('drops the leading slot and keeps the tick column', async () => {
-    const rows = await openMenu({ items: sortItems, role: 'menuitemradio' });
-    expect(rows.some((row) => lead(row))).toBe(false);
-    expect(tick(rows[1]).querySelector('svg')).not.toBeNull();
-    expect(tick(rows[0]).children).toHaveLength(0);
-  });
-});
-
-describe('a menu of actions', () => {
-  const actions = [
-    { key: 'link', label: 'Copy link', glyph: 'link' },
-    { key: 'trash', label: 'Delete permanently', glyph: 'trash-2', danger: true },
-  ];
-
-  it('keeps the leading slot, with no tick and no aria-checked', async () => {
-    const rows = await openMenu({ items: actions, role: 'menuitem' });
-    expect(rows.every((row) => lead(row))).toBe(true);
-    expect(rows.some((row) => tick(row))).toBe(false);
-    expect(rows.some((row) => row.hasAttribute('aria-checked'))).toBe(false);
-    expect(rows.map((row) => row.getAttribute('role'))).toEqual(['menuitem', 'menuitem']);
+  it('follows a change of items', async () => {
+    const { props, menu, app } = setup(plain);
+    props.items = [{ key: 'a', label: 'A', type: 'task', checked: true }];
+    await nextTick();
+    expect(menu.hasGlyph.value).toBe(true);
+    props.items = plain;
+    await nextTick();
+    expect(menu.hasGlyph.value).toBe(false);
+    app.unmount();
   });
 });
 ```
 
-- [ ] **Step 2: Run it, watch it fail.** `cd /storage/development/lioneil/diskette/web && npx vitest run tests/DropMenu.test.js` → FAIL: the trailing-span, label-then-tick and avatar-row tests fail (`expected [ 'check', 'lbl' ] to deeply equal [ 'check', 'lbl', 'tick' ]`, `expected false to be true`), the glyph test fails because the lead slot of the chosen row holds the tick in place of the glyph, and the no-glyph test fails on a leading `.check` span. The action-menu test passes, since that menu does not change.
-- [ ] **Step 3: Minimal implementation, the composable.** In `web/src/composables/useDropMenu.js`, change the import on line 1 to include `computed`:
+- [x] **Step 2: Run it, watch it fail.** `cd /storage/development/lioneil/diskette/web && npx vitest run tests/useDropMenu.test.js` → FAIL: 8 tests fail with `TypeError: Cannot read properties of undefined (reading 'value')`, since `hasGlyph` is not returned yet.
+- [x] **Step 3: Minimal implementation, the composable.** In `web/src/composables/useDropMenu.js`, change the import on line 1 to include `computed`:
 
 ```js
 import { computed, nextTick, onBeforeUnmount, ref } from 'vue';
@@ -191,7 +143,7 @@ Add it to the return on the last line of the function:
   return { open, pos, show, hide: () => close(false), toggle, pick, keydown, triggerKeydown, hasGlyph };
 ```
 
-- [ ] **Step 4: Minimal implementation, the component.** In `web/src/components/controls/DropMenu.vue`:
+- [x] **Step 4: Minimal implementation, the component.** In `web/src/components/controls/DropMenu.vue`:
 
 (a) Destructure the new value from `useDropMenu`:
 
@@ -243,9 +195,9 @@ const { open, pos, show, hide, toggle, pick, keydown, triggerKeydown, hasGlyph }
 
 (d) Leave the scoped style as it is in this task; Task 2 replaces the `.dk-lead` rules (the old `.dk-lead` class name is gone from the template, so those rules match nothing until then).
 
-- [ ] **Step 5: Run it, watch it pass.** `cd /storage/development/lioneil/diskette/web && npx vitest run tests/DropMenu.test.js` → PASS, 7 tests.
-- [ ] **Step 6: Run the checks.** `cd /storage/development/lioneil/diskette/web && npm run lint && npm test && npm run build` → lint exits 0 (ESLint, Prettier, Stylelint and cspell print no warnings), Vitest reports one more test file and 7 more tests than before the change with 0 failed, and the build ends with the compressed asset sizes and exit code 0.
-- [ ] **Step 7: Commit.** `cd /storage/development/lioneil/diskette && git add web/src/composables/useDropMenu.js web/src/components/controls/DropMenu.vue web/tests/DropMenu.test.js && git commit -m "feat(web): show the menu tick at the right end of the row"`
+- [x] **Step 5: Run it, watch it pass.** `cd /storage/development/lioneil/diskette/web && npx vitest run tests/useDropMenu.test.js` → PASS, 8 tests.
+- [x] **Step 6: Run the checks.** `cd /storage/development/lioneil/diskette/web && npm run lint && npm test && npm run build` → lint exits 0 (ESLint, Prettier, Stylelint and cspell print no warnings), Vitest reports one more test file and 8 more tests than before the change with 0 failed, and the build ends with the compressed asset sizes and exit code 0.
+- [x] **Step 7: Commit.** `cd /storage/development/lioneil/diskette && git add web/src/composables/useDropMenu.js web/src/components/controls/DropMenu.vue web/tests/useDropMenu.test.js && git commit -m "feat(web): show the menu tick at the right end of the row"`
 
 ### Task 2: The glyph slot and tick column styles
 
@@ -282,7 +234,7 @@ const { chromium } = require('playwright-core');
 
 `node tick-layout.js` → before this task it prints `{"leadWidths":[15,15],...}`, with tick widths that differ between the empty row and the chosen row, instead of the layout in Step 4.
 - [ ] **Step 2: Run it, watch it fail.** The output differs from `{"leadWidths":[24,24],"tickWidths":[15,15],"labelLefts":[<n>,<n>]}`: the lead widths are Gesso's 15 px and the tick spans have no fixed width.
-- [ ] **Step 3: Minimal implementation.** In `DropMenu.vue`'s `<style scoped>`, replace the rules from the comment `/* A row with a leading avatar shows the tick in the avatar's place when it is chosen */` through the `.dk-menu .mi.dk-lead { gap: 10px; }` rule (the two `.dk-lead` rules) with the following, and keep every other rule in the block (`.dk-menu .mi .avatar`, `.dk-menu .mi .check`, `.dk-danger`, `.dk-menu`, `.dk-actions .check:empty`, `.dk-entering`, `.dk-leaving`):
+- [x] **Step 3: Minimal implementation.** In `DropMenu.vue`'s `<style scoped>`, replace the rules from the comment `/* A row with a leading avatar shows the tick in the avatar's place when it is chosen */` through the `.dk-menu .mi.dk-lead { gap: 10px; }` rule (the two `.dk-lead` rules) with the following, and keep every other rule in the block (`.dk-menu .mi .avatar`, `.dk-menu .mi .check`, `.dk-danger`, `.dk-menu`, `.dk-actions .check:empty`, `.dk-entering`, `.dk-leaving`):
 
 ```css
 /* The leading slot of a menu of choices is as wide on every row, so the labels line up. A menu of actions keeps Gesso's width. */
@@ -310,13 +262,13 @@ const { chromium } = require('playwright-core');
 ```
 
 - [ ] **Step 4: Run it, watch it pass.** Rebuild with `cd /storage/development/lioneil/diskette && make build`, restart the server as in Step 1 (kill the old PID first), and run `node tick-layout.js` → `{"leadWidths":[24,24],"tickWidths":[15,15],"labelLefts":[<n>,<n>]}` with the two label lefts equal. Run `grep -rn "dk-lead" /storage/development/lioneil/diskette/web/src` → no output.
-- [ ] **Step 5: Run the checks.** `cd /storage/development/lioneil/diskette/web && npm run lint && npm test && npm run build` → exits 0; Vitest reports 0 failed.
-- [ ] **Step 6: Commit.** `cd /storage/development/lioneil/diskette && git add web/src/components/controls/DropMenu.vue && git commit -m "feat(web): size the glyph slot and the tick column of a menu row"`
+- [x] **Step 5: Run the checks.** `cd /storage/development/lioneil/diskette/web && npm run lint && npm test && npm run build` → exits 0; Vitest reports 0 failed.
+- [x] **Step 6: Commit.** `cd /storage/development/lioneil/diskette && git add web/src/components/controls/DropMenu.vue && git commit -m "feat(web): size the glyph slot and the tick column of a menu row"`
 
 ### Testing
 
-- [ ] **Unit** · `web/tests/DropMenu.test.js`: the glyph stays in the lead slot of the chosen row; a trailing `.tick` span holds the check only on the chosen row and is empty elsewhere; the row's children are `check`, `lbl`, `tick` in that order; `aria-checked` reads `false`, `true`, `false` and the tick is `aria-hidden`; avatar rows carry `dk-avatar-row`; a menu with no glyph has no `.check`; an action menu keeps its lead slot with no tick and no `aria-checked`.
-- [ ] **Feature** · N/A: the repo has no end-to-end suite. The headless Manual below drives the real menus.
+- [x] **Unit** · `web/tests/useDropMenu.test.js`: `hasGlyph` is true when any item has a `handle`, `nobody`, `type`, `prio`, `dot` or `icon`, false for items with only a `key` and a `label`, and follows a change of `props.items`. The row markup is checked in the browser by the Manual below.
+- [x] **Feature** · N/A: the repo has no end-to-end suite. The headless Manual below drives the real menus.
 - [ ] **Verification** · Spec VP-1, VP-2, VP-3, VP-4, VP-5: tick only after Verified when holds for each (use the `verification` skill).
 
 ##### Manual *(covers VP-1, VP-2, VP-3, VP-4, VP-5)*
