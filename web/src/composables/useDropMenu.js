@@ -33,7 +33,8 @@ export function useDropMenu(props, onPick, panel, onStep) {
     anchor = el;
     opener = from;
     const r = el.getBoundingClientRect();
-    pos.value = { top: r.bottom + 4, left: r.left, maxHeight: Math.max(160, window.innerHeight - r.bottom - 16) };
+    // The panel renders first as tall as the window allows, so its own height can be measured before it is placed.
+    pos.value = { top: r.bottom + 4, left: r.left, maxHeight: window.innerHeight - 16 };
     open.value = true;
     document.addEventListener('mousedown', outside);
     window.addEventListener('keydown', escape, true);
@@ -41,7 +42,18 @@ export function useDropMenu(props, onPick, panel, onStep) {
     window.addEventListener('scroll', dismiss, true);
     await nextTick();
     const width = panel.value?.offsetWidth ?? 0;
-    pos.value.left = Math.max(8, Math.min(r.left, window.innerWidth - width - 8));
+    const height = panel.value?.offsetHeight ?? 0;
+    // Below the trigger by default; above it when the menu does not fit below and there is more room above. Either
+    // way it is capped at the room on its side and scrolls past that.
+    const below = window.innerHeight - r.bottom - 16;
+    const above = r.top - 16;
+    const up = height > below && above > below;
+    const room = up ? above : below;
+    pos.value = {
+      top: up ? r.top - 4 - Math.min(height, room) : r.bottom + 4,
+      left: Math.max(8, Math.min(r.left, window.innerWidth - width - 8)),
+      maxHeight: room,
+    };
     const checked = rows().findIndex((row) => row.getAttribute('aria-checked') === 'true');
     focusRow(props.role === 'menuitemradio' && checked >= 0 ? checked : 0);
   }
