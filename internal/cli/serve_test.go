@@ -246,3 +246,20 @@ func TestServeAllowWritesWarnsThatDevicesCanEdit(t *testing.T) {
 		t.Errorf("loopback with --allow-writes: stderr %q", stderr)
 	}
 }
+
+func TestServeWarningsKeepTheirOrderWhenPiped(t *testing.T) {
+	t.Chdir(t.TempDir())
+	for _, args := range [][]string{{"init", "--key", "ABC", "--name", "Shop"}, {"team", "add", "ada", "--name", "Ada Lovelace"}, {"whoami", "ada"}} {
+		if code, _, stderr := run(t, args...); code != 0 {
+			t.Fatalf("%v: %s", args, stderr)
+		}
+	}
+	openWith(t, errors.New("no browser"))
+	line, stderr := serveHost(t, "0.0.0.0", "serve", "--http", "--open", "--port", "0")
+	want := "warning: " + openWarning + "\n" +
+		"warning: devices on your network can edit tickets as ada\n" +
+		"warning: could not open a browser: no browser\n"
+	if stderr.String() != want || !strings.HasPrefix(line, "serving Shop at http://") {
+		t.Errorf("line %q\nstderr %q\nwant   %q", line, stderr, want)
+	}
+}

@@ -4,7 +4,6 @@ import (
 	"context"
 	"errors"
 	"fmt"
-	"io"
 	"io/fs"
 	"net"
 	"net/http"
@@ -99,6 +98,21 @@ func (a *app) serveCmd() *cobra.Command {
 				} else {
 					shown = net.JoinHostPort("localhost", strconv.Itoa(bound.Port))
 				}
+				// Announce before the goroutines start, so nothing else prints while the announcement runs. The listener is
+				// bound already, so a browser that connects early waits in its backlog until the server runs.
+				var warnings []string
+				if open {
+					warnings = append(warnings, openWarning)
+				}
+				if edits != "" {
+					warnings = append(warnings, edits)
+				}
+				if browse {
+					if err := openBrowser("http://" + shown); err != nil {
+						warnings = append(warnings, "could not open a browser: "+err.Error())
+					}
+				}
+				a.announce(s.Config().Project.Name, "http://"+shown, warnings)
 				ctx, stop := serveContext()
 				watched := make(chan struct{})
 				go func() {
@@ -114,16 +128,6 @@ func (a *app) serveCmd() *cobra.Command {
 				hs := &http.Server{Handler: srv, BaseContext: func(net.Listener) context.Context { return ctx }}
 				served := make(chan error, 1)
 				go func() { served <- hs.Serve(ln) }()
-				announce(a.stdout, a.stderr, s.Config().Project.Name, "http://"+shown, open, edits)
-				if browse {
-					if err := openBrowser("http://" + shown); err != nil {
-						if color, _ := terminal(a.stderr); color {
-							fmt.Fprintf(a.stderr, "  %s WARN %s %s\n\n", warnBadge, reset, sentence("could not open a browser: "+err.Error()))
-						} else {
-							fmt.Fprintln(a.stderr, "warning: could not open a browser: "+err.Error())
-						}
-					}
-				}
 				select {
 				case err := <-served:
 					return err
@@ -148,9 +152,7 @@ func (a *app) serveCmd() *cobra.Command {
 }
 
 const (
-	infoBadge = "\x1b[97;44;1m"
-	warnBadge = "\x1b[30;43;1m"
-	yellow    = "\x1b[33m"
+	yellow = "\x1b[33m"
 )
 
 const openWarning = "the board has no login, and anyone on your network can read every ticket"
@@ -165,29 +167,15 @@ func editWarning(s *domain.Service) string {
 	return "devices on your network can edit tickets as " + me.Handle
 }
 
-// announce prints the board's address, and the warnings when it is open to the network and when other devices can
-// change tickets, which edits is then set to. A terminal gets badged lines; anything else gets one plain line per
-// message, which scripts can read.
-func announce(stdout, stderr io.Writer, name, url string, open bool, edits string) {
-	var warnings []string
-	if open {
-		warnings = append(warnings, openWarning)
-	}
-	if edits != "" {
-		warnings = append(warnings, edits)
-	}
-	if color, _ := terminal(stdout); color {
-		fmt.Fprintf(stdout, "\n  %s INFO %s Serving %s at %s%s%s\n", infoBadge, reset, name, bold, url, reset)
-		for _, w := range warnings {
-			fmt.Fprintf(stderr, "\n  %s WARN %s %s.\n", warnBadge, reset, strings.ToUpper(w[:1])+w[1:])
-		}
-		fmt.Fprintf(stdout, "\n  %sPress %sCtrl+C%s%s to stop the server.%s\n\n", dim, reset+yellow, reset, dim, reset)
-		return
-	}
+// announce prints the board's address and the warnings, then on a terminal how to stop the server.
+func (a *app) announce(name, url string, warnings []string) {
+	a.info("serving " + name + " at " + url)
 	for _, w := range warnings {
-		fmt.Fprintln(stderr, "warning: "+w)
+		a.warn(w)
 	}
-	fmt.Fprintf(stdout, "serving %s at %s\n", name, url)
+	if color, _ := terminal(a.stdout); color {
+		fmt.Fprintf(a.stdout, "  %sPress %sCtrl+C%s%s to stop the server.%s\n\n", dim, reset+yellow, reset, dim, reset)
+	}
 }
 
 // lanAddress is the address other machines on the network reach this one by: the source address of the route to a
