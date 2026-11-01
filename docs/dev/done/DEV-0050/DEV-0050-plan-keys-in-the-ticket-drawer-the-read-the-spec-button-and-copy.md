@@ -74,7 +74,7 @@ The board's keys and the Keyboard shortcuts modal read one table. Nothing visibl
 - Consumes: `useMeta() -> { canWrite: ComputedRef<boolean> }`; `useOverlay() -> { isAnyOpen: ComputedRef<boolean> }`; the existing `useCommandPalette().toggle(query)`, `useSettingsModal().toggle()`, `useShortcutsModal().open()`, `useSidebar() -> { toggle, closeOnEscape }`, `useNewTicket().open(lane)`, `useBoard() -> { columns, tickets }`.
 - Produces: `useShortcutTable() -> { visibleGroups(canWrite: boolean): Group[], findRow(scope: 'board'|'drawer', e: KeyboardEvent): Row|undefined, isTyping(el: Element|null): boolean }`, where `Group = { scope, title, rows }` and `Row = { keys: string[], label: string, write?: true, key?: string|RegExp, mod?: true, shift?: true, action?: string }`.
 
-- [ ] **Step 1: Write the failing test** `web/tests/useShortcutTable.test.js`:
+- [x] **Step 1: Write the failing test** `web/tests/useShortcutTable.test.js`:
 
 ```js
 import { describe, expect, it } from 'vitest';
@@ -146,8 +146,8 @@ describe('the shortcut table', () => {
 });
 ```
 
-- [ ] **Step 2: Run it, watch it fail:** `cd /storage/development/lioneil/diskette/web && npm test -- tests/useShortcutTable.test.js` → FAIL (`Failed to resolve import "@/composables/useShortcutTable.js"`).
-- [ ] **Step 3: Create** `web/src/composables/useShortcutTable.js`:
+- [x] **Step 2: Run it, watch it fail:** `cd /storage/development/lioneil/diskette/web && npm test -- tests/useShortcutTable.test.js` → FAIL (`Failed to resolve import "@/composables/useShortcutTable.js"`).
+- [x] **Step 3: Create** `web/src/composables/useShortcutTable.js`:
 
 ```js
 // Every keyboard shortcut on the board, as data. The Keyboard shortcuts modal lists them from here and the key handlers
@@ -203,8 +203,8 @@ export function useShortcutTable() {
 }
 ```
 
-- [ ] **Step 4: Run it, watch it pass:** same command → PASS (6 tests).
-- [ ] **Step 5: Read the board keys from the table.** Replace the body of `web/src/composables/useShortcuts.js` with:
+- [x] **Step 4: Run it, watch it pass:** same command → PASS (6 tests).
+- [x] **Step 5: Read the board keys from the table.** Replace the body of `web/src/composables/useShortcuts.js` with:
 
 ```js
 import { onBeforeUnmount, onMounted } from 'vue';
@@ -271,8 +271,8 @@ export function useShortcuts() {
 }
 ```
 
-- [ ] **Step 6: Checks:** `cd /storage/development/lioneil/diskette/web && npm run lint && npm test && npm run build` → each exits 0.
-- [ ] **Step 7: Commit:** `git add -A web && git commit -m "feat(web): read the board's keys from one shortcut table"`.
+- [x] **Step 6: Checks:** `cd /storage/development/lioneil/diskette/web && npm run lint && npm test && npm run build` → each exits 0.
+- [x] **Step 7: Commit:** `git add -A web && git commit -m "feat(web): read the board's keys from one shortcut table"`.
 
 ### Task 2: The Keyboard shortcuts modal built from the table
 
@@ -283,7 +283,7 @@ export function useShortcuts() {
 - Consumes: `useShortcutTable() -> { visibleGroups(canWrite) }`; `useMeta() -> { canWrite }`; `useShortcutsModal() -> { isOpen, close }`; `Kbd` with `mod` for the platform's command key.
 - Produces: no new exports.
 
-- [ ] **Step 1: Replace** `web/src/components/shortcuts/ShortcutsModal.vue` with:
+- [x] **Step 1: Replace** `web/src/components/shortcuts/ShortcutsModal.vue` with:
 
 ```vue
 <script setup>
@@ -375,14 +375,14 @@ const { visibleGroups } = useShortcutTable();
 </style>
 ```
 
-- [ ] **Step 2: Checks:** `cd /storage/development/lioneil/diskette/web && npm run lint && npm test && npm run build` → each exits 0.
-- [ ] **Step 3: Commit:** `git add -A web && git commit -m "feat(web): build the keyboard shortcuts list from the shortcut table"`.
+- [x] **Step 2: Checks:** `cd /storage/development/lioneil/diskette/web && npm run lint && npm test && npm run build` → each exits 0.
+- [x] **Step 3: Commit:** `git add -A web && git commit -m "feat(web): build the keyboard shortcuts list from the shortcut table"`.
 
 ### Testing
 
-- [ ] **Unit** · `web/tests/useShortcutTable.test.js`: chords with Mod and Shift, plain keys as typed and never with Ctrl, rows without an action, the board rows in order, write rows hidden without write access, typing detection. The whole suite stays green (`cd /storage/development/lioneil/diskette/web && npm test`).
-- [ ] **Feature** · `cd /storage/development/lioneil/diskette/web && npm run lint && npm run build` exit 0.
-- [ ] **Verification** · Spec VP-1 (the board group): tick only after its Verified when holds for the board group (use the `verification` skill).
+- [x] **Unit** · `web/tests/useShortcutTable.test.js`: chords with Mod and Shift, plain keys as typed and never with Ctrl, rows without an action, the board rows in order, write rows hidden without write access, typing detection. The whole suite stays green (`cd /storage/development/lioneil/diskette/web && npm test`).
+- [x] **Feature** · `cd /storage/development/lioneil/diskette/web && npm run lint && npm run build` exit 0.
+- [x] **Verification** · Spec VP-1 (the board group): tick only after its Verified when holds for the board group (use the `verification` skill).
 
 ##### Manual *(covers VP-1, board group)*
 
@@ -414,7 +414,7 @@ The header's Copy file path button becomes "Read the spec", Copy link moves into
 - Consumes: `useConfirm() -> { ask(options): Promise<boolean> }`; `useTicketRoute() -> { close() }`; `useCopy() -> { copyPath(path), copyTicketLink(code) }`; `useMeta() -> { canWrite }`; `DropMenu` exposing `show(el, opener?)`; `writes.archive(code)`, `writes.remove(code)`.
 - Produces: `useTicketActions(ticket, writes, { menu, trigger }) -> { items: ComputedRef<Item[]>, run(key): Promise<unknown>, open(): void }`; `<TicketMenu :ticket :writes>` exposing `open()`.
 
-- [ ] **Step 1: Write the failing test** `web/tests/useTicketActions.test.js`:
+- [x] **Step 1: Write the failing test** `web/tests/useTicketActions.test.js`:
 
 ```js
 import { ref } from 'vue';
@@ -481,8 +481,8 @@ describe('the more actions menu', () => {
 });
 ```
 
-- [ ] **Step 2: Run it, watch it fail:** `cd /storage/development/lioneil/diskette/web && npm test -- tests/useTicketActions.test.js` → FAIL (`items.value` is undefined; `open` is not a function).
-- [ ] **Step 3: Replace** `web/src/composables/useTicketActions.js` with:
+- [x] **Step 2: Run it, watch it fail:** `cd /storage/development/lioneil/diskette/web && npm test -- tests/useTicketActions.test.js` → FAIL (`items.value` is undefined; `open` is not a function).
+- [x] **Step 3: Replace** `web/src/composables/useTicketActions.js` with:
 
 ```js
 import { computed, toValue } from 'vue';
@@ -557,7 +557,7 @@ export function useTicketActions(ticket, writes, { menu, trigger }) {
 }
 ```
 
-- [ ] **Step 4: Replace** `web/src/components/ticket/TicketMenu.vue` with:
+- [x] **Step 4: Replace** `web/src/components/ticket/TicketMenu.vue` with:
 
 ```vue
 <script setup>
@@ -618,9 +618,9 @@ defineExpose({ open });
 </template>
 ```
 
-- [ ] **Step 5: Run it, watch it pass:** same test command → PASS (5 tests).
-- [ ] **Step 6: Checks:** `cd /storage/development/lioneil/diskette/web && npm run lint && npm test && npm run build` → each exits 0.
-- [ ] **Step 7: Commit:** `git add -A web && git commit -m "feat(web): copy a ticket's link or file path from its more actions menu"`.
+- [x] **Step 5: Run it, watch it pass:** same test command → PASS (5 tests).
+- [x] **Step 6: Checks:** `cd /storage/development/lioneil/diskette/web && npm run lint && npm test && npm run build` → each exits 0.
+- [x] **Step 7: Commit:** `git add -A web && git commit -m "feat(web): copy a ticket's link or file path from its more actions menu"`.
 
 ### Task 4: Read the spec from the header
 
@@ -632,8 +632,8 @@ defineExpose({ open });
 - Consumes, from DEV-0049: `useTicketPanel(props, onClose, { closeBtn, bodyEl }) -> { offline, ticket, notFound, error, root, docs, documents, writes, copyCode, copyLink, copyPath }`, where `docs` is a `ComputedRef<Array<{ kind: string, path: string }>>` with the spec first, then the plan, then the other documents, and `documents` is what `useDocumentDrawer({ ticket, docs })` returns: `{ path: ComputedRef<string>, doc: ComputedRef<{ kind: string, path: string } | null>, byReader: Ref<boolean>, isOpen(path: string): boolean, open(path: string): Promise<void>, close(options?: { returnFocus?: boolean }): Promise<void>, toggle(path: string, options?: { returnFocus?: boolean }): Promise<void>, focusRow(path: string): void }`. `ItemDetail.vue` already takes `documents` from `useTicketPanel(...)`. From Task 3: `<TicketMenu :ticket :writes>`, whose `writes` may be null.
 - Produces: `useTicketPanel(...)` also returns `spec: ComputedRef<{ kind: 'spec', path: string } | null>`.
 
-- [ ] **Step 1: The spec.** In `web/src/composables/useTicketPanel.js`, after `docs`, add `const spec = computed(() => docs.value.find((d) => d.kind === 'spec') ?? null);` and add `spec` to the returned object.
-- [ ] **Step 2: The header.** DEV-0049 left the header as it was. In `web/src/components/ticket/ItemDetail.vue`, replace from `<template v-if="shown">` (the two header `CopyButton`s) through `<TicketMenu v-if="shown && canWrite && writes" :ticket="shown" :writes="writes" />` with:
+- [x] **Step 1: The spec.** In `web/src/composables/useTicketPanel.js`, after `docs`, add `const spec = computed(() => docs.value.find((d) => d.kind === 'spec') ?? null);` and add `spec` to the returned object.
+- [x] **Step 2: The header.** DEV-0049 left the header as it was. In `web/src/components/ticket/ItemDetail.vue`, replace from `<template v-if="shown">` (the two header `CopyButton`s) through `<TicketMenu v-if="shown && canWrite && writes" :ticket="shown" :writes="writes" />` with:
 
 ```html
       <Button
@@ -651,14 +651,14 @@ defineExpose({ open });
 
 Replace `import IconLink from '@/components/icons/IconLink.vue';` with `import IconNotebookPen from '@/components/icons/IconNotebookPen.vue';`, add `spec` to the names taken from `useTicketPanel(...)`, and drop `copyLink` and `copyPath` from them, which the template no longer reads.
 
-- [ ] **Step 3: Checks:** `cd /storage/development/lioneil/diskette/web && npm run lint && npm test && npm run build` → each exits 0.
-- [ ] **Step 4: Commit:** `git add -A web && git commit -m "feat(web): read the spec from the ticket drawer header"`.
+- [x] **Step 3: Checks:** `cd /storage/development/lioneil/diskette/web && npm run lint && npm test && npm run build` → each exits 0.
+- [x] **Step 4: Commit:** `git add -A web && git commit -m "feat(web): read the spec from the ticket drawer header"`.
 
 ### Testing
 
-- [ ] **Unit** · `web/tests/useTicketActions.test.js`: items for a writer and a viewer, both copies, archive asks and closes, open shows the menu under its button.
-- [ ] **Feature** · `cd /storage/development/lioneil/diskette/web && npm run lint && npm run build` exit 0.
-- [ ] **Verification** · Spec VP-2: tick only after its Verified when holds (use the `verification` skill).
+- [x] **Unit** · `web/tests/useTicketActions.test.js`: items for a writer and a viewer, both copies, archive asks and closes, open shows the menu under its button.
+- [x] **Feature** · `cd /storage/development/lioneil/diskette/web && npm run lint && npm run build` exit 0.
+- [x] **Verification** · Spec VP-2: tick only after its Verified when holds (use the `verification` skill).
 
 ##### Manual *(covers VP-2)*
 
@@ -691,7 +691,7 @@ The drawer group joins the shortcut table, `useDrawerShortcuts` runs it, the fie
 - Consumes: `useShortcutTable() -> { findRow, isTyping }`; `useBoard() -> { tickets: Ref<Ticket[]> }`; `useBoardView() -> { viewColumns: ComputedRef<Array<{ name, tickets }>> }`; `useMeta() -> { canWrite }`; `useOverlay() -> { isAnyOpen }`; `useTicketRoute() -> { open(code) }`.
 - Produces: `useDrawerShortcuts({ ticket: MaybeRefOrGetter<Ticket|null>, docs: MaybeRefOrGetter<Doc[]>, documents: { toggle(path, options), close(options) }, cover: MaybeRefOrGetter<boolean>, fields: Ref<{ openField(field) }|null>, description: Ref<{ edit() }|null>, menu: Ref<{ open() }|null>, copyLink(): void, copyPath(): void }) -> void`.
 
-- [ ] **Step 1: Write the failing tests.** Add to `web/tests/useShortcutTable.test.js`, inside the `describe`:
+- [x] **Step 1: Write the failing tests.** Add to `web/tests/useShortcutTable.test.js`, inside the `describe`:
 
 ```js
   it('finds the drawer row a key runs', () => {
@@ -878,8 +878,8 @@ describe('the ticket drawer keys', () => {
 });
 ```
 
-- [ ] **Step 2: Run them, watch them fail:** `cd /storage/development/lioneil/diskette/web && npm test -- tests/useShortcutTable.test.js tests/useDrawerShortcuts.test.js` → FAIL (no drawer group; `useDrawerShortcuts.js` does not resolve).
-- [ ] **Step 3: The drawer group.** In `web/src/composables/useShortcutTable.js`, add a second entry to `GROUPS`:
+- [x] **Step 2: Run them, watch them fail:** `cd /storage/development/lioneil/diskette/web && npm test -- tests/useShortcutTable.test.js tests/useDrawerShortcuts.test.js` → FAIL (no drawer group; `useDrawerShortcuts.js` does not resolve).
+- [x] **Step 3: The drawer group.** In `web/src/composables/useShortcutTable.js`, add a second entry to `GROUPS`:
 
 ```js
   {
@@ -909,7 +909,7 @@ describe('the ticket drawer keys', () => {
   },
 ```
 
-- [ ] **Step 4: Create** `web/src/composables/useDrawerShortcuts.js`:
+- [x] **Step 4: Create** `web/src/composables/useDrawerShortcuts.js`:
 
 ```js
 import { nextTick, onScopeDispose, toValue } from 'vue';
@@ -999,9 +999,9 @@ export function useDrawerShortcuts({ ticket, docs, documents, cover, fields, des
 }
 ```
 
-- [ ] **Step 5: Run them, watch them pass:** same command → PASS (8 table tests, 11 drawer key tests).
-- [ ] **Step 6: Checks:** `cd /storage/development/lioneil/diskette/web && npm run lint && npm test && npm run build` → each exits 0. The modal now lists "In the ticket drawer"; the keys run once Task 6 mounts them.
-- [ ] **Step 7: Commit:** `git add -A web && git commit -m "feat(web): add the keys that work while the ticket drawer is open"`.
+- [x] **Step 5: Run them, watch them pass:** same command → PASS (8 table tests, 11 drawer key tests).
+- [x] **Step 6: Checks:** `cd /storage/development/lioneil/diskette/web && npm run lint && npm test && npm run build` → each exits 0. The modal now lists "In the ticket drawer"; the keys run once Task 6 mounts them.
+- [x] **Step 7: Commit:** `git add -A web && git commit -m "feat(web): add the keys that work while the ticket drawer is open"`.
 
 ### Task 6: Wire the keys to the drawer
 
@@ -1017,7 +1017,7 @@ export function useDrawerShortcuts({ ticket, docs, documents, cover, fields, des
 - Consumes: `useDrawerShortcuts({ ticket, docs, documents, cover, fields, description, menu, copyLink, copyPath })`; inside `useTicketFields`: `chipOf(field)`, `showPop(field, opener)`, `add(field)`; inside `useBodyEditor`: `area`, `editing`, `open()`, `focusText()`.
 - Produces: `useTicketFields(...)` also returns `openField(field: 'column'|'assignee'|'priority'|'labels')`, exposed by `TicketMeta`; `useBodyEditor(...)` also returns `edit()`, exposed by `BodyEditor`; `DocSection` gains the prop `number: number`.
 
-- [ ] **Step 1: Write the failing test** `web/tests/useTicketFieldsOpen.test.js`:
+- [x] **Step 1: Write the failing test** `web/tests/useTicketFieldsOpen.test.js`:
 
 ```js
 // @vitest-environment happy-dom
@@ -1076,8 +1076,8 @@ describe('opening a field from a drawer key', () => {
 });
 ```
 
-- [ ] **Step 2: Run it, watch it fail:** `cd /storage/development/lioneil/diskette/web && npm test -- tests/useTicketFieldsOpen.test.js` → FAIL (`fields.openField is not a function`).
-- [ ] **Step 3: `openField`.** In `web/src/composables/useTicketFields.js`, after `add`, add:
+- [x] **Step 2: Run it, watch it fail:** `cd /storage/development/lioneil/diskette/web && npm test -- tests/useTicketFieldsOpen.test.js` → FAIL (`fields.openField is not a function`).
+- [x] **Step 3: `openField`.** In `web/src/composables/useTicketFields.js`, after `add`, add:
 
 ```js
   // A drawer key opens a field's editor as a click on its chip would. The labels open their popover from their chip,
@@ -1093,8 +1093,8 @@ describe('opening a field from a drawer key', () => {
 
 and add `openField,` to the returned object after `add,`. In `web/src/components/ticket/TicketMeta.vue`, add `openField,` to the names taken from `useTicketFields(...)` and, after that call, `defineExpose({ openField });`.
 
-- [ ] **Step 4: Run it, watch it pass:** same command → PASS (3 tests).
-- [ ] **Step 5: `edit`.** In `web/src/composables/useBodyEditor.js`, after `close`, add:
+- [x] **Step 4: Run it, watch it pass:** same command → PASS (3 tests).
+- [x] **Step 5: `edit`.** In `web/src/composables/useBodyEditor.js`, after `close`, add:
 
 ```js
   // The description key: brings the description into view and opens its editor, or puts the cursor back in it.
@@ -1107,8 +1107,8 @@ and add `openField,` to the returned object after `add,`. In `web/src/components
 
 and add `edit,` to the returned object after `open,`. In `web/src/components/ticket/BodyEditor.vue`, add `edit,` to the names taken from `useBodyEditor(...)` and, after that call, `defineExpose({ edit });`.
 
-- [ ] **Step 6: Tooltips name their keys.** In `web/src/components/ticket/TicketMenu.vue`, give the trigger `Button` `title="More actions (.)"` and `aria-keyshortcuts="."`.
-- [ ] **Step 7: Rows show their number.** In `web/src/components/document/DocSection.vue`: add `import Kbd from '@/components/controls/Kbd.vue';`; add to the JSDoc `@property {number} number - Its place in the list, from 1; the first nine open with their number key.` and to `defineProps` `number: { type: Number, required: true },`; give the toggle `:aria-keyshortcuts="number <= 9 ? String(number) : undefined"`; after the file name span inside the toggle add `<Kbd v-if="number <= 9" class="dk-document-number" aria-hidden="true">{{ number }}</Kbd>`; and add to the styles:
+- [x] **Step 6: Tooltips name their keys.** In `web/src/components/ticket/TicketMenu.vue`, give the trigger `Button` `title="More actions (.)"` and `aria-keyshortcuts="."`.
+- [x] **Step 7: Rows show their number.** In `web/src/components/document/DocSection.vue`: add `import Kbd from '@/components/controls/Kbd.vue';`; add to the JSDoc `@property {number} number - Its place in the list, from 1; the first nine open with their number key.` and to `defineProps` `number: { type: Number, required: true },`; give the toggle `:aria-keyshortcuts="number <= 9 ? String(number) : undefined"`; after the file name span inside the toggle add `<Kbd v-if="number <= 9" class="dk-document-number" aria-hidden="true">{{ number }}</Kbd>`; and add to the styles:
 
 ```css
 /* A row's number key shows while the row is hovered or focused, and never on a touch screen */
@@ -1128,7 +1128,7 @@ and add `edit,` to the returned object after `open,`. In `web/src/components/tic
 }
 ```
 
-- [ ] **Step 8: Mount the keys.** In `web/src/components/ticket/ItemDetail.vue`: add `import { useDrawerShortcuts } from '@/composables/useDrawerShortcuts.js';`; add the template refs
+- [x] **Step 8: Mount the keys.** In `web/src/components/ticket/ItemDetail.vue`: add `import { useDrawerShortcuts } from '@/composables/useDrawerShortcuts.js';`; add the template refs
 
 ```js
 const fields = useTemplateRef('fields');
@@ -1154,15 +1154,15 @@ useDrawerShortcuts({
 
 In the template: `<TicketMeta ref="fields" ...>`, `<BodyEditor ref="description" ...>`, `<TicketMenu v-if="shown" ref="menu" ...>`; on the Read the spec button `title="Read the spec (R)"` and `aria-keyshortcuts="R"`; and the rows `<DocSection v-for="(d, i) in docs" :key="d.path" :doc="d" :number="i + 1" />`.
 
-- [ ] **Step 9: Spelling.** Add `"keyshortcuts"` to the `words` list in `web/cspell.json`.
-- [ ] **Step 10: Checks:** `cd /storage/development/lioneil/diskette/web && npm run lint && npm test && npm run build` → each exits 0.
-- [ ] **Step 11: Commit:** `git add -A web && git commit -m "feat(web): run the ticket drawer keys on its fields, description and menu"`.
+- [x] **Step 9: Spelling.** Add `"keyshortcuts"` to the `words` list in `web/cspell.json`.
+- [x] **Step 10: Checks:** `cd /storage/development/lioneil/diskette/web && npm run lint && npm test && npm run build` → each exits 0.
+- [x] **Step 11: Commit:** `git add -A web && git commit -m "feat(web): run the ticket drawer keys on its fields, description and menu"`.
 
 ### Testing
 
-- [ ] **Unit** · `web/tests/useShortcutTable.test.js`: the drawer rows, number keys, `y` against `Shift+Y`, the drawer group with write rows hidden. `web/tests/useDrawerShortcuts.test.js`: next and previous in the column and at its end, filtered fallback, spec and numbered documents, fields, description and menu, copies, write keys without write access, cover closes first, quiet while typing, with modifiers, with a dialog or a menu, while loading, cleanup. `web/tests/useTicketFieldsOpen.test.js`: menu chips, labels from their chip and from Add.
-- [ ] **Feature** · `cd /storage/development/lioneil/diskette/web && npm run lint && npm run build` exit 0.
-- [ ] **Verification** · Spec VP-3 and VP-1 (the drawer group): tick only after each Verified when holds (use the `verification` skill).
+- [x] **Unit** · `web/tests/useShortcutTable.test.js`: the drawer rows, number keys, `y` against `Shift+Y`, the drawer group with write rows hidden. `web/tests/useDrawerShortcuts.test.js`: next and previous in the column and at its end, filtered fallback, spec and numbered documents, fields, description and menu, copies, write keys without write access, cover closes first, quiet while typing, with modifiers, with a dialog or a menu, while loading, cleanup. `web/tests/useTicketFieldsOpen.test.js`: menu chips, labels from their chip and from Add.
+- [x] **Feature** · `cd /storage/development/lioneil/diskette/web && npm run lint && npm run build` exit 0.
+- [x] **Verification** · Spec VP-3 and VP-1 (the drawer group): tick only after each Verified when holds (use the `verification` skill).
 
 ##### Manual *(covers VP-3, VP-1)*
 
@@ -1171,9 +1171,9 @@ In the template: `<TicketMeta ref="fields" ...>`, `<BodyEditor ref="description"
 3. In a playwright script under `/tmp/claude-1000/-storage-development-lioneil-diskette/0866b3d0-b3dc-4a14-8166-f9128bf92b1d/scratchpad/pw/` (Chrome at `/usr/bin/google-chrome`, headless, clipboard permissions granted), add the init script `localStorage.removeItem('diskette.board.view')` so Sort is Manual, and open http://localhost:7749/board/DEV-0010 at 1440 × 900. Confirm the Done column order with `./diskette list column=done --json` (DEV-0009, DEV-0010, DEV-0002 first).
 4. Press `j`: the drawer shows DEV-0002 and the address is `/board/DEV-0002`. Press `k`: DEV-0010 again.
 5. Press `r`: the spec opens beside the ticket with focus on its heading. Press `r` again: it closes with focus on the Spec row. Press `2`: the plan opens. Press `1`: it swaps to the spec. Press `3`: nothing happens.
-6. Press Escape: the spec closes and focus is on the Spec row. Press `e`: the description editor opens with the cursor in it. Press Escape: the editor closes (its own Escape handling discards the unchanged draft) and the drawer stays open. Press `m`: the Status menu opens with Done checked; Escape. Press `a`: the Assignee menu; Escape. Press `p`: the Priority menu with Medium checked; Escape. Press `l`: the labels popover opens with focus in "Add label"; Escape.
+6. Press Escape: the spec closes and focus is on the Spec row. Press `e`: the description editor opens with the cursor in it. Press Escape: the editor closes (its own Escape handling discards the unchanged draft) and the drawer stays open. Press `m`: the Status menu opens with Done checked; Escape. Press `a`: the Assignee menu; Escape. Press `p`: the Priority menu with High checked (DEV-0010's priority); Escape. Press `l`: the labels popover opens with focus in "Add label"; Escape.
 7. Press `y`: the clipboard holds `http://localhost:7749/board/DEV-0010`. Press Shift+Y: it holds `/storage/development/lioneil/diskette/docs/dev/done/DEV-0010/DEV-0010-ticket-sprints-plan-start-scope-changes-and-complete.md` (the `path` that `./diskette show DEV-0010 --json` prints, after the project folder). Press `.`: the More actions menu opens with focus on Copy link; Escape.
-8. Quiet cases: press `l`, then `j` while the labels popover is open: nothing else opens; Escape. Press `e`, then type `j`: the letter goes into the editor and the drawer stays on DEV-0010; press Escape to discard. Press Alt+J: nothing happens.
+8. Quiet cases: press `l`, then `j` while the labels popover is open: nothing else opens; Escape. Press `e`, then type `j`: the letter goes into the editor and the drawer stays on DEV-0010; press Escape, then Discard in the "Discard your changes?" dialog. Press Alt+J: nothing happens.
 9. Cover: at 900 px with the spec open, press `m`: the spec closes and the Status menu opens on the ticket.
 10. Tooltips and hints: hover "Read the spec": its title is "Read the spec (R)"; hover "More actions": "More actions (.)". Hover the Plan row: its `.dk-document-number` reads `2` at full opacity; it is transparent when the row is neither hovered nor focused.
 11. Modal (VP-1): press `?`: a second section "In the ticket drawer" lists 13 rows, J, K, R, 1 to 9, E, M, A, P, L, Y, Shift Y, ., Esc. Read-only: in a context whose `**/api/v1/meta` answers `can_write: false`, the section lists 8 rows without E, M, A, P, L, and pressing `m` in the drawer opens nothing.
@@ -1185,7 +1185,7 @@ In the template: `<TicketMeta ref="fields" ...>`, `<BodyEditor ref="description"
 
 ## User Testing Guide
 
-*Rehearsal: pending. A subagent drives this guide end to end once the last phase is built, and records the line here before the move to review.*
+*Rehearsed 2026-11-01: driven end to end, 4 steps corrected.*
 *Needs you: Setup step 2 (a browser with DevTools device mode), and Walkthrough step 12 (a second device on your network), optional.*
 
 ### Setup
@@ -1196,16 +1196,16 @@ In the template: `<TicketMeta ref="fields" ...>`, `<BodyEditor ref="description"
 
 ### Walkthrough *(covers VP-1, VP-2, VP-3)*
 
-1. Open http://localhost:7700/board at 1440 px and press `?`. The list has two sections, "On the board" (Ctrl P, Ctrl Shift P, Ctrl ,, /, Esc, c, the arrows, Alt and the arrows, Enter, Esc, [, ?) and "In the ticket drawer" (J, K, R, 1 to 9, E, M, A, P, L, Y, Shift Y, ., Esc). Press Escape.
-2. Press Ctrl+P, Ctrl+Shift+P and Ctrl+, in turn, closing each with Escape: the palette, the palette in command mode, Settings. Press `[` twice: the sidebar hides and shows.
+1. Open http://localhost:7700/board at 1440 px and press `?`. The list has two sections, "On the board" (Search tickets Ctrl P, Run a command Ctrl Shift P, Open settings Ctrl ,, Filter the board /, Clear the board filter Esc, New ticket c, Move between cards with the arrows, Move the focused card with Alt and the arrows, Open the focused ticket Enter, Close the ticket or a dialog Esc, Toggle the sidebar [, Show this list ?) and "In the ticket drawer" (J, K, R, 1 to 9, E, M, A, P, L, Y, Shift Y, ., Esc). Press Escape.
+2. Press Ctrl+P, Ctrl+Shift+P and Ctrl+, in turn, closing each with Escape: the palette, the palette in command mode, Settings. Press `[` twice: the left sidebar (Board, Columns, Later) hides, then shows again.
 3. Open http://localhost:7700/board/DEV-0033. The header shows the code, "Read the spec" (notebook icon), "More actions" and close; no copy link or copy file path buttons. Hover "Read the spec": "Read the spec (R)". Hover "More actions": "More actions (.)".
 4. Click "Read the spec": the spec opens beside the ticket and the button looks pressed. Click it again: the spec closes.
 5. Click "More actions": Copy link, Copy file path, Archive, Delete permanently. Pick Copy link and paste it somewhere: `http://localhost:7700/board/DEV-0033`. Open the menu again and pick Copy file path: the full path to DEV-0033's ticket file.
 6. Open http://localhost:7700/board/DEV-0022: no "Read the spec" button.
-7. With Sort set to Manual, open DEV-0033 and press `j`: DEV-0036 opens. Press `k` twice: DEV-0033, then DEV-0032.
+7. With the sort control reading "Manual order" (the default), open DEV-0033 and press `j`: DEV-0036 opens. Press `k` twice: DEV-0033, then DEV-0032.
 8. Open DEV-0010. Press `r`: the spec opens. Press `2`: the plan. Press `r`: the spec. Press `r` again: closed, with focus on the Spec row. Hover the Plan row: its number key `2` shows.
 9. Press `e`, `m`, `a`, `p`, `l` in turn, pressing Escape after each: the description editor, the Status, Assignee and Priority menus, and the labels popover. Press `y` and Shift+Y and paste each somewhere: the link and the file path. Press `.`: the More actions menu.
-10. Press `e`, type `j`: the letter goes into the editor and the drawer stays on DEV-0010. Press Escape.
+10. Press `e`, type `j`: the letter goes into the editor and the drawer stays on DEV-0010. Press Escape: a "Discard your changes?" dialog appears. Choose Discard.
 11. Switch the device toolbar to 900 px, open the spec and press `m`: the spec closes and the Status menu opens. Press Escape.
 12. Optional, needs a second device: stop the server, run `cd /storage/development/lioneil/diskette && ./diskette serve --host <this machine's LAN address> --port 7700` (without `--allow-writes`), and open the address it prints on the other device. The ⋯ menu offers only Copy link and Copy file path; `m` does nothing; `?` lists neither `c`, Alt and the arrows, nor E, M, A, P, L.
 

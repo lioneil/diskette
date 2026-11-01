@@ -7,7 +7,8 @@ labels: [Quality of Life]
 points: 5
 sprint: SPRINT-0001
 created: 2026-11-01T12:57:34+08:00
-updated: 2026-11-01T13:51:56+08:00
+updated: 2026-11-01T14:50:08+08:00
+resolved: 2026-11-01T14:50:08+08:00
 ---
 
 Read every keyboard shortcut from one shared table, add keys that work while the ticket drawer is open, put a "Read the spec" button in the ticket drawer header in place of the Copy file path button, and move Copy link and Copy file path into the ⋯ menu for every viewer. This builds on DEV-0049's document drawer: the keys and the header button open and close documents there.
@@ -26,15 +27,15 @@ As someone reviewing tickets on the board, I want keys that open the next ticket
 
 ### Acceptance Criteria
 
-1. [ ] Every keyboard shortcut, the board's included, is in one shared table that the board's key handler, the drawer's key handler and the Keyboard shortcuts modal read. The board keys work as before: Mod+P, Mod+Shift+P, Mod+,, `?`, `[`, and `c` with write access.
-2. [ ] **When** the user opens the Keyboard shortcuts modal, **then** it lists "On the board" and "In the ticket drawer" from that table. **Given** a viewer without write access, **then** neither `c`, the Alt+arrow moves, nor `e`, `m`, `a`, `p`, `l` is listed.
-3. [ ] **Given** the ticket drawer is open, **when** the user presses `j` or `k`, **then** the next or previous ticket in the same column opens, in the order the board shows them, stopping at the ends of the column.
-4. [ ] **Given** the ticket drawer is open, **when** the user presses `r`, **then** the spec opens in the document drawer, or closes with focus back on its row; `1` to `9` do the same for the document at that place in the list.
-5. [ ] **Given** the ticket drawer is open and the board can write, **when** the user presses `e`, `m`, `a`, `p` or `l`, **then** the description editor, the Status, Assignee or Priority menu, or the labels popover opens. **Given** a document covers the ticket, **then** the document closes first.
-6. [ ] **Given** the ticket drawer is open, **when** the user presses `y`, `Shift+Y` or `.`, **then** the link is copied, the file path is copied, or the ⋯ menu opens.
-7. [ ] No drawer key runs while the user types in a field, with Ctrl, Cmd or Alt held, or while a dialog, the palette, a menu or a popover is open.
-8. [ ] **Given** a ticket with a spec, **then** the ticket drawer header shows a "Read the spec" button (notebook-pen icon) in place of the Copy file path button, pressed while the spec is open; a ticket without a spec shows none. Copy link and Copy file path are in the ⋯ menu, which a viewer without write access also gets with only those two items.
-9. [ ] The header tooltips name their key ("Read the spec (R)", "More actions (.)"), and each document row shows its number key on hover or focus, never on a touch screen.
+1. [x] Every keyboard shortcut, the board's included, is in one shared table that the board's key handler, the drawer's key handler and the Keyboard shortcuts modal read. The board keys work as before: Mod+P, Mod+Shift+P, Mod+,, `?`, `[`, and `c` with write access.
+2. [x] **When** the user opens the Keyboard shortcuts modal, **then** it lists "On the board" and "In the ticket drawer" from that table. **Given** a viewer without write access, **then** neither `c`, the Alt+arrow moves, nor `e`, `m`, `a`, `p`, `l` is listed.
+3. [x] **Given** the ticket drawer is open, **when** the user presses `j` or `k`, **then** the next or previous ticket in the same column opens, in the order the board shows them, stopping at the ends of the column.
+4. [x] **Given** the ticket drawer is open, **when** the user presses `r`, **then** the spec opens in the document drawer, or closes with focus back on its row; `1` to `9` do the same for the document at that place in the list.
+5. [x] **Given** the ticket drawer is open and the board can write, **when** the user presses `e`, `m`, `a`, `p` or `l`, **then** the description editor, the Status, Assignee or Priority menu, or the labels popover opens. **Given** a document covers the ticket, **then** the document closes first.
+6. [x] **Given** the ticket drawer is open, **when** the user presses `y`, `Shift+Y` or `.`, **then** the link is copied, the file path is copied, or the ⋯ menu opens.
+7. [x] No drawer key runs while the user types in a field, with Ctrl, Cmd or Alt held, or while a dialog, the palette, a menu or a popover is open.
+8. [x] **Given** a ticket with a spec, **then** the ticket drawer header shows a "Read the spec" button (notebook-pen icon) in place of the Copy file path button, pressed while the spec is open; a ticket without a spec shows none. Copy link and Copy file path are in the ⋯ menu, which a viewer without write access also gets with only those two items.
+9. [x] The header tooltips name their key ("Read the spec (R)", "More actions (.)"), and each document row shows its number key on hover or focus, never on a touch screen.
 
 ### Feature checklist
 
@@ -96,6 +97,7 @@ N/A: the Keyboard shortcuts modal is the documentation for the keys; no `--help`
 
 ### Additional Information
 
+- Amended on 2026-11-01 after review: the Keyboard shortcuts modal's group headings use a shared `SectionLabel` component (sans, the style of the sidebar's and Settings' section labels), which the sidebar and Settings now use too.
 - Related: DEV-0049 (blocks this): the document drawer, its rows and the open-document state these keys and the header button use.
 - Design: DEV-0049's mockup, `../../in-progress/DEV-0049/progress/mockup/` (it moves to done with DEV-0049 later).
 - Decided at the mockup review on 2026-11-01: a "Read the spec" button (the spec's notebook-pen icon) replaces the copy file path button; Copy link and Copy file path move into the ⋯ menu, which read-only viewers also get, with Archive and Delete only for writers; tooltips name their key in plain text; in cover mode the field keys close the covering document first; `c` and Alt+arrows count as write keys, so a viewer without write access does not see them in the modal; `l` opens the labels popover; the number hint on rows is hidden on touch screens.

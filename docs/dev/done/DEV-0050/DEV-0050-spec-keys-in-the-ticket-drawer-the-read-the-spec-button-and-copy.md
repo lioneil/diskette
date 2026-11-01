@@ -26,6 +26,7 @@ Choices made here, grounded in the code:
 - The board group follows the real app, which differs from the mockup's base: search is Mod+P (the mockup shows Mod+K), and Mod+, opens settings (missing from the mockup).
 - Escape stays in `useTicketPanel`'s handler, which DEV-0049 changed to close the open document first; the drawer group's Esc row is listed for the modal only.
 - The `.` key is open to every viewer, since the ⋯ menu now holds the copy items.
+- Amended on 2026-11-01 after review: the Keyboard shortcuts modal's group headings use a shared `SectionLabel` component (sans, the style of the sidebar's and Settings' section labels), which the sidebar and Settings now use too.
 
 ## Design
 
