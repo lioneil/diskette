@@ -118,6 +118,26 @@ type codesInput struct {
 	Codes []string `json:"codes" jsonschema:"the codes of the tickets"`
 }
 
+type sprintInput struct {
+	Sprint string `json:"sprint" jsonschema:"a sprint code, or current for the active sprint"`
+}
+
+type sprintNewInput struct {
+	Name  string `json:"name" jsonschema:"the sprint's name"`
+	Goal  string `json:"goal,omitempty" jsonschema:"what the sprint is for"`
+	Start string `json:"start,omitempty" jsonschema:"the first day, YYYY-MM-DD; the day it starts when left out"`
+	End   string `json:"end,omitempty" jsonschema:"the last day, YYYY-MM-DD; two weeks from the start when left out"`
+}
+
+type sprintEditInput struct {
+	Sprint       string  `json:"sprint" jsonschema:"a sprint code, or current for the active sprint"`
+	ExpectedHash string  `json:"expected_hash,omitempty" jsonschema:"the hash sprint_get returned; the edit is refused when the sprint changed since"`
+	Name         *string `json:"name,omitempty" jsonschema:"the new name"`
+	Goal         *string `json:"goal,omitempty" jsonschema:"what the sprint is for, or empty to clear"`
+	Start        *string `json:"start,omitempty" jsonschema:"the first day, YYYY-MM-DD, or empty to clear; a planned sprint only"`
+	End          *string `json:"end,omitempty" jsonschema:"the last day, YYYY-MM-DD; not on a closed sprint"`
+}
+
 func (h *handlers) ticketCreate(_ context.Context, _ *mcp.CallToolRequest, in createInput) (*mcp.CallToolResult, any, error) {
 	return h.call(func() (any, error) {
 		return h.svc.Create(domain.NewTicket{Title: in.Title, Type: in.Type, Priority: in.Priority, Assignee: in.Assignee, Due: in.Due, Parent: in.Parent, Sprint: in.Sprint, Column: in.Column, Body: in.Body, Points: in.Points, Labels: in.Labels})
@@ -172,4 +192,36 @@ func (h *handlers) sprintAdd(_ context.Context, _ *mcp.CallToolRequest, in sprin
 
 func (h *handlers) sprintRemove(_ context.Context, _ *mcp.CallToolRequest, in codesInput) (*mcp.CallToolResult, any, error) {
 	return h.call(func() (any, error) { return h.svc.RemoveFromSprint(in.Codes) })
+}
+
+func (h *handlers) sprintList(_ context.Context, _ *mcp.CallToolRequest, _ none) (*mcp.CallToolResult, any, error) {
+	return h.call(func() (any, error) { return h.svc.Sprints() })
+}
+
+func (h *handlers) sprintGet(_ context.Context, _ *mcp.CallToolRequest, in sprintInput) (*mcp.CallToolResult, any, error) {
+	return h.call(func() (any, error) { return h.svc.Sprint(in.Sprint) })
+}
+
+func (h *handlers) sprintNew(_ context.Context, _ *mcp.CallToolRequest, in sprintNewInput) (*mcp.CallToolResult, any, error) {
+	return h.call(func() (any, error) {
+		return h.svc.NewSprint(domain.SprintInput{Name: in.Name, Goal: in.Goal, Start: in.Start, End: in.End})
+	})
+}
+
+// sprintEdit refuses a blank hash, which the CLI allows, so an agent always changes the sprint it read.
+func (h *handlers) sprintEdit(_ context.Context, _ *mcp.CallToolRequest, in sprintEditInput) (*mcp.CallToolResult, any, error) {
+	return h.call(func() (any, error) {
+		if strings.TrimSpace(in.ExpectedHash) == "" {
+			return nil, fail.New(fail.Validation, "sprint_edit needs expected_hash", "call sprint_get "+in.Sprint+" and send the hash it returns")
+		}
+		return h.svc.EditSprint(in.Sprint, domain.SprintEdit{Name: in.Name, Goal: in.Goal, Start: in.Start, End: in.End, ExpectedHash: in.ExpectedHash})
+	})
+}
+
+func (h *handlers) sprintStart(_ context.Context, _ *mcp.CallToolRequest, in sprintInput) (*mcp.CallToolResult, any, error) {
+	return h.call(func() (any, error) { return h.svc.StartSprint(in.Sprint) })
+}
+
+func (h *handlers) sprintComplete(_ context.Context, _ *mcp.CallToolRequest, in sprintInput) (*mcp.CallToolResult, any, error) {
+	return h.call(func() (any, error) { return h.svc.CompleteSprint(in.Sprint) })
 }

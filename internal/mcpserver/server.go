@@ -17,7 +17,7 @@ import (
 	"github.com/lioneil/diskette/internal/index"
 )
 
-const instructions = "Diskette keeps this project's tickets as Markdown files in the repository. Read a ticket with ticket_get before you change it and send the hash it returns as expected_hash; a conflict means the file changed since you read it, so read it again. Nothing here removes a file: archive a ticket by moving it to archived."
+const instructions = "Diskette keeps this project's tickets as Markdown files in the repository. Read a ticket with ticket_get before you change it and send the hash it returns as expected_hash; a conflict means the file changed since you read it, so read it again. Nothing here removes a file: archive a ticket by moving it to archived. Read a sprint with sprint_get and send the hash it returns as expected_hash to sprint_edit."
 
 // New builds the MCP server for svc, which acts as the agent's handle. Every call holds mu, the lock that guards svc,
 // so a server that shares svc with the web board shares its lock too.
@@ -33,6 +33,8 @@ func New(svc *domain.Service, mu sync.Locker) *mcp.Server {
 	mcp.AddTool(s, &mcp.Tool{Name: "ticket_get", Description: "Read a ticket with its body, links, documents and comments, and the hash ticket_update needs.", Annotations: read}, h.ticketGet)
 	mcp.AddTool(s, &mcp.Tool{Name: "doc_get", Description: "Read one of a ticket's documents, such as its spec or plan, with the hash doc_write needs.", Annotations: read}, h.docGet)
 	mcp.AddTool(s, &mcp.Tool{Name: "sprint_current", Description: "Read the active sprint with its goal, points and tickets.", Annotations: read}, h.sprintCurrent)
+	mcp.AddTool(s, &mcp.Tool{Name: "sprint_list", Description: "List the sprints with their state, dates and points.", Annotations: read}, h.sprintList)
+	mcp.AddTool(s, &mcp.Tool{Name: "sprint_get", Description: "Read a sprint, or current for the active one, with its goal, points, tickets and the hash sprint_edit needs.", Annotations: read}, h.sprintGet)
 	mcp.AddTool(s, &mcp.Tool{Name: "team_list", Description: "List the people and agents on the team, whose handles assignees and @mentions take.", Annotations: read}, h.teamList)
 	mcp.AddTool(s, &mcp.Tool{Name: "ticket_create", Description: "Create a ticket in the first column, or the one column names, with you as its reporter."}, h.ticketCreate)
 	mcp.AddTool(s, &mcp.Tool{Name: "ticket_update", Description: "Change a ticket's fields or body; a field left out is kept. Send the hash ticket_get returned as expected_hash."}, h.ticketUpdate)
@@ -42,6 +44,10 @@ func New(svc *domain.Service, mu sync.Locker) *mcp.Server {
 	mcp.AddTool(s, &mcp.Tool{Name: "doc_write", Description: "Write one of a ticket's documents, such as its spec or plan. Replacing one needs the hash doc_get returned; a new one needs none."}, h.docWrite)
 	mcp.AddTool(s, &mcp.Tool{Name: "sprint_add", Description: "Put tickets in a sprint."}, h.sprintAdd)
 	mcp.AddTool(s, &mcp.Tool{Name: "sprint_remove", Description: "Take tickets out of their sprint."}, h.sprintRemove)
+	mcp.AddTool(s, &mcp.Tool{Name: "sprint_new", Description: "Plan a sprint, numbered after the highest one."}, h.sprintNew)
+	mcp.AddTool(s, &mcp.Tool{Name: "sprint_edit", Description: "Change a sprint's name, goal, start or end; a field left out is kept. Name and goal change in any state, start and end while the sprint is planned, and only end while it is active. Send the hash sprint_get returned as expected_hash."}, h.sprintEdit)
+	mcp.AddTool(s, &mcp.Tool{Name: "sprint_start", Description: "Start a planned sprint and record the tickets it commits to."}, h.sprintStart)
+	mcp.AddTool(s, &mcp.Tool{Name: "sprint_complete", Description: "Close the active sprint and move its open tickets to the next planned sprint, or to the backlog when none is planned."}, h.sprintComplete)
 	s.AddResource(&mcp.Resource{URI: "diskette://board", Name: "board", Description: "Every ticket in the visible columns, without bodies.", MIMEType: "application/json"}, h.board)
 	s.AddResourceTemplate(&mcp.ResourceTemplate{URITemplate: "diskette://ticket/{code}", Name: "ticket", Description: "A ticket with its body, links, documents and comments.", MIMEType: "application/json"}, h.ticket)
 	return s

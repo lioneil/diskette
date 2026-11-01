@@ -1059,7 +1059,7 @@ An agent can list, read, plan, edit, start and complete sprints with the same ch
 - Consumes: `(*handlers).call(fn func() (any, error)) (*mcp.CallToolResult, any, error)`, `domain.SprintInput`, `domain.SprintEdit`, the `Sprints`, `Sprint`, `NewSprint`, `EditSprint`, `StartSprint` and `CompleteSprint` methods of `*domain.Service`, `fail.New`.
 - Produces: the tools `sprint_list`, `sprint_get`, `sprint_new`, `sprint_edit`, `sprint_start`, `sprint_complete`.
 
-- [ ] **Step 1: Write the failing tests.** In `internal/mcpserver/server_test.go`:
+- [x] **Step 1: Write the failing tests.** In `internal/mcpserver/server_test.go`:
 
 Add three rows to the table in `TestReadToolsReturnWhatTheCLIPrints`, after the `sprint_current` row:
 
@@ -1142,9 +1142,9 @@ func TestTheInstructionsSayWhereSprintEditGetsItsHash(t *testing.T) {
 
 If `ClientSession.InitializeResult()` is not in the SDK version in `go.mod`, drop the second test and check the string through `go doc github.com/modelcontextprotocol/go-sdk/mcp ClientSession` for the accessor it offers.
 
-- [ ] **Step 2: Run them, watch them fail.** `cd /storage/development/lioneil/diskette && go test ./internal/mcpserver 2>&1 | head -20` → FAIL (`tool "sprint_list" not found`, the tool-name list has thirteen entries).
+- [x] **Step 2: Run them, watch them fail.** `cd /storage/development/lioneil/diskette && go test ./internal/mcpserver 2>&1 | head -20` → FAIL (`tool "sprint_list" not found`, the tool-name list has thirteen entries).
 
-- [ ] **Step 3: Minimal implementation.**
+- [x] **Step 3: Minimal implementation.**
 
 `internal/mcpserver/server.go`: end `instructions` with " Read a sprint with sprint_get and send the hash it returns as expected_hash to sprint_edit." (before the closing quote, after "archive a ticket by moving it to archived."). Register, after the `sprint_current` line:
 
@@ -1222,14 +1222,14 @@ func (h *handlers) sprintComplete(_ context.Context, _ *mcp.CallToolRequest, in 
 }
 ```
 
-- [ ] **Step 4: Run them, watch them pass.** `cd /storage/development/lioneil/diskette && go test ./internal/mcpserver 2>&1 | tail -5` → `ok`. Then the Global Constraints check, including `go test ./cmd/diskette` (the `mcp.txtar` script lists nothing about tools, so it keeps passing).
+- [x] **Step 4: Run them, watch them pass.** `cd /storage/development/lioneil/diskette && go test ./internal/mcpserver 2>&1 | tail -5` → `ok`. Then the Global Constraints check, including `go test ./cmd/diskette` (the `mcp.txtar` script lists nothing about tools, so it keeps passing).
 
-- [ ] **Step 5: Commit.** `cd /storage/development/lioneil/diskette && git add internal && git commit -m "feat: add the sprint tools to the MCP server"`.
+- [x] **Step 5: Commit.** `cd /storage/development/lioneil/diskette && git add internal && git commit -m "feat: add the sprint tools to the MCP server"`.
 
 ### Testing
 
-- [ ] **Unit** · `internal/mcpserver/server_test.go`: the nineteen tool names; `sprint_list` and `sprint_get` against the CLI's JSON, including `current` and an unknown code; each write tool's success and its refusals (blank, missing and whitespace hash, stale hash, a second start, a second complete).
-- [ ] **Feature** · `internal/mcpserver/server_test.go`: `TestSprintWriteTools` runs plan, edit, start and complete in order through a client session. `cd /storage/development/lioneil/diskette && go test ./... 2>&1 | tail -20` → all `ok`.
+- [x] **Unit** · `internal/mcpserver/server_test.go`: the nineteen tool names; `sprint_list` and `sprint_get` against the CLI's JSON, including `current` and an unknown code; each write tool's success and its refusals (blank, missing and whitespace hash, stale hash, a second start, a second complete).
+- [x] **Feature** · `internal/mcpserver/server_test.go`: `TestSprintWriteTools` runs plan, edit, start and complete in order through a client session. `cd /storage/development/lioneil/diskette && go test ./... 2>&1 | tail -20` → all `ok`.
 - [ ] **Verification** · Spec VP-5: tick only after its Verified when holds (use the `verification` skill).
 
 ##### Manual *(covers VP-5)*
