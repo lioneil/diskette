@@ -11,8 +11,9 @@ export function useFocusTrap(container, active) {
   function focusables() {
     const el = toValue(container);
     if (!el) return [];
-    // Enabled and rendered, in document order. offsetParent is null for display: none.
-    return [...el.querySelectorAll(SEL)].filter((n) => !n.disabled && n.offsetParent !== null);
+    // Enabled, rendered and reachable, in document order. offsetParent is null for display: none, and a control
+    // inside an inert element, such as the ticket under a covering document, cannot take the focus.
+    return [...el.querySelectorAll(SEL)].filter((n) => !n.disabled && n.offsetParent !== null && !n.closest('[inert]'));
   }
 
   function onKey(e) {

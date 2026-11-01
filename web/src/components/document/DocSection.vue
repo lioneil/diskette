@@ -1,82 +1,91 @@
 <script setup>
-import { useTemplateRef } from 'vue';
-import IconChevronDown from '@/components/icons/IconChevronDown.vue';
-import IconExternalLink from '@/components/icons/IconExternalLink.vue';
-import IconInfo from '@/components/icons/IconInfo.vue';
 import Button from '@/components/controls/Button.vue';
-import SkeletonLines from '@/components/controls/SkeletonLines.vue';
-import Markdown from './Markdown.vue';
-import MarkdownWindow from './MarkdownWindow.vue';
 import CopyButton from '@/components/controls/CopyButton.vue';
-import { useDocumentFile } from '@/composables/useDocumentFile.js';
+import { useDocumentDrawer } from '@/composables/useDocumentDrawer.js';
+import { useDocumentLabel } from '@/composables/useDocumentLabel.js';
 
-// One document of a ticket, as a Gesso accordion read as a file row. It is collapsed until opened,
-// and fetches the file the first time.
+/**
+ * One document of a ticket, as a row: a toggle that reads it in the document drawer, pressed while it is the one
+ * open, and a button that copies its path.
+ *
+ * @typedef {Object} Props
+ * @property {{ kind: string, path: string }} doc - The document.
+ */
+
+/** @type {Props} */
 const props = defineProps({
   doc: { type: Object, required: true },
-  root: { type: String, default: '' },
-  // True when the route names this document, which opens it and scrolls it into view.
-  target: { type: Boolean, default: false },
 });
 
-const el = useTemplateRef('el');
-const { text, failure, loading, fileName, kind, icon, fileUrl, copyPath, onToggle } = useDocumentFile(
-  () => props.doc,
-  el,
-  () => props.target,
-);
+const { kind, fileName, icon, copyPath } = useDocumentLabel(() => props.doc);
+const { isOpen, toggle } = useDocumentDrawer();
 </script>
 
 <template>
-  <details ref="el" class="accordion" :data-kind="doc.kind" @toggle="onToggle">
-    <summary>
-      <component :is="icon" />{{ kind }}<span class="fn">{{ fileName }}</span>
-      <CopyButton
-        class="xs dk-doc-copy"
-        :aria-label="`Copy the path of ${fileName}`"
-        title="Copy path"
-        :copy="copyPath"
-      />
-      <IconChevronDown />
-    </summary>
-    <div class="acc-body">
-      <div class="dk-doc-content">
-        <SkeletonLines v-if="loading" aria-label="Loading the document" />
-        <p v-else-if="failure" class="info-note warning" role="alert">
-          <IconInfo /><span>{{ failure.message }} {{ failure.hint }}</span>
-        </p>
-        <template v-else-if="text !== null">
-          <Markdown v-if="text.trim()" :source="text" :path="doc.path" :root="root" />
-          <MarkdownWindow v-else>This file is empty.</MarkdownWindow>
-          <div class="dk-doc-foot">
-            <Button variant="link" size="sm" :href="fileUrl" target="_blank" rel="noopener">
-              Open file <IconExternalLink />
-            </Button>
-          </div>
-        </template>
-      </div>
-    </div>
-  </details>
+  <div class="dk-document-row" :class="{ selected: isOpen(doc.path) }">
+    <Button
+      variant="bare"
+      class="dk-document-toggle"
+      :data-doc-path="doc.path"
+      :aria-pressed="isOpen(doc.path)"
+      :aria-label="`Read the ${doc.kind}, ${fileName}`"
+      @click="toggle(doc.path)"
+    >
+      <component :is="icon" /><span class="kind">{{ kind }}</span
+      ><span class="file-name">{{ fileName }}</span>
+    </Button>
+    <CopyButton
+      class="xs dk-document-copy"
+      :aria-label="`Copy the path of ${fileName}`"
+      title="Copy path"
+      :copy="copyPath"
+    />
+  </div>
 </template>
 
 <style scoped>
-/* Documents: Gesso accordions, read as file rows */
-.dk-docs .accordion summary {
-  justify-content: flex-start;
+/* A row reads as the file rows the accordion had: the kind icon, the kind, the file name, then the copy button. The
+   open document's row is selected: accent-soft, with its icon and kind in the accent. */
+.dk-document-row {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin: 0 -10px;
+  padding-right: 8px;
+  border-radius: var(--radius-sm);
+  transition: background var(--dur-instant) var(--ease);
+}
+.dk-document-row:hover {
+  background: var(--hover);
+}
+.dk-document-row.selected {
+  background: var(--accent-soft);
+}
+.dk-document-toggle {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
   gap: 9px;
   padding: 11px 10px;
-  margin: 0 -10px;
+  border: 0;
   border-radius: var(--radius-sm);
-  text-transform: none;
-  letter-spacing: 0;
+  background: none;
+  font: inherit;
   font-size: var(--fs-md);
   font-weight: 600;
   color: var(--text);
+  text-align: left;
+  cursor: pointer;
 }
-.dk-docs .accordion summary > .i:first-child {
+.dk-document-toggle > :deep(.i) {
+  flex-shrink: 0;
   color: var(--text-dim);
 }
-.dk-docs .accordion summary .fn {
+.dk-document-toggle .kind {
+  flex-shrink: 0;
+}
+.dk-document-toggle .file-name {
   flex: 1;
   min-width: 0;
   font-weight: 400;
@@ -86,30 +95,20 @@ const { text, failure, loading, fileName, kind, icon, fileUrl, copyPath, onToggl
   overflow: hidden;
   text-overflow: ellipsis;
 }
-.dk-docs .accordion summary .dk-doc-copy {
-  margin: -2px 0;
+.dk-document-toggle[aria-pressed='true'],
+.dk-document-toggle[aria-pressed='true'] > :deep(.i) {
+  color: var(--accent);
+}
+.dk-document-toggle:focus-visible,
+.dk-document-copy:focus-visible {
+  outline: var(--focus-width) solid var(--accent);
+  outline-offset: calc(var(--focus-width) * -1);
+}
+.dk-document-copy {
+  flex-shrink: 0;
   color: var(--text-dim);
 }
-.dk-docs .accordion summary .dk-doc-copy :deep(.i),
-.dk-docs .accordion[open] summary .dk-doc-copy :deep(.i) {
-  transform: none;
-}
-.dk-docs .accordion[open] summary .i:first-child {
-  transform: none;
-}
-
-.dk-docs .accordion summary .dk-doc-copy.done {
+.dk-document-copy.done {
   color: var(--success);
-}
-.dk-docs .accordion[open] .acc-body {
-  animation: dk-drop var(--dur) var(--ease-out);
-}
-.dk-doc-content {
-  padding: 4px 0 6px;
-}
-.dk-doc-foot {
-  display: flex;
-  justify-content: flex-end;
-  margin-top: 4px;
 }
 </style>

@@ -17,4 +17,6 @@ export const PREFERENCES = Object.freeze({
   drawerWidth: 'diskette.drawer.width',
   // the empty reading margin to the right of the ticket drawer
   drawerMargin: 'diskette.drawer.margin',
+  // the document drawer's width, between the ticket drawer and the reading margin
+  drawerDocument: 'diskette.drawer.document',
 });

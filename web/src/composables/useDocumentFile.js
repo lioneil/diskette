@@ -1,48 +1,67 @@
-import { computed, nextTick, onMounted, ref, watch } from 'vue';
-import IconFileText from '@/components/icons/IconFileText.vue';
-import IconListOrdered from '@/components/icons/IconListOrdered.vue';
-import IconNotebookPen from '@/components/icons/IconNotebookPen.vue';
+import { nextTick, ref, toValue, watch } from 'vue';
 import { getFile } from '@/api/files.js';
-import { useCopy } from '@/composables/useCopy.js';
+import { useLiveUpdates } from '@/composables/useLiveUpdates.js';
 
-// One document of a ticket, shown as a file row in a details element. It is collapsed until opened,
-// and fetches the file the first time. doc returns the document, el is the details element, and
-// target returns true when the route names this document, which opens it and scrolls it into view.
-export function useDocumentFile(doc, el, target) {
-  const { copyPath: copyFilePath } = useCopy();
-
+/**
+ * The text of the document the document drawer shows. It loads when the document changes, from the top, and again in
+ * place when a live update says the ticket changed on disk, keeping the scroll position, and keeping the text on
+ * screen when that reload fails. A drawer the reader opened puts the focus on its heading once it is on the page.
+ *
+ * @param {import('vue').MaybeRefOrGetter<{ kind: string, path: string }>} doc - The document.
+ * @param {object} els - The drawer's parts.
+ * @param {import('vue').Ref<HTMLElement | null>} els.body - The element that scrolls the document.
+ * @param {import('vue').Ref<HTMLElement | null>} els.title - The heading that names it.
+ * @param {import('vue').MaybeRefOrGetter<boolean>} els.focus - Whether to focus the heading when the drawer mounts.
+ * @returns {{
+ *   text: import('vue').Ref<string | null>,
+ *   failure: import('vue').Ref<object | null>,
+ *   loading: import('vue').Ref<boolean>,
+ * }} The text once loaded, why the first load failed, and whether it is loading.
+ */
+export function useDocumentFile(doc, { body, title, focus }) {
   const text = ref(null);
   const failure = ref(null);
   const loading = ref(false);
+  let turn = 0;
 
-  const fileName = computed(() => doc().path.split('/').pop());
-  const kind = computed(() => doc().kind.charAt(0).toUpperCase() + doc().kind.slice(1));
-  const icon = computed(() => ({ spec: IconNotebookPen, plan: IconListOrdered })[doc().kind] || IconFileText);
-  const fileUrl = computed(() => '/files/' + doc().path.split('/').map(encodeURIComponent).join('/'));
-  const copyPath = () => copyFilePath(doc().path);
-
-  async function onToggle() {
-    if (!el.value.open || text.value !== null || loading.value) return;
-    loading.value = true;
-    failure.value = null;
+  // A first load shows the skeleton and any failure; a reload keeps what is shown until the new text arrives. An
+  // answer that a newer load overtook is dropped.
+  async function load(again) {
+    const mine = ++turn;
+    const top = body.value?.scrollTop ?? 0;
+    if (!again) {
+      text.value = null;
+      failure.value = null;
+      loading.value = true;
+    }
     try {
-      text.value = await getFile(doc().path);
+      const got = await getFile(toValue(doc).path);
+      if (mine !== turn) return;
+      text.value = got;
+      failure.value = null;
+      if (!again) return;
+      await nextTick();
+      if (body.value) body.value.scrollTop = top;
     } catch (e) {
-      failure.value = e;
+      if (mine === turn && !again) failure.value = e;
     } finally {
-      loading.value = false;
+      if (mine === turn) loading.value = false;
     }
   }
 
-  async function reveal() {
-    if (!target() || !el.value) return;
-    el.value.open = true;
-    await nextTick();
-    el.value.scrollIntoView({ block: 'nearest' });
-  }
+  watch(
+    () => toValue(doc).path,
+    () => {
+      if (body.value) body.value.scrollTop = 0;
+      load(false);
+    },
+    { immediate: true },
+  );
 
-  onMounted(reveal);
-  watch(target, reveal);
+  const { refreshed } = useLiveUpdates();
+  watch(refreshed, () => load(true));
 
-  return { text, failure, loading, fileName, kind, icon, fileUrl, copyPath, onToggle };
+  if (toValue(focus)) nextTick(() => title.value?.focus({ preventScroll: true }));
+
+  return { text, failure, loading };
 }

@@ -21,6 +21,23 @@ body.dk-resizing {
   cursor: col-resize;
   user-select: none;
 }
+/* Global: a registered custom property cannot be scoped to a component. The drawer stack's three widths are typed
+   lengths, so the ticket drawer can transition them and the document drawer inside it follows frame by frame. */
+@property --dk-drawer-w {
+  syntax: '<length>';
+  inherits: true;
+  initial-value: 480px;
+}
+@property --dk-document-w {
+  syntax: '<length>';
+  inherits: true;
+  initial-value: 0px;
+}
+@property --dk-drawer-margin {
+  syntax: '<length>';
+  inherits: true;
+  initial-value: 0px;
+}
 
 /* Global: keyframes that several components use */
 @keyframes dk-fade-out {
@@ -62,6 +79,7 @@ body.dk-resizing {
   .dk-menu,
   .dk-banner,
   .dk-drawer,
+  .dk-document-drawer,
   .dk-drawer-scrim,
   .dk-side,
   .dk-scrim,
@@ -79,6 +97,8 @@ body.dk-resizing {
     animation: none !important;
   }
   .dk-copy .i,
+  .dk-document-swap-enter-active,
+  .dk-document-swap-leave-active,
   .dk-outline-pop {
     transition: none !important;
   }

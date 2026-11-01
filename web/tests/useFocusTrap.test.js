@@ -54,3 +54,33 @@ describe('a dialog over the ticket drawer', () => {
     expect(document.activeElement).toBe(byId('m3'));
   });
 });
+
+// A document covering the ticket drawer: the ticket's controls are inert, so Tab cycles through the document's.
+describe('a document covering the ticket', () => {
+  let scope;
+
+  beforeEach(() => {
+    document.body.innerHTML = `
+      <aside id="drawer">
+        <div inert><button id="t1">t1</button><button id="t2">t2</button></div>
+        <section><button id="c1">c1</button><button id="c2">c2</button></section>
+      </aside>`;
+    scope = effectScope();
+    scope.run(() =>
+      useFocusTrap(
+        () => byId('drawer'),
+        () => true,
+      ),
+    );
+  });
+
+  afterEach(() => scope.stop());
+
+  it('wraps Tab and Shift+Tab inside the document, past the inert ticket', () => {
+    byId('c2').focus();
+    tab();
+    expect(document.activeElement).toBe(byId('c1'));
+    tab(true);
+    expect(document.activeElement).toBe(byId('c2'));
+  });
+});

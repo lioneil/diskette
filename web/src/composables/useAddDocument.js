@@ -1,4 +1,5 @@
-import { computed, ref, watch } from 'vue';
+import { computed, nextTick, ref, watch } from 'vue';
+import { useDocumentDrawer } from '@/composables/useDocumentDrawer.js';
 import { useMeta } from '@/composables/useMeta.js';
 import { useOverlay } from '@/composables/useOverlay.js';
 
@@ -20,6 +21,7 @@ watch(newKind, () => {
 export function useAddDocument() {
   const overlay = useOverlay();
   const { meta } = useMeta();
+  const { focusRow } = useDocumentDrawer();
 
   const isOpen = computed(() => overlay.active.value === 'add-document' && ticket.value !== null);
   const code = computed(() => ticket.value?.code ?? '');
@@ -39,13 +41,16 @@ export function useAddDocument() {
 
   const close = () => overlay.close();
 
+  // The new document's row takes the focus, so it can be read or copied from there; the document does not open.
   async function add(kind) {
     const doc = await writes.addDoc(code.value, kind);
     if (!doc) return;
     if (meta.value && !(meta.value.doc_kinds ?? []).includes(kind)) {
       meta.value = { ...meta.value, doc_kinds: [...(meta.value.doc_kinds ?? []), kind] };
     }
-    close();
+    overlay.close({ restore: false });
+    await nextTick();
+    focusRow(doc.path);
   }
 
   const pick = (kind) => add(kind);

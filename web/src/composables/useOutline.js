@@ -16,7 +16,7 @@ export function useOutline(scroller) {
   const name = (h) => (h.closest('.dk-md')?.dataset.path || '').split('/').pop();
 
   function source(h) {
-    const doc = h.closest('.accordion[data-kind]');
+    const doc = h.closest('[data-kind]');
     if (doc) return { label: doc.dataset.kind.charAt(0).toUpperCase() + doc.dataset.kind.slice(1), file: name(h) };
     if (h.closest('.dk-thread')) return { label: 'Comments', file: '' };
     return { label: 'Ticket', file: name(h) };

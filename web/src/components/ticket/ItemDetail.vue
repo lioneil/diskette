@@ -1,13 +1,13 @@
 <script setup>
-import { useTemplateRef } from 'vue';
-import { useRoute } from 'vue-router';
+import { computed, useTemplateRef } from 'vue';
 import IconLink from '@/components/icons/IconLink.vue';
 import IconSearch from '@/components/icons/IconSearch.vue';
 import IconPlus from '@/components/icons/IconPlus.vue';
 import IconX from '@/components/icons/IconX.vue';
+import DocumentDrawer from '@/components/document/DocumentDrawer.vue';
 import DocSection from '@/components/document/DocSection.vue';
 import Button from '@/components/controls/Button.vue';
-import ResizeHandle from '@/components/controls/ResizeHandle.vue';
+import DrawerPanel from '@/components/shells/DrawerPanel.vue';
 import SkeletonLines from '@/components/controls/SkeletonLines.vue';
 import CliHint from './CliHint.vue';
 import SectionEmpty from './SectionEmpty.vue';
@@ -22,7 +22,8 @@ import TicketOffline from '@/components/ticket/TicketOffline.vue';
 import TicketLinks from '@/components/ticket/TicketLinks.vue';
 import TicketComments from '@/components/ticket/TicketComments.vue';
 import { useAddDocument } from '@/composables/useAddDocument.js';
-import { useDrawerSize } from '@/composables/useDrawerSize.js';
+import { useCoverFocus } from '@/composables/useCoverFocus.js';
+import { useDrawerStack } from '@/composables/useDrawerStack.js';
 import { useFocusTrap } from '@/composables/useFocusTrap.js';
 import { useMeta } from '@/composables/useMeta.js';
 import { useOverlay } from '@/composables/useOverlay.js';
@@ -33,12 +34,11 @@ import { useTicketPanel } from '@/composables/useTicketPanel.js';
 const props = defineProps({ code: { type: String, required: true } });
 const emit = defineEmits(['close']);
 
-const route = useRoute();
 const { isAnyOpen } = useOverlay();
 const { canWrite } = useMeta();
 const { open: openDocument } = useAddDocument();
 
-const panel = useTemplateRef('panel');
+const drawer = useTemplateRef('drawer');
 const bodyEl = useTemplateRef('bodyEl');
 const closeBtn = useTemplateRef('closeBtn');
 
@@ -49,6 +49,7 @@ const {
   error,
   root,
   docs,
+  documents,
   writes,
   copyCode,
   copyLink,
@@ -57,138 +58,149 @@ const {
   closeBtn,
   bodyEl,
 });
-const { drawer, margin } = useDrawerSize();
+const shownCode = computed(() => shown.value?.code ?? '');
+const documentOpen = computed(() => documents.doc.value !== null);
+const stack = useDrawerStack({ code: shownCode, open: documentOpen });
+useCoverFocus(stack.cover, () => drawer.value?.$el);
 
-useFocusTrap(panel, () => !isAnyOpen.value);
+useFocusTrap(
+  () => drawer.value?.$el,
+  () => !isAnyOpen.value,
+);
 </script>
 
 <template>
-  <aside
-    ref="panel"
-    class="dock-panel dk-drawer"
+  <DrawerPanel
+    ref="drawer"
+    tag="aside"
+    class="dk-drawer"
+    :class="{ 'dk-stack-moving': stack.moving.value }"
     role="dialog"
     aria-modal="true"
     :aria-label="`Ticket ${code}`"
-    :style="{ '--dk-drawer-w': `${drawer.width.value}px`, '--dk-drawer-margin': `${margin.width.value}px` }"
+    :style="stack.style.value"
+    :panel="stack.ticket"
+    label="Resize the ticket panel"
+    :margin="stack.beside.value ? null : stack.margin"
+    :handles="!stack.cover.value"
   >
-    <ResizeHandle
-      label="Resize the ticket panel"
-      :value="drawer.width.value"
-      :min="drawer.min"
-      :max="drawer.max.value"
-      :active="drawer.dragging.value"
-      @pointerdown="drawer.onDown"
-      @pointermove="drawer.onMove"
-      @pointerup="drawer.onUp"
-      @pointercancel="drawer.onUp"
-      @dblclick="drawer.setWidth(drawer.initial, true)"
-      @keydown="drawer.onResizeKey"
-    />
-    <ResizeHandle
-      edge="right"
-      label="Resize the reading margin"
-      :value="margin.width.value"
-      :min="margin.min"
-      :max="margin.max.value"
-      :active="margin.dragging.value"
-      @pointerdown="margin.onDown"
-      @pointermove="margin.onMove"
-      @pointerup="margin.onUp"
-      @pointercancel="margin.onUp"
-      @dblclick="margin.setWidth(margin.initial, true)"
-      @keydown="margin.onResizeKey"
-    />
-    <div class="grabber"></div>
-    <div class="drawer-head">
-      <TypeGlyph v-if="shown" :type="shown.type" />
-      <span class="dk-dcode">
-        {{ code }}
-        <CopyButton
-          v-if="shown"
-          size="xs"
-          class="dk-code-copy"
-          title="Copy code"
-          aria-label="Copy the ticket code"
-          :copy="copyCode"
-        />
-      </span>
-      <template v-if="shown">
-        <CopyButton class="sm" title="Copy file path" aria-label="Copy the ticket's file path" :copy="copyPath" />
-        <CopyButton
-          class="sm"
-          :icon="IconLink"
-          title="Copy link"
-          aria-label="Copy link to this ticket"
-          :copy="copyLink"
-        />
-      </template>
-      <TicketMenu v-if="shown && canWrite && writes" :ticket="shown" :writes="writes" />
-      <Button ref="closeBtn" icon-only aria-label="Close ticket" @click="emit('close')">
-        <IconX />
-      </Button>
-    </div>
+    <div class="dk-ticket-view" :inert="stack.cover.value">
+      <div class="grabber"></div>
+      <div class="drawer-head">
+        <TypeGlyph v-if="shown" :type="shown.type" />
+        <span class="dk-dcode">
+          {{ code }}
+          <CopyButton
+            v-if="shown"
+            size="xs"
+            class="dk-code-copy"
+            title="Copy code"
+            aria-label="Copy the ticket code"
+            :copy="copyCode"
+          />
+        </span>
+        <template v-if="shown">
+          <CopyButton class="sm" title="Copy file path" aria-label="Copy the ticket's file path" :copy="copyPath" />
+          <CopyButton
+            class="sm"
+            :icon="IconLink"
+            title="Copy link"
+            aria-label="Copy link to this ticket"
+            :copy="copyLink"
+          />
+        </template>
+        <TicketMenu v-if="shown && canWrite && writes" :ticket="shown" :writes="writes" />
+        <Button ref="closeBtn" icon-only aria-label="Close ticket" @click="emit('close')">
+          <IconX />
+        </Button>
+      </div>
 
-    <OutlineRail v-if="shown && !offline" :scroller="bodyEl" />
-    <div ref="bodyEl" class="drawer-body" :class="{ 'dk-body-offline': offline }">
-      <TicketOffline v-if="offline" />
-      <div v-else-if="notFound" class="empty">
-        <div class="glyph"><IconSearch /></div>
-        <p class="t">No ticket {{ code }}</p>
-        <p>No ticket has this code. It may never have existed.</p>
-        <div class="actions"><Button variant="outline" size="sm" to="/board">Back to the board</Button></div>
-      </div>
-      <div v-else-if="error" class="callout error" role="alert">
-        <span class="callout-title">{{ error.message }}</span>
-        <span v-if="error.hint" class="callout-body">{{ error.hint }}</span>
-      </div>
-      <SkeletonLines v-else-if="!shown" class="dk-loading" aria-busy="true" title />
-      <template v-else>
-        <TicketTitle :ticket="shown" :writes="writes" />
-        <TicketMeta :ticket="shown" :writes="writes" />
-        <BodyEditor :ticket="shown" :writes="writes" :root="root" :scroller="bodyEl" />
-        <div v-if="shown.links?.length || canWrite" class="kd-sec">
-          <TicketLinks :links="shown.links || []" :code="shown.code" :writes="writes" />
+      <OutlineRail v-if="shown && !offline" :scroller="bodyEl" />
+      <div ref="bodyEl" class="drawer-body" :class="{ 'dk-body-offline': offline }">
+        <TicketOffline v-if="offline" />
+        <div v-else-if="notFound" class="empty">
+          <div class="glyph"><IconSearch /></div>
+          <p class="t">No ticket {{ code }}</p>
+          <p>No ticket has this code. It may never have existed.</p>
+          <div class="actions"><Button variant="outline" size="sm" to="/board">Back to the board</Button></div>
         </div>
-        <div v-if="docs.length || canWrite" class="kd-sec">
-          <h5>
-            Documents <em>{{ docs.length }}</em>
-            <Button
-              v-if="canWrite"
-              size="xs"
-              class="section-add"
-              aria-label="Add document"
-              @click="openDocument(shown, writes)"
-            >
-              <IconPlus /> Add
-            </Button>
-          </h5>
-          <div v-if="docs.length" class="dk-docs">
-            <DocSection v-for="d in docs" :key="d.path" :doc="d" :root="root" :target="route.query.doc === d.path" />
+        <div v-else-if="error" class="callout error" role="alert">
+          <span class="callout-title">{{ error.message }}</span>
+          <span v-if="error.hint" class="callout-body">{{ error.hint }}</span>
+        </div>
+        <SkeletonLines v-else-if="!shown" class="dk-loading" aria-busy="true" title />
+        <template v-else>
+          <TicketTitle :ticket="shown" :writes="writes" />
+          <TicketMeta :ticket="shown" :writes="writes" />
+          <BodyEditor :ticket="shown" :writes="writes" :root="root" :scroller="bodyEl" />
+          <div v-if="shown.links?.length || canWrite" class="kd-sec">
+            <TicketLinks :links="shown.links || []" :code="shown.code" :writes="writes" />
           </div>
-          <SectionEmpty v-else>No documents yet.</SectionEmpty>
-        </div>
-        <div class="kd-sec">
-          <h5>
-            Comments <em>{{ shown.comments?.length || 0 }}</em>
-          </h5>
-          <TicketComments :code="shown.code" :comments="shown.comments || []" :root="root" />
-          <CliHint>Comments are added from the CLI or by an agent for now.</CliHint>
-        </div>
-      </template>
+          <div v-if="docs.length || canWrite" class="kd-sec">
+            <h5>
+              Documents <em>{{ docs.length }}</em>
+              <Button
+                v-if="canWrite"
+                size="xs"
+                class="section-add"
+                aria-label="Add document"
+                @click="openDocument(shown, writes)"
+              >
+                <IconPlus /> Add
+              </Button>
+            </h5>
+            <div v-if="docs.length" class="dk-docs">
+              <DocSection v-for="d in docs" :key="d.path" :doc="d" />
+            </div>
+            <SectionEmpty v-else>No spec yet.</SectionEmpty>
+          </div>
+          <div class="kd-sec">
+            <h5>
+              Comments <em>{{ shown.comments?.length || 0 }}</em>
+            </h5>
+            <TicketComments :code="shown.code" :comments="shown.comments || []" :root="root" />
+            <CliHint>Comments are added from the CLI or by an agent for now.</CliHint>
+          </div>
+        </template>
+      </div>
     </div>
-  </aside>
+    <Transition
+      enter-active-class="dk-document-opening"
+      leave-active-class="dk-document-closing"
+      :css="stack.animate.value"
+      :duration="{ enter: 280, leave: 180 }"
+    >
+      <DocumentDrawer
+        v-if="documents.doc.value"
+        :doc="documents.doc.value"
+        :code="code"
+        :root="root"
+        :panel="stack.document"
+        :margin="stack.margin"
+        :cover="stack.cover.value"
+        :final-width="stack.finalWidth.value"
+        :focus-on-open="documents.byReader.value"
+      />
+    </Transition>
+  </DrawerPanel>
 </template>
 
 <style scoped>
 /* ---------- Ticket drawer ---------- */
+/* The ticket drawer is placed in from the window's right edge by the reading margin and, while one is open beside it, the
+   document drawer. Its margin fill is drawn right of both. */
 .dk-drawer.dock-panel {
   position: absolute;
   top: 0;
-  right: var(--dk-drawer-margin, 0px);
+  right: calc(var(--dk-drawer-margin) + var(--dk-document-w));
   bottom: 0;
-  width: min(var(--dk-drawer-w, 480px), calc(100% - var(--dk-drawer-margin, 0px)));
+  width: min(var(--dk-drawer-w), calc(100% - var(--dk-drawer-margin) - var(--dk-document-w)));
   z-index: 3;
   box-shadow: var(--shadow-panel);
+}
+/* The ticket's own content, which turns inert while a document covers it. It draws no box of its own. */
+.dk-ticket-view {
+  display: contents;
 }
 /* The reading margin is part of the drawer, so a click on it does nothing. At zero width nothing is drawn. */
 .dk-drawer.dock-panel::after {
@@ -196,10 +208,18 @@ useFocusTrap(panel, () => !isAnyOpen.value);
   position: absolute;
   top: 0;
   bottom: 0;
-  left: 100%;
-  width: var(--dk-drawer-margin, 0px);
+  left: calc(100% + var(--dk-document-w));
+  width: var(--dk-drawer-margin);
   background: var(--surface);
   box-shadow: inset 1px 0 var(--border);
+}
+/* While a document opens or closes beside the ticket, the three widths glide together, and the document drawer
+   inside this one follows them. */
+.dk-drawer.dk-stack-moving {
+  transition:
+    --dk-drawer-w var(--dk-stack-duration) var(--dk-stack-easing),
+    --dk-document-w var(--dk-stack-duration) var(--dk-stack-easing),
+    --dk-drawer-margin var(--dk-stack-duration) var(--dk-stack-easing);
 }
 .dk-drawer.dk-entering {
   animation: dk-drawer-in var(--dur) var(--ease-out);
@@ -273,10 +293,16 @@ useFocusTrap(panel, () => !isAnyOpen.value);
 .dk-loading {
   padding: 4px 0 6px;
 }
-/* The drawer reads as one document: its sections and document accordions have no dividing lines. */
-.dk-drawer .kd-sec,
-.dk-drawer :deep(.accordion) {
+/* The drawer reads as one document: its sections have no dividing lines. */
+.dk-drawer .kd-sec {
   border: 0;
+}
+
+/* The document rows, two pixels apart */
+.dk-docs {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
 }
 
 .dk-outline + .drawer-body {
