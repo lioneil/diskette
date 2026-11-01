@@ -1,0 +1,80 @@
+// Every keyboard shortcut on the board, as data. The Keyboard shortcuts modal lists them from here and the key handlers
+// look them up here, so the list always says what the keys do. Each group has a scope and a title. Each row has the
+// keys the modal shows ('Mod' is Ctrl, or the Command key on a Mac; 'to' is a word between two keys), its label, and
+// write: true when it changes tickets, so a board without write access leaves it out. A row that a handler runs also
+// has key, the KeyboardEvent.key that runs it (lowercase in a chord with Mod), mod and shift for a chord, and the name
+// of its action. Rows without an action are run by the board's own listeners and are listed for the modal only.
+const GROUPS = [
+  {
+    scope: 'board',
+    title: 'On the board',
+    rows: [
+      { keys: ['Mod', 'P'], label: 'Search tickets', key: 'p', mod: true, action: 'search' },
+      { keys: ['Mod', 'Shift', 'P'], label: 'Run a command', key: 'p', mod: true, shift: true, action: 'command' },
+      { keys: ['Mod', ','], label: 'Open settings', key: ',', mod: true, action: 'settings' },
+      { keys: ['/'], label: 'Filter the board' },
+      { keys: ['Esc'], label: 'Clear the board filter' },
+      { keys: ['c'], label: 'New ticket', key: 'c', action: 'newTicket', write: true },
+      { keys: ['←', '↑', '↓', '→'], label: 'Move between cards' },
+      { keys: ['Alt', '←', '↑', '↓', '→'], label: 'Move the focused card', write: true },
+      { keys: ['Enter'], label: 'Open the focused ticket' },
+      { keys: ['Esc'], label: 'Close the ticket or a dialog' },
+      { keys: ['['], label: 'Toggle the sidebar', key: '[', action: 'sidebar' },
+      { keys: ['?'], label: 'Show this list', key: '?', action: 'shortcuts' },
+    ],
+  },
+  {
+    scope: 'drawer',
+    title: 'In the ticket drawer',
+    rows: [
+      { keys: ['J'], label: 'Open the next ticket in the column', key: 'j', action: 'next' },
+      { keys: ['K'], label: 'Open the previous ticket in the column', key: 'k', action: 'previous' },
+      { keys: ['R'], label: 'Read the spec', key: 'r', action: 'spec' },
+      {
+        keys: ['1', 'to', '9'],
+        label: 'Read the document at that place in the list',
+        key: /^[1-9]$/,
+        action: 'document',
+      },
+      { keys: ['E'], label: 'Edit the description', key: 'e', action: 'edit', write: true },
+      { keys: ['M'], label: 'Move to another column', key: 'm', action: 'move', write: true },
+      { keys: ['A'], label: 'Change the assignee', key: 'a', action: 'assignee', write: true },
+      { keys: ['P'], label: 'Change the priority', key: 'p', action: 'priority', write: true },
+      { keys: ['L'], label: 'Edit the labels', key: 'l', action: 'labels', write: true },
+      { keys: ['Y'], label: 'Copy the link', key: 'y', action: 'copyLink' },
+      { keys: ['Shift', 'Y'], label: 'Copy the file path', key: 'Y', action: 'copyPath' },
+      { keys: ['.'], label: 'Open more actions', key: '.', action: 'more' },
+      // Escape runs with the ticket drawer's own Escape handler, so it has no action here.
+      { keys: ['Esc'], label: 'Close the document, then the ticket' },
+    ],
+  },
+];
+
+// Whether a key event is the row's key. A chord with Mod names its key in lowercase and must match Shift exactly and
+// have no Alt. A letter row ignores Caps Lock: a lowercase key needs Shift up, an uppercase key needs Shift down, so y
+// and Shift+Y can be two rows. Any other plain key matches KeyboardEvent.key as typed. No plain key runs with Ctrl or
+// Cmd held.
+function matches(row, e) {
+  if (!row.key || !!row.mod !== (e.ctrlKey || e.metaKey)) return false;
+  if (row.mod) return !e.altKey && !!row.shift === e.shiftKey && e.key.toLowerCase() === row.key;
+  if (typeof row.key === 'string' && /^[a-z]$/i.test(row.key)) {
+    return e.key.toLowerCase() === row.key.toLowerCase() && e.shiftKey === (row.key !== row.key.toLowerCase());
+  }
+  return row.key instanceof RegExp ? row.key.test(e.key) : row.key === e.key;
+}
+
+/**
+ * The shortcut table and the lookups on it.
+ *
+ * @returns {{
+ *   visibleGroups: (canWrite: boolean) => Array<{ scope: string, title: string, rows: object[] }>,
+ *   findRow: (scope: string, e: KeyboardEvent) => object | undefined,
+ *   isTyping: (el: Element | null) => boolean,
+ * }} The groups a viewer sees, the row a key event runs, and whether an element takes typed text.
+ */
+export function useShortcutTable() {
+  const visibleGroups = (canWrite) => GROUPS.map((g) => ({ ...g, rows: g.rows.filter((r) => canWrite || !r.write) }));
+  const findRow = (scope, e) => GROUPS.find((g) => g.scope === scope)?.rows.find((r) => matches(r, e));
+  const isTyping = (el) => !!el && (/^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName) || el.isContentEditable);
+  return { visibleGroups, findRow, isTyping };
+}

@@ -3,6 +3,7 @@ import { computed } from 'vue';
 import FadeTransition from '@/components/animations/FadeTransition.vue';
 import Button from '@/components/controls/Button.vue';
 import Modal from '@/components/controls/Modal.vue';
+import SectionLabel from '@/components/controls/SectionLabel.vue';
 import IconMonitor from '@/components/icons/IconMonitor.vue';
 import IconMoon from '@/components/icons/IconMoon.vue';
 import IconSun from '@/components/icons/IconSun.vue';
@@ -28,7 +29,7 @@ const me = computed(() => meta.value?.me);
       <Modal v-if="isOpen" title="Settings" backdrop-class="dk-settings" dialog-class="flush" @close="close">
         <div class="dialog-body">
           <section class="dk-set">
-            <h3 class="section-label">Appearance</h3>
+            <SectionLabel tag="h3">Appearance</SectionLabel>
             <p class="dk-set-desc">
               The board's color theme. Applied immediately and remembered in this browser; System follows your
               computer's light or dark setting.
@@ -52,7 +53,7 @@ const me = computed(() => meta.value?.me);
             </div>
           </section>
           <section v-if="meta" class="dk-set">
-            <h3 class="section-label">This board</h3>
+            <SectionLabel tag="h3">This board</SectionLabel>
             <p class="dk-set-desc">Where the board reads from. Set when <code>diskette serve</code> starts.</p>
             <div class="dk-set-card">
               <div class="dk-set-row dk-set-stack">
@@ -92,11 +93,6 @@ const me = computed(() => meta.value?.me);
 }
 .dk-set {
   padding-top: 20px;
-}
-.dk-set .section-label {
-  font-family: var(--font-sans);
-  font-weight: 700;
-  letter-spacing: 0.03em;
 }
 .dk-set-desc {
   font-size: var(--fs-md);

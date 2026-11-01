@@ -78,6 +78,7 @@ const {
   linkError,
   hadLink,
   open,
+  edit,
   click,
   setTab,
   onKeydown,
@@ -94,6 +95,8 @@ const {
   removeLink,
   closeLink,
 } = useBodyEditor(() => props.ticket, props.writes, { area, mount, scroller });
+
+defineExpose({ edit });
 
 const conflicted = computed(() => session.state.value === 'conflict');
 </script>

@@ -1,6 +1,7 @@
 <script setup>
 import Button from '@/components/controls/Button.vue';
 import CopyButton from '@/components/controls/CopyButton.vue';
+import Kbd from '@/components/controls/Kbd.vue';
 import { useDocumentDrawer } from '@/composables/useDocumentDrawer.js';
 import { useDocumentLabel } from '@/composables/useDocumentLabel.js';
 
@@ -10,11 +11,13 @@ import { useDocumentLabel } from '@/composables/useDocumentLabel.js';
  *
  * @typedef {Object} Props
  * @property {{ kind: string, path: string }} doc - The document.
+ * @property {number} number - Its place in the list, from 1; the first nine open with their number key.
  */
 
 /** @type {Props} */
 const props = defineProps({
   doc: { type: Object, required: true },
+  number: { type: Number, required: true },
 });
 
 const { kind, fileName, icon, copyPath } = useDocumentLabel(() => props.doc);
@@ -29,10 +32,12 @@ const { isOpen, toggle } = useDocumentDrawer();
       :data-doc-path="doc.path"
       :aria-pressed="isOpen(doc.path)"
       :aria-label="`Read the ${doc.kind}, ${fileName}`"
+      :aria-keyshortcuts="number <= 9 ? String(number) : undefined"
       @click="toggle(doc.path)"
     >
       <component :is="icon" /><span class="kind">{{ kind }}</span
-      ><span class="file-name">{{ fileName }}</span>
+      ><span class="file-name">{{ fileName }}</span
+      ><Kbd v-if="number <= 9" class="dk-document-number" aria-hidden="true">{{ number }}</Kbd>
     </Button>
     <CopyButton
       class="xs dk-document-copy"
@@ -110,5 +115,20 @@ const { isOpen, toggle } = useDocumentDrawer();
 }
 .dk-document-copy.done {
   color: var(--success);
+}
+/* A row's number key shows while the row is hovered or focused, and never on a touch screen */
+.dk-document-number {
+  flex-shrink: 0;
+  opacity: 0;
+  transition: opacity var(--dur-fast) var(--ease);
+}
+.dk-document-row:hover .dk-document-number,
+.dk-document-row:focus-within .dk-document-number {
+  opacity: 1;
+}
+@media (hover: none) {
+  .dk-document-number {
+    display: none;
+  }
 }
 </style>

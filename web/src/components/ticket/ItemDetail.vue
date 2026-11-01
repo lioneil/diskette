@@ -1,6 +1,6 @@
 <script setup>
 import { computed, useTemplateRef } from 'vue';
-import IconLink from '@/components/icons/IconLink.vue';
+import IconNotebookPen from '@/components/icons/IconNotebookPen.vue';
 import IconSearch from '@/components/icons/IconSearch.vue';
 import IconPlus from '@/components/icons/IconPlus.vue';
 import IconX from '@/components/icons/IconX.vue';
@@ -23,6 +23,7 @@ import TicketLinks from '@/components/ticket/TicketLinks.vue';
 import TicketComments from '@/components/ticket/TicketComments.vue';
 import { useAddDocument } from '@/composables/useAddDocument.js';
 import { useCoverFocus } from '@/composables/useCoverFocus.js';
+import { useDrawerShortcuts } from '@/composables/useDrawerShortcuts.js';
 import { useDrawerStack } from '@/composables/useDrawerStack.js';
 import { useFocusTrap } from '@/composables/useFocusTrap.js';
 import { useMeta } from '@/composables/useMeta.js';
@@ -41,6 +42,9 @@ const { open: openDocument } = useAddDocument();
 const drawer = useTemplateRef('drawer');
 const bodyEl = useTemplateRef('bodyEl');
 const closeBtn = useTemplateRef('closeBtn');
+const fields = useTemplateRef('fields');
+const description = useTemplateRef('description');
+const menu = useTemplateRef('menu');
 
 const {
   offline,
@@ -49,6 +53,7 @@ const {
   error,
   root,
   docs,
+  spec,
   documents,
   writes,
   copyCode,
@@ -67,6 +72,17 @@ useFocusTrap(
   () => drawer.value?.$el,
   () => !isAnyOpen.value,
 );
+useDrawerShortcuts({
+  ticket: shown,
+  docs,
+  documents,
+  cover: stack.cover,
+  fields,
+  description,
+  menu,
+  copyLink,
+  copyPath,
+});
 </script>
 
 <template>
@@ -99,17 +115,18 @@ useFocusTrap(
             :copy="copyCode"
           />
         </span>
-        <template v-if="shown">
-          <CopyButton class="sm" title="Copy file path" aria-label="Copy the ticket's file path" :copy="copyPath" />
-          <CopyButton
-            class="sm"
-            :icon="IconLink"
-            title="Copy link"
-            aria-label="Copy link to this ticket"
-            :copy="copyLink"
-          />
-        </template>
-        <TicketMenu v-if="shown && canWrite && writes" :ticket="shown" :writes="writes" />
+        <Button
+          v-if="spec"
+          icon-only
+          :aria-pressed="documents.isOpen(spec.path)"
+          aria-label="Read the spec"
+          title="Read the spec (R)"
+          aria-keyshortcuts="R"
+          @click="documents.toggle(spec.path)"
+        >
+          <IconNotebookPen />
+        </Button>
+        <TicketMenu v-if="shown" ref="menu" :ticket="shown" :writes="writes" />
         <Button ref="closeBtn" icon-only aria-label="Close ticket" @click="emit('close')">
           <IconX />
         </Button>
@@ -131,8 +148,8 @@ useFocusTrap(
         <SkeletonLines v-else-if="!shown" class="dk-loading" aria-busy="true" title />
         <template v-else>
           <TicketTitle :ticket="shown" :writes="writes" />
-          <TicketMeta :ticket="shown" :writes="writes" />
-          <BodyEditor :ticket="shown" :writes="writes" :root="root" :scroller="bodyEl" />
+          <TicketMeta ref="fields" :ticket="shown" :writes="writes" />
+          <BodyEditor ref="description" :ticket="shown" :writes="writes" :root="root" :scroller="bodyEl" />
           <div v-if="shown.links?.length || canWrite" class="kd-sec">
             <TicketLinks :links="shown.links || []" :code="shown.code" :writes="writes" />
           </div>
@@ -150,7 +167,7 @@ useFocusTrap(
               </Button>
             </h5>
             <div v-if="docs.length" class="dk-docs">
-              <DocSection v-for="d in docs" :key="d.path" :doc="d" />
+              <DocSection v-for="(d, i) in docs" :key="d.path" :doc="d" :number="i + 1" />
             </div>
             <SectionEmpty v-else>No spec yet.</SectionEmpty>
           </div>

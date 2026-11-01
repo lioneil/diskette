@@ -190,6 +190,13 @@ export function useBodyEditor(ticket, writes, { area, mount, scroller }) {
     area.value?.querySelector('.dk-editable')?.focus({ preventScroll: true });
   }
 
+  // The description key: brings the description into view and opens its editor, or puts the cursor back in it.
+  function edit() {
+    area.value?.scrollIntoView({ block: 'nearest' });
+    if (editing.value) focusText();
+    else open();
+  }
+
   async function setTab(name) {
     if (!editing.value || tab.value === name) return;
     linkOpen.value = false;
@@ -359,6 +366,7 @@ export function useBodyEditor(ticket, writes, { area, mount, scroller }) {
     linkError,
     hadLink,
     open,
+    edit,
     click,
     setTab,
     onKeydown,

@@ -26,6 +26,7 @@ export function useTicketPanel(props, onClose, { closeBtn, bodyEl }) {
   // path without its column folder, ticket folder and file name.
   const root = computed(() => (shown.value ? shown.value.path.split('/').slice(0, -3).join('/') : ''));
   const docs = computed(() => [...(shown.value?.docs || [])].sort((a, b) => (RANK[a.kind] ?? 2) - (RANK[b.kind] ?? 2)));
+  const spec = computed(() => docs.value.find((d) => d.kind === 'spec') ?? null);
   // The document read beside the ticket, named in the address.
   const documents = useDocumentDrawer({ ticket: shown, docs });
 
@@ -62,5 +63,5 @@ export function useTicketPanel(props, onClose, { closeBtn, bodyEl }) {
     document.removeEventListener('keydown', onEscape);
   });
 
-  return { offline, ticket: shown, notFound, error, root, docs, documents, writes, copyCode, copyLink, copyPath };
+  return { offline, ticket: shown, notFound, error, root, docs, spec, documents, writes, copyCode, copyLink, copyPath };
 }

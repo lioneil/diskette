@@ -315,6 +315,16 @@ export function useTicketFields(ticket, writes, els) {
     } else showPop(field, opener);
   }
 
+  // A drawer key opens a field's editor as a click on its chip would. The labels open their popover from their chip,
+  // or from Add while the ticket has none.
+  function openField(field) {
+    const chip = chipOf(field);
+    chip?.scrollIntoView({ block: 'nearest' });
+    if (field !== 'labels') chip?.click();
+    else if (chip) showPop('labels', chip);
+    else add('labels');
+  }
+
   // The chips move as fields are set and cleared, so the popover follows its anchor.
   watch(chips, () => nextTick(place));
   watch(
@@ -439,6 +449,7 @@ export function useTicketFields(ticket, writes, els) {
     lateItems,
     pickLate,
     add,
+    openField,
     pop,
     popPos,
     popName,

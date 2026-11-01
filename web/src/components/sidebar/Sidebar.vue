@@ -2,6 +2,7 @@
 import { computed } from 'vue';
 import Avatar from '@/components/controls/Avatar.vue';
 import Button from '@/components/controls/Button.vue';
+import SectionLabel from '@/components/controls/SectionLabel.vue';
 import IllustrationBoard from '@/components/illustrations/IllustrationBoard.vue';
 import IllustrationChat from '@/components/illustrations/IllustrationChat.vue';
 import IllustrationReports from '@/components/illustrations/IllustrationReports.vue';
@@ -38,7 +39,7 @@ const me = computed(() => meta.value?.me);
         <span class="dk-count">{{ total }}</span>
       </router-link>
     </nav>
-    <p class="section-label">Columns</p>
+    <SectionLabel>Columns</SectionLabel>
     <nav aria-label="Columns">
       <a
         v-for="c in columns"
@@ -54,7 +55,7 @@ const me = computed(() => meta.value?.me);
         <span class="dk-count">{{ countOf(c.name) }}</span>
       </a>
     </nav>
-    <p class="section-label">Later</p>
+    <SectionLabel>Later</SectionLabel>
     <span v-for="l in later" :key="l.name" class="nav-row" aria-disabled="true" :title="l.hint">
       <component :is="l.glyph" /> {{ l.name }}
     </span>
@@ -89,7 +90,7 @@ const me = computed(() => meta.value?.me);
 .dk-side .grabber {
   display: none;
 }
-.dk-side .section-label {
+.dk-side :deep(.section-label) {
   padding: 16px 10px 4px;
 }
 .dk-side .nav-row {

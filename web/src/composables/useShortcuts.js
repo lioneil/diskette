@@ -5,13 +5,13 @@ import { useMeta } from '@/composables/useMeta.js';
 import { useNewTicket } from '@/composables/useNewTicket.js';
 import { useOverlay } from '@/composables/useOverlay.js';
 import { useSettingsModal } from '@/composables/useSettingsModal.js';
+import { useShortcutTable } from '@/composables/useShortcutTable.js';
 import { useShortcutsModal } from '@/composables/useShortcutsModal.js';
 import { useSidebar } from '@/composables/useSidebar.js';
 
-const typing = (el) => !!el && (/^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName) || el.isContentEditable);
-
-// The app-wide keys. Each opens or toggles a dialog or the sidebar through its composable, and the plain
-// keys stay quiet while a dialog or the palette is open.
+// The app-wide keys, looked up in the shared shortcut table. Each opens or toggles a dialog or the sidebar through its
+// composable. The chords work everywhere; the plain keys stay quiet while a dialog or the palette is open or a field
+// takes the typing.
 export function useShortcuts() {
   const { toggle: palette } = useCommandPalette();
   const { toggle: settings } = useSettingsModal();
@@ -22,6 +22,7 @@ export function useShortcuts() {
   const { columns, tickets } = useBoard();
   const { canWrite } = useMeta();
   const { open: newTicket } = useNewTicket();
+  const { findRow, isTyping } = useShortcutTable();
 
   // The lane of the card holding focus, else the first shown lane; nothing when no lane is shown.
   function newTicketLane() {
@@ -30,43 +31,30 @@ export function useShortcuts() {
     return card?.column ?? columns.value.find((c) => !c.hidden)?.name;
   }
 
-  function onKey(e) {
-    const mod = e.ctrlKey || e.metaKey;
-    const k = e.key;
+  // What each action of the table does. newTicket returns false when no lane is shown, so the key is left alone.
+  const actions = {
+    search: () => palette(''),
+    command: () => palette('>'),
+    settings: () => settings(),
+    shortcuts: () => shortcuts(),
+    sidebar: () => side(),
+    newTicket: () => {
+      const lane = newTicketLane();
+      if (!lane) return false;
+      newTicket(lane);
+    },
+  };
 
-    if (mod && !e.altKey && !e.shiftKey && k.toLowerCase() === 'p') {
-      e.preventDefault();
-      palette('');
-      return;
-    }
-    if (mod && e.shiftKey && !e.altKey && k.toLowerCase() === 'p') {
-      e.preventDefault();
-      palette('>');
-      return;
-    }
-    // Ctrl+, is the settings key in browsers and editors alike.
-    if (mod && !e.altKey && !e.shiftKey && k === ',') {
-      e.preventDefault();
-      settings();
-      return;
-    }
-    if (k === 'Escape') {
+  function onKey(e) {
+    if (e.key === 'Escape') {
       if (!overlay() && escape()) e.preventDefault();
       return;
     }
-    if (overlay() || typing(e.target) || mod || e.altKey) return;
-    if (k === '?') {
-      e.preventDefault();
-      shortcuts();
-    } else if (k === '[') {
-      e.preventDefault();
-      side();
-    } else if (k === 'c' && !e.shiftKey && canWrite.value) {
-      const lane = newTicketLane();
-      if (!lane) return;
-      e.preventDefault();
-      newTicket(lane);
-    }
+    const row = findRow('board', e);
+    if (!row?.action || (row.write && !canWrite.value)) return;
+    if (!row.mod && (overlay() || isTyping(e.target) || e.altKey)) return;
+    if (actions[row.action]() === false) return;
+    e.preventDefault();
   }
 
   onMounted(() => document.addEventListener('keydown', onKey));

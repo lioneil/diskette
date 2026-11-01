@@ -46,6 +46,7 @@ const {
   lateItems,
   pickLate,
   add,
+  openField,
   pop: shown,
   popPos,
   popName,
@@ -62,6 +63,8 @@ const {
   addLabel,
   removeLabel,
 } = useTicketFields(() => props.ticket, props.writes, { root, late, pop });
+
+defineExpose({ openField });
 </script>
 
 <template>

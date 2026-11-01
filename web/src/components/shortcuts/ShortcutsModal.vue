@@ -2,9 +2,16 @@
 import FadeTransition from '@/components/animations/FadeTransition.vue';
 import Kbd from '@/components/controls/Kbd.vue';
 import Modal from '@/components/controls/Modal.vue';
+import SectionLabel from '@/components/controls/SectionLabel.vue';
+import { useMeta } from '@/composables/useMeta.js';
+import { useShortcutTable } from '@/composables/useShortcutTable.js';
 import { useShortcutsModal } from '@/composables/useShortcutsModal.js';
 
+// The Keyboard shortcuts list: one titled section per group of the shared shortcut table, the same rows the key
+// handlers read. Rows that change tickets are left out for a viewer without write access.
 const { isOpen, close } = useShortcutsModal();
+const { canWrite } = useMeta();
+const { visibleGroups } = useShortcutTable();
 </script>
 
 <template>
@@ -12,32 +19,26 @@ const { isOpen, close } = useShortcutsModal();
     <FadeTransition>
       <Modal v-if="isOpen" title="Keyboard shortcuts" backdrop-class="dk-shortcuts" autofocus-close @close="close">
         <div class="dialog-body">
-          <dl class="dk-keys">
-            <dt>Search tickets</dt>
-            <dd><Kbd mod /><Kbd>P</Kbd></dd>
-            <dt>Run a command</dt>
-            <dd><Kbd mod /><Kbd>Shift</Kbd><Kbd>P</Kbd></dd>
-            <dt>Open settings</dt>
-            <dd><Kbd mod /><Kbd>,</Kbd></dd>
-            <dt>Filter the board</dt>
-            <dd><Kbd>/</Kbd></dd>
-            <dt>Clear the board filter</dt>
-            <dd><Kbd>Esc</Kbd></dd>
-            <dt>New ticket</dt>
-            <dd><Kbd>c</Kbd></dd>
-            <dt>Move between cards</dt>
-            <dd><Kbd>←</Kbd><Kbd>↑</Kbd><Kbd>↓</Kbd><Kbd>→</Kbd></dd>
-            <dt>Move the focused card</dt>
-            <dd><Kbd>Alt</Kbd><Kbd>←</Kbd><Kbd>↑</Kbd><Kbd>↓</Kbd><Kbd>→</Kbd></dd>
-            <dt>Open the focused ticket</dt>
-            <dd><Kbd>Enter</Kbd></dd>
-            <dt>Close the ticket or a dialog</dt>
-            <dd><Kbd>Esc</Kbd></dd>
-            <dt>Toggle the sidebar</dt>
-            <dd><Kbd>[</Kbd></dd>
-            <dt>Show this list</dt>
-            <dd><Kbd>?</Kbd></dd>
-          </dl>
+          <section
+            v-for="g in visibleGroups(canWrite)"
+            :key="g.scope"
+            class="dk-keys-group"
+            :aria-labelledby="`keys-${g.scope}`"
+          >
+            <SectionLabel :id="`keys-${g.scope}`" tag="h3">{{ g.title }}</SectionLabel>
+            <dl class="dk-keys">
+              <template v-for="r in g.rows" :key="r.label">
+                <dt>{{ r.label }}</dt>
+                <dd>
+                  <template v-for="(k, i) in r.keys" :key="i">
+                    <Kbd v-if="k === 'Mod'" mod />
+                    <span v-else-if="k === 'to'" class="dk-keys-to">to</span>
+                    <Kbd v-else>{{ k }}</Kbd>
+                  </template>
+                </dd>
+              </template>
+            </dl>
+          </section>
         </div>
       </Modal>
     </FadeTransition>
@@ -45,6 +46,12 @@ const { isOpen, close } = useShortcutsModal();
 </template>
 
 <style scoped>
+.dk-keys-group + .dk-keys-group {
+  margin-top: 22px;
+}
+.dk-keys-group :deep(.section-label) {
+  margin: 0 0 12px;
+}
 .dk-keys {
   display: grid;
   grid-template-columns: 1fr auto;
@@ -58,6 +65,13 @@ const { isOpen, close } = useShortcutsModal();
   display: inline-flex;
   gap: 4px;
   justify-content: flex-end;
+}
+/* The word between the first and the last key of a range, such as 1 to 9 */
+.dk-keys-to {
+  align-self: center;
+  padding: 0 2px;
+  font-size: var(--fs-sm);
+  color: var(--text-dim);
 }
 
 @media (max-width: 760px) {
