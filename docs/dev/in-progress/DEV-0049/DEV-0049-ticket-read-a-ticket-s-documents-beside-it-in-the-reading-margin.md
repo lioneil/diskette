@@ -6,7 +6,7 @@ reporter: lioneil
 labels: [Quality of Life]
 points: 8
 created: 2026-11-01T11:24:00+08:00
-updated: 2026-11-01T12:07:02+08:00
+updated: 2026-11-01T12:13:48+08:00
 sprint: SPRINT-0001
 ---
 
@@ -99,4 +99,5 @@ N/A: no `--help`, README or wiki page describes the drawer's layout.
 - Related: DEV-0022 (the reading margin), DEV-0048 (the Documents heading).
 - Spec-driven nudge: the empty Documents state reads "No spec yet.", and the Spec row leads the list. An "Add a spec" button is left out for now.
 - Ticket drawer header, decided at the mockup review: a "Read the spec" button (the spec's notebook-pen icon) replaces the copy file path button; Copy link and Copy file path move into the ⋯ menu, which read-only viewers also get, with Archive and Delete only for writers.
-- Open question for the mockup review: whether the drawer's context menu gains an entry.
+- Mockup approved on 2026-11-01, with these decisions: the margin gives way before the document drawer, and a drag never squeezes the neighbouring panel; the margin's handle moves to the document drawer's right edge while it is open; the outline rail reuses `OutlineRail` and `useOutline` (whose label lookup reads `[data-kind]` in place of `.accordion[data-kind]`), shows from three headings, and hides on a phone; in cover mode the document drawer has no resize handles and the ticket drawer under it is inert; cover and phone open with a reveal from the right edge (280 ms, 180 ms to close); the phone sheet keeps the ticket sheet's geometry; the selected row is accent-soft with an accent icon and kind, with no row dividers; after adding a document, focus goes to its new row and it does not open; tooltips name their key in plain text; in cover mode the field keys close the covering document first; `c` and Alt+arrows count as write keys, so a viewer without write access does not see them in the modal; `l` opens the labels popover; the number hint on rows is hidden on touch screens.
+- No context menu entry: the rows, the header button and the keys cover opening a document.
