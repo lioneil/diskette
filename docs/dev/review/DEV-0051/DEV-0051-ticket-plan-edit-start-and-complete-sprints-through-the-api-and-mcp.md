@@ -7,7 +7,7 @@ points: 5
 parent: DEV-0017
 sprint: SPRINT-0002
 created: 2026-11-01T15:07:49+08:00
-updated: 2026-11-02T02:24:21+08:00
+updated: 2026-11-02T02:46:19+08:00
 links: {blocks: [DEV-0052, DEV-0053]}
 ---
 
