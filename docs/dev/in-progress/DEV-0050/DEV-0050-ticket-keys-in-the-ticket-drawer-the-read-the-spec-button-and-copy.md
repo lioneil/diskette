@@ -7,7 +7,7 @@ labels: [Quality of Life]
 points: 5
 sprint: SPRINT-0001
 created: 2026-11-01T12:57:34+08:00
-updated: 2026-11-01T12:57:34+08:00
+updated: 2026-11-01T13:51:56+08:00
 ---
 
 Read every keyboard shortcut from one shared table, add keys that work while the ticket drawer is open, put a "Read the spec" button in the ticket drawer header in place of the Copy file path button, and move Copy link and Copy file path into the ⋯ menu for every viewer. This builds on DEV-0049's document drawer: the keys and the header button open and close documents there.
