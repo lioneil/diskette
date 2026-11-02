@@ -2,7 +2,7 @@
 import { computed, useId, useTemplateRef } from 'vue';
 import Button from '@/components/controls/Button.vue';
 import DropMenu from '@/components/controls/DropMenu.vue';
-import IconCheck from '@/components/icons/IconCheck.vue';
+import IconCheckCheck from '@/components/icons/IconCheckCheck.vue';
 import IconChevronDown from '@/components/icons/IconChevronDown.vue';
 import IconEllipsis from '@/components/icons/IconEllipsis.vue';
 import IconZap from '@/components/icons/IconZap.vue';
@@ -91,7 +91,7 @@ const collapsed = computed(() => isCollapsed(props.sprint));
           :aria-busy="busy || undefined"
           @click="complete"
         >
-          <IconCheck class="s14" /> Complete
+          <IconCheckCheck class="s14" /> Complete
         </Button>
         <DropMenu ref="menu" :items="items" role="menuitem" :keep-open="false" @pick="pick">
           <template #trigger="{ open, toggle: openMenu }">
