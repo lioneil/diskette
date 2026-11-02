@@ -1,0 +1,129 @@
+import { nextTick } from 'vue';
+import { getTicket } from '@/api/tickets.js';
+import { useAnnounce } from '@/composables/useAnnounce.js';
+import { useBoard } from '@/composables/useBoard.js';
+import { useDropPosition } from '@/composables/useDropPosition.js';
+import { useFormat } from '@/composables/useFormat.js';
+import { useMeta } from '@/composables/useMeta.js';
+import { usePlanningGroups } from '@/composables/usePlanningGroups.js';
+import { useTicketWrites } from '@/composables/useTicketWrites.js';
+import { useToast } from '@/composables/useToast.js';
+
+const points = (ticket) => ticket.points ?? 0;
+
+/**
+ * The moves of a ticket on the Planning page: to another group, which changes its sprint, and to another place among
+ * the tickets of its column in a group. Each is written through the ticket writes, so the card changes at once and
+ * goes back when the server refuses, and each is announced for a screen reader. A viewer without write access makes
+ * no request.
+ * @returns {{
+ *   moveToGroup: (code: string, group: object, place?: { after?: string, before?: string } | null) => Promise<void>,
+ *   reorder: (code: string, neighbor: string, up: boolean) => Promise<void>,
+ *   toEdge: (code: string, edge: 'top' | 'bottom') => Promise<void>,
+ * }} Move a ticket to a group, optionally next to a ticket of its column there; move it past a neighbor of its
+ *   column in its own group; and move it to the first or last place of its column in its group.
+ */
+export function useBacklogMoves() {
+  const { tickets, columns, columnTitle } = useBoard();
+  const { canWrite } = useMeta();
+  const { saveEdit, move, preview } = useTicketWrites();
+  const { announce } = useAnnounce();
+  const { toast } = useToast();
+  const { dropPosition } = useDropPosition();
+  const { count } = useFormat();
+  const { active, backlog, rowsFor, lane, groupOf, tallyAfter } = usePlanningGroups();
+
+  const cardOf = (code) => tickets.value.find((t) => t.code === code);
+  const isResolved = (column) => columns.value.find((c) => c.name === column)?.resolved === true;
+  const nameOf = (group) => (group.code === backlog.code ? 'the backlog' : group.code);
+  const inColumn = (group, column) => rowsFor(group).filter((t) => t.column === column);
+
+  function say(text, kind = 'success') {
+    announce(text);
+    if (kind === 'warning') toast(text, 'warning');
+  }
+
+  // Focuses the row button of a ticket once the page has drawn it where it now is.
+  async function focusRow(code) {
+    await nextTick();
+    document.querySelector(`[data-row="${CSS.escape(code)}"]`)?.focus({ preventScroll: true });
+  }
+
+  // The words of the toast for a move between groups, from and to being the groups it leaves and enters.
+  function toastFor(card, from, to) {
+    const sprint = active.value;
+    if (sprint && to.code === sprint.code) {
+      const now = rowsFor(sprint).reduce((sum, t) => sum + points(t), 0) + points(card);
+      return `Added ${card.code} to the active sprint ${sprint.code}, now ${count(now, 'point')}`;
+    }
+    if (sprint && from.code === sprint.code) {
+      const now = rowsFor(sprint).reduce((sum, t) => sum + points(t), 0) - points(card);
+      return `Removed ${card.code} from the active sprint ${sprint.code}, now ${count(now, 'point')}`;
+    }
+    return `Moved ${card.code} to ${nameOf(to)}`;
+  }
+
+  // Shows the ticket as the server has it after another writer changed it, and says the move did not happen.
+  async function settleConflict(code) {
+    try {
+      const fresh = await getTicket(code);
+      const card = cardOf(code);
+      if (card) preview(code, Object.fromEntries(Object.keys(card).map((k) => [k, fresh[k]])));
+    } catch {
+      // The live update brings the ticket's new state.
+    }
+    say(`${code} changed elsewhere. Its row is up to date; move it again.`, 'warning');
+  }
+
+  async function moveToGroup(code, group, place = null) {
+    const card = cardOf(code);
+    if (!canWrite.value || !card) return;
+    if (group.state === 'closed') return say(`${group.name} is closed and cannot take tickets`, 'warning');
+    if (group.code === backlog.code && isResolved(card.column)) {
+      return say(`${code} is done and cannot go to the backlog`, 'warning');
+    }
+    const from = groupOf(code);
+    if (from.code === group.code && !place) return;
+    const wasIn = from.code === group.code;
+    const said = wasIn ? undefined : toastFor(card, from, group);
+    const told = `${code} moved to ${nameOf(group)}, which now has ${tallyAfter(group, code).replace(', ', ' and ')}`;
+    if (!wasIn) {
+      const result = await saveEdit(code, { sprint: group.code === backlog.code ? '' : group.code }, card.hash, said);
+      if (result.conflict) return settleConflict(code);
+      if (result.error) return say(result.error.message);
+    }
+    if (place)
+      await move(code, card.column, dropPosition(lane(card.column), code, place), false, wasIn ? undefined : '');
+    if (!wasIn) announce(told);
+    await focusRow(code);
+  }
+
+  async function reorder(code, neighbor, up) {
+    const card = cardOf(code);
+    if (!canWrite.value || !card) return;
+    const group = groupOf(code);
+    const others = inColumn(group, card.column).filter((t) => t.code !== code);
+    const place = others.findIndex((t) => t.code === neighbor) + (up ? 1 : 2);
+    const done = move(
+      code,
+      card.column,
+      dropPosition(lane(card.column), code, up ? { before: neighbor } : { after: neighbor }),
+    );
+    announce(
+      `${code} moved to position ${place} of ${others.length + 1} in ${columnTitle(card.column)} in ${nameOf(group)}`,
+    );
+    await done;
+    await focusRow(code);
+  }
+
+  async function toEdge(code, edge) {
+    const card = cardOf(code);
+    if (!canWrite.value || !card) return;
+    const shown = inColumn(groupOf(code), card.column).map((t) => t.code);
+    const target = edge === 'top' ? shown[0] : shown.at(-1);
+    if (shown.length < 2 || target === code) return;
+    await reorder(code, target, edge === 'top');
+  }
+
+  return { moveToGroup, reorder, toEdge };
+}

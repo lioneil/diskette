@@ -168,8 +168,9 @@ export function useTicketWrites(open = null) {
   }
 
   // Moves the card code to position in column's lane, or with a null position to the bottom of it. The card moves
-  // at once and goes back when the server refuses.
-  async function move(code, column, position, keepalive = false) {
+  // at once and goes back when the server refuses. said is the toast on success: the empty string makes none, and the
+  // default says where the card went.
+  async function move(code, column, position, keepalive = false, said = undefined) {
     const card = tickets.value.find((t) => t.code === code);
     if (!card) return null;
     const from = { column: card.column, position: tickets.value.filter((t) => t.column === card.column).indexOf(card) };
@@ -178,7 +179,8 @@ export function useTicketWrites(open = null) {
     try {
       const saved = await run(code, () => moveTicket(code, column, position, keepalive));
       settle(saved);
-      toast(column === from.column ? `Moved ${code} within ${column}` : `Moved ${code} to ${column}`);
+      if (said !== '')
+        toast(said ?? (column === from.column ? `Moved ${code} within ${column}` : `Moved ${code} to ${column}`));
       return saved;
     } catch (e) {
       tickets.value = placeCard(tickets.value, code, from.column, from.position);
