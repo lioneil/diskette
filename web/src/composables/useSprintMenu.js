@@ -52,10 +52,10 @@ export function useSprintMenu(sprint) {
 
   function pick(key) {
     const current = toValue(sprint);
-    // The menu closes and returns focus to its button right after this call, so the dialog opens a tick later to
+    // The menu closes and returns focus to its button right after this call, so a dialog opens a tick later to
     // remember that button as the control to return to.
     if (key === 'edit') nextTick(() => openDialog(current));
-    else if (key === 'start') start();
+    else if (key === 'start') nextTick(start);
     else if (key === 'filter') {
       if (!filtering.value) toggleFilter();
       router.push('/board');

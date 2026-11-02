@@ -78,6 +78,16 @@ describe('starting a sprint', () => {
     expect(busy.value).toBe(false);
   });
 
+  it('sends nothing when another sprint became active while it asked', async () => {
+    const { confirm, actions } = await load([next]);
+    const pressed = actions(next).start();
+    const { useSprints } = await import('@/composables/useSprints.js');
+    useSprints().sprints.value = [now, next];
+    confirm.confirm();
+    await pressed;
+    expect(api.startSprint).not.toHaveBeenCalled();
+  });
+
   it('is blocked by the active sprint, and a press does nothing', async () => {
     const { actions } = await load([now, next]);
     const { startReason, start } = actions(next);

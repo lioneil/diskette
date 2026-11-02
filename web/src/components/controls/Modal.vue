@@ -10,6 +10,8 @@ import { useFocusTrap } from '@/composables/useFocusTrap.js';
 const props = defineProps({
   title: { type: String, default: '' },
   label: { type: String, default: '' },
+  // The id of the element that describes the dialog, such as a confirm's message.
+  describedby: { type: String, default: '' },
   // Extra classes for the backdrop (dk-settings) and the dialog (flush, palette).
   backdropClass: { type: [String, Array], default: '' },
   dialogClass: { type: [String, Array], default: '' },
@@ -39,6 +41,7 @@ useFocusTrap(dialog, () => true);
       aria-modal="true"
       :aria-labelledby="props.title ? titleId : undefined"
       :aria-label="props.title ? undefined : props.label"
+      :aria-describedby="describedby || undefined"
     >
       <div class="dialog-head">
         <slot name="head">

@@ -1,4 +1,5 @@
 <script setup>
+import { useId } from 'vue';
 import FadeTransition from '@/components/animations/FadeTransition.vue';
 import Button from './Button.vue';
 import Modal from './Modal.vue';
@@ -7,6 +8,7 @@ import { useConfirm } from '@/composables/useConfirm.js';
 
 // The app's one confirm dialog, driven by useConfirm. The cancel button takes the focus unless a typed field is shown.
 const { request, typedText, isOpen, ready, confirm, cancel } = useConfirm();
+const messageId = useId();
 </script>
 
 <template>
@@ -17,14 +19,15 @@ const { request, typedText, isOpen, ready, confirm, cancel } = useConfirm();
         :title="request.art ? '' : request.title"
         :label="request.title"
         :closable="false"
-        :dialog-class="{ 'dk-confirm-art': request.art }"
+        :dialog-class="request.art ? ['dk-confirm-art'] : []"
+        :describedby="messageId"
         @close="cancel"
       >
         <template v-if="request.art" #head>
           <div class="dk-confirm-hero">
             <component :is="request.art" />
             <h2 class="dialog-title">{{ request.title }}</h2>
-            <p>{{ request.message }}</p>
+            <p :id="messageId">{{ request.message }}</p>
           </div>
         </template>
         <section v-if="request.subject" class="dk-confirm-subject" :aria-label="request.subject.name">
@@ -41,7 +44,7 @@ const { request, typedText, isOpen, ready, confirm, cancel } = useConfirm();
               </dd>
             </div>
           </dl>
-          <ul v-if="request.items.length" class="dk-confirm-items">
+          <ul v-if="request.items.length" class="dk-confirm-items" :aria-label="request.subject.listLabel">
             <li v-for="item in request.items" :key="item.code">
               <span class="dk-confirm-code">{{ item.code }}</span>
               <span class="dk-confirm-title">{{ item.title }}</span>
@@ -57,7 +60,7 @@ const { request, typedText, isOpen, ready, confirm, cancel } = useConfirm();
             <span class="dk-confirm-points">{{ item.points ? `${item.points} pts` : '' }}</span>
           </li>
         </ul>
-        <p v-if="!request.art" class="dk-confirm-text">{{ request.message }}</p>
+        <p v-if="!request.art" :id="messageId" class="dk-confirm-text">{{ request.message }}</p>
         <form v-if="request.typed" @submit.prevent="confirm">
           <TextField
             v-model="typedText"
@@ -130,7 +133,7 @@ const { request, typedText, isOpen, ready, confirm, cancel } = useConfirm();
   flex-direction: column;
   align-items: center;
   gap: 10px;
-  margin: 4px 0 8px;
+  margin: 4px 0 4px;
   text-align: center;
 }
 .dk-confirm-hero :deep(.dk-fi) {
@@ -157,7 +160,6 @@ const { request, typedText, isOpen, ready, confirm, cancel } = useConfirm();
   max-height: 240px;
 }
 .dk-confirm-subject {
-  margin-top: 10px;
   padding: 14px;
   border: 1px solid var(--border);
   border-radius: var(--radius-sm);

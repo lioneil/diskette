@@ -17,8 +17,8 @@ const pending = ref([]);
 
 /**
  * The Start and Complete buttons of a sprint's card. Start is blocked while another sprint is active, with its
- * reason. Both ask first and do nothing on Cancel. Start shows the sprint's dates, length and tickets, and fills the
- * dates the server will fill when they are unset. Complete lists the open tickets and where they go. After either
+ * reason. Both ask first and do nothing on Cancel. Start shows the sprint's dates, length and tickets, with the dates
+ * the server fills in when they are unset. Complete lists the open tickets and where they go. After either
  * change focus goes to the chevron of the sprint that started, or of the group that received the open tickets. While
  * either request waits for the server, the sprint is busy and a second press does nothing.
  * @param {import('vue').MaybeRefOrGetter<{ code: string }>} sprint - The sprint.
@@ -99,10 +99,11 @@ export function useSprintActions(sprint) {
         text: planned.goal || '',
         facts: startFacts(planned, scope),
         empty: 'No tickets yet. Tickets added after the start count as added scope.',
+        listLabel: 'Tickets it commits to',
       },
       action: 'Start sprint',
     });
-    if (!ok || busy.value) return;
+    if (!ok || busy.value || startReason.value) return;
     const saved = await whilePending(code, () => writes.start(code));
     if (saved) focusGroup(saved.code);
   }
