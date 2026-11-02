@@ -356,6 +356,119 @@ describe('a submenu', () => {
     app.unmount();
   });
 
+  describe('on hover', () => {
+    afterEach(() => vi.useRealTimers());
+
+    it('opens a submenu after a short delay without moving focus into it', async () => {
+      vi.useFakeTimers();
+      const { menu, rows, app } = await openMenu();
+      menu.hoverItem(1);
+      vi.advanceTimersByTime(99);
+      expect(menu.sub.value).toBe(-1);
+      vi.advanceTimersByTime(2);
+      await nextTick();
+      expect(menu.sub.value).toBe(1);
+      expect(document.activeElement).toBe(rows[1]);
+      menu.hide();
+      app.unmount();
+    });
+
+    it('moves focus to the hovered item, and Right then moves it into the submenu', async () => {
+      vi.useFakeTimers();
+      const { menu, rows, subRows, app } = await openMenu();
+      menu.hoverItem(0);
+      expect(document.activeElement).toBe(rows[0]);
+      menu.hoverItem(1);
+      vi.advanceTimersByTime(100);
+      await nextTick();
+      menu.keydown({ key: 'ArrowRight', preventDefault() {} });
+      await nextTick();
+      expect(document.activeElement).toBe(subRows[1]);
+      menu.hide();
+      app.unmount();
+    });
+
+    it('closes an open submenu after a delay when another item is hovered', async () => {
+      vi.useFakeTimers();
+      const { menu, app } = await openMenu();
+      await menu.openSub(1);
+      menu.hoverItem(3);
+      vi.advanceTimersByTime(199);
+      expect(menu.sub.value).toBe(1);
+      vi.advanceTimersByTime(2);
+      expect(menu.sub.value).toBe(-1);
+      menu.hide();
+      app.unmount();
+    });
+
+    it('keeps the submenu when its panel is reached before the close', async () => {
+      vi.useFakeTimers();
+      const { menu, app } = await openMenu();
+      await menu.openSub(1);
+      menu.hoverItem(3);
+      vi.advanceTimersByTime(100);
+      menu.hoverSub();
+      vi.advanceTimersByTime(500);
+      expect(menu.sub.value).toBe(1);
+      menu.hide();
+      app.unmount();
+    });
+
+    it('does not open a submenu whose item the pointer left before the delay', async () => {
+      vi.useFakeTimers();
+      const { menu, app } = await openMenu();
+      menu.hoverItem(1);
+      menu.hoverItem(3);
+      vi.advanceTimersByTime(500);
+      expect(menu.sub.value).toBe(-1);
+      menu.hide();
+      app.unmount();
+    });
+
+    it('still opens on a click, and a click after the hover opened it keeps it open', async () => {
+      vi.useFakeTimers();
+      const { menu, app } = await openMenu();
+      menu.hoverItem(1);
+      vi.advanceTimersByTime(100);
+      await nextTick();
+      menu.pick(1);
+      await nextTick();
+      expect(menu.sub.value).toBe(1);
+      menu.hide();
+      app.unmount();
+    });
+
+    it('does nothing on a phone', async () => {
+      vi.useFakeTimers();
+      const { menu, app } = await openMenu({ phone: true });
+      menu.hoverItem(1);
+      vi.advanceTimersByTime(500);
+      expect(menu.sub.value).toBe(-1);
+      menu.hide();
+      app.unmount();
+    });
+
+    it('clears a pending timer when the menu closes', async () => {
+      vi.useFakeTimers();
+      const { menu, app } = await openMenu();
+      menu.hoverItem(1);
+      menu.hide();
+      vi.advanceTimersByTime(500);
+      expect(menu.sub.value).toBe(-1);
+      expect(vi.getTimerCount()).toBe(0);
+      app.unmount();
+    });
+
+    it('clears a pending timer on unmount', async () => {
+      vi.useFakeTimers();
+      const { menu, app } = await openMenu();
+      menu.hoverItem(1);
+      app.unmount();
+      expect(vi.getTimerCount()).toBe(0);
+      menu.hide();
+    });
+  });
+
   it('keeps an item without a submenu working as before', async () => {
     const { menu, picked, app } = await openMenu();
     menu.pick(0);

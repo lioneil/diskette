@@ -20,7 +20,7 @@ import { useDropMenu } from '@/composables/useDropMenu.js';
 // keys to its keydown: step is emitted with the new key, and name is what a screen reader hears before the new label.
 // An item with submenu (items of the same shape, usually radio rows) shows a chevron and opens a second panel beside the
 // menu, named by submenuLabel. An item may also carry a badge, text after its label, and { separator: true } draws a
-// line the arrows skip. At phone width the menu rises as a bottom sheet over a scrim, and a submenu replaces its rows.
+// line the arrows skip. At desktop width a submenu also opens when the pointer rests on its item. At phone width the menu rises as a bottom sheet over a scrim, and a submenu replaces its rows.
 const props = defineProps({
   items: { type: Array, required: true },
   role: { type: String, default: 'menuitemcheckbox' },
@@ -32,14 +32,30 @@ const emit = defineEmits(['pick', 'step']);
 
 const panel = useTemplateRef('panel');
 const subPanel = useTemplateRef('subPanel');
-const { open, pos, show, hide, toggle, pick, pickSub, keydown, triggerKeydown, hasGlyph, isPhone, view, sub, subPos } =
-  useDropMenu(
-    props,
-    (key) => emit('pick', key),
-    panel,
-    (key) => emit('step', key),
-    subPanel,
-  );
+const {
+  open,
+  pos,
+  show,
+  hide,
+  toggle,
+  pick,
+  pickSub,
+  keydown,
+  triggerKeydown,
+  hasGlyph,
+  isPhone,
+  view,
+  sub,
+  subPos,
+  hoverItem,
+  hoverSub,
+} = useDropMenu(
+  props,
+  (key) => emit('pick', key),
+  panel,
+  (key) => emit('step', key),
+  subPanel,
+);
 defineExpose({ show, hide, open });
 </script>
 
@@ -81,6 +97,7 @@ defineExpose({ show, hide, open });
             :title="it.hint || undefined"
             tabindex="-1"
             @click="pick(i)"
+            @mouseenter="hoverItem(i)"
           >
             <span v-if="role === 'menuitem' || hasGlyph" class="check">
               <Avatar v-if="it.handle" :handle="it.handle" />
@@ -112,6 +129,7 @@ defineExpose({ show, hide, open });
         :data-side="subPos.side"
         :style="{ top: subPos.top + 'px', left: subPos.left + 'px' }"
         @keydown="keydown"
+        @mouseenter="hoverSub"
       >
         <template v-for="(child, j) in items[sub].submenu" :key="child.separator ? `separator-${j}` : child.key">
           <div v-if="child.separator" class="sep" role="separator"></div>
