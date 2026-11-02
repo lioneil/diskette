@@ -29,8 +29,16 @@ const rows = [
   <Teleport to="body">
     <FadeTransition>
       <Modal v-if="isOpen" :title="title" narrow @close="close">
-        <div class="dialog-body dk-form">
-          <TextField v-model="form.title" label="Title" :error="error" autocomplete="off" autofocus @commit="submit" />
+        <form class="dialog-body dk-form" @submit.prevent="submit">
+          <TextField
+            v-model="form.title"
+            label="Title"
+            required
+            :error="error"
+            autocomplete="off"
+            autofocus
+            @commit="submit"
+          />
           <div v-for="(row, i) in rows" :key="i" class="dk-form-row">
             <template v-for="s in row" :key="s.field">
               <TextField
@@ -81,7 +89,7 @@ const rows = [
               </div>
             </template>
           </div>
-        </div>
+        </form>
         <template #foot>
           <Button @click="close">Cancel</Button>
           <Button variant="primary" :disabled="busy" @click="submit">Create</Button>
