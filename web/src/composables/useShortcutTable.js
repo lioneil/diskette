@@ -3,7 +3,9 @@
 // keys the modal shows ('Mod' is Ctrl, or the Command key on a Mac; 'to' is a word between two keys), its label, and
 // write: true when it changes tickets, so a board without write access leaves it out. A row that a handler runs also
 // has key, the KeyboardEvent.key that runs it (lowercase in a chord with Mod), mod and shift for a chord, and the name
-// of its action. Rows without an action are run by the board's own listeners and are listed for the modal only.
+// of its action. Rows without an action are run by the board's own listeners and are listed for the modal only. A row
+// with a sequence (two keys, such as ['g', 'p']) is run by useShortcuts when the second key follows the first within a
+// short window.
 const GROUPS = [
   {
     scope: 'board',
@@ -22,6 +24,19 @@ const GROUPS = [
       { keys: ['['], label: 'Toggle the sidebar', key: '[', action: 'sidebar' },
       { keys: ['?'], label: 'Show this list', key: '?', action: 'shortcuts' },
     ],
+  },
+  {
+    scope: 'go',
+    title: 'Go to',
+    rows: [
+      { keys: ['G', 'then', 'P'], label: 'Open Planning', sequence: ['g', 'p'], action: 'planning' },
+      { keys: ['G', 'then', 'B'], label: 'Open the board', sequence: ['g', 'b'], action: 'board' },
+    ],
+  },
+  {
+    scope: 'planning',
+    title: 'On the Planning page',
+    rows: [{ keys: ['N'], label: 'Plan a sprint', key: 'n', action: 'planSprint', write: true }],
   },
   {
     scope: 'drawer',
@@ -69,12 +84,20 @@ function matches(row, e) {
  * @returns {{
  *   visibleGroups: (canWrite: boolean) => Array<{ scope: string, title: string, rows: object[] }>,
  *   findRow: (scope: string, e: KeyboardEvent) => object | undefined,
+ *   startsSequence: (e: KeyboardEvent) => boolean,
+ *   findSequence: (e: KeyboardEvent) => object | undefined,
  *   isTyping: (el: Element | null) => boolean,
- * }} The groups a viewer sees, the row a key event runs, and whether an element takes typed text.
+ * }} The groups a viewer sees (a group with no rows for them is left out), the row a key event runs, whether a key
+ *   event is the first key of a sequence, the sequence row a second key completes, and whether an element takes typed
+ *   text.
  */
 export function useShortcutTable() {
-  const visibleGroups = (canWrite) => GROUPS.map((g) => ({ ...g, rows: g.rows.filter((r) => canWrite || !r.write) }));
+  const visibleGroups = (canWrite) =>
+    GROUPS.map((g) => ({ ...g, rows: g.rows.filter((r) => canWrite || !r.write) })).filter((g) => g.rows.length);
   const findRow = (scope, e) => GROUPS.find((g) => g.scope === scope)?.rows.find((r) => matches(r, e));
+  const sequences = GROUPS.find((g) => g.scope === 'go').rows;
+  const startsSequence = (e) => sequences.some((r) => matches({ key: r.sequence[0] }, e));
+  const findSequence = (e) => sequences.find((r) => matches({ key: r.sequence[1] }, e));
   const isTyping = (el) => !!el && (/^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName) || el.isContentEditable);
-  return { visibleGroups, findRow, isTyping };
+  return { visibleGroups, findRow, startsSequence, findSequence, isTyping };
 }

@@ -1,6 +1,9 @@
 import { onBeforeUnmount, onMounted } from 'vue';
+import { useRouter } from 'vue-router';
 import { useBoard } from '@/composables/useBoard.js';
 import { useCommandPalette } from '@/composables/useCommandPalette.js';
+import { useCurrentView } from '@/composables/useCurrentView.js';
+import { useKeySequence } from '@/composables/useKeySequence.js';
 import { useMeta } from '@/composables/useMeta.js';
 import { useNewTicket } from '@/composables/useNewTicket.js';
 import { useOverlay } from '@/composables/useOverlay.js';
@@ -8,11 +11,14 @@ import { useSettingsModal } from '@/composables/useSettingsModal.js';
 import { useShortcutTable } from '@/composables/useShortcutTable.js';
 import { useShortcutsModal } from '@/composables/useShortcutsModal.js';
 import { useSidebar } from '@/composables/useSidebar.js';
+import { useSprintDialog } from '@/composables/useSprintDialog.js';
 
 // The app-wide keys, looked up in the shared shortcut table. Each opens or toggles a dialog or the sidebar through its
-// composable. The chords work everywhere; the plain keys stay quiet while a dialog or the palette is open or a field
-// takes the typing.
+// composable, or goes to a page. The chords work everywhere; the plain keys stay quiet while a dialog or the palette
+// is open or a field takes the typing. G then P and G then B go to the Planning page and the board from anywhere, and
+// N plans a sprint on the Planning page; those three also stay quiet while a menu is open.
 export function useShortcuts() {
+  const router = useRouter();
   const { toggle: palette } = useCommandPalette();
   const { toggle: settings } = useSettingsModal();
   const { open: shortcuts } = useShortcutsModal();
@@ -21,8 +27,11 @@ export function useShortcuts() {
   const overlay = () => isAnyOpen.value;
   const { columns, tickets } = useBoard();
   const { canWrite } = useMeta();
+  const { view } = useCurrentView();
   const { open: newTicket } = useNewTicket();
-  const { findRow, isTyping } = useShortcutTable();
+  const { open: planSprint } = useSprintDialog();
+  const { findRow, findSequence, startsSequence, isTyping } = useShortcutTable();
+  const sequence = useKeySequence();
 
   // The lane of the card holding focus, else the first shown lane; nothing when no lane is shown.
   function newTicketLane() {
@@ -31,7 +40,8 @@ export function useShortcuts() {
     return card?.column ?? columns.value.find((c) => !c.hidden)?.name;
   }
 
-  // What each action of the table does. newTicket returns false when no lane is shown, so the key is left alone.
+  // What each action of the table does. newTicket and planSprint return false when they cannot run, so the key is left
+  // alone.
   const actions = {
     search: () => palette(''),
     command: () => palette('>'),
@@ -43,11 +53,45 @@ export function useShortcuts() {
       if (!lane) return false;
       newTicket(lane);
     },
+    planning: () => router.push('/planning'),
+    board: () => router.push('/board'),
+    planSprint: () => {
+      if (view.value !== 'planning') return false;
+      planSprint();
+    },
   };
+
+  // A key that runs with no modifier held, nothing being typed, and no dialog, menu or the palette open.
+  const free = (e) =>
+    !(
+      overlay() ||
+      isTyping(e.target) ||
+      e.altKey ||
+      e.ctrlKey ||
+      e.metaKey ||
+      e.repeat ||
+      document.querySelector('.dk-menu, .dk-pop, .dk-linkpop')
+    );
 
   function onKey(e) {
     if (e.key === 'Escape') {
       if (!overlay() && escape()) e.preventDefault();
+      return;
+    }
+    if (sequence.take() && free(e)) {
+      const go = findSequence(e);
+      if (go && actions[go.action]() !== false) {
+        e.preventDefault();
+        return;
+      }
+    }
+    if (startsSequence(e) && free(e)) {
+      sequence.start();
+      return;
+    }
+    const plan = findRow('planning', e);
+    if (plan && !(plan.write && !canWrite.value) && free(e)) {
+      if (actions[plan.action]() !== false) e.preventDefault();
       return;
     }
     const row = findRow('board', e);

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { useShortcutTable } from '@/composables/useShortcutTable.js';
 
-const { visibleGroups, findRow, isTyping } = useShortcutTable();
+const { visibleGroups, findRow, findSequence, startsSequence, isTyping } = useShortcutTable();
 
 // A key event as a document listener receives it.
 const key = (name, mods = {}) => ({
@@ -82,13 +82,50 @@ describe('the shortcut table', () => {
     expect(findRow('drawer', key('p', { ctrlKey: true }))).toBeUndefined();
   });
 
+  it('lists the groups in the order the modal shows them', () => {
+    expect(visibleGroups(true).map((g) => g.title)).toEqual([
+      'On the board',
+      'Go to',
+      'On the Planning page',
+      'In the ticket drawer',
+    ]);
+  });
+
   it('lists the drawer group, and leaves its write rows out for a viewer without write access', () => {
-    expect(visibleGroups(true).map((g) => g.title)).toEqual(['On the board', 'In the ticket drawer']);
-    expect(visibleGroups(true)[1].rows).toHaveLength(13);
-    const labels = visibleGroups(false)[1].rows.map((r) => r.label);
+    expect(visibleGroups(true)[3].rows).toHaveLength(13);
+    const labels = visibleGroups(false)[2].rows.map((r) => r.label);
     expect(labels).not.toContain('Edit the description');
     expect(labels).not.toContain('Move to another column');
     expect(labels).toContain('Read the spec');
     expect(labels).toHaveLength(8);
+  });
+});
+
+describe('the Go to and Planning page groups', () => {
+  it('starts a sequence only with a plain g', () => {
+    expect(startsSequence(key('g'))).toBe(true);
+    expect(startsSequence(key('G', { shiftKey: true }))).toBe(false);
+    expect(startsSequence(key('g', { ctrlKey: true }))).toBe(false);
+    expect(startsSequence(key('p'))).toBe(false);
+  });
+
+  it('finds the row a second key completes, and none for the old S and L', () => {
+    expect(findSequence(key('p'))?.action).toBe('planning');
+    expect(findSequence(key('b'))?.action).toBe('board');
+    expect(findSequence(key('s'))).toBeUndefined();
+    expect(findSequence(key('l'))).toBeUndefined();
+  });
+
+  it('lists the sequences with their keys, and N for a viewer who can write', () => {
+    expect(visibleGroups(true)[1].rows.map((r) => r.keys)).toEqual([
+      ['G', 'then', 'P'],
+      ['G', 'then', 'B'],
+    ]);
+    expect(findRow('planning', key('n'))?.action).toBe('planSprint');
+    expect(visibleGroups(true)[2].rows.map((r) => r.keys)).toEqual([['N']]);
+  });
+
+  it('leaves the Planning page group out for a viewer without write access', () => {
+    expect(visibleGroups(false).map((g) => g.title)).toEqual(['On the board', 'Go to', 'In the ticket drawer']);
   });
 });
