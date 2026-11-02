@@ -6,7 +6,7 @@ reporter: lioneil
 labels: [web]
 points: 3
 created: 2026-11-02T21:44:43+08:00
-updated: 2026-11-03T00:05:01+08:00
+updated: 2026-11-03T01:19:25+08:00
 links: {relates: [DEV-0025, DEV-0052, DEV-0083]}
 sprint: SPRINT-0002
 ---

@@ -133,7 +133,7 @@ return shownIndex > 0 ? at + 1 : at;
 
 - [x] **Unit** · `web/tests/ticketText.test.js`, `web/tests/usePlanningFilter.test.js`, `web/tests/PageHeader.test.js`, and the new cases in `web/tests/usePlanningRows.test.js`, `web/tests/useBacklogMoves.test.js`, `web/tests/usePlanningSortable.test.js`, `web/tests/useShortcutTable.test.js`.
 - [x] **Feature** · the headless browser run of the Manual against the rebuilt binary, at 1440 and 390px.
-- [ ] **Verification** · Spec VP-1, VP-2, VP-3, VP-4, VP-5: tick only after each Verified when holds (use the `verification` skill).
+- [x] **Verification** · Spec VP-1, VP-2, VP-3, VP-4, VP-5: tick only after each Verified when holds (use the `verification` skill).
 
 ##### Manual *(covers VP-1, VP-2, VP-3, VP-4, VP-5)*
 
@@ -142,23 +142,25 @@ return shownIndex > 0 ? at + 1 : at;
 3. Expect the header bar across the main area with "Planning", the field and Plan a sprint; the title's left edge equals the Cart fixes card's left edge, Plan a sprint's right edge equals its right edge; the field and the button are both 32px tall.
 4. Scroll the page down: the bar stays at the top of the main area.
 5. Press `/`: the field has focus. Type `CART`.
-6. Expect Cart fixes to list PLN-0007 and PLN-0006 under "5 tickets, 14 points · 2 of 5 match"; Release prep and the Backlog show "No tickets match"; Backlog reads "4 tickets, 12 points · 0 of 4 match". After half a second the live region reads "2 tickets match".
+6. Expect Cart fixes to list PLN-0007 and PLN-0006 under "5 tickets, 13 points · 2 of 5 match"; the Backlog shows "No tickets match" under "4 tickets, 11 points · 0 of 4 match"; Release prep has no tickets, so it shows no match count and keeps "No tickets. Drag tickets here.". After half a second the live region reads "2 tickets match".
 7. Press Tab: focus goes to the field's clear button; Tab again: Plan a sprint. Tab on past the Cart fixes heading's controls: PLN-0007's row takes focus. Press Down: PLN-0006.
-8. Press Alt+Up on PLN-0006: it shows above PLN-0007. Run `/tmp/diskette list sprint=SPRINT-0003`: PLN-0002, PLN-0006, PLN-0007, PLN-0005, PLN-0003.
+8. Press Alt+Up on PLN-0006: it shows above PLN-0007 and the live region reads "PLN-0006 moved to position 1 of 2 shown in SPRINT-0003". Run `/tmp/diskette list sprint=SPRINT-0003`: PLN-0002, PLN-0006, PLN-0007, PLN-0005, PLN-0003.
 9. Drag PLN-0006 below PLN-0007. The list order becomes PLN-0002, PLN-0007, PLN-0006, PLN-0005, PLN-0003.
 10. Run `/tmp/diskette edit PLN-0008 --title "Wishlist cart page"`: within a few seconds PLN-0008 shows in the Backlog. Run `/tmp/diskette edit PLN-0008 --title "Wishlist page"`: it leaves.
-11. Drag PLN-0007 into the Backlog, which shows no row: it shows there alone; clear the filter and it is listed by its column with the other Backlog rows. Move it back with its row menu's Move to sprint, Cart fixes.
+11. Drag PLN-0007 into the Backlog, which shows no row: it shows there alone; clear the filter and it is listed by its column with the other Backlog rows. Move it back with its row menu's Move to sprint, SPRINT-0003 (the submenu lists sprints by code).
 12. Press Escape in the field: it empties and every row returns. Press Escape again: focus leaves the field.
 13. Type `cart`, go to the board with `G` then `B` after leaving the field, and come back with `G` then `P`: the field still reads `cart`, and the board's own filter is empty. Reload: the field is empty.
 14. At 390px: the title and Plan a sprint share the first line, the field is on the second at 36px, no sideways scroll; "2 of 5 match" sits on its own line under the tally.
-15. While the page loads (throttle the network or reload with the server stopped and restarted), the field is disabled. Stop the server and reload: the error state shows no field.
+15. While the page loads (delay the `/api/v1/sprints` response by a few seconds), the field is disabled. With `/api/v1/sprints` aborted, the page shows "Cannot load the sprints." and no field; with it answering `[]`, "No sprints yet." and no field.
 16. As a reader (intercept `/api/v1/meta` to answer `can_write: false`): the field works and Plan a sprint is absent.
 17. Open http://127.0.0.1:7759/ : the board's header looks as before the change at 1440, 940 and 390px.
 18. Cleanup: stop the server with Ctrl+C (or by its PID from `ss -ltnp | grep 7759`) and `rm -rf /tmp/planning-filter`.
 
 ## User Testing Guide
 
-*Rehearsal pending: a subagent drives this guide before the ticket moves to review.*
+*Rehearsed 2026-11-03: driven end to end, 2 steps corrected.*
+
+*Needs you: nothing.*
 
 ### Setup
 
@@ -169,8 +171,8 @@ return shownIndex > 0 ? at + 1 : at;
 ### Walkthrough *(covers VP-1, VP-2, VP-3, VP-4, VP-5)*
 
 1. Look at the header: a bar across the page with "Planning" lined up with the cards, the filter field and Plan a sprint at the same height. Scroll down: the bar stays at the top.
-2. Press `/` and type `cart`. Cart fixes shows PLN-0007 "Cart icon badge" and PLN-0006 "Empty cart message" with "2 of 5 match" after its tally; Release prep and the Backlog say "No tickets match".
-3. Focus PLN-0006 and press Alt+Up: it moves above PLN-0007. Clear the field with its X: Cart fixes reads PLN-0002, PLN-0006, PLN-0007, PLN-0005, PLN-0003, so PLN-0002 kept its place at the top.
+2. Press `/` and type `cart`. Cart fixes shows PLN-0007 "Cart icon badge" and PLN-0006 "Empty cart message" with "2 of 5 match" after its tally; the Backlog says "No tickets match", and Release prep, which has no tickets, shows no count and keeps "No tickets. Drag tickets here.".
+3. Press Tab from the field until PLN-0007 has focus (the clear button, Plan a sprint, the three controls on the Cart fixes heading, then the row), press Down to reach PLN-0006, then press Alt+Up: it moves above PLN-0007. Clear the field with its X: Cart fixes reads PLN-0002, PLN-0006, PLN-0007, PLN-0005, PLN-0003, so PLN-0002 kept its place at the top.
 4. Type `cart` again and drag PLN-0006 back below PLN-0007.
 5. In a second terminal in `/tmp/planning-filter-try`, run `/tmp/diskette edit PLN-0008 --title "Wishlist cart page"`: PLN-0008 appears in the Backlog. Run `/tmp/diskette edit PLN-0008 --title "Wishlist page"`: it goes.
 6. Press Escape: the field empties and every row returns. Press Escape again: focus leaves the field.
