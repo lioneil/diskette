@@ -27,7 +27,7 @@ export function useSprintMenu(sprint) {
   const { copy } = useCopy();
   const { open: openDialog } = useSprintDialog();
   const { filtering, toggleFilter } = useSprintFilter(sprint);
-  const { startReason, start } = useSprintActions(sprint);
+  const { startReason, busy, start } = useSprintActions(sprint);
 
   const items = computed(() => {
     const list = [];
@@ -38,7 +38,7 @@ export function useSprintMenu(sprint) {
           key: 'start',
           label: 'Start',
           icon: IconZap,
-          disabled: !!startReason.value,
+          disabled: !!startReason.value || busy.value,
           hint: startReason.value,
         });
       }

@@ -35,7 +35,7 @@ const id = useId();
 const { canWrite } = useMeta();
 const { isCollapsed, toggle } = usePlanningCollapse();
 const { rows, summary, dates, days, stateText } = useSprintGroup(() => props.sprint);
-const { startReason, start, complete } = useSprintActions(() => props.sprint);
+const { startReason, busy, start, complete } = useSprintActions(() => props.sprint);
 const { items, pick } = useSprintMenu(() => props.sprint);
 const menu = useTemplateRef('menu');
 const more = useTemplateRef('more');
@@ -74,7 +74,8 @@ const collapsed = computed(() => isCollapsed(props.sprint));
         <template v-if="canWrite && sprint.state === 'planned'">
           <Button
             variant="outline"
-            :aria-disabled="startReason ? 'true' : undefined"
+            :aria-disabled="startReason || busy ? 'true' : undefined"
+            :aria-busy="busy || undefined"
             :aria-describedby="startReason ? `${id}-why` : undefined"
             :title="startReason || undefined"
             @click="start"
@@ -83,7 +84,13 @@ const collapsed = computed(() => isCollapsed(props.sprint));
           </Button>
           <span v-if="startReason" :id="`${id}-why`" class="sr-only">{{ startReason }}</span>
         </template>
-        <Button v-if="canWrite && sprint.state === 'active'" variant="primary" @click="complete">
+        <Button
+          v-if="canWrite && sprint.state === 'active'"
+          variant="primary"
+          :aria-disabled="busy ? 'true' : undefined"
+          :aria-busy="busy || undefined"
+          @click="complete"
+        >
           <IconCheck class="s14" /> Complete
         </Button>
         <DropMenu ref="menu" :items="items" role="menuitem" :keep-open="false" @pick="pick">

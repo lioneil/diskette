@@ -48,6 +48,30 @@ async function load(sprints, board = tickets) {
 describe('starting a sprint', () => {
   beforeEach(() => Object.values(api).forEach((fn) => fn.mockReset()));
 
+  it('sends one start for a double press, and is busy until the server answers', async () => {
+    const { actions } = await load([next]);
+    let answer;
+    api.startSprint.mockReturnValue(new Promise((resolve) => (answer = resolve)));
+    const first = actions(next);
+    const second = actions(next);
+    const pressed = first.start();
+    expect(first.busy.value).toBe(true);
+    expect(second.busy.value).toBe(true);
+    await second.start();
+    expect(api.startSprint).toHaveBeenCalledTimes(1);
+    answer({ ...next, state: 'active' });
+    await pressed;
+    expect(first.busy.value).toBe(false);
+  });
+
+  it('is no longer busy when the start fails', async () => {
+    const { actions } = await load([next]);
+    api.startSprint.mockRejectedValue(new Error('refused'));
+    const { busy, start } = actions(next);
+    await start();
+    expect(busy.value).toBe(false);
+  });
+
   it('is blocked by the active sprint, and a press does nothing', async () => {
     const { actions } = await load([now, next]);
     const { startReason, start } = actions(next);
