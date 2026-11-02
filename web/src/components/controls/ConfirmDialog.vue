@@ -13,17 +13,26 @@ const { request, typedText, isOpen, ready, confirm, cancel } = useConfirm();
   <Teleport to="body">
     <FadeTransition>
       <Modal v-if="isOpen" :title="request.title" :closable="false" @close="cancel">
+        <ul v-if="request.items.length" class="dk-confirm-items">
+          <li v-for="item in request.items" :key="item.code">
+            <span class="dk-confirm-code">{{ item.code }}</span>
+            <span class="dk-confirm-title">{{ item.title }}</span>
+            <span class="dk-confirm-points">{{ item.points ? `${item.points} pts` : '' }}</span>
+          </li>
+        </ul>
         <p class="dk-confirm-text">{{ request.message }}</p>
-        <TextField
-          v-if="request.typed"
-          v-model="typedText"
-          autofocus
-          :label="`Type ${request.typed} to confirm`"
-          autocomplete="off"
-          autocapitalize="off"
-          spellcheck="false"
-          @commit="confirm"
-        />
+        <form v-if="request.typed" @submit.prevent="confirm">
+          <TextField
+            v-model="typedText"
+            autofocus
+            required
+            :label="`Type ${request.typed} to confirm`"
+            autocomplete="off"
+            autocapitalize="off"
+            spellcheck="false"
+            @commit="confirm"
+          />
+        </form>
         <template #foot>
           <Button v-autofocus="!request.typed" @click="cancel">{{ request.cancel }}</Button>
           <Button variant="primary" :disabled="!ready" @click="confirm">{{ request.action }}</Button>
@@ -38,5 +47,39 @@ const { request, typedText, isOpen, ready, confirm, cancel } = useConfirm();
   margin: 0 0 14px;
   font-size: var(--fs-ui);
   color: var(--text-dim);
+}
+.dk-confirm-items {
+  list-style: none;
+  margin: 0;
+  padding: 4px;
+  max-height: 320px;
+  overflow-y: auto;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+}
+.dk-confirm-items li {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: 10px;
+  align-items: baseline;
+  padding: 6px 8px;
+  font-size: var(--fs-md);
+  color: var(--text);
+}
+.dk-confirm-code,
+.dk-confirm-points {
+  font-size: var(--fs-xs);
+  color: var(--text-dim);
+  font-variant-numeric: tabular-nums;
+}
+.dk-confirm-points {
+  font-weight: 600;
+}
+.dk-confirm-title {
+  overflow-wrap: anywhere;
+}
+.dk-confirm-items + .dk-confirm-text {
+  margin: 14px 0 0;
 }
 </style>
