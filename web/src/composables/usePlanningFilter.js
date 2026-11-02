@@ -17,9 +17,9 @@ const isFiltering = computed(() => query.value !== '');
  *   matchText: (group: { code: string }) => string,
  *   placeAmongShown: (code: string, group: { code: string }, shownIndex: number) => number | null,
  *   onFieldKeydown: (e: KeyboardEvent) => void,
- * }} The filter text, whether it is set, a group's rows that match, the words for how many do (empty for a group with no tickets), and the place in the
- *   whole group of a ticket put at an index among the shown rows, or null when the group shows no other row, and the
- *   keydown handler of the filter field.
+ * }} The filter text, whether it is set, a group's rows that match, the words for how many do (empty for a group with
+ *   no tickets), and the place in the whole group of a ticket put at an index among the shown rows, or null when the
+ *   group shows no other row, and the keydown handler of the filter field.
  */
 export function usePlanningFilter() {
   const { rowsFor } = usePlanningGroups();
