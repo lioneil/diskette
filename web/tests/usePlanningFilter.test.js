@@ -16,6 +16,15 @@ const closedSprint = { code: 'SPRINT-0001', state: 'closed' };
 const sprint = { code: 'SPRINT-0003' };
 const backlog = { code: 'backlog' };
 
+// Mounts a page that runs the filter announcement, as the Planning page does.
+async function mountAnnouncement() {
+  const { usePlanningFilterAnnouncement } = await import('@/composables/usePlanningFilterAnnouncement.js');
+  const app = createApp({ setup: () => void usePlanningFilterAnnouncement(), render: () => null });
+  app.mount(document.createElement('div'));
+  apps.push(app);
+  return app;
+}
+
 // A fresh copy of the modules each time, since the filter text is created when they load.
 async function load() {
   vi.resetModules();
@@ -40,10 +49,7 @@ async function load() {
   const { usePlanningFilter } = await import('@/composables/usePlanningFilter.js');
   const { useAnnounce } = await import('@/composables/useAnnounce.js');
   const { usePlanningCollapse } = await import('@/composables/usePlanningCollapse.js');
-  const { usePlanningFilterAnnouncement } = await import('@/composables/usePlanningFilterAnnouncement.js');
-  const app = createApp({ render: () => null, setup: () => void usePlanningFilterAnnouncement() });
-  app.mount(document.createElement('div'));
-  apps.push(app);
+  const app = await mountAnnouncement();
   return { filter: usePlanningFilter(), announce: useAnnounce(), collapse: usePlanningCollapse(), app };
 }
 
@@ -165,10 +171,7 @@ describe('the announcement across pages', () => {
     vi.useFakeTimers();
     const { filter, announce, app } = await load();
     app.unmount();
-    const { usePlanningFilterAnnouncement } = await import('@/composables/usePlanningFilterAnnouncement.js');
-    const second = createApp({ render: () => null, setup: () => void usePlanningFilterAnnouncement() });
-    second.mount(document.createElement('div'));
-    apps.push(second);
+    await mountAnnouncement();
     filter.text.value = 'cart';
     await nextTick();
     await vi.advanceTimersByTimeAsync(500);
