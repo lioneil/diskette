@@ -11,6 +11,8 @@ import {
 } from '@/api/tickets.js';
 import { useBoard } from '@/composables/useBoard.js';
 import { useDropPosition } from '@/composables/useDropPosition.js';
+import { usePlanningGroups } from '@/composables/usePlanningGroups.js';
+import { usePlanningRanks } from '@/composables/usePlanningRanks.js';
 import { useToast } from '@/composables/useToast.js';
 
 // Every change the board makes to a ticket. A field change shows on the card, and on the open ticket when there is
@@ -32,6 +34,7 @@ const CARD_KEYS = [
   'parent',
   'sprint',
   'order',
+  'rank',
   'created',
   'updated',
   'resolved',
@@ -42,8 +45,10 @@ const CARD_KEYS = [
 // The kind the other ticket's file holds for a link the drawer shows as an inverse.
 const HELD = { 'blocked-by': 'blocks', 'duplicated-by': 'duplicates' };
 
-const { tickets } = useBoard();
+const { tickets, columns } = useBoard();
 const { placeCard } = useDropPosition();
+const { rowsFor } = usePlanningGroups();
+const { planningRanks } = usePlanningRanks();
 const { toast } = useToast();
 
 // The hashes this board's own writes produced, so their echo on the event stream is not taken for a change on disk,
@@ -67,7 +72,20 @@ async function run(code, request) {
 }
 
 const pick = (from, keys) => Object.fromEntries(keys.map((k) => [k, from[k]]));
-const withoutBody = (fields) => Object.fromEntries(Object.entries(fields).filter(([k]) => k !== 'body'));
+const without = (fields, ...keys) => Object.fromEntries(Object.entries(fields).filter(([k]) => !keys.includes(k)));
+
+// The ranks an edit of the ticket code is about to write, by code, with undefined for a rank the edit clears. A
+// position places the ticket among the rows of its sprint, or of the Backlog when it has no sprint and is not in a
+// resolved column; a ticket outside a group's members keeps no rank. A sprint change with no position clears the rank.
+function plannedRanks(code, fields) {
+  const card = tickets.value.find((t) => t.code === code);
+  if (!card) return {};
+  const target = 'sprint' in fields ? fields.sprint : (card.sprint ?? '');
+  if (typeof fields.position !== 'number') return target === (card.sprint ?? '') ? {} : { [code]: undefined };
+  const resolved = columns.value.some((c) => c.name === card.column && c.resolved);
+  if (target === '' && resolved) return { [code]: undefined };
+  return planningRanks(rowsFor({ code: target || 'backlog' }), code, fields.position);
+}
 
 // Copies fields onto the card code and returns what they were, or null when the board has no such card.
 function patchCard(code, fields) {
@@ -148,12 +166,16 @@ export function useTicketWrites(open = null) {
     }
   }
 
-  // Saves an edit of the title or the body that started from hash. A 409 is handed back for the user to choose what
-  // happens next, so it is neither retried nor shown as a toast. A toast action, { label, run }, goes on the success
-  // toast. Returns { saved }, { conflict } or { error }.
+  // Saves an edit that started from hash: the title, the body, or a sprint and a position. The ranks the server will
+  // write show on the cards at once and go back with the rest when the edit is not saved. A 409 is handed back for the
+  // user to choose what happens next, so it is neither retried nor shown as a toast. A toast action, { label, run },
+  // goes on the success toast. Returns { saved }, { conflict } or { error }.
   async function saveEdit(code, fields, hash, said, action) {
-    const card = patchCard(code, withoutBody(fields));
-    const shown = patchOpen(code, fields);
+    const ranks = plannedRanks(code, fields);
+    const { [code]: mine, ...neighbors } = ranks;
+    const card = patchCard(code, { ...without(fields, 'body', 'position'), ...(code in ranks && { rank: mine }) });
+    const shown = patchOpen(code, without(fields, 'position'));
+    const others = Object.entries(neighbors).map(([c, rank]) => [c, patchCard(c, { rank })]);
     try {
       const saved = await run(code, () => editTicket(code, fields, hash));
       settle(saved);
@@ -162,6 +184,7 @@ export function useTicketWrites(open = null) {
     } catch (e) {
       if (card) patchCard(code, card);
       if (shown) patchOpen(code, shown);
+      for (const [c, before] of others) if (before) patchCard(c, before);
       if (e.status === 409) return { conflict: e };
       fail(e);
       return { error: e };

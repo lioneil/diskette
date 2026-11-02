@@ -129,34 +129,26 @@ describe('where the drop line may go', () => {
   const over = (options, to, dragged, related, willInsertAfter = false) =>
     options.onMove({ to, dragged, related, willInsertAfter });
 
-  it('lets the line go to a row inside the run of the dragged column and reports the target group', () => {
+  it('lets the line go to any row of the target list and reports the target group', () => {
     const to = target();
     const from = listOf('SPRINT-0002', ['DEV-0002']);
     const { options } = mount(from);
     usePlanningDrag().begin('DEV-0002', 'SPRINT-0002');
     expect(over(options, to, from.children[0], to.children[0])).toBe(true);
+    expect(over(options, to, from.children[0], to.children[1])).toBe(true);
     expect(usePlanningDrag().drag.value.to).toBe('SPRINT-0003');
   });
 
-  it('refuses a row outside the run', () => {
-    const to = target();
-    const from = listOf('SPRINT-0002', ['DEV-0002']);
-    const { options } = mount(from);
-    expect(over(options, to, from.children[0], to.children[1])).toBe(false);
-  });
-
-  it('keeps the target group of the line when a row outside the run is refused', () => {
-    const to = target();
+  it('reports the target group for every move', () => {
     const other = listOf('SPRINT-0004', ['DEV-0001', 'DEV-0003']);
     const from = listOf('SPRINT-0002', ['DEV-0002']);
     const { options } = mount(from);
     usePlanningDrag().begin('DEV-0002', 'SPRINT-0002');
-    expect(over(options, to, from.children[0], to.children[0])).toBe(true);
-    expect(over(options, other, from.children[0], other.children[1])).toBe(false);
-    expect(usePlanningDrag().drag.value.to).toBe('SPRINT-0003');
+    expect(over(options, other, from.children[0], other.children[1])).toBe(true);
+    expect(usePlanningDrag().drag.value.to).toBe('SPRINT-0004');
   });
 
-  it('leaves the lifted clone in the source list out of the rows, so the line can return to the column place', () => {
+  it('leaves the lifted clone in the source list out of the rows', () => {
     const from = listOf('SPRINT-0002', ['DEV-0003']);
     const clone = document.createElement('li');
     clone.dataset.code = 'DEV-0003';
@@ -167,36 +159,11 @@ describe('where the drop line may go', () => {
     expect(over(options, from, from.children[0], from.children[0], true)).toBe(true);
   });
 
-  it('puts the line before the first row of a later column when the target has none of its own', () => {
-    const to = target();
-    const from = listOf('SPRINT-0002', ['DEV-0001']);
-    const { options } = mount(from);
-    useBoard().tickets.value = useBoard().tickets.value.map((t) =>
-      t.code === 'DEV-0005' ? { ...t, column: 'in-progress' } : t,
-    );
-    expect(over(options, to, from.children[0], to.children[0], true)).toBe(-1);
-    expect(over(options, to, from.children[0], to.children[1])).toBe(false);
-  });
-
-  it('puts the line after the last row when every row is of an earlier column', () => {
-    const to = listOf('SPRINT-0003', ['DEV-0005']);
-    const from = listOf('SPRINT-0002', ['DEV-0003']);
-    const { options } = mount(from);
-    expect(over(options, to, from.children[0], to.children[0])).toBe(1);
-  });
-
   it('accepts an empty list', () => {
     const to = listOf('SPRINT-0004', []);
     const from = listOf('SPRINT-0002', ['DEV-0001']);
     const { options } = mount(from);
     expect(over(options, to, from.children[0], to)).toBe(true);
-  });
-
-  it('takes a done ticket into the Backlog like any other', () => {
-    const to = listOf('backlog', ['DEV-0007']);
-    const from = listOf('SPRINT-0002', ['DEV-0004']);
-    const { options } = mount(from);
-    expect(over(options, to, from.children[0], to.children[0])).toBe(1);
   });
 });
 
@@ -256,8 +223,8 @@ describe('the faded copy of the dragged row', () => {
     options.onEnd({ item, from, to, oldIndex: 1, newIndex: 1 });
     await settle();
     expect(codes(from)).toEqual(['DEV-0001', 'DEV-0002', 'DEV-0003']);
-    const [code, group, place] = moves.moveToGroup.mock.calls[0];
-    expect([code, group.code, place]).toEqual(['DEV-0002', 'SPRINT-0003', { after: 'DEV-0005', before: null }]);
+    const [code, group, position] = moves.moveToGroup.mock.calls[0];
+    expect([code, group.code, position]).toEqual(['DEV-0002', 'SPRINT-0003', 1]);
   });
 
   it('does not count in the index of a drop in its own list', async () => {
@@ -291,7 +258,7 @@ describe('the end of a drag', () => {
     return { item, from, to, oldIndex, newIndex: [...to.children].indexOf(item) };
   }
 
-  it('moves to another group with the same-column neighbors and puts the row back', async () => {
+  it('moves to another group with the position and puts the row back', async () => {
     const from = listOf('SPRINT-0002', ['DEV-0001', 'DEV-0002', 'DEV-0003']);
     const to = listOf('SPRINT-0003', ['DEV-0005', 'DEV-0006']);
     const { options } = mount(from);
@@ -300,24 +267,24 @@ describe('the end of a drag', () => {
     options.onEnd(e);
     await settle();
     expect(moves.moveToGroup).toHaveBeenCalledTimes(1);
-    const [code, group, place] = moves.moveToGroup.mock.calls[0];
-    expect([code, group.code, place]).toEqual(['DEV-0002', 'SPRINT-0003', { after: 'DEV-0005', before: null }]);
+    const [code, group, position] = moves.moveToGroup.mock.calls[0];
+    expect([code, group.code, position]).toEqual(['DEV-0002', 'SPRINT-0003', 1]);
     expect([...from.children].map((el) => el.dataset.code)).toEqual(['DEV-0001', 'DEV-0002', 'DEV-0003']);
     expect(to.children.length).toBe(2);
     expect(usePlanningDrag().drag.value).toBe(null);
   });
 
-  it('sends no place for a column with no neighbor, and takes a done ticket into the Backlog', async () => {
+  it('takes a done ticket into the Backlog with its position', async () => {
     const from = listOf('SPRINT-0002', ['DEV-0001', 'DEV-0004']);
     const to = listOf('backlog', ['DEV-0007']);
     const { options } = mount(from);
     options.onEnd(dropped(from, to, 'DEV-0004', 1));
     await settle();
-    const [code, group, place] = moves.moveToGroup.mock.calls[0];
-    expect([code, group.code, place]).toEqual(['DEV-0004', 'backlog', null]);
+    const [code, group, position] = moves.moveToGroup.mock.calls[0];
+    expect([code, group.code, position]).toEqual(['DEV-0004', 'backlog', 1]);
   });
 
-  it('sends the sprint write alone into an empty group', async () => {
+  it('sends no position into an empty group', async () => {
     const from = listOf('SPRINT-0002', ['DEV-0001']);
     const to = listOf('SPRINT-0004', []);
     const { options } = mount(from);
@@ -326,24 +293,25 @@ describe('the end of a drag', () => {
     expect(moves.moveToGroup.mock.calls[0][2]).toBe(null);
   });
 
-  it('reorders inside the group when the place changed', async () => {
-    const from = listOf('SPRINT-0002', ['DEV-0001', 'DEV-0002', 'DEV-0003']);
+  it("sends the position among the list's rows for a drop in the source list, leaving the faded copy out of the count", async () => {
+    const from = listOf('SPRINT-0002', ['DEV-0001', 'DEV-0002', 'DEV-0003', 'DEV-0004']);
     const { options } = mount(from);
-    options.onEnd(dropped(from, from, 'DEV-0001', 2));
+    options.onStart({ item: from.children[2], from, oldIndex: 2 });
+    options.onEnd(dropped(from, from, 'DEV-0003', 0));
     await settle();
-    expect(moves.reorder).toHaveBeenCalledWith('DEV-0001', 'DEV-0002', false);
+    expect(moves.reorder).toHaveBeenCalledWith('DEV-0003', 0);
     expect(moves.moveToGroup).not.toHaveBeenCalled();
   });
 
-  it('reorders above a neighbor when the row went to the top of its column', async () => {
-    const from = listOf('SPRINT-0002', ['DEV-0001', 'DEV-0002', 'DEV-0003']);
+  it('sends the position for a drop across columns in the source list', async () => {
+    const from = listOf('SPRINT-0002', ['DEV-0001', 'DEV-0002', 'DEV-0003', 'DEV-0004']);
     const { options } = mount(from);
-    options.onEnd(dropped(from, from, 'DEV-0002', 0));
+    options.onEnd(dropped(from, from, 'DEV-0001', 3));
     await settle();
-    expect(moves.reorder).toHaveBeenCalledWith('DEV-0002', 'DEV-0001', true);
+    expect(moves.reorder).toHaveBeenCalledWith('DEV-0001', 2);
   });
 
-  it('does nothing when the place did not change, and still releases the live updates', async () => {
+  it('sends nothing for the same place and still releases the live updates', async () => {
     const from = listOf('SPRINT-0002', ['DEV-0001', 'DEV-0002']);
     const { options } = mount(from);
     options.onEnd({ item: from.children[0], from, to: from, oldIndex: 0, newIndex: 0 });

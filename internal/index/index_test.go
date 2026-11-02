@@ -432,3 +432,110 @@ func TestResetEmptiesTheIndexUntilTheNextRefresh(t *testing.T) {
 		t.Errorf("rebuilt %v %v", tickets, err)
 	}
 }
+
+func codes(list []api.Ticket) []string {
+	out := make([]string, len(list))
+	for i, t := range list {
+		out[i] = t.Code
+	}
+	return out
+}
+
+func writeRanked(t *testing.T, cfg *config.Config, sprint string) {
+	t.Helper()
+	extra := ""
+	if sprint != "" {
+		extra = "sprint: " + sprint + "\n"
+	}
+	write(t, cfg, "todo", "ABC-0001", "title: A\n"+extra, "")
+	write(t, cfg, "in-progress", "ABC-0002", "title: B\nrank: 2048\n"+extra, "")
+	write(t, cfg, "todo", "ABC-0003", "title: C\nrank: 1024\n"+extra, "")
+	write(t, cfg, "todo", "ABC-0004", "title: D\nrank: 2048\n"+extra, "")
+	write(t, cfg, "todo", "ABC-0005", "title: E\norder: 1\n"+extra, "")
+}
+
+func TestListReadsTheRank(t *testing.T) {
+	cfg, ix := setup(t)
+	write(t, cfg, "todo", "ABC-0001", "title: A\nrank: 2048\n", "")
+	write(t, cfg, "todo", "ABC-0002", "title: B\n", "")
+	if _, err := ix.Refresh(); err != nil {
+		t.Fatal(err)
+	}
+	got, err := ix.List(Query{})
+	if err != nil || len(got) != 2 {
+		t.Fatalf("%+v %v", got, err)
+	}
+	if got[0].Rank == nil || *got[0].Rank != 2048 || got[1].Rank != nil {
+		t.Errorf("ranks %v %v", got[0].Rank, got[1].Rank)
+	}
+}
+
+func TestAGroupListsInPlanningOrder(t *testing.T) {
+	want := []string{"ABC-0003", "ABC-0002", "ABC-0004", "ABC-0005", "ABC-0001"}
+	for _, sprint := range []string{"SPRINT-0001", ""} {
+		cfg, ix := setup(t)
+		writeRanked(t, cfg, sprint)
+		if _, err := ix.Refresh(); err != nil {
+			t.Fatal(err)
+		}
+		got, err := ix.List(Query{Sprints: []string{sprint}})
+		if err != nil {
+			t.Fatal(err)
+		}
+		if !slices.Equal(codes(got), want) {
+			t.Errorf("sprint %q listed %v, want %v", sprint, codes(got), want)
+		}
+	}
+}
+
+func TestOtherQueriesKeepColumnOrder(t *testing.T) {
+	cfg, ix := setup(t)
+	writeRanked(t, cfg, "SPRINT-0001")
+	if _, err := ix.Refresh(); err != nil {
+		t.Fatal(err)
+	}
+	columnOrder := []string{"ABC-0005", "ABC-0001", "ABC-0003", "ABC-0004", "ABC-0002"}
+	for name, q := range map[string]Query{
+		"two sprints": {Sprints: []string{"SPRINT-0001", "SPRINT-0002"}},
+		"no sprint":   {},
+	} {
+		got, err := ix.List(q)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if !slices.Equal(codes(got), columnOrder) {
+			t.Errorf("%s listed %v, want %v", name, codes(got), columnOrder)
+		}
+	}
+	got, err := ix.List(Query{Sprints: []string{"SPRINT-0001"}, Columns: []string{"todo"}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if want := []string{"ABC-0003", "ABC-0004", "ABC-0005", "ABC-0001"}; !slices.Equal(codes(got), want) {
+		t.Errorf("one sprint and a column listed %v, want %v", codes(got), want)
+	}
+}
+
+func TestAnEarlierSchemaIsRebuiltWithRanks(t *testing.T) {
+	cfg, ix := setup(t)
+	write(t, cfg, "todo", "ABC-0001", "title: A\nrank: 1024\n", "")
+	if _, err := ix.Refresh(); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := ix.db.Exec(`UPDATE meta SET value = '5' WHERE key = 'schema_version'`); err != nil {
+		t.Fatal(err)
+	}
+	ix.Close()
+	again, err := Open(cfg)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer again.Close()
+	if _, err := again.Refresh(); err != nil {
+		t.Fatal(err)
+	}
+	got, err := again.List(Query{})
+	if err != nil || len(got) != 1 || got[0].Rank == nil || *got[0].Rank != 1024 {
+		t.Errorf("%+v %v", got, err)
+	}
+}

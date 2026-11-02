@@ -224,6 +224,30 @@ func TestWritesActAsTheAgentAndNeedAFreshHash(t *testing.T) {
 	}
 }
 
+func TestTicketUpdatePositionPlacesATicket(t *testing.T) {
+	_, cs := connect(t)
+	var third map[string]any
+	for _, title := range []string{"A", "B", "C"} {
+		created, isError := call(t, cs, "ticket_create", map[string]any{"title": title})
+		if isError {
+			t.Fatalf("create: %v", created)
+		}
+		third = created.(map[string]any)
+	}
+	hash := third["hash"].(string)
+	if got, isError := call(t, cs, "ticket_update", map[string]any{"code": "ABC-0003", "expected_hash": hash, "position": -1}); !isError || errorCode(got) != "validation" {
+		t.Errorf("negative: %v", got)
+	}
+	if got, isError := call(t, cs, "ticket_update", map[string]any{"code": "ABC-0003", "expected_hash": hash, "position": 0}); isError {
+		t.Fatalf("place: %v", got)
+	}
+	found, isError := call(t, cs, "ticket_search", map[string]any{"query": "sprint=none"})
+	list, _ := found.([]any)
+	if isError || len(list) != 3 || list[0].(map[string]any)["code"] != "ABC-0003" {
+		t.Errorf("search: %v", found)
+	}
+}
+
 func TestDocWriteNeedsTheHashDocGetReturns(t *testing.T) {
 	_, cs := connect(t)
 	if _, isError := call(t, cs, "ticket_create", map[string]any{"title": "Cache the config"}); isError {

@@ -98,12 +98,15 @@ describe('the row menu items', () => {
     expect(keys(items('DEV-0004'))).toEqual(['open', 'copy-link']);
   });
 
-  it('dims the top item for the first ticket of its column in the group, and the bottom item for the last', async () => {
+  it('dims the top item for the first row of the group and the bottom item for the last, whatever their columns', async () => {
     const { items } = await load();
     const first = items('DEV-0001');
     expect(first[2]).toMatchObject({ disabled: true, hint: 'Already first' });
     expect(first[3].disabled).toBeFalsy();
-    const last = items('DEV-0002');
+    const middle = items('DEV-0002');
+    expect(middle[2].disabled).toBeFalsy();
+    expect(middle[3].disabled).toBeFalsy();
+    const last = items('DEV-0003');
     expect(last[2].disabled).toBeFalsy();
     expect(last[3]).toMatchObject({ disabled: true, hint: 'Already last' });
   });

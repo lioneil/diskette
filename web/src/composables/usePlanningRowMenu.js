@@ -58,7 +58,7 @@ export function usePlanningRowMenu(menu = null) {
     const list = [{ key: 'open', label: 'Open', icon: IconExternalLink }];
     const from = card && groupOf(code);
     if (card && canWrite.value && from.state !== 'closed') {
-      const shown = rowsFor(from).filter((t) => t.column === card.column);
+      const shown = rowsFor(from);
       list.push(
         {
           key: 'move-to',
@@ -98,7 +98,7 @@ export function usePlanningRowMenu(menu = null) {
       else if (key === 'top' || key === 'bottom') toEdge(code, key);
       else if (key.startsWith('to:')) {
         const group = groupsInOrder().find((g) => g.code === key.slice(3));
-        if (group) moveToGroup(code, group);
+        if (group) moveToGroup(code, group, null, { animate: true });
       }
     });
   }

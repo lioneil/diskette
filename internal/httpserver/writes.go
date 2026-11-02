@@ -41,6 +41,7 @@ type editRequest struct {
 	Points       *int      `json:"points"`
 	Labels       *[]string `json:"labels"`
 	Body         *string   `json:"body"`
+	Position     *int      `json:"position"`
 	ExpectedHash string    `json:"expected_hash"`
 }
 
@@ -161,7 +162,7 @@ func (s *Server) edit(w http.ResponseWriter, r *http.Request) {
 	}
 	code := r.PathValue("code")
 	s.write(w, code, func() (int, any, error) {
-		t, err := s.svc.Update(code, domain.Edit{Title: in.Title, Type: in.Type, Priority: in.Priority, Assignee: in.Assignee, Due: in.Due, Parent: in.Parent, Sprint: in.Sprint, Points: in.Points, Labels: in.Labels, Body: in.Body, ExpectedHash: in.ExpectedHash})
+		t, err := s.svc.Update(code, domain.Edit{Title: in.Title, Type: in.Type, Priority: in.Priority, Assignee: in.Assignee, Due: in.Due, Parent: in.Parent, Sprint: in.Sprint, Points: in.Points, Labels: in.Labels, Body: in.Body, Position: in.Position, ExpectedHash: in.ExpectedHash})
 		return http.StatusOK, t, err
 	})
 }

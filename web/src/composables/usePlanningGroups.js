@@ -12,7 +12,7 @@ const BACKLOG = Object.freeze({ code: 'backlog', name: 'Backlog', state: 'backlo
  * The groups of the Planning page, derived from the shared sprint list and the board's tickets, so a live reload of
  * either changes the page. A sprint's rows are the tickets whose sprint is its code; the backlog's rows are the open
  * tickets in no sprint, a ticket being open when its column is not one the project marks resolved. A group's rows
- * follow the board's column order, and inside a column the order of the board's lane.
+ * follow their stored planning order, then the board's column order and the order of its lane.
  * @returns {{
  *   active: import('vue').ComputedRef<object | null>,
  *   planned: import('vue').ComputedRef<object[]>,
@@ -23,7 +23,6 @@ const BACKLOG = Object.freeze({ code: 'backlog', name: 'Backlog', state: 'backlo
  *   rowsFor: (group: { code: string }) => object[],
  *   tally: (rows: object[]) => string,
  *   completion: (code: string) => { open: object[], points: number, target: object | null },
- *   lane: (column: string) => string[],
  *   groupOf: (code: string) => object,
  *   groupsInOrder: () => object[],
  *   tallyAfter: (group: { code: string }, code: string) => string,
@@ -41,11 +40,17 @@ export function usePlanningGroups() {
   const resolved = computed(() => new Set(columns.value.filter((c) => c.resolved).map((c) => c.name)));
   const isOpen = (ticket) => !resolved.value.has(ticket.column);
 
-  // The board's array is already in lane order, so a stable sort by the column's place keeps each lane's order.
+  // Ranked tickets come first, by rank and then code. The board's array is already in lane order, so a stable sort by
+  // the column's place keeps each lane's order for the tickets with no rank.
   const columnIndex = computed(() => new Map(columns.value.map((c, i) => [c.name, i])));
   const inColumnOrder = computed(() => {
     const at = (t) => columnIndex.value.get(t.column) ?? columns.value.length;
-    return [...tickets.value].sort((a, b) => at(a) - at(b));
+    const ranked = (t) => t.rank != null;
+    return [...tickets.value].sort((a, b) => {
+      if (ranked(a) && ranked(b)) return a.rank - b.rank || byCode(a, b);
+      if (ranked(a) !== ranked(b)) return ranked(a) ? -1 : 1;
+      return at(a) - at(b);
+    });
   });
 
   const bySprint = computed(() => {
@@ -77,8 +82,6 @@ export function usePlanningGroups() {
     return { open, points: sum(open), target: planned.value[0] ?? null };
   }
 
-  const lane = (column) => tickets.value.filter((t) => t.column === column).map((t) => t.code);
-
   function groupOf(code) {
     const sprint = tickets.value.find((t) => t.code === code)?.sprint;
     return sprints.value.find((s) => s.code === sprint) ?? BACKLOG;
@@ -107,7 +110,6 @@ export function usePlanningGroups() {
     rowsFor,
     tally,
     completion,
-    lane,
     groupOf,
     groupsInOrder,
     tallyAfter,

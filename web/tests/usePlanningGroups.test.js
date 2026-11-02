@@ -70,6 +70,56 @@ describe('the Planning groups', () => {
     expect(rowsFor(active.value).map((t) => t.code)).toEqual(['DEV-0010', 'DEV-0030', 'DEV-0020']);
   });
 
+  describe('the planning order', () => {
+    const sprint = (code, extra = {}) => ticket(code, { sprint: 'SPRINT-0002', column: 'todo', ...extra });
+
+    it('lists ranked rows first by rank and then code, then the unranked by column and lane', () => {
+      const { active, rowsFor } = usePlanningGroups();
+      useBoard().tickets.value = [
+        sprint('DEV-0001'),
+        sprint('DEV-0002', { column: 'backlog' }),
+        sprint('DEV-0020', { rank: 2048 }),
+        sprint('DEV-0003', { rank: 1024 }),
+        sprint('DEV-0010', { rank: 2048 }),
+      ];
+      expect(rowsFor(active.value).map((t) => t.code)).toEqual([
+        'DEV-0003',
+        'DEV-0010',
+        'DEV-0020',
+        'DEV-0002',
+        'DEV-0001',
+      ]);
+    });
+
+    it('keeps the old order for a group with no ranks', () => {
+      const { active, rowsFor } = usePlanningGroups();
+      useBoard().tickets.value = [sprint('DEV-0030'), sprint('DEV-0020', { column: 'backlog' }), sprint('DEV-0010')];
+      expect(rowsFor(active.value).map((t) => t.code)).toEqual(['DEV-0020', 'DEV-0030', 'DEV-0010']);
+    });
+
+    it('follows a rank changed in the store', () => {
+      const { active, rowsFor } = usePlanningGroups();
+      const { tickets } = useBoard();
+      tickets.value = [sprint('DEV-0001', { rank: 1024 }), sprint('DEV-0002', { rank: 2048 })];
+      expect(rowsFor(active.value).map((t) => t.code)).toEqual(['DEV-0001', 'DEV-0002']);
+      tickets.value = tickets.value.map((t) => (t.code === 'DEV-0002' ? { ...t, rank: 512 } : t));
+      expect(rowsFor(active.value).map((t) => t.code)).toEqual(['DEV-0002', 'DEV-0001']);
+    });
+
+    it('applies the ranks inside each group alone', () => {
+      const { active, backlog, rowsFor } = usePlanningGroups();
+      useBoard().tickets.value = [
+        sprint('DEV-0001'),
+        sprint('DEV-0002'),
+        ticket('DEV-0003', { rank: 1024 }),
+        ticket('DEV-0004'),
+        ticket('DEV-0005', { rank: 2048 }),
+      ];
+      expect(rowsFor(active.value).map((t) => t.code)).toEqual(['DEV-0001', 'DEV-0002']);
+      expect(rowsFor(backlog).map((t) => t.code)).toEqual(['DEV-0003', 'DEV-0005', 'DEV-0004']);
+    });
+  });
+
   it('puts a column the board does not know last', () => {
     const { active, rowsFor } = usePlanningGroups();
     useBoard().tickets.value = [
@@ -77,16 +127,6 @@ describe('the Planning groups', () => {
       ticket('DEV-0002', { sprint: 'SPRINT-0002', column: 'done' }),
     ];
     expect(rowsFor(active.value).map((t) => t.code)).toEqual(['DEV-0002', 'DEV-0001']);
-  });
-
-  it('gives the lane of a column from every group, in board order', () => {
-    const { lane } = usePlanningGroups();
-    useBoard().tickets.value = [
-      ticket('DEV-0003', { column: 'todo' }),
-      ticket('DEV-0001', { column: 'todo', sprint: 'SPRINT-0002' }),
-      ticket('DEV-0002', { column: 'done' }),
-    ];
-    expect(lane('todo')).toEqual(['DEV-0003', 'DEV-0001']);
   });
 
   it('finds the group of a ticket, the backlog for one in no sprint', () => {

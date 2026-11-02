@@ -200,6 +200,25 @@ const { onContextmenu, onKeydown } = useContextMenu(() => menuFor(props.ticket.c
   font-weight: 600;
 }
 
+/* The tint a row shows for a second after it was moved to a new place */
+.dk-planning-arrived,
+.dk-planning-arrived .dk-planning-row-button {
+  animation: dk-planning-arrive 1s var(--ease-out);
+}
+@keyframes dk-planning-arrive {
+  from {
+    background: var(--accent-soft);
+  }
+}
+
+/* The fade is a change of color without movement, so it keeps its length where the page shortens other animations */
+@media (prefers-reduced-motion: reduce) {
+  .dk-planning-arrived,
+  .dk-planning-arrived .dk-planning-row-button {
+    animation-duration: 1s !important;
+  }
+}
+
 /* On a phone a row takes three short lines, and the handle is left out */
 @media (max-width: 760px) {
   .dk-planning-row-button,

@@ -453,6 +453,7 @@ func (s *Service) setSprint(tickets []*store.Ticket, sprint string) error {
 			continue
 		}
 		t.Doc.Set("sprint", sprint)
+		t.Doc.Delete("rank")
 		t.Doc.SetTime("updated", s.stamp())
 		data, err := t.Doc.Bytes()
 		if err != nil {
