@@ -62,9 +62,9 @@ export function useSprintChip(chip, panel) {
   /** @type {import('vue').ComputedRef<string>} */
   const label = computed(() => {
     if (!active.value) return '';
-    const { name, done_points: done, scope_points: scope } = active.value;
+    const { code, name, done_points: done, scope_points: scope } = active.value;
     const text = days.value.text ? `, ${days.value.text.toLowerCase()}` : '';
-    return `Sprint ${name}, ${done} of ${scope} points${text}`;
+    return `${code} ${name}, ${done} of ${scope} points${text}`;
   });
 
   /**

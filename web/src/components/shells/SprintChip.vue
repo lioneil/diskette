@@ -36,7 +36,7 @@ const { active, days, label, filtering, open, isPhone, pos, toggle, close, leave
       @click="toggle()"
     >
       <IconTimer />
-      <span class="dk-sprint-name">{{ active.name }}</span>
+      <span class="dk-sprint-name">{{ active.code }}</span>
       <span>{{ active.done_points }}/{{ active.scope_points }}</span>
       <span v-if="days.short" class="dk-sprint-days">{{ days.short }}</span>
     </Button>
