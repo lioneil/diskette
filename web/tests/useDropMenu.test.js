@@ -302,7 +302,7 @@ describe('a submenu', () => {
   it('places it to the left when the right side has no room', async () => {
     const { menu, app } = await openMenu({ innerWidth: 500 });
     await menu.openSub(1);
-    expect(menu.subPos.value).toEqual({ top: 164, left: -104, side: 'left' });
+    expect(menu.subPos.value).toEqual({ top: 164, left: 8, side: 'left' });
     menu.hide();
     app.unmount();
   });
@@ -327,6 +327,21 @@ describe('a submenu', () => {
     await nextTick();
     expect(menu.view.value).toHaveLength(4);
     expect(menu.sub.value).toBe(-1);
+    expect(document.activeElement).toBe(rows[1]);
+    menu.hide();
+    app.unmount();
+  });
+
+  it('focuses the ticked child on the phone sheet, which lists the back row first', async () => {
+    const { menu, rows, app } = await openMenu({ phone: true });
+    // The sheet after the swap: the back row, then the children, the first of them ticked.
+    rows.forEach((row, i) => {
+      row.textContent = ['Back', 'A', 'B'][i];
+      row.removeAttribute('aria-checked');
+    });
+    rows[1].setAttribute('aria-checked', 'true');
+    await menu.openSub(1);
+    await nextTick();
     expect(document.activeElement).toBe(rows[1]);
     menu.hide();
     app.unmount();

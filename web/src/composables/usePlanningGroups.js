@@ -87,12 +87,14 @@ export function usePlanningGroups() {
   const groupsInOrder = () =>
     hasSprints.value ? [...(active.value ? [active.value] : []), ...planned.value, BACKLOG] : [];
 
-  // The group's rows with the ticket taken out when it is one of them, or put in when it is not.
+  // The group's rows with the ticket taken out when it is one of them, or put in when it is not. The Backlog lists open
+  // tickets only, so a done ticket is not put in it.
   function tallyAfter(group, code) {
     const rows = rowsFor(group);
     if (rows.some((t) => t.code === code)) return tally(rows.filter((t) => t.code !== code));
     const ticket = tickets.value.find((t) => t.code === code);
-    return tally(ticket ? [...rows, ticket] : rows);
+    const listed = ticket && (group.code !== BACKLOG.code || isOpen(ticket));
+    return tally(listed ? [...rows, ticket] : rows);
   }
 
   return {

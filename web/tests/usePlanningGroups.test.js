@@ -111,6 +111,16 @@ describe('the Planning groups', () => {
     expect(tallyAfter(backlog, 'DEV-0013')).toBe('1 ticket, 4 points');
   });
 
+  it('leaves a done ticket out of the Backlog tally, which does not list it, and into a sprint tally', () => {
+    useBoard().tickets.value = [
+      ...useBoard().tickets.value,
+      ticket('DEV-0099', { sprint: 'SPRINT-0002', column: 'done', points: 6 }),
+    ];
+    const { planned, backlog, rowsFor, tally, tallyAfter } = usePlanningGroups();
+    expect(tallyAfter(backlog, 'DEV-0099')).toBe(tally(rowsFor(backlog)));
+    expect(tallyAfter(planned.value[0], 'DEV-0099')).toBe('2 tickets, 6 points');
+  });
+
   it('tallies tickets and points, and counts a ticket without points as none', () => {
     const { active, planned, backlog, rowsFor, tally } = usePlanningGroups();
     expect(tally(rowsFor(active.value))).toBe('2 tickets, 8 points');

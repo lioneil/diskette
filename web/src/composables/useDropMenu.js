@@ -109,7 +109,7 @@ export function useDropMenu(props, onPick, panel, onStep, subPanel = ref(null)) 
     sub.value = i;
     await nextTick();
     if (!isPhone.value) placeSub(i);
-    const list = isPhone.value ? rows().slice(2) : subRows();
+    const list = isPhone.value ? rows().slice(1) : subRows();
     const checked = list.findIndex((row) => row.getAttribute('aria-checked') === 'true');
     focusRow(Math.max(checked, 0), list);
   }
@@ -124,7 +124,7 @@ export function useDropMenu(props, onPick, panel, onStep, subPanel = ref(null)) 
     const fits = box.right + 4 + width <= window.innerWidth - 8;
     subPos.value = {
       top: Math.max(8, Math.min(parent.getBoundingClientRect().top - 6, window.innerHeight - height - 8)),
-      left: fits ? box.right + 4 : box.left - width - 4,
+      left: fits ? box.right + 4 : Math.max(8, box.left - width - 4),
       side: fits ? 'right' : 'left',
     };
   }
