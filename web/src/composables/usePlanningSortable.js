@@ -1,0 +1,114 @@
+import { onBeforeUnmount, onMounted, toValue, watch } from 'vue';
+import Sortable from 'sortablejs';
+import { useBacklogMoves } from '@/composables/useBacklogMoves.js';
+import { useBoard } from '@/composables/useBoard.js';
+import { useLiveUpdates } from '@/composables/useLiveUpdates.js';
+import { useMeta } from '@/composables/useMeta.js';
+import { usePlanningDrag } from '@/composables/usePlanningDrag.js';
+import { usePlanningGroups } from '@/composables/usePlanningGroups.js';
+
+const rowsOf = (list) => [...list.children].filter((el) => el.dataset.code);
+const stillMotion = () => globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches === true;
+
+/**
+ * Drag and drop on the rows of one Planning group. Every group's list is one SortableJS group, so a row can be dragged
+ * into any open or planned sprint or the Backlog. SortableJS moves the row in the page while it is dragged, shown as
+ * the drop line; on the drop the row is put back where Vue rendered it and the move is made through the ticket writes,
+ * which render it in its new place. The line stays inside the run of rows of the dragged ticket's column, so a ticket
+ * is only ever placed among its own column. Live reloads wait while a row is dragged and until its move is answered.
+ * @param {import('vue').MaybeRefOrGetter<HTMLElement | null>} list - The group's list element.
+ * @param {import('vue').MaybeRefOrGetter<boolean>} draggable - Whether the group takes drags.
+ */
+export function usePlanningSortable(list, draggable) {
+  const { tickets, columns } = useBoard();
+  const { canWrite } = useMeta();
+  const { moveToGroup, reorder } = useBacklogMoves();
+  const { groupsInOrder } = usePlanningGroups();
+  const { begin, over, end } = usePlanningDrag();
+  const { hold, release } = useLiveUpdates();
+  let sortable = null;
+
+  const columnOf = (code) => tickets.value.find((t) => t.code === code)?.column;
+  const placeOf = (column) => columns.value.findIndex((c) => c.name === column);
+
+  function onStart(e) {
+    hold();
+    begin(e.item.dataset.code, e.from.dataset.group);
+  }
+
+  // Keeps the drop line inside the run of rows of the dragged column. A list with no row of that column takes the line
+  // at the column's place: before the first row of a later column, or after the last row of an earlier one.
+  function onMove(e) {
+    over(e.to.dataset.group);
+    const rows = rowsOf(e.to).filter((el) => el !== e.dragged);
+    const column = columnOf(e.dragged.dataset.code);
+    const run = rows.filter((el) => columnOf(el.dataset.code) === column);
+    if (!rows.length) return true;
+    if (run.length) return run.includes(e.related);
+    const later = rows.find((el) => placeOf(columnOf(el.dataset.code)) > placeOf(column));
+    if (!later) return e.related === rows.at(-1) ? 1 : false;
+    if (e.related === later) return -1;
+    return e.related === rows[rows.indexOf(later) - 1] ? 1 : false;
+  }
+
+  async function drop(e) {
+    const code = e.item.dataset.code;
+    const column = columnOf(code);
+    const sameColumn = (el) => (el && columnOf(el.dataset.code) === column ? el.dataset.code : null);
+    const after = sameColumn(e.item.previousElementSibling);
+    const before = sameColumn(e.item.nextElementSibling);
+    e.item.remove();
+    e.from.insertBefore(e.item, e.from.children[e.oldIndex] ?? null);
+    end();
+    if (e.from === e.to) {
+      if (e.oldIndex === e.newIndex) return;
+      await reorder(code, after ?? before, after === null);
+      return;
+    }
+    const group = groupsInOrder().find((g) => g.code === e.to.dataset.group);
+    if (group) await moveToGroup(code, group, after || before ? { after, before } : null);
+  }
+
+  function onEnd(e) {
+    // The writes report their own failures, so a rejection here has nothing more to say.
+    drop(e)
+      .catch(() => {})
+      .finally(release);
+  }
+
+  function create() {
+    sortable = Sortable.create(toValue(list), {
+      group: 'diskette-planning',
+      draggable: '[data-code]',
+      filter: '.dk-planning-row-actions',
+      preventOnFilter: false,
+      forceFallback: true,
+      ghostClass: 'dk-planning-line',
+      chosenClass: 'dk-planning-chosen',
+      dragClass: 'dk-planning-lifted',
+      fallbackClass: 'dk-planning-lifted',
+      animation: stillMotion() ? 0 : 150,
+      delay: 150,
+      delayOnTouchOnly: true,
+      emptyInsertThreshold: 24,
+      disabled: !canWrite.value,
+      onStart,
+      onMove,
+      onEnd,
+    });
+  }
+
+  onMounted(() => {
+    if (toValue(draggable)) create();
+  });
+  watch(
+    () => toValue(draggable),
+    (on) => {
+      sortable?.destroy();
+      sortable = null;
+      if (on) create();
+    },
+  );
+  watch(canWrite, (can) => sortable?.option('disabled', !can));
+  onBeforeUnmount(() => sortable?.destroy());
+}

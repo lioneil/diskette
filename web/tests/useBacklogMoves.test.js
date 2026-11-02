@@ -142,6 +142,24 @@ describe('moving a ticket to a group', () => {
     expect(useAnnounce().message.value).toBe(text);
   });
 
+  it('shows the fresh points on the card after a conflict, and a second attempt sends the new hash', async () => {
+    editTicket.mockRejectedValueOnce(Object.assign(new Error('changed'), { status: 409 }));
+    getTicket.mockResolvedValue(ticket('DEV-0007', { points: 2, hash: 'fresh' }));
+    const { moveToGroup } = useBacklogMoves();
+    await moveToGroup('DEV-0007', group('SPRINT-0003'));
+    expect(useBoard().tickets.value.find((t) => t.code === 'DEV-0007')).toMatchObject({ points: 2, hash: 'fresh' });
+    await moveToGroup('DEV-0007', group('SPRINT-0003'));
+    expect(editTicket).toHaveBeenLastCalledWith('DEV-0007', { sprint: 'SPRINT-0003' }, 'fresh');
+    expect(sprintOf('DEV-0007')).toBe('SPRINT-0003');
+  });
+
+  it('sends only the sprint write for a drop into a group with no tickets', async () => {
+    useBoard().tickets.value = useBoard().tickets.value.filter((t) => t.sprint !== 'SPRINT-0003');
+    await useBacklogMoves().moveToGroup('DEV-0007', group('SPRINT-0003'), null);
+    expect(editTicket).toHaveBeenCalledWith('DEV-0007', { sprint: 'SPRINT-0003' }, 'DEV-0007-h');
+    expect(moveTicket).not.toHaveBeenCalled();
+  });
+
   it('restores the card and announces the reason when the server refuses', async () => {
     editTicket.mockRejectedValue(Object.assign(new Error('sprint is closed'), { status: 422 }));
     await useBacklogMoves().moveToGroup('DEV-0007', group('SPRINT-0003'));
