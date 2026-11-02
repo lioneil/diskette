@@ -322,7 +322,7 @@ Rules:
 - `usePlanningRowMenu.items`: the disabled and hint rule for Move to the top and Move to the bottom of its group reads the whole group (`rowsFor(from)`) instead of the ticket's column (`usePlanningRowMenu.js:61`, 74-82): "Already first" when the ticket is the group's first row, "Already last" when its last. The labels stay.
 - Remove the imports and helpers the change orphans (`useDropPosition`, `lane`, `inColumn`, `columnTitle` where unused).
 
-- [ ] **Step 1: Write the failing tests** (replace or rewrite the tests of the removed behavior). In `useBacklogMoves.test.js`:
+- [x] **Step 1: Write the failing tests** (replace or rewrite the tests of the removed behavior). In `useBacklogMoves.test.js`:
   - `moveToGroup sends the sprint and the position in one edit`: `moveToGroup('DEV-0007', group('SPRINT-0003'), 1)` calls `editTicket('DEV-0007', { sprint: 'SPRINT-0003', position: 1 }, 'DEV-0007-h')` once and `moveTicket` is never called.
   - `moveToGroup with no position or an empty target sends the sprint alone`.
   - `a done ticket sent to the Backlog sends no position and keeps the Undo toast`.
@@ -335,10 +335,10 @@ Rules:
   - Alt+Up and Alt+Down: `moves one place across a column boundary` (an In Progress row at the bottom of a sprint of Todo rows goes up one place), `moves the first row of a group to the end of the previous shown group` (`position` equals that group's row count), `moves the last row of a group to the start of the next` (`position` 0), `skips a collapsed group`, `announces the first and the last ticket of the page`, `does nothing for a closed sprint's row and for a reader`. The test `announces the edge of a column that is not the edge of the group` is removed.
   - `sends nothing from any path for a reader` keeps passing.
   In `usePlanningRowMenu.test.js`: `disables the top item for the first row of the group whatever its column and the bottom item for the last`, with hints "Already first" and "Already last".
-- [ ] **Step 2: Run them, watch them fail**: `npx vitest run tests/useBacklogMoves.test.js tests/usePlanningRowMenu.test.js` → FAIL.
-- [ ] **Step 3: Minimal implementation** per this task's rules, mirroring the existing `send` (conflict, error and focus handling) and `onMoveKey` structure.
-- [ ] **Step 4: Run them, watch them pass**: `npx vitest run tests/useBacklogMoves.test.js tests/usePlanningRowMenu.test.js` → PASS.
-- [ ] **Step 5: Commit**: prettier on the changed files, then `git add -A && git commit -m "feat(web): move a row to a place in its group, across columns"`.
+- [x] **Step 2: Run them, watch them fail**: `npx vitest run tests/useBacklogMoves.test.js tests/usePlanningRowMenu.test.js` → FAIL.
+- [x] **Step 3: Minimal implementation** per this task's rules, mirroring the existing `send` (conflict, error and focus handling) and `onMoveKey` structure.
+- [x] **Step 4: Run them, watch them pass**: `npx vitest run tests/useBacklogMoves.test.js tests/usePlanningRowMenu.test.js` → PASS.
+- [x] **Step 5: Commit**: prettier on the changed files, then `git add -A && git commit -m "feat(web): move a row to a place in its group, across columns"`.
 
 ### Task 2.5: The drop line goes to every place in a group
 
