@@ -50,11 +50,65 @@ describe('the Planning groups', () => {
     expect(closed.value.map((s) => s.code)).toEqual(['SPRINT-0001', 'SPRINT-0000']);
   });
 
-  it('lists a sprint rows by ticket number, and the open tickets of no sprint in the backlog', () => {
+  it('lists a sprint rows by column and then lane order, and the open tickets of no sprint in the backlog', () => {
     const { planned, active, backlog, rowsFor } = usePlanningGroups();
-    expect(rowsFor(active.value).map((t) => t.code)).toEqual(['DEV-0009', 'DEV-0010']);
+    expect(rowsFor(active.value).map((t) => t.code)).toEqual(['DEV-0010', 'DEV-0009']);
     expect(rowsFor(planned.value[0]).map((t) => t.code)).toEqual(['DEV-0011']);
     expect(rowsFor(backlog).map((t) => t.code)).toEqual(['DEV-0013', 'DEV-0014']);
+  });
+
+  it('ignores the code order inside a column, and follows a card moved in the board', () => {
+    const { active, rowsFor } = usePlanningGroups();
+    const { tickets } = useBoard();
+    tickets.value = [
+      ticket('DEV-0030', { sprint: 'SPRINT-0002', column: 'todo' }),
+      ticket('DEV-0020', { sprint: 'SPRINT-0002', column: 'todo' }),
+      ticket('DEV-0010', { sprint: 'SPRINT-0002', column: 'todo' }),
+    ];
+    expect(rowsFor(active.value).map((t) => t.code)).toEqual(['DEV-0030', 'DEV-0020', 'DEV-0010']);
+    tickets.value = [tickets.value[2], tickets.value[0], tickets.value[1]];
+    expect(rowsFor(active.value).map((t) => t.code)).toEqual(['DEV-0010', 'DEV-0030', 'DEV-0020']);
+  });
+
+  it('puts a column the board does not know last', () => {
+    const { active, rowsFor } = usePlanningGroups();
+    useBoard().tickets.value = [
+      ticket('DEV-0001', { sprint: 'SPRINT-0002', column: 'mystery' }),
+      ticket('DEV-0002', { sprint: 'SPRINT-0002', column: 'done' }),
+    ];
+    expect(rowsFor(active.value).map((t) => t.code)).toEqual(['DEV-0002', 'DEV-0001']);
+  });
+
+  it('gives the lane of a column from every group, in board order', () => {
+    const { lane } = usePlanningGroups();
+    useBoard().tickets.value = [
+      ticket('DEV-0003', { column: 'todo' }),
+      ticket('DEV-0001', { column: 'todo', sprint: 'SPRINT-0002' }),
+      ticket('DEV-0002', { column: 'done' }),
+    ];
+    expect(lane('todo')).toEqual(['DEV-0003', 'DEV-0001']);
+  });
+
+  it('finds the group of a ticket, the backlog for one in no sprint', () => {
+    const { groupOf, backlog } = usePlanningGroups();
+    expect(groupOf('DEV-0010').code).toBe('SPRINT-0002');
+    expect(groupOf('DEV-0013')).toBe(backlog);
+    expect(groupOf('DEV-0015')).toBe(backlog);
+  });
+
+  it('lists the groups in page order with no closed sprint, and none without sprints', () => {
+    const { groupsInOrder } = usePlanningGroups();
+    expect(groupsInOrder().map((g) => g.code)).toEqual(['SPRINT-0002', 'SPRINT-0003', 'SPRINT-0004', 'backlog']);
+    useSprints().sprints.value = [];
+    expect(groupsInOrder()).toEqual([]);
+  });
+
+  it('works out the tally a group would show with a ticket added or removed', () => {
+    const { active, planned, backlog, tallyAfter } = usePlanningGroups();
+    expect(tallyAfter(planned.value[1], 'DEV-0014')).toBe('1 ticket, 4 points');
+    expect(tallyAfter(planned.value[1], 'DEV-0011')).toBe('1 ticket, 0 points');
+    expect(tallyAfter(active.value, 'DEV-0010')).toBe('1 ticket, 3 points');
+    expect(tallyAfter(backlog, 'DEV-0013')).toBe('1 ticket, 4 points');
   });
 
   it('tallies tickets and points, and counts a ticket without points as none', () => {

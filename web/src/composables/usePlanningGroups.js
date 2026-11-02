@@ -3,7 +3,7 @@ import { useBoard } from '@/composables/useBoard.js';
 import { useFormat } from '@/composables/useFormat.js';
 import { useSprints } from '@/composables/useSprints.js';
 
-// Codes compare as numbers, so DEV-0009 comes before DEV-0010.
+// Codes compare as numbers, so SPRINT-0009 comes before SPRINT-0010.
 const byCode = (a, b) => a.code.localeCompare(b.code, undefined, { numeric: true });
 const sum = (rows) => rows.reduce((total, t) => total + (t.points ?? 0), 0);
 const BACKLOG = Object.freeze({ code: 'backlog', name: 'Backlog', state: 'backlog' });
@@ -11,7 +11,8 @@ const BACKLOG = Object.freeze({ code: 'backlog', name: 'Backlog', state: 'backlo
 /**
  * The groups of the Planning page, derived from the shared sprint list and the board's tickets, so a live reload of
  * either changes the page. A sprint's rows are the tickets whose sprint is its code; the backlog's rows are the open
- * tickets in no sprint, a ticket being open when its column is not one the project marks resolved.
+ * tickets in no sprint, a ticket being open when its column is not one the project marks resolved. A group's rows
+ * follow the board's column order, and inside a column the order of the board's lane.
  * @returns {{
  *   active: import('vue').ComputedRef<object | null>,
  *   planned: import('vue').ComputedRef<object[]>,
@@ -22,9 +23,15 @@ const BACKLOG = Object.freeze({ code: 'backlog', name: 'Backlog', state: 'backlo
  *   rowsFor: (group: { code: string }) => object[],
  *   tally: (rows: object[]) => string,
  *   completion: (code: string) => { open: object[], points: number, target: object | null },
+ *   lane: (column: string) => string[],
+ *   groupOf: (code: string) => object,
+ *   groupsInOrder: () => object[],
+ *   tallyAfter: (group: { code: string }, code: string) => string,
  * }} The active sprint, the planned sprints by code, the closed sprints newest first, whether no sprint is active or
- *   planned, whether any sprint exists, the backlog group, a group's rows, a tally such as "3 tickets, 10 points", and
- *   what completing a sprint moves and where.
+ *   planned, whether any sprint exists, the backlog group, a group's rows, a tally such as "3 tickets, 10 points",
+ *   what completing a sprint moves and where, the codes of a column's tickets on the whole board, the group a ticket
+ *   is in, the groups a ticket can move between in page order, and the tally a group would show with a ticket added
+ *   to it or taken out of it.
  */
 export function usePlanningGroups() {
   const { tickets, columns } = useBoard();
@@ -34,16 +41,23 @@ export function usePlanningGroups() {
   const resolved = computed(() => new Set(columns.value.filter((c) => c.resolved).map((c) => c.name)));
   const isOpen = (ticket) => !resolved.value.has(ticket.column);
 
+  // The board's array is already in lane order, so a stable sort by the column's place keeps each lane's order.
+  const columnIndex = computed(() => new Map(columns.value.map((c, i) => [c.name, i])));
+  const inColumnOrder = computed(() => {
+    const at = (t) => columnIndex.value.get(t.column) ?? columns.value.length;
+    return [...tickets.value].sort((a, b) => at(a) - at(b));
+  });
+
   const bySprint = computed(() => {
     const map = new Map();
-    for (const ticket of [...tickets.value].sort(byCode)) {
+    for (const ticket of inColumnOrder.value) {
       if (!ticket.sprint) continue;
       if (!map.has(ticket.sprint)) map.set(ticket.sprint, []);
       map.get(ticket.sprint).push(ticket);
     }
     return map;
   });
-  const backlogRows = computed(() => tickets.value.filter((t) => !t.sprint && isOpen(t)).sort(byCode));
+  const backlogRows = computed(() => inColumnOrder.value.filter((t) => !t.sprint && isOpen(t)));
 
   const active = computed(() => sprints.value.find((s) => s.state === 'active') ?? null);
   // A sprint whose state is neither active nor closed is planned, as the server reads it.
@@ -63,5 +77,37 @@ export function usePlanningGroups() {
     return { open, points: sum(open), target: planned.value[0] ?? null };
   }
 
-  return { active, planned, closed, quiet, hasSprints, backlog: BACKLOG, rowsFor, tally, completion };
+  const lane = (column) => tickets.value.filter((t) => t.column === column).map((t) => t.code);
+
+  function groupOf(code) {
+    const sprint = tickets.value.find((t) => t.code === code)?.sprint;
+    return sprints.value.find((s) => s.code === sprint) ?? BACKLOG;
+  }
+
+  const groupsInOrder = () =>
+    hasSprints.value ? [...(active.value ? [active.value] : []), ...planned.value, BACKLOG] : [];
+
+  // The group's rows with the ticket taken out when it is one of them, or put in when it is not.
+  function tallyAfter(group, code) {
+    const rows = rowsFor(group);
+    if (rows.some((t) => t.code === code)) return tally(rows.filter((t) => t.code !== code));
+    const ticket = tickets.value.find((t) => t.code === code);
+    return tally(ticket ? [...rows, ticket] : rows);
+  }
+
+  return {
+    active,
+    planned,
+    closed,
+    quiet,
+    hasSprints,
+    backlog: BACKLOG,
+    rowsFor,
+    tally,
+    completion,
+    lane,
+    groupOf,
+    groupsInOrder,
+    tallyAfter,
+  };
 }
