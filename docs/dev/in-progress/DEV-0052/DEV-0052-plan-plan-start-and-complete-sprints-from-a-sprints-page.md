@@ -88,7 +88,7 @@ A reader can open `/planning` from the sidebar, see every sprint, its card, its 
 - Produces: `useCurrentView() -> { view: ComputedRef<'board' | 'planning'> }`
 - Produces: `useTicketRoute() -> { code, isOpen, open(code), close() }`, where `open` and `close` go to `/planning...` when `view` is `'planning'`
 
-- [ ] **Step 1: Write the failing tests.** Append to `web/tests/useSprints.test.js`, inside the existing `describe('useSprints', ...)` block:
+- [x] **Step 1: Write the failing tests.** Append to `web/tests/useSprints.test.js`, inside the existing `describe('useSprints', ...)` block:
 
 ```js
   it('records a failed load, and clears it with the next success', async () => {
@@ -164,8 +164,8 @@ describe('the ticket route', () => {
 });
 ```
 
-- [ ] **Step 2: Run them, watch them fail.** `cd /storage/development/lioneil/diskette/web && npx vitest run tests/useSprints.test.js tests/useTicketRoute.test.js` → FAIL (`error` is undefined, `useCurrentView.js` not found).
-- [ ] **Step 3: Implement.** In `web/src/preferences.js` add before the closing `});`:
+- [x] **Step 2: Run them, watch them fail.** `cd /storage/development/lioneil/diskette/web && npx vitest run tests/useSprints.test.js tests/useTicketRoute.test.js` → FAIL (`error` is undefined, `useCurrentView.js` not found).
+- [x] **Step 3: Implement.** In `web/src/preferences.js` add before the closing `});`:
 
 ```js
   // the groups the viewer collapsed or expanded on the Planning page, by project folder
@@ -314,8 +314,8 @@ export function useDocumentTitle() {
 }
 ```
 
-- [ ] **Step 4: Run them, watch them pass.** `npx vitest run tests/useSprints.test.js tests/useTicketRoute.test.js` → PASS, then `npx vitest run 2>&1 | tail -8` → every file passed.
-- [ ] **Step 5: Commit.** `cd /storage/development/lioneil/diskette && git add web/src/preferences.js web/src/composables web/tests && git commit -m "feat(web): read the Planning view from the route and record sprint load failures"`
+- [x] **Step 4: Run them, watch them pass.** `npx vitest run tests/useSprints.test.js tests/useTicketRoute.test.js` → PASS, then `npx vitest run 2>&1 | tail -8` → every file passed.
+- [x] **Step 5: Commit.** `cd /storage/development/lioneil/diskette && git add web/src/preferences.js web/src/composables web/tests && git commit -m "feat(web): read the Planning view from the route and record sprint load failures"`
 
 ### Task 2: The groups of the Planning page
 
@@ -327,7 +327,7 @@ export function useDocumentTitle() {
 - Consumes: `useBoard() -> { tickets: Ref<Ticket[]>, columns: ComputedRef<{name, resolved?, hidden?}[]> }`, `useSprints() -> { sprints: Ref<Sprint[]> }`, `useFormat() -> { count(n, noun): string }`
 - Produces: `usePlanningGroups() -> { active, planned, closed, quiet, hasSprints, backlog, rowsFor(group), tally(rows), completion(code) }` where `backlog` is `{ code: 'backlog', name: 'Backlog', state: 'backlog' }`, `rowsFor(group)` is the group's tickets in code order, `tally(rows)` is `"3 tickets, 10 points"`, `quiet` is true when no sprint is active or planned, and `completion(code)` is `{ open: Ticket[], points: number, target: Sprint | null }`
 
-- [ ] **Step 1: Write the failing test.** Create `web/tests/usePlanningGroups.test.js`:
+- [x] **Step 1: Write the failing test.** Create `web/tests/usePlanningGroups.test.js`:
 
 ```js
 // @vitest-environment happy-dom
@@ -430,8 +430,8 @@ describe('the Planning groups', () => {
 });
 ```
 
-- [ ] **Step 2: Run it, watch it fail.** `npx vitest run tests/usePlanningGroups.test.js` → FAIL ("Failed to resolve import usePlanningGroups.js").
-- [ ] **Step 3: Implement.** Create `web/src/composables/usePlanningGroups.js`:
+- [x] **Step 2: Run it, watch it fail.** `npx vitest run tests/usePlanningGroups.test.js` → FAIL ("Failed to resolve import usePlanningGroups.js").
+- [x] **Step 3: Implement.** Create `web/src/composables/usePlanningGroups.js`:
 
 ```js
 import { computed } from 'vue';
@@ -503,8 +503,8 @@ export function usePlanningGroups() {
 }
 ```
 
-- [ ] **Step 4: Run it, watch it pass.** `npx vitest run tests/usePlanningGroups.test.js` → 7 passed.
-- [ ] **Step 5: Commit.** `cd /storage/development/lioneil/diskette && git add web/src/composables/usePlanningGroups.js web/tests/usePlanningGroups.test.js && git commit -m "feat(web): derive the Planning groups from the sprints and the board's tickets"`
+- [x] **Step 4: Run it, watch it pass.** `npx vitest run tests/usePlanningGroups.test.js` → 7 passed.
+- [x] **Step 5: Commit.** `cd /storage/development/lioneil/diskette && git add web/src/composables/usePlanningGroups.js web/tests/usePlanningGroups.test.js && git commit -m "feat(web): derive the Planning groups from the sprints and the board's tickets"`
 
 ### Task 3: Collapsed groups and the Closed sprints toggle
 
@@ -516,7 +516,7 @@ export function usePlanningGroups() {
 - Consumes: `useMeta() -> { meta }` (`meta.value.dir`), `useSprints() -> { sprints, loaded }`, `usePlanningGroups() -> { backlog }`, `PREFERENCES.planningCollapsed` (`'diskette.planning.collapsed'`), `PREFERENCES.planningClosed` (`'diskette.planning.closed'`)
 - Produces: `usePlanningCollapse() -> { isCollapsed(group: { code, state }): boolean, toggle(group): void, closedOpen: Ref<boolean>, toggleClosed(): void }`
 
-- [ ] **Step 1: Write the failing test.** Create `web/tests/usePlanningCollapse.test.js`:
+- [x] **Step 1: Write the failing test.** Create `web/tests/usePlanningCollapse.test.js`:
 
 ```js
 // @vitest-environment happy-dom
@@ -602,8 +602,8 @@ describe('the Closed sprints toggle', () => {
 });
 ```
 
-- [ ] **Step 2: Run it, watch it fail.** `npx vitest run tests/usePlanningCollapse.test.js` → FAIL (module not found).
-- [ ] **Step 3: Implement.** Create `web/src/composables/usePlanningCollapse.js`:
+- [x] **Step 2: Run it, watch it fail.** `npx vitest run tests/usePlanningCollapse.test.js` → FAIL (module not found).
+- [x] **Step 3: Implement.** Create `web/src/composables/usePlanningCollapse.js`:
 
 ```js
 import { reactive, ref, watch } from 'vue';
@@ -702,8 +702,8 @@ export function usePlanningCollapse() {
 }
 ```
 
-- [ ] **Step 4: Run it, watch it pass.** `npx vitest run tests/usePlanningCollapse.test.js` → 6 passed.
-- [ ] **Step 5: Commit.** `cd /storage/development/lioneil/diskette && git add web/src/composables/usePlanningCollapse.js web/tests/usePlanningCollapse.test.js && git commit -m "feat(web): remember the collapsed Planning groups and the Closed sprints toggle"`
+- [x] **Step 4: Run it, watch it pass.** `npx vitest run tests/usePlanningCollapse.test.js` → 6 passed.
+- [x] **Step 5: Commit.** `cd /storage/development/lioneil/diskette && git add web/src/composables/usePlanningCollapse.js web/tests/usePlanningCollapse.test.js && git commit -m "feat(web): remember the collapsed Planning groups and the Closed sprints toggle"`
 
 ### Task 4: Roving rows and keyboard navigation
 
@@ -716,7 +716,7 @@ export function usePlanningCollapse() {
 - Produces: `usePlanningRows() -> { isTabbable(list: 'main' | 'closed', code): boolean, stepFrom(list, code, key): string | undefined, remember(list, code): void }`
 - Produces: `usePlanningNavigation() -> { onKeydown(e: KeyboardEvent): void, onFocusin(e: FocusEvent): void }`. A row element has `data-row="<ticket code>"` and `data-list="main" | "closed"`.
 
-- [ ] **Step 1: Write the failing tests.** Create `web/tests/usePlanningRows.test.js`:
+- [x] **Step 1: Write the failing tests.** Create `web/tests/usePlanningRows.test.js`:
 
 ```js
 // @vitest-environment happy-dom
@@ -883,8 +883,8 @@ describe('Planning navigation', () => {
 });
 ```
 
-- [ ] **Step 2: Run them, watch them fail.** `cd /storage/development/lioneil/diskette/web && npx vitest run tests/usePlanningRows.test.js tests/usePlanningNavigation.test.js` → FAIL (modules not found).
-- [ ] **Step 3: Implement.** Create `web/src/composables/usePlanningRows.js`:
+- [x] **Step 2: Run them, watch them fail.** `cd /storage/development/lioneil/diskette/web && npx vitest run tests/usePlanningRows.test.js tests/usePlanningNavigation.test.js` → FAIL (modules not found).
+- [x] **Step 3: Implement.** Create `web/src/composables/usePlanningRows.js`:
 
 ```js
 import { computed, reactive } from 'vue';
@@ -985,8 +985,8 @@ export function usePlanningNavigation() {
 }
 ```
 
-- [ ] **Step 4: Run them, watch them pass.** `npx vitest run tests/usePlanningRows.test.js tests/usePlanningNavigation.test.js` → 9 passed.
-- [ ] **Step 5: Commit.** `cd /storage/development/lioneil/diskette && git add web/src/composables/usePlanningRows.js web/src/composables/usePlanningNavigation.js web/tests/usePlanningRows.test.js web/tests/usePlanningNavigation.test.js && git commit -m "feat(web): move through the Planning rows with the keyboard"`
+- [x] **Step 4: Run them, watch them pass.** `npx vitest run tests/usePlanningRows.test.js tests/usePlanningNavigation.test.js` → 9 passed.
+- [x] **Step 5: Commit.** `cd /storage/development/lioneil/diskette && git add web/src/composables/usePlanningRows.js web/src/composables/usePlanningNavigation.js web/tests/usePlanningRows.test.js web/tests/usePlanningNavigation.test.js && git commit -m "feat(web): move through the Planning rows with the keyboard"`
 
 ### Task 5: The shared progress bar, two icons and the ticket rows
 
@@ -999,7 +999,7 @@ export function usePlanningNavigation() {
 - Consumes: `useSprintDetails(sprint) -> { range, done }`, `usePlanningRows() -> { isTabbable(list, code) }`, `useTicketRoute() -> { open(code) }`, `useBoard() -> { columnDot(name), columnTitle(name) }`
 - Produces: `<SprintProgress :sprint :days />` (a sprint with `done_points` and `scope_points`; `days` as `sprintDays` returns it), `<PlanningRows :id :rows :list :handle :empty />`, `<PlanningRow :ticket :handle :list :tabbable />`
 
-- [ ] **Step 1: The progress component.** Create `web/src/components/shells/SprintProgress.vue`. The markup and styles are the bar, pace tick and numbers that `SprintDetails.vue` holds today, moved so the Planning cards draw the same thing:
+- [x] **Step 1: The progress component.** Create `web/src/components/shells/SprintProgress.vue`. The markup and styles are the bar, pace tick and numbers that `SprintDetails.vue` holds today, moved so the Planning cards draw the same thing:
 
 ```vue
 <script setup>
@@ -1102,7 +1102,7 @@ Edit `web/src/components/shells/SprintDetails.vue`. Add `import SprintProgress f
 
 with `    <SprintProgress :sprint="sprint" :days="days" />`. Delete these rules from its `<style scoped>`: `.dk-sprint-track`, `.dk-sprint-track .bar`, `.dk-sprint-track .bar > span`, `.dk-sprint-pace`, `.dk-sprint-numbers`, `.dk-sprint-numbers b` and `.dk-sprint-numbers .dk-sprint-late`.
 
-- [ ] **Step 2: The icons.** Create `web/src/components/icons/IconGripVertical.vue`:
+- [x] **Step 2: The icons.** Create `web/src/components/icons/IconGripVertical.vue`:
 
 ```vue
 <!-- Lucide "grip-vertical", https://lucide.dev/icons/grip-vertical -->
@@ -1132,7 +1132,7 @@ Create `web/src/components/icons/IconPencil.vue`:
 </template>
 ```
 
-- [ ] **Step 3: The row and the row list.** Create `web/src/components/planning/PlanningRow.vue`:
+- [x] **Step 3: The row and the row list.** Create `web/src/components/planning/PlanningRow.vue`:
 
 ```vue
 <script setup>
@@ -1360,8 +1360,8 @@ const { isTabbable } = usePlanningRows();
 </style>
 ```
 
-- [ ] **Step 4: Check it.** `cd /storage/development/lioneil/diskette/web && npx eslint src/components src/composables && npx prettier --check src/components && npm run lint:rules 2>&1 | tail -5 && npx stylelint "src/components/**/*.vue" && npx vitest run 2>&1 | tail -6` → no lint output, the rule tests pass, every test file passed.
-- [ ] **Step 5: Commit.** `cd /storage/development/lioneil/diskette && git add web/src/components && git commit -m "feat(web): add the Planning ticket rows and share the sprint progress bar"`
+- [x] **Step 4: Check it.** `cd /storage/development/lioneil/diskette/web && npx eslint src/components src/composables && npx prettier --check src/components && npm run lint:rules 2>&1 | tail -5 && npx stylelint "src/components/**/*.vue" && npx vitest run 2>&1 | tail -6` → no lint output, the rule tests pass, every test file passed.
+- [x] **Step 5: Commit.** `cd /storage/development/lioneil/diskette && git add web/src/components && git commit -m "feat(web): add the Planning ticket rows and share the sprint progress bar"`
 
 ### Task 6: The sprint and backlog groups
 
@@ -1374,7 +1374,7 @@ const { isTabbable } = usePlanningRows();
 - Produces: `useSprintGroup(sprint: MaybeRefOrGetter<Sprint>) -> { rows, summary, dates, days, stateText }` where `days` is `{ text, short, late, pace }` for the active sprint and the no-days value (`pace: null`) for any other
 - Produces: `<SprintGroup :sprint :closed />`, `<BacklogGroup />`
 
-- [ ] **Step 1: Write the failing test.** Create `web/tests/useSprintGroup.test.js`:
+- [x] **Step 1: Write the failing test.** Create `web/tests/useSprintGroup.test.js`:
 
 ```js
 // @vitest-environment happy-dom
@@ -1436,8 +1436,8 @@ describe('a sprint group', () => {
 });
 ```
 
-- [ ] **Step 2: Run it, watch it fail.** `npx vitest run tests/useSprintGroup.test.js` → FAIL (module not found).
-- [ ] **Step 3: Implement.** Create `web/src/composables/useSprintGroup.js`:
+- [x] **Step 2: Run it, watch it fail.** `npx vitest run tests/useSprintGroup.test.js` → FAIL (module not found).
+- [x] **Step 3: Implement.** Create `web/src/composables/useSprintGroup.js`:
 
 ```js
 import { computed, toValue } from 'vue';
@@ -1723,8 +1723,8 @@ const collapsed = computed(() => isCollapsed(backlog));
 </style>
 ```
 
-- [ ] **Step 4: Run the test and the checks.** `npx vitest run tests/useSprintGroup.test.js` → 4 passed, then `npx eslint src && npx prettier --check src && npx stylelint "src/**/*.{vue,css}"` → no output.
-- [ ] **Step 5: Commit.** `cd /storage/development/lioneil/diskette && git add web/src/composables/useSprintGroup.js web/src/components/planning web/tests/useSprintGroup.test.js && git commit -m "feat(web): add the sprint and backlog groups of the Planning page"`
+- [x] **Step 4: Run the test and the checks.** `npx vitest run tests/useSprintGroup.test.js` → 4 passed, then `npx eslint src && npx prettier --check src && npx stylelint "src/**/*.{vue,css}"` → no output.
+- [x] **Step 5: Commit.** `cd /storage/development/lioneil/diskette && git add web/src/composables/useSprintGroup.js web/src/components/planning web/tests/useSprintGroup.test.js && git commit -m "feat(web): add the sprint and backlog groups of the Planning page"`
 
 ### Task 7: The page model, the page, the route and the sidebar entry
 
@@ -1738,7 +1738,7 @@ const collapsed = computed(() => isCollapsed(backlog));
 - Produces: `usePlanning() -> { state: ComputedRef<'loading' | 'error' | 'empty' | 'ready'>, reload(): Promise<void> }`; it loads the tickets and the sprints when its component mounts
 - Produces: `useColumnNavigation().goTo(name)` goes to `/board` first when the Planning page is current
 
-- [ ] **Step 1: Write the failing tests.** Create `web/tests/usePlanning.test.js`:
+- [x] **Step 1: Write the failing tests.** Create `web/tests/usePlanning.test.js`:
 
 ```js
 // @vitest-environment happy-dom
@@ -1849,8 +1849,8 @@ describe('jumping to a column', () => {
 });
 ```
 
-- [ ] **Step 2: Run them, watch them fail.** `npx vitest run tests/usePlanning.test.js tests/useColumnNavigation.test.js` → FAIL (`usePlanning.js` not found; `push` never called).
-- [ ] **Step 3: Implement the model.** Create `web/src/composables/usePlanning.js`:
+- [x] **Step 2: Run them, watch them fail.** `npx vitest run tests/usePlanning.test.js tests/useColumnNavigation.test.js` → FAIL (`usePlanning.js` not found; `push` never called).
+- [x] **Step 3: Implement the model.** Create `web/src/composables/usePlanning.js`:
 
 ```js
 import { computed, onMounted, ref } from 'vue';
@@ -1901,7 +1901,7 @@ Edit `web/src/composables/useColumnNavigation.js`: add `import { useRouter } fro
     isolateColumn(name);
 ```
 
-- [ ] **Step 4: The view, the page, the route and the sidebar.** Create `web/src/components/planning/PlanningView.vue`:
+- [x] **Step 4: The view, the page, the route and the sidebar.** Create `web/src/components/planning/PlanningView.vue`:
 
 ```vue
 <script setup>
@@ -2173,13 +2173,13 @@ Replace the Views `<nav>`:
     </nav>
 ```
 
-- [ ] **Step 5: Run everything, then commit.** `cd /storage/development/lioneil/diskette/web && npx vitest run 2>&1 | tail -8` → every file passed (the new `usePlanning` and `useColumnNavigation` tests included); `npx eslint . && npx prettier --check . && npx stylelint "src/**/*.{vue,css}" && npm run lint:rules 2>&1 | tail -3` → no output and the rule tests pass; `npm run build 2>&1 | tail -5` → built. Then `cd /storage/development/lioneil/diskette && git add web/src web/tests && git commit -m "feat(web): add the Planning page with its sidebar entry and drawer route"`
+- [x] **Step 5: Run everything, then commit.** `cd /storage/development/lioneil/diskette/web && npx vitest run 2>&1 | tail -8` → every file passed (the new `usePlanning` and `useColumnNavigation` tests included); `npx eslint . && npx prettier --check . && npx stylelint "src/**/*.{vue,css}" && npm run lint:rules 2>&1 | tail -3` → no output and the rule tests pass; `npm run build 2>&1 | tail -5` → built. Then `cd /storage/development/lioneil/diskette && git add web/src web/tests && git commit -m "feat(web): add the Planning page with its sidebar entry and drawer route"`
 
 ### Testing
 
-- [ ] **Unit** · `web/tests/useSprints.test.js` (a failed load is recorded and cleared), `useTicketRoute.test.js` (view and drawer routes), `usePlanningGroups.test.js` (order, rows, tallies, completion, reload), `usePlanningCollapse.test.js` (defaults, persistence, pruning, the toggle), `usePlanningRows.test.js` and `usePlanningNavigation.test.js` (roving stop, arrows, focus return), `useSprintGroup.test.js` (dates, days, state text), `usePlanning.test.js` (the four states), `useColumnNavigation.test.js` (goes to the board first).
+- [x] **Unit** · `web/tests/useSprints.test.js` (a failed load is recorded and cleared), `useTicketRoute.test.js` (view and drawer routes), `usePlanningGroups.test.js` (order, rows, tallies, completion, reload), `usePlanningCollapse.test.js` (defaults, persistence, pruning, the toggle), `usePlanningRows.test.js` and `usePlanningNavigation.test.js` (roving stop, arrows, focus return), `useSprintGroup.test.js` (dates, days, state text), `usePlanning.test.js` (the four states), `useColumnNavigation.test.js` (goes to the board first).
 - [x] **Feature** · N/A: the web board has no component test library, so page behavior is covered by the composable tests above and the Manual below.
-- [ ] **Verification** · Spec VP-1, VP-2, VP-3 and VP-4. Tick only after each Verified when holds (use the `verification` skill).
+- [x] **Verification** · Spec VP-1, VP-2, VP-3 and VP-4. Tick only after each Verified when holds (use the `verification` skill).
 
 ##### Manual *(covers VP-1, VP-2, VP-3, VP-4)*
 1. Build the board and the binary: `cd /storage/development/lioneil/diskette/web && npm run build && cd .. && go build -o /tmp/diskette ./cmd/diskette`. Expect no error output.
