@@ -47,15 +47,15 @@ The Planning page gets a filter field in a header bar shared with the board. Typ
 - Consumes: `usePlanningGroups()` returning `{ active, planned, closed, backlog, rowsFor, groupsInOrder, ... }`, with `rowsFor(group: { code: string }) => object[]` the whole group's rows in planning order; `usePlanningCollapse()` returning `{ closedOpen }`; `useAnnounce()` returning `{ announce(text: string) }`; `useFormat()` returning `{ count(n: number, noun: string) => string }` ("3 tickets", "1 ticket").
 - Produces: `matchesText(ticket: { code?: string, title?: string }, query: string) => boolean`, with the query already trimmed and lowercased; `usePlanningFilter()` returning `{ text: Ref<string>, isFiltering: ComputedRef<boolean>, shownRowsFor(group) => object[], matchText(group) => string, placeAmongShown(code: string, group, shownIndex: number) => number | null }`.
 
-- [ ] **Step 1: Write the failing tests.** `ticketText.test.js`: `matchesText` is true for an empty query; true for a part of the title or the code in any case once the caller lowercased the query (`matchesText({ code: 'PLN-0007', title: 'Cart icon badge' }, 'cart')` and `'pln-0007'`); false for `'zzz'`; a missing title still matches by code. `usePlanningFilter.test.js`, loading fresh modules with `vi.resetModules()` and seeding `useMeta`, `useSprints` and `useBoard` the way `web/tests/usePlanningRows.test.js` does, with the active sprint SPRINT-0003 holding PLN-0002 "Pay with a saved card", PLN-0007 "Cart icon badge", PLN-0005 "Coupon field", PLN-0006 "Empty cart message", PLN-0003 "Fix the total rounding" in that order, and a Backlog of PLN-0008 "Wishlist page", PLN-0010 "Order history":
+- [x] **Step 1: Write the failing tests.** `ticketText.test.js`: `matchesText` is true for an empty query; true for a part of the title or the code in any case once the caller lowercased the query (`matchesText({ code: 'PLN-0007', title: 'Cart icon badge' }, 'cart')` and `'pln-0007'`); false for `'zzz'`; a missing title still matches by code. `usePlanningFilter.test.js`, loading fresh modules with `vi.resetModules()` and seeding `useMeta`, `useSprints` and `useBoard` the way `web/tests/usePlanningRows.test.js` does, with the active sprint SPRINT-0003 holding PLN-0002 "Pay with a saved card", PLN-0007 "Cart icon badge", PLN-0005 "Coupon field", PLN-0006 "Empty cart message", PLN-0003 "Fix the total rounding" in that order, and a Backlog of PLN-0008 "Wishlist page", PLN-0010 "Order history":
   - `isFiltering` is false for `''` and `'   '`, true for `'cart'`.
   - With text `'  CART '`, `shownRowsFor(SPRINT-0003)` lists PLN-0007, PLN-0006; `shownRowsFor(backlog)` is empty; `matchText(SPRINT-0003)` is `'2 of 5 match'`; `matchText(backlog)` is `'0 of 2 match'`.
   - With text `''`, `shownRowsFor(group)` equals `rowsFor(group)` and `placeAmongShown(code, group, i)` returns `i`.
   - `placeAmongShown` with text `'cart'` in SPRINT-0003 (whole order PLN-0002, PLN-0007, PLN-0005, PLN-0006, PLN-0003; shown PLN-0007, PLN-0006): PLN-0006 at shown index 0 gives 1 (before PLN-0007, after the hidden PLN-0002); PLN-0007 at shown index 1 gives 3 (directly after PLN-0006, ahead of the hidden PLN-0003); a Backlog ticket PLN-0008 entering SPRINT-0003 at shown index 2 gives 4 (after PLN-0006); at shown index 0 it gives 1.
   - `placeAmongShown('PLN-0002', backlog, 0)` with text `'cart'` returns `null`, since the Backlog shows no other row.
   - With fake timers: setting the text to `'cart'` announces nothing before 500ms and `'2 tickets match'` at 500ms; `'wishlist'` announces `'1 ticket matches'`; `'zzz'` announces `'No tickets match'`; typing again within 500ms restarts the wait, so only the last text is announced; setting `''` announces nothing. A collapsed group's matches count; a closed sprint's rows count only while `closedOpen` is true.
-- [ ] **Step 2: Run them, watch them fail.** `cd web && npx vitest run tests/ticketText.test.js tests/usePlanningFilter.test.js` fails: the modules do not exist.
-- [ ] **Step 3: Implement.** Move `matchesText` to `web/src/ticketText.js` as an export with its comment, and import it in `useBoardView.js`. Write `usePlanningFilter.js` with a module-level `text = ref('')` and the members above. `placeAmongShown` follows this rule exactly:
+- [x] **Step 2: Run them, watch them fail.** `cd web && npx vitest run tests/ticketText.test.js tests/usePlanningFilter.test.js` fails: the modules do not exist.
+- [x] **Step 3: Implement.** Move `matchesText` to `web/src/ticketText.js` as an export with its comment, and import it in `useBoardView.js`. Write `usePlanningFilter.js` with a module-level `text = ref('')` and the members above. `placeAmongShown` follows this rule exactly:
 
 ```js
 // others: the shown rows without code; whole: the group's rows without code.
@@ -67,8 +67,8 @@ return shownIndex > 0 ? at + 1 : at;
 ```
 
   The announcement is one module-level `watch` on the text, made once on first use, with a 500ms timer that is cleared on each change; it counts `shownRowsFor` over `groupsInOrder()` plus the closed sprints while `closedOpen` is true, and says nothing when the trimmed text is empty. Its words are `count(n, 'ticket') + ' match'` for more than one, `'1 ticket matches'` for one, `'No tickets match'` for none.
-- [ ] **Step 4: Run them, watch them pass.** Same command, then `npx vitest run tests/useBoardView` to show the board's filter is unchanged.
-- [ ] **Step 5: Commit.** `git add -A web && git commit -m "feat(web): filter the planning rows by code or title"`.
+- [x] **Step 4: Run them, watch them pass.** Same command, then `npx vitest run tests/useBoardView` to show the board's filter is unchanged.
+- [x] **Step 5: Commit.** `git add -A web && git commit -m "feat(web): filter the planning rows by code or title"`.
 
 ### Task 1.2: Navigation and moves over the shown rows
 
@@ -80,14 +80,14 @@ return shownIndex > 0 ? at + 1 : at;
 - Consumes: `usePlanningFilter()` returning `{ text: Ref<string>, isFiltering: ComputedRef<boolean>, shownRowsFor(group) => object[], placeAmongShown(code: string, group, shownIndex: number) => number | null }`; `useBacklogMoves()` returning `{ reorder(code, position, said?, { animate }?), moveToGroup(code, group, position?, { animate }?) }`, where `position` is the 0-based place in the whole group after the move and `null` means no position.
 - Produces: no new exports; the three composables keep their return values.
 
-- [ ] **Step 1: Write the failing tests.** Each file seeds the filter text through `usePlanningFilter().text.value = 'cart'` after loading fresh modules, with the SPRINT-0003 rows PLN-0002, PLN-0007, PLN-0005, PLN-0006, PLN-0003 and a Backlog of PLN-0008, PLN-0010:
+- [x] **Step 1: Write the failing tests.** Each file seeds the filter text through `usePlanningFilter().text.value = 'cart'` after loading fresh modules, with the SPRINT-0003 rows PLN-0002, PLN-0007, PLN-0005, PLN-0006, PLN-0003 and a Backlog of PLN-0008, PLN-0010:
   - `usePlanningRows.test.js`: "steps over the rows the filter hides": `stepFrom('main', 'PLN-0007', 'ArrowDown')` is `'PLN-0006'`; Home gives `'PLN-0007'`; `isTabbable('main', 'PLN-0007')` is true and `isTabbable('main', 'PLN-0002')` is false.
   - `useBacklogMoves.test.js`: "moves a row past the rows the filter hides with Alt and Up": Alt+ArrowUp on PLN-0006 sends an edit with `position: 1`. "moves a row after the next shown row with Alt and Down": Alt+ArrowDown on PLN-0007 sends `position: 3` (after PLN-0006 in the whole group without PLN-0007: PLN-0002, PLN-0005, PLN-0006, PLN-0003). "leaves the group from its last shown row": Alt+ArrowDown on PLN-0006 moves it to the Backlog at position 0. "focuses the next shown row when a ticket leaves": after a done ticket sent to the Backlog from between hidden rows, focus goes to the next shown row's `[data-row]`, else the previous shown row, else the chevron.
   - `usePlanningSortable.test.js`: "places a drop among the shown rows in the whole group": a drop of PLN-0006 at index 0 of a list holding PLN-0007 and PLN-0006 calls `reorder('PLN-0006', 1)`. "makes no write for a drop back in place under a filter": a drop of PLN-0006 at index 1 of that list calls nothing. "sends no position into a group that shows no other row": a drop of PLN-0007 into the Backlog list showing no row calls `moveToGroup('PLN-0007', backlog, null)`.
-- [ ] **Step 2: Run them, watch them fail.** `cd web && npx vitest run tests/usePlanningRows.test.js tests/useBacklogMoves.test.js tests/usePlanningSortable.test.js`: the new cases fail.
-- [ ] **Step 3: Implement.** In `usePlanningRows`, the `shown` helper maps groups through `shownRowsFor`. In `useBacklogMoves`, `selectorAfterLeaving` reads `shownRowsFor(group)`; `onMoveKey` finds `at` among `shownRowsFor(from)`, and when a shown neighbour exists calls `reorder(code, placeAmongShown(code, from, at ± 1), undefined, { animate: true })`; the step into a neighbouring group keeps today's whole-group positions (`rowsFor(target).length` going up, `0` going down). In `usePlanningSortable.drop`, the index among `rowsOf(e.to)` is a shown index: within a group, convert it with `placeAmongShown(code, group, position)` and return when it equals the row's index in `rowsFor(group)`; into another group, pass `placeAmongShown(code, group, position)` (which is `null` when the group shows no other row) in place of `rows.length > 1 ? position : null`. Unfiltered, both paths behave exactly as today, which the existing tests prove.
-- [ ] **Step 4: Run them, watch them pass.** Same command → PASS, existing cases included.
-- [ ] **Step 5: Commit.** `git add -A web && git commit -m "feat(web): move planning rows among the rows a filter shows"`.
+- [x] **Step 2: Run them, watch them fail.** `cd web && npx vitest run tests/usePlanningRows.test.js tests/useBacklogMoves.test.js tests/usePlanningSortable.test.js`: the new cases fail.
+- [x] **Step 3: Implement.** In `usePlanningRows`, the `shown` helper maps groups through `shownRowsFor`. In `useBacklogMoves`, `selectorAfterLeaving` reads `shownRowsFor(group)`; `onMoveKey` finds `at` among `shownRowsFor(from)`, and when a shown neighbour exists calls `reorder(code, placeAmongShown(code, from, at ± 1), undefined, { animate: true })`; the step into a neighbouring group keeps today's whole-group positions (`rowsFor(target).length` going up, `0` going down). In `usePlanningSortable.drop`, the index among `rowsOf(e.to)` is a shown index: within a group, convert it with `placeAmongShown(code, group, position)` and return when it equals the row's index in `rowsFor(group)`; into another group, pass `placeAmongShown(code, group, position)` (which is `null` when the group shows no other row) in place of `rows.length > 1 ? position : null`. Unfiltered, both paths behave exactly as today, which the existing tests prove.
+- [x] **Step 4: Run them, watch them pass.** Same command → PASS, existing cases included.
+- [x] **Step 5: Commit.** `git add -A web && git commit -m "feat(web): move planning rows among the rows a filter shows"`.
 
 ### Task 1.3: `PageHeader`, used by the board
 
@@ -99,11 +99,11 @@ return shownIndex > 0 ? at + 1 : at;
 **Interfaces:**
 - Produces: `<PageHeader title="Board" width="full" :sticky="false">` with a default slot after the `h1`. Props: `title: String` (required), `width: 'full' | 'container'` (default `'full'`), `sticky: Boolean` (default `false`). It renders `<header class="dk-page-header">` with the classes `dk-page-header-container` and `dk-page-header-sticky` when those apply, an inner `div.dk-page-header-row`, the `h1`, and the slot.
 
-- [ ] **Step 1: Write the failing test.** `PageHeader.test.js` with `@vue/test-utils` `mount`: renders the title in an `h1` and the slot after it; has neither modifier class by default; `width: 'container'` adds `dk-page-header-container`; `sticky: true` adds `dk-page-header-sticky`.
-- [ ] **Step 2: Run it, watch it fail.** `cd web && npx vitest run tests/PageHeader.test.js`: the component does not exist.
-- [ ] **Step 3: Implement.** Move the bar's own rules from `BoardToolbar.vue`'s `.dk-head` and `.dk-head h1` (background, border, 55px min height, padding, row layout with `gap: 8px 12px`, the h1 type, and their 760px variants) into `PageHeader.vue` under `.dk-page-header` and `.dk-page-header-row`. In container mode the row is `max-width: 880px; margin: 0 auto; padding: 0 22px; box-sizing: border-box` (16px side padding at 760px and below) and the header's own side padding is 0. Sticky is `position: sticky; top: 0; z-index: 3` (above the rows, below the drawer's scrim at `z-index: 2` inside the overlays root and every menu and dialog, which are teleported). `BoardToolbar.vue` renders `<PageHeader title="Board">` holding its count and tools; its board-only rules (`.dk-head-count`, `.dk-tools`, `.dk-filterbar`, `.dk-filters`, the `dk-main` 940px container rule's wrap with `.dk-tools { display: contents }`) stay in `BoardToolbar.vue`, reaching the header's row with `:deep()` where they must. Take a screenshot of the board header at 1440, 940 and 390px before the change, and compare after.
-- [ ] **Step 4: Run it, watch it pass.** Same command, then `npx vitest run` for the whole suite.
-- [ ] **Step 5: Commit.** `git add -A web && git commit -m "refactor(web): share the board's header bar as a page header"`.
+- [x] **Step 1: Write the failing test.** `PageHeader.test.js` with `@vue/test-utils` `mount`: renders the title in an `h1` and the slot after it; has neither modifier class by default; `width: 'container'` adds `dk-page-header-container`; `sticky: true` adds `dk-page-header-sticky`.
+- [x] **Step 2: Run it, watch it fail.** `cd web && npx vitest run tests/PageHeader.test.js`: the component does not exist.
+- [x] **Step 3: Implement.** Move the bar's own rules from `BoardToolbar.vue`'s `.dk-head` and `.dk-head h1` (background, border, 55px min height, padding, row layout with `gap: 8px 12px`, the h1 type, and their 760px variants) into `PageHeader.vue` under `.dk-page-header` and `.dk-page-header-row`. In container mode the row is `max-width: 880px; margin: 0 auto; padding: 0 22px; box-sizing: border-box` (16px side padding at 760px and below) and the header's own side padding is 0. Sticky is `position: sticky; top: 0; z-index: 3` (above the rows, below the drawer's scrim at `z-index: 2` inside the overlays root and every menu and dialog, which are teleported). `BoardToolbar.vue` renders `<PageHeader title="Board">` holding its count and tools; its board-only rules (`.dk-head-count`, `.dk-tools`, `.dk-filterbar`, `.dk-filters`, the `dk-main` 940px container rule's wrap with `.dk-tools { display: contents }`) stay in `BoardToolbar.vue`, reaching the header's row with `:deep()` where they must. Take a screenshot of the board header at 1440, 940 and 390px before the change, and compare after.
+- [x] **Step 4: Run it, watch it pass.** Same command, then `npx vitest run` for the whole suite.
+- [x] **Step 5: Commit.** `git add -A web && git commit -m "refactor(web): share the board's header bar as a page header"`.
 
 ### Task 1.4: The Planning header and group headings
 
@@ -114,25 +114,25 @@ return shownIndex > 0 ? at + 1 : at;
 **Interfaces:**
 - Consumes: `usePlanningFilter()` returning `{ text, isFiltering, shownRowsFor(group), matchText(group) }`; `<PageHeader title width sticky>` with a default slot; `<SearchInput v-model clearable label placeholder>` which passes other attributes, such as `disabled` and `class`, to its input; `<PlanningRows :rows :empty ...>`.
 
-- [ ] **Step 1: Write the failing test.** In `useShortcutTable.test.js`, the board scope's "/" row label is `'Filter the board or the Planning page'` and its Esc row label is `'Clear the board or Planning page filter'`.
-- [ ] **Step 2: Run it, watch it fail.** `cd web && npx vitest run tests/useShortcutTable.test.js`.
-- [ ] **Step 3: Implement.**
+- [x] **Step 1: Write the failing test.** In `useShortcutTable.test.js`, the board scope's "/" row label is `'Filter the board or the Planning page'` and its Esc row label is `'Clear the board or Planning page filter'`.
+- [x] **Step 2: Run it, watch it fail.** `cd web && npx vitest run tests/useShortcutTable.test.js`.
+- [x] **Step 3: Implement.**
   - `useShortcutTable.js`: the two labels.
   - `PlanningMainWindow.vue`: replace the `.page-head` block with `<PageHeader title="Planning" width="container" sticky>` as the first child of `.dk-planning`, before `.dk-planning-page`. In its slot, while `state` is `'loading'` or the groups are shown, `SearchInput v-model="text" clearable label="Filter tickets" placeholder="Filter by code or title"`, `:disabled="state === 'loading'"`, pushed right with `margin-left: auto`, then Plan a sprint for a writer at the Button's default small size with its N kbd. Above 760px the field (`flex: 0 1 240px`) and the button are both 32px tall; at 760px and below the field takes `flex: 1 1 100%` on its own line after the button (`order` puts it there), 36px tall with 16px input text, and the kbd hint is hidden as today. A `keydown` handler on the field blurs it when Escape arrives with the field already empty and the event not already handled (`!e.defaultPrevented`). `.dk-planning` gets `scroll-padding-top` equal to the bar's rendered height at each width (55px above 760px; measure the two-line height at 390px). Drop the `.dk-planning-page .page-head` rule.
   - `SprintGroup.vue` and `BacklogGroup.vue`: pass `shownRowsFor(group)` as `rows` and, while `isFiltering`, `empty="No tickets match"`. In the heading's sub line, after the tally span, a `span.dk-planning-match` holding `matchText(group)` while `isFiltering`, with a `· ` separator drawn by `::before` that is hidden at 760px and below, where the sub line wraps it onto its own line. The tally stays the whole group's.
-- [ ] **Step 4: Run it, watch it pass.** Same command, then the whole suite with `npx vitest run`.
-- [ ] **Step 5: Commit.** `git add -A web && git commit -m "feat(web): filter field in the planning header"`.
+- [x] **Step 4: Run it, watch it pass.** Same command, then the whole suite with `npx vitest run`.
+- [x] **Step 5: Commit.** `git add -A web && git commit -m "feat(web): filter field in the planning header"`.
 
 ### Task 1.5: The whole check set and the browser
 
-- [ ] **Step 1: Checks.** `cd web && npx vitest run && npm run lint && npm run build`, then `cd .. && go test ./... && go build -o /tmp/diskette ./cmd/diskette`. All pass; the build reports its size against the 150 KB initial budget.
-- [ ] **Step 2: Browser.** Run the Manual below headless with Playwright (`playwright-core` from `/storage/development/codrasil/itinerarium/node_modules/playwright-core`), at 1440 and 390px, light and dark, and record the measured heights and edges.
-- [ ] **Step 3: Commit any fix** from the browser run with a `fix(web): ...` subject.
+- [x] **Step 1: Checks.** `cd web && npx vitest run && npm run lint && npm run build`, then `cd .. && go test ./... && go build -o /tmp/diskette ./cmd/diskette`. All pass; the build reports its size against the 150 KB initial budget.
+- [x] **Step 2: Browser.** Run the Manual below headless with Playwright (`playwright-core` from `/storage/development/codrasil/itinerarium/node_modules/playwright-core`), at 1440 and 390px, light and dark, and record the measured heights and edges.
+- [x] **Step 3: Commit any fix** from the browser run with a `fix(web): ...` subject.
 
 ### Testing
 
-- [ ] **Unit** · `web/tests/ticketText.test.js`, `web/tests/usePlanningFilter.test.js`, `web/tests/PageHeader.test.js`, and the new cases in `web/tests/usePlanningRows.test.js`, `web/tests/useBacklogMoves.test.js`, `web/tests/usePlanningSortable.test.js`, `web/tests/useShortcutTable.test.js`.
-- [ ] **Feature** · the headless browser run of the Manual against the rebuilt binary, at 1440 and 390px.
+- [x] **Unit** · `web/tests/ticketText.test.js`, `web/tests/usePlanningFilter.test.js`, `web/tests/PageHeader.test.js`, and the new cases in `web/tests/usePlanningRows.test.js`, `web/tests/useBacklogMoves.test.js`, `web/tests/usePlanningSortable.test.js`, `web/tests/useShortcutTable.test.js`.
+- [x] **Feature** · the headless browser run of the Manual against the rebuilt binary, at 1440 and 390px.
 - [ ] **Verification** · Spec VP-1, VP-2, VP-3, VP-4, VP-5: tick only after each Verified when holds (use the `verification` skill).
 
 ##### Manual *(covers VP-1, VP-2, VP-3, VP-4, VP-5)*
