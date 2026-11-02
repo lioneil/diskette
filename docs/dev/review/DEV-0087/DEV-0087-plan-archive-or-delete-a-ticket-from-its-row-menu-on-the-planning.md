@@ -44,11 +44,11 @@
 - Consumes: `useConfirm().ask({ title, message, action, typed? }) -> Promise<boolean>`; `writes.archive(code) -> Promise<boolean>`, `writes.remove(code) -> Promise<boolean>` from `useTicketWrites`.
 - Produces: `useTicketRemoval(writes) -> { confirmArchive(code: string): Promise<boolean>, confirmDelete(code: string): Promise<boolean> }`.
 
-- [ ] **Step 1: Write the failing tests** in `web/tests/useTicketRemoval.test.js`: `confirmArchive` calls `ask` with the archive title, message and action, then `writes.archive(code)`, and resolves its result; `confirmDelete` calls `ask` with the delete title, message, action and `typed: code`, then `writes.remove(code)`; a cancel resolves false and calls neither write; a refused write resolves false.
-- [ ] **Step 2: Run them, watch them fail**: `cd web && npx vitest run tests/useTicketRemoval.test.js`.
-- [ ] **Step 3: Implement** the composable, then make `useTicketActions`'s `archive` and `remove` call it and `close()` on true.
-- [ ] **Step 4: Run** `npx vitest run tests/useTicketRemoval.test.js tests/useTicketActions.test.js`: all pass.
-- [ ] **Step 5: Commit**: `refactor(web): share the archive and delete confirmations`.
+- [x] **Step 1: Write the failing tests** in `web/tests/useTicketRemoval.test.js`: `confirmArchive` calls `ask` with the archive title, message and action, then `writes.archive(code)`, and resolves its result; `confirmDelete` calls `ask` with the delete title, message, action and `typed: code`, then `writes.remove(code)`; a cancel resolves false and calls neither write; a refused write resolves false.
+- [x] **Step 2: Run them, watch them fail**: `cd web && npx vitest run tests/useTicketRemoval.test.js`.
+- [x] **Step 3: Implement** the composable, then make `useTicketActions`'s `archive` and `remove` call it and `close()` on true.
+- [x] **Step 4: Run** `npx vitest run tests/useTicketRemoval.test.js tests/useTicketActions.test.js`: all pass.
+- [x] **Step 5: Commit**: `refactor(web): share the archive and delete confirmations`.
 
 ### Task 1.2: The row menu items and `removeRow`
 
@@ -58,23 +58,23 @@
 - Consumes: `useTicketRemoval(useTicketWrites()) -> { confirmArchive, confirmDelete }`; `selectorAfterLeaving(code, group) -> string` inside `useBacklogMoves`.
 - Produces: `useBacklogMoves().removeRow(code: string, write: () => Promise<boolean>) -> Promise<void>`.
 
-- [ ] **Step 1: Write the failing tests.** In `useBacklogMoves.test.js`: `removeRow` with a write that removes the ticket from `tickets` and resolves true focuses the row below; the last row focuses the row above; the only row focuses `[data-group="…"] [data-chevron]`; a write resolving false focuses the row itself. In `usePlanningRowMenu.test.js`: a writer's items end with `copy-link`, a separator, `archive` (icon `IconArchive`) and `delete` (icon `IconTrash2`, `danger: true`); the existing reader and closed-sprint tests now also assert neither key is present; picking `archive` asks the archive question and, confirmed, calls the archive API; picking `delete` asks with the code to type.
-- [ ] **Step 2: Run them, watch them fail**: `npx vitest run tests/useBacklogMoves.test.js tests/usePlanningRowMenu.test.js`.
-- [ ] **Step 3: Implement** `removeRow` (read the target with `selectorAfterLeaving` before awaiting the write; on true `focusAt(target)`, else `focusRow(code)`), return it from `useBacklogMoves`, then add the two items after the existing `copy-link` item behind the same `canWrite` and not-closed condition the moves use, and the two pick branches.
-- [ ] **Step 4: Run** the two test files: all pass.
-- [ ] **Step 5: Commit**: `feat(web): archive or delete a ticket from its Planning row menu`.
+- [x] **Step 1: Write the failing tests.** In `useBacklogMoves.test.js`: `removeRow` with a write that removes the ticket from `tickets` and resolves true focuses the row below; the last row focuses the row above; the only row focuses `[data-group="…"] [data-chevron]`; a write resolving false focuses the row itself. In `usePlanningRowMenu.test.js`: a writer's items end with `copy-link`, a separator, `archive` (icon `IconArchive`) and `delete` (icon `IconTrash2`, `danger: true`); the existing reader and closed-sprint tests now also assert neither key is present; picking `archive` asks the archive question and, confirmed, calls the archive API; picking `delete` asks with the code to type.
+- [x] **Step 2: Run them, watch them fail**: `npx vitest run tests/useBacklogMoves.test.js tests/usePlanningRowMenu.test.js`.
+- [x] **Step 3: Implement** `removeRow` (read the target with `selectorAfterLeaving` before awaiting the write; on true `focusAt(target)`, else `focusRow(code)`), return it from `useBacklogMoves`, then add the two items after the existing `copy-link` item behind the same `canWrite` and not-closed condition the moves use, and the two pick branches.
+- [x] **Step 4: Run** the two test files: all pass.
+- [x] **Step 5: Commit**: `feat(web): archive or delete a ticket from its Planning row menu`.
 
 ### Task 1.3: The whole check set and the browser
 
-- [ ] **Step 1:** In `web/`: `npx vitest run`, `npx eslint src tests`, `npm run lint:rules`, `npx stylelint "src/**/*.{css,vue}"`, `npx prettier --check src tests`, `npm run lint`, `npm run build` (initial JS within the 150 KB budget). All clean.
-- [ ] **Step 2:** Rebuild the binary: `cd web && npm run build && cd .. && go build -o /tmp/diskette ./cmd/diskette`.
-- [ ] **Step 3:** Drive the Manual below in a headless browser.
+- [x] **Step 1:** In `web/`: `npx vitest run`, `npx eslint src tests`, `npm run lint:rules`, `npx stylelint "src/**/*.{css,vue}"`, `npx prettier --check src tests`, `npm run lint`, `npm run build` (initial JS within the 150 KB budget). All clean.
+- [x] **Step 2:** Rebuild the binary: `cd web && npm run build && cd .. && go build -o /tmp/diskette ./cmd/diskette`.
+- [x] **Step 3:** Drive the Manual below in a headless browser.
 
 ### Testing
 
-- [ ] **Unit** · `web/tests/useTicketRemoval.test.js`, `web/tests/useBacklogMoves.test.js`, `web/tests/usePlanningRowMenu.test.js`, `web/tests/useTicketActions.test.js`.
-- [ ] **Feature** · N/A: no server change; the browser run below covers the assembled page.
-- [ ] **Verification** · Spec VP-1, VP-2, VP-3: tick only after each Verified when holds.
+- [x] **Unit** · `web/tests/useTicketRemoval.test.js`, `web/tests/useBacklogMoves.test.js`, `web/tests/usePlanningRowMenu.test.js`, `web/tests/useTicketActions.test.js`.
+- [x] **Feature** · N/A: no server change; the browser run below covers the assembled page.
+- [x] **Verification** · Spec VP-1, VP-2, VP-3: tick only after each Verified when holds. Driven 2026-11-02 at 1440 and 390 px; the reader case through a `can_write: false` meta answer.
 
 ##### Manual *(covers VP-1, VP-2, VP-3)*
 
@@ -89,24 +89,29 @@
 9. Cancel each dialog once (button and Escape): nothing changes and focus is on the row.
 10. Archive a ticket through the CLI in the scratch project without waiting for the page to update (or stop the live update by stopping and restarting the server around the pick), then pick Archive on its row: expect a warning toast with the server's reason, and the row focused.
 11. At 390x844 open a row menu: Archive and Delete permanently are bottom-sheet rows.
-12. Open http://<LAN address>:7759/planning (read-only): the row menu has Open and Copy link only.
+12. Read-only: the server counts this machine's own LAN address as a writer, so in the headless browser answer `/api/v1/meta` with `can_write: false` (route the request, fetch it and change the field). Open a row's ⋯ menu: Open and Copy link only.
 13. Cleanup: stop the server by its PID and remove the scratch copy.
 
 ## User Testing Guide
 
+*Rehearsed 2026-11-02: driven end to end, 2 steps corrected.*
+*Needs you: nothing.*
+
 ### Setup
 
-1. Rebuild: `cd web && npm run build && cd .. && go build -o /tmp/diskette ./cmd/diskette` (done by the agent before the hand-off).
-2. Serve your test project with `/tmp/diskette serve` in the foreground and open its Planning page.
+1. Rebuilt already: `/tmp/diskette` holds this branch (`cd web && npm run build && cd .. && go build -o /tmp/diskette ./cmd/diskette` to redo it).
+2. Make a throwaway copy of the test project: `rm -rf /tmp/row-remove-try && cp -a /tmp/planning-moves /tmp/row-remove-try && cd /tmp/row-remove-try`.
+3. Run `/tmp/diskette serve --port 7760` there in the foreground and open http://127.0.0.1:7760/planning.
 
 ### Walkthrough *(covers VP-1, VP-2, VP-3)*
 
-1. Open a Backlog row's ⋯ menu: it ends with Archive and Delete permanently, the latter in red.
-2. Pick Archive and confirm: the row leaves, "Archived DEV-…" shows, the Backlog's totals drop, and focus is on the next row.
-3. Pick Delete permanently on another row: type its code to enable Delete, confirm, and see "Deleted DEV-…".
-4. Open a row menu and pick Archive, then Cancel: nothing changes and focus is back on the row.
-5. Open the row menu of a ticket in a closed sprint: no Archive or Delete.
+1. Point at a Backlog row and open its ⋯ menu: it ends with a line, Archive, and Delete permanently in red.
+2. On PLN-0009 (it has points), pick Archive and confirm: the row leaves, "Archived PLN-0009" shows, the Backlog's ticket and point totals drop by one ticket and its points, and focus is on the row that was below it.
+3. Open the ⋯ menu of another row, pick Delete permanently: Delete stays disabled until you type the ticket's code. Type it and confirm: "Deleted" with its code shows and the row leaves.
+4. Open a row's menu, pick Archive, then press Cancel: nothing changes and focus is back on the row. Do it again with Escape.
+5. Open the collapsed CLOSED SPRINTS group, expand SPRINT-0001 (Warm up) with its chevron, and open one of its rows' menu: it has Open and Copy link only.
+6. Narrow the window to a phone's width and open a row's menu: Archive and Delete permanently are rows of the bottom sheet.
 
 ### Cleanup
 
-1. Restore the archived ticket with `git checkout` in your test project if you want it back, and stop the server with Ctrl+C.
+1. Stop the server with Ctrl+C and remove the copy: `rm -rf /tmp/row-remove-try`.
