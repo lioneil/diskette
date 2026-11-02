@@ -65,6 +65,10 @@ describe('planningRanks', () => {
     expect(planningRanks(rows('A:1024', 'B:1024', 'C:2048'), 'C', 1)).toEqual({ B: 3072 });
   });
 
+  it('renumbers the neighbours of a crowded gap and leaves the mover its rank', () => {
+    expect(planningRanks(rows('A:1024', 'B:2048', 'C:2049', 'D:3072'), 'D', 2)).toEqual({ C: 4096 });
+  });
+
   it('ranks a row coming from another group', () => {
     expect(planningRanks(rows('A:1024', 'B:2048'), 'X', 1)).toEqual({ X: 1536 });
   });

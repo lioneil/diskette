@@ -129,16 +129,6 @@ describe('the Planning groups', () => {
     expect(rowsFor(active.value).map((t) => t.code)).toEqual(['DEV-0002', 'DEV-0001']);
   });
 
-  it('gives the lane of a column from every group, in board order', () => {
-    const { lane } = usePlanningGroups();
-    useBoard().tickets.value = [
-      ticket('DEV-0003', { column: 'todo' }),
-      ticket('DEV-0001', { column: 'todo', sprint: 'SPRINT-0002' }),
-      ticket('DEV-0002', { column: 'done' }),
-    ];
-    expect(lane('todo')).toEqual(['DEV-0003', 'DEV-0001']);
-  });
-
   it('finds the group of a ticket, the backlog for one in no sprint', () => {
     const { groupOf, backlog } = usePlanningGroups();
     expect(groupOf('DEV-0010').code).toBe('SPRINT-0002');

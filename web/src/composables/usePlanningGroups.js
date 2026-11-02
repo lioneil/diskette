@@ -23,7 +23,6 @@ const BACKLOG = Object.freeze({ code: 'backlog', name: 'Backlog', state: 'backlo
  *   rowsFor: (group: { code: string }) => object[],
  *   tally: (rows: object[]) => string,
  *   completion: (code: string) => { open: object[], points: number, target: object | null },
- *   lane: (column: string) => string[],
  *   groupOf: (code: string) => object,
  *   groupsInOrder: () => object[],
  *   tallyAfter: (group: { code: string }, code: string) => string,
@@ -83,8 +82,6 @@ export function usePlanningGroups() {
     return { open, points: sum(open), target: planned.value[0] ?? null };
   }
 
-  const lane = (column) => tickets.value.filter((t) => t.column === column).map((t) => t.code);
-
   function groupOf(code) {
     const sprint = tickets.value.find((t) => t.code === code)?.sprint;
     return sprints.value.find((s) => s.code === sprint) ?? BACKLOG;
@@ -113,7 +110,6 @@ export function usePlanningGroups() {
     rowsFor,
     tally,
     completion,
-    lane,
     groupOf,
     groupsInOrder,
     tallyAfter,
