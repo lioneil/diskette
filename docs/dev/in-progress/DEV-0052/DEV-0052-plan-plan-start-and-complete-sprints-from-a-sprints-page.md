@@ -3771,7 +3771,7 @@ $d sprint start SPRINT-0002
 - Produces: `useShortcutTable()` gains `startsSequence(e): boolean` (a plain `g`) and `findSequence(e): row | undefined` (the row of the `go` group whose second key `e` is). The table gains the `go` group (rows have `sequence: ['g', 'p']` and `action: 'planning'`, and `['g', 'b']` with `'board'`) and the `planning` group (`N`, `action: 'planSprint'`, `write: true`). `visibleGroups` leaves out a group that has no rows for the viewer.
 - Consumes: `useSprintDialog().open()`, `useCurrentView().view`, `useRouter().push(path)`
 
-- [ ] **Step 1: Write the failing tests.** Create `web/tests/useKeySequence.test.js`:
+- [x] **Step 1: Write the failing tests.** Create `web/tests/useKeySequence.test.js`:
 
 ```js
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -3972,8 +3972,8 @@ describe('N on the Planning page', () => {
 });
 ```
 
-- [ ] **Step 2: Run them, watch them fail.** `cd /storage/development/lioneil/diskette/web && npx vitest run tests/useKeySequence.test.js tests/useShortcutTable.test.js tests/useShortcutsGo.test.js` → FAIL (`useKeySequence.js` not found; `startsSequence` undefined).
-- [ ] **Step 3: Implement the sequence window.** Create `web/src/composables/useKeySequence.js`:
+- [x] **Step 2: Run them, watch them fail.** `cd /storage/development/lioneil/diskette/web && npx vitest run tests/useKeySequence.test.js tests/useShortcutTable.test.js tests/useShortcutsGo.test.js` → FAIL (`useKeySequence.js` not found; `startsSequence` undefined).
+- [x] **Step 3: Implement the sequence window.** Create `web/src/composables/useKeySequence.js`:
 
 ```js
 /**
@@ -4005,7 +4005,7 @@ export function useKeySequence(wait = 1500) {
 }
 ```
 
-- [ ] **Step 4: Implement the table.** In `web/src/composables/useShortcutTable.js`: update the top comment's last sentence to add "A row with a sequence (two keys, such as `['g', 'p']`) is run by `useShortcuts` when the second key follows the first within a short window." Insert these two groups between the `board` group and the `drawer` group in `GROUPS`:
+- [x] **Step 4: Implement the table.** In `web/src/composables/useShortcutTable.js`: update the top comment's last sentence to add "A row with a sequence (two keys, such as `['g', 'p']`) is run by `useShortcuts` when the second key follows the first within a short window." Insert these two groups between the `board` group and the `drawer` group in `GROUPS`:
 
 ```js
   {
@@ -4053,7 +4053,7 @@ export function useShortcutTable() {
 
 In `web/src/components/shortcuts/ShortcutsModal.vue` replace `<span v-else-if="k === 'to'" class="dk-keys-to">to</span>` with `<span v-else-if="k === 'to' || k === 'then'" class="dk-keys-to">{{ k }}</span>`.
 
-- [ ] **Step 5: Wire the keys.** Replace `web/src/composables/useShortcuts.js`:
+- [x] **Step 5: Wire the keys.** Replace `web/src/composables/useShortcuts.js`:
 
 ```js
 import { onBeforeUnmount, onMounted } from 'vue';
@@ -4164,8 +4164,8 @@ export function useShortcuts() {
 }
 ```
 
-- [ ] **Step 6: Run them, watch them pass.** `npx vitest run tests/useKeySequence.test.js tests/useShortcutTable.test.js tests/useShortcutsGo.test.js` → all passed, then `npx vitest run 2>&1 | tail -6` → every file passed and `npx eslint src tests && npx prettier --check src tests` → no output.
-- [ ] **Step 7: Commit.** `cd /storage/development/lioneil/diskette && git add web/src web/tests && git commit -m "feat(web): go to Planning and the board with two-key sequences and plan a sprint with N"`
+- [x] **Step 6: Run them, watch them pass.** `npx vitest run tests/useKeySequence.test.js tests/useShortcutTable.test.js tests/useShortcutsGo.test.js` → all passed, then `npx vitest run 2>&1 | tail -6` → every file passed and `npx eslint src tests && npx prettier --check src tests` → no output.
+- [x] **Step 7: Commit.** `cd /storage/development/lioneil/diskette && git add web/src web/tests && git commit -m "feat(web): go to Planning and the board with two-key sequences and plan a sprint with N"`
 
 ### Task 16: Palette commands
 
@@ -4176,7 +4176,7 @@ export function useShortcuts() {
 **Interfaces:**
 - Produces: `useCommands().commands` gains `Go to Planning` (kbd `['G', 'then', 'P']`) always, `kbd: ['G', 'then', 'B']` on `Go to the board`, and `Plan a sprint` (kbd `['N']`) while the Planning page is open for a viewer who can write. The palette draws the word `then` between key caps.
 
-- [ ] **Step 1: Write the failing test.** Create `web/tests/useCommands.test.js`:
+- [x] **Step 1: Write the failing test.** Create `web/tests/useCommands.test.js`:
 
 ```js
 // @vitest-environment happy-dom
@@ -4225,8 +4225,8 @@ describe('the palette commands for Planning', () => {
 });
 ```
 
-- [ ] **Step 2: Run it, watch it fail.** `npx vitest run tests/useCommands.test.js` → FAIL (`find(list, 'Go to Planning')` is undefined).
-- [ ] **Step 3: Implement.** In `web/src/composables/useCommands.js` add imports `import IconListTodo from '@/components/icons/IconListTodo.vue';` and `import IconPlus from '@/components/icons/IconPlus.vue';` (alphabetical among the icon imports), and `import { useCurrentView } from '@/composables/useCurrentView.js';`, `import { useMeta } from '@/composables/useMeta.js';`, `import { useSprintDialog } from '@/composables/useSprintDialog.js';` among the composable imports. After `const { toggle: toggleSide } = useSidebar();` add:
+- [x] **Step 2: Run it, watch it fail.** `npx vitest run tests/useCommands.test.js` → FAIL (`find(list, 'Go to Planning')` is undefined).
+- [x] **Step 3: Implement.** In `web/src/composables/useCommands.js` add imports `import IconListTodo from '@/components/icons/IconListTodo.vue';` and `import IconPlus from '@/components/icons/IconPlus.vue';` (alphabetical among the icon imports), and `import { useCurrentView } from '@/composables/useCurrentView.js';`, `import { useMeta } from '@/composables/useMeta.js';`, `import { useSprintDialog } from '@/composables/useSprintDialog.js';` among the composable imports. After `const { toggle: toggleSide } = useSidebar();` add:
 
 ```js
   const { canWrite } = useMeta();
@@ -4285,8 +4285,8 @@ and add to its `<style scoped>`:
 
 Run `npx prettier --write src/components/command/CommandPaletteDialog.vue src/composables/useCommands.js` to settle the template's line breaks.
 
-- [ ] **Step 4: Run it, watch it pass.** `npx vitest run tests/useCommands.test.js` → 4 passed; `npx vitest run 2>&1 | tail -6` → every file passed; `npx eslint src && npx prettier --check src && npx stylelint "src/**/*.{vue,css}"` → no output.
-- [ ] **Step 5: Commit.** `cd /storage/development/lioneil/diskette && git add web/src web/tests/useCommands.test.js && git commit -m "feat(web): add Go to Planning and Plan a sprint to the command palette"`
+- [x] **Step 4: Run it, watch it pass.** `npx vitest run tests/useCommands.test.js` → 4 passed; `npx vitest run 2>&1 | tail -6` → every file passed; `npx eslint src && npx prettier --check src && npx stylelint "src/**/*.{vue,css}"` → no output.
+- [x] **Step 5: Commit.** `cd /storage/development/lioneil/diskette && git add web/src web/tests/useCommands.test.js && git commit -m "feat(web): add Go to Planning and Plan a sprint to the command palette"`
 
 ### Task 17: The context menu on a sprint's head
 
@@ -4299,7 +4299,7 @@ Run `npx prettier --write src/components/command/CommandPaletteDialog.vue src/co
 - Produces: `DropMenu.show(el, from, at?)` where `at` is `{ x, y }` in window coordinates; the menu opens at that point instead of under `el`.
 - Produces: `useContextMenu(menu, anchor) -> { onContextmenu(e: MouseEvent), onKeydown(e: KeyboardEvent) }`. `menu` is a ref to a `DropMenu` (its `show(el, from, at?)`), `anchor` a ref to the button the menu opens under. A right click opens the menu at the pointer and returns focus to `anchor`; the Menu key and Shift+F10 open it under `anchor` and return focus to the control that had it. Another key does nothing.
 
-- [ ] **Step 1: Write the failing tests.** Append to `web/tests/useDropMenu.test.js`, inside the existing `describe('show', ...)` block's sibling level (a new `describe`):
+- [x] **Step 1: Write the failing tests.** Append to `web/tests/useDropMenu.test.js`, inside the existing `describe('show', ...)` block's sibling level (a new `describe`):
 
 ```js
 describe('show at a point', () => {
@@ -4366,8 +4366,8 @@ describe('the context menu gestures', () => {
 });
 ```
 
-- [ ] **Step 2: Run them, watch them fail.** `npx vitest run tests/useDropMenu.test.js tests/useContextMenu.test.js` → FAIL (the trigger is measured; `useContextMenu.js` not found).
-- [ ] **Step 3: Implement.** In `web/src/composables/useDropMenu.js` change the start of `show`:
+- [x] **Step 2: Run them, watch them fail.** `npx vitest run tests/useDropMenu.test.js tests/useContextMenu.test.js` → FAIL (the trigger is measured; `useContextMenu.js` not found).
+- [x] **Step 3: Implement.** In `web/src/composables/useDropMenu.js` change the start of `show`:
 
 ```js
   // at is a point { x, y } to open the menu at, as a context menu opens at the pointer.
@@ -4437,8 +4437,8 @@ In the template change `<div class="dk-sprint-group-head">` to `<div class="dk-s
             >
 ```
 
-- [ ] **Step 4: Run them, watch them pass.** `npx vitest run tests/useDropMenu.test.js tests/useContextMenu.test.js` → all passed; `npx vitest run 2>&1 | tail -6`, `npx eslint src tests && npx prettier --check src tests && npx stylelint "src/**/*.{vue,css}"` → no output.
-- [ ] **Step 5: Commit.** `cd /storage/development/lioneil/diskette && git add web/src web/tests && git commit -m "feat(web): open the sprint menu from a right click, the Menu key and Shift+F10"`
+- [x] **Step 4: Run them, watch them pass.** `npx vitest run tests/useDropMenu.test.js tests/useContextMenu.test.js` → all passed; `npx vitest run 2>&1 | tail -6`, `npx eslint src tests && npx prettier --check src tests && npx stylelint "src/**/*.{vue,css}"` → no output.
+- [x] **Step 5: Commit.** `cd /storage/development/lioneil/diskette && git add web/src web/tests && git commit -m "feat(web): open the sprint menu from a right click, the Menu key and Shift+F10"`
 
 ### Task 18: Whole-project checks
 
@@ -4446,15 +4446,15 @@ In the template change `<div class="dk-sprint-group-head">` to `<div class="dk-s
 - Modify: none, unless a check below fails and the fix is a formatting or spelling change.
 - Test: the project's own checks.
 
-- [ ] **Step 1: The web checks.** `cd /storage/development/lioneil/diskette/web && npm run lint 2>&1 | tail -20 && npm run lint:rules 2>&1 | tail -6 && npm test 2>&1 | tail -8` → every lint prints nothing, the rule tests pass, every test file passed. `npm run lint` includes `lint:spelling`: if cspell flags a word this work added (for example `kbd`, `contextmenu`), add the word to the `words` list in `web/cspell.json`.
-- [ ] **Step 2: The build and the Go side.** `npm run build 2>&1 | tail -6` → `built in`; `cd /storage/development/lioneil/diskette && go build ./... && gofmt -l cmd internal && go vet ./... && go test ./... 2>&1 | tail -15` → every package `ok`, `gofmt` prints nothing. The Go code did not change; this proves the embedded build still compiles and its tests still pass.
-- [ ] **Step 3: Fix and commit.** If Step 1 or 2 needed a change, `cd /storage/development/lioneil/diskette && git add web && git commit -m "chore(web): fix lint findings in the Planning page"`. With no change, no commit.
+- [x] **Step 1: The web checks.** `cd /storage/development/lioneil/diskette/web && npm run lint 2>&1 | tail -20 && npm run lint:rules 2>&1 | tail -6 && npm test 2>&1 | tail -8` → every lint prints nothing, the rule tests pass, every test file passed. `npm run lint` includes `lint:spelling`: if cspell flags a word this work added (for example `kbd`, `contextmenu`), add the word to the `words` list in `web/cspell.json`.
+- [x] **Step 2: The build and the Go side.** `npm run build 2>&1 | tail -6` → `built in`; `cd /storage/development/lioneil/diskette && go build ./... && gofmt -l cmd internal && go vet ./... && go test ./... 2>&1 | tail -15` → every package `ok`, `gofmt` prints nothing. The Go code did not change; this proves the embedded build still compiles and its tests still pass.
+- [x] **Step 3: Fix and commit.** If Step 1 or 2 needed a change, `cd /storage/development/lioneil/diskette && git add web && git commit -m "chore(web): fix lint findings in the Planning page"`. With no change, no commit.
 
 ### Testing
 
-- [ ] **Unit** · `web/tests/useKeySequence.test.js` (the window), `useShortcutTable.test.js` (groups, `startsSequence`, `findSequence`, `N`, read-only), `useShortcutsGo.test.js` (G then P and B, no S and L, timeout, typing, modifier, menu, dialog, `N`), `useCommands.test.js` (palette rows and keys), `useContextMenu.test.js` and `useDropMenu.test.js` (the gestures and the point).
+- [x] **Unit** · `web/tests/useKeySequence.test.js` (the window), `useShortcutTable.test.js` (groups, `startsSequence`, `findSequence`, `N`, read-only), `useShortcutsGo.test.js` (G then P and B, no S and L, timeout, typing, modifier, menu, dialog, `N`), `useCommands.test.js` (palette rows and keys), `useContextMenu.test.js` and `useDropMenu.test.js` (the gestures and the point).
 - [x] **Feature** · N/A: no component test library; the keys, the context menu and the layout are driven in the Manual below.
-- [ ] **Verification** · Spec VP-8, VP-9, VP-10 and VP-11. Tick only after each Verified when holds (use the `verification` skill).
+- [x] **Verification** · Spec VP-8, VP-9, VP-10 and VP-11. Tick only after each Verified when holds (use the `verification` skill).
 
 ##### Manual *(covers VP-8, VP-9, VP-10, VP-11)*
 1. Build the board and the binary: `cd /storage/development/lioneil/diskette/web && npm run build && cd .. && go build -o /tmp/diskette ./cmd/diskette`. Expect no error output.
