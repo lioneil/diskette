@@ -143,7 +143,7 @@ return shownIndex > 0 ? at + 1 : at;
 4. Scroll the page down: the bar stays at the top of the main area.
 5. Press `/`: the field has focus. Type `CART`.
 6. Expect Cart fixes to list PLN-0007 and PLN-0006 under "5 tickets, 14 points · 2 of 5 match"; Release prep and the Backlog show "No tickets match"; Backlog reads "4 tickets, 12 points · 0 of 4 match". After half a second the live region reads "2 tickets match".
-7. Press Tab: focus goes to Plan a sprint; Tab again: PLN-0007's row. Press Down: PLN-0006.
+7. Press Tab: focus goes to the field's clear button; Tab again: Plan a sprint. Tab on past the Cart fixes heading's controls: PLN-0007's row takes focus. Press Down: PLN-0006.
 8. Press Alt+Up on PLN-0006: it shows above PLN-0007. Run `/tmp/diskette list sprint=SPRINT-0003`: PLN-0002, PLN-0006, PLN-0007, PLN-0005, PLN-0003.
 9. Drag PLN-0006 below PLN-0007. The list order becomes PLN-0002, PLN-0007, PLN-0006, PLN-0005, PLN-0003.
 10. Run `/tmp/diskette edit PLN-0008 --title "Wishlist cart page"`: within a few seconds PLN-0008 shows in the Backlog. Run `/tmp/diskette edit PLN-0008 --title "Wishlist page"`: it leaves.

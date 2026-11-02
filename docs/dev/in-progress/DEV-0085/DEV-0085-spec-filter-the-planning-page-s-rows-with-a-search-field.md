@@ -76,7 +76,7 @@ Vitest: `matchesText` from its new module; `shownRowsFor`, `matchText` and `isFi
 ### VP-2: Keys, clearing and the announcement (covers AC 3)
 
 - **Preconditions:** the VP-1 project, the Planning page open, focus on the page body.
-- **Expectations:** "/" focuses the field; the clear button and Escape empty it and every row returns; a second Escape leaves the field; Tab from the field reaches Plan a sprint then the first shown row; Up and Down skip hidden rows; the live region reads the match count after typing pauses.
+- **Expectations:** "/" focuses the field; the clear button and Escape empty it and every row returns; a second Escape leaves the field; Tab from the field reaches its clear button while it holds text, then Plan a sprint; Up and Down skip hidden rows; the live region reads the match count after typing pauses.
 - **Verified when:** each of those is observed in the browser run, and the live region's text reads "N tickets match" with N the number of matching rows.
 
 ### VP-3: Moves under a filter (covers AC 4)

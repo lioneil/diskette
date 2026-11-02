@@ -51,7 +51,7 @@ N/A: the field has no context menu, and the row menu is unchanged.
 
 #### Keyboard navigation
 
-The field is the first Tab stop after the page title, before Plan a sprint. Escape in the field empties it, and a second Escape leaves it. Tab from the field reaches Plan a sprint, then the first shown row; Up and Down move between the shown rows only.
+The field is the first Tab stop after the page title, before Plan a sprint. Escape in the field empties it, and a second Escape leaves it. Tab from the field reaches its clear button while it holds text, then Plan a sprint, then the groups' controls in page order, with the shown rows one Tab stop; Up and Down move between the shown rows only.
 
 #### Accessibility
 
