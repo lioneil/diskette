@@ -172,10 +172,10 @@ export function useTicketWrites(open = null) {
   // goes on the success toast. Returns { saved }, { conflict } or { error }.
   async function saveEdit(code, fields, hash, said, action) {
     const ranks = plannedRanks(code, fields);
-    const { [code]: own, ...neighbours } = ranks;
+    const { [code]: own, ...neighbors } = ranks;
     const card = patchCard(code, { ...without(fields, 'body', 'position'), ...(code in ranks && { rank: own }) });
     const shown = patchOpen(code, without(fields, 'position'));
-    const others = Object.entries(neighbours).map(([c, rank]) => [c, patchCard(c, { rank })]);
+    const others = Object.entries(neighbors).map(([c, rank]) => [c, patchCard(c, { rank })]);
     try {
       const saved = await run(code, () => editTicket(code, fields, hash));
       settle(saved);

@@ -21,7 +21,7 @@ function planningRanks(rows, code, position) {
   const moving = cur >= 0 ? rows[cur] : { code };
   const ordered = [...others.slice(0, i), moving, ...others.slice(i)];
   const ranks = ordered.map((r) => (ranked(r) ? r.rank : null));
-  // Ranked rows come before unranked ones, so every row above the ticket needs a rank.
+  // Rows with a rank come before rows with none, so every row above the ticket needs a rank.
   for (let j = 0; j < i; j++) {
     if (ranks[j] === null) ranks[j] = j > 0 ? ranks[j - 1] + STEP : STEP;
   }

@@ -42,7 +42,7 @@ export function usePlanningGroups() {
   const isOpen = (ticket) => !resolved.value.has(ticket.column);
 
   // Ranked tickets come first, by rank and then code. The board's array is already in lane order, so a stable sort by
-  // the column's place keeps each lane's order for the unranked ones.
+  // the column's place keeps each lane's order for the tickets with no rank.
   const columnIndex = computed(() => new Map(columns.value.map((c, i) => [c.name, i])));
   const inColumnOrder = computed(() => {
     const at = (t) => columnIndex.value.get(t.column) ?? columns.value.length;

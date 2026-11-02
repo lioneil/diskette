@@ -391,15 +391,15 @@ Rules:
 
 **Files:** none changed unless a check fails.
 
-- [ ] **Step 1: Run every web check** in `/storage/development/lioneil/diskette/web`: `npx vitest run`, `npx eslint src tests`, `npm run lint:rules`, `npx stylelint "src/**/*.{css,vue}"`, `npx prettier --check src tests`, `npm run lint`, `npm run build`. Expect every command to exit 0 and the build output to report the initial JavaScript within the 150 KB budget.
-- [ ] **Step 2: Fix anything that fails** in the file the failure names, then run the failed command and `npx vitest run` again.
-- [ ] **Step 3: Run the Go checks** in `/storage/development/lioneil/diskette`: `go test ./...` and `go vet ./...`, both exit 0.
-- [ ] **Step 4: Commit** only when a fix was needed, with a Conventional Commits subject that names the fix, such as `git add -A && git commit -m "fix(web): satisfy the lint rules"`.
+- [x] **Step 1: Run every web check** in `/storage/development/lioneil/diskette/web`: `npx vitest run`, `npx eslint src tests`, `npm run lint:rules`, `npx stylelint "src/**/*.{css,vue}"`, `npx prettier --check src tests`, `npm run lint`, `npm run build`. Expect every command to exit 0 and the build output to report the initial JavaScript within the 150 KB budget.
+- [x] **Step 2: Fix anything that fails** in the file the failure names, then run the failed command and `npx vitest run` again.
+- [x] **Step 3: Run the Go checks** in `/storage/development/lioneil/diskette`: `go test ./...` and `go vet ./...`, both exit 0.
+- [x] **Step 4: Commit** only when a fix was needed, with a Conventional Commits subject that names the fix, such as `git add -A && git commit -m "fix(web): satisfy the lint rules"`.
 
 ### Testing
 
-- [ ] **Unit** · `web/tests/usePlanningRanks.test.js` (the cases of Task 2.1), `usePlanningGroups.test.js` (mixed ranked and unranked order), `useTicketWrites.test.js` (position off the card, previews, restores, rank cleared), `useBacklogMoves.test.js` (position moves, Alt keys across columns and groups, toasts and announcements), `usePlanningSortable.test.js` (the line goes anywhere, the dropped position), `usePlanningRowMenu.test.js`, `useShortcutTable.test.js`.
-- [ ] **Feature** · N/A: no component test library; the drag, the keys and the menu are exercised in this phase's Manual.
+- [x] **Unit** · `web/tests/usePlanningRanks.test.js` (the cases of Task 2.1), `usePlanningGroups.test.js` (mixed ranked and unranked order), `useTicketWrites.test.js` (position off the card, previews, restores, rank cleared), `useBacklogMoves.test.js` (position moves, Alt keys across columns and groups, toasts and announcements), `usePlanningSortable.test.js` (the line goes anywhere, the dropped position), `usePlanningRowMenu.test.js`, `useShortcutTable.test.js`.
+- [x] **Feature** · N/A: no component test library; the drag, the keys and the menu are exercised in this phase's Manual.
 - [ ] **Verification** · Spec VP-1, VP-2, VP-3 and VP-4, and VP-5 for the browser drop and conflict, tick only after their Verified when holds (use the `verification` skill).
 
 ##### Manual *(covers VP-1, VP-2, VP-3, VP-4, VP-5)*
