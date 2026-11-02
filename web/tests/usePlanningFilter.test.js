@@ -1,0 +1,146 @@
+// @vitest-environment happy-dom
+import { nextTick } from 'vue';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+
+const columns = [{ name: 'todo' }, { name: 'done', resolved: true }];
+const ticket = (code, title, extra = {}) => ({
+  code,
+  title,
+  column: 'todo',
+  type: 'task',
+  priority: 'Medium',
+  ...extra,
+});
+const active = { code: 'SPRINT-0003', state: 'active' };
+const closedSprint = { code: 'SPRINT-0001', state: 'closed' };
+const sprint = { code: 'SPRINT-0003' };
+const backlog = { code: 'backlog' };
+
+// A fresh copy of the modules each time, since the filter text and its watcher are created when they load.
+async function load() {
+  vi.resetModules();
+  localStorage.clear();
+  const { useMeta } = await import('@/composables/useMeta.js');
+  const { useSprints } = await import('@/composables/useSprints.js');
+  const { useBoard } = await import('@/composables/useBoard.js');
+  useMeta().meta.value = { dir: '/w', columns };
+  useSprints().sprints.value = [active, closedSprint];
+  useSprints().loaded.value = true;
+  useBoard().tickets.value = [
+    ticket('PLN-0002', 'Pay with a saved card', { sprint: 'SPRINT-0003' }),
+    ticket('PLN-0007', 'Cart icon badge', { sprint: 'SPRINT-0003' }),
+    ticket('PLN-0005', 'Coupon field', { sprint: 'SPRINT-0003' }),
+    ticket('PLN-0006', 'Empty cart message', { sprint: 'SPRINT-0003' }),
+    ticket('PLN-0003', 'Fix the total rounding', { sprint: 'SPRINT-0003' }),
+    ticket('PLN-0008', 'Wishlist page'),
+    ticket('PLN-0010', 'Order history'),
+    ticket('PLN-0011', 'Old cart work', { sprint: 'SPRINT-0001', column: 'done' }),
+  ];
+  await nextTick();
+  const { usePlanningFilter } = await import('@/composables/usePlanningFilter.js');
+  const { useAnnounce } = await import('@/composables/useAnnounce.js');
+  const { usePlanningCollapse } = await import('@/composables/usePlanningCollapse.js');
+  return { filter: usePlanningFilter(), announce: useAnnounce(), collapse: usePlanningCollapse() };
+}
+
+const codes = (rows) => rows.map((t) => t.code);
+
+afterEach(() => vi.useRealTimers());
+
+describe('the Planning filter', () => {
+  it('is not filtering for an empty or blank text, and is for any other', async () => {
+    const { filter } = await load();
+    filter.text.value = '';
+    expect(filter.isFiltering.value).toBe(false);
+    filter.text.value = '   ';
+    expect(filter.isFiltering.value).toBe(false);
+    filter.text.value = 'cart';
+    expect(filter.isFiltering.value).toBe(true);
+  });
+
+  it('narrows a group to the rows that match the trimmed text in any case, and counts them', async () => {
+    const { filter } = await load();
+    filter.text.value = '  CART ';
+    expect(codes(filter.shownRowsFor(sprint))).toEqual(['PLN-0007', 'PLN-0006']);
+    expect(filter.shownRowsFor(backlog)).toEqual([]);
+    expect(filter.matchText(sprint)).toBe('2 of 5 match');
+    expect(filter.matchText(backlog)).toBe('0 of 2 match');
+  });
+
+  it('shows the whole group and keeps every index when the text is empty', async () => {
+    const { filter } = await load();
+    expect(codes(filter.shownRowsFor(sprint))).toHaveLength(5);
+    expect(filter.placeAmongShown('PLN-0006', sprint, 2)).toBe(2);
+  });
+
+  it('places a ticket among the shown rows by the whole group', async () => {
+    const { filter } = await load();
+    filter.text.value = 'cart';
+    expect(filter.placeAmongShown('PLN-0006', sprint, 0)).toBe(1);
+    expect(filter.placeAmongShown('PLN-0007', sprint, 1)).toBe(3);
+    expect(filter.placeAmongShown('PLN-0008', sprint, 2)).toBe(4);
+    expect(filter.placeAmongShown('PLN-0008', sprint, 0)).toBe(1);
+  });
+
+  it('places nothing in a group that shows no other row', async () => {
+    const { filter } = await load();
+    filter.text.value = 'cart';
+    expect(filter.placeAmongShown('PLN-0002', backlog, 0)).toBeNull();
+  });
+});
+
+describe('the announcement of the matches', () => {
+  async function typed(value, setup) {
+    vi.useFakeTimers();
+    const loaded = await load();
+    setup?.(loaded);
+    loaded.filter.text.value = value;
+    await nextTick();
+    return loaded;
+  }
+
+  it('waits 500ms and then says how many tickets match', async () => {
+    const { announce } = await typed('cart');
+    await vi.advanceTimersByTimeAsync(499);
+    expect(announce.message.value).toBe('');
+    await vi.advanceTimersByTimeAsync(1);
+    expect(announce.message.value).toBe('2 tickets match');
+  });
+
+  it('says 1 ticket matches for one and No tickets match for none', async () => {
+    const one = await typed('wishlist');
+    await vi.advanceTimersByTimeAsync(500);
+    expect(one.announce.message.value).toBe('1 ticket matches');
+    const none = await typed('zzz');
+    await vi.advanceTimersByTimeAsync(500);
+    expect(none.announce.message.value).toBe('No tickets match');
+  });
+
+  it('restarts the wait when typing goes on, so only the last text is said', async () => {
+    const { filter, announce } = await typed('cart');
+    await vi.advanceTimersByTimeAsync(300);
+    filter.text.value = 'wishlist';
+    await nextTick();
+    await vi.advanceTimersByTimeAsync(300);
+    expect(announce.message.value).toBe('');
+    await vi.advanceTimersByTimeAsync(200);
+    expect(announce.message.value).toBe('1 ticket matches');
+  });
+
+  it('says nothing when the text is cleared', async () => {
+    const { filter, announce } = await typed('cart');
+    filter.text.value = '';
+    await nextTick();
+    await vi.advanceTimersByTimeAsync(1000);
+    expect(announce.message.value).toBe('');
+  });
+
+  it('counts the matches of a collapsed group, and of a closed sprint only while the closed sprints are open', async () => {
+    const { announce } = await typed('cart', ({ collapse }) => collapse.toggle(active));
+    await vi.advanceTimersByTimeAsync(500);
+    expect(announce.message.value).toBe('2 tickets match');
+    const open = await typed('cart', ({ collapse }) => collapse.toggleClosed());
+    await vi.advanceTimersByTimeAsync(500);
+    expect(open.announce.message.value).toBe('3 tickets match');
+  });
+});
