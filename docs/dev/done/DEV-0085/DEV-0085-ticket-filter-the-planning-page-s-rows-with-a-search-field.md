@@ -6,9 +6,10 @@ reporter: lioneil
 labels: [web]
 points: 3
 created: 2026-11-02T21:44:43+08:00
-updated: 2026-11-03T01:19:25+08:00
+updated: 2026-11-03T01:54:17+08:00
 links: {relates: [DEV-0025, DEV-0052, DEV-0083]}
 sprint: SPRINT-0002
+resolved: 2026-11-03T01:54:17+08:00
 ---
 
 The Planning page gets a search field that narrows every sprint and the Backlog to the rows whose code or title match, so a writer can find a ticket in a long Backlog without scrolling. Requested by the user on 2026-11-02.
