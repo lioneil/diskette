@@ -1,10 +1,10 @@
 <script setup>
-import PlanningView from '@/components/planning/PlanningView.vue';
+import PlanningMainWindow from '@/components/planning/PlanningMainWindow.vue';
 import { useOpenTicket } from '@/composables/useOpenTicket.js';
 
 useOpenTicket();
 </script>
 
 <template>
-  <PlanningView />
+  <PlanningMainWindow />
 </template>
