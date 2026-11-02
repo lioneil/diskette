@@ -7,7 +7,7 @@ labels: [web]
 points: 3
 sprint: SPRINT-0002
 created: 2026-11-02T18:46:00+08:00
-updated: 2026-11-02T18:49:01+08:00
+updated: 2026-11-02T19:16:21+08:00
 ---
 
 Each sprint and the Backlog on the Planning page keep their own order of rows, which a writer sets by dragging a row anywhere in a group, whatever its column. Requested by the user on 2026-11-02 while reviewing DEV-0053: in SPRINT-0003, dragging the In Progress PLN-0003 from the bottom to just below the Todo PLN-0007 left the drop line at the bottom, and the expected result was that the row drags there and can be dropped.
@@ -27,12 +27,12 @@ As a writer planning a sprint, I want to drag any row to any place in its sprint
 ### Acceptance Criteria
 
 1. [ ] **Given** write access, **when** the user drags a row within its group, **then** the drop line follows the pointer to every place in the group, whatever the columns of the rows around it, and the drop keeps the row at that place after the save and a reload.
-2. [ ] Dragging a row into another group places it where the line shows, and moving it with the ⋯ menu's Move to sprint puts it at the end of that group.
+2. [ ] Dragging a row into another group places it where the line shows. Moving it with the ⋯ menu's Move to sprint, `diskette edit --sprint` or a sprint's completion gives it no place in the new group, so it follows the ordered rows there, by column then lane.
 3. [ ] A group lists its rows by their stored planning order. Tickets without one follow the ordered ones, by column in workflow order, then by lane order, so existing repositories and newly created tickets show as they do in DEV-0053.
 4. [ ] Alt+Up and Alt+Down move a row one place up or down in the group, and Move to the top or bottom of its group puts it first or last, across columns.
 5. [ ] The planning order changes neither the ticket's column nor its lane order: the board's lanes look the same before and after.
 6. [ ] A drop writes only the tickets whose planning order changed, each with the hash the page read; a conflict puts the rows back and shows the reason, as DEV-0053's moves do.
-7. [ ] The CLI, MCP and `/api/v1` can place a ticket at a 0-based position in its sprint or the Backlog, with the same renumbering.
+7. [ ] The CLI, MCP and `/api/v1` can place a ticket at a 0-based position in its sprint or the Backlog, and Diskette works out the stored number itself.
 
 ### Feature checklist
 
@@ -78,11 +78,11 @@ A planning order changed from the CLI, an agent or another browser reorders the 
 
 #### CLI, MCP and API parity
 
-`diskette edit CODE --rank N` places the ticket at the 0-based position N in its sprint, or in the Backlog when it has no sprint, and renumbers that group 1 to n; `diskette edit CODE --sprint SPRINT-0003 --rank N` moves and places it in one write. The MCP ticket edit tool and the `/api/v1` ticket edit route take the same `rank` field. `diskette list sprint=SPRINT-0003` lists the tickets in planning order.
+`diskette edit CODE --position N` places the ticket at the 0-based position N in its sprint, or in the Backlog when it has no sprint; `diskette edit CODE --sprint SPRINT-0003 --position N` moves and places it in one write. The MCP ticket update tool and `PATCH /api/v1/tickets/{code}` take the same `position` field. `diskette list sprint=SPRINT-0003` and `diskette list sprint=none` list the tickets in planning order.
 
 #### Documentation
 
-The `diskette edit --help` text for `--rank`, the MCP tool description, and the Planning page section of the wiki if one exists by then.
+The `diskette edit --help` text for `--position`, the MCP tool description, and the Planning page section of the wiki if one exists by then.
 
 ### Out of Scope
 
@@ -92,6 +92,6 @@ The `diskette edit --help` text for `--rank`, the MCP tool description, and the 
 
 ### Additional Information
 
-- Proposed storage: a `rank:` front matter field on each ticket, its 1-based place in its sprint or the Backlog, renumbered 1 to n by the move the way `order:` is for lanes. Moving a ticket to another group gives it the place it was dropped at and renumbers both groups; a ticket that leaves a group keeps no stale rank. To be settled at the design review, along with the field name.
+- Storage, settled at the design review on 2026-11-02: a `rank:` integer in each ticket's front matter, meaningful within its sprint or the Backlog, numbered in steps of 1024 so a drop takes the midpoint of its neighbors and writes one file. Diskette assigns every number; callers name a position only. A group is renumbered only when two neighbors leave no room. A sprint change clears the rank in the same write, unless it comes with a position. Chosen over a dense 1 to n numbering, which rewrites every ticket between the old and new place, and over an ordered list in the sprint file, which stores membership twice, makes every reorder in a sprint collide with every other, and needs a new file for the Backlog.
 - Where: `internal/domain/move.go` (`planOrder`, the pattern to follow), `internal/cli` (`edit`), `internal/mcpserver/tools.go`, the API ticket routes, `web/src/composables/usePlanningGroups.js` (the group order), `usePlanningSortable.js` (the column rule in `placeFor`, which goes), `useBacklogMoves.js` (`reorder`, `toEdge`, `stepAcross`).
 - Related: DEV-0053 (moves between sprints and the Backlog, which this builds on), DEV-0082 (changing fields from a row).
