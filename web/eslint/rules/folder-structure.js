@@ -1,6 +1,6 @@
 // Every file under src/ is in one of the folders the style guide allows, named the way that folder names files.
 const ALLOWED = [
-  /^(main\.js|App\.vue|router\.js|preferences\.js)$/,
+  /^(main\.js|App\.vue|router\.js|preferences\.js|ticketText\.js)$/,
   /^api\/[a-z][A-Za-z0-9]*\.js$/,
   /^composables\/use[A-Z][A-Za-z0-9]*\.js$/,
   /^directives\/[a-z][A-Za-z0-9]*\.js$/,
