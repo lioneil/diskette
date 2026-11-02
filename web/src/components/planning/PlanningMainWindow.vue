@@ -280,6 +280,10 @@ const { code, close } = useTicketRoute();
 }
 
 @media (max-width: 760px) {
+  /* The bar is two lines tall here, the title and Plan a sprint over the field */
+  .dk-planning {
+    scroll-padding-top: 97px;
+  }
   .dk-planning-page {
     padding: 0 16px 32px;
   }
