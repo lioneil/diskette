@@ -64,7 +64,6 @@ usePlanningSortable(rowsList, () => props.draggable);
   display: none;
 }
 .dk-planning-lifted {
-  opacity: 1;
   pointer-events: none;
 }
 .dk-planning-lifted > * {
@@ -72,7 +71,7 @@ usePlanningSortable(rowsList, () => props.draggable);
   border-radius: var(--radius-sm);
   background: var(--surface);
   box-shadow: var(--shadow-float);
-  transform: rotate(-1.2deg);
+  transform: translate(24px, 12px) rotate(-1.2deg);
 }
 .dk-planning-rows {
   list-style: none;
