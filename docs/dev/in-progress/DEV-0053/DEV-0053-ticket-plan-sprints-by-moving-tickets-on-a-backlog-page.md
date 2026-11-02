@@ -7,7 +7,7 @@ points: 8
 parent: DEV-0017
 sprint: SPRINT-0002
 created: 2026-11-01T15:07:49+08:00
-updated: 2026-11-02T15:55:05+08:00
+updated: 2026-11-02T16:17:34+08:00
 ---
 
 On the Planning page (DEV-0052), a writer moves tickets between the groups, the active sprint, each planned sprint and the Backlog, by dragging their rows or from the keyboard, and reorders them within a group. A row menu with "Move to sprint" does the same where there is no drag and no Alt key, as on a phone. Each group's heading shows its ticket count and point total, which update as tickets move.
@@ -57,11 +57,11 @@ DEV-0052 gives the rows one Tab stop (roving `tabindex`) with Up, Down, Home and
 
 #### Accessibility
 
-A row's accessible name reads "DEV-0042, Plan sprints by moving tickets, 3 points, In progress". Drag handles stay `aria-hidden`, since Alt+Up, Alt+Down and Move to sprint do the same from the keyboard. `useAnnounce` reads each move with the receiving group's new total, and a refused move reads its reason. The drop line has a contrast of at least 3:1 against both themes. SortableJS animation is off under `prefers-reduced-motion`.
+A row's accessible name reads "DEV-0042, Plan sprints by moving tickets, 3 points, In progress". Drag handles stay `aria-hidden`, since Alt+Up, Alt+Down and Move to sprint do the same from the keyboard. `useAnnounce` reads each move with the receiving group's new total, and a refused move reads its reason. A done ticket moved to the Backlog says "Undo is in the notification", and the toast's Undo button is reached by Tab and named by its label. The drop line has a contrast of at least 3:1 against both themes. SortableJS animation is off under `prefers-reduced-motion`.
 
 #### Components and styling
 
-Reuses the `PlanningRow`, `SprintGroup` and `BacklogGroup` components of DEV-0052, `DropMenu`, `useAnnounce`, `useDropPosition`, and SortableJS in the way `useLaneSortable` uses it (holding live reloads while a row is dragged), with Gesso's `badge` classes. New: a `useBacklogMoves` composable for the drag, keyboard and menu moves, in the manner of `useCardMoves`, a row container on `PlanningRow` that holds the row button and the ⋯ button, a submenu in `DropMenu`, and a drop line style. The mockup at `progress/mockup/` is approved for this ticket, and shows the row with its ⋯ button, the row menu and its submenu, the lifted row, the drop line and the heading tally while dragging.
+Reuses the `PlanningRow`, `SprintGroup` and `BacklogGroup` components of DEV-0052, `DropMenu`, `useAnnounce`, `useDropPosition`, and SortableJS in the way `useLaneSortable` uses it (holding live reloads while a row is dragged), with Gesso's `badge` classes. New: a `useBacklogMoves` composable for the drag, keyboard and menu moves, in the manner of `useCardMoves`, a row container on `PlanningRow` that holds the row button and the ⋯ button, a submenu in `DropMenu`, and a drop line style, and an optional action on a toast (`toast(message, kind, { action: { label, run } })` in `useToast.js`, drawn by `Toaster.vue` as a small ghost button in the accent color, weight 600). The mockup at `progress/mockup/` is approved for this ticket, and shows the row with its ⋯ button, the row menu and its submenu, the lifted row, the drop line and the heading tally while dragging.
 
 #### Responsive layout
 
@@ -76,7 +76,8 @@ A viewer without write access (`can_write` false) sees the groups, rows and tall
 - Loading and load error are the Planning page's (DEV-0052).
 - An empty group stays a drop target and says "No tickets. Drag tickets here." to a writer, "No tickets." to a reader.
 - No open tickets: the Backlog group says "No tickets."
-- Toasts: "Moved DEV-0042 to SPRINT-0003", "Moved DEV-0042 to the backlog", "Added DEV-0042 to the active sprint SPRINT-0002, now 24 points". A refused move puts the row back and toasts the server's message.
+- Toasts: "Moved DEV-0042 to SPRINT-0003", "Moved DEV-0042 to the backlog", "Added DEV-0042 to the active sprint SPRINT-0002, now 24 points". A reorder picked from the row menu toasts "Moved DEV-0042 to the top of SPRINT-0003" or "Moved DEV-0042 to the bottom of the backlog". A refused move puts the row back and toasts the server's message.
+- A done ticket moved to the Backlog toasts "Moved DEV-0058 to the backlog. Done tickets are not listed there." with an **Undo** button, which puts the ticket back in the sprint it came from. A toast with an action stays 8 seconds, and its timer waits while the pointer is over it or focus is inside it. A 409 on Undo shows the conflict toast.
 
 #### Live updates
 
@@ -110,3 +111,4 @@ The help for `diskette list` and the `query` description of `ticket_search` (`in
 - Decided at the design review (2026-11-02): moving into or out of the active sprint asks for no confirmation. The toast names the active sprint and its new total.
 - Decided at the design review (2026-11-02): the row stops being one `Button`. It becomes a container holding the row button and a ⋯ button, since a button cannot hold another. DEV-0082 later adds cell buttons to that container.
 - Decided at the design review (2026-11-02): the estimate stays 8 points.
+- Decided on 2026-11-02, after the mockup review: a done ticket (in a resolved column) can be moved to the Backlog by drag, Alt+Up or Alt+Down, or the Move to sprint submenu, so a mistaken move can be reverted. The Backlog still lists open tickets only, so the row leaves the page and the source sprint's tally drops. The move toasts "Moved DEV-0058 to the backlog. Done tickets are not listed there." with an **Undo** button, and the announcement is "DEV-0058 moved to the backlog. Done tickets are not listed there. Undo is in the notification." Toasts gain an optional action, shown in the mockup overlay "Done ticket to the backlog".
