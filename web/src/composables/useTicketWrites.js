@@ -149,14 +149,15 @@ export function useTicketWrites(open = null) {
   }
 
   // Saves an edit of the title or the body that started from hash. A 409 is handed back for the user to choose what
-  // happens next, so it is neither retried nor shown as a toast. Returns { saved }, { conflict } or { error }.
-  async function saveEdit(code, fields, hash, said) {
+  // happens next, so it is neither retried nor shown as a toast. A toast action, { label, run }, goes on the success
+  // toast. Returns { saved }, { conflict } or { error }.
+  async function saveEdit(code, fields, hash, said, action) {
     const card = patchCard(code, withoutBody(fields));
     const shown = patchOpen(code, fields);
     try {
       const saved = await run(code, () => editTicket(code, fields, hash));
       settle(saved);
-      toast(said);
+      toast(said, 'success', { action });
       return { saved };
     } catch (e) {
       if (card) patchCard(code, card);
