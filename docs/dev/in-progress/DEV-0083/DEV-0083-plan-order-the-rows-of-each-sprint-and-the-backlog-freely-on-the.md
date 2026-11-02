@@ -381,11 +381,11 @@ Rules:
 - Modify: `web/src/composables/useShortcutTable.js`
 - Test: `web/tests/useShortcutTable.test.js`
 
-- [ ] **Step 1: Write the failing test.** In `useShortcutTable.test.js:128-134` the label assertion becomes `expect(row.label).toBe('Move the focused ticket within its group')`.
-- [ ] **Step 2: Run it, watch it fail**: `npx vitest run tests/useShortcutTable.test.js` → FAIL (label mismatch).
-- [ ] **Step 3: Minimal implementation:** at `useShortcutTable.js:41` the row's `label` becomes `Move the focused ticket within its group`; the keys, `write: true` and the absence of an action stay.
-- [ ] **Step 4: Run it, watch it pass**: `npx vitest run tests/useShortcutTable.test.js` → PASS.
-- [ ] **Step 5: Commit**: `git add -A && git commit -m "feat(web): describe the planning move keys as moving within a group"`.
+- [x] **Step 1: Write the failing test.** In `useShortcutTable.test.js:128-134` the label assertion becomes `expect(row.label).toBe('Move the focused ticket within its group')`.
+- [x] **Step 2: Run it, watch it fail**: `npx vitest run tests/useShortcutTable.test.js` → FAIL (label mismatch).
+- [x] **Step 3: Minimal implementation:** at `useShortcutTable.js:41` the row's `label` becomes `Move the focused ticket within its group`; the keys, `write: true` and the absence of an action stay.
+- [x] **Step 4: Run it, watch it pass**: `npx vitest run tests/useShortcutTable.test.js` → PASS.
+- [x] **Step 5: Commit**: `git add -A && git commit -m "feat(web): describe the planning move keys as moving within a group"`.
 
 ### Task 2.7: The whole check set and the budget
 

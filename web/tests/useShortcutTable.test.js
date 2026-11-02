@@ -127,7 +127,7 @@ describe('the Go to and Planning page groups', () => {
 
   it('lists the Alt move row with no key of its own, so no handler of the table runs it', () => {
     const row = visibleGroups(true)[2].rows[1];
-    expect(row.label).toBe('Move the focused ticket');
+    expect(row.label).toBe('Move the focused ticket within its group');
     expect(row.action).toBeUndefined();
     expect(findRow('planning', key('ArrowUp', { altKey: true }))).toBeUndefined();
   });
