@@ -5,40 +5,58 @@ import { listSprints } from '@/api/sprints.js';
 // planned and active ones. A failed load is tried again by the next call.
 /** @type {import('vue').Ref<object[]>} */
 const sprints = ref([]);
+/** @type {import('vue').Ref<Error | null>} */
+const error = ref(null);
+/** @type {import('vue').Ref<boolean>} */
+const loaded = ref(false);
 /** @type {import('vue').ComputedRef<object | null>} */
 const active = computed(() => sprints.value.find((sprint) => sprint.state === 'active') ?? null);
 let loading = null;
 let latest = 0;
 
 /**
+ * Keeps a fetched list as the shared one and clears the last failure.
+ * @param {object[]} list - The sprints the server answered.
+ * @returns {void}
+ */
+function accept(list) {
+  sprints.value = list;
+  loaded.value = true;
+  error.value = null;
+}
+
+/**
  * Loads the sprints once, and again on the next call after a failure. A response older than the latest request is
- * ignored.
- * @returns {Promise<void>} Resolves when the list is loaded.
+ * ignored. A failure is kept in `error`.
+ * @returns {Promise<void>} Resolves when the load has finished.
  */
 function loadSprints() {
   const request = ++latest;
   loading ??= listSprints()
     .then((list) => {
-      if (request === latest) sprints.value = list;
+      if (request === latest) accept(list);
     })
-    .catch(() => {
+    .catch((e) => {
       loading = null;
+      error.value = e;
     });
   return loading;
 }
 
 /**
  * Fetches the sprints again, and keeps the old list when the request fails. A response older than the latest request
- * is ignored.
+ * is ignored. A failure is kept in `error`.
  * @returns {Promise<void>} Resolves when the request has finished.
  */
 function reloadSprints() {
   const request = ++latest;
   return listSprints()
     .then((list) => {
-      if (request === latest) sprints.value = list;
+      if (request === latest) accept(list);
     })
-    .catch(() => {});
+    .catch((e) => {
+      error.value = e;
+    });
 }
 
 /**
@@ -46,10 +64,12 @@ function reloadSprints() {
  * @returns {{
  *   sprints: import('vue').Ref<object[]>,
  *   active: import('vue').ComputedRef<object | null>,
+ *   loaded: import('vue').Ref<boolean>,
+ *   error: import('vue').Ref<Error | null>,
  *   loadSprints: () => Promise<void>,
  *   reloadSprints: () => Promise<void>,
- * }} The sprints, the active one, and the load and reload calls.
+ * }} The sprints, the active one, whether a load has ever succeeded, the last failure, and the load and reload calls.
  */
 export function useSprints() {
-  return { sprints, active, loadSprints, reloadSprints };
+  return { sprints, active, loaded, error, loadSprints, reloadSprints };
 }

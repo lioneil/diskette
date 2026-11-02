@@ -54,4 +54,15 @@ describe('useSprints', () => {
     await first;
     expect(sprints.value.map((sprint) => sprint.code)).toEqual(['NEW']);
   });
+  it('records a failed load, and clears it with the next success', async () => {
+    listSprints.mockRejectedValueOnce(new Error('down'));
+    const { error, loaded, loadSprints } = await load();
+    await loadSprints();
+    expect(error.value.message).toBe('down');
+    expect(loaded.value).toBe(false);
+    listSprints.mockResolvedValueOnce([{ code: 'S1', state: 'planned' }]);
+    await loadSprints();
+    expect(error.value).toBeNull();
+    expect(loaded.value).toBe(true);
+  });
 });
