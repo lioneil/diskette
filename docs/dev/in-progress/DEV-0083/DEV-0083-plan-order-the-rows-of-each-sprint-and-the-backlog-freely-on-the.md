@@ -104,7 +104,7 @@ The rules of `planRanks`, written out because they are easy to get wrong:
 
 `planRank` calls `groupRows`, then `planRanks`. For `t.Code` in the result it does `t.Doc.SetInt("rank", n)` and reports true. For every other code, in planning order, it loads the file with `s.load`, `SetInt("rank", n)`, renders `Doc.Bytes()` and appends a `pendingWrite` with the file's `Doc.Hash`. It does not stamp `updated` on the others, as `planOrder` does not. A neighbor that cannot be read fails the whole plan, as in `planOrder`.
 
-- [ ] **Step 1: Write the failing tests** in `internal/domain/domain_test.go`.
+- [x] **Step 1: Write the failing tests** in `internal/domain/domain_test.go`.
   - `TestPlanRanks`, a table over `planRanks` (white-box, same package). Rows are written `code:rank` in planning order, `-` for no rank. Each case lists the move and the exact returned map:
     - Midpoint: `[A:1024, B:2048, C:3072]`, move C to 1 → `{C:1536}`.
     - Top: `[A:1024, B:2048]`, move B to 0 → `{B:512}`.
@@ -123,10 +123,10 @@ The rules of `planRanks`, written out because they are easy to get wrong:
     - Into an unranked group: `[A:-, B:-]`, place X at 1 → `{A:1024, X:2048}`.
   - `TestPlanRankWritesOnlyTheTicketsWhoseRankChanges`: a service from `setup(t)` with a sprint holding three tickets ranked 1024, 2048, 3072 (set by writing `rank:` into the files with `os.WriteFile`, then `s.ix.Refresh()`), snapshot, call `planRank` on the third at position 1, and assert it reports true with no other pending write and `t.Doc.GetInt("rank")` is 1536; `snapshot` shows no file changed because `planRank` writes nothing.
   - `TestPlanRankOfAPartlyReadNeighbourFailsBeforeAnyWrite`: model `laneWithAPartlyReadMiddle` at 387: three unranked sprint tickets with the middle file's front matter broken; `planRank` of the last at position 0 returns a `fail.Validation` error and `snapshot` is equal before and after.
-- [ ] **Step 2: Run them, watch them fail**: `go test ./internal/domain/ -run 'PlanRank' -v` → FAIL (`planRanks` is not defined).
-- [ ] **Step 3: Minimal implementation** in `internal/domain/move.go` per this task's rules, with doc comments in the style of `planOrder`'s.
-- [ ] **Step 4: Run them, watch them pass**: `go test ./internal/domain/ -run 'PlanRank' -v` → PASS.
-- [ ] **Step 5: Commit**: `git add -A && git commit -m "feat: place a ticket at a position in its group by rank"`.
+- [x] **Step 2: Run them, watch them fail**: `go test ./internal/domain/ -run 'PlanRank' -v` → FAIL (`planRanks` is not defined).
+- [x] **Step 3: Minimal implementation** in `internal/domain/move.go` per this task's rules, with doc comments in the style of `planOrder`'s.
+- [x] **Step 4: Run them, watch them pass**: `go test ./internal/domain/ -run 'PlanRank' -v` → PASS.
+- [x] **Step 5: Commit**: `git add -A && git commit -m "feat: place a ticket at a position in its group by rank"`.
 
 ### Task 1.3: Edit places a ticket, and a sprint change clears its rank
 

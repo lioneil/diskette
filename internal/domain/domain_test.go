@@ -6,6 +6,7 @@ import (
 	"os"
 	"path/filepath"
 	"slices"
+	"strconv"
 	"strings"
 	"testing"
 	"time"
@@ -1691,5 +1692,142 @@ func TestEditSprintRefusesBadInputAndStaleHashes(t *testing.T) {
 	}
 	if info, err := os.Stat(path); err != nil || !info.ModTime().Equal(old) {
 		t.Errorf("the file was rewritten: %v %v", info, err)
+	}
+}
+
+func parseRankRows(spec string) []rankRow {
+	var rows []rankRow
+	for _, f := range strings.Fields(strings.Trim(spec, "[]")) {
+		code, rank, _ := strings.Cut(strings.TrimSuffix(f, ","), ":")
+		row := rankRow{code: code}
+		if rank != "-" {
+			n, _ := strconv.Atoi(rank)
+			row.rank = &n
+		}
+		rows = append(rows, row)
+	}
+	return rows
+}
+
+func TestPlanRanks(t *testing.T) {
+	cases := []struct {
+		name string
+		rows string
+		code string
+		pos  int
+		want map[string]int
+	}{
+		{"midpoint", "[A:1024, B:2048, C:3072]", "C", 1, map[string]int{"C": 1536}},
+		{"top", "[A:1024, B:2048]", "B", 0, map[string]int{"B": 512}},
+		{"after the last ranked row", "[A:1024, B:2048, C:3072]", "A", 2, map[string]int{"A": 4096}},
+		{"among unranked rows ranks the rows above", "[A:-, B:-, C:-, D:-]", "D", 2, map[string]int{"A": 1024, "B": 2048, "D": 3072}},
+		{"mixed, between two ranked rows", "[A:1024, B:2048, C:-, D:-]", "D", 1, map[string]int{"D": 1536}},
+		{"mixed, past the unranked rows above it", "[A:1024, B:2048, C:-, D:-, E:-]", "E", 3, map[string]int{"C": 3072, "E": 4096}},
+		{"no room", "[A:1, B:2, C:3]", "C", 1, map[string]int{"A": 1024, "C": 2048, "B": 3072}},
+		{"no room with an unranked mover", "[A:1, B:2, C:-]", "C", 1, map[string]int{"A": 1024, "C": 2048, "B": 3072}},
+		{"no room leaves the unranked tail", "[A:5, B:6, C:7, D:-, E:-]", "E", 1, map[string]int{"A": 1024, "E": 2048, "B": 3072, "C": 4096}},
+		{"the same place, ranked", "[A:1024, B:2048, C:3072]", "B", 1, map[string]int{}},
+		{"the same place, unranked", "[A:-, B:-]", "B", 1, map[string]int{}},
+		{"a position past the end clamps", "[A:1024, B:2048]", "A", 99, map[string]int{"A": 3072}},
+		{"equal ranks order by code", "[A:1024, B:1024, C:2048]", "C", 1, map[string]int{"B": 3072}},
+		{"from another group into a ranked group", "[A:1024, B:2048]", "X", 1, map[string]int{"X": 1536}},
+		{"into an empty group", "[]", "X", 0, map[string]int{"X": 1024}},
+		{"into an unranked group", "[A:-, B:-]", "X", 1, map[string]int{"A": 1024, "X": 2048}},
+	}
+	for _, c := range cases {
+		t.Run(c.name, func(t *testing.T) {
+			if got := planRanks(parseRankRows(c.rows), c.code, c.pos); !maps.Equal(got, c.want) {
+				t.Errorf("%s: move %s to %d gave %v, want %v", c.rows, c.code, c.pos, got, c.want)
+			}
+		})
+	}
+}
+
+// sprintOfThree makes a sprint holding three tickets and returns its code and theirs, in code order.
+func sprintOfThree(t *testing.T, s *Service) (string, []string) {
+	t.Helper()
+	sp, err := s.NewSprint(SprintInput{Name: "One"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	var codes []string
+	for _, title := range []string{"A", "B", "C"} {
+		tk, err := s.Create(NewTicket{Title: title, Sprint: sp.Code})
+		if err != nil {
+			t.Fatal(err)
+		}
+		codes = append(codes, tk.Code)
+	}
+	return sp.Code, codes
+}
+
+// writeRank puts a rank line into a ticket's file and refreshes the index.
+func writeRank(t *testing.T, s *Service, code string, rank int) {
+	t.Helper()
+	tk, err := s.Get(code)
+	if err != nil {
+		t.Fatal(err)
+	}
+	path := filepath.Join(s.Config().Dir, filepath.FromSlash(tk.Path))
+	data, err := os.ReadFile(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	text := strings.Replace(string(data), "---\n", "---\nrank: "+strconv.Itoa(rank)+"\n", 1)
+	if err := os.WriteFile(path, []byte(text), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := s.ix.Refresh(); err != nil {
+		t.Fatal(err)
+	}
+}
+
+func TestPlanRankWritesOnlyTheTicketsWhoseRankChanges(t *testing.T) {
+	s := setup(t)
+	sprint, codes := sprintOfThree(t, s)
+	for i, c := range codes {
+		writeRank(t, s, c, (i+1)*1024)
+	}
+	before := snapshot(t, s)
+	third, err := s.load(codes[2])
+	if err != nil {
+		t.Fatal(err)
+	}
+	moved, others, err := s.planRank(third, sprint, 1)
+	if err != nil || !moved || len(others) != 0 {
+		t.Fatalf("moved %v, others %d, err %v", moved, len(others), err)
+	}
+	if n := third.Doc.GetInt("rank"); n == nil || *n != 1536 {
+		t.Errorf("rank %v", n)
+	}
+	if after := snapshot(t, s); !maps.Equal(before, after) {
+		t.Errorf("planning wrote %v", changed(before, after))
+	}
+}
+
+func TestPlanRankOfAPartlyReadNeighbourFailsBeforeAnyWrite(t *testing.T) {
+	s := setup(t)
+	sprint, codes := sprintOfThree(t, s)
+	middle, err := s.Get(codes[1])
+	if err != nil {
+		t.Fatal(err)
+	}
+	broken := "---\ntitle: B\nsprint: " + sprint + "\nnotes: [unclosed\n  - item\n---\n\nBody.\n"
+	if err := os.WriteFile(filepath.Join(s.Config().Dir, filepath.FromSlash(middle.Path)), []byte(broken), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := s.ix.Refresh(); err != nil {
+		t.Fatal(err)
+	}
+	before := snapshot(t, s)
+	first, err := s.load(codes[0])
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, _, err := s.planRank(first, sprint, 2); err == nil || fail.As(err).Kind != fail.Validation {
+		t.Fatalf("got %v", err)
+	}
+	if after := snapshot(t, s); !maps.Equal(before, after) {
+		t.Errorf("files changed: %v", changed(before, after))
 	}
 }

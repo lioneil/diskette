@@ -151,6 +151,134 @@ func (s *Service) planOrder(t *store.Ticket, column string, pos int) (bool, []pe
 	return selfChanged, others, nil
 }
 
+// rankStep is the gap between the ranks Diskette assigns, so a ticket dropped between two others usually fits without
+// renumbering them.
+const rankStep = 1024
+
+// rankRow is a member of a group with the rank its file holds, nil when it holds none.
+type rankRow struct {
+	code string
+	rank *int
+}
+
+// planRanks places code at the 0-based position pos among the group's other members and returns the new rank of every
+// ticket whose rank changes, code included. rows are the group's members in planning order and may include code. A
+// position past either end is clamped. The result is empty when code already has that place.
+func planRanks(rows []rankRow, code string, pos int) map[string]int {
+	cur := slices.IndexFunc(rows, func(r rankRow) bool { return r.code == code })
+	others := make([]rankRow, 0, len(rows))
+	for _, r := range rows {
+		if r.code != code {
+			others = append(others, r)
+		}
+	}
+	i := min(max(pos, 0), len(others))
+	if cur == i {
+		return map[string]int{}
+	}
+	moving := rankRow{code: code}
+	if cur >= 0 {
+		moving = rows[cur]
+	}
+	ordered := slices.Insert(slices.Clone(others), i, moving)
+	ranks := make([]int, len(ordered))
+	ranked := make([]bool, len(ordered))
+	for j, r := range ordered {
+		if r.rank != nil {
+			ranks[j], ranked[j] = *r.rank, true
+		}
+	}
+	// Ranked rows come before unranked ones, so every row above the ticket needs a rank.
+	for j := range i {
+		if !ranked[j] {
+			ranks[j], ranked[j] = rankStep, true
+			if j > 0 {
+				ranks[j] = ranks[j-1] + rankStep
+			}
+		}
+	}
+	above := 0
+	if i > 0 {
+		above = ranks[i-1]
+	}
+	switch {
+	case i+1 >= len(ordered) || !ranked[i+1]:
+		ranks[i] = above + rankStep
+	case ranks[i+1]-above >= 2:
+		ranks[i] = above + (ranks[i+1]-above)/2
+	default:
+		last := i
+		for j := i + 1; j < len(ordered); j++ {
+			if ranked[j] {
+				last = j
+			}
+		}
+		for j := 0; j <= last; j++ {
+			ranks[j] = (j + 1) * rankStep
+		}
+	}
+	ranked[i] = true
+	changed := map[string]int{}
+	for j, r := range ordered {
+		if ranked[j] && (r.rank == nil || *r.rank != ranks[j]) {
+			changed[r.code] = ranks[j]
+		}
+	}
+	return changed
+}
+
+// groupRows lists the members of a group in planning order. sprint is a sprint's code, or the empty string for the
+// Backlog, whose members are the tickets with no sprint that are not in a resolved column. A sprint's members leave out
+// the hidden columns.
+func (s *Service) groupRows(sprint string) ([]rankRow, error) {
+	list, err := s.ix.List(index.Query{Sprints: []string{sprint}})
+	if err != nil {
+		return nil, err
+	}
+	var rows []rankRow
+	for _, l := range list {
+		if sprint == "" && s.cfg.IsResolved(l.Column) {
+			continue
+		}
+		rows = append(rows, rankRow{l.Code, l.Rank})
+	}
+	return rows, nil
+}
+
+// planRank works out where t sits at pos in the group of sprint (the Backlog when sprint is empty) and numbers the
+// tickets that need a new rank. It sets rank on t's doc when t's number changes and returns the other tickets whose
+// number changes, already rendered. Nothing is written.
+func (s *Service) planRank(t *store.Ticket, sprint string, pos int) (bool, []pendingWrite, error) {
+	rows, err := s.groupRows(sprint)
+	if err != nil {
+		return false, nil, err
+	}
+	changed := planRanks(rows, t.Code, pos)
+	selfChanged := false
+	if n, ok := changed[t.Code]; ok {
+		t.Doc.SetInt("rank", n)
+		selfChanged = true
+	}
+	var others []pendingWrite
+	for _, r := range rows {
+		n, ok := changed[r.code]
+		if !ok || r.code == t.Code {
+			continue
+		}
+		o, err := s.load(r.code)
+		if err != nil {
+			return false, nil, err
+		}
+		o.Doc.SetInt("rank", n)
+		data, err := o.Doc.Bytes()
+		if err != nil {
+			return false, nil, err
+		}
+		others = append(others, pendingWrite{o.Path, data, o.Doc.Hash})
+	}
+	return selfChanged, others, nil
+}
+
 // Archive moves a ticket to the archived column.
 func (s *Service) Archive(code string) (api.Ticket, error) { return s.Move(code, "archived", nil) }
 
