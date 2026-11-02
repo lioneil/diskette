@@ -11,6 +11,10 @@ import { useToast } from '@/composables/useToast.js';
 
 vi.mock('@/api/tickets.js', () => ({ editTicket: vi.fn(), getTicket: vi.fn(), moveTicket: vi.fn() }));
 
+const played = vi.fn();
+const captured = vi.fn(() => played);
+vi.mock('@/composables/usePlanningMotion.js', () => ({ usePlanningMotion: () => ({ capture: captured }) }));
+
 const columns = [{ name: 'backlog' }, { name: 'todo' }, { name: 'in-progress' }, { name: 'done', resolved: true }];
 const ticket = (code, extra = {}) => ({
   code,
@@ -51,6 +55,7 @@ const sprintOf = (code) => useBoard().tickets.value.find((t) => t.code === code)
 
 beforeEach(async () => {
   vi.resetAllMocks();
+  captured.mockImplementation(() => played);
   seed();
   useToast().toasts.value = [];
   editTicket.mockImplementation(async (code, fields) => ({
@@ -542,5 +547,60 @@ describe('announcements and live changes', () => {
     });
     expect(editTicket).not.toHaveBeenCalled();
     expect(moveTicket).not.toHaveBeenCalled();
+  });
+});
+
+describe('showing where a moved row went', () => {
+  const press = (code, name) => {
+    document.body.innerHTML = `<button data-row="${code}"></button>`;
+    return useBacklogMoves().onMoveKey({
+      target: document.querySelector('[data-row]'),
+      key: name,
+      altKey: true,
+      preventDefault: vi.fn(),
+    });
+  };
+
+  it('runs for Move to the top and Move to the bottom, naming the moved ticket', async () => {
+    await useBacklogMoves().toEdge('DEV-0005', 'top');
+    expect(captured).toHaveBeenCalledTimes(1);
+    expect(played).toHaveBeenCalledWith('DEV-0005');
+    await useBacklogMoves().toEdge('DEV-0005', 'bottom');
+    expect(played).toHaveBeenCalledTimes(2);
+  });
+
+  it('runs for Alt with Up inside a group and across into the previous group', async () => {
+    await press('DEV-0005', 'ArrowUp');
+    expect(played).toHaveBeenCalledWith('DEV-0005');
+    played.mockClear();
+    await press('DEV-0004', 'ArrowUp');
+    expect(played).toHaveBeenCalledWith('DEV-0004');
+  });
+
+  it('runs for a move to a group the row menu asks for', async () => {
+    await useBacklogMoves().moveToGroup('DEV-0007', group('SPRINT-0003'), null, { animate: true });
+    expect(played).toHaveBeenCalledWith('DEV-0007');
+  });
+
+  it('does not run for a drag inside a group or into another group', async () => {
+    await useBacklogMoves().reorder('DEV-0005', 0);
+    await useBacklogMoves().moveToGroup('DEV-0007', group('SPRINT-0003'), 1);
+    await useBacklogMoves().moveToGroup('DEV-0006', group('SPRINT-0003'), null);
+    expect(captured).not.toHaveBeenCalled();
+    expect(played).not.toHaveBeenCalled();
+  });
+
+  it('does not run again when the server refuses the move and the rows go back', async () => {
+    editTicket.mockRejectedValue(new Error('no'));
+    await useBacklogMoves().toEdge('DEV-0005', 'top');
+    expect(played).toHaveBeenCalledTimes(1);
+  });
+
+  it('runs nothing for a move that does not happen', async () => {
+    await useBacklogMoves().toEdge('DEV-0004', 'top');
+    await useBacklogMoves().moveToGroup('DEV-0004', { code: 'SPRINT-0001', name: 'Old', state: 'closed' }, null, {
+      animate: true,
+    });
+    expect(played).not.toHaveBeenCalled();
   });
 });

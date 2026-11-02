@@ -3,6 +3,7 @@ import { getTicket } from '@/api/tickets.js';
 import { useAnnounce } from '@/composables/useAnnounce.js';
 import { useBoard } from '@/composables/useBoard.js';
 import { useFormat } from '@/composables/useFormat.js';
+import { usePlanningMotion } from '@/composables/usePlanningMotion.js';
 import { useMeta } from '@/composables/useMeta.js';
 import { usePlanningCollapse } from '@/composables/usePlanningCollapse.js';
 import { usePlanningGroups } from '@/composables/usePlanningGroups.js';
@@ -21,15 +22,16 @@ const queued = new Map();
  * The moves of a ticket on the Planning page: to another group, which changes its sprint, and to another place in its
  * group, whatever the columns of the rows around it. Each is written through the ticket writes in one edit, so the card
  * changes at once and goes back when the server refuses, and each is announced for a screen reader. A viewer without
- * write access makes no request.
+ * write access makes no request. A move the caller asks to animate also shows where the row went, once the page shows
+ * the new order.
  * @returns {{
  *   onMoveKey: (e: KeyboardEvent) => Promise<void>,
- *   moveToGroup: (code: string, group: object, position?: number | null) => Promise<void>,
- *   reorder: (code: string, position: number, said?: string) => Promise<void>,
+ *   moveToGroup: (code: string, group: object, position?: number | null, motion?: { animate?: boolean }) => Promise<void>,
+ *   reorder: (code: string, position: number, said?: string, motion?: { animate?: boolean }) => Promise<void>,
  *   toEdge: (code: string, edge: 'top' | 'bottom') => Promise<void>,
  * }} The handler of Alt with Up or Down on a row, which moves the ticket one place or into the neighboring group; move
  *   a ticket to a group, optionally to a 0-based position there; move it to a 0-based position in its own group, with
- *   the toast text it is given; and move it to the first or last place of its group.
+ *   the toast text it is given (both take `{ animate: true }` to show where the row went); and move it to the first or last place of its group.
  */
 export function useBacklogMoves() {
   const { tickets, columns } = useBoard();
@@ -38,6 +40,7 @@ export function useBacklogMoves() {
   const { announce } = useAnnounce();
   const { toast } = useToast();
   const { count } = useFormat();
+  const { capture } = usePlanningMotion();
   const { isCollapsed } = usePlanningCollapse();
   const { active, backlog, rowsFor, groupOf, groupsInOrder, tallyAfter } = usePlanningGroups();
 
@@ -54,6 +57,17 @@ export function useBacklogMoves() {
   async function focusAt(selector) {
     await nextTick();
     document.querySelector(selector)?.focus({ preventScroll: true });
+  }
+
+  // Writes the move and, when asked, shows where the row went once the page has drawn the previewed order.
+  async function writeWithMotion(animate, code, write) {
+    const play = animate ? capture() : null;
+    const written = write();
+    if (play) {
+      await nextTick();
+      play(code);
+    }
+    return written;
   }
 
   const rowSelector = (code) => `[data-row="${CSS.escape(code)}"]`;
@@ -105,7 +119,7 @@ export function useBacklogMoves() {
     await focusRow(code);
   }
 
-  async function send(code, group, position) {
+  async function send(code, group, position, animate) {
     const card = cardOf(code);
     if (!canWrite.value || !card) return;
     if (group.state === 'closed') return say(`${group.name} is closed and cannot take tickets`, 'warning');
@@ -121,7 +135,7 @@ export function useBacklogMoves() {
     const undo = doneToBacklog ? { label: 'Undo', run: () => moveBack(code, from, movedHash) } : undefined;
     const fields = { sprint: group.code === backlog.code ? '' : group.code };
     if (typeof position === 'number' && !doneToBacklog && rowsFor(group).length > 0) fields.position = position;
-    const result = await saveEdit(code, fields, card.hash, said, undo);
+    const result = await writeWithMotion(animate, code, () => saveEdit(code, fields, card.hash, said, undo));
     if (result.conflict || result.error) {
       if (result.conflict) await settleConflict(code);
       else say(result.error.message);
@@ -143,9 +157,10 @@ export function useBacklogMoves() {
     });
   }
 
-  const moveToGroup = (code, group, position = null) => inOrder(code, () => send(code, group, position));
+  const moveToGroup = (code, group, position = null, { animate = false } = {}) =>
+    inOrder(code, () => send(code, group, position, animate));
 
-  async function place(code, position, said) {
+  async function place(code, position, said, animate) {
     const card = cardOf(code);
     if (!canWrite.value || !card) return;
     const group = groupOf(code);
@@ -154,11 +169,8 @@ export function useBacklogMoves() {
     if (at < 0) return;
     const to = Math.min(Math.max(position, 0), rows.length - 1);
     if (to === at) return focusRow(code);
-    const result = await saveEdit(
-      code,
-      { position: to },
-      card.hash,
-      said ?? `Moved ${code} to position ${to + 1} in ${nameOf(group)}`,
+    const result = await writeWithMotion(animate, code, () =>
+      saveEdit(code, { position: to }, card.hash, said ?? `Moved ${code} to position ${to + 1} in ${nameOf(group)}`),
     );
     if (result.conflict) await settleConflict(code);
     else if (result.error) say(result.error.message);
@@ -166,7 +178,8 @@ export function useBacklogMoves() {
     await focusRow(code);
   }
 
-  const reorder = (code, position, said) => inOrder(code, () => place(code, position, said));
+  const reorder = (code, position, said, { animate = false } = {}) =>
+    inOrder(code, () => place(code, position, said, animate));
 
   async function toEdge(code, edge) {
     const rows = rowsFor(groupOf(code));
@@ -176,6 +189,7 @@ export function useBacklogMoves() {
       code,
       edge === 'top' ? 0 : rows.length - 1,
       `Moved ${code} to the ${edge === 'top' ? 'top' : 'bottom'} of ${nameOf(groupOf(code))}`,
+      { animate: true },
     );
   }
 
@@ -192,11 +206,11 @@ export function useBacklogMoves() {
     const up = ARROWS[e.key];
     const rows = rowsFor(from);
     const at = rows.findIndex((t) => t.code === code);
-    if (rows[at + (up ? -1 : 1)]) return reorder(code, at + (up ? -1 : 1));
+    if (rows[at + (up ? -1 : 1)]) return reorder(code, at + (up ? -1 : 1), undefined, { animate: true });
     const shown = groupsInOrder().filter((g) => g.code === from.code || !isCollapsed(g));
     const target = shown[shown.findIndex((g) => g.code === from.code) + (up ? -1 : 1)];
     if (!target) return announce(`${code} is the ${up ? 'first' : 'last'} ticket`);
-    await moveToGroup(code, target, up ? rowsFor(target).length : 0);
+    await moveToGroup(code, target, up ? rowsFor(target).length : 0, { animate: true });
   }
 
   return { onMoveKey, moveToGroup, reorder, toEdge };

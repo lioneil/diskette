@@ -98,7 +98,7 @@ export function usePlanningRowMenu(menu = null) {
       else if (key === 'top' || key === 'bottom') toEdge(code, key);
       else if (key.startsWith('to:')) {
         const group = groupsInOrder().find((g) => g.code === key.slice(3));
-        if (group) moveToGroup(code, group);
+        if (group) moveToGroup(code, group, null, { animate: true });
       }
     });
   }
