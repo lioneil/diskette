@@ -14,6 +14,10 @@ const ARROWS = { ArrowUp: true, ArrowDown: false };
 const DONE_TOAST = (code) => `Moved ${code} to the backlog. Done tickets are not listed there.`;
 const points = (ticket) => ticket.points ?? 0;
 
+// The move of each ticket still waiting on its answer, so a second move of the same ticket starts from the first one's
+// result.
+const queued = new Map();
+
 /**
  * The moves of a ticket on the Planning page: to another group, which changes its sprint, and to another place among
  * the tickets of its column in a group. Each is written through the ticket writes, so the card changes at once and
@@ -49,10 +53,22 @@ export function useBacklogMoves() {
     if (kind === 'warning') toast(text, 'warning');
   }
 
-  // Focuses the row button of a ticket once the page has drawn it where it now is.
-  async function focusRow(code) {
+  // Focuses the element the selector names once the page has drawn it where it now is.
+  async function focusAt(selector) {
     await nextTick();
-    document.querySelector(`[data-row="${CSS.escape(code)}"]`)?.focus({ preventScroll: true });
+    document.querySelector(selector)?.focus({ preventScroll: true });
+  }
+
+  const rowSelector = (code) => `[data-row="${CSS.escape(code)}"]`;
+  const focusRow = (code) => focusAt(rowSelector(code));
+
+  // Where focus goes when a ticket leaves the page: the row below it in its group, else the row above, else the
+  // group's chevron.
+  function selectorAfterLeaving(code, group) {
+    const rows = rowsFor(group);
+    const at = rows.findIndex((t) => t.code === code);
+    const next = rows[at + 1] ?? rows[at - 1];
+    return next ? rowSelector(next.code) : `[data-group="${CSS.escape(group.code)}"] [data-chevron]`;
   }
 
   // The words of the toast for a move between groups, from and to being the groups it leaves and enters.
@@ -81,45 +97,56 @@ export function useBacklogMoves() {
     say(`${code} changed elsewhere. Its row is up to date; move it again.`, 'warning');
   }
 
-  // Puts a done ticket that was sent to the backlog back in the sprint it came from, with the hash the move gave it.
-  async function moveBack(code, from) {
-    const card = cardOf(code);
-    if (!canWrite.value || !card) return;
-    const result = await saveEdit(code, { sprint: from.code }, card.hash, `Moved ${code} back to ${from.code}`);
+  // Puts a done ticket that was sent to the backlog back in the sprint it came from, with the hash the move gave it, so
+  // a change made elsewhere since then is a conflict and not overwritten.
+  async function moveBack(code, from, hash) {
+    if (!canWrite.value || !cardOf(code)) return;
+    const result = await saveEdit(code, { sprint: from.code }, hash, `Moved ${code} back to ${from.code}`);
     if (result.conflict) return settleConflict(code);
     if (result.error) return say(result.error.message);
     announce(`${code} moved back to ${from.code}`);
     await focusRow(code);
   }
 
-  async function moveToGroup(code, group, place = null) {
+  async function send(code, group, place) {
     const card = cardOf(code);
     if (!canWrite.value || !card) return;
     if (group.state === 'closed') return say(`${group.name} is closed and cannot take tickets`, 'warning');
     const from = groupOf(code);
-    if (from.code === group.code && !place) return;
-    const wasIn = from.code === group.code;
+    if (from.code === group.code) return;
     const doneToBacklog = group.code === backlog.code && isResolved(card.column);
-    const said = wasIn ? undefined : doneToBacklog ? DONE_TOAST(code) : toastFor(card, from, group);
+    const said = doneToBacklog ? DONE_TOAST(code) : toastFor(card, from, group);
     const told = doneToBacklog
       ? `${code} moved to the backlog. Done tickets are not listed there. Undo is in the notification.`
       : `${code} moved to ${nameOf(group)}, which now has ${tallyAfter(group, code).replace(', ', ' and ')}`;
-    const undo = doneToBacklog ? { label: 'Undo', run: () => moveBack(code, from) } : undefined;
-    if (!wasIn) {
-      const result = await saveEdit(
-        code,
-        { sprint: group.code === backlog.code ? '' : group.code },
-        card.hash,
-        said,
-        undo,
-      );
-      if (result.conflict) return settleConflict(code);
-      if (result.error) return say(result.error.message);
+    const leaving = selectorAfterLeaving(code, from);
+    let movedHash = null;
+    const undo = doneToBacklog ? { label: 'Undo', run: () => moveBack(code, from, movedHash) } : undefined;
+    const result = await saveEdit(
+      code,
+      { sprint: group.code === backlog.code ? '' : group.code },
+      card.hash,
+      said,
+      undo,
+    );
+    if (result.conflict || result.error) {
+      if (result.conflict) await settleConflict(code);
+      else say(result.error.message);
+      return focusRow(code);
     }
-    if (place)
-      await move(code, card.column, dropPosition(lane(card.column), code, place), false, wasIn ? undefined : '');
-    if (!wasIn) announce(told);
-    await focusRow(code);
+    movedHash = result.saved.hash;
+    if (place) await move(code, card.column, dropPosition(lane(card.column), code, place), false, '');
+    announce(told);
+    await (doneToBacklog ? focusAt(leaving) : focusRow(code));
+  }
+
+  function moveToGroup(code, group, place = null) {
+    const before = queued.get(code);
+    const mine = before ? before.catch(() => {}).then(() => send(code, group, place)) : send(code, group, place);
+    queued.set(code, mine);
+    return mine.finally(() => {
+      if (queued.get(code) === mine) queued.delete(code);
+    });
   }
 
   async function reorder(code, neighbor, up, said) {
@@ -135,10 +162,11 @@ export function useBacklogMoves() {
       false,
       said,
     );
-    announce(
-      `${code} moved to position ${place} of ${others.length + 1} in ${columnTitle(card.column)} in ${nameOf(group)}`,
-    );
-    await done;
+    if (await done) {
+      announce(
+        `${code} moved to position ${place} of ${others.length + 1} in ${columnTitle(card.column)} in ${nameOf(group)}`,
+      );
+    }
     await focusRow(code);
   }
 
