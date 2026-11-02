@@ -32,7 +32,8 @@ As a writer planning a sprint, I want to type part of a ticket's code or title a
 3. [ ] "/" focuses the field when no other field has focus, the clear button and Escape empty it, and an empty field shows every row again.
 4. [ ] **Given** a filter, **when** the user drags a row or presses Alt+Up or Alt+Down, **then** the row goes directly after the shown row above it (or before the shown row below, at the top), and the rows the filter hides keep their order. Move to the top or bottom of its group places it in the whole group.
 5. [ ] A ticket changed by the CLI, an agent or another browser joins or leaves the shown rows as its title starts or stops matching.
-6. [ ] The text lasts while the user stays on the page and is gone after a reload. It is separate from the board's search text.
+6. [ ] The text lasts until a reload, also across a visit to the board and back. It is separate from the board's search text.
+7. [ ] The page's header is the board's header bar: it stays at the top while the groups scroll under it, its title, field and Plan a sprint line up with the groups' column, and the field and Plan a sprint are the same height.
 
 ### Feature checklist
 
@@ -50,19 +51,19 @@ N/A: the field has no context menu, and the row menu is unchanged.
 
 #### Keyboard navigation
 
-The field is the first Tab stop after the page title, before Plan a sprint. Escape in the field empties it, and a second Escape leaves it. Tab from the field reaches the first shown row; Up and Down move between the shown rows only.
+The field is the first Tab stop after the page title, before Plan a sprint. Escape in the field empties it, and a second Escape leaves it. Tab from the field reaches Plan a sprint, then the first shown row; Up and Down move between the shown rows only.
 
 #### Accessibility
 
-The field is a search input named "Filter tickets". After typing pauses, the count is announced through `useAnnounce` ("3 tickets match", or "No tickets match"). Focus rings and contrast use the board's tokens in both themes. No motion.
+The field is a search input named "Filter tickets". 500 ms after typing pauses, the count is announced through `useAnnounce` ("3 tickets match", "1 ticket matches" or "No tickets match"). It counts the matching rows of every open group, collapsed or not, and of the closed sprints while their list is open. Focus rings and contrast use the board's tokens in both themes. No motion.
 
 #### Components and styling
 
-Reuses `SearchInput` with its clear button, `useSearchShortcut` and the board's `matchesText` rule (moved where both pages can import it). No new component. A mockup of the page header with the field, empty and with a filter applied, at 1440 px and 390 px and in both themes, is approved before the UI is built.
+Reuses `SearchInput` with its clear button, `useSearchShortcut` and the board's `matchesText` rule (moved where both pages can import it). The board's header bar in `BoardToolbar.vue` becomes a generic `PageHeader.vue`, used by the board and the Planning page: the surface background, the bottom border and the 55 px height, with a `width` prop (`full`, the board's, or `container`, whose content lines up with a centered column) and a `sticky` prop that pins it to the top of its scrolling area. The Planning page uses it in container mode, sticky. Plan a sprint takes the small button size, and the field and the button are both 32 px tall. The heading's match count follows the tally after a middle dot: "10 tickets, 44 points · 3 of 10 match". The mockup in `progress/mockup/` was approved on 2026-11-03.
 
 #### Responsive layout
 
-At 1440 px the field is beside the page title, before Plan a sprint. At 390 px it takes the full width under the title. No sideways scroll.
+At 1440 px the field is on the title's line, before Plan a sprint at the right. At 390 px the title and Plan a sprint share the first line and the field takes the full width of the second, 36 px tall with 16 px text so a phone does not zoom into it. The match count wraps to its own line under the tally. No sideways scroll.
 
 #### Read-only board
 
@@ -70,7 +71,7 @@ A viewer without write access gets the field and the filter, which only read. Dr
 
 #### Empty, loading and error states
 
-While the page loads the field is shown and disabled. A filter with no match in any group shows each heading with "No tickets match". The page's existing empty and error states are unchanged.
+While the page loads the field is shown and disabled. The no-sprints and error states have no rows and show no field. A filter with no match in any group shows each heading with "No tickets match". The page's existing empty and error states are unchanged.
 
 #### Live updates
 
@@ -79,6 +80,10 @@ Live reloads apply the filter to the new rows, as in AC 5. A move made while fil
 #### CLI, MCP and API parity
 
 Unchanged: `diskette list` already takes free text with a sprint term (`diskette list sprint=none login`), and the MCP list tool and `/api/v1` take the same query.
+
+#### Bulk operations
+
+Unchanged. When selecting several rows arrives (DEV-0088), choosing every row picks only the rows the filter shows, so a filter is how a writer narrows a batch.
 
 #### Documentation
 
