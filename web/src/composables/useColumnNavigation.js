@@ -1,11 +1,15 @@
 import { computed, nextTick } from 'vue';
+import { useRouter } from 'vue-router';
 import { useBoard } from '@/composables/useBoard.js';
 import { useBoardView } from '@/composables/useBoardView.js';
+import { useCurrentView } from '@/composables/useCurrentView.js';
 import { useSidebar } from '@/composables/useSidebar.js';
 
 // The sidebar's column list: the lanes shown, their ticket counts, and jumping to one.
 export function useColumnNavigation() {
   const { closeSheet } = useSidebar();
+  const router = useRouter();
+  const { view } = useCurrentView();
   const { columns: all, tickets } = useBoard();
   const { isolated, isolateColumn } = useBoardView();
 
@@ -14,8 +18,9 @@ export function useColumnNavigation() {
   const total = computed(() => columns.value.reduce((n, c) => n + countOf(c.name), 0));
 
   // Collapses every other lane so the column stands alone, or opens them all again when it already
-  // does, and brings the column to the left edge of the board.
+  // does, and brings the column to the left edge of the board. From the Planning page it goes to the board first.
   async function goTo(name) {
+    if (view.value === 'planning') await router.push('/board');
     isolateColumn(name);
     await nextTick();
     document.getElementById(`col-${name}`)?.scrollIntoView({ inline: 'start', block: 'nearest', behavior: 'smooth' });

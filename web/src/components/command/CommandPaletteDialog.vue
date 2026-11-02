@@ -76,7 +76,10 @@ const { selected, select, runAt, onKeydown } = useListNavigation(items, choose, 
             ></span
           >
           <span class="meta"
-            ><Kbd v-for="k in c.kbd || []" :key="k" :mod="k === 'mod'">{{ k }}</Kbd></span
+            ><template v-for="k in c.kbd || []" :key="k"
+              ><span v-if="k === 'then'" class="dk-then">then</span
+              ><Kbd v-else :mod="k === 'mod'">{{ k }}</Kbd></template
+            ></span
           >
         </Button>
         <div v-if="!items.length" class="palette-empty">No command matches “{{ term }}”.</div>
@@ -168,6 +171,10 @@ const { selected, select, runAt, onKeydown } = useListNavigation(items, choose, 
 .dk-palette .palette-row .meta .kbd {
   height: 20px;
   font-size: 11px;
+}
+.dk-palette .palette-row .meta .dk-then {
+  font-size: var(--fs-xs);
+  color: var(--text-dim);
 }
 .dk-palette .palette-row mark {
   background: none;

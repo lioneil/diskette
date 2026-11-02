@@ -1,0 +1,159 @@
+// @vitest-environment happy-dom
+import { nextTick } from 'vue';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+
+const api = vi.hoisted(() => ({
+  listSprints: vi.fn(),
+  createSprint: vi.fn(),
+  editSprint: vi.fn(),
+  startSprint: vi.fn(),
+  completeSprint: vi.fn(),
+}));
+vi.mock('@/api/sprints.js', () => api);
+vi.mock('@/api/tickets.js', () => ({ listTickets: () => Promise.resolve([]) }));
+vi.mock('@/api/meta.js', () => ({
+  getMeta: () => Promise.resolve({ name: 'Demo', dir: '/w', columns: [], team: [], can_write: true }),
+}));
+
+const cart = {
+  code: 'SPRINT-0003',
+  name: 'Cart',
+  state: 'planned',
+  start: '2026-11-15',
+  end: '2026-11-28',
+  goal: 'Fewer bugs.',
+  hash: 'h1',
+};
+
+async function load() {
+  vi.resetModules();
+  api.listSprints.mockResolvedValue([cart]);
+  const { useSprintDialog } = await import('@/composables/useSprintDialog.js');
+  const { useToast } = await import('@/composables/useToast.js');
+  const { useSprints } = await import('@/composables/useSprints.js');
+  return { dialog: useSprintDialog(), toasts: useToast().toasts, sprints: useSprints().sprints };
+}
+
+const settle = async () => {
+  for (let i = 0; i < 4; i++) await nextTick();
+};
+
+describe('the sprint dialog', () => {
+  beforeEach(() => {
+    Object.values(api).forEach((fn) => fn.mockReset());
+    document.body.innerHTML = '';
+  });
+
+  it('suggests a two-week sprint from today for a new plan', async () => {
+    vi.useFakeTimers({ now: new Date(2026, 10, 2, 9, 30), toFake: ['Date'] });
+    const { dialog } = await load();
+    dialog.open();
+    expect(dialog.form.value.start).toBe('2026-11-02');
+    expect(dialog.form.value.end).toBe('2026-11-15');
+    vi.useRealTimers();
+  });
+
+  it('refuses a blank name without sending anything', async () => {
+    const { dialog } = await load();
+    dialog.open();
+    await dialog.submit();
+    expect(dialog.error.value).toBe('A sprint needs a name');
+    expect(api.createSprint).not.toHaveBeenCalled();
+    expect(dialog.isOpen.value).toBe(true);
+  });
+
+  it('plans a sprint from the filled fields only, closes, and focuses the new group', async () => {
+    document.body.innerHTML = '<article data-group="SPRINT-0004"><button data-chevron></button></article>';
+    api.createSprint.mockResolvedValue({ code: 'SPRINT-0004' });
+    const { dialog } = await load();
+    dialog.open();
+    dialog.form.value.name = ' Next ';
+    dialog.form.value.start = '';
+    dialog.form.value.end = '2026-12-14';
+    await dialog.submit();
+    await settle();
+    expect(api.createSprint).toHaveBeenCalledWith({ name: 'Next', end: '2026-12-14' });
+    expect(dialog.isOpen.value).toBe(false);
+    expect(document.activeElement).toBe(document.querySelector('[data-chevron]'));
+  });
+
+  it('edits only the fields that changed, with the hash it opened with', async () => {
+    api.editSprint.mockResolvedValue({ ...cart, end: '2026-11-29' });
+    const { dialog } = await load();
+    dialog.open(cart);
+    expect(dialog.title.value).toBe('Edit SPRINT-0003');
+    expect(dialog.form.value).toEqual({ name: 'Cart', start: '2026-11-15', end: '2026-11-28', goal: 'Fewer bugs.' });
+    dialog.form.value.end = '2026-11-29';
+    await dialog.submit();
+    expect(api.editSprint).toHaveBeenCalledWith('SPRINT-0003', { end: '2026-11-29' }, 'h1');
+  });
+
+  it('closes without a request when nothing changed', async () => {
+    const { dialog } = await load();
+    dialog.open(cart);
+    await dialog.submit();
+    expect(api.editSprint).not.toHaveBeenCalled();
+    expect(dialog.isOpen.value).toBe(false);
+  });
+
+  it('locks the dates its state locks, and requires the end of an active sprint', async () => {
+    const { dialog } = await load();
+    dialog.open(cart);
+    expect([dialog.startLocked.value, dialog.endLocked.value, dialog.endRequired.value]).toEqual([false, false, false]);
+    dialog.open({ ...cart, state: 'active' });
+    expect([dialog.startLocked.value, dialog.endLocked.value, dialog.endRequired.value]).toEqual([true, false, true]);
+    dialog.open({ ...cart, state: 'closed' });
+    expect([dialog.startLocked.value, dialog.endLocked.value, dialog.endRequired.value]).toEqual([true, true, false]);
+  });
+
+  it('keeps the dialog and its values when the server refuses a change', async () => {
+    api.editSprint.mockRejectedValue(Object.assign(new Error('end is before start'), { status: 422 }));
+    const { dialog, toasts } = await load();
+    dialog.open(cart);
+    dialog.form.value.end = '2026-11-01';
+    await dialog.submit();
+    expect(dialog.isOpen.value).toBe(true);
+    expect(dialog.form.value.end).toBe('2026-11-01');
+    expect(toasts.value.at(-1)).toMatchObject({ message: 'end is before start', kind: 'warning' });
+  });
+
+  it('shows the conflict notice on a 409 and keeps the typed values', async () => {
+    api.editSprint.mockRejectedValueOnce(Object.assign(new Error('changed'), { status: 409, hash: 'h2' }));
+    const { dialog } = await load();
+    dialog.open(cart);
+    dialog.form.value.goal = 'Mine.';
+    await dialog.submit();
+    expect(dialog.conflict.value).toEqual({ hash: 'h2' });
+    expect(dialog.form.value.goal).toBe('Mine.');
+  });
+
+  it('keeps the typed values with the hash from the conflict', async () => {
+    api.editSprint.mockRejectedValueOnce(Object.assign(new Error('changed'), { status: 409, hash: 'h2' }));
+    api.editSprint.mockResolvedValueOnce({ ...cart, goal: 'Mine.' });
+    const { dialog } = await load();
+    dialog.open(cart);
+    dialog.form.value.goal = 'Mine.';
+    await dialog.submit();
+    await dialog.keepMine();
+    expect(api.editSprint).toHaveBeenLastCalledWith('SPRINT-0003', { goal: 'Mine.' }, 'h2');
+    expect(dialog.conflict.value).toBeNull();
+    expect(dialog.isOpen.value).toBe(false);
+  });
+
+  it('refills the form from the sprint on disk when taking theirs', async () => {
+    api.editSprint.mockRejectedValueOnce(Object.assign(new Error('changed'), { status: 409, hash: 'h2' }));
+    const { dialog, sprints } = await load();
+    dialog.open(cart);
+    dialog.form.value.goal = 'Mine.';
+    await dialog.submit();
+    api.listSprints.mockResolvedValue([{ ...cart, name: 'Cart v2', hash: 'h2' }]);
+    await dialog.takeTheirs();
+    expect(sprints.value[0].name).toBe('Cart v2');
+    expect(dialog.form.value.name).toBe('Cart v2');
+    expect(dialog.conflict.value).toBeNull();
+    api.editSprint.mockResolvedValueOnce(cart);
+    dialog.form.value.goal = 'Mine again.';
+    await dialog.submit();
+    expect(api.editSprint).toHaveBeenLastCalledWith('SPRINT-0003', { goal: 'Mine again.' }, 'h2');
+  });
+});

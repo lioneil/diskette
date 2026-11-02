@@ -6,10 +6,10 @@ reporter: lioneil
 points: 5
 parent: DEV-0017
 created: 2026-11-01T15:07:49+08:00
-updated: 2026-11-01T15:11:55+08:00
+updated: 2026-11-02T04:16:40+08:00
 ---
 
-Show a burndown chart for the active sprint: the points remaining at the end of each day from its start to today, against an ideal line from the committed points to zero on its last day. The chart is on the Sprints page's active sprint and, smaller, in the sprint chip's details. It is computed from the sprint file's scope lists and each ticket's `resolved` time.
+Show a burndown chart for the active sprint: the points remaining at the end of each day from its start to today, against an ideal line from the committed points to zero on its last day. The chart is on the Planning page's active sprint and, smaller, in the sprint chip's details. It is computed from the sprint file's scope lists and each ticket's `resolved` time.
 
 ### Need / Pain / Gain
 
@@ -25,12 +25,12 @@ As someone in a running sprint, I want a burndown of the remaining points per da
 
 ### Acceptance Criteria
 
-1. [ ] **Given** an active sprint, **then** its card on the Sprints page shows a burndown with one point per day from the sprint's `start` to today, and the x axis runs to its `end`.
+1. [ ] **Given** an active sprint, **then** its card on the Planning page shows a burndown with one point per day from the sprint's `start` to today, and the x axis runs to its `end`.
 2. [ ] The remaining points at the end of a day are the points in scope at that moment minus the points of the in-scope tickets resolved by then. Scope is the `committed` list at the start, plus each `added` entry and minus each `removed` entry from its `at` time on. A ticket counts as done from its `resolved` time.
 3. [ ] An ideal line runs from the committed points on the first day to zero on the last day. The actual line is solid and the ideal line dashed, so the two differ by more than color.
 4. [ ] A day on which scope was added or removed is marked on the line, and its tooltip lists the tickets with their points.
 5. [ ] Hovering or focusing a day shows a tooltip: the date, the remaining points, the ideal points and that day's changes.
-6. [ ] The sprint chip's details show a small version of the same chart under the points bar, which opens the Sprints page when picked.
+6. [ ] The sprint chip's details show a small version of the same chart under the points bar, which opens the Planning page when picked.
 7. [ ] A "Show as table" toggle under the chart lists the same days and numbers as a table.
 8. [ ] **Given** the chart is shown, **when** a ticket in the sprint is resolved, added, removed or re-estimated from the CLI, an agent or another browser, **then** the chart updates without a reload.
 9. [ ] Each day is the viewer's local calendar day, as the chip counts the days left (`useSprintDays`).
@@ -43,7 +43,7 @@ N/A: the chart has no option to keep. Whether the table is shown is not remember
 
 #### Keyboard shortcut
 
-N/A: the chart is part of the Sprints page and the chip's details, which have their own keys (`G` then `S` from DEV-0052, and the chip's button). No new row in `web/src/composables/useShortcutTable.js`.
+N/A: the chart is part of the Planning page and the chip's details, which have their own keys (`G` then `P` from DEV-0052, and the chip's button). No new row in `web/src/composables/useShortcutTable.js`.
 
 #### Context menu entry
 
@@ -51,7 +51,7 @@ N/A: the chart has no actions. The sprint card's context menu from DEV-0052 is u
 
 #### Keyboard navigation
 
-The chart is one Tab stop after the sprint card's points. Left and Right move between days and show each day's tooltip, Home and End go to the first day and today, and Escape hides the tooltip and keeps focus on the chart. The "Show as table" toggle follows it in Tab order and Enter or Space flips it. In the chip's popover the small chart is a link to the Sprints page, reached by Tab like the popover's other controls.
+The chart is one Tab stop after the sprint card's points. Left and Right move between days and show each day's tooltip, Home and End go to the first day and today, and Escape hides the tooltip and keeps focus on the chart. The "Show as table" toggle follows it in Tab order and Enter or Space flips it. In the chip's popover the small chart is a link to the Planning page, reached by Tab like the popover's other controls.
 
 #### Accessibility
 
@@ -71,10 +71,10 @@ The chart only reads, so a viewer without write access (`can_write` false) sees 
 
 #### Empty, loading and error states
 
-- No active sprint: no chart; the Sprints page shows its own empty state.
+- No active sprint: no chart; the Planning page shows its own empty state.
 - An active sprint with no points: "No points in this sprint yet. Estimate its tickets to see the burndown."
 - The first day: the chart shows the starting point and the ideal line.
-- Loading: the card's skeleton covers the chart. A failed load shows the Sprints page's error with Retry.
+- Loading: the card's skeleton covers the chart. A failed load shows the Planning page's error with Retry.
 - No toasts, since nothing changes.
 
 #### Live updates
@@ -97,7 +97,7 @@ N/A: no `--help`, README or wiki page describes the board's charts.
 
 ### Additional Information
 
-- Parent: DEV-0017. Needs DEV-0051 (`GET /api/v1/sprints/{code}`) and DEV-0052 (the Sprints page).
+- Parent: DEV-0017. Needs DEV-0051 (`GET /api/v1/sprints/{code}`) and DEV-0052 (the Planning page).
 - Related: DEV-0033 (the sprint chip), DEV-0056 (velocity).
 - Open question: re-estimates during a sprint are not logged. The sprint file records points only when a ticket is committed or added, so a later change is lost: SPRINT-0001 added DEV-0042 at 2 points and DEV-0049 at 5, and completed them at 3 and 8. Proposed: the chart uses each entry's logged points for scope and the ticket's current points once resolved, so a re-estimate shows on the day the ticket is done. Logging point changes in the active sprint file would make it exact, as a separate domain ticket.
 - Open question: committed entries have no time, so the chart takes the sprint's `start` date as their moment. `StartSprint` can run after the start date, and tickets added between the start date and the start command count as committed.

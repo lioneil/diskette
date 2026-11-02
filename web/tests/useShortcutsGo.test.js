@@ -1,0 +1,104 @@
+// @vitest-environment happy-dom
+import { createApp, h } from 'vue';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+
+const { route, push } = vi.hoisted(() => ({ route: { path: '/board', params: {}, query: {} }, push: vi.fn() }));
+vi.mock('vue-router', () => ({ useRoute: () => route, useRouter: () => ({ push }) }));
+vi.mock('@/api/sprints.js', () => ({ listSprints: () => Promise.resolve([]) }));
+vi.mock('@/api/tickets.js', () => ({ listTickets: () => Promise.resolve([]) }));
+vi.mock('@/api/meta.js', () => ({ getMeta: () => Promise.resolve({}) }));
+
+let app;
+
+// Mounts the app-wide key handler, and returns the overlay state so a test can open a dialog.
+async function mount({ canWrite = true, path = '/board' } = {}) {
+  vi.resetModules();
+  route.path = path;
+  window.matchMedia = () => ({ matches: false, addEventListener() {}, removeEventListener() {} });
+  const { useMeta } = await import('@/composables/useMeta.js');
+  useMeta().meta.value = { dir: '/w', columns: [{ name: 'backlog' }], team: [], can_write: canWrite };
+  const { useShortcuts } = await import('@/composables/useShortcuts.js');
+  app = createApp({
+    setup() {
+      useShortcuts();
+      return () => h('div');
+    },
+  });
+  app.mount(document.createElement('div'));
+  return (await import('@/composables/useOverlay.js')).useOverlay();
+}
+
+const press = (name, mods = {}, target = document.body) =>
+  target.dispatchEvent(new KeyboardEvent('keydown', { key: name, bubbles: true, cancelable: true, ...mods }));
+
+describe('the go sequences', () => {
+  beforeEach(() => {
+    push.mockReset();
+    vi.useFakeTimers();
+    document.body.innerHTML = '';
+  });
+  afterEach(() => {
+    app?.unmount();
+    vi.useRealTimers();
+  });
+
+  it('opens Planning with G then P and the board with G then B', async () => {
+    await mount();
+    press('g');
+    press('p');
+    expect(push).toHaveBeenLastCalledWith('/planning');
+    press('g');
+    press('b');
+    expect(push).toHaveBeenLastCalledWith('/board');
+  });
+
+  it('does nothing for G S, G L, a lone P, or a second key after 1500 ms', async () => {
+    await mount();
+    press('g');
+    press('s');
+    press('g');
+    press('l');
+    press('p');
+    press('g');
+    vi.advanceTimersByTime(1600);
+    press('p');
+    expect(push).not.toHaveBeenCalled();
+  });
+
+  it('does nothing while typing, with a modifier held, with a menu open or with a dialog open', async () => {
+    const overlay = await mount();
+    const field = document.body.appendChild(document.createElement('input'));
+    press('g', {}, field);
+    press('p', {}, field);
+    press('g', { ctrlKey: true });
+    press('p', { ctrlKey: true });
+    document.body.appendChild(Object.assign(document.createElement('div'), { className: 'dk-menu' }));
+    press('g');
+    press('p');
+    document.body.innerHTML = '';
+    overlay.open('settings');
+    press('g');
+    press('p');
+    expect(push).not.toHaveBeenCalled();
+  });
+});
+
+describe('N on the Planning page', () => {
+  afterEach(() => app?.unmount());
+
+  it('opens the plan dialog for a writer', async () => {
+    const overlay = await mount({ path: '/planning' });
+    press('n');
+    expect(overlay.active.value).toBe('sprint');
+  });
+
+  it('does nothing on the board, or for a viewer without write access', async () => {
+    const board = await mount({ path: '/board' });
+    press('n');
+    expect(board.active.value).toBeNull();
+    app.unmount();
+    const reader = await mount({ path: '/planning', canWrite: false });
+    press('n');
+    expect(reader.active.value).toBeNull();
+  });
+});

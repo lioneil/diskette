@@ -4,12 +4,12 @@ import { createApp, h, nextTick, reactive, ref } from 'vue';
 import { useDropMenu } from '@/composables/useDropMenu.js';
 
 // Runs useDropMenu inside a mounted component, since it registers an unmount hook.
-function setup(items, panel = ref(null)) {
-  const props = reactive({ items, role: 'menuitemradio', keepOpen: false, name: '' });
+function setup(items, panel = ref(null), { role = 'menuitemradio', emit = () => {} } = {}) {
+  const props = reactive({ items, role, keepOpen: false, name: '' });
   let result;
   const app = createApp({
     setup() {
-      result = useDropMenu(props, () => {}, panel);
+      result = useDropMenu(props, emit, panel);
       return () => h('div');
     },
   });
@@ -104,6 +104,40 @@ describe('at phone width', () => {
     window.dispatchEvent(new Event('resize'));
     window.dispatchEvent(new Event('scroll'));
     expect(menu.open.value).toBe(true);
+    menu.hide();
+    app.unmount();
+  });
+});
+
+describe('pick', () => {
+  it('ignores a disabled item and picks an enabled one', () => {
+    const picked = vi.fn();
+    const items = [
+      { key: 'a', label: 'A', disabled: true },
+      { key: 'b', label: 'B' },
+    ];
+    const { menu, app } = setup(items, ref(null), { role: 'menuitem', emit: picked });
+    menu.pick(0);
+    expect(picked).not.toHaveBeenCalled();
+    menu.pick(1);
+    expect(picked).toHaveBeenCalledWith('b');
+    app.unmount();
+  });
+});
+
+describe('show at a point', () => {
+  it('opens at the pointer and leaves the trigger alone', async () => {
+    Object.defineProperty(window, 'innerHeight', { value: 844, configurable: true });
+    const { menu, app } = setup(plain);
+    const trigger = {
+      getBoundingClientRect: () => {
+        throw new Error('the trigger is not measured when a point is given');
+      },
+      focus() {},
+    };
+    await menu.show(trigger, trigger, { x: 120, y: 300 });
+    expect(menu.pos.value.top).toBe(304);
+    expect(menu.pos.value.left).toBe(120);
     menu.hide();
     app.unmount();
   });

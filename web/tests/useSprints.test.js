@@ -20,6 +20,15 @@ describe('useSprints', () => {
     expect(listSprints).toHaveBeenCalledTimes(2);
   });
 
+  it('keeps the list when a second caller joins a load already under way', async () => {
+    listSprints.mockResolvedValue([{ code: 'S1', state: 'planned' }]);
+    const { sprints, loaded, loadSprints } = await load();
+    await Promise.all([loadSprints(), loadSprints()]);
+    expect(listSprints).toHaveBeenCalledTimes(1);
+    expect(loaded.value).toBe(true);
+    expect(sprints.value).toEqual([{ code: 'S1', state: 'planned' }]);
+  });
+
   it('exposes the active sprint, or null', async () => {
     listSprints.mockResolvedValue([
       { code: 'S1', state: 'planned' },
@@ -53,5 +62,16 @@ describe('useSprints', () => {
     slow([{ code: 'OLD', state: 'planned' }]);
     await first;
     expect(sprints.value.map((sprint) => sprint.code)).toEqual(['NEW']);
+  });
+  it('records a failed load, and clears it with the next success', async () => {
+    listSprints.mockRejectedValueOnce(new Error('down'));
+    const { error, loaded, loadSprints } = await load();
+    await loadSprints();
+    expect(error.value.message).toBe('down');
+    expect(loaded.value).toBe(false);
+    listSprints.mockResolvedValueOnce([{ code: 'S1', state: 'planned' }]);
+    await loadSprints();
+    expect(error.value).toBeNull();
+    expect(loaded.value).toBe(true);
   });
 });

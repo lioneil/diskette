@@ -5,11 +5,13 @@ import Button from '@/components/controls/Button.vue';
 import SectionLabel from '@/components/controls/SectionLabel.vue';
 import IllustrationBoard from '@/components/illustrations/IllustrationBoard.vue';
 import IllustrationChat from '@/components/illustrations/IllustrationChat.vue';
+import IllustrationPlanning from '@/components/illustrations/IllustrationPlanning.vue';
 import IllustrationReports from '@/components/illustrations/IllustrationReports.vue';
-import IllustrationSprints from '@/components/illustrations/IllustrationSprints.vue';
 import IllustrationWiki from '@/components/illustrations/IllustrationWiki.vue';
+import Flex from '@/components/shells/Flex.vue';
 import { useBoard } from '@/composables/useBoard.js';
 import { useColumnNavigation } from '@/composables/useColumnNavigation.js';
+import { useCurrentView } from '@/composables/useCurrentView.js';
 import { useMeta } from '@/composables/useMeta.js';
 import { useSettingsModal } from '@/composables/useSettingsModal.js';
 import { useSidebar } from '@/composables/useSidebar.js';
@@ -19,9 +21,9 @@ const { closeSheet } = useSidebar();
 const { columnDot, columnTitle } = useBoard();
 const { columns, total, countOf, isolated, goTo } = useColumnNavigation();
 const { meta } = useMeta();
+const { view } = useCurrentView();
 
 const later = [
-  { name: 'Sprints', glyph: IllustrationSprints, hint: 'Comes with sprint planning' },
   { name: 'Reports', glyph: IllustrationReports, hint: 'Comes with sprint planning' },
   { name: 'Wiki', glyph: IllustrationWiki, hint: 'Comes with the wiki' },
   { name: 'Chat', glyph: IllustrationChat, hint: 'Comes with AI chat' },
@@ -33,14 +35,27 @@ const me = computed(() => meta.value?.me);
 <template>
   <aside id="side" class="sidebar dk-side" aria-label="Project">
     <div class="grabber" aria-hidden="true"></div>
-    <nav aria-label="Views">
-      <router-link class="nav-row" to="/board" aria-current="page" @click="closeSheet()">
+    <Flex as="nav" direction="column" gap="2px" aria-label="Views">
+      <router-link
+        class="nav-row"
+        to="/board"
+        :aria-current="view === 'board' ? 'page' : undefined"
+        @click="closeSheet()"
+      >
         <IllustrationBoard /> Board
         <span class="dk-count">{{ total }}</span>
       </router-link>
-    </nav>
+      <router-link
+        class="nav-row"
+        to="/planning"
+        :aria-current="view === 'planning' ? 'page' : undefined"
+        @click="closeSheet()"
+      >
+        <IllustrationPlanning /> Planning
+      </router-link>
+    </Flex>
     <SectionLabel>Columns</SectionLabel>
-    <nav aria-label="Columns">
+    <Flex as="nav" direction="column" gap="2px" aria-label="Columns">
       <a
         v-for="c in columns"
         :key="c.name"
@@ -54,7 +69,7 @@ const me = computed(() => meta.value?.me);
         {{ columnTitle(c.name) }}
         <span class="dk-count">{{ countOf(c.name) }}</span>
       </a>
-    </nav>
+    </Flex>
     <SectionLabel>Later</SectionLabel>
     <span v-for="l in later" :key="l.name" class="nav-row" aria-disabled="true" :title="l.hint">
       <component :is="l.glyph" /> {{ l.name }}

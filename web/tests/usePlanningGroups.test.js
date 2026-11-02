@@ -1,0 +1,98 @@
+// @vitest-environment happy-dom
+import { beforeEach, describe, expect, it } from 'vitest';
+import { useBoard } from '@/composables/useBoard.js';
+import { useMeta } from '@/composables/useMeta.js';
+import { usePlanningGroups } from '@/composables/usePlanningGroups.js';
+import { useSprints } from '@/composables/useSprints.js';
+
+const columns = [
+  { name: 'backlog' },
+  { name: 'todo' },
+  { name: 'done', resolved: true },
+  { name: 'archived', resolved: true, hidden: true },
+];
+const ticket = (code, extra = {}) => ({
+  code,
+  title: code,
+  column: 'backlog',
+  type: 'task',
+  priority: 'Medium',
+  ...extra,
+});
+
+function seed() {
+  useMeta().meta.value = { columns };
+  useSprints().sprints.value = [
+    { code: 'SPRINT-0003', state: 'planned', name: 'Next' },
+    { code: 'SPRINT-0001', state: 'closed', name: 'Old' },
+    { code: 'SPRINT-0002', state: 'active', name: 'Now' },
+    { code: 'SPRINT-0004', state: 'planned', name: 'Later' },
+    { code: 'SPRINT-0000', state: 'closed', name: 'Older' },
+  ];
+  useBoard().tickets.value = [
+    ticket('DEV-0010', { sprint: 'SPRINT-0002', points: 5 }),
+    ticket('DEV-0009', { sprint: 'SPRINT-0002', column: 'done', points: 3 }),
+    ticket('DEV-0011', { sprint: 'SPRINT-0003' }),
+    ticket('DEV-0012', { sprint: 'SPRINT-0001', column: 'done', points: 2 }),
+    ticket('DEV-0013', { points: 1 }),
+    ticket('DEV-0014', { points: 4, column: 'todo' }),
+    ticket('DEV-0015', { column: 'done' }),
+  ];
+}
+
+describe('the Planning groups', () => {
+  beforeEach(seed);
+
+  it('orders the sprints: the active one, the planned ones by code, the closed ones newest first', () => {
+    const { active, planned, closed } = usePlanningGroups();
+    expect(active.value.code).toBe('SPRINT-0002');
+    expect(planned.value.map((s) => s.code)).toEqual(['SPRINT-0003', 'SPRINT-0004']);
+    expect(closed.value.map((s) => s.code)).toEqual(['SPRINT-0001', 'SPRINT-0000']);
+  });
+
+  it('lists a sprint rows by ticket number, and the open tickets of no sprint in the backlog', () => {
+    const { planned, active, backlog, rowsFor } = usePlanningGroups();
+    expect(rowsFor(active.value).map((t) => t.code)).toEqual(['DEV-0009', 'DEV-0010']);
+    expect(rowsFor(planned.value[0]).map((t) => t.code)).toEqual(['DEV-0011']);
+    expect(rowsFor(backlog).map((t) => t.code)).toEqual(['DEV-0013', 'DEV-0014']);
+  });
+
+  it('tallies tickets and points, and counts a ticket without points as none', () => {
+    const { active, planned, backlog, rowsFor, tally } = usePlanningGroups();
+    expect(tally(rowsFor(active.value))).toBe('2 tickets, 8 points');
+    expect(tally(rowsFor(planned.value[0]))).toBe('1 ticket, 0 points');
+    expect(tally(rowsFor(backlog))).toBe('2 tickets, 5 points');
+    expect(tally([ticket('X-1', { points: 1 })])).toBe('1 ticket, 1 point');
+    expect(tally([])).toBe('0 tickets, 0 points');
+  });
+
+  it('plans a completion: the open tickets, their points and the lowest planned sprint', () => {
+    const { completion } = usePlanningGroups();
+    const plan = completion('SPRINT-0002');
+    expect(plan.open.map((t) => t.code)).toEqual(['DEV-0010']);
+    expect(plan.points).toBe(5);
+    expect(plan.target.code).toBe('SPRINT-0003');
+  });
+
+  it('sends the open tickets to the backlog when no sprint is planned', () => {
+    useSprints().sprints.value = [{ code: 'SPRINT-0002', state: 'active', name: 'Now' }];
+    expect(usePlanningGroups().completion('SPRINT-0002').target).toBeNull();
+  });
+
+  it('is quiet with only closed sprints, and has sprints once any exists', () => {
+    const groups = usePlanningGroups();
+    expect(groups.quiet.value).toBe(false);
+    useSprints().sprints.value = [{ code: 'SPRINT-0001', state: 'closed', name: 'Old' }];
+    expect(groups.quiet.value).toBe(true);
+    expect(groups.hasSprints.value).toBe(true);
+    useSprints().sprints.value = [];
+    expect(groups.hasSprints.value).toBe(false);
+  });
+
+  it('follows a reload of the tickets and the sprints', () => {
+    const { backlog, rowsFor } = usePlanningGroups();
+    expect(rowsFor(backlog)).toHaveLength(2);
+    useBoard().tickets.value = [ticket('DEV-0020')];
+    expect(rowsFor(backlog).map((t) => t.code)).toEqual(['DEV-0020']);
+  });
+});

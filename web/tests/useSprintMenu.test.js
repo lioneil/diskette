@@ -1,0 +1,109 @@
+// @vitest-environment happy-dom
+import { nextTick } from 'vue';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+
+const { push } = vi.hoisted(() => ({ push: vi.fn() }));
+vi.mock('vue-router', () => ({
+  useRoute: () => ({ path: '/planning', params: {}, query: {} }),
+  useRouter: () => ({ push }),
+}));
+const api = vi.hoisted(() => ({
+  listSprints: vi.fn(),
+  createSprint: vi.fn(),
+  editSprint: vi.fn(),
+  startSprint: vi.fn(),
+  completeSprint: vi.fn(),
+}));
+vi.mock('@/api/sprints.js', () => api);
+vi.mock('@/api/tickets.js', () => ({ listTickets: () => Promise.resolve([]) }));
+vi.mock('@/api/meta.js', () => ({
+  getMeta: () => Promise.resolve({ name: 'D', dir: '/w', columns: [], team: [], can_write: true }),
+}));
+
+const now = { code: 'SPRINT-0002', name: 'Now', state: 'active', hash: 'h' };
+const next = { code: 'SPRINT-0003', name: 'Next', state: 'planned', hash: 'h' };
+const old = { code: 'SPRINT-0001', name: 'Old', state: 'closed', hash: 'h' };
+
+async function load({ canWrite = true, sprints = [now, next, old] } = {}) {
+  vi.resetModules();
+  push.mockReset();
+  const { useMeta } = await import('@/composables/useMeta.js');
+  const { useSprints } = await import('@/composables/useSprints.js');
+  useMeta().meta.value = { dir: '/w', columns: [], team: [], can_write: canWrite };
+  useSprints().sprints.value = sprints;
+  const { useSprintMenu } = await import('@/composables/useSprintMenu.js');
+  return { menu: (sprint) => useSprintMenu(() => sprint) };
+}
+
+const keys = (menu) => menu.items.value.map((i) => i.key);
+
+describe('the sprint menu', () => {
+  beforeEach(() =>
+    Object.defineProperty(navigator, 'clipboard', {
+      value: { writeText: vi.fn().mockResolvedValue() },
+      configurable: true,
+    }),
+  );
+
+  it('offers a writer Edit, Start on a planned sprint, Show its tickets and Copy code', async () => {
+    const { menu } = await load({ sprints: [next] });
+    expect(keys(menu(next))).toEqual(['edit', 'start', 'filter', 'copy']);
+    expect(menu(next).items.value.map((i) => i.label)).toEqual([
+      'Edit',
+      'Start',
+      'Show its tickets on the board',
+      'Copy code',
+    ]);
+  });
+
+  it('leaves Start off an active and a closed sprint, and Complete off every sprint', async () => {
+    const { menu } = await load();
+    expect(keys(menu(now))).toEqual(['edit', 'filter', 'copy']);
+    expect(keys(menu(old))).toEqual(['edit', 'filter', 'copy']);
+  });
+
+  it('disables Start, with its reason, while another sprint is active', async () => {
+    const { menu } = await load();
+    const start = menu(next).items.value.find((i) => i.key === 'start');
+    expect(start).toMatchObject({ disabled: true, hint: 'Complete SPRINT-0002 first' });
+  });
+
+  it('offers a reader only Show its tickets and Copy code', async () => {
+    const { menu } = await load({ canWrite: false });
+    expect(keys(menu(next))).toEqual(['filter', 'copy']);
+  });
+
+  it('copies the code', async () => {
+    const { menu } = await load();
+    menu(next).pick('copy');
+    await nextTick();
+    expect(navigator.clipboard.writeText).toHaveBeenCalledWith('SPRINT-0003');
+  });
+
+  it('filters the board to the sprint and goes there', async () => {
+    const { menu } = await load();
+    menu(next).pick('filter');
+    const { useBoardView } = await import('@/composables/useBoardView.js');
+    expect(useBoardView().filters.sprint).toEqual(['SPRINT-0003']);
+    expect(push).toHaveBeenCalledWith('/board');
+  });
+
+  it('asks to start a tick after the menu has closed, so focus can return to its button', async () => {
+    const { menu } = await load({ sprints: [next] });
+    const { useConfirm } = await import('@/composables/useConfirm.js');
+    menu(next).pick('start');
+    expect(useConfirm().request.value).toBe(null);
+    await nextTick();
+    expect(useConfirm().request.value.title).toBe('Start SPRINT-0003?');
+    useConfirm().cancel();
+  });
+
+  it('opens the edit dialog after the menu has closed', async () => {
+    const { menu } = await load();
+    menu(next).pick('edit');
+    await nextTick();
+    const { useSprintDialog } = await import('@/composables/useSprintDialog.js');
+    expect(useSprintDialog().isOpen.value).toBe(true);
+    expect(useSprintDialog().title.value).toBe('Edit SPRINT-0003');
+  });
+});

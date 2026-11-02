@@ -21,6 +21,36 @@ function todayISO(date = new Date()) {
 }
 
 /**
+ * The date a number of days after another.
+ * @param {string} iso - The calendar date.
+ * @param {number} days - The days to add, negative for before.
+ * @returns {string} The resulting date as YYYY-MM-DD.
+ */
+function addDays(iso, days) {
+  return new Date((dayNumber(iso) + days) * DAY).toISOString().slice(0, 10);
+}
+
+/**
+ * The days from one date to another.
+ * @param {string} from - The first calendar date.
+ * @param {string} to - The second calendar date.
+ * @returns {number} The days from the first to the second, negative when the second is earlier.
+ */
+function daysBetween(from, to) {
+  return dayNumber(to) - dayNumber(from);
+}
+
+/**
+ * Reads a YYYY-MM-DD string as a local calendar day, so the viewer's time zone cannot move it.
+ * @param {string} iso - The calendar date.
+ * @returns {string} The month and day, such as "Oct 29".
+ */
+function shortDate(iso) {
+  const [year, month, day] = iso.split('-').map(Number);
+  return new Date(year, month - 1, day).toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
+}
+
+/**
  * Describes where today falls in a sprint: the days left or over, and how far through its length it is.
  * @param {{ start: string, end: string }} sprint - The sprint's first and last day.
  * @param {string} today - Today's date as YYYY-MM-DD.
@@ -49,8 +79,12 @@ function sprintDays(sprint, today) {
  * @returns {{
  *   sprintDays: (sprint: { start: string, end: string }, today: string) => { text: string, short: string, late: boolean, pace: number | null },
  *   todayISO: (date?: Date) => string,
- * }} The day description and today's local date.
+ *   addDays: (iso: string, days: number) => string,
+ *   daysBetween: (from: string, to: string) => number,
+ *   shortDate: (iso: string) => string,
+ * }} The day description, today's local date, a date moved by some days, the days between two dates, and a date as
+ *   month and day.
  */
 export function useSprintDays() {
-  return { sprintDays, todayISO };
+  return { sprintDays, todayISO, addDays, daysBetween, shortDate };
 }

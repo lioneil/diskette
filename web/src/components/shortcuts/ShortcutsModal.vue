@@ -32,7 +32,7 @@ const { visibleGroups } = useShortcutTable();
                 <dd>
                   <template v-for="(k, i) in r.keys" :key="i">
                     <Kbd v-if="k === 'Mod'" mod />
-                    <span v-else-if="k === 'to'" class="dk-keys-to">to</span>
+                    <span v-else-if="k === 'to' || k === 'then'" class="dk-keys-to">{{ k }}</span>
                     <Kbd v-else>{{ k }}</Kbd>
                   </template>
                 </dd>

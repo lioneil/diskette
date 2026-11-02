@@ -5,5 +5,6 @@ export default createRouter({
   routes: [
     { path: '/', redirect: '/board' },
     { path: '/board/:code?', component: () => import('@/pages/board/[code].vue') },
+    { path: '/planning/:code?', component: () => import('@/pages/planning/[code].vue') },
   ],
 });

@@ -3,16 +3,21 @@ import { useRouter } from 'vue-router';
 import IconColumns3 from '@/components/icons/IconColumns3.vue';
 import IconKeyboard from '@/components/icons/IconKeyboard.vue';
 import IconLink from '@/components/icons/IconLink.vue';
+import IconListTodo from '@/components/icons/IconListTodo.vue';
 import IconMonitor from '@/components/icons/IconMonitor.vue';
 import IconMoon from '@/components/icons/IconMoon.vue';
 import IconPanelLeft from '@/components/icons/IconPanelLeft.vue';
+import IconPlus from '@/components/icons/IconPlus.vue';
 import IconSettings from '@/components/icons/IconSettings.vue';
 import IconSun from '@/components/icons/IconSun.vue';
 import { useCopy } from '@/composables/useCopy.js';
+import { useCurrentView } from '@/composables/useCurrentView.js';
+import { useMeta } from '@/composables/useMeta.js';
 import { useOverlay } from '@/composables/useOverlay.js';
 import { useSettingsModal } from '@/composables/useSettingsModal.js';
 import { useShortcutsModal } from '@/composables/useShortcutsModal.js';
 import { useSidebar } from '@/composables/useSidebar.js';
+import { useSprintDialog } from '@/composables/useSprintDialog.js';
 import { useTheme } from '@/composables/useTheme.js';
 import { useTicketRoute } from '@/composables/useTicketRoute.js';
 import { useToast } from '@/composables/useToast.js';
@@ -28,6 +33,9 @@ export function useCommands() {
   const { open: openSettings } = useSettingsModal();
   const { open: openShortcuts } = useShortcutsModal();
   const { toggle: toggleSide } = useSidebar();
+  const { canWrite } = useMeta();
+  const { view } = useCurrentView();
+  const { open: planSprint } = useSprintDialog();
 
   // A command that changes the page closes the palette and gives focus back to where it was.
   function then(fn) {
@@ -49,9 +57,19 @@ export function useCommands() {
       {
         label: 'Go to the board',
         icon: IconColumns3,
+        kbd: ['G', 'then', 'B'],
         run: () => {
           close({ restore: false });
           router.push('/board');
+        },
+      },
+      {
+        label: 'Go to Planning',
+        icon: IconListTodo,
+        kbd: ['G', 'then', 'P'],
+        run: () => {
+          close({ restore: false });
+          router.push('/planning');
         },
       },
       { label: 'Open settings', icon: IconSettings, kbd: ['mod', ','], run: () => openSettings() },
@@ -67,6 +85,9 @@ export function useCommands() {
         icon: IconLink,
         run: then(() => copyTicketLink(code.value)),
       });
+    }
+    if (view.value === 'planning' && canWrite.value) {
+      list.push({ label: 'Plan a sprint', icon: IconPlus, kbd: ['N'], run: () => planSprint() });
     }
     return list;
   });

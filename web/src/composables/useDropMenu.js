@@ -6,6 +6,7 @@ import { useStepSelect } from '@/composables/useStepSelect.js';
 // The open state, position and keyboard handling of a menu that opens under its trigger. panel is the
 // menu's element once it is open. onPick is called with the key of the item chosen. show(el, opener) opens it
 // under el and returns focus to opener when it closes, for a menu opened from somewhere other than its trigger.
+// show(el, opener, at) opens it at the point at when given.
 // A menu of radio choices also works like a native select while it is closed and focused: triggerKeydown, on the
 // trigger, steps the choice with the arrows, Home and End by calling onStep with the new key, and opens with Alt+Down.
 // A screen reader hears the new choice named after props.name. At phone width the menu rises as a bottom sheet over a
@@ -32,10 +33,11 @@ export function useDropMenu(props, onPick, panel, onStep) {
     if (list.length) list[(i + list.length) % list.length].focus();
   }
 
-  async function show(el, from = el) {
+  // at is a point { x, y } to open the menu at, as a context menu opens at the pointer.
+  async function show(el, from = el, at = null) {
     anchor = el;
     opener = from;
-    const r = el.getBoundingClientRect();
+    const r = at ? { top: at.y, bottom: at.y, left: at.x, right: at.x } : el.getBoundingClientRect();
     // The panel renders first as tall as the window allows, so its own height can be measured before it is placed.
     pos.value = { top: r.bottom + 4, left: r.left, maxHeight: window.innerHeight - 16 };
     open.value = true;
@@ -110,6 +112,7 @@ export function useDropMenu(props, onPick, panel, onStep) {
   }
 
   function pick(i) {
+    if (props.items[i].disabled) return;
     onPick(props.items[i].key);
     if (props.keepOpen) nextTick(() => focusRow(i));
     else close(true);
