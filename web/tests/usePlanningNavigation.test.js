@@ -1,0 +1,74 @@
+// @vitest-environment happy-dom
+import { nextTick } from 'vue';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+
+const route = await vi.hoisted(async () => {
+  const { reactive } = await import('vue');
+  return reactive({ path: '/planning', params: { code: '' }, query: {} });
+});
+vi.mock('vue-router', () => ({ useRoute: () => route, useRouter: () => ({ push: () => {} }) }));
+
+const columns = [{ name: 'backlog' }];
+const ticket = (code, sprint) => ({ code, title: code, column: 'backlog', type: 'task', priority: 'Medium', sprint });
+
+async function load() {
+  vi.resetModules();
+  localStorage.clear();
+  const { useMeta } = await import('@/composables/useMeta.js');
+  const { useSprints } = await import('@/composables/useSprints.js');
+  const { useBoard } = await import('@/composables/useBoard.js');
+  useMeta().meta.value = { dir: '/w', columns };
+  useSprints().sprints.value = [{ code: 'SPRINT-0002', state: 'active' }];
+  useSprints().loaded.value = true;
+  useBoard().tickets.value = [ticket('DEV-0009', 'SPRINT-0002'), ticket('DEV-0010', 'SPRINT-0002')];
+  await nextTick();
+  document.body.innerHTML = `
+    <button data-row="DEV-0009" data-list="main"></button>
+    <button data-row="DEV-0010" data-list="main"></button>`;
+  const { usePlanningNavigation } = await import('@/composables/usePlanningNavigation.js');
+  return usePlanningNavigation();
+}
+
+const row = (code) => document.querySelector(`[data-row="${code}"]`);
+const key = (target, name, extra = {}) => ({ target, key: name, preventDefault: vi.fn(), ...extra });
+
+describe('Planning navigation', () => {
+  beforeEach(() => {
+    route.params = { code: '' };
+  });
+
+  it('moves focus to the next row with the arrow keys', async () => {
+    const { onKeydown } = await load();
+    const e = key(row('DEV-0009'), 'ArrowDown');
+    onKeydown(e);
+    expect(document.activeElement).toBe(row('DEV-0010'));
+    expect(e.preventDefault).toHaveBeenCalled();
+  });
+
+  it('leaves a key alone outside a row or with a modifier held', async () => {
+    const { onKeydown } = await load();
+    const outside = key(document.body, 'ArrowDown');
+    onKeydown(outside);
+    expect(outside.preventDefault).not.toHaveBeenCalled();
+    const held = key(row('DEV-0009'), 'ArrowDown', { altKey: true });
+    onKeydown(held);
+    expect(held.preventDefault).not.toHaveBeenCalled();
+  });
+
+  it('remembers the focused row as the Tab stop of its list', async () => {
+    const { onFocusin } = await load();
+    onFocusin({ target: row('DEV-0010') });
+    const { usePlanningRows } = await import('@/composables/usePlanningRows.js');
+    expect(usePlanningRows().isTabbable('main', 'DEV-0010')).toBe(true);
+  });
+
+  it('returns focus to the row of a ticket whose drawer closes', async () => {
+    await load();
+    route.params = { code: 'DEV-0010' };
+    await nextTick();
+    route.params = { code: '' };
+    await nextTick();
+    await nextTick();
+    expect(document.activeElement).toBe(row('DEV-0010'));
+  });
+});
