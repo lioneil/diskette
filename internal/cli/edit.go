@@ -13,7 +13,7 @@ import (
 
 func (a *app) editCmd() *cobra.Command {
 	var title, typ, priority, assignee, due, parent, sprint, body, bodyFile string
-	var points int
+	var points, position int
 	var labels []string
 	var e domain.Edit
 	c := &cobra.Command{
@@ -37,6 +37,9 @@ func (a *app) editCmd() *cobra.Command {
 			}
 			if f.Changed("points") {
 				e.Points = &points
+			}
+			if f.Changed("position") {
+				e.Position = &position
 			}
 			if f.Changed("label") {
 				kept := []string{}
@@ -90,6 +93,7 @@ func (a *app) editCmd() *cobra.Command {
 	f.StringVar(&priority, "priority", "", "Critical, High, Medium, Low or Trivial")
 	f.StringVar(&assignee, "assignee", "", "team handle, or empty to clear")
 	f.IntVar(&points, "points", 0, "story points")
+	f.IntVar(&position, "position", 0, "0-based place in the ticket's sprint, or in the backlog when it has no sprint")
 	f.StringVar(&due, "due", "", "due date, YYYY-MM-DD, or empty to clear")
 	f.StringVar(&parent, "parent", "", "code of the parent epic, or empty to clear")
 	f.StringVar(&sprint, "sprint", "", "sprint code, current for the active sprint, or empty to clear")

@@ -214,6 +214,7 @@ func TestWritesChangeTheFilesAsTheCLIDoes(t *testing.T) {
 		{"POST", "/api/v1/tickets", `{"title":"Fix the parser","type":"bug"}`, 201, []string{"new", "Fix the parser", "--type", "bug", "--json"}, true},
 		{"PATCH", "/api/v1/tickets/ABC-0001", `{"title":"Cache the resolved config","labels":["perf"],"body":"Read it once.","expected_hash":"HASH"}`, 200, []string{"edit", "ABC-0001", "--title", "Cache the resolved config", "--label", "perf", "--body", "Read it once.", "--json"}, true},
 		{"POST", "/api/v1/tickets/ABC-0002/move", `{"column":"todo","position":0}`, 200, []string{"move", "ABC-0002", "todo", "--index", "0", "--json"}, true},
+		{"PATCH", "/api/v1/tickets/ABC-0001", `{"position":0,"expected_hash":"HASH"}`, 200, []string{"edit", "ABC-0001", "--position", "0", "--json"}, true},
 		{"POST", "/api/v1/tickets/ABC-0001/links", `{"kind":"blocks","target":"ABC-0002"}`, 200, []string{"link", "ABC-0001", "blocks", "ABC-0002"}, false},
 		{"POST", "/api/v1/tickets/ABC-0001/docs", `{"kind":"spec"}`, 201, []string{"doc", "ABC-0001", "spec"}, false},
 		{"POST", "/api/v1/tickets/ABC-0001/docs", `{"kind":"spec"}`, 200, []string{"doc", "ABC-0001", "spec"}, false},
@@ -240,6 +241,18 @@ func TestWritesChangeTheFilesAsTheCLIDoes(t *testing.T) {
 		if api, cmd := files(t, served), files(t, here); !reflect.DeepEqual(api, cmd) {
 			t.Errorf("%s %s left the files\n%v\nthe command left\n%v", c.method, c.target, api, cmd)
 		}
+	}
+}
+
+func TestAPositionAnswers422WhenInvalid(t *testing.T) {
+	svc, h := open(t, fstest.MapFS{})
+	ticket, err := svc.Create(domain.NewTicket{Title: "Cache the config"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	w := request(h, local, "PATCH", "/api/v1/tickets/ABC-0001", `{"position":-1,"expected_hash":"`+ticket.Hash+`"}`)
+	if want := `{"error":{"code":"validation","message":"position must be zero or more"}}` + "\n"; w.Code != 422 || w.Body.String() != want {
+		t.Errorf("%d %s", w.Code, w.Body)
 	}
 }
 

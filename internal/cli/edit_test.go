@@ -1,0 +1,33 @@
+package cli
+
+import (
+	"strings"
+	"testing"
+)
+
+func TestEditPositionPlacesATicket(t *testing.T) {
+	t.Chdir(t.TempDir())
+	if code, _, _ := run(t, "init", "--key", "ABC"); code != 0 {
+		t.Fatal("init failed")
+	}
+	for _, title := range []string{"A", "B", "C"} {
+		if code, _, _ := run(t, "new", title); code != 0 {
+			t.Fatal("new failed")
+		}
+	}
+	if code, _, stderr := run(t, "edit", "ABC-0003", "--position", "0"); code != 0 {
+		t.Fatalf("edit: %d %s", code, stderr)
+	}
+	_, stdout, _ := run(t, "list", "sprint=none")
+	if lines := strings.Split(stdout, "\n"); len(lines) < 2 || !strings.HasPrefix(lines[1], "ABC-0003") {
+		t.Errorf("list printed\n%s", stdout)
+	}
+	code, stdout, _ := run(t, "edit", "ABC-0003", "--position=-1", "--json")
+	if code != 2 || !strings.Contains(stdout, `{"error":{"code":"validation","message":"position must be zero or more"}}`) {
+		t.Errorf("negative: %d %s", code, stdout)
+	}
+	_, help, _ := run(t, "edit", "--help")
+	if !strings.Contains(help, "0-based place in the ticket's sprint, or in the backlog when it has no sprint") {
+		t.Errorf("help\n%s", help)
+	}
+}
