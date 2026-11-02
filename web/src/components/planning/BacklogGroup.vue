@@ -5,6 +5,7 @@ import IconChevronDown from '@/components/icons/IconChevronDown.vue';
 import PlanningRows from '@/components/planning/PlanningRows.vue';
 import { useMeta } from '@/composables/useMeta.js';
 import { usePlanningCollapse } from '@/composables/usePlanningCollapse.js';
+import { usePlanningDrag } from '@/composables/usePlanningDrag.js';
 import { usePlanningGroups } from '@/composables/usePlanningGroups.js';
 
 /**
@@ -14,10 +15,12 @@ import { usePlanningGroups } from '@/composables/usePlanningGroups.js';
 
 const id = useId();
 const { canWrite } = useMeta();
-const { backlog, quiet, rowsFor, tally } = usePlanningGroups();
+const { backlog, quiet, rowsFor } = usePlanningGroups();
 const { isCollapsed, toggle } = usePlanningCollapse();
 const rows = computed(() => rowsFor(backlog));
 const collapsed = computed(() => isCollapsed(backlog));
+const { shownTally } = usePlanningDrag();
+const tally = computed(() => shownTally(backlog, rows.value));
 </script>
 
 <template>
@@ -37,16 +40,28 @@ const collapsed = computed(() => isCollapsed(backlog));
       <div class="dk-backlog-group-titles">
         <h2 :id="`${id}-name`">Backlog</h2>
         <div class="dk-backlog-group-sub">
-          <span>{{ tally(rows) }}</span>
+          <span :class="{ 'dk-backlog-group-would': tally.would }">{{ tally.text }}</span>
         </div>
         <p v-if="quiet" class="dk-backlog-group-hint">Plan a sprint to move tickets into it.</p>
       </div>
     </div>
-    <PlanningRows v-if="!collapsed" :id="`${id}-rows`" :rows="rows" :handle="canWrite" empty="No tickets." />
+    <PlanningRows
+      v-if="!collapsed"
+      :id="`${id}-rows`"
+      :rows="rows"
+      :handle="canWrite"
+      :group="backlog.code"
+      draggable
+      empty="No tickets."
+    />
   </article>
 </template>
 
 <style scoped>
+.dk-backlog-group-would {
+  color: var(--accent);
+  font-weight: 600;
+}
 .dk-backlog-group-head {
   display: flex;
   align-items: flex-start;
