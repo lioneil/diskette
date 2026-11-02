@@ -91,6 +91,13 @@ func checkPoints(points *int) error {
 	return nil
 }
 
+func checkPosition(pos *int) error {
+	if pos != nil && *pos < 0 {
+		return fail.New(fail.Validation, "position must be zero or more", "")
+	}
+	return nil
+}
+
 // checkParent allows only an existing epic as the parent, and no parent for an epic.
 func (s *Service) checkParent(parent, childType string) error {
 	if parent == "" {

@@ -13,6 +13,9 @@ type Edit struct {
 	Title, Type, Priority, Assignee, Due, Parent, Sprint, Body *string
 	Points                                                     *int
 	Labels                                                     *[]string
+	// Position, when set, places the ticket at that 0-based place in its sprint after the edit, or in the Backlog when it
+	// has no sprint.
+	Position *int
 	// ExpectedHash, when set, must match the ticket file's current hash or the edit is refused as a conflict.
 	ExpectedHash string
 }
@@ -46,7 +49,7 @@ func (s *Service) Update(code string, e Edit) (api.Ticket, error) {
 		if e.Due != nil {
 			checks = append(checks, checkDue(*e.Due))
 		}
-		checks = append(checks, checkPoints(e.Points))
+		checks = append(checks, checkPoints(e.Points), checkPosition(e.Position))
 		if e.Type != nil || e.Parent != nil {
 			checks = append(checks, s.checkParent(parent, typ))
 		}
@@ -64,6 +67,49 @@ func (s *Service) Update(code string, e Edit) (api.Ticket, error) {
 			if err := s.leavable(code, d.Get("sprint")); err != nil {
 				return err
 			}
+		}
+		sprintChanges := e.Sprint != nil && *e.Sprint != d.Get("sprint")
+		target := d.Get("sprint")
+		if e.Sprint != nil {
+			target = *e.Sprint
+		}
+		if e.Position != nil && target != "" {
+			sp, err := s.sprint(target)
+			switch {
+			case err == nil && sp.Doc.Get("state") == "closed":
+				return fail.New(fail.Validation, sp.Code+" is closed and its order cannot change", "")
+			case err != nil && fail.As(err).Kind != fail.NotFound:
+				return err
+			}
+		}
+		member := !s.cfg.IsResolved(t.Column)
+		if target != "" {
+			member = !s.cfg.IsHidden(t.Column)
+		}
+		edited := e.Title != nil || e.Type != nil || e.Priority != nil || e.Assignee != nil || e.Due != nil ||
+			e.Parent != nil || e.Sprint != nil || e.Body != nil || e.Points != nil || e.Labels != nil
+		hadRank := d.GetInt("rank") != nil
+		if (sprintChanges && e.Position == nil) || (e.Position != nil && !member) {
+			d.Delete("rank")
+			edited = edited || hadRank
+		}
+		var others []pendingWrite
+		if e.Position != nil && member {
+			if sprintChanges {
+				d.Delete("rank")
+			}
+			if _, err := s.ix.Refresh(); err != nil {
+				return err
+			}
+			ranked, more, err := s.planRank(t, target, *e.Position)
+			if err != nil {
+				return err
+			}
+			others = more
+			edited = edited || ranked || sprintChanges
+		}
+		if !edited {
+			return nil
 		}
 
 		set := func(key string, value *string) {
@@ -94,8 +140,15 @@ func (s *Service) Update(code string, e Edit) (api.Ticket, error) {
 		if err != nil {
 			return err
 		}
-		_, err = store.Write(t.Path, data, d.Hash)
-		return err
+		if _, err = store.Write(t.Path, data, d.Hash); err != nil {
+			return err
+		}
+		for _, w := range others {
+			if _, err := store.Write(w.path, w.data, w.hash); err != nil {
+				return err
+			}
+		}
+		return nil
 	})
 	if err != nil {
 		return api.Ticket{}, err

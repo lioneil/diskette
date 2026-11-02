@@ -1831,3 +1831,320 @@ func TestPlanRankOfAPartlyReadNeighbourFailsBeforeAnyWrite(t *testing.T) {
 		t.Errorf("files changed: %v", changed(before, after))
 	}
 }
+
+func rankOf(t *testing.T, s *Service, code string) *int {
+	t.Helper()
+	tk, err := s.Get(code)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return tk.Rank
+}
+
+func at(n int) *int { return &n }
+
+func wantRank(t *testing.T, s *Service, code string, want int) {
+	t.Helper()
+	if got := rankOf(t, s, code); got == nil || *got != want {
+		t.Errorf("%s rank %v, want %d", code, got, want)
+	}
+}
+
+// sprintWith makes a sprint holding n tickets and returns its code and theirs, in code order.
+func sprintWith(t *testing.T, s *Service, name string, n int) (string, []string) {
+	t.Helper()
+	sp, err := s.NewSprint(SprintInput{Name: name})
+	if err != nil {
+		t.Fatal(err)
+	}
+	var codes []string
+	for i := range n {
+		tk, err := s.Create(NewTicket{Title: "T" + strconv.Itoa(i), Sprint: sp.Code})
+		if err != nil {
+			t.Fatal(err)
+		}
+		codes = append(codes, tk.Code)
+	}
+	return sp.Code, codes
+}
+
+func rankedSprintOfThree(t *testing.T, s *Service) []string {
+	t.Helper()
+	_, codes := sprintWith(t, s, "One", 3)
+	for i, c := range codes {
+		writeRank(t, s, c, (i+1)*1024)
+	}
+	return codes
+}
+
+func fileOf(t *testing.T, s *Service, code string) string {
+	t.Helper()
+	tk, err := s.Get(code)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return filepath.Base(tk.Path)
+}
+
+func TestPositionBetweenTwoRankedRowsWritesOneFile(t *testing.T) {
+	s := setup(t)
+	codes := rankedSprintOfThree(t, s)
+	before := snapshot(t, s)
+	if _, err := s.Update(codes[2], Edit{Position: at(1)}); err != nil {
+		t.Fatal(err)
+	}
+	wantRank(t, s, codes[2], 1536)
+	if got := changed(before, snapshot(t, s)); !slices.Equal(got, []string{fileOf(t, s, codes[2])}) {
+		t.Errorf("changed %v", got)
+	}
+}
+
+func TestPositionAtTheTop(t *testing.T) {
+	s := setup(t)
+	codes := rankedSprintOfThree(t, s)
+	before := snapshot(t, s)
+	if _, err := s.Update(codes[2], Edit{Position: at(0)}); err != nil {
+		t.Fatal(err)
+	}
+	wantRank(t, s, codes[2], 512)
+	if got := changed(before, snapshot(t, s)); len(got) != 1 {
+		t.Errorf("changed %v", got)
+	}
+}
+
+func TestPositionAfterTheLastRankedRow(t *testing.T) {
+	s := setup(t)
+	codes := rankedSprintOfThree(t, s)
+	before := snapshot(t, s)
+	if _, err := s.Update(codes[0], Edit{Position: at(2)}); err != nil {
+		t.Fatal(err)
+	}
+	wantRank(t, s, codes[0], 4096)
+	if got := changed(before, snapshot(t, s)); len(got) != 1 {
+		t.Errorf("changed %v", got)
+	}
+}
+
+func TestPositionAmongUnrankedRowsRanksTheRowsAbove(t *testing.T) {
+	s := setup(t)
+	_, codes := sprintWith(t, s, "One", 4)
+	before := snapshot(t, s)
+	if _, err := s.Update(codes[3], Edit{Position: at(2)}); err != nil {
+		t.Fatal(err)
+	}
+	wantRank(t, s, codes[0], 1024)
+	wantRank(t, s, codes[1], 2048)
+	wantRank(t, s, codes[3], 3072)
+	if rankOf(t, s, codes[2]) != nil {
+		t.Errorf("the third row was ranked")
+	}
+	want := []string{fileOf(t, s, codes[0]), fileOf(t, s, codes[1]), fileOf(t, s, codes[3])}
+	if got := changed(before, snapshot(t, s)); !slices.Equal(got, want) {
+		t.Errorf("changed %v, want %v", got, want)
+	}
+}
+
+func TestPositionWithNoRoomRenumbersTheGroup(t *testing.T) {
+	s := setup(t)
+	_, codes := sprintWith(t, s, "One", 3)
+	for i, c := range codes {
+		writeRank(t, s, c, i+1)
+	}
+	if _, err := s.Update(codes[2], Edit{Position: at(1)}); err != nil {
+		t.Fatal(err)
+	}
+	wantRank(t, s, codes[0], 1024)
+	wantRank(t, s, codes[2], 2048)
+	wantRank(t, s, codes[1], 3072)
+}
+
+func TestPositionOnTheCurrentPlaceWritesNothing(t *testing.T) {
+	s := setup(t)
+	codes := rankedSprintOfThree(t, s)
+	before := snapshot(t, s)
+	got, err := s.Update(codes[1], Edit{Position: at(1)})
+	if err != nil || got.Code != codes[1] {
+		t.Fatalf("%+v %v", got, err)
+	}
+	if after := snapshot(t, s); !maps.Equal(before, after) {
+		t.Errorf("changed %v", changed(before, after))
+	}
+}
+
+func TestSprintChangeWithNoPositionClearsTheRank(t *testing.T) {
+	s := setup(t)
+	one, codes := sprintWith(t, s, "One", 1)
+	two, err := s.NewSprint(SprintInput{Name: "Two"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	writeRank(t, s, codes[0], 1024)
+	if _, err := s.Update(codes[0], Edit{Sprint: &one}); err != nil {
+		t.Fatal(err)
+	}
+	wantRank(t, s, codes[0], 1024)
+	moved, err := s.Update(codes[0], Edit{Sprint: &two.Code})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if moved.Rank != nil || strings.Contains(read(t, s, moved.Path), "rank:") {
+		t.Errorf("rank survived a sprint change: %v", moved.Rank)
+	}
+}
+
+func TestSprintChangeWithAPositionRanksInTheNewSprint(t *testing.T) {
+	s := setup(t)
+	_, first := sprintWith(t, s, "One", 2)
+	two, second := sprintWith(t, s, "Two", 2)
+	writeRank(t, s, first[0], 4096)
+	writeRank(t, s, first[1], 8192)
+	writeRank(t, s, second[0], 1024)
+	writeRank(t, s, second[1], 2048)
+	before := snapshot(t, s)
+	if _, err := s.Update(first[0], Edit{Sprint: &two, Position: at(1)}); err != nil {
+		t.Fatal(err)
+	}
+	wantRank(t, s, first[0], 1536)
+	wantRank(t, s, first[1], 8192)
+	if got := changed(before, snapshot(t, s)); !slices.Equal(got, []string{fileOf(t, s, first[0])}) {
+		t.Errorf("changed %v", got)
+	}
+}
+
+func TestAddRemoveAndCompleteClearTheRank(t *testing.T) {
+	s := setup(t)
+	one, codes := sprintWith(t, s, "One", 2)
+	two, err := s.NewSprint(SprintInput{Name: "Two"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	a, b := codes[0], codes[1]
+	writeRank(t, s, a, 1024)
+	writeRank(t, s, b, 2048)
+	if _, err := s.AddToSprint(two.Code, []string{a}); err != nil {
+		t.Fatal(err)
+	}
+	if rankOf(t, s, a) != nil {
+		t.Errorf("add kept the rank")
+	}
+	if _, err := s.RemoveFromSprint([]string{b}); err != nil {
+		t.Fatal(err)
+	}
+	if rankOf(t, s, b) != nil {
+		t.Errorf("remove kept the rank")
+	}
+	if _, err := s.AddToSprint(one, []string{a, b}); err != nil {
+		t.Fatal(err)
+	}
+	writeRank(t, s, a, 1024)
+	writeRank(t, s, b, 2048)
+	if _, err := s.StartSprint(one); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := s.Move(a, "done", nil); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := s.CompleteSprint(one); err != nil {
+		t.Fatal(err)
+	}
+	if rankOf(t, s, b) != nil {
+		t.Errorf("complete kept the rank of a moved ticket")
+	}
+	wantRank(t, s, a, 1024)
+}
+
+func TestAPositionInAClosedSprintIsRefused(t *testing.T) {
+	s := setup(t)
+	one, codes := sprintWith(t, s, "One", 1)
+	if _, err := s.NewSprint(SprintInput{Name: "Two"}); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := s.StartSprint(one); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := s.Move(codes[0], "done", nil); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := s.CompleteSprint(one); err != nil {
+		t.Fatal(err)
+	}
+	before := snapshot(t, s)
+	_, err := s.Update(codes[0], Edit{Position: at(0)})
+	if f := fail.As(err); err == nil || f.Kind != fail.Validation || f.Message != "SPRINT-0001 is closed and its order cannot change" {
+		t.Fatalf("got %v", err)
+	}
+	if after := snapshot(t, s); !maps.Equal(before, after) {
+		t.Errorf("changed %v", changed(before, after))
+	}
+}
+
+func TestANegativePositionIsRefused(t *testing.T) {
+	s := setup(t)
+	tk, err := s.Create(NewTicket{Title: "A"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	_, err = s.Update(tk.Code, Edit{Position: at(-1)})
+	if f := fail.As(err); err == nil || f.Kind != fail.Validation || f.Message != "position must be zero or more" {
+		t.Errorf("got %v", err)
+	}
+}
+
+func TestAResolvedTicketSentToTheBacklogWithAPositionHasNoRank(t *testing.T) {
+	s := setup(t)
+	_, codes := sprintWith(t, s, "One", 1)
+	other, err := s.Create(NewTicket{Title: "Other"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	writeRank(t, s, codes[0], 1024)
+	if _, err := s.Move(codes[0], "done", nil); err != nil {
+		t.Fatal(err)
+	}
+	before := snapshot(t, s)
+	none := ""
+	got, err := s.Update(codes[0], Edit{Sprint: &none, Position: at(0)})
+	if err != nil || got.Rank != nil || strings.Contains(read(t, s, got.Path), "rank:") {
+		t.Fatalf("%+v %v", got, err)
+	}
+	if files := changed(before, snapshot(t, s)); slices.Contains(files, fileOf(t, s, other.Code)) || len(files) != 1 {
+		t.Errorf("changed %v", files)
+	}
+}
+
+func TestAColumnMoveKeepsTheRank(t *testing.T) {
+	s := setup(t)
+	codes := rankedSprintOfThree(t, s)
+	if _, err := s.Move(codes[1], "todo", nil); err != nil {
+		t.Fatal(err)
+	}
+	wantRank(t, s, codes[1], 2048)
+}
+
+func TestPositionOfAPartlyReadNeighbourChangesNothing(t *testing.T) {
+	s := setup(t)
+	sprint, codes := sprintWith(t, s, "One", 3)
+	middle, err := s.Get(codes[1])
+	if err != nil {
+		t.Fatal(err)
+	}
+	broken := "---\ntitle: B\nsprint: " + sprint + "\nnotes: [unclosed\n  - item\n---\n\nBody.\n"
+	if err := os.WriteFile(filepath.Join(s.Config().Dir, filepath.FromSlash(middle.Path)), []byte(broken), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	before := snapshot(t, s)
+	if _, err := s.Update(codes[0], Edit{Position: at(2)}); fail.As(err).Kind != fail.Validation {
+		t.Fatalf("got %v", err)
+	}
+	if after := snapshot(t, s); !maps.Equal(before, after) {
+		t.Errorf("changed %v", changed(before, after))
+	}
+}
+
+func TestAStaleHashStillRefusesAPlacement(t *testing.T) {
+	s := setup(t)
+	codes := rankedSprintOfThree(t, s)
+	if _, err := s.Update(codes[0], Edit{Position: at(0), ExpectedHash: "stale"}); fail.As(err).Kind != fail.Conflict {
+		t.Errorf("got %v", err)
+	}
+}

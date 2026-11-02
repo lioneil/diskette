@@ -151,7 +151,7 @@ The rules of `planRanks`, written out because they are easy to get wrong:
 
 `setSprint` deletes `rank` (`t.Doc.Delete("rank")`) on a ticket whose sprint it changes, beside the `Set("sprint", ...)` at line 455. A ticket it skips because it is already in that sprint keeps its rank. `CompleteSprint` needs no change of its own: it reaches `setSprint` for the unresolved tickets only, and the tickets that stay in the closed sprint keep their rank.
 
-- [ ] **Step 1: Write the failing tests** in `internal/domain/domain_test.go`. Each builds on `setup(t)`, creates tickets with `Create`, sprints with `NewSprint`, and adds tickets with `AddToSprint`. A helper `rankOf(t, s, code)` reads `s.Get(code).Rank` (nil is "no rank").
+- [x] **Step 1: Write the failing tests** in `internal/domain/domain_test.go`. Each builds on `setup(t)`, creates tickets with `Create`, sprints with `NewSprint`, and adds tickets with `AddToSprint`. A helper `rankOf(t, s, code)` reads `s.Get(code).Rank` (nil is "no rank").
   - `TestPositionBetweenTwoRankedRowsWritesOneFile`: a sprint of three tickets ranked by three `Update(code, Edit{Position: &p})` calls (0, 1, 2 gives 1024, 2048, 3072); snapshot; `Update(third, Edit{Position: 1})` leaves rank 1536 and `changed(before, after)` is just the third ticket's file name.
   - `TestPositionAtTheTop`: moving the last of the three to position 0 gives it 512 and changes one file.
   - `TestPositionAfterTheLastRankedRow`: moving the first to position 2 gives 4096 and changes one file.
@@ -167,10 +167,10 @@ The rules of `planRanks`, written out because they are easy to get wrong:
   - `TestAColumnMoveKeepsTheRank`: `Move(code, "todo", nil)` on a ranked sprint ticket leaves `Rank` as it was.
   - `TestPositionOfAPartlyReadNeighbourChangesNothing`: with `laneWithAPartlyReadMiddle`-style data in a sprint, an `Update` with a position that must rank the broken neighbor fails with `fail.Validation` and `snapshot` is equal.
   - `TestAStaleHashStillRefusesAPlacement`: `Update(code, Edit{Position: &0, ExpectedHash: "stale"})` fails with `fail.Conflict`.
-- [ ] **Step 2: Run them, watch them fail**: `go test ./internal/domain/ -run 'Position|SprintChange|ClearTheRank|ColumnMoveKeeps|StaleHashStill' -v` → FAIL (`Edit.Position` is not a field).
-- [ ] **Step 3: Minimal implementation** in `update.go`, `sprints.go` and `validate.go` per this task's rules. The `Update` flow keeps its current shape (checks, sets, stamp, write); the new code is the rules 1 to 6 between the sprint checks and the write, and the ticket's bytes and the others' pending writes are rendered before the first `store.Write`.
-- [ ] **Step 4: Run them, watch them pass**: `go test ./internal/domain/ -run 'Position|SprintChange|ClearTheRank|ColumnMoveKeeps|StaleHashStill' -v` → PASS, then `go test ./internal/domain/` passes whole (the existing sprint and move tests must still pass).
-- [ ] **Step 5: Commit**: `git add -A && git commit -m "feat: place a ticket in its sprint or the backlog with an edit"`.
+- [x] **Step 2: Run them, watch them fail**: `go test ./internal/domain/ -run 'Position|SprintChange|ClearTheRank|ColumnMoveKeeps|StaleHashStill' -v` → FAIL (`Edit.Position` is not a field).
+- [x] **Step 3: Minimal implementation** in `update.go`, `sprints.go` and `validate.go` per this task's rules. The `Update` flow keeps its current shape (checks, sets, stamp, write); the new code is the rules 1 to 6 between the sprint checks and the write, and the ticket's bytes and the others' pending writes are rendered before the first `store.Write`.
+- [x] **Step 4: Run them, watch them pass**: `go test ./internal/domain/ -run 'Position|SprintChange|ClearTheRank|ColumnMoveKeeps|StaleHashStill' -v` → PASS, then `go test ./internal/domain/` passes whole (the existing sprint and move tests must still pass).
+- [x] **Step 5: Commit**: `git add -A && git commit -m "feat: place a ticket in its sprint or the backlog with an edit"`.
 
 ### Task 1.4: `--position`, `position` in MCP and the API, and the help text
 
