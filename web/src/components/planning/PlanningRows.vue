@@ -45,7 +45,7 @@ usePlanningSortable(rowsList, () => props.draggable);
 <style scoped>
 .dk-planning-line {
   height: 0;
-  margin: 0 8px;
+  margin: 0 8px -2px;
   border-top: 2px solid var(--accent);
   position: relative;
   overflow: visible;
