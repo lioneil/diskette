@@ -223,6 +223,65 @@ describe('a list that goes away during a drag', () => {
   });
 });
 
+describe('the faded copy of the dragged row', () => {
+  const codes = (list) => [...list.children].map((el) => el.dataset.code ?? 'copy');
+
+  function started(codesIn = ['DEV-0001', 'DEV-0002', 'DEV-0003']) {
+    const from = listOf('SPRINT-0002', codesIn);
+    const button = document.createElement('button');
+    button.id = 'row-button';
+    from.children[1].append(button);
+    from.children[1].dataset.column = 'todo';
+    const { options } = mount(from);
+    options.onStart({ item: from.children[1], from, oldIndex: 1 });
+    return { from, options };
+  }
+
+  it('keeps the place of the row in its source list during the drag, with no code and out of reach', () => {
+    const { from } = started();
+    expect(codes(from)).toEqual(['DEV-0001', 'copy', 'DEV-0002', 'DEV-0003']);
+    const copy = from.children[1];
+    expect(copy.classList.contains('dk-planning-origin')).toBe(true);
+    expect(copy.getAttribute('aria-hidden')).toBe('true');
+    expect(copy.hasAttribute('inert')).toBe(true);
+    expect(copy.dataset.column).toBeUndefined();
+    expect(copy.querySelector('[id]')).toBe(null);
+  });
+
+  it('is gone after a drop, which is sent with the same arguments', async () => {
+    const { from, options } = started();
+    const to = listOf('SPRINT-0003', ['DEV-0005', 'DEV-0006']);
+    const item = from.children[2];
+    to.insertBefore(item, to.children[1]);
+    options.onEnd({ item, from, to, oldIndex: 1, newIndex: 1 });
+    await settle();
+    expect(codes(from)).toEqual(['DEV-0001', 'DEV-0002', 'DEV-0003']);
+    const [code, group, place] = moves.moveToGroup.mock.calls[0];
+    expect([code, group.code, place]).toEqual(['DEV-0002', 'SPRINT-0003', { after: 'DEV-0005', before: null }]);
+  });
+
+  it('does not count in the index of a drop in its own list', async () => {
+    const { from, options } = started();
+    const item = from.children[2];
+    options.onEnd({ item, from, to: from, oldIndex: 1, newIndex: 2 });
+    await settle();
+    expect(codes(from)).toEqual(['DEV-0001', 'DEV-0002', 'DEV-0003']);
+    expect(moves.reorder).not.toHaveBeenCalled();
+  });
+
+  it('is gone when the list is destroyed in the middle of the drag', async () => {
+    const from = listOf('SPRINT-0002', ['DEV-0001', 'DEV-0002']);
+    const on = ref(true);
+    const { options } = mount(from, on);
+    options.onStart({ item: from.children[1], from, oldIndex: 1 });
+    expect(from.children.length).toBe(3);
+    on.value = false;
+    await nextTick();
+    expect(codes(from)).toEqual(['DEV-0001', 'DEV-0002']);
+    void options;
+  });
+});
+
 describe('the end of a drag', () => {
   // Moves the row of code to index in list the way SortableJS does, and returns the end event.
   function dropped(from, to, code, index) {

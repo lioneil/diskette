@@ -29,11 +29,31 @@ export function usePlanningSortable(list, draggable) {
   const { drag, begin, over, end } = usePlanningDrag();
   const { hold, release } = useLiveUpdates();
   let sortable = null;
+  // The faded copy of the dragged row that keeps its place in the source list, so no list changes height when a drag starts.
+  let origin = null;
 
   const columnOf = (code) => tickets.value.find((t) => t.code === code)?.column;
   const placeOf = (column) => columns.value.findIndex((c) => c.name === column);
 
+  function showOrigin(item) {
+    origin = item.cloneNode(true);
+    origin.classList.remove('dk-planning-line', 'dk-planning-chosen');
+    origin.classList.add('dk-planning-origin');
+    origin.removeAttribute('data-code');
+    origin.removeAttribute('data-column');
+    origin.setAttribute('aria-hidden', 'true');
+    origin.setAttribute('inert', '');
+    origin.querySelectorAll('[id]').forEach((el) => el.removeAttribute('id'));
+    item.before(origin);
+  }
+
+  function hideOrigin() {
+    origin?.remove();
+    origin = null;
+  }
+
   function onStart(e) {
+    showOrigin(e.item);
     hold();
     begin(e.item.dataset.code, e.from.dataset.group);
   }
@@ -59,6 +79,8 @@ export function usePlanningSortable(list, draggable) {
   }
 
   async function drop(e) {
+    hideOrigin();
+    const newIndex = [...e.to.children].indexOf(e.item);
     const code = e.item.dataset.code;
     const column = columnOf(code);
     const sameColumn = (el) => (el && columnOf(el.dataset.code) === column ? el.dataset.code : null);
@@ -68,7 +90,7 @@ export function usePlanningSortable(list, draggable) {
     e.from.insertBefore(e.item, e.from.children[e.oldIndex] ?? null);
     end();
     if (e.from === e.to) {
-      if (e.oldIndex === e.newIndex) return;
+      if (e.oldIndex === newIndex) return;
       await reorder(code, after ?? before, after === null);
       return;
     }
@@ -110,6 +132,7 @@ export function usePlanningSortable(list, draggable) {
   // Destroying a Sortable in the middle of its own drag ends that drag without an end event, so the drag state and the
   // hold on the live updates are ended here.
   function destroy() {
+    hideOrigin();
     if (sortable && drag.value?.from === toValue(list)?.dataset.group) {
       end();
       release();

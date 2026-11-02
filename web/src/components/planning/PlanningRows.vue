@@ -63,6 +63,10 @@ usePlanningSortable(rowsList, () => props.draggable);
 .dk-planning-line > * {
   display: none;
 }
+.dk-planning-origin {
+  opacity: 0.4;
+  pointer-events: none;
+}
 .dk-planning-lifted {
   pointer-events: none;
 }
