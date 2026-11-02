@@ -1,5 +1,5 @@
 // @vitest-environment happy-dom
-import { createApp, h, nextTick } from 'vue';
+import { createApp, h, nextTick, ref } from 'vue';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { useBoard } from '@/composables/useBoard.js';
 import { useMeta } from '@/composables/useMeta.js';
@@ -92,7 +92,6 @@ describe('the Sortable options of a group list', () => {
       forceFallback: true,
       delay: 150,
       delayOnTouchOnly: true,
-      emptyInsertThreshold: 24,
       disabled: false,
     });
     expect(options.group).not.toHaveProperty('put');
@@ -146,6 +145,28 @@ describe('where the drop line may go', () => {
     expect(over(options, to, from.children[0], to.children[1])).toBe(false);
   });
 
+  it('keeps the target group of the line when a row outside the run is refused', () => {
+    const to = target();
+    const other = listOf('SPRINT-0004', ['DEV-0001', 'DEV-0003']);
+    const from = listOf('SPRINT-0002', ['DEV-0002']);
+    const { options } = mount(from);
+    usePlanningDrag().begin('DEV-0002', 'SPRINT-0002');
+    expect(over(options, to, from.children[0], to.children[0])).toBe(true);
+    expect(over(options, other, from.children[0], other.children[1])).toBe(false);
+    expect(usePlanningDrag().drag.value.to).toBe('SPRINT-0003');
+  });
+
+  it('leaves the lifted clone in the source list out of the rows, so the line can return to the column place', () => {
+    const from = listOf('SPRINT-0002', ['DEV-0003']);
+    const clone = document.createElement('li');
+    clone.dataset.code = 'DEV-0003';
+    clone.className = 'dk-planning-lifted';
+    from.append(clone);
+    const { options } = mount(from);
+    usePlanningDrag().begin('DEV-0003', 'SPRINT-0002');
+    expect(over(options, from, from.children[0], from.children[0], true)).toBe(true);
+  });
+
   it('puts the line before the first row of a later column when the target has none of its own', () => {
     const to = target();
     const from = listOf('SPRINT-0002', ['DEV-0001']);
@@ -176,6 +197,38 @@ describe('where the drop line may go', () => {
     const from = listOf('SPRINT-0002', ['DEV-0004']);
     const { options } = mount(from);
     expect(over(options, to, from.children[0], to.children[0])).toBe(1);
+  });
+});
+
+describe('a list that goes away during a drag', () => {
+  it('ends the drag state and releases the live updates when its source list is destroyed', async () => {
+    const from = listOf('SPRINT-0002', ['DEV-0001']);
+    const on = ref(true);
+    app = createApp({
+      setup() {
+        usePlanningSortable(
+          () => from,
+          () => on.value,
+        );
+        return () => h('div');
+      },
+    });
+    app.mount(document.createElement('div'));
+    usePlanningDrag().begin('DEV-0001', 'SPRINT-0002');
+    on.value = false;
+    await nextTick();
+    expect(usePlanningDrag().drag.value).toBe(null);
+    expect(live.release).toHaveBeenCalledTimes(1);
+  });
+
+  it('leaves a drag that started in another list alone', async () => {
+    const from = listOf('SPRINT-0002', ['DEV-0001']);
+    mount(from);
+    usePlanningDrag().begin('DEV-0005', 'SPRINT-0003');
+    app.unmount();
+    app = null;
+    expect(usePlanningDrag().drag.value).not.toBe(null);
+    expect(live.release).not.toHaveBeenCalled();
   });
 });
 

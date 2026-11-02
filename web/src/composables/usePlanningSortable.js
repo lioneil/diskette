@@ -7,7 +7,9 @@ import { useMeta } from '@/composables/useMeta.js';
 import { usePlanningDrag } from '@/composables/usePlanningDrag.js';
 import { usePlanningGroups } from '@/composables/usePlanningGroups.js';
 
-const rowsOf = (list) => [...list.children].filter((el) => el.dataset.code);
+// The rows of a list. SortableJS puts a copy of the lifted row in the source list while it is dragged; it is no row.
+const rowsOf = (list) =>
+  [...list.children].filter((el) => el.dataset.code && !el.classList.contains('dk-planning-lifted'));
 const stillMotion = () => globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches === true;
 
 /**
@@ -24,7 +26,7 @@ export function usePlanningSortable(list, draggable) {
   const { canWrite } = useMeta();
   const { moveToGroup, reorder } = useBacklogMoves();
   const { groupsInOrder } = usePlanningGroups();
-  const { begin, over, end } = usePlanningDrag();
+  const { drag, begin, over, end } = usePlanningDrag();
   const { hold, release } = useLiveUpdates();
   let sortable = null;
 
@@ -39,7 +41,12 @@ export function usePlanningSortable(list, draggable) {
   // Keeps the drop line inside the run of rows of the dragged column. A list with no row of that column takes the line
   // at the column's place: before the first row of a later column, or after the last row of an earlier one.
   function onMove(e) {
-    over(e.to.dataset.group);
+    const place = placeFor(e);
+    if (place !== false) over(e.to.dataset.group);
+    return place;
+  }
+
+  function placeFor(e) {
     const rows = rowsOf(e.to).filter((el) => el !== e.dragged);
     const column = columnOf(e.dragged.dataset.code);
     const run = rows.filter((el) => columnOf(el.dataset.code) === column);
@@ -90,7 +97,6 @@ export function usePlanningSortable(list, draggable) {
       animation: stillMotion() ? 0 : 150,
       delay: 150,
       delayOnTouchOnly: true,
-      emptyInsertThreshold: 24,
       disabled: !canWrite.value,
       onStart,
       onMove,
@@ -101,14 +107,24 @@ export function usePlanningSortable(list, draggable) {
   onMounted(() => {
     if (toValue(draggable)) create();
   });
+  // Destroying a Sortable in the middle of its own drag ends that drag without an end event, so the drag state and the
+  // hold on the live updates are ended here.
+  function destroy() {
+    if (sortable && drag.value?.from === toValue(list)?.dataset.group) {
+      end();
+      release();
+    }
+    sortable?.destroy();
+    sortable = null;
+  }
+
   watch(
     () => toValue(draggable),
     (on) => {
-      sortable?.destroy();
-      sortable = null;
+      destroy();
       if (on) create();
     },
   );
   watch(canWrite, (can) => sortable?.option('disabled', !can));
-  onBeforeUnmount(() => sortable?.destroy());
+  onBeforeUnmount(destroy);
 }
