@@ -684,16 +684,22 @@ describe('with a filter that hides rows', () => {
     usePlanningFilter().text.value = '';
   });
 
-  it('moves a row past the rows the filter hides with Alt and Up', async () => {
-    await filterTo('DEV-0002', 'DEV-0003');
+  it('moves a row past a hidden row with Alt and Up', async () => {
+    await filterTo('DEV-0001', 'DEV-0003');
     await press('DEV-0003', 'ArrowUp');
-    expect(editTicket).toHaveBeenCalledWith('DEV-0003', { position: 1 }, 'DEV-0003-h');
+    expect(editTicket).toHaveBeenCalledWith('DEV-0003', { position: 0 }, 'DEV-0003-h');
   });
 
-  it('moves a row after the next shown row with Alt and Down', async () => {
+  it('leaves the group from the last shown row when a hidden row follows it', async () => {
+    await filterTo('DEV-0001', 'DEV-0002');
+    await press('DEV-0002', 'ArrowDown');
+    expect(editTicket).toHaveBeenCalledWith('DEV-0002', { sprint: 'SPRINT-0003', position: 0 }, 'DEV-0002-h');
+  });
+
+  it('announces the place among the shown rows', async () => {
     await filterTo('DEV-0001', 'DEV-0003');
-    await press('DEV-0001', 'ArrowDown');
-    expect(editTicket).toHaveBeenCalledWith('DEV-0001', { position: 2 }, 'DEV-0001-h');
+    await press('DEV-0003', 'ArrowUp');
+    expect(useAnnounce().message.value).toBe('DEV-0003 moved to position 1 of 2 shown in SPRINT-0002');
   });
 
   it('leaves the group from its last shown row', async () => {

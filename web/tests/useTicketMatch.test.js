@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { matchesText } from '@/ticketText.js';
+import { useTicketMatch } from '@/composables/useTicketMatch.js';
+
+const { matchesText } = useTicketMatch();
 
 const ticket = { code: 'PLN-0007', title: 'Cart icon badge' };
 

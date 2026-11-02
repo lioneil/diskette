@@ -1,5 +1,5 @@
 // @vitest-environment happy-dom
-import { nextTick } from 'vue';
+import { createApp, nextTick } from 'vue';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 const columns = [{ name: 'todo' }, { name: 'done', resolved: true }];
@@ -16,7 +16,7 @@ const closedSprint = { code: 'SPRINT-0001', state: 'closed' };
 const sprint = { code: 'SPRINT-0003' };
 const backlog = { code: 'backlog' };
 
-// A fresh copy of the modules each time, since the filter text and its watcher are created when they load.
+// A fresh copy of the modules each time, since the filter text is created when they load.
 async function load() {
   vi.resetModules();
   localStorage.clear();
@@ -40,12 +40,21 @@ async function load() {
   const { usePlanningFilter } = await import('@/composables/usePlanningFilter.js');
   const { useAnnounce } = await import('@/composables/useAnnounce.js');
   const { usePlanningCollapse } = await import('@/composables/usePlanningCollapse.js');
-  return { filter: usePlanningFilter(), announce: useAnnounce(), collapse: usePlanningCollapse() };
+  const { usePlanningFilterAnnouncement } = await import('@/composables/usePlanningFilterAnnouncement.js');
+  const app = createApp({ render: () => null, setup: () => void usePlanningFilterAnnouncement() });
+  app.mount(document.createElement('div'));
+  apps.push(app);
+  return { filter: usePlanningFilter(), announce: useAnnounce(), collapse: usePlanningCollapse(), app };
 }
 
 const codes = (rows) => rows.map((t) => t.code);
 
-afterEach(() => vi.useRealTimers());
+const apps = [];
+
+afterEach(() => {
+  for (const app of apps.splice(0)) app.unmount();
+  vi.useRealTimers();
+});
 
 describe('the Planning filter', () => {
   it('is not filtering for an empty or blank text, and is for any other', async () => {
@@ -65,6 +74,12 @@ describe('the Planning filter', () => {
     expect(filter.shownRowsFor(backlog)).toEqual([]);
     expect(filter.matchText(sprint)).toBe('2 of 5 match');
     expect(filter.matchText(backlog)).toBe('0 of 2 match');
+  });
+
+  it('has no words for a group with no tickets', async () => {
+    const { filter } = await load();
+    filter.text.value = 'cart';
+    expect(filter.matchText({ code: 'SPRINT-0009' })).toBe('');
   });
 
   it('shows the whole group and keeps every index when the text is empty', async () => {
@@ -142,6 +157,33 @@ describe('the announcement of the matches', () => {
     const open = await typed('cart', ({ collapse }) => collapse.toggleClosed());
     await vi.advanceTimersByTimeAsync(500);
     expect(open.announce.message.value).toBe('3 tickets match');
+  });
+});
+
+describe('the announcement across pages', () => {
+  it('announces on a page mounted after another was left', async () => {
+    vi.useFakeTimers();
+    const { filter, announce, app } = await load();
+    app.unmount();
+    const { usePlanningFilterAnnouncement } = await import('@/composables/usePlanningFilterAnnouncement.js');
+    const second = createApp({ render: () => null, setup: () => void usePlanningFilterAnnouncement() });
+    second.mount(document.createElement('div'));
+    apps.push(second);
+    filter.text.value = 'cart';
+    await nextTick();
+    await vi.advanceTimersByTimeAsync(500);
+    expect(announce.message.value).toBe('2 tickets match');
+  });
+
+  it('announces nothing when the page is left within 500ms', async () => {
+    vi.useFakeTimers();
+    const { filter, announce, app } = await load();
+    filter.text.value = 'cart';
+    await nextTick();
+    await vi.advanceTimersByTimeAsync(300);
+    app.unmount();
+    await vi.advanceTimersByTimeAsync(1000);
+    expect(announce.message.value).toBe('');
   });
 });
 

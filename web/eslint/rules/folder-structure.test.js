@@ -15,7 +15,6 @@ tester.run('folder-structure', rule, {
     file('App.vue'),
     file('router.js'),
     file('preferences.js'),
-    file('ticketText.js'),
     file('api/tickets.js'),
     file('composables/useSidebar.js'),
     file('directives/autofocus.js'),
