@@ -1,5 +1,6 @@
 import { computed, reactive } from 'vue';
 import { usePlanningCollapse } from '@/composables/usePlanningCollapse.js';
+import { usePlanningFilter } from '@/composables/usePlanningFilter.js';
 import { usePlanningGroups } from '@/composables/usePlanningGroups.js';
 
 // The row each list last had focus on. The open groups' rows and the closed sprints' rows are two lists, each one Tab
@@ -7,8 +8,8 @@ import { usePlanningGroups } from '@/composables/usePlanningGroups.js';
 const current = reactive({ main: '', closed: '' });
 
 /**
- * The rows the Planning page shows, as lists of ticket codes in page order with collapsed groups left out, and the
- * roving Tab stop on each list.
+ * The rows the Planning page shows, as lists of ticket codes in page order with collapsed groups and the rows a
+ * filter hides left out, and the roving Tab stop on each list.
  * @returns {{
  *   isTabbable: (list: 'main' | 'closed', code: string) => boolean,
  *   stepFrom: (list: 'main' | 'closed', code: string, key: string) => string | undefined,
@@ -16,10 +17,11 @@ const current = reactive({ main: '', closed: '' });
  * }} Whether a row takes Tab, the row a key moves to, and a note of the row that has focus.
  */
 export function usePlanningRows() {
-  const { active, planned, closed, backlog, hasSprints, rowsFor } = usePlanningGroups();
+  const { active, planned, closed, backlog, hasSprints } = usePlanningGroups();
+  const { shownRowsFor } = usePlanningFilter();
   const { isCollapsed, closedOpen } = usePlanningCollapse();
 
-  const shown = (groups) => groups.filter((g) => !isCollapsed(g)).flatMap((g) => rowsFor(g).map((t) => t.code));
+  const shown = (groups) => groups.filter((g) => !isCollapsed(g)).flatMap((g) => shownRowsFor(g).map((t) => t.code));
   const codes = {
     main: computed(() =>
       shown([...(active.value ? [active.value] : []), ...planned.value, ...(hasSprints.value ? [backlog] : [])]),

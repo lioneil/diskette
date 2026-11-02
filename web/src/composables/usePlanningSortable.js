@@ -4,6 +4,7 @@ import { useBacklogMoves } from '@/composables/useBacklogMoves.js';
 import { useLiveUpdates } from '@/composables/useLiveUpdates.js';
 import { useMeta } from '@/composables/useMeta.js';
 import { usePlanningDrag } from '@/composables/usePlanningDrag.js';
+import { usePlanningFilter } from '@/composables/usePlanningFilter.js';
 import { usePlanningGroups } from '@/composables/usePlanningGroups.js';
 
 // The rows of a list. SortableJS puts a copy of the lifted row in the source list while it is dragged; it is no row.
@@ -23,7 +24,8 @@ const stillMotion = () => globalThis.matchMedia?.('(prefers-reduced-motion: redu
 export function usePlanningSortable(list, draggable) {
   const { canWrite } = useMeta();
   const { moveToGroup, reorder } = useBacklogMoves();
-  const { groupsInOrder, groupOf, rowsFor } = usePlanningGroups();
+  const { groupsInOrder, groupOf } = usePlanningGroups();
+  const { shownRowsFor, placeAmongShown } = usePlanningFilter();
   const { drag, begin, over, end } = usePlanningDrag();
   const { hold, release } = useLiveUpdates();
   let sortable = null;
@@ -68,12 +70,13 @@ export function usePlanningSortable(list, draggable) {
     e.from.insertBefore(e.item, e.from.children[e.oldIndex] ?? null);
     end();
     if (e.from === e.to) {
-      if (position === rowsFor(groupOf(code)).findIndex((t) => t.code === code)) return;
-      await reorder(code, position);
+      const group = groupOf(code);
+      if (position === shownRowsFor(group).findIndex((t) => t.code === code)) return;
+      await reorder(code, placeAmongShown(code, group, position));
       return;
     }
     const group = groupsInOrder().find((g) => g.code === e.to.dataset.group);
-    if (group) await moveToGroup(code, group, rows.length > 1 ? position : null);
+    if (group) await moveToGroup(code, group, rows.length > 1 ? placeAmongShown(code, group, position) : null);
   }
 
   function onEnd(e) {

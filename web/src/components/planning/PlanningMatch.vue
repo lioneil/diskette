@@ -1,0 +1,39 @@
+<script setup>
+import { usePlanningFilter } from '@/composables/usePlanningFilter.js';
+
+/**
+ * How many of a group's tickets match the Planning filter, such as "3 of 10 match", for the sub line of the group's
+ * heading. It shows nothing while the filter is empty or for a group with no tickets.
+ *
+ * @typedef {Object} Props
+ * @property {{ code: string }} group - The group, a sprint or the backlog.
+ */
+
+/** @type {Props} */
+defineProps({
+  group: { type: Object, required: true },
+});
+
+const { isFiltering, matchText } = usePlanningFilter();
+</script>
+
+<template>
+  <span v-if="isFiltering && matchText(group)" class="dk-planning-match">{{ matchText(group) }}</span>
+</template>
+
+<style scoped>
+.dk-planning-match::before {
+  content: '\00b7';
+  margin-right: 8px;
+}
+
+/* On a phone the count takes its own line under the tally */
+@media (max-width: 760px) {
+  .dk-planning-match {
+    flex: 1 1 100%;
+  }
+  .dk-planning-match::before {
+    display: none;
+  }
+}
+</style>

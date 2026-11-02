@@ -6,6 +6,7 @@ import { useFormat } from '@/composables/useFormat.js';
 import { usePlanningMotion } from '@/composables/usePlanningMotion.js';
 import { useMeta } from '@/composables/useMeta.js';
 import { usePlanningCollapse } from '@/composables/usePlanningCollapse.js';
+import { usePlanningFilter } from '@/composables/usePlanningFilter.js';
 import { usePlanningGroups } from '@/composables/usePlanningGroups.js';
 import { useTicketWrites } from '@/composables/useTicketWrites.js';
 import { useToast } from '@/composables/useToast.js';
@@ -45,6 +46,7 @@ export function useBacklogMoves() {
   const { count } = useFormat();
   const { capture } = usePlanningMotion();
   const { isCollapsed } = usePlanningCollapse();
+  const { isFiltering, shownRowsFor, placeAmongShown } = usePlanningFilter();
   const { active, backlog, rowsFor, groupOf, groupsInOrder, tallyAfter } = usePlanningGroups();
 
   const cardOf = (code) => tickets.value.find((t) => t.code === code);
@@ -81,7 +83,7 @@ export function useBacklogMoves() {
   // Where focus goes when a ticket leaves the page: the row below it in its group, else the row above, else the
   // group's chevron.
   function selectorAfterLeaving(code, group) {
-    const rows = rowsFor(group);
+    const rows = shownRowsFor(group);
     const at = rows.findIndex((t) => t.code === code);
     const next = rows[at + 1] ?? rows[at - 1];
     return next ? rowSelector(next.code) : chevronSelector(group);
@@ -177,6 +179,15 @@ export function useBacklogMoves() {
   const moveToGroup = (code, group, position = null, { animate = false } = {}) =>
     inOrder(code, () => send(code, group, position, animate));
 
+  // Where the ticket stands once it is at index `to` of the whole group, told among the rows a filter shows.
+  function placeText(code, group, rows, to) {
+    const shown = new Set(shownRowsFor(group).map((t) => t.code));
+    if (!isFiltering.value || !shown.has(code)) return `position ${to + 1} of ${rows.length} in ${nameOf(group)}`;
+    const before = rows.filter((t) => t.code !== code).slice(0, to);
+    const place = before.filter((t) => shown.has(t.code)).length + 1;
+    return `position ${place} of ${shown.size} shown in ${nameOf(group)}`;
+  }
+
   async function place(code, position, said, animate) {
     const card = cardOf(code);
     if (!canWrite.value || !card) return;
@@ -191,7 +202,7 @@ export function useBacklogMoves() {
     );
     if (result.conflict) await settleConflict(code);
     else if (result.error) say(result.error.message);
-    else announce(`${code} moved to position ${to + 1} of ${rows.length} in ${nameOf(group)}`);
+    else announce(`${code} moved to ${placeText(code, group, rows, to)}`);
     await focusRow(code);
   }
 
@@ -221,9 +232,10 @@ export function useBacklogMoves() {
     if (!from || from.state === 'closed') return;
     e.preventDefault();
     const up = ARROWS[e.key];
-    const rows = rowsFor(from);
+    const rows = shownRowsFor(from);
     const at = rows.findIndex((t) => t.code === code);
-    if (rows[at + (up ? -1 : 1)]) return reorder(code, at + (up ? -1 : 1), undefined, { animate: true });
+    const next = at + (up ? -1 : 1);
+    if (rows[next]) return reorder(code, placeAmongShown(code, from, next), undefined, { animate: true });
     const shown = groupsInOrder().filter((g) => g.code === from.code || !isCollapsed(g));
     const target = shown[shown.findIndex((g) => g.code === from.code) + (up ? -1 : 1)];
     if (!target) return announce(`${code} is the ${up ? 'first' : 'last'} ticket`);

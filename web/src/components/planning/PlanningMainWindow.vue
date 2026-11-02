@@ -2,6 +2,7 @@
 import FadeTransition from '@/components/animations/FadeTransition.vue';
 import Button from '@/components/controls/Button.vue';
 import Kbd from '@/components/controls/Kbd.vue';
+import SearchInput from '@/components/controls/SearchInput.vue';
 import SkeletonLines from '@/components/controls/SkeletonLines.vue';
 import IconChevronDown from '@/components/icons/IconChevronDown.vue';
 import IconPlus from '@/components/icons/IconPlus.vue';
@@ -10,11 +11,14 @@ import IllustrationSprints from '@/components/illustrations/IllustrationSprints.
 import BacklogGroup from '@/components/planning/BacklogGroup.vue';
 import PlanningRowMenu from '@/components/planning/PlanningRowMenu.vue';
 import SprintGroup from '@/components/planning/SprintGroup.vue';
+import PageHeader from '@/components/shells/PageHeader.vue';
 import ItemDetail from '@/components/ticket/ItemDetail.vue';
 import { useBacklogMoves } from '@/composables/useBacklogMoves.js';
 import { useMeta } from '@/composables/useMeta.js';
 import { usePlanning } from '@/composables/usePlanning.js';
 import { usePlanningCollapse } from '@/composables/usePlanningCollapse.js';
+import { usePlanningFilter } from '@/composables/usePlanningFilter.js';
+import { usePlanningFilterAnnouncement } from '@/composables/usePlanningFilterAnnouncement.js';
 import { usePlanningGroups } from '@/composables/usePlanningGroups.js';
 import { usePlanningNavigation } from '@/composables/usePlanningNavigation.js';
 import { useRetryButton } from '@/composables/useRetryButton.js';
@@ -34,23 +38,29 @@ const { active, planned, closed } = usePlanningGroups();
 const { closedOpen, toggleClosed } = usePlanningCollapse();
 const { onKeydown, onFocusin } = usePlanningNavigation();
 const { onMoveKey } = useBacklogMoves();
+const { text, onFieldKeydown } = usePlanningFilter();
+usePlanningFilterAnnouncement();
+
 const { code, close } = useTicketRoute();
 </script>
 
 <template>
   <div class="dk-planning" @keydown.capture="onMoveKey" @keydown="onKeydown" @focusin="onFocusin">
+    <PageHeader class="dk-planning-header" title="Planning" width="container" sticky>
+      <SearchInput
+        v-if="state !== 'error' && state !== 'empty'"
+        v-model="text"
+        clearable
+        label="Filter tickets"
+        placeholder="Filter by code or title"
+        :disabled="state === 'loading'"
+        @keydown="onFieldKeydown"
+      />
+      <Button v-if="canWrite" class="dk-planning-plan" variant="primary" @click="planSprint()">
+        <IconPlus class="s16" /> Plan a sprint <Kbd>N</Kbd>
+      </Button>
+    </PageHeader>
     <div class="dk-planning-page">
-      <div class="page-head">
-        <div class="top">
-          <h1>Planning</h1>
-          <div class="actions">
-            <Button v-if="canWrite" class="dk-planning-plan" variant="primary" size="" @click="planSprint()">
-              <IconPlus class="s16" /> Plan a sprint <Kbd>N</Kbd>
-            </Button>
-          </div>
-        </div>
-      </div>
-
       <ul v-if="state === 'loading'" class="dk-planning-list" aria-busy="true" aria-label="Loading the planning page">
         <li v-for="n in 3" :key="n" class="card dk-planning-skeleton" aria-hidden="true">
           <SkeletonLines title :widths="['', '100%', '100%', '100%']" />
@@ -116,6 +126,30 @@ const { code, close } = useTicketRoute();
 </template>
 
 <style scoped>
+.dk-planning-plan {
+  height: 32px;
+  box-sizing: border-box;
+}
+/* The field is pushed to the right of the bar, before Plan a sprint */
+.dk-planning-header .dk-filter-text.field-text {
+  flex: 0 1 240px;
+  width: auto;
+  min-width: 120px;
+  margin-left: auto;
+  height: 32px;
+  box-sizing: border-box;
+}
+.dk-planning-header .dk-filter-text :deep(input) {
+  align-self: stretch;
+  padding-top: 0;
+  padding-bottom: 0;
+}
+.dk-planning-header .dk-filter-text :deep(input:disabled) {
+  cursor: not-allowed;
+}
+.dk-planning-header .dk-filter-text:has(input:disabled) {
+  opacity: 0.6;
+}
 .dk-planning-plan .kbd {
   margin-left: 2px;
   border-color: transparent;
@@ -126,22 +160,37 @@ const { code, close } = useTicketRoute();
   .dk-planning-plan .kbd {
     display: none;
   }
+  /* Title and Plan a sprint share the first line; the field takes the second */
+  .dk-planning-header :deep(.dk-page-header-row) {
+    flex-wrap: wrap;
+  }
+  .dk-planning-plan {
+    order: 2;
+    margin-left: auto;
+  }
+  .dk-planning-header .dk-filter-text.field-text {
+    order: 3;
+    flex: 1 1 100%;
+    margin: 0;
+    height: 36px;
+  }
+  .dk-planning-header .dk-filter-text :deep(input) {
+    font-size: 16px;
+  }
 }
 .dk-planning {
   flex: 1;
   min-height: 0;
   overflow-x: hidden;
   overflow-y: auto;
+  /* Both values follow the bar's measured height for a writer: one line, and two lines on a phone */
+  scroll-padding-top: 55px;
 }
 .dk-planning-page {
   max-width: 880px;
   margin: 0 auto;
-  padding: 0 22px 40px;
+  padding: 16px 22px 40px;
   box-sizing: border-box;
-}
-.dk-planning-page .page-head {
-  padding-left: 0;
-  padding-right: 0;
 }
 .dk-planning-list {
   display: flex;
@@ -234,8 +283,12 @@ const { code, close } = useTicketRoute();
 }
 
 @media (max-width: 760px) {
+  /* The bar is two lines tall here, the title and Plan a sprint over the field; see the value above */
+  .dk-planning {
+    scroll-padding-top: 97px;
+  }
   .dk-planning-page {
-    padding: 0 16px 32px;
+    padding: 16px 16px 32px;
   }
   .dk-planning-scrim {
     position: fixed;

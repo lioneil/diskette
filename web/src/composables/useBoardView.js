@@ -1,9 +1,12 @@
 import { computed, reactive, ref, watch } from 'vue';
 import { PREFERENCES } from '@/preferences.js';
+import { useTicketMatch } from '@/composables/useTicketMatch.js';
 import { useBoard } from './useBoard.js';
 import { useMeta } from './useMeta.js';
 
 // Filter, sort and grouping for the board. Never mutates its inputs.
+
+const { matchesText } = useTicketMatch();
 
 const PRIORITY_RANK = { Critical: 0, High: 1, Medium: 2, Low: 3, Trivial: 4 };
 const SORT_FIELDS = ['manual', 'priority', 'code', 'updated'];
@@ -14,11 +17,6 @@ const DEFAULT_SORT = { field: 'manual' };
 const NONE = '\u0000none';
 
 const NONE_RANK = 99;
-
-function matchesText(t, q) {
-  if (!q) return true;
-  return `${t.title || ''}\n${t.code || ''}`.toLowerCase().includes(q);
-}
 
 // With NONE chosen, a missing value matches as well as any other chosen value.
 function matchesOrNone(chosen, value) {

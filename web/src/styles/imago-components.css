@@ -331,6 +331,8 @@ a { color: var(--accent); }
 .dialog-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
 .dialog-title { margin: 0; font-size: var(--fs-title-sm); }
 .dialog-body { flex: 1; min-height: 0; overflow-y: auto; font-size: var(--fs-ui); color: var(--text-dim); }
+.dialog:not(.flush) > .dialog-body { margin: 0 -22px; padding: 0 22px; }
+.dialog:not(.flush) > .dialog-body:last-child { margin-bottom: -22px; padding-bottom: 22px; }
 .dialog-body p { margin: 0 0 12px; }
 .dialog-foot { display: flex; justify-content: flex-end; gap: 10px; margin-top: 20px; }
 .dialog.flush { padding: 0; overflow: hidden; }

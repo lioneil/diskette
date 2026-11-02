@@ -345,3 +345,49 @@ describe('the end of a drag', () => {
     expect(live.release).toHaveBeenCalledTimes(1);
   });
 });
+
+describe('a drop under a filter', () => {
+  // SPRINT-0002 holds DEV-0001 to DEV-0004 in that order; the filter shows DEV-0002 and DEV-0003.
+  async function filtered() {
+    for (const t of useBoard().tickets.value) t.title = ['DEV-0002', 'DEV-0003'].includes(t.code) ? 'Cart' : 'Other';
+    const { usePlanningFilter } = await import('@/composables/usePlanningFilter.js');
+    usePlanningFilter().text.value = 'cart';
+    return usePlanningFilter;
+  }
+  const end = async (from, to, code, index) => {
+    const { options } = mount(from);
+    const item = from.querySelector(`[data-code="${code}"]`);
+    const oldIndex = [...from.children].indexOf(item);
+    to.insertBefore(item, to.children[index] ?? null);
+    options.onEnd({ item, from, to, oldIndex, newIndex: index });
+    await settle();
+  };
+
+  afterEach(async () => {
+    const { usePlanningFilter } = await import('@/composables/usePlanningFilter.js');
+    usePlanningFilter().text.value = '';
+  });
+
+  it('places a drop among the shown rows in the whole group', async () => {
+    await filtered();
+    const from = listOf('SPRINT-0002', ['DEV-0002', 'DEV-0003']);
+    await end(from, from, 'DEV-0003', 0);
+    expect(moves.reorder).toHaveBeenCalledWith('DEV-0003', 1);
+  });
+
+  it('makes no write for a drop back in place', async () => {
+    await filtered();
+    const from = listOf('SPRINT-0002', ['DEV-0002', 'DEV-0003']);
+    await end(from, from, 'DEV-0003', 1);
+    expect(moves.reorder).not.toHaveBeenCalled();
+    expect(moves.moveToGroup).not.toHaveBeenCalled();
+  });
+
+  it('sends no position into a group that shows no other row', async () => {
+    await filtered();
+    const from = listOf('SPRINT-0002', ['DEV-0002', 'DEV-0003']);
+    const to = listOf('backlog', []);
+    await end(from, to, 'DEV-0002', 0);
+    expect(moves.moveToGroup.mock.calls[0][2]).toBe(null);
+  });
+});

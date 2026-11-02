@@ -2,6 +2,7 @@
 import IconX from '@/components/icons/IconX.vue';
 import Button from '@/components/controls/Button.vue';
 import SearchInput from '@/components/controls/SearchInput.vue';
+import PageHeader from '@/components/shells/PageHeader.vue';
 import FilterPopover from './FilterPopover.vue';
 import SortControl from './SortControl.vue';
 import { useBoardFilters } from '@/composables/useBoardFilters.js';
@@ -12,8 +13,7 @@ const { menus, anyMenuFilter, count, clear } = useBoardFilters();
 </script>
 
 <template>
-  <header class="dk-head">
-    <h1>Board</h1>
+  <PageHeader title="Board">
     <span class="dk-head-count" aria-live="polite">{{ count }}</span>
     <div class="dk-tools" role="toolbar" aria-label="Filter and sort">
       <SearchInput v-model="text" clearable />
@@ -32,29 +32,10 @@ const { menus, anyMenuFilter, count, clear } = useBoardFilters();
         <SortControl />
       </div>
     </div>
-  </header>
+  </PageHeader>
 </template>
 
 <style scoped>
-/* Board header: one row on a wide main area */
-.dk-head {
-  flex-shrink: 0;
-  display: flex;
-  align-items: center;
-  gap: 8px 12px;
-  min-height: 55px;
-  padding: 8px 22px;
-  min-width: 0;
-  background: var(--surface);
-  border-bottom: 1px solid var(--border);
-}
-.dk-head h1 {
-  margin: 0;
-  font-size: 22px;
-  line-height: 1.1;
-  white-space: nowrap;
-  color: var(--text);
-}
 .dk-head-count {
   font-size: var(--fs-sm);
   color: var(--text-dim);
@@ -99,9 +80,13 @@ const { menus, anyMenuFilter, count, clear } = useBoardFilters();
 
 /* When the main area is narrow: title and filter field, then the menus */
 @container dk-main (max-width: 940px) {
-  .dk-head {
+  @media (min-width: 761px) {
+    .dk-page-header {
+      padding: 10px 18px;
+    }
+  }
+  .dk-page-header :deep(.dk-page-header-row) {
     flex-wrap: wrap;
-    padding: 10px 18px;
   }
   .dk-tools {
     display: contents;
@@ -113,12 +98,6 @@ const { menus, anyMenuFilter, count, clear } = useBoardFilters();
 }
 
 @media (max-width: 760px) {
-  .dk-head {
-    padding: 10px 14px;
-  }
-  .dk-head h1 {
-    font-size: var(--fs-title-sm);
-  }
   .dk-filters :deep(.btn),
   .dk-clear {
     min-height: 36px;
