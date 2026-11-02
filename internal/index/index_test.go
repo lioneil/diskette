@@ -398,6 +398,20 @@ func TestListFiltersBySprint(t *testing.T) {
 	}
 }
 
+func TestListFiltersByNoSprint(t *testing.T) {
+	cfg, ix := setup(t)
+	write(t, cfg, "backlog", "ABC-0001", "title: A\nsprint: SPRINT-0001\n", "")
+	write(t, cfg, "backlog", "ABC-0002", "title: B\n", "")
+	write(t, cfg, "todo", "ABC-0003", "title: C\n", "")
+	if _, err := ix.Refresh(); err != nil {
+		t.Fatal(err)
+	}
+	got, err := ix.List(Query{Sprints: []string{""}})
+	if err != nil || len(got) != 2 || got[0].Code != "ABC-0002" || got[1].Code != "ABC-0003" {
+		t.Errorf("%+v %v", got, err)
+	}
+}
+
 func TestResetEmptiesTheIndexUntilTheNextRefresh(t *testing.T) {
 	cfg, ix := setup(t)
 	write(t, cfg, "backlog", "ABC-0001", "title: Cache the config\nlabels: [perf]\n", "Body.")

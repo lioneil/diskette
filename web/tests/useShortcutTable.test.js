@@ -122,7 +122,14 @@ describe('the Go to and Planning page groups', () => {
       ['G', 'then', 'B'],
     ]);
     expect(findRow('planning', key('n'))?.action).toBe('planSprint');
-    expect(visibleGroups(true)[2].rows.map((r) => r.keys)).toEqual([['N']]);
+    expect(visibleGroups(true)[2].rows.map((r) => r.keys)).toEqual([['N'], ['Alt', '↑', '↓']]);
+  });
+
+  it('lists the Alt move row with no key of its own, so no handler of the table runs it', () => {
+    const row = visibleGroups(true)[2].rows[1];
+    expect(row.label).toBe('Move the focused ticket');
+    expect(row.action).toBeUndefined();
+    expect(findRow('planning', key('ArrowUp', { altKey: true }))).toBeUndefined();
   });
 
   it('leaves the Planning page group out for a viewer without write access', () => {

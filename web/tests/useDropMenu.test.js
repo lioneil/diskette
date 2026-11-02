@@ -6,15 +6,16 @@ import { useDropMenu } from '@/composables/useDropMenu.js';
 // Runs useDropMenu inside a mounted component, since it registers an unmount hook.
 function setup(items, panel = ref(null), { role = 'menuitemradio', emit = () => {} } = {}) {
   const props = reactive({ items, role, keepOpen: false, name: '' });
+  const subPanel = ref(null);
   let result;
   const app = createApp({
     setup() {
-      result = useDropMenu(props, emit, panel);
+      result = useDropMenu(props, emit, panel, undefined, subPanel);
       return () => h('div');
     },
   });
   app.mount(document.createElement('div'));
-  return { props, menu: result, app };
+  return { props, menu: result, app, subPanel };
 }
 
 const plain = [
@@ -139,6 +140,340 @@ describe('show at a point', () => {
     expect(menu.pos.value.top).toBe(304);
     expect(menu.pos.value.left).toBe(120);
     menu.hide();
+    app.unmount();
+  });
+});
+
+describe('a submenu', () => {
+  const items = [
+    { key: 'open', label: 'Open' },
+    {
+      key: 'move',
+      label: 'Move to sprint',
+      submenu: [
+        { key: 'to:a', label: 'A', role: 'menuitemradio', checked: false },
+        { separator: true },
+        { key: 'to:b', label: 'B', role: 'menuitemradio', checked: true },
+      ],
+    },
+    { separator: true },
+    { key: 'copy', label: 'Copy link' },
+  ];
+
+  const trigger = {
+    getBoundingClientRect: () => ({ top: 100, bottom: 130, left: 40, right: 70 }),
+    contains: () => false,
+    focus() {},
+  };
+
+  // Stand-ins for the two rendered panels, with the buttons the template would draw. Boxes are given as numbers.
+  function mountMenu({ innerWidth = 1440, phone = false } = {}) {
+    document.body.innerHTML = '';
+    Object.defineProperty(window, 'innerWidth', { value: innerWidth, configurable: true });
+    Object.defineProperty(window, 'innerHeight', { value: 844, configurable: true });
+    vi.spyOn(window, 'matchMedia').mockReturnValue({
+      matches: phone,
+      addEventListener() {},
+      removeEventListener() {},
+    });
+    const make = (labels, box) => {
+      const el = document.createElement('div');
+      for (const label of labels) {
+        const b = document.createElement('button');
+        b.className = 'mi';
+        b.textContent = label;
+        if (label === 'B') b.setAttribute('aria-checked', 'true');
+        el.append(b);
+      }
+      Object.defineProperty(el, 'offsetWidth', { value: box.width });
+      Object.defineProperty(el, 'offsetHeight', { value: box.height });
+      el.getBoundingClientRect = () => ({ left: box.left, right: box.left + box.width, top: box.top });
+      document.body.append(el);
+      return el;
+    };
+    const main = make(['Open', 'Move to sprint', 'Copy link'], { left: 100, width: 220, height: 160, top: 134 });
+    const sub = make(['A', 'B'], { left: 0, width: 200, height: 80, top: 0 });
+    main.children[1].getBoundingClientRect = () => ({ top: 170 });
+    const picked = vi.fn();
+    const mounted = setup(items, ref(main), { role: 'menuitem', emit: picked });
+    return { ...mounted, main, sub, picked, rows: [...main.children], subRows: [...sub.children] };
+  }
+
+  // The menu with its submenu panel attached, as the component renders it.
+  async function openMenu(options) {
+    const ctx = mountMenu(options);
+    ctx.subPanel.value = ctx.sub;
+    await ctx.menu.show(trigger);
+    return ctx;
+  }
+
+  afterEach(() => {
+    vi.restoreAllMocks();
+    document.body.innerHTML = '';
+  });
+
+  it('opens with Right and Enter, and with a press, but not with Down', async () => {
+    const { menu, rows, app } = await openMenu();
+    rows[1].focus();
+    menu.keydown({ key: 'ArrowDown', preventDefault() {} });
+    expect(menu.sub.value).toBe(-1);
+    rows[1].focus();
+    menu.keydown({ key: 'ArrowRight', preventDefault() {} });
+    expect(menu.sub.value).toBe(1);
+    menu.closeSub(false);
+    rows[1].focus();
+    menu.keydown({ key: 'Enter', preventDefault() {} });
+    expect(menu.sub.value).toBe(1);
+    menu.closeSub(false);
+    menu.pick(1);
+    expect(menu.sub.value).toBe(1);
+    menu.hide();
+    app.unmount();
+  });
+
+  it('focuses the ticked row of the submenu when it opens', async () => {
+    const { menu, subRows, app } = await openMenu();
+    await menu.openSub(1);
+    expect(document.activeElement).toBe(subRows[1]);
+    menu.hide();
+    app.unmount();
+  });
+
+  it('moves inside the submenu with the arrows and leaves the menu alone', async () => {
+    const { menu, rows, subRows, app } = await openMenu();
+    await menu.openSub(1);
+    menu.keydown({ key: 'Home', preventDefault() {} });
+    expect(document.activeElement).toBe(subRows[0]);
+    menu.keydown({ key: 'ArrowUp', preventDefault() {} });
+    expect(document.activeElement).toBe(subRows[1]);
+    menu.keydown({ key: 'ArrowDown', preventDefault() {} });
+    expect(document.activeElement).toBe(subRows[0]);
+    expect(document.activeElement).not.toBe(rows[0]);
+    menu.hide();
+    app.unmount();
+  });
+
+  it('skips a separator with the arrows', async () => {
+    const { menu, rows, app } = await openMenu();
+    rows[1].focus();
+    menu.keydown({ key: 'ArrowDown', preventDefault() {} });
+    expect(document.activeElement).toBe(rows[2]);
+    menu.hide();
+    app.unmount();
+  });
+
+  it('closes the submenu with Left and with Escape, then the menu with a second Escape', async () => {
+    const { menu, rows, app } = await openMenu();
+    await menu.openSub(1);
+    menu.keydown({ key: 'ArrowLeft', preventDefault() {} });
+    await nextTick();
+    expect(menu.sub.value).toBe(-1);
+    expect(menu.open.value).toBe(true);
+    expect(document.activeElement).toBe(rows[1]);
+    await menu.openSub(1);
+    window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
+    await nextTick();
+    expect(menu.sub.value).toBe(-1);
+    expect(menu.open.value).toBe(true);
+    expect(document.activeElement).toBe(rows[1]);
+    window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
+    expect(menu.open.value).toBe(false);
+    app.unmount();
+  });
+
+  it('emits the key of a picked child and closes both panels', async () => {
+    const { menu, picked, app } = await openMenu();
+    await menu.openSub(1);
+    menu.pickSub(0);
+    expect(picked).toHaveBeenCalledWith('to:a');
+    expect(menu.open.value).toBe(false);
+    expect(menu.sub.value).toBe(-1);
+    app.unmount();
+  });
+
+  it('places the panel to the right of the menu when there is room, level with its parent item', async () => {
+    const { menu, app } = await openMenu();
+    await menu.openSub(1);
+    expect(menu.subPos.value).toEqual({ top: 164, left: 324, side: 'right' });
+    menu.hide();
+    app.unmount();
+  });
+
+  it('places it to the left when the right side has no room', async () => {
+    const { menu, app } = await openMenu({ innerWidth: 500 });
+    await menu.openSub(1);
+    expect(menu.subPos.value).toEqual({ top: 164, left: 8, side: 'left' });
+    menu.hide();
+    app.unmount();
+  });
+
+  it('keeps a click inside the submenu from counting as outside', async () => {
+    const { menu, subRows, app } = await openMenu();
+    await menu.openSub(1);
+    subRows[0].dispatchEvent(new MouseEvent('mousedown', { bubbles: true }));
+    expect(menu.open.value).toBe(true);
+    document.body.dispatchEvent(new MouseEvent('mousedown', { bubbles: true }));
+    expect(menu.open.value).toBe(false);
+    app.unmount();
+  });
+
+  it('replaces the sheet with the submenu under a back row on a phone, and the back row restores it', async () => {
+    const { menu, rows, app } = await openMenu({ phone: true });
+    expect(menu.view.value).toHaveLength(4);
+    await menu.openSub(1);
+    expect(menu.view.value.map((it) => it.key ?? 'sep')).toEqual(['back', 'sep', 'to:a', 'sep', 'to:b']);
+    expect(menu.view.value[0]).toMatchObject({ label: 'Move to sprint', role: 'menuitem' });
+    menu.pick(0);
+    await nextTick();
+    expect(menu.view.value).toHaveLength(4);
+    expect(menu.sub.value).toBe(-1);
+    expect(document.activeElement).toBe(rows[1]);
+    menu.hide();
+    app.unmount();
+  });
+
+  it('focuses the ticked child on the phone sheet, which lists the back row first', async () => {
+    const { menu, rows, app } = await openMenu({ phone: true });
+    // The sheet after the swap: the back row, then the children, the first of them ticked.
+    rows.forEach((row, i) => {
+      row.textContent = ['Back', 'A', 'B'][i];
+      row.removeAttribute('aria-checked');
+    });
+    rows[1].setAttribute('aria-checked', 'true');
+    await menu.openSub(1);
+    await nextTick();
+    expect(document.activeElement).toBe(rows[1]);
+    menu.hide();
+    app.unmount();
+  });
+
+  it('picks a child from the phone sheet and closes the menu', async () => {
+    const { menu, picked, app } = await openMenu({ phone: true });
+    await menu.openSub(1);
+    menu.pick(2);
+    expect(picked).toHaveBeenCalledWith('to:a');
+    expect(menu.open.value).toBe(false);
+    app.unmount();
+  });
+
+  describe('on hover', () => {
+    afterEach(() => vi.useRealTimers());
+
+    it('opens a submenu after a short delay without moving focus into it', async () => {
+      vi.useFakeTimers();
+      const { menu, rows, app } = await openMenu();
+      menu.hoverItem(1);
+      vi.advanceTimersByTime(99);
+      expect(menu.sub.value).toBe(-1);
+      vi.advanceTimersByTime(2);
+      await nextTick();
+      expect(menu.sub.value).toBe(1);
+      expect(document.activeElement).toBe(rows[1]);
+      menu.hide();
+      app.unmount();
+    });
+
+    it('moves focus to the hovered item, and Right then moves it into the submenu', async () => {
+      vi.useFakeTimers();
+      const { menu, rows, subRows, app } = await openMenu();
+      menu.hoverItem(0);
+      expect(document.activeElement).toBe(rows[0]);
+      menu.hoverItem(1);
+      vi.advanceTimersByTime(100);
+      await nextTick();
+      menu.keydown({ key: 'ArrowRight', preventDefault() {} });
+      await nextTick();
+      expect(document.activeElement).toBe(subRows[1]);
+      menu.hide();
+      app.unmount();
+    });
+
+    it('closes an open submenu after a delay when another item is hovered', async () => {
+      vi.useFakeTimers();
+      const { menu, app } = await openMenu();
+      await menu.openSub(1);
+      menu.hoverItem(3);
+      vi.advanceTimersByTime(199);
+      expect(menu.sub.value).toBe(1);
+      vi.advanceTimersByTime(2);
+      expect(menu.sub.value).toBe(-1);
+      menu.hide();
+      app.unmount();
+    });
+
+    it('keeps the submenu when its panel is reached before the close', async () => {
+      vi.useFakeTimers();
+      const { menu, app } = await openMenu();
+      await menu.openSub(1);
+      menu.hoverItem(3);
+      vi.advanceTimersByTime(100);
+      menu.hoverSub();
+      vi.advanceTimersByTime(500);
+      expect(menu.sub.value).toBe(1);
+      menu.hide();
+      app.unmount();
+    });
+
+    it('does not open a submenu whose item the pointer left before the delay', async () => {
+      vi.useFakeTimers();
+      const { menu, app } = await openMenu();
+      menu.hoverItem(1);
+      menu.hoverItem(3);
+      vi.advanceTimersByTime(500);
+      expect(menu.sub.value).toBe(-1);
+      menu.hide();
+      app.unmount();
+    });
+
+    it('still opens on a click, and a click after the hover opened it keeps it open', async () => {
+      vi.useFakeTimers();
+      const { menu, app } = await openMenu();
+      menu.hoverItem(1);
+      vi.advanceTimersByTime(100);
+      await nextTick();
+      menu.pick(1);
+      await nextTick();
+      expect(menu.sub.value).toBe(1);
+      menu.hide();
+      app.unmount();
+    });
+
+    it('does nothing on a phone', async () => {
+      vi.useFakeTimers();
+      const { menu, app } = await openMenu({ phone: true });
+      menu.hoverItem(1);
+      vi.advanceTimersByTime(500);
+      expect(menu.sub.value).toBe(-1);
+      menu.hide();
+      app.unmount();
+    });
+
+    it('clears a pending timer when the menu closes', async () => {
+      vi.useFakeTimers();
+      const { menu, app } = await openMenu();
+      menu.hoverItem(1);
+      menu.hide();
+      vi.advanceTimersByTime(500);
+      expect(menu.sub.value).toBe(-1);
+      expect(vi.getTimerCount()).toBe(0);
+      app.unmount();
+    });
+
+    it('clears a pending timer on unmount', async () => {
+      vi.useFakeTimers();
+      const { menu, app } = await openMenu();
+      menu.hoverItem(1);
+      app.unmount();
+      expect(vi.getTimerCount()).toBe(0);
+      menu.hide();
+    });
+  });
+
+  it('keeps an item without a submenu working as before', async () => {
+    const { menu, picked, app } = await openMenu();
+    menu.pick(0);
+    expect(picked).toHaveBeenCalledWith('open');
+    expect(menu.open.value).toBe(false);
     app.unmount();
   });
 });

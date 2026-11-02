@@ -1,0 +1,97 @@
+---
+title: Order the rows of each sprint and the Backlog freely on the Planning page
+type: feature
+priority: Medium
+reporter: lioneil
+labels: [web]
+points: 3
+sprint: SPRINT-0002
+created: 2026-11-02T18:46:00+08:00
+updated: 2026-11-02T18:49:01+08:00
+---
+
+Each sprint and the Backlog on the Planning page keep their own order of rows, which a writer sets by dragging a row anywhere in a group, whatever its column. Requested by the user on 2026-11-02 while reviewing DEV-0053: in SPRINT-0003, dragging the In Progress PLN-0003 from the bottom to just below the Todo PLN-0007 left the drop line at the bottom, and the expected result was that the row drags there and can be dropped.
+
+### Need / Pain / Gain
+
+DEV-0053 lists a group's rows by column in workflow order, then by lane order, and the only order stored on a ticket is its lane order (`order:`, renumbered 1 to n by `planOrder` in `internal/domain/move.go`). A dragged row can therefore only be placed among rows of its own column: a lone In Progress row in a sprint of Todo rows cannot move at all, and no Todo row can go below it. The drop line refuses those places and stays where it was, which reads as a stuck drag. Planning is about priority within a sprint, and that order crosses columns.
+
+### Business Value
+
+The Planning page shows each sprint in the order the team means to work it, set by dragging, and the Backlog becomes a ranked list to pull the next sprint from.
+
+### User Story
+
+As a writer planning a sprint, I want to drag any row to any place in its sprint or the Backlog so the list reads in the order we will work it.
+
+### Acceptance Criteria
+
+1. [ ] **Given** write access, **when** the user drags a row within its group, **then** the drop line follows the pointer to every place in the group, whatever the columns of the rows around it, and the drop keeps the row at that place after the save and a reload.
+2. [ ] Dragging a row into another group places it where the line shows, and moving it with the ⋯ menu's Move to sprint puts it at the end of that group.
+3. [ ] A group lists its rows by their stored planning order. Tickets without one follow the ordered ones, by column in workflow order, then by lane order, so existing repositories and newly created tickets show as they do in DEV-0053.
+4. [ ] Alt+Up and Alt+Down move a row one place up or down in the group, and Move to the top or bottom of its group puts it first or last, across columns.
+5. [ ] The planning order changes neither the ticket's column nor its lane order: the board's lanes look the same before and after.
+6. [ ] A drop writes only the tickets whose planning order changed, each with the hash the page read; a conflict puts the rows back and shows the reason, as DEV-0053's moves do.
+7. [ ] The CLI, MCP and `/api/v1` can place a ticket at a 0-based position in its sprint or the Backlog, with the same renumbering.
+
+### Feature checklist
+
+#### Settings entry
+
+N/A: no option.
+
+#### Keyboard shortcut
+
+None new. Alt+Up and Alt+Down keep their keys and rows in the Keyboard shortcuts modal; their description changes from "within its column" to "within its group".
+
+#### Context menu entry
+
+Unchanged: the row menu's Move to the top of its group and Move to the bottom of its group now cross columns.
+
+#### Keyboard navigation
+
+Unchanged keys. After a move focus stays on the moved row, as in DEV-0053.
+
+#### Accessibility
+
+The announcement after a move names the new place: "DEV-0035 moved to position 2 of 5 in SPRINT-0003". Focus rings and contrast are unchanged.
+
+#### Components and styling
+
+No new component. The drop line, the faded row left in its place and the lifted row stay as DEV-0053 built them. No mockup: the look is unchanged.
+
+#### Responsive layout
+
+Unchanged at 1440 px and 390 px.
+
+#### Read-only board
+
+A viewer sees the rows in the stored planning order and cannot drag; the server refuses the write with 403 as today.
+
+#### Empty, loading and error states
+
+Unchanged copy. The reorder toast reads "Moved DEV-0035 to position 2 in SPRINT-0003".
+
+#### Live updates
+
+A planning order changed from the CLI, an agent or another browser reorders the rows without a reload. A drop that meets a newer hash is refused and the rows go back.
+
+#### CLI, MCP and API parity
+
+`diskette edit CODE --rank N` places the ticket at the 0-based position N in its sprint, or in the Backlog when it has no sprint, and renumbers that group 1 to n; `diskette edit CODE --sprint SPRINT-0003 --rank N` moves and places it in one write. The MCP ticket edit tool and the `/api/v1` ticket edit route take the same `rank` field. `diskette list sprint=SPRINT-0003` lists the tickets in planning order.
+
+#### Documentation
+
+The `diskette edit --help` text for `--rank`, the MCP tool description, and the Planning page section of the wiki if one exists by then.
+
+### Out of Scope
+
+- A ranked order across all tickets of the repository: each sprint and the Backlog has its own.
+- Showing the planning order on the kanban board.
+- Changing a ticket's column by dragging on the Planning page.
+
+### Additional Information
+
+- Proposed storage: a `rank:` front matter field on each ticket, its 1-based place in its sprint or the Backlog, renumbered 1 to n by the move the way `order:` is for lanes. Moving a ticket to another group gives it the place it was dropped at and renumbers both groups; a ticket that leaves a group keeps no stale rank. To be settled at the design review, along with the field name.
+- Where: `internal/domain/move.go` (`planOrder`, the pattern to follow), `internal/cli` (`edit`), `internal/mcpserver/tools.go`, the API ticket routes, `web/src/composables/usePlanningGroups.js` (the group order), `usePlanningSortable.js` (the column rule in `placeFor`, which goes), `useBacklogMoves.js` (`reorder`, `toEdge`, `stepAcross`).
+- Related: DEV-0053 (moves between sprints and the Backlog, which this builds on), DEV-0082 (changing fields from a row).

@@ -12,20 +12,18 @@ const NO_DAYS = Object.freeze({ text: '', short: '', late: false, pace: null });
  *   sprint.
  * @returns {{
  *   rows: import('vue').ComputedRef<object[]>,
- *   summary: import('vue').ComputedRef<string>,
  *   dates: import('vue').ComputedRef<string>,
  *   days: import('vue').ComputedRef<{ text: string, short: string, late: boolean, pace: number | null }>,
  *   stateText: import('vue').ComputedRef<string>,
- * }} The sprint's tickets in code order, their tally, its dates as "Nov 2 to Nov 15" or "No dates", the days left and
+ * }} The sprint's tickets in code order, its dates as "Nov 2 to Nov 15" or "No dates", the days left and
  *   pace for the active sprint (none for any other), and its state as text.
  */
 export function useSprintGroup(sprint) {
-  const { rowsFor, tally } = usePlanningGroups();
+  const { rowsFor } = usePlanningGroups();
   const { range } = useSprintDetails(sprint);
   const { sprintDays, todayISO } = useSprintDays();
 
   const rows = computed(() => rowsFor(toValue(sprint)));
-  const summary = computed(() => tally(rows.value));
   const dates = computed(() => range.value || 'No dates');
   const days = computed(() => {
     const current = toValue(sprint);
@@ -34,5 +32,5 @@ export function useSprintGroup(sprint) {
   // A sprint whose state is neither active nor closed is planned, as the server reads it.
   const stateText = computed(() => STATES[toValue(sprint).state] ?? STATES.planned);
 
-  return { rows, summary, dates, days, stateText };
+  return { rows, dates, days, stateText };
 }

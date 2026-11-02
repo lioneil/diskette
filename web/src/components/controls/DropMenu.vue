@@ -1,6 +1,7 @@
 <script setup>
 import { useTemplateRef } from 'vue';
 import IconCheck from '@/components/icons/IconCheck.vue';
+import IconChevronRight from '@/components/icons/IconChevronRight.vue';
 import Avatar from './Avatar.vue';
 import PriorityMark from '@/components/ticket/PriorityMark.vue';
 import TypeGlyph from '@/components/ticket/TypeGlyph.vue';
@@ -14,10 +15,12 @@ import { useDropMenu } from '@/composables/useDropMenu.js';
 // component, and the lead slot draws any other from the item's glyph key. A menu whose rows have no glyph has no leading
 // slot. The chosen item of a checkbox or radio menu shows a tick in a column at the right end of the row, after the
 // label. danger paints the row in the error color. role overrides the menu's role for one row. show(el, opener) opens
-// the menu without its trigger and hide closes it. Disabled rows are shown dimmed with their hint as a tooltip and are
+// the menu without its trigger, hide closes it and open says whether it is open. Disabled rows are shown dimmed with their hint as a tooltip and are
 // not picked. A radio menu steps its choice from the closed trigger, which binds
 // keys to its keydown: step is emitted with the new key, and name is what a screen reader hears before the new label.
-// At phone width the menu rises as a bottom sheet over a scrim.
+// An item with submenu (items of the same shape, usually radio rows) shows a chevron and opens a second panel beside the
+// menu, named by submenuLabel. An item may also carry a badge, text after its label, and { separator: true } draws a
+// line the arrows skip. At desktop width a submenu also opens when the pointer rests on its item. At phone width the menu rises as a bottom sheet over a scrim, and a submenu replaces its rows.
 const props = defineProps({
   items: { type: Array, required: true },
   role: { type: String, default: 'menuitemcheckbox' },
@@ -28,13 +31,32 @@ const props = defineProps({
 const emit = defineEmits(['pick', 'step']);
 
 const panel = useTemplateRef('panel');
-const { open, pos, show, hide, toggle, pick, keydown, triggerKeydown, hasGlyph, isPhone } = useDropMenu(
+const subPanel = useTemplateRef('subPanel');
+const {
+  open,
+  pos,
+  show,
+  hide,
+  toggle,
+  pick,
+  pickSub,
+  keydown,
+  triggerKeydown,
+  hasGlyph,
+  isPhone,
+  view,
+  sub,
+  subPos,
+  hoverItem,
+  hoverSub,
+} = useDropMenu(
   props,
   (key) => emit('pick', key),
   panel,
   (key) => emit('step', key),
+  subPanel,
 );
-defineExpose({ show, hide });
+defineExpose({ show, hide, open });
 </script>
 
 <template>
@@ -53,35 +75,83 @@ defineExpose({ show, hide });
         @keydown="keydown"
       >
         <div v-if="isPhone" class="grabber" aria-hidden="true"></div>
-        <button
-          v-for="(it, i) in items"
-          :key="it.key"
-          :class="[
-            'mi',
-            { 'dk-avatar-row': it.handle || it.nobody, 'dk-danger': it.danger, 'dk-disabled': it.disabled },
-          ]"
-          type="button"
-          :role="it.role || role"
-          :aria-checked="(it.role || role) === 'menuitem' ? undefined : it.checked"
-          :aria-disabled="it.disabled ? 'true' : undefined"
-          :title="it.hint || undefined"
-          tabindex="-1"
-          @click="pick(i)"
-        >
-          <span v-if="role === 'menuitem' || hasGlyph" class="check">
-            <Avatar v-if="it.handle" :handle="it.handle" />
-            <Avatar v-else-if="it.nobody" nobody title="Unassigned" />
-            <TypeGlyph v-else-if="it.type" :type="it.type" />
-            <PriorityMark v-else-if="it.prio" :level="it.prio" />
-            <span v-else-if="it.dot" class="status-dot" :style="{ '--dot': it.dot }" aria-hidden="true"></span>
-            <component :is="it.icon" v-else-if="it.icon" />
-            <slot v-else name="lead" :item="it" />
-          </span>
-          <span class="lbl">{{ it.label }}</span>
-          <span v-if="(it.role || role) !== 'menuitem'" class="tick" aria-hidden="true">
-            <IconCheck v-if="it.checked" />
-          </span>
-        </button>
+        <template v-for="(it, i) in view" :key="it.separator ? `separator-${i}` : it.key">
+          <div v-if="it.separator" class="sep" role="separator"></div>
+          <button
+            v-else
+            :class="[
+              'mi',
+              {
+                'dk-avatar-row': it.handle || it.nobody,
+                'dk-danger': it.danger,
+                'dk-disabled': it.disabled,
+                back: it.back,
+              },
+            ]"
+            type="button"
+            :role="it.role || role"
+            :aria-checked="(it.role || role) === 'menuitem' ? undefined : it.checked"
+            :aria-disabled="it.disabled ? 'true' : undefined"
+            :aria-haspopup="it.submenu ? 'menu' : undefined"
+            :aria-expanded="it.submenu ? sub === i : undefined"
+            :title="it.hint || undefined"
+            tabindex="-1"
+            @click="pick(i)"
+            @mouseenter="hoverItem(i)"
+          >
+            <span v-if="role === 'menuitem' || hasGlyph" class="check">
+              <Avatar v-if="it.handle" :handle="it.handle" />
+              <Avatar v-else-if="it.nobody" nobody title="Unassigned" />
+              <TypeGlyph v-else-if="it.type" :type="it.type" />
+              <PriorityMark v-else-if="it.prio" :level="it.prio" />
+              <span v-else-if="it.dot" class="status-dot" :style="{ '--dot': it.dot }" aria-hidden="true"></span>
+              <component :is="it.icon" v-else-if="it.icon" />
+              <slot v-else name="lead" :item="it" />
+            </span>
+            <span class="lbl"
+              >{{ it.label }}<span v-if="it.badge" class="badge soft">{{ it.badge }}</span></span
+            >
+            <IconChevronRight v-if="it.submenu" class="dk-chevron" />
+            <span v-else-if="(it.role || role) !== 'menuitem'" class="tick" aria-hidden="true">
+              <IconCheck v-if="it.checked" />
+            </span>
+          </button>
+        </template>
+      </div>
+    </FadeTransition>
+    <FadeTransition>
+      <div
+        v-if="open && !isPhone && items[sub]?.submenu"
+        ref="subPanel"
+        class="menu-panel dk-menu dk-submenu"
+        role="menu"
+        :aria-label="items[sub].submenuLabel"
+        :data-side="subPos.side"
+        :style="{ top: subPos.top + 'px', left: subPos.left + 'px' }"
+        @keydown="keydown"
+        @mouseenter="hoverSub"
+      >
+        <template v-for="(child, j) in items[sub].submenu" :key="child.separator ? `separator-${j}` : child.key">
+          <div v-if="child.separator" class="sep" role="separator"></div>
+          <button
+            v-else
+            :class="['mi', { 'dk-disabled': child.disabled }]"
+            type="button"
+            :role="child.role || 'menuitem'"
+            :aria-checked="(child.role || 'menuitem') === 'menuitem' ? undefined : child.checked"
+            :aria-disabled="child.disabled ? 'true' : undefined"
+            :title="child.hint || undefined"
+            tabindex="-1"
+            @click="pickSub(j)"
+          >
+            <span class="lbl"
+              >{{ child.label }}<span v-if="child.badge" class="badge soft">{{ child.badge }}</span></span
+            >
+            <span v-if="child.role && child.role !== 'menuitem'" class="tick" aria-hidden="true">
+              <IconCheck v-if="child.checked" />
+            </span>
+          </button>
+        </template>
       </div>
     </FadeTransition>
   </Teleport>
@@ -164,6 +234,23 @@ defineExpose({ show, hide });
 }
 .dk-menu.bottom-sheet.dk-leaving {
   animation: dk-sheet-out var(--dur) var(--ease) forwards;
+}
+/* A parent item ends in a chevron, and a badge keeps the sans face after its label */
+.dk-menu .mi .dk-chevron {
+  flex-shrink: 0;
+  color: var(--text-dim);
+  width: 16px;
+  height: 16px;
+}
+.dk-menu .mi .lbl .badge {
+  margin-left: 6px;
+  font-family: var(--font-sans);
+}
+.dk-menu .mi.back .lbl {
+  font-weight: 600;
+}
+.dk-menu.dk-submenu {
+  min-width: 200px;
 }
 .dk-menu .mi.dk-disabled {
   opacity: 0.5;

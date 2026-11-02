@@ -1265,6 +1265,50 @@ func TestTicketsResolvesTheSprintAndLeavesOutBodies(t *testing.T) {
 	}
 }
 
+func TestTicketsListsTheTicketsInNoSprint(t *testing.T) {
+	s := setup(t)
+	one, err := s.NewSprint(SprintInput{Name: "One"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	two, err := s.NewSprint(SprintInput{Name: "Two"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, in := range []NewTicket{{Title: "A", Sprint: one.Code}, {Title: "B", Sprint: two.Code}, {Title: "C", Column: "todo"}, {Title: "D"}, {Title: "E", Column: "archived"}} {
+		if _, err := s.Create(in); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if _, err := s.StartSprint(one.Code); err != nil {
+		t.Fatal(err)
+	}
+	codes := func(q index.Query) []string {
+		t.Helper()
+		tickets, err := s.Tickets(q)
+		if err != nil {
+			t.Fatal(err)
+		}
+		var out []string
+		for _, ticket := range tickets {
+			out = append(out, ticket.Code)
+		}
+		return out
+	}
+	if got := codes(index.Query{Sprints: []string{""}}); !slices.Equal(got, []string{"ABC-0004", "ABC-0003"}) {
+		t.Errorf("no sprint: %v", got)
+	}
+	if got := codes(index.Query{Sprints: []string{"", two.Code}}); !slices.Equal(got, []string{"ABC-0002", "ABC-0004", "ABC-0003"}) {
+		t.Errorf("no sprint or %s: %v", two.Code, got)
+	}
+	if got := codes(index.Query{Sprints: []string{"current"}}); !slices.Equal(got, []string{"ABC-0001"}) {
+		t.Errorf("current: %v", got)
+	}
+	if got := codes(index.Query{Sprints: []string{""}, All: true}); !slices.Equal(got, []string{"ABC-0004", "ABC-0003", "ABC-0005"}) {
+		t.Errorf("all: %v", got)
+	}
+}
+
 func TestAsActsAsAHandleOnTheTeam(t *testing.T) {
 	s := setup(t)
 	s.cfg.Team = append(s.cfg.Team, config.Member{Handle: "claude", Name: "Claude", Kind: "agent"})

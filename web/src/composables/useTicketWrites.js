@@ -149,14 +149,15 @@ export function useTicketWrites(open = null) {
   }
 
   // Saves an edit of the title or the body that started from hash. A 409 is handed back for the user to choose what
-  // happens next, so it is neither retried nor shown as a toast. Returns { saved }, { conflict } or { error }.
-  async function saveEdit(code, fields, hash, said) {
+  // happens next, so it is neither retried nor shown as a toast. A toast action, { label, run }, goes on the success
+  // toast. Returns { saved }, { conflict } or { error }.
+  async function saveEdit(code, fields, hash, said, action) {
     const card = patchCard(code, withoutBody(fields));
     const shown = patchOpen(code, fields);
     try {
       const saved = await run(code, () => editTicket(code, fields, hash));
       settle(saved);
-      toast(said);
+      toast(said, 'success', { action });
       return { saved };
     } catch (e) {
       if (card) patchCard(code, card);
@@ -168,8 +169,9 @@ export function useTicketWrites(open = null) {
   }
 
   // Moves the card code to position in column's lane, or with a null position to the bottom of it. The card moves
-  // at once and goes back when the server refuses.
-  async function move(code, column, position, keepalive = false) {
+  // at once and goes back when the server refuses. said is the toast on success: the empty string makes none, and the
+  // default says where the card went.
+  async function move(code, column, position, keepalive = false, said = undefined) {
     const card = tickets.value.find((t) => t.code === code);
     if (!card) return null;
     const from = { column: card.column, position: tickets.value.filter((t) => t.column === card.column).indexOf(card) };
@@ -178,7 +180,8 @@ export function useTicketWrites(open = null) {
     try {
       const saved = await run(code, () => moveTicket(code, column, position, keepalive));
       settle(saved);
-      toast(column === from.column ? `Moved ${code} within ${column}` : `Moved ${code} to ${column}`);
+      if (said !== '')
+        toast(said ?? (column === from.column ? `Moved ${code} within ${column}` : `Moved ${code} to ${column}`));
       return saved;
     } catch (e) {
       tickets.value = placeCard(tickets.value, code, from.column, from.position);

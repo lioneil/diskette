@@ -8,8 +8,10 @@ import IconPlus from '@/components/icons/IconPlus.vue';
 import IllustrationServerError from '@/components/illustrations/IllustrationServerError.vue';
 import IllustrationSprints from '@/components/illustrations/IllustrationSprints.vue';
 import BacklogGroup from '@/components/planning/BacklogGroup.vue';
+import PlanningRowMenu from '@/components/planning/PlanningRowMenu.vue';
 import SprintGroup from '@/components/planning/SprintGroup.vue';
 import ItemDetail from '@/components/ticket/ItemDetail.vue';
+import { useBacklogMoves } from '@/composables/useBacklogMoves.js';
 import { useMeta } from '@/composables/useMeta.js';
 import { usePlanning } from '@/composables/usePlanning.js';
 import { usePlanningCollapse } from '@/composables/usePlanningCollapse.js';
@@ -31,11 +33,12 @@ const { open: planSprint } = useSprintDialog();
 const { active, planned, closed } = usePlanningGroups();
 const { closedOpen, toggleClosed } = usePlanningCollapse();
 const { onKeydown, onFocusin } = usePlanningNavigation();
+const { onMoveKey } = useBacklogMoves();
 const { code, close } = useTicketRoute();
 </script>
 
 <template>
-  <div class="dk-planning" @keydown="onKeydown" @focusin="onFocusin">
+  <div class="dk-planning" @keydown.capture="onMoveKey" @keydown="onKeydown" @focusin="onFocusin">
     <div class="dk-planning-page">
       <div class="page-head">
         <div class="top">
@@ -101,6 +104,8 @@ const { code, close } = useTicketRoute();
       </template>
     </div>
   </div>
+
+  <PlanningRowMenu />
 
   <Teleport to="#dk-overlays" defer>
     <div v-if="code" class="dk-planning-scrim" aria-hidden="true" @click="close"></div>

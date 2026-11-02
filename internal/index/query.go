@@ -32,6 +32,10 @@ func ParseQuery(argv []string, all bool) (Query, error) {
 		case "label":
 			q.Labels = append(q.Labels, value)
 		case "sprint":
+			// An empty value means a ticket in no sprint, which the index stores as an empty string.
+			if value == "none" {
+				value = ""
+			}
 			q.Sprints = append(q.Sprints, value)
 		default:
 			return q, fail.New(fail.Validation, "unknown query key "+key, fail.Suggest(key, QueryKeys))

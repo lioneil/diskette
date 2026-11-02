@@ -12,6 +12,7 @@ import { useContextMenu } from '@/composables/useContextMenu.js';
 import { useMeta } from '@/composables/useMeta.js';
 import { usePlanningCollapse } from '@/composables/usePlanningCollapse.js';
 import { useSprintActions } from '@/composables/useSprintActions.js';
+import { usePlanningDrag } from '@/composables/usePlanningDrag.js';
 import { useSprintGroup } from '@/composables/useSprintGroup.js';
 import { useSprintMenu } from '@/composables/useSprintMenu.js';
 
@@ -34,13 +35,16 @@ const props = defineProps({
 const id = useId();
 const { canWrite } = useMeta();
 const { isCollapsed, toggle } = usePlanningCollapse();
-const { rows, summary, dates, days, stateText } = useSprintGroup(() => props.sprint);
+const { rows, dates, days, stateText } = useSprintGroup(() => props.sprint);
 const { startReason, busy, start, complete } = useSprintActions(() => props.sprint);
 const { items, pick } = useSprintMenu(() => props.sprint);
 const menu = useTemplateRef('menu');
 const more = useTemplateRef('more');
 const { onContextmenu, onKeydown } = useContextMenu(menu, more);
 const collapsed = computed(() => isCollapsed(props.sprint));
+const { shownTally } = usePlanningDrag();
+const tally = computed(() => shownTally(props.sprint, rows.value));
+const takesDrops = computed(() => props.sprint.state !== 'closed');
 </script>
 
 <template>
@@ -67,7 +71,7 @@ const collapsed = computed(() => isCollapsed(props.sprint));
           <span class="badge">{{ sprint.code }}</span>
           <span :class="['badge', { soft: sprint.state === 'active' }]">{{ stateText }}</span>
           <span>{{ dates }}</span>
-          <span>{{ summary }}</span>
+          <span :class="{ 'dk-sprint-group-would': tally.would }">{{ tally.text }}</span>
         </div>
       </div>
       <div class="dk-sprint-group-actions">
@@ -118,13 +122,19 @@ const collapsed = computed(() => isCollapsed(props.sprint));
       :id="`${id}-rows`"
       :rows="rows"
       :list="closed ? 'closed' : 'main'"
-      :handle="canWrite && sprint.state !== 'closed'"
-      empty="No tickets in this sprint."
+      :handle="canWrite && takesDrops"
+      :group="sprint.code"
+      :draggable="takesDrops"
+      :empty="canWrite && takesDrops ? 'No tickets. Drag tickets here.' : 'No tickets.'"
     />
   </article>
 </template>
 
 <style scoped>
+.dk-sprint-group-would {
+  color: var(--accent);
+  font-weight: 600;
+}
 .dk-sprint-group-active {
   border-color: color-mix(in srgb, var(--accent) 50%, var(--border));
 }

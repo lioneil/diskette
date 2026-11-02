@@ -20,6 +20,23 @@ func TestParseQuery(t *testing.T) {
 	}
 }
 
+func TestParseQueryReadsSprintNoneAsTheEmptySprint(t *testing.T) {
+	for _, c := range []struct {
+		argv []string
+		want []string
+	}{
+		{[]string{"sprint=none"}, []string{""}},
+		{[]string{"sprint=none", "sprint=SPRINT-0002"}, []string{"", "SPRINT-0002"}},
+		{[]string{"sprint=SPRINT-0002"}, []string{"SPRINT-0002"}},
+		{[]string{"sprint=current"}, []string{"current"}},
+	} {
+		q, err := ParseQuery(c.argv, false)
+		if err != nil || !slices.Equal(q.Sprints, c.want) {
+			t.Errorf("%v: got %q, %v", c.argv, q.Sprints, err)
+		}
+	}
+}
+
 func TestParseQueryReadsAnOldPriorityNameAsTheNewOne(t *testing.T) {
 	q, err := ParseQuery([]string{"priority=Highest", "priority=Low", "priority=Lowest"}, false)
 	if err != nil {

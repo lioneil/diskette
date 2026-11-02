@@ -77,6 +77,15 @@ func TestTheAPIReturnsWhatTheCLIPrints(t *testing.T) {
 			t.Errorf("%s: %d\napi %s\ncli %s%s", c.target, w.Code, w.Body, out.String(), errOut.String())
 		}
 	}
+	if _, err := svc.AddToSprint("SPRINT-0001", []string{"ABC-0001"}); err != nil {
+		t.Fatal(err)
+	}
+	w := get(h, "/api/v1/tickets?q="+url.QueryEscape("sprint=none"))
+	var out, errOut bytes.Buffer
+	cli.Execute([]string{"list", "sprint=none", "--json"}, strings.NewReader(""), &out, &errOut)
+	if listed, _ := decode(t, w.Body.Bytes()).([]any); w.Code != 200 || len(listed) != 1 || listed[0].(map[string]any)["code"] != "ABC-0002" || !reflect.DeepEqual(decode(t, w.Body.Bytes()), decode(t, out.Bytes())) {
+		t.Errorf("sprint=none: %d %s\ncli %s%s", w.Code, w.Body, out.String(), errOut.String())
+	}
 	if w := get(h, "/api/v1/tickets/ABC-0001"); !strings.Contains(w.Body.String(), `"body":"Looks <right> & done.\n"`) {
 		t.Errorf("escaped: %s", w.Body)
 	}

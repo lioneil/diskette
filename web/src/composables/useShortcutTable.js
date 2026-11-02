@@ -36,7 +36,10 @@ const GROUPS = [
   {
     scope: 'planning',
     title: 'On the Planning page',
-    rows: [{ keys: ['N'], label: 'Plan a sprint', key: 'n', action: 'planSprint', write: true }],
+    rows: [
+      { keys: ['N'], label: 'Plan a sprint', key: 'n', action: 'planSprint', write: true },
+      { keys: ['Alt', '↑', '↓'], label: 'Move the focused ticket', write: true },
+    ],
   },
   {
     scope: 'drawer',
