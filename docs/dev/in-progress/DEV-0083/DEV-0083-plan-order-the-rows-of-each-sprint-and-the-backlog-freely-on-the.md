@@ -285,7 +285,7 @@ The rules are the Go function's, repeated here. `cur` is the index of `code` in 
 4. Every card patched this way (the ticket and the neighbors) keeps what `patchCard` returned, and a refusal or a conflict (`catch` at 162-168) puts each one back, as the ticket's own fields are put back today.
 5. On success `settle(saved)` replaces the ticket's own fields; the neighbors keep their previewed ranks, which equal the numbers the server wrote.
 
-- [ ] **Step 1: Write the failing tests** in `useTicketWrites.test.js` (seed the board and meta columns as `useBacklogMoves.test.js` does at lines 7-45; mock `@/api/tickets.js`):
+- [x] **Step 1: Write the failing tests** in `useTicketWrites.test.js` (seed the board and meta columns as `useBacklogMoves.test.js` does at lines 7-45; mock `@/api/tickets.js`):
   - `sends the position in the body and keeps it off the card`: `saveEdit('DEV-0004', { position: 1 }, 'h')` calls `editTicket('DEV-0004', { position: 1 }, 'h')` and the card has no `position` key.
   - `shows the ranks the server will write at once`: a sprint of three ranked cards, `saveEdit(third, { position: 1 }, h)` pending (do not resolve the mock yet): the third card's `rank` is 1536 and no other card changed.
   - `ranks the unranked rows above a drop into an unranked group`: assert the previewed ranks 1024, 2048 and 3072 on the right cards.
@@ -294,10 +294,10 @@ The rules are the Go function's, repeated here. `cur` is the index of `code` in 
   - `clears the rank on a sprint change with no position`: `saveEdit(code, { sprint: 'SPRINT-0003' }, h)` previews `rank` as `undefined`.
   - `previews the ticket and the new sprint's ranks for a sprint change with a position`.
   - `clears the rank of a done ticket sent to the Backlog with a position`.
-- [ ] **Step 2: Run them, watch them fail**: `npx vitest run tests/useTicketWrites.test.js` → FAIL.
-- [ ] **Step 3: Minimal implementation** per this task's rules. The editTicket comment in `api/tickets.js:18` adds `position` to the fields it may hold.
-- [ ] **Step 4: Run them, watch them pass**: `npx vitest run tests/useTicketWrites.test.js` → PASS. Then run `npx vitest run tests/usePlanningGroups.test.js`: it passes. Tests in `useBacklogMoves.test.js` and `usePlanningSortable.test.js` that fail here are the ones Task 2.4 and Task 2.5 rewrite.
-- [ ] **Step 5: Commit**: prettier on the changed files, then `git add -A && git commit -m "feat(web): show the ranks of an edit with a position before it is saved"`.
+- [x] **Step 2: Run them, watch them fail**: `npx vitest run tests/useTicketWrites.test.js` → FAIL.
+- [x] **Step 3: Minimal implementation** per this task's rules. The editTicket comment in `api/tickets.js:18` adds `position` to the fields it may hold.
+- [x] **Step 4: Run them, watch them pass**: `npx vitest run tests/useTicketWrites.test.js` → PASS. Then run `npx vitest run tests/usePlanningGroups.test.js`: it passes. Tests in `useBacklogMoves.test.js` and `usePlanningSortable.test.js` that fail here are the ones Task 2.4 and Task 2.5 rewrite.
+- [x] **Step 5: Commit**: prettier on the changed files, then `git add -A && git commit -m "feat(web): show the ranks of an edit with a position before it is saved"`.
 
 ### Task 2.4: Moves by position in `useBacklogMoves` and the row menu
 

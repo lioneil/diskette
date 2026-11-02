@@ -1,6 +1,7 @@
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { editTicket, moveTicket } from '@/api/tickets.js';
 import { useBoard } from '@/composables/useBoard.js';
+import { useMeta } from '@/composables/useMeta.js';
 import { useToast } from '@/composables/useToast.js';
 import { useTicketWrites } from '@/composables/useTicketWrites.js';
 
@@ -86,5 +87,113 @@ describe('useTicketWrites', () => {
     it('leaves a toast with no action as it was', async () => {
       expect(await saved()).toMatchObject({ message: 'Moved', action: null });
     });
+  });
+});
+
+describe('an edit with a position', () => {
+  const columns = [{ name: 'todo' }, { name: 'in-progress' }, { name: 'done', resolved: true }];
+  const row = (code, extra = {}) => ({
+    code,
+    column: 'todo',
+    title: code,
+    sprint: 'SPRINT-0003',
+    hash: `${code}-h`,
+    ...extra,
+  });
+  const ranks = () => Object.fromEntries(useBoard().tickets.value.map((t) => [t.code, t.rank]));
+
+  let answer = {};
+
+  // Answers the edit later, so the cards show what was previewed in between.
+  function hold() {
+    answer = {};
+    editTicket.mockImplementation(
+      () =>
+        new Promise((resolve, reject) => {
+          answer.resolve = resolve;
+          answer.reject = reject;
+        }),
+    );
+    return answer;
+  }
+
+  // An edit still waiting would hold back the next write on its ticket.
+  afterEach(async () => {
+    answer.resolve?.({ code: 'DEV-0000' });
+    await Promise.resolve();
+  });
+
+  beforeEach(() => {
+    vi.resetAllMocks();
+    answer = {};
+    useMeta().meta.value = { columns };
+    useBoard().tickets.value = [
+      row('DEV-0001', { rank: 1024 }),
+      row('DEV-0002', { rank: 2048 }),
+      row('DEV-0003', { rank: 3072 }),
+      row('DEV-0004', { sprint: '' }),
+    ];
+  });
+
+  it('sends the position in the body and keeps it off the card', async () => {
+    editTicket.mockResolvedValue(row('DEV-0004', { hash: 'saved' }));
+    await useTicketWrites().saveEdit('DEV-0004', { position: 1 }, 'h');
+    expect(editTicket).toHaveBeenCalledWith('DEV-0004', { position: 1 }, 'h');
+    expect(useBoard().tickets.value.find((t) => t.code === 'DEV-0004')).not.toHaveProperty('position');
+  });
+
+  it('shows the ranks the server will write at once', () => {
+    hold();
+    useTicketWrites().saveEdit('DEV-0003', { position: 1 }, 'DEV-0003-h');
+    expect(ranks()).toEqual({ 'DEV-0001': 1024, 'DEV-0002': 2048, 'DEV-0003': 1536, 'DEV-0004': undefined });
+  });
+
+  it('ranks the unranked rows above a drop into an unranked group', () => {
+    useBoard().tickets.value = [row('DEV-0001'), row('DEV-0002'), row('DEV-0003'), row('DEV-0004')];
+    hold();
+    useTicketWrites().saveEdit('DEV-0004', { sprint: 'SPRINT-0003', position: 2 }, 'h');
+    expect(ranks()).toEqual({ 'DEV-0001': 1024, 'DEV-0002': 2048, 'DEV-0003': undefined, 'DEV-0004': 3072 });
+  });
+
+  it('puts every previewed rank back on a refusal', async () => {
+    const answer = hold();
+    const before = ranks();
+    const result = useTicketWrites().saveEdit('DEV-0003', { position: 0 }, 'h');
+    expect(ranks()).not.toEqual(before);
+    answer.reject(Object.assign(new Error('refused'), { status: 422 }));
+    expect(await result).toHaveProperty('error');
+    expect(ranks()).toEqual(before);
+  });
+
+  it('puts every previewed rank back on a conflict and returns it', async () => {
+    const answer = hold();
+    const before = ranks();
+    const result = useTicketWrites().saveEdit('DEV-0003', { position: 0 }, 'h');
+    expect(ranks()).not.toEqual(before);
+    const conflict = Object.assign(new Error('changed'), { status: 409 });
+    answer.reject(conflict);
+    expect(await result).toEqual({ conflict });
+    expect(ranks()).toEqual(before);
+  });
+
+  it('clears the rank on a sprint change with no position', () => {
+    hold();
+    useTicketWrites().saveEdit('DEV-0001', { sprint: 'SPRINT-0004' }, 'h');
+    expect(ranks()['DEV-0001']).toBeUndefined();
+    expect(ranks()['DEV-0002']).toBe(2048);
+  });
+
+  it("previews the ticket and the new sprint's ranks for a sprint change with a position", () => {
+    hold();
+    useTicketWrites().saveEdit('DEV-0004', { sprint: 'SPRINT-0003', position: 1 }, 'h');
+    expect(ranks()).toEqual({ 'DEV-0001': 1024, 'DEV-0002': 2048, 'DEV-0003': 3072, 'DEV-0004': 1536 });
+    expect(useBoard().tickets.value[3].sprint).toBe('SPRINT-0003');
+  });
+
+  it('clears the rank of a done ticket sent to the Backlog with a position', () => {
+    useBoard().tickets.value = [row('DEV-0001', { column: 'done', rank: 1024 }), row('DEV-0002', { sprint: '' })];
+    hold();
+    useTicketWrites().saveEdit('DEV-0001', { sprint: '', position: 0 }, 'h');
+    expect(ranks()['DEV-0001']).toBeUndefined();
   });
 });
