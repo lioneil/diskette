@@ -20,6 +20,15 @@ describe('useSprints', () => {
     expect(listSprints).toHaveBeenCalledTimes(2);
   });
 
+  it('keeps the list when a second caller joins a load already under way', async () => {
+    listSprints.mockResolvedValue([{ code: 'S1', state: 'planned' }]);
+    const { sprints, loaded, loadSprints } = await load();
+    await Promise.all([loadSprints(), loadSprints()]);
+    expect(listSprints).toHaveBeenCalledTimes(1);
+    expect(loaded.value).toBe(true);
+    expect(sprints.value).toEqual([{ code: 'S1', state: 'planned' }]);
+  });
+
   it('exposes the active sprint, or null', async () => {
     listSprints.mockResolvedValue([
       { code: 'S1', state: 'planned' },

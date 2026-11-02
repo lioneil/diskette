@@ -31,8 +31,9 @@ function accept(list) {
  * @returns {Promise<void>} Resolves when the load has finished.
  */
 function loadSprints() {
+  if (loading) return loading;
   const request = ++latest;
-  loading ??= listSprints()
+  loading = listSprints()
     .then((list) => {
       if (request === latest) accept(list);
     })
