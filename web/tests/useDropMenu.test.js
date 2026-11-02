@@ -108,3 +108,31 @@ describe('at phone width', () => {
     app.unmount();
   });
 });
+
+describe('pick', () => {
+  it('ignores a disabled item and picks an enabled one', () => {
+    const picked = vi.fn();
+    const props = reactive({
+      items: [
+        { key: 'a', label: 'A', disabled: true },
+        { key: 'b', label: 'B' },
+      ],
+      role: 'menuitem',
+      keepOpen: false,
+      name: '',
+    });
+    let menu;
+    const app = createApp({
+      setup() {
+        menu = useDropMenu(props, picked, ref(null));
+        return () => h('div');
+      },
+    });
+    app.mount(document.createElement('div'));
+    menu.pick(0);
+    expect(picked).not.toHaveBeenCalled();
+    menu.pick(1);
+    expect(picked).toHaveBeenCalledWith('b');
+    app.unmount();
+  });
+});

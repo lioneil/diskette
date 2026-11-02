@@ -9,12 +9,13 @@ import Scrim from '@/components/shells/Scrim.vue';
 import { useDropMenu } from '@/composables/useDropMenu.js';
 
 // A menu that opens under its trigger. Items are { key, label, checked, handle?, type?, prio?, dot?, icon?, danger?,
-// role? }. A row leads with one glyph that stays whether or not the item is chosen: a handle gives that person's
+// role?, disabled?, hint? }. A row leads with one glyph that stays whether or not the item is chosen: a handle gives that person's
 // avatar, a type its glyph, a prio (a lowercase priority) its icon, a dot (a color) a status dot, an icon the icon
 // component, and the lead slot draws any other from the item's glyph key. A menu whose rows have no glyph has no leading
 // slot. The chosen item of a checkbox or radio menu shows a tick in a column at the right end of the row, after the
 // label. danger paints the row in the error color. role overrides the menu's role for one row. show(el, opener) opens
-// the menu without its trigger and hide closes it. A radio menu steps its choice from the closed trigger, which binds
+// the menu without its trigger and hide closes it. Disabled rows are shown dimmed with their hint as a tooltip and are
+// not picked. A radio menu steps its choice from the closed trigger, which binds
 // keys to its keydown: step is emitted with the new key, and name is what a screen reader hears before the new label.
 // At phone width the menu rises as a bottom sheet over a scrim.
 const props = defineProps({
@@ -55,10 +56,15 @@ defineExpose({ show, hide });
         <button
           v-for="(it, i) in items"
           :key="it.key"
-          :class="['mi', { 'dk-avatar-row': it.handle || it.nobody, 'dk-danger': it.danger }]"
+          :class="[
+            'mi',
+            { 'dk-avatar-row': it.handle || it.nobody, 'dk-danger': it.danger, 'dk-disabled': it.disabled },
+          ]"
           type="button"
           :role="it.role || role"
           :aria-checked="(it.role || role) === 'menuitem' ? undefined : it.checked"
+          :aria-disabled="it.disabled ? 'true' : undefined"
+          :title="it.hint || undefined"
           tabindex="-1"
           @click="pick(i)"
         >
@@ -158,5 +164,9 @@ defineExpose({ show, hide });
 }
 .dk-menu.bottom-sheet.dk-leaving {
   animation: dk-sheet-out var(--dur) var(--ease) forwards;
+}
+.dk-menu .mi.dk-disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
 }
 </style>

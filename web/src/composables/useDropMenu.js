@@ -110,6 +110,7 @@ export function useDropMenu(props, onPick, panel, onStep) {
   }
 
   function pick(i) {
+    if (props.items[i].disabled) return;
     onPick(props.items[i].key);
     if (props.keepOpen) nextTick(() => focusRow(i));
     else close(true);

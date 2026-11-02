@@ -1,12 +1,18 @@
 <script setup>
 import { computed, useId } from 'vue';
 import Button from '@/components/controls/Button.vue';
+import DropMenu from '@/components/controls/DropMenu.vue';
+import IconCheck from '@/components/icons/IconCheck.vue';
 import IconChevronDown from '@/components/icons/IconChevronDown.vue';
+import IconEllipsis from '@/components/icons/IconEllipsis.vue';
+import IconZap from '@/components/icons/IconZap.vue';
 import PlanningRows from '@/components/planning/PlanningRows.vue';
 import SprintProgress from '@/components/shells/SprintProgress.vue';
 import { useMeta } from '@/composables/useMeta.js';
 import { usePlanningCollapse } from '@/composables/usePlanningCollapse.js';
+import { useSprintActions } from '@/composables/useSprintActions.js';
 import { useSprintGroup } from '@/composables/useSprintGroup.js';
+import { useSprintMenu } from '@/composables/useSprintMenu.js';
 
 /**
  * A sprint on the Planning page: its card (name, code, state, dates, tally, goal and progress) with its ticket rows
@@ -28,6 +34,8 @@ const id = useId();
 const { canWrite } = useMeta();
 const { isCollapsed, toggle } = usePlanningCollapse();
 const { rows, summary, dates, days, stateText } = useSprintGroup(() => props.sprint);
+const { startReason, start, complete } = useSprintActions(() => props.sprint);
+const { items, pick } = useSprintMenu(() => props.sprint);
 const collapsed = computed(() => isCollapsed(props.sprint));
 </script>
 
@@ -57,6 +65,36 @@ const collapsed = computed(() => isCollapsed(props.sprint));
           <span>{{ dates }}</span>
           <span>{{ summary }}</span>
         </div>
+      </div>
+      <div class="dk-sprint-group-actions">
+        <template v-if="canWrite && sprint.state === 'planned'">
+          <Button
+            variant="outline"
+            :aria-disabled="startReason ? 'true' : undefined"
+            :aria-describedby="startReason ? `${id}-why` : undefined"
+            :title="startReason || undefined"
+            @click="start"
+          >
+            <IconZap class="s14" /> Start
+          </Button>
+          <span v-if="startReason" :id="`${id}-why`" class="sr-only">{{ startReason }}</span>
+        </template>
+        <Button v-if="canWrite && sprint.state === 'active'" variant="primary" @click="complete">
+          <IconCheck class="s14" /> Complete
+        </Button>
+        <DropMenu :items="items" role="menuitem" :keep-open="false" @pick="pick">
+          <template #trigger="{ open, toggle: openMenu }">
+            <Button
+              icon-only
+              aria-haspopup="menu"
+              :aria-expanded="open"
+              :aria-label="`Actions for ${sprint.code}`"
+              @click="openMenu"
+            >
+              <IconEllipsis />
+            </Button>
+          </template>
+        </DropMenu>
       </div>
     </div>
     <div class="dk-sprint-group-body">
@@ -137,5 +175,18 @@ const collapsed = computed(() => isCollapsed(props.sprint));
   .dk-sprint-group-body {
     padding-left: 16px;
   }
+}
+.dk-sprint-group-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+.dk-sprint-group-actions .btn[aria-disabled='true'] {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+.dk-sprint-group-actions .btn[aria-disabled='true']::before {
+  display: none;
 }
 </style>
