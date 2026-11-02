@@ -1,5 +1,5 @@
 <script setup>
-import { computed, useId } from 'vue';
+import { computed, useId, useTemplateRef } from 'vue';
 import Button from '@/components/controls/Button.vue';
 import DropMenu from '@/components/controls/DropMenu.vue';
 import IconCheck from '@/components/icons/IconCheck.vue';
@@ -8,6 +8,7 @@ import IconEllipsis from '@/components/icons/IconEllipsis.vue';
 import IconZap from '@/components/icons/IconZap.vue';
 import PlanningRows from '@/components/planning/PlanningRows.vue';
 import SprintProgress from '@/components/shells/SprintProgress.vue';
+import { useContextMenu } from '@/composables/useContextMenu.js';
 import { useMeta } from '@/composables/useMeta.js';
 import { usePlanningCollapse } from '@/composables/usePlanningCollapse.js';
 import { useSprintActions } from '@/composables/useSprintActions.js';
@@ -36,6 +37,9 @@ const { isCollapsed, toggle } = usePlanningCollapse();
 const { rows, summary, dates, days, stateText } = useSprintGroup(() => props.sprint);
 const { startReason, start, complete } = useSprintActions(() => props.sprint);
 const { items, pick } = useSprintMenu(() => props.sprint);
+const menu = useTemplateRef('menu');
+const more = useTemplateRef('more');
+const { onContextmenu, onKeydown } = useContextMenu(menu, more);
 const collapsed = computed(() => isCollapsed(props.sprint));
 </script>
 
@@ -45,7 +49,7 @@ const collapsed = computed(() => isCollapsed(props.sprint));
     :data-group="sprint.code"
     :aria-labelledby="`${id}-name`"
   >
-    <div class="dk-sprint-group-head">
+    <div class="dk-sprint-group-head" @contextmenu="onContextmenu" @keydown="onKeydown">
       <Button
         class="dk-sprint-group-chevron"
         icon-only
@@ -82,9 +86,10 @@ const collapsed = computed(() => isCollapsed(props.sprint));
         <Button v-if="canWrite && sprint.state === 'active'" variant="primary" @click="complete">
           <IconCheck class="s14" /> Complete
         </Button>
-        <DropMenu :items="items" role="menuitem" :keep-open="false" @pick="pick">
+        <DropMenu ref="menu" :items="items" role="menuitem" :keep-open="false" @pick="pick">
           <template #trigger="{ open, toggle: openMenu }">
             <Button
+              ref="more"
               icon-only
               aria-haspopup="menu"
               :aria-expanded="open"

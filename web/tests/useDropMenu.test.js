@@ -136,3 +136,21 @@ describe('pick', () => {
     app.unmount();
   });
 });
+
+describe('show at a point', () => {
+  it('opens at the pointer and leaves the trigger alone', async () => {
+    Object.defineProperty(window, 'innerHeight', { value: 844, configurable: true });
+    const { menu, app } = setup(plain);
+    const trigger = {
+      getBoundingClientRect: () => {
+        throw new Error('the trigger is not measured when a point is given');
+      },
+      focus() {},
+    };
+    await menu.show(trigger, trigger, { x: 120, y: 300 });
+    expect(menu.pos.value.top).toBe(304);
+    expect(menu.pos.value.left).toBe(120);
+    menu.hide();
+    app.unmount();
+  });
+});
