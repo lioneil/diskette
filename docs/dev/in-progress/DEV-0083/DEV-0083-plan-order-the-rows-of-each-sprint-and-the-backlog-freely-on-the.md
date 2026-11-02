@@ -400,7 +400,7 @@ Rules:
 
 - [x] **Unit** · `web/tests/usePlanningRanks.test.js` (the cases of Task 2.1), `usePlanningGroups.test.js` (mixed ranked and unranked order), `useTicketWrites.test.js` (position off the card, previews, restores, rank cleared), `useBacklogMoves.test.js` (position moves, Alt keys across columns and groups, toasts and announcements), `usePlanningSortable.test.js` (the line goes anywhere, the dropped position), `usePlanningRowMenu.test.js`, `useShortcutTable.test.js`.
 - [x] **Feature** · N/A: no component test library; the drag, the keys and the menu are exercised in this phase's Manual.
-- [ ] **Verification** · Spec VP-1, VP-2, VP-3 and VP-4, and VP-5 for the browser drop and conflict, tick only after their Verified when holds (use the `verification` skill).
+- [x] **Verification** · Spec VP-1, VP-2, VP-3 and VP-4, and VP-5 for the browser drop and conflict, tick only after their Verified when holds (use the `verification` skill). *Verified 2026-11-02: Manual steps 1 to 12 driven in headless Chromium on /tmp/planning-moves-rank at 1440x900, one drag repeated at 390x844; the PLN-0003 drag stayed below PLN-0007 after a reload with no `order:` line changed.*
 
 ##### Manual *(covers VP-1, VP-2, VP-3, VP-4, VP-5)*
 1. Build and prepare: `cd /storage/development/lioneil/diskette/web && npm run build && cd .. && go build -o /tmp/diskette ./cmd/diskette`, then `rm -rf /tmp/planning-moves-rank && cp -a /tmp/planning-moves /tmp/planning-moves-rank && cd /tmp/planning-moves-rank && git add -A && git -c user.name=scratch -c user.email=scratch@localhost commit -qm seed`, then `/tmp/diskette serve --port 7759` in the foreground in that folder.
@@ -418,8 +418,8 @@ Rules:
 
 ## User Testing Guide
 
-*Rehearsed: pending. A subagent runs this guide from the top before the ticket moves to review, and this line is replaced with the date and the number of steps corrected.*
-*Needs you: Setup step 3 (a browser window to drag with, or nothing when the rehearsal used a headless browser).*
+*Rehearsed 2026-11-02: driven end to end, 1 step corrected.*
+*Needs you: Setup step 3 (the server in the foreground and a second terminal) and a browser window to drag and press keys in.*
 
 ### Setup
 1. Build the binary: `cd /storage/development/lioneil/diskette/web && npm run build && cd .. && go build -o /tmp/diskette ./cmd/diskette`. Re-run it after any code change.
@@ -432,7 +432,7 @@ Rules:
 3. Drag the In Progress row PLN-0003 from the bottom of SPRINT-0003 up to just below the Todo row PLN-0007. Expect the drop line to follow the pointer to that place, and the row to stay there after you release (VP-1).
 4. Reload the page. Expect PLN-0002, PLN-0007, PLN-0003, PLN-0005, PLN-0006. Run `/tmp/diskette list sprint=SPRINT-0003`. Expect the same order. Run `git status --short`. Expect three modified ticket files (PLN-0002, PLN-0007, PLN-0003), and `git diff | grep '^[-+]order'` to print nothing. Open the board again. Expect every lane as in step 2. Run `git add -A && git -c user.name=scratch -c user.email=scratch@localhost commit -qm drop`.
 5. Drag PLN-0003 up to between PLN-0002 and PLN-0007, reload, and run `git status --short`. Expect exactly one modified file, PLN-0003's, with only `rank:` and `updated:` lines changed in `git diff` (VP-1, VP-5). Commit it.
-6. Click the PLN-0003 row to focus it (or Tab to it) and press Alt+Up. Expect it above PLN-0002, a toast "Moved PLN-0003 to position 1 in SPRINT-0003" and the announcement "PLN-0003 moved to position 1 of 5 in SPRINT-0003" (VP-4).
+6. Press Tab until the first row of SPRINT-0003, PLN-0002, has focus, then ArrowDown once to reach PLN-0003 (clicking a row opens the ticket drawer and moves focus into it, so use the keyboard here). Press Alt+Up. Expect it above PLN-0002, a toast "Moved PLN-0003 to position 1 in SPRINT-0003" and the announcement "PLN-0003 moved to position 1 of 5 in SPRINT-0003" (VP-4).
 7. Open the ⋯ menu of PLN-0006 and choose "Move to the top of its group". Expect PLN-0006 first and the toast "Moved PLN-0006 to the top of SPRINT-0003". Open the menu of PLN-0003 and choose "Move to the bottom of its group". Expect PLN-0003 last (VP-4).
 8. Drag PLN-0010 from the Backlog to between the first and second rows of SPRINT-0003. Reload. Expect it at that place (VP-2).
 9. Open the ⋯ menu of PLN-0009, choose Move to sprint, then SPRINT-0003. Expect it after the ranked rows. Run `grep -c '^rank:' docs/dev/todo/PLN-0009/PLN-0009-ticket-gift-wrap-option.md`. Expect 0 (VP-2).
