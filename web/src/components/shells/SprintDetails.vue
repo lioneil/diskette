@@ -1,5 +1,6 @@
 <script setup>
 import Button from '@/components/controls/Button.vue';
+import SprintProgress from '@/components/shells/SprintProgress.vue';
 import IconTimer from '@/components/icons/IconTimer.vue';
 import { useSprintDetails } from '@/composables/useSprintDetails.js';
 import { useSprintFilter } from '@/composables/useSprintFilter.js';
@@ -20,7 +21,7 @@ const props = defineProps({
   days: { type: Object, required: true },
 });
 
-const { range, done } = useSprintDetails(() => props.sprint);
+const { range } = useSprintDetails(() => props.sprint);
 const { filtering, toggleFilter } = useSprintFilter(() => props.sprint);
 </script>
 
@@ -33,16 +34,7 @@ const { filtering, toggleFilter } = useSprintFilter(() => props.sprint);
     </div>
     <p v-if="range" class="dk-sprint-dates">{{ range }}</p>
     <p v-if="sprint.goal" class="dk-sprint-goal">{{ sprint.goal }}</p>
-    <span class="dk-sprint-track" aria-hidden="true">
-      <span class="bar"><span :style="{ width: `${done}%` }"></span></span>
-      <span v-if="days.pace !== null" class="dk-sprint-pace" :style="{ left: `${days.pace * 100}%` }"></span>
-    </span>
-    <div class="dk-sprint-numbers">
-      <span
-        ><b>{{ sprint.done_points }}</b> of {{ sprint.scope_points }} points done</span
-      >
-      <span v-if="days.text" :class="{ 'dk-sprint-late': days.late }">{{ days.text }}</span>
-    </div>
+    <SprintProgress :sprint="sprint" :days="days" />
     <Button :variant="filtering ? 'outline' : 'primary'" size="sm" class="dk-sprint-action" @click="toggleFilter()">
       {{ filtering ? 'Show every ticket' : 'Show only its tickets' }}
     </Button>
@@ -87,44 +79,6 @@ const { filtering, toggleFilter } = useSprintFilter(() => props.sprint);
   font-size: var(--fs-md);
   line-height: var(--lh-body);
   color: var(--text);
-}
-.dk-sprint-track {
-  position: relative;
-  display: block;
-  margin-top: 4px;
-}
-.dk-sprint-track .bar {
-  display: block;
-  height: 8px;
-}
-.dk-sprint-track .bar > span {
-  background: var(--success);
-}
-.dk-sprint-pace {
-  position: absolute;
-  top: -4px;
-  bottom: -4px;
-  width: 2px;
-  margin-left: -1px;
-  border-radius: 1px;
-  background: var(--text);
-}
-.dk-sprint-numbers {
-  display: flex;
-  justify-content: space-between;
-  gap: 8px;
-  white-space: nowrap;
-  font-size: var(--fs-sm);
-  font-variant-numeric: tabular-nums;
-  color: var(--text-dim);
-}
-.dk-sprint-numbers b {
-  color: var(--text);
-  font-weight: 600;
-}
-.dk-sprint-numbers .dk-sprint-late {
-  color: var(--warning);
-  font-weight: 600;
 }
 .dk-sprint-action {
   justify-content: center;
