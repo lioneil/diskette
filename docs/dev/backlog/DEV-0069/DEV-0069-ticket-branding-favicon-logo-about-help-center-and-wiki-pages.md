@@ -1,0 +1,20 @@
+---
+title: 'Branding: favicon, logo, About, help center and wiki pages'
+type: epic
+priority: Low
+reporter: lioneil
+created: 2026-11-02T08:58:56+08:00
+updated: 2026-11-02T08:59:24+08:00
+---
+
+### Goal
+
+Give Diskette a recognizable identity and the pages that explain it: a logo and favicon, an About page, help center entries reachable from the board, and wiki pages that describe the product. Requested by the user on 2026-11-02 as an epic or a sprint of its own.
+
+### Scope
+
+- A logo for the app bar's brand and the README, in light and dark versions. Today the app bar shows the project name in the serif face beside a key badge (`AppBar.vue`), and the repo has no logo file.
+- A favicon served as `/favicon.svg`: the server already serves that path from the embedded assets (`internal/httpserver/assets_test.go`), but `web/index.html` links none and `web/public/` holds only fonts.
+- An About page or modal: the version, the license, the project's link, and credits for the Streamline Freehand illustrations and the Lucide icons.
+- Help center entries from the app bar's help button, which opens only the Keyboard shortcuts modal today (`ShortcutsTrigger.vue`): getting started, the board, sprints and planning, the CLI and the MCP server.
+- Wiki pages in `docs/wiki/` that describe Diskette for users and contributors, readable on the board once the wiki (DEV-0005) ships.
