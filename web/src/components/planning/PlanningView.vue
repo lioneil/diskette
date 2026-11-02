@@ -8,6 +8,7 @@ import IconPlus from '@/components/icons/IconPlus.vue';
 import IllustrationServerError from '@/components/illustrations/IllustrationServerError.vue';
 import IllustrationSprints from '@/components/illustrations/IllustrationSprints.vue';
 import BacklogGroup from '@/components/planning/BacklogGroup.vue';
+import PlanningRowMenu from '@/components/planning/PlanningRowMenu.vue';
 import SprintGroup from '@/components/planning/SprintGroup.vue';
 import ItemDetail from '@/components/ticket/ItemDetail.vue';
 import { useMeta } from '@/composables/useMeta.js';
@@ -101,6 +102,8 @@ const { code, close } = useTicketRoute();
       </template>
     </div>
   </div>
+
+  <PlanningRowMenu />
 
   <Teleport to="#dk-overlays" defer>
     <div v-if="code" class="dk-planning-scrim" aria-hidden="true" @click="close"></div>

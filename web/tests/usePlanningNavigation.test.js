@@ -23,8 +23,8 @@ async function load() {
   useBoard().tickets.value = [ticket('DEV-0009', 'SPRINT-0002'), ticket('DEV-0010', 'SPRINT-0002')];
   await nextTick();
   document.body.innerHTML = `
-    <button data-row="DEV-0009" data-list="main"></button>
-    <button data-row="DEV-0010" data-list="main"></button>`;
+    <div class="dk-planning-row"><button data-row="DEV-0009" data-list="main"></button><button class="dk-planning-row-actions" data-actions="DEV-0009"></button></div>
+    <div class="dk-planning-row"><button data-row="DEV-0010" data-list="main"></button><button class="dk-planning-row-actions" data-actions="DEV-0010"></button></div>`;
   const { usePlanningNavigation } = await import('@/composables/usePlanningNavigation.js');
   return usePlanningNavigation();
 }
@@ -60,6 +60,21 @@ describe('Planning navigation', () => {
     onFocusin({ target: row('DEV-0010') });
     const { usePlanningRows } = await import('@/composables/usePlanningRows.js');
     expect(usePlanningRows().isTabbable('main', 'DEV-0010')).toBe(true);
+  });
+
+  it('remembers the row whose actions button has focus', async () => {
+    const { onFocusin } = await load();
+    onFocusin({ target: document.querySelector('[data-actions="DEV-0010"]') });
+    const { usePlanningRows } = await import('@/composables/usePlanningRows.js');
+    expect(usePlanningRows().isTabbable('main', 'DEV-0010')).toBe(true);
+  });
+
+  it('leaves the arrow keys alone on an actions button', async () => {
+    const { onKeydown } = await load();
+    const e = key(document.querySelector('[data-actions="DEV-0009"]'), 'ArrowDown');
+    onKeydown(e);
+    expect(e.preventDefault).not.toHaveBeenCalled();
+    expect(document.activeElement).not.toBe(row('DEV-0010'));
   });
 
   it('returns focus to the row of a ticket whose drawer closes', async () => {
