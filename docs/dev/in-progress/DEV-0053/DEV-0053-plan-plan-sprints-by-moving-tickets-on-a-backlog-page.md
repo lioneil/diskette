@@ -57,28 +57,28 @@ Phase 2 tasks 2.1 to 2.3 can be built in parallel (the submenu, the row containe
 
 **Files:** `internal/index/query.go`, `internal/index/query_test.go`.
 
-- [ ] In `ParseQuery`, a `sprint` term whose value is `none` appends the empty string to `Query.Sprints`. Other values are appended as they are. A comment says an empty value means a ticket in no sprint, which the index stores as an empty string.
-- [ ] Tests: `sprint=none` gives `Sprints` equal to one empty string; `sprint=none` with `sprint=SPRINT-0002` gives both, in order; `sprint=SPRINT-0002` is unchanged; an unknown key still fails with its suggestion.
+- [x] In `ParseQuery`, a `sprint` term whose value is `none` appends the empty string to `Query.Sprints`. Other values are appended as they are. A comment says an empty value means a ticket in no sprint, which the index stores as an empty string.
+- [x] Tests: `sprint=none` gives `Sprints` equal to one empty string; `sprint=none` with `sprint=SPRINT-0002` gives both, in order; `sprint=SPRINT-0002` is unchanged; an unknown key still fails with its suggestion.
 
 ### Task 1.2: Let the empty sprint through `Tickets`, and list it
 
 **Files:** `internal/domain/list.go`, `internal/domain/domain_test.go`, `internal/index/index_test.go`.
 
-- [ ] In `Tickets`, a sprint value that is the empty string is left as it is, and every other value is resolved with `SprintCode` as now. The doc comment says each sprint is a code, `current`, or empty for no sprint.
-- [ ] Tests: a project with tickets in the active sprint, a planned sprint and no sprint. `Tickets` with `Sprints: [""]` returns only the ticket in no sprint, in workflow column then lane order; with `""` and a sprint code it returns the union; with `current` it is unchanged; the default list still hides archived tickets and `All` shows them. The index test lists `Query{Sprints: []string{""}}` straight from the index.
+- [x] In `Tickets`, a sprint value that is the empty string is left as it is, and every other value is resolved with `SprintCode` as now. The doc comment says each sprint is a code, `current`, or empty for no sprint.
+- [x] Tests: a project with tickets in the active sprint, a planned sprint and no sprint. `Tickets` with `Sprints: [""]` returns only the ticket in no sprint, in workflow column then lane order; with `""` and a sprint code it returns the union; with `current` it is unchanged; the default list still hides archived tickets and `All` shows them. The index test lists `Query{Sprints: []string{""}}` straight from the index.
 
 ### Task 1.3: CLI, MCP and API help and parity
 
 **Files:** `internal/cli/list.go`, `internal/mcpserver/tools.go`, `internal/cli` tests, `internal/mcpserver/mcp_test.go`, `internal/httpserver/api_test.go`.
 
-- [ ] The `Long` text of `diskette list` adds "sprint=none names the tickets in no sprint". The `query` jsonschema text of `ticket_search` adds "sprint=none the tickets in no sprint".
-- [ ] Tests: the CLI `list sprint=none` prints the ticket in no sprint and not the others, and `--json` agrees; `ticket_search` with `query` `sprint=none` returns the same codes; `GET /api/v1/tickets?q=sprint%3Dnone` returns the same codes (the existing API test table shows the style). The help text test, where one exists, checks the new sentence.
+- [x] The `Long` text of `diskette list` adds "sprint=none names the tickets in no sprint". The `query` jsonschema text of `ticket_search` adds "sprint=none the tickets in no sprint".
+- [x] Tests: the CLI `list sprint=none` prints the ticket in no sprint and not the others, and `--json` agrees; `ticket_search` with `query` `sprint=none` returns the same codes; `GET /api/v1/tickets?q=sprint%3Dnone` returns the same codes (the existing API test table shows the style). The help text test, where one exists, checks the new sentence.
 
 ### Testing
 
-- [ ] **Unit** · Go: `internal/index/query_test.go`, `internal/index/index_test.go`, `internal/domain/domain_test.go`, the CLI list test, `internal/mcpserver/mcp_test.go` and `internal/httpserver/api_test.go` (each case above).
-- [ ] **Feature** · N/A: Phase 1 has no screen; the three entry points are driven in the Manual.
-- [ ] **Verification** · Spec VP-1. Tick only after its Verified when holds (use the `verification` skill).
+- [x] **Unit** · Go: `internal/index/query_test.go`, `internal/index/index_test.go`, `internal/domain/domain_test.go`, the CLI list test, `internal/mcpserver/mcp_test.go` and `internal/httpserver/api_test.go` (each case above).
+- [x] **Feature** · N/A: Phase 1 has no screen; the three entry points are driven in the Manual.
+- [x] **Verification** · Spec VP-1. Tick only after its Verified when holds (use the `verification` skill).
 
 ##### Manual *(covers VP-1)*
 1. Build the binary: `cd /storage/development/lioneil/diskette && go build -o /tmp/diskette ./cmd/diskette`. Expect no output.
