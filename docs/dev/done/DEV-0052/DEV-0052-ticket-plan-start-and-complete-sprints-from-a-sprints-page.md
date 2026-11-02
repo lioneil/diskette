@@ -7,7 +7,8 @@ points: 8
 parent: DEV-0017
 sprint: SPRINT-0002
 created: 2026-11-01T15:07:49+08:00
-updated: 2026-11-02T10:03:58+08:00
+updated: 2026-11-02T13:10:54+08:00
+resolved: 2026-11-02T13:10:54+08:00
 ---
 
 The sidebar's Sprints entry, a disabled placeholder under "Later" today, becomes a Planning entry in the Views navigation that opens a Planning page: the active sprint, each planned sprint and the backlog on one page, each sprint headed by its card with its ticket rows under it, and the closed sprints in a collapsed group at the bottom. A writer plans a sprint, edits its name, dates and goal, starts a planned one, and completes the active one after a confirmation that names the open tickets and where they will go. It uses the sprint routes from DEV-0051. Moving tickets between the groups is DEV-0053. The page is named Planning to keep it apart from the board's Backlog column.
