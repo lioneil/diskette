@@ -95,7 +95,7 @@ The look is unchanged: the drop line, the faded copy and the lifted row stay as 
 
 - A stale `expected_hash` on the moved ticket answers 409, as today.
 - A neighbor that changed between the index refresh and its write fails the write with a conflict, and nothing is written, since every file is rendered before the first write.
-- A closed sprint or a negative position answers 400 with the validation message.
+- A closed sprint or a negative position answers 422 with the validation message, the status every validation error has.
 
 ## Testing
 
