@@ -1,0 +1,141 @@
+<script setup>
+import { computed, useId } from 'vue';
+import Button from '@/components/controls/Button.vue';
+import IconChevronDown from '@/components/icons/IconChevronDown.vue';
+import PlanningRows from '@/components/planning/PlanningRows.vue';
+import SprintProgress from '@/components/shells/SprintProgress.vue';
+import { useMeta } from '@/composables/useMeta.js';
+import { usePlanningCollapse } from '@/composables/usePlanningCollapse.js';
+import { useSprintGroup } from '@/composables/useSprintGroup.js';
+
+/**
+ * A sprint on the Planning page: its card (name, code, state, dates, tally, goal and progress) with its ticket rows
+ * under it. The chevron collapses the rows.
+ *
+ * @typedef {Object} Props
+ * @property {Object} sprint - The sprint, as `GET /api/v1/sprints` lists it.
+ * @property {boolean} [closed=false] - Whether the group is inside Closed sprints, which sets its heading level and
+ *   its Tab stop.
+ */
+
+/** @type {Props} */
+const props = defineProps({
+  sprint: { type: Object, required: true },
+  closed: { type: Boolean, default: false },
+});
+
+const id = useId();
+const { canWrite } = useMeta();
+const { isCollapsed, toggle } = usePlanningCollapse();
+const { rows, summary, dates, days, stateText } = useSprintGroup(() => props.sprint);
+const collapsed = computed(() => isCollapsed(props.sprint));
+</script>
+
+<template>
+  <article
+    :class="['card', 'dk-sprint-group', { 'dk-sprint-group-active': sprint.state === 'active' }]"
+    :data-group="sprint.code"
+    :aria-labelledby="`${id}-name`"
+  >
+    <div class="dk-sprint-group-head">
+      <Button
+        class="dk-sprint-group-chevron"
+        icon-only
+        data-chevron
+        :aria-expanded="!collapsed"
+        :aria-controls="`${id}-rows`"
+        :aria-label="`Tickets of ${sprint.name}`"
+        @click="toggle(sprint)"
+      >
+        <IconChevronDown />
+      </Button>
+      <div class="dk-sprint-group-titles">
+        <component :is="closed ? 'h3' : 'h2'" :id="`${id}-name`">{{ sprint.name }}</component>
+        <div class="dk-sprint-group-sub">
+          <span class="badge">{{ sprint.code }}</span>
+          <span :class="['badge', { soft: sprint.state === 'active' }]">{{ stateText }}</span>
+          <span>{{ dates }}</span>
+          <span>{{ summary }}</span>
+        </div>
+      </div>
+    </div>
+    <div class="dk-sprint-group-body">
+      <p v-if="sprint.goal" class="dk-sprint-group-goal">{{ sprint.goal }}</p>
+      <SprintProgress :sprint="sprint" :days="days" />
+    </div>
+    <PlanningRows
+      v-if="!collapsed"
+      :id="`${id}-rows`"
+      :rows="rows"
+      :list="closed ? 'closed' : 'main'"
+      :handle="canWrite && sprint.state !== 'closed'"
+      empty="No tickets in this sprint."
+    />
+  </article>
+</template>
+
+<style scoped>
+.dk-sprint-group-active {
+  border-color: color-mix(in srgb, var(--accent) 50%, var(--border));
+}
+.dk-sprint-group-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 12px 12px 6px 8px;
+}
+.dk-sprint-group-chevron {
+  margin-top: 1px;
+}
+.dk-sprint-group-chevron .i {
+  width: 16px;
+  height: 16px;
+  transform: rotate(-90deg);
+  transition: transform var(--dur) var(--ease);
+}
+.dk-sprint-group-chevron[aria-expanded='true'] .i {
+  transform: none;
+}
+.dk-sprint-group-titles {
+  flex: 1;
+  min-width: 0;
+  padding-top: 3px;
+}
+.dk-sprint-group-titles :is(h2, h3) {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: var(--fs-title-sm);
+  font-weight: 600;
+  line-height: 1.2;
+  color: var(--heading);
+  overflow-wrap: anywhere;
+}
+.dk-sprint-group-sub {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+  margin-top: 6px;
+  font-size: var(--fs-sm);
+  color: var(--text-dim);
+  font-variant-numeric: tabular-nums;
+}
+.dk-sprint-group-body {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 4px 16px 14px 44px;
+}
+.dk-sprint-group-goal {
+  margin: 0;
+  font-size: var(--fs-md);
+  line-height: var(--lh-body);
+  color: var(--text);
+  overflow-wrap: anywhere;
+}
+@media (max-width: 760px) {
+  .dk-sprint-group-body {
+    padding-left: 16px;
+  }
+}
+</style>
