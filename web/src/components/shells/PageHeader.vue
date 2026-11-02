@@ -1,6 +1,8 @@
 <script setup>
 /**
- * @typedef Props
+ * The bar under the app bar: a page's title and its tools in one row.
+ *
+ * @typedef {Object} Props
  * @property {string} title - The page's heading.
  * @property {'full' | 'container'} [width] - Full spans the main area; container limits the row to the page column.
  * @property {boolean} [sticky] - Keeps the bar at the top of its scroller.
@@ -66,7 +68,7 @@ defineProps({
   box-sizing: border-box;
 }
 
-/* Above the rows, below the drawer's scrim and every menu and dialog */
+/* Above the rows, below menus, dialogs and the ticket drawer */
 .dk-page-header-sticky {
   position: sticky;
   top: 0;

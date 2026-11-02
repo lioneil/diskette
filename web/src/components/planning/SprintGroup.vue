@@ -131,7 +131,11 @@ const takesDrops = computed(() => props.sprint.state !== 'closed');
       :group="sprint.code"
       :draggable="takesDrops"
       :empty="
-        isFiltering ? 'No tickets match' : canWrite && takesDrops ? 'No tickets. Drag tickets here.' : 'No tickets.'
+        isFiltering && rows.length
+          ? 'No tickets match'
+          : canWrite && takesDrops
+            ? 'No tickets. Drag tickets here.'
+            : 'No tickets.'
       "
     />
   </article>

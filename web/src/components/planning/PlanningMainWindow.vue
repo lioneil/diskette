@@ -18,6 +18,7 @@ import { useMeta } from '@/composables/useMeta.js';
 import { usePlanning } from '@/composables/usePlanning.js';
 import { usePlanningCollapse } from '@/composables/usePlanningCollapse.js';
 import { usePlanningFilter } from '@/composables/usePlanningFilter.js';
+import { usePlanningFilterAnnouncement } from '@/composables/usePlanningFilterAnnouncement.js';
 import { usePlanningGroups } from '@/composables/usePlanningGroups.js';
 import { usePlanningNavigation } from '@/composables/usePlanningNavigation.js';
 import { useRetryButton } from '@/composables/useRetryButton.js';
@@ -38,6 +39,7 @@ const { closedOpen, toggleClosed } = usePlanningCollapse();
 const { onKeydown, onFocusin } = usePlanningNavigation();
 const { onMoveKey } = useBacklogMoves();
 const { text, onFieldKeydown } = usePlanningFilter();
+usePlanningFilterAnnouncement();
 
 const { code, close } = useTicketRoute();
 </script>
@@ -128,7 +130,7 @@ const { code, close } = useTicketRoute();
   height: 32px;
   box-sizing: border-box;
 }
-/* The field sits at the right of the bar, before Plan a sprint */
+/* The field is pushed to the right of the bar, before Plan a sprint */
 .dk-planning-header .dk-filter-text.field-text {
   flex: 0 1 240px;
   width: auto;
@@ -181,12 +183,13 @@ const { code, close } = useTicketRoute();
   min-height: 0;
   overflow-x: hidden;
   overflow-y: auto;
+  /* Both values follow the bar's measured height for a writer: one line, and two lines on a phone */
   scroll-padding-top: 55px;
 }
 .dk-planning-page {
   max-width: 880px;
   margin: 0 auto;
-  padding: 0 22px 40px;
+  padding: 16px 22px 40px;
   box-sizing: border-box;
 }
 .dk-planning-list {
@@ -280,12 +283,12 @@ const { code, close } = useTicketRoute();
 }
 
 @media (max-width: 760px) {
-  /* The bar is two lines tall here, the title and Plan a sprint over the field */
+  /* The bar is two lines tall here, the title and Plan a sprint over the field; see the value above */
   .dk-planning {
     scroll-padding-top: 97px;
   }
   .dk-planning-page {
-    padding: 0 16px 32px;
+    padding: 16px 16px 32px;
   }
   .dk-planning-scrim {
     position: fixed;

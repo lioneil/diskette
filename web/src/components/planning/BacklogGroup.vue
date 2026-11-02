@@ -57,7 +57,7 @@ const tally = computed(() => shownTally(backlog, rows.value));
       :handle="canWrite"
       :group="backlog.code"
       draggable
-      :empty="isFiltering ? 'No tickets match' : 'No tickets.'"
+      :empty="isFiltering && rows.length ? 'No tickets match' : 'No tickets.'"
     />
   </article>
 </template>

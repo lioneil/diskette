@@ -46,7 +46,7 @@ export function useBacklogMoves() {
   const { count } = useFormat();
   const { capture } = usePlanningMotion();
   const { isCollapsed } = usePlanningCollapse();
-  const { shownRowsFor, placeAmongShown } = usePlanningFilter();
+  const { isFiltering, shownRowsFor, placeAmongShown } = usePlanningFilter();
   const { active, backlog, rowsFor, groupOf, groupsInOrder, tallyAfter } = usePlanningGroups();
 
   const cardOf = (code) => tickets.value.find((t) => t.code === code);
@@ -179,6 +179,15 @@ export function useBacklogMoves() {
   const moveToGroup = (code, group, position = null, { animate = false } = {}) =>
     inOrder(code, () => send(code, group, position, animate));
 
+  // Where the ticket stands once it is at index `to` of the whole group, told among the rows a filter shows.
+  function placeText(code, group, rows, to) {
+    const shown = new Set(shownRowsFor(group).map((t) => t.code));
+    if (!isFiltering.value || !shown.has(code)) return `position ${to + 1} of ${rows.length} in ${nameOf(group)}`;
+    const before = rows.filter((t) => t.code !== code).slice(0, to);
+    const place = before.filter((t) => shown.has(t.code)).length + 1;
+    return `position ${place} of ${shown.size} shown in ${nameOf(group)}`;
+  }
+
   async function place(code, position, said, animate) {
     const card = cardOf(code);
     if (!canWrite.value || !card) return;
@@ -193,7 +202,7 @@ export function useBacklogMoves() {
     );
     if (result.conflict) await settleConflict(code);
     else if (result.error) say(result.error.message);
-    else announce(`${code} moved to position ${to + 1} of ${rows.length} in ${nameOf(group)}`);
+    else announce(`${code} moved to ${placeText(code, group, rows, to)}`);
     await focusRow(code);
   }
 
