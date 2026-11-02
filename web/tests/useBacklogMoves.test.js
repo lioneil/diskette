@@ -99,11 +99,56 @@ describe('moving a ticket to a group', () => {
     expect(toasts()).toEqual([['Removed DEV-0001 from the active sprint SPRINT-0002, now 5 points', 'success']]);
   });
 
-  it('sends nothing for a done ticket sent to the backlog, and says why', async () => {
+  it('sends an empty sprint for a done ticket sent to the backlog, with the done wording and an Undo action', async () => {
     await useBacklogMoves().moveToGroup('DEV-0003', usePlanningGroups().backlog);
-    expect(editTicket).not.toHaveBeenCalled();
-    expect(toasts()).toEqual([['DEV-0003 is done and cannot go to the backlog', 'warning']]);
-    expect(useAnnounce().message.value).toBe('DEV-0003 is done and cannot go to the backlog');
+    expect(editTicket).toHaveBeenCalledWith('DEV-0003', { sprint: '' }, 'DEV-0003-h');
+    const [toast] = useToast().toasts.value;
+    expect(toast.message).toBe('Moved DEV-0003 to the backlog. Done tickets are not listed there.');
+    expect(toast.action.label).toBe('Undo');
+    expect(useAnnounce().message.value).toBe(
+      'DEV-0003 moved to the backlog. Done tickets are not listed there. Undo is in the notification.',
+    );
+  });
+
+  it('takes a done ticket out of the rows of its group and lowers the tally', async () => {
+    const { rowsFor, tally } = usePlanningGroups();
+    expect(tally(rowsFor(group('SPRINT-0002')))).toBe('3 tickets, 10 points');
+    await useBacklogMoves().moveToGroup('DEV-0003', usePlanningGroups().backlog);
+    expect(rowsFor(group('SPRINT-0002')).map((t) => t.code)).toEqual(['DEV-0001', 'DEV-0002']);
+    expect(rowsFor(usePlanningGroups().backlog).map((t) => t.code)).not.toContain('DEV-0003');
+    expect(tally(rowsFor(group('SPRINT-0002')))).toBe('2 tickets, 8 points');
+  });
+
+  describe('Undo of a done ticket sent to the backlog', () => {
+    async function sent() {
+      await useBacklogMoves().moveToGroup('DEV-0003', usePlanningGroups().backlog);
+      editTicket.mockClear();
+      useAnnounce().message.value = '';
+      return useToast().toasts.value[0];
+    }
+
+    it('sends the source sprint with the hash the move gave the ticket, and the row returns', async () => {
+      const toast = await sent();
+      await toast.action.run();
+      expect(editTicket).toHaveBeenCalledWith('DEV-0003', { sprint: 'SPRINT-0002' }, 'saved');
+      expect(sprintOf('DEV-0003')).toBe('SPRINT-0002');
+      expect(
+        usePlanningGroups()
+          .rowsFor(group('SPRINT-0002'))
+          .map((t) => t.code),
+      ).toContain('DEV-0003');
+      expect(useAnnounce().message.value).toBe('DEV-0003 moved back to SPRINT-0002');
+    });
+
+    it('shows the conflict text and settles the card on a 409', async () => {
+      const toast = await sent();
+      editTicket.mockRejectedValue(Object.assign(new Error('changed'), { status: 409 }));
+      getTicket.mockResolvedValue(ticket('DEV-0003', { column: 'done', points: 2, hash: 'fresh' }));
+      await toast.action.run();
+      expect(sprintOf('DEV-0003')).toBeFalsy();
+      expect(getTicket).toHaveBeenCalledWith('DEV-0003');
+      expect(toasts().at(-1)).toEqual(['DEV-0003 changed elsewhere. Its row is up to date; move it again.', 'warning']);
+    });
   });
 
   it('sends nothing for a closed sprint', async () => {
@@ -221,5 +266,206 @@ describe('reordering inside a group', () => {
     expect(order('todo').indexOf('DEV-0004')).toBeLessThan(order('todo').indexOf('DEV-0005'));
     await toEdge('DEV-0004', 'top');
     expect(moveTicket).toHaveBeenCalledTimes(2);
+  });
+});
+
+describe('the toast of a move to the top or bottom of a group', () => {
+  it('names a planned sprint, the active sprint and the backlog', async () => {
+    const { toEdge } = useBacklogMoves();
+    useBoard().tickets.value.push(ticket('DEV-0011'));
+    await toEdge('DEV-0005', 'top');
+    expect(toasts().at(-1)).toEqual(['Moved DEV-0005 to the top of SPRINT-0003', 'success']);
+    await toEdge('DEV-0007', 'bottom');
+    expect(toasts().at(-1)).toEqual(['Moved DEV-0007 to the bottom of the backlog', 'success']);
+  });
+
+  it('names the active sprint by its code', async () => {
+    useBoard().tickets.value.push(ticket('DEV-0010', { sprint: 'SPRINT-0002', points: 1 }));
+    await useBacklogMoves().toEdge('DEV-0010', 'top');
+    expect(toasts().at(-1)).toEqual(['Moved DEV-0010 to the top of SPRINT-0002', 'success']);
+  });
+
+  it('keeps the usual toast for a reorder', async () => {
+    await useBacklogMoves().reorder('DEV-0004', 'DEV-0005', false);
+    expect(toasts().at(-1)[0]).toBe('Moved DEV-0004 within todo');
+  });
+});
+
+describe('Alt with Up or Down on a row', () => {
+  const press = (code, name, extra = {}) => {
+    document.body.innerHTML = `<button data-row="${code}"></button><button class="other"></button>`;
+    const e = {
+      target: document.querySelector('[data-row]'),
+      key: name,
+      altKey: true,
+      preventDefault: vi.fn(),
+      ...extra,
+    };
+    return { e, run: () => useBacklogMoves().onMoveKey(e) };
+  };
+  const rows = (code) =>
+    usePlanningGroups()
+      .rowsFor(group(code))
+      .map((t) => t.code);
+
+  beforeEach(() => {
+    localStorage.clear();
+  });
+
+  it('moves down past a same-column neighbor and announces the place', async () => {
+    const { e, run } = press('DEV-0004', 'ArrowDown');
+    await run();
+    expect(e.preventDefault).toHaveBeenCalled();
+    expect(moveTicket).toHaveBeenCalledWith('DEV-0004', 'todo', 2, false);
+    expect(useAnnounce().message.value).toBe('DEV-0004 moved to position 2 of 2 in Todo in SPRINT-0003');
+  });
+
+  it('announces the edge of a column that is not the edge of the group, and sends nothing', async () => {
+    const { run } = press('DEV-0002', 'ArrowUp');
+    await run();
+    expect(moveTicket).not.toHaveBeenCalled();
+    expect(editTicket).not.toHaveBeenCalled();
+    expect(useAnnounce().message.value).toBe('DEV-0002 is first among In progress tickets in SPRINT-0002');
+  });
+
+  it('moves the first row of a group to the end of its column in the previous group', async () => {
+    await press('DEV-0004', 'ArrowUp').run();
+    expect(sprintOf('DEV-0004')).toBe('SPRINT-0002');
+    expect(editTicket).toHaveBeenCalledWith('DEV-0004', { sprint: 'SPRINT-0002' }, 'DEV-0004-h');
+    expect(rows('SPRINT-0002').slice(0, 2)).toEqual(['DEV-0001', 'DEV-0004']);
+  });
+
+  it('moves the first row of a group into a column the previous group has none of with no place', async () => {
+    useBoard().tickets.value.find((t) => t.code === 'DEV-0004').column = 'backlog';
+    await press('DEV-0004', 'ArrowUp').run();
+    expect(editTicket).toHaveBeenCalledTimes(1);
+    expect(moveTicket).not.toHaveBeenCalled();
+  });
+
+  it('moves the last row of a group to the start of its column in the next group', async () => {
+    await press('DEV-0005', 'ArrowDown').run();
+    expect(sprintOf('DEV-0005')).toBe('');
+    expect(editTicket).toHaveBeenCalledWith('DEV-0005', { sprint: '' }, 'DEV-0005-h');
+    expect(moveTicket).toHaveBeenCalledTimes(1);
+    expect(usePlanningGroups().rowsFor(usePlanningGroups().backlog)[1].code).toBe('DEV-0005');
+  });
+
+  it('sends a done ticket at the last row of the last planned sprint to the backlog with Undo', async () => {
+    useBoard().tickets.value.find((t) => t.code === 'DEV-0005').column = 'done';
+    await press('DEV-0005', 'ArrowDown').run();
+    expect(editTicket).toHaveBeenCalledWith('DEV-0005', { sprint: '' }, 'DEV-0005-h');
+    expect(useToast().toasts.value[0].action.label).toBe('Undo');
+  });
+
+  it('skips a collapsed group', async () => {
+    const { usePlanningCollapse } = await import('@/composables/usePlanningCollapse.js');
+    const { toggle } = usePlanningCollapse();
+    toggle(group('SPRINT-0003'));
+    await press('DEV-0003', 'ArrowDown').run();
+    expect(editTicket).toHaveBeenCalledWith('DEV-0003', { sprint: '' }, 'DEV-0003-h');
+    toggle(group('SPRINT-0003'));
+  });
+
+  it('does nothing for the row of a closed sprint', async () => {
+    const { e, run } = press('DEV-0009', 'ArrowDown');
+    await run();
+    expect(e.preventDefault).not.toHaveBeenCalled();
+    expect(editTicket).not.toHaveBeenCalled();
+  });
+
+  it('announces the first and the last ticket of the page', async () => {
+    useBoard().tickets.value = useBoard().tickets.value.filter((t) => t.sprint !== 'SPRINT-0002');
+    useSprints().sprints.value = useSprints().sprints.value.filter((s) => s.state !== 'active');
+    await press('DEV-0004', 'ArrowUp').run();
+    expect(useAnnounce().message.value).toBe('DEV-0004 is the first ticket');
+    await press('DEV-0007', 'ArrowDown').run();
+    expect(useAnnounce().message.value).toBe('DEV-0007 is the last ticket');
+    expect(editTicket).not.toHaveBeenCalled();
+  });
+
+  it.each([{ shiftKey: true }, { ctrlKey: true }, { metaKey: true }, { altKey: false }])(
+    'ignores a key with %o',
+    async (extra) => {
+      const { e, run } = press('DEV-0004', 'ArrowDown', extra);
+      await run();
+      expect(e.preventDefault).not.toHaveBeenCalled();
+      expect(moveTicket).not.toHaveBeenCalled();
+    },
+  );
+
+  it('ignores a target that is not a row button, and other keys', async () => {
+    document.body.innerHTML = '<button data-row="DEV-0004"></button><button class="other"></button>';
+    const outside = {
+      target: document.querySelector('.other'),
+      key: 'ArrowDown',
+      altKey: true,
+      preventDefault: vi.fn(),
+    };
+    await useBacklogMoves().onMoveKey(outside);
+    expect(outside.preventDefault).not.toHaveBeenCalled();
+    const left = press('DEV-0004', 'ArrowLeft');
+    await left.run();
+    expect(left.e.preventDefault).not.toHaveBeenCalled();
+    expect(moveTicket).not.toHaveBeenCalled();
+  });
+
+  it('does nothing for a reader', async () => {
+    seed(false);
+    const { e, run } = press('DEV-0004', 'ArrowDown');
+    await run();
+    expect(e.preventDefault).not.toHaveBeenCalled();
+    expect(moveTicket).not.toHaveBeenCalled();
+  });
+
+  it('puts focus on the row button after a move', async () => {
+    document.body.innerHTML = '<button data-row="DEV-0004"></button>';
+    const target = document.querySelector('[data-row]');
+    await useBacklogMoves().onMoveKey({ target, key: 'ArrowDown', altKey: true, preventDefault: () => {} });
+    expect(document.activeElement).toBe(target);
+  });
+});
+
+describe('announcements and live changes', () => {
+  it('announces the receiving tally for a move to a planned sprint, the backlog and the active sprint', async () => {
+    const { moveToGroup } = useBacklogMoves();
+    await moveToGroup('DEV-0007', group('SPRINT-0003'));
+    expect(useAnnounce().message.value).toBe('DEV-0007 moved to SPRINT-0003, which now has 3 tickets and 3 points');
+    await moveToGroup('DEV-0007', usePlanningGroups().backlog);
+    expect(useAnnounce().message.value).toBe('DEV-0007 moved to the backlog, which now has 2 tickets and 5 points');
+    await moveToGroup('DEV-0007', group('SPRINT-0002'));
+    expect(useAnnounce().message.value).toBe('DEV-0007 moved to SPRINT-0002, which now has 4 tickets and 11 points');
+  });
+
+  it('recomputes the rows and tallies when a ticket changes in the store', () => {
+    const { rowsFor, tally } = usePlanningGroups();
+    const target = group('SPRINT-0003');
+    const other = useBoard().tickets.value.find((t) => t.code === 'DEV-0007');
+    expect(tally(rowsFor(target))).toBe('2 tickets, 2 points');
+    other.sprint = 'SPRINT-0003';
+    other.points = 8;
+    expect(rowsFor(target).map((t) => t.code)).toEqual(['DEV-0004', 'DEV-0005', 'DEV-0007']);
+    expect(tally(rowsFor(target))).toBe('3 tickets, 10 points');
+    other.column = 'in-progress';
+    expect(rowsFor(target).map((t) => t.code)).toEqual(['DEV-0004', 'DEV-0005', 'DEV-0007']);
+    other.column = 'backlog';
+    expect(rowsFor(target).map((t) => t.code)).toEqual(['DEV-0007', 'DEV-0004', 'DEV-0005']);
+  });
+
+  it('sends no request from any path for a reader', async () => {
+    seed(false);
+    const { moveToGroup, reorder, toEdge, onMoveKey } = useBacklogMoves();
+    document.body.innerHTML = '<button data-row="DEV-0004"></button>';
+    await moveToGroup('DEV-0003', usePlanningGroups().backlog);
+    await moveToGroup('DEV-0007', group('SPRINT-0003'));
+    await reorder('DEV-0004', 'DEV-0005', false);
+    await toEdge('DEV-0004', 'bottom');
+    await onMoveKey({
+      target: document.querySelector('[data-row]'),
+      key: 'ArrowDown',
+      altKey: true,
+      preventDefault() {},
+    });
+    expect(editTicket).not.toHaveBeenCalled();
+    expect(moveTicket).not.toHaveBeenCalled();
   });
 });

@@ -33,25 +33,21 @@ const current = ref('');
  *   the menu component, and the ways a row opens the menu and asks whether it is open for it.
  */
 export function usePlanningRowMenu(menu = null) {
-  const { tickets, columns } = useBoard();
+  const { tickets } = useBoard();
   const { canWrite } = useMeta();
   const { groupOf, groupsInOrder, rowsFor } = usePlanningGroups();
   const { moveToGroup, toEdge } = useBacklogMoves();
   const { copyTicketLink } = useCopy();
   const { open } = useTicketRoute();
 
-  const isDone = (column) => columns.value.find((c) => c.name === column)?.resolved === true;
-
-  function targets(card, from) {
-    const list = groupsInOrder()
-      .filter((g) => g.code !== 'backlog' || !isDone(card.column))
-      .map((g) => ({
-        key: `to:${g.code}`,
-        label: g.code === 'backlog' ? 'Backlog' : g.code,
-        role: 'menuitemradio',
-        checked: g.code === from.code,
-        badge: g.state === 'active' ? 'Active' : undefined,
-      }));
+  function targets(from) {
+    const list = groupsInOrder().map((g) => ({
+      key: `to:${g.code}`,
+      label: g.code === 'backlog' ? 'Backlog' : g.code,
+      role: 'menuitemradio',
+      checked: g.code === from.code,
+      badge: g.state === 'active' ? 'Active' : undefined,
+    }));
     return list.length && list.at(-1).key === 'to:backlog'
       ? [...list.slice(0, -1), { separator: true }, list.at(-1)]
       : list;
@@ -68,7 +64,7 @@ export function usePlanningRowMenu(menu = null) {
           key: 'move-to',
           label: 'Move to sprint',
           icon: IconTimer,
-          submenu: targets(card, from),
+          submenu: targets(from),
           submenuLabel: `Move ${code} to`,
         },
         {

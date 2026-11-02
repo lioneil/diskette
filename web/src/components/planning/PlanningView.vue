@@ -11,6 +11,7 @@ import BacklogGroup from '@/components/planning/BacklogGroup.vue';
 import PlanningRowMenu from '@/components/planning/PlanningRowMenu.vue';
 import SprintGroup from '@/components/planning/SprintGroup.vue';
 import ItemDetail from '@/components/ticket/ItemDetail.vue';
+import { useBacklogMoves } from '@/composables/useBacklogMoves.js';
 import { useMeta } from '@/composables/useMeta.js';
 import { usePlanning } from '@/composables/usePlanning.js';
 import { usePlanningCollapse } from '@/composables/usePlanningCollapse.js';
@@ -32,11 +33,12 @@ const { open: planSprint } = useSprintDialog();
 const { active, planned, closed } = usePlanningGroups();
 const { closedOpen, toggleClosed } = usePlanningCollapse();
 const { onKeydown, onFocusin } = usePlanningNavigation();
+const { onMoveKey } = useBacklogMoves();
 const { code, close } = useTicketRoute();
 </script>
 
 <template>
-  <div class="dk-planning" @keydown="onKeydown" @focusin="onFocusin">
+  <div class="dk-planning" @keydown.capture="onMoveKey" @keydown="onKeydown" @focusin="onFocusin">
     <div class="dk-planning-page">
       <div class="page-head">
         <div class="top">

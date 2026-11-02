@@ -5,10 +5,13 @@ import { useBoard } from '@/composables/useBoard.js';
 import { useDropPosition } from '@/composables/useDropPosition.js';
 import { useFormat } from '@/composables/useFormat.js';
 import { useMeta } from '@/composables/useMeta.js';
+import { usePlanningCollapse } from '@/composables/usePlanningCollapse.js';
 import { usePlanningGroups } from '@/composables/usePlanningGroups.js';
 import { useTicketWrites } from '@/composables/useTicketWrites.js';
 import { useToast } from '@/composables/useToast.js';
 
+const ARROWS = { ArrowUp: true, ArrowDown: false };
+const DONE_TOAST = (code) => `Moved ${code} to the backlog. Done tickets are not listed there.`;
 const points = (ticket) => ticket.points ?? 0;
 
 /**
@@ -17,11 +20,13 @@ const points = (ticket) => ticket.points ?? 0;
  * goes back when the server refuses, and each is announced for a screen reader. A viewer without write access makes
  * no request.
  * @returns {{
+ *   onMoveKey: (e: KeyboardEvent) => Promise<void>,
  *   moveToGroup: (code: string, group: object, place?: { after?: string, before?: string } | null) => Promise<void>,
- *   reorder: (code: string, neighbor: string, up: boolean) => Promise<void>,
+ *   reorder: (code: string, neighbor: string, up: boolean, said?: string) => Promise<void>,
  *   toEdge: (code: string, edge: 'top' | 'bottom') => Promise<void>,
- * }} Move a ticket to a group, optionally next to a ticket of its column there; move it past a neighbor of its
- *   column in its own group; and move it to the first or last place of its column in its group.
+ * }} The handler of Alt with Up or Down on a row, which moves the ticket one place or into the neighboring group; move
+ *   a ticket to a group, optionally next to a ticket of its column there; move it past a neighbor of its column in its
+ *   own group, with the toast text it is given; and move it to the first or last place of its column in its group.
  */
 export function useBacklogMoves() {
   const { tickets, columns, columnTitle } = useBoard();
@@ -31,7 +36,8 @@ export function useBacklogMoves() {
   const { toast } = useToast();
   const { dropPosition } = useDropPosition();
   const { count } = useFormat();
-  const { active, backlog, rowsFor, lane, groupOf, tallyAfter } = usePlanningGroups();
+  const { isCollapsed } = usePlanningCollapse();
+  const { active, backlog, rowsFor, lane, groupOf, groupsInOrder, tallyAfter } = usePlanningGroups();
 
   const cardOf = (code) => tickets.value.find((t) => t.code === code);
   const isResolved = (column) => columns.value.find((c) => c.name === column)?.resolved === true;
@@ -75,20 +81,38 @@ export function useBacklogMoves() {
     say(`${code} changed elsewhere. Its row is up to date; move it again.`, 'warning');
   }
 
+  // Puts a done ticket that was sent to the backlog back in the sprint it came from, with the hash the move gave it.
+  async function moveBack(code, from) {
+    const card = cardOf(code);
+    if (!canWrite.value || !card) return;
+    const result = await saveEdit(code, { sprint: from.code }, card.hash, `Moved ${code} back to ${from.code}`);
+    if (result.conflict) return settleConflict(code);
+    if (result.error) return say(result.error.message);
+    announce(`${code} moved back to ${from.code}`);
+    await focusRow(code);
+  }
+
   async function moveToGroup(code, group, place = null) {
     const card = cardOf(code);
     if (!canWrite.value || !card) return;
     if (group.state === 'closed') return say(`${group.name} is closed and cannot take tickets`, 'warning');
-    if (group.code === backlog.code && isResolved(card.column)) {
-      return say(`${code} is done and cannot go to the backlog`, 'warning');
-    }
     const from = groupOf(code);
     if (from.code === group.code && !place) return;
     const wasIn = from.code === group.code;
-    const said = wasIn ? undefined : toastFor(card, from, group);
-    const told = `${code} moved to ${nameOf(group)}, which now has ${tallyAfter(group, code).replace(', ', ' and ')}`;
+    const doneToBacklog = group.code === backlog.code && isResolved(card.column);
+    const said = wasIn ? undefined : doneToBacklog ? DONE_TOAST(code) : toastFor(card, from, group);
+    const told = doneToBacklog
+      ? `${code} moved to the backlog. Done tickets are not listed there. Undo is in the notification.`
+      : `${code} moved to ${nameOf(group)}, which now has ${tallyAfter(group, code).replace(', ', ' and ')}`;
+    const undo = doneToBacklog ? { label: 'Undo', run: () => moveBack(code, from) } : undefined;
     if (!wasIn) {
-      const result = await saveEdit(code, { sprint: group.code === backlog.code ? '' : group.code }, card.hash, said);
+      const result = await saveEdit(
+        code,
+        { sprint: group.code === backlog.code ? '' : group.code },
+        card.hash,
+        said,
+        undo,
+      );
       if (result.conflict) return settleConflict(code);
       if (result.error) return say(result.error.message);
     }
@@ -98,7 +122,7 @@ export function useBacklogMoves() {
     await focusRow(code);
   }
 
-  async function reorder(code, neighbor, up) {
+  async function reorder(code, neighbor, up, said) {
     const card = cardOf(code);
     if (!canWrite.value || !card) return;
     const group = groupOf(code);
@@ -108,6 +132,8 @@ export function useBacklogMoves() {
       code,
       card.column,
       dropPosition(lane(card.column), code, up ? { before: neighbor } : { after: neighbor }),
+      false,
+      said,
     );
     announce(
       `${code} moved to position ${place} of ${others.length + 1} in ${columnTitle(card.column)} in ${nameOf(group)}`,
@@ -122,8 +148,43 @@ export function useBacklogMoves() {
     const shown = inColumn(groupOf(code), card.column).map((t) => t.code);
     const target = edge === 'top' ? shown[0] : shown.at(-1);
     if (shown.length < 2 || target === code) return;
-    await reorder(code, target, edge === 'top');
+    const group = groupOf(code);
+    await reorder(
+      code,
+      target,
+      edge === 'top',
+      `Moved ${code} to the ${edge === 'top' ? 'top' : 'bottom'} of ${nameOf(group)}`,
+    );
   }
 
-  return { moveToGroup, reorder, toEdge };
+  // Moves the focused ticket one place among its column's tickets. At the first or last row of its group it goes into
+  // the previous or next group that is shown; elsewhere at the edge of its column it stays and the edge is announced.
+  async function onMoveKey(e) {
+    const row = e.target.closest?.('[data-row]');
+    if (!row || !canWrite.value || !e.altKey || e.ctrlKey || e.metaKey || e.shiftKey || !(e.key in ARROWS)) return;
+    const code = row.dataset.row;
+    const card = cardOf(code);
+    const from = card && groupOf(code);
+    if (!from || from.state === 'closed') return;
+    e.preventDefault();
+    const up = ARROWS[e.key];
+    const rows = rowsFor(from);
+    const same = inColumn(from, card.column);
+    const neighbor = same[same.findIndex((t) => t.code === code) + (up ? -1 : 1)];
+    if (neighbor) return reorder(code, neighbor.code, up);
+    const atEdge = (up ? rows[0] : rows.at(-1))?.code === code;
+    const shown = groupsInOrder().filter((g) => g.code === from.code || !isCollapsed(g));
+    const target = shown[shown.findIndex((g) => g.code === from.code) + (up ? -1 : 1)];
+    if (!atEdge) {
+      return announce(
+        `${code} is ${up ? 'first' : 'last'} among ${columnTitle(card.column)} tickets in ${nameOf(from)}`,
+      );
+    }
+    if (!target) return announce(`${code} is the ${up ? 'first' : 'last'} ticket`);
+    const there = inColumn(target, card.column);
+    const next = up ? there.at(-1) : there[0];
+    await moveToGroup(code, target, next ? (up ? { after: next.code } : { before: next.code }) : null);
+  }
+
+  return { onMoveKey, moveToGroup, reorder, toEdge };
 }

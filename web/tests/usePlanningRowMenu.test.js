@@ -77,10 +77,15 @@ describe('the row menu items', () => {
     expect(move.submenu.at(-1)).toMatchObject({ key: 'to:backlog', label: 'Backlog', checked: true });
   });
 
-  it('leaves the backlog out for a done ticket', async () => {
+  it('lists the backlog for a done ticket as for any other', async () => {
     const { items } = await load();
-    expect(keys(items('DEV-0003')[1].submenu)).not.toContain('to:backlog');
-    expect(keys(items('DEV-0003')[1].submenu)).not.toContain('separator');
+    expect(keys(items('DEV-0003')[1].submenu)).toEqual([
+      'to:SPRINT-0002',
+      'to:SPRINT-0003',
+      'to:SPRINT-0004',
+      'separator',
+      'to:backlog',
+    ]);
   });
 
   it('gives a reader Open and Copy link only', async () => {
