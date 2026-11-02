@@ -29,9 +29,11 @@ const queued = new Map();
  *   moveToGroup: (code: string, group: object, position?: number | null, motion?: { animate?: boolean }) => Promise<void>,
  *   reorder: (code: string, position: number, said?: string, motion?: { animate?: boolean }) => Promise<void>,
  *   toEdge: (code: string, edge: 'top' | 'bottom') => Promise<void>,
+ *   removeRow: (code: string, write: () => Promise<boolean>) => Promise<void>,
  * }} The handler of Alt with Up or Down on a row, which moves the ticket one place or into the neighboring group; move
  *   a ticket to a group, optionally to a 0-based position there; move it to a 0-based position in its own group, with
- *   the toast text it is given (both take `{ animate: true }` to show where the row went); and move it to the first or last place of its group.
+ *   the toast text it is given (both take `{ animate: true }` to show where the row went); and move it to the first or last place of its group; and run a write that removes a ticket, then focus the row that was
+ *   below it, else the row above, else the group's chevron, or the row itself when the write did not remove it.
  */
 export function useBacklogMoves() {
   const { tickets, columns } = useBoard();
@@ -146,6 +148,14 @@ export function useBacklogMoves() {
     await (doneToBacklog ? focusAt(leaving) : focusRow(code));
   }
 
+  // Runs a write that removes the ticket and focuses where the ticket was once it has left, or the row itself when the
+  // write did not remove it.
+  async function removeRow(code, write) {
+    const leaving = selectorAfterLeaving(code, groupOf(code));
+    if (await write()) await focusAt(leaving);
+    else await focusRow(code);
+  }
+
   // Runs work for code once the move before it on code has been answered, so it reads the card's hash and place as that
   // move left them.
   function inOrder(code, work) {
@@ -213,5 +223,5 @@ export function useBacklogMoves() {
     await moveToGroup(code, target, up ? rowsFor(target).length : 0, { animate: true });
   }
 
-  return { onMoveKey, moveToGroup, reorder, toEdge };
+  return { onMoveKey, moveToGroup, reorder, toEdge, removeRow };
 }

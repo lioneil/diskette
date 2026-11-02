@@ -604,3 +604,51 @@ describe('showing where a moved row went', () => {
     expect(played).not.toHaveBeenCalled();
   });
 });
+
+describe('removing a row', () => {
+  const rowsOf = (code) =>
+    usePlanningGroups()
+      .rowsFor(group(code))
+      .map((t) => t.code);
+  const drawRows = (code) => {
+    document.body.innerHTML = `<article data-group="${code}"><button data-chevron></button>${rowsOf(code)
+      .map((c) => `<button data-row="${c}"></button>`)
+      .join('')}</article>`;
+  };
+  const leave = (code) => async () => {
+    useBoard().tickets.value = useBoard().tickets.value.filter((t) => t.code !== code);
+    return true;
+  };
+  const focused = () => document.activeElement;
+
+  it('focuses the row that was below when the write succeeds', async () => {
+    drawRows('SPRINT-0002');
+    const [first, second] = rowsOf('SPRINT-0002');
+    await useBacklogMoves().removeRow(first, leave(first));
+    expect(focused()).toBe(document.querySelector(`[data-row="${second}"]`));
+  });
+
+  it('focuses the row above for the last row of its group', async () => {
+    drawRows('SPRINT-0002');
+    const rows = rowsOf('SPRINT-0002');
+    const last = rows.at(-1);
+    await useBacklogMoves().removeRow(last, leave(last));
+    expect(focused()).toBe(document.querySelector(`[data-row="${rows.at(-2)}"]`));
+  });
+
+  it('focuses the group chevron for the only row', async () => {
+    drawRows('SPRINT-0003');
+    useBoard().tickets.value = useBoard().tickets.value.filter((t) => t.code !== 'DEV-0004');
+    drawRows('SPRINT-0003');
+    await useBacklogMoves().removeRow('DEV-0005', leave('DEV-0005'));
+    expect(focused()).toBe(document.querySelector('[data-group="SPRINT-0003"] [data-chevron]'));
+  });
+
+  it('focuses the row itself when the write resolves false', async () => {
+    drawRows('SPRINT-0002');
+    const [first] = rowsOf('SPRINT-0002');
+    await useBacklogMoves().removeRow(first, async () => false);
+    expect(focused()).toBe(document.querySelector(`[data-row="${first}"]`));
+    expect(rowsOf('SPRINT-0002')).toContain(first);
+  });
+});
