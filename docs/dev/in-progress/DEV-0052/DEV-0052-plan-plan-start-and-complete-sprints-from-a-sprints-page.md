@@ -2233,7 +2233,7 @@ A writer can plan a sprint, edit it through the dialog (with the conflict notice
 - Produces: `createSprint(fields)`, `editSprint(code, fields, expectedHash)`, `startSprint(code)`, `completeSprint(code)` in `web/src/api/sprints.js`
 - Produces: `useSprintWrites() -> { plan(fields), edit(code, fields, hash), start(code), complete(code) }`. Each resolves to the sprint the server answered, or `null` after toasting a refusal. `edit` throws the error when its status is 409. Each success reloads the sprints and the tickets, toasts and announces.
 
-- [ ] **Step 1: Write the failing tests.** Create `web/tests/sprintsApi.test.js`:
+- [x] **Step 1: Write the failing tests.** Create `web/tests/sprintsApi.test.js`:
 
 ```js
 import { beforeEach, describe, expect, it, vi } from 'vitest';
@@ -2388,8 +2388,8 @@ describe('the sprint writes', () => {
 });
 ```
 
-- [ ] **Step 2: Run them, watch them fail.** `cd /storage/development/lioneil/diskette/web && npx vitest run tests/sprintsApi.test.js tests/useSprintWrites.test.js` → FAIL (`createSprint` is not a function; module not found).
-- [ ] **Step 3: Implement.** Replace `web/src/api/sprints.js`:
+- [x] **Step 2: Run them, watch them fail.** `cd /storage/development/lioneil/diskette/web && npx vitest run tests/sprintsApi.test.js tests/useSprintWrites.test.js` → FAIL (`createSprint` is not a function; module not found).
+- [x] **Step 3: Implement.** Replace `web/src/api/sprints.js`:
 
 ```js
 import { json, send } from '@/api/client.js';
@@ -2502,8 +2502,8 @@ export function useSprintWrites() {
 }
 ```
 
-- [ ] **Step 4: Run them, watch them pass.** `npx vitest run tests/sprintsApi.test.js tests/useSprintWrites.test.js` → 9 passed.
-- [ ] **Step 5: Commit.** `cd /storage/development/lioneil/diskette && git add web/src/api/sprints.js web/src/composables/useSprintWrites.js web/tests/sprintsApi.test.js web/tests/useSprintWrites.test.js && git commit -m "feat(web): plan, edit, start and complete sprints through the API"`
+- [x] **Step 4: Run them, watch them pass.** `npx vitest run tests/sprintsApi.test.js tests/useSprintWrites.test.js` → 9 passed.
+- [x] **Step 5: Commit.** `cd /storage/development/lioneil/diskette && git add web/src/api/sprints.js web/src/composables/useSprintWrites.js web/tests/sprintsApi.test.js web/tests/useSprintWrites.test.js && git commit -m "feat(web): plan, edit, start and complete sprints through the API"`
 
 ### Task 9: A list of tickets in the confirm dialog
 
@@ -2514,7 +2514,7 @@ export function useSprintWrites() {
 **Interfaces:**
 - Produces: `useConfirm().ask({ title, message, action, cancel?, typed?, items? })`, where `items` is `Array<{ code: string, title: string, points: number | null }>` (default `[]`) that the dialog lists between its title and its message; `request.value.items` always an array
 
-- [ ] **Step 1: Write the failing test.** Create `web/tests/useConfirm.test.js`:
+- [x] **Step 1: Write the failing test.** Create `web/tests/useConfirm.test.js`:
 
 ```js
 // @vitest-environment happy-dom
@@ -2545,8 +2545,8 @@ describe('the confirm dialog request', () => {
 });
 ```
 
-- [ ] **Step 2: Run it, watch it fail.** `npx vitest run tests/useConfirm.test.js` → FAIL (`items` is undefined).
-- [ ] **Step 3: Implement.** In `web/src/composables/useConfirm.js` change the top comment's last sentence and `ask`:
+- [x] **Step 2: Run it, watch it fail.** `npx vitest run tests/useConfirm.test.js` → FAIL (`items` is undefined).
+- [x] **Step 3: Implement.** In `web/src/composables/useConfirm.js` change the top comment's last sentence and `ask`:
 
 ```js
 // The app's one confirm dialog. ask shows it and resolves true when the user confirms, and false when they cancel or
@@ -2612,8 +2612,8 @@ and add to its `<style scoped>`:
 }
 ```
 
-- [ ] **Step 4: Run it, watch it pass.** `npx vitest run tests/useConfirm.test.js` → 2 passed; `npx eslint src/components/controls src/composables && npx prettier --check src/components/controls src/composables` → no output.
-- [ ] **Step 5: Commit.** `cd /storage/development/lioneil/diskette && git add web/src/composables/useConfirm.js web/src/components/controls/ConfirmDialog.vue web/tests/useConfirm.test.js && git commit -m "feat(web): list tickets in the confirm dialog"`
+- [x] **Step 4: Run it, watch it pass.** `npx vitest run tests/useConfirm.test.js` → 2 passed; `npx eslint src/components/controls src/composables && npx prettier --check src/components/controls src/composables` → no output.
+- [x] **Step 5: Commit.** `cd /storage/development/lioneil/diskette && git add web/src/composables/useConfirm.js web/src/components/controls/ConfirmDialog.vue web/tests/useConfirm.test.js && git commit -m "feat(web): list tickets in the confirm dialog"`
 
 ### Task 10: Focus after a change and the sprint dialog's state
 
@@ -2626,7 +2626,7 @@ and add to its `<style scoped>`:
 - Produces: `usePlanningFocus() -> { focusGroup(code): Promise<void> }`, which focuses the chevron of the group whose element has `data-group="<code>"` once the page has drawn
 - Produces: `useSprintDialog() -> { isOpen, title, code, form: Ref<{name, start, end, goal}>, error, conflict: Ref<{hash} | null>, busy, startLocked, endLocked, endRequired, open(sprint?), close(), submit(), takeTheirs(), keepMine(), copyMine() }`. `open()` plans a sprint; `open(sprint)` edits it
 
-- [ ] **Step 1: Write the failing test.** Create `web/tests/useSprintDialog.test.js`:
+- [x] **Step 1: Write the failing test.** Create `web/tests/useSprintDialog.test.js`:
 
 ```js
 // @vitest-environment happy-dom
@@ -2780,8 +2780,8 @@ describe('the sprint dialog', () => {
 });
 ```
 
-- [ ] **Step 2: Run it, watch it fail.** `npx vitest run tests/useSprintDialog.test.js` → FAIL (module not found).
-- [ ] **Step 3: Implement.** Create `web/src/composables/usePlanningFocus.js`:
+- [x] **Step 2: Run it, watch it fail.** `npx vitest run tests/useSprintDialog.test.js` → FAIL (module not found).
+- [x] **Step 3: Implement.** Create `web/src/composables/usePlanningFocus.js`:
 
 ```js
 import { nextTick } from 'vue';
@@ -2960,8 +2960,8 @@ export function useSprintDialog() {
 }
 ```
 
-- [ ] **Step 4: Run it, watch it pass.** `npx vitest run tests/useSprintDialog.test.js` → 9 passed.
-- [ ] **Step 5: Commit.** `cd /storage/development/lioneil/diskette && git add web/src/composables/usePlanningFocus.js web/src/composables/useSprintDialog.js web/tests/useSprintDialog.test.js && git commit -m "feat(web): add the state of the plan and edit sprint dialog"`
+- [x] **Step 4: Run it, watch it pass.** `npx vitest run tests/useSprintDialog.test.js` → 9 passed.
+- [x] **Step 5: Commit.** `cd /storage/development/lioneil/diskette && git add web/src/composables/usePlanningFocus.js web/src/composables/useSprintDialog.js web/tests/useSprintDialog.test.js && git commit -m "feat(web): add the state of the plan and edit sprint dialog"`
 
 ### Task 11: Form modals share one control height and mark required fields
 
@@ -2972,7 +2972,7 @@ export function useSprintDialog() {
 **Interfaces:**
 - Produces: every `.dialog` that contains a `<form>` has text inputs and footer buttons 41 px tall, and a `.field` whose input is `:required` shows a red asterisk after its label.
 
-- [ ] **Step 1: The two rules.** Append to `web/src/styles/app.css`:
+- [x] **Step 1: The two rules.** Append to `web/src/styles/app.css`:
 
 ```css
 
@@ -2994,7 +2994,7 @@ export function useSprintDialog() {
 }
 ```
 
-- [ ] **Step 2: The New ticket modal.** In `web/src/components/board/NewTicketModal.vue` replace
+- [x] **Step 2: The New ticket modal.** In `web/src/components/board/NewTicketModal.vue` replace
 
 ```vue
         <div class="dialog-body dk-form">
@@ -3018,7 +3018,7 @@ with
 
 and change the `</div>` that closes `dk-form`, directly above `<template #foot>`, to `</form>`.
 
-- [ ] **Step 3: The typed confirmation.** In `web/src/components/controls/ConfirmDialog.vue` replace the `<TextField v-if="request.typed" ... />` element with the same field inside a form, marked required:
+- [x] **Step 3: The typed confirmation.** In `web/src/components/controls/ConfirmDialog.vue` replace the `<TextField v-if="request.typed" ... />` element with the same field inside a form, marked required:
 
 ```vue
         <form v-if="request.typed" @submit.prevent="confirm">
@@ -3035,8 +3035,8 @@ and change the `</div>` that closes `dk-form`, directly above `<template #foot>`
         </form>
 ```
 
-- [ ] **Step 4: Check it.** `cd /storage/development/lioneil/diskette/web && npx eslint src && npx prettier --check src && npx stylelint "src/**/*.{vue,css}" && npx vitest run 2>&1 | tail -6` → no lint output, every test file passed.
-- [ ] **Step 5: Commit.** `cd /storage/development/lioneil/diskette && git add web/src/styles/app.css web/src/components && git commit -m "feat(web): size form dialog controls alike and mark required fields"`
+- [x] **Step 4: Check it.** `cd /storage/development/lioneil/diskette/web && npx eslint src && npx prettier --check src && npx stylelint "src/**/*.{vue,css}" && npx vitest run 2>&1 | tail -6` → no lint output, every test file passed.
+- [x] **Step 5: Commit.** `cd /storage/development/lioneil/diskette && git add web/src/styles/app.css web/src/components && git commit -m "feat(web): size form dialog controls alike and mark required fields"`
 
 ### Task 12: The sprint dialog and the Plan a sprint buttons
 
@@ -3048,7 +3048,7 @@ and change the `</div>` that closes `dk-form`, directly above `<template #foot>`
 **Interfaces:**
 - Consumes: `useSprintDialog() -> { isOpen, title, code, form, error, conflict, busy, startLocked, endLocked, endRequired, close, submit, takeTheirs, keepMine, copyMine }`, `ConflictNotice` props `{ code, state: 'conflict' }` and events `copy`, `take`, `keep`
 
-- [ ] **Step 1: The dialog.** Create `web/src/components/planning/SprintDialog.vue`:
+- [x] **Step 1: The dialog.** Create `web/src/components/planning/SprintDialog.vue`:
 
 ```vue
 <script setup>
@@ -3151,7 +3151,7 @@ const {
 </style>
 ```
 
-- [ ] **Step 2: Wire the buttons.** In `web/src/components/planning/PlanningView.vue`: add imports `import Kbd from '@/components/controls/Kbd.vue';`, `import IconPlus from '@/components/icons/IconPlus.vue';`, `import SprintDialog from '@/components/planning/SprintDialog.vue';` and `import { useSprintDialog } from '@/composables/useSprintDialog.js';` (each in the alphabetical place among the existing imports), and after `const { canWrite } = useMeta();` add `const { open: planSprint } = useSprintDialog();`. Replace `<div class="actions"></div>` with:
+- [x] **Step 2: Wire the buttons.** In `web/src/components/planning/PlanningView.vue`: add imports `import Kbd from '@/components/controls/Kbd.vue';`, `import IconPlus from '@/components/icons/IconPlus.vue';`, `import SprintDialog from '@/components/planning/SprintDialog.vue';` and `import { useSprintDialog } from '@/composables/useSprintDialog.js';` (each in the alphabetical place among the existing imports), and after `const { canWrite } = useMeta();` add `const { open: planSprint } = useSprintDialog();`. Replace `<div class="actions"></div>` with:
 
 ```vue
           <div class="actions">
@@ -3188,8 +3188,8 @@ Add `<SprintDialog />` as the last element of the template, after the `</Telepor
 }
 ```
 
-- [ ] **Step 3: Check it.** `cd /storage/development/lioneil/diskette/web && npx eslint src && npx prettier --check src && npx stylelint "src/**/*.{vue,css}" && npx vitest run 2>&1 | tail -6` → no lint output, every test file passed.
-- [ ] **Step 4: Commit.** `cd /storage/development/lioneil/diskette && git add web/src/components/planning && git commit -m "feat(web): add the plan and edit sprint dialog to the Planning page"`
+- [x] **Step 3: Check it.** `cd /storage/development/lioneil/diskette/web && npx eslint src && npx prettier --check src && npx stylelint "src/**/*.{vue,css}" && npx vitest run 2>&1 | tail -6` → no lint output, every test file passed.
+- [x] **Step 4: Commit.** `cd /storage/development/lioneil/diskette && git add web/src/components/planning && git commit -m "feat(web): add the plan and edit sprint dialog to the Planning page"`
 
 ### Task 13: Start and Complete
 
@@ -3201,7 +3201,7 @@ Add `<SprintDialog />` as the last element of the template, after the `</Telepor
 - Consumes: `usePlanningGroups() -> { active, completion(code), backlog }`, `useSprintWrites() -> { start, complete }`, `useConfirm() -> { ask }`, `usePlanningFocus() -> { focusGroup }`, `useFormat() -> { count }`
 - Produces: `useSprintActions(sprint: MaybeRefOrGetter<Sprint>) -> { startReason: ComputedRef<string>, start(): Promise<void>, complete(): Promise<void> }`. `startReason` is `"Complete SPRINT-0002 first"` while another sprint is active, else an empty string; `start` does nothing while it is not empty.
 
-- [ ] **Step 1: Write the failing test.** Create `web/tests/useSprintActions.test.js`:
+- [x] **Step 1: Write the failing test.** Create `web/tests/useSprintActions.test.js`:
 
 ```js
 // @vitest-environment happy-dom
@@ -3339,8 +3339,8 @@ describe('completing a sprint', () => {
 });
 ```
 
-- [ ] **Step 2: Run it, watch it fail.** `npx vitest run tests/useSprintActions.test.js` → FAIL (module not found).
-- [ ] **Step 3: Implement.** Create `web/src/composables/useSprintActions.js`:
+- [x] **Step 2: Run it, watch it fail.** `npx vitest run tests/useSprintActions.test.js` → FAIL (module not found).
+- [x] **Step 3: Implement.** Create `web/src/composables/useSprintActions.js`:
 
 ```js
 import { computed, toValue } from 'vue';
@@ -3400,8 +3400,8 @@ export function useSprintActions(sprint) {
 }
 ```
 
-- [ ] **Step 4: Run it, watch it pass.** `npx vitest run tests/useSprintActions.test.js` → 7 passed.
-- [ ] **Step 5: Commit.** `cd /storage/development/lioneil/diskette && git add web/src/composables/useSprintActions.js web/tests/useSprintActions.test.js && git commit -m "feat(web): start a sprint and complete the active one after a confirmation"`
+- [x] **Step 4: Run it, watch it pass.** `npx vitest run tests/useSprintActions.test.js` → 7 passed.
+- [x] **Step 5: Commit.** `cd /storage/development/lioneil/diskette && git add web/src/composables/useSprintActions.js web/tests/useSprintActions.test.js && git commit -m "feat(web): start a sprint and complete the active one after a confirmation"`
 
 ### Task 14: The sprint menu, and the card's buttons
 
@@ -3414,7 +3414,7 @@ export function useSprintActions(sprint) {
 - Produces: a `DropMenu` item with `disabled: true` is not picked, shows `aria-disabled="true"` and its `hint` as the `title`
 - Produces: `useSprintMenu(sprint) -> { items: ComputedRef<Array<{key, label, icon, disabled?, hint?}>>, pick(key): void }`. A writer's items are `edit`, `start` (planned sprints only), `filter` and `copy`; a reader's are `filter` and `copy`.
 
-- [ ] **Step 1: Write the failing tests.** Append to `web/tests/useDropMenu.test.js`:
+- [x] **Step 1: Write the failing tests.** Append to `web/tests/useDropMenu.test.js`:
 
 ```js
 describe('pick', () => {
@@ -3550,8 +3550,8 @@ describe('the sprint menu', () => {
 });
 ```
 
-- [ ] **Step 2: Run them, watch them fail.** `npx vitest run tests/useDropMenu.test.js tests/useSprintMenu.test.js` → FAIL (a disabled item is still picked; `useSprintMenu.js` not found).
-- [ ] **Step 3: Disabled menu items.** In `web/src/composables/useDropMenu.js` change `pick`:
+- [x] **Step 2: Run them, watch them fail.** `npx vitest run tests/useDropMenu.test.js tests/useSprintMenu.test.js` → FAIL (a disabled item is still picked; `useSprintMenu.js` not found).
+- [x] **Step 3: Disabled menu items.** In `web/src/composables/useDropMenu.js` change `pick`:
 
 ```js
   function pick(i) {
@@ -3579,7 +3579,7 @@ and add to its `<style scoped>`:
 }
 ```
 
-- [ ] **Step 4: The menu composable.** Create `web/src/composables/useSprintMenu.js`:
+- [x] **Step 4: The menu composable.** Create `web/src/composables/useSprintMenu.js`:
 
 ```js
 import { computed, nextTick, toValue } from 'vue';
@@ -3650,7 +3650,7 @@ export function useSprintMenu(sprint) {
 }
 ```
 
-- [ ] **Step 5: The card's buttons.** In `web/src/components/planning/SprintGroup.vue` add imports (alphabetical among the existing ones): `import DropMenu from '@/components/controls/DropMenu.vue';`, `import IconCheck from '@/components/icons/IconCheck.vue';`, `import IconEllipsis from '@/components/icons/IconEllipsis.vue';`, `import IconZap from '@/components/icons/IconZap.vue';`, `import { useSprintActions } from '@/composables/useSprintActions.js';`, `import { useSprintMenu } from '@/composables/useSprintMenu.js';`. After the `useSprintGroup` line add:
+- [x] **Step 5: The card's buttons.** In `web/src/components/planning/SprintGroup.vue` add imports (alphabetical among the existing ones): `import DropMenu from '@/components/controls/DropMenu.vue';`, `import IconCheck from '@/components/icons/IconCheck.vue';`, `import IconEllipsis from '@/components/icons/IconEllipsis.vue';`, `import IconZap from '@/components/icons/IconZap.vue';`, `import { useSprintActions } from '@/composables/useSprintActions.js';`, `import { useSprintMenu } from '@/composables/useSprintMenu.js';`. After the `useSprintGroup` line add:
 
 ```js
 const { startReason, start, complete } = useSprintActions(() => props.sprint);
@@ -3710,13 +3710,13 @@ and to its `<style scoped>`:
 }
 ```
 
-- [ ] **Step 6: Run everything, then commit.** `cd /storage/development/lioneil/diskette/web && npx vitest run 2>&1 | tail -8` → every file passed, then `npx eslint . && npx prettier --check . && npx stylelint "src/**/*.{vue,css}"` → no output. `cd /storage/development/lioneil/diskette && git add web/src web/tests && git commit -m "feat(web): add the sprint menu and the Start and Complete buttons to each card"`
+- [x] **Step 6: Run everything, then commit.** `cd /storage/development/lioneil/diskette/web && npx vitest run 2>&1 | tail -8` → every file passed, then `npx eslint . && npx prettier --check . && npx stylelint "src/**/*.{vue,css}"` → no output. `cd /storage/development/lioneil/diskette && git add web/src web/tests && git commit -m "feat(web): add the sprint menu and the Start and Complete buttons to each card"`
 
 ### Testing
 
-- [ ] **Unit** · `web/tests/sprintsApi.test.js` (the four calls), `useSprintWrites.test.js` (messages, reloads, refusals, the 409 throw), `useConfirm.test.js` (the items list), `useSprintDialog.test.js` (blank name, changed fields only, hash, locks, refusal, conflict, take theirs, keep mine, focus), `useSprintActions.test.js` (blocked Start, Complete message variants, Cancel, focus), `useSprintMenu.test.js` (items for writer and reader, disabled Start, copy, filter, edit), `useDropMenu.test.js` (a disabled item is not picked).
+- [x] **Unit** · `web/tests/sprintsApi.test.js` (the four calls), `useSprintWrites.test.js` (messages, reloads, refusals, the 409 throw), `useConfirm.test.js` (the items list), `useSprintDialog.test.js` (blank name, changed fields only, hash, locks, refusal, conflict, take theirs, keep mine, focus), `useSprintActions.test.js` (blocked Start, Complete message variants, Cancel, focus), `useSprintMenu.test.js` (items for writer and reader, disabled Start, copy, filter, edit), `useDropMenu.test.js` (a disabled item is not picked).
 - [x] **Feature** · N/A: no component test library; the dialog, buttons and menu are driven in the Manual below.
-- [ ] **Verification** · Spec VP-5, VP-6, VP-7 and the form-modal half of VP-11. Tick only after each Verified when holds (use the `verification` skill).
+- [x] **Verification** · Spec VP-5, VP-6, VP-7 and the form-modal half of VP-11. Tick only after each Verified when holds (use the `verification` skill).
 
 ##### Manual *(covers VP-5, VP-6, VP-7, VP-11)*
 1. Build the board and the binary: `cd /storage/development/lioneil/diskette/web && npm run build && cd .. && go build -o /tmp/diskette ./cmd/diskette`. Expect no error output.
