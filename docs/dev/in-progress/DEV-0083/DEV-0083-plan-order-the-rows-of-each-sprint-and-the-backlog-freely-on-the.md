@@ -230,7 +230,7 @@ Web only, no Go change and no new route. The slice ships and tests on its own on
 
 The rules are the Go function's, repeated here. `cur` is the index of `code` in `rows`, or -1. `others` is `rows` without `code`. `i` is `position` clamped to 0 through `others.length`. When `cur === i` return `{}`. Walk the rows above `i`; each one with no rank (`rank == null`) gets the previous row's rank plus 1024 (the first gets 1024) and is recorded as changed. `a` is the rank of the row above after that, or 0 when `i === 0`. `b` is the rank of `others[i]` when it has one. With no `b`, `code` gets `a + 1024`. With `b - a >= 2`, `code` gets `a + Math.floor((b - a) / 2)`. Otherwise every row of the new order from the top down to the last ranked row (`code` included) is renumbered 1024, 2048, 3072 and so on, and unranked rows below the last ranked row are left alone. Only tickets whose rank differs from the one they had are returned; when `cur === -1`, `code` is always returned.
 
-- [ ] **Step 1: Write the failing test** `web/tests/usePlanningRanks.test.js`, one `it` per case. Rows are `code:rank` in planning order, `-` for no rank:
+- [x] **Step 1: Write the failing test** `web/tests/usePlanningRanks.test.js`, one `it` per case. Rows are `code:rank` in planning order, `-` for no rank:
   - Midpoint: `[A:1024, B:2048, C:3072]`, move C to 1 → `{ C: 1536 }`.
   - Top: `[A:1024, B:2048]`, move B to 0 → `{ B: 512 }`.
   - After the last ranked row: `[A:1024, B:2048, C:3072]`, move A to 2 → `{ A: 4096 }`.
@@ -246,10 +246,10 @@ The rules are the Go function's, repeated here. `cur` is the index of `code` in 
   - From another group into a ranked group: `[A:1024, B:2048]`, place X at 1 → `{ X: 1536 }`.
   - Into an empty group: `[]`, place X at 0 → `{ X: 1024 }`.
   - Into an unranked group: `[A:-, B:-]`, place X at 1 → `{ A: 1024, X: 2048 }`.
-- [ ] **Step 2: Run it, watch it fail**: `cd /storage/development/lioneil/diskette/web && npx vitest run tests/usePlanningRanks.test.js` → FAIL (module not found).
-- [ ] **Step 3: Minimal implementation** in `usePlanningRanks.js` per this task's rules.
-- [ ] **Step 4: Run it, watch it pass**: `cd /storage/development/lioneil/diskette/web && npx vitest run tests/usePlanningRanks.test.js` → PASS.
-- [ ] **Step 5: Commit**: `npx prettier --write src/composables/usePlanningRanks.js tests/usePlanningRanks.test.js`, then `git add -A && git commit -m "feat(web): work out the ranks a drop writes"`.
+- [x] **Step 2: Run it, watch it fail**: `cd /storage/development/lioneil/diskette/web && npx vitest run tests/usePlanningRanks.test.js` → FAIL (module not found).
+- [x] **Step 3: Minimal implementation** in `usePlanningRanks.js` per this task's rules.
+- [x] **Step 4: Run it, watch it pass**: `cd /storage/development/lioneil/diskette/web && npx vitest run tests/usePlanningRanks.test.js` → PASS.
+- [x] **Step 5: Commit**: `npx prettier --write src/composables/usePlanningRanks.js tests/usePlanningRanks.test.js`, then `git add -A && git commit -m "feat(web): work out the ranks a drop writes"`.
 
 ### Task 2.2: A group lists its rows in planning order
 
