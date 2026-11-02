@@ -4493,6 +4493,35 @@ $d sprint start SPRINT-0002
 
 ---
 
+## Phase 4: Start and Complete ask first, with an illustration
+
+Added after the mockup review: starting a sprint is a bigger step than one press, so Start asks first, and Complete gains the same layout. The approved mockup is the Start and Complete overlays of `progress/mockup/index.html`.
+
+### Task 4.1: The confirm dialog gains an illustration, an action icon and a subject panel
+
+**Files:** `web/src/composables/useConfirm.js`, `web/src/components/controls/ConfirmDialog.vue`, `web/src/components/illustrations/IllustrationComplete.vue` (new, from Task-List-Clipboard-Check), `web/tests/useConfirm.test.js`.
+
+- [x] `ask` takes three optional fields: `art` (an illustration component shown centered above the title, with the message under the title), `icon` (a component before the action label) and `subject` (`{ name, badges, text, facts, empty }`, a panel holding the name, badges, text, a three-column list of facts with an optional note under each value, and the items, or the `empty` line when there are none). Without them the dialog is unchanged.
+
+### Task 4.2: Start and Complete ask through it
+
+**Files:** `web/src/composables/useSprintActions.js`, `web/tests/useSprintActions.test.js`.
+
+- [x] Start asks with `IllustrationSprints`, `IconZap`, "Start SPRINT-0003?", the commitment line and the sprint panel (dates filled as the server fills them, length counting both ends, scope as the page's tally, the tickets in code order), and sends the start only on confirm. Complete asks with `IllustrationComplete`, `IconCheckCheck` and "Complete sprint". A second press while the request waits still sends nothing.
+
+### Testing
+
+- [x] **Unit** · `web/tests/useConfirm.test.js`, `web/tests/useSprintActions.test.js`: the new fields reach the request; Start confirms before it writes, Cancel writes nothing, an undated sprint shows the filled dates, a future start shows "Begins in N days".
+- [x] **Feature** · N/A: no server change.
+- [x] **Verification** · Spec VP-6 and VP-7, driven in a headless browser against a scratch project on port 7759.
+
+##### Manual *(covers VP-6, VP-7)*
+
+1. In a scratch copy of this repo's tickets, run `diskette serve --port 7759` and open http://localhost:7759/planning.
+2. Complete the active sprint: the dialog shows the clipboard drawing, "Complete SPRINT-0002?", the open tickets and Complete sprint. Cancel, then Complete sprint.
+3. Press Start on a planned sprint: the dialog shows the runner, "Start SPRINT-0003?", the commitment line, the sprint panel and its tickets, with focus on Cancel. Cancel changes nothing; Start sprint starts it.
+4. Stop the server with Ctrl+C.
+
 ## User Testing Guide
 
 *Not yet rehearsed: a subagent drives this guide end to end before it is handed over.*
