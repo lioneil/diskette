@@ -1,12 +1,25 @@
 import { computed, ref } from 'vue';
 import { useCopy } from '@/composables/useCopy.js';
 import { useOverlay } from '@/composables/useOverlay.js';
+import { useSprintDays } from '@/composables/useSprintDays.js';
 import { usePlanningFocus } from '@/composables/usePlanningFocus.js';
 import { useSprints } from '@/composables/useSprints.js';
 import { useSprintWrites } from '@/composables/useSprintWrites.js';
 
 const FIELDS = ['name', 'start', 'end', 'goal'];
 const blank = () => ({ name: '', start: '', end: '', goal: '' });
+
+/**
+ * A new sprint's form, with its dates suggested as two weeks from today: today, and the last day of the second week.
+ * @returns {{ name: string, start: string, end: string, goal: string }} The form.
+ */
+function suggested() {
+  const { todayISO } = useSprintDays();
+  const day = new Date();
+  const start = todayISO(day);
+  day.setDate(day.getDate() + 13);
+  return { ...blank(), start, end: todayISO(day) };
+}
 const fromSprint = (s) => ({ name: s.name ?? '', start: s.start ?? '', end: s.end ?? '', goal: s.goal ?? '' });
 
 // The dialog's state is shared by the heading button, the empty state, the menus, the N key and the palette. The sprint
@@ -59,7 +72,7 @@ export function useSprintDialog() {
   function open(target = null) {
     sprint.value = target;
     hash = target?.hash ?? '';
-    form.value = target ? fromSprint(target) : blank();
+    form.value = target ? fromSprint(target) : suggested();
     error.value = '';
     conflict.value = null;
     overlay.open('sprint');

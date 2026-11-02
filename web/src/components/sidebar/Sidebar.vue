@@ -8,6 +8,7 @@ import IllustrationChat from '@/components/illustrations/IllustrationChat.vue';
 import IllustrationPlanning from '@/components/illustrations/IllustrationPlanning.vue';
 import IllustrationReports from '@/components/illustrations/IllustrationReports.vue';
 import IllustrationWiki from '@/components/illustrations/IllustrationWiki.vue';
+import Flex from '@/components/shells/Flex.vue';
 import { useBoard } from '@/composables/useBoard.js';
 import { useColumnNavigation } from '@/composables/useColumnNavigation.js';
 import { useCurrentView } from '@/composables/useCurrentView.js';
@@ -34,7 +35,7 @@ const me = computed(() => meta.value?.me);
 <template>
   <aside id="side" class="sidebar dk-side" aria-label="Project">
     <div class="grabber" aria-hidden="true"></div>
-    <nav aria-label="Views">
+    <Flex as="nav" direction="column" gap="2px" aria-label="Views">
       <router-link
         class="nav-row"
         to="/board"
@@ -52,9 +53,9 @@ const me = computed(() => meta.value?.me);
       >
         <IllustrationPlanning /> Planning
       </router-link>
-    </nav>
+    </Flex>
     <SectionLabel>Columns</SectionLabel>
-    <nav aria-label="Columns">
+    <Flex as="nav" direction="column" gap="2px" aria-label="Columns">
       <a
         v-for="c in columns"
         :key="c.name"
@@ -68,7 +69,7 @@ const me = computed(() => meta.value?.me);
         {{ columnTitle(c.name) }}
         <span class="dk-count">{{ countOf(c.name) }}</span>
       </a>
-    </nav>
+    </Flex>
     <SectionLabel>Later</SectionLabel>
     <span v-for="l in later" :key="l.name" class="nav-row" aria-disabled="true" :title="l.hint">
       <component :is="l.glyph" /> {{ l.name }}

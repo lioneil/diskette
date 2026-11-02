@@ -44,6 +44,15 @@ describe('the sprint dialog', () => {
     document.body.innerHTML = '';
   });
 
+  it('suggests a two-week sprint from today for a new plan', async () => {
+    vi.useFakeTimers({ now: new Date(2026, 10, 2, 9, 30), toFake: ['Date'] });
+    const { dialog } = await load();
+    dialog.open();
+    expect(dialog.form.value.start).toBe('2026-11-02');
+    expect(dialog.form.value.end).toBe('2026-11-15');
+    vi.useRealTimers();
+  });
+
   it('refuses a blank name without sending anything', async () => {
     const { dialog } = await load();
     dialog.open();
@@ -59,6 +68,7 @@ describe('the sprint dialog', () => {
     const { dialog } = await load();
     dialog.open();
     dialog.form.value.name = ' Next ';
+    dialog.form.value.start = '';
     dialog.form.value.end = '2026-12-14';
     await dialog.submit();
     await settle();
