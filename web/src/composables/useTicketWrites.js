@@ -32,6 +32,7 @@ const CARD_KEYS = [
   'parent',
   'sprint',
   'order',
+  'rank',
   'created',
   'updated',
   'resolved',

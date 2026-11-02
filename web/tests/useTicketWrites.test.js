@@ -56,6 +56,18 @@ describe('useTicketWrites', () => {
     });
   });
 
+  it("replaces a card's rank with the saved ticket's rank and clears it when the saved ticket has none", async () => {
+    const { tickets } = useBoard();
+    tickets.value = [{ ...card('ABC-0001', 'todo', 1), rank: 1024 }];
+    editTicket.mockResolvedValueOnce({ ...card('ABC-0001', 'todo', 1), rank: 2048, hash: 'saved' });
+    const { saveEdit } = useTicketWrites();
+    await saveEdit('ABC-0001', { title: 'One' }, 'ABC-0001-h', 'Saved');
+    expect(tickets.value[0].rank).toBe(2048);
+    editTicket.mockResolvedValueOnce({ ...card('ABC-0001', 'todo', 1), hash: 'saved-again' });
+    await saveEdit('ABC-0001', { title: 'Two' }, 'saved', 'Saved');
+    expect(tickets.value[0].rank).toBeUndefined();
+  });
+
   describe('the toast of a saved edit', () => {
     async function saved(...extra) {
       useBoard().tickets.value = [{ ...card('ABC-0001', 'todo', 1), sprint: 'SPRINT-0001' }];
