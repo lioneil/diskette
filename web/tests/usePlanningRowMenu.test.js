@@ -120,10 +120,8 @@ describe('picking an item', () => {
   }
 
   it('moves to the group a submenu item names', async () => {
-    const { groupsInOrder } = await (async () => {
-      await pick('to:SPRINT-0003');
-      return (await import('@/composables/usePlanningGroups.js')).usePlanningGroups();
-    })();
+    await pick('to:SPRINT-0003');
+    const { groupsInOrder } = (await import('@/composables/usePlanningGroups.js')).usePlanningGroups();
     expect(moves.moveToGroup).toHaveBeenCalledTimes(1);
     expect(moves.moveToGroup.mock.calls[0][0]).toBe('DEV-0002');
     expect(moves.moveToGroup.mock.calls[0][1]).toBe(groupsInOrder()[1]);

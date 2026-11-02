@@ -14,8 +14,8 @@ import { useTicketRoute } from '@/composables/useTicketRoute.js';
 /**
  * One ticket in a Planning group: its type, code, title, column, priority, assignee and points, as a row button that
  * opens the ticket in the drawer, with an actions button beside it. The actions button, a right click, the Menu key and
- * Shift+F10 open the row menu. The drag handle only shows the row can be moved once dragging arrives; it does nothing
- * yet.
+ * Shift+F10 open the row menu. The drag handle shows on hover and focus that the row can be dragged; the drag itself is
+ * handled by the list the row is in.
  *
  * @typedef {Object} Props
  * @property {Object} ticket - The ticket: `code`, `title`, `type`, `column`, `priority`, `assignee` and `points`.
@@ -98,18 +98,6 @@ const { onContextmenu, onKeydown } = useContextMenu(() => menuFor(props.ticket.c
 .dk-planning-row:hover,
 .dk-planning-row-menu-open {
   background: var(--hover);
-}
-.dk-planning-row-source {
-  opacity: 0.4;
-}
-.dk-planning-row-lifted {
-  background: var(--surface);
-}
-.dk-planning-row-lifted:hover {
-  background: var(--surface);
-}
-.dk-planning-row-lifted .dk-planning-row-actions {
-  visibility: hidden;
 }
 .dk-planning-row-actions {
   flex-shrink: 0;

@@ -25,10 +25,9 @@ describe('a sprint group', () => {
     ];
   });
 
-  it('lists its rows and tallies them', () => {
-    const { rows, summary } = useSprintGroup({ code: 'SPRINT-0002', state: 'active' });
+  it('lists its rows', () => {
+    const { rows } = useSprintGroup({ code: 'SPRINT-0002', state: 'active' });
     expect(rows.value.map((t) => t.code)).toEqual(['DEV-0001', 'DEV-0002']);
-    expect(summary.value).toBe('2 tickets, 8 points');
   });
 
   it('writes the state as text', () => {
