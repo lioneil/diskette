@@ -4,12 +4,12 @@ import { createApp, h, nextTick, reactive, ref } from 'vue';
 import { useDropMenu } from '@/composables/useDropMenu.js';
 
 // Runs useDropMenu inside a mounted component, since it registers an unmount hook.
-function setup(items, panel = ref(null)) {
-  const props = reactive({ items, role: 'menuitemradio', keepOpen: false, name: '' });
+function setup(items, panel = ref(null), { role = 'menuitemradio', emit = () => {} } = {}) {
+  const props = reactive({ items, role, keepOpen: false, name: '' });
   let result;
   const app = createApp({
     setup() {
-      result = useDropMenu(props, () => {}, panel);
+      result = useDropMenu(props, emit, panel);
       return () => h('div');
     },
   });
@@ -112,23 +112,11 @@ describe('at phone width', () => {
 describe('pick', () => {
   it('ignores a disabled item and picks an enabled one', () => {
     const picked = vi.fn();
-    const props = reactive({
-      items: [
-        { key: 'a', label: 'A', disabled: true },
-        { key: 'b', label: 'B' },
-      ],
-      role: 'menuitem',
-      keepOpen: false,
-      name: '',
-    });
-    let menu;
-    const app = createApp({
-      setup() {
-        menu = useDropMenu(props, picked, ref(null));
-        return () => h('div');
-      },
-    });
-    app.mount(document.createElement('div'));
+    const items = [
+      { key: 'a', label: 'A', disabled: true },
+      { key: 'b', label: 'B' },
+    ];
+    const { menu, app } = setup(items, ref(null), { role: 'menuitem', emit: picked });
     menu.pick(0);
     expect(picked).not.toHaveBeenCalled();
     menu.pick(1);
