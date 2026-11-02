@@ -1,7 +1,6 @@
 import { onBeforeUnmount, onMounted, toValue, watch } from 'vue';
 import Sortable from 'sortablejs';
 import { useBacklogMoves } from '@/composables/useBacklogMoves.js';
-import { useBoard } from '@/composables/useBoard.js';
 import { useLiveUpdates } from '@/composables/useLiveUpdates.js';
 import { useMeta } from '@/composables/useMeta.js';
 import { usePlanningDrag } from '@/composables/usePlanningDrag.js';
@@ -16,24 +15,19 @@ const stillMotion = () => globalThis.matchMedia?.('(prefers-reduced-motion: redu
  * Drag and drop on the rows of one Planning group. Every group's list is one SortableJS group, so a row can be dragged
  * into any open or planned sprint or the Backlog. SortableJS moves the row in the page while it is dragged, shown as
  * the drop line; on the drop the row is put back where Vue rendered it and the move is made through the ticket writes,
- * which render it in its new place. The line stays inside the run of rows of the dragged ticket's column, so a ticket
- * is only ever placed among its own column. Live reloads wait while a row is dragged and until its move is answered.
+ * which render it in its new place. The line goes to any place in a group, whatever the columns of its rows. Live reloads wait while a row is dragged and until its move is answered.
  * @param {import('vue').MaybeRefOrGetter<HTMLElement | null>} list - The group's list element.
  * @param {import('vue').MaybeRefOrGetter<boolean>} draggable - Whether the group takes drags.
  */
 export function usePlanningSortable(list, draggable) {
-  const { tickets, columns } = useBoard();
   const { canWrite } = useMeta();
   const { moveToGroup, reorder } = useBacklogMoves();
-  const { groupsInOrder } = usePlanningGroups();
+  const { groupsInOrder, groupOf, rowsFor } = usePlanningGroups();
   const { drag, begin, over, end } = usePlanningDrag();
   const { hold, release } = useLiveUpdates();
   let sortable = null;
   // The faded copy of the dragged row that keeps its place in the source list, so no list changes height when a drag starts.
   let origin = null;
-
-  const columnOf = (code) => tickets.value.find((t) => t.code === code)?.column;
-  const placeOf = (column) => columns.value.findIndex((c) => c.name === column);
 
   function showOrigin(item) {
     origin = item.cloneNode(true);
@@ -58,44 +52,27 @@ export function usePlanningSortable(list, draggable) {
     begin(e.item.dataset.code, e.from.dataset.group);
   }
 
-  // Keeps the drop line inside the run of rows of the dragged column. A list with no row of that column takes the line
-  // at the column's place: before the first row of a later column, or after the last row of an earlier one.
+  // Every place in a group takes the drop line. The target group is reported for the drag state.
   function onMove(e) {
-    const place = placeFor(e);
-    if (place !== false) over(e.to.dataset.group);
-    return place;
-  }
-
-  function placeFor(e) {
-    const rows = rowsOf(e.to).filter((el) => el !== e.dragged);
-    const column = columnOf(e.dragged.dataset.code);
-    const run = rows.filter((el) => columnOf(el.dataset.code) === column);
-    if (!rows.length) return true;
-    if (run.length) return run.includes(e.related);
-    const later = rows.find((el) => placeOf(columnOf(el.dataset.code)) > placeOf(column));
-    if (!later) return e.related === rows.at(-1) ? 1 : false;
-    if (e.related === later) return -1;
-    return e.related === rows[rows.indexOf(later) - 1] ? 1 : false;
+    over(e.to.dataset.group);
+    return true;
   }
 
   async function drop(e) {
     hideOrigin();
-    const newIndex = [...e.to.children].indexOf(e.item);
+    const rows = rowsOf(e.to);
+    const position = rows.indexOf(e.item);
     const code = e.item.dataset.code;
-    const column = columnOf(code);
-    const sameColumn = (el) => (el && columnOf(el.dataset.code) === column ? el.dataset.code : null);
-    const after = sameColumn(e.item.previousElementSibling);
-    const before = sameColumn(e.item.nextElementSibling);
     e.item.remove();
     e.from.insertBefore(e.item, e.from.children[e.oldIndex] ?? null);
     end();
     if (e.from === e.to) {
-      if (e.oldIndex === newIndex) return;
-      await reorder(code, after ?? before, after === null);
+      if (position === rowsFor(groupOf(code)).findIndex((t) => t.code === code)) return;
+      await reorder(code, position);
       return;
     }
     const group = groupsInOrder().find((g) => g.code === e.to.dataset.group);
-    if (group) await moveToGroup(code, group, after || before ? { after, before } : null);
+    if (group) await moveToGroup(code, group, rows.length > 1 ? position : null);
   }
 
   function onEnd(e) {

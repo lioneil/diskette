@@ -358,7 +358,7 @@ Rules:
 4. Into another list: `group = groupsInOrder().find((g) => g.code === e.to.dataset.group)`; `await moveToGroup(code, group, rowsOf(e.to).length > 1 ? position: null)` (the dragged row is in the list, so more than one row means the target has rows).
 5. The JSDoc sentence "The line stays inside the run of rows of the dragged ticket's column" is replaced by "The line goes to any place in a group, whatever the columns of its rows."
 
-- [ ] **Step 1: Write the failing tests** (rewrite the `where the drop line may go` block at 127-200 and the drop tests at 285-380):
+- [x] **Step 1: Write the failing tests** (rewrite the `where the drop line may go` block at 127-200 and the drop tests at 285-380):
   - `lets the line go to any row of the target list and reports the target group` (a row of another column, and a row of the same column, both return `true`).
   - `reports the target group for every move`.
   - `leaves the lifted clone out of the rows` (kept, if it still applies).
@@ -370,10 +370,10 @@ Rules:
   - `a drop into an empty group sends no position`.
   - `releases the live updates after the save is answered` and `... when the move fails` keep passing.
   Tests for `onMove` that asserted `false`, `-1` or `1` are deleted.
-- [ ] **Step 2: Run them, watch them fail**: `npx vitest run tests/usePlanningSortable.test.js` → FAIL.
-- [ ] **Step 3: Minimal implementation** per this task's rules.
-- [ ] **Step 4: Run them, watch them pass**: `npx vitest run tests/usePlanningSortable.test.js` → PASS.
-- [ ] **Step 5: Commit**: prettier on the changed files, then `git add -A && git commit -m "feat(web): let a dragged row go to any place in its group"`.
+- [x] **Step 2: Run them, watch them fail**: `npx vitest run tests/usePlanningSortable.test.js` → FAIL.
+- [x] **Step 3: Minimal implementation** per this task's rules.
+- [x] **Step 4: Run them, watch them pass**: `npx vitest run tests/usePlanningSortable.test.js` → PASS.
+- [x] **Step 5: Commit**: prettier on the changed files, then `git add -A && git commit -m "feat(web): let a dragged row go to any place in its group"`.
 
 ### Task 2.6: The shortcut row says what the keys do now
 
