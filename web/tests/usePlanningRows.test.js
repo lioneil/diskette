@@ -94,4 +94,18 @@ describe('the Planning rows', () => {
     expect(rows.stepFrom('main', 'DEV-0008', 'ArrowDown')).toBe('DEV-0010');
     expect(rows.stepFrom('main', 'DEV-0010', 'ArrowUp')).toBe('DEV-0008');
   });
+
+  it('steps over the rows the filter hides', async () => {
+    const { rows } = await load();
+    const { useBoard } = await import('@/composables/useBoard.js');
+    const { usePlanningFilter } = await import('@/composables/usePlanningFilter.js');
+    for (const t of useBoard().tickets.value) t.title = ['DEV-0010', 'DEV-0013'].includes(t.code) ? 'Cart' : 'Other';
+    usePlanningFilter().text.value = 'cart';
+    await nextTick();
+    expect(rows.stepFrom('main', 'DEV-0010', 'ArrowDown')).toBe('DEV-0013');
+    expect(rows.stepFrom('main', 'DEV-0013', 'ArrowUp')).toBe('DEV-0010');
+    expect(rows.stepFrom('main', 'DEV-0013', 'Home')).toBe('DEV-0010');
+    expect(rows.isTabbable('main', 'DEV-0010')).toBe(true);
+    expect(rows.isTabbable('main', 'DEV-0009')).toBe(false);
+  });
 });

@@ -1,5 +1,5 @@
 // @vitest-environment happy-dom
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { editTicket, getTicket, moveTicket } from '@/api/tickets.js';
 import { useAnnounce } from '@/composables/useAnnounce.js';
 import { useBacklogMoves } from '@/composables/useBacklogMoves.js';
@@ -659,5 +659,84 @@ describe('removing a row', () => {
     await useBacklogMoves().removeRow(first, async () => false);
     expect(focused()).toBe(document.querySelector(`[data-row="${first}"]`));
     expect(rowsOf('SPRINT-0002')).toContain(first);
+  });
+});
+
+describe('with a filter that hides rows', () => {
+  // SPRINT-0002 holds DEV-0001, DEV-0002 and DEV-0003 in that order; only the codes named keep the filter's text.
+  const filterTo = async (...codes) => {
+    for (const t of useBoard().tickets.value) t.title = codes.includes(t.code) ? 'Cart' : 'Other';
+    const { usePlanningFilter } = await import('@/composables/usePlanningFilter.js');
+    usePlanningFilter().text.value = 'cart';
+  };
+  const press = (code, name) => {
+    document.body.innerHTML = `<button data-row="${code}"></button>`;
+    return useBacklogMoves().onMoveKey({
+      target: document.querySelector('[data-row]'),
+      key: name,
+      altKey: true,
+      preventDefault: vi.fn(),
+    });
+  };
+
+  afterEach(async () => {
+    const { usePlanningFilter } = await import('@/composables/usePlanningFilter.js');
+    usePlanningFilter().text.value = '';
+  });
+
+  it('moves a row past the rows the filter hides with Alt and Up', async () => {
+    await filterTo('DEV-0002', 'DEV-0003');
+    await press('DEV-0003', 'ArrowUp');
+    expect(editTicket).toHaveBeenCalledWith('DEV-0003', { position: 1 }, 'DEV-0003-h');
+  });
+
+  it('moves a row after the next shown row with Alt and Down', async () => {
+    await filterTo('DEV-0001', 'DEV-0003');
+    await press('DEV-0001', 'ArrowDown');
+    expect(editTicket).toHaveBeenCalledWith('DEV-0001', { position: 2 }, 'DEV-0001-h');
+  });
+
+  it('leaves the group from its last shown row', async () => {
+    await filterTo('DEV-0001', 'DEV-0003');
+    await press('DEV-0003', 'ArrowDown');
+    expect(editTicket).toHaveBeenCalledWith('DEV-0003', { sprint: 'SPRINT-0003', position: 0 }, 'DEV-0003-h');
+  });
+
+  describe('when a ticket leaves', () => {
+    const draw = () => {
+      document.body.innerHTML = `<article data-group="SPRINT-0002"><button data-chevron></button>${[
+        'DEV-0001',
+        'DEV-0002',
+        'DEV-0003',
+      ]
+        .map((c) => `<button data-row="${c}"></button>`)
+        .join('')}</article>`;
+    };
+    const leave = (code) => async () => {
+      useBoard().tickets.value = useBoard().tickets.value.filter((t) => t.code !== code);
+      return true;
+    };
+    const focused = () => document.activeElement?.dataset;
+
+    it('focuses the next shown row, skipping a hidden one', async () => {
+      await filterTo('DEV-0001', 'DEV-0003');
+      draw();
+      await useBacklogMoves().removeRow('DEV-0001', leave('DEV-0001'));
+      expect(focused().row).toBe('DEV-0003');
+    });
+
+    it('focuses the previous shown row when none is below', async () => {
+      await filterTo('DEV-0001', 'DEV-0003');
+      draw();
+      await useBacklogMoves().removeRow('DEV-0003', leave('DEV-0003'));
+      expect(focused().row).toBe('DEV-0001');
+    });
+
+    it('focuses the chevron when no other row is shown', async () => {
+      await filterTo('DEV-0001');
+      draw();
+      await useBacklogMoves().removeRow('DEV-0001', leave('DEV-0001'));
+      expect(document.activeElement).toBe(document.querySelector('[data-chevron]'));
+    });
   });
 });
