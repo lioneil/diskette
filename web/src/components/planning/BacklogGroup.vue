@@ -2,9 +2,11 @@
 import { computed, useId } from 'vue';
 import Button from '@/components/controls/Button.vue';
 import IconChevronDown from '@/components/icons/IconChevronDown.vue';
+import PlanningMatch from '@/components/planning/PlanningMatch.vue';
 import PlanningRows from '@/components/planning/PlanningRows.vue';
 import { useMeta } from '@/composables/useMeta.js';
 import { usePlanningCollapse } from '@/composables/usePlanningCollapse.js';
+import { usePlanningFilter } from '@/composables/usePlanningFilter.js';
 import { usePlanningDrag } from '@/composables/usePlanningDrag.js';
 import { usePlanningGroups } from '@/composables/usePlanningGroups.js';
 
@@ -18,6 +20,8 @@ const { canWrite } = useMeta();
 const { backlog, quiet, rowsFor } = usePlanningGroups();
 const { isCollapsed, toggle } = usePlanningCollapse();
 const rows = computed(() => rowsFor(backlog));
+const { isFiltering, shownRowsFor } = usePlanningFilter();
+const shownRows = computed(() => shownRowsFor(backlog));
 const collapsed = computed(() => isCollapsed(backlog));
 const { shownTally } = usePlanningDrag();
 const tally = computed(() => shownTally(backlog, rows.value));
@@ -41,6 +45,7 @@ const tally = computed(() => shownTally(backlog, rows.value));
         <h2 :id="`${id}-name`">Backlog</h2>
         <div class="dk-backlog-group-sub">
           <span :class="{ 'dk-backlog-group-would': tally.would }">{{ tally.text }}</span>
+          <PlanningMatch :group="backlog" />
         </div>
         <p v-if="quiet" class="dk-backlog-group-hint">Plan a sprint to move tickets into it.</p>
       </div>
@@ -48,11 +53,11 @@ const tally = computed(() => shownTally(backlog, rows.value));
     <PlanningRows
       v-if="!collapsed"
       :id="`${id}-rows`"
-      :rows="rows"
+      :rows="shownRows"
       :handle="canWrite"
       :group="backlog.code"
       draggable
-      empty="No tickets."
+      :empty="isFiltering ? 'No tickets match' : 'No tickets.'"
     />
   </article>
 </template>
@@ -94,6 +99,10 @@ const tally = computed(() => shownTally(backlog, rows.value));
   color: var(--heading);
 }
 .dk-backlog-group-sub {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
   margin-top: 6px;
   font-size: var(--fs-sm);
   color: var(--text-dim);

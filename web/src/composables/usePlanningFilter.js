@@ -24,8 +24,10 @@ let timer = 0;
  *   shownRowsFor: (group: { code: string }) => object[],
  *   matchText: (group: { code: string }) => string,
  *   placeAmongShown: (code: string, group: { code: string }, shownIndex: number) => number | null,
+ *   onFieldKeydown: (e: KeyboardEvent) => void,
  * }} The filter text, whether it is set, a group's rows that match, the words for how many do, and the place in the
- *   whole group of a ticket put at an index among the shown rows, or null when the group shows no other row.
+ *   whole group of a ticket put at an index among the shown rows, or null when the group shows no other row, and the
+ *   keydown handler of the filter field.
  */
 export function usePlanningFilter() {
   const { closed, rowsFor, groupsInOrder } = usePlanningGroups();
@@ -55,6 +57,11 @@ export function usePlanningFilter() {
     announce(n === 0 ? 'No tickets match' : n === 1 ? '1 ticket matches' : `${count(n, 'ticket')} match`);
   }
 
+  // Escape in the filter field with nothing to clear leaves the field.
+  function onFieldKeydown(e) {
+    if (e.key === 'Escape' && text.value === '' && !e.defaultPrevented) e.target.blur();
+  }
+
   if (!watching) {
     watching = true;
     watch(text, () => {
@@ -63,5 +70,5 @@ export function usePlanningFilter() {
     });
   }
 
-  return { text, isFiltering, shownRowsFor, matchText, placeAmongShown };
+  return { text, isFiltering, shownRowsFor, matchText, placeAmongShown, onFieldKeydown };
 }

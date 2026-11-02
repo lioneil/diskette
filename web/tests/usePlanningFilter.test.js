@@ -144,3 +144,28 @@ describe('the announcement of the matches', () => {
     expect(open.announce.message.value).toBe('3 tickets match');
   });
 });
+
+describe('the Escape key in the filter field', () => {
+  const press = (field) => {
+    const e = { key: 'Escape', defaultPrevented: false, target: field };
+    return e;
+  };
+
+  it('leaves the field when it is already empty', async () => {
+    const { filter } = await load();
+    const field = { blur: vi.fn() };
+    filter.onFieldKeydown(press(field));
+    expect(field.blur).toHaveBeenCalled();
+  });
+
+  it('stays in a field that holds text, or when the key was handled', async () => {
+    const { filter } = await load();
+    const field = { blur: vi.fn() };
+    filter.text.value = 'cart';
+    filter.onFieldKeydown(press(field));
+    filter.text.value = '';
+    filter.onFieldKeydown({ ...press(field), defaultPrevented: true });
+    filter.onFieldKeydown({ ...press(field), key: 'a' });
+    expect(field.blur).not.toHaveBeenCalled();
+  });
+});

@@ -6,11 +6,13 @@ import IconCheckCheck from '@/components/icons/IconCheckCheck.vue';
 import IconChevronDown from '@/components/icons/IconChevronDown.vue';
 import IconEllipsis from '@/components/icons/IconEllipsis.vue';
 import IconZap from '@/components/icons/IconZap.vue';
+import PlanningMatch from '@/components/planning/PlanningMatch.vue';
 import PlanningRows from '@/components/planning/PlanningRows.vue';
 import SprintProgress from '@/components/shells/SprintProgress.vue';
 import { useContextMenu } from '@/composables/useContextMenu.js';
 import { useMeta } from '@/composables/useMeta.js';
 import { usePlanningCollapse } from '@/composables/usePlanningCollapse.js';
+import { usePlanningFilter } from '@/composables/usePlanningFilter.js';
 import { useSprintActions } from '@/composables/useSprintActions.js';
 import { usePlanningDrag } from '@/composables/usePlanningDrag.js';
 import { useSprintGroup } from '@/composables/useSprintGroup.js';
@@ -44,6 +46,8 @@ const { onContextmenu, onKeydown } = useContextMenu(menu, more);
 const collapsed = computed(() => isCollapsed(props.sprint));
 const { shownTally } = usePlanningDrag();
 const tally = computed(() => shownTally(props.sprint, rows.value));
+const { isFiltering, shownRowsFor } = usePlanningFilter();
+const shownRows = computed(() => shownRowsFor(props.sprint));
 const takesDrops = computed(() => props.sprint.state !== 'closed');
 </script>
 
@@ -72,6 +76,7 @@ const takesDrops = computed(() => props.sprint.state !== 'closed');
           <span :class="['badge', { soft: sprint.state === 'active' }]">{{ stateText }}</span>
           <span>{{ dates }}</span>
           <span :class="{ 'dk-sprint-group-would': tally.would }">{{ tally.text }}</span>
+          <PlanningMatch :group="sprint" />
         </div>
       </div>
       <div class="dk-sprint-group-actions">
@@ -120,12 +125,14 @@ const takesDrops = computed(() => props.sprint.state !== 'closed');
     <PlanningRows
       v-if="!collapsed"
       :id="`${id}-rows`"
-      :rows="rows"
+      :rows="shownRows"
       :list="closed ? 'closed' : 'main'"
       :handle="canWrite && takesDrops"
       :group="sprint.code"
       :draggable="takesDrops"
-      :empty="canWrite && takesDrops ? 'No tickets. Drag tickets here.' : 'No tickets.'"
+      :empty="
+        isFiltering ? 'No tickets match' : canWrite && takesDrops ? 'No tickets. Drag tickets here.' : 'No tickets.'
+      "
     />
   </article>
 </template>
