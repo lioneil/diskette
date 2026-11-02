@@ -1,8 +1,13 @@
 import { computed, ref, toValue } from 'vue';
+import IconCheckCheck from '@/components/icons/IconCheckCheck.vue';
+import IconZap from '@/components/icons/IconZap.vue';
+import IllustrationComplete from '@/components/illustrations/IllustrationComplete.vue';
+import IllustrationSprints from '@/components/illustrations/IllustrationSprints.vue';
 import { useConfirm } from '@/composables/useConfirm.js';
 import { useFormat } from '@/composables/useFormat.js';
 import { usePlanningFocus } from '@/composables/usePlanningFocus.js';
 import { usePlanningGroups } from '@/composables/usePlanningGroups.js';
+import { useSprintDays } from '@/composables/useSprintDays.js';
 import { useSprintWrites } from '@/composables/useSprintWrites.js';
 
 // The sprints with a start or a completion waiting for the server's answer. A card's buttons and its menu share it, so
@@ -12,7 +17,8 @@ const pending = ref([]);
 
 /**
  * The Start and Complete buttons of a sprint's card. Start is blocked while another sprint is active, with its
- * reason. Complete asks first, listing the open tickets and where they go, and does nothing on Cancel. After either
+ * reason. Both ask first and do nothing on Cancel. Start shows the sprint's dates, length and tickets, and fills the
+ * dates the server will fill when they are unset. Complete lists the open tickets and where they go. After either
  * change focus goes to the chevron of the sprint that started, or of the group that received the open tickets. While
  * either request waits for the server, the sprint is busy and a second press does nothing.
  * @param {import('vue').MaybeRefOrGetter<{ code: string }>} sprint - The sprint.
@@ -24,11 +30,12 @@ const pending = ref([]);
  * }} Why the sprint cannot start (empty when it can), whether a start or completion is under way, and the two actions.
  */
 export function useSprintActions(sprint) {
-  const { active, completion, backlog } = usePlanningGroups();
+  const { active, completion, backlog, rowsFor, tally } = usePlanningGroups();
   const writes = useSprintWrites();
   const { ask } = useConfirm();
   const { focusGroup } = usePlanningFocus();
   const { count } = useFormat();
+  const { todayISO, addDays, daysBetween, shortDate } = useSprintDays();
 
   const startReason = computed(() => {
     const other = active.value;
@@ -51,9 +58,51 @@ export function useSprintActions(sprint) {
     }
   }
 
+  /**
+   * The dates, length and scope a start will record, as the panel's facts. An unset start is today and an unset end is
+   * two weeks on, both ends counted, as the server fills them.
+   * @param {{ start?: string, end?: string }} planned - The sprint.
+   * @param {string} scope - The tally of its tickets.
+   * @returns {{ label: string, value: string, note?: string }[]} The facts.
+   */
+  function startFacts(planned, scope) {
+    const today = todayISO();
+    const first = planned.start || today;
+    const last = planned.end || addDays(first, 13);
+    const length = daysBetween(first, last) + 1;
+    const ahead = daysBetween(today, first);
+    let note;
+    if (!planned.start) note = 'Set when it starts';
+    else if (ahead > 0) note = `Begins in ${count(ahead, 'day')}`;
+    return [
+      { label: 'Dates', value: `${shortDate(first)} to ${shortDate(last)}`, ...(note && { note }) },
+      { label: 'Length', value: count(length, 'day') },
+      { label: 'Scope', value: scope },
+    ];
+  }
+
   async function start() {
     if (startReason.value || busy.value) return;
-    const { code } = toValue(sprint);
+    const planned = toValue(sprint);
+    const { code } = planned;
+    const rows = rowsFor(planned);
+    const scope = tally(rows);
+    const ok = await ask({
+      art: IllustrationSprints,
+      icon: IconZap,
+      title: `Start ${code}?`,
+      message: `It becomes the active sprint, committed to ${rows.length ? scope : 'no tickets'}.`,
+      items: rows.map((t) => ({ code: t.code, title: t.title, points: t.points ?? null })),
+      subject: {
+        name: planned.name,
+        badges: [code, 'Planned'],
+        text: planned.goal || '',
+        facts: startFacts(planned, scope),
+        empty: 'No tickets yet. Tickets added after the start count as added scope.',
+      },
+      action: 'Start sprint',
+    });
+    if (!ok || busy.value) return;
     const saved = await whilePending(code, () => writes.start(code));
     if (saved) focusGroup(saved.code);
   }
@@ -69,7 +118,9 @@ export function useSprintActions(sprint) {
         ? `Move ${count(open.length, 'open ticket')} (${count(points, 'point')}) to ${where}`
         : 'Every ticket is done.',
       items: open.map((t) => ({ code: t.code, title: t.title, points: t.points ?? null })),
-      action: 'Complete',
+      art: IllustrationComplete,
+      icon: IconCheckCheck,
+      action: 'Complete sprint',
     });
     if (!ok || busy.value) return;
     const saved = await whilePending(code, () => writes.complete(code));

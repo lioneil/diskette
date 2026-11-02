@@ -23,4 +23,27 @@ describe('the confirm dialog request', () => {
     confirm.cancel();
     expect(await answer).toBe(false);
   });
+
+  it('keeps the illustration, icon and subject it is given', async () => {
+    const confirm = await load();
+    const art = { name: 'Art' };
+    const icon = { name: 'Icon' };
+    const subject = { name: 'Sprint', badges: ['A'], text: '', facts: [], empty: 'None' };
+    const answer = confirm.ask({ title: 'Start?', message: 'Sure?', action: 'Start', art, icon, subject });
+    expect(confirm.request.value.art).toEqual(art);
+    expect(confirm.request.value.icon).toEqual(icon);
+    expect(confirm.request.value.subject).toEqual(subject);
+    confirm.cancel();
+    await answer;
+  });
+
+  it('has no illustration, icon or subject by default', async () => {
+    const confirm = await load();
+    const answer = confirm.ask({ title: 'Archive?', message: 'Sure?', action: 'Archive' });
+    expect(confirm.request.value.art).toBeNull();
+    expect(confirm.request.value.icon).toBeNull();
+    expect(confirm.request.value.subject).toBeNull();
+    confirm.cancel();
+    await answer;
+  });
 });

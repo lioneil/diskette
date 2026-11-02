@@ -1,5 +1,5 @@
 // @vitest-environment happy-dom
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 const api = vi.hoisted(() => ({
   listSprints: vi.fn(),
@@ -49,15 +49,19 @@ describe('starting a sprint', () => {
   beforeEach(() => Object.values(api).forEach((fn) => fn.mockReset()));
 
   it('sends one start for a double press, and is busy until the server answers', async () => {
-    const { actions } = await load([next]);
+    const { confirm, actions } = await load([next]);
     let answer;
     api.startSprint.mockReturnValue(new Promise((resolve) => (answer = resolve)));
     const first = actions(next);
     const second = actions(next);
     const pressed = first.start();
+    confirm.confirm();
+    await Promise.resolve();
+    await Promise.resolve();
     expect(first.busy.value).toBe(true);
     expect(second.busy.value).toBe(true);
     await second.start();
+    expect(confirm.request.value).toBeNull();
     expect(api.startSprint).toHaveBeenCalledTimes(1);
     answer({ ...next, state: 'active' });
     await pressed;
@@ -65,10 +69,12 @@ describe('starting a sprint', () => {
   });
 
   it('is no longer busy when the start fails', async () => {
-    const { actions } = await load([next]);
+    const { confirm, actions } = await load([next]);
     api.startSprint.mockRejectedValue(new Error('refused'));
     const { busy, start } = actions(next);
-    await start();
+    const pressed = start();
+    confirm.confirm();
+    await pressed;
     expect(busy.value).toBe(false);
   });
 
@@ -83,14 +89,93 @@ describe('starting a sprint', () => {
   it('starts a planned sprint when none is active, and focuses its chevron', async () => {
     document.body.innerHTML = '<article data-group="SPRINT-0003"><button data-chevron></button></article>';
     api.startSprint.mockResolvedValue({ code: 'SPRINT-0003', scope_points: 1 });
-    const { actions } = await load([next], []);
+    const { confirm, actions } = await load([next], []);
     const { startReason, start } = actions(next);
     expect(startReason.value).toBe('');
-    await start();
-    await Promise.resolve();
+    const pressed = start();
+    confirm.confirm();
+    await pressed;
     expect(api.startSprint).toHaveBeenCalledWith('SPRINT-0003');
     await new Promise((resolve) => setTimeout(resolve));
     expect(document.activeElement).toBe(document.querySelector('[data-chevron]'));
+  });
+});
+
+describe('the start confirmation', () => {
+  beforeEach(() => {
+    Object.values(api).forEach((fn) => fn.mockReset());
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(new Date(2026, 10, 2, 9, 0));
+  });
+  afterEach(() => vi.useRealTimers());
+
+  const cart = { ...next, start: '2026-11-15', end: '2026-11-28', goal: 'Fix the cart.' };
+  const cartTickets = [
+    ticket('DEV-0021', { sprint: 'SPRINT-0003', points: 5 }),
+    ticket('DEV-0022', { sprint: 'SPRINT-0003', points: 9 }),
+    ticket('DEV-0023', { sprint: 'SPRINT-0003' }),
+  ];
+
+  it('sends nothing on Cancel', async () => {
+    const { confirm, actions } = await load([next]);
+    const pressed = actions(next).start();
+    confirm.cancel();
+    await pressed;
+    expect(api.startSprint).not.toHaveBeenCalled();
+  });
+
+  it('asks with the sprint, its tickets and its dates, length and scope', async () => {
+    const { confirm, actions } = await load([cart], cartTickets);
+    const pressed = actions(cart).start();
+    const ask = confirm.request.value;
+    expect(ask.title).toBe('Start SPRINT-0003?');
+    expect(ask.action).toBe('Start sprint');
+    expect(ask.message).toBe('It becomes the active sprint, committed to 3 tickets, 14 points.');
+    expect(ask.items).toEqual([
+      { code: 'DEV-0021', title: 'Title DEV-0021', points: 5 },
+      { code: 'DEV-0022', title: 'Title DEV-0022', points: 9 },
+      { code: 'DEV-0023', title: 'Title DEV-0023', points: null },
+    ]);
+    expect(ask.subject.name).toBe('Cart fixes');
+    expect(ask.subject.badges).toEqual(['SPRINT-0003', 'Planned']);
+    expect(ask.subject.text).toBe('Fix the cart.');
+    expect(ask.subject.facts.map((f) => [f.label, f.value, f.note])).toEqual([
+      ['Dates', 'Nov 15 to Nov 28', 'Begins in 13 days'],
+      ['Length', '14 days', undefined],
+      ['Scope', '3 tickets, 14 points', undefined],
+    ]);
+    confirm.cancel();
+    await pressed;
+  });
+
+  it('shows today and two weeks on for an undated sprint with no tickets', async () => {
+    const { confirm, actions } = await load([next], []);
+    const pressed = actions(next).start();
+    const ask = confirm.request.value;
+    expect(ask.message).toBe('It becomes the active sprint, committed to no tickets.');
+    expect(ask.subject.text).toBe('');
+    expect(ask.subject.facts).toEqual([
+      { label: 'Dates', value: 'Nov 2 to Nov 15', note: 'Set when it starts' },
+      { label: 'Length', value: '14 days' },
+      { label: 'Scope', value: '0 tickets, 0 points' },
+    ]);
+    confirm.cancel();
+    await pressed;
+  });
+
+  it('says one day in the singular, and gives no note for a sprint that began', async () => {
+    const tomorrow = { ...next, start: '2026-11-03', end: '2026-11-03' };
+    const began = { ...next, start: '2026-11-01', end: '2026-11-14' };
+    const { confirm, actions } = await load([tomorrow]);
+    const pressed = actions(tomorrow).start();
+    expect(confirm.request.value.subject.facts[0].note).toBe('Begins in 1 day');
+    expect(confirm.request.value.subject.facts[1].value).toBe('1 day');
+    confirm.cancel();
+    await pressed;
+    const again = actions(began).start();
+    expect(confirm.request.value.subject.facts[0]).toEqual({ label: 'Dates', value: 'Nov 1 to Nov 14' });
+    confirm.cancel();
+    await again;
   });
 });
 
@@ -107,6 +192,7 @@ describe('completing a sprint', () => {
     const { confirm, actions } = await load([now, next]);
     const finished = actions(now).complete();
     expect(confirm.request.value.title).toBe('Complete SPRINT-0002?');
+    expect(confirm.request.value.action).toBe('Complete sprint');
     expect(confirm.request.value.message).toBe('Move 2 open tickets (8 points) to SPRINT-0003 Cart fixes');
     expect(confirm.request.value.items).toEqual([
       { code: 'DEV-0010', title: 'Title DEV-0010', points: 5 },

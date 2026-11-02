@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { useSprintDays } from '@/composables/useSprintDays.js';
 
-const { sprintDays, todayISO } = useSprintDays();
+const { sprintDays, todayISO, addDays, daysBetween } = useSprintDays();
 
 const s = { start: '2026-10-29', end: '2026-11-11' };
 
@@ -30,5 +30,22 @@ describe('sprintDays', () => {
 describe('todayISO', () => {
   it('formats the local calendar date', () => {
     expect(todayISO(new Date(2026, 0, 5, 23, 59))).toBe('2026-01-05');
+  });
+});
+
+describe('addDays', () => {
+  it('moves a date across month and year ends', () => {
+    expect(addDays('2026-11-02', 13)).toBe('2026-11-15');
+    expect(addDays('2026-12-25', 10)).toBe('2027-01-04');
+    expect(addDays('2026-03-01', -1)).toBe('2026-02-28');
+  });
+});
+
+describe('daysBetween', () => {
+  it('counts the days from one date to another', () => {
+    expect(daysBetween('2026-11-15', '2026-11-28')).toBe(13);
+    expect(daysBetween('2026-11-02', '2026-11-02')).toBe(0);
+    expect(daysBetween('2026-11-05', '2026-11-02')).toBe(-3);
+    expect(daysBetween('2026-03-28', '2026-03-30')).toBe(2);
   });
 });

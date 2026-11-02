@@ -1,9 +1,12 @@
-import { computed, ref } from 'vue';
+import { computed, markRaw, ref } from 'vue';
 import { useOverlay } from '@/composables/useOverlay.js';
 
 // The app's one confirm dialog. ask shows it and resolves true when the user confirms, and false when they cancel or
 // close it. typed, when set, is the text to type before the confirm button works, such as a ticket's code. items, when
-// given, are tickets as { code, title, points } that the dialog lists between its title and its message.
+// given, are tickets as { code, title, points } that the dialog lists between its title and its message. art, when
+// set, is an illustration component shown above a centered title and message. icon, when set, is a component shown
+// before the action label. subject, when set, is a panel describing what is confirmed, as { name, badges, text,
+// facts: [{ label, value, note }], empty }, with the items listed inside it or the empty line when there are none.
 const request = ref(null);
 const typedText = ref('');
 let settle = null;
@@ -12,9 +15,29 @@ const { active, open, close } = useOverlay();
 const isOpen = computed(() => active.value === 'confirm' && request.value !== null);
 const ready = computed(() => !request.value?.typed || typedText.value === request.value.typed);
 
-function ask({ title, message, action, cancel = 'Cancel', typed = '', items = [] }) {
+function ask({
+  title,
+  message,
+  action,
+  cancel = 'Cancel',
+  typed = '',
+  items = [],
+  art = null,
+  icon = null,
+  subject = null,
+}) {
   settle?.(false);
-  request.value = { title, message, action, cancel, typed, items };
+  request.value = {
+    title,
+    message,
+    action,
+    cancel,
+    typed,
+    items,
+    art: art && markRaw(art),
+    icon: icon && markRaw(icon),
+    subject,
+  };
   typedText.value = '';
   open('confirm');
   return new Promise((resolve) => {
