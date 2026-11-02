@@ -7,7 +7,7 @@ labels: [web]
 points: 2
 parent: DEV-0017
 created: 2026-11-02T21:52:34+08:00
-updated: 2026-11-02T21:59:14+08:00
+updated: 2026-11-02T22:14:06+08:00
 links: {relates: [DEV-0053, DEV-0082]}
 sprint: SPRINT-0002
 ---
@@ -28,12 +28,12 @@ As a writer grooming the Backlog, I want to archive or delete a ticket from its 
 
 ### Acceptance Criteria
 
-1. [ ] **Given** write access, **when** the user opens a row's menu (the ⋯ button, a right click, the Menu key or Shift+F10), **then** it ends with a separator, Archive and Delete permanently, the latter in the danger color.
+1. [ ] **Given** write access and a row outside a closed sprint, **when** the user opens a row's menu (the ⋯ button, a right click, the Menu key or Shift+F10), **then** it ends with a separator, Archive and Delete permanently, the latter in the danger color.
 2. [ ] Archive asks "Archive DEV-0042?" with "It moves to the archived column, hidden from the board." and, once confirmed, archives the ticket, removes its row and toasts "Archived DEV-0042".
 3. [ ] Delete permanently asks "Delete DEV-0042 permanently?" with "This removes the ticket's folder with its documents and comments." and needs the code typed before Delete is enabled; once confirmed it deletes the ticket, removes its row and toasts "Deleted DEV-0042".
 4. [ ] The group's ticket and point tallies update at once, and focus goes to the row below, else the row above, else the group's chevron, as a done ticket sent to the Backlog does.
-5. [ ] A refused or conflicting write keeps the row and shows the server's reason.
-6. [ ] **Given** no write access, **then** the menu shows neither item.
+5. [ ] A refused write keeps the row, returns focus to it and shows the server's reason, such as a ticket that another writer already archived or deleted.
+6. [ ] **Given** no write access, or a row of a closed sprint, **then** the menu shows neither item.
 
 ### Feature checklist
 
@@ -75,11 +75,15 @@ While the write waits the row stays; a refused write shows a warning toast with 
 
 #### Live updates
 
-A ticket archived or deleted by the CLI, an agent or another browser already leaves the page on the live update. Archiving a ticket that another writer changed meanwhile is refused with the conflict toast and the row stays.
+A ticket archived or deleted by the CLI, an agent or another browser already leaves the page on the live update. Archive and delete send no file hash, as in the drawer, so another writer's edit does not refuse them; a ticket already archived or deleted elsewhere is refused as not found, and the toast gives that reason.
 
 #### CLI, MCP and API parity
 
 Unchanged: `diskette delete CODE` archives and `diskette delete CODE --hard` removes the folder; the MCP tools and the `/api/v1` delete route already do the same.
+
+#### Bulk operations
+
+Archiving or deleting several selected rows is DEV-0090, built on DEV-0088's selection. This ticket acts on one row.
 
 #### Documentation
 
