@@ -7,7 +7,7 @@ points: 8
 parent: DEV-0017
 sprint: SPRINT-0002
 created: 2026-11-01T15:07:49+08:00
-updated: 2026-11-02T04:17:48+08:00
+updated: 2026-11-02T15:55:05+08:00
 ---
 
 On the Planning page (DEV-0052), a writer moves tickets between the groups, the active sprint, each planned sprint and the Backlog, by dragging their rows or from the keyboard, and reorders them within a group. A row menu with "Move to sprint" does the same where there is no drag and no Alt key, as on a phone. Each group's heading shows its ticket count and point total, which update as tickets move.
@@ -49,7 +49,7 @@ On the Planning page, Alt+Up and Alt+Down move the focused ticket (writers only)
 
 #### Context menu entry
 
-Each ticket row has a context menu, also opened by its ⋯ button, a right click, the Menu key or Shift+F10 on the focused row, holding in this order: Open (`IconExternalLink`), Move to sprint (a submenu of the active sprint, each planned sprint and Backlog, the current one ticked, with `IconTimer`), Move to the top of its group and Move to the bottom of its group (`IconArrowUpDown`), and Copy link (`IconLink`). Move to sprint is the way to send a ticket several groups away, and the only way on a phone. Escape closes the submenu first, then the menu, and returns focus to the row. The component is the one DEV-0037 introduces for cards; whichever ticket ships first builds it on `DropMenu`. On a phone the menu rises as a bottom sheet.
+Each ticket row has a context menu, also opened by its ⋯ button, a right click, the Menu key or Shift+F10 on the focused row, holding in this order: Open (`IconExternalLink`), Move to sprint (a submenu of the active sprint, each planned sprint and Backlog, the current one ticked, with `IconTimer`, a chevron at the right end and `aria-haspopup="menu"`), Move to the top of its group and Move to the bottom of its group (`IconArrowUpDown`), and Copy link (`IconLink`). Move to sprint is the way to send a ticket several groups away, and the only way on a phone. Escape closes the submenu first, then the menu, and returns focus to the row. The menu is built on `DropMenu`, which this ticket gives a submenu: a second panel beside the menu, opened by a click, Right or Enter on the item and closed by Left or Escape, to the right of the menu or to the left when the window has no room. DEV-0037 reuses the submenu for the card menu. On a phone the menu rises as a bottom sheet and the submenu replaces the sheet's content, under a back row "‹ Move to sprint".
 
 #### Keyboard navigation
 
@@ -61,7 +61,7 @@ A row's accessible name reads "DEV-0042, Plan sprints by moving tickets, 3 point
 
 #### Components and styling
 
-Reuses the `PlanningRow`, `SprintGroup` and `BacklogGroup` components of DEV-0052, `DropMenu`, `useAnnounce`, `useDropPosition`, and SortableJS in the way `useLaneSortable` uses it (holding live reloads while a row is dragged), with Gesso's `badge` classes. New: a `useBacklogMoves` composable for the drag, keyboard and menu moves, in the manner of `useCardMoves`, a row menu on `PlanningRow`, and a drop line style. The mockup at `progress/mockup/` is approved, and shows the lifted row, the drop line and the heading tally while dragging.
+Reuses the `PlanningRow`, `SprintGroup` and `BacklogGroup` components of DEV-0052, `DropMenu`, `useAnnounce`, `useDropPosition`, and SortableJS in the way `useLaneSortable` uses it (holding live reloads while a row is dragged), with Gesso's `badge` classes. New: a `useBacklogMoves` composable for the drag, keyboard and menu moves, in the manner of `useCardMoves`, a row container on `PlanningRow` that holds the row button and the ⋯ button, a submenu in `DropMenu`, and a drop line style. The mockup at `progress/mockup/` is approved for this ticket, and shows the row with its ⋯ button, the row menu and its submenu, the lifted row, the drop line and the heading tally while dragging.
 
 #### Responsive layout
 
@@ -105,5 +105,8 @@ The help for `diskette list` and the `query` description of `ticket_search` (`in
 - Related: DEV-0037 (card context menu), DEV-0016 (drag and drop on the board, `useLaneSortable`), DEV-0026 (keyboard navigation), DEV-0055 (burndown, which reports the scope these moves change).
 - Decided at the mockup review (2026-11-02): the row ⋯ menu with "Move to sprint" is how a ticket moves where there is no drag and no Alt key.
 - Breaking point at 8 points: `sprint=none` with its CLI, MCP and API parity (about 2), moving by drag with the drop indicator and live tallies (about 3), and the keyboard and row menu moves with the reorder (about 3). Split there if the work runs long.
-- Open question: ordering within a group. The files keep an order per column (`order`, set by `Move` with a position) and nothing across columns, so a group lists its tickets by column in workflow order, then by lane order, and a reorder moves a ticket only among the tickets of its own column. A free order across columns would need a new rank field in every ticket file, which is out of scope here and would push the estimate past 8.
-- Open question: should a move into or out of the active sprint ask for confirmation, since it changes the scope the burndown (DEV-0055) reports? Proposed: no confirmation, and the toast names the active sprint and its new total.
+- Decided at the design review (2026-11-02): the row menu has a real submenu. "Move to sprint ›" opens a second panel beside the menu (Right or Enter opens it, Left or Escape closes it back to the menu item). At desktop width it opens to the right, or to the left when the window has no room. On a phone the bottom sheet's content is replaced by the submenu, with a back row "‹ Move to sprint" at its top. `DropMenu` has no submenu today, so this ticket adds one.
+- Decided at the design review (2026-11-02): a group lists its rows by column in workflow order (the board's column order), then by lane order. A reorder (a drag within a group, Alt+Up or Alt+Down, or top or bottom of group) moves a ticket only among the tickets of its own column in that group, in the lane order the board shows. A free order across columns would need a new rank field in every ticket file, which is out of scope here.
+- Decided at the design review (2026-11-02): moving into or out of the active sprint asks for no confirmation. The toast names the active sprint and its new total.
+- Decided at the design review (2026-11-02): the row stops being one `Button`. It becomes a container holding the row button and a ⋯ button, since a button cannot hold another. DEV-0082 later adds cell buttons to that container.
+- Decided at the design review (2026-11-02): the estimate stays 8 points.
