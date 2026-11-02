@@ -8,7 +8,6 @@ import IconPlus from '@/components/icons/IconPlus.vue';
 import IllustrationServerError from '@/components/illustrations/IllustrationServerError.vue';
 import IllustrationSprints from '@/components/illustrations/IllustrationSprints.vue';
 import BacklogGroup from '@/components/planning/BacklogGroup.vue';
-import SprintDialog from '@/components/planning/SprintDialog.vue';
 import SprintGroup from '@/components/planning/SprintGroup.vue';
 import ItemDetail from '@/components/ticket/ItemDetail.vue';
 import { useMeta } from '@/composables/useMeta.js';
@@ -109,7 +108,6 @@ const { code, close } = useTicketRoute();
       <ItemDetail v-if="code" :code="code" @close="close" />
     </FadeTransition>
   </Teleport>
-  <SprintDialog />
 </template>
 
 <style scoped>
