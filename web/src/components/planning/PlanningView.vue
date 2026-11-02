@@ -1,11 +1,14 @@
 <script setup>
 import FadeTransition from '@/components/animations/FadeTransition.vue';
 import Button from '@/components/controls/Button.vue';
+import Kbd from '@/components/controls/Kbd.vue';
 import SkeletonLines from '@/components/controls/SkeletonLines.vue';
 import IconChevronDown from '@/components/icons/IconChevronDown.vue';
+import IconPlus from '@/components/icons/IconPlus.vue';
 import IllustrationServerError from '@/components/illustrations/IllustrationServerError.vue';
 import IllustrationSprints from '@/components/illustrations/IllustrationSprints.vue';
 import BacklogGroup from '@/components/planning/BacklogGroup.vue';
+import SprintDialog from '@/components/planning/SprintDialog.vue';
 import SprintGroup from '@/components/planning/SprintGroup.vue';
 import ItemDetail from '@/components/ticket/ItemDetail.vue';
 import { useMeta } from '@/composables/useMeta.js';
@@ -14,6 +17,7 @@ import { usePlanningCollapse } from '@/composables/usePlanningCollapse.js';
 import { usePlanningGroups } from '@/composables/usePlanningGroups.js';
 import { usePlanningNavigation } from '@/composables/usePlanningNavigation.js';
 import { useRetryButton } from '@/composables/useRetryButton.js';
+import { useSprintDialog } from '@/composables/useSprintDialog.js';
 import { useTicketRoute } from '@/composables/useTicketRoute.js';
 
 /**
@@ -24,6 +28,7 @@ import { useTicketRoute } from '@/composables/useTicketRoute.js';
 const { state, reload } = usePlanning();
 const { working, retry } = useRetryButton(reload);
 const { canWrite } = useMeta();
+const { open: planSprint } = useSprintDialog();
 const { active, planned, closed } = usePlanningGroups();
 const { closedOpen, toggleClosed } = usePlanningCollapse();
 const { onKeydown, onFocusin } = usePlanningNavigation();
@@ -36,7 +41,11 @@ const { code, close } = useTicketRoute();
       <div class="page-head">
         <div class="top">
           <h1>Planning</h1>
-          <div class="actions"></div>
+          <div class="actions">
+            <Button v-if="canWrite" class="dk-planning-plan" variant="primary" size="" @click="planSprint()">
+              <IconPlus class="s16" /> Plan a sprint <Kbd>N</Kbd>
+            </Button>
+          </div>
         </div>
       </div>
 
@@ -56,7 +65,12 @@ const { code, close } = useTicketRoute();
 
       <div v-else-if="state === 'empty'" class="empty">
         <div class="dk-planning-art"><IllustrationSprints /></div>
-        <p v-if="canWrite">No sprints yet.</p>
+        <template v-if="canWrite">
+          <p>No sprints yet.</p>
+          <div class="actions">
+            <Button variant="primary" size="" @click="planSprint()"><IconPlus class="s16" /> Plan a sprint</Button>
+          </div>
+        </template>
         <p v-else>No sprints yet. Plan one with <code>diskette sprint new</code>.</p>
       </div>
 
@@ -95,9 +109,21 @@ const { code, close } = useTicketRoute();
       <ItemDetail v-if="code" :code="code" @close="close" />
     </FadeTransition>
   </Teleport>
+  <SprintDialog />
 </template>
 
 <style scoped>
+.dk-planning-plan .kbd {
+  margin-left: 2px;
+  border-color: transparent;
+  background: rgba(255, 255, 255, 0.18);
+  color: inherit;
+}
+@media (max-width: 760px) {
+  .dk-planning-plan .kbd {
+    display: none;
+  }
+}
 .dk-planning {
   flex: 1;
   min-height: 0;
