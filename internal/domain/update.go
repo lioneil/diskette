@@ -98,15 +98,15 @@ func (s *Service) Update(code string, e Edit) (api.Ticket, error) {
 			if sprintChanges {
 				d.Delete("rank")
 			}
-			if _, err := s.ix.Refresh(); err != nil {
-				return err
-			}
 			ranked, more, err := s.planRank(t, target, *e.Position)
 			if err != nil {
 				return err
 			}
 			others = more
-			edited = edited || ranked || sprintChanges
+			edited = edited || ranked || len(more) > 0 || sprintChanges
+		}
+		if e.Position == nil {
+			edited = true
 		}
 		if !edited {
 			return nil
@@ -140,15 +140,13 @@ func (s *Service) Update(code string, e Edit) (api.Ticket, error) {
 		if err != nil {
 			return err
 		}
-		if _, err = store.Write(t.Path, data, d.Hash); err != nil {
-			return err
-		}
 		for _, w := range others {
 			if _, err := store.Write(w.path, w.data, w.hash); err != nil {
 				return err
 			}
 		}
-		return nil
+		_, err = store.Write(t.Path, data, d.Hash)
+		return err
 	})
 	if err != nil {
 		return api.Ticket{}, err

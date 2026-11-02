@@ -1971,6 +1971,72 @@ func TestPositionOnTheCurrentPlaceWritesNothing(t *testing.T) {
 	}
 }
 
+func listedCodes(t *testing.T, s *Service, sprint string) []string {
+	t.Helper()
+	tickets, err := s.List(index.Query{Sprints: []string{sprint}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	var codes []string
+	for _, tk := range tickets {
+		codes = append(codes, tk.Code)
+	}
+	return codes
+}
+
+func TestPositionThatOnlyRenumbersTheNeighboursStillWritesThem(t *testing.T) {
+	s := setup(t)
+	sprint, codes := sprintWith(t, s, "One", 3)
+	for i, r := range []int{1024, 1024, 2048} {
+		writeRank(t, s, codes[i], r)
+	}
+	before := snapshot(t, s)
+	if _, err := s.Update(codes[2], Edit{Position: at(1)}); err != nil {
+		t.Fatal(err)
+	}
+	wantRank(t, s, codes[1], 3072)
+	wantRank(t, s, codes[2], 2048)
+	if got, want := listedCodes(t, s, sprint), []string{codes[0], codes[2], codes[1]}; !slices.Equal(got, want) {
+		t.Errorf("order %v, want %v", got, want)
+	}
+	if got := changed(before, snapshot(t, s)); !slices.Contains(got, fileOf(t, s, codes[1])) {
+		t.Errorf("changed %v", got)
+	}
+}
+
+func TestPositionInACrowdedGapRenumbersTheNeighboursAndKeepsTheTicketRank(t *testing.T) {
+	s := setup(t)
+	sprint, codes := sprintWith(t, s, "One", 4)
+	for i, r := range []int{1024, 2048, 2049, 3072} {
+		writeRank(t, s, codes[i], r)
+	}
+	before := snapshot(t, s)
+	if _, err := s.Update(codes[3], Edit{Position: at(2)}); err != nil {
+		t.Fatal(err)
+	}
+	wantRank(t, s, codes[2], 4096)
+	wantRank(t, s, codes[3], 3072)
+	if got, want := listedCodes(t, s, sprint), []string{codes[0], codes[1], codes[3], codes[2]}; !slices.Equal(got, want) {
+		t.Errorf("order %v, want %v", got, want)
+	}
+	if got := changed(before, snapshot(t, s)); !slices.Contains(got, fileOf(t, s, codes[2])) {
+		t.Errorf("changed %v", got)
+	}
+}
+
+func TestAnEditWithNoFieldsStillStampsUpdated(t *testing.T) {
+	s := setup(t)
+	_, codes := sprintWith(t, s, "One", 1)
+	before := snapshot(t, s)
+	s.Now = func() time.Time { return time.Date(2026, 10, 28, 9, 0, 0, 0, time.UTC) }
+	if _, err := s.Update(codes[0], Edit{}); err != nil {
+		t.Fatal(err)
+	}
+	if got := changed(before, snapshot(t, s)); !slices.Equal(got, []string{fileOf(t, s, codes[0])}) {
+		t.Errorf("changed %v", got)
+	}
+}
+
 func TestSprintChangeWithNoPositionClearsTheRank(t *testing.T) {
 	s := setup(t)
 	one, codes := sprintWith(t, s, "One", 1)
