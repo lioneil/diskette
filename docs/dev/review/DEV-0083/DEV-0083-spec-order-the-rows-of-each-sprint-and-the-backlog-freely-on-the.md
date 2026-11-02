@@ -15,6 +15,7 @@ Settled at the design review on 2026-11-02:
 - **Names.** The front matter field and the JSON field are `rank`. The input is `position` on the CLI (`diskette edit --position N`), in MCP (`ticket_update`) and in `PATCH /api/v1/tickets/{code}`. `diskette move --index` keeps its lane meaning.
 - **A sprint change without a position clears the rank.** Move to sprint in the row menu, `diskette edit --sprint`, `diskette sprint add`, `diskette sprint remove` and completing a sprint all clear `rank` in the same write, so the ticket follows the ranked rows of its new group, by column then lane. In a group where every row is ranked, that is the end. A ticket never keeps a rank from a group it left.
 - **A sprint change with a position** sets the sprint and the rank in one write.
+- **Motion (added in review).** A row moved by Move to the top or bottom of its group, Alt+Up, Alt+Down or Move to sprint slides from its old place to its new one, the page scrolls it into view, and an accent tint on it fades over a second. Every row that changed place slides with it. A drag gets none of it, since the pointer already shows where the row went. Under reduced motion there is no slide, the scroll is instant and the tint still fades.
 - **Estimate.** 3 points.
 
 ## Design
@@ -78,6 +79,7 @@ The function returns whether `t`'s rank changed and the other tickets' pending w
 | `useTicketWrites.js` | `rank` joins the card fields; an edit can carry `position`, and its preview applies the ranks `planningRanks` returns to every changed card, and puts them all back on a refusal or a conflict |
 | `api/tickets.js` | `editTicket` passes `position` through |
 | `useShortcutTable.js` | the Alt+Up and Alt+Down row reads "Move the focused ticket within its group" |
+| `usePlanningMotion.js` (new) | `capture()` measures the rows before a move and returns a function that, after the page redraws, slides each moved row from its old place over `--dur-slow`, scrolls the moved row into view and adds `dk-planning-arrived` to it; `reorder` and `moveToGroup` in `useBacklogMoves.js` take `{ animate }`, which the menu and the keys set and a drag leaves off |
 
 The page shows the new order the moment a row is dropped. `planningRanks` gives the same numbers the server writes, so the server's answer and the live reload after it change nothing on screen. A refused or conflicting write puts every previewed rank back and shows the reason, as DEV-0053's moves do.
 
@@ -89,7 +91,7 @@ Words:
 - Move to the top or bottom of its group keeps its toasts ("Moved DEV-0035 to the top of SPRINT-0003").
 - A move between groups keeps DEV-0053's toasts and announcements.
 
-The look is unchanged: the drop line, the faded copy and the lifted row stay as DEV-0053 built them, so no mockup is needed.
+The drop line, the faded copy and the lifted row stay as DEV-0053 built them. The motion added in review is the one new look; the user approved it on the scratch board in place of a mockup.
 
 ### Error handling
 
@@ -102,7 +104,7 @@ The look is unchanged: the drop line, the faded copy and the lifted row stay as 
 - **Go domain** (`internal/domain`): a drop between two ranked rows takes the midpoint and writes one file; a drop at the top; a drop after the last ranked row; a drop among unranked rows ranks the rows above it; two neighbors with no room renumber the group; a drop on the current place writes nothing; a sprint change with no position clears `rank`; a sprint change with a position ranks in the new group; `AddToSprint`, `RemoveFromSprint` and `CompleteSprint` clear `rank`; a closed sprint and a negative position are refused; a resolved ticket sent to the Backlog with a position has no rank; a column move keeps `rank`.
 - **Index**: `rank` is stored and read; a single-sprint query and `sprint=none` sort in planning order; other queries keep their order.
 - **CLI, MCP, API**: `--position`, `position` in `ticket_update` and in the PATCH body reach `Update`.
-- **Web** (Vitest): `planningRanks` with the same cases as the Go tests; group order with mixed ranked and unranked rows; a drag across columns sends the edit with the position; Alt+Up and Alt+Down cross columns and groups; a refusal puts the ranks back; the shortcut label.
+- **Web** (Vitest): `planningRanks` with the same cases as the Go tests; group order with mixed ranked and unranked rows; a drag across columns sends the edit with the position; Alt+Up and Alt+Down cross columns and groups; a refusal puts the ranks back; the shortcut label; the motion slides moved rows, scrolls to and tints the moved row, keeps only the tint under reduced motion, and runs for the menu and the keys and never for a drag or a rollback.
 - **Browser** (headless, scratch copy, port 7759): the PLN-0003 case from the ticket.
 
 ## Verification Plan

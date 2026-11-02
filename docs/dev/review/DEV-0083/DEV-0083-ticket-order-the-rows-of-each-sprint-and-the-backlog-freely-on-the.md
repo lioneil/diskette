@@ -7,7 +7,7 @@ labels: [web]
 points: 3
 sprint: SPRINT-0002
 created: 2026-11-02T18:46:00+08:00
-updated: 2026-11-02T19:59:14+08:00
+updated: 2026-11-02T21:32:01+08:00
 ---
 
 Each sprint and the Backlog on the Planning page keep their own order of rows, which a writer sets by dragging a row anywhere in a group, whatever its column. Requested by the user on 2026-11-02 while reviewing DEV-0053: in SPRINT-0003, dragging the In Progress PLN-0003 from the bottom to just below the Todo PLN-0007 left the drop line at the bottom, and the expected result was that the row drags there and can be dropped.
@@ -54,11 +54,11 @@ Unchanged keys. After a move focus stays on the moved row, as in DEV-0053.
 
 #### Accessibility
 
-The announcement after a move names the new place: "DEV-0035 moved to position 2 of 5 in SPRINT-0003". Focus rings and contrast are unchanged.
+The announcement after a move names the new place: "DEV-0035 moved to position 2 of 5 in SPRINT-0003". Focus rings and contrast are unchanged. Under reduced motion a row moved by the menu or the keys does not slide and the page scrolls to it at once; its highlight still fades.
 
 #### Components and styling
 
-No new component. The drop line, the faded row left in its place and the lifted row stay as DEV-0053 built them. No mockup: the look is unchanged.
+No new component. The drop line, the faded row left in its place and the lifted row stay as DEV-0053 built them. Added in review: a row moved by Move to the top or bottom of its group, Alt+Up, Alt+Down or Move to sprint slides to its new place over `--dur-slow`, the page scrolls to it, and its background shows an accent tint (`dk-planning-arrived`) that fades over a second, so the user sees where it went. A drag gets none of it. The user approved the motion on the scratch board in place of a mockup.
 
 #### Responsive layout
 

@@ -396,6 +396,20 @@ Rules:
 - [x] **Step 3: Run the Go checks** in `/storage/development/lioneil/diskette`: `go test ./...` and `go vet ./...`, both exit 0.
 - [x] **Step 4: Commit** only when a fix was needed, with a Conventional Commits subject that names the fix, such as `git add -A && git commit -m "fix(web): satisfy the lint rules"`.
 
+### Task 2.8: Show where a moved row goes (added in review)
+
+Requested during Review: a row sent to the top or bottom of its group could leave the screen with no sign of where it went.
+
+**Files:**
+- Create: `web/src/composables/usePlanningMotion.js`, `web/tests/usePlanningMotion.test.js`
+- Modify: `web/src/composables/useBacklogMoves.js`, `web/src/composables/usePlanningRowMenu.js`, `web/src/components/planning/PlanningRow.vue`, `web/tests/useBacklogMoves.test.js`
+
+- [x] **Step 1: Write the failing tests.** The motion composable animates a row whose box moved and leaves one that did not, scrolls the moved row into view with smooth behaviour and adds `dk-planning-arrived`; under reduced motion it animates nothing, scrolls with `auto` and still adds the class. `useBacklogMoves`: Move to the top, Alt+Up and Move to sprint run the motion; a drag's reorder, a drag into another group and a refused move's rollback do not.
+- [x] **Step 2: Run them, watch them fail**: `npx vitest run tests/usePlanningMotion.test.js tests/useBacklogMoves.test.js` → FAIL.
+- [x] **Step 3: Implement** the FLIP slide over `--dur-slow`, the scroll and the tint; `reorder` and `moveToGroup` take `{ animate }`, set by `toEdge`, `onMoveKey` and the row menu's Move to sprint.
+- [x] **Step 4: Run them, watch them pass**, then the whole check set: `npx vitest run` → 60 files, 561 tests pass; eslint, stylelint, prettier, `lint:rules` and the build are clean.
+- [x] **Step 5: Commit**: `feat(web): show where a moved row goes on the Planning page`. The user tried it on the scratch board and approved it.
+
 ### Testing
 
 - [x] **Unit** · `web/tests/usePlanningRanks.test.js` (the cases of Task 2.1), `usePlanningGroups.test.js` (mixed ranked and unranked order), `useTicketWrites.test.js` (position off the card, previews, restores, rank cleared), `useBacklogMoves.test.js` (position moves, Alt keys across columns and groups, toasts and announcements), `usePlanningSortable.test.js` (the line goes anywhere, the dropped position), `usePlanningRowMenu.test.js`, `useShortcutTable.test.js`.
