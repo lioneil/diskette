@@ -1,14 +1,18 @@
 import { nextTick, onBeforeUnmount, ref, shallowRef } from 'vue';
+import IconArchive from '@/components/icons/IconArchive.vue';
 import IconArrowUpDown from '@/components/icons/IconArrowUpDown.vue';
 import IconExternalLink from '@/components/icons/IconExternalLink.vue';
 import IconLink from '@/components/icons/IconLink.vue';
 import IconTimer from '@/components/icons/IconTimer.vue';
+import IconTrash2 from '@/components/icons/IconTrash2.vue';
 import { useBacklogMoves } from '@/composables/useBacklogMoves.js';
 import { useBoard } from '@/composables/useBoard.js';
 import { useCopy } from '@/composables/useCopy.js';
 import { useMeta } from '@/composables/useMeta.js';
 import { usePlanningGroups } from '@/composables/usePlanningGroups.js';
+import { useTicketRemoval } from '@/composables/useTicketRemoval.js';
 import { useTicketRoute } from '@/composables/useTicketRoute.js';
+import { useTicketWrites } from '@/composables/useTicketWrites.js';
 
 // One menu serves every row: the component that holds it registers its ref, and a row opens it for its ticket.
 const registered = shallowRef(null);
@@ -16,8 +20,9 @@ const current = ref('');
 
 /**
  * The one menu of a Planning row, opened from a row's ⋯ button, a right click, the Menu key or Shift+F10. A writer
- * gets Open, Move to sprint (a submenu of the groups), moves to the top and bottom of the ticket's group, and Copy
- * link. A reader, and any row of a closed sprint, gets Open and Copy link.
+ * gets Open, Move to sprint (a submenu of the groups), moves to the top and bottom of the ticket's group, Copy
+ * link, and Archive and Delete permanently, which ask first. A reader, and any row of a closed sprint, gets Open and
+ * Copy link.
  * @param {import('vue').Ref<{ show: Function, open: boolean } | null> | null} [menu] - The ref of the `DropMenu`, given by
  *   the component that holds the menu so rows can open it.
  * @returns {{
@@ -36,7 +41,8 @@ export function usePlanningRowMenu(menu = null) {
   const { tickets } = useBoard();
   const { canWrite } = useMeta();
   const { groupOf, groupsInOrder, rowsFor } = usePlanningGroups();
-  const { moveToGroup, toEdge } = useBacklogMoves();
+  const { moveToGroup, toEdge, removeRow } = useBacklogMoves();
+  const { confirmArchive, confirmDelete } = useTicketRemoval(useTicketWrites());
   const { copyTicketLink } = useCopy();
   const { open } = useTicketRoute();
 
@@ -85,6 +91,13 @@ export function usePlanningRowMenu(menu = null) {
       );
     }
     list.push({ key: 'copy-link', label: 'Copy link', icon: IconLink });
+    if (card && canWrite.value && from.state !== 'closed') {
+      list.push(
+        { separator: true },
+        { key: 'archive', label: 'Archive', icon: IconArchive },
+        { key: 'delete', label: 'Delete permanently', icon: IconTrash2, danger: true },
+      );
+    }
     return list;
   }
 
@@ -96,6 +109,8 @@ export function usePlanningRowMenu(menu = null) {
       if (key === 'open') open(code);
       else if (key === 'copy-link') copyTicketLink(code);
       else if (key === 'top' || key === 'bottom') toEdge(code, key);
+      else if (key === 'archive') removeRow(code, () => confirmArchive(code));
+      else if (key === 'delete') removeRow(code, () => confirmDelete(code));
       else if (key.startsWith('to:')) {
         const group = groupsInOrder().find((g) => g.code === key.slice(3));
         if (group) moveToGroup(code, group, null, { animate: true });

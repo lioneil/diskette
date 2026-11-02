@@ -9,8 +9,17 @@ const route = await vi.hoisted(async () => {
 const push = vi.hoisted(() => vi.fn());
 vi.mock('vue-router', () => ({ useRoute: () => route, useRouter: () => ({ push }) }));
 
-const moves = vi.hoisted(() => ({ moveToGroup: vi.fn(), toEdge: vi.fn(), reorder: vi.fn() }));
+const moves = vi.hoisted(() => ({
+  moveToGroup: vi.fn(),
+  toEdge: vi.fn(),
+  reorder: vi.fn(),
+  removeRow: vi.fn((code, write) => write()),
+}));
 vi.mock('@/composables/useBacklogMoves.js', () => ({ useBacklogMoves: () => moves }));
+const ask = vi.hoisted(() => vi.fn(async () => true));
+vi.mock('@/composables/useConfirm.js', () => ({ useConfirm: () => ({ ask }) }));
+const api = vi.hoisted(() => ({ archiveTicket: vi.fn(async () => ({})), deleteTicket: vi.fn(async () => ({})) }));
+vi.mock('@/api/tickets.js', () => api);
 const copyTicketLink = vi.hoisted(() => vi.fn());
 vi.mock('@/composables/useCopy.js', () => ({ useCopy: () => ({ copyTicketLink }) }));
 
@@ -56,7 +65,17 @@ describe('the row menu items', () => {
   it('lists the moves for a writer, with the submenu of groups and the current one ticked', async () => {
     const { items } = await load();
     const list = items('DEV-0002');
-    expect(keys(list)).toEqual(['open', 'move-to', 'top', 'bottom', 'separator', 'copy-link']);
+    expect(keys(list)).toEqual([
+      'open',
+      'move-to',
+      'top',
+      'bottom',
+      'separator',
+      'copy-link',
+      'separator',
+      'archive',
+      'delete',
+    ]);
     const move = list[1];
     expect(move.submenuLabel).toBe('Move DEV-0002 to');
     expect(keys(move.submenu)).toEqual([
@@ -69,6 +88,15 @@ describe('the row menu items', () => {
     expect(move.submenu.map((it) => it.checked)).toEqual([true, false, false, undefined, false]);
     expect(move.submenu[0]).toMatchObject({ badge: 'Active', role: 'menuitemradio' });
     expect(move.submenu[1].badge).toBeUndefined();
+  });
+
+  it("ends a writer's list with Archive and the danger item Delete permanently", async () => {
+    const { items } = await load();
+    const [archive, remove] = items('DEV-0002').slice(-2);
+    expect(archive).toMatchObject({ key: 'archive', label: 'Archive' });
+    expect(archive.icon.__file).toMatch(/IconArchive.vue$/);
+    expect(remove).toMatchObject({ key: 'delete', label: 'Delete permanently', danger: true });
+    expect(remove.icon.__file).toMatch(/IconTrash2.vue$/);
   });
 
   it('ticks the backlog for a ticket in no sprint', async () => {
@@ -91,11 +119,15 @@ describe('the row menu items', () => {
   it('gives a reader Open and Copy link only', async () => {
     const { items } = await load({ canWrite: false });
     expect(keys(items('DEV-0001'))).toEqual(['open', 'copy-link']);
+    expect(keys(items('DEV-0001'))).not.toContain('archive');
+    expect(keys(items('DEV-0001'))).not.toContain('delete');
   });
 
   it('gives a row of a closed sprint Open and Copy link only', async () => {
     const { items } = await load();
     expect(keys(items('DEV-0004'))).toEqual(['open', 'copy-link']);
+    expect(keys(items('DEV-0004'))).not.toContain('archive');
+    expect(keys(items('DEV-0004'))).not.toContain('delete');
   });
 
   it('dims the top item for the first row of the group and the bottom item for the last, whatever their columns', async () => {
@@ -135,6 +167,28 @@ describe('picking an item', () => {
     expect(moves.toEdge).toHaveBeenCalledWith('DEV-0002', 'top');
     await pick('bottom');
     expect(moves.toEdge).toHaveBeenCalledWith('DEV-0002', 'bottom');
+  });
+
+  it('asks the archive question and, once confirmed, archives the ticket through the row mover', async () => {
+    await pick('archive');
+    expect(ask).toHaveBeenCalledWith(expect.objectContaining({ title: 'Archive DEV-0002?', action: 'Archive' }));
+    expect(moves.removeRow).toHaveBeenCalledWith('DEV-0002', expect.any(Function));
+    await vi.waitFor(() => expect(api.archiveTicket).toHaveBeenCalledWith('DEV-0002'));
+  });
+
+  it('asks for the code to type before deleting, then deletes', async () => {
+    await pick('delete');
+    expect(ask).toHaveBeenCalledWith(
+      expect.objectContaining({ title: 'Delete DEV-0002 permanently?', action: 'Delete', typed: 'DEV-0002' }),
+    );
+    await vi.waitFor(() => expect(api.deleteTicket).toHaveBeenCalledWith('DEV-0002'));
+  });
+
+  it('writes nothing when the dialog is cancelled', async () => {
+    ask.mockResolvedValueOnce(false);
+    await pick('archive');
+    await nextTick();
+    expect(api.archiveTicket).not.toHaveBeenCalled();
   });
 
   it('copies the link', async () => {

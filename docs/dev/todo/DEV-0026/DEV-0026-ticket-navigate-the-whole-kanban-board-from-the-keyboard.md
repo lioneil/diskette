@@ -1,11 +1,11 @@
 ---
-title: Navigate the whole app from the keyboard
+title: Spatial Keyboard Navigation for the whole app
 type: feature
 priority: Medium
 reporter: lioneil
 labels: [Quality of Life]
 created: 2026-10-29T09:52:30+08:00
-updated: 2026-11-01T15:11:56+08:00
+updated: 2026-11-02T21:50:50+08:00
 sprint: SPRINT-0002
 points: 8
 ---

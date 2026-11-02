@@ -1,7 +1,7 @@
 import { computed, toValue } from 'vue';
-import { useConfirm } from '@/composables/useConfirm.js';
 import { useCopy } from '@/composables/useCopy.js';
 import { useMeta } from '@/composables/useMeta.js';
+import { useTicketRemoval } from '@/composables/useTicketRemoval.js';
 import { useTicketRoute } from '@/composables/useTicketRoute.js';
 
 // Copying works on any board; archiving and deleting need write access. Each item names its glyph.
@@ -30,30 +30,20 @@ const WRITE_ITEMS = [
  * }} The menu's items, what a pick does, and a way to open the menu from a key.
  */
 export function useTicketActions(ticket, writes, { menu, trigger }) {
-  const { ask } = useConfirm();
   const { close } = useTicketRoute();
   const { copyPath, copyTicketLink } = useCopy();
   const { canWrite } = useMeta();
 
   const items = computed(() => (canWrite.value && writes ? [...COPY_ITEMS, ...WRITE_ITEMS] : COPY_ITEMS));
 
+  const { confirmArchive, confirmDelete } = useTicketRemoval(writes);
+
   async function archive(code) {
-    const ok = await ask({
-      title: `Archive ${code}?`,
-      message: 'It moves to the archived column, hidden from the board.',
-      action: 'Archive',
-    });
-    if (ok && (await writes.archive(code))) close();
+    if (await confirmArchive(code)) close();
   }
 
   async function remove(code) {
-    const ok = await ask({
-      title: `Delete ${code} permanently?`,
-      message: "This removes the ticket's folder with its documents and comments.",
-      action: 'Delete',
-      typed: code,
-    });
-    if (ok && (await writes.remove(code))) close();
+    if (await confirmDelete(code)) close();
   }
 
   async function run(key) {

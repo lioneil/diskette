@@ -35,4 +35,5 @@ Every new feature ticket carries a `### Feature checklist` section, after Accept
 - **Empty, loading and error states**: the copy for each, and the toast wording for each change.
 - **Live updates**: how a change from the CLI, an agent or another browser appears, and what happens on a conflicting save.
 - **CLI, MCP and API parity**: the matching command, MCP tool and `/api/v1` route, or why the feature is browser only.
+- **Bulk operations**: whether the action applies to several selected tickets at once, how they are selected, where the action for a selection appears, and how a partly refused batch is reported; or why a selection makes no sense for it.
 - **Documentation**: the `--help` text, README or wiki pages the feature changes.
