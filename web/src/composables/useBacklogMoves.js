@@ -32,8 +32,9 @@ const queued = new Map();
  *   removeRow: (code: string, write: () => Promise<boolean>) => Promise<void>,
  * }} The handler of Alt with Up or Down on a row, which moves the ticket one place or into the neighboring group; move
  *   a ticket to a group, optionally to a 0-based position there; move it to a 0-based position in its own group, with
- *   the toast text it is given (both take `{ animate: true }` to show where the row went); and move it to the first or last place of its group; and run a write that removes a ticket, then focus the row that was
- *   below it, else the row above, else the group's chevron, or the row itself when the write did not remove it.
+ *   the toast text it is given (both take `{ animate: true }` to show where the row went); move it to the first or
+ *   last place of its group; and run a write that removes a ticket, then focus the row that was below it, else the
+ *   row above, else the group's chevron, or the row itself when the write did not remove it.
  */
 export function useBacklogMoves() {
   const { tickets, columns } = useBoard();
@@ -75,13 +76,15 @@ export function useBacklogMoves() {
   const rowSelector = (code) => `[data-row="${CSS.escape(code)}"]`;
   const focusRow = (code) => focusAt(rowSelector(code));
 
+  const chevronSelector = (group) => `[data-group="${CSS.escape(group.code)}"] [data-chevron]`;
+
   // Where focus goes when a ticket leaves the page: the row below it in its group, else the row above, else the
   // group's chevron.
   function selectorAfterLeaving(code, group) {
     const rows = rowsFor(group);
     const at = rows.findIndex((t) => t.code === code);
     const next = rows[at + 1] ?? rows[at - 1];
-    return next ? rowSelector(next.code) : `[data-group="${CSS.escape(group.code)}"] [data-chevron]`;
+    return next ? rowSelector(next.code) : chevronSelector(group);
   }
 
   // The words of the toast for a move between groups, from and to being the groups it leaves and enters.
@@ -149,11 +152,15 @@ export function useBacklogMoves() {
   }
 
   // Runs a write that removes the ticket and focuses where the ticket was once it has left, or the row itself when the
-  // write did not remove it.
+  // write did not remove it. The write asks first, so the neighbor chosen before it may have left by the time it is
+  // answered; the group's chevron takes focus then.
   async function removeRow(code, write) {
-    const leaving = selectorAfterLeaving(code, groupOf(code));
-    if (await write()) await focusAt(leaving);
-    else await focusRow(code);
+    const group = groupOf(code);
+    const leaving = selectorAfterLeaving(code, group);
+    if (!(await write())) return focusRow(code);
+    await nextTick();
+    const target = document.querySelector(leaving) ?? document.querySelector(chevronSelector(group));
+    target?.focus({ preventScroll: true });
   }
 
   // Runs work for code once the move before it on code has been answered, so it reads the card's hash and place as that

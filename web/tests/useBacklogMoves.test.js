@@ -636,8 +636,17 @@ describe('removing a row', () => {
     expect(focused()).toBe(document.querySelector(`[data-row="${rows.at(-2)}"]`));
   });
 
+  it('focuses the group chevron when the row below left while the dialog was open', async () => {
+    drawRows('SPRINT-0002');
+    const [first, second] = rowsOf('SPRINT-0002');
+    await useBacklogMoves().removeRow(first, async () => {
+      document.querySelector(`[data-row="${second}"]`).remove();
+      return leave(first)();
+    });
+    expect(focused()).toBe(document.querySelector('[data-group="SPRINT-0002"] [data-chevron]'));
+  });
+
   it('focuses the group chevron for the only row', async () => {
-    drawRows('SPRINT-0003');
     useBoard().tickets.value = useBoard().tickets.value.filter((t) => t.code !== 'DEV-0004');
     drawRows('SPRINT-0003');
     await useBacklogMoves().removeRow('DEV-0005', leave('DEV-0005'));

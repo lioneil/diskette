@@ -21,7 +21,8 @@ const current = ref('');
 /**
  * The one menu of a Planning row, opened from a row's ⋯ button, a right click, the Menu key or Shift+F10. A writer
  * gets Open, Move to sprint (a submenu of the groups), moves to the top and bottom of the ticket's group, Copy
- * link, and Archive and Delete permanently, which ask first. A reader, and any row of a closed sprint, gets Open and Copy link.
+ * link, and Archive and Delete permanently, which ask first. A reader, and any row of a closed sprint, gets Open and
+ * Copy link.
  * @param {import('vue').Ref<{ show: Function, open: boolean } | null> | null} [menu] - The ref of the `DropMenu`, given by
  *   the component that holds the menu so rows can open it.
  * @returns {{
