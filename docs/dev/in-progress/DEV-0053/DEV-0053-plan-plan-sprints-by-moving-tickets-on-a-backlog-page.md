@@ -244,7 +244,7 @@ Phase 2 tasks 2.1 to 2.3 can be built in parallel (the submenu, the row containe
 
 - [x] **Unit** · `web/tests/useBacklogMoves.test.js`, `useShortcutTable.test.js`, `usePlanningNavigation.test.js`, `usePlanningGroups.test.js`, `useToast.test.js`, `useTicketWrites.test.js` and `usePlanningRowMenu.test.js`.
 - [x] **Feature** · N/A: no component test library; the keys, the announcements, the Undo toast, the reader's page, the live changes and the layout are driven in the Manual below.
-- [ ] **Verification** · Spec VP-7, VP-8, VP-9, VP-11 and VP-12. Tick only after each Verified when holds (use the `verification` skill).
+- [x] **Verification** · Spec VP-7, VP-8, VP-9, VP-11 and VP-12. Tick only after each Verified when holds (use the `verification` skill).
 
 ##### Manual *(covers VP-7, VP-8, VP-9, VP-11, VP-12)*
 1. Build the board and the binary: `cd /storage/development/lioneil/diskette/web && npm run build && cd .. && go build -o /tmp/diskette ./cmd/diskette`. Expect no error output. Serve the scratch project on port 7759 and open the Planning page.
@@ -262,7 +262,7 @@ Phase 2 tasks 2.1 to 2.3 can be built in parallel (the submenu, the row containe
 
 ## User Testing Guide
 
-*Not yet rehearsed: a subagent runs this guide end to end before it is handed over.*
+*Rehearsed 2026-11-02: driven end to end, 9 steps corrected.*
 *Needs you: step 21 (a second device on the same network), or nothing if you skip the reader check.*
 
 ### Setup
@@ -278,15 +278,15 @@ $d sprint start SPRINT-0001 && $d sprint complete SPRINT-0001
 $d sprint new "Checkout polish" --goal "Ship the checkout flow." --start $(date +%F) --end $(date -d '+13 days' +%F)
 $d sprint new "Cart fixes"
 $d sprint new "Release prep"
-$d new "Pay with a saved card" --points 5 --type feature --assignee lioneil --sprint SPRINT-0002
+$d new "Pay with a saved card" --points 5 --type feature --column todo --assignee lioneil --sprint SPRINT-0002
 $d new "Fix the total rounding" --points 3 --type bug --priority High --column in-progress --sprint SPRINT-0002
 $d new "Address form hints" --points 2 --type task --column done --sprint SPRINT-0002
-$d new "Coupon field" --points 2 --type task --sprint SPRINT-0002
-$d new "Empty cart message" --points 1 --type task --sprint SPRINT-0003
-$d new "Cart icon badge" --points 2 --type task --sprint SPRINT-0003
-$d new "Wishlist page" --type feature
-$d new "Gift wrap option" --points 3 --type feature
-$d new "Order history" --points 5 --type feature
+$d new "Coupon field" --points 2 --type task --column todo --sprint SPRINT-0002
+$d new "Empty cart message" --points 1 --type task --column todo --sprint SPRINT-0003
+$d new "Cart icon badge" --points 2 --type task --column todo --sprint SPRINT-0003
+$d new "Wishlist page" --type feature --column todo
+$d new "Gift wrap option" --points 3 --type feature --column todo
+$d new "Order history" --points 5 --type feature --column todo
 $d new "Shipping estimate" --points 3 --type task --column in-progress
 $d sprint start SPRINT-0002
 ```
@@ -301,21 +301,21 @@ $d sprint start SPRINT-0002
 4. Right-click a row, then press the Menu key and Shift+F10 on a focused row. Expect the same menu.
 5. Pick SPRINT-0003 for a Backlog Todo ticket. Expect the toast "Moved <code> to SPRINT-0003", the row in SPRINT-0003, both tallies changed, focus on the row and the announcement in the page's live region. Run `/tmp/diskette show <code>` and expect SPRINT-0003.
 6. Move a Backlog ticket into the active sprint from the menu. Expect "Added <code> to the active sprint SPRINT-0002, now N points" with no confirmation, and under `added` in `/tmp/diskette sprint show SPRINT-0002`. Move it to the Backlog and expect "Removed <code> from the active sprint SPRINT-0002, now M points" and the ticket under `removed`.
-7. Open the menu on a Done ticket in the active sprint, open Move to sprint and expect Backlog listed. Pick it. Expect the row gone from the page, the active sprint's tally lower, the toast "Moved <code> to the backlog. Done tickets are not listed there." with an Undo button, and `/tmp/diskette show <code>` reporting no sprint. Press Tab to the Undo button and press Enter. Expect the ticket back in its sprint, the tally restored and the toast gone. Open the menu on the closed sprint's row (open Closed sprints) and expect Open and Copy link only.
-8. Drag a Backlog Todo row over SPRINT-0003. Expect the lifted row, the accent line with a dot inside the Todo run, and the Backlog and SPRINT-0003 tallies in accent showing the would-be totals. Drag over a Done row and over the closed sprint and expect the line to stay in the run and no line on the closed sprint. Drop it. Expect it in SPRINT-0003, plain tallies and `/tmp/diskette show <code>` reporting SPRINT-0003.
-9. Drag a row onto the empty SPRINT-0004 (it reads "No tickets. Drag tickets here.") and expect the move. Drag a Done ticket over the Backlog and expect the line and the drop, then the same toast with Undo as in step 7, which you can press to put it back. Leave the pointer over a toast with Undo and expect it to stay while the pointer is there. Collapse a group and drag over it and expect no drop.
+7. Open the menu on a Done ticket in the active sprint, open Move to sprint and expect Backlog listed. Pick it. Expect the row gone from the page, the active sprint's tally lower, the toast "Moved <code> to the backlog. Done tickets are not listed there." with an Undo button, and `/tmp/diskette show <code>` reporting no sprint. Press Tab until the Undo button has focus (about ten presses) and press Enter. Expect the ticket back in its sprint, the tally restored, the Undo toast replaced by "Moved <code> back to SPRINT-0002" and `/tmp/diskette show <code>` reporting SPRINT-0002 again. Open Closed sprints, expand the sprint, open the menu on its row and expect Open and Copy link only.
+8. Drag a Backlog Todo row over SPRINT-0003. Expect the lifted row, the accent line with a dot inside the Todo run, and the Backlog and SPRINT-0003 tallies in accent showing the would-be totals. Drag over a Done row of the active sprint and expect the line to stay in the Todo run of SPRINT-0003, and over the closed sprint (opened and expanded) and expect no line inside it. Drop it on SPRINT-0003. Expect it in SPRINT-0003, plain tallies and `/tmp/diskette show <code>` reporting SPRINT-0003.
+9. Drag a row onto the empty SPRINT-0004 (it reads "No tickets. Drag tickets here.") and expect the move. Drag a Done ticket over the Backlog and expect the line and the drop, then the same toast with Undo as in step 7, which you can press to put it back. Leave the pointer over a toast with Undo and expect it to stay while the pointer is there. Collapse SPRINT-0003 and drag a Backlog row over its heading. Expect no line inside the collapsed group, and after the drop the group's ticket count unchanged.
 10. Drag a Todo row to another place among the Todo rows of its group and drop it. Reload. Expect the order kept and the same order in the board's Todo lane.
 11. Start dragging a ticket and hold. In the second terminal run `/tmp/diskette edit <code> --points 2`. Drop the ticket on another group. Expect the row back where it was, the points badge showing 2 and the toast "<code> changed elsewhere. Its row is up to date; move it again.". Drag it again and expect the move.
 12. Focus a row and press Alt+Down, then Alt+Up. Expect one place each time among the same column's rows, focus kept, and the announcement "... moved to position N of M in <column> in <sprint>". Press Alt+Up on the first row of the active sprint's group of a column that has other rows above and expect the edge announced.
-13. Focus the last row of the active sprint and press Alt+Down. Expect it at the start of its column's run in SPRINT-0003 with the tally announced and focus on it. Focus the first row of the Backlog and press Alt+Up and expect it in the last planned sprint. Focus the last Backlog row and press Alt+Down and expect nothing and the end announced.
+13. Focus the last row of the active sprint and press Alt+Down. Expect it at the start of its column's run in SPRINT-0003 with the tally announced and focus on it. Focus the first row of the Backlog and press Alt+Up and expect it at the end of its column's run in the last planned sprint, SPRINT-0004. Focus the last Backlog row and press Alt+Down and expect nothing and the end announced.
 14. Press `?` and expect "Alt, Up, Down: Move the focused ticket" under "On the Planning page". Press Escape.
-15. In the second terminal run `/tmp/diskette sprint add SPRINT-0003 <backlog code>`, then `/tmp/diskette sprint remove <code>`, then `/tmp/diskette edit <code> --points 8`, then `/tmp/diskette move <code> done`. Expect each change in the page within a second with no reload. Start a drag, run one command, drop, and expect the change after the drop.
+15. In the second terminal run `/tmp/diskette sprint add SPRINT-0003 <backlog code>`, then `/tmp/diskette sprint remove <code>`, then `/tmp/diskette edit <code> --points 8`, then `/tmp/diskette move <code> done`. Expect each change in the page within a second with no reload; after the last one the row leaves the Backlog and its tally drops, because done tickets are not listed there. Run `/tmp/diskette move <code> todo` to bring it back. Start a drag, run one command, drop, and expect the change after the drop.
 16. Use the menu with the keyboard only: Tab to a ⋯ button, Enter, Down to Move to sprint, Right, Down to a sprint, Enter. Expect the move and focus on the row in its new group.
-17. Switch to the dark theme from the command palette (Ctrl+Shift+P) and check the line, the lifted row, the ⋯ button, the menu and the submenu are readable, then switch back. Turn on reduced motion in the system settings and drag again. Expect no animation.
+17. Switch to the dark theme from the command palette (Ctrl+Shift+P, type `Theme: dark`, Enter) and check the line, the lifted row, the ⋯ button, the menu and the submenu are readable, then switch back with `Theme: light`. Turn on reduced motion in the system settings and drag again. Expect no animation.
 18. Resize the window to 390 px wide. Expect rows on short wrapped lines, no handle, the ⋯ button on every row, the menu as a bottom sheet, the submenu replacing it under the back row "Move to sprint", the back row returning to the menu, and a pick moving the ticket. Expect no sideways scroll. Restore the window.
-19. Stop the server with Ctrl+C. Run `/tmp/diskette list sprint=none` in `/tmp/planning-moves` and expect the tickets the Backlog group showed when you stopped.
+19. Stop the server with Ctrl+C. Run `/tmp/diskette list sprint=none` in `/tmp/planning-moves` and expect the tickets the Backlog group showed when you stopped, plus any Done ticket you left outside a sprint, which the Backlog does not list.
 20. Run `/tmp/diskette check` in `/tmp/planning-moves` and expect no problems.
-21. Needs you: from a phone or another computer on the same network, check the reader view. On the serving machine run `cd /tmp/planning-moves && /tmp/diskette serve --port 7759 --http`, note the network address it prints, and open `http://<that address>:7759/planning` on the other device. Expect every sprint, its tickets and the backlog, no drag handle, no drag, Alt+Up and Alt+Down doing nothing, a row menu holding only Open and Copy link, empty groups reading "No tickets.", and `?` listing no Alt row. Press Ctrl+C on the serving machine.
+21. Needs you: from a phone or another computer on the same network, check the reader view. On the serving machine run `cd /tmp/planning-moves && /tmp/diskette serve --host 0.0.0.0 --port 7759`, note the network address it prints, and open `http://<that address>:7759/planning` on the other device. Expect every sprint, its tickets and the backlog, no drag handle, no drag, Alt+Up and Alt+Down doing nothing, a row menu holding only Open and Copy link, empty groups reading "No tickets.", and `?` listing no Alt row. Press Ctrl+C on the serving machine. Do not add `--http` or `--allow-writes`: either one lets the other device change tickets and the page then looks like the writer's.
 
 ### Cleanup
 1. Stop any running server with Ctrl+C.
