@@ -1,5 +1,5 @@
 // @vitest-environment happy-dom
-import { createApp, h, nextTick, ref } from 'vue';
+import { createApp, h, nextTick, ref, toValue } from 'vue';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { useBoard } from '@/composables/useBoard.js';
 import { useMeta } from '@/composables/useMeta.js';
@@ -62,7 +62,7 @@ function mount(list, draggable = true) {
     setup() {
       usePlanningSortable(
         () => list,
-        () => draggable,
+        () => toValue(draggable),
       );
       return () => h('div');
     },
@@ -204,16 +204,7 @@ describe('a list that goes away during a drag', () => {
   it('ends the drag state and releases the live updates when its source list is destroyed', async () => {
     const from = listOf('SPRINT-0002', ['DEV-0001']);
     const on = ref(true);
-    app = createApp({
-      setup() {
-        usePlanningSortable(
-          () => from,
-          () => on.value,
-        );
-        return () => h('div');
-      },
-    });
-    app.mount(document.createElement('div'));
+    mount(from, on);
     usePlanningDrag().begin('DEV-0001', 'SPRINT-0002');
     on.value = false;
     await nextTick();
