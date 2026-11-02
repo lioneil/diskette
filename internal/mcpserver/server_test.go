@@ -136,6 +136,7 @@ func TestReadToolsReturnWhatTheCLIPrints(t *testing.T) {
 		{"ticket_search", map[string]any{}, false, []string{"list"}},
 		{"ticket_search", map[string]any{"query": "type=bug parser"}, false, []string{"list", "type=bug", "parser"}},
 		{"ticket_search", map[string]any{"query": "assignee=claude", "all": true}, false, []string{"list", "--all", "assignee=claude"}},
+		{"ticket_search", map[string]any{"query": "sprint=none"}, false, []string{"list", "sprint=none"}},
 		{"ticket_search", map[string]any{"query": "bogus=1"}, true, []string{"list", "bogus=1"}},
 		{"ticket_get", map[string]any{"code": "ABC-0001"}, false, []string{"show", "ABC-0001"}},
 		{"ticket_get", map[string]any{"code": "ABC-0099"}, true, []string{"show", "ABC-0099"}},
@@ -149,6 +150,9 @@ func TestReadToolsReturnWhatTheCLIPrints(t *testing.T) {
 		if want := printed(t, c.cli...); isError != c.isError || !reflect.DeepEqual(got, want) {
 			t.Errorf("%s %v: error %v\nmcp %v\ncli %v", c.tool, c.args, isError, got, want)
 		}
+	}
+	if none, isError := call(t, cs, "ticket_search", map[string]any{"query": "sprint=none"}); isError || len(none.([]any)) != 1 || none.([]any)[0].(map[string]any)["code"] != "ABC-0002" {
+		t.Errorf("sprint=none: %v", none)
 	}
 	if code := errorCode(must(call(t, cs, "ticket_get", map[string]any{"code": "ABC-0099"}))); code != "not_found" {
 		t.Errorf("missing ticket: %q", code)

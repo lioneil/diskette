@@ -15,7 +15,7 @@ import (
 type none struct{}
 
 type searchInput struct {
-	Query string `json:"query,omitempty" jsonschema:"the list query language: key=value terms for status, type, priority, assignee, label and sprint, and free text; assignee=me is you and sprint=current the active sprint"`
+	Query string `json:"query,omitempty" jsonschema:"the list query language: key=value terms for status, type, priority, assignee, label and sprint, and free text; assignee=me is you and sprint=current the active sprint and sprint=none the tickets in no sprint"`
 	All   bool   `json:"all,omitempty" jsonschema:"also search hidden columns such as archived"`
 }
 
