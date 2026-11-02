@@ -38,7 +38,7 @@ Screen reader users cannot tell a row's type, who it is assigned to or what its 
 
 ### Additional Information
 
-- Where: `web/src/components/planning/PlanningRow.vue:43` (type glyph), `:54-57` (assignee), `:58-60` (points); `web/src/components/planning/PlanningView.vue:45` (`<Kbd>N</Kbd>`), `web/src/components/controls/Kbd.vue`.
+- Where: `web/src/components/planning/PlanningRow.vue:43` (type glyph), `:54-57` (assignee), `:58-60` (points); `web/src/components/planning/PlanningMainWindow.vue:45` (`<Kbd>N</Kbd>`), `web/src/components/controls/Kbd.vue`.
 - Suspected cause: `Kbd` renders a plain `span`, so its text joins the button's name, and the row's glyph, initials and number carry no text a screen reader can use.
 - Expected fix: add `sr-only` text for the type, "assigned to <name>" or "unassigned", and "<n> points", as the row already does for the priority. Mark the `Kbd` `aria-hidden="true"` and give the button `aria-keyshortcuts="n"`.
 - Related: DEV-0052.

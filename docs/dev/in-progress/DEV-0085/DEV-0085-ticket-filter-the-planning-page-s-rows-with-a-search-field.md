@@ -6,7 +6,7 @@ reporter: lioneil
 labels: [web]
 points: 3
 created: 2026-11-02T21:44:43+08:00
-updated: 2026-11-02T21:59:14+08:00
+updated: 2026-11-03T00:05:01+08:00
 links: {relates: [DEV-0025, DEV-0052, DEV-0083]}
 sprint: SPRINT-0002
 ---
@@ -15,7 +15,7 @@ The Planning page gets a search field that narrows every sprint and the Backlog 
 
 ### Need / Pain / Gain
 
-The Planning page (`web/src/components/planning/PlanningView.vue`) lists every open and planned sprint and the whole Backlog with no way to narrow them. Finding one ticket means scrolling, or opening the command palette, which finds the ticket but opens it in the drawer without showing where it is in the plan. The board already has a search field (`SearchInput` in `BoardToolbar.vue`, matching code and title in `useBoardView.js`), so the two pages behave differently.
+The Planning page (`web/src/components/planning/PlanningMainWindow.vue`) lists every open and planned sprint and the whole Backlog with no way to narrow them. Finding one ticket means scrolling, or opening the command palette, which finds the ticket but opens it in the drawer without showing where it is in the plan. The board already has a search field (`SearchInput` in `BoardToolbar.vue`, matching code and title in `useBoardView.js`), so the two pages behave differently.
 
 ### Business Value
 
@@ -92,5 +92,5 @@ The Keyboard shortcuts modal's "/" row. No README or wiki page describes the Pla
 
 ### Additional Information
 
-- Where: `web/src/components/planning/PlanningView.vue` (the header), `web/src/composables/usePlanningGroups.js` (the rows of each group), `web/src/composables/useBacklogMoves.js` and `usePlanningSortable.js` (positions while filtered), `web/src/composables/useBoardView.js` (`matchesText`), `web/src/composables/useShortcutTable.js` (the "/" row).
+- Where: `web/src/components/planning/PlanningMainWindow.vue` (the header), `web/src/composables/usePlanningGroups.js` (the rows of each group), `web/src/composables/useBacklogMoves.js` and `usePlanningSortable.js` (positions while filtered), `web/src/composables/useBoardView.js` (`matchesText`), `web/src/composables/useShortcutTable.js` (the "/" row).
 - Related: DEV-0025 (the board search's clear button), DEV-0052 (the Planning page), DEV-0083 (planning order and positions).
