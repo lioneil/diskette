@@ -1,4 +1,4 @@
-// Keeps a component's <script setup> to wiring: imports, macros, composable calls and reactive
+// Keeps a component's <script setup> to wiring: imports, type declarations, macros, composable calls and reactive
 // declarations. Behavior comes from a composable, a directive, a library or a renderless component.
 const REACTIVE = new Set(['computed', 'ref', 'shallowRef', 'reactive', 'useTemplateRef']);
 
@@ -15,6 +15,8 @@ function isMember(node) {
     case 'MemberExpression':
       return isMember(node.object) && (!node.computed || isMember(node.property));
     case 'ChainExpression':
+    case 'TSAsExpression':
+    case 'TSSatisfiesExpression':
       return isMember(node.expression);
     case 'TemplateLiteral':
       return node.expressions.every(isMember);
@@ -40,6 +42,9 @@ function isData(node) {
       return node.expressions.every(isMember);
     case 'UnaryExpression':
       return node.argument.type === 'Literal';
+    case 'TSAsExpression':
+    case 'TSSatisfiesExpression':
+      return isData(node.expression);
     case 'ArrayExpression':
     case 'ObjectExpression':
       return isMember(node);
@@ -53,7 +58,7 @@ const isWiring = (init) =>
   isData(init);
 
 function checkStatement(context, node) {
-  if (node.type === 'ImportDeclaration') return;
+  if (['ImportDeclaration', 'TSInterfaceDeclaration', 'TSTypeAliasDeclaration'].includes(node.type)) return;
   if (node.type === 'ExpressionStatement' && (isMacro(node.expression) || isComposable(node.expression))) return;
   if (node.type === 'VariableDeclaration' && node.kind === 'const' && node.declarations.every((d) => isWiring(d.init)))
     return;
