@@ -302,7 +302,7 @@ export function useBodyEditor(ticket, writes, { area, mount, scroller }) {
   }
 
   // Arrow keys, Home and End move along the toolbar's buttons, and along the Visual and Markdown tabs.
-  function rove(e) {
+  async function rove(e) {
     const tool = e.target.closest('.dk-tb');
     if (tool) {
       const tools = [...area.value.querySelectorAll('.dk-tb:not(:disabled)')];
@@ -312,9 +312,8 @@ export function useBodyEditor(ticket, writes, { area, mount, scroller }) {
       current.value = next.dataset.tool;
       next.focus();
     } else {
-      setTab(e.target.dataset.tab === 'visual' ? 'markdown' : 'visual').then(() =>
-        area.value.querySelector('[role="tab"][aria-selected="true"]')?.focus(),
-      );
+      await setTab(e.target.dataset.tab === 'visual' ? 'markdown' : 'visual');
+      area.value.querySelector('[role="tab"][aria-selected="true"]')?.focus();
     }
   }
 

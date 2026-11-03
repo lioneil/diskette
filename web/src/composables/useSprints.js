@@ -33,31 +33,34 @@ function accept(list) {
 function loadSprints() {
   if (loading) return loading;
   const request = ++latest;
-  loading = listSprints()
-    .then((list) => {
-      if (request === latest) accept(list);
-    })
-    .catch((e) => {
-      loading = null;
-      error.value = e;
-    });
+  loading = fetchSprints(request);
   return loading;
 }
+
+// Awaits the list for the numbered request, keeping a failure in `error` and letting the next load try again.
+const fetchSprints = async (request) => {
+  try {
+    const list = await listSprints();
+    if (request === latest) accept(list);
+  } catch (e) {
+    loading = null;
+    error.value = e;
+  }
+};
 
 /**
  * Fetches the sprints again, and keeps the old list when the request fails. A response older than the latest request
  * is ignored. A failure is kept in `error`.
  * @returns {Promise<void>} Resolves when the request has finished.
  */
-function reloadSprints() {
+async function reloadSprints() {
   const request = ++latest;
-  return listSprints()
-    .then((list) => {
-      if (request === latest) accept(list);
-    })
-    .catch((e) => {
-      error.value = e;
-    });
+  try {
+    const list = await listSprints();
+    if (request === latest) accept(list);
+  } catch (e) {
+    error.value = e;
+  }
 }
 
 /**

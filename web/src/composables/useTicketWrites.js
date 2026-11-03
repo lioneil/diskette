@@ -60,7 +60,11 @@ const pending = new Map();
 // in the order they were made, and keeps the hash of the ticket it returns as this board's own.
 async function run(code, request) {
   const before = pending.get(code);
-  const sent = before ? before.catch(() => {}).then(request) : request();
+  const afterBefore = async () => {
+    await before.catch(() => {});
+    return request();
+  };
+  const sent = before ? afterBefore() : request();
   pending.set(code, sent);
   try {
     const saved = await sent;

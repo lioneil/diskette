@@ -12,13 +12,19 @@ let pending = null;
 // tried again by the next call. fresh fetches it again, for a reload after the page may have missed changes.
 function loadMeta(fresh = false) {
   if (meta.value && !fresh) return Promise.resolve(meta.value);
-  pending ??= getMeta()
-    .then((m) => (meta.value = m))
-    .finally(() => {
-      pending = null;
-    });
+  pending ??= fetchMeta();
   return pending;
 }
+
+// Fetches the description into meta, and clears the pending fetch once it has settled.
+const fetchMeta = async () => {
+  try {
+    meta.value = await getMeta();
+    return meta.value;
+  } finally {
+    pending = null;
+  }
+};
 
 export function useMeta() {
   return { meta, loadMeta, canWrite };
