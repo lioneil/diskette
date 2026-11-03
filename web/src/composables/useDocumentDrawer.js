@@ -16,7 +16,7 @@ import { useAnnounce } from '@/composables/useAnnounce.js';
  * @returns {{
  *   path: import('vue').ComputedRef<string>,
  *   doc: import('vue').ComputedRef<{ kind: string, path: string } | null>,
- *   byReader: import('vue').Ref<boolean>,
+ *   isOpenedByReader: import('vue').Ref<boolean>,
  *   isOpen: (path: string) => boolean,
  *   open: (path: string) => Promise<void>,
  *   close: (options?: { returnFocus?: boolean }) => Promise<void>,
@@ -31,7 +31,7 @@ export function useDocumentDrawer({ ticket = null, docs = [] } = {}) {
 
   const path = computed(() => (typeof route.query.doc === 'string' ? route.query.doc : ''));
   const doc = computed(() => toValue(docs).find((d) => d.path === path.value) ?? null);
-  const byReader = ref(false);
+  const isOpenedByReader = ref(false);
 
   const isOpen = (p) => path.value === p;
 
@@ -68,8 +68,8 @@ export function useDocumentDrawer({ ticket = null, docs = [] } = {}) {
     watch(
       [() => toValue(ticket)?.code ?? '', () => doc.value?.path ?? '', () => doc.value?.kind ?? ''],
       ([code, now, kind], [was, , wasKind]) => {
-        byReader.value = code !== '' && code === was;
-        if (!byReader.value) return;
+        isOpenedByReader.value = code !== '' && code === was;
+        if (!isOpenedByReader.value) return;
         if (now) announce(`Reading the ${kind}`);
         else if (path.value) {
           announce(`Closed the ${wasKind}: its file was removed`);
@@ -79,5 +79,5 @@ export function useDocumentDrawer({ ticket = null, docs = [] } = {}) {
     );
   }
 
-  return { path, doc, byReader, isOpen, open, close, toggle, focusRow };
+  return { path, doc, isOpenedByReader, isOpen, open, close, toggle, focusRow };
 }

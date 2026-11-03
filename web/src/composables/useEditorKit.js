@@ -81,7 +81,7 @@ function fidelity(body) {
   const editor = createEditor(body);
   const serialized = editor.getMarkdown();
   editor.destroy();
-  return { serialized, needsMarkdown: trimEnd(serialized) !== trimEnd(body) };
+  return { serialized, isMarkdownNeeded: trimEnd(serialized) !== trimEnd(body) };
 }
 
 const SCHEME = /^[a-z][a-z0-9+.-]*:/i;

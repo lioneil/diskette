@@ -21,9 +21,6 @@
     },
     "jsdoc/require-jsdoc": {
       "count": 1
-    },
-    "prefer-template": {
-      "count": 1
     }
   },
   "src/api/meta.js": {
@@ -32,17 +29,11 @@
     }
   },
   "src/api/sprints.js": {
-    "camelcase": {
-      "count": 1
-    },
     "jsdoc/require-jsdoc": {
       "count": 5
     }
   },
   "src/api/tickets.js": {
-    "camelcase": {
-      "count": 1
-    },
     "func-style": {
       "count": 1
     },
@@ -1295,9 +1286,6 @@
     }
   },
   "src/composables/useAddDocument.js": {
-    "camelcase": {
-      "count": 1
-    },
     "func-style": {
       "count": 6
     },
@@ -1367,9 +1355,6 @@
     },
     "jsdoc/require-jsdoc": {
       "count": 1
-    },
-    "no-nested-ternary": {
-      "count": 1
     }
   },
   "src/composables/useBoardSort.js": {
@@ -1386,22 +1371,13 @@
     },
     "jsdoc/require-jsdoc": {
       "count": 1
-    },
-    "no-nested-ternary": {
-      "count": 1
     }
   },
   "src/composables/useBodyEditor.js": {
-    "curly": {
-      "count": 1
-    },
     "func-style": {
       "count": 24
     },
     "jsdoc/require-jsdoc": {
-      "count": 1
-    },
-    "no-nested-ternary": {
       "count": 1
     }
   },
@@ -1541,9 +1517,6 @@
   "src/composables/useDocumentLabel.js": {
     "func-style": {
       "count": 1
-    },
-    "prefer-template": {
-      "count": 1
     }
   },
   "src/composables/useDocumentTitle.js": {
@@ -1581,9 +1554,6 @@
   "src/composables/useDrawerStack.js": {
     "func-style": {
       "count": 11
-    },
-    "no-nested-ternary": {
-      "count": 1
     }
   },
   "src/composables/useDropMenu.js": {
@@ -1838,9 +1808,6 @@
   "src/composables/usePlanningFilterAnnouncement.js": {
     "func-style": {
       "count": 2
-    },
-    "no-nested-ternary": {
-      "count": 1
     }
   },
   "src/composables/usePlanningFocus.js": {
@@ -1868,9 +1835,6 @@
     }
   },
   "src/composables/usePlanningNavigation.js": {
-    "curly": {
-      "count": 1
-    },
     "func-style": {
       "count": 3
     },
@@ -2113,9 +2077,6 @@
     },
     "jsdoc/require-jsdoc": {
       "count": 1
-    },
-    "no-nested-ternary": {
-      "count": 1
     }
   },
   "src/composables/useTicketLinks.js": {
@@ -2181,9 +2142,6 @@
     }
   },
   "src/composables/useTicketWrites.js": {
-    "curly": {
-      "count": 1
-    },
     "func-style": {
       "count": 18
     },

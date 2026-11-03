@@ -27,7 +27,7 @@ function readClosed() {
 
 const closedOpen = ref(readClosed());
 const { meta } = useMeta();
-const { sprints, loaded } = useSprints();
+const { sprints, isLoaded } = useSprints();
 const { backlog } = usePlanningGroups();
 let restored = false;
 
@@ -47,7 +47,7 @@ function save() {
 
 // Restores this folder's choices once the folder and the sprints are known. A sprint that no longer exists is dropped.
 watch(
-  [() => meta.value?.dir, loaded],
+  [() => meta.value?.dir, isLoaded],
   ([dir, ready]) => {
     if (restored || !dir || !ready) return;
     restored = true;

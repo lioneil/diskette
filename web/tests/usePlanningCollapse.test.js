@@ -15,7 +15,7 @@ async function load(dir = '/work/a') {
   const { useSprints } = await import('@/composables/useSprints.js');
   useMeta().meta.value = { dir, columns: [] };
   useSprints().sprints.value = [active, closed];
-  useSprints().loaded.value = true;
+  useSprints().isLoaded.value = true;
   await nextTick();
   return (await import('@/composables/usePlanningCollapse.js')).usePlanningCollapse();
 }

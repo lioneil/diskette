@@ -23,7 +23,9 @@ export function usePlanningFilterAnnouncement() {
   function announceMatches() {
     const groups = [...groupsInOrder(), ...(closedOpen.value ? closed.value : [])];
     const n = groups.reduce((sum, g) => sum + shownRowsFor(g).length, 0);
-    announce(n === 0 ? 'No tickets match' : n === 1 ? '1 ticket matches' : `${count(n, 'ticket')} match`);
+    if (n === 0) announce('No tickets match');
+    else if (n === 1) announce('1 ticket matches');
+    else announce(`${count(n, 'ticket')} match`);
   }
 
   watch(text, () => {

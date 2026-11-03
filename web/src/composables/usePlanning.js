@@ -16,9 +16,9 @@ import { useSprints } from '@/composables/useSprints.js';
  */
 export function usePlanning() {
   const { load, error: ticketError, tickets } = useBoard();
-  const { loadSprints, loaded, error: sprintError } = useSprints();
+  const { loadSprints, isLoaded, error: sprintError } = useSprints();
   const { hasSprints } = usePlanningGroups();
-  const settled = ref(loaded.value);
+  const settled = ref(isLoaded.value);
 
   async function reload() {
     await Promise.all([load(), loadSprints()]);
@@ -26,7 +26,7 @@ export function usePlanning() {
   }
 
   const state = computed(() => {
-    if ((!loaded.value && sprintError.value) || (ticketError.value && tickets.value.length === 0)) return 'error';
+    if ((!isLoaded.value && sprintError.value) || (ticketError.value && tickets.value.length === 0)) return 'error';
     if (!settled.value) return 'loading';
     return hasSprints.value ? 'ready' : 'empty';
   });

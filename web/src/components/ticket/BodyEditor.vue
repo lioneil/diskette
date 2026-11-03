@@ -66,17 +66,17 @@ const mount = useTemplateRef('mount');
 const scroller = computed(() => props.scroller);
 const { canWrite } = useMeta();
 const {
-  editing,
+  isEditing,
   tab,
-  needsMarkdown,
+  isMarkdownNeeded,
   draft,
   session,
   tools,
   stop,
-  linkOpen,
+  isLinkOpen,
   linkHref,
   linkError,
-  hadLink,
+  hasLink,
   open,
   edit,
   click,
@@ -103,7 +103,7 @@ const conflicted = computed(() => session.state.value === 'conflict');
 
 <template>
   <div ref="area" class="kd-sec dk-bodywrap" @keydown.capture="onKeydown">
-    <div v-if="editing" class="dk-bodyedit">
+    <div v-if="isEditing" class="dk-bodyedit">
       <div class="dk-frame">
         <div class="dk-barwrap">
           <div class="dk-toolbar" role="toolbar" aria-label="Formatting">
@@ -119,7 +119,7 @@ const conflicted = computed(() => session.state.value === 'conflict');
                 :title="t.label"
                 :tabindex="t.name === stop ? 0 : -1"
                 :aria-pressed="t.name === 'link' ? undefined : isActive(t.name)"
-                :aria-expanded="t.name === 'link' ? linkOpen : undefined"
+                :aria-expanded="t.name === 'link' ? isLinkOpen : undefined"
                 :disabled="!canRun(t.name)"
                 @mousedown.prevent
                 @click="run(t.name)"
@@ -147,7 +147,7 @@ const conflicted = computed(() => session.state.value === 'conflict');
               </Button>
             </div>
           </div>
-          <div v-if="linkOpen" class="dk-linkpop" role="group" aria-label="Link">
+          <div v-if="isLinkOpen" class="dk-linkpop" role="group" aria-label="Link">
             <TextField
               v-model="linkHref"
               :error="linkError"
@@ -160,11 +160,11 @@ const conflicted = computed(() => session.state.value === 'conflict');
               @commit="applyLink"
               @cancel="closeLink"
             />
-            <Button size="xs" :disabled="!hadLink" @click="removeLink">Remove link</Button>
+            <Button size="xs" :disabled="!hasLink" @click="removeLink">Remove link</Button>
             <Button variant="primary" size="xs" @click="applyLink">Apply</Button>
           </div>
         </div>
-        <div v-if="needsMarkdown" class="callout dk-bar-note" role="status">
+        <div v-if="isMarkdownNeeded" class="callout dk-bar-note" role="status">
           <IconInfo />
           <span class="callout-title">Some formatting here can't be edited visually</span>
           <span class="callout-body"

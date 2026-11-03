@@ -43,7 +43,7 @@ export function useBoardScroll(board) {
     const el = board.value;
     if (e.shiftKey || e.ctrlKey || e.target.closest('.kcol')) return;
     if (Math.abs(e.deltaY) <= Math.abs(e.deltaX)) return;
-    const unit = e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? el.clientWidth : 1;
+    const unit = { 1: 16, 2: el.clientWidth }[e.deltaMode] ?? 1;
     e.preventDefault();
     if (reduceMotion.matches) {
       el.scrollLeft += e.deltaY * unit;

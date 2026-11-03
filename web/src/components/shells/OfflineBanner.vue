@@ -7,15 +7,15 @@ import IconUnplug from '@/components/icons/IconUnplug.vue';
 import { useRetryButton } from '@/composables/useRetryButton.js';
 
 const emit = defineEmits(['retry']);
-const { working, retry } = useRetryButton(() => emit('retry'));
+const { isWorking, retry } = useRetryButton(() => emit('retry'));
 </script>
 
 <template>
   <Banner variant="warning" title="Diskette server is offline." point-at="dk-live">
     <template #icon><IconUnplug /></template>
     <template #actions>
-      <Button variant="outline" size="xs" :disabled="working" :aria-busy="working" @click="retry">
-        <IconRefreshCw class="s14" :class="{ spin: working }" /> {{ working ? 'Retrying…' : 'Retry now' }}
+      <Button variant="outline" size="xs" :disabled="isWorking" :aria-busy="isWorking" @click="retry">
+        <IconRefreshCw class="s14" :class="{ spin: isWorking }" /> {{ isWorking ? 'Retrying…' : 'Retry now' }}
       </Button>
     </template>
   </Banner>

@@ -45,8 +45,9 @@ export function useAddDocument() {
   async function add(kind) {
     const doc = await writes.addDoc(code.value, kind);
     if (!doc) return;
-    if (meta.value && !(meta.value.doc_kinds ?? []).includes(kind)) {
-      meta.value = { ...meta.value, doc_kinds: [...(meta.value.doc_kinds ?? []), kind] };
+    const docKinds = meta.value?.doc_kinds ?? [];
+    if (meta.value && !docKinds.includes(kind)) {
+      meta.value = { ...meta.value, ['doc_kinds']: [...docKinds, kind] };
     }
     overlay.close({ restore: false });
     await nextTick();

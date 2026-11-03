@@ -33,7 +33,7 @@ const emit = defineEmits(['pick', 'step']);
 const panel = useTemplateRef('panel');
 const subPanel = useTemplateRef('subPanel');
 const {
-  open,
+  isOpen,
   pos,
   show,
   hide,
@@ -56,18 +56,18 @@ const {
   (key) => emit('step', key),
   subPanel,
 );
-defineExpose({ show, hide, open });
+defineExpose({ show, hide, open: isOpen });
 </script>
 
 <template>
-  <slot name="trigger" :open="open" :toggle="toggle" :keys="triggerKeydown" />
+  <slot name="trigger" :open="isOpen" :toggle="toggle" :keys="triggerKeydown" />
   <Teleport to="body">
     <FadeTransition>
-      <Scrim v-if="open && isPhone" class="dk-menu-scrim" />
+      <Scrim v-if="isOpen && isPhone" class="dk-menu-scrim" />
     </FadeTransition>
     <FadeTransition>
       <div
-        v-if="open"
+        v-if="isOpen"
         ref="panel"
         :class="['menu-panel', 'dk-menu', { 'dk-actions': role === 'menuitem', 'bottom-sheet': isPhone }]"
         role="menu"
@@ -121,7 +121,7 @@ defineExpose({ show, hide, open });
     </FadeTransition>
     <FadeTransition>
       <div
-        v-if="open && !isPhone && items[sub]?.submenu"
+        v-if="isOpen && !isPhone && items[sub]?.submenu"
         ref="subPanel"
         class="menu-panel dk-menu dk-submenu"
         role="menu"

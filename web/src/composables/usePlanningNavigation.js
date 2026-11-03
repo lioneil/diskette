@@ -30,8 +30,9 @@ export function usePlanningNavigation() {
       e.metaKey ||
       e.altKey ||
       e.shiftKey
-    )
+    ) {
       return;
+    }
     e.preventDefault();
     const to = stepFrom(row.dataset.list, row.dataset.row, e.key);
     if (to) focusRow(to);

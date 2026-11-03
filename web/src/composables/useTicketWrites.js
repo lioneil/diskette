@@ -60,7 +60,11 @@ const pending = new Map();
 // in the order they were made, and keeps the hash of the ticket it returns as this board's own.
 async function run(code, request) {
   const before = pending.get(code);
-  const sent = before ? before.catch(() => {}).then(request) : request();
+  const afterPrevious = async () => {
+    await before.catch(() => {});
+    return request();
+  };
+  const sent = before ? afterPrevious() : request();
   pending.set(code, sent);
   try {
     const saved = await sent;
@@ -213,8 +217,9 @@ export function useTicketWrites(open = null) {
     try {
       const saved = await run(code, () => moveTicket(code, column, position, keepalive));
       settle(saved);
-      if (said !== '')
+      if (said !== '') {
         toast(said ?? (column === from.column ? `Moved ${code} within ${column}` : `Moved ${code} to ${column}`));
+      }
       return saved;
     } catch (e) {
       tickets.value = placeCard(tickets.value, code, from.column, from.position).map((t) => {

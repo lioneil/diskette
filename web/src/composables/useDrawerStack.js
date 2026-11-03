@@ -62,7 +62,7 @@ function stored({ key, initial }) {
  * @property {import('vue').ComputedRef<number>} max - The widest a drag or a key can make it: the room the others leave.
  * @property {number} min - The narrowest it can be.
  * @property {number} initial - The width with nothing saved, and the one a double click resets to.
- * @property {import('vue').Ref<boolean>} dragging - Whether a drag is under way.
+ * @property {import('vue').Ref<boolean>} isDragging - Whether a drag is under way.
  * @property {(e: PointerEvent) => void} onDown - Starts a drag from the handle.
  * @property {(e: PointerEvent) => void} onMove - Follows the pointer while dragging.
  * @property {() => void} onUp - Ends the drag and saves the width.
@@ -85,7 +85,7 @@ function stored({ key, initial }) {
  *   margin: StackPanel,
  *   beside: import('vue').ComputedRef<boolean>,
  *   cover: import('vue').ComputedRef<boolean>,
- *   animate: import('vue').Ref<boolean>,
+ *   isAnimating: import('vue').Ref<boolean>,
  *   moving: import('vue').Ref<{ duration: number, easing: string } | null>,
  *   finalWidth: import('vue').Ref<number>,
  *   style: import('vue').ComputedRef<Record<string, string>>,
@@ -107,7 +107,7 @@ export function useDrawerStack({ code, open }) {
     const { min, initial, key } = LIMITS[name];
     const width = computed(() => layout.value[name]);
     const max = computed(() => layout.value.max[name]);
-    const dragging = ref(false);
+    const isDragging = ref(false);
     let startX = 0;
     let startWidth = 0;
 
@@ -141,19 +141,19 @@ export function useDrawerStack({ code, open }) {
       e.currentTarget.setPointerCapture(e.pointerId);
       startX = e.clientX;
       startWidth = width.value;
-      dragging.value = true;
+      isDragging.value = true;
       document.body.classList.add('dk-resizing');
     }
 
     // Widens the panel by the distance the pointer moved left of where the drag began.
     function onMove(e) {
-      if (dragging.value) setWidth(startWidth - (e.clientX - startX));
+      if (isDragging.value) setWidth(startWidth - (e.clientX - startX));
     }
 
     // Ends the drag and saves the width it reached.
     function onUp() {
-      if (!dragging.value) return;
-      dragging.value = false;
+      if (!isDragging.value) return;
+      isDragging.value = false;
       document.body.classList.remove('dk-resizing');
       setWidth(width.value, true);
     }
@@ -169,7 +169,7 @@ export function useDrawerStack({ code, open }) {
       e.preventDefault();
     }
 
-    return { width, max, min, initial, dragging, onDown, onMove, onUp, onResizeKey, setWidth, reset };
+    return { width, max, min, initial, isDragging, onDown, onMove, onUp, onResizeKey, setWidth, reset };
   }
 
   const ticket = panel('ticket');
@@ -181,14 +181,15 @@ export function useDrawerStack({ code, open }) {
   // A document opened or closed on the ticket already on screen animates. One that arrives or leaves with its ticket,
   // on a reload, a shared link or another ticket, takes its place at once, as every change does with reduced motion.
   // Only a window wide enough for both drawers moves the widths; a covering document leaves them alone.
-  const animate = ref(false);
+  const isAnimating = ref(false);
   const moving = ref(null);
   let timer = 0;
   watch([() => toValue(code), () => toValue(open)], ([now, isOpen], [was, wasOpen]) => {
     if (isOpen === wasOpen) return;
-    animate.value = now !== '' && now === was && !reduced.value;
+    isAnimating.value = now !== '' && now === was && !reduced.value;
     clearTimeout(timer);
-    moving.value = animate.value && layout.value.fitsBoth ? (isOpen ? OPEN : CLOSE) : null;
+    const motion = isOpen ? OPEN : CLOSE;
+    moving.value = isAnimating.value && layout.value.fitsBoth ? motion : null;
     if (!moving.value) return;
     timer = setTimeout(() => {
       moving.value = null;
@@ -225,5 +226,5 @@ export function useDrawerStack({ code, open }) {
     clearTimeout(timer);
   });
 
-  return { ticket, document: documentPanel, margin, beside, cover, animate, moving, finalWidth, style };
+  return { ticket, document: documentPanel, margin, beside, cover, isAnimating, moving, finalWidth, style };
 }

@@ -1,19 +1,19 @@
 import { onBeforeUnmount, ref } from 'vue';
 
-// Runs copy on a click, then holds done true for a moment once the clipboard has the text.
+// Runs copy on a click, then holds isCopied true for a moment once the clipboard has the text.
 // copy is a function resolving to whether the copy worked, as useCopy's do.
 export function useCopyFeedback(copy) {
-  const done = ref(false);
+  const isCopied = ref(false);
   let timer = 0;
 
   async function onClick() {
     if (!(await copy())) return;
-    done.value = true;
+    isCopied.value = true;
     clearTimeout(timer);
-    timer = setTimeout(() => (done.value = false), 1200);
+    timer = setTimeout(() => (isCopied.value = false), 1200);
   }
 
   onBeforeUnmount(() => clearTimeout(timer));
 
-  return { done, onClick };
+  return { isCopied, onClick };
 }

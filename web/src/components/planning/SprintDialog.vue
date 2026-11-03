@@ -19,7 +19,7 @@ const {
   form,
   error,
   conflict,
-  busy,
+  isBusy,
   startLocked,
   endLocked,
   endRequired,
@@ -68,7 +68,7 @@ const {
         </form>
         <template #foot>
           <Button @click="close">Cancel</Button>
-          <Button variant="primary" :disabled="busy" @click="submit">Save</Button>
+          <Button variant="primary" :disabled="isBusy" @click="submit">Save</Button>
         </template>
       </Modal>
     </FadeTransition>

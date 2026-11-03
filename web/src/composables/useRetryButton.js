@@ -5,19 +5,19 @@ const MIN_WORKING = 800;
 // The Retry now button's state: working for at least MIN_WORKING ms after a click, so a retry that fails at once still
 // reads as an attempt. onRetry starts the attempt; the banner unmounts when it succeeds.
 export function useRetryButton(onRetry) {
-  const working = ref(false);
+  const isWorking = ref(false);
   let timer = null;
 
   function retry() {
-    if (working.value) return;
-    working.value = true;
+    if (isWorking.value) return;
+    isWorking.value = true;
     timer = setTimeout(() => {
-      working.value = false;
+      isWorking.value = false;
     }, MIN_WORKING);
     onRetry();
   }
 
   onBeforeUnmount(() => clearTimeout(timer));
 
-  return { working, retry };
+  return { isWorking, retry };
 }

@@ -22,10 +22,10 @@ describe('useSprints', () => {
 
   it('keeps the list when a second caller joins a load already under way', async () => {
     listSprints.mockResolvedValue([{ code: 'S1', state: 'planned' }]);
-    const { sprints, loaded, loadSprints } = await load();
+    const { sprints, isLoaded, loadSprints } = await load();
     await Promise.all([loadSprints(), loadSprints()]);
     expect(listSprints).toHaveBeenCalledTimes(1);
-    expect(loaded.value).toBe(true);
+    expect(isLoaded.value).toBe(true);
     expect(sprints.value).toEqual([{ code: 'S1', state: 'planned' }]);
   });
 
@@ -65,13 +65,13 @@ describe('useSprints', () => {
   });
   it('records a failed load, and clears it with the next success', async () => {
     listSprints.mockRejectedValueOnce(new Error('down'));
-    const { error, loaded, loadSprints } = await load();
+    const { error, isLoaded, loadSprints } = await load();
     await loadSprints();
     expect(error.value.message).toBe('down');
-    expect(loaded.value).toBe(false);
+    expect(isLoaded.value).toBe(false);
     listSprints.mockResolvedValueOnce([{ code: 'S1', state: 'planned' }]);
     await loadSprints();
     expect(error.value).toBeNull();
-    expect(loaded.value).toBe(true);
+    expect(isLoaded.value).toBe(true);
   });
 });

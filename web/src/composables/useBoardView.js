@@ -59,7 +59,8 @@ function compare(field, a, b) {
   if (field === 'updated') {
     const ra = updatedRank(a);
     const rb = updatedRank(b);
-    return ra === rb ? 0 : ra < rb ? -1 : 1;
+    if (ra === rb) return 0;
+    return ra < rb ? -1 : 1;
   }
   return 0;
 }
@@ -76,13 +77,13 @@ function sortTickets(tickets, sort) {
 }
 
 // recent is null while the board is filtering, so every match shows whatever its age.
-function groupByColumn(tickets, columns, recent, showAll) {
+function groupByColumn(tickets, columns, recent, isShowingAll) {
   return columns
     .filter((c) => !c.hidden)
     .map((c) => {
       const all = tickets.filter((t) => t.column === c.name);
       const kept = recent && c.resolved ? all.filter(recent) : all;
-      return { name: c.name, tickets: showAll ? all : kept, total: all.length, hidden: all.length - kept.length };
+      return { name: c.name, tickets: isShowingAll ? all : kept, total: all.length, hidden: all.length - kept.length };
     });
 }
 
@@ -127,13 +128,13 @@ watch([filters, sort], save, { deep: true });
 
 const { columns, tickets } = useBoard();
 
-const { showAll, windowStart, isRecent } = useDoneWindow();
+const { isShowingAll, windowStart, isRecent } = useDoneWindow();
 
 const viewColumns = computed(() => {
   const start = windowStart(Date.now());
   const recent = filtering.value ? null : (t) => isRecent(t, start);
   const sorted = sortTickets(filterTickets(tickets.value, text.value, filters), sort);
-  return groupByColumn(sorted, columns.value, recent, showAll.value);
+  return groupByColumn(sorted, columns.value, recent, isShowingAll.value);
 });
 
 // The collapsed lanes, by column name. They are kept in this browser, per project folder.

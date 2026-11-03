@@ -4,13 +4,13 @@
 async function fail(res) {
   const body = await res.json().catch(() => ({}));
   const info = body.error || {};
-  const err = new Error(info.message || `HTTP ${res.status}`);
-  err.hint = info.hint || '';
-  err.code = info.code || '';
-  err.status = res.status;
-  err.hash = info.hash || '';
-  err.content = info.content || '';
-  return err;
+  return Object.assign(new Error(info.message || `HTTP ${res.status}`), {
+    hint: info.hint || '',
+    code: info.code || '',
+    status: res.status,
+    hash: info.hash || '',
+    content: info.content || '',
+  });
 }
 
 export async function request(url, init) {
@@ -18,11 +18,11 @@ export async function request(url, init) {
   try {
     res = await fetch(url, init);
   } catch {
-    const err = new Error('Cannot reach the server.');
-    err.hint = 'Run diskette serve in the project folder.';
-    // The offline banner already says so, so views that show load errors can leave this one out.
-    err.offline = true;
-    throw err;
+    throw Object.assign(new Error('Cannot reach the server.'), {
+      hint: 'Run diskette serve in the project folder.',
+      // The offline banner already says so, so views that show load errors can leave this one out.
+      offline: true,
+    });
   }
   if (!res.ok) throw await fail(res);
   return res;

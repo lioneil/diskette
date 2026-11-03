@@ -15,13 +15,13 @@ import { useLiveUpdates } from '@/composables/useLiveUpdates.js';
  * @returns {{
  *   text: import('vue').Ref<string | null>,
  *   failure: import('vue').Ref<object | null>,
- *   loading: import('vue').Ref<boolean>,
+ *   isLoading: import('vue').Ref<boolean>,
  * }} The text once loaded, why the first load failed, and whether it is loading.
  */
 export function useDocumentFile(doc, { body, title, focus }) {
   const text = ref(null);
   const failure = ref(null);
-  const loading = ref(false);
+  const isLoading = ref(false);
   let turn = 0;
 
   // A first load shows the skeleton and any failure; a reload keeps what is shown until the new text arrives. An
@@ -32,7 +32,7 @@ export function useDocumentFile(doc, { body, title, focus }) {
     if (!again) {
       text.value = null;
       failure.value = null;
-      loading.value = true;
+      isLoading.value = true;
     }
     try {
       const got = await getFile(toValue(doc).path);
@@ -45,7 +45,7 @@ export function useDocumentFile(doc, { body, title, focus }) {
     } catch (e) {
       if (mine === turn && !again) failure.value = e;
     } finally {
-      if (mine === turn) loading.value = false;
+      if (mine === turn) isLoading.value = false;
     }
   }
 
@@ -63,5 +63,5 @@ export function useDocumentFile(doc, { body, title, focus }) {
 
   if (toValue(focus)) nextTick(() => title.value?.focus({ preventScroll: true }));
 
-  return { text, failure, loading };
+  return { text, failure, isLoading };
 }

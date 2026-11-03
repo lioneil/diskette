@@ -31,7 +31,7 @@ import { useTicketRoute } from '@/composables/useTicketRoute.js';
  */
 
 const { state, reload } = usePlanning();
-const { working, retry } = useRetryButton(reload);
+const { isWorking, retry } = useRetryButton(reload);
 const { canWrite } = useMeta();
 const { open: planSprint } = useSprintDialog();
 const { active, planned, closed } = usePlanningGroups();
@@ -71,7 +71,7 @@ const { code, close } = useTicketRoute();
         <div class="dk-planning-art"><IllustrationServerError /></div>
         <p>Cannot load the sprints.</p>
         <div class="actions">
-          <Button variant="outline" :disabled="working" :aria-busy="working" @click="retry">Retry</Button>
+          <Button variant="outline" :disabled="isWorking" :aria-busy="isWorking" @click="retry">Retry</Button>
         </div>
       </div>
 

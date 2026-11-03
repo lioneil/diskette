@@ -10,7 +10,7 @@ import { useDoneWindow } from './useDoneWindow.js';
  * @param {() => boolean} getFiltering - Whether the board is filtering.
  * @param {import('vue').Ref<string>} title - The lane's title.
  * @returns {{
- *   showAll: import('vue').Ref<boolean>,
+ *   isShowingAll: import('vue').Ref<boolean>,
  *   lane: import('vue').ComputedRef<string>,
  *   windowed: import('vue').ComputedRef<boolean>,
  *   emptyText: import('vue').ComputedRef<string>,
@@ -19,10 +19,10 @@ import { useDoneWindow } from './useDoneWindow.js';
  */
 export function useDoneLane(getColumn, getFiltering, title) {
   const { announce } = useAnnounce();
-  const { showAll, source } = useDoneWindow();
+  const { isShowingAll, source } = useDoneWindow();
 
   const lane = computed(() => toValue(title).toLowerCase());
-  const windowed = computed(() => getColumn().hidden > 0 && !showAll.value);
+  const windowed = computed(() => getColumn().hidden > 0 && !isShowingAll.value);
 
   const emptyText = computed(() => {
     if (getFiltering()) return 'No tickets match the filters.';
@@ -35,13 +35,13 @@ export function useDoneLane(getColumn, getFiltering, title) {
   // Shows every ticket of the lane, or only the recent ones, and announces the change.
   function toggle() {
     const column = getColumn();
-    showAll.value = !showAll.value;
+    isShowingAll.value = !isShowingAll.value;
     announce(
-      showAll.value
+      isShowingAll.value
         ? `Showing all ${column.total} ${lane.value} tickets`
         : `Showing ${column.total - column.hidden} recent ${lane.value} tickets`,
     );
   }
 
-  return { showAll, lane, windowed, emptyText, toggle };
+  return { isShowingAll, lane, windowed, emptyText, toggle };
 }

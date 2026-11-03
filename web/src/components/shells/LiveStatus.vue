@@ -4,19 +4,19 @@ import IconUnplug from '@/components/icons/IconUnplug.vue';
 import { useLiveUpdates } from '@/composables/useLiveUpdates.js';
 import { useLivePulse } from '@/composables/useLivePulse.js';
 
-const { connected } = useLiveUpdates();
-const { ringing } = useLivePulse();
+const { isConnected } = useLiveUpdates();
+const { isRinging } = useLivePulse();
 </script>
 
 <template>
   <span
     id="dk-live"
-    :class="['dk-live', { off: !connected, pulse: ringing }]"
+    :class="['dk-live', { off: !isConnected, pulse: isRinging }]"
     role="status"
-    :aria-label="connected ? 'Live' : 'Offline'"
-    :title="connected ? 'Watching the ticket files for changes' : 'The connection to diskette serve is down'"
+    :aria-label="isConnected ? 'Live' : 'Offline'"
+    :title="isConnected ? 'Watching the ticket files for changes' : 'The connection to diskette serve is down'"
   >
-    <IconRadioTower v-if="connected" />
+    <IconRadioTower v-if="isConnected" />
     <IconUnplug v-else />
   </span>
 </template>

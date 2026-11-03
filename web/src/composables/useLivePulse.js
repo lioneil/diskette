@@ -4,14 +4,14 @@ import { useLiveUpdates } from '@/composables/useLiveUpdates.js';
 // A change arriving makes the live status icon pulse three times.
 export function useLivePulse() {
   const { pulse } = useLiveUpdates();
-  const ringing = ref(false);
+  const isRinging = ref(false);
   let timer;
   watch(pulse, () => {
-    ringing.value = true;
+    isRinging.value = true;
     clearTimeout(timer);
     timer = setTimeout(() => {
-      ringing.value = false;
+      isRinging.value = false;
     }, 4050);
   });
-  return { ringing };
+  return { isRinging };
 }

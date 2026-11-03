@@ -11,13 +11,13 @@ const props = defineProps({
   icon: { type: Object, default: () => IconCopy },
 });
 
-const { done, onClick } = useCopyFeedback(() => props.copy());
+const { isCopied, onClick } = useCopyFeedback(() => props.copy());
 </script>
 
 <template>
-  <Button icon-only class="dk-copy" :class="{ done }" @click.prevent.stop="onClick">
+  <Button icon-only class="dk-copy" :class="{ done: isCopied }" @click.prevent.stop="onClick">
     <Transition name="dk-copy" mode="out-in">
-      <IconCheck v-if="done" key="check" />
+      <IconCheck v-if="isCopied" key="check" />
       <component :is="icon" v-else key="icon" />
     </Transition>
   </Button>

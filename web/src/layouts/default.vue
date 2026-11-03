@@ -12,14 +12,14 @@ import { useTicketRoute } from '@/composables/useTicketRoute.js';
 const { isOpen: ticketOpen } = useTicketRoute();
 const { isAnyOpen } = useOverlay();
 const { shown, isPhone, closeSheet } = useSidebar();
-const { connected, retry } = useLiveUpdates();
+const { isConnected, retry } = useLiveUpdates();
 </script>
 
 <template>
   <div class="dk-app" :inert="isAnyOpen">
     <AppBar />
     <FadeTransition>
-      <OfflineBanner v-if="!connected" @retry="retry()" />
+      <OfflineBanner v-if="!isConnected" @retry="retry()" />
     </FadeTransition>
     <div class="dk-body">
       <FadeTransition>

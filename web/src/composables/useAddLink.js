@@ -11,7 +11,7 @@ const KINDS = [
 // The Add link form of a ticket's drawer: the kind of link, a search for the other ticket, and the choice that
 // writes the link. code is the open ticket's code, or a function returning it. links returns the open ticket's links.
 export function useAddLink(code, writes, links) {
-  const open = ref(false);
+  const isOpen = ref(false);
   const kind = ref('blocks');
   const text = ref('');
   const term = computed(() => text.value.trim());
@@ -38,25 +38,25 @@ export function useAddLink(code, writes, links) {
   function begin() {
     kind.value = 'blocks';
     text.value = '';
-    open.value = true;
+    isOpen.value = true;
   }
 
   function cancel() {
-    open.value = false;
+    isOpen.value = false;
     focusAdd();
   }
 
   // The heading's Add button opens the form, and closes it when it is already open, so a second click keeps
   // nothing half typed from being wiped by a fresh start.
   function toggle() {
-    if (open.value) cancel();
+    if (isOpen.value) cancel();
     else begin();
   }
 
   async function choose(target) {
     const ok = await writes.link(toValue(code), kind.value, target);
     if (!ok) return;
-    open.value = false;
+    isOpen.value = false;
     focusAdd();
   }
 
@@ -66,9 +66,9 @@ export function useAddLink(code, writes, links) {
   watch(
     () => toValue(code),
     () => {
-      open.value = false;
+      isOpen.value = false;
     },
   );
 
-  return { kinds, setKind, kindLabel, term: text, items, open, begin, toggle, choose, cancel, ...nav };
+  return { kinds, setKind, kindLabel, term: text, items, isOpen, begin, toggle, choose, cancel, ...nav };
 }

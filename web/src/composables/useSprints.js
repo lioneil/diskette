@@ -8,7 +8,7 @@ const sprints = ref([]);
 /** @type {import('vue').Ref<Error | null>} */
 const error = ref(null);
 /** @type {import('vue').Ref<boolean>} */
-const loaded = ref(false);
+const isLoaded = ref(false);
 /** @type {import('vue').ComputedRef<object | null>} */
 const active = computed(() => sprints.value.find((sprint) => sprint.state === 'active') ?? null);
 let loading = null;
@@ -21,9 +21,20 @@ let latest = 0;
  */
 function accept(list) {
   sprints.value = list;
-  loaded.value = true;
+  isLoaded.value = true;
   error.value = null;
 }
+
+// Awaits the list for the numbered request, keeping a failure in `error` and letting the next load try again.
+const fetchSprints = async (request) => {
+  try {
+    const list = await listSprints();
+    if (request === latest) accept(list);
+  } catch (e) {
+    loading = null;
+    error.value = e;
+  }
+};
 
 /**
  * Loads the sprints once, and again on the next call after a failure. A response older than the latest request is
@@ -33,14 +44,7 @@ function accept(list) {
 function loadSprints() {
   if (loading) return loading;
   const request = ++latest;
-  loading = listSprints()
-    .then((list) => {
-      if (request === latest) accept(list);
-    })
-    .catch((e) => {
-      loading = null;
-      error.value = e;
-    });
+  loading = fetchSprints(request);
   return loading;
 }
 
@@ -49,15 +53,14 @@ function loadSprints() {
  * is ignored. A failure is kept in `error`.
  * @returns {Promise<void>} Resolves when the request has finished.
  */
-function reloadSprints() {
+async function reloadSprints() {
   const request = ++latest;
-  return listSprints()
-    .then((list) => {
-      if (request === latest) accept(list);
-    })
-    .catch((e) => {
-      error.value = e;
-    });
+  try {
+    const list = await listSprints();
+    if (request === latest) accept(list);
+  } catch (e) {
+    error.value = e;
+  }
 }
 
 /**
@@ -65,12 +68,12 @@ function reloadSprints() {
  * @returns {{
  *   sprints: import('vue').Ref<object[]>,
  *   active: import('vue').ComputedRef<object | null>,
- *   loaded: import('vue').Ref<boolean>,
+ *   isLoaded: import('vue').Ref<boolean>,
  *   error: import('vue').Ref<Error | null>,
  *   loadSprints: () => Promise<void>,
  *   reloadSprints: () => Promise<void>,
  * }} The sprints, the active one, whether a load has ever succeeded, the last failure, and the load and reload calls.
  */
 export function useSprints() {
-  return { sprints, active, loaded, error, loadSprints, reloadSprints };
+  return { sprints, active, isLoaded, error, loadSprints, reloadSprints };
 }

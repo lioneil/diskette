@@ -9,7 +9,7 @@ import { useBoard } from '@/composables/useBoard.js';
 import { useNewTicket } from '@/composables/useNewTicket.js';
 
 const { columnDot } = useBoard();
-const { isOpen, title, column, form, error, pointsError, busy, menus, chosen, pick, close, submit } = useNewTicket();
+const { isOpen, title, column, form, error, pointsError, isBusy, menus, chosen, pick, close, submit } = useNewTicket();
 
 // The fields under the title in the order they read and Tab, two to a row where the mockup pairs them.
 const rows = [
@@ -92,7 +92,7 @@ const rows = [
         </form>
         <template #foot>
           <Button @click="close">Cancel</Button>
-          <Button variant="primary" :disabled="busy" @click="submit">Create</Button>
+          <Button variant="primary" :disabled="isBusy" @click="submit">Create</Button>
         </template>
       </Modal>
     </FadeTransition>
