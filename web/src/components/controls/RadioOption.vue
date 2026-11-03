@@ -4,7 +4,7 @@ import ControlHint from './ControlHint.vue';
 
 /**
  * A labelled radio button for a group that shares one v-model, with an optional hint under its label that describes
- * the radio. Other attributes go to the input.
+ * the radio. Other attributes, such as the group's `name`, go to the input.
  *
  * @typedef {Object} Props
  * @property {string} value - The value the group's v-model takes when this option is chosen.
