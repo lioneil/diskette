@@ -30,45 +30,45 @@ Ticket: DEV-0095. Spec: `DEV-0095-spec-install-the-guide-s-lint-tooling-and-loca
 
 **Files:** `web/package.json`, `web/package-lock.json`, `web/jsconfig.json`, `web/src/main.js`.
 
-- [ ] **Step 1:** In `web/`, `npm install --save-dev --save-exact eslint-plugin-jsdoc@65.4.2 typescript@6.0.3 vue-tsc@3.3.14`.
-- [ ] **Step 2:** `npm pkg set scripts.lint:types="vue-tsc --noEmit -p jsconfig.json"`, placed after `lint:spelling`.
-- [ ] **Step 3:** Write `web/jsconfig.json` from the guide's `## Type check` block (`checkJs: true`, `strict: false`, `paths: { "@/*": ["./src/*"] }`, `include: ["src/**/*.js", "src/**/*.vue"]`).
-- [ ] **Step 4:** Add `/// <reference types="vite/client" />` as line 1 of `web/src/main.js`, then a blank line.
-- [ ] **Step 5:** `npm run lint:types` ends with type errors in `src/` and no TS5xxx config error and no unresolved `@/` import. Record the error count.
-- [ ] **Step 6:** Commit: `build(web): add the JSDoc lint plugin and the vue-tsc type check`.
+- [x] **Step 1:** In `web/`, `npm install --save-dev --save-exact eslint-plugin-jsdoc@65.4.2 typescript@6.0.3 vue-tsc@3.3.14`.
+- [x] **Step 2:** `npm pkg set scripts.lint:types="vue-tsc --noEmit -p jsconfig.json"`, placed after `lint:spelling`.
+- [x] **Step 3:** Write `web/jsconfig.json` from the guide's `## Type check` block (`checkJs: true`, `strict: false`, `paths: { "@/*": ["./src/*"] }`, `include: ["src/**/*.js", "src/**/*.vue"]`).
+- [x] **Step 4:** Add `/// <reference types="vite/client" />` as line 1 of `web/src/main.js`, then a blank line.
+- [x] **Step 5:** `npm run lint:types` ends with type errors in `src/` and no TS5xxx config error and no unresolved `@/` import. Record the error count.
+- [x] **Step 6:** Commit: `build(web): add the JSDoc lint plugin and the vue-tsc type check`.
 
 ### Task 2: The ten local rules
 
 **Files:** `web/eslint/classes.js`, `web/eslint/plugin.js`, `web/eslint/rules/*.js`.
 
-- [ ] **Step 1:** Extract the 21 blocks (ten rules, ten specs, `classes.js`) from `docs/wiki/coding/vue/linting.md` with a small script in the scratchpad that reads each `<details><summary>NAME</summary>` and the fenced block after it, and write them to `web/eslint/` and `web/eslint/rules/`. Write `web/eslint/plugin.js` from the guide's block in `## ESLint`.
-- [ ] **Step 2:** `npx prettier --write eslint` and confirm `git diff` on a re-extraction shows no change past formatting.
-- [ ] **Step 3:** `npm run lint:rules` passes all ten specs.
-- [ ] **Step 4:** Commit: `build(web): take the style guide's ten local lint rules`.
+- [x] **Step 1:** Extract the 21 blocks (ten rules, ten specs, `classes.js`) from `docs/wiki/coding/vue/linting.md` with a small script in the scratchpad that reads each `<details><summary>NAME</summary>` and the fenced block after it, and write them to `web/eslint/` and `web/eslint/rules/`. Write `web/eslint/plugin.js` from the guide's block in `## ESLint`.
+- [x] **Step 2:** `npx prettier --write eslint` and confirm `git diff` on a re-extraction shows no change past formatting.
+- [x] **Step 3:** `npm run lint:rules` passes all ten specs.
+- [x] **Step 4:** Commit: `build(web): take the style guide's ten local lint rules`.
 
 ### Task 3: The config and the suppressions file
 
 **Files:** `web/eslint.config.js`, `web/eslint-suppressions.json`.
 
-- [ ] **Step 1:** Write `web/eslint.config.js` from the guide's block in `## ESLint`, with the three departures in Global Constraints.
-- [ ] **Step 2:** `npx eslint . --max-warnings 0` and record the report count by rule (`--format json` piped to a count). Expect thousands of errors and zero warnings. A warning is a rule the preset sets to warn: report it before going on.
-- [ ] **Step 3:** `npx eslint . --suppress-all`, then `npm run lint` exits 0.
-- [ ] **Step 4:** `npx prettier --check eslint-suppressions.json`; if Prettier reformats it, decide between formatting it and adding it to `.prettierignore` by whether a later `eslint --prune-suppressions` rewrites it unformatted. Write the choice in the report.
-- [ ] **Step 5:** Commit: `build(web): lint with the style guide's config and suppress today's reports`.
+- [x] **Step 1:** Write `web/eslint.config.js` from the guide's block in `## ESLint`, with the three departures in Global Constraints.
+- [x] **Step 2:** `npx eslint . --max-warnings 0` and record the report count by rule (`--format json` piped to a count). Expect thousands of errors and zero warnings. A warning is a rule the preset sets to warn: report it before going on.
+- [x] **Step 3:** `npx eslint . --suppress-all`, then `npm run lint` exits 0.
+- [x] **Step 4:** `npx prettier --check eslint-suppressions.json`; if Prettier reformats it, decide between formatting it and adding it to `.prettierignore` by whether a later `eslint --prune-suppressions` rewrites it unformatted. Write the choice in the report.
+- [x] **Step 5:** Commit: `build(web): lint with the style guide's config and suppress today's reports`.
 
 ### Task 4: Ticket wording
 
 **Files:** the ticket bodies of DEV-0095 to DEV-0113, through `./diskette edit CODE --body-file FILE --expected-hash HASH`.
 
-- [ ] **Step 1:** Grep `docs/dev/` for `baseline`, and reword each hit to the suppressions file: a child ticket "prunes its files' entries from `web/eslint-suppressions.json` with `npx eslint --prune-suppressions`"; DEV-0113 "deletes `web/eslint-suppressions.json`"; DEV-0095's Scope and Done when describe the suppressions file.
-- [ ] **Step 2:** `./diskette check` reports no problems.
-- [ ] **Step 3:** Commit: `docs: describe the lint baseline as ESLint's suppressions file`.
+- [x] **Step 1:** Grep `docs/dev/` for `baseline`, and reword each hit to the suppressions file: a child ticket "prunes its files' entries from `web/eslint-suppressions.json` with `npx eslint --prune-suppressions`"; DEV-0113 "deletes `web/eslint-suppressions.json`"; DEV-0095's Scope and Done when describe the suppressions file.
+- [x] **Step 2:** `./diskette check` reports no problems.
+- [x] **Step 3:** Commit: `docs: describe the lint baseline as ESLint's suppressions file`.
 
 ### Testing
 
-- [ ] **Unit** · `npm run lint:rules`: the ten guide specs pass.
-- [ ] **Feature** · `npm run lint`, `npm test` and `npm run build` in `web/` each exit 0.
-- [ ] **Verification** · Spec VP-1, VP-2, VP-3. Tick after Verified when holds for each.
+- [x] **Unit** · `npm run lint:rules`: the ten guide specs pass.
+- [x] **Feature** · `npm run lint`, `npm test` and `npm run build` in `web/` each exit 0.
+- [x] **Verification** · Spec VP-1, VP-2, VP-3. Tick after Verified when holds for each.
 
 ##### Manual *(covers VP-1, VP-2, VP-3)*
 
