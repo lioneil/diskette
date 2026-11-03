@@ -1,5 +1,12 @@
 <script setup>
-// A labelled radio button for a group that shares one v-model. Other attributes go to the input.
+/**
+ * A labelled radio button for a group that shares one v-model. Other attributes go to the input.
+ *
+ * @typedef {Object} Props
+ * @property {string} value - The value the group's v-model takes when this option is chosen.
+ */
+
+/** @type {Props} */
 defineProps({
   value: { type: String, required: true },
 });
