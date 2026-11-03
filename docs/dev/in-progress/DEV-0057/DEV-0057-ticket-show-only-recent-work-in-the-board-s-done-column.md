@@ -7,7 +7,7 @@ points: 3
 parent: DEV-0017
 sprint: SPRINT-0002
 created: 2026-11-01T15:12:59+08:00
-updated: 2026-11-03T08:40:09+08:00
+updated: 2026-11-03T09:23:56+08:00
 ---
 
 Keep the board's Done column to the current work: while a sprint is active it shows only the tickets resolved since that sprint started, and a setting switches it to the tickets resolved in the last 14 days. A control at the foot of the column shows every done ticket on demand. No file moves or changes: only what the board shows.
@@ -39,7 +39,7 @@ As someone working a sprint on the board, I want the Done column to show what wa
 
 #### Settings entry
 
-A "Done column" row in a new "Board" section of the Settings modal, after Appearance: "Active sprint" (the default) or "Last 14 days", as a pair of pressed buttons like the Theme row. It is a per-viewer view preference, stored in browser storage under a new key `diskette.board.done` in `web/src/preferences.js`, next to `diskette.board.view` and `diskette.board.lanes`. With storage blocked, the default applies.
+A "Done column" row in a new "Board" section of the Settings modal, after Appearance: a radio group, "Active sprint" (the default, with the hint "Falls back to the last 14 days when no sprint is active.") or "Last 14 days". It is a per-viewer view preference, stored in browser storage under a new key `diskette.board.done` in `web/src/preferences.js`, next to `diskette.board.view` and `diskette.board.lanes`. With storage blocked, the default applies.
 
 #### Keyboard shortcut
 
@@ -51,7 +51,7 @@ N/A: the lane headers have no context menu yet (the card menu is DEV-0037). When
 
 #### Keyboard navigation
 
-"Show all done" is a native button at the foot of the Done column, above New ticket, reached with Tab after the column's last card, and operated with Enter or Space. Focus stays on the button after it toggles, and its label changes. The Settings choice is two pressed buttons, reached with Tab and pressed with Enter or Space, like the Theme row.
+"Show all done" is a native button at the foot of the Done column, above New ticket, reached with Tab after the column's last card, and operated with Enter or Space. Focus stays on the button after it toggles, and its label changes. The Settings choice is a native radio group: Tab reaches the checked radio and the arrow keys change the choice.
 
 #### Accessibility
 
@@ -59,7 +59,7 @@ The button's name is its visible text. The column count's accessible text reads 
 
 #### Components and styling
 
-Reuses `KanbanColumn.vue` (the count and the foot), the `Button` control (ghost, small) and the Settings modal's existing choice control. The filter logic lives in a composable next to the board view (`web/src/composables/useBoard.js` or a new `useDoneWindow.js`), so it is unit tested with Vitest. Mockup under `progress/mockup/`, approved by the user before the Vue work starts: the Done column with "8 of 28" and the foot control, and the Settings row.
+Reuses `KanbanColumn.vue` (the count and the foot), the `Button` control (ghost, small, with new `IconEye` and `IconEyeOff` icons aligned with New ticket's `plus`), the shared `.radio` style and the Settings modal's existing choice control. The filter logic lives in a composable next to the board view (`web/src/composables/useBoard.js` or a new `useDoneWindow.js`), so it is unit tested with Vitest. Mockup under `progress/mockup/`, approved by the user before the Vue work starts: the Done column with "8 of 28" and the foot control, and the Settings row.
 
 #### Responsive layout
 

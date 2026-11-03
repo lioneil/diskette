@@ -1,6 +1,6 @@
 # Show only recent work in the board's Done column
 
-Ticket: DEV-0057. Spec: `DEV-0057-spec-show-only-recent-work-in-the-board-s-done-column.md` beside this file. Mockup: `progress/mockup/index.html` beside this file, made in Phase 1 and approved by the user before Phase 2 starts.
+Ticket: DEV-0057. Spec: `DEV-0057-spec-show-only-recent-work-in-the-board-s-done-column.md` beside this file. Mockup, approved 2026-11-03: `progress/mockup/index.html` beside this file (open it with `file://`; its switches show each state).
 
 The board's resolved lanes (Done today) show only the tickets resolved since the active sprint started, or, by a setting, in the last 14 days. The lane's count reads "8 of 28" while older tickets are hidden, and "Show all done" at the lane's foot shows the rest until the page reloads. Search and the filters still find every ticket. Browser only: no request, server, CLI, MCP or file change.
 
@@ -13,7 +13,8 @@ The board's resolved lanes (Done today) show only the tickets resolved since the
   - foot button: `Show all <lane>` and `Show recent only`;
   - announcements: `Showing all 28 <lane> tickets` and `Showing 8 recent <lane> tickets`;
   - empty lane: `Nothing done this sprint yet.` (window from the active sprint), `Nothing done in the last 14 days.` (14-day window), `Nothing here.` (no done tickets), `No tickets match the filters.` (filtering, unchanged);
-  - Settings: section `Board`; description `Which tickets the Done column shows. Remembered in this browser. The button at the foot of the column shows the rest.`; row title `Done column`; buttons `Active sprint` and `Last 14 days`; note `With no active sprint, the last 14 days.`
+  - Settings: section `Board`; description `Which tickets the Done column shows. Remembered in this browser. The button at the foot of the column shows the rest.`; radio group legend `Done column`; radios `Active sprint` and `Last 14 days`; hint under Active sprint `Falls back to the last 14 days when no sprint is active.`
+  - foot button icons: Lucide `eye` beside `Show all <lane>`, `eye-off` beside `Show recent only`, 16 px, starting at the same left edge as New ticket's `plus` icon.
 - Storage key: `PREFERENCES.done = 'diskette.board.done'`, holding the string `sprint` or `days`.
 - The window is 14 days, fixed.
 - The server, the CLI, MCP and the API are unchanged.
@@ -26,7 +27,8 @@ The board's resolved lanes (Done today) show only the tickets resolved since the
 - Modify: `web/src/composables/useBoardFilters.js:65-66`: take `filtering` from `useBoardView` in place of its own computed; `anyMenuFilter` stays.
 - Modify: `web/src/components/board/KanbanColumn.vue`: the "of" count, the foot button, the empty copy, the announcement.
 - Modify: `web/src/components/board/KanbanBoard.vue`: call `loadSprints()` once when it mounts.
-- Modify: `web/src/components/settings/SettingsModal.vue`: the Board section with the Done column row.
+- Create: `web/src/components/icons/IconEye.vue`, `web/src/components/icons/IconEyeOff.vue`: the Lucide `eye` and `eye-off` icons, mirroring `IconPlus.vue`.
+- Modify: `web/src/components/settings/SettingsModal.vue`: the Board section with the Done column radio group.
 - Modify: `README.md:5`: one sentence on the Done column.
 - Test: `web/tests/useDoneWindow.test.js` (new), `web/tests/useBoardViewDone.test.js` (new), `web/tests/KanbanColumn.test.js` (new), `web/tests/SettingsModal.test.js` (new); `web/tests/useBoardView*.test.js` pass unchanged.
 
@@ -49,7 +51,7 @@ The board's resolved lanes (Done today) show only the tickets resolved since the
   - Width: 1440 and 390 (the 390 frame shows the board with the Done lane in view, snapped to it).
   - Theme: light and dark (`data-theme` on the frame).
   - Done lane: Recent (8 cards, count `8 of 28`, foot `Show all done` above `New ticket`), All (28 cards, count `28`, foot `Show recent only`), Empty window (no cards, body `Nothing done this sprint yet.`, count `0 of 28`, foot `Show all done`), Filtering (search `login` in the header, 2 matching done cards of which one is old, count `2`, no toggle).
-  - Settings: closed or open. Open shows the Settings modal (`web/src/components/settings/SettingsModal.vue`) with Appearance, then the new Board section: description, a card with the `Done column` row, the `Active sprint` / `Last 14 days` button group styled as the Theme row, `Active sprint` pressed, and the note `With no active sprint, the last 14 days.` under it, then This board.
+  - Settings: closed or open. Open shows the Settings modal (`web/src/components/settings/SettingsModal.vue`) with Appearance, then the new Board section: description, a card with the `Done column` row, the `Active sprint` / `Last 14 days` radio group, `Active sprint` checked, with the hint `Falls back to the last 14 days when no sprint is active.` under it, then This board.
   - The foot button is a ghost small button (`.btn.ghost.sm`) in `--text-dim` like `.dk-new-ticket`, full lane width at 390.
   - A `.mk-note` under the stage lists the strings and the keyboard path (Tab after the last card reaches the toggle, then New ticket).
 - [ ] **Step 3: Check it.** Open it with `file://` in a headless browser at both widths and both themes, confirm no sideways scroll at 390, and save screenshots under `progress/mockup/shots/`.
@@ -170,6 +172,7 @@ const viewColumns = computed(() => {
 ### Task 2.3: The lane's count, toggle and empty copy
 
 **Files:**
+- Create: `web/src/components/icons/IconEye.vue`, `web/src/components/icons/IconEyeOff.vue`
 - Modify: `web/src/components/board/KanbanColumn.vue`, `web/src/components/board/KanbanBoard.vue`
 - Test: `web/tests/KanbanColumn.test.js`
 
@@ -178,7 +181,7 @@ const viewColumns = computed(() => {
 - Produces: markup only.
 
 - [ ] **Step 1: Write the failing tests.** `KanbanColumn.test.js`, `// @vitest-environment happy-dom`, mounting with `createApp` and `h` as `web/tests/PageHeader.test.js` does, `KanbanCard` stubbed through `app.component` or a `vi.mock` of `@/components/board/KanbanCard.vue`, and `useLaneSortable` mocked to a no-op:
-  - Column `{ name: 'done', tickets: 8 items, total: 28, hidden: 20 }`: `.wip` text is `8 of 28` and its `aria-label` is `8 of 28 done tickets shown`; a button reads `Show all done`.
+  - Column `{ name: 'done', tickets: 8 items, total: 28, hidden: 20 }`: `.wip` text is `8 of 28` and its `aria-label` is `8 of 28 done tickets shown`; a button reads `Show all done` and holds an `svg`.
   - Clicking it sets `showAll` to true, the button then reads `Show recent only`, `document.activeElement` is still that button, and `useAnnounce().message.value` becomes `Showing all 28 done tickets`; clicking again announces `Showing 8 recent done tickets`.
   - With `showAll` true and the column `{ tickets: 28 items, total: 28, hidden: 20 }`, `.wip` reads `28` and has no `aria-label`.
   - Column `{ tickets: [], total: 28, hidden: 28 }`: body text `Nothing done this sprint yet.` with an active sprint seeded, `Nothing done in the last 14 days.` with none.
@@ -186,7 +189,7 @@ const viewColumns = computed(() => {
   - Prop `filtering: true` with `{ tickets: [], total: 0, hidden: 0 }`: `No tickets match the filters.` and no toggle.
   - With `useMeta().meta.value.can_write` false, the toggle still shows and New ticket does not.
 - [ ] **Step 2: Run them, watch them fail.** `cd web && npx vitest run tests/KanbanColumn.test.js` fails: no toggle and the count reads `8`.
-- [ ] **Step 3: Implement.** In `KanbanColumn.vue`: `const lane = computed(() => title.value.toLowerCase())`; `const windowed = computed(() => props.column.hidden > 0 && !showAll.value)`. The `.wip` span reads `` `${column.tickets.length} of ${column.total}` `` with `:aria-label` `` `${column.tickets.length} of ${column.total} ${lane} tickets shown` `` while `windowed`, else the length with no label. The empty div's text is, in order: `filtering` → `No tickets match the filters.`; `column.hidden > 0` → `Nothing done this sprint yet.` when `source` is `'sprint'`, else `Nothing done in the last 14 days.`; otherwise `Nothing here.`. The foot renders when `canWrite || column.hidden > 0`; inside it, first, while `column.hidden > 0`, `<Button class="dk-done-toggle" @click="toggle">` reading `Show recent only` when `showAll` is on and `` `Show all ${lane}` `` otherwise; then the existing New ticket button under `v-if="canWrite"`. `toggle` flips `showAll` and announces `` `Showing all ${column.total} ${lane} tickets` `` or `` `Showing ${column.total - column.hidden} recent ${lane} tickets` ``; Vue keeps the same button element, so focus stays. Style `.dk-done-toggle` like `.dk-new-ticket` (`color: var(--text-dim)`, `var(--text)` on hover and focus-visible) and give the foot's buttons `width: 100%; justify-content: flex-start` only if the mockup shows them full width. In `KanbanBoard.vue` call `useSprints().loadSprints()` in `onMounted`.
+- [ ] **Step 3: Implement.** In `KanbanColumn.vue`: `const lane = computed(() => title.value.toLowerCase())`; `const windowed = computed(() => props.column.hidden > 0 && !showAll.value)`. The `.wip` span reads `` `${column.tickets.length} of ${column.total}` `` with `:aria-label` `` `${column.tickets.length} of ${column.total} ${lane} tickets shown` `` while `windowed`, else the length with no label. The empty div's text is, in order: `filtering` → `No tickets match the filters.`; `column.hidden > 0` → `Nothing done this sprint yet.` when `source` is `'sprint'`, else `Nothing done in the last 14 days.`; otherwise `Nothing here.`. The foot renders when `canWrite || column.hidden > 0`; inside it, first, while `column.hidden > 0`, `<Button class="dk-done-toggle" @click="toggle">` holding `<IconEyeOff class="s16" />` and `Show recent only` when `showAll` is on, `<IconEye class="s16" />` and `` `Show all ${lane}` `` otherwise (the icons are new files with the Lucide `eye` and `eye-off` paths, written as `IconPlus.vue` is); then the existing New ticket button under `v-if="canWrite"`. `toggle` flips `showAll` and announces `` `Showing all ${column.total} ${lane} tickets` `` or `` `Showing ${column.total - column.hidden} recent ${lane} tickets` ``; Vue keeps the same button element, so focus stays. Style `.dk-done-toggle` like `.dk-new-ticket` (`color: var(--text-dim)`, `var(--text)` on hover and focus-visible) and lay the foot out as the approved mockup does (`.kcol-foot { display: flex; flex-direction: column; gap: 2px }`), so both buttons start at the foot's padding and their icons share a left edge. In `KanbanBoard.vue` call `useSprints().loadSprints()` in `onMounted`.
 - [ ] **Step 4: Run them, watch them pass.** Same command.
 - [ ] **Step 5: Commit.** `git add -A web && git commit -m "feat(web): recent count and show all toggle on resolved lanes"`.
 
@@ -200,9 +203,9 @@ const viewColumns = computed(() => {
 - Consumes: `useDoneWindow()` returning `{ setting: Ref<'sprint' | 'days'> }`; `useSettingsModal()` returning `{ isOpen: Ref<boolean>, open(), close(), address }`.
 - Produces: markup only.
 
-- [ ] **Step 1: Write the failing test.** `SettingsModal.test.js`, mounting the modal with `useSettingsModal().open()` called first and a `#dk-overlays`-free body (the modal teleports to `body`): a `section` whose heading reads `Board` follows the Appearance section; it holds the description and the row title `Done column`; the group labelled by the row title has buttons `Active sprint` (`aria-pressed="true"`) and `Last 14 days` (`aria-pressed="false"`); clicking `Last 14 days` sets `useDoneWindow().setting.value` to `'days'` and flips both `aria-pressed` values; the note `With no active sprint, the last 14 days.` is present.
+- [ ] **Step 1: Write the failing test.** `SettingsModal.test.js`, mounting the modal with `useSettingsModal().open()` called first and a `#dk-overlays`-free body (the modal teleports to `body`): a `section` whose heading reads `Board` follows the Appearance section; it holds the description and the row title `Done column`; a `fieldset` whose `legend` reads `Done column` holds radios `Active sprint` (checked) and `Last 14 days` (not checked) sharing one `name`; the Active sprint radio's `aria-describedby` names a paragraph reading `Falls back to the last 14 days when no sprint is active.`; choosing `Last 14 days` (a `change` on its radio) sets `useDoneWindow().setting.value` to `'days'` and moves `checked`.
 - [ ] **Step 2: Run it, watch it fail.** `cd web && npx vitest run tests/SettingsModal.test.js` fails: no Board section.
-- [ ] **Step 3: Implement.** Add the section after Appearance, mirroring the Theme row's markup and classes (`dk-set`, `SectionLabel tag="h3"`, `dk-set-desc`, `dk-set-card`, `dk-set-row dk-set-stack`, `dk-set-title` with `id="done-lbl"`, `btn-group` reusing the `dk-theme` look through a shared class or a new `dk-choice` class applied to both groups), two `depressed` buttons from `[{ key: 'sprint', label: 'Active sprint' }, { key: 'days', label: 'Last 14 days' }]` with `:aria-pressed="setting === o.key"` and `@click="setting = o.key"`, and the note in a `dk-set-desc` paragraph under the group. In `README.md` add after the paragraph on line 5: `On the web board the Done column shows the tickets done in the active sprint, or in the last 14 days by a setting, and Show all done at its foot shows the rest.`
+- [ ] **Step 3: Implement.** Add the section after Appearance, with the Appearance section's classes (`dk-set`, `SectionLabel tag="h3"`, `dk-set-desc`, `dk-set-card`, `dk-set-row dk-set-stack`) and, in the card, `<fieldset class="radio-group dk-window-choice">` with `<legend class="dk-set-title">Done column</legend>` and two `<label class="radio">` holding native `<input type="radio" name="done-window" v-model="setting">` with values `sprint` and `days`. The Active sprint radio and its hint sit together in a `div`; the hint is `<p id="done-window-sprint-hint" class="field-hint radio-hint">` and the radio carries `aria-describedby="done-window-sprint-hint"`. Scoped styles: `.dk-window-choice legend.dk-set-title { font-size: var(--fs-ui); font-weight: 600; margin-bottom: 10px; }` (the shared `.radio-group legend` rule would otherwise make it 12 px and bold), and `.dk-settings .dialog-body .radio-hint { margin: 2px 0 0 24px; }`, since the shared `.dialog-body p { margin: 0 0 12px; }` (`web/src/styles/imago-components.css:336`) outranks a single class and would drop the indent. In `README.md` add after the paragraph on line 5: `On the web board the Done column shows the tickets done in the active sprint, or in the last 14 days by a setting, and Show all done at its foot shows the rest.`
 - [ ] **Step 4: Run it, watch it pass.** Same command.
 - [ ] **Step 5: Commit.** `git add -A web README.md && git commit -m "feat(web): choose the Done column's window in Settings"`.
 
@@ -230,7 +233,7 @@ const viewColumns = computed(() => {
 8. Press `Show all done`, go to the Planning page with `G` then `P`, come back with `G` then `B`: eight cards still. Reload: three cards.
 9. Type `DWN-0007` in the board's search: Done shows DWN-0007, the count reads `1` with no "of", and there is no toggle. Clear it. Choose Priority Medium in the filters: all eight done tickets show. Clear the filters.
 10. Run `/tmp/diskette move DWN-0010 done`: within a few seconds DWN-0010 joins Done and the count reads `4 of 9`. Run `/tmp/diskette move DWN-0010 todo`: it leaves Done.
-11. Open Settings (`Mod+,`): the Board section follows Appearance with `Active sprint` pressed. Press `Last 14 days`: Done shows DWN-0001, DWN-0002, DWN-0005, DWN-0003 and DWN-0006 (`5 of 8`). Reload: still `Last 14 days`. Switch back to `Active sprint`.
+11. Open Settings (`Mod+,`): the Board section follows Appearance with `Active sprint` checked and the hint under it, its left edge equal to the `Active sprint` text's left edge. Press Down to choose `Last 14 days`: Done shows DWN-0001, DWN-0002, DWN-0005, DWN-0003 and DWN-0006 (`5 of 8`). Reload: still `Last 14 days`. Switch back to `Active sprint`.
 12. Run `/tmp/diskette sprint complete SPRINT-0001`: within a few seconds Done shows the 14-day set (`5 of 8`). Run `/tmp/diskette sprint start SPRINT-0002`: Done shows `Nothing done this sprint yet.` with `0 of 8` and `Show all done`.
 13. At 390 px, light and dark: the toggle is the lane's full width under the last card and above New ticket; `document.documentElement.scrollWidth === clientWidth`; the count and the toggle are readable in both themes.
 14. As a reader (intercept `/api/v1/meta` to answer `can_write: false`): the count and the toggle show, New ticket does not, and using the toggle or the setting sends no request other than GETs.

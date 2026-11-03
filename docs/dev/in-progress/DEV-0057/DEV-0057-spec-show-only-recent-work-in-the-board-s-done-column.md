@@ -1,6 +1,6 @@
 # Show only recent work in the board's Done column
 
-Ticket: DEV-0057. Design approved 2026-11-03. The mockup under `progress/mockup/` beside this file is approved by the user before the Vue work starts.
+Ticket: DEV-0057. Design approved 2026-11-03. Mockup approved 2026-11-03: `progress/mockup/index.html` beside this file.
 
 ## Summary
 
@@ -13,7 +13,7 @@ The board's resolved lanes (Done today) show only recent tickets: those resolved
 - While the board is filtering (search text, or any Type, Priority, Assignee, Label or Sprint filter, including the sprint chip's "Show only its tickets"), the window is off and every matching ticket shows.
 - "Now" is read whenever `viewColumns` is worked out again: on each ticket load, live update, filter change or setting change. There is no timer.
 - "Show all done" is one flag for the whole board, kept in module state, so it lasts across a visit to the Planning page and is gone after a reload.
-- The setting is a pair of pressed buttons, the pattern of the Settings modal's Theme row, in a new "Board" section after Appearance. The ticket's checklist said the choice is operated "with the arrow keys like the theme choice"; the theme choice is a group of buttons reached with Tab, and this row follows it. The ticket's Keyboard navigation entry is corrected to match.
+- The setting is a native radio group in a new "Board" section after Appearance, operated with the arrow keys. The fallback to 14 days is the Active sprint option's hint, under its label.
 - The control is in the lane's foot, above New ticket. Inside the lane's body it would be a child of a `role="list"` that is not a list item.
 - The toolbar's "N tickets" count is unchanged: it counts the board's tickets, and the lane's own count tells what the window hides.
 
@@ -43,13 +43,13 @@ A new composable, `web/src/composables/useDoneWindow.js`, with module-level stat
 ### `KanbanColumn.vue`
 
 - Count: while `hidden > 0` and `showAll` is off, the head's count reads `8 of 28` (shown of total), with an accessible name "8 of 28 done tickets shown" (the column title lowercased in place of "done"). Otherwise it reads the shown number as today.
-- Foot: while `hidden > 0`, a ghost small `Button` reads "Show all done" or, with `showAll` on, "Show recent only", above the New ticket button and with the same foot padding. The words use the column title lowercased ("Show all done"). At 390 px it is the full width of the lane. Clicking it toggles `showAll`, keeps focus on the button and announces "Showing all 28 done tickets" or "Showing 8 recent done tickets" through `useAnnounce`.
+- Foot: while `hidden > 0`, a ghost small `Button` reads "Show all done" with the Lucide `eye` icon or, with `showAll` on, "Show recent only" with `eye-off`, above the New ticket button and with the same foot padding. The words use the column title lowercased ("Show all done"). Its 16 px icon starts at the same left edge as the New ticket button's `plus` icon. At 390 px it is the full width of the lane. Clicking it toggles `showAll`, keeps focus on the button and announces "Showing all 28 done tickets" or "Showing 8 recent done tickets" through `useAnnounce`.
 - Empty copy: when the window leaves no card in a resolved column that has done tickets, the body reads "Nothing done this sprint yet." (`source` `'sprint'`) or "Nothing done in the last 14 days." (`'days'`). With no done tickets at all it reads "Nothing here." and has no control; while filtering it reads "No tickets match the filters." as today.
 - The control and the count only change the view, so a reader without write access gets them as a writer does.
 
 ### Settings
 
-`SettingsModal.vue` gains a "Board" section after Appearance: the description "Which tickets the Done column shows. Remembered in this browser. The button at the foot of the column shows the rest." and a "Done column" row with a `btn-group` of two `depressed` buttons, "Active sprint" and "Last 14 days", each with `aria-pressed`, labelled by the row title, styled as the Theme row. A sentence under the buttons reads "With no active sprint, the last 14 days." The change applies at once.
+`SettingsModal.vue` gains a "Board" section after Appearance: the description "Which tickets the Done column shows. Remembered in this browser. The button at the foot of the column shows the rest." and a card holding a `fieldset.radio-group` whose `legend` reads "Done column" (the row title's size and weight), with two native radios from the existing `.radio` style: "Active sprint" and "Last 14 days". Under Active sprint, a `.field-hint` paragraph tied to its radio by `aria-describedby` reads "Falls back to the last 14 days when no sprint is active.", indented 24 px (the 16 px radio and its 8 px gap) so it starts under the label text. The shared `.dialog-body p { margin: 0 0 12px }` rule (`web/src/styles/imago-components.css:336`) outranks a plain `.radio-hint` class, so the hint's margin is set with a selector at least as specific (`.dk-settings .dialog-body .radio-hint`). The change applies at once.
 
 ### Live updates
 
@@ -70,7 +70,7 @@ Vitest:
 - `useDoneWindow`: the default and a restored setting, an unreadable or unknown stored value, a throwing storage; `windowStart` for an active sprint (local midnight of its start), for `'days'`, and for `'sprint'` with no active sprint; `isRecent` on the boundary, before it, with no `resolved` and with an unparseable one.
 - `useBoardView`: a resolved column keeps only recent tickets and reports `total` and `hidden`; a column that is not resolved is untouched; any search text or filter turns the window off; `showAll` shows every ticket and keeps `hidden`; a hidden resolved column stays hidden; `useBoardFilters`' `filtering` follows the shared computed.
 - `KanbanColumn`: the "8 of 28" count and its accessible name; the control's two labels, the toggle, focus staying on it, and the announcement; the empty copy for each `source`; no control with no done tickets or while filtering.
-- `SettingsModal`: the Board section, the two buttons' `aria-pressed`, and a click changing the setting.
+- `SettingsModal`: the Board section, the two radios' `checked` state, the hint tied to Active sprint by `aria-describedby`, and choosing Last 14 days changing the setting.
 
 A headless browser run against a scratch project covers the Verification Plan.
 
@@ -115,5 +115,5 @@ A headless browser run against a scratch project covers the Verification Plan.
 ### VP-7: Layout, themes and the read-only board (covers the Feature checklist)
 
 - **Preconditions:** the VP-1 project at 1440 and 390 px, light and dark, as a writer and as a reader without write access.
-- **Expectations:** the control is under the last card and above New ticket, full lane width at 390 px; no sideways page scroll; the count uses `--text-dim` and the control the ghost button colors, readable in both themes; a reader gets the count and the control and no New ticket; the Settings Board row matches the Theme row's look.
+- **Expectations:** the control is under the last card and above New ticket, full lane width at 390 px; no sideways page scroll; the count uses `--text-dim` and the control the ghost button colors, readable in both themes; a reader gets the count and the control and no New ticket; in the Settings Board row the hint's left edge equals the Active sprint label text's left edge and its top margin is 2 px.
 - **Verified when:** screenshots at each size and theme show those, the page's scroll width equals its client width, and a reader's session sends no write request when the control or the setting is used.
