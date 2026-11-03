@@ -45,7 +45,11 @@ function today() {
   return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
 }
 
-const isSet = (t, f) => (f === 'points' ? t.points != null : f === 'labels' ? (t.labels?.length ?? 0) > 0 : !!t[f]);
+const isSet = (t, f) => {
+  if (f === 'points') return t.points != null;
+  if (f === 'labels') return (t.labels?.length ?? 0) > 0;
+  return !!t[f];
+};
 // An epic heads the tree, so it takes no parent.
 const offered = (t, f) => !(f === 'parent' && t.type === 'epic');
 

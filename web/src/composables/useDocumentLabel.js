@@ -28,7 +28,7 @@ export function useDocumentLabel(doc) {
   });
   const fileName = computed(() => toValue(doc).path.split('/').pop());
   const icon = computed(() => ICONS[toValue(doc).kind] || IconFileText);
-  const fileUrl = computed(() => '/files/' + toValue(doc).path.split('/').map(encodeURIComponent).join('/'));
+  const fileUrl = computed(() => `/files/${toValue(doc).path.split('/').map(encodeURIComponent).join('/')}`);
   const copyPath = () => copyFilePath(toValue(doc).path);
   return { kind, fileName, icon, fileUrl, copyPath };
 }

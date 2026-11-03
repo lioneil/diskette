@@ -59,7 +59,8 @@ function compare(field, a, b) {
   if (field === 'updated') {
     const ra = updatedRank(a);
     const rb = updatedRank(b);
-    return ra === rb ? 0 : ra < rb ? -1 : 1;
+    if (ra === rb) return 0;
+    return ra < rb ? -1 : 1;
   }
   return 0;
 }

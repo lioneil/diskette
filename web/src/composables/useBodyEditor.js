@@ -279,9 +279,9 @@ export function useBodyEditor(ticket, writes, { area, mount, scroller }) {
     }
     const chain = editor.chain().focus();
     if (editor.isActive('link')) chain.extendMarkRange('link').setLink({ href }).run();
-    else if (editor.state.selection.empty)
+    else if (editor.state.selection.empty) {
       chain.insertContent({ type: 'text', text: href, marks: [{ type: 'link', attrs: { href } }] }).run();
-    else chain.setLink({ href }).run();
+    } else chain.setLink({ href }).run();
     closeLink(false);
   }
 
@@ -307,12 +307,8 @@ export function useBodyEditor(ticket, writes, { area, mount, scroller }) {
     if (tool) {
       const tools = [...area.value.querySelectorAll('.dk-tb:not(:disabled)')];
       const i = tools.indexOf(tool);
-      const next =
-        e.key === 'Home'
-          ? tools[0]
-          : e.key === 'End'
-            ? tools.at(-1)
-            : tools[(i + (e.key === 'ArrowRight' ? 1 : -1) + tools.length) % tools.length];
+      const edges = { Home: tools[0], End: tools.at(-1) };
+      const next = edges[e.key] ?? tools[(i + (e.key === 'ArrowRight' ? 1 : -1) + tools.length) % tools.length];
       current.value = next.dataset.tool;
       next.focus();
     } else {

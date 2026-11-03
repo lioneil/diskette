@@ -18,7 +18,7 @@ export const createTicket = (fields) => send('POST', '/api/v1/tickets', fields);
 // fields holds only the fields to change, and may hold position, the 0-based place in the ticket's group after the
 // change. expectedHash is the hash the change started from.
 export const editTicket = (code, fields, expectedHash, keepalive) =>
-  send('PATCH', ticketUrl(code), { ...fields, expected_hash: expectedHash }, keepalive);
+  send('PATCH', ticketUrl(code), { ...fields, ['expected_hash']: expectedHash }, keepalive);
 
 // position is the 0-based place in the column's lane, or null to leave the order alone.
 export const moveTicket = (code, column, position, keepalive) =>

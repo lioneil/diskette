@@ -188,7 +188,8 @@ export function useDrawerStack({ code, open }) {
     if (isOpen === wasOpen) return;
     animate.value = now !== '' && now === was && !reduced.value;
     clearTimeout(timer);
-    moving.value = animate.value && layout.value.fitsBoth ? (isOpen ? OPEN : CLOSE) : null;
+    const motion = isOpen ? OPEN : CLOSE;
+    moving.value = animate.value && layout.value.fitsBoth ? motion : null;
     if (!moving.value) return;
     timer = setTimeout(() => {
       moving.value = null;
