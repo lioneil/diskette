@@ -7,8 +7,8 @@ import IconSearch from '@/components/icons/IconSearch.vue';
 import IconX from '@/components/icons/IconX.vue';
 import TypeGlyph from '@/components/ticket/TypeGlyph.vue';
 import SectionEmpty from './SectionEmpty.vue';
-import { useLinkPicker } from '@/composables/useLinkPicker.js';
 import { useBoard } from '@/composables/useBoard.js';
+import { useLinkPicker } from '@/composables/useLinkPicker.js';
 import { useMeta } from '@/composables/useMeta.js';
 import { useTicketLinks } from '@/composables/useTicketLinks.js';
 

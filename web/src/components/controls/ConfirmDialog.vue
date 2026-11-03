@@ -6,7 +6,8 @@ import Modal from './Modal.vue';
 import TextField from './TextField.vue';
 import { useConfirmDialog } from '@/composables/useConfirmDialog.js';
 
-// The app's one confirm dialog, driven by useConfirmDialog. The cancel button takes the focus unless a typed field is shown.
+// The app's one confirm dialog, driven by useConfirmDialog. The cancel button takes the focus unless a typed field
+// is shown.
 const { request, typedText, isOpen, ready, confirm, cancel } = useConfirmDialog();
 const messageId = useId();
 </script>

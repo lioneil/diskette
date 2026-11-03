@@ -1,6 +1,6 @@
 import { computed, ref, watch } from 'vue';
-import { useConfirmDialog } from '@/composables/useConfirmDialog.js';
 import { useClipboard } from '@/composables/useClipboard.js';
+import { useConfirmDialog } from '@/composables/useConfirmDialog.js';
 import { useLiveUpdates } from '@/composables/useLiveUpdates.js';
 
 // The name of each field in a confirm.

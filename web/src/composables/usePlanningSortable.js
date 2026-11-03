@@ -1,11 +1,11 @@
 import { onBeforeUnmount, onMounted, toValue, watch } from 'vue';
 import Sortable from 'sortablejs';
-import { usePlanningRowMoves } from '@/composables/usePlanningRowMoves.js';
 import { useLiveUpdates } from '@/composables/useLiveUpdates.js';
 import { useMeta } from '@/composables/useMeta.js';
 import { usePlanningDrag } from '@/composables/usePlanningDrag.js';
 import { usePlanningFilter } from '@/composables/usePlanningFilter.js';
 import { usePlanningGroups } from '@/composables/usePlanningGroups.js';
+import { usePlanningRowMoves } from '@/composables/usePlanningRowMoves.js';
 
 // The rows of a list. SortableJS puts a copy of the lifted row in the source list while it is dragged; it is no row.
 const rowsOf = (list) =>
