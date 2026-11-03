@@ -9,6 +9,8 @@ export const PREFERENCES = Object.freeze({
   boardView: 'diskette.board.view',
   // the collapsed lanes, by project folder
   lanes: 'diskette.board.lanes',
+  // which done tickets the board's resolved lanes show: sprint or days
+  done: 'diskette.board.done',
   // whether the sidebar is shown beside the board
   sidebar: 'diskette.sidebar',
   // the tickets opened most recently

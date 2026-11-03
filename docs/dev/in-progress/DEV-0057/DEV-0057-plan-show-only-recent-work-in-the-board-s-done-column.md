@@ -80,15 +80,15 @@ N/A: the user's review of the mockup is this phase's check.
 - Consumes: `useSprints()` returning `{ active: ComputedRef<{ start: string } | null>, sprints: Ref<object[]>, ... }`, with `active` the sprint whose `state` is `active`; `PREFERENCES` from `@/preferences.js`.
 - Produces: `useDoneWindow()` returning `{ setting: Ref<'sprint' | 'days'>, showAll: Ref<boolean>, DAYS: 14, source: ComputedRef<'sprint' | 'days'>, windowStart(now: number) => number, isRecent(ticket: { resolved?: string }, start: number) => boolean }`.
 
-- [ ] **Step 1: Write the failing tests.** `useDoneWindow.test.js`, `// @vitest-environment happy-dom`, loading fresh modules with `vi.resetModules()` before each case as `web/tests/useBoardViewLanes.test.js` does, and seeding `useSprints().sprints.value`:
+- [x] **Step 1: Write the failing tests.** `useDoneWindow.test.js`, `// @vitest-environment happy-dom`, loading fresh modules with `vi.resetModules()` before each case as `web/tests/useBoardViewLanes.test.js` does, and seeding `useSprints().sprints.value`:
   - With empty storage, `setting.value` is `'sprint'`; with `localStorage['diskette.board.done'] = 'days'` it is `'days'`; with `'weekly'` it is `'sprint'`; with `localStorage.getItem` throwing it is `'sprint'`.
   - Setting `setting.value = 'days'` writes `'days'` to `diskette.board.done` after `nextTick`; a throwing `setItem` leaves the ref changed and throws nothing.
   - With an active sprint `{ state: 'active', start: '2026-11-01' }` and `'sprint'`, `windowStart(Date.now())` equals `new Date(2026, 10, 1).getTime()` and `source.value` is `'sprint'`.
   - With `'days'`, or with `'sprint'` and no active sprint, `windowStart(now)` equals `now - 14 * 86400000` and `source.value` is `'days'`.
   - `isRecent`: true for `resolved` exactly at `start` and after it; false a millisecond before; false for a ticket with no `resolved`; false for `resolved: 'not a date'`.
   - `showAll.value` starts `false`.
-- [ ] **Step 2: Run them, watch them fail.** `cd web && npx vitest run tests/useDoneWindow.test.js` fails: the module does not exist.
-- [ ] **Step 3: Implement.** Add to `PREFERENCES`, after `lanes`:
+- [x] **Step 2: Run them, watch them fail.** `cd web && npx vitest run tests/useDoneWindow.test.js` fails: the module does not exist.
+- [x] **Step 3: Implement.** Add to `PREFERENCES`, after `lanes`:
 
 ```js
   // which done tickets the board's resolved lanes show: sprint or days
@@ -120,8 +120,8 @@ function isRecent(ticket, start) {
 ```
 
   JSDoc on each export, `@type` on the refs.
-- [ ] **Step 4: Run them, watch them pass.** Same command.
-- [ ] **Step 5: Commit.** `git add -A web && git commit -m "feat(web): window of recent done tickets"`.
+- [x] **Step 4: Run them, watch them pass.** Same command.
+- [x] **Step 5: Commit.** `git add -A web && git commit -m "feat(web): window of recent done tickets"`.
 
 ### Task 2.2: The window in the board's columns
 
