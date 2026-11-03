@@ -7,7 +7,7 @@ points: 3
 parent: DEV-0017
 sprint: SPRINT-0002
 created: 2026-11-01T15:12:59+08:00
-updated: 2026-11-02T04:16:40+08:00
+updated: 2026-11-03T08:40:09+08:00
 ---
 
 Keep the board's Done column to the current work: while a sprint is active it shows only the tickets resolved since that sprint started, and a setting switches it to the tickets resolved in the last 14 days. A control at the foot of the column shows every done ticket on demand. No file moves or changes: only what the board shows.
@@ -39,7 +39,7 @@ As someone working a sprint on the board, I want the Done column to show what wa
 
 #### Settings entry
 
-A "Done column" choice in the Settings modal's "Appearance" section, after the theme: "Tickets done in the active sprint" (the default) or "Tickets done in the last 14 days". It is a per-viewer view preference, stored in browser storage under a new key `diskette.board.done` in `web/src/preferences.js`, next to `diskette.board.view` and `diskette.board.lanes`. With storage blocked, the default applies.
+A "Done column" row in a new "Board" section of the Settings modal, after Appearance: "Active sprint" (the default) or "Last 14 days", as a pair of pressed buttons like the Theme row. It is a per-viewer view preference, stored in browser storage under a new key `diskette.board.done` in `web/src/preferences.js`, next to `diskette.board.view` and `diskette.board.lanes`. With storage blocked, the default applies.
 
 #### Keyboard shortcut
 
@@ -51,7 +51,7 @@ N/A: the lane headers have no context menu yet (the card menu is DEV-0037). When
 
 #### Keyboard navigation
 
-"Show all done" is a native button at the foot of the Done column, reached with Tab after the column's last card, and operated with Enter or Space. Focus stays on the button after it toggles, and its label changes. The Settings choice is a native select or radio group, operated with the arrow keys like the theme choice.
+"Show all done" is a native button at the foot of the Done column, above New ticket, reached with Tab after the column's last card, and operated with Enter or Space. Focus stays on the button after it toggles, and its label changes. The Settings choice is two pressed buttons, reached with Tab and pressed with Enter or Space, like the Theme row.
 
 #### Accessibility
 
@@ -80,6 +80,10 @@ A ticket moved to Done from the CLI, an agent or another browser appears in the 
 #### CLI, MCP and API parity
 
 Browser only: it is a view of the board. The CLI and MCP already filter with `resolved` and sprint in their queries, and the files do not change.
+
+#### Bulk operations
+
+N/A: the window changes what the board shows and acts on no ticket.
 
 #### Documentation
 
