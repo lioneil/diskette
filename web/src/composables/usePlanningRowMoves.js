@@ -37,7 +37,7 @@ const queued = new Map();
  *   last place of its group; and run a write that removes a ticket, then focus the row that was below it, else the
  *   row above, else the group's chevron, or the row itself when the write did not remove it.
  */
-export const useBacklogMoves = () => {
+export const usePlanningRowMoves = () => {
   const { tickets, columns } = useBoard();
   const { canWrite } = useMeta();
   const { saveEdit, preview } = useTicketWrites();

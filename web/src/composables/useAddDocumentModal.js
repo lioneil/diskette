@@ -18,7 +18,7 @@ watch(newKind, () => {
   error.value = '';
 });
 
-export const useAddDocument = () => {
+export const useAddDocumentModal = () => {
   const overlay = useOverlay();
   const { meta } = useMeta();
   const { focusRow } = useDocumentDrawer();

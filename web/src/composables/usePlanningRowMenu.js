@@ -5,9 +5,9 @@ import IconExternalLink from '@/components/icons/IconExternalLink.vue';
 import IconLink from '@/components/icons/IconLink.vue';
 import IconTimer from '@/components/icons/IconTimer.vue';
 import IconTrash2 from '@/components/icons/IconTrash2.vue';
-import { useBacklogMoves } from '@/composables/useBacklogMoves.js';
+import { usePlanningRowMoves } from '@/composables/usePlanningRowMoves.js';
 import { useBoard } from '@/composables/useBoard.js';
-import { useCopy } from '@/composables/useCopy.js';
+import { useClipboard } from '@/composables/useClipboard.js';
 import { useMeta } from '@/composables/useMeta.js';
 import { usePlanningGroups } from '@/composables/usePlanningGroups.js';
 import { useTicketRemoval } from '@/composables/useTicketRemoval.js';
@@ -41,9 +41,9 @@ export const usePlanningRowMenu = (menu = null) => {
   const { tickets } = useBoard();
   const { canWrite } = useMeta();
   const { groupOf, groupsInOrder, rowsFor } = usePlanningGroups();
-  const { moveToGroup, toEdge, removeRow } = useBacklogMoves();
+  const { moveToGroup, toEdge, removeRow } = usePlanningRowMoves();
   const { confirmArchive, confirmDelete } = useTicketRemoval(useTicketWrites());
-  const { copyTicketLink } = useCopy();
+  const { copyTicketLink } = useClipboard();
   const { open } = useTicketRoute();
 
   const targets = (from) => {

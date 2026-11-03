@@ -1,5 +1,5 @@
 import { computed, nextTick, onBeforeUnmount, onMounted, watch } from 'vue';
-import { useCopy } from '@/composables/useCopy.js';
+import { useClipboard } from '@/composables/useClipboard.js';
 import { useDocumentDrawer } from '@/composables/useDocumentDrawer.js';
 import { useLiveUpdates } from '@/composables/useLiveUpdates.js';
 import { useTicket } from '@/composables/useTicket.js';
@@ -13,7 +13,7 @@ const RANK = { spec: 0, plan: 1 };
 export const useTicketPanel = (props, onClose, { closeBtn, bodyEl }) => {
   const { ticket, isNotFound, error, load } = useTicket();
   const writes = useTicketWrites(ticket);
-  const { copy, copyPath: copyFilePath, copyTicketLink } = useCopy();
+  const { copy, copyPath: copyFilePath, copyTicketLink } = useClipboard();
 
   const copyLink = () => copyTicketLink(props.code);
   /** Copies the ticket's code, the handle it goes by in branches, commits and the CLI. */

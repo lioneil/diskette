@@ -5,7 +5,7 @@ import { useCommandPalette } from '@/composables/useCommandPalette.js';
 import { useCurrentView } from '@/composables/useCurrentView.js';
 import { useKeySequence } from '@/composables/useKeySequence.js';
 import { useMeta } from '@/composables/useMeta.js';
-import { useNewTicket } from '@/composables/useNewTicket.js';
+import { useNewTicketModal } from '@/composables/useNewTicketModal.js';
 import { useOverlay } from '@/composables/useOverlay.js';
 import { useSettingsModal } from '@/composables/useSettingsModal.js';
 import { useShortcutTable } from '@/composables/useShortcutTable.js';
@@ -28,7 +28,7 @@ export const useShortcuts = () => {
   const { columns, tickets } = useBoard();
   const { canWrite } = useMeta();
   const { view } = useCurrentView();
-  const { open: newTicket } = useNewTicket();
+  const { open: newTicket } = useNewTicketModal();
   const { open: planSprint } = useSprintDialog();
   const { findRow, findSequence, startsSequence, isTyping } = useShortcutTable();
   const sequence = useKeySequence();

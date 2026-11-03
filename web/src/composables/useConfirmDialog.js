@@ -57,6 +57,6 @@ const finish = (ok) => {
 const confirm = () => ready.value && finish(true);
 const cancel = () => finish(false);
 
-export const useConfirm = () => {
+export const useConfirmDialog = () => {
   return { request, typedText, isOpen, ready, ask, confirm, cancel };
 };

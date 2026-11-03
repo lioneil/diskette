@@ -3,7 +3,7 @@ import IconCheckCheck from '@/components/icons/IconCheckCheck.vue';
 import IconZap from '@/components/icons/IconZap.vue';
 import IllustrationComplete from '@/components/illustrations/IllustrationComplete.vue';
 import IllustrationSprints from '@/components/illustrations/IllustrationSprints.vue';
-import { useConfirm } from '@/composables/useConfirm.js';
+import { useConfirmDialog } from '@/composables/useConfirmDialog.js';
 import { useFormat } from '@/composables/useFormat.js';
 import { usePlanningFocus } from '@/composables/usePlanningFocus.js';
 import { usePlanningGroups } from '@/composables/usePlanningGroups.js';
@@ -32,7 +32,7 @@ const pending = ref([]);
 export const useSprintActions = (sprint) => {
   const { active, completion, backlog, rowsFor, tally } = usePlanningGroups();
   const writes = useSprintWrites();
-  const { ask } = useConfirm();
+  const { ask } = useConfirmDialog();
   const { focusGroup } = usePlanningFocus();
   const { count } = useFormat();
   const { todayISO, addDays, daysBetween, shortDate } = useSprintDays();

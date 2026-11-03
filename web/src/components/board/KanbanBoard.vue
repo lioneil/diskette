@@ -10,7 +10,7 @@ import { useBoardFilters } from '@/composables/useBoardFilters.js';
 import { useBoardLoad } from '@/composables/useBoardLoad.js';
 import { useBoardScroll } from '@/composables/useBoardScroll.js';
 import { useBoardView } from '@/composables/useBoardView.js';
-import { useCardMoves } from '@/composables/useCardMoves.js';
+import { useCardMoveKeys } from '@/composables/useCardMoveKeys.js';
 import { useTicketRoute } from '@/composables/useTicketRoute.js';
 
 const { error, load } = useBoardLoad();
@@ -20,7 +20,7 @@ const { code, close } = useTicketRoute();
 
 const board = useTemplateRef('board');
 const { onKeydown } = useBoardScroll(board);
-const { onMoveKey } = useCardMoves();
+const { onMoveKey } = useCardMoveKeys();
 </script>
 
 <template>

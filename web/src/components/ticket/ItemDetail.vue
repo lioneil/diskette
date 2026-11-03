@@ -21,7 +21,7 @@ import BodyEditor from '@/components/ticket/BodyEditor.vue';
 import TicketOffline from '@/components/ticket/TicketOffline.vue';
 import TicketLinks from '@/components/ticket/TicketLinks.vue';
 import TicketComments from '@/components/ticket/TicketComments.vue';
-import { useAddDocument } from '@/composables/useAddDocument.js';
+import { useAddDocumentModal } from '@/composables/useAddDocumentModal.js';
 import { useCoverFocus } from '@/composables/useCoverFocus.js';
 import { useDrawerShortcuts } from '@/composables/useDrawerShortcuts.js';
 import { useDrawerStack } from '@/composables/useDrawerStack.js';
@@ -37,7 +37,7 @@ const emit = defineEmits(['close']);
 
 const { isAnyOpen } = useOverlay();
 const { canWrite } = useMeta();
-const { open: openDocument } = useAddDocument();
+const { open: openDocument } = useAddDocumentModal();
 
 const drawer = useTemplateRef('drawer');
 const bodyEl = useTemplateRef('bodyEl');

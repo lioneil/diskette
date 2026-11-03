@@ -4,10 +4,10 @@ import FadeTransition from '@/components/animations/FadeTransition.vue';
 import Button from './Button.vue';
 import Modal from './Modal.vue';
 import TextField from './TextField.vue';
-import { useConfirm } from '@/composables/useConfirm.js';
+import { useConfirmDialog } from '@/composables/useConfirmDialog.js';
 
-// The app's one confirm dialog, driven by useConfirm. The cancel button takes the focus unless a typed field is shown.
-const { request, typedText, isOpen, ready, confirm, cancel } = useConfirm();
+// The app's one confirm dialog, driven by useConfirmDialog. The cancel button takes the focus unless a typed field is shown.
+const { request, typedText, isOpen, ready, confirm, cancel } = useConfirmDialog();
 const messageId = useId();
 </script>
 

@@ -1273,12 +1273,7 @@
       "count": 1
     }
   },
-  "src/composables/useAddDocument.js": {
-    "jsdoc/require-jsdoc": {
-      "count": 1
-    }
-  },
-  "src/composables/useAddLink.js": {
+  "src/composables/useAddDocumentModal.js": {
     "jsdoc/require-jsdoc": {
       "count": 1
     }
@@ -1290,11 +1285,6 @@
   },
   "src/composables/useAvatar.js": {
     "jsdoc/require-jsdoc": {
-      "count": 1
-    }
-  },
-  "src/composables/useBacklogMoves.js": {
-    "jsdoc/tag-lines": {
       "count": 1
     }
   },
@@ -1338,12 +1328,17 @@
       "count": 1
     }
   },
-  "src/composables/useCardMoves.js": {
+  "src/composables/useCardMoveKeys.js": {
     "jsdoc/require-jsdoc": {
       "count": 1
     }
   },
   "src/composables/useCaretTo.js": {
+    "jsdoc/require-jsdoc": {
+      "count": 1
+    }
+  },
+  "src/composables/useClipboard.js": {
     "jsdoc/require-jsdoc": {
       "count": 1
     }
@@ -1373,7 +1368,7 @@
       "count": 1
     }
   },
-  "src/composables/useConfirm.js": {
+  "src/composables/useConfirmDialog.js": {
     "jsdoc/require-jsdoc": {
       "count": 1
     }
@@ -1383,11 +1378,6 @@
       "count": 1
     },
     "jsdoc/tag-lines": {
-      "count": 1
-    }
-  },
-  "src/composables/useCopy.js": {
-    "jsdoc/require-jsdoc": {
       "count": 1
     }
   },
@@ -1520,6 +1510,11 @@
       "count": 1
     }
   },
+  "src/composables/useLinkPicker.js": {
+    "jsdoc/require-jsdoc": {
+      "count": 1
+    }
+  },
   "src/composables/useListNavigation.js": {
     "jsdoc/require-jsdoc": {
       "count": 1
@@ -1550,12 +1545,7 @@
       "count": 1
     }
   },
-  "src/composables/useNewTicket.js": {
-    "jsdoc/require-jsdoc": {
-      "count": 1
-    }
-  },
-  "src/composables/useOpenTicket.js": {
+  "src/composables/useNewTicketModal.js": {
     "jsdoc/require-jsdoc": {
       "count": 1
     }
@@ -1626,6 +1616,11 @@
       "count": 1
     }
   },
+  "src/composables/usePlanningRowMoves.js": {
+    "jsdoc/tag-lines": {
+      "count": 1
+    }
+  },
   "src/composables/usePlanningRows.js": {
     "jsdoc/tag-lines": {
       "count": 1
@@ -1642,6 +1637,11 @@
     }
   },
   "src/composables/useRecent.js": {
+    "jsdoc/require-jsdoc": {
+      "count": 1
+    }
+  },
+  "src/composables/useRecentRecorder.js": {
     "jsdoc/require-jsdoc": {
       "count": 1
     }

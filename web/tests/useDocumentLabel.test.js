@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 
 const copied = vi.hoisted(() => []);
-vi.mock('@/composables/useCopy.js', () => ({ useCopy: () => ({ copyPath: (path) => copied.push(path) }) }));
+vi.mock('@/composables/useClipboard.js', () => ({ useClipboard: () => ({ copyPath: (path) => copied.push(path) }) }));
 
 import IconFileText from '@/components/icons/IconFileText.vue';
 import IconListOrdered from '@/components/icons/IconListOrdered.vue';

@@ -32,7 +32,7 @@ watch(
 
 // The New ticket modal: opening it for a lane, the menus of its fields and creating the ticket, which then opens in
 // the drawer. A component calls this in its setup, where the router is available.
-export const useNewTicket = () => {
+export const useNewTicketModal = () => {
   const router = useRouter();
   const overlay = useOverlay();
   const { meta } = useMeta();

@@ -4,7 +4,7 @@ import IconColumns3 from '@/components/icons/IconColumns3.vue';
 import IconCopy from '@/components/icons/IconCopy.vue';
 import IconPencil from '@/components/icons/IconPencil.vue';
 import IconZap from '@/components/icons/IconZap.vue';
-import { useCopy } from '@/composables/useCopy.js';
+import { useClipboard } from '@/composables/useClipboard.js';
 import { useMeta } from '@/composables/useMeta.js';
 import { useSprintActions } from '@/composables/useSprintActions.js';
 import { useSprintDialog } from '@/composables/useSprintDialog.js';
@@ -24,7 +24,7 @@ import { useSprintFilter } from '@/composables/useSprintFilter.js';
 export const useSprintMenu = (sprint) => {
   const router = useRouter();
   const { canWrite } = useMeta();
-  const { copy } = useCopy();
+  const { copy } = useClipboard();
   const { open: openDialog } = useSprintDialog();
   const { filtering, toggleFilter } = useSprintFilter(sprint);
   const { startReason, busy, start } = useSprintActions(sprint);

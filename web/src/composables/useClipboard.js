@@ -4,7 +4,7 @@ import { useToast } from './useToast.js';
 // Copies text to the clipboard and says so. The clipboard can be refused (no permission, an
 // insecure page), in which case the text is shown so it can be copied by hand, or failed is said instead when given.
 // Each copy resolves to whether the clipboard took the text.
-export const useCopy = () => {
+export const useClipboard = () => {
   const { toast } = useToast();
   const { meta } = useMeta();
 

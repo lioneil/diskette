@@ -1,4 +1,4 @@
-import { useConfirm } from '@/composables/useConfirm.js';
+import { useConfirmDialog } from '@/composables/useConfirmDialog.js';
 
 /**
  * The confirmations before a ticket is archived or deleted, shared by the drawer and the Planning row menu. Each asks
@@ -11,7 +11,7 @@ import { useConfirm } from '@/composables/useConfirm.js';
  * }} The archive and delete confirmations; each resolves true only when the write went through.
  */
 export const useTicketRemoval = (writes) => {
-  const { ask } = useConfirm();
+  const { ask } = useConfirmDialog();
 
   const confirmArchive = async (code) => {
     const ok = await ask({

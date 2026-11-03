@@ -1,6 +1,6 @@
 import { computed, ref, watch } from 'vue';
-import { useConfirm } from '@/composables/useConfirm.js';
-import { useCopy } from '@/composables/useCopy.js';
+import { useConfirmDialog } from '@/composables/useConfirmDialog.js';
+import { useClipboard } from '@/composables/useClipboard.js';
 import { useLiveUpdates } from '@/composables/useLiveUpdates.js';
 
 // The name of each field in a confirm.
@@ -12,8 +12,8 @@ const NAMES = { title: 'title', body: 'description' };
 // state is idle, editing, changed (the file changed on disk under an open edit) or conflict (the save was refused).
 export const useEditSession = (ticket, field, writes) => {
   const { lastEvent } = useLiveUpdates();
-  const { ask } = useConfirm();
-  const { copy } = useCopy();
+  const { ask } = useConfirmDialog();
+  const { copy } = useClipboard();
 
   const state = ref('idle');
   const base = ref({ hash: '', value: '' });

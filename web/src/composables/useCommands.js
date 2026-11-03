@@ -10,7 +10,7 @@ import IconPanelLeft from '@/components/icons/IconPanelLeft.vue';
 import IconPlus from '@/components/icons/IconPlus.vue';
 import IconSettings from '@/components/icons/IconSettings.vue';
 import IconSun from '@/components/icons/IconSun.vue';
-import { useCopy } from '@/composables/useCopy.js';
+import { useClipboard } from '@/composables/useClipboard.js';
 import { useCurrentView } from '@/composables/useCurrentView.js';
 import { useMeta } from '@/composables/useMeta.js';
 import { useOverlay } from '@/composables/useOverlay.js';
@@ -27,7 +27,7 @@ export const useCommands = () => {
   const router = useRouter();
   const { code, isOpen } = useTicketRoute();
   const { setTheme } = useTheme();
-  const { copyTicketLink } = useCopy();
+  const { copyTicketLink } = useClipboard();
   const { toast } = useToast();
   const { close } = useOverlay();
   const { open: openSettings } = useSettingsModal();

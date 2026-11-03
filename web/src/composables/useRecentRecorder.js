@@ -3,7 +3,7 @@ import { useRecent } from '@/composables/useRecent.js';
 import { useTicketRoute } from '@/composables/useTicketRoute.js';
 
 // Opening a ticket adds it to the recently opened list, once per open.
-export const useOpenTicket = () => {
+export const useRecentRecorder = () => {
   const { code } = useTicketRoute();
   const { remember } = useRecent();
   watch(

@@ -10,7 +10,7 @@ const ARROWS = ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'];
 
 // Alt and an arrow key move the focused card: up or down one visible place in its lane, left or right to the bottom
 // of the nearest lane that is not collapsed, where the card stays in sight and keeps the focus. The move is announced for a screen reader.
-export const useCardMoves = () => {
+export const useCardMoveKeys = () => {
   const { tickets, columnTitle } = useBoard();
   const { sort, viewColumns, collapsed } = useBoardView();
   const { dropPosition } = useDropPosition();

@@ -1,5 +1,5 @@
 import { computed, ref } from 'vue';
-import { useCopy } from '@/composables/useCopy.js';
+import { useClipboard } from '@/composables/useClipboard.js';
 import { useOverlay } from '@/composables/useOverlay.js';
 import { useSprintDays } from '@/composables/useSprintDays.js';
 import { usePlanningFocus } from '@/composables/usePlanningFocus.js';
@@ -57,7 +57,7 @@ let hash = '';
 export const useSprintDialog = () => {
   const overlay = useOverlay();
   const { sprints, reloadSprints } = useSprints();
-  const { copy } = useCopy();
+  const { copy } = useClipboard();
   const writes = useSprintWrites();
   const { focusGroup } = usePlanningFocus();
 

@@ -13,7 +13,7 @@ import PlanningRowMenu from '@/components/planning/PlanningRowMenu.vue';
 import SprintGroup from '@/components/planning/SprintGroup.vue';
 import PageHeader from '@/components/shells/PageHeader.vue';
 import ItemDetail from '@/components/ticket/ItemDetail.vue';
-import { useBacklogMoves } from '@/composables/useBacklogMoves.js';
+import { usePlanningRowMoves } from '@/composables/usePlanningRowMoves.js';
 import { useMeta } from '@/composables/useMeta.js';
 import { usePlanning } from '@/composables/usePlanning.js';
 import { usePlanningCollapse } from '@/composables/usePlanningCollapse.js';
@@ -37,7 +37,7 @@ const { open: planSprint } = useSprintDialog();
 const { active, planned, closed } = usePlanningGroups();
 const { closedOpen, toggleClosed } = usePlanningCollapse();
 const { onKeydown, onFocusin } = usePlanningNavigation();
-const { onMoveKey } = useBacklogMoves();
+const { onMoveKey } = usePlanningRowMoves();
 const { text, onFieldKeydown } = usePlanningFilter();
 usePlanningFilterAnnouncement();
 

@@ -1,8 +1,8 @@
 <script setup>
 import PlanningMainWindow from '@/components/planning/PlanningMainWindow.vue';
-import { useOpenTicket } from '@/composables/useOpenTicket.js';
+import { useRecentRecorder } from '@/composables/useRecentRecorder.js';
 
-useOpenTicket();
+useRecentRecorder();
 </script>
 
 <template>

@@ -1,6 +1,6 @@
 import { onBeforeUnmount, onMounted, toValue, watch } from 'vue';
 import Sortable from 'sortablejs';
-import { useBacklogMoves } from '@/composables/useBacklogMoves.js';
+import { usePlanningRowMoves } from '@/composables/usePlanningRowMoves.js';
 import { useLiveUpdates } from '@/composables/useLiveUpdates.js';
 import { useMeta } from '@/composables/useMeta.js';
 import { usePlanningDrag } from '@/composables/usePlanningDrag.js';
@@ -23,7 +23,7 @@ const stillMotion = () => globalThis.matchMedia?.('(prefers-reduced-motion: redu
  */
 export const usePlanningSortable = (list, draggable) => {
   const { canWrite } = useMeta();
-  const { moveToGroup, reorder } = useBacklogMoves();
+  const { moveToGroup, reorder } = usePlanningRowMoves();
   const { groupsInOrder, groupOf } = usePlanningGroups();
   const { shownRowsFor, placeAmongShown } = usePlanningFilter();
   const { drag, begin, over, end } = usePlanningDrag();

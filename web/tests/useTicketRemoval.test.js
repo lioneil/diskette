@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 const fake = vi.hoisted(() => ({ ask: null }));
-vi.mock('@/composables/useConfirm.js', () => ({ useConfirm: () => ({ ask: (o) => fake.ask(o) }) }));
+vi.mock('@/composables/useConfirmDialog.js', () => ({ useConfirmDialog: () => ({ ask: (o) => fake.ask(o) }) }));
 
 import { useTicketRemoval } from '@/composables/useTicketRemoval.js';
 

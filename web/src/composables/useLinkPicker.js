@@ -10,7 +10,7 @@ const KINDS = [
 
 // The Add link form of a ticket's drawer: the kind of link, a search for the other ticket, and the choice that
 // writes the link. code is the open ticket's code, or a function returning it. links returns the open ticket's links.
-export const useAddLink = (code, writes, links) => {
+export const useLinkPicker = (code, writes, links) => {
   const isOpen = ref(false);
   const kind = ref('blocks');
   const text = ref('');
