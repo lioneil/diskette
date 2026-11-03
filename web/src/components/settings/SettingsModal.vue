@@ -3,10 +3,12 @@ import { computed } from 'vue';
 import FadeTransition from '@/components/animations/FadeTransition.vue';
 import Button from '@/components/controls/Button.vue';
 import Modal from '@/components/controls/Modal.vue';
+import RadioOption from '@/components/controls/RadioOption.vue';
 import SectionLabel from '@/components/controls/SectionLabel.vue';
 import IconMonitor from '@/components/icons/IconMonitor.vue';
 import IconMoon from '@/components/icons/IconMoon.vue';
 import IconSun from '@/components/icons/IconSun.vue';
+import { useDoneWindow } from '@/composables/useDoneWindow.js';
 import { useMeta } from '@/composables/useMeta.js';
 import { useSettingsModal } from '@/composables/useSettingsModal.js';
 import { useTheme } from '@/composables/useTheme.js';
@@ -14,6 +16,7 @@ import { useTheme } from '@/composables/useTheme.js';
 const { meta } = useMeta();
 const { theme, setTheme } = useTheme();
 const { isOpen, close, address } = useSettingsModal();
+const { setting } = useDoneWindow();
 
 const themes = [
   { key: 'system', label: 'System', icon: IconMonitor },
@@ -49,6 +52,34 @@ const me = computed(() => meta.value?.me);
                     <component :is="t.icon" class="s16" /> {{ t.label }}
                   </Button>
                 </div>
+              </div>
+            </div>
+          </section>
+          <section class="dk-set">
+            <SectionLabel tag="h3">Board</SectionLabel>
+            <p class="dk-set-desc">
+              Which tickets the Done column shows. Remembered in this browser. The button at the foot of the column
+              shows the rest.
+            </p>
+            <div class="dk-set-card">
+              <div class="dk-set-row dk-set-stack">
+                <fieldset class="radio-group dk-window-choice">
+                  <legend class="dk-set-title">Done column</legend>
+                  <div>
+                    <RadioOption
+                      v-model="setting"
+                      name="done-window"
+                      value="sprint"
+                      aria-describedby="done-window-sprint-hint"
+                    >
+                      Active sprint
+                    </RadioOption>
+                    <p id="done-window-sprint-hint" class="field-hint radio-hint">
+                      Falls back to the last 14 days when no sprint is active.
+                    </p>
+                  </div>
+                  <RadioOption v-model="setting" name="done-window" value="days">Last 14 days</RadioOption>
+                </fieldset>
               </div>
             </div>
           </section>
@@ -141,6 +172,15 @@ const me = computed(() => meta.value?.me);
 }
 .dk-theme .btn[aria-pressed='true'] {
   border-color: var(--border-strong);
+}
+.dk-window-choice legend.dk-set-title {
+  font-size: var(--fs-ui);
+  font-weight: 600;
+  margin-bottom: 10px;
+}
+/* Names .dialog-body as well, so it outranks the shared .dialog-body p margin. */
+.dk-settings .dialog-body .radio-hint {
+  margin: 2px 0 0 24px;
 }
 .dk-settings .meta-grid {
   font-size: var(--fs-md);
