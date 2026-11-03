@@ -60,10 +60,12 @@ function windowStart(now) {
  * Whether a ticket was resolved at or after the start of the window.
  * @param {{ resolved?: string }} ticket - The ticket to test.
  * @param {number} start - The start of the window in milliseconds.
- * @returns {boolean} False when the ticket has no readable resolved time.
+ * @returns {boolean} False when the ticket has no readable resolved time. A bare date counts from local midnight.
  */
 function isRecent(ticket, start) {
-  const at = Date.parse(ticket.resolved ?? '');
+  const value = ticket.resolved ?? '';
+  const day = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value);
+  const at = day ? new Date(Number(day[1]), Number(day[2]) - 1, Number(day[3])).getTime() : Date.parse(value);
   return !Number.isNaN(at) && at >= start;
 }
 

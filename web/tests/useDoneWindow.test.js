@@ -111,4 +111,9 @@ describe('useDoneWindow isRecent', () => {
     expect(done.isRecent({}, start)).toBe(false);
     expect(done.isRecent({ resolved: 'not a date' }, start)).toBe(false);
   });
+
+  it('reads a date-only value as local midnight', () => {
+    expect(done.isRecent({ resolved: '2026-11-01' }, start)).toBe(true);
+    expect(done.isRecent({ resolved: '2026-10-31' }, start)).toBe(false);
+  });
 });
