@@ -231,7 +231,7 @@ const viewColumns = computed(() => {
 6. Expect Done to show DWN-0001, DWN-0002 and DWN-0005 (resolved since the sprint's start) and the count `3 of 8`; Archived is not a lane. The foot shows `Show all done` above `New ticket`.
 7. Press Tab from the last Done card: `Show all done` has focus. Press Enter: eight cards show, the label reads `Show recent only`, focus is still on it, and the live region (`.sr-only[aria-live]`) reads `Showing all 8 done tickets`. Press Space: three cards, `Showing 3 recent done tickets`.
 8. Press `Show all done`, go to the Planning page with `G` then `P`, come back with `G` then `B`: eight cards still. Reload: three cards.
-9. Type `DWN-0007` in the board's search: Done shows DWN-0007, the count reads `1` with no "of", and there is no toggle. Clear it. Choose Priority Medium in the filters: all eight done tickets show. Clear it, choose Label `legacy`: Done shows DWN-0007. Clear the filters.
+9. Type `DWN-0007` in the board toolbar's `Filter by code or title` field: Done shows DWN-0007, the count reads `1` with no "of", and there is no toggle. Clear it. Choose Priority Medium in the filters: all eight done tickets show. Clear it, choose Label `legacy`: Done shows DWN-0007. Clear the filters.
 10. Run `/tmp/diskette move DWN-0010 done`: within a few seconds DWN-0010 joins Done and the count reads `4 of 9`. Run `/tmp/diskette move DWN-0010 todo`: it leaves Done.
 11. Open Settings (`Mod+,`): the Board section follows Appearance with `Active sprint` checked and the hint under it, its left edge equal to the `Active sprint` text's left edge. Press Down to choose `Last 14 days`: Done shows DWN-0001, DWN-0002, DWN-0005, DWN-0003 and DWN-0006 (`5 of 8`). Reload: still `Last 14 days`. Switch back to `Active sprint`.
 12. Run `/tmp/diskette sprint complete SPRINT-0001`: within a few seconds Done shows the 14-day set (`5 of 8`). Run `/tmp/diskette sprint start SPRINT-0002`: Done shows `Nothing done this sprint yet.` with `0 of 8` and `Show all done`. For the 14-day empty copy: `cp -a /tmp/done-window /tmp/done-window-old`, there run `/tmp/diskette sprint complete SPRINT-0002`, set every done ticket's `resolved` to 30 days ago with the step 4 `sed` (`date -d '-30 days'`), run `/tmp/diskette reindex --force`, serve it on port 7764: Done reads `Nothing done in the last 14 days.` with `0 of 8`. Stop that server.
@@ -242,23 +242,41 @@ const viewColumns = computed(() => {
 
 ## User Testing Guide
 
-*Rehearsal pending: a subagent drives this guide cold before the ticket moves to review.*
+*Rehearsed 2026-11-03: driven end to end, 3 steps corrected.*
 
 *Needs you: nothing.*
 
 ### Setup
 
 1. Rebuilt already: `/tmp/diskette` holds this branch (`cd web && npm run build && cd .. && go build -o /tmp/diskette ./cmd/diskette` to redo it).
-2. Make the test project with steps 1 to 4 of the Manual, in `/tmp/done-window-try` in place of `/tmp/done-window`.
+2. Make the test project: ten tickets, a sprint "Accounts" that began three days ago holding DWN-0001 to DWN-0004, a planned sprint "Polish", and eight done tickets resolved 1, 1, 2, 5, 10, 20 and 40 days ago plus one with no resolved time. Paste this into a terminal:
+
+```bash
+rm -rf /tmp/done-window-try && mkdir /tmp/done-window-try && cd /tmp/done-window-try
+git init -q && /tmp/diskette init --key DWN --name "Done window"
+for t in "Login form" "Signup form" "Password reset" "Profile page" "Avatar upload" "Email change" "Session timeout" "Login rate limit" "Audit log" "Dark mode"; do /tmp/diskette new "$t" --points 2 >/dev/null; done
+/tmp/diskette sprint new "Accounts" --start "$(date -d '-3 days' +%F)"
+/tmp/diskette sprint add SPRINT-0001 DWN-0001 DWN-0002 DWN-0003 DWN-0004
+/tmp/diskette sprint start SPRINT-0001
+/tmp/diskette sprint new "Polish"
+for n in 1 2 3 4 5 6 7 8; do /tmp/diskette move DWN-000$n done >/dev/null; done
+age() { sed -i "s/^resolved: .*/resolved: $(date -d "-$2 days" --iso-8601=seconds)/" "$(/tmp/diskette find "$1" | cut -f2)"; }
+age DWN-0001 1; age DWN-0002 1; age DWN-0005 2; age DWN-0003 5; age DWN-0006 10; age DWN-0004 20; age DWN-0007 40
+sed -i '/^resolved: /d' "$(/tmp/diskette find DWN-0008 | cut -f2)"
+/tmp/diskette reindex --force && /tmp/diskette check
+/tmp/diskette move DWN-0009 archived
+```
+
+   The last two commands print `no problems` and the move of DWN-0009.
 3. Run `/tmp/diskette serve --port 7763` there in the foreground and open http://127.0.0.1:7763/.
 
 ### Walkthrough *(covers VP-1, VP-2, VP-3, VP-5, VP-6, VP-7)*
 
 1. Look at Done: DWN-0001, DWN-0002 and DWN-0005 only, with `3 of 8` in its head. DWN-0005 is not in the sprint but was finished during it.
 2. Press `Show all done` at the foot: all eight done tickets show and the button reads `Show recent only`. Press it again.
-3. Search `DWN-0007` in the header: the forty-day-old ticket shows in Done. Clear the search.
+3. Type `DWN-0007` in the board toolbar's `Filter by code or title` field (the app bar's Search tickets box is the command palette and leaves the board alone): the forty-day-old ticket shows in Done. Clear the field.
 4. In a second terminal in `/tmp/done-window-try`, run `/tmp/diskette move DWN-0010 done`: it appears in Done at once.
-5. Open Settings, choose `Last 14 days` under Board: Done shows five tickets. Choose `Active sprint` again.
+5. Open Settings, choose `Last 14 days` under Board: Done shows six tickets, `6 of 9` (the five resolved in the last 14 days and DWN-0010 from step 4). Choose `Active sprint` again.
 6. Run `/tmp/diskette sprint complete SPRINT-0001`: Done switches to the last 14 days on its own.
 7. Narrow the window to a phone width and scroll to Done: the toggle spans the lane under the last card.
 
