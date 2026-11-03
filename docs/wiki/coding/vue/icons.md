@@ -1,0 +1,243 @@
+# Icons
+
+Every icon is a small component in `components/icons/`, copied from an icon set and painted with the text color around it. Two-tone artwork, such as a freehand illustration, is a component in `components/illustrations/`; see [Illustrations](#illustrations).
+
+## Files
+
+### One SFC per icon
+**Priority:** Essential · **Enforced by:** `local/icon-shape` (the `Icon<Name>.vue` file name and a single `<svg>` root, for files in `components/icons/`), review (no script, and that every icon is in that folder)
+
+Each icon is its own file, `components/icons/Icon<Name>.vue`, such as `IconSearch.vue`. Its template is a single `<svg>` and it has no script. A build then bundles only the icons a project imports, and a template names its icon by import. The `<svg>` has `width="1em"` and `height="1em"` and no class, so an icon takes the size of the text around it, and a consumer sizes it with `font-size` on its own class.
+
+<details><summary>Bad</summary>
+
+```vue
+<!-- components/controls/Icon.vue, one component that draws every icon from a map of path strings -->
+<script setup>
+import { icons } from '@/components/controls/icons.js';
+
+defineProps({ name: { type: String, required: true } });
+</script>
+
+<template>
+  <svg width="1em" height="1em" viewBox="0 0 24 24" aria-hidden="true" v-html="icons[name]" />
+</template>
+```
+</details>
+
+<details><summary>Good</summary>
+
+```vue
+<!-- Lucide "search", https://lucide.dev/icons/search -->
+<template>
+  <svg width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true">
+    <path d="m21 21-4.34-4.34" />
+    <circle cx="11" cy="11" r="8" />
+  </svg>
+</template>
+```
+</details>
+
+### Lucide first, Tabler as the fallback, copied verbatim
+**Priority:** Essential · **Enforced by:** review
+
+Icons come from [Lucide](https://lucide.dev/). An icon Lucide does not have comes from [Tabler](https://tabler.io/icons). Fetch a Lucide icon's SVG from `https://raw.githubusercontent.com/lucide-icons/lucide/main/icons/<name>.svg` and keep its children unchanged, so the icons share one stroke weight and one grid. A comment above the template names the icon and its URL. Any other source is agreed with the project owner first.
+
+<details><summary>Bad</summary>
+
+```vue
+<!-- a search glyph drawn by hand, with no source -->
+<template>
+  <svg width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true">
+    <circle cx="10" cy="10" r="7" />
+    <path d="M15 15l6 6" />
+  </svg>
+</template>
+```
+</details>
+
+<details><summary>Good</summary>
+
+```vue
+<!-- Lucide "search", https://lucide.dev/icons/search -->
+<template>
+  <svg width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true">
+    <path d="m21 21-4.34-4.34" />
+    <circle cx="11" cy="11" r="8" />
+  </svg>
+</template>
+```
+</details>
+
+## Paint and accessibility
+
+### `currentColor` on the paint
+**Priority:** Essential · **Enforced by:** `local/icon-shape`
+
+The icon's paint is `currentColor`: `stroke="currentColor"` for outline sets such as Lucide, and `fill="currentColor"` for filled sets. The icon then takes the text color of the button or link it is in, including hover and disabled states.
+
+<details><summary>Bad</summary>
+
+```vue
+<template>
+  <svg width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="#1f2328" aria-hidden="true">
+    <path d="m21 21-4.34-4.34" />
+    <circle cx="11" cy="11" r="8" />
+  </svg>
+</template>
+```
+</details>
+
+<details><summary>Good</summary>
+
+```vue
+<template>
+  <svg width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true">
+    <path d="m21 21-4.34-4.34" />
+    <circle cx="11" cy="11" r="8" />
+  </svg>
+</template>
+```
+</details>
+
+### Decorative
+**Priority:** Essential · **Enforced by:** `local/icon-shape` (`aria-hidden="true"` on the `<svg>`), review (the label on the control around it)
+
+Every icon's `<svg>` has `aria-hidden="true"`, so a screen reader skips it. The button or link around the icon has the accessible name, as visible text or an `aria-label`. The lint reads the icon file only, so it cannot see the unlabeled button in the Bad example.
+
+<details><summary>Bad</summary>
+
+```vue
+<template>
+  <Button variant="text">
+    <IconSearch />
+  </Button>
+</template>
+```
+</details>
+
+<details><summary>Good</summary>
+
+```vue
+<template>
+  <Button variant="text" aria-label="Search">
+    <IconSearch />
+  </Button>
+</template>
+```
+</details>
+
+## Icons chosen by data
+
+### An icon chosen by data holds the component
+**Priority:** Recommended · **Enforced by:** review
+
+When data decides which icon to show, the data holds the icon component itself, `{ label: 'Light', icon: IconSun }`, and the template renders it with `<component :is="item.icon" />`. A string name would need a lookup map, and a typo in it would show nothing without an error.
+
+<details><summary>Bad</summary>
+
+```vue
+<!-- components/settings/ThemeList.vue -->
+<script setup>
+import List from '@/components/containers/List.vue';
+import ListItem from '@/components/containers/ListItem.vue';
+import Icon from '@/components/controls/Icon.vue';
+
+const themes = [
+  { id: 'light', label: 'Light', icon: 'sun' },
+  { id: 'dark', label: 'Dark', icon: 'moon' },
+];
+</script>
+
+<template>
+  <List>
+    <ListItem v-for="item in themes" :key="item.id">
+      <Icon :name="item.icon" />
+      {{ item.label }}
+    </ListItem>
+  </List>
+</template>
+```
+</details>
+
+<details><summary>Good</summary>
+
+```vue
+<!-- components/settings/ThemeList.vue -->
+<script setup>
+import List from '@/components/containers/List.vue';
+import ListItem from '@/components/containers/ListItem.vue';
+import IconMoon from '@/components/icons/IconMoon.vue';
+import IconSun from '@/components/icons/IconSun.vue';
+
+const themes = [
+  { id: 'light', label: 'Light', icon: IconSun },
+  { id: 'dark', label: 'Dark', icon: IconMoon },
+];
+</script>
+
+<template>
+  <List>
+    <ListItem v-for="item in themes" :key="item.id">
+      <component :is="item.icon" />
+      {{ item.label }}
+    </ListItem>
+  </List>
+</template>
+```
+</details>
+
+## Illustrations
+
+### Illustrations in their own folder
+**Priority:** Recommended · **Enforced by:** review (the folder, the two custom properties, and `aria-hidden`)
+
+An illustration is drawn artwork in two tones, such as a Streamline Freehand duotone, shown larger than an icon: a menu glyph in the sidebar or the picture of an empty or offline state. Each one is its own file, `components/illustrations/Illustration<Name>.vue`, such as `IllustrationPlug.vue`, with a single `<svg>` root, no script and `aria-hidden="true"`. Its two paint groups are `fill="var(--illustration-ink, currentColor)"` and `fill="var(--illustration-tint, currentColor)"`. Its own classes start with its kebab name, as in `illustration-plug`.
+
+The component that shows an illustration colors the two tones from the design system's tokens. It sets `--illustration-ink` and `--illustration-tint` on a class of its own and passes that class to the illustration's root, so no `:deep()` selector and no `ink` or `tint` class is needed. `components/icons/` keeps to one-color icons from Lucide or Tabler, and `local/icon-shape` reads only that folder, so an illustration is never checked against the icon rules.
+
+<details><summary>Bad</summary>
+
+```vue
+<!-- components/icons/IconFreehandPlug.vue: two-tone artwork with its colors baked in, filed as an icon -->
+<template>
+  <svg viewBox="0 0 24 24">
+    <path fill="#020202" d="M3 17c2-3 4-5 7-6" />
+    <path fill="#0c6fff" d="M14 6l4 4-3 3-4-4z" />
+  </svg>
+</template>
+```
+</details>
+
+<details><summary>Good</summary>
+
+```vue
+<!-- components/illustrations/IllustrationPlug.vue -->
+<!-- Streamline Freehand Duotone (free set), https://streamlinehq.com -->
+<template>
+  <svg class="illustration-plug" viewBox="0 0 24 24" aria-hidden="true">
+    <path fill="var(--illustration-ink, currentColor)" d="M3 17c2-3 4-5 7-6" />
+    <path fill="var(--illustration-tint, currentColor)" d="M14 6l4 4-3 3-4-4z" />
+  </svg>
+</template>
+```
+
+```vue
+<!-- components/ticket/TicketOffline.vue -->
+<script setup>
+import IllustrationPlug from '@/components/illustrations/IllustrationPlug.vue';
+</script>
+
+<template>
+  <IllustrationPlug class="ticket-offline-art" />
+</template>
+
+<style scoped>
+.ticket-offline-art {
+  --illustration-ink: var(--color-text);
+  --illustration-tint: var(--color-accent);
+}
+</style>
+```
+</details>
+

@@ -1,0 +1,23 @@
+---
+title: Add the layout primitives in containers
+type: task
+priority: Critical
+assignee: lioneil
+reporter: lioneil
+labels: [web]
+points: 5
+parent: DEV-0094
+created: 2026-11-03T21:49:29+08:00
+updated: 2026-11-03T21:49:29+08:00
+links: {blocks: [DEV-0102, DEV-0103]}
+---
+
+Part of DEV-0094, the migration of `web/` to the Coding Style Guide in `docs/wiki/coding/`. The audit behind the numbers is the epic's analysis document.
+
+### Scope
+
+- Create `components/containers/` with `Block`, `Flex`, `Grid`, `List`, `ListItem` and the table family, with composables and specs where they hold logic.
+- Move `Flex` from `shells/`; its `as` prop becomes `tag`, which is also Vuetify's name, and its 2 callers change with it.
+- Remove the files this ticket fixes from the lint baseline, so the rules guard them from then on.
+
+**Done when:** The reports this ticket names are at zero, their files are out of the lint baseline, `npm run lint` and the web tests pass, and the board looks and behaves as before.

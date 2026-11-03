@@ -1,0 +1,547 @@
+# Project Structure
+
+Every project uses the same `src/` tree, so a file's folder tells a reader what kind of file it is before they open it. The custom ESLint rule `local/folder-structure` reports any file outside this tree.
+
+```
+src/
+  main.js            create the app, install the router and global directives, import global CSS
+  App.vue            the layout around <RouterView>, then the global overlays
+  router.js          routes written by hand, each pointing into pages/
+  preferences.js     the browser-storage keys the composables use for saved user preferences
+  api/               client.js plus one module per REST resource
+  pages/             one file per route, path mirrors the URL, [param].vue for a dynamic segment
+  layouts/           the frames pages render into
+  components/
+    animations/      transitions and animations
+    shells/          app chrome: app bar, banners, scrims, page frames
+    controls/        form controls, buttons, menus: the only place native inputs and buttons appear
+    icons/           one SFC per icon
+    illustrations/   one SFC per two-tone illustration
+    renderless/      generic renderless components: a composable wrapped around a slot
+    containers/      the layout primitives (Block, Flex, Grid, table family, List) and container families: Card, Tabs, Modal
+    <feature>/       components of one feature (board/, ticket/, sidebar/ …), with its own renderless components
+  composables/       useX.js, one composable per file
+  props/             one make<Family>Props.js per component family
+  directives/        DOM behaviors as custom directives
+  styles/            global CSS: a vendored design system and the few rules that cannot be scoped
+```
+
+## The folders
+
+### Four files at the top of `src/`
+**Priority:** Strongly Recommended · **Enforced by:** `local/folder-structure`
+
+The top of `src/` has `main.js`, `App.vue`, `router.js` and `preferences.js`, and nothing else. `main.js` creates the app, installs the router and the global directives, and imports the global CSS. `App.vue` renders the layout around `<RouterView>`, then the global overlays (see [Pages, Layouts and Routing](routing.md)). `router.js` lists the routes. `preferences.js` holds the keys the composables use for the user's saved preferences in browser storage, such as the theme and the sidebar state. It is a root file because every composable that saves a preference imports it, and no feature has the list.
+
+<details><summary>Bad</summary>
+
+```
+src/
+  main.js
+  App.vue
+  router.js
+  preferences.js
+  api.js
+  constants.js
+  store.js
+```
+</details>
+
+<details><summary>Good</summary>
+
+```
+src/
+  main.js
+  App.vue
+  router.js
+  preferences.js
+  api/client.js
+  api/tickets.js
+  composables/useBoard.js
+```
+</details>
+
+### `api/` talks to the server
+**Priority:** Strongly Recommended · **Enforced by:** `local/folder-structure` (file paths under `api/` start with a lowercase letter), review (one module per resource, no Vue imports)
+
+`api/` holds `client.js`, the only file that calls `fetch`, plus one module per REST resource with that resource's calls. It has no state, no Vue imports and no formatting for display: those belong to the composables that call it. See [API Layer](api.md).
+
+The lint accepts any lowercase `.js` name in `api/`, so a reviewer catches the files in the Bad tree below.
+
+<details><summary>Bad</summary>
+
+```
+src/api/
+  client.js
+  getTicket.js
+  listTickets.js
+  useTickets.js
+```
+</details>
+
+<details><summary>Good</summary>
+
+```
+src/api/
+  client.js
+  tickets.js
+  files.js
+```
+</details>
+
+### `pages/` mirrors the URL
+**Priority:** Essential · **Enforced by:** `local/folder-structure` (file paths), review (that a page only reads the route and renders feature components)
+
+`pages/` has one file per route, at a path that mirrors the URL. A file name is kebab-case, or a bracketed parameter such as `[code].vue` for a dynamic segment. A page reads the route and renders feature components; the components themselves are in `components/`. See [Pages, Layouts and Routing](routing.md).
+
+<details><summary>Bad</summary>
+
+```
+src/pages/
+  BoardPage.vue
+  board/TicketCard.vue
+```
+</details>
+
+<details><summary>Good</summary>
+
+```
+src/pages/
+  board/[code].vue
+  settings/index.vue
+```
+</details>
+
+### `layouts/` holds the frames
+**Priority:** Strongly Recommended · **Enforced by:** `local/folder-structure` (file paths), review (what a layout contains)
+
+A layout is the frame a page renders into: the app bar, the sidebar, the banners and a slot for the page. Layout file names are kebab-case (`default.vue`). The app bar and the other pieces of chrome are components in `components/shells/`, which the layout renders.
+
+<details><summary>Bad</summary>
+
+```
+src/components/
+  DefaultLayout.vue
+  AppBar.vue
+```
+</details>
+
+<details><summary>Good</summary>
+
+```
+src/layouts/
+  default.vue
+src/components/shells/
+  AppBar.vue
+```
+</details>
+
+### `components/` is grouped by kind, then by feature
+**Priority:** Strongly Recommended · **Enforced by:** `local/folder-structure` (the path shape), review (which folder a component belongs in)
+
+Every component is one level down, in `components/<folder>/<Name>.vue`. The folder is lowercase and the file is PascalCase. `animations/`, `shells/`, `controls/`, `icons/`, `illustrations/`, `renderless/` and `containers/` hold the shared kinds; every other folder is one feature. A renderless component that serves one feature goes in that feature's folder, and a generic one goes in `renderless/`. A component file directly in `components/`, or in a folder nested two levels down, is reported. The lint accepts any lowercase folder name, so whether a folder is a shared kind or a real feature is for review. See [Components](components.md).
+
+<details><summary>Bad</summary>
+
+```
+src/components/
+  KanbanCard.vue
+  Board/Toolbar.vue
+  board/toolbar/FilterPopover.vue
+```
+</details>
+
+<details><summary>Good</summary>
+
+```
+src/components/
+  board/KanbanCard.vue
+  board/BoardToolbar.vue
+  board/FilterPopover.vue
+```
+</details>
+
+### A component's tier decides its folder
+**Priority:** Recommended · **Enforced by:** review
+
+A component is in one of six tiers, and the tier names its folder. A component is generic when its props hold no domain data shape and its name has no domain word. `TextField` is generic and `TicketCard` is not. The folders stay grouped by domain; the tier is the test for which folder a component goes in. Only the atomic folders (`controls/`, `containers/`, `icons/`, `illustrations/` and `animations/`) render layout and grouping elements. The tiers above them compose `Flex`, `Grid`, `Block`, `List` and the table family, as [Higher tiers compose layout primitives](components.md#higher-tiers-compose-layout-primitives) sets out.
+
+| Tier | Folder | Examples |
+|---|---|---|
+| Atom | `controls/`, `containers/`, `icons/`, `animations/`, `illustrations/` | `Button`, `ControlLabel`, `ControlField`, `ControlHint`, `ControlSelection`, `ControlGroup`, `RadioOption` in `controls/`; `Block`, `Flex`, `Grid`, `PlainTable` with `TableHead`, `TableBody`, `TableFoot`, `TableRow` and `TableCell`, `List` and `ListItem` in `containers/`; `IconCheck` in `icons/`; `FadeTransition` in `animations/`; `EmptyStateIllustration` in `illustrations/` |
+| Generic molecule or organism | `controls/`, `containers/` | `TextField`, `RadioGroup`, `SearchInput` in `controls/`; `Card`, `Tabs`, `Modal`, `DataTable` in `containers/` |
+| Domain molecule or organism | the domain's folder | `board/KanbanColumn` |
+| App frame | `shells/` | `AppBar`, `PageHeader` |
+| Template | `layouts/` | `default.vue` |
+| Page | `pages/` | `board/[code].vue` |
+
+<details><summary>Bad</summary>
+
+```
+src/components/
+  board/TextField.vue
+  controls/KanbanColumn.vue
+```
+</details>
+
+<details><summary>Good</summary>
+
+```
+src/components/
+  controls/TextField.vue
+  board/KanbanColumn.vue
+```
+</details>
+
+### Imports go down the tiers
+**Priority:** Strongly Recommended · **Enforced by:** [local/import-direction](linting.md#localimport-direction), review (for domain folders)
+
+The import rule for each folder:
+
+- `controls/`, `shells/`, `renderless/` and `containers/` import components from `controls/`, `icons/`, `animations/`, `illustrations/`, `renderless/` and `containers/`.
+- `icons/` and `illustrations/` import components from their own folder only.
+- `animations/` imports components from `animations/`.
+- Every folder may import from `composables/` and `props/`. The rule checks component imports only, so that part is for review.
+- Domain folders import from the shared folders and their own folder. The rule does not check them, so imports between two domain folders are for review.
+
+A shared component that needs a domain piece, such as a glyph for a ticket priority, takes it through a slot or an icon prop and the domain component supplies it. The shared folders then work in any project, and a domain change does not change them.
+
+<details><summary>Bad</summary>
+
+```vue
+<!-- components/controls/DropMenu.vue -->
+<script setup>
+import PriorityMark from '@/components/ticket/PriorityMark.vue';
+</script>
+
+<template>
+  <ul class="drop-menu">
+    <li><PriorityMark /></li>
+  </ul>
+</template>
+```
+</details>
+
+<details><summary>Good</summary>
+
+```vue
+<!-- components/controls/DropMenu.vue -->
+<template>
+  <ul class="drop-menu">
+    <li><slot name="item" /></li>
+  </ul>
+</template>
+```
+
+```vue
+<!-- components/ticket/TicketMenu.vue -->
+<script setup>
+import DropMenu from '@/components/controls/DropMenu.vue';
+import PriorityMark from '@/components/ticket/PriorityMark.vue';
+</script>
+
+<template>
+  <DropMenu>
+    <template #item><PriorityMark /></template>
+  </DropMenu>
+</template>
+```
+</details>
+
+### A shell takes domain pieces through slots
+**Priority:** Strongly Recommended · **Enforced by:** [local/import-direction](linting.md#localimport-direction)
+
+`shells/` follows the same import list as `controls/`. An `AppBar` that shows a settings button has a named slot for it, and `layouts/default.vue` fills the slot with `settings/SettingsTrigger.vue`. The layout is not a shared folder, so it imports domain components. See [Pages, Layouts and Routing](routing.md).
+
+<details><summary>Bad</summary>
+
+```vue
+<!-- components/shells/AppBar.vue -->
+<script setup>
+import Flex from '@/components/containers/Flex.vue';
+import SettingsTrigger from '@/components/settings/SettingsTrigger.vue';
+</script>
+
+<template>
+  <Flex tag="header" data-component="AppBar" align="center">
+    <SettingsTrigger />
+  </Flex>
+</template>
+```
+</details>
+
+<details><summary>Good</summary>
+
+```vue
+<!-- components/shells/AppBar.vue -->
+<script setup>
+import Flex from '@/components/containers/Flex.vue';
+</script>
+
+<template>
+  <Flex tag="header" data-component="AppBar" align="center">
+    <slot name="actions" />
+  </Flex>
+</template>
+```
+
+```vue
+<!-- layouts/default.vue -->
+<script setup>
+import AppBar from '@/components/shells/AppBar.vue';
+import SettingsTrigger from '@/components/settings/SettingsTrigger.vue';
+</script>
+
+<template>
+  <AppBar>
+    <template #actions><SettingsTrigger /></template>
+  </AppBar>
+  <slot />
+</template>
+```
+</details>
+
+### `composables/` holds every composable
+**Priority:** Essential · **Enforced by:** `local/folder-structure`, `local/composable-shape`
+
+`composables/` has one composable per file, named `useX.js` (`useX.ts` in a [TypeScript project](https://github.com/codrasil/coding/blob/e20093331ed1a1cced401f99c2d5ab00ce5a7bb8/typescript/README.md)) and exporting `useX`. Logic that is not a component, a directive or an API call is a composable. See [Composables](composables.md).
+
+<details><summary>Bad</summary>
+
+```
+src/components/sidebar/useSidebar.js
+src/composables/sidebar.js
+```
+</details>
+
+<details><summary>Good</summary>
+
+```
+src/composables/useSidebar.js
+src/composables/useMediaQuery.js
+```
+</details>
+
+### `props/` holds shared prop declarations
+**Priority:** Recommended · **Enforced by:** [local/props-shape](linting.md#localprops-shape), [local/folder-structure](linting.md#localfolder-structure), review (the two-consumer test)
+
+`props/` has one `make<Family>Props.js` per component family. `makeControlProps.js` is the factory of the form controls, which declares `label`, `hint`, `errorMessages` and `disabled`, and `makeLayoutProps.js` is the factory of `Flex` and `Grid`, which declares `tag` and `gap`. A component calls the factory inside `defineProps` and passes its own props, which are spread last. Props that one component declares stay in that component. In JavaScript, `own` has the JSDoc `@template` shown below; without it `vue-tsc` drops the own props from the type. A factory is worth a file when it meets these conditions:
+
+- It serves one family of components.
+- Two or more components use it and give the props one meaning.
+- It holds declarations and no reactive state.
+- A composable that reads the props takes `props` as an argument and stays in `composables/`.
+- Prop names and values follow Vuetify (`size="small"`, from `x-small` to `x-large`). See [Components](components.md).
+
+<details><summary>Bad</summary>
+
+```js
+// composables/props/useControlProps.js, state inside a props file
+import { computed } from 'vue';
+
+export const useControlProps = (props) => ({
+  isDisabled: computed(() => props.disabled),
+});
+```
+
+```js
+// props/makeBadgeProps.js
+// Used only by Badge.vue.
+const badgeProps = {
+  color: { type: String, default: '' },
+};
+
+/**
+ * The props a badge declares, followed by the component's own.
+ *
+ * @template {Record<string, unknown>} [T={}]
+ * @param {T} [own] - The component's own props, merged after the shared ones.
+ * @returns {typeof badgeProps & T} The options object for `defineProps`.
+ */
+export const makeBadgeProps = (own) => ({ ...badgeProps, .../** @type {T} */ (own) });
+```
+</details>
+
+<details><summary>Good</summary>
+
+```js
+// props/makeControlProps.js
+const controlProps = {
+  /** Visible text above the control. */
+  label: { type: String, default: '' },
+  /** Help text under the control, shown while the control has no errors. */
+  hint: { type: String, default: '' },
+  /** One message or a list of messages; any message marks the control invalid. */
+  errorMessages: { type: /** @type {import('vue').PropType<string | string[]>} */ ([String, Array]), default: '' },
+  /** Whether the control is disabled. */
+  disabled: { type: Boolean, default: false },
+};
+
+/**
+ * The props every form control declares, followed by the component's own.
+ *
+ * @template {Record<string, unknown>} [T={}]
+ * @param {T} [own] - The component's own props, merged after the shared ones.
+ * @returns {typeof controlProps & T} The options object for `defineProps`.
+ */
+export const makeControlProps = (own) => ({ ...controlProps, .../** @type {T} */ (own) });
+```
+
+```js
+// props/makeLayoutProps.js
+const layoutProps = {
+  /** The element to render, such as `section`, `nav` or `ul`. */
+  tag: { type: String, default: 'div' },
+  /** The space between children, on the size scale. */
+  gap: {
+    type: /** @type {import('vue').PropType<'none' | 'x-small' | 'small' | 'default' | 'large' | 'x-large'>} */ (
+      String
+    ),
+    default: 'none',
+  },
+};
+
+/**
+ * The props every layout primitive declares, followed by the component's own.
+ *
+ * @template {Record<string, unknown>} [T={}]
+ * @param {T} [own] - The component's own props, merged after the shared ones.
+ * @returns {typeof layoutProps & T} The options object for `defineProps`.
+ */
+export const makeLayoutProps = (own) => ({ ...layoutProps, .../** @type {T} */ (own) });
+```
+
+```vue
+<!-- components/controls/TextField.vue -->
+<script setup>
+import { useId } from 'vue';
+import ControlField from '@/components/controls/ControlField.vue';
+import ControlLabel from '@/components/controls/ControlLabel.vue';
+import { makeControlProps } from '@/props/makeControlProps.js';
+
+const props = defineProps(
+  makeControlProps({
+    /** The kind of native input. */
+    type: { type: String, default: 'text' },
+  }),
+);
+const inputId = useId();
+</script>
+
+<template>
+  <div class="text-field">
+    <ControlLabel :for="inputId">{{ props.label }}</ControlLabel>
+    <ControlField :disabled="props.disabled">
+      <input :id="inputId" class="text-field-input" :type="props.type" :disabled="props.disabled" />
+    </ControlField>
+  </div>
+</template>
+```
+</details>
+
+### `directives/` holds DOM behaviors
+**Priority:** Recommended · **Enforced by:** `local/folder-structure` (file paths), review (that a directive has no state)
+
+`directives/` has one custom directive per file, each a DOM behavior with no state of its own, such as focusing an element when it mounts. `main.js` registers them globally. See [Directives and Renderless Components](directives.md).
+
+<details><summary>Bad</summary>
+
+```
+src/components/controls/autofocus.js
+```
+</details>
+
+<details><summary>Good</summary>
+
+```
+src/directives/autofocus.js
+```
+</details>
+
+### `styles/` holds the global CSS
+**Priority:** Strongly Recommended · **Enforced by:** review
+
+`styles/` has a vendored design system and the few rules that cannot be scoped to a component. A component's own styles are in its `<style scoped>` block. See [Styling](styling.md).
+
+<details><summary>Bad</summary>
+
+```
+src/styles/
+  design-system.css
+  kanban-card.css
+  sidebar.css
+```
+</details>
+
+<details><summary>Good</summary>
+
+```
+src/styles/
+  design-system.css
+  app.css
+```
+</details>
+
+### Imports use the `@/` alias
+**Priority:** Strongly Recommended · **Enforced by:** `no-restricted-imports`
+
+An import of another folder starts at `@/`, which points at `src/`. A file can then move without the imports in it changing, and every import of a file reads the same. A relative `../` path is reported anywhere in `src/`.
+
+<details><summary>Bad</summary>
+
+```js
+import { useSidebar } from '../../composables/useSidebar.js';
+
+export const sidebar = useSidebar();
+```
+</details>
+
+<details><summary>Good</summary>
+
+```js
+import { useSidebar } from '@/composables/useSidebar.js';
+
+export const sidebar = useSidebar();
+```
+</details>
+
+## Banned folders
+
+### No `lib/`, `utils/`, `helpers/` or `services/`
+**Priority:** Essential · **Enforced by:** `local/folder-structure` (for `.js` and `.vue` files)
+
+A catch-all folder fills with code nobody gave a place, and any file in the project can import from it. Its contents move to folders with a defined job:
+
+- Pure logic used by one composable becomes a private function in that composable's file, which keeps the logic free of Vue and easy to read.
+- Logic used by several composables or components becomes its own composable.
+- A wrapper around `fetch` or a REST resource becomes a module in `api/`.
+- A DOM behavior becomes a directive in `directives/`.
+
+<details><summary>Bad</summary>
+
+```
+src/
+  lib/dates.js
+  utils/text.js
+  helpers/columns.js
+  services/tickets.js
+```
+</details>
+
+<details><summary>Good</summary>
+
+```
+src/
+  composables/useFormat.js
+  composables/useBoard.js
+  api/tickets.js
+```
+</details>
+
+## Moving an existing project to this tree
+
+Fix the lint reports in this order, so each step starts from a tree the next one can rely on:
+
+1. Folders: move every file to the folder this page gives it, and switch imports to the `@/` alias.
+2. Littering: move the behavior out of each `<script setup>` into composables, directives and renderless components, as [Principles](principles.md) describes.
+3. Styles: move each component's rules from the global CSS into its `<style scoped>` block, and replace hard-coded colors with design tokens.

@@ -18,7 +18,11 @@ make hooks
 
 ## Story points
 
-Estimate tickets on the Fibonacci scale: 1, 2, 3, 5, 8 or 13. At 8, look for natural breaking points and split the ticket, or accept the 8 when it does not divide cleanly. At 13, break the ticket down before starting it. The details are in `docs/wiki/coding/story-points.md`.
+Estimate tickets on the Fibonacci scale: 1, 2, 3, 5, 8 or 13. At 8, look for natural breaking points and split the ticket, or accept the 8 when it does not divide cleanly. At 13, break the ticket down before starting it. The details are in `docs/wiki/process/story-points.md`.
+
+## Coding standards
+
+Before writing or reviewing code, read `docs/wiki/coding/README.md` and the guide for the stack you are touching: `docs/wiki/coding/vue/` for `web/`, on top of `docs/wiki/coding/javascript/`. The folder is an installed copy of the `codrasil/coding` guides, replaced on every install, so never edit it here: changes go to the `codrasil/coding` repository and come back through `install.sh`.
 
 ## Feature tickets
 

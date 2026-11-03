@@ -1,0 +1,24 @@
+---
+title: Fix the small JavaScript rule reports
+type: task
+priority: Critical
+assignee: lioneil
+reporter: lioneil
+labels: [web]
+points: 3
+parent: DEV-0094
+created: 2026-11-03T21:49:29+08:00
+updated: 2026-11-03T21:49:39+08:00
+links: {blocks: [DEV-0113]}
+sprint: SPRINT-0002
+---
+
+Part of DEV-0094, the migration of `web/` to the Coding Style Guide in `docs/wiki/coding/`. The audit behind the numbers is the epic's analysis document.
+
+### Scope
+
+- Nested ternaries (6), `curly` (3), `prefer-template` (2), camelCase copies at the API boundary (3), `.then` chains (5) and boolean ref names (23).
+- `Object.assign` for the error fields in `api/client.js`.
+- Remove the files this ticket fixes from the lint baseline, so the rules guard them from then on.
+
+**Done when:** The reports this ticket names are at zero, their files are out of the lint baseline, `npm run lint` and the web tests pass, and the board looks and behaves as before.

@@ -1,0 +1,23 @@
+---
+title: Migrate the planning, sidebar, settings and shortcuts components to the class and layout rules
+type: task
+priority: Critical
+assignee: lioneil
+reporter: lioneil
+labels: [web]
+points: 8
+parent: DEV-0094
+created: 2026-11-03T21:49:29+08:00
+updated: 2026-11-03T21:49:30+08:00
+links: {blocks: [DEV-0113]}
+---
+
+Part of DEV-0094, the migration of `web/` to the Coding Style Guide in `docs/wiki/coding/`. The audit behind the numbers is the epic's analysis document.
+
+### Scope
+
+- `components/planning/` (207 reports), `sidebar/` (58), `settings/` (60) and `shortcuts/` (24).
+- Document props and emits with JSDoc.
+- Remove the files this ticket fixes from the lint baseline, so the rules guard them from then on.
+
+**Done when:** The reports this ticket names are at zero, their files are out of the lint baseline, `npm run lint` and the web tests pass, and the board looks and behaves as before.
