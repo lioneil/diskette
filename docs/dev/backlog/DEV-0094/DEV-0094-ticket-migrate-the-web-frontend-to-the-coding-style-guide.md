@@ -6,7 +6,7 @@ assignee: lioneil
 reporter: lioneil
 labels: [web]
 created: 2026-11-03T21:24:38+08:00
-updated: 2026-11-03T22:04:20+08:00
+updated: 2026-11-03T22:29:20+08:00
 ---
 
 ### Goal
@@ -32,9 +32,9 @@ Bring `web/` in line with the Coding Style Guide installed in `docs/wiki/coding/
 
 ### Breakdown
 
-The epic is 103 points across 19 child tickets, worked across sprints. The first child turns every guide rule on at error for every file, with a per-rule baseline of the files that have reports today, so new code follows the guide from the first merge. Each later child fixes its files and removes them from the baseline, and the last one deletes the baseline.
+The epic is 103 points across 19 child tickets, worked across sprints. The first child turns every guide rule on at error for every file, with the reports `web/` has today recorded in ESLint's suppressions file, `web/eslint-suppressions.json`, so new code follows the guide from the first merge. Each later child fixes its files and prunes their entries from the suppressions file, and the last one deletes the file.
 
-1. DEV-0095: Install the guide's lint tooling and local rules, every rule at error with a baseline of today's offending files (5)
+1. DEV-0095: Install the guide's lint tooling and local rules, every rule at error with today's reports in the suppressions file (5)
 2. DEV-0096: Fix the small JavaScript rule reports (3)
 3. DEV-0097: Convert function declarations to const arrow functions (5)
 4. DEV-0098: Document every composable and API function with complete JSDoc (8)
@@ -52,14 +52,14 @@ The epic is 103 points across 19 child tickets, worked across sprints. The first
 16. DEV-0110: Migrate the board components and animations (5)
 17. DEV-0111: Align icons and illustrations with the guide (3)
 18. DEV-0112: Name pages and composables as the guide asks (2)
-19. DEV-0113: Close out the migration: the baseline deleted, every guide rule global at error (3)
+19. DEV-0113: Close out the migration: the suppressions file deleted, every guide rule global at error (3)
 
 ### Decisions
 
 Settled on 2026-11-03, before DEV-0095:
 
 - The `dk-` prefix is retired. Classes take the component's name, as `local/class-name-prefix` ships in the guide, so the rule needs no app-prefix option.
-- The 142 vendored Imago classes are reported in new code. Existing files stay on the baseline until the migration moves the rules into the controls that use them, and no `allow` list carries them.
+- The 142 vendored Imago classes are reported in new code. Existing files stay in the suppressions file until the migration moves the rules into the controls that use them, and no `allow` list carries them.
 - JSDoc for props follows the guide: a one-sentence comment on each `defineProps` key and call signatures on `defineEmits`. The 17 components with `@typedef Props` and `@typedef Emits` are converted in DEV-0098.
 
 ### Open questions

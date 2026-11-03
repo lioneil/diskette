@@ -8,7 +8,7 @@ labels: [web]
 points: 5
 parent: DEV-0094
 created: 2026-11-03T21:49:29+08:00
-updated: 2026-11-03T21:49:39+08:00
+updated: 2026-11-03T22:29:20+08:00
 links: {blocks: [DEV-0098, DEV-0100]}
 sprint: SPRINT-0002
 ---
@@ -20,6 +20,6 @@ Part of DEV-0094, the migration of `web/` to the Coding Style Guide in `docs/wik
 - 481 `func-style` reports in 114 files: `export function useX()` and `async function` declarations become `const` arrow functions.
 - Move helpers above their first use, since a `const` is not hoisted.
 - Clear `func-style` and `prefer-arrow-callback`.
-- Remove the files this ticket fixes from the lint baseline, so the rules guard them from then on.
+- Prune the entries of the files this ticket fixes from `web/eslint-suppressions.json` with `npx eslint --prune-suppressions`, so the rules guard them from then on.
 
-**Done when:** The reports this ticket names are at zero, their files are out of the lint baseline, `npm run lint` and the web tests pass, and the board looks and behaves as before.
+**Done when:** The reports this ticket names are at zero, their entries are out of `web/eslint-suppressions.json`, `npm run lint` and the web tests pass, and the board looks and behaves as before.
