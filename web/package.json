@@ -14,7 +14,7 @@
     "lint:spelling": "cspell --no-progress",
     "lint:types": "vue-tsc --noEmit -p jsconfig.json",
     "lint:rules": "node --test \"eslint/rules/*.test.js\"",
-    "format": "prettier --write . && eslint --fix ."
+    "format": "prettier --write ."
   },
   "dependencies": {
     "@tiptap/core": "3.32.0",
