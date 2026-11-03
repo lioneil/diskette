@@ -2,7 +2,7 @@ import { nextTick, toValue, watch } from 'vue';
 
 // When the document drawer starts covering the ticket, the ticket's view goes inert. If focus was inside it, the
 // browser drops focus to the page body, so move it to the document's heading instead.
-export function useCoverFocus(covering, root) {
+export const useCoverFocus = (covering, root) => {
   watch(
     () => toValue(covering),
     async (now) => {
@@ -16,4 +16,4 @@ export function useCoverFocus(covering, root) {
     },
     { flush: 'sync' },
   );
-}
+};

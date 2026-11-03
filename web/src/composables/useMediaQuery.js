@@ -1,7 +1,7 @@
 import { getCurrentScope, onScopeDispose, ref } from 'vue';
 
 // Whether a media query matches, kept up to date while the calling scope lives.
-export function useMediaQuery(query) {
+export const useMediaQuery = (query) => {
   const list = window.matchMedia(query);
   const matches = ref(list.matches);
   const onChange = (e) => {
@@ -10,4 +10,4 @@ export function useMediaQuery(query) {
   list.addEventListener('change', onChange);
   if (getCurrentScope()) onScopeDispose(() => list.removeEventListener('change', onChange));
   return matches;
-}
+};

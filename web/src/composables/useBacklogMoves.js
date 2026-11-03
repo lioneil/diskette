@@ -37,7 +37,7 @@ const queued = new Map();
  *   last place of its group; and run a write that removes a ticket, then focus the row that was below it, else the
  *   row above, else the group's chevron, or the row itself when the write did not remove it.
  */
-export function useBacklogMoves() {
+export const useBacklogMoves = () => {
   const { tickets, columns } = useBoard();
   const { canWrite } = useMeta();
   const { saveEdit, preview } = useTicketWrites();
@@ -53,19 +53,19 @@ export function useBacklogMoves() {
   const isResolved = (column) => columns.value.find((c) => c.name === column)?.resolved === true;
   const nameOf = (group) => (group.code === backlog.code ? 'the backlog' : group.code);
 
-  function say(text, kind = 'success') {
+  const say = (text, kind = 'success') => {
     announce(text);
     if (kind === 'warning') toast(text, 'warning');
-  }
+  };
 
   // Focuses the element the selector names once the page has drawn it where it now is.
-  async function focusAt(selector) {
+  const focusAt = async (selector) => {
     await nextTick();
     document.querySelector(selector)?.focus({ preventScroll: true });
-  }
+  };
 
   // Writes the move and, when asked, shows where the row went once the page has drawn the previewed order.
-  async function writeWithMotion(animate, code, write) {
+  const writeWithMotion = async (animate, code, write) => {
     const play = animate ? capture() : null;
     const written = write();
     if (play) {
@@ -73,7 +73,7 @@ export function useBacklogMoves() {
       play(code);
     }
     return written;
-  }
+  };
 
   const rowSelector = (code) => `[data-row="${CSS.escape(code)}"]`;
   const focusRow = (code) => focusAt(rowSelector(code));
@@ -82,15 +82,15 @@ export function useBacklogMoves() {
 
   // Where focus goes when a ticket leaves the page: the row below it in its group, else the row above, else the
   // group's chevron.
-  function selectorAfterLeaving(code, group) {
+  const selectorAfterLeaving = (code, group) => {
     const rows = shownRowsFor(group);
     const at = rows.findIndex((t) => t.code === code);
     const next = rows[at + 1] ?? rows[at - 1];
     return next ? rowSelector(next.code) : chevronSelector(group);
-  }
+  };
 
   // The words of the toast for a move between groups, from and to being the groups it leaves and enters.
-  function toastFor(card, from, to) {
+  const toastFor = (card, from, to) => {
     const sprint = active.value;
     if (sprint && to.code === sprint.code) {
       const now = rowsFor(sprint).reduce((sum, t) => sum + points(t), 0) + points(card);
@@ -101,10 +101,10 @@ export function useBacklogMoves() {
       return `Removed ${card.code} from the active sprint ${sprint.code}, now ${count(now, 'point')}`;
     }
     return `Moved ${card.code} to ${nameOf(to)}`;
-  }
+  };
 
   // Shows the ticket as the server has it after another writer changed it, and says the move did not happen.
-  async function settleConflict(code) {
+  const settleConflict = async (code) => {
     try {
       const fresh = await getTicket(code);
       const card = cardOf(code);
@@ -113,20 +113,20 @@ export function useBacklogMoves() {
       // The live update brings the ticket's new state.
     }
     say(`${code} changed elsewhere. Its row is up to date; move it again.`, 'warning');
-  }
+  };
 
   // Puts a done ticket that was sent to the backlog back in the sprint it came from, with the hash the move gave it, so
   // a change made elsewhere since then is a conflict and not overwritten.
-  async function moveBack(code, from, hash) {
+  const moveBack = async (code, from, hash) => {
     if (!canWrite.value || !cardOf(code)) return;
     const result = await saveEdit(code, { sprint: from.code }, hash, `Moved ${code} back to ${from.code}`);
     if (result.conflict) return settleConflict(code);
     if (result.error) return say(result.error.message);
     announce(`${code} moved back to ${from.code}`);
     await focusRow(code);
-  }
+  };
 
-  async function send(code, group, position, animate) {
+  const send = async (code, group, position, animate) => {
     const card = cardOf(code);
     if (!canWrite.value || !card) return;
     if (group.state === 'closed') return say(`${group.name} is closed and cannot take tickets`, 'warning');
@@ -151,23 +151,23 @@ export function useBacklogMoves() {
     movedHash = result.saved.hash;
     announce(told);
     await (doneToBacklog ? focusAt(leaving) : focusRow(code));
-  }
+  };
 
   // Runs a write that removes the ticket and focuses where the ticket was once it has left, or the row itself when the
   // write did not remove it. The write asks first, so the neighbor chosen before it may have left by the time it is
   // answered; the group's chevron takes focus then.
-  async function removeRow(code, write) {
+  const removeRow = async (code, write) => {
     const group = groupOf(code);
     const leaving = selectorAfterLeaving(code, group);
     if (!(await write())) return focusRow(code);
     await nextTick();
     const target = document.querySelector(leaving) ?? document.querySelector(chevronSelector(group));
     target?.focus({ preventScroll: true });
-  }
+  };
 
   // Runs work for code once the move before it on code has been answered, so it reads the card's hash and place as that
   // move left them.
-  function inOrder(code, work) {
+  const inOrder = (code, work) => {
     const before = queued.get(code);
     const afterPrevious = async () => {
       await before.catch(() => {});
@@ -178,21 +178,21 @@ export function useBacklogMoves() {
     return mine.finally(() => {
       if (queued.get(code) === mine) queued.delete(code);
     });
-  }
+  };
 
   const moveToGroup = (code, group, position = null, { animate = false } = {}) =>
     inOrder(code, () => send(code, group, position, animate));
 
   // Where the ticket stands once it is at index `to` of the whole group, told among the rows a filter shows.
-  function placeText(code, group, rows, to) {
+  const placeText = (code, group, rows, to) => {
     const shown = new Set(shownRowsFor(group).map((t) => t.code));
     if (!isFiltering.value || !shown.has(code)) return `position ${to + 1} of ${rows.length} in ${nameOf(group)}`;
     const before = rows.filter((t) => t.code !== code).slice(0, to);
     const place = before.filter((t) => shown.has(t.code)).length + 1;
     return `position ${place} of ${shown.size} shown in ${nameOf(group)}`;
-  }
+  };
 
-  async function place(code, position, said, animate) {
+  const place = async (code, position, said, animate) => {
     const card = cardOf(code);
     if (!canWrite.value || !card) return;
     const group = groupOf(code);
@@ -208,12 +208,12 @@ export function useBacklogMoves() {
     else if (result.error) say(result.error.message);
     else announce(`${code} moved to ${placeText(code, group, rows, to)}`);
     await focusRow(code);
-  }
+  };
 
   const reorder = (code, position, said, { animate = false } = {}) =>
     inOrder(code, () => place(code, position, said, animate));
 
-  async function toEdge(code, edge) {
+  const toEdge = async (code, edge) => {
     const rows = rowsFor(groupOf(code));
     const target = edge === 'top' ? rows[0] : rows.at(-1);
     if (rows.length < 2 || target?.code === code) return;
@@ -223,11 +223,11 @@ export function useBacklogMoves() {
       `Moved ${code} to the ${edge === 'top' ? 'top' : 'bottom'} of ${nameOf(groupOf(code))}`,
       { animate: true },
     );
-  }
+  };
 
   // Moves the focused ticket one place in its group, whatever the column of the row it passes. At the first or last row
   // of its group it goes into the previous or next group that is shown.
-  async function onMoveKey(e) {
+  const onMoveKey = async (e) => {
     const row = e.target.closest?.('[data-row]');
     if (!row || !canWrite.value || !e.altKey || e.ctrlKey || e.metaKey || e.shiftKey || !(e.key in ARROWS)) return;
     const code = row.dataset.row;
@@ -244,7 +244,7 @@ export function useBacklogMoves() {
     const target = shown[shown.findIndex((g) => g.code === from.code) + (up ? -1 : 1)];
     if (!target) return announce(`${code} is the ${up ? 'first' : 'last'} ticket`);
     await moveToGroup(code, target, up ? rowsFor(target).length : 0, { animate: true });
-  }
+  };
 
   return { onMoveKey, moveToGroup, reorder, toEdge, removeRow };
-}
+};

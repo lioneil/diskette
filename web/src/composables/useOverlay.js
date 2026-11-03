@@ -6,19 +6,19 @@ const active = ref(null);
 const isAnyOpen = computed(() => active.value !== null);
 let opener = null;
 
-function open(name) {
+const open = (name) => {
   if (!active.value) opener = document.activeElement;
   active.value = name;
-}
+};
 
-function close({ restore = true } = {}) {
+const close = ({ restore = true } = {}) => {
   active.value = null;
   if (!restore) return;
   nextTick(() => {
     if (opener?.isConnected && opener !== document.body) opener.focus();
   });
-}
+};
 
-export function useOverlay() {
+export const useOverlay = () => {
   return { active, isAnyOpen, open, close };
-}
+};

@@ -10,18 +10,18 @@ let scope = null;
 let isPhone = null;
 
 // The desktop choice is kept in this browser; a phone starts with the sheet closed and never saves.
-function saved() {
+const saved = () => {
   try {
     return localStorage.getItem(PREFERENCES.sidebar) !== 'hidden';
   } catch {
     return true;
   }
-}
+};
 
 const shown = ref(window.matchMedia(PHONE).matches ? false : saved());
 
 // The watchers are shared by every caller, so they run once, in a scope no component owns.
-function wire(code) {
+const wire = (code) => {
   scope = effectScope(true);
   scope.run(() => {
     isPhone = useMediaQuery(PHONE);
@@ -58,28 +58,28 @@ function wire(code) {
       if (c && isPhone.value) shown.value = false;
     });
   });
-}
+};
 
-export function useSidebar() {
+export const useSidebar = () => {
   const { code, isOpen } = useTicketRoute();
   if (!scope) wire(code);
 
-  function toggle() {
+  const toggle = () => {
     // On a phone with a ticket open the board and sidebar are both inert, so a sheet would be unreachable.
     if (isPhone.value && isOpen.value) return;
     shown.value = !shown.value;
-  }
+  };
 
-  function closeSheet() {
+  const closeSheet = () => {
     if (isPhone.value) shown.value = false;
-  }
+  };
 
   // Escape closes the phone's sheet; the ticket panel and the dialogs handle their own.
-  function closeOnEscape() {
+  const closeOnEscape = () => {
     if (!isPhone.value || !shown.value) return false;
     shown.value = false;
     return true;
-  }
+  };
 
   return { shown, isPhone, toggle, closeSheet, closeOnEscape };
-}
+};

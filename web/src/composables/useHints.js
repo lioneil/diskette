@@ -55,6 +55,6 @@ const markedHints = [
   },
 ];
 
-export function useHints() {
+export const useHints = () => {
   return { HINT, LINE, hintStart, lineStart, hintText, markedHints };
-}
+};

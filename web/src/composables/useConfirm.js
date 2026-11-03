@@ -16,7 +16,7 @@ const { active, open, close } = useOverlay();
 const isOpen = computed(() => active.value === 'confirm' && request.value !== null);
 const ready = computed(() => !request.value?.typed || typedText.value === request.value.typed);
 
-function ask({
+const ask = ({
   title,
   message,
   action,
@@ -26,7 +26,7 @@ function ask({
   art = null,
   icon = null,
   subject = null,
-}) {
+}) => {
   settle?.(false);
   request.value = {
     title,
@@ -44,19 +44,19 @@ function ask({
   return new Promise((resolve) => {
     settle = resolve;
   });
-}
+};
 
-function finish(ok) {
+const finish = (ok) => {
   const done = settle;
   settle = null;
   request.value = null;
   close();
   done?.(ok);
-}
+};
 
 const confirm = () => ready.value && finish(true);
 const cancel = () => finish(false);
 
-export function useConfirm() {
+export const useConfirm = () => {
   return { request, typedText, isOpen, ready, ask, confirm, cancel };
-}
+};

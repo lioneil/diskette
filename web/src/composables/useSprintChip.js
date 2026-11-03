@@ -18,9 +18,9 @@ const ARROW = 18;
  * @param {number} max - The upper bound, which wins over min when they cross.
  * @returns {number} The bounded number.
  */
-function clamp(min, value, max) {
+const clamp = (min, value, max) => {
   return Math.max(min, Math.min(value, max));
-}
+};
 
 /**
  * The app bar's chip for the active sprint and the details it opens: a popover placed on the chip, or a bottom sheet
@@ -41,7 +41,7 @@ function clamp(min, value, max) {
  *   keydown: (e: KeyboardEvent) => void,
  * }} The chip's state and handlers.
  */
-export function useSprintChip(chip, panel) {
+export const useSprintChip = (chip, panel) => {
   const { active, loadSprints } = useSprints();
   const { sprintDays, todayISO } = useSprintDays();
   const { filtering } = useSprintFilter(active);
@@ -71,17 +71,17 @@ export function useSprintChip(chip, panel) {
    * The chip's element, from the element itself or from the component that renders it.
    * @returns {HTMLElement | null} The chip.
    */
-  function chipElement() {
+  const chipElement = () => {
     const value = toValue(chip);
     return value?.$el ?? value ?? null;
-  }
+  };
 
   /**
    * Puts the popover under the chip and centered on it, slid to stay inside the window with its arrow on the chip, or
    * above the chip when the room below is too short and the room above is larger.
    * @returns {void}
    */
-  function place() {
+  const place = () => {
     const box = panel.value;
     const anchor = chipElement();
     if (!box || !anchor) return;
@@ -99,19 +99,19 @@ export function useSprintChip(chip, panel) {
       arrow: clamp(ARROW, center - left, width - ARROW),
       above: up,
     };
-  }
+  };
 
   /**
    * Closes the details.
    * @param {boolean} [restore=false] - Whether focus goes back to the chip.
    * @returns {void}
    */
-  function close(restore = false) {
+  const close = (restore = false) => {
     if (!isOpen.value) return;
     isOpen.value = false;
     unlisten();
     if (restore) chipElement()?.focus();
-  }
+  };
 
   /**
    * Closes the popover on a mousedown outside it and the chip. On a phone the scrim takes that mousedown and closes
@@ -119,10 +119,10 @@ export function useSprintChip(chip, panel) {
    * @param {MouseEvent} e - The mousedown.
    * @returns {void}
    */
-  function outside(e) {
+  const outside = (e) => {
     if (isPhone.value || panel.value?.contains(e.target) || chipElement()?.contains(e.target)) return;
     close();
-  }
+  };
 
   /**
    * Closes the details on Escape wherever the focus is. The window's capture phase runs before every other Escape
@@ -130,37 +130,37 @@ export function useSprintChip(chip, panel) {
    * @param {KeyboardEvent} e - The key press.
    * @returns {void}
    */
-  function escape(e) {
+  const escape = (e) => {
     if (e.key !== 'Escape') return;
     e.preventDefault();
     e.stopPropagation();
     close(true);
-  }
+  };
 
   /**
    * The popover is placed once on the chip, so a resize would strand it. The phone sheet is anchored to the window and
    * stays open.
    * @returns {void}
    */
-  function dismiss() {
+  const dismiss = () => {
     if (!isPhone.value) close(true);
-  }
+  };
 
   /**
    * Removes the listeners that close the details.
    * @returns {void}
    */
-  function unlisten() {
+  const unlisten = () => {
     document.removeEventListener('mousedown', outside);
     window.removeEventListener('keydown', escape, true);
     window.removeEventListener('resize', dismiss);
-  }
+  };
 
   /**
    * Opens the details, places the popover and focuses the details' button.
    * @returns {Promise<void>} Resolves once the details are drawn and focused.
    */
-  async function show() {
+  const show = async () => {
     today.value = todayISO();
     isOpen.value = true;
     document.addEventListener('mousedown', outside);
@@ -169,27 +169,27 @@ export function useSprintChip(chip, panel) {
     await nextTick();
     if (!isPhone.value) place();
     panel.value?.querySelector('button')?.focus();
-  }
+  };
 
   /**
    * Opens the details, or closes them with focus on the chip.
    * @returns {void}
    */
-  function toggle() {
+  const toggle = () => {
     if (isOpen.value) close(true);
     else show();
-  }
+  };
 
   /**
    * Closes the popover when focus moves to something outside it and the chip.
    * @param {FocusEvent} e - The focusout from the popover.
    * @returns {void}
    */
-  function leave(e) {
+  const leave = (e) => {
     const to = e.relatedTarget;
     if (isPhone.value || !to || panel.value?.contains(to) || chipElement()?.contains(to)) return;
     close();
-  }
+  };
 
   /**
    * Closes the popover on Tab with focus on the chip, and the browser's own Tab then moves on from the chip, since
@@ -197,9 +197,9 @@ export function useSprintChip(chip, panel) {
    * @param {KeyboardEvent} e - The key press in the popover.
    * @returns {void}
    */
-  function keydown(e) {
+  const keydown = (e) => {
     if (e.key === 'Tab' && !isPhone.value) close(true);
-  }
+  };
 
   useFocusTrap(panel, () => isOpen.value && isPhone.value);
   watch(active, async (sprint) => {
@@ -217,4 +217,4 @@ export function useSprintChip(chip, panel) {
   loadSprints();
 
   return { active, days, label, filtering, isOpen, isPhone, pos, toggle, close, leave, keydown };
-}
+};

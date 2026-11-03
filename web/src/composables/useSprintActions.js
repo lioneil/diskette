@@ -29,7 +29,7 @@ const pending = ref([]);
  *   complete: () => Promise<void>,
  * }} Why the sprint cannot start (empty when it can), whether a start or completion is under way, and the two actions.
  */
-export function useSprintActions(sprint) {
+export const useSprintActions = (sprint) => {
   const { active, completion, backlog, rowsFor, tally } = usePlanningGroups();
   const writes = useSprintWrites();
   const { ask } = useConfirm();
@@ -49,14 +49,14 @@ export function useSprintActions(sprint) {
    * @param {() => Promise<object | null>} write - The request to send.
    * @returns {Promise<object | null>} What the write returned.
    */
-  async function whilePending(code, write) {
+  const whilePending = async (code, write) => {
     pending.value = [...pending.value, code];
     try {
       return await write();
     } finally {
       pending.value = pending.value.filter((c) => c !== code);
     }
-  }
+  };
 
   /**
    * The dates, length and scope a start will record, as the panel's facts. An unset start is today and an unset end is
@@ -65,7 +65,7 @@ export function useSprintActions(sprint) {
    * @param {string} scope - The tally of its tickets.
    * @returns {{ label: string, value: string, note?: string }[]} The facts.
    */
-  function startFacts(planned, scope) {
+  const startFacts = (planned, scope) => {
     const today = todayISO();
     const first = planned.start || today;
     const last = planned.end || addDays(first, 13);
@@ -79,9 +79,9 @@ export function useSprintActions(sprint) {
       { label: 'Length', value: count(length, 'day') },
       { label: 'Scope', value: scope },
     ];
-  }
+  };
 
-  async function start() {
+  const start = async () => {
     if (startReason.value || busy.value) return;
     const planned = toValue(sprint);
     const { code } = planned;
@@ -106,9 +106,9 @@ export function useSprintActions(sprint) {
     if (!ok || busy.value || startReason.value) return;
     const saved = await whilePending(code, () => writes.start(code));
     if (saved) focusGroup(saved.code);
-  }
+  };
 
-  async function complete() {
+  const complete = async () => {
     if (busy.value) return;
     const { code } = toValue(sprint);
     const { open, points, target } = completion(code);
@@ -126,7 +126,7 @@ export function useSprintActions(sprint) {
     if (!ok || busy.value) return;
     const saved = await whilePending(code, () => writes.complete(code));
     if (saved) focusGroup(saved.moved?.[0]?.to || backlog.code);
-  }
+  };
 
   return { startReason, busy, start, complete };
-}
+};

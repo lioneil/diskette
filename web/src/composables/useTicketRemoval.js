@@ -10,19 +10,19 @@ import { useConfirm } from '@/composables/useConfirm.js';
  *   confirmDelete: (code: string) => Promise<boolean>,
  * }} The archive and delete confirmations; each resolves true only when the write went through.
  */
-export function useTicketRemoval(writes) {
+export const useTicketRemoval = (writes) => {
   const { ask } = useConfirm();
 
-  async function confirmArchive(code) {
+  const confirmArchive = async (code) => {
     const ok = await ask({
       title: `Archive ${code}?`,
       message: 'It moves to the archived column, hidden from the board.',
       action: 'Archive',
     });
     return ok && (await writes.archive(code));
-  }
+  };
 
-  async function confirmDelete(code) {
+  const confirmDelete = async (code) => {
     const ok = await ask({
       title: `Delete ${code} permanently?`,
       message: "This removes the ticket's folder with its documents and comments.",
@@ -30,7 +30,7 @@ export function useTicketRemoval(writes) {
       typed: code,
     });
     return ok && (await writes.remove(code));
-  }
+  };
 
   return { confirmArchive, confirmDelete };
-}
+};

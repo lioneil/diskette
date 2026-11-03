@@ -6,7 +6,7 @@ import { useCurrentView } from '@/composables/useCurrentView.js';
 import { useSidebar } from '@/composables/useSidebar.js';
 
 // The sidebar's column list: the lanes shown, their ticket counts, and jumping to one.
-export function useColumnNavigation() {
+export const useColumnNavigation = () => {
   const { closeSheet } = useSidebar();
   const router = useRouter();
   const { view } = useCurrentView();
@@ -19,13 +19,13 @@ export function useColumnNavigation() {
 
   // Collapses every other lane so the column stands alone, or opens them all again when it already
   // does, and brings the column to the left edge of the board. From the Planning page it goes to the board first.
-  async function goTo(name) {
+  const goTo = async (name) => {
     if (view.value === 'planning') await router.push('/board');
     isolateColumn(name);
     await nextTick();
     document.getElementById(`col-${name}`)?.scrollIntoView({ inline: 'start', block: 'nearest', behavior: 'smooth' });
     closeSheet();
-  }
+  };
 
   return { columns, total, countOf, isolated, goTo };
-}
+};

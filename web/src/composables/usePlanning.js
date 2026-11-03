@@ -14,16 +14,16 @@ import { useSprints } from '@/composables/useSprints.js';
  *   reload: () => Promise<void>,
  * }} The page's state and a call that loads it again.
  */
-export function usePlanning() {
+export const usePlanning = () => {
   const { load, error: ticketError, tickets } = useBoard();
   const { loadSprints, isLoaded, error: sprintError } = useSprints();
   const { hasSprints } = usePlanningGroups();
   const settled = ref(isLoaded.value);
 
-  async function reload() {
+  const reload = async () => {
     await Promise.all([load(), loadSprints()]);
     settled.value = true;
-  }
+  };
 
   const state = computed(() => {
     if ((!isLoaded.value && sprintError.value) || (ticketError.value && tickets.value.length === 0)) return 'error';
@@ -33,4 +33,4 @@ export function usePlanning() {
 
   onMounted(reload);
   return { state, reload };
-}
+};

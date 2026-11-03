@@ -32,7 +32,7 @@ watch(
 
 // The New ticket modal: opening it for a lane, the menus of its fields and creating the ticket, which then opens in
 // the drawer. A component calls this in its setup, where the router is available.
-export function useNewTicket() {
+export const useNewTicket = () => {
   const router = useRouter();
   const overlay = useOverlay();
   const { meta } = useMeta();
@@ -55,24 +55,24 @@ export function useNewTicket() {
   // The label of the chosen item of a menu, for its trigger.
   const chosen = (field) => menus.value[field].find((it) => it.checked)?.label ?? '';
 
-  function pick(field, key) {
+  const pick = (field, key) => {
     if (field === 'lane') column.value = key;
     else form.value[field] = key;
-  }
+  };
 
   // A lane that is not shown falls back to the first one that is.
-  function open(name) {
+  const open = (name) => {
     const shown = columns.value.filter((c) => !c.hidden);
     column.value = shown.some((c) => c.name === name) ? name : (shown[0]?.name ?? name);
     form.value = blank();
     error.value = '';
     loadSprints();
     overlay.open('new-ticket');
-  }
+  };
 
   const close = () => overlay.close();
 
-  async function submit() {
+  const submit = async () => {
     if (isBusy.value) return;
     const f = form.value;
     const text = f.title.trim();
@@ -100,7 +100,7 @@ export function useNewTicket() {
     } finally {
       isBusy.value = false;
     }
-  }
+  };
 
   return { isOpen, title, column, form, error, pointsError, isBusy, menus, chosen, pick, open, close, submit };
-}
+};

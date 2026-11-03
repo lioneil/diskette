@@ -20,7 +20,7 @@ const ICONS = { spec: IconNotebookPen, plan: IconListOrdered };
  *   copyPath: () => Promise<boolean>,
  * }} The document's names, icon, address and copy.
  */
-export function useDocumentLabel(doc) {
+export const useDocumentLabel = (doc) => {
   const { copyPath: copyFilePath } = useCopy();
   const kind = computed(() => {
     const k = toValue(doc).kind;
@@ -31,4 +31,4 @@ export function useDocumentLabel(doc) {
   const fileUrl = computed(() => `/files/${toValue(doc).path.split('/').map(encodeURIComponent).join('/')}`);
   const copyPath = () => copyFilePath(toValue(doc).path);
   return { kind, fileName, icon, fileUrl, copyPath };
-}
+};

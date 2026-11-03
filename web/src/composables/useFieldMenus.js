@@ -9,7 +9,7 @@ const mark = (items, current) => items.map((it) => ({ ...it, checked: it.key ===
 
 // The menus a ticket's type, priority, lane, assignee and sprint are picked from, the same in the New ticket modal and in
 // the drawer. Each takes the value chosen now; the empty choice, Unassigned or No sprint, comes last.
-export function useFieldMenus() {
+export const useFieldMenus = () => {
   const { cap } = useFormat();
   const { columnTitle, columnDot } = useBoard();
 
@@ -57,4 +57,4 @@ export function useFieldMenus() {
     );
 
   return { mark, typeItems, priorityItems, laneItems, assigneeItems, sprintItems };
-}
+};

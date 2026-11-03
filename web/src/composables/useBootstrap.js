@@ -6,7 +6,7 @@ import { useShortcuts } from '@/composables/useShortcuts.js';
 import { useTicketRoute } from '@/composables/useTicketRoute.js';
 
 // What the app does once at start: load the project, follow its changes, bind the keys, title the page.
-export function useBootstrap() {
+export const useBootstrap = () => {
   const { code } = useTicketRoute();
   const { loadMeta } = useMeta();
   const { start } = useLiveUpdates();
@@ -16,4 +16,4 @@ export function useBootstrap() {
     loadMeta().catch(() => {});
     start(() => code.value);
   });
-}
+};

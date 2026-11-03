@@ -20,7 +20,7 @@ import { useStepSelect } from '@/composables/useStepSelect.js';
 const OPEN_DELAY = 100;
 const CLOSE_DELAY = 200;
 
-export function useDropMenu(props, onPick, panel, onStep, subPanel = ref(null)) {
+export const useDropMenu = (props, onPick, panel, onStep, subPanel = ref(null)) => {
   const { stepTarget } = useStepSelect();
   const { announce } = useAnnounce();
   const isOpen = ref(false);
@@ -48,22 +48,22 @@ export function useDropMenu(props, onPick, panel, onStep, subPanel = ref(null)) 
   // The pending hover timer, which opens or closes a submenu.
   let hoverTimer = null;
 
-  function clearHover() {
+  const clearHover = () => {
     clearTimeout(hoverTimer);
     hoverTimer = null;
-  }
+  };
 
-  function rows() {
+  const rows = () => {
     return [...(panel.value?.querySelectorAll('.mi') ?? [])];
-  }
+  };
 
-  function subRows() {
+  const subRows = () => {
     return [...(subPanel.value?.querySelectorAll('.mi') ?? [])];
-  }
+  };
 
-  function focusRow(i, list = rows()) {
+  const focusRow = (i, list = rows()) => {
     if (list.length) list[(i + list.length) % list.length].focus();
-  }
+  };
 
   // The place in rows() of the item at index i of the main panel's list, which also has separators.
   const rowIndex = (i) => view.value.slice(0, i).filter((it) => !it.separator).length;
@@ -74,7 +74,7 @@ export function useDropMenu(props, onPick, panel, onStep, subPanel = ref(null)) 
    * Places the open panel on its trigger.
    * @param {DOMRect} r - The trigger's box.
    */
-  function place(r) {
+  const place = (r) => {
     const width = panel.value?.offsetWidth ?? 0;
     const height = panel.value?.offsetHeight ?? 0;
     // Below the trigger by default; above it when the menu does not fit below and there is more room above. Either
@@ -88,10 +88,10 @@ export function useDropMenu(props, onPick, panel, onStep, subPanel = ref(null)) 
       left: Math.max(8, Math.min(r.left, window.innerWidth - width - 8)),
       maxHeight: room,
     };
-  }
+  };
 
   // Puts the second panel beside the menu, level with its parent item.
-  function placeSub(i) {
+  const placeSub = (i) => {
     const parent = rows()[rowIndex(i)];
     if (!panel.value || !subPanel.value || !parent) return;
     const box = panel.value.getBoundingClientRect();
@@ -103,64 +103,64 @@ export function useDropMenu(props, onPick, panel, onStep, subPanel = ref(null)) 
       left: fits ? box.right + 4 : Math.max(8, box.left - width - 4),
       side: fits ? 'right' : 'left',
     };
-  }
+  };
 
   /**
    * Closes the submenu.
    * @param {boolean} focusParent - Whether focus goes back to the item that opened it.
    */
-  async function closeSub(focusParent) {
+  const closeSub = async (focusParent) => {
     clearHover();
     const parent = sub.value;
     sub.value = -1;
     if (!focusParent || parent < 0) return;
     await nextTick();
     focusRow(rowIndex(parent));
-  }
+  };
 
-  function close(restore) {
+  const close = (restore) => {
     clearHover();
     if (!isOpen.value) return;
     isOpen.value = false;
     sub.value = -1;
     unlisten();
     if (restore) opener?.focus();
-  }
+  };
 
-  function outside(e) {
+  const outside = (e) => {
     const inside = (el) => el?.contains(e.target);
     if (!inside(panel.value) && !inside(subPanel.value) && !inside(anchor) && !inside(opener)) close(false);
-  }
+  };
 
   // Escape closes the menu wherever the focus is, a click on the panel's padding leaves it on the page. The window's
   // capture phase runs before every other Escape handler, so the drawer or dialog behind the menu stays open.
-  function escape(e) {
+  const escape = (e) => {
     if (e.key !== 'Escape') return;
     e.preventDefault();
     e.stopPropagation();
     // The first press closes an open submenu, the next one the menu.
     if (sub.value >= 0) closeSub(true);
     else close(true);
-  }
+  };
 
   // The panel is positioned once under its button, so a resize or a scroll anywhere would strand it.
   // Scrolling inside the panel itself (a long list) keeps it open, and so does anything on a phone, whose sheet is
   // anchored to the window.
-  function dismiss(e) {
+  const dismiss = (e) => {
     if (isPhone.value) return;
     if (e.type === 'scroll' && (panel.value?.contains(e.target) || subPanel.value?.contains(e.target))) return;
     close(true);
-  }
+  };
 
-  function unlisten() {
+  const unlisten = () => {
     document.removeEventListener('mousedown', outside);
     window.removeEventListener('keydown', escape, true);
     window.removeEventListener('resize', dismiss);
     window.removeEventListener('scroll', dismiss, true);
-  }
+  };
 
   // at is a point { x, y } to open the menu at, as a context menu opens at the pointer.
-  async function show(el, from = el, at = null) {
+  const show = async (el, from = el, at = null) => {
     anchor = el;
     opener = from;
     const r = at ? { top: at.y, bottom: at.y, left: at.x, right: at.x } : el.getBoundingClientRect();
@@ -175,14 +175,14 @@ export function useDropMenu(props, onPick, panel, onStep, subPanel = ref(null)) 
     if (!isPhone.value) place(r);
     const checked = rows().findIndex((row) => row.getAttribute('aria-checked') === 'true');
     focusRow(props.role === 'menuitemradio' && checked >= 0 ? checked : 0);
-  }
+  };
 
   /**
    * Opens the submenu of the item at index i, and puts focus on its ticked row or its first.
    * @param {number} i - The item's index in the menu's items.
    * @param {boolean} [focusInto=true] - Whether focus moves into the submenu, which a hover leaves out.
    */
-  async function openSub(i, focusInto = true) {
+  const openSub = async (i, focusInto = true) => {
     const parent = props.items[i];
     if (!parent?.submenu || parent.disabled) return;
     const at = rows()[rowIndex(i)]?.getBoundingClientRect();
@@ -195,14 +195,14 @@ export function useDropMenu(props, onPick, panel, onStep, subPanel = ref(null)) 
     const list = isPhone.value ? rows().slice(1) : subRows();
     const checked = list.findIndex((row) => row.getAttribute('aria-checked') === 'true');
     focusRow(Math.max(checked, 0), list);
-  }
+  };
 
   /**
    * The pointer is on the item at index i of the main panel: focus follows it, and its submenu opens after a short wait
    * while an open submenu of another item closes after a longer one. A phone has no hover.
    * @param {number} i - The item's index in the panel's list.
    */
-  function hoverItem(i) {
+  const hoverItem = (i) => {
     if (isPhone.value) return;
     const it = view.value[i];
     if (!it || it.separator) return;
@@ -213,19 +213,19 @@ export function useDropMenu(props, onPick, panel, onStep, subPanel = ref(null)) 
     } else if (sub.value >= 0) {
       hoverTimer = setTimeout(() => closeSub(false), CLOSE_DELAY);
     }
-  }
+  };
 
   // The pointer reached the submenu panel, which keeps it open.
-  function hoverSub() {
+  const hoverSub = () => {
     clearHover();
-  }
+  };
 
-  function toggle(e) {
+  const toggle = (e) => {
     if (isOpen.value) close(true);
     else show(e.currentTarget);
-  }
+  };
 
-  function pick(i) {
+  const pick = (i) => {
     const it = view.value[i];
     if (!it || it.separator || it.disabled) return;
     if (it.back) {
@@ -240,17 +240,17 @@ export function useDropMenu(props, onPick, panel, onStep, subPanel = ref(null)) 
     onPick(it.key);
     if (props.keepOpen && !sheet) nextTick(() => focusRow(rowIndex(i)));
     else close(true);
-  }
+  };
 
   // Picks the child at index i of the open submenu, which closes both panels.
-  function pickSub(i) {
+  const pickSub = (i) => {
     const child = props.items[sub.value]?.submenu?.[i];
     if (!child || child.separator || child.disabled) return;
     onPick(child.key);
     close(true);
-  }
+  };
 
-  function keydown(e) {
+  const keydown = (e) => {
     const inSub = !!subPanel.value?.contains(document.activeElement);
     const list = inSub ? subRows() : rows();
     const i = list.indexOf(document.activeElement);
@@ -265,9 +265,9 @@ export function useDropMenu(props, onPick, panel, onStep, subPanel = ref(null)) 
     else if (item?.back && ['Enter', ' '].includes(e.key)) closeSub(true);
     else return;
     if (e.key !== 'Tab') e.preventDefault();
-  }
+  };
 
-  function triggerKeydown(e) {
+  const triggerKeydown = (e) => {
     if (props.role !== 'menuitemradio' || isOpen.value || e.ctrlKey || e.metaKey || e.shiftKey) return;
     if (e.altKey) {
       if (e.key !== 'ArrowDown') return;
@@ -282,7 +282,7 @@ export function useDropMenu(props, onPick, panel, onStep, subPanel = ref(null)) 
     if (!to) return;
     onStep(to.key);
     if (props.name) announce(`${props.name} ${to.label}`);
-  }
+  };
 
   onBeforeUnmount(() => {
     clearHover();
@@ -309,4 +309,4 @@ export function useDropMenu(props, onPick, panel, onStep, subPanel = ref(null)) 
     hoverItem,
     hoverSub,
   };
-}
+};

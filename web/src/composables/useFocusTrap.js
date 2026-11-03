@@ -5,18 +5,18 @@ import { onScopeDispose, toValue } from 'vue';
 //
 // container: a ref or getter for the root element, null when closed.
 // active: a ref or getter; the trap intercepts Tab only while it is truthy.
-export function useFocusTrap(container, active) {
+export const useFocusTrap = (container, active) => {
   const SEL = 'button, [href], input:not([type="hidden"]), select, textarea, summary, [tabindex]:not([tabindex="-1"])';
 
-  function focusables() {
+  const focusables = () => {
     const el = toValue(container);
     if (!el) return [];
     // Enabled, rendered and reachable, in document order. offsetParent is null for display: none, and a control
     // inside an inert element, such as the ticket under a covering document, cannot take the focus.
     return [...el.querySelectorAll(SEL)].filter((n) => !n.disabled && n.offsetParent !== null && !n.closest('[inert]'));
-  }
+  };
 
-  function onKey(e) {
+  const onKey = (e) => {
     if (e.key !== 'Tab' || !toValue(active)) return;
     // A menu or popover opened from inside the container is teleported out of it and handles Tab itself.
     if (document.activeElement?.closest('.dk-menu, .dk-pop')) return;
@@ -33,9 +33,9 @@ export function useFocusTrap(container, active) {
       e.preventDefault();
       first.focus();
     }
-  }
+  };
 
   // Capture phase, so the trap runs first wherever focus sits.
   document.addEventListener('keydown', onKey, true);
   onScopeDispose(() => document.removeEventListener('keydown', onKey, true));
-}
+};

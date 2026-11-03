@@ -2,7 +2,7 @@ import { computed } from 'vue';
 
 // The comments in the order the API gives them. A reply sits under the comment it answers; a reply
 // to a reply sits under the same top comment, so threads stay one level deep.
-export function useCommentThreads(comments) {
+export const useCommentThreads = (comments) => {
   const threads = computed(() => {
     const list = comments();
     const byId = new Map(list.map((c) => [c.id, c]));
@@ -19,4 +19,4 @@ export function useCommentThreads(comments) {
       .map((c) => ({ comment: c, replies: list.filter((r) => r.id !== c.id && topOf(r) === c.id) }));
   });
   return { threads };
-}
+};

@@ -4,11 +4,11 @@ import { useToast } from './useToast.js';
 // Copies text to the clipboard and says so. The clipboard can be refused (no permission, an
 // insecure page), in which case the text is shown so it can be copied by hand, or failed is said instead when given.
 // Each copy resolves to whether the clipboard took the text.
-export function useCopy() {
+export const useCopy = () => {
   const { toast } = useToast();
   const { meta } = useMeta();
 
-  async function copy(text, said, failed = `Cannot reach the clipboard: ${text}`) {
+  const copy = async (text, said, failed = `Cannot reach the clipboard: ${text}`) => {
     try {
       await navigator.clipboard.writeText(text);
       toast(said);
@@ -17,15 +17,15 @@ export function useCopy() {
       toast(failed, 'warning');
       return false;
     }
-  }
+  };
 
   // A project file's path, absolute, as an editor or a terminal wants it.
-  function copyPath(path) {
+  const copyPath = (path) => {
     return copy(meta.value ? `${meta.value.dir}/${path}` : path, `Copied ${path.split('/').pop()}`);
-  }
+  };
 
   // The address that opens a ticket on this board.
   const copyTicketLink = (code) => copy(`${window.location.origin}/board/${code}`, 'Link copied');
 
   return { copy, copyPath, copyTicketLink };
-}
+};

@@ -7,7 +7,7 @@ import { useRecent } from '@/composables/useRecent.js';
 
 // What the command palette lists. Empty, it lists the tickets opened lately; text searches tickets;
 // in command mode it lists the commands. term is the trimmed search text.
-export function useTicketSearch(term, commandMode) {
+export const useTicketSearch = (term, commandMode) => {
   const { commands } = useCommands();
   const { tickets } = useBoard();
   const { recent } = useRecent();
@@ -37,7 +37,7 @@ export function useTicketSearch(term, commandMode) {
   const group = computed(() => (term.value ? 'Tickets' : 'Recently opened'));
   const searched = computed(() => !commandMode.value && term.value !== '' && settled.value === term.value);
 
-  async function search(text) {
+  const search = async (text) => {
     const mine = ++turn;
     try {
       const result = await listTickets(text);
@@ -49,7 +49,7 @@ export function useTicketSearch(term, commandMode) {
     }
     foundFor.value = text;
     settled.value = text;
-  }
+  };
   const later = useDebounce(search, 150);
 
   watch(
@@ -61,7 +61,7 @@ export function useTicketSearch(term, commandMode) {
   );
 
   // Splits text around each occurrence of the search text, so the matches can be marked.
-  function parts(text, q) {
+  const parts = (text, q) => {
     if (!q) return [{ text }];
     const low = text.toLowerCase();
     const find = q.toLowerCase();
@@ -74,7 +74,7 @@ export function useTicketSearch(term, commandMode) {
     }
     if (pos < text.length) out.push({ text: text.slice(pos) });
     return out;
-  }
+  };
 
   return { items, group, searched, parts };
-}
+};

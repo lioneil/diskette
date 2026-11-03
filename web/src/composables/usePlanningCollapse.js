@@ -8,22 +8,22 @@ import { PREFERENCES } from '@/preferences.js';
 // with no choice follows its default: a closed sprint is collapsed and every other group is expanded.
 const choices = reactive({});
 
-function readAll() {
+const readAll = () => {
   try {
     const saved = JSON.parse(localStorage.getItem(PREFERENCES.planningCollapsed) ?? 'null');
     return saved && typeof saved === 'object' && !Array.isArray(saved) ? saved : {};
   } catch {
     return {};
   }
-}
+};
 
-function readClosed() {
+const readClosed = () => {
   try {
     return localStorage.getItem(PREFERENCES.planningClosed) === 'true';
   } catch {
     return false;
   }
-}
+};
 
 const closedOpen = ref(readClosed());
 const { meta } = useMeta();
@@ -34,7 +34,7 @@ let restored = false;
 const known = (code) => code === backlog.code || sprints.value.some((s) => s.code === code);
 
 // Writes this folder's entry with only the groups the project still has.
-function save() {
+const save = () => {
   const dir = meta.value?.dir;
   if (!restored || !dir) return;
   const kept = Object.fromEntries(Object.entries(choices).filter(([code]) => known(code)));
@@ -43,7 +43,7 @@ function save() {
   } catch {
     // storage may be full or blocked; the choices are just not remembered
   }
-}
+};
 
 // Restores this folder's choices once the folder and the sprints are known. A sprint that no longer exists is dropped.
 watch(
@@ -82,7 +82,7 @@ watch(closedOpen, (open) => {
  *   toggleClosed: () => void,
  * }} Whether a group is collapsed, a switch for it, whether Closed sprints is open, and its switch.
  */
-export function usePlanningCollapse() {
+export const usePlanningCollapse = () => {
   const isCollapsed = (group) => choices[group.code] ?? group.state === 'closed';
   const toggle = (group) => {
     choices[group.code] = !isCollapsed(group);
@@ -91,4 +91,4 @@ export function usePlanningCollapse() {
     closedOpen.value = !closedOpen.value;
   };
   return { isCollapsed, toggle, closedOpen, toggleClosed };
-}
+};

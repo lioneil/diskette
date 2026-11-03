@@ -17,7 +17,7 @@ import { useDoneWindow } from './useDoneWindow.js';
  *   toggle: () => void,
  * }} The show all flag, the lowercased title, whether tickets are hidden now, the empty copy, and the toggle.
  */
-export function useDoneLane(getColumn, getFiltering, title) {
+export const useDoneLane = (getColumn, getFiltering, title) => {
   const { announce } = useAnnounce();
   const { isShowingAll, source } = useDoneWindow();
 
@@ -33,7 +33,7 @@ export function useDoneLane(getColumn, getFiltering, title) {
   });
 
   // Shows every ticket of the lane, or only the recent ones, and announces the change.
-  function toggle() {
+  const toggle = () => {
     const column = getColumn();
     isShowingAll.value = !isShowingAll.value;
     announce(
@@ -41,7 +41,7 @@ export function useDoneLane(getColumn, getFiltering, title) {
         ? `Showing all ${column.total} ${lane.value} tickets`
         : `Showing ${column.total - column.hidden} recent ${lane.value} tickets`,
     );
-  }
+  };
 
   return { isShowingAll, lane, windowed, emptyText, toggle };
-}
+};

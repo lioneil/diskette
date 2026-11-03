@@ -10,7 +10,7 @@ const RANK = { spec: 0, plan: 1 };
 
 // What the ticket panel does: loads the ticket asked for, follows changes to it on disk, focuses the
 // close button, and calls onClose on Escape. Closing is left to the board, which owns the route and the focus.
-export function useTicketPanel(props, onClose, { closeBtn, bodyEl }) {
+export const useTicketPanel = (props, onClose, { closeBtn, bodyEl }) => {
   const { ticket, isNotFound, error, load } = useTicket();
   const writes = useTicketWrites(ticket);
   const { copy, copyPath: copyFilePath, copyTicketLink } = useCopy();
@@ -48,12 +48,12 @@ export function useTicketPanel(props, onClose, { closeBtn, bodyEl }) {
   watch(refreshed, () => load(props.code));
 
   // Escape closes the open document first, with the focus back on its row, then the ticket.
-  function onEscape(e) {
+  const onEscape = (e) => {
     if (e.key !== 'Escape' || e.defaultPrevented) return;
     e.preventDefault();
     if (documents.doc.value) documents.close({ returnFocus: true });
     else onClose();
-  }
+  };
 
   onMounted(() => {
     document.addEventListener('keydown', onEscape);
@@ -77,4 +77,4 @@ export function useTicketPanel(props, onClose, { closeBtn, bodyEl }) {
     copyLink,
     copyPath,
   };
-}
+};

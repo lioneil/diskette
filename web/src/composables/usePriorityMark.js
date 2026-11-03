@@ -23,11 +23,11 @@ const ICONS = {
  *   tone: import('vue').ComputedRef<string>,
  * }} The level's icon component and its lowercase name, or null and an empty string for a missing or unknown level.
  */
-export function usePriorityMark(level) {
+export const usePriorityMark = (level) => {
   const tone = computed(() => {
     const name = String(toValue(level) ?? '').toLowerCase();
     return name in ICONS ? name : '';
   });
   const icon = computed(() => ICONS[tone.value] ?? null);
   return { icon, tone };
-}
+};

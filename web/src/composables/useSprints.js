@@ -19,11 +19,11 @@ let latest = 0;
  * @param {object[]} list - The sprints the server answered.
  * @returns {void}
  */
-function accept(list) {
+const accept = (list) => {
   sprints.value = list;
   isLoaded.value = true;
   error.value = null;
-}
+};
 
 // Awaits the list for the numbered request, keeping a failure in `error` and letting the next load try again.
 const fetchSprints = async (request) => {
@@ -41,19 +41,19 @@ const fetchSprints = async (request) => {
  * ignored. A failure is kept in `error`.
  * @returns {Promise<void>} Resolves when the load has finished.
  */
-function loadSprints() {
+const loadSprints = () => {
   if (loading) return loading;
   const request = ++latest;
   loading = fetchSprints(request);
   return loading;
-}
+};
 
 /**
  * Fetches the sprints again, and keeps the old list when the request fails. A response older than the latest request
  * is ignored. A failure is kept in `error`.
  * @returns {Promise<void>} Resolves when the request has finished.
  */
-async function reloadSprints() {
+const reloadSprints = async () => {
   const request = ++latest;
   try {
     const list = await listSprints();
@@ -61,7 +61,7 @@ async function reloadSprints() {
   } catch (e) {
     error.value = e;
   }
-}
+};
 
 /**
  * The shared sprint list and the calls that load it.
@@ -74,6 +74,6 @@ async function reloadSprints() {
  *   reloadSprints: () => Promise<void>,
  * }} The sprints, the active one, whether a load has ever succeeded, the last failure, and the load and reload calls.
  */
-export function useSprints() {
+export const useSprints = () => {
   return { sprints, active, isLoaded, error, loadSprints, reloadSprints };
-}
+};

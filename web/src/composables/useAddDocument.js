@@ -18,7 +18,7 @@ watch(newKind, () => {
   error.value = '';
 });
 
-export function useAddDocument() {
+export const useAddDocument = () => {
   const overlay = useOverlay();
   const { meta } = useMeta();
   const { focusRow } = useDocumentDrawer();
@@ -30,19 +30,19 @@ export function useAddDocument() {
     return [...new Set([...FIRST, ...(meta.value?.doc_kinds ?? [])])].filter((k) => !have.has(k));
   });
 
-  function open(t, w) {
+  const open = (t, w) => {
     ticket.value = t;
     writes = w;
     newKind.value = '';
     error.value = '';
     selected.value = 0;
     overlay.open('add-document');
-  }
+  };
 
   const close = () => overlay.close();
 
   // The new document's row takes the focus, so it can be read or copied from there; the document does not open.
-  async function add(kind) {
+  const add = async (kind) => {
     const doc = await writes.addDoc(code.value, kind);
     if (!doc) return;
     const docKinds = meta.value?.doc_kinds ?? [];
@@ -52,11 +52,11 @@ export function useAddDocument() {
     overlay.close({ restore: false });
     await nextTick();
     focusRow(doc.path);
-  }
+  };
 
   const pick = (kind) => add(kind);
 
-  function submit() {
+  const submit = () => {
     const kind = newKind.value.trim();
     if (RESERVED.includes(kind)) {
       error.value = 'ticket and comment are reserved, try another word';
@@ -67,14 +67,14 @@ export function useAddDocument() {
       return;
     }
     add(kind);
-  }
+  };
 
-  function select(i) {
+  const select = (i) => {
     selected.value = i;
-  }
+  };
 
   // Arrow keys move through the kinds and Enter picks the highlighted one.
-  function onKeydown(e) {
+  const onKeydown = (e) => {
     const n = kinds.value.length;
     if (!n) return;
     const to = { ArrowDown: selected.value + 1, ArrowUp: selected.value - 1, Home: 0, End: n - 1 }[e.key];
@@ -85,7 +85,7 @@ export function useAddDocument() {
       e.preventDefault();
       pick(kinds.value[selected.value]);
     }
-  }
+  };
 
   return { isOpen, code, kinds, newKind, error, selected, open, pick, submit, close, select, onKeydown };
-}
+};

@@ -5,12 +5,12 @@ import { useDebounce } from './useDebounce.js';
 import { useSprints } from './useSprints.js';
 
 // What a live event means for the views on screen.
-function dispatch(event, openCode) {
+const dispatch = (event, openCode) => {
   return {
     reloadBoard: true,
     refetchTicket: openCode != null && event.code === openCode,
   };
-}
+};
 
 // One event stream for the whole app, shared by every caller. isConnected is false while it is down.
 const isConnected = ref(true);
@@ -36,44 +36,44 @@ const { reloadSprints } = useSprints();
 let held = false;
 let missed = null;
 
-function loadBoard(options) {
+const loadBoard = (options) => {
   if (!held) {
     load(options);
     return;
   }
   missed = { fresh: missed?.fresh === true || options?.fresh === true };
-}
+};
 
-function hold() {
+const hold = () => {
   held = true;
-}
+};
 
-function release() {
+const release = () => {
   held = false;
   const options = missed;
   missed = null;
   if (options) load(options);
-}
+};
 
 const reloadBoard = useDebounce(() => loadBoard(), 150);
 const reloadSprintList = useDebounce(() => reloadSprints(), 150);
 
-function reloadAll() {
+const reloadAll = () => {
   loadBoard({ fresh: true });
   reloadSprints();
   if (openCode()) refreshed.value++;
-}
+};
 
-function onEvent(event) {
+const onEvent = (event) => {
   const act = dispatch(event, openCode());
   lastEvent.value = event;
   pulse.value++;
   if (act.reloadBoard) reloadBoard();
   reloadSprintList();
   if (act.refetchTicket) refreshed.value++;
-}
+};
 
-function connect() {
+const connect = () => {
   source?.close();
   source = openEvents(
     onEvent,
@@ -87,21 +87,21 @@ function connect() {
       wasDown = true;
     },
   );
-}
+};
 
-function back() {
+const back = () => {
   if (awaySince && Date.now() - awaySince >= AWAY) reloadAll();
   awaySince = 0;
-}
+};
 
 // A browser tab that sat in the background may have missed events.
-function onVisibility() {
+const onVisibility = () => {
   if (document.visibilityState === 'hidden') awaySince = Date.now();
   else back();
-}
+};
 
 // Opens the stream once. openCodeFn returns the code of the ticket on screen, or nothing.
-function start(openCodeFn) {
+const start = (openCodeFn) => {
   if (started) return;
   started = true;
   openCode = openCodeFn || openCode;
@@ -111,14 +111,14 @@ function start(openCodeFn) {
     awaySince = Date.now();
   });
   window.addEventListener('focus', back);
-}
+};
 
 // Opens a fresh stream now and loads what it may have missed.
-function retry() {
+const retry = () => {
   wasDown = true;
   connect();
-}
+};
 
-export function useLiveUpdates() {
+export const useLiveUpdates = () => {
   return { start, retry, hold, release, isConnected, refreshed, pulse, lastEvent };
-}
+};

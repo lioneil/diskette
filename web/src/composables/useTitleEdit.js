@@ -4,7 +4,7 @@ import { useEditSession } from '@/composables/useEditSession.js';
 import { useMeta } from '@/composables/useMeta.js';
 
 // The inline edit of the open ticket's title. ticket returns the ticket the drawer shows and writes is the store.
-export function useTitleEdit(ticket, writes) {
+export const useTitleEdit = (ticket, writes) => {
   const { canWrite } = useMeta();
   const session = useEditSession(ticket, 'title', writes);
   const isEditing = ref(false);
@@ -13,22 +13,22 @@ export function useTitleEdit(ticket, writes) {
 
   useEditGuard(session, () => isEditing.value && draft.value.trim() !== session.base.value.value);
 
-  function begin() {
+  const begin = () => {
     if (!canWrite.value || isEditing.value) return;
     draft.value = ticket().title;
     error.value = '';
     session.start();
     isEditing.value = true;
-  }
+  };
 
-  function cancel() {
+  const cancel = () => {
     session.finish();
     isEditing.value = false;
     error.value = '';
-  }
+  };
 
   // Saves the draft. A refused save leaves the edit open under its notice, which has the choices.
-  async function commit() {
+  const commit = async () => {
     if (!isEditing.value || session.state.value === 'conflict') return;
     const title = draft.value.trim();
     if (!title) {
@@ -37,32 +37,32 @@ export function useTitleEdit(ticket, writes) {
     }
     error.value = '';
     if (await session.save(title, `Renamed ${ticket().code}`)) isEditing.value = false;
-  }
+  };
 
   // Focus moving into the notice is a choice from it and saves nothing.
-  function leave(event) {
+  const leave = (event) => {
     if (!event.relatedTarget?.closest('.dk-notice')) commit();
-  }
+  };
 
-  async function keep() {
+  const keep = async () => {
     if (await session.keepMine(draft.value.trim(), `Renamed ${ticket().code}`)) isEditing.value = false;
-  }
+  };
 
-  function take() {
+  const take = () => {
     session.takeTheirs();
     isEditing.value = false;
-  }
+  };
 
-  async function copyMine() {
+  const copyMine = async () => {
     if (await session.copyMine(draft.value)) isEditing.value = false;
-  }
+  };
 
-  async function reload() {
+  const reload = async () => {
     const text = await session.reload(draft.value);
     if (text !== null) draft.value = text;
-  }
+  };
 
   watch(() => ticket().code, cancel);
 
   return { isEditing, draft, error, session, begin, commit, cancel, leave, keep, take, copyMine, reload };
-}
+};

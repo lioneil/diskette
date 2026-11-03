@@ -32,7 +32,7 @@ const BACKLOG = Object.freeze({ code: 'backlog', name: 'Backlog', state: 'backlo
  *   is in, the groups a ticket can move between in page order, and the tally a group would show with a ticket added
  *   to it or taken out of it.
  */
-export function usePlanningGroups() {
+export const usePlanningGroups = () => {
   const { tickets, columns } = useBoard();
   const { sprints } = useSprints();
   const { count } = useFormat();
@@ -77,28 +77,28 @@ export function usePlanningGroups() {
   const tally = (rows) => `${count(rows.length, 'ticket')}, ${count(sum(rows), 'point')}`;
 
   // Completing a sprint moves its open tickets to the lowest-numbered planned sprint, or out of any sprint.
-  function completion(code) {
+  const completion = (code) => {
     const open = (bySprint.value.get(code) ?? []).filter(isOpen);
     return { open, points: sum(open), target: planned.value[0] ?? null };
-  }
+  };
 
-  function groupOf(code) {
+  const groupOf = (code) => {
     const sprint = tickets.value.find((t) => t.code === code)?.sprint;
     return sprints.value.find((s) => s.code === sprint) ?? BACKLOG;
-  }
+  };
 
   const groupsInOrder = () =>
     hasSprints.value ? [...(active.value ? [active.value] : []), ...planned.value, BACKLOG] : [];
 
   // The group's rows with the ticket taken out when it is one of them, or put in when it is not. The Backlog lists open
   // tickets only, so a done ticket is not put in it.
-  function tallyAfter(group, code) {
+  const tallyAfter = (group, code) => {
     const rows = rowsFor(group);
     if (rows.some((t) => t.code === code)) return tally(rows.filter((t) => t.code !== code));
     const ticket = tickets.value.find((t) => t.code === code);
     const listed = ticket && (group.code !== BACKLOG.code || isOpen(ticket));
     return tally(listed ? [...rows, ticket] : rows);
-  }
+  };
 
   return {
     active,
@@ -114,4 +114,4 @@ export function usePlanningGroups() {
     groupsInOrder,
     tallyAfter,
   };
-}
+};

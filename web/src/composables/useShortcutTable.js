@@ -72,14 +72,14 @@ const GROUPS = [
 // have no Alt. A letter row ignores Caps Lock: a lowercase key needs Shift up, an uppercase key needs Shift down, so y
 // and Shift+Y can be two rows. Any other plain key matches KeyboardEvent.key as typed. No plain key runs with Ctrl or
 // Cmd held.
-function matches(row, e) {
+const matches = (row, e) => {
   if (!row.key || !!row.mod !== (e.ctrlKey || e.metaKey)) return false;
   if (row.mod) return !e.altKey && !!row.shift === e.shiftKey && e.key.toLowerCase() === row.key;
   if (typeof row.key === 'string' && /^[a-z]$/i.test(row.key)) {
     return e.key.toLowerCase() === row.key.toLowerCase() && e.shiftKey === (row.key !== row.key.toLowerCase());
   }
   return row.key instanceof RegExp ? row.key.test(e.key) : row.key === e.key;
-}
+};
 
 /**
  * The shortcut table and the lookups on it.
@@ -94,7 +94,7 @@ function matches(row, e) {
  *   event is the first key of a sequence, the sequence row a second key completes, and whether an element takes typed
  *   text.
  */
-export function useShortcutTable() {
+export const useShortcutTable = () => {
   const visibleGroups = (canWrite) =>
     GROUPS.map((g) => ({ ...g, rows: g.rows.filter((r) => canWrite || !r.write) })).filter((g) => g.rows.length);
   const findRow = (scope, e) => GROUPS.find((g) => g.scope === scope)?.rows.find((r) => matches(r, e));
@@ -103,4 +103,4 @@ export function useShortcutTable() {
   const findSequence = (e) => sequences.find((r) => matches({ key: r.sequence[1] }, e));
   const isTyping = (el) => !!el && (/^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName) || el.isContentEditable);
   return { visibleGroups, findRow, startsSequence, findSequence, isTyping };
-}
+};

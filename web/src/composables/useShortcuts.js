@@ -17,7 +17,7 @@ import { useSprintDialog } from '@/composables/useSprintDialog.js';
 // composable, or goes to a page. The chords work everywhere; the plain keys stay quiet while a dialog or the palette
 // is open or a field takes the typing. G then P and G then B go to the Planning page and the board from anywhere, and
 // N plans a sprint on the Planning page; those three also stay quiet while a menu is open.
-export function useShortcuts() {
+export const useShortcuts = () => {
   const router = useRouter();
   const { toggle: palette } = useCommandPalette();
   const { toggle: settings } = useSettingsModal();
@@ -34,11 +34,11 @@ export function useShortcuts() {
   const sequence = useKeySequence();
 
   // The lane of the card holding focus, else the first shown lane; nothing when no lane is shown.
-  function newTicketLane() {
+  const newTicketLane = () => {
     const code = document.activeElement?.closest('[data-code]')?.dataset.code;
     const card = tickets.value.find((t) => t.code === code);
     return card?.column ?? columns.value.find((c) => !c.hidden)?.name;
-  }
+  };
 
   // What each action of the table does. newTicket and planSprint return false when they cannot run, so the key is left
   // alone.
@@ -73,7 +73,7 @@ export function useShortcuts() {
       document.querySelector('.dk-menu, .dk-pop, .dk-linkpop')
     );
 
-  function onKey(e) {
+  const onKey = (e) => {
     if (e.key === 'Escape') {
       if (!overlay() && escape()) e.preventDefault();
       return;
@@ -99,8 +99,8 @@ export function useShortcuts() {
     if (!row.mod && (overlay() || isTyping(e.target) || e.altKey)) return;
     if (actions[row.action]() === false) return;
     e.preventDefault();
-  }
+  };
 
   onMounted(() => document.addEventListener('keydown', onKey));
   onBeforeUnmount(() => document.removeEventListener('keydown', onKey));
-}
+};

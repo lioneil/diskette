@@ -40,10 +40,10 @@ const shortDay = (iso) =>
 const pad = (n) => String(n).padStart(2, '0');
 
 // Today as a calendar day in the viewer's zone, to compare with a due date.
-function today() {
+const today = () => {
   const d = new Date();
   return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
-}
+};
 
 const isSet = (t, f) => {
   if (f === 'points') return t.points != null;
@@ -58,7 +58,7 @@ const offered = (t, f) => !(f === 'parent' && t.type === 'epic');
 // their chip exists; pop, the popover. menus holds the items of each menu and chips the optional fields that are set.
 // pick(field, key) applies a menu choice; a popover edits points, the due date or the labels, and draft holds its
 // text, which follows the ticket and is put back when a change is not sent.
-export function useTicketFields(ticket, writes, els) {
+export const useTicketFields = (ticket, writes, els) => {
   const { meta, canWrite } = useMeta();
   const { tickets, columnTitle, columnDot } = useBoard();
   const { sprints, loadSprints } = useSprints();
@@ -70,11 +70,11 @@ export function useTicketFields(ticket, writes, els) {
 
   const draft = ref({ points: '', due: '', label: '' });
   const pointsError = ref('');
-  function resetDraft() {
+  const resetDraft = () => {
     const t = ticket();
     draft.value.points = t.points == null ? '' : String(t.points);
     draft.value.due = t.due || '';
-  }
+  };
   watch(() => [ticket().code, ticket().points, ticket().due], resetDraft, { immediate: true });
   watch(
     () => draft.value.points,
@@ -150,13 +150,13 @@ export function useTicketFields(ticket, writes, els) {
 
   const chipOf = (field) => els.root.value?.querySelector(`[data-f="${field}"]`) ?? null;
   // Where a field's chip will appear once it is set: before the next optional chip that is shown, or Add.
-  function slotAfter(field) {
+  const slotAfter = (field) => {
     for (const f of OPTIONAL.slice(OPTIONAL.indexOf(field) + 1)) {
       const c = chipOf(f);
       if (c) return c;
     }
     return chipOf('add');
-  }
+  };
   // After a change the focus goes to the field's chip, or to Add when the chip is gone.
   const refocus = (field) => nextTick(() => (chipOf(field) || chipOf('add'))?.focus());
 
@@ -168,7 +168,7 @@ export function useTicketFields(ticket, writes, els) {
     parent: (code, key) => (key ? `${code} parent set to ${key}` : `${code} has no parent`),
   };
 
-  function pick(field, key) {
+  const pick = (field, key) => {
     const t = ticket();
     if (key === OPEN) {
       openTicket(t.parent);
@@ -179,7 +179,7 @@ export function useTicketFields(ticket, writes, els) {
       else writes.setFields(t.code, { [field]: key }, SAID[field](t.code, key));
     }
     refocus(field);
-  }
+  };
 
   // A choice stepped with the arrow keys shows at once and is saved once the keys have been still for STEP_WAIT, so a
   // run of presses makes one write. queued is { code, field, from, key }: the ticket the steps were made on, so a
@@ -187,7 +187,7 @@ export function useTicketFields(ticket, writes, els) {
   let queued = null;
   let timer = null;
 
-  function flush(keepalive) {
+  const flush = (keepalive) => {
     clearTimeout(timer);
     const q = queued;
     queued = null;
@@ -196,11 +196,11 @@ export function useTicketFields(ticket, writes, els) {
     if (q.key === (q.from || '')) return;
     if (q.field === 'column') writes.move(q.code, q.key, null, keepalive);
     else writes.setFields(q.code, { [q.field]: q.key }, SAID[q.field](q.code, q.key), keepalive);
-  }
+  };
 
   const flushStep = () => flush(false);
 
-  function step(field, key) {
+  const step = (field, key) => {
     const t = ticket();
     if (queued && (queued.code !== t.code || queued.field !== field)) flushStep();
     queued ??= { code: t.code, field, from: t[field], key };
@@ -208,7 +208,7 @@ export function useTicketFields(ticket, writes, els) {
     writes.preview(t.code, { [field]: key });
     clearTimeout(timer);
     timer = setTimeout(flushStep, STEP_WAIT);
-  }
+  };
 
   // A live update or a save echo during the wait brings the server's value, so the stepped one is shown again and the
   // next press steps from it.
@@ -236,7 +236,7 @@ export function useTicketFields(ticket, writes, els) {
   const popPos = ref({ top: 0, left: 0, maxHeight: 0 });
   const popName = computed(() => (pop.value ? POP_NAME[pop.value.field] : ''));
 
-  function place() {
+  const place = () => {
     if (!pop.value) return;
     const anchor = chipOf(pop.value.field) || slotAfter(pop.value.field) || pop.value.opener;
     if (!anchor?.isConnected) return;
@@ -247,18 +247,18 @@ export function useTicketFields(ticket, writes, els) {
       left: Math.max(8, Math.min(r.left, window.innerWidth - width - 8)),
       maxHeight: Math.max(160, window.innerHeight - r.bottom - 16),
     };
-  }
+  };
 
-  function sendDue() {
+  const sendDue = () => {
     const t = ticket();
     const value = draft.value.due;
     const input = els.pop.value?.querySelector('input[type="date"]');
     if (input?.validity.badInput || !DAY.test(value) || Number(value.slice(0, 4)) < 1000) return;
     if (value !== (t.due || '')) writes.setFields(t.code, { due: value }, `${t.code} due ${value}`);
-  }
+  };
 
   // Closing puts back any text not sent. refocus moves the focus to the field's chip, or to Add.
-  function closePop(refocusChip) {
+  const closePop = (refocusChip) => {
     const shown = pop.value;
     if (!shown) return;
     pop.value = null;
@@ -267,44 +267,44 @@ export function useTicketFields(ticket, writes, els) {
     draft.value.label = '';
     pointsError.value = '';
     if (refocusChip) nextTick(() => (chipOf(shown.field) || chipOf('add') || shown.opener)?.focus());
-  }
+  };
 
-  function saveDue() {
+  const saveDue = () => {
     sendDue();
     closePop(true);
-  }
+  };
 
-  function outside(e) {
+  const outside = (e) => {
     const opener = pop.value?.opener;
     const chip = pop.value && chipOf(pop.value.field);
     if (els.pop.value?.contains(e.target) || opener?.contains(e.target) || chip?.contains(e.target)) return;
     if (pop.value.field === 'due') sendDue();
     closePop(false);
-  }
+  };
 
   // Escape inside the popover is handled there. With the focus elsewhere, on the page after a click, it still closes
   // the popover first and leaves the drawer open.
-  function escape(e) {
+  const escape = (e) => {
     if (e.key !== 'Escape' || els.pop.value?.contains(document.activeElement)) return;
     e.preventDefault();
     e.stopPropagation();
     closePop(true);
-  }
+  };
 
-  function listen() {
+  const listen = () => {
     document.addEventListener('keydown', escape, true);
     document.addEventListener('mousedown', outside);
     window.addEventListener('resize', place);
     window.addEventListener('scroll', place, true);
-  }
-  function unlisten() {
+  };
+  const unlisten = () => {
     document.removeEventListener('keydown', escape, true);
     document.removeEventListener('mousedown', outside);
     window.removeEventListener('resize', place);
     window.removeEventListener('scroll', place, true);
-  }
+  };
 
-  function showPop(field, opener) {
+  const showPop = (field, opener) => {
     if (pop.value?.field === 'due') sendDue();
     if (pop.value) closePop(false);
     resetDraft();
@@ -313,34 +313,34 @@ export function useTicketFields(ticket, writes, els) {
     pop.value = { field, opener };
     listen();
     nextTick(place);
-  }
+  };
 
   // A chip's click opens its popover, or closes it when it is open.
-  function togglePop(field) {
+  const togglePop = (field) => {
     if (pop.value?.field !== field) showPop(field, chipOf(field));
     else if (field === 'due') saveDue();
     else closePop(true);
-  }
+  };
 
   // A field picked from Add opens its editor where its chip will appear.
-  function add(field) {
+  const add = (field) => {
     const opener = chipOf('add');
     const anchor = slotAfter(field) || opener;
     if (field === 'sprint' || field === 'parent') {
       late.value = field;
       els.late.value?.show(anchor, opener);
     } else showPop(field, opener);
-  }
+  };
 
   // A drawer key opens a field's editor as a click on its chip would. The labels open their popover from their chip,
   // or from Add while the ticket has none.
-  function openField(field) {
+  const openField = (field) => {
     const chip = chipOf(field);
     chip?.scrollIntoView({ block: 'nearest' });
     if (field !== 'labels') chip?.click();
     else if (chip) showPop('labels', chip);
     else add('labels');
-  }
+  };
 
   // The chips move as fields are set and cleared, so the popover follows its anchor.
   watch(chips, () => nextTick(place));
@@ -353,7 +353,7 @@ export function useTicketFields(ticket, writes, els) {
     },
   );
 
-  function popKey(e) {
+  const popKey = (e) => {
     if (e.key === 'Escape' && !e.defaultPrevented) {
       e.preventDefault();
       closePop(true);
@@ -370,11 +370,11 @@ export function useTicketFields(ticket, writes, els) {
         first.focus();
       }
     }
-  }
+  };
 
   // Points take a whole number of zero or more. An empty field puts the old value back; anything else, a number
   // the browser could not read among it, is refused with a hint and sends nothing.
-  function savePoints() {
+  const savePoints = () => {
     const t = ticket();
     const input = els.pop.value?.querySelector('input');
     const raw = String(draft.value.points ?? '').trim();
@@ -390,7 +390,7 @@ export function useTicketFields(ticket, writes, els) {
     const n = Number(raw);
     if (n !== t.points) writes.setFields(t.code, { points: n }, `${t.code} set to ${pointsText(n)}`);
     closePop(true);
-  }
+  };
 
   // A typed date stays a draft: the browser reports a change on every keystroke once the text parses, which would
   // send 0002-11-02 and 0020-11-02 on the way to 2026-11-02. The date is sent once, on Enter, on Done, or when the
@@ -398,32 +398,32 @@ export function useTicketFields(ticket, writes, els) {
   // once. A half-typed date reads as empty with badInput set, and a year below 1000 is a step on the way; neither
   // is sent, and Clear date is the one way to remove a date.
   let typing = false;
-  function keyDue(e) {
+  const keyDue = (e) => {
     if (e.altKey) typing = false;
     else if (!['Tab', 'Enter', 'Escape', 'Shift'].includes(e.key)) typing = true;
-  }
+  };
   const pointerDue = () => {
     typing = false;
   };
-  function changeDue() {
+  const changeDue = () => {
     if (!typing) sendDue();
-  }
-  function clearDue() {
+  };
+  const clearDue = () => {
     const t = ticket();
     if (t.due) writes.setFields(t.code, { due: '' }, `${t.code} has no due date`);
     closePop(true);
-  }
+  };
 
-  function setLabels(labels) {
+  const setLabels = (labels) => {
     const code = ticket().code;
     writes.setFields(
       code,
       { labels },
       labels.length ? `Labels of ${code} set to ${labels.join(', ')}` : `${code} has no labels`,
     );
-  }
+  };
 
-  function addLabel(text) {
+  const addLabel = (text) => {
     const labels = ticket().labels || [];
     const added = String(text ?? '')
       .split(',')
@@ -431,14 +431,14 @@ export function useTicketFields(ticket, writes, els) {
       .filter((x) => x && !labels.includes(x));
     draft.value.label = '';
     if (added.length) setLabels([...labels, ...new Set(added)]);
-  }
+  };
 
-  function removeLabel(label) {
+  const removeLabel = (label) => {
     const labels = ticket().labels || [];
     if (labels.includes(label)) setLabels(labels.filter((l) => l !== label));
     // The remove button goes with its label, so the focus moves to the field.
     nextTick(() => els.pop.value?.querySelector('input')?.focus());
-  }
+  };
 
   onBeforeUnmount(unlisten);
 
@@ -471,4 +471,4 @@ export function useTicketFields(ticket, writes, els) {
     addLabel,
     removeLabel,
   };
-}
+};

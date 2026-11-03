@@ -21,7 +21,7 @@ const stillMotion = () => globalThis.matchMedia?.('(prefers-reduced-motion: redu
  * @param {import('vue').MaybeRefOrGetter<HTMLElement | null>} list - The group's list element.
  * @param {import('vue').MaybeRefOrGetter<boolean>} draggable - Whether the group takes drags.
  */
-export function usePlanningSortable(list, draggable) {
+export const usePlanningSortable = (list, draggable) => {
   const { canWrite } = useMeta();
   const { moveToGroup, reorder } = useBacklogMoves();
   const { groupsInOrder, groupOf } = usePlanningGroups();
@@ -32,7 +32,7 @@ export function usePlanningSortable(list, draggable) {
   // The faded copy of the dragged row that keeps its place in the source list, so no list changes height when a drag starts.
   let origin = null;
 
-  function showOrigin(item) {
+  const showOrigin = (item) => {
     origin = item.cloneNode(true);
     origin.classList.remove('dk-planning-line', 'dk-planning-chosen');
     origin.classList.add('dk-planning-origin');
@@ -42,26 +42,26 @@ export function usePlanningSortable(list, draggable) {
     origin.setAttribute('inert', '');
     origin.querySelectorAll('[id]').forEach((el) => el.removeAttribute('id'));
     item.before(origin);
-  }
+  };
 
-  function hideOrigin() {
+  const hideOrigin = () => {
     origin?.remove();
     origin = null;
-  }
+  };
 
-  function onStart(e) {
+  const onStart = (e) => {
     showOrigin(e.item);
     hold();
     begin(e.item.dataset.code, e.from.dataset.group);
-  }
+  };
 
   // Every place in a group takes the drop line. The target group is reported for the drag state.
-  function onMove(e) {
+  const onMove = (e) => {
     over(e.to.dataset.group);
     return true;
-  }
+  };
 
-  async function drop(e) {
+  const drop = async (e) => {
     hideOrigin();
     const rows = rowsOf(e.to);
     const position = rows.indexOf(e.item);
@@ -77,16 +77,16 @@ export function usePlanningSortable(list, draggable) {
     }
     const group = groupsInOrder().find((g) => g.code === e.to.dataset.group);
     if (group) await moveToGroup(code, group, rows.length > 1 ? placeAmongShown(code, group, position) : null);
-  }
+  };
 
-  function onEnd(e) {
+  const onEnd = (e) => {
     // The writes report their own failures, so a rejection here has nothing more to say.
     drop(e)
       .catch(() => {})
       .finally(release);
-  }
+  };
 
-  function create() {
+  const create = () => {
     sortable = Sortable.create(toValue(list), {
       group: 'diskette-planning',
       draggable: '[data-code]',
@@ -105,14 +105,14 @@ export function usePlanningSortable(list, draggable) {
       onMove,
       onEnd,
     });
-  }
+  };
 
   onMounted(() => {
     if (toValue(draggable)) create();
   });
   // Destroying a Sortable in the middle of its own drag ends that drag without an end event, so the drag state and the
   // hold on the live updates are ended here.
-  function destroy() {
+  const destroy = () => {
     hideOrigin();
     if (sortable && drag.value?.from === toValue(list)?.dataset.group) {
       end();
@@ -120,7 +120,7 @@ export function usePlanningSortable(list, draggable) {
     }
     sortable?.destroy();
     sortable = null;
-  }
+  };
 
   watch(
     () => toValue(draggable),
@@ -131,4 +131,4 @@ export function usePlanningSortable(list, draggable) {
   );
   watch(canWrite, (can) => sortable?.option('disabled', !can));
   onBeforeUnmount(destroy);
-}
+};

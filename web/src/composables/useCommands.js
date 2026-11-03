@@ -23,7 +23,7 @@ import { useTicketRoute } from '@/composables/useTicketRoute.js';
 import { useToast } from '@/composables/useToast.js';
 
 // The palette's commands: { label, icon, kbd?, run }, where a kbd key of 'mod' is the platform's command key.
-export function useCommands() {
+export const useCommands = () => {
   const router = useRouter();
   const { code, isOpen } = useTicketRoute();
   const { setTheme } = useTheme();
@@ -38,19 +38,19 @@ export function useCommands() {
   const { open: planSprint } = useSprintDialog();
 
   // A command that changes the page closes the palette and gives focus back to where it was.
-  function then(fn) {
+  const then = (fn) => {
     return () => {
       close();
       fn();
     };
-  }
+  };
 
-  function pickTheme(name, said) {
+  const pickTheme = (name, said) => {
     return then(() => {
       setTheme(name);
       toast(said, 'info');
     });
-  }
+  };
 
   const commands = computed(() => {
     const list = [
@@ -93,4 +93,4 @@ export function useCommands() {
   });
 
   return { commands };
-}
+};

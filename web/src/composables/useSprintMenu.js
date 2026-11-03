@@ -21,7 +21,7 @@ import { useSprintFilter } from '@/composables/useSprintFilter.js';
  *   pick: (key: string) => void,
  * }} The `DropMenu` items and the handler for the key of the picked one.
  */
-export function useSprintMenu(sprint) {
+export const useSprintMenu = (sprint) => {
   const router = useRouter();
   const { canWrite } = useMeta();
   const { copy } = useCopy();
@@ -50,7 +50,7 @@ export function useSprintMenu(sprint) {
     return list;
   });
 
-  function pick(key) {
+  const pick = (key) => {
     const current = toValue(sprint);
     // The menu closes and returns focus to its button right after this call, so a dialog opens a tick later to
     // remember that button as the control to return to.
@@ -60,7 +60,7 @@ export function useSprintMenu(sprint) {
       if (!filtering.value) toggleFilter();
       router.push('/board');
     } else if (key === 'copy') copy(current.code, `Copied ${current.code}`);
-  }
+  };
 
   return { items, pick };
-}
+};

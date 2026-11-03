@@ -29,7 +29,7 @@ const WRITE_ITEMS = [
  *   open: () => void,
  * }} The menu's items, what a pick does, and a way to open the menu from a key.
  */
-export function useTicketActions(ticket, writes, { menu, trigger }) {
+export const useTicketActions = (ticket, writes, { menu, trigger }) => {
   const { close } = useTicketRoute();
   const { copyPath, copyTicketLink } = useCopy();
   const { canWrite } = useMeta();
@@ -38,23 +38,23 @@ export function useTicketActions(ticket, writes, { menu, trigger }) {
 
   const { confirmArchive, confirmDelete } = useTicketRemoval(writes);
 
-  async function archive(code) {
+  const archive = async (code) => {
     if (await confirmArchive(code)) close();
-  }
+  };
 
-  async function remove(code) {
+  const remove = async (code) => {
     if (await confirmDelete(code)) close();
-  }
+  };
 
-  async function run(key) {
+  const run = async (key) => {
     const t = toValue(ticket);
     if (key === 'link') return copyTicketLink(t.code);
     if (key === 'path') return copyPath(t.path);
     return key === 'archive' ? archive(t.code) : remove(t.code);
-  }
+  };
 
   /** Opens the menu under its button, as a click on it would. */
   const open = () => menu.value?.show(trigger.value?.$el);
 
   return { items, run, open };
-}
+};

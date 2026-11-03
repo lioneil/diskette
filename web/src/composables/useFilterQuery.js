@@ -3,10 +3,10 @@
 const NONE_TEXT = 'none';
 const INDEXED = /^([a-z]+)\[(\d+)\]$/;
 
-export function useFilterQuery(keys, none) {
+export const useFilterQuery = (keys, none) => {
   const wanted = new Set(keys);
 
-  function buildQuery(filters) {
+  const buildQuery = (filters) => {
     const query = {};
     for (const key of keys) {
       (filters[key] ?? []).forEach((value, i) => {
@@ -14,9 +14,9 @@ export function useFilterQuery(keys, none) {
       });
     }
     return query;
-  }
+  };
 
-  function parseFilters(query) {
+  const parseFilters = (query) => {
     const found = Object.fromEntries(keys.map((k) => [k, []]));
     for (const [name, raw] of Object.entries(query ?? {})) {
       const m = INDEXED.exec(name);
@@ -30,16 +30,16 @@ export function useFilterQuery(keys, none) {
       filters[key] = [...new Set(values)];
     }
     return filters;
-  }
+  };
 
-  function pickFilterQuery(query) {
+  const pickFilterQuery = (query) => {
     const picked = {};
     for (const [name, value] of Object.entries(query ?? {})) {
       const m = INDEXED.exec(name);
       if (m && wanted.has(m[1])) picked[name] = value;
     }
     return picked;
-  }
+  };
 
   return { buildQuery, parseFilters, pickFilterQuery };
-}
+};

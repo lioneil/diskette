@@ -37,7 +37,7 @@ const current = ref('');
  * }} The `DropMenu` items for a ticket, the handler for a picked key, the code the menu is for, the registration of
  *   the menu component, and the ways a row opens the menu and asks whether it is open for it.
  */
-export function usePlanningRowMenu(menu = null) {
+export const usePlanningRowMenu = (menu = null) => {
   const { tickets } = useBoard();
   const { canWrite } = useMeta();
   const { groupOf, groupsInOrder, rowsFor } = usePlanningGroups();
@@ -46,7 +46,7 @@ export function usePlanningRowMenu(menu = null) {
   const { copyTicketLink } = useCopy();
   const { open } = useTicketRoute();
 
-  function targets(from) {
+  const targets = (from) => {
     const list = groupsInOrder().map((g) => ({
       key: `to:${g.code}`,
       label: g.code === 'backlog' ? 'Backlog' : g.code,
@@ -57,9 +57,9 @@ export function usePlanningRowMenu(menu = null) {
     return list.length && list.at(-1).key === 'to:backlog'
       ? [...list.slice(0, -1), { separator: true }, list.at(-1)]
       : list;
-  }
+  };
 
-  function items(code) {
+  const items = (code) => {
     const card = tickets.value.find((t) => t.code === code);
     const list = [{ key: 'open', label: 'Open', icon: IconExternalLink }];
     const from = card && groupOf(code);
@@ -99,11 +99,11 @@ export function usePlanningRowMenu(menu = null) {
       );
     }
     return list;
-  }
+  };
 
   // The menu closes and returns focus to its opener right after this call, so a pick runs a tick later and the move
   // puts focus on the row in its new place after that.
-  function pick(key) {
+  const pick = (key) => {
     const code = current.value;
     nextTick(() => {
       if (key === 'open') open(code);
@@ -116,30 +116,30 @@ export function usePlanningRowMenu(menu = null) {
         if (group) moveToGroup(code, group, null, { animate: true });
       }
     });
-  }
+  };
 
-  function register(menu) {
+  const register = (menu) => {
     registered.value = menu;
     onBeforeUnmount(() => {
       if (registered.value === menu) registered.value = null;
     });
-  }
+  };
 
-  function showFor(code, el, opener = el, at = null) {
+  const showFor = (code, el, opener = el, at = null) => {
     current.value = code;
     registered.value?.value?.show(el, opener, at);
-  }
+  };
 
   const isOpenFor = (code) => current.value === code && registered.value?.value?.open === true;
 
-  function toggleFor(code, el) {
+  const toggleFor = (code, el) => {
     if (isOpenFor(code)) registered.value.value.hide();
     else showFor(code, el);
-  }
+  };
 
   if (menu) register(menu);
 
   const menuFor = (code) => ({ show: (el, opener, at) => showFor(code, el, opener, at) });
 
   return { items, pick, current, register, showFor, toggleFor, menuFor, isOpenFor };
-}
+};

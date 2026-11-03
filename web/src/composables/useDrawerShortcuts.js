@@ -24,7 +24,17 @@ import { useTicketRoute } from '@/composables/useTicketRoute.js';
  * @param {() => void} drawer.copyLink - Copies the ticket's link.
  * @param {() => void} drawer.copyPath - Copies the ticket's file path.
  */
-export function useDrawerShortcuts({ ticket, docs, documents, cover, fields, description, menu, copyLink, copyPath }) {
+export const useDrawerShortcuts = ({
+  ticket,
+  docs,
+  documents,
+  cover,
+  fields,
+  description,
+  menu,
+  copyLink,
+  copyPath,
+}) => {
   const { tickets } = useBoard();
   const { viewColumns } = useBoardView();
   const { canWrite } = useMeta();
@@ -34,7 +44,7 @@ export function useDrawerShortcuts({ ticket, docs, documents, cover, fields, des
 
   // The ticket before (by -1) or after (by 1) the open one in its column, in the order the board shows them, or in
   // the board's own order when a filter hides the open ticket. It stops at the ends of the column.
-  function step(by) {
+  const step = (by) => {
     const t = toValue(ticket);
     const shown = viewColumns.value.find((c) => c.name === t.column)?.tickets.map((x) => x.code) ?? [];
     const lane = shown.includes(t.code) ? shown : tickets.value.filter((x) => x.column === t.column).map((x) => x.code);
@@ -42,12 +52,12 @@ export function useDrawerShortcuts({ ticket, docs, documents, cover, fields, des
     if (at < 0) return;
     const next = lane[at + by];
     if (next) openTicket(next);
-  }
+  };
 
   // Reads a document, or closes it when it is the one open, with the focus back on its row.
-  function read(doc) {
+  const read = (doc) => {
     if (doc) documents.toggle(doc.path, { returnFocus: true });
-  }
+  };
 
   // Wraps an action on the ticket so a covering document steps back first.
   const onTicket = (run) => async () => {
@@ -73,15 +83,15 @@ export function useDrawerShortcuts({ ticket, docs, documents, cover, fields, des
     more: onTicket(() => menu.value?.open()),
   };
 
-  function onKey(e) {
+  const onKey = (e) => {
     if (e.ctrlKey || e.metaKey || e.altKey || e.defaultPrevented || e.repeat || !toValue(ticket)) return;
     if (isAnyOpen.value || document.querySelector('.dk-menu, .dk-pop, .dk-linkpop') || isTyping(e.target)) return;
     const row = findRow('drawer', e);
     if (!row?.action || (row.write && !canWrite.value)) return;
     e.preventDefault();
     actions[row.action](e.key);
-  }
+  };
 
   document.addEventListener('keydown', onKey);
   onScopeDispose(() => document.removeEventListener('keydown', onKey));
-}
+};
