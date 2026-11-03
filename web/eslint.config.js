@@ -1,11 +1,22 @@
 import js from '@eslint/js';
 import prettier from 'eslint-config-prettier/flat';
+import jsdoc from 'eslint-plugin-jsdoc';
 import pluginVue from 'eslint-plugin-vue';
 import globals from 'globals';
 import local from './eslint/plugin.js';
 
 const parentImports = { group: ['../**'], message: 'Import across folders with the @/ alias.' };
+const extensionImports = {
+  regex: '^(\\.{1,2}/|@/).*(?<!\\.(js|vue|css|json))$',
+  message: 'Write the file extension: .js, .vue, .css or .json.',
+};
 const apiImports = { group: ['@/api/*'], message: 'Only composables call the API; reach it through a composable.' };
+
+const exportedFunctions = [
+  'ExportNamedDeclaration > VariableDeclaration > VariableDeclarator > ArrowFunctionExpression',
+  'ExportNamedDeclaration > VariableDeclaration > VariableDeclarator > FunctionExpression',
+  'ExportNamedDeclaration > FunctionDeclaration',
+];
 
 export default [
   { ignores: ['dist/**', 'node_modules/**'] },
@@ -32,36 +43,134 @@ export default [
       'vue/define-macros-order': 'error',
       'vue/no-v-html': 'error',
       'local/folder-structure': 'error',
-      'no-restricted-imports': ['error', { patterns: [parentImports, apiImports] }],
+      'no-restricted-imports': ['error', { patterns: [parentImports, apiImports, extensionImports] }],
     },
   },
   {
     files: ['src/composables/**/*.js', 'src/api/**/*.js'],
-    rules: { 'no-restricted-imports': ['error', { patterns: [parentImports] }] },
+    rules: { 'no-restricted-imports': ['error', { patterns: [parentImports, extensionImports] }] },
   },
   {
     files: ['src/**/*.vue'],
     rules: {
       'local/no-littering': 'error',
+      'local/class-name-prefix': 'error',
       'local/no-global-component-class': 'error',
-      'local/no-shared-class': [
-        'error',
-        // The six illustrations each carry dk-fi, a family of glyphs that Sidebar.vue styles, like Gesso's .i.
-        { 'dk-fi': "Names a family of glyphs that their parent, Sidebar.vue, styles, like Gesso's .i." },
-      ],
+      'local/no-shared-class': 'error',
+      'local/import-direction': 'error',
     },
   },
   { files: ['src/composables/**/*.js'], rules: { 'local/composable-shape': 'error' } },
+  { files: ['src/props/**/*.js'], rules: { 'local/props-shape': 'error' } },
   { files: ['src/components/icons/**/*.vue'], rules: { 'local/icon-shape': 'error' } },
   {
     files: ['src/**/*.vue'],
-    ignores: ['src/components/controls/**'],
+    ignores: ['src/components/{controls,containers,icons,illustrations,animations}/**'],
+    rules: {
+      'local/no-unstyled-class': 'error',
+      'vue/no-restricted-html-elements': [
+        'error',
+        {
+          element: ['div', 'span', 'section', 'article', 'aside', 'nav', 'header', 'footer', 'main', 'form'],
+          message: 'Use Flex, Grid or Block from components/containers/, and pass the element as tag.',
+        },
+        {
+          element: ['table', 'caption', 'thead', 'tbody', 'tfoot', 'tr', 'th', 'td'],
+          message: 'Use PlainTable and its parts, or DataTable, from components/containers/.',
+        },
+        { element: ['ul', 'ol', 'li'], message: 'Use List and ListItem from components/containers/.' },
+        { element: ['fieldset', 'legend'], message: 'Use ControlGroup from components/controls/.' },
+        {
+          element: ['button', 'input', 'select', 'textarea', 'label'],
+          message: 'Use a control from components/controls/.',
+        },
+      ],
+    },
+  },
+  {
+    files: ['src/components/{containers,icons,illustrations,animations}/**/*.vue'],
     rules: {
       'vue/no-restricted-html-elements': [
         'error',
-        { element: ['button', 'input', 'select', 'textarea'], message: 'Use a control from components/controls/.' },
+        {
+          element: ['button', 'input', 'select', 'textarea', 'label'],
+          message: 'Use a control from components/controls/.',
+        },
+        { element: ['fieldset', 'legend'], message: 'Use ControlGroup from components/controls/.' },
+      ],
+    },
+  },
+  {
+    ...jsdoc.configs['flat/recommended-error'],
+    files: ['src/**/*.{js,vue}'],
+  },
+  {
+    files: ['src/**/*.{js,vue}'],
+    settings: { jsdoc: { mode: 'typescript' } },
+    rules: {
+      'jsdoc/require-jsdoc': [
+        'error',
+        {
+          publicOnly: true,
+          require: { ArrowFunctionExpression: true, FunctionExpression: true },
+        },
+      ],
+      'jsdoc/check-tag-names': 'error',
+      'jsdoc/check-types': 'error',
+      'jsdoc/require-param': ['error', { contexts: exportedFunctions }],
+      'jsdoc/require-returns': ['error', { contexts: exportedFunctions }],
+      'jsdoc/require-hyphen-before-param-description': ['error', 'always'],
+      'jsdoc/tag-lines': ['error', 'never', { startLines: 1 }],
+      'no-restricted-syntax': [
+        'error',
+        { selector: 'ClassDeclaration', message: 'Write functions, not classes.' },
+        { selector: 'ClassExpression', message: 'Write functions, not classes.' },
+        { selector: 'ThisExpression', message: 'Avoid this; close over the values instead.' },
+      ],
+    },
+  },
+  {
+    files: ['src/**/*.{js,vue}'],
+    rules: {
+      'prefer-const': 'error',
+      'no-var': 'error',
+      'func-style': ['error', 'expression'],
+      'prefer-arrow-callback': 'error',
+      eqeqeq: ['error', 'always', { null: 'ignore' }],
+      'prefer-template': 'error',
+      'no-else-return': 'error',
+      'no-nested-ternary': 'error',
+      'object-shorthand': 'error',
+      'no-throw-literal': 'error',
+      'prefer-promise-reject-errors': 'error',
+      'sort-imports': ['error', { ignoreDeclarationSort: true }],
+      camelcase: 'error',
+      'line-comment-position': ['error', { position: 'above' }],
+      'no-warning-comments': 'error',
+      'no-console': ['error', { allow: ['warn', 'error'] }],
+    },
+  },
+  {
+    // publicOnly skips everything in <script setup>, which exports nothing, so components list the macro contexts.
+    files: ['src/**/*.vue'],
+    rules: {
+      'jsdoc/require-jsdoc': [
+        'error',
+        {
+          require: { ArrowFunctionExpression: false, FunctionExpression: false, FunctionDeclaration: false },
+          contexts: [
+            'CallExpression[callee.name="defineProps"] > ObjectExpression > Property',
+            'CallExpression[callee.name="defineProps"] > CallExpression > ObjectExpression > Property',
+            'VariableDeclaration:has(VariableDeclarator > CallExpression[callee.name="defineEmits"])',
+          ],
+        },
       ],
     },
   },
   prettier,
+  // eslint-config-prettier turns curly off, so it is set again after it.
+  {
+    files: ['src/**/*.{js,vue}'],
+    rules: { curly: ['error', 'multi-line'] },
+  },
 ];

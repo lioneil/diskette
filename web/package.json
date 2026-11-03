@@ -12,8 +12,9 @@
     "lint:format": "prettier --check .",
     "lint:css": "stylelint \"src/**/*.{vue,css}\"",
     "lint:spelling": "cspell --no-progress",
+    "lint:types": "vue-tsc --noEmit -p jsconfig.json",
     "lint:rules": "node --test \"eslint/rules/*.test.js\"",
-    "format": "prettier --write . && eslint --fix ."
+    "format": "prettier --write ."
   },
   "dependencies": {
     "@tiptap/core": "3.32.0",
@@ -36,6 +37,7 @@
     "cspell": "10.4.0",
     "eslint": "10.13.0",
     "eslint-config-prettier": "10.1.8",
+    "eslint-plugin-jsdoc": "65.4.2",
     "eslint-plugin-vue": "10.12.0",
     "globals": "17.13.0",
     "happy-dom": "21.0.1",
@@ -43,8 +45,10 @@
     "prettier": "3.9.10",
     "stylelint": "17.16.0",
     "stylelint-config-html": "2.0.0",
+    "typescript": "6.0.3",
     "vite": "8.3.4",
     "vitest": "5.0.4",
-    "vue-eslint-parser": "10.4.1"
+    "vue-eslint-parser": "10.4.1",
+    "vue-tsc": "3.3.14"
   }
 }

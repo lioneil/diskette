@@ -1,9 +1,10 @@
 // Every file under src/ is in one of the folders the style guide allows, named the way that folder names files.
 const ALLOWED = [
-  /^(main\.js|App\.vue|router\.js|preferences\.js)$/,
-  /^api\/[a-z][A-Za-z0-9]*\.js$/,
-  /^composables\/use[A-Z][A-Za-z0-9]*\.js$/,
-  /^directives\/[a-z][A-Za-z0-9]*\.js$/,
+  /^(main\.[jt]s|App\.vue|router\.[jt]s|preferences\.[jt]s)$/,
+  /^api\/[a-z][A-Za-z0-9]*\.[jt]s$/,
+  /^composables\/use[A-Z][A-Za-z0-9]*\.[jt]s$/,
+  /^props\/make[A-Z][A-Za-z0-9]*Props\.[jt]s$/,
+  /^directives\/[a-z][A-Za-z0-9]*\.[jt]s$/,
   /^pages\/([a-z0-9-]+\/)*([a-z0-9-]+|\[[a-z][A-Za-z0-9]*\])\.vue$/,
   /^layouts\/[a-z0-9-]+\.vue$/,
   /^components\/[a-z][a-z0-9-]*\/[A-Z][A-Za-z0-9]*\.vue$/,

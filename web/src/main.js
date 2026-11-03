@@ -1,3 +1,5 @@
+/// <reference types="vite/client" />
+
 import { createApp } from 'vue';
 import '@/styles/imago-tokens.css';
 import '@/styles/imago-components.css';

@@ -4,12 +4,14 @@ import { cached, renderedClasses, srcRoot } from '../classes.js';
 
 const isReducedMotion = (rule) => rule.parent?.name === 'media' && /prefers-reduced-motion/.test(rule.parent.params);
 
-// The dk-* classes the global stylesheet names in selectors. The reduced-motion block names component classes on purpose.
+// The classes the global stylesheet names in selectors. The reduced-motion block names component classes on purpose.
 const globalClasses = (css) => {
   const classes = new Set();
   postcss.parse(css).walkRules((rule) => {
     if (isReducedMotion(rule)) return;
-    for (const [, name] of rule.selector.matchAll(/\.(dk-[A-Za-z0-9_-]+)/g)) classes.add(name);
+    // Attribute selectors and strings can hold a dot that is not a class.
+    const selector = rule.selector.replace(/\[[^\]]*\]|"[^"]*"|'[^']*'/g, '');
+    for (const [, name] of selector.matchAll(/\.(-?[A-Za-z_][\w-]*)/g)) classes.add(name);
   });
   return classes;
 };

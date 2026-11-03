@@ -1,4 +1,5 @@
 import { describe, it } from 'node:test';
+import { createRequire } from 'node:module';
 import { RuleTester } from 'eslint';
 import vueParser from 'vue-eslint-parser';
 import rule from './no-littering.js';
@@ -9,6 +10,15 @@ RuleTester.it = it;
 const tester = new RuleTester({
   languageOptions: { parser: vueParser, ecmaVersion: 'latest', sourceType: 'module' },
 });
+
+// The TypeScript cases run only where @typescript-eslint/parser is installed.
+const tsParser = (() => {
+  try {
+    return createRequire(import.meta.url)('@typescript-eslint/parser');
+  } catch {
+    return null;
+  }
+})();
 
 const sfc = (script, template = '<div />') =>
   `<script setup>\n${script}\n</script>\n<template>${template}</template>\n`;
@@ -102,3 +112,48 @@ tester.run('no-littering', rule, {
     },
   ],
 });
+
+if (tsParser) {
+  const tsTester = new RuleTester({
+    languageOptions: {
+      parser: vueParser,
+      parserOptions: { parser: tsParser },
+      ecmaVersion: 'latest',
+      sourceType: 'module',
+    },
+  });
+  const tsSfc = (script, template = '<div />') =>
+    `<script setup lang="ts">\n${script}\n</script>\n<template>${template}</template>\n`;
+
+  tsTester.run('no-littering (TypeScript)', rule, {
+    valid: [
+      { filename: 'A.vue', code: tsSfc("const NAMES = ['a', 'b'] as const;") },
+      { filename: 'A.vue', code: tsSfc("const LABEL = 'x' as string;") },
+      { filename: 'A.vue', code: tsSfc("const SORTS = [{ key: 'manual' }] satisfies Sort[];") },
+      { filename: 'A.vue', code: tsSfc("const SORTS = { key: 'manual' } as const satisfies Sort;") },
+      { filename: 'A.vue', code: tsSfc('const typed: number = 2;') },
+      { filename: 'A.vue', code: tsSfc('const shown = ref<boolean>(false);') },
+      { filename: 'A.vue', code: tsSfc("interface Row { id: number }\ntype Key = 'a' | 'b';") },
+      { filename: 'A.vue', code: tsSfc('const props = defineProps<{ title: string }>();') },
+      { filename: 'A.vue', code: tsSfc("import type { Row } from '@/composables/useRows.ts';") },
+      {
+        filename: 'A.vue',
+        code: tsSfc('const emit = defineEmits<{ close: [] }>();', '<button @click="emit(\'close\')">x</button>'),
+      },
+    ],
+    invalid: [
+      {
+        filename: 'A.vue',
+        code: tsSfc('const address = window.location.origin as string;'),
+        errors: [{ messageId: 'statement' }],
+      },
+      { filename: 'A.vue', code: tsSfc('const n = load() as number;'), errors: [{ messageId: 'statement' }] },
+      {
+        filename: 'A.vue',
+        code: tsSfc('const toggle = (() => {}) satisfies Fn;'),
+        errors: [{ messageId: 'statement' }, { messageId: 'function' }],
+      },
+      { filename: 'A.vue', code: tsSfc('function toggle(): void {}'), errors: [{ messageId: 'function' }] },
+    ],
+  });
+}
