@@ -4,6 +4,8 @@ A local-first issue tracker that keeps its tickets as markdown files in your git
 
 Diskette is in early development and written in Go. The web board is a Vue 3 single-page app embedded in the binary.
 
+On the web board the Done column shows the tickets done in the active sprint, or in the last 14 days by a setting, and Show all done at its foot shows the rest.
+
 ## Building
 
 ```bash

@@ -198,7 +198,17 @@ export function useTicketWrites(open = null) {
     const card = tickets.value.find((t) => t.code === code);
     if (!card) return null;
     const from = { column: card.column, position: tickets.value.filter((t) => t.column === card.column).indexOf(card) };
+    const resolvedLane = (name) => columns.value.find((c) => c.name === name)?.resolved === true;
+    const hadResolved = 'resolved' in card;
+    const was = card.resolved;
     tickets.value = placeCard(tickets.value, code, column, position ?? Infinity);
+    if (resolvedLane(column) !== resolvedLane(from.column)) {
+      const at = new Date().toISOString();
+      tickets.value = tickets.value.map((t) => {
+        if (t.code !== code) return t;
+        return resolvedLane(column) ? { ...t, resolved: at } : without(t, 'resolved');
+      });
+    }
     const shown = patchOpen(code, { column });
     try {
       const saved = await run(code, () => moveTicket(code, column, position, keepalive));
@@ -207,7 +217,10 @@ export function useTicketWrites(open = null) {
         toast(said ?? (column === from.column ? `Moved ${code} within ${column}` : `Moved ${code} to ${column}`));
       return saved;
     } catch (e) {
-      tickets.value = placeCard(tickets.value, code, from.column, from.position);
+      tickets.value = placeCard(tickets.value, code, from.column, from.position).map((t) => {
+        if (t.code !== code) return t;
+        return hadResolved ? { ...t, resolved: was } : without(t, 'resolved');
+      });
       if (shown) patchOpen(code, shown);
       fail(e);
       return null;

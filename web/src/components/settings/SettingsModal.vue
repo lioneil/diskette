@@ -3,10 +3,12 @@ import { computed } from 'vue';
 import FadeTransition from '@/components/animations/FadeTransition.vue';
 import Button from '@/components/controls/Button.vue';
 import Modal from '@/components/controls/Modal.vue';
+import RadioGroup from '@/components/controls/RadioGroup.vue';
 import SectionLabel from '@/components/controls/SectionLabel.vue';
 import IconMonitor from '@/components/icons/IconMonitor.vue';
 import IconMoon from '@/components/icons/IconMoon.vue';
 import IconSun from '@/components/icons/IconSun.vue';
+import { useDoneWindow } from '@/composables/useDoneWindow.js';
 import { useMeta } from '@/composables/useMeta.js';
 import { useSettingsModal } from '@/composables/useSettingsModal.js';
 import { useTheme } from '@/composables/useTheme.js';
@@ -14,11 +16,16 @@ import { useTheme } from '@/composables/useTheme.js';
 const { meta } = useMeta();
 const { theme, setTheme } = useTheme();
 const { isOpen, close, address } = useSettingsModal();
+const { setting } = useDoneWindow();
 
 const themes = [
   { key: 'system', label: 'System', icon: IconMonitor },
   { key: 'light', label: 'Light', icon: IconSun },
   { key: 'dark', label: 'Dark', icon: IconMoon },
+];
+const windows = [
+  { value: 'sprint', label: 'Active sprint', hint: 'Falls back to the last 14 days when no sprint is active.' },
+  { value: 'days', label: 'Last 14 days' },
 ];
 const me = computed(() => meta.value?.me);
 </script>
@@ -49,6 +56,18 @@ const me = computed(() => meta.value?.me);
                     <component :is="t.icon" class="s16" /> {{ t.label }}
                   </Button>
                 </div>
+              </div>
+            </div>
+          </section>
+          <section class="dk-set">
+            <SectionLabel tag="h3">Board</SectionLabel>
+            <p class="dk-set-desc">
+              Which tickets the Done column shows. Remembered in this browser. The button at the foot of the column
+              shows the rest.
+            </p>
+            <div class="dk-set-card">
+              <div class="dk-set-row dk-set-stack">
+                <RadioGroup v-model="setting" label="Done column" :options="windows" />
               </div>
             </div>
           </section>

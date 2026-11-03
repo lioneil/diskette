@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { editTicket, moveTicket } from '@/api/tickets.js';
+import { useBoardView } from '@/composables/useBoardView.js';
 import { useBoard } from '@/composables/useBoard.js';
 import { useMeta } from '@/composables/useMeta.js';
 import { useToast } from '@/composables/useToast.js';
@@ -195,5 +196,60 @@ describe('an edit with a position', () => {
     hold();
     useTicketWrites().saveEdit('DEV-0001', { sprint: '', position: 0 }, 'h');
     expect(ranks()['DEV-0001']).toBeUndefined();
+  });
+});
+
+describe('the resolved time of a moved card', () => {
+  const lanes = [
+    { name: 'todo', resolved: false },
+    { name: 'done', resolved: true },
+    { name: 'closed', resolved: true },
+  ];
+  const doneLane = () => useBoardView().viewColumns.value.find((c) => c.name === 'done');
+  const find = (code) => useBoard().tickets.value.find((t) => t.code === code);
+  let answer;
+
+  beforeEach(() => {
+    vi.resetAllMocks();
+    answer = {};
+    useMeta().meta.value = { columns: lanes };
+    useBoard().tickets.value = [
+      card('ABC-0001', 'todo', 1),
+      { ...card('ABC-0002', 'done', 1), resolved: '2020-01-01T00:00:00.000Z' },
+      { ...card('ABC-0003', 'closed', 1), resolved: '2020-01-01T00:00:00.000Z' },
+    ];
+    moveTicket.mockImplementation(() => new Promise((resolve, reject) => Object.assign(answer, { resolve, reject })));
+  });
+
+  afterEach(async () => {
+    answer.resolve?.({ code: 'ABC-0000' });
+    await Promise.resolve();
+  });
+
+  it('shows a card moved into a resolved lane before the server answers', async () => {
+    useTicketWrites().move('ABC-0001', 'done', null);
+    expect(doneLane().tickets.map((t) => t.code)).toContain('ABC-0001');
+  });
+
+  it('puts the old column back and no resolved time when the move is refused', async () => {
+    const moving = useTicketWrites().move('ABC-0001', 'done', null);
+    answer.reject(new Error('refused'));
+    await moving;
+    expect(find('ABC-0001').column).toBe('todo');
+    expect(find('ABC-0001')).not.toHaveProperty('resolved');
+  });
+
+  it('clears the resolved time of a card moved out of a resolved lane, and restores it when refused', async () => {
+    const moving = useTicketWrites().move('ABC-0002', 'todo', null);
+    expect(find('ABC-0002')).not.toHaveProperty('resolved');
+    answer.reject(new Error('refused'));
+    await moving;
+    expect(find('ABC-0002').column).toBe('done');
+    expect(find('ABC-0002').resolved).toBe('2020-01-01T00:00:00.000Z');
+  });
+
+  it('keeps the resolved time of a card moved between resolved lanes', () => {
+    useTicketWrites().move('ABC-0003', 'done', null);
+    expect(find('ABC-0003').resolved).toBe('2020-01-01T00:00:00.000Z');
   });
 });

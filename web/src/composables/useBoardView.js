@@ -2,6 +2,7 @@ import { computed, reactive, ref, watch } from 'vue';
 import { PREFERENCES } from '@/preferences.js';
 import { useTicketMatch } from '@/composables/useTicketMatch.js';
 import { useBoard } from './useBoard.js';
+import { useDoneWindow } from './useDoneWindow.js';
 import { useMeta } from './useMeta.js';
 
 // Filter, sort and grouping for the board. Never mutates its inputs.
@@ -74,10 +75,15 @@ function sortTickets(tickets, sort) {
   return indexed.map((p) => p[0]);
 }
 
-function groupByColumn(tickets, columns) {
+// recent is null while the board is filtering, so every match shows whatever its age.
+function groupByColumn(tickets, columns, recent, showAll) {
   return columns
     .filter((c) => !c.hidden)
-    .map((c) => ({ name: c.name, tickets: tickets.filter((t) => t.column === c.name) }));
+    .map((c) => {
+      const all = tickets.filter((t) => t.column === c.name);
+      const kept = recent && c.resolved ? all.filter(recent) : all;
+      return { name: c.name, tickets: showAll ? all : kept, total: all.length, hidden: all.length - kept.length };
+    });
 }
 
 const STORAGE_KEY = PREFERENCES.boardView;
@@ -88,6 +94,9 @@ const RENAMED_PRIORITIES = { Highest: 'Critical', Lowest: 'Trivial' };
 const text = ref('');
 const filters = reactive(structuredClone(DEFAULT_FILTERS));
 const sort = reactive({ ...DEFAULT_SORT });
+const filtering = computed(
+  () => text.value.trim() !== '' || Object.keys(DEFAULT_FILTERS).some((k) => filters[k].length),
+);
 
 // Restores the saved filters and sort. Storage that throws or holds something unreadable leaves the defaults.
 function restore() {
@@ -118,9 +127,14 @@ watch([filters, sort], save, { deep: true });
 
 const { columns, tickets } = useBoard();
 
-const viewColumns = computed(() =>
-  groupByColumn(sortTickets(filterTickets(tickets.value, text.value, filters), sort), columns.value),
-);
+const { showAll, windowStart, isRecent } = useDoneWindow();
+
+const viewColumns = computed(() => {
+  const start = windowStart(Date.now());
+  const recent = filtering.value ? null : (t) => isRecent(t, start);
+  const sorted = sortTickets(filterTickets(tickets.value, text.value, filters), sort);
+  return groupByColumn(sorted, columns.value, recent, showAll.value);
+});
 
 // The collapsed lanes, by column name. They are kept in this browser, per project folder.
 const collapsed = reactive(new Set());
@@ -192,6 +206,7 @@ export function useBoardView() {
     text,
     filters,
     sort,
+    filtering,
     viewColumns,
     collapsed,
     toggleColumn,
