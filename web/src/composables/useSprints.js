@@ -25,6 +25,17 @@ function accept(list) {
   error.value = null;
 }
 
+// Awaits the list for the numbered request, keeping a failure in `error` and letting the next load try again.
+const fetchSprints = async (request) => {
+  try {
+    const list = await listSprints();
+    if (request === latest) accept(list);
+  } catch (e) {
+    loading = null;
+    error.value = e;
+  }
+};
+
 /**
  * Loads the sprints once, and again on the next call after a failure. A response older than the latest request is
  * ignored. A failure is kept in `error`.
@@ -36,17 +47,6 @@ function loadSprints() {
   loading = fetchSprints(request);
   return loading;
 }
-
-// Awaits the list for the numbered request, keeping a failure in `error` and letting the next load try again.
-const fetchSprints = async (request) => {
-  try {
-    const list = await listSprints();
-    if (request === latest) accept(list);
-  } catch (e) {
-    loading = null;
-    error.value = e;
-  }
-};
 
 /**
  * Fetches the sprints again, and keeps the old list when the request fails. A response older than the latest request

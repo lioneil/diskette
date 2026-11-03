@@ -17,7 +17,7 @@ defineProps({
 });
 const emit = defineEmits(['keep', 'take', 'copy', 'reload']);
 
-const { isOn: showing, toggle } = useToggle();
+const { isOn: isShowing, toggle } = useToggle();
 </script>
 
 <template>
@@ -25,7 +25,7 @@ const { isOn: showing, toggle } = useToggle();
     <div class="callout warning dk-note-callout" role="status">
       <IconRefreshCw />
       <span class="callout-title">{{ code }} changed on disk</span>
-      <span v-if="showing" class="callout-body dk-disk">
+      <span v-if="isShowing" class="callout-body dk-disk">
         <Markdown v-if="markdown" :source="theirs" />
         <template v-else>
           The title on disk is <b>{{ theirs }}</b
@@ -33,8 +33,8 @@ const { isOn: showing, toggle } = useToggle();
         </template>
       </span>
       <span class="callout-actions">
-        <Button variant="outline" size="xs" :aria-expanded="showing" @mousedown.prevent @click="toggle">
-          {{ showing ? 'Hide changes' : 'Show changes' }}
+        <Button variant="outline" size="xs" :aria-expanded="isShowing" @mousedown.prevent @click="toggle">
+          {{ isShowing ? 'Hide changes' : 'Show changes' }}
         </Button>
         <Button variant="outline" size="xs" @mousedown.prevent @click="emit('reload')">Reload</Button>
       </span>

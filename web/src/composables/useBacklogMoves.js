@@ -169,11 +169,11 @@ export function useBacklogMoves() {
   // move left them.
   function inOrder(code, work) {
     const before = queued.get(code);
-    const run = async () => {
+    const afterPrevious = async () => {
       await before.catch(() => {});
       return work();
     };
-    const mine = before ? run() : work();
+    const mine = before ? afterPrevious() : work();
     queued.set(code, mine);
     return mine.finally(() => {
       if (queued.get(code) === mine) queued.delete(code);
