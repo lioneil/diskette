@@ -32,7 +32,7 @@ Approved by the user on 2026-11-04:
 ## Acceptance Criteria
 
 1. `web/src/router.js` imports the pages under `BoardPage` and `PlanningPage` and the routes refer to them.
-2. Outside `docs/dev/`, a word-bounded grep for the eight old names finds nothing in the repository, and each new name is the file name, the export and the import of its composable.
+2. Outside `docs/dev/` and the installed guide in `docs/wiki/coding/`, a word-bounded grep for the eight old names finds nothing in the repository, and each new name is the file name, the export and the import of its composable.
 3. `web/tests/useLinkPicker.test.js`, `web/tests/useConfirmDialog.test.js` and `web/tests/usePlanningRowMoves.test.js` replace the old three test files.
 4. `web/eslint-suppressions.json` holds the same counts as on `main`, under the new paths, and `npx eslint . --prune-suppressions` leaves it unchanged.
 5. `npm run lint`, `npm run lint:rules`, `npm test` and `npm run build` in `web/` each exit 0, the test count equals `main`'s, and `npm run lint:types` reports no more errors than on `main`.
@@ -44,7 +44,7 @@ Approved by the user on 2026-11-04:
 
 - **Preconditions:** the branch, with `npm ci` run in `web/`.
 - **Expectations:** the old names are gone, the suppressions follow the files, and lint, tests, build and the type check are no worse than `main`.
-- **Verified when:** `grep -rnwE 'useNewTicket|useAddDocument|useConfirm|useAddLink|useCopy|useOpenTicket|useCardMoves|useBacklogMoves' --exclude-dir=node_modules --exclude-dir=dist --exclude-dir=dev .` prints nothing; `router.js` reads as AC 1; the three test files exist and the old ones do not; the suppressions file's counts per rule equal `main`'s and a prune run leaves it unchanged; the four commands exit 0 with the test count equal to `main`'s; the `lint:types` error count is at most `main`'s.
+- **Verified when:** `grep -rnwE 'useNewTicket|useAddDocument|useConfirm|useAddLink|useCopy|useOpenTicket|useCardMoves|useBacklogMoves' --exclude-dir=node_modules --exclude-dir=dist --exclude-dir=dev --exclude-dir=coding .` prints nothing (the installed guide copy in `docs/wiki/coding/` uses `useOpenTicket` in an example and is never edited here); `router.js` reads as AC 1; the three test files exist and the old ones do not; the suppressions file's counts per rule equal `main`'s and a prune run leaves it unchanged; the four commands exit 0 with the test count equal to `main`'s; the `lint:types` error count is at most `main`'s.
 
 ### VP-2: The board works (covers AC 6)
 

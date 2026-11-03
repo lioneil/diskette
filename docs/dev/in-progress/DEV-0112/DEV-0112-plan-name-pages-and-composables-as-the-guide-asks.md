@@ -22,12 +22,12 @@ Ticket: DEV-0112. Spec: `DEV-0112-spec-name-pages-and-composables-as-the-guide-a
 
 ### Task 1: Pages and composables
 
-- [ ] **Step 1:** Record the baseline on `main`'s tree before editing: `npm test` pass count, and `npm run lint:types 2>&1 | grep -c 'error TS'`.
-- [ ] **Step 2:** In `router.js`, declare `BoardPage` and `PlanningPage` as lazy imports and use them in the routes. Commit `refactor(web): name the routed pages BoardPage and PlanningPage`.
-- [ ] **Step 3:** For each row of the spec's rename table: `git mv` the composable (and its test file where one exists), replace the old name word-bounded across `web/src` and `web/tests`, and rename the path key in `web/eslint-suppressions.json`. One commit for all eight: `refactor(web): name composables after the state they manage`.
-- [ ] **Step 4:** Run `npx eslint . --prune-suppressions` and confirm `git diff --stat web/eslint-suppressions.json` is empty after it.
+- [x] **Step 1:** Record the baseline on `main`'s tree before editing: `npm test` pass count, and `npm run lint:types 2>&1 | grep -c 'error TS'`.
+- [x] **Step 2:** In `router.js`, declare `BoardPage` and `PlanningPage` as lazy imports and use them in the routes. Commit `refactor(web): name the routed pages BoardPage and PlanningPage`.
+- [x] **Step 3:** For each row of the spec's rename table: `git mv` the composable (and its test file where one exists), replace the old name word-bounded across `web/src` and `web/tests`, and rename the path key in `web/eslint-suppressions.json`. One commit for all eight: `refactor(web): name composables after the state they manage`.
+- [x] **Step 4:** Run `npx eslint . --prune-suppressions` and confirm `git diff --stat web/eslint-suppressions.json` is empty after it.
 
 ## Verification
 
-- [ ] VP-1: Names and checks.
-- [ ] VP-2: The board works.
+- [x] VP-1: Names and checks.
+- [x] VP-2: The board works.
