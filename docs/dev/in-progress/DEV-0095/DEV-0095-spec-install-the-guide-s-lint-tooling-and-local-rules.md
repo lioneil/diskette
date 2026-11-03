@@ -16,6 +16,8 @@ Ticket: DEV-0095, part of the epic DEV-0094. Design approved 2026-11-03, with ES
   - the JSDoc preset is `jsdoc.configs['flat/recommended-error']` in place of `flat/recommended`, because the latter sets its rules to warn, ESLint suppresses only errors, and `lint:js` runs with `--max-warnings 0`;
   - the `dk-fi` allow entry on `local/no-shared-class` is dropped, because new code writes no `dk-` class and the illustrations that write it are in the suppressions file.
 - `lint:js` keeps `--max-warnings 0`.
+- `format` runs `prettier --write .` only, while the suppressions file exists. `eslint --fix` also rewrites suppressed reports: on a copy of `web/` it changed 155 files and left 289 new errors. DEV-0113 restores the guide's `prettier --write . && eslint --fix .`.
+- `eslint-suppressions.json` is in `.prettierignore`, because ESLint rewrites it in its own format on every prune.
 - `lint:types` (`vue-tsc --noEmit -p jsconfig.json`) is added and stays out of `npm run lint`, because `src/` has 56 type errors today. DEV-0099 fixes them and adds it to `lint`.
 - Only the three new packages are installed: `eslint-plugin-jsdoc@65.4.2`, `typescript@6.0.3` and `vue-tsc@3.3.14`, exact. The versions `web/` already has stay as they are, and DEV-0113 matches them to the guide.
 - `src/main.js` opens with `/// <reference types="vite/client" />`, so the type check knows `import.meta.env` and CSS imports.
