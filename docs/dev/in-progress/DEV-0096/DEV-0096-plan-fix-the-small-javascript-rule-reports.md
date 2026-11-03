@@ -28,20 +28,20 @@ Ticket: DEV-0096. Spec: `DEV-0096-spec-fix-the-small-javascript-rule-reports.md`
 
 **Files:** `web/src/api/files.js`, `web/src/api/sprints.js`, `web/src/api/tickets.js`, and in `web/src/composables/`: `useAddDocument.js`, `useBoardScroll.js`, `useBoardView.js`, `useBodyEditor.js`, `useDocumentLabel.js`, `useDrawerStack.js`, `usePlanningFilterAnnouncement.js`, `usePlanningNavigation.js`, `useTicketFields.js`, `useTicketWrites.js`, and `web/eslint-suppressions.json`.
 
-- [ ] **Step 1:** List the reports with suppressions ignored: `E=$(mktemp) && echo '{}' > $E && npx eslint . --suppressions-location $E --format json -o $E.out.json`, then count the messages of `no-nested-ternary`, `curly`, `prefer-template` and `camelcase` in `$E.out.json`. Expect 6, 3, 2 and 3 at the lines in Code grounding.
-- [ ] **Step 2:** Fix each site. Nested ternary: a lookup object, early returns, or a small helper, whichever is plainest. `curly`: join the line or add braces. `prefer-template`: a template literal. `camelcase`: rename the destructured or local binding to camelCase (`expectedHash`, `docKinds`) and keep the snake_case key on the wire (`{ expected_hash: expectedHash }`).
-- [ ] **Step 3:** Step 1's command counts 0 for the four rules.
-- [ ] **Step 4:** `npx eslint --prune-suppressions`, then `grep -cE '"(no-nested-ternary|curly|prefer-template|camelcase)"' eslint-suppressions.json` prints 0, and `git diff eslint-suppressions.json` shows only removals.
-- [ ] **Step 5:** `npm run lint` and `npm test` exit 0.
-- [ ] **Step 6:** Commit: `refactor(web): clear nested ternaries, braceless ifs, string concatenation and snake_case names`.
+- [x] **Step 1:** List the reports with suppressions ignored: `E=$(mktemp) && echo '{}' > $E && npx eslint . --suppressions-location $E --format json -o $E.out.json`, then count the messages of `no-nested-ternary`, `curly`, `prefer-template` and `camelcase` in `$E.out.json`. Expect 6, 3, 2 and 3 at the lines in Code grounding.
+- [x] **Step 2:** Fix each site. Nested ternary: a lookup object, early returns, or a small helper, whichever is plainest. `curly`: join the line or add braces. `prefer-template`: a template literal. `camelcase`: rename the destructured or local binding to camelCase (`expectedHash`, `docKinds`) and keep the snake_case key on the wire as a computed string key (`{ ['expected_hash']: expectedHash }`), since `camelcase` reports a bare snake_case key and Prettier unquotes a quoted one.
+- [x] **Step 3:** Step 1's command counts 0 for the four rules.
+- [x] **Step 4:** `npx eslint --prune-suppressions`, then `grep -cE '"(no-nested-ternary|curly|prefer-template|camelcase)"' eslint-suppressions.json` prints 0, and `git diff eslint-suppressions.json` shows only removals.
+- [x] **Step 5:** `npm run lint` and `npm test` exit 0.
+- [x] **Step 6:** Commit: `refactor(web): clear nested ternaries, braceless ifs, string concatenation and snake_case names`.
 
 ### Task 2: Promise chains and the client's errors
 
 **Files:** `web/src/api/client.js`, `web/src/composables/useSprints.js`, `useMeta.js`, `useBodyEditor.js`, `useBacklogMoves.js`, `useTicketWrites.js`.
 
-- [ ] **Step 1:** In `api/client.js`, `fail` returns ``Object.assign(new Error(info.message || `HTTP ${res.status}`), { hint, code, status, hash, content })`` with the same values as today, and `request`'s catch throws `Object.assign(new Error('Cannot reach the server.'), { hint: 'Run diskette serve in the project folder.', offline: true })`, keeping the comment on `offline`.
-- [ ] **Step 2:** Convert `useSprints.js:37`, `useSprints.js:55`, `useMeta.js:16` and `useBodyEditor.js:319` to `await` inside an `async` function. Keep each chain's error handling: a `.catch` becomes `try`/`catch` with the same body, and a chain whose promise was not awaited by its caller stays fire and forget (call the new async function without `await`).
-- [ ] **Step 3:** Convert the two queues, `useBacklogMoves.js:172` and `useTicketWrites.js:63`. The order rule is the thing to keep: today `before ? before.catch(() => {}).then(work) : work()` starts `work` only after `before` settles and ignores `before`'s rejection. The `await` form:
+- [x] **Step 1:** In `api/client.js`, `fail` returns ``Object.assign(new Error(info.message || `HTTP ${res.status}`), { hint, code, status, hash, content })`` with the same values as today, and `request`'s catch throws `Object.assign(new Error('Cannot reach the server.'), { hint: 'Run diskette serve in the project folder.', offline: true })`, keeping the comment on `offline`.
+- [x] **Step 2:** Convert `useSprints.js:37`, `useSprints.js:55`, `useMeta.js:16` and `useBodyEditor.js:319` to `await` inside an `async` function. Keep each chain's error handling: a `.catch` becomes `try`/`catch` with the same body, and a chain whose promise was not awaited by its caller stays fire and forget (call the new async function without `await`).
+- [x] **Step 3:** Convert the two queues, `useBacklogMoves.js:172` and `useTicketWrites.js:63`. The order rule is the thing to keep: today `before ? before.catch(() => {}).then(work) : work()` starts `work` only after `before` settles and ignores `before`'s rejection. The `await` form:
 
   ```js
   const run = async () => {
@@ -52,8 +52,8 @@ Ticket: DEV-0096. Spec: `DEV-0096-spec-fix-the-small-javascript-rule-reports.md`
   ```
 
   When `before` is absent, today's `work()` starts in the same tick. Check the callers and the tests (`web/tests/useBacklogMoves.test.js` and `web/tests/useTicketWrites.test.js` when present); if anything reads `work`'s synchronous effects, keep `before ? run() : work()`.
-- [ ] **Step 4:** `grep -rnE '\.then\(' src` prints nothing; `npm run lint:types 2>&1 | grep 'src/api/client.js'` prints nothing; `npm test` exits 0.
-- [ ] **Step 5:** Commit: `refactor(web): await promises and build API errors with Object.assign`.
+- [x] **Step 4:** `grep -rnE '\.then\(' src` prints nothing; `npm run lint:types 2>&1 | grep 'src/api/client.js'` prints nothing; `npm test` exits 0.
+- [x] **Step 5:** Commit: `refactor(web): await promises and build API errors with Object.assign`.
 
 ### Task 3: Boolean ref names
 
@@ -82,11 +82,11 @@ The renames (file, old, new):
 | `useTicket.js:8` | `notFound` | `isNotFound` |
 | `useToggle.js:5` | `on` | `isOn` |
 
-- [ ] **Step 1:** For each row, rename the ref, its uses in the file and the returned key. Comments in the file that name the ref by its old name take the new one.
-- [ ] **Step 2:** Find every consumer: grep `web/src` and `web/tests` for the composable's name, open each hit, and rename the destructured key and its template uses. A consumer may alias the key (`const { open: menuOpen } = useDropMenu()`): rename only the key on the left of the colon. A prop, emit, CSS class or `data-*` attribute that shares the old word keeps its name. In `useBodyEditor.js`, `fit.needsMarkdown` comes from a helper; rename that property to `isMarkdownNeeded` too when the helper is used only by this composable, else leave it.
-- [ ] **Step 3:** `grep -rnE '(const|let) \w+ = (ref|shallowRef)\((true|false)\)' src | grep -vE '(const|let) (is|has|can)[A-Z]'` prints nothing.
-- [ ] **Step 4:** `npm run lint`, `npm run lint:rules`, `npm test` and `npm run build` exit 0, and `npm run lint:types` reports no more errors than before the task (record both counts).
-- [ ] **Step 5:** Commit: `refactor(web): prefix boolean refs with is, has or can`.
+- [x] **Step 1:** For each row, rename the ref, its uses in the file and the returned key. Comments in the file that name the ref by its old name take the new one.
+- [x] **Step 2:** Find every consumer: grep `web/src` and `web/tests` for the composable's name, open each hit, and rename the destructured key and its template uses. A consumer may alias the key (`const { open: menuOpen } = useDropMenu()`): rename only the key on the left of the colon. A prop, emit, CSS class or `data-*` attribute that shares the old word keeps its name. In `useBodyEditor.js`, `fit.needsMarkdown` comes from a helper; rename that property to `isMarkdownNeeded` too when the helper is used only by this composable, else leave it.
+- [x] **Step 3:** `grep -rnE '(const|let) \w+ = (ref|shallowRef)\((true|false)\)' src | grep -vE '(const|let) (is|has|can)[A-Z]'` prints nothing.
+- [x] **Step 4:** `npm run lint`, `npm run lint:rules`, `npm test` and `npm run build` exit 0, and `npm run lint:types` reports no more errors than before the task (record both counts).
+- [x] **Step 5:** Commit: `refactor(web): prefix boolean refs with is, has or can`.
 
 ### Testing
 
