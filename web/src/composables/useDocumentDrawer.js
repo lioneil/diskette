@@ -24,7 +24,7 @@ import { useAnnounce } from '@/composables/useAnnounce.js';
  *   focusRow: (path: string) => void,
  * }} The open document and what changes it.
  */
-export function useDocumentDrawer({ ticket = null, docs = [] } = {}) {
+export const useDocumentDrawer = ({ ticket = null, docs = [] } = {}) => {
   const route = useRoute();
   const router = useRouter();
   const { announce } = useAnnounce();
@@ -36,30 +36,30 @@ export function useDocumentDrawer({ ticket = null, docs = [] } = {}) {
   const isOpen = (p) => path.value === p;
 
   // Names p as the address's doc, or removes doc when p is empty, keeping the rest of the query.
-  function go(p) {
+  const go = (p) => {
     const rest = Object.fromEntries(Object.entries(route.query).filter(([k]) => k !== 'doc'));
     return router.replace({ path: route.path, query: p ? { ...rest, doc: p } : rest });
-  }
+  };
 
   /** Focuses a document's row in the Documents section, when it is on the page. */
-  function focusRow(p) {
+  const focusRow = (p) => {
     [...document.querySelectorAll('[data-doc-path]')].find((el) => el.dataset.docPath === p)?.focus();
-  }
+  };
 
   /** Opens the document at p, unless it is the one open. */
-  async function open(p) {
+  const open = async (p) => {
     if (!isOpen(p)) await go(p);
-  }
+  };
 
   /** Closes the document drawer, and with returnFocus puts the focus on the row of the document it showed. */
-  async function close({ returnFocus = false } = {}) {
+  const close = async ({ returnFocus = false } = {}) => {
     const was = path.value;
     if (!was) return;
     await go('');
     if (!returnFocus) return;
     await nextTick();
     focusRow(was);
-  }
+  };
 
   /** Closes the document at p when it is open, else opens it. */
   const toggle = (p, options) => (isOpen(p) ? close(options) : open(p));
@@ -80,4 +80,4 @@ export function useDocumentDrawer({ ticket = null, docs = [] } = {}) {
   }
 
   return { path, doc, isOpenedByReader, isOpen, open, close, toggle, focusRow };
-}
+};

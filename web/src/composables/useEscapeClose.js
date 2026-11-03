@@ -2,13 +2,13 @@ import { onBeforeUnmount, onMounted } from 'vue';
 
 // Calls close on Escape for as long as a dialog is mounted. The listener runs in the capture phase and stops the
 // key, so the page behind never sees it. Escape in an open menu closes only the menu.
-export function useEscapeClose(close) {
-  function onKey(e) {
+export const useEscapeClose = (close) => {
+  const onKey = (e) => {
     if (e.key !== 'Escape' || document.activeElement?.closest('.dk-menu')) return;
     e.preventDefault();
     e.stopPropagation();
     close();
-  }
+  };
   onMounted(() => document.addEventListener('keydown', onKey, true));
   onBeforeUnmount(() => document.removeEventListener('keydown', onKey, true));
-}
+};

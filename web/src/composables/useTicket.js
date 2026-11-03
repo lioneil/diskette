@@ -3,13 +3,13 @@ import { getTicket } from '@/api/tickets.js';
 
 // One ticket in full. A load that finishes after a newer one began is dropped, so following a link
 // quickly never shows the earlier ticket.
-export function useTicket() {
+export const useTicket = () => {
   const ticket = ref(null);
   const isNotFound = ref(false);
   const error = ref(null);
   let turn = 0;
 
-  async function load(code) {
+  const load = async (code) => {
     const mine = ++turn;
     isNotFound.value = false;
     error.value = null;
@@ -25,7 +25,7 @@ export function useTicket() {
       if (e.status === 404) isNotFound.value = true;
       else error.value = e;
     }
-  }
+  };
 
   return { ticket, isNotFound, error, load };
-}
+};

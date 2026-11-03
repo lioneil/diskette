@@ -17,14 +17,14 @@ const { active } = useSprints();
  * Reads the saved choice. Storage that throws or holds an unknown value gives `sprint`.
  * @returns {'sprint' | 'days'} The saved choice.
  */
-function restore() {
+const restore = () => {
   try {
     const saved = localStorage.getItem(PREFERENCES.done);
     return SETTINGS.includes(saved) ? saved : 'sprint';
   } catch {
     return 'sprint';
   }
-}
+};
 
 /** @type {import('vue').Ref<'sprint' | 'days'>} */
 const setting = ref(restore());
@@ -48,13 +48,13 @@ const source = computed(() => (setting.value === 'sprint' && active.value?.start
  * @param {number} now - The current time in milliseconds.
  * @returns {number} The earliest resolved time the window shows, in milliseconds.
  */
-function windowStart(now) {
+const windowStart = (now) => {
   if (source.value === 'sprint') {
     const [year, month, day] = active.value.start.split('-').map(Number);
     return new Date(year, month - 1, day).getTime();
   }
   return now - DAYS * DAY;
-}
+};
 
 /**
  * Whether a ticket was resolved at or after the start of the window.
@@ -62,12 +62,12 @@ function windowStart(now) {
  * @param {number} start - The start of the window in milliseconds.
  * @returns {boolean} False when the ticket has no readable resolved time. A bare date counts from local midnight.
  */
-function isRecent(ticket, start) {
+const isRecent = (ticket, start) => {
   const value = ticket.resolved ?? '';
   const day = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value);
   const at = day ? new Date(Number(day[1]), Number(day[2]) - 1, Number(day[3])).getTime() : Date.parse(value);
   return !Number.isNaN(at) && at >= start;
-}
+};
 
 /**
  * The Done column's window and whether the board lifts it.
@@ -80,6 +80,6 @@ function isRecent(ticket, start) {
  *   isRecent: (ticket: { resolved?: string }, start: number) => boolean,
  * }} The saved choice, the show all flag, the day count, the window in use, and the two window calls.
  */
-export function useDoneWindow() {
+export const useDoneWindow = () => {
   return { setting, isShowingAll, DAYS, source, windowStart, isRecent };
-}
+};

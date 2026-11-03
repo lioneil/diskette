@@ -12,7 +12,7 @@ const KEYS = new Set(['ArrowUp', 'ArrowDown', 'Home', 'End']);
  * @returns {{ onKeydown: (e: KeyboardEvent) => void, onFocusin: (e: FocusEvent) => void }} The root's key and focus
  *   handlers.
  */
-export function usePlanningNavigation() {
+export const usePlanningNavigation = () => {
   const { stepFrom, remember } = usePlanningRows();
   const { code } = useTicketRoute();
 
@@ -20,7 +20,7 @@ export function usePlanningNavigation() {
   const rowOf = (el) => el?.closest?.('[data-row]') ?? el?.closest?.('.dk-planning-row')?.querySelector('[data-row]');
   const focusRow = (ticket) => document.querySelector(`[data-row="${ticket}"]`)?.focus();
 
-  function onKeydown(e) {
+  const onKeydown = (e) => {
     const row = rowOf(e.target);
     if (
       !row ||
@@ -36,16 +36,16 @@ export function usePlanningNavigation() {
     e.preventDefault();
     const to = stepFrom(row.dataset.list, row.dataset.row, e.key);
     if (to) focusRow(to);
-  }
+  };
 
-  function onFocusin(e) {
+  const onFocusin = (e) => {
     const row = rowOf(e.target);
     if (row) remember(row.dataset.list, row.dataset.row);
-  }
+  };
 
   watch(code, (now, was) => {
     if (was && !now) nextTick(() => focusRow(was));
   });
 
   return { onKeydown, onFocusin };
-}
+};

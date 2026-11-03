@@ -13,10 +13,10 @@ const DOTS = {
 
 const columnDot = (name) => DOTS[name] || 'var(--secondary)';
 
-function columnTitle(name) {
+const columnTitle = (name) => {
   const words = name.replace(/-/g, ' ');
   return words.charAt(0).toUpperCase() + words.slice(1);
-}
+};
 
 const tickets = ref([]);
 const error = ref(null);
@@ -25,7 +25,7 @@ const { meta, loadMeta } = useMeta();
 const columns = computed(() => meta.value?.columns ?? []);
 
 // load({ fresh: true }) fetches the project's details again as well.
-async function load(options) {
+const load = async (options) => {
   error.value = null;
   try {
     const [, list] = await Promise.all([loadMeta(options?.fresh === true), listTickets()]);
@@ -33,8 +33,8 @@ async function load(options) {
   } catch (e) {
     error.value = e;
   }
-}
+};
 
-export function useBoard() {
+export const useBoard = () => {
   return { columns, tickets, error, load, columnDot, columnTitle };
-}
+};

@@ -16,7 +16,7 @@ const current = reactive({ main: '', closed: '' });
  *   remember: (list: 'main' | 'closed', code: string) => void,
  * }} Whether a row takes Tab, the row a key moves to, and a note of the row that has focus.
  */
-export function usePlanningRows() {
+export const usePlanningRows = () => {
   const { active, planned, closed, backlog, hasSprints } = usePlanningGroups();
   const { shownRowsFor } = usePlanningFilter();
   const { isCollapsed, closedOpen } = usePlanningCollapse();
@@ -40,7 +40,7 @@ export function usePlanningRows() {
   };
 
   // Up and Down move one row and stop at the ends; Home and End go to the first and last row.
-  function stepFrom(list, code, key) {
+  const stepFrom = (list, code, key) => {
     const rows = codes[list].value;
     const at = rows.indexOf(code);
     if (key === 'ArrowDown') return rows[Math.min(at + 1, rows.length - 1)];
@@ -48,7 +48,7 @@ export function usePlanningRows() {
     if (key === 'Home') return rows[0];
     if (key === 'End') return rows.at(-1);
     return undefined;
-  }
+  };
 
   return { isTabbable, stepFrom, remember };
-}
+};

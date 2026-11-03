@@ -21,7 +21,7 @@ const clamp = (value, low, high) => Math.round(Math.max(low, Math.min(high, valu
 // narrows to its minimum, then the ticket drawer to its own. Below what both drawers need at their minimums, or on a
 // phone, an open document covers the ticket drawer and takes no width of its own. Each panel's maximum is the room
 // the other two leave, so a drag never squeezes a neighbor.
-function stackLayout(viewport, wanted, documentOpen) {
+const stackLayout = (viewport, wanted, documentOpen) => {
   const room = viewport - GAP;
   const fitsBoth = viewport > PHONE && room >= LIMITS.ticket.min + LIMITS.document.min;
   const beside = documentOpen && fitsBoth;
@@ -45,16 +45,16 @@ function stackLayout(viewport, wanted, documentOpen) {
       margin: Math.max(0, room - ticket - reading),
     },
   };
-}
+};
 
 // Reads a saved width, or the initial one when nothing valid is saved or storage is blocked.
-function stored({ key, initial }) {
+const stored = ({ key, initial }) => {
   try {
     return Number(localStorage.getItem(key)) || initial;
   } catch {
     return initial;
   }
-}
+};
 
 /**
  * @typedef {object} StackPanel
@@ -91,7 +91,7 @@ function stored({ key, initial }) {
  *   style: import('vue').ComputedRef<Record<string, string>>,
  * }} The three panels, the mode, the motion and the style that holds the widths.
  */
-export function useDrawerStack({ code, open }) {
+export const useDrawerStack = ({ code, open }) => {
   const viewport = ref(window.innerWidth);
   const wanted = reactive({
     ticket: stored(LIMITS.ticket),
@@ -103,7 +103,7 @@ export function useDrawerStack({ code, open }) {
 
   // One panel's width, its limits and its handle's listeners. Dragging the handle left widens the panel, and with
   // focus the arrow keys step it by 24 pixels, or 96 with Shift.
-  function panel(name) {
+  const panel = (name) => {
     const { min, initial, key } = LIMITS[name];
     const width = computed(() => layout.value[name]);
     const max = computed(() => layout.value.max[name]);
@@ -112,30 +112,30 @@ export function useDrawerStack({ code, open }) {
     let startWidth = 0;
 
     // Keeps the width shown as the wanted one and saves it. Blocked storage keeps the width until the page closes.
-    function save() {
+    const save = () => {
       wanted[name] = width.value;
       try {
         localStorage.setItem(key, String(width.value));
       } catch {
         // Storage is unavailable, so the width lasts until the page closes.
       }
-    }
+    };
 
     // Sets the width inside the room the other panels leave, and saves the width shown when asked.
-    function setWidth(w, saveIt = false) {
+    const setWidth = (w, saveIt = false) => {
       wanted[name] = clamp(w, min, max.value);
       if (saveIt) save();
-    }
+    };
 
     // Sets the initial width and saves it. It may take the room the margin shows, so the margin gives way as it does
     // when a panel opens.
-    function reset() {
+    const reset = () => {
       wanted[name] = clamp(initial, min, layout.value.reach[name] ?? max.value);
       save();
-    }
+    };
 
     // Records where the drag began, so the edge stays under the pointer at the spot where it was grabbed.
-    function onDown(e) {
+    const onDown = (e) => {
       if (e.button !== 0) return;
       e.preventDefault();
       e.currentTarget.setPointerCapture(e.pointerId);
@@ -143,23 +143,23 @@ export function useDrawerStack({ code, open }) {
       startWidth = width.value;
       isDragging.value = true;
       document.body.classList.add('dk-resizing');
-    }
+    };
 
     // Widens the panel by the distance the pointer moved left of where the drag began.
-    function onMove(e) {
+    const onMove = (e) => {
       if (isDragging.value) setWidth(startWidth - (e.clientX - startX));
-    }
+    };
 
     // Ends the drag and saves the width it reached.
-    function onUp() {
+    const onUp = () => {
       if (!isDragging.value) return;
       isDragging.value = false;
       document.body.classList.remove('dk-resizing');
       setWidth(width.value, true);
-    }
+    };
 
     // Steps the width by 24 pixels, or 96 with Shift, and jumps to an end with Home or End.
-    function onResizeKey(e) {
+    const onResizeKey = (e) => {
       const step = e.shiftKey ? 96 : 24;
       if (e.key === 'ArrowLeft') setWidth(width.value + step, true);
       else if (e.key === 'ArrowRight') setWidth(width.value - step, true);
@@ -167,10 +167,10 @@ export function useDrawerStack({ code, open }) {
       else if (e.key === 'End') setWidth(max.value, true);
       else return;
       e.preventDefault();
-    }
+    };
 
     return { width, max, min, initial, isDragging, onDown, onMove, onUp, onResizeKey, setWidth, reset };
-  }
+  };
 
   const ticket = panel('ticket');
   const documentPanel = panel('document');
@@ -227,4 +227,4 @@ export function useDrawerStack({ code, open }) {
   });
 
   return { ticket, document: documentPanel, margin, beside, cover, isAnimating, moving, finalWidth, style };
-}
+};

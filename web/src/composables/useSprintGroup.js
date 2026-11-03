@@ -18,7 +18,7 @@ const NO_DAYS = Object.freeze({ text: '', short: '', late: false, pace: null });
  * }} The sprint's tickets in code order, its dates as "Nov 2 to Nov 15" or "No dates", the days left and
  *   pace for the active sprint (none for any other), and its state as text.
  */
-export function useSprintGroup(sprint) {
+export const useSprintGroup = (sprint) => {
   const { rowsFor } = usePlanningGroups();
   const { range } = useSprintDetails(sprint);
   const { sprintDays, todayISO } = useSprintDays();
@@ -33,4 +33,4 @@ export function useSprintGroup(sprint) {
   const stateText = computed(() => STATES[toValue(sprint).state] ?? STATES.planned);
 
   return { rows, dates, days, stateText };
-}
+};

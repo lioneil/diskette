@@ -2,7 +2,7 @@ import { ref, watch } from 'vue';
 import { useLiveUpdates } from '@/composables/useLiveUpdates.js';
 
 // A change arriving makes the live status icon pulse three times.
-export function useLivePulse() {
+export const useLivePulse = () => {
   const { pulse } = useLiveUpdates();
   const isRinging = ref(false);
   let timer;
@@ -14,4 +14,4 @@ export function useLivePulse() {
     }, 4050);
   });
   return { isRinging };
-}
+};

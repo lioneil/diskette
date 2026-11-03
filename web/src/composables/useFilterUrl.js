@@ -6,7 +6,7 @@ import { useFilterQuery } from '@/composables/useFilterQuery.js';
 // Keeps the board's filters and the address in step. A filter query in the address sets the filters; a change to
 // a filter rewrites the query without a history entry; an address with no filter query is filled from the
 // remembered filters.
-export function useFilterUrl() {
+export const useFilterUrl = () => {
   const route = useRoute();
   const router = useRouter();
   const { filters, DEFAULT_FILTERS, NONE } = useBoardView();
@@ -17,12 +17,12 @@ export function useFilterUrl() {
   const snapshot = () => Object.fromEntries(keys.map((k) => [k, [...filters[k]]]));
 
   // Replaces the address's filter keys with those for the filters, leaving any other query alone.
-  function writeAddress() {
+  const writeAddress = () => {
     const wanted = buildQuery(filters);
     if (same(wanted, pickFilterQuery(route.query))) return;
     const rest = Object.fromEntries(Object.entries(route.query).filter(([k]) => !(k in pickFilterQuery(route.query))));
     router.replace({ path: route.path, query: { ...rest, ...wanted } });
-  }
+  };
 
   watch(
     () => route.query,
@@ -40,4 +40,4 @@ export function useFilterUrl() {
   );
 
   watch(filters, writeAddress, { deep: true });
-}
+};

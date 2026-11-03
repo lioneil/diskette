@@ -21,7 +21,7 @@ const isFiltering = computed(() => query.value !== '');
  *   no tickets), and the place in the whole group of a ticket put at an index among the shown rows, or null when the
  *   group shows no other row, and the keydown handler of the filter field.
  */
-export function usePlanningFilter() {
+export const usePlanningFilter = () => {
   const { rowsFor } = usePlanningGroups();
   const { matchesText } = useTicketMatch();
 
@@ -31,7 +31,7 @@ export function usePlanningFilter() {
     rowsFor(group).length ? `${shownRowsFor(group).length} of ${rowsFor(group).length} match` : '';
 
   // The shown rows and the whole group's rows, each without the ticket, so a place counts the others only.
-  function placeAmongShown(code, group, shownIndex) {
+  const placeAmongShown = (code, group, shownIndex) => {
     if (!isFiltering.value) return shownIndex;
     const others = shownRowsFor(group).filter((t) => t.code !== code);
     if (others.length === 0) return null;
@@ -39,12 +39,12 @@ export function usePlanningFilter() {
     const anchor = shownIndex > 0 ? others[Math.min(shownIndex, others.length) - 1] : others[0];
     const at = whole.findIndex((t) => t.code === anchor.code);
     return shownIndex > 0 ? at + 1 : at;
-  }
+  };
 
   // Escape in the filter field with nothing to clear leaves the field.
-  function onFieldKeydown(e) {
+  const onFieldKeydown = (e) => {
     if (e.key === 'Escape' && text.value === '' && !e.defaultPrevented) e.target.blur();
-  }
+  };
 
   return { text, isFiltering, shownRowsFor, matchText, placeAmongShown, onFieldKeydown };
-}
+};

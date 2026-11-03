@@ -20,40 +20,40 @@ const NONE = '\u0000none';
 const NONE_RANK = 99;
 
 // With NONE chosen, a missing value matches as well as any other chosen value.
-function matchesOrNone(chosen, value) {
+const matchesOrNone = (chosen, value) => {
   return chosen.includes(value) || (!value && chosen.includes(NONE));
-}
+};
 
-function matchesFilters(t, f) {
+const matchesFilters = (t, f) => {
   if (f.type?.length && !f.type.includes(t.type)) return false;
   if (f.priority?.length && !f.priority.includes(t.priority)) return false;
   if (f.assignee?.length && !matchesOrNone(f.assignee, t.assignee)) return false;
   if (f.sprint?.length && !matchesOrNone(f.sprint, t.sprint)) return false;
   if (f.label?.length && !(t.labels || []).some((l) => f.label.includes(l))) return false;
   return true;
-}
+};
 
-function filterTickets(tickets, text, filters) {
+const filterTickets = (tickets, text, filters) => {
   const q = (text || '').trim().toLowerCase();
   const f = filters || DEFAULT_FILTERS;
   return tickets.filter((t) => matchesText(t, q) && matchesFilters(t, f));
-}
+};
 
-function compareCodes(a, b) {
+const compareCodes = (a, b) => {
   const ma = /^(.*?)-?(\d+)$/.exec(a || '');
   const mb = /^(.*?)-?(\d+)$/.exec(b || '');
   if (!ma || !mb) return (a || '').localeCompare(b || '');
   if (ma[1] !== mb[1]) return ma[1] < mb[1] ? -1 : 1;
   return Number(ma[2]) - Number(mb[2]);
-}
+};
 
 // Negative timestamp, so ascending order is newest first. Unset sorts last.
-function updatedRank(t) {
+const updatedRank = (t) => {
   const ms = Date.parse(t.updated || '');
   return Number.isNaN(ms) ? Infinity : -ms;
-}
+};
 
-function compare(field, a, b) {
+const compare = (field, a, b) => {
   if (field === 'priority') return (PRIORITY_RANK[a.priority] ?? NONE_RANK) - (PRIORITY_RANK[b.priority] ?? NONE_RANK);
   if (field === 'code') return compareCodes(a.code, b.code);
   if (field === 'updated') {
@@ -63,9 +63,9 @@ function compare(field, a, b) {
     return ra < rb ? -1 : 1;
   }
   return 0;
-}
+};
 
-function sortTickets(tickets, sort) {
+const sortTickets = (tickets, sort) => {
   const { field } = sort || DEFAULT_SORT;
   if (field === 'manual') return [...tickets];
   const indexed = tickets.map((t, i) => [t, i]);
@@ -74,10 +74,10 @@ function sortTickets(tickets, sort) {
     return c !== 0 ? c : a[1] - b[1];
   });
   return indexed.map((p) => p[0]);
-}
+};
 
 // recent is null while the board is filtering, so every match shows whatever its age.
-function groupByColumn(tickets, columns, recent, isShowingAll) {
+const groupByColumn = (tickets, columns, recent, isShowingAll) => {
   return columns
     .filter((c) => !c.hidden)
     .map((c) => {
@@ -85,7 +85,7 @@ function groupByColumn(tickets, columns, recent, isShowingAll) {
       const kept = recent && c.resolved ? all.filter(recent) : all;
       return { name: c.name, tickets: isShowingAll ? all : kept, total: all.length, hidden: all.length - kept.length };
     });
-}
+};
 
 const STORAGE_KEY = PREFERENCES.boardView;
 
@@ -100,7 +100,7 @@ const filtering = computed(
 );
 
 // Restores the saved filters and sort. Storage that throws or holds something unreadable leaves the defaults.
-function restore() {
+const restore = () => {
   try {
     const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) ?? 'null');
     if (!saved || typeof saved !== 'object') return;
@@ -113,15 +113,15 @@ function restore() {
   } catch {
     // unreadable storage leaves the defaults
   }
-}
+};
 
-function save() {
+const save = () => {
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify({ filters, sort }));
   } catch {
     // storage may be full or blocked; the view just is not remembered
   }
-}
+};
 
 restore();
 watch([filters, sort], save, { deep: true });
@@ -143,14 +143,27 @@ const collapsed = reactive(new Set());
 const { meta } = useMeta();
 let lanesRestored = false;
 
-function readLanes() {
+const readLanes = () => {
   try {
     const saved = JSON.parse(localStorage.getItem(PREFERENCES.lanes) ?? 'null');
     return saved && typeof saved === 'object' ? saved : {};
   } catch {
     return {};
   }
-}
+};
+
+// Writes this folder's entry with only the lanes the project still has, so a column removed and added again
+// starts expanded.
+const saveLanes = () => {
+  const dir = meta.value?.dir;
+  if (!lanesRestored || !dir) return;
+  const names = columns.value.filter((c) => collapsed.has(c.name)).map((c) => c.name);
+  try {
+    localStorage.setItem(PREFERENCES.lanes, JSON.stringify({ ...readLanes(), [dir]: names }));
+  } catch {
+    // storage may be full or blocked; the lanes just are not remembered
+  }
+};
 
 // Restores this folder's collapsed lanes once the folder and its columns are known. Names of lanes that no longer
 // exist are dropped, and a malformed entry leaves every lane expanded.
@@ -167,42 +180,29 @@ watch(
   { immediate: true },
 );
 
-// Writes this folder's entry with only the lanes the project still has, so a column removed and added again
-// starts expanded.
-function saveLanes() {
-  const dir = meta.value?.dir;
-  if (!lanesRestored || !dir) return;
-  const names = columns.value.filter((c) => collapsed.has(c.name)).map((c) => c.name);
-  try {
-    localStorage.setItem(PREFERENCES.lanes, JSON.stringify({ ...readLanes(), [dir]: names }));
-  } catch {
-    // storage may be full or blocked; the lanes just are not remembered
-  }
-}
-
 watch(collapsed, saveLanes, { deep: true });
 
-function toggleColumn(name) {
+const toggleColumn = (name) => {
   if (collapsed.has(name)) collapsed.delete(name);
   else collapsed.add(name);
-}
+};
 
 const shownNames = () => columns.value.filter((c) => !c.hidden).map((c) => c.name);
 
 // True when name is the one lane left open, every other one collapsed.
-function isolated(name) {
+const isolated = (name) => {
   const names = shownNames();
   return names.length > 1 && !collapsed.has(name) && names.every((n) => n === name || collapsed.has(n));
-}
+};
 
 // Collapses every lane but name, or, when name is already the only one open, opens them all again.
-function isolateColumn(name) {
+const isolateColumn = (name) => {
   const open = isolated(name);
   collapsed.clear();
   if (!open) for (const n of shownNames()) if (n !== name) collapsed.add(n);
-}
+};
 
-export function useBoardView() {
+export const useBoardView = () => {
   return {
     text,
     filters,
@@ -218,4 +218,4 @@ export function useBoardView() {
     PRIORITY_RANK,
     SORT_FIELDS,
   };
-}
+};

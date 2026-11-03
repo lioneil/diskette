@@ -10,7 +10,7 @@ const ARROWS = ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'];
 
 // Alt and an arrow key move the focused card: up or down one visible place in its lane, left or right to the bottom
 // of the nearest lane that is not collapsed, where the card stays in sight and keeps the focus. The move is announced for a screen reader.
-export function useCardMoves() {
+export const useCardMoves = () => {
   const { tickets, columnTitle } = useBoard();
   const { sort, viewColumns, collapsed } = useBoardView();
   const { dropPosition } = useDropPosition();
@@ -20,7 +20,7 @@ export function useCardMoves() {
 
   const lane = (column) => tickets.value.filter((t) => t.column === column).map((t) => t.code);
 
-  function moveWithin(code, column, shown, key) {
+  const moveWithin = (code, column, shown, key) => {
     if (sort.field !== 'manual') {
       announce('Switch to Manual order to reorder');
       return false;
@@ -32,18 +32,18 @@ export function useCardMoves() {
     move(code, column, dropPosition(lane(column), code, up ? { before: neighbor } : { after: neighbor }));
     announce(`${code} moved to position ${i + (up ? 0 : 2)} of ${shown.length} in ${columnTitle(column)}`);
     return true;
-  }
+  };
 
-  function moveAcross(code, column, key) {
+  const moveAcross = (code, column, key) => {
     const names = viewColumns.value.map((c) => c.name).filter((n) => n === column || !collapsed.has(n));
     const target = names[names.indexOf(column) + (key === 'ArrowLeft' ? -1 : 1)];
     if (!target) return false;
     move(code, target, null);
     announce(`${code} moved to ${columnTitle(target)}`);
     return true;
-  }
+  };
 
-  async function onMoveKey(e) {
+  const onMoveKey = async (e) => {
     const card = e.target.closest?.('.kcard');
     if (!card || !canWrite.value || e.ctrlKey || e.metaKey || e.shiftKey || !ARROWS.includes(e.key)) return;
     e.preventDefault();
@@ -56,7 +56,7 @@ export function useCardMoves() {
     if (!moved) return;
     await nextTick();
     document.querySelector(`.kcard[data-code="${CSS.escape(code)}"]`)?.focus({ preventScroll: true });
-  }
+  };
 
   return { onMoveKey };
-}
+};

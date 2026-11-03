@@ -10,7 +10,7 @@ const NAMES = { title: 'title', body: 'description' };
 // file changes on disk meanwhile, and keeps the choices a refused save leaves. ticket returns the ticket the drawer
 // shows, field is 'title' or 'body' and writes is the store.
 // state is idle, editing, changed (the file changed on disk under an open edit) or conflict (the save was refused).
-export function useEditSession(ticket, field, writes) {
+export const useEditSession = (ticket, field, writes) => {
   const { lastEvent } = useLiveUpdates();
   const { ask } = useConfirm();
   const { copy } = useCopy();
@@ -40,27 +40,17 @@ export function useEditSession(ticket, field, writes) {
     },
   );
 
-  function start() {
+  const start = () => {
     base.value = snapshot();
     state.value = 'editing';
-  }
+  };
 
-  function finish() {
+  const finish = () => {
     state.value = 'idle';
     conflict = null;
-  }
+  };
 
-  function save(value, said) {
-    saving ??= send(value, said).finally(() => {
-      saving = null;
-    });
-    return saving;
-  }
-
-  // Resolves once the save in flight, if there is one, has settled.
-  const settled = () => saving ?? Promise.resolve();
-
-  async function send(value, said) {
+  const send = async (value, said) => {
     if (value === base.value.value) {
       finish();
       return true;
@@ -75,22 +65,32 @@ export function useEditSession(ticket, field, writes) {
       state.value = 'conflict';
     }
     return false;
-  }
+  };
 
-  function keepMine(value, said) {
+  const save = (value, said) => {
+    saving ??= send(value, said).finally(() => {
+      saving = null;
+    });
+    return saving;
+  };
+
+  // Resolves once the save in flight, if there is one, has settled.
+  const settled = () => saving ?? Promise.resolve();
+
+  const keepMine = (value, said) => {
     if (conflict) base.value.hash = conflict.hash;
     return save(value, said);
-  }
+  };
 
   const takeTheirs = finish;
 
   // Ends the edit once it is on the clipboard. Resolves whether it is: the clipboard is out of reach on a page that is
   // not a secure context, such as the board opened from another device, and then the edit stays open.
-  async function copyMine(value) {
+  const copyMine = async (value) => {
     const copied = await copy(value, 'Copied your edit', 'Cannot reach the clipboard, so your edit stays open');
     if (copied) takeTheirs();
     return copied;
-  }
+  };
 
   // Resolves true when the user confirms that the changed edit is to be dropped.
   const confirmDiscard = () =>
@@ -103,7 +103,7 @@ export function useEditSession(ticket, field, writes) {
 
   // Starts again from the version on disk, after asking when the edit holds changes. Resolves the new text, or null
   // when the user keeps the edit.
-  async function reload(draft) {
+  const reload = async (draft) => {
     if (draft !== base.value.value) {
       const ok = await ask({
         title: 'Replace your edit with the version on disk?',
@@ -114,7 +114,7 @@ export function useEditSession(ticket, field, writes) {
     }
     start();
     return ticket()[field];
-  }
+  };
 
   return { state, base, theirs, start, save, settled, keepMine, takeTheirs, copyMine, confirmDiscard, reload, finish };
-}
+};

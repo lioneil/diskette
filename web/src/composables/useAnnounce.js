@@ -4,12 +4,12 @@ import { nextTick, ref } from 'vue';
 const message = ref('');
 
 // Sets the message, clearing it first so the same words are read again.
-async function announce(text) {
+const announce = async (text) => {
   message.value = '';
   await nextTick();
   message.value = text;
-}
+};
 
-export function useAnnounce() {
+export const useAnnounce = () => {
   return { message, announce };
-}
+};

@@ -12,7 +12,7 @@ import { useToast } from '@/composables/useToast.js';
 // the card is put back where Vue rendered it and the move is made through the store, which renders it in its new
 // place, so the page and Vue's picture of it always agree. Live reloads wait while a card is dragged and until its
 // move is answered.
-export function useLaneSortable(list) {
+export const useLaneSortable = (list) => {
   const { tickets } = useBoard();
   const { sort } = useBoardView();
   const { dropPosition } = useDropPosition();
@@ -25,11 +25,7 @@ export function useLaneSortable(list) {
   const visible = (el) => [...el.querySelectorAll(':scope > [data-code]')].map((card) => card.dataset.code);
   const lane = (column) => tickets.value.filter((t) => t.column === column).map((t) => t.code);
 
-  function onEnd(e) {
-    drop(e).finally(release);
-  }
-
-  async function drop(e) {
+  const drop = async (e) => {
     const code = e.item.dataset.code;
     const column = e.to.dataset.column;
     const shown = visible(e.to);
@@ -46,7 +42,11 @@ export function useLaneSortable(list) {
     }
     const others = lane(column).filter((c) => c !== code);
     await move(code, column, manual ? dropPosition(lane(column), code, { after, before }) : others.length);
-  }
+  };
+
+  const onEnd = (e) => {
+    drop(e).finally(release);
+  };
 
   onMounted(() => {
     sortable = Sortable.create(toValue(list), {
@@ -65,4 +65,4 @@ export function useLaneSortable(list) {
   });
   watch(canWrite, (can) => sortable?.option('disabled', !can));
   onBeforeUnmount(() => sortable?.destroy());
-}
+};

@@ -13,7 +13,7 @@ const ranked = (row) => row.rank != null;
  * @param {number} position The 0-based place of the ticket in the group after the move.
  * @returns {Record<string, number>} The new rank of each ticket whose rank changes.
  */
-function planningRanks(rows, code, position) {
+const planningRanks = (rows, code, position) => {
   const cur = rows.findIndex((r) => r.code === code);
   const others = rows.filter((r) => r.code !== code);
   const i = Math.min(Math.max(position, 0), others.length);
@@ -43,12 +43,12 @@ function planningRanks(rows, code, position) {
     if (ranks[j] !== null && (!ranked(r) || r.rank !== ranks[j])) changed[r.code] = ranks[j];
   });
   return changed;
-}
+};
 
 /**
  * The placement of a row among its group's rows, as the server works it out.
  * @returns {{ planningRanks: typeof planningRanks }} The function that works out the ranks a drop writes.
  */
-export function usePlanningRanks() {
+export const usePlanningRanks = () => {
   return { planningRanks };
-}
+};

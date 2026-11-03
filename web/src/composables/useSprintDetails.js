@@ -10,7 +10,7 @@ const { shortDate } = useSprintDays();
  * @returns {{ range: import('vue').ComputedRef<string>, done: import('vue').ComputedRef<number> }} The first and
  *   last day as "Oct 29 to Nov 11" (empty without both), and the share of its points done, from 0 to 100.
  */
-export function useSprintDetails(sprint) {
+export const useSprintDetails = (sprint) => {
   /** @type {import('vue').ComputedRef<string>} */
   const range = computed(() => {
     const { start, end } = toValue(sprint);
@@ -24,4 +24,4 @@ export function useSprintDetails(sprint) {
   });
 
   return { range, done };
-}
+};

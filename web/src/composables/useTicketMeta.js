@@ -2,7 +2,7 @@ import { computed } from 'vue';
 
 // What a ticket's field chips and the line of dates under them derive from the ticket. ticket returns the ticket
 // on show. stamps are the dates the line names, each { label, iso }, in the order they read.
-export function useTicketMeta(ticket) {
+export const useTicketMeta = (ticket) => {
   const prio = computed(() => ticket().priority?.toLowerCase());
   const stamps = computed(() =>
     [
@@ -13,4 +13,4 @@ export function useTicketMeta(ticket) {
   );
 
   return { prio, stamps };
-}
+};

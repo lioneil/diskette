@@ -1,24 +1,15 @@
 {
   "src/api/client.js": {
-    "func-style": {
-      "count": 3
-    },
     "jsdoc/require-jsdoc": {
       "count": 3
     }
   },
   "src/api/events.js": {
-    "func-style": {
-      "count": 1
-    },
     "jsdoc/require-jsdoc": {
       "count": 1
     }
   },
   "src/api/files.js": {
-    "func-style": {
-      "count": 1
-    },
     "jsdoc/require-jsdoc": {
       "count": 1
     }
@@ -34,9 +25,6 @@
     }
   },
   "src/api/tickets.js": {
-    "func-style": {
-      "count": 1
-    },
     "jsdoc/require-jsdoc": {
       "count": 10
     }
@@ -1286,177 +1274,111 @@
     }
   },
   "src/composables/useAddDocument.js": {
-    "func-style": {
-      "count": 6
-    },
     "jsdoc/require-jsdoc": {
       "count": 1
     }
   },
   "src/composables/useAddLink.js": {
-    "func-style": {
-      "count": 5
-    },
     "jsdoc/require-jsdoc": {
       "count": 1
     }
   },
   "src/composables/useAnnounce.js": {
-    "func-style": {
-      "count": 2
-    },
     "jsdoc/require-jsdoc": {
       "count": 1
     }
   },
   "src/composables/useAvatar.js": {
-    "func-style": {
-      "count": 1
-    },
     "jsdoc/require-jsdoc": {
       "count": 1
     }
   },
   "src/composables/useBacklogMoves.js": {
-    "func-style": {
-      "count": 15
-    },
     "jsdoc/tag-lines": {
       "count": 1
     }
   },
   "src/composables/useBoard.js": {
-    "func-style": {
-      "count": 3
-    },
     "jsdoc/require-jsdoc": {
       "count": 1
     }
   },
   "src/composables/useBoardFilters.js": {
-    "func-style": {
-      "count": 3
-    },
     "jsdoc/require-jsdoc": {
       "count": 1
     }
   },
   "src/composables/useBoardLoad.js": {
-    "func-style": {
-      "count": 1
-    },
     "jsdoc/require-jsdoc": {
       "count": 1
     }
   },
   "src/composables/useBoardScroll.js": {
-    "func-style": {
-      "count": 5
-    },
     "jsdoc/require-jsdoc": {
       "count": 1
     }
   },
   "src/composables/useBoardSort.js": {
-    "func-style": {
-      "count": 2
-    },
     "jsdoc/require-jsdoc": {
       "count": 1
     }
   },
   "src/composables/useBoardView.js": {
-    "func-style": {
-      "count": 16
-    },
     "jsdoc/require-jsdoc": {
       "count": 1
     }
   },
   "src/composables/useBodyEditor.js": {
-    "func-style": {
-      "count": 24
-    },
     "jsdoc/require-jsdoc": {
       "count": 1
     }
   },
   "src/composables/useBootstrap.js": {
-    "func-style": {
-      "count": 1
-    },
     "jsdoc/require-jsdoc": {
       "count": 1
     }
   },
   "src/composables/useCardMoves.js": {
-    "func-style": {
-      "count": 4
-    },
     "jsdoc/require-jsdoc": {
       "count": 1
     }
   },
   "src/composables/useCaretTo.js": {
-    "func-style": {
-      "count": 2
-    },
     "jsdoc/require-jsdoc": {
       "count": 1
     }
   },
   "src/composables/useColumnNavigation.js": {
-    "func-style": {
-      "count": 2
-    },
     "jsdoc/require-jsdoc": {
       "count": 1
     }
   },
   "src/composables/useCommandPalette.js": {
-    "func-style": {
-      "count": 4
-    },
     "jsdoc/require-jsdoc": {
       "count": 1
     }
   },
   "src/composables/useCommandPaletteQuery.js": {
-    "func-style": {
-      "count": 2
-    },
     "jsdoc/require-jsdoc": {
       "count": 1
     }
   },
   "src/composables/useCommands.js": {
-    "func-style": {
-      "count": 3
-    },
     "jsdoc/require-jsdoc": {
       "count": 1
     }
   },
   "src/composables/useCommentThreads.js": {
-    "func-style": {
-      "count": 1
-    },
     "jsdoc/require-jsdoc": {
       "count": 1
     }
   },
   "src/composables/useConfirm.js": {
-    "func-style": {
-      "count": 3
-    },
     "jsdoc/require-jsdoc": {
       "count": 1
     }
   },
   "src/composables/useContextMenu.js": {
-    "func-style": {
-      "count": 3
-    },
     "jsdoc/reject-function-type": {
       "count": 1
     },
@@ -1465,101 +1387,51 @@
     }
   },
   "src/composables/useCopy.js": {
-    "func-style": {
-      "count": 3
-    },
     "jsdoc/require-jsdoc": {
       "count": 1
     }
   },
   "src/composables/useCopyFeedback.js": {
-    "func-style": {
-      "count": 2
-    },
     "jsdoc/require-jsdoc": {
       "count": 1
     }
   },
   "src/composables/useCoverFocus.js": {
-    "func-style": {
-      "count": 1
-    },
     "jsdoc/require-jsdoc": {
       "count": 1
     }
   },
   "src/composables/useCurrentView.js": {
-    "func-style": {
-      "count": 1
-    },
     "jsdoc/tag-lines": {
       "count": 1
     }
   },
   "src/composables/useDebounce.js": {
-    "func-style": {
-      "count": 1
-    },
     "jsdoc/require-jsdoc": {
       "count": 1
     }
   },
-  "src/composables/useDocumentDrawer.js": {
-    "func-style": {
-      "count": 5
-    }
-  },
-  "src/composables/useDocumentFile.js": {
-    "func-style": {
-      "count": 2
-    }
-  },
-  "src/composables/useDocumentLabel.js": {
-    "func-style": {
-      "count": 1
-    }
-  },
   "src/composables/useDocumentTitle.js": {
-    "func-style": {
-      "count": 1
-    },
     "jsdoc/require-jsdoc": {
       "count": 1
     }
   },
   "src/composables/useDoneLane.js": {
-    "func-style": {
-      "count": 2
-    },
     "jsdoc/tag-lines": {
       "count": 1
     }
   },
   "src/composables/useDoneWindow.js": {
-    "func-style": {
-      "count": 4
-    },
     "jsdoc/tag-lines": {
       "count": 4
     }
   },
   "src/composables/useDrawerShortcuts.js": {
-    "func-style": {
-      "count": 4
-    },
     "jsdoc/reject-function-type": {
       "count": 2
     }
   },
-  "src/composables/useDrawerStack.js": {
-    "func-style": {
-      "count": 11
-    }
-  },
   "src/composables/useDropMenu.js": {
-    "func-style": {
-      "count": 22
-    },
     "jsdoc/no-defaults": {
       "count": 1
     },
@@ -1571,105 +1443,66 @@
     }
   },
   "src/composables/useDropPosition.js": {
-    "func-style": {
-      "count": 3
-    },
     "jsdoc/require-jsdoc": {
       "count": 1
     }
   },
   "src/composables/useEditGuard.js": {
-    "func-style": {
-      "count": 3
-    },
     "jsdoc/require-jsdoc": {
       "count": 1
     }
   },
   "src/composables/useEditSession.js": {
-    "func-style": {
-      "count": 8
-    },
     "jsdoc/require-jsdoc": {
       "count": 1
     }
   },
   "src/composables/useEditorKit.js": {
-    "func-style": {
-      "count": 4
-    },
     "jsdoc/require-jsdoc": {
       "count": 1
     }
   },
   "src/composables/useEscapeClose.js": {
-    "func-style": {
-      "count": 2
-    },
     "jsdoc/require-jsdoc": {
       "count": 1
     }
   },
   "src/composables/useFieldMenus.js": {
-    "func-style": {
-      "count": 1
-    },
     "jsdoc/require-jsdoc": {
       "count": 1
     }
   },
   "src/composables/useFilterMenu.js": {
-    "func-style": {
-      "count": 2
-    },
     "jsdoc/require-jsdoc": {
       "count": 1
     }
   },
   "src/composables/useFilterQuery.js": {
-    "func-style": {
-      "count": 4
-    },
     "jsdoc/require-jsdoc": {
       "count": 1
     }
   },
   "src/composables/useFilterUrl.js": {
-    "func-style": {
-      "count": 2
-    },
     "jsdoc/require-jsdoc": {
       "count": 1
     }
   },
   "src/composables/useFocusTrap.js": {
-    "func-style": {
-      "count": 3
-    },
     "jsdoc/require-jsdoc": {
       "count": 1
     }
   },
   "src/composables/useFormat.js": {
-    "func-style": {
-      "count": 4
-    },
     "jsdoc/require-jsdoc": {
       "count": 1
     }
   },
   "src/composables/useHints.js": {
-    "func-style": {
-      "count": 1
-    },
     "jsdoc/require-jsdoc": {
       "count": 1
     }
   },
   "src/composables/useKeySequence.js": {
-    "func-style": {
-      "count": 3
-    },
     "jsdoc/no-defaults": {
       "count": 1
     },
@@ -1678,174 +1511,106 @@
     }
   },
   "src/composables/useLabels.js": {
-    "func-style": {
-      "count": 2
-    },
     "jsdoc/require-jsdoc": {
       "count": 1
     }
   },
   "src/composables/useLaneSortable.js": {
-    "func-style": {
-      "count": 3
-    },
     "jsdoc/require-jsdoc": {
       "count": 1
     }
   },
   "src/composables/useListNavigation.js": {
-    "func-style": {
-      "count": 6
-    },
     "jsdoc/require-jsdoc": {
       "count": 1
     }
   },
   "src/composables/useLivePulse.js": {
-    "func-style": {
-      "count": 1
-    },
     "jsdoc/require-jsdoc": {
       "count": 1
     }
   },
   "src/composables/useLiveUpdates.js": {
-    "func-style": {
-      "count": 12
-    },
     "jsdoc/require-jsdoc": {
       "count": 1
     }
   },
   "src/composables/useMarkdown.js": {
-    "func-style": {
-      "count": 17
-    },
     "jsdoc/require-jsdoc": {
       "count": 1
     }
   },
   "src/composables/useMediaQuery.js": {
-    "func-style": {
-      "count": 1
-    },
     "jsdoc/require-jsdoc": {
       "count": 1
     }
   },
   "src/composables/useMeta.js": {
-    "func-style": {
-      "count": 2
-    },
     "jsdoc/require-jsdoc": {
       "count": 1
     }
   },
   "src/composables/useNewTicket.js": {
-    "func-style": {
-      "count": 4
-    },
     "jsdoc/require-jsdoc": {
       "count": 1
     }
   },
   "src/composables/useOpenTicket.js": {
-    "func-style": {
-      "count": 1
-    },
     "jsdoc/require-jsdoc": {
       "count": 1
     }
   },
   "src/composables/useOutline.js": {
-    "func-style": {
-      "count": 5
-    },
     "jsdoc/require-jsdoc": {
       "count": 1
     }
   },
   "src/composables/useOverlay.js": {
-    "func-style": {
-      "count": 3
-    },
     "jsdoc/require-jsdoc": {
       "count": 1
     }
   },
   "src/composables/usePlanning.js": {
-    "func-style": {
-      "count": 2
-    },
     "jsdoc/tag-lines": {
       "count": 1
     }
   },
   "src/composables/usePlanningCollapse.js": {
-    "func-style": {
-      "count": 4
-    },
     "jsdoc/tag-lines": {
       "count": 1
     }
   },
   "src/composables/usePlanningDrag.js": {
-    "func-style": {
-      "count": 5
-    },
     "jsdoc/tag-lines": {
       "count": 1
     }
   },
   "src/composables/usePlanningFilter.js": {
-    "func-style": {
-      "count": 3
-    },
     "jsdoc/tag-lines": {
       "count": 1
     }
   },
-  "src/composables/usePlanningFilterAnnouncement.js": {
-    "func-style": {
-      "count": 2
-    }
-  },
   "src/composables/usePlanningFocus.js": {
-    "func-style": {
-      "count": 2
-    },
     "jsdoc/tag-lines": {
       "count": 1
     }
   },
   "src/composables/usePlanningGroups.js": {
-    "func-style": {
-      "count": 4
-    },
     "jsdoc/tag-lines": {
       "count": 1
     }
   },
   "src/composables/usePlanningMotion.js": {
-    "func-style": {
-      "count": 5
-    },
     "jsdoc/tag-lines": {
       "count": 1
     }
   },
   "src/composables/usePlanningNavigation.js": {
-    "func-style": {
-      "count": 3
-    },
     "jsdoc/tag-lines": {
       "count": 1
     }
   },
   "src/composables/usePlanningRanks.js": {
-    "func-style": {
-      "count": 2
-    },
     "jsdoc/require-hyphen-before-param-description": {
       "count": 3
     },
@@ -1854,9 +1619,6 @@
     }
   },
   "src/composables/usePlanningRowMenu.js": {
-    "func-style": {
-      "count": 7
-    },
     "jsdoc/reject-function-type": {
       "count": 3
     },
@@ -1865,46 +1627,26 @@
     }
   },
   "src/composables/usePlanningRows.js": {
-    "func-style": {
-      "count": 2
-    },
     "jsdoc/tag-lines": {
       "count": 1
     }
   },
   "src/composables/usePlanningSortable.js": {
-    "func-style": {
-      "count": 9
-    },
     "jsdoc/tag-lines": {
       "count": 1
     }
   },
   "src/composables/usePlatform.js": {
-    "func-style": {
-      "count": 1
-    },
     "jsdoc/require-jsdoc": {
       "count": 1
     }
   },
-  "src/composables/usePriorityMark.js": {
-    "func-style": {
-      "count": 1
-    }
-  },
   "src/composables/useRecent.js": {
-    "func-style": {
-      "count": 3
-    },
     "jsdoc/require-jsdoc": {
       "count": 1
     }
   },
   "src/composables/useRetryButton.js": {
-    "func-style": {
-      "count": 2
-    },
     "jsdoc/require-jsdoc": {
       "count": 1
     }
@@ -1915,62 +1657,36 @@
     }
   },
   "src/composables/useSearchShortcut.js": {
-    "func-style": {
-      "count": 2
-    },
     "jsdoc/require-jsdoc": {
       "count": 1
     }
   },
   "src/composables/useSettingsModal.js": {
-    "func-style": {
-      "count": 2
-    },
     "jsdoc/require-jsdoc": {
       "count": 1
     }
   },
-  "src/composables/useShortcutTable.js": {
-    "func-style": {
-      "count": 2
-    }
-  },
   "src/composables/useShortcuts.js": {
-    "func-style": {
-      "count": 3
-    },
     "jsdoc/require-jsdoc": {
       "count": 1
     }
   },
   "src/composables/useShortcutsModal.js": {
-    "func-style": {
-      "count": 1
-    },
     "jsdoc/require-jsdoc": {
       "count": 1
     }
   },
   "src/composables/useSidebar.js": {
-    "func-style": {
-      "count": 6
-    },
     "jsdoc/require-jsdoc": {
       "count": 1
     }
   },
   "src/composables/useSprintActions.js": {
-    "func-style": {
-      "count": 5
-    },
     "jsdoc/tag-lines": {
       "count": 3
     }
   },
   "src/composables/useSprintChip.js": {
-    "func-style": {
-      "count": 13
-    },
     "jsdoc/no-defaults": {
       "count": 1
     },
@@ -1979,118 +1695,71 @@
     }
   },
   "src/composables/useSprintDays.js": {
-    "func-style": {
-      "count": 7
-    },
     "jsdoc/tag-lines": {
       "count": 7
     }
   },
   "src/composables/useSprintDetails.js": {
-    "func-style": {
-      "count": 1
-    },
     "jsdoc/tag-lines": {
       "count": 1
     }
   },
   "src/composables/useSprintDialog.js": {
-    "func-style": {
-      "count": 9
-    },
     "jsdoc/tag-lines": {
       "count": 2
     }
   },
   "src/composables/useSprintFilter.js": {
-    "func-style": {
-      "count": 2
-    },
     "jsdoc/tag-lines": {
       "count": 2
     }
   },
   "src/composables/useSprintGroup.js": {
-    "func-style": {
-      "count": 1
-    },
     "jsdoc/tag-lines": {
       "count": 1
     }
   },
   "src/composables/useSprintMenu.js": {
-    "func-style": {
-      "count": 2
-    },
     "jsdoc/tag-lines": {
       "count": 1
     }
   },
   "src/composables/useSprintWrites.js": {
-    "func-style": {
-      "count": 5
-    },
     "jsdoc/tag-lines": {
       "count": 1
     }
   },
   "src/composables/useSprints.js": {
-    "func-style": {
-      "count": 4
-    },
     "jsdoc/tag-lines": {
       "count": 4
     }
   },
   "src/composables/useStepSelect.js": {
-    "func-style": {
-      "count": 2
-    },
     "jsdoc/require-jsdoc": {
       "count": 1
     }
   },
   "src/composables/useTheme.js": {
-    "func-style": {
-      "count": 4
-    },
     "jsdoc/require-jsdoc": {
       "count": 1
     }
   },
   "src/composables/useTicket.js": {
-    "func-style": {
-      "count": 2
-    },
     "jsdoc/require-jsdoc": {
       "count": 1
     }
   },
-  "src/composables/useTicketActions.js": {
-    "func-style": {
-      "count": 4
-    }
-  },
   "src/composables/useTicketFields.js": {
-    "func-style": {
-      "count": 27
-    },
     "jsdoc/require-jsdoc": {
       "count": 1
     }
   },
   "src/composables/useTicketLinks.js": {
-    "func-style": {
-      "count": 2
-    },
     "jsdoc/require-jsdoc": {
       "count": 1
     }
   },
   "src/composables/useTicketMatch.js": {
-    "func-style": {
-      "count": 2
-    },
     "jsdoc/require-hyphen-before-param-description": {
       "count": 2
     },
@@ -2102,73 +1771,46 @@
     }
   },
   "src/composables/useTicketMeta.js": {
-    "func-style": {
-      "count": 1
-    },
     "jsdoc/require-jsdoc": {
       "count": 1
     }
   },
   "src/composables/useTicketPanel.js": {
-    "func-style": {
-      "count": 2
-    },
     "jsdoc/require-jsdoc": {
       "count": 1
     }
   },
   "src/composables/useTicketRemoval.js": {
-    "func-style": {
-      "count": 3
-    },
     "jsdoc/tag-lines": {
       "count": 1
     }
   },
   "src/composables/useTicketRoute.js": {
-    "func-style": {
-      "count": 1
-    },
     "jsdoc/require-jsdoc": {
       "count": 1
     }
   },
   "src/composables/useTicketSearch.js": {
-    "func-style": {
-      "count": 3
-    },
     "jsdoc/require-jsdoc": {
       "count": 1
     }
   },
   "src/composables/useTicketWrites.js": {
-    "func-style": {
-      "count": 18
-    },
     "jsdoc/require-jsdoc": {
       "count": 1
     }
   },
   "src/composables/useTitleEdit.js": {
-    "func-style": {
-      "count": 9
-    },
     "jsdoc/require-jsdoc": {
       "count": 1
     }
   },
   "src/composables/useToast.js": {
-    "func-style": {
-      "count": 7
-    },
     "jsdoc/tag-lines": {
       "count": 1
     }
   },
   "src/composables/useToggle.js": {
-    "func-style": {
-      "count": 1
-    },
     "jsdoc/require-jsdoc": {
       "count": 1
     }

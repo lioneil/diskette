@@ -73,7 +73,7 @@ const trimEnd = (text) => text.replace(/\s+$/, '');
 // The edit of the open ticket's description: TipTap on the Visual tab and the source on the Markdown tab. ticket
 // returns the ticket the drawer shows and writes is the store. area and mount are template refs of the element around
 // the description and the element TipTap mounts in, and scroller holds the drawer body. Only save() saves.
-export function useBodyEditor(ticket, writes, { area, mount, scroller }) {
+export const useBodyEditor = (ticket, writes, { area, mount, scroller }) => {
   const { canWrite } = useMeta();
   const session = useEditSession(ticket, 'body', writes);
 
@@ -103,7 +103,7 @@ export function useBodyEditor(ticket, writes, { area, mount, scroller }) {
 
   useEditGuard(session, () => isEditing.value && isChanged());
 
-  function refresh() {
+  const refresh = () => {
     const visual = tab.value === 'visual' && editor !== null;
     pressed.value = Object.fromEntries(
       Object.entries(PRESSED).map(([name, args]) => [name, visual && editor.isActive(...args)]),
@@ -111,24 +111,24 @@ export function useBodyEditor(ticket, writes, { area, mount, scroller }) {
     able.value = Object.fromEntries(
       NAMES.map((name) => [name, visual && (name === 'link' || COMMANDS[name](editor.can().chain()).run())]),
     );
-  }
+  };
 
   const isActive = (name) => (name in PRESSED ? pressed.value[name] === true : undefined);
   const canRun = (name) => able.value[name] === true;
 
-  function focusText() {
+  const focusText = () => {
     if (tab.value === 'visual' && editor) editor.commands.focus('start', { scrollIntoView: false });
     else area.value?.querySelector('.dk-src')?.focus({ preventScroll: true });
-  }
+  };
 
   // Replaces the Visual tab's text with draft, outside the undo history.
-  function fill() {
+  const fill = () => {
     editor.chain().setMeta('addToHistory', false).setContent(draft.value, { contentType: 'markdown' }).run();
     changed = false;
     refresh();
-  }
+  };
 
-  async function mountEditor() {
+  const mountEditor = async () => {
     const { useEditorKit } = await import('@/composables/useEditorKit.js');
     if (!isEditing.value || editor || !mount.value) return;
     const kit = useEditorKit();
@@ -149,16 +149,16 @@ export function useBodyEditor(ticket, writes, { area, mount, scroller }) {
     editor.on('selectionUpdate', refresh);
     changed = false;
     refresh();
-  }
+  };
 
-  function destroy() {
+  const destroy = () => {
     editor?.destroy();
     editor = null;
     changed = false;
     isLinkOpen.value = false;
-  }
+  };
 
-  async function open() {
+  const open = async () => {
     if (!canWrite.value || isEditing.value || opening) return;
     opening = true;
     const top = scroller.value?.scrollTop ?? 0;
@@ -180,24 +180,24 @@ export function useBodyEditor(ticket, writes, { area, mount, scroller }) {
     } finally {
       opening = false;
     }
-  }
+  };
 
-  async function close() {
+  const close = async () => {
     destroy();
     session.finish();
     isEditing.value = false;
     await nextTick();
     area.value?.querySelector('.dk-editable')?.focus({ preventScroll: true });
-  }
+  };
 
   // The description key: brings the description into view and opens its editor, or puts the cursor back in it.
-  function edit() {
+  const edit = () => {
     area.value?.scrollIntoView({ block: 'nearest' });
     if (isEditing.value) focusText();
     else open();
-  }
+  };
 
-  async function setTab(name) {
+  const setTab = async (name) => {
     if (!isEditing.value || tab.value === name) return;
     isLinkOpen.value = false;
     if (name === 'markdown') {
@@ -212,65 +212,65 @@ export function useBodyEditor(ticket, writes, { area, mount, scroller }) {
       else await mountEditor();
     }
     focusText();
-  }
+  };
 
   // A click on the description opens it, unless it follows a link or ends a selection of its text.
-  function click(e) {
+  const click = (e) => {
     if (e.target.closest('a') || String(window.getSelection()).trim()) return;
     open();
-  }
+  };
 
-  async function save() {
+  const save = async () => {
     if (!isEditing.value || session.state.value === 'conflict') return;
     if (!isChanged()) {
       close();
       return;
     }
     if (await session.save(text(), `Saved the description of ${ticket().code}`)) close();
-  }
+  };
 
-  async function discard() {
+  const discard = async () => {
     if (!isEditing.value) return;
     if (!isChanged()) {
       close();
       return;
     }
     if (await session.confirmDiscard()) close();
-  }
+  };
 
-  async function keep() {
+  const keep = async () => {
     if (await session.keepMine(text(), `Saved the description of ${ticket().code}`)) close();
-  }
+  };
 
-  function take() {
+  const take = () => {
     session.takeTheirs();
     close();
-  }
+  };
 
-  async function copy() {
+  const copy = async () => {
     if (await session.copyMine(text())) close();
-  }
+  };
 
-  async function reload() {
+  const reload = async () => {
     const fresh = await session.reload(text());
     if (fresh === null) return;
     draft.value = fresh;
     if (editor) fill();
-  }
+  };
 
-  function openLink() {
+  const openLink = () => {
     hasLink.value = editor.isActive('link');
     linkHref.value = hasLink.value ? editor.getAttributes('link').href || '' : '';
     linkError.value = '';
     isLinkOpen.value = true;
-  }
+  };
 
-  function closeLink(refocus = true) {
+  const closeLink = (refocus = true) => {
     isLinkOpen.value = false;
     if (refocus) editor?.commands.focus(null, { scrollIntoView: false });
-  }
+  };
 
-  function applyLink() {
+  const applyLink = () => {
     if (!linkHref.value.trim()) return;
     const href = linkAddress(linkHref.value);
     if (!href) {
@@ -283,14 +283,14 @@ export function useBodyEditor(ticket, writes, { area, mount, scroller }) {
       chain.insertContent({ type: 'text', text: href, marks: [{ type: 'link', attrs: { href } }] }).run();
     } else chain.setLink({ href }).run();
     closeLink(false);
-  }
+  };
 
-  function removeLink() {
+  const removeLink = () => {
     editor.chain().focus().extendMarkRange('link').unsetLink().run();
     closeLink(false);
-  }
+  };
 
-  function run(name) {
+  const run = (name) => {
     if (!editor || tab.value !== 'visual' || !canRun(name)) return;
     current.value = name;
     if (name === 'link') {
@@ -299,10 +299,10 @@ export function useBodyEditor(ticket, writes, { area, mount, scroller }) {
       return;
     }
     COMMANDS[name](editor.chain().focus()).run();
-  }
+  };
 
   // Arrow keys, Home and End move along the toolbar's buttons, and along the Visual and Markdown tabs.
-  async function rove(e) {
+  const rove = async (e) => {
     const tool = e.target.closest('.dk-tb');
     if (tool) {
       const tools = [...area.value.querySelectorAll('.dk-tb:not(:disabled)')];
@@ -315,10 +315,10 @@ export function useBodyEditor(ticket, writes, { area, mount, scroller }) {
       await setTab(e.target.dataset.tab === 'visual' ? 'markdown' : 'visual');
       area.value.querySelector('[role="tab"][aria-selected="true"]')?.focus();
     }
-  }
+  };
 
   // Runs before the editor sees the key, so Ctrl+Enter saves where TipTap would add a line break.
-  function onKeydown(e) {
+  const onKeydown = (e) => {
     if (!isEditing.value) return;
     if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
       e.preventDefault();
@@ -335,7 +335,7 @@ export function useBodyEditor(ticket, writes, { area, mount, scroller }) {
       e.stopPropagation();
       rove(e);
     }
-  }
+  };
 
   watch(
     () => ticket().code,
@@ -378,4 +378,4 @@ export function useBodyEditor(ticket, writes, { area, mount, scroller }) {
     removeLink,
     closeLink,
   };
-}
+};

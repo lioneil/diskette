@@ -11,22 +11,22 @@ import { toValue } from 'vue';
  * @returns {{ onContextmenu: (e: MouseEvent) => void, onKeydown: (e: KeyboardEvent) => void }} The handlers for the
  *   region's `contextmenu` and `keydown` events.
  */
-export function useContextMenu(menu, anchor) {
+export const useContextMenu = (menu, anchor) => {
   const button = () => {
     const a = toValue(anchor);
     return a?.$el ?? a;
   };
 
-  function onContextmenu(e) {
+  const onContextmenu = (e) => {
     e.preventDefault();
     toValue(menu)?.show(button(), button(), { x: e.clientX, y: e.clientY });
-  }
+  };
 
-  function onKeydown(e) {
+  const onKeydown = (e) => {
     if (e.key !== 'ContextMenu' && !(e.key === 'F10' && e.shiftKey)) return;
     e.preventDefault();
     toValue(menu)?.show(button(), document.activeElement ?? button());
-  }
+  };
 
   return { onContextmenu, onKeydown };
-}
+};

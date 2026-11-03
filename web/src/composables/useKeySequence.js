@@ -4,7 +4,7 @@
  * @returns {{ start: () => void, take: () => boolean }} `start` opens the window (again, when it is open), and `take`
  *   closes it and says whether it was open.
  */
-export function useKeySequence(wait = 1500) {
+export const useKeySequence = (wait = 1500) => {
   let timer = null;
 
   const clear = () => {
@@ -12,16 +12,16 @@ export function useKeySequence(wait = 1500) {
     timer = null;
   };
 
-  function start() {
+  const start = () => {
     clear();
     timer = setTimeout(clear, wait);
-  }
+  };
 
-  function take() {
+  const take = () => {
     const open = timer !== null;
     clear();
     return open;
-  }
+  };
 
   return { start, take };
-}
+};

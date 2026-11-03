@@ -13,33 +13,33 @@ const UNAVAILABLE = 'This diagram type is not available in the board.';
 
 const CODE = '([A-Za-z][A-Za-z0-9]*-\\d+)';
 
-function escapeRegExp(s) {
+const escapeRegExp = (s) => {
   return s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-}
+};
 
-function trimSlashes(s) {
+const trimSlashes = (s) => {
   return s.replace(/^\/+|\/+$/g, '');
-}
+};
 
 // The path prefix for a tickets root; a project rooted at its folder has none.
-function prefixFor(root) {
+const prefixFor = (root) => {
   const trimmed = trimSlashes(root);
   return trimmed === '' || trimmed === '.' ? '' : `${escapeRegExp(trimmed)}/`;
-}
+};
 
 // <root>/<column>/<CODE>/<CODE>-ticket-<slug>.md
-function ticketFileFor(root) {
+const ticketFileFor = (root) => {
   return new RegExp(`^${prefixFor(root)}[^/]+/${CODE}/\\1-ticket-.+\\.md$`);
-}
+};
 
 // <root>/<column>/<CODE>/<file>.md, any document that belongs to a ticket.
 // A local-kind document sits one folder deeper: <root>/<column>/<CODE>/<kind>/<file>.md.
-function ticketDocFor(root) {
+const ticketDocFor = (root) => {
   return new RegExp(`^${prefixFor(root)}[^/]+/${CODE}/(?:[^/]+/)?[^/]+\\.md$`);
-}
+};
 
 // POSIX join and normalize. Parent segments that climb above the start are dropped.
-function normalize(path) {
+const normalize = (path) => {
   const out = [];
   for (const part of path.split('/')) {
     if (part === '' || part === '.') continue;
@@ -47,11 +47,11 @@ function normalize(path) {
     else out.push(part);
   }
   return out.join('/');
-}
+};
 
 // Resolves a relative Markdown link found in a ticket document to a board route, a project file URL,
 // an external URL or an in-page anchor.
-function resolveLink(href, fromPath, root) {
+const resolveLink = (href, fromPath, root) => {
   if (href.startsWith('#')) {
     let fragment = href.slice(1);
     try {
@@ -85,38 +85,38 @@ function resolveLink(href, fromPath, root) {
 
   const encoded = path.split('/').map(encodeURIComponent).join('/');
   return { href: `/files/${encoded}${anchor ? `#${anchor}` : ''}` };
-}
+};
 
 // A leading YAML front matter block is data about the file, not part of its text.
-function stripFrontmatter(text) {
+const stripFrontmatter = (text) => {
   const m = /^---\r?\n[\s\S]*?\r?\n---[ \t]*\r?\n?/.exec(text);
   return m ? text.slice(m[0].length) : text;
-}
+};
 
-function slug(text) {
+const slug = (text) => {
   return text
     .trim()
     .toLowerCase()
     .replace(/[^\p{L}\p{N}\s_-]/gu, '')
     .replace(/\s+/g, '-');
-}
+};
 
-function dark() {
+const dark = () => {
   const set = document.documentElement.dataset.theme;
   return set ? set === 'dark' : window.matchMedia('(prefers-color-scheme: dark)').matches;
-}
+};
 
 // Renders the Markdown of a ticket file into host. The text can hold raw HTML, so the output is sanitized
 // before it is inserted. Links and images are then resolved against the file the text came from:
 // a link to a ticket or one of its documents navigates inside the app, a link to a project file
 // opens that file, and only http, https and mailto links leave the app. Any other scheme becomes
 // plain text. props holds source, path and root.
-export function useMarkdown(props, host) {
+export const useMarkdown = (props, host) => {
   const router = useRouter();
   let turn = 0;
   let diagram = 0;
 
-  function rewriteLinks(frag) {
+  const rewriteLinks = (frag) => {
     for (const a of frag.querySelectorAll('a[href]')) {
       const r = resolveLink(a.getAttribute('href'), props.path, props.root);
       if (r.route) {
@@ -140,20 +140,20 @@ export function useMarkdown(props, host) {
         a.dataset.jump = r.anchor;
       }
     }
-  }
+  };
 
-  function rewriteImages(frag) {
+  const rewriteImages = (frag) => {
     for (const img of frag.querySelectorAll('img[src]')) {
       const r = resolveLink(img.getAttribute('src'), props.path, props.root);
       if (r.href) img.setAttribute('src', r.href);
       else if (!(r.external && /^https?:/i.test(r.external))) img.removeAttribute('src');
       img.setAttribute('loading', 'lazy');
     }
-  }
+  };
 
   // Headings carry the anchor that a link to #heading names. It is a data attribute, not an id, so
   // two documents on one page never share an id.
-  function anchorHeadings(frag) {
+  const anchorHeadings = (frag) => {
     const seen = new Map();
     for (const h of frag.querySelectorAll('h1, h2, h3, h4, h5, h6')) {
       const base = slug(h.textContent);
@@ -161,10 +161,10 @@ export function useMarkdown(props, host) {
       seen.set(base, n + 1);
       h.dataset.anchor = n ? `${base}-${n}` : base;
     }
-  }
+  };
 
   // Mermaid is large, so it loads only when the text holds a diagram.
-  async function renderDiagrams(el, mine) {
+  const renderDiagrams = async (el, mine) => {
     const blocks = [...el.querySelectorAll('code.language-mermaid')];
     if (!blocks.length) return;
     const { default: mermaid } = await import('mermaid');
@@ -196,9 +196,9 @@ export function useMarkdown(props, host) {
         }
       }
     }
-  }
+  };
 
-  function paint() {
+  const paint = () => {
     const el = host.value;
     if (!el) return;
     const mine = ++turn;
@@ -213,9 +213,9 @@ export function useMarkdown(props, host) {
     anchorHeadings(frag);
     el.replaceChildren(frag);
     renderDiagrams(el, mine);
-  }
+  };
 
-  function onClick(e) {
+  const onClick = (e) => {
     if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
     const a = e.target.closest?.('a');
     if (!a || !host.value.contains(a)) return;
@@ -227,7 +227,7 @@ export function useMarkdown(props, host) {
       const name = CSS.escape(a.dataset.jump);
       host.value.querySelector(`[data-anchor="${name}"], [id="${name}"]`)?.scrollIntoView({ block: 'start' });
     }
-  }
+  };
 
   onMounted(paint);
   watch(() => [props.source, props.path, props.root], paint);
@@ -236,4 +236,4 @@ export function useMarkdown(props, host) {
   });
 
   return { onClick };
-}
+};

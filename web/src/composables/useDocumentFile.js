@@ -18,7 +18,7 @@ import { useLiveUpdates } from '@/composables/useLiveUpdates.js';
  *   isLoading: import('vue').Ref<boolean>,
  * }} The text once loaded, why the first load failed, and whether it is loading.
  */
-export function useDocumentFile(doc, { body, title, focus }) {
+export const useDocumentFile = (doc, { body, title, focus }) => {
   const text = ref(null);
   const failure = ref(null);
   const isLoading = ref(false);
@@ -26,7 +26,7 @@ export function useDocumentFile(doc, { body, title, focus }) {
 
   // A first load shows the skeleton and any failure; a reload keeps what is shown until the new text arrives. An
   // answer that a newer load overtook is dropped.
-  async function load(again) {
+  const load = async (again) => {
     const mine = ++turn;
     const top = body.value?.scrollTop ?? 0;
     if (!again) {
@@ -47,7 +47,7 @@ export function useDocumentFile(doc, { body, title, focus }) {
     } finally {
       if (mine === turn) isLoading.value = false;
     }
-  }
+  };
 
   watch(
     () => toValue(doc).path,
@@ -64,4 +64,4 @@ export function useDocumentFile(doc, { body, title, focus }) {
   if (toValue(focus)) nextTick(() => title.value?.focus({ preventScroll: true }));
 
   return { text, failure, isLoading };
-}
+};

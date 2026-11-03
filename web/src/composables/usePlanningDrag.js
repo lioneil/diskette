@@ -17,27 +17,27 @@ const drag = ref(null);
  * }} The drag, or null when none is in progress; start a drag of a ticket out of a group; move it over a group; end
  *   it; and the tally a group's heading shows, with whether it is the tally after the drop.
  */
-export function usePlanningDrag() {
+export const usePlanningDrag = () => {
   const { tally, tallyAfter } = usePlanningGroups();
 
-  function begin(code, from) {
+  const begin = (code, from) => {
     drag.value = { code, from, to: from };
-  }
+  };
 
-  function over(to) {
+  const over = (to) => {
     if (drag.value) drag.value = { ...drag.value, to };
-  }
+  };
 
-  function end() {
+  const end = () => {
     drag.value = null;
-  }
+  };
 
-  function shownTally(group, rows) {
+  const shownTally = (group, rows) => {
     const current = drag.value;
     const involved =
       current && current.from !== current.to && (group.code === current.from || group.code === current.to);
     return involved ? { text: tallyAfter(group, current.code), would: true } : { text: tally(rows), would: false };
-  }
+  };
 
   return { drag, begin, over, end, shownTally };
-}
+};

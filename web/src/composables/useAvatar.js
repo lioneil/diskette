@@ -2,7 +2,7 @@ import { computed } from 'vue';
 import { useMeta } from '@/composables/useMeta.js';
 
 // The name, kind and initials an avatar shows for a team member. handle returns the member's handle.
-export function useAvatar(handle) {
+export const useAvatar = (handle) => {
   const { meta } = useMeta();
 
   const person = computed(() => meta.value?.team.find((m) => m.handle === handle()));
@@ -15,4 +15,4 @@ export function useAvatar(handle) {
   });
 
   return { name, agent, initials };
-}
+};

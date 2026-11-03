@@ -5,7 +5,7 @@ const LEAST = 3;
 // The headings of the Markdown shown in the element scroller returns, grouped by the file they come
 // from, with the one in view marked. The outline is grouped by the file the headings come from: the
 // ticket, each document, and the comments together.
-export function useOutline(scroller) {
+export const useOutline = (scroller) => {
   const headings = ref([]);
   const groups = ref([]);
   const active = ref(-1);
@@ -15,14 +15,29 @@ export function useOutline(scroller) {
 
   const name = (h) => (h.closest('.dk-md')?.dataset.path || '').split('/').pop();
 
-  function source(h) {
+  const source = (h) => {
     const doc = h.closest('[data-kind]');
     if (doc) return { label: doc.dataset.kind.charAt(0).toUpperCase() + doc.dataset.kind.slice(1), file: name(h) };
     if (h.closest('.dk-thread')) return { label: 'Comments', file: '' };
     return { label: 'Ticket', file: name(h) };
-  }
+  };
 
-  function scan() {
+  const closed = (h) => !!h.closest('details:not([open])');
+
+  // The heading in view is the last shown one whose top has passed the top of the scroller.
+  const track = () => {
+    cancelAnimationFrame(frame);
+    frame = requestAnimationFrame(() => {
+      const top = scroller()?.getBoundingClientRect().top ?? 0;
+      let at = els.length ? 0 : -1;
+      els.forEach((h, n) => {
+        if (!closed(h) && h.getBoundingClientRect().top - top <= 24) at = n;
+      });
+      active.value = at;
+    });
+  };
+
+  const scan = () => {
     const el = scroller();
     els = el ? [...el.querySelectorAll('.dk-md :is(h1, h2, h3)')] : [];
     headings.value = els.map((h) => ({ text: h.textContent.trim(), level: Number(h.tagName[1]) }));
@@ -35,31 +50,16 @@ export function useOutline(scroller) {
     });
     groups.value = out;
     track();
-  }
-
-  const closed = (h) => !!h.closest('details:not([open])');
-
-  // The heading in view is the last shown one whose top has passed the top of the scroller.
-  function track() {
-    cancelAnimationFrame(frame);
-    frame = requestAnimationFrame(() => {
-      const top = scroller()?.getBoundingClientRect().top ?? 0;
-      let at = els.length ? 0 : -1;
-      els.forEach((h, n) => {
-        if (!closed(h) && h.getBoundingClientRect().top - top <= 24) at = n;
-      });
-      active.value = at;
-    });
-  }
+  };
 
   // A heading in a closed document is laid out only once the document opens, so the scroll waits a frame.
-  function go(n) {
+  const go = (n) => {
     const h = els[n];
     if (!h) return;
     const doc = closed(h) ? h.closest('details') : null;
     if (doc) doc.open = true;
     requestAnimationFrame(() => h.scrollIntoView({ block: 'start', behavior: 'smooth' }));
-  }
+  };
 
   watch(
     scroller,
@@ -83,4 +83,4 @@ export function useOutline(scroller) {
   });
 
   return { headings, groups, active, LEAST, go };
-}
+};

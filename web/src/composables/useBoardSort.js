@@ -9,15 +9,15 @@ const SORTS = [
 ];
 
 // The sort choices of the board's toolbar.
-export function useBoardSort() {
+export const useBoardSort = () => {
   const { sort } = useBoardView();
 
   const sortItems = computed(() => SORTS.map((s) => ({ ...s, checked: sort.field === s.key })));
   const sortLabel = computed(() => SORTS.find((s) => s.key === sort.field)?.label ?? SORTS[0].label);
 
-  function pickSort(key) {
+  const pickSort = (key) => {
     sort.field = key;
-  }
+  };
 
   return { sortItems, sortLabel, pickSort };
-}
+};

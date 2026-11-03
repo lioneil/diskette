@@ -13,13 +13,13 @@ const blank = () => ({ name: '', start: '', end: '', goal: '' });
  * A new sprint's form, with its dates suggested as two weeks from today: today, and the last day of the second week.
  * @returns {{ name: string, start: string, end: string, goal: string }} The form.
  */
-function suggested() {
+const suggested = () => {
   const { todayISO } = useSprintDays();
   const day = new Date();
   const start = todayISO(day);
   day.setDate(day.getDate() + 13);
   return { ...blank(), start, end: todayISO(day) };
-}
+};
 const fromSprint = (s) => ({ name: s.name ?? '', start: s.start ?? '', end: s.end ?? '', goal: s.goal ?? '' });
 
 // The dialog's state is shared by the heading button, the empty state, the menus, the N key and the palette. The sprint
@@ -54,7 +54,7 @@ let hash = '';
  *   copyMine: () => Promise<boolean>,
  * }} The dialog's state and actions.
  */
-export function useSprintDialog() {
+export const useSprintDialog = () => {
   const overlay = useOverlay();
   const { sprints, reloadSprints } = useSprints();
   const { copy } = useCopy();
@@ -69,33 +69,33 @@ export function useSprintDialog() {
   const endLocked = computed(() => sprint.value?.state === 'closed');
   const endRequired = computed(() => sprint.value?.state === 'active');
 
-  function open(target = null) {
+  const open = (target = null) => {
     sprint.value = target;
     hash = target?.hash ?? '';
     form.value = target ? fromSprint(target) : suggested();
     error.value = '';
     conflict.value = null;
     overlay.open('sprint');
-  }
+  };
 
   const close = () => overlay.close();
 
   const trimmed = (f) => ({ ...f, name: f.name.trim(), goal: f.goal.trim() });
 
   // The fields that differ from the sprint as it was read.
-  function changes() {
+  const changes = () => {
     const was = trimmed(fromSprint(sprint.value));
     const now = trimmed(form.value);
     return Object.fromEntries(FIELDS.filter((key) => now[key] !== was[key]).map((key) => [key, now[key]]));
-  }
+  };
 
   // A new sprint sends the fields that have a value.
-  function created() {
+  const created = () => {
     const now = trimmed(form.value);
     return Object.fromEntries(FIELDS.filter((key) => now[key] !== '').map((key) => [key, now[key]]));
-  }
+  };
 
-  async function submit() {
+  const submit = async () => {
     if (isBusy.value) return;
     if (!form.value.name.trim()) {
       error.value = 'A sprint needs a name';
@@ -118,10 +118,10 @@ export function useSprintDialog() {
     } finally {
       isBusy.value = false;
     }
-  }
+  };
 
   // Replaces the typed values with the sprint on disk.
-  async function takeTheirs() {
+  const takeTheirs = async () => {
     await reloadSprints();
     const fresh = sprints.value.find((s) => s.code === sprint.value.code);
     if (!fresh) {
@@ -132,20 +132,20 @@ export function useSprintDialog() {
     hash = fresh.hash;
     form.value = fromSprint(fresh);
     conflict.value = null;
-  }
+  };
 
   // Saves the typed values over the sprint on disk, with the hash the conflict reported.
-  function keepMine() {
+  const keepMine = () => {
     hash = conflict.value.hash;
     conflict.value = null;
     return submit();
-  }
+  };
 
-  function copyMine() {
+  const copyMine = () => {
     const f = form.value;
     const text = [f.name, [f.start, f.end].filter(Boolean).join(' to '), f.goal].filter(Boolean).join('\n');
     return copy(text, 'Copied your changes');
-  }
+  };
 
   return {
     isOpen,
@@ -165,4 +165,4 @@ export function useSprintDialog() {
     keepMine,
     copyMine,
   };
-}
+};

@@ -7,26 +7,26 @@ const FALLBACK_EASING = 'cubic-bezier(0.22, 0.8, 0.3, 1)';
 const token = (name) => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
 
 // The milliseconds a duration token names, which a build may write as seconds.
-function milliseconds(value) {
+const milliseconds = (value) => {
   const amount = parseFloat(value);
   if (Number.isNaN(amount)) return FALLBACK_DURATION;
   return /[^m]s$/.test(value) ? amount * 1000 : amount;
-}
+};
 
 // The top of every planning row on the page, by ticket code.
-function measure() {
+const measure = () => {
   const tops = new Map();
   for (const li of document.querySelectorAll(ROWS)) tops.set(li.dataset.code, li.getBoundingClientRect().top);
   return tops;
-}
+};
 
 // Shows the highlight on a row, restarting it when it is already running.
-function highlight(row) {
+const highlight = (row) => {
   row.classList.remove('dk-planning-arrived');
   void row.offsetWidth;
   row.classList.add('dk-planning-arrived');
   row.addEventListener('animationend', () => row.classList.remove('dk-planning-arrived'), { once: true });
-}
+};
 
 /**
  * The motion that shows where a moved row went on the Planning page: every row that changed place glides from its old
@@ -35,10 +35,10 @@ function highlight(row) {
  * @returns {{ capture: () => (code: string) => void }} `capture` measures the rows now and returns the function to call
  *   with the code of the moved ticket once the page has been redrawn in the new order.
  */
-export function usePlanningMotion() {
+export const usePlanningMotion = () => {
   const reduced = useMediaQuery('(prefers-reduced-motion: reduce)');
 
-  function capture() {
+  const capture = () => {
     const before = measure();
     return (code) => {
       const after = measure();
@@ -60,7 +60,7 @@ export function usePlanningMotion() {
       const row = moved?.querySelector('.dk-planning-row');
       if (row) highlight(row);
     };
-  }
+  };
 
   return { capture };
-}
+};

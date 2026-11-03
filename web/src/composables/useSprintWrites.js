@@ -17,7 +17,7 @@ import { useToast } from '@/composables/useToast.js';
  * }} Each change, resolving to the sprint the server answered, or null when it was refused. `edit` throws instead when
  *   the sprint changed since `hash` (status 409), for the dialog's conflict notice.
  */
-export function useSprintWrites() {
+export const useSprintWrites = () => {
   const { reloadSprints } = useSprints();
   const { load } = useBoard();
   const { toast } = useToast();
@@ -34,7 +34,7 @@ export function useSprintWrites() {
     return null;
   };
 
-  async function plan(fields) {
+  const plan = async (fields) => {
     try {
       const saved = await createSprint(fields);
       await refresh();
@@ -43,9 +43,9 @@ export function useSprintWrites() {
     } catch (e) {
       return refused(e);
     }
-  }
+  };
 
-  async function edit(code, fields, hash) {
+  const edit = async (code, fields, hash) => {
     try {
       const saved = await editSprint(code, fields, hash);
       await refresh();
@@ -55,9 +55,9 @@ export function useSprintWrites() {
       if (e.status === 409) throw e;
       return refused(e);
     }
-  }
+  };
 
-  async function start(code) {
+  const start = async (code) => {
     try {
       const saved = await startSprint(code);
       await refresh();
@@ -66,9 +66,9 @@ export function useSprintWrites() {
     } catch (e) {
       return refused(e);
     }
-  }
+  };
 
-  async function complete(code) {
+  const complete = async (code) => {
     try {
       const saved = await completeSprint(code);
       await refresh();
@@ -81,7 +81,7 @@ export function useSprintWrites() {
     } catch (e) {
       return refused(e);
     }
-  }
+  };
 
   return { plan, edit, start, complete };
-}
+};

@@ -8,7 +8,7 @@ import { useBoardView } from '@/composables/useBoardView.js';
  * @returns {{ filtering: import('vue').ComputedRef<boolean>, toggleFilter: () => void }} Whether the filter is
  *   exactly this sprint, and the switch.
  */
-export function useSprintFilter(sprint) {
+export const useSprintFilter = (sprint) => {
   const { filters } = useBoardView();
   const { announce } = useAnnounce();
 
@@ -22,7 +22,7 @@ export function useSprintFilter(sprint) {
    * Shows only the sprint's tickets, or every ticket when that is what the board already shows, and says which.
    * @returns {void}
    */
-  function toggleFilter() {
+  const toggleFilter = () => {
     const current = toValue(sprint);
     if (!current) return;
     if (filtering.value) {
@@ -32,7 +32,7 @@ export function useSprintFilter(sprint) {
       filters.sprint = [current.code];
       announce(`Showing only the tickets in ${current.name}`);
     }
-  }
+  };
 
   return { filtering, toggleFilter };
-}
+};

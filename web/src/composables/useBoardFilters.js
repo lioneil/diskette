@@ -4,18 +4,18 @@ import { useBoardView } from '@/composables/useBoardView.js';
 import { useFormat } from '@/composables/useFormat.js';
 
 // The filter menus and the count they produce, for the board's toolbar.
-export function useBoardFilters() {
+export const useBoardFilters = () => {
   const { tickets } = useBoard();
   const { filters, filtering, viewColumns, DEFAULT_FILTERS, NONE, PRIORITY_RANK } = useBoardView();
   const { cap } = useFormat();
 
   // The values a menu offers: those on the board now, plus any chosen earlier that no ticket has any more.
-  function values(key, pick) {
+  const values = (key, pick) => {
     const set = new Set();
     for (const t of tickets.value) for (const v of pick(t)) if (v) set.add(v);
     for (const v of filters[key]) if (v !== NONE) set.add(v);
     return [...set];
-  }
+  };
 
   const byName = (a, b) => a.localeCompare(b);
   const menus = computed(() => [
@@ -73,9 +73,9 @@ export function useBoardFilters() {
     filtering.value ? `${shown.value} of ${total.value} tickets` : `${total.value} tickets`,
   );
 
-  function clear() {
+  const clear = () => {
     for (const k of Object.keys(DEFAULT_FILTERS)) filters[k] = [];
-  }
+  };
 
   return { menus, anyMenuFilter, filtering, count, clear };
-}
+};

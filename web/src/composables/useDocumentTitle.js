@@ -4,7 +4,7 @@ import { useMeta } from '@/composables/useMeta.js';
 import { useTicketRoute } from '@/composables/useTicketRoute.js';
 
 // The tab names the open ticket by its code, and the page otherwise: the board or the Planning page.
-export function useDocumentTitle() {
+export const useDocumentTitle = () => {
   const { meta } = useMeta();
   const { code } = useTicketRoute();
   const { view } = useCurrentView();
@@ -16,4 +16,4 @@ export function useDocumentTitle() {
     },
     { immediate: true },
   );
-}
+};

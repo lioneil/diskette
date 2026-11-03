@@ -7,7 +7,7 @@ import { useFilterQuery } from '@/composables/useFilterQuery.js';
 // The route names the open ticket; opening another replaces it and closing it returns to the page it opened over,
 // the board or the Planning page. The board keeps its filters in the address; the Planning page has none. This is
 // the one place that reads the code from the route.
-export function useTicketRoute() {
+export const useTicketRoute = () => {
   const route = useRoute();
   const router = useRouter();
   const { view } = useCurrentView();
@@ -21,4 +21,4 @@ export function useTicketRoute() {
   const open = (c) => go(`${base()}/${encodeURIComponent(c)}`);
   const close = () => go(base());
   return { code, isOpen, open, close };
-}
+};
