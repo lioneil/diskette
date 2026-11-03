@@ -46,22 +46,22 @@ The board's resolved lanes (Done today) show only the tickets resolved since the
 **Files:**
 - Create: `docs/dev/in-progress/DEV-0057/progress/mockup/index.html`, `docs/dev/in-progress/DEV-0057/progress/mockup/styles/imago-tokens.css`, `docs/dev/in-progress/DEV-0057/progress/mockup/styles/imago-components.css` (the `progress/` folder is ignored by git, so nothing is committed)
 
-- [ ] **Step 1: Copy the styles.** Copy `web/src/styles/imago-tokens.css` and `web/src/styles/imago-components.css` into the mockup's `styles/` folder.
-- [ ] **Step 2: Build the page.** Mirror the frame of `docs/dev/done/DEV-0085/progress/mockup/index.html`: the same mockup control bar (`.mk-controls` fieldsets of radio switches), the address bar, and the app frame with the app bar, the sidebar and the board header as the board draws them today (`web/src/components/board/BoardToolbar.vue`, `KanbanColumn.vue`, `KanbanCard.vue`, `web/src/components/sidebar/Sidebar.vue`). Lanes Backlog, Todo, In progress, Review and Done hold realistic cards. Switches:
+- [x] **Step 1: Copy the styles.** Copy `web/src/styles/imago-tokens.css` and `web/src/styles/imago-components.css` into the mockup's `styles/` folder.
+- [x] **Step 2: Build the page.** Mirror the frame of `docs/dev/done/DEV-0085/progress/mockup/index.html`: the same mockup control bar (`.mk-controls` fieldsets of radio switches), the address bar, and the app frame with the app bar, the sidebar and the board header as the board draws them today (`web/src/components/board/BoardToolbar.vue`, `KanbanColumn.vue`, `KanbanCard.vue`, `web/src/components/sidebar/Sidebar.vue`). Lanes Backlog, Todo, In progress, Review and Done hold realistic cards. Switches:
   - Width: 1440 and 390 (the 390 frame shows the board with the Done lane in view, snapped to it).
   - Theme: light and dark (`data-theme` on the frame).
   - Done lane: Recent (8 cards, count `8 of 28`, foot `Show all done` above `New ticket`), All (28 cards, count `28`, foot `Show recent only`), Empty window (no cards, body `Nothing done this sprint yet.`, count `0 of 28`, foot `Show all done`), Filtering (search `login` in the header, 2 matching done cards of which one is old, count `2`, no toggle).
   - Settings: closed or open. Open shows the Settings modal (`web/src/components/settings/SettingsModal.vue`) with Appearance, then the new Board section: description, a card with the `Done column` row, the `Active sprint` / `Last 14 days` radio group, `Active sprint` checked, with the hint `Falls back to the last 14 days when no sprint is active.` under it, then This board.
   - The foot button is a ghost small button (`.btn.ghost.sm`) in `--text-dim` like `.dk-new-ticket`, full lane width at 390.
   - A `.mk-note` under the stage lists the strings and the keyboard path (Tab after the last card reaches the toggle, then New ticket).
-- [ ] **Step 3: Check it.** Open it with `file://` in a headless browser at both widths and both themes, confirm no sideways scroll at 390, and save screenshots under `progress/mockup/shots/`.
-- [ ] **Step 4: Hand it to the user** with its absolute path and wait for approval. Fold their changes into the mockup, then into the exact strings listed under Global Constraints, before Phase 2.
+- [x] **Step 3: Check it.** Open it with `file://` in a headless browser at both widths and both themes, confirm no sideways scroll at 390, and save screenshots under `progress/mockup/shots/`.
+- [x] **Step 4: Hand it to the user** with its absolute path and wait for approval. Fold their changes into the mockup, then into the exact strings listed under Global Constraints, before Phase 2.
 
 ### Testing
 
-- [ ] **Unit** · N/A: a static page with no logic.
-- [ ] **Feature** · N/A: the mockup is reviewed by eye.
-- [ ] **Verification** · the user approved the mockup (record the date in the spec's opening line).
+- [x] **Unit** · N/A: a static page with no logic.
+- [x] **Feature** · N/A: the mockup is reviewed by eye.
+- [x] **Verification** · the user approved the mockup (record the date in the spec's opening line).
 
 ##### Manual
 
@@ -211,34 +211,34 @@ const viewColumns = computed(() => {
 
 ### Task 2.5: The whole check set and the browser
 
-- [ ] **Step 1: Checks.** `cd web && npx vitest run && npm run lint && npm run build`, then `cd .. && go test ./... && go build -o /tmp/diskette ./cmd/diskette`. All pass.
-- [ ] **Step 2: Browser.** Run the Manual below headless with Playwright (`playwright-core` from `/storage/development/codrasil/itinerarium/node_modules/playwright-core`), at 1440 and 390 px, light and dark, with screenshots compared against the approved mockup.
-- [ ] **Step 3: Commit any fix** from the browser run with a `fix(web): ...` subject.
+- [x] **Step 1: Checks.** `cd web && npx vitest run && npm run lint && npm run build`, then `cd .. && go test ./... && go build -o /tmp/diskette ./cmd/diskette`. All pass.
+- [x] **Step 2: Browser.** Run the Manual below headless with Playwright (`playwright-core` from `/storage/development/codrasil/itinerarium/node_modules/playwright-core`), at 1440 and 390 px, light and dark, with screenshots compared against the approved mockup.
+- [x] **Step 3: Commit any fix** from the browser run with a `fix(web): ...` subject.
 
 ### Testing
 
-- [ ] **Unit** · `web/tests/useDoneWindow.test.js`, `web/tests/useBoardViewDone.test.js`, `web/tests/KanbanColumn.test.js`, `web/tests/SettingsModal.test.js`, and the existing `web/tests/useBoardView*.test.js` unchanged.
-- [ ] **Feature** · the headless browser run of the Manual against the rebuilt binary, at 1440 and 390 px.
-- [ ] **Verification** · Spec VP-1, VP-2, VP-3, VP-4, VP-5, VP-6, VP-7: tick only after each Verified when holds (use the `verification` skill).
+- [x] **Unit** · `web/tests/useDoneWindow.test.js`, `web/tests/useBoardViewDone.test.js`, `web/tests/KanbanColumn.test.js`, `web/tests/SettingsModal.test.js`, and the existing `web/tests/useBoardView*.test.js` unchanged.
+- [x] **Feature** · the headless browser run of the Manual against the rebuilt binary, at 1440 and 390 px.
+- [x] **Verification** · Spec VP-1, VP-2, VP-3, VP-4, VP-5, VP-6, VP-7: tick only after each Verified when holds (use the `verification` skill).
 
 ##### Manual *(covers VP-1, VP-2, VP-3, VP-4, VP-5, VP-6, VP-7)*
 
 1. Make the test project: `rm -rf /tmp/done-window && mkdir /tmp/done-window && cd /tmp/done-window && git init -q && /tmp/diskette init --key DWN --name "Done window"`.
 2. Create ten tickets: `for t in "Login form" "Signup form" "Password reset" "Profile page" "Avatar upload" "Email change" "Session timeout" "Login rate limit" "Audit log" "Dark mode"; do /tmp/diskette new "$t" --points 2; done` (DWN-0001 to DWN-0010).
 3. Plan and start a sprint that began three days ago: `/tmp/diskette sprint new "Accounts" --start $(date -d '-3 days' +%F)`, `/tmp/diskette sprint add SPRINT-0001 DWN-0001 DWN-0002 DWN-0003 DWN-0004`, `/tmp/diskette sprint start SPRINT-0001`. Plan a second one with no start date, so starting it records today: `/tmp/diskette sprint new "Polish"`.
-4. Move DWN-0001 to DWN-0008 to done: `for n in 1 2 3 4 5 6 7 8; do /tmp/diskette move DWN-000$n done; done`. Set their `resolved` lines in the files (a test fixture, so editing the frontmatter is fine): DWN-0001 and DWN-0002 one day ago, DWN-0005 (not in the sprint) two days ago, DWN-0003 five days ago, DWN-0006 ten days ago, DWN-0004 twenty days ago, DWN-0007 forty days ago, and delete DWN-0008's `resolved` line; use `sed -i "s/^resolved: .*/resolved: $(date -d '-1 day' --iso-8601=seconds)/"` on each file found with `/tmp/diskette find DWN-000N`. Then `/tmp/diskette reindex` and `/tmp/diskette check` (no problems). Move DWN-0009 to `archived`.
+4. Move DWN-0001 to DWN-0008 to done: `for n in 1 2 3 4 5 6 7 8; do /tmp/diskette move DWN-000$n done; done`. Set their `resolved` lines in the files (a test fixture, so editing the frontmatter is fine): DWN-0001 and DWN-0002 one day ago, DWN-0005 (not in the sprint) two days ago, DWN-0003 five days ago, DWN-0006 ten days ago, DWN-0004 twenty days ago, DWN-0007 forty days ago, and delete DWN-0008's `resolved` line; use `sed -i "s/^resolved: .*/resolved: $(date -d '-1 day' --iso-8601=seconds)/"` on each file found with `/tmp/diskette find DWN-000N`. Then `/tmp/diskette reindex --force` (without `--force` it asks first and fails with no terminal) and `/tmp/diskette check` (no problems). Move DWN-0009 to `archived`, and give the old ticket a label for the Label filter: `/tmp/diskette edit DWN-0007 --label legacy`. Keep a copy for the two-lane check in step 15: `rm -rf /tmp/done-window-two && cp -a /tmp/done-window /tmp/done-window-two`.
 5. Start `/tmp/diskette serve --port 7761` in `/tmp/done-window` and open http://127.0.0.1:7761/ at 1440 px.
 6. Expect Done to show DWN-0001, DWN-0002 and DWN-0005 (resolved since the sprint's start) and the count `3 of 8`; Archived is not a lane. The foot shows `Show all done` above `New ticket`.
 7. Press Tab from the last Done card: `Show all done` has focus. Press Enter: eight cards show, the label reads `Show recent only`, focus is still on it, and the live region (`.sr-only[aria-live]`) reads `Showing all 8 done tickets`. Press Space: three cards, `Showing 3 recent done tickets`.
 8. Press `Show all done`, go to the Planning page with `G` then `P`, come back with `G` then `B`: eight cards still. Reload: three cards.
-9. Type `DWN-0007` in the board's search: Done shows DWN-0007, the count reads `1` with no "of", and there is no toggle. Clear it. Choose Priority Medium in the filters: all eight done tickets show. Clear the filters.
+9. Type `DWN-0007` in the board's search: Done shows DWN-0007, the count reads `1` with no "of", and there is no toggle. Clear it. Choose Priority Medium in the filters: all eight done tickets show. Clear it, choose Label `legacy`: Done shows DWN-0007. Clear the filters.
 10. Run `/tmp/diskette move DWN-0010 done`: within a few seconds DWN-0010 joins Done and the count reads `4 of 9`. Run `/tmp/diskette move DWN-0010 todo`: it leaves Done.
 11. Open Settings (`Mod+,`): the Board section follows Appearance with `Active sprint` checked and the hint under it, its left edge equal to the `Active sprint` text's left edge. Press Down to choose `Last 14 days`: Done shows DWN-0001, DWN-0002, DWN-0005, DWN-0003 and DWN-0006 (`5 of 8`). Reload: still `Last 14 days`. Switch back to `Active sprint`.
-12. Run `/tmp/diskette sprint complete SPRINT-0001`: within a few seconds Done shows the 14-day set (`5 of 8`). Run `/tmp/diskette sprint start SPRINT-0002`: Done shows `Nothing done this sprint yet.` with `0 of 8` and `Show all done`.
+12. Run `/tmp/diskette sprint complete SPRINT-0001`: within a few seconds Done shows the 14-day set (`5 of 8`). Run `/tmp/diskette sprint start SPRINT-0002`: Done shows `Nothing done this sprint yet.` with `0 of 8` and `Show all done`. For the 14-day empty copy: `cp -a /tmp/done-window /tmp/done-window-old`, there run `/tmp/diskette sprint complete SPRINT-0002`, set every done ticket's `resolved` to 30 days ago with the step 4 `sed` (`date -d '-30 days'`), run `/tmp/diskette reindex --force`, serve it on port 7764: Done reads `Nothing done in the last 14 days.` with `0 of 8`. Stop that server.
 13. At 390 px, light and dark: the toggle is the lane's full width under the last card and above New ticket; `document.documentElement.scrollWidth === clientWidth`; the count and the toggle are readable in both themes.
 14. As a reader (intercept `/api/v1/meta` to answer `can_write: false`): the count and the toggle show, New ticket does not, and using the toggle or the setting sends no request other than GETs.
-15. Second project for two resolved lanes: `cp -a /tmp/done-window /tmp/done-window-two`, add `shipped` to `workflow.columns` before `archived` and to `workflow.resolved` in its `.diskette/config.yml`, move DWN-0006 to `shipped`, run `/tmp/diskette reindex`, serve it on port 7762: Shipped and Done each show their own recent tickets, count and toggle.
-16. Cleanup: stop both servers with Ctrl+C (or by PID from `ss -ltnp | grep 776`), `rm -rf /tmp/done-window /tmp/done-window-two`.
+15. Two resolved lanes, in `/tmp/done-window-two` (the copy made at the end of step 4, so SPRINT-0001 is still active there). In its `.diskette/config.yml` add `shipped` to `workflow.columns` before `archived` and to `workflow.resolved` only (leave `workflow.hidden` alone). There run `/tmp/diskette move DWN-0006 shipped`, `/tmp/diskette move DWN-0007 shipped`, set their `resolved` lines back to ten and forty days ago with the step 4 `sed`, `/tmp/diskette reindex --force`, `/tmp/diskette sprint complete SPRINT-0001`, and serve it on port 7762: Shipped reads `1 of 2` (DWN-0006) and Done its own count, each lane with its toggle. The show all flag is one for the board, so pressing either lane's toggle opens both lanes.
+16. Cleanup: stop both servers with Ctrl+C (or by PID from `ss -ltnp | grep 776`), `rm -rf /tmp/done-window /tmp/done-window-two /tmp/done-window-old`.
 
 ## User Testing Guide
 
