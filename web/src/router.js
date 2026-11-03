@@ -1,10 +1,13 @@
 import { createRouter, createWebHistory } from 'vue-router';
 
+const BoardPage = () => import('@/pages/board/[code].vue');
+const PlanningPage = () => import('@/pages/planning/[code].vue');
+
 export default createRouter({
   history: createWebHistory(),
   routes: [
     { path: '/', redirect: '/board' },
-    { path: '/board/:code?', component: () => import('@/pages/board/[code].vue') },
-    { path: '/planning/:code?', component: () => import('@/pages/planning/[code].vue') },
+    { path: '/board/:code?', component: BoardPage },
+    { path: '/planning/:code?', component: PlanningPage },
   ],
 });
