@@ -2,9 +2,12 @@
 import { computed, useTemplateRef } from 'vue';
 import Button from '@/components/controls/Button.vue';
 import IconChevronsLeftRight from '@/components/icons/IconChevronsLeftRight.vue';
+import IconEye from '@/components/icons/IconEye.vue';
+import IconEyeOff from '@/components/icons/IconEyeOff.vue';
 import IconPlus from '@/components/icons/IconPlus.vue';
 import KanbanCard from './KanbanCard.vue';
 import { useBoard } from '@/composables/useBoard.js';
+import { useDoneLane } from '@/composables/useDoneLane.js';
 import { useLaneSortable } from '@/composables/useLaneSortable.js';
 import { useMeta } from '@/composables/useMeta.js';
 import { useNewTicket } from '@/composables/useNewTicket.js';
@@ -21,6 +24,11 @@ const { canWrite } = useMeta();
 const { open } = useNewTicket();
 
 const title = computed(() => columnTitle(props.column.name));
+const { showAll, lane, windowed, emptyText, toggle } = useDoneLane(
+  () => props.column,
+  () => props.filtering,
+  title,
+);
 
 const list = useTemplateRef('list');
 useLaneSortable(list);
@@ -31,7 +39,11 @@ useLaneSortable(list);
     <div class="kcol-head">
       <span class="status-dot" :style="{ '--dot': columnDot(column.name) }" aria-hidden="true"></span>
       <h4>{{ title }}</h4>
-      <span class="wip">{{ column.tickets.length }}</span>
+      <span
+        class="wip"
+        :aria-label="windowed ? `${column.tickets.length} of ${column.total} ${lane} tickets shown` : undefined"
+        >{{ windowed ? `${column.tickets.length} of ${column.total}` : column.tickets.length }}</span
+      >
       <Button
         icon-only
         size="xs"
@@ -45,11 +57,17 @@ useLaneSortable(list);
     <div ref="list" class="kcol-body" role="list" :data-column="column.name">
       <KanbanCard v-for="t in column.tickets" :key="t.code" :ticket="t" />
       <div v-if="!column.tickets.length" class="kcol-empty">
-        {{ filtering ? 'No tickets match the filters.' : 'Nothing here.' }}
+        {{ emptyText }}
       </div>
     </div>
-    <div v-if="canWrite" class="kcol-foot">
-      <Button class="dk-new-ticket" @click="open(column.name)"><IconPlus class="s16" /> New ticket</Button>
+    <div v-if="canWrite || column.hidden > 0" class="kcol-foot">
+      <Button v-if="column.hidden > 0" class="dk-done-toggle" @click="toggle">
+        <template v-if="showAll"><IconEyeOff class="s16" /> Show recent only</template>
+        <template v-else><IconEye class="s16" /> Show all {{ lane }}</template>
+      </Button>
+      <Button v-if="canWrite" class="dk-new-ticket" @click="open(column.name)"
+        ><IconPlus class="s16" /> New ticket</Button
+      >
     </div>
   </section>
 </template>
@@ -75,16 +93,22 @@ useLaneSortable(list);
 .dk-board-wrap .kcol:not(.collapsed) .kcol-head {
   padding-right: 8px;
 }
-/* The lane's New ticket button, under the scrolling list */
+/* The lane's show all and New ticket buttons, under the scrolling list */
 .dk-board-wrap .kcol-foot {
   padding: 4px 8px 8px;
   flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
 }
-.dk-new-ticket {
+.dk-new-ticket,
+.dk-done-toggle {
   color: var(--text-dim);
 }
 .dk-new-ticket:hover,
-.dk-new-ticket:focus-visible {
+.dk-new-ticket:focus-visible,
+.dk-done-toggle:hover,
+.dk-done-toggle:focus-visible {
   color: var(--text);
 }
 /* Room above the first card for its focus ring, which the scrolling lane would otherwise clip */
