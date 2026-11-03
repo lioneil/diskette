@@ -60,7 +60,7 @@ Ticket: DEV-0097. Spec: `DEV-0097-spec-convert-function-declarations-to-const-ar
 
 - [x] **Unit** · `npm test` in `web/`: every existing spec passes.
 - [x] **Feature** · `npm run lint`, `npm run lint:rules` and `npm run build` in `web/` exit 0.
-- [ ] **Verification** · Spec VP-1, VP-2. Tick after Verified when holds for each.
+- [x] **Verification** · Spec VP-1, VP-2. VP-1 by command on 2026-11-04 (func-style 0, prefer-arrow-callback 0, suppressions 0, declaration grep empty, lint, lint:rules, 652 tests and build exit 0, lint:types 222 as on DEV-0096's branch); VP-2 driven headless with Playwright on 2026-11-04, steps 7 to 14 pass, no ReferenceError or page error, and the three remaining order-check references read as event-time calls.
 
 ##### Manual *(covers VP-1, VP-2)*
 
@@ -72,7 +72,7 @@ Ticket: DEV-0097. Spec: `DEV-0097-spec-convert-function-declarations-to-const-ar
 6. From `/storage/development/lioneil/diskette-DEV-0097`: `go build -o diskette ./cmd/diskette && ./diskette serve` in the foreground, open the printed URL, and open the browser console.
 7. Expect the board to load with its lanes and cards, and the live dot on.
 8. Collapse a lane and expand it again. Drag a card to another lane and back.
-9. Right-click a card. Expect its context menu; open a submenu, then press Escape and expect it to close. Click outside a reopened menu and expect it to close.
+9. Open the Planning page and right-click a ticket row (board cards have no context menu). Expect its context menu; open a submenu, press Escape and expect the submenu to close, press Escape again and expect the menu to close. Click outside a reopened menu and expect it to close.
 10. Click the sprint chip. Expect its popover; press Escape to close it, reopen it and click outside to close it.
 11. Open a ticket. Open its due date popover, pick a date, then clear it again. Expect both saves.
 12. In the same ticket, scroll its body and expect the outline to follow the heading in view.
