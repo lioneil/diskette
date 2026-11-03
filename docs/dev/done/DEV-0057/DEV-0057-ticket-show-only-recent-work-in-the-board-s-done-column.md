@@ -7,7 +7,8 @@ points: 3
 parent: DEV-0017
 sprint: SPRINT-0002
 created: 2026-11-01T15:12:59+08:00
-updated: 2026-11-03T09:45:33+08:00
+updated: 2026-11-03T10:40:29+08:00
+resolved: 2026-11-03T10:40:29+08:00
 ---
 
 Keep the board's Done column to the current work: while a sprint is active it shows only the tickets resolved since that sprint started, and a setting switches it to the tickets resolved in the last 14 days. A control at the foot of the column shows every done ticket on demand. No file moves or changes: only what the board shows.
