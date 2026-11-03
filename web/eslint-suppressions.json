@@ -994,13 +994,13 @@
       "count": 1
     },
     "local/class-name-prefix": {
-      "count": 41
+      "count": 15
     },
     "local/no-unstyled-class": {
-      "count": 3
+      "count": 2
     },
     "vue/no-restricted-html-elements": {
-      "count": 7
+      "count": 4
     }
   },
   "src/components/shells/SprintDetails.vue": {

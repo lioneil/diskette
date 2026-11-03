@@ -7,9 +7,9 @@ import SprintDetails from '@/components/shells/SprintDetails.vue';
 import { useSprintChip } from '@/composables/useSprintChip.js';
 
 /**
- * The app bar's chip for the active sprint: its name, done over scope points and days left. It opens the sprint's
- * details in a popover on the chip, or in a bottom sheet over a scrim on a phone, and is accented while the board
- * shows only the sprint's tickets. Nothing shows without an active sprint.
+ * The app bar's button for the active sprint, an icon whose label and tooltip give its code, name, done over scope
+ * points and days left. It opens the sprint's details in a popover on the button, or in a bottom sheet over a scrim
+ * on a phone, and is accented while the board shows only the sprint's tickets. Nothing shows without an active sprint.
  */
 
 /** @type {import('vue').ShallowRef<Object | null>} */
@@ -27,18 +27,16 @@ const { active, days, label, filtering, isOpen, isPhone, pos, toggle, close, lea
   <template v-if="active">
     <Button
       ref="chip"
-      variant="bare"
-      :class="['chip', 'selectable', 'dk-sprint-chip', { filtering, late: days.late }]"
+      icon-only
+      :class="['sprint-chip', { 'sprint-chip-filtering': filtering, 'sprint-chip-late': days.late }]"
       aria-haspopup="dialog"
       :aria-expanded="isOpen"
       :aria-controls="isOpen ? 'sprint-details' : undefined"
       :aria-label="label"
+      :title="label"
       @click="toggle()"
     >
       <IconTimer />
-      <span class="dk-sprint-name">{{ active.code }}</span>
-      <span>{{ active.done_points }}/{{ active.scope_points }}</span>
-      <span v-if="days.short" class="dk-sprint-days">{{ days.short }}</span>
     </Button>
     <Teleport to="body">
       <template v-if="isOpen">
@@ -76,41 +74,13 @@ const { active, days, label, filtering, isOpen, isPhone, pos, toggle, close, lea
 </template>
 
 <style scoped>
-.dk-sprint-chip {
-  margin-right: 6px;
-  padding: 0 10px 0 8px;
-  font-family: inherit;
-  font-variant-numeric: tabular-nums;
-  white-space: nowrap;
-}
-.dk-sprint-chip .i {
-  width: 15px;
-  height: 15px;
-  color: var(--text-dim);
-}
-.dk-sprint-days {
-  color: var(--text-dim);
-  font-weight: 400;
-}
-.dk-sprint-chip[aria-expanded='true'] {
-  border-color: var(--accent);
-}
-.dk-sprint-chip.filtering {
-  border-color: var(--accent);
+/* The icon keeps the sprint's state: accented while the board shows only its tickets, warning once it is late. */
+.sprint-chip-filtering {
   background: var(--accent-soft);
   color: var(--accent);
 }
-.dk-sprint-chip.filtering .i,
-.dk-sprint-chip.filtering .dk-sprint-days {
-  color: inherit;
-}
-.dk-sprint-chip.late .dk-sprint-days {
+.sprint-chip-late {
   color: var(--warning);
-  font-weight: 600;
-}
-.dk-sprint-chip:focus-visible {
-  outline: var(--focus-width) solid var(--accent);
-  outline-offset: var(--focus-offset);
 }
 
 /* The popover is placed by script on the chip. Its arrow stays on the chip, and flips under it when the popover
@@ -149,15 +119,5 @@ const { active, days, label, filtering, isOpen, isPhone, pos, toggle, close, lea
   border-radius: 4px;
   background: var(--border-strong);
   margin: 8px auto 14px;
-}
-
-@media (max-width: 760px) {
-  .dk-sprint-chip {
-    margin-right: 2px;
-    padding: 0 8px;
-  }
-  .dk-sprint-name {
-    display: none;
-  }
 }
 </style>
