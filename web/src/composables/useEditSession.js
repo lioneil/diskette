@@ -50,16 +50,6 @@ export function useEditSession(ticket, field, writes) {
     conflict = null;
   }
 
-  function save(value, said) {
-    saving ??= send(value, said).finally(() => {
-      saving = null;
-    });
-    return saving;
-  }
-
-  // Resolves once the save in flight, if there is one, has settled.
-  const settled = () => saving ?? Promise.resolve();
-
   async function send(value, said) {
     if (value === base.value.value) {
       finish();
@@ -76,6 +66,16 @@ export function useEditSession(ticket, field, writes) {
     }
     return false;
   }
+
+  function save(value, said) {
+    saving ??= send(value, said).finally(() => {
+      saving = null;
+    });
+    return saving;
+  }
+
+  // Resolves once the save in flight, if there is one, has settled.
+  const settled = () => saving ?? Promise.resolve();
 
   function keepMine(value, said) {
     if (conflict) base.value.hash = conflict.hash;

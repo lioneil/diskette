@@ -102,21 +102,6 @@ export function useSprintChip(chip, panel) {
   }
 
   /**
-   * Opens the details, places the popover and focuses the details' button.
-   * @returns {Promise<void>} Resolves once the details are drawn and focused.
-   */
-  async function show() {
-    today.value = todayISO();
-    isOpen.value = true;
-    document.addEventListener('mousedown', outside);
-    window.addEventListener('keydown', escape, true);
-    window.addEventListener('resize', dismiss);
-    await nextTick();
-    if (!isPhone.value) place();
-    panel.value?.querySelector('button')?.focus();
-  }
-
-  /**
    * Closes the details.
    * @param {boolean} [restore=false] - Whether focus goes back to the chip.
    * @returns {void}
@@ -129,22 +114,14 @@ export function useSprintChip(chip, panel) {
   }
 
   /**
-   * Removes the listeners that close the details.
+   * Closes the popover on a mousedown outside it and the chip. On a phone the scrim takes that mousedown and closes
+   * the sheet itself.
+   * @param {MouseEvent} e - The mousedown.
    * @returns {void}
    */
-  function unlisten() {
-    document.removeEventListener('mousedown', outside);
-    window.removeEventListener('keydown', escape, true);
-    window.removeEventListener('resize', dismiss);
-  }
-
-  /**
-   * Opens the details, or closes them with focus on the chip.
-   * @returns {void}
-   */
-  function toggle() {
-    if (isOpen.value) close(true);
-    else show();
+  function outside(e) {
+    if (isPhone.value || panel.value?.contains(e.target) || chipElement()?.contains(e.target)) return;
+    close();
   }
 
   /**
@@ -161,23 +138,46 @@ export function useSprintChip(chip, panel) {
   }
 
   /**
-   * Closes the popover on a mousedown outside it and the chip. On a phone the scrim takes that mousedown and closes
-   * the sheet itself.
-   * @param {MouseEvent} e - The mousedown.
-   * @returns {void}
-   */
-  function outside(e) {
-    if (isPhone.value || panel.value?.contains(e.target) || chipElement()?.contains(e.target)) return;
-    close();
-  }
-
-  /**
    * The popover is placed once on the chip, so a resize would strand it. The phone sheet is anchored to the window and
    * stays open.
    * @returns {void}
    */
   function dismiss() {
     if (!isPhone.value) close(true);
+  }
+
+  /**
+   * Removes the listeners that close the details.
+   * @returns {void}
+   */
+  function unlisten() {
+    document.removeEventListener('mousedown', outside);
+    window.removeEventListener('keydown', escape, true);
+    window.removeEventListener('resize', dismiss);
+  }
+
+  /**
+   * Opens the details, places the popover and focuses the details' button.
+   * @returns {Promise<void>} Resolves once the details are drawn and focused.
+   */
+  async function show() {
+    today.value = todayISO();
+    isOpen.value = true;
+    document.addEventListener('mousedown', outside);
+    window.addEventListener('keydown', escape, true);
+    window.addEventListener('resize', dismiss);
+    await nextTick();
+    if (!isPhone.value) place();
+    panel.value?.querySelector('button')?.focus();
+  }
+
+  /**
+   * Opens the details, or closes them with focus on the chip.
+   * @returns {void}
+   */
+  function toggle() {
+    if (isOpen.value) close(true);
+    else show();
   }
 
   /**

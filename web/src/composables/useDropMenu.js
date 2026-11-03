@@ -70,24 +70,6 @@ export function useDropMenu(props, onPick, panel, onStep, subPanel = ref(null)) 
   // The item the row at index i of the focused panel stands for.
   const itemOf = (i) => view.value.filter((it) => !it.separator)[i];
 
-  // at is a point { x, y } to open the menu at, as a context menu opens at the pointer.
-  async function show(el, from = el, at = null) {
-    anchor = el;
-    opener = from;
-    const r = at ? { top: at.y, bottom: at.y, left: at.x, right: at.x } : el.getBoundingClientRect();
-    // The panel renders first as tall as the window allows, so its own height can be measured before it is placed.
-    pos.value = { top: r.bottom + 4, left: r.left, maxHeight: window.innerHeight - 16 };
-    isOpen.value = true;
-    document.addEventListener('mousedown', outside);
-    window.addEventListener('keydown', escape, true);
-    window.addEventListener('resize', dismiss);
-    window.addEventListener('scroll', dismiss, true);
-    await nextTick();
-    if (!isPhone.value) place(r);
-    const checked = rows().findIndex((row) => row.getAttribute('aria-checked') === 'true');
-    focusRow(props.role === 'menuitemradio' && checked >= 0 ? checked : 0);
-  }
-
   /**
    * Places the open panel on its trigger.
    * @param {DOMRect} r - The trigger's box.
@@ -106,26 +88,6 @@ export function useDropMenu(props, onPick, panel, onStep, subPanel = ref(null)) 
       left: Math.max(8, Math.min(r.left, window.innerWidth - width - 8)),
       maxHeight: room,
     };
-  }
-
-  /**
-   * Opens the submenu of the item at index i, and puts focus on its ticked row or its first.
-   * @param {number} i - The item's index in the menu's items.
-   * @param {boolean} [focusInto=true] - Whether focus moves into the submenu, which a hover leaves out.
-   */
-  async function openSub(i, focusInto = true) {
-    const parent = props.items[i];
-    if (!parent?.submenu || parent.disabled) return;
-    const at = rows()[rowIndex(i)]?.getBoundingClientRect();
-    const box = panel.value?.getBoundingClientRect();
-    if (box && at) subPos.value = { top: at.top - 6, left: box.right + 4, side: 'right' };
-    sub.value = i;
-    await nextTick();
-    if (!isPhone.value) placeSub(i);
-    if (!focusInto) return;
-    const list = isPhone.value ? rows().slice(1) : subRows();
-    const checked = list.findIndex((row) => row.getAttribute('aria-checked') === 'true');
-    focusRow(Math.max(checked, 0), list);
   }
 
   // Puts the second panel beside the menu, level with its parent item.
@@ -156,6 +118,85 @@ export function useDropMenu(props, onPick, panel, onStep, subPanel = ref(null)) 
     focusRow(rowIndex(parent));
   }
 
+  function close(restore) {
+    clearHover();
+    if (!isOpen.value) return;
+    isOpen.value = false;
+    sub.value = -1;
+    unlisten();
+    if (restore) opener?.focus();
+  }
+
+  function outside(e) {
+    const inside = (el) => el?.contains(e.target);
+    if (!inside(panel.value) && !inside(subPanel.value) && !inside(anchor) && !inside(opener)) close(false);
+  }
+
+  // Escape closes the menu wherever the focus is, a click on the panel's padding leaves it on the page. The window's
+  // capture phase runs before every other Escape handler, so the drawer or dialog behind the menu stays open.
+  function escape(e) {
+    if (e.key !== 'Escape') return;
+    e.preventDefault();
+    e.stopPropagation();
+    // The first press closes an open submenu, the next one the menu.
+    if (sub.value >= 0) closeSub(true);
+    else close(true);
+  }
+
+  // The panel is positioned once under its button, so a resize or a scroll anywhere would strand it.
+  // Scrolling inside the panel itself (a long list) keeps it open, and so does anything on a phone, whose sheet is
+  // anchored to the window.
+  function dismiss(e) {
+    if (isPhone.value) return;
+    if (e.type === 'scroll' && (panel.value?.contains(e.target) || subPanel.value?.contains(e.target))) return;
+    close(true);
+  }
+
+  function unlisten() {
+    document.removeEventListener('mousedown', outside);
+    window.removeEventListener('keydown', escape, true);
+    window.removeEventListener('resize', dismiss);
+    window.removeEventListener('scroll', dismiss, true);
+  }
+
+  // at is a point { x, y } to open the menu at, as a context menu opens at the pointer.
+  async function show(el, from = el, at = null) {
+    anchor = el;
+    opener = from;
+    const r = at ? { top: at.y, bottom: at.y, left: at.x, right: at.x } : el.getBoundingClientRect();
+    // The panel renders first as tall as the window allows, so its own height can be measured before it is placed.
+    pos.value = { top: r.bottom + 4, left: r.left, maxHeight: window.innerHeight - 16 };
+    isOpen.value = true;
+    document.addEventListener('mousedown', outside);
+    window.addEventListener('keydown', escape, true);
+    window.addEventListener('resize', dismiss);
+    window.addEventListener('scroll', dismiss, true);
+    await nextTick();
+    if (!isPhone.value) place(r);
+    const checked = rows().findIndex((row) => row.getAttribute('aria-checked') === 'true');
+    focusRow(props.role === 'menuitemradio' && checked >= 0 ? checked : 0);
+  }
+
+  /**
+   * Opens the submenu of the item at index i, and puts focus on its ticked row or its first.
+   * @param {number} i - The item's index in the menu's items.
+   * @param {boolean} [focusInto=true] - Whether focus moves into the submenu, which a hover leaves out.
+   */
+  async function openSub(i, focusInto = true) {
+    const parent = props.items[i];
+    if (!parent?.submenu || parent.disabled) return;
+    const at = rows()[rowIndex(i)]?.getBoundingClientRect();
+    const box = panel.value?.getBoundingClientRect();
+    if (box && at) subPos.value = { top: at.top - 6, left: box.right + 4, side: 'right' };
+    sub.value = i;
+    await nextTick();
+    if (!isPhone.value) placeSub(i);
+    if (!focusInto) return;
+    const list = isPhone.value ? rows().slice(1) : subRows();
+    const checked = list.findIndex((row) => row.getAttribute('aria-checked') === 'true');
+    focusRow(Math.max(checked, 0), list);
+  }
+
   /**
    * The pointer is on the item at index i of the main panel: focus follows it, and its submenu opens after a short wait
    * while an open submenu of another item closes after a longer one. A phone has no hover.
@@ -179,50 +220,9 @@ export function useDropMenu(props, onPick, panel, onStep, subPanel = ref(null)) 
     clearHover();
   }
 
-  function close(restore) {
-    clearHover();
-    if (!isOpen.value) return;
-    isOpen.value = false;
-    sub.value = -1;
-    unlisten();
-    if (restore) opener?.focus();
-  }
-
-  function unlisten() {
-    document.removeEventListener('mousedown', outside);
-    window.removeEventListener('keydown', escape, true);
-    window.removeEventListener('resize', dismiss);
-    window.removeEventListener('scroll', dismiss, true);
-  }
-
-  // The panel is positioned once under its button, so a resize or a scroll anywhere would strand it.
-  // Scrolling inside the panel itself (a long list) keeps it open, and so does anything on a phone, whose sheet is
-  // anchored to the window.
-  function dismiss(e) {
-    if (isPhone.value) return;
-    if (e.type === 'scroll' && (panel.value?.contains(e.target) || subPanel.value?.contains(e.target))) return;
-    close(true);
-  }
-
   function toggle(e) {
     if (isOpen.value) close(true);
     else show(e.currentTarget);
-  }
-
-  // Escape closes the menu wherever the focus is, a click on the panel's padding leaves it on the page. The window's
-  // capture phase runs before every other Escape handler, so the drawer or dialog behind the menu stays open.
-  function escape(e) {
-    if (e.key !== 'Escape') return;
-    e.preventDefault();
-    e.stopPropagation();
-    // The first press closes an open submenu, the next one the menu.
-    if (sub.value >= 0) closeSub(true);
-    else close(true);
-  }
-
-  function outside(e) {
-    const inside = (el) => el?.contains(e.target);
-    if (!inside(panel.value) && !inside(subPanel.value) && !inside(anchor) && !inside(opener)) close(false);
   }
 
   function pick(i) {

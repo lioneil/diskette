@@ -89,15 +89,15 @@ function connect() {
   );
 }
 
+function back() {
+  if (awaySince && Date.now() - awaySince >= AWAY) reloadAll();
+  awaySince = 0;
+}
+
 // A browser tab that sat in the background may have missed events.
 function onVisibility() {
   if (document.visibilityState === 'hidden') awaySince = Date.now();
   else back();
-}
-
-function back() {
-  if (awaySince && Date.now() - awaySince >= AWAY) reloadAll();
-  awaySince = 0;
 }
 
 // Opens the stream once. openCodeFn returns the code of the ticket on screen, or nothing.

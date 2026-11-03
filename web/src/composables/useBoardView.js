@@ -152,6 +152,19 @@ function readLanes() {
   }
 }
 
+// Writes this folder's entry with only the lanes the project still has, so a column removed and added again
+// starts expanded.
+function saveLanes() {
+  const dir = meta.value?.dir;
+  if (!lanesRestored || !dir) return;
+  const names = columns.value.filter((c) => collapsed.has(c.name)).map((c) => c.name);
+  try {
+    localStorage.setItem(PREFERENCES.lanes, JSON.stringify({ ...readLanes(), [dir]: names }));
+  } catch {
+    // storage may be full or blocked; the lanes just are not remembered
+  }
+}
+
 // Restores this folder's collapsed lanes once the folder and its columns are known. Names of lanes that no longer
 // exist are dropped, and a malformed entry leaves every lane expanded.
 watch(
@@ -166,19 +179,6 @@ watch(
   },
   { immediate: true },
 );
-
-// Writes this folder's entry with only the lanes the project still has, so a column removed and added again
-// starts expanded.
-function saveLanes() {
-  const dir = meta.value?.dir;
-  if (!lanesRestored || !dir) return;
-  const names = columns.value.filter((c) => collapsed.has(c.name)).map((c) => c.name);
-  try {
-    localStorage.setItem(PREFERENCES.lanes, JSON.stringify({ ...readLanes(), [dir]: names }));
-  } catch {
-    // storage may be full or blocked; the lanes just are not remembered
-  }
-}
 
 watch(collapsed, saveLanes, { deep: true });
 

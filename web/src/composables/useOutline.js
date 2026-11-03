@@ -22,21 +22,6 @@ export function useOutline(scroller) {
     return { label: 'Ticket', file: name(h) };
   }
 
-  function scan() {
-    const el = scroller();
-    els = el ? [...el.querySelectorAll('.dk-md :is(h1, h2, h3)')] : [];
-    headings.value = els.map((h) => ({ text: h.textContent.trim(), level: Number(h.tagName[1]) }));
-    const out = [];
-    els.forEach((h, n) => {
-      const s = source(h);
-      const last = out[out.length - 1];
-      if (last && last.label === s.label && last.file === s.file) last.items.push(n);
-      else out.push({ ...s, items: [n] });
-    });
-    groups.value = out;
-    track();
-  }
-
   const closed = (h) => !!h.closest('details:not([open])');
 
   // The heading in view is the last shown one whose top has passed the top of the scroller.
@@ -50,6 +35,21 @@ export function useOutline(scroller) {
       });
       active.value = at;
     });
+  }
+
+  function scan() {
+    const el = scroller();
+    els = el ? [...el.querySelectorAll('.dk-md :is(h1, h2, h3)')] : [];
+    headings.value = els.map((h) => ({ text: h.textContent.trim(), level: Number(h.tagName[1]) }));
+    const out = [];
+    els.forEach((h, n) => {
+      const s = source(h);
+      const last = out[out.length - 1];
+      if (last && last.label === s.label && last.file === s.file) last.items.push(n);
+      else out.push({ ...s, items: [n] });
+    });
+    groups.value = out;
+    track();
   }
 
   // A heading in a closed document is laid out only once the document opens, so the scroll waits a frame.

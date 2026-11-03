@@ -25,10 +25,6 @@ export function useLaneSortable(list) {
   const visible = (el) => [...el.querySelectorAll(':scope > [data-code]')].map((card) => card.dataset.code);
   const lane = (column) => tickets.value.filter((t) => t.column === column).map((t) => t.code);
 
-  function onEnd(e) {
-    drop(e).finally(release);
-  }
-
   async function drop(e) {
     const code = e.item.dataset.code;
     const column = e.to.dataset.column;
@@ -46,6 +42,10 @@ export function useLaneSortable(list) {
     }
     const others = lane(column).filter((c) => c !== code);
     await move(code, column, manual ? dropPosition(lane(column), code, { after, before }) : others.length);
+  }
+
+  function onEnd(e) {
+    drop(e).finally(release);
   }
 
   onMounted(() => {

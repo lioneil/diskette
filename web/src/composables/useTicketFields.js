@@ -249,6 +249,31 @@ export function useTicketFields(ticket, writes, els) {
     };
   }
 
+  function sendDue() {
+    const t = ticket();
+    const value = draft.value.due;
+    const input = els.pop.value?.querySelector('input[type="date"]');
+    if (input?.validity.badInput || !DAY.test(value) || Number(value.slice(0, 4)) < 1000) return;
+    if (value !== (t.due || '')) writes.setFields(t.code, { due: value }, `${t.code} due ${value}`);
+  }
+
+  // Closing puts back any text not sent. refocus moves the focus to the field's chip, or to Add.
+  function closePop(refocusChip) {
+    const shown = pop.value;
+    if (!shown) return;
+    pop.value = null;
+    unlisten();
+    resetDraft();
+    draft.value.label = '';
+    pointsError.value = '';
+    if (refocusChip) nextTick(() => (chipOf(shown.field) || chipOf('add') || shown.opener)?.focus());
+  }
+
+  function saveDue() {
+    sendDue();
+    closePop(true);
+  }
+
   function outside(e) {
     const opener = pop.value?.opener;
     const chip = pop.value && chipOf(pop.value.field);
@@ -295,18 +320,6 @@ export function useTicketFields(ticket, writes, els) {
     if (pop.value?.field !== field) showPop(field, chipOf(field));
     else if (field === 'due') saveDue();
     else closePop(true);
-  }
-
-  // Closing puts back any text not sent. refocus moves the focus to the field's chip, or to Add.
-  function closePop(refocusChip) {
-    const shown = pop.value;
-    if (!shown) return;
-    pop.value = null;
-    unlisten();
-    resetDraft();
-    draft.value.label = '';
-    pointsError.value = '';
-    if (refocusChip) nextTick(() => (chipOf(shown.field) || chipOf('add') || shown.opener)?.focus());
   }
 
   // A field picked from Add opens its editor where its chip will appear.
@@ -392,21 +405,9 @@ export function useTicketFields(ticket, writes, els) {
   const pointerDue = () => {
     typing = false;
   };
-  function sendDue() {
-    const t = ticket();
-    const value = draft.value.due;
-    const input = els.pop.value?.querySelector('input[type="date"]');
-    if (input?.validity.badInput || !DAY.test(value) || Number(value.slice(0, 4)) < 1000) return;
-    if (value !== (t.due || '')) writes.setFields(t.code, { due: value }, `${t.code} due ${value}`);
-  }
   function changeDue() {
     if (!typing) sendDue();
   }
-  function saveDue() {
-    sendDue();
-    closePop(true);
-  }
-
   function clearDue() {
     const t = ticket();
     if (t.due) writes.setFields(t.code, { due: '' }, `${t.code} has no due date`);
