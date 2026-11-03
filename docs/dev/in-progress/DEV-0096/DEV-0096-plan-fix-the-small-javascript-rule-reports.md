@@ -90,8 +90,8 @@ The renames (file, old, new):
 
 ### Testing
 
-- [ ] **Unit** · `npm test` in `web/`: every existing spec passes with the renamed keys.
-- [ ] **Feature** · `npm run lint`, `npm run lint:rules` and `npm run build` in `web/` exit 0.
+- [x] **Unit** · `npm test` in `web/`: every existing spec passes with the renamed keys.
+- [x] **Feature** · `npm run lint`, `npm run lint:rules` and `npm run build` in `web/` exit 0.
 - [ ] **Verification** · Spec VP-1, VP-2, VP-3. Tick after Verified when holds for each.
 
 ##### Manual *(covers VP-1, VP-2, VP-3)*
