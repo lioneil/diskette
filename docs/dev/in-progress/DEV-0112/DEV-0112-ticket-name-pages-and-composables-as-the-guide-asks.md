@@ -8,7 +8,7 @@ labels: [web]
 points: 2
 parent: DEV-0094
 created: 2026-11-03T21:49:29+08:00
-updated: 2026-11-03T22:29:20+08:00
+updated: 2026-11-04T01:41:51+08:00
 links: {blocks: [DEV-0113]}
 sprint: SPRINT-0002
 ---
