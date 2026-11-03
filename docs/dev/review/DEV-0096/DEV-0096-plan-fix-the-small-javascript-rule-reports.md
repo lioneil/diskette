@@ -92,7 +92,7 @@ The renames (file, old, new):
 
 - [x] **Unit** · `npm test` in `web/`: every existing spec passes with the renamed keys.
 - [x] **Feature** · `npm run lint`, `npm run lint:rules` and `npm run build` in `web/` exit 0.
-- [ ] **Verification** · Spec VP-1, VP-2, VP-3. Tick after Verified when holds for each.
+- [x] **Verification** · Spec VP-1, VP-2, VP-3. VP-1 and VP-2 by command on 2026-11-04 (four rules 0, suppressions 0, lint, lint:rules, 652 tests and build exit 0, greps empty, no client.js type error); VP-3 driven headless with Playwright on 2026-11-04, steps 7 to 15 pass, no page error.
 
 ##### Manual *(covers VP-1, VP-2, VP-3)*
 
