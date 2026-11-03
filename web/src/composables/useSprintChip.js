@@ -32,7 +32,7 @@ function clamp(min, value, max) {
  *   days: import('vue').ComputedRef<{ text: string, short: string, late: boolean, pace: number | null } | null>,
  *   label: import('vue').ComputedRef<string>,
  *   filtering: import('vue').ComputedRef<boolean>,
- *   open: import('vue').Ref<boolean>,
+ *   isOpen: import('vue').Ref<boolean>,
  *   isPhone: import('vue').Ref<boolean>,
  *   pos: import('vue').Ref<{ top: number, left: number, arrow: number, above: boolean }>,
  *   toggle: () => void,
@@ -48,7 +48,7 @@ export function useSprintChip(chip, panel) {
   const isPhone = useMediaQuery('(max-width: 760px)');
 
   /** @type {import('vue').Ref<boolean>} */
-  const open = ref(false);
+  const isOpen = ref(false);
   /** @type {import('vue').Ref<{ top: number, left: number, arrow: number, above: boolean }>} */
   const pos = ref({ top: 0, left: 0, arrow: 0, above: false });
   // Read again each time the details open and the sprints reload, so a board left open overnight counts from the new
@@ -107,7 +107,7 @@ export function useSprintChip(chip, panel) {
    */
   async function show() {
     today.value = todayISO();
-    open.value = true;
+    isOpen.value = true;
     document.addEventListener('mousedown', outside);
     window.addEventListener('keydown', escape, true);
     window.addEventListener('resize', dismiss);
@@ -122,8 +122,8 @@ export function useSprintChip(chip, panel) {
    * @returns {void}
    */
   function close(restore = false) {
-    if (!open.value) return;
-    open.value = false;
+    if (!isOpen.value) return;
+    isOpen.value = false;
     unlisten();
     if (restore) chipElement()?.focus();
   }
@@ -143,7 +143,7 @@ export function useSprintChip(chip, panel) {
    * @returns {void}
    */
   function toggle() {
-    if (open.value) close(true);
+    if (isOpen.value) close(true);
     else show();
   }
 
@@ -201,14 +201,14 @@ export function useSprintChip(chip, panel) {
     if (e.key === 'Tab' && !isPhone.value) close(true);
   }
 
-  useFocusTrap(panel, () => open.value && isPhone.value);
+  useFocusTrap(panel, () => isOpen.value && isPhone.value);
   watch(active, async (sprint) => {
     today.value = todayISO();
     if (!sprint) {
       close();
       return;
     }
-    if (open.value && !isPhone.value) {
+    if (isOpen.value && !isPhone.value) {
       await nextTick();
       place();
     }
@@ -216,5 +216,5 @@ export function useSprintChip(chip, panel) {
   onBeforeUnmount(unlisten);
   loadSprints();
 
-  return { active, days, label, filtering, open, isPhone, pos, toggle, close, leave, keydown };
+  return { active, days, label, filtering, isOpen, isPhone, pos, toggle, close, leave, keydown };
 }

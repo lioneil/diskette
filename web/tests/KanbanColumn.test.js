@@ -70,7 +70,7 @@ describe('KanbanColumn recent tickets', () => {
     toggle().focus();
     toggle().click();
     await nextTick();
-    expect(done.showAll.value).toBe(true);
+    expect(done.isShowingAll.value).toBe(true);
     expect(toggle().textContent.trim()).toBe('Show recent only');
     expect(document.activeElement).toBe(toggle());
     await nextTick();
@@ -83,7 +83,7 @@ describe('KanbanColumn recent tickets', () => {
 
   it('reads the plain count with no label while every ticket shows', async () => {
     await mount(lane(items(28), 28, { hidden: 20 }));
-    done.showAll.value = true;
+    done.isShowingAll.value = true;
     await nextTick();
     const wip = root.querySelector('.wip');
     expect(wip.textContent).toBe('28');

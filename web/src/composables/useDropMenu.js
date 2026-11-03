@@ -23,7 +23,7 @@ const CLOSE_DELAY = 200;
 export function useDropMenu(props, onPick, panel, onStep, subPanel = ref(null)) {
   const { stepTarget } = useStepSelect();
   const { announce } = useAnnounce();
-  const open = ref(false);
+  const isOpen = ref(false);
   const pos = ref({ top: 0, left: 0, maxHeight: 0 });
   const isPhone = useMediaQuery('(max-width: 760px)');
   // Whether any row has a glyph for the leading slot. A menu with none drops the slot, so its labels start at the edge.
@@ -77,7 +77,7 @@ export function useDropMenu(props, onPick, panel, onStep, subPanel = ref(null)) 
     const r = at ? { top: at.y, bottom: at.y, left: at.x, right: at.x } : el.getBoundingClientRect();
     // The panel renders first as tall as the window allows, so its own height can be measured before it is placed.
     pos.value = { top: r.bottom + 4, left: r.left, maxHeight: window.innerHeight - 16 };
-    open.value = true;
+    isOpen.value = true;
     document.addEventListener('mousedown', outside);
     window.addEventListener('keydown', escape, true);
     window.addEventListener('resize', dismiss);
@@ -181,8 +181,8 @@ export function useDropMenu(props, onPick, panel, onStep, subPanel = ref(null)) 
 
   function close(restore) {
     clearHover();
-    if (!open.value) return;
-    open.value = false;
+    if (!isOpen.value) return;
+    isOpen.value = false;
     sub.value = -1;
     unlisten();
     if (restore) opener?.focus();
@@ -205,7 +205,7 @@ export function useDropMenu(props, onPick, panel, onStep, subPanel = ref(null)) 
   }
 
   function toggle(e) {
-    if (open.value) close(true);
+    if (isOpen.value) close(true);
     else show(e.currentTarget);
   }
 
@@ -268,7 +268,7 @@ export function useDropMenu(props, onPick, panel, onStep, subPanel = ref(null)) 
   }
 
   function triggerKeydown(e) {
-    if (props.role !== 'menuitemradio' || open.value || e.ctrlKey || e.metaKey || e.shiftKey) return;
+    if (props.role !== 'menuitemradio' || isOpen.value || e.ctrlKey || e.metaKey || e.shiftKey) return;
     if (e.altKey) {
       if (e.key !== 'ArrowDown') return;
       e.preventDefault();
@@ -290,7 +290,7 @@ export function useDropMenu(props, onPick, panel, onStep, subPanel = ref(null)) 
   });
 
   return {
-    open,
+    isOpen,
     pos,
     show,
     hide: () => close(false),

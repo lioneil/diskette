@@ -78,9 +78,9 @@ describe('the window in resolved lanes', () => {
     expect(view.filtering.value).toBe(true);
   });
 
-  it('shows every done ticket with showAll and keeps the hidden count', async () => {
+  it('shows every done ticket with isShowingAll and keeps the hidden count', async () => {
     const { view, done } = await load();
-    done.showAll.value = true;
+    done.isShowingAll.value = true;
     expect(codes(lane(view, 'done'))).toEqual(['D1', 'D2', 'D3']);
     expect(lane(view, 'done').hidden).toBe(2);
   });

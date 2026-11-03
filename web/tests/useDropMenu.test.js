@@ -104,7 +104,7 @@ describe('at phone width', () => {
     expect(menu.isPhone.value).toBe(true);
     window.dispatchEvent(new Event('resize'));
     window.dispatchEvent(new Event('scroll'));
-    expect(menu.open.value).toBe(true);
+    expect(menu.isOpen.value).toBe(true);
     menu.hide();
     app.unmount();
   });
@@ -268,16 +268,16 @@ describe('a submenu', () => {
     menu.keydown({ key: 'ArrowLeft', preventDefault() {} });
     await nextTick();
     expect(menu.sub.value).toBe(-1);
-    expect(menu.open.value).toBe(true);
+    expect(menu.isOpen.value).toBe(true);
     expect(document.activeElement).toBe(rows[1]);
     await menu.openSub(1);
     window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
     await nextTick();
     expect(menu.sub.value).toBe(-1);
-    expect(menu.open.value).toBe(true);
+    expect(menu.isOpen.value).toBe(true);
     expect(document.activeElement).toBe(rows[1]);
     window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
-    expect(menu.open.value).toBe(false);
+    expect(menu.isOpen.value).toBe(false);
     app.unmount();
   });
 
@@ -286,7 +286,7 @@ describe('a submenu', () => {
     await menu.openSub(1);
     menu.pickSub(0);
     expect(picked).toHaveBeenCalledWith('to:a');
-    expect(menu.open.value).toBe(false);
+    expect(menu.isOpen.value).toBe(false);
     expect(menu.sub.value).toBe(-1);
     app.unmount();
   });
@@ -311,9 +311,9 @@ describe('a submenu', () => {
     const { menu, subRows, app } = await openMenu();
     await menu.openSub(1);
     subRows[0].dispatchEvent(new MouseEvent('mousedown', { bubbles: true }));
-    expect(menu.open.value).toBe(true);
+    expect(menu.isOpen.value).toBe(true);
     document.body.dispatchEvent(new MouseEvent('mousedown', { bubbles: true }));
-    expect(menu.open.value).toBe(false);
+    expect(menu.isOpen.value).toBe(false);
     app.unmount();
   });
 
@@ -352,7 +352,7 @@ describe('a submenu', () => {
     await menu.openSub(1);
     menu.pick(2);
     expect(picked).toHaveBeenCalledWith('to:a');
-    expect(menu.open.value).toBe(false);
+    expect(menu.isOpen.value).toBe(false);
     app.unmount();
   });
 
@@ -473,7 +473,7 @@ describe('a submenu', () => {
     const { menu, picked, app } = await openMenu();
     menu.pick(0);
     expect(picked).toHaveBeenCalledWith('open');
-    expect(menu.open.value).toBe(false);
+    expect(menu.isOpen.value).toBe(false);
     app.unmount();
   });
 });

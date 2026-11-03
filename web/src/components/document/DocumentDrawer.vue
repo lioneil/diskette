@@ -48,7 +48,7 @@ const body = useTemplateRef('body');
 const title = useTemplateRef('title');
 const { kind, fileName, icon, fileUrl, copyPath } = useDocumentLabel(() => props.doc);
 // Read once on purpose: only a fresh mount takes the focus, and a swap to another document keeps it on the row.
-const { text, failure, loading } = useDocumentFile(() => props.doc, { body, title, focus: props.focusOnOpen });
+const { text, failure, isLoading } = useDocumentFile(() => props.doc, { body, title, focus: props.focusOnOpen });
 const { close } = useDocumentDrawer();
 </script>
 
@@ -109,7 +109,7 @@ const { close } = useDocumentDrawer();
       <div ref="body" class="drawer-body dk-document-body">
         <Transition name="dk-document-swap" mode="out-in">
           <div :key="doc.path">
-            <SkeletonLines v-if="loading" aria-label="Loading the document" title />
+            <SkeletonLines v-if="isLoading" aria-label="Loading the document" title />
             <p v-else-if="failure" class="info-note warning" role="alert">
               <IconInfo /><span>{{ failure.message }} {{ failure.hint }}</span>
             </p>

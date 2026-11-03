@@ -23,7 +23,7 @@ async function load() {
   const { useBoard } = await import('@/composables/useBoard.js');
   useMeta().meta.value = { dir: '/w', columns };
   useSprints().sprints.value = [{ code: 'SPRINT-0002', state: 'active' }, planned, closed];
-  useSprints().loaded.value = true;
+  useSprints().isLoaded.value = true;
   useBoard().tickets.value = [
     ticket('DEV-0009', { sprint: 'SPRINT-0002' }),
     ticket('DEV-0010', { sprint: 'SPRINT-0002' }),

@@ -158,20 +158,20 @@ describe('the drawer stack', () => {
   it('sets a width from where the drag began and saves it on pointer up', () => {
     const s = make();
     s.ticket.onDown(pointer(1000));
-    expect(s.ticket.dragging.value).toBe(true);
+    expect(s.ticket.isDragging.value).toBe(true);
     expect(document.body.classList.contains('dk-resizing')).toBe(true);
     s.ticket.onMove(pointer(940));
     expect(s.ticket.width.value).toBe(540);
     expect(localStorage.getItem(KEYS.ticket)).toBeNull();
     s.ticket.onUp();
-    expect(s.ticket.dragging.value).toBe(false);
+    expect(s.ticket.isDragging.value).toBe(false);
     expect(localStorage.getItem(KEYS.ticket)).toBe('540');
   });
 
   it('ignores a drag that does not start with the primary button', () => {
     const s = make();
     s.ticket.onDown(pointer(1000, 2));
-    expect(s.ticket.dragging.value).toBe(false);
+    expect(s.ticket.isDragging.value).toBe(false);
   });
 
   it('resets a width to its initial value', () => {
@@ -223,7 +223,7 @@ describe('the drawer stack', () => {
     const s = make();
     s.state.open.value = true;
     await nextTick();
-    expect(s.animate.value).toBe(true);
+    expect(s.isAnimating.value).toBe(true);
     expect(s.moving.value).toEqual({ duration: 280, easing: 'var(--ease-out)' });
     expect(s.style.value['--dk-stack-duration']).toBe('280ms');
     expect(s.style.value['--dk-stack-easing']).toBe('var(--ease-out)');
@@ -239,7 +239,7 @@ describe('the drawer stack', () => {
     s.state.code.value = 'DEV-0010';
     s.state.open.value = true;
     await nextTick();
-    expect(s.animate.value).toBe(false);
+    expect(s.isAnimating.value).toBe(false);
     expect(s.moving.value).toBeNull();
   });
 
@@ -248,7 +248,7 @@ describe('the drawer stack', () => {
     const s = make();
     s.state.open.value = true;
     await nextTick();
-    expect(s.animate.value).toBe(false);
+    expect(s.isAnimating.value).toBe(false);
     expect(s.moving.value).toBeNull();
   });
 
@@ -257,7 +257,7 @@ describe('the drawer stack', () => {
     const s = make();
     s.state.open.value = true;
     await nextTick();
-    expect(s.animate.value).toBe(true);
+    expect(s.isAnimating.value).toBe(true);
     expect(s.moving.value).toBeNull();
   });
 

@@ -34,7 +34,7 @@ async function load() {
   const { useBoard } = await import('@/composables/useBoard.js');
   useMeta().meta.value = { dir: '/w', columns };
   useSprints().sprints.value = [active, closedSprint];
-  useSprints().loaded.value = true;
+  useSprints().isLoaded.value = true;
   useBoard().tickets.value = [
     ticket('PLN-0002', 'Pay with a saved card', { sprint: 'SPRINT-0003' }),
     ticket('PLN-0007', 'Cart icon badge', { sprint: 'SPRINT-0003' }),

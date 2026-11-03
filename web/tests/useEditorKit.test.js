@@ -10,18 +10,18 @@ describe('fidelity', () => {
   for (const name of ['plain', 'tasks', 'template-feature', 'template-bug', 'template-task']) {
     it(`opens ${name}.md visually and gives it back unchanged`, () => {
       const body = read(`./fixtures/${name}.md`);
-      const { serialized, needsMarkdown } = fidelity(body);
-      expect(needsMarkdown).toBe(false);
+      const { serialized, isMarkdownNeeded } = fidelity(body);
+      expect(isMarkdownNeeded).toBe(false);
       expect(serialized.trimEnd()).toBe(body.trimEnd());
     });
   }
 
   it('opens a table it would pad on the Markdown tab', () => {
-    expect(fidelity(read('./fixtures/table.md')).needsMarkdown).toBe(true);
+    expect(fidelity(read('./fixtures/table.md')).isMarkdownNeeded).toBe(true);
   });
 
   it('ignores trailing whitespace', () => {
-    expect(fidelity('One line.\n\n\n').needsMarkdown).toBe(false);
+    expect(fidelity('One line.\n\n\n').isMarkdownNeeded).toBe(false);
   });
 });
 
@@ -66,7 +66,7 @@ describe('real HTML', () => {
   });
 
   it('flags HTML the editor cannot give back unchanged', () => {
-    expect(fidelity('<details>\n<summary>More</summary>\n\nText\n\n</details>\n').needsMarkdown).toBe(true);
+    expect(fidelity('<details>\n<summary>More</summary>\n\nText\n\n</details>\n').isMarkdownNeeded).toBe(true);
   });
 
   it('does not parse pasted markup claiming to be a hint unless it is one hint', () => {

@@ -17,7 +17,7 @@ defineProps({
 });
 const emit = defineEmits(['keep', 'take', 'copy', 'reload']);
 
-const { on: showing, toggle } = useToggle();
+const { isOn: showing, toggle } = useToggle();
 </script>
 
 <template>

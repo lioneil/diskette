@@ -34,7 +34,7 @@ const {
   setKind,
   term,
   items,
-  open,
+  isOpen,
   toggle: toggleForm,
   choose,
   cancel,
@@ -57,8 +57,8 @@ const {
       size="xs"
       class="section-add"
       aria-label="Add link"
-      :aria-expanded="open"
-      :aria-controls="open ? 'add-link-panel' : undefined"
+      :aria-expanded="isOpen"
+      :aria-controls="isOpen ? 'add-link-panel' : undefined"
       @click="toggleForm"
     >
       <IconPlus /> Add
@@ -91,7 +91,7 @@ const {
       </div>
     </div>
     <template v-if="canWrite && writes">
-      <div v-if="open" id="add-link-panel" class="dk-link-panel" role="group" aria-label="Add a link">
+      <div v-if="isOpen" id="add-link-panel" class="dk-link-panel" role="group" aria-label="Add a link">
         <DropMenu :items="kinds" role="menuitemradio" :keep-open="false" @pick="setKind">
           <template #trigger="{ open: shown, toggle }">
             <Button

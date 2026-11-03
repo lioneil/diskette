@@ -7,36 +7,36 @@ import { useMeta } from '@/composables/useMeta.js';
 export function useTitleEdit(ticket, writes) {
   const { canWrite } = useMeta();
   const session = useEditSession(ticket, 'title', writes);
-  const editing = ref(false);
+  const isEditing = ref(false);
   const draft = ref('');
   const error = ref('');
 
-  useEditGuard(session, () => editing.value && draft.value.trim() !== session.base.value.value);
+  useEditGuard(session, () => isEditing.value && draft.value.trim() !== session.base.value.value);
 
   function begin() {
-    if (!canWrite.value || editing.value) return;
+    if (!canWrite.value || isEditing.value) return;
     draft.value = ticket().title;
     error.value = '';
     session.start();
-    editing.value = true;
+    isEditing.value = true;
   }
 
   function cancel() {
     session.finish();
-    editing.value = false;
+    isEditing.value = false;
     error.value = '';
   }
 
   // Saves the draft. A refused save leaves the edit open under its notice, which has the choices.
   async function commit() {
-    if (!editing.value || session.state.value === 'conflict') return;
+    if (!isEditing.value || session.state.value === 'conflict') return;
     const title = draft.value.trim();
     if (!title) {
       error.value = 'A ticket needs a title';
       return;
     }
     error.value = '';
-    if (await session.save(title, `Renamed ${ticket().code}`)) editing.value = false;
+    if (await session.save(title, `Renamed ${ticket().code}`)) isEditing.value = false;
   }
 
   // Focus moving into the notice is a choice from it and saves nothing.
@@ -45,16 +45,16 @@ export function useTitleEdit(ticket, writes) {
   }
 
   async function keep() {
-    if (await session.keepMine(draft.value.trim(), `Renamed ${ticket().code}`)) editing.value = false;
+    if (await session.keepMine(draft.value.trim(), `Renamed ${ticket().code}`)) isEditing.value = false;
   }
 
   function take() {
     session.takeTheirs();
-    editing.value = false;
+    isEditing.value = false;
   }
 
   async function copyMine() {
-    if (await session.copyMine(draft.value)) editing.value = false;
+    if (await session.copyMine(draft.value)) isEditing.value = false;
   }
 
   async function reload() {
@@ -64,5 +64,5 @@ export function useTitleEdit(ticket, writes) {
 
   watch(() => ticket().code, cancel);
 
-  return { editing, draft, error, session, begin, commit, cancel, leave, keep, take, copyMine, reload };
+  return { isEditing, draft, error, session, begin, commit, cancel, leave, keep, take, copyMine, reload };
 }

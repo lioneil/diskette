@@ -12,8 +12,8 @@ function dispatch(event, openCode) {
   };
 }
 
-// One event stream for the whole app, shared by every caller. connected is false while it is down.
-const connected = ref(true);
+// One event stream for the whole app, shared by every caller. isConnected is false while it is down.
+const isConnected = ref(true);
 // Counters the views watch: refreshed rises when the open ticket should be fetched again, pulse
 // when any change arrived. lastEvent is the latest event, which an open edit compares with the hash it began from.
 const refreshed = ref(0);
@@ -78,12 +78,12 @@ function connect() {
   source = openEvents(
     onEvent,
     () => {
-      connected.value = true;
+      isConnected.value = true;
       if (wasDown) reloadAll();
       wasDown = false;
     },
     () => {
-      connected.value = false;
+      isConnected.value = false;
       wasDown = true;
     },
   );
@@ -120,5 +120,5 @@ function retry() {
 }
 
 export function useLiveUpdates() {
-  return { start, retry, hold, release, connected, refreshed, pulse, lastEvent };
+  return { start, retry, hold, release, isConnected, refreshed, pulse, lastEvent };
 }

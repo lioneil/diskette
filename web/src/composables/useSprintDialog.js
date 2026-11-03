@@ -28,7 +28,7 @@ const sprint = ref(null);
 const form = ref(blank());
 const error = ref('');
 const conflict = ref(null);
-const busy = ref(false);
+const isBusy = ref(false);
 let hash = '';
 
 /**
@@ -42,7 +42,7 @@ let hash = '';
  *   form: import('vue').Ref<{ name: string, start: string, end: string, goal: string }>,
  *   error: import('vue').Ref<string>,
  *   conflict: import('vue').Ref<{ hash: string } | null>,
- *   busy: import('vue').Ref<boolean>,
+ *   isBusy: import('vue').Ref<boolean>,
  *   startLocked: import('vue').ComputedRef<boolean>,
  *   endLocked: import('vue').ComputedRef<boolean>,
  *   endRequired: import('vue').ComputedRef<boolean>,
@@ -96,7 +96,7 @@ export function useSprintDialog() {
   }
 
   async function submit() {
-    if (busy.value) return;
+    if (isBusy.value) return;
     if (!form.value.name.trim()) {
       error.value = 'A sprint needs a name';
       return;
@@ -107,7 +107,7 @@ export function useSprintDialog() {
       close();
       return;
     }
-    busy.value = true;
+    isBusy.value = true;
     try {
       const saved = sprint.value ? await writes.edit(sprint.value.code, edits, hash) : await writes.plan(created());
       if (!saved) return;
@@ -116,7 +116,7 @@ export function useSprintDialog() {
     } catch (e) {
       conflict.value = { hash: e.hash };
     } finally {
-      busy.value = false;
+      isBusy.value = false;
     }
   }
 
@@ -154,7 +154,7 @@ export function useSprintDialog() {
     form,
     error,
     conflict,
-    busy,
+    isBusy,
     startLocked,
     endLocked,
     endRequired,

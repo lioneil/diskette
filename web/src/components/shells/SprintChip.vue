@@ -17,7 +17,7 @@ const chip = useTemplateRef('chip');
 /** @type {import('vue').ShallowRef<HTMLElement | null>} */
 const panel = useTemplateRef('panel');
 
-const { active, days, label, filtering, open, isPhone, pos, toggle, close, leave, keydown } = useSprintChip(
+const { active, days, label, filtering, isOpen, isPhone, pos, toggle, close, leave, keydown } = useSprintChip(
   chip,
   panel,
 );
@@ -30,8 +30,8 @@ const { active, days, label, filtering, open, isPhone, pos, toggle, close, leave
       variant="bare"
       :class="['chip', 'selectable', 'dk-sprint-chip', { filtering, late: days.late }]"
       aria-haspopup="dialog"
-      :aria-expanded="open"
-      :aria-controls="open ? 'sprint-details' : undefined"
+      :aria-expanded="isOpen"
+      :aria-controls="isOpen ? 'sprint-details' : undefined"
       :aria-label="label"
       @click="toggle()"
     >
@@ -41,7 +41,7 @@ const { active, days, label, filtering, open, isPhone, pos, toggle, close, leave
       <span v-if="days.short" class="dk-sprint-days">{{ days.short }}</span>
     </Button>
     <Teleport to="body">
-      <template v-if="open">
+      <template v-if="isOpen">
         <div
           v-if="!isPhone"
           id="sprint-details"

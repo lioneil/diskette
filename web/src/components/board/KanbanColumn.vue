@@ -24,7 +24,7 @@ const { canWrite } = useMeta();
 const { open } = useNewTicket();
 
 const title = computed(() => columnTitle(props.column.name));
-const { showAll, lane, windowed, emptyText, toggle } = useDoneLane(
+const { isShowingAll, lane, windowed, emptyText, toggle } = useDoneLane(
   () => props.column,
   () => props.filtering,
   title,
@@ -62,7 +62,7 @@ useLaneSortable(list);
     </div>
     <div v-if="canWrite || column.hidden > 0" class="kcol-foot">
       <Button v-if="column.hidden > 0" class="dk-done-toggle" @click="toggle">
-        <template v-if="showAll"><IconEyeOff class="s16" /> Show recent only</template>
+        <template v-if="isShowingAll"><IconEyeOff class="s16" /> Show recent only</template>
         <template v-else><IconEye class="s16" /> Show all {{ lane }}</template>
       </Button>
       <Button v-if="canWrite" class="dk-new-ticket" @click="open(column.name)"

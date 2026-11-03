@@ -38,11 +38,11 @@ describe('the document file', () => {
     const wait = deferred();
     fake.getFile = vi.fn(() => wait.promise);
     const file = useDocumentFile(doc, els);
-    expect(file.loading.value).toBe(true);
+    expect(file.isLoading.value).toBe(true);
     expect(fake.getFile).toHaveBeenCalledWith(SPEC.path);
     wait.resolve('# Spec');
     await settle();
-    expect(file.loading.value).toBe(false);
+    expect(file.isLoading.value).toBe(false);
     expect(file.text.value).toBe('# Spec');
   });
 
@@ -76,7 +76,7 @@ describe('the document file', () => {
     fake.refreshed.value++;
     await nextTick();
     expect(fake.getFile).toHaveBeenCalledWith(SPEC.path);
-    expect(file.loading.value).toBe(false);
+    expect(file.isLoading.value).toBe(false);
     expect(file.text.value).toBe(textOf(SPEC));
     wait.resolve('# Spec, edited');
     await settle();

@@ -13,7 +13,7 @@ const props = defineProps({
 });
 
 const { canWrite } = useMeta();
-const { editing, draft, error, session, begin, commit, cancel, leave, keep, take, copyMine, reload } = useTitleEdit(
+const { isEditing, draft, error, session, begin, commit, cancel, leave, keep, take, copyMine, reload } = useTitleEdit(
   () => props.ticket,
   props.writes,
 );
@@ -22,7 +22,7 @@ const { editing, draft, error, session, begin, commit, cancel, leave, keep, take
 <template>
   <div class="dk-title-wrap">
     <ConflictNotice
-      v-if="editing"
+      v-if="isEditing"
       :code="ticket.code"
       :state="session.state.value"
       :theirs="session.theirs.value"
@@ -34,7 +34,7 @@ const { editing, draft, error, session, begin, commit, cancel, leave, keep, take
     <h2 class="kd-title">
       <template v-if="!canWrite">{{ ticket.title }}</template>
       <TextField
-        v-else-if="editing"
+        v-else-if="isEditing"
         v-model="draft"
         label=""
         autofocus="select"

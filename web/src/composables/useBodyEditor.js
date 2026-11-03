@@ -77,17 +77,17 @@ export function useBodyEditor(ticket, writes, { area, mount, scroller }) {
   const { canWrite } = useMeta();
   const session = useEditSession(ticket, 'body', writes);
 
-  const editing = ref(false);
+  const isEditing = ref(false);
   const tab = ref('visual');
-  const needsMarkdown = ref(false);
+  const isMarkdownNeeded = ref(false);
   const draft = ref('');
   const pressed = ref({});
   const able = ref({});
   const current = ref(NAMES[0]);
-  const linkOpen = ref(false);
+  const isLinkOpen = ref(false);
   const linkHref = ref('');
   const linkError = ref('');
-  const hadLink = ref(false);
+  const hasLink = ref(false);
 
   let editor = null;
   let linkAddress = null;
@@ -101,7 +101,7 @@ export function useBodyEditor(ticket, writes, { area, mount, scroller }) {
   const text = () => (tab.value === 'visual' && editor && changed ? editor.getMarkdown() : draft.value);
   const isChanged = () => trimEnd(text()) !== trimEnd(session.base.value.value ?? '');
 
-  useEditGuard(session, () => editing.value && isChanged());
+  useEditGuard(session, () => isEditing.value && isChanged());
 
   function refresh() {
     const visual = tab.value === 'visual' && editor !== null;
@@ -130,7 +130,7 @@ export function useBodyEditor(ticket, writes, { area, mount, scroller }) {
 
   async function mountEditor() {
     const { useEditorKit } = await import('@/composables/useEditorKit.js');
-    if (!editing.value || editor || !mount.value) return;
+    if (!isEditing.value || editor || !mount.value) return;
     const kit = useEditorKit();
     linkAddress = kit.linkAddress;
     editor = kit.createEditor(draft.value, mount.value);
@@ -155,11 +155,11 @@ export function useBodyEditor(ticket, writes, { area, mount, scroller }) {
     editor?.destroy();
     editor = null;
     changed = false;
-    linkOpen.value = false;
+    isLinkOpen.value = false;
   }
 
   async function open() {
-    if (!canWrite.value || editing.value || opening) return;
+    if (!canWrite.value || isEditing.value || opening) return;
     opening = true;
     const top = scroller.value?.scrollTop ?? 0;
     try {
@@ -168,10 +168,10 @@ export function useBodyEditor(ticket, writes, { area, mount, scroller }) {
       const fit = useEditorKit().fidelity(body);
       session.start();
       draft.value = body;
-      needsMarkdown.value = fit.needsMarkdown;
-      tab.value = fit.needsMarkdown ? 'markdown' : 'visual';
+      isMarkdownNeeded.value = fit.isMarkdownNeeded;
+      tab.value = fit.isMarkdownNeeded ? 'markdown' : 'visual';
       current.value = NAMES[0];
-      editing.value = true;
+      isEditing.value = true;
       await nextTick();
       if (tab.value === 'visual') await mountEditor();
       else refresh();
@@ -185,7 +185,7 @@ export function useBodyEditor(ticket, writes, { area, mount, scroller }) {
   async function close() {
     destroy();
     session.finish();
-    editing.value = false;
+    isEditing.value = false;
     await nextTick();
     area.value?.querySelector('.dk-editable')?.focus({ preventScroll: true });
   }
@@ -193,13 +193,13 @@ export function useBodyEditor(ticket, writes, { area, mount, scroller }) {
   // The description key: brings the description into view and opens its editor, or puts the cursor back in it.
   function edit() {
     area.value?.scrollIntoView({ block: 'nearest' });
-    if (editing.value) focusText();
+    if (isEditing.value) focusText();
     else open();
   }
 
   async function setTab(name) {
-    if (!editing.value || tab.value === name) return;
-    linkOpen.value = false;
+    if (!isEditing.value || tab.value === name) return;
+    isLinkOpen.value = false;
     if (name === 'markdown') {
       if (editor && changed) draft.value = editor.getMarkdown();
       tab.value = 'markdown';
@@ -221,7 +221,7 @@ export function useBodyEditor(ticket, writes, { area, mount, scroller }) {
   }
 
   async function save() {
-    if (!editing.value || session.state.value === 'conflict') return;
+    if (!isEditing.value || session.state.value === 'conflict') return;
     if (!isChanged()) {
       close();
       return;
@@ -230,7 +230,7 @@ export function useBodyEditor(ticket, writes, { area, mount, scroller }) {
   }
 
   async function discard() {
-    if (!editing.value) return;
+    if (!isEditing.value) return;
     if (!isChanged()) {
       close();
       return;
@@ -259,14 +259,14 @@ export function useBodyEditor(ticket, writes, { area, mount, scroller }) {
   }
 
   function openLink() {
-    hadLink.value = editor.isActive('link');
-    linkHref.value = hadLink.value ? editor.getAttributes('link').href || '' : '';
+    hasLink.value = editor.isActive('link');
+    linkHref.value = hasLink.value ? editor.getAttributes('link').href || '' : '';
     linkError.value = '';
-    linkOpen.value = true;
+    isLinkOpen.value = true;
   }
 
   function closeLink(refocus = true) {
-    linkOpen.value = false;
+    isLinkOpen.value = false;
     if (refocus) editor?.commands.focus(null, { scrollIntoView: false });
   }
 
@@ -294,7 +294,7 @@ export function useBodyEditor(ticket, writes, { area, mount, scroller }) {
     if (!editor || tab.value !== 'visual' || !canRun(name)) return;
     current.value = name;
     if (name === 'link') {
-      if (linkOpen.value) closeLink();
+      if (isLinkOpen.value) closeLink();
       else openLink();
       return;
     }
@@ -319,7 +319,7 @@ export function useBodyEditor(ticket, writes, { area, mount, scroller }) {
 
   // Runs before the editor sees the key, so Ctrl+Enter saves where TipTap would add a line break.
   function onKeydown(e) {
-    if (!editing.value) return;
+    if (!isEditing.value) return;
     if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
       e.preventDefault();
       e.stopPropagation();
@@ -327,7 +327,7 @@ export function useBodyEditor(ticket, writes, { area, mount, scroller }) {
     } else if (e.key === 'Escape') {
       e.preventDefault();
       e.stopPropagation();
-      if (linkOpen.value) closeLink();
+      if (isLinkOpen.value) closeLink();
       else discard();
     } else if (ROVING.includes(e.key) && e.target.closest?.('.dk-tb, [role="tab"]')) {
       if (e.target.matches('[role="tab"]') && (e.key === 'Home' || e.key === 'End')) return;
@@ -340,26 +340,26 @@ export function useBodyEditor(ticket, writes, { area, mount, scroller }) {
   watch(
     () => ticket().code,
     () => {
-      if (!editing.value) return;
+      if (!isEditing.value) return;
       destroy();
       session.finish();
-      editing.value = false;
+      isEditing.value = false;
     },
   );
   onBeforeUnmount(destroy);
 
   return {
-    editing,
+    isEditing,
     tab,
-    needsMarkdown,
+    isMarkdownNeeded,
     draft,
     session,
     tools: TOOLS,
     stop,
-    linkOpen,
+    isLinkOpen,
     linkHref,
     linkError,
-    hadLink,
+    hasLink,
     open,
     edit,
     click,

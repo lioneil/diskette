@@ -80,7 +80,7 @@ describe('the open document', () => {
     const d = drawer();
     await d.open(SPEC.path);
     await nextTick();
-    expect(d.byReader.value).toBe(true);
+    expect(d.isOpenedByReader.value).toBe(true);
     await d.open(PLAN.path);
     await nextTick();
     await d.close();
@@ -97,7 +97,7 @@ describe('the open document', () => {
     docs.value = [SPEC, PLAN];
     await nextTick();
     expect(d.doc.value).toEqual(SPEC);
-    expect(d.byReader.value).toBe(false);
+    expect(d.isOpenedByReader.value).toBe(false);
     expect(said).toEqual([]);
   });
 

@@ -7,14 +7,14 @@ vi.stubGlobal('document', { getElementById: () => null });
 
 describe('useAddLink', () => {
   it('toggle opens a fresh form, and closes an open one without starting it over', () => {
-    const { open, term, toggle } = useAddLink('ABC-0001', null, () => []);
+    const { isOpen, term, toggle } = useAddLink('ABC-0001', null, () => []);
     toggle();
-    expect(open.value).toBe(true);
+    expect(isOpen.value).toBe(true);
     term.value = 'parser';
     toggle();
-    expect(open.value).toBe(false);
+    expect(isOpen.value).toBe(false);
     toggle();
-    expect(open.value).toBe(true);
+    expect(isOpen.value).toBe(true);
     expect(term.value).toBe('');
   });
 });

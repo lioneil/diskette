@@ -49,7 +49,7 @@ const menu = useTemplateRef('menu');
 const {
   offline,
   ticket: shown,
-  notFound,
+  isNotFound,
   error,
   root,
   docs,
@@ -135,7 +135,7 @@ useDrawerShortcuts({
       <OutlineRail v-if="shown && !offline" :scroller="bodyEl" />
       <div ref="bodyEl" class="drawer-body" :class="{ 'dk-body-offline': offline }">
         <TicketOffline v-if="offline" />
-        <div v-else-if="notFound" class="empty">
+        <div v-else-if="isNotFound" class="empty">
           <div class="glyph"><IconSearch /></div>
           <p class="t">No ticket {{ code }}</p>
           <p>No ticket has this code. It may never have existed.</p>
@@ -184,7 +184,7 @@ useDrawerShortcuts({
     <Transition
       enter-active-class="dk-document-opening"
       leave-active-class="dk-document-closing"
-      :css="stack.animate.value"
+      :css="stack.isAnimating.value"
       :duration="{ enter: 280, leave: 180 }"
     >
       <DocumentDrawer
@@ -196,7 +196,7 @@ useDrawerShortcuts({
         :margin="stack.margin"
         :cover="stack.cover.value"
         :final-width="stack.finalWidth.value"
-        :focus-on-open="documents.byReader.value"
+        :focus-on-open="documents.isOpenedByReader.value"
       />
     </Transition>
   </DrawerPanel>

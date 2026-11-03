@@ -60,8 +60,8 @@ describe('useDoneWindow setting', () => {
     expect(done.setting.value).toBe('days');
   });
 
-  it('starts with showAll off', async () => {
-    expect((await load()).showAll.value).toBe(false);
+  it('starts with isShowingAll off', async () => {
+    expect((await load()).isShowingAll.value).toBe(false);
   });
 });
 

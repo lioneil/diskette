@@ -11,7 +11,7 @@ const props = defineProps({
   icon: { type: Object, default: () => IconCopy },
 });
 
-const { done, onClick } = useCopyFeedback(() => props.copy());
+const { isCopied: done, onClick } = useCopyFeedback(() => props.copy());
 </script>
 
 <template>

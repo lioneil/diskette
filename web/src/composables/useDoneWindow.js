@@ -30,7 +30,7 @@ function restore() {
 const setting = ref(restore());
 
 /** @type {import('vue').Ref<boolean>} */
-const showAll = ref(false);
+const isShowingAll = ref(false);
 
 watch(setting, (value) => {
   try {
@@ -73,7 +73,7 @@ function isRecent(ticket, start) {
  * The Done column's window and whether the board lifts it.
  * @returns {{
  *   setting: import('vue').Ref<'sprint' | 'days'>,
- *   showAll: import('vue').Ref<boolean>,
+ *   isShowingAll: import('vue').Ref<boolean>,
  *   DAYS: number,
  *   source: import('vue').ComputedRef<'sprint' | 'days'>,
  *   windowStart: (now: number) => number,
@@ -81,5 +81,5 @@ function isRecent(ticket, start) {
  * }} The saved choice, the show all flag, the day count, the window in use, and the two window calls.
  */
 export function useDoneWindow() {
-  return { setting, showAll, DAYS, source, windowStart, isRecent };
+  return { setting, isShowingAll, DAYS, source, windowStart, isRecent };
 }

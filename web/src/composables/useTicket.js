@@ -5,13 +5,13 @@ import { getTicket } from '@/api/tickets.js';
 // quickly never shows the earlier ticket.
 export function useTicket() {
   const ticket = ref(null);
-  const notFound = ref(false);
+  const isNotFound = ref(false);
   const error = ref(null);
   let turn = 0;
 
   async function load(code) {
     const mine = ++turn;
-    notFound.value = false;
+    isNotFound.value = false;
     error.value = null;
     try {
       const t = await getTicket(code);
@@ -22,10 +22,10 @@ export function useTicket() {
       // A refetch of the ticket on screen that fails for any reason but 404 keeps what is shown.
       if (e.status !== 404 && ticket.value?.code === code) return;
       ticket.value = null;
-      if (e.status === 404) notFound.value = true;
+      if (e.status === 404) isNotFound.value = true;
       else error.value = e;
     }
   }
 
-  return { ticket, notFound, error, load };
+  return { ticket, isNotFound, error, load };
 }

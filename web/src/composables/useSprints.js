@@ -8,7 +8,7 @@ const sprints = ref([]);
 /** @type {import('vue').Ref<Error | null>} */
 const error = ref(null);
 /** @type {import('vue').Ref<boolean>} */
-const loaded = ref(false);
+const isLoaded = ref(false);
 /** @type {import('vue').ComputedRef<object | null>} */
 const active = computed(() => sprints.value.find((sprint) => sprint.state === 'active') ?? null);
 let loading = null;
@@ -21,7 +21,7 @@ let latest = 0;
  */
 function accept(list) {
   sprints.value = list;
-  loaded.value = true;
+  isLoaded.value = true;
   error.value = null;
 }
 
@@ -68,12 +68,12 @@ async function reloadSprints() {
  * @returns {{
  *   sprints: import('vue').Ref<object[]>,
  *   active: import('vue').ComputedRef<object | null>,
- *   loaded: import('vue').Ref<boolean>,
+ *   isLoaded: import('vue').Ref<boolean>,
  *   error: import('vue').Ref<Error | null>,
  *   loadSprints: () => Promise<void>,
  *   reloadSprints: () => Promise<void>,
  * }} The sprints, the active one, whether a load has ever succeeded, the last failure, and the load and reload calls.
  */
 export function useSprints() {
-  return { sprints, active, loaded, error, loadSprints, reloadSprints };
+  return { sprints, active, isLoaded, error, loadSprints, reloadSprints };
 }
