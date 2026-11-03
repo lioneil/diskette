@@ -65,19 +65,14 @@ const me = computed(() => meta.value?.me);
               <div class="dk-set-row dk-set-stack">
                 <fieldset class="radio-group dk-window-choice">
                   <legend class="dk-set-title">Done column</legend>
-                  <div>
-                    <RadioOption
-                      v-model="setting"
-                      name="done-window"
-                      value="sprint"
-                      aria-describedby="done-window-sprint-hint"
-                    >
-                      Active sprint
-                    </RadioOption>
-                    <p id="done-window-sprint-hint" class="field-hint radio-hint">
-                      Falls back to the last 14 days when no sprint is active.
-                    </p>
-                  </div>
+                  <RadioOption
+                    v-model="setting"
+                    name="done-window"
+                    value="sprint"
+                    hint="Falls back to the last 14 days when no sprint is active."
+                  >
+                    Active sprint
+                  </RadioOption>
                   <RadioOption v-model="setting" name="done-window" value="days">Last 14 days</RadioOption>
                 </fieldset>
               </div>
@@ -177,10 +172,6 @@ const me = computed(() => meta.value?.me);
   font-size: var(--fs-ui);
   font-weight: 600;
   margin-bottom: 10px;
-}
-/* Names .dialog-body as well, so it outranks the shared .dialog-body p margin. */
-.dk-settings .dialog-body .radio-hint {
-  margin: 2px 0 0 24px;
 }
 .dk-settings .meta-grid {
   font-size: var(--fs-md);
