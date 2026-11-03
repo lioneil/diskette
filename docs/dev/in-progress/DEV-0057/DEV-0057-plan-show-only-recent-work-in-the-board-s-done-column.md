@@ -134,7 +134,7 @@ function isRecent(ticket, start) {
 - Consumes: `useDoneWindow()` returning `{ showAll: Ref<boolean>, windowStart(now: number) => number, isRecent(ticket, start: number) => boolean, ... }`; `useBoard()` returning `{ columns: ComputedRef<{ name: string, resolved: boolean, hidden: boolean }[]>, tickets: Ref<object[]> }`.
 - Produces: `useBoardView()` additionally returning `filtering: ComputedRef<boolean>`; `viewColumns` items become `{ name: string, tickets: object[], total: number, hidden: number }`.
 
-- [ ] **Step 1: Write the failing tests.** `useBoardViewDone.test.js`, fresh modules per case, seeding `useMeta().meta.value = { dir: '/work/a', columns }` with columns `todo` (resolved false), `done` (resolved true) and `archived` (resolved true, hidden true), `useBoard().tickets.value`, and an active sprint starting `2026-11-01` in `useSprints().sprints.value`; `vi.useFakeTimers()` with the time at `2026-11-03T12:00:00`:
+- [x] **Step 1: Write the failing tests.** `useBoardViewDone.test.js`, fresh modules per case, seeding `useMeta().meta.value = { dir: '/work/a', columns }` with columns `todo` (resolved false), `done` (resolved true) and `archived` (resolved true, hidden true), `useBoard().tickets.value`, and an active sprint starting `2026-11-01` in `useSprints().sprints.value`; `vi.useFakeTimers()` with the time at `2026-11-03T12:00:00`:
   - Done holds D1 resolved `2026-11-02T09:00:00`, D2 resolved `2026-10-20T09:00:00`, D3 with no `resolved`: the done column's `tickets` is `[D1]`, `total` 3, `hidden` 2.
   - Todo's tickets are all shown and its `hidden` is 0.
   - `archived` is absent from `viewColumns`.
@@ -142,8 +142,8 @@ function isRecent(ticket, start) {
   - `useDoneWindow().showAll.value = true` gives `[D1, D2, D3]` with `hidden` still 2.
   - With `useDoneWindow().setting.value = 'days'`, D2 (14 days and 3 hours old) is hidden and a ticket resolved `2026-10-21T09:00:00` is shown.
   - `useBoardFilters().filtering.value` equals `useBoardView().filtering.value` with text, with a filter and with neither.
-- [ ] **Step 2: Run them, watch them fail.** `cd web && npx vitest run tests/useBoardViewDone.test.js` fails: `total` and `hidden` are undefined.
-- [ ] **Step 3: Implement.** In `useBoardView.js` add `const filtering = computed(() => text.value.trim() !== '' || Object.keys(DEFAULT_FILTERS).some((k) => filters[k].length));` after `sort`, and change the grouping:
+- [x] **Step 2: Run them, watch them fail.** `cd web && npx vitest run tests/useBoardViewDone.test.js` fails: `total` and `hidden` are undefined.
+- [x] **Step 3: Implement.** In `useBoardView.js` add `const filtering = computed(() => text.value.trim() !== '' || Object.keys(DEFAULT_FILTERS).some((k) => filters[k].length));` after `sort`, and change the grouping:
 
 ```js
 // recent is null while the board is filtering, so every match shows whatever its age.
@@ -166,8 +166,8 @@ const viewColumns = computed(() => {
 ```
 
   Return `filtering` from `useBoardView()`. In `useBoardFilters.js` take `filtering` from `useBoardView()` and delete its own `filtering` computed; `anyMenuFilter` stays for its other callers.
-- [ ] **Step 4: Run them, watch them pass.** Same command, then `npx vitest run tests/useBoardView` to show the existing board tests still pass.
-- [ ] **Step 5: Commit.** `git add -A web && git commit -m "feat(web): show only recent tickets in resolved lanes"`.
+- [x] **Step 4: Run them, watch them pass.** Same command, then `npx vitest run tests/useBoardView` to show the existing board tests still pass.
+- [x] **Step 5: Commit.** `git add -A web && git commit -m "feat(web): show only recent tickets in resolved lanes"`.
 
 ### Task 2.3: The lane's count, toggle and empty copy
 

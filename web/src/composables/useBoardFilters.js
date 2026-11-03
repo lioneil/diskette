@@ -6,7 +6,7 @@ import { useFormat } from '@/composables/useFormat.js';
 // The filter menus and the count they produce, for the board's toolbar.
 export function useBoardFilters() {
   const { tickets } = useBoard();
-  const { text, filters, viewColumns, DEFAULT_FILTERS, NONE, PRIORITY_RANK } = useBoardView();
+  const { filters, filtering, viewColumns, DEFAULT_FILTERS, NONE, PRIORITY_RANK } = useBoardView();
   const { cap } = useFormat();
 
   // The values a menu offers: those on the board now, plus any chosen earlier that no ticket has any more.
@@ -63,7 +63,6 @@ export function useBoardFilters() {
   ]);
 
   const anyMenuFilter = computed(() => Object.keys(DEFAULT_FILTERS).some((k) => filters[k].length));
-  const filtering = computed(() => anyMenuFilter.value || text.value.trim() !== '');
 
   const total = computed(() => {
     const names = new Set(viewColumns.value.map((c) => c.name));
