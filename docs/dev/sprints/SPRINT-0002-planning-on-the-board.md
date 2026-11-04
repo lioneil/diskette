@@ -1,5 +1,5 @@
 ---
-name: Planning on the board
+name: Sprint planning and the style guide groundwork
 state: active
 start: 2026-11-01
 end: 2026-11-14
