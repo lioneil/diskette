@@ -30,7 +30,7 @@ const rows = [
 <template>
   <Teleport to="body">
     <FadeTransition>
-      <Modal v-if="isOpen" :title="title" narrow @close="close">
+      <Modal v-if="isOpen" :title="title" :max-width="440" @close="close">
         <form class="dialog-body dk-form" @submit.prevent="submit">
           <TextField
             v-model="form.title"

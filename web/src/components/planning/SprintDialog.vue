@@ -34,7 +34,7 @@ const {
 <template>
   <Teleport to="body">
     <FadeTransition>
-      <Modal v-if="isOpen" :title="title" narrow @close="close">
+      <Modal v-if="isOpen" :title="title" :max-width="440" @close="close">
         <ConflictNotice
           v-if="conflict"
           :code="code"

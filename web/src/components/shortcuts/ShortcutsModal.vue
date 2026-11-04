@@ -17,7 +17,7 @@ const { visibleGroups } = useShortcutTable();
 <template>
   <Teleport to="body">
     <FadeTransition>
-      <Modal v-if="isOpen" title="Keyboard shortcuts" backdrop-class="dk-shortcuts" autofocus-close @close="close">
+      <Modal v-if="isOpen" title="Keyboard shortcuts" class="dk-shortcuts" autofocus-close @close="close">
         <div class="dialog-body">
           <section
             v-for="g in visibleGroups(canWrite)"
