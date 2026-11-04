@@ -1,0 +1,82 @@
+// @vitest-environment happy-dom
+import { createApp, h, nextTick } from 'vue';
+import { afterEach, describe, expect, it } from 'vitest';
+import DropMenu from '@/components/controls/DropMenu.vue';
+
+let app;
+let root;
+
+// Defines the media query the menu reads at setup: true on a phone, false at desktop width.
+const setPhone = (matches) => {
+  window.matchMedia = () => ({ matches, addEventListener() {}, removeEventListener() {} });
+};
+
+// Mounts a menu with the items and slots, opens it, and returns the body holding its teleported panel.
+async function open(items, { phone = false, slots = {} } = {}) {
+  setPhone(phone);
+  const menu = { value: null };
+  root = document.createElement('div');
+  document.body.append(root);
+  app = createApp({
+    render: () =>
+      h(
+        DropMenu,
+        { ref: (instance) => (menu.value = instance), items, role: 'menuitemradio' },
+        { trigger: () => h('button', { id: 'anchor' }, 'Open'), ...slots },
+      ),
+  });
+  app.mount(root);
+  menu.value.show(root.querySelector('#anchor'));
+  await nextTick();
+  return document.body;
+}
+
+afterEach(() => {
+  app?.unmount();
+  root?.remove();
+  document.body.innerHTML = '';
+});
+
+describe('DropMenu glyph slots', () => {
+  it('draws the type slot for a row with a type', async () => {
+    const body = await open([{ key: 'bug', label: 'Bug', type: 'bug' }], {
+      slots: { type: ({ item }) => h('i', { class: 'probe-type' }, item.key) },
+    });
+    const probes = body.querySelectorAll('.probe-type');
+    expect(probes).toHaveLength(1);
+    expect(probes[0].textContent).toBe('bug');
+  });
+
+  it('draws the priority slot for a row with a priority', async () => {
+    const body = await open([{ key: 'high', label: 'High', prio: 'high' }], {
+      slots: { priority: ({ item }) => h('i', { class: 'probe-priority' }, item.key) },
+    });
+    const probes = body.querySelectorAll('.probe-priority');
+    expect(probes).toHaveLength(1);
+    expect(probes[0].textContent).toBe('high');
+  });
+
+  it('keeps drawing its own glyph for a row with a dot', async () => {
+    const body = await open([{ key: 'a', label: 'A', dot: '#f00' }], {
+      slots: {
+        type: () => h('i', { class: 'probe-type' }),
+        priority: () => h('i', { class: 'probe-priority' }),
+      },
+    });
+    expect(body.querySelectorAll('.status-dot')).toHaveLength(1);
+    expect(body.querySelector('.probe-type, .probe-priority')).toBeNull();
+  });
+});
+
+describe('DropMenu scrim', () => {
+  it('draws its own scrim on a phone while open', async () => {
+    const body = await open([{ key: 'a', label: 'A' }], { phone: true });
+    expect(body.querySelectorAll('.scrim')).toHaveLength(1);
+    expect(body.querySelector('.scrim').classList.contains('drop-menu-scrim')).toBe(true);
+  });
+
+  it('draws no scrim at desktop width', async () => {
+    const body = await open([{ key: 'a', label: 'A' }]);
+    expect(body.querySelector('.scrim')).toBeNull();
+  });
+});

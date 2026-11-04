@@ -3,16 +3,14 @@ import { useTemplateRef } from 'vue';
 import IconCheck from '@/components/icons/IconCheck.vue';
 import IconChevronRight from '@/components/icons/IconChevronRight.vue';
 import Avatar from './Avatar.vue';
-import PriorityMark from '@/components/ticket/PriorityMark.vue';
-import TypeGlyph from '@/components/ticket/TypeGlyph.vue';
 import FadeTransition from '@/components/animations/FadeTransition.vue';
 import Scrim from '@/components/containers/Scrim.vue';
 import { useDropMenu } from '@/composables/useDropMenu.js';
 
 // A menu that opens under its trigger. Items are { key, label, checked, handle?, type?, prio?, dot?, icon?, danger?,
 // role?, disabled?, hint? }. A row leads with one glyph that stays whether or not the item is chosen: a handle gives that person's
-// avatar, a type its glyph, a prio (a lowercase priority) its icon, a dot (a color) a status dot, an icon the icon
-// component, and the lead slot draws any other from the item's glyph key. A menu whose rows have no glyph has no leading
+// avatar, a type the type slot, a prio (a lowercase priority) the priority slot, a dot (a color) a status dot, an icon the icon
+// component, and the lead slot draws any other from the item's glyph key. The type and priority slots receive the item as `item` and draw the glyph of a row with a type or a prio. A menu whose rows have no glyph has no leading
 // slot. The chosen item of a checkbox or radio menu shows a tick in a column at the right end of the row, after the
 // label. danger paints the row in the error color. role overrides the menu's role for one row. show(el, opener) opens
 // the menu without its trigger, hide closes it and open says whether it is open. Disabled rows are shown dimmed with their hint as a tooltip and are
@@ -105,8 +103,8 @@ defineExpose({ show, hide, open: isOpen });
             <span v-if="role === 'menuitem' || hasGlyph" class="check">
               <Avatar v-if="it.handle" :handle="it.handle" />
               <Avatar v-else-if="it.nobody" nobody title="Unassigned" />
-              <TypeGlyph v-else-if="it.type" :type="it.type" />
-              <PriorityMark v-else-if="it.prio" :level="it.prio" />
+              <slot v-else-if="it.type" name="type" :item="it" />
+              <slot v-else-if="it.prio" name="priority" :item="it" />
               <span v-else-if="it.dot" class="status-dot" :style="{ '--dot': it.dot }" aria-hidden="true"></span>
               <component :is="it.icon" v-else-if="it.icon" />
               <slot v-else name="lead" :item="it" />
