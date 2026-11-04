@@ -8,17 +8,23 @@ labels: [web]
 points: 8
 parent: DEV-0094
 created: 2026-11-03T21:49:29+08:00
-updated: 2026-11-03T22:29:20+08:00
-links: {blocks: [DEV-0105, DEV-0106]}
+updated: 2026-11-04T15:58:16+08:00
+links: {blocks: [DEV-0105, DEV-0106, DEV-0117]}
 ---
 
-Part of DEV-0094, the migration of `web/` to the Coding Style Guide in `docs/wiki/coding/`. The audit behind the numbers is the epic's analysis document.
+Part of DEV-0094, the migration of `web/` to the Coding Style Guide in `docs/wiki/coding/`. The audit behind the numbers is the epic's analysis document, section "Molecule audit: primitives, atoms and repeated markup", subsection "Per ticket".
 
 ### Scope
 
 - Add `ControlLabel`, `ControlField`, `ControlErrorMessages` and `ControlGroup`, with their composables.
 - Rebuild `TextField`, `TextArea`, `SearchInput`, `RadioOption` and `RadioGroup` on the atoms, with slots, `useRadioGroup` and a shared selection base.
-- Any visual change gets a mockup the user approves before it is built.
+- Give `TextField` and `TextArea` a `size` prop. 10 molecule rules override `.input` or `.textarea` size and move to it: `board/NewTicketModal.vue:134`, `planning/SprintDialog.vue:93`, `ticket/AddDocumentModal.vue:107,112`, `ticket/BodyEditor.vue:426,568`, `ticket/TicketLinks.vue:261`, `ticket/TicketMeta.vue:372`, `ticket/TicketTitle.vue:91,100`. 8 rules override `.field`, `.field-label` or `.field-hint` and go with the rebuilt field atoms: `ticket/TicketTitle.vue:87,94`, `ticket/AddDocumentModal.vue:102`, `ticket/BodyEditor.vue:423`, `command/CommandPaletteDialog.vue:151,210`, `planning/PlanningMainWindow.vue:134,171`.
+- `SearchInput` uses `Kbd` for the raw `kbd` class at `controls/SearchInput.vue:52`.
+- Raw elements and lint counts: `vue/no-restricted-html-elements` 0 and `local/no-unstyled-class` 0 (atomic folder); the rebuilt controls render no native element except the one a control exists for (`input`, `textarea`, `button`, `label`). `local/class-name-prefix` and `local/no-shared-class` in `TextField`, `TextArea`, `SearchInput` and `RadioOption` clear with the rebuild (`class-name-prefix` 5, 3, 20 and 3; `no-shared-class` 3 in `SearchInput`).
+- Classes that duplicate a primitive or an atom: none stay in these controls. The call sites in the molecules (`board/NewTicketModal.vue:58` with `div.field` and `span.field-label`, `ticket/TicketMeta.vue:238` with `span.field-label`) convert to the atoms in their folder's ticket.
+- References to update: `web/src/styles/app.css:153` and `:157` (the required marker, `.field:has(:required) > .field-label { justify-content: flex-start; gap: 2px }`, restyles the field atom and goes into `ControlLabel`), `:148` and `:149` (`.dialog:has(form) .input, .dialog-foot .btn` heights in form modals, shared with DEV-0105).
+- The shared atoms the molecules need (`SelectButton`, `CloseButton` and the others) are built in DEV-0117, which this ticket blocks.
+- Any visual change gets a before and after the user approves before it is built, gaps included, which round to the nearest step of the gap scale (`x-small` 4px, `small` 8px, `default` 12px, `large` 16px, `x-large` 20px).
 - Prune the entries of the files this ticket fixes from `web/eslint-suppressions.json` with `npx eslint --prune-suppressions`, so the rules guard them from then on.
 
-**Done when:** The reports this ticket names are at zero, their entries are out of `web/eslint-suppressions.json`, `npm run lint` and the web tests pass, and the board looks and behaves as before.
+**Done when:** in the files this ticket rebuilds, `vue/no-restricted-html-elements`, `local/no-unstyled-class`, `local/class-name-prefix` and `local/no-shared-class` report nothing with suppressions ignored, no class rule duplicates a primitive or an atom, native elements are only the text elements `p`, `h1` to `h6`, `strong`, `em`, `small`, `code` and `a` plus the one element each control exists for, their entries are out of `web/eslint-suppressions.json`, `npm run lint` and the web tests pass, and the board looks as before apart from the before-and-after changes the user approved.
