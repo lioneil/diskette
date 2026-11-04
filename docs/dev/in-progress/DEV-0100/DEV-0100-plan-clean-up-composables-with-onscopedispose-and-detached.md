@@ -154,14 +154,14 @@ export const useDebounce = (fn, ms) => {
 
 **Files:** modify `web/src/composables/useDoneWindow.js`, `useAddDocumentModal.js`, `useNewTicketModal.js`, `useBoardView.js`, `usePlanningCollapse.js`; create `web/tests/useSharedWatchers.test.js`.
 
-- [ ] **Step 1:** Write `tests/useSharedWatchers.test.js`. Each case loads fresh modules with `vi.resetModules()` and a dynamic `import`, as `useDoneWindow.test.js:9` does, and mounts consumers with `createApp` and `h`, keeping each app. A helper `consumer(use)` mounts a component that calls `use()` and returns `{ result, app }`. The side effect each watcher produces is the observable: a `localStorage.setItem` spy, or the `error` ref reset. Expect all to fail first only where the old code ran watchers at import time:
+- [x] **Step 1:** Write `tests/useSharedWatchers.test.js`. Each case loads fresh modules with `vi.resetModules()` and a dynamic `import`, as `useDoneWindow.test.js:9` does, and mounts consumers with `createApp` and `h`, keeping each app. A helper `consumer(use)` mounts a component that calls `use()` and returns `{ result, app }`. The side effect each watcher produces is the observable: a `localStorage.setItem` spy, or the `error` ref reset. Expect all to fail first only where the old code ran watchers at import time:
   - `useDoneWindow creates its watcher on the first call`: a fresh module, `setting` read through the first `useDoneWindow()` call, set to `'days'`, `await nextTick()`, `setItem` called once with the done key.
   - `useDoneWindow writes the setting once with two consumers`: mount two consumers, change `setting`, `await nextTick()`, `setItem` called once.
   - `useDoneWindow keeps saving after the first consumer unmounts`: mount A then B, `A.app.unmount()`, change `setting`, `setItem` called once.
   - The same three cases for `usePlanningCollapse` (`closedOpen` writes `PREFERENCES.planningClosed`; changing `choices` writes `planningCollapsed` once with two consumers) and for `useBoardView` (changing `filters.priority` writes the board view key once; the lanes watcher writes `PREFERENCES.lanes` once after `collapsed` changes with a known `meta.dir`).
   - `useNewTicketModal clears the title error when the title changes, once, with two consumers` and `keeps doing so after the first consumer unmounts`: set `error.value = 'x'`, change `form.value.title`, `await nextTick()`, `error.value` is `''` (the router is provided with `app.use(createRouter({ history: createMemoryHistory(), routes: [] }))` for this one module).
   - `useAddDocumentModal clears the error when the kind changes` and `keeps doing so after the first consumer unmounts`, the same way with `newKind` and `error`.
-- [ ] **Step 2:** In each module add, mirroring `useSidebar.js`: `import { effectScope, … } from 'vue'`; a module `/** @type {import('vue').EffectScope | undefined} */ let scope;`; a `wire` function holding the module's `watch` calls exactly as they are today (same sources, options and callbacks); and at the top of the exported function:
+- [x] **Step 2:** In each module add, mirroring `useSidebar.js`: `import { effectScope, … } from 'vue'`; a module `/** @type {import('vue').EffectScope | undefined} */ let scope;`; a `wire` function holding the module's `watch` calls exactly as they are today (same sources, options and callbacks); and at the top of the exported function:
 
 ```js
 if (!scope) {
@@ -171,15 +171,15 @@ if (!scope) {
 ```
 
   The module-scope `watch(...)` statements are removed (`useBoardView.js:125,168,181`, `usePlanningCollapse.js:49,65,67`, `useNewTicketModal.js:20,26`, `useAddDocumentModal.js:17`, `useDoneWindow.js:36`). `wire` is declared after the state and helper functions it reads (`save`, `saveLanes`, `readLanes`, `known`), and the two `immediate: true` watchers keep that option. `useBoardView`'s `restore()` stays at module scope: it runs before any watcher, as now. Add a one-sentence comment above `scope` in each file: the watchers are shared by every caller, so they run once, in a scope no component owns.
-- [ ] **Step 3:** `npx vitest run tests/useSharedWatchers.test.js` passes, and so do the unchanged existing files `tests/useBoardViewRestore.test.js`, `useBoardViewLanes.test.js`, `useBoardViewDone.test.js`, `useBoardViewPriority.test.js`, `usePlanningCollapse.test.js`, `useDoneWindow.test.js`, `usePlanningFilter.test.js`, `usePlanningRows.test.js`, `usePlanningRowMoves.test.js`, `useSprintMenu.test.js`, `useDrawerShortcuts.test.js`, `useTicketWrites.test.js` and `useSprintDetails.test.js`. If one of them changes state without ever calling the composable and expected the import-time watcher, call the composable once in its setup: that is the only edit allowed to those files.
-- [ ] **Step 4:** `npm run lint:types` still reports 0 errors (the `scope` typedef is the cause of any `undefined` error), `npx eslint` and `npx prettier --check` on the five files and the test exit 0.
-- [ ] **Step 5:** Commit: `refactor(web): run the shared watchers in a detached scope`.
+- [x] **Step 3:** `npx vitest run tests/useSharedWatchers.test.js` passes, and so do the unchanged existing files `tests/useBoardViewRestore.test.js`, `useBoardViewLanes.test.js`, `useBoardViewDone.test.js`, `useBoardViewPriority.test.js`, `usePlanningCollapse.test.js`, `useDoneWindow.test.js`, `usePlanningFilter.test.js`, `usePlanningRows.test.js`, `usePlanningRowMoves.test.js`, `useSprintMenu.test.js`, `useDrawerShortcuts.test.js`, `useTicketWrites.test.js` and `useSprintDetails.test.js`. If one of them changes state without ever calling the composable and expected the import-time watcher, call the composable once in its setup: that is the only edit allowed to those files.
+- [x] **Step 4:** `npm run lint:types` still reports 0 errors (the `scope` typedef is the cause of any `undefined` error), `npx eslint` and `npx prettier --check` on the five files and the test exit 0.
+- [x] **Step 5:** Commit: `refactor(web): run the shared watchers in a detached scope`.
 
 ### Testing
 
-- [ ] **Unit** · `npx vitest run tests/useSharedWatchers.test.js` and the thirteen existing files of Step 3: all pass.
-- [ ] **Feature** · `grep -c "effectScope(true)"` prints `1` for `useSidebar.js`, `useDoneWindow.js`, `useAddDocumentModal.js`, `useNewTicketModal.js`, `useBoardView.js` and `usePlanningCollapse.js`, and `grep -nE "^watch\(" src/composables/*.js` prints nothing.
-- [ ] **Verification** · Spec VP-3.
+- [x] **Unit** · `npx vitest run tests/useSharedWatchers.test.js` and the thirteen existing files of Step 3: all pass.
+- [x] **Feature** · `grep -c "effectScope(true)"` prints `1` for `useSidebar.js`, `useDoneWindow.js`, `useAddDocumentModal.js`, `useNewTicketModal.js`, `useBoardView.js` and `usePlanningCollapse.js`, and `grep -nE "^watch\(" src/composables/*.js` prints nothing.
+- [x] **Verification** · Spec VP-3.
 
 ##### Manual *(covers VP-3)*
 
