@@ -122,15 +122,15 @@ export const makeLayoutProps = (own) => ({ ...layoutProps, .../** @type {T} */ (
 
 **Files:** create `web/src/components/containers/List.vue`, `web/src/components/containers/ListItem.vue`, `web/tests/List.test.js`.
 
-- [ ] **Step 1:** Write `tests/List.test.js` with five tests and expect the imports to fail:
+- [x] **Step 1:** Write `tests/List.test.js` with five tests and expect the imports to fail:
   - `renders a ul with the list class`: root `UL`, `className` `list`.
   - `renders an ol when tag is ol`: `{ tag: 'ol' }` gives an `OL`.
   - `renders a list item with a title and a subtitle`: a `List` holding `ListItem` with `{ title: 'Board', subtitle: 'Kanban' }` gives an `LI.list-item` whose `.list-item-title` text is `Board` and whose `.list-item-subtitle` text is `Kanban`.
   - `draws no title or subtitle element when they are empty`: `ListItem` with no props has no `.list-item-title` and no `.list-item-subtitle`.
   - `renders the slot after the title`: `ListItem` with `{ title: 'Board' }` and a `b` in its slot has the `b` as its last child, after `.list-item-title`.
-- [ ] **Step 2:** Create `List.vue` as `components.md:1593` to `:1605` writes it: `tag` is `type: /** @type {import('vue').PropType<'ul' | 'ol'>} */ (String)`, default `'ul'`, comment "The element to render.", and the template is `<component :is="props.tag" class="list"><slot /></component>`. Create `ListItem.vue` as `:1607` to `:1623` writes it: props `title` and `subtitle`, both `String` defaulting to `''`, with the comments "The first line of the item." and "The second line of the item.", and a template `<li class="list-item">` holding `<span v-if="props.title" class="list-item-title">{{ props.title }}</span>`, the same for `subtitle` with `list-item-subtitle`, then `<slot />`. Neither file has a style block (open point 4).
-- [ ] **Step 3:** `npx vitest run tests/List.test.js` passes 5 tests. `npx eslint src/components/containers` exits 0: `list-item`, `list-item-title` and `list-item-subtitle` are owned by `ListItem` (the longest matching name), so `no-shared-class` stays quiet in `List.vue`, and `npx prettier --check` and `npm run lint:types` pass.
-- [ ] **Step 4:** Commit: `feat(web): add the List and ListItem containers`.
+- [x] **Step 2:** Create `List.vue` as `components.md:1593` to `:1605` writes it: `tag` is `type: /** @type {import('vue').PropType<'ul' | 'ol'>} */ (String)`, default `'ul'`, comment "The element to render.", and the template is `<component :is="props.tag" class="list"><slot /></component>`. Create `ListItem.vue` as `:1607` to `:1623` writes it: props `title` and `subtitle`, both `String` defaulting to `''`, with the comments "The first line of the item." and "The second line of the item.", and a template `<li class="list-item">` holding `<span v-if="props.title" class="list-item-title">{{ props.title }}</span>`, the same for `subtitle` with `list-item-subtitle`, then `<slot />`. Neither file has a style block (open point 4).
+- [x] **Step 3:** `npx vitest run tests/List.test.js` passes 5 tests. `npx eslint src/components/containers` exits 0: `list-item`, `list-item-title` and `list-item-subtitle` are owned by `ListItem` (the longest matching name), so `no-shared-class` stays quiet in `List.vue`, and `npx prettier --check` and `npm run lint:types` pass.
+- [x] **Step 4:** Commit: `feat(web): add the List and ListItem containers`.
 
 ### Task 5: The table family
 
