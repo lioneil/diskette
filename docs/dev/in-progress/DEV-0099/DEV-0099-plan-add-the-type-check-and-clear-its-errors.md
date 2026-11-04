@@ -36,10 +36,10 @@ Ticket: DEV-0099. Spec: `DEV-0099-spec-add-the-type-check-and-clear-its-errors.m
 
 **Files:** `web/jsconfig.json`.
 
-- [ ] **Step 1:** Record the baseline before any edit: `npx vitest run 2>&1 | grep -E 'Test Files|Tests '` (expect 69 files, 652 tests) and `npm run lint:types 2>&1 | grep -c 'error TS'` (expect 266: 90 in `src/` and 176 in `node_modules/sortablejs`). Write both numbers in the progress note.
-- [ ] **Step 2:** In `compilerOptions`, add `"maxNodeModuleJsDepth": 0` after `"skipLibCheck": true`. `@types/sortablejs` is rejected: it adds an exact-pinned dev dependency for the two `new Sortable` call sites in `useLaneSortable.js:2` and `usePlanningSortable.js:2`, and its event types could surface errors there. Note for `codrasil/coding`, to raise there and never edit here: the guide's `jsconfig.json` in `docs/wiki/coding/javascript/linting.md` ("Type check") has no `maxNodeModuleJsDepth`, and a `jsconfig.json` checks installed JavaScript two levels deep, so a project that imports an untyped package such as `sortablejs` gets its minified source checked. Put that note in the progress note.
-- [ ] **Step 3:** `npm run lint:types 2>&1 | grep -c 'error TS'` prints 90, and `npm run lint:types 2>&1 | grep 'error TS' | grep -vc '^src/'` prints 0.
-- [ ] **Step 4:** Commit: `build(web): keep the type check out of installed packages`.
+- [x] **Step 1:** Record the baseline before any edit: `npx vitest run 2>&1 | grep -E 'Test Files|Tests '` (expect 69 files, 652 tests) and `npm run lint:types 2>&1 | grep -c 'error TS'` (expect 266: 90 in `src/` and 176 in `node_modules/sortablejs`). Write both numbers in the progress note.
+- [x] **Step 2:** In `compilerOptions`, add `"maxNodeModuleJsDepth": 0` after `"skipLibCheck": true`. `@types/sortablejs` is rejected: it adds an exact-pinned dev dependency for the two `new Sortable` call sites in `useLaneSortable.js:2` and `usePlanningSortable.js:2`, and its event types could surface errors there. Note for `codrasil/coding`, to raise there and never edit here: the guide's `jsconfig.json` in `docs/wiki/coding/javascript/linting.md` ("Type check") has no `maxNodeModuleJsDepth`, and a `jsconfig.json` checks installed JavaScript two levels deep, so a project that imports an untyped package such as `sortablejs` gets its minified source checked. Put that note in the progress note.
+- [x] **Step 3:** `npm run lint:types 2>&1 | grep -c 'error TS'` prints 90, and `npm run lint:types 2>&1 | grep 'error TS' | grep -vc '^src/'` prints 0.
+- [x] **Step 4:** Commit: `build(web): keep the type check out of installed packages`.
 
 ### Task 2: Controls and settings
 
