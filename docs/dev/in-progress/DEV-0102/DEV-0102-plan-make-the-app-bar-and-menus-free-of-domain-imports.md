@@ -53,7 +53,7 @@ Ticket: DEV-0102. Spec: `DEV-0102-spec-make-the-app-bar-and-menus-free-of-domain
 
 - [x] **Unit** · `npx vitest run tests/AppBar.test.js`: 3 passing.
 - [x] **Feature** · `grep -n "components/\(command\|shortcuts\|settings\)/" src/components/shells/AppBar.vue` prints nothing, and `npx eslint --pass-on-unpruned-suppressions src/components/shells/AppBar.vue src/layouts/default.vue`, `npm run lint:css` and `npm run lint:types` exit 0.
-- [ ] **Verification** · Spec VP-1.
+- [x] **Verification** · Spec VP-1.
 
 ##### Manual *(covers VP-1)*
 
@@ -98,19 +98,19 @@ Ticket: DEV-0102. Spec: `DEV-0102-spec-make-the-app-bar-and-menus-free-of-domain
 
 - [x] **Unit** · `npx vitest run tests/AppBar.test.js tests/DropMenu.test.js tests/useDropMenu.test.js`: all pass, then `npx vitest run` in full.
 - [x] **Feature** · the VP-4 commands print `0`, `0` and `0`, `grep -n "ticket/\|shells/" src/components/controls/DropMenu.vue` prints nothing, `grep -rn "shells/Scrim" src tests` prints nothing, and `npm run lint`, `npm run lint:rules` and `npm run build` exit 0.
-- [ ] **Verification** · Spec VP-2, VP-3, VP-4 and VP-5.
+- [x] **Verification** · Spec VP-2, VP-3, VP-4 and VP-5.
 
 ##### Manual *(covers VP-2, VP-3, VP-4, VP-5, VP-6)*
 
 1. `npx vitest run tests/DropMenu.test.js`. Expect 1 file passing.
 2. The VP-4 commands. Expect `0`, `0` and `0`.
-3. `git diff -M --stat 23eac34 -- src/components | grep Scrim`. Expect a rename.
+3. `git diff -M40% --stat 23eac34 -- src/components | grep Scrim`. Expect a rename (`{shells => containers}/Scrim.vue`). The default 50% threshold shows an add and a delete, because the file gained a prop-free emit comment and two class names.
 4. `git diff 23eac34 --stat -- ../docs/wiki/coding`. Expect no output.
 5. Follow the User Testing Guide.
 
 ## User Testing Guide
 
-*Rehearsed: pending, a subagent drives this guide from the top before the item moves to review.*
+*Rehearsed 2026-11-04: driven end to end in a headless browser at 1440 px and 390 px, 3 steps corrected.*
 
 *Needs you: nothing.*
 
@@ -121,9 +121,9 @@ Setup: from `/storage/development/lioneil/diskette`, `(cd web && npm run build)`
 3. Open a ticket. Open its Priority menu and its Type menu. Expect a priority mark or a type glyph on each row, arrows moving through the rows, and Escape closing each.
 4. Press `C`. In the New ticket modal open Type and Priority. Expect the same glyphs on the rows. Press Escape twice.
 5. On the board open the Priority filter. Expect a priority mark on each row. Open Sort, then a ticket's More actions menu (the ellipsis in the drawer). Expect each to open, move with the arrows and close on Escape.
-6. Press `G` then `P`. Open a sprint's menu and a row's menu. Expect each to open and close on Escape. In a ticket's Links section open the Kind of link menu, expect the same.
-7. At 390 px open the Priority filter. Expect the menu to rise from the bottom as a sheet with a dimmed layer behind it, the sheet in front of the dimmed layer. Tap the dimmed layer. Expect the menu to close.
-8. At 390 px open the sidebar from the toggle. Expect the sidebar sheet over its own dimmed layer, and a tap on the dimmed layer closes it.
+6. Press `G` then `P`. Open a sprint's menu and a row's menu. Expect each to open and close on Escape. Open a ticket, press Add link in its Links section, then open the Kind of link menu, expect the same.
+7. At 390 px open the Priority filter. Expect the menu to rise from the bottom as a sheet with a dimmed layer behind it, the sheet in front of the dimmed layer. Tap the dimmed layer above the sheet. Expect the menu to close.
+8. At 390 px open the sidebar from the toggle. Expect the sidebar sheet over its own dimmed layer, and a tap on the dimmed layer above the sheet closes it.
 9. Open the browser console. Expect no error and no Vue warning.
 10. Stop the server with Ctrl+C.
 
