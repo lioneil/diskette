@@ -193,17 +193,17 @@ if (!scope) {
 
 **Files:** none expected. A step that changes a file gets its own commit.
 
-- [ ] **Step 1:** `npx eslint --prune-suppressions`, then `git diff --stat -- eslint-suppressions.json`. Expect no output: no composable has an entry. If lines changed, they are entries of fixed files and the commit is `build(web): drop the suppressions the composable cleanup cleared`.
-- [ ] **Step 2:** `npm run lint`, `npm run lint:rules`, `npx vitest run` and `npm run build` exit 0, and the test counts are the baseline plus the new tests.
-- [ ] **Step 3:** `git diff 6858e7b --stat -- ../docs/wiki/coding` prints nothing, and `grep -rn "DEV-0100\|Task [0-9]\|Phase [0-9]" src tests` prints nothing.
-- [ ] **Step 4:** From the repository root: `(cd web && npm run build)`, `go build -o /tmp/diskette ./cmd/diskette`, then `/tmp/diskette serve` in the foreground (`127.0.0.1:7700`; `--port 0` takes a free port). In a headless browser with the console captured, at 1440 px: open a ticket, press Escape (the drawer closes), open it again and press Escape twice (the document closes, then the ticket); open a field's drop menu and close it with Escape, an outside click and a window resize, then press Escape once more (nothing else reacts); press `N` (one New ticket modal opens, Escape closes it), `G` then `P` (Planning opens), `/` (the search field takes focus); on Planning collapse a group and toggle Closed sprints, reload, and read both states back; on the board set a filter, a sort and collapse a lane, reload, and read them back; change the Done window in Settings and reload; scroll the board with the wheel; go board to Planning to board and press `N` (exactly one modal). At 390 px open the sidebar sheet from the toggle and close it by picking a lane. Read the console after each group.
-- [ ] **Step 5:** Stop the server with Ctrl+C and `git status --short`: only the intended files are changed.
+- [x] **Step 1:** `npx eslint --prune-suppressions`, then `git diff --stat -- eslint-suppressions.json`. Expect no output: no composable has an entry. If lines changed, they are entries of fixed files and the commit is `build(web): drop the suppressions the composable cleanup cleared`.
+- [x] **Step 2:** `npm run lint`, `npm run lint:rules`, `npx vitest run` and `npm run build` exit 0, and the test counts are the baseline plus the new tests.
+- [x] **Step 3:** `git diff 6858e7b --stat -- ../docs/wiki/coding` prints nothing, and `grep -rn "DEV-0100\|Task [0-9]\|Phase [0-9]" src tests` prints nothing.
+- [x] **Step 4:** From the repository root: `(cd web && npm run build)`, `go build -o /tmp/diskette ./cmd/diskette`, then `/tmp/diskette serve` in the foreground (`127.0.0.1:7700`; `--port 0` takes a free port). In a headless browser with the console captured, at 1440 px: open a ticket, press Escape (the drawer closes), open it again and press Escape twice (the document closes, then the ticket); open a field's drop menu and close it with Escape, an outside click and a window resize, then press Escape once more (nothing else reacts); press `N` (one New ticket modal opens, Escape closes it), `G` then `P` (Planning opens), `/` (the search field takes focus); on Planning collapse a group and toggle Closed sprints, reload, and read both states back; on the board set a filter, a sort and collapse a lane, reload, and read them back; change the Done window in Settings and reload; scroll the board with the wheel; go board to Planning to board and press `N` (exactly one modal). At 390 px open the sidebar sheet from the toggle and close it by picking a lane. Read the console after each group.
+- [x] **Step 5:** Stop the server with Ctrl+C and `git status --short`: only the intended files are changed.
 
 ### Testing
 
-- [ ] **Unit** · `npx vitest run` in `web/`: all files pass, with the baseline count plus 4 new files.
-- [ ] **Feature** · `npm run lint`, `npm run lint:rules` and `npm run build` exit 0, and `npm run lint:types` reports 0 errors.
-- [ ] **Verification** · Spec VP-4 and VP-5.
+- [x] **Unit** · `npx vitest run` in `web/`: all files pass, with the baseline count plus 4 new files.
+- [x] **Feature** · `npm run lint`, `npm run lint:rules` and `npm run build` exit 0, and `npm run lint:types` reports 0 errors.
+- [x] **Verification** · Spec VP-4 and VP-5.
 
 ##### Manual *(covers VP-4, VP-5)*
 
