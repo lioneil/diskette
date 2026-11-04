@@ -1,6 +1,11 @@
 import { getCurrentScope, onScopeDispose, ref } from 'vue';
 
-// Whether a media query matches, kept up to date while the calling scope lives.
+/**
+ * Provides whether a media query matches, kept up to date while the calling scope lives.
+ *
+ * @param {string} query - The media query to watch.
+ * @returns {import('vue').Ref<boolean>} True while the query matches.
+ */
 export const useMediaQuery = (query) => {
   const list = window.matchMedia(query);
   const matches = ref(list.matches);

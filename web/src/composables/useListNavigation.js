@@ -1,8 +1,27 @@
 import { nextTick, ref, watch } from 'vue';
 
-// The highlighted entry of a list that arrow keys move through and Enter runs. run receives the item.
-// reset lists sources that put the highlight back on the first entry when they change. idPrefix starts the DOM id
-// of each entry (the prefix plus its index), which is how the highlighted entry is scrolled into view.
+/**
+ * Provides the highlighted entry of a list that arrow keys move through and Enter runs. A reload keeps the highlighted
+ * entry while it is still listed; the reset sources reset it.
+ *
+ * @param {import('vue').Ref<Array<{ code?: string, label?: string }>>} items - The entries of the list; an entry is
+ *   told from another by its code, or its label when it has no code.
+ * @param {(item: { code?: string, label?: string }) => void} run - Called with the entry that Enter or runAt runs.
+ * @param {string} idPrefix - The start of the DOM id of each entry (the prefix plus its index), which is how the
+ *   highlighted entry is scrolled into view.
+ * @param {Array<import('vue').Ref>} [reset] - Sources that put the highlight back on the first entry when they change;
+ *   none when omitted.
+ * @returns {{
+ *   selected: import('vue').Ref<number>,
+ *   select: (i: number) => void,
+ *   move: (by: number) => void,
+ *   runAt: (i: number) => void,
+ *   runSelected: () => void,
+ *   onKeydown: (e: globalThis.KeyboardEvent) => void,
+ * }} The index of the highlighted entry, the function that highlights an index, the function that moves the highlight
+ *   by a step and wraps at the ends, the function that runs the entry at an index, the function that runs the
+ *   highlighted entry, and the keydown handler for the arrow keys and Enter.
+ */
 export const useListNavigation = (items, run, idPrefix, reset = []) => {
   const selected = ref(0);
 

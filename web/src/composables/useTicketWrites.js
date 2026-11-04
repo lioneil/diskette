@@ -108,7 +108,41 @@ const isOwn = async (code, hash) => {
 
 const fail = (e) => toast(e.message, 'warning');
 
-// open is the ref of the ticket the drawer shows, or null where no ticket is open.
+/**
+ * Provides every change the board makes to a ticket. A field change shows on the card, and on the open ticket when
+ * there is one, as soon as it is chosen; when the server refuses it, the old value is shown again and a toast gives the
+ * reason.
+ *
+ * @param {import('vue').Ref<import('@/api/tickets.js').Detail | null>} [open] - The ref of the ticket the drawer shows;
+ *   null when omitted, where no ticket is open.
+ * @returns {{
+ *   preview: (code: string, fields: object) => void,
+ *   setFields: (code: string, fields: object, said: string, keepalive?: boolean) => Promise<import('@/api/tickets.js').Ticket | null>,
+ *   saveEdit: (code: string, fields: object, hash: string, said: string, action?: { label: string, run: () => void }) => Promise<{ saved?: import('@/api/tickets.js').Ticket, conflict?: import('@/api/client.js').ApiError, error?: import('@/api/client.js').ApiError }>,
+ *   move: (code: string, column: string, position: number | null, keepalive?: boolean, said?: string) => Promise<import('@/api/tickets.js').Ticket | null>,
+ *   create: (fields: object) => Promise<import('@/api/tickets.js').Ticket | null>,
+ *   link: (code: string, kind: string, target: string) => Promise<boolean>,
+ *   unlink: (code: string, shownLink: import('@/api/tickets.js').Link) => Promise<boolean>,
+ *   addDoc: (code: string, kind: string) => Promise<import('@/api/tickets.js').DocFile | null>,
+ *   archive: (code: string) => Promise<boolean>,
+ *   remove: (code: string) => Promise<boolean>,
+ *   isOwn: (code: string, hash: string) => Promise<boolean>,
+ * }} The function that shows fields on the card and on the open ticket without saving them (showing the values the
+ *   ticket had puts it back), the function that changes fields of a ticket with the hash held for it now (on a 409 it
+ *   fetches the ticket and tries once more with the new hash, a keepalive write is completed by the browser even while
+ *   the page goes away, and it resolves the saved ticket, or null when the server refused), the function that saves an
+ *   edit that started from a hash (the title, the body, or a sprint and a position, with the ranks the server will
+ *   write shown on the cards at once; a 409 is handed back for the user to choose what happens next and is neither
+ *   retried nor shown as a toast; a toast action goes on the success toast; it resolves { saved }, { conflict } or {
+ *   error }), the function that moves a card to a position in a lane, or with a null position to the bottom of it (the
+ *   card moves at once and goes back when the server refuses, said is the toast on success, the empty string makes
+ *   none, and the default says where the card went), the function that creates a ticket from fields and puts its card
+ *   at the bottom of its lane, the functions that link two tickets, remove a link the drawer shows (a link the other
+ *   ticket holds, shown as blocked-by or duplicated-by, is removed from that ticket's file) and add a document of a
+ *   kind (each resolves whether it succeeded, or the document), the functions that archive and delete a ticket and
+ *   resolve whether it was done, and the function that resolves whether the event for a code carrying a hash is the
+ *   echo of this board's own write, once the write on that code settles.
+ */
 export const useTicketWrites = (open = null) => {
   const isOpen = (code) => open?.value?.code === code;
 

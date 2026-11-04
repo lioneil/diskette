@@ -53,11 +53,61 @@ const isSet = (t, f) => {
 // An epic heads the tree, so it takes no parent.
 const offered = (t, f) => !(f === 'parent' && t.type === 'epic');
 
-// What the drawer's field chips do. ticket returns the open ticket and writes is the store bound to it. els holds
-// the template refs: root, the element around the chips; late, the menu that opens Sprint or Parent from Add before
-// their chip exists; pop, the popover. menus holds the items of each menu and chips the optional fields that are set.
-// pick(field, key) applies a menu choice; a popover edits points, the due date or the labels, and draft holds its
-// text, which follows the ticket and is put back when a change is not sent.
+/**
+ * Provides what the drawer's field chips do. The menus hold the items of each menu and the chips the optional fields
+ * that are set. A popover edits points, the due date or the labels, and the draft holds its text, which follows the
+ * ticket and is put back when a change is not sent.
+ *
+ * @param {() => import('@/api/tickets.js').Detail} ticket - Returns the open ticket.
+ * @param {ReturnType<typeof import('@/composables/useTicketWrites.js').useTicketWrites>} writes - The store bound to
+ *   the open ticket.
+ * @param {object} els - The template refs.
+ * @param {import('vue').Ref} els.root - The element around the chips.
+ * @param {import('vue').Ref<{ show: (el: globalThis.HTMLElement, from?: globalThis.HTMLElement) => void, hide: () => void } | null>} els.late - The
+ *   menu that opens Sprint or Parent from Add before their chip exists.
+ * @param {import('vue').Ref} els.pop - The popover.
+ * @returns {{
+ *   canWrite: import('vue').ComputedRef<boolean>,
+ *   draft: import('vue').Ref<{ points: string, due: string, label: string }>,
+ *   menus: import('vue').ComputedRef<{ type: import('@/composables/useDropMenu.js').MenuItem[], priority: import('@/composables/useDropMenu.js').MenuItem[], column: import('@/composables/useDropMenu.js').MenuItem[], assignee: import('@/composables/useDropMenu.js').MenuItem[], sprint: import('@/composables/useDropMenu.js').MenuItem[], parent: import('@/composables/useDropMenu.js').MenuItem[], add: import('@/composables/useDropMenu.js').MenuItem[] }>,
+ *   names: import('vue').ComputedRef<{ type: string, priority: string, column: string, assignee: string }>,
+ *   chips: import('vue').ComputedRef<Array<{ field: string, text: string, label: string, menu?: string, tone?: string }>>,
+ *   pick: (field: string, key: string) => void,
+ *   step: (field: string, key: string) => void,
+ *   flushStep: () => void,
+ *   lateItems: import('vue').ComputedRef<import('@/composables/useDropMenu.js').MenuItem[]>,
+ *   pickLate: (key: string) => void,
+ *   add: (field: string) => void,
+ *   openField: (field: string) => void,
+ *   pop: import('vue').Ref<{ field: string, opener: globalThis.HTMLElement | null } | null>,
+ *   popPos: import('vue').Ref<{ top: number, left: number, maxHeight: number }>,
+ *   popName: import('vue').ComputedRef<string>,
+ *   pointsError: import('vue').Ref<string>,
+ *   togglePop: (field: string) => void,
+ *   closePop: (refocusChip?: boolean) => void,
+ *   popKey: (e: globalThis.KeyboardEvent) => void,
+ *   savePoints: () => void,
+ *   keyDue: (e: globalThis.KeyboardEvent) => void,
+ *   pointerDue: () => void,
+ *   changeDue: () => void,
+ *   saveDue: () => void,
+ *   clearDue: () => void,
+ *   addLabel: (text: string) => void,
+ *   removeLabel: (label: string) => void,
+ * }} Whether the board may change tickets, the popover's draft text, the items of each menu, the accessible name and
+ *   tooltip of each core chip, the optional fields that are set, the function that applies a menu choice (pick(field,
+ *   key)), the function that shows a choice stepped with the arrow keys at once and saves it once the keys have been
+ *   still for 600 ms, the function that saves a stepped choice now, the items of the menu that Sprint or Parent opens
+ *   from Add with none marked chosen, the function that applies a choice from that menu, the function that opens a
+ *   field's editor from Add, the function that opens a field's editor as a click on its chip would, the open popover
+ *   with its field and the element that opened it (null when none is open), the popover's position, its accessible
+ *   name, the refusal of the points, the function that opens a chip's popover or closes it when it is open, the
+ *   function that closes the popover (and moves focus to the field's chip, or to Add, when refocusChip is true), the
+ *   popover's keydown handler, the function that saves the points, the keydown handler of the date field, the pointer
+ *   handler of the date field, the change handler of the date field, the function that saves the due date and closes
+ *   the popover, the function that clears the due date, the function that adds the labels in a text, and the function
+ *   that removes a label.
+ */
 export const useTicketFields = (ticket, writes, els) => {
   const { meta, canWrite } = useMeta();
   const { tickets, columnTitle, columnDot } = useBoard();

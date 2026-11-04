@@ -9,9 +9,20 @@ const KINDS = [
   ['duplicated-by', 'Duplicated by'],
 ];
 
-// The tickets a ticket is linked to, grouped by how they are linked. The type and column come from
-// the board's list when that ticket is on it. links returns the ticket's links, code returns its code and writes is
-// the store.
+/**
+ * Provides the tickets a ticket is linked to, grouped by how they are linked. The type and column come from the board's
+ * list when that ticket is on it.
+ *
+ * @param {() => import('@/api/tickets.js').Link[]} links - Returns the ticket's links.
+ * @param {() => string} code - Returns the ticket's code.
+ * @param {ReturnType<typeof import('@/composables/useTicketWrites.js').useTicketWrites>} writes - The ticket store.
+ * @returns {{
+ *   groups: import('vue').ComputedRef<Array<{ kind: string, label: string, items: Array<{ code: string, title: string, type?: string, column?: string }> }>>,
+ *   unlink: (e: globalThis.MouseEvent, kind: string, target: string) => Promise<void>,
+ * }} The groups that have a link, each with its kind, its label and its tickets, and the function that removes the link
+ *   to target from its remove button's click. The button goes with its row, so the focus moves to the next row's remove
+ *   button, or to Add link when no row follows.
+ */
 export const useTicketLinks = (links, code, writes) => {
   const { tickets } = useBoard();
 

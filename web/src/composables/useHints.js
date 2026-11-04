@@ -55,6 +55,23 @@ const markedHints = [
   },
 ];
 
+/**
+ * Provides the guidance a template writes into a ticket's Markdown: comments such as <!-- what should happen --> and
+ * placeholders such as <specific role>. The drawer and the editor show each as a greyed hint, and the editor saves it
+ * back exactly as written.
+ *
+ * @returns {{
+ *   HINT: RegExp,
+ *   LINE: RegExp,
+ *   hintStart: (src: string) => number,
+ *   lineStart: (src: string) => number,
+ *   hintText: (raw: string) => string,
+ *   markedHints: import('marked').TokenizerAndRendererExtension[],
+ * }} The pattern of a hint at the start of the text, the pattern of a comment alone on its line, the function that
+ *   returns where the next hint may start in a text (-1 when none), the function that returns where the next comment
+ *   alone on its line starts (-1 when none), the function that returns the words of a hint without its markers, and the
+ *   marked extensions that render each hint as a dk-hint span.
+ */
 export const useHints = () => {
   return { HINT, LINE, hintStart, lineStart, hintText, markedHints };
 };

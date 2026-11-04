@@ -106,11 +106,19 @@ const dark = () => {
   return set ? set === 'dark' : window.matchMedia('(prefers-color-scheme: dark)').matches;
 };
 
-// Renders the Markdown of a ticket file into host. The text can hold raw HTML, so the output is sanitized
-// before it is inserted. Links and images are then resolved against the file the text came from:
-// a link to a ticket or one of its documents navigates inside the app, a link to a project file
-// opens that file, and only http, https and mailto links leave the app. Any other scheme becomes
-// plain text. props holds source, path and root.
+/**
+ * Renders the Markdown of a ticket file into host. The text can hold raw HTML, so the output is sanitized before it is
+ * inserted. Links and images are then resolved against the file the text came from: a link to a ticket or one of its
+ * documents navigates inside the app, a link to a project file opens that file, and only http, https and mailto links
+ * leave the app. Any other scheme becomes plain text.
+ *
+ * @param {{ source: string, path: string, root: string }} props - The Markdown text, the path of the file it came from,
+ *   and the tickets root.
+ * @param {import('vue').Ref<globalThis.HTMLElement | null>} host - The element the Markdown is rendered into.
+ * @returns {{
+ *   onClick: (e: globalThis.MouseEvent) => void,
+ * }} The click handler for host, which follows a link to a board route or an anchor inside the app.
+ */
 export const useMarkdown = (props, host) => {
   const router = useRouter();
   let turn = 0;

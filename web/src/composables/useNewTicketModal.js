@@ -30,8 +30,31 @@ watch(
   },
 );
 
-// The New ticket modal: opening it for a lane, the menus of its fields and creating the ticket, which then opens in
-// the drawer. A component calls this in its setup, where the router is available.
+/**
+ * Provides the New ticket modal: opening it for a lane, the menus of its fields and creating the ticket, which then
+ * opens in the drawer. A component calls this in its setup, where the router is available. The lane and the fields are
+ * shared by the lane's button and the modal.
+ *
+ * @returns {{
+ *   isOpen: import('vue').ComputedRef<boolean>,
+ *   title: import('vue').ComputedRef<string>,
+ *   column: import('vue').Ref<string>,
+ *   form: import('vue').Ref<{ title: string, type: string, priority: string, assignee: string, points: string, sprint: string }>,
+ *   error: import('vue').Ref<string>,
+ *   pointsError: import('vue').Ref<string>,
+ *   isBusy: import('vue').Ref<boolean>,
+ *   menus: import('vue').ComputedRef<{ type: import('@/composables/useDropMenu.js').MenuItem[], priority: import('@/composables/useDropMenu.js').MenuItem[], lane: import('@/composables/useDropMenu.js').MenuItem[], assignee: import('@/composables/useDropMenu.js').MenuItem[], sprint: import('@/composables/useDropMenu.js').MenuItem[] }>,
+ *   chosen: (field: string) => string,
+ *   pick: (field: string, key: string) => void,
+ *   open: (name: string) => void,
+ *   close: () => void,
+ *   submit: () => Promise<void>,
+ * }} Whether the modal is open, its title, the lane the ticket is created in, the form's fields, the refusal of the
+ *   title, the refusal of the points, whether a create is in flight (a second submit makes no second ticket), the items
+ *   of each field's menu, the function that returns the label of the chosen item of a menu, the function that applies a
+ *   menu choice, the function that opens the modal for a lane (the first shown lane when that lane is not shown), the
+ *   function that closes it, and the function that creates the ticket.
+ */
 export const useNewTicketModal = () => {
   const router = useRouter();
   const overlay = useOverlay();

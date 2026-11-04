@@ -8,6 +8,14 @@ const labelClass = (name) => {
   return LABEL_CLASSES[h % LABEL_CLASSES.length];
 };
 
+/**
+ * Provides the tint class of a label. Gesso has a tint for a few label names; a label outside them takes one of its own
+ * by a stable hash of the name.
+ *
+ * @returns {{
+ *   labelClass: (name: string) => string,
+ * }} The function that returns the tint class of a label name.
+ */
 export const useLabels = () => {
   return { labelClass };
 };
