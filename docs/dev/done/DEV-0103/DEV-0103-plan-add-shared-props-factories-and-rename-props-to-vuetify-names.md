@@ -1,5 +1,8 @@
 # Add shared props factories and rename props to Vuetify names
 
+*Closed 2026-11-05 after Phase 2: #28 merged with Phases 1 and 2 and the text fields' suppressions pruned. Phase 3 (the `Modal` rename) and the `Modal` half of Phase 4 moved to DEV-0119.*
+
+
 Ticket: DEV-0103. Spec: `DEV-0103-spec-add-shared-props-factories-and-rename-props-to-vuetify-names.md` beside this file. Branch: `feature/DEV-0103-vuetify-props`, cut from `main` at `6dc8247`, worked in the main checkout `/storage/development/lioneil/diskette` (no worktree).
 
 ## Code grounding
