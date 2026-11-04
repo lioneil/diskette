@@ -45,13 +45,13 @@ The material ones first. Each names my answer and the alternative.
 
 **Files:** create `web/src/props/makeLayoutProps.js`, `web/tests/makeLayoutProps.test.js`.
 
-- [ ] **Step 1:** Record the baselines in the progress note: `npx vitest run 2>&1 | grep -E 'Test Files|Tests '` (expect 70 files, 656 tests), `npm run lint:types 2>&1 | grep -c 'error TS'` (expect 0), and, with an empty `{}` file at `/tmp/empty-suppressions.json`, `npx eslint src/components/shells/Flex.vue --suppressions-location /tmp/empty-suppressions.json` (expect 2 `local/class-name-prefix` errors, `dk-flex`).
-- [ ] **Step 2:** Write `tests/makeLayoutProps.test.js` (plain vitest, no DOM) with four tests, then run it and expect the import to fail:
+- [x] **Step 1:** Record the baselines in the progress note: `npx vitest run 2>&1 | grep -E 'Test Files|Tests '` (expect 70 files, 656 tests), `npm run lint:types 2>&1 | grep -c 'error TS'` (expect 0), and, with an empty `{}` file at `/tmp/empty-suppressions.json`, `npx eslint src/components/shells/Flex.vue --suppressions-location /tmp/empty-suppressions.json` (expect 2 `local/class-name-prefix` errors, `dk-flex`).
+- [x] **Step 2:** Write `tests/makeLayoutProps.test.js` (plain vitest, no DOM) with four tests, then run it and expect the import to fail:
   - `declares tag and gap`: `makeLayoutProps()` has the keys `tag` and `gap`, with `tag.default === 'div'`, `tag.type === String`, `gap.default === 'none'` and `gap.type === String`.
   - `adds the caller's own props after the shared ones`: `Object.keys(makeLayoutProps({ columns: { type: Number, default: 1 } }))` equals `['tag', 'gap', 'columns']`.
   - `lets an own prop replace a shared one`: `makeLayoutProps({ tag: { type: String, default: 'nav' } }).tag.default` is `'nav'`.
   - `returns only the shared props without an argument`: `Object.keys(makeLayoutProps())` equals `['tag', 'gap']`.
-- [ ] **Step 3:** Create `src/props/makeLayoutProps.js` as `docs/wiki/coding/vue/structure.md:391` to `:411` writes it. The decision in it is the `@template` block, without which `vue-tsc` drops the own props from the component's type, and the cast on `gap`:
+- [x] **Step 3:** Create `src/props/makeLayoutProps.js` as `docs/wiki/coding/vue/structure.md:391` to `:411` writes it. The decision in it is the `@template` block, without which `vue-tsc` drops the own props from the component's type, and the cast on `gap`:
 
 ```js
 /**
@@ -65,8 +65,8 @@ export const makeLayoutProps = (own) => ({ ...layoutProps, .../** @type {T} */ (
 ```
 
   `layoutProps` above it is the guide's object: `tag` (`String`, default `'div'`, comment "The element to render, such as `section`, `nav` or `ul`.") and `gap` (`type: /** @type {import('vue').PropType<'none' | 'x-small' | 'small' | 'default' | 'large' | 'x-large'>} */ (String)`, default `'none'`, comment "The space between children, on the size scale."). The file imports nothing from `vue`.
-- [ ] **Step 4:** `npx vitest run tests/makeLayoutProps.test.js` passes 4 tests. `npx eslint src/props tests/makeLayoutProps.test.js` exits 0 (`local/props-shape` and `local/folder-structure` run on the new file), `npx prettier --write` the two files, and `npm run lint:types` prints 0 errors.
-- [ ] **Step 5:** Commit: `feat(web): add the shared layout props factory`.
+- [x] **Step 4:** `npx vitest run tests/makeLayoutProps.test.js` passes 4 tests. `npx eslint src/props tests/makeLayoutProps.test.js` exits 0 (`local/props-shape` and `local/folder-structure` run on the new file), `npx prettier --write` the two files, and `npm run lint:types` prints 0 errors.
+- [x] **Step 5:** Commit: `feat(web): add the shared layout props factory`.
 
 ### Task 2: Block, and Flex moved with its callers
 
