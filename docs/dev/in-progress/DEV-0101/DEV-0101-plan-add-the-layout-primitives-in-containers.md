@@ -136,7 +136,7 @@ export const makeLayoutProps = (own) => ({ ...layoutProps, .../** @type {T} */ (
 
 **Files:** create `web/src/components/containers/{PlainTable,TableHead,TableBody,TableFoot,TableRow,TableCell}.vue`, `web/tests/PlainTable.test.js`.
 
-- [ ] **Step 1:** Write `tests/PlainTable.test.js` (the family's one file) with twelve tests and expect the imports to fail:
+- [x] **Step 1:** Write `tests/PlainTable.test.js` (the family's one file) with twelve tests and expect the imports to fail:
   - `renders a table with the plain-table class and its slot`: root `TABLE`, `className` `plain-table`, with a `TableBody` in the slot.
   - `draws the caption when given`: `{ caption: 'Sprints' }` gives a first child `CAPTION.plain-table-caption` with text `Sprints`.
   - `draws no caption by default`: no `caption` element.
@@ -147,14 +147,14 @@ export const makeLayoutProps = (own) => ({ ...layoutProps, .../** @type {T} */ (
   - `puts scope on a header cell`: `{ header: true, scope: 'col' }` gives `getAttribute('scope') === 'col'`.
   - `leaves scope off a data cell`: `{ scope: 'col' }` on a `TableCell` without `header` has no `scope` attribute.
   - `nests head, body and foot in a table`: a `PlainTable` holding `TableHead > TableRow > TableCell(header)`, `TableBody > TableRow > TableCell` and `TableFoot > TableRow > TableCell` renders `table > thead > tr > th`, `table > tbody > tr > td` and `table > tfoot > tr > td`.
-- [ ] **Step 2:** Create the six files as `components.md:1477` to `:1553` writes them. `PlainTable.vue`: prop `caption` (`String`, default `''`, comment "The caption of the table."), template `<table class="plain-table">` with `<caption v-if="props.caption" class="plain-table-caption">` holding the caption text, then `<slot />`. `TableHead.vue`, `TableBody.vue` and `TableFoot.vue`: no script, a template of `<thead class="table-head">`, `<tbody class="table-body">` and `<tfoot class="table-foot">` each holding `<slot />`. `TableRow.vue`: no script, `<tr class="table-row"><slot /></tr>`. `TableCell.vue`: props `header` (`Boolean`, default `false`, comment "Whether the cell is a header, drawn as a `th`.") and `scope` (`type: /** @type {import('vue').PropType<'col' | 'row' | ''>} */ (String)`, default `''`, comment "What a header cell names, for assistive technology."), and the root `<component :is="props.header ? 'th' : 'td'" class="table-cell" :scope="props.header && props.scope ? props.scope : undefined"><slot /></component>`. None has a style block. `DataTable` is not created (open point 3).
-- [ ] **Step 3:** `npx vitest run tests/PlainTable.test.js` passes 12 tests. `npx eslint src/components/containers` exits 0 (`plain-table-caption` belongs to `PlainTable`, and `table-head`, `table-body`, `table-foot`, `table-row` and `table-cell` each match one file), `npx prettier --check` exits 0, and `npm run lint:types` prints 0 errors. `npm run lint:spelling` exits 0, or the cspell exception of Global Constraints applies.
-- [ ] **Step 4:** Commit: `feat(web): add the plain table containers`.
+- [x] **Step 2:** Create the six files as `components.md:1477` to `:1553` writes them. `PlainTable.vue`: prop `caption` (`String`, default `''`, comment "The caption of the table."), template `<table class="plain-table">` with `<caption v-if="props.caption" class="plain-table-caption">` holding the caption text, then `<slot />`. `TableHead.vue`, `TableBody.vue` and `TableFoot.vue`: no script, a template of `<thead class="table-head">`, `<tbody class="table-body">` and `<tfoot class="table-foot">` each holding `<slot />`. `TableRow.vue`: no script, `<tr class="table-row"><slot /></tr>`. `TableCell.vue`: props `header` (`Boolean`, default `false`, comment "Whether the cell is a header, drawn as a `th`.") and `scope` (`type: /** @type {import('vue').PropType<'col' | 'row' | ''>} */ (String)`, default `''`, comment "What a header cell names, for assistive technology."), and the root `<component :is="props.header ? 'th' : 'td'" class="table-cell" :scope="props.header && props.scope ? props.scope : undefined"><slot /></component>`. None has a style block. `DataTable` is not created (open point 3).
+- [x] **Step 3:** `npx vitest run tests/PlainTable.test.js` passes 12 tests. `npx eslint src/components/containers` exits 0 (`plain-table-caption` belongs to `PlainTable`, and `table-head`, `table-body`, `table-foot`, `table-row` and `table-cell` each match one file), `npx prettier --check` exits 0, and `npm run lint:types` prints 0 errors. `npm run lint:spelling` exits 0, or the cspell exception of Global Constraints applies.
+- [x] **Step 4:** Commit: `feat(web): add the plain table containers`.
 
 ### Testing
 
-- [ ] **Unit** · `npx vitest run` in `web/`: 76 files and 690 tests pass (70 files and 656 tests, plus 6 files and 34 tests: 4, 3, 6, 4, 5 and 12).
-- [ ] **Feature** · `npm run lint:js`, `npm run lint:css`, `npm run lint:spelling` and `npm run lint:types` exit 0, and `ls src/components/containers | wc -l` prints 11.
+- [x] **Unit** · `npx vitest run` in `web/`: 76 files and 690 tests pass (70 files and 656 tests, plus 6 files and 34 tests: 4, 3, 6, 4, 5 and 12).
+- [x] **Feature** · `npm run lint:js`, `npm run lint:css`, `npm run lint:spelling` and `npm run lint:types` exit 0, and `ls src/components/containers | wc -l` prints 11.
 - [ ] **Verification** · Spec VP-2.
 
 ##### Manual *(covers VP-2)*
