@@ -45,13 +45,13 @@ Ticket: DEV-0099. Spec: `DEV-0099-spec-add-the-type-check-and-clear-its-errors.m
 
 **Files:** `web/src/components/controls/{Banner,DropMenu,RadioGroup,SkeletonLines}.vue`, `web/src/components/settings/SettingsModal.vue`.
 
-- [ ] **Step 1:** `RadioGroup.vue:22`: `options` becomes `type: /** @type {import('vue').PropType<Option[]>} */ (Array)`, using the `Option` typedef already in the file. This clears `:33`, `:36`, `:37` and `:39`.
-- [ ] **Step 2:** `DropMenu.vue:25`: `items` becomes `type: /** @type {import('vue').PropType<import('@/composables/useDropMenu.js').MenuItem[]>} */ (Array)`. This clears `:124`, `:128` and `:134`. DropMenu's consumers now check their `:items` against `MenuItem[]`: a new template error in a consumer is fixed at the item it names (usually a missing `key`), never by loosening `MenuItem`.
-- [ ] **Step 3:** `SkeletonLines.vue:4`: `widths` becomes `type: /** @type {import('vue').PropType<string[]>} */ (Array)`, keeping `default: () => ['', '92%', '70%']`. This clears `:12`.
-- [ ] **Step 4:** `Banner.vue:7`: the validator's parameter is typed, `validator: (/** @type {string} */ v) => [...].includes(v)`. This clears the `unknown` argument.
-- [ ] **Step 5:** `SettingsModal.vue:21`: `themes` gets `/** @type {{ key: 'system' | 'light' | 'dark', label: string, icon: import('vue').Component }[]} */` above it, the type of `setTheme` in `useTheme.js:52`. This clears `:54`.
-- [ ] **Step 6:** `npx prettier --write` the five files. `npm run lint:types 2>&1 | grep -c 'error TS'` prints 80 (90 less 10). `npx eslint src/components/controls src/components/settings` exits 0.
-- [ ] **Step 7:** Commit: `fix(web): type the menu, radio, skeleton and theme declarations`.
+- [x] **Step 1:** `RadioGroup.vue:22`: `options` becomes `type: /** @type {import('vue').PropType<Option[]>} */ (Array)`, using the `Option` typedef already in the file. This clears `:33`, `:36`, `:37` and `:39`.
+- [x] **Step 2:** `DropMenu.vue:25`: `items` becomes `type: /** @type {import('vue').PropType<import('@/composables/useDropMenu.js').MenuItem[]>} */ (Array)`. This clears `:124`, `:128` and `:134`. DropMenu's consumers now check their `:items` against `MenuItem[]`: a new template error in a consumer is fixed at the item it names (usually a missing `key`), never by loosening `MenuItem`.
+- [x] **Step 3:** `SkeletonLines.vue:4`: `widths` becomes `type: /** @type {import('vue').PropType<string[]>} */ (Array)`, keeping `default: () => ['', '92%', '70%']`. This clears `:12`.
+- [x] **Step 4:** `Banner.vue:7`: the validator's parameter is typed, `validator: (/** @type {string} */ v) => [...].includes(v)`. This clears the `unknown` argument.
+- [x] **Step 5:** `SettingsModal.vue:21`: `themes` gets `/** @type {{ key: 'system' | 'light' | 'dark', label: string, icon: import('vue').Component }[]} */` above it, the type of `setTheme` in `useTheme.js:52`. This clears `:54`.
+- [x] **Step 6:** `npx prettier --write` the five files. `npm run lint:types 2>&1 | grep -c 'error TS'` prints 80 (90 less 10). `npx eslint src/components/controls src/components/settings` exits 0.
+- [x] **Step 7:** Commit: `fix(web): type the menu, radio, skeleton and theme declarations`.
 
 ### Task 3: Document, planning and shell props
 

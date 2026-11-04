@@ -1,7 +1,7 @@
 <script setup>
 // Loading lines, one per entry of widths. An empty width is the full width. title adds a taller line first.
 defineProps({
-  widths: { type: Array, default: () => ['', '92%', '70%'] },
+  widths: { type: /** @type {import('vue').PropType<string[]>} */ (Array), default: () => ['', '92%', '70%'] },
   title: { type: Boolean, default: false },
 });
 </script>

@@ -19,7 +19,7 @@ defineProps({
   /** The group's legend. */
   label: { type: String, required: true },
   /** The options, in order. */
-  options: { type: Array, required: true },
+  options: { type: /** @type {import('vue').PropType<Option[]>} */ (Array), required: true },
 });
 const model = defineModel({ type: String, default: '' });
 const name = useId();
