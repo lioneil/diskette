@@ -83,16 +83,16 @@ Ticket: DEV-0100. Spec: `DEV-0100-spec-clean-up-composables-with-onscopedispose-
 
 **Files:** modify `web/src/composables/useBoardScroll.js`, `useOutline.js`, `useCaretTo.js`, `useMarkdown.js`, `useBodyEditor.js`, `useLaneSortable.js`, `usePlanningSortable.js`; create `web/tests/useDomCleanup.test.js`; extend `web/tests/useOutline.test.js`, `web/tests/usePlanningSortable.test.js`.
 
-- [ ] **Step 1:** Write `tests/useDomCleanup.test.js` (mounted apps, failing first):
+- [x] **Step 1:** Write `tests/useDomCleanup.test.js` (mounted apps, failing first):
   - `useBoardScroll stops gliding on the wheel after the component unmounts`: mount a component that renders a `div` bound to a `ref` and calls `useBoardScroll(board)`, dispatch a `WheelEvent` on it, `app.unmount()`, spy `board.removeEventListener` called with `'wheel'` and the function added (`{ passive: false }` is on the add only).
   - `useBoardScroll cancels a pending frame on unmount`: stub `requestAnimationFrame` to hold the callback and spy `cancelAnimationFrame`, wheel once, unmount, spy called with the frame id.
   - `useCaretTo disconnects its ResizeObserver on unmount`: stub `globalThis.ResizeObserver` with a class recording `observe` and `disconnect`, mount with a `targetId`, unmount, `disconnect` called once.
   - `useCaretTo observes nothing without a target id`: unmount with no `targetId`, `disconnect` never called.
-- [ ] **Step 2:** In `useOutline.test.js` add `disconnects the observer and removes the scroll listener when the scope stops`: with its `effectScope` harness, stub `MutationObserver` to record `disconnect`, spy on the scroller's `removeEventListener('scroll', …)`, `scope.stop()`, both called once and a later `scroll` event changes `outline.active` no further.
-- [ ] **Step 3:** In `usePlanningSortable.test.js` add `destroys its Sortable when the component unmounts` (the file's mocked `Sortable.create` returns an object with a `destroy` spy; skip the test if the file already asserts exactly this and say so in the progress note).
-- [ ] **Step 4:** Swap the hook: `useBoardScroll.js:92`, `useOutline.js:93`, `useCaretTo.js:28`, `useMarkdown.js:242` (`turn++` stays), `useBodyEditor.js:398` (`destroy`), `useLaneSortable.js:72`, `usePlanningSortable.js:134` (`destroy`), with their import lines. The cleanup bodies are unchanged: they read template refs and the editor host, which the unmount order keeps in place until after the scope stops.
-- [ ] **Step 5:** `npx vitest run tests/useDomCleanup.test.js tests/useOutline.test.js tests/usePlanningSortable.test.js tests/KanbanColumn.test.js` passes (`KanbanColumn.test.js` mounts `useLaneSortable`). `useMarkdown` and `useBodyEditor` get no new test (open point 5).
-- [ ] **Step 6:** Commit: `refactor(web): release observers and library instances with onScopeDispose`.
+- [x] **Step 2:** In `useOutline.test.js` add `disconnects the observer and removes the scroll listener when the scope stops`: with its `effectScope` harness, stub `MutationObserver` to record `disconnect`, spy on the scroller's `removeEventListener('scroll', …)`, `scope.stop()`, both called once and a later `scroll` event changes `outline.active` no further.
+- [x] **Step 3:** In `usePlanningSortable.test.js` add `destroys its Sortable when the component unmounts` (the file's mocked `Sortable.create` returns an object with a `destroy` spy; skip the test if the file already asserts exactly this and say so in the progress note).
+- [x] **Step 4:** Swap the hook: `useBoardScroll.js:92`, `useOutline.js:93`, `useCaretTo.js:28`, `useMarkdown.js:242` (`turn++` stays), `useBodyEditor.js:398` (`destroy`), `useLaneSortable.js:72`, `usePlanningSortable.js:134` (`destroy`), with their import lines. The cleanup bodies are unchanged: they read template refs and the editor host, which the unmount order keeps in place until after the scope stops.
+- [x] **Step 5:** `npx vitest run tests/useDomCleanup.test.js tests/useOutline.test.js tests/usePlanningSortable.test.js tests/KanbanColumn.test.js` passes (`KanbanColumn.test.js` mounts `useLaneSortable`). `useMarkdown` and `useBodyEditor` get no new test (open point 5).
+- [x] **Step 6:** Commit: `refactor(web): release observers and library instances with onScopeDispose`.
 
 ### Task 4: Timers
 

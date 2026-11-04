@@ -124,6 +124,14 @@ describe('the Sortable options of a group list', () => {
   });
 });
 
+describe('unmounting', () => {
+  it('destroys its Sortable when the component unmounts', () => {
+    const sortable = mount(listOf('backlog', ['DEV-0007']));
+    app.unmount();
+    expect(sortable.destroy).toHaveBeenCalledTimes(1);
+  });
+});
+
 describe('where the drop line may go', () => {
   const target = () => listOf('SPRINT-0003', ['DEV-0005', 'DEV-0006']);
   const over = (options, to, dragged, related, willInsertAfter = false) =>

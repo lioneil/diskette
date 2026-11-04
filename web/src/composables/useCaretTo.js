@@ -1,4 +1,4 @@
-import { onBeforeUnmount, onMounted, ref } from 'vue';
+import { onMounted, onScopeDispose, ref } from 'vue';
 
 /**
  * Provides the style that points an element's caret at the element with the given id. `--caret-x` is the target's
@@ -25,7 +25,7 @@ export const useCaretTo = (elRef, targetId) => {
     observer = new ResizeObserver(place);
     observer.observe(elRef.value);
   });
-  onBeforeUnmount(() => observer?.disconnect());
+  onScopeDispose(() => observer?.disconnect());
 
   return style;
 };

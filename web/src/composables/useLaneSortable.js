@@ -1,4 +1,4 @@
-import { onBeforeUnmount, onMounted, toValue, watch } from 'vue';
+import { onMounted, onScopeDispose, toValue, watch } from 'vue';
 import Sortable from 'sortablejs';
 import { useBoard } from '@/composables/useBoard.js';
 import { useBoardView } from '@/composables/useBoardView.js';
@@ -69,5 +69,5 @@ export const useLaneSortable = (list) => {
     });
   });
   watch(canWrite, (can) => sortable?.option('disabled', !can));
-  onBeforeUnmount(() => sortable?.destroy());
+  onScopeDispose(() => sortable?.destroy());
 };

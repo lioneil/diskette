@@ -1,4 +1,4 @@
-import { onBeforeUnmount, ref, watch } from 'vue';
+import { onScopeDispose, ref, watch } from 'vue';
 
 const LEAST = 3;
 
@@ -90,7 +90,7 @@ export const useOutline = (scroller) => {
     { immediate: true },
   );
 
-  onBeforeUnmount(() => {
+  onScopeDispose(() => {
     observer?.disconnect();
     scroller()?.removeEventListener('scroll', track);
     cancelAnimationFrame(frame);
