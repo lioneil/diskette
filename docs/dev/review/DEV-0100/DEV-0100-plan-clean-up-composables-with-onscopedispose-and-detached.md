@@ -217,7 +217,11 @@ if (!scope) {
 
 ## User Testing Guide
 
-Rehearsal is a required step before `review` and is not done by this document's author. Setup: from `/storage/development/lioneil/diskette`, `(cd web && npm run build)`, `go build -o /tmp/diskette ./cmd/diskette`, then `/tmp/diskette serve` in the foreground and open `http://127.0.0.1:7700`. For the development server, run `go run ./cmd/diskette serve` in one terminal and `cd web && npm run dev` in another, then open `http://localhost:5173` (it proxies `/api` and `/files` to port 7700).
+*Rehearsed 2026-11-04: driven end to end in a headless browser at 1440 px and 390 px, 1 step corrected (the New ticket key is `C`).*
+
+*Needs you: nothing.*
+
+Setup: from `/storage/development/lioneil/diskette`, `(cd web && npm run build)`, `go build -o /tmp/diskette ./cmd/diskette`, then `/tmp/diskette serve` in the foreground and open `http://127.0.0.1:7700`. For the development server, run `go run ./cmd/diskette serve` in one terminal and `cd web && npm run dev` in another, then open `http://localhost:5173` (it proxies `/api` and `/files` to port 7700).
 
 1. Open a ticket from the board. Press Escape. Expect the drawer to close.
 2. Open a ticket, open a document inside it, press Escape twice. Expect the document to close, then the ticket.
