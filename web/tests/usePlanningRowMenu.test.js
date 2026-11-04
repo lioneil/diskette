@@ -1,5 +1,5 @@
 // @vitest-environment happy-dom
-import { nextTick, ref } from 'vue';
+import { effectScope, nextTick, ref } from 'vue';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 const route = await vi.hoisted(async () => {
@@ -218,6 +218,24 @@ describe('showing the menu for a row', () => {
     register(ref({ show: vi.fn(), open: true }));
     showFor('DEV-0005', document.body);
     expect(isOpenFor('DEV-0005')).toBe(true);
+    expect(isOpenFor('DEV-0001')).toBe(false);
+  });
+});
+
+describe('the registered menu', () => {
+  it('clears the registered menu when the scope stops', async () => {
+    await load();
+    const { usePlanningRowMenu } = await import('@/composables/usePlanningRowMenu.js');
+    const menu = { show: vi.fn(), hide: vi.fn(), open: true };
+    const scope = effectScope();
+    const { showFor, isOpenFor } = scope.run(() => usePlanningRowMenu(ref(menu)));
+    const row = document.createElement('li');
+    showFor('DEV-0001', row);
+    expect(menu.show).toHaveBeenCalledTimes(1);
+    expect(isOpenFor('DEV-0001')).toBe(true);
+    scope.stop();
+    showFor('DEV-0001', row);
+    expect(menu.show).toHaveBeenCalledTimes(1);
     expect(isOpenFor('DEV-0001')).toBe(false);
   });
 });

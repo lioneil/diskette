@@ -130,10 +130,10 @@ export const useDebounce = (fn, ms) => {
 
 **Files:** modify `web/src/composables/usePlanningRowMenu.js`; extend `web/tests/usePlanningRowMenu.test.js`.
 
-- [ ] **Step 1:** Add `clears the registered menu when the scope stops`: in `effectScope().run`, call `usePlanningRowMenu(menuRef)` with a menu ref, confirm `showFor` reaches the menu's `show`, `scope.stop()`, and `isOpenFor` and `showFor` no longer reach it (the registration is null). Expect it to fail on the old code because `onBeforeUnmount` has no instance there.
-- [ ] **Step 2:** `usePlanningRowMenu.js:125`: `onBeforeUnmount` becomes `onScopeDispose` (body unchanged). `register` is only called from line 142 during setup, so no guard.
-- [ ] **Step 3:** `npx vitest run tests/usePlanningRowMenu.test.js tests/usePlanningRowMoves.test.js` passes. If the file's existing cases call the composable with a menu outside any scope, wrap those calls in `effectScope().run` so Vue does not warn.
-- [ ] **Step 4:** Commit: `refactor(web): clear the planning row menu registration with onScopeDispose`.
+- [x] **Step 1:** Add `clears the registered menu when the scope stops`: in `effectScope().run`, call `usePlanningRowMenu(menuRef)` with a menu ref, confirm `showFor` reaches the menu's `show`, `scope.stop()`, and `isOpenFor` and `showFor` no longer reach it (the registration is null). Expect it to fail on the old code because `onBeforeUnmount` has no instance there.
+- [x] **Step 2:** `usePlanningRowMenu.js:125`: `onBeforeUnmount` becomes `onScopeDispose` (body unchanged). `register` is only called from line 142 during setup, so no guard.
+- [x] **Step 3:** `npx vitest run tests/usePlanningRowMenu.test.js tests/usePlanningRowMoves.test.js` passes. If the file's existing cases call the composable with a menu outside any scope, wrap those calls in `effectScope().run` so Vue does not warn.
+- [x] **Step 4:** Commit: `refactor(web): clear the planning row menu registration with onScopeDispose`.
 
 ### Testing
 

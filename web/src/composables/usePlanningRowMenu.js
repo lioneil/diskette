@@ -1,4 +1,4 @@
-import { nextTick, onBeforeUnmount, ref, shallowRef } from 'vue';
+import { nextTick, onScopeDispose, ref, shallowRef } from 'vue';
 import IconArchive from '@/components/icons/IconArchive.vue';
 import IconArrowUpDown from '@/components/icons/IconArrowUpDown.vue';
 import IconExternalLink from '@/components/icons/IconExternalLink.vue';
@@ -122,7 +122,7 @@ export const usePlanningRowMenu = (menu = null) => {
 
   const register = (menu) => {
     registered.value = menu;
-    onBeforeUnmount(() => {
+    onScopeDispose(() => {
       if (registered.value === menu) registered.value = null;
     });
   };
