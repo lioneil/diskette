@@ -22,8 +22,8 @@ const emit = defineEmits(['close']);
   background: var(--scrim);
   animation: fade var(--dur) var(--ease);
 }
-/* FadeTransition adds dk-leaving while the scrim leaves. The attribute form names that state class, which the scrim does not write. */
-:where(.scrim)[class~='dk-leaving'] {
+/* FadeTransition adds dk-leaving while the scrim leaves. */
+:where(.scrim).dk-leaving {
   animation: dk-fade-out var(--dur-fast) var(--ease) forwards;
 }
 </style>

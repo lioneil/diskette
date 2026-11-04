@@ -1,8 +1,14 @@
 // @vitest-environment happy-dom
 import { createApp, h, nextTick, ref } from 'vue';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import AppBar from '@/components/shells/AppBar.vue';
 
-const stub = (name, tag = 'i') => ({ default: { render: () => h(tag, { class: name }) } });
+const { stub } = vi.hoisted(() => ({
+  stub: async (name) => {
+    const { h } = await import('vue');
+    return { default: { render: () => h('i', { class: name }) } };
+  },
+}));
 vi.mock('@/components/shells/ReadOnlyBadge.vue', () => stub('stub-read-only'));
 vi.mock('@/components/shells/SprintChip.vue', () => stub('stub-sprint'));
 vi.mock('@/components/shells/LiveStatus.vue', () => stub('stub-live'));
@@ -14,9 +20,6 @@ let root;
 
 // Mounts a fresh bar with the slots and returns its header element.
 async function mount(slots) {
-  vi.resetModules();
-  window.matchMedia = () => ({ matches: false, addEventListener() {}, removeEventListener() {} });
-  const AppBar = (await import('@/components/shells/AppBar.vue')).default;
   root = document.createElement('div');
   document.body.append(root);
   app = createApp({ render: () => h(AppBar, null, slots) });
@@ -27,7 +30,6 @@ async function mount(slots) {
 
 const index = (header, selector) => [...header.children].indexOf(header.querySelector(selector));
 
-beforeEach(() => localStorage.clear());
 afterEach(() => {
   app?.unmount();
   root?.remove();
@@ -46,7 +48,6 @@ describe('AppBar', () => {
     const header = await mount({ actions: () => h('i', { class: 'probe-actions' }) });
     const end = header.querySelector('.dk-bar-end');
     expect(end.lastElementChild.classList.contains('probe-actions')).toBe(true);
-    expect(end.children.length).toBeGreaterThan(1);
     expect(end.lastElementChild.previousElementSibling.classList.contains('stub-live')).toBe(true);
   });
 

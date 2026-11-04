@@ -8,7 +8,7 @@ import { useMeta } from '@/composables/useMeta.js';
 import { useSidebar } from '@/composables/useSidebar.js';
 
 /**
- * The top bar: the sidebar toggle and brand at the start, the sprint chip and live status at the end. The search
+ * The top bar: the sidebar toggle and brand at the start, the read-only badge, the sprint chip and the live status at the end. The search
  * slot fills the middle column and the actions slot ends the end cluster, so the layout chooses what they hold.
  */
 
@@ -66,6 +66,7 @@ const { shown, toggle } = useSidebar();
   min-width: 0;
 }
 .dk-bar-end {
+  grid-column: 3;
   justify-content: flex-end;
 }
 .dk-brand {
