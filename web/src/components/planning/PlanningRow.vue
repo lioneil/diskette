@@ -22,7 +22,7 @@ const props = defineProps({
   ticket: { type: Object, required: true },
   /** Whether the drag handle shows, on hover and focus. */
   handle: { type: Boolean, default: false },
-  /** The row list the row belongs to, one Tab stop each. */
+  /** The row list the row belongs to, `main` or `closed`, one Tab stop each. */
   list: { type: String, default: 'main' },
   /** Whether this is the one row of its list that Tab reaches. */
   tabbable: { type: Boolean, default: false },

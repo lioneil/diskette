@@ -5,8 +5,7 @@ import { nextTick, toValue, watch } from 'vue';
  * inert then, and if focus was inside it the browser drops focus to the page body.
  *
  * @param {import('vue').MaybeRefOrGetter<boolean>} covering - Whether a document covers the ticket.
- * @param {import('vue').MaybeRefOrGetter} root - The element around the ticket
- *   and the document.
+ * @param {import('vue').MaybeRefOrGetter} root - The element around the ticket and the document.
  */
 export const useCoverFocus = (covering, root) => {
   watch(

@@ -49,8 +49,7 @@ const CLOSE_DELAY = 200;
  * @param {(key: string) => void} onPick - Called with the key of the item chosen.
  * @param {import('vue').Ref} panel - The menu's element once it is open.
  * @param {(key: string) => void} [onStep] - Called with the new key when the arrows step a closed radio menu.
- * @param {import('vue').Ref} [subPanel] - The second panel's element; a new ref when
- *   omitted.
+ * @param {import('vue').Ref} [subPanel] - The second panel's element; a new ref when omitted.
  * @returns {{
  *   isOpen: import('vue').Ref<boolean>,
  *   pos: import('vue').Ref<{ top: number, left: number, maxHeight: number }>,

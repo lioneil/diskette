@@ -24,13 +24,13 @@ const current = ref('');
  * link, and Archive and Delete permanently, which ask first. A reader, and any row of a closed sprint, gets Open and
  * Copy link.
  *
- * @param {import('vue').Ref<{ show: (el: HTMLElement, opener?: HTMLElement, at?: { x: number, y: number } | null) => void, open: boolean } | null> | null} [menu] - The ref of the `DropMenu`, given by
+ * @param {import('vue').Ref<{ show: (el: globalThis.HTMLElement, from?: globalThis.HTMLElement, at?: { x: number, y: number } | null) => Promise<void>, open: boolean } | null> | null} [menu] - The ref of the `DropMenu`, given by
  *   the component that holds the menu so rows can open it.
  * @returns {{
  *   items: (code: string) => object[],
  *   pick: (key: string) => void,
  *   current: import('vue').Ref<string>,
- *   register: (menu: import('vue').Ref<{ show: (el: HTMLElement, opener?: HTMLElement, at?: { x: number, y: number } | null) => void, open: boolean } | null>) => void,
+ *   register: (menu: import('vue').Ref<{ show: (el: globalThis.HTMLElement, from?: globalThis.HTMLElement, at?: { x: number, y: number } | null) => Promise<void>, open: boolean } | null>) => void,
  *   showFor: (code: string, el: HTMLElement, opener?: HTMLElement, at?: { x: number, y: number } | null) => void,
  *   toggleFor: (code: string, el: HTMLElement) => void,
  *   menuFor: (code: string) => { show: (el: HTMLElement, opener?: HTMLElement, at?: { x: number, y: number } | null) => void },

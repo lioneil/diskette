@@ -4,8 +4,7 @@ import { onScopeDispose, toValue } from 'vue';
  * Keeps Tab inside a container while it is active, for panels that are not native dialogs. Tab and Shift+Tab wrap at
  * the ends and pull stray focus back in.
  *
- * @param {import('vue').MaybeRefOrGetter} container - The root element, null
- *   when closed.
+ * @param {import('vue').MaybeRefOrGetter} container - The root element, null when closed.
  * @param {import('vue').MaybeRefOrGetter<boolean>} active - Whether the trap intercepts Tab, which it does only while
  *   this is truthy.
  */

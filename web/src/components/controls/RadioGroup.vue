@@ -5,6 +5,10 @@ import RadioOption from './RadioOption.vue';
 /**
  * A labelled group of radio buttons that share one choice. The label is the group's legend, and every option's input
  * takes the group's name, so the arrow keys move between them.
+ */
+
+/**
+ * One option of the group.
  *
  * @typedef {object} Option
  * @property {string} value - The value the v-model takes when the option is chosen.

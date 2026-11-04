@@ -14,7 +14,7 @@ export default {
   /**
    * Focuses the element unless the bound value is false.
    *
-   * @param {HTMLInputElement} el - The element.
+   * @param {HTMLElement} el - The element.
    * @param {{ value: boolean | string }} binding - The directive binding.
    */
   mounted(el, { value }) {
@@ -23,7 +23,7 @@ export default {
   /**
    * Focuses the element when the bound value turns true.
    *
-   * @param {HTMLInputElement} el - The element.
+   * @param {HTMLElement} el - The element.
    * @param {{ value: boolean | string, oldValue: boolean | string }} binding - The directive binding.
    */
   updated(el, { value, oldValue }) {

@@ -63,7 +63,7 @@ const offered = (t, f) => !(f === 'parent' && t.type === 'epic');
  *   the open ticket.
  * @param {object} els - The template refs.
  * @param {import('vue').Ref} els.root - The element around the chips.
- * @param {import('vue').Ref<{ show: (el: globalThis.HTMLElement, from?: globalThis.HTMLElement) => void, hide: () => void } | null>} els.late - The
+ * @param {import('vue').Ref<{ show: (el: globalThis.HTMLElement, from?: globalThis.HTMLElement, at?: { x: number, y: number } | null) => Promise<void>, hide: () => void } | null>} els.late - The
  *   menu that opens Sprint or Parent from Add before their chip exists.
  * @param {import('vue').Ref} els.pop - The popover.
  * @returns {{

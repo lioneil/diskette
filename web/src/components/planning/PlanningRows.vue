@@ -14,7 +14,7 @@ const props = defineProps({
   rows: { type: Array, required: true },
   /** What the list says when it has no rows. */
   empty: { type: String, required: true },
-  /** The row list the rows belong to, one Tab stop each. */
+  /** The row list the rows belong to, `main` or `closed`, one Tab stop each. */
   list: { type: String, default: 'main' },
   /** Whether each row shows its drag handle. */
   handle: { type: Boolean, default: false },

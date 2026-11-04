@@ -4,7 +4,7 @@
 /**
  * An Error the client throws, carrying what the API's error answer says.
  *
- * @typedef {Error & { hint: string, code: string, status?: number, hash?: string, content?: string, offline?: boolean }} ApiError
+ * @typedef {Error & { hint: string, code?: string, status?: number, hash?: string, content?: string, offline?: boolean }} ApiError
  */
 
 const fail = async (res) => {
