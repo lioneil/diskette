@@ -2,7 +2,7 @@
 import { useTemplateRef } from 'vue';
 import Button from '@/components/controls/Button.vue';
 import IconTimer from '@/components/icons/IconTimer.vue';
-import Scrim from '@/components/shells/Scrim.vue';
+import Scrim from '@/components/containers/Scrim.vue';
 import SprintDetails from '@/components/shells/SprintDetails.vue';
 import { useSprintChip } from '@/composables/useSprintChip.js';
 

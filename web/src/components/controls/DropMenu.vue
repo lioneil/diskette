@@ -6,7 +6,7 @@ import Avatar from './Avatar.vue';
 import PriorityMark from '@/components/ticket/PriorityMark.vue';
 import TypeGlyph from '@/components/ticket/TypeGlyph.vue';
 import FadeTransition from '@/components/animations/FadeTransition.vue';
-import Scrim from '@/components/shells/Scrim.vue';
+import Scrim from '@/components/containers/Scrim.vue';
 import { useDropMenu } from '@/composables/useDropMenu.js';
 
 // A menu that opens under its trigger. Items are { key, label, checked, handle?, type?, prio?, dot?, icon?, danger?,
@@ -66,7 +66,7 @@ defineExpose({ show, hide, open: isOpen });
   <slot name="trigger" :open="isOpen" :toggle="toggle" :keys="triggerKeydown" />
   <Teleport to="body">
     <FadeTransition>
-      <Scrim v-if="isOpen && isPhone" class="dk-menu-scrim" />
+      <Scrim v-if="isOpen && isPhone" class="drop-menu-scrim" />
     </FadeTransition>
     <FadeTransition>
       <div
@@ -213,7 +213,7 @@ defineExpose({ show, hide, open: isOpen });
 
 /* On a phone the menu rises from the bottom of the window over a scrim. Both stay on the popover layer, so a menu
    opened from a dialog covers the dialog. The rows grow to a finger's size. */
-.dk-scrim.dk-menu-scrim {
+.drop-menu-scrim {
   z-index: calc(var(--z-popover) - 1);
 }
 .dk-menu.bottom-sheet {

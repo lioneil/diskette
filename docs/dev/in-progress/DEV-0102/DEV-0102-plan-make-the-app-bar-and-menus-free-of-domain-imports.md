@@ -4,20 +4,20 @@ Ticket: DEV-0102. Spec: `DEV-0102-spec-make-the-app-bar-and-menus-free-of-domain
 
 ## Open points the guide leaves
 
-1. **`Scrim` moves to `containers/` and keeps its markup, classes and style.** Answer: a rename plus three import paths (spec decision 3, the user's choice). It matches the folder's conventions except for three reports that were already suppressed (spec decision 4): the suppressions follow the file through `--prune-suppressions` and `--suppress-all` on the new path, with the same counts. Alternative: clear them by renaming `dk-scrim` and wrapping its root in `Block`, which edits styles that `DropMenu.vue:216` and the leaving rules use and risks a visible change. Needs the user's word only if they want that cleanup.
+1. **`Scrim` moves to `containers/` and is brought up to the folder's conventions.** Answer: a rename plus three import paths (spec decision 3, the user's choice), and the three reports that were suppressed in `shells/` (`jsdoc/require-jsdoc`, `local/class-name-prefix` x4, `no-restricted-html-elements`) are fixed in scope instead of carried over: the `defineEmits` gets the call-signature JSDoc, the classes become `scrim` and `drop-menu-scrim`, and the root `div` stays, because `containers/` restricts only form controls (`ListItem.vue` renders a native `li`), so the third report ended with the move. No suppression follows the file.
 2. **No component test for the three consumers, the layout and the `Scrim` move.** The consumers' change is a template block each and the move is a rename, so greps, `git diff -M` and VP-5 carry them. Alternative: a mounted test per consumer, about 40 lines each.
 
 ## Code grounding
 
 - Modify: `web/src/components/shells/AppBar.vue` (imports at `:4`, `:8`, `:9`, uses at `:35`, `:40`, `:41`), `web/src/layouts/default.vue` (`<AppBar />` at `:20`, `Scrim` import at `:4`), `web/src/components/controls/DropMenu.vue` (imports at `:6`, `:7`, `:9`, template at `:108`, `:109`), `web/src/components/shells/SprintChip.vue:5` (the `Scrim` import).
-- Move: `web/src/components/shells/Scrim.vue` to `web/src/components/containers/Scrim.vue` with `git mv`, content unchanged. Nothing else in `web/src` or `web/tests` imports it.
+- Move: `web/src/components/shells/Scrim.vue` to `web/src/components/containers/Scrim.vue` with `git mv`, then edited in Task 2 Step 3. Nothing else in `web/src` or `web/tests` imports it.
 - Modify (consumers, 3): `web/src/components/ticket/FieldChip.vue:35`, `web/src/components/board/NewTicketModal.vue:60`, `web/src/components/board/FilterPopover.vue:23`. The other six components that render `DropMenu` change nothing.
 - Create (tests): `web/tests/AppBar.test.js`, `web/tests/DropMenu.test.js`.
-- Modify (generated): `web/eslint-suppressions.json`, only through `npx eslint --prune-suppressions` and `npx eslint src/components/containers/Scrim.vue --suppress-all`.
+- Modify (generated): `web/eslint-suppressions.json`, only through `npx eslint --prune-suppressions`.
 - Mirror: `web/src/components/controls/DropMenu.vue:112` and `web/src/components/ticket/TicketMenu.vue:32` (a named slot that receives `:item="it"` and a consumer that fills it with `<template #lead="{ item }">`), `docs/wiki/coding/vue/structure.md:251` to `:300` (the guide's own shell and slot examples).
 - Mirror for tests: `web/tests/KanbanColumn.test.js:1` to `:40` (`createApp` with `h`, `vi.mock` of child components, `vi.resetModules()` and a dynamic import), `web/tests/useDropMenu.test.js:6` to `:20` (mount in `createApp` and keep the result).
 - Read only: `docs/wiki/coding/vue/structure.md`, `components.md` and `jsdoc.md`; `web/eslint/rules/import-direction.js`. `docs/wiki/coding/` is never edited.
-- Facts verified while planning: `npx eslint src --suppressions-location <file holding {}>` is the flag ESLint 9 offers to ignore the suppressions (`npx eslint --help` lists `--suppressions-location`), and it reports exactly the 6 imports of the spec's Facts. `--prune-suppressions` is in the same help block. `window.matchMedia` is read by `useMediaQuery` at setup, so the `DropMenu` test defines it before mounting. The `containers/` files (`Block.vue`, `Flex.vue`, `ListItem.vue`) comment each `defineProps` key and prefix classes with the file's name; `Scrim.vue` has no props, so it needs no prop comment, and its other differences are the three suppressed reports.
+- Facts verified while planning: `npx eslint src --suppressions-location <file holding {}>` is the flag ESLint 9 offers to ignore the suppressions (`npx eslint --help` lists `--suppressions-location`), and it reports exactly the 6 imports of the spec's Facts. `--prune-suppressions` is in the same help block. `window.matchMedia` is read by `useMediaQuery` at setup, so the `DropMenu` test defines it before mounting. The `containers/` files (`Block.vue`, `Flex.vue`, `ListItem.vue`) comment each `defineProps` key and prefix classes with the file's name; `Scrim.vue` has no props, so it needs no prop comment, and its emit needs the call-signature comment.
 - Baselines (recorded in Task 1 Step 1): `npx vitest run` file and test counts, `npm run lint` exit code, and the 6 reports.
 
 ## Global Constraints
@@ -26,7 +26,7 @@ Ticket: DEV-0102. Spec: `DEV-0102-spec-make-the-app-bar-and-menus-free-of-domain
 - Test first: write the test, run it and watch it fail for the stated reason, then change the component and watch it pass.
 - Tests mount with `createApp` and `h` under `// @vitest-environment happy-dom`, unmount in `afterEach` and remove their root element. `@vue/test-utils` is not installed and is not added. Test names read as behavior.
 - Change a component only as its task says. `defineEmits` keeps its call-signature `@type`, and a slot is documented in the component's leading comment with the props it passes, as `DropMenu.vue:11` does for `lead`.
-- Slot templates add components only: no native element, no class and no style. Do not edit `Scrim.vue` beyond its path. Do not make a molecule's native element count or class list worse, and do not migrate any.
+- Slot templates add components only: no native element, no class and no style. Do not make a molecule's native element count or class list worse, and do not migrate any.
 - Source comments, test names and commit messages describe the code and never name a ticket code, a phase, a task, a plan or a spec. No `@ts-ignore`, `@ts-expect-error`, `@ts-nocheck` or `any`. No em or en dash anywhere.
 - After each task: `npx eslint --pass-on-unpruned-suppressions <the task's files>` exits 0 (a suppression that a change brings below its count is pruned in Task 4), `npx prettier --check <the task's files>` exits 0, `npm run lint:css` and `npm run lint:types` still report 0 errors. Never run `npm run format` or `eslint --fix` on the tree: format touched files with `npx prettier --write <files>`.
 - `web/eslint.config.js`, `web/cspell.json` and `web/eslint-suppressions.json` are not edited by hand.
@@ -64,13 +64,13 @@ Ticket: DEV-0102. Spec: `DEV-0102-spec-make-the-app-bar-and-menus-free-of-domain
 
 ### Task 2: Move the scrim to containers
 
-**Files:** move `web/src/components/shells/Scrim.vue` to `web/src/components/containers/Scrim.vue`; modify `web/src/components/shells/SprintChip.vue`, `web/src/components/controls/DropMenu.vue`, `web/src/layouts/default.vue`; modify `web/eslint-suppressions.json` through the CLI.
+**Files:** move `web/src/components/shells/Scrim.vue` to `web/src/components/containers/Scrim.vue`; modify `web/src/components/shells/SprintChip.vue`, `web/src/components/controls/DropMenu.vue`, `web/src/layouts/default.vue`; modify `web/src/styles/app.css` and `web/eslint-suppressions.json` (through the CLI); create `web/tests/Scrim.test.js`.
 
-- [ ] **Step 1:** Confirm the starting state: `grep -rn "shells/Scrim" src tests` prints the three importers and nothing in `tests`.
-- [ ] **Step 2:** `git mv src/components/shells/Scrim.vue src/components/containers/Scrim.vue`. Change the import in `SprintChip.vue:5`, `DropMenu.vue:9` and `layouts/default.vue:4` to `@/components/containers/Scrim.vue`. No other line of any of the four files changes.
-- [ ] **Step 3:** `npx eslint --prune-suppressions` (drops the orphaned `shells/Scrim.vue` entry), then `npx eslint src/components/containers/Scrim.vue --suppress-all` (records the same three reports under the new path). Read `git diff -- eslint-suppressions.json`: the `shells/Scrim.vue` block is replaced by a `containers/Scrim.vue` block with `jsdoc/require-jsdoc` 1, `local/class-name-prefix` 4 and `vue/no-restricted-html-elements` 1, and the `DropMenu.vue` import-direction count drops from 3 to 2.
-- [ ] **Step 4:** `npx vitest run` passes, `npx eslint --pass-on-unpruned-suppressions src/components/containers/Scrim.vue src/components/shells/SprintChip.vue src/components/controls/DropMenu.vue src/layouts/default.vue` exits 0, and `git diff -M --stat -- src/components` shows `Scrim.vue` as a rename with 0 changed lines.
-- [ ] **Step 5:** Commit: `refactor(web): move the scrim to containers`.
+- [x] **Step 1:** Confirm the starting state: `grep -rn "shells/Scrim" src tests` prints the three importers and nothing in `tests`.
+- [x] **Step 2:** `git mv src/components/shells/Scrim.vue src/components/containers/Scrim.vue`. Change the import in `SprintChip.vue:5`, `DropMenu.vue:9` and `layouts/default.vue:4` to `@/components/containers/Scrim.vue`. This step changes no other line.
+- [x] **Step 3:** Bring `Scrim.vue` up to the folder's conventions, so it needs no suppression: a call-signature JSDoc on `defineEmits`, the root class `dk-scrim` renamed to `scrim` and `DropMenu`'s `dk-menu-scrim` renamed to `drop-menu-scrim`. The style rules follow: `:where(.scrim)` as `Flex.vue` writes its rules, so the parent's `.drop-menu-scrim` layer rule outranks it (`DropMenu.vue` names only `.drop-menu-scrim`, because `local/no-shared-class` reports a selector that names `scrim`), and `.scrim` in the reduced-motion list of `styles/app.css`. The leaving state that `FadeTransition` adds is styled as `:where(.scrim)[class~='dk-leaving']`, because it is a transition class the scrim does not write. The root stays a native `div`: the `containers/` override restricts only form controls, as `ListItem.vue`'s `li` shows, so that report ended with the move. Add `tests/Scrim.test.js` in the style of `Block.test.js` (3 tests). Then `npx eslint --prune-suppressions` drops the orphaned `shells/Scrim.vue` entry and one `import-direction` count of `DropMenu.vue`; no `containers/Scrim.vue` entry exists.
+- [x] **Step 4:** `npx vitest run` passes, `npx eslint --pass-on-unpruned-suppressions src/components/containers/Scrim.vue src/components/shells/SprintChip.vue src/components/controls/DropMenu.vue src/layouts/default.vue` exits 0, and `git diff -M --stat -- src/components` shows `Scrim.vue` as a rename.
+- [x] **Step 5:** Commit: `refactor(web): move the scrim to containers`.
 
 ### Task 3: The drop menu glyph slots
 
@@ -80,7 +80,7 @@ Ticket: DEV-0102. Spec: `DEV-0102-spec-make-the-app-bar-and-menus-free-of-domain
   - `draws the type slot for a row with a type`: items `[{ key: 'bug', label: 'Bug', type: 'bug' }]`, one `.probe-type` in the panel with text `bug`. Fails on the old code, which ignores the slot and draws the real glyph.
   - `draws the priority slot for a row with a priority`: items `[{ key: 'high', label: 'High', prio: 'high' }]`, one `.probe-priority` with text `high`. Fails the same way.
   - `keeps drawing its own glyph for a row with a dot`: items `[{ key: 'a', label: 'A', dot: '#f00' }]`, one `.status-dot` and no probe.
-  - `draws its own scrim on a phone while open`: `matches` true, one `.dk-scrim` in `document.body` while open, none on desktop width.
+  - `draws its own scrim on a phone while open`: `matches` true, one `.scrim` in `document.body` while open, none on desktop width.
 - [ ] **Step 2:** In `DropMenu.vue` remove the imports at `:6` and `:7`. Replace the `TypeGlyph` and `PriorityMark` lines at `:108` and `:109` with `<slot v-else-if="it.type" name="type" :item="it" />` and `<slot v-else-if="it.prio" name="priority" :item="it" />` in the same chain position. Add the two slots (name, props, when drawn) to the file's leading comment, next to `lead`. The `Scrim` import path is already the Task 2 one.
 - [ ] **Step 3:** In `ticket/FieldChip.vue` and `board/NewTicketModal.vue` add `<template #type="{ item }"><TypeGlyph :type="item.type" /></template>` and `<template #priority="{ item }"><PriorityMark :level="item.prio" /></template>` inside the `<DropMenu>`, importing both from `@/components/ticket/`. In `board/FilterPopover.vue` add the `priority` template only (`useBoardFilters.js:46` gives its rows a `prio`). The props are the ones `DropMenu.vue` passed before (`:type`, `:level`).
 - [ ] **Step 4:** `npx vitest run tests/DropMenu.test.js tests/useDropMenu.test.js` passes, then `npx vitest run` in full. No script line of `DropMenu.vue` changes.
@@ -97,14 +97,14 @@ Ticket: DEV-0102. Spec: `DEV-0102-spec-make-the-app-bar-and-menus-free-of-domain
 ### Testing
 
 - [ ] **Unit** · `npx vitest run tests/AppBar.test.js tests/DropMenu.test.js tests/useDropMenu.test.js`: all pass, then `npx vitest run` in full.
-- [ ] **Feature** · the VP-4 commands print `0`, `0` and `1`, `grep -n "ticket/\|shells/" src/components/controls/DropMenu.vue` prints nothing, `grep -rn "shells/Scrim" src tests` prints nothing, and `npm run lint`, `npm run lint:rules` and `npm run build` exit 0.
+- [ ] **Feature** · the VP-4 commands print `0`, `0` and `0`, `grep -n "ticket/\|shells/" src/components/controls/DropMenu.vue` prints nothing, `grep -rn "shells/Scrim" src tests` prints nothing, and `npm run lint`, `npm run lint:rules` and `npm run build` exit 0.
 - [ ] **Verification** · Spec VP-2, VP-3, VP-4 and VP-5.
 
 ##### Manual *(covers VP-2, VP-3, VP-4, VP-5, VP-6)*
 
 1. `npx vitest run tests/DropMenu.test.js`. Expect 1 file passing.
-2. The VP-4 commands. Expect `0`, `0` and `1`.
-3. `git diff -M --stat 23eac34 -- src/components | grep Scrim`. Expect a rename with 0 changed lines.
+2. The VP-4 commands. Expect `0`, `0` and `0`.
+3. `git diff -M --stat 23eac34 -- src/components | grep Scrim`. Expect a rename.
 4. `git diff 23eac34 --stat -- ../docs/wiki/coding`. Expect no output.
 5. Follow the User Testing Guide.
 
@@ -131,6 +131,6 @@ Setup: from `/storage/development/lioneil/diskette`, `(cd web && npm run build)`
 
 - Import-direction reports found: 6 in 2 files (`AppBar.vue` 3, `DropMenu.vue` 3), matching the two suppression entries. No other file reports.
 - High: the `AppBar` slots (the guide's own example, an unchanged DOM), the `type` and `priority` slots (they copy `DropMenu.vue:112` and `TicketMenu.vue:32`) and the `Scrim` rename (an atom with no imports, in a folder `controls/` may import).
-- Medium: carrying `Scrim`'s three suppressed reports to the new path with `--suppress-all` (open point 1). Task 2 Step 3 reads the diff to confirm the counts.
+- Medium: the `Scrim` class rename (open point 1). The built CSS keeps `.drop-menu-scrim` setting the popover layer over a zero-specificity `:where(.scrim)`, so the computed values are the old ones.
 - Not verified: whether `AppBar.test.js` mounts without stubbing `useSidebar` and `useMeta` (both read `matchMedia` or `localStorage` at setup, which happy-dom supplies). If a mount warns, the step's fallback is `vi.mock` of the two composables with a `shown` ref and a `toggle` function.
 - Not verified: the exact counts of `--prune-suppressions` beyond the entries named (Task 4 Step 2 reads the diff).
