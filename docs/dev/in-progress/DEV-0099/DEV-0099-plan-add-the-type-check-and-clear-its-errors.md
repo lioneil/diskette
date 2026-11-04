@@ -57,15 +57,15 @@ Ticket: DEV-0099. Spec: `DEV-0099-spec-add-the-type-check-and-clear-its-errors.m
 
 **Files:** `web/src/components/document/{DocSection,DocumentDrawer,OutlineRail}.vue`, `web/src/components/planning/{PlanningMatch,PlanningRows,SprintGroup}.vue`, `web/src/components/shells/{SprintDetails,SprintProgress}.vue`.
 
-- [ ] **Step 1:** Cast each prop on its runtime declaration, keeping its comment:
+- [x] **Step 1:** Cast each prop on its runtime declaration, keeping its comment:
   - `DocSection.vue:14` and `DocumentDrawer.vue:25`: `doc` is `PropType<import('@/api/tickets.js').DocFile>` over `Object`.
   - `OutlineRail.vue:10`: `scroller` is `PropType<HTMLElement>` over `Object`, with the `default: null` kept. The one-line `defineProps({ scroller: ... })` has no comment today; add `/** The element whose headings the rail outlines. */` above the key if prettier breaks the declaration onto lines, as the guide asks for a comment on each key.
   - `PlanningMatch.vue:10`: `group` is `PropType<{ code: string }>` over `Object`.
   - `PlanningRows.vue:14`: `rows` is `PropType<import('@/api/tickets.js').Ticket[]>` over `Array`; `:18`: `list` is `PropType<'main' | 'closed'>` over `String`, with `default: 'main'` kept.
   - `SprintGroup.vue:27`, `SprintDetails.vue:15` and `SprintProgress.vue:10`: `sprint` is `PropType<import('@/api/sprints.js').Sprint>` over `Object`.
-- [ ] **Step 2:** `npx prettier --write` the nine files. `npm run lint:types 2>&1 | grep -c 'error TS'` prints 59 (80 less 21). The `SprintGroup.vue` errors at `:35`, `:36`, `:37` and `:63` clear here; if the `useSprintGroup`, `useSprintMenu` and `useSprintActions` signatures raise errors at those lines instead, they clear in Task 6, and the count is checked there.
-- [ ] **Step 3:** `npx eslint src/components/document src/components/planning src/components/shells` exits 0 and `npx vitest run` exits 0.
-- [ ] **Step 4:** Commit: `fix(web): type the document, planning and shell props`.
+- [x] **Step 2:** `npx prettier --write` the nine files. `npm run lint:types 2>&1 | grep -c 'error TS'` prints 59 (80 less 21). The `SprintGroup.vue` errors at `:35`, `:36`, `:37` and `:63` clear here; if the `useSprintGroup`, `useSprintMenu` and `useSprintActions` signatures raise errors at those lines instead, they clear in Task 6, and the count is checked there.
+- [x] **Step 3:** `npx eslint src/components/document src/components/planning src/components/shells` exits 0 and `npx vitest run` exits 0.
+- [x] **Step 4:** Commit: `fix(web): type the document, planning and shell props`.
 
 ### Task 4: Board and ticket props
 

@@ -11,7 +11,7 @@ import { useDocumentLabel } from '@/composables/useDocumentLabel.js';
  */
 const props = defineProps({
   /** The document. */
-  doc: { type: Object, required: true },
+  doc: { type: /** @type {import('vue').PropType<import('@/api/tickets.js').DocFile>} */ (Object), required: true },
   /** Its place in the list, from 1; the first nine open with their number key. */
   number: { type: Number, required: true },
 });

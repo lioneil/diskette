@@ -24,7 +24,7 @@ import { useSprintMenu } from '@/composables/useSprintMenu.js';
  */
 const props = defineProps({
   /** The sprint, as `GET /api/v1/sprints` lists it. */
-  sprint: { type: Object, required: true },
+  sprint: { type: /** @type {import('vue').PropType<import('@/api/sprints.js').Sprint>} */ (Object), required: true },
   /** Whether the group is inside Closed sprints, which sets its heading level and its Tab stop. */
   closed: { type: Boolean, default: false },
 });

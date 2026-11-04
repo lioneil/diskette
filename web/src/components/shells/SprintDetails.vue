@@ -12,7 +12,7 @@ import { useSprintFilter } from '@/composables/useSprintFilter.js';
  */
 const props = defineProps({
   /** The sprint: `code`, `name`, `start`, `end`, `goal`, `done_points` and `scope_points`. */
-  sprint: { type: Object, required: true },
+  sprint: { type: /** @type {import('vue').PropType<import('@/api/sprints.js').Sprint>} */ (Object), required: true },
   /** Where today falls in it: `text`, `late` and `pace`, from `sprintDays`. */
   days: { type: Object, required: true },
 });
