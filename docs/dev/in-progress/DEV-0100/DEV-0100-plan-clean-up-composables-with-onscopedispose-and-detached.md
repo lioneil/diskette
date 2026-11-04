@@ -41,17 +41,17 @@ Ticket: DEV-0100. Spec: `DEV-0100-spec-clean-up-composables-with-onscopedispose-
 
 **Files:** modify `web/src/composables/useEscapeClose.js`, `useSearchShortcut.js`, `useShortcuts.js`, `useTicketPanel.js`, `useEditGuard.js`; create `web/tests/useKeyListeners.test.js`; extend `web/tests/useShortcutsGo.test.js`.
 
-- [ ] **Step 1:** Record the baselines in the progress note: `npx vitest run 2>&1 | grep -E 'Test Files|Tests '`, `npm run lint; echo $?`, `git diff --stat -- eslint-suppressions.json` (empty).
-- [ ] **Step 2:** Write `tests/useKeyListeners.test.js`, which mounts a one-component app per composable and keeps the app to unmount, with `afterEach` unmounting. Expect every test to fail first:
+- [x] **Step 1:** Record the baselines in the progress note: `npx vitest run 2>&1 | grep -E 'Test Files|Tests '`, `npm run lint; echo $?`, `git diff --stat -- eslint-suppressions.json` (empty).
+- [x] **Step 2:** Write `tests/useKeyListeners.test.js`, which mounts a one-component app per composable and keeps the app to unmount, with `afterEach` unmounting. Expect every test to fail first:
   - `useEscapeClose calls close on Escape while mounted`: dispatch `keydown` Escape on `document`, `close` called once.
   - `useEscapeClose stops listening once the component unmounts`: `app.unmount()`, dispatch Escape, `close` still called once.
   - `useEscapeClose removes the capture listener it added`: spy `document.removeEventListener`; after unmount it was called with `'keydown'`, the same function `addEventListener` received, and `true`.
   - `useSearchShortcut focuses the field on "/" while mounted` and `useSearchShortcut ignores "/" after unmount`: the `input` ref's `focus` spy is called once, then not again.
   - `useEditGuard removes its beforeunload listener when the scope stops`: mock `vue-router` (`vi.mock('vue-router', () => ({ onBeforeRouteLeave: vi.fn(), onBeforeRouteUpdate: vi.fn() }))`), run in `effectScope`, `scope.stop()`, spy `window.removeEventListener` called with `'beforeunload'` and the function `addEventListener` received.
-- [ ] **Step 2b:** In `tests/useShortcutsGo.test.js` add `stops reacting to keys after the component unmounts`: mount as that file does, press the file's existing "go" sequence once to see it act, `app.unmount()`, press it again and assert the router (or the spy the file already uses) saw no second navigation.
-- [ ] **Step 3:** In each of the five files replace the `onBeforeUnmount` import with `onScopeDispose` (`useShortcuts.js:107`, `useEscapeClose.js:17`, `useSearchShortcut.js:21`, `useTicketPanel.js:87`, `useEditGuard.js:28`) and the call with `onScopeDispose(...)`, same body. The `onMounted` that adds each listener stays.
-- [ ] **Step 4:** `npx vitest run tests/useKeyListeners.test.js tests/useShortcutsGo.test.js` passes. `useTicketPanel` has no test (open point 5): its diff is the one-word swap and VP-5 covers Escape in the drawer.
-- [ ] **Step 5:** Commit: `refactor(web): remove key listeners with onScopeDispose`.
+- [x] **Step 2b:** In `tests/useShortcutsGo.test.js` add `stops reacting to keys after the component unmounts`: mount as that file does, press the file's existing "go" sequence once to see it act, `app.unmount()`, press it again and assert the router (or the spy the file already uses) saw no second navigation.
+- [x] **Step 3:** In each of the five files replace the `onBeforeUnmount` import with `onScopeDispose` (`useShortcuts.js:107`, `useEscapeClose.js:17`, `useSearchShortcut.js:21`, `useTicketPanel.js:87`, `useEditGuard.js:28`) and the call with `onScopeDispose(...)`, same body. The `onMounted` that adds each listener stays.
+- [x] **Step 4:** `npx vitest run tests/useKeyListeners.test.js tests/useShortcutsGo.test.js` passes. `useTicketPanel` has no test (open point 5): its diff is the one-word swap and VP-5 covers Escape in the drawer.
+- [x] **Step 5:** Commit: `refactor(web): remove key listeners with onScopeDispose`.
 
 ### Task 2: The popover trio
 

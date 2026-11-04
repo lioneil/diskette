@@ -1,4 +1,4 @@
-import { onBeforeUnmount } from 'vue';
+import { onScopeDispose } from 'vue';
 import { onBeforeRouteLeave, onBeforeRouteUpdate } from 'vue-router';
 
 /**
@@ -25,5 +25,5 @@ export const useEditGuard = (session, changed) => {
     e.returnValue = true;
   };
   window.addEventListener('beforeunload', unload);
-  onBeforeUnmount(() => window.removeEventListener('beforeunload', unload));
+  onScopeDispose(() => window.removeEventListener('beforeunload', unload));
 };
