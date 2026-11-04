@@ -75,6 +75,7 @@ watch(closedOpen, (open) => {
 /**
  * Which Planning groups the viewer has collapsed, and whether the Closed sprints toggle is open, both kept in this
  * browser.
+ *
  * @returns {{
  *   isCollapsed: (group: { code: string, state: string }) => boolean,
  *   toggle: (group: { code: string, state: string }) => void,

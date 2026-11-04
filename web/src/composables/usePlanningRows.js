@@ -10,6 +10,7 @@ const current = reactive({ main: '', closed: '' });
 /**
  * The rows the Planning page shows, as lists of ticket codes in page order with collapsed groups and the rows a
  * filter hides left out, and the roving Tab stop on each list.
+ *
  * @returns {{
  *   isTabbable: (list: 'main' | 'closed', code: string) => boolean,
  *   stepFrom: (list: 'main' | 'closed', code: string, key: string) => string | undefined,

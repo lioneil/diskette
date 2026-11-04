@@ -4,6 +4,7 @@ import { useBoardView } from '@/composables/useBoardView.js';
 
 /**
  * Whether the board's Sprint filter shows only one sprint's tickets, and a switch between that and every ticket.
+ *
  * @param {import('vue').MaybeRefOrGetter<{ code: string, name: string } | null>} sprint - The sprint, or null.
  * @returns {{ filtering: import('vue').ComputedRef<boolean>, toggleFilter: () => void }} Whether the filter is
  *   exactly this sprint, and the switch.
@@ -20,6 +21,7 @@ export const useSprintFilter = (sprint) => {
 
   /**
    * Shows only the sprint's tickets, or every ticket when that is what the board already shows, and says which.
+   *
    * @returns {void}
    */
   const toggleFilter = () => {

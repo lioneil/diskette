@@ -23,16 +23,17 @@ const current = ref('');
  * gets Open, Move to sprint (a submenu of the groups), moves to the top and bottom of the ticket's group, Copy
  * link, and Archive and Delete permanently, which ask first. A reader, and any row of a closed sprint, gets Open and
  * Copy link.
- * @param {import('vue').Ref<{ show: Function, open: boolean } | null> | null} [menu] - The ref of the `DropMenu`, given by
+ *
+ * @param {import('vue').Ref<{ show: (el: HTMLElement, opener?: HTMLElement, at?: { x: number, y: number } | null) => void, open: boolean } | null> | null} [menu] - The ref of the `DropMenu`, given by
  *   the component that holds the menu so rows can open it.
  * @returns {{
  *   items: (code: string) => object[],
  *   pick: (key: string) => void,
  *   current: import('vue').Ref<string>,
- *   register: (menu: import('vue').Ref<{ show: Function, open: boolean } | null>) => void,
+ *   register: (menu: import('vue').Ref<{ show: (el: HTMLElement, opener?: HTMLElement, at?: { x: number, y: number } | null) => void, open: boolean } | null>) => void,
  *   showFor: (code: string, el: HTMLElement, opener?: HTMLElement, at?: { x: number, y: number } | null) => void,
  *   toggleFor: (code: string, el: HTMLElement) => void,
- *   menuFor: (code: string) => { show: Function },
+ *   menuFor: (code: string) => { show: (el: HTMLElement, opener?: HTMLElement, at?: { x: number, y: number } | null) => void },
  *   isOpenFor: (code: string) => boolean,
  * }} The `DropMenu` items for a ticket, the handler for a picked key, the code the menu is for, the registration of
  *   the menu component, and the ways a row opens the menu and asks whether it is open for it.

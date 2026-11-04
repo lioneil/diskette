@@ -9,6 +9,7 @@ const KEYS = new Set(['ArrowUp', 'ArrowDown', 'Home', 'End']);
  * focus back on a row when the ticket drawer opened from it closes. A row's actions button belongs to the row for
  * the Tab stop and takes no arrow keys. Enter and Space open the ticket through the
  * row's own click. The page binds the two handlers on its root.
+ *
  * @returns {{ onKeydown: (e: KeyboardEvent) => void, onFocusin: (e: FocusEvent) => void }} The root's key and focus
  *   handlers.
  */

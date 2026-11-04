@@ -1343,14 +1343,6 @@
       "count": 1
     }
   },
-  "src/composables/useContextMenu.js": {
-    "jsdoc/reject-function-type": {
-      "count": 1
-    },
-    "jsdoc/tag-lines": {
-      "count": 1
-    }
-  },
   "src/composables/useCopyFeedback.js": {
     "jsdoc/require-jsdoc": {
       "count": 1
@@ -1358,11 +1350,6 @@
   },
   "src/composables/useCoverFocus.js": {
     "jsdoc/require-jsdoc": {
-      "count": 1
-    }
-  },
-  "src/composables/useCurrentView.js": {
-    "jsdoc/tag-lines": {
       "count": 1
     }
   },
@@ -1376,30 +1363,9 @@
       "count": 1
     }
   },
-  "src/composables/useDoneLane.js": {
-    "jsdoc/tag-lines": {
-      "count": 1
-    }
-  },
-  "src/composables/useDoneWindow.js": {
-    "jsdoc/tag-lines": {
-      "count": 4
-    }
-  },
-  "src/composables/useDrawerShortcuts.js": {
-    "jsdoc/reject-function-type": {
-      "count": 2
-    }
-  },
   "src/composables/useDropMenu.js": {
-    "jsdoc/no-defaults": {
-      "count": 1
-    },
     "jsdoc/require-jsdoc": {
       "count": 1
-    },
-    "jsdoc/tag-lines": {
-      "count": 4
     }
   },
   "src/composables/useDropPosition.js": {
@@ -1459,14 +1425,6 @@
   },
   "src/composables/useHints.js": {
     "jsdoc/require-jsdoc": {
-      "count": 1
-    }
-  },
-  "src/composables/useKeySequence.js": {
-    "jsdoc/no-defaults": {
-      "count": 1
-    },
-    "jsdoc/tag-lines": {
       "count": 1
     }
   },
@@ -1530,77 +1488,6 @@
       "count": 1
     }
   },
-  "src/composables/usePlanning.js": {
-    "jsdoc/tag-lines": {
-      "count": 1
-    }
-  },
-  "src/composables/usePlanningCollapse.js": {
-    "jsdoc/tag-lines": {
-      "count": 1
-    }
-  },
-  "src/composables/usePlanningDrag.js": {
-    "jsdoc/tag-lines": {
-      "count": 1
-    }
-  },
-  "src/composables/usePlanningFilter.js": {
-    "jsdoc/tag-lines": {
-      "count": 1
-    }
-  },
-  "src/composables/usePlanningFocus.js": {
-    "jsdoc/tag-lines": {
-      "count": 1
-    }
-  },
-  "src/composables/usePlanningGroups.js": {
-    "jsdoc/tag-lines": {
-      "count": 1
-    }
-  },
-  "src/composables/usePlanningMotion.js": {
-    "jsdoc/tag-lines": {
-      "count": 1
-    }
-  },
-  "src/composables/usePlanningNavigation.js": {
-    "jsdoc/tag-lines": {
-      "count": 1
-    }
-  },
-  "src/composables/usePlanningRanks.js": {
-    "jsdoc/require-hyphen-before-param-description": {
-      "count": 3
-    },
-    "jsdoc/tag-lines": {
-      "count": 2
-    }
-  },
-  "src/composables/usePlanningRowMenu.js": {
-    "jsdoc/reject-function-type": {
-      "count": 3
-    },
-    "jsdoc/tag-lines": {
-      "count": 1
-    }
-  },
-  "src/composables/usePlanningRowMoves.js": {
-    "jsdoc/tag-lines": {
-      "count": 1
-    }
-  },
-  "src/composables/usePlanningRows.js": {
-    "jsdoc/tag-lines": {
-      "count": 1
-    }
-  },
-  "src/composables/usePlanningSortable.js": {
-    "jsdoc/tag-lines": {
-      "count": 1
-    }
-  },
   "src/composables/usePlatform.js": {
     "jsdoc/require-jsdoc": {
       "count": 1
@@ -1618,11 +1505,6 @@
   },
   "src/composables/useRetryButton.js": {
     "jsdoc/require-jsdoc": {
-      "count": 1
-    }
-  },
-  "src/composables/useSearchInput.js": {
-    "jsdoc/no-defaults": {
       "count": 1
     }
   },
@@ -1651,59 +1533,6 @@
       "count": 1
     }
   },
-  "src/composables/useSprintActions.js": {
-    "jsdoc/tag-lines": {
-      "count": 3
-    }
-  },
-  "src/composables/useSprintChip.js": {
-    "jsdoc/no-defaults": {
-      "count": 1
-    },
-    "jsdoc/tag-lines": {
-      "count": 13
-    }
-  },
-  "src/composables/useSprintDays.js": {
-    "jsdoc/tag-lines": {
-      "count": 7
-    }
-  },
-  "src/composables/useSprintDetails.js": {
-    "jsdoc/tag-lines": {
-      "count": 1
-    }
-  },
-  "src/composables/useSprintDialog.js": {
-    "jsdoc/tag-lines": {
-      "count": 2
-    }
-  },
-  "src/composables/useSprintFilter.js": {
-    "jsdoc/tag-lines": {
-      "count": 2
-    }
-  },
-  "src/composables/useSprintGroup.js": {
-    "jsdoc/tag-lines": {
-      "count": 1
-    }
-  },
-  "src/composables/useSprintMenu.js": {
-    "jsdoc/tag-lines": {
-      "count": 1
-    }
-  },
-  "src/composables/useSprintWrites.js": {
-    "jsdoc/tag-lines": {
-      "count": 1
-    }
-  },
-  "src/composables/useSprints.js": {
-    "jsdoc/tag-lines": {
-      "count": 4
-    }
-  },
   "src/composables/useStepSelect.js": {
     "jsdoc/require-jsdoc": {
       "count": 1
@@ -1730,13 +1559,7 @@
     }
   },
   "src/composables/useTicketMatch.js": {
-    "jsdoc/require-hyphen-before-param-description": {
-      "count": 2
-    },
     "jsdoc/require-jsdoc": {
-      "count": 1
-    },
-    "jsdoc/tag-lines": {
       "count": 1
     }
   },
@@ -1747,11 +1570,6 @@
   },
   "src/composables/useTicketPanel.js": {
     "jsdoc/require-jsdoc": {
-      "count": 1
-    }
-  },
-  "src/composables/useTicketRemoval.js": {
-    "jsdoc/tag-lines": {
       "count": 1
     }
   },
@@ -1772,11 +1590,6 @@
   },
   "src/composables/useTitleEdit.js": {
     "jsdoc/require-jsdoc": {
-      "count": 1
-    }
-  },
-  "src/composables/useToast.js": {
-    "jsdoc/tag-lines": {
       "count": 1
     }
   },

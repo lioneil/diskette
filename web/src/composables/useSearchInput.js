@@ -6,7 +6,7 @@ import { toValue } from 'vue';
  *
  * @param {import('vue').Ref<string>} model - The field's text.
  * @param {import('vue').Ref<HTMLInputElement|null>} input - The field's input element.
- * @param {boolean|(() => boolean)} [clearable=true] - Whether the field clears at all.
+ * @param {boolean|(() => boolean)} [clearable] - Whether the field clears at all; true when omitted.
  * @returns {{ clear: () => void, onKeydown: (e: KeyboardEvent) => void }} The clear button's action and the
  *   field's keydown handler.
  */

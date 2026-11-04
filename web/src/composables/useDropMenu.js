@@ -72,6 +72,7 @@ export const useDropMenu = (props, onPick, panel, onStep, subPanel = ref(null)) 
 
   /**
    * Places the open panel on its trigger.
+   *
    * @param {DOMRect} r - The trigger's box.
    */
   const place = (r) => {
@@ -107,6 +108,7 @@ export const useDropMenu = (props, onPick, panel, onStep, subPanel = ref(null)) 
 
   /**
    * Closes the submenu.
+   *
    * @param {boolean} focusParent - Whether focus goes back to the item that opened it.
    */
   const closeSub = async (focusParent) => {
@@ -179,8 +181,9 @@ export const useDropMenu = (props, onPick, panel, onStep, subPanel = ref(null)) 
 
   /**
    * Opens the submenu of the item at index i, and puts focus on its ticked row or its first.
+   *
    * @param {number} i - The item's index in the menu's items.
-   * @param {boolean} [focusInto=true] - Whether focus moves into the submenu, which a hover leaves out.
+   * @param {boolean} [focusInto] - Whether focus moves into the submenu, which a hover leaves out; true when omitted.
    */
   const openSub = async (i, focusInto = true) => {
     const parent = props.items[i];
@@ -200,6 +203,7 @@ export const useDropMenu = (props, onPick, panel, onStep, subPanel = ref(null)) 
   /**
    * The pointer is on the item at index i of the main panel: focus follows it, and its submenu opens after a short wait
    * while an open submenu of another item closes after a longer one. A phone has no hover.
+   *
    * @param {number} i - The item's index in the panel's list.
    */
   const hoverItem = (i) => {

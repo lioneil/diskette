@@ -3,6 +3,7 @@ import { useConfirmDialog } from '@/composables/useConfirmDialog.js';
 /**
  * The confirmations before a ticket is archived or deleted, shared by the drawer and the Planning row menu. Each asks
  * first, runs the write on a yes and resolves whether the ticket is gone.
+ *
  * @param {{ archive: (code: string) => Promise<boolean>, remove: (code: string) => Promise<boolean> }} writes - The
  *   ticket write store from `useTicketWrites`.
  * @returns {{

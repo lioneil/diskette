@@ -16,6 +16,7 @@ let latest = 0;
 
 /**
  * Keeps a fetched list as the shared one and clears the last failure.
+ *
  * @param {object[]} list - The sprints the server answered.
  * @returns {void}
  */
@@ -39,6 +40,7 @@ const fetchSprints = async (request) => {
 /**
  * Loads the sprints once, and again on the next call after a failure. A response older than the latest request is
  * ignored. A failure is kept in `error`.
+ *
  * @returns {Promise<void>} Resolves when the load has finished.
  */
 const loadSprints = () => {
@@ -51,6 +53,7 @@ const loadSprints = () => {
 /**
  * Fetches the sprints again, and keeps the old list when the request fails. A response older than the latest request
  * is ignored. A failure is kept in `error`.
+ *
  * @returns {Promise<void>} Resolves when the request has finished.
  */
 const reloadSprints = async () => {
@@ -65,6 +68,7 @@ const reloadSprints = async () => {
 
 /**
  * The shared sprint list and the calls that load it.
+ *
  * @returns {{
  *   sprints: import('vue').Ref<object[]>,
  *   active: import('vue').ComputedRef<object | null>,

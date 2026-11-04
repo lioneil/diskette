@@ -2,6 +2,7 @@ const DAY = 86400000;
 
 /**
  * Turns a YYYY-MM-DD string into a day number, from the UTC parts so a daylight saving change cannot shift a day.
+ *
  * @param {string} iso - The calendar date.
  * @returns {number} Days since the epoch.
  */
@@ -12,6 +13,7 @@ const dayNumber = (iso) => {
 
 /**
  * The local calendar date as YYYY-MM-DD.
+ *
  * @param {Date} [date] - The moment to format, now by default.
  * @returns {string} The local date.
  */
@@ -22,6 +24,7 @@ const todayISO = (date = new Date()) => {
 
 /**
  * The date a number of days after another.
+ *
  * @param {string} iso - The calendar date.
  * @param {number} days - The days to add, negative for before.
  * @returns {string} The resulting date as YYYY-MM-DD.
@@ -32,6 +35,7 @@ const addDays = (iso, days) => {
 
 /**
  * The days from one date to another.
+ *
  * @param {string} from - The first calendar date.
  * @param {string} to - The second calendar date.
  * @returns {number} The days from the first to the second, negative when the second is earlier.
@@ -42,6 +46,7 @@ const daysBetween = (from, to) => {
 
 /**
  * Reads a YYYY-MM-DD string as a local calendar day, so the viewer's time zone cannot move it.
+ *
  * @param {string} iso - The calendar date.
  * @returns {string} The month and day, such as "Oct 29".
  */
@@ -52,6 +57,7 @@ const shortDate = (iso) => {
 
 /**
  * Describes where today falls in a sprint: the days left or over, and how far through its length it is.
+ *
  * @param {{ start: string, end: string }} sprint - The sprint's first and last day.
  * @param {string} today - Today's date as YYYY-MM-DD.
  * @returns {{ text: string, short: string, late: boolean, pace: number | null }} The long and short wording, whether the sprint is over, and the elapsed share from 0 to 1 (null without dates).
@@ -76,6 +82,7 @@ const sprintDays = (sprint, today) => {
 
 /**
  * The sprint day arithmetic.
+ *
  * @returns {{
  *   sprintDays: (sprint: { start: string, end: string }, today: string) => { text: string, short: string, late: boolean, pace: number | null },
  *   todayISO: (date?: Date) => string,

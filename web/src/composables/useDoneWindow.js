@@ -15,6 +15,7 @@ const { active } = useSprints();
 
 /**
  * Reads the saved choice. Storage that throws or holds an unknown value gives `sprint`.
+ *
  * @returns {'sprint' | 'days'} The saved choice.
  */
 const restore = () => {
@@ -45,6 +46,7 @@ const source = computed(() => (setting.value === 'sprint' && active.value?.start
 
 /**
  * The start of the window: local midnight of the active sprint's first day, or DAYS before now.
+ *
  * @param {number} now - The current time in milliseconds.
  * @returns {number} The earliest resolved time the window shows, in milliseconds.
  */
@@ -58,6 +60,7 @@ const windowStart = (now) => {
 
 /**
  * Whether a ticket was resolved at or after the start of the window.
+ *
  * @param {{ resolved?: string }} ticket - The ticket to test.
  * @param {number} start - The start of the window in milliseconds.
  * @returns {boolean} False when the ticket has no readable resolved time. A bare date counts from local midnight.
@@ -71,6 +74,7 @@ const isRecent = (ticket, start) => {
 
 /**
  * The Done column's window and whether the board lifts it.
+ *
  * @returns {{
  *   setting: import('vue').Ref<'sprint' | 'days'>,
  *   isShowingAll: import('vue').Ref<boolean>,
