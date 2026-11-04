@@ -46,4 +46,16 @@ describe('List', () => {
     expect(el.firstElementChild.className).toBe('list-item-title');
     expect(el.lastElementChild.tagName).toBe('B');
   });
+
+  it('passes aria and data attributes to the list root', () => {
+    const el = mount(List, { 'aria-label': 'Views', 'data-component': 'list' });
+    expect(el.getAttribute('aria-label')).toBe('Views');
+    expect(el.getAttribute('data-component')).toBe('list');
+  });
+
+  it('passes aria and data attributes to the list item root', () => {
+    const el = mount(ListItem, { 'aria-label': 'Board', 'data-component': 'list-item' });
+    expect(el.getAttribute('aria-label')).toBe('Board');
+    expect(el.getAttribute('data-component')).toBe('list-item');
+  });
 });

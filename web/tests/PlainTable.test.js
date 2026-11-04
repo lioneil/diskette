@@ -68,12 +68,29 @@ describe('PlainTable', () => {
     expect(el.className).toBe('table-cell');
   });
 
+  it('leaves scope off a header cell that names none', () => {
+    const el = mount(TableCell, { header: true });
+    expect(el.tagName).toBe('TH');
+    expect(el.hasAttribute('scope')).toBe(false);
+  });
+
   it('puts scope on a header cell', () => {
     expect(mount(TableCell, { header: true, scope: 'col' }).getAttribute('scope')).toBe('col');
   });
 
   it('leaves scope off a data cell', () => {
     expect(mount(TableCell, { scope: 'col' }).hasAttribute('scope')).toBe(false);
+  });
+
+  it.each([
+    [PlainTable, 'PlainTable', 'TABLE'],
+    [TableRow, 'TableRow', 'TR'],
+    [TableCell, 'TableCell', 'TD'],
+  ])('passes aria and data attributes to the root of $1', (component, name, tagName) => {
+    const el = mount(component, { 'aria-label': 'Sprints', 'data-component': 'part' });
+    expect(el.tagName).toBe(tagName);
+    expect(el.getAttribute('aria-label')).toBe('Sprints');
+    expect(el.getAttribute('data-component')).toBe('part');
   });
 
   it('nests head, body and foot in a table', () => {

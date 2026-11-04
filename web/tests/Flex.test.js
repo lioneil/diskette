@@ -53,4 +53,8 @@ describe('Flex', () => {
     expect(el.classList.contains('kanban-toolbar')).toBe(true);
     expect(el.children).toHaveLength(2);
   });
+
+  it('passes data attributes to the root', () => {
+    expect(mount({ 'data-component': 'toolbar' }).getAttribute('data-component')).toBe('toolbar');
+  });
 });

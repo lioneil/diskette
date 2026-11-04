@@ -36,4 +36,10 @@ describe('Grid', () => {
     expect(el.classList.contains('board')).toBe(true);
     expect(el.children).toHaveLength(2);
   });
+
+  it('passes aria and data attributes to the root', () => {
+    const el = mount({ 'aria-label': 'Boards', 'data-component': 'grid' });
+    expect(el.getAttribute('aria-label')).toBe('Boards');
+    expect(el.getAttribute('data-component')).toBe('grid');
+  });
 });
