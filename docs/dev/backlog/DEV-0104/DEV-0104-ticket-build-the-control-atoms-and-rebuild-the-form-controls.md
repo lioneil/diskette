@@ -8,7 +8,7 @@ labels: [web]
 points: 8
 parent: DEV-0094
 created: 2026-11-03T21:49:29+08:00
-updated: 2026-11-04T16:13:38+08:00
+updated: 2026-11-05T01:28:30+08:00
 links: {blocks: [DEV-0105, DEV-0106, DEV-0117]}
 sprint: SPRINT-0003
 ---
@@ -18,12 +18,12 @@ Part of DEV-0094, the migration of `web/` to the Coding Style Guide in `docs/wik
 ### Scope
 
 - Add `ControlLabel`, `ControlField`, `ControlErrorMessages` and `ControlGroup`, with their composables.
-- Rebuild `TextField`, `TextArea`, `SearchInput`, `RadioOption` and `RadioGroup` on the atoms, with slots, `useRadioGroup` and a shared selection base.
-- Give `TextField` and `TextArea` a `size` prop. 10 molecule rules override `.input` or `.textarea` size and move to it: `board/NewTicketModal.vue:134`, `planning/SprintDialog.vue:93`, `ticket/AddDocumentModal.vue:107,112`, `ticket/BodyEditor.vue:426,568`, `ticket/TicketLinks.vue:261`, `ticket/TicketMeta.vue:372`, `ticket/TicketTitle.vue:91,100`. 8 rules override `.field`, `.field-label` or `.field-hint` and go with the rebuilt field atoms: `ticket/TicketTitle.vue:87,94`, `ticket/AddDocumentModal.vue:102`, `ticket/BodyEditor.vue:423`, `command/CommandPaletteDialog.vue:151,210`, `planning/PlanningMainWindow.vue:134,171`.
+- Rebuild `TextField`, `TextArea`, `SearchInput`, `RadioOption` and `RadioGroup` on the atoms, with slots, `useRadioGroup` and a shared selection base. `TextField` and `TextArea` already declare `label`, `hint`, `errorMessages` and `disabled` through `web/src/props/makeControlProps.js` (DEV-0103; the old `error` prop is `errorMessages`), and the rebuild keeps that factory.
+- Give `TextField` and `TextArea` a `size` prop. 9 molecule rules override `.input` or `.textarea` size and move to it: `board/NewTicketModal.vue:137`, `planning/SprintDialog.vue:93`, `ticket/AddDocumentModal.vue:107`, `ticket/BodyEditor.vue:426,568`, `ticket/TicketLinks.vue:261`, `ticket/TicketMeta.vue:372`, `ticket/TicketTitle.vue:92,103` (`:92` also sets `height: auto` and `padding-block: 9px`, so the title field takes the heading's font). 8 rules override `.field`, `.field-label` or `.field-hint` and go with the rebuilt field atoms: `ticket/TicketTitle.vue:87,97`, `ticket/AddDocumentModal.vue:102`, `ticket/BodyEditor.vue:423`, `command/CommandPaletteDialog.vue:151,210`, `planning/PlanningMainWindow.vue:134,171`.
 - `SearchInput` uses `Kbd` for the raw `kbd` class at `controls/SearchInput.vue:52`.
-- Raw elements and lint counts: `vue/no-restricted-html-elements` 0 and `local/no-unstyled-class` 0 (atomic folder); the rebuilt controls render no native element except the one a control exists for (`input`, `textarea`, `button`, `label`). `local/class-name-prefix` and `local/no-shared-class` in `TextField`, `TextArea`, `SearchInput` and `RadioOption` clear with the rebuild (`class-name-prefix` 5, 3, 20 and 3; `no-shared-class` 3 in `SearchInput`).
-- Classes that duplicate a primitive or an atom: none stay in these controls. The call sites in the molecules (`board/NewTicketModal.vue:58` with `div.field` and `span.field-label`, `ticket/TicketMeta.vue:238` with `span.field-label`) convert to the atoms in their folder's ticket.
-- References to update: `web/src/styles/app.css:153` and `:157` (the required marker, `.field:has(:required) > .field-label { justify-content: flex-start; gap: 2px }`, restyles the field atom and goes into `ControlLabel`), `:148` and `:149` (`.dialog:has(form) .input, .dialog-foot .btn` heights in form modals, shared with DEV-0105).
+- Raw elements and lint counts: `vue/no-restricted-html-elements` 0 and `local/no-unstyled-class` 0 (atomic folder); the rebuilt controls render no native element except the one a control exists for (`input`, `textarea`, `button`, `label`). `local/class-name-prefix` and `local/no-shared-class` in `TextField`, `TextArea`, `SearchInput` and `RadioOption` clear with the rebuild (`class-name-prefix` 5, 5, 20 and 3; `no-shared-class` 3 in `SearchInput`).
+- Classes that duplicate a primitive or an atom: none stay in these controls. The call sites in the molecules (`board/NewTicketModal.vue:59` with `div.field` and `span.field-label`, `ticket/TicketMeta.vue:238` with `span.field-label`) convert to the atoms in their folder's ticket.
+- References to update: `web/src/styles/app.css:153` and `:157` (the required marker, `.field:has(:required) > .field-label { justify-content: flex-start; gap: 2px }`, restyles the field atom and goes into `ControlLabel`), `:148` (the global `.input { box-sizing: border-box; height: 34px; padding-block: 0; }`, which makes a text field as tall as a default button, so it goes into the `TextField` atom and its `size` prop).
 - The shared atoms the molecules need (`SelectButton`, `CloseButton` and the others) are built in DEV-0117, which this ticket blocks.
 - Any visual change gets a before and after the user approves before it is built, gaps included, which round to the nearest step of the gap scale (`x-small` 4px, `small` 8px, `default` 12px, `large` 16px, `x-large` 20px).
 - Prune the entries of the files this ticket fixes from `web/eslint-suppressions.json` with `npx eslint --prune-suppressions`, so the rules guard them from then on.

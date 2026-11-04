@@ -2,6 +2,8 @@
 
 Read-only audit of `web/` against the Coding Style Guide in `docs/wiki/coding/` (Vue guide and JavaScript guide). Paths are relative to `web/` unless they start with `docs/`.
 
+*Line numbers and counts are as of the audit on 2026-11-03. DEV-0101, DEV-0102 and DEV-0103 have merged since, and the child tickets carry the current references (refreshed on 2026-11-05).*
+
 ## Summary
 
 - Current state: `npm run lint:js`, `lint:format`, `lint:css`, `lint:spelling` and `lint:rules` (83 specs) all pass today. Everything below is a gap against the guide's stricter config, not a regression.

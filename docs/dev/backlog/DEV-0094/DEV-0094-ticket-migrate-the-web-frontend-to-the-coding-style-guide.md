@@ -6,7 +6,7 @@ assignee: lioneil
 reporter: lioneil
 labels: [web]
 created: 2026-11-03T21:24:38+08:00
-updated: 2026-11-03T22:29:20+08:00
+updated: 2026-11-05T01:23:55+08:00
 ---
 
 ### Goal
@@ -32,27 +32,30 @@ Bring `web/` in line with the Coding Style Guide installed in `docs/wiki/coding/
 
 ### Breakdown
 
-The epic is 103 points across 19 child tickets, worked across sprints. The first child turns every guide rule on at error for every file, with the reports `web/` has today recorded in ESLint's suppressions file, `web/eslint-suppressions.json`, so new code follows the guide from the first merge. Each later child fixes its files and prunes their entries from the suppressions file, and the last one deletes the file.
+The epic is 118 points across 22 child tickets, worked across sprints. The first child turns every guide rule on at error for every file, with the reports `web/` has today recorded in ESLint's suppressions file, `web/eslint-suppressions.json`, so new code follows the guide from the first merge. Each later child fixes its files and prunes their entries from the suppressions file, and the last one deletes the file.
 
 1. DEV-0095: Install the guide's lint tooling and local rules, every rule at error with today's reports in the suppressions file (5)
 2. DEV-0096: Fix the small JavaScript rule reports (3)
 3. DEV-0097: Convert function declarations to const arrow functions (5)
 4. DEV-0098: Document every composable and API function with complete JSDoc (8)
-5. DEV-0099: Add the type check and clear its errors (3)
+5. DEV-0099: Add the type check and clear its errors (5)
 6. DEV-0100: Clean up composables with onScopeDispose and detached watcher scopes (3)
 7. DEV-0101: Add the layout primitives in containers (5)
 8. DEV-0102: Make the app bar and menus free of domain imports (3)
 9. DEV-0103: Add shared props factories and rename props to Vuetify names (5)
-10. DEV-0104: Build the control atoms and rebuild the form controls (8)
-11. DEV-0105: Split Modal into a family with ARIA pass-through (5)
-12. DEV-0106: Migrate controls, shells and layouts to the class and layout rules (8)
-13. DEV-0107: Migrate the ticket components to the class and layout rules (8)
-14. DEV-0108: Migrate the document and command components (8)
-15. DEV-0109: Migrate the planning, sidebar, settings and shortcuts components (8)
-16. DEV-0110: Migrate the board components and animations (5)
-17. DEV-0111: Align icons and illustrations with the guide (3)
-18. DEV-0112: Name pages and composables as the guide asks (2)
-19. DEV-0113: Close out the migration: the suppressions file deleted, every guide rule global at error (3)
+10. DEV-0119: Rename the Modal props to Vuetify names, split from DEV-0103 (2)
+11. DEV-0104: Build the control atoms and rebuild the form controls (8)
+12. DEV-0105: Split Modal into a family with ARIA pass-through (5)
+13. DEV-0117: Build the shared molecule components (8)
+14. DEV-0106: Migrate controls, shells and layouts to the class and layout rules (8)
+15. DEV-0107: Migrate the ticket drawer and field components to the class and layout rules (8)
+16. DEV-0118: Migrate the ticket body, links, comments and notices to the class and layout rules (8)
+17. DEV-0108: Migrate the document and command components (8)
+18. DEV-0109: Migrate the planning, sidebar, settings and shortcuts components (8)
+19. DEV-0110: Migrate the board components and animations (5)
+20. DEV-0111: Align icons and illustrations with the guide (3)
+21. DEV-0112: Name pages and composables as the guide asks (2)
+22. DEV-0113: Close out the migration: the suppressions file deleted, every guide rule global at error (3)
 
 ### Decisions
 
@@ -61,6 +64,7 @@ Settled on 2026-11-03, before DEV-0095:
 - The `dk-` prefix is retired. Classes take the component's name, as `local/class-name-prefix` ships in the guide, so the rule needs no app-prefix option.
 - The 142 vendored Imago classes are reported in new code. Existing files stay in the suppressions file until the migration moves the rules into the controls that use them, and no `allow` list carries them.
 - JSDoc for props follows the guide: a one-sentence comment on each `defineProps` key and call signatures on `defineEmits`. The 17 components with `@typedef Props` and `@typedef Emits` are converted in DEV-0098.
+- Tests, settled on 2026-11-05 for the Sprint 3 migration tickets: unit tests only for the main business logic (composables, props factories and helpers with real logic), with no test per component. The linters, the type check and the before-and-after screenshots cover component markup, so the migration moves fast and feature work resumes sooner. Existing tests keep passing and change only where a migration changes what they query.
 
 ### Open questions
 
