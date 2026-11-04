@@ -3,13 +3,13 @@ import { listSprints } from '@/api/sprints.js';
 
 // The project's sprints, loaded once and shared by the drawer's Sprint menu and the New ticket modal, which offer the
 // planned and active ones. A failed load is tried again by the next call.
-/** @type {import('vue').Ref<object[]>} */
+/** @type {import('vue').Ref<import('@/api/sprints.js').Sprint[]>} */
 const sprints = ref([]);
-/** @type {import('vue').Ref<Error | null>} */
+/** @type {import('vue').Ref<import('@/api/client.js').ApiError | null>} */
 const error = ref(null);
 /** @type {import('vue').Ref<boolean>} */
 const isLoaded = ref(false);
-/** @type {import('vue').ComputedRef<object | null>} */
+/** @type {import('vue').ComputedRef<import('@/api/sprints.js').Sprint | null>} */
 const active = computed(() => sprints.value.find((sprint) => sprint.state === 'active') ?? null);
 let loading = null;
 let latest = 0;
@@ -17,7 +17,7 @@ let latest = 0;
 /**
  * Keeps a fetched list as the shared one and clears the last failure.
  *
- * @param {object[]} list - The sprints the server answered.
+ * @param {import('@/api/sprints.js').Sprint[]} list - The sprints the server answered.
  * @returns {void}
  */
 const accept = (list) => {
@@ -70,10 +70,10 @@ const reloadSprints = async () => {
  * The shared sprint list and the calls that load it.
  *
  * @returns {{
- *   sprints: import('vue').Ref<object[]>,
- *   active: import('vue').ComputedRef<object | null>,
+ *   sprints: import('vue').Ref<import('@/api/sprints.js').Sprint[]>,
+ *   active: import('vue').ComputedRef<import('@/api/sprints.js').Sprint | null>,
  *   isLoaded: import('vue').Ref<boolean>,
- *   error: import('vue').Ref<Error | null>,
+ *   error: import('vue').Ref<import('@/api/client.js').ApiError | null>,
  *   loadSprints: () => Promise<void>,
  *   reloadSprints: () => Promise<void>,
  * }} The sprints, the active one, whether a load has ever succeeded, the last failure, and the load and reload calls.

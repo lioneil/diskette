@@ -9,8 +9,7 @@ const NO_DAYS = Object.freeze({ text: '', short: '', late: false, pace: null });
 /**
  * What a sprint's card on the Planning page shows besides the sprint's own fields.
  *
- * @param {import('vue').MaybeRefOrGetter<{ code: string, state: string, start?: string, end?: string }>} sprint - The
- *   sprint.
+ * @param {import('vue').MaybeRefOrGetter<import('@/api/sprints.js').Sprint>} sprint - The sprint.
  * @returns {{
  *   rows: import('vue').ComputedRef<object[]>,
  *   dates: import('vue').ComputedRef<string>,

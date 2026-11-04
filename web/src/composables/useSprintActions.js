@@ -22,7 +22,7 @@ const pending = ref([]);
  * change focus goes to the chevron of the sprint that started, or of the group that received the open tickets. While
  * either request waits for the server, the sprint is busy and a second press does nothing.
  *
- * @param {import('vue').MaybeRefOrGetter<{ code: string }>} sprint - The sprint.
+ * @param {import('vue').MaybeRefOrGetter<import('@/api/sprints.js').Sprint>} sprint - The sprint.
  * @returns {{
  *   startReason: import('vue').ComputedRef<string>,
  *   busy: import('vue').ComputedRef<boolean>,
@@ -64,7 +64,7 @@ export const useSprintActions = (sprint) => {
    * The dates, length and scope a start will record, as the panel's facts. An unset start is today and an unset end is
    * two weeks on, both ends counted, as the server fills them.
    *
-   * @param {{ start?: string, end?: string }} planned - The sprint.
+   * @param {import('@/api/sprints.js').Sprint} planned - The sprint.
    * @param {string} scope - The tally of its tickets.
    * @returns {{ label: string, value: string, note?: string }[]} The facts.
    */

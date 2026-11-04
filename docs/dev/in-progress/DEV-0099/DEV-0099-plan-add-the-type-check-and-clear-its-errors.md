@@ -111,12 +111,12 @@ Ticket: DEV-0099. Spec: `DEV-0099-spec-add-the-type-check-and-clear-its-errors.m
 
 **Files:** `web/src/composables/{useSprintDays,useSprintGroup,useSprintMenu,useSprintActions,useSprints}.js`.
 
-- [ ] **Step 1:** `useSprintDays.js:61`: the `@param` of `sprintDays` becomes `{ start?: string, end?: string }`, since its first line returns for a missing date. This clears `useSprintGroup.js:31`.
-- [ ] **Step 2:** `useSprintGroup.js:12`, `useSprintMenu.js:19` and `useSprintActions.js:25`: the `@param` is `import('vue').MaybeRefOrGetter<import('@/api/sprints.js').Sprint>`, with the description unchanged. This clears `useSprintGroup.js:24`, `useSprintMenu.js:30` and `useSprintActions.js:100`, `:102` and `:103`. `useSprintActions.js:67`'s inner `@param {{ start?: string, end?: string }} planned` becomes `Sprint` for the same reason (`planned.name` and `planned.goal` are read).
-- [ ] **Step 3:** `useSprints.js:7-13`: `sprints` is `import('vue').Ref<import('@/api/sprints.js').Sprint[]>`, `error` is `import('vue').Ref<import('@/api/client.js').ApiError | null>`, `active` is `import('vue').ComputedRef<import('@/api/sprints.js').Sprint | null>`, `accept`'s `@param {object[]} list` is `Sprint[]`, and the `@returns` at the foot of the file says the same three types in place of `object[]`, `object | null` and `Error | null`.
-- [ ] **Step 4:** `npx prettier --write` the five files. `npm run lint:types 2>&1 | grep -c 'error TS'` prints 24 (30 less 6). A new error in a consumer of `useSprints` is fixed at the consumer's own type.
-- [ ] **Step 5:** `npx eslint src/composables` exits 0 and `npx vitest run` exits 0.
-- [ ] **Step 6:** Commit: `fix(web): type the sprint composables with Sprint and ApiError`.
+- [x] **Step 1:** `useSprintDays.js:61`: the `@param` of `sprintDays` becomes `{ start?: string, end?: string }`, since its first line returns for a missing date. This clears `useSprintGroup.js:31`.
+- [x] **Step 2:** `useSprintGroup.js:12`, `useSprintMenu.js:19` and `useSprintActions.js:25`: the `@param` is `import('vue').MaybeRefOrGetter<import('@/api/sprints.js').Sprint>`, with the description unchanged. This clears `useSprintGroup.js:24`, `useSprintMenu.js:30` and `useSprintActions.js:100`, `:102` and `:103`. `useSprintActions.js:67`'s inner `@param {{ start?: string, end?: string }} planned` becomes `Sprint` for the same reason (`planned.name` and `planned.goal` are read).
+- [x] **Step 3:** `useSprints.js:7-13`: `sprints` is `import('vue').Ref<import('@/api/sprints.js').Sprint[]>`, `error` is `import('vue').Ref<import('@/api/client.js').ApiError | null>`, `active` is `import('vue').ComputedRef<import('@/api/sprints.js').Sprint | null>`, `accept`'s `@param {object[]} list` is `Sprint[]`, and the `@returns` at the foot of the file says the same three types in place of `object[]`, `object | null` and `Error | null`.
+- [x] **Step 4:** `npx prettier --write` the five files. `npm run lint:types 2>&1 | grep -c 'error TS'` prints 24 (30 less 6). A new error in a consumer of `useSprints` is fixed at the consumer's own type.
+- [x] **Step 5:** `npx eslint src/composables` exits 0 and `npx vitest run` exits 0.
+- [x] **Step 6:** Commit: `fix(web): type the sprint composables with Sprint and ApiError`.
 
 ### Task 7: Split the command palette's lists
 
