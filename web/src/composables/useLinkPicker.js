@@ -45,7 +45,7 @@ export const useLinkPicker = (code, writes, links) => {
   const kind = ref('blocks');
   const text = ref('');
   const term = computed(() => text.value.trim());
-  const { items: found } = useTicketSearch(term, ref(false));
+  const { ticketItems: found } = useTicketSearch(term, ref(false));
   // Tickets the open ticket already links to with the chosen kind are left out.
   const linked = computed(
     () =>

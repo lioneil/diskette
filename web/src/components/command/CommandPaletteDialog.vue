@@ -18,7 +18,7 @@ const { close } = useCommandPalette();
 const { query, commandMode, term, choose } = useCommandPaletteQuery();
 const { tickets, columnDot, columnTitle } = useBoard();
 
-const { items, group, searched, parts } = useTicketSearch(term, commandMode);
+const { items, ticketItems, commandItems, group, searched, parts } = useTicketSearch(term, commandMode);
 const { selected, select, runAt, onKeydown } = useListNavigation(items, choose, 'pal-o-', [term, commandMode]);
 </script>
 
@@ -57,7 +57,7 @@ const { selected, select, runAt, onKeydown } = useListNavigation(items, choose, 
       <div v-if="!commandMode && items.length" class="palette-group" role="presentation">{{ group }}</div>
       <template v-if="commandMode">
         <Button
-          v-for="(c, i) in items"
+          v-for="(c, i) in commandItems"
           :id="`pal-o-${i}`"
           :key="c.label"
           variant="bare"
@@ -82,11 +82,11 @@ const { selected, select, runAt, onKeydown } = useListNavigation(items, choose, 
             ></span
           >
         </Button>
-        <div v-if="!items.length" class="palette-empty">No command matches “{{ term }}”.</div>
+        <div v-if="!commandItems.length" class="palette-empty">No command matches “{{ term }}”.</div>
       </template>
       <template v-else>
         <Button
-          v-for="(t, i) in items"
+          v-for="(t, i) in ticketItems"
           :id="`pal-o-${i}`"
           :key="t.code"
           variant="bare"
@@ -115,7 +115,7 @@ const { selected, select, runAt, onKeydown } = useListNavigation(items, choose, 
             >{{ columnTitle(t.column) }}
           </span>
         </Button>
-        <div v-if="searched && !items.length" class="palette-empty">
+        <div v-if="searched && !ticketItems.length" class="palette-empty">
           No ticket matches “{{ term }}”. Try a code like {{ tickets[0]?.code || 'ABC-0001' }}.
         </div>
         <div v-if="!term" class="palette-empty dk-palette-hint">Type &gt; to run a command</div>

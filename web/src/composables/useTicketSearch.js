@@ -13,10 +13,12 @@ import { useRecent } from '@/composables/useRecent.js';
  * @param {import('vue').Ref<boolean>} commandMode - Whether the palette lists commands.
  * @returns {{
  *   items: import('vue').ComputedRef<Array<import('@/api/tickets.js').Ticket | { label: string, icon: import('vue').Component, kbd?: string[], run: () => void }>>,
+ *   ticketItems: import('vue').ComputedRef<import('@/api/tickets.js').Ticket[]>,
+ *   commandItems: import('vue').ComputedRef<{ label: string, icon: import('vue').Component, kbd?: string[], run: () => void }[]>,
  *   group: import('vue').ComputedRef<string>,
  *   searched: import('vue').ComputedRef<boolean>,
  *   parts: (text: string, q: string) => Array<{ text: string, mark?: boolean }>,
- * }} The entries to list, the heading of the group they are in, whether the server's answer for the current text has
+ * }} The entries to list, the tickets alone, the commands alone, the heading of the group they are in, whether the server's answer for the current text has
  *   arrived, and the function that splits text around each occurrence of the search text q, so the matches can be
  *   marked.
  */
@@ -30,11 +32,12 @@ export const useTicketSearch = (term, commandMode) => {
   const settled = ref(null);
   let turn = 0;
 
-  const items = computed(() => {
-    if (commandMode.value) {
-      const t = term.value.toLowerCase();
-      return commands.value.filter((c) => c.label.toLowerCase().includes(t));
-    }
+  const commandItems = computed(() => {
+    const t = term.value.toLowerCase();
+    return commands.value.filter((c) => c.label.toLowerCase().includes(t));
+  });
+
+  const ticketItems = computed(() => {
     if (term.value) {
       // The server's text search reads titles and bodies, so a code is matched here, on the board's tickets.
       const t = term.value.toLowerCase();
@@ -46,6 +49,8 @@ export const useTicketSearch = (term, commandMode) => {
     }
     return recent.value.map((code) => tickets.value.find((t) => t.code === code)).filter(Boolean);
   });
+
+  const items = computed(() => (commandMode.value ? commandItems.value : ticketItems.value));
 
   const group = computed(() => (term.value ? 'Tickets' : 'Recently opened'));
   const searched = computed(() => !commandMode.value && term.value !== '' && settled.value === term.value);
@@ -89,5 +94,5 @@ export const useTicketSearch = (term, commandMode) => {
     return out;
   };
 
-  return { items, group, searched, parts };
+  return { items, ticketItems, commandItems, group, searched, parts };
 };
