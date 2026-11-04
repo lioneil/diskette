@@ -89,7 +89,6 @@ Held 2026-11-05, when the sprint closed nine days early with every ticket done: 
 - File and line references in the Sprint 3 tickets went stale after each refactor merged, and eight tickets needed a refresh pass.
 - The linters and reviewers missed a design rule on DEV-0057 (a radio hint built by its consumer), and the `local/no-global-component-class` suppressions in 9 files belong to no ticket.
 - Sprint file names keep the slug of their first name: `SPRINT-0003-a-tidier-ticket-drawer.md` holds "Style guide migration", and both Sprint 4 and Sprint 5 files are named `planning-page-polish`.
-- Sprint 1 closed with an empty retro.
 
 ### What can be improved
 
@@ -99,4 +98,4 @@ Held 2026-11-05, when the sprint closed nine days early with every ticket done: 
 - Cite a symbol or selector next to each line number in a ticket, so a stale reference is quick to find again.
 - Name the owning ticket for every suppressed rule, starting with `local/no-global-component-class`.
 - Keep blocker links to real code dependencies: DEV-0104 blocking DEV-0105 is an ordering choice, so the link should go if DEV-0105 goes first.
-- Hold the retro when the sprint closes, in a file of its own, and keep sprint file names in step with the sprint's name (filed as a ticket).
+- Keep sprint file names in step with the sprint's name, and give a retro, when a sprint has one, a dated file of its own (filed as DEV-0121).

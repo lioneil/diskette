@@ -6,14 +6,14 @@ assignee: lioneil
 reporter: lioneil
 points: 5
 created: 2026-11-05T02:18:33+08:00
-updated: 2026-11-05T02:18:33+08:00
+updated: 2026-11-05T02:44:46+08:00
 ---
 
 Each sprint gets a folder of its own under `docs/dev/sprints/`, holding the sprint file and its retro as a separate dated file, the way each ticket has its folder. Requested by the user on 2026-11-05, while closing SPRINT-0002.
 
 ### Need / Pain / Gain
 
-Sprints are flat files today, `docs/dev/sprints/<code>-<slug>.md` (`internal/store/sprint.go`, `SprintFileName`), and the retro is a `## Retro` heading at the end of the sprint body. The slug stays from the sprint's first name: `SPRINT-0003-a-tidier-ticket-drawer.md` holds "Style guide migration", and the Sprint 4 and Sprint 5 files are both named `planning-page-polish`. The retro has no command and is written by hand into the sprint file, and SPRINT-0001 closed with it empty.
+Sprints are flat files today, `docs/dev/sprints/<code>-<slug>.md` (`internal/store/sprint.go`, `SprintFileName`), and the retro is a `## Retro` heading at the end of the sprint body. The slug stays from the sprint's first name: `SPRINT-0003-a-tidier-ticket-drawer.md` holds "Style guide migration", and the Sprint 4 and Sprint 5 files are both named `planning-page-polish`. The retro has no command and is written by hand into the sprint file.
 
 ### Business Value
 
@@ -27,7 +27,7 @@ As a team member, I want each sprint in its own folder with its retro beside it,
 
 1. [ ] A sprint is stored as `docs/dev/sprints/SPRINT-0003/SPRINT-0003-<short-subject>.md`, where the short subject is the slug of the sprint's name. `diskette sprint new` creates the folder and the file.
 2. [ ] Renaming a sprint (`diskette sprint edit --name`, the API, MCP or the board) renames its file to the new slug.
-3. [ ] A retro is a file in the sprint's folder, `SPRINT-0003-retro-YYYY-MM-DD.md`, dated the day it is held. A command writes it from a body file (for example `diskette sprint retro SPRINT-0003 --body-file retro.md`), and the sprint file has no `## Retro` heading.
+3. [ ] A retro is optional. When a sprint has one, it is a file in the sprint's folder, `SPRINT-0003-retro-YYYY-MM-DD.md`, dated the day it is held. A command writes it from a body file (for example `diskette sprint retro SPRINT-0003 --body-file retro.md`), and the sprint file has no `## Retro` heading.
 4. [ ] `diskette doctor --fix` moves each flat sprint file into its folder, renames it to its current name's slug, and moves a non-empty `## Retro` section into a retro file dated the sprint's end or completion day; `diskette check` reports a flat sprint file.
 5. [ ] Every reader of sprints (the CLI, the API, MCP, the board and `diskette import`) finds sprints in the new layout, and the sprint's API record names its retro files.
 
