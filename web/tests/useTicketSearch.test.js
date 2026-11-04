@@ -34,4 +34,14 @@ describe('useTicketSearch', () => {
     const { items } = useTicketSearch(ref('dup'), ref(true));
     expect(items.value.map((c) => c.label)).toEqual(['Duplicate ticket']);
   });
+
+  it('exposes the tickets and the commands apart, and reads the list of the current mode', () => {
+    const tickets = useTicketSearch(ref('abc'), ref(false));
+    expect(tickets.ticketItems.value.map((t) => t.code)).toEqual(['ABC-0001', 'ABC-0002']);
+    expect(tickets.items.value).toEqual(tickets.ticketItems.value);
+
+    const palette = useTicketSearch(ref('dup'), ref(true));
+    expect(palette.commandItems.value.map((c) => c.label)).toEqual(['Duplicate ticket']);
+    expect(palette.items.value).toEqual(palette.commandItems.value);
+  });
 });

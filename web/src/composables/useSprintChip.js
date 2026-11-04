@@ -75,7 +75,7 @@ export const useSprintChip = (chip, panel) => {
    * @returns {HTMLElement | null} The chip.
    */
   const chipElement = () => {
-    const value = /** @type {HTMLElement & { $el?: HTMLElement }} */ (toValue(chip));
+    const value = /** @type {(HTMLElement & { $el?: HTMLElement }) | null} */ (toValue(chip));
     return value?.$el ?? value ?? null;
   };
 

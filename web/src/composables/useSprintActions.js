@@ -64,7 +64,7 @@ export const useSprintActions = (sprint) => {
    * The dates, length and scope a start will record, as the panel's facts. An unset start is today and an unset end is
    * two weeks on, both ends counted, as the server fills them.
    *
-   * @param {import('@/api/sprints.js').Sprint} planned - The sprint.
+   * @param {{ start?: string, end?: string }} planned - The sprint.
    * @param {string} scope - The tally of its tickets.
    * @returns {{ label: string, value: string, note?: string }[]} The facts.
    */

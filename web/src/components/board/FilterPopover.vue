@@ -4,7 +4,7 @@ import Button from '@/components/controls/Button.vue';
 import DropMenu from '@/components/controls/DropMenu.vue';
 import { useFilterMenu } from '@/composables/useFilterMenu.js';
 
-// One filter menu. options are { value, label, handle?, nobody? }; the selection is a list of values.
+// One filter menu. options are { value, label, prio?, handle?, nobody? }; the selection is a list of values.
 const props = defineProps({
   label: { type: String, required: true },
   options: {

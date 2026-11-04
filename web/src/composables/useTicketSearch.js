@@ -18,9 +18,9 @@ import { useRecent } from '@/composables/useRecent.js';
  *   group: import('vue').ComputedRef<string>,
  *   searched: import('vue').ComputedRef<boolean>,
  *   parts: (text: string, q: string) => Array<{ text: string, mark?: boolean }>,
- * }} The entries to list, the tickets alone, the commands alone, the heading of the group they are in, whether the server's answer for the current text has
- *   arrived, and the function that splits text around each occurrence of the search text q, so the matches can be
- *   marked.
+ * }} The entries to list, the tickets alone, the commands alone, the heading of the group they are in, whether the
+ *   server's answer for the current text has arrived, and the function that splits text around each occurrence of the
+ *   search text q, so the matches can be marked.
  */
 export const useTicketSearch = (term, commandMode) => {
   const { commands } = useCommands();

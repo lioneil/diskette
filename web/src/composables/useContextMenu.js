@@ -14,7 +14,7 @@ import { toValue } from 'vue';
  */
 export const useContextMenu = (menu, anchor) => {
   const button = () => {
-    const a = /** @type {HTMLElement & { $el?: HTMLElement }} */ (toValue(anchor));
+    const a = /** @type {(HTMLElement & { $el?: HTMLElement }) | null} */ (toValue(anchor));
     return a?.$el ?? a;
   };
 
