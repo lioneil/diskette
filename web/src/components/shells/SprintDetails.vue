@@ -9,15 +9,11 @@ import { useSprintFilter } from '@/composables/useSprintFilter.js';
  * A sprint's details, the same in the app bar's popover and in the phone's bottom sheet. The bar is how many of the
  * sprint's points are done; the tick on it is how much of its time has gone, so a bar short of its tick is behind
  * pace. The button shows only the sprint's tickets on the board, or every ticket again.
- *
- * @typedef {Object} Props
- * @property {Object} sprint - The sprint: `code`, `name`, `start`, `end`, `goal`, `done_points` and `scope_points`.
- * @property {Object} days - Where today falls in it: `text`, `late` and `pace`, from `sprintDays`.
  */
-
-/** @type {Props} */
 const props = defineProps({
+  /** The sprint: `code`, `name`, `start`, `end`, `goal`, `done_points` and `scope_points`. */
   sprint: { type: Object, required: true },
+  /** Where today falls in it: `text`, `late` and `pace`, from `sprintDays`. */
   days: { type: Object, required: true },
 });
 

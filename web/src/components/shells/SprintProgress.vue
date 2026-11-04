@@ -4,15 +4,11 @@ import { useSprintDetails } from '@/composables/useSprintDetails.js';
 /**
  * A sprint's progress: the bar is how many of its points are done, the tick on it is how much of its time has gone, so
  * a bar short of its tick is behind pace, and the numbers say the same in text. The bar is decorative.
- *
- * @typedef {Object} Props
- * @property {Object} sprint - The sprint: `done_points` and `scope_points`.
- * @property {Object} days - Where today is in it: `text`, `late` and `pace` (null draws no tick), from `sprintDays`.
  */
-
-/** @type {Props} */
 const props = defineProps({
+  /** The sprint: `done_points` and `scope_points`. */
   sprint: { type: Object, required: true },
+  /** Where today is in it: `text`, `late` and `pace` (null draws no tick), from `sprintDays`. */
   days: { type: Object, required: true },
 });
 

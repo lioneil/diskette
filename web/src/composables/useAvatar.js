@@ -1,7 +1,17 @@
 import { computed } from 'vue';
 import { useMeta } from '@/composables/useMeta.js';
 
-// The name, kind and initials an avatar shows for a team member. handle returns the member's handle.
+/**
+ * Provides the name, kind and initials an avatar shows for a team member.
+ *
+ * @param {() => string} handle - Returns the member's handle.
+ * @returns {{
+ *   name: import('vue').ComputedRef<string>,
+ *   agent: import('vue').ComputedRef<boolean>,
+ *   initials: import('vue').ComputedRef<string>,
+ * }} The member's name (the handle when the team has no such member), whether the member is an agent, and the
+ *   member's initials in capitals.
+ */
 export const useAvatar = (handle) => {
   const { meta } = useMeta();
 

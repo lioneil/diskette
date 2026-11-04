@@ -1,8 +1,17 @@
 import { computed } from 'vue';
 import { useCommandPalette } from '@/composables/useCommandPalette.js';
 
-// What the palette's query asks for: a leading > switches to commands, and term is the rest, trimmed.
-// choose acts on the entry picked: a command runs, a ticket opens.
+/**
+ * Provides what the palette's query asks for: a leading > switches to commands, and the term is the rest, trimmed.
+ *
+ * @returns {{
+ *   query: import('vue').Ref<string>,
+ *   commandMode: import('vue').ComputedRef<boolean>,
+ *   term: import('vue').ComputedRef<string>,
+ *   choose: (item: { code?: string, run?: () => void }) => void,
+ * }} The query, whether it asks for commands, the term, and the function that acts on the entry picked: a command
+ *   runs, a ticket opens.
+ */
 export const useCommandPaletteQuery = () => {
   const { query, openTicket } = useCommandPalette();
 

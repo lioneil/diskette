@@ -2,9 +2,23 @@ import { onBeforeUnmount, ref, watch } from 'vue';
 
 const LEAST = 3;
 
-// The headings of the Markdown shown in the element scroller returns, grouped by the file they come
-// from, with the one in view marked. The outline is grouped by the file the headings come from: the
-// ticket, each document, and the comments together.
+/**
+ * Provides the headings of the Markdown shown in the element scroller returns, with the one in view marked. The outline
+ * is grouped by the file the headings come from: the ticket, each document, and the comments together.
+ *
+ * @param {() => globalThis.HTMLElement | null | undefined} scroller - Returns the element that holds the Markdown and
+ *   scrolls.
+ * @returns {{
+ *   headings: import('vue').Ref<Array<{ text: string, level: number }>>,
+ *   groups: import('vue').Ref<Array<{ label: string, file: string, items: number[] }>>,
+ *   active: import('vue').Ref<number>,
+ *   LEAST: number,
+ *   go: (n: number) => void,
+ * }} The headings, each with its text and level, the headings grouped by the file they come from, each group with its
+ *   label, its file name and the indexes of its headings, the index of the heading in view (-1 when there is none), the
+ *   fewest headings worth showing an outline for, and the function that scrolls to the heading at an index, opening the
+ *   document that holds it when it is closed.
+ */
 export const useOutline = (scroller) => {
   const headings = ref([]);
   const groups = ref([]);

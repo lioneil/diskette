@@ -13,6 +13,7 @@ const BACKLOG = Object.freeze({ code: 'backlog', name: 'Backlog', state: 'backlo
  * either changes the page. A sprint's rows are the tickets whose sprint is its code; the backlog's rows are the open
  * tickets in no sprint, a ticket being open when its column is not one the project marks resolved. A group's rows
  * follow their stored planning order, then the board's column order and the order of its lane.
+ *
  * @returns {{
  *   active: import('vue').ComputedRef<object | null>,
  *   planned: import('vue').ComputedRef<object[]>,

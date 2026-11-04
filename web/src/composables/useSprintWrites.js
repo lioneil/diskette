@@ -9,6 +9,7 @@ import { useToast } from '@/composables/useToast.js';
  * The four changes the Planning page makes to a sprint. A change that works loads the sprints and the tickets again
  * (completing a sprint moves tickets), toasts, and has a screen reader say so, with the CLI's wording. One the server
  * refuses toasts the server's message and resolves to null.
+ *
  * @returns {{
  *   plan: (fields: object) => Promise<object | null>,
  *   edit: (code: string, fields: object, hash: string) => Promise<object | null>,

@@ -1,7 +1,13 @@
 import { ref, watch } from 'vue';
 import { useLiveUpdates } from '@/composables/useLiveUpdates.js';
 
-// A change arriving makes the live status icon pulse three times.
+/**
+ * Provides the state of the live status icon: a change arriving makes it pulse three times.
+ *
+ * @returns {{
+ *   isRinging: import('vue').Ref<boolean>,
+ * }} Whether the icon is pulsing.
+ */
 export const useLivePulse = () => {
   const { pulse } = useLiveUpdates();
   const isRinging = ref(false);

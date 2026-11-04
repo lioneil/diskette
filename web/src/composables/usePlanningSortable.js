@@ -18,6 +18,7 @@ const stillMotion = () => globalThis.matchMedia?.('(prefers-reduced-motion: redu
  * the drop line; on the drop the row is put back where Vue rendered it and the move is made through the ticket writes,
  * which render it in its new place. The line goes to any place in a group, whatever the columns of its rows. Live
  * reloads wait while a row is dragged and until its move is answered.
+ *
  * @param {import('vue').MaybeRefOrGetter<HTMLElement | null>} list - The group's list element.
  * @param {import('vue').MaybeRefOrGetter<boolean>} draggable - Whether the group takes drags.
  */

@@ -119,6 +119,27 @@ const retry = () => {
   connect();
 };
 
+/**
+ * Provides the one event stream of the whole app, shared by every caller, and what its events mean for the views on
+ * screen. A drag holds the board's reloads: replacing the lanes while SortableJS has moved the dragged card into
+ * another one would leave Vue patching a page it no longer matches. The reloads asked for meanwhile run once, on
+ * release.
+ *
+ * @returns {{
+ *   start: (openCodeFn?: () => string | null | undefined) => void,
+ *   retry: () => void,
+ *   hold: () => void,
+ *   release: () => void,
+ *   isConnected: import('vue').Ref<boolean>,
+ *   refreshed: import('vue').Ref<number>,
+ *   pulse: import('vue').Ref<number>,
+ *   lastEvent: import('vue').Ref<import('@/api/events.js').Event | null>,
+ * }} The function that opens the stream once, taking a function that returns the code of the ticket on screen, or
+ *   nothing, the function that opens a fresh stream now and loads what it may have missed, the function that holds the
+ *   board's reloads, the function that runs the reloads held, whether the stream is up, the counter that rises when the
+ *   open ticket should be fetched again, the counter that rises when any change arrived, and the latest event, which an
+ *   open edit compares with the hash it began from.
+ */
 export const useLiveUpdates = () => {
   return { start, retry, hold, release, isConnected, refreshed, pulse, lastEvent };
 };

@@ -5,8 +5,6 @@ import { useBoard } from './useBoard.js';
 import { useDoneWindow } from './useDoneWindow.js';
 import { useMeta } from './useMeta.js';
 
-// Filter, sort and grouping for the board. Never mutates its inputs.
-
 const { matchesText } = useTicketMatch();
 
 const PRIORITY_RANK = { Critical: 0, High: 1, Medium: 2, Low: 3, Trivial: 4 };
@@ -202,6 +200,30 @@ const isolateColumn = (name) => {
   if (!open) for (const n of shownNames()) if (n !== name) collapsed.add(n);
 };
 
+/**
+ * Provides the filter, sort and grouping for the board. It never mutates its inputs.
+ *
+ * @returns {{
+ *   text: import('vue').Ref<string>,
+ *   filters: { type: string[], priority: string[], assignee: string[], label: string[], sprint: string[] },
+ *   sort: { field: string },
+ *   filtering: import('vue').ComputedRef<boolean>,
+ *   viewColumns: import('vue').ComputedRef<{ name: string, tickets: import('@/api/tickets.js').Ticket[], total: number, hidden: number }[]>,
+ *   collapsed: Set<string>,
+ *   toggleColumn: (name: string) => void,
+ *   isolated: (name: string) => boolean,
+ *   isolateColumn: (name: string) => void,
+ *   DEFAULT_FILTERS: { type: string[], priority: string[], assignee: string[], label: string[], sprint: string[] },
+ *   NONE: string,
+ *   PRIORITY_RANK: Record<string, number>,
+ *   SORT_FIELDS: string[],
+ * }} The filter text, the values chosen in each filter menu, the sort (its field is one of SORT_FIELDS), whether the
+ *   board is filtering, the shown lanes each with the tickets it lists, its total and how many a Done window hides,
+ *   the names of the collapsed lanes (kept in this browser, per project folder), the function that collapses or opens
+ *   a lane, whether a lane is the one left open, the function that collapses every lane but one (or opens them all
+ *   again when it is already the only one open), the filters with nothing chosen, the filter value that selects tickets
+ *   with no assignee or no sprint, the rank of each priority name, and the sort fields.
+ */
 export const useBoardView = () => {
   return {
     text,

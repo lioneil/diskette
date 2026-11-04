@@ -4,13 +4,9 @@ import { usePlanningFilter } from '@/composables/usePlanningFilter.js';
 /**
  * How many of a group's tickets match the Planning filter, such as "3 of 10 match", for the sub line of the group's
  * heading. It shows nothing while the filter is empty or for a group with no tickets.
- *
- * @typedef {Object} Props
- * @property {{ code: string }} group - The group, a sprint or the backlog.
  */
-
-/** @type {Props} */
 defineProps({
+  /** The group, a sprint or the backlog. */
   group: { type: Object, required: true },
 });
 

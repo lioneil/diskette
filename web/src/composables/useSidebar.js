@@ -60,6 +60,21 @@ const wire = (code) => {
   });
 };
 
+/**
+ * Provides the sidebar's state. Beside the board the sidebar is a column that can be hidden; on a phone it is a bottom
+ * sheet over a scrim.
+ *
+ * @returns {{
+ *   shown: import('vue').Ref<boolean>,
+ *   isPhone: import('vue').Ref<boolean>,
+ *   toggle: () => void,
+ *   closeSheet: () => void,
+ *   closeOnEscape: () => boolean,
+ * }} Whether the sidebar is shown, whether the window is phone width, the function that shows or hides it (nothing on a
+ *   phone while a ticket is open, because the board and sidebar are both inert), the function that closes the sheet on
+ *   a phone, and the function that closes the phone's sheet on Escape and returns whether it did; the ticket panel and
+ *   the dialogs handle their own.
+ */
 export const useSidebar = () => {
   const { code, isOpen } = useTicketRoute();
   if (!scope) wire(code);

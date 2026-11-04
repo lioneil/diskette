@@ -1,9 +1,17 @@
 import { nextTick, onBeforeUnmount, onMounted, watch } from 'vue';
 import { useTicketRoute } from '@/composables/useTicketRoute.js';
 
-// How the board moves: the wheel glides it sideways and the arrow keys step between cards. While a
-// ticket is open the board and the sidebar sit under a scrim and are inert (the shell sets that), so
-// Tab and clicks reach only the panel. When it closes, focus goes back to the card that opened it.
+/**
+ * Moves the board: the wheel glides it sideways and the arrow keys step between cards. While a ticket is open the
+ * board and the sidebar sit under a scrim and are inert (the shell sets that), so Tab and clicks reach only the
+ * panel. When it closes, focus goes back to the card that opened it.
+ *
+ * @param {import('vue').Ref} board - The board's scrolling element.
+ * @returns {{
+ *   onKeydown: (e: globalThis.KeyboardEvent) => void,
+ * }} The keydown handler that moves between cards: up and down within a column, left and right to the neighboring
+ *   column that has cards.
+ */
 export const useBoardScroll = (board) => {
   const { code } = useTicketRoute();
 

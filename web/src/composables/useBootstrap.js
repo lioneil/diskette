@@ -5,7 +5,9 @@ import { useMeta } from '@/composables/useMeta.js';
 import { useShortcuts } from '@/composables/useShortcuts.js';
 import { useTicketRoute } from '@/composables/useTicketRoute.js';
 
-// What the app does once at start: load the project, follow its changes, bind the keys, title the page.
+/**
+ * Does what the app does once at start: loads the project, follows its changes, binds the keys and titles the page.
+ */
 export const useBootstrap = () => {
   const { code } = useTicketRoute();
   const { loadMeta } = useMeta();

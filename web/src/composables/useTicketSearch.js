@@ -5,8 +5,21 @@ import { useCommands } from '@/composables/useCommands.js';
 import { useDebounce } from '@/composables/useDebounce.js';
 import { useRecent } from '@/composables/useRecent.js';
 
-// What the command palette lists. Empty, it lists the tickets opened lately; text searches tickets;
-// in command mode it lists the commands. term is the trimmed search text.
+/**
+ * Provides what the command palette lists. Empty, it lists the tickets opened lately; text searches tickets; in command
+ * mode it lists the commands.
+ *
+ * @param {import('vue').Ref<string>} term - The trimmed search text.
+ * @param {import('vue').Ref<boolean>} commandMode - Whether the palette lists commands.
+ * @returns {{
+ *   items: import('vue').ComputedRef<Array<import('@/api/tickets.js').Ticket | { label: string, icon: import('vue').Component, kbd?: string[], run: () => void }>>,
+ *   group: import('vue').ComputedRef<string>,
+ *   searched: import('vue').ComputedRef<boolean>,
+ *   parts: (text: string, q: string) => Array<{ text: string, mark?: boolean }>,
+ * }} The entries to list, the heading of the group they are in, whether the server's answer for the current text has
+ *   arrived, and the function that splits text around each occurrence of the search text q, so the matches can be
+ *   marked.
+ */
 export const useTicketSearch = (term, commandMode) => {
   const { commands } = useCommands();
   const { tickets } = useBoard();

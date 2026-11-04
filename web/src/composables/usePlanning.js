@@ -9,6 +9,7 @@ import { useSprints } from '@/composables/useSprints.js';
  * it), error when no sprint was ever loaded and a load failed or the board has no tickets because their load failed,
  * empty when the project has no sprint, and ready otherwise. A failed reload of a page that has loaded leaves it as it
  * is.
+ *
  * @returns {{
  *   state: import('vue').ComputedRef<'loading' | 'error' | 'empty' | 'ready'>,
  *   reload: () => Promise<void>,

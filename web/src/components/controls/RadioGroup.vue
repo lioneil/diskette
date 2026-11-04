@@ -5,20 +5,20 @@ import RadioOption from './RadioOption.vue';
 /**
  * A labelled group of radio buttons that share one choice. The label is the group's legend, and every option's input
  * takes the group's name, so the arrow keys move between them.
+ */
+
+/**
+ * One option of the group.
  *
- * @typedef {Object} Option
+ * @typedef {object} Option
  * @property {string} value - The value the v-model takes when the option is chosen.
  * @property {string} label - The option's visible label.
  * @property {string} [hint] - Help shown under the option's label and read as its description.
- *
- * @typedef {Object} Props
- * @property {string} label - The group's legend.
- * @property {Option[]} options - The options, in order.
  */
-
-/** @type {Props} */
 defineProps({
+  /** The group's legend. */
   label: { type: String, required: true },
+  /** The options, in order. */
   options: { type: Array, required: true },
 });
 const model = defineModel({ type: String, default: '' });

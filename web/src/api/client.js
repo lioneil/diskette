@@ -1,6 +1,12 @@
 // The server's API. Every call throws an Error with the API's message and hint, and for a conflict the ticket file's
 // current hash and content.
 
+/**
+ * An Error the client throws, carrying what the API's error answer says.
+ *
+ * @typedef {Error & { hint: string, code?: string, status?: number, hash?: string, content?: string, offline?: boolean }} ApiError
+ */
+
 const fail = async (res) => {
   const body = await res.json().catch(() => ({}));
   const info = body.error || {};
@@ -13,6 +19,14 @@ const fail = async (res) => {
   });
 };
 
+/**
+ * Fetches a URL and returns the response, which is known to be ok.
+ *
+ * @param {string} url - The URL to fetch.
+ * @param {globalThis.RequestInit} [init] - The fetch options.
+ * @returns {Promise<Response>} The response.
+ * @throws {ApiError} When the server cannot be reached, with `offline` set, or answers a status that is not ok.
+ */
 export const request = async (url, init) => {
   let res;
   try {
@@ -28,10 +42,26 @@ export const request = async (url, init) => {
   return res;
 };
 
+/**
+ * Fetches a URL and returns the answer's JSON.
+ *
+ * @param {string} url - The URL to fetch.
+ * @returns {Promise<object>} The parsed JSON answer.
+ * @throws {ApiError} When the server cannot be reached or answers a status that is not ok.
+ */
 export const json = async (url) => (await request(url)).json();
 
-// Sends body, when given, as JSON with method, and returns the answer's JSON, or null for an answer with no body. A
-// request made with keepalive is completed by the browser even while the page goes away.
+/**
+ * Sends body, when given, as JSON with method, and returns the answer's JSON, or null for an answer with no body. A
+ * request made with keepalive is completed by the browser even while the page goes away.
+ *
+ * @param {string} method - The HTTP method.
+ * @param {string} url - The URL to send to.
+ * @param {object} [body] - The JSON body, left out to send none.
+ * @param {boolean} [keepalive] - Whether the browser completes the request while the page goes away, false when omitted.
+ * @returns {Promise<object | null>} The parsed JSON answer, or null for an answer with no body.
+ * @throws {ApiError} When the server cannot be reached or answers a status that is not ok.
+ */
 export const send = async (method, url, body, keepalive = false) => {
   const init = { method };
   if (keepalive) init.keepalive = true;

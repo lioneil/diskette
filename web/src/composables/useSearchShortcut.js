@@ -1,7 +1,12 @@
 import { onBeforeUnmount, onMounted } from 'vue';
 
-// "/" jumps to the field unless the key is meant for something else. enabled turns the shortcut off for
-// a field that does not want it.
+/**
+ * Focuses a field when "/" is pressed, unless the key is meant for something else.
+ *
+ * @param {import('vue').Ref<{ focus: () => void } | null>} input - The field to focus.
+ * @param {() => boolean} [enabled] - Returns whether the shortcut is on, so a field that does not want it can turn it
+ *   off; always on when omitted.
+ */
 export const useSearchShortcut = (input, enabled = () => true) => {
   const onKey = (e) => {
     if (!enabled()) return;

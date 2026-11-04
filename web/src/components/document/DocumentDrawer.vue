@@ -19,27 +19,23 @@ import { useDocumentLabel } from '@/composables/useDocumentLabel.js';
  * The document drawer: one of the ticket's documents, rendered at a reading width beside the ticket drawer, or over
  * it in a narrow window. Its header names the document and copies its path, opens the file and closes the drawer;
  * its body scrolls on its own under an outline of the document's headings.
- *
- * @typedef {Object} Props
- * @property {{ kind: string, path: string }} doc - The document shown.
- * @property {string} code - The ticket's code, which the back button names.
- * @property {string} root - The tickets root its links resolve against.
- * @property {import('@/composables/useDrawerStack.js').StackPanel} panel - The drawer's own width.
- * @property {import('@/composables/useDrawerStack.js').StackPanel} margin - The reading margin to its right.
- * @property {boolean} cover - Whether it covers the ticket drawer, in a narrow window or on a phone.
- * @property {number} finalWidth - The width its content keeps while the drawer opens or closes beside the ticket.
- * @property {boolean} focusOnOpen - Whether the heading takes the focus when the drawer mounts.
  */
-
-/** @type {Props} */
 const props = defineProps({
+  /** The document shown. */
   doc: { type: Object, required: true },
+  /** The ticket's code, which the back button names. */
   code: { type: String, required: true },
+  /** The tickets root its links resolve against. */
   root: { type: String, default: '' },
+  /** The drawer's own width. */
   panel: { type: Object, required: true },
+  /** The reading margin to its right. */
   margin: { type: Object, required: true },
+  /** Whether it covers the ticket drawer, in a narrow window or on a phone. */
   cover: { type: Boolean, default: false },
+  /** The width its content keeps while the drawer opens or closes beside the ticket. */
   finalWidth: { type: Number, default: 0 },
+  /** Whether the heading takes the focus when the drawer mounts. */
   focusOnOpen: { type: Boolean, default: false },
 });
 

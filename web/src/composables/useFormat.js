@@ -1,6 +1,3 @@
-// Date text for the ticket view. A date without a time (a due date) is a calendar day and is read
-// as UTC so it never slips a day; a full timestamp is shown in the viewer's own zone.
-
 const DAY_ONLY = /^\d{4}-\d{2}-\d{2}$/;
 
 const formatDay = (iso) => {
@@ -36,7 +33,21 @@ const relativeTime = (iso, now = Date.now()) => {
 // Upper-cases the first letter.
 const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
 
-// Small text formatters shared by the views.
+/**
+ * Provides the small text formatters shared by the views. A date without a time (a due date) is a calendar day and is
+ * read as UTC so it never slips a day; a full timestamp is shown in the viewer's own zone.
+ *
+ * @returns {{
+ *   formatDay: (iso: string) => string,
+ *   formatDate: (iso: string) => string,
+ *   relativeTime: (iso: string, now?: number) => string,
+ *   cap: (s: string) => string,
+ *   count: (n: number, noun: string) => string,
+ * }} The function that formats a date as a calendar day, the function that formats a date (with the time when it has
+ *   one), the function that says how long ago a timestamp was ("just now", "3 hours ago", with `now` in milliseconds,
+ *   the current time when omitted), the function that upper-cases the first letter, and the function that gives a
+ *   count with its noun, plural unless the count is 1.
+ */
 export const useFormat = () => {
   const count = (n, noun) => `${n} ${noun}${n === 1 ? '' : 's'}`;
   return { formatDay, formatDate, relativeTime, cap, count };

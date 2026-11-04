@@ -3,6 +3,7 @@ import { useRoute } from 'vue-router';
 
 /**
  * Which page the address shows: the Planning page for /planning and its ticket routes, the board for any other path.
+ *
  * @returns {{ view: import('vue').ComputedRef<'board' | 'planning'> }} The view's name.
  */
 export const useCurrentView = () => {

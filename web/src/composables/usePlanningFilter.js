@@ -10,6 +10,7 @@ const isFiltering = computed(() => query.value !== '');
 /**
  * The filter of the Planning page. A group's rows narrow to the tickets whose code or title contain the text, while
  * the group's totals and planning order stay those of the whole group.
+ *
  * @returns {{
  *   text: import('vue').Ref<string>,
  *   isFiltering: import('vue').ComputedRef<boolean>,

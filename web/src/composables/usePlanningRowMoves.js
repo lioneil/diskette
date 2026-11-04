@@ -25,6 +25,7 @@ const queued = new Map();
  * changes at once and goes back when the server refuses, and each is announced for a screen reader. A viewer without
  * write access makes no request. A move the caller asks to animate also shows where the row went, once the page shows
  * the new order.
+ *
  * @returns {{
  *   onMoveKey: (e: KeyboardEvent) => Promise<void>,
  *   moveToGroup: (code: string, group: object, position?: number | null, motion?: { animate?: boolean }) => Promise<void>,

@@ -16,7 +16,7 @@ import { useTicketRoute } from '@/composables/useTicketRoute.js';
  * @param {import('vue').MaybeRefOrGetter<object | null>} drawer.ticket - The ticket on screen, or null while it loads.
  * @param {import('vue').MaybeRefOrGetter<Array<{ kind: string, path: string }>>} drawer.docs - Its documents, in the
  *   order the Documents section lists them.
- * @param {{ toggle: Function, close: Function }} drawer.documents - The document drawer's state.
+ * @param {{ toggle: (path: string, options?: { returnFocus?: boolean }) => Promise<void>, close: (options?: { returnFocus?: boolean }) => Promise<void> }} drawer.documents - The document drawer's state.
  * @param {import('vue').MaybeRefOrGetter<boolean>} drawer.cover - Whether an open document covers the ticket.
  * @param {import('vue').Ref<{ openField: (field: string) => void } | null>} drawer.fields - The ticket's fields.
  * @param {import('vue').Ref<{ edit: () => void } | null>} drawer.description - The ticket's description.
