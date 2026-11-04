@@ -1,9 +1,9 @@
 <script setup>
 import { computed } from 'vue';
+import Flex from '@/components/containers/Flex.vue';
 import Avatar from '@/components/controls/Avatar.vue';
 import Button from '@/components/controls/Button.vue';
 import SectionLabel from '@/components/controls/SectionLabel.vue';
-import Flex from '@/components/containers/Flex.vue';
 import IllustrationBoard from '@/components/illustrations/IllustrationBoard.vue';
 import IllustrationChat from '@/components/illustrations/IllustrationChat.vue';
 import IllustrationPlanning from '@/components/illustrations/IllustrationPlanning.vue';
