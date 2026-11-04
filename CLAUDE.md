@@ -2,8 +2,7 @@
 
 ## Commits
 
-Conventional Commits, subject line only. No trailers and no AI attribution of any kind.
-A commit that files tickets also stages `.diskette/sequence`, which `diskette new` advances.
+Conventional Commits, subject line only. No trailers and no AI attribution of any kind. A commit that files tickets also stages `.diskette/sequence`, which `diskette new` advances.
 
 ## Team
 
