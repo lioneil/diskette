@@ -22,8 +22,13 @@ import { useTicketMeta } from '@/composables/useTicketMeta.js';
 // The ticket's fields as one wrapping row of chips under the title, then a quiet line of who opened it and when.
 // The four core fields always show; the others show once set, and Add offers the ones still empty.
 const props = defineProps({
-  ticket: { type: Object, required: true },
-  writes: { type: Object, default: null },
+  ticket: { type: /** @type {import('vue').PropType<import('@/api/tickets.js').Detail>} */ (Object), required: true },
+  writes: {
+    type: /** @type {import('vue').PropType<ReturnType<typeof import('@/composables/useTicketWrites.js').useTicketWrites>>} */ (
+      Object
+    ),
+    default: null,
+  },
 });
 
 const root = useTemplateRef('root');

@@ -71,16 +71,16 @@ Ticket: DEV-0099. Spec: `DEV-0099-spec-add-the-type-check-and-clear-its-errors.m
 
 **Files:** `web/src/components/board/{FilterPopover,KanbanColumn}.vue`, `web/src/components/ticket/{BodyEditor,TicketComments,TicketLinks,TicketMenu,TicketMeta,TicketTitle}.vue`.
 
-- [ ] **Step 1:** Cast each prop, keeping its comment:
+- [x] **Step 1:** Cast each prop, keeping its comment:
   - `FilterPopover.vue:10`: `options` is `PropType<{ value: string, label: string, prio?: string, handle?: string, nobody?: boolean }[]>` over `Array`, the shape `useFilterMenu` takes. The `//` comment at line 3 already names it.
   - `KanbanColumn.vue:16`: `column` is `PropType<{ name: string, total: number, hidden: number, tickets: import('@/api/tickets.js').Ticket[] }>` over `Object`, the shape `useDoneLane` takes plus the `name` the template reads.
   - `BodyEditor.vue:34`, `TicketTitle.vue:11` and `TicketMeta.vue:25`: `ticket` is `PropType<import('@/api/tickets.js').Detail>` over `Object`.
   - `TicketMenu.vue:18`: `ticket` is `PropType<import('@/api/tickets.js').Ticket>` over `Object`.
   - `TicketComments.vue:8`: `comments` is `PropType<import('@/api/tickets.js').Comment[]>` over `Array`.
   - `TicketLinks.vue:19`: `links` is `PropType<import('@/api/tickets.js').Link[]>` over `Array`; `:21`: `writes` is `PropType<ReturnType<typeof import('@/composables/useTicketWrites.js').useTicketWrites>>` over `Object`, with `default: null` kept. The other `writes` props (`BodyEditor.vue:35`, `TicketTitle.vue:12`, `TicketMeta.vue:26`, `TicketMenu.vue:20`) report nothing today and stay as they are.
-- [ ] **Step 2:** `npx prettier --write` the eight files. `npm run lint:types 2>&1 | grep -c 'error TS'` prints 49 (59 less 10).
-- [ ] **Step 3:** `npx eslint src/components/board src/components/ticket` exits 0 and `npx vitest run` exits 0.
-- [ ] **Step 4:** Commit: `fix(web): type the board and ticket props`.
+- [x] **Step 2:** `npx prettier --write` the eight files. `npm run lint:types 2>&1 | grep -c 'error TS'` prints 49 (59 less 10).
+- [x] **Step 3:** `npx eslint src/components/board src/components/ticket` exits 0 and `npx vitest run` exits 0.
+- [x] **Step 4:** Commit: `fix(web): type the board and ticket props`.
 
 ### Testing
 

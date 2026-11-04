@@ -13,7 +13,12 @@ import { useMeta } from '@/composables/useMeta.js';
 import { useNewTicketModal } from '@/composables/useNewTicketModal.js';
 
 const props = defineProps({
-  column: { type: Object, required: true },
+  column: {
+    type: /** @type {import('vue').PropType<{ name: string, total: number, hidden: number, tickets: import('@/api/tickets.js').Ticket[] }>} */ (
+      Object
+    ),
+    required: true,
+  },
   collapsed: { type: Boolean, default: false },
   filtering: { type: Boolean, default: false },
 });
