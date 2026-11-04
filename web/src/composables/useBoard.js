@@ -35,6 +35,21 @@ const load = async (options) => {
   }
 };
 
+/**
+ * Provides the board's tickets and columns, with how they load and how a column looks. Calling `load({ fresh: true })`
+ * fetches the project's details again as well.
+ *
+ * @returns {{
+ *   columns: import('vue').ComputedRef<import('@/api/meta.js').Column[]>,
+ *   tickets: import('vue').Ref<import('@/api/tickets.js').Ticket[]>,
+ *   error: import('vue').Ref<import('@/api/client.js').ApiError | null>,
+ *   load: (options?: { fresh?: boolean }) => Promise<void>,
+ *   columnDot: (name: string) => string,
+ *   columnTitle: (name: string) => string,
+ * }} The project's workflow columns, the tickets, the error the last load ended with (null after a good one), the
+ *   function that loads the tickets and the project's details, the function that returns the color of a column's dot
+ *   (its own for a known column, neutral for any other), and the function that turns a column's name into its title.
+ */
 export const useBoard = () => {
   return { columns, tickets, error, load, columnDot, columnTitle };
 };

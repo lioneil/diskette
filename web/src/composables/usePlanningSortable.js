@@ -1,11 +1,11 @@
 import { onBeforeUnmount, onMounted, toValue, watch } from 'vue';
 import Sortable from 'sortablejs';
-import { useBacklogMoves } from '@/composables/useBacklogMoves.js';
 import { useLiveUpdates } from '@/composables/useLiveUpdates.js';
 import { useMeta } from '@/composables/useMeta.js';
 import { usePlanningDrag } from '@/composables/usePlanningDrag.js';
 import { usePlanningFilter } from '@/composables/usePlanningFilter.js';
 import { usePlanningGroups } from '@/composables/usePlanningGroups.js';
+import { usePlanningRowMoves } from '@/composables/usePlanningRowMoves.js';
 
 // The rows of a list. SortableJS puts a copy of the lifted row in the source list while it is dragged; it is no row.
 const rowsOf = (list) =>
@@ -18,12 +18,13 @@ const stillMotion = () => globalThis.matchMedia?.('(prefers-reduced-motion: redu
  * the drop line; on the drop the row is put back where Vue rendered it and the move is made through the ticket writes,
  * which render it in its new place. The line goes to any place in a group, whatever the columns of its rows. Live
  * reloads wait while a row is dragged and until its move is answered.
+ *
  * @param {import('vue').MaybeRefOrGetter<HTMLElement | null>} list - The group's list element.
  * @param {import('vue').MaybeRefOrGetter<boolean>} draggable - Whether the group takes drags.
  */
 export const usePlanningSortable = (list, draggable) => {
   const { canWrite } = useMeta();
-  const { moveToGroup, reorder } = useBacklogMoves();
+  const { moveToGroup, reorder } = usePlanningRowMoves();
   const { groupsInOrder, groupOf } = usePlanningGroups();
   const { shownRowsFor, placeAmongShown } = usePlanningFilter();
   const { drag, begin, over, end } = usePlanningDrag();

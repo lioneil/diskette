@@ -6,10 +6,11 @@ import Modal from '@/components/controls/Modal.vue';
 import TextField from '@/components/controls/TextField.vue';
 import PriorityMark from '@/components/ticket/PriorityMark.vue';
 import { useBoard } from '@/composables/useBoard.js';
-import { useNewTicket } from '@/composables/useNewTicket.js';
+import { useNewTicketModal } from '@/composables/useNewTicketModal.js';
 
 const { columnDot } = useBoard();
-const { isOpen, title, column, form, error, pointsError, isBusy, menus, chosen, pick, close, submit } = useNewTicket();
+const { isOpen, title, column, form, error, pointsError, isBusy, menus, chosen, pick, close, submit } =
+  useNewTicketModal();
 
 // The fields under the title in the order they read and Tab, two to a row where the mockup pairs them.
 const rows = [

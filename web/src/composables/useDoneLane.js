@@ -6,6 +6,7 @@ import { useDoneWindow } from './useDoneWindow.js';
 
 /**
  * The words and the toggle for one lane.
+ *
  * @param {() => { total: number, hidden: number, tickets: object[] }} getColumn - The lane's column.
  * @param {() => boolean} getFiltering - Whether the board is filtering.
  * @param {import('vue').Ref<string>} title - The lane's title.

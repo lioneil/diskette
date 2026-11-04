@@ -3,10 +3,10 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 const fake = vi.hoisted(() => ({ canWrite: null, ask: null, close: null, copyPath: null, copyTicketLink: null }));
 vi.mock('@/composables/useMeta.js', () => ({ useMeta: () => ({ canWrite: fake.canWrite }) }));
-vi.mock('@/composables/useConfirm.js', () => ({ useConfirm: () => ({ ask: (o) => fake.ask(o) }) }));
+vi.mock('@/composables/useConfirmDialog.js', () => ({ useConfirmDialog: () => ({ ask: (o) => fake.ask(o) }) }));
 vi.mock('@/composables/useTicketRoute.js', () => ({ useTicketRoute: () => ({ close: () => fake.close() }) }));
-vi.mock('@/composables/useCopy.js', () => ({
-  useCopy: () => ({ copyPath: (p) => fake.copyPath(p), copyTicketLink: (c) => fake.copyTicketLink(c) }),
+vi.mock('@/composables/useClipboard.js', () => ({
+  useClipboard: () => ({ copyPath: (p) => fake.copyPath(p), copyTicketLink: (c) => fake.copyTicketLink(c) }),
 }));
 
 import { useTicketActions } from '@/composables/useTicketActions.js';

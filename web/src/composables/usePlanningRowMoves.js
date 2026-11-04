@@ -25,6 +25,7 @@ const queued = new Map();
  * changes at once and goes back when the server refuses, and each is announced for a screen reader. A viewer without
  * write access makes no request. A move the caller asks to animate also shows where the row went, once the page shows
  * the new order.
+ *
  * @returns {{
  *   onMoveKey: (e: KeyboardEvent) => Promise<void>,
  *   moveToGroup: (code: string, group: object, position?: number | null, motion?: { animate?: boolean }) => Promise<void>,
@@ -37,7 +38,7 @@ const queued = new Map();
  *   last place of its group; and run a write that removes a ticket, then focus the row that was below it, else the
  *   row above, else the group's chevron, or the row itself when the write did not remove it.
  */
-export const useBacklogMoves = () => {
+export const usePlanningRowMoves = () => {
   const { tickets, columns } = useBoard();
   const { canWrite } = useMeta();
   const { saveEdit, preview } = useTicketWrites();

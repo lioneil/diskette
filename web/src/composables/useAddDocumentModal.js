@@ -18,7 +18,30 @@ watch(newKind, () => {
   error.value = '';
 });
 
-export const useAddDocument = () => {
+/**
+ * Provides the Add document modal's state, shared by the button that opens it and the modal.
+ *
+ * @returns {{
+ *   isOpen: import('vue').ComputedRef<boolean>,
+ *   code: import('vue').ComputedRef<string>,
+ *   kinds: import('vue').ComputedRef<string[]>,
+ *   newKind: import('vue').Ref<string>,
+ *   error: import('vue').Ref<string>,
+ *   selected: import('vue').Ref<number>,
+ *   open: (ticket: import('@/api/tickets.js').Detail, writes: { addDoc: (code: string, kind: string) => Promise<import('@/api/tickets.js').DocFile | null> }) => void,
+ *   pick: (kind: string) => Promise<void>,
+ *   submit: () => void,
+ *   close: () => void,
+ *   select: (index: number) => void,
+ *   onKeydown: (e: globalThis.KeyboardEvent) => void,
+ * }} Whether the modal is open, the code of the ticket it adds to, the kinds still offered (a spec and a plan lead),
+ *   the word typed for a new kind, the message about that word, the index of the highlighted kind, the function that
+ *   opens the modal for a ticket with the writes that add a document, the function that adds a document of a kind, the
+ *   function that adds the typed kind once it passes the checks, the function that closes the modal, the function that
+ *   highlights a kind, and the keydown handler that moves through the kinds with the arrow keys and picks one with
+ *   Enter.
+ */
+export const useAddDocumentModal = () => {
   const overlay = useOverlay();
   const { meta } = useMeta();
   const { focusRow } = useDocumentDrawer();

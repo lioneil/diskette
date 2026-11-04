@@ -8,9 +8,10 @@ const ranked = (row) => row.rank != null;
  * Places code at the 0-based position among a group's other rows and returns the new rank of every ticket whose rank
  * changes, code included. rows are the group's rows in planning order and may include code. A position past either end
  * is clamped. The result is empty when code already has that place. The numbers are the ones the server writes.
- * @param {{ code: string, rank?: number | null }[]} rows The group's rows in planning order.
- * @param {string} code The ticket being placed.
- * @param {number} position The 0-based place of the ticket in the group after the move.
+ *
+ * @param {{ code: string, rank?: number | null }[]} rows - The group's rows in planning order.
+ * @param {string} code - The ticket being placed.
+ * @param {number} position - The 0-based place of the ticket in the group after the move.
  * @returns {Record<string, number>} The new rank of each ticket whose rank changes.
  */
 const planningRanks = (rows, code, position) => {
@@ -47,6 +48,7 @@ const planningRanks = (rows, code, position) => {
 
 /**
  * The placement of a row among its group's rows, as the server works it out.
+ *
  * @returns {{ planningRanks: typeof planningRanks }} The function that works out the ranks a drop writes.
  */
 export const usePlanningRanks = () => {

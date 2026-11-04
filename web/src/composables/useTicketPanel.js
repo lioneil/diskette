@@ -1,5 +1,5 @@
 import { computed, nextTick, onBeforeUnmount, onMounted, watch } from 'vue';
-import { useCopy } from '@/composables/useCopy.js';
+import { useClipboard } from '@/composables/useClipboard.js';
 import { useDocumentDrawer } from '@/composables/useDocumentDrawer.js';
 import { useLiveUpdates } from '@/composables/useLiveUpdates.js';
 import { useTicket } from '@/composables/useTicket.js';
@@ -8,12 +8,37 @@ import { useTicketWrites } from '@/composables/useTicketWrites.js';
 // A spec is read before its plan, so those two lead; other documents keep the server's file name order.
 const RANK = { spec: 0, plan: 1 };
 
-// What the ticket panel does: loads the ticket asked for, follows changes to it on disk, focuses the
-// close button, and calls onClose on Escape. Closing is left to the board, which owns the route and the focus.
+/**
+ * Provides what the ticket panel does: loads the ticket asked for, follows changes to it on disk, focuses the close
+ * button, and calls onClose on Escape. Closing is left to the board, which owns the route and the focus.
+ *
+ * @param {{ code: string }} props - The panel's props, of which it reads the code of the ticket asked for.
+ * @param {() => void} onClose - Called when Escape closes the panel.
+ * @param {object} elements - The panel's template refs.
+ * @param {import('vue').Ref<{ $el: globalThis.HTMLElement } | null>} elements.closeBtn - The close button component.
+ * @param {import('vue').Ref<globalThis.HTMLElement | null>} elements.bodyEl - The panel's scrolling body.
+ * @returns {{
+ *   offline: import('vue').ComputedRef<boolean>,
+ *   ticket: import('vue').ComputedRef<import('@/api/tickets.js').Detail | null>,
+ *   isNotFound: import('vue').Ref<boolean>,
+ *   error: import('vue').Ref<import('@/api/client.js').ApiError | null>,
+ *   root: import('vue').ComputedRef<string>,
+ *   docs: import('vue').ComputedRef<import('@/api/tickets.js').DocFile[]>,
+ *   spec: import('vue').ComputedRef<import('@/api/tickets.js').DocFile | null>,
+ *   documents: ReturnType<typeof import('@/composables/useDocumentDrawer.js').useDocumentDrawer>,
+ *   writes: ReturnType<typeof import('@/composables/useTicketWrites.js').useTicketWrites>,
+ *   copyCode: () => Promise<boolean>,
+ *   copyLink: () => Promise<boolean>,
+ *   copyPath: () => Promise<boolean>,
+ * }} Whether the event stream is down, the ticket on screen (null until the one asked for arrives), whether the server
+ *   has no such ticket, the error a load ended with, the tickets root (the ticket file's path without its column
+ *   folder, ticket folder and file name), the ticket's documents with a spec and a plan first, the spec, the document
+ *   drawer, the ticket store, and the functions that copy the ticket's code, its link and its file path.
+ */
 export const useTicketPanel = (props, onClose, { closeBtn, bodyEl }) => {
   const { ticket, isNotFound, error, load } = useTicket();
   const writes = useTicketWrites(ticket);
-  const { copy, copyPath: copyFilePath, copyTicketLink } = useCopy();
+  const { copy, copyPath: copyFilePath, copyTicketLink } = useClipboard();
 
   const copyLink = () => copyTicketLink(props.code);
   /** Copies the ticket's code, the handle it goes by in branches, commits and the CLI. */

@@ -25,6 +25,15 @@ const remember = (code) => {
   }
 };
 
+/**
+ * Provides the tickets opened most recently, newest first, kept in this browser.
+ *
+ * @returns {{
+ *   recent: import('vue').Ref<string[]>,
+ *   remember: (code: string) => void,
+ * }} The codes of the recent tickets, and the function that puts a code first, drops the oldest past six and saves the
+ *   list.
+ */
 export const useRecent = () => {
   return { recent, remember };
 };

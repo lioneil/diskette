@@ -5,11 +5,11 @@ import IconExternalLink from '@/components/icons/IconExternalLink.vue';
 import IconLink from '@/components/icons/IconLink.vue';
 import IconTimer from '@/components/icons/IconTimer.vue';
 import IconTrash2 from '@/components/icons/IconTrash2.vue';
-import { useBacklogMoves } from '@/composables/useBacklogMoves.js';
 import { useBoard } from '@/composables/useBoard.js';
-import { useCopy } from '@/composables/useCopy.js';
+import { useClipboard } from '@/composables/useClipboard.js';
 import { useMeta } from '@/composables/useMeta.js';
 import { usePlanningGroups } from '@/composables/usePlanningGroups.js';
+import { usePlanningRowMoves } from '@/composables/usePlanningRowMoves.js';
 import { useTicketRemoval } from '@/composables/useTicketRemoval.js';
 import { useTicketRoute } from '@/composables/useTicketRoute.js';
 import { useTicketWrites } from '@/composables/useTicketWrites.js';
@@ -23,16 +23,17 @@ const current = ref('');
  * gets Open, Move to sprint (a submenu of the groups), moves to the top and bottom of the ticket's group, Copy
  * link, and Archive and Delete permanently, which ask first. A reader, and any row of a closed sprint, gets Open and
  * Copy link.
- * @param {import('vue').Ref<{ show: Function, open: boolean } | null> | null} [menu] - The ref of the `DropMenu`, given by
+ *
+ * @param {import('vue').Ref<{ show: (el: globalThis.HTMLElement, from?: globalThis.HTMLElement, at?: { x: number, y: number } | null) => Promise<void>, open: boolean } | null> | null} [menu] - The ref of the `DropMenu`, given by
  *   the component that holds the menu so rows can open it.
  * @returns {{
  *   items: (code: string) => object[],
  *   pick: (key: string) => void,
  *   current: import('vue').Ref<string>,
- *   register: (menu: import('vue').Ref<{ show: Function, open: boolean } | null>) => void,
+ *   register: (menu: import('vue').Ref<{ show: (el: globalThis.HTMLElement, from?: globalThis.HTMLElement, at?: { x: number, y: number } | null) => Promise<void>, open: boolean } | null>) => void,
  *   showFor: (code: string, el: HTMLElement, opener?: HTMLElement, at?: { x: number, y: number } | null) => void,
  *   toggleFor: (code: string, el: HTMLElement) => void,
- *   menuFor: (code: string) => { show: Function },
+ *   menuFor: (code: string) => { show: (el: HTMLElement, opener?: HTMLElement, at?: { x: number, y: number } | null) => void },
  *   isOpenFor: (code: string) => boolean,
  * }} The `DropMenu` items for a ticket, the handler for a picked key, the code the menu is for, the registration of
  *   the menu component, and the ways a row opens the menu and asks whether it is open for it.
@@ -41,9 +42,9 @@ export const usePlanningRowMenu = (menu = null) => {
   const { tickets } = useBoard();
   const { canWrite } = useMeta();
   const { groupOf, groupsInOrder, rowsFor } = usePlanningGroups();
-  const { moveToGroup, toEdge, removeRow } = useBacklogMoves();
+  const { moveToGroup, toEdge, removeRow } = usePlanningRowMoves();
   const { confirmArchive, confirmDelete } = useTicketRemoval(useTicketWrites());
-  const { copyTicketLink } = useCopy();
+  const { copyTicketLink } = useClipboard();
   const { open } = useTicketRoute();
 
   const targets = (from) => {

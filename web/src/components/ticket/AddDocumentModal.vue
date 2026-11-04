@@ -4,9 +4,9 @@ import Button from '@/components/controls/Button.vue';
 import Modal from '@/components/controls/Modal.vue';
 import TextField from '@/components/controls/TextField.vue';
 import IconFileText from '@/components/icons/IconFileText.vue';
-import { useAddDocument } from '@/composables/useAddDocument.js';
+import { useAddDocumentModal } from '@/composables/useAddDocumentModal.js';
 
-const { isOpen, code, kinds, newKind, error, selected, pick, submit, close, select, onKeydown } = useAddDocument();
+const { isOpen, code, kinds, newKind, error, selected, pick, submit, close, select, onKeydown } = useAddDocumentModal();
 </script>
 
 <template>

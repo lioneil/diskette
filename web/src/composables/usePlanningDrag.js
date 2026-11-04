@@ -8,6 +8,7 @@ const drag = ref(null);
 /**
  * The state of a ticket being dragged between the groups of the Planning page, which the headings of the groups it
  * leaves and enters read to show the tally the drop would produce.
+ *
  * @returns {{
  *   drag: import('vue').Ref<{ code: string, from: string, to: string } | null>,
  *   begin: (code: string, from: string) => void,

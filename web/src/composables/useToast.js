@@ -63,6 +63,7 @@ const toast = (message, kind = 'success', options = {}) => {
 
 /**
  * The toasts on screen and the way to show one.
+ *
  * @returns {{
  *   toasts: import('vue').Ref<object[]>,
  *   toast: (message: string, kind?: string, options?: { action?: { label: string, run: () => void } }) => void,

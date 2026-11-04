@@ -5,6 +5,7 @@ const { shortDate } = useSprintDays();
 
 /**
  * The text and numbers the sprint's details show.
+ *
  * @param {import('vue').MaybeRefOrGetter<{ start?: string, end?: string, done_points: number, scope_points: number }>}
  *   sprint - The sprint.
  * @returns {{ range: import('vue').ComputedRef<string>, done: import('vue').ComputedRef<number> }} The first and

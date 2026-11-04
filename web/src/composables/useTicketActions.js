@@ -1,5 +1,5 @@
 import { computed, toValue } from 'vue';
-import { useCopy } from '@/composables/useCopy.js';
+import { useClipboard } from '@/composables/useClipboard.js';
 import { useMeta } from '@/composables/useMeta.js';
 import { useTicketRemoval } from '@/composables/useTicketRemoval.js';
 import { useTicketRoute } from '@/composables/useTicketRoute.js';
@@ -31,7 +31,7 @@ const WRITE_ITEMS = [
  */
 export const useTicketActions = (ticket, writes, { menu, trigger }) => {
   const { close } = useTicketRoute();
-  const { copyPath, copyTicketLink } = useCopy();
+  const { copyPath, copyTicketLink } = useClipboard();
   const { canWrite } = useMeta();
 
   const items = computed(() => (canWrite.value && writes ? [...COPY_ITEMS, ...WRITE_ITEMS] : COPY_ITEMS));

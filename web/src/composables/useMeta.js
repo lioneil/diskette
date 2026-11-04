@@ -26,6 +26,19 @@ const loadMeta = (fresh = false) => {
   return pending;
 };
 
+/**
+ * Provides one copy of the project's description for the whole app: the board, the palette and the live updates share
+ * it.
+ *
+ * @returns {{
+ *   meta: import('vue').Ref<import('@/api/meta.js').Meta | null>,
+ *   loadMeta: (fresh?: boolean) => Promise<import('@/api/meta.js').Meta>,
+ *   canWrite: import('vue').ComputedRef<boolean>,
+ * }} The description (null until it loads), the function that fetches it once (a call while one is loaded or in flight
+ *   reuses it, a failed fetch is tried again by the next call, and fresh fetches it again, for a reload after the page
+ *   may have missed changes), and whether this board may change tickets (the server says no to a board opened from
+ *   another device).
+ */
 export const useMeta = () => {
   return { meta, loadMeta, canWrite };
 };

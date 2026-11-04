@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from 'vitest';
 
 async function load() {
   vi.resetModules();
-  return (await import('@/composables/useConfirm.js')).useConfirm();
+  return (await import('@/composables/useConfirmDialog.js')).useConfirmDialog();
 }
 
 describe('the confirm dialog request', () => {

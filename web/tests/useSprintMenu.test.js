@@ -90,12 +90,12 @@ describe('the sprint menu', () => {
 
   it('asks to start a tick after the menu has closed, so focus can return to its button', async () => {
     const { menu } = await load({ sprints: [next] });
-    const { useConfirm } = await import('@/composables/useConfirm.js');
+    const { useConfirmDialog } = await import('@/composables/useConfirmDialog.js');
     menu(next).pick('start');
-    expect(useConfirm().request.value).toBe(null);
+    expect(useConfirmDialog().request.value).toBe(null);
     await nextTick();
-    expect(useConfirm().request.value.title).toBe('Start SPRINT-0003?');
-    useConfirm().cancel();
+    expect(useConfirmDialog().request.value.title).toBe('Start SPRINT-0003?');
+    useConfirmDialog().cancel();
   });
 
   it('opens the edit dialog after the menu has closed', async () => {

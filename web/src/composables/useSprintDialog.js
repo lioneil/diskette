@@ -1,5 +1,5 @@
 import { computed, ref } from 'vue';
-import { useCopy } from '@/composables/useCopy.js';
+import { useClipboard } from '@/composables/useClipboard.js';
 import { useOverlay } from '@/composables/useOverlay.js';
 import { useSprintDays } from '@/composables/useSprintDays.js';
 import { usePlanningFocus } from '@/composables/usePlanningFocus.js';
@@ -11,6 +11,7 @@ const blank = () => ({ name: '', start: '', end: '', goal: '' });
 
 /**
  * A new sprint's form, with its dates suggested as two weeks from today: today, and the last day of the second week.
+ *
  * @returns {{ name: string, start: string, end: string, goal: string }} The form.
  */
 const suggested = () => {
@@ -35,6 +36,7 @@ let hash = '';
  * The dialog that plans a sprint or edits one: open() plans, open(sprint) edits. Save sends only what changed, with
  * the hash the sprint had when the dialog opened, so a change made elsewhere meanwhile comes back as a conflict that
  * keeps the typed values. A refusal from the server is toasted and leaves the dialog as it is.
+ *
  * @returns {{
  *   isOpen: import('vue').ComputedRef<boolean>,
  *   title: import('vue').ComputedRef<string>,
@@ -57,7 +59,7 @@ let hash = '';
 export const useSprintDialog = () => {
   const overlay = useOverlay();
   const { sprints, reloadSprints } = useSprints();
-  const { copy } = useCopy();
+  const { copy } = useClipboard();
   const writes = useSprintWrites();
   const { focusGroup } = usePlanningFocus();
 

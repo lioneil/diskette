@@ -1,34 +1,4 @@
 {
-  "src/api/client.js": {
-    "jsdoc/require-jsdoc": {
-      "count": 3
-    }
-  },
-  "src/api/events.js": {
-    "jsdoc/require-jsdoc": {
-      "count": 1
-    }
-  },
-  "src/api/files.js": {
-    "jsdoc/require-jsdoc": {
-      "count": 1
-    }
-  },
-  "src/api/meta.js": {
-    "jsdoc/require-jsdoc": {
-      "count": 1
-    }
-  },
-  "src/api/sprints.js": {
-    "jsdoc/require-jsdoc": {
-      "count": 5
-    }
-  },
-  "src/api/tickets.js": {
-    "jsdoc/require-jsdoc": {
-      "count": 10
-    }
-  },
   "src/components/animations/FadeTransition.vue": {
     "local/class-name-prefix": {
       "count": 2
@@ -165,12 +135,6 @@
     }
   },
   "src/components/controls/Button.vue": {
-    "jsdoc/check-types": {
-      "count": 2
-    },
-    "jsdoc/require-jsdoc": {
-      "count": 5
-    },
     "local/class-name-prefix": {
       "count": 2
     },
@@ -226,24 +190,7 @@
       "count": 2
     }
   },
-  "src/components/controls/RadioGroup.vue": {
-    "jsdoc/check-types": {
-      "count": 2
-    },
-    "jsdoc/require-jsdoc": {
-      "count": 2
-    },
-    "jsdoc/tag-lines": {
-      "count": 1
-    }
-  },
   "src/components/controls/RadioOption.vue": {
-    "jsdoc/check-types": {
-      "count": 1
-    },
-    "jsdoc/require-jsdoc": {
-      "count": 2
-    },
     "local/class-name-prefix": {
       "count": 3
     }
@@ -265,12 +212,6 @@
     }
   },
   "src/components/controls/SectionLabel.vue": {
-    "jsdoc/check-types": {
-      "count": 1
-    },
-    "jsdoc/require-jsdoc": {
-      "count": 1
-    },
     "local/class-name-prefix": {
       "count": 2
     }
@@ -311,12 +252,6 @@
     }
   },
   "src/components/document/DocSection.vue": {
-    "jsdoc/check-types": {
-      "count": 1
-    },
-    "jsdoc/require-jsdoc": {
-      "count": 2
-    },
     "local/class-name-prefix": {
       "count": 33
     },
@@ -328,12 +263,6 @@
     }
   },
   "src/components/document/DocumentDrawer.vue": {
-    "jsdoc/check-types": {
-      "count": 1
-    },
-    "jsdoc/require-jsdoc": {
-      "count": 8
-    },
     "local/class-name-prefix": {
       "count": 112
     },
@@ -798,12 +727,6 @@
     }
   },
   "src/components/planning/PlanningMatch.vue": {
-    "jsdoc/check-types": {
-      "count": 1
-    },
-    "jsdoc/require-jsdoc": {
-      "count": 1
-    },
     "local/class-name-prefix": {
       "count": 4
     },
@@ -812,12 +735,6 @@
     }
   },
   "src/components/planning/PlanningRow.vue": {
-    "jsdoc/check-types": {
-      "count": 2
-    },
-    "jsdoc/require-jsdoc": {
-      "count": 4
-    },
     "local/class-name-prefix": {
       "count": 56
     },
@@ -829,12 +746,6 @@
     }
   },
   "src/components/planning/PlanningRows.vue": {
-    "jsdoc/check-types": {
-      "count": 2
-    },
-    "jsdoc/require-jsdoc": {
-      "count": 7
-    },
     "local/class-name-prefix": {
       "count": 10
     },
@@ -857,12 +768,6 @@
     }
   },
   "src/components/planning/SprintGroup.vue": {
-    "jsdoc/check-types": {
-      "count": 2
-    },
-    "jsdoc/require-jsdoc": {
-      "count": 2
-    },
     "local/class-name-prefix": {
       "count": 36
     },
@@ -902,12 +807,6 @@
     }
   },
   "src/components/shells/DrawerPanel.vue": {
-    "jsdoc/check-types": {
-      "count": 1
-    },
-    "jsdoc/require-jsdoc": {
-      "count": 5
-    },
     "local/class-name-prefix": {
       "count": 1
     },
@@ -916,12 +815,6 @@
     }
   },
   "src/components/shells/Flex.vue": {
-    "jsdoc/check-types": {
-      "count": 1
-    },
-    "jsdoc/require-jsdoc": {
-      "count": 3
-    },
     "local/class-name-prefix": {
       "count": 2
     }
@@ -954,12 +847,6 @@
     }
   },
   "src/components/shells/PageHeader.vue": {
-    "jsdoc/check-types": {
-      "count": 1
-    },
-    "jsdoc/require-jsdoc": {
-      "count": 3
-    },
     "local/class-name-prefix": {
       "count": 16
     },
@@ -990,9 +877,6 @@
     }
   },
   "src/components/shells/SprintChip.vue": {
-    "jsdoc/check-types": {
-      "count": 1
-    },
     "local/class-name-prefix": {
       "count": 15
     },
@@ -1004,12 +888,6 @@
     }
   },
   "src/components/shells/SprintDetails.vue": {
-    "jsdoc/check-types": {
-      "count": 3
-    },
-    "jsdoc/require-jsdoc": {
-      "count": 2
-    },
     "local/class-name-prefix": {
       "count": 16
     },
@@ -1021,12 +899,6 @@
     }
   },
   "src/components/shells/SprintProgress.vue": {
-    "jsdoc/check-types": {
-      "count": 3
-    },
-    "jsdoc/require-jsdoc": {
-      "count": 2
-    },
     "local/class-name-prefix": {
       "count": 17
     },
@@ -1166,12 +1038,6 @@
     }
   },
   "src/components/ticket/PriorityMark.vue": {
-    "jsdoc/check-types": {
-      "count": 1
-    },
-    "jsdoc/require-jsdoc": {
-      "count": 2
-    },
     "local/class-name-prefix": {
       "count": 13
     },
@@ -1210,14 +1076,6 @@
     },
     "vue/no-restricted-html-elements": {
       "count": 14
-    }
-  },
-  "src/components/ticket/TicketMenu.vue": {
-    "jsdoc/check-types": {
-      "count": 3
-    },
-    "jsdoc/require-jsdoc": {
-      "count": 2
     }
   },
   "src/components/ticket/TicketMeta.vue": {
@@ -1271,553 +1129,6 @@
     },
     "vue/no-restricted-html-elements": {
       "count": 1
-    }
-  },
-  "src/composables/useAddDocument.js": {
-    "jsdoc/require-jsdoc": {
-      "count": 1
-    }
-  },
-  "src/composables/useAddLink.js": {
-    "jsdoc/require-jsdoc": {
-      "count": 1
-    }
-  },
-  "src/composables/useAnnounce.js": {
-    "jsdoc/require-jsdoc": {
-      "count": 1
-    }
-  },
-  "src/composables/useAvatar.js": {
-    "jsdoc/require-jsdoc": {
-      "count": 1
-    }
-  },
-  "src/composables/useBacklogMoves.js": {
-    "jsdoc/tag-lines": {
-      "count": 1
-    }
-  },
-  "src/composables/useBoard.js": {
-    "jsdoc/require-jsdoc": {
-      "count": 1
-    }
-  },
-  "src/composables/useBoardFilters.js": {
-    "jsdoc/require-jsdoc": {
-      "count": 1
-    }
-  },
-  "src/composables/useBoardLoad.js": {
-    "jsdoc/require-jsdoc": {
-      "count": 1
-    }
-  },
-  "src/composables/useBoardScroll.js": {
-    "jsdoc/require-jsdoc": {
-      "count": 1
-    }
-  },
-  "src/composables/useBoardSort.js": {
-    "jsdoc/require-jsdoc": {
-      "count": 1
-    }
-  },
-  "src/composables/useBoardView.js": {
-    "jsdoc/require-jsdoc": {
-      "count": 1
-    }
-  },
-  "src/composables/useBodyEditor.js": {
-    "jsdoc/require-jsdoc": {
-      "count": 1
-    }
-  },
-  "src/composables/useBootstrap.js": {
-    "jsdoc/require-jsdoc": {
-      "count": 1
-    }
-  },
-  "src/composables/useCardMoves.js": {
-    "jsdoc/require-jsdoc": {
-      "count": 1
-    }
-  },
-  "src/composables/useCaretTo.js": {
-    "jsdoc/require-jsdoc": {
-      "count": 1
-    }
-  },
-  "src/composables/useColumnNavigation.js": {
-    "jsdoc/require-jsdoc": {
-      "count": 1
-    }
-  },
-  "src/composables/useCommandPalette.js": {
-    "jsdoc/require-jsdoc": {
-      "count": 1
-    }
-  },
-  "src/composables/useCommandPaletteQuery.js": {
-    "jsdoc/require-jsdoc": {
-      "count": 1
-    }
-  },
-  "src/composables/useCommands.js": {
-    "jsdoc/require-jsdoc": {
-      "count": 1
-    }
-  },
-  "src/composables/useCommentThreads.js": {
-    "jsdoc/require-jsdoc": {
-      "count": 1
-    }
-  },
-  "src/composables/useConfirm.js": {
-    "jsdoc/require-jsdoc": {
-      "count": 1
-    }
-  },
-  "src/composables/useContextMenu.js": {
-    "jsdoc/reject-function-type": {
-      "count": 1
-    },
-    "jsdoc/tag-lines": {
-      "count": 1
-    }
-  },
-  "src/composables/useCopy.js": {
-    "jsdoc/require-jsdoc": {
-      "count": 1
-    }
-  },
-  "src/composables/useCopyFeedback.js": {
-    "jsdoc/require-jsdoc": {
-      "count": 1
-    }
-  },
-  "src/composables/useCoverFocus.js": {
-    "jsdoc/require-jsdoc": {
-      "count": 1
-    }
-  },
-  "src/composables/useCurrentView.js": {
-    "jsdoc/tag-lines": {
-      "count": 1
-    }
-  },
-  "src/composables/useDebounce.js": {
-    "jsdoc/require-jsdoc": {
-      "count": 1
-    }
-  },
-  "src/composables/useDocumentTitle.js": {
-    "jsdoc/require-jsdoc": {
-      "count": 1
-    }
-  },
-  "src/composables/useDoneLane.js": {
-    "jsdoc/tag-lines": {
-      "count": 1
-    }
-  },
-  "src/composables/useDoneWindow.js": {
-    "jsdoc/tag-lines": {
-      "count": 4
-    }
-  },
-  "src/composables/useDrawerShortcuts.js": {
-    "jsdoc/reject-function-type": {
-      "count": 2
-    }
-  },
-  "src/composables/useDropMenu.js": {
-    "jsdoc/no-defaults": {
-      "count": 1
-    },
-    "jsdoc/require-jsdoc": {
-      "count": 1
-    },
-    "jsdoc/tag-lines": {
-      "count": 4
-    }
-  },
-  "src/composables/useDropPosition.js": {
-    "jsdoc/require-jsdoc": {
-      "count": 1
-    }
-  },
-  "src/composables/useEditGuard.js": {
-    "jsdoc/require-jsdoc": {
-      "count": 1
-    }
-  },
-  "src/composables/useEditSession.js": {
-    "jsdoc/require-jsdoc": {
-      "count": 1
-    }
-  },
-  "src/composables/useEditorKit.js": {
-    "jsdoc/require-jsdoc": {
-      "count": 1
-    }
-  },
-  "src/composables/useEscapeClose.js": {
-    "jsdoc/require-jsdoc": {
-      "count": 1
-    }
-  },
-  "src/composables/useFieldMenus.js": {
-    "jsdoc/require-jsdoc": {
-      "count": 1
-    }
-  },
-  "src/composables/useFilterMenu.js": {
-    "jsdoc/require-jsdoc": {
-      "count": 1
-    }
-  },
-  "src/composables/useFilterQuery.js": {
-    "jsdoc/require-jsdoc": {
-      "count": 1
-    }
-  },
-  "src/composables/useFilterUrl.js": {
-    "jsdoc/require-jsdoc": {
-      "count": 1
-    }
-  },
-  "src/composables/useFocusTrap.js": {
-    "jsdoc/require-jsdoc": {
-      "count": 1
-    }
-  },
-  "src/composables/useFormat.js": {
-    "jsdoc/require-jsdoc": {
-      "count": 1
-    }
-  },
-  "src/composables/useHints.js": {
-    "jsdoc/require-jsdoc": {
-      "count": 1
-    }
-  },
-  "src/composables/useKeySequence.js": {
-    "jsdoc/no-defaults": {
-      "count": 1
-    },
-    "jsdoc/tag-lines": {
-      "count": 1
-    }
-  },
-  "src/composables/useLabels.js": {
-    "jsdoc/require-jsdoc": {
-      "count": 1
-    }
-  },
-  "src/composables/useLaneSortable.js": {
-    "jsdoc/require-jsdoc": {
-      "count": 1
-    }
-  },
-  "src/composables/useListNavigation.js": {
-    "jsdoc/require-jsdoc": {
-      "count": 1
-    }
-  },
-  "src/composables/useLivePulse.js": {
-    "jsdoc/require-jsdoc": {
-      "count": 1
-    }
-  },
-  "src/composables/useLiveUpdates.js": {
-    "jsdoc/require-jsdoc": {
-      "count": 1
-    }
-  },
-  "src/composables/useMarkdown.js": {
-    "jsdoc/require-jsdoc": {
-      "count": 1
-    }
-  },
-  "src/composables/useMediaQuery.js": {
-    "jsdoc/require-jsdoc": {
-      "count": 1
-    }
-  },
-  "src/composables/useMeta.js": {
-    "jsdoc/require-jsdoc": {
-      "count": 1
-    }
-  },
-  "src/composables/useNewTicket.js": {
-    "jsdoc/require-jsdoc": {
-      "count": 1
-    }
-  },
-  "src/composables/useOpenTicket.js": {
-    "jsdoc/require-jsdoc": {
-      "count": 1
-    }
-  },
-  "src/composables/useOutline.js": {
-    "jsdoc/require-jsdoc": {
-      "count": 1
-    }
-  },
-  "src/composables/useOverlay.js": {
-    "jsdoc/require-jsdoc": {
-      "count": 1
-    }
-  },
-  "src/composables/usePlanning.js": {
-    "jsdoc/tag-lines": {
-      "count": 1
-    }
-  },
-  "src/composables/usePlanningCollapse.js": {
-    "jsdoc/tag-lines": {
-      "count": 1
-    }
-  },
-  "src/composables/usePlanningDrag.js": {
-    "jsdoc/tag-lines": {
-      "count": 1
-    }
-  },
-  "src/composables/usePlanningFilter.js": {
-    "jsdoc/tag-lines": {
-      "count": 1
-    }
-  },
-  "src/composables/usePlanningFocus.js": {
-    "jsdoc/tag-lines": {
-      "count": 1
-    }
-  },
-  "src/composables/usePlanningGroups.js": {
-    "jsdoc/tag-lines": {
-      "count": 1
-    }
-  },
-  "src/composables/usePlanningMotion.js": {
-    "jsdoc/tag-lines": {
-      "count": 1
-    }
-  },
-  "src/composables/usePlanningNavigation.js": {
-    "jsdoc/tag-lines": {
-      "count": 1
-    }
-  },
-  "src/composables/usePlanningRanks.js": {
-    "jsdoc/require-hyphen-before-param-description": {
-      "count": 3
-    },
-    "jsdoc/tag-lines": {
-      "count": 2
-    }
-  },
-  "src/composables/usePlanningRowMenu.js": {
-    "jsdoc/reject-function-type": {
-      "count": 3
-    },
-    "jsdoc/tag-lines": {
-      "count": 1
-    }
-  },
-  "src/composables/usePlanningRows.js": {
-    "jsdoc/tag-lines": {
-      "count": 1
-    }
-  },
-  "src/composables/usePlanningSortable.js": {
-    "jsdoc/tag-lines": {
-      "count": 1
-    }
-  },
-  "src/composables/usePlatform.js": {
-    "jsdoc/require-jsdoc": {
-      "count": 1
-    }
-  },
-  "src/composables/useRecent.js": {
-    "jsdoc/require-jsdoc": {
-      "count": 1
-    }
-  },
-  "src/composables/useRetryButton.js": {
-    "jsdoc/require-jsdoc": {
-      "count": 1
-    }
-  },
-  "src/composables/useSearchInput.js": {
-    "jsdoc/no-defaults": {
-      "count": 1
-    }
-  },
-  "src/composables/useSearchShortcut.js": {
-    "jsdoc/require-jsdoc": {
-      "count": 1
-    }
-  },
-  "src/composables/useSettingsModal.js": {
-    "jsdoc/require-jsdoc": {
-      "count": 1
-    }
-  },
-  "src/composables/useShortcuts.js": {
-    "jsdoc/require-jsdoc": {
-      "count": 1
-    }
-  },
-  "src/composables/useShortcutsModal.js": {
-    "jsdoc/require-jsdoc": {
-      "count": 1
-    }
-  },
-  "src/composables/useSidebar.js": {
-    "jsdoc/require-jsdoc": {
-      "count": 1
-    }
-  },
-  "src/composables/useSprintActions.js": {
-    "jsdoc/tag-lines": {
-      "count": 3
-    }
-  },
-  "src/composables/useSprintChip.js": {
-    "jsdoc/no-defaults": {
-      "count": 1
-    },
-    "jsdoc/tag-lines": {
-      "count": 13
-    }
-  },
-  "src/composables/useSprintDays.js": {
-    "jsdoc/tag-lines": {
-      "count": 7
-    }
-  },
-  "src/composables/useSprintDetails.js": {
-    "jsdoc/tag-lines": {
-      "count": 1
-    }
-  },
-  "src/composables/useSprintDialog.js": {
-    "jsdoc/tag-lines": {
-      "count": 2
-    }
-  },
-  "src/composables/useSprintFilter.js": {
-    "jsdoc/tag-lines": {
-      "count": 2
-    }
-  },
-  "src/composables/useSprintGroup.js": {
-    "jsdoc/tag-lines": {
-      "count": 1
-    }
-  },
-  "src/composables/useSprintMenu.js": {
-    "jsdoc/tag-lines": {
-      "count": 1
-    }
-  },
-  "src/composables/useSprintWrites.js": {
-    "jsdoc/tag-lines": {
-      "count": 1
-    }
-  },
-  "src/composables/useSprints.js": {
-    "jsdoc/tag-lines": {
-      "count": 4
-    }
-  },
-  "src/composables/useStepSelect.js": {
-    "jsdoc/require-jsdoc": {
-      "count": 1
-    }
-  },
-  "src/composables/useTheme.js": {
-    "jsdoc/require-jsdoc": {
-      "count": 1
-    }
-  },
-  "src/composables/useTicket.js": {
-    "jsdoc/require-jsdoc": {
-      "count": 1
-    }
-  },
-  "src/composables/useTicketFields.js": {
-    "jsdoc/require-jsdoc": {
-      "count": 1
-    }
-  },
-  "src/composables/useTicketLinks.js": {
-    "jsdoc/require-jsdoc": {
-      "count": 1
-    }
-  },
-  "src/composables/useTicketMatch.js": {
-    "jsdoc/require-hyphen-before-param-description": {
-      "count": 2
-    },
-    "jsdoc/require-jsdoc": {
-      "count": 1
-    },
-    "jsdoc/tag-lines": {
-      "count": 1
-    }
-  },
-  "src/composables/useTicketMeta.js": {
-    "jsdoc/require-jsdoc": {
-      "count": 1
-    }
-  },
-  "src/composables/useTicketPanel.js": {
-    "jsdoc/require-jsdoc": {
-      "count": 1
-    }
-  },
-  "src/composables/useTicketRemoval.js": {
-    "jsdoc/tag-lines": {
-      "count": 1
-    }
-  },
-  "src/composables/useTicketRoute.js": {
-    "jsdoc/require-jsdoc": {
-      "count": 1
-    }
-  },
-  "src/composables/useTicketSearch.js": {
-    "jsdoc/require-jsdoc": {
-      "count": 1
-    }
-  },
-  "src/composables/useTicketWrites.js": {
-    "jsdoc/require-jsdoc": {
-      "count": 1
-    }
-  },
-  "src/composables/useTitleEdit.js": {
-    "jsdoc/require-jsdoc": {
-      "count": 1
-    }
-  },
-  "src/composables/useToast.js": {
-    "jsdoc/tag-lines": {
-      "count": 1
-    }
-  },
-  "src/composables/useToggle.js": {
-    "jsdoc/require-jsdoc": {
-      "count": 1
-    }
-  },
-  "src/directives/autofocus.js": {
-    "jsdoc/require-jsdoc": {
-      "count": 2
     }
   },
   "src/layouts/default.vue": {

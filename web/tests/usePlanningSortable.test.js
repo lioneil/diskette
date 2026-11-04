@@ -18,7 +18,7 @@ vi.mock('sortablejs', () => ({
   },
 }));
 const moves = { moveToGroup: vi.fn(), reorder: vi.fn() };
-vi.mock('@/composables/useBacklogMoves.js', () => ({ useBacklogMoves: () => moves }));
+vi.mock('@/composables/usePlanningRowMoves.js', () => ({ usePlanningRowMoves: () => moves }));
 const live = { hold: vi.fn(), release: vi.fn() };
 vi.mock('@/composables/useLiveUpdates.js', () => ({ useLiveUpdates: () => live }));
 

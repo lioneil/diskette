@@ -15,13 +15,13 @@ const moves = vi.hoisted(() => ({
   reorder: vi.fn(),
   removeRow: vi.fn((code, write) => write()),
 }));
-vi.mock('@/composables/useBacklogMoves.js', () => ({ useBacklogMoves: () => moves }));
+vi.mock('@/composables/usePlanningRowMoves.js', () => ({ usePlanningRowMoves: () => moves }));
 const ask = vi.hoisted(() => vi.fn(async () => true));
-vi.mock('@/composables/useConfirm.js', () => ({ useConfirm: () => ({ ask }) }));
+vi.mock('@/composables/useConfirmDialog.js', () => ({ useConfirmDialog: () => ({ ask }) }));
 const api = vi.hoisted(() => ({ archiveTicket: vi.fn(async () => ({})), deleteTicket: vi.fn(async () => ({})) }));
 vi.mock('@/api/tickets.js', () => api);
 const copyTicketLink = vi.hoisted(() => vi.fn());
-vi.mock('@/composables/useCopy.js', () => ({ useCopy: () => ({ copyTicketLink }) }));
+vi.mock('@/composables/useClipboard.js', () => ({ useClipboard: () => ({ copyTicketLink }) }));
 
 const columns = [{ name: 'todo' }, { name: 'in-progress' }, { name: 'done', resolved: true }];
 const ticket = (code, extra = {}) => ({

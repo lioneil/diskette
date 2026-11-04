@@ -7,8 +7,21 @@ const PRIORITIES = ['Critical', 'High', 'Medium', 'Low', 'Trivial'];
 // Marks the item whose key is current as the chosen one.
 const mark = (items, current) => items.map((it) => ({ ...it, checked: it.key === current }));
 
-// The menus a ticket's type, priority, lane, assignee and sprint are picked from, the same in the New ticket modal and in
-// the drawer. Each takes the value chosen now; the empty choice, Unassigned or No sprint, comes last.
+/**
+ * Provides the menus a ticket's type, priority, lane, assignee and sprint are picked from, the same in the New ticket
+ * modal and in the drawer. Each takes the value chosen now; the empty choice, Unassigned or No sprint, comes last.
+ *
+ * @returns {{
+ *   mark: (items: object[], current: string) => object[],
+ *   typeItems: (current: string) => object[],
+ *   priorityItems: (current: string) => object[],
+ *   laneItems: (columns: import('@/api/meta.js').Column[], current: string) => object[],
+ *   assigneeItems: (team: import('@/api/meta.js').Member[], current: string) => object[],
+ *   sprintItems: (sprints: import('@/api/sprints.js').Sprint[], current: string) => object[],
+ * }} The function that marks the item whose key is current as the chosen one, and the functions that list the items
+ *   of the type, priority, lane (a hidden column takes no new tickets, and each lane carries its status dot), assignee
+ *   (a member without a handle cannot be assigned) and sprint (only a planned or an active sprint takes tickets) menus.
+ */
 export const useFieldMenus = () => {
   const { cap } = useFormat();
   const { columnTitle, columnDot } = useBoard();

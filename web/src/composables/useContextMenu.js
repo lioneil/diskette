@@ -4,7 +4,8 @@ import { toValue } from 'vue';
  * The gestures that open a context menu on a region: a right click, the Menu key and Shift+F10. A right click opens the
  * menu at the pointer and returns focus to the anchor when it closes. The keys open it under the anchor and return
  * focus to the control that had it. The menu is a `DropMenu`, the anchor the button the menu opens under.
- * @param {import('vue').MaybeRefOrGetter<{ show: Function } | null>} menu - The `DropMenu`, whose `show(el, opener, at)`
+ *
+ * @param {import('vue').MaybeRefOrGetter<{ show: (el: globalThis.HTMLElement, from?: globalThis.HTMLElement, at?: { x: number, y: number } | null) => void } | null>} menu - The `DropMenu`, whose `show(el, from, at)`
  *   opens it.
  * @param {import('vue').MaybeRefOrGetter<HTMLElement | { $el: HTMLElement } | null>} anchor - The menu's button, or its
  *   component.

@@ -10,7 +10,7 @@ import IconPanelLeft from '@/components/icons/IconPanelLeft.vue';
 import IconPlus from '@/components/icons/IconPlus.vue';
 import IconSettings from '@/components/icons/IconSettings.vue';
 import IconSun from '@/components/icons/IconSun.vue';
-import { useCopy } from '@/composables/useCopy.js';
+import { useClipboard } from '@/composables/useClipboard.js';
 import { useCurrentView } from '@/composables/useCurrentView.js';
 import { useMeta } from '@/composables/useMeta.js';
 import { useOverlay } from '@/composables/useOverlay.js';
@@ -22,12 +22,18 @@ import { useTheme } from '@/composables/useTheme.js';
 import { useTicketRoute } from '@/composables/useTicketRoute.js';
 import { useToast } from '@/composables/useToast.js';
 
-// The palette's commands: { label, icon, kbd?, run }, where a kbd key of 'mod' is the platform's command key.
+/**
+ * Provides the palette's commands, where a kbd key of 'mod' is the platform's command key.
+ *
+ * @returns {{
+ *   commands: import('vue').ComputedRef<{ label: string, icon: import('vue').Component, kbd?: string[], run: () => void }[]>,
+ * }} The commands, each with its label, its icon, the keys that run it when it has any, and the function that runs it.
+ */
 export const useCommands = () => {
   const router = useRouter();
   const { code, isOpen } = useTicketRoute();
   const { setTheme } = useTheme();
-  const { copyTicketLink } = useCopy();
+  const { copyTicketLink } = useClipboard();
   const { toast } = useToast();
   const { close } = useOverlay();
   const { open: openSettings } = useSettingsModal();

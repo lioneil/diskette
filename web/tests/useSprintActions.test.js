@@ -40,9 +40,9 @@ async function load(sprints, board = tickets) {
   useMeta().meta.value = { dir: '/w', columns, team: [], can_write: true };
   useSprints().sprints.value = sprints;
   useBoard().tickets.value = board;
-  const { useConfirm } = await import('@/composables/useConfirm.js');
+  const { useConfirmDialog } = await import('@/composables/useConfirmDialog.js');
   const { useSprintActions } = await import('@/composables/useSprintActions.js');
-  return { confirm: useConfirm(), actions: (sprint) => useSprintActions(() => sprint) };
+  return { confirm: useConfirmDialog(), actions: (sprint) => useSprintActions(() => sprint) };
 }
 
 describe('starting a sprint', () => {

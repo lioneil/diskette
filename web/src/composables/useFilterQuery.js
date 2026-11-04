@@ -1,8 +1,19 @@
-// Turns the board's filters into address query parameters and back: one indexed key per chosen value, such as
-// type[0]=feature&type[1]=bug. The no-value choice reads as "none" in the address.
 const NONE_TEXT = 'none';
 const INDEXED = /^([a-z]+)\[(\d+)\]$/;
 
+/**
+ * Turns the board's filters into address query parameters and back: one indexed key per chosen value, such as
+ * `type[0]=feature&type[1]=bug`. The no-value choice reads as "none" in the address.
+ *
+ * @param {string[]} keys - The filters' keys.
+ * @param {string} none - The filter value that stands for no value.
+ * @returns {{
+ *   buildQuery: (filters: Record<string, string[]>) => object,
+ *   parseFilters: (query?: Record<string, unknown>) => object,
+ *   pickFilterQuery: (query?: Record<string, unknown>) => object,
+ * }} The function that builds the query of the filters, the function that reads the filters from a query (each key
+ *   present, its values in index order without repeats), and the function that keeps the filter keys of a query.
+ */
 export const useFilterQuery = (keys, none) => {
   const wanted = new Set(keys);
 

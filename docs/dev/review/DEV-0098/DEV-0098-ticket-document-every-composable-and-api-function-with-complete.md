@@ -1,15 +1,15 @@
 ---
-title: Name pages and composables as the guide asks
+title: Document every composable and API function with complete JSDoc
 type: task
 priority: Critical
 assignee: lioneil
 reporter: lioneil
 labels: [web]
-points: 2
+points: 8
 parent: DEV-0094
 created: 2026-11-03T21:49:29+08:00
-updated: 2026-11-03T22:29:20+08:00
-links: {blocks: [DEV-0113]}
+updated: 2026-11-04T12:04:51+08:00
+links: {blocks: [DEV-0099, DEV-0113]}
 sprint: SPRINT-0002
 ---
 
@@ -17,8 +17,8 @@ Part of DEV-0094, the migration of `web/` to the Coding Style Guide in `docs/wik
 
 ### Scope
 
-- Import pages as `BoardPage` and `PlanningPage` in `router.js`.
-- Rename the action-named composables, and the state composables of `NewTicketModal`, `AddDocumentModal` and `ConfirmDialog` to `use<Component>`; update the tests.
+- A description, `@param`, `@returns` and typedefs in the 78 `.js` files with `jsdoc/require-jsdoc` reports; 73 of 111 composables have no `@returns`.
+- Fix the `tag-lines` (65), hyphen (5), `check-types` (29, `Object` becomes `object`), `Function` and default reports.
 - Prune the entries of the files this ticket fixes from `web/eslint-suppressions.json` with `npx eslint --prune-suppressions`, so the rules guard them from then on.
 
 **Done when:** The reports this ticket names are at zero, their entries are out of `web/eslint-suppressions.json`, `npm run lint` and the web tests pass, and the board looks and behaves as before.

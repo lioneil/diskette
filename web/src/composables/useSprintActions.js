@@ -3,7 +3,7 @@ import IconCheckCheck from '@/components/icons/IconCheckCheck.vue';
 import IconZap from '@/components/icons/IconZap.vue';
 import IllustrationComplete from '@/components/illustrations/IllustrationComplete.vue';
 import IllustrationSprints from '@/components/illustrations/IllustrationSprints.vue';
-import { useConfirm } from '@/composables/useConfirm.js';
+import { useConfirmDialog } from '@/composables/useConfirmDialog.js';
 import { useFormat } from '@/composables/useFormat.js';
 import { usePlanningFocus } from '@/composables/usePlanningFocus.js';
 import { usePlanningGroups } from '@/composables/usePlanningGroups.js';
@@ -21,6 +21,7 @@ const pending = ref([]);
  * the server fills in when they are unset. Complete lists the open tickets and where they go. After either
  * change focus goes to the chevron of the sprint that started, or of the group that received the open tickets. While
  * either request waits for the server, the sprint is busy and a second press does nothing.
+ *
  * @param {import('vue').MaybeRefOrGetter<{ code: string }>} sprint - The sprint.
  * @returns {{
  *   startReason: import('vue').ComputedRef<string>,
@@ -32,7 +33,7 @@ const pending = ref([]);
 export const useSprintActions = (sprint) => {
   const { active, completion, backlog, rowsFor, tally } = usePlanningGroups();
   const writes = useSprintWrites();
-  const { ask } = useConfirm();
+  const { ask } = useConfirmDialog();
   const { focusGroup } = usePlanningFocus();
   const { count } = useFormat();
   const { todayISO, addDays, daysBetween, shortDate } = useSprintDays();
@@ -45,6 +46,7 @@ export const useSprintActions = (sprint) => {
 
   /**
    * Marks a sprint busy while its write runs, and clears the mark when the server has answered, whatever the answer.
+   *
    * @param {string} code - The sprint's code.
    * @param {() => Promise<object | null>} write - The request to send.
    * @returns {Promise<object | null>} What the write returned.
@@ -61,6 +63,7 @@ export const useSprintActions = (sprint) => {
   /**
    * The dates, length and scope a start will record, as the panel's facts. An unset start is today and an unset end is
    * two weeks on, both ends counted, as the server fills them.
+   *
    * @param {{ start?: string, end?: string }} planned - The sprint.
    * @param {string} scope - The tally of its tickets.
    * @returns {{ label: string, value: string, note?: string }[]} The facts.

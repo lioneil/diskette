@@ -3,7 +3,30 @@ import { useEditGuard } from '@/composables/useEditGuard.js';
 import { useEditSession } from '@/composables/useEditSession.js';
 import { useMeta } from '@/composables/useMeta.js';
 
-// The inline edit of the open ticket's title. ticket returns the ticket the drawer shows and writes is the store.
+/**
+ * Provides the inline edit of the open ticket's title.
+ *
+ * @param {() => import('@/api/tickets.js').Detail} ticket - Returns the ticket the drawer shows.
+ * @param {ReturnType<typeof import('@/composables/useTicketWrites.js').useTicketWrites>} writes - The ticket store.
+ * @returns {{
+ *   isEditing: import('vue').Ref<boolean>,
+ *   draft: import('vue').Ref<string>,
+ *   error: import('vue').Ref<string>,
+ *   session: ReturnType<typeof import('@/composables/useEditSession.js').useEditSession>,
+ *   begin: () => void,
+ *   commit: () => Promise<void>,
+ *   cancel: () => void,
+ *   leave: (event: globalThis.FocusEvent) => void,
+ *   keep: () => Promise<void>,
+ *   take: () => void,
+ *   copyMine: () => Promise<void>,
+ *   reload: () => Promise<void>,
+ * }} Whether the title is being edited, the draft text, the refusal of the draft, the edit session, the function that
+ *   starts the edit, the function that saves the draft (a refused save leaves the edit open under its notice, which has
+ *   the choices), the function that cancels the edit, the blur handler (focus moving into the notice is a choice from
+ *   it and saves nothing), and the functions that save the draft over the file's newer version, take the version on
+ *   disk, copy the draft to the clipboard and start again from the version on disk.
+ */
 export const useTitleEdit = (ticket, writes) => {
   const { canWrite } = useMeta();
   const session = useEditSession(ticket, 'title', writes);

@@ -5,23 +5,17 @@ import ResizeHandle from '@/components/controls/ResizeHandle.vue';
  * A drawer: a Gesso dock panel with a resize handle on its left edge for its own width and, when margin is given, one
  * on its right edge for the reading margin beside it. The ticket drawer and the document drawer both render through
  * it; the slot holds the drawer's content.
- *
- * @typedef {Object} Props
- * @property {string} [tag='div'] - The element the panel renders as.
- * @property {import('@/composables/useDrawerStack.js').StackPanel} panel - The width the left handle sets.
- * @property {string} label - The left handle's accessible name.
- * @property {import('@/composables/useDrawerStack.js').StackPanel|null} [margin=null] - The reading margin the right
- *   handle sets; null leaves the right edge without a handle.
- * @property {boolean} [handles=true] - Whether the handles show; false while the panel covers the ticket drawer or is
- *   covered by the document drawer.
  */
-
-/** @type {Props} */
 defineProps({
+  /** The element the panel renders as. */
   tag: { type: String, default: 'div' },
+  /** The width the left handle sets. */
   panel: { type: Object, required: true },
+  /** The left handle's accessible name. */
   label: { type: String, required: true },
+  /** The reading margin the right handle sets; null leaves the right edge without a handle. */
   margin: { type: Object, default: null },
+  /** Whether the handles show; false while the panel covers the ticket drawer or is covered by the document drawer. */
   handles: { type: Boolean, default: true },
 });
 </script>

@@ -6,25 +6,21 @@ import { usePlanningSortable } from '@/composables/usePlanningSortable.js';
 
 /**
  * The ticket rows of one Planning group, as a list. An empty group says why it is empty instead.
- *
- * @typedef {Object} Props
- * @property {string} id - The list's id, which the group's chevron controls.
- * @property {Object[]} rows - The tickets, in the order to show them.
- * @property {string} empty - What the list says when it has no rows.
- * @property {'main' | 'closed'} [list='main'] - The row list the rows belong to, one Tab stop each.
- * @property {boolean} [handle=false] - Whether each row shows its drag handle.
- * @property {string} [group=''] - The code of the group the rows belong to, which a drag reads to name its target.
- * @property {boolean} [draggable=false] - Whether the rows can be dragged to and from this list.
  */
-
-/** @type {Props} */
 const props = defineProps({
+  /** The list's id, which the group's chevron controls. */
   id: { type: String, required: true },
+  /** The tickets, in the order to show them. */
   rows: { type: Array, required: true },
+  /** What the list says when it has no rows. */
   empty: { type: String, required: true },
+  /** The row list the rows belong to, `main` or `closed`, one Tab stop each. */
   list: { type: String, default: 'main' },
+  /** Whether each row shows its drag handle. */
   handle: { type: Boolean, default: false },
+  /** The code of the group the rows belong to, which a drag reads to name its target. */
   group: { type: String, default: '' },
+  /** Whether the rows can be dragged to and from this list. */
   draggable: { type: Boolean, default: false },
 });
 

@@ -2,7 +2,7 @@ import { computed, toValue } from 'vue';
 import IconFileText from '@/components/icons/IconFileText.vue';
 import IconListOrdered from '@/components/icons/IconListOrdered.vue';
 import IconNotebookPen from '@/components/icons/IconNotebookPen.vue';
-import { useCopy } from '@/composables/useCopy.js';
+import { useClipboard } from '@/composables/useClipboard.js';
 
 // Each kind's icon; any other kind reads as a plain file.
 const ICONS = { spec: IconNotebookPen, plan: IconListOrdered };
@@ -21,7 +21,7 @@ const ICONS = { spec: IconNotebookPen, plan: IconListOrdered };
  * }} The document's names, icon, address and copy.
  */
 export const useDocumentLabel = (doc) => {
-  const { copyPath: copyFilePath } = useCopy();
+  const { copyPath: copyFilePath } = useClipboard();
   const kind = computed(() => {
     const k = toValue(doc).kind;
     return k.charAt(0).toUpperCase() + k.slice(1);

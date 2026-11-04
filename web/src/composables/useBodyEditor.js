@@ -70,9 +70,58 @@ const ROVING = ['ArrowLeft', 'ArrowRight', 'Home', 'End'];
 
 const trimEnd = (text) => text.replace(/\s+$/, '');
 
-// The edit of the open ticket's description: TipTap on the Visual tab and the source on the Markdown tab. ticket
-// returns the ticket the drawer shows and writes is the store. area and mount are template refs of the element around
-// the description and the element TipTap mounts in, and scroller holds the drawer body. Only save() saves.
+/**
+ * Provides the edit of the open ticket's description: TipTap on the Visual tab and the source on the Markdown tab.
+ * Only `save` saves.
+ *
+ * @param {() => import('@/api/tickets.js').Detail} ticket - Returns the ticket the drawer shows.
+ * @param {ReturnType<typeof import('@/composables/useTicketWrites.js').useTicketWrites>} writes - The ticket store.
+ * @param {object} elements - The elements the editor works in.
+ * @param {import('vue').Ref} elements.area - The element around the description.
+ * @param {import('vue').Ref<globalThis.HTMLElement | null>} elements.mount - The element TipTap mounts in.
+ * @param {import('vue').Ref<globalThis.HTMLElement | null>} elements.scroller - The drawer body, whose scroll position
+ *   is kept when the editor opens.
+ * @returns {{
+ *   isEditing: import('vue').Ref<boolean>,
+ *   tab: import('vue').Ref<string>,
+ *   isMarkdownNeeded: import('vue').Ref<boolean>,
+ *   draft: import('vue').Ref<string>,
+ *   session: ReturnType<typeof import('@/composables/useEditSession.js').useEditSession>,
+ *   tools: { name: string, label: string, icon: string }[][],
+ *   stop: import('vue').ComputedRef<string>,
+ *   isLinkOpen: import('vue').Ref<boolean>,
+ *   linkHref: import('vue').Ref<string>,
+ *   linkError: import('vue').Ref<string>,
+ *   hasLink: import('vue').Ref<boolean>,
+ *   open: () => Promise<void>,
+ *   edit: () => void,
+ *   click: (e: globalThis.MouseEvent) => void,
+ *   setTab: (name: string) => Promise<void>,
+ *   onKeydown: (e: globalThis.KeyboardEvent) => void,
+ *   run: (name: string) => void,
+ *   isActive: (name: string) => boolean | undefined,
+ *   canRun: (name: string) => boolean,
+ *   save: () => Promise<void>,
+ *   discard: () => Promise<void>,
+ *   keep: () => Promise<void>,
+ *   take: () => void,
+ *   copy: () => Promise<void>,
+ *   reload: () => Promise<void>,
+ *   applyLink: () => void,
+ *   removeLink: () => void,
+ *   closeLink: (refocus?: boolean) => void,
+ * }} Whether the editor is open, the open tab ('visual' or 'markdown'), whether the text needs the Markdown tab to
+ *   keep its fidelity, the Markdown source, the edit session, the toolbar's groups, the one toolbar button Tab
+ *   reaches, whether the link form is open, its address and its error, whether the selection is a link, the function
+ *   that opens the editor, the description key that opens it or puts the cursor back in it, the click handler that
+ *   opens it unless the click follows a link or ends a selection, the function that switches tab, the keydown handler
+ *   that runs before the editor sees a key (Ctrl+Enter saves, Escape discards, arrows rove the toolbar), the function
+ *   that runs a toolbar command, whether a format is on (undefined for a tool that is not a toggle), whether a tool
+ *   can run, the function that saves, the function that discards after asking when the text changed, the function
+ *   that keeps this edit over the changed file, the function that takes the file's version, the function that copies
+ *   this edit and closes, the function that starts again from the version on disk, and the functions that apply,
+ *   remove and close the link.
+ */
 export const useBodyEditor = (ticket, writes, { area, mount, scroller }) => {
   const { canWrite } = useMeta();
   const session = useEditSession(ticket, 'body', writes);

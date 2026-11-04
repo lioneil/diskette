@@ -43,6 +43,16 @@ const setTheme = (t) => {
 
 apply(theme.value);
 
+/**
+ * Provides the theme, system, light or dark. The page head applies a saved choice before the first paint; this keeps
+ * the attribute and the saved value in step afterwards.
+ *
+ * @returns {{
+ *   theme: import('vue').Ref<string>,
+ *   setTheme: (t: 'system' | 'light' | 'dark') => void,
+ * }} The theme in use, and the function that sets it, applies it to the page and saves it (system removes the saved
+ *   choice).
+ */
 export const useTheme = () => {
   return { theme, setTheme };
 };

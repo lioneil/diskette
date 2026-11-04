@@ -5,7 +5,7 @@ import { useCommandPalette } from '@/composables/useCommandPalette.js';
 import { useCurrentView } from '@/composables/useCurrentView.js';
 import { useKeySequence } from '@/composables/useKeySequence.js';
 import { useMeta } from '@/composables/useMeta.js';
-import { useNewTicket } from '@/composables/useNewTicket.js';
+import { useNewTicketModal } from '@/composables/useNewTicketModal.js';
 import { useOverlay } from '@/composables/useOverlay.js';
 import { useSettingsModal } from '@/composables/useSettingsModal.js';
 import { useShortcutTable } from '@/composables/useShortcutTable.js';
@@ -13,10 +13,12 @@ import { useShortcutsModal } from '@/composables/useShortcutsModal.js';
 import { useSidebar } from '@/composables/useSidebar.js';
 import { useSprintDialog } from '@/composables/useSprintDialog.js';
 
-// The app-wide keys, looked up in the shared shortcut table. Each opens or toggles a dialog or the sidebar through its
-// composable, or goes to a page. The chords work everywhere; the plain keys stay quiet while a dialog or the palette
-// is open or a field takes the typing. G then P and G then B go to the Planning page and the board from anywhere, and
-// N plans a sprint on the Planning page; those three also stay quiet while a menu is open.
+/**
+ * Runs the app-wide keys, looked up in the shared shortcut table. Each opens or toggles a dialog or the sidebar through
+ * its composable, or goes to a page. The chords work everywhere; the plain keys stay quiet while a dialog or the
+ * palette is open or a field takes the typing. G then P and G then B go to the Planning page and the board from
+ * anywhere, and N plans a sprint on the Planning page; those three also stay quiet while a menu is open.
+ */
 export const useShortcuts = () => {
   const router = useRouter();
   const { toggle: palette } = useCommandPalette();
@@ -28,7 +30,7 @@ export const useShortcuts = () => {
   const { columns, tickets } = useBoard();
   const { canWrite } = useMeta();
   const { view } = useCurrentView();
-  const { open: newTicket } = useNewTicket();
+  const { open: newTicket } = useNewTicketModal();
   const { open: planSprint } = useSprintDialog();
   const { findRow, findSequence, startsSequence, isTyping } = useShortcutTable();
   const sequence = useKeySequence();

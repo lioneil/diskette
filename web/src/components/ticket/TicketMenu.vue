@@ -12,15 +12,11 @@ import { useTicketActions } from '@/composables/useTicketActions.js';
 /**
  * The drawer header's More actions menu: copy the ticket's link or its file path and, with write access, archive the
  * ticket or delete it for good. open() opens it from the keyboard.
- *
- * @typedef {Object} Props
- * @property {Object} ticket - The open ticket.
- * @property {Object|null} [writes=null] - The ticket's write store; without it the menu offers only the copy items.
  */
-
-/** @type {Props} */
 const props = defineProps({
+  /** The open ticket. */
   ticket: { type: Object, required: true },
+  /** The ticket's write store; without it the menu offers only the copy items. */
   writes: { type: Object, default: null },
 });
 

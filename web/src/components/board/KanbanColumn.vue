@@ -10,7 +10,7 @@ import { useBoard } from '@/composables/useBoard.js';
 import { useDoneLane } from '@/composables/useDoneLane.js';
 import { useLaneSortable } from '@/composables/useLaneSortable.js';
 import { useMeta } from '@/composables/useMeta.js';
-import { useNewTicket } from '@/composables/useNewTicket.js';
+import { useNewTicketModal } from '@/composables/useNewTicketModal.js';
 
 const props = defineProps({
   column: { type: Object, required: true },
@@ -21,7 +21,7 @@ defineEmits(['toggle']);
 
 const { columnDot, columnTitle } = useBoard();
 const { canWrite } = useMeta();
-const { open } = useNewTicket();
+const { open } = useNewTicketModal();
 
 const title = computed(() => columnTitle(props.column.name));
 const { isShowingAll, lane, windowed, emptyText, toggle } = useDoneLane(

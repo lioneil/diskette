@@ -16,19 +16,15 @@ import { useTicketRoute } from '@/composables/useTicketRoute.js';
  * opens the ticket in the drawer, with an actions button beside it. The actions button, a right click, the Menu key and
  * Shift+F10 open the row menu. The drag handle shows on hover and focus that the row can be dragged; the drag itself is
  * handled by the list the row is in.
- *
- * @typedef {Object} Props
- * @property {Object} ticket - The ticket: `code`, `title`, `type`, `column`, `priority`, `assignee` and `points`.
- * @property {boolean} [handle=false] - Whether the drag handle shows, on hover and focus.
- * @property {'main' | 'closed'} [list='main'] - The row list the row belongs to, one Tab stop each.
- * @property {boolean} [tabbable=false] - Whether this is the one row of its list that Tab reaches.
  */
-
-/** @type {Props} */
 const props = defineProps({
+  /** The ticket: `code`, `title`, `type`, `column`, `priority`, `assignee` and `points`. */
   ticket: { type: Object, required: true },
+  /** Whether the drag handle shows, on hover and focus. */
   handle: { type: Boolean, default: false },
+  /** The row list the row belongs to, `main` or `closed`, one Tab stop each. */
   list: { type: String, default: 'main' },
+  /** Whether this is the one row of its list that Tab reaches. */
   tabbable: { type: Boolean, default: false },
 });
 

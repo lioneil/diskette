@@ -8,15 +8,11 @@ import { useDocumentLabel } from '@/composables/useDocumentLabel.js';
 /**
  * One document of a ticket, as a row: a toggle that reads it in the document drawer, pressed while it is the one
  * open, and a button that copies its path.
- *
- * @typedef {Object} Props
- * @property {{ kind: string, path: string }} doc - The document.
- * @property {number} number - Its place in the list, from 1; the first nine open with their number key.
  */
-
-/** @type {Props} */
 const props = defineProps({
+  /** The document. */
   doc: { type: Object, required: true },
+  /** Its place in the list, from 1; the first nine open with their number key. */
   number: { type: Number, required: true },
 });
 
