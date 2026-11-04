@@ -27,12 +27,19 @@ added:
   - {code: DEV-0112, points: 2, at: "2026-11-03T21:49:39+08:00"}
   - {code: DEV-0098, points: 8, at: "2026-11-04T10:39:20+08:00"}
   - {code: DEV-0099, points: 5, at: "2026-11-04T12:53:31+08:00"}
+  - {code: DEV-0100, points: 3, at: "2026-11-04T16:13:38+08:00"}
+  - {code: DEV-0102, points: 3, at: "2026-11-04T16:13:38+08:00"}
+  - {code: DEV-0103, points: 5, at: "2026-11-04T16:13:38+08:00"}
 removed:
   - {code: DEV-0094, at: "2026-11-03T21:48:49+08:00"}
+  - {code: DEV-0026, points: 8, at: "2026-11-04T16:13:38+08:00"}
+  - {code: DEV-0054, points: 5, at: "2026-11-04T16:13:38+08:00"}
+  - {code: DEV-0055, points: 5, at: "2026-11-04T16:13:38+08:00"}
+  - {code: DEV-0056, points: 3, at: "2026-11-04T16:13:38+08:00"}
 ---
 
 ## Goal
 
-Plan and track sprints from the board.
+Plan and track sprints from the board, then start moving the web frontend onto the Coding Style Guide.
 
 ## Retro

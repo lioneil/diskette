@@ -5,10 +5,10 @@ priority: Medium
 reporter: lioneil
 labels: [web]
 points: 8
-sprint: SPRINT-0004
 created: 2026-11-02T13:26:50+08:00
-updated: 2026-11-02T13:26:54+08:00
+updated: 2026-11-04T16:13:43+08:00
 links: {relates: [DEV-0052, DEV-0053, DEV-0037, DEV-0071]}
+sprint: SPRINT-0005
 ---
 
 A writer changes a ticket's column, priority, assignee and points straight from its row on the Planning page, from a dropdown on each of those four cells, without opening the drawer. Requested by the user on 2026-11-02 after trying the page: the four cells look like controls, and pressing one opens the drawer.

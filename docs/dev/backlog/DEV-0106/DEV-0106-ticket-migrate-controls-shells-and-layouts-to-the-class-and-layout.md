@@ -8,8 +8,9 @@ labels: [web]
 points: 8
 parent: DEV-0094
 created: 2026-11-03T21:49:29+08:00
-updated: 2026-11-04T15:58:16+08:00
+updated: 2026-11-04T16:13:38+08:00
 links: {blocks: [DEV-0107, DEV-0108, DEV-0109, DEV-0110, DEV-0113, DEV-0118]}
+sprint: SPRINT-0003
 ---
 
 Part of DEV-0094, the migration of `web/` to the Coding Style Guide in `docs/wiki/coding/`. The audit behind the numbers is the epic's analysis document, section "Molecule audit: primitives, atoms and repeated markup", subsection "Per ticket". The shared components this ticket's call sites use are built in DEV-0117, which blocks this ticket; this ticket migrates `controls/`, `shells/` and `layouts/` and converts their call sites.

@@ -3,11 +3,11 @@ title: Move the status menu into the drawer header
 type: feature
 priority: Medium
 reporter: lioneil
-sprint: SPRINT-0003
 created: 2026-11-02T00:55:19+08:00
-updated: 2026-11-02T00:56:56+08:00
+updated: 2026-11-04T16:13:38+08:00
 points: 2
 links: {relates: [DEV-0063]}
+sprint: SPRINT-0004
 ---
 
 Move the status (column) menu from the drawer's fields (`.drawer-body > .dk-fields`) into the drawer header, before the "Read the spec" button.

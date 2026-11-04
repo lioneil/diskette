@@ -5,9 +5,8 @@ priority: Medium
 reporter: lioneil
 points: 5
 parent: DEV-0017
-sprint: SPRINT-0002
 created: 2026-11-01T15:07:49+08:00
-updated: 2026-11-02T04:16:40+08:00
+updated: 2026-11-04T16:13:38+08:00
 ---
 
 An Epics page lists each epic with its child tickets and its progress, done over total children and done over total points, and a filter limits the board to one epic's tickets. The board's toolbar gains an Epic filter, and the list query language gains `parent=`, so the CLI and agents can ask for the same tickets.
