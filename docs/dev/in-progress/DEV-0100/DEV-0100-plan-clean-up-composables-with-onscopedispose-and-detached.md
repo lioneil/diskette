@@ -98,7 +98,7 @@ Ticket: DEV-0100. Spec: `DEV-0100-spec-clean-up-composables-with-onscopedispose-
 
 **Files:** modify `web/src/composables/useCopyFeedback.js`, `useRetryButton.js`, `useKeySequence.js`, `useDebounce.js`, `useLivePulse.js`; create `web/tests/useTimerCleanup.test.js`; extend `web/tests/useKeySequence.test.js` only if its existing cases need the scope (they call `useKeySequence()` outside a scope: wrap that call in `effectScope().run` if Vue warns, and stop the scope in `afterEach`).
 
-- [ ] **Step 1:** Write `tests/useTimerCleanup.test.js` with `vi.useFakeTimers()`, expecting failures first:
+- [x] **Step 1:** Write `tests/useTimerCleanup.test.js` with `vi.useFakeTimers()`, expecting failures first:
   - `useCopyFeedback does not reset isCopied after the scope stops`: run in `effectScope`, `await onClick()` with `copy` resolving true, `scope.stop()`, spy `clearTimeout` called with the pending timer, advance 1200 ms and `vi.getTimerCount()` is 0.
   - `useRetryButton clears its working timer when the scope stops`: `retry()`, `scope.stop()`, `vi.getTimerCount()` is 0.
   - `useKeySequence clears its window when the scope stops`: `start()`, `scope.stop()`, `vi.getTimerCount()` is 0.
@@ -106,7 +106,7 @@ Ticket: DEV-0100. Spec: `DEV-0100-spec-clean-up-composables-with-onscopedispose-
   - `useDebounce runs the function after the delay inside a scope`: unchanged behavior, one call after `ms`.
   - `useDebounce clears a pending call when its scope stops`: inside a scope, call, `scope.stop()`, advance `ms`, `fn` not called.
   - `useDebounce works with no active scope and does not warn`: call `useDebounce(fn, 10)` outside any scope with `console.warn` spied, call and advance, `fn` called once and `console.warn` not called with an `onScopeDispose` message.
-- [ ] **Step 2:** `useCopyFeedback.js:23` and `useRetryButton.js:29` swap `onBeforeUnmount` for `onScopeDispose`. `useKeySequence.js` and `useLivePulse.js` gain `onScopeDispose(clear)` and `onScopeDispose(() => clearTimeout(timer))` after their `timer` declaration (the composables have no cleanup today). `useDebounce.js` gains the guard, the one place code is the decision:
+- [x] **Step 2:** `useCopyFeedback.js:23` and `useRetryButton.js:29` swap `onBeforeUnmount` for `onScopeDispose`. `useKeySequence.js` and `useLivePulse.js` gain `onScopeDispose(clear)` and `onScopeDispose(() => clearTimeout(timer))` after their `timer` declaration (the composables have no cleanup today). `useDebounce.js` gains the guard, the one place code is the decision:
 
 ```js
 import { getCurrentScope, onScopeDispose } from 'vue';
@@ -123,8 +123,8 @@ export const useDebounce = (fn, ms) => {
 ```
 
   The JSDoc above `useDebounce` gains one sentence naming the guard.
-- [ ] **Step 3:** `npx vitest run tests/useTimerCleanup.test.js tests/useKeySequence.test.js tests/useTicketSearch.test.js tests/useLiveUpdates.test.js` passes. `useLiveUpdates.test.js` imports `useDebounce` at module scope through `useLiveUpdates.js`: it must stay silent.
-- [ ] **Step 4:** Commit: `refactor(web): clear composable timers with onScopeDispose`.
+- [x] **Step 3:** `npx vitest run tests/useTimerCleanup.test.js tests/useKeySequence.test.js tests/useTicketSearch.test.js tests/useLiveUpdates.test.js` passes. `useLiveUpdates.test.js` imports `useDebounce` at module scope through `useLiveUpdates.js`: it must stay silent.
+- [x] **Step 4:** Commit: `refactor(web): clear composable timers with onScopeDispose`.
 
 ### Task 5: The planning row menu's registration
 

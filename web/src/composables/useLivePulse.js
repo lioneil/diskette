@@ -1,4 +1,4 @@
-import { ref, watch } from 'vue';
+import { onScopeDispose, ref, watch } from 'vue';
 import { useLiveUpdates } from '@/composables/useLiveUpdates.js';
 
 /**
@@ -19,5 +19,6 @@ export const useLivePulse = () => {
       isRinging.value = false;
     }, 4050);
   });
+  onScopeDispose(() => clearTimeout(timer));
   return { isRinging };
 };
