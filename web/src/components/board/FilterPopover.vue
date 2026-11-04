@@ -24,6 +24,7 @@ const { items, pick } = useFilterMenu(() => props.options, selection);
   <DropMenu :items="items" @pick="pick">
     <template #trigger="{ open, toggle: onToggle }">
       <Button
+        size="small"
         :class="['dk-fbtn', { on: selection.length }]"
         aria-haspopup="menu"
         :aria-expanded="open"

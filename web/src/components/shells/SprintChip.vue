@@ -28,6 +28,7 @@ const { active, days, label, filtering, isOpen, isPhone, pos, toggle, close, lea
     <Button
       ref="chip"
       icon
+      size="x-small"
       :class="['sprint-chip', { 'sprint-chip-filtering': filtering, 'sprint-chip-late': days.late }]"
       aria-haspopup="dialog"
       :aria-expanded="isOpen"

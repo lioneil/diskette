@@ -103,11 +103,6 @@ const { isOpen, code, kinds, newKind, error, selected, pick, submit, close, sele
   flex: 1;
   min-width: 0;
 }
-/* The field and its Add button share the height of the kit's one-line controls. */
-.dk-new-kind-row :deep(.input),
-.dk-new-kind-row :deep(.btn) {
-  height: 40px;
-}
 @media (max-width: 760px) {
   .dk-new-kind-row :deep(.input) {
     font-size: 16px;

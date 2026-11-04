@@ -7,7 +7,14 @@ const { open } = useShortcutsModal();
 </script>
 
 <template>
-  <Button icon class="dk-keys-btn" aria-label="Keyboard shortcuts" title="Keyboard shortcuts (?)" @click="open()">
+  <Button
+    icon
+    size="x-small"
+    class="dk-keys-btn"
+    aria-label="Keyboard shortcuts"
+    title="Keyboard shortcuts (?)"
+    @click="open()"
+  >
     <IconKeyboard />
   </Button>
 </template>

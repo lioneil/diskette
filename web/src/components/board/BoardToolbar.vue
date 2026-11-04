@@ -27,7 +27,7 @@ const { menus, anyMenuFilter, count, clear } = useBoardFilters();
             :options="m.options"
           />
         </div>
-        <Button v-if="anyMenuFilter" class="dk-clear" @click="clear"> <IconX class="s16" /> Clear </Button>
+        <Button v-if="anyMenuFilter" size="small" class="dk-clear" @click="clear"> <IconX class="s16" /> Clear </Button>
         <span class="vsep" aria-hidden="true"></span>
         <SortControl />
       </div>
