@@ -84,9 +84,9 @@ Ticket: DEV-0099. Spec: `DEV-0099-spec-add-the-type-check-and-clear-its-errors.m
 
 ### Testing
 
-- [ ] **Unit** · `npx vitest run` in `web/`: 69 files and 652 tests pass.
-- [ ] **Feature** · `npm run lint:types` reports 49 errors, none in a file of Tasks 2 to 4, and `npm run lint:js` exits 0.
-- [ ] **Verification** · Spec VP-2 for the props: each cast and comment is on its runtime declaration with the original constructor inside it.
+- [x] **Unit** · `npx vitest run` in `web/`: 69 files and 652 tests pass.
+- [x] **Feature** · `npm run lint:types` reports 49 errors, none in a file of Tasks 2 to 4, and `npm run lint:js` exits 0.
+- [x] **Verification** · Spec VP-2 for the props: each cast and comment is on its runtime declaration with the original constructor inside it.
 
 ##### Manual *(covers VP-2)*
 
@@ -193,7 +193,7 @@ Ticket: DEV-0099. Spec: `DEV-0099-spec-add-the-type-check-and-clear-its-errors.m
 
 - [x] **Unit** · `npx vitest run` in `web/`: 70 files pass, the 652 existing tests and the 3 new ones.
 - [x] **Feature** · `npm run lint:types` exits 0 with 0 errors, and `npx eslint src tests` exits 0.
-- [ ] **Verification** · Spec VP-2 and VP-3: the new `useTicketSearch` test passed before and after Step 2 of Task 7, and each fix names the shape the code reads.
+- [x] **Verification** · Spec VP-2 and VP-3: the new `useTicketSearch` test passed before and after Step 2 of Task 7, and each fix names the shape the code reads. Verified 2026-11-04: test 3 of 3 before and after the split, `vue-tsc` exit 0.
 
 ##### Manual *(covers VP-2, VP-3)*
 
@@ -217,7 +217,7 @@ Ticket: DEV-0099. Spec: `DEV-0099-spec-add-the-type-check-and-clear-its-errors.m
 
 - [x] **Unit** · `npx vitest run` in `web/`: 70 files pass.
 - [x] **Feature** · `npm run lint`, `npm run lint:rules` and `npm run build` in `web/` exit 0, and `npm run lint:types` reports 0 errors.
-- [ ] **Verification** · Spec VP-1, VP-2, VP-3, VP-4.
+- [x] **Verification** · Spec VP-1, VP-2, VP-3, VP-4. Verified 2026-11-04: `npm run lint` exit 0 with `lint:types` last, 70 files and 656 tests pass, suppressions only lost lines, and a headless pass over the board, drawer and link picker, Planning page, command palette in all three modes, Settings themes and the sprint chip showed 0 console and 0 page errors.
 
 ##### Manual *(covers VP-1, VP-3, VP-4)*
 
