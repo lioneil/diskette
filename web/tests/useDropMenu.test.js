@@ -3,7 +3,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { createApp, h, nextTick, reactive, ref } from 'vue';
 import { useDropMenu } from '@/composables/useDropMenu.js';
 
-// Runs useDropMenu inside a mounted component, since it registers an unmount hook.
+// Runs useDropMenu inside a mounted component, so its cleanup runs when the app unmounts.
 function setup(items, panel = ref(null), { role = 'menuitemradio', emit = () => {} } = {}) {
   const props = reactive({ items, role, keepOpen: false, name: '' });
   const subPanel = ref(null);
@@ -479,6 +479,8 @@ describe('a submenu', () => {
 });
 
 describe('unmounting an open menu', () => {
+  afterEach(() => vi.restoreAllMocks());
+
   const trigger = { getBoundingClientRect: () => ({ top: 10, bottom: 40, left: 5, right: 100 }), focus() {} };
 
   it('removes its window and document listeners when the component unmounts', async () => {
@@ -494,15 +496,13 @@ describe('unmounting an open menu', () => {
     expect(removeWin).toHaveBeenCalledWith('keydown', added(addWin, 'keydown'), true);
     expect(removeWin).toHaveBeenCalledWith('resize', added(addWin, 'resize'));
     expect(removeWin).toHaveBeenCalledWith('scroll', added(addWin, 'scroll'), true);
-    vi.restoreAllMocks();
   });
 
   it('ignores a resize after it unmounts', async () => {
-    const emit = vi.fn();
-    const { menu, app } = setup(plain, ref(null), { emit });
+    const { menu, app } = setup(plain);
     await menu.show(trigger);
     app.unmount();
     window.dispatchEvent(new Event('resize'));
-    expect(emit).not.toHaveBeenCalled();
+    expect(menu.isOpen.value).toBe(true);
   });
 });

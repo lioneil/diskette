@@ -20,7 +20,7 @@ const isBusy = ref(false);
 /** @type {import('vue').EffectScope | undefined} */
 let scope;
 
-// A refusal of the title or the points goes away as soon as that field changes.
+/** Creates the watchers, once, inside the detached scope: a refusal of the title or the points goes away as soon as that field changes. */
 const wire = () => {
   watch(
     () => form.value.title,

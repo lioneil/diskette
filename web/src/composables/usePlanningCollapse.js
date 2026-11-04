@@ -49,6 +49,7 @@ const save = () => {
 /** @type {import('vue').EffectScope | undefined} */
 let scope;
 
+/** Creates the watchers on the shared state, once, inside the detached scope. */
 const wire = () => {
   // Restores this folder's choices once the folder and the sprints are known. A sprint that no longer exists is dropped.
   watch(

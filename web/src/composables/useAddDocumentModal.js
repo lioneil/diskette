@@ -18,6 +18,7 @@ let writes = null;
 /** @type {import('vue').EffectScope | undefined} */
 let scope;
 
+/** Creates the watchers on the shared state, once, inside the detached scope. */
 const wire = () => {
   watch(newKind, () => {
     error.value = '';

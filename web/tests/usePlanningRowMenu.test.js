@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 import { effectScope, nextTick, ref } from 'vue';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 const route = await vi.hoisted(async () => {
   const { reactive } = await import('vue');
@@ -59,7 +59,15 @@ async function load({ canWrite = true } = {}) {
 
 const keys = (items) => items.map((it) => it.key ?? 'separator');
 
-beforeEach(() => vi.clearAllMocks());
+/** @type {import('vue').EffectScope} */
+let scope;
+
+beforeEach(() => {
+  vi.clearAllMocks();
+  scope = effectScope();
+});
+
+afterEach(() => scope.stop());
 
 describe('the row menu items', () => {
   it('lists the moves for a writer, with the submenu of groups and the current one ticked', async () => {
@@ -206,7 +214,7 @@ describe('showing the menu for a row', () => {
   it('opens the registered menu for that ticket under the given element', async () => {
     const { showFor, register, isOpenFor } = await load();
     const show = vi.fn();
-    register(ref({ show, open: false }));
+    scope.run(() => register(ref({ show, open: false })));
     const el = document.createElement('button');
     showFor('DEV-0005', el, el, { x: 1, y: 2 });
     expect(show).toHaveBeenCalledWith(el, el, { x: 1, y: 2 });
@@ -215,7 +223,7 @@ describe('showing the menu for a row', () => {
 
   it('knows which ticket the open menu is for', async () => {
     const { showFor, register, isOpenFor } = await load();
-    register(ref({ show: vi.fn(), open: true }));
+    scope.run(() => register(ref({ show: vi.fn(), open: true })));
     showFor('DEV-0005', document.body);
     expect(isOpenFor('DEV-0005')).toBe(true);
     expect(isOpenFor('DEV-0001')).toBe(false);
@@ -227,13 +235,13 @@ describe('the registered menu', () => {
     await load();
     const { usePlanningRowMenu } = await import('@/composables/usePlanningRowMenu.js');
     const menu = { show: vi.fn(), hide: vi.fn(), open: true };
-    const scope = effectScope();
-    const { showFor, isOpenFor } = scope.run(() => usePlanningRowMenu(ref(menu)));
+    const own = effectScope();
+    const { showFor, isOpenFor } = own.run(() => usePlanningRowMenu(ref(menu)));
     const row = document.createElement('li');
     showFor('DEV-0001', row);
     expect(menu.show).toHaveBeenCalledTimes(1);
     expect(isOpenFor('DEV-0001')).toBe(true);
-    scope.stop();
+    own.stop();
     showFor('DEV-0001', row);
     expect(menu.show).toHaveBeenCalledTimes(1);
     expect(isOpenFor('DEV-0001')).toBe(false);

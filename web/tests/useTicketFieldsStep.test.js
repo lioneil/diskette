@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { nextTick, ref } from 'vue';
+import { effectScope, nextTick, ref } from 'vue';
 import { editTicket } from '@/api/tickets.js';
 import { useBoard } from '@/composables/useBoard.js';
 import { useTicketFields } from '@/composables/useTicketFields.js';
@@ -11,24 +11,29 @@ vi.mock('@/composables/useSprints.js', () => ({
 }));
 
 const card = (code, priority) => ({ code, column: 'todo', type: 'task', title: code, priority, hash: `${code}-h` });
+/** @type {import('vue').EffectScope} */
+let scope;
 const els = { root: ref(null), late: ref(null), pop: ref(null) };
 
 function setup(priority = 'low') {
   const { tickets } = useBoard();
   tickets.value = [card('ABC-0001', priority), card('ABC-0002', 'low')];
   const open = ref({ ...tickets.value[0] });
-  const fields = useTicketFields(() => open.value, useTicketWrites(open), els);
+  const fields = scope.run(() => useTicketFields(() => open.value, useTicketWrites(open), els));
   return { open, fields };
 }
 
 describe('stepping a field with the arrow keys', () => {
   beforeEach(() => {
+    scope = effectScope();
     vi.useFakeTimers();
     vi.stubGlobal('window', { addEventListener: () => {}, removeEventListener: () => {} });
+    vi.stubGlobal('document', { addEventListener: () => {}, removeEventListener: () => {} });
     editTicket.mockReset();
     editTicket.mockImplementation(async (code, fields) => ({ ...card(code, fields.priority), hash: 'saved' }));
   });
   afterEach(() => {
+    scope.stop();
     vi.useRealTimers();
     vi.unstubAllGlobals();
   });

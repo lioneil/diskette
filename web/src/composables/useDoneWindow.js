@@ -37,6 +37,7 @@ const isShowingAll = ref(false);
 /** @type {import('vue').EffectScope | undefined} */
 let scope;
 
+/** Creates the watchers on the shared state, once, inside the detached scope. */
 const wire = () => {
   watch(setting, (value) => {
     try {

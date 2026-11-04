@@ -166,6 +166,7 @@ const saveLanes = () => {
 /** @type {import('vue').EffectScope | undefined} */
 let scope;
 
+/** Creates the watchers on the shared state, once, inside the detached scope. */
 const wire = () => {
   watch([filters, sort], save, { deep: true });
 

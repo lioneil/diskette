@@ -22,7 +22,10 @@ function consumer(use, withRouter = false) {
       return () => h('div');
     },
   });
-  if (withRouter) app.use(createRouter({ history: createMemoryHistory(), routes: [] }));
+  if (withRouter)
+    app.use(
+      createRouter({ history: createMemoryHistory(), routes: [{ path: '/', component: { render: () => null } }] }),
+    );
   app.mount(document.createElement('div'));
   apps.push(app);
   return { result, app };
@@ -66,7 +69,7 @@ describe('useDoneWindow watcher', () => {
     return import('@/composables/useDoneWindow.js');
   };
 
-  it('is created on the first call', async () => {
+  it('saves the setting after the first call', async () => {
     const { useDoneWindow } = await load();
     const { setting } = consumer(useDoneWindow).result;
     setting.value = 'days';
@@ -110,7 +113,7 @@ describe('usePlanningCollapse watchers', () => {
     setItem.mockClear();
   };
 
-  it('is created on the first call', async () => {
+  it('saves the closed toggle after the first call', async () => {
     const { usePlanningCollapse } = await load();
     const { closedOpen } = consumer(usePlanningCollapse).result;
     closedOpen.value = true;
@@ -165,7 +168,7 @@ describe('useBoardView watchers', () => {
     setItem.mockClear();
   };
 
-  it('is created on the first call', async () => {
+  it('saves the view after the first call', async () => {
     const { useBoardView } = await load();
     const { filters } = consumer(useBoardView).result;
     filters.priority = ['High'];
@@ -212,7 +215,7 @@ describe('useNewTicketModal watchers', () => {
     return import('@/composables/useNewTicketModal.js');
   };
 
-  it('clears the title error when the title changes, once, with two consumers', async () => {
+  it('clears the title error when the title changes, with two consumers', async () => {
     const { useNewTicketModal } = await load();
     const { error, form } = consumer(useNewTicketModal, true).result;
     consumer(useNewTicketModal, true);
@@ -251,8 +254,8 @@ describe('useAddDocumentModal watcher', () => {
 
   it('clears the error when the kind changes', async () => {
     const { useAddDocumentModal } = await load();
-    const { error, newKind } = consumer(useAddDocumentModal).result;
-    consumer(useAddDocumentModal);
+    const { error, newKind } = consumer(useAddDocumentModal, true).result;
+    consumer(useAddDocumentModal, true);
     error.value = 'x';
     newKind.value = 'design';
     await nextTick();
@@ -261,8 +264,8 @@ describe('useAddDocumentModal watcher', () => {
 
   it('keeps clearing the error after the first consumer unmounts', async () => {
     const { useAddDocumentModal } = await load();
-    const a = consumer(useAddDocumentModal);
-    consumer(useAddDocumentModal);
+    const a = consumer(useAddDocumentModal, true);
+    consumer(useAddDocumentModal, true);
     a.app.unmount();
     a.result.error.value = 'x';
     a.result.newKind.value = 'design';
