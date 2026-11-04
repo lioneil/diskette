@@ -6,10 +6,36 @@ import { useLiveUpdates } from '@/composables/useLiveUpdates.js';
 // The name of each field in a confirm.
 const NAMES = { title: 'title', body: 'description' };
 
-// One open edit of a ticket's title or body. It remembers the hash and text the edit began from, notices when the
-// file changes on disk meanwhile, and keeps the choices a refused save leaves. ticket returns the ticket the drawer
-// shows, field is 'title' or 'body' and writes is the store.
-// state is idle, editing, changed (the file changed on disk under an open edit) or conflict (the save was refused).
+/**
+ * Provides one open edit of a ticket's title or body. It remembers the hash and text the edit began from, notices
+ * when the file changes on disk meanwhile, and keeps the choices a refused save leaves.
+ *
+ * @param {() => import('@/api/tickets.js').Detail} ticket - Returns the ticket the drawer shows.
+ * @param {'title' | 'body'} field - The field being edited.
+ * @param {ReturnType<typeof import('@/composables/useTicketWrites.js').useTicketWrites>} writes - The ticket store.
+ * @returns {{
+ *   state: import('vue').Ref<string>,
+ *   base: import('vue').Ref<{ hash: string, value: string }>,
+ *   theirs: import('vue').ComputedRef<string>,
+ *   start: () => void,
+ *   save: (value: string, said: string) => Promise<boolean>,
+ *   settled: () => Promise<unknown>,
+ *   keepMine: (value: string, said: string) => Promise<boolean>,
+ *   takeTheirs: () => void,
+ *   copyMine: (value: string) => Promise<boolean>,
+ *   confirmDiscard: () => Promise<boolean>,
+ *   reload: (draft: string) => Promise<string | null>,
+ *   finish: () => void,
+ * }} The state (idle, editing, changed when the file changed on disk under an open edit, or conflict when the save
+ *   was refused), the hash and text the edit began from, the version on disk, the function that starts an edit, the
+ *   function that saves a value and resolves whether it saved (a second call waits on the save in flight), the function
+ *   that resolves once the save in flight has settled, the function that saves over the file's newer version, the
+ *   function that ends the edit and takes the version on disk, the function that ends the edit once it is on the
+ *   clipboard and resolves whether it is (the clipboard is out of reach on a page that is not a secure context, and
+ *   then the edit stays open), the function that resolves true when the user confirms that the changed edit is to be
+ *   dropped, the function that starts again from the version on disk after asking when the edit holds changes and
+ *   resolves the new text (null when the user keeps the edit), and the function that ends the edit.
+ */
 export const useEditSession = (ticket, field, writes) => {
   const { lastEvent } = useLiveUpdates();
   const { ask } = useConfirmDialog();

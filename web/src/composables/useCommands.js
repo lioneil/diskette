@@ -22,7 +22,13 @@ import { useTheme } from '@/composables/useTheme.js';
 import { useTicketRoute } from '@/composables/useTicketRoute.js';
 import { useToast } from '@/composables/useToast.js';
 
-// The palette's commands: { label, icon, kbd?, run }, where a kbd key of 'mod' is the platform's command key.
+/**
+ * Provides the palette's commands, where a kbd key of 'mod' is the platform's command key.
+ *
+ * @returns {{
+ *   commands: import('vue').ComputedRef<{ label: string, icon: import('vue').Component, kbd?: string[], run: () => void }[]>,
+ * }} The commands, each with its label, its icon, the keys that run it when it has any, and the function that runs it.
+ */
 export const useCommands = () => {
   const router = useRouter();
   const { code, isOpen } = useTicketRoute();

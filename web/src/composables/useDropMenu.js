@@ -4,22 +4,83 @@ import { useAnnounce } from '@/composables/useAnnounce.js';
 import { useMediaQuery } from '@/composables/useMediaQuery.js';
 import { useStepSelect } from '@/composables/useStepSelect.js';
 
-// The open state, position and keyboard handling of a menu that opens under its trigger. panel is the
-// menu's element once it is open. onPick is called with the key of the item chosen. show(el, opener) opens it
-// under el and returns focus to opener when it closes, for a menu opened from somewhere other than its trigger.
-// show(el, opener, at) opens it at the point at when given.
-// A menu of radio choices also works like a native select while it is closed and focused: triggerKeydown, on the
-// trigger, steps the choice with the arrows, Home and End by calling onStep with the new key, and opens with Alt+Down.
-// A screen reader hears the new choice named after props.name. At phone width the menu rises as a bottom sheet over a
-// scrim (isPhone), anchored to the window, so it is not placed on its trigger.
-// An item with a submenu opens a second panel (subPanel, the second panel's element) beside the menu, its top level with
-// the item, on the right of the menu or on the left when the window has no room (subPos, with its side). On a phone the
-// sheet shows the submenu's items under a back row in place of the menu's (view). At desktop width, pointing at an item
-// with a submenu opens it after 100 ms with focus staying on that item, and pointing at another item closes it after 200 ms
-// unless the pointer reaches the submenu panel first (hoverItem and hoverSub).
 const OPEN_DELAY = 100;
 const CLOSE_DELAY = 200;
 
+/**
+ * One item of a menu. A separator has no other member; a back row and the items of a submenu are made by the menu
+ * itself.
+ *
+ * @typedef {object} MenuItem
+ * @property {string} [key] - The key `onPick` is called with.
+ * @property {string} [label] - The item's text.
+ * @property {import('vue').Component} [icon] - The item's icon.
+ * @property {string} [role] - The item's ARIA role.
+ * @property {boolean} [separator] - Whether the item is a separator line.
+ * @property {boolean} [back] - Whether the item is the row that closes a submenu on a phone.
+ * @property {boolean} [disabled] - Whether the item cannot be chosen.
+ * @property {boolean} [checked] - Whether the item is the chosen one.
+ * @property {MenuItem[]} [submenu] - The items of the submenu the item opens.
+ * @property {string} [handle] - A team member's handle, shown as an avatar.
+ * @property {boolean} [nobody] - Whether the item is the avatar for no one.
+ * @property {string} [glyph] - A glyph for the leading slot.
+ * @property {string} [type] - A ticket type, shown as its icon.
+ * @property {string} [prio] - A priority, shown as its icon.
+ * @property {string} [dot] - The color of a status dot.
+ * @property {boolean} [danger] - Whether the item is styled as dangerous.
+ * @property {string} [hint] - The item's tooltip.
+ * @property {string} [badge] - A badge shown after the label.
+ * @property {string} [submenuLabel] - The accessible name of the item's submenu.
+ */
+
+/**
+ * Provides the open state, position and keyboard handling of a menu that opens under its trigger. A menu of radio
+ * choices also works like a native select while it is closed and focused: `triggerKeydown`, on the trigger, steps the
+ * choice with the arrows, Home and End by calling `onStep` with the new key, and opens with Alt+Down. A screen reader
+ * hears the new choice named after `props.name`. At phone width the menu rises as a bottom sheet over a scrim,
+ * anchored to the window, so it is not placed on its trigger. An item with a submenu opens a second panel beside the
+ * menu, its top level with the item, on the right of the menu or on the left when the window has no room. On a phone
+ * the sheet shows the submenu's items under a back row in place of the menu's. At desktop width, pointing at an item
+ * with a submenu opens it after 100 ms with focus staying on that item, and pointing at another item closes it after
+ * 200 ms unless the pointer reaches the submenu panel first.
+ *
+ * @param {{ items: MenuItem[], role?: string, name?: string, keepOpen?: boolean }} props - The menu's props: its items,
+ *   the role of its items, the name a screen reader hears with a new choice, and whether it stays open after a pick.
+ * @param {(key: string) => void} onPick - Called with the key of the item chosen.
+ * @param {import('vue').Ref} panel - The menu's element once it is open.
+ * @param {(key: string) => void} [onStep] - Called with the new key when the arrows step a closed radio menu.
+ * @param {import('vue').Ref} [subPanel] - The second panel's element; a new ref when
+ *   omitted.
+ * @returns {{
+ *   isOpen: import('vue').Ref<boolean>,
+ *   pos: import('vue').Ref<{ top: number, left: number, maxHeight: number }>,
+ *   show: (el: globalThis.HTMLElement, from?: globalThis.HTMLElement, at?: { x: number, y: number } | null) => Promise<void>,
+ *   hide: () => void,
+ *   toggle: (e: globalThis.Event) => void,
+ *   pick: (i: number) => void,
+ *   pickSub: (i: number) => void,
+ *   keydown: (e: globalThis.KeyboardEvent) => void,
+ *   triggerKeydown: (e: globalThis.KeyboardEvent) => void,
+ *   hasGlyph: import('vue').ComputedRef<boolean>,
+ *   isPhone: import('vue').Ref<boolean>,
+ *   view: import('vue').ComputedRef<MenuItem[]>,
+ *   sub: import('vue').Ref<number>,
+ *   subPos: import('vue').Ref<{ top: number, left: number, side: string }>,
+ *   openSub: (i: number, focusInto?: boolean) => Promise<void>,
+ *   closeSub: (focusParent: boolean) => Promise<void>,
+ *   hoverItem: (i: number) => void,
+ *   hoverSub: () => void,
+ * }} Whether the menu is open, the panel's position, the function that opens the menu under an element (returning
+ *   focus to `from` when it closes, for a menu opened from somewhere other than its trigger, and at the point `at`
+ *   when given), the function that closes it without returning focus, the function that opens or closes it from its
+ *   trigger's event, the function that picks an item by its index in the panel's list, the function that picks a
+ *   child of the open submenu, the keydown handler of the panel, the keydown handler of the trigger, whether any row
+ *   has a glyph for the leading slot (a menu with none drops the slot), whether the window is at phone width, what the
+ *   main panel lists (the items, or on a phone with a submenu open, a back row and the submenu's items), the index of
+ *   the item whose submenu is open (or -1), the second panel's position and side, the function that opens a submenu,
+ *   the function that closes it, the pointer handler for an item, and the pointer handler for the submenu panel,
+ *   which keeps it open.
+ */
 export const useDropMenu = (props, onPick, panel, onStep, subPanel = ref(null)) => {
   const { stepTarget } = useStepSelect();
   const { announce } = useAnnounce();

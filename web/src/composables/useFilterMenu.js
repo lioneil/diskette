@@ -1,7 +1,17 @@
 import { computed } from 'vue';
 
-// One filter menu. options returns its { value, label, prio?, handle?, nobody? } entries and selection is the ref
-// holding the chosen values. items are the menu's entries, each marked when chosen; pick toggles a value.
+/**
+ * Provides one filter menu.
+ *
+ * @param {() => { value: string, label: string, prio?: string, handle?: string, nobody?: boolean }[]} options - Returns
+ *   the menu's entries.
+ * @param {import('vue').Ref<string[]>} selection - Holds the chosen values.
+ * @returns {{
+ *   items: import('vue').ComputedRef<{ key: string, label: string, handle?: string, nobody?: boolean, prio?: string, checked: boolean }[]>,
+ *   pick: (value: string) => void,
+ * }} The menu's entries, each marked when chosen, and the function that toggles a value: the selection without it
+ *   when it holds it, with it added otherwise.
+ */
 export const useFilterMenu = (options, selection) => {
   const items = computed(() =>
     options().map((o) => ({

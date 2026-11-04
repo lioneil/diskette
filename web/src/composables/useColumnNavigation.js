@@ -5,7 +5,20 @@ import { useBoardView } from '@/composables/useBoardView.js';
 import { useCurrentView } from '@/composables/useCurrentView.js';
 import { useSidebar } from '@/composables/useSidebar.js';
 
-// The sidebar's column list: the lanes shown, their ticket counts, and jumping to one.
+/**
+ * Provides the sidebar's column list: the lanes shown, their ticket counts, and jumping to one.
+ *
+ * @returns {{
+ *   columns: import('vue').ComputedRef<import('@/api/meta.js').Column[]>,
+ *   total: import('vue').ComputedRef<number>,
+ *   countOf: (name: string) => number,
+ *   isolated: (name: string) => boolean,
+ *   goTo: (name: string) => Promise<void>,
+ * }} The columns the board shows, the number of tickets in them, the function that counts a column's tickets, the
+ *   function that tells whether a lane is the one left open, and the function that collapses every other lane so the
+ *   column stands alone (or opens them all again when it already does) and brings the column to the left edge of the
+ *   board, going to the board first from the Planning page.
+ */
 export const useColumnNavigation = () => {
   const { closeSheet } = useSidebar();
   const router = useRouter();

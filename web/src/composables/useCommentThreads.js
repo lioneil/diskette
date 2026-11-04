@@ -1,7 +1,14 @@
 import { computed } from 'vue';
 
-// The comments in the order the API gives them. A reply sits under the comment it answers; a reply
-// to a reply sits under the same top comment, so threads stay one level deep.
+/**
+ * Groups comments into threads, in the order the API gives them. A reply sits under the comment it answers; a reply to
+ * a reply sits under the same top comment, so threads stay one level deep.
+ *
+ * @param {() => import('@/api/tickets.js').Comment[]} comments - Returns the comments.
+ * @returns {{
+ *   threads: import('vue').ComputedRef<{ comment: import('@/api/tickets.js').Comment, replies: import('@/api/tickets.js').Comment[] }[]>,
+ * }} The threads, each a top comment with its replies.
+ */
 export const useCommentThreads = (comments) => {
   const threads = computed(() => {
     const list = comments();

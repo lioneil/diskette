@@ -5,9 +5,6 @@ import { TaskItem, TaskList } from '@tiptap/extension-list';
 import { Markdown } from '@tiptap/markdown';
 import { useHints } from '@/composables/useHints.js';
 
-// The visual editor for a ticket's body: TipTap, reading and writing Markdown. Only the body editor loads this file,
-// and only through import(), so TipTap is built as a chunk of its own that the board's first load leaves out.
-
 const { HINT, LINE, hintStart, lineStart, hintText } = useHints();
 
 // What the editor keeps exactly as written: a hint, or a checkbox written as text, such as the [ ] of a numbered
@@ -98,6 +95,22 @@ const linkAddress = (typed) => {
   return RELATIVE.test(href) ? href : `https://${href}`;
 };
 
+/**
+ * Provides the visual editor for a ticket's body: TipTap, reading and writing Markdown. Only the body editor loads
+ * this file, and only through import(), so TipTap is built as a chunk of its own that the board's first load leaves
+ * out.
+ *
+ * @returns {{
+ *   createEditor: (text: string, element?: globalThis.HTMLElement | null) => import('@tiptap/core').Editor,
+ *   fidelity: (body: string) => { serialized: string, isMarkdownNeeded: boolean },
+ *   linkAddress: (typed: string) => string | null,
+ * }} The function that makes an editor holding the Markdown text, mounted in the element or headless without one, the
+ *   function that gives what the visual editor makes of a body (the Markdown it would save if nothing were typed, and
+ *   whether that differs from the body once trailing whitespace is trimmed from both, which opens the body on the
+ *   Markdown tab), and the function that gives the address to link to for what was typed, or null when it is not a web
+ *   or email address (only http, https and mailto addresses and relative ones pass, so a script address never reaches
+ *   the file, and an address without a scheme, a root, an anchor or a dot is a web address).
+ */
 export const useEditorKit = () => {
   return { createEditor, fidelity, linkAddress };
 };

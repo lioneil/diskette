@@ -3,9 +3,11 @@ import { useRoute, useRouter } from 'vue-router';
 import { useBoardView } from '@/composables/useBoardView.js';
 import { useFilterQuery } from '@/composables/useFilterQuery.js';
 
-// Keeps the board's filters and the address in step. A filter query in the address sets the filters; a change to
-// a filter rewrites the query without a history entry; an address with no filter query is filled from the
-// remembered filters.
+/**
+ * Keeps the board's filters and the address in step. A filter query in the address sets the filters; a change to a
+ * filter rewrites the query without a history entry; an address with no filter query is filled from the remembered
+ * filters.
+ */
 export const useFilterUrl = () => {
   const route = useRoute();
   const router = useRouter();

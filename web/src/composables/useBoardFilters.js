@@ -3,7 +3,19 @@ import { useBoard } from '@/composables/useBoard.js';
 import { useBoardView } from '@/composables/useBoardView.js';
 import { useFormat } from '@/composables/useFormat.js';
 
-// The filter menus and the count they produce, for the board's toolbar.
+/**
+ * Provides the filter menus and the count they produce, for the board's toolbar.
+ *
+ * @returns {{
+ *   menus: import('vue').ComputedRef<{ key: string, label: string, options: { value: string, label: string, prio?: string, handle?: string, nobody?: boolean }[] }[]>,
+ *   anyMenuFilter: import('vue').ComputedRef<boolean>,
+ *   filtering: import('vue').ComputedRef<boolean>,
+ *   count: import('vue').ComputedRef<string>,
+ *   clear: () => void,
+ * }} The menus with the values each offers (those on the board now, plus any chosen earlier that no ticket has any
+ *   more), whether any menu has a value chosen, whether the board is filtering by a menu or by text, the words for how
+ *   many tickets show, and the function that clears every menu.
+ */
 export const useBoardFilters = () => {
   const { tickets } = useBoard();
   const { filters, filtering, viewColumns, DEFAULT_FILTERS, NONE, PRIORITY_RANK } = useBoardView();

@@ -8,7 +8,16 @@ const SORTS = [
   { key: 'updated', label: 'Recently updated' },
 ];
 
-// The sort choices of the board's toolbar.
+/**
+ * Provides the sort choices of the board's toolbar.
+ *
+ * @returns {{
+ *   sortItems: import('vue').ComputedRef<{ key: string, label: string, checked: boolean }[]>,
+ *   sortLabel: import('vue').ComputedRef<string>,
+ *   pickSort: (key: string) => void,
+ * }} The choices with the current one checked, the label of the current choice, and the function that picks a choice
+ *   by its key.
+ */
 export const useBoardSort = () => {
   const { sort } = useBoardView();
 

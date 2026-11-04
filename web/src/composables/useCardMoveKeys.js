@@ -8,8 +8,15 @@ import { useTicketWrites } from '@/composables/useTicketWrites.js';
 
 const ARROWS = ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'];
 
-// Alt and an arrow key move the focused card: up or down one visible place in its lane, left or right to the bottom
-// of the nearest lane that is not collapsed, where the card stays in sight and keeps the focus. The move is announced for a screen reader.
+/**
+ * Moves the focused card with Alt and an arrow key: up or down one visible place in its lane, left or right to the
+ * bottom of the nearest lane that is not collapsed, where the card stays in sight and keeps the focus. The move is
+ * announced for a screen reader.
+ *
+ * @returns {{
+ *   onMoveKey: (e: globalThis.KeyboardEvent) => Promise<void>,
+ * }} The keydown handler that moves the card.
+ */
 export const useCardMoveKeys = () => {
   const { tickets, columnTitle } = useBoard();
   const { sort, viewColumns, collapsed } = useBoardView();
