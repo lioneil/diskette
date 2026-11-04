@@ -174,11 +174,8 @@
     }
   },
   "src/components/controls/Modal.vue": {
-    "jsdoc/require-jsdoc": {
-      "count": 10
-    },
     "local/class-name-prefix": {
-      "count": 18
+      "count": 16
     }
   },
   "src/components/controls/RadioOption.vue": {
