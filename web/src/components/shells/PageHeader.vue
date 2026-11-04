@@ -1,17 +1,13 @@
 <script setup>
 /**
  * The bar under the app bar: a page's title and its tools in one row.
- *
- * @typedef {Object} Props
- * @property {string} title - The page's heading.
- * @property {'full' | 'container'} [width] - Full spans the main area; container limits the row to the page column.
- * @property {boolean} [sticky] - Keeps the bar at the top of its scroller.
  */
-
-/** @type {Props} */
 defineProps({
+  /** The page's heading. */
   title: { type: String, required: true },
+  /** Full spans the main area; container limits the row to the page column. */
   width: { type: String, default: 'full' },
+  /** Keeps the bar at the top of its scroller. */
   sticky: { type: Boolean, default: false },
 });
 </script>

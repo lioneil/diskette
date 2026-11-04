@@ -4,15 +4,11 @@ import { usePriorityMark } from '@/composables/usePriorityMark.js';
 /**
  * The icon that marks a priority, in the priority's own color. Its size is the CSS custom property
  * `--priority-size`, 16px unless a parent sets another.
- *
- * @typedef {Object} Props
- * @property {string} [level=''] - A priority in any letter case. A missing or unknown one draws nothing.
- * @property {string} [label=''] - Text to write beside the icon in the same color.
  */
-
-/** @type {Props} */
 const props = defineProps({
+  /** A priority in any letter case. A missing or unknown one draws nothing. */
   level: { type: String, default: '' },
+  /** Text to write beside the icon in the same color. */
   label: { type: String, default: '' },
 });
 

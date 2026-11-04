@@ -12,7 +12,7 @@ import { useSprintChip } from '@/composables/useSprintChip.js';
  * on a phone, and is accented while the board shows only the sprint's tickets. Nothing shows without an active sprint.
  */
 
-/** @type {import('vue').ShallowRef<Object | null>} */
+/** @type {import('vue').ShallowRef<HTMLElement | { $el: HTMLElement } | null>} */
 const chip = useTemplateRef('chip');
 /** @type {import('vue').ShallowRef<HTMLElement | null>} */
 const panel = useTemplateRef('panel');

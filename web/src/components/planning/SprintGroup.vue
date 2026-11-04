@@ -21,16 +21,11 @@ import { useSprintMenu } from '@/composables/useSprintMenu.js';
 /**
  * A sprint on the Planning page: its card (name, code, state, dates, tally, goal and progress) with its ticket rows
  * under it. The chevron collapses the rows.
- *
- * @typedef {Object} Props
- * @property {Object} sprint - The sprint, as `GET /api/v1/sprints` lists it.
- * @property {boolean} [closed=false] - Whether the group is inside Closed sprints, which sets its heading level and
- *   its Tab stop.
  */
-
-/** @type {Props} */
 const props = defineProps({
+  /** The sprint, as `GET /api/v1/sprints` lists it. */
   sprint: { type: Object, required: true },
+  /** Whether the group is inside Closed sprints, which sets its heading level and its Tab stop. */
   closed: { type: Boolean, default: false },
 });
 

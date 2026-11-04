@@ -1,17 +1,13 @@
 <script setup>
 /**
  * A flex container: its children in a row or a column, with a gap between them.
- *
- * @typedef {Object} Props
- * @property {string} [as='div'] - The element to render, such as `nav` or `ul`.
- * @property {string} [direction='row'] - `row` or `column`.
- * @property {string} [gap] - The space between the children, a CSS length such as `2px`.
  */
-
-/** @type {Props} */
 defineProps({
+  /** The element to render, such as `nav` or `ul`. */
   as: { type: String, default: 'div' },
+  /** `row` or `column`. */
   direction: { type: String, default: 'row' },
+  /** The space between the children, a CSS length such as `2px`. */
   gap: { type: String, default: undefined },
 });
 </script>

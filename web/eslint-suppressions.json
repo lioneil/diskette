@@ -135,12 +135,6 @@
     }
   },
   "src/components/controls/Button.vue": {
-    "jsdoc/check-types": {
-      "count": 2
-    },
-    "jsdoc/require-jsdoc": {
-      "count": 5
-    },
     "local/class-name-prefix": {
       "count": 2
     },
@@ -196,24 +190,7 @@
       "count": 2
     }
   },
-  "src/components/controls/RadioGroup.vue": {
-    "jsdoc/check-types": {
-      "count": 2
-    },
-    "jsdoc/require-jsdoc": {
-      "count": 2
-    },
-    "jsdoc/tag-lines": {
-      "count": 1
-    }
-  },
   "src/components/controls/RadioOption.vue": {
-    "jsdoc/check-types": {
-      "count": 1
-    },
-    "jsdoc/require-jsdoc": {
-      "count": 2
-    },
     "local/class-name-prefix": {
       "count": 3
     }
@@ -235,12 +212,6 @@
     }
   },
   "src/components/controls/SectionLabel.vue": {
-    "jsdoc/check-types": {
-      "count": 1
-    },
-    "jsdoc/require-jsdoc": {
-      "count": 1
-    },
     "local/class-name-prefix": {
       "count": 2
     }
@@ -281,12 +252,6 @@
     }
   },
   "src/components/document/DocSection.vue": {
-    "jsdoc/check-types": {
-      "count": 1
-    },
-    "jsdoc/require-jsdoc": {
-      "count": 2
-    },
     "local/class-name-prefix": {
       "count": 33
     },
@@ -298,12 +263,6 @@
     }
   },
   "src/components/document/DocumentDrawer.vue": {
-    "jsdoc/check-types": {
-      "count": 1
-    },
-    "jsdoc/require-jsdoc": {
-      "count": 8
-    },
     "local/class-name-prefix": {
       "count": 112
     },
@@ -768,12 +727,6 @@
     }
   },
   "src/components/planning/PlanningMatch.vue": {
-    "jsdoc/check-types": {
-      "count": 1
-    },
-    "jsdoc/require-jsdoc": {
-      "count": 1
-    },
     "local/class-name-prefix": {
       "count": 4
     },
@@ -782,12 +735,6 @@
     }
   },
   "src/components/planning/PlanningRow.vue": {
-    "jsdoc/check-types": {
-      "count": 2
-    },
-    "jsdoc/require-jsdoc": {
-      "count": 4
-    },
     "local/class-name-prefix": {
       "count": 56
     },
@@ -799,12 +746,6 @@
     }
   },
   "src/components/planning/PlanningRows.vue": {
-    "jsdoc/check-types": {
-      "count": 2
-    },
-    "jsdoc/require-jsdoc": {
-      "count": 7
-    },
     "local/class-name-prefix": {
       "count": 10
     },
@@ -827,12 +768,6 @@
     }
   },
   "src/components/planning/SprintGroup.vue": {
-    "jsdoc/check-types": {
-      "count": 2
-    },
-    "jsdoc/require-jsdoc": {
-      "count": 2
-    },
     "local/class-name-prefix": {
       "count": 36
     },
@@ -872,12 +807,6 @@
     }
   },
   "src/components/shells/DrawerPanel.vue": {
-    "jsdoc/check-types": {
-      "count": 1
-    },
-    "jsdoc/require-jsdoc": {
-      "count": 5
-    },
     "local/class-name-prefix": {
       "count": 1
     },
@@ -886,12 +815,6 @@
     }
   },
   "src/components/shells/Flex.vue": {
-    "jsdoc/check-types": {
-      "count": 1
-    },
-    "jsdoc/require-jsdoc": {
-      "count": 3
-    },
     "local/class-name-prefix": {
       "count": 2
     }
@@ -924,12 +847,6 @@
     }
   },
   "src/components/shells/PageHeader.vue": {
-    "jsdoc/check-types": {
-      "count": 1
-    },
-    "jsdoc/require-jsdoc": {
-      "count": 3
-    },
     "local/class-name-prefix": {
       "count": 16
     },
@@ -960,9 +877,6 @@
     }
   },
   "src/components/shells/SprintChip.vue": {
-    "jsdoc/check-types": {
-      "count": 1
-    },
     "local/class-name-prefix": {
       "count": 15
     },
@@ -974,12 +888,6 @@
     }
   },
   "src/components/shells/SprintDetails.vue": {
-    "jsdoc/check-types": {
-      "count": 3
-    },
-    "jsdoc/require-jsdoc": {
-      "count": 2
-    },
     "local/class-name-prefix": {
       "count": 16
     },
@@ -991,12 +899,6 @@
     }
   },
   "src/components/shells/SprintProgress.vue": {
-    "jsdoc/check-types": {
-      "count": 3
-    },
-    "jsdoc/require-jsdoc": {
-      "count": 2
-    },
     "local/class-name-prefix": {
       "count": 17
     },
@@ -1136,12 +1038,6 @@
     }
   },
   "src/components/ticket/PriorityMark.vue": {
-    "jsdoc/check-types": {
-      "count": 1
-    },
-    "jsdoc/require-jsdoc": {
-      "count": 2
-    },
     "local/class-name-prefix": {
       "count": 13
     },
@@ -1180,14 +1076,6 @@
     },
     "vue/no-restricted-html-elements": {
       "count": 14
-    }
-  },
-  "src/components/ticket/TicketMenu.vue": {
-    "jsdoc/check-types": {
-      "count": 3
-    },
-    "jsdoc/require-jsdoc": {
-      "count": 2
     }
   },
   "src/components/ticket/TicketMeta.vue": {
