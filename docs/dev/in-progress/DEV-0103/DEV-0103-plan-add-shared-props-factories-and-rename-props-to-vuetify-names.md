@@ -38,9 +38,9 @@ Ticket: DEV-0103. Spec: `DEV-0103-spec-add-shared-props-factories-and-rename-pro
 **Interfaces:**
 - Produces: `makeControlProps(own?: T) => typeof controlProps & T`, where `controlProps` is `{ label: { type: String, default: '' }, hint: { type: String, default: '' }, errorMessages: { type: [String, Array], default: '' }, disabled: { type: Boolean, default: false } }`.
 
-- [ ] **Step 1: Write the failing test** in `web/tests/makeControlProps.test.js`, mirroring `web/tests/makeLayoutProps.test.js`. Three tests: `returns the four shared props with their defaults` (keys `label`, `hint`, `errorMessages`, `disabled`; defaults `''`, `''`, `''`, `false`; `errorMessages.type` equals `[String, Array]`), `spreads the component's own props after the shared ones` (`makeControlProps({ rows: { type: Number, default: 3 } })` has `rows` and the four shared keys), `lets an own prop override a shared one` (`makeControlProps({ label: { type: String, default: 'Name' } }).label.default` is `'Name'`).
-- [ ] **Step 2: Run it, watch it fail**: `npx vitest run tests/makeControlProps.test.js` fails, since the module does not exist.
-- [ ] **Step 3: Implement**: create `web/src/props/makeControlProps.js` with exactly this content (the guide's `structure.md:368-387`):
+- [x] **Step 1: Write the failing test** in `web/tests/makeControlProps.test.js`, mirroring `web/tests/makeLayoutProps.test.js`. Three tests: `returns the four shared props with their defaults` (keys `label`, `hint`, `errorMessages`, `disabled`; defaults `''`, `''`, `''`, `false`; `errorMessages.type` equals `[String, Array]`), `spreads the component's own props after the shared ones` (`makeControlProps({ rows: { type: Number, default: 3 } })` has `rows` and the four shared keys), `lets an own prop override a shared one` (`makeControlProps({ label: { type: String, default: 'Name' } }).label.default` is `'Name'`).
+- [x] **Step 2: Run it, watch it fail**: `npx vitest run tests/makeControlProps.test.js` fails, since the module does not exist.
+- [x] **Step 3: Implement**: create `web/src/props/makeControlProps.js` with exactly this content (the guide's `structure.md:368-387`):
 
 ```js
 const controlProps = {
@@ -64,8 +64,8 @@ const controlProps = {
 export const makeControlProps = (own) => ({ ...controlProps, .../** @type {T} */ (own) });
 ```
 
-- [ ] **Step 4: Run it, watch it pass**: same command passes 3 tests. `npx eslint src/props` exits 0.
-- [ ] **Step 5: Commit**: `git add -A && git commit -m "feat(web): add the shared form control props factory"`.
+- [x] **Step 4: Run it, watch it pass**: same command passes 3 tests. `npx eslint src/props` exits 0.
+- [x] **Step 5: Commit**: `git add -A && git commit -m "feat(web): add the shared form control props factory"`.
 
 ### Task 2: TextField and TextArea on the factory
 
@@ -87,19 +87,19 @@ Behaviour both controls share:
 - The native element gets `:disabled="disabled"`, since a declared prop no longer reaches it through `$attrs`.
 - `TextArea` takes the same error markup as `TextField`; no caller passes it one today.
 
-- [ ] **Step 1: Write the failing tests** in `web/tests/TextField.test.js` and `web/tests/TextArea.test.js`, mirroring `web/tests/Flex.test.js`. `TextField` tests: `shows the label for the input` (`label: 'Title'` gives a `label.field-label` whose `for` equals the input `id`); `shows the first error message and marks the field invalid` (`errorMessages: ['Required', 'Too long']` gives one `p.field-hint` with text `Required`, `.field.invalid`, input `aria-invalid="true"` and `aria-describedby` equal to that `p`'s `id`); `accepts a single error message string` (`errorMessages: 'Required'`); `shows the hint while there is no error` (`hint: 'Short'` gives a `p.field-hint` with text `Short` that the input's `aria-describedby` names, and no `invalid`); `hides the hint while an error shows` (`hint: 'Short', errorMessages: 'Required'` gives exactly one `p.field-hint`, text `Required`); `disables the input` (`disabled: true` gives `input.disabled === true`); `passes other attributes to the input` (`name: 'title'` lands on the input, not the root). `TextArea` tests: the label, hint, first error and disabled cases above against the `textarea`.
-- [ ] **Step 2: Run them, watch them fail**: `npx vitest run tests/TextField.test.js tests/TextArea.test.js` fails on the hint, `errorMessages` and `disabled` cases.
-- [ ] **Step 3: Implement** both controls: `defineProps(makeControlProps({ ... }))` with the own props listed in Interfaces, each with a JSDoc comment; the factory comment `/** The shared control props come from makeControlProps: label, hint, errorMessages and disabled. */` above it; `defineEmits` in `TextField` with `/** @type {{(e: 'commit'): void, (e: 'cancel'): void}} */`. Keep the file's top description comment, rewritten as a `/** … */` block. Template markup follows the shared behaviour list above. Mirror `RadioOption.vue:22-35` for the `ControlHint` placement and its `aria-describedby`.
-- [ ] **Step 4: Update the seven callers**: `:error="…"` becomes `:error-messages="…"` with the same expression.
-- [ ] **Step 5: Run them, watch them pass**: same command passes. Then `npx vitest run` passes every file, and `grep -rnE ":error=|\berror=\"" src --include=*.vue` prints no `TextField` attribute.
-- [ ] **Step 6: Lint the files**: `npx eslint src/components/controls/TextField.vue src/components/controls/TextArea.vue --suppressions-location /tmp/claude-1000/-storage-development-lioneil-diskette/3b5d9fdd-6c87-4b96-84f2-30ff06f7c852/scratchpad/empty.json` reports no `jsdoc/` error (the `local/class-name-prefix` and `local/no-global-component-class` reports stay; they belong to the later control rebuild). `npm run lint:types` reports 0 errors.
-- [ ] **Step 7: Commit**: `git add -A && git commit -m "refactor(web): declare the text field props through makeControlProps"`.
+- [x] **Step 1: Write the failing tests** in `web/tests/TextField.test.js` and `web/tests/TextArea.test.js`, mirroring `web/tests/Flex.test.js`. `TextField` tests: `shows the label for the input` (`label: 'Title'` gives a `label.field-label` whose `for` equals the input `id`); `shows the first error message and marks the field invalid` (`errorMessages: ['Required', 'Too long']` gives one `p.field-hint` with text `Required`, `.field.invalid`, input `aria-invalid="true"` and `aria-describedby` equal to that `p`'s `id`); `accepts a single error message string` (`errorMessages: 'Required'`); `shows the hint while there is no error` (`hint: 'Short'` gives a `p.field-hint` with text `Short` that the input's `aria-describedby` names, and no `invalid`); `hides the hint while an error shows` (`hint: 'Short', errorMessages: 'Required'` gives exactly one `p.field-hint`, text `Required`); `disables the input` (`disabled: true` gives `input.disabled === true`); `passes other attributes to the input` (`name: 'title'` lands on the input, not the root). `TextArea` tests: the label, hint, first error and disabled cases above against the `textarea`.
+- [x] **Step 2: Run them, watch them fail**: `npx vitest run tests/TextField.test.js tests/TextArea.test.js` fails on the hint, `errorMessages` and `disabled` cases.
+- [x] **Step 3: Implement** both controls: `defineProps(makeControlProps({ ... }))` with the own props listed in Interfaces, each with a JSDoc comment; the factory comment `/** The shared control props come from makeControlProps: label, hint, errorMessages and disabled. */` above it; `defineEmits` in `TextField` with `/** @type {{(e: 'commit'): void, (e: 'cancel'): void}} */`. Keep the file's top description comment, rewritten as a `/** … */` block. Template markup follows the shared behaviour list above. Mirror `RadioOption.vue:22-35` for the `ControlHint` placement and its `aria-describedby`.
+- [x] **Step 4: Update the seven callers**: `:error="…"` becomes `:error-messages="…"` with the same expression.
+- [x] **Step 5: Run them, watch them pass**: same command passes. Then `npx vitest run` passes every file, and `grep -rnE ":error=|\berror=\"" src --include=*.vue` prints no `TextField` attribute.
+- [x] **Step 6: Lint the files**: `npx eslint src/components/controls/TextField.vue src/components/controls/TextArea.vue --suppressions-location /tmp/claude-1000/-storage-development-lioneil-diskette/3b5d9fdd-6c87-4b96-84f2-30ff06f7c852/scratchpad/empty.json` reports no `jsdoc/` error (the `local/class-name-prefix` and `local/no-global-component-class` reports stay; they belong to the later control rebuild). `npm run lint:types` reports 0 errors.
+- [x] **Step 7: Commit**: `git add -A && git commit -m "refactor(web): declare the text field props through makeControlProps"`.
 
 ### Testing
 
-- [ ] **Unit** · `web/tests/makeControlProps.test.js`: 3 tests, the four shared props and their defaults, own props spread last.
-- [ ] **Feature** · `web/tests/TextField.test.js` and `web/tests/TextArea.test.js`: first error shown and marked invalid, hint while no error, `aria-describedby` names the shown text, `disabled` on the native element.
-- [ ] **Verification** · Spec VP-1: `npx vitest run tests/makeControlProps.test.js tests/TextField.test.js tests/TextArea.test.js` passes and `grep -rnE ":error=|\berror=\"" src --include=*.vue` prints no `TextField` attribute.
+- [x] **Unit** · `web/tests/makeControlProps.test.js`: 3 tests, the four shared props and their defaults, own props spread last.
+- [x] **Feature** · `web/tests/TextField.test.js` and `web/tests/TextArea.test.js`: first error shown and marked invalid, hint while no error, `aria-describedby` names the shown text, `disabled` on the native element.
+- [x] **Verification** · Spec VP-1: `npx vitest run tests/makeControlProps.test.js tests/TextField.test.js tests/TextArea.test.js` passes and `grep -rnE ":error=|\berror=\"" src --include=*.vue` prints no `TextField` attribute.
 
 ##### Manual *(covers VP-1)*
 
@@ -111,11 +111,13 @@ N/A: the seven callers pass the same expression under a new name and render the 
 
 The user approves the grown buttons from a before and after. The before is the build of `main` at `6dc8247`, taken before Task 4 changes `Button`.
 
-- [ ] **Step 1: Build the board**: `npm run build` in `/storage/development/lioneil/diskette/web`, then `go build -o /tmp/diskette ./cmd/diskette` in `/storage/development/lioneil/diskette`. The branch's only change so far is the text fields, which no screenshot below shows.
-- [ ] **Step 2: Serve it in the foreground**: `/tmp/diskette serve` in `/storage/development/lioneil/diskette`; it prints the URL (http://localhost:8765 by default).
-- [ ] **Step 3: Capture at 1440 px wide**: the board (`/board`), the ticket drawer open on DEV-0103, the planning view (`/planning`), and the Settings modal (the sidebar's Settings button). Save each to `/tmp/claude-1000/-storage-development-lioneil-diskette/3b5d9fdd-6c87-4b96-84f2-30ff06f7c852/scratchpad/before-<view>-1440.png`.
-- [ ] **Step 4: Capture the same four at 390 px wide** as `before-<view>-390.png` in the same folder.
-- [ ] **Step 5: Stop the server** with Ctrl+C.
+- [x] **Step 1: Build the board**: `npm run build` in `/storage/development/lioneil/diskette/web`, then `go build -o /tmp/diskette ./cmd/diskette` in `/storage/development/lioneil/diskette`. The branch's only change so far is the text fields, which no screenshot below shows.
+- [x] **Step 2: Serve it in the foreground**: `/tmp/diskette serve` in `/storage/development/lioneil/diskette`; it prints the URL (http://localhost:7700 by default).
+- [x] **Step 3: Capture at 1440 px wide**: the board (`/board`), the ticket drawer open on DEV-0103, the planning view (`/planning`), and the Settings modal (the sidebar's Settings button). Save each to `/tmp/claude-1000/-storage-development-lioneil-diskette/3b5d9fdd-6c87-4b96-84f2-30ff06f7c852/scratchpad/before-<view>-1440.png`.
+- [x] **Step 4: Capture the same four at 390 px wide** as `before-<view>-390.png` in the same folder.
+- [x] **Step 5: Stop the server** with Ctrl+C.
+
+Captured 2026-11-04 with headless Chrome over the DevTools protocol (the desktop window cannot shrink to 390 px), as `before-{board,drawer,planning,settings}-{1440,390}.png` in the scratchpad folder above.
 
 ### Task 4: Button size and icon
 
@@ -136,30 +138,32 @@ const sizeClasses = { 'x-small': 'xs', small: 'sm', default: null, large: 'lg', 
 
 The class binding becomes `variant === 'bare' ? null : ['btn', variant, sizeClasses[size], { 'icon-only': icon }]`. The `size` JSDoc names the five values; its type is `/** @type {import('vue').PropType<'x-small' | 'small' | 'default' | 'large' | 'x-large'>} */ (String)`.
 
-- [ ] **Step 1: Write the failing test** `web/tests/Button.test.js`, mirroring `web/tests/Flex.test.js`: `renders a ghost button with no size class by default` (`className` is `btn ghost`, `type` is `button`); `maps each size to its Gesso class` (`x-small` to `xs`, `small` to `sm`, `large` to `lg`, `x-large` to `xl`, one `it.each` row each); `adds icon-only for an icon button` (`icon: true` adds `icon-only`); `drops the button classes for the bare variant` (`variant: 'bare', size: 'small'` gives no `class`); `renders an anchor for href` (`href: '/x'` gives an `A` with that `href` and no `type`).
-- [ ] **Step 2: Run it, watch it fail**: `npx vitest run tests/Button.test.js` fails on the default and size cases.
-- [ ] **Step 3: Implement** `Button.vue` with the Interfaces above.
-- [ ] **Step 4: Update callers**: every `icon-only` attribute on a `Button` becomes `icon` (kebab and bare: `icon-only` alone becomes `icon`, `:icon-only="x"` becomes `:icon="x"`); `size="xs"` becomes `size="x-small"` and `size="sm"` becomes `size="small"`. `Modal.vue`'s close button is one of them. Buttons that pass no size stay as they are.
-- [ ] **Step 5: Run it, watch it pass**: same command passes; `npx vitest run` passes every file; `grep -rnE "icon-only|size=\"(xs|sm|lg|xl)\"" src --include=*.vue` prints only the class line in `Button.vue`; `npm run lint:types` reports 0 errors.
-- [ ] **Step 6: Commit**: `git add -A && git commit -m "refactor(web): name the button props after Vuetify"`.
+- [x] **Step 1: Write the failing test** `web/tests/Button.test.js`, mirroring `web/tests/Flex.test.js`: `renders a ghost button with no size class by default` (`className` is `btn ghost`, `type` is `button`); `maps each size to its Gesso class` (`x-small` to `xs`, `small` to `sm`, `large` to `lg`, `x-large` to `xl`, one `it.each` row each); `adds icon-only for an icon button` (`icon: true` adds `icon-only`); `drops the button classes for the bare variant` (`variant: 'bare', size: 'small'` gives no `class`); `renders an anchor for href` (`href: '/x'` gives an `A` with that `href` and no `type`).
+- [x] **Step 2: Run it, watch it fail**: `npx vitest run tests/Button.test.js` fails on the default and size cases.
+- [x] **Step 3: Implement** `Button.vue` with the Interfaces above.
+- [x] **Step 4: Update callers**: every `icon-only` attribute on a `Button` becomes `icon` (kebab and bare: `icon-only` alone becomes `icon`, `:icon-only="x"` becomes `:icon="x"`); `size="xs"` becomes `size="x-small"` and `size="sm"` becomes `size="small"`. `Modal.vue`'s close button is one of them. Buttons that pass no size stay as they are.
+- [x] **Step 5: Run it, watch it pass**: same command passes; `npx vitest run` passes every file; `grep -rnE "icon-only|size=\"(xs|sm|lg|xl)\"" src --include=*.vue` prints only the class line in `Button.vue`; `npm run lint:types` reports 0 errors.
+- [x] **Step 6: Commit**: `git add -A && git commit -m "refactor(web): name the button props after Vuetify"`.
 
 ### Task 5: After screenshots and the user's approval
 
-- [ ] **Step 1: Build and serve** the branch: `npm run build` in `web/`, `go build -o /tmp/diskette ./cmd/diskette` at the repository root, `/tmp/diskette serve` in the foreground.
-- [ ] **Step 2: Capture** the same eight views as Task 3 (board, ticket drawer on DEV-0103, planning view, Settings modal, at 1440 px and 390 px) as `after-<view>-<width>.png` in `/tmp/claude-1000/-storage-development-lioneil-diskette/3b5d9fdd-6c87-4b96-84f2-30ff06f7c852/scratchpad/`.
-- [ ] **Step 3: Stop the server** with Ctrl+C.
-- [ ] **Step 4: Show the user** the before and after pairs and wait for approval. Record the answer and its date in this plan's progress notes. If the user wants a button back at its old size, that button takes `size="small"` and Steps 1 to 4 run again.
+- [x] **Step 1: Build and serve** the branch: `npm run build` in `web/`, `go build -o /tmp/diskette ./cmd/diskette` at the repository root, `/tmp/diskette serve` in the foreground.
+- [x] **Step 2: Capture** the same eight views as Task 3 (board, ticket drawer on DEV-0103, planning view, Settings modal, at 1440 px and 390 px) as `after-<view>-<width>.png` in `/tmp/claude-1000/-storage-development-lioneil-diskette/3b5d9fdd-6c87-4b96-84f2-30ff06f7c852/scratchpad/`.
+- [x] **Step 3: Stop the server** with Ctrl+C.
+- [x] **Step 4: Show the user** the before and after pairs and wait for approval. Record the answer and its date in this plan's progress notes. If the user wants a button back at its old size, that button takes `size="small"` and Steps 1 to 4 run again.
+
+*Approved 2026-11-05 with amendments: the app bar's buttons take `x-small`; the board header's filter menus, sort button and Clear take `small`; the body editor's link Apply and Remove link and its Cancel and Save take the default size; every `.input` is 34px, as tall as a default button, replacing the 41px form dialog rule and the add-document row's 40px rule, and the ticket title field keeps its own height. `TextArea.vue`'s `local/class-name-prefix` suppression rose from 3 to 5 for the `invalid` and `field-hint` classes it now renders, as `TextField.vue` does. The user checked the amendments in their own browser, so no second set of shots was taken.*
 
 ### Testing
 
-- [ ] **Unit** · `web/tests/Button.test.js`: no size class by default, each size to its class, `icon` to `icon-only`, `bare` drops classes, `href` renders an anchor.
-- [ ] **Feature** · N/A: callers only renamed attributes; the full suite run in Task 4 Step 5 is the guard.
-- [ ] **Verification** · Spec VP-2 (the Button half) and VP-3 (the approval): the Button test and the AC 4 grep pass, and the user's approval of the before and after is recorded.
+- [x] **Unit** · `web/tests/Button.test.js`: no size class by default, each size to its class, `icon` to `icon-only`, `bare` drops classes, `href` renders an anchor.
+- [x] **Feature** · N/A: callers only renamed attributes; the full suite run in Task 4 Step 5 is the guard.
+- [x] **Verification** · Spec VP-2 (the Button half) and VP-3 (the approval): the Button test and the AC 4 grep pass, and the user's approval of the before and after is recorded.
 
 ##### Manual *(covers VP-3)*
 
 1. Build: `npm run build` in `/storage/development/lioneil/diskette/web`, then `go build -o /tmp/diskette ./cmd/diskette` in `/storage/development/lioneil/diskette`.
-2. Serve: `/tmp/diskette serve` in the foreground; open http://localhost:8765/board at 1440 px wide.
+2. Serve: `/tmp/diskette serve` in the foreground; open http://localhost:7700/board at 1440 px wide.
 3. Expect the column header's add button and the toolbar's icon buttons to be 8px-padded squares, and text buttons without a size to use 9px 16px padding.
 4. Read in the console: `getComputedStyle(document.querySelector('.btn.icon-only:not(.xs):not(.sm)')).padding` returns `8px`.
 5. Stop the server with Ctrl+C.
@@ -250,7 +254,7 @@ N/A here: the dialogs' computed widths and classes are read in the browser pass 
 ##### Manual *(covers VP-3, VP-4)*
 
 1. Build: `npm run build` in `/storage/development/lioneil/diskette/web`, then `go build -o /tmp/diskette ./cmd/diskette` in `/storage/development/lioneil/diskette`.
-2. Serve: `/tmp/diskette serve` in the foreground; open http://localhost:8765/board in a 1440 px wide window.
+2. Serve: `/tmp/diskette serve` in the foreground; open http://localhost:7700/board in a 1440 px wide window.
 3. Press `c` to open the new ticket modal. Expect the console read `getComputedStyle(document.querySelector('.dialog')).maxWidth` to return `440px`. Submit with an empty title: expect the error under the title field, the field outlined as invalid. Press Escape.
 4. Open the command palette with Ctrl+P. Expect `document.querySelector('.backdrop').classList.contains('dk-palette')` true and `document.querySelector('.dialog').className` to include `flush palette`. Press Escape.
 5. Open Settings from the sidebar. Expect `.backdrop.dk-settings` and `.dialog.flush` to exist. Close it.
@@ -265,11 +269,11 @@ N/A here: the dialogs' computed widths and classes are read in the browser pass 
 ### Setup
 
 1. Build: `npm run build` in `/storage/development/lioneil/diskette/web`, then `go build -o /tmp/diskette ./cmd/diskette` in `/storage/development/lioneil/diskette`.
-2. Serve: `/tmp/diskette serve` in `/storage/development/lioneil/diskette`, in the foreground, and open http://localhost:8765/board.
+2. Serve: `/tmp/diskette serve` in `/storage/development/lioneil/diskette`, in the foreground, and open http://localhost:7700/board.
 
 ### Walkthrough *(covers VP-3)*
 
-1. Look at the board at desktop width: buttons that name no size are the larger, plain size you approved from the before and after; the small buttons (the card counts' retry, the conflict notice's actions) keep their size.
+1. Look at the board at desktop width: the app bar's icon buttons are extra small, the board header's filter menus and sort button are small, and the other buttons that name no size are the plain size you approved. Primary buttons and text fields are the same height, 34px, in the planning header, on a sprint card and in the Plan a sprint modal.
 2. Press `c`: the new ticket modal is 440 px wide. Submit with an empty title: the error shows under the title field. Press Escape.
 3. Press Ctrl+P: the command palette opens as before. Press Escape.
 4. Open Settings from the sidebar, then close it; open Keyboard shortcuts with `?`, then close it. Both look as before.
