@@ -21,7 +21,7 @@ Ticket: DEV-0098. Spec: `DEV-0098-spec-document-every-composable-and-api-functio
 - A `//` comment above an export becomes that export's block: its sentences move into the description, reworded only to start with a verb, and the `//` lines are deleted.
 - Existing JSDoc descriptions keep their wording. Private (not exported) helpers get no new block. `ref(null)` and `ref([])` declarations get no `@type`.
 - API shapes are named through `import('@/api/tickets.js').Ticket`, `import('@/api/sprints.js').Sprint`, `import('@/api/meta.js').Meta` and so on. A shape only one composable builds stays inline in its block.
-- `npm run lint:types` may not report more errors than the baseline recorded in Task 1 Step 1. A new error from a new type is fixed by correcting the type to describe what the code does; the code does not change.
+- Types stay true to what the code does. A precise type that makes `npm run lint:types` report a new error at an untyped call site stays, and the error is recorded with its file, line and the type that exposed it, for DEV-0099 (the user's choice on 2026-11-04, after Task 3 took the count from 222 to 228). A type that is plainly wrong is corrected. The code does not change.
 - Never run `npm run format` or `eslint --fix` on the tree: `eslint --fix` rewrites suppressed reports in other rules. Format touched files with `npx prettier --write <files>`.
 - `eslint.config.js` does not change.
 - Run everything from `/storage/development/lioneil/diskette-DEV-0098/web`.
@@ -41,88 +41,88 @@ Ticket: DEV-0098. Spec: `DEV-0098-spec-document-every-composable-and-api-functio
 - `listSprints()`, `createSprint(fields)`, `editSprint(code, fields, expectedHash)`, `startSprint(code)`, `completeSprint(code)` in `sprints.js`
 - `listTickets(q, all)`, `getTicket(code)`, `createTicket(fields)`, `editTicket(code, fields, expectedHash, keepalive)`, `moveTicket(code, column, position, keepalive)`, `linkTicket(code, kind, target)`, `unlinkTicket(code, kind, target)`, `addDocument(code, kind)`, `archiveTicket(code)`, `deleteTicket(code)` in `tickets.js`
 
-- [ ] **Step 1:** Record the baseline before any edit: `npx vitest run 2>&1 | grep -E 'Test Files|Tests '` (expect 69 files, 652 tests), and `npm run lint:types 2>&1 | grep -c 'error TS'`. Write both numbers into the progress note; every later step compares against them.
-- [ ] **Step 2:** Add the typedefs, each with a description from the Go doc comment in `internal/api/api.go` and one `@property` per JSON field, `[name]` for an `omitempty` or pointer field:
+- [x] **Step 1:** Record the baseline before any edit: `npx vitest run 2>&1 | grep -E 'Test Files|Tests '` (expect 69 files, 652 tests), and `npm run lint:types 2>&1 | grep -c 'error TS'`. Write both numbers into the progress note; every later step compares against them.
+- [x] **Step 2:** Add the typedefs, each with a description from the Go doc comment in `internal/api/api.go` and one `@property` per JSON field, `[name]` for an `omitempty` or pointer field:
   - `src/api/tickets.js`: `Ticket` (`code`, `column`, `title`, `type`, `priority`, `[assignee]`, `[reporter]`, `labels: string[]`, `[points]: number`, `[due]`, `[parent]`, `[sprint]`, `[order]: number`, `[rank]: number`, `[created]`, `[updated]`, `[resolved]`, `path`, `hash`, `[body]`, `[comment_count]: number`, `[doc_count]: number`), `Link` (`kind`, `code`, `[title]`), `Comment` (`id`, `author`, `created`, `[reply_to]`, `path`, `body`), `DocFile` (`kind`, `path`), and `Detail` as `Ticket & { links: Link[], docs: DocFile[], comments: Comment[] }`.
   - `src/api/sprints.js`: `SprintEntry` (`code`, `[points]: number`, `[at]`, `[to]`) and `Sprint` (`code`, `name`, `state`, `[start]`, `[end]`, `[closed]`, `[goal]`, `committed`, `added`, `removed`, `completed`, `moved` as `SprintEntry[]`, `done_points: number`, `scope_points: number`, `path`, `hash`, `[body]`, `[tickets]: Ticket[]` through `import('@/api/tickets.js').Ticket`).
   - `src/api/meta.js`: `Member` (`handle`, `name`, `[email]`, `[kind]`), `Me` as `Member & { source: string }`, `Column` (`name`, `resolved: boolean`, `hidden: boolean`), and `Meta` (`name`, `key`, `dir`, `columns: Column[]`, `team: Member[]`, `me: Me | null`, `doc_kinds: string[]`, `can_write: boolean`).
   - `src/api/events.js`: `Event` (`kind`, `code`, `hash`).
   - `src/api/client.js`: `ApiError` as `Error & { hint: string, code: string, status?: number, hash?: string, content?: string, offline?: boolean }`, matching what `fail` and `request` build at `client.js:4-29`.
   Before writing each, read the struct again: the field list above is from `api.go` at `b2feaa0`, and the file wins if they differ.
-- [ ] **Step 3:** Give every export in `src/api/` and `src/directives/autofocus.js` a complete block. For each `api/` function, read its route's handler in `internal/httpserver/` (grep the route path, such as `"/api/v1/tickets/{code}/move"`) to learn what it answers, and write `@returns {Promise<...>}` with that shape: `Ticket`, `Detail`, `Sprint`, `Sprint[]`, `Meta`, `Ticket[]`, or `null` for a 204. Each block that can reject says `@throws {ApiError}` with the reason. The `fields` parameters are inline object types listing the keys the existing `//` comments name. Turn each `//` comment above an export into its block.
-- [ ] **Step 4:** `npx prettier --write` the changed files. Count the JSDoc reports with suppressions ignored:
+- [x] **Step 3:** Give every export in `src/api/` and `src/directives/autofocus.js` a complete block. For each `api/` function, read its route's handler in `internal/httpserver/` (grep the route path, such as `"/api/v1/tickets/{code}/move"`) to learn what it answers, and write `@returns {Promise<...>}` with that shape: `Ticket`, `Detail`, `Sprint`, `Sprint[]`, `Meta`, `Ticket[]`, or `null` for a 204. Each block that can reject says `@throws {ApiError}` with the reason. The `fields` parameters are inline object types listing the keys the existing `//` comments name. Turn each `//` comment above an export into its block.
+- [x] **Step 4:** `npx prettier --write` the changed files. Count the JSDoc reports with suppressions ignored:
 
   ```sh
   E=$(mktemp) && echo '{}' > $E && npx eslint src --suppressions-location $E --format json | node -e "const r=JSON.parse(require('fs').readFileSync(0));const c={};for(const f of r)for(const m of f.messages)if(m.ruleId&&m.ruleId.startsWith('jsdoc/')&&/src\/(api|directives)\//.test(f.filePath)){c[m.ruleId]=(c[m.ruleId]||0)+1}console.log(c)"
   ```
 
   Expect `{}`.
-- [ ] **Step 5:** `npm run lint:types 2>&1 | grep -c 'error TS'` is at most the Step 1 baseline. `npx eslint --prune-suppressions`, then `git diff eslint-suppressions.json` shows only removals. `npm run lint` and `npx vitest run` exit 0.
-- [ ] **Step 6:** Commit: `docs(web): type the API responses and document the API functions`.
+- [x] **Step 5:** `npm run lint:types 2>&1 | grep -c 'error TS'` is at most the Step 1 baseline. `npx eslint --prune-suppressions`, then `git diff eslint-suppressions.json` shows only removals. `npm run lint` and `npx vitest run` exit 0.
+- [x] **Step 6:** Commit: `docs(web): type the API responses and document the API functions`.
 
 ### Task 2: Fix the form of the existing blocks
 
 **Files:** `web/src/composables/` `useContextMenu`, `useCurrentView`, `useDoneLane`, `useDoneWindow`, `useDrawerShortcuts`, `useDropMenu`, `useKeySequence`, `usePlanning`, `usePlanningCollapse`, `usePlanningDrag`, `usePlanningFilter`, `usePlanningFocus`, `usePlanningGroups`, `usePlanningMotion`, `usePlanningNavigation`, `usePlanningRanks`, `usePlanningRowMenu`, `usePlanningRowMoves`, `usePlanningRows`, `usePlanningSortable`, `useSearchInput`, `useSprintActions`, `useSprintChip`, `useSprintDays`, `useSprintDetails`, `useSprintDialog`, `useSprintFilter`, `useSprintGroup`, `useSprintMenu`, `useSprintWrites`, `useSprints`, `useTicketMatch`, `useTicketRemoval`, `useToast` (each `.js`), and `web/eslint-suppressions.json`.
 
-- [ ] **Step 1:** List the reports to fix, by file and line:
+- [x] **Step 1:** List the reports to fix, by file and line:
 
   ```sh
   E=$(mktemp) && echo '{}' > $E && npx eslint src/composables --suppressions-location $E --format json | node -e "const r=JSON.parse(require('fs').readFileSync(0));const rules=['jsdoc/tag-lines','jsdoc/require-hyphen-before-param-description','jsdoc/reject-function-type','jsdoc/no-defaults'];for(const f of r)for(const m of f.messages)if(rules.includes(m.ruleId))console.log(f.filePath.split('web/')[1]+':'+m.line,m.ruleId)"
   ```
 
   Expect 79 lines: 64 `tag-lines`, 5 hyphen, 6 `reject-function-type`, 4 `no-defaults`.
-- [ ] **Step 2:** Fix each by hand, changing only the reported tag lines:
+- [x] **Step 2:** Fix each by hand, changing only the reported tag lines:
   - `tag-lines`: one blank ` *` line between the description and the first tag, and none between tags. A `@returns` description that wraps onto ` *   ` continuation lines is one tag, not a blank line.
   - hyphen: `@param {T} name Description.` becomes `@param {T} name - Description.`
   - `reject-function-type`: `Function` becomes the call signature the code uses. Read each call site: `useContextMenu.js`, `useDrawerShortcuts.js` (`drawer.documents`'s `toggle` and `close`) and `usePlanningRowMenu.js`.
   - `no-defaults`: `[name=value]` becomes `[name]`, with "value when omitted" appended to its description.
-- [ ] **Step 3:** `npx prettier --write` the changed files. Step 1's command prints nothing. `npm run lint:types 2>&1 | grep -c 'error TS'` is at most the Task 1 baseline.
-- [ ] **Step 4:** `npx eslint --prune-suppressions`; `git diff eslint-suppressions.json` shows only removals, and `grep -cE '"jsdoc/(tag-lines|no-defaults|reject-function-type|require-hyphen-before-param-description)"' eslint-suppressions.json` prints 1 (the `RadioGroup.vue` `tag-lines` entry, which Task 5 clears). `npm run lint` and `npx vitest run` exit 0.
-- [ ] **Step 5:** Commit: `docs(web): space and type the composable JSDoc tags as the guide asks`.
+- [x] **Step 3:** `npx prettier --write` the changed files. Step 1's command prints nothing. `npm run lint:types 2>&1 | grep -c 'error TS'` is at most the Task 1 baseline.
+- [x] **Step 4:** `npx eslint --prune-suppressions`; `git diff eslint-suppressions.json` shows only removals, and `grep -cE '"jsdoc/(tag-lines|no-defaults|reject-function-type|require-hyphen-before-param-description)"' eslint-suppressions.json` prints 1 (the `RadioGroup.vue` `tag-lines` entry, which Task 5 clears). `npm run lint` and `npx vitest run` exit 0.
+- [x] **Step 5:** Commit: `docs(web): space and type the composable JSDoc tags as the guide asks`.
 
 ### Task 3: Document the composables from useAddDocumentModal to useFormat
 
 **Files:** `web/src/composables/` `useAddDocumentModal`, `useAnnounce`, `useAvatar`, `useBoard`, `useBoardFilters`, `useBoardLoad`, `useBoardScroll`, `useBoardSort`, `useBoardView`, `useBodyEditor`, `useBootstrap`, `useCardMoveKeys`, `useCaretTo`, `useClipboard`, `useColumnNavigation`, `useCommandPalette`, `useCommandPaletteQuery`, `useCommands`, `useCommentThreads`, `useConfirmDialog`, `useCopyFeedback`, `useCoverFocus`, `useDebounce`, `useDocumentTitle`, `useDropMenu`, `useDropPosition`, `useEditGuard`, `useEditorKit`, `useEditSession`, `useEscapeClose`, `useFieldMenus`, `useFilterMenu`, `useFilterQuery`, `useFilterUrl`, `useFocusTrap`, `useFormat` (36 files, each `.js`), and `web/eslint-suppressions.json`.
 
-- [ ] **Step 1:** For each file, write the exported composable's block above its `export const`:
+- [x] **Step 1:** For each file, write the exported composable's block above its `export const`:
   - The description: what the composable provides, starting with a verb ("Tracks", "Loads", "Provides"). The `//` comment above the export today is its source; delete the `//` lines.
   - One `@param` per parameter, with destructured options documented as `@param {object} options - ...` followed by `@param {T} options.key - ...` for each key, the form `useDrawerShortcuts.js:9-26` uses.
   - `@returns` as an inline object type with one member per returned key and a description that names each, the form `usePlanningFilter.js:10-23` uses: refs as `import('vue').Ref<T>`, computeds as `import('vue').ComputedRef<T>`, functions as call signatures. Tickets, sprints and the meta are `import('@/api/tickets.js').Ticket`, `import('@/api/sprints.js').Sprint` and `import('@/api/meta.js').Meta`. A composable that returns nothing has no `@returns`; one that returns a single value says what it is.
   Read the whole body before writing: the types come from what the code stores and returns, never from the name.
-- [ ] **Step 2:** `npx prettier --write` the changed files. Count with suppressions ignored:
+- [x] **Step 2:** `npx prettier --write` the changed files. Count with suppressions ignored:
 
   ```sh
   E=$(mktemp) && echo '{}' > $E && npx eslint src/composables --suppressions-location $E --format json | node -e "const r=JSON.parse(require('fs').readFileSync(0));const files='useAddDocumentModal useAnnounce useAvatar useBoard useBoardFilters useBoardLoad useBoardScroll useBoardSort useBoardView useBodyEditor useBootstrap useCardMoveKeys useCaretTo useClipboard useColumnNavigation useCommandPalette useCommandPaletteQuery useCommands useCommentThreads useConfirmDialog useCopyFeedback useCoverFocus useDebounce useDocumentTitle useDropMenu useDropPosition useEditGuard useEditorKit useEditSession useEscapeClose useFieldMenus useFilterMenu useFilterQuery useFilterUrl useFocusTrap useFormat'.split(' ');for(const f of r){const n=f.filePath.split('/').pop().replace('.js','');if(!files.includes(n))continue;for(const m of f.messages)if(m.ruleId&&m.ruleId.startsWith('jsdoc/'))console.log(n+':'+m.line,m.ruleId)}"
   ```
 
   Expect no output.
-- [ ] **Step 3:** `npm run lint:types 2>&1 | grep -c 'error TS'` is at most the Task 1 baseline; a new error is fixed in the block's type. `npx eslint --prune-suppressions`; `git diff eslint-suppressions.json` shows only removals. `npm run lint` and `npx vitest run` exit 0.
-- [ ] **Step 4:** Commit: `docs(web): document the composables from useAddDocumentModal to useFormat`.
+- [x] **Step 3:** `npm run lint:types 2>&1 | grep -c 'error TS'` is at most the Task 1 baseline; a new error is fixed in the block's type. `npx eslint --prune-suppressions`; `git diff eslint-suppressions.json` shows only removals. `npm run lint` and `npx vitest run` exit 0.
+- [x] **Step 4:** Commit: `docs(web): document the composables from useAddDocumentModal to useFormat`.
 
 ### Task 4: Document the composables from useHints to useToggle
 
 **Files:** `web/src/composables/` `useHints`, `useLabels`, `useLaneSortable`, `useLinkPicker`, `useListNavigation`, `useLivePulse`, `useLiveUpdates`, `useMarkdown`, `useMediaQuery`, `useMeta`, `useNewTicketModal`, `useOutline`, `useOverlay`, `usePlatform`, `useRecent`, `useRecentRecorder`, `useRetryButton`, `useSearchShortcut`, `useSettingsModal`, `useShortcuts`, `useShortcutsModal`, `useSidebar`, `useStepSelect`, `useTheme`, `useTicket`, `useTicketFields`, `useTicketLinks`, `useTicketMatch`, `useTicketMeta`, `useTicketPanel`, `useTicketRoute`, `useTicketSearch`, `useTicketWrites`, `useTitleEdit`, `useToggle` (35 files, each `.js`), and `web/eslint-suppressions.json`.
 
-- [ ] **Step 1:** For each file, write the exported composable's block above its `export const`:
+- [x] **Step 1:** For each file, write the exported composable's block above its `export const`:
   - The description: what the composable provides, starting with a verb ("Tracks", "Loads", "Provides"). The `//` comment above the export today is its source; delete the `//` lines. `useToggle.js` today reads `// A flag that starts off and flips with toggle.`, so its block opens "Provides a flag that starts off and flips with toggle."
   - One `@param` per parameter, with destructured options documented as `@param {object} options - ...` followed by `@param {T} options.key - ...` for each key, the form `useDrawerShortcuts.js:9-26` uses.
   - `@returns` as an inline object type with one member per returned key and a description that names each, the form `usePlanningFilter.js:10-23` uses: refs as `import('vue').Ref<T>`, computeds as `import('vue').ComputedRef<T>`, functions as call signatures. Tickets, sprints and the meta are `import('@/api/tickets.js').Ticket`, `import('@/api/sprints.js').Sprint` and `import('@/api/meta.js').Meta`. A composable that returns nothing has no `@returns`; one that returns a single value says what it is.
   Read the whole body before writing: the types come from what the code stores and returns, never from the name.
-- [ ] **Step 2:** `npx prettier --write` the changed files. Count with suppressions ignored:
+- [x] **Step 2:** `npx prettier --write` the changed files. Count with suppressions ignored:
 
   ```sh
   E=$(mktemp) && echo '{}' > $E && npx eslint src --suppressions-location $E --format json | node -e "const r=JSON.parse(require('fs').readFileSync(0));const c={};for(const f of r)for(const m of f.messages)if(m.ruleId&&m.ruleId.startsWith('jsdoc/')&&f.filePath.endsWith('.js')){c[m.ruleId]=(c[m.ruleId]||0)+1}console.log(c)"
   ```
 
   Expect `{}`: with this task every `.js` file under `src/` is clean.
-- [ ] **Step 3:** `npm run lint:types 2>&1 | grep -c 'error TS'` is at most the Task 1 baseline; a new error is fixed in the block's type. `npx eslint --prune-suppressions`; `git diff eslint-suppressions.json` shows only removals, and `node -e "const s=require('./eslint-suppressions.json');console.log(Object.entries(s).filter(([f,r])=>f.endsWith('.js')&&Object.keys(r).some(k=>k.startsWith('jsdoc/'))).length)"` prints 0. `npm run lint` and `npx vitest run` exit 0.
-- [ ] **Step 4:** Commit: `docs(web): document the composables from useHints to useToggle`.
+- [x] **Step 3:** `npm run lint:types 2>&1 | grep -c 'error TS'` is at most the Task 1 baseline; a new error is fixed in the block's type. `npx eslint --prune-suppressions`; `git diff eslint-suppressions.json` shows only removals, and `node -e "const s=require('./eslint-suppressions.json');console.log(Object.entries(s).filter(([f,r])=>f.endsWith('.js')&&Object.keys(r).some(k=>k.startsWith('jsdoc/'))).length)"` prints 0. `npm run lint` and `npx vitest run` exit 0.
+- [x] **Step 4:** Commit: `docs(web): document the composables from useHints to useToggle`.
 
 ### Task 5: Move the props typedefs onto the props keys
 
 **Files:** `web/src/components/controls/{Button,RadioGroup,RadioOption,SectionLabel}.vue`, `web/src/components/document/{DocSection,DocumentDrawer}.vue`, `web/src/components/planning/{PlanningMatch,PlanningRow,PlanningRows,SprintGroup}.vue`, `web/src/components/shells/{DrawerPanel,Flex,PageHeader,SprintDetails,SprintProgress,SprintChip}.vue`, `web/src/components/ticket/{PriorityMark,TicketMenu}.vue`, and `web/eslint-suppressions.json`.
 
-- [ ] **Step 1:** In each of the 17 components with `@typedef {Object} Props` (all of the files above except `SprintChip.vue`): keep the component's description as a `/** ... */` block of its own above `defineProps`; move each `@property` sentence onto its key as `/** Sentence. */`, dropping the type and the `[name='value']` default (both stay in the runtime declaration); delete the `@typedef` lines and the `/** @type {Props} */` line. The runtime declaration does not change. `controls/Button.vue` becomes:
+- [x] **Step 1:** In each of the 17 components with `@typedef {Object} Props` (all of the files above except `SprintChip.vue`): keep the component's description as a `/** ... */` block of its own above `defineProps`; move each `@property` sentence onto its key as `/** Sentence. */`, dropping the type and the `[name='value']` default (both stay in the runtime declaration); delete the `@typedef` lines and the `/** @type {Props} */` line. The runtime declaration does not change. `controls/Button.vue` becomes:
 
   ```vue
   /**
@@ -147,21 +147,21 @@ Ticket: DEV-0098. Spec: `DEV-0098-spec-document-every-composable-and-api-functio
   ```
 
   A component whose description block would hold nothing but the typedef loses the block.
-- [ ] **Step 2:** In `RadioGroup.vue`, keep the `Option` typedef, with `{object}` for `{Object}` and one blank ` *` line before its first tag. In `SprintChip.vue:15`, write `/** @type {import('vue').ShallowRef<import('@/api/sprints.js').Sprint | null>} */`.
-- [ ] **Step 3:** `npx prettier --write` the changed files. `grep -rn '@typedef {Object} Props' src` prints nothing. Count with suppressions ignored:
+- [x] **Step 2:** In `RadioGroup.vue`, keep the `Option` typedef, with `{object}` for `{Object}` and one blank ` *` line before its first tag. In `SprintChip.vue:15`, write `/** @type {import('vue').ShallowRef<HTMLElement | { $el: HTMLElement } | null>} */`: the ref is bound to the chip element or component.
+- [x] **Step 3:** `npx prettier --write` the changed files. `grep -rn '@typedef {Object} Props' src` prints nothing. Count with suppressions ignored:
 
   ```sh
   E=$(mktemp) && echo '{}' > $E && npx eslint src --suppressions-location $E --format json | node -e "const r=JSON.parse(require('fs').readFileSync(0));const c={};for(const f of r)for(const m of f.messages)if(m.ruleId&&m.ruleId.startsWith('jsdoc/')){const k=m.ruleId+(f.filePath.endsWith('.vue')?' vue':' js');c[k]=(c[k]||0)+1}console.log(c)"
   ```
 
   Expect `{ 'jsdoc/require-jsdoc vue': 82 }` and nothing else.
-- [ ] **Step 4:** `npm run lint:types 2>&1 | grep -c 'error TS'` is at most the Task 1 baseline. `npx eslint --prune-suppressions`; `git diff eslint-suppressions.json` shows only removals, and the only `jsdoc/` entries left are `jsdoc/require-jsdoc` in 27 `.vue` files: `node -e "const s=require('./eslint-suppressions.json');const k=new Set();let n=0;for(const [f,r] of Object.entries(s))for(const x of Object.keys(r))if(x.startsWith('jsdoc/')){k.add(x);n++}console.log([...k],n)"` prints `[ 'jsdoc/require-jsdoc' ] 27`. `npm run lint` and `npx vitest run` exit 0.
-- [ ] **Step 5:** Commit: `docs(web): document each prop on its key in place of a props typedef`.
+- [x] **Step 4:** `npm run lint:types 2>&1 | grep -c 'error TS'` is recorded, with any new error listed by file, line and cause (it was 245 after Task 4). `npx eslint --prune-suppressions`; `git diff eslint-suppressions.json` shows only removals, and the only `jsdoc/` entries left are `jsdoc/require-jsdoc` in 27 `.vue` files: `node -e "const s=require('./eslint-suppressions.json');const k=new Set();let n=0;for(const [f,r] of Object.entries(s))for(const x of Object.keys(r))if(x.startsWith('jsdoc/')){k.add(x);n++}console.log([...k],n)"` prints `[ 'jsdoc/require-jsdoc' ] 27`. `npm run lint` and `npx vitest run` exit 0.
+- [x] **Step 5:** Commit: `docs(web): document each prop on its key in place of a props typedef`.
 
 ### Testing
 
 - [ ] **Unit** · `npx vitest run` in `web/`: 69 files and 652 tests pass, as at `b2feaa0`.
-- [ ] **Feature** · `npm run lint`, `npm run lint:rules` and `npm run build` in `web/` exit 0, and `npm run lint:types 2>&1 | grep -c 'error TS'` is at most the Task 1 baseline.
+- [ ] **Feature** · `npm run lint`, `npm run lint:rules` and `npm run build` in `web/` exit 0, and every `lint:types` error beyond the 222 at `b2feaa0` is listed on DEV-0099.
 - [ ] **Verification** · Spec VP-1, VP-2, VP-3 (use the `verification` skill).
 
 ##### Manual *(covers VP-1, VP-2, VP-3)*
@@ -170,7 +170,7 @@ Ticket: DEV-0098. Spec: `DEV-0098-spec-document-every-composable-and-api-functio
 2. `node -e "const s=require('./eslint-suppressions.json');const k=new Set();let n=0;for(const [f,r] of Object.entries(s))for(const x of Object.keys(r))if(x.startsWith('jsdoc/')){k.add(x);n++}console.log([...k],n)"`. Expect `[ 'jsdoc/require-jsdoc' ] 27`.
 3. `grep -rn '@typedef {Object} Props' src`. Expect no output.
 4. `npm run lint && npm run lint:rules && npx vitest run && npm run build`. Expect exit 0 and 652 tests passing.
-5. `npm run lint:types 2>&1 | grep -c 'error TS'`. Expect at most the baseline recorded in Task 1 Step 1.
+5. `npm run lint:types 2>&1 | grep 'error TS' | sort > /tmp/after.txt`, then the same on a checkout of `b2feaa0` into `/tmp/before.txt`, and `comm -13` of the two with line numbers stripped. Expect each new error to be on the list on DEV-0099.
 6. `git diff -U0 b2feaa0 -- src | grep -E '^[-+][^-+]' | grep -vE '^[-+]\s*(\*|/\*\*|\*/|//)'`. Expect no output: every changed line is a comment line.
 7. Read each typedef in `src/api/` against its struct in `/storage/development/lioneil/diskette-DEV-0098/internal/api/api.go`. Expect the same fields, the same JSON names, optional exactly where the Go field has `omitempty` or a pointer.
 8. Read the blocks of `useBoard.js`, `useTicket.js`, `useSprints.js`, `useDropMenu.js`, `useLiveUpdates.js`, `useAnnounce.js`, `useCommandPalette.js`, `useEditSession.js`, `useFilterUrl.js`, `useLinkPicker.js`, `useMeta.js`, `useOutline.js`, `useRecentRecorder.js`, `useTicketWrites.js` and `useToggle.js` against their return statements. Expect each returned key named in `@returns` with a matching type.

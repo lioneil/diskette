@@ -28,10 +28,10 @@ The 17 `@typedef Props` components: `controls/Button.vue`, `controls/RadioGroup.
 - `Function` becomes the call signature the code calls it with, such as `() => void` or `(code: string) => void`. A `@param {T} [name=value]` becomes `@param {T} [name]` with the default said in the description ("`'ghost'` when omitted"), and the default stays in the signature.
 - Private helpers inside a composable (not exported) are outside this ticket: the guide's one-sentence rule for them is not enforced, and the returned actions are already described in the composable's `@returns`.
 - `ref(null)` and `ref([])` declarations stay unannotated. The guide's rule for them is review-only, and the type errors a real annotation can surface belong with DEV-0099, which adds the type check. A `@returns` still names the real type of such a member.
-- The 17 `@typedef Props` components follow `docs/wiki/coding/vue/jsdoc.md`: each `@property` sentence becomes a `/** ... */` comment on its `defineProps` key, the typedef and the `/** @type {Props} */` above `defineProps` are deleted, and the component's own description stays as a block above the props. The runtime declaration does not change. `RadioGroup.vue`'s `Option` typedef is a shape the component takes, so it stays, with `object` for `Object` and the `tag-lines` blank line. `SprintChip.vue:15` names the sprint as `import('@/api/sprints.js').Sprint | null`.
+- The 17 `@typedef Props` components follow `docs/wiki/coding/vue/jsdoc.md`: each `@property` sentence becomes a `/** ... */` comment on its `defineProps` key, the typedef and the `/** @type {Props} */` above `defineProps` are deleted, and the component's own description stays as a block above the props. The runtime declaration does not change. `RadioGroup.vue`'s `Option` typedef is a shape the component takes, so it stays, with `object` for `Object` and the `tag-lines` blank line. `SprintChip.vue:15` holds the chip's element or component, not a sprint, so it is typed `import('vue').ShallowRef<HTMLElement | { $el: HTMLElement } | null>`.
 - The other 27 `.vue` files with `require-jsdoc` reports (82 reports: props keys without comments, and the untyped `defineEmits` declarations) stay in the suppressions file. The epic's folder tickets DEV-0106 to DEV-0110 document props and emits while they migrate each folder.
 - `eslint.config.js` does not change. Entries are pruned with `npx eslint --prune-suppressions`.
-- `npm run lint:types` must report no more errors than at `b2feaa0`. A new error from a new type means the type does not describe what the code does, and the type is corrected to match the code. The code itself does not change.
+- Types stay true to what the code does, even where a precise type makes `npm run lint:types` report a new error at an untyped call site. The code does not change. Each new error, compared with the count at `b2feaa0` (222), is listed with its file, line and the type that exposed it on DEV-0099, which adds the type check and clears its errors. The user chose this on 2026-11-04, when Task 3's types took the count from 222 to 228, over loosening the types to hold 222. A type that is plainly wrong is still corrected.
 
 ## Acceptance Criteria
 
@@ -39,7 +39,7 @@ The 17 `@typedef Props` components: `controls/Button.vue`, `controls/RadioGroup.
 2. `web/eslint-suppressions.json` holds no `jsdoc/*` entry for a `.js` file, none for the 17 converted components, and no `jsdoc/check-types` or `jsdoc/tag-lines` entry at all. The only `jsdoc/*` entries left are `jsdoc/require-jsdoc` in the 27 other `.vue` files.
 3. `grep -rn '@typedef {Object} Props' web/src` finds nothing, and `src/api/` holds a `@typedef` for each shape named in Decisions, each property matching its Go struct field.
 4. Every exported composable that returns a value has a `@returns` naming each returned member.
-5. `npm run lint`, `npm run lint:rules`, `npm test` and `npm run build` in `web/` each exit 0, and `npm run lint:types` reports no more errors than at `b2feaa0`.
+5. `npm run lint`, `npm run lint:rules`, `npm test` and `npm run build` in `web/` each exit 0, and every `npm run lint:types` error beyond the 222 at `b2feaa0` is listed on DEV-0099 with its file, line and the type that exposed it.
 6. The board behaves as before.
 
 ## Verification Plan
@@ -48,7 +48,7 @@ The 17 `@typedef Props` components: `controls/Button.vue`, `controls/RadioGroup.
 
 - **Preconditions:** the branch, with `npm ci` run in `web/`.
 - **Expectations:** the named JSDoc rules report nothing in the files this ticket covers with suppressions ignored, their entries are pruned, and lint, tests, build and the type check are no worse.
-- **Verified when:** the JSON report counted by rule and file kind shows the zeros of AC 1, the suppressions file holds only the `.vue` `require-jsdoc` entries of AC 2, the four commands exit 0, and the `lint:types` error count is at most the count recorded at `b2feaa0`.
+- **Verified when:** the JSON report counted by rule and file kind shows the zeros of AC 1, the suppressions file holds only the `.vue` `require-jsdoc` entries of AC 2, the four commands exit 0, and the `lint:types` errors that are new against `b2feaa0` match the list on DEV-0099 one for one.
 
 ### VP-2: The blocks say what the code does (covers AC 3, 4)
 
