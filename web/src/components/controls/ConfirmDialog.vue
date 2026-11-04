@@ -20,8 +20,8 @@ const messageId = useId();
         :title="request.art ? '' : request.title"
         :label="request.title"
         :closable="false"
-        :dialog-class="request.art ? ['dk-confirm-art'] : []"
-        :describedby="messageId"
+        :content-class="request.art ? ['dk-confirm-art'] : []"
+        :aria-describedby="messageId"
         @close="cancel"
       >
         <template v-if="request.art" #head>

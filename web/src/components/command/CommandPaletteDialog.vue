@@ -23,13 +23,7 @@ const { selected, select, runAt, onKeydown } = useListNavigation(items, choose, 
 </script>
 
 <template>
-  <Modal
-    label="Command palette"
-    :sheet="false"
-    backdrop-class="dk-palette"
-    :dialog-class="['flush', 'palette']"
-    @close="close"
-  >
+  <Modal label="Command palette" :sheet="false" class="dk-palette" :content-class="['flush', 'palette']" @close="close">
     <template #head>
       <SearchInput
         v-model="query"

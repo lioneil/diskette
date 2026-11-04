@@ -12,7 +12,7 @@ const { isOpen, code, kinds, newKind, error, selected, pick, submit, close, sele
 <template>
   <Teleport to="body">
     <FadeTransition>
-      <Modal v-if="isOpen" :title="`Add a document to ${code}`" narrow @close="close">
+      <Modal v-if="isOpen" :title="`Add a document to ${code}`" :max-width="440" @close="close">
         <div class="dialog-body">
           <template v-if="kinds.length">
             <p id="add-doc-help">Pick a document type. Arrow keys move, Enter picks.</p>
