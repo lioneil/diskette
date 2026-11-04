@@ -95,19 +95,19 @@ export const makeLayoutProps = (own) => ({ ...layoutProps, .../** @type {T} */ (
 
 **Files:** create `web/src/components/containers/Grid.vue`, `web/tests/Grid.test.js`.
 
-- [ ] **Step 1:** Write `tests/Grid.test.js` with four tests and expect the import to fail:
+- [x] **Step 1:** Write `tests/Grid.test.js` with four tests and expect the import to fail:
   - `defaults to one column and no gap`: root `div` with `className` `grid grid-columns-1 grid-gap-none`.
   - `names the columns and the gap`: `{ columns: 3, gap: 'large' }` gives `grid grid-columns-3 grid-gap-large`.
   - `renders the element named by tag`: `{ tag: 'section' }` gives a `SECTION`.
   - `merges the consumer's class and renders the slot`: `{ class: 'board' }` with two `span` children keeps `grid` and `board` and has 2 children.
-- [ ] **Step 2:** Create `src/components/containers/Grid.vue` as `components.md:782` to `:879` writes it: `defineProps(makeLayoutProps({ columns }))` where `columns` is `type: /** @type {import('vue').PropType<1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12>} */ (Number)`, default `1`, comment "The number of equal columns, from 1 to 12.". The template is `<component :is="props.tag" :class="['grid', `grid-columns-${props.columns}`, `grid-gap-${props.gap}`]"><slot /></component>`. The scoped style, all inside `:where()`: `.grid` (`display: grid`), `.grid-columns-1` to `.grid-columns-12` (`grid-template-columns: repeat(N, minmax(0, 1fr))`), and the six `grid-gap-*` rules with the same `gap` values as `Flex`.
-- [ ] **Step 3:** `npx vitest run tests/Grid.test.js` passes 4 tests. `npx eslint src/components/containers` and `npx prettier --check` on the files exit 0, and `npm run lint:types` prints 0 errors.
-- [ ] **Step 4:** Commit: `feat(web): add the Grid container`.
+- [x] **Step 2:** Create `src/components/containers/Grid.vue` as `components.md:782` to `:879` writes it: `defineProps(makeLayoutProps({ columns }))` where `columns` is `type: /** @type {import('vue').PropType<1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12>} */ (Number)`, default `1`, comment "The number of equal columns, from 1 to 12.". The template is `<component :is="props.tag" :class="['grid', `grid-columns-${props.columns}`, `grid-gap-${props.gap}`]"><slot /></component>`. The scoped style, all inside `:where()`: `.grid` (`display: grid`), `.grid-columns-1` to `.grid-columns-12` (`grid-template-columns: repeat(N, minmax(0, 1fr))`), and the six `grid-gap-*` rules with the same `gap` values as `Flex`.
+- [x] **Step 3:** `npx vitest run tests/Grid.test.js` passes 4 tests. `npx eslint src/components/containers` and `npx prettier --check` on the files exit 0, and `npm run lint:types` prints 0 errors.
+- [x] **Step 4:** Commit: `feat(web): add the Grid container`.
 
 ### Testing
 
-- [ ] **Unit** · `npx vitest run` in `web/`: 74 files and 673 tests pass (70 files and 656 tests, plus 4 files and 17 tests: 4, 3, 6 and 4).
-- [ ] **Feature** · `npm run lint:js` and `npm run lint:types` exit 0 with 0 type errors, and `npx eslint src/components/containers src/props --suppressions-location /tmp/empty-suppressions.json` exits 0.
+- [x] **Unit** · `npx vitest run` in `web/`: 74 files and 673 tests pass (70 files and 656 tests, plus 4 files and 17 tests: 4, 3, 6 and 4).
+- [x] **Feature** · `npm run lint:js` and `npm run lint:types` exit 0 with 0 type errors, and `npx eslint src/components/containers src/props --suppressions-location /tmp/empty-suppressions.json` exits 0.
 - [ ] **Verification** · Spec VP-1, and VP-3's `grep` (AC 4).
 
 ##### Manual *(covers VP-1, VP-3)*
