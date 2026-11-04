@@ -3,11 +3,11 @@ title: Draw the drawer's fields as square ghost dropdowns
 type: feature
 priority: Medium
 reporter: lioneil
-sprint: SPRINT-0003
 created: 2026-11-02T00:55:19+08:00
-updated: 2026-11-02T00:56:56+08:00
+updated: 2026-11-04T16:13:38+08:00
 points: 2
 links: {relates: [DEV-0063]}
+sprint: SPRINT-0004
 ---
 
 Add a ghost variant to the drawer's field dropdowns: no border, no background until hovered or focused, and no border radius. Use it for every field left in the drawer's fields (`.drawer-body > .dk-fields`) and for the status menu in the header.

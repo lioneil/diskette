@@ -1,5 +1,5 @@
 ---
-name: Planning page polish
+name: A tidier ticket drawer
 state: planned
 start: 2026-11-29
 end: 2026-12-12
@@ -7,6 +7,6 @@ end: 2026-12-12
 
 ## Goal
 
-Close the Planning page's open review findings: accessible names, focus, dates, sprint states, duplicated code and test strength.
+Give the ticket drawer a predictable header and fields, built on the migrated components.
 
 ## Retro

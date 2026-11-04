@@ -5,10 +5,10 @@ priority: Medium
 reporter: lioneil
 labels: [web, accessibility]
 points: 3
-sprint: SPRINT-0004
 created: 2026-11-02T13:19:33+08:00
-updated: 2026-11-02T13:19:33+08:00
+updated: 2026-11-04T16:13:43+08:00
 links: {relates: [DEV-0052]}
+sprint: SPRINT-0005
 ---
 
 The Planning page's rows and its Plan a sprint button have incomplete accessible names. A row is a button named by its text, so a screen reader hears "JD" for the assignee, "3" for the points, nothing for the type and nothing for an unassigned ticket, and it hears the button as "Plan a sprint N" because the key cap is read as text. Found by the review of the Planning page on 2026-11-02.
