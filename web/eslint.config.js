@@ -54,7 +54,23 @@ export default [
     files: ['src/**/*.vue'],
     rules: {
       'local/no-littering': 'error',
-      'local/class-name-prefix': 'error',
+      'local/class-name-prefix': [
+        'error',
+        // FadeTransition sets dk-entering and dk-leaving on the root it wraps, beside the seven default state classes.
+        {
+          modifiers: [
+            'active',
+            'checked',
+            'disabled',
+            'invalid',
+            'loading',
+            'open',
+            'selected',
+            'dk-entering',
+            'dk-leaving',
+          ],
+        },
+      ],
       'local/no-global-component-class': 'error',
       'local/no-shared-class': 'error',
       'local/import-direction': 'error',

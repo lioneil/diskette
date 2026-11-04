@@ -1,7 +1,10 @@
 <script setup>
 import AppBar from '@/components/shells/AppBar.vue';
+import CommandPaletteTrigger from '@/components/command/CommandPaletteTrigger.vue';
 import OfflineBanner from '@/components/shells/OfflineBanner.vue';
-import Scrim from '@/components/shells/Scrim.vue';
+import Scrim from '@/components/containers/Scrim.vue';
+import SettingsTrigger from '@/components/settings/SettingsTrigger.vue';
+import ShortcutsTrigger from '@/components/shortcuts/ShortcutsTrigger.vue';
 import Sidebar from '@/components/sidebar/Sidebar.vue';
 import FadeTransition from '@/components/animations/FadeTransition.vue';
 import { useLiveUpdates } from '@/composables/useLiveUpdates.js';
@@ -17,7 +20,13 @@ const { isConnected, retry } = useLiveUpdates();
 
 <template>
   <div class="dk-app" :inert="isAnyOpen">
-    <AppBar />
+    <AppBar>
+      <template #search><CommandPaletteTrigger /></template>
+      <template #actions>
+        <ShortcutsTrigger />
+        <SettingsTrigger />
+      </template>
+    </AppBar>
     <FadeTransition>
       <OfflineBanner v-if="!isConnected" @retry="retry()" />
     </FadeTransition>

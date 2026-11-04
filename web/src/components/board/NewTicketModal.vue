@@ -5,6 +5,7 @@ import DropMenu from '@/components/controls/DropMenu.vue';
 import Modal from '@/components/controls/Modal.vue';
 import TextField from '@/components/controls/TextField.vue';
 import PriorityMark from '@/components/ticket/PriorityMark.vue';
+import TypeGlyph from '@/components/ticket/TypeGlyph.vue';
 import { useBoard } from '@/composables/useBoard.js';
 import { useNewTicketModal } from '@/composables/useNewTicketModal.js';
 
@@ -86,6 +87,8 @@ const rows = [
                       <span class="dk-select-text">{{ chosen(s.field) }}</span>
                     </Button>
                   </template>
+                  <template #type="{ item }"><TypeGlyph :type="item.type" /></template>
+                  <template #priority="{ item }"><PriorityMark :level="item.prio" /></template>
                 </DropMenu>
               </div>
             </template>

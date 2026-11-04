@@ -165,10 +165,7 @@
       "count": 5
     },
     "local/class-name-prefix": {
-      "count": 92
-    },
-    "local/import-direction": {
-      "count": 3
+      "count": 89
     },
     "local/no-shared-class": {
       "count": 1
@@ -793,9 +790,6 @@
     "local/class-name-prefix": {
       "count": 13
     },
-    "local/import-direction": {
-      "count": 3
-    },
     "local/no-unstyled-class": {
       "count": 1
     },
@@ -855,17 +849,6 @@
     },
     "vue/no-restricted-html-elements": {
       "count": 2
-    }
-  },
-  "src/components/shells/Scrim.vue": {
-    "jsdoc/require-jsdoc": {
-      "count": 1
-    },
-    "local/class-name-prefix": {
-      "count": 4
-    },
-    "vue/no-restricted-html-elements": {
-      "count": 1
     }
   },
   "src/components/shells/SprintChip.vue": {

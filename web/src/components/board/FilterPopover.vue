@@ -2,6 +2,7 @@
 import IconChevronDown from '@/components/icons/IconChevronDown.vue';
 import Button from '@/components/controls/Button.vue';
 import DropMenu from '@/components/controls/DropMenu.vue';
+import PriorityMark from '@/components/ticket/PriorityMark.vue';
 import { useFilterMenu } from '@/composables/useFilterMenu.js';
 
 // One filter menu. options are { value, label, prio?, handle?, nobody? }; the selection is a list of values.
@@ -33,6 +34,7 @@ const { items, pick } = useFilterMenu(() => props.options, selection);
         <IconChevronDown class="s14" />
       </Button>
     </template>
+    <template #priority="{ item }"><PriorityMark :level="item.prio" /></template>
   </DropMenu>
 </template>
 

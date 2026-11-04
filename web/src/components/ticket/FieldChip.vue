@@ -2,6 +2,8 @@
 import { computed } from 'vue';
 import Button from '@/components/controls/Button.vue';
 import DropMenu from '@/components/controls/DropMenu.vue';
+import PriorityMark from '@/components/ticket/PriorityMark.vue';
+import TypeGlyph from '@/components/ticket/TypeGlyph.vue';
 
 // One of a ticket's fields as a compact chip: the slot holds its glyph and value, and label, such as
 // "Priority: High", is its accessible name and tooltip. With items it opens that menu; without, it emits open for
@@ -57,6 +59,8 @@ const opens = computed(() => `Open ${name.value.toLowerCase()} `);
         <slot />
       </Button>
     </template>
+    <template #type="{ item }"><TypeGlyph :type="item.type" /></template>
+    <template #priority="{ item }"><PriorityMark :level="item.prio" /></template>
   </DropMenu>
   <Button
     v-else
