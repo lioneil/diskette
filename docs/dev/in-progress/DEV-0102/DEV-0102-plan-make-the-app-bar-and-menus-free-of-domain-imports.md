@@ -39,20 +39,20 @@ Ticket: DEV-0102. Spec: `DEV-0102-spec-make-the-app-bar-and-menus-free-of-domain
 
 **Files:** modify `web/src/components/shells/AppBar.vue`, `web/src/layouts/default.vue`; create `web/tests/AppBar.test.js`.
 
-- [ ] **Step 1:** Record the baselines in the progress note: `npx vitest run 2>&1 | grep -E 'Test Files|Tests '`, `npm run lint; echo $?`, and `echo '{}' > /tmp/no-suppressions.json && npx eslint src --suppressions-location /tmp/no-suppressions.json 2>&1 | grep -c 'local/import-direction'` (expect 6).
-- [ ] **Step 2:** Write `tests/AppBar.test.js`. It mocks `@/components/shells/ReadOnlyBadge.vue`, `SprintChip.vue` and `LiveStatus.vue` with one-element components (as `KanbanColumn.test.js:6` mocks `KanbanCard`), mounts `AppBar` with `h(AppBar, null, { search, actions })` where each slot returns `h('i', { class: 'probe-search' })` or `h('i', { class: 'probe-actions' })`, and expects every test to fail first:
+- [x] **Step 1:** Record the baselines in the progress note: `npx vitest run 2>&1 | grep -E 'Test Files|Tests '`, `npm run lint; echo $?`, and `echo '{}' > /tmp/no-suppressions.json && npx eslint src --suppressions-location /tmp/no-suppressions.json 2>&1 | grep -c 'local/import-direction'` (expect 6).
+- [x] **Step 2:** Write `tests/AppBar.test.js`. It mocks `@/components/shells/ReadOnlyBadge.vue`, `SprintChip.vue` and `LiveStatus.vue` with one-element components (as `KanbanColumn.test.js:6` mocks `KanbanCard`), mounts `AppBar` with `h(AppBar, null, { search, actions })` where each slot returns `h('i', { class: 'probe-search' })` or `h('i', { class: 'probe-actions' })`, and expects every test to fail first:
   - `draws the search slot between the start and end clusters`: in `header.dk-bar`, the `.probe-search` element is a direct child and sits after `.dk-bar-start` and before `.dk-bar-end` (compare child indexes).
   - `draws the actions slot last in the end cluster`: `.probe-actions` is the last child of `.dk-bar-end` and the stubbed live status comes before it.
   - `draws no domain trigger when the slots are empty`: mounted with no slots, the end cluster's last child is the live status stub and the header holds no `button` with `aria-label` "Settings" or "Keyboard shortcuts".
   - They fail on the old code because the slots are ignored (no probe in the DOM) and the real triggers render.
-- [ ] **Step 3:** In `AppBar.vue` remove the imports at `:4`, `:8` and `:9`, replace `<CommandPaletteTrigger />` with `<slot name="search" />` and the last two children of `.dk-bar-end` with `<slot name="actions" />`. Add a sentence to the file's leading comment naming both slots and what the layout puts in them. The bar's styles and its other children stay.
-- [ ] **Step 4:** In `layouts/default.vue` import `CommandPaletteTrigger`, `ShortcutsTrigger` and `SettingsTrigger` from their domain folders and render `<AppBar>` with `<template #search><CommandPaletteTrigger /></template>` and `<template #actions><ShortcutsTrigger /><SettingsTrigger /></template>`, so the order of the bar is unchanged.
-- [ ] **Step 5:** `npx vitest run tests/AppBar.test.js` passes, and the grep of VP-1 prints nothing. Commit: `refactor(web): fill the app bar triggers through slots`.
+- [x] **Step 3:** In `AppBar.vue` remove the imports at `:4`, `:8` and `:9`, replace `<CommandPaletteTrigger />` with `<slot name="search" />` and the last two children of `.dk-bar-end` with `<slot name="actions" />`. Add a sentence to the file's leading comment naming both slots and what the layout puts in them. The bar's styles and its other children stay.
+- [x] **Step 4:** In `layouts/default.vue` import `CommandPaletteTrigger`, `ShortcutsTrigger` and `SettingsTrigger` from their domain folders and render `<AppBar>` with `<template #search><CommandPaletteTrigger /></template>` and `<template #actions><ShortcutsTrigger /><SettingsTrigger /></template>`, so the order of the bar is unchanged.
+- [x] **Step 5:** `npx vitest run tests/AppBar.test.js` passes, and the grep of VP-1 prints nothing. Commit: `refactor(web): fill the app bar triggers through slots`.
 
 ### Testing
 
-- [ ] **Unit** · `npx vitest run tests/AppBar.test.js`: 3 passing.
-- [ ] **Feature** · `grep -n "components/\(command\|shortcuts\|settings\)/" src/components/shells/AppBar.vue` prints nothing, and `npx eslint --pass-on-unpruned-suppressions src/components/shells/AppBar.vue src/layouts/default.vue`, `npm run lint:css` and `npm run lint:types` exit 0.
+- [x] **Unit** · `npx vitest run tests/AppBar.test.js`: 3 passing.
+- [x] **Feature** · `grep -n "components/\(command\|shortcuts\|settings\)/" src/components/shells/AppBar.vue` prints nothing, and `npx eslint --pass-on-unpruned-suppressions src/components/shells/AppBar.vue src/layouts/default.vue`, `npm run lint:css` and `npm run lint:types` exit 0.
 - [ ] **Verification** · Spec VP-1.
 
 ##### Manual *(covers VP-1)*

@@ -1,14 +1,16 @@
 <script setup>
 import Button from '@/components/controls/Button.vue';
 import IconPanelLeft from '@/components/icons/IconPanelLeft.vue';
-import CommandPaletteTrigger from '@/components/command/CommandPaletteTrigger.vue';
 import ReadOnlyBadge from '@/components/shells/ReadOnlyBadge.vue';
 import SprintChip from '@/components/shells/SprintChip.vue';
 import LiveStatus from '@/components/shells/LiveStatus.vue';
-import ShortcutsTrigger from '@/components/shortcuts/ShortcutsTrigger.vue';
-import SettingsTrigger from '@/components/settings/SettingsTrigger.vue';
 import { useMeta } from '@/composables/useMeta.js';
 import { useSidebar } from '@/composables/useSidebar.js';
+
+/**
+ * The top bar: the sidebar toggle and brand at the start, the sprint chip and live status at the end. The search
+ * slot fills the middle column and the actions slot ends the end cluster, so the layout chooses what they hold.
+ */
 
 const { meta } = useMeta();
 const { shown, toggle } = useSidebar();
@@ -32,13 +34,12 @@ const { shown, toggle } = useSidebar();
         ><span class="badge" title="Ticket key">{{ meta.key }}</span>
       </router-link>
     </div>
-    <CommandPaletteTrigger />
+    <slot name="search" />
     <div class="dk-bar-end">
       <ReadOnlyBadge />
       <SprintChip />
       <LiveStatus />
-      <ShortcutsTrigger />
-      <SettingsTrigger />
+      <slot name="actions" />
     </div>
   </header>
 </template>
