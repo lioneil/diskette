@@ -184,15 +184,15 @@ Ticket: DEV-0099. Spec: `DEV-0099-spec-add-the-type-check-and-clear-its-errors.m
 
 **Files:** `web/src/composables/{useBoard,useMeta,useTicket,useTicketSearch}.js`.
 
-- [ ] **Step 1:** Add `/** @type {import('vue').Ref<T>} */` above each ref, with `T` from the file's own `@returns`: `useBoard.js:21` `tickets` is `Ticket[]` and `:22` `error` is `ApiError | null`; `useMeta.js:5` `meta` is `Meta | null`; `useTicket.js:17` `ticket` is `Detail | null` and `:19` `error` is `ApiError | null`; `useTicketSearch.js:28-30` `found` is `Ticket[]` and `foundFor` and `settled` are `string | null`. Read each `@returns` first and use the type it says.
-- [ ] **Step 2:** `npm run lint:types 2>&1 | grep -c 'error TS'` prints 0. A new error is fixed at its cause when that is one line; when it is not, leave that annotation off and write the file, line and error in the progress note.
-- [ ] **Step 3:** `npx prettier --write` the four files. `npx eslint src` and `npx vitest run` exit 0.
-- [ ] **Step 4:** Commit: `docs(web): type the shared refs whose stored type is hidden`.
+- [x] **Step 1:** Add `/** @type {import('vue').Ref<T>} */` above each ref, with `T` from the file's own `@returns`: `useBoard.js:21` `tickets` is `Ticket[]` and `:22` `error` is `ApiError | null`; `useMeta.js:5` `meta` is `Meta | null`; `useTicket.js:17` `ticket` is `Detail | null` and `:19` `error` is `ApiError | null`; `useTicketSearch.js:28-30` `found` is `Ticket[]` and `foundFor` and `settled` are `string | null`. Read each `@returns` first and use the type it says.
+- [x] **Step 2:** `npm run lint:types 2>&1 | grep -c 'error TS'` prints 0. A new error is fixed at its cause when that is one line; when it is not, leave that annotation off and write the file, line and error in the progress note.
+- [x] **Step 3:** `npx prettier --write` the four files. `npx eslint src` and `npx vitest run` exit 0.
+- [x] **Step 4:** Commit: `docs(web): type the shared refs whose stored type is hidden`.
 
 ### Testing
 
-- [ ] **Unit** · `npx vitest run` in `web/`: 70 files pass, the 652 existing tests and the 3 new ones.
-- [ ] **Feature** · `npm run lint:types` exits 0 with 0 errors, and `npx eslint src tests` exits 0.
+- [x] **Unit** · `npx vitest run` in `web/`: 70 files pass, the 652 existing tests and the 3 new ones.
+- [x] **Feature** · `npm run lint:types` exits 0 with 0 errors, and `npx eslint src tests` exits 0.
 - [ ] **Verification** · Spec VP-2 and VP-3: the new `useTicketSearch` test passed before and after Step 2 of Task 7, and each fix names the shape the code reads.
 
 ##### Manual *(covers VP-2, VP-3)*

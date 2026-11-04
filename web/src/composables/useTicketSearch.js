@@ -27,8 +27,11 @@ export const useTicketSearch = (term, commandMode) => {
   const { tickets } = useBoard();
   const { recent } = useRecent();
 
+  /** @type {import('vue').Ref<import('@/api/tickets.js').Ticket[]>} */
   const found = ref([]);
+  /** @type {import('vue').Ref<string | null>} */
   const foundFor = ref(null);
+  /** @type {import('vue').Ref<string | null>} */
   const settled = ref(null);
   let turn = 0;
 
