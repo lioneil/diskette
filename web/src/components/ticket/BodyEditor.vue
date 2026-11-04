@@ -155,7 +155,7 @@ const conflicted = computed(() => session.state.value === 'conflict');
           <div v-if="isLinkOpen" class="dk-linkpop" role="group" aria-label="Link">
             <TextField
               v-model="linkHref"
-              :error="linkError"
+              :error-messages="linkError"
               autofocus="select"
               aria-label="Link address"
               placeholder="Paste or type an address"

@@ -44,7 +44,7 @@ const { isOpen, code, kinds, newKind, error, selected, pick, submit, close, sele
               v-model="newKind"
               autofocus
               label="New document type"
-              :error="error"
+              :error-messages="error"
               autocomplete="off"
               autocapitalize="off"
               spellcheck="false"

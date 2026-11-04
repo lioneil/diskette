@@ -36,7 +36,7 @@ const rows = [
             v-model="form.title"
             label="Title"
             required
-            :error="error"
+            :error-messages="error"
             autocomplete="off"
             autofocus
             @commit="submit"
@@ -53,7 +53,7 @@ const rows = [
                 inputmode="numeric"
                 placeholder="None"
                 autocomplete="off"
-                :error="pointsError"
+                :error-messages="pointsError"
                 @commit="submit"
               />
               <div v-else class="field">

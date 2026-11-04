@@ -45,7 +45,7 @@ const { isEditing, draft, error, session, begin, commit, cancel, leave, keep, ta
         autofocus="select"
         aria-label="Title"
         autocomplete="off"
-        :error="error"
+        :error-messages="error"
         @commit="commit"
         @cancel="cancel"
         @blur="leave"

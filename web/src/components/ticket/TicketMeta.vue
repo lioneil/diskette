@@ -206,7 +206,7 @@ defineExpose({ openField });
               placeholder="No points"
               autocomplete="off"
               autofocus="select"
-              :error="pointsError"
+              :error-messages="pointsError"
               @commit="savePoints"
               @cancel="closePop(true)"
             />
