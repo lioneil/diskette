@@ -169,9 +169,9 @@ export const makeLayoutProps = (own) => ({ ...layoutProps, .../** @type {T} */ (
 
 **Files:** none expected. A step that changes a file gets its own commit, `build(web): drop the suppressions the containers cleared` for `web/eslint-suppressions.json`.
 
-- [ ] **Step 1:** `npx eslint --prune-suppressions` then `git diff f479bb3 -- eslint-suppressions.json | grep -E '^[-+][^-+]'`. Expect lines starting `-` only, all inside `src/components/shells/Flex.vue`'s entry, and `grep -c '^+'` on the same diff prints 0. A nonzero count is a new report: fix it at its cause.
-- [ ] **Step 2:** `npm run lint`, `npm run lint:rules`, `npx vitest run` (76 files, 690 tests) and `npm run build` exit 0.
-- [ ] **Step 3:** `git diff f479bb3 --stat -- ../docs/wiki/coding` prints nothing.
+- [x] **Step 1:** `npx eslint --prune-suppressions` then `git diff f479bb3 -- eslint-suppressions.json | grep -E '^[-+][^-+]'`. Expect lines starting `-` only, all inside `src/components/shells/Flex.vue`'s entry, and `grep -c '^+'` on the same diff prints 0. A nonzero count is a new report: fix it at its cause.
+- [x] **Step 2:** `npm run lint`, `npm run lint:rules`, `npx vitest run` (76 files, 690 tests) and `npm run build` exit 0.
+- [x] **Step 3:** `git diff f479bb3 --stat -- ../docs/wiki/coding` prints nothing.
 - [ ] **Step 4:** From the repository root: `go build -o /tmp/diskette ./cmd/diskette`, then `/tmp/diskette serve` in the foreground (it listens on `127.0.0.1:7700`; `--port 0` takes a free port). In the browser at 1440 px and at 390 px, with the console open, run:
 
 ```js
