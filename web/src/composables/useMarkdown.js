@@ -210,7 +210,7 @@ export const useMarkdown = (props, host) => {
     const el = host.value;
     if (!el) return;
     const mine = ++turn;
-    const dirty = markdown.parse(stripFrontmatter(props.source));
+    const dirty = /** @type {string} */ (markdown.parse(stripFrontmatter(props.source)));
     const frag = DOMPurify.sanitize(dirty, {
       RETURN_DOM_FRAGMENT: true,
       FORBID_TAGS: ['style', 'form', 'video', 'audio', 'source'],

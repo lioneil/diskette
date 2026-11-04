@@ -15,7 +15,7 @@ import { useTicketActions } from '@/composables/useTicketActions.js';
  */
 const props = defineProps({
   /** The open ticket. */
-  ticket: { type: Object, required: true },
+  ticket: { type: /** @type {import('vue').PropType<import('@/api/tickets.js').Ticket>} */ (Object), required: true },
   /** The ticket's write store; without it the menu offers only the copy items. */
   writes: { type: Object, default: null },
 });

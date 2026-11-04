@@ -11,11 +11,11 @@ const props = defineProps({
   /** The list's id, which the group's chevron controls. */
   id: { type: String, required: true },
   /** The tickets, in the order to show them. */
-  rows: { type: Array, required: true },
+  rows: { type: /** @type {import('vue').PropType<import('@/api/tickets.js').Ticket[]>} */ (Array), required: true },
   /** What the list says when it has no rows. */
   empty: { type: String, required: true },
   /** The row list the rows belong to, `main` or `closed`, one Tab stop each. */
-  list: { type: String, default: 'main' },
+  list: { type: /** @type {import('vue').PropType<'main' | 'closed'>} */ (String), default: 'main' },
   /** Whether each row shows its drag handle. */
   handle: { type: Boolean, default: false },
   /** The code of the group the rows belong to, which a drag reads to name its target. */

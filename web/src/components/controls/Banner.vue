@@ -4,7 +4,11 @@ import { useCaretTo } from '@/composables/useCaretTo.js';
 
 // A full-width banner. With pointAt it grows a caret that points up at the element with that id.
 const props = defineProps({
-  variant: { type: String, default: 'info', validator: (v) => ['info', 'success', 'warning', 'error'].includes(v) },
+  variant: {
+    type: String,
+    default: 'info',
+    validator: (/** @type {string} */ v) => ['info', 'success', 'warning', 'error'].includes(v),
+  },
   title: { type: String, required: true },
   body: { type: String, default: '' },
   pointAt: { type: String, default: '' },

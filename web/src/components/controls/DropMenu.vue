@@ -22,7 +22,10 @@ import { useDropMenu } from '@/composables/useDropMenu.js';
 // menu, named by submenuLabel. An item may also carry a badge, text after its label, and { separator: true } draws a
 // line the arrows skip. At desktop width a submenu also opens when the pointer rests on its item. At phone width the menu rises as a bottom sheet over a scrim, and a submenu replaces its rows.
 const props = defineProps({
-  items: { type: Array, required: true },
+  items: {
+    type: /** @type {import('vue').PropType<import('@/composables/useDropMenu.js').MenuItem[]>} */ (Array),
+    required: true,
+  },
   role: { type: String, default: 'menuitemcheckbox' },
   // A checkbox menu stays open for more picks; a radio menu closes on the pick.
   keepOpen: { type: Boolean, default: true },

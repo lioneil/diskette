@@ -31,10 +31,15 @@ import { useMeta } from '@/composables/useMeta.js';
 // The ticket's description. Where the board may write it, a click on it opens the editor: a toolbar over TipTap on
 // the Visual tab, or the source on the Markdown tab, with a notice over it when the ticket changed on disk meanwhile.
 const props = defineProps({
-  ticket: { type: Object, required: true },
-  writes: { type: Object, default: null },
+  ticket: { type: /** @type {import('vue').PropType<import('@/api/tickets.js').Detail>} */ (Object), required: true },
+  writes: {
+    type: /** @type {import('vue').PropType<ReturnType<typeof import('@/composables/useTicketWrites.js').useTicketWrites>>} */ (
+      Object
+    ),
+    default: null,
+  },
   root: { type: String, default: '' },
-  scroller: { type: Object, default: null },
+  scroller: { type: /** @type {import('vue').PropType<HTMLElement>} */ (Object), default: null },
 });
 
 const ICONS = {

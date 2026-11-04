@@ -43,7 +43,9 @@ export const useDocumentDrawer = ({ ticket = null, docs = [] } = {}) => {
 
   /** Focuses a document's row in the Documents section, when it is on the page. */
   const focusRow = (p) => {
-    [...document.querySelectorAll('[data-doc-path]')].find((el) => el.dataset.docPath === p)?.focus();
+    /** @type {HTMLElement[]} */ ([...document.querySelectorAll('[data-doc-path]')])
+      .find((el) => el.dataset.docPath === p)
+      ?.focus();
   };
 
   /** Opens the document at p, unless it is the one open. */

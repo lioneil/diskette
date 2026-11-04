@@ -22,7 +22,7 @@ import { useDocumentLabel } from '@/composables/useDocumentLabel.js';
  */
 const props = defineProps({
   /** The document shown. */
-  doc: { type: Object, required: true },
+  doc: { type: /** @type {import('vue').PropType<import('@/api/tickets.js').DocFile>} */ (Object), required: true },
   /** The ticket's code, which the back button names. */
   code: { type: String, required: true },
   /** The tickets root its links resolve against. */

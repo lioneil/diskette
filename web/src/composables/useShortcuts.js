@@ -37,7 +37,7 @@ export const useShortcuts = () => {
 
   // The lane of the card holding focus, else the first shown lane; nothing when no lane is shown.
   const newTicketLane = () => {
-    const code = document.activeElement?.closest('[data-code]')?.dataset.code;
+    const code = /** @type {HTMLElement | null} */ (document.activeElement?.closest('[data-code]'))?.dataset.code;
     const card = tickets.value.find((t) => t.code === code);
     return card?.column ?? columns.value.find((c) => !c.hidden)?.name;
   };

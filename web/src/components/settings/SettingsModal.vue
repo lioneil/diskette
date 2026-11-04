@@ -18,6 +18,7 @@ const { theme, setTheme } = useTheme();
 const { isOpen, close, address } = useSettingsModal();
 const { setting } = useDoneWindow();
 
+/** @type {{ key: 'system' | 'light' | 'dark', label: string, icon: import('vue').Component }[]} */
 const themes = [
   { key: 'system', label: 'System', icon: IconMonitor },
   { key: 'light', label: 'Light', icon: IconSun },

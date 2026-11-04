@@ -21,7 +21,7 @@ const { active } = useSprints();
 const restore = () => {
   try {
     const saved = localStorage.getItem(PREFERENCES.done);
-    return SETTINGS.includes(saved) ? saved : 'sprint';
+    return SETTINGS.includes(saved) ? /** @type {'sprint' | 'days'} */ (saved) : 'sprint';
   } catch {
     return 'sprint';
   }

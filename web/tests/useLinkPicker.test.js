@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { ref } from 'vue';
 import { useLinkPicker } from '@/composables/useLinkPicker.js';
 
-vi.mock('@/composables/useTicketSearch.js', () => ({ useTicketSearch: () => ({ items: ref([]) }) }));
+vi.mock('@/composables/useTicketSearch.js', () => ({ useTicketSearch: () => ({ ticketItems: ref([]) }) }));
 vi.stubGlobal('document', { getElementById: () => null });
 
 describe('useLinkPicker', () => {

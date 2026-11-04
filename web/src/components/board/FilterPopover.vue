@@ -4,12 +4,17 @@ import Button from '@/components/controls/Button.vue';
 import DropMenu from '@/components/controls/DropMenu.vue';
 import { useFilterMenu } from '@/composables/useFilterMenu.js';
 
-// One filter menu. options are { value, label, handle?, nobody? }; the selection is a list of values.
+// One filter menu. options are { value, label, prio?, handle?, nobody? }; the selection is a list of values.
 const props = defineProps({
   label: { type: String, required: true },
-  options: { type: Array, required: true },
+  options: {
+    type: /** @type {import('vue').PropType<{ value: string, label: string, prio?: string, handle?: string, nobody?: boolean }[]>} */ (
+      Array
+    ),
+    required: true,
+  },
 });
-const selection = defineModel({ type: Array, required: true });
+const selection = defineModel({ type: /** @type {import('vue').PropType<string[]>} */ (Array), required: true });
 
 const { items, pick } = useFilterMenu(() => props.options, selection);
 </script>

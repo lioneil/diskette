@@ -7,7 +7,7 @@ import { usePlanningFilter } from '@/composables/usePlanningFilter.js';
  */
 defineProps({
   /** The group, a sprint or the backlog. */
-  group: { type: Object, required: true },
+  group: { type: /** @type {import('vue').PropType<{ code: string }>} */ (Object), required: true },
 });
 
 const { isFiltering, matchText } = usePlanningFilter();

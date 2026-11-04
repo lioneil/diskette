@@ -8,8 +8,13 @@ import { useTitleEdit } from '@/composables/useTitleEdit.js';
 // The ticket's title. Where the board may write it is a button that turns into a field, with a notice over it when
 // the ticket changed on disk meanwhile.
 const props = defineProps({
-  ticket: { type: Object, required: true },
-  writes: { type: Object, default: null },
+  ticket: { type: /** @type {import('vue').PropType<import('@/api/tickets.js').Detail>} */ (Object), required: true },
+  writes: {
+    type: /** @type {import('vue').PropType<ReturnType<typeof import('@/composables/useTicketWrites.js').useTicketWrites>>} */ (
+      Object
+    ),
+    default: null,
+  },
 });
 
 const { canWrite } = useMeta();

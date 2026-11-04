@@ -23,7 +23,8 @@ export const useTicketRoute = () => {
   const { view } = useCurrentView();
   const { DEFAULT_FILTERS, NONE } = useBoardView();
   const { pickFilterQuery } = useFilterQuery(Object.keys(DEFAULT_FILTERS), NONE);
-  const code = computed(() => route.params.code || '');
+  // The routes /board/:code? and /planning/:code? never repeat the parameter.
+  const code = computed(() => /** @type {string} */ (route.params.code) || '');
   const isOpen = computed(() => code.value !== '');
   const base = () => (view.value === 'planning' ? '/planning' : '/board');
   const go = (path) =>

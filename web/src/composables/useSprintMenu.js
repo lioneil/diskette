@@ -16,7 +16,7 @@ import { useSprintFilter } from '@/composables/useSprintFilter.js';
  * without write access gets the last two. There is no Complete item, because the active card's Complete button is
  * always beside the menu.
  *
- * @param {import('vue').MaybeRefOrGetter<{ code: string, state: string }>} sprint - The sprint.
+ * @param {import('vue').MaybeRefOrGetter<import('@/api/sprints.js').Sprint>} sprint - The sprint.
  * @returns {{
  *   items: import('vue').ComputedRef<object[]>,
  *   pick: (key: string) => void,

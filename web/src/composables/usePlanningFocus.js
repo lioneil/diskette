@@ -9,7 +9,7 @@ import { nextTick } from 'vue';
 export const usePlanningFocus = () => {
   const focusGroup = async (code) => {
     await nextTick();
-    document.querySelector(`[data-group="${code}"] [data-chevron]`)?.focus();
+    /** @type {HTMLElement | null} */ (document.querySelector(`[data-group="${code}"] [data-chevron]`))?.focus();
   };
   return { focusGroup };
 };

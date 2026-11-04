@@ -39,6 +39,7 @@ const planningRanks = (rows, code, position) => {
     }
     for (let j = 0; j <= last; j++) ranks[j] = (j + 1) * STEP;
   }
+  /** @type {Record<string, number>} */
   const changed = {};
   ordered.forEach((r, j) => {
     if (ranks[j] !== null && (!ranked(r) || r.rank !== ranks[j])) changed[r.code] = ranks[j];

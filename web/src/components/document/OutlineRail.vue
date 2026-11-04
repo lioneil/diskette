@@ -7,7 +7,10 @@ import { useOutline } from '@/composables/useOutline.js';
 // picked to scroll to it, opening its document first when that is closed. A document's headings are
 // listed once it has loaded. The outline is grouped by the file the headings come from: the ticket,
 // each document, and the comments together.
-const props = defineProps({ scroller: { type: Object, default: null } });
+const props = defineProps({
+  /** The element whose headings the rail outlines. */
+  scroller: { type: /** @type {import('vue').PropType<HTMLElement>} */ (Object), default: null },
+});
 
 const { headings, groups, active, LEAST, go } = useOutline(() => props.scroller);
 </script>

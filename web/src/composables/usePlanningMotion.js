@@ -16,7 +16,9 @@ const milliseconds = (value) => {
 // The top of every planning row on the page, by ticket code.
 const measure = () => {
   const tops = new Map();
-  for (const li of document.querySelectorAll(ROWS)) tops.set(li.dataset.code, li.getBoundingClientRect().top);
+  for (const li of /** @type {HTMLElement[]} */ ([...document.querySelectorAll(ROWS)])) {
+    tops.set(li.dataset.code, li.getBoundingClientRect().top);
+  }
   return tops;
 };
 
@@ -51,7 +53,7 @@ export const usePlanningMotion = () => {
       if (!reduced.value) {
         const duration = milliseconds(token('--dur-slow'));
         const easing = token('--ease-out') || FALLBACK_EASING;
-        for (const li of document.querySelectorAll(ROWS)) {
+        for (const li of /** @type {HTMLElement[]} */ ([...document.querySelectorAll(ROWS)])) {
           const from = before.get(li.dataset.code);
           const to = after.get(li.dataset.code);
           if (from === undefined || to === undefined || Math.abs(from - to) < 1) continue;

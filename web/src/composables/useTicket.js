@@ -14,8 +14,10 @@ import { getTicket } from '@/api/tickets.js';
  *   not a 404, and the function that loads a ticket by its code.
  */
 export const useTicket = () => {
+  /** @type {import('vue').Ref<import('@/api/tickets.js').Detail | null>} */
   const ticket = ref(null);
   const isNotFound = ref(false);
+  /** @type {import('vue').Ref<import('@/api/client.js').ApiError | null>} */
   const error = ref(null);
   let turn = 0;
 

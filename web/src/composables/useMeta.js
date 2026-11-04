@@ -2,6 +2,7 @@ import { computed, ref } from 'vue';
 import { getMeta } from '@/api/meta.js';
 
 // One copy for the whole app: the board, the palette and the live updates share it.
+/** @type {import('vue').Ref<import('@/api/meta.js').Meta | null>} */
 const meta = ref(null);
 // Whether this board may change tickets: the server says no to a board opened from another device.
 const canWrite = computed(() => meta.value?.can_write === true);

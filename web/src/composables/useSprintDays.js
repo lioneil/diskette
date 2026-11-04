@@ -58,7 +58,7 @@ const shortDate = (iso) => {
 /**
  * Describes where today falls in a sprint: the days left or over, and how far through its length it is.
  *
- * @param {{ start: string, end: string }} sprint - The sprint's first and last day.
+ * @param {{ start?: string, end?: string }} sprint - The sprint's first and last day.
  * @param {string} today - Today's date as YYYY-MM-DD.
  * @returns {{ text: string, short: string, late: boolean, pace: number | null }} The long and short wording, whether the sprint is over, and the elapsed share from 0 to 1 (null without dates).
  */
@@ -84,7 +84,7 @@ const sprintDays = (sprint, today) => {
  * The sprint day arithmetic.
  *
  * @returns {{
- *   sprintDays: (sprint: { start: string, end: string }, today: string) => { text: string, short: string, late: boolean, pace: number | null },
+ *   sprintDays: (sprint: { start?: string, end?: string }, today: string) => { text: string, short: string, late: boolean, pace: number | null },
  *   todayISO: (date?: Date) => string,
  *   addDays: (iso: string, days: number) => string,
  *   daysBetween: (from: string, to: string) => number,

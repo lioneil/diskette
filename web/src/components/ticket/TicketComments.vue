@@ -5,7 +5,10 @@ import { useCommentThreads } from '@/composables/useCommentThreads.js';
 
 const props = defineProps({
   code: { type: String, required: true },
-  comments: { type: Array, required: true },
+  comments: {
+    type: /** @type {import('vue').PropType<import('@/api/tickets.js').Comment[]>} */ (Array),
+    required: true,
+  },
   root: { type: String, default: '' },
 });
 

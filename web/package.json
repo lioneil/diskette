@@ -7,7 +7,7 @@
     "dev": "vite",
     "build": "vite build && node scripts/compress.mjs",
     "test": "vitest run",
-    "lint": "npm run lint:js && npm run lint:format && npm run lint:css && npm run lint:spelling",
+    "lint": "npm run lint:js && npm run lint:format && npm run lint:css && npm run lint:spelling && npm run lint:types",
     "lint:js": "eslint . --max-warnings 0",
     "lint:format": "prettier --check .",
     "lint:css": "stylelint \"src/**/*.{vue,css}\"",

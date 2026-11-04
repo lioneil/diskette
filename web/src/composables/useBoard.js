@@ -18,7 +18,9 @@ const columnTitle = (name) => {
   return words.charAt(0).toUpperCase() + words.slice(1);
 };
 
+/** @type {import('vue').Ref<import('@/api/tickets.js').Ticket[]>} */
 const tickets = ref([]);
+/** @type {import('vue').Ref<import('@/api/client.js').ApiError | null>} */
 const error = ref(null);
 
 const { meta, loadMeta } = useMeta();

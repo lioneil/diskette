@@ -7,7 +7,7 @@ import { useSprintDetails } from '@/composables/useSprintDetails.js';
  */
 const props = defineProps({
   /** The sprint: `done_points` and `scope_points`. */
-  sprint: { type: Object, required: true },
+  sprint: { type: /** @type {import('vue').PropType<import('@/api/sprints.js').Sprint>} */ (Object), required: true },
   /** Where today is in it: `text`, `late` and `pace` (null draws no tick), from `sprintDays`. */
   days: { type: Object, required: true },
 });

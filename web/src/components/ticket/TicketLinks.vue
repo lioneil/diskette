@@ -16,9 +16,14 @@ import { useTicketLinks } from '@/composables/useTicketLinks.js';
 // the board's list when that ticket is on it. Where the board may write, each link has a remove button and the
 // heading's Add button opens a form to add one. The component renders the Links heading and the list.
 const props = defineProps({
-  links: { type: Array, required: true },
+  links: { type: /** @type {import('vue').PropType<import('@/api/tickets.js').Link[]>} */ (Array), required: true },
   code: { type: String, required: true },
-  writes: { type: Object, default: null },
+  writes: {
+    type: /** @type {import('vue').PropType<ReturnType<typeof import('@/composables/useTicketWrites.js').useTicketWrites>>} */ (
+      Object
+    ),
+    default: null,
+  },
 });
 
 const { canWrite } = useMeta();

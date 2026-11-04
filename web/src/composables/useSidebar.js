@@ -46,12 +46,14 @@ const wire = (code) => {
       if (!isPhone.value) return;
       nextTick(() => {
         if (open) {
-          document.querySelector('.dk-side a, .dk-side button')?.focus();
+          /** @type {HTMLElement | null} */ (document.querySelector('.dk-side a, .dk-side button'))?.focus();
           return;
         }
         const at = document.activeElement;
         if (at && at !== document.body && !at.closest('.dk-side')) return;
-        document.querySelector('.dk-bar button[aria-label="Toggle sidebar"]')?.focus();
+        /** @type {HTMLElement | null} */ (
+          document.querySelector('.dk-bar button[aria-label="Toggle sidebar"]')
+        )?.focus();
       });
     });
     watch(code, (c) => {

@@ -14,7 +14,7 @@ import { toValue } from 'vue';
  */
 export const useContextMenu = (menu, anchor) => {
   const button = () => {
-    const a = toValue(anchor);
+    const a = /** @type {(HTMLElement & { $el?: HTMLElement }) | null} */ (toValue(anchor));
     return a?.$el ?? a;
   };
 
@@ -26,7 +26,7 @@ export const useContextMenu = (menu, anchor) => {
   const onKeydown = (e) => {
     if (e.key !== 'ContextMenu' && !(e.key === 'F10' && e.shiftKey)) return;
     e.preventDefault();
-    toValue(menu)?.show(button(), document.activeElement ?? button());
+    toValue(menu)?.show(button(), /** @type {HTMLElement | null} */ (document.activeElement) ?? button());
   };
 
   return { onContextmenu, onKeydown };
