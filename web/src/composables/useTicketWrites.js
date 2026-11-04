@@ -76,7 +76,19 @@ const run = async (code, request) => {
 };
 
 const pick = (from, keys) => Object.fromEntries(keys.map((k) => [k, from[k]]));
-const without = (fields, ...keys) => Object.fromEntries(Object.entries(fields).filter(([k]) => !keys.includes(k)));
+/**
+ * Copies an object without the named keys.
+ *
+ * @template {object} T
+ * @template {keyof T} K
+ * @param {T} fields - The object to copy.
+ * @param {...K} keys - The keys to leave out.
+ * @returns {Omit<T, K>} The copy.
+ */
+const without = (fields, ...keys) =>
+  /** @type {Omit<T, K>} */ (
+    Object.fromEntries(Object.entries(fields).filter(([k]) => !keys.includes(/** @type {K} */ (k))))
+  );
 
 // The ranks an edit of the ticket code is about to write, by code, with undefined for a rank the edit clears. A
 // position places the ticket among the rows of its sprint, or of the Backlog when it has no sprint and is not in a
@@ -270,7 +282,8 @@ export const useTicketWrites = (open = null) => {
   const create = async (fields) => {
     try {
       const saved = await run('', () => createTicket(fields));
-      tickets.value = [...tickets.value, pick(saved, CARD_KEYS)];
+      // CARD_KEYS lists every required field of a ticket.
+      tickets.value = [...tickets.value, /** @type {import('@/api/tickets.js').Ticket} */ (pick(saved, CARD_KEYS))];
       toast(`Created ${saved.code}`);
       return saved;
     } catch (e) {

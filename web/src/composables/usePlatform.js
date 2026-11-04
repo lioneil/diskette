@@ -1,4 +1,9 @@
-const platform = typeof navigator === 'undefined' ? '' : navigator.userAgentData?.platform || navigator.platform || '';
+const platform =
+  typeof navigator === 'undefined'
+    ? ''
+    : /** @type {Navigator & { userAgentData?: { platform?: string } }} */ (navigator).userAgentData?.platform ||
+      navigator.platform ||
+      '';
 const isMac = /Mac|iPhone|iPad/.test(platform);
 
 /**

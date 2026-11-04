@@ -62,6 +62,7 @@ export const usePlanningRowMenu = (menu = null) => {
 
   const items = (code) => {
     const card = tickets.value.find((t) => t.code === code);
+    /** @type {import('@/composables/useDropMenu.js').MenuItem[]} */
     const list = [{ key: 'open', label: 'Open', icon: IconExternalLink }];
     const from = card && groupOf(code);
     if (card && canWrite.value && from.state !== 'closed') {

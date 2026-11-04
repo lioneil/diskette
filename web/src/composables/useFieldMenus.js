@@ -12,12 +12,12 @@ const mark = (items, current) => items.map((it) => ({ ...it, checked: it.key ===
  * modal and in the drawer. Each takes the value chosen now; the empty choice, Unassigned or No sprint, comes last.
  *
  * @returns {{
- *   mark: (items: object[], current: string) => object[],
- *   typeItems: (current: string) => object[],
- *   priorityItems: (current: string) => object[],
- *   laneItems: (columns: import('@/api/meta.js').Column[], current: string) => object[],
- *   assigneeItems: (team: import('@/api/meta.js').Member[], current: string) => object[],
- *   sprintItems: (sprints: import('@/api/sprints.js').Sprint[], current: string) => object[],
+ *   mark: (items: import('@/composables/useDropMenu.js').MenuItem[], current: string) => import('@/composables/useDropMenu.js').MenuItem[],
+ *   typeItems: (current: string) => import('@/composables/useDropMenu.js').MenuItem[],
+ *   priorityItems: (current: string) => import('@/composables/useDropMenu.js').MenuItem[],
+ *   laneItems: (columns: import('@/api/meta.js').Column[], current: string) => import('@/composables/useDropMenu.js').MenuItem[],
+ *   assigneeItems: (team: import('@/api/meta.js').Member[], current: string) => import('@/composables/useDropMenu.js').MenuItem[],
+ *   sprintItems: (sprints: import('@/api/sprints.js').Sprint[], current: string) => import('@/composables/useDropMenu.js').MenuItem[],
  * }} The function that marks the item whose key is current as the chosen one, and the functions that list the items
  *   of the type, priority, lane (a hidden column takes no new tickets, and each lane carries its status dot), assignee
  *   (a member without a handle cannot be assigned) and sprint (only a planned or an active sprint takes tickets) menus.

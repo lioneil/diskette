@@ -151,13 +151,13 @@ Ticket: DEV-0099. Spec: `DEV-0099-spec-add-the-type-check-and-clear-its-errors.m
 
 **Files:** `web/src/composables/{useDoneWindow,useMarkdown,usePlanningRanks,usePlanningRowMenu,usePlatform,useTicketRoute,useTicketWrites,useFieldMenus}.js`.
 
-- [ ] **Step 1:** `useDoneWindow.js:24`: return the saved value typed, `return SETTINGS.includes(saved) ? /** @type {'sprint' | 'days'} */ (saved) : 'sprint';`.
-- [ ] **Step 2:** `useMarkdown.js:213`: `const dirty = /** @type {string} */ (markdown.parse(stripFrontmatter(props.source)));`. The `Marked` instance is built with `async: false` at `useMarkdown.js:8`, so it answers a string.
-- [ ] **Step 3:** `usePlanningRanks.js:42`: `/** @type {Record<string, number>} */ const changed = {};`.
-- [ ] **Step 4:** `usePlanningRowMenu.js:65`: type the list `/** @type {import('@/composables/useDropMenu.js').MenuItem[]} */ const list = [...]`, so `{ separator: true }` at `:91` and `:97` is a `MenuItem`.
-- [ ] **Step 5:** `usePlatform.js:1`: read `userAgentData` through a cast, `/** @type {Navigator & { userAgentData?: { platform?: string } }} */ (navigator).userAgentData?.platform`, with the rest of the line unchanged.
-- [ ] **Step 6:** `useTicketRoute.js:33`: `const code = computed(() => /** @type {string} */ (route.params.code) || '');`, with a one-line comment above: the routes `/board/:code?` and `/planning/:code?` never repeat the parameter.
-- [ ] **Step 7:** `useTicketWrites.js:78-79`: add blocks and `@template` types. `without` is the decision:
+- [x] **Step 1:** `useDoneWindow.js:24`: return the saved value typed, `return SETTINGS.includes(saved) ? /** @type {'sprint' | 'days'} */ (saved) : 'sprint';`.
+- [x] **Step 2:** `useMarkdown.js:213`: `const dirty = /** @type {string} */ (markdown.parse(stripFrontmatter(props.source)));`. The `Marked` instance is built with `async: false` at `useMarkdown.js:8`, so it answers a string.
+- [x] **Step 3:** `usePlanningRanks.js:42`: `/** @type {Record<string, number>} */ const changed = {};`.
+- [x] **Step 4:** `usePlanningRowMenu.js:65`: type the list `/** @type {import('@/composables/useDropMenu.js').MenuItem[]} */ const list = [...]`, so `{ separator: true }` at `:91` and `:97` is a `MenuItem`.
+- [x] **Step 5:** `usePlatform.js:1`: read `userAgentData` through a cast, `/** @type {Navigator & { userAgentData?: { platform?: string } }} */ (navigator).userAgentData?.platform`, with the rest of the line unchanged.
+- [x] **Step 6:** `useTicketRoute.js:33`: `const code = computed(() => /** @type {string} */ (route.params.code) || '');`, with a one-line comment above: the routes `/board/:code?` and `/planning/:code?` never repeat the parameter.
+- [x] **Step 7:** `useTicketWrites.js:78-79`: add blocks and `@template` types. `without` is the decision:
 
   ```js
   /**
@@ -176,9 +176,9 @@ Ticket: DEV-0099. Spec: `DEV-0099-spec-add-the-type-check-and-clear-its-errors.m
   ```
 
   `Omit<Ticket, 'resolved'>` is assignable to `Ticket` because `resolved` is optional, which clears `:245` and `:259`. The calls at `:214` and `:215` pass `fields` untyped and keep working. At `:273`, `pick(saved, CARD_KEYS)` is cast `/** @type {import('@/api/tickets.js').Ticket} */ (...)` with a comment above: `CARD_KEYS` lists every required field of a ticket. The `pick` helper itself stays untyped, since `patchCard` calls it with `Object.keys(fields)`. If vue-tsc does not accept `Omit<T, K>` for a call, type `without`'s `@returns` as `T` and say in its description that the keys it drops are optional.
-- [ ] **Step 8:** `useFieldMenus.js`: `mark` is `(items: MenuItem[], current: string) => MenuItem[]` and the five item functions return `MenuItem[]`, written `import('@/composables/useDropMenu.js').MenuItem`, in the `@returns` at `:14-20` and in a `@param` on `mark` if the lint asks for one. The code does not change.
-- [ ] **Step 9:** `npx prettier --write` the eight files. `npm run lint:types 2>&1 | grep -c 'error TS'` prints 0. `npx eslint src` exits 0 and `npx vitest run` exits 0 (the move tests at `tests/useTicketWrites.test.js:202-240` cover `without` of a moved card's `resolved`).
-- [ ] **Step 10:** Commit: `fix(web): type the saved setting, the markdown parse, the ranks, the row menu and the write store`.
+- [x] **Step 8:** `useFieldMenus.js`: `mark` is `(items: MenuItem[], current: string) => MenuItem[]` and the five item functions return `MenuItem[]`, written `import('@/composables/useDropMenu.js').MenuItem`, in the `@returns` at `:14-20` and in a `@param` on `mark` if the lint asks for one. The code does not change.
+- [x] **Step 9:** `npx prettier --write` the eight files. `npm run lint:types 2>&1 | grep -c 'error TS'` prints 0. `npx eslint src` exits 0 and `npx vitest run` exits 0 (the move tests at `tests/useTicketWrites.test.js:202-240` cover `without` of a moved card's `resolved`).
+- [x] **Step 10:** Commit: `fix(web): type the saved setting, the markdown parse, the ranks, the row menu and the write store`.
 
 ### Task 9: Annotate the refs whose type is hidden
 
