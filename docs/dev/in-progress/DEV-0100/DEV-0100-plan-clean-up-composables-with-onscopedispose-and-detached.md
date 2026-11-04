@@ -137,9 +137,9 @@ export const useDebounce = (fn, ms) => {
 
 ### Testing
 
-- [ ] **Unit** · `npx vitest run tests/useDomCleanup.test.js tests/useTimerCleanup.test.js tests/useOutline.test.js tests/usePlanningSortable.test.js tests/usePlanningRowMenu.test.js tests/KanbanColumn.test.js tests/useKeySequence.test.js tests/useTicketSearch.test.js`: all pass.
-- [ ] **Feature** · `grep -rn "onBeforeUnmount\|onUnmounted" src` prints nothing, and `npm run lint:js`, `npm run lint:css` and `npm run lint:types` exit 0.
-- [ ] **Verification** · Spec VP-1 (all 21 files) and VP-2.
+- [x] **Unit** · `npx vitest run tests/useDomCleanup.test.js tests/useTimerCleanup.test.js tests/useOutline.test.js tests/usePlanningSortable.test.js tests/usePlanningRowMenu.test.js tests/KanbanColumn.test.js tests/useKeySequence.test.js tests/useTicketSearch.test.js`: all pass.
+- [x] **Feature** · `grep -rn "onBeforeUnmount\|onUnmounted" src` prints nothing, and `npm run lint:js`, `npm run lint:css` and `npm run lint:types` exit 0.
+- [x] **Verification** · Spec VP-1 (all 21 files) and VP-2.
 
 ##### Manual *(covers VP-1, VP-2)*
 
