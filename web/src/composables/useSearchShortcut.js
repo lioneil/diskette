@@ -1,4 +1,4 @@
-import { onBeforeUnmount, onMounted } from 'vue';
+import { onMounted, onScopeDispose } from 'vue';
 
 /**
  * Focuses a field when "/" is pressed, unless the key is meant for something else.
@@ -18,5 +18,5 @@ export const useSearchShortcut = (input, enabled = () => true) => {
   };
 
   onMounted(() => document.addEventListener('keydown', onKey));
-  onBeforeUnmount(() => document.removeEventListener('keydown', onKey));
+  onScopeDispose(() => document.removeEventListener('keydown', onKey));
 };

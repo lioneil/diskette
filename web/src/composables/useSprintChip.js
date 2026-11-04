@@ -1,4 +1,4 @@
-import { computed, nextTick, onBeforeUnmount, ref, toValue, watch } from 'vue';
+import { computed, nextTick, onScopeDispose, ref, toValue, watch } from 'vue';
 import { useFocusTrap } from '@/composables/useFocusTrap.js';
 import { useMediaQuery } from '@/composables/useMediaQuery.js';
 import { useSprintDays } from '@/composables/useSprintDays.js';
@@ -227,7 +227,7 @@ export const useSprintChip = (chip, panel) => {
       place();
     }
   });
-  onBeforeUnmount(unlisten);
+  onScopeDispose(unlisten);
   loadSprints();
 
   return { active, days, label, filtering, isOpen, isPhone, pos, toggle, close, leave, keydown };

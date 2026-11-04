@@ -1,4 +1,4 @@
-import { computed, nextTick, onBeforeUnmount, onMounted, watch } from 'vue';
+import { computed, nextTick, onMounted, onScopeDispose, watch } from 'vue';
 import { useClipboard } from '@/composables/useClipboard.js';
 import { useDocumentDrawer } from '@/composables/useDocumentDrawer.js';
 import { useLiveUpdates } from '@/composables/useLiveUpdates.js';
@@ -84,7 +84,7 @@ export const useTicketPanel = (props, onClose, { closeBtn, bodyEl }) => {
     document.addEventListener('keydown', onEscape);
     nextTick(() => closeBtn.value?.$el.focus({ preventScroll: true }));
   });
-  onBeforeUnmount(() => {
+  onScopeDispose(() => {
     document.removeEventListener('keydown', onEscape);
   });
 

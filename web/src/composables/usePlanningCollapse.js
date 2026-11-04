@@ -1,4 +1,4 @@
-import { reactive, ref, watch } from 'vue';
+import { effectScope, reactive, ref, watch } from 'vue';
 import { useMeta } from '@/composables/useMeta.js';
 import { usePlanningGroups } from '@/composables/usePlanningGroups.js';
 import { useSprints } from '@/composables/useSprints.js';
@@ -45,32 +45,39 @@ const save = () => {
   }
 };
 
-// Restores this folder's choices once the folder and the sprints are known. A sprint that no longer exists is dropped.
-watch(
-  [() => meta.value?.dir, isLoaded],
-  ([dir, ready]) => {
-    if (restored || !dir || !ready) return;
-    restored = true;
-    const saved = readAll()[dir];
-    if (saved && typeof saved === 'object') {
-      for (const [code, collapsed] of Object.entries(saved)) {
-        if (known(code) && typeof collapsed === 'boolean') choices[code] = collapsed;
+// The watchers are shared by every caller, so they run once, in a scope no component owns.
+/** @type {import('vue').EffectScope | undefined} */
+let scope;
+
+/** Creates the watchers on the shared state, once, inside the detached scope. */
+const wire = () => {
+  // Restores this folder's choices once the folder and the sprints are known. A sprint that no longer exists is dropped.
+  watch(
+    [() => meta.value?.dir, isLoaded],
+    ([dir, ready]) => {
+      if (restored || !dir || !ready) return;
+      restored = true;
+      const saved = readAll()[dir];
+      if (saved && typeof saved === 'object') {
+        for (const [code, collapsed] of Object.entries(saved)) {
+          if (known(code) && typeof collapsed === 'boolean') choices[code] = collapsed;
+        }
       }
+      save();
+    },
+    { immediate: true },
+  );
+
+  watch(choices, save, { deep: true });
+
+  watch(closedOpen, (open) => {
+    try {
+      localStorage.setItem(PREFERENCES.planningClosed, String(open));
+    } catch {
+      // storage may be full or blocked; the toggle is just not remembered
     }
-    save();
-  },
-  { immediate: true },
-);
-
-watch(choices, save, { deep: true });
-
-watch(closedOpen, (open) => {
-  try {
-    localStorage.setItem(PREFERENCES.planningClosed, String(open));
-  } catch {
-    // storage may be full or blocked; the toggle is just not remembered
-  }
-});
+  });
+};
 
 /**
  * Which Planning groups the viewer has collapsed, and whether the Closed sprints toggle is open, both kept in this
@@ -84,6 +91,10 @@ watch(closedOpen, (open) => {
  * }} Whether a group is collapsed, a switch for it, whether Closed sprints is open, and its switch.
  */
 export const usePlanningCollapse = () => {
+  if (!scope) {
+    scope = effectScope(true);
+    scope.run(wire);
+  }
   const isCollapsed = (group) => choices[group.code] ?? group.state === 'closed';
   const toggle = (group) => {
     choices[group.code] = !isCollapsed(group);

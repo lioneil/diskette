@@ -1,4 +1,4 @@
-import { nextTick, onBeforeUnmount, onMounted, watch } from 'vue';
+import { nextTick, onMounted, onScopeDispose, watch } from 'vue';
 import { useTicketRoute } from '@/composables/useTicketRoute.js';
 
 /**
@@ -89,7 +89,7 @@ export const useBoardScroll = (board) => {
   onMounted(() => {
     board.value.addEventListener('wheel', onWheel, { passive: false });
   });
-  onBeforeUnmount(() => {
+  onScopeDispose(() => {
     board.value?.removeEventListener('wheel', onWheel);
     cancelAnimationFrame(frame);
   });

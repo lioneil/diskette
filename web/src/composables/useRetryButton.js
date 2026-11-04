@@ -1,4 +1,4 @@
-import { onBeforeUnmount, ref } from 'vue';
+import { onScopeDispose, ref } from 'vue';
 
 const MIN_WORKING = 800;
 
@@ -26,7 +26,7 @@ export const useRetryButton = (onRetry) => {
     onRetry();
   };
 
-  onBeforeUnmount(() => clearTimeout(timer));
+  onScopeDispose(() => clearTimeout(timer));
 
   return { isWorking, retry };
 };

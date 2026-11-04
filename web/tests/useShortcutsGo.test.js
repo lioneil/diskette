@@ -52,6 +52,17 @@ describe('the go sequences', () => {
     expect(push).toHaveBeenLastCalledWith('/board');
   });
 
+  it('stops reacting to keys after the component unmounts', async () => {
+    await mount();
+    press('g');
+    press('p');
+    expect(push).toHaveBeenCalledTimes(1);
+    app.unmount();
+    press('g');
+    press('b');
+    expect(push).toHaveBeenCalledTimes(1);
+  });
+
   it('does nothing for G S, G L, a lone P, or a second key after 1500 ms', async () => {
     await mount();
     press('g');

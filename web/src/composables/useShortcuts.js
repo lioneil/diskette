@@ -1,4 +1,4 @@
-import { onBeforeUnmount, onMounted } from 'vue';
+import { onMounted, onScopeDispose } from 'vue';
 import { useRouter } from 'vue-router';
 import { useBoard } from '@/composables/useBoard.js';
 import { useCommandPalette } from '@/composables/useCommandPalette.js';
@@ -104,5 +104,5 @@ export const useShortcuts = () => {
   };
 
   onMounted(() => document.addEventListener('keydown', onKey));
-  onBeforeUnmount(() => document.removeEventListener('keydown', onKey));
+  onScopeDispose(() => document.removeEventListener('keydown', onKey));
 };

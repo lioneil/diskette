@@ -1,4 +1,4 @@
-import { onBeforeUnmount, onMounted, watch } from 'vue';
+import { onMounted, onScopeDispose, watch } from 'vue';
 import { Marked } from 'marked';
 import DOMPurify from 'dompurify';
 import { useRouter } from 'vue-router';
@@ -239,7 +239,7 @@ export const useMarkdown = (props, host) => {
 
   onMounted(paint);
   watch(() => [props.source, props.path, props.root], paint);
-  onBeforeUnmount(() => {
+  onScopeDispose(() => {
     turn++;
   });
 

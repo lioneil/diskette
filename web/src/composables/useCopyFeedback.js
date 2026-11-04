@@ -1,4 +1,4 @@
-import { onBeforeUnmount, ref } from 'vue';
+import { onScopeDispose, ref } from 'vue';
 
 /**
  * Runs a copy on a click, then holds `isCopied` true for a moment once the clipboard has the text.
@@ -20,7 +20,7 @@ export const useCopyFeedback = (copy) => {
     timer = setTimeout(() => (isCopied.value = false), 1200);
   };
 
-  onBeforeUnmount(() => clearTimeout(timer));
+  onScopeDispose(() => clearTimeout(timer));
 
   return { isCopied, onClick };
 };

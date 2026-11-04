@@ -1,4 +1,4 @@
-import { computed, nextTick, onBeforeUnmount, ref, watch } from 'vue';
+import { computed, nextTick, onScopeDispose, ref, watch } from 'vue';
 import IconCalendar from '@/components/icons/IconCalendar.vue';
 import IconCornerDownRight from '@/components/icons/IconCornerDownRight.vue';
 import IconExternalLink from '@/components/icons/IconExternalLink.vue';
@@ -271,7 +271,7 @@ export const useTicketFields = (ticket, writes, els) => {
   // The page going away does not unmount the drawer, so a step still waiting is sent from here.
   const sendStep = () => flush(true);
   window.addEventListener('pagehide', sendStep);
-  onBeforeUnmount(() => {
+  onScopeDispose(() => {
     window.removeEventListener('pagehide', sendStep);
     flushStep();
   });
@@ -490,7 +490,7 @@ export const useTicketFields = (ticket, writes, els) => {
     nextTick(() => els.pop.value?.querySelector('input')?.focus());
   };
 
-  onBeforeUnmount(unlisten);
+  onScopeDispose(unlisten);
 
   return {
     canWrite,

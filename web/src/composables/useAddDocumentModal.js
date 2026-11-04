@@ -1,4 +1,4 @@
-import { computed, nextTick, ref, watch } from 'vue';
+import { computed, effectScope, nextTick, ref, watch } from 'vue';
 import { useDocumentDrawer } from '@/composables/useDocumentDrawer.js';
 import { useMeta } from '@/composables/useMeta.js';
 import { useOverlay } from '@/composables/useOverlay.js';
@@ -14,9 +14,16 @@ const error = ref('');
 const selected = ref(0);
 let writes = null;
 
-watch(newKind, () => {
-  error.value = '';
-});
+// The watchers are shared by every caller, so they run once, in a scope no component owns.
+/** @type {import('vue').EffectScope | undefined} */
+let scope;
+
+/** Creates the watchers on the shared state, once, inside the detached scope. */
+const wire = () => {
+  watch(newKind, () => {
+    error.value = '';
+  });
+};
 
 /**
  * Provides the Add document modal's state, shared by the button that opens it and the modal.
@@ -42,6 +49,10 @@ watch(newKind, () => {
  *   Enter.
  */
 export const useAddDocumentModal = () => {
+  if (!scope) {
+    scope = effectScope(true);
+    scope.run(wire);
+  }
   const overlay = useOverlay();
   const { meta } = useMeta();
   const { focusRow } = useDocumentDrawer();

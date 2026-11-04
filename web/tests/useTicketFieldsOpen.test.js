@@ -14,12 +14,12 @@ const ticket = (labels) => ({ code: 'DEV-0010', column: 'done', type: 'feature',
 let scope;
 
 // The drawer's chips as the fields composable finds them, by their data-f attribute.
-function setup(labels) {
+function setup(labels, writes = { move() {}, setFields() {}, preview() {} }) {
   document.body.innerHTML = `<div id="root"><button data-f="column">Done</button>${
     labels.length ? '<button data-f="labels">Labels</button>' : ''
   }<button data-f="add">Add</button></div>`;
   const els = { root: ref(document.getElementById('root')), late: ref(null), pop: ref(null) };
-  return scope.run(() => useTicketFields(() => ticket(labels), { move() {}, setFields() {}, preview() {} }, els));
+  return scope.run(() => useTicketFields(() => ticket(labels), writes, els));
 }
 
 describe('opening a field from a drawer key', () => {
@@ -50,5 +50,33 @@ describe('opening a field from a drawer key', () => {
     const fields = setup([]);
     fields.openField('labels');
     expect(fields.pop.value).toEqual({ field: 'labels', opener: document.querySelector('[data-f="add"]') });
+  });
+});
+
+describe('stopping the scope', () => {
+  beforeEach(() => {
+    vi.spyOn(console, 'warn').mockImplementation(() => {});
+    scope = effectScope();
+  });
+
+  afterEach(() => vi.restoreAllMocks());
+
+  it('removes the popover listeners and sends the pending step when the scope stops', () => {
+    const addDoc = vi.spyOn(document, 'addEventListener');
+    const addWin = vi.spyOn(window, 'addEventListener');
+    const writes = { move: vi.fn(), setFields: vi.fn(), preview: vi.fn() };
+    const fields = setup(['Quality-of-Life'], writes);
+    fields.openField('labels');
+    fields.step('priority', 'High');
+    const added = (spy, type) => spy.mock.calls.find(([name]) => name === type)[1];
+    const removeDoc = vi.spyOn(document, 'removeEventListener');
+    const removeWin = vi.spyOn(window, 'removeEventListener');
+    scope.stop();
+    expect(removeDoc).toHaveBeenCalledWith('keydown', added(addDoc, 'keydown'), true);
+    expect(removeDoc).toHaveBeenCalledWith('mousedown', added(addDoc, 'mousedown'));
+    expect(removeWin).toHaveBeenCalledWith('resize', added(addWin, 'resize'));
+    expect(removeWin).toHaveBeenCalledWith('scroll', added(addWin, 'scroll'), true);
+    expect(removeWin).toHaveBeenCalledWith('pagehide', added(addWin, 'pagehide'));
+    expect(writes.setFields).toHaveBeenCalledTimes(1);
   });
 });

@@ -1,4 +1,4 @@
-import { onBeforeUnmount, onMounted } from 'vue';
+import { onMounted, onScopeDispose } from 'vue';
 
 /**
  * Calls a function on Escape for as long as a dialog is mounted. The listener runs in the capture phase and stops the
@@ -14,5 +14,5 @@ export const useEscapeClose = (close) => {
     close();
   };
   onMounted(() => document.addEventListener('keydown', onKey, true));
-  onBeforeUnmount(() => document.removeEventListener('keydown', onKey, true));
+  onScopeDispose(() => document.removeEventListener('keydown', onKey, true));
 };

@@ -1,4 +1,4 @@
-import { onBeforeUnmount, onMounted, toValue, watch } from 'vue';
+import { onMounted, onScopeDispose, toValue, watch } from 'vue';
 import Sortable from 'sortablejs';
 import { useLiveUpdates } from '@/composables/useLiveUpdates.js';
 import { useMeta } from '@/composables/useMeta.js';
@@ -131,5 +131,5 @@ export const usePlanningSortable = (list, draggable) => {
     },
   );
   watch(canWrite, (can) => sortable?.option('disabled', !can));
-  onBeforeUnmount(destroy);
+  onScopeDispose(destroy);
 };

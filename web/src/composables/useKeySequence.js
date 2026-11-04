@@ -1,3 +1,5 @@
+import { onScopeDispose } from 'vue';
+
 /**
  * The window after the first key of a two-key sequence such as G then P, in which a second key completes it.
  *
@@ -23,6 +25,8 @@ export const useKeySequence = (wait = 1500) => {
     clear();
     return open;
   };
+
+  onScopeDispose(clear);
 
   return { start, take };
 };

@@ -3,7 +3,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { createApp, h, nextTick, reactive, ref } from 'vue';
 import { useDropMenu } from '@/composables/useDropMenu.js';
 
-// Runs useDropMenu inside a mounted component, since it registers an unmount hook.
+// Runs useDropMenu inside a mounted component, so its cleanup runs when the app unmounts.
 function setup(items, panel = ref(null), { role = 'menuitemradio', emit = () => {} } = {}) {
   const props = reactive({ items, role, keepOpen: false, name: '' });
   const subPanel = ref(null);
@@ -475,5 +475,34 @@ describe('a submenu', () => {
     expect(picked).toHaveBeenCalledWith('open');
     expect(menu.isOpen.value).toBe(false);
     app.unmount();
+  });
+});
+
+describe('unmounting an open menu', () => {
+  afterEach(() => vi.restoreAllMocks());
+
+  const trigger = { getBoundingClientRect: () => ({ top: 10, bottom: 40, left: 5, right: 100 }), focus() {} };
+
+  it('removes its window and document listeners when the component unmounts', async () => {
+    const addDoc = vi.spyOn(document, 'addEventListener');
+    const addWin = vi.spyOn(window, 'addEventListener');
+    const { menu, app } = setup(plain);
+    await menu.show(trigger);
+    const added = (spy, type) => spy.mock.calls.find(([name]) => name === type)[1];
+    const removeDoc = vi.spyOn(document, 'removeEventListener');
+    const removeWin = vi.spyOn(window, 'removeEventListener');
+    app.unmount();
+    expect(removeDoc).toHaveBeenCalledWith('mousedown', added(addDoc, 'mousedown'));
+    expect(removeWin).toHaveBeenCalledWith('keydown', added(addWin, 'keydown'), true);
+    expect(removeWin).toHaveBeenCalledWith('resize', added(addWin, 'resize'));
+    expect(removeWin).toHaveBeenCalledWith('scroll', added(addWin, 'scroll'), true);
+  });
+
+  it('ignores a resize after it unmounts', async () => {
+    const { menu, app } = setup(plain);
+    await menu.show(trigger);
+    app.unmount();
+    window.dispatchEvent(new Event('resize'));
+    expect(menu.isOpen.value).toBe(true);
   });
 });

@@ -1,4 +1,4 @@
-import { computed, nextTick, onBeforeUnmount, ref, watch } from 'vue';
+import { computed, nextTick, onScopeDispose, ref, watch } from 'vue';
 import { useEditGuard } from '@/composables/useEditGuard.js';
 import { useEditSession } from '@/composables/useEditSession.js';
 import { useMeta } from '@/composables/useMeta.js';
@@ -395,7 +395,7 @@ export const useBodyEditor = (ticket, writes, { area, mount, scroller }) => {
       isEditing.value = false;
     },
   );
-  onBeforeUnmount(destroy);
+  onScopeDispose(destroy);
 
   return {
     isEditing,

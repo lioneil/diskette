@@ -1,4 +1,4 @@
-import { computed, ref, watch } from 'vue';
+import { computed, effectScope, ref, watch } from 'vue';
 import { PREFERENCES } from '@/preferences.js';
 import { useSprints } from './useSprints.js';
 
@@ -33,13 +33,20 @@ const setting = ref(restore());
 /** @type {import('vue').Ref<boolean>} */
 const isShowingAll = ref(false);
 
-watch(setting, (value) => {
-  try {
-    localStorage.setItem(PREFERENCES.done, value);
-  } catch {
-    // storage may be full or blocked; the choice just is not remembered
-  }
-});
+// The watchers are shared by every caller, so they run once, in a scope no component owns.
+/** @type {import('vue').EffectScope | undefined} */
+let scope;
+
+/** Creates the watchers on the shared state, once, inside the detached scope. */
+const wire = () => {
+  watch(setting, (value) => {
+    try {
+      localStorage.setItem(PREFERENCES.done, value);
+    } catch {
+      // storage may be full or blocked; the choice just is not remembered
+    }
+  });
+};
 
 /** @type {import('vue').ComputedRef<'sprint' | 'days'>} */
 const source = computed(() => (setting.value === 'sprint' && active.value?.start ? 'sprint' : 'days'));
@@ -85,5 +92,9 @@ const isRecent = (ticket, start) => {
  * }} The saved choice, the show all flag, the day count, the window in use, and the two window calls.
  */
 export const useDoneWindow = () => {
+  if (!scope) {
+    scope = effectScope(true);
+    scope.run(wire);
+  }
   return { setting, isShowingAll, DAYS, source, windowStart, isRecent };
 };
