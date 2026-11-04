@@ -1,4 +1,4 @@
-import { computed, reactive, ref, watch } from 'vue';
+import { computed, effectScope, reactive, ref, watch } from 'vue';
 import { PREFERENCES } from '@/preferences.js';
 import { useTicketMatch } from '@/composables/useTicketMatch.js';
 import { useBoard } from './useBoard.js';
@@ -122,7 +122,6 @@ const save = () => {
 };
 
 restore();
-watch([filters, sort], save, { deep: true });
 
 const { columns, tickets } = useBoard();
 
@@ -163,22 +162,30 @@ const saveLanes = () => {
   }
 };
 
-// Restores this folder's collapsed lanes once the folder and its columns are known. Names of lanes that no longer
-// exist are dropped, and a malformed entry leaves every lane expanded.
-watch(
-  [() => meta.value?.dir, columns],
-  ([dir, cols]) => {
-    if (lanesRestored || !dir || !cols.length) return;
-    lanesRestored = true;
-    const names = readLanes()[dir];
-    if (!Array.isArray(names)) return;
-    for (const c of cols) if (names.includes(c.name)) collapsed.add(c.name);
-    saveLanes();
-  },
-  { immediate: true },
-);
+// The watchers are shared by every caller, so they run once, in a scope no component owns.
+/** @type {import('vue').EffectScope | undefined} */
+let scope;
 
-watch(collapsed, saveLanes, { deep: true });
+const wire = () => {
+  watch([filters, sort], save, { deep: true });
+
+  // Restores this folder's collapsed lanes once the folder and its columns are known. Names of lanes that no longer
+  // exist are dropped, and a malformed entry leaves every lane expanded.
+  watch(
+    [() => meta.value?.dir, columns],
+    ([dir, cols]) => {
+      if (lanesRestored || !dir || !cols.length) return;
+      lanesRestored = true;
+      const names = readLanes()[dir];
+      if (!Array.isArray(names)) return;
+      for (const c of cols) if (names.includes(c.name)) collapsed.add(c.name);
+      saveLanes();
+    },
+    { immediate: true },
+  );
+
+  watch(collapsed, saveLanes, { deep: true });
+};
 
 const toggleColumn = (name) => {
   if (collapsed.has(name)) collapsed.delete(name);
@@ -225,6 +232,10 @@ const isolateColumn = (name) => {
  *   with no assignee or no sprint, the rank of each priority name, and the sort fields.
  */
 export const useBoardView = () => {
+  if (!scope) {
+    scope = effectScope(true);
+    scope.run(wire);
+  }
   return {
     text,
     filters,

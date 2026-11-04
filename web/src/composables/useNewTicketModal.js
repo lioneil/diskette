@@ -1,4 +1,4 @@
-import { computed, ref, watch } from 'vue';
+import { computed, effectScope, ref, watch } from 'vue';
 import { useRouter } from 'vue-router';
 import { useBoard } from '@/composables/useBoard.js';
 import { useFieldMenus } from '@/composables/useFieldMenus.js';
@@ -16,19 +16,25 @@ const error = ref('');
 const pointsError = ref('');
 // True while a create is in flight, so a second submit cannot make a second ticket.
 const isBusy = ref(false);
+// The watchers are shared by every caller, so they run once, in a scope no component owns.
+/** @type {import('vue').EffectScope | undefined} */
+let scope;
+
 // A refusal of the title or the points goes away as soon as that field changes.
-watch(
-  () => form.value.title,
-  () => {
-    error.value = '';
-  },
-);
-watch(
-  () => form.value.points,
-  () => {
-    pointsError.value = '';
-  },
-);
+const wire = () => {
+  watch(
+    () => form.value.title,
+    () => {
+      error.value = '';
+    },
+  );
+  watch(
+    () => form.value.points,
+    () => {
+      pointsError.value = '';
+    },
+  );
+};
 
 /**
  * Provides the New ticket modal: opening it for a lane, the menus of its fields and creating the ticket, which then
@@ -56,6 +62,10 @@ watch(
  *   function that closes it, and the function that creates the ticket.
  */
 export const useNewTicketModal = () => {
+  if (!scope) {
+    scope = effectScope(true);
+    scope.run(wire);
+  }
   const router = useRouter();
   const overlay = useOverlay();
   const { meta } = useMeta();
