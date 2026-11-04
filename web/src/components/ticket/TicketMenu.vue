@@ -38,7 +38,7 @@ defineExpose({ open });
     <template #trigger="{ open: expanded, toggle }">
       <Button
         ref="trigger"
-        icon-only
+        icon
         aria-label="More actions"
         title="More actions (.)"
         aria-keyshortcuts="."

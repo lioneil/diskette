@@ -20,7 +20,8 @@ const { shown, toggle } = useSidebar();
   <header class="dk-bar">
     <div class="dk-bar-start">
       <Button
-        icon-only
+        icon
+        size="x-small"
         aria-label="Toggle sidebar"
         aria-controls="side"
         :aria-expanded="shown"

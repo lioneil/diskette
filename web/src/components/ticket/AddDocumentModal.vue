@@ -44,7 +44,7 @@ const { isOpen, code, kinds, newKind, error, selected, pick, submit, close, sele
               v-model="newKind"
               autofocus
               label="New document type"
-              :error="error"
+              :error-messages="error"
               autocomplete="off"
               autocapitalize="off"
               spellcheck="false"
@@ -102,11 +102,6 @@ const { isOpen, code, kinds, newKind, error, selected, pick, submit, close, sele
 .dk-new-kind-row :deep(.field) {
   flex: 1;
   min-width: 0;
-}
-/* The field and its Add button share the height of the kit's one-line controls. */
-.dk-new-kind-row :deep(.input),
-.dk-new-kind-row :deep(.btn) {
-  height: 40px;
 }
 @media (max-width: 760px) {
   .dk-new-kind-row :deep(.input) {

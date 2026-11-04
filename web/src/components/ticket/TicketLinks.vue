@@ -59,7 +59,7 @@ const {
     <Button
       v-if="canWrite && writes"
       id="add-link"
-      size="xs"
+      size="x-small"
       class="section-add"
       aria-label="Add link"
       :aria-expanded="isOpen"
@@ -85,8 +85,8 @@ const {
         </router-link>
         <Button
           v-if="canWrite && writes"
-          icon-only
-          size="xs"
+          icon
+          size="x-small"
           class="dk-unlink"
           :aria-label="`Remove the link to ${l.code}`"
           @click="unlink($event, g.kind, l.code)"
@@ -125,7 +125,7 @@ const {
           @keydown="onKeydown"
           @cancel="cancel"
         />
-        <Button size="xs" @click="cancel">Cancel</Button>
+        <Button size="x-small" @click="cancel">Cancel</Button>
         <div id="link-results" class="dk-link-results" role="listbox" aria-label="Tickets">
           <div
             v-for="(t, i) in items"

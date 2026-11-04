@@ -15,7 +15,7 @@ const { isCopied, onClick } = useCopyFeedback(() => props.copy());
 </script>
 
 <template>
-  <Button icon-only class="dk-copy" :class="{ done: isCopied }" @click.prevent.stop="onClick">
+  <Button icon class="dk-copy" :class="{ done: isCopied }" @click.prevent.stop="onClick">
     <Transition name="dk-copy" mode="out-in">
       <IconCheck v-if="isCopied" key="check" />
       <component :is="icon" v-else key="icon" />

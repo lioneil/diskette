@@ -50,7 +50,7 @@ const {
             required
             autofocus
             autocomplete="off"
-            :error="error"
+            :error-messages="error"
             @commit="submit"
           />
           <div class="dk-sprint-form-dates">

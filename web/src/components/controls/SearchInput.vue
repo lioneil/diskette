@@ -40,8 +40,8 @@ const { clear, onKeydown } = useSearchInput(model, input, () => props.clearable)
     />
     <Button
       v-if="clearable && model"
-      icon-only
-      size="xs"
+      icon
+      size="x-small"
       class="dk-search-clear"
       title="Clear search"
       aria-label="Clear search"

@@ -108,7 +108,7 @@ useDrawerShortcuts({
           {{ code }}
           <CopyButton
             v-if="shown"
-            size="xs"
+            size="x-small"
             class="dk-code-copy"
             title="Copy code"
             aria-label="Copy the ticket code"
@@ -117,7 +117,7 @@ useDrawerShortcuts({
         </span>
         <Button
           v-if="spec"
-          icon-only
+          icon
           :aria-pressed="documents.isOpen(spec.path)"
           aria-label="Read the spec"
           title="Read the spec (R)"
@@ -127,7 +127,7 @@ useDrawerShortcuts({
           <IconNotebookPen />
         </Button>
         <TicketMenu v-if="shown" ref="menu" :ticket="shown" :writes="writes" />
-        <Button ref="closeBtn" icon-only aria-label="Close ticket" @click="emit('close')">
+        <Button ref="closeBtn" icon aria-label="Close ticket" @click="emit('close')">
           <IconX />
         </Button>
       </div>
@@ -139,7 +139,7 @@ useDrawerShortcuts({
           <div class="glyph"><IconSearch /></div>
           <p class="t">No ticket {{ code }}</p>
           <p>No ticket has this code. It may never have existed.</p>
-          <div class="actions"><Button variant="outline" size="sm" to="/board">Back to the board</Button></div>
+          <div class="actions"><Button variant="outline" size="small" to="/board">Back to the board</Button></div>
         </div>
         <div v-else-if="error" class="callout error" role="alert">
           <span class="callout-title">{{ error.message }}</span>
@@ -158,7 +158,7 @@ useDrawerShortcuts({
               Documents <em>{{ docs.length }}</em>
               <Button
                 v-if="canWrite"
-                size="xs"
+                size="x-small"
                 class="section-add"
                 aria-label="Add document"
                 @click="openDocument(shown, writes)"

@@ -47,7 +47,7 @@ useFocusTrap(dialog, () => true);
         <slot name="head">
           <h2 :id="titleId" class="dialog-title">{{ title }}</h2>
         </slot>
-        <Button v-if="closable" v-autofocus="autofocusClose" icon-only aria-label="Close" @click="emit('close')">
+        <Button v-if="closable" v-autofocus="autofocusClose" icon aria-label="Close" @click="emit('close')">
           <IconX />
         </Button>
       </div>

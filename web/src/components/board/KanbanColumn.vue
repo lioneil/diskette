@@ -50,8 +50,8 @@ useLaneSortable(list);
         >{{ windowed ? `${column.tickets.length} of ${column.total}` : column.tickets.length }}</span
       >
       <Button
-        icon-only
-        size="xs"
+        icon
+        size="x-small"
         :aria-expanded="!collapsed"
         :aria-label="`${collapsed ? 'Expand' : 'Collapse'} ${title}`"
         @click="$emit('toggle', column.name)"

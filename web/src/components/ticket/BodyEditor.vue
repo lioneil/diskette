@@ -155,7 +155,7 @@ const conflicted = computed(() => session.state.value === 'conflict');
           <div v-if="isLinkOpen" class="dk-linkpop" role="group" aria-label="Link">
             <TextField
               v-model="linkHref"
-              :error="linkError"
+              :error-messages="linkError"
               autofocus="select"
               aria-label="Link address"
               placeholder="Paste or type an address"
@@ -165,8 +165,8 @@ const conflicted = computed(() => session.state.value === 'conflict');
               @commit="applyLink"
               @cancel="closeLink"
             />
-            <Button size="xs" :disabled="!hasLink" @click="removeLink">Remove link</Button>
-            <Button variant="primary" size="xs" @click="applyLink">Apply</Button>
+            <Button :disabled="!hasLink" @click="removeLink">Remove link</Button>
+            <Button variant="primary" @click="applyLink">Apply</Button>
           </div>
         </div>
         <div v-if="isMarkdownNeeded" class="callout dk-bar-note" role="status">
@@ -206,8 +206,8 @@ const conflicted = computed(() => session.state.value === 'conflict');
           @reload="reload"
         />
         <div class="dk-foot">
-          <Button size="sm" :disabled="conflicted" @click="discard">Cancel</Button>
-          <Button variant="primary" size="sm" :disabled="conflicted" @click="save">Save</Button>
+          <Button :disabled="conflicted" @click="discard">Cancel</Button>
+          <Button variant="primary" :disabled="conflicted" @click="save">Save</Button>
         </div>
       </div>
     </div>

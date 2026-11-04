@@ -27,7 +27,8 @@ const { active, days, label, filtering, isOpen, isPhone, pos, toggle, close, lea
   <template v-if="active">
     <Button
       ref="chip"
-      icon-only
+      icon
+      size="x-small"
       :class="['sprint-chip', { 'sprint-chip-filtering': filtering, 'sprint-chip-late': days.late }]"
       aria-haspopup="dialog"
       :aria-expanded="isOpen"

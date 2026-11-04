@@ -45,7 +45,7 @@ const { isEditing, draft, error, session, begin, commit, cancel, leave, keep, ta
         autofocus="select"
         aria-label="Title"
         autocomplete="off"
-        :error="error"
+        :error-messages="error"
         @commit="commit"
         @cancel="cancel"
         @blur="leave"
@@ -88,8 +88,11 @@ const { isEditing, draft, error, session, begin, commit, cancel, leave, keep, ta
   width: calc(100% + 16px);
   margin: -4px -8px;
 }
+/* The title field takes the heading's font, so its height follows the font. */
 .kd-title :deep(.input) {
   font: inherit;
+  height: auto;
+  padding-block: 9px;
 }
 .kd-title :deep(.field-hint) {
   margin: 8px 0 0;
