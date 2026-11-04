@@ -90,14 +90,14 @@ Ticket: DEV-0102. Spec: `DEV-0102-spec-make-the-app-bar-and-menus-free-of-domain
 
 **Files:** modify `web/eslint-suppressions.json` (generated).
 
-- [ ] **Step 1:** `echo '{}' > /tmp/no-suppressions.json && npx eslint src --suppressions-location /tmp/no-suppressions.json 2>&1 | grep -c 'local/import-direction'` prints `0`, then `rm /tmp/no-suppressions.json`.
-- [ ] **Step 2:** `npx eslint --prune-suppressions`, then `git diff --stat -- eslint-suppressions.json`. Expect the two `local/import-direction` entries gone (`DropMenu.vue` and `AppBar.vue`), and at most a lower count for another rule of those two files whose element left with the change. Read the diff: no other file changes.
-- [ ] **Step 3:** `npm run lint` and `npm run lint:rules` exit 0. Commit: `chore(web): prune the import-direction suppressions`.
+- [x] **Step 1:** `echo '{}' > /tmp/no-suppressions.json && npx eslint src --suppressions-location /tmp/no-suppressions.json 2>&1 | grep -c 'local/import-direction'` prints `0`, then `rm /tmp/no-suppressions.json`.
+- [x] **Step 2:** `npx eslint --prune-suppressions`, then `git diff --stat -- eslint-suppressions.json`. Expect the two `local/import-direction` entries gone (`DropMenu.vue` and `AppBar.vue`), and at most a lower count for another rule of those two files whose element left with the change. Read the diff: no other file changes.
+- [x] **Step 3:** `npm run lint` and `npm run lint:rules` exit 0. Commit: `chore(web): prune the import-direction suppressions`.
 
 ### Testing
 
-- [ ] **Unit** · `npx vitest run tests/AppBar.test.js tests/DropMenu.test.js tests/useDropMenu.test.js`: all pass, then `npx vitest run` in full.
-- [ ] **Feature** · the VP-4 commands print `0`, `0` and `0`, `grep -n "ticket/\|shells/" src/components/controls/DropMenu.vue` prints nothing, `grep -rn "shells/Scrim" src tests` prints nothing, and `npm run lint`, `npm run lint:rules` and `npm run build` exit 0.
+- [x] **Unit** · `npx vitest run tests/AppBar.test.js tests/DropMenu.test.js tests/useDropMenu.test.js`: all pass, then `npx vitest run` in full.
+- [x] **Feature** · the VP-4 commands print `0`, `0` and `0`, `grep -n "ticket/\|shells/" src/components/controls/DropMenu.vue` prints nothing, `grep -rn "shells/Scrim" src tests` prints nothing, and `npm run lint`, `npm run lint:rules` and `npm run build` exit 0.
 - [ ] **Verification** · Spec VP-2, VP-3, VP-4 and VP-5.
 
 ##### Manual *(covers VP-2, VP-3, VP-4, VP-5, VP-6)*
