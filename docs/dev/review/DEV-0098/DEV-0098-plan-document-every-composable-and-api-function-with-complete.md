@@ -160,9 +160,9 @@ Ticket: DEV-0098. Spec: `DEV-0098-spec-document-every-composable-and-api-functio
 
 ### Testing
 
-- [ ] **Unit** · `npx vitest run` in `web/`: 69 files and 652 tests pass, as at `b2feaa0`.
-- [ ] **Feature** · `npm run lint`, `npm run lint:rules` and `npm run build` in `web/` exit 0, and every `lint:types` error beyond the 222 at `b2feaa0` is listed on DEV-0099.
-- [ ] **Verification** · Spec VP-1, VP-2, VP-3 (use the `verification` skill).
+- [x] **Unit** · `npx vitest run` in `web/`: 69 files and 652 tests pass, as at `b2feaa0`.
+- [x] **Feature** · `npm run lint`, `npm run lint:rules` and `npm run build` in `web/` exit 0, and every `lint:types` error beyond the 222 at `b2feaa0` is listed on DEV-0099.
+- [x] **Verification** · Spec VP-1, VP-2, VP-3. Driven cold by a subagent on 2026-11-04 from Manual steps 1 to 13 with 0 corrections: JSDoc reports `{ 'jsdoc/require-jsdoc vue': 82 }`, suppressions `[ 'jsdoc/require-jsdoc' ] 27`, no `@typedef {Object} Props`, lint, lint:rules, 652 tests and build exit 0, source type errors 46 at `b2feaa0` and 90 on the branch (53 new, each on DEV-0099 by file and line, 9 cleared), no non-comment line in the diff, the typedefs and 15 composables read against the code, and the board, a drawer, the Planning page and the sprint popover headless with no console or page error.
 
 ##### Manual *(covers VP-1, VP-2, VP-3)*
 
@@ -170,7 +170,7 @@ Ticket: DEV-0098. Spec: `DEV-0098-spec-document-every-composable-and-api-functio
 2. `node -e "const s=require('./eslint-suppressions.json');const k=new Set();let n=0;for(const [f,r] of Object.entries(s))for(const x of Object.keys(r))if(x.startsWith('jsdoc/')){k.add(x);n++}console.log([...k],n)"`. Expect `[ 'jsdoc/require-jsdoc' ] 27`.
 3. `grep -rn '@typedef {Object} Props' src`. Expect no output.
 4. `npm run lint && npm run lint:rules && npx vitest run && npm run build`. Expect exit 0 and 652 tests passing.
-5. `npm run lint:types 2>&1 | grep 'error TS' | sort > /tmp/after.txt`, then the same on a checkout of `b2feaa0` into `/tmp/before.txt`, and `comm -13` of the two with line numbers stripped. Expect each new error to be on the list on DEV-0099.
+5. Compare the type errors with `b2feaa0`: `git worktree add --detach /storage/development/lioneil/diskette-DEV-0098-base b2feaa0 && ln -s /storage/development/lioneil/diskette-DEV-0098/web/node_modules /storage/development/lioneil/diskette-DEV-0098-base/web/node_modules`, then in each of the two `web/` folders run `npx vue-tsc --noEmit -p jsconfig.json 2>&1 | grep '^src/.*error TS'`. Expect 46 source errors at `b2feaa0` and 90 on the branch. Strip the `(line,col)` from both lists and take the multiset difference: expect 53 errors only on the branch and 9 only at `b2feaa0`, and each of the 53 to appear by file and line under "Errors the JSDoc types exposed" in `/storage/development/lioneil/diskette-DEV-0098/docs/dev/backlog/DEV-0099/DEV-0099-ticket-add-the-type-check-and-clear-its-errors.md`. Cleanup: `git worktree remove --force /storage/development/lioneil/diskette-DEV-0098-base`.
 6. `git diff -U0 b2feaa0 -- src | grep -E '^[-+][^-+]' | grep -vE '^[-+]\s*(\*|/\*\*|\*/|//)'`. Expect no output: every changed line is a comment line.
 7. Read each typedef in `src/api/` against its struct in `/storage/development/lioneil/diskette-DEV-0098/internal/api/api.go`. Expect the same fields, the same JSON names, optional exactly where the Go field has `omitempty` or a pointer.
 8. Read the blocks of `useBoard.js`, `useTicket.js`, `useSprints.js`, `useDropMenu.js`, `useLiveUpdates.js`, `useAnnounce.js`, `useCommandPalette.js`, `useEditSession.js`, `useFilterUrl.js`, `useLinkPicker.js`, `useMeta.js`, `useOutline.js`, `useRecentRecorder.js`, `useTicketWrites.js` and `useToggle.js` against their return statements. Expect each returned key named in `@returns` with a matching type.
