@@ -162,6 +162,7 @@ export const usePlanningRowMoves = () => {
     const leaving = selectorAfterLeaving(code, group);
     if (!(await write())) return focusRow(code);
     await nextTick();
+    /** @type {HTMLElement | null} */
     const target = document.querySelector(leaving) ?? document.querySelector(chevronSelector(group));
     target?.focus({ preventScroll: true });
   };

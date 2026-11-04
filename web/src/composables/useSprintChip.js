@@ -75,7 +75,7 @@ export const useSprintChip = (chip, panel) => {
    * @returns {HTMLElement | null} The chip.
    */
   const chipElement = () => {
-    const value = toValue(chip);
+    const value = /** @type {HTMLElement & { $el?: HTMLElement }} */ (toValue(chip));
     return value?.$el ?? value ?? null;
   };
 
@@ -126,7 +126,8 @@ export const useSprintChip = (chip, panel) => {
    * @returns {void}
    */
   const outside = (e) => {
-    if (isPhone.value || panel.value?.contains(e.target) || chipElement()?.contains(e.target)) return;
+    const target = /** @type {Node} */ (e.target);
+    if (isPhone.value || panel.value?.contains(target) || chipElement()?.contains(target)) return;
     close();
   };
 
@@ -198,7 +199,7 @@ export const useSprintChip = (chip, panel) => {
    * @returns {void}
    */
   const leave = (e) => {
-    const to = e.relatedTarget;
+    const to = /** @type {Node | null} */ (e.relatedTarget);
     if (isPhone.value || !to || panel.value?.contains(to) || chipElement()?.contains(to)) return;
     close();
   };

@@ -19,7 +19,8 @@ export const usePlanningNavigation = () => {
 
   // The row button of the row an element is in, which may be the row's actions button beside it.
   const rowOf = (el) => el?.closest?.('[data-row]') ?? el?.closest?.('.dk-planning-row')?.querySelector('[data-row]');
-  const focusRow = (ticket) => document.querySelector(`[data-row="${ticket}"]`)?.focus();
+  const focusRow = (ticket) =>
+    /** @type {HTMLElement | null} */ (document.querySelector(`[data-row="${ticket}"]`))?.focus();
 
   const onKeydown = (e) => {
     const row = rowOf(e.target);

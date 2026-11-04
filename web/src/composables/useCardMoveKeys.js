@@ -62,7 +62,9 @@ export const useCardMoveKeys = () => {
     const moved = vertical ? moveWithin(code, column, shown, e.key) : moveAcross(code, column, e.key);
     if (!moved) return;
     await nextTick();
-    document.querySelector(`.kcard[data-code="${CSS.escape(code)}"]`)?.focus({ preventScroll: true });
+    /** @type {HTMLElement | null} */ (document.querySelector(`.kcard[data-code="${CSS.escape(code)}"]`))?.focus({
+      preventScroll: true,
+    });
   };
 
   return { onMoveKey };

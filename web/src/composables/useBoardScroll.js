@@ -16,7 +16,9 @@ export const useBoardScroll = (board) => {
   const { code } = useTicketRoute();
 
   const focusCard = (c) => {
-    document.querySelector(`.kcard[data-code="${CSS.escape(c)}"]`)?.focus({ preventScroll: true });
+    /** @type {HTMLElement | null} */ (document.querySelector(`.kcard[data-code="${CSS.escape(c)}"]`))?.focus({
+      preventScroll: true,
+    });
   };
 
   watch(code, (c, prev) => {
