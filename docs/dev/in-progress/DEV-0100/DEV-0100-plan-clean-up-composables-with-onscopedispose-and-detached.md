@@ -57,19 +57,19 @@ Ticket: DEV-0100. Spec: `DEV-0100-spec-clean-up-composables-with-onscopedispose-
 
 **Files:** modify `web/src/composables/useDropMenu.js`, `useSprintChip.js`, `useTicketFields.js`; extend `web/tests/useDropMenu.test.js`, `web/tests/useTicketFieldsOpen.test.js`.
 
-- [ ] **Step 1:** In `useDropMenu.test.js` add, using its `setup()` (a mounted app) and expecting both to fail first:
+- [x] **Step 1:** In `useDropMenu.test.js` add, using its `setup()` (a mounted app) and expecting both to fail first:
   - `removes its window and document listeners when the component unmounts`: `menu.show(anchorElement)`, spy on `document.removeEventListener` and `window.removeEventListener`, `app.unmount()`: `mousedown` on `document`, and `keydown`, `resize`, `scroll` on `window` were each removed with the function that was added.
   - `ignores a resize after it unmounts`: open, unmount, dispatch `resize` on `window`, and the `emit` spy was not called by `dismiss`.
-- [ ] **Step 2:** In `useTicketFieldsOpen.test.js` add `removes the popover listeners and sends the pending step when the scope stops`: with its existing `scope.run(() => useTicketFields(...))` harness open a popover (the file's existing way), `scope.stop()`, spy `document.removeEventListener('keydown', …, true)`, `document.removeEventListener('mousedown', …)`, `window.removeEventListener('resize', …)` and `('scroll', …, true)` and `('pagehide', …)`, each called once, and the `writes` stub receives the pending step once.
-- [ ] **Step 3:** Swap the hook: `useDropMenu.js:351` (body `clearHover(); unlisten();` stays), `useTicketFields.js:274` (body removes `pagehide` and calls `flushStep()`) and `:493` (`onScopeDispose(unlisten)`), `useSprintChip.js:230` (`onScopeDispose(unlisten)`). Update each file's import line.
-- [ ] **Step 4:** `npx vitest run tests/useDropMenu.test.js tests/useTicketFieldsOpen.test.js tests/useTicketFieldsStep.test.js` passes. `useSprintChip` has no test (open point 5); VP-5 opens the sprint chip's popover and closes it on Escape and resize.
-- [ ] **Step 5:** Commit: `refactor(web): remove popover listeners with onScopeDispose`.
+- [x] **Step 2:** In `useTicketFieldsOpen.test.js` add `removes the popover listeners and sends the pending step when the scope stops`: with its existing `scope.run(() => useTicketFields(...))` harness open a popover (the file's existing way), `scope.stop()`, spy `document.removeEventListener('keydown', …, true)`, `document.removeEventListener('mousedown', …)`, `window.removeEventListener('resize', …)` and `('scroll', …, true)` and `('pagehide', …)`, each called once, and the `writes` stub receives the pending step once.
+- [x] **Step 3:** Swap the hook: `useDropMenu.js:351` (body `clearHover(); unlisten();` stays), `useTicketFields.js:274` (body removes `pagehide` and calls `flushStep()`) and `:493` (`onScopeDispose(unlisten)`), `useSprintChip.js:230` (`onScopeDispose(unlisten)`). Update each file's import line.
+- [x] **Step 4:** `npx vitest run tests/useDropMenu.test.js tests/useTicketFieldsOpen.test.js tests/useTicketFieldsStep.test.js` passes. `useSprintChip` has no test (open point 5); VP-5 opens the sprint chip's popover and closes it on Escape and resize.
+- [x] **Step 5:** Commit: `refactor(web): remove popover listeners with onScopeDispose`.
 
 ### Testing
 
-- [ ] **Unit** · `npx vitest run tests/useKeyListeners.test.js tests/useShortcutsGo.test.js tests/useDropMenu.test.js tests/useTicketFieldsOpen.test.js tests/useTicketFieldsStep.test.js`: every file passes.
-- [ ] **Feature** · `grep -n "onBeforeUnmount" src/composables/{useEscapeClose,useSearchShortcut,useShortcuts,useTicketPanel,useEditGuard,useDropMenu,useSprintChip,useTicketFields}.js` prints nothing, and `npm run lint:js` and `npm run lint:types` exit 0.
-- [ ] **Verification** · Spec VP-1 (these eight files) and the first part of VP-2.
+- [x] **Unit** · `npx vitest run tests/useKeyListeners.test.js tests/useShortcutsGo.test.js tests/useDropMenu.test.js tests/useTicketFieldsOpen.test.js tests/useTicketFieldsStep.test.js`: every file passes.
+- [x] **Feature** · `grep -n "onBeforeUnmount" src/composables/{useEscapeClose,useSearchShortcut,useShortcuts,useTicketPanel,useEditGuard,useDropMenu,useSprintChip,useTicketFields}.js` prints nothing, and `npm run lint:js` and `npm run lint:types` exit 0.
+- [x] **Verification** · Spec VP-1 (these eight files) and the first part of VP-2.
 
 ##### Manual *(covers VP-1, VP-2)*
 

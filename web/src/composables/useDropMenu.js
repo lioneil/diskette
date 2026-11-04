@@ -1,4 +1,4 @@
-import { computed, nextTick, onBeforeUnmount, ref } from 'vue';
+import { computed, nextTick, onScopeDispose, ref } from 'vue';
 import IconChevronLeft from '@/components/icons/IconChevronLeft.vue';
 import { useAnnounce } from '@/composables/useAnnounce.js';
 import { useMediaQuery } from '@/composables/useMediaQuery.js';
@@ -348,7 +348,7 @@ export const useDropMenu = (props, onPick, panel, onStep, subPanel = ref(null)) 
     if (props.name) announce(`${props.name} ${to.label}`);
   };
 
-  onBeforeUnmount(() => {
+  onScopeDispose(() => {
     clearHover();
     unlisten();
   });

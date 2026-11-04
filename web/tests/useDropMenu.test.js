@@ -477,3 +477,32 @@ describe('a submenu', () => {
     app.unmount();
   });
 });
+
+describe('unmounting an open menu', () => {
+  const trigger = { getBoundingClientRect: () => ({ top: 10, bottom: 40, left: 5, right: 100 }), focus() {} };
+
+  it('removes its window and document listeners when the component unmounts', async () => {
+    const addDoc = vi.spyOn(document, 'addEventListener');
+    const addWin = vi.spyOn(window, 'addEventListener');
+    const { menu, app } = setup(plain);
+    await menu.show(trigger);
+    const added = (spy, type) => spy.mock.calls.find(([name]) => name === type)[1];
+    const removeDoc = vi.spyOn(document, 'removeEventListener');
+    const removeWin = vi.spyOn(window, 'removeEventListener');
+    app.unmount();
+    expect(removeDoc).toHaveBeenCalledWith('mousedown', added(addDoc, 'mousedown'));
+    expect(removeWin).toHaveBeenCalledWith('keydown', added(addWin, 'keydown'), true);
+    expect(removeWin).toHaveBeenCalledWith('resize', added(addWin, 'resize'));
+    expect(removeWin).toHaveBeenCalledWith('scroll', added(addWin, 'scroll'), true);
+    vi.restoreAllMocks();
+  });
+
+  it('ignores a resize after it unmounts', async () => {
+    const emit = vi.fn();
+    const { menu, app } = setup(plain, ref(null), { emit });
+    await menu.show(trigger);
+    app.unmount();
+    window.dispatchEvent(new Event('resize'));
+    expect(emit).not.toHaveBeenCalled();
+  });
+});
