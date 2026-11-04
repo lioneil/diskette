@@ -293,9 +293,6 @@
     }
   },
   "src/components/document/OutlineRail.vue": {
-    "jsdoc/require-jsdoc": {
-      "count": 1
-    },
     "local/class-name-prefix": {
       "count": 53
     },

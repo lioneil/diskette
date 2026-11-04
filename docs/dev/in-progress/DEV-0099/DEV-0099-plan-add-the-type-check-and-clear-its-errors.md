@@ -208,15 +208,15 @@ Ticket: DEV-0099. Spec: `DEV-0099-spec-add-the-type-check-and-clear-its-errors.m
 
 **Files:** `web/package.json`, `web/eslint-suppressions.json`.
 
-- [ ] **Step 1:** In `web/package.json`, the `lint` script becomes `"npm run lint:js && npm run lint:format && npm run lint:css && npm run lint:spelling && npm run lint:types"`. Nothing else in the file changes.
-- [ ] **Step 2:** `npx eslint --prune-suppressions` in `web/`, then `git diff -- eslint-suppressions.json` shows only removed lines. Files this work did not touch lose an entry only when an earlier change already cleared it. `npm run lint:js` exits 0.
-- [ ] **Step 3:** `npm run lint` exits 0, then `npm run lint:rules`, `npx vitest run` and `npm run build` exit 0 (70 test files). `.githooks/pre-push` and `.github/workflows/ci.yml:30` already call `npm run lint`, so the type check runs in both without another edit.
-- [ ] **Step 4:** Commit: `build(web): run the type check with lint`.
+- [x] **Step 1:** In `web/package.json`, the `lint` script becomes `"npm run lint:js && npm run lint:format && npm run lint:css && npm run lint:spelling && npm run lint:types"`. Nothing else in the file changes.
+- [x] **Step 2:** `npx eslint --prune-suppressions` in `web/`, then `git diff -- eslint-suppressions.json` shows only removed lines. Files this work did not touch lose an entry only when an earlier change already cleared it. `npm run lint:js` exits 0.
+- [x] **Step 3:** `npm run lint` exits 0, then `npm run lint:rules`, `npx vitest run` and `npm run build` exit 0 (70 test files). `.githooks/pre-push` and `.github/workflows/ci.yml:30` already call `npm run lint`, so the type check runs in both without another edit.
+- [x] **Step 4:** Commit: `build(web): run the type check with lint`.
 
 ### Testing
 
-- [ ] **Unit** · `npx vitest run` in `web/`: 70 files pass.
-- [ ] **Feature** · `npm run lint`, `npm run lint:rules` and `npm run build` in `web/` exit 0, and `npm run lint:types` reports 0 errors.
+- [x] **Unit** · `npx vitest run` in `web/`: 70 files pass.
+- [x] **Feature** · `npm run lint`, `npm run lint:rules` and `npm run build` in `web/` exit 0, and `npm run lint:types` reports 0 errors.
 - [ ] **Verification** · Spec VP-1, VP-2, VP-3, VP-4.
 
 ##### Manual *(covers VP-1, VP-3, VP-4)*
