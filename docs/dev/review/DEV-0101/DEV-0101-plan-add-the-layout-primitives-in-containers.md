@@ -108,7 +108,7 @@ export const makeLayoutProps = (own) => ({ ...layoutProps, .../** @type {T} */ (
 
 - [x] **Unit** · `npx vitest run` in `web/`: 74 files and 673 tests pass (70 files and 656 tests, plus 4 files and 17 tests: 4, 3, 6 and 4).
 - [x] **Feature** · `npm run lint:js` and `npm run lint:types` exit 0 with 0 type errors, and `npx eslint src/components/containers src/props --suppressions-location /tmp/empty-suppressions.json` exits 0.
-- [ ] **Verification** · Spec VP-1, and VP-3's `grep` (AC 4).
+- [x] **Verification** · Spec VP-1, and VP-3's `grep` (AC 4). Verified 2026-11-04: the four test files pass and the `grep` prints nothing.
 
 ##### Manual *(covers VP-1, VP-3)*
 
@@ -155,7 +155,7 @@ export const makeLayoutProps = (own) => ({ ...layoutProps, .../** @type {T} */ (
 
 - [x] **Unit** · `npx vitest run` in `web/`: 76 files and 690 tests pass (70 files and 656 tests, plus 6 files and 34 tests: 4, 3, 6, 4, 5 and 12).
 - [x] **Feature** · `npm run lint:js`, `npm run lint:css`, `npm run lint:spelling` and `npm run lint:types` exit 0, and `ls src/components/containers | wc -l` prints 11.
-- [ ] **Verification** · Spec VP-2.
+- [x] **Verification** · Spec VP-2. Verified 2026-11-04: `tests/List.test.js` and `tests/PlainTable.test.js` pass, and `containers/` holds the eleven files.
 
 ##### Manual *(covers VP-2)*
 
@@ -172,7 +172,7 @@ export const makeLayoutProps = (own) => ({ ...layoutProps, .../** @type {T} */ (
 - [x] **Step 1:** `npx eslint --prune-suppressions` then `git diff f479bb3 -- eslint-suppressions.json | grep -E '^[-+][^-+]'`. Expect lines starting `-` only, all inside `src/components/shells/Flex.vue`'s entry, and `grep -c '^+'` on the same diff prints 0. A nonzero count is a new report: fix it at its cause.
 - [x] **Step 2:** `npm run lint`, `npm run lint:rules`, `npx vitest run` (76 files, 690 tests) and `npm run build` exit 0.
 - [x] **Step 3:** `git diff f479bb3 --stat -- ../docs/wiki/coding` prints nothing.
-- [ ] **Step 4:** From the repository root: `go build -o /tmp/diskette ./cmd/diskette`, then `/tmp/diskette serve` in the foreground (it listens on `127.0.0.1:7700`; `--port 0` takes a free port). In the browser at 1440 px and at 390 px, with the console open, run:
+- [x] **Step 4:** From the repository root: `go build -o /tmp/diskette ./cmd/diskette`, then `/tmp/diskette serve` in the foreground (it listens on `127.0.0.1:7700`; `--port 0` takes a free port). In the browser at 1440 px and at 390 px, with the console open, run:
 
 ```js
 [...document.querySelectorAll('#side nav')].map((n) => {
@@ -182,13 +182,13 @@ export const makeLayoutProps = (own) => ({ ...layoutProps, .../** @type {T} */ (
 ```
 
   Expect two entries, `Views | flex flex-column flex-align-stretch flex-justify-start flex-gap-x-small ... | flex | column | 4px` and the same with `Columns`. Before this change `align-items` and `justify-content` computed to `normal` and now compute to `stretch` and `flex-start`, which lay out identically in a column of links.
-- [ ] **Step 5:** Stop the server with Ctrl+C, then `rm /tmp/diskette /tmp/empty-suppressions.json` and `git status --short`: only the intended files are changed.
+- [x] **Step 5:** Stop the server with Ctrl+C, then `rm /tmp/diskette /tmp/empty-suppressions.json` and `git status --short`: only the intended files are changed.
 
 ### Testing
 
-- [ ] **Unit** · `npx vitest run` in `web/`: 76 files and 690 tests pass.
-- [ ] **Feature** · `npm run lint`, `npm run lint:rules` and `npm run build` exit 0, and `npm run lint:types` reports 0 errors.
-- [ ] **Verification** · Spec VP-3 and VP-4.
+- [x] **Unit** · `npx vitest run` in `web/`: 76 files and 690 tests pass. After the review's test additions: 76 files, 698 tests.
+- [x] **Feature** · `npm run lint`, `npm run lint:rules` and `npm run build` exit 0, and `npm run lint:types` reports 0 errors.
+- [x] **Verification** · Spec VP-3 and VP-4. Verified 2026-11-04: `npm run lint`, `lint:rules` and the build exit 0; eslint on `containers` and `props` with an empty suppressions file exits 0; the suppressions file only lost lines; `docs/wiki/coding` is unchanged; a headless pass at 1440 px and 390 px read both sidebar navs as `flex`, `column`, `4px` with 4px between rows, the sidebar sheet opened and closed on a phone with no sideways scroll, and the run had 0 console and 0 page errors.
 
 ##### Manual *(covers VP-3, VP-4)*
 
