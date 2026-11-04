@@ -55,7 +55,7 @@ const takesDrops = computed(() => props.sprint.state !== 'closed');
     <div class="dk-sprint-group-head" @contextmenu="onContextmenu" @keydown="onKeydown">
       <Button
         class="dk-sprint-group-chevron"
-        icon-only
+        icon
         data-chevron
         :aria-expanded="!collapsed"
         :aria-controls="`${id}-rows`"
@@ -101,7 +101,7 @@ const takesDrops = computed(() => props.sprint.state !== 'closed');
           <template #trigger="{ open, toggle: openMenu }">
             <Button
               ref="more"
-              icon-only
+              icon
               aria-haspopup="menu"
               :aria-expanded="open"
               :aria-label="`Actions for ${sprint.code}`"

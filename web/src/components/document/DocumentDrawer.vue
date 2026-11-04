@@ -66,7 +66,7 @@ const { close } = useDocumentDrawer();
       <div class="drawer-head dk-document-head">
         <Button
           v-if="cover"
-          icon-only
+          icon
           class="dk-document-back"
           :aria-label="`Back to ${code}`"
           :title="`Back to ${code}`"
@@ -81,7 +81,7 @@ const { close } = useDocumentDrawer();
         </h2>
         <CopyButton class="sm" title="Copy file path" :aria-label="`Copy the path of ${fileName}`" :copy="copyPath" />
         <Button
-          icon-only
+          icon
           :href="fileUrl"
           target="_blank"
           rel="noopener"
@@ -92,7 +92,7 @@ const { close } = useDocumentDrawer();
         </Button>
         <Button
           v-if="!cover"
-          icon-only
+          icon
           class="dk-document-close"
           :aria-label="`Close the ${doc.kind}`"
           title="Close (Esc)"

@@ -71,7 +71,7 @@ const { onContextmenu, onKeydown } = useContextMenu(() => menuFor(props.ticket.c
     </Button>
     <Button
       ref="more"
-      icon-only
+      icon
       class="dk-planning-row-actions"
       :tabindex="tabbable ? 0 : -1"
       aria-haspopup="menu"

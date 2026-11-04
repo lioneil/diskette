@@ -9,21 +9,27 @@ const props = defineProps({
    * classes, for rows and menu items that style themselves.
    */
   variant: { type: String, default: 'ghost' },
-  /** `xs`, `sm`, `lg` or `xl`. */
-  size: { type: String, default: 'sm' },
+  /** `x-small`, `small`, `default`, `large` or `x-large`. */
+  size: {
+    type: /** @type {import('vue').PropType<'x-small' | 'small' | 'default' | 'large' | 'x-large'>} */ (String),
+    default: 'default',
+  },
   /** Squares the padding for a button that holds only an icon. Give it an `aria-label`. */
-  iconOnly: { type: Boolean, default: false },
+  icon: { type: Boolean, default: false },
   /** A route location. The button renders as a `router-link`. */
   to: { type: [String, Object], default: null },
   /** A URL. The button renders as an anchor, unless `to` is set. */
   href: { type: String, default: null },
 });
+
+/** The Gesso class of each size; the default size has none. */
+const sizeClasses = { 'x-small': 'xs', small: 'sm', default: null, large: 'lg', 'x-large': 'xl' };
 </script>
 
 <template>
   <component
     :is="props.to ? 'router-link' : props.href ? 'a' : 'button'"
-    :class="variant === 'bare' ? null : ['btn', variant, size, { 'icon-only': iconOnly }]"
+    :class="variant === 'bare' ? null : ['btn', variant, sizeClasses[size], { 'icon-only': icon }]"
     :to="props.to ?? undefined"
     :href="props.href ?? undefined"
     :type="props.to || props.href ? undefined : 'button'"

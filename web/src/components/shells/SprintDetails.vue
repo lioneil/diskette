@@ -31,7 +31,7 @@ const { filtering, toggleFilter } = useSprintFilter(() => props.sprint);
     <p v-if="range" class="dk-sprint-dates">{{ range }}</p>
     <p v-if="sprint.goal" class="dk-sprint-goal">{{ sprint.goal }}</p>
     <SprintProgress :sprint="sprint" :days="days" />
-    <Button :variant="filtering ? 'outline' : 'primary'" size="sm" class="dk-sprint-action" @click="toggleFilter()">
+    <Button :variant="filtering ? 'outline' : 'primary'" size="small" class="dk-sprint-action" @click="toggleFilter()">
       {{ filtering ? 'Show every ticket' : 'Show only its tickets' }}
     </Button>
   </div>

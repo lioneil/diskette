@@ -7,7 +7,7 @@ const { open } = useSettingsModal();
 </script>
 
 <template>
-  <Button icon-only aria-label="Settings" title="Settings" @click="open()">
+  <Button icon aria-label="Settings" title="Settings" @click="open()">
     <IconSettings />
   </Button>
 </template>

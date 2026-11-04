@@ -165,8 +165,8 @@ const conflicted = computed(() => session.state.value === 'conflict');
               @commit="applyLink"
               @cancel="closeLink"
             />
-            <Button size="xs" :disabled="!hasLink" @click="removeLink">Remove link</Button>
-            <Button variant="primary" size="xs" @click="applyLink">Apply</Button>
+            <Button size="x-small" :disabled="!hasLink" @click="removeLink">Remove link</Button>
+            <Button variant="primary" size="x-small" @click="applyLink">Apply</Button>
           </div>
         </div>
         <div v-if="isMarkdownNeeded" class="callout dk-bar-note" role="status">
@@ -206,8 +206,8 @@ const conflicted = computed(() => session.state.value === 'conflict');
           @reload="reload"
         />
         <div class="dk-foot">
-          <Button size="sm" :disabled="conflicted" @click="discard">Cancel</Button>
-          <Button variant="primary" size="sm" :disabled="conflicted" @click="save">Save</Button>
+          <Button size="small" :disabled="conflicted" @click="discard">Cancel</Button>
+          <Button variant="primary" size="small" :disabled="conflicted" @click="save">Save</Button>
         </div>
       </div>
     </div>

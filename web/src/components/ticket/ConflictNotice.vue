@@ -33,10 +33,10 @@ const { isOn: isShowing, toggle } = useToggle();
         </template>
       </span>
       <span class="callout-actions">
-        <Button variant="outline" size="xs" :aria-expanded="isShowing" @mousedown.prevent @click="toggle">
+        <Button variant="outline" size="x-small" :aria-expanded="isShowing" @mousedown.prevent @click="toggle">
           {{ isShowing ? 'Hide changes' : 'Show changes' }}
         </Button>
-        <Button variant="outline" size="xs" @mousedown.prevent @click="emit('reload')">Reload</Button>
+        <Button variant="outline" size="x-small" @mousedown.prevent @click="emit('reload')">Reload</Button>
       </span>
     </div>
   </div>
@@ -45,9 +45,9 @@ const { isOn: isShowing, toggle } = useToggle();
       <IconTriangleAlert />
       <span class="callout-title">{{ code }} changed since you started editing</span>
       <span class="callout-actions">
-        <Button variant="outline" size="xs" @mousedown.prevent @click="emit('copy')">Copy mine</Button>
-        <Button variant="outline" size="xs" @mousedown.prevent @click="emit('take')">Take theirs</Button>
-        <Button variant="outline" size="xs" @mousedown.prevent @click="emit('keep')">Keep mine</Button>
+        <Button variant="outline" size="x-small" @mousedown.prevent @click="emit('copy')">Copy mine</Button>
+        <Button variant="outline" size="x-small" @mousedown.prevent @click="emit('take')">Take theirs</Button>
+        <Button variant="outline" size="x-small" @mousedown.prevent @click="emit('keep')">Keep mine</Button>
       </span>
     </div>
   </div>

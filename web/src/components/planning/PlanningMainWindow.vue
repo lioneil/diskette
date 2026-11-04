@@ -80,7 +80,7 @@ const { code, close } = useTicketRoute();
         <template v-if="canWrite">
           <p>No sprints yet.</p>
           <div class="actions">
-            <Button variant="primary" size="" @click="planSprint()"><IconPlus class="s16" /> Plan a sprint</Button>
+            <Button variant="primary" @click="planSprint()"><IconPlus class="s16" /> Plan a sprint</Button>
           </div>
         </template>
         <p v-else>No sprints yet. Plan one with <code>diskette sprint new</code>.</p>

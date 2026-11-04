@@ -32,7 +32,7 @@ const tally = computed(() => shownTally(backlog, rows.value));
     <div class="dk-backlog-group-head">
       <Button
         class="dk-backlog-group-chevron"
-        icon-only
+        icon
         data-chevron
         :aria-expanded="!collapsed"
         :aria-controls="`${id}-rows`"
