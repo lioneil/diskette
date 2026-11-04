@@ -3,12 +3,12 @@ import { computed } from 'vue';
 import Avatar from '@/components/controls/Avatar.vue';
 import Button from '@/components/controls/Button.vue';
 import SectionLabel from '@/components/controls/SectionLabel.vue';
+import Flex from '@/components/containers/Flex.vue';
 import IllustrationBoard from '@/components/illustrations/IllustrationBoard.vue';
 import IllustrationChat from '@/components/illustrations/IllustrationChat.vue';
 import IllustrationPlanning from '@/components/illustrations/IllustrationPlanning.vue';
 import IllustrationReports from '@/components/illustrations/IllustrationReports.vue';
 import IllustrationWiki from '@/components/illustrations/IllustrationWiki.vue';
-import Flex from '@/components/shells/Flex.vue';
 import { useBoard } from '@/composables/useBoard.js';
 import { useColumnNavigation } from '@/composables/useColumnNavigation.js';
 import { useCurrentView } from '@/composables/useCurrentView.js';
@@ -35,7 +35,7 @@ const me = computed(() => meta.value?.me);
 <template>
   <aside id="side" class="sidebar dk-side" aria-label="Project">
     <div class="grabber" aria-hidden="true"></div>
-    <Flex as="nav" direction="column" gap="2px" aria-label="Views">
+    <Flex tag="nav" direction="column" gap="x-small" aria-label="Views">
       <router-link
         class="nav-row"
         to="/board"
@@ -55,7 +55,7 @@ const me = computed(() => meta.value?.me);
       </router-link>
     </Flex>
     <SectionLabel>Columns</SectionLabel>
-    <Flex as="nav" direction="column" gap="2px" aria-label="Columns">
+    <Flex tag="nav" direction="column" gap="x-small" aria-label="Columns">
       <a
         v-for="c in columns"
         :key="c.name"

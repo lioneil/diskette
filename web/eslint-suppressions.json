@@ -811,11 +811,6 @@
       "count": 1
     }
   },
-  "src/components/shells/Flex.vue": {
-    "local/class-name-prefix": {
-      "count": 2
-    }
-  },
   "src/components/shells/LiveRegion.vue": {
     "local/class-name-prefix": {
       "count": 1
