@@ -50,6 +50,17 @@ describe('Modal', () => {
     expect(dialog.style.getPropertyValue('--dialog-max-width')).toBe('30rem');
   });
 
+  it('reads a unitless string max width as pixels', () => {
+    const dialog = mount({ maxWidth: '440' }).querySelector('.dialog');
+    expect(dialog.style.getPropertyValue('--dialog-max-width')).toBe('440px');
+  });
+
+  it('sends style to the backdrop', () => {
+    const el = mount({ style: { zIndex: '7' } });
+    expect(el.querySelector('.backdrop').style.zIndex).toBe('7');
+    expect(el.querySelector('.dialog').style.zIndex).toBe('');
+  });
+
   it('leaves the max width unset by default', () => {
     const dialog = mount({}).querySelector('.dialog');
     expect(dialog.style.getPropertyValue('--dialog-max-width')).toBe('');
