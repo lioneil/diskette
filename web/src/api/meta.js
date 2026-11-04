@@ -1,3 +1,49 @@
 import { json } from '@/api/client.js';
 
+/**
+ * A person or agent on the team. `kind` is "agent" for an agent and empty for a person.
+ *
+ * @typedef {object} Member
+ * @property {string} handle - The member's handle.
+ * @property {string} name - The member's name.
+ * @property {string} [email] - The member's email.
+ * @property {string} [kind] - "agent" for an agent, empty for a person.
+ */
+
+/**
+ * The member this clone acts as. `source` is "set" when local.yml names it, "git" when git's email or name matched,
+ * and "as" when the process was given the handle to act as.
+ *
+ * @typedef {Member & { source: string }} Me
+ */
+
+/**
+ * One workflow column as the web board shows it.
+ *
+ * @typedef {object} Column
+ * @property {string} name - The column's name.
+ * @property {boolean} resolved - Whether a ticket in the column counts as resolved.
+ * @property {boolean} hidden - Whether the board hides the column.
+ */
+
+/**
+ * The project as the web board is told about it.
+ *
+ * @typedef {object} Meta
+ * @property {string} name - The project's name.
+ * @property {string} key - The ticket code prefix.
+ * @property {string} dir - The project folder's absolute path, which the board joins to a ticket's path to copy it.
+ * @property {Column[]} columns - The workflow columns.
+ * @property {Member[]} team - The team's members.
+ * @property {Me | null} me - The member this clone acts as, null when this clone has no handle.
+ * @property {string[]} doc_kinds - The kinds of the documents the project's tickets have, which the board offers when adding one.
+ * @property {boolean} can_write - Whether the board asking may change tickets.
+ */
+
+/**
+ * Fetches the project's description.
+ *
+ * @returns {Promise<Meta>} The project's description.
+ * @throws {import('@/api/client.js').ApiError} When the server cannot be reached or answers a status that is not ok.
+ */
 export const getMeta = () => json('/api/v1/meta');

@@ -1,34 +1,4 @@
 {
-  "src/api/client.js": {
-    "jsdoc/require-jsdoc": {
-      "count": 3
-    }
-  },
-  "src/api/events.js": {
-    "jsdoc/require-jsdoc": {
-      "count": 1
-    }
-  },
-  "src/api/files.js": {
-    "jsdoc/require-jsdoc": {
-      "count": 1
-    }
-  },
-  "src/api/meta.js": {
-    "jsdoc/require-jsdoc": {
-      "count": 1
-    }
-  },
-  "src/api/sprints.js": {
-    "jsdoc/require-jsdoc": {
-      "count": 5
-    }
-  },
-  "src/api/tickets.js": {
-    "jsdoc/require-jsdoc": {
-      "count": 10
-    }
-  },
   "src/components/animations/FadeTransition.vue": {
     "local/class-name-prefix": {
       "count": 2
@@ -1813,11 +1783,6 @@
   "src/composables/useToggle.js": {
     "jsdoc/require-jsdoc": {
       "count": 1
-    }
-  },
-  "src/directives/autofocus.js": {
-    "jsdoc/require-jsdoc": {
-      "count": 2
     }
   },
   "src/layouts/default.vue": {

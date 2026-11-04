@@ -1,4 +1,21 @@
-// Opens the live event stream. EventSource reconnects on its own after an error.
+/**
+ * One live update of a ticket or a sprint file: `kind` is added, updated, removed or moved, and `hash` is empty for
+ * removed and for every sprint.
+ *
+ * @typedef {object} Event
+ * @property {string} kind - What happened: added, updated, removed or moved.
+ * @property {string} code - The code of the ticket or sprint.
+ * @property {string} hash - The hash of the file after the change.
+ */
+
+/**
+ * Opens the live event stream. EventSource reconnects on its own after an error.
+ *
+ * @param {(event: Event) => void} onEvent - Called with each event the stream sends.
+ * @param {() => void} [onOpen] - Called when the stream opens.
+ * @param {(e: globalThis.Event) => void} [onError] - Called when the stream fails.
+ * @returns {EventSource} The open stream.
+ */
 export const openEvents = (onEvent, onOpen, onError) => {
   const es = new EventSource('/api/v1/events');
   es.onopen = () => onOpen?.();
