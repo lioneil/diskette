@@ -31,7 +31,7 @@ const props = defineProps({
   /** On a phone the dialog is a sheet that rises from the bottom edge; sheet false keeps it a floating dialog. */
   sheet: { type: Boolean, default: true },
   /** Whether the parts run edge to edge, each with its own padding, for a dialog that draws its own regions. */
-  flush: { type: Boolean, default: false },
+  flush: { type: Boolean, default: true },
   /** Where the dialog sits in the window: the center, or hung from the top edge like a command palette. */
   location: {
     type: /** @type {import('vue').PropType<'center' | 'top'>} */ (String),
@@ -150,7 +150,7 @@ useFocusTrap(useComponentElement(dialog), true);
   }
 
   .modal-scrim-sheet .modal.modal-flush {
-    padding: 0 0 calc(22px + env(safe-area-inset-bottom));
+    padding: 0 0 env(safe-area-inset-bottom);
   }
 
   .modal-scrim-sheet.dk-leaving .modal {

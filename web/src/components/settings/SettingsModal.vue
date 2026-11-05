@@ -35,7 +35,6 @@ const me = computed(() => meta.value?.me);
       <Modal
         v-if="isOpen"
         title="Settings"
-        flush
         :max-width="640"
         max-height="min(860px, calc(100dvh - 40px))"
         @close="close"
@@ -116,6 +115,9 @@ const me = computed(() => meta.value?.me);
 .dk-set {
   padding-top: 20px;
   color: var(--text);
+}
+.dk-set:first-child {
+  padding-top: 4px;
 }
 .dk-set-desc {
   font-size: var(--fs-md);

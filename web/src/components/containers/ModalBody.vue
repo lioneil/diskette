@@ -36,7 +36,11 @@ const { flush } = useModal();
 /* A flush body gives a focus ring room inside the dialog's clipped edge, and the margin takes that room back */
 .modal-body.modal-body-flush {
   margin: calc(-1 * var(--modal-body-focus-room));
-  padding: 4px 22px 24px;
+  padding: calc(16px + var(--modal-body-focus-room)) calc(18px + var(--modal-body-focus-room));
+}
+
+.modal-body.modal-body-flush:last-child {
+  padding-bottom: calc(20px + var(--modal-body-focus-room));
 }
 
 .modal-body :where(p) {
@@ -45,7 +49,8 @@ const { flush } = useModal();
 
 @media (max-width: 760px) {
   .modal-body.modal-body-flush {
-    padding: 0 16px 20px;
+    padding-left: calc(12px + var(--modal-body-focus-room));
+    padding-right: calc(12px + var(--modal-body-focus-room));
   }
 }
 </style>

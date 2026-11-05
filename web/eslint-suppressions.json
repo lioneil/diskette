@@ -70,7 +70,7 @@
   },
   "src/components/board/NewTicketModal.vue": {
     "local/class-name-prefix": {
-      "count": 15
+      "count": 11
     },
     "local/no-unstyled-class": {
       "count": 3
@@ -689,7 +689,7 @@
   },
   "src/components/planning/SprintDialog.vue": {
     "local/class-name-prefix": {
-      "count": 4
+      "count": 2
     },
     "vue/no-restricted-html-elements": {
       "count": 1
@@ -708,7 +708,7 @@
   },
   "src/components/settings/SettingsModal.vue": {
     "local/class-name-prefix": {
-      "count": 41
+      "count": 42
     },
     "local/no-unstyled-class": {
       "count": 2

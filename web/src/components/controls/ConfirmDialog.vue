@@ -22,6 +22,7 @@ const messageId = useId();
         :title="request.art ? '' : request.title"
         :aria-label="request.art ? request.title : undefined"
         :closable="false"
+        :flush="false"
         :content-class="request.art ? ['confirm-dialog-art'] : []"
         :aria-describedby="messageId"
         @close="cancel"

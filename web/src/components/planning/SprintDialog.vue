@@ -1,5 +1,6 @@
 <script setup>
 import FadeTransition from '@/components/animations/FadeTransition.vue';
+import Flex from '@/components/containers/Flex.vue';
 import Modal from '@/components/containers/Modal.vue';
 import ModalBody from '@/components/containers/ModalBody.vue';
 import ModalFooter from '@/components/containers/ModalFooter.vue';
@@ -45,28 +46,30 @@ const {
           @take="takeTheirs"
           @keep="keepMine"
         />
-        <ModalBody tag="form" class="dk-sprint-form" @submit.prevent="submit">
-          <TextField
-            v-model="form.name"
-            label="Name"
-            required
-            autofocus
-            autocomplete="off"
-            :error-messages="error"
-            @commit="submit"
-          />
-          <div class="dk-sprint-form-dates">
-            <TextField v-model="form.start" label="Start" type="date" :disabled="startLocked" @commit="submit" />
+        <ModalBody tag="form" @submit.prevent="submit">
+          <Flex direction="column" gap="default">
             <TextField
-              v-model="form.end"
-              label="End"
-              type="date"
-              :required="endRequired"
-              :disabled="endLocked"
+              v-model="form.name"
+              label="Name"
+              required
+              autofocus
+              autocomplete="off"
+              :error-messages="error"
               @commit="submit"
             />
-          </div>
-          <TextArea v-model="form.goal" label="Goal" rows="3" />
+            <div class="dk-sprint-form-dates">
+              <TextField v-model="form.start" label="Start" type="date" :disabled="startLocked" @commit="submit" />
+              <TextField
+                v-model="form.end"
+                label="End"
+                type="date"
+                :required="endRequired"
+                :disabled="endLocked"
+                @commit="submit"
+              />
+            </div>
+            <TextArea v-model="form.goal" label="Goal" rows="3" />
+          </Flex>
         </ModalBody>
         <ModalFooter>
           <Button @click="close">Cancel</Button>
@@ -78,14 +81,6 @@ const {
 </template>
 
 <style scoped>
-.dk-sprint-form {
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-  overflow-y: auto;
-  padding: 2px;
-  margin: -2px;
-}
 .dk-sprint-form-dates {
   display: grid;
   grid-template-columns: 1fr 1fr;

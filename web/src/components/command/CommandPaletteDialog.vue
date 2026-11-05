@@ -27,7 +27,7 @@ const isWide = useMediaQuery('(min-width: 761px)');
 </script>
 
 <template>
-  <Modal aria-label="Command palette" location="top" flush :sheet="false" :max-width="640" @close="close">
+  <Modal aria-label="Command palette" location="top" :sheet="false" :max-width="640" @close="close">
     <ModalHeader>
       <SearchInput
         v-model="query"
@@ -121,7 +121,7 @@ const isWide = useMediaQuery('(min-width: 761px)');
         <div v-if="!term" class="palette-empty dk-palette-hint">Type &gt; to run a command</div>
       </template>
     </div>
-    <ModalFooter v-if="isWide">
+    <ModalFooter v-if="isWide" justify="start">
       <div class="hint-bar">
         <span><Kbd>↑</Kbd><Kbd>↓</Kbd> Move</span>
         <span><Kbd>Enter</Kbd> {{ commandMode ? 'Run' : 'Open' }}</span>

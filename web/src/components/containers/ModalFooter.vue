@@ -2,12 +2,19 @@
 import Flex from '@/components/containers/Flex.vue';
 import { useModal } from '@/composables/useModal.js';
 
-/** The action row of a `Modal`, with its buttons at the end. */
+/** The action row of a `Modal`. */
+defineProps({
+  /** Where the footer's items line up. */
+  justify: {
+    type: /** @type {import('vue').PropType<'start' | 'end'>} */ (String),
+    default: 'end',
+  },
+});
 const { flush } = useModal();
 </script>
 
 <template>
-  <Flex justify="end" gap="default" :class="['modal-footer', { 'modal-footer-flush': flush }]"><slot /></Flex>
+  <Flex :justify="justify" gap="default" :class="['modal-footer', { 'modal-footer-flush': flush }]"><slot /></Flex>
 </template>
 
 <style scoped>
@@ -17,8 +24,7 @@ const { flush } = useModal();
 
 .modal-footer.modal-footer-flush {
   margin: 0;
-  padding: 10px 18px;
+  padding: 12px 18px;
   border-top: 1px solid var(--border);
-  justify-content: flex-start;
 }
 </style>

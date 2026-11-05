@@ -105,13 +105,18 @@ describe('Modal', () => {
 
   it('shares flush with its parts', () => {
     const slots = { default: () => [h(ModalBody), h(ModalFooter)] };
-    const flush = mount({ flush: true }, slots);
+    const flush = mount({}, slots);
     expect(flush.querySelector('.modal-body').classList.contains('modal-body-flush')).toBe(true);
     expect(flush.querySelector('.modal-footer').classList.contains('modal-footer-flush')).toBe(true);
     app.unmount();
-    const plain = mount({}, slots);
+    const plain = mount({ flush: false }, slots);
     expect(plain.querySelector('.modal-body').classList.contains('modal-body-flush')).toBe(false);
     expect(plain.querySelector('.modal-footer').classList.contains('modal-footer-flush')).toBe(false);
+  });
+
+  it('aligns the footer to the start', () => {
+    const el = mount({}, { default: () => h(ModalFooter, { justify: 'start' }) });
+    expect(el.querySelector('.modal-footer').classList.contains('flex-justify-start')).toBe(true);
   });
 
   it('draws the body as a form', () => {
