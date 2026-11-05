@@ -16,10 +16,10 @@ function mount(props, slots) {
 afterEach(() => app?.unmount());
 
 describe('Grid', () => {
-  it('defaults to one column and no gap', () => {
+  it('defaults to one column at the default gap', () => {
     const el = mount({});
     expect(el.tagName).toBe('DIV');
-    expect(el.className).toBe('grid grid-columns-1 grid-gap-none');
+    expect(el.className).toBe('grid grid-columns-1 grid-gap-default');
   });
 
   it('names the columns and the gap', () => {

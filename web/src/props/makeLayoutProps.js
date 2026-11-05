@@ -6,7 +6,7 @@ const layoutProps = {
     type: /** @type {import('vue').PropType<'none' | 'x-small' | 'small' | 'default' | 'large' | 'x-large'>} */ (
       String
     ),
-    default: 'none',
+    default: 'default',
   },
 };
 

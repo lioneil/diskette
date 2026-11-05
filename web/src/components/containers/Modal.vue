@@ -60,6 +60,7 @@ useFocusTrap(useComponentElement(dialog), true);
 
 <template>
   <Flex
+    gap="none"
     v-bind="rootAttrs"
     :align="location === 'top' ? 'start' : 'center'"
     justify="center"
@@ -71,6 +72,7 @@ useFocusTrap(useComponentElement(dialog), true);
       ref="dialog"
       tag="section"
       direction="column"
+      gap="none"
       :class="['modal', { 'modal-flush': flush }, contentClass]"
       :style="sizeStyle"
       role="dialog"

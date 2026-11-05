@@ -13,6 +13,7 @@ const props = defineProps({
 
 <template>
   <Flex
+    gap="none"
     align="center"
     :class="[
       'control-field',
@@ -23,7 +24,9 @@ const props = defineProps({
       ><slot name="prepend"
     /></Flex>
     <slot />
-    <Flex v-if="$slots.append" tag="span" align="center" class="control-field-append"><slot name="append" /></Flex>
+    <Flex v-if="$slots.append" tag="span" align="center" gap="none" class="control-field-append"
+      ><slot name="append"
+    /></Flex>
   </Flex>
 </template>
 
