@@ -69,6 +69,10 @@ const props = defineProps({
   flex-shrink: 0;
 }
 
+:where(.control-field-prepend) {
+  gap: var(--space-2);
+}
+
 .control-field-prepend :slotted(svg) {
   width: 16px;
   height: 16px;

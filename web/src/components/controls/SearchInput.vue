@@ -44,11 +44,18 @@ const { clear, onKeydown } = useSearchInput(model, input, () => props.clearable)
 <template>
   <ControlField
     v-bind="rootAttrs"
-    :class="['search-input', `search-input-size-${props.size}`, `search-input-variant-${props.variant}`]"
+    :class="[
+      'search-input',
+      `search-input-size-${props.size}`,
+      `search-input-variant-${props.variant}`,
+      { 'search-input-disabled': props.disabled },
+    ]"
     :disabled="props.disabled"
     :variant="props.variant"
   >
-    <template #prepend><slot name="prepend"><IconSearch /></slot></template>
+    <template #prepend
+      ><slot name="prepend"><IconSearch /></slot
+    ></template>
     <input
       ref="input"
       v-model="model"
@@ -105,7 +112,7 @@ const { clear, onKeydown } = useSearchInput(model, input, () => props.clearable)
   padding: 0;
 }
 
-.search-input-variant-outlined:not(.disabled) {
+.search-input-variant-outlined:not(.search-input-disabled) {
   background: var(--surface);
 }
 
@@ -138,7 +145,7 @@ const { clear, onKeydown } = useSearchInput(model, input, () => props.clearable)
 }
 
 /* The clear button takes the "/" hint's slot, the same 18px square, so the field keeps its width as text comes and goes. */
-.search-input .search-input-clear.btn {
+.search-input .search-input-clear.search-input-clear {
   flex-shrink: 0;
   width: 18px;
   height: 18px;
@@ -157,7 +164,7 @@ const { clear, onKeydown } = useSearchInput(model, input, () => props.clearable)
   }
 
   /* A finger needs more than 18px to hit. */
-  .search-input .search-input-clear.btn {
+  .search-input .search-input-clear.search-input-clear {
     width: 28px;
     height: 28px;
     margin-right: -5px;

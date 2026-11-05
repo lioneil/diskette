@@ -53,7 +53,9 @@ const { isOpen, code, kinds, newKind, error, selected, pick, submit, close, sele
             />
             <Button variant="outline" @click="submit">Add</Button>
           </div>
-          <p v-if="!error" class="field-hint add-document-modal-hint">Name a document type that is not listed, such as runbook.</p>
+          <p v-if="!error" class="field-hint add-document-modal-hint">
+            Name a document type that is not listed, such as runbook.
+          </p>
         </div>
       </Modal>
     </FadeTransition>

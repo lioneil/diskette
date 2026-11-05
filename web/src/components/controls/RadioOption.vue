@@ -23,7 +23,7 @@ const { describedBy } = useDescribedBy({ hintId, hasHint });
     <ControlSelection v-model="model" type="radio" :name="name" :value="props.value" :aria-describedby="describedBy">
       <template #visual="{ checked }">
         <Block tag="span" class="radio-option-dot">
-          <Block tag="span" :class="['radio-option-dot-mark', { checked }]" />
+          <Block tag="span" :class="['radio-option-dot-mark', { 'radio-option-dot-mark-checked': checked }]" />
         </Block>
       </template>
       <slot />
@@ -44,7 +44,7 @@ const { describedBy } = useDescribedBy({ hintId, hasHint });
   transition: border-color var(--dur-instant) var(--ease);
 }
 
-.radio-option-dot:has(.checked) {
+.radio-option-dot:has(.radio-option-dot-mark-checked) {
   border-color: var(--accent);
 }
 
@@ -58,7 +58,7 @@ const { describedBy } = useDescribedBy({ hintId, hasHint });
   transition: transform var(--dur-instant) var(--ease-out);
 }
 
-.radio-option-dot-mark.checked {
+.radio-option-dot-mark.radio-option-dot-mark-checked {
   transform: scale(1);
 }
 
