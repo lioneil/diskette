@@ -152,7 +152,7 @@ const conflicted = computed(() => session.state.value === 'conflict');
               </Button>
             </div>
           </div>
-          <div v-if="isLinkOpen" class="dk-linkpop" role="group" aria-label="Link">
+          <div v-if="isLinkOpen" class="dk-linkpop" data-popover="link" role="group" aria-label="Link">
             <TextField
               v-model="linkHref"
               class="body-editor-link-field"

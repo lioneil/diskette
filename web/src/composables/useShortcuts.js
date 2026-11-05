@@ -72,7 +72,7 @@ export const useShortcuts = () => {
       e.ctrlKey ||
       e.metaKey ||
       e.repeat ||
-      document.querySelector('.dk-menu, .dk-pop, .dk-linkpop')
+      document.querySelector('[data-popover]')
     );
 
   const onKey = (e) => {

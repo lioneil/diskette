@@ -83,7 +83,8 @@ describe('the go sequences', () => {
     press('p', {}, field);
     press('g', { ctrlKey: true });
     press('p', { ctrlKey: true });
-    document.body.appendChild(Object.assign(document.createElement('div'), { className: 'dk-menu' }));
+    const menu = document.body.appendChild(document.createElement('div'));
+    menu.dataset.popover = 'menu';
     press('g');
     press('p');
     document.body.innerHTML = '';

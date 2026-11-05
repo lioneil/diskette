@@ -87,7 +87,7 @@ describe('the ticket drawer keys', () => {
   });
 
   it('leaves the keys alone while the link popover is open', () => {
-    document.body.insertAdjacentHTML('beforeend', '<div class="dk-linkpop"></div>');
+    document.body.insertAdjacentHTML('beforeend', '<div data-popover="link"></div>');
     expect(press('j').defaultPrevented).toBe(false);
     expect(board.opened).toEqual([]);
   });
@@ -163,7 +163,7 @@ describe('the ticket drawer keys', () => {
     useOverlay().open('settings');
     press('j');
     useOverlay().close({ restore: false });
-    document.body.insertAdjacentHTML('beforeend', '<div class="dk-menu"></div>');
+    document.body.insertAdjacentHTML('beforeend', '<div data-popover="menu"></div>');
     press('j');
     expect(board.opened).toEqual([]);
   });

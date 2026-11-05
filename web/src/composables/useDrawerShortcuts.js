@@ -85,7 +85,7 @@ export const useDrawerShortcuts = ({
 
   const onKey = (e) => {
     if (e.ctrlKey || e.metaKey || e.altKey || e.defaultPrevented || e.repeat || !toValue(ticket)) return;
-    if (isAnyOpen.value || document.querySelector('.dk-menu, .dk-pop, .dk-linkpop') || isTyping(e.target)) return;
+    if (isAnyOpen.value || document.querySelector('[data-popover]') || isTyping(e.target)) return;
     const row = findRow('drawer', e);
     if (!row?.action || (row.write && !canWrite.value)) return;
     e.preventDefault();

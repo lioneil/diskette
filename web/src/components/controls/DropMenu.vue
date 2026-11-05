@@ -75,6 +75,7 @@ defineExpose({ show, hide, open: isOpen });
         ref="panel"
         :class="['menu-panel', 'dk-menu', { 'dk-actions': role === 'menuitem', 'bottom-sheet': isPhone }]"
         role="menu"
+        data-popover="menu"
         :style="isPhone ? undefined : { top: pos.top + 'px', left: pos.left + 'px', maxHeight: pos.maxHeight + 'px' }"
         @keydown="keydown"
       >
@@ -129,6 +130,7 @@ defineExpose({ show, hide, open: isOpen });
         ref="subPanel"
         class="menu-panel dk-menu dk-submenu"
         role="menu"
+        data-popover="menu"
         :aria-label="items[sub].submenuLabel"
         :data-side="subPos.side"
         :style="{ top: subPos.top + 'px', left: subPos.left + 'px' }"
