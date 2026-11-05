@@ -72,6 +72,7 @@ The ticket builds the components that markup repeated across folders turns into,
 - The `TicketMeta` label popover and the `SprintChip` desktop popover become `Popover`.
 - The ticket and document drawers take `DrawerHeader` and `DrawerBody` together.
 - A vendored rule no call site uses any more is deleted from `imago-components.css` in the same change.
+- Approved by the user after the final review on 2026-11-05: all three `TicketMeta` popovers (label, points, due) take `Popover`'s 12px gap, including above their action rows; `Popover` owns the entrance of every converted popover (180ms from the edge nearest the trigger); `InfoNote`'s icon gap is 8px.
 
 ### Tests
 
