@@ -134,7 +134,6 @@ const rows = [
   .dk-form-row {
     grid-template-columns: 1fr;
   }
-  .dk-form .input,
   .dk-form .select {
     font-size: 16px;
   }

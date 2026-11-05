@@ -70,10 +70,10 @@
   },
   "src/components/board/NewTicketModal.vue": {
     "local/class-name-prefix": {
-      "count": 18
+      "count": 16
     },
     "local/no-global-component-class": {
-      "count": 3
+      "count": 1
     },
     "local/no-unstyled-class": {
       "count": 4
@@ -713,7 +713,7 @@
   },
   "src/components/planning/SprintDialog.vue": {
     "local/class-name-prefix": {
-      "count": 9
+      "count": 5
     },
     "local/no-global-component-class": {
       "count": 1
@@ -883,7 +883,7 @@
   },
   "src/components/ticket/AddDocumentModal.vue": {
     "local/class-name-prefix": {
-      "count": 19
+      "count": 15
     },
     "local/no-global-component-class": {
       "count": 1
@@ -900,7 +900,7 @@
       "count": 4
     },
     "local/class-name-prefix": {
-      "count": 151
+      "count": 140
     },
     "local/no-unstyled-class": {
       "count": 5
@@ -1008,7 +1008,7 @@
       "count": 3
     },
     "local/class-name-prefix": {
-      "count": 51
+      "count": 49
     },
     "local/no-unstyled-class": {
       "count": 4
@@ -1022,10 +1022,7 @@
       "count": 2
     },
     "local/class-name-prefix": {
-      "count": 79
-    },
-    "local/no-global-component-class": {
-      "count": 1
+      "count": 77
     },
     "local/no-shared-class": {
       "count": 4
@@ -1050,7 +1047,7 @@
       "count": 2
     },
     "local/class-name-prefix": {
-      "count": 17
+      "count": 9
     },
     "local/no-unstyled-class": {
       "count": 1

@@ -89,10 +89,4 @@ const {
   grid-template-columns: 1fr 1fr;
   gap: 12px;
 }
-@media (max-width: 760px) {
-  .dk-sprint-form :deep(.input),
-  .dk-sprint-form :deep(.textarea) {
-    font-size: 16px;
-  }
-}
 </style>

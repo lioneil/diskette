@@ -155,6 +155,7 @@ const conflicted = computed(() => session.state.value === 'conflict');
           <div v-if="isLinkOpen" class="dk-linkpop" role="group" aria-label="Link">
             <TextField
               v-model="linkHref"
+              class="body-editor-link-field"
               :error-messages="linkError"
               autofocus="select"
               aria-label="Link address"
@@ -192,7 +193,14 @@ const conflicted = computed(() => session.state.value === 'conflict');
           :aria-labelledby="`${id}-tab-markdown`"
           :hidden="tab !== 'markdown'"
         >
-          <TextArea v-model="draft" class="dk-src" aria-label="Description, Markdown source" spellcheck="false" />
+          <TextArea
+            v-model="draft"
+            class="body-editor-source"
+            variant="plain"
+            size="inherit"
+            aria-label="Description, Markdown source"
+            spellcheck="false"
+          />
         </div>
         <ConflictNotice
           :code="ticket.code"
@@ -420,11 +428,8 @@ const conflicted = computed(() => session.state.value === 'conflict');
   background: var(--surface);
   box-shadow: var(--shadow-float);
 }
-.dk-linkpop .field {
+.body-editor-link-field {
   flex: 1 1 160px;
-}
-.dk-linkpop :deep(.input) {
-  min-width: 0;
 }
 .dk-pane[hidden] {
   display: none;
@@ -536,20 +541,15 @@ const conflicted = computed(() => session.state.value === 'conflict');
 .dk-pm :deep(.ProseMirror .selectedCell) {
   background: var(--accent-soft);
 }
-.dk-pane :deep(.dk-src) {
-  display: block;
-  min-height: 180px;
-  border: 0;
-  border-radius: 0;
-  box-shadow: none;
+.body-editor-source {
+  --text-area-min-height: 180px;
   font-family: var(--font-mono);
-  font-size: var(--fs-md);
   line-height: 1.55;
-  resize: vertical;
-  background: transparent;
 }
-.dk-pane :deep(.dk-src:focus) {
-  box-shadow: none;
+@media (min-width: 761px) {
+  .body-editor-source {
+    font-size: var(--fs-md);
+  }
 }
 .dk-foot {
   display: flex;
@@ -562,11 +562,6 @@ const conflicted = computed(() => session.state.value === 'conflict');
   .dk-frame,
   .dk-toolbar {
     animation: none;
-  }
-}
-@media (max-width: 760px) {
-  .dk-linkpop :deep(.input) {
-    font-size: 16px;
   }
 }
 </style>

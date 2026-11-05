@@ -142,20 +142,3 @@ body.dk-resizing {
   padding: calc(var(--focus-width) + var(--focus-offset));
   margin: calc(-1 * (var(--focus-width) + var(--focus-offset)));
 }
-
-/* Global: a text field is as tall as a default button (34px), and the label of a required field ends in a red asterisk
-   drawn from the input's :required state. These style the Gesso classes every text field renders. */
-.input {
-  box-sizing: border-box;
-  height: 34px;
-  padding-block: 0;
-}
-.field:has(:required) > .field-label {
-  justify-content: flex-start;
-  gap: 2px;
-}
-.field:has(:required) > .field-label::after {
-  content: '*';
-  content: '*' / '';
-  color: var(--error);
-}

@@ -369,9 +369,6 @@ defineExpose({ openField });
 .dk-pop.dk-leaving {
   animation: dk-fade-out 90ms var(--ease) forwards;
 }
-.dk-pop :deep(.input) {
-  width: 100%;
-}
 .dk-pop-act {
   display: flex;
   justify-content: flex-end;
