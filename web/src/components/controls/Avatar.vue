@@ -1,4 +1,5 @@
 <script setup>
+import { computed } from 'vue';
 import IconBotMessageSquare from '@/components/icons/IconBotMessageSquare.vue';
 import IconUser from '@/components/icons/IconUser.vue';
 import { useAvatar } from '@/composables/useAvatar.js';
@@ -7,15 +8,18 @@ import { useAvatar } from '@/composables/useAvatar.js';
 const props = defineProps({
   handle: { type: String, default: '' },
   nobody: { type: Boolean, default: false },
+  /** `small` (16px), `default` (24px) or `large` (32px). */
+  size: { type: /** @type {import('vue').PropType<'small' | 'default' | 'large'>} */ (String), default: 'default' },
 });
 
 const { name, agent, initials } = useAvatar(() => props.handle);
+const sizeClass = computed(() => (props.size === 'default' ? null : `avatar-${props.size}`));
 </script>
 
 <template>
-  <span v-if="nobody" class="avatar more dk-nobody"><IconUser /></span>
-  <span v-else-if="agent" class="avatar c3 dk-agent" :title="name"><IconBotMessageSquare /></span>
-  <span v-else class="avatar" :title="name">{{ initials }}</span>
+  <span v-if="nobody || !handle" :class="['avatar more dk-nobody', sizeClass]" title="Unassigned"><IconUser /></span>
+  <span v-else-if="agent" :class="['avatar c3 dk-agent', sizeClass]" :title="name"><IconBotMessageSquare /></span>
+  <span v-else :class="['avatar', sizeClass]" :title="name">{{ initials }}</span>
 </template>
 
 <style scoped>
@@ -26,14 +30,21 @@ const { name, agent, initials } = useAvatar(() => props.handle);
   line-height: 1;
   text-align: center;
 }
-.avatar.dk-agent .i,
-.avatar.dk-nobody .i {
-  width: 13px;
-  height: 13px;
+.avatar .i {
+  width: var(--avatar-icon-size, 13px);
+  height: var(--avatar-icon-size, 13px);
 }
-.avatar.lg.dk-agent .i,
-.avatar.lg.dk-nobody .i {
-  width: 17px;
-  height: 17px;
+.avatar-small {
+  --avatar-icon-size: 10px;
+  width: 16px;
+  height: 16px;
+  font-size: 7px;
+  box-shadow: none;
+}
+.avatar-large {
+  --avatar-icon-size: 17px;
+  width: 32px;
+  height: 32px;
+  font-size: 12px;
 }
 </style>

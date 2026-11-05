@@ -12,6 +12,12 @@ const props = defineProps({
   title: { type: String, required: true },
   body: { type: String, default: '' },
   pointAt: { type: String, default: '' },
+  /** `alert` interrupts a screen reader and `status` waits for a pause. */
+  role: { type: /** @type {import('vue').PropType<'alert' | 'status'>} */ (String), default: 'alert' },
+  /** Drops the shrink lock and the enter and leave animations, for a banner inside another surface. */
+  inset: { type: Boolean, default: false },
+  /** The edge the banner sits on, which takes the border that faces the content. */
+  location: { type: /** @type {import('vue').PropType<'top' | 'bottom'>} */ (String), default: 'top' },
 });
 
 const root = useTemplateRef('root');
@@ -19,7 +25,13 @@ const caretStyle = useCaretTo(root, props.pointAt);
 </script>
 
 <template>
-  <div ref="root" class="callout dk-banner" :class="[variant, { pointing: pointAt }]" role="alert" :style="caretStyle">
+  <div
+    ref="root"
+    class="callout dk-banner"
+    :class="[variant, { pointing: pointAt, 'banner-inset': inset, 'banner-location-bottom': location === 'bottom' }]"
+    :role="role"
+    :style="caretStyle"
+  >
     <slot name="icon" />
     <span class="callout-title">{{ title }}</span>
     <span v-if="body" class="callout-body">{{ body }}</span>
@@ -47,10 +59,17 @@ const caretStyle = useCaretTo(root, props.pointAt);
   font-family: var(--font-mono);
   font-size: 0.92em;
 }
-.dk-banner.dk-entering {
+.banner-location-bottom {
+  border-top: 1px solid var(--border);
+  border-bottom: 0;
+}
+.banner-inset {
+  flex-shrink: initial;
+}
+.dk-banner.dk-entering:not(.banner-inset) {
   animation: dk-drop var(--dur) var(--ease-out);
 }
-.dk-banner.dk-leaving {
+.dk-banner.dk-leaving:not(.banner-inset) {
   animation: dk-fade-out 140ms var(--ease) forwards;
 }
 /* The caret points up at the target element; the banner root sets no z-index, so the caret draws over what is above it */

@@ -120,7 +120,7 @@
       "count": 2
     },
     "local/class-name-prefix": {
-      "count": 14
+      "count": 5
     }
   },
   "src/components/controls/Banner.vue": {
@@ -157,11 +157,6 @@
       "count": 89
     },
     "local/no-shared-class": {
-      "count": 1
-    }
-  },
-  "src/components/controls/Kbd.vue": {
-    "jsdoc/require-jsdoc": {
       "count": 1
     }
   },

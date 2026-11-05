@@ -19,6 +19,8 @@ const props = defineProps(
     },
     /** Whether children wrap onto new lines. */
     wrap: { type: Boolean, default: false },
+    /** Whether the container flows inline with surrounding content instead of filling the line. */
+    inline: { type: Boolean, default: false },
   }),
 );
 </script>
@@ -32,7 +34,7 @@ const props = defineProps(
       `flex-align-${props.align}`,
       `flex-justify-${props.justify}`,
       `flex-gap-${props.gap}`,
-      { 'flex-wrap': props.wrap },
+      { 'flex-wrap': props.wrap, 'flex-inline': props.inline },
     ]"
   >
     <slot />
@@ -42,6 +44,10 @@ const props = defineProps(
 <style scoped>
 :where(.flex) {
   display: flex;
+}
+
+:where(.flex-inline) {
+  display: inline-flex;
 }
 
 :where(.flex-row) {
