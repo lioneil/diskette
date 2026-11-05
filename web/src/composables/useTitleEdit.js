@@ -2,6 +2,7 @@ import { ref, watch } from 'vue';
 import { useEditGuard } from '@/composables/useEditGuard.js';
 import { useEditSession } from '@/composables/useEditSession.js';
 import { useMeta } from '@/composables/useMeta.js';
+import { useSingleLine } from '@/composables/useSingleLine.js';
 
 /**
  * Provides the inline edit of the open ticket's title.
@@ -16,6 +17,7 @@ import { useMeta } from '@/composables/useMeta.js';
  *   begin: () => void,
  *   commit: () => Promise<void>,
  *   cancel: () => void,
+ *   beforeInput: (event: globalThis.InputEvent) => void,
  *   leave: (event: globalThis.FocusEvent) => void,
  *   keep: () => Promise<void>,
  *   take: () => void,
@@ -23,7 +25,7 @@ import { useMeta } from '@/composables/useMeta.js';
  *   reload: () => Promise<void>,
  * }} Whether the title is being edited, the draft text, the refusal of the draft, the edit session, the function that
  *   starts the edit, the function that saves the draft (a refused save leaves the edit open under its notice, which has
- *   the choices), the function that cancels the edit, the blur handler (focus moving into the notice is a choice from
+ *   the choices), the function that cancels the edit, the `beforeinput` handler (Enter saves, pasted line breaks become spaces), the blur handler (focus moving into the notice is a choice from
  *   it and saves nothing), and the functions that save the draft over the file's newer version, take the version on
  *   disk, copy the draft to the clipboard and start again from the version on disk.
  */
@@ -87,5 +89,8 @@ export const useTitleEdit = (ticket, writes) => {
 
   watch(() => ticket().code, cancel);
 
-  return { isEditing, draft, error, session, begin, commit, cancel, leave, keep, take, copyMine, reload };
+  // A title is one line of text: Enter saves it, and a pasted line break becomes a space.
+  const { beforeInput } = useSingleLine(commit);
+
+  return { isEditing, draft, error, session, begin, commit, cancel, beforeInput, leave, keep, take, copyMine, reload };
 };

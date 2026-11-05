@@ -1,10 +1,12 @@
 <script setup>
+import { ref } from 'vue';
 import SlideYTransition from '@/components/animations/SlideYTransition.vue';
 import Flex from '@/components/containers/Flex.vue';
 import ControlErrorMessages from '@/components/controls/ControlErrorMessages.vue';
 import ControlField from '@/components/controls/ControlField.vue';
 import ControlHint from '@/components/controls/ControlHint.vue';
 import ControlLabel from '@/components/controls/ControlLabel.vue';
+import { useAutoGrow } from '@/composables/useAutoGrow.js';
 import { useControlDetails } from '@/composables/useControlDetails.js';
 import { useControlHint } from '@/composables/useControlHint.js';
 import { useControlId } from '@/composables/useControlId.js';
@@ -17,6 +19,10 @@ import { makeControlProps } from '@/props/makeControlProps.js';
 const props = defineProps(
   /** The shared control props come from makeControlProps: label, hint, errorMessages, hideDetails and disabled. */
   makeControlProps({
+    /** Focus the textarea when it mounts. 'select' also selects its text. */
+    autofocus: { type: [Boolean, String], default: false },
+    /** Whether the height follows the text, at least `rows` lines, with no scrollbar and no resize handle. */
+    autoGrow: { type: Boolean, default: false },
     /** The text size: `default` sets the control's own, `inherit` takes the surrounding text's. */
     size: { type: /** @type {import('vue').PropType<'default' | 'inherit'>} */ (String), default: 'default' },
     /** The look of the box: `outlined` draws the border, `plain` leaves the control bare. */
@@ -25,6 +31,12 @@ const props = defineProps(
 );
 const model = defineModel({ type: String, default: '' });
 defineOptions({ inheritAttrs: false });
+const input = ref(null);
+useAutoGrow(
+  input,
+  () => model.value,
+  () => props.autoGrow,
+);
 const { controlId } = useControlId();
 const { rootAttrs, elementAttrs } = useSplitAttrs();
 const { hintId, hasHint } = useControlHint(props);
@@ -45,8 +57,10 @@ const { describedBy, showsHint } = useDescribedBy({ hintId, hasHint, errorId, is
       <textarea
         v-bind="elementAttrs"
         :id="controlId"
+        ref="input"
         v-model="model"
-        class="text-area-input"
+        v-autofocus="props.autofocus"
+        :class="['text-area-input', { 'text-area-input-grow': props.autoGrow }]"
         :disabled="props.disabled"
         :aria-invalid="isInvalid ? 'true' : undefined"
         :aria-describedby="describedBy"
@@ -76,12 +90,14 @@ const { describedBy, showsHint } = useDescribedBy({ hintId, hasHint, errorId, is
 
 @media (max-width: 760px) {
   :where(.text-area) {
-    font-size: 16px;
+    font-size: max(16px, 1em);
   }
 }
 
 .text-area-details {
   padding-left: var(--space-3);
+  font-family: var(--font-sans);
+  font-weight: 400;
   line-height: 16px;
 }
 
@@ -105,6 +121,12 @@ const { describedBy, showsHint } = useDescribedBy({ hintId, hasHint, errorId, is
   font: inherit;
   outline: none;
   resize: vertical;
+}
+
+.text-area-input-grow {
+  min-height: 0;
+  overflow: hidden;
+  resize: none;
 }
 
 .text-area-input::placeholder {

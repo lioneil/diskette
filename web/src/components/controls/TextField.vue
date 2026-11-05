@@ -5,6 +5,7 @@ import ControlErrorMessages from '@/components/controls/ControlErrorMessages.vue
 import ControlField from '@/components/controls/ControlField.vue';
 import ControlHint from '@/components/controls/ControlHint.vue';
 import ControlLabel from '@/components/controls/ControlLabel.vue';
+import { useComposition } from '@/composables/useComposition.js';
 import { useControlDetails } from '@/composables/useControlDetails.js';
 import { useControlHint } from '@/composables/useControlHint.js';
 import { useControlId } from '@/composables/useControlId.js';
@@ -42,6 +43,7 @@ const props = defineProps(
  * @type {{(e: 'commit'): void, (e: 'cancel'): void}}
  */
 const emit = defineEmits(['commit', 'cancel']);
+const { onEnter, onEscape } = useComposition({ enter: emit.bind(null, 'commit'), escape: emit.bind(null, 'cancel') });
 const model = defineModel({ type: String, default: '' });
 defineOptions({ inheritAttrs: false });
 const { controlId } = useControlId();
@@ -77,8 +79,8 @@ const { describedBy, showsHint } = useDescribedBy({ hintId, hasHint, errorId, is
         :required="props.required"
         :aria-invalid="isInvalid ? 'true' : undefined"
         :aria-describedby="describedBy"
-        @keydown.enter.prevent="emit('commit')"
-        @keydown.esc.prevent="emit('cancel')"
+        @keydown.enter="onEnter"
+        @keydown.esc="onEscape"
       />
     </ControlField>
     <div v-if="$slots.append" class="text-field-append"><slot name="append" /></div>
@@ -102,12 +104,14 @@ const { describedBy, showsHint } = useDescribedBy({ hintId, hasHint, errorId, is
 
 @media (max-width: 760px) {
   :where(.text-field) {
-    font-size: 16px;
+    font-size: max(16px, 1em);
   }
 }
 
 .text-field-details {
   padding-left: var(--space-3);
+  font-family: var(--font-sans);
+  font-weight: 400;
   line-height: 16px;
 }
 
