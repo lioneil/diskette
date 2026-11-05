@@ -71,7 +71,7 @@ const me = computed(() => meta.value?.me);
         <span class="dk-count">{{ countOf(c.name) }}</span>
       </a>
     </Flex>
-    <SectionLabel>Later</SectionLabel>
+    <SectionLabel>Coming Soon <sup>&trade;</sup></SectionLabel>
     <span v-for="l in later" :key="l.name" class="nav-row" aria-disabled="true" :title="l.hint">
       <component :is="l.glyph" /> {{ l.name }}
     </span>
