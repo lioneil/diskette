@@ -62,6 +62,17 @@ The ticket builds the components that markup repeated across folders turns into,
 - Behavior stays as it is, except that the open sprint popover now pauses single-key shortcuts and lets Tab move within it, as the label popover does. The user chose this on 2026-11-05.
 - The two test files' fixtures move to the attribute.
 
+### Amendment: call sites whose classes the new components own
+
+`local/no-shared-class` gives a class to the component whose kebab name it equals or starts, so `Badge`, `StatusDot`, `InfoNote`, `Popover` and `DrawerBody` own the vendored `badge`, `status-dot`, `info-note`, `popover` and `drawer-body` classes, and every call site still drawing them fails lint. The user chose on 2026-11-05 to convert those call sites in this ticket, with the looks approved in the mockup:
+
+- Every `badge` site becomes `Badge`. `shells/ReadOnlyBadge.vue` keeps its 28px pill and draws it under its own class names, with no visible change. The badge in a `DropMenu` item label and in the `FilterPopover` button is spaced by the parent's 8px gap.
+- Every `status-dot` site becomes `StatusDot`; the four label sites (`PlanningRow`, both rows in `TicketLinks`, the palette's meta) become `ColumnStatus`. The `TicketMeta` dot is 8px.
+- Both `info-note` sites (`DocumentDrawer`'s load failure, `CliHint`) become `InfoNote`.
+- The `TicketMeta` label popover and the `SprintChip` desktop popover become `Popover`.
+- The ticket and document drawers take `DrawerHeader` and `DrawerBody` together.
+- A vendored rule no call site uses any more is deleted from `imago-components.css` in the same change.
+
 ### Tests
 
 By the Sprint 3 test decision, only logic gets a test: `tests/KeyCombo.test.js` covers the token rules on both platforms, and the composable tests follow the new selectors. The linters and the type check cover the components' markup.
@@ -75,11 +86,12 @@ A Feature checklist is not needed: the ticket's type is `task`.
 3. The composables read `data-popover` and the menu item roles, no file in `web/src` selects `.dk-menu`, `.dk-pop`, `.dk-linkpop` or `.mi` from JavaScript, and the four popover elements carry the attribute.
 4. In the new files, `vue/no-restricted-html-elements`, `local/no-unstyled-class`, `local/class-name-prefix` and `local/no-shared-class` report nothing with suppressions ignored; native elements are only the text elements `p`, `h1` to `h6`, `strong`, `em`, `small`, `code` and `a`, plus the one element an atom exists for; no new class starts with `dk-`, and no class repeats a primitive or an atom.
 5. The fixed entries are pruned from `web/eslint-suppressions.json`, and `npm run lint`, `npm run lint:rules`, `npm test` and `npm run build` pass in `web/`.
-6. The board looks as before, menus, the label popover and the link popover behave as before, and the open sprint popover pauses single-key shortcuts.
+6. The board looks as before apart from the approved mockup changes at the converted call sites, menus, the label popover and the link popover behave as before, and the open sprint popover pauses single-key shortcuts.
+7. No file in `web/src` outside the new components draws the `badge`, `status-dot`, `info-note`, `popover` or `drawer-body` class, and `local/no-shared-class` reports none of them.
 
 ## Out of Scope
 
-- Converting any call site to the new components; each folder's ticket does it (DEV-0106 to DEV-0110, DEV-0118).
+- Converting call sites to the new components, beyond the ones the amendment lists; each folder's ticket does it (DEV-0106 to DEV-0110, DEV-0118).
 - Removing the vendored global rules, `ticket/SectionEmpty.vue` and `Avatar`'s `nobody` prop while callers use them (DEV-0113 at the latest).
 - `ReadOnlyBadge`, which stays its own 28px pill; the phone bottom sheet; the planning row grid's named areas; the editor's anchored link popover as a `Popover`.
 
