@@ -8,7 +8,8 @@ labels: [web]
 points: 2
 sprint: SPRINT-0003
 created: 2026-11-06T02:01:11+08:00
-updated: 2026-11-06T02:01:11+08:00
+updated: 2026-11-06T03:50:14+08:00
+resolved: 2026-11-06T03:50:14+08:00
 ---
 
 Renaming a ticket's title in the drawer moves the drawer's content twice: once when the title turns into a field, and again when the rename shows an error. Found by the browser drive for DEV-0125 and reported by the user on 2026-11-06.
