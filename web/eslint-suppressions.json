@@ -173,19 +173,9 @@
       "count": 16
     }
   },
-  "src/components/controls/RadioOption.vue": {
-    "local/class-name-prefix": {
-      "count": 3
-    }
-  },
   "src/components/controls/ResizeHandle.vue": {
     "local/class-name-prefix": {
       "count": 17
-    }
-  },
-  "src/components/controls/SearchInput.vue": {
-    "local/class-name-prefix": {
-      "count": 3
     }
   },
   "src/components/controls/SectionLabel.vue": {
