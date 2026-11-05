@@ -1,8 +1,10 @@
 <script setup>
 import FadeTransition from '@/components/animations/FadeTransition.vue';
+import Modal from '@/components/containers/Modal.vue';
+import ModalBody from '@/components/containers/ModalBody.vue';
+import ModalFooter from '@/components/containers/ModalFooter.vue';
 import Button from '@/components/controls/Button.vue';
 import DropMenu from '@/components/controls/DropMenu.vue';
-import Modal from '@/components/controls/Modal.vue';
 import TextField from '@/components/controls/TextField.vue';
 import PriorityMark from '@/components/ticket/PriorityMark.vue';
 import TypeGlyph from '@/components/ticket/TypeGlyph.vue';
@@ -31,7 +33,7 @@ const rows = [
   <Teleport to="body">
     <FadeTransition>
       <Modal v-if="isOpen" :title="title" :max-width="440" @close="close">
-        <form class="dialog-body dk-form" @submit.prevent="submit">
+        <ModalBody tag="form" class="dk-form" @submit.prevent="submit">
           <TextField
             v-model="form.title"
             label="Title"
@@ -93,11 +95,11 @@ const rows = [
               </div>
             </template>
           </div>
-        </form>
-        <template #foot>
+        </ModalBody>
+        <ModalFooter>
           <Button @click="close">Cancel</Button>
           <Button variant="primary" :disabled="isBusy" @click="submit">Create</Button>
-        </template>
+        </ModalFooter>
       </Modal>
     </FadeTransition>
   </Teleport>

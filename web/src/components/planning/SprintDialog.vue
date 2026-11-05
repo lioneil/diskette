@@ -1,7 +1,9 @@
 <script setup>
 import FadeTransition from '@/components/animations/FadeTransition.vue';
+import Modal from '@/components/containers/Modal.vue';
+import ModalBody from '@/components/containers/ModalBody.vue';
+import ModalFooter from '@/components/containers/ModalFooter.vue';
 import Button from '@/components/controls/Button.vue';
-import Modal from '@/components/controls/Modal.vue';
 import TextArea from '@/components/controls/TextArea.vue';
 import TextField from '@/components/controls/TextField.vue';
 import ConflictNotice from '@/components/ticket/ConflictNotice.vue';
@@ -43,7 +45,7 @@ const {
           @take="takeTheirs"
           @keep="keepMine"
         />
-        <form class="dialog-body dk-sprint-form" @submit.prevent="submit">
+        <ModalBody tag="form" class="dk-sprint-form" @submit.prevent="submit">
           <TextField
             v-model="form.name"
             label="Name"
@@ -65,11 +67,11 @@ const {
             />
           </div>
           <TextArea v-model="form.goal" label="Goal" rows="3" />
-        </form>
-        <template #foot>
+        </ModalBody>
+        <ModalFooter>
           <Button @click="close">Cancel</Button>
           <Button variant="primary" :disabled="isBusy" @click="submit">Save</Button>
-        </template>
+        </ModalFooter>
       </Modal>
     </FadeTransition>
   </Teleport>

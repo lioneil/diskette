@@ -1,8 +1,9 @@
 <script setup>
 import { computed } from 'vue';
 import FadeTransition from '@/components/animations/FadeTransition.vue';
+import Modal from '@/components/containers/Modal.vue';
+import ModalBody from '@/components/containers/ModalBody.vue';
 import Button from '@/components/controls/Button.vue';
-import Modal from '@/components/controls/Modal.vue';
 import RadioGroup from '@/components/controls/RadioGroup.vue';
 import RadioOption from '@/components/controls/RadioOption.vue';
 import SectionLabel from '@/components/controls/SectionLabel.vue';
@@ -31,8 +32,8 @@ const me = computed(() => meta.value?.me);
 <template>
   <Teleport to="body">
     <FadeTransition>
-      <Modal v-if="isOpen" title="Settings" class="dk-settings" content-class="flush" @close="close">
-        <div class="dialog-body">
+      <Modal v-if="isOpen" title="Settings" flush :max-width="640" max-height="min(860px, calc(100dvh - 40px))" @close="close">
+        <ModalBody>
           <section class="dk-set">
             <SectionLabel tag="h3">Appearance</SectionLabel>
             <p class="dk-set-desc">
@@ -97,7 +98,7 @@ const me = computed(() => meta.value?.me);
               </div>
             </div>
           </section>
-        </div>
+        </ModalBody>
       </Modal>
     </FadeTransition>
   </Teleport>
@@ -105,16 +106,9 @@ const me = computed(() => meta.value?.me);
 
 <style scoped>
 /* ---------- Settings ---------- */
-.dk-settings :deep(.dialog) {
-  max-width: 640px;
-  max-height: min(860px, calc(100dvh - 40px));
-}
-.dk-settings .dialog-body {
-  padding: 4px 22px 24px;
-  color: var(--text);
-}
 .dk-set {
   padding-top: 20px;
+  color: var(--text);
 }
 .dk-set-desc {
   font-size: var(--fs-md);
@@ -164,23 +158,11 @@ const me = computed(() => meta.value?.me);
 .dk-theme .btn[aria-pressed='true'] {
   border-color: var(--border-strong);
 }
-.dk-settings .meta-grid {
+.dk-set .meta-grid {
   font-size: var(--fs-md);
 }
 
 @media (max-width: 760px) {
-  .dk-settings :deep(.dialog) {
-    max-height: 90dvh;
-  }
-  .backdrop.dk-settings:not(.dk-leaving) :deep(.dialog) {
-    animation: dk-sheet-in var(--dur) var(--ease-out);
-  }
-  .backdrop.dk-settings.dk-leaving :deep(.dialog) {
-    animation: dk-sheet-out 140ms var(--ease) forwards;
-  }
-  .dk-settings .dialog-body {
-    padding: 0 16px 20px;
-  }
   .dk-set-row {
     padding: 14px;
   }

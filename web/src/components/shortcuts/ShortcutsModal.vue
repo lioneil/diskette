@@ -1,7 +1,8 @@
 <script setup>
 import FadeTransition from '@/components/animations/FadeTransition.vue';
+import Modal from '@/components/containers/Modal.vue';
+import ModalBody from '@/components/containers/ModalBody.vue';
 import Kbd from '@/components/controls/Kbd.vue';
-import Modal from '@/components/controls/Modal.vue';
 import SectionLabel from '@/components/controls/SectionLabel.vue';
 import { useMeta } from '@/composables/useMeta.js';
 import { useShortcutTable } from '@/composables/useShortcutTable.js';
@@ -17,8 +18,8 @@ const { visibleGroups } = useShortcutTable();
 <template>
   <Teleport to="body">
     <FadeTransition>
-      <Modal v-if="isOpen" title="Keyboard shortcuts" class="dk-shortcuts" autofocus-close @close="close">
-        <div class="dialog-body">
+      <Modal v-if="isOpen" title="Keyboard shortcuts" autofocus-close @close="close">
+        <ModalBody>
           <section
             v-for="g in visibleGroups(canWrite)"
             :key="g.scope"
@@ -39,7 +40,7 @@ const { visibleGroups } = useShortcutTable();
               </template>
             </dl>
           </section>
-        </div>
+        </ModalBody>
       </Modal>
     </FadeTransition>
   </Teleport>
@@ -72,17 +73,5 @@ const { visibleGroups } = useShortcutTable();
   padding: 0 2px;
   font-size: var(--fs-sm);
   color: var(--text-dim);
-}
-
-@media (max-width: 760px) {
-  .dk-shortcuts :deep(.dialog) {
-    max-height: 90dvh;
-  }
-  .backdrop.dk-shortcuts:not(.dk-leaving) :deep(.dialog) {
-    animation: dk-sheet-in var(--dur) var(--ease-out);
-  }
-  .backdrop.dk-shortcuts.dk-leaving :deep(.dialog) {
-    animation: dk-sheet-out 140ms var(--ease) forwards;
-  }
 }
 </style>

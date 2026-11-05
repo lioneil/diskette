@@ -1,7 +1,8 @@
 <script setup>
 import FadeTransition from '@/components/animations/FadeTransition.vue';
+import Modal from '@/components/containers/Modal.vue';
+import ModalBody from '@/components/containers/ModalBody.vue';
 import Button from '@/components/controls/Button.vue';
-import Modal from '@/components/controls/Modal.vue';
 import TextField from '@/components/controls/TextField.vue';
 import IconFileText from '@/components/icons/IconFileText.vue';
 import { useAddDocumentModal } from '@/composables/useAddDocumentModal.js';
@@ -13,7 +14,7 @@ const { isOpen, code, kinds, newKind, error, selected, pick, submit, close, sele
   <Teleport to="body">
     <FadeTransition>
       <Modal v-if="isOpen" :title="`Add a document to ${code}`" :max-width="440" @close="close">
-        <div class="dialog-body">
+        <ModalBody>
           <template v-if="kinds.length">
             <p id="add-doc-help">Pick a document type. Arrow keys move, Enter picks.</p>
             <div
@@ -56,7 +57,7 @@ const { isOpen, code, kinds, newKind, error, selected, pick, submit, close, sele
           <p v-if="!error" class="field-hint add-document-modal-hint">
             Name a document type that is not listed, such as runbook.
           </p>
-        </div>
+        </ModalBody>
       </Modal>
     </FadeTransition>
   </Teleport>
