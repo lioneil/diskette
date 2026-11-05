@@ -127,3 +127,24 @@ describe('N on the Planning page', () => {
     expect(reader.active.value).toBeNull();
   });
 });
+
+describe('single keys on the board while a popover is open', () => {
+  afterEach(() => {
+    app?.unmount();
+    document.body.innerHTML = '';
+  });
+
+  it('opens New ticket with C when nothing floats over the board', async () => {
+    const overlay = await mount();
+    press('c');
+    expect(overlay.active.value).toBe('new-ticket');
+  });
+
+  it('ignores C while a popover is open', async () => {
+    const overlay = await mount();
+    const popover = document.body.appendChild(document.createElement('div'));
+    popover.dataset.popover = 'popover';
+    press('c');
+    expect(overlay.active.value).toBeNull();
+  });
+});

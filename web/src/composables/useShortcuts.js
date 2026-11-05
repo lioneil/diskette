@@ -98,7 +98,7 @@ export const useShortcuts = () => {
     }
     const row = findRow('board', e);
     if (!row?.action || (row.write && !canWrite.value)) return;
-    if (!row.mod && (overlay() || isTyping(e.target) || e.altKey)) return;
+    if (!row.mod && (overlay() || isTyping(e.target) || e.altKey || document.querySelector('[data-popover]'))) return;
     if (actions[row.action]() === false) return;
     e.preventDefault();
   };
