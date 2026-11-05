@@ -86,10 +86,6 @@ const { clear, onKeydown } = useSearchInput(model, input, () => props.clearable)
 </template>
 
 <style scoped>
-.search-input {
-  gap: var(--space-2);
-}
-
 .search-input-size-small {
   padding-inline: 8px;
   font-size: 13px;
@@ -97,6 +93,7 @@ const { clear, onKeydown } = useSearchInput(model, input, () => props.clearable)
 
 .search-input-size-small .search-input-field {
   padding-block: 5px;
+  padding-inline: 0;
 }
 
 .search-input-size-large {
@@ -106,6 +103,7 @@ const { clear, onKeydown } = useSearchInput(model, input, () => props.clearable)
 
 .search-input-size-large .search-input-field {
   padding-block: 4px;
+  padding-inline: 0;
 }
 
 .search-input-variant-plain {
@@ -120,6 +118,7 @@ const { clear, onKeydown } = useSearchInput(model, input, () => props.clearable)
   flex: 1;
   align-self: stretch;
   min-width: 0;
+  margin-left: var(--space-2);
   border: 0;
   background: transparent;
   color: var(--text);
@@ -137,6 +136,7 @@ const { clear, onKeydown } = useSearchInput(model, input, () => props.clearable)
 }
 
 .search-input-shortcut {
+  margin-left: var(--space-2);
   height: 18px;
   min-width: 18px;
   padding: 0 5px;
@@ -149,6 +149,7 @@ const { clear, onKeydown } = useSearchInput(model, input, () => props.clearable)
   flex-shrink: 0;
   width: 18px;
   height: 18px;
+  margin-left: var(--space-2);
   padding: 0;
   border-radius: var(--radius-xs);
 }
@@ -168,6 +169,7 @@ const { clear, onKeydown } = useSearchInput(model, input, () => props.clearable)
     width: 28px;
     height: 28px;
     margin-right: -5px;
+    margin-left: var(--space-2);
   }
 
   /* 16px stops phones from zooming into a focused field */

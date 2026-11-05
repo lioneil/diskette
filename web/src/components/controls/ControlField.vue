@@ -13,20 +13,22 @@ const props = defineProps({
 
 <template>
   <Flex
+    align="center"
     :class="[
       'control-field',
       { invalid: props.invalid, disabled: props.disabled, 'control-field-plain': props.variant === 'plain' },
     ]"
   >
-    <Flex v-if="$slots.prepend" tag="span" class="control-field-prepend"><slot name="prepend" /></Flex>
+    <Flex v-if="$slots.prepend" tag="span" align="center" gap="small" class="control-field-prepend"
+      ><slot name="prepend"
+    /></Flex>
     <slot />
-    <Flex v-if="$slots.append" tag="span" class="control-field-append"><slot name="append" /></Flex>
+    <Flex v-if="$slots.append" tag="span" align="center" class="control-field-append"><slot name="append" /></Flex>
   </Flex>
 </template>
 
 <style scoped>
 :where(.control-field) {
-  align-items: center;
   width: 100%;
   min-width: 0;
   background: var(--bg);
@@ -64,16 +66,10 @@ const props = defineProps({
 
 :where(.control-field-prepend),
 :where(.control-field-append) {
-  display: flex;
-  align-items: center;
   flex-shrink: 0;
 }
 
-:where(.control-field-prepend) {
-  gap: var(--space-2);
-}
-
-.control-field-prepend :slotted(svg) {
+.control-field-prepend > :slotted(svg) {
   width: 16px;
   height: 16px;
   color: var(--text-dim);

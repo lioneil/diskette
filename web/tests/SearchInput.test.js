@@ -2,6 +2,7 @@
 import { createApp, h, nextTick, ref } from 'vue';
 import { afterEach, describe, expect, it } from 'vitest';
 import SearchInput from '@/components/controls/SearchInput.vue';
+import autofocus from '@/directives/autofocus.js';
 
 let app;
 const host = document.createElement('div');
@@ -9,6 +10,7 @@ const host = document.createElement('div');
 // Renders the control with the props and slots into the host, and returns its root element.
 function mount(props, slots) {
   app = createApp({ render: () => h(SearchInput, { label: 'Filter', ...props }, slots) });
+  app.directive('autofocus', autofocus);
   app.mount(host);
   return host.firstElementChild;
 }

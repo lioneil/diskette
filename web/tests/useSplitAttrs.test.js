@@ -1,5 +1,5 @@
 // @vitest-environment happy-dom
-import { createApp, h } from 'vue';
+import { createApp, h, nextTick, reactive } from 'vue';
 import { afterEach, describe, expect, it } from 'vitest';
 import { useSplitAttrs } from '@/composables/useSplitAttrs.js';
 
@@ -40,6 +40,15 @@ describe('useSplitAttrs', () => {
       onKeydown,
     });
     expect(elementAttrs.value).toEqual({ id: 'name-1', 'aria-label': 'Name', onKeydown });
+  });
+
+  it('follows an attribute that changes', async () => {
+    const attrs = reactive({ 'aria-activedescendant': 'a' });
+    const { elementAttrs } = setupIn(() => useSplitAttrs(), attrs);
+    expect(elementAttrs.value['aria-activedescendant']).toBe('a');
+    attrs['aria-activedescendant'] = 'b';
+    await nextTick();
+    expect(elementAttrs.value['aria-activedescendant']).toBe('b');
   });
 
   it('keeps the class and style off the element', () => {

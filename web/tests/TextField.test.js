@@ -1,7 +1,8 @@
 // @vitest-environment happy-dom
 import { createApp, h } from 'vue';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import TextField from '@/components/controls/TextField.vue';
+import autofocus from '@/directives/autofocus.js';
 
 let app;
 const host = document.createElement('div');
@@ -9,11 +10,16 @@ const host = document.createElement('div');
 // Renders the control with the props into the host, and returns its root element.
 function mount(props) {
   app = createApp({ render: () => h(TextField, props) });
+  app.directive('autofocus', autofocus);
+  document.body.append(host);
   app.mount(host);
   return host.firstElementChild;
 }
 
-afterEach(() => app?.unmount());
+afterEach(() => {
+  app?.unmount();
+  host.remove();
+});
 
 describe('TextField', () => {
   it('has the text-field class on its root', () => {
@@ -84,6 +90,34 @@ describe('TextField', () => {
     expect(el.querySelector('input').classList.contains('x')).toBe(false);
     expect(el.querySelector('input').getAttribute('name')).toBe('title');
     expect(el.hasAttribute('name')).toBe(false);
+  });
+
+  it('emits commit on Enter with the default prevented', () => {
+    const onCommit = vi.fn();
+    const input = mount({ onCommit }).querySelector('input');
+    const event = new KeyboardEvent('keydown', { key: 'Enter', cancelable: true, bubbles: true });
+    input.dispatchEvent(event);
+    expect(onCommit).toHaveBeenCalledTimes(1);
+    expect(event.defaultPrevented).toBe(true);
+  });
+
+  it('emits cancel on Escape with the default prevented', () => {
+    const onCancel = vi.fn();
+    const input = mount({ onCancel }).querySelector('input');
+    const event = new KeyboardEvent('keydown', { key: 'Escape', cancelable: true, bubbles: true });
+    input.dispatchEvent(event);
+    expect(onCancel).toHaveBeenCalledTimes(1);
+    expect(event.defaultPrevented).toBe(true);
+  });
+
+  it('focuses the input on mount with autofocus', () => {
+    const input = mount({ autofocus: true }).querySelector('input');
+    expect(document.activeElement).toBe(input);
+  });
+
+  it('leaves the input unfocused without autofocus', () => {
+    const input = mount({}).querySelector('input');
+    expect(document.activeElement).not.toBe(input);
   });
 
   it('adds the inherit size class', () => {

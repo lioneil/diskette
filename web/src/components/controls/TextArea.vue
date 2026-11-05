@@ -61,6 +61,9 @@ const { describedBy, showsHint } = useDescribedBy({ hintId, hasHint, errorId, is
 
 :where(.text-area-size-default) {
   font-size: var(--fs-ui);
+}
+
+.text-area-size-default .text-area-input {
   line-height: 1.45;
 }
 
