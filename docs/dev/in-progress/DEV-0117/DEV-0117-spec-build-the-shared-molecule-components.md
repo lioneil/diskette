@@ -59,7 +59,7 @@ The ticket builds the components that markup repeated across folders turns into,
 
 - In this ticket the existing elements gain it beside their classes: `data-popover="menu"` on both `DropMenu` panels, `data-popover="popover"` on the `TicketMeta` label popover and the `SprintChip` popover, `data-popover="link"` on the `BodyEditor` link popover.
 - `useFocusTrap` reads `[data-popover="menu"], [data-popover="popover"]`; `useEscapeClose` reads `[data-popover="menu"]`; `useShortcuts` and `useDrawerShortcuts` read `[data-popover]`; `useDropMenu` reads `[role^="menuitem"]`.
-- Behavior stays as it is, except that the open sprint popover now pauses single-key shortcuts and lets Tab move within it, as the label popover does. The user chose this on 2026-11-05.
+- Behavior stays as it is, except that the open sprint popover now pauses single-key shortcuts and lets Tab move within it, as the label popover does. The user chose this on 2026-11-05. The guide rehearsal found that the board's single keys (such as `c` for New ticket) never checked for an open popover, only key sequences did, so `useShortcuts` now checks `[data-popover]` on that path too: while any menu or popover is open, single board keys do nothing.
 - The two test files' fixtures move to the attribute.
 
 ### Amendment: call sites whose classes the new components own

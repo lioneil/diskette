@@ -209,7 +209,7 @@
 
 ## User Testing Guide
 
-*Rehearsal: a subagent drives the behavior steps 2 to 6 once in a browser before hand-off and records the result here; the look of the board is the user's check, with no scripted captures.*
+*Rehearsed 2026-11-05: driven once (steps 2 to 6), 2 steps corrected and re-driven.*
 *Needs you: steps 7 and 8, the look of the board.*
 
 ### Setup
@@ -221,8 +221,8 @@
 
 1. Open the board at full width.
 2. Open any ticket. Press `.` to open its menu, then press `e`. Expect the menu to stay open and nothing else to happen. Press Escape: the menu closes and the drawer stays.
-3. In the drawer, open the labels picker, type `bu`, press Tab. Expect the focus to stay in the picker.
-4. Edit the body, select a word and press Ctrl+K to add a link. Press Tab a few times. Expect the focus to stay inside the editor.
+3. In the drawer, press `l` to open the labels picker, type `bu`, press Tab. Expect the focus to move to the picker's Done button and stay in the picker.
+4. Press `e` to edit the body, select a word and click the Link button in the editor toolbar. Press Tab three times. Expect the focus to go to the link form's Apply button, then the body text, then the editor's Cancel button. Press Escape to close the link form, then Escape again to leave the edit without saving a change; the drawer stays open.
 5. Close the drawer. Click the sprint timer in the app bar. With its popover open, press `c`. Expect no New ticket dialog.
 6. Press Escape. The popover closes. Press `c` again: New ticket opens. Close it.
 7. Look at the board, a ticket drawer, the Planning page and the command palette (Ctrl+P), in the light and the dark theme. Expect them to look as on `main`.
