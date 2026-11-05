@@ -4,13 +4,13 @@ type: feature
 priority: Medium
 reporter: lioneil
 labels: [web]
-points: 8
+points: 5
 created: 2026-11-02T21:52:34+08:00
-updated: 2026-11-06T03:36:59+08:00
-links: {relates: [DEV-0082, DEV-0085, DEV-0057]}
+updated: 2026-11-06T03:55:16+08:00
+links: {blocks: [DEV-0129], relates: [DEV-0082, DEV-0085, DEV-0057]}
 ---
 
-A Tickets page lists every ticket in the repository in one paginated table that can be searched, filtered and sorted, including done tickets from closed sprints and, on request, archived ones. Requested by the user on 2026-11-02, who asked whether the board needs a Backlog page or a page showing every ticket; pagination added at the user's request on 2026-11-06, as a standard index page.
+A Tickets page lists every ticket in the repository in one table that can be searched, filtered and sorted, including done tickets from closed sprints and, on request, archived ones. Requested by the user on 2026-11-02, who asked whether the board needs a Backlog page or a page showing every ticket.
 
 ### Need / Pain / Gain
 
@@ -24,7 +24,7 @@ One place to answer questions about the whole project: what is unestimated, what
 
 ### User Story
 
-As anyone using the board, I want to see every ticket in one sortable, filterable, paginated table so I can find and review tickets across all columns and sprints.
+As anyone using the board, I want to see every ticket in one sortable, filterable table so I can find and review tickets across all columns and sprints.
 
 ### Acceptance Criteria
 
@@ -34,19 +34,16 @@ As anyone using the board, I want to see every ticket in one sortable, filterabl
 4. [ ] Pressing a row opens the ticket in the drawer on top of the table, as the board and the Planning page do, at `/tickets/<code>`.
 5. [ ] The page header shows how many tickets the table lists ("128 tickets", or "12 of 128 tickets" with a filter).
 6. [ ] A ticket created, changed, moved or deleted by the CLI, an agent or another browser appears, updates or leaves the table without a reload.
-7. [ ] The table shows one page of tickets at a time, 50 by default, with a page size menu (25, 50, 100) kept in browser storage. A footer under the table shows the range ("51 to 100 of 128") and Previous, page number and Next controls; Previous is disabled on the first page and Next on the last.
-8. [ ] The page number is in the URL (`/tickets?page=3`), so a reload, the browser's Back and a shared link keep it. Opening a row keeps the page (`/tickets/<code>?page=3`), and closing the drawer returns to it.
-9. [ ] Changing the search, a filter, the sort, Show archived or the page size returns to page 1. A live update keeps the current page, and when tickets leave so that the page no longer exists, the table moves to the last page.
 
 ### Feature checklist
 
 #### Settings entry
 
-N/A: no Settings modal entry. The sort, the Show archived switch and the page size are remembered in browser storage, like the board's sort.
+N/A: no option. The sort and the Show archived switch are remembered in browser storage, like the board's sort.
 
 #### Keyboard shortcut
 
-G then T opens the page, beside G then P (Planning) and G then B (the board), and gets its row in the Keyboard shortcuts modal's Go to section. "/" focuses the search field. Neither is a browser-reserved key. Paging has no shortcut of its own: the footer controls are reached by Tab, and Page Up and Page Down stay with the page scroll.
+G then T opens the page, beside G then P (Planning) and G then B (the board), and gets its row in the Keyboard shortcuts modal's Go to section. "/" focuses the search field. Neither is a browser-reserved key.
 
 #### Context menu entry
 
@@ -54,19 +51,19 @@ N/A for this ticket: rows open the drawer, whose More actions menu holds Copy li
 
 #### Keyboard navigation
 
-Tab reaches the search field, the filter menus, the Show archived switch, the column headings (Enter or Space sorts) and then the table as one stop. Up and Down move between rows, Home and End to the first and last row of the page, Enter opens the focused row in the drawer, and closing the drawer returns focus to that row. After the table, Tab reaches the page size menu (the arrows change it without opening, like a native select) and the Previous, page number and Next buttons; changing the page moves focus to the table's first row.
+Tab reaches the search field, the filter menus, the Show archived switch, the column headings (Enter or Space sorts) and then the table as one stop. Up and Down move between rows, Home and End to the first and last, Enter opens the focused row in the drawer, and closing the drawer returns focus to that row.
 
 #### Accessibility
 
-The table is a native `table` with a caption naming the page, `scope="col"` headings and `aria-sort` on the sorted heading. A sort or filter change announces the new count through `useAnnounce`, and a page change announces the range ("Showing 51 to 100 of 128"). The footer is a `nav` named "Pagination", the current page button has `aria-current="page"`, and the Previous and Next buttons have accessible names. Focus rings and contrast use the board's tokens in both themes. No motion.
+The table is a native `table` with a caption naming the page, `scope="col"` headings and `aria-sort` on the sorted heading. A sort or filter change announces the new count through `useAnnounce`. Focus rings and contrast use the board's tokens in both themes. No motion.
 
 #### Components and styling
 
-Reuses `SearchInput`, `FilterPopover` and `SortControl` patterns from the board toolbar, `TypeGlyph`, `PriorityMark`, `Avatar`, the status dot and the points badge from the Planning rows, and the drawer. The table is a new component, `TicketTable.vue`, since no page draws a table today, built on the `PlainTable` family in `containers/`. The footer is a new `Pagination` control in `controls/` (page size menu, range and page buttons) so later index pages reuse it. A mockup of the page at 1440 px and 390 px, in both themes, with a sorted column, a filter applied and the pagination footer on a middle page, is approved before the UI is built.
+Reuses `SearchInput`, `FilterPopover` and `SortControl` patterns from the board toolbar, `TypeGlyph`, `PriorityMark`, `Avatar`, the status dot and the points badge from the Planning rows, and the drawer. The table is a new component, `TicketTable.vue`, since no page draws a table today. A mockup of the page at 1440 px and 390 px, in both themes, with a sorted column and a filter applied, is approved before the UI is built.
 
 #### Responsive layout
 
-At 1440 px every column shows. At 390 px each row stacks as the Planning rows do: type, code and title on the first line, column, priority, assignee and points on the second, and the Sprint and Updated columns hide; the sort moves into a dropdown, and the footer shows Previous, "Page 2 of 3" and Next, with the page size menu on its own line. No sideways page scroll.
+At 1440 px every column shows. At 390 px each row stacks as the Planning rows do: type, code and title on the first line, column, priority, assignee and points on the second, and the Sprint and Updated columns hide; the sort moves into a dropdown. No sideways page scroll.
 
 #### Read-only board
 
@@ -74,15 +71,15 @@ A viewer without write access sees the same table and opens tickets read-only in
 
 #### Empty, loading and error states
 
-Loading shows skeleton rows. A repository with no tickets shows an illustration and "No tickets yet", with New ticket for a writer. A filter with no match shows "No tickets match" and a Clear filters button, with no pagination footer. A single page of results hides the page buttons and keeps the range. A failed load shows the board's error illustration with Retry.
+Loading shows skeleton rows. A repository with no tickets shows an illustration and "No tickets yet", with New ticket for a writer. A filter with no match shows "No tickets match" and a Clear filters button. A failed load shows the board's error illustration with Retry.
 
 #### Live updates
 
-The table refreshes from the board's live updates, as the board and the Planning page do, keeping the sort, the filter, the page and the focused row; when the page no longer exists, it moves to the last page.
+The table refreshes from the board's live updates, as the board and the Planning page do, keeping the sort, the filter and the focused row.
 
 #### CLI, MCP and API parity
 
-Unchanged: `diskette list [QUERY] --all`, the MCP list tool and `GET /api/v1/tickets?q=…&all=1` already return the same tickets. The page paginates in the browser over that list, which a local repository keeps small enough to load whole; server-side paging is left out.
+Unchanged: `diskette list [QUERY] --all`, the MCP list tool and `GET /api/v1/tickets?q=…&all=1` already return the same tickets.
 
 #### Bulk operations
 
@@ -98,10 +95,10 @@ The Keyboard shortcuts modal's G then T row, and the README's tour of the board 
 - Selecting several rows to change them at once.
 - Choosing which columns the table shows, or saving named views.
 - A separate Backlog page.
-- Server-side pagination (`limit` and `offset` on the API, MCP and CLI).
-- Infinite scroll.
+- Pagination, which DEV-0129 adds on top of this table.
 
 ### Additional Information
 
 - Where: `web/src/router.js` (the `/tickets/:code?` route), `web/src/components/sidebar/Sidebar.vue` (the link), `web/src/composables/useShortcutTable.js` (G then T), `web/src/composables/useBoardView.js` and `useBoardFilters.js` (search and filters to share), `web/src/api/tickets.js` (`listTickets(q, all)`).
+- Followed by DEV-0129 (pagination).
 - Related: DEV-0082 (editing from Planning rows), DEV-0085 (search on the Planning page), DEV-0084 (the README).
