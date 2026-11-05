@@ -258,9 +258,6 @@ const {
     grid-column: 1 / -1;
     width: 100%;
   }
-  .dk-link-panel :deep(.input) {
-    font-size: 16px;
-  }
   .dk-unlink {
     min-width: 28px;
     min-height: 28px;

@@ -1,42 +1,69 @@
 <script setup>
-import { useId } from 'vue';
-import ControlHint from './ControlHint.vue';
+import Block from '@/components/containers/Block.vue';
+import ControlHint from '@/components/controls/ControlHint.vue';
+import ControlSelection from '@/components/controls/ControlSelection.vue';
+import { useControlHint } from '@/composables/useControlHint.js';
+import { useDescribedBy } from '@/composables/useDescribedBy.js';
+import { useRadioGroup } from '@/composables/useRadioGroup.js';
 
-/**
- * A labelled radio button for a group that shares one v-model, with an optional hint under its label that describes
- * the radio. Other attributes, such as the group's `name`, go to the input.
- */
-defineProps({
-  /** The value the group's v-model takes when this option is chosen. */
+/** A labelled radio button for a `RadioGroup`, with an optional hint under its label that describes the radio. */
+const props = defineProps({
+  /** The value the group's model takes when this option is chosen. */
   value: { type: String, required: true },
   /** Help shown under the label and read as the radio's description. */
   hint: { type: String, default: '' },
 });
-const model = defineModel({ type: String, default: '' });
-defineOptions({ inheritAttrs: false });
-const hintId = useId();
+const { model, name } = useRadioGroup();
+const { hintId, hasHint } = useControlHint(props);
+const { describedBy } = useDescribedBy({ hintId, hasHint });
 </script>
 
 <template>
-  <div class="radio-option">
-    <label class="radio">
-      <input
-        v-bind="$attrs"
-        v-model="model"
-        type="radio"
-        :value="value"
-        :aria-describedby="hint ? hintId : undefined"
-      />
+  <Block class="radio-option">
+    <ControlSelection v-model="model" type="radio" :name="name" :value="props.value" :aria-describedby="describedBy">
+      <template #visual="{ checked }">
+        <Block tag="span" class="radio-option-dot">
+          <Block tag="span" :class="['radio-option-dot-mark', { 'radio-option-dot-mark-checked': checked }]" />
+        </Block>
+      </template>
       <slot />
-    </label>
-    <ControlHint v-if="hint" :id="hintId" class="radio-hint">{{ hint }}</ControlHint>
-  </div>
+    </ControlSelection>
+    <ControlHint v-if="hasHint" :id="hintId" class="radio-option-hint">{{ props.hint }}</ControlHint>
+  </Block>
 </template>
 
 <style scoped>
-/* The hint starts under the label text: the 16px radio plus its 8px gap. The scoped attribute also lets it outrank a
-   dialog body's paragraph margin. */
-.radio-hint {
-  margin: 2px 0 0 24px;
+.radio-option-dot {
+  display: grid;
+  place-content: center;
+  width: 16px;
+  height: 16px;
+  border: 1.5px solid var(--border-strong);
+  border-radius: 50%;
+  background: var(--surface);
+  transition: border-color var(--dur-instant) var(--ease);
+}
+
+.radio-option-dot:has(.radio-option-dot-mark-checked) {
+  border-color: var(--accent);
+}
+
+.radio-option-dot-mark {
+  display: block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--accent);
+  transform: scale(0);
+  transition: transform var(--dur-instant) var(--ease-out);
+}
+
+.radio-option-dot-mark.radio-option-dot-mark-checked {
+  transform: scale(1);
+}
+
+/* The hint starts under the label text: the 16px radio plus its 8px gap. */
+.radio-option .radio-option-hint {
+  margin: var(--space-1) 0 0 24px;
 }
 </style>

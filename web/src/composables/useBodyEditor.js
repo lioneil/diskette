@@ -167,7 +167,7 @@ export const useBodyEditor = (ticket, writes, { area, mount, scroller }) => {
 
   const focusText = () => {
     if (tab.value === 'visual' && editor) editor.commands.focus('start', { scrollIntoView: false });
-    else area.value?.querySelector('.dk-src')?.focus({ preventScroll: true });
+    else area.value?.querySelector('textarea')?.focus({ preventScroll: true });
   };
 
   // Replaces the Visual tab's text with draft, outside the undo history.

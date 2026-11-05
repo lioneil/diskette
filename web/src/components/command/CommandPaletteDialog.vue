@@ -27,7 +27,9 @@ const { selected, select, runAt, onKeydown } = useListNavigation(items, choose, 
     <template #head>
       <SearchInput
         v-model="query"
-        focus
+        size="large"
+        variant="plain"
+        autofocus
         :shortcut="false"
         :placeholder="commandMode ? 'Type a command' : 'Search tickets by code or title'"
         label="Search tickets, or type > for commands"
@@ -39,7 +41,7 @@ const { selected, select, runAt, onKeydown } = useListNavigation(items, choose, 
         spellcheck="false"
         @keydown="onKeydown"
       >
-        <template #prefix>
+        <template #prepend>
           <IconSearch />
           <span v-if="commandMode" class="dk-mode" role="img" aria-label="Commands" title="Commands"
             ><IconSquareTerminal
@@ -142,9 +144,6 @@ const { selected, select, runAt, onKeydown } = useListNavigation(items, choose, 
 .backdrop.dk-leaving :deep(.dialog) {
   animation: dk-sink 130ms var(--ease) forwards;
 }
-.dk-palette :deep(.dialog-head .field-text input) {
-  font-size: var(--fs-base);
-}
 .dk-palette .palette-row .code {
   color: var(--text-dim);
   font-variant-numeric: tabular-nums;
@@ -200,9 +199,6 @@ const { selected, select, runAt, onKeydown } = useListNavigation(items, choose, 
 @media (max-width: 760px) {
   .backdrop.dk-palette {
     padding: 6px 6px 12px;
-  }
-  .dk-palette :deep(.dialog-head .field-text input) {
-    font-size: 16px;
   }
   .dk-palette .palette-row {
     padding: 11px 10px;

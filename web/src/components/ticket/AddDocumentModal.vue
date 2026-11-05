@@ -43,6 +43,7 @@ const { isOpen, code, kinds, newKind, error, selected, pick, submit, close, sele
             <TextField
               v-model="newKind"
               autofocus
+              class="add-document-modal-kind"
               label="New document type"
               :error-messages="error"
               autocomplete="off"
@@ -52,7 +53,9 @@ const { isOpen, code, kinds, newKind, error, selected, pick, submit, close, sele
             />
             <Button variant="outline" @click="submit">Add</Button>
           </div>
-          <p v-if="!error" class="field-hint">Name a document type that is not listed, such as runbook.</p>
+          <p v-if="!error" class="field-hint add-document-modal-hint">
+            Name a document type that is not listed, such as runbook.
+          </p>
         </div>
       </Modal>
     </FadeTransition>
@@ -99,13 +102,11 @@ const { isOpen, code, kinds, newKind, error, selected, pick, submit, close, sele
   align-items: flex-end;
   gap: 8px;
 }
-.dk-new-kind-row :deep(.field) {
+.add-document-modal-kind {
   flex: 1;
   min-width: 0;
 }
-@media (max-width: 760px) {
-  .dk-new-kind-row :deep(.input) {
-    font-size: 16px;
-  }
+.add-document-modal-hint {
+  padding-left: var(--space-3);
 }
 </style>

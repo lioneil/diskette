@@ -16,7 +16,13 @@ const { menus, anyMenuFilter, count, clear } = useBoardFilters();
   <PageHeader title="Board">
     <span class="dk-head-count" aria-live="polite">{{ count }}</span>
     <div class="dk-tools" role="toolbar" aria-label="Filter and sort">
-      <SearchInput v-model="text" clearable />
+      <SearchInput
+        v-model="text"
+        class="board-toolbar-filter"
+        clearable
+        label="Filter by code or title"
+        placeholder="Filter by code or title"
+      />
       <div class="dk-filterbar">
         <div class="dk-filters">
           <FilterPopover
@@ -51,6 +57,10 @@ const { menus, anyMenuFilter, count, clear } = useBoardFilters();
   justify-content: flex-end;
   gap: 8px;
   margin-left: 6px;
+}
+.board-toolbar-filter {
+  flex: 0 1 240px;
+  min-width: 120px;
 }
 .dk-filterbar {
   min-width: 0;
@@ -90,6 +100,11 @@ const { menus, anyMenuFilter, count, clear } = useBoardFilters();
   }
   .dk-tools {
     display: contents;
+  }
+  .board-toolbar-filter {
+    flex: 1 1 160px;
+    width: auto;
+    margin-left: 6px;
   }
   .dk-filterbar {
     flex: 1 1 100%;

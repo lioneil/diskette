@@ -41,6 +41,8 @@ const { isEditing, draft, error, session, begin, commit, cancel, leave, keep, ta
       <TextField
         v-else-if="isEditing"
         v-model="draft"
+        class="ticket-title-field"
+        size="inherit"
         label=""
         autofocus="select"
         aria-label="Title"
@@ -84,24 +86,8 @@ const { isEditing, draft, error, session, begin, commit, cancel, leave, keep, ta
   border-color: var(--border-strong);
   background: var(--surface);
 }
-.kd-title :deep(.field) {
+.ticket-title-field {
   width: calc(100% + 16px);
   margin: -4px -8px;
-}
-/* The title field takes the heading's font, so its height follows the font. */
-.kd-title :deep(.input) {
-  font: inherit;
-  height: auto;
-  padding-block: 9px;
-}
-.kd-title :deep(.field-hint) {
-  margin: 8px 0 0;
-  font-size: var(--fs-sm);
-  color: var(--error);
-}
-@media (max-width: 760px) {
-  .kd-title :deep(.input) {
-    font-size: 16px;
-  }
 }
 </style>

@@ -56,7 +56,7 @@ const rows = [
                 :error-messages="pointsError"
                 @commit="submit"
               />
-              <div v-else class="field">
+              <div v-else class="field new-ticket-modal-menu-field">
                 <span :id="`nt-${s.field}`" class="field-label">{{ s.label }}</span>
                 <DropMenu
                   :items="menus[s.field]"
@@ -112,6 +112,10 @@ const rows = [
   padding: 2px;
   margin: -2px;
 }
+.new-ticket-modal-menu-field {
+  gap: var(--space-1);
+}
+
 .dk-form-row {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -134,7 +138,6 @@ const rows = [
   .dk-form-row {
     grid-template-columns: 1fr;
   }
-  .dk-form .input,
   .dk-form .select {
     font-size: 16px;
   }

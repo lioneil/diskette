@@ -1,10 +1,18 @@
 <script setup>
-/**
- * The dim line of help under a control. The control that owns it places it and points its `aria-describedby` at the
- * hint's id, which arrives as an attribute.
- */
+const props = defineProps({
+  /** The id the control's `aria-describedby` points to. */
+  id: { type: String, required: true },
+});
 </script>
 
 <template>
-  <p class="field-hint"><slot /></p>
+  <p :id="props.id" class="control-hint"><slot /></p>
 </template>
+
+<style scoped>
+.control-hint {
+  margin: 0;
+  font-size: 12px;
+  color: var(--text-dim);
+}
+</style>

@@ -1,50 +1,28 @@
 <script setup>
 import { useId } from 'vue';
-import RadioOption from './RadioOption.vue';
+import ControlGroup from '@/components/controls/ControlGroup.vue';
+import { useRadioGroup } from '@/composables/useRadioGroup.js';
 
 /**
- * A labelled group of radio buttons that share one choice. The label is the group's legend, and every option's input
- * takes the group's name, so the arrow keys move between them.
+ * A labelled group of `RadioOption` children that share one choice. The label is the group's legend, and every
+ * option's input takes the group's name, so the arrow keys move between them.
  */
-
-/**
- * One option of the group.
- *
- * @typedef {object} Option
- * @property {string} value - The value the v-model takes when the option is chosen.
- * @property {string} label - The option's visible label.
- * @property {string} [hint] - Help shown under the option's label and read as its description.
- */
-defineProps({
+const props = defineProps({
   /** The group's legend. */
   label: { type: String, required: true },
-  /** The options, in order. */
-  options: { type: /** @type {import('vue').PropType<Option[]>} */ (Array), required: true },
 });
 const model = defineModel({ type: String, default: '' });
-const name = useId();
+useRadioGroup({ model, name: useId() });
 </script>
 
 <template>
-  <fieldset class="radio-group">
-    <legend>{{ label }}</legend>
-    <RadioOption
-      v-for="option in options"
-      :key="option.value"
-      v-model="model"
-      :name="name"
-      :value="option.value"
-      :hint="option.hint"
-    >
-      {{ option.label }}
-    </RadioOption>
-  </fieldset>
+  <ControlGroup :legend="props.label" class="radio-group"><slot /></ControlGroup>
 </template>
 
 <style scoped>
-.radio-group legend {
-  margin-bottom: 10px;
-  font-size: var(--fs-ui);
-  font-weight: 600;
+.radio-group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
 }
 </style>

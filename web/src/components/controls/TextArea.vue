@@ -1,33 +1,102 @@
 <script setup>
-import { computed, useId } from 'vue';
+import Flex from '@/components/containers/Flex.vue';
+import ControlErrorMessages from '@/components/controls/ControlErrorMessages.vue';
+import ControlField from '@/components/controls/ControlField.vue';
+import ControlHint from '@/components/controls/ControlHint.vue';
+import ControlLabel from '@/components/controls/ControlLabel.vue';
+import { useControlHint } from '@/composables/useControlHint.js';
+import { useControlId } from '@/composables/useControlId.js';
+import { useDescribedBy } from '@/composables/useDescribedBy.js';
+import { useErrorMessages } from '@/composables/useErrorMessages.js';
+import { useSplitAttrs } from '@/composables/useSplitAttrs.js';
 import { makeControlProps } from '@/props/makeControlProps.js';
-import ControlHint from './ControlHint.vue';
 
-/** A labelled multi-line field. Other attributes go to the textarea. */
+/** A labelled multi-line field. The class and style go to the root, and other attributes go to the textarea. */
 const props = defineProps(
   /** The shared control props come from makeControlProps: label, hint, errorMessages and disabled. */
-  makeControlProps(),
+  makeControlProps({
+    /** The text size: `default` sets the control's own, `inherit` takes the surrounding text's. */
+    size: { type: /** @type {import('vue').PropType<'default' | 'inherit'>} */ (String), default: 'default' },
+    /** The look of the box: `outlined` draws the border, `plain` leaves the control bare. */
+    variant: { type: /** @type {import('vue').PropType<'outlined' | 'plain'>} */ (String), default: 'outlined' },
+  }),
 );
 const model = defineModel({ type: String, default: '' });
 defineOptions({ inheritAttrs: false });
-const id = useId();
-const errorMessage = computed(() => [props.errorMessages].flat().find(Boolean) ?? '');
-const describedby = computed(() => (errorMessage.value && `${id}-error`) || (props.hint && `${id}-hint`) || undefined);
+const { controlId } = useControlId();
+const { rootAttrs, elementAttrs } = useSplitAttrs();
+const { hintId, hasHint } = useControlHint(props);
+const { errorId, messages, isInvalid } = useErrorMessages(props);
+const { describedBy, showsHint } = useDescribedBy({ hintId, hasHint, errorId, isInvalid });
 </script>
 
 <template>
-  <div :class="['field', { invalid: errorMessage }]">
-    <label v-if="label" class="field-label" :for="id">{{ label }}</label>
-    <textarea
-      v-bind="$attrs"
-      :id="id"
-      v-model="model"
-      class="textarea"
-      :disabled="disabled"
-      :aria-invalid="errorMessage ? 'true' : undefined"
-      :aria-describedby="describedby"
-    ></textarea>
-    <p v-if="errorMessage" :id="`${id}-error`" class="field-hint">{{ errorMessage }}</p>
-    <ControlHint v-else-if="hint" :id="`${id}-hint`">{{ hint }}</ControlHint>
-  </div>
+  <Flex
+    direction="column"
+    gap="x-small"
+    v-bind="rootAttrs"
+    :class="['text-area', `text-area-size-${props.size}`, { invalid: isInvalid }]"
+  >
+    <ControlLabel v-if="props.label" :for="controlId">{{ props.label }}</ControlLabel>
+    <ControlField :invalid="isInvalid" :disabled="props.disabled" :variant="props.variant">
+      <textarea
+        v-bind="elementAttrs"
+        :id="controlId"
+        v-model="model"
+        class="text-area-input"
+        :disabled="props.disabled"
+        :aria-invalid="isInvalid ? 'true' : undefined"
+        :aria-describedby="describedBy"
+      ></textarea>
+    </ControlField>
+    <ControlHint v-if="showsHint" :id="hintId" class="text-area-message">{{ props.hint }}</ControlHint>
+    <ControlErrorMessages v-if="isInvalid" :id="errorId" :messages="messages" class="text-area-message" />
+  </Flex>
 </template>
+
+<style scoped>
+:where(.text-area) {
+  min-width: 0;
+}
+
+:where(.text-area-size-default) {
+  font-size: var(--fs-ui);
+}
+
+.text-area-size-default .text-area-input {
+  line-height: 1.45;
+}
+
+@media (max-width: 760px) {
+  :where(.text-area) {
+    font-size: 16px;
+  }
+}
+
+.text-area .text-area-message {
+  padding-left: var(--space-3);
+}
+
+.text-area-input {
+  display: block;
+  flex: 1;
+  width: 100%;
+  min-height: var(--text-area-min-height, 82px);
+  padding: 9px 11px;
+  border: 0;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  outline: none;
+  resize: vertical;
+}
+
+.text-area-input::placeholder {
+  color: var(--text-dim);
+}
+
+.text-area-input:disabled {
+  color: var(--text-dim);
+  cursor: not-allowed;
+}
+</style>
