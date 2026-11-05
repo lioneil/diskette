@@ -56,8 +56,10 @@ export default [
       'local/no-littering': 'error',
       'local/class-name-prefix': [
         'error',
-        // FadeTransition sets dk-entering and dk-leaving on the root it wraps, beside the seven default state classes.
+        // FadeTransition sets dk-entering and dk-leaving on the root it wraps, and the Modal parts take flushed when the dialog is flush, beside the seven default state classes.
         {
+          // Modal's root is the scrim, which FadeTransition marks; the dialog inside carries the `modal` class.
+          allow: { 'containers/Modal.vue': ['dk-leaving'] },
           modifiers: [
             'active',
             'checked',
@@ -66,6 +68,7 @@ export default [
             'loading',
             'open',
             'selected',
+            'flushed',
             'dk-entering',
             'dk-leaving',
           ],

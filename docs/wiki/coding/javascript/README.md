@@ -19,7 +19,7 @@ How Codrasil writes JavaScript: plain modules, arrow functions, JSDoc on every e
 
 ## The Idea
 
-Codrasil writes plain JavaScript and describes its types in JSDoc. The TypeScript compiler reads those comments through `checkJs`, so a call with the wrong argument fails `npm run lint` while the source stays free of a build step for types. A repository that already uses TypeScript follows the [TypeScript guide](https://github.com/codrasil/coding/blob/e20093331ed1a1cced401f99c2d5ab00ce5a7bb8/typescript/README.md) instead, which keeps everything here and changes only what types require.
+Codrasil writes plain JavaScript and describes its types in JSDoc. The TypeScript compiler reads those comments through `checkJs`, so a call with the wrong argument fails `npm run lint` while the source stays free of a build step for types. A repository that already uses TypeScript follows the [TypeScript guide](https://github.com/codrasil/coding/blob/dc78071c80944a230b3fa149b8b894732df79d88/typescript/README.md) instead, which keeps everything here and changes only what types require.
 
 <table>
 <tr>

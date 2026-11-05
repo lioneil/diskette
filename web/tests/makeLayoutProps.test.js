@@ -7,7 +7,7 @@ describe('makeLayoutProps', () => {
     expect(Object.keys(props)).toEqual(expect.arrayContaining(['tag', 'gap']));
     expect(props.tag.default).toBe('div');
     expect(props.tag.type).toBe(String);
-    expect(props.gap.default).toBe('none');
+    expect(props.gap.default).toBe('default');
     expect(props.gap.type).toBe(String);
   });
 

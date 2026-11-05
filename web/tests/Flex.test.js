@@ -16,10 +16,10 @@ function mount(props, slots) {
 afterEach(() => app?.unmount());
 
 describe('Flex', () => {
-  it('defaults to a row of stretched, start-justified children with no gap', () => {
+  it('defaults to a row of stretched, start-justified children at the default gap', () => {
     const el = mount({});
     expect(el.tagName).toBe('DIV');
-    expect(el.className).toBe('flex flex-row flex-align-stretch flex-justify-start flex-gap-none');
+    expect(el.className).toBe('flex flex-row flex-align-stretch flex-justify-start flex-gap-default');
   });
 
   it('renders the element named by tag and keeps its aria attributes', () => {

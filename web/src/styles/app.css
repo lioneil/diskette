@@ -85,14 +85,7 @@ body.dk-resizing {
   .dk-sprint-popover,
   .dk-sprint-sheet,
   .dk-live.pulse,
-  .dk-live.pulse .arc,
-  .backdrop,
-  .backdrop .dialog,
-  .backdrop.dk-leaving,
-  .backdrop.dk-leaving .dialog,
-  .dk-palette .dialog.palette,
-  .backdrop.dk-settings .dialog,
-  .backdrop.dk-shortcuts .dialog {
+  .dk-live.pulse .arc {
     animation: none !important;
   }
   .dk-copy .i,
@@ -134,11 +127,4 @@ body.dk-resizing {
 }
 .dk-drag > .kcard {
   box-shadow: var(--shadow-float);
-}
-
-/* A dialog body scrolls, which clips whatever is drawn outside it. Room for a focus ring on every side, taken back
-   by the margin, keeps the rings of controls at its edges whole. */
-.dialog-body {
-  padding: calc(var(--focus-width) + var(--focus-offset));
-  margin: calc(-1 * (var(--focus-width) + var(--focus-offset)));
 }
