@@ -2,6 +2,7 @@
 import { computed } from 'vue';
 import FadeTransition from '@/components/animations/FadeTransition.vue';
 import Modal from '@/components/containers/Modal.vue';
+import Flex from '@/components/containers/Flex.vue';
 import ModalBody from '@/components/containers/ModalBody.vue';
 import Button from '@/components/controls/Button.vue';
 import RadioGroup from '@/components/controls/RadioGroup.vue';
@@ -40,70 +41,72 @@ const me = computed(() => meta.value?.me);
         @close="close"
       >
         <ModalBody>
-          <section class="dk-set settings-modal-section">
-            <SectionLabel tag="h3">Appearance</SectionLabel>
-            <p class="dk-set-desc">
-              The board's color theme. Applied immediately and remembered in this browser; System follows your
-              computer's light or dark setting.
-            </p>
-            <div class="dk-set-card">
-              <div class="dk-set-row dk-set-stack">
-                <span id="theme-lbl" class="dk-set-title">Theme</span>
-                <div class="btn-group dk-theme" role="group" aria-labelledby="theme-lbl">
-                  <Button
-                    v-for="t in themes"
-                    :key="t.key"
-                    v-autofocus="theme === t.key"
-                    variant="depressed"
-                    :aria-pressed="theme === t.key"
-                    @click="setTheme(t.key)"
-                  >
-                    <component :is="t.icon" class="s16" /> {{ t.label }}
-                  </Button>
+          <Flex direction="column" gap="default">
+            <Flex tag="section" direction="column" gap="small" class="dk-set">
+              <SectionLabel tag="h3">Appearance</SectionLabel>
+              <p class="dk-set-desc">
+                The board's color theme. Applied immediately and remembered in this browser; System follows your
+                computer's light or dark setting.
+              </p>
+              <div class="dk-set-card">
+                <div class="dk-set-row dk-set-stack">
+                  <span id="theme-lbl" class="dk-set-title">Theme</span>
+                  <div class="btn-group dk-theme" role="group" aria-labelledby="theme-lbl">
+                    <Button
+                      v-for="t in themes"
+                      :key="t.key"
+                      v-autofocus="theme === t.key"
+                      variant="depressed"
+                      :aria-pressed="theme === t.key"
+                      @click="setTheme(t.key)"
+                    >
+                      <component :is="t.icon" class="s16" /> {{ t.label }}
+                    </Button>
+                  </div>
                 </div>
               </div>
-            </div>
-          </section>
-          <section class="dk-set settings-modal-section">
-            <SectionLabel tag="h3">Board</SectionLabel>
-            <p class="dk-set-desc">
-              Which tickets the Done column shows. Remembered in this browser. The button at the foot of the column
-              shows the rest.
-            </p>
-            <div class="dk-set-card">
-              <div class="dk-set-row dk-set-stack">
-                <RadioGroup v-model="setting" label="Done column">
-                  <RadioOption value="sprint" hint="Falls back to the last 14 days when no sprint is active.">
-                    Active sprint
-                  </RadioOption>
-                  <RadioOption value="days">Last 14 days</RadioOption>
-                </RadioGroup>
+            </Flex>
+            <Flex tag="section" direction="column" gap="small" class="dk-set">
+              <SectionLabel tag="h3">Board</SectionLabel>
+              <p class="dk-set-desc">
+                Which tickets the Done column shows. Remembered in this browser. The button at the foot of the column
+                shows the rest.
+              </p>
+              <div class="dk-set-card">
+                <div class="dk-set-row dk-set-stack">
+                  <RadioGroup v-model="setting" label="Done column">
+                    <RadioOption value="sprint" hint="Falls back to the last 14 days when no sprint is active.">
+                      Active sprint
+                    </RadioOption>
+                    <RadioOption value="days">Last 14 days</RadioOption>
+                  </RadioGroup>
+                </div>
               </div>
-            </div>
-          </section>
-          <section v-if="meta" class="dk-set settings-modal-section">
-            <SectionLabel tag="h3">This board</SectionLabel>
-            <p class="dk-set-desc">Where the board reads from. Set when <code>diskette serve</code> starts.</p>
-            <div class="dk-set-card">
-              <div class="dk-set-row dk-set-stack">
-                <dl class="meta-grid">
-                  <dt>Project</dt>
-                  <dd>{{ meta.name }}, key {{ meta.key }}</dd>
-                  <dt>Folder</dt>
-                  <dd>
-                    <code>{{ meta.dir }}</code>
-                  </dd>
-                  <dt>Served at</dt>
-                  <dd>
-                    <code>{{ address }}</code>
-                  </dd>
-                  <dt>You are</dt>
-                  <dd v-if="me">{{ me.handle }}, set with <code>diskette whoami</code></dd>
-                  <dd v-else>nobody yet, set it with <code>diskette whoami</code></dd>
-                </dl>
+            </Flex>
+            <Flex v-if="meta" tag="section" direction="column" gap="small" class="dk-set">
+              <SectionLabel tag="h3">This board</SectionLabel>
+              <p class="dk-set-desc">Where the board reads from. Set when <code>diskette serve</code> starts.</p>
+              <div class="dk-set-card">
+                <div class="dk-set-row dk-set-stack">
+                  <dl class="meta-grid">
+                    <dt>Project</dt>
+                    <dd>{{ meta.name }}, key {{ meta.key }}</dd>
+                    <dt>Folder</dt>
+                    <dd>
+                      <code>{{ meta.dir }}</code>
+                    </dd>
+                    <dt>Served at</dt>
+                    <dd>
+                      <code>{{ address }}</code>
+                    </dd>
+                    <dt>You are</dt>
+                    <dd v-if="me">{{ me.handle }}, set with <code>diskette whoami</code></dd>
+                    <dd v-else>nobody yet, set it with <code>diskette whoami</code></dd>
+                  </dl>
+                </div>
               </div>
-            </div>
-          </section>
+            </Flex>
+          </Flex>
         </ModalBody>
       </Modal>
     </FadeTransition>
@@ -113,13 +116,10 @@ const me = computed(() => meta.value?.me);
 <style scoped>
 /* ---------- Settings ---------- */
 .dk-set {
-  padding-top: 20px;
   color: var(--text);
 }
-.settings-modal-section:first-child {
-  padding-top: 4px;
-}
 .dk-set-desc {
+  margin: 0;
   font-size: var(--fs-md);
   color: var(--text-dim);
   line-height: 1.5;
