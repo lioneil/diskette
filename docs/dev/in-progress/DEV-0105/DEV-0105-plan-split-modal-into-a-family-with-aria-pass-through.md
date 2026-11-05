@@ -152,6 +152,27 @@ N/A: the family has no caller yet; the browser check is in Phase 3.
 
 N/A: the browser check for every dialog is Phase 3.
 
+### Task 6: The flush header by default, and the form bodies on Flex
+
+Approved by the user on 2026-11-05 from the mockup https://claude.ai/artifact/JRZfxkjZV9FjfHPApLem7U: every dialog but the confirm takes the flush header, and the two form bodies lay out their fields with `Flex` at a 12px gap.
+
+**Files:**
+- Modify: `web/src/components/containers/Modal.vue`, `ModalBody.vue`, `ModalFooter.vue`
+- Modify: `web/src/components/controls/ConfirmDialog.vue`, `settings/SettingsModal.vue`, `command/CommandPaletteDialog.vue`, `board/NewTicketModal.vue`, `planning/SprintDialog.vue`
+- Test: `web/tests/Modal.test.js`
+
+**Interfaces:**
+- `Modal` prop `flush: Boolean`, default changes from `false` to `true`. `ModalFooter` gains prop `justify: 'start' | 'end' = 'end'`, passed to its `Flex`.
+
+- [ ] **Step 1: Tests.** In `web/tests/Modal.test.js`, the `shares flush with its parts` case now mounts with `{ flush: false }` for the not-flush half and with no prop for the flush half. Add `aligns the footer to the start`: `h(ModalFooter, { justify: 'start' })` in the slot renders a `.modal-footer` whose `Flex` justify class (read `containers/Flex.vue` for its class) is the start one. Run the test command and watch both fail.
+- [ ] **Step 2: Modal.** `flush` default `true`. The phone rule `.modal-scrim-sheet .modal.modal-flush` becomes `padding: 0 0 env(safe-area-inset-bottom);`, since the last part now carries its own bottom padding.
+- [ ] **Step 3: ModalBody.** The flush rule keeps the focus room taken back by the margin, `margin: calc(-1 * var(--modal-body-focus-room))`, and its content sits 16px from the top and 18px from the sides: `padding: calc(16px + var(--modal-body-focus-room)) calc(18px + var(--modal-body-focus-room));`. As the last child, `padding-bottom: calc(20px + var(--modal-body-focus-room));`. Up to 760px, the sides are `calc(12px + var(--modal-body-focus-room))`. The not-flush rules stay as they are.
+- [ ] **Step 4: ModalFooter.** Add `justify` (JSDoc: "Where the footer's items line up.") and pass it to `Flex`. When flush: `margin: 0; padding: 12px 18px; border-top: 1px solid var(--border);`, with no `justify-content` rule of its own. When not flush: `margin-top: 20px`, as now.
+- [ ] **Step 5: Callers.** ConfirmDialog passes `:flush="false"`. SettingsModal and CommandPaletteDialog drop their `flush` attribute. CommandPaletteDialog's footer becomes `<ModalFooter v-if="isWide" justify="start">`. In SettingsModal, add `.dk-set:first-child { padding-top: 4px; }` so its first section keeps its place under the header (the body's 16px plus 4px equals the 20px every later section has above it).
+- [ ] **Step 6: Form bodies.** NewTicketModal: `<ModalBody tag="form" @submit.prevent="submit"><Flex direction="column" gap="default">` around the fields, with no class on either. Delete the `.dk-form` rule (its flex column, gap, overflow and focus padding are now `ModalBody`'s and `Flex`'s), and re-anchor `.dk-form .select` (both the desktop rule and the one in the media query) on the field's own class, as `.new-ticket-modal-menu-field .select`. SprintDialog: the same structure, and delete the `.dk-sprint-form` rule. Leave `.dk-form-row` and `.dk-sprint-form-dates`: their owner tickets convert them.
+- [ ] **Step 7: Run** the test command, then `npm --prefix /storage/development/lioneil/diskette/web run lint`, `npm --prefix /storage/development/lioneil/diskette/web test` and `npm --prefix /storage/development/lioneil/diskette/web run build`. If `lint:js` reports unused suppressions for the touched files, run `npx eslint --prune-suppressions` from `web/` and run `lint` again.
+- [ ] **Step 8: Commit:** add the eight files (and `web/eslint-suppressions.json` if pruned), then `git -C /storage/development/lioneil/diskette commit -m "feat(web): give every dialog but the confirm the flush header"`.
+
 ## Phase 3: The board
 
 ### Task 5: Check every dialog in the browser
