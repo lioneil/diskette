@@ -59,7 +59,7 @@
 - Produces: `useModal(modal?: ModalState) => ModalState`, where `ModalState` is `{ close: () => void, closable: Ref<boolean>, autofocusClose: Ref<boolean>, flush: Ref<boolean>, titleId: string }`. Given a state it provides it and returns it; called with none it returns the injected state.
 - Produces: `Modal` props `title: String = ''`, `contentClass: [String, Array] = ''`, `maxWidth: [Number, String]`, `maxHeight: [Number, String]`, `closable: Boolean = true`, `autofocusClose: Boolean = false`, `sheet: Boolean = true`, `flush: Boolean = false`, `location: 'center' | 'top' = 'center'`; emits `close`. `ModalHeader` prop `title: String = ''`. `ModalBody` prop `tag: String = 'div'`.
 
-- [ ] **Step 1: Write the failing tests.** Rewrite `web/tests/Modal.test.js` to import from `@/components/containers/Modal.vue`, keep its `mount(props, slots)` helper, and assert:
+- [x] **Step 1: Write the failing tests.** Rewrite `web/tests/Modal.test.js` to import from `@/components/containers/Modal.vue`, keep its `mount(props, slots)` helper, and assert:
   - `labels the dialog by its title`: `[role=dialog]` has `aria-labelledby` equal to the `id` of `.modal-header-title`, whose text is `Settings`.
   - `sends class and style to the scrim and other attributes to the dialog`: with `{ class: 'settings-modal-scrim', style: 'color: red', 'aria-label': 'Settings', 'aria-describedby': 'help', 'data-x': '1' }`, `.modal-scrim` has the class and the style and none of the three attributes; `[role=dialog]` has all three and not the class.
   - `takes an aria-label without a title`: `{ 'aria-label': 'Command palette' }` gives `[role=dialog]` that label and no `aria-labelledby`, and renders no `.modal-header`.
@@ -70,9 +70,9 @@
   - `closes from the header button`: a click on the `ModalHeader` `Button` (`[aria-label=Close]`) emits `close` once (pass `onClose` in props and count calls); `{ closable: false }` renders no such button.
   - `shares flush with its parts`: with `{ flush: true }` and a default slot rendering `h(ModalBody)` and `h(ModalFooter)`, `.modal-body` has `modal-body-flush` and `.modal-footer` has `modal-footer-flush`; without `flush` neither has it.
   - `draws the body as a form`: `h(ModalBody, { tag: 'form' })` in the slot renders a `form.modal-body`.
-- [ ] **Step 2: Run it, watch it fail:** the test command fails to resolve `@/components/containers/Modal.vue`.
-- [ ] **Step 3: Write `useModal.js`,** a copy of the shape of `useRadioGroup.js` with its own `Symbol('modal')`, JSDoc with a `@typedef ModalState`.
-- [ ] **Step 4: Write `Modal.vue`.** Start from `controls/Modal.vue` and change:
+- [x] **Step 2: Run it, watch it fail:** the test command fails to resolve `@/components/containers/Modal.vue`.
+- [x] **Step 3: Write `useModal.js`,** a copy of the shape of `useRadioGroup.js` with its own `Symbol('modal')`, JSDoc with a `@typedef ModalState`.
+- [x] **Step 4: Write `Modal.vue`.** Start from `controls/Modal.vue` and change:
   - `defineOptions({ inheritAttrs: false })` and `const { rootAttrs, elementAttrs } = useSplitAttrs()`. The root is `<Flex v-bind="rootAttrs" align="center" justify="center" :class="['modal-scrim', { 'modal-scrim-sheet': sheet, 'modal-scrim-top': location === 'top' }]" @mousedown.self="emit('close')">`; `align` becomes `start` when `location` is `top`.
   - The dialog is `<Flex v-bind="elementAttrs" ref="dialog" tag="section" direction="column" :class="['modal', contentClass]" :style="sizeStyle" role="dialog" aria-modal="true" :aria-labelledby="title ? titleId : undefined">`. `useFocusTrap` needs the element: take it from the component ref's `$el` if `Flex` does not forward the ref (check `containers/Flex.vue`).
   - Inside: `<ModalHeader v-if="title" :title="title" />`, then `<slot />`.
@@ -83,17 +83,17 @@
   - Phone sheet, up to 760px: `.modal-scrim-sheet` `align-items: flex-end; padding: 0`; `.modal-scrim-sheet .modal` `max-width: none; max-height: 90dvh; border-radius: var(--radius-dialog) var(--radius-dialog) 0 0; padding-bottom: calc(22px + env(safe-area-inset-bottom)); animation: dk-sheet-in var(--dur) var(--ease-out)`, and with `.dk-leaving` `dk-sheet-out 140ms var(--ease) forwards`. A flush sheet keeps `padding: 0`, with the bottom inset on the last part.
   - `@media (prefers-reduced-motion: reduce)`: `.modal-scrim` and `.modal` in every state take `animation: none !important`, replacing `app.css:89-95`.
   - In `imago-tokens.css`, add `--scrim-light: rgba(0, 0, 0, 0.14);` after `--scrim` at `:50`.
-- [ ] **Step 5: Write `ModalHeader.vue`.** `const { close, closable, autofocusClose, flush, titleId } = useModal()`. Root `<Flex align="center" justify="space-between" gap="default" :class="['modal-header', { 'modal-header-flush': flush }]">`, then `<h2 v-if="title" :id="titleId" class="modal-header-title">{{ title }}</h2>`, `<slot />`, and `<Button v-if="closable" v-autofocus="autofocusClose" icon aria-label="Close" @click="close"><IconX /></Button>`. Styles from `imago-components.css:331`, `:332` and `:339`: `margin-bottom: 14px`; title `margin: 0; font-size: var(--fs-title-sm)`; flush `margin: 0; padding: 13px 18px; border-bottom: 1px solid var(--border)`.
-- [ ] **Step 6: Write `ModalBody.vue`.** `const { flush } = useModal()`. Root `<Block :tag="tag" :class="['modal-body', { 'modal-body-flush': flush }]"><slot /></Block>`, with `inheritAttrs` left on so a form's `@submit.prevent` reaches the element. Styles from `imago-components.css:333-336` and `app.css:141`: `flex: 1; min-height: 0; overflow-y: auto; font-size: var(--fs-ui); color: var(--text-dim)`; the not-flush edge rule as `margin: 0 -22px; padding: 0 22px` and, as the last child, `margin-bottom: -22px; padding-bottom: 22px`; the focus room `calc(var(--focus-width) + var(--focus-offset))` added to that padding and taken back by the margin, so the ring of a control at an edge is whole; flush `padding: 4px 22px 24px`, up to 760px `0 16px 20px`; `.modal-body :where(p) { margin: 0 0 12px }`.
-- [ ] **Step 7: Write `ModalFooter.vue`.** `const { flush } = useModal()`. Root `<Flex justify="end" gap="default" :class="['modal-footer', { 'modal-footer-flush': flush }]">`. Styles from `imago-components.css:337` and `:340`: `margin-top: 20px` (the gap goes from 10px to the scale's 12px, approved by the user on 2026-11-05); flush `margin: 0; padding: 10px 18px; border-top: 1px solid var(--border); justify-content: flex-start`.
-- [ ] **Step 8: Run the tests, watch them pass:** the test command passes. Then `npm --prefix /storage/development/lioneil/diskette/web run lint:js` reports nothing new for the five files.
-- [ ] **Step 9: Commit:** `git -C /storage/development/lioneil/diskette add web/src/composables/useModal.js web/src/components/containers/Modal.vue web/src/components/containers/ModalHeader.vue web/src/components/containers/ModalBody.vue web/src/components/containers/ModalFooter.vue web/src/styles/imago-tokens.css web/tests/Modal.test.js`, then `git -C /storage/development/lioneil/diskette commit -m "feat(web): add the Modal family in containers"`.
+- [x] **Step 5: Write `ModalHeader.vue`.** `const { close, closable, autofocusClose, flush, titleId } = useModal()`. Root `<Flex align="center" justify="space-between" gap="default" :class="['modal-header', { 'modal-header-flush': flush }]">`, then `<h2 v-if="title" :id="titleId" class="modal-header-title">{{ title }}</h2>`, `<slot />`, and `<Button v-if="closable" v-autofocus="autofocusClose" icon aria-label="Close" @click="close"><IconX /></Button>`. Styles from `imago-components.css:331`, `:332` and `:339`: `margin-bottom: 14px`; title `margin: 0; font-size: var(--fs-title-sm)`; flush `margin: 0; padding: 13px 18px; border-bottom: 1px solid var(--border)`.
+- [x] **Step 6: Write `ModalBody.vue`.** `const { flush } = useModal()`. Root `<Block :tag="tag" :class="['modal-body', { 'modal-body-flush': flush }]"><slot /></Block>`, with `inheritAttrs` left on so a form's `@submit.prevent` reaches the element. Styles from `imago-components.css:333-336` and `app.css:141`: `flex: 1; min-height: 0; overflow-y: auto; font-size: var(--fs-ui); color: var(--text-dim)`; the not-flush edge rule as `margin: 0 -22px; padding: 0 22px` and, as the last child, `margin-bottom: -22px; padding-bottom: 22px`; the focus room `calc(var(--focus-width) + var(--focus-offset))` added to that padding and taken back by the margin, so the ring of a control at an edge is whole; flush `padding: 4px 22px 24px`, up to 760px `0 16px 20px`; `.modal-body :where(p) { margin: 0 0 12px }`.
+- [x] **Step 7: Write `ModalFooter.vue`.** `const { flush } = useModal()`. Root `<Flex justify="end" gap="default" :class="['modal-footer', { 'modal-footer-flush': flush }]">`. Styles from `imago-components.css:337` and `:340`: `margin-top: 20px` (the gap goes from 10px to the scale's 12px, approved by the user on 2026-11-05); flush `margin: 0; padding: 10px 18px; border-top: 1px solid var(--border); justify-content: flex-start`.
+- [x] **Step 8: Run the tests, watch them pass:** the test command passes. Then `npm --prefix /storage/development/lioneil/diskette/web run lint:js` reports nothing new for the five files.
+- [x] **Step 9: Commit:** `git -C /storage/development/lioneil/diskette add web/src/composables/useModal.js web/src/components/containers/Modal.vue web/src/components/containers/ModalHeader.vue web/src/components/containers/ModalBody.vue web/src/components/containers/ModalFooter.vue web/src/styles/imago-tokens.css web/tests/Modal.test.js`, then `git -C /storage/development/lioneil/diskette commit -m "feat(web): add the Modal family in containers"`.
 
 ### Testing
 
-- [ ] **Unit** · `web/tests/Modal.test.js`: the ten cases in Step 1 pass.
-- [ ] **Feature** · N/A: no caller uses the family until Phase 2.
-- [ ] **Verification** · Spec VP-1, ticked after Phase 2 removes the last import of `controls/Modal.vue`.
+- [x] **Unit** · `web/tests/Modal.test.js`: the ten cases in Step 1 pass, plus one for unset size properties added after the final review (11 passed).
+- [x] **Feature** · N/A: no caller uses the family until Phase 2.
+- [x] **Verification** · Spec VP-1, ticked after Phase 2 removes the last import of `controls/Modal.vue`.
 
 ##### Manual
 
@@ -108,12 +108,12 @@ N/A: the family has no caller yet; the browser check is in Phase 3.
 
 **Interfaces:** `Modal` from `@/components/containers/Modal.vue` with props `title`, `maxWidth`, `maxHeight`, `flush`, `autofocusClose`, `sheet`, `location`, emitting `close`; `ModalBody` with `tag`; `ModalFooter` with a default slot; `ModalHeader` with `title` and a default slot.
 
-- [ ] **Step 1: NewTicketModal and SprintDialog.** Import the family from `containers/`. `<form class="dialog-body dk-form" @submit.prevent="submit">` becomes `<ModalBody tag="form" class="dk-form" @submit.prevent="submit">` (and `dk-sprint-form` in `SprintDialog.vue`); `<template #foot>` becomes `<ModalFooter>` as the last child of `Modal`.
-- [ ] **Step 2: AddDocumentModal.** `<div class="dialog-body">` becomes `<ModalBody>`; its `#foot` becomes `<ModalFooter>`.
-- [ ] **Step 3: ShortcutsModal.** Drop `class="dk-shortcuts"`; `<div class="dialog-body">` becomes `<ModalBody>`; delete the three phone rules at `ShortcutsModal.vue:79-87` (the `.dk-shortcuts :deep(.dialog)` max-height and the two sheet animations), since every sheet now does this.
-- [ ] **Step 4: SettingsModal.** `<Modal v-if="isOpen" title="Settings" flush :max-width="640" max-height="min(860px, calc(100dvh - 40px))" @close="close">`; `<div class="dialog-body">` becomes `<ModalBody>`. Delete `.dk-settings :deep(.dialog)`, `.dk-settings .dialog-body` and the phone rules for the dialog, the sheet animations and the body padding. Move `color: var(--text)` to the `.dk-set` rule. `.dk-settings .meta-grid` loses its `.dk-settings` ancestor: write it as `.dk-set .meta-grid` if the grid is inside a `.dk-set`, otherwise give the grid's own element a `dk-set-meta` class.
-- [ ] **Step 5: Run the tests and lint:** `npm --prefix /storage/development/lioneil/diskette/web test` passes and `npm --prefix /storage/development/lioneil/diskette/web run lint:js` passes.
-- [ ] **Step 6: Commit:** add the five files, then `git -C /storage/development/lioneil/diskette commit -m "refactor(web): build the form and list dialogs on the Modal family"`.
+- [x] **Step 1: NewTicketModal and SprintDialog.** Import the family from `containers/`. `<form class="dialog-body dk-form" @submit.prevent="submit">` becomes `<ModalBody tag="form" class="dk-form" @submit.prevent="submit">` (and `dk-sprint-form` in `SprintDialog.vue`); `<template #foot>` becomes `<ModalFooter>` as the last child of `Modal`.
+- [x] **Step 2: AddDocumentModal.** `<div class="dialog-body">` becomes `<ModalBody>`; its `#foot` becomes `<ModalFooter>`.
+- [x] **Step 3: ShortcutsModal.** Drop `class="dk-shortcuts"`; `<div class="dialog-body">` becomes `<ModalBody>`; delete the three phone rules at `ShortcutsModal.vue:79-87` (the `.dk-shortcuts :deep(.dialog)` max-height and the two sheet animations), since every sheet now does this.
+- [x] **Step 4: SettingsModal.** `<Modal v-if="isOpen" title="Settings" flush :max-width="640" max-height="min(860px, calc(100dvh - 40px))" @close="close">`; `<div class="dialog-body">` becomes `<ModalBody>`. Delete `.dk-settings :deep(.dialog)`, `.dk-settings .dialog-body` and the phone rules for the dialog, the sheet animations and the body padding. Move `color: var(--text)` to the `.dk-set` rule. `.dk-settings .meta-grid` loses its `.dk-settings` ancestor: write it as `.dk-set .meta-grid` if the grid is inside a `.dk-set`, otherwise give the grid's own element a `dk-set-meta` class.
+- [x] **Step 5: Run the tests and lint:** `npm --prefix /storage/development/lioneil/diskette/web test` passes and `npm --prefix /storage/development/lioneil/diskette/web run lint:js` passes.
+- [x] **Step 6: Commit:** add the five files, then `git -C /storage/development/lioneil/diskette commit -m "refactor(web): build the form and list dialogs on the Modal family"`.
 
 ### Task 3: ConfirmDialog and the command palette
 
@@ -122,10 +122,10 @@ N/A: the family has no caller yet; the browser check is in Phase 3.
 
 **Interfaces:** `Modal` props `title`, `contentClass`, `maxWidth`, `closable`, `sheet`, `flush`, `location`, plain `aria-label` and `aria-describedby`; `ModalHeader` with a default slot and the close button it draws when `closable`; `ModalBody`; `ModalFooter`. `useMediaQuery(query: string) => Ref<boolean>` from `@/composables/useMediaQuery.js`.
 
-- [ ] **Step 1: ConfirmDialog.** `:label="request.title"` becomes `:aria-label="request.title"`, kept only when `request.art` is set (with a title the heading labels the dialog). `:content-class` names `confirm-dialog-art` in place of `dk-confirm-art`, and the `.dk-confirm-art .dk-confirm-items` rule follows the new name. `<template v-if="request.art" #head>` becomes `<ModalHeader v-if="request.art">` as the first child, holding the hero; its `h2.dialog-title` becomes `h2.confirm-dialog-title`, and `.dk-confirm-hero .dialog-title` becomes `.confirm-dialog-title`. With art and `closable` false, `ModalHeader` draws no button. `#foot` becomes `<ModalFooter>`. The message, subject, items and form stay where they are, inside the default slot.
-- [ ] **Step 2: CommandPaletteDialog.** `<Modal aria-label="Command palette" location="top" flush :sheet="false" :max-width="640" @close="close">`. `<template #head>` becomes `<ModalHeader>` around the `SearchInput`. The `.palette-list` and the rows stay. `<template #foot>` becomes `<ModalFooter v-if="isWide">` with `const isWide = useMediaQuery('(min-width: 761px)')`. The vendored `.palette` rule only set `max-width: 620px`, which `max-width="640"` replaces, so `palette` leaves the content class. The `.dk-palette` ancestor on the content rules (`.dk-palette .palette-row …` at `CommandPaletteDialog.vue:147-198` and the phone rules) moves to a class on the palette's own element: put `class="dk-palette"` on the `.palette-list` element, so `.dk-palette .palette-row` keeps matching. Delete `.backdrop.dk-palette`, `.dk-palette :deep(.dialog.palette)`, `.backdrop.dk-leaving :deep(.dialog)`, the phone `.backdrop.dk-palette` padding and `.dk-palette :deep(.dialog-foot)`.
-- [ ] **Step 3: Run the tests and lint:** `npm --prefix /storage/development/lioneil/diskette/web test` passes and `npm --prefix /storage/development/lioneil/diskette/web run lint:js` passes.
-- [ ] **Step 4: Commit:** add the two files, then `git -C /storage/development/lioneil/diskette commit -m "refactor(web): build the confirm dialog and command palette on the Modal family"`.
+- [x] **Step 1: ConfirmDialog.** `:label="request.title"` becomes `:aria-label="request.title"`, kept only when `request.art` is set (with a title the heading labels the dialog). `:content-class` names `confirm-dialog-art` in place of `dk-confirm-art`, and the `.dk-confirm-art .dk-confirm-items` rule follows the new name. `<template v-if="request.art" #head>` becomes `<ModalHeader v-if="request.art">` as the first child, holding the hero; its `h2.dialog-title` becomes `h2.confirm-dialog-title`, and `.dk-confirm-hero .dialog-title` becomes `.confirm-dialog-title`. With art and `closable` false, `ModalHeader` draws no button. `#foot` becomes `<ModalFooter>`. The message, subject, items and form stay where they are, inside the default slot.
+- [x] **Step 2: CommandPaletteDialog.** `<Modal aria-label="Command palette" location="top" flush :sheet="false" :max-width="640" @close="close">`. `<template #head>` becomes `<ModalHeader>` around the `SearchInput`. The `.palette-list` and the rows stay. `<template #foot>` becomes `<ModalFooter v-if="isWide">` with `const isWide = useMediaQuery('(min-width: 761px)')`. The vendored `.palette` rule only set `max-width: 620px`, which `max-width="640"` replaces, so `palette` leaves the content class. The `.dk-palette` ancestor on the content rules (`.dk-palette .palette-row …` at `CommandPaletteDialog.vue:147-198` and the phone rules) moves to a class on the palette's own element: put `class="dk-palette"` on the `.palette-list` element, so `.dk-palette .palette-row` keeps matching. Delete `.backdrop.dk-palette`, `.dk-palette :deep(.dialog.palette)`, `.backdrop.dk-leaving :deep(.dialog)`, the phone `.backdrop.dk-palette` padding and `.dk-palette :deep(.dialog-foot)`.
+- [x] **Step 3: Run the tests and lint:** `npm --prefix /storage/development/lioneil/diskette/web test` passes and `npm --prefix /storage/development/lioneil/diskette/web run lint:js` passes.
+- [x] **Step 4: Commit:** add the two files, then `git -C /storage/development/lioneil/diskette commit -m "refactor(web): build the confirm dialog and command palette on the Modal family"`.
 
 ### Task 4: Remove the old Modal and its global rules
 
@@ -133,20 +133,20 @@ N/A: the family has no caller yet; the browser check is in Phase 3.
 - Delete: `web/src/components/controls/Modal.vue`
 - Modify: `web/src/styles/app.css`, `web/src/styles/imago-components.css`, `web/eslint-suppressions.json`
 
-- [ ] **Step 1: Confirm no caller is left:** `grep -rn -e "controls/Modal.vue" -e "'./Modal.vue'" /storage/development/lioneil/diskette/web/src` prints nothing, then `git -C /storage/development/lioneil/diskette rm web/src/components/controls/Modal.vue`.
-- [ ] **Step 2: app.css.** Remove the seven dialog selectors from the reduced-motion list at `app.css:89-95` (`.backdrop`, `.backdrop .dialog`, `.backdrop.dk-leaving`, `.backdrop.dk-leaving .dialog`, `.dk-palette .dialog.palette`, `.backdrop.dk-settings .dialog`, `.backdrop.dk-shortcuts .dialog`), keeping the comma list valid, and the `.dialog-body` rule with its comment at `:139-144`.
-- [ ] **Step 3: imago-components.css.** Remove `:325-342` (`.backdrop` to `.dialog.confirm .dialog-title`) and `:1663-1664` (`.backdrop.sheet-phone`). Keep `.palette*` (`:345-355`); `.palette .dialog-head .field-text` at `:346-347` has no match now and goes too.
-- [ ] **Step 4: Search for leftovers:** `grep -rn -e "dialog-body" -e "dialog-title" -e "dialog-head" -e "dialog-foot" -e "backdrop" -e "dk-sheet\b" /storage/development/lioneil/diskette/web/src` prints nothing that names the old classes (the `dk-sheet-in` and `dk-sheet-out` keyframes are expected).
-- [ ] **Step 5: Prune the suppressions:** `cd /storage/development/lioneil/diskette/web` in its own call, then `npx eslint --prune-suppressions`.
-- [ ] **Step 6: Check the family with suppressions off:** `npx eslint --suppressions-location /tmp/no-suppressions.json src/components/containers/Modal.vue src/components/containers/ModalHeader.vue src/components/containers/ModalBody.vue src/components/containers/ModalFooter.vue src/composables/useModal.js` reports nothing (the path names a file that does not exist, so no report is suppressed).
-- [ ] **Step 7: Run every web check:** `npm run lint`, `npm run lint:rules`, `npm test` and `npm run build`, each in its own call from `web/`, exit 0.
-- [ ] **Step 8: Commit:** add `web/src/styles/app.css`, `web/src/styles/imago-components.css` and `web/eslint-suppressions.json` (the delete is staged), then `git -C /storage/development/lioneil/diskette commit -m "refactor(web): remove the old Modal and its global dialog rules"`.
+- [x] **Step 1: Confirm no caller is left:** `grep -rn -e "controls/Modal.vue" -e "'./Modal.vue'" /storage/development/lioneil/diskette/web/src` prints nothing, then `git -C /storage/development/lioneil/diskette rm web/src/components/controls/Modal.vue`.
+- [x] **Step 2: app.css.** Remove the seven dialog selectors from the reduced-motion list at `app.css:89-95` (`.backdrop`, `.backdrop .dialog`, `.backdrop.dk-leaving`, `.backdrop.dk-leaving .dialog`, `.dk-palette .dialog.palette`, `.backdrop.dk-settings .dialog`, `.backdrop.dk-shortcuts .dialog`), keeping the comma list valid, and the `.dialog-body` rule with its comment at `:139-144`.
+- [x] **Step 3: imago-components.css.** Remove `:325-342` (`.backdrop` to `.dialog.confirm .dialog-title`) and `:1663-1664` (`.backdrop.sheet-phone`). Keep `.palette*` (`:345-355`); `.palette .dialog-head .field-text` at `:346-347` has no match now and goes too.
+- [x] **Step 4: Search for leftovers:** `grep -rn -e "dialog-body" -e "dialog-title" -e "dialog-head" -e "dialog-foot" -e "backdrop" -e "dk-sheet\b" /storage/development/lioneil/diskette/web/src` prints nothing that names the old classes (the `dk-sheet-in` and `dk-sheet-out` keyframes are expected).
+- [x] **Step 5: Prune the suppressions:** `cd /storage/development/lioneil/diskette/web` in its own call, then `npx eslint --prune-suppressions`.
+- [x] **Step 6: Check the family with suppressions off:** write a file holding `{}` to the scratchpad, then `npx eslint --suppressions-location <that file> src/components/containers/Modal.vue src/components/containers/ModalHeader.vue src/components/containers/ModalBody.vue src/components/containers/ModalFooter.vue src/composables/useModal.js src/composables/useModalSize.js src/composables/useComponentElement.js` reports nothing (ESLint refuses a path that does not exist, and an empty suppressions file suppresses no report).
+- [x] **Step 7: Run every web check:** `npm run lint`, `npm run lint:rules`, `npm test` and `npm run build`, each in its own call from `web/`, exit 0.
+- [x] **Step 8: Commit:** add `web/src/styles/app.css`, `web/src/styles/imago-components.css` and `web/eslint-suppressions.json` (the delete is staged), then `git -C /storage/development/lioneil/diskette commit -m "refactor(web): remove the old Modal and its global dialog rules"`.
 
 ### Testing
 
-- [ ] **Unit** · `web/tests/Modal.test.js` passes with the full suite (`npm test`).
-- [ ] **Feature** · N/A: dialog markup is covered by lint, the type check and the browser check, by the Sprint 3 test decision.
-- [ ] **Verification** · Spec VP-1, VP-2 and VP-3: the Task 4 Step 1 and Step 4 searches are empty, Step 6 reports nothing, Step 7 exits 0.
+- [x] **Unit** · `web/tests/Modal.test.js` passes with the full suite (`npm test`).
+- [x] **Feature** · N/A: dialog markup is covered by lint, the type check and the browser check, by the Sprint 3 test decision.
+- [x] **Verification** · Spec VP-1, VP-2 and VP-3: the Task 4 Step 1 and Step 4 searches are empty, Step 6 reports nothing, Step 7 exits 0.
 
 ##### Manual
 
@@ -163,8 +163,8 @@ N/A: the browser check for every dialog is Phase 3.
 
 ### Testing
 
-- [ ] **Unit** · N/A: covered in Phase 1.
-- [ ] **Feature** · N/A: covered by the browser check.
+- [x] **Unit** · N/A: covered in Phase 1.
+- [x] **Feature** · N/A: covered by the browser check.
 - [ ] **Verification** · Spec VP-4, ticked when the user confirms the dialogs on the board.
 
 ##### Manual *(covers VP-4)*
@@ -180,6 +180,9 @@ N/A: the browser check for every dialog is Phase 3.
 9. Cleanup: stop the server with Ctrl+C.
 
 ## User Testing Guide
+
+*Not rehearsed by an agent: this change is meant to look the same on a desktop, so the user checks the dialogs by eye, with no scripted captures.*
+*Needs you: the whole walkthrough.*
 
 ### Setup
 

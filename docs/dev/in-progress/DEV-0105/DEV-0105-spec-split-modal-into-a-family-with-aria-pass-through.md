@@ -68,7 +68,7 @@ Ticket: DEV-0105, part of the epic DEV-0094. The guide pages are `docs/wiki/codi
 
 - **Preconditions:** the branch, after `npx eslint --prune-suppressions`.
 - **Expectations:** the family files are clean with suppressions ignored and every web check passes.
-- **Verified when:** `npx eslint --suppressions-location /dev/null src/components/containers/Modal*.vue src/composables/useModal.js` (or the equivalent with suppressions off) reports nothing for the four rules; `npm run lint`, `npm run lint:rules`, `npm test` and `npm run build` in `web/` exit 0.
+- **Verified when:** `npx eslint --suppressions-location <a file holding {}> src/components/containers/Modal*.vue src/composables/useModal.js src/composables/useModalSize.js src/composables/useComponentElement.js` reports nothing for the four rules; `npm run lint`, `npm run lint:rules`, `npm test` and `npm run build` in `web/` exit 0.
 
 ### VP-4: The board in a browser (covers AC 7, 8)
 
