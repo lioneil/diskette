@@ -9,6 +9,7 @@ import IconZap from '@/components/icons/IconZap.vue';
 import PlanningMatch from '@/components/planning/PlanningMatch.vue';
 import PlanningRows from '@/components/planning/PlanningRows.vue';
 import SprintProgress from '@/components/shells/SprintProgress.vue';
+import Badge from '@/components/controls/Badge.vue';
 import { useContextMenu } from '@/composables/useContextMenu.js';
 import { useMeta } from '@/composables/useMeta.js';
 import { usePlanningCollapse } from '@/composables/usePlanningCollapse.js';
@@ -67,8 +68,8 @@ const takesDrops = computed(() => props.sprint.state !== 'closed');
       <div class="dk-sprint-group-titles">
         <component :is="closed ? 'h3' : 'h2'" :id="`${id}-name`">{{ sprint.name }}</component>
         <div class="dk-sprint-group-sub">
-          <span class="badge">{{ sprint.code }}</span>
-          <span :class="['badge', { soft: sprint.state === 'active' }]">{{ stateText }}</span>
+          <Badge>{{ sprint.code }}</Badge>
+          <Badge :variant="sprint.state === 'active' ? 'soft' : 'default'">{{ stateText }}</Badge>
           <span>{{ dates }}</span>
           <span :class="{ 'dk-sprint-group-would': tally.would }">{{ tally.text }}</span>
           <PlanningMatch :group="sprint" />

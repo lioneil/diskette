@@ -114,11 +114,11 @@ export const useDropMenu = (props, onPick, panel, onStep, subPanel = ref(null)) 
   };
 
   const rows = () => {
-    return [...(panel.value?.querySelectorAll('.mi') ?? [])];
+    return [...(panel.value?.querySelectorAll('[role^="menuitem"]') ?? [])];
   };
 
   const subRows = () => {
-    return [...(subPanel.value?.querySelectorAll('.mi') ?? [])];
+    return [...(subPanel.value?.querySelectorAll('[role^="menuitem"]') ?? [])];
   };
 
   const focusRow = (i, list = rows()) => {

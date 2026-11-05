@@ -9,6 +9,7 @@ import IllustrationChat from '@/components/illustrations/IllustrationChat.vue';
 import IllustrationPlanning from '@/components/illustrations/IllustrationPlanning.vue';
 import IllustrationReports from '@/components/illustrations/IllustrationReports.vue';
 import IllustrationWiki from '@/components/illustrations/IllustrationWiki.vue';
+import StatusDot from '@/components/controls/StatusDot.vue';
 import { useBoard } from '@/composables/useBoard.js';
 import { useColumnNavigation } from '@/composables/useColumnNavigation.js';
 import { useCurrentView } from '@/composables/useCurrentView.js';
@@ -65,7 +66,7 @@ const me = computed(() => meta.value?.me);
         :title="isolated(c.name) ? 'Show every column' : `Show only ${columnTitle(c.name)}`"
         @click.prevent="goTo(c.name)"
       >
-        <span class="status-dot" :style="{ '--dot': columnDot(c.name) }" aria-hidden="true"></span>
+        <StatusDot class="sidebar-status-dot" :color="columnDot(c.name)" />
         {{ columnTitle(c.name) }}
         <span class="dk-count">{{ countOf(c.name) }}</span>
       </a>
@@ -81,8 +82,8 @@ const me = computed(() => meta.value?.me);
         :aria-label="me ? `You are ${me.handle}. Open settings` : 'Open settings'"
         @click="openSettings()"
       >
-        <Avatar v-if="me" class="lg" :handle="me.handle" />
-        <Avatar v-else class="lg" nobody />
+        <Avatar v-if="me" size="large" :handle="me.handle" />
+        <Avatar v-else size="large" nobody title="No identity set" />
         <span class="txt">
           <template v-if="me"
             ><b>{{ me.handle }}</b
@@ -112,7 +113,7 @@ const me = computed(() => meta.value?.me);
   padding: 7px 10px;
   flex-shrink: 0;
 }
-.dk-side .nav-row .status-dot {
+.sidebar-status-dot {
   margin: 0 4px;
 }
 /* Freehand duotone glyphs: the outline follows the row's text color, the second tone is the accent */

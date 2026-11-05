@@ -6,6 +6,7 @@ import IconEye from '@/components/icons/IconEye.vue';
 import IconEyeOff from '@/components/icons/IconEyeOff.vue';
 import IconPlus from '@/components/icons/IconPlus.vue';
 import KanbanCard from './KanbanCard.vue';
+import StatusDot from '@/components/controls/StatusDot.vue';
 import { useBoard } from '@/composables/useBoard.js';
 import { useDoneLane } from '@/composables/useDoneLane.js';
 import { useLaneSortable } from '@/composables/useLaneSortable.js';
@@ -42,7 +43,7 @@ useLaneSortable(list);
 <template>
   <section :id="`col-${column.name}`" :class="['kcol', { collapsed }]" :aria-label="title">
     <div class="kcol-head">
-      <span class="status-dot" :style="{ '--dot': columnDot(column.name) }" aria-hidden="true"></span>
+      <StatusDot :color="columnDot(column.name)" />
       <h4>{{ title }}</h4>
       <span
         class="wip"

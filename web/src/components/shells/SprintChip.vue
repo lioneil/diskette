@@ -1,5 +1,6 @@
 <script setup>
-import { useTemplateRef } from 'vue';
+import { computed, useTemplateRef } from 'vue';
+import Popover from '@/components/containers/Popover.vue';
 import Button from '@/components/controls/Button.vue';
 import IconTimer from '@/components/icons/IconTimer.vue';
 import Scrim from '@/components/containers/Scrim.vue';
@@ -14,8 +15,10 @@ import { useSprintChip } from '@/composables/useSprintChip.js';
 
 /** @type {import('vue').ShallowRef<HTMLElement | { $el: HTMLElement } | null>} */
 const chip = useTemplateRef('chip');
-/** @type {import('vue').ShallowRef<HTMLElement | null>} */
-const panel = useTemplateRef('panel');
+const popoverBox = useTemplateRef('popoverBox');
+const sheetBox = useTemplateRef('sheetBox');
+// The desktop popover is a component and the phone sheet is an element; the composable takes the element.
+const panel = computed(() => popoverBox.value?.$el ?? sheetBox.value ?? null);
 
 const { active, days, label, filtering, isOpen, isPhone, pos, toggle, close, leave, keydown } = useSprintChip(
   chip,
@@ -41,25 +44,28 @@ const { active, days, label, filtering, isOpen, isPhone, pos, toggle, close, lea
     </Button>
     <Teleport to="body">
       <template v-if="isOpen">
-        <div
+        <Popover
           v-if="!isPhone"
           id="sprint-details"
-          ref="panel"
-          :class="['popover', 'dk-sprint-popover', { above: pos.above }]"
+          ref="popoverBox"
+          open
+          class="dk-sprint-popover"
           role="dialog"
           :aria-label="`Sprint ${active.name}`"
-          :style="{ top: `${pos.top}px`, left: `${pos.left}px`, '--arrow': `${pos.arrow}px` }"
+          :top="pos.top"
+          :left="pos.left"
+          :arrow="pos.arrow"
+          :above="pos.above"
           @keydown="keydown"
           @focusout="leave"
         >
-          <span class="arrow" aria-hidden="true"></span>
           <SprintDetails :sprint="active" :days="days" />
-        </div>
+        </Popover>
         <template v-else>
           <Scrim @close="close(true)" />
           <div
             id="sprint-details"
-            ref="panel"
+            ref="sheetBox"
             class="dk-sprint-sheet"
             role="dialog"
             aria-modal="true"
@@ -84,20 +90,9 @@ const { active, days, label, filtering, isOpen, isPhone, pos, toggle, close, lea
   color: var(--warning);
 }
 
-/* The popover is placed by script on the chip. Its arrow stays on the chip, and flips under it when the popover
-   opens above. */
+/* The popover is placed by script on the chip, and its arrow stays on the chip. */
 .dk-sprint-popover {
   width: 312px;
-  padding: 16px;
-  overflow: visible;
-  animation: dk-pop-in var(--dur) var(--ease-out);
-}
-.dk-sprint-popover .arrow {
-  left: var(--arrow, 50%);
-}
-.dk-sprint-popover.above .arrow {
-  top: 100%;
-  transform: translate(-50%, -50%) rotate(225deg);
 }
 
 /* On a phone the same details rise as a bottom sheet over the scrim */

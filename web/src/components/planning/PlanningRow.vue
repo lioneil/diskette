@@ -1,12 +1,12 @@
 <script setup>
 import { useTemplateRef } from 'vue';
+import ColumnStatus from '@/components/board/ColumnStatus.vue';
 import Avatar from '@/components/controls/Avatar.vue';
 import Button from '@/components/controls/Button.vue';
 import IconEllipsis from '@/components/icons/IconEllipsis.vue';
 import IconGripVertical from '@/components/icons/IconGripVertical.vue';
 import PriorityMark from '@/components/ticket/PriorityMark.vue';
 import TypeGlyph from '@/components/ticket/TypeGlyph.vue';
-import { useBoard } from '@/composables/useBoard.js';
 import { useContextMenu } from '@/composables/useContextMenu.js';
 import { usePlanningRowMenu } from '@/composables/usePlanningRowMenu.js';
 import { useTicketRoute } from '@/composables/useTicketRoute.js';
@@ -28,7 +28,6 @@ const props = defineProps({
   tabbable: { type: Boolean, default: false },
 });
 
-const { columnDot, columnTitle } = useBoard();
 const { open } = useTicketRoute();
 const { toggleFor, menuFor, isOpenFor } = usePlanningRowMenu();
 const more = useTemplateRef('more');
@@ -53,10 +52,7 @@ const { onContextmenu, onKeydown } = useContextMenu(() => menuFor(props.ticket.c
       <TypeGlyph class="dk-planning-row-glyph" :type="ticket.type" />
       <span class="dk-planning-row-code">{{ ticket.code }}</span>
       <span class="dk-planning-row-title">{{ ticket.title }}</span>
-      <span class="dk-planning-row-status">
-        <span class="status-dot" :style="{ '--dot': columnDot(ticket.column) }" aria-hidden="true"></span>
-        {{ columnTitle(ticket.column) }}
-      </span>
+      <ColumnStatus class="dk-planning-row-status" :column="ticket.column" />
       <span class="dk-planning-row-priority">
         <PriorityMark :level="ticket.priority" />
         <span class="sr-only">{{ ticket.priority }} priority</span>
@@ -171,9 +167,6 @@ const { onContextmenu, onKeydown } = useContextMenu(() => menuFor(props.ticket.c
 .dk-planning-row-status {
   grid-area: status;
   min-width: 92px;
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
   font-size: var(--fs-xs);
   color: var(--text-dim);
   white-space: nowrap;

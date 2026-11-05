@@ -181,6 +181,7 @@ describe('a submenu', () => {
       for (const label of labels) {
         const b = document.createElement('button');
         b.className = 'mi';
+        b.setAttribute('role', 'menuitem');
         b.textContent = label;
         if (label === 'B') b.setAttribute('aria-checked', 'true');
         el.append(b);

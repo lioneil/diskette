@@ -1,5 +1,6 @@
 <script setup>
-import { useTemplateRef } from 'vue';
+import { computed, useTemplateRef } from 'vue';
+import Popover from '@/components/containers/Popover.vue';
 import Button from '@/components/controls/Button.vue';
 import Avatar from '@/components/controls/Avatar.vue';
 import DropMenu from '@/components/controls/DropMenu.vue';
@@ -13,6 +14,7 @@ import IconX from '@/components/icons/IconX.vue';
 import FieldChip from './FieldChip.vue';
 import PriorityMark from './PriorityMark.vue';
 import TypeGlyph from './TypeGlyph.vue';
+import StatusDot from '@/components/controls/StatusDot.vue';
 import { useBoard } from '@/composables/useBoard.js';
 import { useFormat } from '@/composables/useFormat.js';
 import { useLabels } from '@/composables/useLabels.js';
@@ -33,7 +35,8 @@ const props = defineProps({
 
 const root = useTemplateRef('root');
 const late = useTemplateRef('late');
-const pop = useTemplateRef('pop');
+const popBox = useTemplateRef('popBox');
+const pop = computed(() => popBox.value?.$el ?? null);
 
 const { columnDot, columnTitle } = useBoard();
 const { formatDate, relativeTime, cap } = useFormat();
@@ -107,9 +110,7 @@ defineExpose({ openField });
         @pick="pick('column', $event)"
         @step="step('column', $event)"
       >
-        <span class="dk-slot"
-          ><span class="status-dot" :style="{ '--dot': columnDot(ticket.column) }" aria-hidden="true"></span
-        ></span>
+        <span class="dk-slot"><StatusDot :color="columnDot(ticket.column)" /></span>
         <span class="dk-val">{{ columnTitle(ticket.column) }}</span>
       </FieldChip>
       <FieldChip
@@ -185,14 +186,17 @@ defineExpose({ openField });
 
     <Teleport to="body">
       <FadeTransition>
-        <div
+        <Popover
           v-if="shown"
-          ref="pop"
-          class="popover dk-pop"
+          ref="popBox"
+          open
+          class="dk-pop"
           role="dialog"
           :aria-label="popName"
           tabindex="-1"
-          :style="{ top: popPos.top + 'px', left: popPos.left + 'px', maxHeight: popPos.maxHeight + 'px' }"
+          :top="popPos.top"
+          :left="popPos.left"
+          :max-height="popPos.maxHeight"
           @keydown="popKey"
         >
           <template v-if="shown.field === 'points'">
@@ -257,7 +261,7 @@ defineExpose({ openField });
               <Button variant="primary" @click="closePop(true)">Done</Button>
             </div>
           </template>
-        </div>
+        </Popover>
       </FadeTransition>
     </Teleport>
   </div>
@@ -293,10 +297,6 @@ defineExpose({ openField });
 }
 .dk-overdue .dk-slot > .i {
   color: var(--error);
-}
-.dk-slot .status-dot {
-  width: 9px;
-  height: 9px;
 }
 .dk-val {
   min-width: 0;
@@ -355,16 +355,9 @@ defineExpose({ openField });
 .dk-pop {
   width: 280px;
   max-width: calc(100vw - 16px);
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
 }
 .dk-pop:focus {
   outline: none;
-}
-.dk-pop.dk-entering {
-  animation: dk-pop-in var(--dur-instant) var(--ease-out);
-  transform-origin: top left;
 }
 .dk-pop.dk-leaving {
   animation: dk-fade-out 90ms var(--ease) forwards;

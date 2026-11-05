@@ -8,12 +8,28 @@ const props = defineProps(
       type: /** @type {import('vue').PropType<1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12>} */ (Number),
       default: 1,
     },
+    /** A `grid-template-columns` value that replaces the equal columns, such as `auto 1fr`. */
+    template: { type: String, default: '' },
+    /** A `grid-template-columns` value that replaces the columns at phone width. */
+    phoneTemplate: { type: String, default: '' },
   }),
 );
 </script>
 
 <template>
-  <component :is="props.tag" :class="['grid', `grid-columns-${props.columns}`, `grid-gap-${props.gap}`]">
+  <component
+    :is="props.tag"
+    :class="[
+      'grid',
+      `grid-columns-${props.columns}`,
+      `grid-gap-${props.gap}`,
+      { 'grid-template': props.template, 'grid-phone-template': props.phoneTemplate },
+    ]"
+    :style="{
+      '--grid-template': props.template || undefined,
+      '--grid-phone-template': props.phoneTemplate || undefined,
+    }"
+  >
     <slot />
   </component>
 </template>
@@ -71,6 +87,10 @@ const props = defineProps(
   grid-template-columns: repeat(12, minmax(0, 1fr));
 }
 
+:where(.grid-template) {
+  grid-template-columns: var(--grid-template);
+}
+
 :where(.grid-gap-none) {
   gap: 0;
 }
@@ -93,5 +113,11 @@ const props = defineProps(
 
 :where(.grid-gap-x-large) {
   gap: var(--space-5);
+}
+
+@media (max-width: 760px) {
+  :where(.grid-phone-template) {
+    grid-template-columns: var(--grid-phone-template);
+  }
 }
 </style>

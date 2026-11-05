@@ -8,7 +8,7 @@ import { onMounted, onScopeDispose } from 'vue';
  */
 export const useEscapeClose = (close) => {
   const onKey = (e) => {
-    if (e.key !== 'Escape' || document.activeElement?.closest('.dk-menu')) return;
+    if (e.key !== 'Escape' || document.activeElement?.closest('[data-popover="menu"]')) return;
     e.preventDefault();
     e.stopPropagation();
     close();

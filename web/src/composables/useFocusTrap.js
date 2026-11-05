@@ -22,7 +22,7 @@ export const useFocusTrap = (container, active) => {
   const onKey = (e) => {
     if (e.key !== 'Tab' || !toValue(active)) return;
     // A menu or popover opened from inside the container is teleported out of it and handles Tab itself.
-    if (document.activeElement?.closest('.dk-menu, .dk-pop')) return;
+    if (document.activeElement?.closest('[data-popover="menu"], [data-popover="popover"]')) return;
     const items = focusables();
     if (!items.length) return;
     const first = items[0];

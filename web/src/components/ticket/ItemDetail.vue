@@ -1,5 +1,7 @@
 <script setup>
 import { computed, useTemplateRef } from 'vue';
+import DrawerBody from '@/components/shells/DrawerBody.vue';
+import DrawerHeader from '@/components/shells/DrawerHeader.vue';
 import IconNotebookPen from '@/components/icons/IconNotebookPen.vue';
 import IconSearch from '@/components/icons/IconSearch.vue';
 import IconPlus from '@/components/icons/IconPlus.vue';
@@ -26,6 +28,7 @@ import { useCoverFocus } from '@/composables/useCoverFocus.js';
 import { useDrawerShortcuts } from '@/composables/useDrawerShortcuts.js';
 import { useDrawerStack } from '@/composables/useDrawerStack.js';
 import { useFocusTrap } from '@/composables/useFocusTrap.js';
+import { useMediaQuery } from '@/composables/useMediaQuery.js';
 import { useMeta } from '@/composables/useMeta.js';
 import { useOverlay } from '@/composables/useOverlay.js';
 import { useTicketPanel } from '@/composables/useTicketPanel.js';
@@ -40,7 +43,12 @@ const { canWrite } = useMeta();
 const { open: openDocument } = useAddDocumentModal();
 
 const drawer = useTemplateRef('drawer');
-const bodyEl = useTemplateRef('bodyEl');
+const body = useTemplateRef('body');
+const outline = useTemplateRef('outline');
+const bodyEl = computed(() => body.value?.scroller ?? null);
+// The outline rail sits over the body's left edge, so the body leaves room for it, except on a phone.
+const isPhone = useMediaQuery('(max-width: 760px)');
+const indent = computed(() => !!outline.value?.shown && !isPhone.value);
 const closeBtn = useTemplateRef('closeBtn');
 const fields = useTemplateRef('fields');
 const description = useTemplateRef('description');
@@ -102,7 +110,7 @@ useDrawerShortcuts({
   >
     <div class="dk-ticket-view" :inert="stack.cover.value">
       <div class="grabber"></div>
-      <div class="drawer-head">
+      <DrawerHeader>
         <TypeGlyph v-if="shown" :type="shown.type" />
         <span class="dk-dcode">
           {{ code }}
@@ -130,10 +138,10 @@ useDrawerShortcuts({
         <Button ref="closeBtn" icon aria-label="Close ticket" @click="emit('close')">
           <IconX />
         </Button>
-      </div>
+      </DrawerHeader>
 
-      <OutlineRail v-if="shown && !offline" :scroller="bodyEl" />
-      <div ref="bodyEl" class="drawer-body" :class="{ 'dk-body-offline': offline }">
+      <OutlineRail v-if="shown && !offline" ref="outline" :scroller="bodyEl" />
+      <DrawerBody ref="body" :indent="indent" :class="{ 'dk-body-offline': offline }">
         <TicketOffline v-if="offline" />
         <div v-else-if="isNotFound" class="empty">
           <div class="glyph"><IconSearch /></div>
@@ -179,7 +187,7 @@ useDrawerShortcuts({
             <CliHint>Comments are added from the CLI or by an agent for now.</CliHint>
           </div>
         </template>
-      </div>
+      </DrawerBody>
     </div>
     <Transition
       enter-active-class="dk-document-opening"
@@ -260,13 +268,6 @@ useDrawerShortcuts({
 .dk-drawer .grabber {
   display: none;
 }
-/* Same height as the board header beside it, so their bottom borders line up */
-.dk-drawer .drawer-head {
-  min-height: 55px;
-  flex-shrink: 0;
-  gap: 6px;
-  padding: 0 10px 0 18px;
-}
 /* The code takes the spare width, so its copy button stays beside it and the other buttons stay right */
 .dk-dcode {
   display: flex;
@@ -283,11 +284,7 @@ useDrawerShortcuts({
   width: 14px;
   height: 14px;
 }
-.dk-drawer .drawer-body {
-  --dk-body-padding-top: 16px;
-  padding: var(--dk-body-padding-top) 22px 28px;
-}
-.dk-drawer .drawer-body.dk-body-offline {
+.dk-body-offline {
   display: flex;
   flex-direction: column;
 }
@@ -320,10 +317,6 @@ useDrawerShortcuts({
   display: flex;
   flex-direction: column;
   gap: 2px;
-}
-
-.dk-outline + .drawer-body {
-  padding-left: 34px;
 }
 
 @media (max-width: 760px) {
@@ -364,13 +357,6 @@ useDrawerShortcuts({
     background: var(--border-strong);
     margin: 8px auto 0;
     flex-shrink: 0;
-  }
-  .dk-drawer .drawer-head {
-    min-height: 46px;
-  }
-  .dk-drawer .drawer-body {
-    --dk-body-padding-top: 14px;
-    padding: var(--dk-body-padding-top) 18px calc(24px + env(safe-area-inset-bottom));
   }
   .dk-drawer :deep(.kd-title) {
     font-size: var(--fs-title-sm);

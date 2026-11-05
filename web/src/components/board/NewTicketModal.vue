@@ -9,6 +9,7 @@ import DropMenu from '@/components/controls/DropMenu.vue';
 import TextField from '@/components/controls/TextField.vue';
 import PriorityMark from '@/components/ticket/PriorityMark.vue';
 import TypeGlyph from '@/components/ticket/TypeGlyph.vue';
+import StatusDot from '@/components/controls/StatusDot.vue';
 import { useBoard } from '@/composables/useBoard.js';
 import { useNewTicketModal } from '@/composables/useNewTicketModal.js';
 
@@ -81,12 +82,7 @@ const rows = [
                         @click="toggle"
                         @keydown="keys"
                       >
-                        <span
-                          v-if="s.field === 'lane'"
-                          class="status-dot"
-                          :style="{ '--dot': columnDot(column) }"
-                          aria-hidden="true"
-                        ></span>
+                        <StatusDot v-if="s.field === 'lane'" :color="columnDot(column)" />
                         <PriorityMark v-else-if="s.field === 'priority'" :level="form.priority" />
                         <span class="dk-select-text">{{ chosen(s.field) }}</span>
                       </Button>

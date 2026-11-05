@@ -13,6 +13,7 @@ import PlanningRowMenu from '@/components/planning/PlanningRowMenu.vue';
 import SprintGroup from '@/components/planning/SprintGroup.vue';
 import PageHeader from '@/components/shells/PageHeader.vue';
 import ItemDetail from '@/components/ticket/ItemDetail.vue';
+import Badge from '@/components/controls/Badge.vue';
 import { useMeta } from '@/composables/useMeta.js';
 import { usePlanning } from '@/composables/usePlanning.js';
 import { usePlanningCollapse } from '@/composables/usePlanningCollapse.js';
@@ -101,7 +102,7 @@ const { code, close } = useTicketRoute();
             aria-controls="planning-closed"
             @click="toggleClosed"
           >
-            <IconChevronDown /> Closed sprints <span class="badge">{{ closed.length }}</span>
+            <IconChevronDown /> Closed sprints <Badge>{{ closed.length }}</Badge>
           </Button>
         </h2>
         <ul
@@ -227,9 +228,6 @@ const { code, close } = useTicketRoute();
 }
 .dk-planning-closed-toggle[aria-expanded='true'] .i {
   transform: none;
-}
-.dk-planning-closed-toggle .badge {
-  font-family: var(--font-sans);
 }
 .dk-planning-closed {
   margin-top: 12px;

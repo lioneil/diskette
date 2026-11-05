@@ -20,12 +20,9 @@
       "count": 2
     },
     "local/class-name-prefix": {
-      "count": 10
+      "count": 6
     },
     "local/no-unstyled-class": {
-      "count": 2
-    },
-    "vue/no-restricted-html-elements": {
       "count": 1
     }
   },
@@ -59,24 +56,24 @@
       "count": 3
     },
     "local/class-name-prefix": {
-      "count": 54
+      "count": 53
     },
     "local/no-unstyled-class": {
-      "count": 6
+      "count": 5
     },
     "vue/no-restricted-html-elements": {
-      "count": 7
+      "count": 6
     }
   },
   "src/components/board/NewTicketModal.vue": {
     "local/class-name-prefix": {
-      "count": 11
+      "count": 10
     },
     "local/no-unstyled-class": {
-      "count": 3
+      "count": 2
     },
     "vue/no-restricted-html-elements": {
-      "count": 5
+      "count": 4
     }
   },
   "src/components/board/SortControl.vue": {
@@ -92,16 +89,16 @@
   },
   "src/components/command/CommandPaletteDialog.vue": {
     "local/class-name-prefix": {
-      "count": 49
+      "count": 48
     },
     "local/no-shared-class": {
       "count": 1
     },
     "local/no-unstyled-class": {
-      "count": 7
+      "count": 6
     },
     "vue/no-restricted-html-elements": {
-      "count": 18
+      "count": 17
     }
   },
   "src/components/command/CommandPaletteTrigger.vue": {
@@ -120,7 +117,7 @@
       "count": 2
     },
     "local/class-name-prefix": {
-      "count": 14
+      "count": 5
     }
   },
   "src/components/controls/Banner.vue": {
@@ -138,7 +135,7 @@
   },
   "src/components/controls/ConfirmDialog.vue": {
     "local/class-name-prefix": {
-      "count": 47
+      "count": 46
     }
   },
   "src/components/controls/CopyButton.vue": {
@@ -154,14 +151,9 @@
       "count": 5
     },
     "local/class-name-prefix": {
-      "count": 89
+      "count": 80
     },
     "local/no-shared-class": {
-      "count": 1
-    }
-  },
-  "src/components/controls/Kbd.vue": {
-    "jsdoc/require-jsdoc": {
       "count": 1
     }
   },
@@ -201,13 +193,13 @@
   },
   "src/components/document/DocumentDrawer.vue": {
     "local/class-name-prefix": {
-      "count": 112
+      "count": 97
     },
     "local/no-unstyled-class": {
-      "count": 7
+      "count": 3
     },
     "vue/no-restricted-html-elements": {
-      "count": 9
+      "count": 6
     }
   },
   "src/components/document/Markdown.vue": {
@@ -648,7 +640,7 @@
   },
   "src/components/planning/PlanningMainWindow.vue": {
     "local/class-name-prefix": {
-      "count": 61
+      "count": 58
     },
     "local/no-shared-class": {
       "count": 2
@@ -657,7 +649,7 @@
       "count": 5
     },
     "vue/no-restricted-html-elements": {
-      "count": 18
+      "count": 17
     }
   },
   "src/components/planning/PlanningMatch.vue": {
@@ -670,13 +662,13 @@
   },
   "src/components/planning/PlanningRow.vue": {
     "local/class-name-prefix": {
-      "count": 56
+      "count": 55
     },
     "local/no-unstyled-class": {
-      "count": 2
+      "count": 1
     },
     "vue/no-restricted-html-elements": {
-      "count": 10
+      "count": 8
     }
   },
   "src/components/planning/PlanningRows.vue": {
@@ -697,13 +689,13 @@
   },
   "src/components/planning/SprintGroup.vue": {
     "local/class-name-prefix": {
-      "count": 36
+      "count": 33
     },
     "local/no-unstyled-class": {
-      "count": 8
+      "count": 5
     },
     "vue/no-restricted-html-elements": {
-      "count": 11
+      "count": 9
     }
   },
   "src/components/settings/SettingsModal.vue": {
@@ -719,13 +711,10 @@
   },
   "src/components/shells/AppBar.vue": {
     "local/class-name-prefix": {
-      "count": 13
-    },
-    "local/no-unstyled-class": {
-      "count": 1
+      "count": 12
     },
     "vue/no-restricted-html-elements": {
-      "count": 4
+      "count": 3
     }
   },
   "src/components/shells/DrawerPanel.vue": {
@@ -773,10 +762,7 @@
   },
   "src/components/shells/ReadOnlyBadge.vue": {
     "local/class-name-prefix": {
-      "count": 10
-    },
-    "local/no-unstyled-class": {
-      "count": 2
+      "count": 8
     },
     "vue/no-restricted-html-elements": {
       "count": 2
@@ -784,24 +770,21 @@
   },
   "src/components/shells/SprintChip.vue": {
     "local/class-name-prefix": {
-      "count": 15
-    },
-    "local/no-unstyled-class": {
-      "count": 2
-    },
-    "vue/no-restricted-html-elements": {
-      "count": 4
-    }
-  },
-  "src/components/shells/SprintDetails.vue": {
-    "local/class-name-prefix": {
-      "count": 16
+      "count": 7
     },
     "local/no-unstyled-class": {
       "count": 1
     },
     "vue/no-restricted-html-elements": {
-      "count": 3
+      "count": 2
+    }
+  },
+  "src/components/shells/SprintDetails.vue": {
+    "local/class-name-prefix": {
+      "count": 15
+    },
+    "vue/no-restricted-html-elements": {
+      "count": 2
     }
   },
   "src/components/shells/SprintProgress.vue": {
@@ -830,16 +813,16 @@
   },
   "src/components/sidebar/Sidebar.vue": {
     "local/class-name-prefix": {
-      "count": 58
+      "count": 52
     },
     "local/no-shared-class": {
       "count": 1
     },
     "local/no-unstyled-class": {
-      "count": 3
+      "count": 1
     },
     "vue/no-restricted-html-elements": {
-      "count": 10
+      "count": 9
     }
   },
   "src/components/ticket/AddDocumentModal.vue": {
@@ -865,17 +848,6 @@
     },
     "vue/no-restricted-html-elements": {
       "count": 17
-    }
-  },
-  "src/components/ticket/CliHint.vue": {
-    "local/class-name-prefix": {
-      "count": 4
-    },
-    "local/no-unstyled-class": {
-      "count": 1
-    },
-    "vue/no-restricted-html-elements": {
-      "count": 1
     }
   },
   "src/components/ticket/CommentItem.vue": {
@@ -925,13 +897,13 @@
       "count": 2
     },
     "local/class-name-prefix": {
-      "count": 83
+      "count": 69
     },
     "local/no-unstyled-class": {
       "count": 10
     },
     "vue/no-restricted-html-elements": {
-      "count": 15
+      "count": 13
     }
   },
   "src/components/ticket/PriorityMark.vue": {
@@ -966,13 +938,13 @@
       "count": 3
     },
     "local/class-name-prefix": {
-      "count": 49
+      "count": 47
     },
     "local/no-unstyled-class": {
-      "count": 4
+      "count": 2
     },
     "vue/no-restricted-html-elements": {
-      "count": 14
+      "count": 10
     }
   },
   "src/components/ticket/TicketMeta.vue": {
@@ -980,16 +952,16 @@
       "count": 2
     },
     "local/class-name-prefix": {
-      "count": 77
+      "count": 71
     },
     "local/no-shared-class": {
       "count": 4
     },
     "local/no-unstyled-class": {
-      "count": 6
+      "count": 5
     },
     "vue/no-restricted-html-elements": {
-      "count": 27
+      "count": 25
     }
   },
   "src/components/ticket/TicketOffline.vue": {

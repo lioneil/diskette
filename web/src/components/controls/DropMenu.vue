@@ -5,6 +5,9 @@ import IconChevronRight from '@/components/icons/IconChevronRight.vue';
 import Avatar from './Avatar.vue';
 import FadeTransition from '@/components/animations/FadeTransition.vue';
 import Scrim from '@/components/containers/Scrim.vue';
+import Badge from './Badge.vue';
+import Flex from '@/components/containers/Flex.vue';
+import StatusDot from './StatusDot.vue';
 import { useDropMenu } from '@/composables/useDropMenu.js';
 
 // A menu that opens under its trigger. Items are { key, label, checked, handle?, type?, prio?, dot?, icon?, danger?,
@@ -72,6 +75,7 @@ defineExpose({ show, hide, open: isOpen });
         ref="panel"
         :class="['menu-panel', 'dk-menu', { 'dk-actions': role === 'menuitem', 'bottom-sheet': isPhone }]"
         role="menu"
+        data-popover="menu"
         :style="isPhone ? undefined : { top: pos.top + 'px', left: pos.left + 'px', maxHeight: pos.maxHeight + 'px' }"
         @keydown="keydown"
       >
@@ -105,12 +109,12 @@ defineExpose({ show, hide, open: isOpen });
               <Avatar v-else-if="it.nobody" nobody title="Unassigned" />
               <slot v-else-if="it.type" name="type" :item="it" />
               <slot v-else-if="it.prio" name="priority" :item="it" />
-              <span v-else-if="it.dot" class="status-dot" :style="{ '--dot': it.dot }" aria-hidden="true"></span>
+              <StatusDot v-else-if="it.dot" :color="it.dot" />
               <component :is="it.icon" v-else-if="it.icon" />
               <slot v-else name="lead" :item="it" />
             </span>
-            <span class="lbl"
-              >{{ it.label }}<span v-if="it.badge" class="badge soft">{{ it.badge }}</span></span
+            <Flex tag="span" inline align="center" gap="small" class="lbl"
+              >{{ it.label }}<Badge v-if="it.badge" variant="soft">{{ it.badge }}</Badge></Flex
             >
             <IconChevronRight v-if="it.submenu" class="dk-chevron" />
             <span v-else-if="(it.role || role) !== 'menuitem'" class="tick" aria-hidden="true">
@@ -126,6 +130,7 @@ defineExpose({ show, hide, open: isOpen });
         ref="subPanel"
         class="menu-panel dk-menu dk-submenu"
         role="menu"
+        data-popover="menu"
         :aria-label="items[sub].submenuLabel"
         :data-side="subPos.side"
         :style="{ top: subPos.top + 'px', left: subPos.left + 'px' }"
@@ -145,8 +150,8 @@ defineExpose({ show, hide, open: isOpen });
             tabindex="-1"
             @click="pickSub(j)"
           >
-            <span class="lbl"
-              >{{ child.label }}<span v-if="child.badge" class="badge soft">{{ child.badge }}</span></span
+            <Flex tag="span" inline align="center" gap="small" class="lbl"
+              >{{ child.label }}<Badge v-if="child.badge" variant="soft">{{ child.badge }}</Badge></Flex
             >
             <span v-if="child.role && child.role !== 'menuitem'" class="tick" aria-hidden="true">
               <IconCheck v-if="child.checked" />
@@ -236,16 +241,12 @@ defineExpose({ show, hide, open: isOpen });
 .dk-menu.bottom-sheet.dk-leaving {
   animation: dk-sheet-out var(--dur) var(--ease) forwards;
 }
-/* A parent item ends in a chevron, and a badge keeps the sans face after its label */
+/* A parent item ends in a chevron */
 .dk-menu .mi .dk-chevron {
   flex-shrink: 0;
   color: var(--text-dim);
   width: 16px;
   height: 16px;
-}
-.dk-menu .mi .lbl .badge {
-  margin-left: 6px;
-  font-family: var(--font-sans);
 }
 .dk-menu .mi.back .lbl {
   font-weight: 600;

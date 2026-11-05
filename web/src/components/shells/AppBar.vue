@@ -4,6 +4,7 @@ import IconPanelLeft from '@/components/icons/IconPanelLeft.vue';
 import ReadOnlyBadge from '@/components/shells/ReadOnlyBadge.vue';
 import SprintChip from '@/components/shells/SprintChip.vue';
 import LiveStatus from '@/components/shells/LiveStatus.vue';
+import Badge from '@/components/controls/Badge.vue';
 import { useMeta } from '@/composables/useMeta.js';
 import { useSidebar } from '@/composables/useSidebar.js';
 
@@ -32,7 +33,7 @@ const { shown, toggle } = useSidebar();
       </Button>
       <router-link v-if="meta" class="dk-brand" to="/board" :aria-label="`${meta.name} board, key ${meta.key}`">
         <b>{{ meta.name }}</b
-        ><span class="badge" title="Ticket key">{{ meta.key }}</span>
+        ><Badge title="Ticket key">{{ meta.key }}</Badge>
       </router-link>
     </div>
     <slot name="search" />

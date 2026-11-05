@@ -1,4 +1,5 @@
 <script setup>
+import ColumnStatus from '@/components/board/ColumnStatus.vue';
 import Button from '@/components/controls/Button.vue';
 import DropMenu from '@/components/controls/DropMenu.vue';
 import TextField from '@/components/controls/TextField.vue';
@@ -7,7 +8,6 @@ import IconSearch from '@/components/icons/IconSearch.vue';
 import IconX from '@/components/icons/IconX.vue';
 import TypeGlyph from '@/components/ticket/TypeGlyph.vue';
 import SectionEmpty from './SectionEmpty.vue';
-import { useBoard } from '@/composables/useBoard.js';
 import { useLinkPicker } from '@/composables/useLinkPicker.js';
 import { useMeta } from '@/composables/useMeta.js';
 import { useTicketLinks } from '@/composables/useTicketLinks.js';
@@ -27,7 +27,6 @@ const props = defineProps({
 });
 
 const { canWrite } = useMeta();
-const { columnDot, columnTitle } = useBoard();
 const { groups, unlink } = useTicketLinks(
   () => props.links,
   () => props.code,
@@ -78,10 +77,7 @@ const {
           <TypeGlyph v-if="l.type" :type="l.type" />
           <span class="code">{{ l.code }}</span>
           <span class="t">{{ l.title }}</span>
-          <span v-if="l.column" class="col">
-            <span class="status-dot" :style="{ '--dot': columnDot(l.column) }" aria-hidden="true"></span
-            >{{ columnTitle(l.column) }}
-          </span>
+          <ColumnStatus v-if="l.column" class="col" :column="l.column" />
         </router-link>
         <Button
           v-if="canWrite && writes"
@@ -140,10 +136,7 @@ const {
             <TypeGlyph :type="t.type" />
             <span class="code">{{ t.code }}</span>
             <span class="t">{{ t.title }}</span>
-            <span class="col">
-              <span class="status-dot" :style="{ '--dot': columnDot(t.column) }" aria-hidden="true"></span
-              >{{ columnTitle(t.column) }}
-            </span>
+            <ColumnStatus class="col" :column="t.column" />
           </div>
           <p v-if="!items.length" class="dk-link-no-match" role="presentation"><IconSearch /> No ticket matches.</p>
         </div>
@@ -237,9 +230,6 @@ const {
   text-overflow: ellipsis;
 }
 .dk-lr .col {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
   font-size: var(--fs-xs);
   color: var(--text-dim);
   flex-shrink: 0;
@@ -276,9 +266,6 @@ const {
   text-overflow: ellipsis;
 }
 .dk-link .col {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
   font-size: var(--fs-xs);
   color: var(--text-dim);
   flex-shrink: 0;

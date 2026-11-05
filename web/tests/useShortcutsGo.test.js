@@ -76,18 +76,32 @@ describe('the go sequences', () => {
     expect(push).not.toHaveBeenCalled();
   });
 
-  it('does nothing while typing, with a modifier held, with a menu open or with a dialog open', async () => {
+  it('does nothing while typing, with a modifier held or with a dialog open', async () => {
     const overlay = await mount();
     const field = document.body.appendChild(document.createElement('input'));
     press('g', {}, field);
     press('p', {}, field);
     press('g', { ctrlKey: true });
     press('p', { ctrlKey: true });
-    document.body.appendChild(Object.assign(document.createElement('div'), { className: 'dk-menu' }));
-    press('g');
-    press('p');
     document.body.innerHTML = '';
     overlay.open('settings');
+    press('g');
+    press('p');
+    expect(push).not.toHaveBeenCalled();
+  });
+});
+
+describe('the go sequences with a popover open', () => {
+  afterEach(() => {
+    app?.unmount();
+    document.body.innerHTML = '';
+  });
+
+  it('does nothing for G P while only a menu is open', async () => {
+    push.mockReset();
+    await mount();
+    const menu = document.body.appendChild(document.createElement('div'));
+    menu.dataset.popover = 'menu';
     press('g');
     press('p');
     expect(push).not.toHaveBeenCalled();
@@ -111,5 +125,26 @@ describe('N on the Planning page', () => {
     const reader = await mount({ path: '/planning', canWrite: false });
     press('n');
     expect(reader.active.value).toBeNull();
+  });
+});
+
+describe('single keys on the board while a popover is open', () => {
+  afterEach(() => {
+    app?.unmount();
+    document.body.innerHTML = '';
+  });
+
+  it('opens New ticket with C when nothing floats over the board', async () => {
+    const overlay = await mount();
+    press('c');
+    expect(overlay.active.value).toBe('new-ticket');
+  });
+
+  it('ignores C while a popover is open', async () => {
+    const overlay = await mount();
+    const popover = document.body.appendChild(document.createElement('div'));
+    popover.dataset.popover = 'popover';
+    press('c');
+    expect(overlay.active.value).toBeNull();
   });
 });
