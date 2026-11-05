@@ -215,7 +215,7 @@
 ### Setup
 
 1. Build the board and the binary from the branch: `npm --prefix /storage/development/lioneil/diskette/web run build`, then `go build -o /tmp/diskette ./cmd/diskette` in `/storage/development/lioneil/diskette`.
-2. Serve it in the foreground: `/tmp/diskette serve` in `/storage/development/lioneil/diskette`, and open the address it prints at full width.
+2. In a second terminal, run `/tmp/diskette serve --port 0` in `/storage/development/lioneil/diskette` (your own boards keep 7700 and 7701), leave it running, and open the address it prints at full width.
 
 ### Walkthrough *(covers VP-5)*
 
@@ -225,8 +225,8 @@
 4. Press `e` to edit the body, select a word and click the Link button in the editor toolbar. Press Tab three times. Expect the focus to go to the link form's Apply button, then the body text, then the editor's Cancel button. Press Escape to close the link form, then Escape again to leave the edit without saving a change; the drawer stays open.
 5. Close the drawer. Click the sprint timer in the app bar. With its popover open, press `c`. Expect no New ticket dialog.
 6. Press Escape. The popover closes. Press `c` again: New ticket opens. Close it.
-7. Look at the board, a ticket drawer, the Planning page and the command palette (Ctrl+P), in the light and the dark theme. Expect them to look as on `main`.
-8. Narrow the window to 390 px and open the sidebar and a drop menu. Expect them to look as on `main`.
+7. Look at the board, a ticket drawer (its header, its labels, points and due pickers, the comment hint), the Planning page, the sprint timer popover, a drop menu with a count badge and the command palette (Ctrl+P), in the light and the dark theme. Expect them to look as on `main`, apart from the approved changes: an 8px gap between a status dot and its column name, 8px between the drawer header's controls, 12px padding and a 12px gap in every popover, popovers growing in from the edge nearest their trigger, badges spaced by an 8px gap, and the info note's icon 8px from its text.
+8. Narrow the window to 390 px and open the sidebar, a drop menu and the sprint timer. Expect them to look as on `main`, with the sidebar's avatar icon at its full size.
 
 ### Cleanup
 
