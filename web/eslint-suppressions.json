@@ -193,13 +193,13 @@
   },
   "src/components/document/DocumentDrawer.vue": {
     "local/class-name-prefix": {
-      "count": 110
+      "count": 97
     },
     "local/no-unstyled-class": {
-      "count": 5
+      "count": 3
     },
     "vue/no-restricted-html-elements": {
-      "count": 8
+      "count": 6
     }
   },
   "src/components/document/Markdown.vue": {
@@ -668,7 +668,7 @@
       "count": 1
     },
     "vue/no-restricted-html-elements": {
-      "count": 9
+      "count": 8
     }
   },
   "src/components/planning/PlanningRows.vue": {
@@ -770,13 +770,13 @@
   },
   "src/components/shells/SprintChip.vue": {
     "local/class-name-prefix": {
-      "count": 15
+      "count": 7
     },
     "local/no-unstyled-class": {
-      "count": 2
+      "count": 1
     },
     "vue/no-restricted-html-elements": {
-      "count": 4
+      "count": 2
     }
   },
   "src/components/shells/SprintDetails.vue": {
@@ -897,13 +897,13 @@
       "count": 2
     },
     "local/class-name-prefix": {
-      "count": 83
+      "count": 69
     },
     "local/no-unstyled-class": {
       "count": 10
     },
     "vue/no-restricted-html-elements": {
-      "count": 15
+      "count": 13
     }
   },
   "src/components/ticket/PriorityMark.vue": {
@@ -944,7 +944,7 @@
       "count": 2
     },
     "vue/no-restricted-html-elements": {
-      "count": 12
+      "count": 10
     }
   },
   "src/components/ticket/TicketMeta.vue": {
@@ -952,16 +952,16 @@
       "count": 2
     },
     "local/class-name-prefix": {
-      "count": 74
+      "count": 73
     },
     "local/no-shared-class": {
       "count": 4
     },
     "local/no-unstyled-class": {
-      "count": 6
+      "count": 5
     },
     "vue/no-restricted-html-elements": {
-      "count": 26
+      "count": 25
     }
   },
   "src/components/ticket/TicketOffline.vue": {

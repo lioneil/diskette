@@ -1,5 +1,6 @@
 <script setup>
-import { useTemplateRef } from 'vue';
+import { computed, useTemplateRef } from 'vue';
+import Popover from '@/components/containers/Popover.vue';
 import Button from '@/components/controls/Button.vue';
 import Avatar from '@/components/controls/Avatar.vue';
 import DropMenu from '@/components/controls/DropMenu.vue';
@@ -34,7 +35,8 @@ const props = defineProps({
 
 const root = useTemplateRef('root');
 const late = useTemplateRef('late');
-const pop = useTemplateRef('pop');
+const popBox = useTemplateRef('popBox');
+const pop = computed(() => popBox.value?.$el ?? null);
 
 const { columnDot, columnTitle } = useBoard();
 const { formatDate, relativeTime, cap } = useFormat();
@@ -184,14 +186,17 @@ defineExpose({ openField });
 
     <Teleport to="body">
       <FadeTransition>
-        <div
+        <Popover
           v-if="shown"
-          ref="pop"
-          class="popover dk-pop"
+          ref="popBox"
+          open
+          class="dk-pop"
           role="dialog"
           :aria-label="popName"
           tabindex="-1"
-          :style="{ top: popPos.top + 'px', left: popPos.left + 'px', maxHeight: popPos.maxHeight + 'px' }"
+          :top="popPos.top"
+          :left="popPos.left"
+          :max-height="popPos.maxHeight"
           @keydown="popKey"
         >
           <template v-if="shown.field === 'points'">
@@ -256,7 +261,7 @@ defineExpose({ openField });
               <Button variant="primary" @click="closePop(true)">Done</Button>
             </div>
           </template>
-        </div>
+        </Popover>
       </FadeTransition>
     </Teleport>
   </div>
@@ -350,9 +355,6 @@ defineExpose({ openField });
 .dk-pop {
   width: 280px;
   max-width: calc(100vw - 16px);
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
 }
 .dk-pop:focus {
   outline: none;

@@ -1,5 +1,5 @@
 <script setup>
-import { useId, useTemplateRef } from 'vue';
+import { computed, useId, useTemplateRef } from 'vue';
 import Button from '@/components/controls/Button.vue';
 import CopyButton from '@/components/controls/CopyButton.vue';
 import SkeletonLines from '@/components/controls/SkeletonLines.vue';
@@ -7,6 +7,8 @@ import IconArrowLeft from '@/components/icons/IconArrowLeft.vue';
 import IconExternalLink from '@/components/icons/IconExternalLink.vue';
 import InfoNote from '@/components/controls/InfoNote.vue';
 import IconX from '@/components/icons/IconX.vue';
+import DrawerBody from '@/components/shells/DrawerBody.vue';
+import DrawerHeader from '@/components/shells/DrawerHeader.vue';
 import DrawerPanel from '@/components/shells/DrawerPanel.vue';
 import Markdown from './Markdown.vue';
 import MarkdownWindow from './MarkdownWindow.vue';
@@ -40,7 +42,9 @@ const props = defineProps({
 });
 
 const id = useId();
-const body = useTemplateRef('body');
+const bodyBox = useTemplateRef('bodyBox');
+const body = computed(() => bodyBox.value?.scroller ?? null);
+const outline = useTemplateRef('outline');
 const title = useTemplateRef('title');
 const { kind, fileName, icon, fileUrl, copyPath } = useDocumentLabel(() => props.doc);
 // Read once on purpose: only a fresh mount takes the focus, and a swap to another document keeps it on the row.
@@ -63,7 +67,7 @@ const { close } = useDocumentDrawer();
   >
     <div class="dk-document-clip">
       <div class="grabber"></div>
-      <div class="drawer-head dk-document-head">
+      <DrawerHeader class="dk-document-head">
         <Button
           v-if="cover"
           icon
@@ -100,9 +104,9 @@ const { close } = useDocumentDrawer();
         >
           <IconX />
         </Button>
-      </div>
-      <OutlineRail :scroller="body" />
-      <div ref="body" class="drawer-body dk-document-body">
+      </DrawerHeader>
+      <OutlineRail ref="outline" :scroller="body" />
+      <DrawerBody ref="bodyBox" reading :indent="!!outline?.shown" class="dk-document-body">
         <Transition name="dk-document-swap" mode="out-in">
           <div :key="doc.path">
             <SkeletonLines v-if="isLoading" aria-label="Loading the document" title />
@@ -117,7 +121,7 @@ const { close } = useDocumentDrawer();
             </template>
           </div>
         </Transition>
-      </div>
+      </DrawerBody>
     </div>
   </DrawerPanel>
 </template>
@@ -177,12 +181,6 @@ const { close } = useDocumentDrawer();
 .dk-document-drawer .grabber {
   display: none;
 }
-.dk-document-drawer .dk-document-head {
-  min-height: 55px;
-  flex-shrink: 0;
-  gap: 6px;
-  padding: 0 10px 0 18px;
-}
 .dk-document-kind {
   flex-shrink: 0;
   color: var(--text-dim);
@@ -218,16 +216,6 @@ const { close } = useDocumentDrawer();
   border-radius: var(--radius-xs);
 }
 
-/* The reading surface: the board's body size, about 70 characters to the line, scrolling on its own */
-.dk-document-drawer .dk-document-body {
-  flex: 1;
-  overflow-y: auto;
-  padding: 30px clamp(22px, 6%, 40px) 56px;
-  scrollbar-gutter: stable;
-}
-.dk-document-drawer .dk-outline + .dk-document-body {
-  padding-left: max(34px, clamp(22px, 6%, 40px));
-}
 .dk-reading {
   max-width: 66ch;
   margin: 0 auto;
@@ -337,12 +325,6 @@ const { close } = useDocumentDrawer();
     background: var(--border-strong);
     margin: 8px auto 0;
     flex-shrink: 0;
-  }
-  .dk-document-drawer .dk-document-head {
-    min-height: 46px;
-  }
-  .dk-document-drawer .dk-document-body {
-    padding: 18px 18px calc(28px + env(safe-area-inset-bottom));
   }
   .dk-reading :deep(.dk-md h1) {
     font-size: var(--fs-title);

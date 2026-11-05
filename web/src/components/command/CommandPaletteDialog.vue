@@ -1,4 +1,5 @@
 <script setup>
+import ColumnStatus from '@/components/board/ColumnStatus.vue';
 import Modal from '@/components/containers/Modal.vue';
 import ModalFooter from '@/components/containers/ModalFooter.vue';
 import ModalHeader from '@/components/containers/ModalHeader.vue';
@@ -14,13 +15,12 @@ import { useCommandPaletteQuery } from '@/composables/useCommandPaletteQuery.js'
 import { useListNavigation } from '@/composables/useListNavigation.js';
 import { useMediaQuery } from '@/composables/useMediaQuery.js';
 import { useTicketSearch } from '@/composables/useTicketSearch.js';
-import StatusDot from '@/components/controls/StatusDot.vue';
 
 // The palette's dialog, mounted each time the palette opens so every opening starts fresh. Empty, it lists
 // the tickets opened lately; text searches tickets; a leading > switches to commands.
 const { close } = useCommandPalette();
 const { query, commandMode, term, choose } = useCommandPaletteQuery();
-const { tickets, columnDot, columnTitle } = useBoard();
+const { tickets } = useBoard();
 
 const { items, ticketItems, commandItems, group, searched, parts } = useTicketSearch(term, commandMode);
 const { selected, select, runAt, onKeydown } = useListNavigation(items, choose, 'pal-o-', [term, commandMode]);
@@ -111,7 +111,7 @@ const isWide = useMediaQuery('(min-width: 761px)');
               ><template v-else>{{ p.text }}</template></template
             ></span
           >
-          <span class="meta"> <StatusDot :color="columnDot(t.column)" />{{ columnTitle(t.column) }} </span>
+          <span class="meta"><ColumnStatus :column="t.column" /></span>
         </Button>
         <div v-if="searched && !ticketItems.length" class="palette-empty">
           No ticket matches “{{ term }}”. Try a code like {{ tickets[0]?.code || 'ABC-0001' }}.

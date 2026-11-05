@@ -1,4 +1,5 @@
 <script setup>
+import { computed } from 'vue';
 import Button from '@/components/controls/Button.vue';
 import { useOutline } from '@/composables/useOutline.js';
 
@@ -13,10 +14,13 @@ const props = defineProps({
 });
 
 const { headings, groups, active, LEAST, go } = useOutline(() => props.scroller);
+const shown = computed(() => headings.value.length >= LEAST);
+
+defineExpose({ shown });
 </script>
 
 <template>
-  <nav v-if="headings.length >= LEAST" class="dk-outline" aria-label="Outline">
+  <nav v-if="shown" class="dk-outline" aria-label="Outline">
     <div class="dk-outline-rail" tabindex="0" aria-label="Outline, focus to list the headings">
       <div v-for="g in groups" :key="g.label + g.file" class="marks">
         <span v-for="n in g.items" :key="n" :class="['mark', `l${headings[n].level}`, { on: n === active }]"></span>
