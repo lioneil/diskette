@@ -177,16 +177,16 @@ Approved by the user on 2026-11-05 from the mockup https://claude.ai/artifact/JR
 
 ### Task 5: Check every dialog in the browser
 
-- [ ] **Step 1:** build the board with `npm --prefix /storage/development/lioneil/diskette/web run build`, then `go build -o /tmp/diskette ./cmd/diskette` from `/storage/development/lioneil/diskette`, and serve it in the foreground with `/tmp/diskette serve` from the repo root. Stop it with Ctrl+C when done.
-- [ ] **Step 2:** at 1440 px and at 390 px, in the light and dark theme, open each dialog and compare it with `main`: Settings (Ctrl+,), Keyboard shortcuts (`?`), New ticket (`c`), Add a document (a ticket's drawer, Add document), a sprint's edit dialog (Planning page, a sprint's menu, Edit), a confirm (delete a test ticket's comment, or complete a sprint, then Cancel) and the command palette (Ctrl+P).
-- [ ] **Step 3:** for each, Escape closes it, a press on the scrim closes it (the palette too), the close button closes it where shown, and Tab stays inside.
-- [ ] **Step 4:** with reduced motion on (DevTools, Rendering, Emulate CSS prefers-reduced-motion: reduce), nothing animates on open or close.
+- [x] **Step 1:** build the board with `npm --prefix /storage/development/lioneil/diskette/web run build`, then `go build -o /tmp/diskette ./cmd/diskette` from `/storage/development/lioneil/diskette`, and serve it in the foreground with `/tmp/diskette serve` from the repo root. Stop it with Ctrl+C when done.
+- [x] **Step 2:** at 1440 px and at 390 px, in the light and dark theme, open each dialog and compare it with `main`: Settings (Ctrl+,), Keyboard shortcuts (`?`), New ticket (`c`), Add a document (a ticket's drawer, Add document), a sprint's edit dialog (Planning page, a sprint's menu, Edit), a confirm (delete a test ticket's comment, or complete a sprint, then Cancel) and the command palette (Ctrl+P).
+- [x] **Step 3:** for each, Escape closes it, a press on the scrim closes it (the palette too), the close button closes it where shown, and Tab stays inside.
+- [x] **Step 4:** with reduced motion on (DevTools, Rendering, Emulate CSS prefers-reduced-motion: reduce), nothing animates on open or close.
 
 ### Testing
 
 - [x] **Unit** · N/A: covered in Phase 1.
 - [x] **Feature** · N/A: covered by the browser check.
-- [ ] **Verification** · Spec VP-4, ticked when the user confirms the dialogs on the board.
+- [x] **Verification** · Spec VP-4, ticked when the user confirms the dialogs on the board. Confirmed by the user on 2026-11-05.
 
 ##### Manual *(covers VP-4)*
 
