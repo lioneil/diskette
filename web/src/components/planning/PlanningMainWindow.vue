@@ -50,6 +50,7 @@ const { code, close } = useTicketRoute();
       <SearchInput
         v-if="state !== 'error' && state !== 'empty'"
         v-model="text"
+        class="planning-main-window-filter"
         clearable
         label="Filter tickets"
         placeholder="Filter by code or title"
@@ -131,24 +132,13 @@ const { code, close } = useTicketRoute();
   box-sizing: border-box;
 }
 /* The field is pushed to the right of the bar, before Plan a sprint */
-.dk-planning-header .dk-filter-text.field-text {
+.dk-planning-header .planning-main-window-filter {
   flex: 0 1 240px;
   width: auto;
   min-width: 120px;
   margin-left: auto;
   height: 32px;
   box-sizing: border-box;
-}
-.dk-planning-header .dk-filter-text :deep(input) {
-  align-self: stretch;
-  padding-top: 0;
-  padding-bottom: 0;
-}
-.dk-planning-header .dk-filter-text :deep(input:disabled) {
-  cursor: not-allowed;
-}
-.dk-planning-header .dk-filter-text:has(input:disabled) {
-  opacity: 0.6;
 }
 .dk-planning-plan .kbd {
   margin-left: 2px;
@@ -168,14 +158,11 @@ const { code, close } = useTicketRoute();
     order: 2;
     margin-left: auto;
   }
-  .dk-planning-header .dk-filter-text.field-text {
+  .dk-planning-header .planning-main-window-filter {
     order: 3;
     flex: 1 1 100%;
     margin: 0;
     height: 36px;
-  }
-  .dk-planning-header .dk-filter-text :deep(input) {
-    font-size: 16px;
   }
 }
 .dk-planning {

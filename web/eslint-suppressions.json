@@ -95,7 +95,7 @@
   },
   "src/components/command/CommandPaletteDialog.vue": {
     "local/class-name-prefix": {
-      "count": 69
+      "count": 63
     },
     "local/no-shared-class": {
       "count": 1
@@ -184,13 +184,7 @@
     }
   },
   "src/components/controls/SearchInput.vue": {
-    "jsdoc/require-jsdoc": {
-      "count": 4
-    },
     "local/class-name-prefix": {
-      "count": 20
-    },
-    "local/no-shared-class": {
       "count": 3
     }
   },
@@ -672,7 +666,7 @@
   },
   "src/components/planning/PlanningMainWindow.vue": {
     "local/class-name-prefix": {
-      "count": 73
+      "count": 61
     },
     "local/no-shared-class": {
       "count": 2
