@@ -40,7 +40,7 @@ const me = computed(() => meta.value?.me);
         @close="close"
       >
         <ModalBody>
-          <section class="dk-set">
+          <section class="dk-set settings-modal-section">
             <SectionLabel tag="h3">Appearance</SectionLabel>
             <p class="dk-set-desc">
               The board's color theme. Applied immediately and remembered in this browser; System follows your
@@ -64,7 +64,7 @@ const me = computed(() => meta.value?.me);
               </div>
             </div>
           </section>
-          <section class="dk-set">
+          <section class="dk-set settings-modal-section">
             <SectionLabel tag="h3">Board</SectionLabel>
             <p class="dk-set-desc">
               Which tickets the Done column shows. Remembered in this browser. The button at the foot of the column
@@ -81,7 +81,7 @@ const me = computed(() => meta.value?.me);
               </div>
             </div>
           </section>
-          <section v-if="meta" class="dk-set">
+          <section v-if="meta" class="dk-set settings-modal-section">
             <SectionLabel tag="h3">This board</SectionLabel>
             <p class="dk-set-desc">Where the board reads from. Set when <code>diskette serve</code> starts.</p>
             <div class="dk-set-card">
@@ -116,7 +116,7 @@ const me = computed(() => meta.value?.me);
   padding-top: 20px;
   color: var(--text);
 }
-.dk-set:first-child {
+.settings-modal-section:first-child {
   padding-top: 4px;
 }
 .dk-set-desc {

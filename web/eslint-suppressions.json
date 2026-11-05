@@ -708,7 +708,7 @@
   },
   "src/components/settings/SettingsModal.vue": {
     "local/class-name-prefix": {
-      "count": 42
+      "count": 41
     },
     "local/no-unstyled-class": {
       "count": 2
