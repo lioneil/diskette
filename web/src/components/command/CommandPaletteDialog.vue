@@ -14,6 +14,7 @@ import { useCommandPaletteQuery } from '@/composables/useCommandPaletteQuery.js'
 import { useListNavigation } from '@/composables/useListNavigation.js';
 import { useMediaQuery } from '@/composables/useMediaQuery.js';
 import { useTicketSearch } from '@/composables/useTicketSearch.js';
+import StatusDot from '@/components/controls/StatusDot.vue';
 
 // The palette's dialog, mounted each time the palette opens so every opening starts fresh. Empty, it lists
 // the tickets opened lately; text searches tickets; a leading > switches to commands.
@@ -110,10 +111,7 @@ const isWide = useMediaQuery('(min-width: 761px)');
               ><template v-else>{{ p.text }}</template></template
             ></span
           >
-          <span class="meta">
-            <span class="status-dot" :style="{ '--dot': columnDot(t.column) }" aria-hidden="true"></span
-            >{{ columnTitle(t.column) }}
-          </span>
+          <span class="meta"> <StatusDot :color="columnDot(t.column)" />{{ columnTitle(t.column) }} </span>
         </Button>
         <div v-if="searched && !ticketItems.length" class="palette-empty">
           No ticket matches “{{ term }}”. Try a code like {{ tickets[0]?.code || 'ABC-0001' }}.

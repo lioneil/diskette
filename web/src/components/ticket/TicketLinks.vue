@@ -11,6 +11,7 @@ import { useBoard } from '@/composables/useBoard.js';
 import { useLinkPicker } from '@/composables/useLinkPicker.js';
 import { useMeta } from '@/composables/useMeta.js';
 import { useTicketLinks } from '@/composables/useTicketLinks.js';
+import StatusDot from '@/components/controls/StatusDot.vue';
 
 // The tickets this one is linked to, grouped by how they are linked. The type and column come from
 // the board's list when that ticket is on it. Where the board may write, each link has a remove button and the
@@ -79,8 +80,7 @@ const {
           <span class="code">{{ l.code }}</span>
           <span class="t">{{ l.title }}</span>
           <span v-if="l.column" class="col">
-            <span class="status-dot" :style="{ '--dot': columnDot(l.column) }" aria-hidden="true"></span
-            >{{ columnTitle(l.column) }}
+            <StatusDot :color="columnDot(l.column)" />{{ columnTitle(l.column) }}
           </span>
         </router-link>
         <Button
@@ -140,10 +140,7 @@ const {
             <TypeGlyph :type="t.type" />
             <span class="code">{{ t.code }}</span>
             <span class="t">{{ t.title }}</span>
-            <span class="col">
-              <span class="status-dot" :style="{ '--dot': columnDot(t.column) }" aria-hidden="true"></span
-              >{{ columnTitle(t.column) }}
-            </span>
+            <span class="col"> <StatusDot :color="columnDot(t.column)" />{{ columnTitle(t.column) }} </span>
           </div>
           <p v-if="!items.length" class="dk-link-no-match" role="presentation"><IconSearch /> No ticket matches.</p>
         </div>

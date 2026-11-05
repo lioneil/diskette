@@ -17,6 +17,7 @@ import { useSprintActions } from '@/composables/useSprintActions.js';
 import { usePlanningDrag } from '@/composables/usePlanningDrag.js';
 import { useSprintGroup } from '@/composables/useSprintGroup.js';
 import { useSprintMenu } from '@/composables/useSprintMenu.js';
+import Badge from '@/components/controls/Badge.vue';
 
 /**
  * A sprint on the Planning page: its card (name, code, state, dates, tally, goal and progress) with its ticket rows
@@ -67,8 +68,8 @@ const takesDrops = computed(() => props.sprint.state !== 'closed');
       <div class="dk-sprint-group-titles">
         <component :is="closed ? 'h3' : 'h2'" :id="`${id}-name`">{{ sprint.name }}</component>
         <div class="dk-sprint-group-sub">
-          <span class="badge">{{ sprint.code }}</span>
-          <span :class="['badge', { soft: sprint.state === 'active' }]">{{ stateText }}</span>
+          <Badge>{{ sprint.code }}</Badge>
+          <Badge :variant="sprint.state === 'active' ? 'soft' : 'default'">{{ stateText }}</Badge>
           <span>{{ dates }}</span>
           <span :class="{ 'dk-sprint-group-would': tally.would }">{{ tally.text }}</span>
           <PlanningMatch :group="sprint" />

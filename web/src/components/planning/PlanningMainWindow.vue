@@ -24,6 +24,7 @@ import { usePlanningRowMoves } from '@/composables/usePlanningRowMoves.js';
 import { useRetryButton } from '@/composables/useRetryButton.js';
 import { useSprintDialog } from '@/composables/useSprintDialog.js';
 import { useTicketRoute } from '@/composables/useTicketRoute.js';
+import Badge from '@/components/controls/Badge.vue';
 
 /**
  * The Planning page: the active sprint, each planned sprint and the backlog as groups, the closed sprints in a
@@ -101,7 +102,7 @@ const { code, close } = useTicketRoute();
             aria-controls="planning-closed"
             @click="toggleClosed"
           >
-            <IconChevronDown /> Closed sprints <span class="badge">{{ closed.length }}</span>
+            <IconChevronDown /> Closed sprints <Badge>{{ closed.length }}</Badge>
           </Button>
         </h2>
         <ul
@@ -227,9 +228,6 @@ const { code, close } = useTicketRoute();
 }
 .dk-planning-closed-toggle[aria-expanded='true'] .i {
   transform: none;
-}
-.dk-planning-closed-toggle .badge {
-  font-family: var(--font-sans);
 }
 .dk-planning-closed {
   margin-top: 12px;

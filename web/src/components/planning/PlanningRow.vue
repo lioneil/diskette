@@ -10,6 +10,7 @@ import { useBoard } from '@/composables/useBoard.js';
 import { useContextMenu } from '@/composables/useContextMenu.js';
 import { usePlanningRowMenu } from '@/composables/usePlanningRowMenu.js';
 import { useTicketRoute } from '@/composables/useTicketRoute.js';
+import StatusDot from '@/components/controls/StatusDot.vue';
 
 /**
  * One ticket in a Planning group: its type, code, title, column, priority, assignee and points, as a row button that
@@ -54,7 +55,7 @@ const { onContextmenu, onKeydown } = useContextMenu(() => menuFor(props.ticket.c
       <span class="dk-planning-row-code">{{ ticket.code }}</span>
       <span class="dk-planning-row-title">{{ ticket.title }}</span>
       <span class="dk-planning-row-status">
-        <span class="status-dot" :style="{ '--dot': columnDot(ticket.column) }" aria-hidden="true"></span>
+        <StatusDot :color="columnDot(ticket.column)" />
         {{ columnTitle(ticket.column) }}
       </span>
       <span class="dk-planning-row-priority">

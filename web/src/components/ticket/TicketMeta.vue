@@ -18,6 +18,7 @@ import { useFormat } from '@/composables/useFormat.js';
 import { useLabels } from '@/composables/useLabels.js';
 import { useTicketFields } from '@/composables/useTicketFields.js';
 import { useTicketMeta } from '@/composables/useTicketMeta.js';
+import StatusDot from '@/components/controls/StatusDot.vue';
 
 // The ticket's fields as one wrapping row of chips under the title, then a quiet line of who opened it and when.
 // The four core fields always show; the others show once set, and Add offers the ones still empty.
@@ -107,9 +108,7 @@ defineExpose({ openField });
         @pick="pick('column', $event)"
         @step="step('column', $event)"
       >
-        <span class="dk-slot"
-          ><span class="status-dot" :style="{ '--dot': columnDot(ticket.column) }" aria-hidden="true"></span
-        ></span>
+        <span class="dk-slot"><StatusDot :color="columnDot(ticket.column)" /></span>
         <span class="dk-val">{{ columnTitle(ticket.column) }}</span>
       </FieldChip>
       <FieldChip
@@ -293,10 +292,6 @@ defineExpose({ openField });
 }
 .dk-overdue .dk-slot > .i {
   color: var(--error);
-}
-.dk-slot .status-dot {
-  width: 9px;
-  height: 9px;
 }
 .dk-val {
   min-width: 0;

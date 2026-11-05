@@ -7,6 +7,7 @@ import ModalHeader from '@/components/containers/ModalHeader.vue';
 import Button from './Button.vue';
 import TextField from './TextField.vue';
 import { useConfirmDialog } from '@/composables/useConfirmDialog.js';
+import Badge from '@/components/controls/Badge.vue';
 
 // The app's one confirm dialog, driven by useConfirmDialog. The cancel button takes the focus unless a typed field
 // is shown.
@@ -37,7 +38,7 @@ const messageId = useId();
         <section v-if="request.subject" class="dk-confirm-subject" :aria-label="request.subject.name">
           <h3>{{ request.subject.name }}</h3>
           <div class="dk-confirm-badges">
-            <span v-for="badge in request.subject.badges" :key="badge" class="badge">{{ badge }}</span>
+            <Badge v-for="badge in request.subject.badges" :key="badge">{{ badge }}</Badge>
           </div>
           <p v-if="request.subject.text" class="dk-confirm-goal">{{ request.subject.text }}</p>
           <dl class="dk-confirm-facts">

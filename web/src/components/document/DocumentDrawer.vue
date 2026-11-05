@@ -5,7 +5,7 @@ import CopyButton from '@/components/controls/CopyButton.vue';
 import SkeletonLines from '@/components/controls/SkeletonLines.vue';
 import IconArrowLeft from '@/components/icons/IconArrowLeft.vue';
 import IconExternalLink from '@/components/icons/IconExternalLink.vue';
-import IconInfo from '@/components/icons/IconInfo.vue';
+import InfoNote from '@/components/controls/InfoNote.vue';
 import IconX from '@/components/icons/IconX.vue';
 import DrawerPanel from '@/components/shells/DrawerPanel.vue';
 import Markdown from './Markdown.vue';
@@ -106,9 +106,9 @@ const { close } = useDocumentDrawer();
         <Transition name="dk-document-swap" mode="out-in">
           <div :key="doc.path">
             <SkeletonLines v-if="isLoading" aria-label="Loading the document" title />
-            <p v-else-if="failure" class="info-note warning" role="alert">
-              <IconInfo /><span>{{ failure.message }} {{ failure.hint }}</span>
-            </p>
+            <InfoNote v-else-if="failure" variant="warning" role="alert"
+              >{{ failure.message }} {{ failure.hint }}</InfoNote
+            >
             <template v-else-if="text !== null">
               <article v-if="text.trim()" class="dk-reading" :data-kind="doc.kind">
                 <Markdown :source="text" :path="doc.path" :root="root" />

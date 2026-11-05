@@ -4,6 +4,8 @@ import Button from '@/components/controls/Button.vue';
 import DropMenu from '@/components/controls/DropMenu.vue';
 import PriorityMark from '@/components/ticket/PriorityMark.vue';
 import { useFilterMenu } from '@/composables/useFilterMenu.js';
+import Badge from '@/components/controls/Badge.vue';
+import Flex from '@/components/containers/Flex.vue';
 
 // One filter menu. options are { value, label, prio?, handle?, nobody? }; the selection is a list of values.
 const props = defineProps({
@@ -30,9 +32,11 @@ const { items, pick } = useFilterMenu(() => props.options, selection);
         :aria-expanded="open"
         @click="onToggle"
       >
-        {{ label }}
-        <span v-if="selection.length" class="badge soft">{{ selection.length }}</span>
-        <IconChevronDown class="s14" />
+        <Flex inline align="center" gap="small">
+          {{ label }}
+          <Badge v-if="selection.length" variant="soft">{{ selection.length }}</Badge>
+          <IconChevronDown class="s14" />
+        </Flex>
       </Button>
     </template>
     <template #priority="{ item }"><PriorityMark :level="item.prio" /></template>
@@ -40,9 +44,6 @@ const { items, pick } = useFilterMenu(() => props.options, selection);
 </template>
 
 <style scoped>
-.dk-fbtn .badge {
-  margin-left: -2px;
-}
 .dk-fbtn[aria-expanded='true'] {
   background: var(--hover);
   color: var(--text);

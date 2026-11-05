@@ -6,6 +6,7 @@ import SprintChip from '@/components/shells/SprintChip.vue';
 import LiveStatus from '@/components/shells/LiveStatus.vue';
 import { useMeta } from '@/composables/useMeta.js';
 import { useSidebar } from '@/composables/useSidebar.js';
+import Badge from '@/components/controls/Badge.vue';
 
 /**
  * The top bar: the sidebar toggle and brand at the start, the read-only badge, the sprint chip and the live status at the end. The search
@@ -32,7 +33,7 @@ const { shown, toggle } = useSidebar();
       </Button>
       <router-link v-if="meta" class="dk-brand" to="/board" :aria-label="`${meta.name} board, key ${meta.key}`">
         <b>{{ meta.name }}</b
-        ><span class="badge" title="Ticket key">{{ meta.key }}</span>
+        ><Badge title="Ticket key">{{ meta.key }}</Badge>
       </router-link>
     </div>
     <slot name="search" />

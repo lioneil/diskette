@@ -4,6 +4,7 @@ import SprintProgress from '@/components/shells/SprintProgress.vue';
 import IconTimer from '@/components/icons/IconTimer.vue';
 import { useSprintDetails } from '@/composables/useSprintDetails.js';
 import { useSprintFilter } from '@/composables/useSprintFilter.js';
+import Badge from '@/components/controls/Badge.vue';
 
 /**
  * A sprint's details, the same in the app bar's popover and in the phone's bottom sheet. The bar is how many of the
@@ -26,7 +27,7 @@ const { filtering, toggleFilter } = useSprintFilter(() => props.sprint);
     <div class="dk-sprint-head">
       <IconTimer />
       <h2>{{ sprint.name }}</h2>
-      <span class="badge">{{ sprint.code }}</span>
+      <Badge>{{ sprint.code }}</Badge>
     </div>
     <p v-if="range" class="dk-sprint-dates">{{ range }}</p>
     <p v-if="sprint.goal" class="dk-sprint-goal">{{ sprint.goal }}</p>
