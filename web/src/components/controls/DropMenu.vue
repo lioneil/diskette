@@ -5,10 +5,10 @@ import IconChevronRight from '@/components/icons/IconChevronRight.vue';
 import Avatar from './Avatar.vue';
 import FadeTransition from '@/components/animations/FadeTransition.vue';
 import Scrim from '@/components/containers/Scrim.vue';
-import { useDropMenu } from '@/composables/useDropMenu.js';
 import Badge from './Badge.vue';
 import Flex from '@/components/containers/Flex.vue';
 import StatusDot from './StatusDot.vue';
+import { useDropMenu } from '@/composables/useDropMenu.js';
 
 // A menu that opens under its trigger. Items are { key, label, checked, handle?, type?, prio?, dot?, icon?, danger?,
 // role?, disabled?, hint? }. A row leads with one glyph that stays whether or not the item is chosen: a handle gives that person's

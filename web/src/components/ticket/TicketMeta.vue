@@ -14,12 +14,12 @@ import IconX from '@/components/icons/IconX.vue';
 import FieldChip from './FieldChip.vue';
 import PriorityMark from './PriorityMark.vue';
 import TypeGlyph from './TypeGlyph.vue';
+import StatusDot from '@/components/controls/StatusDot.vue';
 import { useBoard } from '@/composables/useBoard.js';
 import { useFormat } from '@/composables/useFormat.js';
 import { useLabels } from '@/composables/useLabels.js';
 import { useTicketFields } from '@/composables/useTicketFields.js';
 import { useTicketMeta } from '@/composables/useTicketMeta.js';
-import StatusDot from '@/components/controls/StatusDot.vue';
 
 // The ticket's fields as one wrapping row of chips under the title, then a quiet line of who opened it and when.
 // The four core fields always show; the others show once set, and Add offers the ones still empty.
@@ -358,10 +358,6 @@ defineExpose({ openField });
 }
 .dk-pop:focus {
   outline: none;
-}
-.dk-pop.dk-entering {
-  animation: dk-pop-in var(--dur-instant) var(--ease-out);
-  transform-origin: top left;
 }
 .dk-pop.dk-leaving {
   animation: dk-fade-out 90ms var(--ease) forwards;

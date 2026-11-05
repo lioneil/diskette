@@ -24,7 +24,7 @@ const props = defineProps({
     :aria-expanded="props.expanded"
     :aria-label="props.label || undefined"
   >
-    <Flex align="center" gap="small">
+    <Flex tag="span" align="center" gap="small">
       <slot />
       <span class="select-button-value">{{ props.value }}</span>
     </Flex>

@@ -4,9 +4,9 @@ import IconPanelLeft from '@/components/icons/IconPanelLeft.vue';
 import ReadOnlyBadge from '@/components/shells/ReadOnlyBadge.vue';
 import SprintChip from '@/components/shells/SprintChip.vue';
 import LiveStatus from '@/components/shells/LiveStatus.vue';
+import Badge from '@/components/controls/Badge.vue';
 import { useMeta } from '@/composables/useMeta.js';
 import { useSidebar } from '@/composables/useSidebar.js';
-import Badge from '@/components/controls/Badge.vue';
 
 /**
  * The top bar: the sidebar toggle and brand at the start, the read-only badge, the sprint chip and the live status at the end. The search

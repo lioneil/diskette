@@ -13,6 +13,7 @@ import PlanningRowMenu from '@/components/planning/PlanningRowMenu.vue';
 import SprintGroup from '@/components/planning/SprintGroup.vue';
 import PageHeader from '@/components/shells/PageHeader.vue';
 import ItemDetail from '@/components/ticket/ItemDetail.vue';
+import Badge from '@/components/controls/Badge.vue';
 import { useMeta } from '@/composables/useMeta.js';
 import { usePlanning } from '@/composables/usePlanning.js';
 import { usePlanningCollapse } from '@/composables/usePlanningCollapse.js';
@@ -24,7 +25,6 @@ import { usePlanningRowMoves } from '@/composables/usePlanningRowMoves.js';
 import { useRetryButton } from '@/composables/useRetryButton.js';
 import { useSprintDialog } from '@/composables/useSprintDialog.js';
 import { useTicketRoute } from '@/composables/useTicketRoute.js';
-import Badge from '@/components/controls/Badge.vue';
 
 /**
  * The Planning page: the active sprint, each planned sprint and the backlog as groups, the closed sprints in a

@@ -40,7 +40,18 @@ const keycaps = (el) => [...el.querySelectorAll('.kbd')].map((k) => k.textConten
  */
 const words = (el) => [...el.querySelectorAll('.key-combo-word')].map((w) => w.textContent);
 
-afterEach(() => app?.unmount());
+afterEach(() => {
+  app?.unmount();
+  platform.isMac = true;
+});
+
+/**
+ * Lists the text of every child of the combo's root, keycaps and words together.
+ *
+ * @param {HTMLElement} el - The mounted element.
+ * @returns {string[]} The child texts in order.
+ */
+const parts = (el) => [...el.firstElementChild.children].map((c) => c.textContent);
 
 describe.each([
   ['a Mac', true, ['⌘', 'P']],
@@ -58,13 +69,11 @@ describe.each([
 describe('tokens', () => {
   it('renders then and to as words between keycaps', () => {
     const thenEl = mount(['G', 'then', 'B']);
-    expect(keycaps(thenEl)).toEqual(['G', 'B']);
-    expect(words(thenEl)).toEqual(['then']);
+    expect(parts(thenEl)).toEqual(['G', 'then', 'B']);
     app.unmount();
 
     const toEl = mount(['1', 'to', '9']);
-    expect(keycaps(toEl)).toEqual(['1', '9']);
-    expect(words(toEl)).toEqual(['to']);
+    expect(parts(toEl)).toEqual(['1', 'to', '9']);
   });
 
   it('keeps any other token verbatim and in order', () => {

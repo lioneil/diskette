@@ -2,9 +2,9 @@
 import Button from '@/components/controls/Button.vue';
 import SprintProgress from '@/components/shells/SprintProgress.vue';
 import IconTimer from '@/components/icons/IconTimer.vue';
+import Badge from '@/components/controls/Badge.vue';
 import { useSprintDetails } from '@/composables/useSprintDetails.js';
 import { useSprintFilter } from '@/composables/useSprintFilter.js';
-import Badge from '@/components/controls/Badge.vue';
 
 /**
  * A sprint's details, the same in the app bar's popover and in the phone's bottom sheet. The bar is how many of the

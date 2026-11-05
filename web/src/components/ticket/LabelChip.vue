@@ -13,7 +13,11 @@ const props = defineProps({
   closable: { type: Boolean, default: false },
 });
 
-/** @type {{ (event: 'close'): void }} */
+/**
+ * `close` is sent when the close button is pressed.
+ *
+ * @type {{ (event: 'close'): void }}
+ */
 const emit = defineEmits(['close']);
 
 const { labelClass } = useLabels();

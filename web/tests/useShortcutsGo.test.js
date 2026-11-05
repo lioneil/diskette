@@ -76,19 +76,32 @@ describe('the go sequences', () => {
     expect(push).not.toHaveBeenCalled();
   });
 
-  it('does nothing while typing, with a modifier held, with a menu open or with a dialog open', async () => {
+  it('does nothing while typing, with a modifier held or with a dialog open', async () => {
     const overlay = await mount();
     const field = document.body.appendChild(document.createElement('input'));
     press('g', {}, field);
     press('p', {}, field);
     press('g', { ctrlKey: true });
     press('p', { ctrlKey: true });
-    const menu = document.body.appendChild(document.createElement('div'));
-    menu.dataset.popover = 'menu';
-    press('g');
-    press('p');
     document.body.innerHTML = '';
     overlay.open('settings');
+    press('g');
+    press('p');
+    expect(push).not.toHaveBeenCalled();
+  });
+});
+
+describe('the go sequences with a popover open', () => {
+  afterEach(() => {
+    app?.unmount();
+    document.body.innerHTML = '';
+  });
+
+  it('does nothing for G P while only a menu is open', async () => {
+    push.mockReset();
+    await mount();
+    const menu = document.body.appendChild(document.createElement('div'));
+    menu.dataset.popover = 'menu';
     press('g');
     press('p');
     expect(push).not.toHaveBeenCalled();

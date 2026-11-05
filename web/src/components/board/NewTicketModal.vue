@@ -9,9 +9,9 @@ import DropMenu from '@/components/controls/DropMenu.vue';
 import TextField from '@/components/controls/TextField.vue';
 import PriorityMark from '@/components/ticket/PriorityMark.vue';
 import TypeGlyph from '@/components/ticket/TypeGlyph.vue';
+import StatusDot from '@/components/controls/StatusDot.vue';
 import { useBoard } from '@/composables/useBoard.js';
 import { useNewTicketModal } from '@/composables/useNewTicketModal.js';
-import StatusDot from '@/components/controls/StatusDot.vue';
 
 const { columnDot } = useBoard();
 const { isOpen, title, column, form, error, pointsError, isBusy, menus, chosen, pick, close, submit } =

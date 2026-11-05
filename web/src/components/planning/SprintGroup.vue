@@ -9,6 +9,7 @@ import IconZap from '@/components/icons/IconZap.vue';
 import PlanningMatch from '@/components/planning/PlanningMatch.vue';
 import PlanningRows from '@/components/planning/PlanningRows.vue';
 import SprintProgress from '@/components/shells/SprintProgress.vue';
+import Badge from '@/components/controls/Badge.vue';
 import { useContextMenu } from '@/composables/useContextMenu.js';
 import { useMeta } from '@/composables/useMeta.js';
 import { usePlanningCollapse } from '@/composables/usePlanningCollapse.js';
@@ -17,7 +18,6 @@ import { useSprintActions } from '@/composables/useSprintActions.js';
 import { usePlanningDrag } from '@/composables/usePlanningDrag.js';
 import { useSprintGroup } from '@/composables/useSprintGroup.js';
 import { useSprintMenu } from '@/composables/useSprintMenu.js';
-import Badge from '@/components/controls/Badge.vue';
 
 /**
  * A sprint on the Planning page: its card (name, code, state, dates, tally, goal and progress) with its ticket rows

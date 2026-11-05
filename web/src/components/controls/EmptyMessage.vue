@@ -12,7 +12,7 @@ const props = defineProps({
 
 <template>
   <p :class="['empty-message', `empty-message-${props.variant}`, { 'empty-message-bordered': props.bordered }]">
-    <Flex v-if="$slots.icon" inline align="center" gap="small">
+    <Flex v-if="$slots.icon" tag="span" inline align="center" gap="small">
       <slot name="icon" />
       <slot />
     </Flex>

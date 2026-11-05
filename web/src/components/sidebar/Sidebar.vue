@@ -9,13 +9,13 @@ import IllustrationChat from '@/components/illustrations/IllustrationChat.vue';
 import IllustrationPlanning from '@/components/illustrations/IllustrationPlanning.vue';
 import IllustrationReports from '@/components/illustrations/IllustrationReports.vue';
 import IllustrationWiki from '@/components/illustrations/IllustrationWiki.vue';
+import StatusDot from '@/components/controls/StatusDot.vue';
 import { useBoard } from '@/composables/useBoard.js';
 import { useColumnNavigation } from '@/composables/useColumnNavigation.js';
 import { useCurrentView } from '@/composables/useCurrentView.js';
 import { useMeta } from '@/composables/useMeta.js';
 import { useSettingsModal } from '@/composables/useSettingsModal.js';
 import { useSidebar } from '@/composables/useSidebar.js';
-import StatusDot from '@/components/controls/StatusDot.vue';
 
 const { open: openSettings } = useSettingsModal();
 const { closeSheet } = useSidebar();
@@ -82,8 +82,8 @@ const me = computed(() => meta.value?.me);
         :aria-label="me ? `You are ${me.handle}. Open settings` : 'Open settings'"
         @click="openSettings()"
       >
-        <Avatar v-if="me" class="lg" :handle="me.handle" />
-        <Avatar v-else class="lg" nobody />
+        <Avatar v-if="me" size="large" :handle="me.handle" />
+        <Avatar v-else size="large" nobody title="No identity set" />
         <span class="txt">
           <template v-if="me"
             ><b>{{ me.handle }}</b

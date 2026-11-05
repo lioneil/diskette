@@ -16,7 +16,11 @@ const props = defineProps({
   closeLabel: { type: String, default: 'Remove' },
 });
 
-/** @type {{ (event: 'click:close', value: MouseEvent): void }} */
+/**
+ * `click:close` is sent with the click when the close button is pressed.
+ *
+ * @type {{ (event: 'click:close', value: MouseEvent): void }}
+ */
 const emit = defineEmits(['click:close']);
 </script>
 
@@ -103,7 +107,8 @@ const emit = defineEmits(['click:close']);
   cursor: pointer;
 }
 
-.chip-close:hover {
+.chip-close:hover,
+.chip-close:focus-visible {
   opacity: 1;
   background: color-mix(in srgb, currentColor 16%, transparent);
 }

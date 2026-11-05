@@ -324,7 +324,7 @@ const conflicted = computed(() => session.state.value === 'conflict');
 /* A sticky top is measured inside the scroller's padding, so the toolbar backs up by that padding to pin flush under the drawer header. */
 .dk-barwrap {
   position: sticky;
-  top: calc(-1 * var(--dk-body-padding-top, 0px));
+  top: calc(-1 * var(--drawer-body-padding-top, 0px));
   z-index: 4;
 }
 .dk-toolbar {

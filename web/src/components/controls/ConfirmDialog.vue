@@ -6,8 +6,8 @@ import ModalFooter from '@/components/containers/ModalFooter.vue';
 import ModalHeader from '@/components/containers/ModalHeader.vue';
 import Button from './Button.vue';
 import TextField from './TextField.vue';
-import { useConfirmDialog } from '@/composables/useConfirmDialog.js';
 import Badge from '@/components/controls/Badge.vue';
+import { useConfirmDialog } from '@/composables/useConfirmDialog.js';
 
 // The app's one confirm dialog, driven by useConfirmDialog. The cancel button takes the focus unless a typed field
 // is shown.

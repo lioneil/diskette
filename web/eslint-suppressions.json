@@ -813,13 +813,13 @@
   },
   "src/components/sidebar/Sidebar.vue": {
     "local/class-name-prefix": {
-      "count": 54
+      "count": 52
     },
     "local/no-shared-class": {
       "count": 1
     },
     "local/no-unstyled-class": {
-      "count": 3
+      "count": 1
     },
     "vue/no-restricted-html-elements": {
       "count": 9
@@ -952,7 +952,7 @@
       "count": 2
     },
     "local/class-name-prefix": {
-      "count": 73
+      "count": 71
     },
     "local/no-shared-class": {
       "count": 4

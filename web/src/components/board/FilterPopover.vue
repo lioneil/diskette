@@ -3,9 +3,9 @@ import IconChevronDown from '@/components/icons/IconChevronDown.vue';
 import Button from '@/components/controls/Button.vue';
 import DropMenu from '@/components/controls/DropMenu.vue';
 import PriorityMark from '@/components/ticket/PriorityMark.vue';
-import { useFilterMenu } from '@/composables/useFilterMenu.js';
 import Badge from '@/components/controls/Badge.vue';
 import Flex from '@/components/containers/Flex.vue';
+import { useFilterMenu } from '@/composables/useFilterMenu.js';
 
 // One filter menu. options are { value, label, prio?, handle?, nobody? }; the selection is a list of values.
 const props = defineProps({
@@ -32,7 +32,7 @@ const { items, pick } = useFilterMenu(() => props.options, selection);
         :aria-expanded="open"
         @click="onToggle"
       >
-        <Flex inline align="center" gap="small">
+        <Flex tag="span" inline align="center" gap="small">
           {{ label }}
           <Badge v-if="selection.length" variant="soft">{{ selection.length }}</Badge>
           <IconChevronDown class="s14" />

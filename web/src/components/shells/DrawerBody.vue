@@ -31,14 +31,15 @@ defineExpose({ scroller });
 
 <style scoped>
 .drawer-body {
-  --dk-body-padding-top: 16px;
+  --drawer-body-padding-top: 16px;
   flex: 1;
   overflow-y: auto;
-  padding: var(--dk-body-padding-top) 22px 28px;
+  padding: var(--drawer-body-padding-top) 22px 28px;
 }
 
 .drawer-body-reading {
-  padding: 30px clamp(22px, 6%, 40px) 56px;
+  --drawer-body-padding-top: 30px;
+  padding: var(--drawer-body-padding-top) clamp(22px, 6%, 40px) 56px;
   scrollbar-gutter: stable;
 }
 
@@ -52,12 +53,13 @@ defineExpose({ scroller });
 
 @media (max-width: 760px) {
   .drawer-body {
-    --dk-body-padding-top: 14px;
-    padding: var(--dk-body-padding-top) 18px calc(24px + env(safe-area-inset-bottom));
+    --drawer-body-padding-top: 14px;
+    padding: var(--drawer-body-padding-top) 18px calc(24px + env(safe-area-inset-bottom));
   }
 
   .drawer-body-reading {
-    padding: 18px 18px calc(28px + env(safe-area-inset-bottom));
+    --drawer-body-padding-top: 18px;
+    padding: var(--drawer-body-padding-top) 18px calc(28px + env(safe-area-inset-bottom));
   }
 
   .drawer-body-indent {

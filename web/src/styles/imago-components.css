@@ -107,17 +107,6 @@ a { color: var(--accent); }
 
 /* ---------- Badge, tag, chip, key cap ---------- */
 
-.chip {
-  display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 10px;
-  border: 1px solid var(--border-strong); border-radius: var(--radius-pill);
-  background: var(--surface); color: var(--text); font-size: var(--fs-sm); font-weight: 500;
-}
-.chip .x { display: inline-flex; margin-right: -4px; padding: 2px; border: 0; background: none; color: var(--text-dim); border-radius: 50%; cursor: pointer; }
-.chip .x:hover { background: var(--hover); color: var(--text); }
-.chip.selectable { cursor: pointer; }
-.chip.selectable:hover { border-color: var(--accent); }
-.chip[aria-pressed="true"] { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); }
-
 .kbd {
   display: inline-flex; align-items: center; justify-content: center;
   min-width: 22px; height: 22px; padding: 0 6px;
@@ -635,7 +624,6 @@ button.avatar { cursor: pointer; }
 .lib-title { display: flex; align-items: center; gap: 8px; font-weight: 600; font-size: var(--fs-ui); color: var(--text); }
 .lib-desc { margin: 0; font-size: var(--fs-sm); color: var(--text-dim); line-height: 1.45; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .lib-chips { display: flex; flex-wrap: wrap; gap: 4px; }
-.lib-chips .chip { height: 22px; padding: 0 8px; font-size: var(--fs-xs); }
 .lib-src { font-size: var(--fs-sm); display: inline-flex; align-items: center; gap: 4px; align-self: flex-start; }
 
 /* Inline rename */
@@ -800,7 +788,6 @@ button.avatar { cursor: pointer; }
 /* Tag input */
 .tag-input { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; min-height: 40px; padding: 5px 8px; background: var(--bg); border: 1px solid var(--border-strong); border-radius: var(--radius-control); cursor: text; transition: border-color var(--dur-fast) var(--ease), box-shadow var(--dur-fast) var(--ease); }
 .tag-input:focus-within { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(var(--accent-rgb), 0.14); }
-.tag-input .chip { height: 26px; padding-right: 6px; }
 .tag-input input { flex: 1; min-width: 96px; padding: 3px 2px; border: 0; background: transparent; color: var(--text); font: inherit; font-size: var(--fs-ui); outline: none; }
 
 /* Combobox: type to filter a list, optionally create */
@@ -921,7 +908,6 @@ button.avatar { cursor: pointer; }
 .crud-toolbar { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 10px; }
 .crud-toolbar .end { margin-left: auto; font-size: var(--fs-sm); color: var(--text-dim); font-variant-numeric: tabular-nums; }
 .filter-chips { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; }
-.chip .k { font-weight: 500; color: var(--text-dim); }
 .crud-table th, .crud-table td { white-space: nowrap; }
 .crud-table tbody tr { position: relative; }
 .crud-table .sel { width: 44px; padding-right: 0; }
@@ -969,7 +955,6 @@ button.avatar { cursor: pointer; }
 .crud-drawer { width: 380px; }
 .crud-drawer[hidden] { display: none; }
 .crud-drawer form { display: flex; flex-direction: column; min-height: 0; flex: 1; }
-.crud-drawer .drawer-body { display: flex; flex-direction: column; gap: 14px; padding: 16px 18px 18px; }
 .drawer-foot { display: flex; justify-content: flex-end; gap: 8px; padding: 12px 18px; border-top: 1px solid var(--border); }
 @container crud (max-width: 760px) {
   .crud-drawer { position: absolute; top: 0; right: 0; bottom: 0; z-index: 5; width: min(380px, 100%); box-shadow: var(--shadow-panel); }

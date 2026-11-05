@@ -17,7 +17,7 @@ const words = ['then', 'to'];
 </script>
 
 <template>
-  <Flex inline align="center" gap="x-small">
+  <Flex tag="span" inline align="center" gap="x-small">
     <template v-for="(token, index) in props.keys" :key="index">
       <Kbd v-if="token.toLowerCase() === 'mod'" mod :size="props.size" />
       <small v-else-if="words.includes(token)" class="key-combo-word">{{ token }}</small>
