@@ -1,15 +1,18 @@
 <script setup>
+import Modal from '@/components/containers/Modal.vue';
+import ModalFooter from '@/components/containers/ModalFooter.vue';
+import ModalHeader from '@/components/containers/ModalHeader.vue';
 import Button from '@/components/controls/Button.vue';
 import IconSearch from '@/components/icons/IconSearch.vue';
 import IconSquareTerminal from '@/components/icons/IconSquareTerminal.vue';
 import Kbd from '@/components/controls/Kbd.vue';
-import Modal from '@/components/controls/Modal.vue';
 import SearchInput from '@/components/controls/SearchInput.vue';
 import TypeGlyph from '@/components/ticket/TypeGlyph.vue';
 import { useBoard } from '@/composables/useBoard.js';
 import { useCommandPalette } from '@/composables/useCommandPalette.js';
 import { useCommandPaletteQuery } from '@/composables/useCommandPaletteQuery.js';
 import { useListNavigation } from '@/composables/useListNavigation.js';
+import { useMediaQuery } from '@/composables/useMediaQuery.js';
 import { useTicketSearch } from '@/composables/useTicketSearch.js';
 
 // The palette's dialog, mounted each time the palette opens so every opening starts fresh. Empty, it lists
@@ -20,11 +23,12 @@ const { tickets, columnDot, columnTitle } = useBoard();
 
 const { items, ticketItems, commandItems, group, searched, parts } = useTicketSearch(term, commandMode);
 const { selected, select, runAt, onKeydown } = useListNavigation(items, choose, 'pal-o-', [term, commandMode]);
+const isWide = useMediaQuery('(min-width: 761px)');
 </script>
 
 <template>
-  <Modal label="Command palette" :sheet="false" class="dk-palette" :content-class="['flush', 'palette']" @close="close">
-    <template #head>
+  <Modal aria-label="Command palette" location="top" flush :sheet="false" :max-width="640" @close="close">
+    <ModalHeader>
       <SearchInput
         v-model="query"
         size="large"
@@ -48,8 +52,8 @@ const { selected, select, runAt, onKeydown } = useListNavigation(items, choose, 
           /></span>
         </template>
       </SearchInput>
-    </template>
-    <div id="pal-list" class="palette-list" role="listbox" aria-label="Results">
+    </ModalHeader>
+    <div id="pal-list" class="palette-list dk-palette" role="listbox" aria-label="Results">
       <div v-if="!commandMode && items.length" class="palette-group" role="presentation">{{ group }}</div>
       <template v-if="commandMode">
         <Button
@@ -117,33 +121,19 @@ const { selected, select, runAt, onKeydown } = useListNavigation(items, choose, 
         <div v-if="!term" class="palette-empty dk-palette-hint">Type &gt; to run a command</div>
       </template>
     </div>
-    <template #foot>
+    <ModalFooter v-if="isWide">
       <div class="hint-bar">
         <span><Kbd>↑</Kbd><Kbd>↓</Kbd> Move</span>
         <span><Kbd>Enter</Kbd> {{ commandMode ? 'Run' : 'Open' }}</span>
         <span><Kbd>&gt;</Kbd> Commands</span>
         <span><Kbd>Esc</Kbd> Close</span>
       </div>
-    </template>
+    </ModalFooter>
   </Modal>
 </template>
 
 <style scoped>
 /* ---------- Command palette, opened over the command center ---------- */
-.backdrop.dk-palette {
-  align-items: flex-start;
-  padding: 7px 12px 12px;
-  background: rgba(0, 0, 0, 0.14);
-}
-.dk-palette :deep(.dialog.palette) {
-  max-width: 640px;
-  animation: dk-pop-in var(--dur-fast) var(--ease-out);
-  transform-origin: top center;
-}
-/* Stated again after the opening animation, which ties it in specificity and would otherwise win while the dialog leaves */
-.backdrop.dk-leaving :deep(.dialog) {
-  animation: dk-sink 130ms var(--ease) forwards;
-}
 .dk-palette .palette-row .code {
   color: var(--text-dim);
   font-variant-numeric: tabular-nums;
@@ -197,16 +187,10 @@ const { selected, select, runAt, onKeydown } = useListNavigation(items, choose, 
 }
 
 @media (max-width: 760px) {
-  .backdrop.dk-palette {
-    padding: 6px 6px 12px;
-  }
   .dk-palette .palette-row {
     padding: 11px 10px;
   }
   .dk-palette .palette-row .meta {
-    display: none;
-  }
-  .dk-palette :deep(.dialog-foot) {
     display: none;
   }
 }

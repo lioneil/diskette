@@ -1,8 +1,10 @@
 <script setup>
 import { useId } from 'vue';
 import FadeTransition from '@/components/animations/FadeTransition.vue';
+import Modal from '@/components/containers/Modal.vue';
+import ModalFooter from '@/components/containers/ModalFooter.vue';
+import ModalHeader from '@/components/containers/ModalHeader.vue';
 import Button from './Button.vue';
-import Modal from './Modal.vue';
 import TextField from './TextField.vue';
 import { useConfirmDialog } from '@/composables/useConfirmDialog.js';
 
@@ -18,19 +20,19 @@ const messageId = useId();
       <Modal
         v-if="isOpen"
         :title="request.art ? '' : request.title"
-        :label="request.title"
+        :aria-label="request.art ? request.title : undefined"
         :closable="false"
-        :content-class="request.art ? ['dk-confirm-art'] : []"
+        :content-class="request.art ? ['confirm-dialog-art'] : []"
         :aria-describedby="messageId"
         @close="cancel"
       >
-        <template v-if="request.art" #head>
+        <ModalHeader v-if="request.art">
           <div class="dk-confirm-hero">
             <component :is="request.art" />
-            <h2 class="dialog-title">{{ request.title }}</h2>
+            <h2 class="confirm-dialog-title">{{ request.title }}</h2>
             <p :id="messageId">{{ request.message }}</p>
           </div>
-        </template>
+        </ModalHeader>
         <section v-if="request.subject" class="dk-confirm-subject" :aria-label="request.subject.name">
           <h3>{{ request.subject.name }}</h3>
           <div class="dk-confirm-badges">
@@ -74,13 +76,13 @@ const messageId = useId();
             @commit="confirm"
           />
         </form>
-        <template #foot>
+        <ModalFooter>
           <Button v-autofocus="!request.typed" @click="cancel">{{ request.cancel }}</Button>
           <Button variant="primary" :disabled="!ready" @click="confirm">
             <component :is="request.icon" v-if="request.icon" class="s14" />
             {{ request.action }}
           </Button>
-        </template>
+        </ModalFooter>
       </Modal>
     </FadeTransition>
   </Teleport>
@@ -149,7 +151,7 @@ const messageId = useId();
 .dk-confirm-hero :deep(.tint) {
   fill: var(--accent);
 }
-.dk-confirm-hero .dialog-title {
+.confirm-dialog-title {
   margin: 0;
 }
 .dk-confirm-hero p {
@@ -157,7 +159,7 @@ const messageId = useId();
   font-size: var(--fs-ui);
   color: var(--text-dim);
 }
-.dk-confirm-art .dk-confirm-items {
+.confirm-dialog-art .dk-confirm-items {
   max-height: 240px;
 }
 .dk-confirm-subject {
