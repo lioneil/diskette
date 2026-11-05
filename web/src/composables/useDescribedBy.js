@@ -12,7 +12,7 @@ import { computed, toValue } from 'vue';
  * @returns {{
  *   describedBy: import('vue').ComputedRef<string | undefined>,
  *   showsHint: import('vue').ComputedRef<boolean>,
- * }} The value for `aria-describedby` and whether the hint shows.
+ * }} The id that describes the control and whether the hint shows.
  */
 export const useDescribedBy = ({ hintId, hasHint, errorId, isInvalid }) => {
   const showsHint = computed(() => toValue(hasHint) && !toValue(isInvalid));

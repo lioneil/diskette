@@ -78,7 +78,7 @@ const { describedBy, showsHint } = useDescribedBy({ hintId, hasHint, errorId, is
   display: block;
   flex: 1;
   width: 100%;
-  min-height: var(--text-area-min-height, 84px);
+  min-height: var(--text-area-min-height, 82px);
   padding: 9px 11px;
   border: 0;
   background: transparent;
@@ -86,5 +86,14 @@ const { describedBy, showsHint } = useDescribedBy({ hintId, hasHint, errorId, is
   font: inherit;
   outline: none;
   resize: vertical;
+}
+
+.text-area-input::placeholder {
+  color: var(--text-dim);
+}
+
+.text-area-input:disabled {
+  color: var(--text-dim);
+  cursor: not-allowed;
 }
 </style>
