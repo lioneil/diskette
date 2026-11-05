@@ -41,7 +41,7 @@ const me = computed(() => meta.value?.me);
         @close="close"
       >
         <ModalBody>
-          <Flex direction="column" gap="default">
+          <Flex direction="column">
             <Flex tag="section" direction="column" gap="small" class="dk-set">
               <SectionLabel tag="h3">Appearance</SectionLabel>
               <p class="dk-set-desc">

@@ -47,7 +47,7 @@ const {
           @keep="keepMine"
         />
         <ModalBody tag="form" @submit.prevent="submit">
-          <Flex direction="column" gap="default">
+          <Flex direction="column">
             <TextField
               v-model="form.name"
               label="Name"

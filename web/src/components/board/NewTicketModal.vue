@@ -35,7 +35,7 @@ const rows = [
     <FadeTransition>
       <Modal v-if="isOpen" :title="title" :max-width="440" @close="close">
         <ModalBody tag="form" @submit.prevent="submit">
-          <Flex direction="column" gap="default">
+          <Flex direction="column">
             <TextField
               v-model="form.title"
               label="Title"
