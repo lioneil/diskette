@@ -304,7 +304,7 @@ import SettingsTrigger from '@/components/settings/SettingsTrigger.vue';
 ### `composables/` holds every composable
 **Priority:** Essential · **Enforced by:** `local/folder-structure`, `local/composable-shape`
 
-`composables/` has one composable per file, named `useX.js` (`useX.ts` in a [TypeScript project](https://github.com/codrasil/coding/blob/e20093331ed1a1cced401f99c2d5ab00ce5a7bb8/typescript/README.md)) and exporting `useX`. Logic that is not a component, a directive or an API call is a composable. See [Composables](composables.md).
+`composables/` has one composable per file, named `useX.js` (`useX.ts` in a [TypeScript project](https://github.com/codrasil/coding/blob/dc4b431dae9606b8a6bf99b74e414515b78e7596/typescript/README.md)) and exporting `useX`. Logic that is not a component, a directive or an API call is a composable. See [Composables](composables.md).
 
 <details><summary>Bad</summary>
 
@@ -397,7 +397,7 @@ const layoutProps = {
     type: /** @type {import('vue').PropType<'none' | 'x-small' | 'small' | 'default' | 'large' | 'x-large'>} */ (
       String
     ),
-    default: 'none',
+    default: 'default',
   },
 };
 

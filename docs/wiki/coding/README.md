@@ -9,7 +9,7 @@
 
 How Codrasil writes code, one guide per stack, each checked by a linter.
 
-[JavaScript](javascript/README.md) · [TypeScript](https://github.com/codrasil/coding/blob/e20093331ed1a1cced401f99c2d5ab00ce5a7bb8/typescript/README.md) · [Vue](vue/README.md)
+[JavaScript](javascript/README.md) · [TypeScript](https://github.com/codrasil/coding/blob/dc4b431dae9606b8a6bf99b74e414515b78e7596/typescript/README.md) · [Vue](vue/README.md) · [C++](https://github.com/codrasil/coding/blob/dc4b431dae9606b8a6bf99b74e414515b78e7596/cpp/README.md) · [Godot](https://github.com/codrasil/coding/blob/dc4b431dae9606b8a6bf99b74e414515b78e7596/godot/README.md)
 
 </div>
 
@@ -20,8 +20,10 @@ How Codrasil writes code, one guide per stack, each checked by a linter.
 | Guide | What it covers | Builds on |
 |---|---|---|
 | [JavaScript](javascript/README.md) | Plain modules, `const` arrow functions, JSDoc on every exported function, and a type check through `checkJs` | |
-| [TypeScript](https://github.com/codrasil/coding/blob/e20093331ed1a1cced401f99c2d5ab00ce5a7bb8/typescript/README.md) | What changes in a repo that already uses TypeScript: types in code, no `any`, `enum` or `!`, and `strict` | JavaScript |
+| [TypeScript](https://github.com/codrasil/coding/blob/dc4b431dae9606b8a6bf99b74e414515b78e7596/typescript/README.md) | What changes in a repo that already uses TypeScript: types in code, no `any`, `enum` or `!`, and `strict` | JavaScript |
 | [Vue](vue/README.md) | Vue 3 and Vite apps: components that only wire, behavior in composables, folders by role, and local lint rules that check all of it | JavaScript |
+| [C++](https://github.com/codrasil/coding/blob/dc4b431dae9606b8a6bf99b74e414515b78e7596/cpp/README.md) | C++20 on the C++ Core Guidelines: standard library naming, RAII, exceptions inside and results at the edge, and clang-format and clang-tidy configs | |
+| [Godot](https://github.com/codrasil/coding/blob/dc4b431dae9606b8a6bf99b74e414515b78e7596/godot/README.md) | GDScript on Godot's style guide: static typing, composition, call down and signal up, the GDExtension bridge, and gdtoolkit configs | C++ for the bridge page |
 
 New code is plain JavaScript checked through JSDoc and a type checker. A repo that already uses TypeScript follows the TypeScript guide on top of the JavaScript one, and a Vue app in TypeScript follows all three.
 
@@ -29,7 +31,7 @@ New code is plain JavaScript checked through JSDoc and a type checker. A repo th
 
 Each guide is a folder named after its stack, with a `README.md` and one page per topic under a single lowercase word: `javascript/functions.md`, `vue/styling.md`. Every rule on a page states its priority and what enforces it, explains why, and shows a Bad and a Good example. A guide's `linting.md` gives its configs in full, ready to copy, and walks a new project through adopting them.
 
-A new stack, such as `laravel/`, `cpp/` or `godot/`, starts with its own `README.md` and is added to the table above and to the stack map in `install.sh`.
+A new stack, such as `laravel/`, starts with its own `README.md` and is added to the table above and to the stack map in `install.sh`.
 
 ## Using the guides in a project
 
