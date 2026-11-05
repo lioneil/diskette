@@ -24,7 +24,7 @@ async function mount() {
 const section = () =>
   [...document.querySelectorAll('section.dk-set')].find((s) => s.querySelector('h3')?.textContent === 'Board');
 const radio = (label) =>
-  [...section().querySelectorAll('label.radio')].find((l) => l.textContent.trim() === label).querySelector('input');
+  [...section().querySelectorAll('label.control-selection')].find((l) => l.textContent.trim() === label).querySelector('input');
 
 describe('SettingsModal Board section', () => {
   beforeEach(() => localStorage.clear());
