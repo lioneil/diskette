@@ -42,7 +42,7 @@ describe('TextField', () => {
 
   it('shows the hint while there is no error', () => {
     const el = mount({ hint: 'Short' });
-    const hint = el.querySelector('p.field-hint');
+    const hint = el.querySelector('p.control-hint');
     expect(hint.textContent).toBe('Short');
     expect(el.querySelector('input').getAttribute('aria-describedby')).toBe(hint.id);
     expect(el.classList.contains('invalid')).toBe(false);

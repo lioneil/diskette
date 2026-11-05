@@ -57,7 +57,7 @@ describe('RadioOption', () => {
     const hint = document.getElementById(inputs[0].getAttribute('aria-describedby'));
     expect(hint).toBe(root.querySelector('.radio-hint'));
     expect(hint.tagName).toBe('P');
-    expect(hint.classList.contains('field-hint')).toBe(true);
+    expect(hint.classList.contains('control-hint')).toBe(true);
     expect(hint.textContent.trim()).toBe('Used when nothing else applies.');
   });
 

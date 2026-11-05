@@ -144,11 +144,6 @@
       "count": 52
     }
   },
-  "src/components/controls/ControlHint.vue": {
-    "local/class-name-prefix": {
-      "count": 1
-    }
-  },
   "src/components/controls/CopyButton.vue": {
     "jsdoc/require-jsdoc": {
       "count": 2
