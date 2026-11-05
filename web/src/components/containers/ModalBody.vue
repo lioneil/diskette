@@ -23,18 +23,19 @@ const { flush } = useModal();
   overflow-y: auto;
   font-size: var(--fs-ui);
   color: var(--text-dim);
-  margin: 0 calc(-22px - var(--modal-body-focus-room));
-  padding: 0 calc(22px + var(--modal-body-focus-room));
+  margin: 0 -22px;
+  padding: 0 22px;
 }
 
 /* The last body ends at the dialog's edge, so its scrollbar and content reach the padding */
 .modal-body:last-child {
-  margin-bottom: calc(-22px - var(--modal-body-focus-room));
-  padding-bottom: calc(22px + var(--modal-body-focus-room));
+  margin-bottom: -22px;
+  padding-bottom: 22px;
 }
 
+/* A flush body gives a focus ring room inside the dialog's clipped edge, and the margin takes that room back */
 .modal-body.modal-body-flush {
-  margin: 0;
+  margin: calc(-1 * var(--modal-body-focus-room));
   padding: 4px 22px 24px;
 }
 

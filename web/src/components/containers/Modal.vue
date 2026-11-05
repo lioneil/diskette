@@ -121,7 +121,7 @@ useFocusTrap(useComponentElement(dialog), true);
   transform-origin: top center;
 }
 
-/* Enter and leave. Vue keeps a leaving element in the page until its animation ends. This follows the top rule so the sink wins while the dialog leaves. */
+/* Enter and leave. Vue keeps a leaving element in the page until its animation ends. */
 .modal-scrim.dk-leaving {
   animation: dk-fade-out 130ms var(--ease) forwards;
 }
@@ -150,7 +150,7 @@ useFocusTrap(useComponentElement(dialog), true);
   }
 
   .modal-scrim-sheet .modal.modal-flush {
-    padding: 0;
+    padding: 0 0 calc(22px + env(safe-area-inset-bottom));
   }
 
   .modal-scrim-sheet.dk-leaving .modal {
@@ -160,12 +160,7 @@ useFocusTrap(useComponentElement(dialog), true);
 
 @media (prefers-reduced-motion: reduce) {
   .modal-scrim,
-  .modal-scrim .modal,
-  .modal-scrim.dk-leaving,
-  .modal-scrim.dk-leaving .modal,
-  .modal-scrim-top .modal,
-  .modal-scrim-sheet .modal,
-  .modal-scrim-sheet.dk-leaving .modal {
+  .modal-scrim .modal {
     animation: none !important;
   }
 }

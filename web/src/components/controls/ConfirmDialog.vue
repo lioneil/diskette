@@ -153,6 +153,7 @@ const messageId = useId();
 }
 .confirm-dialog-title {
   margin: 0;
+  font-size: var(--fs-title-sm);
 }
 .dk-confirm-hero p {
   margin: 0;

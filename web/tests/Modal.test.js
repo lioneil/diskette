@@ -78,6 +78,12 @@ describe('Modal', () => {
     expect(height()).toBe('860px');
   });
 
+  it('leaves the size properties unset by default', () => {
+    const dialog = mount({}).querySelector('.modal');
+    expect(dialog.style.getPropertyValue('--modal-max-width')).toBe('');
+    expect(dialog.style.getPropertyValue('--modal-max-height')).toBe('');
+  });
+
   it('marks the top location and the sheet', () => {
     const scrim = mount({ location: 'top', sheet: false }).querySelector('.modal-scrim');
     expect(scrim.classList.contains('modal-scrim-top')).toBe(true);
