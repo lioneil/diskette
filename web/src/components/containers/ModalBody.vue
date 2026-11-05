@@ -11,7 +11,7 @@ const { flush } = useModal();
 </script>
 
 <template>
-  <Block :tag="props.tag" :class="['modal-body', { 'modal-body-flush': flush }]"><slot /></Block>
+  <Block :tag="props.tag" :class="['modal-body', { flushed: flush }]"><slot /></Block>
 </template>
 
 <style scoped>
@@ -34,12 +34,12 @@ const { flush } = useModal();
 }
 
 /* A flush body gives a focus ring room inside the dialog's clipped edge, and the margin takes that room back */
-.modal-body.modal-body-flush {
+.modal-body.flushed {
   margin: calc(-1 * var(--modal-body-focus-room));
   padding: calc(16px + var(--modal-body-focus-room)) calc(18px + var(--modal-body-focus-room));
 }
 
-.modal-body.modal-body-flush:last-child {
+.modal-body.flushed:last-child {
   padding-bottom: calc(20px + var(--modal-body-focus-room));
 }
 
@@ -48,7 +48,7 @@ const { flush } = useModal();
 }
 
 @media (max-width: 760px) {
-  .modal-body.modal-body-flush {
+  .modal-body.flushed {
     padding-left: calc(12px + var(--modal-body-focus-room));
     padding-right: calc(12px + var(--modal-body-focus-room));
   }

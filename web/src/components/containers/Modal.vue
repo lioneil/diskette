@@ -73,7 +73,7 @@ useFocusTrap(useComponentElement(dialog), true);
       tag="section"
       direction="column"
       gap="none"
-      :class="['modal', { 'modal-flush': flush }, contentClass]"
+      :class="['modal', { flushed: flush }, contentClass]"
       :style="sizeStyle"
       role="dialog"
       aria-modal="true"
@@ -107,7 +107,7 @@ useFocusTrap(useComponentElement(dialog), true);
   animation: rise var(--dur) var(--ease-out);
 }
 
-.modal.modal-flush {
+.modal.flushed {
   padding: 0;
   overflow: hidden;
 }
@@ -151,7 +151,7 @@ useFocusTrap(useComponentElement(dialog), true);
     animation: dk-sheet-in var(--dur) var(--ease-out);
   }
 
-  .modal-scrim-sheet .modal.modal-flush {
+  .modal-scrim-sheet .modal.flushed {
     padding: 0 0 env(safe-area-inset-bottom);
   }
 

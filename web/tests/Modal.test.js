@@ -106,12 +106,12 @@ describe('Modal', () => {
   it('shares flush with its parts', () => {
     const slots = { default: () => [h(ModalBody), h(ModalFooter)] };
     const flush = mount({}, slots);
-    expect(flush.querySelector('.modal-body').classList.contains('modal-body-flush')).toBe(true);
-    expect(flush.querySelector('.modal-footer').classList.contains('modal-footer-flush')).toBe(true);
+    expect(flush.querySelector('.modal-body').classList.contains('flushed')).toBe(true);
+    expect(flush.querySelector('.modal-footer').classList.contains('flushed')).toBe(true);
     app.unmount();
     const plain = mount({ flush: false }, slots);
-    expect(plain.querySelector('.modal-body').classList.contains('modal-body-flush')).toBe(false);
-    expect(plain.querySelector('.modal-footer').classList.contains('modal-footer-flush')).toBe(false);
+    expect(plain.querySelector('.modal-body').classList.contains('flushed')).toBe(false);
+    expect(plain.querySelector('.modal-footer').classList.contains('flushed')).toBe(false);
   });
 
   it('aligns the footer to the start', () => {

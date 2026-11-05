@@ -14,7 +14,7 @@ const { flush } = useModal();
 </script>
 
 <template>
-  <Flex :justify="justify" gap="default" :class="['modal-footer', { 'modal-footer-flush': flush }]"><slot /></Flex>
+  <Flex :justify="justify" gap="default" :class="['modal-footer', { flushed: flush }]"><slot /></Flex>
 </template>
 
 <style scoped>
@@ -22,7 +22,7 @@ const { flush } = useModal();
   margin-top: 20px;
 }
 
-.modal-footer.modal-footer-flush {
+.modal-footer.flushed {
   margin: 0;
   padding: 12px 18px;
   border-top: 1px solid var(--border);
