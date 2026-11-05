@@ -8,9 +8,10 @@ labels: [web]
 points: 8
 parent: DEV-0094
 created: 2026-11-03T21:49:29+08:00
-updated: 2026-11-05T14:18:46+08:00
+updated: 2026-11-05T14:24:09+08:00
 links: {blocks: [DEV-0105, DEV-0106, DEV-0117]}
 sprint: SPRINT-0003
+resolved: 2026-11-05T14:24:09+08:00
 ---
 
 Part of DEV-0094, the migration of `web/` to the Coding Style Guide in `docs/wiki/coding/`. The audit behind the numbers is the epic's analysis document, section "Molecule audit: primitives, atoms and repeated markup", subsection "Per ticket".
@@ -29,3 +30,7 @@ Part of DEV-0094, the migration of `web/` to the Coding Style Guide in `docs/wik
 - Prune the entries of the files this ticket fixes from `web/eslint-suppressions.json` with `npx eslint --prune-suppressions`, so the rules guard them from then on.
 
 **Done when:** in the files this ticket rebuilds, `vue/no-restricted-html-elements`, `local/no-unstyled-class`, `local/class-name-prefix` and `local/no-shared-class` report nothing with suppressions ignored, no class rule duplicates a primitive or an atom, native elements are only the text elements `p`, `h1` to `h6`, `strong`, `em`, `small`, `code` and `a` plus the one element each control exists for, their entries are out of `web/eslint-suppressions.json`, `npm run lint` and the web tests pass, and the board looks as before apart from the before-and-after changes the user approved.
+
+### Outcome
+
+Merged in #30 on 2026-11-05. Two additions from the user's design amendments: `useControlId` gives a control without an `id` a generated one, and hints and errors start 12px from the field's outer edge. One visual change was outside the approved page: a field's error in a dialog had 12px below it from `.dialog-body p` and now has 0px, and the user confirmed the board with it. Left as is: `useBodyEditor` finds the Markdown source with `querySelector('textarea')`, where a ref would be sturdier.
