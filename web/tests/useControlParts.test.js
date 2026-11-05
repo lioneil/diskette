@@ -1,6 +1,7 @@
 // @vitest-environment happy-dom
 import { computed, createApp, h, reactive } from 'vue';
 import { afterEach, describe, expect, it } from 'vitest';
+import { useControlDetails } from '@/composables/useControlDetails.js';
 import { useControlHint } from '@/composables/useControlHint.js';
 import { useControlId } from '@/composables/useControlId.js';
 import { useDescribedBy } from '@/composables/useDescribedBy.js';
@@ -95,6 +96,26 @@ describe('useDescribedBy', () => {
     expect(describedBy.value).toBeUndefined();
     expect(showsHint.value).toBe(false);
   });
+
+  it('describes nothing while the details line is not rendered', () => {
+    const { describedBy } = useDescribedBy({
+      ...ids,
+      hasHint: computed(() => true),
+      isInvalid: computed(() => true),
+      hasDetails: computed(() => false),
+    });
+    expect(describedBy.value).toBeUndefined();
+  });
+
+  it('describes the control as usual while the details line is rendered', () => {
+    const { describedBy } = useDescribedBy({
+      ...ids,
+      hasHint: computed(() => true),
+      isInvalid: computed(() => false),
+      hasDetails: computed(() => true),
+    });
+    expect(describedBy.value).toBe('hint-1');
+  });
 });
 
 describe('useControlId', () => {
@@ -107,5 +128,25 @@ describe('useControlId', () => {
     const { controlId } = setupIn(() => useControlId());
     expect(controlId.value).toEqual(expect.any(String));
     expect(controlId.value.length).toBeGreaterThan(0);
+  });
+});
+
+describe('useControlDetails', () => {
+  it('renders and reserves the details line by default', () => {
+    const { hasDetails, reservesDetails } = useControlDetails({ hideDetails: false });
+    expect(hasDetails.value).toBe(true);
+    expect(reservesDetails.value).toBe(true);
+  });
+
+  it('renders without reserving for auto', () => {
+    const { hasDetails, reservesDetails } = useControlDetails({ hideDetails: 'auto' });
+    expect(hasDetails.value).toBe(true);
+    expect(reservesDetails.value).toBe(false);
+  });
+
+  it('never renders the line when hidden', () => {
+    const { hasDetails, reservesDetails } = useControlDetails({ hideDetails: true });
+    expect(hasDetails.value).toBe(false);
+    expect(reservesDetails.value).toBe(false);
   });
 });

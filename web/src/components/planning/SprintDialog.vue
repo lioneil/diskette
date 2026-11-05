@@ -68,7 +68,7 @@ const {
                 @commit="submit"
               />
             </div>
-            <TextArea v-model="form.goal" label="Goal" rows="3" />
+            <TextArea v-model="form.goal" label="Goal" rows="3" hide-details />
           </Flex>
         </ModalBody>
         <ModalFooter>

@@ -44,6 +44,7 @@ const { isEditing, draft, error, session, begin, commit, cancel, leave, keep, ta
         class="ticket-title-field"
         size="inherit"
         label=""
+        hide-details="auto"
         autofocus="select"
         aria-label="Title"
         autocomplete="off"

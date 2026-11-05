@@ -1,5 +1,6 @@
 <script setup>
 import { computed, useId, useTemplateRef } from 'vue';
+import Flex from '@/components/containers/Flex.vue';
 import Button from '@/components/controls/Button.vue';
 import TextArea from '@/components/controls/TextArea.vue';
 import TextField from '@/components/controls/TextField.vue';
@@ -155,8 +156,8 @@ const conflicted = computed(() => session.state.value === 'conflict');
           <div v-if="isLinkOpen" class="dk-linkpop" data-popover="link" role="group" aria-label="Link">
             <TextField
               v-model="linkHref"
-              class="body-editor-link-field"
               :error-messages="linkError"
+              hide-details="auto"
               autofocus="select"
               aria-label="Link address"
               placeholder="Paste or type an address"
@@ -165,9 +166,14 @@ const conflicted = computed(() => session.state.value === 'conflict');
               spellcheck="false"
               @commit="applyLink"
               @cancel="closeLink"
-            />
-            <Button :disabled="!hasLink" @click="removeLink">Remove link</Button>
-            <Button variant="primary" @click="applyLink">Apply</Button>
+            >
+              <template #append>
+                <Flex gap="small">
+                  <Button :disabled="!hasLink" @click="removeLink">Remove link</Button>
+                  <Button variant="primary" @click="applyLink">Apply</Button>
+                </Flex>
+              </template>
+            </TextField>
           </div>
         </div>
         <div v-if="isMarkdownNeeded" class="callout dk-bar-note" role="status">
@@ -198,6 +204,7 @@ const conflicted = computed(() => session.state.value === 'conflict');
             class="body-editor-source"
             variant="plain"
             size="inherit"
+            hide-details
             aria-label="Description, Markdown source"
             spellcheck="false"
           />
@@ -417,19 +424,12 @@ const conflicted = computed(() => session.state.value === 'conflict');
   position: absolute;
   top: calc(100% + 4px);
   left: 6px;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 6px;
   width: min(380px, calc(100% - 12px));
   padding: 8px;
   border: 1px solid var(--border-strong);
   border-radius: var(--radius-float);
   background: var(--surface);
   box-shadow: var(--shadow-float);
-}
-.body-editor-link-field {
-  flex: 1 1 160px;
 }
 .dk-pane[hidden] {
   display: none;

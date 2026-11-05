@@ -71,6 +71,7 @@ const messageId = useId();
             v-model="typedText"
             autofocus
             required
+            hide-details
             :label="`Type ${request.typed} to confirm`"
             autocomplete="off"
             autocapitalize="off"

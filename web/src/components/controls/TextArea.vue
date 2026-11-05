@@ -1,9 +1,11 @@
 <script setup>
+import SlideYTransition from '@/components/animations/SlideYTransition.vue';
 import Flex from '@/components/containers/Flex.vue';
 import ControlErrorMessages from '@/components/controls/ControlErrorMessages.vue';
 import ControlField from '@/components/controls/ControlField.vue';
 import ControlHint from '@/components/controls/ControlHint.vue';
 import ControlLabel from '@/components/controls/ControlLabel.vue';
+import { useControlDetails } from '@/composables/useControlDetails.js';
 import { useControlHint } from '@/composables/useControlHint.js';
 import { useControlId } from '@/composables/useControlId.js';
 import { useDescribedBy } from '@/composables/useDescribedBy.js';
@@ -13,7 +15,7 @@ import { makeControlProps } from '@/props/makeControlProps.js';
 
 /** A labelled multi-line field. The class and style go to the root, and other attributes go to the textarea. */
 const props = defineProps(
-  /** The shared control props come from makeControlProps: label, hint, errorMessages and disabled. */
+  /** The shared control props come from makeControlProps: label, hint, errorMessages, hideDetails and disabled. */
   makeControlProps({
     /** The text size: `default` sets the control's own, `inherit` takes the surrounding text's. */
     size: { type: /** @type {import('vue').PropType<'default' | 'inherit'>} */ (String), default: 'default' },
@@ -27,7 +29,8 @@ const { controlId } = useControlId();
 const { rootAttrs, elementAttrs } = useSplitAttrs();
 const { hintId, hasHint } = useControlHint(props);
 const { errorId, messages, isInvalid } = useErrorMessages(props);
-const { describedBy, showsHint } = useDescribedBy({ hintId, hasHint, errorId, isInvalid });
+const { hasDetails, reservesDetails } = useControlDetails(props);
+const { describedBy, showsHint } = useDescribedBy({ hintId, hasHint, errorId, isInvalid, hasDetails });
 </script>
 
 <template>
@@ -49,8 +52,12 @@ const { describedBy, showsHint } = useDescribedBy({ hintId, hasHint, errorId, is
         :aria-describedby="describedBy"
       ></textarea>
     </ControlField>
-    <ControlHint v-if="showsHint" :id="hintId" class="text-area-message">{{ props.hint }}</ControlHint>
-    <ControlErrorMessages v-if="isInvalid" :id="errorId" :messages="messages" class="text-area-message" />
+    <div v-if="hasDetails" :class="['text-area-details', { 'text-area-details-reserved': reservesDetails }]">
+      <SlideYTransition>
+        <ControlErrorMessages v-if="isInvalid" :id="errorId" :messages="messages" />
+        <ControlHint v-else-if="showsHint" :id="hintId">{{ props.hint }}</ControlHint>
+      </SlideYTransition>
+    </div>
   </Flex>
 </template>
 
@@ -73,8 +80,17 @@ const { describedBy, showsHint } = useDescribedBy({ hintId, hasHint, errorId, is
   }
 }
 
-.text-area .text-area-message {
+.text-area-details {
   padding-left: var(--space-3);
+  line-height: 16px;
+}
+
+.text-area-details:not(.text-area-details-reserved):empty {
+  display: none;
+}
+
+.text-area-details-reserved {
+  min-height: 16px;
 }
 
 .text-area-input {

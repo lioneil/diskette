@@ -110,6 +110,7 @@ const {
         <TextField
           v-model="term"
           autofocus
+          hide-details
           autocomplete="off"
           placeholder="Search by code or title"
           aria-label="Search tickets to link"

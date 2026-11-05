@@ -827,13 +827,10 @@
   },
   "src/components/ticket/AddDocumentModal.vue": {
     "local/class-name-prefix": {
-      "count": 14
-    },
-    "local/no-unstyled-class": {
-      "count": 1
+      "count": 11
     },
     "vue/no-restricted-html-elements": {
-      "count": 3
+      "count": 2
     }
   },
   "src/components/ticket/BodyEditor.vue": {

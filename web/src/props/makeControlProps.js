@@ -5,6 +5,8 @@ const controlProps = {
   hint: { type: String, default: '' },
   /** One message or a list of messages; any message marks the control invalid. */
   errorMessages: { type: /** @type {import('vue').PropType<string | string[]>} */ ([String, Array]), default: '' },
+  /** The line under the box that holds the hint or the errors: `false` always keeps it, `'auto'` shows it only while there is a message, `true` never renders it. */
+  hideDetails: { type: /** @type {import('vue').PropType<boolean | 'auto'>} */ ([Boolean, String]), default: false },
   /** Whether the control is disabled. */
   disabled: { type: Boolean, default: false },
 };

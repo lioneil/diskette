@@ -40,23 +40,19 @@ const { isOpen, code, kinds, newKind, error, selected, pick, submit, close, sele
             </div>
           </template>
           <p v-else>{{ code }} has every document type in the list.</p>
-          <div class="dk-new-kind-row">
-            <TextField
-              v-model="newKind"
-              autofocus
-              class="add-document-modal-kind"
-              label="New document type"
-              :error-messages="error"
-              autocomplete="off"
-              autocapitalize="off"
-              spellcheck="false"
-              @commit="submit"
-            />
-            <Button variant="outline" @click="submit">Add</Button>
-          </div>
-          <p v-if="!error" class="field-hint add-document-modal-hint">
-            Name a document type that is not listed, such as runbook.
-          </p>
+          <TextField
+            v-model="newKind"
+            autofocus
+            label="New document type"
+            hint="Name a new type, such as runbook."
+            :error-messages="error"
+            autocomplete="off"
+            autocapitalize="off"
+            spellcheck="false"
+            @commit="submit"
+          >
+            <template #append><Button variant="outline" @click="submit">Add</Button></template>
+          </TextField>
         </ModalBody>
       </Modal>
     </FadeTransition>
@@ -97,17 +93,5 @@ const { isOpen, code, kinds, newKind, error, selected, pick, submit, close, sele
 .dk-kinds:focus-visible {
   outline: var(--focus-width) solid var(--accent);
   outline-offset: var(--focus-offset);
-}
-.dk-new-kind-row {
-  display: flex;
-  align-items: flex-end;
-  gap: 8px;
-}
-.add-document-modal-kind {
-  flex: 1;
-  min-width: 0;
-}
-.add-document-modal-hint {
-  padding-left: var(--space-3);
 }
 </style>

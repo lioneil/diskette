@@ -225,6 +225,7 @@ defineExpose({ openField });
               v-model="draft.due"
               label="Due date"
               type="date"
+              hide-details
               autofocus="select"
               @keydown="keyDue"
               @pointerdown="pointerDue"
@@ -250,6 +251,7 @@ defineExpose({ openField });
             <TextField
               v-model="draft.label"
               placeholder="Add label"
+              hide-details
               aria-label="Add label"
               autocomplete="off"
               spellcheck="false"
