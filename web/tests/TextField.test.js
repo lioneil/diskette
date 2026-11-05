@@ -16,27 +16,40 @@ function mount(props) {
 afterEach(() => app?.unmount());
 
 describe('TextField', () => {
+  it('has the text-field class on its root', () => {
+    expect(mount({}).classList.contains('text-field')).toBe(true);
+  });
+
   it('shows the label for the input', () => {
     const el = mount({ label: 'Title' });
-    const label = el.querySelector('label.field-label');
+    const label = el.querySelector('label.control-label');
     expect(label.textContent).toBe('Title');
     expect(label.getAttribute('for')).toBe(el.querySelector('input').id);
   });
 
-  it('shows the first error message and marks the field invalid', () => {
+  it('draws no label without label text', () => {
+    expect(mount({ label: '' }).querySelector('label')).toBeNull();
+  });
+
+  it('uses a passed id for the input and the label', () => {
+    const el = mount({ label: 'Title', id: 'title-input' });
+    expect(el.querySelector('input').id).toBe('title-input');
+    expect(el.querySelector('label').getAttribute('for')).toBe('title-input');
+  });
+
+  it('lists every error message and marks the field invalid', () => {
     const el = mount({ errorMessages: ['Required', 'Too long'] });
-    const hints = el.querySelectorAll('p.field-hint');
-    expect(hints).toHaveLength(1);
-    expect(hints[0].textContent).toBe('Required');
+    const list = el.querySelector('ul.control-error-messages');
+    expect(list.querySelectorAll('li')).toHaveLength(2);
     expect(el.classList.contains('invalid')).toBe(true);
     const control = el.querySelector('input');
     expect(control.getAttribute('aria-invalid')).toBe('true');
-    expect(control.getAttribute('aria-describedby')).toBe(hints[0].id);
+    expect(control.getAttribute('aria-describedby')).toBe(list.id);
   });
 
   it('accepts a single error message string', () => {
     const el = mount({ errorMessages: 'Required' });
-    expect(el.querySelector('p.field-hint').textContent).toBe('Required');
+    expect(el.querySelectorAll('ul.control-error-messages li')).toHaveLength(1);
     expect(el.classList.contains('invalid')).toBe(true);
   });
 
@@ -50,9 +63,14 @@ describe('TextField', () => {
 
   it('hides the hint while an error shows', () => {
     const el = mount({ hint: 'Short', errorMessages: 'Required' });
-    const hints = el.querySelectorAll('p.field-hint');
-    expect(hints).toHaveLength(1);
-    expect(hints[0].textContent).toBe('Required');
+    expect(el.querySelector('p.control-hint')).toBeNull();
+    expect(el.querySelector('ul.control-error-messages')).not.toBeNull();
+  });
+
+  it('marks a required field', () => {
+    const el = mount({ label: 'Title', required: true });
+    expect(el.querySelector('.control-label-required')).not.toBeNull();
+    expect(el.querySelector('input').required).toBe(true);
   });
 
   it('disables the input', () => {
@@ -60,9 +78,15 @@ describe('TextField', () => {
     expect(el.querySelector('input').disabled).toBe(true);
   });
 
-  it('passes other attributes to the input', () => {
-    const el = mount({ name: 'title' });
+  it('puts class on the root and other attributes on the input', () => {
+    const el = mount({ class: 'x', name: 'title' });
+    expect(el.classList.contains('x')).toBe(true);
+    expect(el.querySelector('input').classList.contains('x')).toBe(false);
     expect(el.querySelector('input').getAttribute('name')).toBe('title');
     expect(el.hasAttribute('name')).toBe(false);
+  });
+
+  it('adds the inherit size class', () => {
+    expect(mount({ size: 'inherit' }).classList.contains('text-field-size-inherit')).toBe(true);
   });
 });

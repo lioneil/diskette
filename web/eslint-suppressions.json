@@ -207,22 +207,6 @@
       "count": 9
     }
   },
-  "src/components/controls/TextArea.vue": {
-    "local/class-name-prefix": {
-      "count": 5
-    },
-    "local/no-global-component-class": {
-      "count": 2
-    }
-  },
-  "src/components/controls/TextField.vue": {
-    "local/class-name-prefix": {
-      "count": 5
-    },
-    "local/no-global-component-class": {
-      "count": 3
-    }
-  },
   "src/components/controls/Toaster.vue": {
     "local/class-name-prefix": {
       "count": 5
