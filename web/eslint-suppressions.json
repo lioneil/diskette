@@ -70,16 +70,13 @@
   },
   "src/components/board/NewTicketModal.vue": {
     "local/class-name-prefix": {
-      "count": 16
-    },
-    "local/no-global-component-class": {
-      "count": 1
+      "count": 15
     },
     "local/no-unstyled-class": {
-      "count": 4
+      "count": 3
     },
     "vue/no-restricted-html-elements": {
-      "count": 6
+      "count": 5
     }
   },
   "src/components/board/SortControl.vue": {
@@ -95,13 +92,13 @@
   },
   "src/components/command/CommandPaletteDialog.vue": {
     "local/class-name-prefix": {
-      "count": 63
+      "count": 49
     },
     "local/no-shared-class": {
       "count": 1
     },
     "local/no-unstyled-class": {
-      "count": 8
+      "count": 7
     },
     "vue/no-restricted-html-elements": {
       "count": 18
@@ -141,7 +138,7 @@
   },
   "src/components/controls/ConfirmDialog.vue": {
     "local/class-name-prefix": {
-      "count": 52
+      "count": 47
     }
   },
   "src/components/controls/CopyButton.vue": {
@@ -166,11 +163,6 @@
   "src/components/controls/Kbd.vue": {
     "jsdoc/require-jsdoc": {
       "count": 1
-    }
-  },
-  "src/components/controls/Modal.vue": {
-    "local/class-name-prefix": {
-      "count": 16
     }
   },
   "src/components/controls/ResizeHandle.vue": {
@@ -697,16 +689,10 @@
   },
   "src/components/planning/SprintDialog.vue": {
     "local/class-name-prefix": {
-      "count": 5
-    },
-    "local/no-global-component-class": {
-      "count": 1
-    },
-    "local/no-unstyled-class": {
-      "count": 1
+      "count": 4
     },
     "vue/no-restricted-html-elements": {
-      "count": 2
+      "count": 1
     }
   },
   "src/components/planning/SprintGroup.vue": {
@@ -722,16 +708,13 @@
   },
   "src/components/settings/SettingsModal.vue": {
     "local/class-name-prefix": {
-      "count": 60
-    },
-    "local/no-global-component-class": {
-      "count": 1
+      "count": 41
     },
     "local/no-unstyled-class": {
-      "count": 3
+      "count": 2
     },
     "vue/no-restricted-html-elements": {
-      "count": 12
+      "count": 11
     }
   },
   "src/components/shells/AppBar.vue": {
@@ -831,19 +814,13 @@
   },
   "src/components/shortcuts/ShortcutsModal.vue": {
     "local/class-name-prefix": {
-      "count": 22
-    },
-    "local/no-global-component-class": {
-      "count": 1
+      "count": 10
     },
     "local/no-shared-class": {
       "count": 1
     },
-    "local/no-unstyled-class": {
-      "count": 1
-    },
     "vue/no-restricted-html-elements": {
-      "count": 3
+      "count": 2
     }
   },
   "src/components/shortcuts/ShortcutsTrigger.vue": {
@@ -867,16 +844,13 @@
   },
   "src/components/ticket/AddDocumentModal.vue": {
     "local/class-name-prefix": {
-      "count": 15
-    },
-    "local/no-global-component-class": {
-      "count": 1
+      "count": 14
     },
     "local/no-unstyled-class": {
-      "count": 2
+      "count": 1
     },
     "vue/no-restricted-html-elements": {
-      "count": 4
+      "count": 3
     }
   },
   "src/components/ticket/BodyEditor.vue": {

@@ -32,7 +32,14 @@ const me = computed(() => meta.value?.me);
 <template>
   <Teleport to="body">
     <FadeTransition>
-      <Modal v-if="isOpen" title="Settings" flush :max-width="640" max-height="min(860px, calc(100dvh - 40px))" @close="close">
+      <Modal
+        v-if="isOpen"
+        title="Settings"
+        flush
+        :max-width="640"
+        max-height="min(860px, calc(100dvh - 40px))"
+        @close="close"
+      >
         <ModalBody>
           <section class="dk-set">
             <SectionLabel tag="h3">Appearance</SectionLabel>
