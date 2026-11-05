@@ -1,8 +1,20 @@
 ---
 name: Style guide migration
-state: planned
+state: active
 start: 2026-11-15
 end: 2026-11-28
+committed:
+  - {code: DEV-0104, points: 8}
+  - {code: DEV-0105, points: 5}
+  - {code: DEV-0106, points: 8}
+  - {code: DEV-0107, points: 8}
+  - {code: DEV-0108, points: 8}
+  - {code: DEV-0109, points: 8}
+  - {code: DEV-0110, points: 5}
+  - {code: DEV-0111, points: 3}
+  - {code: DEV-0113, points: 3}
+  - {code: DEV-0117, points: 8}
+  - {code: DEV-0118, points: 8}
 ---
 
 ## Goal
