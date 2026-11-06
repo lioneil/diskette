@@ -1,10 +1,12 @@
 package health
 
 import (
+	"errors"
 	"fmt"
 	"io/fs"
 	"os"
 	"path/filepath"
+	"slices"
 	"sort"
 	"strconv"
 	"strings"
@@ -16,13 +18,13 @@ import (
 	"github.com/lioneil/diskette/internal/store"
 )
 
-// Fix repairs the split, sequence, duplicate, link and priority problems that have one right answer, kind by kind in
+// Fix repairs the split, sequence, duplicate, link, priority and order problems that have one right answer, kind by kind in
 // that order, scanning afresh before each kind, and returns each repair as a fixed problem. The sequence is raised
 // before a duplicate is renumbered so the new code is above every code in use. renumber gives the ticket file at path
 // the next code and returns that code.
 func Fix(cfg *config.Config, renumber func(path string) (string, error)) ([]api.Problem, error) {
 	var fixed []api.Problem
-	for _, kind := range []string{"split", "sequence", "duplicate", "link", "priority"} {
+	for _, kind := range []string{"split", "sequence", "duplicate", "link", "priority", "order"} {
 		found, err := scan(cfg)
 		if err != nil {
 			return fixed, err
@@ -43,6 +45,8 @@ func Fix(cfg *config.Config, renumber func(path string) (string, error)) ([]api.
 				message, err = relink(cfg, f.abs[0], f.target)
 			case "priority":
 				message, err = renamePriority(f.abs[0])
+			case "order":
+				message, err = rerank(cfg)
 			}
 			if err != nil {
 				return fixed, err
@@ -259,4 +263,253 @@ func renamePriority(path string) (string, error) {
 		return "", err
 	}
 	return old + " rewritten to " + now, nil
+}
+
+// migrating is a ticket as the rank repair reads it: where it is and the rank and order it holds.
+type migrating struct {
+	code, column, sprint string
+	rank, order          *int
+}
+
+// migratingSprint is a sprint as the rank repair reads it.
+type migratingSprint struct {
+	code, state string
+}
+
+// rankGap is the gap between the ranks the repair numbers, the same as the step Diskette uses when it places a ticket
+// (rankStep in the domain package).
+const rankGap = 1024
+
+// migrationOrder returns every ticket code in the one order the migration numbers: the active sprints by code, the
+// planned sprints by code, the Backlog, the closed sprints newest first, then the tickets in none of those. Inside a
+// group the tickets with a rank come first, by rank then code, and the others follow by workflow column, old order and
+// code. The last group has no rank to go by, so it orders every ticket the second way.
+func migrationOrder(tickets []migrating, sprints []migratingSprint, cfg *config.Config) []string {
+	var active, planned, closed []string
+	known := map[string]bool{}
+	for _, sp := range sprints {
+		known[sp.code] = true
+		switch sp.state {
+		case "active":
+			active = append(active, sp.code)
+		case "closed":
+			closed = append(closed, sp.code)
+		default:
+			planned = append(planned, sp.code)
+		}
+	}
+	byCode := func(codes []string) {
+		sort.Slice(codes, func(i, j int) bool { return store.CodeLess(codes[i], codes[j]) })
+	}
+	byCode(active)
+	byCode(planned)
+	byCode(closed)
+	slices.Reverse(closed)
+
+	member := func(in func(migrating) bool) []migrating {
+		var out []migrating
+		for _, t := range tickets {
+			if in(t) {
+				out = append(out, t)
+			}
+		}
+		return out
+	}
+	var groups [][]migrating
+	inSprint := func(code string) []migrating { return member(func(t migrating) bool { return t.sprint == code }) }
+	for _, code := range append(append([]string{}, active...), planned...) {
+		groups = append(groups, inSprint(code))
+	}
+	backlog := func(t migrating) bool { return t.sprint == "" && !cfg.IsResolved(t.column) }
+	groups = append(groups, member(backlog))
+	for _, code := range closed {
+		groups = append(groups, inSprint(code))
+	}
+	rest := member(func(t migrating) bool { return !backlog(t) && !known[t.sprint] })
+
+	unranked := func(a, b migrating) bool {
+		if ca, cb := cfg.ColumnIndex(a.column), cfg.ColumnIndex(b.column); ca != cb {
+			return ca < cb
+		}
+		if (a.order == nil) != (b.order == nil) {
+			return a.order != nil
+		}
+		if a.order != nil && b.order != nil && *a.order != *b.order {
+			return *a.order < *b.order
+		}
+		return store.CodeLess(a.code, b.code)
+	}
+	var out []string
+	for _, g := range groups {
+		sort.SliceStable(g, func(i, j int) bool {
+			a, b := g[i], g[j]
+			switch {
+			case a.rank != nil && b.rank != nil:
+				if *a.rank != *b.rank {
+					return *a.rank < *b.rank
+				}
+				return store.CodeLess(a.code, b.code)
+			case a.rank != nil || b.rank != nil:
+				return a.rank != nil
+			}
+			return unranked(a, b)
+		})
+		for _, t := range g {
+			out = append(out, t.code)
+		}
+	}
+	sort.SliceStable(rest, func(i, j int) bool { return unranked(rest[i], rest[j]) })
+	for _, t := range rest {
+		out = append(out, t.code)
+	}
+	return out
+}
+
+// separateTies returns the new rank of each ticket that has to change so that no two ranked tickets share a rank, and
+// the order of the ranked tickets (by rank, then code) stays as it is. The first ticket of a run that shares a rank
+// keeps it, and the others spread evenly up to the next rank. When a run has no room before the next rank, every ranked
+// ticket is numbered afresh in its current order. Tickets with no rank are left out.
+func separateTies(rows []migrating) map[string]int {
+	var ranked []migrating
+	for _, r := range rows {
+		if r.rank != nil {
+			ranked = append(ranked, r)
+		}
+	}
+	sort.Slice(ranked, func(i, j int) bool {
+		if *ranked[i].rank != *ranked[j].rank {
+			return *ranked[i].rank < *ranked[j].rank
+		}
+		return store.CodeLess(ranked[i].code, ranked[j].code)
+	})
+	out := map[string]int{}
+	for i := 0; i < len(ranked); {
+		r, k := *ranked[i].rank, 1
+		for i+k < len(ranked) && *ranked[i+k].rank == r {
+			k++
+		}
+		for j := 1; j < k; j++ {
+			if i+k == len(ranked) {
+				out[ranked[i+j].code] = r + j*rankGap
+				continue
+			}
+			next := *ranked[i+k].rank
+			if next-r < k {
+				return renumbered(ranked)
+			}
+			out[ranked[i+j].code] = r + j*(next-r)/k
+		}
+		i += k
+	}
+	return out
+}
+
+// renumbered numbers the rows in the order given at rankGap steps, and returns the ones whose rank changes.
+func renumbered(rows []migrating) map[string]int {
+	out := map[string]int{}
+	for i, r := range rows {
+		if n := rankGap * (i + 1); *r.rank != n {
+			out[r.code] = n
+		}
+	}
+	return out
+}
+
+// rerank brings the ticket files to one global rank order. A repository that still holds order: is migrated: every
+// ticket is numbered in the order of migrationOrder and loses order:. Otherwise only tickets that share a rank change.
+// The files are written as they were read, with no updated stamp, since the repair is no one's edit. It returns ""
+// when nothing changed.
+func rerank(cfg *config.Config) (string, error) {
+	files, err := store.TicketFiles(cfg.TicketsDir(), cfg.Workflow.Columns)
+	if err != nil {
+		return "", err
+	}
+	perCode := map[string]int{}
+	for _, path := range files {
+		perCode[filepath.Base(filepath.Dir(path))]++
+	}
+	docs, paths := map[string]*store.Doc{}, map[string]string{}
+	var rows []migrating
+	held := 0
+	for _, path := range files {
+		code := filepath.Base(filepath.Dir(path))
+		if perCode[code] > 1 {
+			continue
+		}
+		d, err := store.Read(path)
+		if err == nil {
+			_, err = d.Bytes()
+		}
+		if err != nil {
+			continue
+		}
+		docs[code], paths[code] = d, path
+		rows = append(rows, migrating{code: code, column: filepath.Base(filepath.Dir(filepath.Dir(path))), sprint: d.Get("sprint"), rank: d.GetInt("rank"), order: d.GetInt("order")})
+		if d.GetInt("order") != nil {
+			held++
+		}
+	}
+	numbers := map[string]int{}
+	if held > 0 {
+		sprints, err := migratingSprints(cfg)
+		if err != nil {
+			return "", err
+		}
+		for i, code := range migrationOrder(rows, sprints, cfg) {
+			numbers[code] = rankGap * (i + 1)
+		}
+	} else {
+		numbers = separateTies(rows)
+	}
+	changed, removed := 0, 0
+	for _, row := range rows {
+		n, numbered := numbers[row.code]
+		renumber := numbered && (row.rank == nil || *row.rank != n)
+		if !renumber && row.order == nil {
+			continue
+		}
+		d := docs[row.code]
+		if renumber {
+			d.SetInt("rank", n)
+			changed++
+		}
+		if row.order != nil {
+			d.Delete("order")
+			removed++
+		}
+		data, err := d.Bytes()
+		if err != nil {
+			return "", err
+		}
+		if _, err := store.Write(paths[row.code], data, d.Hash); err != nil {
+			return "", err
+		}
+	}
+	if changed == 0 && removed == 0 {
+		return "", nil
+	}
+	return fmt.Sprintf("re-ranked %d tickets and removed order from %d files", changed, removed), nil
+}
+
+// migratingSprints reads the code and state of every sprint file that parses.
+func migratingSprints(cfg *config.Config) ([]migratingSprint, error) {
+	dir := filepath.Join(cfg.TicketsDir(), "sprints")
+	entries, err := os.ReadDir(dir)
+	if errors.Is(err, os.ErrNotExist) {
+		return nil, nil
+	}
+	if err != nil {
+		return nil, err
+	}
+	var out []migratingSprint
+	for _, e := range entries {
+		code, ok := store.SprintCode(e.Name())
+		if !ok || e.IsDir() {
+			continue
+		}
+		if d, err := store.Read(filepath.Join(dir, e.Name())); err == nil {
+			out = append(out, migratingSprint{code: code, state: d.Get("state")})
+		}
+	}
+	return out, nil
 }
