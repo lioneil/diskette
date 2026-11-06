@@ -434,13 +434,10 @@ a.card.interactive, .card.interactive { display: block; color: inherit; text-dec
 .glow::after { content: '✨'; position: absolute; top: -6px; right: -6px; font-size: 13px; line-height: 1; pointer-events: none; }
 @keyframes glow-in { 0% { box-shadow: 0 0 0 0 var(--accent); } 60% { box-shadow: 0 0 0 7px var(--accent-soft); } 100% { box-shadow: 0 0 0 4px var(--accent-soft); } }
 /* ---------- Avatars (ext) ---------- */
-.avatar { --av-bg: var(--primary-soft); --av-fg: var(--primary); display: inline-grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: var(--av-bg); color: var(--av-fg); font-size: 10px; font-weight: 700; letter-spacing: 0.02em; flex-shrink: 0; box-shadow: 0 0 0 2px var(--surface); user-select: none; border: 0; padding: 0; font-family: inherit; }
 .avatar.lg { width: 32px; height: 32px; font-size: 12px; }
 .avatar.c2 { --av-bg: var(--success-soft); --av-fg: var(--success); }
-.avatar.c3 { --av-bg: var(--warning-soft); --av-fg: var(--warning); }
 .avatar.c4 { --av-bg: var(--info-soft); --av-fg: var(--info); }
 .avatar.c5 { --av-bg: var(--error-soft); --av-fg: var(--error); }
-.avatar.more { --av-bg: var(--surface-2); --av-fg: var(--text-dim); }
 button.avatar { cursor: pointer; }
 .avatar[aria-pressed="true"] { box-shadow: 0 0 0 2px var(--surface), 0 0 0 4px var(--accent); }
 .avatar-stack { display: inline-flex; align-items: center; }
