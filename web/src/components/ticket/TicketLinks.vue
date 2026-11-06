@@ -139,7 +139,9 @@ const {
             <span class="t">{{ t.title }}</span>
             <ColumnStatus class="col" :column="t.column" />
           </div>
-          <p v-if="!items.length" class="dk-link-no-match" role="presentation"><IconSearch /> No ticket matches.</p>
+          <p v-if="!items.length" class="dk-link-no-match" role="presentation">
+            <IconSearch class="ticket-links-empty-icon" /> No ticket matches.
+          </p>
         </div>
       </div>
     </template>
@@ -234,6 +236,9 @@ const {
   font-size: var(--fs-xs);
   color: var(--text-dim);
   flex-shrink: 0;
+}
+.ticket-links-empty-icon {
+  font-size: 18px;
 }
 .dk-link-no-match {
   margin: 0;

@@ -1,11 +1,21 @@
 <!-- Lucide "radio-tower", https://lucide.dev/icons/radio-tower -->
 <template>
-  <svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true">
-    <path class="arc arc-out" d="M4.9 16.1C1 12.2 1 5.8 4.9 1.9" />
-    <path class="arc arc-in" d="M7.8 4.7a6.14 6.14 0 0 0-.8 7.5" />
+  <svg
+    width="1em"
+    height="1em"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    stroke-width="2"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+    aria-hidden="true"
+  >
+    <path data-arc="out" d="M4.9 16.1C1 12.2 1 5.8 4.9 1.9" />
+    <path data-arc="in" d="M7.8 4.7a6.14 6.14 0 0 0-.8 7.5" />
     <circle cx="12" cy="9" r="2" />
-    <path class="arc arc-in" d="M16.2 4.8c2 2 2.26 5.11.8 7.47" />
-    <path class="arc arc-out" d="M19.1 1.9a9.96 9.96 0 0 1 0 14.1" />
+    <path data-arc="in" d="M16.2 4.8c2 2 2.26 5.11.8 7.47" />
+    <path data-arc="out" d="M19.1 1.9a9.96 9.96 0 0 1 0 14.1" />
     <path d="M9.5 18h5" />
     <path d="m8 22 4-11 4 11" />
   </svg>

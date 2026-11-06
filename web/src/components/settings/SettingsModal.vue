@@ -60,7 +60,7 @@ const me = computed(() => meta.value?.me);
                       :aria-pressed="theme === t.key"
                       @click="setTheme(t.key)"
                     >
-                      <component :is="t.icon" class="s16" /> {{ t.label }}
+                      <component :is="t.icon" class="settings-modal-theme-icon" /> {{ t.label }}
                     </Button>
                   </div>
                 </div>
@@ -115,6 +115,9 @@ const me = computed(() => meta.value?.me);
 
 <style scoped>
 /* ---------- Settings ---------- */
+.settings-modal-theme-icon {
+  font-size: 16px;
+}
 .dk-set {
   color: var(--text);
 }

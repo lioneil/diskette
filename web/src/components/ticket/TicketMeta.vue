@@ -165,7 +165,7 @@ defineExpose({ openField });
         role="menuitem"
         @pick="add"
       >
-        <IconPlus class="s14" /><span>Add</span>
+        <IconPlus class="ticket-meta-add-icon" /><span>Add</span>
       </FieldChip>
     </div>
 
@@ -288,16 +288,14 @@ defineExpose({ openField });
   height: 18px;
   flex-shrink: 0;
 }
-.dk-slot .dk-type :deep(.i) {
-  width: 15px;
-  height: 15px;
+.dk-slot .dk-type :deep(svg) {
+  font-size: 15px;
 }
-.dk-slot > .i {
-  width: 14px;
-  height: 14px;
+.dk-slot > svg {
+  font-size: 14px;
   color: var(--text-dim);
 }
-.dk-overdue .dk-slot > .i {
+.dk-overdue .dk-slot > svg {
   color: var(--error);
 }
 .dk-val {
@@ -315,9 +313,11 @@ defineExpose({ openField });
   font-size: 7px;
   box-shadow: none;
 }
-.dk-props .avatar :deep(.i) {
-  width: 10px;
-  height: 10px;
+.dk-props .avatar :deep(svg) {
+  font-size: 10px;
+}
+.ticket-meta-add-icon {
+  font-size: 14px;
 }
 .dk-labs .label {
   height: 22px;
@@ -344,9 +344,8 @@ defineExpose({ openField });
   font-size: 7px;
   box-shadow: none;
 }
-.dk-meta .avatar :deep(.i) {
-  width: 10px;
-  height: 10px;
+.dk-meta .avatar :deep(svg) {
+  font-size: 10px;
 }
 .dk-meta time {
   text-decoration: underline dotted color-mix(in srgb, var(--text-dim) 60%, transparent);
@@ -400,9 +399,8 @@ defineExpose({ openField });
   opacity: 1;
   background: color-mix(in srgb, currentColor 16%, transparent);
 }
-.dk-chip-x :deep(.i) {
-  width: 12px;
-  height: 12px;
+.dk-chip-x :deep(svg) {
+  font-size: 12px;
 }
 
 @media (max-width: 760px) {

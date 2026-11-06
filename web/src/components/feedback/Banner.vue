@@ -40,6 +40,10 @@ const caretStyle = useCaretTo(root, props.pointAt);
 </template>
 
 <style scoped>
+/* A banner's icon is 18px */
+:slotted(svg) {
+  font-size: 18px;
+}
 .dk-banner {
   flex-shrink: 0;
   margin: 0;

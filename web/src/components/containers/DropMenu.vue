@@ -104,13 +104,13 @@ defineExpose({ show, hide, open: isOpen });
             @click="pick(i)"
             @mouseenter="hoverItem(i)"
           >
-            <span v-if="role === 'menuitem' || hasGlyph" class="check">
+            <span v-if="role === 'menuitem' || hasGlyph" class="check drop-menu-lead">
               <Avatar v-if="it.handle" :handle="it.handle" />
               <Avatar v-else-if="it.nobody" nobody title="Unassigned" />
               <slot v-else-if="it.type" name="type" :item="it" />
               <slot v-else-if="it.prio" name="priority" :item="it" />
               <StatusDot v-else-if="it.dot" :color="it.dot" />
-              <component :is="it.icon" v-else-if="it.icon" />
+              <component :is="it.icon" v-else-if="it.icon" class="drop-menu-icon" />
               <slot v-else name="lead" :item="it" />
             </span>
             <Flex tag="span" inline align="center" gap="small" class="lbl"
@@ -118,7 +118,7 @@ defineExpose({ show, hide, open: isOpen });
             >
             <IconChevronRight v-if="it.submenu" class="dk-chevron" />
             <span v-else-if="(it.role || role) !== 'menuitem'" class="tick" aria-hidden="true">
-              <IconCheck v-if="it.checked" />
+              <IconCheck v-if="it.checked" class="drop-menu-tick-icon" />
             </span>
           </button>
         </template>
@@ -154,7 +154,7 @@ defineExpose({ show, hide, open: isOpen });
               >{{ child.label }}<Badge v-if="child.badge" variant="soft">{{ child.badge }}</Badge></Flex
             >
             <span v-if="child.role && child.role !== 'menuitem'" class="tick" aria-hidden="true">
-              <IconCheck v-if="child.checked" />
+              <IconCheck v-if="child.checked" class="drop-menu-tick-icon" />
             </span>
           </button>
         </template>
@@ -189,6 +189,12 @@ defineExpose({ show, hide, open: isOpen });
   width: 15px;
   height: 15px;
   color: var(--accent);
+}
+/* A row's icon, from its item or from the lead slot, and the tick are 18px */
+.drop-menu-icon,
+.drop-menu-lead > :slotted(svg),
+.drop-menu-tick-icon {
+  font-size: 18px;
 }
 /* A glyph centers in the fixed slot */
 .dk-menu .mi .check {
@@ -245,8 +251,7 @@ defineExpose({ show, hide, open: isOpen });
 .dk-menu .mi .dk-chevron {
   flex-shrink: 0;
   color: var(--text-dim);
-  width: 16px;
-  height: 16px;
+  font-size: 16px;
 }
 .dk-menu .mi.back .lbl {
   font-weight: 600;

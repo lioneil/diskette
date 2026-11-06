@@ -155,8 +155,7 @@ const { clear, onKeydown } = useSearchInput(model, input, () => props.clearable)
 }
 
 .search-input-clear svg {
-  width: 14px;
-  height: 14px;
+  font-size: 14px;
 }
 
 @media (max-width: 760px) {

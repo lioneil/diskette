@@ -32,8 +32,7 @@ const props = defineProps({
 
 .info-note-icon {
   flex-shrink: 0;
-  width: 14px;
-  height: 14px;
+  font-size: 14px;
   margin-top: 1px;
 }
 

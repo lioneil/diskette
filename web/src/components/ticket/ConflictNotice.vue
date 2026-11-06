@@ -23,7 +23,7 @@ const { isOn: isShowing, toggle } = useToggle();
 <template>
   <div v-if="state === 'changed'" class="dk-notice" :class="{ inset }">
     <div class="callout warning dk-note-callout" role="status">
-      <IconRefreshCw />
+      <IconRefreshCw class="conflict-notice-icon" />
       <span class="callout-title">{{ code }} changed on disk</span>
       <span v-if="isShowing" class="callout-body dk-disk">
         <Markdown v-if="markdown" :source="theirs" />
@@ -42,7 +42,7 @@ const { isOn: isShowing, toggle } = useToggle();
   </div>
   <div v-else-if="state === 'conflict'" class="dk-notice" :class="{ inset }">
     <div class="callout error dk-note-callout" role="alert">
-      <IconTriangleAlert />
+      <IconTriangleAlert class="conflict-notice-icon" />
       <span class="callout-title">{{ code }} changed since you started editing</span>
       <span class="callout-actions">
         <Button variant="outline" size="x-small" @mousedown.prevent @click="emit('copy')">Copy mine</Button>
@@ -64,6 +64,9 @@ const { isOn: isShowing, toggle } = useToggle();
 }
 .dk-notice.inset .dk-note-callout {
   border-radius: 0;
+}
+.conflict-notice-icon {
+  font-size: 18px;
 }
 .dk-note-callout {
   font-size: var(--fs-md);

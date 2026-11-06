@@ -29,8 +29,7 @@ const { icon, tone } = usePriorityMark(() => props.level);
   gap: 5px;
 }
 .dk-priority-mark .dk-priority-icon {
-  width: var(--priority-size, 16px);
-  height: var(--priority-size, 16px);
+  font-size: var(--priority-size, 16px);
 }
 .dk-priority-label {
   font-size: var(--fs-xs);

@@ -179,9 +179,8 @@ const isWide = useMediaQuery('(min-width: 761px)');
   color: var(--accent);
   flex-shrink: 0;
 }
-.dk-mode .i {
-  width: 16px;
-  height: 16px;
+.dk-mode svg {
+  font-size: 16px;
 }
 
 @media (max-width: 760px) {

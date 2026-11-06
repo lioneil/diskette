@@ -48,8 +48,7 @@ const props = defineProps({
 }
 
 .empty-state-icon :deep(svg) {
-  width: 24px;
-  height: 24px;
+  font-size: 24px;
 }
 
 .empty-state-title {

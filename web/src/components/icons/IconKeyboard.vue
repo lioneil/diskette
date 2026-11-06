@@ -1,6 +1,16 @@
 <!-- Lucide "keyboard", https://lucide.dev/icons/keyboard -->
 <template>
-  <svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true">
+  <svg
+    width="1em"
+    height="1em"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    stroke-width="2"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+    aria-hidden="true"
+  >
     <path d="M10 8h.01" />
     <path d="M12 12h.01" />
     <path d="M14 8h.01" />

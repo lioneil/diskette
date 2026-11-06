@@ -59,7 +59,7 @@ const { code, close } = useTicketRoute();
         @keydown="onFieldKeydown"
       />
       <Button v-if="canWrite" class="dk-planning-plan" variant="primary" @click="planSprint()">
-        <IconPlus class="s16" /> Plan a sprint <Kbd>N</Kbd>
+        <IconPlus class="planning-main-window-icon" /> Plan a sprint <Kbd>N</Kbd>
       </Button>
     </PageHeader>
     <div class="dk-planning-page">
@@ -70,7 +70,7 @@ const { code, close } = useTicketRoute();
       </ul>
 
       <div v-else-if="state === 'error'" class="empty dk-planning-error" role="alert">
-        <div class="dk-planning-art"><IllustrationServerError /></div>
+        <div><IllustrationServerError class="planning-main-window-art" /></div>
         <p>Cannot load the sprints.</p>
         <div class="actions">
           <Button variant="outline" :disabled="isWorking" :aria-busy="isWorking" @click="retry">Retry</Button>
@@ -78,11 +78,13 @@ const { code, close } = useTicketRoute();
       </div>
 
       <div v-else-if="state === 'empty'" class="empty">
-        <div class="dk-planning-art"><IllustrationSprints /></div>
+        <div><IllustrationSprints class="planning-main-window-art" /></div>
         <template v-if="canWrite">
           <p>No sprints yet.</p>
           <div class="actions">
-            <Button variant="primary" @click="planSprint()"><IconPlus class="s16" /> Plan a sprint</Button>
+            <Button variant="primary" @click="planSprint()"
+              ><IconPlus class="planning-main-window-icon" /> Plan a sprint</Button
+            >
           </div>
         </template>
         <p v-else>No sprints yet. Plan one with <code>diskette sprint new</code>.</p>
@@ -220,13 +222,12 @@ const { code, close } = useTicketRoute();
   outline: var(--focus-width) solid var(--accent);
   outline-offset: var(--focus-offset);
 }
-.dk-planning-closed-toggle .i {
-  width: 14px;
-  height: 14px;
+.dk-planning-closed-toggle svg {
+  font-size: 14px;
   transform: rotate(-90deg);
   transition: transform var(--dur) var(--ease);
 }
-.dk-planning-closed-toggle[aria-expanded='true'] .i {
+.dk-planning-closed-toggle[aria-expanded='true'] svg {
   transform: none;
 }
 .dk-planning-closed {
@@ -235,20 +236,19 @@ const { code, close } = useTicketRoute();
 
 /* The empty and error states hold an illustration over a plain paragraph. Its two tones follow the text and the accent,
    and the error state draws the accent in the danger color. */
-.dk-planning-art :deep(.dk-fi) {
+.planning-main-window-icon {
+  font-size: 16px;
+}
+.planning-main-window-art {
   display: inline-flex;
+  vertical-align: baseline;
   width: 96px;
   height: 96px;
   margin-bottom: 4px;
+  --illustration-tint: var(--accent);
 }
-.dk-planning-art :deep(.ink) {
-  fill: currentColor;
-}
-.dk-planning-art :deep(.tint) {
-  fill: var(--accent);
-}
-.dk-planning-error :deep(.tint) {
-  fill: var(--error);
+.dk-planning-error .planning-main-window-art {
+  --illustration-tint: var(--error);
 }
 .empty code {
   padding: 1px 5px;

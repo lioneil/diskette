@@ -1,6 +1,16 @@
 <!-- Lucide "list-ordered", https://lucide.dev/icons/list-ordered -->
 <template>
-  <svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true">
+  <svg
+    width="1em"
+    height="1em"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    stroke-width="2"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+    aria-hidden="true"
+  >
     <path d="M11 5h10" />
     <path d="M11 12h10" />
     <path d="M11 19h10" />

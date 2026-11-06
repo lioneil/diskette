@@ -76,13 +76,12 @@ const tally = computed(() => shownTally(backlog, rows.value));
 .dk-backlog-group-chevron {
   margin-top: 1px;
 }
-.dk-backlog-group-chevron .i {
-  width: 16px;
-  height: 16px;
+.dk-backlog-group-chevron svg {
+  font-size: 16px;
   transform: rotate(-90deg);
   transition: transform var(--dur) var(--ease);
 }
-.dk-backlog-group-chevron[aria-expanded='true'] .i {
+.dk-backlog-group-chevron[aria-expanded='true'] svg {
   transform: none;
 }
 .dk-backlog-group-titles {

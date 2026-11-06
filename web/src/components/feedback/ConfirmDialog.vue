@@ -30,7 +30,7 @@ const messageId = useId();
       >
         <ModalHeader v-if="request.art">
           <div class="dk-confirm-hero">
-            <component :is="request.art" />
+            <component :is="request.art" class="confirm-dialog-art-image" />
             <h2 class="confirm-dialog-title">{{ request.title }}</h2>
             <p :id="messageId">{{ request.message }}</p>
           </div>
@@ -82,7 +82,7 @@ const messageId = useId();
         <ModalFooter>
           <Button v-autofocus="!request.typed" @click="cancel">{{ request.cancel }}</Button>
           <Button variant="primary" :disabled="!ready" @click="confirm">
-            <component :is="request.icon" v-if="request.icon" class="s14" />
+            <component :is="request.icon" v-if="request.icon" class="confirm-dialog-action-icon" />
             {{ request.action }}
           </Button>
         </ModalFooter>
@@ -142,17 +142,15 @@ const messageId = useId();
   margin: 4px 0 4px;
   text-align: center;
 }
-.dk-confirm-hero :deep(.dk-fi) {
+.confirm-dialog-art-image {
   display: inline-flex;
   width: 88px;
   height: 88px;
   margin: 0;
+  --illustration-tint: var(--accent);
 }
-.dk-confirm-hero :deep(.ink) {
-  fill: currentColor;
-}
-.dk-confirm-hero :deep(.tint) {
-  fill: var(--accent);
+.confirm-dialog-action-icon {
+  font-size: 14px;
 }
 .confirm-dialog-title {
   margin: 0;

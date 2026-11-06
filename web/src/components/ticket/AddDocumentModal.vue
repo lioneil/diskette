@@ -35,7 +35,7 @@ const { isOpen, code, kinds, newKind, error, selected, pick, submit, close, sele
                 @mousemove="select(i)"
                 @click="pick(k)"
               >
-                <IconFileText class="i" />{{ k.charAt(0).toUpperCase() + k.slice(1) }}
+                <IconFileText class="add-document-modal-kind-icon" />{{ k.charAt(0).toUpperCase() + k.slice(1) }}
               </div>
             </div>
           </template>
@@ -80,14 +80,15 @@ const { isOpen, code, kinds, newKind, error, selected, pick, submit, close, sele
   font-size: var(--fs-ui);
   cursor: pointer;
 }
-.dk-kind-opt .i {
+.add-document-modal-kind-icon {
+  font-size: 18px;
   color: var(--text-dim);
 }
 .dk-kind-opt[aria-selected='true'] {
   background: var(--accent-soft);
   color: var(--accent);
 }
-.dk-kind-opt[aria-selected='true'] .i {
+.dk-kind-opt[aria-selected='true'] .add-document-modal-kind-icon {
   color: var(--accent);
 }
 .dk-kinds:focus-visible {

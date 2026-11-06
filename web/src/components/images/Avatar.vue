@@ -30,9 +30,8 @@ const sizeClass = computed(() => (props.size === 'default' ? null : `avatar-${pr
   line-height: 1;
   text-align: center;
 }
-.avatar .i {
-  width: var(--avatar-icon-size, 13px);
-  height: var(--avatar-icon-size, 13px);
+.avatar svg {
+  font-size: var(--avatar-icon-size, 13px);
 }
 .avatar-small {
   --avatar-icon-size: 10px;

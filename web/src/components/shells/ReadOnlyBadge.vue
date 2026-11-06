@@ -39,9 +39,8 @@ const { meta, canWrite } = useMeta();
   border-radius: var(--radius-pill);
   cursor: default;
 }
-.dk-readonly .i {
-  width: 13px;
-  height: 13px;
+.dk-readonly svg {
+  font-size: 13px;
 }
 
 @media (max-width: 760px) {

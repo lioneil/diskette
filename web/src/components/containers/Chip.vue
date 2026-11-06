@@ -114,7 +114,6 @@ const emit = defineEmits(['click:close']);
 }
 
 .chip-close-icon {
-  width: 12px;
-  height: 12px;
+  font-size: 12px;
 }
 </style>

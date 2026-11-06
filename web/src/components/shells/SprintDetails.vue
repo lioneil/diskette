@@ -49,9 +49,8 @@ const { filtering, toggleFilter } = useSprintFilter(() => props.sprint);
   align-items: center;
   gap: 8px;
 }
-.dk-sprint-head .i {
-  width: 17px;
-  height: 17px;
+.dk-sprint-head svg {
+  font-size: 17px;
   color: var(--text-dim);
 }
 .dk-sprint-head h2 {

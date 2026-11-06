@@ -1,4 +1,20 @@
 import { computed, nextTick, onScopeDispose, ref, watch } from 'vue';
+import IconBold from '@/components/icons/IconBold.vue';
+import IconCode from '@/components/icons/IconCode.vue';
+import IconHeading2 from '@/components/icons/IconHeading2.vue';
+import IconHeading3 from '@/components/icons/IconHeading3.vue';
+import IconItalic from '@/components/icons/IconItalic.vue';
+import IconLink from '@/components/icons/IconLink.vue';
+import IconList from '@/components/icons/IconList.vue';
+import IconListOrdered from '@/components/icons/IconListOrdered.vue';
+import IconListTodo from '@/components/icons/IconListTodo.vue';
+import IconMinus from '@/components/icons/IconMinus.vue';
+import IconRedo2 from '@/components/icons/IconRedo2.vue';
+import IconSquareCode from '@/components/icons/IconSquareCode.vue';
+import IconStrikethrough from '@/components/icons/IconStrikethrough.vue';
+import IconTable from '@/components/icons/IconTable.vue';
+import IconTextQuote from '@/components/icons/IconTextQuote.vue';
+import IconUndo2 from '@/components/icons/IconUndo2.vue';
 import { useEditGuard } from '@/composables/useEditGuard.js';
 import { useEditSession } from '@/composables/useEditSession.js';
 import { useMeta } from '@/composables/useMeta.js';
@@ -6,28 +22,28 @@ import { useMeta } from '@/composables/useMeta.js';
 // The toolbar's groups, in the order they show: text, blocks, insert and history.
 const TOOLS = [
   [
-    { name: 'bold', label: 'Bold', icon: 'bold' },
-    { name: 'italic', label: 'Italic', icon: 'italic' },
-    { name: 'strike', label: 'Strikethrough', icon: 'strikethrough' },
-    { name: 'code', label: 'Inline code', icon: 'code' },
+    { name: 'bold', label: 'Bold', icon: IconBold },
+    { name: 'italic', label: 'Italic', icon: IconItalic },
+    { name: 'strike', label: 'Strikethrough', icon: IconStrikethrough },
+    { name: 'code', label: 'Inline code', icon: IconCode },
   ],
   [
-    { name: 'h2', label: 'Heading 2', icon: 'heading-2' },
-    { name: 'h3', label: 'Heading 3', icon: 'heading-3' },
-    { name: 'bullets', label: 'Bulleted list', icon: 'list' },
-    { name: 'numbers', label: 'Numbered list', icon: 'list-ordered' },
-    { name: 'tasks', label: 'Task list', icon: 'list-todo' },
-    { name: 'quote', label: 'Quote', icon: 'text-quote' },
-    { name: 'codeBlock', label: 'Code block', icon: 'square-code' },
+    { name: 'h2', label: 'Heading 2', icon: IconHeading2 },
+    { name: 'h3', label: 'Heading 3', icon: IconHeading3 },
+    { name: 'bullets', label: 'Bulleted list', icon: IconList },
+    { name: 'numbers', label: 'Numbered list', icon: IconListOrdered },
+    { name: 'tasks', label: 'Task list', icon: IconListTodo },
+    { name: 'quote', label: 'Quote', icon: IconTextQuote },
+    { name: 'codeBlock', label: 'Code block', icon: IconSquareCode },
   ],
   [
-    { name: 'link', label: 'Link', icon: 'link' },
-    { name: 'table', label: 'Table', icon: 'table' },
-    { name: 'rule', label: 'Divider', icon: 'minus' },
+    { name: 'link', label: 'Link', icon: IconLink },
+    { name: 'table', label: 'Table', icon: IconTable },
+    { name: 'rule', label: 'Divider', icon: IconMinus },
   ],
   [
-    { name: 'undo', label: 'Undo', icon: 'undo-2' },
-    { name: 'redo', label: 'Redo', icon: 'redo-2' },
+    { name: 'undo', label: 'Undo', icon: IconUndo2 },
+    { name: 'redo', label: 'Redo', icon: IconRedo2 },
   ],
 ];
 
@@ -87,7 +103,7 @@ const trimEnd = (text) => text.replace(/\s+$/, '');
  *   isMarkdownNeeded: import('vue').Ref<boolean>,
  *   draft: import('vue').Ref<string>,
  *   session: ReturnType<typeof import('@/composables/useEditSession.js').useEditSession>,
- *   tools: { name: string, label: string, icon: string }[][],
+ *   tools: { name: string, label: string, icon: import('vue').Component }[][],
  *   stop: import('vue').ComputedRef<string>,
  *   isLinkOpen: import('vue').Ref<boolean>,
  *   linkHref: import('vue').Ref<string>,

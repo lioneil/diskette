@@ -73,8 +73,7 @@ const props = defineProps({
 }
 
 .control-field-prepend > :slotted(svg) {
-  width: 16px;
-  height: 16px;
+  font-size: 16px;
   color: var(--text-dim);
 }
 </style>

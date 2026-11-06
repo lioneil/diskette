@@ -183,6 +183,7 @@ const { close } = useDocumentDrawer();
 }
 .dk-document-kind {
   flex-shrink: 0;
+  font-size: 18px;
   color: var(--text-dim);
 }
 .dk-document-title {

@@ -33,7 +33,9 @@ const { menus, anyMenuFilter, count, clear } = useBoardFilters();
             :options="m.options"
           />
         </div>
-        <Button v-if="anyMenuFilter" size="small" class="dk-clear" @click="clear"> <IconX class="s16" /> Clear </Button>
+        <Button v-if="anyMenuFilter" size="small" class="dk-clear" @click="clear">
+          <IconX class="board-toolbar-clear-icon" /> Clear
+        </Button>
         <span class="vsep" aria-hidden="true"></span>
         <SortControl />
       </div>
@@ -47,6 +49,9 @@ const { menus, anyMenuFilter, count, clear } = useBoardFilters();
   color: var(--text-dim);
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
+}
+.board-toolbar-clear-icon {
+  font-size: 16px;
 }
 /* Title and count on the left; search, filter menus and sort pushed to the right */
 .dk-tools {

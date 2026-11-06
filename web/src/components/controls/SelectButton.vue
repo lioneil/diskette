@@ -73,8 +73,7 @@ const props = defineProps({
   position: absolute;
   top: 50%;
   right: 10px;
-  width: 10px;
-  height: 10px;
+  font-size: 10px;
   color: var(--text-dim);
   transform: translateY(-50%);
   pointer-events: none;

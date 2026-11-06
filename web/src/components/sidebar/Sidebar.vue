@@ -43,7 +43,7 @@ const me = computed(() => meta.value?.me);
         :aria-current="view === 'board' ? 'page' : undefined"
         @click="closeSheet()"
       >
-        <IllustrationBoard /> Board
+        <IllustrationBoard class="sidebar-nav-art" /> Board
         <span class="dk-count">{{ total }}</span>
       </router-link>
       <router-link
@@ -52,7 +52,7 @@ const me = computed(() => meta.value?.me);
         :aria-current="view === 'planning' ? 'page' : undefined"
         @click="closeSheet()"
       >
-        <IllustrationPlanning /> Planning
+        <IllustrationPlanning class="sidebar-nav-art" /> Planning
       </router-link>
     </Flex>
     <SectionLabel>Columns</SectionLabel>
@@ -73,7 +73,7 @@ const me = computed(() => meta.value?.me);
     </Flex>
     <SectionLabel>Coming Soon <sup>&trade;</sup></SectionLabel>
     <span v-for="l in later" :key="l.name" class="nav-row" aria-disabled="true" :title="l.hint">
-      <component :is="l.glyph" /> {{ l.name }}
+      <component :is="l.glyph" class="sidebar-nav-art" /> {{ l.name }}
     </span>
     <div class="dk-side-foot">
       <Button
@@ -117,21 +117,16 @@ const me = computed(() => meta.value?.me);
   margin: 0 4px;
 }
 /* Freehand duotone glyphs: the outline follows the row's text color, the second tone is the accent */
-.dk-fi {
+.sidebar-nav-art {
   display: inline-flex;
   width: 20px;
   height: 20px;
   flex-shrink: 0;
   margin: -2px 0;
+  --illustration-tint: var(--accent);
 }
-.dk-fi :deep(.ink) {
-  fill: currentColor;
-}
-.dk-fi :deep(.tint) {
-  fill: var(--accent);
-}
-.nav-row[aria-disabled='true'] .dk-fi :deep(.tint) {
-  fill: currentColor;
+.nav-row[aria-disabled='true'] .sidebar-nav-art {
+  --illustration-tint: currentColor;
 }
 .dk-count {
   margin-left: auto;

@@ -35,7 +35,7 @@ const { items, pick } = useFilterMenu(() => props.options, selection);
         <Flex tag="span" inline align="center" gap="small">
           {{ label }}
           <Badge v-if="selection.length" variant="soft">{{ selection.length }}</Badge>
-          <IconChevronDown class="s14" />
+          <IconChevronDown class="filter-popover-chevron" />
         </Flex>
       </Button>
     </template>
@@ -50,5 +50,8 @@ const { items, pick } = useFilterMenu(() => props.options, selection);
 }
 .dk-fbtn.on {
   color: var(--text);
+}
+.filter-popover-chevron {
+  font-size: 14px;
 }
 </style>

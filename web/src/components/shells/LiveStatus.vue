@@ -11,7 +11,7 @@ const { isRinging } = useLivePulse();
 <template>
   <span
     id="dk-live"
-    :class="['dk-live', { off: !isConnected, pulse: isRinging }]"
+    :class="['live-status', { 'live-status-off': !isConnected, 'live-status-pulse': isRinging }]"
     role="status"
     :aria-label="isConnected ? 'Live' : 'Offline'"
     :title="isConnected ? 'Watching the ticket files for changes' : 'The connection to diskette serve is down'"
@@ -22,7 +22,7 @@ const { isRinging } = useLivePulse();
 </template>
 
 <style scoped>
-.dk-live {
+.live-status {
   display: inline-grid;
   place-items: center;
   width: 28px;
@@ -33,22 +33,21 @@ const { isRinging } = useLivePulse();
   color: var(--success);
   cursor: default;
 }
-.dk-live .i {
-  width: 16px;
-  height: 16px;
+.live-status svg {
+  font-size: 16px;
 }
-.dk-live.off {
+.live-status-off {
   background: var(--error-soft);
   color: var(--error);
 }
-.dk-live.pulse {
+.live-status-pulse {
   animation: dk-pulse 900ms var(--ease-out) 3;
 }
-.dk-live.pulse :deep(.arc) {
+.live-status-pulse :deep([data-arc]) {
   animation: dk-arc 900ms var(--ease-out) 3;
 }
 /* The inner arcs beat on a longer cycle so they drift out of step with the ring. */
-.dk-live.pulse :deep(.arc-in) {
+.live-status-pulse :deep([data-arc='in']) {
   animation-duration: 1350ms;
 }
 @keyframes dk-arc {
@@ -70,7 +69,7 @@ const { isRinging } = useLivePulse();
 }
 
 @media (max-width: 760px) {
-  .dk-live {
+  .live-status {
     margin-right: 0;
   }
 }

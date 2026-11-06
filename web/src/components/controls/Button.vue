@@ -37,3 +37,10 @@ const sizeClasses = { 'x-small': 'xs', small: 'sm', default: null, large: 'lg', 
     <slot />
   </component>
 </template>
+
+<style scoped>
+/* An icon in the button is 18px; a consumer sizes one of another size with a class of its own. */
+:slotted(:where(svg)) {
+  font-size: 18px;
+}
+</style>

@@ -85,7 +85,7 @@ const takesDrops = computed(() => props.sprint.state !== 'closed');
             :title="startReason || undefined"
             @click="start"
           >
-            <IconZap class="s14" /> Start
+            <IconZap class="sprint-group-action-icon" /> Start
           </Button>
           <span v-if="startReason" :id="`${id}-why`" class="sr-only">{{ startReason }}</span>
         </template>
@@ -96,7 +96,7 @@ const takesDrops = computed(() => props.sprint.state !== 'closed');
           :aria-busy="busy || undefined"
           @click="complete"
         >
-          <IconCheckCheck class="s14" /> Complete
+          <IconCheckCheck class="sprint-group-action-icon" /> Complete
         </Button>
         <DropMenu ref="menu" :items="items" role="menuitem" :keep-open="false" @pick="pick">
           <template #trigger="{ open, toggle: openMenu }">
@@ -154,14 +154,16 @@ const takesDrops = computed(() => props.sprint.state !== 'closed');
 .dk-sprint-group-chevron {
   margin-top: 1px;
 }
-.dk-sprint-group-chevron .i {
-  width: 16px;
-  height: 16px;
+.dk-sprint-group-chevron svg {
+  font-size: 16px;
   transform: rotate(-90deg);
   transition: transform var(--dur) var(--ease);
 }
-.dk-sprint-group-chevron[aria-expanded='true'] .i {
+.dk-sprint-group-chevron[aria-expanded='true'] svg {
   transform: none;
+}
+.sprint-group-action-icon {
+  font-size: 14px;
 }
 .dk-sprint-group-titles {
   flex: 1;

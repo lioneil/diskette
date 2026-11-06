@@ -145,9 +145,8 @@ const { onContextmenu, onKeydown } = useContextMenu(() => menuFor(props.ticket.c
 .dk-planning-row-button:focus-visible .dk-planning-row-handle {
   opacity: 1;
 }
-.dk-planning-row-handle .i {
-  width: 16px;
-  height: 16px;
+.dk-planning-row-handle svg {
+  font-size: 16px;
 }
 .dk-planning-row-glyph {
   grid-area: glyph;

@@ -6,7 +6,7 @@ import IllustrationPlug from '@/components/illustrations/IllustrationPlug.vue';
 
 <template>
   <div class="dk-offline" role="status">
-    <IllustrationPlug class="dk-offline-icon" />
+    <IllustrationPlug class="ticket-offline-art" />
     <p class="dk-offline-title">Cannot open ticket</p>
     <p class="dk-offline-text">The Diskette server is offline. This ticket opens again once it's back.</p>
   </div>
@@ -23,17 +23,12 @@ import IllustrationPlug from '@/components/illustrations/IllustrationPlug.vue';
   text-align: center;
   gap: 8px;
 }
-.dk-offline-icon {
+.ticket-offline-art {
   width: 72px;
   height: 72px;
   margin: 0 0 8px;
   color: var(--text-dim);
-}
-.dk-offline-icon :deep(.ink) {
-  fill: currentColor;
-}
-.dk-offline-icon :deep(.tint) {
-  fill: color-mix(in srgb, var(--accent) 60%, transparent);
+  --illustration-tint: color-mix(in srgb, var(--accent) 60%, transparent);
 }
 .dk-offline-title {
   margin: 0;

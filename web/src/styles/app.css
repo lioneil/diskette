@@ -15,6 +15,11 @@ body {
 body {
   overflow: hidden;
 }
+/* Global: every icon and illustration keeps its size in a flex row and aligns to the middle of the text */
+svg {
+  flex-shrink: 0;
+  vertical-align: middle;
+}
 
 /* Global: the resize composable sets this class on <body> while a drag is under way */
 body.dk-resizing {
@@ -83,11 +88,11 @@ body.dk-resizing {
   .dk-side,
   .scrim,
   .dk-sprint-sheet,
-  .dk-live.pulse,
-  .dk-live.pulse .arc {
+  .live-status-pulse,
+  .live-status-pulse [data-arc] {
     animation: none !important;
   }
-  .dk-copy .i,
+  .dk-copy svg,
   .dk-document-swap-enter-active,
   .dk-document-swap-leave-active,
   .dk-outline-pop {

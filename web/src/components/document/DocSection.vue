@@ -79,7 +79,7 @@ const { isOpen, toggle } = useDocumentDrawer();
   text-align: left;
   cursor: pointer;
 }
-.dk-document-toggle > :deep(.i) {
+.dk-document-toggle > :deep(svg) {
   flex-shrink: 0;
   color: var(--text-dim);
 }
@@ -97,7 +97,7 @@ const { isOpen, toggle } = useDocumentDrawer();
   text-overflow: ellipsis;
 }
 .dk-document-toggle[aria-pressed='true'],
-.dk-document-toggle[aria-pressed='true'] > :deep(.i) {
+.dk-document-toggle[aria-pressed='true'] > :deep(svg) {
   color: var(--accent);
 }
 .dk-document-toggle:focus-visible,

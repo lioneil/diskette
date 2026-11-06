@@ -68,11 +68,11 @@ useLaneSortable(list);
     </div>
     <div v-if="canWrite || column.hidden > 0" class="kcol-foot">
       <Button v-if="column.hidden > 0" class="dk-done-toggle" @click="toggle">
-        <template v-if="isShowingAll"><IconEyeOff class="s16" /> Show recent only</template>
-        <template v-else><IconEye class="s16" /> Show all {{ lane }}</template>
+        <template v-if="isShowingAll"><IconEyeOff class="kanban-column-footer-icon" /> Show recent only</template>
+        <template v-else><IconEye class="kanban-column-footer-icon" /> Show all {{ lane }}</template>
       </Button>
       <Button v-if="canWrite" class="dk-new-ticket" @click="open(column.name)"
-        ><IconPlus class="s16" /> New ticket</Button
+        ><IconPlus class="kanban-column-footer-icon" /> New ticket</Button
       >
     </div>
   </section>
@@ -117,14 +117,17 @@ useLaneSortable(list);
 .dk-done-toggle:focus-visible {
   color: var(--text);
 }
+.kanban-column-footer-icon {
+  font-size: 16px;
+}
 /* Room above the first card for its focus ring, which the scrolling lane would otherwise clip */
 .dk-board-wrap .kcol-body {
   padding-top: 6px;
 }
-.dk-board-wrap .kcol-head .btn .i {
+.dk-board-wrap .kcol-head .btn svg {
   transition: transform var(--dur) var(--ease-out);
 }
-.dk-board-wrap .kcol.collapsed .kcol-head .btn .i {
+.dk-board-wrap .kcol.collapsed .kcol-head .btn svg {
   transform: rotate(90deg);
 }
 /* An expanded head centers its dot in a 24px row under 9px of padding; this puts a collapsed lane's dot at that height. */

@@ -6,25 +6,9 @@ import TextArea from '@/components/controls/TextArea.vue';
 import TextField from '@/components/controls/TextField.vue';
 import Markdown from '@/components/document/Markdown.vue';
 import MarkdownWindow from '@/components/document/MarkdownWindow.vue';
-import IconBold from '@/components/icons/IconBold.vue';
-import IconCode from '@/components/icons/IconCode.vue';
 import IconHash from '@/components/icons/IconHash.vue';
-import IconHeading2 from '@/components/icons/IconHeading2.vue';
-import IconHeading3 from '@/components/icons/IconHeading3.vue';
 import IconInfo from '@/components/icons/IconInfo.vue';
-import IconItalic from '@/components/icons/IconItalic.vue';
-import IconLink from '@/components/icons/IconLink.vue';
-import IconList from '@/components/icons/IconList.vue';
-import IconListOrdered from '@/components/icons/IconListOrdered.vue';
-import IconListTodo from '@/components/icons/IconListTodo.vue';
-import IconMinus from '@/components/icons/IconMinus.vue';
-import IconRedo2 from '@/components/icons/IconRedo2.vue';
-import IconSquareCode from '@/components/icons/IconSquareCode.vue';
-import IconStrikethrough from '@/components/icons/IconStrikethrough.vue';
-import IconTable from '@/components/icons/IconTable.vue';
-import IconTextQuote from '@/components/icons/IconTextQuote.vue';
 import IconType from '@/components/icons/IconType.vue';
-import IconUndo2 from '@/components/icons/IconUndo2.vue';
 import ConflictNotice from '@/components/ticket/ConflictNotice.vue';
 import { useBodyEditor } from '@/composables/useBodyEditor.js';
 import { useMeta } from '@/composables/useMeta.js';
@@ -43,24 +27,6 @@ const props = defineProps({
   scroller: { type: /** @type {import('vue').PropType<HTMLElement>} */ (Object), default: null },
 });
 
-const ICONS = {
-  bold: IconBold,
-  italic: IconItalic,
-  strikethrough: IconStrikethrough,
-  code: IconCode,
-  'heading-2': IconHeading2,
-  'heading-3': IconHeading3,
-  list: IconList,
-  'list-ordered': IconListOrdered,
-  'list-todo': IconListTodo,
-  'text-quote': IconTextQuote,
-  'square-code': IconSquareCode,
-  link: IconLink,
-  table: IconTable,
-  minus: IconMinus,
-  'undo-2': IconUndo2,
-  'redo-2': IconRedo2,
-};
 const PANES = [
   { name: 'visual', label: 'Visual', icon: IconType },
   { name: 'markdown', label: 'Markdown', icon: IconHash },
@@ -130,7 +96,7 @@ const conflicted = computed(() => session.state.value === 'conflict');
                 @mousedown.prevent
                 @click="run(t.name)"
               >
-                <component :is="ICONS[t.icon]" />
+                <component :is="t.icon" />
               </Button>
             </div>
             <div class="tablist dk-seg" role="tablist" aria-label="Description editor">
@@ -177,7 +143,7 @@ const conflicted = computed(() => session.state.value === 'conflict');
           </div>
         </div>
         <div v-if="isMarkdownNeeded" class="callout dk-bar-note" role="status">
-          <IconInfo />
+          <IconInfo class="body-editor-note-icon" />
           <span class="callout-title">Some formatting here can't be edited visually</span>
           <span class="callout-body"
             >The Markdown tab shows the source as written. The Visual tab can change how it is saved.</span
@@ -250,6 +216,9 @@ const conflicted = computed(() => session.state.value === 'conflict');
 
 <style scoped>
 /* The note sits under the toolbar on the toolbar's own surface, edge to edge, with a hairline below */
+.body-editor-note-icon {
+  font-size: 18px;
+}
 .dk-bar-note {
   margin: 0;
   padding: 10px 12px;
@@ -371,9 +340,8 @@ const conflicted = computed(() => session.state.value === 'conflict');
     background var(--dur-instant) var(--ease),
     color var(--dur-instant) var(--ease);
 }
-.dk-tb .i {
-  width: 17px;
-  height: 17px;
+.dk-tb svg {
+  font-size: 17px;
 }
 .dk-tb:hover:not(:disabled) {
   background: var(--hover);

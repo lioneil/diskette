@@ -41,9 +41,8 @@ const { open } = useCommandPalette();
   background: var(--hover);
   color: var(--text);
 }
-.dk-command .i {
-  width: 15px;
-  height: 15px;
+.dk-command svg {
+  font-size: 15px;
 }
 .dk-command .lbl {
   flex: 1;

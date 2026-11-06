@@ -18,9 +18,8 @@ const TYPE_ICON = { feature: IconLightbulb, task: IconSquareCheck, bug: IconBug,
   display: inline-flex;
   color: var(--text-dim);
 }
-.dk-type .i {
-  width: 14px;
-  height: 14px;
+.dk-type svg {
+  font-size: 14px;
 }
 .dk-type.feature {
   color: var(--success);

@@ -281,8 +281,7 @@ useDrawerShortcuts({
 }
 /* The code's own icon matches the code's text size */
 .dk-code-copy :deep(svg) {
-  width: 14px;
-  height: 14px;
+  font-size: 14px;
 }
 .dk-body-offline {
   display: flex;

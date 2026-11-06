@@ -128,6 +128,7 @@ const { onClick } = useMarkdown(props, host);
   margin: 0 0 10px;
 }
 .dk-md :deep(.mermaid svg) {
+  vertical-align: baseline;
   max-width: 100%;
   height: auto;
 }
