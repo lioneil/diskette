@@ -280,9 +280,6 @@ const sizeClasses = {
   text-decoration: underline;
   opacity: 0.7;
 }
-.button :slotted(.spin) {
-  animation: spin 0.9s linear infinite;
-}
 @media (max-width: 640px) {
   .button-icon:not(.button-x-small) {
     min-width: 40px;

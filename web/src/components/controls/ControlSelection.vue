@@ -1,6 +1,5 @@
 <script setup>
 import { toRef } from 'vue';
-import Block from '@/components/containers/Block.vue';
 import { useSelection } from '@/composables/useSelection.js';
 import { useSplitAttrs } from '@/composables/useSplitAttrs.js';
 
@@ -35,8 +34,8 @@ defineOptions({ inheritAttrs: false });
       v-bind="elementAttrs"
       @change="select(/** @type {HTMLInputElement} */ ($event.target).checked)"
     />
-    <Block tag="span" class="control-selection-visual"><slot name="visual" :checked="isChecked" /></Block>
-    <Block tag="span" class="control-selection-label"><slot /></Block>
+    <span class="control-selection-visual"><slot name="visual" :checked="isChecked" /></span>
+    <span class="control-selection-label"><slot /></span>
   </label>
 </template>
 

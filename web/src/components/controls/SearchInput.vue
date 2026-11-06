@@ -78,7 +78,7 @@ const { clear, onKeydown } = useSearchInput(model, input, () => props.clearable)
         aria-label="Clear search"
         @click="clear"
       >
-        <IconX />
+        <IconX size="small" />
       </Button>
       <Kbd v-else class="search-input-shortcut" aria-hidden="true">/</Kbd>
     </template>
@@ -152,10 +152,6 @@ const { clear, onKeydown } = useSearchInput(model, input, () => props.clearable)
   margin-left: var(--space-2);
   padding: 0;
   border-radius: var(--radius-xs);
-}
-
-.search-input-clear svg {
-  font-size: 14px;
 }
 
 @media (max-width: 760px) {

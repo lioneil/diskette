@@ -6,6 +6,13 @@ import IconUnplug from '@/components/icons/IconUnplug.vue';
 
 import { useRetryButton } from '@/composables/useRetryButton.js';
 
+/**
+ * Events the banner sends to the parent.
+ *
+ * - `retry` is sent when the retry button is pressed.
+ *
+ * @type {{(e: 'retry'): void}}
+ */
 const emit = defineEmits(['retry']);
 const { isWorking, retry } = useRetryButton(() => emit('retry'));
 </script>
@@ -15,7 +22,7 @@ const { isWorking, retry } = useRetryButton(() => emit('retry'));
     <template #icon><IconUnplug size="large" /></template>
     <template #actions>
       <Button variant="outline" size="x-small" :disabled="isWorking" :aria-busy="isWorking" @click="retry">
-        <IconRefreshCw class="offline-banner-retry-icon" :class="{ spin: isWorking }" />
+        <IconRefreshCw class="offline-banner-retry-icon" :class="{ 'offline-banner-retry-icon-spinning': isWorking }" />
         {{ isWorking ? 'Retrying…' : 'Retry now' }}
       </Button>
     </template>
@@ -26,8 +33,11 @@ const { isWorking, retry } = useRetryButton(() => emit('retry'));
 .offline-banner-retry-icon {
   font-size: 14px;
 }
+.offline-banner-retry-icon-spinning {
+  animation: spin 0.9s linear infinite;
+}
 @media (prefers-reduced-motion: reduce) {
-  .offline-banner-retry-icon.spin {
+  .offline-banner-retry-icon-spinning {
     animation: none;
   }
 }

@@ -344,7 +344,7 @@ useDrawerShortcuts({
   .dk-drawer.dk-leaving {
     animation-name: dk-sheet-out;
   }
-  .dk-drawer :deep(.dk-resize-handle),
+  .dk-drawer :deep(.resize-handle),
   .dk-drawer.dock-panel::after {
     display: none;
   }

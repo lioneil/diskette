@@ -112,7 +112,7 @@ body.dk-resizing {
   .live-status-pulse [data-arc] {
     animation: none !important;
   }
-  .dk-copy svg,
+  .copy-button svg,
   .dk-document-swap-enter-active,
   .dk-document-swap-leave-active,
   .dk-outline-pop {

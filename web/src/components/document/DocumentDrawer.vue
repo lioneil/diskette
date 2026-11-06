@@ -279,7 +279,7 @@ const { close } = useDocumentDrawer();
   left: auto;
   width: var(--dk-document-final);
 }
-.dk-document-drawer:is(.dk-document-opening, .dk-document-closing) :deep(.dk-resize-handle) {
+.dk-document-drawer:is(.dk-document-opening, .dk-document-closing) :deep(.resize-handle) {
   display: none;
 }
 .dk-document-head,

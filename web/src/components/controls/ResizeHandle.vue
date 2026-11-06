@@ -17,8 +17,8 @@ defineProps({
 
 <template>
   <div
-    class="dk-resize-handle"
-    :class="[edge, { active }]"
+    class="resize-handle"
+    :class="[`resize-handle-${edge}`, { 'resize-handle-active': active }]"
     role="separator"
     aria-orientation="vertical"
     tabindex="0"
@@ -31,7 +31,7 @@ defineProps({
 
 <style scoped>
 /* A 10px hit area straddling a panel's edge, with a 2px line that shows on hover, focus and drag */
-.dk-resize-handle {
+.resize-handle {
   position: absolute;
   top: 0;
   bottom: 0;
@@ -40,13 +40,13 @@ defineProps({
   cursor: col-resize;
   touch-action: none;
 }
-.dk-resize-handle.left {
+.resize-handle-left {
   left: -5px;
 }
-.dk-resize-handle.right {
+.resize-handle-right {
   right: -5px;
 }
-.dk-resize-handle::after {
+.resize-handle::after {
   content: '';
   position: absolute;
   top: 0;
@@ -55,18 +55,18 @@ defineProps({
   background: transparent;
   transition: background var(--dur-fast) var(--ease);
 }
-.dk-resize-handle.left::after {
+.resize-handle-left::after {
   left: 4px;
 }
-.dk-resize-handle.right::after {
+.resize-handle-right::after {
   right: 4px;
 }
-.dk-resize-handle:hover::after,
-.dk-resize-handle:focus-visible::after,
-.dk-resize-handle.active::after {
+.resize-handle:hover::after,
+.resize-handle:focus-visible::after,
+.resize-handle-active::after {
   background: var(--accent);
 }
-.dk-resize-handle:focus-visible {
+.resize-handle:focus-visible {
   outline: none;
 }
 </style>
