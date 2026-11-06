@@ -327,7 +327,11 @@ func (s *scanner) orders() {
 	}
 	sort.Strings(shared)
 	if len(held) > 0 {
-		s.add("order", "", fmt.Sprintf("%d tickets hold order:, which is retired; run diskette doctor --fix", len(held)), held[0])
+		verb := "hold"
+		if len(held) == 1 {
+			verb = "holds"
+		}
+		s.add("order", "", fmt.Sprintf("%s %s order:, which is retired; run diskette doctor --fix", counted(len(held), "ticket"), verb), held[0])
 	}
 	if len(shared) > 0 {
 		s.add("order", "", fmt.Sprintf("%d tickets share a rank with another ticket; run diskette doctor --fix", len(shared)), shared[0])

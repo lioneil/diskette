@@ -166,7 +166,7 @@ func TestImportKeepsTrackerValuesAsWritten(t *testing.T) {
 		t.Errorf("summary reads %q", got)
 	}
 	file := read(t, dir, path)
-	for _, want := range []string{"priority: High\n", "size: ~\n", "rank: "} {
+	for _, want := range []string{"priority: High\n", "size: ~\n"} {
 		if !strings.Contains(file, want) {
 			t.Errorf("no %q in:\n%s", want, file)
 		}

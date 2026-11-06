@@ -492,7 +492,22 @@ func rerank(cfg *config.Config) (string, error) {
 	if changed == 0 && removed == 0 {
 		return "", nil
 	}
-	return fmt.Sprintf("re-ranked %d tickets and removed order from %d files", changed, removed), nil
+	var parts []string
+	if changed > 0 {
+		parts = append(parts, "re-ranked "+counted(changed, "ticket"))
+	}
+	if removed > 0 {
+		parts = append(parts, "removed order from "+counted(removed, "file"))
+	}
+	return strings.Join(parts, " and "), nil
+}
+
+// counted writes a count with its noun, in the singular for 1.
+func counted(n int, noun string) string {
+	if n == 1 {
+		return "1 " + noun
+	}
+	return strconv.Itoa(n) + " " + noun + "s"
 }
 
 // migratingSprints reads the code and state of every sprint file that parses.

@@ -74,7 +74,7 @@ func TestScanFindsEachKind(t *testing.T) {
 		{Kind: "link", Paths: []string{"docs/dev/backlog/ABC-0002/ABC-0002-ticket-split.md"}, Message: "../ABC-0009/ABC-0009-ticket-gone.md does not exist"},
 		{Kind: "reference", Code: "ABC-0002", Paths: []string{"docs/dev/backlog/ABC-0002/ABC-0002-ticket-split.md"}, Message: "parent ABC-0009 has no ticket"},
 		{Kind: "priority", Code: "ABC-0002", Paths: []string{"docs/dev/backlog/ABC-0002/ABC-0002-ticket-split.md"}, Message: "Highest is now Critical"},
-		{Kind: "order", Paths: []string{"docs/dev/backlog/ABC-0002/ABC-0002-ticket-split.md"}, Message: "1 tickets hold order:, which is retired; run diskette doctor --fix"},
+		{Kind: "order", Paths: []string{"docs/dev/backlog/ABC-0002/ABC-0002-ticket-split.md"}, Message: "1 ticket holds order:, which is retired; run diskette doctor --fix"},
 	}
 	for i := range want {
 		if !slices.Equal(problems[i].Paths, want[i].Paths) || problems[i].Code != want[i].Code || problems[i].Message != want[i].Message {
@@ -261,7 +261,7 @@ func TestScanFindsATicketThatStillHoldsOrder(t *testing.T) {
 	write(t, cfg, "docs/dev/todo/ABC-0001/ABC-0001-ticket-one.md", "---\ntitle: One\norder: 2\n---\n")
 	write(t, cfg, "docs/dev/todo/ABC-0002/ABC-0002-ticket-two.md", "---\ntitle: Two\nrank: 1024\n---\n")
 	got := orderProblems(t, cfg)
-	if len(got) != 1 || got[0].Message != "1 tickets hold order:, which is retired; run diskette doctor --fix" || got[0].Code != "" {
+	if len(got) != 1 || got[0].Message != "1 ticket holds order:, which is retired; run diskette doctor --fix" || got[0].Code != "" {
 		t.Fatalf("problems %+v", got)
 	}
 }
@@ -455,5 +455,13 @@ func TestFixOrderSkipsAFileThatDoesNotParse(t *testing.T) {
 	problems, _ := Scan(cfg)
 	if got := kinds(problems); !slices.Equal(got, []string{"parse"}) {
 		t.Errorf("kinds %v", got)
+	}
+}
+
+func TestCountedUsesTheSingularForOne(t *testing.T) {
+	for n, want := range map[int]string{1: "1 ticket", 2: "2 tickets", 0: "0 tickets"} {
+		if got := counted(n, "ticket"); got != want {
+			t.Errorf("counted(%d) = %q, want %q", n, got, want)
+		}
 	}
 }

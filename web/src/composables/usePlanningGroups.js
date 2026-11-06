@@ -61,6 +61,8 @@ export const usePlanningGroups = () => {
   const quiet = computed(() => !active.value && planned.value.length === 0);
   const hasSprints = computed(() => sprints.value.length > 0);
 
+  // A sprint's rows come from the loaded tickets, which never include the archived column, so they match the server's
+  // group, which leaves the hidden columns out.
   const rowsFor = (group) => (group.code === BACKLOG.code ? backlogRows.value : (bySprint.value.get(group.code) ?? []));
   const tally = (rows) => `${count(rows.length, 'ticket')}, ${count(sum(rows), 'point')}`;
 

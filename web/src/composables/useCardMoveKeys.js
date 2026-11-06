@@ -10,8 +10,8 @@ const ARROWS = ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'];
 
 /**
  * Moves the focused card with Alt and an arrow key: up or down one visible place in its lane, left or right to the
- * bottom of the nearest lane that is not collapsed, where the card stays in sight and keeps the focus. The move is
- * announced for a screen reader.
+ * nearest lane that is not collapsed. A card moved to another lane keeps its rank and appears where that rank places
+ * it there. The card keeps the focus, and the move is announced for a screen reader.
  *
  * @returns {{
  *   onMoveKey: (e: globalThis.KeyboardEvent) => Promise<void>,
