@@ -8,7 +8,7 @@ labels: [web]
 points: 8
 parent: DEV-0094
 created: 2026-11-03T21:49:29+08:00
-updated: 2026-11-05T01:28:30+08:00
+updated: 2026-11-06T11:18:57+08:00
 links: {blocks: [DEV-0107, DEV-0108, DEV-0109, DEV-0110, DEV-0113, DEV-0118]}
 sprint: SPRINT-0003
 ---
@@ -28,5 +28,14 @@ Part of DEV-0094, the migration of `web/` to the Coding Style Guide in `docs/wik
 - Before and after for the user's approval: every visible change from rounding an off-scale gap (`shells/PageHeader.vue:40`, `shells/ReadOnlyBadge.vue:21`, `shells/SprintDetails.vue:41`, `shells/SprintProgress.vue:34,60`) to the nearest step of the gap scale (`x-small` 4px, `small` 8px, `default` 12px, `large` 16px, `x-large` 20px; a tie rounds up; a two-value gap becomes nested `Flex` elements), shown as screenshots of the app bar, page header, sprint details and sprint progress before it is built.
 - Document props and emits with JSDoc.
 - Prune the entries of the files this ticket fixes from `web/eslint-suppressions.json` with `npx eslint --prune-suppressions`, so the rules guard them from then on.
+
+### Decisions (2026-11-06)
+
+- DEV-0134 comes first: it moves the generic components into folders by purpose and makes a component's tier a matter of its imports. Atoms render native elements only; molecules compose atoms and the allowed natives; organisms (`AppBar`, `PageHeader`, `SprintDetails` and the other shells) render no native element and write no bespoke override class. The file paths in this ticket change with that move, and the estimate is redone after it.
+- Atoms and molecules this ticket needs are built here: `Toolbar` in `containers/` for the app bar, page header and sprint details strips, `Divider` for the `DropMenu` separator, and the molecules the app bar splits into (the sidebar toggle, the brand, the version, the sprint, notification, shortcuts and user menus).
+- A two-value gap that only differs when a row wraps takes the one column value: `PageHeader`'s row becomes 12px and `SprintProgress`'s numbers 8px, so wrapped lines move 4px further apart. The before and after screenshots show it.
+- `ConfirmDialog`'s illustration restyles (`:deep(.dk-fi)`, `.ink`, `.tint`) are cleared by DEV-0111, which converts the illustrations to `--illustration-ink` and `--illustration-tint`.
+- Open: whether the board's filter and sort triggers keep their grey fill while their menu is open (`aria-expanded`) or take the `pressed` accent.
+- The call site inventory is `progress/DEV-0106-inventory.md` (gitignored); its paths predate DEV-0134.
 
 **Done when:** in `controls/`, `shells/` and `layouts/`, `vue/no-restricted-html-elements`, `local/no-unstyled-class`, `local/class-name-prefix` and `local/no-shared-class` report nothing with suppressions ignored, no class rule duplicates a primitive or an atom, native elements are only the text elements `p`, `h1` to `h6`, `strong`, `em`, `small`, `code` and `a`, their entries are out of `web/eslint-suppressions.json`, `npm run lint` and the web tests pass, and the board looks as before apart from the before-and-after changes the user approved.
