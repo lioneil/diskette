@@ -126,7 +126,7 @@ useDrawerShortcuts({
         <Button
           v-if="spec"
           icon
-          :aria-pressed="documents.isOpen(spec.path)"
+          :active="documents.isOpen(spec.path)"
           aria-label="Read the spec"
           title="Read the spec (R)"
           aria-keyshortcuts="R"

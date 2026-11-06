@@ -26,7 +26,7 @@ const { isOpen, toggle } = useDocumentDrawer();
       variant="bare"
       class="dk-document-toggle"
       :data-doc-path="doc.path"
-      :aria-pressed="isOpen(doc.path)"
+      :active="isOpen(doc.path)"
       :aria-label="`Read the ${doc.kind}, ${fileName}`"
       :aria-keyshortcuts="number <= 9 ? String(number) : undefined"
       @click="toggle(doc.path)"

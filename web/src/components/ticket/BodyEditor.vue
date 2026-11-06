@@ -90,7 +90,7 @@ const conflicted = computed(() => session.state.value === 'conflict');
                 :aria-label="t.label"
                 :title="t.label"
                 :tabindex="t.name === stop ? 0 : -1"
-                :aria-pressed="t.name === 'link' ? undefined : isActive(t.name)"
+                :active="t.name === 'link' ? undefined : isActive(t.name)"
                 :aria-expanded="t.name === 'link' ? isLinkOpen : undefined"
                 :disabled="!canRun(t.name)"
                 @mousedown.prevent

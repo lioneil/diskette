@@ -79,6 +79,7 @@ const takesDrops = computed(() => props.sprint.state !== 'closed');
         <template v-if="canWrite && sprint.state === 'planned'">
           <Button
             variant="outline"
+            class="sprint-group-action"
             :aria-disabled="startReason || busy ? 'true' : undefined"
             :aria-busy="busy || undefined"
             :aria-describedby="startReason ? `${id}-why` : undefined"
@@ -92,6 +93,7 @@ const takesDrops = computed(() => props.sprint.state !== 'closed');
         <Button
           v-if="canWrite && sprint.state === 'active'"
           variant="primary"
+          class="sprint-group-action"
           :aria-disabled="busy ? 'true' : undefined"
           :aria-busy="busy || undefined"
           @click="complete"
@@ -213,11 +215,11 @@ const takesDrops = computed(() => props.sprint.state !== 'closed');
   gap: 6px;
   flex-shrink: 0;
 }
-.dk-sprint-group-actions .btn[aria-disabled='true'] {
+.dk-sprint-group-actions .sprint-group-action[aria-disabled='true'] {
   opacity: 0.5;
   cursor: not-allowed;
 }
-.dk-sprint-group-actions .btn[aria-disabled='true']::before {
+.dk-sprint-group-actions .sprint-group-action[aria-disabled='true']::before {
   display: none;
 }
 </style>

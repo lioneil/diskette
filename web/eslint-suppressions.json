@@ -50,7 +50,7 @@
       "count": 3
     },
     "local/class-name-prefix": {
-      "count": 48
+      "count": 46
     },
     "local/no-unstyled-class": {
       "count": 2
@@ -129,7 +129,7 @@
   },
   "src/components/controls/Button.vue": {
     "local/class-name-prefix": {
-      "count": 2
+      "count": 1
     }
   },
   "src/components/controls/ControlLabel.vue": {
@@ -147,7 +147,7 @@
       "count": 2
     },
     "local/class-name-prefix": {
-      "count": 9
+      "count": 8
     }
   },
   "src/components/controls/ResizeHandle.vue": {
@@ -337,7 +337,7 @@
   },
   "src/components/planning/SprintGroup.vue": {
     "local/class-name-prefix": {
-      "count": 29
+      "count": 27
     },
     "local/no-unstyled-class": {
       "count": 3
@@ -348,7 +348,7 @@
   },
   "src/components/settings/SettingsModal.vue": {
     "local/class-name-prefix": {
-      "count": 40
+      "count": 34
     },
     "local/no-unstyled-class": {
       "count": 1

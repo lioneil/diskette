@@ -57,7 +57,8 @@ const me = computed(() => meta.value?.me);
                       :key="t.key"
                       v-autofocus="theme === t.key"
                       variant="depressed"
-                      :aria-pressed="theme === t.key"
+                      class="settings-modal-theme-button"
+                      :active="theme === t.key"
                       @click="setTheme(t.key)"
                     >
                       <component :is="t.icon" class="settings-modal-theme-icon" /> {{ t.label }}
@@ -163,12 +164,8 @@ const me = computed(() => meta.value?.me);
   display: flex;
   gap: 6px;
 }
-.dk-theme .btn {
+.settings-modal-theme-button {
   flex: 1;
-  border-color: transparent;
-}
-.dk-theme .btn[aria-pressed='true'] {
-  border-color: var(--border-strong);
 }
 .dk-set .meta-grid {
   font-size: var(--fs-md);
@@ -178,7 +175,7 @@ const me = computed(() => meta.value?.me);
   .dk-set-row {
     padding: 14px;
   }
-  .dk-theme .btn {
+  .settings-modal-theme-button {
     min-height: 40px;
   }
 }
