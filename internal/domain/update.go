@@ -88,16 +88,8 @@ func (s *Service) Update(code string, e Edit) (api.Ticket, error) {
 		}
 		edited := e.Title != nil || e.Type != nil || e.Priority != nil || e.Assignee != nil || e.Due != nil ||
 			e.Parent != nil || e.Sprint != nil || e.Body != nil || e.Points != nil || e.Labels != nil
-		hadRank := d.GetInt("rank") != nil
-		if (sprintChanges && e.Position == nil) || (e.Position != nil && !member) {
-			d.Delete("rank")
-			edited = edited || hadRank
-		}
 		var others []pendingWrite
 		if e.Position != nil && member {
-			if sprintChanges {
-				d.Delete("rank")
-			}
 			view, err := s.groupCodes(target)
 			if err != nil {
 				return err

@@ -91,8 +91,8 @@ type pendingWrite struct {
 }
 
 // prepareRelocate edits the ticket's doc for its move into column and returns the folder it will move to.
-// It stamps resolved when the ticket enters a resolved column and clears it when it leaves one. The old
-// lane position is dropped, since order only means something within a column. Nothing is renamed or written.
+// It stamps resolved when the ticket enters a resolved column and clears it when it leaves one. The rank stays, so the
+// ticket keeps its place in the order. Nothing is renamed or written.
 func (s *Service) prepareRelocate(t *store.Ticket, column string) (string, error) {
 	target := filepath.Join(s.cfg.TicketsDir(), column, t.Code)
 	if _, err := os.Stat(target); err == nil {
@@ -105,7 +105,6 @@ func (s *Service) prepareRelocate(t *store.Ticket, column string) (string, error
 	case from && !to:
 		d.Delete("resolved")
 	}
-	d.Delete("order")
 	d.SetTime("updated", s.stamp())
 	return target, nil
 }

@@ -2152,7 +2152,7 @@ func TestAnEditWithNoFieldsStillStampsUpdated(t *testing.T) {
 	}
 }
 
-func TestSprintChangeWithNoPositionClearsTheRank(t *testing.T) {
+func TestSprintChangeKeepsTheRank(t *testing.T) {
 	s := setup(t)
 	one, codes := sprintWith(t, s, "One", 1)
 	two, err := s.NewSprint(SprintInput{Name: "Two"})
@@ -2168,8 +2168,35 @@ func TestSprintChangeWithNoPositionClearsTheRank(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if moved.Rank != nil || strings.Contains(read(t, s, moved.Path), "rank:") {
-		t.Errorf("rank survived a sprint change: %v", moved.Rank)
+	if moved.Rank == nil || *moved.Rank != 1024 || !strings.Contains(read(t, s, moved.Path), "rank: 1024") {
+		t.Errorf("rank after a sprint change: %v", moved.Rank)
+	}
+}
+
+func TestMoveWithNoPositionLeavesTheOrderAlone(t *testing.T) {
+	s := setup(t)
+	placeTickets(t, s, placed{"backlog", 0}, placed{"backlog", 0}, placed{"backlog", 0})
+	order := func() []string {
+		list, err := s.List(index.Query{All: true})
+		if err != nil {
+			t.Fatal(err)
+		}
+		var codes []string
+		for _, tk := range list {
+			codes = append(codes, tk.Code)
+		}
+		return codes
+	}
+	want := order()
+	before := snapshot(t, s)
+	if _, err := s.Move("ABC-0001", "todo", nil); err != nil {
+		t.Fatal(err)
+	}
+	if got := order(); !slices.Equal(got, want) {
+		t.Errorf("order %v, want %v", got, want)
+	}
+	if got := changed(before, snapshot(t, s)); len(got) != 2 {
+		t.Errorf("changed %v", got)
 	}
 }
 
@@ -2192,7 +2219,7 @@ func TestSprintChangeWithAPositionRanksInTheNewSprint(t *testing.T) {
 	}
 }
 
-func TestAddRemoveAndCompleteClearTheRank(t *testing.T) {
+func TestAddRemoveAndCompleteKeepTheRank(t *testing.T) {
 	s := setup(t)
 	one, codes := sprintWith(t, s, "One", 2)
 	two, err := s.NewSprint(SprintInput{Name: "Two"})
@@ -2205,20 +2232,14 @@ func TestAddRemoveAndCompleteClearTheRank(t *testing.T) {
 	if _, err := s.AddToSprint(two.Code, []string{a}); err != nil {
 		t.Fatal(err)
 	}
-	if rankOf(t, s, a) != nil {
-		t.Errorf("add kept the rank")
-	}
+	wantRank(t, s, a, 1024)
 	if _, err := s.RemoveFromSprint([]string{b}); err != nil {
 		t.Fatal(err)
 	}
-	if rankOf(t, s, b) != nil {
-		t.Errorf("remove kept the rank")
-	}
+	wantRank(t, s, b, 2048)
 	if _, err := s.AddToSprint(one, []string{a, b}); err != nil {
 		t.Fatal(err)
 	}
-	writeRank(t, s, a, 1024)
-	writeRank(t, s, b, 2048)
 	if _, err := s.StartSprint(one); err != nil {
 		t.Fatal(err)
 	}
@@ -2228,9 +2249,7 @@ func TestAddRemoveAndCompleteClearTheRank(t *testing.T) {
 	if _, err := s.CompleteSprint(one); err != nil {
 		t.Fatal(err)
 	}
-	if rankOf(t, s, b) != nil {
-		t.Errorf("complete kept the rank of a moved ticket")
-	}
+	wantRank(t, s, b, 2048)
 	wantRank(t, s, a, 1024)
 }
 
@@ -2271,7 +2290,7 @@ func TestANegativePositionIsRefused(t *testing.T) {
 	}
 }
 
-func TestAResolvedTicketSentToTheBacklogWithAPositionHasNoRank(t *testing.T) {
+func TestAResolvedTicketSentToTheBacklogWithAPositionKeepsItsRank(t *testing.T) {
 	s := setup(t)
 	_, codes := sprintWith(t, s, "One", 1)
 	other, err := s.Create(NewTicket{Title: "Other"})
@@ -2285,7 +2304,7 @@ func TestAResolvedTicketSentToTheBacklogWithAPositionHasNoRank(t *testing.T) {
 	before := snapshot(t, s)
 	none := ""
 	got, err := s.Update(codes[0], Edit{Sprint: &none, Position: at(0)})
-	if err != nil || got.Rank != nil || strings.Contains(read(t, s, got.Path), "rank:") {
+	if err != nil || got.Rank == nil || *got.Rank != 1024 || !strings.Contains(read(t, s, got.Path), "rank: 1024") {
 		t.Fatalf("%+v %v", got, err)
 	}
 	if files := changed(before, snapshot(t, s)); slices.Contains(files, fileOf(t, s, other.Code)) || len(files) != 1 {
