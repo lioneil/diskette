@@ -11,7 +11,7 @@ const ARROWS = ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'];
 /**
  * Moves the focused card with Alt and an arrow key: up or down one visible place in its lane, left or right to the
  * nearest lane that is not collapsed. A card moved to another lane keeps its rank and appears where that rank places
- * it there. The card keeps the focus, and the move is announced for a screen reader.
+ * it there. The card keeps the focus and scrolls into sight, and the move is announced for a screen reader.
  *
  * @returns {{
  *   onMoveKey: (e: globalThis.KeyboardEvent) => Promise<void>,
@@ -62,9 +62,11 @@ export const useCardMoveKeys = () => {
     const moved = vertical ? moveWithin(code, column, shown, e.key) : moveAcross(code, column, e.key);
     if (!moved) return;
     await nextTick();
-    /** @type {HTMLElement | null} */ (document.querySelector(`.kcard[data-code="${CSS.escape(code)}"]`))?.focus({
-      preventScroll: true,
-    });
+    const moving = /** @type {HTMLElement | null} */ (
+      document.querySelector(`.kcard[data-code="${CSS.escape(code)}"]`)
+    );
+    moving?.focus({ preventScroll: true });
+    moving?.scrollIntoView({ block: 'nearest' });
   };
 
   return { onMoveKey };
