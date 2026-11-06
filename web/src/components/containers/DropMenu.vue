@@ -50,8 +50,8 @@ const props = defineProps({
  */
 const emit = defineEmits(['pick', 'step']);
 
-const panelSheet = useTemplateRef('panel');
-const subPanelSheet = useTemplateRef('subPanel');
+const panelSheet = useTemplateRef('panelSheet');
+const subPanelSheet = useTemplateRef('subPanelSheet');
 const panel = computed(() => panelSheet.value?.$el ?? null);
 const subPanel = computed(() => subPanelSheet.value?.$el ?? null);
 const {
@@ -90,9 +90,9 @@ defineExpose({ show, hide, open: isOpen });
     <FadeTransition>
       <Sheet
         v-if="isOpen"
-        ref="panel"
+        ref="panelSheet"
         border
-        border-color="strong"
+        :border-color="isPhone ? 'default' : 'strong'"
         :rounded="isPhone ? 'dialog' : 'button'"
         elevation="float"
         :class="['drop-menu', { 'drop-menu-actions': role === 'menuitem', 'drop-menu-phone': isPhone }]"
@@ -166,7 +166,7 @@ defineExpose({ show, hide, open: isOpen });
     <FadeTransition>
       <Sheet
         v-if="isOpen && !isPhone && items[sub]?.submenu"
-        ref="subPanel"
+        ref="subPanelSheet"
         border
         border-color="strong"
         rounded="button"

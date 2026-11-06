@@ -419,15 +419,6 @@ a.card.interactive, .card.interactive { display: block; color: inherit; text-dec
 .glow::after { content: '✨'; position: absolute; top: -6px; right: -6px; font-size: 13px; line-height: 1; pointer-events: none; }
 @keyframes glow-in { 0% { box-shadow: 0 0 0 0 var(--accent); } 60% { box-shadow: 0 0 0 7px var(--accent-soft); } 100% { box-shadow: 0 0 0 4px var(--accent-soft); } }
 /* ---------- Avatars (ext) ---------- */
-.avatar.lg { width: 32px; height: 32px; font-size: 12px; }
-.avatar.c2 { --av-bg: var(--success-soft); --av-fg: var(--success); }
-.avatar.c4 { --av-bg: var(--info-soft); --av-fg: var(--info); }
-.avatar.c5 { --av-bg: var(--error-soft); --av-fg: var(--error); }
-button.avatar { cursor: pointer; }
-.avatar[aria-pressed="true"] { box-shadow: 0 0 0 2px var(--surface), 0 0 0 4px var(--accent); }
-.avatar-stack { display: inline-flex; align-items: center; }
-.avatar-stack > * + * { margin-left: -6px; }
-.avatar-filter { display: inline-flex; gap: 4px; }
 
 /* ---------- Lightbox + generation-data panel ---------- */
 .lightbox { position: fixed; inset: 0; z-index: var(--z-lightbox); display: flex; background: rgba(0, 0, 0, 0.82); backdrop-filter: blur(3px); animation: fade var(--dur) var(--ease); }
@@ -1117,7 +1108,6 @@ a.lms-lesson:hover { background: var(--hover); }
 .tcard { display: flex; flex-direction: column; gap: 5px; width: 100%; padding: 8px 10px; border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--surface); color: var(--text); font: inherit; text-align: left; cursor: pointer; box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04); }
 .tcard:hover { border-color: var(--border-strong); }
 .tcard .top { display: flex; align-items: center; gap: 6px; font-size: var(--fs-2xs); color: var(--text-dim); font-variant-numeric: tabular-nums; }
-.tcard .top .avatar-stack { margin-left: auto; }
 .tcard .ttl { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; font-size: 13px; line-height: 1.35; font-weight: 500; }
 /* List */
 .tv-table .sel { width: 44px; padding-right: 0; }

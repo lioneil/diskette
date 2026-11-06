@@ -14,7 +14,7 @@ const props = defineProps({
 
 <template>
   <Sheet
-    :color="props.disabled ? 'surface-2' : props.variant === 'plain' ? 'transparent' : 'bg'"
+    :color="props.variant === 'plain' ? 'transparent' : props.disabled ? 'surface-2' : 'bg'"
     :border="props.variant !== 'plain'"
     border-color="strong"
     :rounded="props.variant === 'plain' ? 'none' : 'control'"
@@ -67,6 +67,7 @@ const props = defineProps({
 
 .control-field-row {
   width: 100%;
+  height: 100%;
   min-width: 0;
 }
 

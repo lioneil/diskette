@@ -4,10 +4,11 @@ import Flex from '@/components/containers/Flex.vue';
 import Button from '@/components/controls/Button.vue';
 import ControlField from '@/components/controls/ControlField.vue';
 import IconChevronDown from '@/components/icons/IconChevronDown.vue';
+import { useSplitAttrs } from '@/composables/useSplitAttrs.js';
 
 /**
- * A button that looks like a select and opens a menu. The slot draws what leads the value, such as a dot. Attributes
- * go to the button, so a menu's trigger listeners and refs reach it.
+ * A button that looks like a select and opens a menu. The slot draws what leads the value, such as a dot. The class
+ * and style go to the root, and other attributes, such as a menu's trigger listeners, go to the button.
  */
 const props = defineProps({
   /** The accessible name of the button; empty leaves the visible text to name it. */
@@ -20,13 +21,14 @@ const props = defineProps({
   size: { type: /** @type {import('vue').PropType<'small' | 'default'>} */ (String), default: 'default' },
 });
 defineOptions({ inheritAttrs: false });
+const { rootAttrs, elementAttrs } = useSplitAttrs();
 </script>
 
 <template>
-  <ControlField :class="['select-button', `select-button-${props.size}`]">
+  <ControlField v-bind="rootAttrs" :class="['select-button', `select-button-${props.size}`]">
     <Button
       variant="bare"
-      v-bind="$attrs"
+      v-bind="elementAttrs"
       class="select-button-button"
       aria-haspopup="menu"
       :aria-expanded="props.expanded"
