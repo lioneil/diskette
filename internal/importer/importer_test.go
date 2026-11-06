@@ -79,7 +79,8 @@ func TestImportMovesTicketsDocsAndLinks(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if r.Root != "docs/dev" || r.Tickets != 2 || !slices.Equal(r.Left, []string{"docs/specs/ABC-0009-no-ticket.md"}) || len(r.Problems) != 0 {
+	// The imported ticket keeps its order: key, which doctor reports.
+	if r.Root != "docs/dev" || r.Tickets != 2 || !slices.Equal(r.Left, []string{"docs/specs/ABC-0009-no-ticket.md"}) || len(r.Problems) != 1 || r.Problems[0].Kind != "order" {
 		t.Fatalf("result %+v", r)
 	}
 	cache := "docs/dev/backlog/ABC-0001/ABC-0001-ticket-cache-the-config.md"

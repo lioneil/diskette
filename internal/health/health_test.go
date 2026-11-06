@@ -1,6 +1,7 @@
 package health
 
 import (
+	"fmt"
 	"os"
 	"path/filepath"
 	"slices"
@@ -46,7 +47,7 @@ func kinds(problems []api.Problem) []string {
 func TestScanFindsEachKind(t *testing.T) {
 	cfg := setup(t)
 	write(t, cfg, "docs/dev/backlog/ABC-0001/ABC-0001-ticket-broken.md", "no frontmatter\n")
-	write(t, cfg, "docs/dev/backlog/ABC-0002/ABC-0002-ticket-split.md", "---\ntitle: Split\nparent: ABC-0009\npriority: Highest\n---\n\n[gone](../ABC-0009/ABC-0009-ticket-gone.md)\n")
+	write(t, cfg, "docs/dev/backlog/ABC-0002/ABC-0002-ticket-split.md", "---\ntitle: Split\nparent: ABC-0009\npriority: Highest\norder: 1\n---\n\n[gone](../ABC-0009/ABC-0009-ticket-gone.md)\n")
 	write(t, cfg, "docs/dev/done/ABC-0002/notes.md", "Added on a branch.\n")
 	write(t, cfg, "docs/dev/backlog/ABC-0003/ABC-0003-ticket-one.md", "---\ntitle: One\n---\n")
 	write(t, cfg, "docs/dev/todo/ABC-0003/ABC-0003-ticket-two.md", "---\ntitle: Two\n---\n")
@@ -71,6 +72,7 @@ func TestScanFindsEachKind(t *testing.T) {
 		{Kind: "link", Paths: []string{"docs/dev/backlog/ABC-0002/ABC-0002-ticket-split.md"}, Message: "../ABC-0009/ABC-0009-ticket-gone.md does not exist"},
 		{Kind: "reference", Code: "ABC-0002", Paths: []string{"docs/dev/backlog/ABC-0002/ABC-0002-ticket-split.md"}, Message: "parent ABC-0009 has no ticket"},
 		{Kind: "priority", Code: "ABC-0002", Paths: []string{"docs/dev/backlog/ABC-0002/ABC-0002-ticket-split.md"}, Message: "Highest is now Critical"},
+		{Kind: "order", Paths: []string{"docs/dev/backlog/ABC-0002/ABC-0002-ticket-split.md"}, Message: "1 tickets hold order:, which is retired; run diskette doctor --fix"},
 	}
 	for i := range want {
 		if !slices.Equal(problems[i].Paths, want[i].Paths) || problems[i].Code != want[i].Code || problems[i].Message != want[i].Message {
@@ -233,5 +235,53 @@ func TestFixRewritesARenamedPriorityAndKeepsTheRestOfTheFile(t *testing.T) {
 	}
 	if left, err := Scan(cfg); err != nil || len(left) != 0 {
 		t.Errorf("left %+v %v", left, err)
+	}
+}
+
+// orderProblems returns the order problems of a scan.
+func orderProblems(t *testing.T, cfg *config.Config) []api.Problem {
+	t.Helper()
+	problems, err := Scan(cfg)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var out []api.Problem
+	for _, p := range problems {
+		if p.Kind == "order" {
+			out = append(out, p)
+		}
+	}
+	return out
+}
+
+func TestScanFindsATicketThatStillHoldsOrder(t *testing.T) {
+	cfg := setup(t)
+	write(t, cfg, "docs/dev/todo/ABC-0001/ABC-0001-ticket-one.md", "---\ntitle: One\norder: 2\n---\n")
+	write(t, cfg, "docs/dev/todo/ABC-0002/ABC-0002-ticket-two.md", "---\ntitle: Two\nrank: 1024\n---\n")
+	got := orderProblems(t, cfg)
+	if len(got) != 1 || got[0].Message != "1 tickets hold order:, which is retired; run diskette doctor --fix" || got[0].Code != "" {
+		t.Fatalf("problems %+v", got)
+	}
+}
+
+func TestScanFindsTicketsThatShareARank(t *testing.T) {
+	cfg := setup(t)
+	write(t, cfg, "docs/dev/todo/ABC-0001/ABC-0001-ticket-one.md", "---\ntitle: One\nrank: 1024\n---\n")
+	write(t, cfg, "docs/dev/todo/ABC-0002/ABC-0002-ticket-two.md", "---\ntitle: Two\nrank: 1024\n---\n")
+	write(t, cfg, "docs/dev/todo/ABC-0003/ABC-0003-ticket-three.md", "---\ntitle: Three\nrank: 2048\n---\n")
+	got := orderProblems(t, cfg)
+	if len(got) != 1 || got[0].Message != "2 tickets share a rank with another ticket; run diskette doctor --fix" {
+		t.Fatalf("problems %+v", got)
+	}
+}
+
+func TestScanFindsNothingInAMigratedRepository(t *testing.T) {
+	cfg := setup(t)
+	for i, rank := range []int{1024, 2048, 3072} {
+		code := fmt.Sprintf("ABC-%04d", i+1)
+		write(t, cfg, "docs/dev/todo/"+code+"/"+code+"-ticket-t.md", fmt.Sprintf("---\ntitle: T\nrank: %d\n---\n", rank))
+	}
+	if got := orderProblems(t, cfg); len(got) != 0 {
+		t.Fatalf("problems %+v", got)
 	}
 }
