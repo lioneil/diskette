@@ -21,7 +21,7 @@ const props = defineProps({
   },
   /** The corner radius, on the radius token scale. */
   rounded: {
-    type: /** @type {import('vue').PropType<'none' | 'xs' | 'control' | 'sm' | 'btn' | 'float' | 'default' | 'dialog' | 'xl' | 'pill'>} */ (
+    type: /** @type {import('vue').PropType<'none' | 'x-small' | 'control' | 'small' | 'button' | 'float' | 'default' | 'dialog' | 'x-large' | 'pill'>} */ (
       String
     ),
     default: 'none',
@@ -115,7 +115,7 @@ const sides = { t: 'top', b: 'bottom', s: 'start', e: 'end' };
   border-color: var(--border-strong);
 }
 
-.sheet-rounded-xs {
+.sheet-rounded-x-small {
   border-radius: var(--radius-xs);
 }
 
@@ -123,11 +123,11 @@ const sides = { t: 'top', b: 'bottom', s: 'start', e: 'end' };
   border-radius: var(--radius-control);
 }
 
-.sheet-rounded-sm {
+.sheet-rounded-small {
   border-radius: var(--radius-sm);
 }
 
-.sheet-rounded-btn {
+.sheet-rounded-button {
   border-radius: var(--radius-btn);
 }
 
@@ -143,7 +143,7 @@ const sides = { t: 'top', b: 'bottom', s: 'start', e: 'end' };
   border-radius: var(--radius-dialog);
 }
 
-.sheet-rounded-xl {
+.sheet-rounded-x-large {
   border-radius: var(--radius-xl);
 }
 

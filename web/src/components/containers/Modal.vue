@@ -103,14 +103,15 @@ useFocusTrap(useComponentElement(dialog), true);
 .modal {
   width: 100%;
   max-width: var(--modal-max-width, 480px);
-  max-height: var(--modal-max-height, calc(100dvh - 40px));
+  --modal-cap: var(--modal-max-height, calc(100dvh - 40px));
+  max-height: var(--modal-cap);
   animation: rise var(--dur) var(--ease-out);
 }
 
-/* The content carries the padding and the dialog's height cap, so a body scrolls inside it */
+/* The content carries the padding and the dialog's height cap less the dialog's 2px of border, so a body scrolls inside it */
 .modal-content {
   box-sizing: border-box;
-  max-height: inherit;
+  max-height: calc(var(--modal-cap) - 2px);
   min-height: 0;
   padding: 20px 22px 22px;
 }
@@ -156,7 +157,7 @@ useFocusTrap(useComponentElement(dialog), true);
 
   .modal-scrim-sheet .modal {
     max-width: none;
-    max-height: 90dvh;
+    --modal-cap: 90dvh;
     border-radius: var(--radius-dialog) var(--radius-dialog) 0 0;
     animation: dk-sheet-in var(--dur) var(--ease-out);
   }

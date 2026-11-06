@@ -1,4 +1,6 @@
 <script setup>
+import { computed } from 'vue';
+
 const props = defineProps({
   /** The progress, from 0 to 100. */
   modelValue: { type: Number, default: 0 },
@@ -12,6 +14,8 @@ const props = defineProps({
   /** Whether the bar shows unknown progress with a sweeping fill. */
   indeterminate: { type: Boolean, default: false },
 });
+
+const percent = computed(() => Math.min(100, Math.max(0, props.modelValue)));
 </script>
 
 <template>
@@ -20,12 +24,12 @@ const props = defineProps({
     role="progressbar"
     aria-valuemin="0"
     aria-valuemax="100"
-    :aria-valuenow="props.indeterminate ? undefined : props.modelValue"
+    :aria-valuenow="props.indeterminate ? undefined : percent"
     :style="{ height: `${props.height}px` }"
   >
     <div
       :class="['progress-bar-fill', `progress-bar-fill-${props.color}`]"
-      :style="props.indeterminate ? undefined : { width: `${props.modelValue}%` }"
+      :style="props.indeterminate ? undefined : { width: `${percent}%` }"
     ></div>
   </div>
 </template>

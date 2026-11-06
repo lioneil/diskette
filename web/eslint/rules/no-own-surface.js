@@ -1,10 +1,11 @@
 import { parseCss, resolved } from '../classes.js';
 
-const GUIDE = 'docs/wiki/coding/vue/styling.md';
+const GUIDE = 'docs/wiki/coding/vue/structure.md';
 
 const NO_FILL = new Set(['transparent', 'none', 'inherit', 'initial', 'unset', 'currentcolor']);
 const BORDER = /^border(-(top|right|bottom|left|block|inline)(-(start|end))?)?$/;
 const RADIUS = /^border(-(top|bottom)-(left|right)|-(start|end)-(start|end))?-radius$/;
+const PSEUDO_ELEMENT = /::[\w-]+(\([^)]*\))?$|:(before|after|first-line|first-letter)$/i;
 const ZERO = /^[+-]?0*\.?0+([a-z%]+)?$/;
 
 const isFill = (decl) => /^background(-color)?$/.test(decl.prop) && !NO_FILL.has(decl.value.trim().toLowerCase());
@@ -20,6 +21,27 @@ const isRadius = (decl) =>
     .split(/\s+/)
     .every((part) => ZERO.test(part));
 
+// A mark drawn on an element by a pseudo-element is not a surface a component could compose.
+const isPseudoElement = (selector) => PSEUDO_ELEMENT.test(selector.trim());
+
+// A selector whose last compound sits inside :deep() styles content rendered outside the component's template.
+function isDeep(selector) {
+  const text = selector.trim();
+  for (let at = text.indexOf(':deep('); at !== -1; at = text.indexOf(':deep(', at + 1)) {
+    let depth = 0;
+    let close = -1;
+    for (let i = at + 5; i < text.length; i++) {
+      if (text[i] === '(') depth++;
+      else if (text[i] === ')' && --depth === 0) {
+        close = i;
+        break;
+      }
+    }
+    if (close !== -1 && !/[\s>+~]/.test(text.slice(close + 1))) return true;
+  }
+  return false;
+}
+
 // The plain-CSS rules of the <style scoped> blocks, each with its selectors, its declarations and its line in the file.
 function scopedRules(code) {
   const found = [];
@@ -33,7 +55,8 @@ function scopedRules(code) {
     root.walkRules((rule) => {
       const declarations = rule.nodes.filter((node) => node.type === 'decl');
       const loc = { line: line + rule.source.start.line - 1, column: rule.source.start.column - 1 };
-      found.push({ selector: resolved(rule).join(', '), declarations, loc });
+      const selectors = resolved(rule).filter((selector) => !isPseudoElement(selector) && !isDeep(selector));
+      if (selectors.length) found.push({ selector: selectors.join(', '), declarations, loc });
     });
   }
   return found;

@@ -55,7 +55,6 @@ const caretStyle = useCaretTo(useComponentElement(root), props.pointAt);
 <style scoped>
 .banner {
   flex-shrink: 0;
-  margin: 0;
   padding: 10px 16px;
   font-size: var(--fs-md);
   line-height: 1.45;
@@ -75,16 +74,6 @@ const caretStyle = useCaretTo(useComponentElement(root), props.pointAt);
 
 .banner-body {
   margin: 0;
-  color: var(--text);
-}
-
-.banner-actions {
-  margin: 0;
-}
-
-.banner :deep(code) {
-  font-family: var(--font-mono);
-  font-size: 0.92em;
 }
 
 .banner :slotted(svg) {

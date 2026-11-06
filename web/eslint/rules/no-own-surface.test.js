@@ -6,7 +6,7 @@ import rule from './no-own-surface.js';
 RuleTester.describe = describe;
 RuleTester.it = it;
 
-const guide = 'docs/wiki/coding/vue/styling.md';
+const guide = 'docs/wiki/coding/vue/structure.md';
 const IMPORT = "<script setup>\nimport Flex from '@/components/containers/Flex.vue';\n</script>\n";
 const scoped = (css) => `<style scoped>\n${css}\n</style>\n`;
 const tester = new RuleTester({
@@ -45,6 +45,21 @@ tester.run('no-own-surface', rule, {
         'components/containers/Sheet.vue',
       ),
     },
+    // A file that imports only scripts does not compose components.
+    {
+      filename: '/project/src/components/board/Plain.vue',
+      code: `<script setup>\nimport { ref } from 'vue';\nimport { x } from './x.js';\n</script>\n<template><div /></template>\n${scoped('.a { background: red; border: 1px solid; }')}`,
+    },
+    // An inherited background is not a fill.
+    molecule(scoped('.card { background: inherit; border: 1px solid var(--border); }')),
+    // A mark drawn by a pseudo-element is not a surface.
+    molecule(scoped('.card::before { background: red; border-radius: 2px; border: 1px solid; }')),
+    molecule(scoped('.card:after { background: red; border-radius: 2px; }')),
+    // Content outside the component's template is styled through :deep().
+    molecule(scoped(':deep(.inner) { background: red; border: 1px solid; }')),
+    molecule(scoped('.card :deep(.x) { background: red; border-radius: 2px; }')),
+    // A border color without a border width draws nothing.
+    molecule(scoped('.card { background: red; border-color: var(--border); }')),
     // A style that is not scoped, or not plain CSS, is not read.
     molecule('<style>\n.card { background: red; border: 1px solid; }\n</style>\n'),
     molecule('<style scoped lang="scss">\n.card { background: red; border: 1px solid; }\n</style>\n'),
@@ -61,7 +76,7 @@ tester.run('no-own-surface', rule, {
         line: 7,
       },
     ),
-    bad(scoped(':deep(.inner) { background: red; border: 1px solid; }'), ':deep(.inner)'),
+    bad(scoped(':deep(.inner) .own { background: red; border: 1px solid; }'), ':deep(.inner) .own'),
     bad(scoped('.card {\n  &-title { background: red; border-radius: 2px; }\n}'), '.card-title', { line: 7 }),
     // An organism in a domain folder is checked the same way.
     bad(scoped('.panel { background: red; border: 1px solid; }'), '.panel', {
@@ -84,7 +99,7 @@ tester.run('no-own-surface', rule, {
       errors: [
         {
           message:
-            '.card draws its own surface. Compose Sheet from components/containers/ for the background, border and radius (docs/wiki/coding/vue/styling.md).',
+            '.card draws its own surface. Compose Sheet from components/containers/ for the background, border and radius (docs/wiki/coding/vue/structure.md).',
         },
       ],
     },
