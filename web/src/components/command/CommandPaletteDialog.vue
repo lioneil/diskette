@@ -149,10 +149,6 @@ const isWide = useMediaQuery('(min-width: 761px)');
   gap: 6px;
   flex-shrink: 0;
 }
-.dk-palette .palette-row .meta .kbd {
-  height: 20px;
-  font-size: 11px;
-}
 .dk-palette .palette-row .meta .dk-then {
   font-size: var(--fs-xs);
   color: var(--text-dim);
