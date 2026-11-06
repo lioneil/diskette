@@ -101,23 +101,26 @@ useFocusTrap(useComponentElement(dialog), true);
 }
 
 .modal {
-  display: flex;
-  flex-direction: column;
   width: 100%;
   max-width: var(--modal-max-width, 480px);
   max-height: var(--modal-max-height, calc(100dvh - 40px));
-  padding: 20px 22px 22px;
   animation: rise var(--dur) var(--ease-out);
 }
 
-/* The content takes the height the capped dialog leaves, so a body scrolls inside it */
+/* The content carries the padding and the dialog's height cap, so a body scrolls inside it */
 .modal-content {
+  box-sizing: border-box;
+  max-height: inherit;
   min-height: 0;
+  padding: 20px 22px 22px;
 }
 
 .modal.flushed {
-  padding: 0;
   overflow: hidden;
+}
+
+.modal.flushed > .modal-content {
+  padding: 0;
 }
 
 /* A dialog hung from the top edge, such as a command palette */
@@ -155,11 +158,14 @@ useFocusTrap(useComponentElement(dialog), true);
     max-width: none;
     max-height: 90dvh;
     border-radius: var(--radius-dialog) var(--radius-dialog) 0 0;
-    padding-bottom: calc(22px + env(safe-area-inset-bottom));
     animation: dk-sheet-in var(--dur) var(--ease-out);
   }
 
-  .modal-scrim-sheet .modal.flushed {
+  .modal-scrim-sheet .modal-content {
+    padding-bottom: calc(22px + env(safe-area-inset-bottom));
+  }
+
+  .modal-scrim-sheet .modal.flushed > .modal-content {
     padding: 0 0 env(safe-area-inset-bottom);
   }
 
