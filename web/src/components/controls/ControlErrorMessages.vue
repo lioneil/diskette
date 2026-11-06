@@ -24,6 +24,7 @@ const props = defineProps({
   padding: 0;
   list-style: none;
   font-size: 12px;
+  font-weight: bold;
   color: var(--error);
 }
 </style>
