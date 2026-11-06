@@ -8,10 +8,11 @@ labels: [web, style-guide, components]
 points: 5
 parent: DEV-0094
 created: 2026-11-03T21:49:29+08:00
-updated: 2026-11-06T21:10:27+08:00
+updated: 2026-11-06T22:31:30+08:00
 links: {blocks: [DEV-0107, DEV-0108, DEV-0109, DEV-0110, DEV-0113, DEV-0118, DEV-0136, DEV-0137]}
 sprint: SPRINT-0003
 rank: 1024
+resolved: 2026-11-06T22:31:30+08:00
 ---
 
 Part of DEV-0094, the migration of `web/` to the Coding Style Guide in `docs/wiki/coding/`. This ticket changes the guide so that components are read as material, then builds the atoms the remaining migration tickets need and reshapes `Banner`, `Modal` and `Popover` on the new surface atom. The `controls/` migration and the `shells/` and layout migration that DEV-0106 used to hold are DEV-0136 and DEV-0137, both blocked by this ticket.
