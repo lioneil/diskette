@@ -98,7 +98,11 @@ func (s *Service) Update(code string, e Edit) (api.Ticket, error) {
 			if sprintChanges {
 				d.Delete("rank")
 			}
-			ranked, more, err := s.planRank(t, target, *e.Position)
+			view, err := s.groupCodes(target)
+			if err != nil {
+				return err
+			}
+			ranked, more, err := s.planPlace(t, view, *e.Position)
 			if err != nil {
 				return err
 			}

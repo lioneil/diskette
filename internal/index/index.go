@@ -20,7 +20,7 @@ import (
 	"github.com/lioneil/diskette/internal/store"
 )
 
-const schemaVersion = "6"
+const schemaVersion = "7"
 
 const schema = `
 CREATE TABLE meta (key TEXT PRIMARY KEY, value TEXT NOT NULL);
@@ -40,7 +40,6 @@ CREATE TABLE tickets (
 	due TEXT NOT NULL,
 	parent TEXT NOT NULL,
 	sprint TEXT NOT NULL,
-	ord INTEGER,
 	plan_rank INTEGER,
 	created TEXT NOT NULL,
 	updated TEXT NOT NULL,
@@ -55,7 +54,7 @@ CREATE INDEX links_target ON links (target);
 CREATE VIRTUAL TABLE tickets_fts USING fts5 (code UNINDEXED, title, body);
 `
 
-const ticketColumns = `code, column_name, path, hash, title, type, priority, assignee, reporter, points, due, parent, sprint, ord, plan_rank, created, updated, resolved, body`
+const ticketColumns = `code, column_name, path, hash, title, type, priority, assignee, reporter, points, due, parent, sprint, plan_rank, created, updated, resolved, body`
 
 // errSchema marks a database that was written by another schema version or is not an index at all.
 var errSchema = errors.New("index schema is not this version's")
@@ -297,9 +296,9 @@ func upsert(tx *sql.Tx, t api.Ticket, links map[string][]string, state fileState
 	if err := remove(tx, t.Code); err != nil {
 		return err
 	}
-	res, err := tx.Exec(`INSERT INTO tickets (code, column_name, path, mtime, size, hash, title, type, priority, assignee, reporter, points, due, parent, sprint, ord, plan_rank, created, updated, resolved, body)
-		VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-		t.Code, t.Column, state.path, state.mtime, state.size, t.Hash, t.Title, t.Type, t.Priority, t.Assignee, t.Reporter, t.Points, t.Due, t.Parent, t.Sprint, t.Order, t.Rank, t.Created, t.Updated, t.Resolved, t.Body)
+	res, err := tx.Exec(`INSERT INTO tickets (code, column_name, path, mtime, size, hash, title, type, priority, assignee, reporter, points, due, parent, sprint, plan_rank, created, updated, resolved, body)
+		VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+		t.Code, t.Column, state.path, state.mtime, state.size, t.Hash, t.Title, t.Type, t.Priority, t.Assignee, t.Reporter, t.Points, t.Due, t.Parent, t.Sprint, t.Rank, t.Created, t.Updated, t.Resolved, t.Body)
 	if err != nil {
 		return err
 	}
@@ -412,44 +411,22 @@ func (ix *Index) List(q Query) ([]api.Ticket, error) {
 	if err != nil {
 		return nil, err
 	}
-	if len(q.Sprints) == 1 {
-		sort.SliceStable(tickets, func(i, j int) bool { return ix.planningLess(tickets[i], tickets[j]) })
-		return tickets, nil
-	}
-	sort.SliceStable(tickets, func(i, j int) bool { return ix.less(tickets[i], tickets[j]) })
+	sort.SliceStable(tickets, func(i, j int) bool { return less(tickets[i], tickets[j]) })
 	return tickets, nil
 }
 
-func (ix *Index) less(a, b api.Ticket) bool {
-	if ca, cb := ix.cfg.ColumnIndex(a.Column), ix.cfg.ColumnIndex(b.Column); ca != cb {
-		return ca < cb
-	}
+// less is the one order of every list: tickets with a rank come first, by rank and then code, then tickets with no
+// rank, by code. Hidden columns are part of it.
+func less(a, b api.Ticket) bool {
 	switch {
-	case a.Order != nil && b.Order != nil && *a.Order != *b.Order:
-		return *a.Order < *b.Order
-	case a.Order != nil && b.Order == nil:
+	case a.Rank != nil && b.Rank != nil && *a.Rank != *b.Rank:
+		return *a.Rank < *b.Rank
+	case a.Rank != nil && b.Rank == nil:
 		return true
-	case a.Order == nil && b.Order != nil:
+	case a.Rank == nil && b.Rank != nil:
 		return false
 	}
 	return store.CodeLess(a.Code, b.Code)
-}
-
-// planningLess orders the members of one group: ranked tickets first, by rank and then code, then unranked tickets in
-// the order less gives.
-func (ix *Index) planningLess(a, b api.Ticket) bool {
-	switch {
-	case a.Rank != nil && b.Rank != nil:
-		if *a.Rank != *b.Rank {
-			return *a.Rank < *b.Rank
-		}
-		return store.CodeLess(a.Code, b.Code)
-	case a.Rank != nil:
-		return true
-	case b.Rank != nil:
-		return false
-	}
-	return ix.less(a, b)
 }
 
 // ftsQuery turns free text into an FTS5 query that matches every word as a prefix.
@@ -472,18 +449,14 @@ func (ix *Index) query(text string, args ...any) ([]api.Ticket, error) {
 	for rows.Next() {
 		var t api.Ticket
 		var path string
-		var points, order, rank sql.NullInt64
-		if err := rows.Scan(&t.Code, &t.Column, &path, &t.Hash, &t.Title, &t.Type, &t.Priority, &t.Assignee, &t.Reporter, &points, &t.Due, &t.Parent, &t.Sprint, &order, &rank, &t.Created, &t.Updated, &t.Resolved, &t.Body); err != nil {
+		var points, rank sql.NullInt64
+		if err := rows.Scan(&t.Code, &t.Column, &path, &t.Hash, &t.Title, &t.Type, &t.Priority, &t.Assignee, &t.Reporter, &points, &t.Due, &t.Parent, &t.Sprint, &rank, &t.Created, &t.Updated, &t.Resolved, &t.Body); err != nil {
 			rows.Close()
 			return nil, err
 		}
 		if points.Valid {
 			n := int(points.Int64)
 			t.Points = &n
-		}
-		if order.Valid {
-			n := int(order.Int64)
-			t.Order = &n
 		}
 		if rank.Valid {
 			n := int(rank.Int64)
