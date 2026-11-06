@@ -502,26 +502,154 @@ Web only. The slice needs Phase 1. After it, both pages list from the same order
 *Needs you: Walkthrough steps 6 to 8, the browser drags. The first drive completed both drags in Chrome; the re-drive could not drag, so a board drag reordering the Planning page has not been observed in a browser since the corrections.*
 
 ### Setup
-1. Build the binary and the web app from the worktree: `cd /storage/development/lioneil/diskette/.claude/worktrees/DEV-0133 && make build`. The binary is `/storage/development/lioneil/diskette/.claude/worktrees/DEV-0133/diskette`; below it is written `dk`.
-2. Make a scratch project: `rm -rf /tmp/dk-0133 && mkdir /tmp/dk-0133 && cd /tmp/dk-0133 && git init -q && dk init --key ABC`.
-3. Create a sprint and five tickets: `dk sprint new "Sprint one"`, `dk sprint start SPRINT-0001`, then `for t in One Two Three Four Five; do dk new "$t" --column todo --sprint current; done`, then `dk new "Six" --column in-progress --sprint current` and `dk new "Seven" --column todo`, then `git add -A && git commit -qm init`.
-4. Make the old-format project for the migration steps: `rm -rf /tmp/dk-0133-old && cp -r /tmp/dk-0133 /tmp/dk-0133-old`, then in `/tmp/dk-0133-old` add `order: 20` and `rank: 512` to the front matter of `ABC-0001`, `order: 10` and `rank: 512` to `ABC-0007`, and `order: 5` to `ABC-0003`, by editing the ticket files under `docs/dev/todo/` and adding each line just above the `---` that closes the front matter. Commit with `git add -A && git commit -qm old`.
+1. Build the binary and the web app from the worktree, and define `dk` as a shell function for the binary, in every terminal you use:
+
+   ```bash
+   cd /storage/development/lioneil/diskette/.claude/worktrees/DEV-0133 && make build
+   dk() { /storage/development/lioneil/diskette/.claude/worktrees/DEV-0133/diskette "$@"; }
+   ```
+
+2. Make a scratch project:
+
+   ```bash
+   rm -rf /tmp/dk-0133 && mkdir /tmp/dk-0133 && cd /tmp/dk-0133
+   git init -q
+   dk init --key ABC
+   ```
+
+3. Create a sprint and seven tickets, six in the sprint and one in the Backlog:
+
+   ```bash
+   dk sprint new "Sprint one"
+   dk sprint start SPRINT-0001
+   for t in One Two Three Four Five; do dk new "$t" --column todo --sprint current; done
+   dk new "Six" --column in-progress --sprint current
+   dk new "Seven" --column todo
+   git add -A && git commit -qm init
+   ```
+
+4. Make the old-format project for the migration steps:
+
+   ```bash
+   rm -rf /tmp/dk-0133-old && cp -r /tmp/dk-0133 /tmp/dk-0133-old && cd /tmp/dk-0133-old
+   ```
+
+   Then edit three ticket files under `docs/dev/todo/`, adding each line just above the `---` that closes the front matter: `order: 20` and `rank: 512` in `ABC-0001`, `order: 10` and `rank: 512` in `ABC-0007`, and `order: 5` in `ABC-0003`. Commit them with `git add -A && git commit -qm old`.
 
 ### Walkthrough *(covers VP-1, VP-2, VP-3, VP-4, VP-5, VP-6, VP-7)*
-1. In `/tmp/dk-0133`, run `dk move ABC-0005 todo --index 2` and `dk list column=todo`. Expect the order `ABC-0001, ABC-0002, ABC-0005, ABC-0003, ABC-0004, ABC-0007`, and `grep -l '^rank:' docs/dev/todo/*/*.md` naming `ABC-0001`, `ABC-0002`, `ABC-0005`.
-2. Run `git add -A && git commit -qm moved`, then `dk move ABC-0004 todo --index 3` and `git status --short`. Expect one changed ticket file (VP-2).
-3. Run `dk move ABC-0001 done` then `dk move ABC-0001 todo`, and `grep '^rank:' docs/dev/todo/ABC-0001/*.md`. Expect the rank it had before (VP-3).
-4. Run `grep '^rank:' docs/dev/todo/ABC-0002/*.md`, then `dk edit ABC-0002 --sprint ""` to take it out of the sprint, then `grep` again, then `dk edit ABC-0002 --sprint SPRINT-0001` to put it back, then `grep` again. Expect the same rank all three times (VP-3).
-5. Run `dk list --json | grep -c '"order"'` and `grep -rl '^order:' docs/dev`. Expect `0` and no output (VP-4).
-6. Run `git add -A && git commit -qm before-drags`, then serve in the foreground: `dk serve --port 7759`. Open http://127.0.0.1:7759/planning and drag `ABC-0004` above `ABC-0001` in the sprint. Expect the new order at once and after a reload. In another terminal, run `cd /tmp/dk-0133 && git status --short`: expect one changed ticket file (VP-1). Then run `git add -A && git commit -qm planning-drag` there.
+1. Move a ticket into the middle of the lane:
+
+   ```bash
+   cd /tmp/dk-0133
+   dk move ABC-0005 todo --index 2
+   dk list column=todo
+   grep -l '^rank:' docs/dev/todo/*/*.md
+   ```
+
+   Expect the order `ABC-0001, ABC-0002, ABC-0005, ABC-0003, ABC-0004, ABC-0007`, and the `grep` naming the files of `ABC-0001`, `ABC-0002` and `ABC-0005`.
+2. Move a ticket between two ranked ones:
+
+   ```bash
+   git add -A && git commit -qm moved
+   dk move ABC-0004 todo --index 3
+   git status --short
+   ```
+
+   Expect one changed ticket file (VP-2).
+3. Move a ticket out of its column and back:
+
+   ```bash
+   grep '^rank:' docs/dev/todo/ABC-0001/*.md
+   dk move ABC-0001 done
+   dk move ABC-0001 todo
+   grep '^rank:' docs/dev/todo/ABC-0001/*.md
+   ```
+
+   Expect the same rank both times (VP-3).
+4. Take a ticket out of the sprint and put it back:
+
+   ```bash
+   grep '^rank:' docs/dev/todo/ABC-0002/*.md
+   dk edit ABC-0002 --sprint ""
+   grep '^rank:' docs/dev/todo/ABC-0002/*.md
+   dk edit ABC-0002 --sprint SPRINT-0001
+   grep '^rank:' docs/dev/todo/ABC-0002/*.md
+   ```
+
+   Expect the same rank all three times (VP-3).
+5. Look for the retired field:
+
+   ```bash
+   dk list --json | grep -c '"order"'
+   grep -rl '^order:' docs/dev
+   ```
+
+   Expect `0` and no output (VP-4).
+6. Commit, then serve in the foreground:
+
+   ```bash
+   git add -A && git commit -qm before-drags
+   dk serve --port 7759
+   ```
+
+   Open http://127.0.0.1:7759/planning and drag `ABC-0004` above `ABC-0001` in the sprint. Expect the new order at once and after a reload. In a second terminal (define `dk` there as in Setup step 1), run:
+
+   ```bash
+   cd /tmp/dk-0133
+   git status --short
+   git add -A && git commit -qm planning-drag
+   ```
+
+   Expect `git status` to list one changed ticket file (VP-1).
 7. Open http://127.0.0.1:7759/ with the sort on Manual order. Expect `ABC-0004` first in the `todo` lane. Drag `ABC-0002` to the top of that lane, then open http://127.0.0.1:7759/planning. Expect `ABC-0002` first in the sprint.
-8. In the other terminal, run `git status --short`. Expect one changed ticket file (VP-1).
-9. With the server still running, in the other terminal run `curl -s -X POST http://127.0.0.1:7759/api/v1/tickets/ABC-0003/move -d '{"column":"todo","position":0}'`, then `dk list column=todo`. Expect the response to name `ABC-0003` and `ABC-0003` to list first (VP-7). Stop the server with Ctrl+C.
-10. In `/tmp/dk-0133-old`, run `dk doctor` and `dk check; echo $?`. Expect `order` problems and exit code 1 (VP-6).
-11. Run `dk doctor --fix`, then `dk list`. Expect the order `ABC-0001, ABC-0003, ABC-0002, ABC-0004, ABC-0005, ABC-0006, ABC-0007`: the active sprint first (the ranked ticket, then the unranked todo tickets by old `order`, then by code, then the in-progress one), then the Backlog ticket. Expect every ticket file to hold a distinct multiple of 1024, `grep -rl '^order:' docs/dev` to print nothing, and `git diff | grep '^[-+]updated'` to print nothing (VP-5).
-12. Run `dk check; echo $?` and then `dk doctor --fix; git status --short`. Expect `no problems`, exit code 0, and no new change from the second run (VP-5, VP-6).
-13. Run `dk move --help`, `dk list --help` and `dk doctor --help`. Expect `move` to read "Move a ticket to a column, optionally to a place among its tickets" with `--index` described as "0-based place among the column's tickets, in the one order every list follows", `list` to contain "Tickets list in one order: by rank, then by code, with unranked tickets last.", and `doctor` to say it also migrates tickets to the one rank order (VP-7).
+8. In the second terminal, run `git status --short`. Expect one changed ticket file (VP-1).
+9. With the server still running, in the second terminal:
+
+   ```bash
+   curl -s -X POST http://127.0.0.1:7759/api/v1/tickets/ABC-0003/move -d '{"column":"todo","position":0}'
+   dk list column=todo
+   ```
+
+   Expect the response to name `ABC-0003` and `ABC-0003` to list first (VP-7). Stop the server with Ctrl+C in the first terminal.
+10. Check the old-format project:
+
+    ```bash
+    cd /tmp/dk-0133-old
+    dk doctor
+    dk check; echo $?
+    ```
+
+    Expect `order` problems and exit code 1 (VP-6).
+11. Migrate it:
+
+    ```bash
+    dk doctor --fix
+    dk list
+    grep -h '^rank:' docs/dev/*/*/*-ticket-*.md
+    grep -rl '^order:' docs/dev
+    git diff | grep '^[-+]updated'
+    ```
+
+    Expect the order `ABC-0001, ABC-0003, ABC-0002, ABC-0004, ABC-0005, ABC-0006, ABC-0007`: the active sprint first (the ranked ticket, then the unranked todo tickets by old `order`, then by code, then the in-progress one), then the Backlog ticket. Expect the ranks to be distinct multiples of 1024, and the last two commands to print nothing (VP-5).
+12. Check it again and run the repair a second time:
+
+    ```bash
+    dk check; echo $?
+    dk doctor --fix
+    git status --short
+    ```
+
+    Expect `no problems`, exit code 0, and `git status` listing only the files the first repair changed (VP-5, VP-6).
+13. Read the help:
+
+    ```bash
+    dk move --help
+    dk list --help
+    dk doctor --help
+    ```
+
+    Expect `move` to read "Move a ticket to a column, optionally to a place among its tickets" with `--index` described as "0-based place among the column's tickets, in the one order every list follows", `list` to contain "Tickets list in one order: by rank, then by code, with unranked tickets last.", and `doctor` to say `--fix` also migrates a repository to the one rank order (VP-7).
 
 ### Cleanup
 1. Stop any server with Ctrl+C.
-2. `rm -rf /tmp/dk-0133 /tmp/dk-0133-old /tmp/diskette-0133`.
+2. Remove the scratch projects: `rm -rf /tmp/dk-0133 /tmp/dk-0133-old`.
