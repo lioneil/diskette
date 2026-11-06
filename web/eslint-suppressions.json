@@ -80,12 +80,9 @@
   },
   "src/components/command/CommandPaletteDialog.vue": {
     "local/class-name-prefix": {
-      "count": 47
+      "count": 43
     },
     "local/no-own-surface": {
-      "count": 1
-    },
-    "local/no-shared-class": {
       "count": 1
     },
     "local/no-unstyled-class": {

@@ -56,8 +56,6 @@ const { open } = useCommandPalette();
   text-overflow: ellipsis;
 }
 .dk-command .kbd {
-  height: 20px;
-  font-size: 11px;
   color: var(--text-dim);
 }
 

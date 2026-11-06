@@ -9,8 +9,6 @@ import Kbd from '@/components/display/Kbd.vue';
 const props = defineProps({
   /** The tokens of the shortcut, in order, such as `['Mod', 'Shift', 'P']` or `['G', 'then', 'B']`. */
   keys: { type: /** @type {import('vue').PropType<string[]>} */ (Array), default: () => [] },
-  /** `small` or `default`, the size of each keycap. */
-  size: { type: /** @type {import('vue').PropType<'small' | 'default'>} */ (String), default: 'default' },
 });
 
 const words = ['then', 'to'];
@@ -19,9 +17,9 @@ const words = ['then', 'to'];
 <template>
   <Flex tag="span" inline align="center" gap="x-small">
     <template v-for="(token, index) in props.keys" :key="index">
-      <Kbd v-if="token.toLowerCase() === 'mod'" mod :size="props.size" />
+      <Kbd v-if="token.toLowerCase() === 'mod'" mod />
       <small v-else-if="words.includes(token)" class="key-combo-word">{{ token }}</small>
-      <Kbd v-else :size="props.size">{{ token }}</Kbd>
+      <Kbd v-else>{{ token }}</Kbd>
     </template>
   </Flex>
 </template>
