@@ -96,7 +96,8 @@ const planningRanks = (rows, code, position) => {
  * Works out the ranks that give code the 0-based place position in a view of the one order. all lists every ticket in
  * order and may include code, and view lists the view's codes in order and may include code. The ticket goes right
  * before the view member now at position, else right after the last view member, else at the end, so the tickets of
- * other views keep their places. A position past either end is clamped.
+ * other views keep their places. A position past either end is clamped. The result is empty when exactly position view
+ * members already come before code in all.
  *
  * @param {{ code: string, rank?: number | null }[]} all - Every ticket in order.
  * @param {string[]} view - The codes of the view in order.
@@ -109,6 +110,8 @@ const viewRanks = (all, view, code, position) => {
   const inView = view.filter((c) => c !== code);
   const p = Math.min(Math.max(position, 0), inView.length);
   if (view.indexOf(code) === p) return {};
+  const cur = all.findIndex((r) => r.code === code);
+  if (cur >= 0 && all.slice(0, cur).filter((r) => inView.includes(r.code)).length === p) return {};
   let place = others.length;
   if (p < inView.length) place = Math.max(others.indexOf(inView[p]), 0);
   else if (inView.length > 0) place = others.indexOf(inView[inView.length - 1]) + 1;

@@ -385,7 +385,7 @@ func changed(before, after map[string]string) []string {
 	return out
 }
 
-// laneWithAPartlyReadMiddle builds todo = A(1), B(2, partly read), C(3) plus D in backlog.
+// laneWithAPartlyReadMiddle builds todo = A (rank 1024), B (partly read, so it has no readable rank), C (rank 3072) plus D in backlog with rank 2048.
 func laneWithAPartlyReadMiddle(t *testing.T) *Service {
 	t.Helper()
 	s := setup(t)
@@ -399,6 +399,9 @@ func laneWithAPartlyReadMiddle(t *testing.T) *Service {
 			t.Fatal(err)
 		}
 	}
+	writeRank(t, s, "ABC-0001", 1024)
+	writeRank(t, s, "ABC-0003", 3072)
+	writeRank(t, s, "ABC-0004", 2048)
 	b, err := s.Get("ABC-0002")
 	if err != nil {
 		t.Fatal(err)
@@ -426,6 +429,47 @@ func TestMoveIntoALaneWithAPartlyReadNeighbourChangesNothing(t *testing.T) {
 	if after := snapshot(t, s); !maps.Equal(before, after) {
 		t.Errorf("files changed after the same-column move: %v", changed(before, after))
 	}
+}
+
+func TestAMoveIntoAnEmptyLaneWritesOnlyTheMovedTicket(t *testing.T) {
+	s := setup(t)
+	for i := 0; i < 8; i++ {
+		if _, err := s.Create(NewTicket{Title: "T" + strconv.Itoa(i), Column: "backlog"}); err != nil {
+			t.Fatal(err)
+		}
+	}
+	before := snapshot(t, s)
+	zero := 0
+	if _, err := s.Move("ABC-0001", "review", &zero); err != nil {
+		t.Fatal(err)
+	}
+	if got := changed(before, snapshot(t, s)); len(got) != 2 {
+		t.Errorf("changed %v, want only the moved ticket's old and new path", got)
+	}
+	if r := rankOf(t, s, "ABC-0001"); r != nil {
+		t.Errorf("ABC-0001 rank %d, want none", *r)
+	}
+	list, err := s.List(index.Query{})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(list) == 0 || list[0].Code != "ABC-0001" {
+		t.Errorf("the list has %d tickets and does not start with ABC-0001", len(list))
+	}
+}
+
+func TestAMoveToTheEndOfALaneThatAlreadyFitsWritesOnlyTheMove(t *testing.T) {
+	s := setup(t)
+	placeTickets(t, s, placed{"todo", 1024}, placed{"todo", 2048}, placed{"done", 3072})
+	before := snapshot(t, s)
+	two := 2
+	if _, err := s.Move("ABC-0003", "todo", &two); err != nil {
+		t.Fatal(err)
+	}
+	if got := changed(before, snapshot(t, s)); len(got) != 2 {
+		t.Errorf("changed %v, want only the moved ticket's old and new path", got)
+	}
+	wantRank(t, s, "ABC-0003", 3072)
 }
 
 func TestArchiveThenRemove(t *testing.T) {
@@ -1787,7 +1831,6 @@ func writeRank(t *testing.T, s *Service, code string, rank int) {
 	}
 }
 
-// rowsOf builds rank rows from the "[A:1024, B:-]" notation of parseRankRows.
 func TestInsertAt(t *testing.T) {
 	cases := []struct {
 		name     string
@@ -1799,11 +1842,13 @@ func TestInsertAt(t *testing.T) {
 		wantSame bool
 	}{
 		{"before the view member at the place", "[A:1024, B:2048, C:3072, D:4096]", []string{"A", "C"}, "D", 1, 2, false},
-		{"after the view's last member", "[A:1024, B:2048, C:3072, D:4096]", []string{"A", "B"}, "D", 2, 2, false},
+		{"after the view's last member", "[A:1024, B:2048, C:3072, D:4096]", []string{"B", "C"}, "A", 2, 2, false},
 		{"an empty view goes to the end", "[A:1024, B:2048, C:3072, D:4096]", []string{}, "X", 0, 4, false},
-		{"a position past the end clamps", "[A:1024, B:2048, C:3072, D:4096]", []string{"A", "C"}, "D", 99, 3, false},
+		{"a position past the end clamps", "[A:1024, B:2048, C:3072, D:4096]", []string{"B", "C"}, "A", 99, 2, false},
 		{"the current place", "[A:1024, B:2048, C:3072, D:4096]", []string{"A", "C", "D"}, "D", 2, 0, true},
 		{"the code is in another view", "[A:1024, B:2048, C:3072]", []string{"A", "C"}, "B", 2, 2, false},
+		{"an empty view with the code in the order", "[A:1024, B:2048, C:3072]", []string{}, "A", 0, 0, true},
+		{"every view member precedes the code", "[A:1024, B:2048, C:3072]", []string{"A", "B"}, "C", 2, 0, true},
 	}
 	for _, c := range cases {
 		t.Run(c.name, func(t *testing.T) {

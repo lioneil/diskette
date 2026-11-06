@@ -108,11 +108,11 @@ describe('viewRanks', () => {
   });
 
   it('places a row right after the last view member', () => {
-    expect(viewRanks(all, ['A', 'B'], 'D', 2)).toEqual({ D: 2560 });
+    expect(viewRanks(all, ['B', 'C'], 'A', 2)).toEqual({ A: 3584 });
   });
 
   it('clamps a position past the end', () => {
-    expect(viewRanks(all, ['A', 'B'], 'D', 99)).toEqual({ D: 2560 });
+    expect(viewRanks(all, ['B', 'C'], 'A', 99)).toEqual({ A: 3584 });
   });
 
   it('changes nothing for the place the row already has in the whole order', () => {
@@ -121,6 +121,14 @@ describe('viewRanks', () => {
 
   it('changes nothing for the place the row already has in the view', () => {
     expect(viewRanks(all, ['A', 'C', 'D'], 'D', 2)).toEqual({});
+  });
+
+  it('changes nothing for an empty view', () => {
+    expect(viewRanks(all, [], 'A', 0)).toEqual({});
+  });
+
+  it('changes nothing when every view member already precedes the row', () => {
+    expect(viewRanks(all, ['A', 'B'], 'D', 2)).toEqual({});
   });
 
   it('keeps another view ticket between the neighbours', () => {

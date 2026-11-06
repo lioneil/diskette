@@ -232,7 +232,8 @@ func (s *Service) groupRows(sprint string) ([]rankRow, error) {
 
 // insertAt works out where code goes in the whole order so that it has the place pos in view. rows are every ticket in
 // order and may include code, and view is the view's codes in order and may include code. It returns the 0-based place
-// in the order without code, and same is true when code already has the place pos in view.
+// in the order without code, and same is true when code already has the place pos in view: either it is in view at pos,
+// or exactly pos members of the view come before it in rows.
 func insertAt(rows []rankRow, view []string, code string, pos int) (int, bool) {
 	others := make([]string, 0, len(rows))
 	for _, r := range rows {
@@ -244,6 +245,17 @@ func insertAt(rows []rankRow, view []string, code string, pos int) (int, bool) {
 	p := min(max(pos, 0), len(inView))
 	if slices.Index(view, code) == p {
 		return 0, true
+	}
+	if cur := slices.IndexFunc(rows, func(r rankRow) bool { return r.code == code }); cur >= 0 {
+		before := 0
+		for _, r := range rows[:cur] {
+			if slices.Contains(inView, r.code) {
+				before++
+			}
+		}
+		if before == p {
+			return 0, true
+		}
 	}
 	switch {
 	case p < len(inView): // right before the view member now at p
