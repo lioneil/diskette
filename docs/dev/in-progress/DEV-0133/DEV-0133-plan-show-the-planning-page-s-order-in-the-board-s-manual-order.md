@@ -107,15 +107,15 @@ func (ix *Index) less(a, b api.Ticket) bool {
 
 **Breaking cases:** ranks that tie (`1024` twice) must order by numeric code, `ABC-0002` before `ABC-0010`, since a string compare would reverse them; an unranked ticket with a low code must still come after a ranked ticket with a high code.
 
-- [ ] **Step 1: Write the failing tests** in `internal/index/index_test.go`, replacing the three planning-order tests, using `write(t, cfg, column, code, front, body)`:
+- [x] **Step 1: Write the failing tests** in `internal/index/index_test.go`, replacing the three planning-order tests, using `write(t, cfg, column, code, front, body)`:
   - `TestEveryQueryListsInRankOrder`: tickets `ABC-0001` (todo, no rank), `ABC-0002` (in-progress, `rank: 2048`), `ABC-0003` (todo, `rank: 1024`), `ABC-0004` (todo, `rank: 2048`), `ABC-0005` (backlog, no rank), `ABC-0010` (done, `rank: 1024`). `List(Query{All: true})` returns `ABC-0003, ABC-0010, ABC-0002, ABC-0004, ABC-0001, ABC-0005`. The same codes under `Query{Sprints: []string{"SPRINT-0001"}}` (tickets given that sprint) and `Query{Columns: []string{"todo"}}` keep their relative order.
   - `TestListReadsNoOrderField`: a file written with `order: 3` and `rank: 1024` lists with `Rank` 1024, and the JSON of the ticket has no `"order"` key.
   - `TestAnEarlierSchemaIsRebuilt`: set `meta.schema_version` to `'6'` as `TestSchemaMismatchRebuilds` does at line 124, close, reopen, `Refresh`, and a ticket with `rank: 1024` lists with `Rank` 1024.
   - Delete `TestAGroupListsInPlanningOrder`, `TestOtherQueriesKeepColumnOrder` and `TestAnEarlierSchemaIsRebuiltWithRanks`, and the `order: 1` line at 454.
-- [ ] **Step 2: Run them, watch them fail**: `go test ./internal/index/ -run 'EveryQuery|NoOrder|EarlierSchemaIs' -v` → FAIL on the order assertion, since the lane still sorts by column first (the failure is an assertion and the package compiles). Record `Failure seen: TestEveryQueryListsInRankOrder: <the assertion line>`.
-- [ ] **Step 3: Minimal implementation.** Remove `Order` from `api.Ticket` and from `store.Ticket.API`. In `index.go` bump `schemaVersion`, drop `ord` from `schema`, `ticketColumns`, the `upsert` insert (20 placeholders) and the `query` scan (`order sql.NullInt64` and `t.Order`), replace `less` with the code above and delete `planningLess` and the `len(q.Sprints) == 1` branch so `List` always uses `less`.
-- [ ] **Step 4: Run them, watch them pass**: same command → PASS. `go build ./...` fails in `internal/domain` because `planOrder` reads `l.Order`; Task 1.2 deletes `planOrder`, so run only the index package here: `go test ./internal/index/` → PASS.
-- [ ] **Step 5: Commit** with the Task 1.2 changes, since `go build ./...` must pass at every commit: stage this task's files and keep going to Task 1.2.
+- [x] **Step 2: Run them, watch them fail**: `go test ./internal/index/ -run 'EveryQuery|NoOrder|EarlierSchemaIs' -v` → FAIL on the order assertion, since the lane still sorts by column first (the failure is an assertion and the package compiles). Record `Failure seen: TestEveryQueryListsInRankOrder: <the assertion line>`.
+- [x] **Step 3: Minimal implementation.** Remove `Order` from `api.Ticket` and from `store.Ticket.API`. In `index.go` bump `schemaVersion`, drop `ord` from `schema`, `ticketColumns`, the `upsert` insert (20 placeholders) and the `query` scan (`order sql.NullInt64` and `t.Order`), replace `less` with the code above and delete `planningLess` and the `len(q.Sprints) == 1` branch so `List` always uses `less`.
+- [x] **Step 4: Run them, watch them pass**: same command → PASS. `go build ./...` fails in `internal/domain` because `planOrder` reads `l.Order`; Task 1.2 deletes `planOrder`, so run only the index package here: `go test ./internal/index/` → PASS.
+- [x] **Step 5: Commit** with the Task 1.2 changes, since `go build ./...` must pass at every commit: stage this task's files and keep going to Task 1.2.
 
 ### Task 1.2: Place a ticket between its neighbours in a view
 
@@ -159,7 +159,7 @@ func insertAt(rows []rankRow, view []string, code string, pos int) (int, bool) {
 
 **Breaking cases:** a place deep among unranked tickets ranks only the unranked tickets above it; a view whose neighbours have other views' tickets between their ranks (lane `[A:1024, C:3072]` with `B:2048` in another column) puts the moved ticket between the neighbours without moving `B`'s place relative to them; no gap between the global neighbours (`1024`, `1025`) renumbers from the top and still keeps every view's relative order.
 
-- [ ] **Step 1: Write the failing tests** in `internal/domain/domain_test.go`.
+- [x] **Step 1: Write the failing tests** in `internal/domain/domain_test.go`.
   - `TestInsertAt`, a table over `insertAt` (white-box). Rows are `code:rank` in order, `-` for no rank. Cases, each with the expected `(at, same)`:
     - Before the view member at `p`: rows `[A:1024, B:2048, C:3072, D:4096]`, view `[A, C]`, code `D`, pos 1 → before `C`: at 2 (the order without `D` is `A, B, C`), same false.
     - After the view's last member: same rows, view `[A, B]`, code `D`, pos 2 → at 2 (right after `B`), same false.
@@ -173,10 +173,10 @@ func insertAt(rows []rankRow, view []string, code string, pos int) (int, bool) {
   - `TestPlaceOnTheCurrentPlaceWritesNothing`: `Move(code, column, &currentPosition)` leaves `snapshot` identical.
   - `TestPlaceOfAPartlyReadNeighbourFailsBeforeAnyWrite`: model `TestMoveIntoALaneWithAPartlyReadNeighbourChangesNothing` (line 412; remove its `order: 2` line from the broken fixture): a move that must rank the broken file returns `fail.Validation` and `snapshot` is equal before and after.
   - Delete `TestPlanRankWritesOnlyTheTicketsWhoseRankChanges` and `TestPlanRankOfAPartlyReadNeighbourFailsBeforeAnyWrite`; `TestPlanRanks` stays as it is (the pure core is unchanged).
-- [ ] **Step 2: Run them, watch them fail**: `go test ./internal/domain/ -run 'InsertAt|PlaceBetween|PlaceAmong|PlaceWithNoGap|PlaceOnTheCurrent|PlaceOfAPartly' -v` → FAIL: the package does not build while `planOrder` reads `l.Order`, so first remove that function and the `Order` reads (a compile error is a missing name and does not count as the failure). With `planOrder` gone and a stub `planPlace` that writes nothing, the run fails on assertions, for example `TestPlaceAmongUnrankedRanksOnlyTheTicketsAbove` listing the lane in its old order. Record `Failure seen: <test>: <assertion line>`.
-- [ ] **Step 3: Minimal implementation** in `internal/domain/move.go`: `insertAt`, `planPlace`, `laneCodes`, `groupCodes` as above; delete `planOrder` and `planRank`. In `Move` (line 18), the `pos != nil` branch becomes `lane, err := s.laneCodes(column)` then `orderChanged, others, err = s.planPlace(t, lane, *pos)` after `s.ix.Refresh()`. In `Update`, the `Position` branch calls `s.groupCodes(target)` then `s.planPlace(t, view, *e.Position)`; Task 1.3 finishes `Update`.
-- [ ] **Step 4: Run them, watch them pass**: same command → PASS. `go test ./internal/domain/ -run 'PlanRanks'` still PASSES.
-- [ ] **Step 5: Commit**: `git add -A && git commit -m "fix: keep one rank order over every ticket and place reorders between their neighbours"` (this includes Task 1.1's files).
+- [x] **Step 2: Run them, watch them fail**: `go test ./internal/domain/ -run 'InsertAt|PlaceBetween|PlaceAmong|PlaceWithNoGap|PlaceOnTheCurrent|PlaceOfAPartly' -v` → FAIL: the package does not build while `planOrder` reads `l.Order`, so first remove that function and the `Order` reads (a compile error is a missing name and does not count as the failure). With `planOrder` gone and a stub `planPlace` that writes nothing, the run fails on assertions, for example `TestPlaceAmongUnrankedRanksOnlyTheTicketsAbove` listing the lane in its old order. Record `Failure seen: <test>: <assertion line>`.
+- [x] **Step 3: Minimal implementation** in `internal/domain/move.go`: `insertAt`, `planPlace`, `laneCodes`, `groupCodes` as above; delete `planOrder` and `planRank`. In `Move` (line 18), the `pos != nil` branch becomes `lane, err := s.laneCodes(column)` then `orderChanged, others, err = s.planPlace(t, lane, *pos)` after `s.ix.Refresh()`. In `Update`, the `Position` branch calls `s.groupCodes(target)` then `s.planPlace(t, view, *e.Position)`; Task 1.3 finishes `Update`.
+- [x] **Step 4: Run them, watch them pass**: same command → PASS. `go test ./internal/domain/ -run 'PlanRanks'` still PASSES.
+- [x] **Step 5: Commit**: `git add -A && git commit -m "fix: keep one rank order over every ticket and place reorders between their neighbours"` (this includes Task 1.1's files).
 
 ### Task 1.3: Keep the rank across moves and sprint changes
 
@@ -192,7 +192,7 @@ func insertAt(rows []rankRow, view []string, code string, pos int) (int, bool) {
 
 **Breaking cases:** `CompleteSprint` moving unresolved tickets to the next sprint must keep their ranks; a ticket moved to a resolved column and back keeps its rank; an edit that changes the sprint and gives a position writes the ticket's `sprint` and rank in one file write.
 
-- [ ] **Step 1: Write the failing tests** in `internal/domain/domain_test.go`:
+- [x] **Step 1: Write the failing tests** in `internal/domain/domain_test.go`:
   - Replace the end of `TestMoveStampsResolvedAndReordersTheLane` (the `lane[0].Order` assertions from line 321) with `TestMoveKeepsTheRankAcrossColumns`: a ticket ranked 2048 moved to another column with no position keeps `Rank` 2048 and its file still holds `rank: 2048`.
   - `TestMoveWithNoPositionLeavesTheOrderAlone`: three unranked tickets in `backlog`, `Move(ABC-0001, "todo", nil)` changes one file and `s.List` returns the same order as before.
   - Replace `TestSprintChangeWithNoPositionClearsTheRank` with `TestSprintChangeKeepsTheRank`: `Edit{Sprint: &other}` leaves `rank:` as it was.
@@ -200,10 +200,10 @@ func insertAt(rows []rankRow, view []string, code string, pos int) (int, bool) {
   - Replace `TestAResolvedTicketSentToTheBacklogWithAPositionHasNoRank` with `TestAResolvedTicketSentToTheBacklogWithAPositionKeepsItsRank`: the position is ignored and the Backlog's files are unchanged.
   - `TestSprintChangeWithAPositionRanksInTheNewSprint` stays and gains an assertion that the old sprint's remaining tickets are unchanged on disk. The `TestPosition*` tests (lines 1889 to 2190) keep their intent: update their expected numbers where the whole order, not the group, decides them (a sprint of three tickets that are the only tickets in the project gives the same numbers).
   - Remove the assertion in `TestMoveIntoALaneWithAPartlyReadNeighbourChangesNothing` that depends on `order`.
-- [ ] **Step 2: Run them, watch them fail**: `go test ./internal/domain/ -run 'KeepsTheRank|KeepTheRank|LeavesTheOrderAlone|KeepsItsRank' -v` → FAIL with `rank:` missing from the file after the sprint change (the old code deletes it). Record `Failure seen: <test>: <assertion line>`.
-- [ ] **Step 3: Minimal implementation.** Delete `d.Delete("order")` in `prepareRelocate` and fix its doc comment (it no longer mentions the lane position). Delete `t.Doc.Delete("rank")` in `setSprint`. In `Update` remove `hadRank`, both `d.Delete("rank")` calls and the `edited` terms that depended on them; keep `member` as the guard for calling `planPlace`.
-- [ ] **Step 4: Run them, watch them pass**: same command → PASS, then `go test ./internal/domain/` passes whole.
-- [ ] **Step 5: Commit**: `git add -A && git commit -m "fix: keep a ticket's rank when it changes column or sprint"`.
+- [x] **Step 2: Run them, watch them fail**: `go test ./internal/domain/ -run 'KeepsTheRank|KeepTheRank|LeavesTheOrderAlone|KeepsItsRank' -v` → FAIL with `rank:` missing from the file after the sprint change (the old code deletes it). Record `Failure seen: <test>: <assertion line>`.
+- [x] **Step 3: Minimal implementation.** Delete `d.Delete("order")` in `prepareRelocate` and fix its doc comment (it no longer mentions the lane position). Delete `t.Doc.Delete("rank")` in `setSprint`. In `Update` remove `hadRank`, both `d.Delete("rank")` calls and the `edited` terms that depended on them; keep `member` as the guard for calling `planPlace`.
+- [x] **Step 4: Run them, watch them pass**: same command → PASS, then `go test ./internal/domain/` passes whole.
+- [x] **Step 5: Commit**: `git add -A && git commit -m "fix: keep a ticket's rank when it changes column or sprint"`.
 
 ### Task 1.4: Help text, descriptions and the surface tests
 
@@ -216,15 +216,15 @@ func insertAt(rows []rankRow, view []string, code string, pos int) (int, bool) {
 
 **Breaking cases:** N/A: text only. The behavior of the three entry points is covered by the tests below.
 
-- [ ] **Step 1: Write the failing tests.**
+- [x] **Step 1: Write the failing tests.**
   - CLI: `TestMoveIndexPlacesATicketInItsColumn` in `internal/cli/edit_test.go` style (`run(t, ...)` after `init` and three `new` calls with `--column todo`): `move ABC-0003 todo --index 0` then `list column=todo` prints `ABC-0003` first; `move --help` contains "0-based place among the column's tickets". Update `TestEditPositionPlacesATicket` only if its expectations name the old text.
   - CLI: `TestListFollowsRankForEveryQuery`: after the move above, `list` with no query prints `ABC-0003` before `ABC-0001`.
   - MCP: `TestTicketMovePlacesATicketAmongTheColumn` with `connect` and `call`: three `ticket_create` calls, `ticket_move` of the third with `"position": 0`, then `ticket_search` lists it first.
   - API: `TestTheMoveRoutePlacesATicket` in `writes_test.go`: `POST /api/v1/tickets/ABC-0003/move` with `{"column":"todo","position":0}` answers 200 and the files match `move ABC-0003 todo --index 0` run by the CLI, as the existing table in `TestWritesChangeTheFilesAsTheCLIDoes` does.
-- [ ] **Step 2: Run them, watch them fail**: `go test ./internal/cli/ ./internal/mcpserver/ ./internal/httpserver/ -run 'MoveIndexPlaces|ListFollowsRank|TicketMovePlaces|MoveRoutePlaces' -v` → FAIL on the help text assertion and, before Task 1.2, on order. Record `Failure seen: <test>: <assertion line>`.
-- [ ] **Step 3: Minimal implementation:** the text above, in the files listed.
-- [ ] **Step 4: Run them, watch them pass**: same command → PASS, then `go test ./... && go vet ./...` pass.
-- [ ] **Step 5: Commit**: `git add -A && git commit -m "fix: describe the one order in the move and list help"`.
+- [x] **Step 2: Run them, watch them fail**: `go test ./internal/cli/ ./internal/mcpserver/ ./internal/httpserver/ -run 'MoveIndexPlaces|ListFollowsRank|TicketMovePlaces|MoveRoutePlaces' -v` → FAIL on the help text assertion and, before Task 1.2, on order. Record `Failure seen: <test>: <assertion line>`.
+- [x] **Step 3: Minimal implementation:** the text above, in the files listed.
+- [x] **Step 4: Run them, watch them pass**: same command → PASS, then `go test ./... && go vet ./...` pass.
+- [x] **Step 5: Commit**: `git add -A && git commit -m "fix: describe the one order in the move and list help"`.
 
 ### Task 1.5: Respace a local window when there is no gap
 
@@ -276,7 +276,7 @@ The existing marking of the moved ticket as ranked and the final "changed" loop 
 
 **Breaking cases:** a run of moves into the same spot writes a window each time (at most 8 files in a 40-ticket order) and keeps the global order; a respace at the very top (the first ticket holds rank 1, nothing above it); a respace at the very bottom (no ranked ticket below, the open side); unranked tickets just below the spot (an open side) and just above it (ranked first, then inside the window).
 
-- [ ] **Step 1: Write the failing tests** in `internal/domain/domain_test.go`:
+- [x] **Step 1: Write the failing tests** in `internal/domain/domain_test.go`:
   - Add these cases to `TestPlanRanks` (rows are `code:rank` in order, `-` for none), each with the exact map:
     - A window that widens and finds a bounded right side: `[A:1000, B:1001, C:3000, D:9000]`, move C to 1 → ordered `A, C, B, D`; the window `[C]` has span 1 and fails, `[A, C, B]` has left 0, right 9000 and fits at 4 slots: `{A:2250, C:4500, B:6750}` (D keeps 9000).
     - The very top with rank 1 and nothing above: `[A:1, B:2]`, move B to 0 → the window widens to `[B, A]` with an open right side: `{B:1024, A:2048}`.
@@ -285,16 +285,16 @@ The existing marking of the moved ticket as ranked and the final "changed" loop 
     - The earlier full-renumber case `[A:5, B:6, C:7, D:-, E:-]`, move E to 1 → `{A:1024, E:2048, B:3072, C:4096}` (D stays unranked).
   - `TestAFourteenMoveRunIntoOneSpotWritesAWindowAndKeepsTheOrder`: 40 tickets `ABC-0001` to `ABC-0040` in `todo` ranked 1024, 2048 and so on (`writeRank`, then `s.ix.Refresh()`). Fourteen times, move the lane's last ticket to position 20, so each goes into the same gap, which ten halvings use up. After each move assert `changed(before, after)` lists at most 8 files and that `s.List(index.Query{Columns: []string{"todo"}})` equals a slice model of the moves (remove the code from the end, insert at index 20).
   - `TestARespaceAtTheVeryTopKeepsTheRestInPlace`: `ABC-0001` holds rank 1, `ABC-0002` 2048, `ABC-0003` 3072; `Move("ABC-0003", "todo", &zero)` writes only the files of `ABC-0003` (rank 682) and `ABC-0001` (rank 1365) and lists `0003, 0001, 0002`.
-- [ ] **Step 2: Run them, watch them fail**: `go test ./internal/domain/ -run 'PlanRanks|FourteenMove|VeryTop' -v` → FAIL: the old branch renumbers from the top down to the last ranked row, so the run test finds more than 8 files and the top test also writes `ABC-0002`. Record `Failure seen: <test>: <assertion line>`.
-- [ ] **Step 3: Minimal implementation:** replace the `default:` branch of `planRanks` in `internal/domain/move.go` with the code above, add `respaceSpacing`, and update the doc comment of `planRanks` to say a respace renumbers a local window.
-- [ ] **Step 4: Run them, watch them pass**: same command → PASS, then `go test ./internal/domain/` passes whole (`TestPlaceWithNoGapRespacesTheWholeOrderAndKeepsEveryView` still gives `0001:1024, 0004:2048, 0002:3072, 0003:4096`, since its window widens to the whole order).
-- [ ] **Step 5: Commit**: `git add -A && git commit -m "fix: respace only a local window of ranks when there is no gap"`.
+- [x] **Step 2: Run them, watch them fail**: `go test ./internal/domain/ -run 'PlanRanks|FourteenMove|VeryTop' -v` → FAIL: the old branch renumbers from the top down to the last ranked row, so the run test finds more than 8 files and the top test also writes `ABC-0002`. Record `Failure seen: <test>: <assertion line>`.
+- [x] **Step 3: Minimal implementation:** replace the `default:` branch of `planRanks` in `internal/domain/move.go` with the code above, add `respaceSpacing`, and update the doc comment of `planRanks` to say a respace renumbers a local window.
+- [x] **Step 4: Run them, watch them pass**: same command → PASS, then `go test ./internal/domain/` passes whole (`TestPlaceWithNoGapRespacesTheWholeOrderAndKeepsEveryView` still gives `0001:1024, 0004:2048, 0002:3072, 0003:4096`, since its window widens to the whole order).
+- [x] **Step 5: Commit**: `git add -A && git commit -m "fix: respace only a local window of ranks when there is no gap"`.
 
 ### Testing
 
-- [ ] **Unit** · `internal/index/index_test.go` (`TestEveryQueryListsInRankOrder`, `TestListReadsNoOrderField`, `TestAnEarlierSchemaIsRebuilt`); `internal/domain/domain_test.go` (`TestInsertAt`, `TestPlanRanks`, `TestPlaceBetweenNeighboursWritesOneFile`, `TestPlaceAmongUnrankedRanksOnlyTheTicketsAbove`, `TestPlaceWithNoGapRespacesTheWholeOrderAndKeepsEveryView`, `TestPlaceOnTheCurrentPlaceWritesNothing`, `TestPlaceOfAPartlyReadNeighbourFailsBeforeAnyWrite`, and the respace cases added to `TestPlanRanks`).
-- [ ] **Feature** · `internal/domain/domain_test.go` (`TestAFourteenMoveRunIntoOneSpotWritesAWindowAndKeepsTheOrder`, `TestARespaceAtTheVeryTopKeepsTheRestInPlace`, `TestMoveKeepsTheRankAcrossColumns`, `TestMoveWithNoPositionLeavesTheOrderAlone`, `TestSprintChangeKeepsTheRank`, `TestAddRemoveAndCompleteKeepTheRank`, `TestAResolvedTicketSentToTheBacklogWithAPositionKeepsItsRank`, the `TestPosition*` tests), `internal/cli`, `internal/mcpserver`, `internal/httpserver` (the move and edit entry points).
-- [ ] **Verification** · Spec VP-2, VP-3, VP-4 (the list and API part), VP-7 and VP-8: tick only after Verified when holds (use the `verification` skill).
+- [x] **Unit** · `internal/index/index_test.go` (`TestEveryQueryListsInRankOrder`, `TestListReadsNoOrderField`, `TestAnEarlierSchemaIsRebuilt`); `internal/domain/domain_test.go` (`TestInsertAt`, `TestPlanRanks`, `TestPlaceBetweenNeighboursWritesOneFile`, `TestPlaceAmongUnrankedRanksOnlyTheTicketsAbove`, `TestPlaceWithNoGapRespacesTheWholeOrderAndKeepsEveryView`, `TestPlaceOnTheCurrentPlaceWritesNothing`, `TestPlaceOfAPartlyReadNeighbourFailsBeforeAnyWrite`, and the respace cases added to `TestPlanRanks`).
+- [x] **Feature** · `internal/domain/domain_test.go` (`TestAFourteenMoveRunIntoOneSpotWritesAWindowAndKeepsTheOrder`, `TestARespaceAtTheVeryTopKeepsTheRestInPlace`, `TestMoveKeepsTheRankAcrossColumns`, `TestMoveWithNoPositionLeavesTheOrderAlone`, `TestSprintChangeKeepsTheRank`, `TestAddRemoveAndCompleteKeepTheRank`, `TestAResolvedTicketSentToTheBacklogWithAPositionKeepsItsRank`, the `TestPosition*` tests), `internal/cli`, `internal/mcpserver`, `internal/httpserver` (the move and edit entry points).
+- [x] **Verification** · Spec VP-2, VP-3, VP-4 (the list and API part), VP-7 and VP-8: tick only after Verified when holds (use the `verification` skill).
 
 ##### Manual *(covers VP-2, VP-3)*
 1. Build the binary: `cd /storage/development/lioneil/diskette/.claude/worktrees/DEV-0133 && go build -o /tmp/diskette-0133 ./cmd/diskette`.
@@ -325,14 +325,14 @@ Go only. The slice ships on its own: after it, `diskette doctor` reports a repos
 
 **Breaking cases:** three files with `rank: 1024` count N as 3 and give one finding; a ticket with a rank and no other holder is clean; a ticket whose rank is `0` is a rank, not a missing one (`GetInt` returns a pointer).
 
-- [ ] **Step 1: Write the failing tests** in `internal/health/health_test.go` with `setup` and `write` (the ticket path is `docs/dev/<column>/<code>/<code>-ticket-<slug>.md`):
+- [x] **Step 1: Write the failing tests** in `internal/health/health_test.go` with `setup` and `write` (the ticket path is `docs/dev/<column>/<code>/<code>-ticket-<slug>.md`):
   - `TestScanFindsATicketThatStillHoldsOrder`: one file with `order: 2` gives one `order` problem whose message names the count.
   - `TestScanFindsTicketsThatShareARank`: two files with `rank: 1024` give one `order` problem; a third with `rank: 2048` is not counted.
   - `TestScanFindsNothingInAMigratedRepository`: three files with ranks 1024, 2048, 3072 and no `order:` give no `order` problem.
-- [ ] **Step 2: Run them, watch them fail**: `go test ./internal/health/ -run 'StillHoldsOrder|ShareARank|MigratedRepository' -v` → FAIL (`kinds` lacks `order`). Record `Failure seen: <test>: <assertion line>`.
-- [ ] **Step 3: Minimal implementation** mirroring `priorities` (`internal/health/health.go`): iterate `s.ticketPaths()`, skip codes with more than one file, count `order` keys and group `rank` values. Update `Short` of `doctorCmd` to "Find problems in the ticket files, and repair the ones with one right answer with --fix" (unchanged text is fine) and add one sentence to the `Long` that `doctor --fix` also migrates a repository to the one rank order.
-- [ ] **Step 4: Run them, watch them pass**: same command → PASS, then `go test ./internal/health/ ./internal/cli/` passes.
-- [ ] **Step 5: Commit**: `git add -A && git commit -m "fix: report tickets that hold order or share a rank"`.
+- [x] **Step 2: Run them, watch them fail**: `go test ./internal/health/ -run 'StillHoldsOrder|ShareARank|MigratedRepository' -v` → FAIL (`kinds` lacks `order`). Record `Failure seen: <test>: <assertion line>`.
+- [x] **Step 3: Minimal implementation** mirroring `priorities` (`internal/health/health.go`): iterate `s.ticketPaths()`, skip codes with more than one file, count `order` keys and group `rank` values. Update `Short` of `doctorCmd` to "Find problems in the ticket files, and repair the ones with one right answer with --fix" (unchanged text is fine) and add one sentence to the `Long` that `doctor --fix` also migrates a repository to the one rank order.
+- [x] **Step 4: Run them, watch them pass**: same command → PASS, then `go test ./internal/health/ ./internal/cli/` passes.
+- [x] **Step 5: Commit**: `git add -A && git commit -m "fix: report tickets that hold order or share a rank"`.
 
 ### Task 2.2: The repair
 
@@ -353,7 +353,7 @@ When no parsed file holds `order:`, `rerank` skips `migrationOrder` and only sep
 
 **Breaking cases:** per-group ranks that overlap across groups (`512` in the sprint and `512` in the Backlog) must come out unique and in group sequence; a ticket with `order:` and no rank in the active sprint sorts after the sprint's ranked tickets and by old `order` among unranked ones; the repair run twice must write nothing the second time; a done ticket in no sprint with an old `order` goes in the last group by column then `order`.
 
-- [ ] **Step 1: Write the failing tests** in `internal/health/health_test.go`:
+- [x] **Step 1: Write the failing tests** in `internal/health/health_test.go`:
   - `TestMigrationOrderFollowsTheSequence` (white-box on `migrationOrder`): active `SPRINT-0003` holds `ABC-0007` (rank 512) and `ABC-0001` (rank 128); planned `SPRINT-0004` holds `ABC-0009`; Backlog holds `ABC-0004`; closed `SPRINT-0001` holds `ABC-0002`; closed `SPRINT-0002` holds `ABC-0003`; `ABC-0005` is done with no sprint; `ABC-0006` names a sprint with no file. Expect `ABC-0001, ABC-0007, ABC-0009, ABC-0004, ABC-0003, ABC-0002, ABC-0005, ABC-0006`, where `ABC-0005` and `ABC-0006` order by column index (workflow order) then code.
   - `TestMigrationOrdersUnrankedByColumnThenOrderThenCode`: three unranked tickets in the active sprint, `ABC-0003` (todo, order 1), `ABC-0002` (todo, order 5), `ABC-0001` (in-progress, no order) give `ABC-0003, ABC-0002, ABC-0001`.
   - `TestFixMigratesAnOldRepository`: a project written in the old format (sprint files with `state: active`, `planned`, `closed`, tickets in `todo`, `done` with `order:` and overlapping `rank:` values). `Fix` returns one fixed `order` problem; afterwards every ticket file holds a unique multiple of 1024, no file holds `order:`, `updated:` lines are unchanged, and `Scan` returns no `order` problem. Failure seen: record the first failing assertion.
@@ -361,10 +361,10 @@ When no parsed file holds `order:`, `rerank` skips `migrationOrder` and only sep
   - `TestFixSeparatesATieInAMigratedRepository`: three ticket files with no `order:` and ranks 1024, 1024, 2048; `Fix` changes only the second tied file (rank 1536), and `Scan` then reports no `order` problem.
   - `TestFixOrderIsIdempotent`: run `Fix` twice; the second returns no fixed problem and `os.ReadFile` of every ticket gives the same bytes as after the first.
   - `TestFixOrderSkipsAFileThatDoesNotParse`: a broken file stays byte for byte and a `parse` problem remains.
-- [ ] **Step 2: Run them, watch them fail**: `go test ./internal/health/ -run 'Migration|FixMigrates|FixOrder' -v` → FAIL (`migrationOrder` is not defined counts as a build failure; make the failure an assertion by first adding the empty function that returns nil, then run). Record `Failure seen: <test>: <assertion line>`.
-- [ ] **Step 3: Minimal implementation** in `fix.go` beside `renamePriority`: read each parsed ticket doc (`store.Read`), read the sprint files (`store.SprintCode` and `store.Read` of each, as `scanner.sprints` does), call `migrationOrder`, then for each ticket `SetInt("rank", n)`, `Delete("order")`, `Bytes()`, `store.Write(path, data, d.Hash)` only when it changed, collecting counts for the message.
-- [ ] **Step 4: Run them, watch them pass**: same command → PASS, then `go test ./internal/health/ ./internal/domain/` passes (`TestDoctorFix*` in `domain_test.go` still pass).
-- [ ] **Step 5: Commit**: `git add -A && git commit -m "fix: migrate tickets to one global rank with doctor --fix"`.
+- [x] **Step 2: Run them, watch them fail**: `go test ./internal/health/ -run 'Migration|FixMigrates|FixOrder' -v` → FAIL (`migrationOrder` is not defined counts as a build failure; make the failure an assertion by first adding the empty function that returns nil, then run). Record `Failure seen: <test>: <assertion line>`.
+- [x] **Step 3: Minimal implementation** in `fix.go` beside `renamePriority`: read each parsed ticket doc (`store.Read`), read the sprint files (`store.SprintCode` and `store.Read` of each, as `scanner.sprints` does), call `migrationOrder`, then for each ticket `SetInt("rank", n)`, `Delete("order")`, `Bytes()`, `store.Write(path, data, d.Hash)` only when it changed, collecting counts for the message.
+- [x] **Step 4: Run them, watch them pass**: same command → PASS, then `go test ./internal/health/ ./internal/domain/` passes (`TestDoctorFix*` in `domain_test.go` still pass).
+- [x] **Step 5: Commit**: `git add -A && git commit -m "fix: migrate tickets to one global rank with doctor --fix"`.
 
 ### Task 2.3: Migrate this repository
 
@@ -373,10 +373,29 @@ When no parsed file holds `order:`, `rerank` skips `migrationOrder` and only sep
 
 **Breaking cases:** N/A: a one-time data change. Covered by: Spec VP-5 and VP-6, run on this repository's own `diskette check`.
 
-- [ ] **Step 1:** Build the binary from the worktree: `go build -o /tmp/diskette-0133 ./cmd/diskette`. Run `/tmp/diskette-0133 doctor`. Expect an `order` problem naming the count.
-- [ ] **Step 2:** Run `/tmp/diskette-0133 doctor --fix`. Expect `fixed order ... re-ranked N tickets and removed order from 6 files`.
-- [ ] **Step 3:** Run `/tmp/diskette-0133 check`. Expect `no problems` and exit 0. Run `grep -rl '^order:' docs/dev` and expect no output. Run `/tmp/diskette-0133 doctor --fix` again and `git status --short` to confirm the second run changes nothing more.
-- [ ] **Step 4: Commit** only the ticket files the repair changed, on their own: `git add docs/dev && git commit -m "docs: give every ticket one global rank and retire order"`.
+- [x] **Step 1:** Build the binary from the worktree: `go build -o /tmp/diskette-0133 ./cmd/diskette`. Run `/tmp/diskette-0133 doctor`. Expect an `order` problem naming the count.
+- [x] **Step 2:** Run `/tmp/diskette-0133 doctor --fix`. Expect `fixed order ... re-ranked N tickets and removed order from 6 files`.
+- [x] **Step 3:** Run `/tmp/diskette-0133 check`. Expect `no problems` and exit 0. Run `grep -rl '^order:' docs/dev` and expect no output. Run `/tmp/diskette-0133 doctor --fix` again and `git status --short` to confirm the second run changes nothing more.
+- [x] **Step 4: Commit** only the ticket files the repair changed, on their own: `git add docs/dev && git commit -m "docs: give every ticket one global rank and retire order"`.
+
+### Task 2.4: Import a tracker repository straight into the one order
+
+Found while building Task 2.2: a tracker repository holds `order:` on its tickets, and `diskette import` copies unknown keys as they are, so every import would end with an `order` problem and the user would have to run `diskette doctor --fix` by hand.
+
+**Files:**
+- Modify: `internal/importer/importer.go` (`Import`, between `p.apply` and the `ix.Reset`/`ix.Refresh` calls), `internal/health/fix.go` (export the order repair only if the importer needs it)
+- Test: `internal/importer/importer_test.go`
+
+**Interfaces:**
+- Consumes: `rerank(cfg *config.Config) (string, error)` in `internal/health/fix.go`. The importer already holds the lock when it calls it, as `Fix` requires.
+
+**Breaking cases:** a tracker lane with `order: 20` above `order: 10` comes out ranked by `order`, so the board shows the tracker's lane order; an import with no `order:` anywhere writes no `rank:` beyond what the repair would give.
+
+- [ ] **Step 1: Write the failing test**: `TestImportMovesTicketsDocsAndLinks` expects `Problems` empty again, the imported ticket holds `rank:` and no `order:`; a new test with two tickets in one tracker column, `order: 20` on the lower code and `order: 10` on the higher, lists the higher code first after import.
+- [ ] **Step 2: Run it, watch it fail** on the `order` problem. Record `Failure seen: <test>: <assertion line>`.
+- [ ] **Step 3: Minimal implementation:** `Import` runs the order repair after `p.apply`.
+- [ ] **Step 4: Run it, watch it pass**, then `go test ./...`.
+- [ ] **Step 5: Commit**: `git add -A && git commit -m "fix: rank imported tickets by their tracker order"`.
 
 ### Testing
 
