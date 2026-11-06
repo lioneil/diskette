@@ -7,7 +7,7 @@ Every icon is a small component in `components/icons/`, copied from an icon set 
 ### One SFC per icon
 **Priority:** Essential · **Enforced by:** `local/icon-shape` (the `Icon<Name>.vue` file name and a single `<svg>` root, for files in `components/icons/`), review (no script, and that every icon is in that folder)
 
-Each icon is its own file, `components/icons/Icon<Name>.vue`, such as `IconSearch.vue`. Its template is a single `<svg>` and it has no script. A build then bundles only the icons a project imports, and a template names its icon by import. The `<svg>` has `width="1em"` and `height="1em"` and no class, so an icon takes the size of the text around it, and a consumer sizes it with `font-size` on its own class.
+Each icon is its own file, `components/icons/Icon<Name>.vue`, such as `IconSearch.vue`. Its template is a single `<svg>` and it has no script. A build then bundles only the icons a project imports, and a template names its icon by import. The `<svg>` has `width="1em"` and `height="1em"` and no class, so an icon with no `size` takes the size of the text around it. A consumer sizes an icon with the `size` attribute on the icon component, which takes the names Vuetify's `VIcon` uses: `x-small` is 12px, `small` is 14px, `default` is 16px, `large` is 18px and `x-large` is 24px. The icon file stays template-only: `size` is not a prop, so it falls through to the `<svg>`, and five `svg[size]` rules beside the `svg` reset in the app's global stylesheet set the sizes (shown below). `size` is not an SVG attribute, so browsers and Vue accept it without complaint and an HTML validator flags it.
 
 <details><summary>Bad</summary>
 
@@ -34,6 +34,61 @@ defineProps({ name: { type: String, required: true } });
     <path d="m21 21-4.34-4.34" />
     <circle cx="11" cy="11" r="8" />
   </svg>
+</template>
+```
+</details>
+
+The sizes are in the app's global stylesheet, next to the reset that every `svg` gets:
+
+```css
+/* styles/app.css */
+svg {
+  flex-shrink: 0;
+  vertical-align: middle;
+}
+
+svg[size='x-small'] {
+  font-size: 12px;
+}
+
+svg[size='small'] {
+  font-size: 14px;
+}
+
+svg[size='default'] {
+  font-size: 16px;
+}
+
+svg[size='large'] {
+  font-size: 18px;
+}
+
+svg[size='x-large'] {
+  font-size: 24px;
+}
+```
+
+<details><summary>Bad</summary>
+
+```vue
+<!-- components/controls/SearchBox.vue, a class that exists only to size the icon -->
+<template>
+  <IconSearch class="search-box-icon" />
+</template>
+
+<style scoped>
+.search-box-icon {
+  font-size: 14px;
+}
+</style>
+```
+</details>
+
+<details><summary>Good</summary>
+
+```vue
+<template>
+  <IconSearch size="small" />
 </template>
 ```
 </details>

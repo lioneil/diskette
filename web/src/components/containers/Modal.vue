@@ -2,6 +2,7 @@
 import { toRef, useId, useTemplateRef } from 'vue';
 import Flex from '@/components/containers/Flex.vue';
 import ModalHeader from '@/components/containers/ModalHeader.vue';
+import Sheet from '@/components/containers/Sheet.vue';
 import { useComponentElement } from '@/composables/useComponentElement.js';
 import { useEscapeClose } from '@/composables/useEscapeClose.js';
 import { useFocusTrap } from '@/composables/useFocusTrap.js';
@@ -67,21 +68,25 @@ useFocusTrap(useComponentElement(dialog), true);
     :class="['modal-scrim', { 'modal-scrim-sheet': sheet, 'modal-scrim-top': location === 'top' }]"
     @mousedown.self="emit('close')"
   >
-    <Flex
+    <Sheet
       v-bind="elementAttrs"
       ref="dialog"
       tag="section"
-      direction="column"
-      gap="none"
+      border
+      border-color="strong"
+      rounded="dialog"
+      elevation="dialog"
       :class="['modal', { flushed: flush }, contentClass]"
       :style="sizeStyle"
       role="dialog"
       aria-modal="true"
       :aria-labelledby="title ? titleId : undefined"
     >
-      <ModalHeader v-if="title" :title="title" />
-      <slot />
-    </Flex>
+      <Flex direction="column" gap="none" class="modal-content">
+        <ModalHeader v-if="title" :title="title" />
+        <slot />
+      </Flex>
+    </Sheet>
   </Flex>
 </template>
 
@@ -98,18 +103,25 @@ useFocusTrap(useComponentElement(dialog), true);
 .modal {
   width: 100%;
   max-width: var(--modal-max-width, 480px);
-  max-height: var(--modal-max-height, calc(100dvh - 40px));
-  background: var(--surface);
-  border: 1px solid var(--border-strong);
-  border-radius: var(--radius-dialog);
-  box-shadow: var(--shadow-dialog);
-  padding: 20px 22px 22px;
+  --modal-cap: var(--modal-max-height, calc(100dvh - 40px));
+  max-height: var(--modal-cap);
   animation: rise var(--dur) var(--ease-out);
 }
 
+/* The content carries the padding and the dialog's height cap less the dialog's 2px of border, so a body scrolls inside it */
+.modal-content {
+  box-sizing: border-box;
+  max-height: calc(var(--modal-cap) - 2px);
+  min-height: 0;
+  padding: 20px 22px 22px;
+}
+
 .modal.flushed {
-  padding: 0;
   overflow: hidden;
+}
+
+.modal.flushed > .modal-content {
+  padding: 0;
 }
 
 /* A dialog hung from the top edge, such as a command palette */
@@ -145,13 +157,16 @@ useFocusTrap(useComponentElement(dialog), true);
 
   .modal-scrim-sheet .modal {
     max-width: none;
-    max-height: 90dvh;
+    --modal-cap: 90dvh;
     border-radius: var(--radius-dialog) var(--radius-dialog) 0 0;
-    padding-bottom: calc(22px + env(safe-area-inset-bottom));
     animation: dk-sheet-in var(--dur) var(--ease-out);
   }
 
-  .modal-scrim-sheet .modal.flushed {
+  .modal-scrim-sheet .modal-content {
+    padding-bottom: calc(22px + env(safe-area-inset-bottom));
+  }
+
+  .modal-scrim-sheet .modal.flushed > .modal-content {
     padding: 0 0 env(safe-area-inset-bottom);
   }
 

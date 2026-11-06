@@ -9,7 +9,7 @@
 
 How Codrasil writes code, one guide per stack, each checked by a linter.
 
-[JavaScript](javascript/README.md) · [TypeScript](https://github.com/codrasil/coding/blob/91fe5553c83289e64274aea60ca9b8b443d502d7/typescript/README.md) · [Vue](vue/README.md) · [C++](https://github.com/codrasil/coding/blob/91fe5553c83289e64274aea60ca9b8b443d502d7/cpp/README.md) · [Godot](https://github.com/codrasil/coding/blob/91fe5553c83289e64274aea60ca9b8b443d502d7/godot/README.md)
+[JavaScript](javascript/README.md) · [TypeScript](https://github.com/codrasil/coding/blob/c78384bbc2c63fe93efa92c44801415fab8dcc00/typescript/README.md) · [Vue](vue/README.md) · [C++](https://github.com/codrasil/coding/blob/c78384bbc2c63fe93efa92c44801415fab8dcc00/cpp/README.md) · [Godot](https://github.com/codrasil/coding/blob/c78384bbc2c63fe93efa92c44801415fab8dcc00/godot/README.md)
 
 </div>
 
@@ -20,10 +20,10 @@ How Codrasil writes code, one guide per stack, each checked by a linter.
 | Guide | What it covers | Builds on |
 |---|---|---|
 | [JavaScript](javascript/README.md) | Plain modules, `const` arrow functions, JSDoc on every exported function, and a type check through `checkJs` | |
-| [TypeScript](https://github.com/codrasil/coding/blob/91fe5553c83289e64274aea60ca9b8b443d502d7/typescript/README.md) | What changes in a repo that already uses TypeScript: types in code, no `any`, `enum` or `!`, and `strict` | JavaScript |
+| [TypeScript](https://github.com/codrasil/coding/blob/c78384bbc2c63fe93efa92c44801415fab8dcc00/typescript/README.md) | What changes in a repo that already uses TypeScript: types in code, no `any`, `enum` or `!`, and `strict` | JavaScript |
 | [Vue](vue/README.md) | Vue 3 and Vite apps: components that only wire, behavior in composables, folders by role, and local lint rules that check all of it | JavaScript |
-| [C++](https://github.com/codrasil/coding/blob/91fe5553c83289e64274aea60ca9b8b443d502d7/cpp/README.md) | C++20 on the C++ Core Guidelines: standard library naming, RAII, exceptions inside and results at the edge, and clang-format and clang-tidy configs | |
-| [Godot](https://github.com/codrasil/coding/blob/91fe5553c83289e64274aea60ca9b8b443d502d7/godot/README.md) | GDScript on Godot's style guide: static typing, composition, call down and signal up, the GDExtension bridge, and gdtoolkit configs | C++ for the bridge page |
+| [C++](https://github.com/codrasil/coding/blob/c78384bbc2c63fe93efa92c44801415fab8dcc00/cpp/README.md) | C++20 on the C++ Core Guidelines: standard library naming, RAII, exceptions inside and results at the edge, and clang-format and clang-tidy configs | |
+| [Godot](https://github.com/codrasil/coding/blob/c78384bbc2c63fe93efa92c44801415fab8dcc00/godot/README.md) | GDScript on Godot's style guide: static typing, composition, call down and signal up, the GDExtension bridge, and gdtoolkit configs | C++ for the bridge page |
 
 New code is plain JavaScript checked through JSDoc and a type checker. A repo that already uses TypeScript follows the TypeScript guide on top of the JavaScript one, and a Vue app in TypeScript follows all three.
 

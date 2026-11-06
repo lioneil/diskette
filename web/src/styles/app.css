@@ -21,6 +21,27 @@ svg {
   vertical-align: middle;
 }
 
+/* Global: an icon component's size attribute falls through to its svg */
+svg[size='x-small'] {
+  font-size: 12px;
+}
+
+svg[size='small'] {
+  font-size: 14px;
+}
+
+svg[size='default'] {
+  font-size: 16px;
+}
+
+svg[size='large'] {
+  font-size: 18px;
+}
+
+svg[size='x-large'] {
+  font-size: 24px;
+}
+
 /* Global: the resize composable sets this class on <body> while a drag is under way */
 body.dk-resizing {
   cursor: col-resize;
@@ -82,7 +103,6 @@ body.dk-resizing {
 /* Global: last in the file and important, so no later or more specific enter or leave rule can outrank it. It names the elements of several components at once. */
 @media (prefers-reduced-motion: reduce) {
   .dk-menu,
-  .dk-banner,
   .dk-drawer,
   .dk-document-drawer,
   .dk-side,
