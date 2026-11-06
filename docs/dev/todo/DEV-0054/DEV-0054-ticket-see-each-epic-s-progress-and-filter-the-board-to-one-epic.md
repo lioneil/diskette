@@ -9,7 +9,7 @@ created: 2026-11-01T15:07:49+08:00
 updated: 2026-11-04T16:13:38+08:00
 ---
 
-An Epics page lists each epic with its child tickets and its progress, done over total children and done over total points, and a filter limits the board to one epic's tickets. The board's toolbar gains an Epic filter, and the list query language gains `parent=`, so the CLI and agents can ask for the same tickets.
+An Epics page lists each epic with its child tickets and its progress, done over total children and done over total points, and a filter limits the board to one epic's tickets. Each board card under an epic shows that epic as a badge. The board's toolbar gains an Epic filter, and the list query language gains `parent=`, so the CLI and agents can ask for the same tickets.
 
 ### Need / Pain / Gain
 
@@ -33,6 +33,7 @@ As someone tracking a larger piece of work, I want to see each epic with its tic
 6. [ ] The board's toolbar has an Epic filter listing the epics on the board and "No epic"; it combines with the other filters, and the board remembers it with the rest of its view.
 7. [ ] `diskette list parent=DEV-0017` lists that epic's children and `parent=none` the tickets with no parent, and `ticket_search` and `GET /api/v1/tickets?q=` take the same terms.
 8. [ ] **Given** the page is open, **when** a ticket's parent, column or points change from the CLI, an agent or another browser, **then** the epic's children and progress update without a reload.
+9. [ ] **Given** a ticket whose `parent` is an epic on the board, **then** its board card shows an epic badge in its meta row: the epic glyph (`TypeGlyph` `epic`) and the epic's title on one line, cut with an ellipsis. Its tooltip and accessible text read "Epic DEV-0017: <title>". A ticket with no parent, or whose parent is not an epic, shows no badge. Picking the badge opens the card, as the rest of the card does.
 
 ### Feature checklist
 
@@ -54,15 +55,15 @@ Tab order: the open epics as one Tab stop (roving `tabindex`), then the Done hea
 
 #### Accessibility
 
-The page has one `h1`, "Epics". Each epic is an `article` labelled by its title; the progress bar is decorative (`aria-hidden`) beside its numbers in text. The column shows its name beside the status dot. Applying the filter from the page announces "Showing the 6 tickets of DEV-0017" through `useAnnounce`. Focus rings and contrast use the board's tokens in both themes, and expanding a card has no animation under `prefers-reduced-motion`.
+The page has one `h1`, "Epics". Each epic is an `article` labelled by its title; the progress bar is decorative (`aria-hidden`) beside its numbers in text. The column shows its name beside the status dot. Applying the filter from the page announces "Showing the 6 tickets of DEV-0017" through `useAnnounce`. The card's epic badge carries "Epic DEV-0017: <title>" as visually hidden text, so a screen reader reads the epic with the card. Focus rings and contrast use the board's tokens in both themes, and expanding a card has no animation under `prefers-reduced-motion`.
 
 #### Components and styling
 
-Reuses `Button`, `DropMenu`, `SectionLabel`, `SkeletonLines`, `TypeGlyph`, `PriorityMark`, `FilterPopover`, the bar styles of `SprintDetails.vue`, and Gesso's `page-head`, `card`, `badge`, `bar` and `meter` classes. New: `web/src/pages/epics/index.vue` and its route, an `EpicCard` component, a `useEpics` composable that groups the board's tickets by parent, an `epic` key in `DEFAULT_FILTERS` and an Epic entry in `useBoardFilters.js`, and a sidebar illustration for Epics, since the sidebar's illustrations cover Board, Planning, Reports, Wiki and Chat only. The mockup at `progress/mockup/` is approved before the UI is built.
+Reuses `Button`, `DropMenu`, `SectionLabel`, `SkeletonLines`, `TypeGlyph`, `PriorityMark`, `FilterPopover`, the bar styles of `SprintDetails.vue`, and Gesso's `page-head`, `card`, `badge`, `bar` and `meter` classes. New: `web/src/pages/epics/index.vue` and its route, an `EpicCard` component, a `useEpics` composable that groups the board's tickets by parent, an `epic` key in `DEFAULT_FILTERS` and an Epic entry in `useBoardFilters.js`, an `EpicBadge` molecule (`Badge`, `TypeGlyph` and `VisuallyHidden`) that `KanbanCard.vue` renders in its meta row from the epic's title, looked up in the board's tickets, and a sidebar illustration for Epics, since the sidebar's illustrations cover Board, Planning, Reports, Wiki and Chat only. The mockup at `progress/mockup/` is approved before the UI is built.
 
 #### Responsive layout
 
-At 1440 px the cards form one column up to about 880 px wide. At 390 px they fill the width inside 16 px gutters, the progress numbers wrap under the title, and the children list as two-line rows like the Planning page's. The Epic filter joins the toolbar's filters, which already fit a phone. No sideways scroll at either width.
+At 1440 px the cards form one column up to about 880 px wide. At 390 px they fill the width inside 16 px gutters, the progress numbers wrap under the title, and the children list as two-line rows like the Planning page's. The Epic filter joins the toolbar's filters, which already fit a phone. On a card the epic badge shrinks first, its title cut with an ellipsis, so the meta row stays on one line at both widths. No sideways scroll at either width.
 
 #### Read-only board
 
@@ -79,7 +80,7 @@ The page only reads, so a viewer without write access (`can_write` false) sees t
 
 #### Live updates
 
-The page derives everything from the board's tickets (`useBoard`), which `useLiveUpdates` reloads on every event, so a parent set from the CLI, a ticket moved to done by an agent or points changed in another browser update the children and the progress within the debounce. Nothing is saved here, so there is no conflicting save.
+The page derives everything from the board's tickets (`useBoard`), which `useLiveUpdates` reloads on every event, so a parent set from the CLI, a ticket moved to done by an agent or points changed in another browser update the children, the progress and the cards' epic badges within the debounce, and renaming an epic renames its badges. Nothing is saved here, so there is no conflicting save.
 
 #### CLI, MCP and API parity
 
@@ -93,6 +94,7 @@ The help for `diskette list` and the `query` description of `ticket_search` (`in
 
 - Creating an epic or changing a ticket's parent from this page; the drawer's Parent field does that.
 - Epics nested inside epics, and a roadmap or timeline view.
+- Swimlanes by epic on the board, and a colour per epic.
 - An epic burndown.
 
 ### Additional Information
@@ -100,4 +102,4 @@ The help for `diskette list` and the `query` description of `ticket_search` (`in
 - Parent: DEV-0017.
 - Related: DEV-0052 (Planning page, whose drawer route `/planning/<code>` the Epics page follows), DEV-0037 (card context menu), DEV-0026 (keyboard navigation).
 - Open question: should the epic's own ticket count toward progress when it is moved to done before its children? Proposed: the epic is excluded from its own counts, and its column shows beside its title.
-- Open question: whether the board's cards should show their epic. Proposed: out of scope here, since the filter covers finding an epic's tickets.
+- Decided 2026-11-06: board cards show their epic as a badge (criterion 9), as Jira's cards do.
