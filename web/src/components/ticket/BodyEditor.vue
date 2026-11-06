@@ -281,7 +281,7 @@ const conflicted = computed(() => session.state.value === 'conflict');
   margin: 0 -11px;
   border: 1px solid var(--border-strong);
   border-radius: var(--radius-control);
-  background: var(--bg);
+  background: var(--surface);
   animation: dk-frame-in 140ms var(--ease-out);
   transition:
     border-color var(--dur-fast) var(--ease),
