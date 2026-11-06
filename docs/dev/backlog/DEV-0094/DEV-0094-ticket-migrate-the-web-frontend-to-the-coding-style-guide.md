@@ -55,7 +55,7 @@ The epic is 118 points across 22 child tickets, worked across sprints. The first
 19. DEV-0108: Migrate the document and command components (8)
 20. DEV-0109: Migrate the planning, sidebar, settings and shortcuts components (8)
 21. DEV-0110: Migrate the board components and animations (5)
-22. DEV-0111: Align icons and illustrations with the guide (3)
+22. DEV-0111: Align icons and illustrations with the guide (8)
 23. DEV-0112: Name pages and composables as the guide asks (2)
 24. DEV-0113: Close out the migration: the suppressions file deleted, every guide rule global at error (3)
 
