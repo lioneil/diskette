@@ -180,7 +180,7 @@ describe('a submenu', () => {
       const el = document.createElement('div');
       for (const label of labels) {
         const b = document.createElement('button');
-        b.className = 'mi';
+        b.className = 'drop-menu-item';
         b.setAttribute('role', 'menuitem');
         b.textContent = label;
         if (label === 'B') b.setAttribute('aria-checked', 'true');
