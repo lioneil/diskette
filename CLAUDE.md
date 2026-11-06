@@ -44,6 +44,7 @@ Every new feature ticket carries a `### Feature checklist` section, after Accept
 
 ## Tickets and pull requests
 
+- Every pull request body follows `.github/pull_request_template.md`. Read it before opening one, write the body in its sections and order, delete the sections that do not apply, and tick each box under **Checks** and **Before merge** only for what you ran or confirmed in this branch. The title is a Conventional Commits subject. `gh pr create --body-file` and `--body` skip the template, so build the body file from it; never open a pull request with a free-form body.
 - Before opening a pull request, check the branch against every line of the ticket's **Done when**. When part of it will not be in the branch, say so before opening the pull request, and split the ticket then, before the merge.
 - A `file:line` reference in a ticket also names what is on that line: the function, selector, class or element. Line numbers change with every merge, and the name finds the line again.
 - Link one ticket as blocking another only when its code needs the other's. A preferred order goes in the epic's work order.
