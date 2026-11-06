@@ -113,6 +113,9 @@ func (s *Service) prepareRelocate(t *store.Ticket, column string) (string, error
 // renumbering them.
 const rankStep = 1024
 
+// respaceSpacing is the smallest spacing between ranks that a respaced window may have.
+const respaceSpacing = 64
+
 // rankRow is a member of a group with the rank its file holds, nil when it holds none.
 type rankRow struct {
 	code string
@@ -121,7 +124,9 @@ type rankRow struct {
 
 // planRanks places code at the 0-based position pos among the group's other members and returns the new rank of every
 // ticket whose rank changes, code included. rows are the group's members in planning order and may include code. A
-// position past either end is clamped. The result is empty when code already has that place.
+// position past either end is clamped. The result is empty when code already has that place. When no whole number fits
+// between the neighbours, a local window of rows around the spot is renumbered, the smallest one that leaves each row
+// respaceSpacing from the next.
 func planRanks(rows []rankRow, code string, pos int) map[string]int {
 	cur := slices.IndexFunc(rows, func(r rankRow) bool { return r.code == code })
 	others := make([]rankRow, 0, len(rows))
@@ -165,14 +170,36 @@ func planRanks(rows []rankRow, code string, pos int) map[string]int {
 	case ranks[i+1]-above >= 2:
 		ranks[i] = above + (ranks[i+1]-above)/2
 	default:
-		last := i
-		for j := i + 1; j < len(ordered); j++ {
-			if ranked[j] {
-				last = j
+		// A window [lo, hi] of ordered rows is renumbered. lo and hi start at i and widen one row per side until the span
+		// between the window's outer neighbours holds the window at respaceSpacing or more per row. A side with no ranked
+		// neighbour is open.
+		lo, hi := i, i
+		for {
+			left := 0 // the rank just below the window, 0 when nothing is above it
+			if lo > 0 {
+				left = ranks[lo-1]
 			}
+			n := hi - lo + 1
+			if hi+1 >= len(ordered) || !ranked[hi+1] { // an open side always fits, at rankStep per row
+				for k := lo; k <= hi; k++ {
+					ranks[k] = left + (k-lo+1)*rankStep
+				}
+				break
+			}
+			right := ranks[hi+1]
+			if right-left >= (n+1)*respaceSpacing {
+				for k := lo; k <= hi; k++ {
+					ranks[k] = left + (k-lo+1)*(right-left)/(n+1)
+				}
+				break
+			}
+			if lo > 0 {
+				lo--
+			}
+			hi++ // hi+1 is a ranked row here
 		}
-		for j := 0; j <= last; j++ {
-			ranks[j] = (j + 1) * rankStep
+		for k := lo; k <= hi; k++ {
+			ranked[k] = true
 		}
 	}
 	ranked[i] = true

@@ -1727,6 +1727,10 @@ func TestPlanRanks(t *testing.T) {
 		{"no room", "[A:1, B:2, C:3]", "C", 1, map[string]int{"A": 1024, "C": 2048, "B": 3072}},
 		{"no room with an unranked mover", "[A:1, B:2, C:-]", "C", 1, map[string]int{"A": 1024, "C": 2048, "B": 3072}},
 		{"no room leaves the unranked tail", "[A:5, B:6, C:7, D:-, E:-]", "E", 1, map[string]int{"A": 1024, "E": 2048, "B": 3072, "C": 4096}},
+		{"widens to a bounded right side", "[A:1000, B:1001, C:3000, D:9000]", "C", 1, map[string]int{"A": 2250, "C": 4500, "B": 6750}},
+		{"the very top with rank 1 above nothing", "[A:1, B:2]", "B", 0, map[string]int{"B": 1024, "A": 2048}},
+		{"the very bottom", "[A:1024, B:1025]", "A", 1, map[string]int{"A": 2049}},
+		{"unranked below the spot", "[A:5, B:6, C:-]", "C", 1, map[string]int{"A": 1024, "C": 2048, "B": 3072}},
 		{"the same place, ranked", "[A:1024, B:2048, C:3072]", "B", 1, map[string]int{}},
 		{"the same place, unranked", "[A:-, B:-]", "B", 1, map[string]int{}},
 		{"a position past the end clamps", "[A:1024, B:2048]", "A", 99, map[string]int{"A": 3072}},
@@ -1918,6 +1922,57 @@ func TestPlaceWithNoGapRespacesTheWholeOrderAndKeepsEveryView(t *testing.T) {
 	wantRank(t, s, "ABC-0002", 3072)
 	wantRank(t, s, "ABC-0003", 4096)
 	if got := laneOf(t, s, "todo"); !slices.Equal(got, []string{"ABC-0001", "ABC-0004", "ABC-0002"}) {
+		t.Errorf("lane %v", got)
+	}
+}
+
+func TestAFourteenMoveRunIntoOneSpotWritesAWindowAndKeepsTheOrder(t *testing.T) {
+	s := setup(t)
+	var tickets []placed
+	for i := 1; i <= 40; i++ {
+		tickets = append(tickets, placed{"todo", i * 1024})
+	}
+	placeTickets(t, s, tickets...)
+	model := laneOf(t, s, "todo")
+	for n := range 14 {
+		before := snapshot(t, s)
+		last := model[len(model)-1]
+		pos := 20
+		if _, err := s.Move(last, "todo", &pos); err != nil {
+			t.Fatal(err)
+		}
+		model = slices.Insert(model[:len(model)-1], pos, last)
+		if got := changed(before, snapshot(t, s)); len(got) > 8 {
+			t.Errorf("move %d changed %d files: %v", n+1, len(got), got)
+		}
+		list, err := s.List(index.Query{Columns: []string{"todo"}})
+		if err != nil {
+			t.Fatal(err)
+		}
+		var codes []string
+		for _, l := range list {
+			codes = append(codes, l.Code)
+		}
+		if !slices.Equal(codes, model) {
+			t.Fatalf("move %d: lane %v, want %v", n+1, codes, model)
+		}
+	}
+}
+
+func TestARespaceAtTheVeryTopKeepsTheRestInPlace(t *testing.T) {
+	s := setup(t)
+	placeTickets(t, s, placed{"todo", 1}, placed{"todo", 2048}, placed{"todo", 3072})
+	before := snapshot(t, s)
+	zero := 0
+	if _, err := s.Move("ABC-0003", "todo", &zero); err != nil {
+		t.Fatal(err)
+	}
+	if got, want := changed(before, snapshot(t, s)), []string{"ABC-0001-ticket-t0.md", "ABC-0003-ticket-t2.md"}; !slices.Equal(got, want) {
+		t.Errorf("changed %v, want %v", got, want)
+	}
+	wantRank(t, s, "ABC-0003", 682)
+	wantRank(t, s, "ABC-0001", 1365)
+	if got := laneOf(t, s, "todo"); !slices.Equal(got, []string{"ABC-0003", "ABC-0001", "ABC-0002"}) {
 		t.Errorf("lane %v", got)
 	}
 }
