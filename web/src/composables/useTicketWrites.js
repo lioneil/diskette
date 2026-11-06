@@ -10,7 +10,6 @@ import {
   unlinkTicket,
 } from '@/api/tickets.js';
 import { useBoard } from '@/composables/useBoard.js';
-import { useDropPosition } from '@/composables/useDropPosition.js';
 import { usePlanningGroups } from '@/composables/usePlanningGroups.js';
 import { usePlanningRanks } from '@/composables/usePlanningRanks.js';
 import { useToast } from '@/composables/useToast.js';
@@ -33,7 +32,6 @@ const CARD_KEYS = [
   'due',
   'parent',
   'sprint',
-  'order',
   'rank',
   'created',
   'updated',
@@ -45,10 +43,9 @@ const CARD_KEYS = [
 // The kind the other ticket's file holds for a link the drawer shows as an inverse.
 const HELD = { 'blocked-by': 'blocks', 'duplicated-by': 'duplicates' };
 
-const { tickets, columns } = useBoard();
-const { placeCard } = useDropPosition();
+const { tickets, ordered, columns } = useBoard();
 const { rowsFor } = usePlanningGroups();
-const { planningRanks } = usePlanningRanks();
+const { viewRanks } = usePlanningRanks();
 const { toast } = useToast();
 
 // The hashes this board's own writes produced, so their echo on the event stream is not taken for a change on disk,
@@ -90,17 +87,17 @@ const without = (fields, ...keys) =>
     Object.fromEntries(Object.entries(fields).filter(([k]) => !keys.includes(/** @type {K} */ (k))))
   );
 
-// The ranks an edit of the ticket code is about to write, by code, with undefined for a rank the edit clears. A
-// position places the ticket among the rows of its sprint, or of the Backlog when it has no sprint and is not in a
-// resolved column; a ticket outside a group's members keeps no rank. A sprint change with no position clears the rank.
+// The ranks an edit of the ticket code is about to write, by code. A position places the ticket among the rows of its
+// sprint, or of the Backlog when it has no sprint, between the neighbors it will have in the one order. A ticket outside
+// a group's members keeps its rank, and so does a sprint change with no position.
 const plannedRanks = (code, fields) => {
   const card = tickets.value.find((t) => t.code === code);
-  if (!card) return {};
+  if (!card || typeof fields.position !== 'number') return {};
   const target = 'sprint' in fields ? fields.sprint : (card.sprint ?? '');
-  if (typeof fields.position !== 'number') return target === (card.sprint ?? '') ? {} : { [code]: undefined };
   const resolved = columns.value.some((c) => c.name === card.column && c.resolved);
-  if (target === '' && resolved) return { [code]: undefined };
-  return planningRanks(rowsFor({ code: target || 'backlog' }), code, fields.position);
+  if (target === '' && resolved) return {};
+  const group = rowsFor({ code: target || 'backlog' }).map((t) => t.code);
+  return viewRanks(ordered.value, group, code, fields.position);
 };
 
 // Copies fields onto the card code and returns what they were, or null when the board has no such card.
@@ -146,11 +143,12 @@ const fail = (e) => toast(e.message, 'warning');
  *   edit that started from a hash (the title, the body, or a sprint and a position, with the ranks the server will
  *   write shown on the cards at once; a 409 is handed back for the user to choose what happens next and is neither
  *   retried nor shown as a toast; a toast action goes on the success toast; it resolves { saved }, { conflict } or {
- *   error }), the function that moves a card to a position in a lane, or with a null position to the bottom of it (the
- *   card moves at once and goes back when the server refuses, said is the toast on success, the empty string makes
- *   none, and the default says where the card went), the function that creates a ticket from fields and puts its card
- *   at the bottom of its lane, the functions that link two tickets, remove a link the drawer shows (a link the other
- *   ticket holds, shown as blocked-by or duplicated-by, is removed from that ticket's file) and add a document of a
+ *   error }), the function that moves a card to a position in a lane, or with a null position into the column keeping
+ *   its rank (the card and the neighbors whose ranks change show at once and go back when the server refuses, said is the
+ *   toast on success, the empty string makes none, and the default says where the card went), the function that
+ *   creates a ticket from fields and puts its card at the bottom of its lane, the functions that link two tickets,
+ *   remove a link the drawer shows (a link the other ticket holds, shown as blocked-by or duplicated-by, is removed from
+ *   that ticket's file) and add a document of a
  *   kind (each resolves whether it succeeded, or the document), the functions that archive and delete a ticket and
  *   resolve whether it was done, and the function that resolves whether the event for a code carrying a hash is the
  *   echo of this board's own write, once the write on that code settles.
@@ -241,17 +239,21 @@ export const useTicketWrites = (open = null) => {
     }
   };
 
-  // Moves the card code to position in column's lane, or with a null position to the bottom of it. The card moves
-  // at once and goes back when the server refuses. said is the toast on success: the empty string makes none, and the
-  // default says where the card went.
+  // Moves the card code to position in column's lane, or with a null position into the column with the rank it has. The
+  // card and the neighbors whose ranks change show at once, and go back when the server refuses. said is the toast on
+  // success: the empty string makes none, and the default says where the card went.
   const move = async (code, column, position, keepalive = false, said = undefined) => {
     const card = tickets.value.find((t) => t.code === code);
     if (!card) return null;
-    const from = { column: card.column, position: tickets.value.filter((t) => t.column === card.column).indexOf(card) };
+    const from = { column: card.column };
     const resolvedLane = (name) => columns.value.find((c) => c.name === name)?.resolved === true;
     const hadResolved = 'resolved' in card;
     const was = card.resolved;
-    tickets.value = placeCard(tickets.value, code, column, position ?? Infinity);
+    const lane = ordered.value.filter((t) => t.column === column).map((t) => t.code);
+    const ranks = typeof position === 'number' ? viewRanks(ordered.value, lane, code, position) : {};
+    const { [code]: mine, ...neighbors } = ranks;
+    const shownCard = patchCard(code, { column, ...(code in ranks && { rank: mine }) });
+    const others = Object.entries(neighbors).map(([c, rank]) => [c, patchCard(c, { rank })]);
     if (resolvedLane(column) !== resolvedLane(from.column)) {
       const at = new Date().toISOString();
       tickets.value = tickets.value.map((t) => {
@@ -268,7 +270,9 @@ export const useTicketWrites = (open = null) => {
       }
       return saved;
     } catch (e) {
-      tickets.value = placeCard(tickets.value, code, from.column, from.position).map((t) => {
+      patchCard(code, shownCard);
+      for (const [c, before] of others) if (before) patchCard(c, before);
+      tickets.value = tickets.value.map((t) => {
         if (t.code !== code) return t;
         return hadResolved ? { ...t, resolved: was } : without(t, 'resolved');
       });
