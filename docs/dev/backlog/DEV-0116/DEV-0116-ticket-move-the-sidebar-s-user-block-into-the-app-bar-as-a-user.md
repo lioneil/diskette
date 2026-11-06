@@ -8,6 +8,7 @@ labels: [web]
 points: 3
 created: 2026-11-04T01:17:20+08:00
 updated: 2026-11-04T01:17:20+08:00
+rank: 70656
 ---
 
 The user block at the foot of the sidebar is removed, and the app bar gains a UserMenu at its right end: the user's avatar as a button that opens a dropdown menu with a Settings item.

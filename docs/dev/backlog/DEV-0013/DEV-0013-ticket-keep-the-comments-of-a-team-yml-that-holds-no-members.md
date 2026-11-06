@@ -5,6 +5,7 @@ priority: Low
 reporter: lioneil
 created: 2026-10-28T09:31:53Z
 updated: 2026-10-28T09:31:53Z
+rank: 41984
 ---
 
 A `.diskette/team.yml` that holds only comments, such as `# people here`, loads as an empty team, and the first `diskette team add` rewrites the file without them (`internal/config/config.go`, `AddMember`). Found in the review of DEV-0012.

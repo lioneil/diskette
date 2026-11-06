@@ -10,6 +10,7 @@ sprint: SPRINT-0003
 created: 2026-11-06T08:18:05+08:00
 updated: 2026-11-06T20:21:16+08:00
 links: {relates: [DEV-0083]}
+rank: 10240
 ---
 
 Reordering rows on the Planning page does not change the board: with the board's sort on Manual order, each lane keeps its own order, so the order set while planning a sprint is lost on the board. Reported by the user on 2026-11-06. The fix retires the lane order (`order:`) and makes the planning rank (`rank:`) one order across every ticket, which both pages, the CLI, MCP and the API follow.

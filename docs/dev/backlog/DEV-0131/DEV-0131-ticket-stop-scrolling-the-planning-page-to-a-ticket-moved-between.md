@@ -7,6 +7,7 @@ labels: [web]
 points: 1
 created: 2026-11-06T04:07:22+08:00
 updated: 2026-11-06T04:07:53+08:00
+rank: 80896
 ---
 
 Moving a ticket between a sprint and the backlog on the Planning page (drag, the row menu or the keyboard) scrolls the page to the moved row. The user wants the page to stay where it is, keeping the glide of the rows and the tint on the moved row. Requested by the user on 2026-11-06.

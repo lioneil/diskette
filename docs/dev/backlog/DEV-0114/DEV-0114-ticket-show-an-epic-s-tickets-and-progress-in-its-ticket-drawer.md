@@ -9,6 +9,7 @@ points: 3
 created: 2026-11-03T21:54:06+08:00
 updated: 2026-11-03T21:54:13+08:00
 links: {relates: [DEV-0054]}
+rank: 68608
 ---
 
 When the ticket drawer shows an epic, a Tickets section lists the epic's child tickets with its progress, and an Add button creates a new ticket already parented to the epic.

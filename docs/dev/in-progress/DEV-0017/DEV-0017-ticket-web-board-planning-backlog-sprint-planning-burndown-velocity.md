@@ -5,6 +5,7 @@ priority: Medium
 reporter: lioneil
 created: 2026-10-28T09:56:51Z
 updated: 2026-11-02T04:47:46+08:00
+rank: 86016
 ---
 
 Plan and track sprints from the web board: change sprints through the API and MCP, plan and run them and move tickets between sprints on a Planning page, see each epic's progress, keep the Done column to current work, and chart burndown and velocity. Follows [DEV-0001](../../done/DEV-0001/DEV-0001-ticket-diskette-standalone-file-based-issue-tracker-with-sprints-mc.md), which delivered sprints in the CLI and the board with editing. Each child ships complete with its settings entry, keyboard shortcut, context menu entry and CLI, MCP and API parity.

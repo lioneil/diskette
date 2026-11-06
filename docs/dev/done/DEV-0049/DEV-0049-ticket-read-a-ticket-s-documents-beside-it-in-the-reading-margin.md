@@ -10,6 +10,7 @@ updated: 2026-11-01T13:51:48+08:00
 sprint: SPRINT-0001
 links: {blocks: [DEV-0050]}
 resolved: 2026-11-01T13:51:48+08:00
+rank: 125952
 ---
 
 Open a ticket's Spec, Plan or any other document in a second drawer, stacked between the ticket drawer and the reading margin, and retire the accordion. A click on a document row opens the document drawer with one animation at a comfortable reading width, so the document and the ticket sit side by side and the reading margin keeps its place.

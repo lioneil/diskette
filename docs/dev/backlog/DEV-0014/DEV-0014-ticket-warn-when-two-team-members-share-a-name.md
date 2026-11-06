@@ -5,6 +5,7 @@ priority: Low
 reporter: lioneil
 created: 2026-10-28T09:31:53Z
 updated: 2026-10-28T09:31:53Z
+rank: 43008
 ---
 
 `whoami` matches git's `user.name` against member names, and when two members share a name the first in `team.yml` wins without notice (`internal/domain/team.go`, `Me`). Found in the review of DEV-0012.

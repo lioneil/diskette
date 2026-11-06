@@ -8,6 +8,7 @@ updated: 2026-11-04T16:13:38+08:00
 points: 2
 links: {relates: [DEV-0063]}
 sprint: SPRINT-0004
+rank: 21504
 ---
 
 Move the status (column) menu from the drawer's fields (`.drawer-body > .dk-fields`) into the drawer header, before the "Read the spec" button.

@@ -9,6 +9,7 @@ created: 2026-11-02T13:19:33+08:00
 updated: 2026-11-04T16:13:43+08:00
 links: {relates: [DEV-0052]}
 sprint: SPRINT-0005
+rank: 28672
 ---
 
 On the Planning page, Retry does nothing after a live reload failed behind a discarded first load: the page stays in the error state and no request is sent. Found by the review of the Planning page on 2026-11-02.

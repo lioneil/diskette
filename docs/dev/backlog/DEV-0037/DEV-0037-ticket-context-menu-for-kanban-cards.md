@@ -6,6 +6,7 @@ assignee: lioneil
 reporter: lioneil
 created: 2026-10-30T15:45:23+08:00
 updated: 2026-10-30T15:45:23+08:00
+rank: 52224
 ---
 
 Open a context menu on a kanban card with a right click or from the keyboard, holding the actions people take on a card without opening its drawer.

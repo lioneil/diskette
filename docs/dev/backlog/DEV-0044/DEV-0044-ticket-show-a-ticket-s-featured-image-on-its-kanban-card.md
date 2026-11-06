@@ -8,6 +8,7 @@ labels: [web]
 points: 3
 created: 2026-10-31T09:33:05+08:00
 updated: 2026-10-31T09:33:16+08:00
+rank: 54272
 ---
 
 Show a ticket's featured image at the top of its kanban card, so a ticket about a screen or a design is recognisable at a glance. The featured image is the last image in the ticket's body that points at a file in the project, the rule agent-kit's board used.

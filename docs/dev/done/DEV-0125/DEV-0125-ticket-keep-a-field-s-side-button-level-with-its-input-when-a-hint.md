@@ -10,6 +10,7 @@ sprint: SPRINT-0003
 created: 2026-11-06T01:16:34+08:00
 updated: 2026-11-06T01:57:46+08:00
 resolved: 2026-11-06T01:57:46+08:00
+rank: 15360
 ---
 
 In the Add a document dialog, the Add button beside the New document type field drops to the bottom of the error message when the name is refused, so it sits below the input. The hint under the same field is built by the dialog outside the field, so it shows with no gap under the input, while the field's own error shows 4px under it.

@@ -7,6 +7,7 @@ labels: [web, Quality of Life]
 points: 2
 created: 2026-11-06T16:41:40+08:00
 updated: 2026-11-06T16:42:07+08:00
+rank: 82944
 ---
 
 A table in rendered Markdown keeps each header cell on one line, and a table wider than its column scrolls sideways inside its own box while the page stays put. It applies wherever `document/Markdown.vue` renders text (ticket descriptions, comments, documents) and to tables in the description editor's Visual mode.

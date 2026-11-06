@@ -7,6 +7,7 @@ created: 2026-11-02T00:55:19+08:00
 updated: 2026-11-04T16:13:38+08:00
 points: 3
 sprint: SPRINT-0004
+rank: 22528
 ---
 
 Show every field left in the drawer's fields (`.drawer-body > .dk-fields`) in one fixed order, Assignee first, whether set or empty, and remove the Add menu, so each field has the same place on every ticket.

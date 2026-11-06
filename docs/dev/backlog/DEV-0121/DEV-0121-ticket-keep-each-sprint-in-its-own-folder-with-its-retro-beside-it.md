@@ -7,6 +7,7 @@ reporter: lioneil
 points: 5
 created: 2026-11-05T02:18:33+08:00
 updated: 2026-11-05T02:44:46+08:00
+rank: 72704
 ---
 
 Each sprint gets a folder of its own under `docs/dev/sprints/`, holding the sprint file and its retro as a separate dated file, the way each ticket has its folder. Requested by the user on 2026-11-05, while closing SPRINT-0002.

@@ -9,6 +9,7 @@ created: 2026-11-02T13:19:33+08:00
 updated: 2026-11-04T16:13:43+08:00
 links: {relates: [DEV-0052]}
 sprint: SPRINT-0005
+rank: 27648
 ---
 
 When the drawer closes on a ticket that has no row on the Planning page, keyboard focus falls to `body` and the user loses their place. Found by the review of the Planning page on 2026-11-02.

@@ -10,6 +10,7 @@ sprint: SPRINT-0001
 created: 2026-10-31T00:58:24+08:00
 updated: 2026-10-31T02:04:44+08:00
 resolved: 2026-10-31T02:02:10+08:00
+rank: 120832
 ---
 
 The offline banner and the board's load error both wrote `class="callout … dk-banner"` by hand, and `web/src/styles/app.css` styled that shared look under a `/* Global: … share this look */` comment. Nothing flagged it until a review asked for a `Banner` component. Two checks in `npm --prefix web run lint:rules` catch the pattern next time:

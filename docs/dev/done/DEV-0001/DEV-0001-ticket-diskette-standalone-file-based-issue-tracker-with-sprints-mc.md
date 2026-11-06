@@ -6,6 +6,7 @@ size: L
 created: 2026-10-27T15:00:36+08:00
 updated: 2026-11-01T15:06:06+08:00
 resolved: 2026-11-01T15:06:06+08:00
+rank: 130048
 ---
 
 Separate the `tracker` CLI from agent-kit (`/home/lioneil/Code/lioneil/agent-kit`, `tools/tracker/tracker.py`) into Diskette, a standalone Go program shipped as one binary: the file store and index, ticket CRUD, comments, links, documents and the team, sprints in the CLI, the importer, an MCP server for agents, and the web board with editing. This epic is the foundation, delivered through its children. The rest of the original vision (planning on the board, the wiki, BYOK chat, distribution) carries on in its own tickets, listed under Additional Information. Spec: [DEV-0001 spec](DEV-0001-spec-diskette.md).

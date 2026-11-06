@@ -7,6 +7,7 @@ points: 2
 created: 2026-11-02T01:58:30+08:00
 updated: 2026-11-02T01:58:34+08:00
 links: {relates: [DEV-0058]}
+rank: 56320
 ---
 
 A ticket whose `priority:` was typed by hand as a value outside Critical, High, Medium, Low and Trivial (for example `Urgent`) passes `diskette check` and `diskette doctor` with "no problems", and its card shows no priority mark. The CLI, MCP and API already refuse such a value on a write; only a hand edit of the file gets it in.

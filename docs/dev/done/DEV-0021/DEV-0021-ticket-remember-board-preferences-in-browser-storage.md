@@ -9,6 +9,7 @@ updated: 2026-10-31T09:34:43+08:00
 points: 2
 sprint: SPRINT-0001
 resolved: 2026-10-31T09:34:43+08:00
+rank: 110592
 ---
 
 Keep the web board's view preferences in `localStorage` so a reload or a new tab opens the board the way the user left it.

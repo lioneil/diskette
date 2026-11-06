@@ -11,6 +11,7 @@ updated: 2026-11-02T23:57:23+08:00
 links: {relates: [DEV-0053, DEV-0082]}
 sprint: SPRINT-0002
 resolved: 2026-11-02T23:57:23+08:00
+rank: 97280
 ---
 
 The Planning page's row menu gains Archive and Delete permanently, the same actions the ticket drawer's More actions menu has, so a writer can clear out a ticket while planning without opening it. Requested by the user on 2026-11-02, who asked why the Planning page cannot delete a ticket.

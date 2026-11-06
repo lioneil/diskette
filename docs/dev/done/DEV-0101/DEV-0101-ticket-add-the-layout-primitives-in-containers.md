@@ -12,6 +12,7 @@ updated: 2026-11-06T13:58:17+08:00
 links: {blocks: [DEV-0102, DEV-0103]}
 sprint: SPRINT-0002
 resolved: 2026-11-04T16:20:32+08:00
+rank: 104448
 ---
 
 Part of DEV-0094, the migration of `web/` to the Coding Style Guide in `docs/wiki/coding/`. The audit behind the numbers is the epic's analysis document.

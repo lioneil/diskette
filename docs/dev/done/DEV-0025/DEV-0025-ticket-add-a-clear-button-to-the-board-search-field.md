@@ -9,6 +9,7 @@ updated: 2026-11-01T04:04:05+08:00
 points: 1
 sprint: SPRINT-0001
 resolved: 2026-11-01T04:04:05+08:00
+rank: 113664
 ---
 
 Append an X button to the board toolbar's search field that clears the text in one click.

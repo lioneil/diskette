@@ -12,6 +12,7 @@ created: 2026-11-05T01:17:48+08:00
 updated: 2026-11-06T13:58:18+08:00
 links: {blocks: [DEV-0105]}
 resolved: 2026-11-05T02:08:35+08:00
+rank: 108544
 ---
 
 Part of DEV-0094, the migration of `web/` to the Coding Style Guide in `docs/wiki/coding/`. Split from DEV-0103, which renamed the `TextField`, `TextArea` and `Button` props and merged without the `Modal` half. The design is DEV-0103's, approved on 2026-11-04: its spec and plan (Phase 3, Task 6) carry the full detail and the test list.

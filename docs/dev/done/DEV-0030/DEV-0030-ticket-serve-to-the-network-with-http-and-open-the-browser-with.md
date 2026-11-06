@@ -7,6 +7,7 @@ labels: [Quality of Life]
 created: 2026-10-29T22:10:53+08:00
 updated: 2026-10-29T22:33:00+08:00
 resolved: 2026-10-29T22:33:00+08:00
+rank: 138240
 ---
 
 Two shortcuts for `diskette serve`: `--http` listens on every interface, the same as `--host 0.0.0.0`, and `--open` opens the board in the default browser once it is serving.

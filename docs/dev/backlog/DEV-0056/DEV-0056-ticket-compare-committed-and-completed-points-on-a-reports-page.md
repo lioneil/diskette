@@ -8,6 +8,7 @@ parent: DEV-0017
 created: 2026-11-01T15:07:49+08:00
 updated: 2026-11-04T16:13:43+08:00
 sprint: SPRINT-0005
+rank: 25600
 ---
 
 The sidebar's Reports entry, a disabled placeholder under "Later" today, opens a Reports page whose first report is a velocity chart: the committed and completed points of each closed sprint, side by side, with the average completed over the last three sprints.
