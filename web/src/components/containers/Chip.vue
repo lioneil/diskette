@@ -57,7 +57,7 @@ const sheetColors = {
         :aria-label="props.closeLabel"
         @click="emit('click:close', $event)"
       >
-        <IconX size="x-small" />
+        <Flex tag="span" align="center" justify="center" class="chip-close-icon"><IconX size="x-small" /></Flex>
       </Button>
     </Flex>
   </Sheet>
@@ -109,8 +109,6 @@ const sheetColors = {
 }
 
 .chip-close {
-  display: inline-grid;
-  place-items: center;
   width: 18px;
   height: 18px;
   margin-left: 2px;
@@ -121,6 +119,11 @@ const sheetColors = {
   color: inherit;
   opacity: 0.7;
   cursor: pointer;
+}
+
+.chip-close-icon {
+  width: 100%;
+  height: 100%;
 }
 
 .chip-close:hover,
