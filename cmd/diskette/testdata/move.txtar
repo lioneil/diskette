@@ -11,11 +11,11 @@ grep '^resolved: ' docs/dev/done/ABC-0001/ABC-0001-ticket-first.md
 diskette move ABC-0001 backlog
 ! grep '^resolved:' docs/dev/backlog/ABC-0001/ABC-0001-ticket-first.md
 
-# --index places the ticket in its lane and renumbers order
+# --index places the ticket in its lane by writing a rank before its neighbours
 diskette move ABC-0003 backlog --index 0
-grep '^order: 1$' docs/dev/backlog/ABC-0003/ABC-0003-ticket-third.md
-grep '^order: 2$' docs/dev/backlog/ABC-0001/ABC-0001-ticket-first.md
-grep '^order: 3$' docs/dev/backlog/ABC-0002/ABC-0002-ticket-second.md
+grep '^rank: 1024$' docs/dev/backlog/ABC-0003/ABC-0003-ticket-third.md
+! grep '^rank:' docs/dev/backlog/ABC-0001/ABC-0001-ticket-first.md
+! grep '^rank:' docs/dev/backlog/ABC-0002/ABC-0002-ticket-second.md
 
 # an unknown column suggests the nearest
 ! diskette move ABC-0001 dne

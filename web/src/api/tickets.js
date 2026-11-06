@@ -17,7 +17,6 @@ import { json, send } from '@/api/client.js';
  * @property {string} [due] - The due date.
  * @property {string} [parent] - The code of the parent ticket.
  * @property {string} [sprint] - The code of the sprint the ticket is in.
- * @property {number} [order] - The ticket's place in its lane.
  * @property {number} [rank] - The ticket's rank.
  * @property {string} [created] - When the ticket was created.
  * @property {string} [updated] - When the ticket was last updated.
@@ -119,7 +118,7 @@ export const editTicket = (code, fields, expectedHash, keepalive) =>
  *
  * @param {string} code - The ticket's code.
  * @param {string} column - The column to move to.
- * @param {number | null} [position] - The 0-based place in the column's lane, or null to leave the order alone.
+ * @param {number | null} [position] - The 0-based place among the column's tickets, or null to keep the ticket's rank.
  * @param {boolean} [keepalive] - Whether the browser completes the request while the page goes away.
  * @returns {Promise<Ticket>} The moved ticket.
  * @throws {import('@/api/client.js').ApiError} When the server cannot be reached or refuses the move.

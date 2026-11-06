@@ -8,6 +8,7 @@ labels: [web]
 points: 2
 created: 2026-11-05T02:18:33+08:00
 updated: 2026-11-05T02:18:33+08:00
+rank: 71680
 ---
 
 Completing a sprint on the Planning page fires a burst of confetti from the left and right edges of the window. Requested by the user on 2026-11-05, on closing SPRINT-0002 with every ticket done.

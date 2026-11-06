@@ -2,6 +2,7 @@ package index
 
 import (
 	"database/sql"
+	"encoding/json"
 	"os"
 	"path/filepath"
 	"runtime"
@@ -441,19 +442,6 @@ func codes(list []api.Ticket) []string {
 	return out
 }
 
-func writeRanked(t *testing.T, cfg *config.Config, sprint string) {
-	t.Helper()
-	extra := ""
-	if sprint != "" {
-		extra = "sprint: " + sprint + "\n"
-	}
-	write(t, cfg, "todo", "ABC-0001", "title: A\n"+extra, "")
-	write(t, cfg, "in-progress", "ABC-0002", "title: B\nrank: 2048\n"+extra, "")
-	write(t, cfg, "todo", "ABC-0003", "title: C\nrank: 1024\n"+extra, "")
-	write(t, cfg, "todo", "ABC-0004", "title: D\nrank: 2048\n"+extra, "")
-	write(t, cfg, "todo", "ABC-0005", "title: E\norder: 1\n"+extra, "")
-}
-
 func TestListReadsTheRank(t *testing.T) {
 	cfg, ix := setup(t)
 	write(t, cfg, "todo", "ABC-0001", "title: A\nrank: 2048\n", "")
@@ -470,59 +458,73 @@ func TestListReadsTheRank(t *testing.T) {
 	}
 }
 
-func TestAGroupListsInPlanningOrder(t *testing.T) {
-	want := []string{"ABC-0003", "ABC-0002", "ABC-0004", "ABC-0005", "ABC-0001"}
-	for _, sprint := range []string{"SPRINT-0001", ""} {
-		cfg, ix := setup(t)
-		writeRanked(t, cfg, sprint)
-		if _, err := ix.Refresh(); err != nil {
-			t.Fatal(err)
-		}
-		got, err := ix.List(Query{Sprints: []string{sprint}})
-		if err != nil {
-			t.Fatal(err)
-		}
-		if !slices.Equal(codes(got), want) {
-			t.Errorf("sprint %q listed %v, want %v", sprint, codes(got), want)
-		}
+func writeRanked(t *testing.T, cfg *config.Config, sprint string) {
+	t.Helper()
+	extra := ""
+	if sprint != "" {
+		extra = "sprint: " + sprint + "\n"
 	}
+	write(t, cfg, "todo", "ABC-0001", "title: A\n"+extra, "")
+	write(t, cfg, "in-progress", "ABC-0002", "title: B\nrank: 2048\n"+extra, "")
+	write(t, cfg, "todo", "ABC-0003", "title: C\nrank: 1024\n"+extra, "")
+	write(t, cfg, "todo", "ABC-0004", "title: D\nrank: 2048\n"+extra, "")
+	write(t, cfg, "backlog", "ABC-0005", "title: E\n"+extra, "")
+	write(t, cfg, "done", "ABC-0010", "title: F\nrank: 1024\n"+extra, "")
 }
 
-func TestOtherQueriesKeepColumnOrder(t *testing.T) {
+func TestEveryQueryListsInRankOrder(t *testing.T) {
 	cfg, ix := setup(t)
 	writeRanked(t, cfg, "SPRINT-0001")
 	if _, err := ix.Refresh(); err != nil {
 		t.Fatal(err)
 	}
-	columnOrder := []string{"ABC-0005", "ABC-0001", "ABC-0003", "ABC-0004", "ABC-0002"}
-	for name, q := range map[string]Query{
-		"two sprints": {Sprints: []string{"SPRINT-0001", "SPRINT-0002"}},
-		"no sprint":   {},
+	for name, c := range map[string]struct {
+		q    Query
+		want []string
+	}{
+		"all":      {Query{All: true}, []string{"ABC-0003", "ABC-0010", "ABC-0002", "ABC-0004", "ABC-0001", "ABC-0005"}},
+		"a sprint": {Query{Sprints: []string{"SPRINT-0001"}}, []string{"ABC-0003", "ABC-0010", "ABC-0002", "ABC-0004", "ABC-0001", "ABC-0005"}},
+		"a column": {Query{Columns: []string{"todo"}}, []string{"ABC-0003", "ABC-0004", "ABC-0001"}},
 	} {
-		got, err := ix.List(q)
+		got, err := ix.List(c.q)
 		if err != nil {
 			t.Fatal(err)
 		}
-		if !slices.Equal(codes(got), columnOrder) {
-			t.Errorf("%s listed %v, want %v", name, codes(got), columnOrder)
+		if !slices.Equal(codes(got), c.want) {
+			t.Errorf("%s listed %v, want %v", name, codes(got), c.want)
 		}
-	}
-	got, err := ix.List(Query{Sprints: []string{"SPRINT-0001"}, Columns: []string{"todo"}})
-	if err != nil {
-		t.Fatal(err)
-	}
-	if want := []string{"ABC-0003", "ABC-0004", "ABC-0005", "ABC-0001"}; !slices.Equal(codes(got), want) {
-		t.Errorf("one sprint and a column listed %v, want %v", codes(got), want)
 	}
 }
 
-func TestAnEarlierSchemaIsRebuiltWithRanks(t *testing.T) {
+func TestListReadsNoOrderField(t *testing.T) {
+	cfg, ix := setup(t)
+	write(t, cfg, "todo", "ABC-0001", "title: A\norder: 3\nrank: 1024\n", "")
+	if _, err := ix.Refresh(); err != nil {
+		t.Fatal(err)
+	}
+	got, err := ix.List(Query{})
+	if err != nil || len(got) != 1 {
+		t.Fatalf("%+v %v", got, err)
+	}
+	if got[0].Rank == nil || *got[0].Rank != 1024 {
+		t.Errorf("rank %v", got[0].Rank)
+	}
+	data, err := json.Marshal(got[0])
+	if err != nil {
+		t.Fatal(err)
+	}
+	if strings.Contains(string(data), `"order"`) {
+		t.Errorf("ticket JSON has an order key: %s", data)
+	}
+}
+
+func TestAnEarlierSchemaIsRebuilt(t *testing.T) {
 	cfg, ix := setup(t)
 	write(t, cfg, "todo", "ABC-0001", "title: A\nrank: 1024\n", "")
 	if _, err := ix.Refresh(); err != nil {
 		t.Fatal(err)
 	}
-	if _, err := ix.db.Exec(`UPDATE meta SET value = '5' WHERE key = 'schema_version'`); err != nil {
+	if _, err := ix.db.Exec(`UPDATE meta SET value = '6' WHERE key = 'schema_version'`); err != nil {
 		t.Fatal(err)
 	}
 	ix.Close()

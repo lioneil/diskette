@@ -6,6 +6,7 @@ reporter: lioneil
 labels: [Quality of Life]
 created: 2026-10-29T09:38:56+08:00
 updated: 2026-10-29T09:38:56+08:00
+rank: 48128
 ---
 
 Make `diskette whoami` and `diskette serve` always resolve an identity: the handle set for the clone, else git's user (repository config, then global config), else the operating system user, so a fresh clone never runs without one.

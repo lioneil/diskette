@@ -8,6 +8,7 @@ updated: 2026-11-04T16:13:38+08:00
 points: 2
 links: {relates: [DEV-0063]}
 sprint: SPRINT-0004
+rank: 23552
 ---
 
 Add a ghost variant to the drawer's field dropdowns: no border, no background until hovered or focused, and no border radius. Use it for every field left in the drawer's fields (`.drawer-body > .dk-fields`) and for the status menu in the header.

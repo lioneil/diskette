@@ -9,6 +9,7 @@ created: 2026-11-02T01:02:53+08:00
 updated: 2026-11-02T02:18:29+08:00
 links: {relates: [DEV-0059]}
 resolved: 2026-11-02T02:18:29+08:00
+rank: 93184
 ---
 
 A dropdown menu opened near the bottom of the window runs past the window's bottom edge, because `useDropMenu.js` always opens a menu below its trigger and never flips it above. Found by the headless browser check of the menu tick change on 2026-11-02.

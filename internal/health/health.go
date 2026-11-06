@@ -21,7 +21,7 @@ import (
 )
 
 // Kinds are the kinds of problem, in the order they are reported and fixed.
-var Kinds = []string{"parse", "split", "duplicate", "orphan", "sprint", "sequence", "link", "reference", "priority"}
+var Kinds = []string{"parse", "split", "duplicate", "orphan", "sprint", "sequence", "link", "reference", "priority", "order"}
 
 // finding is a problem with what a fix needs: the absolute paths behind Paths and, for a link, its target.
 type finding struct {
@@ -58,6 +58,7 @@ func scan(cfg *config.Config) ([]finding, error) {
 	s.copies()
 	s.references()
 	s.priorities()
+	s.orders()
 	sort.SliceStable(s.found, func(i, j int) bool {
 		return slices.Index(Kinds, s.found[i].Kind) < slices.Index(Kinds, s.found[j].Kind)
 	})
@@ -299,5 +300,40 @@ func (s *scanner) priorities() {
 		if now, renamed := store.RenamedPriorities[old]; renamed {
 			s.add("priority", filepath.Base(filepath.Dir(path)), old+" is now "+now, path)
 		}
+	}
+}
+
+// orders finds ticket files that still hold the retired order: key and ticket files that share a rank with another
+// file. A code held by more than one file is left out, since it is reported as a duplicate or a split.
+func (s *scanner) orders() {
+	var held, shared []string
+	ranked := map[int][]string{}
+	for _, path := range s.ticketPaths() {
+		if len(s.files[filepath.Base(filepath.Dir(path))]) > 1 {
+			continue
+		}
+		d := s.tickets[path]
+		if d.GetInt("order") != nil {
+			held = append(held, path)
+		}
+		if rank := d.GetInt("rank"); rank != nil {
+			ranked[*rank] = append(ranked[*rank], path)
+		}
+	}
+	for _, paths := range ranked {
+		if len(paths) > 1 {
+			shared = append(shared, paths...)
+		}
+	}
+	sort.Strings(shared)
+	if len(held) > 0 {
+		verb := "hold"
+		if len(held) == 1 {
+			verb = "holds"
+		}
+		s.add("order", "", fmt.Sprintf("%s %s order:, which is retired; run diskette doctor --fix", counted(len(held), "ticket"), verb), held[0])
+	}
+	if len(shared) > 0 {
+		s.add("order", "", fmt.Sprintf("%d tickets share a rank with another ticket; run diskette doctor --fix", len(shared)), shared[0])
 	}
 }

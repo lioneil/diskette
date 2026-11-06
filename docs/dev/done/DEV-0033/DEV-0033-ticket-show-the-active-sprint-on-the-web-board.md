@@ -9,6 +9,7 @@ created: 2026-10-29T23:08:51+08:00
 updated: 2026-10-31T16:09:52+08:00
 sprint: SPRINT-0001
 resolved: 2026-10-31T16:09:52+08:00
+rank: 116736
 ---
 
 Show the active sprint on the web board: its name, the days left and its done over scope points, with a click that filters the board to its tickets.

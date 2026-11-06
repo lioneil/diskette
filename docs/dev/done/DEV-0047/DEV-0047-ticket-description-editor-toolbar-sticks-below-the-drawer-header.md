@@ -9,6 +9,7 @@ sprint: SPRINT-0001
 created: 2026-11-01T01:44:52+08:00
 updated: 2026-11-01T01:49:11+08:00
 resolved: 2026-11-01T01:49:11+08:00
+rank: 123904
 ---
 
 While the description editor is open in the ticket drawer, scrolling the drawer pins the formatting toolbar 16px below the drawer header. The description text scrolls through that gap, above the toolbar.

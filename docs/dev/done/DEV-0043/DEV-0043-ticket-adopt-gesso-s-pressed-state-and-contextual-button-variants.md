@@ -10,6 +10,7 @@ created: 2026-10-31T09:20:12+08:00
 updated: 2026-10-31T10:15:44+08:00
 labels: [web]
 resolved: 2026-10-31T10:15:44+08:00
+rank: 121856
 ---
 
 Gesso v13 gives every button a pressed state and adds the contextual variants, and v12 raised the contrast of `--text-dim`. The board follows Gesso as its style guide, and its `web/src/styles/imago-tokens.css` and `web/src/styles/imago-components.css` are verbatim copies of Gesso v11. Bring both up to v13 as Gesso writes them:

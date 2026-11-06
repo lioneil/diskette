@@ -5,6 +5,48 @@ import (
 	"testing"
 )
 
+func TestMoveIndexPlacesATicketInItsColumn(t *testing.T) {
+	t.Chdir(t.TempDir())
+	if code, _, _ := run(t, "init", "--key", "ABC"); code != 0 {
+		t.Fatal("init failed")
+	}
+	for _, title := range []string{"A", "B", "C"} {
+		if code, _, _ := run(t, "new", title, "--column", "todo"); code != 0 {
+			t.Fatal("new failed")
+		}
+	}
+	if code, _, stderr := run(t, "move", "ABC-0003", "todo", "--index", "0"); code != 0 {
+		t.Fatalf("move: %d %s", code, stderr)
+	}
+	_, stdout, _ := run(t, "list", "column=todo")
+	if lines := strings.Split(stdout, "\n"); len(lines) < 2 || !strings.HasPrefix(lines[1], "ABC-0003") {
+		t.Errorf("list printed\n%s", stdout)
+	}
+	_, help, _ := run(t, "move", "--help")
+	if !strings.Contains(help, "0-based place among the column's tickets") {
+		t.Errorf("help\n%s", help)
+	}
+}
+
+func TestListFollowsRankForEveryQuery(t *testing.T) {
+	t.Chdir(t.TempDir())
+	if code, _, _ := run(t, "init", "--key", "ABC"); code != 0 {
+		t.Fatal("init failed")
+	}
+	for _, title := range []string{"A", "B", "C"} {
+		if code, _, _ := run(t, "new", title, "--column", "todo"); code != 0 {
+			t.Fatal("new failed")
+		}
+	}
+	if code, _, stderr := run(t, "move", "ABC-0003", "todo", "--index", "0"); code != 0 {
+		t.Fatalf("move: %d %s", code, stderr)
+	}
+	_, stdout, _ := run(t, "list")
+	if first, last := strings.Index(stdout, "ABC-0003"), strings.Index(stdout, "ABC-0001"); first < 0 || last < 0 || first > last {
+		t.Errorf("list printed\n%s", stdout)
+	}
+}
+
 func TestEditPositionPlacesATicket(t *testing.T) {
 	t.Chdir(t.TempDir())
 	if code, _, _ := run(t, "init", "--key", "ABC"); code != 0 {

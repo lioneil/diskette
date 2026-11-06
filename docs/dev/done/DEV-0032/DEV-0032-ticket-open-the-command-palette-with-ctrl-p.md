@@ -7,6 +7,7 @@ reporter: lioneil
 created: 2026-10-29T23:04:00+08:00
 updated: 2026-10-29T23:04:14+08:00
 resolved: 2026-10-29T23:04:14+08:00
+rank: 139264
 ---
 
 Open the web board's command palette with Ctrl+P (⌘P on macOS) in place of Ctrl+K.

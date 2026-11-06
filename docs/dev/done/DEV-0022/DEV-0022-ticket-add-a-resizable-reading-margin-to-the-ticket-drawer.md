@@ -10,6 +10,7 @@ points: 2
 sprint: SPRINT-0001
 assignee: lioneil
 resolved: 2026-11-01T01:40:32+08:00
+rank: 111616
 ---
 
 Give the ticket drawer a blank, draggable margin on its right side, as agent-kit's docs board has, so the drawer can sit inward from the screen edge and its text column can be set to a comfortable reading width. Both widths are saved.

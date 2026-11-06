@@ -10,6 +10,7 @@ updated: 2026-11-03T01:54:17+08:00
 links: {relates: [DEV-0025, DEV-0052, DEV-0083]}
 sprint: SPRINT-0002
 resolved: 2026-11-03T01:54:17+08:00
+rank: 96256
 ---
 
 The Planning page gets a search field that narrows every sprint and the Backlog to the rows whose code or title match, so a writer can find a ticket in a long Backlog without scrolling. Requested by the user on 2026-11-02.

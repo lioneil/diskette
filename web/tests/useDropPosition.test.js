@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { useDropPosition } from '@/composables/useDropPosition.js';
 
-const { dropPosition, placeCard } = useDropPosition();
+const { dropPosition } = useDropPosition();
 
 // A lane of five cards in manual order. A filter hides B and D, so the board shows A, C and E.
 const lane = ['A', 'B', 'C', 'D', 'E'];
@@ -29,32 +29,5 @@ describe('dropPosition', () => {
   it('sends a card with no visible neighbor to the bottom', () => {
     expect(dropPosition(lane, 'X')).toBe(5);
     expect(dropPosition(lane, 'C', {})).toBe(4);
-  });
-});
-
-describe('placeCard', () => {
-  const board = [
-    { code: 'A', column: 'todo' },
-    { code: 'B', column: 'todo' },
-    { code: 'C', column: 'todo' },
-    { code: 'X', column: 'backlog' },
-  ];
-  const shown = (tickets) => tickets.map((t) => `${t.code}:${t.column}`);
-
-  it('moves a card into another lane at a position', () => {
-    expect(shown(placeCard(board, 'X', 'todo', 1))).toEqual(['A:todo', 'X:todo', 'B:todo', 'C:todo']);
-  });
-
-  it('reorders a card inside its lane', () => {
-    expect(shown(placeCard(board, 'C', 'todo', 0))).toEqual(['C:todo', 'A:todo', 'B:todo', 'X:backlog']);
-  });
-
-  it('puts a card at the bottom of a lane for a position past its end', () => {
-    expect(shown(placeCard(board, 'A', 'backlog', 9))).toEqual(['B:todo', 'C:todo', 'X:backlog', 'A:backlog']);
-  });
-
-  it('leaves the board it was given as it was', () => {
-    placeCard(board, 'X', 'todo', 0);
-    expect(shown(board)).toEqual(['A:todo', 'B:todo', 'C:todo', 'X:backlog']);
   });
 });

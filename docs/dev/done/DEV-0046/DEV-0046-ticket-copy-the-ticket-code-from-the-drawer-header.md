@@ -10,6 +10,7 @@ sprint: SPRINT-0001
 created: 2026-11-01T01:09:14+08:00
 updated: 2026-11-01T01:40:32+08:00
 resolved: 2026-11-01T01:40:32+08:00
+rank: 122880
 ---
 
 Add a copy button right after the ticket code in the ticket drawer's header, so the code can be copied in one click. Requested in chat on 2026-11-01, with a screenshot marking the spot beside `DEV-0022`.

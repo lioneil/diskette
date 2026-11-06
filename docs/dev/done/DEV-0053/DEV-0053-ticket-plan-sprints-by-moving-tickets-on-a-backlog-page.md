@@ -9,6 +9,7 @@ sprint: SPRINT-0002
 created: 2026-11-01T15:07:49+08:00
 updated: 2026-11-02T18:54:02+08:00
 resolved: 2026-11-02T18:54:02+08:00
+rank: 89088
 ---
 
 On the Planning page (DEV-0052), a writer moves tickets between the groups, the active sprint, each planned sprint and the Backlog, by dragging their rows or from the keyboard, and reorders them within a group. A row menu with "Move to sprint" does the same where there is no drag and no Alt key, as on a phone. Each group's heading shows its ticket count and point total, which update as tickets move.

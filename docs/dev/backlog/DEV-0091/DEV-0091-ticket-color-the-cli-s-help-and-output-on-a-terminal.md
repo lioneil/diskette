@@ -6,6 +6,7 @@ reporter: lioneil
 points: 5
 created: 2026-11-03T08:38:48+08:00
 updated: 2026-11-03T08:38:48+08:00
+rank: 64512
 ---
 
 Color every human-readable thing the `diskette` CLI prints on a terminal: `diskette --help`, each `diskette <command> --help`, the usage line printed after a wrong flag, and the output of every command. Today only `list`'s table (bold header and codes, dim status) and the INFO, WARN and ERROR badges are colored; the help text and the other commands print plain text.

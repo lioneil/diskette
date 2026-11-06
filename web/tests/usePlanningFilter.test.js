@@ -36,11 +36,11 @@ async function load() {
   useSprints().sprints.value = [active, closedSprint];
   useSprints().isLoaded.value = true;
   useBoard().tickets.value = [
-    ticket('PLN-0002', 'Pay with a saved card', { sprint: 'SPRINT-0003' }),
-    ticket('PLN-0007', 'Cart icon badge', { sprint: 'SPRINT-0003' }),
-    ticket('PLN-0005', 'Coupon field', { sprint: 'SPRINT-0003' }),
-    ticket('PLN-0006', 'Empty cart message', { sprint: 'SPRINT-0003' }),
-    ticket('PLN-0003', 'Fix the total rounding', { sprint: 'SPRINT-0003' }),
+    ticket('PLN-0002', 'Pay with a saved card', { sprint: 'SPRINT-0003', rank: 1024 }),
+    ticket('PLN-0007', 'Cart icon badge', { sprint: 'SPRINT-0003', rank: 2048 }),
+    ticket('PLN-0005', 'Coupon field', { sprint: 'SPRINT-0003', rank: 3072 }),
+    ticket('PLN-0006', 'Empty cart message', { sprint: 'SPRINT-0003', rank: 4096 }),
+    ticket('PLN-0003', 'Fix the total rounding', { sprint: 'SPRINT-0003', rank: 5120 }),
     ticket('PLN-0008', 'Wishlist page'),
     ticket('PLN-0010', 'Order history'),
     ticket('PLN-0011', 'Old cart work', { sprint: 'SPRINT-0001', column: 'done' }),

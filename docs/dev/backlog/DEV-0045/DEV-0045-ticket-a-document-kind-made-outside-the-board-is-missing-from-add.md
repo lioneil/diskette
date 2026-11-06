@@ -8,6 +8,7 @@ labels: [web]
 points: 3
 created: 2026-10-31T10:09:44+08:00
 updated: 2026-10-31T10:09:48+08:00
+rank: 55296
 ---
 
 The board's Add document dialog suggests the document kinds from `meta.doc_kinds`, which the board loads once and only fetches again after the event stream reconnects. A new custom kind made from the CLI or by an agent therefore never appears among the suggestions until the page reloads, though the document itself shows on the card and in the drawer right away. The live updates that make documents appear are also untested for documents: the server's event test covers a comment file and the board has no test of `useLiveUpdates` at all. This ticket fixes the stale suggestions and adds those tests.

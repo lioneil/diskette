@@ -10,6 +10,7 @@ sprint: SPRINT-0003
 created: 2026-11-06T22:11:39+08:00
 updated: 2026-11-06T22:19:01+08:00
 resolved: 2026-11-06T22:19:01+08:00
+rank: 140288
 ---
 
 Validation and error messages use casual wording ("A sprint needs a name") where users expect the familiar pattern ("Sprint name is required"). Reported by the owner on 2026-11-06.

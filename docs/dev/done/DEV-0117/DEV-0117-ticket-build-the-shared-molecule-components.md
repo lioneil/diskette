@@ -12,6 +12,7 @@ updated: 2026-11-06T13:58:18+08:00
 links: {blocks: [DEV-0106, DEV-0107, DEV-0118, DEV-0108, DEV-0109, DEV-0110, DEV-0113]}
 sprint: SPRINT-0003
 resolved: 2026-11-05T21:58:08+08:00
+rank: 14336
 ---
 
 Part of DEV-0094, the migration of `web/` to the Coding Style Guide in `docs/wiki/coding/`. The audit behind the list is the section "Molecule audit: primitives, atoms and repeated markup" in the epic's analysis document, subsection "Repeated markup". Split from DEV-0106: this ticket builds the components that more than one folder uses, and does not convert call sites. Each folder's migration ticket converts its own call sites to them.

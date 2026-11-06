@@ -6,6 +6,7 @@ reporter: lioneil
 labels: [web]
 created: 2026-10-30T23:48:43+08:00
 updated: 2026-10-30T23:48:43+08:00
+rank: 53248
 ---
 
 `npm --prefix web run build` prints Vite's warning that some chunks are larger than 500 kB after minification. The board's first load is 74 KB gzipped against the 150 KB budget; two lazily loaded chunks cause the warning, and a warning that always prints hides a real regression in the initial bundle.

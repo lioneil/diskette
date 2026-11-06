@@ -9,6 +9,7 @@ sprint: SPRINT-0001
 created: 2026-11-01T10:11:34+08:00
 updated: 2026-11-01T11:22:36+08:00
 resolved: 2026-11-01T11:22:36+08:00
+rank: 124928
 ---
 
 Move the ticket drawer's "Add link" and "Add document" buttons up into their section headings, as a small `+ Add` button beside the count, and set the empty-state lines in italics.

@@ -7,6 +7,7 @@ labels: [web]
 points: 1
 created: 2026-11-06T01:56:38+08:00
 updated: 2026-11-06T01:56:46+08:00
+rank: 77824
 ---
 
 In a ticket's Add a link row, the link kind dropdown's arrow covers the end of its label ("Blocks"), and the Cancel button is shorter than the dropdown and the search field beside it. Reported by the user on 2026-11-06.

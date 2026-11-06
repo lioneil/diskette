@@ -15,7 +15,6 @@ type Ticket struct {
 	Due      string   `json:"due,omitempty"`
 	Parent   string   `json:"parent,omitempty"`
 	Sprint   string   `json:"sprint,omitempty"`
-	Order    *int     `json:"order,omitempty"`
 	Rank     *int     `json:"rank,omitempty"`
 	Created  string   `json:"created,omitempty"`
 	Updated  string   `json:"updated,omitempty"`

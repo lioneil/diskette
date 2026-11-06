@@ -10,22 +10,22 @@ const ARROWS = ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'];
 
 /**
  * Moves the focused card with Alt and an arrow key: up or down one visible place in its lane, left or right to the
- * bottom of the nearest lane that is not collapsed, where the card stays in sight and keeps the focus. The move is
- * announced for a screen reader.
+ * nearest lane that is not collapsed. A card moved to another lane keeps its rank and appears where that rank places
+ * it there. The card keeps the focus and scrolls into sight, and the move is announced for a screen reader.
  *
  * @returns {{
  *   onMoveKey: (e: globalThis.KeyboardEvent) => Promise<void>,
  * }} The keydown handler that moves the card.
  */
 export const useCardMoveKeys = () => {
-  const { tickets, columnTitle } = useBoard();
+  const { ordered, columnTitle } = useBoard();
   const { sort, viewColumns, collapsed } = useBoardView();
   const { dropPosition } = useDropPosition();
   const { canWrite } = useMeta();
   const { move } = useTicketWrites();
   const { announce } = useAnnounce();
 
-  const lane = (column) => tickets.value.filter((t) => t.column === column).map((t) => t.code);
+  const lane = (column) => ordered.value.filter((t) => t.column === column).map((t) => t.code);
 
   const moveWithin = (code, column, shown, key) => {
     if (sort.field !== 'manual') {
@@ -62,9 +62,11 @@ export const useCardMoveKeys = () => {
     const moved = vertical ? moveWithin(code, column, shown, e.key) : moveAcross(code, column, e.key);
     if (!moved) return;
     await nextTick();
-    /** @type {HTMLElement | null} */ (document.querySelector(`.kcard[data-code="${CSS.escape(code)}"]`))?.focus({
-      preventScroll: true,
-    });
+    const moving = /** @type {HTMLElement | null} */ (
+      document.querySelector(`.kcard[data-code="${CSS.escape(code)}"]`)
+    );
+    moving?.focus({ preventScroll: true });
+    moving?.scrollIntoView({ block: 'nearest' });
   };
 
   return { onMoveKey };

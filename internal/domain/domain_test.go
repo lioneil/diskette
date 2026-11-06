@@ -317,16 +317,17 @@ func TestMoveStampsResolvedAndReordersTheLane(t *testing.T) {
 	if !slices.Equal(codes, []string{"ABC-0003", "ABC-0001", "ABC-0002"}) {
 		t.Errorf("lane %v", codes)
 	}
+}
 
-	if lane[0].Order == nil || *lane[0].Order != 1 {
-		t.Fatalf("order before the move: %v", lane[0].Order)
-	}
-	elsewhere, err := s.Move("ABC-0003", "todo", nil)
+func TestMoveKeepsTheRankAcrossColumns(t *testing.T) {
+	s := setup(t)
+	placeTickets(t, s, placed{"backlog", 2048})
+	moved, err := s.Move("ABC-0001", "todo", nil)
 	if err != nil {
 		t.Fatal(err)
 	}
-	if elsewhere.Order != nil || strings.Contains(read(t, s, elsewhere.Path), "order:") {
-		t.Errorf("order survived a move to another column: %v", elsewhere.Order)
+	if moved.Rank == nil || *moved.Rank != 2048 || !strings.Contains(read(t, s, moved.Path), "rank: 2048") {
+		t.Errorf("rank after a column move: %v", moved.Rank)
 	}
 }
 
@@ -384,7 +385,7 @@ func changed(before, after map[string]string) []string {
 	return out
 }
 
-// laneWithAPartlyReadMiddle builds todo = A(1), B(2, partly read), C(3) plus D in backlog.
+// laneWithAPartlyReadMiddle builds todo = A (rank 1024), B (partly read, so it has no readable rank), C (rank 3072) plus D in backlog with rank 2048.
 func laneWithAPartlyReadMiddle(t *testing.T) *Service {
 	t.Helper()
 	s := setup(t)
@@ -398,11 +399,14 @@ func laneWithAPartlyReadMiddle(t *testing.T) *Service {
 			t.Fatal(err)
 		}
 	}
+	writeRank(t, s, "ABC-0001", 1024)
+	writeRank(t, s, "ABC-0003", 3072)
+	writeRank(t, s, "ABC-0004", 2048)
 	b, err := s.Get("ABC-0002")
 	if err != nil {
 		t.Fatal(err)
 	}
-	broken := "---\ntitle: B\norder: 2\nnotes: [unclosed\n  - item\n---\n\nBody.\n"
+	broken := "---\ntitle: B\nnotes: [unclosed\n  - item\n---\n\nBody.\n"
 	if err := os.WriteFile(filepath.Join(s.Config().Dir, filepath.FromSlash(b.Path)), []byte(broken), 0o644); err != nil {
 		t.Fatal(err)
 	}
@@ -412,19 +416,60 @@ func laneWithAPartlyReadMiddle(t *testing.T) *Service {
 func TestMoveIntoALaneWithAPartlyReadNeighbourChangesNothing(t *testing.T) {
 	s := laneWithAPartlyReadMiddle(t)
 	before := snapshot(t, s)
-	top := 0
-	if _, err := s.Move("ABC-0004", "todo", &top); fail.As(err).Kind != fail.Validation {
+	end, two := 3, 2
+	if _, err := s.Move("ABC-0004", "todo", &end); fail.As(err).Kind != fail.Validation {
 		t.Fatalf("cross-column move: %v", err)
 	}
 	if after := snapshot(t, s); !maps.Equal(before, after) {
 		t.Errorf("files changed or moved: %v", changed(before, after))
 	}
-	if _, err := s.Move("ABC-0003", "todo", &top); fail.As(err).Kind != fail.Validation {
+	if _, err := s.Move("ABC-0003", "todo", &two); fail.As(err).Kind != fail.Validation {
 		t.Fatalf("same-column move: %v", err)
 	}
 	if after := snapshot(t, s); !maps.Equal(before, after) {
 		t.Errorf("files changed after the same-column move: %v", changed(before, after))
 	}
+}
+
+func TestAMoveIntoAnEmptyLaneWritesOnlyTheMovedTicket(t *testing.T) {
+	s := setup(t)
+	for i := 0; i < 8; i++ {
+		if _, err := s.Create(NewTicket{Title: "T" + strconv.Itoa(i), Column: "backlog"}); err != nil {
+			t.Fatal(err)
+		}
+	}
+	before := snapshot(t, s)
+	zero := 0
+	if _, err := s.Move("ABC-0001", "review", &zero); err != nil {
+		t.Fatal(err)
+	}
+	if got := changed(before, snapshot(t, s)); len(got) != 2 {
+		t.Errorf("changed %v, want only the moved ticket's old and new path", got)
+	}
+	if r := rankOf(t, s, "ABC-0001"); r != nil {
+		t.Errorf("ABC-0001 rank %d, want none", *r)
+	}
+	list, err := s.List(index.Query{})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(list) == 0 || list[0].Code != "ABC-0001" {
+		t.Errorf("the list has %d tickets and does not start with ABC-0001", len(list))
+	}
+}
+
+func TestAMoveToTheEndOfALaneThatAlreadyFitsWritesOnlyTheMove(t *testing.T) {
+	s := setup(t)
+	placeTickets(t, s, placed{"todo", 1024}, placed{"todo", 2048}, placed{"done", 3072})
+	before := snapshot(t, s)
+	two := 2
+	if _, err := s.Move("ABC-0003", "todo", &two); err != nil {
+		t.Fatal(err)
+	}
+	if got := changed(before, snapshot(t, s)); len(got) != 2 {
+		t.Errorf("changed %v, want only the moved ticket's old and new path", got)
+	}
+	wantRank(t, s, "ABC-0003", 3072)
 }
 
 func TestArchiveThenRemove(t *testing.T) {
@@ -1296,16 +1341,16 @@ func TestTicketsListsTheTicketsInNoSprint(t *testing.T) {
 		}
 		return out
 	}
-	if got := codes(index.Query{Sprints: []string{""}}); !slices.Equal(got, []string{"ABC-0004", "ABC-0003"}) {
+	if got := codes(index.Query{Sprints: []string{""}}); !slices.Equal(got, []string{"ABC-0003", "ABC-0004"}) {
 		t.Errorf("no sprint: %v", got)
 	}
-	if got := codes(index.Query{Sprints: []string{"", two.Code}}); !slices.Equal(got, []string{"ABC-0002", "ABC-0004", "ABC-0003"}) {
+	if got := codes(index.Query{Sprints: []string{"", two.Code}}); !slices.Equal(got, []string{"ABC-0002", "ABC-0003", "ABC-0004"}) {
 		t.Errorf("no sprint or %s: %v", two.Code, got)
 	}
 	if got := codes(index.Query{Sprints: []string{"current"}}); !slices.Equal(got, []string{"ABC-0001"}) {
 		t.Errorf("current: %v", got)
 	}
-	if got := codes(index.Query{Sprints: []string{""}, All: true}); !slices.Equal(got, []string{"ABC-0004", "ABC-0003", "ABC-0005"}) {
+	if got := codes(index.Query{Sprints: []string{""}, All: true}); !slices.Equal(got, []string{"ABC-0003", "ABC-0004", "ABC-0005"}) {
 		t.Errorf("all: %v", got)
 	}
 }
@@ -1726,6 +1771,10 @@ func TestPlanRanks(t *testing.T) {
 		{"no room", "[A:1, B:2, C:3]", "C", 1, map[string]int{"A": 1024, "C": 2048, "B": 3072}},
 		{"no room with an unranked mover", "[A:1, B:2, C:-]", "C", 1, map[string]int{"A": 1024, "C": 2048, "B": 3072}},
 		{"no room leaves the unranked tail", "[A:5, B:6, C:7, D:-, E:-]", "E", 1, map[string]int{"A": 1024, "E": 2048, "B": 3072, "C": 4096}},
+		{"widens to a bounded right side", "[A:1000, B:1001, C:3000, D:9000]", "C", 1, map[string]int{"A": 2250, "C": 4500, "B": 6750}},
+		{"the very top with rank 1 above nothing", "[A:1, B:2]", "B", 0, map[string]int{"B": 1024, "A": 2048}},
+		{"the very bottom", "[A:1024, B:1025]", "A", 1, map[string]int{"A": 2049}},
+		{"unranked below the spot", "[A:5, B:6, C:-]", "C", 1, map[string]int{"A": 1024, "C": 2048, "B": 3072}},
 		{"the same place, ranked", "[A:1024, B:2048, C:3072]", "B", 1, map[string]int{}},
 		{"the same place, unranked", "[A:-, B:-]", "B", 1, map[string]int{}},
 		{"a position past the end clamps", "[A:1024, B:2048]", "A", 99, map[string]int{"A": 3072}},
@@ -1782,53 +1831,219 @@ func writeRank(t *testing.T, s *Service, code string, rank int) {
 	}
 }
 
-func TestPlanRankWritesOnlyTheTicketsWhoseRankChanges(t *testing.T) {
-	s := setup(t)
-	sprint, codes := sprintOfThree(t, s)
-	for i, c := range codes {
-		writeRank(t, s, c, (i+1)*1024)
+func TestInsertAt(t *testing.T) {
+	cases := []struct {
+		name     string
+		rows     string
+		view     []string
+		code     string
+		pos      int
+		wantAt   int
+		wantSame bool
+	}{
+		{"before the view member at the place", "[A:1024, B:2048, C:3072, D:4096]", []string{"A", "C"}, "D", 1, 2, false},
+		{"after the view's last member", "[A:1024, B:2048, C:3072, D:4096]", []string{"B", "C"}, "A", 2, 2, false},
+		{"an empty view goes to the end", "[A:1024, B:2048, C:3072, D:4096]", []string{}, "X", 0, 4, false},
+		{"a position past the end clamps", "[A:1024, B:2048, C:3072, D:4096]", []string{"B", "C"}, "A", 99, 2, false},
+		{"the current place", "[A:1024, B:2048, C:3072, D:4096]", []string{"A", "C", "D"}, "D", 2, 0, true},
+		{"the code is in another view", "[A:1024, B:2048, C:3072]", []string{"A", "C"}, "B", 2, 2, false},
+		{"an empty view with the code in the order", "[A:1024, B:2048, C:3072]", []string{}, "A", 0, 0, true},
+		{"every view member precedes the code", "[A:1024, B:2048, C:3072]", []string{"A", "B"}, "C", 2, 0, true},
 	}
-	before := snapshot(t, s)
-	third, err := s.load(codes[2])
-	if err != nil {
-		t.Fatal(err)
-	}
-	moved, others, err := s.planRank(third, sprint, 1)
-	if err != nil || !moved || len(others) != 0 {
-		t.Fatalf("moved %v, others %d, err %v", moved, len(others), err)
-	}
-	if n := third.Doc.GetInt("rank"); n == nil || *n != 1536 {
-		t.Errorf("rank %v", n)
-	}
-	if after := snapshot(t, s); !maps.Equal(before, after) {
-		t.Errorf("planning wrote %v", changed(before, after))
+	for _, c := range cases {
+		t.Run(c.name, func(t *testing.T) {
+			at, same := insertAt(parseRankRows(c.rows), c.view, c.code, c.pos)
+			if at != c.wantAt || same != c.wantSame {
+				t.Errorf("insertAt gave (%d, %v), want (%d, %v)", at, same, c.wantAt, c.wantSame)
+			}
+		})
 	}
 }
 
-func TestPlanRankOfAPartlyReadNeighbourFailsBeforeAnyWrite(t *testing.T) {
-	s := setup(t)
-	sprint, codes := sprintOfThree(t, s)
-	middle, err := s.Get(codes[1])
+// laneOf lists the codes of a column's lane in order.
+func laneOf(t *testing.T, s *Service, column string) []string {
+	t.Helper()
+	lane, err := s.laneCodes(column)
 	if err != nil {
 		t.Fatal(err)
 	}
-	broken := "---\ntitle: B\nsprint: " + sprint + "\nnotes: [unclosed\n  - item\n---\n\nBody.\n"
-	if err := os.WriteFile(filepath.Join(s.Config().Dir, filepath.FromSlash(middle.Path)), []byte(broken), 0o644); err != nil {
-		t.Fatal(err)
+	return lane
+}
+
+// placed is a ticket for placeTickets: the column it is in and its rank, 0 for none.
+type placed struct {
+	column string
+	rank   int
+}
+
+// placeTickets creates one ticket per entry, ABC-0001 on, in its column and with its rank.
+func placeTickets(t *testing.T, s *Service, tickets ...placed) {
+	t.Helper()
+	for i, p := range tickets {
+		tk, err := s.Create(NewTicket{Title: "T" + strconv.Itoa(i)})
+		if err != nil {
+			t.Fatal(err)
+		}
+		if _, err := s.Move(tk.Code, p.column, nil); err != nil {
+			t.Fatal(err)
+		}
+		if p.rank > 0 {
+			writeRank(t, s, tk.Code, p.rank)
+		}
 	}
-	if _, err := s.ix.Refresh(); err != nil {
-		t.Fatal(err)
+}
+
+func TestPlaceBetweenNeighboursWritesOneFile(t *testing.T) {
+	start := func() *Service {
+		s := setup(t)
+		placeTickets(t, s, placed{"todo", 1024}, placed{"done", 2048}, placed{"todo", 3072})
+		return s
 	}
+	s := start()
 	before := snapshot(t, s)
-	first, err := s.load(codes[0])
-	if err != nil {
+	zero := 0
+	if _, err := s.Move("ABC-0003", "todo", &zero); err != nil {
 		t.Fatal(err)
 	}
-	if _, _, err := s.planRank(first, sprint, 2); err == nil || fail.As(err).Kind != fail.Validation {
+	if got := laneOf(t, s, "todo"); !slices.Equal(got, []string{"ABC-0003", "ABC-0001"}) {
+		t.Errorf("lane %v", got)
+	}
+	wantRank(t, s, "ABC-0003", 512)
+	wantRank(t, s, "ABC-0002", 2048)
+	if got := changed(before, snapshot(t, s)); !slices.Equal(got, []string{fileOf(t, s, "ABC-0003")}) {
+		t.Errorf("changed %v", got)
+	}
+
+	s = start()
+	before = snapshot(t, s)
+	one := 1
+	if _, err := s.Move("ABC-0001", "todo", &one); err != nil {
+		t.Fatal(err)
+	}
+	if got := laneOf(t, s, "todo"); !slices.Equal(got, []string{"ABC-0003", "ABC-0001"}) {
+		t.Errorf("lane %v", got)
+	}
+	wantRank(t, s, "ABC-0001", 4096)
+	if got := changed(before, snapshot(t, s)); !slices.Equal(got, []string{fileOf(t, s, "ABC-0001")}) {
+		t.Errorf("changed %v", got)
+	}
+}
+
+func TestPlaceAmongUnrankedRanksOnlyTheTicketsAbove(t *testing.T) {
+	s := setup(t)
+	placeTickets(t, s, placed{"todo", 0}, placed{"todo", 0}, placed{"todo", 0}, placed{"todo", 0}, placed{"todo", 0})
+	before := snapshot(t, s)
+	two := 2
+	if _, err := s.Move("ABC-0005", "todo", &two); err != nil {
+		t.Fatal(err)
+	}
+	wantRank(t, s, "ABC-0001", 1024)
+	wantRank(t, s, "ABC-0002", 2048)
+	wantRank(t, s, "ABC-0005", 3072)
+	for _, code := range []string{"ABC-0003", "ABC-0004"} {
+		if rankOf(t, s, code) != nil {
+			t.Errorf("%s was ranked", code)
+		}
+	}
+	if got := laneOf(t, s, "todo"); !slices.Equal(got, []string{"ABC-0001", "ABC-0002", "ABC-0005", "ABC-0003", "ABC-0004"}) {
+		t.Errorf("lane %v", got)
+	}
+	want := []string{fileOf(t, s, "ABC-0001"), fileOf(t, s, "ABC-0002"), fileOf(t, s, "ABC-0005")}
+	slices.Sort(want)
+	if got := changed(before, snapshot(t, s)); !slices.Equal(got, want) {
+		t.Errorf("changed %v, want %v", got, want)
+	}
+}
+
+func TestPlaceWithNoGapRespacesTheWholeOrderAndKeepsEveryView(t *testing.T) {
+	s := setup(t)
+	placeTickets(t, s, placed{"todo", 1}, placed{"todo", 2}, placed{"done", 2}, placed{"todo", 3})
+	one := 1
+	if _, err := s.Move("ABC-0004", "todo", &one); err != nil {
+		t.Fatal(err)
+	}
+	wantRank(t, s, "ABC-0001", 1024)
+	wantRank(t, s, "ABC-0004", 2048)
+	wantRank(t, s, "ABC-0002", 3072)
+	wantRank(t, s, "ABC-0003", 4096)
+	if got := laneOf(t, s, "todo"); !slices.Equal(got, []string{"ABC-0001", "ABC-0004", "ABC-0002"}) {
+		t.Errorf("lane %v", got)
+	}
+}
+
+func TestAFourteenMoveRunIntoOneSpotWritesAWindowAndKeepsTheOrder(t *testing.T) {
+	s := setup(t)
+	var tickets []placed
+	for i := 1; i <= 40; i++ {
+		tickets = append(tickets, placed{"todo", i * 1024})
+	}
+	placeTickets(t, s, tickets...)
+	model := laneOf(t, s, "todo")
+	for n := range 14 {
+		before := snapshot(t, s)
+		last := model[len(model)-1]
+		pos := 20
+		if _, err := s.Move(last, "todo", &pos); err != nil {
+			t.Fatal(err)
+		}
+		model = slices.Insert(model[:len(model)-1], pos, last)
+		if got := changed(before, snapshot(t, s)); len(got) > 8 {
+			t.Errorf("move %d changed %d files: %v", n+1, len(got), got)
+		}
+		list, err := s.List(index.Query{Columns: []string{"todo"}})
+		if err != nil {
+			t.Fatal(err)
+		}
+		var codes []string
+		for _, l := range list {
+			codes = append(codes, l.Code)
+		}
+		if !slices.Equal(codes, model) {
+			t.Fatalf("move %d: lane %v, want %v", n+1, codes, model)
+		}
+	}
+}
+
+func TestARespaceAtTheVeryTopKeepsTheRestInPlace(t *testing.T) {
+	s := setup(t)
+	placeTickets(t, s, placed{"todo", 1}, placed{"todo", 2048}, placed{"todo", 3072})
+	before := snapshot(t, s)
+	zero := 0
+	if _, err := s.Move("ABC-0003", "todo", &zero); err != nil {
+		t.Fatal(err)
+	}
+	if got, want := changed(before, snapshot(t, s)), []string{"ABC-0001-ticket-t0.md", "ABC-0003-ticket-t2.md"}; !slices.Equal(got, want) {
+		t.Errorf("changed %v, want %v", got, want)
+	}
+	wantRank(t, s, "ABC-0003", 682)
+	wantRank(t, s, "ABC-0001", 1365)
+	if got := laneOf(t, s, "todo"); !slices.Equal(got, []string{"ABC-0003", "ABC-0001", "ABC-0002"}) {
+		t.Errorf("lane %v", got)
+	}
+}
+
+func TestPlaceOnTheCurrentPlaceWritesNothing(t *testing.T) {
+	s := setup(t)
+	placeTickets(t, s, placed{"todo", 1024}, placed{"done", 2048}, placed{"todo", 3072})
+	before := snapshot(t, s)
+	one := 1
+	if _, err := s.Move("ABC-0003", "todo", &one); err != nil {
+		t.Fatal(err)
+	}
+	if after := snapshot(t, s); !maps.Equal(before, after) {
+		t.Errorf("changed %v", changed(before, after))
+	}
+}
+
+func TestPlaceOfAPartlyReadNeighbourFailsBeforeAnyWrite(t *testing.T) {
+	s := laneWithAPartlyReadMiddle(t)
+	before := snapshot(t, s)
+	end := 2
+	if _, err := s.Move("ABC-0003", "todo", &end); fail.As(err).Kind != fail.Validation {
 		t.Fatalf("got %v", err)
 	}
 	if after := snapshot(t, s); !maps.Equal(before, after) {
-		t.Errorf("files changed: %v", changed(before, after))
+		t.Errorf("changed %v", changed(before, after))
 	}
 }
 
@@ -2037,7 +2252,7 @@ func TestAnEditWithNoFieldsStillStampsUpdated(t *testing.T) {
 	}
 }
 
-func TestSprintChangeWithNoPositionClearsTheRank(t *testing.T) {
+func TestSprintChangeKeepsTheRank(t *testing.T) {
 	s := setup(t)
 	one, codes := sprintWith(t, s, "One", 1)
 	two, err := s.NewSprint(SprintInput{Name: "Two"})
@@ -2053,8 +2268,35 @@ func TestSprintChangeWithNoPositionClearsTheRank(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if moved.Rank != nil || strings.Contains(read(t, s, moved.Path), "rank:") {
-		t.Errorf("rank survived a sprint change: %v", moved.Rank)
+	if moved.Rank == nil || *moved.Rank != 1024 || !strings.Contains(read(t, s, moved.Path), "rank: 1024") {
+		t.Errorf("rank after a sprint change: %v", moved.Rank)
+	}
+}
+
+func TestMoveWithNoPositionLeavesTheOrderAlone(t *testing.T) {
+	s := setup(t)
+	placeTickets(t, s, placed{"backlog", 0}, placed{"backlog", 0}, placed{"backlog", 0})
+	order := func() []string {
+		list, err := s.List(index.Query{All: true})
+		if err != nil {
+			t.Fatal(err)
+		}
+		var codes []string
+		for _, tk := range list {
+			codes = append(codes, tk.Code)
+		}
+		return codes
+	}
+	want := order()
+	before := snapshot(t, s)
+	if _, err := s.Move("ABC-0001", "todo", nil); err != nil {
+		t.Fatal(err)
+	}
+	if got := order(); !slices.Equal(got, want) {
+		t.Errorf("order %v, want %v", got, want)
+	}
+	if got := changed(before, snapshot(t, s)); len(got) != 2 {
+		t.Errorf("changed %v", got)
 	}
 }
 
@@ -2077,7 +2319,7 @@ func TestSprintChangeWithAPositionRanksInTheNewSprint(t *testing.T) {
 	}
 }
 
-func TestAddRemoveAndCompleteClearTheRank(t *testing.T) {
+func TestAddRemoveAndCompleteKeepTheRank(t *testing.T) {
 	s := setup(t)
 	one, codes := sprintWith(t, s, "One", 2)
 	two, err := s.NewSprint(SprintInput{Name: "Two"})
@@ -2090,20 +2332,14 @@ func TestAddRemoveAndCompleteClearTheRank(t *testing.T) {
 	if _, err := s.AddToSprint(two.Code, []string{a}); err != nil {
 		t.Fatal(err)
 	}
-	if rankOf(t, s, a) != nil {
-		t.Errorf("add kept the rank")
-	}
+	wantRank(t, s, a, 1024)
 	if _, err := s.RemoveFromSprint([]string{b}); err != nil {
 		t.Fatal(err)
 	}
-	if rankOf(t, s, b) != nil {
-		t.Errorf("remove kept the rank")
-	}
+	wantRank(t, s, b, 2048)
 	if _, err := s.AddToSprint(one, []string{a, b}); err != nil {
 		t.Fatal(err)
 	}
-	writeRank(t, s, a, 1024)
-	writeRank(t, s, b, 2048)
 	if _, err := s.StartSprint(one); err != nil {
 		t.Fatal(err)
 	}
@@ -2113,9 +2349,7 @@ func TestAddRemoveAndCompleteClearTheRank(t *testing.T) {
 	if _, err := s.CompleteSprint(one); err != nil {
 		t.Fatal(err)
 	}
-	if rankOf(t, s, b) != nil {
-		t.Errorf("complete kept the rank of a moved ticket")
-	}
+	wantRank(t, s, b, 2048)
 	wantRank(t, s, a, 1024)
 }
 
@@ -2156,7 +2390,7 @@ func TestANegativePositionIsRefused(t *testing.T) {
 	}
 }
 
-func TestAResolvedTicketSentToTheBacklogWithAPositionHasNoRank(t *testing.T) {
+func TestAResolvedTicketSentToTheBacklogWithAPositionKeepsItsRank(t *testing.T) {
 	s := setup(t)
 	_, codes := sprintWith(t, s, "One", 1)
 	other, err := s.Create(NewTicket{Title: "Other"})
@@ -2170,7 +2404,7 @@ func TestAResolvedTicketSentToTheBacklogWithAPositionHasNoRank(t *testing.T) {
 	before := snapshot(t, s)
 	none := ""
 	got, err := s.Update(codes[0], Edit{Sprint: &none, Position: at(0)})
-	if err != nil || got.Rank != nil || strings.Contains(read(t, s, got.Path), "rank:") {
+	if err != nil || got.Rank == nil || *got.Rank != 1024 || !strings.Contains(read(t, s, got.Path), "rank: 1024") {
 		t.Fatalf("%+v %v", got, err)
 	}
 	if files := changed(before, snapshot(t, s)); slices.Contains(files, fileOf(t, s, other.Code)) || len(files) != 1 {

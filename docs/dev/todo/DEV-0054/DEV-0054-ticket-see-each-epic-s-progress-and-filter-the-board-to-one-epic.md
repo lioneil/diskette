@@ -7,6 +7,7 @@ points: 5
 parent: DEV-0017
 created: 2026-11-01T15:07:49+08:00
 updated: 2026-11-04T16:13:38+08:00
+rank: 84992
 ---
 
 An Epics page lists each epic with its child tickets and its progress, done over total children and done over total points, and a filter limits the board to one epic's tickets. Each board card under an epic shows that epic as a badge. The board's toolbar gains an Epic filter, and the list query language gains `parent=`, so the CLI and agents can ask for the same tickets.

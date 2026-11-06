@@ -1,9 +1,12 @@
 package health
 
 import (
+	"fmt"
+	"maps"
 	"os"
 	"path/filepath"
 	"slices"
+	"strconv"
 	"strings"
 	"testing"
 	"time"
@@ -46,7 +49,7 @@ func kinds(problems []api.Problem) []string {
 func TestScanFindsEachKind(t *testing.T) {
 	cfg := setup(t)
 	write(t, cfg, "docs/dev/backlog/ABC-0001/ABC-0001-ticket-broken.md", "no frontmatter\n")
-	write(t, cfg, "docs/dev/backlog/ABC-0002/ABC-0002-ticket-split.md", "---\ntitle: Split\nparent: ABC-0009\npriority: Highest\n---\n\n[gone](../ABC-0009/ABC-0009-ticket-gone.md)\n")
+	write(t, cfg, "docs/dev/backlog/ABC-0002/ABC-0002-ticket-split.md", "---\ntitle: Split\nparent: ABC-0009\npriority: Highest\norder: 1\n---\n\n[gone](../ABC-0009/ABC-0009-ticket-gone.md)\n")
 	write(t, cfg, "docs/dev/done/ABC-0002/notes.md", "Added on a branch.\n")
 	write(t, cfg, "docs/dev/backlog/ABC-0003/ABC-0003-ticket-one.md", "---\ntitle: One\n---\n")
 	write(t, cfg, "docs/dev/todo/ABC-0003/ABC-0003-ticket-two.md", "---\ntitle: Two\n---\n")
@@ -71,6 +74,7 @@ func TestScanFindsEachKind(t *testing.T) {
 		{Kind: "link", Paths: []string{"docs/dev/backlog/ABC-0002/ABC-0002-ticket-split.md"}, Message: "../ABC-0009/ABC-0009-ticket-gone.md does not exist"},
 		{Kind: "reference", Code: "ABC-0002", Paths: []string{"docs/dev/backlog/ABC-0002/ABC-0002-ticket-split.md"}, Message: "parent ABC-0009 has no ticket"},
 		{Kind: "priority", Code: "ABC-0002", Paths: []string{"docs/dev/backlog/ABC-0002/ABC-0002-ticket-split.md"}, Message: "Highest is now Critical"},
+		{Kind: "order", Paths: []string{"docs/dev/backlog/ABC-0002/ABC-0002-ticket-split.md"}, Message: "1 ticket holds order:, which is retired; run diskette doctor --fix"},
 	}
 	for i := range want {
 		if !slices.Equal(problems[i].Paths, want[i].Paths) || problems[i].Code != want[i].Code || problems[i].Message != want[i].Message {
@@ -233,5 +237,231 @@ func TestFixRewritesARenamedPriorityAndKeepsTheRestOfTheFile(t *testing.T) {
 	}
 	if left, err := Scan(cfg); err != nil || len(left) != 0 {
 		t.Errorf("left %+v %v", left, err)
+	}
+}
+
+// orderProblems returns the order problems of a scan.
+func orderProblems(t *testing.T, cfg *config.Config) []api.Problem {
+	t.Helper()
+	problems, err := Scan(cfg)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var out []api.Problem
+	for _, p := range problems {
+		if p.Kind == "order" {
+			out = append(out, p)
+		}
+	}
+	return out
+}
+
+func TestScanFindsATicketThatStillHoldsOrder(t *testing.T) {
+	cfg := setup(t)
+	write(t, cfg, "docs/dev/todo/ABC-0001/ABC-0001-ticket-one.md", "---\ntitle: One\norder: 2\n---\n")
+	write(t, cfg, "docs/dev/todo/ABC-0002/ABC-0002-ticket-two.md", "---\ntitle: Two\nrank: 1024\n---\n")
+	got := orderProblems(t, cfg)
+	if len(got) != 1 || got[0].Message != "1 ticket holds order:, which is retired; run diskette doctor --fix" || got[0].Code != "" {
+		t.Fatalf("problems %+v", got)
+	}
+}
+
+func TestScanFindsTicketsThatShareARank(t *testing.T) {
+	cfg := setup(t)
+	write(t, cfg, "docs/dev/todo/ABC-0001/ABC-0001-ticket-one.md", "---\ntitle: One\nrank: 1024\n---\n")
+	write(t, cfg, "docs/dev/todo/ABC-0002/ABC-0002-ticket-two.md", "---\ntitle: Two\nrank: 1024\n---\n")
+	write(t, cfg, "docs/dev/todo/ABC-0003/ABC-0003-ticket-three.md", "---\ntitle: Three\nrank: 2048\n---\n")
+	got := orderProblems(t, cfg)
+	if len(got) != 1 || got[0].Message != "2 tickets share a rank with another ticket; run diskette doctor --fix" {
+		t.Fatalf("problems %+v", got)
+	}
+}
+
+func TestScanFindsNothingInAMigratedRepository(t *testing.T) {
+	cfg := setup(t)
+	for i, rank := range []int{1024, 2048, 3072} {
+		code := fmt.Sprintf("ABC-%04d", i+1)
+		write(t, cfg, "docs/dev/todo/"+code+"/"+code+"-ticket-t.md", fmt.Sprintf("---\ntitle: T\nrank: %d\n---\n", rank))
+	}
+	if got := orderProblems(t, cfg); len(got) != 0 {
+		t.Fatalf("problems %+v", got)
+	}
+}
+
+func intp(n int) *int { return &n }
+
+func TestMigrationOrderFollowsTheSequence(t *testing.T) {
+	cfg := setup(t)
+	tickets := []migrating{
+		{code: "ABC-0007", column: "todo", sprint: "SPRINT-0003", rank: intp(512)},
+		{code: "ABC-0001", column: "todo", sprint: "SPRINT-0003", rank: intp(128)},
+		{code: "ABC-0009", column: "todo", sprint: "SPRINT-0004"},
+		{code: "ABC-0004", column: "backlog", rank: intp(512)},
+		{code: "ABC-0002", column: "done", sprint: "SPRINT-0001"},
+		{code: "ABC-0003", column: "done", sprint: "SPRINT-0002"},
+		{code: "ABC-0005", column: "done", order: intp(1)},
+		{code: "ABC-0006", column: "done", sprint: "SPRINT-0099"},
+	}
+	sprints := []migratingSprint{
+		{"SPRINT-0001", "closed"}, {"SPRINT-0002", "closed"}, {"SPRINT-0003", "active"}, {"SPRINT-0004", "planned"},
+	}
+	got := migrationOrder(tickets, sprints, cfg)
+	want := []string{"ABC-0001", "ABC-0007", "ABC-0009", "ABC-0004", "ABC-0003", "ABC-0002", "ABC-0005", "ABC-0006"}
+	if !slices.Equal(got, want) {
+		t.Errorf("got %v\nwant %v", got, want)
+	}
+}
+
+func TestMigrationOrdersUnrankedByColumnThenOrderThenCode(t *testing.T) {
+	cfg := setup(t)
+	tickets := []migrating{
+		{code: "ABC-0001", column: "in-progress", sprint: "SPRINT-0001"},
+		{code: "ABC-0002", column: "todo", sprint: "SPRINT-0001", order: intp(5)},
+		{code: "ABC-0003", column: "todo", sprint: "SPRINT-0001", order: intp(1)},
+	}
+	got := migrationOrder(tickets, []migratingSprint{{"SPRINT-0001", "active"}}, cfg)
+	if want := []string{"ABC-0003", "ABC-0002", "ABC-0001"}; !slices.Equal(got, want) {
+		t.Errorf("got %v want %v", got, want)
+	}
+}
+
+// ticketFile is the path of a ticket file in a column.
+func ticketFile(column, code string) string {
+	return "docs/dev/" + column + "/" + code + "/" + code + "-ticket-t.md"
+}
+
+// rankLines reads the rank of every ticket file given as column and code pairs.
+func rankLines(t *testing.T, cfg *config.Config, files map[string]string) map[string]string {
+	t.Helper()
+	out := map[string]string{}
+	for code, column := range files {
+		data, err := os.ReadFile(filepath.Join(cfg.Dir, ticketFile(column, code)))
+		if err != nil {
+			t.Fatal(err)
+		}
+		out[code] = string(data)
+	}
+	return out
+}
+
+func TestFixMigratesAnOldRepository(t *testing.T) {
+	cfg := setup(t)
+	write(t, cfg, "docs/dev/sprints/SPRINT-0001-first.md", "---\nname: First\nstate: closed\n---\n")
+	write(t, cfg, "docs/dev/sprints/SPRINT-0002-second.md", "---\nname: Second\nstate: active\n---\n")
+	write(t, cfg, "docs/dev/sprints/SPRINT-0003-third.md", "---\nname: Third\nstate: planned\n---\n")
+	stamp := "updated: 2026-10-20T09:00:00+08:00\n"
+	write(t, cfg, ticketFile("todo", "ABC-0001"), "---\ntitle: A\nsprint: SPRINT-0002\norder: 2\nrank: 512\n"+stamp+"---\n")
+	write(t, cfg, ticketFile("todo", "ABC-0002"), "---\ntitle: B\nsprint: SPRINT-0002\norder: 1\n"+stamp+"---\n")
+	write(t, cfg, ticketFile("backlog", "ABC-0003"), "---\ntitle: C\nrank: 512\norder: 1\n"+stamp+"---\n")
+	write(t, cfg, ticketFile("todo", "ABC-0004"), "---\ntitle: D\nsprint: SPRINT-0003\nrank: 512\n"+stamp+"---\n")
+	write(t, cfg, ticketFile("done", "ABC-0005"), "---\ntitle: E\nsprint: SPRINT-0001\norder: 1\n"+stamp+"---\n")
+	write(t, cfg, ticketFile("done", "ABC-0006"), "---\ntitle: F\norder: 4\n"+stamp+"---\n")
+	if err := os.WriteFile(filepath.Join(cfg.StateDir(), "sequence"), []byte("6\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	fixed, err := Fix(cfg, func(string) (string, error) { return "", nil })
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got := kinds(fixed); !slices.Equal(got, []string{"order"}) || fixed[0].Message != "re-ranked 6 tickets and removed order from 5 files" {
+		t.Fatalf("fixed %+v", fixed)
+	}
+	files := map[string]string{"ABC-0001": "todo", "ABC-0002": "todo", "ABC-0003": "backlog", "ABC-0004": "todo", "ABC-0005": "done", "ABC-0006": "done"}
+	want := map[string]int{"ABC-0001": 1, "ABC-0002": 2, "ABC-0004": 3, "ABC-0003": 4, "ABC-0005": 5, "ABC-0006": 6}
+	for code, text := range rankLines(t, cfg, files) {
+		if strings.Contains(text, "order:") || !strings.Contains(text, "rank: "+strconv.Itoa(want[code]*1024)+"\n") || !strings.Contains(text, "updated: 2026-10-20T09:00:00+08:00\n") {
+			t.Errorf("%s:\n%s", code, text)
+		}
+	}
+	if left := orderProblems(t, cfg); len(left) != 0 {
+		t.Errorf("left %+v", left)
+	}
+}
+
+func TestSeparateTiesKeepsTheOrderAndWritesOnlyTheTies(t *testing.T) {
+	rows := func(ranks ...int) []migrating {
+		out := make([]migrating, len(ranks))
+		for i, r := range ranks {
+			out[i] = migrating{code: fmt.Sprintf("ABC-%04d", i+1), rank: intp(r)}
+		}
+		return out
+	}
+	for name, c := range map[string]struct {
+		ranks []int
+		want  map[string]int
+	}{
+		"tie of three":    {[]int{1024, 1024, 1024, 4096}, map[string]int{"ABC-0002": 2048, "ABC-0003": 3072}},
+		"gap of one":      {[]int{5, 5, 6}, map[string]int{"ABC-0001": 1024, "ABC-0002": 2048, "ABC-0003": 3072}},
+		"tie in the last": {[]int{7, 7}, map[string]int{"ABC-0002": 1031}},
+	} {
+		if got := separateTies(rows(c.ranks...)); !maps.Equal(got, c.want) {
+			t.Errorf("%s: got %v want %v", name, got, c.want)
+		}
+	}
+}
+
+func TestFixSeparatesATieInAMigratedRepository(t *testing.T) {
+	cfg := setup(t)
+	files := map[string]string{"ABC-0001": "todo", "ABC-0002": "todo", "ABC-0003": "todo"}
+	for i, rank := range []int{1024, 1024, 2048} {
+		code := fmt.Sprintf("ABC-%04d", i+1)
+		write(t, cfg, ticketFile("todo", code), fmt.Sprintf("---\ntitle: T\nrank: %d\n---\n", rank))
+	}
+	before := rankLines(t, cfg, files)
+	if _, err := Fix(cfg, func(string) (string, error) { return "", nil }); err != nil {
+		t.Fatal(err)
+	}
+	after := rankLines(t, cfg, files)
+	if after["ABC-0001"] != before["ABC-0001"] || after["ABC-0003"] != before["ABC-0003"] || !strings.Contains(after["ABC-0002"], "rank: 1536\n") {
+		t.Errorf("after %v", after)
+	}
+	if left := orderProblems(t, cfg); len(left) != 0 {
+		t.Errorf("left %+v", left)
+	}
+}
+
+func TestFixOrderIsIdempotent(t *testing.T) {
+	cfg := setup(t)
+	write(t, cfg, ticketFile("todo", "ABC-0001"), "---\ntitle: A\norder: 2\nrank: 512\n---\n")
+	write(t, cfg, ticketFile("todo", "ABC-0002"), "---\ntitle: B\norder: 1\nrank: 512\n---\n")
+	if err := os.WriteFile(filepath.Join(cfg.StateDir(), "sequence"), []byte("2\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	files := map[string]string{"ABC-0001": "todo", "ABC-0002": "todo"}
+	noRenumber := func(string) (string, error) { return "", nil }
+	if first, err := Fix(cfg, noRenumber); err != nil || len(first) != 1 {
+		t.Fatalf("first %+v %v", first, err)
+	}
+	before := rankLines(t, cfg, files)
+	second, err := Fix(cfg, noRenumber)
+	if err != nil || len(second) != 0 {
+		t.Fatalf("second %+v %v", second, err)
+	}
+	if after := rankLines(t, cfg, files); !maps.Equal(before, after) {
+		t.Errorf("before %v after %v", before, after)
+	}
+}
+
+func TestFixOrderSkipsAFileThatDoesNotParse(t *testing.T) {
+	cfg := setup(t)
+	write(t, cfg, ticketFile("todo", "ABC-0001"), "---\ntitle: A\norder: 1\n---\n")
+	broken := write(t, cfg, ticketFile("todo", "ABC-0002"), "no frontmatter\norder: 1\n")
+	if _, err := Fix(cfg, func(string) (string, error) { return "", nil }); err != nil {
+		t.Fatal(err)
+	}
+	if data, _ := os.ReadFile(broken); string(data) != "no frontmatter\norder: 1\n" {
+		t.Errorf("broken:\n%s", data)
+	}
+	problems, _ := Scan(cfg)
+	if got := kinds(problems); !slices.Equal(got, []string{"parse"}) {
+		t.Errorf("kinds %v", got)
+	}
+}
+
+func TestCountedUsesTheSingularForOne(t *testing.T) {
+	for n, want := range map[int]string{1: "1 ticket", 2: "2 tickets", 0: "0 tickets"} {
+		if got := counted(n, "ticket"); got != want {
+			t.Errorf("counted(%d) = %q, want %q", n, got, want)
+		}
 	}
 }

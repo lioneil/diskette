@@ -104,6 +104,9 @@ func Run(dir string) (Result, error) {
 	if err := p.apply(cfg, tracker); err != nil {
 		return Result{}, err
 	}
+	if _, err := health.Rerank(cfg); err != nil {
+		return Result{}, err
+	}
 	ix, err := index.Open(cfg)
 	if err != nil {
 		return Result{}, err

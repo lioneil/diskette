@@ -11,6 +11,7 @@ sprint: SPRINT-0003
 created: 2026-11-06T18:55:45+08:00
 updated: 2026-11-06T18:55:51+08:00
 links: {blocks: [DEV-0113]}
+rank: 9216
 ---
 
 Part of DEV-0094, the migration of `web/` to the Coding Style Guide in `docs/wiki/coding/`. Split from DEV-0106, which builds `Toolbar`, `ProgressBar`, the `Sheet` atom and the icon `size` scale that this ticket uses; DEV-0106 blocks it. The audit behind the numbers is the epic's analysis document, sections "Molecule audit: primitives, atoms and repeated markup" and "Classes that duplicate a primitive".

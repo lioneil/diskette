@@ -87,7 +87,7 @@ type updateInput struct {
 type moveInput struct {
 	Code     string `json:"code" jsonschema:"the ticket's code, such as ABC-0001"`
 	Column   string `json:"column" jsonschema:"a workflow column; archived archives the ticket"`
-	Position *int   `json:"position,omitempty" jsonschema:"the 0-based position in the column"`
+	Position *int   `json:"position,omitempty" jsonschema:"the 0-based place among the column's tickets"`
 }
 
 type commentInput struct {

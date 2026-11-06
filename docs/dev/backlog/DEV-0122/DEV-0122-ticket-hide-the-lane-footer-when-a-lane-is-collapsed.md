@@ -7,6 +7,7 @@ labels: [web]
 points: 1
 created: 2026-11-05T10:15:28+08:00
 updated: 2026-11-05T10:15:57+08:00
+rank: 73728
 ---
 
 A collapsed lane still shows its `+ New ticket` button, which also stretches the lane past its 46 px width. Reported by the user with a screenshot on 2026-11-05.

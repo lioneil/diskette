@@ -12,6 +12,7 @@ created: 2026-11-06T11:19:18+08:00
 updated: 2026-11-06T14:01:48+08:00
 links: {blocks: [DEV-0106]}
 resolved: 2026-11-06T14:01:48+08:00
+rank: 17408
 ---
 
 Part of DEV-0094, the migration of `web/` to the Coding Style Guide in `docs/wiki/coding/`. Decided with the user on 2026-11-06 while starting DEV-0106: a component's tier is a property it has, read from its imports, and the generic folders group components by purpose. The guide today names `controls/`, `containers/`, `icons/`, `illustrations/` and `animations/` as the atomic folders, but half of `controls/` and a third of `containers/` already compose other components (`ControlLabel` renders `Block`, `Modal` renders `Flex` and `ModalHeader`), so a folder cannot say what a file may render. DEV-0106 migrates `controls/`, so this ticket comes first.

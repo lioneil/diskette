@@ -3,12 +3,19 @@ import { editTicket, moveTicket } from '@/api/tickets.js';
 import { useBoardView } from '@/composables/useBoardView.js';
 import { useBoard } from '@/composables/useBoard.js';
 import { useMeta } from '@/composables/useMeta.js';
+import { usePlanningGroups } from '@/composables/usePlanningGroups.js';
 import { useToast } from '@/composables/useToast.js';
 import { useTicketWrites } from '@/composables/useTicketWrites.js';
 
 vi.mock('@/api/tickets.js', () => ({ editTicket: vi.fn(), moveTicket: vi.fn() }));
 
-const card = (code, column, order) => ({ code, column, order, title: code, hash: `${code}-h` });
+const card = (code, column, rank) => ({
+  code,
+  column,
+  ...(rank !== undefined && { rank }),
+  title: code,
+  hash: `${code}-h`,
+});
 
 describe('useTicketWrites', () => {
   it('sends a second write on a ticket only once the first has been answered', async () => {
@@ -60,20 +67,20 @@ describe('useTicketWrites', () => {
 
   it("replaces a card's rank with the saved ticket's rank and clears it when the saved ticket has none", async () => {
     const { tickets } = useBoard();
-    tickets.value = [{ ...card('ABC-0001', 'todo', 1), rank: 1024 }];
-    editTicket.mockResolvedValueOnce({ ...card('ABC-0001', 'todo', 1), rank: 2048, hash: 'saved' });
+    tickets.value = [card('ABC-0001', 'todo', 1024)];
+    editTicket.mockResolvedValueOnce({ ...card('ABC-0001', 'todo', 2048), hash: 'saved' });
     const { saveEdit } = useTicketWrites();
     await saveEdit('ABC-0001', { title: 'One' }, 'ABC-0001-h', 'Saved');
     expect(tickets.value[0].rank).toBe(2048);
-    editTicket.mockResolvedValueOnce({ ...card('ABC-0001', 'todo', 1), hash: 'saved-again' });
+    editTicket.mockResolvedValueOnce({ ...card('ABC-0001', 'todo'), hash: 'saved-again' });
     await saveEdit('ABC-0001', { title: 'Two' }, 'saved', 'Saved');
     expect(tickets.value[0].rank).toBeUndefined();
   });
 
   describe('the toast of a saved edit', () => {
     async function saved(...extra) {
-      useBoard().tickets.value = [{ ...card('ABC-0001', 'todo', 1), sprint: 'SPRINT-0001' }];
-      editTicket.mockResolvedValue({ ...card('ABC-0001', 'todo', 1), sprint: '', hash: 'saved' });
+      useBoard().tickets.value = [{ ...card('ABC-0001', 'todo'), sprint: 'SPRINT-0001' }];
+      editTicket.mockResolvedValue({ ...card('ABC-0001', 'todo'), sprint: '', hash: 'saved' });
       const { toasts } = useToast();
       toasts.value = [];
       await useTicketWrites().saveEdit('ABC-0001', { sprint: '' }, 'ABC-0001-h', 'Moved', ...extra);
@@ -143,9 +150,10 @@ describe('an edit with a position', () => {
     expect(useBoard().tickets.value.find((t) => t.code === 'DEV-0004')).not.toHaveProperty('position');
   });
 
-  it('shows the ranks the server will write at once', () => {
+  it('a Planning edit with a position previews through the one order', () => {
     hold();
     useTicketWrites().saveEdit('DEV-0003', { position: 1 }, 'DEV-0003-h');
+    expect(useBoard().ordered.value.map((t) => t.code)).toEqual(['DEV-0001', 'DEV-0003', 'DEV-0002', 'DEV-0004']);
     expect(ranks()).toEqual({ 'DEV-0001': 1024, 'DEV-0002': 2048, 'DEV-0003': 1536, 'DEV-0004': undefined });
   });
 
@@ -177,10 +185,10 @@ describe('an edit with a position', () => {
     expect(ranks()).toEqual(before);
   });
 
-  it('clears the rank on a sprint change with no position', () => {
+  it('a sprint change with no position keeps the rank', () => {
     hold();
     useTicketWrites().saveEdit('DEV-0001', { sprint: 'SPRINT-0004' }, 'h');
-    expect(ranks()['DEV-0001']).toBeUndefined();
+    expect(ranks()['DEV-0001']).toBe(1024);
     expect(ranks()['DEV-0002']).toBe(2048);
   });
 
@@ -191,11 +199,74 @@ describe('an edit with a position', () => {
     expect(useBoard().tickets.value[3].sprint).toBe('SPRINT-0003');
   });
 
-  it('clears the rank of a done ticket sent to the Backlog with a position', () => {
+  it('keeps the rank of a done ticket sent to the Backlog with a position', () => {
     useBoard().tickets.value = [row('DEV-0001', { column: 'done', rank: 1024 }), row('DEV-0002', { sprint: '' })];
     hold();
     useTicketWrites().saveEdit('DEV-0001', { sprint: '', position: 0 }, 'h');
-    expect(ranks()['DEV-0001']).toBeUndefined();
+    expect(ranks()['DEV-0001']).toBe(1024);
+  });
+});
+
+describe('a lane move', () => {
+  const columns = [{ name: 'todo' }, { name: 'done', resolved: true }];
+  const row = (code, rank) => ({ code, column: 'todo', title: code, sprint: 'SPRINT-0003', hash: `${code}-h`, rank });
+  const codes = () => useBoard().ordered.value.map((t) => t.code);
+  const state = () => useBoard().tickets.value.map((t) => [t.code, t.column, t.rank]);
+  let answer;
+
+  beforeEach(() => {
+    vi.resetAllMocks();
+    answer = {};
+    useMeta().meta.value = { columns };
+    useBoard().tickets.value = [row('A', 1024), row('B', 2048)];
+    moveTicket.mockImplementation(() => new Promise((resolve, reject) => Object.assign(answer, { resolve, reject })));
+  });
+
+  afterEach(async () => {
+    answer.resolve?.({ code: 'Z' });
+    await Promise.resolve();
+  });
+
+  it('a lane move previews the ranks and the new column', () => {
+    useTicketWrites().move('B', 'todo', 0);
+    const [a, b] = [useBoard().tickets.value[0], useBoard().tickets.value[1]];
+    expect(codes()).toEqual(['B', 'A']);
+    expect(b.rank).toBeGreaterThan(0);
+    expect(b.rank).toBeLessThan(1024);
+    expect(a.rank).toBe(1024);
+  });
+
+  it('a lane move shows on the Planning group', () => {
+    useTicketWrites().move('B', 'todo', 0);
+    expect(
+      usePlanningGroups()
+        .rowsFor({ code: 'SPRINT-0003' })
+        .map((t) => t.code),
+    ).toEqual(['B', 'A']);
+  });
+
+  it('a refused move puts the order back', async () => {
+    const before = state();
+    const moving = useTicketWrites().move('B', 'done', 0);
+    expect(state()).not.toEqual(before);
+    answer.reject(new Error('refused'));
+    await moving;
+    expect(state()).toEqual(before);
+  });
+
+  it('a refused move puts the neighbors ranks back', async () => {
+    useBoard().tickets.value = [row('A', 1), row('B', 2), row('C', 3)];
+    const before = state();
+    const moving = useTicketWrites().move('C', 'todo', 1);
+    expect(state()).not.toEqual(before);
+    answer.reject(new Error('refused'));
+    await moving;
+    expect(state()).toEqual(before);
+  });
+
+  it('a column change with no position keeps the rank', () => {
+    useTicketWrites().move('A', 'done', null);
+    expect(state()[0]).toEqual(['A', 'done', 1024]);
   });
 });
 

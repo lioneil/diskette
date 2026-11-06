@@ -7,6 +7,7 @@ labels: [Quality of Life]
 created: 2026-10-29T09:52:30+08:00
 updated: 2026-11-04T16:13:38+08:00
 points: 8
+rank: 83968
 ---
 
 Make the whole web app operable from the keyboard alone, the way a video game menu is operable from a controller: every UI element can be reached by navigation, focus is always somewhere visible, and the same few keys mean the same thing on every screen. The board is the first and largest surface: Down arrow in the search field moves focus onto the board, and from there the arrow keys reach every card and lane.

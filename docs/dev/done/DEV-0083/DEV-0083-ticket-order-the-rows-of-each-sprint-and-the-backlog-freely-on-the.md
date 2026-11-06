@@ -9,6 +9,7 @@ sprint: SPRINT-0002
 created: 2026-11-02T18:46:00+08:00
 updated: 2026-11-02T21:39:59+08:00
 resolved: 2026-11-02T21:39:59+08:00
+rank: 95232
 ---
 
 Each sprint and the Backlog on the Planning page keep their own order of rows, which a writer sets by dragging a row anywhere in a group, whatever its column. Requested by the user on 2026-11-02 while reviewing DEV-0053: in SPRINT-0003, dragging the In Progress PLN-0003 from the bottom to just below the Todo PLN-0007 left the drop line at the bottom, and the expected result was that the row drags there and can be dropped.

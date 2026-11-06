@@ -10,6 +10,7 @@ sprint: SPRINT-0001
 created: 2026-10-31T00:20:05+08:00
 updated: 2026-10-31T01:11:57+08:00
 resolved: 2026-10-31T01:11:57+08:00
+rank: 119808
 ---
 
 The app bar's Live/Offline pill becomes a round icon in its state's colour, and the offline banner gets a caret that points up at it.

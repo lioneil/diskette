@@ -8,6 +8,7 @@ updated: 2026-11-04T16:13:38+08:00
 points: 5
 links: {blocks: [DEV-0063]}
 sprint: SPRINT-0004
+rank: 20480
 ---
 
 Show the ticket's place in the drawer header as breadcrumbs, Epic › Sprint › Code, where the Epic and Sprint crumbs each open a menu to go there or move the ticket, and remove the Sprint and Parent chips from the drawer's fields (`.drawer-body > .dk-fields`).

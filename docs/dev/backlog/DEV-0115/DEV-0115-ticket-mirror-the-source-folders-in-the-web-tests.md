@@ -8,6 +8,7 @@ labels: [web]
 points: 3
 created: 2026-11-04T01:11:10+08:00
 updated: 2026-11-04T01:11:33+08:00
+rank: 69632
 ---
 
 `web/tests/` is one flat folder of 69 spec files beside `fixtures/`, while the code they test is spread over `src/api/`, `src/components/<group>/`, `src/composables/` and `src/styles/`. Finding a module's spec means searching by name, and a few specs are named after something other than their module (`sprintsApi.test.js`, `priorityContrast.test.js`). Requested by the user on 2026-11-04.

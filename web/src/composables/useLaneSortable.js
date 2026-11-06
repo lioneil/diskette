@@ -18,7 +18,7 @@ import { useToast } from '@/composables/useToast.js';
  *   that returns it.
  */
 export const useLaneSortable = (list) => {
-  const { tickets } = useBoard();
+  const { ordered } = useBoard();
   const { sort } = useBoardView();
   const { dropPosition } = useDropPosition();
   const { canWrite } = useMeta();
@@ -28,7 +28,7 @@ export const useLaneSortable = (list) => {
   let sortable = null;
 
   const visible = (el) => [...el.querySelectorAll(':scope > [data-code]')].map((card) => card.dataset.code);
-  const lane = (column) => tickets.value.filter((t) => t.column === column).map((t) => t.code);
+  const lane = (column) => ordered.value.filter((t) => t.column === column).map((t) => t.code);
 
   const drop = async (e) => {
     const code = e.item.dataset.code;

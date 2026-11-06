@@ -248,6 +248,23 @@ func TestTicketUpdatePositionPlacesATicket(t *testing.T) {
 	}
 }
 
+func TestTicketMovePlacesATicketAmongTheColumn(t *testing.T) {
+	_, cs := connect(t)
+	for _, title := range []string{"A", "B", "C"} {
+		if created, isError := call(t, cs, "ticket_create", map[string]any{"title": title, "column": "todo"}); isError {
+			t.Fatalf("create: %v", created)
+		}
+	}
+	if got, isError := call(t, cs, "ticket_move", map[string]any{"code": "ABC-0003", "column": "todo", "position": 0}); isError {
+		t.Fatalf("move: %v", got)
+	}
+	found, isError := call(t, cs, "ticket_search", map[string]any{"query": "column=todo"})
+	list, _ := found.([]any)
+	if isError || len(list) != 3 || list[0].(map[string]any)["code"] != "ABC-0003" {
+		t.Errorf("search: %v", found)
+	}
+}
+
 func TestDocWriteNeedsTheHashDocGetReturns(t *testing.T) {
 	_, cs := connect(t)
 	if _, isError := call(t, cs, "ticket_create", map[string]any{"title": "Cache the config"}); isError {

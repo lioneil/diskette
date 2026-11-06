@@ -12,6 +12,7 @@ updated: 2026-11-06T13:58:17+08:00
 links: {blocks: [DEV-0106, DEV-0117]}
 sprint: SPRINT-0003
 resolved: 2026-11-05T19:45:23+08:00
+rank: 12288
 ---
 
 Part of DEV-0094, the migration of `web/` to the Coding Style Guide in `docs/wiki/coding/`. The audit behind the numbers is the epic's analysis document, section "Molecule audit: primitives, atoms and repeated markup", subsection "Per ticket".

@@ -9,6 +9,7 @@ parent: DEV-0017
 created: 2026-11-02T22:09:01+08:00
 updated: 2026-11-02T22:09:06+08:00
 links: {relates: [DEV-0087, DEV-0082]}
+rank: 63488
 ---
 
 A writer archives, deletes, or sets the priority or assignee of every selected row on the Planning page at once. Follows DEV-0088, which adds the selection, and DEV-0087, which adds Archive and Delete permanently for one row.
