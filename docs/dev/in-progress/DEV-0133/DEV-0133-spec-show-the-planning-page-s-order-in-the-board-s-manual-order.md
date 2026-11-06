@@ -48,7 +48,7 @@ A ticket between the same two view neighbours may have other views' tickets betw
 
 `internal/health` reads files directly, so the check and the repair do too. The repair reads each ticket's `rank:` and `order:`, builds the sequence in Decisions, numbers the tickets 1024, 2048, 3072 and so on, and writes `rank:` and removes `order:` in a file only when either changes. A code held by more than one ticket file, and a file that does not parse, are skipped and still reported by their own checks. The repair is idempotent: a second run writes nothing.
 
-"Overlapping ranks" means two or more parsed ticket files whose `rank:` holds the same integer. The migration removes every overlap, since it numbers every ticket afresh.
+"Overlapping ranks" means two or more parsed ticket files whose `rank:` holds the same integer. When a file still holds `order:`, the migration removes every overlap, since it numbers every ticket afresh. When no file holds `order:` (a migrated repository where a merge gave two tickets one rank), the repair keeps the current order (rank, then code) and separates only the tied tickets: each run of k tickets sharing rank r, followed by the next distinct rank R, gives its j-th ticket (j from 0) the rank r + j*(R-r)/k, or r + j*1024 when no rank follows; only when R-r is less than k does it renumber the whole order at 1024 per ticket in its current order.
 
 ### Index
 
@@ -74,10 +74,10 @@ A stale `expected_hash` answers 409 as today. A neighbour that cannot be rewritt
 ## Acceptance Criteria
 
 1. Reordering tickets in a sprint on the Planning page changes the order of those tickets in the board's Manual-order lane, and reordering a lane on the board changes the order of the same tickets on the Planning page.
-2. Every reorder, from the board, the Planning page, `diskette move --index`, `diskette edit --position`, MCP and the API, gives the moved ticket a rank between its two new neighbours in the view the position indexes. A reorder between two ranks with a gap writes one ticket file; a reorder with no gap renumbers only what the existing respacing renumbers.
+2. Every reorder, from the board, the Planning page, `diskette move --index`, `diskette edit --position`, MCP and the API, gives the moved ticket a rank between its two new neighbours in the view the position indexes. A reorder between two ranks with a gap writes one ticket file; a reorder with no gap renumbers the local window AC 10 describes.
 3. A ticket keeps its rank when it changes column or sprint, and a move with no position leaves the rank as it is.
 4. No code writes `order:`, nothing sorts by it, and the ticket JSON has no `order`. `diskette list` and `GET /api/v1/tickets` list in rank order, then code, with unranked tickets last.
-5. `diskette doctor --fix` gives every ticket a unique global rank in the migration sequence, deletes `order:` from every file, stamps no `updated`, and a second run changes nothing.
+5. `diskette doctor --fix` gives every ticket a unique global rank in the migration sequence, deletes `order:` from every file, stamps no `updated`, and a second run changes nothing. In a repository with no `order:` left, it separates tied ranks in the current order and writes only the tied files after the first of each run.
 6. `diskette doctor` and `diskette check` report a repository that holds `order:` or overlapping ranks, and report nothing for a migrated repository.
 7. The board and the Planning page preview a reorder at once on both pages, and put the previous order back with the reason when the server refuses it.
 8. A place deep among unranked tickets ranks the unranked tickets above it once, so a repository with no ranks keeps its visible order after its first reorder.
