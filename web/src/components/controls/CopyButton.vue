@@ -26,7 +26,7 @@ const { isCopied, onClick } = useCopyFeedback(() => props.copy());
 
 <style scoped>
 /* A copy button swaps its icon for a check while the copy is fresh. scale leaves the accordion's transform rules alone. */
-.copy-button-copied {
+.copy-button.copy-button-copied {
   color: var(--success);
 }
 .copy-button-enter-active,

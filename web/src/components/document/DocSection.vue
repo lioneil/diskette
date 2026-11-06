@@ -109,9 +109,6 @@ const { isOpen, toggle } = useDocumentDrawer();
   flex-shrink: 0;
   color: var(--text-dim);
 }
-.dk-document-copy.done {
-  color: var(--success);
-}
 /* A row's number key shows while the row is hovered or focused, and never on a touch screen */
 .dk-document-number {
   flex-shrink: 0;
