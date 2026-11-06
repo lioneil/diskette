@@ -5,6 +5,7 @@ import (
 	"os/exec"
 	"path/filepath"
 	"slices"
+	"strconv"
 	"strings"
 	"testing"
 
@@ -79,8 +80,7 @@ func TestImportMovesTicketsDocsAndLinks(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	// The imported ticket keeps its order: key, which doctor reports.
-	if r.Root != "docs/dev" || r.Tickets != 2 || !slices.Equal(r.Left, []string{"docs/specs/ABC-0009-no-ticket.md"}) || len(r.Problems) != 1 || r.Problems[0].Kind != "order" {
+	if r.Root != "docs/dev" || r.Tickets != 2 || !slices.Equal(r.Left, []string{"docs/specs/ABC-0009-no-ticket.md"}) || len(r.Problems) != 0 {
 		t.Fatalf("result %+v", r)
 	}
 	cache := "docs/dev/backlog/ABC-0001/ABC-0001-ticket-cache-the-config.md"
@@ -96,7 +96,7 @@ func TestImportMovesTicketsDocsAndLinks(t *testing.T) {
 		}
 	}
 	for rel, wants := range map[string][]string{
-		cache: {"size: S\n", "order: 2\n", "type: feature\n", "created: 2026-07-03T02:46:22+08:00\n", "updated: 2026-07-03T02:46:22+08:00\n",
+		cache: {"size: S\n", "rank: ", "type: feature\n", "created: 2026-07-03T02:46:22+08:00\n", "updated: 2026-07-03T02:46:22+08:00\n",
 			"[spec](ABC-0001-spec-cache-the-config.md#goal)", "[the fix](../../done/ABC-20260703-024622a/ABC-20260703-024622a-ticket-fix-the-parser.md)"},
 		fix: {"title: 'Fix: the parser'\n", "type: bug\n", "resolved: 2026-07-03T02:46:22+08:00\n", "![shot](artifacts/shot.png)"},
 		"docs/dev/backlog/ABC-0001/ABC-0001-spec-cache-the-config.md": {"[the ticket](ABC-0001-ticket-cache-the-config.md), found through the board and its header.\n"},
@@ -110,6 +110,9 @@ func TestImportMovesTicketsDocsAndLinks(t *testing.T) {
 				t.Errorf("%s has no %q:\n%s", rel, want, file)
 			}
 		}
+	}
+	if strings.Contains(read(t, dir, cache), "order:") {
+		t.Error("the imported ticket still holds order:")
 	}
 	if strings.Contains(read(t, dir, cache), "resolved:") {
 		t.Error("a backlog ticket got resolved")
@@ -163,7 +166,7 @@ func TestImportKeepsTrackerValuesAsWritten(t *testing.T) {
 		t.Errorf("summary reads %q", got)
 	}
 	file := read(t, dir, path)
-	for _, want := range []string{"priority: High\n", "size: ~\n", "order: 3\n"} {
+	for _, want := range []string{"priority: High\n", "size: ~\n", "rank: "} {
 		if !strings.Contains(file, want) {
 			t.Errorf("no %q in:\n%s", want, file)
 		}
@@ -184,5 +187,34 @@ func TestImportUnlinksFoldersTheCleanUpRemoves(t *testing.T) {
 	want := "All plans, the plan folder, and the [reviews](../reviews/).\n"
 	if got := read(t, dir, "docs/wiki/home.md"); got != want {
 		t.Errorf("home.md is %q, want %q", got, want)
+	}
+}
+
+func TestImportRanksTicketsByTheirTrackerOrder(t *testing.T) {
+	dir := t.TempDir()
+	tree(t, dir, map[string]string{
+		"docs/dev/todo/ABC-0001-first-by-code.md":  "---\ntitle: First by code\norder: 20\n---\n",
+		"docs/dev/todo/ABC-0002-second-by-code.md": "---\ntitle: Second by code\norder: 10\n---\n",
+	})
+	r, err := Run(dir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(r.Problems) != 0 {
+		t.Fatalf("problems %+v", r.Problems)
+	}
+	rank := func(code, slug string) int {
+		d, err := store.Read(filepath.Join(dir, "docs/dev/todo", code, code+"-ticket-"+slug+".md"))
+		if err != nil {
+			t.Fatal(err)
+		}
+		n, err := strconv.Atoi(d.Get("rank"))
+		if err != nil {
+			t.Fatalf("%s rank %q: %v", code, d.Get("rank"), err)
+		}
+		return n
+	}
+	if first, second := rank("ABC-0001", "first-by-code"), rank("ABC-0002", "second-by-code"); second >= first {
+		t.Errorf("ranks %d for the order 10 ticket and %d for the order 20 ticket", second, first)
 	}
 }

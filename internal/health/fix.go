@@ -415,6 +415,10 @@ func renumbered(rows []migrating) map[string]int {
 	return out
 }
 
+// Rerank runs the order repair for a caller that already holds the project lock, as the importer does after it writes
+// tickets that still carry order:. It returns "" when nothing changed.
+func Rerank(cfg *config.Config) (string, error) { return rerank(cfg) }
+
 // rerank brings the ticket files to one global rank order. A repository that still holds order: is migrated: every
 // ticket is numbered in the order of migrationOrder and loses order:. Otherwise only tickets that share a rank change.
 // The files are written as they were read, with no updated stamp, since the repair is no one's edit. It returns ""
