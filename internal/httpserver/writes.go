@@ -197,7 +197,7 @@ type docRequest struct {
 	Kind string `json:"kind"`
 }
 
-// move puts a ticket in a column and, when the request gives a position, at that 0-based place in its lane.
+// move puts a ticket in a column and, when the request gives a position, at that 0-based place among the column's tickets.
 func (s *Server) move(w http.ResponseWriter, r *http.Request) {
 	var in moveRequest
 	if !decodeBody(w, r, &in) {

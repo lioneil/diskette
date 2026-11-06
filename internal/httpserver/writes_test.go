@@ -244,6 +244,26 @@ func TestWritesChangeTheFilesAsTheCLIDoes(t *testing.T) {
 	}
 }
 
+func TestTheMoveRoutePlacesATicket(t *testing.T) {
+	svc, h, served, here := twins(t)
+	for _, title := range []string{"A", "B", "C"} {
+		if _, err := svc.Create(domain.NewTicket{Title: title, Column: "todo"}); err != nil {
+			t.Fatal(err)
+		}
+		if code := cli.Execute([]string{"new", title, "--column", "todo"}, strings.NewReader(""), io.Discard, io.Discard); code != 0 {
+			t.Fatalf("new exit %d", code)
+		}
+	}
+	w := request(h, local, "POST", "/api/v1/tickets/ABC-0003/move", `{"column":"todo","position":0}`)
+	var errOut bytes.Buffer
+	if code := cli.Execute([]string{"move", "ABC-0003", "todo", "--index", "0"}, strings.NewReader(""), io.Discard, &errOut); code != 0 || w.Code != 200 {
+		t.Fatalf("move: %d %s\ncli exit %d %s", w.Code, w.Body, code, errOut.String())
+	}
+	if api, cmd := files(t, served), files(t, here); !reflect.DeepEqual(api, cmd) {
+		t.Errorf("the route left the files\n%v\nthe command left\n%v", api, cmd)
+	}
+}
+
 func TestAPositionAnswers422WhenInvalid(t *testing.T) {
 	svc, h := open(t, fstest.MapFS{})
 	ticket, err := svc.Create(domain.NewTicket{Title: "Cache the config"})

@@ -10,7 +10,7 @@ func (a *app) moveCmd() *cobra.Command {
 	var pos int
 	c := &cobra.Command{
 		Use:   "move CODE COLUMN",
-		Short: "Move a ticket to a column, optionally to a position in it",
+		Short: "Move a ticket to a column, optionally to a place among its tickets",
 		Args:  args(2, "move CODE COLUMN [--index N]"),
 		RunE: func(c *cobra.Command, argv []string) error {
 			var p *int
@@ -33,6 +33,6 @@ func (a *app) moveCmd() *cobra.Command {
 			return nil
 		},
 	}
-	c.Flags().IntVar(&pos, "index", 0, "0-based position in the column")
+	c.Flags().IntVar(&pos, "index", 0, "0-based place among the column's tickets, in the one order every list follows")
 	return c
 }
