@@ -2,7 +2,7 @@
 
 **Code:** DEV-0133 · **Date:** 2026-11-06 · **Ticket:** [DEV-0133-ticket-show-the-planning-page-s-order-in-the-board-s-manual-order.md](DEV-0133-ticket-show-the-planning-page-s-order-in-the-board-s-manual-order.md) · **Spec:** [DEV-0133-spec-show-the-planning-page-s-order-in-the-board-s-manual-order.md](DEV-0133-spec-show-the-planning-page-s-order-in-the-board-s-manual-order.md)
 
-**Estimate:** 5 points: 3 phases and 10 tasks.
+**Estimate:** 5 points: 3 phases and 11 tasks.
 
 > **For agentic workers:** REQUIRED: use the delegating skill (recommended) or the executing skill to build this task by task. Steps use `- [ ]` checkboxes for tracking. This plan describes the work. A builder writes the code and the tests from the behavior stated here, test first. Attribution is off: nothing written for this plan carries an attribution marker of any kind, and every subagent dispatched from it is told so.
 
@@ -10,7 +10,7 @@
 
 **Design:** The spec has the decisions, the placement rules, the migration sequence and the Verification Plan. The look of both pages is unchanged, so there is no mockup.
 
-**Architecture:** Phase 1 is Go: the index sorts by rank then code, one placement function works on the whole order and takes a view (a lane or a group), and `Move`, `Update`, `prepareRelocate` and `setSprint` use it and keep the rank. Phase 2 is the doctor check and the migration in `internal/health`, then the migration of this repository. Phase 3 is the web client: the board and the Planning page read the same order and preview a reorder through a twin of the Go placement.
+**Architecture:** Phase 1 is Go: the index sorts by rank then code, one placement function works on the whole order and takes a view (a lane or a group), and `Move`, `Update`, `prepareRelocate` and `setSprint` use it and keep the rank, and a no-gap respace renumbers a local window. Phase 2 is the doctor check and the migration in `internal/health`, then the migration of this repository. Phase 3 is the web client: the board and the Planning page read the same order and preview a reorder through a twin of the Go placement.
 
 **Tech stack:** Go with the standard `testing` package and SQLite through the existing index. Vue 3.5 `<script setup>`, Vitest with happy-dom (behavior is tested in composables), SortableJS (already a dependency), ESLint with the repo's rules in `web/eslint/rules/`, Prettier, Stylelint, cspell.
 
@@ -22,6 +22,7 @@
 - A view is a list of codes taken from that order. A lane is the tickets of one column (`index.Query{Columns: []string{column}, All: true}`). A group is a sprint's tickets without hidden columns, or the Backlog: tickets with no sprint whose column is not resolved (`Service.groupRows` in `internal/domain/move.go`). `position` always means the 0-based place in the view after the move, without the moved ticket.
 - A reorder places by neighbours: it never assigns a rank from a position number. A reorder between two ranks with a gap of 2 or more writes one file.
 - No code writes, reads or sorts by `order:` once Phase 1 is built, except the doctor repair, which reads it from the file to migrate and deletes it.
+- A respace renumbers only the window it needs: it widens outward from the spot and spreads the window's rows evenly (Task 1.5).
 - Placement renders every file it will change with the hash it read, and writes none until all are rendered (the `pendingWrite` pattern in `internal/domain/move.go`).
 - A web composable file is `src/composables/useX.js` and exports one named function `useX` (the `composable-shape` rule), with JSDoc `@param` and `@returns`. A component's `<script setup>` holds imports, macros, composable calls and reactive declarations only (the `no-littering` rule).
 - At the end of every Go task: `gofmt -l ./internal ./cmd` prints nothing and `go test ./... 2>&1 | tail -15` passes. At the end of every web task: `cd web && npx prettier --write <the files the task changed>`, then `npx vitest run <the test files the task changed>` passes.
@@ -49,7 +50,7 @@ Each name below was read in the repo on 2026-11-06.
 - Test (Go): `internal/domain/domain_test.go` (helpers `setup`, `read`, `snapshot`, `changed`, `rankOf`, `wantRank`, `writeRank`, `sprintWith`, `rankedSprintOfThree`; the tests that change are `TestMoveStampsResolvedAndReordersTheLane` at line 287, `TestMoveIntoALaneWithAPartlyReadNeighbourChangesNothing` at 412 whose broken file holds `order: 2` at 405, `TestPlanRankWritesOnlyTheTicketsWhoseRankChanges` at 1785, `TestPlanRankOfAPartlyReadNeighbourFailsBeforeAnyWrite` at 1808, the `TestPosition*` tests from 1889 to 2190, `TestSprintChangeWithNoPositionClearsTheRank` at 2040, `TestAddRemoveAndCompleteClearTheRank` at 2080, `TestAResolvedTicketSentToTheBacklogWithAPositionHasNoRank` at 2159, `TestAColumnMoveKeepsTheRank` at 2181), `internal/index/index_test.go` (`TestListReadsTheRank` at 457, `TestAGroupListsInPlanningOrder` at 473, `TestOtherQueriesKeepColumnOrder` at 491, `TestAnEarlierSchemaIsRebuiltWithRanks` at 519, `TestSchemaMismatchRebuilds` at 124, the `extra` helper line 454 that writes `order: 1`), `internal/health/health_test.go` (helpers `setup`, `write`, `kinds`; model `TestFixRewritesARenamedPriorityAndKeepsTheRestOfTheFile` at 205), `internal/cli/edit_test.go`, `internal/mcpserver/server_test.go` (`TestTicketUpdatePositionPlacesATicket` at 227), `internal/httpserver/writes_test.go` (`TestAPositionAnswers422WhenInvalid` at 247, `TestAMoveNeedsATicketAndAColumn` at 259). `internal/importer/importer_test.go` writes `order:` in imported fixtures (lines 56, 98, 148, 165); the importer copies unknown keys as they are, so those tests keep passing and stay unchanged.
 - Modify (web): `web/src/composables/usePlanningRanks.js` (`planningRanks`, `STEP`), `useBoard.js` (the return at line 56), `useBoardView.js` (`sortTickets` at 66 keeps the server's array for `manual`; `viewColumns` at 130 calls it on `tickets.value`), `usePlanningGroups.js` (`inColumnOrder` at 44-52 sorts by rank then column), `useLaneSortable.js` (`lane` at line 29 filters `tickets.value`), `useCardMoveKeys.js` (its `lane`), `useDropPosition.js` (`placeCard` at 8 goes, `dropPosition` stays), `useTicketWrites.js` (`CARD_KEYS` lists `'order'` at line 36, `plannedRanks` at 96, `saveEdit` at 222, `move` at 248 uses `placeCard`), `web/src/api/tickets.js` (the `order` typedef at line 20 and the `position` doc of `moveTicket` at 122).
 - Test (web): `web/tests/usePlanningRanks.test.js`, `usePlanningGroups.test.js`, `useDropPosition.test.js` (the `placeCard` block at 35 goes), `useTicketWrites.test.js`, `useBoardView` tests that sort by Manual order, `usePlanningSortable.test.js`, `usePlanningRowMoves.test.js`, `useDropMenu.test.js`, `usePlanningRowMenu.test.js`. The last four mention `rank` or `placeCard` in fixtures and may need the new order in their expected lists.
-- Reuse check: `planRanks` already does the respacing and the ranking of unranked rows the spec describes, so it stays the core and the new function only chooses the place in the whole order. `dropPosition` in `useDropPosition.js` already turns a visible neighbour into a lane position and stays.
+- Reuse check: `planRanks` already ranks unranked rows and takes midpoints, so it stays the core and the new function only chooses the place in the whole order; Task 1.5 replaces only its no-gap branch. `dropPosition` in `useDropPosition.js` already turns a visible neighbour into a lane position and stays.
 - Docs: `README.md` and `docs/wiki/` do not describe the lane order or the rank (searched for order, rank, planning order, `--index`). The documentation is the `--help` text and the MCP descriptions in the help list above, and the repair message of `diskette doctor`.
 
 Settled from the code:
@@ -61,7 +62,7 @@ Settled from the code:
 
 ## Confidence
 
-- Placement: one function, `planPlace`, mirrors `planRank` (`internal/domain/move.go`) in shape (load changed neighbours with `s.load`, render, return `pendingWrite`s) and reuses `planRanks` unchanged. The rejected alternative is calling `planRanks` on the view's rows only: when there is no gap, it renumbers the view's tickets and moves them past tickets of other views whose ranks lay between, so the other pages' orders change. Working on the whole order keeps every view stable. Confidence is high for the algorithm and medium for the cost: the no-gap respacing renumbers every ranked ticket above the last one it needs, and the top of the whole order has a gap of 512 after the first move to the top, then 256 and so on, so ten moves to the very top renumber every ranked ticket once. Phase 1 accepts this, as the design agreed; the open question in the report names a cheaper respacing as an option.
+- Placement: one function, `planPlace`, mirrors `planRank` (`internal/domain/move.go`) in shape (load changed neighbours with `s.load`, render, return `pendingWrite`s) and reuses `planRanks`. The rejected alternative is calling `planRanks` on the view's rows only: when there is no gap, it renumbers the view's tickets and moves them past tickets of other views whose ranks lay between, so the other pages' orders change. Working on the whole order keeps every view stable. The no-gap respace is local (Task 1.5). The rejected alternative is the existing renumbering from the top down to the last ranked row, which rewrites every ranked ticket above the spot and, on the whole order, does so after about ten moves to the very top. Confidence is high for the algorithm and medium for the window's spacing constant (64), which the run-of-moves test pins.
 - Index: `less` keeps its place and shrinks; the rejected alternative is an SQL `ORDER BY`, since every other sort already happens in Go after the query.
 - Doctor: the check and the repair mirror `priorities` and `renamePriority` (a repo-level read of the parsed docs, a repair that writes with the hash it read and stamps nothing). Confidence is medium for the repair of a repository that has overlapping ranks and no `order:`: the migration sequence is the right answer for per-group ranks and an approximation for a hand-made tie.
 - Web: the twin of the Go placement mirrors `planningRanks` in `usePlanningRanks.js`. The preview numbers can differ from the server's when an archived ticket's rank lies between two visible ones; the order never differs.
@@ -69,7 +70,7 @@ Settled from the code:
 
 ## Batching
 
-Phase 1 runs 1.1, 1.2, 1.3, 1.4 in order. Phase 2 starts after Phase 1 and runs 2.1, 2.2, 2.3 in order. Phase 3 needs only Phase 1 and can be built in parallel with Phase 2: 3.1 first, then 3.2 and 3.3 in either order.
+Phase 1 runs 1.1, 1.2, 1.3, 1.4, 1.5 in order. Phase 2 starts after Phase 1 and runs 2.1, 2.2, 2.3 in order. Phase 3 needs only Phase 1 and can be built in parallel with Phase 2: 3.1 first, then 3.2 and 3.3 in either order.
 
 ## Phase 1: The server keeps one order and places by neighbours (3 points)
 
@@ -225,11 +226,75 @@ func insertAt(rows []rankRow, view []string, code string, pos int) (int, bool) {
 - [ ] **Step 4: Run them, watch them pass**: same command → PASS, then `go test ./... && go vet ./...` pass.
 - [ ] **Step 5: Commit**: `git add -A && git commit -m "fix: describe the one order in the move and list help"`.
 
+### Task 1.5: Respace a local window when there is no gap
+
+**Files:**
+- Modify: `internal/domain/move.go`
+- Test: `internal/domain/domain_test.go`
+
+**Interfaces:**
+- Consumes: `planRanks(rows []rankRow, code string, pos int) map[string]int`, `rankStep = 1024`.
+- Produces: `const respaceSpacing = 64`, the smallest spacing a respaced window may have.
+- Changes: the no-gap branch of `planRanks`. Its other branches, its result type and its "same place" and "rows above need a rank" rules stay.
+
+The algorithm, as code because it is the decision. It replaces the `default:` case of the `switch` in `planRanks`, where `ordered`, `ranks`, `ranked` and `i` are the variables the function already has (`ordered[i]` is the moved ticket, every row above `i` is ranked, `ranks[i-1]` or 0 is the rank above it, and `ranks[i+1]` is ranked with `ranks[i+1]` minus the rank above below 2):
+
+```go
+// A window [lo, hi] of ordered rows is renumbered. lo and hi start at i and widen one row per side until the span between
+// the window's outer neighbours holds the window at respaceSpacing or more per row. A side with no ranked neighbour is open.
+lo, hi := i, i
+for {
+	left := 0 // the rank just below the window; 0 when nothing is above it
+	if lo > 0 {
+		left = ranks[lo-1]
+	}
+	n := hi - lo + 1
+	if hi+1 >= len(ordered) || !ranked[hi+1] { // open side: always fits, at rankStep per row
+		for k := lo; k <= hi; k++ {
+			ranks[k] = left + (k-lo+1)*rankStep
+		}
+		break
+	}
+	right := ranks[hi+1]
+	if right-left >= (n+1)*respaceSpacing {
+		for k := lo; k <= hi; k++ {
+			ranks[k] = left + (k-lo+1)*(right-left)/(n+1)
+		}
+		break
+	}
+	if lo > 0 {
+		lo--
+	}
+	hi++ // hi+1 is a ranked row here
+}
+for k := lo; k <= hi; k++ {
+	ranked[k] = true
+}
+```
+
+The existing marking of the moved ticket as ranked and the final "changed" loop of `planRanks` stay, so a row whose number is unchanged is left out of the result. The new numbers are strictly increasing across the window and stay below `right`, so the global order never changes.
+
+**Breaking cases:** a run of moves into the same spot writes a window each time (at most 8 files in a 40-ticket order) and keeps the global order; a respace at the very top (the first ticket holds rank 1, nothing above it); a respace at the very bottom (no ranked ticket below, the open side); unranked tickets just below the spot (an open side) and just above it (ranked first, then inside the window).
+
+- [ ] **Step 1: Write the failing tests** in `internal/domain/domain_test.go`:
+  - Add these cases to `TestPlanRanks` (rows are `code:rank` in order, `-` for none), each with the exact map:
+    - A window that widens and finds a bounded right side: `[A:1000, B:1001, C:3000, D:9000]`, move C to 1 → ordered `A, C, B, D`; the window `[C]` has span 1 and fails, `[A, C, B]` has left 0, right 9000 and fits at 4 slots: `{A:2250, C:4500, B:6750}` (D keeps 9000).
+    - The very top with rank 1 and nothing above: `[A:1, B:2]`, move B to 0 → the window widens to `[B, A]` with an open right side: `{B:1024, A:2048}`.
+    - The very bottom: `[A:1024, B:1025]`, move A to 1 → no ranked row below, so `{A:2049}`, one row.
+    - Unranked below the spot: `[A:5, B:6, C:-]`, move C to 1 → `{A:1024, C:2048, B:3072}`.
+    - The earlier full-renumber case `[A:5, B:6, C:7, D:-, E:-]`, move E to 1 → `{A:1024, E:2048, B:3072, C:4096}` (D stays unranked).
+  - `TestAFourteenMoveRunIntoOneSpotWritesAWindowAndKeepsTheOrder`: 40 tickets `ABC-0001` to `ABC-0040` in `todo` ranked 1024, 2048 and so on (`writeRank`, then `s.ix.Refresh()`). Fourteen times, move the lane's last ticket to position 20, so each goes into the same gap, which ten halvings use up. After each move assert `changed(before, after)` lists at most 8 files and that `s.List(index.Query{Columns: []string{"todo"}})` equals a slice model of the moves (remove the code from the end, insert at index 20).
+  - `TestARespaceAtTheVeryTopKeepsTheRestInPlace`: `ABC-0001` holds rank 1, `ABC-0002` 2048, `ABC-0003` 3072; `Move("ABC-0003", "todo", &zero)` writes only the files of `ABC-0003` (rank 682) and `ABC-0001` (rank 1365) and lists `0003, 0001, 0002`.
+- [ ] **Step 2: Run them, watch them fail**: `go test ./internal/domain/ -run 'PlanRanks|FourteenMove|VeryTop' -v` → FAIL: the old branch renumbers from the top down to the last ranked row, so the run test finds more than 8 files and the top test also writes `ABC-0002`. Record `Failure seen: <test>: <assertion line>`.
+- [ ] **Step 3: Minimal implementation:** replace the `default:` branch of `planRanks` in `internal/domain/move.go` with the code above, add `respaceSpacing`, and update the doc comment of `planRanks` to say a respace renumbers a local window.
+- [ ] **Step 4: Run them, watch them pass**: same command → PASS, then `go test ./internal/domain/` passes whole (`TestPlaceWithNoGapRespacesTheWholeOrderAndKeepsEveryView` still gives `0001:1024, 0004:2048, 0002:3072, 0003:4096`, since its window widens to the whole order).
+- [ ] **Step 5: Commit**: `git add -A && git commit -m "fix: respace only a local window of ranks when there is no gap"`.
+
 ### Testing
 
-- [ ] **Unit** · `internal/index/index_test.go` (`TestEveryQueryListsInRankOrder`, `TestListReadsNoOrderField`, `TestAnEarlierSchemaIsRebuilt`); `internal/domain/domain_test.go` (`TestInsertAt`, `TestPlanRanks`, `TestPlaceBetweenNeighboursWritesOneFile`, `TestPlaceAmongUnrankedRanksOnlyTheTicketsAbove`, `TestPlaceWithNoGapRespacesTheWholeOrderAndKeepsEveryView`, `TestPlaceOnTheCurrentPlaceWritesNothing`, `TestPlaceOfAPartlyReadNeighbourFailsBeforeAnyWrite`).
-- [ ] **Feature** · `internal/domain/domain_test.go` (`TestMoveKeepsTheRankAcrossColumns`, `TestMoveWithNoPositionLeavesTheOrderAlone`, `TestSprintChangeKeepsTheRank`, `TestAddRemoveAndCompleteKeepTheRank`, `TestAResolvedTicketSentToTheBacklogWithAPositionKeepsItsRank`, the `TestPosition*` tests), `internal/cli`, `internal/mcpserver`, `internal/httpserver` (the move and edit entry points).
-- [ ] **Verification** · Spec VP-2, VP-3, VP-4 (the list and API part) and VP-7: tick only after Verified when holds (use the `verification` skill).
+- [ ] **Unit** · `internal/index/index_test.go` (`TestEveryQueryListsInRankOrder`, `TestListReadsNoOrderField`, `TestAnEarlierSchemaIsRebuilt`); `internal/domain/domain_test.go` (`TestInsertAt`, `TestPlanRanks`, `TestPlaceBetweenNeighboursWritesOneFile`, `TestPlaceAmongUnrankedRanksOnlyTheTicketsAbove`, `TestPlaceWithNoGapRespacesTheWholeOrderAndKeepsEveryView`, `TestPlaceOnTheCurrentPlaceWritesNothing`, `TestPlaceOfAPartlyReadNeighbourFailsBeforeAnyWrite`, and the respace cases added to `TestPlanRanks`).
+- [ ] **Feature** · `internal/domain/domain_test.go` (`TestAFourteenMoveRunIntoOneSpotWritesAWindowAndKeepsTheOrder`, `TestARespaceAtTheVeryTopKeepsTheRestInPlace`, `TestMoveKeepsTheRankAcrossColumns`, `TestMoveWithNoPositionLeavesTheOrderAlone`, `TestSprintChangeKeepsTheRank`, `TestAddRemoveAndCompleteKeepTheRank`, `TestAResolvedTicketSentToTheBacklogWithAPositionKeepsItsRank`, the `TestPosition*` tests), `internal/cli`, `internal/mcpserver`, `internal/httpserver` (the move and edit entry points).
+- [ ] **Verification** · Spec VP-2, VP-3, VP-4 (the list and API part), VP-7 and VP-8: tick only after Verified when holds (use the `verification` skill).
 
 ##### Manual *(covers VP-2, VP-3)*
 1. Build the binary: `cd /storage/development/lioneil/diskette/.claude/worktrees/DEV-0133 && go build -o /tmp/diskette-0133 ./cmd/diskette`.
@@ -337,11 +402,11 @@ Web only. The slice needs Phase 1. After it, both pages list from the same order
 - Produces: `byRank(a, b)`: ranked tickets first by `rank` then code (numeric, as `byCode` in `usePlanningGroups.js`), then unranked tickets by code. Exported by `usePlanningRanks`.
 - Produces: `viewRanks(all, view, code, position)`: `all` is `{ code, rank? }[]` in the order, `view` is the view's codes in order (may include `code`), `position` is the 0-based place in the view without `code`. It returns `Record<string, number>`, the new rank of every ticket whose rank changes. Same algorithm as the Go `insertAt` plus `planningRanks`: compute the place in `all` (right before the view member at the clamped position, else right after the last view member, else the end), return `{}` when `code` already has that place in `view`, else `planningRanks(all, code, place)`.
 - Produces: `useBoard().ordered`: `ComputedRef<Ticket[]>`, `tickets` sorted with `byRank`.
-- Keeps: `planningRanks(rows, code, position)` unchanged.
+- Changes: `planningRanks(rows, code, position)` gets the same local respace as the Go `planRanks` (`RESPACE_SPACING = 64`, the window loop of Task 1.5 translated to JS); its other branches stay.
 
 **Breaking cases:** a view whose neighbours have another view's ticket between their ranks (rows A:1024, B:2048, C:3072, view `[A, C]`: moving `C` to position 1 changes nothing and `B` keeps its place between them); a position past the end clamps; ranks that tie order by numeric code.
 
-- [ ] **Step 1: Write the failing tests** in `web/tests/usePlanningRanks.test.js` with these `viewRanks` cases, all on the rows `[A:1024, B:2048, C:3072, D:4096]`: view `[A, C]`, code `D`, position 1 places `D` right before `C` and gives `{D:2560}`; view `[A, B]`, code `D`, position 2 places `D` right after `B` and gives `{D:2560}`; view `[A, B]`, code `D`, position 99 clamps to the same place and gives `{D:2560}`; view `[A, C]`, code `D`, position 2 is the place `D` already has in the whole order and gives `{}`; view `[A, C, D]`, code `D`, position 2 is its place in the view and gives `{}`; view `[A, C]`, code `B` (a ticket of another view), position 2 places `B` right after `C` and gives `{B:3584}`; an empty view with code `X` (not in the rows) gives `{X:5120}`; on the rows `[A:-, B:-, C:-]`, view `[A, B, C]`, code `C`, position 1 ranks the row above and gives `{A:1024, C:2048}`. Plus `byRank` cases: `[A:1024, B:1024, C:-]` by code, `ABC-0002` before `ABC-0010`, unranked last. In `useBoard` test: `ordered` follows rank after `tickets.value` is replaced.
+- [ ] **Step 1: Write the failing tests** in `web/tests/usePlanningRanks.test.js` with these `viewRanks` cases, all on the rows `[A:1024, B:2048, C:3072, D:4096]`: view `[A, C]`, code `D`, position 1 places `D` right before `C` and gives `{D:2560}`; view `[A, B]`, code `D`, position 2 places `D` right after `B` and gives `{D:2560}`; view `[A, B]`, code `D`, position 99 clamps to the same place and gives `{D:2560}`; view `[A, C]`, code `D`, position 2 is the place `D` already has in the whole order and gives `{}`; view `[A, C, D]`, code `D`, position 2 is its place in the view and gives `{}`; view `[A, C]`, code `B` (a ticket of another view), position 2 places `B` right after `C` and gives `{B:3584}`; an empty view with code `X` (not in the rows) gives `{X:5120}`; on the rows `[A:-, B:-, C:-]`, view `[A, B, C]`, code `C`, position 1 ranks the row above and gives `{A:1024, C:2048}`. The respace cases of Task 1.5 run against `planningRanks` too: `[A:1000, B:1001, C:3000, D:9000]` move C to 1 gives `{A:2250, C:4500, B:6750}`; `[A:1, B:2]` move B to 0 gives `{B:1024, A:2048}`; `[A:1024, B:1025]` move A to 1 gives `{A:2049}`; `[A:5, B:6, C:-]` move C to 1 gives `{A:1024, C:2048, B:3072}`. Plus `byRank` cases: `[A:1024, B:1024, C:-]` by code, `ABC-0002` before `ABC-0010`, unranked last. In `useBoard` test: `ordered` follows rank after `tickets.value` is replaced.
 - [ ] **Step 2: Run them, watch them fail**: `cd web && npx vitest run tests/usePlanningRanks.test.js` → FAIL (`viewRanks` is not a function). Record `Failure seen: <test>: <assertion line>`.
 - [ ] **Step 3: Minimal implementation:** the two functions in `usePlanningRanks.js` (mirror the Go code; document with JSDoc `@param` and `@returns`), and `ordered` in `useBoard.js` as `computed(() => [...tickets.value].sort(byRank))`, added to its `@returns` doc.
 - [ ] **Step 4: Run them, watch them pass:** same command → PASS.

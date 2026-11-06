@@ -11,7 +11,7 @@ A ticket stores two orders today: the lane order `order:`, which the board's Man
 Agreed with the user on 2026-11-06:
 
 - **One order.** `rank:` is global. The order of tickets is: tickets with a rank, by rank ascending and then by code; then tickets with no rank, by code. A lane is the tickets of one column in that order. A sprint's group is the tickets of that sprint in that order. The Backlog group is the tickets with no sprint whose column is not resolved, in that order.
-- **Placement.** Every reorder names a 0-based position in a view, and Diskette gives the moved ticket a rank between its two new neighbours in that view, using the sparse step of 1024, so the common case writes one file. When there is no gap, the existing respacing applies.
+- **Placement.** Every reorder names a 0-based position in a view, and Diskette gives the moved ticket a rank between its two new neighbours in that view, using the sparse step of 1024, so the common case writes one file. When there is no gap, only the fewest ranked rows around the spot are renumbered (the local respace below), so a move writes a handful of files.
 - **Rank survives moves.** A column change keeps the rank. A sprint change (`diskette edit --sprint`, `diskette sprint add`, `diskette sprint remove`, completing a sprint, Move to sprint) keeps the rank. A move with no position keeps the rank as it is.
 - **`order:` is retired.** Nothing writes it, nothing sorts by it, `api.Ticket` has no `Order`, and `diskette doctor --fix` deletes it from every file.
 - **Migration.** `diskette doctor --fix` gives every ticket a global rank in this sequence: the active sprint, then the planned sprints by code, then the Backlog, then the closed sprints newest first, each in its current planning order; then every other ticket (resolved tickets in no sprint, tickets whose sprint names no sprint file) by workflow column, then old `order:`, then code. It deletes `order:` from every file. It does not stamp `updated`, since the repair is no one's edit. The repair rewrites most ticket files once, so it is committed on its own.
@@ -39,7 +39,7 @@ Placement works on the whole order, so it can respect every view at once.
 2. Take the view's codes without the moved ticket, and clamp the position to the view's length. Call the clamped position `p`.
 3. When the moved ticket already has place `p` in its view, nothing is written.
 4. Find the place in `all` (without the moved ticket) where the ticket goes: right before the view's member now at `p` when there is one; otherwise right after the view's last member; otherwise at the end of `all`.
-5. Rank the ticket at that place with the existing rules of `planRanks`: every unranked ticket above the place gets a rank first (so a place deep among unranked tickets ranks the tickets above it once), then the ticket takes the midpoint of its two global neighbours when they leave a gap of 2 or more, or the rank above plus 1024 when no ranked ticket is below, or, with no gap, every ticket from the top down to the last ranked one is renumbered 1024, 2048, 3072 and so on.
+5. Rank the ticket at that place with the rules of `planRanks`: every unranked ticket above the place gets a rank first (so a place deep among unranked tickets ranks the tickets above it once), then the ticket takes the midpoint of its two global neighbours when they leave a gap of 2 or more, or the rank above plus 1024 when no ranked ticket is below. With no gap, the local respace applies: a window of rows is widened outward from the place, one row on each side per step, until the rank span between the window's outer neighbours holds the window's rows at a spacing of at least 64, and the window's rows are spread evenly inside that span. A side with no ranked neighbour (the very bottom, or just before unranked tickets) is open and always fits, at 1024 per row. The span's lower end is 0 when nothing is above, so a respace at the very top works from rank 0.
 6. Only the tickets whose rank changed are written, and every file is rendered with the hash it was read at before the first is written, so a file that cannot be rewritten stops the change before it starts.
 
 A ticket between the same two view neighbours may have other views' tickets between its rank and theirs. That is the point of one order: the ticket is right between the two the user saw, and the others keep their places relative to it.
@@ -82,10 +82,11 @@ A stale `expected_hash` answers 409 as today. A neighbour that cannot be rewritt
 7. The board and the Planning page preview a reorder at once on both pages, and put the previous order back with the reason when the server refuses it.
 8. A place deep among unranked tickets ranks the unranked tickets above it once, so a repository with no ranks keeps its visible order after its first reorder.
 9. The `--help` text, the MCP tool descriptions and the doctor description say what is now true.
+10. A move into a spot with no gap renumbers only a window of rows around the spot, so the number of files it writes depends on the window and the size of the repository does not matter; a run of moves into the same spot writes a handful of files each time and keeps the global order, at the very top (rank 1 with nothing above), at the very bottom, and beside unranked tickets.
 
 ## Testing
 
-- **Go domain** (`internal/domain`): the neighbour-based placement for a lane view and a group view, a lane drop between ranks held by tickets of different sprints, a no-gap respacing across the whole order, a place among unranked tickets, a drop on the current place writing nothing; a column move and every sprint operation keeping the rank; `Move` with no position keeping the rank.
+- **Go domain** (`internal/domain`): the local respace (a window at the top, at the bottom, beside unranked tickets, and a run of moves into one spot); the neighbour-based placement for a lane view and a group view, a lane drop between ranks held by tickets of different sprints, a no-gap respacing across the whole order, a place among unranked tickets, a drop on the current place writing nothing; a column move and every sprint operation keeping the rank; `Move` with no position keeping the rank.
 - **Index**: the order of every query is rank then code with unranked last; a schema 6 index is rebuilt.
 - **Health**: the check finds `order:` and overlapping ranks and nothing in a clean repository; the repair follows the migration sequence, writes the minimal files, stamps nothing and is idempotent.
 - **CLI, MCP, API**: `move --index`, `ticket_move`, the move route and `edit --position` reach the placement; `doctor` and `check` print the new problem and the repair.
@@ -135,3 +136,9 @@ A stale `expected_hash` answers 409 as today. A neighbour that cannot be rewritt
 - **Preconditions:** the scratch project and the built binary.
 - **Expectations:** `diskette move`, `ticket_move` and the move route place by lane position with the same result; `diskette edit --position`, `ticket_update` and the PATCH route place by group position; `--help` and the tool descriptions match.
 - **Verified when:** the CLI, MCP and API tests pass, and `diskette move --help`, `diskette list --help` and `diskette doctor --help` read as the Design describes.
+
+### VP-8: A move with no gap renumbers a window (covers AC 2, 10)
+
+- **Preconditions:** a scratch project with 40 tickets ranked 1024, 2048 and so on in one column, and the built binary.
+- **Expectations:** fourteen `diskette move` calls into the same lane position (ten halvings use up the gap, the rest find none) each write at most 8 ticket files, and the order of every ticket stays what the lane and `diskette list` show; a move to position 0 of a lane whose first ticket has rank 1, and a move to the end, renumber a window without touching the rest.
+- **Verified when:** `git status --short` after each call lists at most 8 files, `diskette list` prints the expected order after the fourteenth, and the Go and web respace tests pass.
