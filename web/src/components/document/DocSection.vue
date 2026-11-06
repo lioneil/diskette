@@ -1,7 +1,7 @@
 <script setup>
 import Button from '@/components/controls/Button.vue';
 import CopyButton from '@/components/controls/CopyButton.vue';
-import Kbd from '@/components/controls/Kbd.vue';
+import Kbd from '@/components/display/Kbd.vue';
 import { useDocumentDrawer } from '@/composables/useDocumentDrawer.js';
 import { useDocumentLabel } from '@/composables/useDocumentLabel.js';
 

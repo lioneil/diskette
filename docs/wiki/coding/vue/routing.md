@@ -270,7 +270,7 @@ watch(meta, (value) => {
 <!-- App.vue -->
 <script setup>
 import CommandPalette from '@/components/command/CommandPalette.vue';
-import Toaster from '@/components/controls/Toaster.vue';
+import Toaster from '@/components/feedback/Toaster.vue';
 import SettingsModal from '@/components/settings/SettingsModal.vue';
 import DefaultLayout from '@/layouts/default.vue';
 import { useBootstrap } from '@/composables/useBootstrap.js';

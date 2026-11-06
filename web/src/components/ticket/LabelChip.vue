@@ -1,6 +1,6 @@
 <script setup>
 import { computed } from 'vue';
-import Chip from '@/components/controls/Chip.vue';
+import Chip from '@/components/containers/Chip.vue';
 import { useLabels } from '@/composables/useLabels.js';
 
 /** A label as a tinted chip. With `closable` it draws a button that asks to remove the label. */

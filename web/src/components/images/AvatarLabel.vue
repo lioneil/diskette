@@ -1,6 +1,6 @@
 <script setup>
 import Flex from '@/components/containers/Flex.vue';
-import Avatar from '@/components/controls/Avatar.vue';
+import Avatar from '@/components/images/Avatar.vue';
 
 /** An avatar beside the member's handle and, when given, the member's name. */
 const props = defineProps({

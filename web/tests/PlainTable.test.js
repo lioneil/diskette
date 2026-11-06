@@ -1,12 +1,12 @@
 // @vitest-environment happy-dom
 import { createApp, h } from 'vue';
 import { afterEach, describe, expect, it } from 'vitest';
-import PlainTable from '@/components/containers/PlainTable.vue';
-import TableBody from '@/components/containers/TableBody.vue';
-import TableCell from '@/components/containers/TableCell.vue';
-import TableFoot from '@/components/containers/TableFoot.vue';
-import TableHead from '@/components/containers/TableHead.vue';
-import TableRow from '@/components/containers/TableRow.vue';
+import PlainTable from '@/components/display/PlainTable.vue';
+import TableBody from '@/components/display/TableBody.vue';
+import TableCell from '@/components/display/TableCell.vue';
+import TableFoot from '@/components/display/TableFoot.vue';
+import TableHead from '@/components/display/TableHead.vue';
+import TableRow from '@/components/display/TableRow.vue';
 
 let app;
 const host = document.createElement('div');

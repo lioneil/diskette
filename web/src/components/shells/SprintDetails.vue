@@ -2,7 +2,7 @@
 import Button from '@/components/controls/Button.vue';
 import SprintProgress from '@/components/shells/SprintProgress.vue';
 import IconTimer from '@/components/icons/IconTimer.vue';
-import Badge from '@/components/controls/Badge.vue';
+import Badge from '@/components/feedback/Badge.vue';
 import { useSprintDetails } from '@/composables/useSprintDetails.js';
 import { useSprintFilter } from '@/composables/useSprintFilter.js';
 

@@ -2,12 +2,12 @@
 import { useTemplateRef } from 'vue';
 import IconCheck from '@/components/icons/IconCheck.vue';
 import IconChevronRight from '@/components/icons/IconChevronRight.vue';
-import Avatar from './Avatar.vue';
+import Avatar from '@/components/images/Avatar.vue';
 import FadeTransition from '@/components/animations/FadeTransition.vue';
 import Scrim from '@/components/containers/Scrim.vue';
-import Badge from './Badge.vue';
+import Badge from '@/components/feedback/Badge.vue';
 import Flex from '@/components/containers/Flex.vue';
-import StatusDot from './StatusDot.vue';
+import StatusDot from '@/components/feedback/StatusDot.vue';
 import { useDropMenu } from '@/composables/useDropMenu.js';
 
 // A menu that opens under its trigger. Items are { key, label, checked, handle?, type?, prio?, dot?, icon?, danger?,

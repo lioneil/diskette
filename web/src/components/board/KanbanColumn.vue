@@ -6,7 +6,7 @@ import IconEye from '@/components/icons/IconEye.vue';
 import IconEyeOff from '@/components/icons/IconEyeOff.vue';
 import IconPlus from '@/components/icons/IconPlus.vue';
 import KanbanCard from './KanbanCard.vue';
-import StatusDot from '@/components/controls/StatusDot.vue';
+import StatusDot from '@/components/feedback/StatusDot.vue';
 import { useBoard } from '@/composables/useBoard.js';
 import { useDoneLane } from '@/composables/useDoneLane.js';
 import { useLaneSortable } from '@/composables/useLaneSortable.js';

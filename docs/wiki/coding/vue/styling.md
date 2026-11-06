@@ -57,7 +57,7 @@ import Block from '@/components/containers/Block.vue';
 ### Layout CSS is in the primitives
 **Priority:** Recommended · **Enforced by:** review
 
-Layout CSS (`display`, `gap` and alignment) is in `Flex` and `Grid`, and a component sets it through their props: `gap`, `align`, `justify`, `direction` and `columns`. The scoped style of a component above the atomic tier holds only what is its own, such as its padding, border and colors, on its root class and its parts. A component with nothing of its own to style has no class and no style. A child's column span in a `Grid` is a rule on the child's own class.
+Layout CSS (`display`, `gap` and alignment) is in `Flex` and `Grid`, and a component sets it through their props: `gap`, `align`, `justify`, `direction` and `columns`. The scoped style of a component outside the generic folders holds only what is its own, such as its padding, border and colors, on its root class and its parts. A component with nothing of its own to style has no class and no style. A child's column span in a `Grid` is a rule on the child's own class.
 
 The primitives write their rules inside `:where()`, which has no specificity, so a consumer's root class always overrides them. A consumer changes a layout at a breakpoint with a media query on its own root class, such as `@media (width < 40rem) { .kanban-toolbar { flex-direction: column; } }`, which wins because the primitives' rules are in `:where()`. The primitives' root classes (`block`, `flex`, `grid`, `list-item`, `table-row` and `table-cell`) match common utility class names, so a project whose vendored stylesheet defines those classes renames them in the vendored file or keeps that stylesheet out of the app.
 
@@ -110,7 +110,7 @@ import Flex from '@/components/containers/Flex.vue';
 ### A class starts with its component's name
 **Priority:** Strongly Recommended · **Enforced by:** [local/class-name-prefix](linting.md#localclass-name-prefix), [local/no-shared-class](linting.md#localno-shared-class)
 
-A class a component writes is the component's file name in kebab case, and each part extends it with a hyphen; [A class above the atomic tier is for the component's own styles](#a-class-above-the-atomic-tier-is-for-the-components-own-styles) sets which classes a component writes at all. A modifier is a bare class on the root that changes how the component looks or behaves, with no prefix: `.text-field.invalid`. `local/class-name-prefix` reports a class that does not start with the file's own name, and `local/no-shared-class` reports a class that starts with another component's name, so a reader finds the file that writes a class from the class alone.
+A class a component writes is the component's file name in kebab case, and each part extends it with a hyphen; [A class outside the generic folders is for the component's own styles](#a-class-outside-the-generic-folders-is-for-the-components-own-styles) sets which classes a component writes at all. A modifier is a bare class on the root that changes how the component looks or behaves, with no prefix: `.text-field.invalid`. `local/class-name-prefix` reports a class that does not start with the file's own name, and `local/no-shared-class` reports a class that starts with another component's name, so a reader finds the file that writes a class from the class alone.
 
 The prefix rule accepts the classes in its `modifiers` option (by default `active`, `checked`, `disabled`, `invalid`, `loading`, `open` and `selected`) on an element that also has the root class, and in a scoped selector together with the root class, as in `.text-field.invalid`. The modifier follows a value the component already has: a state such as `isInvalid` from `useErrorMessages`, or a prop such as a `flush` that a family's parts share, which writes `flushed`. The option replaces the default list, so a project that adds a modifier lists the defaults with it, as `modifiers: ['active', 'checked', 'disabled', 'invalid', 'loading', 'open', 'selected', 'flushed']`.
 
@@ -165,10 +165,10 @@ defineProps({
 ```
 </details>
 
-### A class above the atomic tier is for the component's own styles
+### A class outside the generic folders is for the component's own styles
 **Priority:** Strongly Recommended · **Enforced by:** [local/no-unstyled-class](linting.md#localno-unstyled-class)
 
-Above the atomic tier (domain folders, `shells/`, `renderless/`, `layouts/`, `pages/` and `App.vue`), a class exists for the component's own `<style scoped>`. `local/no-unstyled-class` reports a class a component writes, in `class`, `:class` or a `*-class` prop, that no selector of its scoped style names, and a file with no scoped style reports every class it writes. A component whose look the primitives already give writes no class. When a test or a debugging session needs to find it, it identifies itself with `data-component="<PascalName>"`. A molecule or an organism that draws something the primitives do not keeps its prefixed classes and styles them in its own scoped style.
+Outside the generic folders (domain folders, `shells/`, `renderless/`, `layouts/`, `pages/` and `App.vue`), a class exists for the component's own `<style scoped>`. `local/no-unstyled-class` reports a class a component writes, in `class`, `:class` or a `*-class` prop, that no selector of its scoped style names, and a file with no scoped style reports every class it writes. A component whose look the primitives already give writes no class. When a test or a debugging session needs to find it, it identifies itself with `data-component="<PascalName>"`. A molecule or an organism that draws something the primitives do not keeps its prefixed classes and styles them in its own scoped style.
 
 <details><summary>Bad</summary>
 
@@ -307,7 +307,7 @@ Colors, spacing, radii and shadows come from the design system's custom properti
 <details><summary>Bad</summary>
 
 ```vue
-<!-- components/controls/Badge.vue -->
+<!-- components/feedback/Badge.vue -->
 <style scoped>
 .badge {
   padding: 2px 6px;
@@ -322,7 +322,7 @@ Colors, spacing, radii and shadows come from the design system's custom properti
 <details><summary>Good</summary>
 
 ```vue
-<!-- components/controls/Badge.vue -->
+<!-- components/feedback/Badge.vue -->
 <style scoped>
 .badge {
   padding: var(--space-1) var(--space-2);

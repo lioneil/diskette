@@ -1,9 +1,9 @@
 <script setup>
 import IconChevronDown from '@/components/icons/IconChevronDown.vue';
 import Button from '@/components/controls/Button.vue';
-import DropMenu from '@/components/controls/DropMenu.vue';
+import DropMenu from '@/components/containers/DropMenu.vue';
 import PriorityMark from '@/components/ticket/PriorityMark.vue';
-import Badge from '@/components/controls/Badge.vue';
+import Badge from '@/components/feedback/Badge.vue';
 import Flex from '@/components/containers/Flex.vue';
 import { useFilterMenu } from '@/composables/useFilterMenu.js';
 

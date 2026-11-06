@@ -4,9 +4,9 @@ import FadeTransition from '@/components/animations/FadeTransition.vue';
 import Modal from '@/components/containers/Modal.vue';
 import ModalFooter from '@/components/containers/ModalFooter.vue';
 import ModalHeader from '@/components/containers/ModalHeader.vue';
-import Button from './Button.vue';
-import TextField from './TextField.vue';
-import Badge from '@/components/controls/Badge.vue';
+import Button from '@/components/controls/Button.vue';
+import TextField from '@/components/controls/TextField.vue';
+import Badge from '@/components/feedback/Badge.vue';
 import { useConfirmDialog } from '@/composables/useConfirmDialog.js';
 
 // The app's one confirm dialog, driven by useConfirmDialog. The cancel button takes the focus unless a typed field

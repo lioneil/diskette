@@ -4,7 +4,7 @@ import IconSearch from '@/components/icons/IconSearch.vue';
 import IconX from '@/components/icons/IconX.vue';
 import Button from './Button.vue';
 import ControlField from './ControlField.vue';
-import Kbd from './Kbd.vue';
+import Kbd from '@/components/display/Kbd.vue';
 import { useSearchInput } from '@/composables/useSearchInput.js';
 import { useSearchShortcut } from '@/composables/useSearchShortcut.js';
 import { useSplitAttrs } from '@/composables/useSplitAttrs.js';

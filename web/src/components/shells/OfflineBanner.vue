@@ -1,5 +1,5 @@
 <script setup>
-import Banner from '@/components/controls/Banner.vue';
+import Banner from '@/components/feedback/Banner.vue';
 import Button from '@/components/controls/Button.vue';
 import IconRefreshCw from '@/components/icons/IconRefreshCw.vue';
 import IconUnplug from '@/components/icons/IconUnplug.vue';

@@ -7,7 +7,7 @@ const GUIDE = 'docs/wiki/coding/vue/styling.md';
 export default {
   meta: {
     type: 'suggestion',
-    docs: { description: "Write a class above the atomic tier only for the component's own scoped style" },
+    docs: { description: "Write a class outside the generic folders only for the component's own scoped style" },
     schema: [
       {
         type: 'object',
@@ -17,7 +17,7 @@ export default {
     ],
     messages: {
       unstyled:
-        '{{ name }} is not styled in this component. A class above the atomic tier is for the component\'s own styles; identify the component with data-component="{{ component }}" ({{ guide }}).',
+        '{{ name }} is not styled in this component. A class outside the generic folders is for the component\'s own styles; identify the component with data-component="{{ component }}" ({{ guide }}).',
     },
   },
   create(context) {

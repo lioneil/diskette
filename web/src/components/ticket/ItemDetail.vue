@@ -10,7 +10,7 @@ import DocumentDrawer from '@/components/document/DocumentDrawer.vue';
 import DocSection from '@/components/document/DocSection.vue';
 import Button from '@/components/controls/Button.vue';
 import DrawerPanel from '@/components/shells/DrawerPanel.vue';
-import SkeletonLines from '@/components/controls/SkeletonLines.vue';
+import SkeletonLines from '@/components/feedback/SkeletonLines.vue';
 import CliHint from './CliHint.vue';
 import SectionEmpty from './SectionEmpty.vue';
 import CopyButton from '@/components/controls/CopyButton.vue';

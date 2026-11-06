@@ -1,6 +1,6 @@
 <script setup>
 import Flex from '@/components/containers/Flex.vue';
-import Kbd from '@/components/controls/Kbd.vue';
+import Kbd from '@/components/display/Kbd.vue';
 
 /**
  * A keyboard shortcut drawn as keycaps. `mod` stands for the platform's command key, and `then` and `to` are drawn as

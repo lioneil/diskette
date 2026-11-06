@@ -34,18 +34,22 @@ src/components/
 ### Component folders
 **Priority:** Strongly Recommended · **Enforced by:** `local/folder-structure` (the path shape), review (which folder a component belongs in)
 
-Seven folders hold the components every feature shares, and every other folder is one feature:
+Eleven folders hold the components every feature shares, and every other folder is one feature. The shared folders group components by purpose, and a folder exists once it holds a component:
 
 - `animations/`: transitions and animations, such as `FadeTransition.vue`.
-- `shells/`: the app's chrome, such as the app bar, banners, scrims and page frames.
-- `controls/`: form controls, buttons and menus, and `ControlGroup`, the `<fieldset>` of a group of controls. These are the only components that render the form elements: `<button>`, `<input>`, `<select>`, `<textarea>`, `<label>`, `<fieldset>` and `<legend>`.
-- `containers/`: the layout primitives (`Block`, `Flex` and `Grid`, the table family and `List`) and generic families that hold other content, such as cards, tabs and dialogs; see [A text part is a prop, a markup part is a family component](#a-text-part-is-a-prop-a-markup-part-is-a-family-component).
+- `shells/`: the app's chrome, such as the app bar, the offline banner and page frames.
+- `containers/`: containment, such as boxes, lists, overlays, menus and strips: `Block`, `Flex`, `Grid`, `List`, `Modal`, `Popover`, `DropMenu`, `Chip`, `Toolbar` and `Divider`; see [A text part is a prop, a markup part is a family component](#a-text-part-is-a-prop-a-markup-part-is-a-family-component).
+- `controls/`: form inputs and controls, such as `TextField`, `TextArea`, `SearchInput`, `RadioGroup`, `Button`, `ControlLabel` and `ControlGroup`, the `<fieldset>` of a group of controls.
+- `feedback/`: states, alerts, progress and confirmations, such as `EmptyState`, `Banner`, `Badge`, `Toaster`, `ProgressBar` and `ConfirmDialog`.
+- `display/`: data and display, such as `PlainTable` with its parts, `Kbd`, `KeyCombo` and `VisuallyHidden`.
+- `images/`: pictures of people and things, such as `Avatar`, beside `icons/` and `illustrations/`.
+- `selection/`: choosing among a set, such as `ButtonGroup`.
 - `icons/`: one SFC per icon; see [Icons](icons.md).
 - `illustrations/`: one SFC per two-tone illustration, such as a sidebar menu glyph or the picture of an empty state; see [Illustrations](icons.md#illustrations).
 - `renderless/`: generic renderless components, such as `MediaQuery.vue`; see [Directives and Renderless Components](directives.md).
 - `<feature>/`: the components of one feature, such as `board/`, `ticket/`, `sidebar/` or `settings/`. A renderless component that serves only that feature is in its folder.
 
-`controls/`, `containers/`, `icons/`, `illustrations/` and `animations/` are the atomic folders: only they render layout and grouping elements. Every other folder composes them; see [Higher tiers compose layout primitives](#higher-tiers-compose-layout-primitives).
+A component's tier comes from its imports, and each generic folder holds atoms and molecules. A component that imports another component composes the primitives and renders no layout or grouping element; a component that imports none is an atom and renders them. See [Higher tiers compose layout primitives](#higher-tiers-compose-layout-primitives).
 
 The lint reports a component outside `components/<folder>/` and accepts any lowercase folder name, so the Bad tree below passes it except for the file directly in `components/`.
 
@@ -121,7 +125,7 @@ A component's blocks come in the order `<script setup>`, `<template>`, `<style s
 <details><summary>Bad</summary>
 
 ```vue
-<!-- components/controls/Badge.vue -->
+<!-- components/feedback/Badge.vue -->
 <template>
   <span class="badge"><slot /></span>
 </template>
@@ -144,7 +148,7 @@ defineProps({
 <details><summary>Good</summary>
 
 ```vue
-<!-- components/controls/Badge.vue -->
+<!-- components/feedback/Badge.vue -->
 <script setup>
 defineProps({
   /** The color family of the badge. */
@@ -436,10 +440,10 @@ const { open } = useSettingsModal();
 
 ## Markup
 
-### Only controls render native elements
-**Priority:** Strongly Recommended · **Enforced by:** `vue/no-restricted-html-elements`
+### Only atoms and the controls render native elements
+**Priority:** Strongly Recommended · **Enforced by:** `vue/no-restricted-html-elements`, `local/molecule-elements`
 
-Outside `components/controls/`, a template uses `Button`, `SearchInput`, `ControlLabel` and the other controls in place of `<button>`, `<input>`, `<select>`, `<textarea>` and `<label>`. Focus styles, disabled states and accessible names are then written once, in the control. `Button` has a `text` variant for list rows and menu items that style themselves, as Vuetify's does. It takes Vuetify's names for its props and renders a `RouterLink` when `to` is set and an `<a>` when `href` is set, so a link that looks like a button is still a link.
+A template uses `Button`, `SearchInput`, `ControlLabel` and the other controls in place of `<button>`, `<input>`, `<select>`, `<textarea>` and `<label>`. Only an atom renders those elements, and a molecule in a generic folder renders `<input>` and `<textarea>` itself, as `TextField` renders its `input`. A domain component reaches them through a control. Focus styles, disabled states and accessible names are then written once, in the control. `Button` has a `text` variant for list rows and menu items that style themselves, as Vuetify's does. It takes Vuetify's names for its props and renders a `RouterLink` when `to` is set and an `<a>` when `href` is set, so a link that looks like a button is still a link.
 
 <details><summary>Bad</summary>
 
@@ -454,7 +458,7 @@ const { filter, addCard } = useBoardColumn();
 
 <template>
   <Flex tag="section" direction="column" data-component="BoardColumn">
-    <!-- A native button and input outside controls/ -->
+    <!-- A native button and input in a component that composes others -->
     <button type="button" @click="addCard">New card</button>
     <input v-model="filter" type="search" />
   </Flex>
@@ -543,9 +547,9 @@ const props = defineProps({
 </details>
 
 ### Higher tiers compose layout primitives
-**Priority:** Strongly Recommended · **Enforced by:** `vue/no-restricted-html-elements`, [local/no-unstyled-class](linting.md#localno-unstyled-class)
+**Priority:** Strongly Recommended · **Enforced by:** `vue/no-restricted-html-elements`, [local/molecule-elements](linting.md#localmolecule-elements), [local/no-unstyled-class](linting.md#localno-unstyled-class)
 
-Only the atomic folders (`controls/`, `containers/`, `icons/`, `illustrations/` and `animations/`) render layout and grouping elements. A domain folder, `shells/`, `renderless/`, `layouts/`, `pages/` and `App.vue` compose the primitives in `containers/` and the controls. Outside the atomic folders the rule reports these elements:
+Only an atom renders layout and grouping elements: a component that imports no component. A molecule composes atoms, and an organism composes molecules, so neither writes a `div`, a `span` or a `ul`. A domain folder, `shells/`, `renderless/`, `layouts/`, `pages/` and `App.vue` compose the primitives in `containers/` and the controls. Outside the generic folders (`containers/`, `controls/`, `feedback/`, `display/`, `images/`, `selection/`, `animations/`, `icons/` and `illustrations/`) `vue/no-restricted-html-elements` reports these elements. Inside them `local/molecule-elements` reports the same elements in a file that imports a `.vue` component, with `input` and `textarea` allowed in a molecule and `dialog` reported:
 
 | Element | Use instead |
 |---|---|
@@ -553,11 +557,11 @@ Only the atomic folders (`controls/`, `containers/`, `icons/`, `illustrations/` 
 | `table`, `caption`, `thead`, `tbody`, `tfoot`, `tr`, `th`, `td` | `PlainTable`, `TableHead`, `TableBody`, `TableFoot`, `TableRow` and `TableCell`, or `DataTable` |
 | `ul`, `ol`, `li` | `List` and `ListItem` |
 | `fieldset`, `legend` | `ControlGroup` |
-| `button`, `input`, `select`, `textarea`, `label` | the controls, as in [Only controls render native elements](#only-controls-render-native-elements) |
+| `button`, `input`, `select`, `textarea`, `label` | the controls (a molecule may render `input` and `textarea`), as in [Only atoms and the controls render native elements](#only-atoms-and-the-controls-render-native-elements) |
 
-Text elements (`p`, `h1` to `h6`, `strong`, `em`, `small`, `code`, `a`), `RouterLink`, `RouterView`, `slot`, `template`, `component`, `Transition` and `Teleport` are allowed everywhere. A primitive keeps the element's meaning through its `tag` prop: `<Block tag="section">`, `<Flex tag="nav">`, `<List tag="ol">`. Elements the config does not list (`img`, `hr`, `br`, `pre`, `dl`, `figure`, `blockquote`, `time`) pass. A raw `dialog` is for review because `Modal` draws it, and so is a primitive's `tag` that names a restricted element, such as `<Block tag="button">`.
+Text elements (`p`, `h1` to `h6`, `strong`, `em`, `small`, `code`, `a`), `RouterLink`, `RouterView`, `slot`, `template`, `component`, `Transition` and `Teleport` are allowed everywhere. A primitive keeps the element's meaning through its `tag` prop: `<Block tag="section">`, `<Flex tag="nav">`, `<List tag="ol">`. Elements the config does not list (`img`, `hr`, `br`, `pre`, `dl`, `figure`, `blockquote`, `time`) pass. A raw `dialog` outside the generic folders is for review because `Modal` draws it, and so is a primitive's `tag` that names a restricted element, such as `<Block tag="button">`. Text elements stay allowed in organisms.
 
-A class above the atomic tier exists only for the component's own `<style scoped>`, and [local/no-unstyled-class](linting.md#localno-unstyled-class) reports one that no scoped selector names. A component whose look the primitives already give writes no class, and it identifies itself with `data-component="KanbanToolbar"` when a test or a debugging session needs to find it. A molecule that draws something the primitives do not, such as the column background below, keeps its prefixed class and styles it in its own scoped style.
+A class outside the generic folders exists only for the component's own `<style scoped>`, and [local/no-unstyled-class](linting.md#localno-unstyled-class) reports one that no scoped selector names. A component whose look the primitives already give writes no class, and it identifies itself with `data-component="KanbanToolbar"` when a test or a debugging session needs to find it. A molecule that draws something the primitives do not, such as the column background below, keeps its prefixed class and styles it in its own scoped style. An organism writes no override class: a look the primitives do not give belongs to a molecule, such as a `Toolbar` for any horizontal strip with a height, a border and a background.
 
 `Grid` is CSS Grid only, so there are no `Container`, `Row` or `Column` components, and a child's column span is in the child's own class.
 
@@ -574,7 +578,7 @@ const { addCard } = useKanbanBoard();
 
 <template>
   <Flex tag="section" direction="column" data-component="KanbanBoard">
-    <!-- A div and a button outside the atomic folders -->
+    <!-- A div and a button in a component that imports another component -->
     <div>
       <button type="button" @click="addCard">Add card</button>
     </div>
@@ -631,6 +635,61 @@ import Flex from '@/components/containers/Flex.vue';
   <Flex tag="section" direction="column" data-component="KanbanBoard">
     <KanbanToolbar />
   </Flex>
+</template>
+```
+
+```vue
+<!-- components/shells/AppBar.vue -->
+<script setup>
+import Flex from '@/components/containers/Flex.vue';
+import Toolbar from '@/components/containers/Toolbar.vue';
+</script>
+
+<template>
+  <Toolbar data-component="AppBar">
+    <Flex>
+      <slot name="prepend" />
+    </Flex>
+    <Flex justify="center" grow>
+      <slot />
+    </Flex>
+    <Flex justify="end">
+      <slot name="append" />
+    </Flex>
+  </Toolbar>
+</template>
+```
+
+```vue
+<!-- layouts/default.vue -->
+<script setup>
+import AppBar from '@/components/shells/AppBar.vue';
+import AppVersion from '@/components/shells/AppVersion.vue';
+import Brand from '@/components/shells/Brand.vue';
+import CommandPalette from '@/components/command/CommandPalette.vue';
+import NotificationsPopover from '@/components/notifications/NotificationsPopover.vue';
+import ShortcutsButton from '@/components/shortcuts/ShortcutsButton.vue';
+import SidebarToggleButton from '@/components/sidebar/SidebarToggleButton.vue';
+import SprintStatusPopover from '@/components/sprint/SprintStatusPopover.vue';
+import UserMenu from '@/components/user/UserMenu.vue';
+</script>
+
+<template>
+  <AppBar>
+    <template #prepend>
+      <SidebarToggleButton />
+      <Brand variant="combomark" />
+      <AppVersion />
+    </template>
+    <CommandPalette />
+    <template #append>
+      <SprintStatusPopover />
+      <NotificationsPopover />
+      <ShortcutsButton />
+      <UserMenu />
+    </template>
+  </AppBar>
+  <slot />
 </template>
 ```
 
@@ -1474,7 +1533,7 @@ import Button from '@/components/controls/Button.vue';
 ```
 
 ```vue
-<!-- components/containers/PlainTable.vue -->
+<!-- components/display/PlainTable.vue -->
 <script setup>
 const props = defineProps({
   /** The caption of the table. */
@@ -1495,7 +1554,7 @@ const props = defineProps({
 ```
 
 ```vue
-<!-- components/containers/TableHead.vue -->
+<!-- components/display/TableHead.vue -->
 <template>
   <thead class="table-head">
     <slot />
@@ -1504,7 +1563,7 @@ const props = defineProps({
 ```
 
 ```vue
-<!-- components/containers/TableBody.vue -->
+<!-- components/display/TableBody.vue -->
 <template>
   <tbody class="table-body">
     <slot />
@@ -1513,7 +1572,7 @@ const props = defineProps({
 ```
 
 ```vue
-<!-- components/containers/TableFoot.vue -->
+<!-- components/display/TableFoot.vue -->
 <template>
   <tfoot class="table-foot">
     <slot />
@@ -1522,7 +1581,7 @@ const props = defineProps({
 ```
 
 ```vue
-<!-- components/containers/TableRow.vue -->
+<!-- components/display/TableRow.vue -->
 <template>
   <tr class="table-row">
     <slot />
@@ -1531,7 +1590,7 @@ const props = defineProps({
 ```
 
 ```vue
-<!-- components/containers/TableCell.vue -->
+<!-- components/display/TableCell.vue -->
 <script setup>
 const props = defineProps({
   /** Whether the cell is a header, drawn as a `th`. */
@@ -1553,13 +1612,13 @@ const props = defineProps({
 ```
 
 ```vue
-<!-- components/containers/DataTable.vue -->
+<!-- components/display/DataTable.vue -->
 <script setup>
-import PlainTable from '@/components/containers/PlainTable.vue';
-import TableBody from '@/components/containers/TableBody.vue';
-import TableCell from '@/components/containers/TableCell.vue';
-import TableHead from '@/components/containers/TableHead.vue';
-import TableRow from '@/components/containers/TableRow.vue';
+import PlainTable from '@/components/display/PlainTable.vue';
+import TableBody from '@/components/display/TableBody.vue';
+import TableCell from '@/components/display/TableCell.vue';
+import TableHead from '@/components/display/TableHead.vue';
+import TableRow from '@/components/display/TableRow.vue';
 
 const props = defineProps({
   /** The columns: the key to read in each item and the title of its header. */

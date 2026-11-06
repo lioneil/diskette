@@ -1,6 +1,6 @@
 <script setup>
 import { useTemplateRef } from 'vue';
-import DropMenu from '@/components/controls/DropMenu.vue';
+import DropMenu from '@/components/containers/DropMenu.vue';
 import { usePlanningRowMenu } from '@/composables/usePlanningRowMenu.js';
 
 /**

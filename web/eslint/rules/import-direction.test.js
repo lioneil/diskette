@@ -7,7 +7,8 @@ RuleTester.describe = describe;
 RuleTester.it = it;
 
 const guide = 'docs/wiki/coding/vue/structure.md';
-const shared = 'controls, icons, animations, illustrations, renderless, containers';
+const shared =
+  'controls, icons, animations, illustrations, renderless, containers, feedback, display, images, selection';
 const sfc = (source) => `<script setup>\nimport Piece from '${source}';\n</script>\n<template><Piece /></template>\n`;
 
 const tester = new RuleTester({
@@ -26,6 +27,9 @@ tester.run('import-direction', rule, {
     file('components/controls/Select.vue', '@/components/icons/IconChevron.vue'),
     // A control may import a renderless component.
     file('components/controls/Select.vue', '@/components/renderless/MediaQuery.vue'),
+    // Every tier may import the feedback, display and images folders.
+    file('components/controls/Select.vue', '@/components/feedback/Badge.vue'),
+    file('components/images/Avatar.vue', '@/components/display/VisuallyHidden.vue'),
     // A shell may import something that is not a component.
     file('components/shells/AppBar.vue', '@/composables/useSidebarToggle.js'),
     // A domain folder is not checked.
@@ -54,22 +58,23 @@ tester.run('import-direction', rule, {
     { filename: '/project/src/components/controls/options.js', code: 'const load = (path) => import(path);\n' },
   ],
   invalid: [
-    bad('components/controls/DropMenu.vue', '@/components/ticket/PriorityMark.vue', 'controls', shared),
+    bad('components/containers/DropMenu.vue', '@/components/ticket/PriorityMark.vue', 'containers', shared),
     bad('components/shells/AppBar.vue', '@/components/settings/SettingsTrigger.vue', 'shells', shared),
     bad('components/renderless/Toggle.vue', '@/components/ticket/PriorityMark.vue', 'renderless', shared),
     bad('components/containers/Card.vue', '@/components/settings/SettingsTrigger.vue', 'containers', shared),
+    bad('components/feedback/Banner.vue', '@/components/settings/SettingsTrigger.vue', 'feedback', shared),
     // A folder with an empty list imports only its own.
     bad('components/icons/IconCheck.vue', '@/components/controls/Button.vue', 'icons', 'its own folder'),
     bad('components/illustrations/Empty.vue', '@/components/icons/IconCheck.vue', 'illustrations', 'its own folder'),
     bad('components/animations/Fade.vue', '@/components/icons/IconCheck.vue', 'animations', 'animations'),
     // A named re-export from a shared folder is checked as well.
     {
-      filename: '/project/src/components/controls/DropMenu.vue',
+      filename: '/project/src/components/containers/DropMenu.vue',
       code: "<script>\nexport { default as Mark } from '@/components/ticket/PriorityMark.vue';\n</script>\n",
       errors: [
         {
           messageId: 'direction',
-          data: { from: 'controls', allowed: shared, target: '@/components/ticket/PriorityMark.vue', guide },
+          data: { from: 'containers', allowed: shared, target: '@/components/ticket/PriorityMark.vue', guide },
         },
       ],
     },
@@ -112,14 +117,14 @@ tester.run('import-direction', rule, {
     }),
     // A custom guide path appears in the message.
     {
-      ...file('components/controls/DropMenu.vue', '@/components/ticket/PriorityMark.vue', {
+      ...file('components/containers/DropMenu.vue', '@/components/ticket/PriorityMark.vue', {
         options: [{ guide: 'docs/structure.md' }],
       }),
       errors: [
         {
           messageId: 'direction',
           data: {
-            from: 'controls',
+            from: 'containers',
             allowed: shared,
             target: '@/components/ticket/PriorityMark.vue',
             guide: 'docs/structure.md',

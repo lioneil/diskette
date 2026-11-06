@@ -2,8 +2,8 @@
 import FadeTransition from '@/components/animations/FadeTransition.vue';
 import Modal from '@/components/containers/Modal.vue';
 import ModalBody from '@/components/containers/ModalBody.vue';
-import Kbd from '@/components/controls/Kbd.vue';
-import SectionLabel from '@/components/controls/SectionLabel.vue';
+import Kbd from '@/components/display/Kbd.vue';
+import SectionLabel from '@/components/display/SectionLabel.vue';
 import { useMeta } from '@/composables/useMeta.js';
 import { useShortcutTable } from '@/composables/useShortcutTable.js';
 import { useShortcutsModal } from '@/composables/useShortcutsModal.js';

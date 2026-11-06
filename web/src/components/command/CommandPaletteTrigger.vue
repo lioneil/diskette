@@ -1,7 +1,7 @@
 <script setup>
 import IconSearch from '@/components/icons/IconSearch.vue';
 import Button from '@/components/controls/Button.vue';
-import Kbd from '@/components/controls/Kbd.vue';
+import Kbd from '@/components/display/Kbd.vue';
 import { useCommandPalette } from '@/composables/useCommandPalette.js';
 import { usePlatform } from '@/composables/usePlatform.js';
 

@@ -1,7 +1,7 @@
 <script setup>
 import { useTemplateRef } from 'vue';
 import Button from '@/components/controls/Button.vue';
-import DropMenu from '@/components/controls/DropMenu.vue';
+import DropMenu from '@/components/containers/DropMenu.vue';
 import IconArchive from '@/components/icons/IconArchive.vue';
 import IconCopy from '@/components/icons/IconCopy.vue';
 import IconEllipsis from '@/components/icons/IconEllipsis.vue';

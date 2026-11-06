@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 import { createApp, h, nextTick } from 'vue';
 import { afterEach, describe, expect, it } from 'vitest';
-import DropMenu from '@/components/controls/DropMenu.vue';
+import DropMenu from '@/components/containers/DropMenu.vue';
 
 let app;
 let root;

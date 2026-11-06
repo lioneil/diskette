@@ -6,7 +6,7 @@ import ModalHeader from '@/components/containers/ModalHeader.vue';
 import Button from '@/components/controls/Button.vue';
 import IconSearch from '@/components/icons/IconSearch.vue';
 import IconSquareTerminal from '@/components/icons/IconSquareTerminal.vue';
-import Kbd from '@/components/controls/Kbd.vue';
+import Kbd from '@/components/display/Kbd.vue';
 import SearchInput from '@/components/controls/SearchInput.vue';
 import TypeGlyph from '@/components/ticket/TypeGlyph.vue';
 import { useBoard } from '@/composables/useBoard.js';

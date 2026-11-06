@@ -5,9 +5,9 @@ These rules shape every other page. A rule elsewhere in the guide usually applie
 ## Components and behavior
 
 ### Componentize, always
-**Priority:** Strongly Recommended · **Enforced by:** review, `vue/no-restricted-html-elements` (native and layout elements)
+**Priority:** Strongly Recommended · **Enforced by:** review, `vue/no-restricted-html-elements` (native and layout elements), `local/molecule-elements`
 
-Markup that repeats, or that has its own state or behavior, is a component. A feature component reaches the `<button>`, `<input>`, `<select>`, `<textarea>` and `<label>` elements through the components in `components/controls/`, so their markup, styling and accessibility are written once. It builds its layout from `Flex`, `Grid` and `Block` in `components/containers/`, so only the atomic folders write layout elements.
+Markup that repeats, or that has its own state or behavior, is a component. A feature component reaches the `<button>`, `<input>`, `<select>`, `<textarea>` and `<label>` elements through the components in `components/controls/`, so their markup, styling and accessibility are written once. It builds its layout from `Flex`, `Grid` and `Block` in `components/containers/`, so only an atom writes layout elements.
 
 <details><summary>Bad</summary>
 
@@ -204,7 +204,7 @@ import DefaultLayout from '@/layouts/default.vue';
 import CommandPalette from '@/components/command/CommandPalette.vue';
 import SettingsModal from '@/components/settings/SettingsModal.vue';
 import ShortcutsModal from '@/components/shortcuts/ShortcutsModal.vue';
-import Toaster from '@/components/controls/Toaster.vue';
+import Toaster from '@/components/feedback/Toaster.vue';
 import { useBootstrap } from '@/composables/useBootstrap.js';
 
 useBootstrap();
@@ -506,7 +506,7 @@ Code, comments, strings and docs use American English: `color`, `behavior`, `nor
 <details><summary>Bad</summary>
 
 ```vue
-<!-- components/controls/Badge.vue -->
+<!-- components/feedback/Badge.vue -->
 <script setup>
 // The badge's colour, matched to a token name in the stylesheet's catalogue.
 defineProps({
@@ -524,7 +524,7 @@ defineProps({
 <details><summary>Good</summary>
 
 ```vue
-<!-- components/controls/Badge.vue -->
+<!-- components/feedback/Badge.vue -->
 <script setup>
 // The badge's color, matched to a token name in the stylesheet's catalog.
 defineProps({

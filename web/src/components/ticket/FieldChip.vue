@@ -1,7 +1,7 @@
 <script setup>
 import { computed } from 'vue';
 import Button from '@/components/controls/Button.vue';
-import DropMenu from '@/components/controls/DropMenu.vue';
+import DropMenu from '@/components/containers/DropMenu.vue';
 import PriorityMark from '@/components/ticket/PriorityMark.vue';
 import TypeGlyph from '@/components/ticket/TypeGlyph.vue';
 

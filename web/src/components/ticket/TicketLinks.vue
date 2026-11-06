@@ -1,7 +1,7 @@
 <script setup>
 import ColumnStatus from '@/components/board/ColumnStatus.vue';
 import Button from '@/components/controls/Button.vue';
-import DropMenu from '@/components/controls/DropMenu.vue';
+import DropMenu from '@/components/containers/DropMenu.vue';
 import TextField from '@/components/controls/TextField.vue';
 import IconPlus from '@/components/icons/IconPlus.vue';
 import IconSearch from '@/components/icons/IconSearch.vue';

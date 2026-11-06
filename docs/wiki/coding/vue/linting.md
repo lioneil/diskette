@@ -1,6 +1,6 @@
 # Formatting and Linting
 
-Five tools check a project against this guide: Prettier formats it, ESLint checks the code with the guide's custom rules, the TypeScript compiler checks the types that JSDoc declares, Stylelint checks the CSS, and cspell checks spelling. The config builds on the [JavaScript guide's config](../javascript/linting.md), which has no Vue in it. This page gives each config in full, as the working copy from a scratch Vue project that passes `npm run lint`, and explains what Vue adds. The `eslint/` rules are written for both languages, so a TypeScript project copies the same folder, as the [TypeScript guide](https://github.com/codrasil/coding/blob/dc78071c80944a230b3fa149b8b894732df79d88/typescript/linting.md) describes.
+Five tools check a project against this guide: Prettier formats it, ESLint checks the code with the guide's custom rules, the TypeScript compiler checks the types that JSDoc declares, Stylelint checks the CSS, and cspell checks spelling. The config builds on the [JavaScript guide's config](../javascript/linting.md), which has no Vue in it. This page gives each config in full, as the working copy from a scratch Vue project that passes `npm run lint`, and explains what Vue adds. The `eslint/` rules are written for both languages, so a TypeScript project copies the same folder, as the [TypeScript guide](https://github.com/codrasil/coding/blob/91fe5553c83289e64274aea60ca9b8b443d502d7/typescript/linting.md) describes.
 
 ## Semicolons
 
@@ -82,7 +82,7 @@ types
 
 ## ESLint
 
-`eslint.config.js` is a flat config. It starts from the ESLint and `eslint-plugin-vue` recommended sets, applies the guide's rules to `src/`, and adds the JavaScript guide's rule blocks for `.js` and `.vue` files alike, which its [ESLint section](../javascript/linting.md#eslint) explains. The `local` plugin in `eslint/plugin.js` registers the ten custom rules, which are in [The local rules](#the-local-rules). The same rule files are TypeScript-aware and identical to the ones in the [TypeScript guide](https://github.com/codrasil/coding/blob/dc78071c80944a230b3fa149b8b894732df79d88/typescript/linting.md#the-local-rules), so a project that moves to TypeScript keeps the folder.
+`eslint.config.js` is a flat config. It starts from the ESLint and `eslint-plugin-vue` recommended sets, applies the guide's rules to `src/`, and adds the JavaScript guide's rule blocks for `.js` and `.vue` files alike, which its [ESLint section](../javascript/linting.md#eslint) explains. The `local` plugin in `eslint/plugin.js` registers the eleven custom rules, which are in [The local rules](#the-local-rules). The same rule files are TypeScript-aware and identical to the ones in the [TypeScript guide](https://github.com/codrasil/coding/blob/91fe5553c83289e64274aea60ca9b8b443d502d7/typescript/linting.md#the-local-rules), so a project that moves to TypeScript keeps the folder.
 
 Vue adds these to the JavaScript config:
 
@@ -162,7 +162,9 @@ export default [
   { files: ['src/components/icons/**/*.vue'], rules: { 'local/icon-shape': 'error' } },
   {
     files: ['src/**/*.vue'],
-    ignores: ['src/components/{controls,containers,icons,illustrations,animations}/**'],
+    ignores: [
+      'src/components/{containers,controls,feedback,display,images,selection,animations,icons,illustrations}/**',
+    ],
     rules: {
       'local/no-unstyled-class': 'error',
       'vue/no-restricted-html-elements': [
@@ -173,7 +175,7 @@ export default [
         },
         {
           element: ['table', 'caption', 'thead', 'tbody', 'tfoot', 'tr', 'th', 'td'],
-          message: 'Use PlainTable and its parts, or DataTable, from components/containers/.',
+          message: 'Use PlainTable and its parts, or DataTable, from components/display/.',
         },
         { element: ['ul', 'ol', 'li'], message: 'Use List and ListItem from components/containers/.' },
         { element: ['fieldset', 'legend'], message: 'Use ControlGroup from components/controls/.' },
@@ -185,17 +187,10 @@ export default [
     },
   },
   {
-    files: ['src/components/{containers,icons,illustrations,animations}/**/*.vue'],
-    rules: {
-      'vue/no-restricted-html-elements': [
-        'error',
-        {
-          element: ['button', 'input', 'select', 'textarea', 'label'],
-          message: 'Use a control from components/controls/.',
-        },
-        { element: ['fieldset', 'legend'], message: 'Use ControlGroup from components/controls/.' },
-      ],
-    },
+    files: [
+      'src/components/{containers,controls,feedback,display,images,selection,animations,icons,illustrations}/**/*.vue',
+    ],
+    rules: { 'local/molecule-elements': 'error' },
   },
   {
     ...jsdoc.configs['flat/recommended'],
@@ -273,7 +268,7 @@ export default [
 ];
 ```
 
-The config has two blocks for `vue/no-restricted-html-elements`, over files that do not overlap. A later block replaces an earlier block's options for the same rule, so the second block cannot add to the first: it lists the form elements again, and the first block skips the folders the second one covers. The `controls/` folder is in neither block, because it is where the form elements are rendered.
+The two blocks cover files that do not overlap. Outside the generic folders, `vue/no-restricted-html-elements` reports the layout, grouping, table, list and control elements, and `local/no-unstyled-class` reports a class that no scoped selector names. Inside the generic folders, a component's tier comes from its imports, so `local/molecule-elements` reports the same elements only in a file that imports another `.vue` component. A file that imports none is an atom and renders them freely.
 
 `eslint/plugin.js`:
 
@@ -283,6 +278,7 @@ import composableShape from './rules/composable-shape.js';
 import folderStructure from './rules/folder-structure.js';
 import iconShape from './rules/icon-shape.js';
 import importDirection from './rules/import-direction.js';
+import moleculeElements from './rules/molecule-elements.js';
 import noGlobalComponentClass from './rules/no-global-component-class.js';
 import noLittering from './rules/no-littering.js';
 import noSharedClass from './rules/no-shared-class.js';
@@ -297,6 +293,7 @@ export default {
     'folder-structure': folderStructure,
     'icon-shape': iconShape,
     'import-direction': importDirection,
+    'molecule-elements': moleculeElements,
     'no-global-component-class': noGlobalComponentClass,
     'no-littering': noLittering,
     'no-shared-class': noSharedClass,
@@ -327,23 +324,23 @@ The JavaScript rules apply to `.js` and `.vue` files under `src/`, and the [Java
 | `local/class-name-prefix` | `src/**/*.vue` | Reports a class that does not start with its component's name | [Styling](styling.md) |
 | `local/no-global-component-class` | `src/**/*.vue` | Reports a class a component renders and `src/styles/app.css` styles | [Styling](styling.md) |
 | `local/no-shared-class` | `src/**/*.vue` | Reports a class that starts with another component's name | [Styling](styling.md) |
-| `local/no-unstyled-class` | `src/**/*.vue` except `controls/`, `containers/`, `icons/`, `illustrations/` and `animations/` | Reports a class that the component's own `<style scoped>` does not name | [Styling](styling.md) |
+| `local/no-unstyled-class` | `src/**/*.vue` except the generic folders | Reports a class that the component's own `<style scoped>` does not name | [Styling](styling.md) |
 | `local/import-direction` | `src/**/*.vue` | A shared component imports only from the folders its tier allows | [Project Structure](structure.md) |
 | `local/composable-shape` | `src/composables/**/*.js` | One `useX` export per file | [Composables](composables.md) |
 | `local/props-shape` | `src/props/**/*.js` | One `make<Name>Props` per file, no reactive state | [Project Structure](structure.md) |
 | `local/icon-shape` | `src/components/icons/**/*.vue` | One decorative `<svg>` painted with `currentColor` | [Icons](icons.md) |
-| `vue/no-restricted-html-elements`, higher tiers | `src/**/*.vue` except `controls/`, `containers/`, `icons/`, `illustrations/` and `animations/` | Reports layout, grouping, table, list and form elements; use the primitives in `containers/` and the controls | [Components](components.md) |
-| `vue/no-restricted-html-elements`, atomic folders | `containers/`, `icons/`, `illustrations/` and `animations/` | Reports form elements and `fieldset` and `legend`; only controls render them | [Components](components.md) |
+| `vue/no-restricted-html-elements` | `src/**/*.vue` except the generic folders | Reports layout, grouping, table, list and form elements; use the primitives in `containers/` and the controls | [Components](components.md) |
+| `local/molecule-elements` | the generic folders (`containers/`, `controls/`, `feedback/`, `display/`, `images/`, `selection/`, `animations/`, `icons/` and `illustrations/`) | Reports layout, grouping, table, list and control elements in a file that imports a `.vue` component | [Components](components.md) |
 | `jsdoc/require-jsdoc`, `.vue` block | `src/**/*.vue` | A block on each `defineProps` key and on the `defineEmits` declaration | [JSDoc](jsdoc.md) |
 | `eslint-config-prettier` | every file | Turns off the rules that overlap with Prettier | this page |
 
 ## The local rules
 
-Each rule is a plain ESLint rule file with a spec next to it. The spec uses ESLint's `RuleTester` on top of Node's built-in test runner, so `npm run lint:rules` needs no extra dependency. The files are TypeScript-aware and identical to the ones in a TypeScript project, which the [TypeScript guide's page](https://github.com/codrasil/coding/blob/dc78071c80944a230b3fa149b8b894732df79d88/typescript/linting.md#the-local-rules) describes: they accept `.ts` names, and the three class rules read a `<script lang="ts">` block when `@typescript-eslint/parser` is installed. `class-name-prefix`, `no-global-component-class`, `no-shared-class` and `no-unstyled-class` share the helpers in `eslint/classes.js`, which is below with them. The rule messages point at `docs/wiki/coding/vue/…`, where the repository's `install.sh` copies the guide, and a project that keeps the guide elsewhere sets the `guide` option of the four rules that take it: `local/class-name-prefix`, `local/no-shared-class`, `local/no-unstyled-class` and `local/import-direction`.
+Each rule is a plain ESLint rule file with a spec next to it. The spec uses ESLint's `RuleTester` on top of Node's built-in test runner, so `npm run lint:rules` needs no extra dependency. The files are TypeScript-aware and identical to the ones in a TypeScript project, which the [TypeScript guide's page](https://github.com/codrasil/coding/blob/91fe5553c83289e64274aea60ca9b8b443d502d7/typescript/linting.md#the-local-rules) describes: they accept `.ts` names, and the three class rules read a `<script lang="ts">` block when `@typescript-eslint/parser` is installed. `class-name-prefix`, `no-global-component-class`, `no-shared-class` and `no-unstyled-class` share the helpers in `eslint/classes.js`, which is below with them. The rule messages point at `docs/wiki/coding/vue/…`, where the repository's `install.sh` copies the guide, and a project that keeps the guide elsewhere sets the `guide` option of the four rules that take it: `local/class-name-prefix`, `local/no-shared-class`, `local/no-unstyled-class` and `local/import-direction`.
 
 ### `local/folder-structure`
 
-Reports a `.js` or `.vue` file under `src/` (and a `.ts` file in a TypeScript project, as the [TypeScript guide](https://github.com/codrasil/coding/blob/dc78071c80944a230b3fa149b8b894732df79d88/typescript/README.md) describes) whose path matches none of the allowed patterns: the root files, `api/` modules, `composables/useX.js`, `props/makeXProps.js`, `directives/`, `pages/`, `layouts/` and `components/<folder>/<Name>.vue`. It reads the path only. It does not read the file, check what a folder contains, or look at other file types such as CSS.
+Reports a `.js` or `.vue` file under `src/` (and a `.ts` file in a TypeScript project, as the [TypeScript guide](https://github.com/codrasil/coding/blob/91fe5553c83289e64274aea60ca9b8b443d502d7/typescript/README.md) describes) whose path matches none of the allowed patterns: the root files, `api/` modules, `composables/useX.js`, `props/makeXProps.js`, `directives/`, `pages/`, `layouts/` and `components/<folder>/<Name>.vue`. It reads the path only. It does not read the file, check what a folder contains, or look at other file types such as CSS.
 
 <details><summary>folder-structure.js</summary>
 
@@ -1859,7 +1856,7 @@ if (tsParser) {
 
 ### `local/no-unstyled-class`
 
-Reports a class that a component writes and that none of its own `<style scoped>` selectors names. Above the atomic tier (domain folders, `shells/`, `renderless/`, `layouts/`, `pages/` and `App.vue`) a class exists for the component's own style. A component whose look the primitives already give, such as `<Flex gap="small" align="center">`, writes no class, and when a test or a debugging session needs to find it, it identifies itself with `data-component="KanbanToolbar"`. The rule reads the class-bearing attributes of the template (`class`, `:class` and every `*-class` prop, as `local/class-name-prefix` does) and the classes named in the selectors of each `<style scoped>` block, including a class inside `:deep()`, `:where()` or `:is()` and a nested `&-part` selector. A file with no scoped style reports every class it writes, and so does a file whose only style is a plain `<style>` block, because the rule reads only scoped plain CSS. A component whose scoped style the rule cannot read (another `lang`, or CSS that does not parse) is not checked. The config turns the rule on for `src/**/*.vue` except the atomic folders (`controls/`, `containers/`, `icons/`, `illustrations/` and `animations/`), where a primitive's class is its own style hook and a consumer's restyle goes through that class. Two options adjust the rule: `allow` lists classes that need no style in the component, as `['dark']`, and `guide` replaces the path that the message points to.
+Reports a class that a component writes and that none of its own `<style scoped>` selectors names. Outside the generic folders (domain folders, `shells/`, `renderless/`, `layouts/`, `pages/` and `App.vue`) a class exists for the component's own style. A component whose look the primitives already give, such as `<Flex gap="small" align="center">`, writes no class, and when a test or a debugging session needs to find it, it identifies itself with `data-component="KanbanToolbar"`. The rule reads the class-bearing attributes of the template (`class`, `:class` and every `*-class` prop, as `local/class-name-prefix` does) and the classes named in the selectors of each `<style scoped>` block, including a class inside `:deep()`, `:where()` or `:is()` and a nested `&-part` selector. A file with no scoped style reports every class it writes, and so does a file whose only style is a plain `<style>` block, because the rule reads only scoped plain CSS. A component whose scoped style the rule cannot read (another `lang`, or CSS that does not parse) is not checked. The config turns the rule on for `src/**/*.vue` except the generic folders (`containers/`, `controls/`, `feedback/`, `display/`, `images/`, `selection/`, `animations/`, `icons/` and `illustrations/`), where a primitive's class is its own style hook and a consumer's restyle goes through that class. Two options adjust the rule: `allow` lists classes that need no style in the component, as `['dark']`, and `guide` replaces the path that the message points to.
 
 <details><summary>no-unstyled-class.js</summary>
 
@@ -1873,7 +1870,7 @@ const GUIDE = 'docs/wiki/coding/vue/styling.md';
 export default {
   meta: {
     type: 'suggestion',
-    docs: { description: "Write a class above the atomic tier only for the component's own scoped style" },
+    docs: { description: "Write a class outside the generic folders only for the component's own scoped style" },
     schema: [
       {
         type: 'object',
@@ -1883,7 +1880,7 @@ export default {
     ],
     messages: {
       unstyled:
-        '{{ name }} is not styled in this component. A class above the atomic tier is for the component\'s own styles; identify the component with data-component="{{ component }}" ({{ guide }}).',
+        '{{ name }} is not styled in this component. A class outside the generic folders is for the component\'s own styles; identify the component with data-component="{{ component }}" ({{ guide }}).',
     },
   },
   create(context) {
@@ -2041,18 +2038,33 @@ if (tsParser) {
 
 ### `local/import-direction`
 
-Reports an import that points the wrong way between component folders. A shared folder is a tier: `controls/`, `shells/`, `renderless/` and `containers/` may import components from `controls/`, `icons/`, `animations/`, `illustrations/`, `renderless/` and `containers/`, `icons/` and `illustrations/` import nothing from another folder, and `animations/` imports only from `animations/`. A shell that needs a domain piece takes it through a slot, and a layout fills the slot. The rule reads each `ImportDeclaration` whose source starts with `@/components/<folder>/`, and likewise each re-export with a source (`export { x } from`, `export * from`) and each `import()` with a string literal, in a `.vue`, `.js` or `.ts` file under `src/components/<folder>/` where `<folder>` is a key of the `folders` option. An import from the file's own folder is always valid, and a folder that is not a key (a domain folder such as `settings/`) is not checked. An import of anything other than a component, such as `@/composables/useSidebarToggle.js`, is not this rule's concern. Two options adjust the rule: `folders` maps a folder to the folders it may import from and replaces the default map, as `{ folders: { controls: ['icons'] } }`, and `guide` replaces the path that the message points to. The message names the importing folder, the allowed folders joined with a comma, and the full import source, and an empty list renders as `its own folder`.
+Reports an import that points the wrong way between component folders. A shared folder is a tier: `controls/`, `containers/`, `feedback/`, `display/`, `images/`, `selection/`, `shells/` and `renderless/` may import components from `controls/`, `icons/`, `animations/`, `illustrations/`, `renderless/`, `containers/`, `feedback/`, `display/`, `images/` and `selection/`, `icons/` and `illustrations/` import nothing from another folder, and `animations/` imports only from `animations/`. A shell that needs a domain piece takes it through a slot, and a layout fills the slot. The rule reads each `ImportDeclaration` whose source starts with `@/components/<folder>/`, and likewise each re-export with a source (`export { x } from`, `export * from`) and each `import()` with a string literal, in a `.vue`, `.js` or `.ts` file under `src/components/<folder>/` where `<folder>` is a key of the `folders` option. An import from the file's own folder is always valid, and a folder that is not a key (a domain folder such as `settings/`) is not checked. An import of anything other than a component, such as `@/composables/useSidebarToggle.js`, is not this rule's concern. Two options adjust the rule: `folders` maps a folder to the folders it may import from and replaces the default map, as `{ folders: { controls: ['icons'] } }`, and `guide` replaces the path that the message points to. The message names the importing folder, the allowed folders joined with a comma, and the full import source, and an empty list renders as `its own folder`.
 
 <details><summary>import-direction.js</summary>
 
 ```js
 const GUIDE = 'docs/wiki/coding/vue/structure.md';
-const SHARED = ['controls', 'icons', 'animations', 'illustrations', 'renderless', 'containers'];
+const SHARED = [
+  'controls',
+  'icons',
+  'animations',
+  'illustrations',
+  'renderless',
+  'containers',
+  'feedback',
+  'display',
+  'images',
+  'selection',
+];
 const DIRECTIONS = {
   controls: SHARED,
   shells: SHARED,
   renderless: SHARED,
   containers: SHARED,
+  feedback: SHARED,
+  display: SHARED,
+  images: SHARED,
+  selection: SHARED,
   icons: [],
   illustrations: [],
   animations: ['animations'],
@@ -2129,7 +2141,8 @@ RuleTester.describe = describe;
 RuleTester.it = it;
 
 const guide = 'docs/wiki/coding/vue/structure.md';
-const shared = 'controls, icons, animations, illustrations, renderless, containers';
+const shared =
+  'controls, icons, animations, illustrations, renderless, containers, feedback, display, images, selection';
 const sfc = (source) => `<script setup>\nimport Piece from '${source}';\n</script>\n<template><Piece /></template>\n`;
 
 const tester = new RuleTester({
@@ -2148,6 +2161,9 @@ tester.run('import-direction', rule, {
     file('components/controls/Select.vue', '@/components/icons/IconChevron.vue'),
     // A control may import a renderless component.
     file('components/controls/Select.vue', '@/components/renderless/MediaQuery.vue'),
+    // Every tier may import the feedback, display and images folders.
+    file('components/controls/Select.vue', '@/components/feedback/Badge.vue'),
+    file('components/images/Avatar.vue', '@/components/display/VisuallyHidden.vue'),
     // A shell may import something that is not a component.
     file('components/shells/AppBar.vue', '@/composables/useSidebarToggle.js'),
     // A domain folder is not checked.
@@ -2176,22 +2192,23 @@ tester.run('import-direction', rule, {
     { filename: '/project/src/components/controls/options.js', code: 'const load = (path) => import(path);\n' },
   ],
   invalid: [
-    bad('components/controls/DropMenu.vue', '@/components/ticket/PriorityMark.vue', 'controls', shared),
+    bad('components/containers/DropMenu.vue', '@/components/ticket/PriorityMark.vue', 'containers', shared),
     bad('components/shells/AppBar.vue', '@/components/settings/SettingsTrigger.vue', 'shells', shared),
     bad('components/renderless/Toggle.vue', '@/components/ticket/PriorityMark.vue', 'renderless', shared),
     bad('components/containers/Card.vue', '@/components/settings/SettingsTrigger.vue', 'containers', shared),
+    bad('components/feedback/Banner.vue', '@/components/settings/SettingsTrigger.vue', 'feedback', shared),
     // A folder with an empty list imports only its own.
     bad('components/icons/IconCheck.vue', '@/components/controls/Button.vue', 'icons', 'its own folder'),
     bad('components/illustrations/Empty.vue', '@/components/icons/IconCheck.vue', 'illustrations', 'its own folder'),
     bad('components/animations/Fade.vue', '@/components/icons/IconCheck.vue', 'animations', 'animations'),
     // A named re-export from a shared folder is checked as well.
     {
-      filename: '/project/src/components/controls/DropMenu.vue',
+      filename: '/project/src/components/containers/DropMenu.vue',
       code: "<script>\nexport { default as Mark } from '@/components/ticket/PriorityMark.vue';\n</script>\n",
       errors: [
         {
           messageId: 'direction',
-          data: { from: 'controls', allowed: shared, target: '@/components/ticket/PriorityMark.vue', guide },
+          data: { from: 'containers', allowed: shared, target: '@/components/ticket/PriorityMark.vue', guide },
         },
       ],
     },
@@ -2234,14 +2251,14 @@ tester.run('import-direction', rule, {
     }),
     // A custom guide path appears in the message.
     {
-      ...file('components/controls/DropMenu.vue', '@/components/ticket/PriorityMark.vue', {
+      ...file('components/containers/DropMenu.vue', '@/components/ticket/PriorityMark.vue', {
         options: [{ guide: 'docs/structure.md' }],
       }),
       errors: [
         {
           messageId: 'direction',
           data: {
-            from: 'controls',
+            from: 'containers',
             allowed: shared,
             target: '@/components/ticket/PriorityMark.vue',
             guide: 'docs/structure.md',
@@ -2253,6 +2270,283 @@ tester.run('import-direction', rule, {
 });
 ```
 </details>
+
+### `local/molecule-elements`
+
+Reports a layout, grouping, table, list or control element in a component that imports another component. A component's tier comes from its imports: a file whose script imports no `.vue` component is an atom and renders native elements freely, and a file that imports one is a molecule or an organism and composes the primitives. The rule reads each `ImportDeclaration` and each dynamic `import()` of the script (a plain `<script>`, a `<script setup>` or both) whose source ends in `.vue`, so a component loaded with `defineAsyncComponent` counts too, and then reports these elements of the template, each with a message that names the component to use: `div`, `span`, `section`, `article`, `aside`, `nav`, `header`, `footer`, `main` and `form` (`Flex`, `Grid` or `Block`, with the element in `tag`), `table` and its parts (`PlainTable` and its parts, or `DataTable`), `ul`, `ol` and `li` (`List` and `ListItem`), `fieldset` and `legend` (`ControlGroup`), `button`, `select` and `label` (a control), and `dialog` (`Modal`). `input` and `textarea` pass because a molecule renders them, as `TextField` renders its `input`. Elements outside the list (`img`, `hr`, `dl`, `svg` and the text elements `p`, `h1` to `h6`, `strong`, `em`, `small`, `code` and `a`) pass. An import of a module that is not a `.vue` file, such as `@/composables/useToggle.js`, does not make the file a molecule. The config turns the rule on for the generic folders (`containers/`, `controls/`, `feedback/`, `display/`, `images/`, `selection/`, `animations/`, `icons/` and `illustrations/`); outside them `vue/no-restricted-html-elements` reports the layout, grouping, table, list and control elements in every file, `input` and `textarea` included. The rule takes no options.
+
+<details><summary>molecule-elements.js</summary>
+
+```js
+const LAYOUT = ['div', 'span', 'section', 'article', 'aside', 'nav', 'header', 'footer', 'main', 'form'];
+const TABLE = ['table', 'caption', 'thead', 'tbody', 'tfoot', 'tr', 'th', 'td'];
+const LIST = ['ul', 'ol', 'li'];
+const GROUP = ['fieldset', 'legend'];
+const CONTROL = ['button', 'select', 'label'];
+
+const MESSAGE_OF = new Map([
+  ...LAYOUT.map((name) => [name, 'layout']),
+  ...TABLE.map((name) => [name, 'table']),
+  ...LIST.map((name) => [name, 'list']),
+  ...GROUP.map((name) => [name, 'group']),
+  ...CONTROL.map((name) => [name, 'control']),
+  ['dialog', 'dialog'],
+]);
+
+// A component that imports another component is a molecule or an organism, and composes the primitives.
+export default {
+  meta: {
+    type: 'suggestion',
+    docs: {
+      description: 'Report layout, grouping, table, list and control elements in a component that imports components',
+    },
+    schema: [],
+    messages: {
+      layout: 'Use Flex, Grid or Block from components/containers/, and pass the element as tag.',
+      table: 'Use PlainTable and its parts, or DataTable, from components/display/.',
+      list: 'Use List and ListItem from components/containers/.',
+      group: 'Use ControlGroup from components/controls/.',
+      control: 'Use a control from components/controls/.',
+      dialog: 'Use Modal from components/containers/.',
+    },
+  },
+  create(context) {
+    if (!context.filename.endsWith('.vue')) return {};
+    const services = context.sourceCode.parserServices;
+    if (!services?.defineTemplateBodyVisitor) return {};
+    let composes = false;
+    const markComposing = (node) => {
+      if (typeof node.source.value === 'string' && node.source.value.endsWith('.vue')) composes = true;
+    };
+    const script = { ImportDeclaration: markComposing, ImportExpression: markComposing };
+    const template = {
+      VElement(node) {
+        if (!composes) return;
+        const messageId = MESSAGE_OF.get(node.rawName);
+        if (messageId) context.report({ node: node.startTag, messageId });
+      },
+    };
+    return services.defineTemplateBodyVisitor(template, script);
+  },
+};
+```
+</details>
+
+<details><summary>molecule-elements.test.js</summary>
+
+```js
+import { describe, it } from 'node:test';
+import { RuleTester } from 'eslint';
+import vueParser from 'vue-eslint-parser';
+import rule from './molecule-elements.js';
+
+RuleTester.describe = describe;
+RuleTester.it = it;
+
+const tester = new RuleTester({
+  languageOptions: { parser: vueParser, ecmaVersion: 'latest', sourceType: 'module' },
+});
+const component = "import Flex from '@/components/containers/Flex.vue';";
+const composable = "import { useToggle } from '@/composables/useToggle.js';";
+const sfc = (template, script = component) =>
+  `<script setup>\n${script}\n</script>\n<template>${template}</template>\n`;
+const file = (template, script, extra = {}) => ({
+  filename: '/project/src/components/controls/TextField.vue',
+  code: sfc(template, script),
+  ...extra,
+});
+const bad = (template, messageId, script) => file(template, script, { errors: [{ messageId }] });
+const raw = (code, extra = {}) => ({ filename: '/project/src/components/controls/TextField.vue', code, ...extra });
+const relative = "import Flex from './Flex.vue';";
+
+tester.run('molecule-elements', rule, {
+  valid: [
+    // A file that imports no component is an atom and renders any element.
+    file('<div><button type="button" /></div>', ''),
+    // An import of a composable does not make the file a molecule.
+    file('<div />', composable),
+    // input, textarea, the text elements and img pass in a molecule.
+    file('<Flex><input /><textarea /><p /><img /></Flex>'),
+    file('<Flex><h2 /><strong /><a /><hr /><dl /></Flex>'),
+    // A component tag in a molecule is not a native element.
+    file('<Flex><Button /></Flex>', `${component}\nimport Button from '@/components/controls/Button.vue';`),
+    // A file whose only import is the plain script's composable stays an atom.
+    raw(`<script>\n${composable}\n</script>\n<script setup>\nconst a = 1;\n</script>\n<template><div /></template>\n`),
+    // A file that is not a Vue component is not checked.
+    { filename: '/project/src/composables/useToggle.js', code: 'export const a = 1;' },
+  ],
+  invalid: [
+    bad('<div />', 'layout'),
+    bad('<Flex><span /></Flex>', 'layout'),
+    bad('<Flex><button type="button" /></Flex>', 'control'),
+    bad('<Flex><label /></Flex>', 'control'),
+    bad('<Flex><select /></Flex>', 'control'),
+    file('<Flex><ul /></Flex>', undefined, { errors: [{ messageId: 'list' }] }),
+    // Both the ul and its li are reported.
+    file('<Flex><ul><li /></ul></Flex>', undefined, { errors: [{ messageId: 'list' }, { messageId: 'list' }] }),
+    bad('<Flex><fieldset /></Flex>', 'group'),
+    bad('<Flex><dialog /></Flex>', 'dialog'),
+    bad('<Flex><table /></Flex>', 'table'),
+    // A composable import next to a component import still leaves a molecule.
+    bad('<div />', 'layout', `${composable}\n${component}`),
+    // A plain script with a relative import marks the file as composing.
+    raw(`<script>\n${relative}\n</script>\n<template><Flex><span /></Flex></template>\n`, {
+      errors: [{ messageId: 'layout' }],
+    }),
+    // With both script blocks, the import in the plain one marks the file.
+    raw(
+      `<script>\n${relative}\n</script>\n<script setup>\nconst a = 1;\n</script>\n<template><Flex><span /></Flex></template>\n`,
+      {
+        errors: [{ messageId: 'layout' }],
+      },
+    ),
+    // A lazily loaded component marks the file as composing.
+    bad(
+      '<div />',
+      'layout',
+      "import { defineAsyncComponent } from 'vue';\nconst Lazy = defineAsyncComponent(() => import('./Lazy.vue'));",
+    ),
+  ],
+});
+```
+</details>
+
+## Stylelint
+
+Stylelint reads the CSS in `.css` files and in the `<style>` blocks of `.vue` files, through `stylelint-config-html`. The two rules ban hex and named colors, so every color is a design token (see [Styling](styling.md)). A project that vendors a design system adds its CSS files to `ignoreFiles`.
+
+`stylelint.config.js`:
+
+```js
+export default {
+  extends: ['stylelint-config-html/vue'],
+  ignoreFiles: ['dist/**'],
+  rules: {
+    'color-no-hex': true,
+    'color-named': 'never',
+  },
+};
+```
+
+## cspell
+
+cspell checks spelling in the files the `files` list names, against the `en-US` dictionary. The script passes no path, so cspell uses that list and skips folders such as `public/` and `src/assets/`. The config lists itself in `ignorePaths`, because its `flagWords` entries would otherwise be reported as forbidden words. The `flagWords` list reports the British spellings that most often slip in, which enforces the US spelling rule in [Principles](principles.md). To add a project word, append it to `words`, keeping the list to real terms such as product, library and domain names. `types` is in `ignorePaths` for the declaration output described under [Prettier](#prettier).
+
+`cspell.json`:
+
+```json
+{
+  "version": "0.2",
+  "language": "en-US",
+  "files": ["src/**/*.{js,vue,css}", "eslint/**/*.js", "*.config.js", "index.html", "package.json"],
+  "ignorePaths": ["node_modules", "dist", "package-lock.json", "cspell.json", "types"],
+  "words": ["composables", "describedby", "quasis", "renderless"],
+  "flagWords": ["colour", "behaviour", "normalise", "neighbour", "centre", "favour", "honour", "organise", "grey"]
+}
+```
+
+## Type check
+
+`jsconfig.json`:
+
+```json
+{
+  "compilerOptions": {
+    "target": "ESNext",
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    "checkJs": true,
+    "strict": false,
+    "noEmit": true,
+    "skipLibCheck": true,
+    "paths": { "@/*": ["./src/*"] }
+  },
+  "include": ["src/**/*.js", "src/**/*.vue"]
+}
+```
+
+This is the JavaScript guide's [type-check config](../javascript/linting.md#type-check) with two changes: `paths` declares the `@/` alias, so the checker resolves the same imports the build does, and `include` adds `.vue` files, which `vue-tsc` reads. The `lint:types` script is `vue-tsc --noEmit -p jsconfig.json`. The `-p jsconfig.json` is required: without it `vue-tsc` looks for a `tsconfig.json`, finds none and prints its help. `strict` is `false` for the reason the JavaScript guide gives, and there is no `baseUrl`, which TypeScript 6 rejects with error TS5101. TypeScript is pinned to `6.0.3`, because `typescript-eslint` in a TypeScript project declares `typescript >=4.8.4 <6.1.0`.
+
+## Scripts and dependencies
+
+`npm run lint` runs the five checks in order (`lint:js`, `lint:format`, `lint:css`, `lint:spelling`, `lint:types`) and stops at the first one that fails, so a later check does not run until the earlier ones pass. While adopting the guide, run the sub-scripts one at a time to see each report in full. `npm run lint:rules` runs the specs of the local rules and is not part of `lint`. `npm run format` rewrites the files with Prettier and then applies the ESLint fixes.
+
+The `scripts`, `dependencies` and `devDependencies` of `package.json`:
+
+```json
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "lint": "npm run lint:js && npm run lint:format && npm run lint:css && npm run lint:spelling && npm run lint:types",
+    "lint:js": "eslint .",
+    "lint:format": "prettier --check .",
+    "lint:css": "stylelint \"src/**/*.{vue,css}\"",
+    "lint:spelling": "cspell --no-progress",
+    "lint:types": "vue-tsc --noEmit -p jsconfig.json",
+    "lint:rules": "node --test \"eslint/rules/*.test.js\"",
+    "format": "prettier --write . && eslint --fix ."
+  },
+  "dependencies": {
+    "vue": "3.5.44"
+  },
+  "devDependencies": {
+    "@eslint/js": "10.0.1",
+    "@vitejs/plugin-vue": "6.0.10",
+    "cspell": "10.4.0",
+    "eslint": "10.14.0",
+    "eslint-config-prettier": "10.1.8",
+    "eslint-plugin-jsdoc": "65.4.2",
+    "eslint-plugin-vue": "10.12.0",
+    "globals": "17.13.0",
+    "postcss-html": "2.0.0",
+    "prettier": "3.9.10",
+    "stylelint": "17.16.0",
+    "stylelint-config-html": "2.0.0",
+    "typescript": "6.0.3",
+    "vite": "8.3.5",
+    "vue-eslint-parser": "10.4.1",
+    "vue-tsc": "3.3.14"
+  }
+```
+
+The versions are exact, with no `^`, so every project installs the same toolchain. The file also needs `"type": "module"`, because the configs are ES modules. The four class rules import `postcss` through `eslint/classes.js`, and `stylelint` installs it.
+
+## Adopting in a project
+
+The steps below take an empty folder through the Vite Vue template to a passing `npm run lint` and `npm run lint:rules`. The configs use ES modules, so `package.json` needs `"type": "module"`, which the template sets.
+
+1. Create the project in an empty folder and install what the template lists:
+
+   ```sh
+   npm create vite@latest . -- --template vue --no-interactive
+   npm install
+   ```
+
+2. Install the packages at the exact versions of [Scripts and dependencies](#scripts-and-dependencies):
+
+   ```sh
+   npm install --save-exact vue@3.5.44
+   npm install --save-dev --save-exact @eslint/js@10.0.1 @vitejs/plugin-vue@6.0.10 cspell@10.4.0 eslint@10.14.0 eslint-config-prettier@10.1.8 eslint-plugin-jsdoc@65.4.2 eslint-plugin-vue@10.12.0 globals@17.13.0 postcss-html@2.0.0 prettier@3.9.10 stylelint@17.16.0 stylelint-config-html@2.0.0 typescript@6.0.3 vite@8.3.5 vue-eslint-parser@10.4.1 vue-tsc@3.3.14
+   ```
+
+3. Set the scripts, copying the `scripts` block above:
+
+   ```sh
+   npm pkg set scripts.lint="npm run lint:js && npm run lint:format && npm run lint:css && npm run lint:spelling && npm run lint:types"
+   npm pkg set scripts.lint:js="eslint ."
+   npm pkg set scripts.lint:format="prettier --check ."
+   npm pkg set scripts.lint:css='stylelint "src/**/*.{vue,css}"'
+   npm pkg set scripts.lint:spelling="cspell --no-progress"
+   npm pkg set scripts.lint:types="vue-tsc --noEmit -p jsconfig.json"
+   npm pkg set scripts.lint:rules='node --test "eslint/rules/*.test.js"'
+   npm pkg set scripts.format="prettier --write . && eslint --fix ."
+   ```
+
+4. Copy `.prettierrc.json`, `.prettierignore`, `eslint.config.js`, `stylelint.config.js`, `cspell.json` and `jsconfig.json` into the project root. Create the `eslint/` and `eslint/rules/` folders, and copy `eslint/plugin.js`, `eslint/classes.js`, the nine rule files and their nine specs from [The local rules](#the-local-rules). Replace `vite.config.js` with the one in [The `@/` alias](#the--alias).
+5. Run `npm run lint:rules` and expect every spec to pass.
+6. Replace the template's sample code, as [What a fresh Vite template needs](#what-a-fresh-vite-template-needs) shows.
+7. Run `npm run format` once, so the formatting reports are gone before the others are read. The script ends with `eslint --fix`, which exits 1 while reports it cannot fix remain.
+8. Run `npm run lint` and expect all five checks to pass. While a check fails, run the sub-scripts one at a time to read each report in full.
 
 ### `eslint/classes.js`
 
@@ -2469,143 +2763,6 @@ export function vueFiles(dir) {
 ```
 </details>
 
-## Stylelint
-
-Stylelint reads the CSS in `.css` files and in the `<style>` blocks of `.vue` files, through `stylelint-config-html`. The two rules ban hex and named colors, so every color is a design token (see [Styling](styling.md)). A project that vendors a design system adds its CSS files to `ignoreFiles`.
-
-`stylelint.config.js`:
-
-```js
-export default {
-  extends: ['stylelint-config-html/vue'],
-  ignoreFiles: ['dist/**'],
-  rules: {
-    'color-no-hex': true,
-    'color-named': 'never',
-  },
-};
-```
-
-## cspell
-
-cspell checks spelling in the files the `files` list names, against the `en-US` dictionary. The script passes no path, so cspell uses that list and skips folders such as `public/` and `src/assets/`. The config lists itself in `ignorePaths`, because its `flagWords` entries would otherwise be reported as forbidden words. The `flagWords` list reports the British spellings that most often slip in, which enforces the US spelling rule in [Principles](principles.md). To add a project word, append it to `words`, keeping the list to real terms such as product, library and domain names. `types` is in `ignorePaths` for the declaration output described under [Prettier](#prettier).
-
-`cspell.json`:
-
-```json
-{
-  "version": "0.2",
-  "language": "en-US",
-  "files": ["src/**/*.{js,vue,css}", "eslint/**/*.js", "*.config.js", "index.html", "package.json"],
-  "ignorePaths": ["node_modules", "dist", "package-lock.json", "cspell.json", "types"],
-  "words": ["composables", "describedby", "quasis", "renderless"],
-  "flagWords": ["colour", "behaviour", "normalise", "neighbour", "centre", "favour", "honour", "organise", "grey"]
-}
-```
-
-## Type check
-
-`jsconfig.json`:
-
-```json
-{
-  "compilerOptions": {
-    "target": "ESNext",
-    "module": "ESNext",
-    "moduleResolution": "Bundler",
-    "checkJs": true,
-    "strict": false,
-    "noEmit": true,
-    "skipLibCheck": true,
-    "paths": { "@/*": ["./src/*"] }
-  },
-  "include": ["src/**/*.js", "src/**/*.vue"]
-}
-```
-
-This is the JavaScript guide's [type-check config](../javascript/linting.md#type-check) with two changes: `paths` declares the `@/` alias, so the checker resolves the same imports the build does, and `include` adds `.vue` files, which `vue-tsc` reads. The `lint:types` script is `vue-tsc --noEmit -p jsconfig.json`. The `-p jsconfig.json` is required: without it `vue-tsc` looks for a `tsconfig.json`, finds none and prints its help. `strict` is `false` for the reason the JavaScript guide gives, and there is no `baseUrl`, which TypeScript 6 rejects with error TS5101. TypeScript is pinned to `6.0.3`, because `typescript-eslint` in a TypeScript project declares `typescript >=4.8.4 <6.1.0`.
-
-## Scripts and dependencies
-
-`npm run lint` runs the five checks in order (`lint:js`, `lint:format`, `lint:css`, `lint:spelling`, `lint:types`) and stops at the first one that fails, so a later check does not run until the earlier ones pass. While adopting the guide, run the sub-scripts one at a time to see each report in full. `npm run lint:rules` runs the specs of the local rules and is not part of `lint`. `npm run format` rewrites the files with Prettier and then applies the ESLint fixes.
-
-The `scripts`, `dependencies` and `devDependencies` of `package.json`:
-
-```json
-  "scripts": {
-    "dev": "vite",
-    "build": "vite build",
-    "lint": "npm run lint:js && npm run lint:format && npm run lint:css && npm run lint:spelling && npm run lint:types",
-    "lint:js": "eslint .",
-    "lint:format": "prettier --check .",
-    "lint:css": "stylelint \"src/**/*.{vue,css}\"",
-    "lint:spelling": "cspell --no-progress",
-    "lint:types": "vue-tsc --noEmit -p jsconfig.json",
-    "lint:rules": "node --test \"eslint/rules/*.test.js\"",
-    "format": "prettier --write . && eslint --fix ."
-  },
-  "dependencies": {
-    "vue": "3.5.44"
-  },
-  "devDependencies": {
-    "@eslint/js": "10.0.1",
-    "@vitejs/plugin-vue": "6.0.10",
-    "cspell": "10.4.0",
-    "eslint": "10.14.0",
-    "eslint-config-prettier": "10.1.8",
-    "eslint-plugin-jsdoc": "65.4.2",
-    "eslint-plugin-vue": "10.12.0",
-    "globals": "17.13.0",
-    "postcss-html": "2.0.0",
-    "prettier": "3.9.10",
-    "stylelint": "17.16.0",
-    "stylelint-config-html": "2.0.0",
-    "typescript": "6.0.3",
-    "vite": "8.3.5",
-    "vue-eslint-parser": "10.4.1",
-    "vue-tsc": "3.3.14"
-  }
-```
-
-The versions are exact, with no `^`, so every project installs the same toolchain. The file also needs `"type": "module"`, because the configs are ES modules. The four class rules import `postcss` through `eslint/classes.js`, and `stylelint` installs it.
-
-## Adopting in a project
-
-The steps below take an empty folder through the Vite Vue template to a passing `npm run lint` and `npm run lint:rules`. The configs use ES modules, so `package.json` needs `"type": "module"`, which the template sets.
-
-1. Create the project in an empty folder and install what the template lists:
-
-   ```sh
-   npm create vite@latest . -- --template vue --no-interactive
-   npm install
-   ```
-
-2. Install the packages at the exact versions of [Scripts and dependencies](#scripts-and-dependencies):
-
-   ```sh
-   npm install --save-exact vue@3.5.44
-   npm install --save-dev --save-exact @eslint/js@10.0.1 @vitejs/plugin-vue@6.0.10 cspell@10.4.0 eslint@10.14.0 eslint-config-prettier@10.1.8 eslint-plugin-jsdoc@65.4.2 eslint-plugin-vue@10.12.0 globals@17.13.0 postcss-html@2.0.0 prettier@3.9.10 stylelint@17.16.0 stylelint-config-html@2.0.0 typescript@6.0.3 vite@8.3.5 vue-eslint-parser@10.4.1 vue-tsc@3.3.14
-   ```
-
-3. Set the scripts, copying the `scripts` block above:
-
-   ```sh
-   npm pkg set scripts.lint="npm run lint:js && npm run lint:format && npm run lint:css && npm run lint:spelling && npm run lint:types"
-   npm pkg set scripts.lint:js="eslint ."
-   npm pkg set scripts.lint:format="prettier --check ."
-   npm pkg set scripts.lint:css='stylelint "src/**/*.{vue,css}"'
-   npm pkg set scripts.lint:spelling="cspell --no-progress"
-   npm pkg set scripts.lint:types="vue-tsc --noEmit -p jsconfig.json"
-   npm pkg set scripts.lint:rules='node --test "eslint/rules/*.test.js"'
-   npm pkg set scripts.format="prettier --write . && eslint --fix ."
-   ```
-
-4. Copy `.prettierrc.json`, `.prettierignore`, `eslint.config.js`, `stylelint.config.js`, `cspell.json` and `jsconfig.json` into the project root. Create the `eslint/` and `eslint/rules/` folders, and copy `eslint/plugin.js`, `eslint/classes.js`, the nine rule files and their nine specs from [The local rules](#the-local-rules). Replace `vite.config.js` with the one in [The `@/` alias](#the--alias).
-5. Run `npm run lint:rules` and expect every spec to pass.
-6. Replace the template's sample code, as [What a fresh Vite template needs](#what-a-fresh-vite-template-needs) shows.
-7. Run `npm run format` once, so the formatting reports are gone before the others are read. The script ends with `eslint --fix`, which exits 1 while reports it cannot fix remain.
-8. Run `npm run lint` and expect all five checks to pass. While a check fails, run the sub-scripts one at a time to read each report in full.
-
 ### The `@/` alias
 
 The import rules tell files to cross folders with `@/`, so the alias has to resolve in the build, in the type check and in the editor. In `vite.config.js`:
@@ -2653,7 +2810,7 @@ mkdir -p src/components/controls src/components/counter src/composables
 </template>
 ```
 
-This `Button` is the smallest control that clears the reports; [Only controls render native elements](components.md#only-controls-render-native-elements) shows the full one.
+This `Button` is the smallest control that clears the reports; [Only atoms and the controls render native elements](components.md#only-atoms-and-the-controls-render-native-elements) shows the full one.
 
 `src/composables/useCounter.js`:
 

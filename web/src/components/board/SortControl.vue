@@ -2,7 +2,7 @@
 import IconArrowUpDown from '@/components/icons/IconArrowUpDown.vue';
 import IconChevronDown from '@/components/icons/IconChevronDown.vue';
 import Button from '@/components/controls/Button.vue';
-import DropMenu from '@/components/controls/DropMenu.vue';
+import DropMenu from '@/components/containers/DropMenu.vue';
 import { useBoardSort } from '@/composables/useBoardSort.js';
 
 const { sortItems, sortLabel, pickSort } = useBoardSort();

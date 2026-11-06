@@ -1,10 +1,25 @@
 const GUIDE = 'docs/wiki/coding/vue/structure.md';
-const SHARED = ['controls', 'icons', 'animations', 'illustrations', 'renderless', 'containers'];
+const SHARED = [
+  'controls',
+  'icons',
+  'animations',
+  'illustrations',
+  'renderless',
+  'containers',
+  'feedback',
+  'display',
+  'images',
+  'selection',
+];
 const DIRECTIONS = {
   controls: SHARED,
   shells: SHARED,
   renderless: SHARED,
   containers: SHARED,
+  feedback: SHARED,
+  display: SHARED,
+  images: SHARED,
+  selection: SHARED,
   icons: [],
   illustrations: [],
   animations: ['animations'],

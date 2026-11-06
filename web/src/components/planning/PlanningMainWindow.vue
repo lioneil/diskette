@@ -1,9 +1,9 @@
 <script setup>
 import FadeTransition from '@/components/animations/FadeTransition.vue';
 import Button from '@/components/controls/Button.vue';
-import Kbd from '@/components/controls/Kbd.vue';
+import Kbd from '@/components/display/Kbd.vue';
 import SearchInput from '@/components/controls/SearchInput.vue';
-import SkeletonLines from '@/components/controls/SkeletonLines.vue';
+import SkeletonLines from '@/components/feedback/SkeletonLines.vue';
 import IconChevronDown from '@/components/icons/IconChevronDown.vue';
 import IconPlus from '@/components/icons/IconPlus.vue';
 import IllustrationServerError from '@/components/illustrations/IllustrationServerError.vue';
@@ -13,7 +13,7 @@ import PlanningRowMenu from '@/components/planning/PlanningRowMenu.vue';
 import SprintGroup from '@/components/planning/SprintGroup.vue';
 import PageHeader from '@/components/shells/PageHeader.vue';
 import ItemDetail from '@/components/ticket/ItemDetail.vue';
-import Badge from '@/components/controls/Badge.vue';
+import Badge from '@/components/feedback/Badge.vue';
 import { useMeta } from '@/composables/useMeta.js';
 import { usePlanning } from '@/composables/usePlanning.js';
 import { usePlanningCollapse } from '@/composables/usePlanningCollapse.js';

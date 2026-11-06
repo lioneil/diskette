@@ -1,6 +1,6 @@
 <script setup>
 import Block from '@/components/containers/Block.vue';
-import InfoNote from '@/components/controls/InfoNote.vue';
+import InfoNote from '@/components/feedback/InfoNote.vue';
 </script>
 
 <template>

@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 import { createApp, h } from 'vue';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import KeyCombo from '@/components/controls/KeyCombo.vue';
+import KeyCombo from '@/components/display/KeyCombo.vue';
 
 const platform = vi.hoisted(() => ({ isMac: true }));
 

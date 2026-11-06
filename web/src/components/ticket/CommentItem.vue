@@ -1,5 +1,5 @@
 <script setup>
-import Avatar from '@/components/controls/Avatar.vue';
+import Avatar from '@/components/images/Avatar.vue';
 import Markdown from '@/components/document/Markdown.vue';
 import { useFormat } from '@/composables/useFormat.js';
 

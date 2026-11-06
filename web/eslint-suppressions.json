@@ -112,20 +112,28 @@
       "count": 2
     }
   },
-  "src/components/controls/Avatar.vue": {
-    "jsdoc/require-jsdoc": {
+  "src/components/containers/Chip.vue": {
+    "local/molecule-elements": {
       "count": 2
-    },
-    "local/class-name-prefix": {
-      "count": 5
     }
   },
-  "src/components/controls/Banner.vue": {
+  "src/components/containers/DropMenu.vue": {
     "jsdoc/require-jsdoc": {
-      "count": 4
+      "count": 5
     },
     "local/class-name-prefix": {
-      "count": 20
+      "count": 80
+    },
+    "local/molecule-elements": {
+      "count": 10
+    },
+    "local/no-shared-class": {
+      "count": 1
+    }
+  },
+  "src/components/containers/Popover.vue": {
+    "local/molecule-elements": {
+      "count": 1
     }
   },
   "src/components/controls/Button.vue": {
@@ -133,9 +141,14 @@
       "count": 2
     }
   },
-  "src/components/controls/ConfirmDialog.vue": {
-    "local/class-name-prefix": {
-      "count": 46
+  "src/components/controls/ControlLabel.vue": {
+    "local/molecule-elements": {
+      "count": 1
+    }
+  },
+  "src/components/controls/ControlSelection.vue": {
+    "local/molecule-elements": {
+      "count": 1
     }
   },
   "src/components/controls/CopyButton.vue": {
@@ -146,38 +159,29 @@
       "count": 9
     }
   },
-  "src/components/controls/DropMenu.vue": {
-    "jsdoc/require-jsdoc": {
-      "count": 5
-    },
-    "local/class-name-prefix": {
-      "count": 80
-    },
-    "local/no-shared-class": {
-      "count": 1
-    }
-  },
   "src/components/controls/ResizeHandle.vue": {
     "local/class-name-prefix": {
       "count": 17
     }
   },
-  "src/components/controls/SectionLabel.vue": {
-    "local/class-name-prefix": {
+  "src/components/controls/SelectButton.vue": {
+    "local/molecule-elements": {
+      "count": 1
+    }
+  },
+  "src/components/controls/TextArea.vue": {
+    "local/molecule-elements": {
+      "count": 1
+    }
+  },
+  "src/components/controls/TextField.vue": {
+    "local/molecule-elements": {
       "count": 2
     }
   },
-  "src/components/controls/SkeletonLines.vue": {
-    "jsdoc/require-jsdoc": {
+  "src/components/display/SectionLabel.vue": {
+    "local/class-name-prefix": {
       "count": 2
-    },
-    "local/class-name-prefix": {
-      "count": 9
-    }
-  },
-  "src/components/controls/Toaster.vue": {
-    "local/class-name-prefix": {
-      "count": 5
     }
   },
   "src/components/document/DocSection.vue": {
@@ -230,6 +234,43 @@
     },
     "vue/no-restricted-html-elements": {
       "count": 7
+    }
+  },
+  "src/components/feedback/Banner.vue": {
+    "jsdoc/require-jsdoc": {
+      "count": 4
+    },
+    "local/class-name-prefix": {
+      "count": 20
+    }
+  },
+  "src/components/feedback/ConfirmDialog.vue": {
+    "local/class-name-prefix": {
+      "count": 46
+    },
+    "local/molecule-elements": {
+      "count": 15
+    }
+  },
+  "src/components/feedback/InfoNote.vue": {
+    "local/molecule-elements": {
+      "count": 1
+    }
+  },
+  "src/components/feedback/SkeletonLines.vue": {
+    "jsdoc/require-jsdoc": {
+      "count": 2
+    },
+    "local/class-name-prefix": {
+      "count": 9
+    }
+  },
+  "src/components/feedback/Toaster.vue": {
+    "local/class-name-prefix": {
+      "count": 5
+    },
+    "local/molecule-elements": {
+      "count": 3
     }
   },
   "src/components/icons/IconArchive.vue": {
@@ -625,6 +666,17 @@
   "src/components/illustrations/IllustrationWiki.vue": {
     "local/class-name-prefix": {
       "count": 7
+    }
+  },
+  "src/components/images/Avatar.vue": {
+    "jsdoc/require-jsdoc": {
+      "count": 2
+    },
+    "local/class-name-prefix": {
+      "count": 5
+    },
+    "local/molecule-elements": {
+      "count": 3
     }
   },
   "src/components/planning/BacklogGroup.vue": {

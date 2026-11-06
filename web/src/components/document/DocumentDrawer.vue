@@ -2,10 +2,10 @@
 import { computed, useId, useTemplateRef } from 'vue';
 import Button from '@/components/controls/Button.vue';
 import CopyButton from '@/components/controls/CopyButton.vue';
-import SkeletonLines from '@/components/controls/SkeletonLines.vue';
+import SkeletonLines from '@/components/feedback/SkeletonLines.vue';
 import IconArrowLeft from '@/components/icons/IconArrowLeft.vue';
 import IconExternalLink from '@/components/icons/IconExternalLink.vue';
-import InfoNote from '@/components/controls/InfoNote.vue';
+import InfoNote from '@/components/feedback/InfoNote.vue';
 import IconX from '@/components/icons/IconX.vue';
 import DrawerBody from '@/components/shells/DrawerBody.vue';
 import DrawerHeader from '@/components/shells/DrawerHeader.vue';

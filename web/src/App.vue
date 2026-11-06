@@ -6,9 +6,9 @@ import SettingsModal from '@/components/settings/SettingsModal.vue';
 import ShortcutsModal from '@/components/shortcuts/ShortcutsModal.vue';
 import AddDocumentModal from '@/components/ticket/AddDocumentModal.vue';
 import SprintDialog from '@/components/planning/SprintDialog.vue';
-import ConfirmDialog from '@/components/controls/ConfirmDialog.vue';
+import ConfirmDialog from '@/components/feedback/ConfirmDialog.vue';
 import LiveRegion from '@/components/shells/LiveRegion.vue';
-import Toaster from '@/components/controls/Toaster.vue';
+import Toaster from '@/components/feedback/Toaster.vue';
 import { useBootstrap } from '@/composables/useBootstrap.js';
 
 useBootstrap();

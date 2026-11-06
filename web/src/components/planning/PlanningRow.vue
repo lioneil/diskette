@@ -1,7 +1,7 @@
 <script setup>
 import { useTemplateRef } from 'vue';
 import ColumnStatus from '@/components/board/ColumnStatus.vue';
-import Avatar from '@/components/controls/Avatar.vue';
+import Avatar from '@/components/images/Avatar.vue';
 import Button from '@/components/controls/Button.vue';
 import IconEllipsis from '@/components/icons/IconEllipsis.vue';
 import IconGripVertical from '@/components/icons/IconGripVertical.vue';

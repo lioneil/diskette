@@ -17,7 +17,7 @@ How Codrasil writes Vue 3 and Vite apps: components that only wire, behavior in 
 
 ---
 
-The [JavaScript guide](../javascript/README.md) is the base standard: this guide adds what Vue needs and leaves the language rules to it. A project written in TypeScript also follows the [TypeScript guide](https://github.com/codrasil/coding/blob/dc78071c80944a230b3fa149b8b894732df79d88/typescript/README.md).
+The [JavaScript guide](../javascript/README.md) is the base standard: this guide adds what Vue needs and leaves the language rules to it. A project written in TypeScript also follows the [TypeScript guide](https://github.com/codrasil/coding/blob/91fe5553c83289e64274aea60ca9b8b443d502d7/typescript/README.md).
 
 ## The Idea
 
@@ -85,7 +85,7 @@ const { toggle } = useSidebarToggle();
 
 ## Principles
 
-1. **Componentize, always.** Markup that repeats, or that has its own state or behavior, is a component. Native buttons and inputs appear only inside `components/controls/`, and layout elements only in the atomic folders: everything above them composes `Flex`, `Grid` and `Block`.
+1. **Componentize, always.** Markup that repeats, or that has its own state or behavior, is a component. Native buttons and layout elements appear only in atoms, and a molecule adds `input` and `textarea`: a component that imports another component composes `Flex`, `Grid` and `Block`.
 2. **No littering.** `<script setup>` holds imports, macros, composable calls and reactive declarations. Functions, watchers and lifecycle hooks belong in a composable, a directive, a third-party import or a renderless component.
 3. **A component owns its state.** `SettingsModal.vue` reads its state from `useSettingsModal`, and any other component opens it by calling the same composable.
 4. **Dependencies point one way.** Components depend on composables, composables depend on `api/`, and nothing else imports `api/`.
@@ -138,7 +138,7 @@ src/
 
 ## Enforced by the linter
 
-`npm run lint` runs ESLint, Prettier, Stylelint, cspell and the type check (`lint:types`, which runs `vue-tsc`) in that order. Ten local ESLint rules check what the stock plugins cannot:
+`npm run lint` runs ESLint, Prettier, Stylelint, cspell and the type check (`lint:types`, which runs `vue-tsc`) in that order. Eleven local ESLint rules check what the stock plugins cannot:
 
 | Rule | Checks |
 |---|---|
@@ -150,8 +150,9 @@ src/
 | `local/no-global-component-class` | A class a component renders is styled in the component's own `<style>` |
 | `local/class-name-prefix` | Every class a component writes starts with its name |
 | `local/no-shared-class` | A class that starts with a component's name is written only by that component |
-| `local/no-unstyled-class` | A class above the atomic tier is named by the component's own `<style scoped>` |
+| `local/no-unstyled-class` | A class outside the generic folders is named by the component's own `<style scoped>` |
 | `local/import-direction` | A shared component imports only from the folders its tier allows |
+| `local/molecule-elements` | A component that imports another composes the primitives in place of layout and control elements |
 
 Each rule ships with a `RuleTester` spec, run by `npm run lint:rules`. [Formatting and Linting](linting.md#what-the-config-turns-on) lists every rule the config turns on.
 

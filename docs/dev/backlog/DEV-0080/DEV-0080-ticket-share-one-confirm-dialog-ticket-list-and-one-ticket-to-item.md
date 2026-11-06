@@ -13,7 +13,7 @@ sprint: SPRINT-0005
 
 The confirm dialog and the sprint actions each write the same code twice, so a change can reach one copy and miss the other.
 
-- `web/src/components/controls/ConfirmDialog.vue:47-52` and `:56-61`: the `li` with code, title and points is written once for each layout. Move the list into a small `ConfirmItems.vue` used in both places.
+- `web/src/components/feedback/ConfirmDialog.vue:47-52` and `:56-61`: the `li` with code, title and points is written once for each layout. Move the list into a small `ConfirmItems.vue` used in both places.
 - `web/src/composables/useSprintActions.js:95` and `:121`: Start and Complete both write `{ code, title, points: t.points ?? null }`. Add one module-level `toItem` used by both.
 
 **Done when:** `ConfirmDialog.vue` has one ticket list, `useSprintActions.js` has one ticket-to-item function, the dialog looks the same in both layouts, and the web tests and lint pass.

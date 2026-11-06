@@ -1,7 +1,7 @@
 <script setup>
 import { computed, useId, useTemplateRef } from 'vue';
 import Button from '@/components/controls/Button.vue';
-import DropMenu from '@/components/controls/DropMenu.vue';
+import DropMenu from '@/components/containers/DropMenu.vue';
 import IconCheckCheck from '@/components/icons/IconCheckCheck.vue';
 import IconChevronDown from '@/components/icons/IconChevronDown.vue';
 import IconEllipsis from '@/components/icons/IconEllipsis.vue';
@@ -9,7 +9,7 @@ import IconZap from '@/components/icons/IconZap.vue';
 import PlanningMatch from '@/components/planning/PlanningMatch.vue';
 import PlanningRows from '@/components/planning/PlanningRows.vue';
 import SprintProgress from '@/components/shells/SprintProgress.vue';
-import Badge from '@/components/controls/Badge.vue';
+import Badge from '@/components/feedback/Badge.vue';
 import { useContextMenu } from '@/composables/useContextMenu.js';
 import { useMeta } from '@/composables/useMeta.js';
 import { usePlanningCollapse } from '@/composables/usePlanningCollapse.js';

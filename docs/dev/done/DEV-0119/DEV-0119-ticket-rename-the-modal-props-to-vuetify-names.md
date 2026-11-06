@@ -4,12 +4,12 @@ type: task
 priority: Critical
 assignee: lioneil
 reporter: lioneil
-labels: [web]
+labels: [web, style-guide, components]
 points: 2
 parent: DEV-0094
 sprint: SPRINT-0002
 created: 2026-11-05T01:17:48+08:00
-updated: 2026-11-05T02:08:35+08:00
+updated: 2026-11-06T13:58:18+08:00
 links: {blocks: [DEV-0105]}
 resolved: 2026-11-05T02:08:35+08:00
 ---

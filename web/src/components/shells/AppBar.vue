@@ -4,7 +4,7 @@ import IconPanelLeft from '@/components/icons/IconPanelLeft.vue';
 import ReadOnlyBadge from '@/components/shells/ReadOnlyBadge.vue';
 import SprintChip from '@/components/shells/SprintChip.vue';
 import LiveStatus from '@/components/shells/LiveStatus.vue';
-import Badge from '@/components/controls/Badge.vue';
+import Badge from '@/components/feedback/Badge.vue';
 import { useMeta } from '@/composables/useMeta.js';
 import { useSidebar } from '@/composables/useSidebar.js';
 

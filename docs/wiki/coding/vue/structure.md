@@ -13,12 +13,16 @@ src/
   layouts/           the frames pages render into
   components/
     animations/      transitions and animations
-    shells/          app chrome: app bar, banners, scrims, page frames
-    controls/        form controls, buttons, menus: the only place native inputs and buttons appear
+    shells/          app chrome: app bar, offline banner, page frames
+    containers/      containment: Block, Flex, Grid, List, Modal, Popover, DropMenu, Chip, Toolbar, Divider
+    controls/        form inputs and controls: TextField, SearchInput, RadioGroup, Button
+    feedback/        states, alerts, progress and confirmations: EmptyState, Banner, Badge, Toaster, ConfirmDialog
+    display/         data and display: PlainTable with its parts, Kbd, KeyCombo, VisuallyHidden
+    images/          Avatar
+    selection/       ButtonGroup
     icons/           one SFC per icon
     illustrations/   one SFC per two-tone illustration
     renderless/      generic renderless components: a composable wrapped around a slot
-    containers/      the layout primitives (Block, Flex, Grid, table family, List) and container families: Card, Tabs, Modal
     <feature>/       components of one feature (board/, ticket/, sidebar/ …), with its own renderless components
   composables/       useX.js, one composable per file
   props/             one make<Family>Props.js per component family
@@ -139,7 +143,7 @@ src/components/shells/
 ### `components/` is grouped by kind, then by feature
 **Priority:** Strongly Recommended · **Enforced by:** `local/folder-structure` (the path shape), review (which folder a component belongs in)
 
-Every component is one level down, in `components/<folder>/<Name>.vue`. The folder is lowercase and the file is PascalCase. `animations/`, `shells/`, `controls/`, `icons/`, `illustrations/`, `renderless/` and `containers/` hold the shared kinds; every other folder is one feature. A renderless component that serves one feature goes in that feature's folder, and a generic one goes in `renderless/`. A component file directly in `components/`, or in a folder nested two levels down, is reported. The lint accepts any lowercase folder name, so whether a folder is a shared kind or a real feature is for review. See [Components](components.md).
+Every component is one level down, in `components/<folder>/<Name>.vue`. The folder is lowercase and the file is PascalCase. `animations/`, `shells/`, `containers/`, `controls/`, `feedback/`, `display/`, `images/`, `selection/`, `icons/`, `illustrations/` and `renderless/` hold the shared kinds, and a shared folder exists once it holds a component; every other folder is one feature. A renderless component that serves one feature goes in that feature's folder, and a generic one goes in `renderless/`. A component file directly in `components/`, or in a folder nested two levels down, is reported. The lint accepts any lowercase folder name, so whether a folder is a shared kind or a real feature is for review. See [Components](components.md).
 
 <details><summary>Bad</summary>
 
@@ -161,19 +165,36 @@ src/components/
 ```
 </details>
 
-### A component's tier decides its folder
-**Priority:** Recommended · **Enforced by:** review
+### A component's tier comes from its imports and its folder from its purpose
+**Priority:** Recommended · **Enforced by:** `local/molecule-elements`, `vue/no-restricted-html-elements`, review
 
-A component is in one of six tiers, and the tier names its folder. A component is generic when its props hold no domain data shape and its name has no domain word. `TextField` is generic and `TicketCard` is not. The folders stay grouped by domain; the tier is the test for which folder a component goes in. Only the atomic folders (`controls/`, `containers/`, `icons/`, `illustrations/` and `animations/`) render layout and grouping elements. The tiers above them compose `Flex`, `Grid`, `Block`, `List` and the table family, as [Higher tiers compose layout primitives](components.md#higher-tiers-compose-layout-primitives) sets out.
+A component has a tier, and it reads the tier from the component's imports. An atom imports no component and renders native HTML elements configured for the app: ARIA attributes, automatic ids and accessible names, where they apply. `Button`, `Block`, `Flex`, `Kbd` and `StatusDot` are atoms. A component that draws an icon imports the icon component, so it is a molecule. A molecule composes atoms with the allowed native elements (`input`, `textarea` and the text elements `p`, `h1` to `h6`, `strong`, `em`, `small`, `code` and `a`) and has one purpose. `TextField` is the model: it composes `ControlLabel`, `ControlField`, `ControlHint`, `ControlErrorMessages` and a `Grid`, and renders only the `input` itself. An organism composes molecules, may have more than one purpose, renders no native element other than a text element, and writes no bespoke override class. A look the primitives do not give belongs to a molecule, such as a `Toolbar` for any horizontal strip with a height, a border and a background. The allowed natives may become atoms one day, so that only the reset and theme CSS stays global; the guide does not require it.
 
-| Tier | Folder | Examples |
+The folder comes from the purpose. A component is generic when its props hold no domain data shape and its name has no domain word: `TextField` is generic and `TicketCard` is not. A generic component goes in the folder for what it does, and each generic folder holds atoms and molecules:
+
+| Folder | Purpose | Examples |
 |---|---|---|
-| Atom | `controls/`, `containers/`, `icons/`, `animations/`, `illustrations/` | `Button`, `ControlLabel`, `ControlField`, `ControlHint`, `ControlSelection`, `ControlGroup`, `RadioOption` in `controls/`; `Block`, `Flex`, `Grid`, `PlainTable` with `TableHead`, `TableBody`, `TableFoot`, `TableRow` and `TableCell`, `List` and `ListItem` in `containers/`; `IconCheck` in `icons/`; `FadeTransition` in `animations/`; `EmptyStateIllustration` in `illustrations/` |
-| Generic molecule or organism | `controls/`, `containers/` | `TextField`, `RadioGroup`, `SearchInput` in `controls/`; `Card`, `Tabs`, `Modal`, `DataTable` in `containers/` |
-| Domain molecule or organism | the domain's folder | `board/KanbanColumn` |
-| App frame | `shells/` | `AppBar`, `PageHeader` |
-| Template | `layouts/` | `default.vue` |
-| Page | `pages/` | `board/[code].vue` |
+| `containers/` | Containment: boxes, lists, overlays, menus and strips | `Block`, `Flex`, `Grid`, `List`, `Modal`, `Popover`, `DropMenu`, `Chip`, `Toolbar`, `Divider` |
+| `controls/` | Form inputs and controls | `TextField`, `TextArea`, `SearchInput`, `RadioGroup`, `Button`, `ControlLabel` |
+| `feedback/` | States, alerts, progress and confirmations | `EmptyState`, `Banner`, `Badge`, `Toaster`, `ProgressBar`, `ConfirmDialog` |
+| `display/` | Data and display | `PlainTable` with `TableHead`, `TableBody`, `TableFoot`, `TableRow` and `TableCell`, `Kbd`, `KeyCombo`, `VisuallyHidden` |
+| `images/` | Pictures of people and things, beside `icons/` and `illustrations/` | `Avatar` |
+| `selection/` | Choosing among a set | `ButtonGroup` |
+| `animations/`, `icons/`, `illustrations/` | One kind of asset each | `FadeTransition`, `IconCheck`, `EmptyStateIllustration` |
+
+The names of the generic folders follow Vuetify's component categories. A folder exists once it holds a component, and a component that needs a missing atom or molecule builds it in the same change, such as a `Divider` for a rule between two sections.
+
+The other folders keep their meaning:
+
+| Folder | What it holds | Examples |
+|---|---|---|
+| a domain folder | Domain molecules and organisms | `board/KanbanColumn` |
+| `shells/` | App frame organisms | `AppBar`, `PageHeader` |
+| `layouts/` | Templates | `default.vue` |
+| `pages/` | Pages | `board/[code].vue` |
+| `renderless/` | Generic renderless components | `MediaQuery` |
+
+Outside the generic folders, `vue/no-restricted-html-elements` reports the layout, grouping, table, list and control elements. Inside them, `local/molecule-elements` reports the layout, grouping, table, list and control elements, `input` and `textarea` excepted, in a file whose script imports another `.vue` component, so a file that imports none is an atom and renders them freely. See [Higher tiers compose layout primitives](components.md#higher-tiers-compose-layout-primitives) for the elements.
 
 <details><summary>Bad</summary>
 
@@ -198,7 +219,8 @@ src/components/
 
 The import rule for each folder:
 
-- `controls/`, `shells/`, `renderless/` and `containers/` import components from `controls/`, `icons/`, `animations/`, `illustrations/`, `renderless/` and `containers/`.
+- `containers/`, `controls/`, `feedback/`, `display/`, `selection/`, `shells/` and `renderless/` import components from `containers/`, `controls/`, `feedback/`, `display/`, `images/`, `selection/`, `icons/`, `animations/`, `illustrations/` and `renderless/`.
+- `images/` imports what `controls/` imports.
 - `icons/` and `illustrations/` import components from their own folder only.
 - `animations/` imports components from `animations/`.
 - Every folder may import from `composables/` and `props/`. The rule checks component imports only, so that part is for review.
@@ -209,7 +231,7 @@ A shared component that needs a domain piece, such as a glyph for a ticket prior
 <details><summary>Bad</summary>
 
 ```vue
-<!-- components/controls/DropMenu.vue -->
+<!-- components/containers/DropMenu.vue -->
 <script setup>
 import PriorityMark from '@/components/ticket/PriorityMark.vue';
 </script>
@@ -225,7 +247,7 @@ import PriorityMark from '@/components/ticket/PriorityMark.vue';
 <details><summary>Good</summary>
 
 ```vue
-<!-- components/controls/DropMenu.vue -->
+<!-- components/containers/DropMenu.vue -->
 <template>
   <ul class="drop-menu">
     <li><slot name="item" /></li>
@@ -236,7 +258,7 @@ import PriorityMark from '@/components/ticket/PriorityMark.vue';
 ```vue
 <!-- components/ticket/TicketMenu.vue -->
 <script setup>
-import DropMenu from '@/components/controls/DropMenu.vue';
+import DropMenu from '@/components/containers/DropMenu.vue';
 import PriorityMark from '@/components/ticket/PriorityMark.vue';
 </script>
 
@@ -251,7 +273,7 @@ import PriorityMark from '@/components/ticket/PriorityMark.vue';
 ### A shell takes domain pieces through slots
 **Priority:** Strongly Recommended · **Enforced by:** [local/import-direction](linting.md#localimport-direction)
 
-`shells/` follows the same import list as `controls/`. An `AppBar` that shows a settings button has a named slot for it, and `layouts/default.vue` fills the slot with `settings/SettingsTrigger.vue`. The layout is not a shared folder, so it imports domain components. See [Pages, Layouts and Routing](routing.md).
+`shells/` follows the same import list as `containers/`. An `AppBar` that shows a settings button has a named slot for it, and `layouts/default.vue` fills the slot with `settings/SettingsTrigger.vue`. The layout is not a shared folder, so it imports domain components. See [Pages, Layouts and Routing](routing.md).
 
 <details><summary>Bad</summary>
 
@@ -304,7 +326,7 @@ import SettingsTrigger from '@/components/settings/SettingsTrigger.vue';
 ### `composables/` holds every composable
 **Priority:** Essential · **Enforced by:** `local/folder-structure`, `local/composable-shape`
 
-`composables/` has one composable per file, named `useX.js` (`useX.ts` in a [TypeScript project](https://github.com/codrasil/coding/blob/dc78071c80944a230b3fa149b8b894732df79d88/typescript/README.md)) and exporting `useX`. Logic that is not a component, a directive or an API call is a composable. See [Composables](composables.md).
+`composables/` has one composable per file, named `useX.js` (`useX.ts` in a [TypeScript project](https://github.com/codrasil/coding/blob/91fe5553c83289e64274aea60ca9b8b443d502d7/typescript/README.md)) and exporting `useX`. Logic that is not a component, a directive or an API call is a composable. See [Composables](composables.md).
 
 <details><summary>Bad</summary>
 

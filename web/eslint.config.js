@@ -84,7 +84,9 @@ export default [
   { files: ['src/components/icons/**/*.vue'], rules: { 'local/icon-shape': 'error' } },
   {
     files: ['src/**/*.vue'],
-    ignores: ['src/components/{controls,containers,icons,illustrations,animations}/**'],
+    ignores: [
+      'src/components/{containers,controls,feedback,display,images,selection,animations,icons,illustrations}/**',
+    ],
     rules: {
       'local/no-unstyled-class': 'error',
       'vue/no-restricted-html-elements': [
@@ -95,7 +97,7 @@ export default [
         },
         {
           element: ['table', 'caption', 'thead', 'tbody', 'tfoot', 'tr', 'th', 'td'],
-          message: 'Use PlainTable and its parts, or DataTable, from components/containers/.',
+          message: 'Use PlainTable and its parts, or DataTable, from components/display/.',
         },
         { element: ['ul', 'ol', 'li'], message: 'Use List and ListItem from components/containers/.' },
         { element: ['fieldset', 'legend'], message: 'Use ControlGroup from components/controls/.' },
@@ -107,17 +109,10 @@ export default [
     },
   },
   {
-    files: ['src/components/{containers,icons,illustrations,animations}/**/*.vue'],
-    rules: {
-      'vue/no-restricted-html-elements': [
-        'error',
-        {
-          element: ['button', 'input', 'select', 'textarea', 'label'],
-          message: 'Use a control from components/controls/.',
-        },
-        { element: ['fieldset', 'legend'], message: 'Use ControlGroup from components/controls/.' },
-      ],
-    },
+    files: [
+      'src/components/{containers,controls,feedback,display,images,selection,animations,icons,illustrations}/**/*.vue',
+    ],
+    rules: { 'local/molecule-elements': 'error' },
   },
   {
     ...jsdoc.configs['flat/recommended-error'],

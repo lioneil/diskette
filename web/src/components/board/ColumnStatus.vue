@@ -1,6 +1,6 @@
 <script setup>
 import Flex from '@/components/containers/Flex.vue';
-import StatusDot from '@/components/controls/StatusDot.vue';
+import StatusDot from '@/components/feedback/StatusDot.vue';
 import { useBoard } from '@/composables/useBoard.js';
 
 /** A column's status dot followed by its title. The text takes its size and color from where it is placed. */

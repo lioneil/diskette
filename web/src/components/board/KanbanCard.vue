@@ -3,7 +3,7 @@ import { computed } from 'vue';
 import IconFileText from '@/components/icons/IconFileText.vue';
 import IconMessageSquare from '@/components/icons/IconMessageSquare.vue';
 import IconTimer from '@/components/icons/IconTimer.vue';
-import Avatar from '@/components/controls/Avatar.vue';
+import Avatar from '@/components/images/Avatar.vue';
 import PriorityMark from '@/components/ticket/PriorityMark.vue';
 import TypeGlyph from '@/components/ticket/TypeGlyph.vue';
 import { useFormat } from '@/composables/useFormat.js';

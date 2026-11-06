@@ -1,15 +1,15 @@
 <script setup>
 import { computed } from 'vue';
 import Flex from '@/components/containers/Flex.vue';
-import Avatar from '@/components/controls/Avatar.vue';
+import Avatar from '@/components/images/Avatar.vue';
 import Button from '@/components/controls/Button.vue';
-import SectionLabel from '@/components/controls/SectionLabel.vue';
+import SectionLabel from '@/components/display/SectionLabel.vue';
 import IllustrationBoard from '@/components/illustrations/IllustrationBoard.vue';
 import IllustrationChat from '@/components/illustrations/IllustrationChat.vue';
 import IllustrationPlanning from '@/components/illustrations/IllustrationPlanning.vue';
 import IllustrationReports from '@/components/illustrations/IllustrationReports.vue';
 import IllustrationWiki from '@/components/illustrations/IllustrationWiki.vue';
-import StatusDot from '@/components/controls/StatusDot.vue';
+import StatusDot from '@/components/feedback/StatusDot.vue';
 import { useBoard } from '@/composables/useBoard.js';
 import { useColumnNavigation } from '@/composables/useColumnNavigation.js';
 import { useCurrentView } from '@/composables/useCurrentView.js';

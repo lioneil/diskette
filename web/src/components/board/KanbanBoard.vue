@@ -2,7 +2,7 @@
 import { useTemplateRef } from 'vue';
 import FadeTransition from '@/components/animations/FadeTransition.vue';
 import BoardToolbar from '@/components/board/BoardToolbar.vue';
-import Banner from '@/components/controls/Banner.vue';
+import Banner from '@/components/feedback/Banner.vue';
 import Button from '@/components/controls/Button.vue';
 import KanbanColumn from './KanbanColumn.vue';
 import ItemDetail from '@/components/ticket/ItemDetail.vue';

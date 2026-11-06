@@ -7,7 +7,7 @@ import ModalBody from '@/components/containers/ModalBody.vue';
 import Button from '@/components/controls/Button.vue';
 import RadioGroup from '@/components/controls/RadioGroup.vue';
 import RadioOption from '@/components/controls/RadioOption.vue';
-import SectionLabel from '@/components/controls/SectionLabel.vue';
+import SectionLabel from '@/components/display/SectionLabel.vue';
 import IconMonitor from '@/components/icons/IconMonitor.vue';
 import IconMoon from '@/components/icons/IconMoon.vue';
 import IconSun from '@/components/icons/IconSun.vue';
