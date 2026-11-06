@@ -429,11 +429,11 @@ Web only. The slice needs Phase 1. After it, both pages list from the same order
 
 **Breaking cases:** a view whose neighbours have another view's ticket between their ranks (rows A:1024, B:2048, C:3072, view `[A, C]`: moving `C` to position 1 changes nothing and `B` keeps its place between them); a position past the end clamps; ranks that tie order by numeric code.
 
-- [ ] **Step 1: Write the failing tests** in `web/tests/usePlanningRanks.test.js` with these `viewRanks` cases, all on the rows `[A:1024, B:2048, C:3072, D:4096]`: view `[A, C]`, code `D`, position 1 places `D` right before `C` and gives `{D:2560}`; view `[A, B]`, code `D`, position 2 places `D` right after `B` and gives `{D:2560}`; view `[A, B]`, code `D`, position 99 clamps to the same place and gives `{D:2560}`; view `[A, C]`, code `D`, position 2 is the place `D` already has in the whole order and gives `{}`; view `[A, C, D]`, code `D`, position 2 is its place in the view and gives `{}`; view `[A, C]`, code `B` (a ticket of another view), position 2 places `B` right after `C` and gives `{B:3584}`; an empty view with code `X` (not in the rows) gives `{X:5120}`; on the rows `[A:-, B:-, C:-]`, view `[A, B, C]`, code `C`, position 1 ranks the row above and gives `{A:1024, C:2048}`. The respace cases of Task 1.5 run against `planningRanks` too: `[A:1000, B:1001, C:3000, D:9000]` move C to 1 gives `{A:2250, C:4500, B:6750}`; `[A:1, B:2]` move B to 0 gives `{B:1024, A:2048}`; `[A:1024, B:1025]` move A to 1 gives `{A:2049}`; `[A:5, B:6, C:-]` move C to 1 gives `{A:1024, C:2048, B:3072}`. Plus `byRank` cases: `[A:1024, B:1024, C:-]` by code, `ABC-0002` before `ABC-0010`, unranked last. In `useBoard` test: `ordered` follows rank after `tickets.value` is replaced.
-- [ ] **Step 2: Run them, watch them fail**: `cd web && npx vitest run tests/usePlanningRanks.test.js` → FAIL (`viewRanks` is not a function). Record `Failure seen: <test>: <assertion line>`.
-- [ ] **Step 3: Minimal implementation:** the two functions in `usePlanningRanks.js` (mirror the Go code; document with JSDoc `@param` and `@returns`), and `ordered` in `useBoard.js` as `computed(() => [...tickets.value].sort(byRank))`, added to its `@returns` doc.
-- [ ] **Step 4: Run them, watch them pass:** same command → PASS.
-- [ ] **Step 5: Commit**: `git add -A && git commit -m "fix(web): add the one order and its placement to the board data"`.
+- [x] **Step 1: Write the failing tests** in `web/tests/usePlanningRanks.test.js` with these `viewRanks` cases, all on the rows `[A:1024, B:2048, C:3072, D:4096]`: view `[A, C]`, code `D`, position 1 places `D` right before `C` and gives `{D:2560}`; view `[A, B]`, code `D`, position 2 places `D` right after `B` and gives `{D:2560}`; view `[A, B]`, code `D`, position 99 clamps to the same place and gives `{D:2560}`; view `[A, C]`, code `D`, position 2 is the place `D` already has in the whole order and gives `{}`; view `[A, C, D]`, code `D`, position 2 is its place in the view and gives `{}`; view `[A, C]`, code `B` (a ticket of another view), position 2 places `B` right after `C` and gives `{B:3584}`; an empty view with code `X` (not in the rows) gives `{X:5120}`; on the rows `[A:-, B:-, C:-]`, view `[A, B, C]`, code `C`, position 1 ranks the row above and gives `{A:1024, C:2048}`. The respace cases of Task 1.5 run against `planningRanks` too: `[A:1000, B:1001, C:3000, D:9000]` move C to 1 gives `{A:2250, C:4500, B:6750}`; `[A:1, B:2]` move B to 0 gives `{B:1024, A:2048}`; `[A:1024, B:1025]` move A to 1 gives `{A:2049}`; `[A:5, B:6, C:-]` move C to 1 gives `{A:1024, C:2048, B:3072}`. Plus `byRank` cases: `[A:1024, B:1024, C:-]` by code, `ABC-0002` before `ABC-0010`, unranked last. In `useBoard` test: `ordered` follows rank after `tickets.value` is replaced.
+- [x] **Step 2: Run them, watch them fail**: `cd web && npx vitest run tests/usePlanningRanks.test.js` → FAIL (`viewRanks` is not a function). Record `Failure seen: <test>: <assertion line>`.
+- [x] **Step 3: Minimal implementation:** the two functions in `usePlanningRanks.js` (mirror the Go code; document with JSDoc `@param` and `@returns`), and `ordered` in `useBoard.js` as `computed(() => [...tickets.value].sort(byRank))`, added to its `@returns` doc.
+- [x] **Step 4: Run them, watch them pass:** same command → PASS.
+- [x] **Step 5: Commit**: `git add -A && git commit -m "fix(web): add the one order and its placement to the board data"`.
 
 ### Task 3.2: Both pages read the one order
 
@@ -447,14 +447,14 @@ Web only. The slice needs Phase 1. After it, both pages list from the same order
 
 **Breaking cases:** two tickets in different columns of one sprint list in rank order on the Planning page, not column order; a ticket created after a reorder (no rank) lists last in its lane and group; a live reload that replaces `tickets.value` re-sorts without a second call.
 
-- [ ] **Step 1: Write the failing tests:**
+- [x] **Step 1: Write the failing tests:**
   - `usePlanningGroups.test.js`: replace the "unranked rows by column then lane" expectations with "unranked rows by code, after ranked rows"; add `a sprint's rows follow rank across columns`: `A (todo, 2048)`, `B (done, 1024)` lists `B, A`.
   - `useBoardView` test: with the sort on Manual order and tickets `A (todo, rank 2048)`, `B (todo, rank 1024)` given in server order `A, B`, the todo lane lists `B, A`.
   - `usePlanningSortable.test.js` and `useLaneSortable` test: a drop's computed position is read from the rank-ordered lane.
-- [ ] **Step 2: Run them, watch them fail**: `cd web && npx vitest run tests/usePlanningGroups.test.js tests/useBoardView.test.js` → FAIL on the new order. Record `Failure seen: <test>: <assertion line>`.
-- [ ] **Step 3: Minimal implementation** at the sites above. Follow the file's existing style for module-level `useBoard()` calls.
-- [ ] **Step 4: Run them, watch them pass:** same command → PASS.
-- [ ] **Step 5: Commit**: `git add -A && git commit -m "fix(web): list the board lanes and the Planning groups in one order"`.
+- [x] **Step 2: Run them, watch them fail**: `cd web && npx vitest run tests/usePlanningGroups.test.js tests/useBoardView.test.js` → FAIL on the new order. Record `Failure seen: <test>: <assertion line>`.
+- [x] **Step 3: Minimal implementation** at the sites above. Follow the file's existing style for module-level `useBoard()` calls.
+- [x] **Step 4: Run them, watch them pass:** same command → PASS.
+- [x] **Step 5: Commit**: `git add -A && git commit -m "fix(web): list the board lanes and the Planning groups in one order"`.
 
 ### Task 3.3: Preview a reorder on both pages
 
@@ -470,22 +470,22 @@ Web only. The slice needs Phase 1. After it, both pages list from the same order
 
 **Breaking cases:** a refused move must restore the neighbours' ranks as well as the moved card's; a drag from the board must change the Planning page's order of the same tickets at once; a column change with no position must not move the card within the new lane.
 
-- [ ] **Step 1: Write the failing tests** in `web/tests/useTicketWrites.test.js` (mock `moveTicket` and `editTicket` as the file does) and `useDropPosition.test.js`:
+- [x] **Step 1: Write the failing tests** in `web/tests/useTicketWrites.test.js` (mock `moveTicket` and `editTicket` as the file does) and `useDropPosition.test.js`:
   - `a lane move previews the ranks and the new column`: tickets `A:1024, B:2048` in `todo`, `move('B', 'todo', 0)` shows `B` before `A` in `ordered.value` at once, with `B`'s rank between 0 and 1024 and `A` unchanged.
   - `a lane move shows on the Planning group`: the sprint group's `rowsFor` lists the same new order.
   - `a refused move puts the order back`: `moveTicket` rejects; every card has its old rank and column.
   - `a column change with no position keeps the rank`: `move('A', 'done', null)` leaves `A`'s rank and changes its column.
   - `a Planning edit with a position previews through the one order`, and `a sprint change with no position keeps the rank` replace the tests that expected the rank to clear.
   - Remove the `placeCard` block from `useDropPosition.test.js`.
-- [ ] **Step 2: Run them, watch them fail**: `cd web && npx vitest run tests/useTicketWrites.test.js tests/useDropPosition.test.js` → FAIL on `ordered.value`. Record `Failure seen: <test>: <assertion line>`.
-- [ ] **Step 3: Minimal implementation** as the interfaces state, mirroring how `saveEdit` already previews `ranks` and keeps `others` for the rollback (`useTicketWrites.js`, `saveEdit`).
-- [ ] **Step 4: Run them, watch them pass:** same command → PASS, then `cd web && npm run lint && npx vitest run` pass whole.
-- [ ] **Step 5: Commit**: `git add -A && git commit -m "fix(web): preview a reorder on the board and the Planning page through the one order"`.
+- [x] **Step 2: Run them, watch them fail**: `cd web && npx vitest run tests/useTicketWrites.test.js tests/useDropPosition.test.js` → FAIL on `ordered.value`. Record `Failure seen: <test>: <assertion line>`.
+- [x] **Step 3: Minimal implementation** as the interfaces state, mirroring how `saveEdit` already previews `ranks` and keeps `others` for the rollback (`useTicketWrites.js`, `saveEdit`).
+- [x] **Step 4: Run them, watch them pass:** same command → PASS, then `cd web && npm run lint && npx vitest run` pass whole.
+- [x] **Step 5: Commit**: `git add -A && git commit -m "fix(web): preview a reorder on the board and the Planning page through the one order"`.
 
 ### Testing
 
-- [ ] **Unit** · `web/tests/usePlanningRanks.test.js` (`byRank`, `viewRanks`), `web/tests/usePlanningGroups.test.js`, `web/tests/useBoardView` (Manual order), `web/tests/useDropPosition.test.js`.
-- [ ] **Feature** · `web/tests/useTicketWrites.test.js` (the lane move and the Planning edit previews, the refusal rollback), `web/tests/usePlanningSortable.test.js`, `web/tests/usePlanningRowMoves.test.js`.
+- [x] **Unit** · `web/tests/usePlanningRanks.test.js` (`byRank`, `viewRanks`), `web/tests/usePlanningGroups.test.js`, `web/tests/useBoardView` (Manual order), `web/tests/useDropPosition.test.js`.
+- [x] **Feature** · `web/tests/useTicketWrites.test.js` (the lane move and the Planning edit previews, the refusal rollback), `web/tests/usePlanningSortable.test.js`, `web/tests/usePlanningRowMoves.test.js`.
 - [ ] **Verification** · Spec VP-1: tick only after Verified when holds (use the `verification` skill).
 
 ##### Manual *(covers VP-1)*
