@@ -230,6 +230,7 @@ A file that fails to parse, or a code found in two folders, flags that ticket an
 - A hosted server, accounts, roles and permissions.
 - `tracker cursor`, which stays in agent-kit.
 - Publishing `docs/wiki/` to a GitHub wiki repository.
+- The BYOK AI chat (sub-project 6, AC 6, VP-6, DEV-0007) ships after v1.0.0, decided on 2026-11-05. The wiki (sub-project 4, DEV-0005) stays in v1.0.0.
 
 ## Acceptance Criteria
 
