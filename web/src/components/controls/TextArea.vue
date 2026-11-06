@@ -1,6 +1,7 @@
 <script setup>
 import { ref } from 'vue';
 import SlideYTransition from '@/components/animations/SlideYTransition.vue';
+import Block from '@/components/containers/Block.vue';
 import Flex from '@/components/containers/Flex.vue';
 import ControlErrorMessages from '@/components/controls/ControlErrorMessages.vue';
 import ControlField from '@/components/controls/ControlField.vue';
@@ -50,7 +51,7 @@ const { describedBy, showsHint } = useDescribedBy({ hintId, hasHint, errorId, is
     direction="column"
     gap="x-small"
     v-bind="rootAttrs"
-    :class="['text-area', `text-area-size-${props.size}`, { invalid: isInvalid }]"
+    :class="['text-area', `text-area-size-${props.size}`, { 'text-area-invalid': isInvalid }]"
   >
     <ControlLabel v-if="props.label" :for="controlId">{{ props.label }}</ControlLabel>
     <ControlField :invalid="isInvalid" :disabled="props.disabled" :variant="props.variant">
@@ -66,12 +67,12 @@ const { describedBy, showsHint } = useDescribedBy({ hintId, hasHint, errorId, is
         :aria-describedby="describedBy"
       ></textarea>
     </ControlField>
-    <div v-if="hasDetails" :class="['text-area-details', { 'text-area-details-reserved': reservesDetails }]">
+    <Block v-if="hasDetails" :class="['text-area-details', { 'text-area-details-reserved': reservesDetails }]">
       <SlideYTransition>
         <ControlErrorMessages v-if="isInvalid" :id="errorId" :messages="messages" />
         <ControlHint v-else-if="showsHint" :id="hintId">{{ props.hint }}</ControlHint>
       </SlideYTransition>
-    </div>
+    </Block>
   </Flex>
 </template>
 

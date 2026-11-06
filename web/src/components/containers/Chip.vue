@@ -1,4 +1,7 @@
 <script setup>
+import Flex from '@/components/containers/Flex.vue';
+import Sheet from '@/components/containers/Sheet.vue';
+import Button from '@/components/controls/Button.vue';
 import IconX from '@/components/icons/IconX.vue';
 
 /** A small tinted pill, such as a label. With `closable` it draws a button that removes it. */
@@ -22,29 +25,48 @@ const props = defineProps({
  * @type {{ (event: 'click:close', value: MouseEvent): void }}
  */
 const emit = defineEmits(['click:close']);
+
+/**
+ * The Sheet color that paints each tint's background.
+ *
+ * @type {Record<string, 'primary' | 'secondary' | 'info' | 'success' | 'warning' | 'error'>}
+ */
+const sheetColors = {
+  secondary: 'secondary',
+  editor: 'primary',
+  bug: 'error',
+  models: 'success',
+  ux: 'info',
+  infra: 'warning',
+};
 </script>
 
 <template>
-  <span :class="['chip', `chip-${props.color}`, `chip-${props.size}`, { 'chip-closable': props.closable }]">
-    <slot />
-    <button
-      v-if="props.closable"
-      type="button"
-      class="chip-close"
-      :aria-label="props.closeLabel"
-      @click="emit('click:close', $event)"
-    >
-      <IconX class="chip-close-icon" />
-    </button>
-  </span>
+  <Sheet
+    tag="span"
+    :color="sheetColors[props.color]"
+    rounded="x-small"
+    :class="['chip', `chip-${props.color}`, `chip-${props.size}`, { 'chip-closable': props.closable }]"
+  >
+    <Flex tag="span" inline align="center" gap="none">
+      <slot />
+      <Button
+        v-if="props.closable"
+        variant="bare"
+        class="chip-close"
+        :aria-label="props.closeLabel"
+        @click="emit('click:close', $event)"
+      >
+        <IconX size="x-small" />
+      </Button>
+    </Flex>
+  </Sheet>
 </template>
 
 <style scoped>
 .chip {
   display: inline-flex;
-  align-items: center;
   padding: 0 7px;
-  border-radius: 5px;
   font-size: 11px;
   font-weight: 600;
   white-space: nowrap;
@@ -59,37 +81,30 @@ const emit = defineEmits(['click:close']);
 }
 
 .chip-closable {
-  gap: 2px;
   padding-right: 2px;
 }
 
 .chip-secondary {
-  background: var(--secondary-soft);
   color: var(--secondary);
 }
 
 .chip-editor {
-  background: var(--primary-soft);
   color: var(--primary);
 }
 
 .chip-bug {
-  background: var(--error-soft);
   color: var(--error);
 }
 
 .chip-models {
-  background: var(--success-soft);
   color: var(--success);
 }
 
 .chip-ux {
-  background: var(--info-soft);
   color: var(--info);
 }
 
 .chip-infra {
-  background: var(--warning-soft);
   color: var(--warning);
 }
 
@@ -98,6 +113,7 @@ const emit = defineEmits(['click:close']);
   place-items: center;
   width: 18px;
   height: 18px;
+  margin-left: 2px;
   padding: 0;
   border: 0;
   border-radius: 4px;
@@ -111,9 +127,5 @@ const emit = defineEmits(['click:close']);
 .chip-close:focus-visible {
   opacity: 1;
   background: color-mix(in srgb, currentColor 16%, transparent);
-}
-
-.chip-close-icon {
-  font-size: 12px;
 }
 </style>

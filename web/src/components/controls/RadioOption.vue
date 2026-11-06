@@ -1,7 +1,10 @@
 <script setup>
 import Block from '@/components/containers/Block.vue';
+import Flex from '@/components/containers/Flex.vue';
+import Sheet from '@/components/containers/Sheet.vue';
 import ControlHint from '@/components/controls/ControlHint.vue';
 import ControlSelection from '@/components/controls/ControlSelection.vue';
+import StatusDot from '@/components/feedback/StatusDot.vue';
 import { useControlHint } from '@/composables/useControlHint.js';
 import { useDescribedBy } from '@/composables/useDescribedBy.js';
 import { useRadioGroup } from '@/composables/useRadioGroup.js';
@@ -22,9 +25,11 @@ const { describedBy } = useDescribedBy({ hintId, hasHint });
   <Block class="radio-option">
     <ControlSelection v-model="model" type="radio" :name="name" :value="props.value" :aria-describedby="describedBy">
       <template #visual="{ checked }">
-        <Block tag="span" class="radio-option-dot">
-          <Block tag="span" :class="['radio-option-dot-mark', { 'radio-option-dot-mark-checked': checked }]" />
-        </Block>
+        <Sheet tag="span" border border-color="strong" rounded="pill" class="radio-option-dot">
+          <Flex tag="span" align="center" justify="center" class="radio-option-dot-row">
+            <StatusDot color="var(--accent)" :class="['radio-option-mark', { 'radio-option-mark-checked': checked }]" />
+          </Flex>
+        </Sheet>
       </template>
       <slot />
     </ControlSelection>
@@ -33,32 +38,29 @@ const { describedBy } = useDescribedBy({ hintId, hasHint });
 </template>
 
 <style scoped>
-.radio-option-dot {
-  display: grid;
-  place-content: center;
+.radio-option .radio-option-dot {
+  display: block;
   width: 16px;
   height: 16px;
-  border: 1.5px solid var(--border-strong);
-  border-radius: 50%;
-  background: var(--surface);
+  border-width: 1.5px;
   transition: border-color var(--dur-instant) var(--ease);
 }
 
-.radio-option-dot:has(.radio-option-dot-mark-checked) {
+.radio-option .radio-option-dot:has(.radio-option-mark-checked) {
   border-color: var(--accent);
 }
 
-.radio-option-dot-mark {
-  display: block;
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: var(--accent);
+.radio-option-dot-row {
+  width: 100%;
+  height: 100%;
+}
+
+.radio-option-mark {
   transform: scale(0);
   transition: transform var(--dur-instant) var(--ease-out);
 }
 
-.radio-option-dot-mark.radio-option-dot-mark-checked {
+.radio-option-mark.radio-option-mark-checked {
   transform: scale(1);
 }
 

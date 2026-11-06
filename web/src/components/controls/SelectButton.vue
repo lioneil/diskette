@@ -1,9 +1,14 @@
 <script setup>
+import Block from '@/components/containers/Block.vue';
 import Flex from '@/components/containers/Flex.vue';
 import Button from '@/components/controls/Button.vue';
+import ControlField from '@/components/controls/ControlField.vue';
 import IconChevronDown from '@/components/icons/IconChevronDown.vue';
 
-/** A button that looks like a select and opens a menu. The slot draws what leads the value, such as a dot. */
+/**
+ * A button that looks like a select and opens a menu. The slot draws what leads the value, such as a dot. Attributes
+ * go to the button, so a menu's trigger listeners and refs reach it.
+ */
 const props = defineProps({
   /** The accessible name of the button; empty leaves the visible text to name it. */
   label: { type: String, default: '' },
@@ -14,52 +19,59 @@ const props = defineProps({
   /** `small` or `default`. */
   size: { type: /** @type {import('vue').PropType<'small' | 'default'>} */ (String), default: 'default' },
 });
+defineOptions({ inheritAttrs: false });
 </script>
 
 <template>
-  <Button
-    variant="bare"
-    :class="['select-button', `select-button-${props.size}`]"
-    aria-haspopup="menu"
-    :aria-expanded="props.expanded"
-    :aria-label="props.label || undefined"
-  >
-    <Flex tag="span" align="center" gap="small">
-      <slot />
-      <span class="select-button-value">{{ props.value }}</span>
-    </Flex>
-    <IconChevronDown class="select-button-chevron" />
-  </Button>
+  <ControlField :class="['select-button', `select-button-${props.size}`]">
+    <Button
+      variant="bare"
+      v-bind="$attrs"
+      class="select-button-button"
+      aria-haspopup="menu"
+      :aria-expanded="props.expanded"
+      :aria-label="props.label || undefined"
+    >
+      <Flex tag="span" align="center" gap="small">
+        <slot />
+        <Block tag="span" class="select-button-value">{{ props.value }}</Block>
+      </Flex>
+    </Button>
+    <template #append>
+      <IconChevronDown size="x-small" class="select-button-chevron" />
+    </template>
+  </ControlField>
 </template>
 
 <style scoped>
 .select-button {
   position: relative;
-  border: 1px solid var(--border-strong);
-  border-radius: var(--radius-control);
-  background: var(--bg);
+  font-size: 14px;
+}
+
+.select-button.select-button-small {
+  width: fit-content;
+  font-size: var(--fs-md);
+}
+
+.select-button-button {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  background: transparent;
   color: var(--text);
   font: inherit;
   text-align: left;
   cursor: pointer;
-}
-
-.select-button:focus-visible {
   outline: none;
-  border-color: var(--accent);
-  box-shadow: 0 0 0 3px var(--accent-soft);
 }
 
-.select-button-default {
-  width: 100%;
+.select-button-default .select-button-button {
   padding: 9px 28px 9px 11px;
-  font-size: 14px;
 }
 
-.select-button-small {
-  width: auto;
+.select-button-small .select-button-button {
   padding: 5px 28px 5px 8px;
-  font-size: var(--fs-md);
 }
 
 .select-button-value {
@@ -73,7 +85,6 @@ const props = defineProps({
   position: absolute;
   top: 50%;
   right: 10px;
-  font-size: 10px;
   color: var(--text-dim);
   transform: translateY(-50%);
   pointer-events: none;

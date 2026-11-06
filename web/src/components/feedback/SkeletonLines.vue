@@ -1,29 +1,49 @@
 <script setup>
-// Loading lines, one per entry of widths. An empty width is the full width. title adds a taller line first.
+import Flex from '@/components/containers/Flex.vue';
+import Sheet from '@/components/containers/Sheet.vue';
+
+/** Loading lines, one per entry of widths. An empty width is the full width. */
 defineProps({
+  /** The width of each line, such as `92%`; an empty string is the full width. */
   widths: { type: /** @type {import('vue').PropType<string[]>} */ (Array), default: () => ['', '92%', '70%'] },
+  /** Adds a taller line first. */
   title: { type: Boolean, default: false },
 });
 </script>
 
 <template>
-  <div class="dk-skeleton-lines">
-    <div v-if="title" class="skeleton dk-skeleton-title"></div>
-    <div v-for="(w, i) in widths" :key="i" class="skeleton" :style="w ? { width: w } : null"></div>
-  </div>
+  <Flex direction="column" gap="small" class="skeleton-lines">
+    <Sheet v-if="title" rounded="x-small" class="skeleton-lines-line skeleton-lines-title" />
+    <Sheet
+      v-for="(width, index) in widths"
+      :key="index"
+      rounded="x-small"
+      class="skeleton-lines-line"
+      :style="width ? { width } : null"
+    />
+  </Flex>
 </template>
 
 <style scoped>
-.dk-skeleton-lines {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-.dk-skeleton-lines .skeleton {
+.skeleton-lines-line {
   height: 11px;
+  background: linear-gradient(100deg, var(--surface-2) 30%, var(--hover) 50%, var(--surface-2) 70%);
+  background-size: 300% 100%;
+  animation: skeleton-lines-shimmer 1.6s linear infinite;
 }
-.dk-skeleton-lines .dk-skeleton-title {
-  height: 24px;
+
+.skeleton-lines-line.skeleton-lines-title {
   width: 70%;
+  height: 24px;
+}
+
+@keyframes skeleton-lines-shimmer {
+  from {
+    background-position: 100% 0;
+  }
+
+  to {
+    background-position: 0 0;
+  }
 }
 </style>
