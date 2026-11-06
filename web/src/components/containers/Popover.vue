@@ -79,9 +79,10 @@ const panelStyle = computed(() => ({
   top: 0;
   width: 11px;
   height: 11px;
-  border-top: 1px solid var(--border-strong);
-  border-left: 1px solid var(--border-strong);
-  background: var(--surface);
+  border-top: 1px solid;
+  border-left: 1px solid;
+  border-color: inherit;
+  background: inherit;
   transform: translate(-50%, -50%) rotate(45deg);
 }
 

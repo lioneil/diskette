@@ -82,6 +82,9 @@
     "local/class-name-prefix": {
       "count": 47
     },
+    "local/no-own-surface": {
+      "count": 1
+    },
     "local/no-shared-class": {
       "count": 1
     },
@@ -95,6 +98,9 @@
   "src/components/command/CommandPaletteTrigger.vue": {
     "local/class-name-prefix": {
       "count": 12
+    },
+    "local/no-own-surface": {
+      "count": 1
     },
     "local/no-shared-class": {
       "count": 2
@@ -127,6 +133,11 @@
       "count": 1
     }
   },
+  "src/components/controls/ControlField.vue": {
+    "local/no-own-surface": {
+      "count": 1
+    }
+  },
   "src/components/controls/ControlLabel.vue": {
     "local/molecule-elements": {
       "count": 1
@@ -145,6 +156,11 @@
       "count": 8
     }
   },
+  "src/components/controls/RadioOption.vue": {
+    "local/no-own-surface": {
+      "count": 2
+    }
+  },
   "src/components/controls/ResizeHandle.vue": {
     "local/class-name-prefix": {
       "count": 17
@@ -152,6 +168,9 @@
   },
   "src/components/controls/SelectButton.vue": {
     "local/molecule-elements": {
+      "count": 1
+    },
+    "local/no-own-surface": {
       "count": 1
     }
   },
@@ -185,6 +204,9 @@
     "local/class-name-prefix": {
       "count": 97
     },
+    "local/no-own-surface": {
+      "count": 1
+    },
     "local/no-unstyled-class": {
       "count": 3
     },
@@ -215,6 +237,9 @@
     "local/class-name-prefix": {
       "count": 53
     },
+    "local/no-own-surface": {
+      "count": 2
+    },
     "local/no-unstyled-class": {
       "count": 2
     },
@@ -228,6 +253,14 @@
     },
     "local/molecule-elements": {
       "count": 15
+    },
+    "local/no-own-surface": {
+      "count": 2
+    }
+  },
+  "src/components/feedback/EmptyState.vue": {
+    "local/no-own-surface": {
+      "count": 1
     }
   },
   "src/components/feedback/InfoNote.vue": {
@@ -277,6 +310,9 @@
     "local/class-name-prefix": {
       "count": 45
     },
+    "local/no-own-surface": {
+      "count": 1
+    },
     "local/no-shared-class": {
       "count": 2
     },
@@ -299,6 +335,9 @@
     "local/class-name-prefix": {
       "count": 54
     },
+    "local/no-own-surface": {
+      "count": 1
+    },
     "local/no-unstyled-class": {
       "count": 1
     },
@@ -309,6 +348,9 @@
   "src/components/planning/PlanningRows.vue": {
     "local/class-name-prefix": {
       "count": 10
+    },
+    "local/no-own-surface": {
+      "count": 2
     },
     "vue/no-restricted-html-elements": {
       "count": 3
@@ -337,6 +379,9 @@
     "local/class-name-prefix": {
       "count": 34
     },
+    "local/no-own-surface": {
+      "count": 1
+    },
     "local/no-unstyled-class": {
       "count": 1
     },
@@ -347,6 +392,9 @@
   "src/components/shells/AppBar.vue": {
     "local/class-name-prefix": {
       "count": 12
+    },
+    "local/no-own-surface": {
+      "count": 1
     },
     "vue/no-restricted-html-elements": {
       "count": 3
@@ -369,6 +417,9 @@
     }
   },
   "src/components/shells/LiveStatus.vue": {
+    "local/no-own-surface": {
+      "count": 1
+    },
     "vue/no-restricted-html-elements": {
       "count": 1
     }
@@ -400,6 +451,9 @@
   "src/components/shells/SprintChip.vue": {
     "local/class-name-prefix": {
       "count": 7
+    },
+    "local/no-own-surface": {
+      "count": 2
     },
     "local/no-unstyled-class": {
       "count": 1
@@ -444,6 +498,9 @@
     "local/class-name-prefix": {
       "count": 45
     },
+    "local/no-own-surface": {
+      "count": 1
+    },
     "local/no-shared-class": {
       "count": 1
     },
@@ -458,6 +515,9 @@
     "local/class-name-prefix": {
       "count": 7
     },
+    "local/no-own-surface": {
+      "count": 1
+    },
     "vue/no-restricted-html-elements": {
       "count": 2
     }
@@ -468,6 +528,9 @@
     },
     "local/class-name-prefix": {
       "count": 139
+    },
+    "local/no-own-surface": {
+      "count": 7
     },
     "local/no-unstyled-class": {
       "count": 5
@@ -497,6 +560,9 @@
     "local/class-name-prefix": {
       "count": 26
     },
+    "local/no-own-surface": {
+      "count": 1
+    },
     "local/no-unstyled-class": {
       "count": 7
     },
@@ -524,6 +590,9 @@
     },
     "local/class-name-prefix": {
       "count": 69
+    },
+    "local/no-own-surface": {
+      "count": 1
     },
     "local/no-unstyled-class": {
       "count": 10
@@ -565,6 +634,9 @@
     },
     "local/class-name-prefix": {
       "count": 47
+    },
+    "local/no-own-surface": {
+      "count": 1
     },
     "local/no-unstyled-class": {
       "count": 2
