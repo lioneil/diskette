@@ -8,7 +8,7 @@ labels: [web]
 points: 5
 sprint: SPRINT-0003
 created: 2026-11-06T08:18:05+08:00
-updated: 2026-11-06T20:21:16+08:00
+updated: 2026-11-06T21:56:24+08:00
 links: {relates: [DEV-0083]}
 rank: 10240
 ---
