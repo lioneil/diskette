@@ -2,7 +2,7 @@
 const STEP = 1024;
 
 // The smallest spacing between ranks that a renumbered window may have.
-const RESPACE_SPACING = 64;
+const MIN_SPACING = 64;
 
 // A row has a rank when its file holds one.
 const ranked = (row) => row.rank != null;
@@ -21,11 +21,11 @@ const byRank = (a, b) => {
   return byRankValue || a.code.localeCompare(b.code, undefined, { numeric: true });
 };
 
-// Numbers the window [lo, hi] of ordered rows when the spot at i has no whole number free between its neighbours. The
-// window starts at i and widens one row per side until the span between its outer neighbours holds it at RESPACE_SPACING
-// or more per row. A side with no ranked neighbour is open and always fits, at STEP per row. It sets ranks in place and
+// Numbers the window [lo, hi] of ordered rows when the spot at i has no whole number free between its neighbors. The
+// window starts at i and widens one row per side until the span between its outer neighbors holds it at MIN_SPACING
+// or more per row. A side with no ranked neighbor is open and always fits, at STEP per row. It sets ranks in place and
 // returns the first and last row of the window.
-const respace = (ranks, i) => {
+const renumber = (ranks, i) => {
   let lo = i;
   let hi = i;
   for (;;) {
@@ -36,7 +36,7 @@ const respace = (ranks, i) => {
       return { lo, hi };
     }
     const right = ranks[hi + 1];
-    if (right - left >= (n + 1) * RESPACE_SPACING) {
+    if (right - left >= (n + 1) * MIN_SPACING) {
       for (let k = lo; k <= hi; k++) ranks[k] = left + Math.floor(((k - lo + 1) * (right - left)) / (n + 1));
       return { lo, hi };
     }
@@ -48,7 +48,7 @@ const respace = (ranks, i) => {
 /**
  * Places code at the 0-based position among a group's other rows and returns the new rank of every ticket whose rank
  * changes, code included. rows are the group's rows in planning order and may include code. A position past either end
- * is clamped. The result is empty when code already has that place. When no whole number fits between the neighbours, a
+ * is clamped. The result is empty when code already has that place. When no whole number fits between the neighbors, a
  * local window of rows around the spot is renumbered. The numbers are the ones the server writes.
  *
  * @param {{ code: string, rank?: number | null }[]} rows - The group's rows in planning order.
@@ -81,7 +81,7 @@ const planningRanks = (rows, code, position) => {
     ranks[i] = above + Math.floor((below - above) / 2);
     done[i] = true;
   } else {
-    const { lo, hi } = respace(ranks, i);
+    const { lo, hi } = renumber(ranks, i);
     for (let k = lo; k <= hi; k++) done[k] = true;
   }
   /** @type {Record<string, number>} */

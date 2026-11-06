@@ -18,14 +18,14 @@ const ARROWS = ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'];
  * }} The keydown handler that moves the card.
  */
 export const useCardMoveKeys = () => {
-  const { tickets, columnTitle } = useBoard();
+  const { ordered, columnTitle } = useBoard();
   const { sort, viewColumns, collapsed } = useBoardView();
   const { dropPosition } = useDropPosition();
   const { canWrite } = useMeta();
   const { move } = useTicketWrites();
   const { announce } = useAnnounce();
 
-  const lane = (column) => tickets.value.filter((t) => t.column === column).map((t) => t.code);
+  const lane = (column) => ordered.value.filter((t) => t.column === column).map((t) => t.code);
 
   const moveWithin = (code, column, shown, key) => {
     if (sort.field !== 'manual') {

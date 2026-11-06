@@ -528,7 +528,7 @@ describe('announcements and live changes', () => {
     other.column = 'in-progress';
     expect(rowsFor(target).map((t) => t.code)).toEqual(['DEV-0004', 'DEV-0005', 'DEV-0007']);
     other.column = 'backlog';
-    expect(rowsFor(target).map((t) => t.code)).toEqual(['DEV-0007', 'DEV-0004', 'DEV-0005']);
+    expect(rowsFor(target).map((t) => t.code)).toEqual(['DEV-0004', 'DEV-0005', 'DEV-0007']);
   });
 
   it('sends no request from any path for a reader', async () => {

@@ -43,7 +43,7 @@ const load = async (options) => {
 /**
  * Provides the board's tickets and columns, with how they load and how a column looks. Calling `load({ fresh: true })`
  * fetches the project's details again as well. The tickets in the one order, which is every ticket by rank and then by
- * code with the unranked ones last, are in `ordered`.
+ * code with the ones with no rank last, are in `ordered`.
  *
  * @returns {{
  *   columns: import('vue').ComputedRef<import('@/api/meta.js').Column[]>,

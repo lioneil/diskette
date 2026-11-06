@@ -81,13 +81,13 @@ describe('the Planning rows', () => {
     expect(rows.isTabbable('closed', 'DEV-0012')).toBe(true);
   });
 
-  it('step through a group in column order, then lane order', async () => {
+  it('step through a group in rank order', async () => {
     const { rows } = await load();
     const { useBoard } = await import('@/composables/useBoard.js');
     useBoard().tickets.value = [
-      ticket('DEV-0010', { sprint: 'SPRINT-0002', column: 'done' }),
-      ticket('DEV-0009', { sprint: 'SPRINT-0002', column: 'todo' }),
-      ticket('DEV-0008', { sprint: 'SPRINT-0002', column: 'todo' }),
+      ticket('DEV-0010', { sprint: 'SPRINT-0002', column: 'done', rank: 3072 }),
+      ticket('DEV-0009', { sprint: 'SPRINT-0002', column: 'todo', rank: 1024 }),
+      ticket('DEV-0008', { sprint: 'SPRINT-0002', column: 'todo', rank: 2048 }),
     ];
     await nextTick();
     expect(rows.stepFrom('main', 'DEV-0009', 'ArrowDown')).toBe('DEV-0008');

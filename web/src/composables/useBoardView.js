@@ -63,6 +63,8 @@ const compare = (field, a, b) => {
   return 0;
 };
 
+// The tickets arrive in the one order, so the manual sort keeps them as they are and any other sort breaks its ties by
+// that order.
 const sortTickets = (tickets, sort) => {
   const { field } = sort || DEFAULT_SORT;
   if (field === 'manual') return [...tickets];
@@ -123,14 +125,14 @@ const save = () => {
 
 restore();
 
-const { columns, tickets } = useBoard();
+const { columns, ordered } = useBoard();
 
 const { isShowingAll, windowStart, isRecent } = useDoneWindow();
 
 const viewColumns = computed(() => {
   const start = windowStart(Date.now());
   const recent = filtering.value ? null : (t) => isRecent(t, start);
-  const sorted = sortTickets(filterTickets(tickets.value, text.value, filters), sort);
+  const sorted = sortTickets(filterTickets(ordered.value, text.value, filters), sort);
   return groupByColumn(sorted, columns.value, recent, isShowingAll.value);
 });
 

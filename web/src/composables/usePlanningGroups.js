@@ -12,7 +12,7 @@ const BACKLOG = Object.freeze({ code: 'backlog', name: 'Backlog', state: 'backlo
  * The groups of the Planning page, derived from the shared sprint list and the board's tickets, so a live reload of
  * either changes the page. A sprint's rows are the tickets whose sprint is its code; the backlog's rows are the open
  * tickets in no sprint, a ticket being open when its column is not one the project marks resolved. A group's rows
- * follow their stored planning order, then the board's column order and the order of its lane.
+ * follow the one order of the board's tickets: by rank and then code, with the ones with no rank last.
  *
  * @returns {{
  *   active: import('vue').ComputedRef<object | null>,
@@ -34,36 +34,23 @@ const BACKLOG = Object.freeze({ code: 'backlog', name: 'Backlog', state: 'backlo
  *   to it or taken out of it.
  */
 export const usePlanningGroups = () => {
-  const { tickets, columns } = useBoard();
+  const { tickets, ordered, columns } = useBoard();
   const { sprints } = useSprints();
   const { count } = useFormat();
 
   const resolved = computed(() => new Set(columns.value.filter((c) => c.resolved).map((c) => c.name)));
   const isOpen = (ticket) => !resolved.value.has(ticket.column);
 
-  // Ranked tickets come first, by rank and then code. The board's array is already in lane order, so a stable sort by
-  // the column's place keeps each lane's order for the tickets with no rank.
-  const columnIndex = computed(() => new Map(columns.value.map((c, i) => [c.name, i])));
-  const inColumnOrder = computed(() => {
-    const at = (t) => columnIndex.value.get(t.column) ?? columns.value.length;
-    const ranked = (t) => t.rank != null;
-    return [...tickets.value].sort((a, b) => {
-      if (ranked(a) && ranked(b)) return a.rank - b.rank || byCode(a, b);
-      if (ranked(a) !== ranked(b)) return ranked(a) ? -1 : 1;
-      return at(a) - at(b);
-    });
-  });
-
   const bySprint = computed(() => {
     const map = new Map();
-    for (const ticket of inColumnOrder.value) {
+    for (const ticket of ordered.value) {
       if (!ticket.sprint) continue;
       if (!map.has(ticket.sprint)) map.set(ticket.sprint, []);
       map.get(ticket.sprint).push(ticket);
     }
     return map;
   });
-  const backlogRows = computed(() => inColumnOrder.value.filter((t) => !t.sprint && isOpen(t)));
+  const backlogRows = computed(() => ordered.value.filter((t) => !t.sprint && isOpen(t)));
 
   const active = computed(() => sprints.value.find((s) => s.state === 'active') ?? null);
   // A sprint whose state is neither active nor closed is planned, as the server reads it.
