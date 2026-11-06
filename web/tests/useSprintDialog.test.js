@@ -57,7 +57,7 @@ describe('the sprint dialog', () => {
     const { dialog } = await load();
     dialog.open();
     await dialog.submit();
-    expect(dialog.error.value).toBe('A sprint needs a name');
+    expect(dialog.error.value).toBe('Sprint name is required');
     expect(api.createSprint).not.toHaveBeenCalled();
     expect(dialog.isOpen.value).toBe(true);
   });

@@ -110,7 +110,7 @@ export const useNewTicketModal = () => {
     const f = form.value;
     const text = f.title.trim();
     if (!text) {
-      error.value = 'A ticket needs a title';
+      error.value = 'Title is required';
       return;
     }
     error.value = '';

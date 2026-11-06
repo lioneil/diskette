@@ -215,7 +215,7 @@ func (s *Service) Sprint(ref string) (api.Sprint, error) {
 // NewSprint writes a planned sprint numbered one past the highest sprint number in use.
 func (s *Service) NewSprint(in SprintInput) (api.Sprint, error) {
 	if strings.TrimSpace(in.Name) == "" {
-		return api.Sprint{}, fail.New(fail.Validation, "a sprint needs a name", "")
+		return api.Sprint{}, fail.New(fail.Validation, "sprint name is required", "")
 	}
 	if err := first(checkDate("start", in.Start), checkDate("end", in.End)); err != nil {
 		return api.Sprint{}, err
@@ -273,7 +273,7 @@ func (s *Service) EditSprint(ref string, e SprintEdit) (api.Sprint, error) {
 			return fail.New(fail.Conflict, code+" changed since it was read", "its current hash is "+d.Hash)
 		}
 		if e.Name != nil && strings.TrimSpace(*e.Name) == "" {
-			return fail.New(fail.Validation, "a sprint needs a name", "")
+			return fail.New(fail.Validation, "sprint name is required", "")
 		}
 		var checks []error
 		if e.Start != nil {
@@ -301,7 +301,7 @@ func (s *Service) EditSprint(ref string, e SprintEdit) (api.Sprint, error) {
 				return fail.New(fail.Validation, code+" is active", "only its end can change once it has started")
 			}
 			if endChanges && *e.End == "" {
-				return fail.New(fail.Validation, "an active sprint needs an end date", "")
+				return fail.New(fail.Validation, "end date is required for an active sprint", "")
 			}
 		}
 		changed := false

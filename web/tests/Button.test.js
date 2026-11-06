@@ -18,21 +18,27 @@ afterEach(() => app?.unmount());
 describe('Button', () => {
   it('renders a ghost button with no size class by default', () => {
     const el = mount({});
-    expect(el.className).toBe('btn ghost');
+    expect(el.className).toBe('button button-ghost');
     expect(el.getAttribute('type')).toBe('button');
   });
 
   it.each([
-    ['x-small', 'xs'],
-    ['small', 'sm'],
-    ['large', 'lg'],
-    ['x-large', 'xl'],
+    ['x-small', 'button-x-small'],
+    ['small', 'button-small'],
+    ['large', 'button-large'],
+    ['x-large', 'button-x-large'],
   ])('maps the %s size to the %s class', (size, cls) => {
     expect(mount({ size }).classList.contains(cls)).toBe(true);
   });
 
-  it('adds icon-only for an icon button', () => {
-    expect(mount({ icon: true }).classList.contains('icon-only')).toBe(true);
+  it('adds button-icon for an icon button', () => {
+    expect(mount({ icon: true }).classList.contains('button-icon')).toBe(true);
+  });
+
+  it('sets aria-pressed from active only when it is given', () => {
+    expect(mount({ active: true }).getAttribute('aria-pressed')).toBe('true');
+    expect(mount({ active: false }).getAttribute('aria-pressed')).toBe('false');
+    expect(mount({}).hasAttribute('aria-pressed')).toBe(false);
   });
 
   it('drops the button classes for the bare variant', () => {

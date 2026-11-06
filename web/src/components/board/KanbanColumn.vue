@@ -53,6 +53,7 @@ useLaneSortable(list);
       <Button
         icon
         size="x-small"
+        class="kanban-column-toggle"
         :aria-expanded="!collapsed"
         :aria-label="`${collapsed ? 'Expand' : 'Collapse'} ${title}`"
         @click="$emit('toggle', column.name)"
@@ -109,6 +110,8 @@ useLaneSortable(list);
 }
 .dk-new-ticket,
 .dk-done-toggle {
+  width: 100%;
+  justify-content: flex-start;
   color: var(--text-dim);
 }
 .dk-new-ticket:hover,
@@ -124,10 +127,10 @@ useLaneSortable(list);
 .dk-board-wrap .kcol-body {
   padding-top: 6px;
 }
-.dk-board-wrap .kcol-head .btn svg {
+.dk-board-wrap .kcol-head .kanban-column-toggle svg {
   transition: transform var(--dur) var(--ease-out);
 }
-.dk-board-wrap .kcol.collapsed .kcol-head .btn svg {
+.dk-board-wrap .kcol.collapsed .kcol-head .kanban-column-toggle svg {
   transform: rotate(90deg);
 }
 /* An expanded head centers its dot in a 24px row under 9px of padding; this puts a collapsed lane's dot at that height. */

@@ -100,7 +100,7 @@ export const useSprintDialog = () => {
   const submit = async () => {
     if (isBusy.value) return;
     if (!form.value.name.trim()) {
-      error.value = 'A sprint needs a name';
+      error.value = 'Sprint name is required';
       return;
     }
     error.value = '';

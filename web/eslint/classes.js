@@ -115,7 +115,7 @@ const splitOutside = (text, separator) => {
 
 // The selectors of a rule with each & replaced by the selectors of the rule around it. A nested selector
 // without & is a descendant of its parent.
-const resolved = (rule) => {
+export const resolved = (rule) => {
   const own = splitOutside(rule.selector, /,/);
   let parent = rule.parent;
   while (parent && parent.type !== 'rule') parent = parent.parent;
@@ -127,7 +127,7 @@ const resolved = (rule) => {
 };
 
 // The root of a block of plain CSS, or null when the CSS does not parse.
-const parseCss = (css) => {
+export const parseCss = (css) => {
   try {
     return postcss.parse(css);
   } catch {

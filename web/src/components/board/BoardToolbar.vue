@@ -88,7 +88,7 @@ const { menus, anyMenuFilter, count, clear } = useBoardFilters();
   padding: calc(var(--focus-width) + var(--focus-offset));
   margin: calc(-1 * (var(--focus-width) + var(--focus-offset)));
 }
-.dk-filters :deep(.btn),
+.dk-filters :deep(.dk-fbtn),
 .dk-clear {
   flex-shrink: 0;
 }
@@ -118,7 +118,7 @@ const { menus, anyMenuFilter, count, clear } = useBoardFilters();
 }
 
 @media (max-width: 760px) {
-  .dk-filters :deep(.btn),
+  .dk-filters :deep(.dk-fbtn),
   .dk-clear {
     min-height: 36px;
   }

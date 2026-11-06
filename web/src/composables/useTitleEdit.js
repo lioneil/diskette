@@ -57,7 +57,7 @@ export const useTitleEdit = (ticket, writes) => {
     if (!isEditing.value || session.state.value === 'conflict') return;
     const title = draft.value.trim();
     if (!title) {
-      error.value = 'A ticket needs a title';
+      error.value = 'Title is required';
       return;
     }
     error.value = '';

@@ -1613,7 +1613,7 @@ func TestEditSprintChangesTheFieldsEachStateAllows(t *testing.T) {
 		t.Fatalf("active edit %+v %v", got, err)
 	}
 	_, err = s.EditSprint(one.Code, SprintEdit{End: str("")})
-	wantRefusal(t, err, "an active sprint needs an end date", "")
+	wantRefusal(t, err, "end date is required for an active sprint", "")
 	_, err = s.EditSprint(one.Code, SprintEdit{End: str("2026-11-01")})
 	wantRefusal(t, err, "end 2026-11-01 is before start 2026-11-03", "")
 
@@ -1697,7 +1697,7 @@ func TestEditSprintRefusesBadInputAndStaleHashes(t *testing.T) {
 		edit    SprintEdit
 		message string
 	}{
-		{SprintEdit{Name: str("  ")}, "a sprint needs a name"},
+		{SprintEdit{Name: str("  ")}, "sprint name is required"},
 		{SprintEdit{Start: str("soon")}, `start "soon" is not a YYYY-MM-DD date`},
 		{SprintEdit{End: str("2026-13-40")}, `end "2026-13-40" is not a YYYY-MM-DD date`},
 		{SprintEdit{End: str("2026-11-01")}, "end 2026-11-01 is before start 2026-11-16"},

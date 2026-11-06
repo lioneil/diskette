@@ -93,4 +93,4 @@ diskette sprint edit SPRINT-0003 --goal 'Retold after the close.' --json
 stdout '"goal":"Retold after the close\."'
 stdout '"hash":"[0-9a-f]{64}"'
 ! diskette sprint edit SPRINT-0003 --name ''
-stderr 'a sprint needs a name'
+stderr 'sprint name is required'

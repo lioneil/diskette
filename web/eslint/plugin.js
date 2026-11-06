@@ -6,6 +6,7 @@ import importDirection from './rules/import-direction.js';
 import moleculeElements from './rules/molecule-elements.js';
 import noGlobalComponentClass from './rules/no-global-component-class.js';
 import noLittering from './rules/no-littering.js';
+import noOwnSurface from './rules/no-own-surface.js';
 import noSharedClass from './rules/no-shared-class.js';
 import noUnstyledClass from './rules/no-unstyled-class.js';
 import propsShape from './rules/props-shape.js';
@@ -21,6 +22,7 @@ export default {
     'molecule-elements': moleculeElements,
     'no-global-component-class': noGlobalComponentClass,
     'no-littering': noLittering,
+    'no-own-surface': noOwnSurface,
     'no-shared-class': noSharedClass,
     'no-unstyled-class': noUnstyledClass,
     'props-shape': propsShape,

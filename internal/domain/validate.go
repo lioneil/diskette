@@ -19,7 +19,7 @@ func invalid(field, value string, options []string) error {
 
 func checkTitle(title string) error {
 	if strings.TrimSpace(title) == "" {
-		return fail.New(fail.Validation, "a ticket needs a title", "")
+		return fail.New(fail.Validation, "title is required", "")
 	}
 	return nil
 }

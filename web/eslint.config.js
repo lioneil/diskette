@@ -75,6 +75,7 @@ export default [
         },
       ],
       'local/no-global-component-class': 'error',
+      'local/no-own-surface': 'error',
       'local/no-shared-class': 'error',
       'local/import-direction': 'error',
     },

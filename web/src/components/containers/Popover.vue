@@ -1,6 +1,8 @@
 <script setup>
 import { computed } from 'vue';
+import Block from '@/components/containers/Block.vue';
 import Flex from '@/components/containers/Flex.vue';
+import Sheet from '@/components/containers/Sheet.vue';
 
 /**
  * A floating panel fixed at a position the caller computes, such as the popover on a chip. It draws nothing while
@@ -30,21 +32,27 @@ const panelStyle = computed(() => ({
 </script>
 
 <template>
-  <Flex
+  <Sheet
     v-if="props.open"
-    direction="column"
+    border
+    border-color="strong"
+    rounded="float"
+    elevation="float"
     data-popover="popover"
     :class="['popover', { 'popover-with-arrow': props.arrow !== undefined, 'popover-above': props.above }]"
     :style="panelStyle"
   >
-    <span
+    <Block
       v-if="props.arrow !== undefined"
+      tag="span"
       class="popover-arrow"
       aria-hidden="true"
       :style="{ left: `${props.arrow}px` }"
     />
-    <slot />
-  </Flex>
+    <Flex direction="column">
+      <slot />
+    </Flex>
+  </Sheet>
 </template>
 
 <style scoped>
@@ -54,10 +62,6 @@ const panelStyle = computed(() => ({
   max-height: calc(100vh - 16px);
   padding: 12px;
   overflow-y: auto;
-  border: 1px solid var(--border-strong);
-  border-radius: var(--radius-float);
-  background: var(--surface);
-  box-shadow: var(--shadow-float);
   transform-origin: top;
   animation: dk-pop-in var(--dur) var(--ease-out);
 }
@@ -75,9 +79,10 @@ const panelStyle = computed(() => ({
   top: 0;
   width: 11px;
   height: 11px;
-  border-top: 1px solid var(--border-strong);
-  border-left: 1px solid var(--border-strong);
-  background: var(--surface);
+  border-top: 1px solid;
+  border-left: 1px solid;
+  border-color: inherit;
+  background: inherit;
   transform: translate(-50%, -50%) rotate(45deg);
 }
 
