@@ -219,7 +219,7 @@ import Flex from '@/components/containers/Flex.vue';
 ### Class names spelled out in full
 **Priority:** Strongly Recommended · **Enforced by:** review
 
-A class name is made of whole words joined by hyphens: `header`, `description`, `small`, `icon-only`. An abbreviation such as `hdr`, `desc`, `btn` or `sm` has to be decoded by every reader, and two people shorten the same word in different ways, so a search for one misses the other. The words come after the component's name, as [A class starts with its component's name](#a-class-starts-with-its-components-name) sets out. A class a vendored design system defines keeps the design system's spelling until a control takes it over, as [A vendored design system moves into the controls](#a-vendored-design-system-moves-into-the-controls) describes.
+A class name is made of whole words joined by hyphens: `header`, `description`, `button`, `divider`, `button-small`, `button-x-small`. An abbreviation such as `hdr`, `desc`, `btn`, `sep`, `sm` or `xs` has to be decoded by every reader, and two people shorten the same word in different ways, so a search for one misses the other. The words come after the component's name, as [A class starts with its component's name](#a-class-starts-with-its-components-name) sets out. A class a vendored design system defines keeps the design system's spelling until a control takes it over, as [A vendored design system moves into the controls](#a-vendored-design-system-moves-into-the-controls) describes.
 
 <details><summary>Bad</summary>
 

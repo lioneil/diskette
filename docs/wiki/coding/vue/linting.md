@@ -1,6 +1,6 @@
 # Formatting and Linting
 
-Five tools check a project against this guide: Prettier formats it, ESLint checks the code with the guide's custom rules, the TypeScript compiler checks the types that JSDoc declares, Stylelint checks the CSS, and cspell checks spelling. The config builds on the [JavaScript guide's config](../javascript/linting.md), which has no Vue in it. This page gives each config in full, as the working copy from a scratch Vue project that passes `npm run lint`, and explains what Vue adds. The `eslint/` rules are written for both languages, so a TypeScript project copies the same folder, as the [TypeScript guide](https://github.com/codrasil/coding/blob/91fe5553c83289e64274aea60ca9b8b443d502d7/typescript/linting.md) describes.
+Five tools check a project against this guide: Prettier formats it, ESLint checks the code with the guide's custom rules, the TypeScript compiler checks the types that JSDoc declares, Stylelint checks the CSS, and cspell checks spelling. The config builds on the [JavaScript guide's config](../javascript/linting.md), which has no Vue in it. This page gives each config in full, as the working copy from a scratch Vue project that passes `npm run lint`, and explains what Vue adds. The `eslint/` rules are written for both languages, so a TypeScript project copies the same folder, as the [TypeScript guide](https://github.com/codrasil/coding/blob/c78384bbc2c63fe93efa92c44801415fab8dcc00/typescript/linting.md) describes.
 
 ## Semicolons
 
@@ -82,7 +82,7 @@ types
 
 ## ESLint
 
-`eslint.config.js` is a flat config. It starts from the ESLint and `eslint-plugin-vue` recommended sets, applies the guide's rules to `src/`, and adds the JavaScript guide's rule blocks for `.js` and `.vue` files alike, which its [ESLint section](../javascript/linting.md#eslint) explains. The `local` plugin in `eslint/plugin.js` registers the eleven custom rules, which are in [The local rules](#the-local-rules). The same rule files are TypeScript-aware and identical to the ones in the [TypeScript guide](https://github.com/codrasil/coding/blob/91fe5553c83289e64274aea60ca9b8b443d502d7/typescript/linting.md#the-local-rules), so a project that moves to TypeScript keeps the folder.
+`eslint.config.js` is a flat config. It starts from the ESLint and `eslint-plugin-vue` recommended sets, applies the guide's rules to `src/`, and adds the JavaScript guide's rule blocks for `.js` and `.vue` files alike, which its [ESLint section](../javascript/linting.md#eslint) explains. The `local` plugin in `eslint/plugin.js` registers the twelve custom rules, which are in [The local rules](#the-local-rules). The same rule files are TypeScript-aware and identical to the ones in the [TypeScript guide](https://github.com/codrasil/coding/blob/c78384bbc2c63fe93efa92c44801415fab8dcc00/typescript/linting.md#the-local-rules), so a project that moves to TypeScript keeps the folder.
 
 Vue adds these to the JavaScript config:
 
@@ -153,6 +153,7 @@ export default [
       'local/no-littering': 'error',
       'local/class-name-prefix': 'error',
       'local/no-global-component-class': 'error',
+      'local/no-own-surface': 'error',
       'local/no-shared-class': 'error',
       'local/import-direction': 'error',
     },
@@ -281,6 +282,7 @@ import importDirection from './rules/import-direction.js';
 import moleculeElements from './rules/molecule-elements.js';
 import noGlobalComponentClass from './rules/no-global-component-class.js';
 import noLittering from './rules/no-littering.js';
+import noOwnSurface from './rules/no-own-surface.js';
 import noSharedClass from './rules/no-shared-class.js';
 import noUnstyledClass from './rules/no-unstyled-class.js';
 import propsShape from './rules/props-shape.js';
@@ -296,6 +298,7 @@ export default {
     'molecule-elements': moleculeElements,
     'no-global-component-class': noGlobalComponentClass,
     'no-littering': noLittering,
+    'no-own-surface': noOwnSurface,
     'no-shared-class': noSharedClass,
     'no-unstyled-class': noUnstyledClass,
     'props-shape': propsShape,
@@ -323,6 +326,7 @@ The JavaScript rules apply to `.js` and `.vue` files under `src/`, and the [Java
 | `local/no-littering` | `src/**/*.vue` | Keeps `<script setup>` to wiring | [Principles](principles.md) |
 | `local/class-name-prefix` | `src/**/*.vue` | Reports a class that does not start with its component's name | [Styling](styling.md) |
 | `local/no-global-component-class` | `src/**/*.vue` | Reports a class a component renders and `src/styles/app.css` styles | [Styling](styling.md) |
+| `local/no-own-surface` | `src/**/*.vue` | Reports a scoped style rule that sets a background with a border or a radius, in a component that imports another component, outside `Sheet.vue` | [Project Structure](structure.md#a-components-tier-is-read-as-material-and-its-folder-comes-from-its-purpose) |
 | `local/no-shared-class` | `src/**/*.vue` | Reports a class that starts with another component's name | [Styling](styling.md) |
 | `local/no-unstyled-class` | `src/**/*.vue` except the generic folders | Reports a class that the component's own `<style scoped>` does not name | [Styling](styling.md) |
 | `local/import-direction` | `src/**/*.vue` | A shared component imports only from the folders its tier allows | [Project Structure](structure.md) |
@@ -336,11 +340,11 @@ The JavaScript rules apply to `.js` and `.vue` files under `src/`, and the [Java
 
 ## The local rules
 
-Each rule is a plain ESLint rule file with a spec next to it. The spec uses ESLint's `RuleTester` on top of Node's built-in test runner, so `npm run lint:rules` needs no extra dependency. The files are TypeScript-aware and identical to the ones in a TypeScript project, which the [TypeScript guide's page](https://github.com/codrasil/coding/blob/91fe5553c83289e64274aea60ca9b8b443d502d7/typescript/linting.md#the-local-rules) describes: they accept `.ts` names, and the three class rules read a `<script lang="ts">` block when `@typescript-eslint/parser` is installed. `class-name-prefix`, `no-global-component-class`, `no-shared-class` and `no-unstyled-class` share the helpers in `eslint/classes.js`, which is below with them. The rule messages point at `docs/wiki/coding/vue/…`, where the repository's `install.sh` copies the guide, and a project that keeps the guide elsewhere sets the `guide` option of the four rules that take it: `local/class-name-prefix`, `local/no-shared-class`, `local/no-unstyled-class` and `local/import-direction`.
+Each rule is a plain ESLint rule file with a spec next to it. The spec uses ESLint's `RuleTester` on top of Node's built-in test runner, so `npm run lint:rules` needs no extra dependency. The files are TypeScript-aware and identical to the ones in a TypeScript project, which the [TypeScript guide's page](https://github.com/codrasil/coding/blob/c78384bbc2c63fe93efa92c44801415fab8dcc00/typescript/linting.md#the-local-rules) describes: they accept `.ts` names, and the three class rules read a `<script lang="ts">` block when `@typescript-eslint/parser` is installed. `class-name-prefix`, `no-global-component-class`, `no-shared-class` and `no-unstyled-class` share the helpers in `eslint/classes.js`, which is below with them, and `no-own-surface` reads the scoped styles with the `parseCss` and `resolved` helpers it exports. The rule messages point at `docs/wiki/coding/vue/…`, where the repository's `install.sh` copies the guide, and a project that keeps the guide elsewhere sets the `guide` option of the five rules that take it: `local/class-name-prefix`, `local/no-shared-class`, `local/no-unstyled-class`, `local/no-own-surface` and `local/import-direction`.
 
 ### `local/folder-structure`
 
-Reports a `.js` or `.vue` file under `src/` (and a `.ts` file in a TypeScript project, as the [TypeScript guide](https://github.com/codrasil/coding/blob/91fe5553c83289e64274aea60ca9b8b443d502d7/typescript/README.md) describes) whose path matches none of the allowed patterns: the root files, `api/` modules, `composables/useX.js`, `props/makeXProps.js`, `directives/`, `pages/`, `layouts/` and `components/<folder>/<Name>.vue`. It reads the path only. It does not read the file, check what a folder contains, or look at other file types such as CSS.
+Reports a `.js` or `.vue` file under `src/` (and a `.ts` file in a TypeScript project, as the [TypeScript guide](https://github.com/codrasil/coding/blob/c78384bbc2c63fe93efa92c44801415fab8dcc00/typescript/README.md) describes) whose path matches none of the allowed patterns: the root files, `api/` modules, `composables/useX.js`, `props/makeXProps.js`, `directives/`, `pages/`, `layouts/` and `components/<folder>/<Name>.vue`. It reads the path only. It does not read the file, check what a folder contains, or look at other file types such as CSS.
 
 <details><summary>folder-structure.js</summary>
 
@@ -2411,6 +2415,232 @@ tester.run('molecule-elements', rule, {
 ```
 </details>
 
+### `local/no-own-surface`
+**Priority:** Strongly Recommended · **Enforced by:** `local/no-own-surface`
+
+Reports a component that imports another component and draws its own surface. A surface is the plane with a background, a border, a radius and an elevation, and `Sheet` in `containers/` is the atom that paints it from the design tokens, so a molecule or an organism composes `Sheet` and styles no surface. The component is a molecule or an organism as `local/molecule-elements` decides it: its script, plain or `<script setup>`, has an `ImportDeclaration` or a dynamic `import()` whose source ends in `.vue`. The rule then reads each plain-CSS rule of the `<style scoped>` blocks, resolving nested selectors, and reports a rule that sets a background (`background` or `background-color` with a value other than `transparent`, `none`, `inherit`, `initial`, `unset` or `currentColor`) together with a border (a `border` shorthand or a side or logical-side border, other than `none` or a zero width) or a radius (`border-radius` or a corner radius, other than a zero value). A background alone, a border alone and a transparent background with a radius pass, and so do a mark drawn by a pseudo-element such as `::before` and a rule whose subject is inside `:deep()`, which styles content the component's template does not render, and so does a rule in a style that is not scoped, a style in a language other than plain CSS and CSS that does not parse. An atom styles its own native element and is not checked, and `containers/Sheet.vue` is skipped because it is the surface. The message names the selector and points to `Sheet`, and the `guide` option replaces the path that it ends with. The rule is in the config block of every `.vue` file under `src/`.
+
+<details><summary>no-own-surface.js</summary>
+
+```js
+import { parseCss, resolved } from '../classes.js';
+
+const GUIDE = 'docs/wiki/coding/vue/structure.md';
+
+const NO_FILL = new Set(['transparent', 'none', 'inherit', 'initial', 'unset', 'currentcolor']);
+const BORDER = /^border(-(top|right|bottom|left|block|inline)(-(start|end))?)?$/;
+const RADIUS = /^border(-(top|bottom)-(left|right)|-(start|end)-(start|end))?-radius$/;
+const PSEUDO_ELEMENT = /::[\w-]+(\([^)]*\))?$|:(before|after|first-line|first-letter)$/i;
+const ZERO = /^[+-]?0*\.?0+([a-z%]+)?$/;
+
+const isFill = (decl) => /^background(-color)?$/.test(decl.prop) && !NO_FILL.has(decl.value.trim().toLowerCase());
+const isBorder = (decl) => {
+  if (!BORDER.test(decl.prop)) return false;
+  const value = decl.value.trim().toLowerCase();
+  return value !== 'none' && !ZERO.test(value.split(/\s+/)[0]);
+};
+const isRadius = (decl) =>
+  RADIUS.test(decl.prop) &&
+  !decl.value
+    .trim()
+    .split(/\s+/)
+    .every((part) => ZERO.test(part));
+
+// A mark drawn on an element by a pseudo-element is not a surface a component could compose.
+const isPseudoElement = (selector) => PSEUDO_ELEMENT.test(selector.trim());
+
+// A selector whose last compound sits inside :deep() styles content rendered outside the component's template.
+function isDeep(selector) {
+  const text = selector.trim();
+  for (let at = text.indexOf(':deep('); at !== -1; at = text.indexOf(':deep(', at + 1)) {
+    let depth = 0;
+    let close = -1;
+    for (let i = at + 5; i < text.length; i++) {
+      if (text[i] === '(') depth++;
+      else if (text[i] === ')' && --depth === 0) {
+        close = i;
+        break;
+      }
+    }
+    if (close !== -1 && !/[\s>+~]/.test(text.slice(close + 1))) return true;
+  }
+  return false;
+}
+
+// The plain-CSS rules of the <style scoped> blocks, each with its selectors, its declarations and its line in the file.
+function scopedRules(code) {
+  const found = [];
+  for (const block of code.matchAll(/<style\b([^>]*)>([\s\S]*?)<\/style>/g)) {
+    if (!/\bscoped\b/.test(block[1])) continue;
+    const lang = /\blang=["']?([\w-]+)/.exec(block[1])?.[1];
+    const root = !lang || lang === 'css' ? parseCss(block[2]) : null;
+    if (!root) continue;
+    const start = block.index + block[0].indexOf('>') + 1;
+    const line = code.slice(0, start).split('\n').length;
+    root.walkRules((rule) => {
+      const declarations = rule.nodes.filter((node) => node.type === 'decl');
+      const loc = { line: line + rule.source.start.line - 1, column: rule.source.start.column - 1 };
+      const selectors = resolved(rule).filter((selector) => !isPseudoElement(selector) && !isDeep(selector));
+      if (selectors.length) found.push({ selector: selectors.join(', '), declarations, loc });
+    });
+  }
+  return found;
+}
+
+// A component that imports another component composes Sheet for its surface; only an atom draws one on a native element.
+export default {
+  meta: {
+    type: 'suggestion',
+    docs: {
+      description: 'Report a component that imports components and draws its own surface instead of composing Sheet',
+    },
+    schema: [{ type: 'object', properties: { guide: { type: 'string' } }, additionalProperties: false }],
+    messages: {
+      surface:
+        '{{ selector }} draws its own surface. Compose Sheet from components/containers/ for the background, border and radius ({{ guide }}).',
+    },
+  },
+  create(context) {
+    const path = context.filename.replaceAll('\\', '/');
+    if (!path.endsWith('.vue') || path.endsWith('/containers/Sheet.vue')) return {};
+    const services = context.sourceCode.parserServices;
+    if (!services?.defineTemplateBodyVisitor) return {};
+    const { guide = GUIDE } = context.options[0] ?? {};
+    let composes = false;
+    const markComposing = (node) => {
+      if (typeof node.source.value === 'string' && node.source.value.endsWith('.vue')) composes = true;
+    };
+    const script = {
+      ImportDeclaration: markComposing,
+      ImportExpression: markComposing,
+      'Program:exit'(node) {
+        if (!composes) return;
+        for (const { selector, declarations, loc } of scopedRules(context.sourceCode.text)) {
+          if (declarations.some(isFill) && (declarations.some(isBorder) || declarations.some(isRadius))) {
+            context.report({ node, loc, messageId: 'surface', data: { selector, guide } });
+          }
+        }
+      },
+    };
+    return services.defineTemplateBodyVisitor({}, script);
+  },
+};
+```
+</details>
+
+<details><summary>no-own-surface.test.js</summary>
+
+```js
+import { describe, it } from 'node:test';
+import { RuleTester } from 'eslint';
+import vueParser from 'vue-eslint-parser';
+import rule from './no-own-surface.js';
+
+RuleTester.describe = describe;
+RuleTester.it = it;
+
+const guide = 'docs/wiki/coding/vue/structure.md';
+const IMPORT = "<script setup>\nimport Flex from '@/components/containers/Flex.vue';\n</script>\n";
+const scoped = (css) => `<style scoped>\n${css}\n</style>\n`;
+const tester = new RuleTester({
+  languageOptions: { parser: vueParser, ecmaVersion: 'latest', sourceType: 'module' },
+});
+const molecule = (style, path = 'components/board/KanbanCard.vue') => ({
+  filename: `/project/src/${path}`,
+  code: `${IMPORT}<template><Flex class="card" /></template>\n${style}`,
+});
+const atom = (style, path = 'components/controls/Badge.vue') => ({
+  filename: `/project/src/${path}`,
+  code: `<template><span class="badge" /></template>\n${style}`,
+});
+const bad = (style, selector, { path, at = guide, line = 6, ...extra } = {}) => ({
+  ...molecule(style, path),
+  ...extra,
+  errors: [{ messageId: 'surface', data: { selector, guide: at }, line }],
+});
+
+tester.run('no-own-surface', rule, {
+  valid: [
+    // An atom styles its own native element.
+    atom(scoped('.badge { background: var(--surface); border: 1px solid var(--border); border-radius: 4px; }')),
+    // A border alone, a background alone, or a transparent background with a radius is not a surface.
+    molecule(scoped('.card { border: 1px solid var(--border); }')),
+    molecule(scoped('.card { background: var(--surface); }')),
+    molecule(scoped('.card { background: transparent; border-radius: 4px; }')),
+    molecule(scoped('.card { background-color: none; border-bottom: 1px solid red; }')),
+    // A zero border or radius is not drawn.
+    molecule(scoped('.card { background: var(--surface); border: 0; border-radius: 0; border-top: none; }')),
+    molecule(scoped('.card { background: var(--surface); border-top: 0px solid red; }')),
+    // Sheet is the surface atom, even when it imports a component.
+    {
+      ...molecule(
+        scoped('.sheet { background: var(--surface); border: 1px solid red; }'),
+        'components/containers/Sheet.vue',
+      ),
+    },
+    // A file that imports only scripts does not compose components.
+    {
+      filename: '/project/src/components/board/Plain.vue',
+      code: `<script setup>\nimport { ref } from 'vue';\nimport { x } from './x.js';\n</script>\n<template><div /></template>\n${scoped('.a { background: red; border: 1px solid; }')}`,
+    },
+    // An inherited background is not a fill.
+    molecule(scoped('.card { background: inherit; border: 1px solid var(--border); }')),
+    // A mark drawn by a pseudo-element is not a surface.
+    molecule(scoped('.card::before { background: red; border-radius: 2px; border: 1px solid; }')),
+    molecule(scoped('.card:after { background: red; border-radius: 2px; }')),
+    // Content outside the component's template is styled through :deep().
+    molecule(scoped(':deep(.inner) { background: red; border: 1px solid; }')),
+    molecule(scoped('.card :deep(.x) { background: red; border-radius: 2px; }')),
+    // A border color without a border width draws nothing.
+    molecule(scoped('.card { background: red; border-color: var(--border); }')),
+    // A style that is not scoped, or not plain CSS, is not read.
+    molecule('<style>\n.card { background: red; border: 1px solid; }\n</style>\n'),
+    molecule('<style scoped lang="scss">\n.card { background: red; border: 1px solid; }\n</style>\n'),
+    molecule(scoped('.card { background: red; border: 1px solid;')),
+  ],
+  invalid: [
+    bad(scoped('.card { background: var(--surface); border: 1px solid var(--border); }'), '.card'),
+    bad(scoped('.card { background: var(--surface); border-radius: 4px; }'), '.card'),
+    bad(scoped('.card {\n  background-color: red;\n  border-bottom: 1px solid red;\n}'), '.card'),
+    bad(
+      scoped('@media (max-width: 600px) {\n  .card { background: red; border-start-start-radius: 4px; }\n}'),
+      '.card',
+      {
+        line: 7,
+      },
+    ),
+    bad(scoped(':deep(.inner) .own { background: red; border: 1px solid; }'), ':deep(.inner) .own'),
+    bad(scoped('.card {\n  &-title { background: red; border-radius: 2px; }\n}'), '.card-title', { line: 7 }),
+    // An organism in a domain folder is checked the same way.
+    bad(scoped('.panel { background: red; border: 1px solid; }'), '.panel', {
+      path: 'components/settings/SettingsPanel.vue',
+    }),
+    // A dynamic import marks the file as composing.
+    {
+      filename: '/project/src/components/board/Lazy.vue',
+      code: `<script setup>\nconst Panel = () => import('./Panel.vue');\n</script>\n<template><div /></template>\n${scoped('.a { background: red; border: 1px solid; }')}`,
+      errors: [{ messageId: 'surface', data: { selector: '.a', guide }, line: 6 }],
+    },
+    // A custom guide path appears in the message.
+    bad(scoped('.card { background: red; border: 1px solid; }'), '.card', {
+      options: [{ guide: 'docs/styling.md' }],
+      at: 'docs/styling.md',
+    }),
+    // The message text.
+    {
+      ...molecule(scoped('.card { background: red; border: 1px solid; }')),
+      errors: [
+        {
+          message:
+            '.card draws its own surface. Compose Sheet from components/containers/ for the background, border and radius (docs/wiki/coding/vue/structure.md).',
+        },
+      ],
+    },
+  ],
+});
+```
+</details>
+
 ## Stylelint
 
 Stylelint reads the CSS in `.css` files and in the `<style>` blocks of `.vue` files, through `stylelint-config-html`. The two rules ban hex and named colors, so every color is a design token (see [Styling](styling.md)). A project that vendors a design system adds its CSS files to `ignoreFiles`.
@@ -2542,7 +2772,7 @@ The steps below take an empty folder through the Vite Vue template to a passing 
    npm pkg set scripts.format="prettier --write . && eslint --fix ."
    ```
 
-4. Copy `.prettierrc.json`, `.prettierignore`, `eslint.config.js`, `stylelint.config.js`, `cspell.json` and `jsconfig.json` into the project root. Create the `eslint/` and `eslint/rules/` folders, and copy `eslint/plugin.js`, `eslint/classes.js`, the nine rule files and their nine specs from [The local rules](#the-local-rules). Replace `vite.config.js` with the one in [The `@/` alias](#the--alias).
+4. Copy `.prettierrc.json`, `.prettierignore`, `eslint.config.js`, `stylelint.config.js`, `cspell.json` and `jsconfig.json` into the project root. Create the `eslint/` and `eslint/rules/` folders, and copy `eslint/plugin.js`, `eslint/classes.js`, the twelve rule files and their twelve specs from [The local rules](#the-local-rules). Replace `vite.config.js` with the one in [The `@/` alias](#the--alias).
 5. Run `npm run lint:rules` and expect every spec to pass.
 6. Replace the template's sample code, as [What a fresh Vite template needs](#what-a-fresh-vite-template-needs) shows.
 7. Run `npm run format` once, so the formatting reports are gone before the others are read. The script ends with `eslint --fix`, which exits 1 while reports it cannot fix remain.
@@ -2672,7 +2902,7 @@ const splitOutside = (text, separator) => {
 
 // The selectors of a rule with each & replaced by the selectors of the rule around it. A nested selector
 // without & is a descendant of its parent.
-const resolved = (rule) => {
+export const resolved = (rule) => {
   const own = splitOutside(rule.selector, /,/);
   let parent = rule.parent;
   while (parent && parent.type !== 'rule') parent = parent.parent;
@@ -2684,7 +2914,7 @@ const resolved = (rule) => {
 };
 
 // The root of a block of plain CSS, or null when the CSS does not parse.
-const parseCss = (css) => {
+export const parseCss = (css) => {
   try {
     return postcss.parse(css);
   } catch {

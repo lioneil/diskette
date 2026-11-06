@@ -165,10 +165,10 @@ src/components/
 ```
 </details>
 
-### A component's tier comes from its imports and its folder from its purpose
-**Priority:** Recommended · **Enforced by:** `local/molecule-elements`, `vue/no-restricted-html-elements`, review
+### A component's tier is read as material and its folder comes from its purpose
+**Priority:** Recommended · **Enforced by:** `local/molecule-elements`, `local/no-own-surface`, `vue/no-restricted-html-elements`, review
 
-A component has a tier, and it reads the tier from the component's imports. An atom imports no component and renders native HTML elements configured for the app: ARIA attributes, automatic ids and accessible names, where they apply. `Button`, `Block`, `Flex`, `Kbd` and `StatusDot` are atoms. A component that draws an icon imports the icon component, so it is a molecule. A molecule composes atoms with the allowed native elements (`input`, `textarea` and the text elements `p`, `h1` to `h6`, `strong`, `em`, `small`, `code` and `a`) and has one purpose. `TextField` is the model: it composes `ControlLabel`, `ControlField`, `ControlHint`, `ControlErrorMessages` and a `Grid`, and renders only the `input` itself. An organism composes molecules, may have more than one purpose, renders no native element other than a text element, and writes no bespoke override class. A look the primitives do not give belongs to a molecule, such as a `Toolbar` for any horizontal strip with a height, a border and a background. The allowed natives may become atoms one day, so that only the reset and theme CSS stays global; the guide does not require it.
+A component has a tier, and the tier comes from the atoms it is made of, read as material. An atom is a primitive that renders native HTML elements configured for the app: ARIA attributes, automatic ids and accessible names, where they apply. `Button`, `Block`, `Flex`, `Kbd`, `StatusDot` and `Sheet` are atoms. `Sheet`, in `containers/`, is the surface atom: the plane with a background, a border, a radius and an elevation, all from the design tokens. `Banner`, `Modal`, `Popover`, `Toolbar` and the cards are molecules shaped from `Sheet`, so none of them styles its own surface, and a component that styles a surface on a native element is a molecule whose atom is missing: it composes `Sheet` instead. A component that draws an icon imports the icon component, so it is a molecule. What a caller puts in a slot never changes a component's tier, because an atom does not know or care what its slot holds. The import test stays as the lint's floor: a component that imports no component is checked as an atom. A molecule composes atoms with the allowed native elements (`input`, `textarea` and the text elements `p`, `h1` to `h6`, `strong`, `em`, `small`, `code` and `a`) and has one purpose. `TextField` is the model: it composes `ControlLabel`, `ControlField`, `ControlHint`, `ControlErrorMessages` and a `Grid`, and renders only the `input` itself. An organism composes molecules, may have more than one purpose, renders no native element other than a text element, and writes no bespoke override class. A look the primitives do not give belongs to a molecule, such as a `Toolbar` for any horizontal strip with a height, a border and a background. The allowed natives may become atoms one day, so that only the reset and theme CSS stays global; the guide does not require it.
 
 The folder comes from the purpose. A component is generic when its props hold no domain data shape and its name has no domain word: `TextField` is generic and `TicketCard` is not. A generic component goes in the folder for what it does, and each generic folder holds atoms and molecules:
 
@@ -213,6 +213,116 @@ src/components/
   board/KanbanColumn.vue
 ```
 </details>
+
+A molecule takes its surface from `Sheet`. The Bad `Banner` below draws a background, a border and a radius on a `div`, and `local/no-own-surface` reports it.
+
+<details><summary>Bad</summary>
+
+```vue
+<!-- components/feedback/Banner.vue -->
+<script setup>
+import Flex from '@/components/containers/Flex.vue';
+
+defineProps({
+  /** The heading line. */
+  title: { type: String, required: true },
+});
+</script>
+
+<template>
+  <Flex class="banner" align="center" gap="default">
+    <strong>{{ title }}</strong>
+  </Flex>
+</template>
+
+<style scoped>
+.banner {
+  background: var(--info-soft);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+</style>
+```
+</details>
+
+<details><summary>Good</summary>
+
+```vue
+<!-- components/feedback/Banner.vue -->
+<script setup>
+import Flex from '@/components/containers/Flex.vue';
+import Sheet from '@/components/containers/Sheet.vue';
+
+defineProps({
+  /** The heading line. */
+  title: { type: String, required: true },
+});
+</script>
+
+<template>
+  <Sheet color="info" border rounded="default" class="banner">
+    <Flex align="center" gap="default">
+      <strong>{{ title }}</strong>
+    </Flex>
+  </Sheet>
+</template>
+
+<style scoped>
+.banner {
+  padding: 10px 16px;
+}
+</style>
+```
+</details>
+
+`Sheet` paints the plane from its props, each one a design token:
+
+```vue
+<!-- components/containers/Sheet.vue, trimmed to the color, the border and the radius -->
+<script setup>
+const props = defineProps({
+  /** The element to render, such as `section`, `nav` or `aside`. */
+  tag: { type: String, default: 'div' },
+  /** The background the sheet paints. */
+  color: { type: String, default: 'surface' },
+  /** Draws the border on all sides. */
+  border: { type: Boolean, default: false },
+  /** The corner radius, on the radius token scale. */
+  rounded: { type: String, default: 'none' },
+});
+</script>
+
+<template>
+  <component
+    :is="props.tag"
+    :class="['sheet', `sheet-color-${props.color}`, { 'sheet-border': props.border }, `sheet-rounded-${props.rounded}`]"
+  >
+    <slot />
+  </component>
+</template>
+
+<style scoped>
+.sheet-color-surface {
+  background: var(--surface);
+}
+
+.sheet-color-info {
+  background: var(--info-soft);
+}
+
+.sheet-border {
+  border: 1px solid var(--border);
+}
+
+.sheet-rounded-none {
+  border-radius: 0;
+}
+
+.sheet-rounded-default {
+  border-radius: var(--radius);
+}
+</style>
+```
 
 ### Imports go down the tiers
 **Priority:** Strongly Recommended · **Enforced by:** [local/import-direction](linting.md#localimport-direction), review (for domain folders)
@@ -326,7 +436,7 @@ import SettingsTrigger from '@/components/settings/SettingsTrigger.vue';
 ### `composables/` holds every composable
 **Priority:** Essential · **Enforced by:** `local/folder-structure`, `local/composable-shape`
 
-`composables/` has one composable per file, named `useX.js` (`useX.ts` in a [TypeScript project](https://github.com/codrasil/coding/blob/91fe5553c83289e64274aea60ca9b8b443d502d7/typescript/README.md)) and exporting `useX`. Logic that is not a component, a directive or an API call is a composable. See [Composables](composables.md).
+`composables/` has one composable per file, named `useX.js` (`useX.ts` in a [TypeScript project](https://github.com/codrasil/coding/blob/c78384bbc2c63fe93efa92c44801415fab8dcc00/typescript/README.md)) and exporting `useX`. Logic that is not a component, a directive or an API call is a composable. See [Composables](composables.md).
 
 <details><summary>Bad</summary>
 
