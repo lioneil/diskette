@@ -12,7 +12,7 @@ const { isWorking, retry } = useRetryButton(() => emit('retry'));
 
 <template>
   <Banner variant="warning" title="Diskette server is offline." point-at="dk-live">
-    <template #icon><IconUnplug /></template>
+    <template #icon><IconUnplug size="large" /></template>
     <template #actions>
       <Button variant="outline" size="x-small" :disabled="isWorking" :aria-busy="isWorking" @click="retry">
         <IconRefreshCw class="offline-banner-retry-icon" :class="{ spin: isWorking }" />
@@ -27,7 +27,7 @@ const { isWorking, retry } = useRetryButton(() => emit('retry'));
   font-size: 14px;
 }
 @media (prefers-reduced-motion: reduce) {
-  .dk-banner :deep(.spin) {
+  .offline-banner-retry-icon.spin {
     animation: none;
   }
 }

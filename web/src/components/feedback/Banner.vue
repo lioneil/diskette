@@ -1,16 +1,23 @@
 <script setup>
 import { useTemplateRef } from 'vue';
+import Flex from '@/components/containers/Flex.vue';
+import Sheet from '@/components/containers/Sheet.vue';
 import { useCaretTo } from '@/composables/useCaretTo.js';
+import { useComponentElement } from '@/composables/useComponentElement.js';
 
 // A full-width banner. With pointAt it grows a caret that points up at the element with that id.
 const props = defineProps({
+  /** The color of the banner and its icon. */
   variant: {
-    type: String,
+    type: /** @type {import('vue').PropType<'info' | 'success' | 'warning' | 'error'>} */ (String),
     default: 'info',
     validator: (/** @type {string} */ v) => ['info', 'success', 'warning', 'error'].includes(v),
   },
+  /** The heading line. */
   title: { type: String, required: true },
+  /** A line of detail under the title. */
   body: { type: String, default: '' },
+  /** The id of the element the caret points at; no caret without it. */
   pointAt: { type: String, default: '' },
   /** `alert` interrupts a screen reader and `status` waits for a pause. */
   role: { type: /** @type {import('vue').PropType<'alert' | 'status'>} */ (String), default: 'alert' },
@@ -21,66 +28,103 @@ const props = defineProps({
 });
 
 const root = useTemplateRef('root');
-const caretStyle = useCaretTo(root, props.pointAt);
+const caretStyle = useCaretTo(useComponentElement(root), props.pointAt);
 </script>
 
 <template>
-  <div
+  <Sheet
     ref="root"
-    class="callout dk-banner"
-    :class="[variant, { pointing: pointAt, 'banner-inset': inset, 'banner-location-bottom': location === 'bottom' }]"
+    :color="variant"
+    rounded="none"
+    :border="location === 'top' ? 'b' : 't'"
     :role="role"
     :style="caretStyle"
+    :class="['banner', `banner-${variant}`, { 'banner-pointing': pointAt, 'banner-inset': inset }]"
   >
-    <slot name="icon" />
-    <span class="callout-title">{{ title }}</span>
-    <span v-if="body" class="callout-body">{{ body }}</span>
-    <span v-if="$slots.actions" class="callout-actions"><slot name="actions" /></span>
-  </div>
+    <Flex align="center" gap="default">
+      <slot name="icon" />
+      <Flex direction="column" gap="x-small" class="banner-text">
+        <strong class="banner-title">{{ title }}</strong>
+        <p v-if="body" class="banner-body">{{ body }}</p>
+      </Flex>
+      <Flex v-if="$slots.actions" gap="small" class="banner-actions"><slot name="actions" /></Flex>
+    </Flex>
+  </Sheet>
 </template>
 
 <style scoped>
-/* A banner's icon is 18px */
-:slotted(svg) {
-  font-size: 18px;
-}
-.dk-banner {
+.banner {
   flex-shrink: 0;
   margin: 0;
-  border-radius: 0;
-  border-bottom: 1px solid var(--border);
-}
-.dk-banner.callout {
   padding: 10px 16px;
-  align-items: center;
+  font-size: var(--fs-md);
+  line-height: 1.45;
 }
-.dk-banner .callout-actions {
-  grid-column: 3;
-  grid-row: 1 / span 2;
-  margin: 0;
-}
-.dk-banner code {
-  font-family: var(--font-mono);
-  font-size: 0.92em;
-}
-.banner-location-bottom {
-  border-top: 1px solid var(--border);
-  border-bottom: 0;
-}
+
 .banner-inset {
   flex-shrink: initial;
 }
-.dk-banner.dk-entering:not(.banner-inset) {
+
+.banner-text {
+  flex: 1;
+}
+
+.banner-title {
+  font-weight: 600;
+}
+
+.banner-body {
+  margin: 0;
+  color: var(--text);
+}
+
+.banner-actions {
+  margin: 0;
+}
+
+.banner :deep(code) {
+  font-family: var(--font-mono);
+  font-size: 0.92em;
+}
+
+.banner :slotted(svg) {
+  flex-shrink: 0;
+  margin-top: 1px;
+  color: var(--info);
+}
+
+.banner-success :slotted(svg) {
+  color: var(--success);
+}
+
+.banner-warning :slotted(svg) {
+  color: var(--warning);
+}
+
+.banner-error :slotted(svg) {
+  color: var(--error);
+}
+
+.banner.dk-entering:not(.banner-inset) {
   animation: dk-drop var(--dur) var(--ease-out);
 }
-.dk-banner.dk-leaving:not(.banner-inset) {
+
+.banner.dk-leaving:not(.banner-inset) {
   animation: dk-fade-out 140ms var(--ease) forwards;
 }
+
+@media (prefers-reduced-motion: reduce) {
+  .banner {
+    animation: none !important;
+  }
+}
+
 /* The caret points up at the target element; the banner root sets no z-index, so the caret draws over what is above it */
-.dk-banner.pointing {
+.banner-pointing {
   position: relative;
 }
-.dk-banner.pointing::before {
+
+.banner-pointing::before {
   content: '';
   position: absolute;
   top: -6px;

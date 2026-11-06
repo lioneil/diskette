@@ -2,6 +2,7 @@
 import { toRef, useId, useTemplateRef } from 'vue';
 import Flex from '@/components/containers/Flex.vue';
 import ModalHeader from '@/components/containers/ModalHeader.vue';
+import Sheet from '@/components/containers/Sheet.vue';
 import { useComponentElement } from '@/composables/useComponentElement.js';
 import { useEscapeClose } from '@/composables/useEscapeClose.js';
 import { useFocusTrap } from '@/composables/useFocusTrap.js';
@@ -67,21 +68,25 @@ useFocusTrap(useComponentElement(dialog), true);
     :class="['modal-scrim', { 'modal-scrim-sheet': sheet, 'modal-scrim-top': location === 'top' }]"
     @mousedown.self="emit('close')"
   >
-    <Flex
+    <Sheet
       v-bind="elementAttrs"
       ref="dialog"
       tag="section"
-      direction="column"
-      gap="none"
+      border
+      border-color="strong"
+      rounded="dialog"
+      elevation="dialog"
       :class="['modal', { flushed: flush }, contentClass]"
       :style="sizeStyle"
       role="dialog"
       aria-modal="true"
       :aria-labelledby="title ? titleId : undefined"
     >
-      <ModalHeader v-if="title" :title="title" />
-      <slot />
-    </Flex>
+      <Flex direction="column" gap="none" class="modal-content">
+        <ModalHeader v-if="title" :title="title" />
+        <slot />
+      </Flex>
+    </Sheet>
   </Flex>
 </template>
 
@@ -96,15 +101,18 @@ useFocusTrap(useComponentElement(dialog), true);
 }
 
 .modal {
+  display: flex;
+  flex-direction: column;
   width: 100%;
   max-width: var(--modal-max-width, 480px);
   max-height: var(--modal-max-height, calc(100dvh - 40px));
-  background: var(--surface);
-  border: 1px solid var(--border-strong);
-  border-radius: var(--radius-dialog);
-  box-shadow: var(--shadow-dialog);
   padding: 20px 22px 22px;
   animation: rise var(--dur) var(--ease-out);
+}
+
+/* The content takes the height the capped dialog leaves, so a body scrolls inside it */
+.modal-content {
+  min-height: 0;
 }
 
 .modal.flushed {

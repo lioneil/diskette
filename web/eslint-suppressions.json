@@ -122,11 +122,6 @@
       "count": 1
     }
   },
-  "src/components/containers/Popover.vue": {
-    "local/molecule-elements": {
-      "count": 1
-    }
-  },
   "src/components/controls/Button.vue": {
     "local/class-name-prefix": {
       "count": 1
@@ -225,14 +220,6 @@
     },
     "vue/no-restricted-html-elements": {
       "count": 7
-    }
-  },
-  "src/components/feedback/Banner.vue": {
-    "jsdoc/require-jsdoc": {
-      "count": 4
-    },
-    "local/class-name-prefix": {
-      "count": 20
     }
   },
   "src/components/feedback/ConfirmDialog.vue": {
@@ -391,7 +378,7 @@
       "count": 1
     },
     "local/class-name-prefix": {
-      "count": 3
+      "count": 2
     }
   },
   "src/components/shells/PageHeader.vue": {
