@@ -43,7 +43,7 @@ func (s *Server) serveMCP(w http.ResponseWriter, r *http.Request) {
 	}
 	if !known {
 		w.Header().Set("WWW-Authenticate", "Bearer")
-		writeJSON(w, http.StatusUnauthorized, api.ErrorEnvelope{Error: api.Error{Code: "unauthorized", Message: "the MCP endpoint needs a bearer token", Hint: "run diskette mcp token HANDLE and send it as Authorization: Bearer TOKEN"}})
+		writeJSON(w, http.StatusUnauthorized, api.ErrorEnvelope{Error: api.Error{Code: "unauthorized", Message: "bearer token is required", Hint: "run diskette mcp token HANDLE and send it as Authorization: Bearer TOKEN"}})
 		return
 	}
 	agent, err := s.agent(handle)

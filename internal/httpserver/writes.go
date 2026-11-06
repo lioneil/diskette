@@ -63,7 +63,7 @@ func decodeBody(w http.ResponseWriter, r *http.Request, v any) bool {
 	case errors.As(err, &tooBig):
 		message = "the request body is over 1 MiB"
 	case errors.Is(err, io.EOF):
-		message = "the request needs a JSON body"
+		message = "request body is required"
 	case strings.HasPrefix(err.Error(), "json: unknown field "):
 		message = strings.TrimPrefix(err.Error(), "json: ")
 	}

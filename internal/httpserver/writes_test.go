@@ -115,7 +115,7 @@ func TestBadWritesAreRefusedWithTheirStatus(t *testing.T) {
 		{"POST", "/api/v1/tickets", huge, 400, `{"error":{"code":"validation","message":"the request body is over 1 MiB"}}`},
 		{"POST", "/api/v1/tickets", `{"title":`, 400, `{"error":{"code":"validation","message":"the request body is not valid JSON: unexpected EOF"}}`},
 		{"POST", "/api/v1/tickets", `{"title":"A"} {}`, 400, `{"error":{"code":"validation","message":"the request body is not valid JSON: more than one JSON value"}}`},
-		{"POST", "/api/v1/tickets", "", 400, `{"error":{"code":"validation","message":"the request needs a JSON body"}}`},
+		{"POST", "/api/v1/tickets", "", 400, `{"error":{"code":"validation","message":"request body is required"}}`},
 		{"POST", "/api/v1/tickets", `{"title":"A","priority":"Hihg"}`, 422, `{"error":{"code":"validation","message":"priority \"Hihg\" is not valid","hint":"did you mean High?"}}`},
 		{"POST", "/api/v1/tickets", `{"title":"A","priority":"Lowest"}`, 422, `{"error":{"code":"validation","message":"priority \"Lowest\" is not valid","hint":"use Trivial"}}`},
 		{"PATCH", "/api/v1/tickets/ABC-0099", `{"title":"A","expected_hash":"x"}`, 404, `{"error":{"code":"not_found","message":"no ticket ABC-0099","hint":"run diskette list --all to see every code"}}`},
@@ -441,7 +441,7 @@ func TestASprintWriteIsRefusedWithItsStatus(t *testing.T) {
 	}
 	missingHash := `{"error":{"code":"validation","message":"an edit needs expected_hash","hint":"send the hash the edit started from"}}`
 	run([]refusal{
-		{"POST", "/api/v1/sprints", `{"name":""}`, 422, `{"error":{"code":"validation","message":"a sprint needs a name"}}`},
+		{"POST", "/api/v1/sprints", `{"name":""}`, 422, `{"error":{"code":"validation","message":"sprint name is required"}}`},
 		{"POST", "/api/v1/sprints", `{"name":"A","start":"soon"}`, 422, `{"error":{"code":"validation","message":"start \"soon\" is not a YYYY-MM-DD date"}}`},
 		{"POST", "/api/v1/sprints", `{"name":"A","start":"2026-11-16","end":"2026-11-01"}`, 422, `{"error":{"code":"validation","message":"end 2026-11-01 is before start 2026-11-16"}}`},
 		{"POST", "/api/v1/sprints", `{"name":"A","colour":"red"}`, 400, `{"error":{"code":"validation","message":"unknown field \"colour\""}}`},
@@ -460,7 +460,7 @@ func TestASprintWriteIsRefusedWithItsStatus(t *testing.T) {
 		{"POST", "/api/v1/sprints/SPRINT-0001/start", "", 422, `{"error":{"code":"validation","message":"SPRINT-0001 is active","hint":"only a planned sprint can start"}}`},
 		{"POST", "/api/v1/sprints/SPRINT-0002/complete", "", 422, `{"error":{"code":"validation","message":"SPRINT-0002 is not active","hint":"only the active sprint can be completed"}}`},
 		{"PATCH", "/api/v1/sprints/SPRINT-0001", `{"start":"2026-11-04","expected_hash":"HASH"}`, 422, `{"error":{"code":"validation","message":"SPRINT-0001 is active","hint":"only its end can change once it has started"}}`},
-		{"PATCH", "/api/v1/sprints/SPRINT-0001", `{"end":"","expected_hash":"HASH"}`, 422, `{"error":{"code":"validation","message":"an active sprint needs an end date"}}`},
+		{"PATCH", "/api/v1/sprints/SPRINT-0001", `{"end":"","expected_hash":"HASH"}`, 422, `{"error":{"code":"validation","message":"end date is required for an active sprint"}}`},
 	})
 
 	if _, err := svc.CompleteSprint("SPRINT-0001"); err != nil {
