@@ -391,17 +391,17 @@ Found while building Task 2.2: a tracker repository holds `order:` on its ticket
 
 **Breaking cases:** a tracker lane with `order: 20` above `order: 10` comes out ranked by `order`, so the board shows the tracker's lane order; an import with no `order:` anywhere writes no `rank:` beyond what the repair would give.
 
-- [ ] **Step 1: Write the failing test**: `TestImportMovesTicketsDocsAndLinks` expects `Problems` empty again, the imported ticket holds `rank:` and no `order:`; a new test with two tickets in one tracker column, `order: 20` on the lower code and `order: 10` on the higher, lists the higher code first after import.
-- [ ] **Step 2: Run it, watch it fail** on the `order` problem. Record `Failure seen: <test>: <assertion line>`.
-- [ ] **Step 3: Minimal implementation:** `Import` runs the order repair after `p.apply`.
-- [ ] **Step 4: Run it, watch it pass**, then `go test ./...`.
-- [ ] **Step 5: Commit**: `git add -A && git commit -m "fix: rank imported tickets by their tracker order"`.
+- [x] **Step 1: Write the failing test**: `TestImportMovesTicketsDocsAndLinks` expects `Problems` empty again, the imported ticket holds `rank:` and no `order:`; a new test with two tickets in one tracker column, `order: 20` on the lower code and `order: 10` on the higher, lists the higher code first after import.
+- [x] **Step 2: Run it, watch it fail** on the `order` problem. Record `Failure seen: <test>: <assertion line>`.
+- [x] **Step 3: Minimal implementation:** `Import` runs the order repair after `p.apply`.
+- [x] **Step 4: Run it, watch it pass**, then `go test ./...`.
+- [x] **Step 5: Commit**: `git add -A && git commit -m "fix: rank imported tickets by their tracker order"`.
 
 ### Testing
 
-- [ ] **Unit** · `internal/health/health_test.go` (`TestScanFindsATicketThatStillHoldsOrder`, `TestScanFindsTicketsThatShareARank`, `TestScanFindsNothingInAMigratedRepository`, `TestMigrationOrderFollowsTheSequence`, `TestMigrationOrdersUnrankedByColumnThenOrderThenCode`, `TestSeparateTiesKeepsTheOrderAndWritesOnlyTheTies`).
-- [ ] **Feature** · `internal/health/health_test.go` (`TestFixMigratesAnOldRepository`, `TestFixSeparatesATieInAMigratedRepository`, `TestFixOrderIsIdempotent`, `TestFixOrderSkipsAFileThatDoesNotParse`) and `internal/cli` (`doctor` prints the problem and the repair line).
-- [ ] **Verification** · Spec VP-5 and VP-6: tick only after Verified when holds (use the `verification` skill).
+- [x] **Unit** · `internal/health/health_test.go` (`TestScanFindsATicketThatStillHoldsOrder`, `TestScanFindsTicketsThatShareARank`, `TestScanFindsNothingInAMigratedRepository`, `TestMigrationOrderFollowsTheSequence`, `TestMigrationOrdersUnrankedByColumnThenOrderThenCode`, `TestSeparateTiesKeepsTheOrderAndWritesOnlyTheTies`).
+- [x] **Feature** · `internal/health/health_test.go` (`TestFixMigratesAnOldRepository`, `TestFixSeparatesATieInAMigratedRepository`, `TestFixOrderIsIdempotent`, `TestFixOrderSkipsAFileThatDoesNotParse`) and `internal/cli` (`doctor` prints the problem and the repair line).
+- [x] **Verification** · Spec VP-5 and VP-6: tick only after Verified when holds (use the `verification` skill).
 
 ##### Manual *(covers VP-5, VP-6)*
 1. Build: `cd /storage/development/lioneil/diskette/.claude/worktrees/DEV-0133 && go build -o /tmp/diskette-0133 ./cmd/diskette`.
