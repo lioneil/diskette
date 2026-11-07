@@ -60,7 +60,7 @@ const { isConnected, retry } = useLiveUpdates();
   flex: 1;
   display: flex;
   min-height: 0;
-  overflow: hidden;
+  overflow: clip;
 }
 .dk-main {
   flex: 1;
