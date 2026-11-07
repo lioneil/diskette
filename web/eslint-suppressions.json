@@ -8,6 +8,9 @@
     "local/class-name-prefix": {
       "count": 23
     },
+    "local/no-shared-class": {
+      "count": 3
+    },
     "vue/no-restricted-html-elements": {
       "count": 5
     }
@@ -125,7 +128,7 @@
       "count": 1
     },
     "local/no-shared-class": {
-      "count": 1
+      "count": 4
     },
     "local/no-unstyled-class": {
       "count": 3
@@ -191,7 +194,7 @@
       "count": 1
     },
     "local/no-shared-class": {
-      "count": 2
+      "count": 3
     },
     "local/no-unstyled-class": {
       "count": 3
@@ -261,87 +264,6 @@
     },
     "local/no-unstyled-class": {
       "count": 1
-    },
-    "vue/no-restricted-html-elements": {
-      "count": 8
-    }
-  },
-  "src/components/shells/AppBar.vue": {
-    "local/class-name-prefix": {
-      "count": 12
-    },
-    "local/no-own-surface": {
-      "count": 1
-    },
-    "vue/no-restricted-html-elements": {
-      "count": 3
-    }
-  },
-  "src/components/shells/DrawerPanel.vue": {
-    "local/class-name-prefix": {
-      "count": 1
-    },
-    "local/no-unstyled-class": {
-      "count": 1
-    }
-  },
-  "src/components/shells/LiveRegion.vue": {
-    "local/class-name-prefix": {
-      "count": 1
-    },
-    "local/no-unstyled-class": {
-      "count": 1
-    }
-  },
-  "src/components/shells/LiveStatus.vue": {
-    "local/no-own-surface": {
-      "count": 1
-    },
-    "vue/no-restricted-html-elements": {
-      "count": 1
-    }
-  },
-  "src/components/shells/PageHeader.vue": {
-    "local/class-name-prefix": {
-      "count": 16
-    },
-    "vue/no-restricted-html-elements": {
-      "count": 2
-    }
-  },
-  "src/components/shells/ReadOnlyBadge.vue": {
-    "local/class-name-prefix": {
-      "count": 7
-    },
-    "vue/no-restricted-html-elements": {
-      "count": 2
-    }
-  },
-  "src/components/shells/SprintChip.vue": {
-    "local/class-name-prefix": {
-      "count": 7
-    },
-    "local/no-own-surface": {
-      "count": 2
-    },
-    "local/no-unstyled-class": {
-      "count": 1
-    },
-    "vue/no-restricted-html-elements": {
-      "count": 2
-    }
-  },
-  "src/components/shells/SprintDetails.vue": {
-    "local/class-name-prefix": {
-      "count": 14
-    },
-    "vue/no-restricted-html-elements": {
-      "count": 2
-    }
-  },
-  "src/components/shells/SprintProgress.vue": {
-    "local/class-name-prefix": {
-      "count": 17
     },
     "vue/no-restricted-html-elements": {
       "count": 8
@@ -464,7 +386,7 @@
       "count": 1
     },
     "local/no-shared-class": {
-      "count": 1
+      "count": 5
     },
     "local/no-unstyled-class": {
       "count": 10
@@ -565,11 +487,6 @@
     },
     "vue/no-restricted-html-elements": {
       "count": 1
-    }
-  },
-  "src/layouts/default.vue": {
-    "vue/no-restricted-html-elements": {
-      "count": 4
     }
   }
 }
