@@ -1,9 +1,12 @@
 <script setup>
 import Button from '@/components/controls/Button.vue';
 import CopyButton from '@/components/controls/CopyButton.vue';
+import Block from '@/components/containers/Block.vue';
+import Flex from '@/components/containers/Flex.vue';
 import Kbd from '@/components/display/Kbd.vue';
 import { useDocumentDrawer } from '@/composables/useDocumentDrawer.js';
 import { useDocumentLabel } from '@/composables/useDocumentLabel.js';
+import { useMediaQuery } from '@/composables/useMediaQuery.js';
 
 /**
  * One document of a ticket, as a row: a toggle that reads it in the document drawer, pressed while it is the one
@@ -18,56 +21,54 @@ const props = defineProps({
 
 const { kind, fileName, icon, copyPath } = useDocumentLabel(() => props.doc);
 const { isOpen, toggle } = useDocumentDrawer();
+const isTouch = useMediaQuery('(hover: none)');
 </script>
 
 <template>
-  <div class="dk-document-row" :class="{ selected: isOpen(doc.path) }">
+  <Flex align="center" gap="x-small" :class="['doc-section', { 'doc-section-selected': isOpen(doc.path) }]">
     <Button
       variant="bare"
-      class="dk-document-toggle"
+      class="doc-section-toggle"
       :data-doc-path="doc.path"
       :active="isOpen(doc.path)"
       :aria-label="`Read the ${doc.kind}, ${fileName}`"
       :aria-keyshortcuts="number <= 9 ? String(number) : undefined"
       @click="toggle(doc.path)"
     >
-      <component :is="icon" /><span class="kind">{{ kind }}</span
-      ><span class="file-name">{{ fileName }}</span
-      ><Kbd v-if="number <= 9" class="dk-document-number" aria-hidden="true">{{ number }}</Kbd>
+      <Flex tag="span" align="center" gap="small">
+        <component :is="icon" class="doc-section-icon" />
+        <Block tag="span" class="doc-section-kind">{{ kind }}</Block>
+        <Block tag="span" class="doc-section-file-name">{{ fileName }}</Block>
+        <Kbd v-if="number <= 9 && !isTouch" class="doc-section-number" aria-hidden="true">{{ number }}</Kbd>
+      </Flex>
     </Button>
     <CopyButton
-      class="xs dk-document-copy"
+      class="doc-section-copy"
       :aria-label="`Copy the path of ${fileName}`"
       title="Copy path"
       :copy="copyPath"
     />
-  </div>
+  </Flex>
 </template>
 
 <style scoped>
 /* A row reads as the file rows the accordion had: the kind icon, the kind, the file name, then the copy button. The
    open document's row is selected: accent-soft, with its icon and kind in the accent. */
-.dk-document-row {
-  display: flex;
-  align-items: center;
-  gap: 4px;
+.doc-section {
   margin: 0 -10px;
   padding-right: 8px;
   border-radius: var(--radius-sm);
   transition: background var(--dur-instant) var(--ease);
 }
-.dk-document-row:hover {
+.doc-section:hover {
   background: var(--hover);
 }
-.dk-document-row.selected {
+.doc-section.doc-section-selected {
   background: var(--accent-soft);
 }
-.dk-document-toggle {
+.doc-section-toggle {
   flex: 1;
   min-width: 0;
-  display: flex;
-  align-items: center;
-  gap: 9px;
   padding: 11px 10px;
   border: 0;
   border-radius: var(--radius-sm);
@@ -79,14 +80,14 @@ const { isOpen, toggle } = useDocumentDrawer();
   text-align: left;
   cursor: pointer;
 }
-.dk-document-toggle > :deep(svg) {
+.doc-section-icon {
   flex-shrink: 0;
   color: var(--text-dim);
 }
-.dk-document-toggle .kind {
+.doc-section-kind {
   flex-shrink: 0;
 }
-.dk-document-toggle .file-name {
+.doc-section-file-name {
   flex: 1;
   min-width: 0;
   font-weight: 400;
@@ -96,32 +97,27 @@ const { isOpen, toggle } = useDocumentDrawer();
   overflow: hidden;
   text-overflow: ellipsis;
 }
-.dk-document-toggle[aria-pressed='true'],
-.dk-document-toggle[aria-pressed='true'] > :deep(svg) {
+.doc-section-toggle[aria-pressed='true'],
+.doc-section-toggle[aria-pressed='true'] .doc-section-icon {
   color: var(--accent);
 }
-.dk-document-toggle:focus-visible,
-.dk-document-copy:focus-visible {
+.doc-section-toggle:focus-visible,
+.doc-section .doc-section-copy:focus-visible {
   outline: var(--focus-width) solid var(--accent);
   outline-offset: calc(var(--focus-width) * -1);
 }
-.dk-document-copy {
+.doc-section .doc-section-copy {
   flex-shrink: 0;
   color: var(--text-dim);
 }
-/* A row's number key shows while the row is hovered or focused, and never on a touch screen */
-.dk-document-number {
+/* A row's number key shows while the row is hovered or focused, and is left out on a touch screen */
+.doc-section-number {
   flex-shrink: 0;
   opacity: 0;
   transition: opacity var(--dur-fast) var(--ease);
 }
-.dk-document-row:hover .dk-document-number,
-.dk-document-row:focus-within .dk-document-number {
+.doc-section:hover .doc-section-number,
+.doc-section:focus-within .doc-section-number {
   opacity: 1;
-}
-@media (hover: none) {
-  .dk-document-number {
-    display: none;
-  }
 }
 </style>

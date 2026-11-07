@@ -190,7 +190,7 @@ export const useMarkdown = (props, host) => {
         const { svg } = await mermaid.render(`markdown-diagram-${++diagram}`, code.textContent);
         if (mine !== turn) return;
         const fig = document.createElement('div');
-        fig.className = 'mermaid';
+        fig.className = 'markdown-diagram';
         fig.innerHTML = svg;
         (code.closest('pre') || code).replaceWith(fig);
       } catch (err) {

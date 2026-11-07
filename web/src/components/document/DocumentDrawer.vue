@@ -1,12 +1,15 @@
 <script setup>
 import { computed, useId, useTemplateRef } from 'vue';
+import Block from '@/components/containers/Block.vue';
+import Flex from '@/components/containers/Flex.vue';
+import SheetGrabber from '@/components/containers/SheetGrabber.vue';
 import Button from '@/components/controls/Button.vue';
+import CloseButton from '@/components/controls/CloseButton.vue';
 import CopyButton from '@/components/controls/CopyButton.vue';
 import SkeletonLines from '@/components/feedback/SkeletonLines.vue';
 import IconArrowLeft from '@/components/icons/IconArrowLeft.vue';
 import IconExternalLink from '@/components/icons/IconExternalLink.vue';
 import InfoNote from '@/components/feedback/InfoNote.vue';
-import IconX from '@/components/icons/IconX.vue';
 import DrawerBody from '@/components/shells/DrawerBody.vue';
 import DrawerHeader from '@/components/shells/DrawerHeader.vue';
 import DrawerPanel from '@/components/shells/DrawerPanel.vue';
@@ -16,6 +19,7 @@ import OutlineRail from './OutlineRail.vue';
 import { useDocumentDrawer } from '@/composables/useDocumentDrawer.js';
 import { useDocumentFile } from '@/composables/useDocumentFile.js';
 import { useDocumentLabel } from '@/composables/useDocumentLabel.js';
+import { useMediaQuery } from '@/composables/useMediaQuery.js';
 
 /**
  * The document drawer: one of the ticket's documents, rendered at a reading width beside the ticket drawer, or over
@@ -45,7 +49,9 @@ const id = useId();
 const bodyBox = useTemplateRef('bodyBox');
 const body = computed(() => bodyBox.value?.scroller ?? null);
 const outline = useTemplateRef('outline');
-const title = useTemplateRef('title');
+const titleBox = useTemplateRef('title');
+const title = computed(() => titleBox.value?.$el ?? null);
+const isPhone = useMediaQuery('(max-width: 760px)');
 const { kind, fileName, icon, fileUrl, copyPath } = useDocumentLabel(() => props.doc);
 // Read once on purpose: only a fresh mount takes the focus, and a swap to another document keeps it on the row.
 const { text, failure, isLoading } = useDocumentFile(() => props.doc, { body, title, focus: props.focusOnOpen });
@@ -55,18 +61,17 @@ const { close } = useDocumentDrawer();
 <template>
   <DrawerPanel
     tag="section"
-    class="document-drawer"
-    :class="{ cover }"
+    :class="['document-drawer', { 'document-drawer-cover': cover }]"
     role="region"
     :aria-labelledby="id"
     :style="{ '--document-drawer-final-width': `${finalWidth}px` }"
     :panel="panel"
     label="Resize the document panel"
     :margin="margin"
-    :handles="!cover"
+    :handles="!cover && !panel.moving.value"
   >
-    <div class="document-drawer-clip">
-      <div class="grabber"></div>
+    <Flex direction="column" class="document-drawer-clip">
+      <SheetGrabber v-if="isPhone" />
       <DrawerHeader class="document-drawer-header">
         <Button
           v-if="cover"
@@ -78,12 +83,12 @@ const { close } = useDocumentDrawer();
         >
           <IconArrowLeft />
         </Button>
-        <component :is="icon" class="document-drawer-kind" />
-        <h2 :id="id" ref="title" class="document-drawer-title" tabindex="-1">
-          <span class="kind">{{ kind }}</span
-          ><span class="file-name">{{ fileName }}</span>
-        </h2>
-        <CopyButton class="sm" title="Copy file path" :aria-label="`Copy the path of ${fileName}`" :copy="copyPath" />
+        <component :is="icon" size="large" class="document-drawer-kind" />
+        <Flex :id="id" ref="title" tag="h2" tabindex="-1" align="baseline" gap="small" class="document-drawer-title">
+          <Block tag="span">{{ kind }}</Block>
+          <Block tag="span" class="document-drawer-file-name">{{ fileName }}</Block>
+        </Flex>
+        <CopyButton title="Copy file path" :aria-label="`Copy the path of ${fileName}`" :copy="copyPath" />
         <Button
           icon
           :href="fileUrl"
@@ -94,42 +99,41 @@ const { close } = useDocumentDrawer();
         >
           <IconExternalLink />
         </Button>
-        <Button
+        <CloseButton
           v-if="!cover"
-          icon
-          class="document-drawer-close"
-          :aria-label="`Close the ${doc.kind}`"
+          :label="`Close the ${doc.kind}`"
           title="Close (Esc)"
           @click="close({ returnFocus: true })"
-        >
-          <IconX />
-        </Button>
+        />
       </DrawerHeader>
-      <OutlineRail ref="outline" :scroller="body" />
+      <OutlineRail ref="outline" :scroller="body" class="document-drawer-outline" />
       <DrawerBody ref="bodyBox" reading :indent="!!outline?.shown" class="document-drawer-body">
         <Transition name="document-drawer-swap" mode="out-in">
-          <div :key="doc.path">
+          <Block :key="doc.path">
             <SkeletonLines v-if="isLoading" aria-label="Loading the document" title />
             <InfoNote v-else-if="failure" variant="warning" role="alert"
               >{{ failure.message }} {{ failure.hint }}</InfoNote
             >
-            <template v-else-if="text !== null">
-              <article v-if="text.trim()" class="document-drawer-reading" :data-kind="doc.kind">
-                <Markdown :source="text" :path="doc.path" :root="root" />
-              </article>
-              <MarkdownWindow v-else>This file is empty.</MarkdownWindow>
-            </template>
-          </div>
+            <Block
+              v-else-if="text !== null && text.trim()"
+              tag="article"
+              class="document-drawer-reading"
+              :data-kind="doc.kind"
+            >
+              <Markdown :source="text" :path="doc.path" :root="root" reading />
+            </Block>
+            <MarkdownWindow v-else-if="text !== null">This file is empty.</MarkdownWindow>
+          </Block>
         </Transition>
       </DrawerBody>
-    </div>
+    </Flex>
   </DrawerPanel>
 </template>
 
 <style scoped>
 /* The document drawer: right of the ticket drawer it is part of, as wide as the stack's document width, with the
    same surface and header height. Covering the ticket, it takes the ticket drawer's own box. */
-.document-drawer.drawer-panel {
+.document-drawer {
   position: absolute;
   top: 0;
   bottom: 0;
@@ -137,7 +141,7 @@ const { close } = useDocumentDrawer();
   width: var(--document-drawer-width);
   z-index: 1;
 }
-.document-drawer.cover.drawer-panel {
+.document-drawer.document-drawer-cover {
   left: 0;
   right: 0;
   width: auto;
@@ -145,10 +149,10 @@ const { close } = useDocumentDrawer();
   box-shadow: var(--shadow-panel);
 }
 /* Covering the ticket, and on a phone: revealed from the right edge over the ticket, and hidden back towards it */
-.document-drawer.cover.document-drawer-enter-active {
+.document-drawer.document-drawer-cover.document-drawer-enter-active {
   animation: document-drawer-reveal 280ms var(--ease-out);
 }
-.document-drawer.cover.document-drawer-leave-active {
+.document-drawer.document-drawer-cover.document-drawer-leave-active {
   animation: document-drawer-hide 180ms var(--ease) forwards;
 }
 @keyframes document-drawer-reveal {
@@ -174,24 +178,15 @@ const { close } = useDocumentDrawer();
 .document-drawer-clip {
   position: absolute;
   inset: 0;
-  display: flex;
-  flex-direction: column;
   overflow: hidden;
-}
-.document-drawer .grabber {
-  display: none;
 }
 .document-drawer-kind {
   flex-shrink: 0;
-  font-size: 18px;
   color: var(--text-dim);
 }
 .document-drawer-title {
   flex: 1;
   min-width: 0;
-  display: flex;
-  align-items: baseline;
-  gap: 9px;
   margin: 0 4px 0 3px;
   font-family: var(--font-sans);
   font-size: var(--fs-md);
@@ -199,7 +194,7 @@ const { close } = useDocumentDrawer();
   line-height: 1.3;
   color: var(--text);
 }
-.document-drawer-title .file-name {
+.document-drawer-file-name {
   min-width: 0;
   font-size: var(--fs-xs);
   font-weight: 400;
@@ -221,81 +216,32 @@ const { close } = useDocumentDrawer();
   max-width: 66ch;
   margin: 0 auto;
 }
-.document-drawer-reading :deep(.markdown) {
-  font-size: var(--fs-base);
-  line-height: 1.7;
-}
-.document-drawer-reading :deep(.markdown h1) {
-  font-size: var(--fs-title-lg);
-  line-height: 1.2;
-  color: var(--heading);
-  margin: 0 0 12px;
-}
-.document-drawer-reading :deep(.markdown h2) {
-  font-size: 21px;
-  line-height: 1.25;
-  color: var(--heading);
-  margin: 36px 0 8px;
-}
-.document-drawer-reading :deep(.markdown h3) {
-  font-size: var(--fs-title-sm);
-  line-height: 1.3;
-  color: var(--heading);
-  margin: 26px 0 6px;
-}
-.document-drawer-reading :deep(.markdown :is(h1, h2, h3)) {
-  scroll-margin-top: 16px;
-}
-.document-drawer-reading :deep(.markdown :is(p, ul, ol, pre, table)) {
-  margin: 0 0 14px;
-}
-.document-drawer-reading :deep(.markdown :is(ul, ol)) {
-  padding-left: 22px;
-}
-.document-drawer-reading :deep(.markdown li + li) {
-  margin-top: 6px;
-}
-.document-drawer-reading :deep(.markdown pre) {
-  font-size: 13px;
-  line-height: 1.55;
-  padding: 12px 14px;
-}
-.document-drawer-reading :deep(.markdown table) {
-  font-size: var(--fs-md);
-  line-height: 1.5;
-}
-.document-drawer-reading :deep(.markdown :is(th, td)) {
-  padding: 6px 10px;
-  vertical-align: top;
-}
 
 /* Opening or closing beside the ticket: the widths glide in the ticket drawer while this one lays out its content at
-   its final width against its right edge, so nothing reflows, and hides its handles. The header, then the body, fade
+   its final width against its right edge, so nothing reflows. The header, then the body, fade
    in once the drawer is in place; closing fades them out at once. */
 .document-drawer:is(.document-drawer-enter-active, .document-drawer-leave-active) {
   overflow: hidden;
 }
-.document-drawer:not(.cover):is(.document-drawer-enter-active, .document-drawer-leave-active) .document-drawer-clip {
+.document-drawer:not(.document-drawer-cover):is(.document-drawer-enter-active, .document-drawer-leave-active)
+  .document-drawer-clip {
   left: auto;
   width: var(--document-drawer-final-width);
 }
-.document-drawer:is(.document-drawer-enter-active, .document-drawer-leave-active) :deep(.resize-handle) {
-  display: none;
-}
 .document-drawer-header,
 .document-drawer-body,
-.document-drawer-clip .outline-rail {
+.document-drawer-clip .document-drawer-outline {
   transition: opacity 200ms var(--ease-out);
 }
 .document-drawer-body,
-.document-drawer-clip .outline-rail {
+.document-drawer-clip .document-drawer-outline {
   transition-delay: 70ms;
 }
-.document-drawer-enter-active :is(.document-drawer-header, .document-drawer-body, .outline-rail) {
+.document-drawer-enter-active :is(.document-drawer-header, .document-drawer-body, .document-drawer-outline) {
   opacity: 0;
   transition: none;
 }
-.document-drawer-leave-active :is(.document-drawer-header, .document-drawer-body, .outline-rail) {
+.document-drawer-leave-active :is(.document-drawer-header, .document-drawer-body, .document-drawer-outline) {
   opacity: 0;
   transition: opacity 80ms var(--ease);
 }
@@ -310,25 +256,13 @@ const { close } = useDocumentDrawer();
 }
 @media (max-width: 760px) {
   /* On a phone the document is a sheet over the ticket's sheet, in the same place and with the same corners */
-  .document-drawer.cover.drawer-panel {
+  .document-drawer.document-drawer-cover {
     border-left: 0;
     border-radius: inherit;
     box-shadow: none;
   }
   .document-drawer-clip {
     border-radius: inherit;
-  }
-  .document-drawer .grabber {
-    display: block;
-    width: 36px;
-    height: 4px;
-    border-radius: 4px;
-    background: var(--border-strong);
-    margin: 8px auto 0;
-    flex-shrink: 0;
-  }
-  .document-drawer-reading :deep(.markdown h1) {
-    font-size: var(--fs-title);
   }
 }
 </style>

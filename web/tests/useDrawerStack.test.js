@@ -234,6 +234,17 @@ describe('the drawer stack', () => {
     expect(s.moving.value).toEqual({ duration: 180, easing: 'var(--ease)' });
   });
 
+  it('tells the document panel it is moving while the widths glide', async () => {
+    vi.useFakeTimers();
+    const s = make();
+    expect(s.document.moving.value).toBe(false);
+    s.state.open.value = true;
+    await nextTick();
+    expect(s.document.moving.value).toBe(true);
+    vi.advanceTimersByTime(320);
+    expect(s.document.moving.value).toBe(false);
+  });
+
   it('places a document that arrives with its ticket at once', async () => {
     const s = make({ code: '' });
     s.state.code.value = 'DEV-0010';

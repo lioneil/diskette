@@ -1,16 +1,21 @@
+<script setup>
+import Block from '@/components/containers/Block.vue';
+
+/** A note that reads like rendered Markdown text, in the dim color of a placeholder. */
+</script>
+
 <template>
-  <div class="dk-markdown-window"><slot /></div>
+  <Block class="markdown-window"><slot /></Block>
 </template>
 
 <style scoped>
-/* A note that reads like rendered Markdown text, in the dim color of a placeholder */
-.dk-markdown-window {
+.markdown-window {
   font-size: var(--fs-ui);
   line-height: 1.6;
   color: var(--text-dim);
   overflow-wrap: anywhere;
 }
-.dk-markdown-window :deep(code) {
+.markdown-window :deep(code) {
   font-family: var(--font-mono);
   font-size: 0.86em;
   background: var(--surface-2);
