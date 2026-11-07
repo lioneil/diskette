@@ -71,7 +71,7 @@ const offered = (t, f) => !(f === 'parent' && t.type === 'epic');
  *   draft: import('vue').Ref<{ points: string, due: string, label: string }>,
  *   menus: import('vue').ComputedRef<{ type: import('@/composables/useDropMenu.js').MenuItem[], priority: import('@/composables/useDropMenu.js').MenuItem[], column: import('@/composables/useDropMenu.js').MenuItem[], assignee: import('@/composables/useDropMenu.js').MenuItem[], sprint: import('@/composables/useDropMenu.js').MenuItem[], parent: import('@/composables/useDropMenu.js').MenuItem[], add: import('@/composables/useDropMenu.js').MenuItem[] }>,
  *   names: import('vue').ComputedRef<{ type: string, priority: string, column: string, assignee: string }>,
- *   chips: import('vue').ComputedRef<Array<{ field: string, text: string, label: string, menu?: string, tone?: string }>>,
+ *   chips: import('vue').ComputedRef<Array<{ field: string, text: string, label: string, menu?: string, color?: 'error' | null, variant?: 'plain' }>>,
  *   pick: (field: string, key: string) => void,
  *   step: (field: string, key: string) => void,
  *   flushStep: () => void,
@@ -187,10 +187,10 @@ export const useTicketFields = (ticket, writes, els) => {
     due: (t) => ({
       text: `Due ${shortDay(t.due)}`,
       label: `Due: ${formatDay(t.due)}`,
-      tone: !t.resolved && t.due < today() ? 'dk-overdue' : '',
+      color: !t.resolved && t.due < today() ? 'error' : null,
     }),
     parent: (t) => ({ text: t.parent, label: `Parent: ${t.parent}`, menu: 'parent' }),
-    labels: (t) => ({ text: '', label: `Labels: ${t.labels.join(', ')}`, tone: 'dk-labs' }),
+    labels: (t) => ({ text: '', label: `Labels: ${t.labels.join(', ')}`, variant: 'plain' }),
   };
 
   const chips = computed(() => {

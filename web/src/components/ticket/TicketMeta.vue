@@ -1,30 +1,33 @@
 <script setup>
 import { computed, useTemplateRef } from 'vue';
+import Block from '@/components/containers/Block.vue';
+import Flex from '@/components/containers/Flex.vue';
 import Popover from '@/components/containers/Popover.vue';
 import Button from '@/components/controls/Button.vue';
 import Avatar from '@/components/images/Avatar.vue';
 import DropMenu from '@/components/containers/DropMenu.vue';
 import TextField from '@/components/controls/TextField.vue';
-import FadeTransition from '@/components/animations/FadeTransition.vue';
 import IconCalendar from '@/components/icons/IconCalendar.vue';
 import IconCornerDownRight from '@/components/icons/IconCornerDownRight.vue';
 import IconPlus from '@/components/icons/IconPlus.vue';
 import IconTimer from '@/components/icons/IconTimer.vue';
-import IconX from '@/components/icons/IconX.vue';
+import RelativeTime from '@/components/controls/RelativeTime.vue';
 import FieldChip from './FieldChip.vue';
+import LabelChip from './LabelChip.vue';
 import PriorityMark from './PriorityMark.vue';
 import TypeGlyph from './TypeGlyph.vue';
 import StatusDot from '@/components/feedback/StatusDot.vue';
 import { useBoard } from '@/composables/useBoard.js';
 import { useFormat } from '@/composables/useFormat.js';
-import { useLabels } from '@/composables/useLabels.js';
 import { useTicketFields } from '@/composables/useTicketFields.js';
 import { useTicketMeta } from '@/composables/useTicketMeta.js';
 
 // The ticket's fields as one wrapping row of chips under the title, then a quiet line of who opened it and when.
 // The four core fields always show; the others show once set, and Add offers the ones still empty.
 const props = defineProps({
+  /** The ticket whose fields are shown. */
   ticket: { type: /** @type {import('vue').PropType<import('@/api/tickets.js').Detail>} */ (Object), required: true },
+  /** The ticket's write actions; without them the chips are read-only. */
   writes: {
     type: /** @type {import('vue').PropType<ReturnType<typeof import('@/composables/useTicketWrites.js').useTicketWrites>>} */ (
       Object
@@ -33,14 +36,14 @@ const props = defineProps({
   },
 });
 
-const root = useTemplateRef('root');
+const rootBox = useTemplateRef('rootBox');
+const root = computed(() => rootBox.value?.$el ?? null);
 const late = useTemplateRef('late');
 const popBox = useTemplateRef('popBox');
 const pop = computed(() => popBox.value?.$el ?? null);
 
 const { columnDot, columnTitle } = useBoard();
-const { formatDate, relativeTime, cap } = useFormat();
-const { labelClass } = useLabels();
+const { cap } = useFormat();
 const { prio, stamps } = useTicketMeta(() => props.ticket);
 const {
   canWrite,
@@ -76,8 +79,8 @@ defineExpose({ openField });
 </script>
 
 <template>
-  <div ref="root" class="dk-fields" @focusout="flushStep">
-    <div class="dk-props" role="group" aria-label="Ticket fields">
+  <Block ref="rootBox" @focusout="flushStep">
+    <Flex wrap gap="small" role="group" aria-label="Ticket fields" class="ticket-meta-fields">
       <FieldChip
         field="type"
         :label="names.type"
@@ -86,8 +89,8 @@ defineExpose({ openField });
         @pick="pick('type', $event)"
         @step="step('type', $event)"
       >
-        <span class="dk-slot"><TypeGlyph :type="ticket.type" /></span>
-        <span class="dk-val">{{ cap(ticket.type) }}</span>
+        <template #prepend><TypeGlyph :type="ticket.type" size="default" /></template>
+        {{ cap(ticket.type) }}
       </FieldChip>
       <FieldChip
         field="priority"
@@ -97,10 +100,8 @@ defineExpose({ openField });
         @pick="pick('priority', $event)"
         @step="step('priority', $event)"
       >
-        <span class="dk-slot"><PriorityMark :level="prio" /></span>
-        <span class="dk-val"
-          ><span class="dk-priority-value">{{ ticket.priority || 'None' }}</span></span
-        >
+        <template #prepend><PriorityMark :level="prio" /></template>
+        <strong class="ticket-meta-priority">{{ ticket.priority || 'None' }}</strong>
       </FieldChip>
       <FieldChip
         field="column"
@@ -110,8 +111,8 @@ defineExpose({ openField });
         @pick="pick('column', $event)"
         @step="step('column', $event)"
       >
-        <span class="dk-slot"><StatusDot :color="columnDot(ticket.column)" /></span>
-        <span class="dk-val">{{ columnTitle(ticket.column) }}</span>
+        <template #prepend><StatusDot :color="columnDot(ticket.column)" /></template>
+        {{ columnTitle(ticket.column) }}
       </FieldChip>
       <FieldChip
         field="assignee"
@@ -121,18 +122,19 @@ defineExpose({ openField });
         @pick="pick('assignee', $event)"
         @step="step('assignee', $event)"
       >
-        <span class="dk-slot">
-          <Avatar v-if="ticket.assignee" :handle="ticket.assignee" />
-          <Avatar v-else nobody title="Unassigned" />
-        </span>
-        <span v-if="ticket.assignee" class="dk-val">{{ ticket.assignee }}</span>
-        <span v-else class="dk-val dim">Unassigned</span>
+        <template #prepend>
+          <Avatar v-if="ticket.assignee" :handle="ticket.assignee" size="small" />
+          <Avatar v-else nobody title="Unassigned" size="small" />
+        </template>
+        <template v-if="ticket.assignee">{{ ticket.assignee }}</template>
+        <Block v-else tag="span" class="ticket-meta-unassigned">Unassigned</Block>
       </FieldChip>
 
       <FieldChip
         v-for="c in chips"
         :key="c.field"
-        :class="c.tone"
+        :color="c.color"
+        :variant="c.variant"
         :field="c.field"
         :label="c.label"
         :items="canWrite && c.menu ? menus[c.menu] : null"
@@ -143,54 +145,55 @@ defineExpose({ openField });
         @step="step(c.field, $event)"
         @open="togglePop(c.field)"
       >
-        <template v-if="c.field === 'labels'">
-          <span v-for="l in ticket.labels" :key="l" :class="['label', labelClass(l)]">{{ l }}</span>
+        <template v-if="c.field !== 'points' && c.field !== 'labels'" #prepend>
+          <IconTimer v-if="c.field === 'sprint'" size="small" />
+          <IconCalendar v-else-if="c.field === 'due'" size="small" />
+          <IconCornerDownRight v-else size="small" />
         </template>
-        <template v-else>
-          <span v-if="c.field !== 'points'" class="dk-slot">
-            <IconTimer v-if="c.field === 'sprint'" />
-            <IconCalendar v-else-if="c.field === 'due'" />
-            <IconCornerDownRight v-else />
-          </span>
-          <span class="dk-val">{{ c.text }}</span>
-        </template>
+        <Flex v-if="c.field === 'labels'" tag="span" inline gap="x-small">
+          <LabelChip v-for="l in ticket.labels" :key="l" :label="l" />
+        </Flex>
+        <template v-else>{{ c.text }}</template>
       </FieldChip>
 
       <FieldChip
         v-if="canWrite && menus.add.length"
-        class="dk-add"
+        variant="dashed"
         field="add"
         label="Add a field"
         :items="menus.add"
         role="menuitem"
         @pick="add"
       >
-        <IconPlus class="ticket-meta-add-icon" /><span>Add</span>
+        <template #prepend><IconPlus size="small" /></template>
+        Add
       </FieldChip>
-    </div>
+    </Flex>
 
-    <p class="dk-meta">
+    <Flex tag="p" wrap align="center" gap="small" class="ticket-meta-stamps">
       <template v-for="(s, i) in stamps" :key="s.label">
-        <span v-if="i" class="dk-sep" aria-hidden="true">&middot;</span>
-        <span v-if="s.label === 'Opened' && ticket.reporter"
-          ><Avatar :handle="ticket.reporter" />{{ ticket.reporter }} opened this
-          <time :datetime="s.iso" :title="formatDate(s.iso)">{{ relativeTime(s.iso) }}</time></span
-        >
-        <span v-else
-          >{{ s.label }} <time :datetime="s.iso" :title="formatDate(s.iso)">{{ relativeTime(s.iso) }}</time></span
-        >
+        <Block v-if="i" tag="span" aria-hidden="true">&middot;</Block>
+        <Flex v-if="s.label === 'Opened' && ticket.reporter" tag="span" inline align="center" gap="x-small">
+          <Avatar :handle="ticket.reporter" size="small" />
+          {{ ticket.reporter }} opened this
+          <RelativeTime class="ticket-meta-time" :iso="s.iso" />
+        </Flex>
+        <Flex v-else tag="span" inline align="center" gap="x-small">
+          {{ s.label }}
+          <RelativeTime class="ticket-meta-time" :iso="s.iso" />
+        </Flex>
       </template>
-    </p>
+    </Flex>
 
     <DropMenu v-if="canWrite" ref="late" :items="lateItems" role="menuitemradio" :keep-open="false" @pick="pickLate" />
 
     <Teleport to="body">
-      <FadeTransition>
+      <Transition name="ticket-meta-popover">
         <Popover
           v-if="shown"
           ref="popBox"
           open
-          class="dk-pop"
+          class="ticket-meta-popover"
           role="dialog"
           :aria-label="popName"
           tabindex="-1"
@@ -214,10 +217,10 @@ defineExpose({ openField });
               @commit="savePoints"
               @cancel="closePop(true)"
             />
-            <div class="dk-pop-act">
+            <Flex justify="end" gap="small" class="ticket-meta-popover-actions">
               <Button @click="closePop(true)">Cancel</Button>
               <Button variant="primary" @click="savePoints">Save</Button>
-            </div>
+            </Flex>
           </template>
 
           <template v-else-if="shown.field === 'due'">
@@ -233,21 +236,17 @@ defineExpose({ openField });
               @commit="saveDue"
               @cancel="closePop(true)"
             />
-            <div class="dk-pop-act">
+            <Flex justify="end" gap="small" class="ticket-meta-popover-actions">
               <Button :disabled="!ticket.due" @click="clearDue">Clear date</Button>
               <Button variant="primary" @click="saveDue">Done</Button>
-            </div>
+            </Flex>
           </template>
 
           <template v-else>
-            <span class="field-label">Labels</span>
-            <div v-if="ticket.labels?.length" class="dk-labels">
-              <span v-for="l in ticket.labels" :key="l" :class="['label', labelClass(l), 'dk-chip']"
-                >{{ l
-                }}<Button variant="bare" class="dk-chip-x" :aria-label="`Remove label ${l}`" @click="removeLabel(l)">
-                  <IconX /></Button
-              ></span>
-            </div>
+            <strong class="ticket-meta-popover-title">Labels</strong>
+            <Flex v-if="ticket.labels?.length" wrap align="center" gap="small">
+              <LabelChip v-for="l in ticket.labels" :key="l" :label="l" closable @close="removeLabel(l)" />
+            </Flex>
             <TextField
               v-model="draft.label"
               placeholder="Add label"
@@ -259,152 +258,60 @@ defineExpose({ openField });
               @commit="addLabel(draft.label)"
               @cancel="closePop(true)"
             />
-            <div class="dk-pop-act">
+            <Flex justify="end" gap="small" class="ticket-meta-popover-actions">
               <Button variant="primary" @click="closePop(true)">Done</Button>
-            </div>
+            </Flex>
           </template>
         </Popover>
-      </FadeTransition>
+      </Transition>
     </Teleport>
-  </div>
+  </Block>
 </template>
 
 <style scoped>
-/* The chips wrap onto as many rows as they need */
-.dk-props {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
+.ticket-meta-fields {
   margin: 0 0 8px;
 }
-.dk-props .dim {
+.ticket-meta-unassigned {
   color: var(--text-dim);
 }
-.dk-slot {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 18px;
-  height: 18px;
-  flex-shrink: 0;
-}
-.dk-slot .dk-type :deep(svg) {
-  font-size: 15px;
-}
-.dk-slot > svg {
-  font-size: 14px;
-  color: var(--text-dim);
-}
-.dk-overdue .dk-slot > svg {
-  color: var(--error);
-}
-.dk-val {
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.dk-priority-value {
+.ticket-meta-priority {
   font-weight: 600;
-}
-.dk-props .avatar {
-  width: 16px;
-  height: 16px;
-  font-size: 7px;
-  box-shadow: none;
-}
-.dk-props .avatar :deep(svg) {
-  font-size: 10px;
-}
-.ticket-meta-add-icon {
-  font-size: 14px;
-}
-.dk-labs .label {
-  height: 22px;
 }
 
 /* One quiet line of who opened the ticket and when */
-.dk-meta {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 2px 7px;
+.ticket-meta-stamps {
   margin: 0 0 16px;
   font-size: var(--fs-xs);
   color: var(--text-dim);
 }
-.dk-meta > span {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-}
-.dk-meta .avatar {
-  width: 16px;
-  height: 16px;
-  font-size: 7px;
-  box-shadow: none;
-}
-.dk-meta .avatar :deep(svg) {
-  font-size: 10px;
-}
-.dk-meta time {
+.ticket-meta-time {
   text-decoration: underline dotted color-mix(in srgb, var(--text-dim) 60%, transparent);
   text-underline-offset: 3px;
 }
 
 /* The popover for points, the due date and the labels */
-.dk-pop {
+.ticket-meta-popover {
   width: 280px;
   max-width: calc(100vw - 16px);
 }
-.dk-pop:focus {
+.ticket-meta-popover:focus {
   outline: none;
 }
-.dk-pop.dk-leaving {
+.ticket-meta-popover-leave-active {
   animation: dk-fade-out 90ms var(--ease) forwards;
 }
-.dk-pop-act {
-  display: flex;
-  justify-content: flex-end;
-  gap: 6px;
+.ticket-meta-popover-title {
+  font-size: var(--fs-sm);
+  font-weight: 700;
+  color: var(--text);
+}
+.ticket-meta-popover-actions {
   margin-top: 2px;
-}
-.dk-labels {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 4px 6px;
-}
-.dk-chip {
-  height: 22px;
-  gap: 2px;
-  padding-right: 2px;
-}
-.dk-chip-x {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 18px;
-  height: 18px;
-  padding: 0;
-  border: 0;
-  border-radius: 4px;
-  background: none;
-  color: inherit;
-  cursor: pointer;
-  opacity: 0.7;
-}
-.dk-chip-x:hover,
-.dk-chip-x:focus-visible {
-  opacity: 1;
-  background: color-mix(in srgb, currentColor 16%, transparent);
-}
-.dk-chip-x :deep(svg) {
-  font-size: 12px;
 }
 
 @media (max-width: 760px) {
-  .dk-meta {
+  .ticket-meta-stamps {
     margin-bottom: 14px;
   }
 }

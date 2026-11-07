@@ -1,7 +1,11 @@
 <script setup>
-import { computed } from 'vue';
+import { computed, useSlots } from 'vue';
 import Button from '@/components/controls/Button.vue';
 import DropMenu from '@/components/containers/DropMenu.vue';
+import Block from '@/components/containers/Block.vue';
+import Flex from '@/components/containers/Flex.vue';
+import VisuallyHidden from '@/components/display/VisuallyHidden.vue';
+import FieldChipContent from '@/components/ticket/FieldChipContent.vue';
 import PriorityMark from '@/components/ticket/PriorityMark.vue';
 import TypeGlyph from '@/components/ticket/TypeGlyph.vue';
 import { makeItemsProps } from '@/props/makeItemsProps.js';
@@ -12,7 +16,9 @@ import { makeItemsProps } from '@/props/makeItemsProps.js';
 // a link instead.
 const props = defineProps(
   makeItemsProps({
+    /** The field the chip shows; the chip carries it as `data-f`. */
     field: { type: String, required: true },
+    /** The chip's accessible name and tooltip, such as "Priority: High". */
     label: { type: String, required: true },
     /** The menu's items; the chip opens a popover instead when there are none. */
     items: {
@@ -23,30 +29,66 @@ const props = defineProps(
     itemTitle: { type: String, default: 'label' },
     /** The key of an item that identifies it. */
     itemValue: { type: String, default: 'key' },
+    /** The role of the menu's items. */
     role: { type: String, default: 'menuitemradio' },
+    /** Whether the popover the chip opens is shown. */
     expanded: { type: Boolean, default: false },
+    /** Draws the chip as plain text. */
     readOnly: { type: Boolean, default: false },
+    /** A route the chip links to. */
     to: { type: String, default: null },
+    /** `error` draws the chip in the error color. */
+    color: { type: /** @type {import('vue').PropType<'error' | null>} */ (String), default: null },
+    /** `outlined` has a solid border, `plain` has none, and `dashed` has a dashed border for an add action. */
+    variant: {
+      type: /** @type {import('vue').PropType<'outlined' | 'plain' | 'dashed'>} */ (String),
+      default: 'outlined',
+    },
   }),
 );
+
+/**
+ * `pick` and `step` pass the menu's events, and `open` is sent when the chip that opens a popover is pressed.
+ *
+ * @type {{ (event: 'pick', value: string): void, (event: 'step', value: string): void, (event: 'open'): void }}
+ */
 const emit = defineEmits(['pick', 'step', 'open']);
 defineOptions({ inheritAttrs: false });
 
 const name = computed(() => props.label.split(': ')[0]);
 const opens = computed(() => `Open ${name.value.toLowerCase()} `);
+
+/** The class of each variant's look; the outlined look is the chip's own. */
+const VARIANT_CLASS = { outlined: null, plain: 'field-chip-plain', dashed: 'field-chip-dashed' };
+const slots = useSlots();
+const chipClass = computed(() => [
+  'field-chip',
+  VARIANT_CLASS[props.variant],
+  { 'field-chip-error': props.color === 'error', 'field-chip-prepended': Boolean(slots.prepend) },
+]);
 </script>
 
 <template>
-  <router-link v-if="to" v-bind="$attrs" class="dk-prop" :to="to" :title="label" :data-f="field"
-    ><span class="sr-only">{{ opens }}</span
-    ><slot
-  /></router-link>
-  <span v-else-if="readOnly" v-bind="$attrs" class="dk-prop dk-static" :title="label" :data-f="field"
-    ><span class="sr-only">{{ label }}</span
-    ><span class="dk-shown" aria-hidden="true"><slot /></span
-  ></span>
+  <Flex
+    v-if="readOnly && !to"
+    v-bind="$attrs"
+    tag="span"
+    inline
+    align="center"
+    :class="[chipClass, 'field-chip-static']"
+    :title="label"
+    :data-f="field"
+  >
+    <VisuallyHidden>{{ label }}</VisuallyHidden>
+    <Block tag="span" class="field-chip-shown" aria-hidden="true">
+      <FieldChipContent :prepend="Boolean($slots.prepend)">
+        <template v-if="$slots.prepend" #prepend><slot name="prepend" /></template>
+        <slot />
+      </FieldChipContent>
+    </Block>
+  </Flex>
   <DropMenu
-    v-else-if="items"
+    v-else-if="items && !to"
     :items="items"
     :item-title="itemTitle"
     :item-value="itemValue"
@@ -60,7 +102,7 @@ const opens = computed(() => `Open ${name.value.toLowerCase()} `);
       <Button
         v-bind="$attrs"
         variant="bare"
-        class="dk-prop"
+        :class="chipClass"
         :data-f="field"
         aria-haspopup="menu"
         :aria-expanded="open"
@@ -69,17 +111,27 @@ const opens = computed(() => `Open ${name.value.toLowerCase()} `);
         @click="toggle"
         @keydown="keys"
       >
-        <slot />
+        <FieldChipContent :prepend="Boolean($slots.prepend)">
+          <template v-if="$slots.prepend" #prepend><slot name="prepend" /></template>
+          <slot />
+        </FieldChipContent>
       </Button>
     </template>
     <template #type="{ item }"><TypeGlyph :type="item.type" /></template>
     <template #priority="{ item }"><PriorityMark :level="item.prio" /></template>
   </DropMenu>
+  <Button v-else-if="to" v-bind="$attrs" variant="bare" :to="to" :class="chipClass" :data-f="field" :title="label">
+    <VisuallyHidden>{{ opens }}</VisuallyHidden>
+    <FieldChipContent :prepend="Boolean($slots.prepend)">
+      <template v-if="$slots.prepend" #prepend><slot name="prepend" /></template>
+      <slot />
+    </FieldChipContent>
+  </Button>
   <Button
     v-else
     v-bind="$attrs"
     variant="bare"
-    class="dk-prop"
+    :class="chipClass"
     :data-f="field"
     aria-haspopup="dialog"
     :aria-expanded="expanded"
@@ -87,18 +139,20 @@ const opens = computed(() => `Open ${name.value.toLowerCase()} `);
     :title="label"
     @click="emit('open')"
   >
-    <slot />
+    <FieldChipContent :prepend="Boolean($slots.prepend)">
+      <template v-if="$slots.prepend" #prepend><slot name="prepend" /></template>
+      <slot />
+    </FieldChipContent>
   </Button>
 </template>
 
 <style scoped>
-.dk-prop {
+.field-chip {
   display: inline-flex;
   align-items: center;
-  gap: 5px;
   min-height: 28px;
   max-width: 100%;
-  padding: 2px 8px 2px 5px;
+  padding: 2px 8px;
   border: 1px solid var(--border);
   border-radius: var(--radius-control);
   background: none;
@@ -112,44 +166,44 @@ const opens = computed(() => `Open ${name.value.toLowerCase()} `);
     border-color var(--dur-instant) var(--ease),
     background var(--dur-instant) var(--ease);
 }
-button.dk-prop:hover,
-a.dk-prop:hover,
-.dk-prop[aria-expanded='true'] {
+button.field-chip:hover,
+a.field-chip:hover,
+.field-chip[aria-expanded='true'] {
   background: var(--hover);
   border-color: var(--border-strong);
 }
-.dk-prop[aria-expanded='true'] {
+.field-chip[aria-expanded='true'] {
   border-color: var(--accent);
 }
-.dk-prop.dk-static {
+.field-chip-static {
   cursor: default;
 }
-.dk-shown {
+.field-chip-shown {
   display: contents;
 }
-.dk-prop:not(:has(.dk-slot)) {
-  padding-left: 8px;
+.field-chip-prepended {
+  padding-left: 5px;
 }
-.dk-prop.dk-overdue {
+.field-chip-error {
+  --field-chip-prepend-color: var(--error);
   color: var(--error);
   border-color: color-mix(in srgb, var(--error) 40%, var(--border));
 }
-.dk-prop.dk-labs {
-  gap: 4px;
+.field-chip-plain {
   padding: 2px 3px;
   border-color: transparent;
 }
-.dk-prop.dk-add {
+.field-chip-dashed {
   padding-left: 6px;
   color: var(--text-dim);
   border-style: dashed;
 }
-.dk-prop.dk-add:hover {
+.field-chip-dashed:hover {
   color: var(--text);
 }
 
 @media (max-width: 760px) {
-  .dk-prop {
+  .field-chip {
     min-height: 34px;
   }
 }
