@@ -310,7 +310,6 @@ a.card.interactive, .card.interactive { display: block; color: inherit; text-dec
 .page-toolbar .end { margin-left: auto; display: flex; gap: 8px; align-items: center; }
 
 /* Docked panel (right) */
-.dock-panel { width: 300px; flex-shrink: 0; background: var(--surface); border-left: 1px solid var(--border); display: flex; flex-direction: column; min-height: 0; }
 .resize-edge { position: relative; }
 .resize-edge::before { content: ''; position: absolute; left: -1px; top: 0; bottom: 0; width: 7px; cursor: col-resize; border-left: 1px solid transparent; transition: border-color var(--dur-fast) var(--ease); }
 .resize-edge:hover::before { border-left-color: var(--accent); }

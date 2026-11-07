@@ -1,8 +1,9 @@
 <script setup>
+import Sheet from '@/components/containers/Sheet.vue';
 import ResizeHandle from '@/components/controls/ResizeHandle.vue';
 
 /**
- * A drawer: a Gesso dock panel with a resize handle on its left edge for its own width and, when margin is given, one
+ * A drawer: a surface with a resize handle on its left edge for its own width and, when margin is given, one
  * on its right edge for the reading margin beside it. The ticket drawer and the document drawer both render through
  * it; the slot holds the drawer's content.
  */
@@ -21,7 +22,7 @@ defineProps({
 </script>
 
 <template>
-  <component :is="tag" class="dock-panel">
+  <Sheet :tag="tag" color="surface" border="s" class="drawer-panel">
     <template v-if="handles">
       <ResizeHandle
         :label="label"
@@ -53,5 +54,15 @@ defineProps({
       />
     </template>
     <slot />
-  </component>
+  </Sheet>
 </template>
+
+<style scoped>
+.drawer-panel {
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+  width: 300px;
+  min-height: 0;
+}
+</style>

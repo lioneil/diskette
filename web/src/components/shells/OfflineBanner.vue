@@ -22,7 +22,7 @@ const { isWorking, retry } = useRetryButton(() => emit('retry'));
     <template #icon><IconUnplug size="large" /></template>
     <template #actions>
       <Button variant="outline" size="x-small" :disabled="isWorking" :aria-busy="isWorking" @click="retry">
-        <IconRefreshCw class="offline-banner-retry-icon" :class="{ 'offline-banner-retry-icon-spinning': isWorking }" />
+        <IconRefreshCw size="small" :class="{ 'offline-banner-retry-icon-spinning': isWorking }" />
         {{ isWorking ? 'Retrying…' : 'Retry now' }}
       </Button>
     </template>
@@ -30,9 +30,6 @@ const { isWorking, retry } = useRetryButton(() => emit('retry'));
 </template>
 
 <style scoped>
-.offline-banner-retry-icon {
-  font-size: 14px;
-}
 .offline-banner-retry-icon-spinning {
   animation: spin 0.9s linear infinite;
 }
