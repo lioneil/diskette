@@ -25,9 +25,9 @@ const { threads } = useCommentThreads(useItems(props));
 </script>
 
 <template>
-  <div v-if="threads.length" class="dk-thread">
+  <div v-if="threads.length" class="ticket-comments-thread">
     <CommentItem v-for="t in threads" :key="t.comment.value" :comment="t.comment.raw" :root="root">
-      <div v-if="t.replies.length" class="dk-replies">
+      <div v-if="t.replies.length" class="ticket-comments-replies">
         <CommentItem v-for="r in t.replies" :key="r.value" :comment="r.raw" :root="root" />
       </div>
     </CommentItem>
@@ -38,12 +38,12 @@ const { threads } = useCommentThreads(useItems(props));
 </template>
 
 <style scoped>
-.dk-thread {
+.ticket-comments-thread {
   display: flex;
   flex-direction: column;
   gap: 16px;
 }
-.dk-replies {
+.ticket-comments-replies {
   grid-column: 2;
   display: flex;
   flex-direction: column;

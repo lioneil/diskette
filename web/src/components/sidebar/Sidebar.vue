@@ -44,7 +44,7 @@ const me = computed(() => meta.value?.me);
         @click="closeSheet()"
       >
         <IllustrationBoard class="sidebar-nav-art" /> Board
-        <span class="dk-count">{{ total }}</span>
+        <span class="sidebar-count">{{ total }}</span>
       </router-link>
       <router-link
         class="nav-row"
@@ -68,17 +68,17 @@ const me = computed(() => meta.value?.me);
       >
         <StatusDot class="sidebar-status-dot" :color="columnDot(c.name)" />
         {{ columnTitle(c.name) }}
-        <span class="dk-count">{{ countOf(c.name) }}</span>
+        <span class="sidebar-count">{{ countOf(c.name) }}</span>
       </a>
     </Flex>
     <SectionLabel>Coming Soon <sup>&trade;</sup></SectionLabel>
     <span v-for="l in later" :key="l.name" class="nav-row" aria-disabled="true" :title="l.hint">
       <component :is="l.glyph" class="sidebar-nav-art" /> {{ l.name }}
     </span>
-    <div class="dk-side-foot">
+    <div class="sidebar-footer">
       <Button
         variant="bare"
-        class="dk-me"
+        class="sidebar-user"
         :aria-label="me ? `You are ${me.handle}. Open settings` : 'Open settings'"
         @click="openSettings()"
       >
@@ -128,13 +128,13 @@ const me = computed(() => meta.value?.me);
 .nav-row[aria-disabled='true'] .sidebar-nav-art {
   --illustration-tint: currentColor;
 }
-.dk-count {
+.sidebar-count {
   margin-left: auto;
   font-size: var(--fs-xs);
   font-variant-numeric: tabular-nums;
   color: var(--text-dim);
 }
-.nav-row[aria-current='page'] .dk-count {
+.nav-row[aria-current='page'] .sidebar-count {
   color: var(--accent);
 }
 .nav-row[aria-disabled='true'] {
@@ -145,12 +145,12 @@ const me = computed(() => meta.value?.me);
   background: none;
   color: var(--text-dim);
 }
-.dk-side-foot {
+.sidebar-footer {
   margin-top: auto;
   padding-top: 10px;
   border-top: 1px solid var(--border);
 }
-.dk-me {
+.sidebar-user {
   display: flex;
   align-items: center;
   gap: 10px;
@@ -164,20 +164,20 @@ const me = computed(() => meta.value?.me);
   text-align: left;
   cursor: pointer;
 }
-.dk-me:hover {
+.sidebar-user:hover {
   background: var(--hover);
 }
-.dk-me .txt {
+.sidebar-user .txt {
   display: flex;
   flex-direction: column;
   min-width: 0;
   line-height: 1.25;
 }
-.dk-me .txt b {
+.sidebar-user .txt b {
   font-size: var(--fs-md);
   font-weight: 600;
 }
-.dk-me .txt span {
+.sidebar-user .txt span {
   font-size: var(--fs-xs);
   color: var(--text-dim);
   white-space: nowrap;
@@ -186,17 +186,17 @@ const me = computed(() => meta.value?.me);
 }
 
 .sidebar.entering {
-  animation: dk-side-in var(--dur) var(--ease-out);
+  animation: sidebar-enter var(--dur) var(--ease-out);
 }
 .sidebar.leaving {
-  animation: dk-side-out 140ms var(--ease) forwards;
+  animation: sidebar-leave 140ms var(--ease) forwards;
 }
-@keyframes dk-side-in {
+@keyframes sidebar-enter {
   from {
     margin-left: -232px;
   }
 }
-@keyframes dk-side-out {
+@keyframes sidebar-leave {
   to {
     margin-left: -232px;
   }

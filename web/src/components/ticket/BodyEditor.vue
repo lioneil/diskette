@@ -74,17 +74,17 @@ const conflicted = computed(() => session.state.value === 'conflict');
 </script>
 
 <template>
-  <div ref="area" class="kd-sec dk-bodywrap" @keydown.capture="onKeydown">
-    <div v-if="isEditing" class="dk-bodyedit">
-      <div class="dk-frame">
-        <div class="dk-barwrap">
-          <div class="dk-toolbar" role="toolbar" aria-label="Formatting">
-            <div v-for="(group, i) in tools" :key="i" class="dk-grp">
+  <div ref="area" class="kd-sec body-editor" @keydown.capture="onKeydown">
+    <div v-if="isEditing" class="body-editor-edit">
+      <div class="body-editor-frame">
+        <div class="body-editor-toolbar-wrapper">
+          <div class="body-editor-toolbar" role="toolbar" aria-label="Formatting">
+            <div v-for="(group, i) in tools" :key="i" class="body-editor-group">
               <Button
                 v-for="t in group"
                 :key="t.name"
                 variant="bare"
-                class="dk-tb"
+                class="body-editor-tool"
                 :class="{ active: t.name === 'link' && isActive('link') }"
                 :data-tool="t.name"
                 :aria-label="t.label"
@@ -99,7 +99,7 @@ const conflicted = computed(() => session.state.value === 'conflict');
                 <component :is="t.icon" />
               </Button>
             </div>
-            <div class="tablist dk-seg" role="tablist" aria-label="Description editor">
+            <div class="tablist body-editor-segment" role="tablist" aria-label="Description editor">
               <Button
                 v-for="p in PANES"
                 :id="`${id}-tab-${p.name}`"
@@ -119,7 +119,7 @@ const conflicted = computed(() => session.state.value === 'conflict');
               </Button>
             </div>
           </div>
-          <div v-if="isLinkOpen" class="dk-linkpop" data-popover="link" role="group" aria-label="Link">
+          <div v-if="isLinkOpen" class="body-editor-link-popover" data-popover="link" role="group" aria-label="Link">
             <TextField
               v-model="linkHref"
               :error-messages="linkError"
@@ -142,7 +142,7 @@ const conflicted = computed(() => session.state.value === 'conflict');
             </TextField>
           </div>
         </div>
-        <div v-if="isMarkdownNeeded" class="callout dk-bar-note" role="status">
+        <div v-if="isMarkdownNeeded" class="callout body-editor-note" role="status">
           <IconInfo class="body-editor-note-icon" />
           <span class="callout-title">Some formatting here can't be edited visually</span>
           <span class="callout-body"
@@ -151,16 +151,16 @@ const conflicted = computed(() => session.state.value === 'conflict');
         </div>
         <div
           :id="`${id}-visual`"
-          class="dk-pane"
+          class="body-editor-pane"
           role="tabpanel"
           :aria-labelledby="`${id}-tab-visual`"
           :hidden="tab !== 'visual'"
         >
-          <div ref="mount" class="dk-pm"></div>
+          <div ref="mount" class="body-editor-visual"></div>
         </div>
         <div
           :id="`${id}-markdown`"
-          class="dk-pane"
+          class="body-editor-pane"
           role="tabpanel"
           :aria-labelledby="`${id}-tab-markdown`"
           :hidden="tab !== 'markdown'"
@@ -186,7 +186,7 @@ const conflicted = computed(() => session.state.value === 'conflict');
           @copy="copy"
           @reload="reload"
         />
-        <div class="dk-foot">
+        <div class="body-editor-footer">
           <Button :disabled="conflicted" @click="discard">Cancel</Button>
           <Button variant="primary" :disabled="conflicted" @click="save">Save</Button>
         </div>
@@ -194,7 +194,7 @@ const conflicted = computed(() => session.state.value === 'conflict');
     </div>
     <div
       v-else-if="canWrite"
-      class="dk-editable"
+      class="body-editor-editable"
       tabindex="0"
       :aria-describedby="`${id}-hint`"
       @click="click"
@@ -219,7 +219,7 @@ const conflicted = computed(() => session.state.value === 'conflict');
 .body-editor-note-icon {
   font-size: 18px;
 }
-.dk-bar-note {
+.body-editor-note {
   margin: 0;
   padding: 10px 12px;
   border-bottom: 1px solid var(--border);
@@ -230,7 +230,7 @@ const conflicted = computed(() => session.state.value === 'conflict');
 
 /* The read block and the editor frame share one box (1px border, 10px side padding, 6px top padding), so the text
    stays put when the editor opens. */
-.dk-editable {
+.body-editor-editable {
   margin: -7px -11px;
   padding: 6px 10px;
   border: 1px solid transparent;
@@ -238,72 +238,72 @@ const conflicted = computed(() => session.state.value === 'conflict');
   cursor: text;
   transition: background var(--dur-instant) var(--ease);
 }
-.dk-editable:hover {
+.body-editor-editable:hover {
   background: var(--hover);
 }
-.dk-editable:focus-visible {
+.body-editor-editable:focus-visible {
   outline: var(--focus-width) solid var(--accent);
   outline-offset: var(--focus-offset);
 }
 
 /* Tables, quotes and dividers read the same in the rendered description and in the editor */
-.dk-bodywrap :deep(.markdown table) {
+.body-editor :deep(.markdown table) {
   border-collapse: collapse;
   margin: 0 0 10px;
   font-size: var(--fs-md);
 }
-.dk-bodywrap :deep(.markdown th),
-.dk-bodywrap :deep(.markdown td) {
+.body-editor :deep(.markdown th),
+.body-editor :deep(.markdown td) {
   border: 1px solid var(--border-strong);
   padding: 4px 10px;
   text-align: left;
 }
-.dk-bodywrap :deep(.markdown th) {
+.body-editor :deep(.markdown th) {
   background: var(--surface-2);
 }
-.dk-bodywrap :deep(.markdown blockquote) {
+.body-editor :deep(.markdown blockquote) {
   margin: 0 0 10px;
   padding: 1px 0 1px 12px;
   border-left: 3px solid var(--border-strong);
   color: var(--text-dim);
 }
-.dk-bodywrap :deep(.markdown hr) {
+.body-editor :deep(.markdown hr) {
   margin: 14px 0;
   border: 0;
   border-top: 1px solid var(--border-strong);
 }
-.dk-bodyedit {
+.body-editor-edit {
   outline: none;
 }
 
 /* The frame fades in around the text and the toolbar slides down from its top edge: the one animated moment. */
-.dk-frame {
+.body-editor-frame {
   margin: 0 -11px;
   border: 1px solid var(--border-strong);
   border-radius: var(--radius-control);
   background: var(--surface);
-  animation: dk-frame-in 140ms var(--ease-out);
+  animation: body-editor-frame-in 140ms var(--ease-out);
   transition:
     border-color var(--dur-fast) var(--ease),
     box-shadow var(--dur-fast) var(--ease);
 }
-.dk-frame:focus-within {
+.body-editor-frame:focus-within {
   border-color: var(--accent);
   box-shadow: 0 0 0 3px rgba(var(--accent-rgb), 0.14);
 }
-@keyframes dk-frame-in {
+@keyframes body-editor-frame-in {
   from {
     border-color: transparent;
     box-shadow: none;
   }
 }
 /* A sticky top is measured inside the scroller's padding, so the toolbar backs up by that padding to pin flush under the drawer header. */
-.dk-barwrap {
+.body-editor-toolbar-wrapper {
   position: sticky;
   top: calc(-1 * var(--drawer-body-padding-top, 0px));
   z-index: 4;
 }
-.dk-toolbar {
+.body-editor-toolbar {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -312,19 +312,19 @@ const conflicted = computed(() => session.state.value === 'conflict');
   background: var(--surface);
   border-bottom: 1px solid var(--border);
   border-radius: calc(var(--radius-control) - 1px) calc(var(--radius-control) - 1px) 0 0;
-  animation: dk-bar-in 140ms var(--ease-out);
+  animation: body-editor-toolbar-enter 140ms var(--ease-out);
 }
-@keyframes dk-bar-in {
+@keyframes body-editor-toolbar-enter {
   from {
     opacity: 0;
     transform: translateY(-8px);
   }
 }
-.dk-grp {
+.body-editor-group {
   display: flex;
   gap: 2px;
 }
-.dk-tb {
+.body-editor-tool {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -340,27 +340,27 @@ const conflicted = computed(() => session.state.value === 'conflict');
     background var(--dur-instant) var(--ease),
     color var(--dur-instant) var(--ease);
 }
-.dk-tb svg {
+.body-editor-tool svg {
   font-size: 17px;
 }
-.dk-tb:hover:not(:disabled) {
+.body-editor-tool:hover:not(:disabled) {
   background: var(--hover);
   color: var(--text);
 }
-.dk-tb:focus-visible {
+.body-editor-tool:focus-visible {
   outline: var(--focus-width) solid var(--accent);
   outline-offset: -1px;
 }
-.dk-tb[aria-pressed='true'],
-.dk-tb.active {
+.body-editor-tool[aria-pressed='true'],
+.body-editor-tool.active {
   background: var(--accent-soft);
   color: var(--accent);
 }
-.dk-tb:disabled {
+.body-editor-tool:disabled {
   opacity: 0.4;
   cursor: default;
 }
-.dk-seg {
+.body-editor-segment {
   margin-left: auto;
   padding: 2px;
   gap: 2px;
@@ -368,27 +368,27 @@ const conflicted = computed(() => session.state.value === 'conflict');
   border-radius: var(--radius-control);
   background: var(--surface-2);
 }
-.dk-seg .tab {
+.body-editor-segment .tab {
   padding: 3px 10px;
   border: 0;
   border-radius: 6px;
   margin: 0;
   font-size: var(--fs-sm);
 }
-.dk-seg .tab:hover {
+.body-editor-segment .tab:hover {
   background: none;
   color: var(--text);
 }
-.dk-seg .tab[aria-selected='true'] {
+.body-editor-segment .tab[aria-selected='true'] {
   background: var(--bg);
   color: var(--text);
   box-shadow: 0 0 0 1px var(--border-strong);
 }
-.dk-seg .tab:focus-visible {
+.body-editor-segment .tab:focus-visible {
   outline: var(--focus-width) solid var(--accent);
   outline-offset: 1px;
 }
-.dk-linkpop {
+.body-editor-link-popover {
   position: absolute;
   top: calc(100% + 4px);
   left: 6px;
@@ -399,12 +399,12 @@ const conflicted = computed(() => session.state.value === 'conflict');
   background: var(--surface);
   box-shadow: var(--shadow-float);
 }
-.dk-pane[hidden] {
+.body-editor-pane[hidden] {
   display: none;
 }
 
 /* The editor's text is TipTap's own markup, inserted outside this component, so its rules reach it through :deep */
-.dk-pm :deep(.ProseMirror) {
+.body-editor-visual :deep(.ProseMirror) {
   min-height: 120px;
   padding: 6px 10px 10px;
   outline: none;
@@ -413,51 +413,51 @@ const conflicted = computed(() => session.state.value === 'conflict');
   color: var(--text);
   overflow-wrap: anywhere;
 }
-.dk-pm :deep(.ProseMirror > :first-child) {
+.body-editor-visual :deep(.ProseMirror > :first-child) {
   margin-top: 0;
 }
-.dk-pm :deep(.ProseMirror > :last-child) {
+.body-editor-visual :deep(.ProseMirror > :last-child) {
   margin-bottom: 0;
 }
-.dk-pm :deep(.ProseMirror p),
-.dk-pm :deep(.ProseMirror ul),
-.dk-pm :deep(.ProseMirror ol),
-.dk-pm :deep(.ProseMirror pre) {
+.body-editor-visual :deep(.ProseMirror p),
+.body-editor-visual :deep(.ProseMirror ul),
+.body-editor-visual :deep(.ProseMirror ol),
+.body-editor-visual :deep(.ProseMirror pre) {
   margin: 0 0 10px;
 }
-.dk-pm :deep(.ProseMirror ul),
-.dk-pm :deep(.ProseMirror ol) {
+.body-editor-visual :deep(.ProseMirror ul),
+.body-editor-visual :deep(.ProseMirror ol) {
   padding-left: 20px;
 }
-.dk-pm :deep(.ProseMirror li + li) {
+.body-editor-visual :deep(.ProseMirror li + li) {
   margin-top: 3px;
 }
-.dk-pm :deep(.ProseMirror li > p) {
+.body-editor-visual :deep(.ProseMirror li > p) {
   margin: 0;
 }
-.dk-pm :deep(.ProseMirror h1),
-.dk-pm :deep(.ProseMirror h2),
-.dk-pm :deep(.ProseMirror h3),
-.dk-pm :deep(.ProseMirror h4),
-.dk-pm :deep(.ProseMirror h5),
-.dk-pm :deep(.ProseMirror h6) {
+.body-editor-visual :deep(.ProseMirror h1),
+.body-editor-visual :deep(.ProseMirror h2),
+.body-editor-visual :deep(.ProseMirror h3),
+.body-editor-visual :deep(.ProseMirror h4),
+.body-editor-visual :deep(.ProseMirror h5),
+.body-editor-visual :deep(.ProseMirror h6) {
   margin: 18px 0 6px;
 }
-.dk-pm :deep(.ProseMirror h1) {
+.body-editor-visual :deep(.ProseMirror h1) {
   font-size: var(--fs-title);
 }
-.dk-pm :deep(.ProseMirror h2) {
+.body-editor-visual :deep(.ProseMirror h2) {
   font-size: var(--fs-title-sm);
 }
-.dk-pm :deep(.ProseMirror h3) {
+.body-editor-visual :deep(.ProseMirror h3) {
   font-size: 17px;
 }
-.dk-pm :deep(.ProseMirror h4),
-.dk-pm :deep(.ProseMirror h5),
-.dk-pm :deep(.ProseMirror h6) {
+.body-editor-visual :deep(.ProseMirror h4),
+.body-editor-visual :deep(.ProseMirror h5),
+.body-editor-visual :deep(.ProseMirror h6) {
   font-size: var(--fs-ui);
 }
-.dk-pm :deep(.ProseMirror code) {
+.body-editor-visual :deep(.ProseMirror code) {
   font-family: var(--font-mono);
   font-size: 0.86em;
   background: var(--surface-2);
@@ -465,48 +465,48 @@ const conflicted = computed(() => session.state.value === 'conflict');
   border-radius: 5px;
   padding: 0 4px;
 }
-.dk-pm :deep(.ProseMirror pre) {
+.body-editor-visual :deep(.ProseMirror pre) {
   background: var(--surface-2);
   border: 1px solid var(--border);
   border-radius: var(--radius-sm);
   padding: 10px 12px;
   overflow-x: auto;
 }
-.dk-pm :deep(.ProseMirror pre code) {
+.body-editor-visual :deep(.ProseMirror pre code) {
   border: 0;
   padding: 0;
   background: none;
 }
-.dk-pm :deep(.ProseMirror a) {
+.body-editor-visual :deep(.ProseMirror a) {
   text-underline-offset: 2px;
 }
-.dk-pm :deep(.ProseMirror strong) {
+.body-editor-visual :deep(.ProseMirror strong) {
   font-weight: 600;
 }
-.dk-pm :deep(.ProseMirror ul[data-type='taskList']) {
+.body-editor-visual :deep(.ProseMirror ul[data-type='taskList']) {
   list-style: none;
   padding-left: 2px;
 }
-.dk-pm :deep(.ProseMirror ul[data-type='taskList'] li) {
+.body-editor-visual :deep(.ProseMirror ul[data-type='taskList'] li) {
   display: flex;
   align-items: flex-start;
   gap: 8px;
 }
-.dk-pm :deep(.ProseMirror ul[data-type='taskList'] li > label) {
+.body-editor-visual :deep(.ProseMirror ul[data-type='taskList'] li > label) {
   margin-top: 3px;
 }
-.dk-pm :deep(.ProseMirror ul[data-type='taskList'] li > div) {
+.body-editor-visual :deep(.ProseMirror ul[data-type='taskList'] li > div) {
   flex: 1;
   min-width: 0;
 }
-.dk-pm :deep(.ProseMirror ul[data-type='taskList'] li > div > p) {
+.body-editor-visual :deep(.ProseMirror ul[data-type='taskList'] li > div > p) {
   margin: 0;
 }
-.dk-pm :deep(.ProseMirror th > p),
-.dk-pm :deep(.ProseMirror td > p) {
+.body-editor-visual :deep(.ProseMirror th > p),
+.body-editor-visual :deep(.ProseMirror td > p) {
   margin: 0;
 }
-.dk-pm :deep(.ProseMirror .selectedCell) {
+.body-editor-visual :deep(.ProseMirror .selectedCell) {
   background: var(--accent-soft);
 }
 .body-editor-source {
@@ -519,7 +519,7 @@ const conflicted = computed(() => session.state.value === 'conflict');
     font-size: var(--fs-md);
   }
 }
-.dk-foot {
+.body-editor-footer {
   display: flex;
   justify-content: flex-end;
   gap: 8px;
@@ -527,8 +527,8 @@ const conflicted = computed(() => session.state.value === 'conflict');
   border-top: 1px solid var(--border);
 }
 @media (prefers-reduced-motion: reduce) {
-  .dk-frame,
-  .dk-toolbar {
+  .body-editor-frame,
+  .body-editor-toolbar {
     animation: none;
   }
 }

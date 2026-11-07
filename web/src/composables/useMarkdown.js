@@ -141,7 +141,7 @@ export const useMarkdown = (props, host) => {
         a.setAttribute('rel', 'noopener');
       } else if (r.external) {
         const span = a.ownerDocument.createElement('span');
-        span.className = 'dk-inert-link';
+        span.className = 'markdown-inert-link';
         span.append(...a.childNodes);
         a.replaceWith(span);
       } else {
@@ -187,7 +187,7 @@ export const useMarkdown = (props, host) => {
     });
     for (const code of blocks) {
       try {
-        const { svg } = await mermaid.render(`dk-diagram-${++diagram}`, code.textContent);
+        const { svg } = await mermaid.render(`markdown-diagram-${++diagram}`, code.textContent);
         if (mine !== turn) return;
         const fig = document.createElement('div');
         fig.className = 'mermaid';

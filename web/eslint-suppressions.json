@@ -287,7 +287,7 @@
   },
   "src/components/sidebar/Sidebar.vue": {
     "local/class-name-prefix": {
-      "count": 30
+      "count": 18
     },
     "local/no-own-surface": {
       "count": 1
@@ -318,7 +318,7 @@
       "count": 4
     },
     "local/class-name-prefix": {
-      "count": 139
+      "count": 55
     },
     "local/no-own-surface": {
       "count": 5
@@ -338,7 +338,7 @@
       "count": 2
     },
     "local/class-name-prefix": {
-      "count": 13
+      "count": 6
     },
     "local/no-shared-class": {
       "count": 2
@@ -372,9 +372,6 @@
   "src/components/ticket/TicketComments.vue": {
     "jsdoc/require-jsdoc": {
       "count": 2
-    },
-    "local/class-name-prefix": {
-      "count": 4
     },
     "vue/no-restricted-html-elements": {
       "count": 2

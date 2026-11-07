@@ -32,7 +32,7 @@ export const useOutline = (scroller) => {
   const source = (h) => {
     const doc = h.closest('[data-kind]');
     if (doc) return { label: doc.dataset.kind.charAt(0).toUpperCase() + doc.dataset.kind.slice(1), file: name(h) };
-    if (h.closest('.dk-thread')) return { label: 'Comments', file: '' };
+    if (h.closest('.ticket-comments-thread')) return { label: 'Comments', file: '' };
     return { label: 'Ticket', file: name(h) };
   };
 
