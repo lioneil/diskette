@@ -17,7 +17,7 @@ export const useCoverFocus = (covering, root) => {
       const active = document.activeElement;
       if (!view || !active || !view.contains(active)) return;
       await nextTick();
-      el.querySelector('h2.dk-document-title')?.focus();
+      el.querySelector('h2.document-drawer-title')?.focus();
     },
     { flush: 'sync' },
   );

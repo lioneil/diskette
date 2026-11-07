@@ -216,9 +216,9 @@ useDrawerShortcuts({
 .item-detail {
   position: absolute;
   top: 0;
-  right: calc(var(--dk-drawer-margin) + var(--dk-document-w));
+  right: calc(var(--drawer-margin) + var(--document-drawer-width));
   bottom: 0;
-  width: min(var(--dk-drawer-w), calc(100% - var(--dk-drawer-margin) - var(--dk-document-w)));
+  width: min(var(--ticket-drawer-width), calc(100% - var(--drawer-margin) - var(--document-drawer-width)));
   z-index: 3;
   box-shadow: var(--shadow-panel);
 }
@@ -232,8 +232,8 @@ useDrawerShortcuts({
   position: absolute;
   top: 0;
   bottom: 0;
-  left: calc(100% + var(--dk-document-w));
-  width: var(--dk-drawer-margin);
+  left: calc(100% + var(--document-drawer-width));
+  width: var(--drawer-margin);
   background: var(--surface);
   box-shadow: inset 1px 0 var(--border);
 }
@@ -241,14 +241,14 @@ useDrawerShortcuts({
    inside this one follows them. */
 .item-detail-moving {
   transition:
-    --dk-drawer-w var(--dk-stack-duration) var(--dk-stack-easing),
-    --dk-document-w var(--dk-stack-duration) var(--dk-stack-easing),
-    --dk-drawer-margin var(--dk-stack-duration) var(--dk-stack-easing);
+    --ticket-drawer-width var(--drawer-stack-duration) var(--drawer-stack-easing),
+    --document-drawer-width var(--drawer-stack-duration) var(--drawer-stack-easing),
+    --drawer-margin var(--drawer-stack-duration) var(--drawer-stack-easing);
 }
-.item-detail.dk-entering {
+.item-detail.entering {
   animation: item-detail-in var(--dur) var(--ease-out);
 }
-.item-detail.dk-leaving {
+.item-detail.leaving {
   animation: item-detail-out 140ms var(--ease) forwards;
 }
 @keyframes item-detail-in {
@@ -293,11 +293,11 @@ useDrawerShortcuts({
     border-radius: var(--radius-dialog) var(--radius-dialog) 0 0;
     box-shadow: 0 -12px 40px rgba(0, 0, 0, 0.18);
   }
-  .item-detail.dk-entering {
-    animation-name: dk-sheet-in;
+  .item-detail.entering {
+    animation-name: sheet-in;
   }
-  .item-detail.dk-leaving {
-    animation-name: dk-sheet-out;
+  .item-detail.leaving {
+    animation-name: sheet-out;
   }
   .item-detail::after {
     display: none;

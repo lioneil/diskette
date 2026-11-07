@@ -52,7 +52,7 @@ const { relativeTime, formatDate } = useFormat();
   font-size: var(--fs-xs);
   color: var(--text-dim);
 }
-.dk-comment .dk-md {
+.dk-comment .markdown {
   margin-top: 2px;
   font-size: var(--fs-md);
 }

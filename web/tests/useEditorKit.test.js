@@ -73,7 +73,7 @@ describe('real HTML', () => {
     const paste = (raw) => {
       const el = document.createElement('div');
       const span = document.createElement('span');
-      span.className = 'dk-hint';
+      span.className = 'editor-hint';
       span.dataset.raw = raw;
       span.textContent = 'x';
       el.append(span);

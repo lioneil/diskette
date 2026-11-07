@@ -25,9 +25,9 @@ const Hint = Node.create({
   atom: true,
   addAttributes: () => ({ raw: { default: '<!-- -->' } }),
   parseHTML: () => [
-    { tag: 'span.dk-hint[data-raw]', getAttrs: (el) => (isKept(el.dataset.raw) ? { raw: el.dataset.raw } : false) },
+    { tag: 'span.editor-hint[data-raw]', getAttrs: (el) => (isKept(el.dataset.raw) ? { raw: el.dataset.raw } : false) },
   ],
-  renderHTML: ({ node }) => ['span', { class: 'dk-hint', 'data-raw': node.attrs.raw }, shown(node.attrs.raw)],
+  renderHTML: ({ node }) => ['span', { class: 'editor-hint', 'data-raw': node.attrs.raw }, shown(node.attrs.raw)],
   markdownTokenizer: {
     name: 'hint',
     level: 'inline',

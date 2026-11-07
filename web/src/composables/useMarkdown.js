@@ -198,7 +198,7 @@ export const useMarkdown = (props, host) => {
         if (mine !== turn) return;
         if (err?.message === UNAVAILABLE) {
           const note = document.createElement('p');
-          note.className = 'dk-diagram-note';
+          note.className = 'markdown-diagram-note';
           note.textContent = UNAVAILABLE;
           (code.closest('pre') || code).after(note);
         }

@@ -201,7 +201,7 @@ export const useBodyEditor = (ticket, writes, { area, mount, scroller }) => {
     editor = kit.createEditor(draft.value, mount.value);
     editor.setOptions({
       editorProps: {
-        attributes: { class: 'dk-md', role: 'textbox', 'aria-multiline': 'true', 'aria-label': 'Description' },
+        attributes: { class: 'markdown', role: 'textbox', 'aria-multiline': 'true', 'aria-label': 'Description' },
       },
     });
     // The editor tidies a new document on its first transaction, such as adding an empty last paragraph. Running

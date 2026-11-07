@@ -57,9 +57,9 @@ export const useLaneSortable = (list) => {
     sortable = Sortable.create(toValue(list), {
       group: 'diskette-lanes',
       draggable: '[role="listitem"]',
-      ghostClass: 'dk-ghost',
-      chosenClass: 'dk-chosen',
-      dragClass: 'dk-drag',
+      ghostClass: 'lane-sortable-ghost',
+      chosenClass: 'lane-sortable-chosen',
+      dragClass: 'lane-sortable-drag',
       animation: 150,
       delay: 150,
       delayOnTouchOnly: true,

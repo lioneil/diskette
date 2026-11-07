@@ -94,12 +94,12 @@ const caretStyle = useCaretTo(useComponentElement(root), props.pointAt);
   color: var(--error);
 }
 
-.banner.dk-entering:not(.banner-inset) {
-  animation: dk-drop var(--dur) var(--ease-out);
+.banner.entering:not(.banner-inset) {
+  animation: drop var(--dur) var(--ease-out);
 }
 
-.banner.dk-leaving:not(.banner-inset) {
-  animation: dk-fade-out 140ms var(--ease) forwards;
+.banner.leaving:not(.banner-inset) {
+  animation: fade-out 140ms var(--ease) forwards;
 }
 
 @media (prefers-reduced-motion: reduce) {

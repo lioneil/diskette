@@ -247,27 +247,27 @@ const conflicted = computed(() => session.state.value === 'conflict');
 }
 
 /* Tables, quotes and dividers read the same in the rendered description and in the editor */
-.dk-bodywrap :deep(.dk-md table) {
+.dk-bodywrap :deep(.markdown table) {
   border-collapse: collapse;
   margin: 0 0 10px;
   font-size: var(--fs-md);
 }
-.dk-bodywrap :deep(.dk-md th),
-.dk-bodywrap :deep(.dk-md td) {
+.dk-bodywrap :deep(.markdown th),
+.dk-bodywrap :deep(.markdown td) {
   border: 1px solid var(--border-strong);
   padding: 4px 10px;
   text-align: left;
 }
-.dk-bodywrap :deep(.dk-md th) {
+.dk-bodywrap :deep(.markdown th) {
   background: var(--surface-2);
 }
-.dk-bodywrap :deep(.dk-md blockquote) {
+.dk-bodywrap :deep(.markdown blockquote) {
   margin: 0 0 10px;
   padding: 1px 0 1px 12px;
   border-left: 3px solid var(--border-strong);
   color: var(--text-dim);
 }
-.dk-bodywrap :deep(.dk-md hr) {
+.dk-bodywrap :deep(.markdown hr) {
   margin: 14px 0;
   border: 0;
   border-top: 1px solid var(--border-strong);

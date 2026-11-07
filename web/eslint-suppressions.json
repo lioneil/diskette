@@ -122,13 +122,13 @@
   },
   "src/components/document/DocumentDrawer.vue": {
     "local/class-name-prefix": {
-      "count": 87
+      "count": 33
     },
     "local/no-own-surface": {
       "count": 1
     },
     "local/no-shared-class": {
-      "count": 4
+      "count": 20
     },
     "local/no-unstyled-class": {
       "count": 3
@@ -142,7 +142,7 @@
       "count": 3
     },
     "local/class-name-prefix": {
-      "count": 42
+      "count": 2
     },
     "vue/no-restricted-html-elements": {
       "count": 1
@@ -158,7 +158,7 @@
   },
   "src/components/document/OutlineRail.vue": {
     "local/class-name-prefix": {
-      "count": 53
+      "count": 26
     },
     "local/no-own-surface": {
       "count": 2
@@ -287,7 +287,7 @@
   },
   "src/components/sidebar/Sidebar.vue": {
     "local/class-name-prefix": {
-      "count": 45
+      "count": 30
     },
     "local/no-own-surface": {
       "count": 1
@@ -323,6 +323,9 @@
     "local/no-own-surface": {
       "count": 5
     },
+    "local/no-shared-class": {
+      "count": 6
+    },
     "local/no-unstyled-class": {
       "count": 5
     },
@@ -338,7 +341,7 @@
       "count": 13
     },
     "local/no-shared-class": {
-      "count": 1
+      "count": 2
     },
     "vue/no-restricted-html-elements": {
       "count": 3
@@ -382,7 +385,7 @@
       "count": 2
     },
     "local/class-name-prefix": {
-      "count": 46
+      "count": 13
     },
     "local/no-own-surface": {
       "count": 1

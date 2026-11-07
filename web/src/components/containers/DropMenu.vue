@@ -318,11 +318,11 @@ defineExpose({ show, hide, open: isOpen });
   flex-shrink: 0;
   color: var(--text-dim);
 }
-.drop-menu.dk-entering {
-  animation: dk-pop-in var(--dur-instant) var(--ease-out);
+.drop-menu.entering {
+  animation: pop-in var(--dur-instant) var(--ease-out);
 }
-.drop-menu.dk-leaving {
-  animation: dk-fade-out 90ms var(--ease) forwards;
+.drop-menu.leaving {
+  animation: fade-out 90ms var(--ease) forwards;
 }
 
 /* On a phone the menu rises from the bottom of the window over a scrim. Both stay on the popover layer, so a menu
@@ -350,10 +350,10 @@ defineExpose({ show, hide, open: isOpen });
 .drop-menu-phone .drop-menu-item {
   font-size: var(--fs-base);
 }
-.drop-menu.drop-menu-phone.dk-entering {
-  animation: dk-sheet-in var(--dur-slow) var(--ease-out);
+.drop-menu.drop-menu-phone.entering {
+  animation: sheet-in var(--dur-slow) var(--ease-out);
 }
-.drop-menu.drop-menu-phone.dk-leaving {
-  animation: dk-sheet-out var(--dur) var(--ease) forwards;
+.drop-menu.drop-menu-phone.leaving {
+  animation: sheet-out var(--dur) var(--ease) forwards;
 }
 </style>

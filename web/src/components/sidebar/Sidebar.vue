@@ -34,7 +34,7 @@ const me = computed(() => meta.value?.me);
 </script>
 
 <template>
-  <aside id="side" class="sidebar dk-side" aria-label="Project">
+  <aside id="side" class="sidebar" aria-label="Project">
     <div class="grabber" aria-hidden="true"></div>
     <Flex tag="nav" direction="column" gap="x-small" aria-label="Views">
       <router-link
@@ -97,19 +97,19 @@ const me = computed(() => meta.value?.me);
 </template>
 
 <style scoped>
-.dk-side.sidebar {
+.sidebar {
   width: 232px;
   padding: 14px 8px 10px;
   gap: 2px;
   overflow-y: auto;
 }
-.dk-side .grabber {
+.sidebar .grabber {
   display: none;
 }
-.dk-side :deep(.section-label) {
+.sidebar :deep(.section-label) {
   padding: 16px 10px 4px;
 }
-.dk-side .nav-row {
+.sidebar .nav-row {
   padding: 7px 10px;
   flex-shrink: 0;
 }
@@ -185,10 +185,10 @@ const me = computed(() => meta.value?.me);
   text-overflow: ellipsis;
 }
 
-.dk-side.dk-entering {
+.sidebar.entering {
   animation: dk-side-in var(--dur) var(--ease-out);
 }
-.dk-side.dk-leaving {
+.sidebar.leaving {
   animation: dk-side-out 140ms var(--ease) forwards;
 }
 @keyframes dk-side-in {
@@ -204,7 +204,7 @@ const me = computed(() => meta.value?.me);
 
 @media (max-width: 760px) {
   /* On a phone the sidebar is a bottom sheet, like the ticket panel */
-  .dk-side.sidebar {
+  .sidebar {
     position: fixed;
     top: auto;
     left: 0;
@@ -219,7 +219,7 @@ const me = computed(() => meta.value?.me);
     border-radius: var(--radius-dialog) var(--radius-dialog) 0 0;
     box-shadow: 0 -12px 40px rgba(0, 0, 0, 0.18);
   }
-  .dk-side .grabber {
+  .sidebar .grabber {
     display: block;
     width: 36px;
     height: 4px;
@@ -228,11 +228,11 @@ const me = computed(() => meta.value?.me);
     margin: 8px auto 6px;
     flex-shrink: 0;
   }
-  .dk-side.dk-entering {
-    animation-name: dk-sheet-in;
+  .sidebar.entering {
+    animation-name: sheet-in;
   }
-  .dk-side.dk-leaving {
-    animation-name: dk-sheet-out;
+  .sidebar.leaving {
+    animation-name: sheet-out;
   }
 }
 </style>

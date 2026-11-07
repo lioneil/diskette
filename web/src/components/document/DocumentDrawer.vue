@@ -55,31 +55,31 @@ const { close } = useDocumentDrawer();
 <template>
   <DrawerPanel
     tag="section"
-    class="dk-document-drawer"
+    class="document-drawer"
     :class="{ cover }"
     role="region"
     :aria-labelledby="id"
-    :style="{ '--dk-document-final': `${finalWidth}px` }"
+    :style="{ '--document-drawer-final-width': `${finalWidth}px` }"
     :panel="panel"
     label="Resize the document panel"
     :margin="margin"
     :handles="!cover"
   >
-    <div class="dk-document-clip">
+    <div class="document-drawer-clip">
       <div class="grabber"></div>
-      <DrawerHeader class="dk-document-head">
+      <DrawerHeader class="document-drawer-header">
         <Button
           v-if="cover"
           icon
-          class="dk-document-back"
+          class="document-drawer-back"
           :aria-label="`Back to ${code}`"
           :title="`Back to ${code}`"
           @click="close({ returnFocus: true })"
         >
           <IconArrowLeft />
         </Button>
-        <component :is="icon" class="dk-document-kind" />
-        <h2 :id="id" ref="title" class="dk-document-title" tabindex="-1">
+        <component :is="icon" class="document-drawer-kind" />
+        <h2 :id="id" ref="title" class="document-drawer-title" tabindex="-1">
           <span class="kind">{{ kind }}</span
           ><span class="file-name">{{ fileName }}</span>
         </h2>
@@ -97,7 +97,7 @@ const { close } = useDocumentDrawer();
         <Button
           v-if="!cover"
           icon
-          class="dk-document-close"
+          class="document-drawer-close"
           :aria-label="`Close the ${doc.kind}`"
           title="Close (Esc)"
           @click="close({ returnFocus: true })"
@@ -106,15 +106,15 @@ const { close } = useDocumentDrawer();
         </Button>
       </DrawerHeader>
       <OutlineRail ref="outline" :scroller="body" />
-      <DrawerBody ref="bodyBox" reading :indent="!!outline?.shown" class="dk-document-body">
-        <Transition name="dk-document-swap" mode="out-in">
+      <DrawerBody ref="bodyBox" reading :indent="!!outline?.shown" class="document-drawer-body">
+        <Transition name="document-drawer-swap" mode="out-in">
           <div :key="doc.path">
             <SkeletonLines v-if="isLoading" aria-label="Loading the document" title />
             <InfoNote v-else-if="failure" variant="warning" role="alert"
               >{{ failure.message }} {{ failure.hint }}</InfoNote
             >
             <template v-else-if="text !== null">
-              <article v-if="text.trim()" class="dk-reading" :data-kind="doc.kind">
+              <article v-if="text.trim()" class="document-drawer-reading" :data-kind="doc.kind">
                 <Markdown :source="text" :path="doc.path" :root="root" />
               </article>
               <MarkdownWindow v-else>This file is empty.</MarkdownWindow>
@@ -129,15 +129,15 @@ const { close } = useDocumentDrawer();
 <style scoped>
 /* The document drawer: right of the ticket drawer it is part of, as wide as the stack's document width, with the
    same surface and header height. Covering the ticket, it takes the ticket drawer's own box. */
-.dk-document-drawer.drawer-panel {
+.document-drawer.drawer-panel {
   position: absolute;
   top: 0;
   bottom: 0;
   left: 100%;
-  width: var(--dk-document-w);
+  width: var(--document-drawer-width);
   z-index: 1;
 }
-.dk-document-drawer.cover.drawer-panel {
+.document-drawer.cover.drawer-panel {
   left: 0;
   right: 0;
   width: auto;
@@ -145,13 +145,13 @@ const { close } = useDocumentDrawer();
   box-shadow: var(--shadow-panel);
 }
 /* Covering the ticket, and on a phone: revealed from the right edge over the ticket, and hidden back towards it */
-.dk-document-drawer.cover.document-drawer-enter-active {
-  animation: dk-document-reveal 280ms var(--ease-out);
+.document-drawer.cover.document-drawer-enter-active {
+  animation: document-drawer-reveal 280ms var(--ease-out);
 }
-.dk-document-drawer.cover.document-drawer-leave-active {
-  animation: dk-document-hide 180ms var(--ease) forwards;
+.document-drawer.cover.document-drawer-leave-active {
+  animation: document-drawer-hide 180ms var(--ease) forwards;
 }
-@keyframes dk-document-reveal {
+@keyframes document-drawer-reveal {
   from {
     clip-path: inset(-24px -24px -24px 100%);
   }
@@ -159,7 +159,7 @@ const { close } = useDocumentDrawer();
     clip-path: inset(-24px -24px -24px 0);
   }
 }
-@keyframes dk-document-hide {
+@keyframes document-drawer-hide {
   from {
     clip-path: inset(-24px -24px -24px 0);
   }
@@ -168,25 +168,25 @@ const { close } = useDocumentDrawer();
   }
 }
 /* Covering the ticket, the header starts with a back button in place of the close button at its end */
-.dk-document-back {
+.document-drawer-back {
   margin-left: -8px;
 }
-.dk-document-clip {
+.document-drawer-clip {
   position: absolute;
   inset: 0;
   display: flex;
   flex-direction: column;
   overflow: hidden;
 }
-.dk-document-drawer .grabber {
+.document-drawer .grabber {
   display: none;
 }
-.dk-document-kind {
+.document-drawer-kind {
   flex-shrink: 0;
   font-size: 18px;
   color: var(--text-dim);
 }
-.dk-document-title {
+.document-drawer-title {
   flex: 1;
   min-width: 0;
   display: flex;
@@ -199,7 +199,7 @@ const { close } = useDocumentDrawer();
   line-height: 1.3;
   color: var(--text);
 }
-.dk-document-title .file-name {
+.document-drawer-title .file-name {
   min-width: 0;
   font-size: var(--fs-xs);
   font-weight: 400;
@@ -208,63 +208,63 @@ const { close } = useDocumentDrawer();
   overflow: hidden;
   text-overflow: ellipsis;
 }
-.dk-document-title:focus {
+.document-drawer-title:focus {
   outline: none;
 }
-.dk-document-title:focus-visible {
+.document-drawer-title:focus-visible {
   outline: var(--focus-width) solid var(--accent);
   outline-offset: var(--focus-offset);
   border-radius: var(--radius-xs);
 }
 
-.dk-reading {
+.document-drawer-reading {
   max-width: 66ch;
   margin: 0 auto;
 }
-.dk-reading :deep(.dk-md) {
+.document-drawer-reading :deep(.markdown) {
   font-size: var(--fs-base);
   line-height: 1.7;
 }
-.dk-reading :deep(.dk-md h1) {
+.document-drawer-reading :deep(.markdown h1) {
   font-size: var(--fs-title-lg);
   line-height: 1.2;
   color: var(--heading);
   margin: 0 0 12px;
 }
-.dk-reading :deep(.dk-md h2) {
+.document-drawer-reading :deep(.markdown h2) {
   font-size: 21px;
   line-height: 1.25;
   color: var(--heading);
   margin: 36px 0 8px;
 }
-.dk-reading :deep(.dk-md h3) {
+.document-drawer-reading :deep(.markdown h3) {
   font-size: var(--fs-title-sm);
   line-height: 1.3;
   color: var(--heading);
   margin: 26px 0 6px;
 }
-.dk-reading :deep(.dk-md :is(h1, h2, h3)) {
+.document-drawer-reading :deep(.markdown :is(h1, h2, h3)) {
   scroll-margin-top: 16px;
 }
-.dk-reading :deep(.dk-md :is(p, ul, ol, pre, table)) {
+.document-drawer-reading :deep(.markdown :is(p, ul, ol, pre, table)) {
   margin: 0 0 14px;
 }
-.dk-reading :deep(.dk-md :is(ul, ol)) {
+.document-drawer-reading :deep(.markdown :is(ul, ol)) {
   padding-left: 22px;
 }
-.dk-reading :deep(.dk-md li + li) {
+.document-drawer-reading :deep(.markdown li + li) {
   margin-top: 6px;
 }
-.dk-reading :deep(.dk-md pre) {
+.document-drawer-reading :deep(.markdown pre) {
   font-size: 13px;
   line-height: 1.55;
   padding: 12px 14px;
 }
-.dk-reading :deep(.dk-md table) {
+.document-drawer-reading :deep(.markdown table) {
   font-size: var(--fs-md);
   line-height: 1.5;
 }
-.dk-reading :deep(.dk-md :is(th, td)) {
+.document-drawer-reading :deep(.markdown :is(th, td)) {
   padding: 6px 10px;
   vertical-align: top;
 }
@@ -272,53 +272,53 @@ const { close } = useDocumentDrawer();
 /* Opening or closing beside the ticket: the widths glide in the ticket drawer while this one lays out its content at
    its final width against its right edge, so nothing reflows, and hides its handles. The header, then the body, fade
    in once the drawer is in place; closing fades them out at once. */
-.dk-document-drawer:is(.document-drawer-enter-active, .document-drawer-leave-active) {
+.document-drawer:is(.document-drawer-enter-active, .document-drawer-leave-active) {
   overflow: hidden;
 }
-.dk-document-drawer:not(.cover):is(.document-drawer-enter-active, .document-drawer-leave-active) .dk-document-clip {
+.document-drawer:not(.cover):is(.document-drawer-enter-active, .document-drawer-leave-active) .document-drawer-clip {
   left: auto;
-  width: var(--dk-document-final);
+  width: var(--document-drawer-final-width);
 }
-.dk-document-drawer:is(.document-drawer-enter-active, .document-drawer-leave-active) :deep(.resize-handle) {
+.document-drawer:is(.document-drawer-enter-active, .document-drawer-leave-active) :deep(.resize-handle) {
   display: none;
 }
-.dk-document-head,
-.dk-document-body,
-.dk-document-clip .dk-outline {
+.document-drawer-header,
+.document-drawer-body,
+.document-drawer-clip .outline-rail {
   transition: opacity 200ms var(--ease-out);
 }
-.dk-document-body,
-.dk-document-clip .dk-outline {
+.document-drawer-body,
+.document-drawer-clip .outline-rail {
   transition-delay: 70ms;
 }
-.document-drawer-enter-active :is(.dk-document-head, .dk-document-body, .dk-outline) {
+.document-drawer-enter-active :is(.document-drawer-header, .document-drawer-body, .outline-rail) {
   opacity: 0;
   transition: none;
 }
-.document-drawer-leave-active :is(.dk-document-head, .dk-document-body, .dk-outline) {
+.document-drawer-leave-active :is(.document-drawer-header, .document-drawer-body, .outline-rail) {
   opacity: 0;
   transition: opacity 80ms var(--ease);
 }
 /* Another document: only the content fades out and back in */
-.dk-document-swap-enter-active,
-.dk-document-swap-leave-active {
+.document-drawer-swap-enter-active,
+.document-drawer-swap-leave-active {
   transition: opacity 90ms var(--ease);
 }
-.dk-document-swap-enter-from,
-.dk-document-swap-leave-to {
+.document-drawer-swap-enter-from,
+.document-drawer-swap-leave-to {
   opacity: 0;
 }
 @media (max-width: 760px) {
   /* On a phone the document is a sheet over the ticket's sheet, in the same place and with the same corners */
-  .dk-document-drawer.cover.drawer-panel {
+  .document-drawer.cover.drawer-panel {
     border-left: 0;
     border-radius: inherit;
     box-shadow: none;
   }
-  .dk-document-clip {
+  .document-drawer-clip {
     border-radius: inherit;
   }
-  .dk-document-drawer .grabber {
+  .document-drawer .grabber {
     display: block;
     width: 36px;
     height: 4px;
@@ -327,7 +327,7 @@ const { close } = useDocumentDrawer();
     margin: 8px auto 0;
     flex-shrink: 0;
   }
-  .dk-reading :deep(.dk-md h1) {
+  .document-drawer-reading :deep(.markdown h1) {
     font-size: var(--fs-title);
   }
 }

@@ -299,7 +299,7 @@ defineExpose({ openField });
   outline: none;
 }
 .ticket-meta-popover-leave-active {
-  animation: dk-fade-out 90ms var(--ease) forwards;
+  animation: fade-out 90ms var(--ease) forwards;
 }
 .ticket-meta-popover-title {
   font-size: var(--fs-sm);

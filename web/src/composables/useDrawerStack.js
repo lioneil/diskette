@@ -142,7 +142,7 @@ export const useDrawerStack = ({ code, open }) => {
       startX = e.clientX;
       startWidth = width.value;
       isDragging.value = true;
-      document.body.classList.add('dk-resizing');
+      document.body.classList.add('drawer-resizing');
     };
 
     // Widens the panel by the distance the pointer moved left of where the drag began.
@@ -154,7 +154,7 @@ export const useDrawerStack = ({ code, open }) => {
     const onUp = () => {
       if (!isDragging.value) return;
       isDragging.value = false;
-      document.body.classList.remove('dk-resizing');
+      document.body.classList.remove('drawer-resizing');
       setWidth(width.value, true);
     };
 
@@ -206,12 +206,12 @@ export const useDrawerStack = ({ code, open }) => {
   );
 
   const style = computed(() => ({
-    '--dk-drawer-w': `${layout.value.ticket}px`,
-    '--dk-document-w': `${layout.value.document}px`,
-    '--dk-drawer-margin': `${layout.value.margin}px`,
+    '--ticket-drawer-width': `${layout.value.ticket}px`,
+    '--document-drawer-width': `${layout.value.document}px`,
+    '--drawer-margin': `${layout.value.margin}px`,
     ...(moving.value && {
-      '--dk-stack-duration': `${moving.value.duration}ms`,
-      '--dk-stack-easing': moving.value.easing,
+      '--drawer-stack-duration': `${moving.value.duration}ms`,
+      '--drawer-stack-easing': moving.value.easing,
     }),
   }));
 
@@ -222,7 +222,7 @@ export const useDrawerStack = ({ code, open }) => {
   window.addEventListener('resize', onWindowResize);
   onScopeDispose(() => {
     window.removeEventListener('resize', onWindowResize);
-    document.body.classList.remove('dk-resizing');
+    document.body.classList.remove('drawer-resizing');
     clearTimeout(timer);
   });
 
