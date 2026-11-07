@@ -13,7 +13,7 @@ const { relativeTime, formatDate } = useFormat();
 </script>
 
 <template>
-  <div class="dk-comment" :data-id="comment.id">
+  <div class="comment-item" :data-id="comment.id">
     <Avatar :handle="comment.author" />
     <div>
       <div class="who">
@@ -29,30 +29,30 @@ const { relativeTime, formatDate } = useFormat();
 </template>
 
 <style scoped>
-.dk-comment {
+.comment-item {
   display: grid;
   grid-template-columns: 28px 1fr;
   gap: 10px;
 }
-.dk-comment .avatar {
+.comment-item .avatar {
   width: 28px;
   height: 28px;
 }
-.dk-comment .who {
+.comment-item .who {
   display: flex;
   font-size: var(--fs-md);
   gap: 6px;
   flex-wrap: wrap;
   align-items: baseline;
 }
-.dk-comment .who b {
+.comment-item .who b {
   font-weight: 600;
 }
-.dk-comment .who time {
+.comment-item .who time {
   font-size: var(--fs-xs);
   color: var(--text-dim);
 }
-.dk-comment .dk-md {
+.comment-item .markdown {
   margin-top: 2px;
   font-size: var(--fs-md);
 }

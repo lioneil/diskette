@@ -20,13 +20,13 @@ defineExpose({ shown });
 </script>
 
 <template>
-  <nav v-if="shown" class="dk-outline" aria-label="Outline">
-    <div class="dk-outline-rail" tabindex="0" aria-label="Outline, focus to list the headings">
+  <nav v-if="shown" class="outline-rail" aria-label="Outline">
+    <div class="outline-rail-track" tabindex="0" aria-label="Outline, focus to list the headings">
       <div v-for="g in groups" :key="g.label + g.file" class="marks">
         <span v-for="n in g.items" :key="n" :class="['mark', `l${headings[n].level}`, { on: n === active }]"></span>
       </div>
     </div>
-    <div class="dk-outline-pop">
+    <div class="outline-rail-popover">
       <section v-for="g in groups" :key="g.label + g.file" class="grp" :aria-label="g.label">
         <p class="grp-head" :title="g.file || undefined">
           <b>{{ g.label }}</b
@@ -49,13 +49,13 @@ defineExpose({ shown });
 
 <style scoped>
 /* Outline: marks in the drawer's left gutter, and the headings over them on hover or focus */
-.dk-outline {
+.outline-rail {
   position: absolute;
   z-index: 2;
   top: 71px;
   left: 3px;
 }
-.dk-outline-rail {
+.outline-rail-track {
   display: flex;
   flex-direction: column;
   gap: 14px;
@@ -65,12 +65,12 @@ defineExpose({ shown });
   border-radius: var(--radius-sm);
   outline-offset: 0;
 }
-.dk-outline-rail .marks {
+.outline-rail-track .marks {
   display: flex;
   flex-direction: column;
   gap: 6px;
 }
-.dk-outline-rail .mark {
+.outline-rail-track .mark {
   display: block;
   height: 2px;
   width: 12px;
@@ -81,24 +81,24 @@ defineExpose({ shown });
     width var(--dur-fast) var(--ease),
     background var(--dur-fast) var(--ease);
 }
-.dk-outline-rail .mark.l2 {
+.outline-rail-track .mark.l2 {
   width: 9px;
   margin-left: 3px;
 }
-.dk-outline-rail .mark.l3 {
+.outline-rail-track .mark.l3 {
   width: 6px;
   margin-left: 6px;
 }
-.dk-outline-rail .mark.on {
+.outline-rail-track .mark.on {
   background: var(--accent);
   width: 14px;
   margin-left: 0;
 }
-.dk-outline-pop {
+.outline-rail-popover {
   position: absolute;
   top: 0;
   left: 0;
-  width: min(300px, calc(var(--dk-drawer-w, 480px) - 40px));
+  width: min(300px, calc(var(--ticket-drawer-width, 480px) - 40px));
   max-height: calc(100dvh - 200px);
   overflow-y: auto;
   display: flex;
@@ -117,24 +117,24 @@ defineExpose({ shown });
     translate var(--dur-fast) var(--ease) 120ms,
     visibility 0s linear 260ms;
 }
-.dk-outline:hover .dk-outline-pop,
-.dk-outline:focus-within .dk-outline-pop {
+.outline-rail:hover .outline-rail-popover,
+.outline-rail:focus-within .outline-rail-popover {
   opacity: 1;
   visibility: visible;
   translate: 0 0;
   transition-delay: 0s;
 }
-.dk-outline-pop .grp {
+.outline-rail-popover .grp {
   display: flex;
   flex-direction: column;
   gap: 1px;
 }
-.dk-outline-pop .grp + .grp {
+.outline-rail-popover .grp + .grp {
   margin-top: 6px;
   padding-top: 6px;
   border-top: 1px solid var(--border);
 }
-.dk-outline-pop .grp-head {
+.outline-rail-popover .grp-head {
   display: flex;
   align-items: baseline;
   gap: 6px;
@@ -145,17 +145,17 @@ defineExpose({ shown });
   color: var(--text-dim);
   white-space: nowrap;
 }
-.dk-outline-pop .grp-head b {
+.outline-rail-popover .grp-head b {
   color: var(--text);
   font-weight: 700;
   flex-shrink: 0;
 }
-.dk-outline-pop .grp-head span {
+.outline-rail-popover .grp-head span {
   min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
 }
-.dk-outline-pop button {
+.outline-rail-popover button {
   display: block;
   width: 100%;
   text-align: left;
@@ -173,28 +173,28 @@ defineExpose({ shown });
   text-overflow: ellipsis;
   flex-shrink: 0;
 }
-.dk-outline-pop button.l1 {
+.outline-rail-popover button.l1 {
   color: var(--text);
   font-weight: 600;
 }
-.dk-outline-pop button.l2 {
+.outline-rail-popover button.l2 {
   padding-left: 18px;
 }
-.dk-outline-pop button.l3 {
+.outline-rail-popover button.l3 {
   padding-left: 30px;
 }
-.dk-outline-pop button:hover {
+.outline-rail-popover button:hover {
   background: var(--hover);
   color: var(--text);
 }
-.dk-outline-pop button.on {
+.outline-rail-popover button.on {
   background: var(--hover);
   color: var(--text);
   font-weight: 600;
 }
 
 @media (max-width: 760px) {
-  .dk-outline {
+  .outline-rail {
     display: none;
   }
 }

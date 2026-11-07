@@ -1,6 +1,8 @@
 <script setup>
+import Block from '@/components/containers/Block.vue';
 import Button from '@/components/controls/Button.vue';
 import TextArea from '@/components/controls/TextArea.vue';
+import VisuallyHidden from '@/components/display/VisuallyHidden.vue';
 import ConflictNotice from '@/components/ticket/ConflictNotice.vue';
 import { useComposition } from '@/composables/useComposition.js';
 import { useMeta } from '@/composables/useMeta.js';
@@ -9,7 +11,9 @@ import { useTitleEdit } from '@/composables/useTitleEdit.js';
 // The ticket's title. Where the board may write it is a button that turns into a field, with a notice over it when
 // the ticket changed on disk meanwhile.
 const props = defineProps({
+  /** The open ticket. */
   ticket: { type: /** @type {import('vue').PropType<import('@/api/tickets.js').Detail>} */ (Object), required: true },
+  /** The ticket's write store; without it the title is plain text. */
   writes: {
     type: /** @type {import('vue').PropType<ReturnType<typeof import('@/composables/useTicketWrites.js').useTicketWrites>>} */ (
       Object
@@ -25,7 +29,7 @@ const { onEnter, onEscape } = useComposition({ enter: commit, escape: cancel });
 </script>
 
 <template>
-  <div class="dk-title-wrap">
+  <Block class="ticket-title">
     <ConflictNotice
       v-if="isEditing"
       :code="ticket.code"
@@ -36,7 +40,7 @@ const { onEnter, onEscape } = useComposition({ enter: commit, escape: cancel });
       @copy="copyMine"
       @reload="reload"
     />
-    <h2 class="kd-title">
+    <h2 class="ticket-title-heading">
       <template v-if="!canWrite">{{ ticket.title }}</template>
       <TextArea
         v-else-if="isEditing"
@@ -57,22 +61,31 @@ const { onEnter, onEscape } = useComposition({ enter: commit, escape: cancel });
         @keydown.esc="onEscape"
         @blur="leave"
       />
-      <Button v-else variant="bare" class="dk-title-btn" @click="begin"
-        >{{ ticket.title }}<span class="sr-only"> (rename)</span></Button
+      <Button v-else variant="bare" class="ticket-title-button" @click="begin"
+        >{{ ticket.title }}<VisuallyHidden> (rename)</VisuallyHidden></Button
       >
     </h2>
-  </div>
+  </Block>
 </template>
 
 <style scoped>
-.dk-title-wrap {
+.ticket-title {
   display: flow-root;
   margin: 0 0 16px;
 }
-.dk-title-wrap h2.kd-title {
+.ticket-title-heading {
   margin: 0;
+  font-family: var(--font-serif);
+  font-size: var(--fs-title);
+  line-height: 1.25;
+  color: var(--heading);
 }
-.dk-title-btn {
+@media (max-width: 760px) {
+  .ticket-title-heading {
+    font-size: var(--fs-title-sm);
+  }
+}
+.ticket-title-button {
   display: block;
   width: calc(100% + 22px);
   margin: -9px -11px 11px;
@@ -90,7 +103,7 @@ const { onEnter, onEscape } = useComposition({ enter: commit, escape: cancel });
     border-color var(--dur-instant) var(--ease),
     background var(--dur-instant) var(--ease);
 }
-.dk-title-btn:hover {
+.ticket-title-button:hover {
   border-color: var(--border-strong);
   background: var(--surface);
 }

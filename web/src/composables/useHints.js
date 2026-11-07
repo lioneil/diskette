@@ -28,9 +28,9 @@ const lineStart = (src) => {
 const hintText = (raw) => (raw.startsWith('<!--') ? raw.slice(4, -3) : raw.slice(1, -1)).trim();
 
 const ENTITIES = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' };
-const hintHtml = (raw) => `<span class="dk-hint">${hintText(raw).replace(/[&<>"]/g, (c) => ENTITIES[c])}</span>`;
+const hintHtml = (raw) => `<span class="editor-hint">${hintText(raw).replace(/[&<>"]/g, (c) => ENTITIES[c])}</span>`;
 
-// marked extensions that render each hint as a dk-hint span holding its words as escaped text. A comment alone on
+// marked extensions that render each hint as a editor-hint span holding its words as escaped text. A comment alone on
 // its line is a paragraph of its own.
 const markedHints = [
   {
@@ -70,7 +70,7 @@ const markedHints = [
  * }} The pattern of a hint at the start of the text, the pattern of a comment alone on its line, the function that
  *   returns where the next hint may start in a text (-1 when none), the function that returns where the next comment
  *   alone on its line starts (-1 when none), the function that returns the words of a hint without its markers, and the
- *   marked extensions that render each hint as a dk-hint span.
+ *   marked extensions that render each hint as a editor-hint span.
  */
 export const useHints = () => {
   return { HINT, LINE, hintStart, lineStart, hintText, markedHints };

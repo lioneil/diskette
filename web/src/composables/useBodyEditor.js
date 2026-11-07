@@ -201,7 +201,7 @@ export const useBodyEditor = (ticket, writes, { area, mount, scroller }) => {
     editor = kit.createEditor(draft.value, mount.value);
     editor.setOptions({
       editorProps: {
-        attributes: { class: 'dk-md', role: 'textbox', 'aria-multiline': 'true', 'aria-label': 'Description' },
+        attributes: { class: 'markdown', role: 'textbox', 'aria-multiline': 'true', 'aria-label': 'Description' },
       },
     });
     // The editor tidies a new document on its first transaction, such as adding an empty last paragraph. Running
@@ -252,7 +252,7 @@ export const useBodyEditor = (ticket, writes, { area, mount, scroller }) => {
     session.finish();
     isEditing.value = false;
     await nextTick();
-    area.value?.querySelector('.dk-editable')?.focus({ preventScroll: true });
+    area.value?.querySelector('.body-editor-editable')?.focus({ preventScroll: true });
   };
 
   // The description key: brings the description into view and opens its editor, or puts the cursor back in it.
@@ -368,9 +368,9 @@ export const useBodyEditor = (ticket, writes, { area, mount, scroller }) => {
 
   // Arrow keys, Home and End move along the toolbar's buttons, and along the Visual and Markdown tabs.
   const rove = async (e) => {
-    const tool = e.target.closest('.dk-tb');
+    const tool = e.target.closest('.body-editor-tool');
     if (tool) {
-      const tools = [...area.value.querySelectorAll('.dk-tb:not(:disabled)')];
+      const tools = [...area.value.querySelectorAll('.body-editor-tool:not(:disabled)')];
       const i = tools.indexOf(tool);
       const edges = { Home: tools[0], End: tools.at(-1) };
       const next = edges[e.key] ?? tools[(i + (e.key === 'ArrowRight' ? 1 : -1) + tools.length) % tools.length];
@@ -394,7 +394,7 @@ export const useBodyEditor = (ticket, writes, { area, mount, scroller }) => {
       e.stopPropagation();
       if (isLinkOpen.value) closeLink();
       else discard();
-    } else if (ROVING.includes(e.key) && e.target.closest?.('.dk-tb, [role="tab"]')) {
+    } else if (ROVING.includes(e.key) && e.target.closest?.('.body-editor-tool, [role="tab"]')) {
       if (e.target.matches('[role="tab"]') && (e.key === 'Home' || e.key === 'End')) return;
       e.preventDefault();
       e.stopPropagation();

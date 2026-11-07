@@ -10,19 +10,19 @@ const count = (html, text) => html.split(text).length - 1;
 describe('markedHints', () => {
   it('renders the feature template comments as hint lines and its placeholders as hints', () => {
     const html = markdown.parse(read('./fixtures/template-feature.md'));
-    expect(count(html, '<p><span class="dk-hint">')).toBe(3);
-    expect(html).toContain('<span class="dk-hint">specific role</span>');
+    expect(count(html, '<p><span class="editor-hint">')).toBe(3);
+    expect(html).toContain('<span class="editor-hint">specific role</span>');
     expect(html).not.toContain('<!--');
     expect(html).not.toContain('&lt;');
   });
 
   it('renders a hint inside a list item', () => {
-    expect(markdown.parse('1. <!-- next action -->\n')).toContain('<span class="dk-hint">next action</span>');
+    expect(markdown.parse('1. <!-- next action -->\n')).toContain('<span class="editor-hint">next action</span>');
   });
 
   it('writes a comment holding markup as text', () => {
     expect(markdown.parse('<!-- <img src=x onerror=alert(1)> -->\n')).toBe(
-      '<p><span class="dk-hint">&lt;img src=x onerror=alert(1)&gt;</span></p>\n',
+      '<p><span class="editor-hint">&lt;img src=x onerror=alert(1)&gt;</span></p>\n',
     );
   });
 
@@ -32,7 +32,7 @@ describe('markedHints', () => {
 
   it('leaves links, inline HTML tags and URLs in angle brackets alone', () => {
     const html = markdown.parse('<https://example.com> and <em>this</em>\n');
-    expect(html).not.toContain('dk-hint');
+    expect(html).not.toContain('editor-hint');
   });
 
   it('leaves real HTML tags alone', () => {
@@ -47,7 +47,7 @@ describe('markedHints', () => {
       '<a href="x">',
       '<p>',
     ]) {
-      expect(markdown.parse(`a ${tag} b\n`), tag).not.toContain('dk-hint');
+      expect(markdown.parse(`a ${tag} b\n`), tag).not.toContain('editor-hint');
     }
   });
 
@@ -58,7 +58,7 @@ describe('markedHints', () => {
       ['<precondition>', 'precondition'],
       ['<!-- note -->', 'note'],
     ]) {
-      expect(markdown.parse(`a ${src} b\n`), src).toContain(`<span class="dk-hint">${words}</span>`);
+      expect(markdown.parse(`a ${src} b\n`), src).toContain(`<span class="editor-hint">${words}</span>`);
     }
   });
 });

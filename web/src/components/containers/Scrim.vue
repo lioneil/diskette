@@ -22,8 +22,8 @@ const emit = defineEmits(['close']);
   background: var(--scrim);
   animation: fade var(--dur) var(--ease);
 }
-/* FadeTransition adds dk-leaving while the scrim leaves. */
-:where(.scrim).dk-leaving {
-  animation: dk-fade-out var(--dur-fast) var(--ease) forwards;
+/* FadeTransition adds leaving while the scrim leaves. */
+:where(.scrim).leaving {
+  animation: fade-out var(--dur-fast) var(--ease) forwards;
 }
 </style>

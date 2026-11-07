@@ -1,4 +1,5 @@
 <script setup>
+import Flex from '@/components/containers/Flex.vue';
 import { usePriorityMark } from '@/composables/usePriorityMark.js';
 
 /**
@@ -12,42 +13,54 @@ const props = defineProps({
   label: { type: String, default: '' },
 });
 
+/** The class of each tone's color. */
+const TONE_CLASS = {
+  critical: 'priority-mark-critical',
+  high: 'priority-mark-high',
+  medium: 'priority-mark-medium',
+  low: 'priority-mark-low',
+  trivial: 'priority-mark-trivial',
+};
+
 const { icon, tone } = usePriorityMark(() => props.level);
 </script>
 
 <template>
-  <span v-if="icon" :class="['dk-priority-mark', `dk-priority-${tone}`]">
-    <component :is="icon" class="dk-priority-icon" />
-    <span v-if="label" class="dk-priority-label">{{ label }}</span>
-  </span>
+  <Flex
+    v-if="icon"
+    tag="span"
+    inline
+    align="center"
+    gap="x-small"
+    data-component="PriorityMark"
+    :class="TONE_CLASS[tone]"
+  >
+    <component :is="icon" class="priority-mark-icon" />
+    <small v-if="label" class="priority-mark-label">{{ label }}</small>
+  </Flex>
 </template>
 
 <style scoped>
-.dk-priority-mark {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-}
-.dk-priority-mark .dk-priority-icon {
+.priority-mark-icon {
   font-size: var(--priority-size, 16px);
 }
-.dk-priority-label {
+.priority-mark-label {
   font-size: var(--fs-xs);
   font-weight: 600;
 }
-.dk-priority-critical {
+.priority-mark-critical {
   color: var(--error);
 }
-.dk-priority-high {
+.priority-mark-high {
   color: var(--warning);
 }
-.dk-priority-medium {
+.priority-mark-medium {
   color: var(--success);
 }
-.dk-priority-low {
+.priority-mark-low {
   color: var(--info);
 }
-.dk-priority-trivial {
+.priority-mark-trivial {
   color: var(--secondary);
 }
 </style>

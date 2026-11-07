@@ -7,7 +7,7 @@ function setup(activeInside) {
   const heading = { focus: vi.fn() };
   const view = { contains: (node) => node === inside };
   const root = {
-    querySelector: (selector) => (selector === '.dk-ticket-view' ? view : heading),
+    querySelector: (selector) => (selector === '[data-ticket-view]' ? view : heading),
   };
   vi.stubGlobal('document', { activeElement: activeInside ? inside : {} });
   return { heading, root };

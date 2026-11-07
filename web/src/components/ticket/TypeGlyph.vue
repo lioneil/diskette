@@ -1,36 +1,52 @@
 <script setup>
+import Flex from '@/components/containers/Flex.vue';
 import IconBug from '@/components/icons/IconBug.vue';
 import IconLightbulb from '@/components/icons/IconLightbulb.vue';
 import IconSquareCheck from '@/components/icons/IconSquareCheck.vue';
 import IconZap from '@/components/icons/IconZap.vue';
 
-defineProps({ type: { type: String, default: 'task' } });
+/** The icon of a ticket type, in the type's own color. */
+const props = defineProps({
+  /** The ticket type: `feature`, `task`, `bug` or `epic`. Any other type draws the task icon in the dim color. */
+  type: { type: String, default: 'task' },
+  /** The icon's size on the icon scale: `x-small`, `small`, `default`, `large` or `x-large`. */
+  size: {
+    type: /** @type {import('vue').PropType<'x-small' | 'small' | 'default' | 'large' | 'x-large'>} */ (String),
+    default: 'small',
+  },
+});
 
 const TYPE_ICON = { feature: IconLightbulb, task: IconSquareCheck, bug: IconBug, epic: IconZap };
+
+/** The class of each type's color. */
+const TYPE_CLASS = {
+  feature: 'type-glyph-feature',
+  task: 'type-glyph-task',
+  bug: 'type-glyph-bug',
+  epic: 'type-glyph-epic',
+};
 </script>
 
 <template>
-  <span :class="['dk-type', type]"><component :is="TYPE_ICON[type] || IconSquareCheck" /></span>
+  <Flex tag="span" inline :class="['type-glyph', TYPE_CLASS[props.type]]">
+    <component :is="TYPE_ICON[props.type] || IconSquareCheck" :size="props.size" />
+  </Flex>
 </template>
 
 <style scoped>
-.dk-type {
-  display: inline-flex;
+.type-glyph {
   color: var(--text-dim);
 }
-.dk-type svg {
-  font-size: 14px;
-}
-.dk-type.feature {
+.type-glyph-feature {
   color: var(--success);
 }
-.dk-type.task {
+.type-glyph-task {
   color: var(--info);
 }
-.dk-type.bug {
+.type-glyph-bug {
   color: var(--error);
 }
-.dk-type.epic {
+.type-glyph-epic {
   color: var(--viz-7);
 }
 </style>

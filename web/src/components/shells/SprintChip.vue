@@ -110,6 +110,6 @@ const { active, days, label, filtering, isOpen, isPhone, pos, toggle, close, lea
   border-bottom-right-radius: 0;
   border-bottom-left-radius: 0;
   box-shadow: 0 -12px 40px rgba(0, 0, 0, 0.18);
-  animation: dk-sheet-in var(--dur-slow) var(--ease-out);
+  animation: sheet-in var(--dur-slow) var(--ease-out);
 }
 </style>

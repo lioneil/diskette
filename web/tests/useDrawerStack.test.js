@@ -159,7 +159,7 @@ describe('the drawer stack', () => {
     const s = make();
     s.ticket.onDown(pointer(1000));
     expect(s.ticket.isDragging.value).toBe(true);
-    expect(document.body.classList.contains('dk-resizing')).toBe(true);
+    expect(document.body.classList.contains('drawer-resizing')).toBe(true);
     s.ticket.onMove(pointer(940));
     expect(s.ticket.width.value).toBe(540);
     expect(localStorage.getItem(KEYS.ticket)).toBeNull();
@@ -212,9 +212,9 @@ describe('the drawer stack', () => {
   it('writes the three widths as custom properties', () => {
     localStorage.setItem(KEYS.margin, '200');
     expect(make({ open: true }).style.value).toEqual({
-      '--dk-drawer-w': '480px',
-      '--dk-document-w': '680px',
-      '--dk-drawer-margin': '120px',
+      '--ticket-drawer-width': '480px',
+      '--document-drawer-width': '680px',
+      '--drawer-margin': '120px',
     });
   });
 
@@ -225,8 +225,8 @@ describe('the drawer stack', () => {
     await nextTick();
     expect(s.isAnimating.value).toBe(true);
     expect(s.moving.value).toEqual({ duration: 280, easing: 'var(--ease-out)' });
-    expect(s.style.value['--dk-stack-duration']).toBe('280ms');
-    expect(s.style.value['--dk-stack-easing']).toBe('var(--ease-out)');
+    expect(s.style.value['--drawer-stack-duration']).toBe('280ms');
+    expect(s.style.value['--drawer-stack-easing']).toBe('var(--ease-out)');
     vi.advanceTimersByTime(320);
     expect(s.moving.value).toBeNull();
     s.state.open.value = false;
@@ -275,7 +275,7 @@ describe('the drawer stack', () => {
     s.ticket.onDown(pointer(1000));
     scopes.forEach((scope) => scope.stop());
     scopes = [];
-    expect(document.body.classList.contains('dk-resizing')).toBe(false);
+    expect(document.body.classList.contains('drawer-resizing')).toBe(false);
     resize(700);
     expect(s.ticket.width.value).toBe(480);
   });

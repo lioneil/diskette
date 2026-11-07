@@ -34,7 +34,7 @@ const me = computed(() => meta.value?.me);
 </script>
 
 <template>
-  <aside id="side" class="sidebar dk-side" aria-label="Project">
+  <aside id="side" class="sidebar" aria-label="Project">
     <div class="grabber" aria-hidden="true"></div>
     <Flex tag="nav" direction="column" gap="x-small" aria-label="Views">
       <router-link
@@ -44,7 +44,7 @@ const me = computed(() => meta.value?.me);
         @click="closeSheet()"
       >
         <IllustrationBoard class="sidebar-nav-art" /> Board
-        <span class="dk-count">{{ total }}</span>
+        <span class="sidebar-count">{{ total }}</span>
       </router-link>
       <router-link
         class="nav-row"
@@ -68,17 +68,17 @@ const me = computed(() => meta.value?.me);
       >
         <StatusDot class="sidebar-status-dot" :color="columnDot(c.name)" />
         {{ columnTitle(c.name) }}
-        <span class="dk-count">{{ countOf(c.name) }}</span>
+        <span class="sidebar-count">{{ countOf(c.name) }}</span>
       </a>
     </Flex>
     <SectionLabel>Coming Soon <sup>&trade;</sup></SectionLabel>
     <span v-for="l in later" :key="l.name" class="nav-row" aria-disabled="true" :title="l.hint">
       <component :is="l.glyph" class="sidebar-nav-art" /> {{ l.name }}
     </span>
-    <div class="dk-side-foot">
+    <div class="sidebar-footer">
       <Button
         variant="bare"
-        class="dk-me"
+        class="sidebar-user"
         :aria-label="me ? `You are ${me.handle}. Open settings` : 'Open settings'"
         @click="openSettings()"
       >
@@ -97,19 +97,19 @@ const me = computed(() => meta.value?.me);
 </template>
 
 <style scoped>
-.dk-side.sidebar {
+.sidebar {
   width: 232px;
   padding: 14px 8px 10px;
   gap: 2px;
   overflow-y: auto;
 }
-.dk-side .grabber {
+.sidebar .grabber {
   display: none;
 }
-.dk-side :deep(.section-label) {
+.sidebar :deep(.section-label) {
   padding: 16px 10px 4px;
 }
-.dk-side .nav-row {
+.sidebar .nav-row {
   padding: 7px 10px;
   flex-shrink: 0;
 }
@@ -128,13 +128,13 @@ const me = computed(() => meta.value?.me);
 .nav-row[aria-disabled='true'] .sidebar-nav-art {
   --illustration-tint: currentColor;
 }
-.dk-count {
+.sidebar-count {
   margin-left: auto;
   font-size: var(--fs-xs);
   font-variant-numeric: tabular-nums;
   color: var(--text-dim);
 }
-.nav-row[aria-current='page'] .dk-count {
+.nav-row[aria-current='page'] .sidebar-count {
   color: var(--accent);
 }
 .nav-row[aria-disabled='true'] {
@@ -145,12 +145,12 @@ const me = computed(() => meta.value?.me);
   background: none;
   color: var(--text-dim);
 }
-.dk-side-foot {
+.sidebar-footer {
   margin-top: auto;
   padding-top: 10px;
   border-top: 1px solid var(--border);
 }
-.dk-me {
+.sidebar-user {
   display: flex;
   align-items: center;
   gap: 10px;
@@ -164,20 +164,20 @@ const me = computed(() => meta.value?.me);
   text-align: left;
   cursor: pointer;
 }
-.dk-me:hover {
+.sidebar-user:hover {
   background: var(--hover);
 }
-.dk-me .txt {
+.sidebar-user .txt {
   display: flex;
   flex-direction: column;
   min-width: 0;
   line-height: 1.25;
 }
-.dk-me .txt b {
+.sidebar-user .txt b {
   font-size: var(--fs-md);
   font-weight: 600;
 }
-.dk-me .txt span {
+.sidebar-user .txt span {
   font-size: var(--fs-xs);
   color: var(--text-dim);
   white-space: nowrap;
@@ -185,18 +185,18 @@ const me = computed(() => meta.value?.me);
   text-overflow: ellipsis;
 }
 
-.dk-side.dk-entering {
-  animation: dk-side-in var(--dur) var(--ease-out);
+.sidebar.entering {
+  animation: sidebar-enter var(--dur) var(--ease-out);
 }
-.dk-side.dk-leaving {
-  animation: dk-side-out 140ms var(--ease) forwards;
+.sidebar.leaving {
+  animation: sidebar-leave 140ms var(--ease) forwards;
 }
-@keyframes dk-side-in {
+@keyframes sidebar-enter {
   from {
     margin-left: -232px;
   }
 }
-@keyframes dk-side-out {
+@keyframes sidebar-leave {
   to {
     margin-left: -232px;
   }
@@ -204,7 +204,7 @@ const me = computed(() => meta.value?.me);
 
 @media (max-width: 760px) {
   /* On a phone the sidebar is a bottom sheet, like the ticket panel */
-  .dk-side.sidebar {
+  .sidebar {
     position: fixed;
     top: auto;
     left: 0;
@@ -219,7 +219,7 @@ const me = computed(() => meta.value?.me);
     border-radius: var(--radius-dialog) var(--radius-dialog) 0 0;
     box-shadow: 0 -12px 40px rgba(0, 0, 0, 0.18);
   }
-  .dk-side .grabber {
+  .sidebar .grabber {
     display: block;
     width: 36px;
     height: 4px;
@@ -228,11 +228,11 @@ const me = computed(() => meta.value?.me);
     margin: 8px auto 6px;
     flex-shrink: 0;
   }
-  .dk-side.dk-entering {
-    animation-name: dk-sheet-in;
+  .sidebar.entering {
+    animation-name: sheet-in;
   }
-  .dk-side.dk-leaving {
-    animation-name: dk-sheet-out;
+  .sidebar.leaving {
+    animation-name: sheet-out;
   }
 }
 </style>

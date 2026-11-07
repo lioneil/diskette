@@ -1,5 +1,5 @@
 <template>
-  <Transition enter-active-class="dk-entering" leave-active-class="dk-leaving">
+  <Transition enter-active-class="entering" leave-active-class="leaving">
     <slot />
   </Transition>
 </template>

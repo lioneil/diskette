@@ -27,12 +27,12 @@ export const useOutline = (scroller) => {
   let observer = null;
   let frame = 0;
 
-  const name = (h) => (h.closest('.dk-md')?.dataset.path || '').split('/').pop();
+  const name = (h) => (h.closest('.markdown')?.dataset.path || '').split('/').pop();
 
   const source = (h) => {
     const doc = h.closest('[data-kind]');
     if (doc) return { label: doc.dataset.kind.charAt(0).toUpperCase() + doc.dataset.kind.slice(1), file: name(h) };
-    if (h.closest('.dk-thread')) return { label: 'Comments', file: '' };
+    if (h.closest('.ticket-comments-thread')) return { label: 'Comments', file: '' };
     return { label: 'Ticket', file: name(h) };
   };
 
@@ -53,7 +53,7 @@ export const useOutline = (scroller) => {
 
   const scan = () => {
     const el = scroller();
-    els = el ? [...el.querySelectorAll('.dk-md :is(h1, h2, h3)')] : [];
+    els = el ? [...el.querySelectorAll('.markdown :is(h1, h2, h3)')] : [];
     headings.value = els.map((h) => ({ text: h.textContent.trim(), level: Number(h.tagName[1]) }));
     const out = [];
     els.forEach((h, n) => {

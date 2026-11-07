@@ -18,11 +18,13 @@ defineProps({
   margin: { type: Object, default: null },
   /** Whether the handles show; false while the panel covers the ticket drawer or is covered by the document drawer. */
   handles: { type: Boolean, default: true },
+  /** The edge the panel's border draws on: `s` for a side drawer, `t` for a sheet that rises from the bottom. */
+  border: { type: /** @type {import('vue').PropType<'s' | 't'>} */ (String), default: 's' },
 });
 </script>
 
 <template>
-  <Sheet :tag="tag" color="surface" border="s" class="drawer-panel">
+  <Sheet :tag="tag" color="surface" :border="border" class="drawer-panel">
     <template v-if="handles">
       <ResizeHandle
         :label="label"
@@ -58,7 +60,7 @@ defineProps({
 </template>
 
 <style scoped>
-.drawer-panel {
+:where(.drawer-panel) {
   display: flex;
   flex-direction: column;
   flex-shrink: 0;

@@ -5,14 +5,20 @@ import DrawerHeader from '@/components/shells/DrawerHeader.vue';
 import IconNotebookPen from '@/components/icons/IconNotebookPen.vue';
 import IconSearch from '@/components/icons/IconSearch.vue';
 import IconPlus from '@/components/icons/IconPlus.vue';
-import IconX from '@/components/icons/IconX.vue';
 import DocumentDrawer from '@/components/document/DocumentDrawer.vue';
 import DocSection from '@/components/document/DocSection.vue';
+import Banner from '@/components/feedback/Banner.vue';
+import Block from '@/components/containers/Block.vue';
 import Button from '@/components/controls/Button.vue';
+import CloseButton from '@/components/controls/CloseButton.vue';
+import EmptyState from '@/components/feedback/EmptyState.vue';
+import Flex from '@/components/containers/Flex.vue';
+import SheetGrabber from '@/components/containers/SheetGrabber.vue';
 import DrawerPanel from '@/components/shells/DrawerPanel.vue';
 import SkeletonLines from '@/components/feedback/SkeletonLines.vue';
 import CliHint from './CliHint.vue';
 import SectionEmpty from './SectionEmpty.vue';
+import SectionHeader from './SectionHeader.vue';
 import CopyButton from '@/components/controls/CopyButton.vue';
 import OutlineRail from '@/components/document/OutlineRail.vue';
 import TypeGlyph from './TypeGlyph.vue';
@@ -35,7 +41,17 @@ import { useTicketPanel } from '@/composables/useTicketPanel.js';
 
 // The ticket panel: it slides over the board's right side, or rises as a sheet on a phone. It
 // shows one ticket in full. Closing is left to the board, which owns the route and the focus.
-const props = defineProps({ code: { type: String, required: true } });
+const props = defineProps({
+  /** The code of the ticket to show. */
+  code: { type: String, required: true },
+});
+/**
+ * `close` is sent when the close button is pressed.
+ *
+ * @type {{
+ *   (event: 'close'): void,
+ * }}
+ */
 const emit = defineEmits(['close']);
 
 const { isAnyOpen } = useOverlay();
@@ -97,32 +113,33 @@ useDrawerShortcuts({
   <DrawerPanel
     ref="drawer"
     tag="aside"
-    class="dk-drawer"
-    :class="{ 'dk-stack-moving': stack.moving.value }"
+    class="item-detail"
+    :class="{ 'item-detail-moving': stack.moving.value }"
     role="dialog"
     aria-modal="true"
+    data-drawer="ticket"
     :aria-label="`Ticket ${code}`"
     :style="stack.style.value"
     :panel="stack.ticket"
     label="Resize the ticket panel"
     :margin="stack.beside.value ? null : stack.margin"
-    :handles="!stack.cover.value"
+    :border="isPhone ? 't' : 's'"
+    :handles="!stack.cover.value && !isPhone"
   >
-    <div class="dk-ticket-view" :inert="stack.cover.value">
-      <div class="grabber"></div>
+    <Block class="item-detail-view" data-ticket-view :inert="stack.cover.value">
+      <SheetGrabber v-if="isPhone" />
       <DrawerHeader>
         <TypeGlyph v-if="shown" :type="shown.type" />
-        <span class="dk-dcode">
+        <Flex tag="span" align="center" gap="x-small" class="item-detail-code">
           {{ code }}
           <CopyButton
             v-if="shown"
             size="x-small"
-            class="dk-code-copy"
             title="Copy code"
             aria-label="Copy the ticket code"
             :copy="copyCode"
           />
-        </span>
+        </Flex>
         <Button
           v-if="spec"
           icon
@@ -135,66 +152,49 @@ useDrawerShortcuts({
           <IconNotebookPen />
         </Button>
         <TicketMenu v-if="shown" ref="menu" :ticket="shown" :writes="writes" />
-        <Button ref="closeBtn" icon aria-label="Close ticket" @click="emit('close')">
-          <IconX />
-        </Button>
+        <CloseButton ref="closeBtn" label="Close ticket" @click="emit('close')" />
       </DrawerHeader>
 
       <OutlineRail v-if="shown && !offline" ref="outline" :scroller="bodyEl" />
-      <DrawerBody ref="body" :indent="indent" :class="{ 'dk-body-offline': offline }">
-        <TicketOffline v-if="offline" />
-        <div v-else-if="isNotFound" class="empty">
-          <div class="glyph"><IconSearch /></div>
-          <p class="t">No ticket {{ code }}</p>
-          <p>No ticket has this code. It may never have existed.</p>
-          <div class="actions"><Button variant="outline" size="small" to="/board">Back to the board</Button></div>
-        </div>
-        <div v-else-if="error" class="callout error" role="alert">
-          <span class="callout-title">{{ error.message }}</span>
-          <span v-if="error.hint" class="callout-body">{{ error.hint }}</span>
-        </div>
-        <SkeletonLines v-else-if="!shown" class="dk-loading" aria-busy="true" title />
+      <TicketOffline v-if="offline" />
+      <DrawerBody v-else ref="body" :indent="indent">
+        <EmptyState v-if="isNotFound" :icon="IconSearch" :title="`No ticket ${code}`">
+          No ticket has this code. It may never have existed.
+          <template #actions>
+            <Button variant="outline" size="small" to="/board">Back to the board</Button>
+          </template>
+        </EmptyState>
+        <Banner v-else-if="error" variant="error" inset :title="error.message" :body="error.hint" />
+        <SkeletonLines v-else-if="!shown" class="item-detail-loading" aria-busy="true" title />
         <template v-else>
           <TicketTitle :ticket="shown" :writes="writes" />
           <TicketMeta ref="fields" :ticket="shown" :writes="writes" />
           <BodyEditor ref="description" :ticket="shown" :writes="writes" :root="root" :scroller="bodyEl" />
-          <div v-if="shown.links?.length || canWrite" class="kd-sec">
+          <Block v-if="shown.links?.length || canWrite" tag="section" class="item-detail-section">
             <TicketLinks :items="shown.links || []" :code="shown.code" :writes="writes" />
-          </div>
-          <div v-if="docs.length || canWrite" class="kd-sec">
-            <h5>
-              Documents <em>{{ docs.length }}</em>
-              <Button
-                v-if="canWrite"
-                size="x-small"
-                class="section-add"
-                aria-label="Add document"
-                @click="openDocument(shown, writes)"
-              >
-                <IconPlus /> Add
-              </Button>
-            </h5>
-            <div v-if="docs.length" class="dk-docs">
+          </Block>
+          <Block v-if="docs.length || canWrite" tag="section" class="item-detail-section">
+            <SectionHeader title="Documents" :count="docs.length">
+              <template #actions>
+                <Button v-if="canWrite" size="x-small" aria-label="Add document" @click="openDocument(shown, writes)">
+                  <IconPlus /> Add
+                </Button>
+              </template>
+            </SectionHeader>
+            <Flex v-if="docs.length" direction="column" gap="x-small">
               <DocSection v-for="(d, i) in docs" :key="d.path" :doc="d" :number="i + 1" />
-            </div>
+            </Flex>
             <SectionEmpty v-else>No spec yet.</SectionEmpty>
-          </div>
-          <div class="kd-sec">
-            <h5>
-              Comments <em>{{ shown.comments?.length || 0 }}</em>
-            </h5>
+          </Block>
+          <Block tag="section" class="item-detail-section">
+            <SectionHeader title="Comments" :count="shown.comments?.length || 0" />
             <TicketComments :code="shown.code" :items="shown.comments || []" :root="root" />
             <CliHint>Comments are added from the CLI or by an agent for now.</CliHint>
-          </div>
+          </Block>
         </template>
       </DrawerBody>
-    </div>
-    <Transition
-      enter-active-class="dk-document-opening"
-      leave-active-class="dk-document-closing"
-      :css="stack.isAnimating.value"
-      :duration="{ enter: 280, leave: 180 }"
-    >
+    </Block>
+    <Transition name="document-drawer" :css="stack.isAnimating.value" :duration="{ enter: 280, leave: 180 }">
       <DocumentDrawer
         v-if="documents.doc.value"
         :doc="documents.doc.value"
@@ -211,120 +211,77 @@ useDrawerShortcuts({
 </template>
 
 <style scoped>
-/* ---------- Ticket drawer ---------- */
 /* The ticket drawer is placed in from the window's right edge by the reading margin and, while one is open beside it, the
    document drawer. Its margin fill is drawn right of both. */
-.dk-drawer.drawer-panel {
+.item-detail {
   position: absolute;
   top: 0;
-  right: calc(var(--dk-drawer-margin) + var(--dk-document-w));
+  right: calc(var(--drawer-margin) + var(--document-drawer-width));
   bottom: 0;
-  width: min(var(--dk-drawer-w), calc(100% - var(--dk-drawer-margin) - var(--dk-document-w)));
+  width: min(var(--ticket-drawer-width), calc(100% - var(--drawer-margin) - var(--document-drawer-width)));
   z-index: 3;
   box-shadow: var(--shadow-panel);
 }
 /* The ticket's own content, which turns inert while a document covers it. It draws no box of its own. */
-.dk-ticket-view {
+.item-detail-view {
   display: contents;
 }
 /* The reading margin is part of the drawer, so a click on it does nothing. At zero width nothing is drawn. */
-.dk-drawer.drawer-panel::after {
+.item-detail::after {
   content: '';
   position: absolute;
   top: 0;
   bottom: 0;
-  left: calc(100% + var(--dk-document-w));
-  width: var(--dk-drawer-margin);
+  left: calc(100% + var(--document-drawer-width));
+  width: var(--drawer-margin);
   background: var(--surface);
   box-shadow: inset 1px 0 var(--border);
 }
 /* While a document opens or closes beside the ticket, the three widths glide together, and the document drawer
    inside this one follows them. */
-.dk-drawer.dk-stack-moving {
+.item-detail-moving {
   transition:
-    --dk-drawer-w var(--dk-stack-duration) var(--dk-stack-easing),
-    --dk-document-w var(--dk-stack-duration) var(--dk-stack-easing),
-    --dk-drawer-margin var(--dk-stack-duration) var(--dk-stack-easing);
+    --ticket-drawer-width var(--drawer-stack-duration) var(--drawer-stack-easing),
+    --document-drawer-width var(--drawer-stack-duration) var(--drawer-stack-easing),
+    --drawer-margin var(--drawer-stack-duration) var(--drawer-stack-easing);
 }
-.dk-drawer.dk-entering {
-  animation: dk-drawer-in var(--dur) var(--ease-out);
+.item-detail.entering {
+  animation: item-detail-in var(--dur) var(--ease-out);
 }
-.dk-drawer.dk-leaving {
-  animation: dk-drawer-out 140ms var(--ease) forwards;
+.item-detail.leaving {
+  animation: item-detail-out 140ms var(--ease) forwards;
 }
-@keyframes dk-drawer-in {
+@keyframes item-detail-in {
   from {
     opacity: 0;
     transform: translateX(24px);
   }
 }
-@keyframes dk-drawer-out {
+@keyframes item-detail-out {
   to {
     opacity: 0;
     transform: translateX(24px);
   }
 }
 
-.dk-drawer .grabber {
-  display: none;
-}
 /* The code takes the spare width, so its copy button stays beside it and the other buttons stay right */
-.dk-dcode {
-  display: flex;
-  align-items: center;
-  gap: 2px;
+.item-detail-code {
+  flex: 1;
   font-size: var(--fs-md);
   font-weight: 600;
   color: var(--text-dim);
   font-variant-numeric: tabular-nums;
-  flex: 1;
 }
-/* The code's own icon matches the code's text size */
-.dk-code-copy :deep(svg) {
-  font-size: 14px;
-}
-.dk-body-offline {
-  display: flex;
-  flex-direction: column;
-}
-.dk-drawer :deep(.kd-title) {
-  font-size: var(--fs-title);
-  margin: 0 0 16px;
-}
-/* A section heading reads from the left: the title, its count, then the section's Add button. The deep selectors
-   reach the Links heading, which TicketLinks renders, and headings in rendered documents inside a section. */
-.dk-drawer .kd-sec h5,
-.dk-drawer .kd-sec :deep(h5) {
-  justify-content: flex-start;
-}
-.dk-drawer .kd-sec h5 em,
-.dk-drawer .kd-sec :deep(h5 em) {
-  margin-left: 6px;
-  margin-right: 8px;
-}
-
-.dk-loading {
+.item-detail-loading {
   padding: 4px 0 6px;
 }
-/* The drawer reads as one document: its sections have no dividing lines. */
-.dk-drawer .kd-sec {
-  border: 0;
-}
-
-/* The document rows, two pixels apart */
-.dk-docs {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
+.item-detail-section {
+  padding: 14px 0;
 }
 
 @media (max-width: 760px) {
-  /* The heading's Add button keeps a finger-sized hit area on a phone */
-  .dk-drawer :deep(.section-add) {
-    min-height: 28px;
-  }
   /* On a phone the ticket panel is a bottom sheet over a fixed scrim */
-  .dk-drawer.drawer-panel {
+  .item-detail {
     position: fixed;
     top: auto;
     left: 0;
@@ -333,32 +290,17 @@ useDrawerShortcuts({
     width: auto;
     height: 88dvh;
     z-index: var(--z-sheet);
-    border-left: 0;
-    border-top: 1px solid var(--border);
     border-radius: var(--radius-dialog) var(--radius-dialog) 0 0;
     box-shadow: 0 -12px 40px rgba(0, 0, 0, 0.18);
   }
-  .dk-drawer.dk-entering {
-    animation-name: dk-sheet-in;
+  .item-detail.entering {
+    animation-name: sheet-in;
   }
-  .dk-drawer.dk-leaving {
-    animation-name: dk-sheet-out;
+  .item-detail.leaving {
+    animation-name: sheet-out;
   }
-  .dk-drawer :deep(.resize-handle),
-  .dk-drawer.drawer-panel::after {
+  .item-detail::after {
     display: none;
-  }
-  .dk-drawer .grabber {
-    display: block;
-    width: 36px;
-    height: 4px;
-    border-radius: 4px;
-    background: var(--border-strong);
-    margin: 8px auto 0;
-    flex-shrink: 0;
-  }
-  .dk-drawer :deep(.kd-title) {
-    font-size: var(--fs-title-sm);
   }
 }
 </style>

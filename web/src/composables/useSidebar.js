@@ -46,11 +46,11 @@ const wire = (code) => {
       if (!isPhone.value) return;
       nextTick(() => {
         if (open) {
-          /** @type {HTMLElement | null} */ (document.querySelector('.dk-side a, .dk-side button'))?.focus();
+          /** @type {HTMLElement | null} */ (document.querySelector('.sidebar a, .sidebar button'))?.focus();
           return;
         }
         const at = document.activeElement;
-        if (at && at !== document.body && !at.closest('.dk-side')) return;
+        if (at && at !== document.body && !at.closest('.sidebar')) return;
         /** @type {HTMLElement | null} */ (document.querySelector('button[aria-controls="side"]'))?.focus();
       });
     });

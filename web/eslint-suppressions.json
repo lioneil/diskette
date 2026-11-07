@@ -122,13 +122,13 @@
   },
   "src/components/document/DocumentDrawer.vue": {
     "local/class-name-prefix": {
-      "count": 97
+      "count": 33
     },
     "local/no-own-surface": {
       "count": 1
     },
     "local/no-shared-class": {
-      "count": 4
+      "count": 20
     },
     "local/no-unstyled-class": {
       "count": 3
@@ -142,7 +142,7 @@
       "count": 3
     },
     "local/class-name-prefix": {
-      "count": 42
+      "count": 2
     },
     "vue/no-restricted-html-elements": {
       "count": 1
@@ -158,7 +158,7 @@
   },
   "src/components/document/OutlineRail.vue": {
     "local/class-name-prefix": {
-      "count": 53
+      "count": 26
     },
     "local/no-own-surface": {
       "count": 2
@@ -287,7 +287,7 @@
   },
   "src/components/sidebar/Sidebar.vue": {
     "local/class-name-prefix": {
-      "count": 45
+      "count": 18
     },
     "local/no-own-surface": {
       "count": 1
@@ -318,10 +318,13 @@
       "count": 4
     },
     "local/class-name-prefix": {
-      "count": 139
+      "count": 55
     },
     "local/no-own-surface": {
       "count": 5
+    },
+    "local/no-shared-class": {
+      "count": 6
     },
     "local/no-unstyled-class": {
       "count": 5
@@ -335,10 +338,10 @@
       "count": 2
     },
     "local/class-name-prefix": {
-      "count": 13
+      "count": 6
     },
     "local/no-shared-class": {
-      "count": 1
+      "count": 2
     },
     "vue/no-restricted-html-elements": {
       "count": 3
@@ -361,51 +364,6 @@
       "count": 9
     }
   },
-  "src/components/ticket/FieldChip.vue": {
-    "jsdoc/require-jsdoc": {
-      "count": 7
-    },
-    "local/class-name-prefix": {
-      "count": 27
-    },
-    "local/no-unstyled-class": {
-      "count": 2
-    },
-    "vue/no-restricted-html-elements": {
-      "count": 4
-    }
-  },
-  "src/components/ticket/ItemDetail.vue": {
-    "jsdoc/require-jsdoc": {
-      "count": 2
-    },
-    "local/class-name-prefix": {
-      "count": 69
-    },
-    "local/no-own-surface": {
-      "count": 1
-    },
-    "local/no-shared-class": {
-      "count": 5
-    },
-    "local/no-unstyled-class": {
-      "count": 10
-    },
-    "vue/no-restricted-html-elements": {
-      "count": 13
-    }
-  },
-  "src/components/ticket/PriorityMark.vue": {
-    "local/class-name-prefix": {
-      "count": 13
-    },
-    "local/no-unstyled-class": {
-      "count": 1
-    },
-    "vue/no-restricted-html-elements": {
-      "count": 2
-    }
-  },
   "src/components/ticket/SectionEmpty.vue": {
     "local/class-name-prefix": {
       "count": 2
@@ -414,9 +372,6 @@
   "src/components/ticket/TicketComments.vue": {
     "jsdoc/require-jsdoc": {
       "count": 2
-    },
-    "local/class-name-prefix": {
-      "count": 4
     },
     "vue/no-restricted-html-elements": {
       "count": 2
@@ -427,66 +382,16 @@
       "count": 2
     },
     "local/class-name-prefix": {
-      "count": 47
+      "count": 13
     },
     "local/no-own-surface": {
       "count": 1
     },
     "local/no-unstyled-class": {
-      "count": 2
+      "count": 1
     },
     "vue/no-restricted-html-elements": {
       "count": 10
-    }
-  },
-  "src/components/ticket/TicketMeta.vue": {
-    "jsdoc/require-jsdoc": {
-      "count": 2
-    },
-    "local/class-name-prefix": {
-      "count": 64
-    },
-    "local/no-shared-class": {
-      "count": 4
-    },
-    "local/no-unstyled-class": {
-      "count": 4
-    },
-    "vue/no-restricted-html-elements": {
-      "count": 25
-    }
-  },
-  "src/components/ticket/TicketOffline.vue": {
-    "local/class-name-prefix": {
-      "count": 6
-    },
-    "vue/no-restricted-html-elements": {
-      "count": 1
-    }
-  },
-  "src/components/ticket/TicketTitle.vue": {
-    "jsdoc/require-jsdoc": {
-      "count": 2
-    },
-    "local/class-name-prefix": {
-      "count": 9
-    },
-    "local/no-unstyled-class": {
-      "count": 1
-    },
-    "vue/no-restricted-html-elements": {
-      "count": 2
-    }
-  },
-  "src/components/ticket/TypeGlyph.vue": {
-    "jsdoc/require-jsdoc": {
-      "count": 1
-    },
-    "local/class-name-prefix": {
-      "count": 11
-    },
-    "vue/no-restricted-html-elements": {
-      "count": 1
     }
   }
 }

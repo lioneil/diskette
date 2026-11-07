@@ -43,57 +43,57 @@ svg[size='x-large'] {
 }
 
 /* Global: the resize composable sets this class on <body> while a drag is under way */
-body.dk-resizing {
+body.drawer-resizing {
   cursor: col-resize;
   user-select: none;
 }
 /* Global: a registered custom property cannot be scoped to a component. The drawer stack's three widths are typed
    lengths, so the ticket drawer can transition them and the document drawer inside it follows frame by frame. */
-@property --dk-drawer-w {
+@property --ticket-drawer-width {
   syntax: '<length>';
   inherits: true;
   initial-value: 480px;
 }
-@property --dk-document-w {
+@property --document-drawer-width {
   syntax: '<length>';
   inherits: true;
   initial-value: 0px;
 }
-@property --dk-drawer-margin {
+@property --drawer-margin {
   syntax: '<length>';
   inherits: true;
   initial-value: 0px;
 }
 
 /* Global: keyframes that several components use */
-@keyframes dk-fade-out {
+@keyframes fade-out {
   to {
     opacity: 0;
   }
 }
-@keyframes dk-drop {
+@keyframes drop {
   from {
     opacity: 0;
     transform: translateY(-4px);
   }
 }
-@keyframes dk-pop-in {
+@keyframes pop-in {
   from {
     opacity: 0;
     transform: translateY(-4px) scale(0.98);
   }
 }
-@keyframes dk-sheet-in {
+@keyframes sheet-in {
   from {
     transform: translateY(100%);
   }
 }
-@keyframes dk-sheet-out {
+@keyframes sheet-out {
   to {
     transform: translateY(100%);
   }
 }
-@keyframes dk-sink {
+@keyframes sink {
   to {
     opacity: 0;
     transform: translateY(6px) scale(0.985);
@@ -103,9 +103,9 @@ body.dk-resizing {
 /* Global: last in the file and important, so no later or more specific enter or leave rule can outrank it. It names the elements of several components at once. */
 @media (prefers-reduced-motion: reduce) {
   .drop-menu,
-  .dk-drawer,
-  .dk-document-drawer,
-  .dk-side,
+  .item-detail,
+  .document-drawer,
+  .sidebar,
   .scrim,
   .sprint-chip-sheet,
   .live-status-pulse,
@@ -113,42 +113,42 @@ body.dk-resizing {
     animation: none !important;
   }
   .copy-button svg,
-  .dk-document-swap-enter-active,
-  .dk-document-swap-leave-active,
-  .dk-outline-pop {
+  .document-drawer-swap-enter-active,
+  .document-drawer-swap-leave-active,
+  .outline-rail-popover {
     transition: none !important;
   }
 }
 
 /* Global: a template hint is HTML inserted at runtime by the rendered Markdown and by the editor */
-.dk-hint {
+.editor-hint {
   color: var(--text-dim);
   font-style: italic;
 }
-.ProseMirror .dk-hint.ProseMirror-selectednode {
+.ProseMirror .editor-hint.ProseMirror-selectednode {
   outline: var(--focus-width) solid var(--accent);
   border-radius: var(--radius-sm);
 }
 
 /* SortableJS puts these classes on a card's list item while it is dragged, outside the scope of any component */
-.dk-ghost > .kcard {
+.lane-sortable-ghost > .kcard {
   opacity: 1;
   background: rgba(var(--accent-rgb), 0.06);
   border: 1.5px dashed var(--accent);
   box-shadow: none;
 }
-.dk-ghost > .kcard > * {
+.lane-sortable-ghost > .kcard > * {
   opacity: 0;
 }
-.dk-chosen > .kcard {
+.lane-sortable-chosen > .kcard {
   cursor: grabbing;
   border-color: var(--accent);
   box-shadow: var(--shadow-float);
 }
-.dk-drag {
+.lane-sortable-drag {
   transform: rotate(-1.5deg);
   opacity: 0.95;
 }
-.dk-drag > .kcard {
+.lane-sortable-drag > .kcard {
   box-shadow: var(--shadow-float);
 }

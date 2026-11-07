@@ -67,7 +67,7 @@ const panelStyle = computed(() => ({
   padding: 12px;
   overflow-y: auto;
   transform-origin: top;
-  animation: dk-pop-in var(--dur) var(--ease-out);
+  animation: pop-in var(--dur) var(--ease-out);
 }
 
 .popover-above {

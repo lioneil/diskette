@@ -31,7 +31,7 @@ const tint = computed(
     :color="tint"
     :size="props.size"
     :closable="props.closable"
-    :close-label="`Remove ${props.label}`"
+    :close-label="`Remove label ${props.label}`"
     @click:close="emit('close')"
   >
     {{ props.label }}

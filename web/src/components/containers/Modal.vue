@@ -135,17 +135,17 @@ useFocusTrap(useComponentElement(dialog), true);
 }
 
 .modal-scrim-top .modal {
-  animation: dk-pop-in var(--dur-fast) var(--ease-out);
+  animation: pop-in var(--dur-fast) var(--ease-out);
   transform-origin: top center;
 }
 
 /* Enter and leave. Vue keeps a leaving element in the page until its animation ends. */
-.modal-scrim.dk-leaving {
-  animation: dk-fade-out 130ms var(--ease) forwards;
+.modal-scrim.leaving {
+  animation: fade-out 130ms var(--ease) forwards;
 }
 
-.modal-scrim.dk-leaving .modal {
-  animation: dk-sink 130ms var(--ease) forwards;
+.modal-scrim.leaving .modal {
+  animation: sink 130ms var(--ease) forwards;
 }
 
 @media (max-width: 760px) {
@@ -163,7 +163,7 @@ useFocusTrap(useComponentElement(dialog), true);
     max-width: none;
     --modal-cap: 90dvh;
     border-radius: var(--radius-dialog) var(--radius-dialog) 0 0;
-    animation: dk-sheet-in var(--dur) var(--ease-out);
+    animation: sheet-in var(--dur) var(--ease-out);
   }
 
   .modal-scrim-sheet .modal-content {
@@ -174,8 +174,8 @@ useFocusTrap(useComponentElement(dialog), true);
     padding: 0 0 env(safe-area-inset-bottom);
   }
 
-  .modal-scrim-sheet.dk-leaving .modal {
-    animation: dk-sheet-out 140ms var(--ease) forwards;
+  .modal-scrim-sheet.leaving .modal {
+    animation: sheet-out 140ms var(--ease) forwards;
   }
 }
 

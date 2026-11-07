@@ -13,7 +13,7 @@ describe('the outline', () => {
     vi.spyOn(console, 'warn').mockImplementation(() => {});
     document.body.innerHTML = `
       <div id="body"><article data-kind="spec">
-        <div class="dk-md" data-path="docs/dev/done/DEV-0033/DEV-0033-spec-show-the-active-sprint-on-the-web-board.md">
+        <div class="markdown" data-path="docs/dev/done/DEV-0033/DEV-0033-spec-show-the-active-sprint-on-the-web-board.md">
           <h1>Show the active sprint on the web board</h1><h2>Summary</h2><h2>Decisions</h2>
         </div>
       </article></div>`;
@@ -41,7 +41,7 @@ describe('the outline', () => {
       },
     );
     document.body.innerHTML =
-      '<div id="body"><article data-kind="spec"><div class="dk-md"><h1>Title</h1></div></article></div>';
+      '<div id="body"><article data-kind="spec"><div class="markdown"><h1>Title</h1></div></article></div>';
     const body = document.getElementById('body');
     const add = vi.spyOn(body, 'addEventListener');
     const remove = vi.spyOn(body, 'removeEventListener');

@@ -24,7 +24,7 @@ export const useBoardScroll = (board) => {
   watch(code, (c, prev) => {
     if (c || !prev) return;
     const at = document.activeElement;
-    if (!at || at === document.body || at.closest('.dk-drawer')) nextTick(() => focusCard(prev));
+    if (!at || at === document.body || at.closest('[data-drawer="ticket"]')) nextTick(() => focusCard(prev));
   });
 
   // A plain wheel over the board's empty space scrolls it sideways; inside a column it scrolls that
