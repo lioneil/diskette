@@ -1,71 +1,93 @@
 <script setup>
 import IconSearch from '@/components/icons/IconSearch.vue';
+import Block from '@/components/containers/Block.vue';
+import Flex from '@/components/containers/Flex.vue';
+import Sheet from '@/components/containers/Sheet.vue';
 import Button from '@/components/controls/Button.vue';
 import Kbd from '@/components/display/Kbd.vue';
 import { useCommandPalette } from '@/composables/useCommandPalette.js';
+import { useMediaQuery } from '@/composables/useMediaQuery.js';
 import { usePlatform } from '@/composables/usePlatform.js';
 
 const { isMac } = usePlatform();
 const { open } = useCommandPalette();
+const isPhone = useMediaQuery('(max-width: 760px)');
 </script>
 
 <template>
-  <Button variant="bare" class="dk-command" aria-haspopup="dialog" aria-keyshortcuts="Control+P Meta+P" @click="open()">
-    <span class="lbl"><IconSearch /><span>Search diskette</span></span>
-    <Kbd>{{ isMac ? '⌘ P' : 'Ctrl P' }}</Kbd>
+  <Button
+    variant="bare"
+    class="command-palette-trigger"
+    aria-haspopup="dialog"
+    aria-keyshortcuts="Control+P Meta+P"
+    @click="open()"
+  >
+    <Sheet tag="span" color="bg" border border-color="strong" rounded="control" class="command-palette-trigger-surface">
+      <Flex tag="span" align="center" gap="small" class="command-palette-trigger-content">
+        <Flex tag="span" align="center" justify="center" gap="small" class="command-palette-trigger-label">
+          <IconSearch size="default" />
+          <Block tag="span" class="command-palette-trigger-text">Search diskette</Block>
+        </Flex>
+        <Kbd v-if="!isPhone">{{ isMac ? '⌘ P' : 'Ctrl P' }}</Kbd>
+      </Flex>
+    </Sheet>
   </Button>
 </template>
 
 <style scoped>
 /* The command center: a search-shaped button in the middle of the bar */
-.dk-command {
-  display: flex;
-  align-items: center;
-  gap: 8px;
+.command-palette-trigger {
   width: clamp(240px, 38vw, 560px);
-  height: 30px;
-  padding: 0 5px 0 10px;
-  border: 1px solid var(--border-strong);
-  border-radius: var(--radius-control);
-  background: var(--bg);
-  color: var(--text-dim);
+  padding: 0;
+  border: 0;
+  background: none;
   font: inherit;
   font-size: var(--fs-md);
   cursor: pointer;
+}
+
+.command-palette-trigger-surface {
+  display: block;
+  height: 30px;
+  padding: 0 5px 0 10px;
   transition:
     background var(--dur-instant) var(--ease),
-    border-color var(--dur-instant) var(--ease),
-    color var(--dur-instant) var(--ease);
+    border-color var(--dur-instant) var(--ease);
 }
-.dk-command:hover {
+
+.command-palette-trigger:hover .command-palette-trigger-surface {
   background: var(--hover);
+}
+
+.command-palette-trigger-content {
+  height: 100%;
+  color: var(--text-dim);
+  transition: color var(--dur-instant) var(--ease);
+}
+
+.command-palette-trigger:hover .command-palette-trigger-content {
   color: var(--text);
 }
-.dk-command svg {
-  font-size: 15px;
-}
-.dk-command .lbl {
+
+.command-palette-trigger-label {
   flex: 1;
   min-width: 0;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 7px;
+}
+
+.command-palette-trigger-text {
+  min-width: 0;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
-.dk-command .kbd {
-  color: var(--text-dim);
-}
 
 @media (max-width: 760px) {
-  .dk-command {
+  .command-palette-trigger {
     width: 100%;
-    height: 36px;
   }
-  .dk-command .kbd {
-    display: none;
+
+  .command-palette-trigger-surface {
+    height: 36px;
   }
 }
 </style>

@@ -15,7 +15,7 @@ const { flush } = useModal();
 </template>
 
 <style scoped>
-.modal-body {
+:where(.modal-body) {
   --modal-body-focus-room: calc(var(--focus-width) + var(--focus-offset));
 
   flex: 1;
@@ -28,18 +28,18 @@ const { flush } = useModal();
 }
 
 /* The last body ends at the dialog's edge, so its scrollbar and content reach the padding */
-.modal-body:last-child {
+:where(.modal-body:last-child) {
   margin-bottom: -22px;
   padding-bottom: 22px;
 }
 
 /* A flush body gives a focus ring room inside the dialog's clipped edge, and the margin takes that room back */
-.modal-body.flushed {
+:where(.modal-body.flushed) {
   margin: calc(-1 * var(--modal-body-focus-room));
   padding: calc(16px + var(--modal-body-focus-room)) calc(18px + var(--modal-body-focus-room));
 }
 
-.modal-body.flushed:last-child {
+:where(.modal-body.flushed:last-child) {
   padding-bottom: calc(20px + var(--modal-body-focus-room));
 }
 
@@ -48,7 +48,7 @@ const { flush } = useModal();
 }
 
 @media (max-width: 760px) {
-  .modal-body.flushed {
+  :where(.modal-body.flushed) {
     padding-left: calc(12px + var(--modal-body-focus-room));
     padding-right: calc(12px + var(--modal-body-focus-room));
   }
