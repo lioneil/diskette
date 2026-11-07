@@ -27,6 +27,7 @@ defineProps({
   <Sheet :tag="tag" color="surface" :border="border" class="drawer-panel">
     <template v-if="handles">
       <ResizeHandle
+        class="drawer-panel-handle"
         :label="label"
         :value="panel.width.value"
         :min="panel.min"
@@ -41,6 +42,7 @@ defineProps({
       />
       <ResizeHandle
         v-if="margin"
+        class="drawer-panel-handle"
         edge="right"
         label="Resize the reading margin"
         :value="margin.width.value"
@@ -66,5 +68,8 @@ defineProps({
   flex-shrink: 0;
   width: 300px;
   min-height: 0;
+}
+.drawer-panel-handle {
+  visibility: var(--drawer-panel-handles-visibility, visible);
 }
 </style>

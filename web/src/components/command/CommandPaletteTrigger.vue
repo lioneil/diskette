@@ -40,6 +40,7 @@ const isPhone = useMediaQuery('(max-width: 760px)');
   width: clamp(240px, 38vw, 560px);
   padding: 0;
   border: 0;
+  border-radius: var(--radius-control);
   background: none;
   font: inherit;
   font-size: var(--fs-md);

@@ -72,11 +72,6 @@ const stored = ({ key, initial }) => {
  */
 
 /**
- * @typedef {StackPanel & { moving: import('vue').ComputedRef<boolean> }} DocumentPanel
- * The document panel also says whether its width is gliding.
- */
-
-/**
  * The widths of the ticket drawer, the document drawer and the reading margin, which share the window right of the
  * board's gap. Each width is kept in this browser under its own key. The layout follows the window and whether a
  * document is open, and the style writes it as custom properties the drawers read.
@@ -86,7 +81,7 @@ const stored = ({ key, initial }) => {
  * @param {import('vue').MaybeRefOrGetter<boolean>} options.open - Whether a document is open.
  * @returns {{
  *   ticket: StackPanel,
- *   document: DocumentPanel,
+ *   document: StackPanel,
  *   margin: StackPanel,
  *   beside: import('vue').ComputedRef<boolean>,
  *   cover: import('vue').ComputedRef<boolean>,
@@ -231,8 +226,5 @@ export const useDrawerStack = ({ code, open }) => {
     clearTimeout(timer);
   });
 
-  // True while the widths glide, so the document drawer can hide its handles for the glide.
-  const documentWithMotion = { ...documentPanel, moving: computed(() => moving.value !== null) };
-
-  return { ticket, document: documentWithMotion, margin, beside, cover, isAnimating, moving, finalWidth, style };
+  return { ticket, document: documentPanel, margin, beside, cover, isAnimating, moving, finalWidth, style };
 };

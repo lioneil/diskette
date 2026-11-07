@@ -159,13 +159,13 @@ const { onClick } = useMarkdown(props, host);
   color: var(--heading);
   margin: 0 0 12px;
 }
-.markdown-reading :deep(h2) {
+.markdown.markdown-reading :deep(h2) {
   font-size: 21px;
   line-height: 1.25;
   color: var(--heading);
   margin: 36px 0 8px;
 }
-.markdown-reading :deep(h3) {
+.markdown.markdown-reading :deep(h3) {
   font-size: var(--fs-title-sm);
   line-height: 1.3;
   color: var(--heading);
@@ -174,7 +174,7 @@ const { onClick } = useMarkdown(props, host);
 .markdown-reading :deep(:is(h1, h2, h3)) {
   scroll-margin-top: 16px;
 }
-.markdown-reading :deep(:is(p, ul, ol, pre, table)) {
+.markdown.markdown-reading :deep(:is(p, ul, ol, pre, table)) {
   margin: 0 0 14px;
 }
 .markdown-reading :deep(:is(ul, ol)) {

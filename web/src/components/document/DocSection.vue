@@ -102,13 +102,12 @@ const isTouch = useMediaQuery('(hover: none)');
   color: var(--accent);
 }
 .doc-section-toggle:focus-visible,
-.doc-section .doc-section-copy:focus-visible {
+.doc-section-copy:focus-visible {
   outline: var(--focus-width) solid var(--accent);
   outline-offset: calc(var(--focus-width) * -1);
 }
-.doc-section .doc-section-copy {
+.doc-section-copy {
   flex-shrink: 0;
-  color: var(--text-dim);
 }
 /* A row's number key shows while the row is hovered or focused, and is left out on a touch screen */
 .doc-section-number {

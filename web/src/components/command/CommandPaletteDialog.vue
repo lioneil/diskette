@@ -91,7 +91,7 @@ const isWide = useMediaQuery('(min-width: 761px)');
           @click="runAt(i)"
         >
           <Flex tag="span" align="center" gap="small">
-            <component :is="c.icon" class="command-palette-dialog-row-icon" />
+            <component :is="c.icon" size="default" class="command-palette-dialog-row-icon" />
             <HighlightedText :parts="parts(c.label, term)" class="command-palette-dialog-row-title" />
             <KeyCombo :keys="c.kbd || []" class="command-palette-dialog-row-meta" />
           </Flex>
@@ -155,12 +155,13 @@ const isWide = useMediaQuery('(min-width: 761px)');
 <style scoped>
 /* ---------- Command palette, opened over the command center ---------- */
 .command-palette-dialog-list {
-  max-height: 52vh;
+  max-height: calc(52vh + 2 * var(--modal-body-focus-room));
   padding: calc(6px + var(--modal-body-focus-room)) calc(8px + var(--modal-body-focus-room))
     calc(10px + var(--modal-body-focus-room));
 }
 
 .command-palette-dialog-group {
+  margin: 0;
   padding: 10px 10px 4px;
 }
 

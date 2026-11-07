@@ -68,7 +68,7 @@ const { close } = useDocumentDrawer();
     :panel="panel"
     label="Resize the document panel"
     :margin="margin"
-    :handles="!cover && !panel.moving.value"
+    :handles="!cover"
   >
     <Flex direction="column" class="document-drawer-clip">
       <SheetGrabber v-if="isPhone" />
@@ -227,6 +227,9 @@ const { close } = useDocumentDrawer();
   .document-drawer-clip {
   left: auto;
   width: var(--document-drawer-final-width);
+}
+.document-drawer:is(.document-drawer-enter-active, .document-drawer-leave-active) {
+  --drawer-panel-handles-visibility: hidden;
 }
 .document-drawer-header,
 .document-drawer-body,
