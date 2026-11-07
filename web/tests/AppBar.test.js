@@ -1,19 +1,7 @@
 // @vitest-environment happy-dom
-import { createApp, h, nextTick, ref } from 'vue';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { createApp, h, nextTick } from 'vue';
+import { afterEach, describe, expect, it } from 'vitest';
 import AppBar from '@/components/shells/AppBar.vue';
-
-const { stub } = vi.hoisted(() => ({
-  stub: async (name) => {
-    const { h } = await import('vue');
-    return { default: { render: () => h('i', { class: name }) } };
-  },
-}));
-vi.mock('@/components/shells/ReadOnlyBadge.vue', () => stub('stub-read-only'));
-vi.mock('@/components/shells/SprintChip.vue', () => stub('stub-sprint'));
-vi.mock('@/components/shells/LiveStatus.vue', () => stub('stub-live'));
-
-vi.mock('@/composables/useSidebar.js', () => ({ useSidebar: () => ({ shown: ref(true), toggle: () => {} }) }));
 
 let app;
 let root;
@@ -25,10 +13,10 @@ async function mount(slots) {
   app = createApp({ render: () => h(AppBar, null, slots) });
   app.mount(root);
   await nextTick();
-  return root.querySelector('header.dk-bar');
+  return root.querySelector('header.app-bar');
 }
 
-const index = (header, selector) => [...header.children].indexOf(header.querySelector(selector));
+const index = (row, selector) => [...row.children].indexOf(row.querySelector(`:scope > ${selector}`));
 
 afterEach(() => {
   app?.unmount();
@@ -36,25 +24,28 @@ afterEach(() => {
 });
 
 describe('AppBar', () => {
-  it('draws the search slot between the start and end clusters', async () => {
-    const header = await mount({ search: () => h('i', { class: 'probe-search' }) });
-    const probe = header.querySelector(':scope > .probe-search');
-    expect(probe).not.toBeNull();
-    expect(index(header, '.probe-search')).toBeGreaterThan(index(header, '.dk-bar-start'));
-    expect(index(header, '.probe-search')).toBeLessThan(index(header, '.dk-bar-end'));
+  it('draws the default slot between the prepend and append content', async () => {
+    const header = await mount({
+      prepend: () => h('i', { class: 'probe-prepend' }),
+      default: () => h('i', { class: 'probe-middle' }),
+      append: () => h('i', { class: 'probe-append' }),
+    });
+    const row = header.querySelector('.toolbar-row');
+    expect(index(row, '.probe-middle')).toBeGreaterThan(index(row, '.toolbar-prepend'));
+    expect(index(row, '.probe-middle')).toBeLessThan(index(row, '.toolbar-append'));
+    expect(header.querySelector('.toolbar-prepend .probe-prepend')).not.toBeNull();
   });
 
-  it('draws the actions slot last in the end cluster', async () => {
-    const header = await mount({ actions: () => h('i', { class: 'probe-actions' }) });
-    const end = header.querySelector('.dk-bar-end');
-    expect(end.lastElementChild.classList.contains('probe-actions')).toBe(true);
-    expect(end.lastElementChild.previousElementSibling.classList.contains('stub-live')).toBe(true);
+  it('draws the append content last', async () => {
+    const header = await mount({ append: () => h('i', { class: 'probe-append' }) });
+    const row = header.querySelector('.toolbar-row');
+    expect(row.lastElementChild.classList.contains('toolbar-append')).toBe(true);
+    expect(row.lastElementChild.querySelector('.probe-append')).not.toBeNull();
   });
 
-  it('draws no domain trigger when the slots are empty', async () => {
+  it('draws no side and no domain trigger when the slots are empty', async () => {
     const header = await mount();
-    const end = header.querySelector('.dk-bar-end');
-    expect(end.lastElementChild.classList.contains('stub-live')).toBe(true);
-    expect(header.querySelector('button[aria-label="Settings"], button[aria-label="Keyboard shortcuts"]')).toBeNull();
+    expect(header.querySelector('.toolbar-prepend, .toolbar-append')).toBeNull();
+    expect(header.querySelector('button')).toBeNull();
   });
 });
