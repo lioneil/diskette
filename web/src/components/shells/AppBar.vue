@@ -16,11 +16,11 @@ import Toolbar from '@/components/containers/Toolbar.vue';
 <template>
   <Toolbar tag="header" color="sidebar" density="compact" class="app-bar">
     <template v-if="$slots.prepend" #prepend>
-      <Flex align="center" gap="x-small"><slot name="prepend" /></Flex>
+      <Flex align="center" gap="x-small" class="app-bar-start"><slot name="prepend" /></Flex>
     </template>
     <slot />
     <template v-if="$slots.append" #append>
-      <Flex align="center" gap="x-small"><slot name="append" /></Flex>
+      <Flex align="center" gap="x-small" class="app-bar-end"><slot name="append" /></Flex>
     </template>
   </Toolbar>
 </template>
@@ -30,5 +30,11 @@ import Toolbar from '@/components/containers/Toolbar.vue';
   flex-shrink: 0;
   position: relative;
   z-index: var(--z-sticky);
+}
+
+/* The sides may shrink below their content, so a long project name truncates with an ellipsis in place of running under the search trigger */
+.app-bar-start,
+.app-bar-end {
+  min-width: 0;
 }
 </style>

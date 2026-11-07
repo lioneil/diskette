@@ -13,7 +13,7 @@ const { meta } = useMeta();
 
 <template>
   <router-link v-if="meta" class="app-brand" to="/board" :aria-label="`${meta.name} board, key ${meta.key}`">
-    <Flex tag="span" inline align="center" gap="small">
+    <Flex tag="span" align="center" gap="small">
       <strong class="app-brand-name">{{ meta.name }}</strong>
       <Badge title="Ticket key">{{ meta.key }}</Badge>
     </Flex>

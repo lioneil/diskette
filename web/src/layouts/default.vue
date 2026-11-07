@@ -26,7 +26,7 @@ const { isConnected, retry } = useLiveUpdates();
 </script>
 
 <template>
-  <Flex direction="column" class="default-layout" :inert="isAnyOpen">
+  <Flex direction="column" gap="none" class="default-layout" :inert="isAnyOpen">
     <AppBar>
       <template #prepend>
         <SidebarToggle />
@@ -44,7 +44,7 @@ const { isConnected, retry } = useLiveUpdates();
     <FadeTransition>
       <OfflineBanner v-if="!isConnected" @retry="retry()" />
     </FadeTransition>
-    <Flex class="default-layout-body">
+    <Flex gap="none" class="default-layout-body">
       <FadeTransition>
         <Sidebar v-if="shown" :inert="ticketOpen" />
       </FadeTransition>
@@ -52,6 +52,7 @@ const { isConnected, retry } = useLiveUpdates();
         id="main"
         tag="main"
         direction="column"
+        gap="none"
         class="default-layout-main"
         :inert="ticketOpen || (isPhone && shown)"
       >

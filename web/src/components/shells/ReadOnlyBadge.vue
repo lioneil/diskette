@@ -20,7 +20,7 @@ const { meta, canWrite } = useMeta();
     aria-label="Read-only: only the machine serving this board can change tickets"
     title="Only the machine serving this board can change tickets"
   >
-    <Flex tag="span" align="center" gap="x-small">
+    <Flex tag="span" align="center" gap="x-small" class="read-only-badge-content">
       <IconLock size="small" />
       <Block tag="span" class="read-only-badge-label">Read-only</Block>
     </Flex>
@@ -29,9 +29,7 @@ const { meta, canWrite } = useMeta();
 
 <style scoped>
 .read-only-badge {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
+  display: inline-block;
   flex-shrink: 0;
   height: 28px;
   margin-right: 6px;
@@ -41,6 +39,11 @@ const { meta, canWrite } = useMeta();
   line-height: 1;
   color: var(--warning);
   cursor: default;
+}
+
+/* The row fills the pill so its icon and label sit centered in the 28px height */
+.read-only-badge-content {
+  height: 100%;
 }
 
 @media (max-width: 760px) {

@@ -56,7 +56,7 @@ const props = defineProps({
 }
 
 .toolbar-row {
-  height: 100%;
+  flex: 1 1 auto;
 }
 
 .toolbar-prepend,
