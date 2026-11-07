@@ -35,7 +35,7 @@ const { active, days, label, filtering, isOpen, isPhone, pos, toggle, close, lea
       ref="chip"
       icon
       size="x-small"
-      :active="filtering"
+      :active="filtering || undefined"
       aria-haspopup="dialog"
       :aria-expanded="isOpen"
       :aria-controls="isOpen ? 'sprint-details' : undefined"

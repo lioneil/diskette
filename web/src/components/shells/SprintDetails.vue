@@ -28,9 +28,7 @@ const { filtering, toggleFilter } = useSprintFilter(() => props.sprint);
     <Flex align="center" gap="small">
       <IconTimer size="large" class="sprint-details-icon" />
       <h2 class="sprint-details-title">{{ sprint.name }}</h2>
-      <Badge>
-        <code>{{ sprint.code }}</code>
-      </Badge>
+      <Badge>{{ sprint.code }}</Badge>
     </Flex>
     <p v-if="range" class="sprint-details-dates">{{ range }}</p>
     <p v-if="sprint.goal" class="sprint-details-goal">{{ sprint.goal }}</p>

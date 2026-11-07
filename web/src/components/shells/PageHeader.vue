@@ -64,6 +64,7 @@ defineProps({
   z-index: 3;
 }
 
+/* The doubled classes in these selectors outrank the padding Toolbar sets on its density classes */
 @media (max-width: 760px) {
   .page-header.page-header {
     padding: 10px 14px;
