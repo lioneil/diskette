@@ -9,9 +9,10 @@ points: 5
 parent: DEV-0094
 sprint: SPRINT-0003
 created: 2026-11-06T18:55:45+08:00
-updated: 2026-11-07T01:44:11+08:00
+updated: 2026-11-07T09:48:40+08:00
 links: {blocks: [DEV-0113]}
 rank: 8192
+resolved: 2026-11-07T09:48:40+08:00
 ---
 
 Part of DEV-0094, the migration of `web/` to the Coding Style Guide in `docs/wiki/coding/`. Split from DEV-0106, which builds the `Sheet` atom, the icon `size` scale, `Divider` and the reshaped `Banner`, `Modal` and `Popover` that this ticket uses; DEV-0106 blocks it. The audit behind the numbers is the epic's analysis document, section "Molecule audit: primitives, atoms and repeated markup".
