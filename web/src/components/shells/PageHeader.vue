@@ -1,4 +1,7 @@
 <script setup>
+import Flex from '@/components/containers/Flex.vue';
+import Toolbar from '@/components/containers/Toolbar.vue';
+
 /**
  * The bar under the app bar: a page's title and its tools in one row.
  */
@@ -13,38 +16,28 @@ defineProps({
 </script>
 
 <template>
-  <header
-    class="dk-page-header"
-    :class="{ 'dk-page-header-container': width === 'container', 'dk-page-header-sticky': sticky }"
+  <Toolbar
+    tag="header"
+    color="surface"
+    density="default"
+    :class="['page-header', { 'page-header-container': width === 'container', 'page-header-sticky': sticky }]"
   >
-    <div class="dk-page-header-row">
-      <h1>{{ title }}</h1>
+    <Flex align="center" gap="default" class="page-header-row">
+      <h1 class="page-header-title">{{ title }}</h1>
       <slot />
-    </div>
-  </header>
+    </Flex>
+  </Toolbar>
 </template>
 
 <style scoped>
-/* The bar under the app bar: the page's title and its tools in one row */
-.dk-page-header {
+.page-header {
   flex-shrink: 0;
-  display: flex;
-  align-items: center;
-  min-width: 0;
-  min-height: 55px;
-  padding: 8px 22px;
-  box-sizing: border-box;
-  background: var(--surface);
-  border-bottom: 1px solid var(--border);
 }
-.dk-page-header-row {
+.page-header-row {
   flex: 1;
-  display: flex;
-  align-items: center;
-  gap: 8px 12px;
   min-width: 0;
 }
-.dk-page-header h1 {
+.page-header-title {
   margin: 0;
   font-size: 22px;
   line-height: 1.1;
@@ -53,11 +46,11 @@ defineProps({
 }
 
 /* The row takes the page column's width and edges, so the title lines up with the cards below */
-.dk-page-header-container {
+.page-header.page-header-container {
   padding-left: 0;
   padding-right: 0;
 }
-.dk-page-header-container .dk-page-header-row {
+.page-header-container .page-header-row {
   max-width: 880px;
   margin: 0 auto;
   padding: 0 22px;
@@ -65,24 +58,24 @@ defineProps({
 }
 
 /* Above the rows, below menus, dialogs and the ticket drawer */
-.dk-page-header-sticky {
+.page-header-sticky {
   position: sticky;
   top: 0;
   z-index: 3;
 }
 
 @media (max-width: 760px) {
-  .dk-page-header {
+  .page-header.page-header {
     padding: 10px 14px;
   }
-  .dk-page-header h1 {
+  .page-header-title {
     font-size: var(--fs-title-sm);
   }
-  .dk-page-header-container {
+  .page-header.page-header-container {
     padding-left: 0;
     padding-right: 0;
   }
-  .dk-page-header-container .dk-page-header-row {
+  .page-header-container .page-header-row {
     padding: 0 16px;
   }
 }

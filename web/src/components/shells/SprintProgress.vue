@@ -1,4 +1,7 @@
 <script setup>
+import Block from '@/components/containers/Block.vue';
+import Flex from '@/components/containers/Flex.vue';
+import ProgressBar from '@/components/feedback/ProgressBar.vue';
 import { useSprintDetails } from '@/composables/useSprintDetails.js';
 
 /**
@@ -16,61 +19,56 @@ const { done } = useSprintDetails(() => props.sprint);
 </script>
 
 <template>
-  <div class="dk-sprint-progress">
-    <span class="dk-sprint-track" aria-hidden="true">
-      <span class="bar"><span :style="{ width: `${done}%` }"></span></span>
-      <span v-if="days.pace !== null" class="dk-sprint-pace" :style="{ left: `${days.pace * 100}%` }"></span>
-    </span>
-    <div class="dk-sprint-numbers">
-      <span
-        ><b>{{ sprint.done_points }}</b> of {{ sprint.scope_points }} points done</span
-      >
-      <span v-if="days.text" :class="{ 'dk-sprint-late': days.late }">{{ days.text }}</span>
-    </div>
-  </div>
+  <Flex direction="column" gap="default" class="sprint-progress">
+    <Block
+      tag="span"
+      aria-hidden="true"
+      :class="['sprint-progress-track', { 'sprint-progress-track-paced': days.pace !== null }]"
+      :style="days.pace !== null ? { '--sprint-progress-pace': `${days.pace * 100}%` } : undefined"
+    >
+      <ProgressBar :model-value="done" color="success" :height="8" />
+    </Block>
+    <Flex justify="space-between" wrap gap="small" class="sprint-progress-numbers">
+      <Block tag="span">
+        <strong class="sprint-progress-done">{{ sprint.done_points }}</strong> of {{ sprint.scope_points }} points done
+      </Block>
+      <Block v-if="days.text" tag="span" :class="{ 'sprint-progress-days-late': days.late }">
+        {{ days.text }}
+      </Block>
+    </Flex>
+  </Flex>
 </template>
 
 <style scoped>
-.dk-sprint-progress {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
+.sprint-progress {
   margin-top: 4px;
 }
-.dk-sprint-track {
+.sprint-progress-track {
   position: relative;
   display: block;
 }
-.dk-sprint-track .bar {
-  display: block;
-  height: 8px;
-}
-.dk-sprint-track .bar > span {
-  background: var(--success);
-}
-.dk-sprint-pace {
+/* The tick on the bar marks how much of the sprint's time has gone */
+.sprint-progress-track-paced::after {
+  content: '';
   position: absolute;
   top: -4px;
   bottom: -4px;
+  left: var(--sprint-progress-pace);
   width: 2px;
   margin-left: -1px;
   border-radius: 1px;
   background: var(--text);
 }
-.dk-sprint-numbers {
-  display: flex;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 4px 8px;
+.sprint-progress-numbers {
   font-size: var(--fs-sm);
   font-variant-numeric: tabular-nums;
   color: var(--text-dim);
 }
-.dk-sprint-numbers b {
+.sprint-progress-done {
   color: var(--text);
   font-weight: 600;
 }
-.dk-sprint-numbers .dk-sprint-late {
+.sprint-progress-days-late {
   color: var(--warning);
   font-weight: 600;
 }
