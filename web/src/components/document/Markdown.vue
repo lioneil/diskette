@@ -1,23 +1,36 @@
 <script setup>
-import { useTemplateRef } from 'vue';
+import { computed, useTemplateRef } from 'vue';
+import Block from '@/components/containers/Block.vue';
 import { useMarkdown } from '@/composables/useMarkdown.js';
 
-// Renders the Markdown of a ticket file into a host element. The text can hold raw HTML, so the
-// composable sanitizes it before it is inserted.
+/**
+ * Renders the Markdown of a ticket file into its element. The text can hold raw HTML, so the composable sanitizes it
+ * before it is inserted.
+ */
 const props = defineProps({
+  /** The Markdown text. */
   source: { type: String, default: '' },
-  // The project-relative path of the file the text came from, which relative links resolve against.
+  /** The project-relative path of the file the text came from, which relative links resolve against. */
   path: { type: String, default: '' },
-  // The tickets root, such as docs/dev.
+  /** The tickets root, such as docs/dev. */
   root: { type: String, default: '' },
+  /** Whether it reads at the document drawer's larger size and looser spacing. */
+  reading: { type: Boolean, default: false },
 });
 
-const host = useTemplateRef('host');
+/** @type {import('vue').ShallowRef<{ $el: HTMLElement } | null>} */
+const block = useTemplateRef('host');
+const host = computed(() => block.value?.$el ?? null);
 const { onClick } = useMarkdown(props, host);
 </script>
 
 <template>
-  <div ref="host" class="markdown" :data-path="path" @click="onClick"></div>
+  <Block
+    ref="host"
+    :class="['markdown', { 'markdown-reading': props.reading }]"
+    :data-path="props.path"
+    @click="onClick"
+  />
 </template>
 
 <style scoped>
@@ -123,11 +136,11 @@ const { onClick } = useMarkdown(props, host);
   max-width: 100%;
   height: auto;
 }
-.markdown :deep(.mermaid) {
+.markdown :deep(.markdown-diagram) {
   text-align: center;
   margin: 0 0 10px;
 }
-.markdown :deep(.mermaid svg) {
+.markdown :deep(.markdown-diagram svg) {
   vertical-align: baseline;
   max-width: 100%;
   height: auto;
@@ -135,5 +148,57 @@ const { onClick } = useMarkdown(props, host);
 .markdown :deep(.markdown-diagram-note) {
   color: var(--text-dim);
   font-size: var(--fs-md);
+}
+.markdown-reading {
+  font-size: var(--fs-base);
+  line-height: 1.7;
+}
+.markdown-reading :deep(h1) {
+  font-size: var(--fs-title-lg);
+  line-height: 1.2;
+  color: var(--heading);
+  margin: 0 0 12px;
+}
+.markdown.markdown-reading :deep(h2) {
+  font-size: 21px;
+  line-height: 1.25;
+  color: var(--heading);
+  margin: 36px 0 8px;
+}
+.markdown.markdown-reading :deep(h3) {
+  font-size: var(--fs-title-sm);
+  line-height: 1.3;
+  color: var(--heading);
+  margin: 26px 0 6px;
+}
+.markdown-reading :deep(:is(h1, h2, h3)) {
+  scroll-margin-top: 16px;
+}
+.markdown.markdown-reading :deep(:is(p, ul, ol, pre, table)) {
+  margin: 0 0 14px;
+}
+.markdown-reading :deep(:is(ul, ol)) {
+  padding-left: 22px;
+}
+.markdown-reading :deep(li + li) {
+  margin-top: 6px;
+}
+.markdown-reading :deep(pre) {
+  font-size: 13px;
+  line-height: 1.55;
+  padding: 12px 14px;
+}
+.markdown-reading :deep(table) {
+  font-size: var(--fs-md);
+  line-height: 1.5;
+}
+.markdown-reading :deep(:is(th, td)) {
+  padding: 6px 10px;
+  vertical-align: top;
+}
+@media (max-width: 760px) {
+  .markdown-reading :deep(h1) {
+    font-size: var(--fs-title);
+  }
 }
 </style>

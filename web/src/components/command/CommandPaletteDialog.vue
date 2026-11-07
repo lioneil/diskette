@@ -1,14 +1,22 @@
 <script setup>
 import ColumnStatus from '@/components/board/ColumnStatus.vue';
+import Flex from '@/components/containers/Flex.vue';
 import Modal from '@/components/containers/Modal.vue';
+import ModalBody from '@/components/containers/ModalBody.vue';
 import ModalFooter from '@/components/containers/ModalFooter.vue';
 import ModalHeader from '@/components/containers/ModalHeader.vue';
+import Sheet from '@/components/containers/Sheet.vue';
 import Button from '@/components/controls/Button.vue';
+import HighlightedText from '@/components/controls/HighlightedText.vue';
+import KeyHint from '@/components/controls/KeyHint.vue';
+import SearchInput from '@/components/controls/SearchInput.vue';
+import Kbd from '@/components/display/Kbd.vue';
+import KeyCombo from '@/components/display/KeyCombo.vue';
+import SectionLabel from '@/components/display/SectionLabel.vue';
+import EmptyMessage from '@/components/feedback/EmptyMessage.vue';
 import IconSearch from '@/components/icons/IconSearch.vue';
 import IconSquareTerminal from '@/components/icons/IconSquareTerminal.vue';
-import Kbd from '@/components/display/Kbd.vue';
-import SearchInput from '@/components/controls/SearchInput.vue';
-import TypeGlyph from '@/components/ticket/TypeGlyph.vue';
+import TicketLine from '@/components/ticket/TicketLine.vue';
 import { useBoard } from '@/composables/useBoard.js';
 import { useCommandPalette } from '@/composables/useCommandPalette.js';
 import { useCommandPaletteQuery } from '@/composables/useCommandPaletteQuery.js';
@@ -48,42 +56,47 @@ const isWide = useMediaQuery('(min-width: 761px)');
       >
         <template #prepend>
           <IconSearch />
-          <span v-if="commandMode" class="dk-mode" role="img" aria-label="Commands" title="Commands"
-            ><IconSquareTerminal
-          /></span>
+          <Sheet
+            v-if="commandMode"
+            tag="span"
+            color="primary"
+            rounded="x-small"
+            role="img"
+            aria-label="Commands"
+            title="Commands"
+            class="command-palette-dialog-mode"
+          >
+            <Flex tag="span" align="center" justify="center" class="command-palette-dialog-mode-glyph">
+              <IconSquareTerminal size="default" />
+            </Flex>
+          </Sheet>
         </template>
       </SearchInput>
     </ModalHeader>
-    <div id="pal-list" class="palette-list dk-palette" role="listbox" aria-label="Results">
-      <div v-if="!commandMode && items.length" class="palette-group" role="presentation">{{ group }}</div>
+    <ModalBody id="pal-list" role="listbox" aria-label="Results" class="command-palette-dialog-list">
+      <SectionLabel v-if="!commandMode && items.length" role="presentation" class="command-palette-dialog-group">{{
+        group
+      }}</SectionLabel>
       <template v-if="commandMode">
         <Button
           v-for="(c, i) in commandItems"
           :id="`pal-o-${i}`"
           :key="c.label"
           variant="bare"
-          class="palette-row"
+          class="command-palette-dialog-row"
           role="option"
           tabindex="-1"
           :aria-selected="i === selected"
           @mousemove="select(i)"
           @click="runAt(i)"
         >
-          <component :is="c.icon" />
-          <span class="t"
-            ><template v-for="(p, n) in parts(c.label, term)" :key="n"
-              ><mark v-if="p.mark">{{ p.text }}</mark
-              ><template v-else>{{ p.text }}</template></template
-            ></span
-          >
-          <span class="meta"
-            ><template v-for="k in c.kbd || []" :key="k"
-              ><span v-if="k === 'then'" class="dk-then">then</span
-              ><Kbd v-else :mod="k === 'mod'">{{ k }}</Kbd></template
-            ></span
-          >
+          <Flex tag="span" align="center" gap="small">
+            <component :is="c.icon" size="default" class="command-palette-dialog-row-icon" />
+            <HighlightedText :parts="parts(c.label, term)" class="command-palette-dialog-row-title" />
+            <KeyCombo :keys="c.kbd || []" class="command-palette-dialog-row-meta" />
+          </Flex>
         </Button>
-        <div v-if="!commandItems.length" class="palette-empty">No command matches “{{ term }}”.</div>
+        <EmptyMessage v-if="!commandItems.length" variant="centered">No command matches “{{ term }}”.</EmptyMessage>
       </template>
       <template v-else>
         <Button
@@ -91,99 +104,124 @@ const isWide = useMediaQuery('(min-width: 761px)');
           :id="`pal-o-${i}`"
           :key="t.code"
           variant="bare"
-          class="palette-row"
+          class="command-palette-dialog-row"
           role="option"
           tabindex="-1"
           :aria-selected="i === selected"
           @mousemove="select(i)"
           @click="runAt(i)"
         >
-          <TypeGlyph :type="t.type" />
-          <span class="code"
-            ><template v-for="(p, n) in parts(t.code, term)" :key="n"
-              ><mark v-if="p.mark">{{ p.text }}</mark
-              ><template v-else>{{ p.text }}</template></template
-            ></span
-          >
-          <span class="t"
-            ><template v-for="(p, n) in parts(t.title, term)" :key="n"
-              ><mark v-if="p.mark">{{ p.text }}</mark
-              ><template v-else>{{ p.text }}</template></template
-            ></span
-          >
-          <span class="meta"><ColumnStatus :column="t.column" /></span>
+          <TicketLine :ticket="t">
+            <template #code>
+              <HighlightedText :parts="parts(t.code, term)" class="command-palette-dialog-row-code" />
+            </template>
+            <template #title>
+              <HighlightedText :parts="parts(t.title, term)" />
+            </template>
+            <template #end>
+              <ColumnStatus :column="t.column" class="command-palette-dialog-row-meta" />
+            </template>
+          </TicketLine>
         </Button>
-        <div v-if="searched && !ticketItems.length" class="palette-empty">
+        <EmptyMessage v-if="searched && !ticketItems.length" variant="centered">
           No ticket matches “{{ term }}”. Try a code like {{ tickets[0]?.code || 'ABC-0001' }}.
-        </div>
-        <div v-if="!term" class="palette-empty dk-palette-hint">Type &gt; to run a command</div>
+        </EmptyMessage>
+        <EmptyMessage v-if="!term" variant="centered">Type &gt; to run a command</EmptyMessage>
       </template>
-    </div>
+    </ModalBody>
     <ModalFooter v-if="isWide" justify="start">
-      <div class="hint-bar">
-        <span><Kbd>↑</Kbd><Kbd>↓</Kbd> Move</span>
-        <span><Kbd>Enter</Kbd> {{ commandMode ? 'Run' : 'Open' }}</span>
-        <span><Kbd>&gt;</Kbd> Commands</span>
-        <span><Kbd>Esc</Kbd> Close</span>
-      </div>
+      <Flex wrap align="center" gap="large">
+        <KeyHint>
+          <template #keys><KeyCombo :keys="['↑', '↓']" /></template>
+          Move
+        </KeyHint>
+        <KeyHint>
+          <template #keys><Kbd>Enter</Kbd></template>
+          {{ commandMode ? 'Run' : 'Open' }}
+        </KeyHint>
+        <KeyHint>
+          <template #keys><Kbd>&gt;</Kbd></template>
+          Commands
+        </KeyHint>
+        <KeyHint>
+          <template #keys><Kbd>Esc</Kbd></template>
+          Close
+        </KeyHint>
+      </Flex>
     </ModalFooter>
   </Modal>
 </template>
 
 <style scoped>
 /* ---------- Command palette, opened over the command center ---------- */
-.dk-palette .palette-row .code {
-  color: var(--text-dim);
-  font-variant-numeric: tabular-nums;
-  flex-shrink: 0;
+.command-palette-dialog-list {
+  max-height: calc(52vh + 2 * var(--modal-body-focus-room));
+  padding: calc(6px + var(--modal-body-focus-room)) calc(8px + var(--modal-body-focus-room))
+    calc(10px + var(--modal-body-focus-room));
 }
-.dk-palette .palette-row .t {
+
+.command-palette-dialog-group {
+  margin: 0;
+  padding: 10px 10px 4px;
+}
+
+.command-palette-dialog-row {
+  width: 100%;
+  padding: 9px 10px;
+  border: 0;
+  border-radius: var(--radius-control);
+  background: none;
+  font: inherit;
+  font-size: var(--fs-md);
+  text-align: left;
+  color: var(--text);
+  cursor: pointer;
+}
+
+.command-palette-dialog-row[aria-selected='true'] {
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.command-palette-dialog-row-icon {
+  color: var(--text-dim);
+}
+
+.command-palette-dialog-row[aria-selected='true'] .command-palette-dialog-row-icon,
+.command-palette-dialog-row[aria-selected='true'] .command-palette-dialog-row-code {
+  color: var(--accent);
+}
+
+.command-palette-dialog-row-title {
   min-width: 0;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
-.dk-palette .palette-row .meta {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
+
+.command-palette-dialog-row-meta {
   flex-shrink: 0;
-}
-.dk-palette .palette-row .meta .dk-then {
-  font-size: var(--fs-xs);
+  margin-left: auto;
+  font-size: 12px;
   color: var(--text-dim);
 }
-.dk-palette .palette-row mark {
-  background: none;
-  color: inherit;
-  font-weight: 700;
-}
-.dk-palette .palette-row[aria-selected='true'] .code {
-  color: var(--accent);
-}
-.dk-palette-hint {
-  padding: 12px 10px;
-}
-.dk-mode {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 24px;
-  height: 24px;
-  border-radius: 5px;
-  background: var(--accent-soft);
-  color: var(--accent);
+
+.command-palette-dialog-mode {
   flex-shrink: 0;
 }
-.dk-mode svg {
-  font-size: 16px;
+
+.command-palette-dialog-mode-glyph {
+  width: 24px;
+  height: 24px;
+  color: var(--accent);
 }
 
 @media (max-width: 760px) {
-  .dk-palette .palette-row {
+  .command-palette-dialog-row {
     padding: 11px 10px;
   }
-  .dk-palette .palette-row .meta {
+
+  .command-palette-dialog-row-meta {
     display: none;
   }
 }

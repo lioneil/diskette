@@ -1,5 +1,8 @@
 <script setup>
 import { computed } from 'vue';
+import Block from '@/components/containers/Block.vue';
+import Flex from '@/components/containers/Flex.vue';
+import Sheet from '@/components/containers/Sheet.vue';
 import Button from '@/components/controls/Button.vue';
 import { useOutline } from '@/composables/useOutline.js';
 
@@ -20,31 +23,64 @@ defineExpose({ shown });
 </script>
 
 <template>
-  <nav v-if="shown" class="outline-rail" aria-label="Outline">
-    <div class="outline-rail-track" tabindex="0" aria-label="Outline, focus to list the headings">
-      <div v-for="g in groups" :key="g.label + g.file" class="marks">
-        <span v-for="n in g.items" :key="n" :class="['mark', `l${headings[n].level}`, { on: n === active }]"></span>
-      </div>
-    </div>
-    <div class="outline-rail-popover">
-      <section v-for="g in groups" :key="g.label + g.file" class="grp" :aria-label="g.label">
-        <p class="grp-head" :title="g.file || undefined">
-          <b>{{ g.label }}</b
-          ><span v-if="g.file">{{ g.file }}</span>
-        </p>
+  <Block v-if="shown" tag="nav" class="outline-rail" aria-label="Outline">
+    <Flex
+      direction="column"
+      gap="large"
+      class="outline-rail-track"
+      tabindex="0"
+      aria-label="Outline, focus to list the headings"
+    >
+      <Flex v-for="g in groups" :key="g.label + g.file" direction="column" gap="small">
+        <Block
+          v-for="n in g.items"
+          :key="n"
+          tag="span"
+          :class="[
+            'outline-rail-mark',
+            {
+              'outline-rail-mark-level-2': headings[n].level === 2,
+              'outline-rail-mark-level-3': headings[n].level === 3,
+            },
+            { 'outline-rail-mark-active': n === active },
+          ]"
+        />
+      </Flex>
+    </Flex>
+    <Sheet color="surface" border border-color="strong" rounded="button" elevation="float" class="outline-rail-popover">
+      <Flex
+        v-for="g in groups"
+        :key="g.label + g.file"
+        tag="section"
+        direction="column"
+        class="outline-rail-group"
+        :aria-label="g.label"
+      >
+        <Flex tag="p" align="baseline" gap="small" class="outline-rail-group-head" :title="g.file || undefined">
+          <strong class="outline-rail-group-label">{{ g.label }}</strong>
+          <Block v-if="g.file" tag="span" class="outline-rail-group-file">{{ g.file }}</Block>
+        </Flex>
         <Button
           v-for="n in g.items"
           :key="n"
           variant="bare"
-          :class="[`l${headings[n].level}`, { on: n === active }]"
+          :class="[
+            'outline-rail-heading',
+            {
+              'outline-rail-heading-level-1': headings[n].level === 1,
+              'outline-rail-heading-level-2': headings[n].level === 2,
+              'outline-rail-heading-level-3': headings[n].level === 3,
+            },
+            { 'outline-rail-heading-active': n === active },
+          ]"
           :aria-current="n === active ? 'location' : undefined"
           @click="go(n)"
         >
           {{ headings[n].text }}
         </Button>
-      </section>
-    </div>
-  </nav>
+      </Flex>
+    </Sheet>
+  </Block>
 </template>
 
 <style scoped>
@@ -56,40 +92,30 @@ defineExpose({ shown });
   left: 3px;
 }
 .outline-rail-track {
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
   padding: 6px 4px;
   max-height: calc(100dvh - 200px);
   overflow: hidden;
   border-radius: var(--radius-sm);
   outline-offset: 0;
 }
-.outline-rail-track .marks {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
-.outline-rail-track .mark {
-  display: block;
+.outline-rail-mark {
   height: 2px;
   width: 12px;
-  border-radius: 1px;
   background: var(--border-strong);
   flex-shrink: 0;
   transition:
     width var(--dur-fast) var(--ease),
     background var(--dur-fast) var(--ease);
 }
-.outline-rail-track .mark.l2 {
+.outline-rail-mark-level-2 {
   width: 9px;
   margin-left: 3px;
 }
-.outline-rail-track .mark.l3 {
+.outline-rail-mark-level-3 {
   width: 6px;
   margin-left: 6px;
 }
-.outline-rail-track .mark.on {
+.outline-rail-mark.outline-rail-mark-active {
   background: var(--accent);
   width: 14px;
   margin-left: 0;
@@ -101,14 +127,7 @@ defineExpose({ shown });
   width: min(300px, calc(var(--ticket-drawer-width, 480px) - 40px));
   max-height: calc(100dvh - 200px);
   overflow-y: auto;
-  display: flex;
-  flex-direction: column;
-  gap: 1px;
   padding: 6px;
-  background: var(--surface);
-  border: 1px solid var(--border-strong);
-  border-radius: var(--radius-btn);
-  box-shadow: var(--shadow-float);
   opacity: 0;
   visibility: hidden;
   translate: -4px 0;
@@ -124,20 +143,12 @@ defineExpose({ shown });
   translate: 0 0;
   transition-delay: 0s;
 }
-.outline-rail-popover .grp {
-  display: flex;
-  flex-direction: column;
-  gap: 1px;
-}
-.outline-rail-popover .grp + .grp {
+.outline-rail-group + .outline-rail-group {
   margin-top: 6px;
   padding-top: 6px;
   border-top: 1px solid var(--border);
 }
-.outline-rail-popover .grp-head {
-  display: flex;
-  align-items: baseline;
-  gap: 6px;
+.outline-rail-group-head {
   min-width: 0;
   margin: 0;
   padding: 4px 8px 3px;
@@ -145,19 +156,17 @@ defineExpose({ shown });
   color: var(--text-dim);
   white-space: nowrap;
 }
-.outline-rail-popover .grp-head b {
+.outline-rail-group-label {
   color: var(--text);
   font-weight: 700;
   flex-shrink: 0;
 }
-.outline-rail-popover .grp-head span {
+.outline-rail-group-file {
   min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
 }
-.outline-rail-popover button {
-  display: block;
-  width: 100%;
+.outline-rail-heading {
   text-align: left;
   border: 0;
   background: none;
@@ -173,21 +182,21 @@ defineExpose({ shown });
   text-overflow: ellipsis;
   flex-shrink: 0;
 }
-.outline-rail-popover button.l1 {
+.outline-rail-heading.outline-rail-heading-level-1 {
   color: var(--text);
   font-weight: 600;
 }
-.outline-rail-popover button.l2 {
+.outline-rail-heading-level-2 {
   padding-left: 18px;
 }
-.outline-rail-popover button.l3 {
+.outline-rail-heading-level-3 {
   padding-left: 30px;
 }
-.outline-rail-popover button:hover {
+.outline-rail-heading:hover {
   background: var(--hover);
   color: var(--text);
 }
-.outline-rail-popover button.on {
+.outline-rail-heading.outline-rail-heading-active {
   background: var(--hover);
   color: var(--text);
   font-weight: 600;
