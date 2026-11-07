@@ -2,16 +2,12 @@
 import Block from '@/components/containers/Block.vue';
 import Flex from '@/components/containers/Flex.vue';
 
-/** The inside of a field chip: an optional glyph in a fixed box, then the value cut with an ellipsis when it is long. */
-const props = defineProps({
-  /** Whether the prepend slot is filled, which draws the glyph box. */
-  prepend: { type: Boolean, default: false },
-});
+// The inside of a field chip: an optional glyph in a fixed box, then the value cut with an ellipsis when it is long.
 </script>
 
 <template>
   <Flex tag="span" inline align="center" gap="x-small" class="field-chip-content">
-    <Flex v-if="props.prepend" tag="span" inline align="center" justify="center" class="field-chip-content-prepend">
+    <Flex v-if="$slots.prepend" tag="span" inline align="center" justify="center" class="field-chip-content-prepend">
       <slot name="prepend" />
     </Flex>
     <Block tag="span" class="field-chip-content-value"><slot /></Block>

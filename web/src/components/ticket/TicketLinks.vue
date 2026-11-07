@@ -65,7 +65,6 @@ const {
         v-if="canWrite && writes"
         id="add-link"
         size="x-small"
-        class="section-add"
         aria-label="Add link"
         :aria-expanded="isOpen"
         :aria-controls="isOpen ? 'add-link-panel' : undefined"

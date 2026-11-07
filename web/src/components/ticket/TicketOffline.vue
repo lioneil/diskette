@@ -16,8 +16,15 @@ import IllustrationPlug from '@/components/illustrations/IllustrationPlug.vue';
 <style scoped>
 .ticket-offline {
   flex: 1;
-  min-height: 100%;
+  min-height: 0;
+  padding: 16px 22px 28px;
   text-align: center;
+}
+
+@media (max-width: 760px) {
+  .ticket-offline {
+    padding: 14px 18px calc(24px + env(safe-area-inset-bottom));
+  }
 }
 .ticket-offline-art {
   width: 72px;

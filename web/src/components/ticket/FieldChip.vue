@@ -1,5 +1,5 @@
 <script setup>
-import { computed, useSlots } from 'vue';
+import { computed } from 'vue';
 import Button from '@/components/controls/Button.vue';
 import DropMenu from '@/components/containers/DropMenu.vue';
 import Block from '@/components/containers/Block.vue';
@@ -60,11 +60,10 @@ const opens = computed(() => `Open ${name.value.toLowerCase()} `);
 
 /** The class of each variant's look; the outlined look is the chip's own. */
 const VARIANT_CLASS = { outlined: null, plain: 'field-chip-plain', dashed: 'field-chip-dashed' };
-const slots = useSlots();
 const chipClass = computed(() => [
   'field-chip',
   VARIANT_CLASS[props.variant],
-  { 'field-chip-error': props.color === 'error', 'field-chip-prepended': Boolean(slots.prepend) },
+  { 'field-chip-error': props.color === 'error' },
 ]);
 </script>
 
@@ -75,13 +74,13 @@ const chipClass = computed(() => [
     tag="span"
     inline
     align="center"
-    :class="[chipClass, 'field-chip-static']"
+    :class="[chipClass, 'field-chip-static', { 'field-chip-prepended': $slots.prepend }]"
     :title="label"
     :data-f="field"
   >
     <VisuallyHidden>{{ label }}</VisuallyHidden>
     <Block tag="span" class="field-chip-shown" aria-hidden="true">
-      <FieldChipContent :prepend="Boolean($slots.prepend)">
+      <FieldChipContent>
         <template v-if="$slots.prepend" #prepend><slot name="prepend" /></template>
         <slot />
       </FieldChipContent>
@@ -102,7 +101,7 @@ const chipClass = computed(() => [
       <Button
         v-bind="$attrs"
         variant="bare"
-        :class="chipClass"
+        :class="[chipClass, { 'field-chip-prepended': $slots.prepend }]"
         :data-f="field"
         aria-haspopup="menu"
         :aria-expanded="open"
@@ -111,7 +110,7 @@ const chipClass = computed(() => [
         @click="toggle"
         @keydown="keys"
       >
-        <FieldChipContent :prepend="Boolean($slots.prepend)">
+        <FieldChipContent>
           <template v-if="$slots.prepend" #prepend><slot name="prepend" /></template>
           <slot />
         </FieldChipContent>
@@ -120,9 +119,17 @@ const chipClass = computed(() => [
     <template #type="{ item }"><TypeGlyph :type="item.type" /></template>
     <template #priority="{ item }"><PriorityMark :level="item.prio" /></template>
   </DropMenu>
-  <Button v-else-if="to" v-bind="$attrs" variant="bare" :to="to" :class="chipClass" :data-f="field" :title="label">
+  <Button
+    v-else-if="to"
+    v-bind="$attrs"
+    variant="bare"
+    :to="to"
+    :class="[chipClass, { 'field-chip-prepended': $slots.prepend }]"
+    :data-f="field"
+    :title="label"
+  >
     <VisuallyHidden>{{ opens }}</VisuallyHidden>
-    <FieldChipContent :prepend="Boolean($slots.prepend)">
+    <FieldChipContent>
       <template v-if="$slots.prepend" #prepend><slot name="prepend" /></template>
       <slot />
     </FieldChipContent>
@@ -131,7 +138,7 @@ const chipClass = computed(() => [
     v-else
     v-bind="$attrs"
     variant="bare"
-    :class="chipClass"
+    :class="[chipClass, { 'field-chip-prepended': $slots.prepend }]"
     :data-f="field"
     aria-haspopup="dialog"
     :aria-expanded="expanded"
@@ -139,7 +146,7 @@ const chipClass = computed(() => [
     :title="label"
     @click="emit('open')"
   >
-    <FieldChipContent :prepend="Boolean($slots.prepend)">
+    <FieldChipContent>
       <template v-if="$slots.prepend" #prepend><slot name="prepend" /></template>
       <slot />
     </FieldChipContent>
@@ -199,6 +206,7 @@ a.field-chip:hover,
   border-style: dashed;
 }
 .field-chip-dashed:hover {
+  --field-chip-prepend-color: var(--text);
   color: var(--text);
 }
 
