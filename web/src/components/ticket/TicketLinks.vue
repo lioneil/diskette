@@ -8,6 +8,7 @@ import IconSearch from '@/components/icons/IconSearch.vue';
 import IconX from '@/components/icons/IconX.vue';
 import TypeGlyph from '@/components/ticket/TypeGlyph.vue';
 import SectionEmpty from './SectionEmpty.vue';
+import SectionHeader from './SectionHeader.vue';
 import { useLinkPicker } from '@/composables/useLinkPicker.js';
 import { useMeta } from '@/composables/useMeta.js';
 import { useItems } from '@/composables/useItems.js';
@@ -58,21 +59,22 @@ const {
 </script>
 
 <template>
-  <h5>
-    Links <em>{{ links.length }}</em>
-    <Button
-      v-if="canWrite && writes"
-      id="add-link"
-      size="x-small"
-      class="section-add"
-      aria-label="Add link"
-      :aria-expanded="isOpen"
-      :aria-controls="isOpen ? 'add-link-panel' : undefined"
-      @click="toggleForm"
-    >
-      <IconPlus /> Add
-    </Button>
-  </h5>
+  <SectionHeader title="Links" :count="links.length">
+    <template #actions>
+      <Button
+        v-if="canWrite && writes"
+        id="add-link"
+        size="x-small"
+        class="section-add"
+        aria-label="Add link"
+        :aria-expanded="isOpen"
+        :aria-controls="isOpen ? 'add-link-panel' : undefined"
+        @click="toggleForm"
+      >
+        <IconPlus /> Add
+      </Button>
+    </template>
+  </SectionHeader>
   <div class="dk-links">
     <SectionEmpty v-if="!groups.length">No links yet.</SectionEmpty>
     <div v-for="g in groups" :key="g.kind">

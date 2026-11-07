@@ -103,7 +103,7 @@ body.dk-resizing {
 /* Global: last in the file and important, so no later or more specific enter or leave rule can outrank it. It names the elements of several components at once. */
 @media (prefers-reduced-motion: reduce) {
   .drop-menu,
-  .dk-drawer,
+  .item-detail,
   .dk-document-drawer,
   .dk-side,
   .scrim,

@@ -145,10 +145,10 @@ const { close } = useDocumentDrawer();
   box-shadow: var(--shadow-panel);
 }
 /* Covering the ticket, and on a phone: revealed from the right edge over the ticket, and hidden back towards it */
-.dk-document-drawer.cover.dk-document-opening {
+.dk-document-drawer.cover.document-drawer-enter-active {
   animation: dk-document-reveal 280ms var(--ease-out);
 }
-.dk-document-drawer.cover.dk-document-closing {
+.dk-document-drawer.cover.document-drawer-leave-active {
   animation: dk-document-hide 180ms var(--ease) forwards;
 }
 @keyframes dk-document-reveal {
@@ -272,14 +272,14 @@ const { close } = useDocumentDrawer();
 /* Opening or closing beside the ticket: the widths glide in the ticket drawer while this one lays out its content at
    its final width against its right edge, so nothing reflows, and hides its handles. The header, then the body, fade
    in once the drawer is in place; closing fades them out at once. */
-.dk-document-drawer:is(.dk-document-opening, .dk-document-closing) {
+.dk-document-drawer:is(.document-drawer-enter-active, .document-drawer-leave-active) {
   overflow: hidden;
 }
-.dk-document-drawer:not(.cover):is(.dk-document-opening, .dk-document-closing) .dk-document-clip {
+.dk-document-drawer:not(.cover):is(.document-drawer-enter-active, .document-drawer-leave-active) .dk-document-clip {
   left: auto;
   width: var(--dk-document-final);
 }
-.dk-document-drawer:is(.dk-document-opening, .dk-document-closing) :deep(.resize-handle) {
+.dk-document-drawer:is(.document-drawer-enter-active, .document-drawer-leave-active) :deep(.resize-handle) {
   display: none;
 }
 .dk-document-head,
@@ -291,11 +291,11 @@ const { close } = useDocumentDrawer();
 .dk-document-clip .dk-outline {
   transition-delay: 70ms;
 }
-.dk-document-opening :is(.dk-document-head, .dk-document-body, .dk-outline) {
+.document-drawer-enter-active :is(.dk-document-head, .dk-document-body, .dk-outline) {
   opacity: 0;
   transition: none;
 }
-.dk-document-closing :is(.dk-document-head, .dk-document-body, .dk-outline) {
+.document-drawer-leave-active :is(.dk-document-head, .dk-document-body, .dk-outline) {
   opacity: 0;
   transition: opacity 80ms var(--ease);
 }

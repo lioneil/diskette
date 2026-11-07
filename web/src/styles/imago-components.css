@@ -608,15 +608,12 @@ a.card.interactive, .card.interactive { display: block; color: inherit; text-dec
 
 .kdetail { width: 360px; }
 .kd-code { font-size: var(--fs-xs); color: var(--text-dim); font-variant-numeric: tabular-nums; }
-.kd-title { font-family: var(--font-serif); font-size: 22px; line-height: 1.25; color: var(--heading); margin: 2px 0 14px; }
 .kd-grid { display: grid; grid-template-columns: 92px 1fr; gap: 10px 12px; align-items: center; margin: 0 0 18px; font-size: 13px; }
 .kd-grid dt { color: var(--text-dim); }
 .kd-grid dd { margin: 0; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; min-width: 0; }
 .kd-grid .select { padding: 5px 30px 5px 9px; font-size: 13px; }
 .kd-grid .segmented .button { padding: 4px 9px; font-size: 12px; }
-.kd-sec { padding: 14px 0; border-top: 1px solid var(--border); }
-.kd-sec h5 { margin: 0 0 10px; font-size: var(--fs-sm); font-weight: 700; color: var(--text); display: flex; justify-content: space-between; align-items: center; }
-.kd-sec h5 em { font-style: normal; font-weight: 600; color: var(--text-dim); font-variant-numeric: tabular-nums; }
+.kd-sec { padding: 14px 0; }
 .kd-desc { margin: 0; font-size: var(--fs-md); line-height: 1.55; color: var(--text); }
 .checklist { display: flex; flex-direction: column; gap: 8px; margin-top: 10px; }
 .checklist .checkbox { font-weight: 500; font-size: 13px; color: var(--text); }

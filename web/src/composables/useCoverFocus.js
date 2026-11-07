@@ -13,7 +13,7 @@ export const useCoverFocus = (covering, root) => {
     async (now) => {
       if (!now) return;
       const el = toValue(root);
-      const view = el?.querySelector('.dk-ticket-view');
+      const view = el?.querySelector('[data-ticket-view]');
       const active = document.activeElement;
       if (!view || !active || !view.contains(active)) return;
       await nextTick();
