@@ -1,10 +1,9 @@
 <script setup>
 import { useTemplateRef } from 'vue';
-import Button from '@/components/controls/Button.vue';
 import DropMenu from '@/components/containers/DropMenu.vue';
+import OverflowButton from '@/components/controls/OverflowButton.vue';
 import IconArchive from '@/components/icons/IconArchive.vue';
 import IconCopy from '@/components/icons/IconCopy.vue';
-import IconEllipsis from '@/components/icons/IconEllipsis.vue';
 import IconLink from '@/components/icons/IconLink.vue';
 import IconTrash2 from '@/components/icons/IconTrash2.vue';
 import { useTicketActions } from '@/composables/useTicketActions.js';
@@ -36,18 +35,14 @@ defineExpose({ open });
       <IconTrash2 v-else-if="item.glyph === 'trash-2'" />
     </template>
     <template #trigger="{ open: expanded, toggle }">
-      <Button
+      <OverflowButton
         ref="trigger"
-        icon
-        aria-label="More actions"
+        label="More actions"
+        :expanded="expanded"
         title="More actions (.)"
         aria-keyshortcuts="."
-        aria-haspopup="menu"
-        :aria-expanded="expanded"
         @click="toggle"
-      >
-        <IconEllipsis />
-      </Button>
+      />
     </template>
   </DropMenu>
 </template>

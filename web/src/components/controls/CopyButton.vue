@@ -1,4 +1,5 @@
 <script setup>
+import { computed } from 'vue';
 import IconCheck from '@/components/icons/IconCheck.vue';
 import IconCopy from '@/components/icons/IconCopy.vue';
 import Button from './Button.vue';
@@ -10,16 +11,28 @@ const props = defineProps({
   copy: { type: Function, required: true },
   /** The icon component shown until the copy is fresh. */
   icon: { type: Object, default: () => IconCopy },
+  /** The button's size, as `Button`'s; an `x-small` button draws its icon one step larger than the text. */
+  size: {
+    type: /** @type {import('vue').PropType<'x-small' | 'small' | 'default' | 'large' | 'x-large'>} */ (String),
+    default: 'default',
+  },
 });
 
+const iconSize = computed(() => (props.size === 'x-small' ? 'small' : undefined));
 const { isCopied, onClick } = useCopyFeedback(() => props.copy());
 </script>
 
 <template>
-  <Button icon class="copy-button" :class="{ 'copy-button-copied': isCopied }" @click.prevent.stop="onClick">
+  <Button
+    icon
+    :size="props.size"
+    class="copy-button"
+    :class="{ 'copy-button-copied': isCopied }"
+    @click.prevent.stop="onClick"
+  >
     <Transition name="copy-button" mode="out-in">
-      <IconCheck v-if="isCopied" key="check" />
-      <component :is="icon" v-else key="icon" />
+      <IconCheck v-if="isCopied" key="check" :size="iconSize" />
+      <component :is="icon" v-else key="icon" :size="iconSize" />
     </Transition>
   </Button>
 </template>
