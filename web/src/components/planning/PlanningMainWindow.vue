@@ -121,7 +121,7 @@ const { code, close } = useTicketRoute();
 
   <PlanningRowMenu />
 
-  <Teleport to="#dk-overlays" defer>
+  <Teleport to="#overlays" defer>
     <div v-if="code" class="dk-planning-scrim" aria-hidden="true" @click="close"></div>
     <FadeTransition>
       <ItemDetail v-if="code" :code="code" @close="close" />

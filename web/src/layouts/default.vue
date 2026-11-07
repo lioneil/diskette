@@ -84,6 +84,6 @@ const { isConnected, retry } = useLiveUpdates();
 .default-layout-main {
   flex: 1;
   min-width: 0;
-  container: dk-main / inline-size;
+  container: main / inline-size;
 }
 </style>

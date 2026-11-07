@@ -42,7 +42,7 @@ const { onMoveKey } = useCardMoveKeys();
       />
     </div>
   </div>
-  <Teleport to="#dk-overlays" defer>
+  <Teleport to="#overlays" defer>
     <div v-if="code" class="dk-drawer-scrim" aria-hidden="true" @click="close"></div>
     <FadeTransition>
       <ItemDetail v-if="code" :code="code" @close="close" />

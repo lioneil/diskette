@@ -16,7 +16,7 @@ const { isRinging } = useLivePulse();
 
 <template>
   <Sheet
-    id="dk-live"
+    id="live"
     tag="span"
     :color="isConnected ? 'success' : 'error'"
     rounded="pill"

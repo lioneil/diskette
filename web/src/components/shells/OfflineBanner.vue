@@ -18,7 +18,7 @@ const { isWorking, retry } = useRetryButton(() => emit('retry'));
 </script>
 
 <template>
-  <Banner variant="warning" title="Diskette server is offline." point-at="dk-live">
+  <Banner variant="warning" title="Diskette server is offline." point-at="live">
     <template #icon><IconUnplug size="large" /></template>
     <template #actions>
       <Button variant="outline" size="x-small" :disabled="isWorking" :aria-busy="isWorking" @click="retry">

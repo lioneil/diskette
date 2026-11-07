@@ -3,5 +3,5 @@
 -->
 
 <template>
-  <div id="dk-overlays" />
+  <div id="overlays" />
 </template>
