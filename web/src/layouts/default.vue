@@ -1,6 +1,6 @@
 <script setup>
 import AppBar from '@/components/shells/AppBar.vue';
-import AppBrand from '@/components/shells/AppBrand.vue';
+import Brand from '@/components/brand/Brand.vue';
 import Flex from '@/components/containers/Flex.vue';
 import LiveStatus from '@/components/shells/LiveStatus.vue';
 import OverlayTarget from '@/components/containers/OverlayTarget.vue';
@@ -30,7 +30,7 @@ const { isConnected, retry } = useLiveUpdates();
     <AppBar>
       <template #prepend>
         <SidebarToggle />
-        <AppBrand />
+        <Brand />
       </template>
       <CommandPaletteTrigger />
       <template #append>

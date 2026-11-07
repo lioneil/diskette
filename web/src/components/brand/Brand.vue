@@ -1,6 +1,6 @@
 <script setup>
 import Flex from '@/components/containers/Flex.vue';
-import Badge from '@/components/feedback/Badge.vue';
+import TicketKeyBadge from '@/components/feedback/TicketKeyBadge.vue';
 import { useMeta } from '@/composables/useMeta.js';
 
 /**
@@ -12,23 +12,23 @@ const { meta } = useMeta();
 </script>
 
 <template>
-  <router-link v-if="meta" class="app-brand" to="/board" :aria-label="`${meta.name} board, key ${meta.key}`">
+  <router-link v-if="meta" class="brand" to="/board" :aria-label="`${meta.name} board, key ${meta.key}`">
     <Flex tag="span" align="center" gap="small">
-      <strong class="app-brand-name">{{ meta.name }}</strong>
-      <Badge title="Ticket key">{{ meta.key }}</Badge>
+      <strong class="brand-name">{{ meta.name }}</strong>
+      <TicketKeyBadge :text="meta.key" />
     </Flex>
   </router-link>
 </template>
 
 <style scoped>
-.app-brand {
+.brand {
   margin-left: 6px;
   color: var(--heading);
   text-decoration: none;
   min-width: 0;
 }
 
-.app-brand-name {
+.brand-name {
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -39,7 +39,7 @@ const { meta } = useMeta();
 }
 
 @media (max-width: 760px) {
-  .app-brand {
+  .brand {
     display: none;
   }
 }
