@@ -64,6 +64,12 @@ const props = defineProps({
   flex: 1 1 0;
   min-width: 0;
 }
-</style>
 
-@media (max-width: 760px) { .toolbar-prepend, .toolbar-append { flex: 0 0 auto; } }
+/* On a phone the sides take their content's width and the default slot the rest. */
+@media (max-width: 760px) {
+  .toolbar-prepend,
+  .toolbar-append {
+    flex: 0 0 auto;
+  }
+}
+</style>
