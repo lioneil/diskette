@@ -15,8 +15,6 @@ const props = defineProps(
     id: { type: String, required: true },
     /** The tickets, in the order to show them. */
     items: { type: /** @type {import('vue').PropType<import('@/api/tickets.js').Ticket[]>} */ (Array), required: true },
-    /** The key of a ticket that holds its title. */
-    itemTitle: { type: String, default: 'title' },
     /** The key of a ticket that holds its code, also each row's key. */
     itemValue: { type: String, default: 'code' },
     /** What the list says when it has no rows. */

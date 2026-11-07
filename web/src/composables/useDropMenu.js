@@ -1,4 +1,4 @@
-import { computed, nextTick, onScopeDispose, ref } from 'vue';
+import { computed, nextTick, onScopeDispose, reactive, ref, toRef } from 'vue';
 import IconChevronLeft from '@/components/icons/IconChevronLeft.vue';
 import { useAnnounce } from '@/composables/useAnnounce.js';
 import { useItems } from '@/composables/useItems.js';
@@ -114,28 +114,16 @@ export const useDropMenu = (props, onPick, panel, onStep, subPanel = ref(null)) 
     ];
   });
   // The rows of the main panel, and of the open submenu, read through the item keys.
-  const itemRows = useItems({
-    get items() {
-      return view.value;
-    },
-    get itemTitle() {
-      return props.itemTitle;
-    },
-    get itemValue() {
-      return props.itemValue;
-    },
-  });
-  const subItemRows = useItems({
-    get items() {
-      return props.items[sub.value]?.submenu ?? [];
-    },
-    get itemTitle() {
-      return props.itemTitle;
-    },
-    get itemValue() {
-      return props.itemValue;
-    },
-  });
+  const itemRows = useItems(
+    reactive({ items: view, itemTitle: toRef(props, 'itemTitle'), itemValue: toRef(props, 'itemValue') }),
+  );
+  const subItemRows = useItems(
+    reactive({
+      items: computed(() => props.items[sub.value]?.submenu ?? []),
+      itemTitle: toRef(props, 'itemTitle'),
+      itemValue: toRef(props, 'itemValue'),
+    }),
+  );
   let anchor = null;
   let opener = null;
   // The pending hover timer, which opens or closes a submenu.

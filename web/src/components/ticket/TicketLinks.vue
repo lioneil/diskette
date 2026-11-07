@@ -21,8 +21,6 @@ const props = defineProps(
   makeItemsProps({
     /** The links of the ticket. */
     items: { type: /** @type {import('vue').PropType<import('@/api/tickets.js').Link[]>} */ (Array), required: true },
-    /** The key of a link that holds the linked ticket's title. */
-    itemTitle: { type: String, default: 'title' },
     /** The key of a link that holds the linked ticket's code. */
     itemValue: { type: String, default: 'code' },
     code: { type: String, required: true },
@@ -38,11 +36,7 @@ const props = defineProps(
 const links = useItems(props);
 
 const { canWrite } = useMeta();
-const { groups, unlink } = useTicketLinks(
-  () => props.items,
-  () => props.code,
-  props.writes,
-);
+const { groups, unlink } = useTicketLinks(links, () => props.code, props.writes);
 const {
   kinds,
   kindLabel,
@@ -83,20 +77,20 @@ const {
     <SectionEmpty v-if="!groups.length">No links yet.</SectionEmpty>
     <div v-for="g in groups" :key="g.kind">
       <p class="dk-links-kind">{{ g.label }}</p>
-      <div v-for="l in g.items" :key="l[itemValue]" class="dk-link-row">
-        <router-link :to="`/board/${l.code}`" class="dk-link">
-          <TypeGlyph v-if="l.type" :type="l.type" />
-          <span class="code">{{ l.code }}</span>
-          <span class="t">{{ l.title }}</span>
-          <ColumnStatus v-if="l.column" class="col" :column="l.column" />
+      <div v-for="row in g.items" :key="row.value" class="dk-link-row">
+        <router-link :to="`/board/${row.value}`" class="dk-link">
+          <TypeGlyph v-if="row.raw.type" :type="row.raw.type" />
+          <span class="code">{{ row.value }}</span>
+          <span class="t">{{ row.title }}</span>
+          <ColumnStatus v-if="row.raw.column" class="col" :column="row.raw.column" />
         </router-link>
         <Button
           v-if="canWrite && writes"
           icon
           size="x-small"
           class="dk-unlink"
-          :aria-label="`Remove the link to ${l.code}`"
-          @click="unlink($event, g.kind, l.code)"
+          :aria-label="`Remove the link to ${row.value}`"
+          @click="unlink($event, g.kind, row.value)"
         >
           <IconX />
         </Button>

@@ -15,8 +15,6 @@ const props = defineProps(
       type: /** @type {import('vue').PropType<{ code: string, title: string, points?: number | null }[]>} */ (Array),
       required: true,
     },
-    /** The key of an item that holds its title. */
-    itemTitle: { type: String, default: 'title' },
     /** The key of an item that holds its code, also each row's key. */
     itemValue: { type: String, default: 'code' },
     /** A CSS length; the panel scrolls when its rows are taller. */

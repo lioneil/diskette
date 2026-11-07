@@ -1,29 +1,31 @@
-import { computed } from 'vue';
+import { computed, toValue } from 'vue';
 
 /**
- * Groups comments into threads, in the order the API gives them. A reply sits under the comment it answers; a reply to
- * a reply sits under the same top comment, so threads stay one level deep.
+ * Groups comment rows into threads, in the order the rows are given. A row's identity is its `value` and the comment
+ * it answers is `raw.reply_to`. A reply sits under the comment it answers; a reply to a reply sits under the same top
+ * comment, so threads stay one level deep.
  *
- * @param {() => import('@/api/tickets.js').Comment[]} comments - Returns the comments.
+ * @typedef {{ title: string, value: string, raw: import('@/api/tickets.js').Comment }} CommentRow
+ * @param {import('vue').MaybeRefOrGetter<CommentRow[]>} rows - The comment rows, as `useItems` reads them.
  * @returns {{
- *   threads: import('vue').ComputedRef<{ comment: import('@/api/tickets.js').Comment, replies: import('@/api/tickets.js').Comment[] }[]>,
- * }} The threads, each a top comment with its replies.
+ *   threads: import('vue').ComputedRef<{ comment: CommentRow, replies: CommentRow[] }[]>,
+ * }} The threads, each a top comment row with its reply rows.
  */
-export const useCommentThreads = (comments) => {
+export const useCommentThreads = (rows) => {
   const threads = computed(() => {
-    const list = comments();
-    const byId = new Map(list.map((c) => [c.id, c]));
-    const topOf = (c) => {
+    const list = toValue(rows);
+    const byId = new Map(list.map((row) => [row.value, row]));
+    const topOf = (row) => {
       const seen = new Set();
-      while (c.reply_to && byId.has(c.reply_to) && !seen.has(c.id)) {
-        seen.add(c.id);
-        c = byId.get(c.reply_to);
+      while (row.raw.reply_to && byId.has(row.raw.reply_to) && !seen.has(row.value)) {
+        seen.add(row.value);
+        row = byId.get(row.raw.reply_to);
       }
-      return c.id;
+      return row.value;
     };
     return list
-      .filter((c) => topOf(c) === c.id)
-      .map((c) => ({ comment: c, replies: list.filter((r) => r.id !== c.id && topOf(r) === c.id) }));
+      .filter((row) => topOf(row) === row.value)
+      .map((row) => ({ comment: row, replies: list.filter((r) => r.value !== row.value && topOf(r) === row.value) }));
   });
   return { threads };
 };

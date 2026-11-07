@@ -2,6 +2,7 @@
 import CliHint from './CliHint.vue';
 import CommentItem from './CommentItem.vue';
 import { useCommentThreads } from '@/composables/useCommentThreads.js';
+import { useItems } from '@/composables/useItems.js';
 import { makeItemsProps } from '@/props/makeItemsProps.js';
 
 const props = defineProps(
@@ -20,14 +21,14 @@ const props = defineProps(
   }),
 );
 
-const { threads } = useCommentThreads(() => props.items);
+const { threads } = useCommentThreads(useItems(props));
 </script>
 
 <template>
   <div v-if="threads.length" class="dk-thread">
-    <CommentItem v-for="t in threads" :key="t.comment[itemValue]" :comment="t.comment" :root="root">
+    <CommentItem v-for="t in threads" :key="t.comment.value" :comment="t.comment.raw" :root="root">
       <div v-if="t.replies.length" class="dk-replies">
-        <CommentItem v-for="r in t.replies" :key="r[itemValue]" :comment="r" :root="root" />
+        <CommentItem v-for="r in t.replies" :key="r.value" :comment="r.raw" :root="root" />
       </div>
     </CommentItem>
   </div>
