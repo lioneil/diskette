@@ -94,13 +94,13 @@ const { menus, anyMenuFilter, count, clear } = useBoardFilters();
 }
 
 /* When the main area is narrow: title and filter field, then the menus */
-@container dk-main (max-width: 940px) {
+@container main (max-width: 940px) {
   @media (min-width: 761px) {
-    .dk-page-header {
+    .page-header {
       padding: 10px 18px;
     }
   }
-  .dk-page-header :deep(.dk-page-header-row) {
+  .page-header :deep(.page-header-row) {
     flex-wrap: wrap;
   }
   .dk-tools {

@@ -1,9 +1,12 @@
 <script setup>
 import { computed, useTemplateRef } from 'vue';
+import Flex from '@/components/containers/Flex.vue';
 import Popover from '@/components/containers/Popover.vue';
 import Button from '@/components/controls/Button.vue';
 import IconTimer from '@/components/icons/IconTimer.vue';
 import Scrim from '@/components/containers/Scrim.vue';
+import Sheet from '@/components/containers/Sheet.vue';
+import SheetGrabber from '@/components/containers/SheetGrabber.vue';
 import SprintDetails from '@/components/shells/SprintDetails.vue';
 import { useSprintChip } from '@/composables/useSprintChip.js';
 
@@ -17,8 +20,8 @@ import { useSprintChip } from '@/composables/useSprintChip.js';
 const chip = useTemplateRef('chip');
 const popoverBox = useTemplateRef('popoverBox');
 const sheetBox = useTemplateRef('sheetBox');
-// The desktop popover is a component and the phone sheet is an element; the composable takes the element.
-const panel = computed(() => popoverBox.value?.$el ?? sheetBox.value ?? null);
+// The desktop popover and the phone sheet are both components; the composable takes the element.
+const panel = computed(() => popoverBox.value?.$el ?? sheetBox.value?.$el ?? null);
 
 const { active, days, label, filtering, isOpen, isPhone, pos, toggle, close, leave, keydown } = useSprintChip(
   chip,
@@ -32,7 +35,7 @@ const { active, days, label, filtering, isOpen, isPhone, pos, toggle, close, lea
       ref="chip"
       icon
       size="x-small"
-      :class="['sprint-chip', { 'sprint-chip-filtering': filtering, 'sprint-chip-late': days.late }]"
+      :active="filtering || undefined"
       aria-haspopup="dialog"
       :aria-expanded="isOpen"
       :aria-controls="isOpen ? 'sprint-details' : undefined"
@@ -40,7 +43,7 @@ const { active, days, label, filtering, isOpen, isPhone, pos, toggle, close, lea
       :title="label"
       @click="toggle()"
     >
-      <IconTimer />
+      <IconTimer :class="{ 'sprint-chip-icon-late': days.late }" />
     </Button>
     <Teleport to="body">
       <template v-if="isOpen">
@@ -49,7 +52,7 @@ const { active, days, label, filtering, isOpen, isPhone, pos, toggle, close, lea
           id="sprint-details"
           ref="popoverBox"
           open
-          class="dk-sprint-popover"
+          class="sprint-chip-popover"
           role="dialog"
           :aria-label="`Sprint ${active.name}`"
           :top="pos.top"
@@ -63,17 +66,22 @@ const { active, days, label, filtering, isOpen, isPhone, pos, toggle, close, lea
         </Popover>
         <template v-else>
           <Scrim @close="close(true)" />
-          <div
+          <Sheet
             id="sprint-details"
             ref="sheetBox"
-            class="dk-sprint-sheet"
+            color="surface"
+            border="t"
+            rounded="dialog"
+            class="sprint-chip-sheet"
             role="dialog"
             aria-modal="true"
             :aria-label="`Sprint ${active.name}`"
           >
-            <div class="grabber" aria-hidden="true"></div>
-            <SprintDetails :sprint="active" :days="days" />
-          </div>
+            <Flex direction="column" gap="large">
+              <SheetGrabber />
+              <SprintDetails :sprint="active" :days="days" />
+            </Flex>
+          </Sheet>
         </template>
       </template>
     </Teleport>
@@ -81,39 +89,27 @@ const { active, days, label, filtering, isOpen, isPhone, pos, toggle, close, lea
 </template>
 
 <style scoped>
-/* The icon keeps the sprint's state: accented while the board shows only its tickets, warning once it is late. */
-.sprint-chip-filtering {
-  background: var(--accent-soft);
-  color: var(--accent);
-}
-.sprint-chip-late {
+/* The icon shows the sprint's state: warning once the sprint is late. */
+.sprint-chip-icon-late {
   color: var(--warning);
 }
 
 /* The popover is placed by script on the chip, and its arrow stays on the chip. */
-.dk-sprint-popover {
+.sprint-chip-popover {
   width: 312px;
 }
 
 /* On a phone the same details rise as a bottom sheet over the scrim */
-.dk-sprint-sheet {
+.sprint-chip-sheet {
   position: fixed;
   left: 0;
   right: 0;
   bottom: 0;
   z-index: var(--z-sheet);
   padding: 0 18px calc(16px + env(safe-area-inset-bottom));
-  background: var(--surface);
-  border-top: 1px solid var(--border);
-  border-radius: var(--radius-dialog) var(--radius-dialog) 0 0;
+  border-bottom-right-radius: 0;
+  border-bottom-left-radius: 0;
   box-shadow: 0 -12px 40px rgba(0, 0, 0, 0.18);
   animation: dk-sheet-in var(--dur-slow) var(--ease-out);
-}
-.dk-sprint-sheet .grabber {
-  width: 36px;
-  height: 4px;
-  border-radius: 4px;
-  background: var(--border-strong);
-  margin: 8px auto 14px;
 }
 </style>

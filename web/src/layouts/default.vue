@@ -1,5 +1,12 @@
 <script setup>
 import AppBar from '@/components/shells/AppBar.vue';
+import Brand from '@/components/brand/Brand.vue';
+import Flex from '@/components/containers/Flex.vue';
+import LiveStatus from '@/components/shells/LiveStatus.vue';
+import OverlayTarget from '@/components/containers/OverlayTarget.vue';
+import ReadOnlyBadge from '@/components/shells/ReadOnlyBadge.vue';
+import SidebarToggle from '@/components/sidebar/SidebarToggle.vue';
+import SprintChip from '@/components/shells/SprintChip.vue';
 import CommandPaletteTrigger from '@/components/command/CommandPaletteTrigger.vue';
 import OfflineBanner from '@/components/shells/OfflineBanner.vue';
 import Scrim from '@/components/containers/Scrim.vue';
@@ -19,10 +26,17 @@ const { isConnected, retry } = useLiveUpdates();
 </script>
 
 <template>
-  <div class="dk-app" :inert="isAnyOpen">
+  <Flex direction="column" gap="none" class="default-layout" :inert="isAnyOpen">
     <AppBar>
-      <template #search><CommandPaletteTrigger /></template>
-      <template #actions>
+      <template #prepend>
+        <SidebarToggle />
+        <Brand />
+      </template>
+      <CommandPaletteTrigger />
+      <template #append>
+        <ReadOnlyBadge />
+        <SprintChip />
+        <LiveStatus />
         <ShortcutsTrigger />
         <SettingsTrigger />
       </template>
@@ -30,43 +44,46 @@ const { isConnected, retry } = useLiveUpdates();
     <FadeTransition>
       <OfflineBanner v-if="!isConnected" @retry="retry()" />
     </FadeTransition>
-    <div class="dk-body">
+    <Flex gap="none" class="default-layout-body">
       <FadeTransition>
         <Sidebar v-if="shown" :inert="ticketOpen" />
       </FadeTransition>
-      <main id="main" class="dk-main" :inert="ticketOpen || (isPhone && shown)">
+      <Flex
+        id="main"
+        tag="main"
+        direction="column"
+        gap="none"
+        class="default-layout-main"
+        :inert="ticketOpen || (isPhone && shown)"
+      >
         <slot />
-      </main>
+      </Flex>
       <FadeTransition>
         <Scrim v-if="isPhone && shown" @close="closeSheet()" />
       </FadeTransition>
-      <div id="dk-overlays"></div>
-    </div>
-  </div>
+      <OverlayTarget />
+    </Flex>
+  </Flex>
 </template>
 
 <style scoped>
 /* A column of bar, optional banner and body; the body takes whatever height is left */
-.dk-app {
-  display: flex;
-  flex-direction: column;
+.default-layout {
   height: 100dvh;
   min-width: 0;
 }
 
 /* ---------- Body: sidebar, main, drawer ---------- */
-.dk-body {
+.default-layout-body {
   position: relative;
   flex: 1;
-  display: flex;
   min-height: 0;
   overflow: clip;
 }
-.dk-main {
+
+.default-layout-main {
   flex: 1;
   min-width: 0;
-  display: flex;
-  flex-direction: column;
-  container: dk-main / inline-size;
+  container: main / inline-size;
 }
 </style>

@@ -107,7 +107,7 @@ body.dk-resizing {
   .dk-document-drawer,
   .dk-side,
   .scrim,
-  .dk-sprint-sheet,
+  .sprint-chip-sheet,
   .live-status-pulse,
   .live-status-pulse [data-arc] {
     animation: none !important;

@@ -1,44 +1,52 @@
 <script setup>
+import Flex from '@/components/containers/Flex.vue';
+import Sheet from '@/components/containers/Sheet.vue';
 import IconRadioTower from '@/components/icons/IconRadioTower.vue';
 import IconUnplug from '@/components/icons/IconUnplug.vue';
 import { useLiveUpdates } from '@/composables/useLiveUpdates.js';
 import { useLivePulse } from '@/composables/useLivePulse.js';
 
+/**
+ * A round status light in the app bar: green with a radio tower while the live connection is up, red with an unplugged cable
+ * while it is down. It pulses when an update arrives.
+ */
 const { isConnected } = useLiveUpdates();
 const { isRinging } = useLivePulse();
 </script>
 
 <template>
-  <span
-    id="dk-live"
-    :class="['live-status', { 'live-status-off': !isConnected, 'live-status-pulse': isRinging }]"
+  <Sheet
+    id="live"
+    tag="span"
+    :color="isConnected ? 'success' : 'error'"
+    rounded="pill"
+    :class="['live-status', { 'live-status-offline': !isConnected, 'live-status-pulse': isRinging }]"
     role="status"
     :aria-label="isConnected ? 'Live' : 'Offline'"
     :title="isConnected ? 'Watching the ticket files for changes' : 'The connection to diskette serve is down'"
   >
-    <IconRadioTower v-if="isConnected" />
-    <IconUnplug v-else />
-  </span>
+    <Flex tag="span" align="center" justify="center" class="live-status-icon">
+      <IconRadioTower v-if="isConnected" size="default" />
+      <IconUnplug v-else size="default" />
+    </Flex>
+  </Sheet>
 </template>
 
 <style scoped>
 .live-status {
-  display: inline-grid;
-  place-items: center;
+  display: inline-block;
   width: 28px;
   height: 28px;
   margin-right: 4px;
-  border-radius: 50%;
-  background: var(--success-soft);
   color: var(--success);
   cursor: default;
 }
-.live-status svg {
-  font-size: 16px;
-}
-.live-status-off {
-  background: var(--error-soft);
+.live-status-offline {
   color: var(--error);
+}
+.live-status-icon {
+  width: 100%;
+  height: 100%;
 }
 .live-status-pulse {
   animation: dk-pulse 900ms var(--ease-out) 3;

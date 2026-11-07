@@ -51,9 +51,7 @@ const wire = (code) => {
         }
         const at = document.activeElement;
         if (at && at !== document.body && !at.closest('.dk-side')) return;
-        /** @type {HTMLElement | null} */ (
-          document.querySelector('.dk-bar button[aria-label="Toggle sidebar"]')
-        )?.focus();
+        /** @type {HTMLElement | null} */ (document.querySelector('button[aria-controls="side"]'))?.focus();
       });
     });
     watch(code, (c) => {

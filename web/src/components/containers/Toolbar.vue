@@ -2,6 +2,12 @@
 import Flex from '@/components/containers/Flex.vue';
 import Sheet from '@/components/containers/Sheet.vue';
 
+/**
+ * A horizontal bar with a `prepend` slot at the start, a default slot in the middle and an `append` slot at the end. A side renders only when
+ * its slot is given. Beside a wide window the two sides share the row equally, so the default slot stays centered; at phone width the sides
+ * take their content's width and the default slot fills the rest.
+ */
+
 const props = defineProps({
   /** The element to render, such as `header` or `div`. */
   tag: { type: String, default: 'header' },
@@ -23,9 +29,9 @@ const props = defineProps({
 <template>
   <Sheet :tag="props.tag" :color="props.color" border="b" :class="['toolbar', `toolbar-${props.density}`]">
     <Flex align="center" gap="default" class="toolbar-row">
-      <Flex align="center" class="toolbar-prepend"><slot name="prepend" /></Flex>
+      <Flex v-if="$slots.prepend" align="center" class="toolbar-prepend"><slot name="prepend" /></Flex>
       <slot />
-      <Flex align="center" justify="end" class="toolbar-append"><slot name="append" /></Flex>
+      <Flex v-if="$slots.append" align="center" justify="end" class="toolbar-append"><slot name="append" /></Flex>
     </Flex>
   </Sheet>
 </template>
@@ -50,12 +56,20 @@ const props = defineProps({
 }
 
 .toolbar-row {
-  height: 100%;
+  flex: 1 1 auto;
 }
 
 .toolbar-prepend,
 .toolbar-append {
   flex: 1 1 0;
   min-width: 0;
+}
+
+/* On a phone the sides take their content's width and the default slot the rest. */
+@media (max-width: 760px) {
+  .toolbar-prepend,
+  .toolbar-append {
+    flex: 0 0 auto;
+  }
 }
 </style>

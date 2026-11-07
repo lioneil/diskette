@@ -129,7 +129,7 @@ const { close } = useDocumentDrawer();
 <style scoped>
 /* The document drawer: right of the ticket drawer it is part of, as wide as the stack's document width, with the
    same surface and header height. Covering the ticket, it takes the ticket drawer's own box. */
-.dk-document-drawer.dock-panel {
+.dk-document-drawer.drawer-panel {
   position: absolute;
   top: 0;
   bottom: 0;
@@ -137,7 +137,7 @@ const { close } = useDocumentDrawer();
   width: var(--dk-document-w);
   z-index: 1;
 }
-.dk-document-drawer.cover.dock-panel {
+.dk-document-drawer.cover.drawer-panel {
   left: 0;
   right: 0;
   width: auto;
@@ -310,7 +310,7 @@ const { close } = useDocumentDrawer();
 }
 @media (max-width: 760px) {
   /* On a phone the document is a sheet over the ticket's sheet, in the same place and with the same corners */
-  .dk-document-drawer.cover.dock-panel {
+  .dk-document-drawer.cover.drawer-panel {
     border-left: 0;
     border-radius: inherit;
     box-shadow: none;

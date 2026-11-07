@@ -121,7 +121,7 @@ const { code, close } = useTicketRoute();
 
   <PlanningRowMenu />
 
-  <Teleport to="#dk-overlays" defer>
+  <Teleport to="#overlays" defer>
     <div v-if="code" class="dk-planning-scrim" aria-hidden="true" @click="close"></div>
     <FadeTransition>
       <ItemDetail v-if="code" :code="code" @close="close" />
@@ -154,7 +154,7 @@ const { code, close } = useTicketRoute();
     display: none;
   }
   /* Title and Plan a sprint share the first line; the field takes the second */
-  .dk-planning-header :deep(.dk-page-header-row) {
+  .dk-planning-header :deep(.page-header-row) {
     flex-wrap: wrap;
   }
   .dk-planning-plan {

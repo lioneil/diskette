@@ -222,10 +222,6 @@ a { color: var(--accent); }
 .ring .trk { stroke: currentColor; opacity: 0.22; fill: none; }
 .ring .fil { stroke: currentColor; fill: none; stroke-linecap: round; transition: stroke-dashoffset 0.25s ease; }
 .ring .pct { position: absolute; font-size: 11px; font-weight: 600; font-variant-numeric: tabular-nums; }
-.bar { height: 6px; border-radius: var(--radius-pill); background: var(--track); overflow: hidden; }
-.bar > span { display: block; height: 100%; border-radius: inherit; background: var(--accent); transition: width 0.3s var(--ease-out); }
-.bar.indeterminate > span { width: 35%; animation: indet 1.3s var(--ease) infinite; }
-@keyframes indet { 0% { transform: translateX(-100%); } 100% { transform: translateX(300%); } }
 .loading-bar { height: 2px; background: transparent; position: relative; overflow: hidden; border-radius: 2px; }
 .loading-bar > span { position: absolute; inset: 0 auto 0 0; width: 62%; background: var(--accent); box-shadow: 0 0 8px rgba(var(--accent-rgb), 0.6); }
 .thinking-dots { display: inline-flex; gap: 5px; }
@@ -313,7 +309,6 @@ a.card.interactive, .card.interactive { display: block; color: inherit; text-dec
 .page-toolbar .end { margin-left: auto; display: flex; gap: 8px; align-items: center; }
 
 /* Docked panel (right) */
-.dock-panel { width: 300px; flex-shrink: 0; background: var(--surface); border-left: 1px solid var(--border); display: flex; flex-direction: column; min-height: 0; }
 .resize-edge { position: relative; }
 .resize-edge::before { content: ''; position: absolute; left: -1px; top: 0; bottom: 0; width: 7px; cursor: col-resize; border-left: 1px solid transparent; transition: border-color var(--dur-fast) var(--ease); }
 .resize-edge:hover::before { border-left-color: var(--accent); }
@@ -541,7 +536,6 @@ a.card.interactive, .card.interactive { display: block; color: inherit; text-dec
 .job-main { flex: 1; min-width: 0; font-size: 13px; }
 .job-main .name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .job-main .state { font-size: var(--fs-xs); color: var(--text-dim); }
-.job-main .bar { height: 4px; margin-top: 6px; }
 .versions { display: flex; flex-direction: column; padding: 6px; }
 .version { position: relative; display: grid; grid-template-columns: 18px 44px 1fr auto; gap: 10px; align-items: center; padding: 6px 8px 6px 4px; border-radius: var(--radius-xs); font-size: 13px; cursor: pointer; }
 .version:hover { background: var(--hover); }
@@ -695,7 +689,6 @@ a.card.interactive, .card.interactive { display: block; color: inherit; text-dec
 .file-main .name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--fs-md); font-weight: 600; }
 .file-main .meta { display: flex; align-items: center; gap: 5px; font-size: 12px; color: var(--text-dim); font-variant-numeric: tabular-nums; }
 .file-main .meta svg { font-size: 13px; }
-.file-main .bar { height: 4px; }
 .file-row.done .meta svg { color: var(--success); }
 .file-row.error { border-color: color-mix(in srgb, var(--error) 40%, var(--border)); }
 .file-row.error > svg, .file-row.error .meta { color: var(--error); }
@@ -972,7 +965,6 @@ a.card.interactive, .card.interactive { display: block; color: inherit; text-dec
 .lms-prog { display: flex; flex-direction: column; gap: 6px; margin-top: auto; padding-top: 6px; font-size: var(--fs-sm); color: var(--text-dim); }
 .lms-prog .row { display: flex; justify-content: space-between; gap: 8px; }
 .lms-prog b { font-weight: 600; color: var(--text); font-variant-numeric: tabular-nums; }
-.lms-card.done .bar > span { background: var(--success); }
 .lms-card .lift { position: relative; z-index: 1; align-self: flex-start; }
 
 /* Outline: modules and lessons */
@@ -1017,8 +1009,6 @@ a.lms-lesson:hover { background: var(--hover); }
 .lms-video .play svg { font-size: 26px; }
 .lms-video .play[aria-label^="Play"] svg { transform: translateX(2px); } /* a triangle looks centred a little right of its box */
 .lms-video .vbar { position: absolute; left: 0; right: 0; bottom: 0; display: flex; align-items: center; gap: 10px; padding: 10px 14px; background: linear-gradient(transparent, rgba(0, 0, 0, 0.55)); color: var(--overlay-ink); font-size: var(--fs-sm); font-variant-numeric: tabular-nums; }
-.lms-video .vbar .bar { flex: 1; height: 4px; background: rgba(255, 255, 255, 0.3); }
-.lms-video .vbar .bar > span { background: var(--overlay-ink); }
 .lms-reading { font-family: var(--font-serif); font-size: 19px; line-height: 1.65; color: var(--text); }
 .lms-reading p { margin: 0 0 14px; max-width: 64ch; }
 .lms-reading h5 { margin: 20px 0 8px; font-family: var(--font-serif); font-size: 22px; color: var(--heading); }
@@ -1231,9 +1221,7 @@ a.lms-lesson:hover { background: var(--hover); }
 .budget-row .top { display: flex; align-items: center; gap: 8px; font-size: var(--fs-md); font-weight: 600; }
 .budget-row .top .amt b { font-weight: 600; color: var(--text); }
 .budget-row .top .amt { margin-left: auto; font-size: 12.5px; font-weight: 500; color: var(--text-dim); font-variant-numeric: tabular-nums; }
-.budget-row .bar > span { background: var(--c); }
 .budget-row .note { font-size: 12px; color: var(--text-dim); font-variant-numeric: tabular-nums; }
-.budget-row.over .bar > span { background: var(--error); }
 .budget-row.over .note { color: var(--error); font-weight: 600; }
 /* ---------- Calendar (ext) ---------- */
 /* A calendar's colour is a contextual tone: data-tone sets --c (edge, text) and --c-soft (fill) */

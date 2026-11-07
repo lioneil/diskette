@@ -214,7 +214,7 @@ useDrawerShortcuts({
 /* ---------- Ticket drawer ---------- */
 /* The ticket drawer is placed in from the window's right edge by the reading margin and, while one is open beside it, the
    document drawer. Its margin fill is drawn right of both. */
-.dk-drawer.dock-panel {
+.dk-drawer.drawer-panel {
   position: absolute;
   top: 0;
   right: calc(var(--dk-drawer-margin) + var(--dk-document-w));
@@ -228,7 +228,7 @@ useDrawerShortcuts({
   display: contents;
 }
 /* The reading margin is part of the drawer, so a click on it does nothing. At zero width nothing is drawn. */
-.dk-drawer.dock-panel::after {
+.dk-drawer.drawer-panel::after {
   content: '';
   position: absolute;
   top: 0;
@@ -324,7 +324,7 @@ useDrawerShortcuts({
     min-height: 28px;
   }
   /* On a phone the ticket panel is a bottom sheet over a fixed scrim */
-  .dk-drawer.dock-panel {
+  .dk-drawer.drawer-panel {
     position: fixed;
     top: auto;
     left: 0;
@@ -345,7 +345,7 @@ useDrawerShortcuts({
     animation-name: dk-sheet-out;
   }
   .dk-drawer :deep(.resize-handle),
-  .dk-drawer.dock-panel::after {
+  .dk-drawer.drawer-panel::after {
     display: none;
   }
   .dk-drawer .grabber {

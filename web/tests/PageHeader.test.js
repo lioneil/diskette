@@ -18,20 +18,23 @@ afterEach(() => app?.unmount());
 describe('PageHeader', () => {
   it('renders the title in an h1 and the slot after it', () => {
     const header = render({ title: 'Board' });
-    const row = header.querySelector('.dk-page-header-row');
+    const row = header.querySelector('.page-header-row');
     expect([...row.children].map((el) => el.tagName)).toEqual(['H1', 'BUTTON']);
     expect(row.querySelector('h1').textContent).toBe('Board');
   });
 
   it('has neither modifier class by default', () => {
-    expect([...render({ title: 'Board' }).classList]).toEqual(['dk-page-header']);
+    const classes = render({ title: 'Board' }).classList;
+    expect(classes.contains('page-header')).toBe(true);
+    expect(classes.contains('page-header-container')).toBe(false);
+    expect(classes.contains('page-header-sticky')).toBe(false);
   });
 
   it('adds the container class for the container width', () => {
-    expect(render({ title: 'Planning', width: 'container' }).classList.contains('dk-page-header-container')).toBe(true);
+    expect(render({ title: 'Planning', width: 'container' }).classList.contains('page-header-container')).toBe(true);
   });
 
   it('adds the sticky class when sticky', () => {
-    expect(render({ title: 'Planning', sticky: true }).classList.contains('dk-page-header-sticky')).toBe(true);
+    expect(render({ title: 'Planning', sticky: true }).classList.contains('page-header-sticky')).toBe(true);
   });
 });

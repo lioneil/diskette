@@ -1,4 +1,5 @@
 <script setup>
+import Flex from '@/components/containers/Flex.vue';
 import Button from '@/components/controls/Button.vue';
 import SprintProgress from '@/components/shells/SprintProgress.vue';
 import IconTimer from '@/components/icons/IconTimer.vue';
@@ -23,37 +24,31 @@ const { filtering, toggleFilter } = useSprintFilter(() => props.sprint);
 </script>
 
 <template>
-  <div class="dk-sprint-details">
-    <div class="dk-sprint-head">
-      <IconTimer />
-      <h2>{{ sprint.name }}</h2>
+  <Flex direction="column" gap="default">
+    <Flex align="center" gap="small">
+      <IconTimer size="large" class="sprint-details-icon" />
+      <h2 class="sprint-details-title">{{ sprint.name }}</h2>
       <Badge>{{ sprint.code }}</Badge>
-    </div>
-    <p v-if="range" class="dk-sprint-dates">{{ range }}</p>
-    <p v-if="sprint.goal" class="dk-sprint-goal">{{ sprint.goal }}</p>
+    </Flex>
+    <p v-if="range" class="sprint-details-dates">{{ range }}</p>
+    <p v-if="sprint.goal" class="sprint-details-goal">{{ sprint.goal }}</p>
     <SprintProgress :sprint="sprint" :days="days" />
-    <Button :variant="filtering ? 'outline' : 'primary'" size="small" class="dk-sprint-action" @click="toggleFilter()">
+    <Button
+      :variant="filtering ? 'outline' : 'primary'"
+      size="small"
+      class="sprint-details-action"
+      @click="toggleFilter()"
+    >
       {{ filtering ? 'Show every ticket' : 'Show only its tickets' }}
     </Button>
-  </div>
+  </Flex>
 </template>
 
 <style scoped>
-.dk-sprint-details {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-}
-.dk-sprint-head {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-.dk-sprint-head svg {
-  font-size: 17px;
+.sprint-details-icon {
   color: var(--text-dim);
 }
-.dk-sprint-head h2 {
+.sprint-details-title {
   margin: 0;
   flex: 1;
   min-width: 0;
@@ -65,29 +60,24 @@ const { filtering, toggleFilter } = useSprintFilter(() => props.sprint);
   overflow: hidden;
   text-overflow: ellipsis;
 }
-.dk-sprint-dates {
-  margin: -6px 0 0 25px;
+.sprint-details-dates {
+  margin: -8px 0 0 26px;
   font-size: var(--fs-sm);
   color: var(--text-dim);
 }
-.dk-sprint-goal {
+.sprint-details-goal {
   margin: 0;
   font-size: var(--fs-md);
   line-height: var(--lh-body);
   color: var(--text);
 }
-.dk-sprint-action {
-  justify-content: center;
+.sprint-details-action {
   margin-top: 4px;
-}
-.dk-sprint-action:focus-visible {
-  outline: var(--focus-width) solid var(--accent);
-  outline-offset: var(--focus-offset);
 }
 
 /* On a phone the details are a bottom sheet, and the button a full touch target */
 @media (max-width: 760px) {
-  .dk-sprint-action {
+  .sprint-details-action {
     height: 40px;
   }
 }
