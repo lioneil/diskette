@@ -20,10 +20,8 @@ const props = defineProps({
 
 <style scoped>
 .control-error-messages {
-  margin: 0;
-  padding: 0;
-  list-style: none;
   font-size: 12px;
+  font-weight: bold;
   color: var(--error);
 }
 </style>

@@ -106,89 +106,9 @@
       "count": 2
     }
   },
-  "src/components/containers/Chip.vue": {
-    "local/molecule-elements": {
-      "count": 2
-    }
-  },
-  "src/components/containers/DropMenu.vue": {
-    "jsdoc/require-jsdoc": {
-      "count": 5
-    },
-    "local/class-name-prefix": {
-      "count": 80
-    },
-    "local/molecule-elements": {
-      "count": 10
-    },
-    "local/no-shared-class": {
-      "count": 1
-    }
-  },
-  "src/components/controls/Button.vue": {
-    "local/class-name-prefix": {
-      "count": 1
-    }
-  },
-  "src/components/controls/ControlField.vue": {
-    "local/no-own-surface": {
-      "count": 1
-    }
-  },
-  "src/components/controls/ControlLabel.vue": {
-    "local/molecule-elements": {
-      "count": 1
-    }
-  },
-  "src/components/controls/ControlSelection.vue": {
-    "local/molecule-elements": {
-      "count": 1
-    }
-  },
-  "src/components/controls/CopyButton.vue": {
-    "jsdoc/require-jsdoc": {
-      "count": 2
-    },
-    "local/class-name-prefix": {
-      "count": 8
-    }
-  },
-  "src/components/controls/RadioOption.vue": {
-    "local/no-own-surface": {
-      "count": 2
-    }
-  },
-  "src/components/controls/ResizeHandle.vue": {
-    "local/class-name-prefix": {
-      "count": 17
-    }
-  },
-  "src/components/controls/SelectButton.vue": {
-    "local/molecule-elements": {
-      "count": 1
-    },
-    "local/no-own-surface": {
-      "count": 1
-    }
-  },
-  "src/components/controls/TextArea.vue": {
-    "local/molecule-elements": {
-      "count": 1
-    }
-  },
-  "src/components/controls/TextField.vue": {
-    "local/molecule-elements": {
-      "count": 2
-    }
-  },
-  "src/components/display/SectionLabel.vue": {
-    "local/class-name-prefix": {
-      "count": 2
-    }
-  },
   "src/components/document/DocSection.vue": {
     "local/class-name-prefix": {
-      "count": 31
+      "count": 29
     },
     "local/no-unstyled-class": {
       "count": 1
@@ -202,6 +122,9 @@
       "count": 97
     },
     "local/no-own-surface": {
+      "count": 1
+    },
+    "local/no-shared-class": {
       "count": 1
     },
     "local/no-unstyled-class": {
@@ -244,52 +167,9 @@
       "count": 7
     }
   },
-  "src/components/feedback/ConfirmDialog.vue": {
-    "local/class-name-prefix": {
-      "count": 39
-    },
-    "local/molecule-elements": {
-      "count": 15
-    },
-    "local/no-own-surface": {
-      "count": 2
-    }
-  },
   "src/components/feedback/EmptyState.vue": {
     "local/no-own-surface": {
       "count": 1
-    }
-  },
-  "src/components/feedback/InfoNote.vue": {
-    "local/molecule-elements": {
-      "count": 1
-    }
-  },
-  "src/components/feedback/SkeletonLines.vue": {
-    "jsdoc/require-jsdoc": {
-      "count": 2
-    },
-    "local/class-name-prefix": {
-      "count": 9
-    }
-  },
-  "src/components/feedback/Toaster.vue": {
-    "local/class-name-prefix": {
-      "count": 5
-    },
-    "local/molecule-elements": {
-      "count": 3
-    }
-  },
-  "src/components/images/Avatar.vue": {
-    "jsdoc/require-jsdoc": {
-      "count": 2
-    },
-    "local/class-name-prefix": {
-      "count": 4
-    },
-    "local/molecule-elements": {
-      "count": 3
     }
   },
   "src/components/planning/BacklogGroup.vue": {
@@ -419,14 +299,6 @@
     },
     "vue/no-restricted-html-elements": {
       "count": 1
-    }
-  },
-  "src/components/shells/OfflineBanner.vue": {
-    "jsdoc/require-jsdoc": {
-      "count": 1
-    },
-    "local/class-name-prefix": {
-      "count": 2
     }
   },
   "src/components/shells/PageHeader.vue": {
@@ -569,7 +441,7 @@
   },
   "src/components/ticket/FieldChip.vue": {
     "jsdoc/require-jsdoc": {
-      "count": 8
+      "count": 7
     },
     "local/class-name-prefix": {
       "count": 27
@@ -589,6 +461,9 @@
       "count": 69
     },
     "local/no-own-surface": {
+      "count": 1
+    },
+    "local/no-shared-class": {
       "count": 1
     },
     "local/no-unstyled-class": {
@@ -616,7 +491,7 @@
   },
   "src/components/ticket/TicketComments.vue": {
     "jsdoc/require-jsdoc": {
-      "count": 3
+      "count": 2
     },
     "local/class-name-prefix": {
       "count": 4
@@ -627,7 +502,7 @@
   },
   "src/components/ticket/TicketLinks.vue": {
     "jsdoc/require-jsdoc": {
-      "count": 3
+      "count": 2
     },
     "local/class-name-prefix": {
       "count": 47

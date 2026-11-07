@@ -37,7 +37,7 @@ describe('TextArea', () => {
     const el = mount({ errorMessages: ['Required', 'Too long'] });
     const list = el.querySelector('ul.control-error-messages');
     expect(list.querySelectorAll('li')).toHaveLength(2);
-    expect(el.classList.contains('invalid')).toBe(true);
+    expect(el.classList.contains('text-area-invalid')).toBe(true);
     const control = el.querySelector('textarea');
     expect(control.getAttribute('aria-invalid')).toBe('true');
     expect(control.getAttribute('aria-describedby')).toBe(list.id);
@@ -46,7 +46,7 @@ describe('TextArea', () => {
   it('accepts a single error message string', () => {
     const el = mount({ errorMessages: 'Required' });
     expect(el.querySelectorAll('ul.control-error-messages li')).toHaveLength(1);
-    expect(el.classList.contains('invalid')).toBe(true);
+    expect(el.classList.contains('text-area-invalid')).toBe(true);
   });
 
   it('shows the hint while there is no error', () => {
@@ -54,7 +54,7 @@ describe('TextArea', () => {
     const hint = el.querySelector('p.control-hint');
     expect(hint.textContent).toBe('Short');
     expect(el.querySelector('textarea').getAttribute('aria-describedby')).toBe(hint.id);
-    expect(el.classList.contains('invalid')).toBe(false);
+    expect(el.classList.contains('text-area-invalid')).toBe(false);
   });
 
   it('hides the hint while an error shows', () => {

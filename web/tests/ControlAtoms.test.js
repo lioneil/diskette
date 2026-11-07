@@ -70,8 +70,8 @@ describe('ControlField', () => {
   it('shows its states and the plain variant', () => {
     const el = mount(ControlField, { invalid: true, disabled: true, variant: 'plain' });
     const field = el.firstElementChild;
-    expect(field.classList.contains('invalid')).toBe(true);
-    expect(field.classList.contains('disabled')).toBe(true);
+    expect(field.classList.contains('control-field-invalid')).toBe(true);
+    expect(field.classList.contains('control-field-disabled')).toBe(true);
     expect(field.classList.contains('control-field-plain')).toBe(true);
   });
 

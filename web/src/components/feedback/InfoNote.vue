@@ -1,4 +1,6 @@
 <script setup>
+import Block from '@/components/containers/Block.vue';
+import Flex from '@/components/containers/Flex.vue';
 import IconInfo from '@/components/icons/IconInfo.vue';
 
 /** A small note with an info glyph. Attributes such as `role` pass to the paragraph. */
@@ -9,17 +11,14 @@ const props = defineProps({
 </script>
 
 <template>
-  <p :class="['info-note', `info-note-${props.variant}`]">
-    <IconInfo class="info-note-icon" />
-    <span><slot /></span>
-  </p>
+  <Flex tag="p" align="start" gap="small" :class="['info-note', `info-note-${props.variant}`]">
+    <IconInfo size="small" class="info-note-icon" />
+    <Block tag="span"><slot /></Block>
+  </Flex>
 </template>
 
 <style scoped>
 .info-note {
-  display: flex;
-  align-items: flex-start;
-  gap: 8px;
   margin: 0;
   font-size: var(--fs-xs);
   line-height: 1.45;
@@ -32,7 +31,6 @@ const props = defineProps({
 
 .info-note-icon {
   flex-shrink: 0;
-  font-size: 14px;
   margin-top: 1px;
 }
 

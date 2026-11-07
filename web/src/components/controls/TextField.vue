@@ -1,5 +1,6 @@
 <script setup>
 import SlideYTransition from '@/components/animations/SlideYTransition.vue';
+import Block from '@/components/containers/Block.vue';
 import Grid from '@/components/containers/Grid.vue';
 import ControlErrorMessages from '@/components/controls/ControlErrorMessages.vue';
 import ControlField from '@/components/controls/ControlField.vue';
@@ -62,7 +63,7 @@ const { describedBy, showsHint } = useDescribedBy({ hintId, hasHint, errorId, is
     :class="[
       'text-field',
       `text-field-size-${props.size}`,
-      { invalid: isInvalid, 'text-field-appended': $slots.append, 'text-field-labelled': props.label },
+      { 'text-field-invalid': isInvalid, 'text-field-appended': $slots.append, 'text-field-labelled': props.label },
     ]"
   >
     <ControlLabel v-if="props.label" :for="controlId" :required="props.required">{{ props.label }}</ControlLabel>
@@ -83,13 +84,13 @@ const { describedBy, showsHint } = useDescribedBy({ hintId, hasHint, errorId, is
         @keydown.esc="onEscape"
       />
     </ControlField>
-    <div v-if="$slots.append" class="text-field-append"><slot name="append" /></div>
-    <div v-if="hasDetails" :class="['text-field-details', { 'text-field-details-reserved': reservesDetails }]">
+    <Block v-if="$slots.append" class="text-field-append"><slot name="append" /></Block>
+    <Block v-if="hasDetails" :class="['text-field-details', { 'text-field-details-reserved': reservesDetails }]">
       <SlideYTransition>
         <ControlErrorMessages v-if="isInvalid" :id="errorId" :messages="messages" />
         <ControlHint v-else-if="showsHint" :id="hintId">{{ props.hint }}</ControlHint>
       </SlideYTransition>
-    </div>
+    </Block>
   </Grid>
 </template>
 

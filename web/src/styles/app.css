@@ -102,7 +102,7 @@ body.dk-resizing {
 
 /* Global: last in the file and important, so no later or more specific enter or leave rule can outrank it. It names the elements of several components at once. */
 @media (prefers-reduced-motion: reduce) {
-  .dk-menu,
+  .drop-menu,
   .dk-drawer,
   .dk-document-drawer,
   .dk-side,
@@ -112,7 +112,7 @@ body.dk-resizing {
   .live-status-pulse [data-arc] {
     animation: none !important;
   }
-  .dk-copy svg,
+  .copy-button svg,
   .dk-document-swap-enter-active,
   .dk-document-swap-leave-active,
   .dk-outline-pop {

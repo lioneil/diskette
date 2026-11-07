@@ -10,13 +10,17 @@ defineProps({
 </script>
 
 <template>
-  <component :is="tag" class="section-label dk-section-label"><slot /></component>
+  <component :is="tag" class="section-label"><slot /></component>
 </template>
 
 <style scoped>
-.dk-section-label {
+.section-label {
+  margin: 0;
   font-family: var(--font-sans);
+  font-size: var(--fs-xs);
   font-weight: 700;
   letter-spacing: 0.03em;
+  text-transform: uppercase;
+  color: var(--text-dim);
 }
 </style>

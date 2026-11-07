@@ -1,6 +1,7 @@
-import { computed, nextTick, onScopeDispose, ref } from 'vue';
+import { computed, nextTick, onScopeDispose, reactive, ref, toRef } from 'vue';
 import IconChevronLeft from '@/components/icons/IconChevronLeft.vue';
 import { useAnnounce } from '@/composables/useAnnounce.js';
+import { useItems } from '@/composables/useItems.js';
 import { useMediaQuery } from '@/composables/useMediaQuery.js';
 import { useStepSelect } from '@/composables/useStepSelect.js';
 
@@ -44,8 +45,8 @@ const CLOSE_DELAY = 200;
  * with a submenu opens it after 100 ms with focus staying on that item, and pointing at another item closes it after
  * 200 ms unless the pointer reaches the submenu panel first.
  *
- * @param {{ items: MenuItem[], role?: string, name?: string, keepOpen?: boolean }} props - The menu's props: its items,
- *   the role of its items, the name a screen reader hears with a new choice, and whether it stays open after a pick.
+ * @param {{ items?: MenuItem[], itemTitle: string, itemValue: string, role?: string, name?: string, keepOpen?: boolean }} props - The menu's props: its items,
+ *   the keys of an item that hold its text and its identity, the role of its items, the name a screen reader hears with a new choice, and whether it stays open after a pick.
  * @param {(key: string) => void} onPick - Called with the key of the item chosen.
  * @param {import('vue').Ref} panel - The menu's element once it is open.
  * @param {(key: string) => void} [onStep] - Called with the new key when the arrows step a closed radio menu.
@@ -63,6 +64,8 @@ const CLOSE_DELAY = 200;
  *   hasGlyph: import('vue').ComputedRef<boolean>,
  *   isPhone: import('vue').Ref<boolean>,
  *   view: import('vue').ComputedRef<MenuItem[]>,
+ *   itemRows: import('vue').ComputedRef<{ title: string, value: string, raw: MenuItem }[]>,
+ *   subItemRows: import('vue').ComputedRef<{ title: string, value: string, raw: MenuItem }[]>,
  *   sub: import('vue').Ref<number>,
  *   subPos: import('vue').Ref<{ top: number, left: number, side: string }>,
  *   openSub: (i: number, focusInto?: boolean) => Promise<void>,
@@ -75,7 +78,8 @@ const CLOSE_DELAY = 200;
  *   trigger's event, the function that picks an item by its index in the panel's list, the function that picks a
  *   child of the open submenu, the keydown handler of the panel, the keydown handler of the trigger, whether any row
  *   has a glyph for the leading slot (a menu with none drops the slot), whether the window is at phone width, what the
- *   main panel lists (the items, or on a phone with a submenu open, a back row and the submenu's items), the index of
+ *   main panel lists (the items, or on a phone with a submenu open, a back row and the submenu's items), the rows of
+ *   the main panel and of the open submenu, read through the item keys, the index of
  *   the item whose submenu is open (or -1), the second panel's position and side, the function that opens a submenu,
  *   the function that closes it, the pointer handler for an item, and the pointer handler for the submenu panel,
  *   which keeps it open.
@@ -98,11 +102,28 @@ export const useDropMenu = (props, onPick, panel, onStep, subPanel = ref(null)) 
     const parent = props.items[sub.value];
     if (!isPhone.value || !parent?.submenu) return props.items;
     return [
-      { key: 'back', label: parent.label, icon: IconChevronLeft, role: 'menuitem', back: true },
+      {
+        [props.itemValue]: 'back',
+        [props.itemTitle]: parent[props.itemTitle],
+        icon: IconChevronLeft,
+        role: 'menuitem',
+        back: true,
+      },
       { separator: true },
       ...parent.submenu,
     ];
   });
+  // The rows of the main panel, and of the open submenu, read through the item keys.
+  const itemRows = useItems(
+    reactive({ items: view, itemTitle: toRef(props, 'itemTitle'), itemValue: toRef(props, 'itemValue') }),
+  );
+  const subItemRows = useItems(
+    reactive({
+      items: computed(() => props.items[sub.value]?.submenu ?? []),
+      itemTitle: toRef(props, 'itemTitle'),
+      itemValue: toRef(props, 'itemValue'),
+    }),
+  );
   let anchor = null;
   let opener = null;
   // The pending hover timer, which opens or closes a submenu.
@@ -301,7 +322,7 @@ export const useDropMenu = (props, onPick, panel, onStep, subPanel = ref(null)) 
       return;
     }
     const sheet = isPhone.value && sub.value >= 0;
-    onPick(it.key);
+    onPick(it[props.itemValue]);
     if (props.keepOpen && !sheet) nextTick(() => focusRow(rowIndex(i)));
     else close(true);
   };
@@ -310,7 +331,7 @@ export const useDropMenu = (props, onPick, panel, onStep, subPanel = ref(null)) 
   const pickSub = (i) => {
     const child = props.items[sub.value]?.submenu?.[i];
     if (!child || child.separator || child.disabled) return;
-    onPick(child.key);
+    onPick(child[props.itemValue]);
     close(true);
   };
 
@@ -344,8 +365,8 @@ export const useDropMenu = (props, onPick, panel, onStep, subPanel = ref(null)) 
     e.preventDefault();
     const to = stepTarget(props.items, e.key);
     if (!to) return;
-    onStep(to.key);
-    if (props.name) announce(`${props.name} ${to.label}`);
+    onStep(to[props.itemValue]);
+    if (props.name) announce(`${props.name} ${to[props.itemTitle]}`);
   };
 
   onScopeDispose(() => {
@@ -366,6 +387,8 @@ export const useDropMenu = (props, onPick, panel, onStep, subPanel = ref(null)) 
     hasGlyph,
     isPhone,
     view,
+    itemRows,
+    subItemRows,
     sub,
     subPos,
     openSub,

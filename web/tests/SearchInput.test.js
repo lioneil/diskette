@@ -39,7 +39,7 @@ describe('SearchInput', () => {
   it('disables the input and marks the root disabled', () => {
     const el = mount({ disabled: true });
     expect(el.querySelector('input').disabled).toBe(true);
-    expect(el.classList.contains('disabled')).toBe(true);
+    expect(el.classList.contains('control-field-disabled')).toBe(true);
   });
 
   it('shows the slash hint while the field is empty', () => {

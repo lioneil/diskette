@@ -8,3 +8,11 @@ const props = defineProps({
 <template>
   <component :is="props.tag" class="list"><slot /></component>
 </template>
+
+<style scoped>
+.list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+</style>

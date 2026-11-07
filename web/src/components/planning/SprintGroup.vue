@@ -123,7 +123,7 @@ const takesDrops = computed(() => props.sprint.state !== 'closed');
     <PlanningRows
       v-if="!collapsed"
       :id="`${id}-rows`"
-      :rows="shownRows"
+      :items="shownRows"
       :list="closed ? 'closed' : 'main'"
       :handle="canWrite && takesDrops"
       :group="sprint.code"

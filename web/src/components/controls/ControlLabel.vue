@@ -1,6 +1,4 @@
 <script setup>
-import Block from '@/components/containers/Block.vue';
-
 const props = defineProps({
   /** The id of the control the label names. */
   for: { type: String, required: true },
@@ -12,7 +10,7 @@ const props = defineProps({
 <template>
   <label :for="props.for" class="control-label">
     <slot />
-    <Block v-if="props.required" tag="span" class="control-label-required" aria-hidden="true">*</Block>
+    <span v-if="props.required" class="control-label-required" aria-hidden="true">*</span>
   </label>
 </template>
 

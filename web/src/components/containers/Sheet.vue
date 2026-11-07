@@ -4,7 +4,7 @@ const props = defineProps({
   tag: { type: String, default: 'div' },
   /** The background the sheet paints. */
   color: {
-    type: /** @type {import('vue').PropType<'surface' | 'surface-2' | 'bg' | 'sidebar' | 'info' | 'success' | 'warning' | 'error'>} */ (
+    type: /** @type {import('vue').PropType<'surface' | 'surface-2' | 'bg' | 'primary' | 'secondary' | 'transparent' | 'sidebar' | 'info' | 'success' | 'warning' | 'error'>} */ (
       String
     ),
     default: 'surface',
@@ -69,6 +69,18 @@ const sides = { t: 'top', b: 'bottom', s: 'start', e: 'end' };
 
 .sheet-color-bg {
   background: var(--bg);
+}
+
+.sheet-color-primary {
+  background: var(--primary-soft);
+}
+
+.sheet-color-secondary {
+  background: var(--secondary-soft);
+}
+
+.sheet-color-transparent {
+  background: transparent;
 }
 
 .sheet-color-sidebar {

@@ -5,7 +5,7 @@ import { useDropMenu } from '@/composables/useDropMenu.js';
 
 // Runs useDropMenu inside a mounted component, so its cleanup runs when the app unmounts.
 function setup(items, panel = ref(null), { role = 'menuitemradio', emit = () => {} } = {}) {
-  const props = reactive({ items, role, keepOpen: false, name: '' });
+  const props = reactive({ items, itemTitle: 'label', itemValue: 'key', role, keepOpen: false, name: '' });
   const subPanel = ref(null);
   let result;
   const app = createApp({
@@ -180,7 +180,7 @@ describe('a submenu', () => {
       const el = document.createElement('div');
       for (const label of labels) {
         const b = document.createElement('button');
-        b.className = 'mi';
+        b.className = 'drop-menu-item';
         b.setAttribute('role', 'menuitem');
         b.textContent = label;
         if (label === 'B') b.setAttribute('aria-checked', 'true');

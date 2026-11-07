@@ -101,6 +101,10 @@ useFocusTrap(useComponentElement(dialog), true);
 }
 
 .modal {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
   width: 100%;
   max-width: var(--modal-max-width, 480px);
   --modal-cap: var(--modal-max-height, calc(100dvh - 40px));

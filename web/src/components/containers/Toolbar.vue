@@ -31,6 +31,13 @@ const props = defineProps({
 </template>
 
 <style scoped>
+.toolbar {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+}
+
 .toolbar-compact {
   height: 48px;
   padding-inline: 10px;

@@ -57,6 +57,10 @@ const panelStyle = computed(() => ({
 
 <style scoped>
 .popover {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
   position: fixed;
   z-index: var(--z-popover);
   max-height: calc(100vh - 16px);

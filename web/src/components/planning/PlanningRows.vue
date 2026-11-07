@@ -2,27 +2,35 @@
 import { useTemplateRef } from 'vue';
 import PlanningRow from '@/components/planning/PlanningRow.vue';
 import { usePlanningRows } from '@/composables/usePlanningRows.js';
+import { useItems } from '@/composables/useItems.js';
 import { usePlanningSortable } from '@/composables/usePlanningSortable.js';
+import { makeItemsProps } from '@/props/makeItemsProps.js';
 
 /**
  * The ticket rows of one Planning group, as a list. An empty group says why it is empty instead.
  */
-const props = defineProps({
-  /** The list's id, which the group's chevron controls. */
-  id: { type: String, required: true },
-  /** The tickets, in the order to show them. */
-  rows: { type: /** @type {import('vue').PropType<import('@/api/tickets.js').Ticket[]>} */ (Array), required: true },
-  /** What the list says when it has no rows. */
-  empty: { type: String, required: true },
-  /** The row list the rows belong to, `main` or `closed`, one Tab stop each. */
-  list: { type: /** @type {import('vue').PropType<'main' | 'closed'>} */ (String), default: 'main' },
-  /** Whether each row shows its drag handle. */
-  handle: { type: Boolean, default: false },
-  /** The code of the group the rows belong to, which a drag reads to name its target. */
-  group: { type: String, default: '' },
-  /** Whether the rows can be dragged to and from this list. */
-  draggable: { type: Boolean, default: false },
-});
+const props = defineProps(
+  makeItemsProps({
+    /** The list's id, which the group's chevron controls. */
+    id: { type: String, required: true },
+    /** The tickets, in the order to show them. */
+    items: { type: /** @type {import('vue').PropType<import('@/api/tickets.js').Ticket[]>} */ (Array), required: true },
+    /** The key of a ticket that holds its code, also each row's key. */
+    itemValue: { type: String, default: 'code' },
+    /** What the list says when it has no rows. */
+    empty: { type: String, required: true },
+    /** The row list the rows belong to, `main` or `closed`, one Tab stop each. */
+    list: { type: /** @type {import('vue').PropType<'main' | 'closed'>} */ (String), default: 'main' },
+    /** Whether each row shows its drag handle. */
+    handle: { type: Boolean, default: false },
+    /** The code of the group the rows belong to, which a drag reads to name its target. */
+    group: { type: String, default: '' },
+    /** Whether the rows can be dragged to and from this list. */
+    draggable: { type: Boolean, default: false },
+  }),
+);
+
+const rows = useItems(props);
 
 const { isTabbable } = usePlanningRows();
 const rowsList = useTemplateRef('rowsList');
@@ -31,8 +39,8 @@ usePlanningSortable(rowsList, () => props.draggable);
 
 <template>
   <ul :id="id" ref="rowsList" class="dk-planning-rows" :data-group="group">
-    <li v-for="t in rows" :key="t.code" :data-code="t.code" :data-column="t.column">
-      <PlanningRow :ticket="t" :list="list" :handle="handle" :tabbable="isTabbable(list, t.code)" />
+    <li v-for="row in rows" :key="row.value" :data-code="row.value" :data-column="row.raw.column">
+      <PlanningRow :ticket="row.raw" :list="list" :handle="handle" :tabbable="isTabbable(list, row.value)" />
     </li>
     <li v-if="!rows.length" class="dk-planning-none">{{ empty }}</li>
   </ul>
