@@ -441,7 +441,7 @@
   },
   "src/components/ticket/FieldChip.vue": {
     "jsdoc/require-jsdoc": {
-      "count": 8
+      "count": 7
     },
     "local/class-name-prefix": {
       "count": 27
@@ -491,7 +491,7 @@
   },
   "src/components/ticket/TicketComments.vue": {
     "jsdoc/require-jsdoc": {
-      "count": 3
+      "count": 2
     },
     "local/class-name-prefix": {
       "count": 4
@@ -502,7 +502,7 @@
   },
   "src/components/ticket/TicketLinks.vue": {
     "jsdoc/require-jsdoc": {
-      "count": 3
+      "count": 2
     },
     "local/class-name-prefix": {
       "count": 47

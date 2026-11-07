@@ -53,7 +53,7 @@ const tally = computed(() => shownTally(backlog, rows.value));
     <PlanningRows
       v-if="!collapsed"
       :id="`${id}-rows`"
-      :rows="shownRows"
+      :items="shownRows"
       :handle="canWrite"
       :group="backlog.code"
       draggable

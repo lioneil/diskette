@@ -13,6 +13,7 @@ import Sheet from '@/components/containers/Sheet.vue';
 import SheetGrabber from '@/components/containers/SheetGrabber.vue';
 import StatusDot from '@/components/feedback/StatusDot.vue';
 import { useDropMenu } from '@/composables/useDropMenu.js';
+import { makeItemsProps } from '@/props/makeItemsProps.js';
 
 // A menu that opens under its trigger. Items are { key, label, checked, handle?, type?, prio?, dot?, icon?, danger?,
 // role?, disabled?, hint? }. A row leads with one glyph that stays whether or not the item is chosen: a handle gives that person's
@@ -26,19 +27,25 @@ import { useDropMenu } from '@/composables/useDropMenu.js';
 // An item with submenu (items of the same shape, usually radio rows) shows a chevron and opens a second panel beside the
 // menu, named by submenuLabel. An item may also carry a badge, text after its label, and { separator: true } draws a
 // line the arrows skip. At desktop width a submenu also opens when the pointer rests on its item. At phone width the menu rises as a bottom sheet over a scrim, and a submenu replaces its rows.
-const props = defineProps({
-  /** The rows of the menu, and the separators between them. */
-  items: {
-    type: /** @type {import('vue').PropType<import('@/composables/useDropMenu.js').MenuItem[]>} */ (Array),
-    required: true,
-  },
-  /** The role of a row that sets none: `menuitem`, `menuitemcheckbox` or `menuitemradio`. */
-  role: { type: String, default: 'menuitemcheckbox' },
-  /** Whether the menu stays open after a pick: a checkbox menu stays open for more picks, a radio menu closes. */
-  keepOpen: { type: Boolean, default: true },
-  /** What a screen reader hears before the new label when a radio menu steps its choice from the closed trigger. */
-  name: { type: String, default: '' },
-});
+const props = defineProps(
+  makeItemsProps({
+    /** The rows of the menu, and the separators between them. */
+    items: {
+      type: /** @type {import('vue').PropType<import('@/composables/useDropMenu.js').MenuItem[]>} */ (Array),
+      required: true,
+    },
+    /** The key of an item that holds its label. */
+    itemTitle: { type: String, default: 'label' },
+    /** The key of an item that identifies it, which a pick is emitted with. */
+    itemValue: { type: String, default: 'key' },
+    /** The role of a row that sets none: `menuitem`, `menuitemcheckbox` or `menuitemradio`. */
+    role: { type: String, default: 'menuitemcheckbox' },
+    /** Whether the menu stays open after a pick: a checkbox menu stays open for more picks, a radio menu closes. */
+    keepOpen: { type: Boolean, default: true },
+    /** What a screen reader hears before the new label when a radio menu steps its choice from the closed trigger. */
+    name: { type: String, default: '' },
+  }),
+);
 
 /**
  * Events the menu sends to the parent.
@@ -66,7 +73,8 @@ const {
   triggerKeydown,
   hasGlyph,
   isPhone,
-  view,
+  itemRows,
+  subItemRows,
   sub,
   subPos,
   hoverItem,
@@ -103,31 +111,36 @@ defineExpose({ show, hide, open: isOpen });
       >
         <Flex direction="column" gap="none">
           <SheetGrabber v-if="isPhone" />
-          <template v-for="(it, i) in view" :key="it.separator ? `separator-${i}` : it.key">
-            <Divider v-if="it.separator" class="drop-menu-separator" role="separator" />
+          <template v-for="(row, i) in itemRows" :key="row.raw.separator ? `separator-${i}` : row.value">
+            <Divider v-if="row.raw.separator" class="drop-menu-separator" role="separator" />
             <Button
               v-else
               variant="bare"
               :class="[
                 'drop-menu-item',
                 {
-                  'drop-menu-item-avatar': it.handle || it.nobody,
-                  'drop-menu-item-danger': it.danger,
-                  'drop-menu-item-disabled': it.disabled,
-                  'drop-menu-item-back': it.back,
+                  'drop-menu-item-avatar': row.raw.handle || row.raw.nobody,
+                  'drop-menu-item-danger': row.raw.danger,
+                  'drop-menu-item-disabled': row.raw.disabled,
+                  'drop-menu-item-back': row.raw.back,
                 },
               ]"
-              :role="it.role || role"
-              :aria-checked="(it.role || role) === 'menuitem' ? undefined : it.checked"
-              :aria-disabled="it.disabled ? 'true' : undefined"
-              :aria-haspopup="it.submenu ? 'menu' : undefined"
-              :aria-expanded="it.submenu ? sub === i : undefined"
-              :title="it.hint || undefined"
+              :role="row.raw.role || role"
+              :aria-checked="(row.raw.role || role) === 'menuitem' ? undefined : row.raw.checked"
+              :aria-disabled="row.raw.disabled ? 'true' : undefined"
+              :aria-haspopup="row.raw.submenu ? 'menu' : undefined"
+              :aria-expanded="row.raw.submenu ? sub === i : undefined"
+              :title="row.raw.hint || undefined"
               tabindex="-1"
               @click="pick(i)"
               @mouseenter="hoverItem(i)"
             >
-              <Flex tag="span" align="center" :gap="it.handle || it.nobody ? 'default' : 'small'" class="drop-menu-row">
+              <Flex
+                tag="span"
+                align="center"
+                :gap="row.raw.handle || row.raw.nobody ? 'default' : 'small'"
+                class="drop-menu-row"
+              >
                 <Flex
                   v-if="role === 'menuitem' || hasGlyph"
                   tag="span"
@@ -135,27 +148,27 @@ defineExpose({ show, hide, open: isOpen });
                   justify="center"
                   class="drop-menu-lead"
                 >
-                  <Avatar v-if="it.handle" :handle="it.handle" :ring="false" />
-                  <Avatar v-else-if="it.nobody" nobody :ring="false" title="Unassigned" />
-                  <slot v-else-if="it.type" name="type" :item="it" />
-                  <slot v-else-if="it.prio" name="priority" :item="it" />
-                  <StatusDot v-else-if="it.dot" :color="it.dot" />
-                  <component :is="it.icon" v-else-if="it.icon" size="large" />
-                  <slot v-else name="lead" :item="it" />
+                  <Avatar v-if="row.raw.handle" :handle="row.raw.handle" :ring="false" />
+                  <Avatar v-else-if="row.raw.nobody" nobody :ring="false" title="Unassigned" />
+                  <slot v-else-if="row.raw.type" name="type" :item="row.raw" />
+                  <slot v-else-if="row.raw.prio" name="priority" :item="row.raw" />
+                  <StatusDot v-else-if="row.raw.dot" :color="row.raw.dot" />
+                  <component :is="row.raw.icon" v-else-if="row.raw.icon" size="large" />
+                  <slot v-else name="lead" :item="row.raw" />
                 </Flex>
                 <Flex tag="span" inline align="center" gap="small" class="drop-menu-label"
-                  >{{ it.label }}<Badge v-if="it.badge" variant="soft">{{ it.badge }}</Badge></Flex
+                  >{{ row.title }}<Badge v-if="row.raw.badge" variant="soft">{{ row.raw.badge }}</Badge></Flex
                 >
-                <IconChevronRight v-if="it.submenu" size="default" class="drop-menu-chevron" />
+                <IconChevronRight v-if="row.raw.submenu" size="default" class="drop-menu-chevron" />
                 <Flex
-                  v-else-if="(it.role || role) !== 'menuitem'"
+                  v-else-if="(row.raw.role || role) !== 'menuitem'"
                   tag="span"
                   align="center"
                   justify="center"
                   class="drop-menu-tick"
                   aria-hidden="true"
                 >
-                  <IconCheck v-if="it.checked" size="large" />
+                  <IconCheck v-if="row.raw.checked" size="large" />
                 </Flex>
               </Flex>
             </Button>
@@ -181,32 +194,32 @@ defineExpose({ show, hide, open: isOpen });
         @mouseenter="hoverSub"
       >
         <Flex direction="column" gap="none">
-          <template v-for="(child, j) in items[sub].submenu" :key="child.separator ? `separator-${j}` : child.key">
-            <Divider v-if="child.separator" class="drop-menu-separator" role="separator" />
+          <template v-for="(subRow, j) in subItemRows" :key="subRow.raw.separator ? `separator-${j}` : subRow.value">
+            <Divider v-if="subRow.raw.separator" class="drop-menu-separator" role="separator" />
             <Button
               v-else
               variant="bare"
-              :class="['drop-menu-item', { 'drop-menu-item-disabled': child.disabled }]"
-              :role="child.role || 'menuitem'"
-              :aria-checked="(child.role || 'menuitem') === 'menuitem' ? undefined : child.checked"
-              :aria-disabled="child.disabled ? 'true' : undefined"
-              :title="child.hint || undefined"
+              :class="['drop-menu-item', { 'drop-menu-item-disabled': subRow.raw.disabled }]"
+              :role="subRow.raw.role || 'menuitem'"
+              :aria-checked="(subRow.raw.role || 'menuitem') === 'menuitem' ? undefined : subRow.raw.checked"
+              :aria-disabled="subRow.raw.disabled ? 'true' : undefined"
+              :title="subRow.raw.hint || undefined"
               tabindex="-1"
               @click="pickSub(j)"
             >
               <Flex tag="span" align="center" gap="small" class="drop-menu-row">
                 <Flex tag="span" inline align="center" gap="small" class="drop-menu-label"
-                  >{{ child.label }}<Badge v-if="child.badge" variant="soft">{{ child.badge }}</Badge></Flex
+                  >{{ subRow.title }}<Badge v-if="subRow.raw.badge" variant="soft">{{ subRow.raw.badge }}</Badge></Flex
                 >
                 <Flex
-                  v-if="child.role && child.role !== 'menuitem'"
+                  v-if="subRow.raw.role && subRow.raw.role !== 'menuitem'"
                   tag="span"
                   align="center"
                   justify="center"
                   class="drop-menu-tick"
                   aria-hidden="true"
                 >
-                  <IconCheck v-if="child.checked" size="large" />
+                  <IconCheck v-if="subRow.raw.checked" size="large" />
                 </Flex>
               </Flex>
             </Button>

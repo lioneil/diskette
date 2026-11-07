@@ -2,24 +2,32 @@
 import CliHint from './CliHint.vue';
 import CommentItem from './CommentItem.vue';
 import { useCommentThreads } from '@/composables/useCommentThreads.js';
+import { makeItemsProps } from '@/props/makeItemsProps.js';
 
-const props = defineProps({
-  code: { type: String, required: true },
-  comments: {
-    type: /** @type {import('vue').PropType<import('@/api/tickets.js').Comment[]>} */ (Array),
-    required: true,
-  },
-  root: { type: String, default: '' },
-});
+const props = defineProps(
+  makeItemsProps({
+    code: { type: String, required: true },
+    /** The ticket's comments, replies included. */
+    items: {
+      type: /** @type {import('vue').PropType<import('@/api/tickets.js').Comment[]>} */ (Array),
+      required: true,
+    },
+    /** The key of a comment that holds its text. */
+    itemTitle: { type: String, default: 'body' },
+    /** The key of a comment that identifies it. */
+    itemValue: { type: String, default: 'id' },
+    root: { type: String, default: '' },
+  }),
+);
 
-const { threads } = useCommentThreads(() => props.comments);
+const { threads } = useCommentThreads(() => props.items);
 </script>
 
 <template>
   <div v-if="threads.length" class="dk-thread">
-    <CommentItem v-for="t in threads" :key="t.comment.id" :comment="t.comment" :root="root">
+    <CommentItem v-for="t in threads" :key="t.comment[itemValue]" :comment="t.comment" :root="root">
       <div v-if="t.replies.length" class="dk-replies">
-        <CommentItem v-for="r in t.replies" :key="r.id" :comment="r" :root="root" />
+        <CommentItem v-for="r in t.replies" :key="r[itemValue]" :comment="r" :root="root" />
       </div>
     </CommentItem>
   </div>

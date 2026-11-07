@@ -4,20 +4,31 @@ import Button from '@/components/controls/Button.vue';
 import DropMenu from '@/components/containers/DropMenu.vue';
 import PriorityMark from '@/components/ticket/PriorityMark.vue';
 import TypeGlyph from '@/components/ticket/TypeGlyph.vue';
+import { makeItemsProps } from '@/props/makeItemsProps.js';
 
 // One of a ticket's fields as a compact chip: the slot holds its glyph and value, and label, such as
 // "Priority: High", is its accessible name and tooltip. With items it opens that menu; without, it emits open for
 // the popover it opens, and expanded says the popover is shown. readOnly makes it plain text, and to makes it
 // a link instead.
-const props = defineProps({
-  field: { type: String, required: true },
-  label: { type: String, required: true },
-  items: { type: Array, default: null },
-  role: { type: String, default: 'menuitemradio' },
-  expanded: { type: Boolean, default: false },
-  readOnly: { type: Boolean, default: false },
-  to: { type: String, default: null },
-});
+const props = defineProps(
+  makeItemsProps({
+    field: { type: String, required: true },
+    label: { type: String, required: true },
+    /** The menu's items; the chip opens a popover instead when there are none. */
+    items: {
+      type: /** @type {import('vue').PropType<import('@/composables/useDropMenu.js').MenuItem[] | null>} */ (Array),
+      default: null,
+    },
+    /** The key of an item that holds its label. */
+    itemTitle: { type: String, default: 'label' },
+    /** The key of an item that identifies it. */
+    itemValue: { type: String, default: 'key' },
+    role: { type: String, default: 'menuitemradio' },
+    expanded: { type: Boolean, default: false },
+    readOnly: { type: Boolean, default: false },
+    to: { type: String, default: null },
+  }),
+);
 const emit = defineEmits(['pick', 'step', 'open']);
 defineOptions({ inheritAttrs: false });
 
@@ -37,6 +48,8 @@ const opens = computed(() => `Open ${name.value.toLowerCase()} `);
   <DropMenu
     v-else-if="items"
     :items="items"
+    :item-title="itemTitle"
+    :item-value="itemValue"
     :role="role"
     :keep-open="false"
     :name="name"

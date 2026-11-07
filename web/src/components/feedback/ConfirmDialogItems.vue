@@ -4,17 +4,27 @@ import Grid from '@/components/containers/Grid.vue';
 import List from '@/components/containers/List.vue';
 import ListItem from '@/components/containers/ListItem.vue';
 import Sheet from '@/components/containers/Sheet.vue';
+import { useItems } from '@/composables/useItems.js';
+import { makeItemsProps } from '@/props/makeItemsProps.js';
 
 /** The tickets a confirm dialog lists: a code, a title and the points, one row each in a scrolling panel. */
-const props = defineProps({
-  /** The rows, each with the ticket's `code`, its `title` and its `points`. */
-  items: {
-    type: /** @type {import('vue').PropType<{ code: string, title: string, points?: number | null }[]>} */ (Array),
-    required: true,
-  },
-  /** A CSS length; the panel scrolls when its rows are taller. */
-  maxHeight: { type: String, default: '320px' },
-});
+const props = defineProps(
+  makeItemsProps({
+    /** The rows, each with the ticket's `code`, its `title` and its `points`. */
+    items: {
+      type: /** @type {import('vue').PropType<{ code: string, title: string, points?: number | null }[]>} */ (Array),
+      required: true,
+    },
+    /** The key of an item that holds its title. */
+    itemTitle: { type: String, default: 'title' },
+    /** The key of an item that holds its code, also each row's key. */
+    itemValue: { type: String, default: 'code' },
+    /** A CSS length; the panel scrolls when its rows are taller. */
+    maxHeight: { type: String, default: '320px' },
+  }),
+);
+
+const rows = useItems(props);
 
 defineOptions({ inheritAttrs: false });
 </script>
@@ -28,11 +38,11 @@ defineOptions({ inheritAttrs: false });
     :style="{ maxHeight: props.maxHeight }"
   >
     <List :aria-label="$attrs['aria-label']">
-      <ListItem v-for="item in props.items" :key="item.code">
+      <ListItem v-for="row in rows" :key="row.value">
         <Grid template="auto minmax(0, 1fr) auto" gap="small" class="confirm-dialog-items-row">
-          <small class="confirm-dialog-items-code">{{ item.code }}</small>
-          <Block tag="span" class="confirm-dialog-items-title">{{ item.title }}</Block>
-          <small class="confirm-dialog-items-points">{{ item.points ? `${item.points} pts` : '' }}</small>
+          <small class="confirm-dialog-items-code">{{ row.value }}</small>
+          <Block tag="span" class="confirm-dialog-items-title">{{ row.title }}</Block>
+          <small class="confirm-dialog-items-points">{{ row.raw.points ? `${row.raw.points} pts` : '' }}</small>
         </Grid>
       </ListItem>
     </List>

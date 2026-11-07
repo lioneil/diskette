@@ -159,7 +159,7 @@ useDrawerShortcuts({
           <TicketMeta ref="fields" :ticket="shown" :writes="writes" />
           <BodyEditor ref="description" :ticket="shown" :writes="writes" :root="root" :scroller="bodyEl" />
           <div v-if="shown.links?.length || canWrite" class="kd-sec">
-            <TicketLinks :links="shown.links || []" :code="shown.code" :writes="writes" />
+            <TicketLinks :items="shown.links || []" :code="shown.code" :writes="writes" />
           </div>
           <div v-if="docs.length || canWrite" class="kd-sec">
             <h5>
@@ -183,7 +183,7 @@ useDrawerShortcuts({
             <h5>
               Comments <em>{{ shown.comments?.length || 0 }}</em>
             </h5>
-            <TicketComments :code="shown.code" :comments="shown.comments || []" :root="root" />
+            <TicketComments :code="shown.code" :items="shown.comments || []" :root="root" />
             <CliHint>Comments are added from the CLI or by an agent for now.</CliHint>
           </div>
         </template>
