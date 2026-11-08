@@ -6,9 +6,10 @@ reporter: lioneil
 labels: [web]
 points: 5
 created: 2026-11-06T04:07:22+08:00
-updated: 2026-11-07T14:23:38+08:00
+updated: 2026-11-08T23:59:17+08:00
 links: {blocks: [DEV-0132], relates: [DEV-0085]}
-rank: 79872
+rank: 18391
+sprint: SPRINT-0004
 ---
 
 The Planning page's sprint and backlog groups get filter menus and sorting next to the search field they already have, so a long backlog or sprint can be narrowed and ordered like a standard index page. Requested by the user on 2026-11-06; pagination is split out to DEV-0132.

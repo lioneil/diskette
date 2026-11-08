@@ -6,10 +6,9 @@ reporter: lioneil
 labels: [web]
 points: 2
 created: 2026-11-02T13:19:33+08:00
-updated: 2026-11-04T16:13:43+08:00
+updated: 2026-11-08T23:52:31+08:00
 links: {relates: [DEV-0052]}
-sprint: SPRINT-0005
-rank: 29696
+rank: 22058
 ---
 
 A sprint file with a blank or misspelled state is shown as Planned on the Planning page, but the server treats only the exact state `planned` as planned. The page can then name the wrong sprint as the Complete destination. Found by the review of the Planning page on 2026-11-02.

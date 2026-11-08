@@ -6,10 +6,9 @@ reporter: lioneil
 labels: [web]
 points: 2
 created: 2026-11-02T13:19:34+08:00
-updated: 2026-11-04T16:13:43+08:00
+updated: 2026-11-08T23:52:31+08:00
 links: {relates: [DEV-0052]}
-sprint: SPRINT-0005
-rank: 35840
+rank: 23317
 ---
 
 The confirm dialog and the sprint actions each write the same code twice, so a change can reach one copy and miss the other.

@@ -7,9 +7,10 @@ labels: [web]
 points: 5
 parent: DEV-0017
 created: 2026-11-02T22:09:01+08:00
-updated: 2026-11-02T22:09:06+08:00
+updated: 2026-11-08T23:41:26+08:00
 links: {relates: [DEV-0089, DEV-0090, DEV-0053, DEV-0083, DEV-0085]}
-rank: 61440
+rank: 19960
+sprint: SPRINT-0004
 ---
 
 A writer selects several rows on the Planning page and moves them in one action: into a sprint or the Backlog, or to the top or bottom of their group. Requested by the user on 2026-11-02, who named the Planning page as the first place that needs bulk operations.
@@ -31,7 +32,7 @@ As a writer planning a sprint, I want to select several rows and move them toget
 1. [ ] **Given** write access, **when** the user points at a row or focuses it, **then** a checkbox shows at the start of the row; once any row is selected every row shows its checkbox. Ticking it selects the row.
 2. [ ] Ctrl+click (Command+click on a Mac) on a row toggles it, and Shift+click selects every shown row from the last toggled row to this one, across groups, in page order.
 3. [ ] On a focused row, X toggles the row, Shift+Up and Shift+Down extend the selection to the row above or below, and Mod+A selects every shown row of the focused row's group. Escape clears the selection before it does anything else.
-4. [ ] While rows are selected, a selection bar is pinned to the bottom of the page reading "3 selected · 8 points", with Move to sprint (the row menu's submenu of open and planned sprints and the Backlog), Move to the top, Move to the bottom and Clear selection.
+4. [ ] While rows are selected, a floating selection bar slides up at the bottom center of the window, modeled on imago's `SelectionBar.vue`. It reads "3 selected · 8 points", then holds Select all (every shown row on the page), a separator, Move to sprint (the row menu's submenu of open and planned sprints and the Backlog), Move to the top, Move to the bottom, a separator and an icon-only Clear selection. It slides away when the selection empties.
 5. [ ] Move to sprint puts the selected tickets at the end of the target group in their current page order, and toasts "Moved 3 tickets to SPRINT-0003" with the target's new total. Move to the top or bottom places them together at that edge of each ticket's own group, keeping their order.
 6. [ ] The selection survives the move, so a second action applies to the same tickets, and clears on Escape, Clear selection, a reload or leaving the page.
 7. [ ] A batch where some writes are refused moves the rest, puts the refused rows back, keeps them selected and toasts "Moved 2 of 3 tickets. DEV-0042 changed elsewhere."
@@ -57,15 +58,15 @@ The checkbox is part of the row and takes no Tab stop of its own: the row keeps 
 
 #### Accessibility
 
-Each checkbox is named "Select DEV-0042". A selected row has `aria-selected="true"` within a list marked `aria-multiselectable`. Changes are announced: "DEV-0042 selected, 3 selected", "Selection cleared", and the toast's text after a move. The bar's tint and the selected row's tint meet contrast in both themes. Under reduced motion the bar appears without its slide.
+Each checkbox is named "Select DEV-0042". A selected row has `aria-selected="true"` within a list marked `aria-multiselectable`. Changes are announced: "DEV-0042 selected, 3 selected", "Selection cleared", and the toast's text after a move. The bar's tint and the selected row's tint meet contrast in both themes. The bar is a `role="toolbar"` named "Selected tickets", and its count is a polite live region. Under reduced motion the bar appears without its slide.
 
 #### Components and styling
 
-A new `PlanningSelectionBar.vue`, since no existing component is a pinned toolbar; its buttons reuse Gesso's button classes and the row menu's `DropMenu` for Move to sprint. The checkbox reuses the board's checkbox style. Selected rows get a whole-word class, `planning-row-selected`. The bar, the checkbox column and a selected row get a mockup the user approves before the UI is built.
+A new generic `SelectionBar` component, modeled on imago's `SelectionBar.vue`: teleported to the body, a click-through strip across the window that centers a floating tray 20 px above the bottom edge, a slide-up transition, the count in a live region, separators between button groups, ghost buttons with the danger variant for a destructive action, and icon-only buttons on a phone that keep their accessible names. While a batch runs, the count reads "Moving 2 of 3" and every button is disabled. Here it is built from `Sheet` and `Flex`, with the page passing in its actions, so DEV-0090 and the Tickets page (DEV-0086) use the same bar; its tier and props are settled in the shapes. Move to sprint reuses the row menu's `DropMenu`. The checkbox reuses `ControlSelection`. Selected rows get a whole-word class, `planning-row-selected`. The bar, the checkbox column and a selected row get a mockup the user approves before the UI is built.
 
 #### Responsive layout
 
-At 1440 px the bar is centered at the bottom, as wide as its content. At 390 px it spans the window above the safe area, and the checkboxes always show, since a phone has no hover; a long press on a row selects it. No sideways scroll.
+At 1440 px the bar floats 20 px above the bottom edge, centered and as wide as its content. At 390 px it is at most the window's width less 12 px on each side, above the safe area; its buttons show icons only, and it scrolls sideways inside itself if it still does not fit. The checkboxes always show on a phone, since a phone has no hover, and a long press on a row selects it. The page never scrolls sideways.
 
 #### Read-only board
 

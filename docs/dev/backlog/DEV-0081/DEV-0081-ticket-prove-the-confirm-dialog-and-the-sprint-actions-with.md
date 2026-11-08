@@ -6,10 +6,10 @@ reporter: lioneil
 labels: [web, test]
 points: 5
 created: 2026-11-02T13:19:34+08:00
-updated: 2026-11-04T16:13:43+08:00
+updated: 2026-11-08T23:42:11+08:00
 links: {relates: [DEV-0052]}
 sprint: SPRINT-0005
-rank: 36864
+rank: 23736
 ---
 
 Three tests pass for the wrong reasons or leave behaviour unproven, so a regression in the confirm dialog or the Start action would not fail the suite.

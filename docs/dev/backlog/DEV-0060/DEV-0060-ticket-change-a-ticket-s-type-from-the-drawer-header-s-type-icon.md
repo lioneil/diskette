@@ -4,11 +4,11 @@ type: feature
 priority: Medium
 reporter: lioneil
 created: 2026-11-02T00:55:19+08:00
-updated: 2026-11-04T16:13:38+08:00
+updated: 2026-11-08T23:33:29+08:00
 points: 2
 links: {relates: [DEV-0063, DEV-0061]}
 sprint: SPRINT-0004
-rank: 19456
+rank: 18692
 ---
 
 Make the type glyph in the ticket drawer's header a menu that changes the ticket's type, and remove the Type chip from the drawer's fields (`.drawer-body > .dk-fields`).

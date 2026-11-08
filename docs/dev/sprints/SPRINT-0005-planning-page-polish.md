@@ -1,12 +1,12 @@
 ---
-name: Planning page polish
+name: Sprint reports
 state: planned
-start: 2026-12-13
-end: 2026-12-26
+start: 2026-11-16
+end: 2026-11-22
 ---
 
 ## Goal
 
-Close the Planning page's open review findings: accessible names, focus, dates, sprint states, duplicated code and test strength; and add the burndown and points reports.
+Add the burndown chart and the committed and completed points report, and change a ticket's fields from its Planning row.
 
 ## Retro

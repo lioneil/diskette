@@ -1,11 +1,13 @@
 ---
 title: Align Diskette's ticket, spec and plan templates with spec-driven development
 type: feature
-priority: Medium
+priority: High
 reporter: lioneil
 points: 3
 created: 2026-11-08T17:07:47+08:00
-updated: 2026-11-08T17:07:47+08:00
+updated: 2026-11-08T23:34:15+08:00
+sprint: SPRINT-0004
+rank: 17664
 ---
 
 ### Goal
