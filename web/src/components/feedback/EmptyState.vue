@@ -1,5 +1,6 @@
 <script setup>
 import Flex from '@/components/containers/Flex.vue';
+import Sheet from '@/components/containers/Sheet.vue';
 
 /**
  * A centered block that says a view has nothing in it: an optional icon, a title, a line of text, an `art` slot for an
@@ -17,9 +18,11 @@ const props = defineProps({
 
 <template>
   <Flex direction="column" align="center" justify="center" gap="small" class="empty-state">
-    <Flex v-if="props.icon" align="center" justify="center" class="empty-state-icon">
-      <component :is="props.icon" />
-    </Flex>
+    <Sheet v-if="props.icon" type="primary" variant="soft" rounded="pill" class="empty-state-icon">
+      <Flex align="center" justify="center" class="empty-state-icon-inner">
+        <component :is="props.icon" />
+      </Flex>
+    </Sheet>
     <slot name="art" />
     <p v-if="props.title" class="empty-state-title">{{ props.title }}</p>
     <p v-if="props.text || $slots.default" class="empty-state-text">
@@ -42,12 +45,15 @@ const props = defineProps({
   width: 52px;
   height: 52px;
   margin-bottom: 8px;
-  border-radius: 50%;
-  background: var(--accent-soft);
+}
+
+.empty-state-icon-inner {
+  width: 100%;
+  height: 100%;
   color: var(--accent);
 }
 
-.empty-state-icon :deep(svg) {
+.empty-state-icon-inner :deep(svg) {
   font-size: 24px;
 }
 
