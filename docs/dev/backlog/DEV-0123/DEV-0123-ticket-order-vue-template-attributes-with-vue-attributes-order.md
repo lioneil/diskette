@@ -28,7 +28,6 @@ Set one order for attributes on a Vue template tag, enforced and auto-fixed by E
 - Add the config to the `src/**/*.{js,vue}` block in `web/eslint.config.js`, beside `vue/block-order` (`:41`). It replaces the default order from `flat/recommended`.
 - Run the auto-fix over `web/src`, then format with Prettier.
 - Fix the 2 reports the auto-fix leaves, in `web/src/components/controls/TextArea.vue:38` and `web/src/components/controls/TextField.vue:57`. Each is the `:class` on the root `Flex`, after `v-bind="rootAttrs"`. The rule withholds the fix because the move crosses `v-bind`. Vue merges `class`, so moving `:class` above `direction` changes nothing, and `v-bind="rootAttrs"` stays after `gap` so a caller's `gap` still wins.
-- Add no entries to `web/eslint-suppressions.json` for this rule.
 
 ### The rule
 
