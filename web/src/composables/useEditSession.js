@@ -15,6 +15,7 @@ const NAMES = { title: 'title', body: 'description' };
  * @param {ReturnType<typeof import('@/composables/useTicketWrites.js').useTicketWrites>} writes - The ticket store.
  * @returns {{
  *   state: import('vue').Ref<string>,
+ *   asking: import('vue').Ref<boolean>,
  *   base: import('vue').Ref<{ hash: string, value: string }>,
  *   theirs: import('vue').ComputedRef<string>,
  *   start: () => void,
@@ -27,7 +28,7 @@ const NAMES = { title: 'title', body: 'description' };
  *   reload: (draft: string) => Promise<string | null>,
  *   finish: () => void,
  * }} The state (idle, editing, changed when the file changed on disk under an open edit, or conflict when the save
- *   was refused), the hash and text the edit began from, the version on disk, the function that starts an edit, the
+ *   was refused), whether one of the session's confirms is open (focus moving into it is not the edit being left), the hash and text the edit began from, the version on disk, the function that starts an edit, the
  *   function that saves a value and resolves whether it saved (a second call waits on the save in flight), the function
  *   that resolves once the save in flight has settled, the function that saves over the file's newer version, the
  *   function that ends the edit and takes the version on disk, the function that ends the edit once it is on the
@@ -42,6 +43,7 @@ export const useEditSession = (ticket, field, writes) => {
   const { copy } = useClipboard();
 
   const state = ref('idle');
+  const asking = ref(false);
   const base = ref({ hash: '', value: '' });
   let conflict = null;
   // The save in flight, which a second Save, Enter or blur waits on instead of sending the same edit again.
@@ -118,9 +120,20 @@ export const useEditSession = (ticket, field, writes) => {
     return copied;
   };
 
+  // Asks through the confirm dialog and marks the session as asking until the user answers, so the edit's blur handler
+  // can tell focus moving into the dialog from the edit being left.
+  const confirm = async (options) => {
+    asking.value = true;
+    try {
+      return await ask(options);
+    } finally {
+      asking.value = false;
+    }
+  };
+
   // Resolves true when the user confirms that the changed edit is to be dropped.
   const confirmDiscard = () =>
-    ask({
+    confirm({
       title: 'Discard your changes?',
       message: `Your edit of the ${NAMES[field]} is not saved.`,
       action: 'Discard',
@@ -131,7 +144,7 @@ export const useEditSession = (ticket, field, writes) => {
   // when the user keeps the edit.
   const reload = async (draft) => {
     if (draft !== base.value.value) {
-      const ok = await ask({
+      const ok = await confirm({
         title: 'Replace your edit with the version on disk?',
         message: 'Your changes to this field are lost.',
         action: 'Replace',
@@ -142,5 +155,19 @@ export const useEditSession = (ticket, field, writes) => {
     return ticket()[field];
   };
 
-  return { state, base, theirs, start, save, settled, keepMine, takeTheirs, copyMine, confirmDiscard, reload, finish };
+  return {
+    state,
+    asking,
+    base,
+    theirs,
+    start,
+    save,
+    settled,
+    keepMine,
+    takeTheirs,
+    copyMine,
+    confirmDiscard,
+    reload,
+    finish,
+  };
 };
