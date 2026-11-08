@@ -8,7 +8,7 @@ labels: [web, style-guide, lint]
 points: 3
 parent: DEV-0094
 created: 2026-11-03T21:49:30+08:00
-updated: 2026-11-06T13:58:17+08:00
+updated: 2026-11-08T21:11:50+08:00
 sprint: SPRINT-0003
 rank: 6144
 ---
