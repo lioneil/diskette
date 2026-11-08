@@ -1,6 +1,6 @@
 ---
 name: Style guide migration
-state: active
+state: closed
 start: 2026-11-15
 end: 2026-11-28
 committed:
@@ -23,6 +23,26 @@ added:
   - {code: DEV-0136, points: 5, at: "2026-11-06T18:55:45+08:00"}
   - {code: DEV-0137, points: 5, at: "2026-11-06T18:55:45+08:00"}
   - {code: DEV-0138, points: 1, at: "2026-11-06T22:11:39+08:00"}
+closed: 2026-11-08T22:01:02+08:00
+completed:
+  - {code: DEV-0104, points: 8}
+  - {code: DEV-0105, points: 5}
+  - {code: DEV-0106, points: 5}
+  - {code: DEV-0107, points: 8}
+  - {code: DEV-0108, points: 8}
+  - {code: DEV-0109, points: 8}
+  - {code: DEV-0110, points: 5}
+  - {code: DEV-0111, points: 8}
+  - {code: DEV-0113, points: 3}
+  - {code: DEV-0117, points: 8}
+  - {code: DEV-0118, points: 8}
+  - {code: DEV-0125, points: 2}
+  - {code: DEV-0128, points: 2}
+  - {code: DEV-0133, points: 5}
+  - {code: DEV-0134, points: 5}
+  - {code: DEV-0136, points: 5}
+  - {code: DEV-0137, points: 5}
+  - {code: DEV-0138, points: 1}
 ---
 
 ## Goal
