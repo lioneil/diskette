@@ -197,21 +197,32 @@ const sizeClasses = {
 .button-info-solid:hover {
   filter: var(--hover-filter);
 }
-/* Soft: the color at 14% opacity as the fill and as the text, 22% on hover, so it reads on a banner of the same color */
+/* Soft: the color's tint as the fill, one step stronger on hover, and the color pulled toward the text color for the
+   label, so it keeps 4.5:1 on a banner of the same color */
 .button-danger-soft {
   --button-soft: var(--error);
+  --button-soft-tint: var(--error-tint);
+  --button-soft-tint-hover: var(--error-tint-hover);
 }
 .button-secondary-soft {
   --button-soft: var(--secondary);
+  --button-soft-tint: var(--secondary-tint);
+  --button-soft-tint-hover: var(--secondary-tint-hover);
 }
 .button-success-soft {
   --button-soft: var(--success);
+  --button-soft-tint: var(--success-tint);
+  --button-soft-tint-hover: var(--success-tint-hover);
 }
 .button-warning-soft {
   --button-soft: var(--warning);
+  --button-soft-tint: var(--warning-tint);
+  --button-soft-tint-hover: var(--warning-tint-hover);
 }
 .button-info-soft {
   --button-soft: var(--info);
+  --button-soft-tint: var(--info-tint);
+  --button-soft-tint-hover: var(--info-tint-hover);
 }
 .button-danger-soft,
 .button-secondary-soft,
@@ -219,8 +230,8 @@ const sizeClasses = {
 .button-warning-soft,
 .button-info-soft {
   border-color: transparent;
-  background: color-mix(in srgb, var(--button-soft) 14%, transparent);
-  color: var(--button-soft);
+  background: var(--button-soft-tint);
+  color: color-mix(in srgb, var(--button-soft) 70%, var(--text));
 }
 .button-danger-soft:hover,
 .button-secondary-soft:hover,
@@ -232,7 +243,7 @@ const sizeClasses = {
 .button-success-soft:active,
 .button-warning-soft:active,
 .button-info-soft:active {
-  background-color: color-mix(in srgb, var(--button-soft) 22%, transparent);
+  background-color: var(--button-soft-tint-hover);
 }
 .button-overlay {
   background: var(--overlay-pill);

@@ -104,19 +104,19 @@ const sides = { t: 'top', b: 'bottom', s: 'start', e: 'end' };
 }
 
 .sheet-color-info-soft {
-  background: color-mix(in srgb, var(--info) 14%, transparent);
+  background: var(--info-tint);
 }
 
 .sheet-color-success-soft {
-  background: color-mix(in srgb, var(--success) 14%, transparent);
+  background: var(--success-tint);
 }
 
 .sheet-color-warning-soft {
-  background: color-mix(in srgb, var(--warning) 14%, transparent);
+  background: var(--warning-tint);
 }
 
 .sheet-color-error-soft {
-  background: color-mix(in srgb, var(--error) 14%, transparent);
+  background: var(--error-tint);
 }
 
 .sheet-border {
