@@ -15,7 +15,7 @@ defineProps({
 </script>
 
 <template>
-  <Grid template="auto 1fr" gap="default" :data-id="comment.id" data-component="CommentItem">
+  <Grid template="auto minmax(0, 1fr)" gap="default" :data-id="comment.id" data-component="CommentItem">
     <Avatar :handle="comment.author" size="large" />
     <Flex direction="column" gap="x-small">
       <Flex align="baseline" gap="small" wrap class="comment-item-byline">
