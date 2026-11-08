@@ -46,6 +46,7 @@ const caretStyle = useCaretTo(useComponentElement(root), props.pointAt);
       <Flex direction="column" gap="x-small" class="banner-text">
         <strong class="banner-title">{{ title }}</strong>
         <p v-if="body" class="banner-body">{{ body }}</p>
+        <slot />
       </Flex>
       <Flex v-if="$slots.actions" gap="small" class="banner-actions"><slot name="actions" /></Flex>
     </Flex>

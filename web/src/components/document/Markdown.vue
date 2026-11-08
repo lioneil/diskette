@@ -16,6 +16,12 @@ const props = defineProps({
   root: { type: String, default: '' },
   /** Whether it reads at the document drawer's larger size and looser spacing. */
   reading: { type: Boolean, default: false },
+  /** `small` sets the text at the size comments use. */
+  size: {
+    type: /** @type {import('vue').PropType<'default' | 'small'>} */ (String),
+    default: 'default',
+    validator: (/** @type {string} */ v) => ['default', 'small'].includes(v),
+  },
 });
 
 /** @type {import('vue').ShallowRef<{ $el: HTMLElement } | null>} */
@@ -27,7 +33,7 @@ const { onClick } = useMarkdown(props, host);
 <template>
   <Block
     ref="host"
-    :class="['markdown', { 'markdown-reading': props.reading }]"
+    :class="['markdown', { 'markdown-reading': props.reading, 'markdown-small': props.size === 'small' }]"
     :data-path="props.path"
     @click="onClick"
   />
@@ -41,6 +47,9 @@ const { onClick } = useMarkdown(props, host);
   color: var(--text);
   overflow-wrap: anywhere;
 }
+.markdown-small {
+  font-size: var(--fs-md);
+}
 .markdown > :deep(:first-child) {
   margin-top: 0;
 }
@@ -52,7 +61,7 @@ const { onClick } = useMarkdown(props, host);
 .markdown :deep(ol),
 .markdown :deep(pre),
 .markdown :deep(blockquote),
-.markdown :deep(table) {
+.markdown :deep(.markdown-table) {
   margin: 0 0 10px;
 }
 .markdown :deep(ul),
@@ -111,25 +120,31 @@ const { onClick } = useMarkdown(props, host);
   font-weight: 600;
 }
 .markdown :deep(blockquote) {
-  padding: 2px 12px;
+  padding: 1px 0 1px 12px;
   border-left: 3px solid var(--border-strong);
   color: var(--text-dim);
 }
-.markdown :deep(table) {
-  display: block;
-  max-width: 100%;
+.markdown :deep(.markdown-table) {
   overflow-x: auto;
+}
+.markdown :deep(table) {
+  width: 100%;
   border-collapse: collapse;
+  font-size: var(--fs-md);
 }
 .markdown :deep(th),
 .markdown :deep(td) {
-  border: 1px solid var(--border);
-  padding: 4px 8px;
+  border: 1px solid var(--border-strong);
+  padding: 4px 10px;
   text-align: left;
+}
+.markdown :deep(th) {
+  background: var(--surface-2);
+  white-space: nowrap;
 }
 .markdown :deep(hr) {
   border: 0;
-  border-top: 1px solid var(--border);
+  border-top: 1px solid var(--border-strong);
   margin: 14px 0;
 }
 .markdown :deep(img) {
@@ -174,7 +189,7 @@ const { onClick } = useMarkdown(props, host);
 .markdown-reading :deep(:is(h1, h2, h3)) {
   scroll-margin-top: 16px;
 }
-.markdown.markdown-reading :deep(:is(p, ul, ol, pre, table)) {
+.markdown.markdown-reading :deep(:is(p, ul, ol, pre, .markdown-table)) {
   margin: 0 0 14px;
 }
 .markdown-reading :deep(:is(ul, ol)) {

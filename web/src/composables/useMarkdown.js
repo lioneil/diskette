@@ -171,6 +171,16 @@ export const useMarkdown = (props, host) => {
     }
   };
 
+  // A table scrolls sideways inside its own wrapper, so a wide one never widens the page.
+  const wrapTables = (frag) => {
+    for (const table of frag.querySelectorAll('table')) {
+      const wrapper = table.ownerDocument.createElement('div');
+      wrapper.className = 'markdown-table';
+      table.replaceWith(wrapper);
+      wrapper.append(table);
+    }
+  };
+
   // Mermaid is large, so it loads only when the text holds a diagram.
   const renderDiagrams = async (el, mine) => {
     const blocks = [...el.querySelectorAll('code.language-mermaid')];
@@ -219,6 +229,7 @@ export const useMarkdown = (props, host) => {
     rewriteLinks(frag);
     rewriteImages(frag);
     anchorHeadings(frag);
+    wrapTables(frag);
     el.replaceChildren(frag);
     renderDiagrams(el, mine);
   };

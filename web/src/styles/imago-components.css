@@ -33,22 +33,6 @@ a { color: var(--accent); }
 
 
 
-/* ---------- Notes and callouts ---------- */
-
-.callout {
-  display: grid; grid-template-columns: auto 1fr auto; gap: 4px 12px; align-items: start;
-  padding: 14px 16px; border-radius: var(--radius-sm);
-  background: var(--info-soft); color: var(--text);
-  font-size: var(--fs-md); line-height: 1.45;
-}
-.callout > svg { color: var(--info); margin-top: 1px; }
-.callout .callout-title { font-weight: 600; }
-.callout .callout-body { grid-column: 2; color: var(--text); }
-.callout .callout-actions { grid-column: 2; display: flex; gap: 8px; margin-top: 6px; }
-.callout.success { background: var(--success-soft); } .callout.success > svg { color: var(--success); }
-.callout.warning { background: var(--warning-soft); } .callout.warning > svg { color: var(--warning); }
-.callout.error { background: var(--error-soft); } .callout.error > svg { color: var(--error); }
-
 /* ---------- Fields ---------- */
 .field-hint { font-size: 12px; color: var(--text-dim); margin: 0; }
 .input, .select, .textarea {
@@ -139,12 +123,6 @@ a { color: var(--accent); }
 .dropzone.dragging, .dropzone:hover { border-color: var(--accent); background: rgba(var(--accent-rgb), 0.05); }
 
 /* ---------- Tabs ---------- */
-.tablist { display: flex; gap: 2px; border-bottom: 1px solid var(--border); padding: 0 4px; }
-.tab { border: 0; background: transparent; font: inherit; font-size: 13px; font-weight: 600; color: var(--text-dim); padding: 9px 12px; cursor: pointer; border-bottom: 2px solid transparent; margin-bottom: -1px; display: inline-flex; gap: 7px; align-items: center; }
-.tab:hover { color: var(--text); background: var(--hover); }
-.tab[aria-selected="true"] { color: var(--text); background: color-mix(in srgb, var(--text) 8%, transparent); border-bottom-color: var(--border-strong); }
-.tablist.pill { border-bottom: 0; gap: 4px; padding: 0; }
-.tablist.pill .tab { border-radius: var(--radius-pill); border-bottom: 0; margin: 0; padding: 7px 13px; }
 .tabpanel { padding: 16px 4px 4px; font-size: var(--fs-md); color: var(--text-dim); }
 
 /* Segmented (depressed buttons) */
@@ -512,7 +490,6 @@ a { color: var(--accent); }
 .kd-grid dd { margin: 0; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; min-width: 0; }
 .kd-grid .select { padding: 5px 30px 5px 9px; font-size: 13px; }
 .kd-grid .segmented .button { padding: 4px 9px; font-size: 12px; }
-.kd-sec { padding: 14px 0; }
 .kd-desc { margin: 0; font-size: var(--fs-md); line-height: 1.55; color: var(--text); }
 .checklist { display: flex; flex-direction: column; gap: 8px; margin-top: 10px; }
 .checklist .checkbox { font-weight: 500; font-size: 13px; color: var(--text); }
@@ -700,10 +677,7 @@ a { color: var(--accent); }
 .crud-bulk[hidden] { display: none; }
 .crud-bulk .selection-bar { max-width: 100%; flex-wrap: wrap; justify-content: center; border-radius: var(--radius); pointer-events: auto; }
 .crud-main > * { flex-shrink: 0; }
-.crud .tablist { overflow-x: auto; overflow-y: hidden; scrollbar-width: none; }
-.crud .tablist .tab { flex-shrink: 0; }
 .list-state { display: flex; flex-direction: column; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); }
-.list-state .callout { margin: 16px; }
 .sk-line { display: block; height: 11px; border-radius: 6px; }
 
 /* Record page */
@@ -932,7 +906,6 @@ a.lms-lesson:hover { background: var(--hover); }
 .lms-opt.no { border-color: var(--error); background: var(--error-soft); }
 .lms-opt.no .mark { color: var(--error); }
 .lms-q.checked .lms-opt { cursor: default; }
-.lms-q .callout { margin-top: 12px; }
 .lms-score { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; padding: 16px 18px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); }
 .lms-score .big { font-size: 30px; font-weight: 600; line-height: 1; color: var(--text); }
 .lms-score p { flex: 1; min-width: 200px; margin: 0; font-size: var(--fs-md); color: var(--text-dim); }

@@ -66,7 +66,7 @@ export const useTitleEdit = (ticket, writes) => {
 
   // Focus moving into the notice is a choice from it and saves nothing.
   const leave = (event) => {
-    if (!event.relatedTarget?.closest('.dk-notice')) commit();
+    if (!event.relatedTarget?.closest('.conflict-notice')) commit();
   };
 
   const keep = async () => {

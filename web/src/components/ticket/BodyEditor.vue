@@ -1,40 +1,48 @@
 <script setup>
 import { computed, useId, useTemplateRef } from 'vue';
+import Block from '@/components/containers/Block.vue';
 import Flex from '@/components/containers/Flex.vue';
+import Sheet from '@/components/containers/Sheet.vue';
 import Button from '@/components/controls/Button.vue';
 import TextArea from '@/components/controls/TextArea.vue';
 import TextField from '@/components/controls/TextField.vue';
 import Markdown from '@/components/document/Markdown.vue';
 import MarkdownWindow from '@/components/document/MarkdownWindow.vue';
-import IconHash from '@/components/icons/IconHash.vue';
+import Banner from '@/components/feedback/Banner.vue';
+import IconBookOpenText from '@/components/icons/IconBookOpenText.vue';
+import IconCodeXml from '@/components/icons/IconCodeXml.vue';
 import IconInfo from '@/components/icons/IconInfo.vue';
-import IconType from '@/components/icons/IconType.vue';
 import ConflictNotice from '@/components/ticket/ConflictNotice.vue';
 import { useBodyEditor } from '@/composables/useBodyEditor.js';
+import { useComponentElement } from '@/composables/useComponentElement.js';
 import { useMeta } from '@/composables/useMeta.js';
 
 // The ticket's description. Where the board may write it, a click on it opens the editor: a toolbar over TipTap on
 // the Visual tab, or the source on the Markdown tab, with a notice over it when the ticket changed on disk meanwhile.
 const props = defineProps({
+  /** The ticket whose description it edits. */
   ticket: { type: /** @type {import('vue').PropType<import('@/api/tickets.js').Detail>} */ (Object), required: true },
+  /** The ticket write functions; without them the description reads only. */
   writes: {
     type: /** @type {import('vue').PropType<ReturnType<typeof import('@/composables/useTicketWrites.js').useTicketWrites>>} */ (
       Object
     ),
     default: null,
   },
+  /** The tickets root, such as docs/dev. */
   root: { type: String, default: '' },
+  /** The element that scrolls the editor, which keeps the caret in view. */
   scroller: { type: /** @type {import('vue').PropType<HTMLElement>} */ (Object), default: null },
 });
 
 const PANES = [
-  { name: 'visual', label: 'Visual', icon: IconType },
-  { name: 'markdown', label: 'Markdown', icon: IconHash },
+  { name: 'visual', label: 'Visual', icon: IconBookOpenText },
+  { name: 'markdown', label: 'Markdown', icon: IconCodeXml },
 ];
 
 const id = useId();
-const area = useTemplateRef('area');
-const mount = useTemplateRef('mount');
+const area = useComponentElement(useTemplateRef('area'));
+const mount = useComponentElement(useTemplateRef('mount'));
 const scroller = computed(() => props.scroller);
 const { canWrite } = useMeta();
 const {
@@ -74,125 +82,149 @@ const conflicted = computed(() => session.state.value === 'conflict');
 </script>
 
 <template>
-  <div ref="area" class="kd-sec body-editor" @keydown.capture="onKeydown">
-    <div v-if="isEditing" class="body-editor-edit">
-      <div class="body-editor-frame">
-        <div class="body-editor-toolbar-wrapper">
-          <div class="body-editor-toolbar" role="toolbar" aria-label="Formatting">
-            <div v-for="(group, i) in tools" :key="i" class="body-editor-group">
+  <Block ref="area" class="body-editor" @keydown.capture="onKeydown">
+    <Sheet v-if="isEditing" border border-color="strong" rounded="control" class="body-editor-frame">
+      <Block class="body-editor-toolbar-wrapper">
+        <Sheet border="b" role="toolbar" aria-label="Formatting" class="body-editor-toolbar">
+          <Flex wrap align="center" gap="default">
+            <Flex v-for="(group, i) in tools" :key="i" gap="x-small">
               <Button
                 v-for="t in group"
                 :key="t.name"
-                variant="bare"
+                icon
+                size="small"
                 class="body-editor-tool"
-                :class="{ active: t.name === 'link' && isActive('link') }"
                 :data-tool="t.name"
                 :aria-label="t.label"
                 :title="t.label"
                 :tabindex="t.name === stop ? 0 : -1"
-                :active="t.name === 'link' ? undefined : isActive(t.name)"
+                :active="isActive(t.name)"
                 :aria-expanded="t.name === 'link' ? isLinkOpen : undefined"
                 :disabled="!canRun(t.name)"
                 @mousedown.prevent
                 @click="run(t.name)"
               >
-                <component :is="t.icon" />
+                <component :is="t.icon" size="large" />
               </Button>
-            </div>
-            <div class="tablist body-editor-segment" role="tablist" aria-label="Description editor">
-              <Button
-                v-for="p in PANES"
-                :id="`${id}-tab-${p.name}`"
-                :key="p.name"
-                variant="bare"
-                class="tab"
-                role="tab"
-                :data-tab="p.name"
-                :aria-label="p.label"
-                :title="p.label"
-                :aria-controls="`${id}-${p.name}`"
-                :aria-selected="tab === p.name"
-                :tabindex="tab === p.name ? 0 : -1"
-                @click="setTab(p.name)"
-              >
-                <component :is="p.icon" />
-              </Button>
-            </div>
-          </div>
-          <div v-if="isLinkOpen" class="body-editor-link-popover" data-popover="link" role="group" aria-label="Link">
-            <TextField
-              v-model="linkHref"
-              :error-messages="linkError"
-              hide-details="auto"
-              autofocus="select"
-              aria-label="Link address"
-              placeholder="Paste or type an address"
-              inputmode="url"
-              autocomplete="off"
-              spellcheck="false"
-              @commit="applyLink"
-              @cancel="closeLink"
+            </Flex>
+            <Sheet
+              color="surface-2"
+              border
+              rounded="control"
+              role="tablist"
+              aria-label="Description editor"
+              class="body-editor-segment"
             >
-              <template #append>
-                <Flex gap="small">
-                  <Button :disabled="!hasLink" @click="removeLink">Remove link</Button>
-                  <Button variant="primary" @click="applyLink">Apply</Button>
-                </Flex>
-              </template>
-            </TextField>
-          </div>
-        </div>
-        <div v-if="isMarkdownNeeded" class="callout body-editor-note" role="status">
-          <IconInfo class="body-editor-note-icon" />
-          <span class="callout-title">Some formatting here can't be edited visually</span>
-          <span class="callout-body"
-            >The Markdown tab shows the source as written. The Visual tab can change how it is saved.</span
-          >
-        </div>
-        <div
-          :id="`${id}-visual`"
-          class="body-editor-pane"
-          role="tabpanel"
-          :aria-labelledby="`${id}-tab-visual`"
-          :hidden="tab !== 'visual'"
+              <Flex gap="x-small">
+                <Button
+                  v-for="p in PANES"
+                  :id="`${id}-tab-${p.name}`"
+                  :key="p.name"
+                  variant="bare"
+                  class="body-editor-tab"
+                  role="tab"
+                  :data-tab="p.name"
+                  :aria-label="p.label"
+                  :title="p.label"
+                  :aria-controls="`${id}-${p.name}`"
+                  :aria-selected="tab === p.name"
+                  :tabindex="tab === p.name ? 0 : -1"
+                  @click="setTab(p.name)"
+                >
+                  <component :is="p.icon" />
+                </Button>
+              </Flex>
+            </Sheet>
+          </Flex>
+        </Sheet>
+        <Sheet
+          v-if="isLinkOpen"
+          border
+          border-color="strong"
+          rounded="float"
+          elevation="float"
+          class="body-editor-link-popover"
+          data-popover="link"
+          role="group"
+          aria-label="Link"
         >
-          <div ref="mount" class="body-editor-visual"></div>
-        </div>
-        <div
-          :id="`${id}-markdown`"
-          class="body-editor-pane"
-          role="tabpanel"
-          :aria-labelledby="`${id}-tab-markdown`"
-          :hidden="tab !== 'markdown'"
-        >
-          <TextArea
-            v-model="draft"
-            class="body-editor-source"
-            variant="plain"
-            size="inherit"
-            hide-details
-            aria-label="Description, Markdown source"
+          <TextField
+            v-model="linkHref"
+            :error-messages="linkError"
+            hide-details="auto"
+            autofocus="select"
+            aria-label="Link address"
+            placeholder="Paste or type an address"
+            inputmode="url"
+            autocomplete="off"
             spellcheck="false"
-          />
-        </div>
-        <ConflictNotice
-          :code="ticket.code"
-          :state="session.state.value"
-          :theirs="session.theirs.value"
-          inset
-          markdown
-          @keep="keep"
-          @take="take"
-          @copy="copy"
-          @reload="reload"
+            @commit="applyLink"
+            @cancel="closeLink"
+          >
+            <template #append>
+              <Flex gap="small">
+                <Button :disabled="!hasLink" @click="removeLink">Remove link</Button>
+                <Button variant="primary" @click="applyLink">Apply</Button>
+              </Flex>
+            </template>
+          </TextField>
+        </Sheet>
+      </Block>
+      <Banner
+        v-if="isMarkdownNeeded"
+        variant="info"
+        inset
+        role="status"
+        title="Some formatting here can't be edited visually"
+        body="The Markdown tab shows the source as written. The Visual tab can change how it is saved."
+      >
+        <template #icon>
+          <IconInfo size="large" />
+        </template>
+      </Banner>
+      <Block
+        :id="`${id}-visual`"
+        class="body-editor-pane"
+        role="tabpanel"
+        :aria-labelledby="`${id}-tab-visual`"
+        :hidden="tab !== 'visual'"
+      >
+        <Block ref="mount" class="body-editor-visual" />
+      </Block>
+      <Block
+        :id="`${id}-markdown`"
+        class="body-editor-pane"
+        role="tabpanel"
+        :aria-labelledby="`${id}-tab-markdown`"
+        :hidden="tab !== 'markdown'"
+      >
+        <TextArea
+          v-model="draft"
+          class="body-editor-source"
+          variant="plain"
+          size="inherit"
+          hide-details
+          aria-label="Description, Markdown source"
+          spellcheck="false"
         />
-        <div class="body-editor-footer">
-          <Button :disabled="conflicted" @click="discard">Cancel</Button>
-          <Button variant="primary" :disabled="conflicted" @click="save">Save</Button>
-        </div>
-      </div>
-    </div>
-    <div
+      </Block>
+      <ConflictNotice
+        :code="ticket.code"
+        :state="session.state.value"
+        :theirs="session.theirs.value"
+        inset
+        markdown
+        @keep="keep"
+        @take="take"
+        @copy="copy"
+        @reload="reload"
+      />
+      <Flex justify="end" gap="small" class="body-editor-footer">
+        <Button :disabled="conflicted" @click="discard">Cancel</Button>
+        <Button variant="primary" :disabled="conflicted" @click="save">Save</Button>
+      </Flex>
+    </Sheet>
+    <Block
       v-else-if="canWrite"
       class="body-editor-editable"
       tabindex="0"
@@ -203,29 +235,20 @@ const conflicted = computed(() => session.state.value === 'conflict');
     >
       <Markdown v-if="ticket.body?.trim()" :source="ticket.body" :path="ticket.path" :root="root" />
       <MarkdownWindow v-else>No description yet. Click to add one.</MarkdownWindow>
-      <span :id="`${id}-hint`" hidden>Click to edit</span>
-    </div>
+      <Block :id="`${id}-hint`" tag="span" hidden>Click to edit</Block>
+    </Block>
     <template v-else>
       <Markdown v-if="ticket.body?.trim()" :source="ticket.body" :path="ticket.path" :root="root" />
       <MarkdownWindow v-else>
         No description. Add one with <code>diskette edit {{ ticket.code }} --body</code>.
       </MarkdownWindow>
     </template>
-  </div>
+  </Block>
 </template>
 
 <style scoped>
-/* The note sits under the toolbar on the toolbar's own surface, edge to edge, with a hairline below */
-.body-editor-note-icon {
-  font-size: 18px;
-}
-.body-editor-note {
-  margin: 0;
-  padding: 10px 12px;
-  border-bottom: 1px solid var(--border);
-  border-radius: 0;
-  background: var(--surface);
-  font-size: var(--fs-md);
+.body-editor {
+  padding: 14px 0;
 }
 
 /* The read block and the editor frame share one box (1px border, 10px side padding, 6px top padding), so the text
@@ -246,42 +269,9 @@ const conflicted = computed(() => session.state.value === 'conflict');
   outline-offset: var(--focus-offset);
 }
 
-/* Tables, quotes and dividers read the same in the rendered description and in the editor */
-.body-editor :deep(.markdown table) {
-  border-collapse: collapse;
-  margin: 0 0 10px;
-  font-size: var(--fs-md);
-}
-.body-editor :deep(.markdown th),
-.body-editor :deep(.markdown td) {
-  border: 1px solid var(--border-strong);
-  padding: 4px 10px;
-  text-align: left;
-}
-.body-editor :deep(.markdown th) {
-  background: var(--surface-2);
-}
-.body-editor :deep(.markdown blockquote) {
-  margin: 0 0 10px;
-  padding: 1px 0 1px 12px;
-  border-left: 3px solid var(--border-strong);
-  color: var(--text-dim);
-}
-.body-editor :deep(.markdown hr) {
-  margin: 14px 0;
-  border: 0;
-  border-top: 1px solid var(--border-strong);
-}
-.body-editor-edit {
-  outline: none;
-}
-
 /* The frame fades in around the text and the toolbar slides down from its top edge: the one animated moment. */
 .body-editor-frame {
   margin: 0 -11px;
-  border: 1px solid var(--border-strong);
-  border-radius: var(--radius-control);
-  background: var(--surface);
   animation: body-editor-frame-in 140ms var(--ease-out);
   transition:
     border-color var(--dur-fast) var(--ease),
@@ -304,13 +294,7 @@ const conflicted = computed(() => session.state.value === 'conflict');
   z-index: 4;
 }
 .body-editor-toolbar {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 4px 10px;
   padding: 4px 6px;
-  background: var(--surface);
-  border-bottom: 1px solid var(--border);
   border-radius: calc(var(--radius-control) - 1px) calc(var(--radius-control) - 1px) 0 0;
   animation: body-editor-toolbar-enter 140ms var(--ease-out);
 }
@@ -320,71 +304,38 @@ const conflicted = computed(() => session.state.value === 'conflict');
     transform: translateY(-8px);
   }
 }
-.body-editor-group {
-  display: flex;
-  gap: 2px;
-}
 .body-editor-tool {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
   width: 30px;
   height: 30px;
-  padding: 0;
-  border: 0;
-  border-radius: var(--radius-control);
-  background: none;
-  color: var(--text-dim);
-  cursor: pointer;
-  transition:
-    background var(--dur-instant) var(--ease),
-    color var(--dur-instant) var(--ease);
-}
-.body-editor-tool svg {
-  font-size: 17px;
-}
-.body-editor-tool:hover:not(:disabled) {
-  background: var(--hover);
-  color: var(--text);
-}
-.body-editor-tool:focus-visible {
-  outline: var(--focus-width) solid var(--accent);
-  outline-offset: -1px;
-}
-.body-editor-tool[aria-pressed='true'],
-.body-editor-tool.active {
-  background: var(--accent-soft);
-  color: var(--accent);
-}
-.body-editor-tool:disabled {
-  opacity: 0.4;
-  cursor: default;
 }
 .body-editor-segment {
   margin-left: auto;
   padding: 2px;
-  gap: 2px;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-control);
-  background: var(--surface-2);
 }
-.body-editor-segment .tab {
+.body-editor-tab {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
   padding: 3px 10px;
   border: 0;
   border-radius: 6px;
-  margin: 0;
+  background: transparent;
+  color: var(--text-dim);
+  font: inherit;
   font-size: var(--fs-sm);
+  font-weight: 600;
+  cursor: pointer;
 }
-.body-editor-segment .tab:hover {
-  background: none;
+.body-editor-tab:hover {
   color: var(--text);
 }
-.body-editor-segment .tab[aria-selected='true'] {
+.body-editor-tab[aria-selected='true'] {
   background: var(--bg);
   color: var(--text);
   box-shadow: 0 0 0 1px var(--border-strong);
 }
-.body-editor-segment .tab:focus-visible {
+.body-editor-tab:focus-visible {
   outline: var(--focus-width) solid var(--accent);
   outline-offset: 1px;
 }
@@ -394,17 +345,13 @@ const conflicted = computed(() => session.state.value === 'conflict');
   left: 6px;
   width: min(380px, calc(100% - 12px));
   padding: 8px;
-  border: 1px solid var(--border-strong);
-  border-radius: var(--radius-float);
-  background: var(--surface);
-  box-shadow: var(--shadow-float);
 }
 .body-editor-pane[hidden] {
   display: none;
 }
 
 /* The editor's text is TipTap's own markup, inserted outside this component, so its rules reach it through :deep */
-.body-editor-visual :deep(.ProseMirror) {
+.body-editor-visual :deep(.body-editor-prose) {
   min-height: 120px;
   padding: 6px 10px 10px;
   outline: none;
@@ -413,51 +360,51 @@ const conflicted = computed(() => session.state.value === 'conflict');
   color: var(--text);
   overflow-wrap: anywhere;
 }
-.body-editor-visual :deep(.ProseMirror > :first-child) {
+.body-editor-visual :deep(.body-editor-prose > :first-child) {
   margin-top: 0;
 }
-.body-editor-visual :deep(.ProseMirror > :last-child) {
+.body-editor-visual :deep(.body-editor-prose > :last-child) {
   margin-bottom: 0;
 }
-.body-editor-visual :deep(.ProseMirror p),
-.body-editor-visual :deep(.ProseMirror ul),
-.body-editor-visual :deep(.ProseMirror ol),
-.body-editor-visual :deep(.ProseMirror pre) {
+.body-editor-visual :deep(p),
+.body-editor-visual :deep(ul),
+.body-editor-visual :deep(ol),
+.body-editor-visual :deep(pre) {
   margin: 0 0 10px;
 }
-.body-editor-visual :deep(.ProseMirror ul),
-.body-editor-visual :deep(.ProseMirror ol) {
+.body-editor-visual :deep(ul),
+.body-editor-visual :deep(ol) {
   padding-left: 20px;
 }
-.body-editor-visual :deep(.ProseMirror li + li) {
+.body-editor-visual :deep(li + li) {
   margin-top: 3px;
 }
-.body-editor-visual :deep(.ProseMirror li > p) {
+.body-editor-visual :deep(li > p) {
   margin: 0;
 }
-.body-editor-visual :deep(.ProseMirror h1),
-.body-editor-visual :deep(.ProseMirror h2),
-.body-editor-visual :deep(.ProseMirror h3),
-.body-editor-visual :deep(.ProseMirror h4),
-.body-editor-visual :deep(.ProseMirror h5),
-.body-editor-visual :deep(.ProseMirror h6) {
+.body-editor-visual :deep(h1),
+.body-editor-visual :deep(h2),
+.body-editor-visual :deep(h3),
+.body-editor-visual :deep(h4),
+.body-editor-visual :deep(h5),
+.body-editor-visual :deep(h6) {
   margin: 18px 0 6px;
 }
-.body-editor-visual :deep(.ProseMirror h1) {
+.body-editor-visual :deep(h1) {
   font-size: var(--fs-title);
 }
-.body-editor-visual :deep(.ProseMirror h2) {
+.body-editor-visual :deep(h2) {
   font-size: var(--fs-title-sm);
 }
-.body-editor-visual :deep(.ProseMirror h3) {
+.body-editor-visual :deep(h3) {
   font-size: 17px;
 }
-.body-editor-visual :deep(.ProseMirror h4),
-.body-editor-visual :deep(.ProseMirror h5),
-.body-editor-visual :deep(.ProseMirror h6) {
+.body-editor-visual :deep(h4),
+.body-editor-visual :deep(h5),
+.body-editor-visual :deep(h6) {
   font-size: var(--fs-ui);
 }
-.body-editor-visual :deep(.ProseMirror code) {
+.body-editor-visual :deep(code) {
   font-family: var(--font-mono);
   font-size: 0.86em;
   background: var(--surface-2);
@@ -465,49 +412,77 @@ const conflicted = computed(() => session.state.value === 'conflict');
   border-radius: 5px;
   padding: 0 4px;
 }
-.body-editor-visual :deep(.ProseMirror pre) {
+.body-editor-visual :deep(pre) {
   background: var(--surface-2);
   border: 1px solid var(--border);
   border-radius: var(--radius-sm);
   padding: 10px 12px;
   overflow-x: auto;
 }
-.body-editor-visual :deep(.ProseMirror pre code) {
+.body-editor-visual :deep(pre code) {
   border: 0;
   padding: 0;
   background: none;
 }
-.body-editor-visual :deep(.ProseMirror a) {
+.body-editor-visual :deep(a) {
   text-underline-offset: 2px;
 }
-.body-editor-visual :deep(.ProseMirror strong) {
+.body-editor-visual :deep(strong) {
   font-weight: 600;
 }
-.body-editor-visual :deep(.ProseMirror ul[data-type='taskList']) {
+.body-editor-visual :deep(ul[data-type='taskList']) {
   list-style: none;
   padding-left: 2px;
 }
-.body-editor-visual :deep(.ProseMirror ul[data-type='taskList'] li) {
+.body-editor-visual :deep(ul[data-type='taskList'] li) {
   display: flex;
   align-items: flex-start;
   gap: 8px;
 }
-.body-editor-visual :deep(.ProseMirror ul[data-type='taskList'] li > label) {
+.body-editor-visual :deep(ul[data-type='taskList'] li > label) {
   margin-top: 3px;
 }
-.body-editor-visual :deep(.ProseMirror ul[data-type='taskList'] li > div) {
+.body-editor-visual :deep(ul[data-type='taskList'] li > div) {
   flex: 1;
   min-width: 0;
 }
-.body-editor-visual :deep(.ProseMirror ul[data-type='taskList'] li > div > p) {
+.body-editor-visual :deep(ul[data-type='taskList'] li > div > p) {
   margin: 0;
 }
-.body-editor-visual :deep(.ProseMirror th > p),
-.body-editor-visual :deep(.ProseMirror td > p) {
+.body-editor-visual :deep(th > p),
+.body-editor-visual :deep(td > p) {
   margin: 0;
 }
-.body-editor-visual :deep(.ProseMirror .selectedCell) {
+/* Tiptap's table extension sets selectedCell on the cells in a selection */
+.body-editor-visual :deep(.selectedCell) {
   background: var(--accent-soft);
+}
+/* Tables, quotes and dividers read the same in the editor as in the rendered description */
+.body-editor-visual :deep(table) {
+  border-collapse: collapse;
+  margin: 0 0 10px;
+  font-size: var(--fs-md);
+}
+.body-editor-visual :deep(th),
+.body-editor-visual :deep(td) {
+  border: 1px solid var(--border-strong);
+  padding: 4px 10px;
+  text-align: left;
+}
+.body-editor-visual :deep(th) {
+  background: var(--surface-2);
+  white-space: nowrap;
+}
+.body-editor-visual :deep(blockquote) {
+  margin: 0 0 10px;
+  padding: 1px 0 1px 12px;
+  border-left: 3px solid var(--border-strong);
+  color: var(--text-dim);
+}
+.body-editor-visual :deep(hr) {
+  margin: 14px 0;
+  border: 0;
+  border-top: 1px solid var(--border-strong);
 }
 .body-editor-source {
   --text-area-min-height: 180px;
@@ -520,9 +495,6 @@ const conflicted = computed(() => session.state.value === 'conflict');
   }
 }
 .body-editor-footer {
-  display: flex;
-  justify-content: flex-end;
-  gap: 8px;
   padding: 8px 10px;
   border-top: 1px solid var(--border);
 }

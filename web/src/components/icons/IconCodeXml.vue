@@ -1,4 +1,4 @@
-<!-- Lucide "type", https://lucide.dev/icons/type -->
+<!-- Lucide "code-xml", https://lucide.dev/icons/code-xml -->
 <template>
   <svg
     width="1em"
@@ -11,8 +11,8 @@
     stroke-linejoin="round"
     aria-hidden="true"
   >
-    <path d="M12 4v16" />
-    <path d="M4 7V5a1 1 0 0 1 1-1h14a1 1 0 0 1 1 1v2" />
-    <path d="M9 20h6" />
+    <path d="m18 16 4-4-4-4" />
+    <path d="m6 8-4 4 4 4" />
+    <path d="m14.5 4-5 16" />
   </svg>
 </template>

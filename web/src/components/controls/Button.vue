@@ -6,8 +6,8 @@ import { computed } from 'vue';
 const props = defineProps({
   /**
    * `ghost`, `primary`, `outline`, `depressed`, `link` or `overlay`, or a contextual variant: `danger`, `secondary`,
-   * `success`, `warning` or `info`, quiet until hovered, or with `-solid` for a filled button. `bare` drops the button
-   * classes, for rows and menu items that style themselves.
+   * `success`, `warning` or `info`, quiet until hovered, with `-solid` for a filled button, or with `-soft` for a button on a 14% tint of its color, which reads on a colored banner.
+   * `bare` drops the button classes, for rows and menu items that style themselves.
    */
   variant: { type: String, default: 'ghost' },
   /** `x-small`, `small`, `default`, `large` or `x-large`. */
@@ -197,6 +197,43 @@ const sizeClasses = {
 .button-info-solid:hover {
   filter: var(--hover-filter);
 }
+/* Soft: the color at 14% opacity as the fill and as the text, 22% on hover, so it reads on a banner of the same color */
+.button-danger-soft {
+  --button-soft: var(--error);
+}
+.button-secondary-soft {
+  --button-soft: var(--secondary);
+}
+.button-success-soft {
+  --button-soft: var(--success);
+}
+.button-warning-soft {
+  --button-soft: var(--warning);
+}
+.button-info-soft {
+  --button-soft: var(--info);
+}
+.button-danger-soft,
+.button-secondary-soft,
+.button-success-soft,
+.button-warning-soft,
+.button-info-soft {
+  border-color: transparent;
+  background: color-mix(in srgb, var(--button-soft) 14%, transparent);
+  color: var(--button-soft);
+}
+.button-danger-soft:hover,
+.button-secondary-soft:hover,
+.button-success-soft:hover,
+.button-warning-soft:hover,
+.button-info-soft:hover,
+.button-danger-soft:active,
+.button-secondary-soft:active,
+.button-success-soft:active,
+.button-warning-soft:active,
+.button-info-soft:active {
+  background-color: color-mix(in srgb, var(--button-soft) 22%, transparent);
+}
 .button-overlay {
   background: var(--overlay-pill);
   color: var(--overlay-ink);
@@ -255,6 +292,11 @@ const sizeClasses = {
 .button-success::before,
 .button-warning::before,
 .button-info::before,
+.button-danger-soft::before,
+.button-secondary-soft::before,
+.button-success-soft::before,
+.button-warning-soft::before,
+.button-info-soft::before,
 .button[aria-pressed='true']::before,
 .button-overlay::before {
   background: none;

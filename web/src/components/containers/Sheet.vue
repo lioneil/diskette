@@ -4,7 +4,7 @@ const props = defineProps({
   tag: { type: String, default: 'div' },
   /** The background the sheet paints. */
   color: {
-    type: /** @type {import('vue').PropType<'surface' | 'surface-2' | 'bg' | 'primary' | 'secondary' | 'transparent' | 'sidebar' | 'info' | 'success' | 'warning' | 'error'>} */ (
+    type: /** @type {import('vue').PropType<'surface' | 'surface-2' | 'bg' | 'primary' | 'secondary' | 'transparent' | 'sidebar' | 'info' | 'success' | 'warning' | 'error' | 'info-soft' | 'success-soft' | 'warning-soft' | 'error-soft'>} */ (
       String
     ),
     default: 'surface',
@@ -101,6 +101,22 @@ const sides = { t: 'top', b: 'bottom', s: 'start', e: 'end' };
 
 .sheet-color-error {
   background: var(--error-soft);
+}
+
+.sheet-color-info-soft {
+  background: color-mix(in srgb, var(--info) 14%, transparent);
+}
+
+.sheet-color-success-soft {
+  background: color-mix(in srgb, var(--success) 14%, transparent);
+}
+
+.sheet-color-warning-soft {
+  background: color-mix(in srgb, var(--warning) 14%, transparent);
+}
+
+.sheet-color-error-soft {
+  background: color-mix(in srgb, var(--error) 14%, transparent);
 }
 
 .sheet-border {
