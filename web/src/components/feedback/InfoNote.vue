@@ -6,16 +6,14 @@ import { makeTypeProps } from '@/props/makeTypeProps.js';
 import { makeVariantProps } from '@/props/makeVariantProps.js';
 
 /** A small note with an info glyph. Attributes such as `role` pass to the paragraph. */
-const props = defineProps(
-  makeTypeProps(
-    makeVariantProps({
-      /** The color of the text: `info` or `warning`. With no type the text is the dim text color. */
-      type: { type: /** @type {import('vue').PropType<'info' | 'warning' | null>} */ (String), default: null },
-      /** `ghost`: the text and icon with no fill and no border. */
-      variant: { type: /** @type {import('vue').PropType<'ghost'>} */ (String), default: 'ghost' },
-    }),
-  ),
-);
+const props = defineProps({
+  ...makeTypeProps(),
+  ...makeVariantProps(),
+  /** The color of the text: `info` or `warning`. With no type the text is the dim text color. */
+  type: { type: /** @type {import('vue').PropType<'info' | 'warning' | null>} */ (String), default: null },
+  /** `ghost`: the text and icon with no fill and no border. */
+  variant: { type: /** @type {import('vue').PropType<'ghost'>} */ (String), default: 'ghost' },
+});
 </script>
 
 <template>

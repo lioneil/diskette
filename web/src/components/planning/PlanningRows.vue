@@ -13,26 +13,25 @@ import { makeItemsProps } from '@/props/makeItemsProps.js';
 /**
  * The ticket rows of one Planning group, as a list. An empty group says why it is empty instead.
  */
-const props = defineProps(
-  makeItemsProps({
-    /** The list's id, which the group's chevron controls. */
-    id: { type: String, required: true },
-    /** The tickets, in the order to show them. */
-    items: { type: /** @type {import('vue').PropType<import('@/api/tickets.js').Ticket[]>} */ (Array), required: true },
-    /** The key of a ticket that holds its code, also each row's key. */
-    itemValue: { type: String, default: 'code' },
-    /** What the list says when it has no rows. */
-    empty: { type: String, required: true },
-    /** The row list the rows belong to, `main` or `closed`, one Tab stop each. */
-    list: { type: /** @type {import('vue').PropType<'main' | 'closed'>} */ (String), default: 'main' },
-    /** Whether each row shows its drag handle. */
-    handle: { type: Boolean, default: false },
-    /** The code of the group the rows belong to, which a drag reads to name its target. */
-    group: { type: String, default: '' },
-    /** Whether the rows can be dragged to and from this list. */
-    draggable: { type: Boolean, default: false },
-  }),
-);
+const props = defineProps({
+  ...makeItemsProps(),
+  /** The list's id, which the group's chevron controls. */
+  id: { type: String, required: true },
+  /** The tickets, in the order to show them. */
+  items: { type: /** @type {import('vue').PropType<import('@/api/tickets.js').Ticket[]>} */ (Array), required: true },
+  /** The key of a ticket that holds its code, also each row's key. */
+  itemValue: { type: String, default: 'code' },
+  /** What the list says when it has no rows. */
+  empty: { type: String, required: true },
+  /** The row list the rows belong to, `main` or `closed`, one Tab stop each. */
+  list: { type: /** @type {import('vue').PropType<'main' | 'closed'>} */ (String), default: 'main' },
+  /** Whether each row shows its drag handle. */
+  handle: { type: Boolean, default: false },
+  /** The code of the group the rows belong to, which a drag reads to name its target. */
+  group: { type: String, default: '' },
+  /** Whether the rows can be dragged to and from this list. */
+  draggable: { type: Boolean, default: false },
+});
 
 const rows = useItems(props);
 

@@ -29,32 +29,28 @@ const factory = `const controlProps = {
 };
 
 /**
- * The props every form control declares, followed by the component's own.
+ * The props every form control declares. A component spreads this into defineProps and writes its own props after it.
  *
- * @template {Record<string, unknown>} [T={}]
- * @param {T} [own] - The component's own props, merged after the shared ones.
- * @returns {typeof controlProps & T} The options object for \`defineProps\`.
+ * @returns {typeof controlProps} The options object to spread into defineProps.
  */
-export const makeControlProps = (own) => ({ ...controlProps, .../** @type {T} */ (own) });
+export const makeControlProps = () => ({ ...controlProps });
 `;
-const withoutTemplate = factory.replace(' * @template {Record<string, unknown>} [T={}]\n', '');
 
 tester.run('props-shape', rule, {
   valid: [
     { filename: at('makeControlProps.js'), code: factory },
-    // A module constant that is not exported is not a second export.
+    // A factory needs no JSDoc.
     {
       filename: at('makeControlProps.js'),
-      code: 'const shared = { label: String };\n/** @template T */\nexport const makeControlProps = (own) => ({ ...shared, ...own });',
+      code: 'const shared = { label: String };\nexport const makeControlProps = () => ({ ...shared });',
     },
     // A function declaration is a factory too.
     {
       filename: at('makeControlProps.js'),
-      code: '/**\n * @template T\n * @param {T} [own]\n */\nexport function makeControlProps(own) {\n  return { ...own };\n}',
+      code: 'const shared = { label: String };\nexport function makeControlProps() {\n  return { ...shared };\n}',
     },
   ],
   invalid: [
-    { filename: at('makeControlProps.js'), code: withoutTemplate, errors: [{ messageId: 'template' }] },
     { filename: at('useControlProps.js'), code: factory, errors: [{ messageId: 'name' }] },
     { filename: at('control.js'), code: factory, errors: [{ messageId: 'name' }] },
     {
@@ -64,12 +60,12 @@ tester.run('props-shape', rule, {
     },
     {
       filename: at('makeControlProps.js'),
-      code: 'export default (own) => ({ ...own });',
+      code: 'export default () => ({ label: String });',
       errors: [{ messageId: 'exports' }],
     },
     {
       filename: at('makeControlProps.js'),
-      code: 'export const makeOtherProps = (own) => ({ ...own });',
+      code: 'export const makeOtherProps = () => ({ label: String });',
       errors: [{ messageId: 'exports' }],
     },
     {
@@ -84,7 +80,7 @@ tester.run('props-shape', rule, {
     },
     {
       filename: at('makeControlProps.js'),
-      code: "/** @template T */\nexport const makeControlProps = () => ({ label: { type: String, default: '' } });",
+      code: 'export const makeControlProps = (own) => ({ label: String, ...own });',
       errors: [{ messageId: 'param' }],
     },
   ],
@@ -94,17 +90,12 @@ if (tsParser) {
   const tsTester = new RuleTester({
     languageOptions: { parser: tsParser, ecmaVersion: 'latest', sourceType: 'module' },
   });
-  const tsFactory = `export const makeControlProps = <T extends object = object>(own?: T): typeof controlProps & T => ({
-  label: { type: String, default: '' },
-  hint: { type: String, default: '' },
-  disabled: { type: Boolean, default: false },
-  ...(own as T),
-});
+  const tsFactory = `export const makeControlProps = (): typeof controlProps => ({ ...controlProps });
 `;
 
   tsTester.run('props-shape (TypeScript)', rule, {
     valid: [
-      // The generic parameter holds the type, so no @template is needed.
+      // The factory returns the shared props' own type.
       { filename: at('makeControlProps.ts'), code: tsFactory },
       // A type export is not a second export.
       {
@@ -126,7 +117,7 @@ if (tsParser) {
       },
       {
         filename: at('makeControlProps.ts'),
-        code: 'export const makeControlProps = () => ({ label: String });',
+        code: 'export const makeControlProps = (own?: object) => ({ label: String, ...own });',
         errors: [{ messageId: 'param' }],
       },
       {

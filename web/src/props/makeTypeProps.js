@@ -12,10 +12,8 @@ const typeProps = {
 };
 
 /**
- * The `type` prop every component that paints a color declares, followed by the component's own.
+ * The `type` prop every component that paints a color declares. A component spreads this into `defineProps` and writes its own props after it.
  *
- * @template {Record<string, unknown>} [T={}]
- * @param {T} [own] - The component's own props, merged after the shared one.
- * @returns {typeof typeProps & T} The options object for `defineProps`.
+ * @returns {typeof typeProps} The options object to spread into defineProps.
  */
-export const makeTypeProps = (own) => ({ ...typeProps, .../** @type {T} */ (own) });
+export const makeTypeProps = () => ({ ...typeProps });

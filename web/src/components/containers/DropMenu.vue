@@ -27,25 +27,24 @@ import { makeItemsProps } from '@/props/makeItemsProps.js';
 // An item with submenu (items of the same shape, usually radio rows) shows a chevron and opens a second panel beside the
 // menu, named by submenuLabel. An item may also carry a badge, text after its label, and { separator: true } draws a
 // line the arrows skip. At desktop width a submenu also opens when the pointer rests on its item. At phone width the menu rises as a bottom sheet over a scrim, and a submenu replaces its rows.
-const props = defineProps(
-  makeItemsProps({
-    /** The rows of the menu, and the separators between them. */
-    items: {
-      type: /** @type {import('vue').PropType<import('@/composables/useDropMenu.js').MenuItem[]>} */ (Array),
-      required: true,
-    },
-    /** The key of an item that holds its label. */
-    itemTitle: { type: String, default: 'label' },
-    /** The key of an item that identifies it, which a pick is emitted with. */
-    itemValue: { type: String, default: 'key' },
-    /** The role of a row that sets none: `menuitem`, `menuitemcheckbox` or `menuitemradio`. */
-    role: { type: String, default: 'menuitemcheckbox' },
-    /** Whether the menu stays open after a pick: a checkbox menu stays open for more picks, a radio menu closes. */
-    keepOpen: { type: Boolean, default: true },
-    /** What a screen reader hears before the new label when a radio menu steps its choice from the closed trigger. */
-    name: { type: String, default: '' },
-  }),
-);
+const props = defineProps({
+  ...makeItemsProps(),
+  /** The rows of the menu, and the separators between them. */
+  items: {
+    type: /** @type {import('vue').PropType<import('@/composables/useDropMenu.js').MenuItem[]>} */ (Array),
+    required: true,
+  },
+  /** The key of an item that holds its label. */
+  itemTitle: { type: String, default: 'label' },
+  /** The key of an item that identifies it, which a pick is emitted with. */
+  itemValue: { type: String, default: 'key' },
+  /** The role of a row that sets none: `menuitem`, `menuitemcheckbox` or `menuitemradio`. */
+  role: { type: String, default: 'menuitemcheckbox' },
+  /** Whether the menu stays open after a pick: a checkbox menu stays open for more picks, a radio menu closes. */
+  keepOpen: { type: Boolean, default: true },
+  /** What a screen reader hears before the new label when a radio menu steps its choice from the closed trigger. */
+  name: { type: String, default: '' },
+});
 
 /**
  * Events the menu sends to the parent.

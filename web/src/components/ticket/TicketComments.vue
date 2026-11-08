@@ -6,23 +6,22 @@ import { useCommentThreads } from '@/composables/useCommentThreads.js';
 import { useItems } from '@/composables/useItems.js';
 import { makeItemsProps } from '@/props/makeItemsProps.js';
 
-const props = defineProps(
-  makeItemsProps({
-    /** The code of the ticket the comments belong to. */
-    code: { type: String, required: true },
-    /** The ticket's comments, replies included. */
-    items: {
-      type: /** @type {import('vue').PropType<import('@/api/tickets.js').Comment[]>} */ (Array),
-      required: true,
-    },
-    /** The key of a comment that holds its text. */
-    itemTitle: { type: String, default: 'body' },
-    /** The key of a comment that identifies it. */
-    itemValue: { type: String, default: 'id' },
-    /** The directory that relative links and images in a comment resolve against. */
-    root: { type: String, default: '' },
-  }),
-);
+const props = defineProps({
+  ...makeItemsProps(),
+  /** The code of the ticket the comments belong to. */
+  code: { type: String, required: true },
+  /** The ticket's comments, replies included. */
+  items: {
+    type: /** @type {import('vue').PropType<import('@/api/tickets.js').Comment[]>} */ (Array),
+    required: true,
+  },
+  /** The key of a comment that holds its text. */
+  itemTitle: { type: String, default: 'body' },
+  /** The key of a comment that identifies it. */
+  itemValue: { type: String, default: 'id' },
+  /** The directory that relative links and images in a comment resolve against. */
+  root: { type: String, default: '' },
+});
 
 const { threads } = useCommentThreads(useItems(props));
 </script>

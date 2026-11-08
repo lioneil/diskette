@@ -10,29 +10,27 @@ import { makeVariantProps } from '@/props/makeVariantProps.js';
  * take their content's width and the default slot fills the rest.
  */
 
-const props = defineProps(
-  makeTypeProps(
-    makeVariantProps({
-      /** The element to render, such as `header` or `div`. */
-      tag: { type: String, default: 'header' },
-      /** The background of a neutral bar, using the Sheet colors. A bar with a `type` paints that type instead. */
-      color: {
-        type: /** @type {import('vue').PropType<'surface' | 'surface-2' | 'bg' | 'sidebar'>} */ (String),
-        default: 'surface',
-      },
-      /** With a `type`: `soft`, `solid`, `outline` or `ghost`, as on the Sheet. */
-      variant: {
-        type: /** @type {import('vue').PropType<'soft' | 'solid' | 'outline' | 'ghost'>} */ (String),
-        default: 'soft',
-      },
-      /** The size of the bar: `compact` is 48px tall, `default` is at least 55px tall with wider padding. */
-      density: {
-        type: /** @type {import('vue').PropType<'compact' | 'default'>} */ (String),
-        default: 'default',
-      },
-    }),
-  ),
-);
+const props = defineProps({
+  ...makeTypeProps(),
+  ...makeVariantProps(),
+  /** The element to render, such as `header` or `div`. */
+  tag: { type: String, default: 'header' },
+  /** The background of a neutral bar, using the Sheet colors. A bar with a `type` paints that type instead. */
+  color: {
+    type: /** @type {import('vue').PropType<'surface' | 'surface-2' | 'bg' | 'sidebar'>} */ (String),
+    default: 'surface',
+  },
+  /** With a `type`: `soft`, `solid`, `outline` or `ghost`, as on the Sheet. */
+  variant: {
+    type: /** @type {import('vue').PropType<'soft' | 'solid' | 'outline' | 'ghost'>} */ (String),
+    default: 'soft',
+  },
+  /** The size of the bar: `compact` is 48px tall, `default` is at least 55px tall with wider padding. */
+  density: {
+    type: /** @type {import('vue').PropType<'compact' | 'default'>} */ (String),
+    default: 'default',
+  },
+});
 </script>
 
 <template>

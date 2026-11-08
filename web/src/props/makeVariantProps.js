@@ -13,11 +13,9 @@ const variantProps = {
 };
 
 /**
- * The `variant` prop every component that paints a treatment declares, followed by the component's own. A component that accepts fewer
- * variants, or defaults to another, declares its own `variant` key, which replaces this one.
+ * The `variant` prop every component that paints a treatment declares. A component spreads this into `defineProps` and writes its own props
+ * after it. A component that accepts fewer variants, or defaults to another, writes its own `variant` key after the spread, which replaces this one.
  *
- * @template {Record<string, unknown>} [T={}]
- * @param {T} [own] - The component's own props, merged after the shared one.
- * @returns {typeof variantProps & T} The options object for `defineProps`.
+ * @returns {typeof variantProps} The options object to spread into defineProps.
  */
-export const makeVariantProps = (own) => ({ ...variantProps, .../** @type {T} */ (own) });
+export const makeVariantProps = () => ({ ...variantProps });

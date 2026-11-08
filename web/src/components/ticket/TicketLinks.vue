@@ -23,23 +23,22 @@ import { makeItemsProps } from '@/props/makeItemsProps.js';
 // The tickets this one is linked to, grouped by how they are linked. The type and column come from
 // the board's list when that ticket is on it. Where the board may write, each link has a remove button and the
 // heading's Add button opens a form to add one. The component renders the Links heading and the list.
-const props = defineProps(
-  makeItemsProps({
-    /** The links of the ticket. */
-    items: { type: /** @type {import('vue').PropType<import('@/api/tickets.js').Link[]>} */ (Array), required: true },
-    /** The key of a link that holds the linked ticket's code. */
-    itemValue: { type: String, default: 'code' },
-    /** The code of the ticket whose links these are. */
-    code: { type: String, required: true },
-    /** The ticket writes of the board; without them the links are read only. */
-    writes: {
-      type: /** @type {import('vue').PropType<ReturnType<typeof import('@/composables/useTicketWrites.js').useTicketWrites>>} */ (
-        Object
-      ),
-      default: null,
-    },
-  }),
-);
+const props = defineProps({
+  ...makeItemsProps(),
+  /** The links of the ticket. */
+  items: { type: /** @type {import('vue').PropType<import('@/api/tickets.js').Link[]>} */ (Array), required: true },
+  /** The key of a link that holds the linked ticket's code. */
+  itemValue: { type: String, default: 'code' },
+  /** The code of the ticket whose links these are. */
+  code: { type: String, required: true },
+  /** The ticket writes of the board; without them the links are read only. */
+  writes: {
+    type: /** @type {import('vue').PropType<ReturnType<typeof import('@/composables/useTicketWrites.js').useTicketWrites>>} */ (
+      Object
+    ),
+    default: null,
+  },
+});
 
 const links = useItems(props);
 

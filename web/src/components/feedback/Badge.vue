@@ -3,17 +3,15 @@ import { makeTypeProps } from '@/props/makeTypeProps.js';
 import { makeVariantProps } from '@/props/makeVariantProps.js';
 
 /** A small pill that holds a count or a short word. With no type it is neutral. */
-const props = defineProps(
-  makeTypeProps(
-    makeVariantProps({
-      /** `soft` fills the pill, and `outline` draws a border with no fill. */
-      variant: {
-        type: /** @type {import('vue').PropType<'soft' | 'outline'>} */ (String),
-        default: 'soft',
-      },
-    }),
-  ),
-);
+const props = defineProps({
+  ...makeTypeProps(),
+  ...makeVariantProps(),
+  /** `soft` fills the pill, and `outline` draws a border with no fill. */
+  variant: {
+    type: /** @type {import('vue').PropType<'soft' | 'outline'>} */ (String),
+    default: 'soft',
+  },
+});
 </script>
 
 <template>

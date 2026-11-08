@@ -8,35 +8,33 @@ import { makeTypeProps } from '@/props/makeTypeProps.js';
 import { makeVariantProps } from '@/props/makeVariantProps.js';
 
 // A full-width banner. With pointAt it grows a caret that points up at the element with that id.
-const props = defineProps(
-  makeTypeProps(
-    makeVariantProps({
-      /** The color of the banner and its icon: `info`, `success`, `warning` or `error`. */
-      type: {
-        type: /** @type {import('vue').PropType<'info' | 'success' | 'warning' | 'error'>} */ (String),
-        default: 'info',
-        validator: (/** @type {string} */ v) => ['info', 'success', 'warning', 'error'].includes(v),
-      },
-      /** The treatment: `soft` (the default), `solid`, `outline` or `ghost`. */
-      variant: {
-        type: /** @type {import('vue').PropType<'soft' | 'solid' | 'outline' | 'ghost'>} */ (String),
-        default: 'soft',
-      },
-      /** The heading line. */
-      title: { type: String, required: true },
-      /** A line of detail under the title. */
-      body: { type: String, default: '' },
-      /** The id of the element the caret points at; no caret without it. */
-      pointAt: { type: String, default: '' },
-      /** `alert` interrupts a screen reader and `status` waits for a pause. */
-      role: { type: /** @type {import('vue').PropType<'alert' | 'status'>} */ (String), default: 'alert' },
-      /** Drops the shrink lock and the enter and leave animations, for a banner inside another surface. */
-      inset: { type: Boolean, default: false },
-      /** The edge the banner sits on, which takes the border that faces the content. */
-      location: { type: /** @type {import('vue').PropType<'top' | 'bottom'>} */ (String), default: 'top' },
-    }),
-  ),
-);
+const props = defineProps({
+  ...makeTypeProps(),
+  ...makeVariantProps(),
+  /** The color of the banner and its icon: `info`, `success`, `warning` or `error`. */
+  type: {
+    type: /** @type {import('vue').PropType<'info' | 'success' | 'warning' | 'error'>} */ (String),
+    default: 'info',
+    validator: (/** @type {string} */ v) => ['info', 'success', 'warning', 'error'].includes(v),
+  },
+  /** The treatment: `soft` (the default), `solid`, `outline` or `ghost`. */
+  variant: {
+    type: /** @type {import('vue').PropType<'soft' | 'solid' | 'outline' | 'ghost'>} */ (String),
+    default: 'soft',
+  },
+  /** The heading line. */
+  title: { type: String, required: true },
+  /** A line of detail under the title. */
+  body: { type: String, default: '' },
+  /** The id of the element the caret points at; no caret without it. */
+  pointAt: { type: String, default: '' },
+  /** `alert` interrupts a screen reader and `status` waits for a pause. */
+  role: { type: /** @type {import('vue').PropType<'alert' | 'status'>} */ (String), default: 'alert' },
+  /** Drops the shrink lock and the enter and leave animations, for a banner inside another surface. */
+  inset: { type: Boolean, default: false },
+  /** The edge the banner sits on, which takes the border that faces the content. */
+  location: { type: /** @type {import('vue').PropType<'top' | 'bottom'>} */ (String), default: 'top' },
+});
 
 const root = useTemplateRef('root');
 const caretStyle = useCaretTo(useComponentElement(root), props.pointAt);

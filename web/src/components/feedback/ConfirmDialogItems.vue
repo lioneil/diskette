@@ -8,19 +8,18 @@ import { useItems } from '@/composables/useItems.js';
 import { makeItemsProps } from '@/props/makeItemsProps.js';
 
 /** The tickets a confirm dialog lists: a code, a title and the points, one row each in a scrolling panel. */
-const props = defineProps(
-  makeItemsProps({
-    /** The rows, each with the ticket's `code`, its `title` and its `points`. */
-    items: {
-      type: /** @type {import('vue').PropType<{ code: string, title: string, points?: number | null }[]>} */ (Array),
-      required: true,
-    },
-    /** The key of an item that holds its code, also each row's key. */
-    itemValue: { type: String, default: 'code' },
-    /** A CSS length; the panel scrolls when its rows are taller. */
-    maxHeight: { type: String, default: '320px' },
-  }),
-);
+const props = defineProps({
+  ...makeItemsProps(),
+  /** The rows, each with the ticket's `code`, its `title` and its `points`. */
+  items: {
+    type: /** @type {import('vue').PropType<{ code: string, title: string, points?: number | null }[]>} */ (Array),
+    required: true,
+  },
+  /** The key of an item that holds its code, also each row's key. */
+  itemValue: { type: String, default: 'code' },
+  /** A CSS length; the panel scrolls when its rows are taller. */
+  maxHeight: { type: String, default: '320px' },
+});
 
 const rows = useItems(props);
 

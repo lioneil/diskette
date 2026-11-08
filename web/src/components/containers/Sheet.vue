@@ -2,50 +2,48 @@
 import { makeTypeProps } from '@/props/makeTypeProps.js';
 import { makeVariantProps } from '@/props/makeVariantProps.js';
 
-const props = defineProps(
-  makeTypeProps(
-    makeVariantProps({
-      /** The element to render, such as `section`, `nav` or `aside`. */
-      tag: { type: String, default: 'div' },
-      /** The background of a neutral surface. A sheet with a `type` paints that type instead. */
-      color: {
-        type: /** @type {import('vue').PropType<'surface' | 'surface-2' | 'bg' | 'primary' | 'secondary' | 'transparent' | 'sidebar'>} */ (
-          String
-        ),
-        default: 'surface',
-      },
-      /** With a `type`: `soft` fills with its 14% tint, `solid` fills with the type color, `outline` draws a type-colored border, and `ghost` paints nothing. */
-      variant: {
-        type: /** @type {import('vue').PropType<'soft' | 'solid' | 'outline' | 'ghost'>} */ (String),
-        default: 'soft',
-      },
-      /** Which borders to draw: `true` for all sides, or one side: `t` top, `b` bottom, `s` inline start, `e` inline end. */
-      border: {
-        type: /** @type {import('vue').PropType<boolean | 't' | 'b' | 's' | 'e'>} */ ([Boolean, String]),
-        default: false,
-      },
-      /** The color of the border. */
-      borderColor: {
-        type: /** @type {import('vue').PropType<'default' | 'strong'>} */ (String),
-        default: 'default',
-      },
-      /** The corner radius, on the radius token scale. */
-      rounded: {
-        type: /** @type {import('vue').PropType<'none' | 'x-small' | 'control' | 'small' | 'button' | 'float' | 'default' | 'dialog' | 'x-large' | 'pill'>} */ (
-          String
-        ),
-        default: 'none',
-      },
-      /** The shadow, on the shadow token scale. */
-      elevation: {
-        type: /** @type {import('vue').PropType<'none' | 'rest' | 'raise' | 'toast' | 'float' | 'dialog' | 'panel'>} */ (
-          String
-        ),
-        default: 'none',
-      },
-    }),
-  ),
-);
+const props = defineProps({
+  ...makeTypeProps(),
+  ...makeVariantProps(),
+  /** The element to render, such as `section`, `nav` or `aside`. */
+  tag: { type: String, default: 'div' },
+  /** The background of a neutral surface. A sheet with a `type` paints that type instead. */
+  color: {
+    type: /** @type {import('vue').PropType<'surface' | 'surface-2' | 'bg' | 'primary' | 'secondary' | 'transparent' | 'sidebar'>} */ (
+      String
+    ),
+    default: 'surface',
+  },
+  /** With a `type`: `soft` fills with its 14% tint, `solid` fills with the type color, `outline` draws a type-colored border, and `ghost` paints nothing. */
+  variant: {
+    type: /** @type {import('vue').PropType<'soft' | 'solid' | 'outline' | 'ghost'>} */ (String),
+    default: 'soft',
+  },
+  /** Which borders to draw: `true` for all sides, or one side: `t` top, `b` bottom, `s` inline start, `e` inline end. */
+  border: {
+    type: /** @type {import('vue').PropType<boolean | 't' | 'b' | 's' | 'e'>} */ ([Boolean, String]),
+    default: false,
+  },
+  /** The color of the border. */
+  borderColor: {
+    type: /** @type {import('vue').PropType<'default' | 'strong'>} */ (String),
+    default: 'default',
+  },
+  /** The corner radius, on the radius token scale. */
+  rounded: {
+    type: /** @type {import('vue').PropType<'none' | 'x-small' | 'control' | 'small' | 'button' | 'float' | 'default' | 'dialog' | 'x-large' | 'pill'>} */ (
+      String
+    ),
+    default: 'none',
+  },
+  /** The shadow, on the shadow token scale. */
+  elevation: {
+    type: /** @type {import('vue').PropType<'none' | 'rest' | 'raise' | 'toast' | 'float' | 'dialog' | 'panel'>} */ (
+      String
+    ),
+    default: 'none',
+  },
+});
 
 const sides = { t: 'top', b: 'bottom', s: 'start', e: 'end' };
 </script>

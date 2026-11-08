@@ -16,42 +16,39 @@ import { makeVariantProps } from '@/props/makeVariantProps.js';
 // "Priority: High", is its accessible name and tooltip. With items it opens that menu; without, it emits open for
 // the popover it opens, and expanded says the popover is shown. readOnly makes it plain text, and to makes it
 // a link instead.
-const props = defineProps(
-  makeTypeProps(
-    makeVariantProps(
-      makeItemsProps({
-        /** The field the chip shows; the chip carries it as `data-f`. */
-        field: { type: String, required: true },
-        /** The chip's accessible name and tooltip, such as "Priority: High". */
-        label: { type: String, required: true },
-        /** The menu's items; the chip opens a popover instead when there are none. */
-        items: {
-          type: /** @type {import('vue').PropType<import('@/composables/useDropMenu.js').MenuItem[] | null>} */ (Array),
-          default: null,
-        },
-        /** The key of an item that holds its label. */
-        itemTitle: { type: String, default: 'label' },
-        /** The key of an item that identifies it. */
-        itemValue: { type: String, default: 'key' },
-        /** The role of the menu's items. */
-        role: { type: String, default: 'menuitemradio' },
-        /** Whether the popover the chip opens is shown. */
-        expanded: { type: Boolean, default: false },
-        /** Draws the chip as plain text. */
-        readOnly: { type: Boolean, default: false },
-        /** A route the chip links to. */
-        to: { type: String, default: null },
-        /** `error` draws the chip in the error color. */
-        type: { type: /** @type {import('vue').PropType<'error' | null>} */ (String), default: null },
-        /** `outline` has a solid border, `plain` has none, and `dashed` has a dashed border for an add action. */
-        variant: {
-          type: /** @type {import('vue').PropType<'outline' | 'plain' | 'dashed'>} */ (String),
-          default: 'outline',
-        },
-      }),
-    ),
-  ),
-);
+const props = defineProps({
+  ...makeTypeProps(),
+  ...makeVariantProps(),
+  ...makeItemsProps(),
+  /** The field the chip shows; the chip carries it as `data-f`. */
+  field: { type: String, required: true },
+  /** The chip's accessible name and tooltip, such as "Priority: High". */
+  label: { type: String, required: true },
+  /** The menu's items; the chip opens a popover instead when there are none. */
+  items: {
+    type: /** @type {import('vue').PropType<import('@/composables/useDropMenu.js').MenuItem[] | null>} */ (Array),
+    default: null,
+  },
+  /** The key of an item that holds its label. */
+  itemTitle: { type: String, default: 'label' },
+  /** The key of an item that identifies it. */
+  itemValue: { type: String, default: 'key' },
+  /** The role of the menu's items. */
+  role: { type: String, default: 'menuitemradio' },
+  /** Whether the popover the chip opens is shown. */
+  expanded: { type: Boolean, default: false },
+  /** Draws the chip as plain text. */
+  readOnly: { type: Boolean, default: false },
+  /** A route the chip links to. */
+  to: { type: String, default: null },
+  /** `error` draws the chip in the error color. */
+  type: { type: /** @type {import('vue').PropType<'error' | null>} */ (String), default: null },
+  /** `outline` has a solid border, `plain` has none, and `dashed` has a dashed border for an add action. */
+  variant: {
+    type: /** @type {import('vue').PropType<'outline' | 'plain' | 'dashed'>} */ (String),
+    default: 'outline',
+  },
+});
 
 /**
  * `pick` and `step` pass the menu's events, and `open` is sent when the chip that opens a popover is pressed.

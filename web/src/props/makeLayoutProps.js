@@ -11,10 +11,8 @@ const layoutProps = {
 };
 
 /**
- * The props every layout primitive declares, followed by the component's own.
+ * The props every layout primitive declares. A component spreads this into `defineProps` and writes its own props after it.
  *
- * @template {Record<string, unknown>} [T={}]
- * @param {T} [own] - The component's own props, merged after the shared ones.
- * @returns {typeof layoutProps & T} The options object for `defineProps`.
+ * @returns {typeof layoutProps} The options object to spread into defineProps.
  */
-export const makeLayoutProps = (own) => ({ ...layoutProps, .../** @type {T} */ (own) });
+export const makeLayoutProps = () => ({ ...layoutProps });

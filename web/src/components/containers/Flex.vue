@@ -1,28 +1,27 @@
 <script setup>
 import { makeLayoutProps } from '@/props/makeLayoutProps.js';
 
-const props = defineProps(
-  makeLayoutProps({
-    /** The main axis. */
-    direction: { type: /** @type {import('vue').PropType<'row' | 'column'>} */ (String), default: 'row' },
-    /** How children line up on the cross axis. */
-    align: {
-      type: /** @type {import('vue').PropType<'start' | 'center' | 'end' | 'baseline' | 'stretch'>} */ (String),
-      default: 'stretch',
-    },
-    /** How children spread along the main axis. */
-    justify: {
-      type: /** @type {import('vue').PropType<'start' | 'center' | 'end' | 'space-between' | 'space-around' | 'space-evenly'>} */ (
-        String
-      ),
-      default: 'start',
-    },
-    /** Whether children wrap onto new lines. */
-    wrap: { type: Boolean, default: false },
-    /** Whether the container flows inline with surrounding content instead of filling the line. */
-    inline: { type: Boolean, default: false },
-  }),
-);
+const props = defineProps({
+  ...makeLayoutProps(),
+  /** The main axis. */
+  direction: { type: /** @type {import('vue').PropType<'row' | 'column'>} */ (String), default: 'row' },
+  /** How children line up on the cross axis. */
+  align: {
+    type: /** @type {import('vue').PropType<'start' | 'center' | 'end' | 'baseline' | 'stretch'>} */ (String),
+    default: 'stretch',
+  },
+  /** How children spread along the main axis. */
+  justify: {
+    type: /** @type {import('vue').PropType<'start' | 'center' | 'end' | 'space-between' | 'space-around' | 'space-evenly'>} */ (
+      String
+    ),
+    default: 'start',
+  },
+  /** Whether children wrap onto new lines. */
+  wrap: { type: Boolean, default: false },
+  /** Whether the container flows inline with surrounding content instead of filling the line. */
+  inline: { type: Boolean, default: false },
+});
 </script>
 
 <template>

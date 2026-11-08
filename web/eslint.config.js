@@ -184,7 +184,6 @@ export default [
           require: { ArrowFunctionExpression: false, FunctionExpression: false, FunctionDeclaration: false },
           contexts: [
             'CallExpression[callee.name="defineProps"] > ObjectExpression > Property',
-            'CallExpression[callee.name="defineProps"] > CallExpression > ObjectExpression > Property',
             'VariableDeclaration:has(VariableDeclarator > CallExpression[callee.name="defineEmits"])',
           ],
         },

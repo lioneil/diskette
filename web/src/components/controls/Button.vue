@@ -5,36 +5,34 @@ import { makeVariantProps } from '@/props/makeVariantProps.js';
 /**
  * A Gesso button. It renders a router link when `to` is set, an anchor when `href` is set, and a button otherwise.
  */
-const props = defineProps(
-  makeTypeProps(
-    makeVariantProps({
-      /**
-       * `ghost` is quiet until hovered, `solid` fills with the type color, `soft` sits on a 14% tint of the type color, which reads on a colored banner,
-       * and `outline` draws a border. `depressed`, `link` and `overlay` are looks of their own, and `plain` drops the button classes, for rows and
-       * menu items that style themselves.
-       */
-      variant: {
-        type: /** @type {import('vue').PropType<'ghost' | 'solid' | 'soft' | 'outline' | 'plain' | 'depressed' | 'link' | 'overlay'>} */ (
-          String
-        ),
-        default: 'ghost',
-      },
-      /** `x-small`, `small`, `default`, `large` or `x-large`. */
-      size: {
-        type: /** @type {import('vue').PropType<'x-small' | 'small' | 'default' | 'large' | 'x-large'>} */ (String),
-        default: 'default',
-      },
-      /** Squares the padding for a button that holds only an icon. Give it an `aria-label`. */
-      icon: { type: Boolean, default: false },
-      /** Pressed state. When given, true or false, the button carries `aria-pressed` with that value, for a toggle. */
-      active: { type: Boolean, default: undefined },
-      /** A route location. The button renders as a `router-link`. */
-      to: { type: [String, Object], default: null },
-      /** A URL. The button renders as an anchor, unless `to` is set. */
-      href: { type: String, default: null },
-    }),
-  ),
-);
+const props = defineProps({
+  ...makeTypeProps(),
+  ...makeVariantProps(),
+  /**
+   * `ghost` is quiet until hovered, `solid` fills with the type color, `soft` sits on a 14% tint of the type color, which reads on a colored banner,
+   * and `outline` draws a border. `depressed`, `link` and `overlay` are looks of their own, and `plain` drops the button classes, for rows and
+   * menu items that style themselves.
+   */
+  variant: {
+    type: /** @type {import('vue').PropType<'ghost' | 'solid' | 'soft' | 'outline' | 'plain' | 'depressed' | 'link' | 'overlay'>} */ (
+      String
+    ),
+    default: 'ghost',
+  },
+  /** `x-small`, `small`, `default`, `large` or `x-large`. */
+  size: {
+    type: /** @type {import('vue').PropType<'x-small' | 'small' | 'default' | 'large' | 'x-large'>} */ (String),
+    default: 'default',
+  },
+  /** Squares the padding for a button that holds only an icon. Give it an `aria-label`. */
+  icon: { type: Boolean, default: false },
+  /** Pressed state. When given, true or false, the button carries `aria-pressed` with that value, for a toggle. */
+  active: { type: Boolean, default: undefined },
+  /** A route location. The button renders as a `router-link`. */
+  to: { type: [String, Object], default: null },
+  /** A URL. The button renders as an anchor, unless `to` is set. */
+  href: { type: String, default: null },
+});
 
 /** The one address attribute the root takes: a router link computes its own `href`. */
 const link = computed(() => (props.to && { to: props.to }) || (props.href && { href: props.href }) || {});

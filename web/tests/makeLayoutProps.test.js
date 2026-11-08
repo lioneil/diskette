@@ -10,16 +10,4 @@ describe('makeLayoutProps', () => {
     expect(props.gap.default).toBe('default');
     expect(props.gap.type).toBe(String);
   });
-
-  it("adds the caller's own props after the shared ones", () => {
-    expect(Object.keys(makeLayoutProps({ columns: { type: Number, default: 1 } }))).toEqual(['tag', 'gap', 'columns']);
-  });
-
-  it('lets an own prop replace a shared one', () => {
-    expect(makeLayoutProps({ tag: { type: String, default: 'nav' } }).tag.default).toBe('nav');
-  });
-
-  it('returns only the shared props without an argument', () => {
-    expect(Object.keys(makeLayoutProps())).toEqual(['tag', 'gap']);
-  });
 });
