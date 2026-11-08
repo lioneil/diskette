@@ -269,13 +269,6 @@ a.card.interactive, .card.interactive { display: block; color: inherit; text-dec
 .pages .button { min-width: 34px; font-variant-numeric: tabular-nums; }
 
 /* ---------- App shell widgets ---------- */
-.sidebar { width: 264px; flex-shrink: 0; display: flex; flex-direction: column; gap: 10px; padding: 18px 0; border-right: 1px solid var(--border); background: var(--sidebar); }
-.nav-row { position: relative; display: flex; align-items: center; gap: 9px; padding: 9px 11px; border-radius: var(--radius-sm); color: var(--text-dim); font-size: var(--fs-md); text-decoration: none; transition: background var(--dur-instant), color var(--dur-instant); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.nav-row:hover { background: var(--hover); color: var(--text); }
-.nav-row[aria-current="page"], .nav-row.active { background: var(--accent-soft); color: var(--accent); }
-.nav-row svg { font-size: 16px; }
-.nav-row .kebab { margin-left: auto; opacity: 0; }
-.nav-row:hover .kebab, .nav-row:focus-within .kebab { opacity: 1; }
 
 .page-head { min-height: 67px; display: flex; flex-direction: column; justify-content: center; padding: 18px 22px; }
 .page-head .top { display: flex; align-items: center; gap: 8px; }
