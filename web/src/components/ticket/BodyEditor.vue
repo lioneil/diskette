@@ -92,7 +92,7 @@ const conflicted = computed(() => session.state.value === 'conflict');
                 v-for="t in group"
                 :key="t.name"
                 icon
-                size="small"
+                size="x-small"
                 class="body-editor-tool"
                 :data-tool="t.name"
                 :aria-label="t.label"
