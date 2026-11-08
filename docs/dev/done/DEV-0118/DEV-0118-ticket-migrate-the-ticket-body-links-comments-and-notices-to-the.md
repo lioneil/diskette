@@ -8,10 +8,11 @@ labels: [web, style-guide, components]
 points: 8
 parent: DEV-0094
 created: 2026-11-04T15:55:34+08:00
-updated: 2026-11-08T16:24:29+08:00
+updated: 2026-11-08T21:04:39+08:00
 links: {blocks: [DEV-0113]}
 sprint: SPRINT-0003
 rank: 7168
+resolved: 2026-11-08T21:04:39+08:00
 ---
 
 Part of DEV-0094, the migration of `web/` to the Coding Style Guide in `docs/wiki/coding/`. The audit behind the numbers is the epic's analysis document, section "Molecule audit: primitives, atoms and repeated markup", subsection "Per ticket". Split from DEV-0107: this ticket migrates the body, links, comments and notices of `components/ticket/`, DEV-0107 the drawer and field components. The shared components used here are built in DEV-0117, which blocks this ticket.
