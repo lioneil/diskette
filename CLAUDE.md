@@ -20,6 +20,27 @@ make hooks
 
 Estimate tickets on the Fibonacci scale: 1, 2, 3, 5, 8 or 13. At 8, look for natural breaking points and split the ticket, or accept the 8 when it does not divide cleanly. At 13, break the ticket down before starting it. The details are in `docs/wiki/process/story-points.md`.
 
+Points are a relative size; hours only plan capacity. With agents, one point is about 15 minutes of joint time (agent work plus the user's reviews), so an 8 is about 2 hours. Without agents it is 5 hours, and an 8 is a week. SPRINT-0003 measured the agent rate, and its sizes held relative to each other.
+
+Before pointing a sweep or close-out ticket, audit the code it covers. Titles like "follow the icons guide" or "close out the migration" have hidden a 73-call-site sweep and a whole ticket of undone work.
+
+## Sprints
+
+Sprints are one week, with about 90 points committed. 40 hours at 4 points an hour is 160; about 75% of a day goes to ticket work, which leaves 120; work found during a sprint has added about a third to the commitment, which leaves 90. Take 2 points off for each hour under 40 the user can give the week.
+
+## Lessons for agent briefs
+
+Each line comes from a regression a final review or the user caught. Every implementation brief includes them.
+
+- A new `Flex` or `Grid` that replaces markup with no gap passes `gap="none"`: `makeLayoutProps` defaults `gap` to `default` (12 px).
+- When a shared default changes, update every caller that spelled out the old value, and check every caller that relied on it.
+- Never add a class, a lint suppression or a rule exception only to make lint pass. Use the primitive's prop, or fix the markup.
+- Before adding a component, search for its kebab-case name as an existing class: `local/no-shared-class` gives a same-named class to the new component and fails every other user of it.
+- A claim that the code "already does X", in a spec, shape or brief, cites the file and the function that does it.
+- A brief lists every visible change the user approved; any other visible difference is a regression to fix.
+- Servers run in the foreground and are stopped before the agent finishes; none is left running.
+- Branch from an up-to-date `origin/main`, and push a ticket-filing commit before branching from it.
+
 ## Coding standards
 
 Before writing or reviewing code, read `docs/wiki/coding/README.md` and the guide for the stack you are touching: `docs/wiki/coding/vue/` for `web/`, on top of `docs/wiki/coding/javascript/`. The folder is an installed copy of the `codrasil/coding` guides, replaced on every install, so never edit it here: changes go to the `codrasil/coding` repository and come back through `install.sh`.
