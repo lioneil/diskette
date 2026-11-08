@@ -1,59 +1,42 @@
 <script setup>
-import Avatar from '@/components/images/Avatar.vue';
+import Flex from '@/components/containers/Flex.vue';
+import Grid from '@/components/containers/Grid.vue';
+import RelativeTime from '@/components/controls/RelativeTime.vue';
 import Markdown from '@/components/document/Markdown.vue';
-import { useFormat } from '@/composables/useFormat.js';
+import Avatar from '@/components/images/Avatar.vue';
 
 // One comment: author, time and Markdown body. The default slot holds the replies under a top comment.
 defineProps({
+  /** The comment: `id`, `author`, `created`, `body` and `path`. */
   comment: { type: Object, required: true },
+  /** The directory that relative links and images in the comment resolve against. */
   root: { type: String, default: '' },
 });
-
-const { relativeTime, formatDate } = useFormat();
 </script>
 
 <template>
-  <div class="comment-item" :data-id="comment.id">
-    <Avatar :handle="comment.author" />
-    <div>
-      <div class="who">
-        <b>{{ comment.author }}</b>
-        <time :datetime="comment.created" :title="formatDate(comment.created)">{{
-          relativeTime(comment.created)
-        }}</time>
-      </div>
-      <Markdown :source="comment.body" :path="comment.path" :root="root" />
-    </div>
+  <Grid template="auto 1fr" gap="default" :data-id="comment.id" data-component="CommentItem">
+    <Avatar :handle="comment.author" size="large" />
+    <Flex direction="column" gap="x-small">
+      <Flex align="baseline" gap="small" wrap class="comment-item-byline">
+        <strong class="comment-item-author">{{ comment.author }}</strong>
+        <RelativeTime :iso="comment.created" class="comment-item-time" />
+      </Flex>
+      <Markdown :source="comment.body" :path="comment.path" :root="root" size="small" />
+    </Flex>
     <slot />
-  </div>
+  </Grid>
 </template>
 
 <style scoped>
-.comment-item {
-  display: grid;
-  grid-template-columns: 28px 1fr;
-  gap: 10px;
-}
-.comment-item .avatar {
-  width: 28px;
-  height: 28px;
-}
-.comment-item .who {
-  display: flex;
+.comment-item-byline {
   font-size: var(--fs-md);
-  gap: 6px;
-  flex-wrap: wrap;
-  align-items: baseline;
 }
-.comment-item .who b {
+.comment-item-author {
   font-weight: 600;
 }
-.comment-item .who time {
+.comment-item-time {
   font-size: var(--fs-xs);
   color: var(--text-dim);
-}
-.comment-item .markdown {
-  margin-top: 2px;
-  font-size: var(--fs-md);
 }
 </style>

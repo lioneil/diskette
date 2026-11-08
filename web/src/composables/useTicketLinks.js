@@ -49,7 +49,7 @@ export const useTicketLinks = (links, code, writes) => {
   // next row's remove button, or to Add link when no row follows.
   const unlink = async (e, kind, target) => {
     const button = e.currentTarget;
-    const list = button.closest('.ticket-links-groups');
+    const list = button.closest('[data-component="TicketLinks"]');
     const at = [...list.querySelectorAll('.ticket-links-unlink')].indexOf(button);
     if (!(await writes.unlink(code(), { kind, code: target }))) return;
     await nextTick();

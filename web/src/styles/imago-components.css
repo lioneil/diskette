@@ -35,21 +35,16 @@ a { color: var(--accent); }
 
 /* ---------- Fields ---------- */
 .field-hint { font-size: 12px; color: var(--text-dim); margin: 0; }
-.input, .select, .textarea {
+.input, .textarea {
   width: 100%; background: var(--bg); border: 1px solid var(--border-strong); border-radius: var(--radius-control);
   color: var(--text); padding: 9px 11px; font: inherit; font-size: var(--fs-ui); outline: none;
   transition: border-color var(--dur-fast) var(--ease), box-shadow var(--dur-fast) var(--ease);
 }
 .input::placeholder, .textarea::placeholder { color: var(--text-dim); }
-.input:focus, .select:focus, .textarea:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(var(--accent-rgb), 0.14); }
-.input:disabled, .select:disabled, .textarea:disabled { background: var(--surface-2); color: var(--text-dim); cursor: not-allowed; }
+.input:focus, .textarea:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(var(--accent-rgb), 0.14); }
+.input:disabled, .textarea:disabled { background: var(--surface-2); color: var(--text-dim); cursor: not-allowed; }
 .textarea { resize: vertical; min-height: 84px; line-height: 1.45; }
-.select {
-  appearance: none; cursor: pointer; padding-right: 32px;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23888' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
-  background-repeat: no-repeat; background-position: right 10px center;
-}
-.field.invalid .input, .field.invalid .textarea, .field.invalid .select { border-color: var(--error); }
+.field.invalid .input, .field.invalid .textarea { border-color: var(--error); }
 .field.invalid .input:focus { box-shadow: 0 0 0 3px color-mix(in srgb, var(--error) 18%, transparent); }
 .field.invalid .field-hint { color: var(--error); display: flex; gap: 5px; align-items: center; }
 .field.valid .input { border-color: var(--success); }
@@ -488,7 +483,6 @@ a { color: var(--accent); }
 .kd-grid { display: grid; grid-template-columns: 92px 1fr; gap: 10px 12px; align-items: center; margin: 0 0 18px; font-size: 13px; }
 .kd-grid dt { color: var(--text-dim); }
 .kd-grid dd { margin: 0; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; min-width: 0; }
-.kd-grid .select { padding: 5px 30px 5px 9px; font-size: 13px; }
 .kd-grid .segmented .button { padding: 4px 9px; font-size: 12px; }
 .kd-desc { margin: 0; font-size: var(--fs-md); line-height: 1.55; color: var(--text); }
 .checklist { display: flex; flex-direction: column; gap: 8px; margin-top: 10px; }
@@ -616,7 +610,6 @@ a { color: var(--accent); }
 .lesson-row .n { width: 18px; flex-shrink: 0; font-size: 12px; font-weight: 600; color: var(--text-dim); font-variant-numeric: tabular-nums; }
 .lesson-row input { flex: 1; min-width: 0; padding: 6px 6px; border: 0; border-radius: 6px; background: transparent; color: var(--text); font: inherit; font-size: var(--fs-ui); outline: none; }
 .lesson-row input:focus-visible { box-shadow: 0 0 0 2px var(--accent); }
-.lesson-row .select { width: auto; padding: 5px 28px 5px 9px; font-size: 13px; background-position: right 7px center; }
 .review-sec { padding: 14px 0; border-top: 1px solid var(--border); }
 .review-sec:first-child { border-top: 0; padding-top: 0; }
 .review-sec header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
@@ -804,7 +797,6 @@ a { color: var(--accent); }
 .dash-filters { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
 .dash-filters .segmented { max-width: 100%; overflow-x: auto; scrollbar-width: none; }
 .dash-filters .segmented .button { flex-shrink: 0; }
-.dash-filters .select { width: auto; padding-top: 7px; padding-bottom: 7px; font-size: 13px; }
 .dash-top { display: grid; grid-template-columns: minmax(220px, 1.1fr) repeat(auto-fit, minmax(170px, 1fr)); gap: 14px; align-items: stretch; }
 .dash-top .hero-fig { justify-content: center; padding: 6px 4px; }
 .dash-top { transition: opacity var(--dur) var(--ease); }
@@ -975,7 +967,6 @@ a.lms-lesson:hover { background: var(--hover); }
 .tv-table .task button { padding: 0; border: 0; background: none; color: var(--text); font: inherit; font-weight: 500; text-align: left; cursor: pointer; }
 .tv-table .task button:hover { text-decoration: underline; text-underline-offset: 3px; }
 .tv-table .task small { display: block; font-size: var(--fs-xs); color: var(--text-dim); font-variant-numeric: tabular-nums; }
-.tv-table .select { width: auto; padding: 5px 28px 5px 9px; font-size: 13px; background-position: right 7px center; }
 .tv-table tbody tr.selected td { background: color-mix(in srgb, var(--accent) 7%, var(--surface)); }
 .tv-table .grp th { padding: 0; background: var(--surface-2); }
 .tv-table .grp .gh { display: flex; align-items: center; }
