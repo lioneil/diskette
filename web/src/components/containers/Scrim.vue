@@ -27,8 +27,8 @@ const emit = defineEmits(['close']);
   background: var(--scrim);
   animation: fade var(--dur) var(--ease);
 }
-/* FadeTransition adds leaving while the scrim leaves. */
-:where(.scrim).leaving {
+/* FadeTransition adds fade-transition-leaving while the scrim leaves. */
+:where(.scrim).fade-transition-leaving {
   animation: fade-out var(--dur-fast) var(--ease) forwards;
 }
 /* A clear scrim covers the page beside a drawer on a desktop, and the whole window below a phone's sheet. */

@@ -16,7 +16,7 @@ export const useBoardScroll = (board) => {
   const { code } = useTicketRoute();
 
   const focusCard = (c) => {
-    /** @type {HTMLElement | null} */ (document.querySelector(`.kcard[data-code="${CSS.escape(c)}"]`))?.focus({
+    /** @type {HTMLElement | null} */ (document.querySelector(`[data-card="${CSS.escape(c)}"]`))?.focus({
       preventScroll: true,
     });
   };
@@ -51,7 +51,7 @@ export const useBoardScroll = (board) => {
 
   const onWheel = (e) => {
     const el = board.value;
-    if (e.shiftKey || e.ctrlKey || e.target.closest('.kcol')) return;
+    if (e.shiftKey || e.ctrlKey || e.target.closest('[data-kanban-column]')) return;
     if (Math.abs(e.deltaY) <= Math.abs(e.deltaX)) return;
     const unit = { 1: 16, 2: el.clientWidth }[e.deltaMode] ?? 1;
     e.preventDefault();
@@ -68,21 +68,23 @@ export const useBoardScroll = (board) => {
   // Arrow keys move between cards: up and down within a column, left and right to the neighboring
   // column that has cards, landing on the same row or the last card there.
   const onKeydown = (e) => {
-    const card = e.target.closest?.('.kcard');
+    const card = e.target.closest?.('[data-card]');
     if (!card || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
     if (!['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.key)) return;
     e.preventDefault();
-    const col = card.closest('.kcol');
-    const cards = [...col.querySelectorAll('.kcard')];
+    const col = card.closest('[data-kanban-column]');
+    const cards = [...col.querySelectorAll('[data-card]')];
     const idx = cards.indexOf(card);
     if (e.key === 'ArrowUp' || e.key === 'ArrowDown') {
       cards[idx + (e.key === 'ArrowUp' ? -1 : 1)]?.focus();
       return;
     }
-    const cols = [...board.value.querySelectorAll('.kcol:not(.collapsed)')].filter((c) => c.querySelector('.kcard'));
+    const cols = [...board.value.querySelectorAll('[data-kanban-column]:not([data-collapsed])')].filter((c) =>
+      c.querySelector('[data-card]'),
+    );
     const target = cols[cols.indexOf(col) + (e.key === 'ArrowLeft' ? -1 : 1)];
     if (!target) return;
-    const next = target.querySelectorAll('.kcard');
+    const next = target.querySelectorAll('[data-card]');
     next[Math.min(idx, next.length - 1)].focus();
   };
 

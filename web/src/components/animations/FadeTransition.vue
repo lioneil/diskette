@@ -1,5 +1,5 @@
 <template>
-  <Transition enter-active-class="entering" leave-active-class="leaving">
+  <Transition enter-active-class="fade-transition-entering" leave-active-class="fade-transition-leaving">
     <slot />
   </Transition>
 </template>

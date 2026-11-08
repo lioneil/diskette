@@ -47,7 +47,7 @@ async function mount(column, props = {}) {
   await nextTick();
 }
 
-const toggle = () => root.querySelector('.dk-done-toggle');
+const toggle = () => root.querySelector('.kanban-column-show-toggle');
 
 describe('KanbanColumn recent tickets', () => {
   beforeEach(() => localStorage.clear());
@@ -58,7 +58,7 @@ describe('KanbanColumn recent tickets', () => {
 
   it('counts the shown tickets of the total and offers show all', async () => {
     await mount(lane(items(8), 28));
-    const wip = root.querySelector('.wip');
+    const wip = root.querySelector('.kanban-column-count');
     expect(wip.textContent).toBe('8 of 28');
     expect(wip.getAttribute('aria-label')).toBe('8 of 28 done tickets shown');
     expect(toggle().textContent.trim()).toBe('Show all done');
@@ -85,36 +85,36 @@ describe('KanbanColumn recent tickets', () => {
     await mount(lane(items(28), 28, { hidden: 20 }));
     done.isShowingAll.value = true;
     await nextTick();
-    const wip = root.querySelector('.wip');
+    const wip = root.querySelector('.kanban-column-count');
     expect(wip.textContent).toBe('28');
     expect(wip.hasAttribute('aria-label')).toBe(false);
   });
 
   it('says nothing was done this sprint with an active sprint', async () => {
     await mount(lane([], 28), { sprint: true });
-    expect(root.querySelector('.kcol-empty').textContent.trim()).toBe('Nothing done this sprint yet.');
+    expect(root.querySelector('[data-empty]').textContent.trim()).toBe('Nothing done this sprint yet.');
   });
 
   it('says nothing was done in 14 days with no active sprint', async () => {
     await mount(lane([], 28));
-    expect(root.querySelector('.kcol-empty').textContent.trim()).toBe('Nothing done in the last 14 days.');
+    expect(root.querySelector('[data-empty]').textContent.trim()).toBe('Nothing done in the last 14 days.');
   });
 
   it('says nothing is here for an empty lane and has no toggle', async () => {
     await mount(lane([], 0));
-    expect(root.querySelector('.kcol-empty').textContent.trim()).toBe('Nothing here.');
+    expect(root.querySelector('[data-empty]').textContent.trim()).toBe('Nothing here.');
     expect(toggle()).toBeNull();
   });
 
   it('says no tickets match while filtering and has no toggle', async () => {
     await mount(lane([], 0), { filtering: true });
-    expect(root.querySelector('.kcol-empty').textContent.trim()).toBe('No tickets match the filters.');
+    expect(root.querySelector('[data-empty]').textContent.trim()).toBe('No tickets match the filters.');
     expect(toggle()).toBeNull();
   });
 
   it('keeps the toggle but drops New ticket on a read-only board', async () => {
     await mount(lane(items(8), 28), { canWrite: false });
     expect(toggle()).not.toBeNull();
-    expect(root.querySelector('.dk-new-ticket')).toBeNull();
+    expect(root.querySelector('.kanban-column-new-ticket')).toBeNull();
   });
 });

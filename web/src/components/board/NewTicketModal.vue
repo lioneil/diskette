@@ -1,11 +1,14 @@
 <script setup>
 import FadeTransition from '@/components/animations/FadeTransition.vue';
 import Flex from '@/components/containers/Flex.vue';
+import Grid from '@/components/containers/Grid.vue';
 import Modal from '@/components/containers/Modal.vue';
 import ModalBody from '@/components/containers/ModalBody.vue';
 import ModalFooter from '@/components/containers/ModalFooter.vue';
 import Button from '@/components/controls/Button.vue';
 import DropMenu from '@/components/containers/DropMenu.vue';
+import ControlLabel from '@/components/controls/ControlLabel.vue';
+import SelectButton from '@/components/controls/SelectButton.vue';
 import TextField from '@/components/controls/TextField.vue';
 import PriorityMark from '@/components/ticket/PriorityMark.vue';
 import TypeGlyph from '@/components/ticket/TypeGlyph.vue';
@@ -13,6 +16,9 @@ import StatusDot from '@/components/feedback/StatusDot.vue';
 import { useBoard } from '@/composables/useBoard.js';
 import { useNewTicketModal } from '@/composables/useNewTicketModal.js';
 
+/**
+ * The dialog that files a ticket: a title, then its type, priority, lane, assignee, points and sprint.
+ */
 const { columnDot } = useBoard();
 const { isOpen, title, column, form, error, pointsError, isBusy, menus, chosen, pick, close, submit } =
   useNewTicketModal();
@@ -46,7 +52,7 @@ const rows = [
               autofocus
               @commit="submit"
             />
-            <div v-for="(row, i) in rows" :key="i" class="dk-form-row">
+            <Grid v-for="(row, i) in rows" :key="i" :columns="2" phone-template="1fr" gap="default">
               <template v-for="s in row" :key="s.field">
                 <TextField
                   v-if="s.field === 'points'"
@@ -61,8 +67,8 @@ const rows = [
                   :error-messages="pointsError"
                   @commit="submit"
                 />
-                <div v-else class="field new-ticket-modal-menu-field">
-                  <span :id="`nt-${s.field}`" class="field-label">{{ s.label }}</span>
+                <Flex v-else direction="column" gap="x-small">
+                  <ControlLabel :id="`nt-${s.field}`" :for="`nt-${s.field}-value`">{{ s.label }}</ControlLabel>
                   <DropMenu
                     :items="menus[s.field]"
                     role="menuitemradio"
@@ -72,27 +78,24 @@ const rows = [
                     @step="pick(s.field, $event)"
                   >
                     <template #trigger="{ open, toggle, keys }">
-                      <Button
+                      <SelectButton
                         :id="`nt-${s.field}-value`"
-                        variant="bare"
-                        class="select"
-                        aria-haspopup="menu"
-                        :aria-expanded="open"
+                        :expanded="open"
+                        :value="chosen(s.field)"
                         :aria-labelledby="`nt-${s.field} nt-${s.field}-value`"
                         @click="toggle"
                         @keydown="keys"
                       >
                         <StatusDot v-if="s.field === 'lane'" :color="columnDot(column)" />
                         <PriorityMark v-else-if="s.field === 'priority'" :level="form.priority" />
-                        <span class="dk-select-text">{{ chosen(s.field) }}</span>
-                      </Button>
+                      </SelectButton>
                     </template>
                     <template #type="{ item }"><TypeGlyph :type="item.type" /></template>
                     <template #priority="{ item }"><PriorityMark :level="item.prio" /></template>
                   </DropMenu>
-                </div>
+                </Flex>
               </template>
-            </div>
+            </Grid>
           </Flex>
         </ModalBody>
         <ModalFooter>
@@ -103,36 +106,3 @@ const rows = [
     </FadeTransition>
   </Teleport>
 </template>
-
-<style scoped>
-.new-ticket-modal-menu-field {
-  gap: var(--space-1);
-}
-
-.dk-form-row {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 12px;
-}
-.new-ticket-modal-menu-field .select {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding-right: 28px;
-  text-align: left;
-}
-.dk-select-text {
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-@media (max-width: 760px) {
-  .dk-form-row {
-    grid-template-columns: 1fr;
-  }
-  .new-ticket-modal-menu-field .select {
-    font-size: 16px;
-  }
-}
-</style>

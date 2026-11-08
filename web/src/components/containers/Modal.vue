@@ -140,11 +140,11 @@ useFocusTrap(useComponentElement(dialog), true);
 }
 
 /* Enter and leave. Vue keeps a leaving element in the page until its animation ends. */
-.modal-scrim.leaving {
+.modal-scrim.fade-transition-leaving {
   animation: fade-out 130ms var(--ease) forwards;
 }
 
-.modal-scrim.leaving .modal {
+.modal-scrim.fade-transition-leaving .modal {
   animation: sink 130ms var(--ease) forwards;
 }
 
@@ -174,7 +174,7 @@ useFocusTrap(useComponentElement(dialog), true);
     padding: 0 0 env(safe-area-inset-bottom);
   }
 
-  .modal-scrim-sheet.leaving .modal {
+  .modal-scrim-sheet.fade-transition-leaving .modal {
     animation: sheet-out 140ms var(--ease) forwards;
   }
 }
