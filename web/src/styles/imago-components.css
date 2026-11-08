@@ -51,9 +51,6 @@ a { color: var(--accent); }
 .callout.error { background: var(--error-soft); } .callout.error > svg { color: var(--error); }
 
 /* ---------- Fields ---------- */
-.field { display: flex; flex-direction: column; gap: 5px; margin: 0; min-width: 0; }
-.field-label { font-size: var(--fs-sm); font-weight: 700; color: var(--text); display: flex; justify-content: space-between; gap: 8px; }
-.field-label em { font-style: normal; color: var(--accent); font-weight: 600; font-variant-numeric: tabular-nums; }
 .field-hint { font-size: 12px; color: var(--text-dim); margin: 0; }
 .input, .select, .textarea {
   width: 100%; background: var(--bg); border: 1px solid var(--border-strong); border-radius: var(--radius-control);
@@ -305,7 +302,6 @@ a { color: var(--accent); }
 .options-bar .button { padding-top: 4px; padding-bottom: 4px; }
 .tool-id { display: inline-flex; align-items: center; gap: 7px; font-size: 13px; font-weight: 600; white-space: nowrap; color: var(--text); padding-right: 4px; }
 .tool-id svg { color: var(--text-dim); font-size: 16px; }
-.vsep { width: 1px; align-self: stretch; margin: 7px 2px; background: var(--border-strong); flex-shrink: 0; }
 .zoom-level { font-size: var(--fs-sm); font-weight: 600; font-variant-numeric: tabular-nums; color: var(--text-dim); padding: 5px 6px; border-radius: var(--radius-control); border: 0; background: none; font-family: inherit; cursor: pointer; min-width: 48px; }
 .zoom-level:hover { background: var(--hover); color: var(--text); }
 
@@ -567,7 +563,6 @@ a { color: var(--accent); }
 .act b { font-weight: 600; }
 .filmstrip { position: relative; }
 /* ---------- Forms (ext) ---------- */
-.field-label .opt { font-weight: 500; color: var(--text-dim); }
 .field-foot { display: flex; align-items: flex-start; gap: 10px; }
 .field-foot .field-hint { flex: 1; }
 .counter { margin-left: auto; font-size: 12px; color: var(--text-dim); font-variant-numeric: tabular-nums; white-space: nowrap; }
