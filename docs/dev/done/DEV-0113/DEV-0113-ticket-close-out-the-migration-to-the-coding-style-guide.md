@@ -8,9 +8,10 @@ labels: [web, style-guide, lint]
 points: 3
 parent: DEV-0094
 created: 2026-11-03T21:49:30+08:00
-updated: 2026-11-08T21:24:15+08:00
+updated: 2026-11-08T22:01:02+08:00
 sprint: SPRINT-0003
 rank: 6144
+resolved: 2026-11-08T22:01:02+08:00
 ---
 
 Part of DEV-0094, the migration of `web/` to the Coding Style Guide in `docs/wiki/coding/`. The audit behind the numbers is the epic's analysis document.
