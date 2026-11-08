@@ -25,10 +25,10 @@ const props = defineProps({
   href: { type: String, default: null },
 });
 
-/** The Gesso class of each size; the default size has none. */
 /** The one address attribute the root takes: a router link computes its own `href`. */
 const link = computed(() => (props.to && { to: props.to }) || (props.href && { href: props.href }) || {});
 
+/** The Gesso class of each size; the default size has none. */
 const sizeClasses = {
   'x-small': 'button-x-small',
   small: 'button-small',
