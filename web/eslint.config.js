@@ -56,10 +56,10 @@ export default [
       'local/no-littering': 'error',
       'local/class-name-prefix': [
         'error',
-        // FadeTransition sets entering and leaving on the root it wraps, and the Modal parts take flushed when the dialog is flush, beside the seven default state classes.
+        // FadeTransition sets fade-transition-entering and fade-transition-leaving on the root it wraps, and the Modal parts take flushed when the dialog is flush, beside the seven default state classes.
         {
           // Modal's root is the scrim, which FadeTransition marks; the dialog inside carries the `modal` class.
-          allow: { 'containers/Modal.vue': ['leaving'] },
+          allow: { 'containers/Modal.vue': ['fade-transition-leaving'] },
           modifiers: [
             'active',
             'checked',
@@ -69,14 +69,22 @@ export default [
             'open',
             'selected',
             'flushed',
-            'entering',
-            'leaving',
+            'fade-transition-entering',
+            'fade-transition-leaving',
           ],
         },
       ],
       'local/no-global-component-class': 'error',
       'local/no-own-surface': 'error',
-      'local/no-shared-class': 'error',
+      'local/no-shared-class': [
+        'error',
+        {
+          allow: {
+            'fade-transition-entering': 'Set by FadeTransition on the root it wraps.',
+            'fade-transition-leaving': 'Set by FadeTransition on the root it wraps.',
+          },
+        },
+      ],
       'local/import-direction': 'error',
     },
   },

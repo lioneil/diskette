@@ -148,11 +148,11 @@ const me = computed(() => meta.value?.me);
   background: var(--hover);
 }
 
-.sidebar.entering {
+.sidebar.fade-transition-entering {
   animation: sidebar-enter var(--dur) var(--ease-out);
 }
 
-.sidebar.leaving {
+.sidebar.fade-transition-leaving {
   animation: sidebar-leave 140ms var(--ease) forwards;
 }
 
@@ -187,11 +187,11 @@ const me = computed(() => meta.value?.me);
     box-shadow: 0 -12px 40px rgba(0, 0, 0, 0.18);
   }
 
-  .sidebar.entering {
+  .sidebar.fade-transition-entering {
     animation-name: sheet-in;
   }
 
-  .sidebar.leaving {
+  .sidebar.fade-transition-leaving {
     animation-name: sheet-out;
   }
 }

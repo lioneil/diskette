@@ -94,11 +94,11 @@ const caretStyle = useCaretTo(useComponentElement(root), props.pointAt);
   color: var(--error);
 }
 
-.banner.entering:not(.banner-inset) {
+.banner.fade-transition-entering:not(.banner-inset) {
   animation: drop var(--dur) var(--ease-out);
 }
 
-.banner.leaving:not(.banner-inset) {
+.banner.fade-transition-leaving:not(.banner-inset) {
   animation: fade-out 140ms var(--ease) forwards;
 }
 

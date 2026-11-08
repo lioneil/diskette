@@ -245,10 +245,10 @@ useDrawerShortcuts({
     --document-drawer-width var(--drawer-stack-duration) var(--drawer-stack-easing),
     --drawer-margin var(--drawer-stack-duration) var(--drawer-stack-easing);
 }
-.item-detail.entering {
+.item-detail.fade-transition-entering {
   animation: item-detail-in var(--dur) var(--ease-out);
 }
-.item-detail.leaving {
+.item-detail.fade-transition-leaving {
   animation: item-detail-out 140ms var(--ease) forwards;
 }
 @keyframes item-detail-in {
@@ -293,10 +293,10 @@ useDrawerShortcuts({
     border-radius: var(--radius-dialog) var(--radius-dialog) 0 0;
     box-shadow: 0 -12px 40px rgba(0, 0, 0, 0.18);
   }
-  .item-detail.entering {
+  .item-detail.fade-transition-entering {
     animation-name: sheet-in;
   }
-  .item-detail.leaving {
+  .item-detail.fade-transition-leaving {
     animation-name: sheet-out;
   }
   .item-detail::after {

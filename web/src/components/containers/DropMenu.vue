@@ -318,10 +318,10 @@ defineExpose({ show, hide, open: isOpen });
   flex-shrink: 0;
   color: var(--text-dim);
 }
-.drop-menu.entering {
+.drop-menu.fade-transition-entering {
   animation: pop-in var(--dur-instant) var(--ease-out);
 }
-.drop-menu.leaving {
+.drop-menu.fade-transition-leaving {
   animation: fade-out 90ms var(--ease) forwards;
 }
 
@@ -350,10 +350,10 @@ defineExpose({ show, hide, open: isOpen });
 .drop-menu-phone .drop-menu-item {
   font-size: var(--fs-base);
 }
-.drop-menu.drop-menu-phone.entering {
+.drop-menu.drop-menu-phone.fade-transition-entering {
   animation: sheet-in var(--dur-slow) var(--ease-out);
 }
-.drop-menu.drop-menu-phone.leaving {
+.drop-menu.drop-menu-phone.fade-transition-leaving {
   animation: sheet-out var(--dur) var(--ease) forwards;
 }
 </style>
