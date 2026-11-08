@@ -7,9 +7,13 @@ import Badge from '@/components/feedback/Badge.vue';
 import Flex from '@/components/containers/Flex.vue';
 import { useFilterMenu } from '@/composables/useFilterMenu.js';
 
-// One filter menu. options are { value, label, prio?, handle?, nobody? }; the selection is a list of values.
+/**
+ * One filter menu. The model is the list of chosen values.
+ */
 const props = defineProps({
+  /** The menu's name, drawn on its button. */
   label: { type: String, required: true },
+  /** The menu's choices, each with a value and a label and, for a priority or a person, the data its glyph needs. */
   options: {
     type: /** @type {import('vue').PropType<{ value: string, label: string, prio?: string, handle?: string, nobody?: boolean }[]>} */ (
       Array
@@ -27,7 +31,7 @@ const { items, pick } = useFilterMenu(() => props.options, selection);
     <template #trigger="{ open, toggle: onToggle }">
       <Button
         size="small"
-        :class="['dk-fbtn', { on: selection.length }]"
+        :class="['filter-popover-button', { 'filter-popover-button-active': selection.length }]"
         aria-haspopup="menu"
         :aria-expanded="open"
         @click="onToggle"
@@ -35,7 +39,7 @@ const { items, pick } = useFilterMenu(() => props.options, selection);
         <Flex tag="span" inline align="center" gap="small">
           {{ label }}
           <Badge v-if="selection.length" variant="soft">{{ selection.length }}</Badge>
-          <IconChevronDown class="filter-popover-chevron" />
+          <IconChevronDown size="small" />
         </Flex>
       </Button>
     </template>
@@ -44,14 +48,21 @@ const { items, pick } = useFilterMenu(() => props.options, selection);
 </template>
 
 <style scoped>
-.dk-fbtn[aria-expanded='true'] {
+.filter-popover-button {
+  flex-shrink: 0;
+}
+.filter-popover-button[aria-expanded='true'] {
   background: var(--hover);
   color: var(--text);
 }
-.dk-fbtn.on {
+/* The doubled class outranks the button's own color */
+.filter-popover-button.filter-popover-button-active {
   color: var(--text);
 }
-.filter-popover-chevron {
-  font-size: 14px;
+
+@media (max-width: 760px) {
+  .filter-popover-button {
+    min-height: 36px;
+  }
 }
 </style>
