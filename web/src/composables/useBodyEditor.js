@@ -93,8 +93,10 @@ const trimEnd = (text) => text.replace(/\s+$/, '');
  * @param {() => import('@/api/tickets.js').Detail} ticket - Returns the ticket the drawer shows.
  * @param {ReturnType<typeof import('@/composables/useTicketWrites.js').useTicketWrites>} writes - The ticket store.
  * @param {object} elements - The elements the editor works in.
- * @param {import('vue').Ref} elements.area - The element around the description.
- * @param {import('vue').Ref<globalThis.HTMLElement | null>} elements.mount - The element TipTap mounts in.
+ * @param {import('vue').ComputedRef<globalThis.HTMLElement | null>} elements.area - The element around the description,
+ *   the element of a component.
+ * @param {import('vue').ComputedRef<globalThis.HTMLElement | null>} elements.mount - The element TipTap mounts in, the
+ *   element of a component.
  * @param {import('vue').Ref<globalThis.HTMLElement | null>} elements.scroller - The drawer body, whose scroll position
  *   is kept when the editor opens.
  * @returns {{
@@ -112,7 +114,7 @@ const trimEnd = (text) => text.replace(/\s+$/, '');
  *   open: () => Promise<void>,
  *   edit: () => void,
  *   click: (e: globalThis.MouseEvent) => void,
- *   setTab: (name: string) => Promise<void>,
+ *   setTab: (name: string, refocus?: boolean) => Promise<void>,
  *   onKeydown: (e: globalThis.KeyboardEvent) => void,
  *   run: (name: string) => void,
  *   isActive: (name: string) => boolean | undefined,
@@ -257,7 +259,11 @@ export const useBodyEditor = (ticket, writes, { area, mount, scroller }) => {
     session.finish();
     isEditing.value = false;
     await nextTick();
-    area.value?.querySelector('.body-editor-editable')?.focus({ preventScroll: true });
+    /** @type {globalThis.HTMLElement | null | undefined} */ (
+      area.value?.querySelector('.body-editor-editable')
+    )?.focus({
+      preventScroll: true,
+    });
   };
 
   // The description key: brings the description into view and opens its editor, or puts the cursor back in it.
@@ -267,7 +273,8 @@ export const useBodyEditor = (ticket, writes, { area, mount, scroller }) => {
     else open();
   };
 
-  const setTab = async (name) => {
+  // Switches tab and, unless refocus is false, puts the cursor in the text that opens.
+  const setTab = async (name, refocus = true) => {
     if (!isEditing.value || tab.value === name) return;
     isLinkOpen.value = false;
     if (name === 'markdown') {
@@ -281,7 +288,7 @@ export const useBodyEditor = (ticket, writes, { area, mount, scroller }) => {
       if (editor) fill();
       else await mountEditor();
     }
-    focusText();
+    if (refocus) focusText();
   };
 
   // A click on the description opens it, unless it follows a link or ends a selection of its text.
@@ -375,15 +382,17 @@ export const useBodyEditor = (ticket, writes, { area, mount, scroller }) => {
   const rove = async (e) => {
     const tool = e.target.closest('.body-editor-tool');
     if (tool) {
-      const tools = [...area.value.querySelectorAll('.body-editor-tool:not(:disabled)')];
+      const tools = [...area.value.querySelectorAll(".body-editor-tool:not([aria-disabled='true'])")];
       const i = tools.indexOf(tool);
       const edges = { Home: tools[0], End: tools.at(-1) };
       const next = edges[e.key] ?? tools[(i + (e.key === 'ArrowRight' ? 1 : -1) + tools.length) % tools.length];
       current.value = next.dataset.tool;
       next.focus();
     } else {
-      await setTab(e.target.dataset.tab === 'visual' ? 'markdown' : 'visual');
-      area.value.querySelector('[role="tab"][aria-selected="true"]')?.focus();
+      await setTab(e.target.dataset.tab === 'visual' ? 'markdown' : 'visual', false);
+      /** @type {globalThis.HTMLElement | null} */ (
+        area.value.querySelector('[role="tab"][aria-selected="true"]')
+      )?.focus();
     }
   };
 

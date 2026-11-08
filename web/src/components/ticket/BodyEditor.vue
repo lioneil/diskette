@@ -85,7 +85,7 @@ const conflicted = computed(() => session.state.value === 'conflict');
   <Block ref="area" class="body-editor" @keydown.capture="onKeydown">
     <Sheet v-if="isEditing" border border-color="strong" rounded="control" class="body-editor-frame">
       <Block class="body-editor-toolbar-wrapper">
-        <Sheet border="b" role="toolbar" aria-label="Formatting" class="body-editor-toolbar">
+        <Sheet border="b" role="toolbar" aria-label="Formatting" class="body-editor-toolbar" @mousedown.prevent>
           <Flex wrap align="center" gap="default">
             <Flex v-for="(group, i) in tools" :key="i" gap="x-small">
               <Button
@@ -100,8 +100,7 @@ const conflicted = computed(() => session.state.value === 'conflict');
                 :tabindex="t.name === stop ? 0 : -1"
                 :active="isActive(t.name)"
                 :aria-expanded="t.name === 'link' ? isLinkOpen : undefined"
-                :disabled="!canRun(t.name)"
-                @mousedown.prevent
+                :aria-disabled="canRun(t.name) ? undefined : 'true'"
                 @click="run(t.name)"
               >
                 <component :is="t.icon" size="large" />
@@ -304,9 +303,26 @@ const conflicted = computed(() => session.state.value === 'conflict');
     transform: translateY(-8px);
   }
 }
-.body-editor-tool {
+/* The frame and toolbar classes lift these above Button's own rules for the same properties. The corner and the instant
+   hover keep the tools as they were; a disabled tool takes pointer events back so its title shows on hover, and stays
+   inert because the toolbar's mousedown handler keeps focus and run ignores it. It carries aria-disabled in place
+   of the disabled attribute, which would swallow the mouse events that keep focus in the text. */
+.body-editor-frame .body-editor-toolbar .body-editor-tool {
   width: 30px;
   height: 30px;
+  border-radius: var(--radius-control);
+  transition-duration: var(--dur-instant);
+}
+.body-editor-frame .body-editor-toolbar .body-editor-tool[aria-disabled='true'] {
+  pointer-events: auto;
+}
+.body-editor-frame .body-editor-toolbar .body-editor-tool[aria-disabled='true']:hover,
+.body-editor-frame .body-editor-toolbar .body-editor-tool[aria-disabled='true']:active {
+  background: transparent;
+  color: var(--text-dim);
+}
+.body-editor-frame .body-editor-toolbar .body-editor-tool[aria-disabled='true']::before {
+  display: none;
 }
 .body-editor-segment {
   margin-left: auto;
@@ -316,7 +332,6 @@ const conflicted = computed(() => session.state.value === 'conflict');
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 7px;
   padding: 3px 10px;
   border: 0;
   border-radius: 6px;
