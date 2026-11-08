@@ -50,6 +50,7 @@ const {
   tab,
   isMarkdownNeeded,
   draft,
+  sourceMinHeight,
   session,
   tools,
   stop,
@@ -200,6 +201,8 @@ const conflicted = computed(() => session.state.value === 'conflict');
         <TextArea
           v-model="draft"
           class="body-editor-source"
+          :style="{ '--text-area-min-height': sourceMinHeight }"
+          auto-grow
           variant="plain"
           size="inherit"
           hide-details
@@ -500,7 +503,6 @@ const conflicted = computed(() => session.state.value === 'conflict');
   border-top: 1px solid var(--border-strong);
 }
 .body-editor-source {
-  --text-area-min-height: 180px;
   font-family: var(--font-mono);
   line-height: 1.55;
 }

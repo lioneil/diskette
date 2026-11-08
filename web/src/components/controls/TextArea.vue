@@ -125,7 +125,7 @@ const { describedBy, showsHint } = useDescribedBy({ hintId, hasHint, errorId, is
 }
 
 .text-area-input-grow {
-  min-height: 0;
+  min-height: var(--text-area-min-height, 0);
   overflow: hidden;
   resize: none;
 }
