@@ -161,7 +161,6 @@ const selected = computed(() => code.value === props.ticket.code);
   opacity: 0;
 }
 .kanban-card-chosen > .kanban-card {
-  cursor: grabbing;
   border-color: var(--accent);
   box-shadow: var(--shadow-float);
 }

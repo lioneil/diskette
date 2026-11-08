@@ -3,6 +3,7 @@ import IconArrowUpDown from '@/components/icons/IconArrowUpDown.vue';
 import IconChevronDown from '@/components/icons/IconChevronDown.vue';
 import Button from '@/components/controls/Button.vue';
 import DropMenu from '@/components/containers/DropMenu.vue';
+import VisuallyHidden from '@/components/display/VisuallyHidden.vue';
 import { useBoardSort } from '@/composables/useBoardSort.js';
 import { useMediaQuery } from '@/composables/useMediaQuery.js';
 
@@ -23,6 +24,7 @@ const isPhone = useMediaQuery('(max-width: 760px)');
       >
         <IconArrowUpDown size="default" class="sort-control-icon" />
         <template v-if="!isPhone">{{ sortLabel }}</template>
+        <VisuallyHidden v-else>{{ sortLabel }}</VisuallyHidden>
         <IconChevronDown size="small" />
       </Button>
     </template>
