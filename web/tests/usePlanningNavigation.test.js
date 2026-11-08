@@ -23,8 +23,8 @@ async function load() {
   useBoard().tickets.value = [ticket('DEV-0009', 'SPRINT-0002'), ticket('DEV-0010', 'SPRINT-0002')];
   await nextTick();
   document.body.innerHTML = `
-    <div class="dk-planning-row"><button data-row="DEV-0009" data-list="main"></button><button class="dk-planning-row-actions" data-actions="DEV-0009"></button></div>
-    <div class="dk-planning-row"><button data-row="DEV-0010" data-list="main"></button><button class="dk-planning-row-actions" data-actions="DEV-0010"></button></div>`;
+    <div data-planning-row><button data-row="DEV-0009" data-list="main"></button><button data-actions="DEV-0009"></button></div>
+    <div data-planning-row><button data-row="DEV-0010" data-list="main"></button><button data-actions="DEV-0010"></button></div>`;
   const { usePlanningNavigation } = await import('@/composables/usePlanningNavigation.js');
   return usePlanningNavigation();
 }

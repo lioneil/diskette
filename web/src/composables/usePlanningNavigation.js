@@ -18,7 +18,8 @@ export const usePlanningNavigation = () => {
   const { code } = useTicketRoute();
 
   // The row button of the row an element is in, which may be the row's actions button beside it.
-  const rowOf = (el) => el?.closest?.('[data-row]') ?? el?.closest?.('.dk-planning-row')?.querySelector('[data-row]');
+  const rowOf = (el) =>
+    el?.closest?.('[data-row]') ?? el?.closest?.('[data-planning-row]')?.querySelector('[data-row]');
   const focusRow = (ticket) =>
     /** @type {HTMLElement | null} */ (document.querySelector(`[data-row="${ticket}"]`))?.focus();
 
@@ -26,7 +27,7 @@ export const usePlanningNavigation = () => {
     const row = rowOf(e.target);
     if (
       !row ||
-      e.target.closest('.dk-planning-row-actions') ||
+      e.target.closest('[data-actions]') ||
       !KEYS.has(e.key) ||
       e.ctrlKey ||
       e.metaKey ||

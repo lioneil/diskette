@@ -1,16 +1,18 @@
 <script setup>
 import { computed, useId, useTemplateRef } from 'vue';
-import Button from '@/components/controls/Button.vue';
+import Block from '@/components/containers/Block.vue';
 import DropMenu from '@/components/containers/DropMenu.vue';
-import IconCheckCheck from '@/components/icons/IconCheckCheck.vue';
-import IconChevronDown from '@/components/icons/IconChevronDown.vue';
-import IconEllipsis from '@/components/icons/IconEllipsis.vue';
-import IconZap from '@/components/icons/IconZap.vue';
+import Flex from '@/components/containers/Flex.vue';
+import Sheet from '@/components/containers/Sheet.vue';
+import OverflowButton from '@/components/controls/OverflowButton.vue';
+import PlanningGroupHeader from '@/components/planning/PlanningGroupHeader.vue';
 import PlanningMatch from '@/components/planning/PlanningMatch.vue';
 import PlanningRows from '@/components/planning/PlanningRows.vue';
+import SprintGroupAction from '@/components/planning/SprintGroupAction.vue';
 import SprintProgress from '@/components/shells/SprintProgress.vue';
 import Badge from '@/components/feedback/Badge.vue';
 import { useContextMenu } from '@/composables/useContextMenu.js';
+import { useMediaQuery } from '@/composables/useMediaQuery.js';
 import { useMeta } from '@/composables/useMeta.js';
 import { usePlanningCollapse } from '@/composables/usePlanningCollapse.js';
 import { usePlanningFilter } from '@/composables/usePlanningFilter.js';
@@ -45,81 +47,73 @@ const tally = computed(() => shownTally(props.sprint, rows.value));
 const { isFiltering, shownRowsFor } = usePlanningFilter();
 const shownRows = computed(() => shownRowsFor(props.sprint));
 const takesDrops = computed(() => props.sprint.state !== 'closed');
+const isPhone = useMediaQuery('(max-width: 760px)');
+const hasAction = computed(() => canWrite.value && ['planned', 'active'].includes(props.sprint.state));
+const dropHint = computed(() =>
+  canWrite.value && takesDrops.value ? 'No tickets. Drag tickets here.' : 'No tickets.',
+);
+const empty = computed(() => (isFiltering.value && rows.value.length ? 'No tickets match' : dropHint.value));
 </script>
 
 <template>
-  <article
-    :class="['card', 'dk-sprint-group', { 'dk-sprint-group-active': sprint.state === 'active' }]"
+  <Sheet
+    tag="article"
+    border
+    rounded="default"
+    :class="['sprint-group', { 'sprint-group-active': sprint.state === 'active' }]"
     :data-group="sprint.code"
     :aria-labelledby="`${id}-name`"
   >
-    <div class="dk-sprint-group-head" @contextmenu="onContextmenu" @keydown="onKeydown">
-      <Button
-        class="dk-sprint-group-chevron"
-        icon
-        data-chevron
-        :aria-expanded="!collapsed"
-        :aria-controls="`${id}-rows`"
-        :aria-label="`Tickets of ${sprint.name}`"
-        @click="toggle(sprint)"
-      >
-        <IconChevronDown />
-      </Button>
-      <div class="dk-sprint-group-titles">
-        <component :is="closed ? 'h3' : 'h2'" :id="`${id}-name`">{{ sprint.name }}</component>
-        <div class="dk-sprint-group-sub">
-          <Badge>{{ sprint.code }}</Badge>
-          <Badge :variant="sprint.state === 'active' ? 'soft' : 'default'">{{ stateText }}</Badge>
-          <span>{{ dates }}</span>
-          <span :class="{ 'dk-sprint-group-would': tally.would }">{{ tally.text }}</span>
-          <PlanningMatch :group="sprint" />
-        </div>
-      </div>
-      <div class="dk-sprint-group-actions">
-        <template v-if="canWrite && sprint.state === 'planned'">
-          <Button
-            variant="outline"
-            class="sprint-group-action"
-            :aria-disabled="startReason || busy ? 'true' : undefined"
-            :aria-busy="busy || undefined"
-            :aria-describedby="startReason ? `${id}-why` : undefined"
-            :title="startReason || undefined"
-            @click="start"
-          >
-            <IconZap class="sprint-group-action-icon" /> Start
-          </Button>
-          <span v-if="startReason" :id="`${id}-why`" class="sr-only">{{ startReason }}</span>
-        </template>
-        <Button
-          v-if="canWrite && sprint.state === 'active'"
-          variant="primary"
-          class="sprint-group-action"
-          :aria-disabled="busy ? 'true' : undefined"
-          :aria-busy="busy || undefined"
-          @click="complete"
-        >
-          <IconCheckCheck class="sprint-group-action-icon" /> Complete
-        </Button>
+    <PlanningGroupHeader
+      :id="`${id}-name`"
+      :title="sprint.name"
+      :collapsed="collapsed"
+      :controls="`${id}-rows`"
+      :label="`Tickets of ${sprint.name}`"
+      :tag="closed ? 'h3' : 'h2'"
+      @toggle="toggle(sprint)"
+      @contextmenu="onContextmenu"
+      @keydown="onKeydown"
+    >
+      <template #sub>
+        <Badge>{{ sprint.code }}</Badge>
+        <Badge :variant="sprint.state === 'active' ? 'soft' : 'default'">{{ stateText }}</Badge>
+        <Block tag="span">{{ dates }}</Block>
+        <Block tag="span" :class="{ 'sprint-group-would': tally.would }">{{ tally.text }}</Block>
+        <PlanningMatch :group="sprint" />
+      </template>
+      <template #actions>
+        <SprintGroupAction
+          v-if="hasAction && !isPhone"
+          :state="sprint.state"
+          :reason="startReason"
+          :busy="busy"
+          :described-by="`${id}-why`"
+          @start="start"
+          @complete="complete"
+        />
         <DropMenu ref="menu" :items="items" role="menuitem" :keep-open="false" @pick="pick">
           <template #trigger="{ open, toggle: openMenu }">
-            <Button
-              ref="more"
-              icon
-              aria-haspopup="menu"
-              :aria-expanded="open"
-              :aria-label="`Actions for ${sprint.code}`"
-              @click="openMenu"
-            >
-              <IconEllipsis />
-            </Button>
+            <OverflowButton ref="more" :label="`Actions for ${sprint.code}`" :expanded="open" @click="openMenu" />
           </template>
         </DropMenu>
-      </div>
-    </div>
-    <div class="dk-sprint-group-body">
-      <p v-if="sprint.goal" class="dk-sprint-group-goal">{{ sprint.goal }}</p>
+      </template>
+    </PlanningGroupHeader>
+    <Flex direction="column" gap="default" class="sprint-group-body">
+      <p v-if="sprint.goal" class="sprint-group-goal">{{ sprint.goal }}</p>
       <SprintProgress :sprint="sprint" :days="days" />
-    </div>
+      <Flex v-if="hasAction && isPhone" gap="none" @contextmenu="onContextmenu" @keydown="onKeydown">
+        <SprintGroupAction
+          block
+          :state="sprint.state"
+          :reason="startReason"
+          :busy="busy"
+          :described-by="`${id}-why`"
+          @start="start"
+          @complete="complete"
+        />
+      </Flex>
+    </Flex>
     <PlanningRows
       v-if="!collapsed"
       :id="`${id}-rows`"
@@ -128,98 +122,40 @@ const takesDrops = computed(() => props.sprint.state !== 'closed');
       :handle="canWrite && takesDrops"
       :group="sprint.code"
       :draggable="takesDrops"
-      :empty="
-        isFiltering && rows.length
-          ? 'No tickets match'
-          : canWrite && takesDrops
-            ? 'No tickets. Drag tickets here.'
-            : 'No tickets.'
-      "
+      :empty="empty"
     />
-  </article>
+  </Sheet>
 </template>
 
 <style scoped>
-.dk-sprint-group-would {
+.sprint-group {
+  overflow: hidden;
+}
+
+.sprint-group.sprint-group-active {
+  border-color: color-mix(in srgb, var(--accent) 50%, var(--border));
+}
+
+.sprint-group-would {
   color: var(--accent);
   font-weight: 600;
 }
-.dk-sprint-group-active {
-  border-color: color-mix(in srgb, var(--accent) 50%, var(--border));
-}
-.dk-sprint-group-head {
-  display: flex;
-  align-items: flex-start;
-  gap: 8px;
-  padding: 12px 12px 6px 8px;
-}
-.dk-sprint-group-chevron {
-  margin-top: 1px;
-}
-.dk-sprint-group-chevron svg {
-  font-size: 16px;
-  transform: rotate(-90deg);
-  transition: transform var(--dur) var(--ease);
-}
-.dk-sprint-group-chevron[aria-expanded='true'] svg {
-  transform: none;
-}
-.sprint-group-action-icon {
-  font-size: 14px;
-}
-.dk-sprint-group-titles {
-  flex: 1;
-  min-width: 0;
-  padding-top: 3px;
-}
-.dk-sprint-group-titles :is(h2, h3) {
-  margin: 0;
-  font-family: var(--font-serif);
-  font-size: var(--fs-title-sm);
-  font-weight: 600;
-  line-height: 1.2;
-  color: var(--heading);
-  overflow-wrap: anywhere;
-}
-.dk-sprint-group-sub {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 4px 8px;
-  margin-top: 6px;
-  font-size: var(--fs-sm);
-  color: var(--text-dim);
-  font-variant-numeric: tabular-nums;
-}
-.dk-sprint-group-body {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
+
+.sprint-group-body {
   padding: 4px 16px 14px 44px;
 }
-.dk-sprint-group-goal {
+
+.sprint-group-goal {
   margin: 0;
   font-size: var(--fs-md);
   line-height: var(--lh-body);
   color: var(--text);
   overflow-wrap: anywhere;
 }
+
 @media (max-width: 760px) {
-  .dk-sprint-group-body {
+  .sprint-group-body {
     padding-left: 16px;
   }
-}
-.dk-sprint-group-actions {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  flex-shrink: 0;
-}
-.dk-sprint-group-actions .sprint-group-action[aria-disabled='true'] {
-  opacity: 0.5;
-  cursor: not-allowed;
-}
-.dk-sprint-group-actions .sprint-group-action[aria-disabled='true']::before {
-  display: none;
 }
 </style>

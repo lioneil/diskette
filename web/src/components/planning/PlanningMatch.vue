@@ -1,4 +1,5 @@
 <script setup>
+import Block from '@/components/containers/Block.vue';
 import { usePlanningFilter } from '@/composables/usePlanningFilter.js';
 
 /**
@@ -14,21 +15,21 @@ const { isFiltering, matchText } = usePlanningFilter();
 </script>
 
 <template>
-  <span v-if="isFiltering && matchText(group)" class="dk-planning-match">{{ matchText(group) }}</span>
+  <Block v-if="isFiltering && matchText(group)" tag="span" class="planning-match">{{ matchText(group) }}</Block>
 </template>
 
 <style scoped>
-.dk-planning-match::before {
+.planning-match::before {
   content: '\00b7';
   margin-right: 8px;
 }
 
 /* On a phone the count takes its own line under the tally */
 @media (max-width: 760px) {
-  .dk-planning-match {
+  .planning-match {
     flex: 1 1 100%;
   }
-  .dk-planning-match::before {
+  .planning-match::before {
     display: none;
   }
 }

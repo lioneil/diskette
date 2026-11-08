@@ -1,6 +1,7 @@
 <script setup>
 import FadeTransition from '@/components/animations/FadeTransition.vue';
 import Flex from '@/components/containers/Flex.vue';
+import Grid from '@/components/containers/Grid.vue';
 import Modal from '@/components/containers/Modal.vue';
 import ModalBody from '@/components/containers/ModalBody.vue';
 import ModalFooter from '@/components/containers/ModalFooter.vue';
@@ -57,7 +58,7 @@ const {
               :error-messages="error"
               @commit="submit"
             />
-            <div class="dk-sprint-form-dates">
+            <Grid :columns="2" gap="default">
               <TextField v-model="form.start" label="Start" type="date" :disabled="startLocked" @commit="submit" />
               <TextField
                 v-model="form.end"
@@ -67,7 +68,7 @@ const {
                 :disabled="endLocked"
                 @commit="submit"
               />
-            </div>
+            </Grid>
             <TextArea v-model="form.goal" label="Goal" rows="3" hide-details />
           </Flex>
         </ModalBody>
@@ -79,11 +80,3 @@ const {
     </FadeTransition>
   </Teleport>
 </template>
-
-<style scoped>
-.dk-sprint-form-dates {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 12px;
-}
-</style>

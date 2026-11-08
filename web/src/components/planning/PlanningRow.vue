@@ -1,9 +1,14 @@
 <script setup>
 import { useTemplateRef } from 'vue';
 import ColumnStatus from '@/components/board/ColumnStatus.vue';
+import Block from '@/components/containers/Block.vue';
+import Flex from '@/components/containers/Flex.vue';
+import Grid from '@/components/containers/Grid.vue';
 import Avatar from '@/components/images/Avatar.vue';
 import Button from '@/components/controls/Button.vue';
-import IconEllipsis from '@/components/icons/IconEllipsis.vue';
+import OverflowButton from '@/components/controls/OverflowButton.vue';
+import VisuallyHidden from '@/components/display/VisuallyHidden.vue';
+import Badge from '@/components/feedback/Badge.vue';
 import IconGripVertical from '@/components/icons/IconGripVertical.vue';
 import PriorityMark from '@/components/ticket/PriorityMark.vue';
 import TypeGlyph from '@/components/ticket/TypeGlyph.vue';
@@ -35,82 +40,89 @@ const { onContextmenu, onKeydown } = useContextMenu(() => menuFor(props.ticket.c
 </script>
 
 <template>
-  <div
-    :class="['dk-planning-row', { 'dk-planning-row-menu-open': isOpenFor(ticket.code) }]"
+  <Flex
+    align="center"
+    gap="x-small"
+    data-planning-row
+    :class="['planning-row', { 'planning-row-open': isOpenFor(ticket.code) }]"
     @contextmenu="onContextmenu"
   >
     <Button
       variant="bare"
-      :class="['dk-planning-row-button', { 'dk-planning-row-handled': handle }]"
+      class="planning-row-button"
       :tabindex="tabbable ? 0 : -1"
       :data-row="ticket.code"
       :data-list="list"
       @click="open(ticket.code)"
       @keydown="onKeydown"
     >
-      <span v-if="handle" class="dk-planning-row-handle" aria-hidden="true"><IconGripVertical /></span>
-      <TypeGlyph class="dk-planning-row-glyph" :type="ticket.type" />
-      <span class="dk-planning-row-code">{{ ticket.code }}</span>
-      <span class="dk-planning-row-title">{{ ticket.title }}</span>
-      <ColumnStatus class="dk-planning-row-status" :column="ticket.column" />
-      <span class="dk-planning-row-priority">
-        <PriorityMark :level="ticket.priority" />
-        <span class="sr-only">{{ ticket.priority }} priority</span>
-      </span>
-      <span class="dk-planning-row-assignee">
-        <Avatar v-if="ticket.assignee" :handle="ticket.assignee" />
-        <Avatar v-else nobody />
-      </span>
-      <span v-if="ticket.points" class="dk-planning-row-points" :title="`${ticket.points} points`">{{
-        ticket.points
-      }}</span>
+      <Grid
+        tag="span"
+        :template="
+          handle ? '16px auto auto minmax(0, 1fr) auto auto auto 26px' : 'auto auto minmax(0, 1fr) auto auto auto 26px'
+        "
+        phone-template="auto auto minmax(0, 1fr) auto auto 26px"
+        gap="small"
+        :class="['planning-row-grid', { 'planning-row-grid-handled': handle }]"
+      >
+        <Flex v-if="handle" tag="span" inline gap="none" aria-hidden="true" class="planning-row-handle">
+          <IconGripVertical size="default" />
+        </Flex>
+        <TypeGlyph class="planning-row-glyph" :type="ticket.type" />
+        <Block tag="span" class="planning-row-code">{{ ticket.code }}</Block>
+        <Block tag="span" class="planning-row-title">{{ ticket.title }}</Block>
+        <ColumnStatus class="planning-row-status" :column="ticket.column" />
+        <Flex tag="span" inline gap="none" class="planning-row-priority">
+          <PriorityMark :level="ticket.priority" />
+          <VisuallyHidden>{{ ticket.priority }} priority</VisuallyHidden>
+        </Flex>
+        <Flex tag="span" inline gap="none" class="planning-row-assignee">
+          <Avatar v-if="ticket.assignee" :handle="ticket.assignee" />
+          <Avatar v-else nobody />
+        </Flex>
+        <Badge v-if="ticket.points" class="planning-row-points" :title="`${ticket.points} points`">{{
+          ticket.points
+        }}</Badge>
+      </Grid>
     </Button>
-    <Button
+    <OverflowButton
       ref="more"
-      icon
-      class="dk-planning-row-actions"
+      class="planning-row-actions"
+      :label="`Actions for ${ticket.code}`"
+      :expanded="isOpenFor(ticket.code)"
       :tabindex="tabbable ? 0 : -1"
-      aria-haspopup="menu"
-      :aria-expanded="isOpenFor(ticket.code)"
-      :aria-label="`Actions for ${ticket.code}`"
+      :data-actions="ticket.code"
       @click="toggleFor(ticket.code, $event.currentTarget)"
-    >
-      <IconEllipsis />
-    </Button>
-  </div>
+    />
+  </Flex>
 </template>
 
 <style scoped>
-.dk-planning-row {
-  display: flex;
-  align-items: center;
-  gap: 2px;
+.planning-row {
   border-radius: var(--radius-sm);
 }
-.dk-planning-row:hover,
-.dk-planning-row-menu-open {
+
+.planning-row:hover,
+.planning-row-open {
   background: var(--hover);
 }
-.dk-planning-row-actions {
+
+.planning-row-actions {
   flex-shrink: 0;
   margin-right: 4px;
   opacity: 0;
-  transition: opacity var(--dur-instant) var(--ease);
 }
-.dk-planning-row:hover .dk-planning-row-actions,
-.dk-planning-row:focus-within .dk-planning-row-actions,
-.dk-planning-row-menu-open .dk-planning-row-actions {
+
+.planning-row:hover .planning-row-actions,
+.planning-row:focus-within .planning-row-actions,
+.planning-row-open .planning-row-actions {
   opacity: 1;
 }
-.dk-planning-row-button {
-  display: grid;
-  grid-template-columns: auto auto minmax(0, 1fr) auto auto auto 26px;
-  grid-template-areas: 'glyph code title status priority assignee points';
-  align-items: center;
-  gap: 4px 10px;
+
+.planning-row-button {
   flex: 1;
   min-width: 0;
-  padding: 8px;
+  padding: 0;
   border: 0;
   border-radius: var(--radius-sm);
   background: none;
@@ -120,80 +132,87 @@ const { onContextmenu, onKeydown } = useContextMenu(() => menuFor(props.ticket.c
   text-align: left;
   cursor: pointer;
 }
-.dk-planning-row-button.dk-planning-row-handled {
-  grid-template-columns: 16px auto auto minmax(0, 1fr) auto auto auto 26px;
-  grid-template-areas: 'handle glyph code title status priority assignee points';
-  padding-left: 4px;
-}
-.dk-planning-row-menu-open .dk-planning-row-button {
+
+.planning-row-open .planning-row-button {
   background: var(--hover);
 }
-.dk-planning-row-button:focus-visible {
+
+.planning-row-button:focus-visible {
   outline: var(--focus-width) solid var(--accent);
   outline-offset: -2px;
   background: var(--hover);
 }
-.dk-planning-row-handle {
+
+.planning-row-grid {
+  grid-template-areas: 'glyph code title status priority assignee points';
+  align-items: center;
+  padding: 8px;
+}
+
+.planning-row-grid-handled {
+  grid-template-areas: 'handle glyph code title status priority assignee points';
+  padding-left: 4px;
+}
+
+.planning-row-handle {
   grid-area: handle;
-  display: inline-flex;
   color: var(--text-dim);
   opacity: 0;
   cursor: grab;
   transition: opacity var(--dur-instant) var(--ease);
 }
-.dk-planning-row-button:hover .dk-planning-row-handle,
-.dk-planning-row-button:focus-visible .dk-planning-row-handle {
+
+.planning-row-button:hover .planning-row-handle,
+.planning-row-button:focus-visible .planning-row-handle {
   opacity: 1;
 }
-.dk-planning-row-handle svg {
-  font-size: 16px;
-}
-.dk-planning-row-glyph {
+
+.planning-row-glyph {
   grid-area: glyph;
 }
-.dk-planning-row-code {
+
+.planning-row-code {
   grid-area: code;
   min-width: 56px;
   font-size: var(--fs-xs);
   color: var(--text-dim);
   font-variant-numeric: tabular-nums;
 }
-.dk-planning-row-title {
+
+.planning-row-title {
   grid-area: title;
   min-width: 0;
   overflow-wrap: anywhere;
 }
-.dk-planning-row-status {
+
+.planning-row-status {
   grid-area: status;
   min-width: 92px;
   font-size: var(--fs-xs);
   color: var(--text-dim);
   white-space: nowrap;
 }
-.dk-planning-row-priority {
+
+.planning-row-priority {
   grid-area: priority;
-  display: inline-flex;
 }
-.dk-planning-row-assignee {
+
+.planning-row-assignee {
   grid-area: assignee;
-  display: inline-flex;
 }
-.dk-planning-row-points {
+
+.planning-row-points {
   grid-area: points;
   justify-self: end;
-  padding: 0 6px;
-  border-radius: 9px;
-  background: var(--hover);
-  font-size: var(--fs-xs);
-  font-weight: 600;
 }
 
 /* The tint a row shows for a second after it was moved to a new place */
-.dk-planning-arrived,
-.dk-planning-arrived .dk-planning-row-button {
-  animation: dk-planning-arrive 1s var(--ease-out);
+.planning-row-arrived,
+.planning-row-arrived .planning-row-button {
+  animation: planning-row-arrive 1s var(--ease-out);
 }
-@keyframes dk-planning-arrive {
+
+@keyframes planning-row-arrive {
   from {
     background: var(--accent-soft);
   }
@@ -201,30 +220,29 @@ const { onContextmenu, onKeydown } = useContextMenu(() => menuFor(props.ticket.c
 
 /* The fade is a change of color without movement, so it keeps its length where the page shortens other animations */
 @media (prefers-reduced-motion: reduce) {
-  .dk-planning-arrived,
-  .dk-planning-arrived .dk-planning-row-button {
+  .planning-row-arrived,
+  .planning-row-arrived .planning-row-button {
     animation-duration: 1s !important;
   }
 }
 
 /* On a phone a row takes three short lines, and the handle is left out */
 @media (max-width: 760px) {
-  .dk-planning-row-button,
-  .dk-planning-row-button.dk-planning-row-handled {
-    grid-template-columns: auto auto minmax(0, 1fr) auto auto 26px;
+  .planning-row-grid,
+  .planning-row-grid.planning-row-grid-handled {
     grid-template-areas:
       'glyph code . priority assignee points'
       'title title title title title title'
       'status status status status status status';
-    padding-left: 8px;
+    padding: 8px;
   }
-  .dk-planning-row-handle {
+
+  .planning-row-handle {
     display: none;
   }
-  .dk-planning-row-actions {
+
+  .planning-row-actions {
     opacity: 1;
-    min-width: 40px;
-    min-height: 40px;
     margin-right: 2px;
   }
 }

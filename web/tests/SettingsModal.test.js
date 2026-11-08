@@ -22,7 +22,9 @@ async function mount() {
 }
 
 const section = () =>
-  [...document.querySelectorAll('section.dk-set')].find((s) => s.querySelector('h3')?.textContent === 'Board');
+  [...document.querySelectorAll('section[data-component="SettingsSection"]')].find(
+    (s) => s.querySelector('h3')?.textContent === 'Board',
+  );
 const radio = (label) =>
   [...section().querySelectorAll('label.control-selection')]
     .find((l) => l.textContent.trim() === label)
@@ -38,10 +40,10 @@ describe('SettingsModal Board section', () => {
 
   it('follows Appearance and describes the Done column choice', async () => {
     await mount();
-    const sections = [...document.querySelectorAll('section.dk-set')];
+    const sections = [...document.querySelectorAll('section[data-component="SettingsSection"]')];
     expect(sections[0].querySelector('h3').textContent).toBe('Appearance');
     expect(sections[1]).toBe(section());
-    expect(section().querySelector('.dk-set-desc').textContent.replace(/\s+/g, ' ').trim()).toBe(
+    expect(section().querySelector('.settings-section-text').textContent.replace(/\s+/g, ' ').trim()).toBe(
       'Which tickets the Done column shows. Remembered in this browser. The button at the foot of the column shows the rest.',
     );
     expect(section().querySelector('legend').textContent).toBe('Done column');

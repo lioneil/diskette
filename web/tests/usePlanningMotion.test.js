@@ -6,9 +6,7 @@ const tops = {};
 
 function page() {
   document.body.innerHTML = ['A', 'B', 'C']
-    .map(
-      (c) => `<ul><li data-code="${c}"><div class="dk-planning-row"><button data-row="${c}"></button></div></li></ul>`,
-    )
+    .map((c) => `<ul><li data-code="${c}"><div data-planning-row><button data-row="${c}"></button></div></li></ul>`)
     .join('');
   for (const li of document.querySelectorAll('li[data-code]')) {
     li.getBoundingClientRect = () => ({ top: tops[li.dataset.code], height: 40 });
@@ -17,7 +15,7 @@ function page() {
   }
 }
 const li = (code) => document.querySelector(`li[data-code="${code}"]`);
-const rowOf = (code) => li(code).querySelector('.dk-planning-row');
+const rowOf = (code) => li(code).querySelector('[data-planning-row]');
 
 function reduced(on) {
   window.matchMedia = () => ({ matches: on, addEventListener() {}, removeEventListener() {} });
@@ -76,17 +74,17 @@ describe('showing where a moved row went', () => {
       block: 'nearest',
       behavior: 'smooth',
     });
-    expect(rowOf('B').classList.contains('dk-planning-arrived')).toBe(true);
-    expect(rowOf('A').classList.contains('dk-planning-arrived')).toBe(false);
+    expect(rowOf('B').classList.contains('planning-row-arrived')).toBe(true);
+    expect(rowOf('A').classList.contains('planning-row-arrived')).toBe(false);
   });
 
   it('removes the highlight when its animation ends and restarts it when the row moves again', () => {
     const { capture } = usePlanningMotion();
     capture()('B');
     rowOf('B').dispatchEvent(new Event('animationend'));
-    expect(rowOf('B').classList.contains('dk-planning-arrived')).toBe(false);
+    expect(rowOf('B').classList.contains('planning-row-arrived')).toBe(false);
     capture()('B');
-    expect(rowOf('B').classList.contains('dk-planning-arrived')).toBe(true);
+    expect(rowOf('B').classList.contains('planning-row-arrived')).toBe(true);
   });
 
   it('under reduced motion animates no row, scrolls without smoothing and still highlights', () => {
@@ -99,7 +97,7 @@ describe('showing where a moved row went', () => {
       block: 'nearest',
       behavior: 'auto',
     });
-    expect(rowOf('A').classList.contains('dk-planning-arrived')).toBe(true);
+    expect(rowOf('A').classList.contains('planning-row-arrived')).toBe(true);
   });
 
   it('runs where animate and scrollIntoView are missing', () => {
