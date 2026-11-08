@@ -55,7 +55,7 @@ const isPhone = useMediaQuery('(max-width: 760px)');
 
 <template>
   <Block class="planning-main-window" @keydown.capture="onMoveKey" @keydown="onKeydown" @focusin="onFocusin">
-    <PageHeader title="Planning" width="container" sticky wrap>
+    <PageHeader title="Planning" width="container" sticky :wrap="isPhone">
       <SearchInput
         v-if="state !== 'error' && state !== 'empty'"
         v-model="text"

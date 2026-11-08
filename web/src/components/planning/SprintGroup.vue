@@ -102,7 +102,7 @@ const empty = computed(() => (isFiltering.value && rows.value.length ? 'No ticke
     <Flex direction="column" gap="default" class="sprint-group-body">
       <p v-if="sprint.goal" class="sprint-group-goal">{{ sprint.goal }}</p>
       <SprintProgress :sprint="sprint" :days="days" />
-      <Flex v-if="hasAction && isPhone" gap="none">
+      <Flex v-if="hasAction && isPhone" gap="none" @contextmenu="onContextmenu" @keydown="onKeydown">
         <SprintGroupAction
           block
           :state="sprint.state"

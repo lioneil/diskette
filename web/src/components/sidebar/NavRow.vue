@@ -23,14 +23,17 @@ const props = defineProps({
 
 /** The element the row renders as: a router link, an anchor or an inert span. */
 const root = computed(() => (props.to !== undefined && RouterLink) || (props.href !== undefined && 'a') || 'span');
+/** The one address attribute the root takes: a router link gets `to` and computes its own `href`. */
+const link = computed(
+  () => (props.to !== undefined && { to: props.to }) || (props.href !== undefined && { href: props.href }) || {},
+);
 const current = computed(() => (props.active ? (props.to !== undefined && 'page') || 'true' : undefined));
 </script>
 
 <template>
   <component
     :is="root"
-    :to="props.to"
-    :href="props.href"
+    v-bind="link"
     :aria-current="current"
     :aria-disabled="props.disabled ? 'true' : undefined"
     :class="['nav-row', { 'nav-row-active': props.active, 'nav-row-disabled': props.disabled }]"
@@ -59,7 +62,7 @@ const current = computed(() => (props.active ? (props.to !== undefined && 'page'
     color var(--dur-instant);
 }
 
-.nav-row:hover {
+.nav-row:not(.nav-row-active):hover {
   background: var(--hover);
   color: var(--text);
 }

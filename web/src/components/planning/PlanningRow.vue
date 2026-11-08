@@ -111,7 +111,6 @@ const { onContextmenu, onKeydown } = useContextMenu(() => menuFor(props.ticket.c
   flex-shrink: 0;
   margin-right: 4px;
   opacity: 0;
-  transition: opacity var(--dur-instant) var(--ease);
 }
 
 .planning-row:hover .planning-row-actions,
@@ -123,6 +122,7 @@ const { onContextmenu, onKeydown } = useContextMenu(() => menuFor(props.ticket.c
 .planning-row-button {
   flex: 1;
   min-width: 0;
+  padding: 0;
   border: 0;
   border-radius: var(--radius-sm);
   background: none;

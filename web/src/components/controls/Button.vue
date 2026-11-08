@@ -1,4 +1,5 @@
 <script setup>
+import { computed } from 'vue';
 /**
  * A Gesso button. It renders a router link when `to` is set, an anchor when `href` is set, and a button otherwise.
  */
@@ -25,6 +26,9 @@ const props = defineProps({
 });
 
 /** The Gesso class of each size; the default size has none. */
+/** The one address attribute the root takes: a router link computes its own `href`. */
+const link = computed(() => (props.to && { to: props.to }) || (props.href && { href: props.href }) || {});
+
 const sizeClasses = {
   'x-small': 'button-x-small',
   small: 'button-small',
@@ -38,8 +42,7 @@ const sizeClasses = {
   <component
     :is="props.to ? 'router-link' : props.href ? 'a' : 'button'"
     :class="variant === 'bare' ? null : ['button', `button-${variant}`, sizeClasses[size], { 'button-icon': icon }]"
-    :to="props.to ?? undefined"
-    :href="props.href ?? undefined"
+    v-bind="link"
     :aria-pressed="props.active === undefined ? undefined : String(props.active)"
     :type="props.to || props.href ? undefined : 'button'"
   >
