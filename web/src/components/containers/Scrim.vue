@@ -1,4 +1,9 @@
 <script setup>
+const props = defineProps({
+  /** Draws no dimming: a transparent layer that only catches clicks outside the surface it sits behind. */
+  clear: { type: Boolean, default: false },
+});
+
 /**
  * Events the scrim sends to the parent.
  *
@@ -10,7 +15,7 @@ const emit = defineEmits(['close']);
 </script>
 
 <template>
-  <div class="scrim" aria-hidden="true" @click="emit('close')"></div>
+  <div :class="['scrim', { 'scrim-clear': props.clear }]" aria-hidden="true" @click="emit('close')"></div>
 </template>
 
 <style scoped>
@@ -25,5 +30,18 @@ const emit = defineEmits(['close']);
 /* FadeTransition adds leaving while the scrim leaves. */
 :where(.scrim).leaving {
   animation: fade-out var(--dur-fast) var(--ease) forwards;
+}
+/* A clear scrim covers the page beside a drawer on a desktop, and the whole window below a phone's sheet. */
+:where(.scrim-clear) {
+  position: absolute;
+  z-index: 2;
+  background: none;
+  animation: none;
+}
+@media (max-width: 760px) {
+  :where(.scrim-clear) {
+    position: fixed;
+    z-index: calc(var(--z-sheet) - 1);
+  }
 }
 </style>

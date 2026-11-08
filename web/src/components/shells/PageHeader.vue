@@ -5,13 +5,15 @@ import Toolbar from '@/components/containers/Toolbar.vue';
 /**
  * The bar under the app bar: a page's title and its tools in one row.
  */
-defineProps({
+const props = defineProps({
   /** The page's heading. */
   title: { type: String, required: true },
   /** Full spans the main area; container limits the row to the page column. */
   width: { type: String, default: 'full' },
   /** Keeps the bar at the top of its scroller. */
   sticky: { type: Boolean, default: false },
+  /** Lets the title and the tools wrap onto further lines when the row is too narrow. */
+  wrap: { type: Boolean, default: false },
 });
 </script>
 
@@ -22,7 +24,7 @@ defineProps({
     density="default"
     :class="['page-header', { 'page-header-container': width === 'container', 'page-header-sticky': sticky }]"
   >
-    <Flex align="center" gap="default" class="page-header-row">
+    <Flex align="center" gap="default" :wrap="props.wrap" class="page-header-row">
       <h1 class="page-header-title">{{ title }}</h1>
       <slot />
     </Flex>

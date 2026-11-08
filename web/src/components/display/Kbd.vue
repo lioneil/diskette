@@ -2,15 +2,17 @@
 import { usePlatform } from '@/composables/usePlatform.js';
 
 // A key cap. With mod it shows the platform's command key instead of its slot.
-defineProps({
+const props = defineProps({
   /** Shows the platform's command key instead of the slot. */
   mod: { type: Boolean, default: false },
+  /** Draws a translucent cap that takes the surrounding text color, for use on a filled button. */
+  inverse: { type: Boolean, default: false },
 });
 const { isMac } = usePlatform();
 </script>
 
 <template>
-  <span class="kbd"
+  <span :class="['kbd', { 'kbd-inverse': props.inverse }]"
     ><template v-if="mod">{{ isMac ? '⌘' : 'Ctrl' }}</template
     ><slot v-else
   /></span>
@@ -33,5 +35,11 @@ const { isMac } = usePlatform();
   border: 1px solid var(--border-strong);
   border-bottom-width: 2px;
   border-radius: var(--radius-xs);
+}
+
+.kbd-inverse {
+  color: inherit;
+  background: rgba(255, 255, 255, 0.18);
+  border-color: transparent;
 }
 </style>

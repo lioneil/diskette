@@ -1,16 +1,21 @@
 <script setup>
+// The Settings dialog: the theme, the Done column window and the board's details.
 import { computed } from 'vue';
 import FadeTransition from '@/components/animations/FadeTransition.vue';
+import DescriptionDetails from '@/components/containers/DescriptionDetails.vue';
+import DescriptionList from '@/components/containers/DescriptionList.vue';
+import DescriptionTerm from '@/components/containers/DescriptionTerm.vue';
 import Modal from '@/components/containers/Modal.vue';
 import Flex from '@/components/containers/Flex.vue';
 import ModalBody from '@/components/containers/ModalBody.vue';
 import Button from '@/components/controls/Button.vue';
+import ButtonGroup from '@/components/controls/ButtonGroup.vue';
 import RadioGroup from '@/components/controls/RadioGroup.vue';
 import RadioOption from '@/components/controls/RadioOption.vue';
-import SectionLabel from '@/components/display/SectionLabel.vue';
 import IconMonitor from '@/components/icons/IconMonitor.vue';
 import IconMoon from '@/components/icons/IconMoon.vue';
 import IconSun from '@/components/icons/IconSun.vue';
+import SettingsSection from '@/components/settings/SettingsSection.vue';
 import { useDoneWindow } from '@/composables/useDoneWindow.js';
 import { useMeta } from '@/composables/useMeta.js';
 import { useSettingsModal } from '@/composables/useSettingsModal.js';
@@ -42,71 +47,62 @@ const me = computed(() => meta.value?.me);
       >
         <ModalBody>
           <Flex direction="column">
-            <Flex tag="section" direction="column" gap="small" class="dk-set">
-              <SectionLabel tag="h3">Appearance</SectionLabel>
-              <p class="dk-set-desc">
-                The board's color theme. Applied immediately and remembered in this browser; System follows your
-                computer's light or dark setting.
-              </p>
-              <div class="dk-set-card">
-                <div class="dk-set-row dk-set-stack">
-                  <span id="theme-lbl" class="dk-set-title">Theme</span>
-                  <div class="btn-group dk-theme" role="group" aria-labelledby="theme-lbl">
-                    <Button
-                      v-for="t in themes"
-                      :key="t.key"
-                      v-autofocus="theme === t.key"
-                      variant="depressed"
-                      class="settings-modal-theme-button"
-                      :active="theme === t.key"
-                      @click="setTheme(t.key)"
-                    >
-                      <component :is="t.icon" class="settings-modal-theme-icon" /> {{ t.label }}
-                    </Button>
-                  </div>
-                </div>
-              </div>
-            </Flex>
-            <Flex tag="section" direction="column" gap="small" class="dk-set">
-              <SectionLabel tag="h3">Board</SectionLabel>
-              <p class="dk-set-desc">
-                Which tickets the Done column shows. Remembered in this browser. The button at the foot of the column
-                shows the rest.
-              </p>
-              <div class="dk-set-card">
-                <div class="dk-set-row dk-set-stack">
-                  <RadioGroup v-model="setting" label="Done column">
-                    <RadioOption value="sprint" hint="Falls back to the last 14 days when no sprint is active.">
-                      Active sprint
-                    </RadioOption>
-                    <RadioOption value="days">Last 14 days</RadioOption>
-                  </RadioGroup>
-                </div>
-              </div>
-            </Flex>
-            <Flex v-if="meta" tag="section" direction="column" gap="small" class="dk-set">
-              <SectionLabel tag="h3">This board</SectionLabel>
-              <p class="dk-set-desc">Where the board reads from. Set when <code>diskette serve</code> starts.</p>
-              <div class="dk-set-card">
-                <div class="dk-set-row dk-set-stack">
-                  <dl class="meta-grid">
-                    <dt>Project</dt>
-                    <dd>{{ meta.name }}, key {{ meta.key }}</dd>
-                    <dt>Folder</dt>
-                    <dd>
-                      <code>{{ meta.dir }}</code>
-                    </dd>
-                    <dt>Served at</dt>
-                    <dd>
-                      <code>{{ address }}</code>
-                    </dd>
-                    <dt>You are</dt>
-                    <dd v-if="me">{{ me.handle }}, set with <code>diskette whoami</code></dd>
-                    <dd v-else>nobody yet, set it with <code>diskette whoami</code></dd>
-                  </dl>
-                </div>
-              </div>
-            </Flex>
+            <SettingsSection
+              title="Appearance"
+              text="The board's color theme. Applied immediately and remembered in this browser; System follows your computer's light or dark setting."
+            >
+              <strong id="theme-lbl" class="settings-modal-theme-title">Theme</strong>
+              <ButtonGroup grow gap="small" aria-labelledby="theme-lbl">
+                <Button
+                  v-for="t in themes"
+                  :key="t.key"
+                  v-autofocus="theme === t.key"
+                  variant="depressed"
+                  class="settings-modal-theme-button"
+                  :active="theme === t.key"
+                  @click="setTheme(t.key)"
+                >
+                  <component :is="t.icon" size="default" /> {{ t.label }}
+                </Button>
+              </ButtonGroup>
+            </SettingsSection>
+            <SettingsSection
+              title="Board"
+              text="Which tickets the Done column shows. Remembered in this browser. The button at the foot of the column shows the rest."
+            >
+              <RadioGroup v-model="setting" label="Done column">
+                <RadioOption value="sprint" hint="Falls back to the last 14 days when no sprint is active.">
+                  Active sprint
+                </RadioOption>
+                <RadioOption value="days">Last 14 days</RadioOption>
+              </RadioGroup>
+            </SettingsSection>
+            <SettingsSection v-if="meta" title="This board">
+              <template #text>
+                Where the board reads from. Set when <code class="settings-modal-code">diskette serve</code> starts.
+              </template>
+              <DescriptionList>
+                <DescriptionTerm muted>Project</DescriptionTerm>
+                <DescriptionDetails class="settings-modal-detail"
+                  >{{ meta.name }}, key {{ meta.key }}</DescriptionDetails
+                >
+                <DescriptionTerm muted>Folder</DescriptionTerm>
+                <DescriptionDetails class="settings-modal-detail">
+                  <code class="settings-modal-code">{{ meta.dir }}</code>
+                </DescriptionDetails>
+                <DescriptionTerm muted>Served at</DescriptionTerm>
+                <DescriptionDetails class="settings-modal-detail">
+                  <code class="settings-modal-code">{{ address }}</code>
+                </DescriptionDetails>
+                <DescriptionTerm muted>You are</DescriptionTerm>
+                <DescriptionDetails v-if="me" class="settings-modal-detail">
+                  {{ me.handle }}, set with <code class="settings-modal-code">diskette whoami</code>
+                </DescriptionDetails>
+                <DescriptionDetails v-else class="settings-modal-detail">
+                  nobody yet, set it with <code class="settings-modal-code">diskette whoami</code>
+                </DescriptionDetails>
+              </DescriptionList>
+            </SettingsSection>
           </Flex>
         </ModalBody>
       </Modal>
@@ -115,66 +111,23 @@ const me = computed(() => meta.value?.me);
 </template>
 
 <style scoped>
-/* ---------- Settings ---------- */
-.settings-modal-theme-icon {
-  font-size: 16px;
+.settings-modal-theme-title {
+  font-size: var(--fs-ui);
+  font-weight: 600;
 }
-.dk-set {
-  color: var(--text);
+
+.settings-modal-detail {
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
 }
-.dk-set-desc {
-  margin: 0;
-  font-size: var(--fs-md);
-  color: var(--text-dim);
-  line-height: 1.5;
-}
-.dk-set-desc code,
-.dk-set-card code {
+
+.settings-modal-code {
   font-family: var(--font-mono);
   font-size: 0.92em;
   overflow-wrap: anywhere;
 }
-.dk-set-card {
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  background: var(--surface);
-}
-.dk-set-row {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 20px;
-  padding: 16px 18px;
-}
-.dk-set-row + .dk-set-row {
-  border-top: 1px solid var(--border);
-}
-.dk-set-row.dk-set-stack {
-  flex-direction: column;
-  align-items: stretch;
-  gap: 10px;
-}
-.dk-set-title {
-  display: block;
-  font-size: var(--fs-ui);
-  font-weight: 600;
-  color: var(--text);
-}
-.dk-theme {
-  display: flex;
-  gap: 6px;
-}
-.settings-modal-theme-button {
-  flex: 1;
-}
-.dk-set .meta-grid {
-  font-size: var(--fs-md);
-}
 
 @media (max-width: 760px) {
-  .dk-set-row {
-    padding: 14px;
-  }
   .settings-modal-theme-button {
     min-height: 40px;
   }

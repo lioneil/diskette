@@ -30,11 +30,6 @@ a { color: var(--accent); }
 
 @keyframes spin { to { transform: rotate(360deg); } }
 
-.btn-group { display: inline-flex; gap: 2px; align-items: center; }
-.btn-group.attached { gap: 0; border: 1px solid var(--border-strong); border-radius: var(--radius-btn); overflow: hidden; background: var(--surface); }
-.btn-group.attached .button { border-radius: 0; }
-.btn-group.attached .button + .button { border-left: 1px solid var(--border-strong); }
-
 /* ---------- Badge, tag, chip, key cap ---------- */
 
 
@@ -258,11 +253,6 @@ a.card.interactive, .card.interactive { display: block; color: inherit; text-dec
 .accordion[open] summary svg { transform: rotate(180deg); }
 .accordion .acc-body { padding-bottom: 16px; display: flex; flex-direction: column; gap: 12px; }
 
-/* Meta grid */
-.meta-grid { display: grid; grid-template-columns: auto 1fr; gap: 7px 16px; margin: 0; font-size: var(--fs-sm); }
-.meta-grid dt { color: var(--text-dim); }
-.meta-grid dd { margin: 0; color: var(--text); font-weight: 500; font-variant-numeric: tabular-nums; }
-
 /* Table + pagination */
 .table-wrap { position: relative; max-width: 100%; overflow-x: auto; border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); }
 .table { width: 100%; border-collapse: collapse; font-size: var(--fs-ui); }
@@ -429,7 +419,6 @@ a.card.interactive, .card.interactive { display: block; color: inherit; text-dec
 .prompt-block { position: relative; padding: 10px 36px 10px 12px; border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--surface-2); font-size: 13px; line-height: 1.5; }
 .prompt-block p { margin: 0; display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
 .prompt-block .button { position: absolute; top: 5px; right: 5px; }
-.meta-grid .pin { margin: -3px 0 -3px 6px; vertical-align: middle; }
 .base-tag { display: inline-flex; align-items: center; height: 18px; padding: 0 6px; border-radius: 5px; font-size: 10.5px; font-weight: 700; letter-spacing: 0.02em; background: var(--surface-2); color: var(--text-dim); border: 1px solid var(--border); flex-shrink: 0; }
 @media (max-width: 640px) {
   .lb-stage { padding: 56px 6px; }

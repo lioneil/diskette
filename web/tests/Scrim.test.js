@@ -23,6 +23,10 @@ describe('Scrim', () => {
     expect(el.getAttribute('aria-hidden')).toBe('true');
   });
 
+  it('adds scrim-clear when clear is set', () => {
+    expect([...mount({ clear: true }).classList]).toEqual(['scrim', 'scrim-clear']);
+  });
+
   it('emits close when clicked', () => {
     const onClose = vi.fn();
     mount({ onClose }).click();
