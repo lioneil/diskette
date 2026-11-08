@@ -164,7 +164,7 @@ useDrawerShortcuts({
             <Button variant="outline" size="small" to="/board">Back to the board</Button>
           </template>
         </EmptyState>
-        <Banner v-else-if="error" variant="error" inset :title="error.message" :body="error.hint" />
+        <Banner v-else-if="error" type="error" inset :title="error.message" :body="error.hint" />
         <SkeletonLines v-else-if="!shown" class="item-detail-loading" aria-busy="true" title />
         <template v-else>
           <TicketTitle :ticket="shown" :writes="writes" />

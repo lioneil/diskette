@@ -13,7 +13,7 @@ const { meta, canWrite } = useMeta();
   <Sheet
     v-if="meta && !canWrite"
     tag="span"
-    color="warning"
+    type="warning"
     rounded="pill"
     class="read-only-badge"
     role="img"

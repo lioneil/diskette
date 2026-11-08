@@ -100,7 +100,7 @@ const messageId = useId();
         </Block>
         <ModalFooter>
           <Button v-autofocus="!request.typed" @click="cancel">{{ request.cancel }}</Button>
-          <Button variant="primary" :disabled="!ready" @click="confirm">
+          <Button type="primary" variant="solid" :disabled="!ready" @click="confirm">
             <component :is="request.icon" v-if="request.icon" size="small" />
             {{ request.action }}
           </Button>

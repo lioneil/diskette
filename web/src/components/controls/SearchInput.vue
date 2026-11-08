@@ -29,8 +29,8 @@ const props = defineProps({
   clearable: { type: Boolean, default: false },
   /** The field's size: `small` for toolbars, `large` for the palette. */
   size: { type: /** @type {import('vue').PropType<'small' | 'large'>} */ (String), default: 'small' },
-  /** The look of the box: `outlined` draws the border, `plain` leaves the field bare. */
-  variant: { type: /** @type {import('vue').PropType<'outlined' | 'plain'>} */ (String), default: 'outlined' },
+  /** The look of the box: `outline` draws the border, `plain` leaves the field bare. */
+  variant: { type: /** @type {import('vue').PropType<'outline' | 'plain'>} */ (String), default: 'outline' },
 });
 const model = defineModel({ type: String, default: '' });
 defineOptions({ inheritAttrs: false });
@@ -110,7 +110,7 @@ const { clear, onKeydown } = useSearchInput(model, input, () => props.clearable)
   padding: 0;
 }
 
-.search-input-variant-outlined:not(.search-input-disabled) {
+.search-input-variant-outline:not(.search-input-disabled) {
   background: var(--surface);
 }
 

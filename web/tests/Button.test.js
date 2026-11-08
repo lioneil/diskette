@@ -41,8 +41,8 @@ describe('Button', () => {
     expect(mount({}).hasAttribute('aria-pressed')).toBe(false);
   });
 
-  it('drops the button classes for the bare variant', () => {
-    expect(mount({ variant: 'bare', size: 'small' }).className).toBe('');
+  it('drops the button classes for the plain variant', () => {
+    expect(mount({ variant: 'plain', size: 'small' }).className).toBe('');
   });
 
   it('renders an anchor for href', () => {

@@ -38,7 +38,7 @@ const { isOn: isShowing, toggle } = useToggle();
 <template>
   <Banner
     v-if="state === 'changed'"
-    variant="warning"
+    type="warning"
     role="status"
     :inset="inset"
     :location="inset ? 'bottom' : 'top'"
@@ -49,7 +49,7 @@ const { isOn: isShowing, toggle } = useToggle();
       <IconRefreshCw size="large" />
     </template>
     <Flex direction="column" gap="small">
-      <Sheet v-if="isShowing" color="warning-soft" rounded="small" class="conflict-notice-disk">
+      <Sheet v-if="isShowing" type="warning" rounded="small" class="conflict-notice-disk">
         <Markdown v-if="markdown" :source="theirs" />
         <template v-else>
           The title on disk is <strong>{{ theirs }}</strong
@@ -57,16 +57,23 @@ const { isOn: isShowing, toggle } = useToggle();
         </template>
       </Sheet>
       <Flex justify="end" wrap gap="small">
-        <Button variant="warning-soft" size="x-small" :aria-expanded="isShowing" @mousedown.prevent @click="toggle">
+        <Button
+          type="warning"
+          variant="soft"
+          size="x-small"
+          :aria-expanded="isShowing"
+          @mousedown.prevent
+          @click="toggle"
+        >
           {{ isShowing ? 'Hide changes' : 'Show changes' }}
         </Button>
-        <Button variant="warning-soft" size="x-small" @mousedown.prevent @click="emit('reload')">Reload</Button>
+        <Button type="warning" variant="soft" size="x-small" @mousedown.prevent @click="emit('reload')">Reload</Button>
       </Flex>
     </Flex>
   </Banner>
   <Banner
     v-else-if="state === 'conflict'"
-    variant="error"
+    type="error"
     role="alert"
     :inset="inset"
     :location="inset ? 'bottom' : 'top'"
@@ -77,9 +84,9 @@ const { isOn: isShowing, toggle } = useToggle();
       <IconTriangleAlert size="large" />
     </template>
     <Flex justify="end" wrap gap="small">
-      <Button variant="danger-soft" size="x-small" @mousedown.prevent @click="emit('copy')">Copy mine</Button>
-      <Button variant="danger-soft" size="x-small" @mousedown.prevent @click="emit('take')">Take theirs</Button>
-      <Button variant="danger-soft" size="x-small" @mousedown.prevent @click="emit('keep')">Keep mine</Button>
+      <Button type="error" variant="soft" size="x-small" @mousedown.prevent @click="emit('copy')">Copy mine</Button>
+      <Button type="error" variant="soft" size="x-small" @mousedown.prevent @click="emit('take')">Take theirs</Button>
+      <Button type="error" variant="soft" size="x-small" @mousedown.prevent @click="emit('keep')">Keep mine</Button>
     </Flex>
   </Banner>
 </template>

@@ -26,8 +26,8 @@ const props = defineProps(
     autoGrow: { type: Boolean, default: false },
     /** The text size: `default` sets the control's own, `inherit` takes the surrounding text's. */
     size: { type: /** @type {import('vue').PropType<'default' | 'inherit'>} */ (String), default: 'default' },
-    /** The look of the box: `outlined` draws the border, `plain` leaves the control bare. */
-    variant: { type: /** @type {import('vue').PropType<'outlined' | 'plain'>} */ (String), default: 'outlined' },
+    /** The look of the box: `outline` draws the border, `plain` leaves the control bare. */
+    variant: { type: /** @type {import('vue').PropType<'outline' | 'plain'>} */ (String), default: 'outline' },
   }),
 );
 const model = defineModel({ type: String, default: '' });

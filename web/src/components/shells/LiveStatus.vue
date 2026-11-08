@@ -18,7 +18,7 @@ const { isRinging } = useLivePulse();
   <Sheet
     id="live"
     tag="span"
-    :color="isConnected ? 'success' : 'error'"
+    :type="isConnected ? 'success' : 'error'"
     rounded="pill"
     :class="['live-status', { 'live-status-offline': !isConnected, 'live-status-pulse': isRinging }]"
     role="status"

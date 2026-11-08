@@ -47,6 +47,8 @@
   --error-tint-hover: color-mix(in srgb, var(--error) 22%, transparent);
   --secondary-tint: color-mix(in srgb, var(--secondary) 14%, transparent);
   --secondary-tint-hover: color-mix(in srgb, var(--secondary) 22%, transparent);
+  --primary-tint: color-mix(in srgb, var(--primary) 14%, transparent);
+  --primary-tint-hover: color-mix(in srgb, var(--primary) 22%, transparent);
 
   /* Chat + transparency */
   --bubble-user: #ffffff;

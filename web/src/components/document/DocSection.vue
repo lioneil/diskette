@@ -27,7 +27,7 @@ const isTouch = useMediaQuery('(hover: none)');
 <template>
   <Flex align="center" gap="x-small" :class="['doc-section', { 'doc-section-selected': isOpen(doc.path) }]">
     <Button
-      variant="bare"
+      variant="plain"
       class="doc-section-toggle"
       :data-doc-path="doc.path"
       :active="isOpen(doc.path)"

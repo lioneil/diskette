@@ -115,7 +115,7 @@ defineExpose({ show, hide, open: isOpen });
             <Divider v-if="row.raw.separator" class="drop-menu-separator" role="separator" />
             <Button
               v-else
-              variant="bare"
+              variant="plain"
               :class="[
                 'drop-menu-item',
                 {
@@ -157,7 +157,7 @@ defineExpose({ show, hide, open: isOpen });
                   <slot v-else name="lead" :item="row.raw" />
                 </Flex>
                 <Flex tag="span" inline align="center" gap="small" class="drop-menu-label"
-                  >{{ row.title }}<Badge v-if="row.raw.badge" variant="soft">{{ row.raw.badge }}</Badge></Flex
+                  >{{ row.title }}<Badge v-if="row.raw.badge" type="primary">{{ row.raw.badge }}</Badge></Flex
                 >
                 <IconChevronRight v-if="row.raw.submenu" size="default" class="drop-menu-chevron" />
                 <Flex
@@ -198,7 +198,7 @@ defineExpose({ show, hide, open: isOpen });
             <Divider v-if="subRow.raw.separator" class="drop-menu-separator" role="separator" />
             <Button
               v-else
-              variant="bare"
+              variant="plain"
               :class="['drop-menu-item', { 'drop-menu-item-disabled': subRow.raw.disabled }]"
               :role="subRow.raw.role || 'menuitem'"
               :aria-checked="(subRow.raw.role || 'menuitem') === 'menuitem' ? undefined : subRow.raw.checked"
@@ -209,7 +209,7 @@ defineExpose({ show, hide, open: isOpen });
             >
               <Flex tag="span" align="center" gap="small" class="drop-menu-row">
                 <Flex tag="span" inline align="center" gap="small" class="drop-menu-label"
-                  >{{ subRow.title }}<Badge v-if="subRow.raw.badge" variant="soft">{{ subRow.raw.badge }}</Badge></Flex
+                  >{{ subRow.title }}<Badge v-if="subRow.raw.badge" type="primary">{{ subRow.raw.badge }}</Badge></Flex
                 >
                 <Flex
                   v-if="subRow.raw.role && subRow.raw.role !== 'menuitem'"

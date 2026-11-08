@@ -1,16 +1,23 @@
 <script setup>
-/** A small pill that holds a count or a short word. */
-const props = defineProps({
-  /** `default`, `soft` or `warning`. */
-  variant: {
-    type: /** @type {import('vue').PropType<'default' | 'soft' | 'warning'>} */ (String),
-    default: 'default',
-  },
-});
+import { makeTypeProps } from '@/props/makeTypeProps.js';
+import { makeVariantProps } from '@/props/makeVariantProps.js';
+
+/** A small pill that holds a count or a short word. With no type it is neutral. */
+const props = defineProps(
+  makeTypeProps(
+    makeVariantProps({
+      /** `soft` fills the pill, and `outline` draws a border with no fill. */
+      variant: {
+        type: /** @type {import('vue').PropType<'soft' | 'outline'>} */ (String),
+        default: 'soft',
+      },
+    }),
+  ),
+);
 </script>
 
 <template>
-  <span :class="['badge', `badge-${props.variant}`]"><slot /></span>
+  <span :class="['badge', `badge-${props.variant}`, { [`badge-type-${props.type}`]: props.type }]"><slot /></span>
 </template>
 
 <style scoped>
@@ -31,18 +38,38 @@ const props = defineProps({
   font-variant-numeric: tabular-nums;
 }
 
-.badge-default {
-  background: var(--hover);
-  color: var(--text-dim);
+.badge-type-primary {
+  --badge-type: var(--primary);
+  --badge-type-soft: var(--primary-soft);
+}
+
+.badge-type-info {
+  --badge-type: var(--info);
+  --badge-type-soft: var(--info-soft);
+}
+
+.badge-type-success {
+  --badge-type: var(--success);
+  --badge-type-soft: var(--success-soft);
+}
+
+.badge-type-warning {
+  --badge-type: var(--warning);
+  --badge-type-soft: var(--warning-soft);
+}
+
+.badge-type-error {
+  --badge-type: var(--error);
+  --badge-type-soft: var(--error-soft);
 }
 
 .badge-soft {
-  background: var(--accent-soft);
-  color: var(--accent);
+  background: var(--badge-type-soft, var(--hover));
+  color: var(--badge-type, var(--text-dim));
 }
 
-.badge-warning {
-  background: var(--warning-soft);
-  color: var(--warning);
+.badge-outline {
+  border: 1px solid var(--badge-type, var(--border-strong));
+  color: var(--badge-type, var(--text-dim));
 }
 </style>

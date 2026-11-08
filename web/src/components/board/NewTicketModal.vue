@@ -100,7 +100,7 @@ const rows = [
         </ModalBody>
         <ModalFooter>
           <Button @click="close">Cancel</Button>
-          <Button variant="primary" :disabled="isBusy" @click="submit">Create</Button>
+          <Button type="primary" variant="solid" :disabled="isBusy" @click="submit">Create</Button>
         </ModalFooter>
       </Modal>
     </FadeTransition>

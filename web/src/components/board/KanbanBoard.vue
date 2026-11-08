@@ -29,7 +29,7 @@ const { onMoveKey } = useCardMoveKeys();
 <template>
   <BoardToolbar />
   <FadeTransition>
-    <Banner v-if="error && !error.offline" variant="error" :title="error.message" :body="error.hint">
+    <Banner v-if="error && !error.offline" type="error" :title="error.message" :body="error.hint">
       <template #actions><Button variant="outline" size="x-small" @click="load">Retry</Button></template>
     </Banner>
   </FadeTransition>

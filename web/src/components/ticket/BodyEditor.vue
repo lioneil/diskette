@@ -120,7 +120,7 @@ const conflicted = computed(() => session.state.value === 'conflict');
                   v-for="p in PANES"
                   :id="`${id}-tab-${p.name}`"
                   :key="p.name"
-                  variant="bare"
+                  variant="plain"
                   class="body-editor-tab"
                   role="tab"
                   :data-tab="p.name"
@@ -164,7 +164,7 @@ const conflicted = computed(() => session.state.value === 'conflict');
             <template #append>
               <Flex gap="small">
                 <Button :disabled="!hasLink" @click="removeLink">Remove link</Button>
-                <Button variant="primary" @click="applyLink">Apply</Button>
+                <Button type="primary" variant="solid" @click="applyLink">Apply</Button>
               </Flex>
             </template>
           </TextField>
@@ -172,7 +172,7 @@ const conflicted = computed(() => session.state.value === 'conflict');
       </Block>
       <Banner
         v-if="isMarkdownNeeded"
-        variant="info"
+        type="info"
         inset
         role="status"
         title="Some formatting here can't be edited visually"
@@ -223,7 +223,7 @@ const conflicted = computed(() => session.state.value === 'conflict');
       />
       <Flex justify="end" gap="small" class="body-editor-footer">
         <Button :disabled="conflicted" @click="discard">Cancel</Button>
-        <Button variant="primary" :disabled="conflicted" @click="save">Save</Button>
+        <Button type="primary" variant="solid" :disabled="conflicted" @click="save">Save</Button>
       </Flex>
     </Sheet>
     <Block

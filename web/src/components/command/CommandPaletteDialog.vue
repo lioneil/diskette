@@ -82,7 +82,7 @@ const isWide = useMediaQuery('(min-width: 761px)');
           v-for="(c, i) in commandItems"
           :id="`pal-o-${i}`"
           :key="c.label"
-          variant="bare"
+          variant="plain"
           class="command-palette-dialog-row"
           role="option"
           tabindex="-1"
@@ -96,14 +96,14 @@ const isWide = useMediaQuery('(min-width: 761px)');
             <KeyCombo :keys="c.kbd || []" class="command-palette-dialog-row-meta" />
           </Flex>
         </Button>
-        <EmptyMessage v-if="!commandItems.length" variant="centered">No command matches “{{ term }}”.</EmptyMessage>
+        <EmptyMessage v-if="!commandItems.length" centered>No command matches “{{ term }}”.</EmptyMessage>
       </template>
       <template v-else>
         <Button
           v-for="(t, i) in ticketItems"
           :id="`pal-o-${i}`"
           :key="t.code"
-          variant="bare"
+          variant="plain"
           class="command-palette-dialog-row"
           role="option"
           tabindex="-1"
@@ -123,10 +123,10 @@ const isWide = useMediaQuery('(min-width: 761px)');
             </template>
           </TicketLine>
         </Button>
-        <EmptyMessage v-if="searched && !ticketItems.length" variant="centered">
+        <EmptyMessage v-if="searched && !ticketItems.length" centered>
           No ticket matches “{{ term }}”. Try a code like {{ tickets[0]?.code || 'ABC-0001' }}.
         </EmptyMessage>
-        <EmptyMessage v-if="!term" variant="centered">Type &gt; to run a command</EmptyMessage>
+        <EmptyMessage v-if="!term" centered>Type &gt; to run a command</EmptyMessage>
       </template>
     </ModalBody>
     <ModalFooter v-if="isWide" justify="start">

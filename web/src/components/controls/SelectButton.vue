@@ -27,7 +27,7 @@ const { rootAttrs, elementAttrs } = useSplitAttrs();
 <template>
   <ControlField v-bind="rootAttrs" :class="['select-button', `select-button-${props.size}`]">
     <Button
-      variant="bare"
+      variant="plain"
       v-bind="elementAttrs"
       class="select-button-button"
       aria-haspopup="menu"

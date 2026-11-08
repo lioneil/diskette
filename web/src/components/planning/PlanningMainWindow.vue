@@ -66,7 +66,7 @@ const isPhone = useMediaQuery('(max-width: 760px)');
         :disabled="state === 'loading'"
         @keydown="onFieldKeydown"
       />
-      <Button v-if="canWrite" class="planning-main-window-plan" variant="primary" @click="planSprint()">
+      <Button v-if="canWrite" class="planning-main-window-plan" type="primary" variant="solid" @click="planSprint()">
         <IconPlus size="default" />
         Plan a sprint
         <Kbd v-if="!isPhone" inverse class="planning-main-window-key">N</Kbd>
@@ -95,7 +95,7 @@ const isPhone = useMediaQuery('(max-width: 760px)');
           <IllustrationSprints class="planning-main-window-art" />
         </template>
         <template v-if="canWrite" #actions>
-          <Button variant="primary" @click="planSprint()">
+          <Button type="primary" variant="solid" @click="planSprint()">
             <IconPlus size="default" />
             Plan a sprint
           </Button>

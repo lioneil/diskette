@@ -27,24 +27,25 @@ const props = defineProps({
 const emit = defineEmits(['click:close']);
 
 /**
- * The Sheet color that paints each tint's background.
+ * The Sheet color of the neutral tints, and the Sheet type of the contextual ones.
  *
- * @type {Record<string, 'primary' | 'secondary' | 'info' | 'success' | 'warning' | 'error'>}
+ * @type {Record<string, { color?: 'primary' | 'secondary', type?: 'info' | 'success' | 'warning' | 'error' }>}
  */
-const sheetColors = {
-  secondary: 'secondary',
-  editor: 'primary',
-  bug: 'error',
-  models: 'success',
-  ux: 'info',
-  infra: 'warning',
+const sheetPaints = {
+  secondary: { color: 'secondary' },
+  editor: { color: 'primary' },
+  bug: { type: 'error' },
+  models: { type: 'success' },
+  ux: { type: 'info' },
+  infra: { type: 'warning' },
 };
 </script>
 
 <template>
   <Sheet
     tag="span"
-    :color="sheetColors[props.color]"
+    :color="sheetPaints[props.color].color"
+    :type="sheetPaints[props.color].type"
     rounded="x-small"
     :class="['chip', `chip-${props.color}`, `chip-${props.size}`, { 'chip-closable': props.closable }]"
   >
@@ -52,7 +53,7 @@ const sheetColors = {
       <slot />
       <Button
         v-if="props.closable"
-        variant="bare"
+        variant="plain"
         class="chip-close"
         :aria-label="props.closeLabel"
         @click="emit('click:close', $event)"

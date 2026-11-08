@@ -98,7 +98,7 @@ useLaneSortable(useComponentElement(list));
     <List v-show="!collapsed" ref="list" gap="small" class="kanban-column-body" :data-column="column.name">
       <KanbanCard v-for="t in column.tickets" :key="t.code" :ticket="t" />
       <ListItem v-if="!column.tickets.length" data-empty>
-        <EmptyMessage variant="centered" bordered>{{ emptyText }}</EmptyMessage>
+        <EmptyMessage centered bordered>{{ emptyText }}</EmptyMessage>
       </ListItem>
     </List>
     <Flex
