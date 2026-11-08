@@ -51,10 +51,10 @@ export const useCardMoveKeys = () => {
   };
 
   const onMoveKey = async (e) => {
-    const card = e.target.closest?.('.kcard');
+    const card = e.target.closest?.('[data-card]');
     if (!card || !canWrite.value || e.ctrlKey || e.metaKey || e.shiftKey || !ARROWS.includes(e.key)) return;
     e.preventDefault();
-    const code = card.dataset.code;
+    const code = card.dataset.card;
     const body = card.closest('[data-column]');
     const column = body.dataset.column;
     const shown = [...body.querySelectorAll(':scope > [data-code]')].map((el) => el.dataset.code);
@@ -62,9 +62,7 @@ export const useCardMoveKeys = () => {
     const moved = vertical ? moveWithin(code, column, shown, e.key) : moveAcross(code, column, e.key);
     if (!moved) return;
     await nextTick();
-    const moving = /** @type {HTMLElement | null} */ (
-      document.querySelector(`.kcard[data-code="${CSS.escape(code)}"]`)
-    );
+    const moving = /** @type {HTMLElement | null} */ (document.querySelector(`[data-card="${CSS.escape(code)}"]`));
     moving?.focus({ preventScroll: true });
     moving?.scrollIntoView({ block: 'nearest' });
   };

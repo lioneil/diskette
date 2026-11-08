@@ -56,10 +56,10 @@ export const useLaneSortable = (list) => {
   onMounted(() => {
     sortable = Sortable.create(toValue(list), {
       group: 'diskette-lanes',
-      draggable: '[role="listitem"]',
-      ghostClass: 'lane-sortable-ghost',
-      chosenClass: 'lane-sortable-chosen',
-      dragClass: 'lane-sortable-drag',
+      draggable: '[data-code]',
+      ghostClass: 'kanban-card-ghost',
+      chosenClass: 'kanban-card-chosen',
+      dragClass: 'kanban-card-drag',
       animation: 150,
       delay: 150,
       delayOnTouchOnly: true,

@@ -4,8 +4,11 @@ import FadeTransition from '@/components/animations/FadeTransition.vue';
 import BoardToolbar from '@/components/board/BoardToolbar.vue';
 import Banner from '@/components/feedback/Banner.vue';
 import Button from '@/components/controls/Button.vue';
+import Flex from '@/components/containers/Flex.vue';
 import KanbanColumn from './KanbanColumn.vue';
 import ItemDetail from '@/components/ticket/ItemDetail.vue';
+import Scrim from '@/components/containers/Scrim.vue';
+import { useComponentElement } from '@/composables/useComponentElement.js';
 import { useBoardFilters } from '@/composables/useBoardFilters.js';
 import { useBoardLoad } from '@/composables/useBoardLoad.js';
 import { useBoardScroll } from '@/composables/useBoardScroll.js';
@@ -18,7 +21,7 @@ const { viewColumns, collapsed, toggleColumn } = useBoardView();
 const { filtering } = useBoardFilters();
 const { code, close } = useTicketRoute();
 
-const board = useTemplateRef('board');
+const board = useComponentElement(useTemplateRef('board'));
 const { onKeydown } = useBoardScroll(board);
 const { onMoveKey } = useCardMoveKeys();
 </script>
@@ -30,8 +33,16 @@ const { onMoveKey } = useCardMoveKeys();
       <template #actions><Button variant="outline" size="x-small" @click="load">Retry</Button></template>
     </Banner>
   </FadeTransition>
-  <div class="dk-board-wrap">
-    <div ref="board" class="board" aria-label="Board" @keydown.exact="onKeydown" @keydown.alt="onMoveKey">
+  <Flex gap="none" class="kanban-board-wrap">
+    <Flex
+      ref="board"
+      align="start"
+      gap="default"
+      aria-label="Board"
+      class="kanban-board-columns"
+      @keydown.exact="onKeydown"
+      @keydown.alt="onMoveKey"
+    >
       <KanbanColumn
         v-for="c in viewColumns"
         :key="c.name"
@@ -40,10 +51,10 @@ const { onMoveKey } = useCardMoveKeys();
         :filtering="filtering"
         @toggle="toggleColumn"
       />
-    </div>
-  </div>
+    </Flex>
+  </Flex>
   <Teleport to="#overlays" defer>
-    <div v-if="code" class="dk-drawer-scrim" aria-hidden="true" @click="close"></div>
+    <Scrim v-if="code" clear @close="close" />
     <FadeTransition>
       <ItemDetail v-if="code" :code="code" @close="close" />
     </FadeTransition>
@@ -54,36 +65,24 @@ const { onMoveKey } = useCardMoveKeys();
 /* The board runs edge to edge so columns scroll under its sides; the side gutter is margin on the
    first and last columns. It pads its top and bottom, so a column's max-height of 100% is measured
    inside that space and never spills into a vertical scrollbar. */
-.dk-board-wrap {
+.kanban-board-wrap {
   flex: 1;
   min-height: 0;
-  display: flex;
 }
-.dk-board-wrap .board {
-  --dk-gy: 14px;
-  height: 100%;
+.kanban-board-columns {
+  flex: 1;
   min-width: 0;
-  padding: var(--dk-gy) 0;
+  min-height: 0;
+  height: 100%;
+  padding: 14px 0;
+  overflow-x: auto;
   overflow-y: hidden;
 }
 
-/* The ticket panel slides over the board, above a clear scrim that keeps the board at full brightness; clicking
-   the scrim closes the panel */
-.dk-drawer-scrim {
-  position: absolute;
-  inset: 0;
-  z-index: 2;
-  background: transparent;
-}
-
 @media (max-width: 760px) {
-  .dk-board-wrap .board {
-    --dk-gy: 12px;
+  .kanban-board-columns {
+    padding: 12px 0;
     scroll-snap-type: x mandatory;
-  }
-  .dk-drawer-scrim {
-    position: fixed;
-    z-index: calc(var(--z-sheet) - 1);
   }
 }
 </style>

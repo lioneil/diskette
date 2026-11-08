@@ -1,29 +1,47 @@
 <script setup>
 import { computed, useTemplateRef } from 'vue';
+import Block from '@/components/containers/Block.vue';
 import Button from '@/components/controls/Button.vue';
+import EmptyMessage from '@/components/feedback/EmptyMessage.vue';
+import Flex from '@/components/containers/Flex.vue';
 import IconChevronsLeftRight from '@/components/icons/IconChevronsLeftRight.vue';
 import IconEye from '@/components/icons/IconEye.vue';
 import IconEyeOff from '@/components/icons/IconEyeOff.vue';
 import IconPlus from '@/components/icons/IconPlus.vue';
 import KanbanCard from './KanbanCard.vue';
+import List from '@/components/containers/List.vue';
+import ListItem from '@/components/containers/ListItem.vue';
+import Sheet from '@/components/containers/Sheet.vue';
 import StatusDot from '@/components/feedback/StatusDot.vue';
 import { useBoard } from '@/composables/useBoard.js';
+import { useComponentElement } from '@/composables/useComponentElement.js';
 import { useDoneLane } from '@/composables/useDoneLane.js';
 import { useLaneSortable } from '@/composables/useLaneSortable.js';
 import { useMeta } from '@/composables/useMeta.js';
 import { useNewTicketModal } from '@/composables/useNewTicketModal.js';
 
 const props = defineProps({
+  /** The lane: its name, its counts and the tickets to show. */
   column: {
     type: /** @type {import('vue').PropType<{ name: string, total: number, hidden: number, tickets: import('@/api/tickets.js').Ticket[] }>} */ (
       Object
     ),
     required: true,
   },
+  /** Whether the lane is folded into a narrow rail. */
   collapsed: { type: Boolean, default: false },
+  /** Whether a filter is active, which changes what an empty lane says. */
   filtering: { type: Boolean, default: false },
 });
-defineEmits(['toggle']);
+
+/**
+ * Events the lane sends to the parent.
+ *
+ * - `toggle` is sent with the lane's name when its fold button is pressed.
+ *
+ * @type {{(e: 'toggle', name: string): void}}
+ */
+const emit = defineEmits(['toggle']);
 
 const { columnDot, columnTitle } = useBoard();
 const { canWrite } = useMeta();
@@ -37,18 +55,34 @@ const { isShowingAll, lane, windowed, emptyText, toggle } = useDoneLane(
 );
 
 const list = useTemplateRef('list');
-useLaneSortable(list);
+useLaneSortable(useComponentElement(list));
 </script>
 
 <template>
-  <section :id="`col-${column.name}`" :class="['kcol', { collapsed }]" :aria-label="title">
-    <div class="kcol-head">
+  <Sheet
+    :id="`col-${column.name}`"
+    tag="section"
+    color="surface-2"
+    border
+    rounded="default"
+    :aria-label="title"
+    data-kanban-column
+    :data-collapsed="collapsed || undefined"
+    :class="['kanban-column', { 'kanban-column-collapsed': collapsed }]"
+  >
+    <Flex
+      align="center"
+      :direction="collapsed ? 'column' : 'row'"
+      :gap="collapsed ? 'default' : 'small'"
+      :class="['kanban-column-head', { 'kanban-column-head-collapsed': collapsed }]"
+    >
       <StatusDot :color="columnDot(column.name)" />
-      <h4>{{ title }}</h4>
-      <span
-        class="wip"
+      <h4 class="kanban-column-title">{{ title }}</h4>
+      <Block
+        tag="span"
+        class="kanban-column-count"
         :aria-label="windowed ? `${column.tickets.length} of ${column.total} ${lane} tickets shown` : undefined"
-        >{{ windowed ? `${column.tickets.length} of ${column.total}` : column.tickets.length }}</span
+        >{{ windowed ? `${column.tickets.length} of ${column.total}` : column.tickets.length }}</Block
       >
       <Button
         icon
@@ -56,95 +90,135 @@ useLaneSortable(list);
         class="kanban-column-toggle"
         :aria-expanded="!collapsed"
         :aria-label="`${collapsed ? 'Expand' : 'Collapse'} ${title}`"
-        @click="$emit('toggle', column.name)"
+        @click="emit('toggle', column.name)"
       >
         <IconChevronsLeftRight />
       </Button>
-    </div>
-    <div ref="list" class="kcol-body" role="list" :data-column="column.name">
+    </Flex>
+    <List v-show="!collapsed" ref="list" gap="small" class="kanban-column-body" :data-column="column.name">
       <KanbanCard v-for="t in column.tickets" :key="t.code" :ticket="t" />
-      <div v-if="!column.tickets.length" class="kcol-empty">
-        {{ emptyText }}
-      </div>
-    </div>
-    <div v-if="canWrite || column.hidden > 0" class="kcol-foot">
-      <Button v-if="column.hidden > 0" class="dk-done-toggle" @click="toggle">
-        <template v-if="isShowingAll"><IconEyeOff class="kanban-column-footer-icon" /> Show recent only</template>
-        <template v-else><IconEye class="kanban-column-footer-icon" /> Show all {{ lane }}</template>
+      <ListItem v-if="!column.tickets.length" data-empty>
+        <EmptyMessage variant="centered" bordered>{{ emptyText }}</EmptyMessage>
+      </ListItem>
+    </List>
+    <Flex
+      v-if="canWrite || column.hidden > 0"
+      v-show="!collapsed"
+      direction="column"
+      gap="x-small"
+      class="kanban-column-foot"
+    >
+      <Button v-if="column.hidden > 0" class="kanban-column-show-toggle" @click="toggle">
+        <template v-if="isShowingAll">
+          <IconEyeOff size="default" />
+          Show recent only
+        </template>
+        <template v-else>
+          <IconEye size="default" />
+          Show all {{ lane }}
+        </template>
       </Button>
-      <Button v-if="canWrite" class="dk-new-ticket" @click="open(column.name)"
-        ><IconPlus class="kanban-column-footer-icon" /> New ticket</Button
-      >
-    </div>
-  </section>
+      <Button v-if="canWrite" class="kanban-column-new-ticket" @click="open(column.name)">
+        <IconPlus size="default" />
+        New ticket
+      </Button>
+    </Flex>
+  </Sheet>
 </template>
 
 <style scoped>
-.dk-board-wrap .kcol {
-  --dk-gx: 22px;
-  margin: 0;
+.kanban-column {
+  --kanban-column-gutter: 22px;
+  display: flex;
+  flex-direction: column;
+  flex: 0 0 272px;
+  min-width: 0;
   max-height: 100%;
-}
-.dk-board-wrap .kcol:first-child {
-  margin-left: var(--dk-gx);
-}
-.dk-board-wrap .kcol:last-child {
-  margin-right: var(--dk-gx);
-}
-.dk-board-wrap .kcol {
-  scroll-margin-left: var(--dk-gx);
+  scroll-margin-left: var(--kanban-column-gutter);
   transition:
     flex-basis var(--dur) var(--ease-out),
     border-color var(--dur-fast) var(--ease);
 }
-.dk-board-wrap .kcol:not(.collapsed) .kcol-head {
-  padding-right: 8px;
+.kanban-column:first-child {
+  margin-left: var(--kanban-column-gutter);
 }
-/* The lane's show all and New ticket buttons, under the scrolling list */
-.dk-board-wrap .kcol-foot {
-  padding: 4px 8px 8px;
-  flex-shrink: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
+.kanban-column:last-child {
+  margin-right: var(--kanban-column-gutter);
 }
-.dk-new-ticket,
-.dk-done-toggle {
-  width: 100%;
-  justify-content: flex-start;
-  color: var(--text-dim);
+.kanban-column.kanban-column-collapsed {
+  flex-basis: 46px;
 }
-.dk-new-ticket:hover,
-.dk-new-ticket:focus-visible,
-.dk-done-toggle:hover,
-.dk-done-toggle:focus-visible {
-  color: var(--text);
-}
-.kanban-column-footer-icon {
-  font-size: 16px;
-}
-/* Room above the first card for its focus ring, which the scrolling lane would otherwise clip */
-.dk-board-wrap .kcol-body {
-  padding-top: 6px;
-}
-.dk-board-wrap .kcol-head .kanban-column-toggle svg {
-  transition: transform var(--dur) var(--ease-out);
-}
-.dk-board-wrap .kcol.collapsed .kcol-head .kanban-column-toggle svg {
-  transform: rotate(90deg);
+
+.kanban-column-head {
+  padding: 9px 8px 7px 12px;
 }
 /* An expanded head centers its dot in a 24px row under 9px of padding; this puts a collapsed lane's dot at that height. */
-.dk-board-wrap .kcol.collapsed .kcol-head {
-  padding-top: 17px;
+.kanban-column-head.kanban-column-head-collapsed {
+  padding: 17px 0 10px;
+}
+
+.kanban-column-title {
+  margin: 0;
+  flex: 1;
+  min-width: 0;
+  font-family: var(--font-sans);
+  font-size: var(--fs-md);
+  font-weight: 600;
+  letter-spacing: 0;
+  color: var(--text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.kanban-column-head-collapsed .kanban-column-title {
+  flex: none;
+  writing-mode: vertical-rl;
+}
+
+.kanban-column-count {
+  font-size: var(--fs-xs);
+  font-variant-numeric: tabular-nums;
+  color: var(--text-dim);
+  white-space: nowrap;
+}
+
+.kanban-column-toggle :deep(svg) {
+  transition: transform var(--dur) var(--ease-out);
+}
+.kanban-column-toggle[aria-expanded='false'] :deep(svg) {
+  transform: rotate(90deg);
+}
+
+/* Room above the first card for its focus ring, which the scrolling lane would otherwise clip */
+.kanban-column-body {
+  flex: 1;
+  min-height: 56px;
+  overflow-y: auto;
+  padding: 6px 8px 8px;
+  border-radius: 0 0 var(--radius) var(--radius);
+}
+
+/* The lane's show all and New ticket buttons, under the scrolling list */
+.kanban-column-foot {
+  flex-shrink: 0;
+  padding: 4px 8px 8px;
+}
+.kanban-column-show-toggle,
+.kanban-column-new-ticket {
+  width: 100%;
+}
+.kanban-column-show-toggle.kanban-column-show-toggle,
+.kanban-column-new-ticket.kanban-column-new-ticket {
+  justify-content: flex-start;
 }
 
 @media (max-width: 760px) {
-  .dk-board-wrap .kcol {
-    --dk-gx: 14px;
+  .kanban-column {
+    --kanban-column-gutter: 14px;
     flex-basis: min(300px, calc(100vw - 52px));
     scroll-snap-align: start;
   }
-  .dk-board-wrap .kcol.collapsed {
+  .kanban-column.kanban-column-collapsed {
     flex-basis: 46px;
   }
 }

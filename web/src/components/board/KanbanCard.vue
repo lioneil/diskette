@@ -1,69 +1,175 @@
 <script setup>
+/** A ticket's card in a lane: its type, code, points, title, labels, sprint, counts and assignee, linking to the ticket. */
 import { computed } from 'vue';
+import Badge from '@/components/feedback/Badge.vue';
+import Block from '@/components/containers/Block.vue';
+import CountStat from './CountStat.vue';
+import Flex from '@/components/containers/Flex.vue';
 import IconFileText from '@/components/icons/IconFileText.vue';
 import IconMessageSquare from '@/components/icons/IconMessageSquare.vue';
 import IconTimer from '@/components/icons/IconTimer.vue';
 import Avatar from '@/components/images/Avatar.vue';
+import LabelChip from '@/components/ticket/LabelChip.vue';
+import ListItem from '@/components/containers/ListItem.vue';
 import PriorityMark from '@/components/ticket/PriorityMark.vue';
+import Sheet from '@/components/containers/Sheet.vue';
 import TypeGlyph from '@/components/ticket/TypeGlyph.vue';
 import { useFormat } from '@/composables/useFormat.js';
-import { useLabels } from '@/composables/useLabels.js';
 import { useTicketRoute } from '@/composables/useTicketRoute.js';
 
-const props = defineProps({ ticket: { type: Object, required: true } });
+const props = defineProps({
+  /** The ticket the card shows. */
+  ticket: { type: Object, required: true },
+});
 
 const { code } = useTicketRoute();
 const { count } = useFormat();
-const { labelClass } = useLabels();
 
 const selected = computed(() => code.value === props.ticket.code);
 </script>
 
 <template>
-  <div role="listitem" :data-code="ticket.code">
-    <router-link :to="`/board/${ticket.code}`" class="kcard" :class="{ selected }" :data-code="ticket.code">
-      <div class="k-top">
-        <TypeGlyph :type="ticket.type" />
-        <span>{{ ticket.code }}</span>
-        <span class="grow"></span>
-        <span v-if="ticket.points" class="base-tag" :title="`${ticket.points} points`">{{ ticket.points }}</span>
-      </div>
-      <p class="k-title">{{ ticket.title }}</p>
-      <div v-if="ticket.labels?.length" class="k-labels">
-        <span v-for="l in ticket.labels" :key="l" :class="['label', labelClass(l)]">{{ l }}</span>
-      </div>
-      <div class="k-meta">
-        <PriorityMark :level="ticket.priority" :label="ticket.priority" />
-        <span v-if="ticket.sprint" class="dk-sprint"><IconTimer />{{ ticket.sprint }}</span>
-        <span v-if="ticket.comment_count" :title="count(ticket.comment_count, 'comment')">
-          <IconMessageSquare aria-hidden="true" /><span aria-hidden="true">{{ ticket.comment_count }}</span>
-          <span class="sr-only">{{ count(ticket.comment_count, 'comment') }}</span>
-        </span>
-        <span v-if="ticket.doc_count" :title="count(ticket.doc_count, 'document')">
-          <IconFileText aria-hidden="true" /><span aria-hidden="true">{{ ticket.doc_count }}</span>
-          <span class="sr-only">{{ count(ticket.doc_count, 'document') }}</span>
-        </span>
-        <span class="grow"></span>
-        <Avatar v-if="ticket.assignee" :handle="ticket.assignee" />
-      </div>
-    </router-link>
-  </div>
+  <ListItem :data-code="ticket.code">
+    <Sheet
+      tag="router-link"
+      :to="`/board/${ticket.code}`"
+      border
+      rounded="small"
+      :class="['kanban-card', { 'kanban-card-selected': selected }]"
+      :data-card="ticket.code"
+    >
+      <Flex direction="column" gap="small">
+        <Flex align="center" justify="space-between" gap="small" class="kanban-card-top">
+          <Flex tag="span" align="center" gap="small">
+            <TypeGlyph :type="ticket.type" />
+            {{ ticket.code }}
+          </Flex>
+          <Badge v-if="ticket.points" :title="`${ticket.points} points`">{{ ticket.points }}</Badge>
+        </Flex>
+        <p class="kanban-card-title">{{ ticket.title }}</p>
+        <Flex v-if="ticket.labels?.length" wrap gap="x-small">
+          <LabelChip v-for="l in ticket.labels" :key="l" :label="l" size="small" />
+        </Flex>
+        <Flex align="center" justify="space-between" gap="default" class="kanban-card-meta">
+          <Flex tag="span" align="center" gap="default" class="kanban-card-stats">
+            <PriorityMark :level="ticket.priority" :label="ticket.priority" />
+            <Flex
+              v-if="ticket.sprint"
+              tag="span"
+              align="center"
+              gap="x-small"
+              :title="ticket.sprint"
+              class="kanban-card-sprint"
+            >
+              <IconTimer size="small" />
+              <Block tag="span" class="kanban-card-sprint-name">{{ ticket.sprint }}</Block>
+            </Flex>
+            <CountStat
+              v-if="ticket.comment_count"
+              :count="ticket.comment_count"
+              :label="count(ticket.comment_count, 'comment')"
+            >
+              <template #icon><IconMessageSquare size="small" /></template>
+            </CountStat>
+            <CountStat v-if="ticket.doc_count" :count="ticket.doc_count" :label="count(ticket.doc_count, 'document')">
+              <template #icon><IconFileText size="small" /></template>
+            </CountStat>
+          </Flex>
+          <Avatar v-if="ticket.assignee" :handle="ticket.assignee" />
+        </Flex>
+      </Flex>
+    </Sheet>
+  </ListItem>
 </template>
 
 <style scoped>
-.dk-board-wrap .kcard {
-  cursor: pointer;
-  color: inherit;
+.kanban-card {
+  display: block;
+  position: relative;
+  padding: 10px 12px;
+  text-align: left;
   text-decoration: none;
+  cursor: pointer;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
+  transition:
+    box-shadow var(--dur-instant) var(--ease),
+    border-color var(--dur-instant) var(--ease),
+    transform var(--dur) var(--ease-out),
+    opacity var(--dur-instant);
 }
-.k-meta .dk-sprint {
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
+.kanban-card:hover {
+  border-color: var(--border-strong);
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.08);
+}
+.kanban-card.kanban-card-selected {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 1px var(--accent);
+}
+
+.kanban-card-top,
+.kanban-card-meta {
+  font-size: var(--fs-xs);
+  color: var(--text-dim);
+  font-variant-numeric: tabular-nums;
 }
 
 /* The priority icon is 14px on a card */
-.k-meta {
+.kanban-card-meta {
   --priority-size: 14px;
+  white-space: nowrap;
+}
+
+.kanban-card-title {
+  margin: 0;
+  font-size: var(--fs-md);
+  line-height: 1.4;
+  color: var(--text);
+  font-weight: 500;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+/* A long sprint name gives way first, ending in an ellipsis, so the lane keeps its width */
+.kanban-card-stats {
+  min-width: 0;
+}
+.kanban-card-stats > :not(.kanban-card-sprint) {
+  flex-shrink: 0;
+}
+.kanban-card-sprint {
+  min-width: 0;
+}
+.kanban-card-sprint-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* SortableJS puts these classes on the card's list item while it is dragged */
+.kanban-card-ghost > .kanban-card {
+  opacity: 1;
+  background: rgba(var(--accent-rgb), 0.06);
+  border-width: 1.5px;
+  border-style: dashed;
+  border-color: var(--accent);
+  box-shadow: none;
+}
+.kanban-card-ghost > .kanban-card > * {
+  opacity: 0;
+}
+.kanban-card-chosen > .kanban-card {
+  cursor: grabbing;
+  border-color: var(--accent);
+  box-shadow: var(--shadow-float);
+}
+.kanban-card-drag {
+  transform: rotate(-1.5deg);
+  opacity: 0.95;
+}
+.kanban-card-drag > .kanban-card {
+  box-shadow: var(--shadow-float);
 }
 </style>
