@@ -95,7 +95,7 @@ describe('the Sortable options of a group list', () => {
       disabled: false,
     });
     expect(options.group).not.toHaveProperty('put');
-    expect(options.filter).toBe('.dk-planning-row-actions');
+    expect(options.filter).toBe('[data-actions]');
   });
 
   it('follows write access', async () => {
@@ -160,7 +160,7 @@ describe('where the drop line may go', () => {
     const from = listOf('SPRINT-0002', ['DEV-0003']);
     const clone = document.createElement('li');
     clone.dataset.code = 'DEV-0003';
-    clone.className = 'dk-planning-lifted';
+    clone.className = 'planning-rows-lifted';
     from.append(clone);
     const { options } = mount(from);
     usePlanningDrag().begin('DEV-0003', 'SPRINT-0002');
@@ -216,7 +216,7 @@ describe('the faded copy of the dragged row', () => {
     const { from } = started();
     expect(codes(from)).toEqual(['DEV-0001', 'copy', 'DEV-0002', 'DEV-0003']);
     const copy = from.children[1];
-    expect(copy.classList.contains('dk-planning-origin')).toBe(true);
+    expect(copy.classList.contains('planning-rows-origin')).toBe(true);
     expect(copy.getAttribute('aria-hidden')).toBe('true');
     expect(copy.hasAttribute('inert')).toBe(true);
     expect(copy.dataset.column).toBeUndefined();

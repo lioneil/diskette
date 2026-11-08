@@ -1,6 +1,10 @@
 <script setup>
 import { useTemplateRef } from 'vue';
+import List from '@/components/containers/List.vue';
+import ListItem from '@/components/containers/ListItem.vue';
+import EmptyMessage from '@/components/feedback/EmptyMessage.vue';
 import PlanningRow from '@/components/planning/PlanningRow.vue';
+import { useComponentElement } from '@/composables/useComponentElement.js';
 import { usePlanningRows } from '@/composables/usePlanningRows.js';
 import { useItems } from '@/composables/useItems.js';
 import { usePlanningSortable } from '@/composables/usePlanningSortable.js';
@@ -34,27 +38,39 @@ const rows = useItems(props);
 
 const { isTabbable } = usePlanningRows();
 const rowsList = useTemplateRef('rowsList');
-usePlanningSortable(rowsList, () => props.draggable);
+usePlanningSortable(useComponentElement(rowsList), () => props.draggable);
 </script>
 
 <template>
-  <ul :id="id" ref="rowsList" class="dk-planning-rows" :data-group="group">
-    <li v-for="row in rows" :key="row.value" :data-code="row.value" :data-column="row.raw.column">
+  <List :id="id" ref="rowsList" class="planning-rows" :data-group="group">
+    <ListItem v-for="row in rows" :key="row.value" :data-code="row.value" :data-column="row.raw.column">
       <PlanningRow :ticket="row.raw" :list="list" :handle="handle" :tabbable="isTabbable(list, row.value)" />
-    </li>
-    <li v-if="!rows.length" class="dk-planning-none">{{ empty }}</li>
-  </ul>
+    </ListItem>
+    <ListItem v-if="!rows.length" class="planning-rows-empty">
+      <EmptyMessage>{{ empty }}</EmptyMessage>
+    </ListItem>
+  </List>
 </template>
 
 <style scoped>
-.dk-planning-line {
+.planning-rows {
+  padding: 4px 8px 8px;
+  border-top: 1px solid var(--border);
+}
+
+.planning-rows-empty {
+  padding: 14px 8px 8px 36px;
+}
+
+.planning-rows-line {
   height: 0;
   margin: 0 8px -2px;
   border-top: 2px solid var(--accent);
   position: relative;
   overflow: visible;
 }
-.dk-planning-line::before {
+
+.planning-rows-line::before {
   content: '';
   position: absolute;
   left: -4px;
@@ -64,32 +80,25 @@ usePlanningSortable(rowsList, () => props.draggable);
   border-radius: 50%;
   background: var(--accent);
 }
-.dk-planning-line > * {
+
+.planning-rows-line > * {
   display: none;
 }
-.dk-planning-origin {
+
+.planning-rows-origin {
   opacity: 0.4;
   pointer-events: none;
 }
-.dk-planning-lifted {
+
+.planning-rows-lifted {
   pointer-events: none;
 }
-.dk-planning-lifted > * {
-  border: 1px solid var(--accent);
-  border-radius: var(--radius-sm);
+
+.planning-rows-lifted > [data-planning-row] {
   background: var(--surface);
-  box-shadow: var(--shadow-float);
+  box-shadow:
+    0 0 0 1px var(--accent),
+    var(--shadow-float);
   transform: translate(24px, 12px) rotate(-1.2deg);
-}
-.dk-planning-rows {
-  list-style: none;
-  margin: 0;
-  padding: 4px 8px 8px;
-  border-top: 1px solid var(--border);
-}
-.dk-planning-none {
-  padding: 14px 8px 8px 36px;
-  font-size: var(--fs-md);
-  color: var(--text-dim);
 }
 </style>

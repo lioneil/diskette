@@ -24,10 +24,10 @@ const measure = () => {
 
 // Shows the highlight on a row, restarting it when it is already running.
 const highlight = (row) => {
-  row.classList.remove('dk-planning-arrived');
+  row.classList.remove('planning-row-arrived');
   void row.offsetWidth;
-  row.classList.add('dk-planning-arrived');
-  row.addEventListener('animationend', () => row.classList.remove('dk-planning-arrived'), { once: true });
+  row.classList.add('planning-row-arrived');
+  row.addEventListener('animationend', () => row.classList.remove('planning-row-arrived'), { once: true });
 };
 
 /**
@@ -60,7 +60,7 @@ export const usePlanningMotion = () => {
           li.animate?.([{ transform: `translateY(${from - to}px)` }, { transform: 'none' }], { duration, easing });
         }
       }
-      const row = moved?.querySelector('.dk-planning-row');
+      const row = moved?.querySelector('[data-planning-row]');
       if (row) highlight(row);
     };
   };

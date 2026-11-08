@@ -1,7 +1,8 @@
 <script setup>
 import { computed, useId } from 'vue';
-import Button from '@/components/controls/Button.vue';
-import IconChevronDown from '@/components/icons/IconChevronDown.vue';
+import Block from '@/components/containers/Block.vue';
+import Sheet from '@/components/containers/Sheet.vue';
+import PlanningGroupHeader from '@/components/planning/PlanningGroupHeader.vue';
 import PlanningMatch from '@/components/planning/PlanningMatch.vue';
 import PlanningRows from '@/components/planning/PlanningRows.vue';
 import { useMeta } from '@/composables/useMeta.js';
@@ -28,28 +29,28 @@ const tally = computed(() => shownTally(backlog, rows.value));
 </script>
 
 <template>
-  <article class="card dk-backlog-group" :data-group="backlog.code" :aria-labelledby="`${id}-name`">
-    <div class="dk-backlog-group-head">
-      <Button
-        class="dk-backlog-group-chevron"
-        icon
-        data-chevron
-        :aria-expanded="!collapsed"
-        :aria-controls="`${id}-rows`"
-        aria-label="Tickets of the Backlog"
-        @click="toggle(backlog)"
-      >
-        <IconChevronDown />
-      </Button>
-      <div class="dk-backlog-group-titles">
-        <h2 :id="`${id}-name`">Backlog</h2>
-        <div class="dk-backlog-group-sub">
-          <span :class="{ 'dk-backlog-group-would': tally.would }">{{ tally.text }}</span>
-          <PlanningMatch :group="backlog" />
-        </div>
-        <p v-if="quiet" class="dk-backlog-group-hint">Plan a sprint to move tickets into it.</p>
-      </div>
-    </div>
+  <Sheet
+    tag="article"
+    border
+    rounded="default"
+    class="backlog-group"
+    :data-group="backlog.code"
+    :aria-labelledby="`${id}-name`"
+  >
+    <PlanningGroupHeader
+      :id="`${id}-name`"
+      title="Backlog"
+      :collapsed="collapsed"
+      :controls="`${id}-rows`"
+      label="Tickets of the Backlog"
+      @toggle="toggle(backlog)"
+    >
+      <template #sub>
+        <Block tag="span" :class="{ 'backlog-group-would': tally.would }">{{ tally.text }}</Block>
+        <PlanningMatch :group="backlog" />
+      </template>
+      <template v-if="quiet" #hint>Plan a sprint to move tickets into it.</template>
+    </PlanningGroupHeader>
     <PlanningRows
       v-if="!collapsed"
       :id="`${id}-rows`"
@@ -59,57 +60,16 @@ const tally = computed(() => shownTally(backlog, rows.value));
       draggable
       :empty="isFiltering && rows.length ? 'No tickets match' : 'No tickets.'"
     />
-  </article>
+  </Sheet>
 </template>
 
 <style scoped>
-.dk-backlog-group-would {
+.backlog-group {
+  overflow: hidden;
+}
+
+.backlog-group-would {
   color: var(--accent);
   font-weight: 600;
-}
-.dk-backlog-group-head {
-  display: flex;
-  align-items: flex-start;
-  gap: 8px;
-  padding: 12px 12px 10px 8px;
-}
-.dk-backlog-group-chevron {
-  margin-top: 1px;
-}
-.dk-backlog-group-chevron svg {
-  font-size: 16px;
-  transform: rotate(-90deg);
-  transition: transform var(--dur) var(--ease);
-}
-.dk-backlog-group-chevron[aria-expanded='true'] svg {
-  transform: none;
-}
-.dk-backlog-group-titles {
-  flex: 1;
-  min-width: 0;
-  padding-top: 3px;
-}
-.dk-backlog-group-titles h2 {
-  margin: 0;
-  font-family: var(--font-serif);
-  font-size: var(--fs-title-sm);
-  font-weight: 600;
-  line-height: 1.2;
-  color: var(--heading);
-}
-.dk-backlog-group-sub {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 4px 8px;
-  margin-top: 6px;
-  font-size: var(--fs-sm);
-  color: var(--text-dim);
-  font-variant-numeric: tabular-nums;
-}
-.dk-backlog-group-hint {
-  margin: 6px 0 0;
-  font-size: var(--fs-md);
-  color: var(--text-dim);
 }
 </style>

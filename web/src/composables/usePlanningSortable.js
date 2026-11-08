@@ -9,7 +9,7 @@ import { usePlanningRowMoves } from '@/composables/usePlanningRowMoves.js';
 
 // The rows of a list. SortableJS puts a copy of the lifted row in the source list while it is dragged; it is no row.
 const rowsOf = (list) =>
-  [...list.children].filter((el) => el.dataset.code && !el.classList.contains('dk-planning-lifted'));
+  [...list.children].filter((el) => el.dataset.code && !el.classList.contains('planning-rows-lifted'));
 const stillMotion = () => globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches === true;
 
 /**
@@ -35,8 +35,8 @@ export const usePlanningSortable = (list, draggable) => {
 
   const showOrigin = (item) => {
     origin = item.cloneNode(true);
-    origin.classList.remove('dk-planning-line', 'dk-planning-chosen');
-    origin.classList.add('dk-planning-origin');
+    origin.classList.remove('planning-rows-line', 'planning-rows-chosen');
+    origin.classList.add('planning-rows-origin');
     origin.removeAttribute('data-code');
     origin.removeAttribute('data-column');
     origin.setAttribute('aria-hidden', 'true');
@@ -91,13 +91,13 @@ export const usePlanningSortable = (list, draggable) => {
     sortable = Sortable.create(toValue(list), {
       group: 'diskette-planning',
       draggable: '[data-code]',
-      filter: '.dk-planning-row-actions',
+      filter: '[data-actions]',
       preventOnFilter: false,
       forceFallback: true,
-      ghostClass: 'dk-planning-line',
-      chosenClass: 'dk-planning-chosen',
-      dragClass: 'dk-planning-lifted',
-      fallbackClass: 'dk-planning-lifted',
+      ghostClass: 'planning-rows-line',
+      chosenClass: 'planning-rows-chosen',
+      dragClass: 'planning-rows-lifted',
+      fallbackClass: 'planning-rows-lifted',
       animation: stillMotion() ? 0 : 150,
       delay: 150,
       delayOnTouchOnly: true,

@@ -214,17 +214,6 @@ a { color: var(--accent); }
 .gen-pill { display: inline-flex; align-items: center; gap: 8px; padding: 7px 12px; border-radius: var(--radius-pill); background: rgba(20, 16, 10, 0.62); color: var(--overlay-ink); box-shadow: 0 4px 16px rgba(0, 0, 0, 0.28); font-size: var(--fs-sm); font-weight: 500; }
 .gen-pill .ring { color: var(--overlay-ink); }
 
-/* ---------- Cards ---------- */
-.card { border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); overflow: hidden; }
-.card-head { display: flex; align-items: center; gap: 10px; padding: 14px 16px; border-bottom: 1px solid var(--border); }
-.card-head h4 { margin: 0; font-size: 17px; flex: 1; }
-.card-body { padding: 16px; font-size: var(--fs-md); color: var(--text-dim); }
-.card-body.flush { padding: 0; } /* content that is its own surface (a table, a sheet, a picture) meets the border */
-.card-body.flush > .table-wrap { border: 0; border-radius: 0; }
-.card-foot { display: flex; gap: 8px; justify-content: flex-end; padding: 10px 16px; border-top: 1px solid var(--border); background: var(--surface-2); }
-a.card.interactive, .card.interactive { display: block; color: inherit; text-decoration: none; transition: transform var(--dur-instant) var(--ease), box-shadow var(--dur-instant) var(--ease), border-color var(--dur-instant) var(--ease); }
-.card.interactive:hover { transform: translateY(-2px); box-shadow: var(--shadow-raise); border-color: var(--border-strong); }
-
 /* Image tile */
 .tile, .tile-frame { position: relative; display: block; }
 .tile .surface { display: block; width: 100%; border: 1px solid var(--border); border-radius: var(--radius-sm); overflow: hidden; cursor: zoom-in; transition: transform var(--dur-instant) var(--ease), box-shadow var(--dur-instant) var(--ease); background: var(--surface-2); padding: 0; }
@@ -362,14 +351,6 @@ a.card.interactive, .card.interactive { display: block; color: inherit; text-dec
 
 .selection-bar { display: inline-flex; align-items: center; gap: 6px; padding: 6px 6px 6px 14px; background: var(--surface); border: 1px solid var(--border-strong); border-radius: var(--radius-pill); box-shadow: var(--shadow-float); font-size: var(--fs-md); }
 .selection-bar strong { margin-right: 6px; font-variant-numeric: tabular-nums; }
-
-/* Empty state (ext: formalised from Imago's chat hero) */
-.empty { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 6px; padding: 36px 20px; color: var(--text-dim); }
-.empty .glyph { display: grid; place-items: center; width: 52px; height: 52px; border-radius: 50%; background: var(--accent-soft); color: var(--accent); margin-bottom: 8px; }
-.empty .glyph svg { font-size: 24px; }
-.empty .t { font-family: var(--font-serif); font-size: var(--fs-title); color: var(--heading); margin: 0; line-height: 1.2; }
-.empty p { margin: 0; font-size: var(--fs-ui); max-width: 42ch; }
-.empty .actions { display: flex; gap: 8px; margin-top: 12px; flex-wrap: wrap; justify-content: center; }
 
 /* The "AI edited" glow */
 .glow { position: relative; }
