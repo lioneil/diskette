@@ -17,19 +17,17 @@ import { useSplitAttrs } from '@/composables/useSplitAttrs.js';
 import { makeControlProps } from '@/props/makeControlProps.js';
 
 /** A labelled multi-line field. The class and style go to the root, and other attributes go to the textarea. */
-const props = defineProps(
-  /** The shared control props come from makeControlProps: label, hint, errorMessages, hideDetails and disabled. */
-  makeControlProps({
-    /** Focus the textarea when it mounts. 'select' also selects its text. */
-    autofocus: { type: [Boolean, String], default: false },
-    /** Whether the height follows the text, at least `rows` lines, with no scrollbar and no resize handle. */
-    autoGrow: { type: Boolean, default: false },
-    /** The text size: `default` sets the control's own, `inherit` takes the surrounding text's. */
-    size: { type: /** @type {import('vue').PropType<'default' | 'inherit'>} */ (String), default: 'default' },
-    /** The look of the box: `outlined` draws the border, `plain` leaves the control bare. */
-    variant: { type: /** @type {import('vue').PropType<'outlined' | 'plain'>} */ (String), default: 'outlined' },
-  }),
-);
+const props = defineProps({
+  ...makeControlProps(),
+  /** Focus the textarea when it mounts. 'select' also selects its text. */
+  autofocus: { type: [Boolean, String], default: false },
+  /** Whether the height follows the text, at least `rows` lines, with no scrollbar and no resize handle. */
+  autoGrow: { type: Boolean, default: false },
+  /** The text size: `default` sets the control's own, `inherit` takes the surrounding text's. */
+  size: { type: /** @type {import('vue').PropType<'default' | 'inherit'>} */ (String), default: 'default' },
+  /** The look of the box: `outline` draws the border, `plain` leaves the control bare. */
+  variant: { type: /** @type {import('vue').PropType<'outline' | 'plain'>} */ (String), default: 'outline' },
+});
 const model = defineModel({ type: String, default: '' });
 defineOptions({ inheritAttrs: false });
 const input = ref(null);
@@ -125,7 +123,7 @@ const { describedBy, showsHint } = useDescribedBy({ hintId, hasHint, errorId, is
 }
 
 .text-area-input-grow {
-  min-height: 0;
+  min-height: var(--text-area-min-height, 0);
   overflow: hidden;
   resize: none;
 }

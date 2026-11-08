@@ -1,15 +1,24 @@
 <script setup>
 import { computed } from 'vue';
+import { makeTypeProps } from '@/props/makeTypeProps.js';
+import { makeVariantProps } from '@/props/makeVariantProps.js';
 /**
  * A Gesso button. It renders a router link when `to` is set, an anchor when `href` is set, and a button otherwise.
  */
 const props = defineProps({
+  ...makeTypeProps(),
+  ...makeVariantProps(),
   /**
-   * `ghost`, `primary`, `outline`, `depressed`, `link` or `overlay`, or a contextual variant: `danger`, `secondary`,
-   * `success`, `warning` or `info`, quiet until hovered, or with `-solid` for a filled button. `bare` drops the button
-   * classes, for rows and menu items that style themselves.
+   * `ghost` is quiet until hovered, `solid` fills with the type color, `soft` sits on a 14% tint of the type color, which reads on a colored banner,
+   * and `outline` draws a border. `depressed`, `link` and `overlay` are looks of their own, and `plain` drops the button classes, for rows and
+   * menu items that style themselves.
    */
-  variant: { type: String, default: 'ghost' },
+  variant: {
+    type: /** @type {import('vue').PropType<'ghost' | 'solid' | 'soft' | 'outline' | 'plain' | 'depressed' | 'link' | 'overlay'>} */ (
+      String
+    ),
+    default: 'ghost',
+  },
   /** `x-small`, `small`, `default`, `large` or `x-large`. */
   size: {
     type: /** @type {import('vue').PropType<'x-small' | 'small' | 'default' | 'large' | 'x-large'>} */ (String),
@@ -41,7 +50,16 @@ const sizeClasses = {
 <template>
   <component
     :is="props.to ? 'router-link' : props.href ? 'a' : 'button'"
-    :class="variant === 'bare' ? null : ['button', `button-${variant}`, sizeClasses[size], { 'button-icon': icon }]"
+    :class="
+      variant === 'plain'
+        ? null
+        : [
+            'button',
+            `button-${variant}`,
+            sizeClasses[size],
+            { [`button-type-${type}`]: type, 'button-typed': type, 'button-icon': icon },
+          ]
+    "
     v-bind="link"
     :aria-pressed="props.active === undefined ? undefined : String(props.active)"
     :type="props.to || props.href ? undefined : 'button'"
@@ -122,11 +140,51 @@ const sizeClasses = {
   background: var(--accent-soft);
   color: var(--accent);
 }
-.button-primary {
-  background: var(--accent);
+.button-type-primary {
+  --button-type: var(--accent);
+  --button-type-tint: var(--primary-tint);
+  --button-type-tint-hover: var(--primary-tint-hover);
+}
+.button-type-info {
+  --button-type: var(--info);
+  --button-type-tint: var(--info-tint);
+  --button-type-tint-hover: var(--info-tint-hover);
+}
+.button-type-success {
+  --button-type: var(--success);
+  --button-type-tint: var(--success-tint);
+  --button-type-tint-hover: var(--success-tint-hover);
+}
+.button-type-warning {
+  --button-type: var(--warning);
+  --button-type-tint: var(--warning-tint);
+  --button-type-tint-hover: var(--warning-tint-hover);
+}
+.button-type-error {
+  --button-type: var(--error);
+  --button-type-tint: var(--error-tint);
+  --button-type-tint-hover: var(--error-tint-hover);
+}
+/* Ghost with a type: the label takes the type color and the fill is the type's tint on hover */
+.button-ghost.button-typed {
+  color: var(--button-type);
+}
+.button-ghost.button-typed:hover {
+  background: var(--button-type-tint);
+  color: var(--button-type);
+}
+.button-solid {
+  background: var(--text);
+  color: var(--bg);
+}
+.button-solid.button-typed {
+  background: var(--button-type);
   color: var(--on-accent);
 }
-.button-primary:hover {
+.button-solid:not(.button-type-primary):hover {
+  filter: var(--hover-filter);
+}
+.button-solid.button-type-primary:hover {
   background: var(--accent-hover);
 }
 .button-outline {
@@ -143,59 +201,26 @@ const sizeClasses = {
   background: var(--accent-soft);
   color: var(--accent);
 }
-.button-danger:hover {
-  background: var(--error-soft);
-  color: var(--error);
+.button-outline.button-typed {
+  background: transparent;
+  border-color: var(--button-type);
+  color: var(--button-type);
 }
-.button-danger-solid {
-  background: var(--error);
-  color: var(--on-accent);
+.button-outline.button-typed:hover,
+.button-outline.button-typed[aria-pressed='true'] {
+  border-color: var(--button-type);
+  background: var(--button-type-tint);
 }
-.button-danger-solid:hover {
-  filter: var(--hover-filter);
+/* Soft: the type's tint as the fill, one step stronger on hover, and the type color pulled toward the text color for the
+   label, so it keeps 4.5:1 on a banner of the same color */
+.button-soft {
+  border-color: transparent;
+  background: var(--button-type-tint, var(--hover));
+  color: color-mix(in srgb, var(--button-type, var(--text-dim)) 70%, var(--text));
 }
-/* Contextual: quiet until hovered like danger, or solid for the action a status message asks for */
-.button-secondary:hover,
-.button-secondary:active {
-  background: var(--secondary-soft);
-  color: var(--secondary);
-}
-.button-success:hover,
-.button-success:active {
-  background: var(--success-soft);
-  color: var(--success);
-}
-.button-warning:hover,
-.button-warning:active {
-  background: var(--warning-soft);
-  color: var(--warning);
-}
-.button-info:hover,
-.button-info:active {
-  background: var(--info-soft);
-  color: var(--info);
-}
-.button-secondary-solid {
-  background: var(--secondary);
-  color: var(--on-accent);
-}
-.button-success-solid {
-  background: var(--success);
-  color: var(--on-accent);
-}
-.button-warning-solid {
-  background: var(--warning);
-  color: var(--on-accent);
-}
-.button-info-solid {
-  background: var(--info);
-  color: var(--on-accent);
-}
-.button-secondary-solid:hover,
-.button-success-solid:hover,
-.button-warning-solid:hover,
-.button-info-solid:hover {
-  filter: var(--hover-filter);
+.button-soft:hover,
+.button-soft:active {
+  background-color: var(--button-type-tint-hover, var(--hover));
 }
 .button-overlay {
   background: var(--overlay-pill);
@@ -250,11 +275,8 @@ const sizeClasses = {
   opacity: 1;
 }
 /* A coloured label on a pale fill only just clears 4.5:1, and the overlay pill has its own press fill, so these take the shadow alone */
-.button-danger::before,
-.button-secondary::before,
-.button-success::before,
-.button-warning::before,
-.button-info::before,
+.button-ghost.button-typed::before,
+.button-soft::before,
 .button[aria-pressed='true']::before,
 .button-overlay::before {
   background: none;
@@ -272,9 +294,13 @@ const sizeClasses = {
   border-color: var(--accent);
   background-color: var(--accent-soft);
 }
-.button-danger:active {
-  background-color: var(--error-soft);
-  color: var(--error);
+.button-outline.button-typed:active {
+  border-color: var(--button-type);
+  background-color: var(--button-type-tint);
+}
+.button-ghost.button-typed:not([aria-pressed='true']):active {
+  background-color: var(--button-type-tint);
+  color: var(--button-type);
 }
 .button-overlay:active {
   background-color: var(--overlay-pill-press);

@@ -35,6 +35,21 @@
   --error: #c12e2e;     --error-soft: #fcf0f0;
   --info: #386a9e;      --info-soft: #e7eef6;
 
+  /* Soft tints of each contextual color: the fill at rest and one step stronger on hover. Both themes read them, so
+     a theme that sets a base color gets its tints with it. */
+  --info-tint: color-mix(in srgb, var(--info) 14%, transparent);
+  --info-tint-hover: color-mix(in srgb, var(--info) 22%, transparent);
+  --success-tint: color-mix(in srgb, var(--success) 14%, transparent);
+  --success-tint-hover: color-mix(in srgb, var(--success) 22%, transparent);
+  --warning-tint: color-mix(in srgb, var(--warning) 14%, transparent);
+  --warning-tint-hover: color-mix(in srgb, var(--warning) 22%, transparent);
+  --error-tint: color-mix(in srgb, var(--error) 14%, transparent);
+  --error-tint-hover: color-mix(in srgb, var(--error) 22%, transparent);
+  --secondary-tint: color-mix(in srgb, var(--secondary) 14%, transparent);
+  --secondary-tint-hover: color-mix(in srgb, var(--secondary) 22%, transparent);
+  --primary-tint: color-mix(in srgb, var(--primary) 14%, transparent);
+  --primary-tint-hover: color-mix(in srgb, var(--primary) 22%, transparent);
+
   /* Chat + transparency */
   --bubble-user: #ffffff;
   --bubble-assistant: #ffffff;

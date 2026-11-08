@@ -20,8 +20,8 @@ const props = defineProps({
 
 const { name, agent, initials } = useAvatar(() => props.handle);
 const placeholder = computed(() => props.nobody || !props.handle);
-const memberColor = computed(() => (agent.value ? 'warning' : 'primary'));
-const color = computed(() => (placeholder.value ? 'surface-2' : memberColor.value));
+const color = computed(() => (placeholder.value ? 'surface-2' : 'primary'));
+const type = computed(() => (!placeholder.value && agent.value ? /** @type {const} */ ('warning') : null));
 const iconSize = computed(() => ({ small: 'x-small', default: 'small', large: 'large' })[props.size]);
 </script>
 
@@ -29,6 +29,7 @@ const iconSize = computed(() => ({ small: 'x-small', default: 'small', large: 'l
   <Sheet
     tag="span"
     :color="color"
+    :type="type"
     rounded="pill"
     :title="placeholder ? 'Unassigned' : name"
     :class="[

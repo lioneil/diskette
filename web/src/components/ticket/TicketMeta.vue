@@ -133,7 +133,7 @@ defineExpose({ openField });
       <FieldChip
         v-for="c in chips"
         :key="c.field"
-        :color="c.color"
+        :type="c.type"
         :variant="c.variant"
         :field="c.field"
         :label="c.label"
@@ -219,7 +219,7 @@ defineExpose({ openField });
             />
             <Flex justify="end" gap="small" class="ticket-meta-popover-actions">
               <Button @click="closePop(true)">Cancel</Button>
-              <Button variant="primary" @click="savePoints">Save</Button>
+              <Button type="primary" variant="solid" @click="savePoints">Save</Button>
             </Flex>
           </template>
 
@@ -238,7 +238,7 @@ defineExpose({ openField });
             />
             <Flex justify="end" gap="small" class="ticket-meta-popover-actions">
               <Button :disabled="!ticket.due" @click="clearDue">Clear date</Button>
-              <Button variant="primary" @click="saveDue">Done</Button>
+              <Button type="primary" variant="solid" @click="saveDue">Done</Button>
             </Flex>
           </template>
 
@@ -259,7 +259,7 @@ defineExpose({ openField });
               @cancel="closePop(true)"
             />
             <Flex justify="end" gap="small" class="ticket-meta-popover-actions">
-              <Button variant="primary" @click="closePop(true)">Done</Button>
+              <Button type="primary" variant="solid" @click="closePop(true)">Done</Button>
             </Flex>
           </template>
         </Popover>

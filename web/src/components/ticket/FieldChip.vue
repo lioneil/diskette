@@ -9,43 +9,46 @@ import FieldChipContent from '@/components/ticket/FieldChipContent.vue';
 import PriorityMark from '@/components/ticket/PriorityMark.vue';
 import TypeGlyph from '@/components/ticket/TypeGlyph.vue';
 import { makeItemsProps } from '@/props/makeItemsProps.js';
+import { makeTypeProps } from '@/props/makeTypeProps.js';
+import { makeVariantProps } from '@/props/makeVariantProps.js';
 
 // One of a ticket's fields as a compact chip: the slot holds its glyph and value, and label, such as
 // "Priority: High", is its accessible name and tooltip. With items it opens that menu; without, it emits open for
 // the popover it opens, and expanded says the popover is shown. readOnly makes it plain text, and to makes it
 // a link instead.
-const props = defineProps(
-  makeItemsProps({
-    /** The field the chip shows; the chip carries it as `data-f`. */
-    field: { type: String, required: true },
-    /** The chip's accessible name and tooltip, such as "Priority: High". */
-    label: { type: String, required: true },
-    /** The menu's items; the chip opens a popover instead when there are none. */
-    items: {
-      type: /** @type {import('vue').PropType<import('@/composables/useDropMenu.js').MenuItem[] | null>} */ (Array),
-      default: null,
-    },
-    /** The key of an item that holds its label. */
-    itemTitle: { type: String, default: 'label' },
-    /** The key of an item that identifies it. */
-    itemValue: { type: String, default: 'key' },
-    /** The role of the menu's items. */
-    role: { type: String, default: 'menuitemradio' },
-    /** Whether the popover the chip opens is shown. */
-    expanded: { type: Boolean, default: false },
-    /** Draws the chip as plain text. */
-    readOnly: { type: Boolean, default: false },
-    /** A route the chip links to. */
-    to: { type: String, default: null },
-    /** `error` draws the chip in the error color. */
-    color: { type: /** @type {import('vue').PropType<'error' | null>} */ (String), default: null },
-    /** `outlined` has a solid border, `plain` has none, and `dashed` has a dashed border for an add action. */
-    variant: {
-      type: /** @type {import('vue').PropType<'outlined' | 'plain' | 'dashed'>} */ (String),
-      default: 'outlined',
-    },
-  }),
-);
+const props = defineProps({
+  ...makeTypeProps(),
+  ...makeVariantProps(),
+  ...makeItemsProps(),
+  /** The field the chip shows; the chip carries it as `data-f`. */
+  field: { type: String, required: true },
+  /** The chip's accessible name and tooltip, such as "Priority: High". */
+  label: { type: String, required: true },
+  /** The menu's items; the chip opens a popover instead when there are none. */
+  items: {
+    type: /** @type {import('vue').PropType<import('@/composables/useDropMenu.js').MenuItem[] | null>} */ (Array),
+    default: null,
+  },
+  /** The key of an item that holds its label. */
+  itemTitle: { type: String, default: 'label' },
+  /** The key of an item that identifies it. */
+  itemValue: { type: String, default: 'key' },
+  /** The role of the menu's items. */
+  role: { type: String, default: 'menuitemradio' },
+  /** Whether the popover the chip opens is shown. */
+  expanded: { type: Boolean, default: false },
+  /** Draws the chip as plain text. */
+  readOnly: { type: Boolean, default: false },
+  /** A route the chip links to. */
+  to: { type: String, default: null },
+  /** `error` draws the chip in the error color. */
+  type: { type: /** @type {import('vue').PropType<'error' | null>} */ (String), default: null },
+  /** `outline` has a solid border, `plain` has none, and `dashed` has a dashed border for an add action. */
+  variant: {
+    type: /** @type {import('vue').PropType<'outline' | 'plain' | 'dashed'>} */ (String),
+    default: 'outline',
+  },
+});
 
 /**
  * `pick` and `step` pass the menu's events, and `open` is sent when the chip that opens a popover is pressed.
@@ -58,12 +61,12 @@ defineOptions({ inheritAttrs: false });
 const name = computed(() => props.label.split(': ')[0]);
 const opens = computed(() => `Open ${name.value.toLowerCase()} `);
 
-/** The class of each variant's look; the outlined look is the chip's own. */
-const VARIANT_CLASS = { outlined: null, plain: 'field-chip-plain', dashed: 'field-chip-dashed' };
+/** The class of each variant's look; the outline look is the chip's own. */
+const VARIANT_CLASS = { outline: null, plain: 'field-chip-plain', dashed: 'field-chip-dashed' };
 const chipClass = computed(() => [
   'field-chip',
   VARIANT_CLASS[props.variant],
-  { 'field-chip-error': props.color === 'error' },
+  { 'field-chip-error': props.type === 'error' },
 ]);
 </script>
 
@@ -100,7 +103,7 @@ const chipClass = computed(() => [
     <template #trigger="{ open, toggle, keys }">
       <Button
         v-bind="$attrs"
-        variant="bare"
+        variant="plain"
         :class="[chipClass, { 'field-chip-prepended': $slots.prepend }]"
         :data-f="field"
         aria-haspopup="menu"
@@ -122,7 +125,7 @@ const chipClass = computed(() => [
   <Button
     v-else-if="to"
     v-bind="$attrs"
-    variant="bare"
+    variant="plain"
     :to="to"
     :class="[chipClass, { 'field-chip-prepended': $slots.prepend }]"
     :data-f="field"
@@ -137,7 +140,7 @@ const chipClass = computed(() => [
   <Button
     v-else
     v-bind="$attrs"
-    variant="bare"
+    variant="plain"
     :class="[chipClass, { 'field-chip-prepended': $slots.prepend }]"
     :data-f="field"
     aria-haspopup="dialog"

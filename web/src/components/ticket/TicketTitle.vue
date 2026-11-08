@@ -61,7 +61,7 @@ const { onEnter, onEscape } = useComposition({ enter: commit, escape: cancel });
         @keydown.esc="onEscape"
         @blur="leave"
       />
-      <Button v-else variant="bare" class="ticket-title-button" @click="begin"
+      <Button v-else variant="plain" class="ticket-title-button" @click="begin"
         >{{ ticket.title }}<VisuallyHidden> (rename)</VisuallyHidden></Button
       >
     </h2>

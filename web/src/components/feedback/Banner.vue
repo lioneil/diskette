@@ -4,14 +4,23 @@ import Flex from '@/components/containers/Flex.vue';
 import Sheet from '@/components/containers/Sheet.vue';
 import { useCaretTo } from '@/composables/useCaretTo.js';
 import { useComponentElement } from '@/composables/useComponentElement.js';
+import { makeTypeProps } from '@/props/makeTypeProps.js';
+import { makeVariantProps } from '@/props/makeVariantProps.js';
 
 // A full-width banner. With pointAt it grows a caret that points up at the element with that id.
 const props = defineProps({
-  /** The color of the banner and its icon. */
-  variant: {
+  ...makeTypeProps(),
+  ...makeVariantProps(),
+  /** The color of the banner and its icon: `info`, `success`, `warning` or `error`. */
+  type: {
     type: /** @type {import('vue').PropType<'info' | 'success' | 'warning' | 'error'>} */ (String),
     default: 'info',
     validator: (/** @type {string} */ v) => ['info', 'success', 'warning', 'error'].includes(v),
+  },
+  /** The treatment: `soft` (the default), `solid`, `outline` or `ghost`. */
+  variant: {
+    type: /** @type {import('vue').PropType<'soft' | 'solid' | 'outline' | 'ghost'>} */ (String),
+    default: 'soft',
   },
   /** The heading line. */
   title: { type: String, required: true },
@@ -34,18 +43,20 @@ const caretStyle = useCaretTo(useComponentElement(root), props.pointAt);
 <template>
   <Sheet
     ref="root"
-    :color="variant"
+    :type="type"
+    :variant="variant"
     rounded="none"
     :border="location === 'top' ? 'b' : 't'"
     :role="role"
     :style="caretStyle"
-    :class="['banner', `banner-${variant}`, { 'banner-pointing': pointAt, 'banner-inset': inset }]"
+    :class="['banner', `banner-${type}`, `banner-${variant}`, { 'banner-pointing': pointAt, 'banner-inset': inset }]"
   >
-    <Flex align="center" gap="default">
+    <Flex align="start" gap="default">
       <slot name="icon" />
       <Flex direction="column" gap="x-small" class="banner-text">
         <strong class="banner-title">{{ title }}</strong>
         <p v-if="body" class="banner-body">{{ body }}</p>
+        <slot />
       </Flex>
       <Flex v-if="$slots.actions" gap="small" class="banner-actions"><slot name="actions" /></Flex>
     </Flex>
@@ -92,6 +103,10 @@ const caretStyle = useCaretTo(useComponentElement(root), props.pointAt);
 
 .banner-error :slotted(svg) {
   color: var(--error);
+}
+
+.banner.banner-solid :slotted(svg) {
+  color: inherit;
 }
 
 .banner.fade-transition-entering:not(.banner-inset) {

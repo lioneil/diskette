@@ -1,19 +1,18 @@
 <script setup>
 import { makeLayoutProps } from '@/props/makeLayoutProps.js';
 
-const props = defineProps(
-  makeLayoutProps({
-    /** The number of equal columns, from 1 to 12. */
-    columns: {
-      type: /** @type {import('vue').PropType<1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12>} */ (Number),
-      default: 1,
-    },
-    /** A `grid-template-columns` value that replaces the equal columns, such as `auto 1fr`. */
-    template: { type: String, default: '' },
-    /** A `grid-template-columns` value that replaces the columns at phone width. */
-    phoneTemplate: { type: String, default: '' },
-  }),
-);
+const props = defineProps({
+  ...makeLayoutProps(),
+  /** The number of equal columns, from 1 to 12. */
+  columns: {
+    type: /** @type {import('vue').PropType<1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12>} */ (Number),
+    default: 1,
+  },
+  /** A `grid-template-columns` value that replaces the equal columns, such as `auto 1fr`. */
+  template: { type: String, default: '' },
+  /** A `grid-template-columns` value that replaces the columns at phone width. */
+  phoneTemplate: { type: String, default: '' },
+});
 </script>
 
 <template>

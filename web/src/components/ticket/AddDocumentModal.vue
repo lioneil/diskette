@@ -1,5 +1,7 @@
 <script setup>
 import FadeTransition from '@/components/animations/FadeTransition.vue';
+import Flex from '@/components/containers/Flex.vue';
+import Sheet from '@/components/containers/Sheet.vue';
 import Modal from '@/components/containers/Modal.vue';
 import ModalBody from '@/components/containers/ModalBody.vue';
 import Button from '@/components/controls/Button.vue';
@@ -17,27 +19,37 @@ const { isOpen, code, kinds, newKind, error, selected, pick, submit, close, sele
         <ModalBody>
           <template v-if="kinds.length">
             <p id="add-doc-help">Pick a document type. Arrow keys move, Enter picks.</p>
-            <div
-              class="dk-kinds"
+            <Sheet
+              color="bg"
+              border
+              border-color="strong"
+              rounded="control"
               role="listbox"
               tabindex="0"
               aria-labelledby="add-doc-help"
               :aria-activedescendant="`doc-kind-${selected}`"
+              class="add-document-modal-kinds"
               @keydown="onKeydown"
             >
-              <div
-                v-for="(k, i) in kinds"
-                :id="`doc-kind-${i}`"
-                :key="k"
-                class="dk-kind-opt"
-                role="option"
-                :aria-selected="i === selected"
-                @mousemove="select(i)"
-                @click="pick(k)"
-              >
-                <IconFileText class="add-document-modal-kind-icon" />{{ k.charAt(0).toUpperCase() + k.slice(1) }}
-              </div>
-            </div>
+              <Flex direction="column" gap="x-small">
+                <Flex
+                  v-for="(k, i) in kinds"
+                  :id="`doc-kind-${i}`"
+                  :key="k"
+                  align="center"
+                  gap="small"
+                  role="option"
+                  :aria-selected="i === selected"
+                  class="add-document-modal-kind"
+                  @mousemove="select(i)"
+                  @click="pick(k)"
+                >
+                  <IconFileText size="large" class="add-document-modal-kind-icon" />{{
+                    k.charAt(0).toUpperCase() + k.slice(1)
+                  }}
+                </Flex>
+              </Flex>
+            </Sheet>
           </template>
           <p v-else>{{ code }} has every document type in the list.</p>
           <TextField
@@ -60,20 +72,11 @@ const { isOpen, code, kinds, newKind, error, selected, pick, submit, close, sele
 </template>
 
 <style scoped>
-.dk-kinds {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
+.add-document-modal-kinds {
   padding: 3px;
   margin: 0 0 14px;
-  border: 1px solid var(--border-strong);
-  border-radius: var(--radius-control);
-  background: var(--bg);
 }
-.dk-kind-opt {
-  display: flex;
-  align-items: center;
-  gap: 9px;
+.add-document-modal-kind {
   padding: 8px 10px;
   border-radius: var(--radius-control);
   color: var(--text);
@@ -81,17 +84,16 @@ const { isOpen, code, kinds, newKind, error, selected, pick, submit, close, sele
   cursor: pointer;
 }
 .add-document-modal-kind-icon {
-  font-size: 18px;
   color: var(--text-dim);
 }
-.dk-kind-opt[aria-selected='true'] {
+.add-document-modal-kind[aria-selected='true'] {
   background: var(--accent-soft);
   color: var(--accent);
 }
-.dk-kind-opt[aria-selected='true'] .add-document-modal-kind-icon {
+.add-document-modal-kind[aria-selected='true'] .add-document-modal-kind-icon {
   color: var(--accent);
 }
-.dk-kinds:focus-visible {
+.add-document-modal-kinds:focus-visible {
   outline: var(--focus-width) solid var(--accent);
   outline-offset: var(--focus-offset);
 }

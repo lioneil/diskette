@@ -11,13 +11,13 @@ import Banner from '@/components/feedback/Banner.vue';
 import Block from '@/components/containers/Block.vue';
 import Button from '@/components/controls/Button.vue';
 import CloseButton from '@/components/controls/CloseButton.vue';
+import EmptyMessage from '@/components/feedback/EmptyMessage.vue';
 import EmptyState from '@/components/feedback/EmptyState.vue';
 import Flex from '@/components/containers/Flex.vue';
 import SheetGrabber from '@/components/containers/SheetGrabber.vue';
 import DrawerPanel from '@/components/shells/DrawerPanel.vue';
 import SkeletonLines from '@/components/feedback/SkeletonLines.vue';
 import CliHint from './CliHint.vue';
-import SectionEmpty from './SectionEmpty.vue';
 import SectionHeader from './SectionHeader.vue';
 import CopyButton from '@/components/controls/CopyButton.vue';
 import OutlineRail from '@/components/document/OutlineRail.vue';
@@ -164,7 +164,7 @@ useDrawerShortcuts({
             <Button variant="outline" size="small" to="/board">Back to the board</Button>
           </template>
         </EmptyState>
-        <Banner v-else-if="error" variant="error" inset :title="error.message" :body="error.hint" />
+        <Banner v-else-if="error" type="error" inset :title="error.message" :body="error.hint" />
         <SkeletonLines v-else-if="!shown" class="item-detail-loading" aria-busy="true" title />
         <template v-else>
           <TicketTitle :ticket="shown" :writes="writes" />
@@ -184,7 +184,7 @@ useDrawerShortcuts({
             <Flex v-if="docs.length" direction="column" gap="x-small">
               <DocSection v-for="(d, i) in docs" :key="d.path" :doc="d" :number="i + 1" />
             </Flex>
-            <SectionEmpty v-else>No spec yet.</SectionEmpty>
+            <EmptyMessage v-else>No spec yet.</EmptyMessage>
           </Block>
           <Block tag="section" class="item-detail-section">
             <SectionHeader title="Comments" :count="shown.comments?.length || 0" />

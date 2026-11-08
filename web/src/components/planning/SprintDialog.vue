@@ -74,7 +74,7 @@ const {
         </ModalBody>
         <ModalFooter>
           <Button @click="close">Cancel</Button>
-          <Button variant="primary" :disabled="isBusy" @click="submit">Save</Button>
+          <Button type="primary" variant="solid" :disabled="isBusy" @click="submit">Save</Button>
         </ModalFooter>
       </Modal>
     </FadeTransition>

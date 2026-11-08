@@ -8,11 +8,9 @@ const itemsProps = {
 };
 
 /**
- * The props every component that lists items declares, followed by the component's own. A component overrides a
- * default or the type of `items` by passing the key again in `own`.
+ * The props every component that lists items declares. A component spreads this into `defineProps` and writes its own props after it;
+ * it overrides a default or the type of `items` by writing the key again after the spread.
  *
- * @template {Record<string, unknown>} [T={}]
- * @param {T} [own] - The component's own props, merged after the shared ones.
- * @returns {Omit<typeof itemsProps, keyof T> & T} The options object for `defineProps`.
+ * @returns {typeof itemsProps} The options object to spread into defineProps.
  */
-export const makeItemsProps = (own) => ({ ...itemsProps, .../** @type {T} */ (own) });
+export const makeItemsProps = () => ({ ...itemsProps });

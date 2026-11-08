@@ -63,7 +63,7 @@ defineExpose({ shown });
         <Button
           v-for="n in g.items"
           :key="n"
-          variant="bare"
+          variant="plain"
           :class="[
             'outline-rail-heading',
             {

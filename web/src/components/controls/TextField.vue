@@ -20,21 +20,19 @@ import { makeControlProps } from '@/props/makeControlProps.js';
  * the drawer's own Escape handling leaves the drawer open. The class and style go to the root, and other attributes
  * go to the input. The append slot puts content beside the box, level with the input.
  */
-const props = defineProps(
-  /** The shared control props come from makeControlProps: label, hint, errorMessages, hideDetails and disabled. */
-  makeControlProps({
-    /** The input's type attribute. */
-    type: { type: String, default: 'text' },
-    /** Text shown while the input is empty. */
-    placeholder: { type: String, default: '' },
-    /** Focus the input when it mounts. 'select' also selects its text. */
-    autofocus: { type: [Boolean, String], default: false },
-    /** Whether the input is required. */
-    required: { type: Boolean, default: false },
-    /** The text size: `default` sets the control's own, `inherit` takes the surrounding text's. */
-    size: { type: /** @type {import('vue').PropType<'default' | 'inherit'>} */ (String), default: 'default' },
-  }),
-);
+const props = defineProps({
+  ...makeControlProps(),
+  /** The input's type attribute. */
+  type: { type: String, default: 'text' },
+  /** Text shown while the input is empty. */
+  placeholder: { type: String, default: '' },
+  /** Focus the input when it mounts. 'select' also selects its text. */
+  autofocus: { type: [Boolean, String], default: false },
+  /** Whether the input is required. */
+  required: { type: Boolean, default: false },
+  /** The text size: `default` sets the control's own, `inherit` takes the surrounding text's. */
+  size: { type: /** @type {import('vue').PropType<'default' | 'inherit'>} */ (String), default: 'default' },
+});
 /**
  * Events the field sends to the parent.
  *

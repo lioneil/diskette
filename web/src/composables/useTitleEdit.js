@@ -64,9 +64,10 @@ export const useTitleEdit = (ticket, writes) => {
     if (await session.save(title, `Renamed ${ticket().code}`)) isEditing.value = false;
   };
 
-  // Focus moving into the notice is a choice from it and saves nothing.
+  // Focus moving into the notice, or into a confirm the notice opened, is a choice from it and saves nothing.
   const leave = (event) => {
-    if (!event.relatedTarget?.closest('.dk-notice')) commit();
+    if (session.asking.value) return;
+    if (!event.relatedTarget?.closest('.conflict-notice')) commit();
   };
 
   const keep = async () => {

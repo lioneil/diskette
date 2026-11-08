@@ -8,7 +8,7 @@ labels: [web, style-guide, components]
 points: 8
 parent: DEV-0094
 created: 2026-11-04T15:55:34+08:00
-updated: 2026-11-06T13:58:18+08:00
+updated: 2026-11-08T16:24:29+08:00
 links: {blocks: [DEV-0113]}
 sprint: SPRINT-0003
 rank: 7168

@@ -1,13 +1,15 @@
 <script setup>
 import { computed } from 'vue';
+import { makeTypeProps } from '@/props/makeTypeProps.js';
 
 const props = defineProps({
+  ...makeTypeProps(),
   /** The progress, from 0 to 100. */
   modelValue: { type: Number, default: 0 },
-  /** The color of the fill. */
-  color: {
-    type: /** @type {import('vue').PropType<'accent' | 'success' | 'warning' | 'error'>} */ (String),
-    default: 'accent',
+  /** The color of the fill: `success`, `warning` or `error`. With no type the fill is the accent color. */
+  type: {
+    type: /** @type {import('vue').PropType<'success' | 'warning' | 'error' | null>} */ (String),
+    default: null,
   },
   /** The height of the bar in pixels. */
   height: { type: Number, default: 6 },
@@ -28,7 +30,7 @@ const percent = computed(() => Math.min(100, Math.max(0, props.modelValue)));
     :style="{ height: `${props.height}px` }"
   >
     <div
-      :class="['progress-bar-fill', `progress-bar-fill-${props.color}`]"
+      :class="['progress-bar-fill', `progress-bar-fill-${props.type ?? 'accent'}`]"
       :style="props.indeterminate ? undefined : { width: `${percent}%` }"
     ></div>
   </div>

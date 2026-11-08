@@ -13,12 +13,7 @@ describe('makeControlProps', () => {
     expect(props.disabled.default).toBe(false);
   });
 
-  it("spreads the component's own props after the shared ones", () => {
-    const props = makeControlProps({ rows: { type: Number, default: 3 } });
-    expect(Object.keys(props)).toEqual(['label', 'hint', 'errorMessages', 'hideDetails', 'disabled', 'rows']);
-  });
-
-  it('lets an own prop override a shared one', () => {
-    expect(makeControlProps({ label: { type: String, default: 'Name' } }).label.default).toBe('Name');
+  it('returns a fresh object on each call', () => {
+    expect(makeControlProps()).not.toBe(makeControlProps());
   });
 });

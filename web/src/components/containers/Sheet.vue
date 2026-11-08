@@ -1,13 +1,23 @@
 <script setup>
+import { makeTypeProps } from '@/props/makeTypeProps.js';
+import { makeVariantProps } from '@/props/makeVariantProps.js';
+
 const props = defineProps({
+  ...makeTypeProps(),
+  ...makeVariantProps(),
   /** The element to render, such as `section`, `nav` or `aside`. */
   tag: { type: String, default: 'div' },
-  /** The background the sheet paints. */
+  /** The background of a neutral surface. A sheet with a `type` paints that type instead. */
   color: {
-    type: /** @type {import('vue').PropType<'surface' | 'surface-2' | 'bg' | 'primary' | 'secondary' | 'transparent' | 'sidebar' | 'info' | 'success' | 'warning' | 'error'>} */ (
+    type: /** @type {import('vue').PropType<'surface' | 'surface-2' | 'bg' | 'primary' | 'secondary' | 'transparent' | 'sidebar'>} */ (
       String
     ),
     default: 'surface',
+  },
+  /** With a `type`: `soft` fills with its 14% tint, `solid` fills with the type color, `outline` draws a type-colored border, and `ghost` paints nothing. */
+  variant: {
+    type: /** @type {import('vue').PropType<'soft' | 'solid' | 'outline' | 'ghost'>} */ (String),
+    default: 'soft',
   },
   /** Which borders to draw: `true` for all sides, or one side: `t` top, `b` bottom, `s` inline start, `e` inline end. */
   border: {
@@ -43,7 +53,7 @@ const sides = { t: 'top', b: 'bottom', s: 'start', e: 'end' };
     :is="props.tag"
     :class="[
       'sheet',
-      `sheet-color-${props.color}`,
+      props.type ? [`sheet-type-${props.type}`, `sheet-variant-${props.variant}`] : `sheet-color-${props.color}`,
       props.border === true ? 'sheet-border' : props.border && `sheet-border-${sides[props.border]}`,
       { [`sheet-border-color-${props.borderColor}`]: props.borderColor !== 'default' },
       { [`sheet-rounded-${props.rounded}`]: props.rounded !== 'none' },
@@ -87,20 +97,38 @@ const sides = { t: 'top', b: 'bottom', s: 'start', e: 'end' };
   background: var(--sidebar);
 }
 
-.sheet-color-info {
-  background: var(--info-soft);
+.sheet-type-primary {
+  --sheet-type: var(--primary);
+  --sheet-type-tint: var(--primary-tint);
 }
 
-.sheet-color-success {
-  background: var(--success-soft);
+.sheet-type-info {
+  --sheet-type: var(--info);
+  --sheet-type-tint: var(--info-tint);
 }
 
-.sheet-color-warning {
-  background: var(--warning-soft);
+.sheet-type-success {
+  --sheet-type: var(--success);
+  --sheet-type-tint: var(--success-tint);
 }
 
-.sheet-color-error {
-  background: var(--error-soft);
+.sheet-type-warning {
+  --sheet-type: var(--warning);
+  --sheet-type-tint: var(--warning-tint);
+}
+
+.sheet-type-error {
+  --sheet-type: var(--error);
+  --sheet-type-tint: var(--error-tint);
+}
+
+.sheet-variant-soft {
+  background: var(--sheet-type-tint);
+}
+
+.sheet-variant-solid {
+  background: var(--sheet-type);
+  color: var(--on-accent);
 }
 
 .sheet-border {
@@ -125,6 +153,10 @@ const sides = { t: 'top', b: 'bottom', s: 'start', e: 'end' };
 
 .sheet-border-color-strong {
   border-color: var(--border-strong);
+}
+
+.sheet-variant-outline {
+  border: 1px solid var(--sheet-type);
 }
 
 .sheet-rounded-x-small {

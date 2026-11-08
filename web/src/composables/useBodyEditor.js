@@ -84,6 +84,9 @@ const PRESSED = {
 const NAMES = TOOLS.flat().map((t) => t.name);
 const ROVING = ['ArrowLeft', 'ArrowRight', 'Home', 'End'];
 
+// The Markdown source's least height in px when there is no view to match.
+const SOURCE_HEIGHT = 180;
+
 const trimEnd = (text) => text.replace(/\s+$/, '');
 
 /**
@@ -93,8 +96,10 @@ const trimEnd = (text) => text.replace(/\s+$/, '');
  * @param {() => import('@/api/tickets.js').Detail} ticket - Returns the ticket the drawer shows.
  * @param {ReturnType<typeof import('@/composables/useTicketWrites.js').useTicketWrites>} writes - The ticket store.
  * @param {object} elements - The elements the editor works in.
- * @param {import('vue').Ref} elements.area - The element around the description.
- * @param {import('vue').Ref<globalThis.HTMLElement | null>} elements.mount - The element TipTap mounts in.
+ * @param {import('vue').ComputedRef<globalThis.HTMLElement | null>} elements.area - The element around the description,
+ *   the element of a component.
+ * @param {import('vue').ComputedRef<globalThis.HTMLElement | null>} elements.mount - The element TipTap mounts in, the
+ *   element of a component.
  * @param {import('vue').Ref<globalThis.HTMLElement | null>} elements.scroller - The drawer body, whose scroll position
  *   is kept when the editor opens.
  * @returns {{
@@ -102,6 +107,7 @@ const trimEnd = (text) => text.replace(/\s+$/, '');
  *   tab: import('vue').Ref<string>,
  *   isMarkdownNeeded: import('vue').Ref<boolean>,
  *   draft: import('vue').Ref<string>,
+ *   sourceMinHeight: import('vue').Ref<string>,
  *   session: ReturnType<typeof import('@/composables/useEditSession.js').useEditSession>,
  *   tools: { name: string, label: string, icon: import('vue').Component }[][],
  *   stop: import('vue').ComputedRef<string>,
@@ -112,7 +118,7 @@ const trimEnd = (text) => text.replace(/\s+$/, '');
  *   open: () => Promise<void>,
  *   edit: () => void,
  *   click: (e: globalThis.MouseEvent) => void,
- *   setTab: (name: string) => Promise<void>,
+ *   setTab: (name: string, refocus?: boolean) => Promise<void>,
  *   onKeydown: (e: globalThis.KeyboardEvent) => void,
  *   run: (name: string) => void,
  *   isActive: (name: string) => boolean | undefined,
@@ -127,7 +133,7 @@ const trimEnd = (text) => text.replace(/\s+$/, '');
  *   removeLink: () => void,
  *   closeLink: (refocus?: boolean) => void,
  * }} Whether the editor is open, the open tab ('visual' or 'markdown'), whether the text needs the Markdown tab to
- *   keep its fidelity, the Markdown source, the edit session, the toolbar's groups, the one toolbar button Tab
+ *   keep its fidelity, the Markdown source, the least height of the Markdown source as a CSS length, the edit session, the toolbar's groups, the one toolbar button Tab
  *   reaches, whether the link form is open, its address and its error, whether the selection is a link, the function
  *   that opens the editor, the description key that opens it or puts the cursor back in it, the click handler that
  *   opens it unless the click follows a link or ends a selection, the function that switches tab, the keydown handler
@@ -146,6 +152,7 @@ export const useBodyEditor = (ticket, writes, { area, mount, scroller }) => {
   const tab = ref('visual');
   const isMarkdownNeeded = ref(false);
   const draft = ref('');
+  const sourceMinHeight = ref(`${SOURCE_HEIGHT}px`);
   const pressed = ref({});
   const able = ref({});
   const current = ref(NAMES[0]);
@@ -201,7 +208,12 @@ export const useBodyEditor = (ticket, writes, { area, mount, scroller }) => {
     editor = kit.createEditor(draft.value, mount.value);
     editor.setOptions({
       editorProps: {
-        attributes: { class: 'markdown', role: 'textbox', 'aria-multiline': 'true', 'aria-label': 'Description' },
+        attributes: {
+          class: 'markdown body-editor-prose',
+          role: 'textbox',
+          'aria-multiline': 'true',
+          'aria-label': 'Description',
+        },
       },
     });
     // The editor tidies a new document on its first transaction, such as adding an empty last paragraph. Running
@@ -231,6 +243,8 @@ export const useBodyEditor = (ticket, writes, { area, mount, scroller }) => {
       const { useEditorKit } = await import('@/composables/useEditorKit.js');
       const body = ticket().body ?? '';
       const fit = useEditorKit().fidelity(body);
+      const read = area.value?.querySelector('.body-editor-editable')?.getBoundingClientRect().height;
+      sourceMinHeight.value = `${read || SOURCE_HEIGHT}px`;
       session.start();
       draft.value = body;
       isMarkdownNeeded.value = fit.isMarkdownNeeded;
@@ -252,7 +266,11 @@ export const useBodyEditor = (ticket, writes, { area, mount, scroller }) => {
     session.finish();
     isEditing.value = false;
     await nextTick();
-    area.value?.querySelector('.body-editor-editable')?.focus({ preventScroll: true });
+    /** @type {globalThis.HTMLElement | null | undefined} */ (
+      area.value?.querySelector('.body-editor-editable')
+    )?.focus({
+      preventScroll: true,
+    });
   };
 
   // The description key: brings the description into view and opens its editor, or puts the cursor back in it.
@@ -262,10 +280,13 @@ export const useBodyEditor = (ticket, writes, { area, mount, scroller }) => {
     else open();
   };
 
-  const setTab = async (name) => {
+  // Switches tab and, unless refocus is false, puts the cursor in the text that opens.
+  const setTab = async (name, refocus = true) => {
     if (!isEditing.value || tab.value === name) return;
     isLinkOpen.value = false;
     if (name === 'markdown') {
+      const shown = mount.value?.parentElement?.getBoundingClientRect().height;
+      if (shown) sourceMinHeight.value = `${shown}px`;
       if (editor && changed) draft.value = editor.getMarkdown();
       tab.value = 'markdown';
       refresh();
@@ -276,7 +297,7 @@ export const useBodyEditor = (ticket, writes, { area, mount, scroller }) => {
       if (editor) fill();
       else await mountEditor();
     }
-    focusText();
+    if (refocus) focusText();
   };
 
   // A click on the description opens it, unless it follows a link or ends a selection of its text.
@@ -370,15 +391,17 @@ export const useBodyEditor = (ticket, writes, { area, mount, scroller }) => {
   const rove = async (e) => {
     const tool = e.target.closest('.body-editor-tool');
     if (tool) {
-      const tools = [...area.value.querySelectorAll('.body-editor-tool:not(:disabled)')];
+      const tools = [...area.value.querySelectorAll(".body-editor-tool:not([aria-disabled='true'])")];
       const i = tools.indexOf(tool);
       const edges = { Home: tools[0], End: tools.at(-1) };
       const next = edges[e.key] ?? tools[(i + (e.key === 'ArrowRight' ? 1 : -1) + tools.length) % tools.length];
       current.value = next.dataset.tool;
       next.focus();
     } else {
-      await setTab(e.target.dataset.tab === 'visual' ? 'markdown' : 'visual');
-      area.value.querySelector('[role="tab"][aria-selected="true"]')?.focus();
+      await setTab(e.target.dataset.tab === 'visual' ? 'markdown' : 'visual', false);
+      /** @type {globalThis.HTMLElement | null} */ (
+        area.value.querySelector('[role="tab"][aria-selected="true"]')
+      )?.focus();
     }
   };
 
@@ -418,6 +441,7 @@ export const useBodyEditor = (ticket, writes, { area, mount, scroller }) => {
     tab,
     isMarkdownNeeded,
     draft,
+    sourceMinHeight,
     session,
     tools: TOOLS,
     stop,

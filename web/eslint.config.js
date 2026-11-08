@@ -59,7 +59,8 @@ export default [
         // FadeTransition sets fade-transition-entering and fade-transition-leaving on the root it wraps, and the Modal parts take flushed when the dialog is flush, beside the seven default state classes.
         {
           // Modal's root is the scrim, which FadeTransition marks; the dialog inside carries the `modal` class.
-          allow: { 'containers/Modal.vue': ['fade-transition-leaving'] },
+          // Tiptap's table extension sets selectedCell on the cells in a selection, so the editor styles it by that name.
+          allow: { 'containers/Modal.vue': ['fade-transition-leaving'], 'ticket/BodyEditor.vue': ['selectedCell'] },
           modifiers: [
             'active',
             'checked',
@@ -183,7 +184,6 @@ export default [
           require: { ArrowFunctionExpression: false, FunctionExpression: false, FunctionDeclaration: false },
           contexts: [
             'CallExpression[callee.name="defineProps"] > ObjectExpression > Property',
-            'CallExpression[callee.name="defineProps"] > CallExpression > ObjectExpression > Property',
             'VariableDeclaration:has(VariableDeclarator > CallExpression[callee.name="defineEmits"])',
           ],
         },

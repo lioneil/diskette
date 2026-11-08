@@ -27,25 +27,24 @@ import { makeItemsProps } from '@/props/makeItemsProps.js';
 // An item with submenu (items of the same shape, usually radio rows) shows a chevron and opens a second panel beside the
 // menu, named by submenuLabel. An item may also carry a badge, text after its label, and { separator: true } draws a
 // line the arrows skip. At desktop width a submenu also opens when the pointer rests on its item. At phone width the menu rises as a bottom sheet over a scrim, and a submenu replaces its rows.
-const props = defineProps(
-  makeItemsProps({
-    /** The rows of the menu, and the separators between them. */
-    items: {
-      type: /** @type {import('vue').PropType<import('@/composables/useDropMenu.js').MenuItem[]>} */ (Array),
-      required: true,
-    },
-    /** The key of an item that holds its label. */
-    itemTitle: { type: String, default: 'label' },
-    /** The key of an item that identifies it, which a pick is emitted with. */
-    itemValue: { type: String, default: 'key' },
-    /** The role of a row that sets none: `menuitem`, `menuitemcheckbox` or `menuitemradio`. */
-    role: { type: String, default: 'menuitemcheckbox' },
-    /** Whether the menu stays open after a pick: a checkbox menu stays open for more picks, a radio menu closes. */
-    keepOpen: { type: Boolean, default: true },
-    /** What a screen reader hears before the new label when a radio menu steps its choice from the closed trigger. */
-    name: { type: String, default: '' },
-  }),
-);
+const props = defineProps({
+  ...makeItemsProps(),
+  /** The rows of the menu, and the separators between them. */
+  items: {
+    type: /** @type {import('vue').PropType<import('@/composables/useDropMenu.js').MenuItem[]>} */ (Array),
+    required: true,
+  },
+  /** The key of an item that holds its label. */
+  itemTitle: { type: String, default: 'label' },
+  /** The key of an item that identifies it, which a pick is emitted with. */
+  itemValue: { type: String, default: 'key' },
+  /** The role of a row that sets none: `menuitem`, `menuitemcheckbox` or `menuitemradio`. */
+  role: { type: String, default: 'menuitemcheckbox' },
+  /** Whether the menu stays open after a pick: a checkbox menu stays open for more picks, a radio menu closes. */
+  keepOpen: { type: Boolean, default: true },
+  /** What a screen reader hears before the new label when a radio menu steps its choice from the closed trigger. */
+  name: { type: String, default: '' },
+});
 
 /**
  * Events the menu sends to the parent.
@@ -115,7 +114,7 @@ defineExpose({ show, hide, open: isOpen });
             <Divider v-if="row.raw.separator" class="drop-menu-separator" role="separator" />
             <Button
               v-else
-              variant="bare"
+              variant="plain"
               :class="[
                 'drop-menu-item',
                 {
@@ -157,7 +156,7 @@ defineExpose({ show, hide, open: isOpen });
                   <slot v-else name="lead" :item="row.raw" />
                 </Flex>
                 <Flex tag="span" inline align="center" gap="small" class="drop-menu-label"
-                  >{{ row.title }}<Badge v-if="row.raw.badge" variant="soft">{{ row.raw.badge }}</Badge></Flex
+                  >{{ row.title }}<Badge v-if="row.raw.badge" type="primary">{{ row.raw.badge }}</Badge></Flex
                 >
                 <IconChevronRight v-if="row.raw.submenu" size="default" class="drop-menu-chevron" />
                 <Flex
@@ -198,7 +197,7 @@ defineExpose({ show, hide, open: isOpen });
             <Divider v-if="subRow.raw.separator" class="drop-menu-separator" role="separator" />
             <Button
               v-else
-              variant="bare"
+              variant="plain"
               :class="['drop-menu-item', { 'drop-menu-item-disabled': subRow.raw.disabled }]"
               :role="subRow.raw.role || 'menuitem'"
               :aria-checked="(subRow.raw.role || 'menuitem') === 'menuitem' ? undefined : subRow.raw.checked"
@@ -209,7 +208,7 @@ defineExpose({ show, hide, open: isOpen });
             >
               <Flex tag="span" align="center" gap="small" class="drop-menu-row">
                 <Flex tag="span" inline align="center" gap="small" class="drop-menu-label"
-                  >{{ subRow.title }}<Badge v-if="subRow.raw.badge" variant="soft">{{ subRow.raw.badge }}</Badge></Flex
+                  >{{ subRow.title }}<Badge v-if="subRow.raw.badge" type="primary">{{ subRow.raw.badge }}</Badge></Flex
                 >
                 <Flex
                   v-if="subRow.raw.role && subRow.raw.role !== 'menuitem'"

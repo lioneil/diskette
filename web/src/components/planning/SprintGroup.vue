@@ -77,7 +77,7 @@ const empty = computed(() => (isFiltering.value && rows.value.length ? 'No ticke
     >
       <template #sub>
         <Badge>{{ sprint.code }}</Badge>
-        <Badge :variant="sprint.state === 'active' ? 'soft' : 'default'">{{ stateText }}</Badge>
+        <Badge :type="sprint.state === 'active' ? 'primary' : null">{{ stateText }}</Badge>
         <Block tag="span">{{ dates }}</Block>
         <Block tag="span" :class="{ 'sprint-group-would': tally.would }">{{ tally.text }}</Block>
         <PlanningMatch :group="sprint" />

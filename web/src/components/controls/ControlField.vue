@@ -7,8 +7,8 @@ const props = defineProps({
   invalid: { type: Boolean, default: false },
   /** Whether the control is disabled. */
   disabled: { type: Boolean, default: false },
-  /** The look of the box: `outlined` draws the border, `plain` leaves the control bare. */
-  variant: { type: /** @type {import('vue').PropType<'outlined' | 'plain'>} */ (String), default: 'outlined' },
+  /** The look of the box: `outline` draws the border, `plain` leaves the control bare. */
+  variant: { type: /** @type {import('vue').PropType<'outline' | 'plain'>} */ (String), default: 'outline' },
 });
 </script>
 
