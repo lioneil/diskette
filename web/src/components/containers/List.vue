@@ -17,7 +17,7 @@ const props = defineProps({
 </template>
 
 <style scoped>
-.list {
+:where(.list) {
   list-style: none;
   margin: 0;
   padding: 0;
