@@ -32,8 +32,8 @@ const highlight = (row) => {
 
 /**
  * The motion that shows where a moved row went on the Planning page: every row that changed place glides from its old
- * place to its new one, the page scrolls to the moved row, and the moved row's background shows a tint that fades out.
- * Under reduced motion the rows do not glide and the scroll is instant; the tint still fades.
+ * place to its new one, and the moved row's background shows a tint that fades out.
+ * Under reduced motion the rows do not glide; the tint still fades.
  *
  * @returns {{ capture: () => (code: string) => void }} `capture` measures the rows now and returns the function to call
  *   with the code of the moved ticket once the page has been redrawn in the new order.
@@ -46,10 +46,6 @@ export const usePlanningMotion = () => {
     return (code) => {
       const after = measure();
       const moved = document.querySelector(`li[data-code="${CSS.escape(code)}"]`);
-      moved?.querySelector('[data-row]')?.scrollIntoView?.({
-        block: 'nearest',
-        behavior: reduced.value ? 'auto' : 'smooth',
-      });
       if (!reduced.value) {
         const duration = milliseconds(token('--dur-slow'));
         const easing = token('--ease-out') || FALLBACK_EASING;

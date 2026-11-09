@@ -67,13 +67,10 @@ describe('showing where a moved row went', () => {
     expect(() => play('B')).not.toThrow();
   });
 
-  it('scrolls the moved row into view smoothly and highlights it', () => {
+  it('highlights the moved row without scrolling to it', () => {
     const play = usePlanningMotion().capture();
     play('B');
-    expect(li('B').querySelector('[data-row]').scrollIntoView).toHaveBeenCalledWith({
-      block: 'nearest',
-      behavior: 'smooth',
-    });
+    expect(li('B').querySelector('[data-row]').scrollIntoView).not.toHaveBeenCalled();
     expect(rowOf('B').classList.contains('planning-row-arrived')).toBe(true);
     expect(rowOf('A').classList.contains('planning-row-arrived')).toBe(false);
   });
@@ -87,24 +84,18 @@ describe('showing where a moved row went', () => {
     expect(rowOf('B').classList.contains('planning-row-arrived')).toBe(true);
   });
 
-  it('under reduced motion animates no row, scrolls without smoothing and still highlights', () => {
+  it('under reduced motion animates no row and still highlights', () => {
     reduced(true);
     const play = usePlanningMotion().capture();
     Object.assign(tops, { A: 80, B: 0, C: 40 });
     play('A');
     for (const c of ['A', 'B', 'C']) expect(li(c).animate).not.toHaveBeenCalled();
-    expect(li('A').querySelector('[data-row]').scrollIntoView).toHaveBeenCalledWith({
-      block: 'nearest',
-      behavior: 'auto',
-    });
+    expect(li('A').querySelector('[data-row]').scrollIntoView).not.toHaveBeenCalled();
     expect(rowOf('A').classList.contains('planning-row-arrived')).toBe(true);
   });
 
-  it('runs where animate and scrollIntoView are missing', () => {
-    for (const el of document.querySelectorAll('li[data-code]')) {
-      el.animate = undefined;
-      el.querySelector('[data-row]').scrollIntoView = undefined;
-    }
+  it('runs where animate is missing', () => {
+    for (const el of document.querySelectorAll('li[data-code]')) el.animate = undefined;
     const play = usePlanningMotion().capture();
     Object.assign(tops, { A: 80 });
     expect(() => play('A')).not.toThrow();
