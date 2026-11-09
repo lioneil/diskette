@@ -11,6 +11,9 @@ const components = Object.entries(modules).map(([path, module]) => [
 const typed = components.filter(([, component]) => component.props?.type);
 const varied = components.filter(([, component]) => component.props?.variant);
 
+// These components take only `type`: they have one look, so a `variant` prop would be a second set to keep in step.
+const oneLook = ['ProgressBar'];
+
 const types = ['default', 'primary', 'info', 'success', 'warning', 'error'];
 const variants = ['solid', 'soft', 'outline', 'ghost', 'plain'];
 // Values a component has been tempted to add.
@@ -34,6 +37,13 @@ const accepted = (validator, values) => values.filter((value) => validator(value
 it('finds the components', () => {
   expect(typed.map(([name]) => name)).toContain('Button');
   expect(varied.map(([name]) => name)).toContain('Button');
+});
+
+describe.each(oneLook)('%s has one look', (name) => {
+  it('takes a type and declares no variant', () => {
+    expect(typed.map(([typedName]) => typedName)).toContain(name);
+    expect(varied.map(([variedName]) => variedName)).not.toContain(name);
+  });
 });
 
 describe.each(typed)('%s takes the shared type set', (name, component) => {
