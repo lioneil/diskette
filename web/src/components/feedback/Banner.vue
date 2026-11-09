@@ -123,7 +123,9 @@ const caretStyle = useCaretTo(useComponentElement(root), props.pointAt);
   }
 }
 
-/* The caret points up at the target element; the banner root sets no z-index, so the caret draws over what is above it */
+/* The caret points up at the target element; the banner root sets no z-index, so the caret draws over what is above it.
+   The clip keeps the half above the banner's top edge, and the fill is the banner's color over the page, since the soft
+   tints are translucent and would otherwise take the color of the bar behind the caret. */
 .banner-pointing {
   position: relative;
 }
@@ -135,11 +137,20 @@ const caretStyle = useCaretTo(useComponentElement(root), props.pointAt);
   left: calc(var(--caret-x, 50%) - 6px);
   width: 12px;
   height: 12px;
-  background: inherit;
+  background: var(--bg);
   border-top: 1px solid var(--border);
   border-left: 1px solid var(--border);
   border-top-left-radius: 2px;
+  clip-path: polygon(0 0, 100% 0, 0 100%);
   transform: rotate(45deg);
   z-index: var(--z-sticky);
+}
+
+.banner-soft.banner-pointing::before {
+  background: linear-gradient(var(--sheet-type-tint), var(--sheet-type-tint)), var(--bg);
+}
+
+.banner-solid.banner-pointing::before {
+  background: var(--sheet-type);
 }
 </style>
