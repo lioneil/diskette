@@ -1,6 +1,6 @@
 import { basename } from 'node:path';
 
-// props/makeXProps.js (or .ts) exports one function, makeXProps(), that takes no parameter and returns a fresh copy of the shared props. It holds no state.
+// props/makeXProps.js (or .ts) exports one function, makeXProps(overrides), that takes at most one parameter, the prop options a component merges over the shared props, and returns a fresh object. It holds no state.
 const NAME = /^make[A-Z][A-Za-z0-9]*Props\.[jt]s$/;
 const isFunction = (n) => n?.type === 'ArrowFunctionExpression' || n?.type === 'FunctionExpression';
 const isRuntimeVue = (s) =>
@@ -12,14 +12,13 @@ const isRuntimeVue = (s) =>
 export default {
   meta: {
     type: 'suggestion',
-    docs: { description: 'One props factory per file, with no state and no parameter' },
+    docs: { description: 'One props factory per file, with no state and at most one parameter' },
     schema: [],
     messages: {
       name: 'A props file is named make<Name>Props.js.',
       exports: '{{ file }} exports one function, {{ expected }}, and nothing else.',
       vue: 'A props factory holds no state, so it imports nothing from vue. Put behavior in a composable.',
-      param:
-        '{{ expected }} takes no parameter: a component spreads it into defineProps and writes its own props after it.',
+      param: '{{ expected }} takes at most one parameter: the prop options a component merges over the shared props.',
     },
   },
   create(context) {
@@ -57,7 +56,7 @@ export default {
           context.report({ node, messageId: 'exports', data: { file, expected } });
           return;
         }
-        if (factory.params.length > 0) context.report({ node: factory, messageId: 'param', data: { expected } });
+        if (factory.params.length > 1) context.report({ node: factory, messageId: 'param', data: { expected } });
       },
     };
   },

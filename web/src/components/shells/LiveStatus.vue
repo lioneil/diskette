@@ -19,8 +19,9 @@ const { isRinging } = useLivePulse();
     id="live"
     tag="span"
     :type="isConnected ? 'success' : 'error'"
+    variant="soft"
     rounded="pill"
-    :class="['live-status', { 'live-status-offline': !isConnected, 'live-status-pulse': isRinging }]"
+    :class="['live-status', { 'live-status-pulse': isRinging }]"
     role="status"
     :aria-label="isConnected ? 'Live' : 'Offline'"
     :title="isConnected ? 'Watching the ticket files for changes' : 'The connection to diskette serve is down'"
@@ -38,11 +39,8 @@ const { isRinging } = useLivePulse();
   width: 28px;
   height: 28px;
   margin-right: 4px;
-  color: var(--success);
+  color: var(--type-label);
   cursor: default;
-}
-.live-status-offline {
-  color: var(--error);
 }
 .live-status-icon {
   width: 100%;
@@ -69,7 +67,7 @@ const { isRinging } = useLivePulse();
 }
 @keyframes dk-pulse {
   0% {
-    box-shadow: 0 0 0 0 var(--success);
+    box-shadow: 0 0 0 0 var(--type);
   }
   100% {
     box-shadow: 0 0 0 6px transparent;

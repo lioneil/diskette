@@ -58,7 +58,7 @@ const rows = [
                   v-if="s.field === 'points'"
                   v-model="form.points"
                   label="Points"
-                  type="number"
+                  input-type="number"
                   min="0"
                   step="1"
                   inputmode="numeric"
@@ -90,7 +90,7 @@ const rows = [
                         <PriorityMark v-else-if="s.field === 'priority'" :level="form.priority" />
                       </SelectButton>
                     </template>
-                    <template #type="{ item }"><TypeGlyph :type="item.type" /></template>
+                    <template #type="{ item }"><TypeGlyph :ticket-type="item.type" /></template>
                     <template #priority="{ item }"><PriorityMark :level="item.prio" /></template>
                   </DropMenu>
                 </Flex>

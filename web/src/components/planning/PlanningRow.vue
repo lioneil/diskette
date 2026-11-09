@@ -48,7 +48,7 @@ const { onContextmenu, onKeydown } = useContextMenu(() => menuFor(props.ticket.c
     @contextmenu="onContextmenu"
   >
     <Button
-      variant="plain"
+      unstyled
       class="planning-row-button"
       :tabindex="tabbable ? 0 : -1"
       :data-row="ticket.code"
@@ -68,7 +68,7 @@ const { onContextmenu, onKeydown } = useContextMenu(() => menuFor(props.ticket.c
         <Flex v-if="handle" tag="span" inline gap="none" aria-hidden="true" class="planning-row-handle">
           <IconGripVertical size="default" />
         </Flex>
-        <TypeGlyph class="planning-row-glyph" :type="ticket.type" />
+        <TypeGlyph class="planning-row-glyph" :ticket-type="ticket.type" />
         <Block tag="span" class="planning-row-code">{{ ticket.code }}</Block>
         <Block tag="span" class="planning-row-title">{{ ticket.title }}</Block>
         <ColumnStatus class="planning-row-status" :column="ticket.column" />

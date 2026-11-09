@@ -59,11 +59,17 @@ const {
               @commit="submit"
             />
             <Grid :columns="2" gap="default">
-              <TextField v-model="form.start" label="Start" type="date" :disabled="startLocked" @commit="submit" />
+              <TextField
+                v-model="form.start"
+                label="Start"
+                input-type="date"
+                :disabled="startLocked"
+                @commit="submit"
+              />
               <TextField
                 v-model="form.end"
                 label="End"
-                type="date"
+                input-type="date"
                 :required="endRequired"
                 :disabled="endLocked"
                 @commit="submit"

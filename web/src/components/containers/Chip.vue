@@ -3,14 +3,14 @@ import Flex from '@/components/containers/Flex.vue';
 import Sheet from '@/components/containers/Sheet.vue';
 import Button from '@/components/controls/Button.vue';
 import IconX from '@/components/icons/IconX.vue';
+import { useVariant } from '@/composables/useVariant.js';
+import { makeTypeProps } from '@/props/makeTypeProps.js';
+import { makeVariantProps } from '@/props/makeVariantProps.js';
 
 /** A small tinted pill, such as a label. With `closable` it draws a button that removes it. */
 const props = defineProps({
-  /** The tint: `secondary`, `editor`, `bug`, `models`, `ux` or `infra`. */
-  color: {
-    type: /** @type {import('vue').PropType<'secondary' | 'editor' | 'bug' | 'models' | 'ux' | 'infra'>} */ (String),
-    default: 'secondary',
-  },
+  ...makeTypeProps(),
+  ...makeVariantProps(),
   /** `small` or `default`. */
   size: { type: /** @type {import('vue').PropType<'small' | 'default'>} */ (String), default: 'default' },
   /** Draws a close button inside the chip. */
@@ -26,34 +26,22 @@ const props = defineProps({
  */
 const emit = defineEmits(['click:close']);
 
-/**
- * The Sheet color of the neutral tints, and the Sheet type of the contextual ones.
- *
- * @type {Record<string, { color?: 'primary' | 'secondary', type?: 'info' | 'success' | 'warning' | 'error' }>}
- */
-const sheetPaints = {
-  secondary: { color: 'secondary' },
-  editor: { color: 'primary' },
-  bug: { type: 'error' },
-  models: { type: 'success' },
-  ux: { type: 'info' },
-  infra: { type: 'warning' },
-};
+const { variantClass } = useVariant(props, 'chip');
 </script>
 
 <template>
   <Sheet
     tag="span"
-    :color="sheetPaints[props.color].color"
-    :type="sheetPaints[props.color].type"
+    :type="type"
+    :variant="variant"
     rounded="x-small"
-    :class="['chip', `chip-${props.color}`, `chip-${props.size}`, { 'chip-closable': props.closable }]"
+    :class="['chip', variantClass, `chip-${props.size}`, { 'chip-closable': props.closable }]"
   >
     <Flex tag="span" inline align="center" gap="none">
       <slot />
       <Button
         v-if="props.closable"
-        variant="plain"
+        unstyled
         class="chip-close"
         :aria-label="props.closeLabel"
         @click="emit('click:close', $event)"
@@ -85,28 +73,27 @@ const sheetPaints = {
   padding-right: 2px;
 }
 
-.chip-secondary {
-  color: var(--secondary);
+/* Soft: the type color pulled 70% toward the text color; the default type keeps the dim label */
+.chip-variant-soft {
+  color: color-mix(in srgb, var(--type-label) 70%, var(--text));
 }
 
-.chip-editor {
-  color: var(--primary);
+.chip-variant-soft[data-type='default'] {
+  color: var(--type-label);
 }
 
-.chip-bug {
-  color: var(--error);
+.chip-variant-outline {
+  color: var(--type-label);
 }
 
-.chip-models {
-  color: var(--success);
+.chip-variant-ghost {
+  color: var(--type-label);
 }
 
-.chip-ux {
-  color: var(--info);
-}
-
-.chip-infra {
-  color: var(--warning);
+/* No box: the label lines up with the text around it */
+.chip-variant-plain {
+  padding: 0;
+  color: var(--type);
 }
 
 .chip-close {

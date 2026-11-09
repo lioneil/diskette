@@ -20,8 +20,10 @@ const props = defineProps({
 
 const { name, agent, initials } = useAvatar(() => props.handle);
 const placeholder = computed(() => props.nobody || !props.handle);
-const color = computed(() => (placeholder.value ? 'surface-2' : 'primary'));
-const type = computed(() => (!placeholder.value && agent.value ? /** @type {const} */ ('warning') : null));
+const color = computed(() => (placeholder.value ? 'surface-2' : 'primary-soft'));
+const type = computed(() =>
+  !placeholder.value && agent.value ? /** @type {const} */ ('warning') : /** @type {const} */ ('default'),
+);
 const iconSize = computed(() => ({ small: 'x-small', default: 'small', large: 'large' })[props.size]);
 </script>
 
@@ -30,6 +32,7 @@ const iconSize = computed(() => ({ small: 'x-small', default: 'small', large: 'l
     tag="span"
     :color="color"
     :type="type"
+    :variant="type === 'warning' ? 'soft' : 'solid'"
     rounded="pill"
     :title="placeholder ? 'Unassigned' : name"
     :class="[
@@ -69,7 +72,7 @@ const iconSize = computed(() => ({ small: 'x-small', default: 'small', large: 'l
   color: var(--text-dim);
 }
 .avatar.avatar-agent {
-  color: var(--warning);
+  color: var(--type-label);
 }
 .avatar-small {
   width: 16px;

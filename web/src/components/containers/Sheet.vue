@@ -1,23 +1,17 @@
 <script setup>
+import { useVariant } from '@/composables/useVariant.js';
 import { makeTypeProps } from '@/props/makeTypeProps.js';
 import { makeVariantProps } from '@/props/makeVariantProps.js';
 
 const props = defineProps({
   ...makeTypeProps(),
-  ...makeVariantProps(),
+  ...makeVariantProps({ variant: { default: 'solid' } }),
   /** The element to render, such as `section`, `nav` or `aside`. */
   tag: { type: String, default: 'div' },
-  /** The background of a neutral surface. A sheet with a `type` paints that type instead. */
+  /** The fill of a solid sheet of the `default` type. A sheet with a colored type ignores it. */
   color: {
-    type: /** @type {import('vue').PropType<'surface' | 'surface-2' | 'bg' | 'primary' | 'secondary' | 'transparent' | 'sidebar'>} */ (
-      String
-    ),
+    type: /** @type {import('vue').PropType<'surface' | 'surface-2' | 'bg' | 'sidebar' | 'primary-soft'>} */ (String),
     default: 'surface',
-  },
-  /** With a `type`: `soft` fills with its 14% tint, `solid` fills with the type color, `outline` draws a type-colored border, and `ghost` paints nothing. */
-  variant: {
-    type: /** @type {import('vue').PropType<'soft' | 'solid' | 'outline' | 'ghost'>} */ (String),
-    default: 'soft',
   },
   /** Which borders to draw: `true` for all sides, or one side: `t` top, `b` bottom, `s` inline start, `e` inline end. */
   border: {
@@ -45,15 +39,19 @@ const props = defineProps({
   },
 });
 
+const { variantClass, typeAttrs } = useVariant(props, 'sheet');
+
 const sides = { t: 'top', b: 'bottom', s: 'start', e: 'end' };
 </script>
 
 <template>
   <component
     :is="props.tag"
+    v-bind="typeAttrs"
     :class="[
       'sheet',
-      props.type ? [`sheet-type-${props.type}`, `sheet-variant-${props.variant}`] : `sheet-color-${props.color}`,
+      variantClass,
+      `sheet-color-${props.color}`,
       props.border === true ? 'sheet-border' : props.border && `sheet-border-${sides[props.border]}`,
       { [`sheet-border-color-${props.borderColor}`]: props.borderColor !== 'default' },
       { [`sheet-rounded-${props.rounded}`]: props.rounded !== 'none' },
@@ -70,65 +68,37 @@ const sides = { t: 'top', b: 'bottom', s: 'start', e: 'end' };
 }
 
 .sheet-color-surface {
-  background: var(--surface);
+  --sheet-color: var(--surface);
 }
 
 .sheet-color-surface-2 {
-  background: var(--surface-2);
+  --sheet-color: var(--surface-2);
 }
 
 .sheet-color-bg {
-  background: var(--bg);
-}
-
-.sheet-color-primary {
-  background: var(--primary-soft);
-}
-
-.sheet-color-secondary {
-  background: var(--secondary-soft);
-}
-
-.sheet-color-transparent {
-  background: transparent;
+  --sheet-color: var(--bg);
 }
 
 .sheet-color-sidebar {
-  background: var(--sidebar);
+  --sheet-color: var(--sidebar);
 }
 
-.sheet-type-primary {
-  --sheet-type: var(--primary);
-  --sheet-type-tint: var(--primary-tint);
-}
-
-.sheet-type-info {
-  --sheet-type: var(--info);
-  --sheet-type-tint: var(--info-tint);
-}
-
-.sheet-type-success {
-  --sheet-type: var(--success);
-  --sheet-type-tint: var(--success-tint);
-}
-
-.sheet-type-warning {
-  --sheet-type: var(--warning);
-  --sheet-type-tint: var(--warning-tint);
-}
-
-.sheet-type-error {
-  --sheet-type: var(--error);
-  --sheet-type-tint: var(--error-tint);
-}
-
-.sheet-variant-soft {
-  background: var(--sheet-type-tint);
+.sheet-color-primary-soft {
+  --sheet-color: var(--primary-soft);
 }
 
 .sheet-variant-solid {
-  background: var(--sheet-type);
-  color: var(--on-accent);
+  background: var(--type);
+  color: var(--on-type);
+}
+
+.sheet-variant-solid:where([data-type='default']) {
+  background: var(--sheet-color);
+  color: var(--text);
+}
+
+.sheet-variant-soft {
+  background: var(--type-tint);
 }
 
 .sheet-border {
@@ -156,8 +126,14 @@ const sides = { t: 'top', b: 'bottom', s: 'start', e: 'end' };
 }
 
 .sheet-variant-outline {
-  border: 1px solid var(--sheet-type);
+  border: 1px solid var(--type);
 }
+
+.sheet-variant-outline:where([data-type='default']) {
+  border-color: var(--border-strong);
+}
+
+/* The ghost and plain variants paint nothing: a sheet is not interactive, so it has no state to show. */
 
 .sheet-rounded-x-small {
   border-radius: var(--radius-xs);

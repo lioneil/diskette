@@ -114,7 +114,7 @@ defineExpose({ show, hide, open: isOpen });
             <Divider v-if="row.raw.separator" class="drop-menu-separator" role="separator" />
             <Button
               v-else
-              variant="plain"
+              unstyled
               :class="[
                 'drop-menu-item',
                 {
@@ -197,7 +197,7 @@ defineExpose({ show, hide, open: isOpen });
             <Divider v-if="subRow.raw.separator" class="drop-menu-separator" role="separator" />
             <Button
               v-else
-              variant="plain"
+              unstyled
               :class="['drop-menu-item', { 'drop-menu-item-disabled': subRow.raw.disabled }]"
               :role="subRow.raw.role || 'menuitem'"
               :aria-checked="(subRow.raw.role || 'menuitem') === 'menuitem' ? undefined : subRow.raw.checked"

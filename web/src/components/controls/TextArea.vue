@@ -15,18 +15,20 @@ import { useDescribedBy } from '@/composables/useDescribedBy.js';
 import { useErrorMessages } from '@/composables/useErrorMessages.js';
 import { useSplitAttrs } from '@/composables/useSplitAttrs.js';
 import { makeControlProps } from '@/props/makeControlProps.js';
+import { makeTypeProps } from '@/props/makeTypeProps.js';
+import { makeVariantProps } from '@/props/makeVariantProps.js';
 
 /** A labelled multi-line field. The class and style go to the root, and other attributes go to the textarea. */
 const props = defineProps({
   ...makeControlProps(),
+  ...makeTypeProps(),
+  ...makeVariantProps({ variant: { default: 'outline' } }),
   /** Focus the textarea when it mounts. 'select' also selects its text. */
   autofocus: { type: [Boolean, String], default: false },
   /** Whether the height follows the text, at least `rows` lines, with no scrollbar and no resize handle. */
   autoGrow: { type: Boolean, default: false },
   /** The text size: `default` sets the control's own, `inherit` takes the surrounding text's. */
   size: { type: /** @type {import('vue').PropType<'default' | 'inherit'>} */ (String), default: 'default' },
-  /** The look of the box: `outline` draws the border, `plain` leaves the control bare. */
-  variant: { type: /** @type {import('vue').PropType<'outline' | 'plain'>} */ (String), default: 'outline' },
 });
 const model = defineModel({ type: String, default: '' });
 defineOptions({ inheritAttrs: false });
@@ -52,7 +54,7 @@ const { describedBy, showsHint } = useDescribedBy({ hintId, hasHint, errorId, is
     :class="['text-area', `text-area-size-${props.size}`, { 'text-area-invalid': isInvalid }]"
   >
     <ControlLabel v-if="props.label" :for="controlId">{{ props.label }}</ControlLabel>
-    <ControlField :invalid="isInvalid" :disabled="props.disabled" :variant="props.variant">
+    <ControlField :invalid="isInvalid" :disabled="props.disabled" :type="props.type" :variant="props.variant">
       <textarea
         v-bind="elementAttrs"
         :id="controlId"
@@ -116,7 +118,7 @@ const { describedBy, showsHint } = useDescribedBy({ hintId, hasHint, errorId, is
   padding: 9px 11px;
   border: 0;
   background: transparent;
-  color: var(--text);
+  color: inherit;
   font: inherit;
   outline: none;
   resize: vertical;
@@ -129,7 +131,7 @@ const { describedBy, showsHint } = useDescribedBy({ hintId, hasHint, errorId, is
 }
 
 .text-area-input::placeholder {
-  color: var(--text-dim);
+  color: var(--control-field-dim);
 }
 
 .text-area-input:disabled {

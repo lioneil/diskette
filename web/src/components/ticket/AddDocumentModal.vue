@@ -63,7 +63,7 @@ const { isOpen, code, kinds, newKind, error, selected, pick, submit, close, sele
             spellcheck="false"
             @commit="submit"
           >
-            <template #append><Button variant="outline" @click="submit">Add</Button></template>
+            <template #append><Button variant="solid" @click="submit">Add</Button></template>
           </TextField>
         </ModalBody>
       </Modal>

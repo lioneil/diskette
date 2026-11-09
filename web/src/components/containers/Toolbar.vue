@@ -1,4 +1,5 @@
 <script setup>
+import { computed } from 'vue';
 import Flex from '@/components/containers/Flex.vue';
 import Sheet from '@/components/containers/Sheet.vue';
 import { makeTypeProps } from '@/props/makeTypeProps.js';
@@ -12,18 +13,13 @@ import { makeVariantProps } from '@/props/makeVariantProps.js';
 
 const props = defineProps({
   ...makeTypeProps(),
-  ...makeVariantProps(),
+  ...makeVariantProps({ variant: { default: 'solid' } }),
   /** The element to render, such as `header` or `div`. */
   tag: { type: String, default: 'header' },
-  /** The background of a neutral bar, using the Sheet colors. A bar with a `type` paints that type instead. */
+  /** The fill of a solid bar of the `default` type, from Sheet's neutral surfaces. A bar with a colored type ignores it. */
   color: {
     type: /** @type {import('vue').PropType<'surface' | 'surface-2' | 'bg' | 'sidebar'>} */ (String),
     default: 'surface',
-  },
-  /** With a `type`: `soft`, `solid`, `outline` or `ghost`, as on the Sheet. */
-  variant: {
-    type: /** @type {import('vue').PropType<'soft' | 'solid' | 'outline' | 'ghost'>} */ (String),
-    default: 'soft',
   },
   /** The size of the bar: `compact` is 48px tall, `default` is at least 55px tall with wider padding. */
   density: {
@@ -31,6 +27,9 @@ const props = defineProps({
     default: 'default',
   },
 });
+
+/** The divider faces the content; a plain bar draws none. */
+const divider = computed(() => (props.variant === 'plain' ? false : 'b'));
 </script>
 
 <template>
@@ -39,7 +38,7 @@ const props = defineProps({
     :color="props.color"
     :type="props.type"
     :variant="props.variant"
-    border="b"
+    :border="divider"
     :class="['toolbar', `toolbar-${props.density}`]"
   >
     <Flex align="center" gap="default" class="toolbar-row">

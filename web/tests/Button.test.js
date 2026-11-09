@@ -18,7 +18,8 @@ afterEach(() => app?.unmount());
 describe('Button', () => {
   it('renders a ghost button with no size class by default', () => {
     const el = mount({});
-    expect(el.className).toBe('button button-ghost');
+    expect(el.className).toBe('button button-variant-ghost');
+    expect(el.getAttribute('data-type')).toBe('default');
     expect(el.getAttribute('type')).toBe('button');
   });
 
@@ -41,8 +42,14 @@ describe('Button', () => {
     expect(mount({}).hasAttribute('aria-pressed')).toBe(false);
   });
 
-  it('drops the button classes for the plain variant', () => {
-    expect(mount({ variant: 'plain', size: 'small' }).className).toBe('');
+  it('names the variant class and the type attribute from the props', () => {
+    const el = mount({ variant: 'solid', type: 'error' });
+    expect(el.classList.contains('button-variant-solid')).toBe(true);
+    expect(el.getAttribute('data-type')).toBe('error');
+  });
+
+  it('renders no class when unstyled', () => {
+    expect(mount({ unstyled: true, size: 'small', icon: true }).className).toBe('');
   });
 
   it('renders an anchor for href', () => {

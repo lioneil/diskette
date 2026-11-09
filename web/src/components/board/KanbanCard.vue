@@ -41,7 +41,7 @@ const selected = computed(() => code.value === props.ticket.code);
       <Flex direction="column" gap="small">
         <Flex align="center" justify="space-between" gap="small" class="kanban-card-top">
           <Flex tag="span" align="center" gap="small">
-            <TypeGlyph :type="ticket.type" />
+            <TypeGlyph :ticket-type="ticket.type" />
             {{ ticket.code }}
           </Flex>
           <Badge v-if="ticket.points" :title="`${ticket.points} points`">{{ ticket.points }}</Badge>

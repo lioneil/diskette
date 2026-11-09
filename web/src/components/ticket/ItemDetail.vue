@@ -129,7 +129,7 @@ useDrawerShortcuts({
     <Block class="item-detail-view" data-ticket-view :inert="stack.cover.value">
       <SheetGrabber v-if="isPhone" />
       <DrawerHeader>
-        <TypeGlyph v-if="shown" :type="shown.type" />
+        <TypeGlyph v-if="shown" :ticket-type="shown.type" />
         <Flex tag="span" align="center" gap="x-small" class="item-detail-code">
           {{ code }}
           <CopyButton
@@ -161,7 +161,7 @@ useDrawerShortcuts({
         <EmptyState v-if="isNotFound" :icon="IconSearch" :title="`No ticket ${code}`">
           No ticket has this code. It may never have existed.
           <template #actions>
-            <Button variant="outline" size="small" to="/board">Back to the board</Button>
+            <Button variant="solid" size="small" to="/board">Back to the board</Button>
           </template>
         </EmptyState>
         <Banner v-else-if="error" type="error" inset :title="error.message" :body="error.hint" />

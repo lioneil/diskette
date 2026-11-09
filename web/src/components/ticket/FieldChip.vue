@@ -8,6 +8,7 @@ import VisuallyHidden from '@/components/display/VisuallyHidden.vue';
 import FieldChipContent from '@/components/ticket/FieldChipContent.vue';
 import PriorityMark from '@/components/ticket/PriorityMark.vue';
 import TypeGlyph from '@/components/ticket/TypeGlyph.vue';
+import { useVariant } from '@/composables/useVariant.js';
 import { makeItemsProps } from '@/props/makeItemsProps.js';
 import { makeTypeProps } from '@/props/makeTypeProps.js';
 import { makeVariantProps } from '@/props/makeVariantProps.js';
@@ -18,7 +19,7 @@ import { makeVariantProps } from '@/props/makeVariantProps.js';
 // a link instead.
 const props = defineProps({
   ...makeTypeProps(),
-  ...makeVariantProps(),
+  ...makeVariantProps({ variant: { default: 'outline' } }),
   ...makeItemsProps(),
   /** The field the chip shows; the chip carries it as `data-f`. */
   field: { type: String, required: true },
@@ -41,13 +42,8 @@ const props = defineProps({
   readOnly: { type: Boolean, default: false },
   /** A route the chip links to. */
   to: { type: String, default: null },
-  /** `error` draws the chip in the error color. */
-  type: { type: /** @type {import('vue').PropType<'error' | null>} */ (String), default: null },
-  /** `outline` has a solid border, `plain` has none, and `dashed` has a dashed border for an add action. */
-  variant: {
-    type: /** @type {import('vue').PropType<'outline' | 'plain' | 'dashed'>} */ (String),
-    default: 'outline',
-  },
+  /** Draws the border dashed and the label dim until hover, for an add action. */
+  dashed: { type: Boolean, default: false },
 });
 
 /**
@@ -61,19 +57,14 @@ defineOptions({ inheritAttrs: false });
 const name = computed(() => props.label.split(': ')[0]);
 const opens = computed(() => `Open ${name.value.toLowerCase()} `);
 
-/** The class of each variant's look; the outline look is the chip's own. */
-const VARIANT_CLASS = { outline: null, plain: 'field-chip-plain', dashed: 'field-chip-dashed' };
-const chipClass = computed(() => [
-  'field-chip',
-  VARIANT_CLASS[props.variant],
-  { 'field-chip-error': props.type === 'error' },
-]);
+const { variantClass, typeAttrs } = useVariant(props, 'field-chip');
+const chipClass = computed(() => ['field-chip', variantClass.value, { 'field-chip-dashed': props.dashed }]);
 </script>
 
 <template>
   <Flex
     v-if="readOnly && !to"
-    v-bind="$attrs"
+    v-bind="{ ...$attrs, ...typeAttrs }"
     tag="span"
     inline
     align="center"
@@ -103,7 +94,8 @@ const chipClass = computed(() => [
     <template #trigger="{ open, toggle, keys }">
       <Button
         v-bind="$attrs"
-        variant="plain"
+        unstyled
+        :type="type"
         :class="[chipClass, { 'field-chip-prepended': $slots.prepend }]"
         :data-f="field"
         aria-haspopup="menu"
@@ -119,13 +111,14 @@ const chipClass = computed(() => [
         </FieldChipContent>
       </Button>
     </template>
-    <template #type="{ item }"><TypeGlyph :type="item.type" /></template>
+    <template #type="{ item }"><TypeGlyph :ticket-type="item.type" /></template>
     <template #priority="{ item }"><PriorityMark :level="item.prio" /></template>
   </DropMenu>
   <Button
     v-else-if="to"
     v-bind="$attrs"
-    variant="plain"
+    unstyled
+    :type="type"
     :to="to"
     :class="[chipClass, { 'field-chip-prepended': $slots.prepend }]"
     :data-f="field"
@@ -140,7 +133,8 @@ const chipClass = computed(() => [
   <Button
     v-else
     v-bind="$attrs"
-    variant="plain"
+    unstyled
+    :type="type"
     :class="[chipClass, { 'field-chip-prepended': $slots.prepend }]"
     :data-f="field"
     aria-haspopup="dialog"
@@ -158,15 +152,16 @@ const chipClass = computed(() => [
 
 <style scoped>
 .field-chip {
+  --field-chip-prepend-color: var(--type-label);
   display: inline-flex;
   align-items: center;
   min-height: 28px;
   max-width: 100%;
   padding: 2px 8px;
-  border: 1px solid var(--border);
+  border: 1px solid transparent;
   border-radius: var(--radius-control);
   background: none;
-  color: var(--text);
+  color: var(--type);
   font: inherit;
   font-size: var(--fs-sm);
   line-height: 1.2;
@@ -175,15 +170,6 @@ const chipClass = computed(() => [
   transition:
     border-color var(--dur-instant) var(--ease),
     background var(--dur-instant) var(--ease);
-}
-button.field-chip:hover,
-a.field-chip:hover,
-.field-chip[aria-expanded='true'] {
-  background: var(--hover);
-  border-color: var(--border-strong);
-}
-.field-chip[aria-expanded='true'] {
-  border-color: var(--accent);
 }
 .field-chip-static {
   cursor: default;
@@ -194,16 +180,88 @@ a.field-chip:hover,
 .field-chip-prepended {
   padding-left: 5px;
 }
-.field-chip-error {
-  --field-chip-prepend-color: var(--error);
-  color: var(--error);
-  border-color: color-mix(in srgb, var(--error) 40%, var(--border));
+
+/* Outline: a border at 40% of the type color, the neutral hover, and the accent border when open */
+.field-chip-variant-outline {
+  border-color: color-mix(in srgb, var(--type) 40%, var(--border));
 }
-.field-chip-plain {
+.field-chip-variant-outline[data-type='default'] {
+  border-color: var(--border);
+}
+button.field-chip-variant-outline:hover,
+a.field-chip-variant-outline:hover,
+.field-chip-variant-outline[aria-expanded='true'] {
+  background: var(--hover);
+  border-color: var(--border-strong);
+}
+.field-chip-variant-outline[aria-expanded='true'] {
+  border-color: var(--accent);
+}
+
+/* Solid: the type as the fill, one brightness step on hover and when open */
+.field-chip-variant-solid {
+  --field-chip-prepend-color: var(--on-type);
+  background: var(--type);
+  color: var(--on-type);
+}
+button.field-chip-variant-solid:hover,
+a.field-chip-variant-solid:hover,
+.field-chip-variant-solid[aria-expanded='true'] {
+  filter: var(--hover-filter);
+}
+/* The default type is the white chip with a gray border, as on Button */
+.field-chip-variant-solid[data-type='default'] {
+  --field-chip-prepend-color: var(--text-dim);
+  background: var(--surface);
+  border-color: var(--border-strong);
+  color: var(--text);
+}
+button.field-chip-variant-solid[data-type='default']:hover,
+a.field-chip-variant-solid[data-type='default']:hover,
+.field-chip-variant-solid[data-type='default'][aria-expanded='true'] {
+  filter: none;
+  background: var(--hover);
+}
+.field-chip-variant-solid[data-type='default'][aria-expanded='true'] {
+  border-color: var(--accent);
+}
+
+/* Soft: the tint as the fill, the deeper tint on hover and when open, and the accent border when open */
+.field-chip-variant-soft {
+  background: var(--type-tint);
+  color: color-mix(in srgb, var(--type-label) 70%, var(--text));
+}
+button.field-chip-variant-soft:hover,
+a.field-chip-variant-soft:hover,
+.field-chip-variant-soft[aria-expanded='true'] {
+  background: var(--type-tint-hover);
+}
+.field-chip-variant-soft[aria-expanded='true'] {
+  border-color: var(--accent);
+}
+
+/* Ghost: no border at rest, the tint and the gray hairline on hover, and the accent border when open */
+.field-chip-variant-ghost {
   padding: 2px 3px;
-  border-color: transparent;
 }
+button.field-chip-variant-ghost:hover,
+a.field-chip-variant-ghost:hover,
+.field-chip-variant-ghost[aria-expanded='true'] {
+  background: var(--type-tint);
+  border-color: var(--border-strong);
+}
+.field-chip-variant-ghost[aria-expanded='true'] {
+  border-color: var(--accent);
+}
+
+/* Plain: no box at all, at rest, on hover and when open */
+.field-chip-variant-plain {
+  padding: 2px 3px;
+}
+
+/* Dashed: the add action's dashed border, with the label dim until hover */
 .field-chip-dashed {
+  --field-chip-prepend-color: var(--text-dim);
   padding-left: 6px;
   color: var(--text-dim);
   border-style: dashed;

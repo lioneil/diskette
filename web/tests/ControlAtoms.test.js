@@ -61,7 +61,8 @@ describe('ControlField', () => {
     expect(field.classList.contains('control-field')).toBe(true);
     expect(field.classList.contains('invalid')).toBe(false);
     expect(field.classList.contains('disabled')).toBe(false);
-    expect(field.classList.contains('control-field-plain')).toBe(false);
+    expect(field.classList.contains('control-field-variant-plain')).toBe(false);
+    expect(field.classList.contains('control-field-variant-outline')).toBe(true);
     expect(field.querySelector('input')).not.toBeNull();
     expect(el.querySelector('.control-field-prepend')).toBeNull();
     expect(el.querySelector('.control-field-append')).toBeNull();
@@ -72,7 +73,7 @@ describe('ControlField', () => {
     const field = el.firstElementChild;
     expect(field.classList.contains('control-field-invalid')).toBe(true);
     expect(field.classList.contains('control-field-disabled')).toBe(true);
-    expect(field.classList.contains('control-field-plain')).toBe(true);
+    expect(field.classList.contains('control-field-variant-plain')).toBe(true);
   });
 
   it('renders prepend and append when given', () => {
@@ -111,7 +112,7 @@ describe('ControlGroup', () => {
 
 describe('ControlSelection', () => {
   it('sends class to the label and other attributes to the input', () => {
-    const el = mount(ControlSelection, { type: 'radio', value: 'a', class: 'mine', name: 'choice' });
+    const el = mount(ControlSelection, { kind: 'radio', value: 'a', class: 'mine', name: 'choice' });
     const label = el.querySelector('label.control-selection');
     expect(label.classList.contains('mine')).toBe(true);
     const input = label.querySelector('input.control-selection-input');
@@ -124,7 +125,7 @@ describe('ControlSelection', () => {
     let seen;
     mount(
       ControlSelection,
-      { type: 'radio', value: 'a', modelValue: 'a' },
+      { kind: 'radio', value: 'a', modelValue: 'a' },
       {
         visual: ({ checked }) => {
           seen = checked;
@@ -139,7 +140,7 @@ describe('ControlSelection', () => {
   it('updates its model on change', async () => {
     const model = ref('');
     const el = mount(ControlSelection, {
-      type: 'radio',
+      kind: 'radio',
       value: 'a',
       modelValue: model.value,
       'onUpdate:modelValue': (value) => {

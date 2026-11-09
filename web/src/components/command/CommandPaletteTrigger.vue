@@ -16,7 +16,7 @@ const isPhone = useMediaQuery('(max-width: 760px)');
 
 <template>
   <Button
-    variant="plain"
+    unstyled
     class="command-palette-trigger"
     aria-haspopup="dialog"
     aria-keyshortcuts="Control+P Meta+P"

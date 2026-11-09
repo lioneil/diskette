@@ -345,7 +345,7 @@ export const useMediaQuery = (query) => {
 ### A composable that reads shared props takes props
 **Priority:** Recommended · **Enforced by:** review
 
-A composable that reads the props a family shares takes `props` as an argument and stays in `composables/`. The declarations come from the family's factory in `props/` (see [`props/` holds shared prop declarations](structure.md#props-holds-shared-prop-declarations)), and the behavior that reads them is a composable, because `props/` holds no reactive state. Each part of a control has its own composable that reads only its own prop:
+A composable that reads the props a family shares takes `props` as an argument and stays in `composables/`. The declarations come from the family's factory in `props/` (see [`props/` holds shared prop declarations](structure.md#props-holds-shared-prop-declarations)) and [A props factory merges its overrides with `useMerge`](#a-props-factory-merges-its-overrides-with-usemerge), and the behavior that reads them is a composable, because `props/` holds no reactive state. Each part of a control has its own composable that reads only its own prop:
 
 - `useControlHint(props)` reads `hint` and returns `hintId` (from `useId()`) and `hasHint`.
 - `useErrorMessages(props)` reads `errorMessages` and returns `errorId` (from `useId()`), `messages` (the non-empty messages as an array) and `isInvalid`.
@@ -358,19 +358,25 @@ A composable that reads the props a family shares takes `props` as an argument a
 ```js
 // composables/props/makeControlProps.js, the factory and the behavior in one file
 import { computed, useId } from 'vue';
+import { useMerge } from '@/composables/useMerge.js';
 
-/**
- * The props every form control declares, followed by the component's own.
- *
- * @template {Record<string, unknown>} [T={}]
- * @param {T} [own] - The component's own props, merged after the shared ones.
- * @returns {{ hint: { type: StringConstructor, default: string } } & T} The options object for `defineProps`.
- */
-export const makeControlProps = (own) => ({
+const { merge } = useMerge();
+
+const controlProps = {
   /** Help text under the control. */
   hint: { type: String, default: '' },
-  .../** @type {T} */ (own),
-});
+};
+
+/**
+ * The props every form control declares. A component passes the options it changes, and they are merged over the
+ * shared props.
+ *
+ * @template {object} [O={}]
+ * @param {O} [overrides] - The prop options the component changes, merged over the shared ones.
+ * @returns {import('@/composables/useMerge.js').Merged<typeof controlProps, O>} The options object to spread into defineProps.
+ */
+export const makeControlProps = (overrides) =>
+  /** @type {import('@/composables/useMerge.js').Merged<typeof controlProps, O>} */ (merge(controlProps, overrides));
 
 /**
  * Names the hint line of a control.
@@ -472,13 +478,11 @@ import { useDescribedBy } from '@/composables/useDescribedBy.js';
 import { useErrorMessages } from '@/composables/useErrorMessages.js';
 import { makeControlProps } from '@/props/makeControlProps.js';
 
-/** The shared control props come from makeControlProps: label, hint, errorMessages and disabled. */
-const props = defineProps(
-  makeControlProps({
-    /** The kind of native input. */
-    type: { type: String, default: 'text' },
-  }),
-);
+const props = defineProps({
+  ...makeControlProps(),
+  /** The kind of native input. */
+  type: { type: String, default: 'text' },
+});
 const inputId = useId();
 const { hintId, hasHint } = useControlHint(props);
 const { errorId, messages, isInvalid } = useErrorMessages(props);
@@ -502,6 +506,119 @@ const { describedBy, showsHint } = useDescribedBy({ hintId, hasHint, errorId, is
     <ControlErrorMessages v-if="isInvalid" :id="errorId" :messages="messages" />
   </div>
 </template>
+```
+</details>
+
+### A props factory merges its overrides with `useMerge`
+**Priority:** Recommended · **Enforced by:** [local/props-shape](linting.md#localprops-shape), `vue-tsc`, review (a factory merges and never replaces)
+
+A props factory takes its overrides as its one argument and returns the shared props with the overrides deep-merged over them, so a component that changes one option of a shared prop writes only that option. `useMerge` is the composable that does the merge: `merge(...objects)` returns a new object in which a later object wins on each key it sets, two object literals under the same key are merged in turn, and an array, a function or a constructor replaces the earlier value whole. The inputs are left as they are, and an `undefined` argument is skipped, so a factory called with no argument returns a copy of the shared props.
+
+A shallow spread, `{ ...shared, ...overrides }`, replaces a whole prop, so an override of `default` drops the `type` and the `validator`, and the component has to restate them. The `Merged` typedef in the composable gives the merged result its type one level deep, which is the depth of a prop declaration. It is written as two typedefs because `jsdoc/no-undefined-types` rejects a conditional on the mapped key inside the mapped type. The factory and a component that calls it are in [`props/` holds shared prop declarations](structure.md#props-holds-shared-prop-declarations) and [A family shares its props through a factory](components.md#a-family-shares-its-props-through-a-factory). The TypeScript form is in [A props factory merges its overrides into a typed result](https://github.com/codrasil/coding/blob/85c4423720126ab41fd1bf22e88a4ba3c8efabd6/typescript/vue.md#a-props-factory-merges-its-overrides-into-a-typed-result).
+
+<details><summary>Bad</summary>
+
+```js
+// props/makeTypeProps.js, a shallow spread
+const typeProps = {
+  type: {
+    type: String,
+    default: 'default',
+    validator: (v) => ['primary', 'info', 'success', 'warning', 'error', 'default'].includes(v),
+  },
+};
+
+// makeTypeProps({ type: { default: 'info' } }) loses the type and the validator of the shared prop.
+export const makeTypeProps = (overrides) => ({ ...typeProps, ...overrides });
+```
+</details>
+
+<details><summary>Good</summary>
+
+```js
+// composables/useMerge.js
+// Whether a value is an object literal, which excludes arrays, functions, class instances and null.
+const isPlainObject = (value) => {
+  if (value === null || typeof value !== 'object') return false;
+  const proto = Object.getPrototypeOf(value);
+  return proto === Object.prototype || proto === null;
+};
+
+// Copies source onto target, key by key, merging the object literals the two hold under the same key.
+const mergeInto = (target, source) => {
+  for (const [key, value] of Object.entries(source)) {
+    target[key] = isPlainObject(value) && isPlainObject(target[key]) ? mergeInto({ ...target[key] }, value) : value;
+  }
+  return target;
+};
+
+/**
+ * The value `V` a merge writes under the key `K` of `A`: when `A` has an object there and `V` is an object, the keys of
+ * `V` over that object, and otherwise `V`.
+ *
+ * @template A, K, V
+ * @typedef {K extends keyof A ? (A[K] extends object ? (V extends object ? Omit<A[K], keyof V> & V : V) : V) : V} MergedValue
+ */
+
+/**
+ * The type of `B` merged onto `A`, one level deep: a key in both whose values are objects takes the keys of `B`'s value
+ * over `A`'s, and any other key takes `B`'s value when `B` has it.
+ *
+ * @template A, B
+ * @typedef {Omit<A, keyof B> & { [K in keyof B]: MergedValue<A, K, B[K]> }} Merged
+ */
+
+/**
+ * Provides the deep merge of object literals. A later object wins on each key it sets, two object literals under the
+ * same key are merged in turn, and any other value replaces the one before it. The objects passed in are left as they
+ * are.
+ *
+ * @returns {{ merge: <T extends object>(...objects: Partial<T>[]) => T }} The function that merges the objects into a
+ *   new object, later objects winning.
+ */
+export const useMerge = () => {
+  const merge = (...objects) => objects.reduce((merged, object) => mergeInto(merged, object ?? {}), {});
+  return { merge };
+};
+```
+
+```js
+// props/makeTypeProps.js
+import { useMerge } from '@/composables/useMerge.js';
+
+const { merge } = useMerge();
+
+const typeProps = {
+  /** The contextual color a component takes. */
+  type: {
+    type: /** @type {import('vue').PropType<'primary' | 'info' | 'success' | 'warning' | 'error' | 'default'>} */ (String),
+    default: 'default',
+    validator: (/** @type {string} */ v) => ['primary', 'info', 'success', 'warning', 'error', 'default'].includes(v),
+  },
+};
+
+/**
+ * The `type` prop every component that paints a color declares.
+ *
+ * @template {object} [O={}]
+ * @param {O} [overrides] - The prop options a component changes, such as another default, merged over the shared `type` prop.
+ * @returns {import('@/composables/useMerge.js').Merged<typeof typeProps, O>} The options object to spread into defineProps.
+ */
+export const makeTypeProps = (overrides) =>
+  /** @type {import('@/composables/useMerge.js').Merged<typeof typeProps, O>} */ (merge(typeProps, overrides));
+```
+
+```vue
+<!-- components/feedback/Banner.vue, changing only the default of the shared prop -->
+<script setup>
+import { makeTypeProps } from '@/props/makeTypeProps.js';
+
+const props = defineProps({
+  ...makeTypeProps({ type: { default: 'info' } }),
+  /** The heading of the banner. */
+  title: { type: String, default: '' },
+});
+</script>
 ```
 </details>
 

@@ -1,4 +1,5 @@
 <script setup>
+import { useVariant } from '@/composables/useVariant.js';
 import { makeTypeProps } from '@/props/makeTypeProps.js';
 import { makeVariantProps } from '@/props/makeVariantProps.js';
 
@@ -6,16 +7,13 @@ import { makeVariantProps } from '@/props/makeVariantProps.js';
 const props = defineProps({
   ...makeTypeProps(),
   ...makeVariantProps(),
-  /** `soft` fills the pill, and `outline` draws a border with no fill. */
-  variant: {
-    type: /** @type {import('vue').PropType<'soft' | 'outline'>} */ (String),
-    default: 'soft',
-  },
 });
+
+const { variantClass, typeAttrs } = useVariant(props, 'badge');
 </script>
 
 <template>
-  <span :class="['badge', `badge-${props.variant}`, { [`badge-type-${props.type}`]: props.type }]"><slot /></span>
+  <span :class="['badge', variantClass]" v-bind="typeAttrs"><slot /></span>
 </template>
 
 <style scoped>
@@ -36,38 +34,45 @@ const props = defineProps({
   font-variant-numeric: tabular-nums;
 }
 
-.badge-type-primary {
-  --badge-type: var(--primary);
-  --badge-type-soft: var(--primary-soft);
+.badge-variant-solid {
+  background: var(--type);
+  color: var(--on-type);
 }
 
-.badge-type-info {
-  --badge-type: var(--info);
-  --badge-type-soft: var(--info-soft);
+/* The default type is the white pill with a gray border, as on Button */
+.badge-variant-solid[data-type='default'] {
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
+  color: var(--text);
 }
 
-.badge-type-success {
-  --badge-type: var(--success);
-  --badge-type-soft: var(--success-soft);
+.badge-variant-soft {
+  background: var(--type-tint);
+  color: color-mix(in srgb, var(--type-label) 70%, var(--text));
 }
 
-.badge-type-warning {
-  --badge-type: var(--warning);
-  --badge-type-soft: var(--warning-soft);
+/* The neutral soft badge keeps the dim label on the hover gray */
+.badge-variant-soft[data-type='default'] {
+  color: var(--type-label);
 }
 
-.badge-type-error {
-  --badge-type: var(--error);
-  --badge-type-soft: var(--error-soft);
+.badge-variant-outline {
+  border: 1px solid var(--type);
+  color: var(--type-label);
 }
 
-.badge-soft {
-  background: var(--badge-type-soft, var(--hover));
-  color: var(--badge-type, var(--text-dim));
+.badge-variant-outline[data-type='default'] {
+  border-color: var(--border-strong);
 }
 
-.badge-outline {
-  border: 1px solid var(--badge-type, var(--border-strong));
-  color: var(--badge-type, var(--text-dim));
+.badge-variant-ghost {
+  color: var(--type-label);
+}
+
+/* No box: the label lines up with the text around it */
+.badge-variant-plain {
+  min-width: 0;
+  padding: 0;
+  color: var(--type);
 }
 </style>

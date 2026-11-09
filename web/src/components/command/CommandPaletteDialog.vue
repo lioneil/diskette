@@ -13,6 +13,7 @@ import SearchInput from '@/components/controls/SearchInput.vue';
 import Kbd from '@/components/display/Kbd.vue';
 import KeyCombo from '@/components/display/KeyCombo.vue';
 import SectionLabel from '@/components/display/SectionLabel.vue';
+import Banner from '@/components/feedback/Banner.vue';
 import EmptyMessage from '@/components/feedback/EmptyMessage.vue';
 import IconSearch from '@/components/icons/IconSearch.vue';
 import IconSquareTerminal from '@/components/icons/IconSquareTerminal.vue';
@@ -59,7 +60,7 @@ const isWide = useMediaQuery('(min-width: 761px)');
           <Sheet
             v-if="commandMode"
             tag="span"
-            color="primary"
+            color="primary-soft"
             rounded="x-small"
             role="img"
             aria-label="Commands"
@@ -82,7 +83,7 @@ const isWide = useMediaQuery('(min-width: 761px)');
           v-for="(c, i) in commandItems"
           :id="`pal-o-${i}`"
           :key="c.label"
-          variant="plain"
+          unstyled
           class="command-palette-dialog-row"
           role="option"
           tabindex="-1"
@@ -103,7 +104,7 @@ const isWide = useMediaQuery('(min-width: 761px)');
           v-for="(t, i) in ticketItems"
           :id="`pal-o-${i}`"
           :key="t.code"
-          variant="plain"
+          unstyled
           class="command-palette-dialog-row"
           role="option"
           tabindex="-1"
@@ -126,9 +127,18 @@ const isWide = useMediaQuery('(min-width: 761px)');
         <EmptyMessage v-if="searched && !ticketItems.length" centered>
           No ticket matches “{{ term }}”. Try a code like {{ tickets[0]?.code || 'ABC-0001' }}.
         </EmptyMessage>
-        <EmptyMessage v-if="!term" centered>Type &gt; to run a command</EmptyMessage>
       </template>
     </ModalBody>
+    <Banner
+      v-if="!commandMode && !term"
+      type="info"
+      inset
+      location="bottom"
+      role="status"
+      title="Type > to run a command"
+    >
+      <template #icon><IconSquareTerminal size="large" /></template>
+    </Banner>
     <ModalFooter v-if="isWide" justify="start">
       <Flex wrap align="center" gap="large">
         <KeyHint>

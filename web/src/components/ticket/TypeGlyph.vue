@@ -8,7 +8,7 @@ import IconZap from '@/components/icons/IconZap.vue';
 /** The icon of a ticket type, in the type's own color. */
 const props = defineProps({
   /** The ticket type: `feature`, `task`, `bug` or `epic`. Any other type draws the task icon in the dim color. */
-  type: { type: String, default: 'task' },
+  ticketType: { type: String, default: 'task' },
   /** The icon's size on the icon scale: `x-small`, `small`, `default`, `large` or `x-large`. */
   size: {
     type: /** @type {import('vue').PropType<'x-small' | 'small' | 'default' | 'large' | 'x-large'>} */ (String),
@@ -28,8 +28,8 @@ const TYPE_CLASS = {
 </script>
 
 <template>
-  <Flex tag="span" inline :class="['type-glyph', TYPE_CLASS[props.type]]">
-    <component :is="TYPE_ICON[props.type] || IconSquareCheck" :size="props.size" />
+  <Flex tag="span" inline :class="['type-glyph', TYPE_CLASS[props.ticketType]]">
+    <component :is="TYPE_ICON[props.ticketType] || IconSquareCheck" :size="props.size" />
   </Flex>
 </template>
 

@@ -334,6 +334,41 @@ Colors, spacing, radii and shadows come from the design system's custom properti
 ```
 </details>
 
+### Content in a colored container takes the soft variant
+**Priority:** Recommended · **Enforced by:** review
+
+A colored, contextual container is a `Banner` or alert with a `type` of `info`, `success`, `warning` or `error`. What it holds takes the same `type` with `variant="soft"`. A soft color is the color at about 14% opacity (Vuetify's `tonal`), so a soft card or button reads a step deeper on the container's own soft fill, and close to it on a plain surface. A button in the container is `<Button type="warning" variant="soft">`: no border, the 14% fill, the color as text, and a deeper fill on hover. A nested card or panel is `<Sheet type="warning" variant="soft">` in place of a plain surface, with no border. A neutral surface or an outline button inside a colored container breaks the container's color, and this rule prevents it.
+
+<details><summary>Bad</summary>
+
+```vue
+<!-- components/feedback/SyncWarning.vue -->
+<template>
+  <Banner type="warning">
+    <Sheet color="surface" border>
+      <p>The last sync failed.</p>
+    </Sheet>
+    <Button variant="outline">Retry</Button>
+  </Banner>
+</template>
+```
+</details>
+
+<details><summary>Good</summary>
+
+```vue
+<!-- components/feedback/SyncWarning.vue -->
+<template>
+  <Banner type="warning">
+    <Sheet type="warning" variant="soft">
+      <p>The last sync failed.</p>
+    </Sheet>
+    <Button type="warning" variant="soft">Retry</Button>
+  </Banner>
+</template>
+```
+</details>
+
 ## Global CSS
 
 ### Global CSS only for a vendored design system and the few rules that cannot be scoped
