@@ -1,5 +1,4 @@
 <script setup>
-import { computed } from 'vue';
 import Chip from '@/components/containers/Chip.vue';
 import { useLabels } from '@/composables/useLabels.js';
 
@@ -20,15 +19,12 @@ const props = defineProps({
  */
 const emit = defineEmits(['close']);
 
-const { labelClass } = useLabels();
-const tint = computed(
-  () => /** @type {'secondary' | 'editor' | 'bug' | 'models' | 'ux' | 'infra'} */ (labelClass(props.label)),
-);
+const { labelType } = useLabels();
 </script>
 
 <template>
   <Chip
-    :color="tint"
+    :type="labelType(props.label)"
     :size="props.size"
     :closable="props.closable"
     :close-label="`Remove label ${props.label}`"
