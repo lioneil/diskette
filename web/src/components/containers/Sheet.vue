@@ -10,9 +10,7 @@ const props = defineProps({
   tag: { type: String, default: 'div' },
   /** The fill of a solid sheet of the `default` type. A sheet with a colored type ignores it. */
   color: {
-    type: /** @type {import('vue').PropType<'surface' | 'surface-2' | 'bg' | 'sidebar' | 'transparent' | 'primary-soft'>} */ (
-      String
-    ),
+    type: /** @type {import('vue').PropType<'surface' | 'surface-2' | 'bg' | 'sidebar' | 'primary-soft'>} */ (String),
     default: 'surface',
   },
   /** Which borders to draw: `true` for all sides, or one side: `t` top, `b` bottom, `s` inline start, `e` inline end. */
@@ -85,10 +83,6 @@ const sides = { t: 'top', b: 'bottom', s: 'start', e: 'end' };
   --sheet-color: var(--sidebar);
 }
 
-.sheet-color-transparent {
-  --sheet-color: transparent;
-}
-
 .sheet-color-primary-soft {
   --sheet-color: var(--primary-soft);
 }
@@ -98,7 +92,7 @@ const sides = { t: 'top', b: 'bottom', s: 'start', e: 'end' };
   color: var(--on-type);
 }
 
-.sheet-variant-solid[data-type='default'] {
+.sheet-variant-solid:where([data-type='default']) {
   background: var(--sheet-color);
   color: var(--text);
 }
@@ -135,7 +129,7 @@ const sides = { t: 'top', b: 'bottom', s: 'start', e: 'end' };
   border: 1px solid var(--type);
 }
 
-.sheet-variant-outline[data-type='default'] {
+.sheet-variant-outline:where([data-type='default']) {
   border-color: var(--border-strong);
 }
 
