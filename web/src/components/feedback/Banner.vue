@@ -1,29 +1,17 @@
 <script setup>
-import { useTemplateRef } from 'vue';
+import { computed, useTemplateRef } from 'vue';
 import Flex from '@/components/containers/Flex.vue';
 import Sheet from '@/components/containers/Sheet.vue';
 import { useCaretTo } from '@/composables/useCaretTo.js';
 import { useComponentElement } from '@/composables/useComponentElement.js';
+import { useVariant } from '@/composables/useVariant.js';
 import { makeTypeProps } from '@/props/makeTypeProps.js';
 import { makeVariantProps } from '@/props/makeVariantProps.js';
 
 // A full-width banner. With pointAt it grows a caret that points up at the element with that id.
 const props = defineProps({
-  ...makeTypeProps({
-    /** The color of the banner and its icon: `info`, `success`, `warning` or `error`. */
-    type: {
-      type: /** @type {import('vue').PropType<'info' | 'success' | 'warning' | 'error'>} */ (String),
-      default: 'info',
-      validator: (/** @type {string} */ v) => ['info', 'success', 'warning', 'error'].includes(v),
-    },
-  }),
-  ...makeVariantProps({
-    /** The treatment: `soft` (the default), `solid`, `outline` or `ghost`. */
-    variant: {
-      type: /** @type {import('vue').PropType<'soft' | 'solid' | 'outline' | 'ghost'>} */ (String),
-      default: 'soft',
-    },
-  }),
+  ...makeTypeProps({ type: { default: 'info' } }),
+  ...makeVariantProps({ variant: { default: 'soft' } }),
   /** The heading line. */
   title: { type: String, required: true },
   /** A line of detail under the title. */
@@ -38,6 +26,10 @@ const props = defineProps({
   location: { type: /** @type {import('vue').PropType<'top' | 'bottom'>} */ (String), default: 'top' },
 });
 
+const { variantClass } = useVariant(props, 'banner');
+/** The divider faces the content; a plain banner draws none. */
+const dividerSides = /** @type {const} */ ({ top: 'b', bottom: 't' });
+const divider = computed(() => (props.variant === 'plain' ? false : dividerSides[props.location]));
 const root = useTemplateRef('root');
 const caretStyle = useCaretTo(useComponentElement(root), props.pointAt);
 </script>
@@ -48,10 +40,10 @@ const caretStyle = useCaretTo(useComponentElement(root), props.pointAt);
     :type="type"
     :variant="variant"
     rounded="none"
-    :border="location === 'top' ? 'b' : 't'"
+    :border="divider"
     :role="role"
     :style="caretStyle"
-    :class="['banner', `banner-${type}`, `banner-${variant}`, { 'banner-pointing': pointAt, 'banner-inset': inset }]"
+    :class="['banner', variantClass, { 'banner-pointing': pointAt, 'banner-inset': inset }]"
   >
     <Flex align="start" gap="default">
       <slot name="icon" />
@@ -92,22 +84,10 @@ const caretStyle = useCaretTo(useComponentElement(root), props.pointAt);
 .banner :slotted(svg) {
   flex-shrink: 0;
   margin-top: 1px;
-  color: var(--info);
+  color: var(--type);
 }
 
-.banner-success :slotted(svg) {
-  color: var(--success);
-}
-
-.banner-warning :slotted(svg) {
-  color: var(--warning);
-}
-
-.banner-error :slotted(svg) {
-  color: var(--error);
-}
-
-.banner.banner-solid :slotted(svg) {
+.banner-variant-solid :slotted(svg) {
   color: inherit;
 }
 
@@ -127,7 +107,8 @@ const caretStyle = useCaretTo(useComponentElement(root), props.pointAt);
 
 /* The caret points up at the target element; the banner root sets no z-index, so the caret draws over what is above it.
    The clip keeps the half above the banner's top edge, and the fill is the banner's color over the page, since the soft
-   tints are translucent and would otherwise take the color of the bar behind the caret. */
+   tints are translucent and would otherwise take the color of the bar behind the caret. The border-box sizing keeps the
+   1px edges inside the 12px box, so they end on the line above the banner. */
 .banner-pointing {
   position: relative;
 }
@@ -135,6 +116,7 @@ const caretStyle = useCaretTo(useComponentElement(root), props.pointAt);
 .banner-pointing::before {
   content: '';
   position: absolute;
+  box-sizing: border-box;
   top: -6px;
   left: calc(var(--caret-x, 50%) - 6px);
   width: 12px;
@@ -148,11 +130,30 @@ const caretStyle = useCaretTo(useComponentElement(root), props.pointAt);
   z-index: var(--z-sticky);
 }
 
-.banner-soft.banner-pointing::before {
+/* The caret fills match each variant */
+.banner-variant-soft.banner-pointing::before {
   background: linear-gradient(var(--type-tint), var(--type-tint)), var(--bg);
 }
 
-.banner-solid.banner-pointing::before {
+.banner-variant-solid.banner-pointing::before {
   background: var(--type);
+}
+
+/* The default solid banner is the white surface Sheet draws */
+.banner-variant-solid[data-type='default'].banner-pointing::before {
+  background: var(--surface);
+}
+
+/* An outline banner's caret continues the border in the type color; plain draws no edge */
+.banner-variant-outline.banner-pointing::before {
+  border-color: var(--type);
+}
+
+.banner-variant-outline[data-type='default'].banner-pointing::before {
+  border-color: var(--border-strong);
+}
+
+.banner-variant-plain.banner-pointing::before {
+  border-color: transparent;
 }
 </style>

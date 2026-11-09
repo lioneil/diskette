@@ -30,7 +30,7 @@ const { onMoveKey } = useCardMoveKeys();
   <BoardToolbar />
   <FadeTransition>
     <Banner v-if="error && !error.offline" type="error" :title="error.message" :body="error.hint">
-      <template #actions><Button variant="solid" size="x-small" @click="load">Retry</Button></template>
+      <template #actions><Button type="error" size="x-small" @click="load">Retry</Button></template>
     </Banner>
   </FadeTransition>
   <Flex gap="none" class="kanban-board-wrap">

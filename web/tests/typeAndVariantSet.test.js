@@ -1,10 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import Sheet from '@/components/containers/Sheet.vue';
+import Banner from '@/components/feedback/Banner.vue';
 import Button from '@/components/controls/Button.vue';
 
 // Fails when a component narrows or extends the shared `type` or `variant` set, or reuses either name for something else.
 // Add each component that takes both props as one more entry.
-const components = { Button, Sheet };
+const components = { Banner, Button, Sheet };
 
 const types = ['default', 'primary', 'info', 'success', 'warning', 'error'];
 const variants = ['solid', 'soft', 'outline', 'ghost', 'plain'];
