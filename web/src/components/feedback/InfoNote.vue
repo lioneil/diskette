@@ -1,31 +1,28 @@
 <script setup>
 import Block from '@/components/containers/Block.vue';
 import Flex from '@/components/containers/Flex.vue';
+import Sheet from '@/components/containers/Sheet.vue';
 import IconInfo from '@/components/icons/IconInfo.vue';
+import { useVariant } from '@/composables/useVariant.js';
 import { makeTypeProps } from '@/props/makeTypeProps.js';
 import { makeVariantProps } from '@/props/makeVariantProps.js';
 
 /** A small note with an info glyph. Attributes such as `role` pass to the paragraph. */
 const props = defineProps({
   ...makeTypeProps(),
-  ...makeVariantProps(),
-  /** The color of the text: `info` or `warning`. With no type the text is the dim text color. */
-  type: { type: /** @type {import('vue').PropType<'info' | 'warning' | null>} */ (String), default: null },
-  /** `ghost`: the text and icon with no fill and no border. */
-  variant: { type: /** @type {import('vue').PropType<'ghost'>} */ (String), default: 'ghost' },
+  ...makeVariantProps({ variant: { default: 'ghost' } }),
 });
+
+const { variantClass } = useVariant(props, 'info-note');
 </script>
 
 <template>
-  <Flex
-    tag="p"
-    align="start"
-    gap="small"
-    :class="['info-note', `info-note-${props.variant}`, { [`info-note-${props.type}`]: props.type }]"
-  >
-    <IconInfo size="small" class="info-note-icon" />
-    <Block tag="span"><slot /></Block>
-  </Flex>
+  <Sheet tag="p" :type="type" :variant="variant" rounded="control" :class="['info-note', variantClass]">
+    <Flex tag="span" align="start" gap="small">
+      <IconInfo size="small" class="info-note-icon" />
+      <Block tag="span"><slot /></Block>
+    </Flex>
+  </Sheet>
 </template>
 
 <style scoped>
@@ -33,15 +30,6 @@ const props = defineProps({
   margin: 0;
   font-size: var(--fs-xs);
   line-height: 1.45;
-  color: var(--text-dim);
-}
-
-.info-note-info {
-  color: var(--info);
-}
-
-.info-note-warning {
-  color: var(--warning);
 }
 
 .info-note-icon {
@@ -53,5 +41,32 @@ const props = defineProps({
   font-family: var(--font-mono);
   font-size: 0.95em;
   color: var(--text);
+}
+
+.info-note-variant-solid {
+  padding: 6px 10px;
+}
+
+/* Inline code takes the note's text color on a filled note */
+.info-note-variant-solid :slotted(code) {
+  color: inherit;
+}
+
+.info-note-variant-soft {
+  padding: 6px 10px;
+  color: color-mix(in srgb, var(--type-label) 70%, var(--text));
+}
+
+.info-note-variant-outline {
+  padding: 6px 10px;
+  color: var(--type-label);
+}
+
+.info-note-variant-ghost {
+  color: var(--type-label);
+}
+
+.info-note-variant-plain {
+  color: var(--type);
 }
 </style>
