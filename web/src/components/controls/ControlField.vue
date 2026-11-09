@@ -13,6 +13,8 @@ const props = defineProps({
   /** Whether the control is disabled. */
   disabled: { type: Boolean, default: false },
 });
+// The root Sheet takes the type to set `data-type` and draws the border and radius. It is passed `variant="plain"` so it
+// paints nothing, because a field's fill, focus and disabled looks are its own.
 const { variantClass } = useVariant(props, 'control-field');
 </script>
 
@@ -143,10 +145,13 @@ const { variantClass } = useVariant(props, 'control-field');
 /* A disabled field is the gray well in every variant but plain */
 .control-field-disabled:not(.control-field-variant-plain) {
   --control-field-dim: var(--text-dim);
-  border-color: var(--border-strong);
   background: var(--surface-2);
   color: var(--text);
   filter: none;
+}
+
+.control-field-disabled:not(.control-field-variant-plain, .control-field-invalid) {
+  border-color: var(--border-strong);
 }
 
 .control-field-row {
