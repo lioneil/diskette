@@ -38,7 +38,7 @@ const { meta, canWrite } = useMeta();
   font-size: var(--fs-2xs);
   font-weight: 600;
   line-height: 1;
-  color: var(--warning);
+  color: var(--type-label);
   cursor: default;
 }
 

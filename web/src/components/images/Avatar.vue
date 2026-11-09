@@ -72,7 +72,7 @@ const iconSize = computed(() => ({ small: 'x-small', default: 'small', large: 'l
   color: var(--text-dim);
 }
 .avatar.avatar-agent {
-  color: var(--warning);
+  color: var(--type-label);
 }
 .avatar-small {
   width: 16px;

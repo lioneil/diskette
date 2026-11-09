@@ -19,13 +19,13 @@ const { toasts, pause, resume, perform } = useToast();
       border-color="strong"
       rounded="small"
       elevation="toast"
-      :class="['toaster-toast', `toaster-toast-${t.kind}`, { 'toaster-toast-leaving': t.leaving }]"
+      :class="['toaster-toast', { 'toaster-toast-leaving': t.leaving }]"
       @pointerenter="pause(t.id, 'pointer')"
       @pointerleave="resume(t.id, 'pointer')"
       @focusin="pause(t.id, 'focus')"
       @focusout="resume(t.id, 'focus')"
     >
-      <Flex align="center" gap="default" class="toaster-row">
+      <Flex align="center" gap="default" :data-type="t.kind" class="toaster-row">
         <IconCheck v-if="t.kind === 'success'" size="large" /><IconInfo v-else size="large" />
         <Block tag="span" class="toaster-message">{{ t.message }}</Block>
         <Button v-if="t.action" class="toaster-action" @click="perform(t.id)">{{ t.action.label }}</Button>
@@ -58,20 +58,8 @@ const { toasts, pause, resume, perform } = useToast();
   transition: all var(--dur) var(--ease);
 }
 
-.toaster-toast-success svg {
-  color: var(--success);
-}
-
-.toaster-toast-error svg {
-  color: var(--error);
-}
-
-.toaster-toast-warning svg {
-  color: var(--warning);
-}
-
-.toaster-toast-info svg {
-  color: var(--info);
+.toaster-row svg {
+  color: var(--type);
 }
 
 .toaster-message {
