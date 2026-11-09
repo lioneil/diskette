@@ -9,8 +9,10 @@ import { makeVariantProps } from '@/props/makeVariantProps.js';
 const props = defineProps({
   ...makeTypeProps(),
   ...makeVariantProps({ variant: { default: 'ghost' } }),
-  /** Drops every button class, for rows and menu items that style themselves. */
+  /** Drops every button class, for rows and menu items that style themselves. The `data-type` attribute stays, so a parent such as FieldChip can still pass a type. */
   unstyled: { type: Boolean, default: false },
+  /** Draws the pressed-in look of a segmented toggle, in place of the variant. */
+  depressed: { type: Boolean, default: false },
   /** `x-small`, `small`, `default`, `large` or `x-large`. */
   size: {
     type: /** @type {import('vue').PropType<'x-small' | 'small' | 'default' | 'large' | 'x-large'>} */ (String),
@@ -44,7 +46,11 @@ const sizeClasses = {
 <template>
   <component
     :is="props.to ? 'router-link' : props.href ? 'a' : 'button'"
-    :class="props.unstyled ? null : ['button', variantClass, sizeClasses[size], { 'button-icon': icon }]"
+    :class="
+      props.unstyled
+        ? null
+        : ['button', props.depressed ? 'button-depressed' : variantClass, sizeClasses[size], { 'button-icon': icon }]
+    "
     v-bind="{ ...typeAttrs, ...link }"
     :aria-pressed="props.active === undefined ? undefined : String(props.active)"
     :type="props.to || props.href ? undefined : 'button'"
@@ -253,6 +259,25 @@ const sizeClasses = {
 .button-variant-plain:disabled,
 .button-variant-plain[aria-disabled='true'] {
   opacity: 0.28;
+}
+/* Depressed: a segmented toggle's look, outside the variant set. Quiet until hovered, and a pressed one is sunk in with the accent label */
+.button-depressed:not([aria-pressed='true']):hover,
+.button-depressed:not([aria-pressed='true']):active {
+  background: var(--hover);
+  color: var(--text);
+}
+.button-depressed:not([aria-pressed='true']):hover {
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.15);
+}
+.button-depressed[aria-pressed='true'] {
+  background: var(--hover);
+  color: var(--accent);
+  border-color: var(--border-strong);
+  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.28);
+}
+.button-depressed[aria-pressed='true']::before {
+  background: none;
+  box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.4);
 }
 @media (max-width: 640px) {
   .button-icon:not(.button-x-small) {

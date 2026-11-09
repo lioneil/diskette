@@ -57,7 +57,7 @@ const me = computed(() => meta.value?.me);
                   v-for="t in themes"
                   :key="t.key"
                   v-autofocus="theme === t.key"
-                  variant="solid"
+                  depressed
                   class="settings-modal-theme-button"
                   :active="theme === t.key"
                   @click="setTheme(t.key)"
