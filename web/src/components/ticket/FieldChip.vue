@@ -111,7 +111,7 @@ const chipClass = computed(() => ['field-chip', variantClass.value, { 'field-chi
         </FieldChipContent>
       </Button>
     </template>
-    <template #type="{ item }"><TypeGlyph :type="item.type" /></template>
+    <template #type="{ item }"><TypeGlyph :ticket-type="item.type" /></template>
     <template #priority="{ item }"><PriorityMark :level="item.prio" /></template>
   </DropMenu>
   <Button

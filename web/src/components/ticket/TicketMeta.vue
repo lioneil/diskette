@@ -89,7 +89,7 @@ defineExpose({ openField });
         @pick="pick('type', $event)"
         @step="step('type', $event)"
       >
-        <template #prepend><TypeGlyph :type="ticket.type" size="default" /></template>
+        <template #prepend><TypeGlyph :ticket-type="ticket.type" size="default" /></template>
         {{ cap(ticket.type) }}
       </FieldChip>
       <FieldChip
@@ -206,7 +206,7 @@ defineExpose({ openField });
             <TextField
               v-model="draft.points"
               label="Points"
-              type="number"
+              input-type="number"
               min="0"
               step="1"
               inputmode="numeric"
@@ -227,7 +227,7 @@ defineExpose({ openField });
             <TextField
               v-model="draft.due"
               label="Due date"
-              type="date"
+              input-type="date"
               hide-details
               autofocus="select"
               @keydown="keyDue"

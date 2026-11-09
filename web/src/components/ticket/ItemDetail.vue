@@ -129,7 +129,7 @@ useDrawerShortcuts({
     <Block class="item-detail-view" data-ticket-view :inert="stack.cover.value">
       <SheetGrabber v-if="isPhone" />
       <DrawerHeader>
-        <TypeGlyph v-if="shown" :type="shown.type" />
+        <TypeGlyph v-if="shown" :ticket-type="shown.type" />
         <Flex tag="span" align="center" gap="x-small" class="item-detail-code">
           {{ code }}
           <CopyButton

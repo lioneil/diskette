@@ -22,8 +22,8 @@ import { makeControlProps } from '@/props/makeControlProps.js';
  */
 const props = defineProps({
   ...makeControlProps(),
-  /** The input's type attribute. */
-  type: { type: String, default: 'text' },
+  /** The input's type attribute, such as `text` or `date`. */
+  inputType: { type: String, default: 'text' },
   /** Text shown while the input is empty. */
   placeholder: { type: String, default: '' },
   /** Focus the input when it mounts. 'select' also selects its text. */
@@ -72,7 +72,7 @@ const { describedBy, showsHint } = useDescribedBy({ hintId, hasHint, errorId, is
         v-model="model"
         v-autofocus="props.autofocus"
         class="text-field-input"
-        :type="props.type"
+        :type="props.inputType"
         :placeholder="props.placeholder"
         :disabled="props.disabled"
         :required="props.required"
