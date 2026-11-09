@@ -9,19 +9,21 @@ import { makeVariantProps } from '@/props/makeVariantProps.js';
 
 // A full-width banner. With pointAt it grows a caret that points up at the element with that id.
 const props = defineProps({
-  ...makeTypeProps(),
-  ...makeVariantProps(),
-  /** The color of the banner and its icon: `info`, `success`, `warning` or `error`. */
-  type: {
-    type: /** @type {import('vue').PropType<'info' | 'success' | 'warning' | 'error'>} */ (String),
-    default: 'info',
-    validator: (/** @type {string} */ v) => ['info', 'success', 'warning', 'error'].includes(v),
-  },
-  /** The treatment: `soft` (the default), `solid`, `outline` or `ghost`. */
-  variant: {
-    type: /** @type {import('vue').PropType<'soft' | 'solid' | 'outline' | 'ghost'>} */ (String),
-    default: 'soft',
-  },
+  ...makeTypeProps({
+    /** The color of the banner and its icon: `info`, `success`, `warning` or `error`. */
+    type: {
+      type: /** @type {import('vue').PropType<'info' | 'success' | 'warning' | 'error'>} */ (String),
+      default: 'info',
+      validator: (/** @type {string} */ v) => ['info', 'success', 'warning', 'error'].includes(v),
+    },
+  }),
+  ...makeVariantProps({
+    /** The treatment: `soft` (the default), `solid`, `outline` or `ghost`. */
+    variant: {
+      type: /** @type {import('vue').PropType<'soft' | 'solid' | 'outline' | 'ghost'>} */ (String),
+      default: 'soft',
+    },
+  }),
   /** The heading line. */
   title: { type: String, required: true },
   /** A line of detail under the title. */
