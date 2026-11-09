@@ -158,7 +158,7 @@ defineExpose({ openField });
 
       <FieldChip
         v-if="canWrite && menus.add.length"
-        variant="dashed"
+        dashed
         field="add"
         label="Add a field"
         :items="menus.add"
