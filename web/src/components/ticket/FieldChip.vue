@@ -103,7 +103,7 @@ const chipClass = computed(() => [
     <template #trigger="{ open, toggle, keys }">
       <Button
         v-bind="$attrs"
-        variant="plain"
+        unstyled
         :class="[chipClass, { 'field-chip-prepended': $slots.prepend }]"
         :data-f="field"
         aria-haspopup="menu"
@@ -125,7 +125,7 @@ const chipClass = computed(() => [
   <Button
     v-else-if="to"
     v-bind="$attrs"
-    variant="plain"
+    unstyled
     :to="to"
     :class="[chipClass, { 'field-chip-prepended': $slots.prepend }]"
     :data-f="field"
@@ -140,7 +140,7 @@ const chipClass = computed(() => [
   <Button
     v-else
     v-bind="$attrs"
-    variant="plain"
+    unstyled
     :class="[chipClass, { 'field-chip-prepended': $slots.prepend }]"
     :data-f="field"
     aria-haspopup="dialog"

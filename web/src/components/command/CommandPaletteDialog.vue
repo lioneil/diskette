@@ -82,7 +82,7 @@ const isWide = useMediaQuery('(min-width: 761px)');
           v-for="(c, i) in commandItems"
           :id="`pal-o-${i}`"
           :key="c.label"
-          variant="plain"
+          unstyled
           class="command-palette-dialog-row"
           role="option"
           tabindex="-1"
@@ -103,7 +103,7 @@ const isWide = useMediaQuery('(min-width: 761px)');
           v-for="(t, i) in ticketItems"
           :id="`pal-o-${i}`"
           :key="t.code"
-          variant="plain"
+          unstyled
           class="command-palette-dialog-row"
           role="option"
           tabindex="-1"

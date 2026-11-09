@@ -1,5 +1,6 @@
 <script setup>
 import { computed } from 'vue';
+import { useVariant } from '@/composables/useVariant.js';
 import { makeTypeProps } from '@/props/makeTypeProps.js';
 import { makeVariantProps } from '@/props/makeVariantProps.js';
 /**
@@ -7,18 +8,9 @@ import { makeVariantProps } from '@/props/makeVariantProps.js';
  */
 const props = defineProps({
   ...makeTypeProps(),
-  ...makeVariantProps(),
-  /**
-   * `ghost` is quiet until hovered, `solid` fills with the type color, `soft` sits on a 14% tint of the type color, which reads on a colored banner,
-   * and `outline` draws a border. `depressed`, `link` and `overlay` are looks of their own, and `plain` drops the button classes, for rows and
-   * menu items that style themselves.
-   */
-  variant: {
-    type: /** @type {import('vue').PropType<'ghost' | 'solid' | 'soft' | 'outline' | 'plain' | 'depressed' | 'link' | 'overlay'>} */ (
-      String
-    ),
-    default: 'ghost',
-  },
+  ...makeVariantProps({ variant: { default: 'ghost' } }),
+  /** Drops every button class, for rows and menu items that style themselves. */
+  unstyled: { type: Boolean, default: false },
   /** `x-small`, `small`, `default`, `large` or `x-large`. */
   size: {
     type: /** @type {import('vue').PropType<'x-small' | 'small' | 'default' | 'large' | 'x-large'>} */ (String),
@@ -37,6 +29,8 @@ const props = defineProps({
 /** The one address attribute the root takes: a router link computes its own `href`. */
 const link = computed(() => (props.to && { to: props.to }) || (props.href && { href: props.href }) || {});
 
+const { variantClass, typeAttrs } = useVariant(props, 'button');
+
 /** The Gesso class of each size; the default size has none. */
 const sizeClasses = {
   'x-small': 'button-x-small',
@@ -50,17 +44,8 @@ const sizeClasses = {
 <template>
   <component
     :is="props.to ? 'router-link' : props.href ? 'a' : 'button'"
-    :class="
-      variant === 'plain'
-        ? null
-        : [
-            'button',
-            `button-${variant}`,
-            sizeClasses[size],
-            { [`button-type-${type}`]: type, 'button-typed': type, 'button-icon': icon },
-          ]
-    "
-    v-bind="link"
+    :class="props.unstyled ? null : ['button', variantClass, sizeClasses[size], { 'button-icon': icon }]"
+    v-bind="{ ...typeAttrs, ...link }"
     :aria-pressed="props.active === undefined ? undefined : String(props.active)"
     :type="props.to || props.href ? undefined : 'button'"
   >
@@ -90,7 +75,8 @@ const sizeClasses = {
     background var(--dur-slow) var(--ease),
     border-color var(--dur-slow) var(--ease),
     color var(--dur-slow) var(--ease),
-    box-shadow var(--dur-fast) var(--ease);
+    box-shadow var(--dur-fast) var(--ease),
+    opacity var(--dur-fast) var(--ease);
 }
 .button[hidden] {
   display: none;
@@ -132,127 +118,9 @@ const sizeClasses = {
 .button-icon.button-large {
   padding: 12px;
 }
-.button-ghost:hover {
-  background: var(--hover);
-  color: var(--text);
-}
-.button-ghost[aria-pressed='true'] {
-  background: var(--accent-soft);
-  color: var(--accent);
-}
-.button-type-primary {
-  --button-type: var(--accent);
-  --button-type-tint: var(--primary-tint);
-  --button-type-tint-hover: var(--primary-tint-hover);
-}
-.button-type-info {
-  --button-type: var(--info);
-  --button-type-tint: var(--info-tint);
-  --button-type-tint-hover: var(--info-tint-hover);
-}
-.button-type-success {
-  --button-type: var(--success);
-  --button-type-tint: var(--success-tint);
-  --button-type-tint-hover: var(--success-tint-hover);
-}
-.button-type-warning {
-  --button-type: var(--warning);
-  --button-type-tint: var(--warning-tint);
-  --button-type-tint-hover: var(--warning-tint-hover);
-}
-.button-type-error {
-  --button-type: var(--error);
-  --button-type-tint: var(--error-tint);
-  --button-type-tint-hover: var(--error-tint-hover);
-}
-/* Ghost with a type: the label takes the type color and the fill is the type's tint on hover */
-.button-ghost.button-typed {
-  color: var(--button-type);
-}
-.button-ghost.button-typed:hover {
-  background: var(--button-type-tint);
-  color: var(--button-type);
-}
-.button-solid {
-  background: var(--text);
-  color: var(--bg);
-}
-.button-solid.button-typed {
-  background: var(--button-type);
-  color: var(--on-accent);
-}
-.button-solid:not(.button-type-primary):hover {
-  filter: var(--hover-filter);
-}
-.button-solid.button-type-primary:hover {
-  background: var(--accent-hover);
-}
-.button-outline {
-  background: var(--surface);
-  border-color: var(--border-strong);
-  color: var(--text);
-}
-.button-outline:hover {
-  border-color: var(--accent);
-  background: var(--accent-soft);
-}
-.button-outline[aria-pressed='true'] {
-  border-color: var(--accent);
-  background: var(--accent-soft);
-  color: var(--accent);
-}
-.button-outline.button-typed {
-  background: transparent;
-  border-color: var(--button-type);
-  color: var(--button-type);
-}
-.button-outline.button-typed:hover,
-.button-outline.button-typed[aria-pressed='true'] {
-  border-color: var(--button-type);
-  background: var(--button-type-tint);
-}
-/* Soft: the type's tint as the fill, one step stronger on hover, and the type color pulled toward the text color for the
-   label, so it keeps 4.5:1 on a banner of the same color */
-.button-soft {
-  border-color: transparent;
-  background: var(--button-type-tint, var(--hover));
-  color: color-mix(in srgb, var(--button-type, var(--text-dim)) 70%, var(--text));
-}
-.button-soft:hover,
-.button-soft:active {
-  background-color: var(--button-type-tint-hover, var(--hover));
-}
-.button-overlay {
-  background: var(--overlay-pill);
-  color: var(--overlay-ink);
-}
-.button-overlay:hover {
-  background: var(--overlay-pill-hover);
-}
-.button-link {
-  color: var(--accent);
-  justify-content: flex-start;
-  font-weight: 500;
-  padding: 5px 0;
-  border-radius: var(--radius-xs);
-}
-.button-link:hover {
-  text-decoration: underline;
-  filter: brightness(1.12);
-}
-.button-depressed:not([aria-pressed='true']):hover {
-  background: var(--hover);
-  color: var(--text);
-  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.15);
-}
-.button-depressed[aria-pressed='true'] {
-  background: var(--hover);
-  color: var(--accent);
-  border-color: var(--border-strong);
-  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.28);
-}
 /* Pressed: an inner shadow and a tint one step past hover, on a layer of its own (::after is the tooltip's),
-   so no variant's background or shadow can clear it. It shows the moment the button goes down and fades on release. */
+   so no variant's background or shadow can clear it. It shows the moment the button goes down and fades on release.
+   It comes before the variants, so a variant that drops the tint wins the tie. */
 .button {
   position: relative;
 }
@@ -268,46 +136,123 @@ const sizeClasses = {
   transition: opacity var(--dur-fast) var(--ease);
 }
 .button:active,
-.button:not(.button-link):not([aria-busy='true']):active::before {
+.button:not([aria-busy='true']):active::before {
   transition-duration: 0s;
 }
-.button:not(.button-link):not([aria-busy='true']):active::before {
+.button:not([aria-busy='true']):active::before {
   opacity: 1;
 }
-/* A coloured label on a pale fill only just clears 4.5:1, and the overlay pill has its own press fill, so these take the shadow alone */
-.button-ghost.button-typed::before,
-.button-soft::before,
-.button[aria-pressed='true']::before,
-.button-overlay::before {
+/* An active default button borrows the accent, as toggles do; solid has its own rule below */
+.button[data-type='default'][aria-pressed='true']:not(.button-variant-solid) {
+  --type: var(--accent);
+  --type-label: var(--accent);
+  --type-tint: var(--accent-soft);
+  --type-tint-hover: var(--accent-soft);
+}
+/* Solid: the type color as the fill, one brightness step on hover, and a colored solid holds the pressed shadow when active */
+.button-variant-solid {
+  background: var(--type);
+  color: var(--on-type);
+}
+.button-variant-solid:hover {
+  filter: var(--hover-filter);
+}
+.button-variant-solid:not([data-type='default'])[aria-pressed='true']::before {
+  opacity: 1;
   background: none;
 }
-.button-depressed[aria-pressed='true']::before {
-  box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.4);
-}
-/* Touch has no hover, so the quiet variants take their hover fill while pressed */
-.button-ghost:not([aria-pressed='true']):active,
-.button-depressed:not([aria-pressed='true']):active {
-  background-color: var(--hover);
+/* The default type is the white button: the surface as the fill, a gray border and the accent on hover */
+.button-variant-solid[data-type='default'] {
+  background: var(--surface);
+  border-color: var(--border-strong);
   color: var(--text);
 }
-.button-outline:active {
+.button-variant-solid[data-type='default']:hover,
+.button-variant-solid[data-type='default']:active,
+.button-variant-solid[data-type='default'][aria-pressed='true'] {
+  filter: none;
   border-color: var(--accent);
-  background-color: var(--accent-soft);
+  background: var(--accent-soft);
 }
-.button-outline.button-typed:active {
-  border-color: var(--button-type);
-  background-color: var(--button-type-tint);
+.button-variant-solid[data-type='default'][aria-pressed='true'] {
+  color: var(--accent);
 }
-.button-ghost.button-typed:not([aria-pressed='true']):active {
-  background-color: var(--button-type-tint);
-  color: var(--button-type);
+.button-variant-solid[data-type='default'][aria-pressed='true']::before {
+  background: none;
 }
-.button-overlay:active {
-  background-color: var(--overlay-pill-press);
+/* Soft: the tint as the fill, the stronger tint on hover, press and active, and the label pulled toward the text color
+   so it keeps 4.5:1 on a banner of the same color */
+.button-variant-soft {
+  background: var(--type-tint);
+  color: color-mix(in srgb, var(--type-label) 70%, var(--text));
 }
-.button-link:active {
-  text-decoration: underline;
-  opacity: 0.7;
+.button-variant-soft:hover,
+.button-variant-soft:active,
+.button-variant-soft[aria-pressed='true'] {
+  background: var(--type-tint-hover);
+}
+.button-variant-soft::before {
+  background: none;
+}
+/* Outline: a type-colored border over whatever is behind, and the tint on hover, press and active; a colored label takes the shadow alone when pressed */
+.button-variant-outline {
+  border-color: var(--type);
+  color: var(--type);
+}
+.button-variant-outline:hover,
+.button-variant-outline:active,
+.button-variant-outline[aria-pressed='true'] {
+  background: var(--type-tint);
+}
+.button-variant-outline:not([data-type='default'])::before,
+.button-variant-outline[aria-pressed='true']::before {
+  background: none;
+}
+/* The default type draws a gray border and the accent on hover */
+.button-variant-outline[data-type='default'] {
+  border-color: var(--border-strong);
+  color: var(--text);
+}
+.button-variant-outline[data-type='default']:hover,
+.button-variant-outline[data-type='default']:active,
+.button-variant-outline[data-type='default'][aria-pressed='true'] {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+.button-variant-outline[data-type='default'][aria-pressed='true'] {
+  color: var(--accent);
+}
+/* Ghost: no fill until hover, press or active brings the tint; a colored label takes the shadow alone when pressed */
+.button-variant-ghost {
+  color: var(--type-label);
+}
+.button-variant-ghost:hover,
+.button-variant-ghost:active,
+.button-variant-ghost[aria-pressed='true'] {
+  background: var(--type-tint);
+  color: var(--type);
+}
+.button-variant-ghost:not([data-type='default'])::before,
+.button-variant-ghost[aria-pressed='true']::before {
+  background: none;
+}
+/* Plain: the label at 62% and full on hover, focus, press and active, with no box and no press layer */
+.button-variant-plain {
+  color: var(--type);
+  opacity: 0.62;
+}
+.button-variant-plain:hover,
+.button-variant-plain:focus-visible,
+.button-variant-plain:active,
+.button-variant-plain[aria-pressed='true'] {
+  opacity: 1;
+}
+.button-variant-plain::before {
+  display: none;
+}
+.button-variant-plain:disabled,
+.button-variant-plain[aria-disabled='true'] {
+  opacity: 0.28;
 }
 @media (max-width: 640px) {
   .button-icon:not(.button-x-small) {

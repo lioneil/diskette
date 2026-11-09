@@ -75,7 +75,7 @@ const me = computed(() => meta.value?.me);
       </Flex>
       <Block class="sidebar-footer">
         <Button
-          variant="plain"
+          unstyled
           class="sidebar-user"
           :aria-label="me ? `You are ${me.handle}. Open settings` : 'Open settings'"
           @click="openSettings()"

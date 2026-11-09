@@ -129,3 +129,47 @@ body.drawer-resizing {
   outline: var(--focus-width) solid var(--accent);
   border-radius: var(--radius-sm);
 }
+
+/* Global: the one place that maps each type to the properties every colored component reads */
+[data-type='default'] {
+  --type: var(--text);
+  --type-label: var(--text-dim);
+  --type-tint: var(--hover);
+  --type-tint-hover: color-mix(in srgb, var(--hover), var(--border-strong));
+  --on-type: var(--bg);
+}
+[data-type='primary'] {
+  --type: var(--primary);
+  --type-label: var(--primary);
+  --type-tint: var(--primary-tint);
+  --type-tint-hover: var(--primary-tint-hover);
+  --on-type: var(--on-accent);
+}
+[data-type='info'] {
+  --type: var(--info);
+  --type-label: var(--info);
+  --type-tint: var(--info-tint);
+  --type-tint-hover: var(--info-tint-hover);
+  --on-type: var(--on-accent);
+}
+[data-type='success'] {
+  --type: var(--success);
+  --type-label: var(--success);
+  --type-tint: var(--success-tint);
+  --type-tint-hover: var(--success-tint-hover);
+  --on-type: var(--on-accent);
+}
+[data-type='warning'] {
+  --type: var(--warning);
+  --type-label: var(--warning);
+  --type-tint: var(--warning-tint);
+  --type-tint-hover: var(--warning-tint-hover);
+  --on-type: var(--on-accent);
+}
+[data-type='error'] {
+  --type: var(--error);
+  --type-label: var(--error);
+  --type-tint: var(--error-tint);
+  --type-tint-hover: var(--error-tint-hover);
+  --on-type: var(--on-accent);
+}

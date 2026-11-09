@@ -161,7 +161,7 @@ useDrawerShortcuts({
         <EmptyState v-if="isNotFound" :icon="IconSearch" :title="`No ticket ${code}`">
           No ticket has this code. It may never have existed.
           <template #actions>
-            <Button variant="outline" size="small" to="/board">Back to the board</Button>
+            <Button variant="solid" size="small" to="/board">Back to the board</Button>
           </template>
         </EmptyState>
         <Banner v-else-if="error" type="error" inset :title="error.message" :body="error.hint" />

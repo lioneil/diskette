@@ -86,7 +86,7 @@ const isPhone = useMediaQuery('(max-width: 760px)');
           <IllustrationServerError class="planning-main-window-art planning-main-window-art-error" />
         </template>
         <template #actions>
-          <Button variant="outline" :disabled="isWorking" :aria-busy="isWorking" @click="retry">Retry</Button>
+          <Button variant="solid" :disabled="isWorking" :aria-busy="isWorking" @click="retry">Retry</Button>
         </template>
       </EmptyState>
 

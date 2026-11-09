@@ -35,7 +35,7 @@ const emit = defineEmits(['start', 'complete']);
 <template>
   <template v-if="props.state === 'planned'">
     <Button
-      variant="outline"
+      variant="solid"
       :class="{ 'sprint-group-action-block': props.block }"
       :aria-disabled="props.reason || props.busy ? 'true' : undefined"
       :aria-busy="props.busy || undefined"

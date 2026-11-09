@@ -120,7 +120,7 @@ const conflicted = computed(() => session.state.value === 'conflict');
                   v-for="p in PANES"
                   :id="`${id}-tab-${p.name}`"
                   :key="p.name"
-                  variant="plain"
+                  unstyled
                   class="body-editor-tab"
                   role="tab"
                   :data-tab="p.name"

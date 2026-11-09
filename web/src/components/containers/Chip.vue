@@ -53,7 +53,7 @@ const sheetPaints = {
       <slot />
       <Button
         v-if="props.closable"
-        variant="plain"
+        unstyled
         class="chip-close"
         :aria-label="props.closeLabel"
         @click="emit('click:close', $event)"

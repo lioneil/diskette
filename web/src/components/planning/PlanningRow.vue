@@ -48,7 +48,7 @@ const { onContextmenu, onKeydown } = useContextMenu(() => menuFor(props.ticket.c
     @contextmenu="onContextmenu"
   >
     <Button
-      variant="plain"
+      unstyled
       class="planning-row-button"
       :tabindex="tabbable ? 0 : -1"
       :data-row="ticket.code"
