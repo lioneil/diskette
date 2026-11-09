@@ -5,11 +5,15 @@ import Banner from '@/components/feedback/Banner.vue';
 import Button from '@/components/controls/Button.vue';
 import FieldChip from '@/components/ticket/FieldChip.vue';
 import InfoNote from '@/components/feedback/InfoNote.vue';
+import ProgressBar from '@/components/feedback/ProgressBar.vue';
 import Toolbar from '@/components/containers/Toolbar.vue';
 
 // Fails when a component narrows or extends the shared `type` or `variant` set, or reuses either name for something else.
 // Add each component that takes both props as one more entry.
 const components = { Badge, Banner, Button, FieldChip, InfoNote, Sheet, Toolbar };
+
+// Components with one look take only `type`, so the set is checked for `type` alone.
+const typeOnlyComponents = { ProgressBar };
 
 const types = ['default', 'primary', 'info', 'success', 'warning', 'error'];
 const variants = ['solid', 'soft', 'outline', 'ghost', 'plain'];
@@ -42,5 +46,17 @@ describe.each(Object.entries(components))('%s takes the shared type and variant 
     const { validator, default: fallback } = component.props.variant;
     expect(accepted(validator, [...variants, ...probes])).toEqual(variants);
     expect(variants).toContain(fallback);
+  });
+});
+
+describe.each(Object.entries(typeOnlyComponents))('%s takes the shared type set', (name, component) => {
+  it('accepts exactly the six types', () => {
+    const { validator, default: fallback } = component.props.type;
+    expect(accepted(validator, [...types, ...probes])).toEqual(types);
+    expect(types).toContain(fallback);
+  });
+
+  it('takes no variant', () => {
+    expect(component.props.variant).toBeUndefined();
   });
 });
