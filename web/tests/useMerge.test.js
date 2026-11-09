@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { useMerge } from '@/composables/useMerge.js';
+import { makeTypeProps } from '@/props/makeTypeProps.js';
 
 const { merge } = useMerge();
 
@@ -22,6 +23,20 @@ describe('merging objects', () => {
       fn: second,
       type: [String, Array],
     });
+  });
+
+  it('copies the nested objects, so two calls share none', () => {
+    const first = makeTypeProps();
+    const second = makeTypeProps();
+    expect(first.type).toEqual(second.type);
+    expect(first.type).not.toBe(second.type);
+  });
+
+  it('does not mutate the base object when a nested object is merged into a copy', () => {
+    const base = { type: { default: null } };
+    const merged = merge({}, base);
+    merged.type.default = 'info';
+    expect(base.type.default).toBeNull();
   });
 
   it('leaves the objects passed in unchanged', () => {

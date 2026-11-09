@@ -8,7 +8,7 @@ const isPlainObject = (value) => {
 // Copies source onto target, key by key, merging the object literals the two hold under the same key.
 const mergeInto = (target, source) => {
   for (const [key, value] of Object.entries(source)) {
-    target[key] = isPlainObject(value) && isPlainObject(target[key]) ? mergeInto({ ...target[key] }, value) : value;
+    target[key] = isPlainObject(value) ? mergeInto(isPlainObject(target[key]) ? { ...target[key] } : {}, value) : value;
   }
   return target;
 };
