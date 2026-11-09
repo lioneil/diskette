@@ -49,7 +49,7 @@ const { isOn: isShowing, toggle } = useToggle();
       <IconRefreshCw size="large" />
     </template>
     <Flex direction="column" gap="small">
-      <Sheet v-if="isShowing" type="warning" rounded="small" class="conflict-notice-disk">
+      <Sheet v-if="isShowing" type="warning" variant="soft" rounded="small" class="conflict-notice-disk">
         <Markdown v-if="markdown" :source="theirs" />
         <template v-else>
           The title on disk is <strong>{{ theirs }}</strong

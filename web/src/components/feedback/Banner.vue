@@ -149,10 +149,10 @@ const caretStyle = useCaretTo(useComponentElement(root), props.pointAt);
 }
 
 .banner-soft.banner-pointing::before {
-  background: linear-gradient(var(--sheet-type-tint), var(--sheet-type-tint)), var(--bg);
+  background: linear-gradient(var(--type-tint), var(--type-tint)), var(--bg);
 }
 
 .banner-solid.banner-pointing::before {
-  background: var(--sheet-type);
+  background: var(--type);
 }
 </style>

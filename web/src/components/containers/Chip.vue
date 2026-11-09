@@ -29,15 +29,15 @@ const emit = defineEmits(['click:close']);
 /**
  * The Sheet color of the neutral tints, and the Sheet type of the contextual ones.
  *
- * @type {Record<string, { color?: 'primary' | 'secondary', type?: 'info' | 'success' | 'warning' | 'error' }>}
+ * @type {Record<string, { color?: 'primary-soft' | 'secondary-soft', type?: 'info' | 'success' | 'warning' | 'error', variant?: 'soft' }>}
  */
 const sheetPaints = {
-  secondary: { color: 'secondary' },
-  editor: { color: 'primary' },
-  bug: { type: 'error' },
-  models: { type: 'success' },
-  ux: { type: 'info' },
-  infra: { type: 'warning' },
+  secondary: { color: 'secondary-soft' },
+  editor: { color: 'primary-soft' },
+  bug: { type: 'error', variant: 'soft' },
+  models: { type: 'success', variant: 'soft' },
+  ux: { type: 'info', variant: 'soft' },
+  infra: { type: 'warning', variant: 'soft' },
 };
 </script>
 
@@ -46,6 +46,7 @@ const sheetPaints = {
     tag="span"
     :color="sheetPaints[props.color].color"
     :type="sheetPaints[props.color].type"
+    :variant="sheetPaints[props.color].variant"
     rounded="x-small"
     :class="['chip', `chip-${props.color}`, `chip-${props.size}`, { 'chip-closable': props.closable }]"
   >

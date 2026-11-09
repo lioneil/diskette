@@ -14,6 +14,7 @@ const { meta, canWrite } = useMeta();
     v-if="meta && !canWrite"
     tag="span"
     type="warning"
+    variant="soft"
     rounded="pill"
     class="read-only-badge"
     role="img"

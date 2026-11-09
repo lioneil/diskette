@@ -19,6 +19,7 @@ const { isRinging } = useLivePulse();
     id="live"
     tag="span"
     :type="isConnected ? 'success' : 'error'"
+    variant="soft"
     rounded="pill"
     :class="['live-status', { 'live-status-offline': !isConnected, 'live-status-pulse': isRinging }]"
     role="status"

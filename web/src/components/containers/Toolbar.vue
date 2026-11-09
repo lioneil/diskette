@@ -23,7 +23,7 @@ const props = defineProps({
   /** With a `type`: `soft`, `solid`, `outline` or `ghost`, as on the Sheet. */
   variant: {
     type: /** @type {import('vue').PropType<'soft' | 'solid' | 'outline' | 'ghost'>} */ (String),
-    default: 'soft',
+    default: 'solid',
   },
   /** The size of the bar: `compact` is 48px tall, `default` is at least 55px tall with wider padding. */
   density: {

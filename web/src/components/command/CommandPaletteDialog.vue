@@ -59,7 +59,7 @@ const isWide = useMediaQuery('(min-width: 761px)');
           <Sheet
             v-if="commandMode"
             tag="span"
-            color="primary"
+            color="primary-soft"
             rounded="x-small"
             role="img"
             aria-label="Commands"
