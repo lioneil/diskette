@@ -1,6 +1,10 @@
+import { useMerge } from '@/composables/useMerge.js';
+
+const { merge } = useMerge();
+
 const variantProps = {
   /**
-   * The treatment of the color. A component accepts some of these and states its own default:
+   * The treatment of the color. A component takes all of these and states its own default:
    * - `solid` fills with the type color and writes on-color text,
    * - `soft` fills with the type color at 14% and writes type-colored text,
    * - `outline` draws a 1px type-colored border with no fill and type-colored text,
@@ -10,12 +14,18 @@ const variantProps = {
   variant: {
     type: /** @type {import('vue').PropType<'solid' | 'soft' | 'outline' | 'ghost' | 'plain'>} */ (String),
     default: 'soft',
+    validator: (/** @type {string} */ v) => ['solid', 'soft', 'outline', 'ghost', 'plain'].includes(v),
   },
 };
 
 /**
- * The `variant` prop every component that paints a treatment declares.
+ * The `variant` prop every component that paints a treatment declares. A component takes the full set and passes only
+ * its own `default` through the overrides argument.
  *
- * @returns {typeof variantProps} The options object to spread into defineProps.
+ * @template {object} [O={}]
+ * @param {O} [overrides] - The prop options a component replaces, which is only its own `default`, merged over
+ *   the shared `variant` prop.
+ * @returns {import('@/composables/useMerge.js').Merged<typeof variantProps, O>} The options object to spread into defineProps.
  */
-export const makeVariantProps = () => ({ ...variantProps });
+export const makeVariantProps = (overrides) =>
+  /** @type {import('@/composables/useMerge.js').Merged<typeof variantProps, O>} */ (merge(variantProps, overrides));
