@@ -77,6 +77,6 @@ describe('TextArea', () => {
 
   it('draws the plain variant', () => {
     const el = mount({ variant: 'plain' });
-    expect(el.querySelector('.control-field').classList.contains('control-field-plain')).toBe(true);
+    expect(el.querySelector('.control-field').classList.contains('control-field-variant-plain')).toBe(true);
   });
 });

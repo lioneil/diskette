@@ -60,7 +60,7 @@ describe('SearchInput', () => {
   });
 
   it('adds the plain variant class to the field', () => {
-    expect(mount({ variant: 'plain' }).classList.contains('control-field-plain')).toBe(true);
+    expect(mount({ variant: 'plain' }).classList.contains('control-field-variant-plain')).toBe(true);
   });
 
   it('replaces the default icon with the prepend slot', () => {

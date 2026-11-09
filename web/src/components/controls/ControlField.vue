@@ -1,31 +1,29 @@
 <script setup>
 import Flex from '@/components/containers/Flex.vue';
 import Sheet from '@/components/containers/Sheet.vue';
+import { useVariant } from '@/composables/useVariant.js';
+import { makeTypeProps } from '@/props/makeTypeProps.js';
+import { makeVariantProps } from '@/props/makeVariantProps.js';
 
 const props = defineProps({
+  ...makeTypeProps(),
+  ...makeVariantProps({ variant: { default: 'outline' } }),
   /** Whether the control is invalid. */
   invalid: { type: Boolean, default: false },
   /** Whether the control is disabled. */
   disabled: { type: Boolean, default: false },
-  /** The look of the box: `outline` draws the border, `plain` leaves the control bare. */
-  variant: { type: /** @type {import('vue').PropType<'outline' | 'plain'>} */ (String), default: 'outline' },
 });
+const { variantClass } = useVariant(props, 'control-field');
 </script>
 
 <template>
   <Sheet
-    :color="props.variant === 'plain' ? 'transparent' : props.disabled ? 'surface-2' : 'bg'"
-    :border="props.variant !== 'plain'"
+    :type="type"
+    variant="plain"
+    :border="variant !== 'plain'"
     border-color="strong"
-    :rounded="props.variant === 'plain' ? 'none' : 'control'"
-    :class="[
-      'control-field',
-      {
-        'control-field-invalid': props.invalid,
-        'control-field-disabled': props.disabled,
-        'control-field-plain': props.variant === 'plain',
-      },
-    ]"
+    :rounded="variant === 'plain' ? 'none' : 'control'"
+    :class="['control-field', variantClass, { 'control-field-invalid': invalid, 'control-field-disabled': disabled }]"
   >
     <Flex align="center" gap="none" class="control-field-row">
       <Flex v-if="$slots.prepend" tag="span" align="center" gap="small" class="control-field-prepend"
@@ -41,28 +39,114 @@ const props = defineProps({
 
 <style scoped>
 .control-field {
+  --control-field-focus: var(--type);
+  --control-field-dim: var(--text-dim);
   width: 100%;
   min-width: 0;
+  caret-color: var(--control-field-focus);
   transition:
     border-color var(--dur-fast) var(--ease),
-    box-shadow var(--dur-fast) var(--ease);
+    box-shadow var(--dur-fast) var(--ease),
+    background var(--dur-fast) var(--ease);
 }
 
-.control-field:focus-within {
-  border-color: var(--accent);
-  box-shadow: 0 0 0 3px rgba(var(--accent-rgb), 0.14);
+/* The default type focuses in the accent and keeps the text-colored caret */
+.control-field[data-type='default'] {
+  --control-field-focus: var(--accent);
+  caret-color: auto;
 }
 
-.control-field.control-field-invalid {
+/* Outline: the gray well with the strong border, and the focus border and ring */
+.control-field-variant-outline {
+  background: var(--bg);
+}
+
+.control-field-variant-outline:focus-within {
+  border-color: var(--control-field-focus);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--control-field-focus) 14%, transparent);
+}
+
+/* Solid: the type as the fill with on-type text, one brightness step on hover, and a deeper ring on focus */
+.control-field-variant-solid {
+  --control-field-dim: color-mix(in srgb, var(--on-type) 72%, transparent);
+  border-color: transparent;
+  background: var(--type);
+  color: var(--on-type);
+}
+
+.control-field-variant-solid:not(.control-field-disabled):hover {
+  filter: var(--hover-filter);
+}
+
+.control-field-variant-solid:focus-within {
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--type) 28%, transparent);
+}
+
+/* The default type is the regular white field with the strong border and the accent focus */
+.control-field-variant-solid[data-type='default'] {
+  --control-field-dim: var(--text-dim);
+  border-color: var(--border-strong);
+  background: var(--surface);
+  color: var(--text);
+}
+
+.control-field-variant-solid[data-type='default']:not(.control-field-disabled):hover {
+  filter: none;
+}
+
+.control-field-variant-solid[data-type='default']:focus-within {
+  border-color: var(--control-field-focus);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--control-field-focus) 14%, transparent);
+}
+
+/* Soft: the tint as the fill, deeper on hover, and the focus border and ring */
+.control-field-variant-soft {
+  border-color: transparent;
+  background: var(--type-tint);
+}
+
+.control-field-variant-soft:not(.control-field-disabled):hover {
+  background: var(--type-tint-hover);
+}
+
+.control-field-variant-soft:focus-within {
+  border-color: var(--control-field-focus);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--control-field-focus) 14%, transparent);
+}
+
+/* Ghost: no box at rest, the tint on hover, and the tint with the focus border on focus */
+.control-field-variant-ghost {
+  border-color: transparent;
+}
+
+.control-field-variant-ghost:not(.control-field-disabled):hover,
+.control-field-variant-ghost:focus-within {
+  background: var(--type-tint);
+}
+
+.control-field-variant-ghost:focus-within {
+  border-color: var(--control-field-focus);
+}
+
+/* Plain: a bare field. Sheet draws no border and no radius for it, and the variant paints nothing. */
+
+/* An invalid field takes the error border, and the error ring on focus */
+.control-field-invalid:not(.control-field-variant-plain) {
   border-color: var(--error);
 }
 
-.control-field.control-field-invalid:focus-within {
+.control-field-invalid:not(.control-field-variant-plain):focus-within {
+  border-color: var(--error);
   box-shadow: 0 0 0 3px color-mix(in srgb, var(--error) 18%, transparent);
 }
 
-.control-field.control-field-plain:focus-within {
-  box-shadow: none;
+/* A disabled field is the gray well in every variant but plain */
+.control-field-disabled:not(.control-field-variant-plain) {
+  --control-field-dim: var(--text-dim);
+  border-color: var(--border-strong);
+  background: var(--surface-2);
+  color: var(--text);
+  filter: none;
 }
 
 .control-field-row {
@@ -78,6 +162,6 @@ const props = defineProps({
 
 .control-field-prepend > :slotted(svg) {
   font-size: 16px;
-  color: var(--text-dim);
+  color: var(--control-field-dim);
 }
 </style>

@@ -61,7 +61,8 @@ describe('ControlField', () => {
     expect(field.classList.contains('control-field')).toBe(true);
     expect(field.classList.contains('invalid')).toBe(false);
     expect(field.classList.contains('disabled')).toBe(false);
-    expect(field.classList.contains('control-field-plain')).toBe(false);
+    expect(field.classList.contains('control-field-variant-plain')).toBe(false);
+    expect(field.classList.contains('control-field-variant-outline')).toBe(true);
     expect(field.querySelector('input')).not.toBeNull();
     expect(el.querySelector('.control-field-prepend')).toBeNull();
     expect(el.querySelector('.control-field-append')).toBeNull();
@@ -72,7 +73,7 @@ describe('ControlField', () => {
     const field = el.firstElementChild;
     expect(field.classList.contains('control-field-invalid')).toBe(true);
     expect(field.classList.contains('control-field-disabled')).toBe(true);
-    expect(field.classList.contains('control-field-plain')).toBe(true);
+    expect(field.classList.contains('control-field-variant-plain')).toBe(true);
   });
 
   it('renders prepend and append when given', () => {

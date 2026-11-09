@@ -8,6 +8,9 @@ import Kbd from '@/components/display/Kbd.vue';
 import { useSearchInput } from '@/composables/useSearchInput.js';
 import { useSearchShortcut } from '@/composables/useSearchShortcut.js';
 import { useSplitAttrs } from '@/composables/useSplitAttrs.js';
+import { useVariant } from '@/composables/useVariant.js';
+import { makeTypeProps } from '@/props/makeTypeProps.js';
+import { makeVariantProps } from '@/props/makeVariantProps.js';
 
 /**
  * A search field. The board's filter binds "/" to it; the palette turns that off and passes its own
@@ -15,6 +18,8 @@ import { useSplitAttrs } from '@/composables/useSplitAttrs.js';
  * root, and other attributes go to the input.
  */
 const props = defineProps({
+  ...makeTypeProps(),
+  ...makeVariantProps({ variant: { default: 'outline' } }),
   /** The input's accessible name. */
   label: { type: String, required: true },
   /** Text shown while the input is empty. */
@@ -29,12 +34,11 @@ const props = defineProps({
   clearable: { type: Boolean, default: false },
   /** The field's size: `small` for toolbars, `large` for the palette. */
   size: { type: /** @type {import('vue').PropType<'small' | 'large'>} */ (String), default: 'small' },
-  /** The look of the box: `outline` draws the border, `plain` leaves the field bare. */
-  variant: { type: /** @type {import('vue').PropType<'outline' | 'plain'>} */ (String), default: 'outline' },
 });
 const model = defineModel({ type: String, default: '' });
 defineOptions({ inheritAttrs: false });
 
+const { variantClass } = useVariant(props, 'search-input');
 const { rootAttrs, elementAttrs } = useSplitAttrs();
 const input = useTemplateRef('input');
 useSearchShortcut(input, () => props.shortcut);
@@ -47,10 +51,11 @@ const { clear, onKeydown } = useSearchInput(model, input, () => props.clearable)
     :class="[
       'search-input',
       `search-input-size-${props.size}`,
-      `search-input-variant-${props.variant}`,
+      variantClass,
       { 'search-input-disabled': props.disabled },
     ]"
     :disabled="props.disabled"
+    :type="props.type"
     :variant="props.variant"
   >
     <template #prepend
@@ -121,13 +126,13 @@ const { clear, onKeydown } = useSearchInput(model, input, () => props.clearable)
   margin-left: var(--space-2);
   border: 0;
   background: transparent;
-  color: var(--text);
+  color: inherit;
   font: inherit;
   outline: none;
 }
 
 .search-input-field::placeholder {
-  color: var(--text-dim);
+  color: var(--control-field-dim);
 }
 
 .search-input-field:disabled {
@@ -141,7 +146,7 @@ const { clear, onKeydown } = useSearchInput(model, input, () => props.clearable)
   min-width: 18px;
   padding: 0 5px;
   font-size: 11px;
-  color: var(--text-dim);
+  color: var(--control-field-dim);
 }
 
 /* The clear button takes the "/" hint's slot, the same 18px square, so the field keeps its width as text comes and goes. */

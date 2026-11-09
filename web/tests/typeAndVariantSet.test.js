@@ -3,6 +3,9 @@ import Sheet from '@/components/containers/Sheet.vue';
 import Badge from '@/components/feedback/Badge.vue';
 import Banner from '@/components/feedback/Banner.vue';
 import Button from '@/components/controls/Button.vue';
+import ControlField from '@/components/controls/ControlField.vue';
+import SearchInput from '@/components/controls/SearchInput.vue';
+import TextArea from '@/components/controls/TextArea.vue';
 import FieldChip from '@/components/ticket/FieldChip.vue';
 import InfoNote from '@/components/feedback/InfoNote.vue';
 import ProgressBar from '@/components/feedback/ProgressBar.vue';
@@ -10,7 +13,7 @@ import Toolbar from '@/components/containers/Toolbar.vue';
 
 // Fails when a component narrows or extends the shared `type` or `variant` set, or reuses either name for something else.
 // Add each component that takes both props as one more entry.
-const components = { Badge, Banner, Button, FieldChip, InfoNote, Sheet, Toolbar };
+const components = { Badge, Banner, Button, ControlField, FieldChip, InfoNote, SearchInput, Sheet, TextArea, Toolbar };
 
 // Components with one look take only `type`, so the set is checked for `type` alone.
 const typeOnlyComponents = { ProgressBar };
