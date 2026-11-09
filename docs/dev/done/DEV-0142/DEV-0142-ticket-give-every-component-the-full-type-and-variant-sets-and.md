@@ -7,9 +7,10 @@ labels: [web, style-guide, components]
 points: 8
 parent: DEV-0094
 created: 2026-11-08T20:32:30+08:00
-updated: 2026-11-10T01:01:25+08:00
+updated: 2026-11-10T01:31:21+08:00
 sprint: SPRINT-0004
 rank: 86528
+resolved: 2026-11-10T01:31:21+08:00
 ---
 
 DEV-0118 gave the components one `type` and `variant` vocabulary from `makeTypeProps` and `makeVariantProps`: `type` is the color (`primary`, `info`, `success`, `warning`, `error`, none for neutral) and `variant` is the treatment (`solid`, `soft`, `outline`, `ghost`, `plain`). Most components still accept a narrowed list or add values of their own, so a value that works on one component fails on the next. This ticket makes the two props mean the same on every component: each one that takes `type` or `variant` accepts and draws every value, and a prop whose values differ significantly from the shared set takes another name.
