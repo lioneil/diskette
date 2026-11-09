@@ -10,7 +10,7 @@ const props = defineProps({
   tag: { type: String, default: 'div' },
   /** The fill of a solid sheet of the `default` type. A sheet with a colored type ignores it. */
   color: {
-    type: /** @type {import('vue').PropType<'surface' | 'surface-2' | 'bg' | 'sidebar' | 'transparent' | 'primary-soft' | 'secondary-soft'>} */ (
+    type: /** @type {import('vue').PropType<'surface' | 'surface-2' | 'bg' | 'sidebar' | 'transparent' | 'primary-soft'>} */ (
       String
     ),
     default: 'surface',
@@ -91,10 +91,6 @@ const sides = { t: 'top', b: 'bottom', s: 'start', e: 'end' };
 
 .sheet-color-primary-soft {
   --sheet-color: var(--primary-soft);
-}
-
-.sheet-color-secondary-soft {
-  --sheet-color: var(--secondary-soft);
 }
 
 .sheet-variant-solid {
