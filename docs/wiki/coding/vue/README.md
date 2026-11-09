@@ -17,7 +17,7 @@ How Codrasil writes Vue 3 and Vite apps: components that only wire, behavior in 
 
 ---
 
-The [JavaScript guide](../javascript/README.md) is the base standard: this guide adds what Vue needs and leaves the language rules to it. A project written in TypeScript also follows the [TypeScript guide](https://github.com/codrasil/coding/blob/c78384bbc2c63fe93efa92c44801415fab8dcc00/typescript/README.md).
+The [JavaScript guide](../javascript/README.md) is the base standard: this guide adds what Vue needs and leaves the language rules to it. A project written in TypeScript also follows the [TypeScript guide](https://github.com/codrasil/coding/blob/127186066a7ad74177415135a6cb20b5bee926f1/typescript/README.md).
 
 ## The Idea
 

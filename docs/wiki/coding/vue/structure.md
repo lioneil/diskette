@@ -436,7 +436,7 @@ import SettingsTrigger from '@/components/settings/SettingsTrigger.vue';
 ### `composables/` holds every composable
 **Priority:** Essential · **Enforced by:** `local/folder-structure`, `local/composable-shape`
 
-`composables/` has one composable per file, named `useX.js` (`useX.ts` in a [TypeScript project](https://github.com/codrasil/coding/blob/c78384bbc2c63fe93efa92c44801415fab8dcc00/typescript/README.md)) and exporting `useX`. Logic that is not a component, a directive or an API call is a composable. See [Composables](composables.md).
+`composables/` has one composable per file, named `useX.js` (`useX.ts` in a [TypeScript project](https://github.com/codrasil/coding/blob/127186066a7ad74177415135a6cb20b5bee926f1/typescript/README.md)) and exporting `useX`. Logic that is not a component, a directive or an API call is a composable. See [Composables](composables.md).
 
 <details><summary>Bad</summary>
 
@@ -457,7 +457,7 @@ src/composables/useMediaQuery.js
 ### `props/` holds shared prop declarations
 **Priority:** Recommended · **Enforced by:** [local/props-shape](linting.md#localprops-shape), [local/folder-structure](linting.md#localfolder-structure), review (the two-consumer test)
 
-`props/` has one `make<Family>Props.js` per component family. `makeControlProps.js` is the factory of the form controls, which declares `label`, `hint`, `errorMessages` and `disabled`, and `makeLayoutProps.js` is the factory of `Flex` and `Grid`, which declares `tag` and `gap`. A component calls the factory inside `defineProps` and passes its own props, which are spread last. Props that one component declares stay in that component. In JavaScript, `own` has the JSDoc `@template` shown below; without it `vue-tsc` drops the own props from the type. A factory is worth a file when it meets these conditions:
+`props/` has one `make<Family>Props.js` per component family. `makeControlProps.js` is the factory of the form controls, which declares `label`, `hint`, `errorMessages` and `disabled`, and `makeLayoutProps.js` is the factory of `Flex` and `Grid`, which declares `tag` and `gap`. A factory takes one optional parameter, `overrides`, and returns the shared props with the overrides deep-merged over them by the [`useMerge` composable](composables.md#a-props-factory-merges-its-overrides-with-usemerge). A component spreads the factory into `defineProps` and writes its own props beside the spread. A component that changes one option of a shared prop, such as its `default`, or narrows its `type` and `validator`, passes only that option in the argument and restates nothing else. In JavaScript the factory has the JSDoc `@template` shown below, which lets `vue-tsc` read the merged type of each prop. Props that one component declares stay in that component. A factory is worth a file when it meets these conditions:
 
 - It serves one family of components.
 - Two or more components use it and give the props one meaning.
@@ -479,18 +479,24 @@ export const useControlProps = (props) => ({
 ```js
 // props/makeBadgeProps.js
 // Used only by Badge.vue.
+import { useMerge } from '@/composables/useMerge.js';
+
+const { merge } = useMerge();
+
 const badgeProps = {
   color: { type: String, default: '' },
 };
 
 /**
- * The props a badge declares, followed by the component's own.
+ * The props a badge declares. A component passes the options it changes, such as another `default`, and they are
+ * merged over the shared props.
  *
- * @template {Record<string, unknown>} [T={}]
- * @param {T} [own] - The component's own props, merged after the shared ones.
- * @returns {typeof badgeProps & T} The options object for `defineProps`.
+ * @template {object} [O={}]
+ * @param {O} [overrides] - The prop options the component changes, merged over the shared ones.
+ * @returns {import('@/composables/useMerge.js').Merged<typeof badgeProps, O>} The options object to spread into defineProps.
  */
-export const makeBadgeProps = (own) => ({ ...badgeProps, .../** @type {T} */ (own) });
+export const makeBadgeProps = (overrides) =>
+  /** @type {import('@/composables/useMerge.js').Merged<typeof badgeProps, O>} */ (merge(badgeProps, overrides));
 ```
 </details>
 
@@ -498,6 +504,10 @@ export const makeBadgeProps = (own) => ({ ...badgeProps, .../** @type {T} */ (ow
 
 ```js
 // props/makeControlProps.js
+import { useMerge } from '@/composables/useMerge.js';
+
+const { merge } = useMerge();
+
 const controlProps = {
   /** Visible text above the control. */
   label: { type: String, default: '' },
@@ -510,17 +520,23 @@ const controlProps = {
 };
 
 /**
- * The props every form control declares, followed by the component's own.
+ * The props every form control declares. A component passes the options it changes, such as another `default`, and
+ * they are merged over the shared props.
  *
- * @template {Record<string, unknown>} [T={}]
- * @param {T} [own] - The component's own props, merged after the shared ones.
- * @returns {typeof controlProps & T} The options object for `defineProps`.
+ * @template {object} [O={}]
+ * @param {O} [overrides] - The prop options the component changes, merged over the shared ones.
+ * @returns {import('@/composables/useMerge.js').Merged<typeof controlProps, O>} The options object to spread into defineProps.
  */
-export const makeControlProps = (own) => ({ ...controlProps, .../** @type {T} */ (own) });
+export const makeControlProps = (overrides) =>
+  /** @type {import('@/composables/useMerge.js').Merged<typeof controlProps, O>} */ (merge(controlProps, overrides));
 ```
 
 ```js
 // props/makeLayoutProps.js
+import { useMerge } from '@/composables/useMerge.js';
+
+const { merge } = useMerge();
+
 const layoutProps = {
   /** The element to render, such as `section`, `nav` or `ul`. */
   tag: { type: String, default: 'div' },
@@ -534,13 +550,15 @@ const layoutProps = {
 };
 
 /**
- * The props every layout primitive declares, followed by the component's own.
+ * The props every layout primitive declares. A component passes the options it changes, such as another `default`,
+ * and they are merged over the shared props.
  *
- * @template {Record<string, unknown>} [T={}]
- * @param {T} [own] - The component's own props, merged after the shared ones.
- * @returns {typeof layoutProps & T} The options object for `defineProps`.
+ * @template {object} [O={}]
+ * @param {O} [overrides] - The prop options the component changes, merged over the shared ones.
+ * @returns {import('@/composables/useMerge.js').Merged<typeof layoutProps, O>} The options object to spread into defineProps.
  */
-export const makeLayoutProps = (own) => ({ ...layoutProps, .../** @type {T} */ (own) });
+export const makeLayoutProps = (overrides) =>
+  /** @type {import('@/composables/useMerge.js').Merged<typeof layoutProps, O>} */ (merge(layoutProps, overrides));
 ```
 
 ```vue
@@ -551,12 +569,11 @@ import ControlField from '@/components/controls/ControlField.vue';
 import ControlLabel from '@/components/controls/ControlLabel.vue';
 import { makeControlProps } from '@/props/makeControlProps.js';
 
-const props = defineProps(
-  makeControlProps({
-    /** The kind of native input. */
-    type: { type: String, default: 'text' },
-  }),
-);
+const props = defineProps({
+  ...makeControlProps(),
+  /** The kind of native input. */
+  type: { type: String, default: 'text' },
+});
 const inputId = useId();
 </script>
 

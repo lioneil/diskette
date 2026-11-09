@@ -1,6 +1,6 @@
 # Formatting and Linting
 
-Five tools check a project against this guide: Prettier formats it, ESLint checks the code with the guide's custom rules, the TypeScript compiler checks the types that JSDoc declares, Stylelint checks the CSS, and cspell checks spelling. The config builds on the [JavaScript guide's config](../javascript/linting.md), which has no Vue in it. This page gives each config in full, as the working copy from a scratch Vue project that passes `npm run lint`, and explains what Vue adds. The `eslint/` rules are written for both languages, so a TypeScript project copies the same folder, as the [TypeScript guide](https://github.com/codrasil/coding/blob/c78384bbc2c63fe93efa92c44801415fab8dcc00/typescript/linting.md) describes.
+Five tools check a project against this guide: Prettier formats it, ESLint checks the code with the guide's custom rules, the TypeScript compiler checks the types that JSDoc declares, Stylelint checks the CSS, and cspell checks spelling. The config builds on the [JavaScript guide's config](../javascript/linting.md), which has no Vue in it. This page gives each config in full, as the working copy from a scratch Vue project that passes `npm run lint`, and explains what Vue adds. The `eslint/` rules are written for both languages, so a TypeScript project copies the same folder, as the [TypeScript guide](https://github.com/codrasil/coding/blob/127186066a7ad74177415135a6cb20b5bee926f1/typescript/linting.md) describes.
 
 ## Semicolons
 
@@ -82,14 +82,14 @@ types
 
 ## ESLint
 
-`eslint.config.js` is a flat config. It starts from the ESLint and `eslint-plugin-vue` recommended sets, applies the guide's rules to `src/`, and adds the JavaScript guide's rule blocks for `.js` and `.vue` files alike, which its [ESLint section](../javascript/linting.md#eslint) explains. The `local` plugin in `eslint/plugin.js` registers the twelve custom rules, which are in [The local rules](#the-local-rules). The same rule files are TypeScript-aware and identical to the ones in the [TypeScript guide](https://github.com/codrasil/coding/blob/c78384bbc2c63fe93efa92c44801415fab8dcc00/typescript/linting.md#the-local-rules), so a project that moves to TypeScript keeps the folder.
+`eslint.config.js` is a flat config. It starts from the ESLint and `eslint-plugin-vue` recommended sets, applies the guide's rules to `src/`, and adds the JavaScript guide's rule blocks for `.js` and `.vue` files alike, which its [ESLint section](../javascript/linting.md#eslint) explains. The `local` plugin in `eslint/plugin.js` registers the twelve custom rules, which are in [The local rules](#the-local-rules). The same rule files are TypeScript-aware and identical to the ones in the [TypeScript guide](https://github.com/codrasil/coding/blob/127186066a7ad74177415135a6cb20b5bee926f1/typescript/linting.md#the-local-rules), so a project that moves to TypeScript keeps the folder.
 
 Vue adds these to the JavaScript config:
 
 - **`flat/recommended` of `eslint-plugin-vue`** and a `src/**/*.{js,vue}` block with the Vue rules and the guide's import rules.
 - **The `local` rules**, each applied to the folders it checks.
 - **`extensionImports`** is the JavaScript guide's pattern with `vue` added, so `@/components/controls/Button.vue` needs its extension like a `.js` import. The patterns are repeated in the `composables/` and `api/` block, because each block for `no-restricted-imports` replaces the earlier one.
-- **A second `jsdoc/require-jsdoc` block for `.vue` files.** With `publicOnly`, the rule skips everything in `<script setup>`, because a `<script setup>` exports nothing. The `.vue` block repeats the rule without `publicOnly`, with arrow and function requirements off, and names three `contexts` selectors: each `defineProps` key, each key written inside a props factory call such as `defineProps(makeControlProps({ ... }))`, and the `defineEmits` declaration. The comments of the shared keys are in the factory, so the component documents only its own keys. See [JSDoc](jsdoc.md).
+- **A second `jsdoc/require-jsdoc` block for `.vue` files.** With `publicOnly`, the rule skips everything in `<script setup>`, because a `<script setup>` exports nothing. The `.vue` block repeats the rule without `publicOnly`, with arrow and function requirements off, and names two `contexts` selectors: each `defineProps` key, which includes the keys a component writes beside its factory spread, and the `defineEmits` declaration. A spread is not a key, so the shared keys keep their comments in the factory and the component documents only its own keys, and the options a component passes to a factory are overrides of keys the factory already documents. See [JSDoc](jsdoc.md).
 - **`globals.node`** applies to `*.config.js` and `eslint/**`. Source files get `globals.browser`.
 
 `eslint.config.js`:
@@ -253,7 +253,6 @@ export default [
           require: { ArrowFunctionExpression: false, FunctionExpression: false, FunctionDeclaration: false },
           contexts: [
             'CallExpression[callee.name="defineProps"] > ObjectExpression > Property',
-            'CallExpression[callee.name="defineProps"] > CallExpression > ObjectExpression > Property',
             'VariableDeclaration:has(VariableDeclarator > CallExpression[callee.name="defineEmits"])',
           ],
         },
@@ -331,7 +330,7 @@ The JavaScript rules apply to `.js` and `.vue` files under `src/`, and the [Java
 | `local/no-unstyled-class` | `src/**/*.vue` except the generic folders | Reports a class that the component's own `<style scoped>` does not name | [Styling](styling.md) |
 | `local/import-direction` | `src/**/*.vue` | A shared component imports only from the folders its tier allows | [Project Structure](structure.md) |
 | `local/composable-shape` | `src/composables/**/*.js` | One `useX` export per file | [Composables](composables.md) |
-| `local/props-shape` | `src/props/**/*.js` | One `make<Name>Props` per file, no reactive state | [Project Structure](structure.md) |
+| `local/props-shape` | `src/props/**/*.js` | One `make<Name>Props` per file, at most one parameter, no reactive state | [Project Structure](structure.md) |
 | `local/icon-shape` | `src/components/icons/**/*.vue` | One decorative `<svg>` painted with `currentColor` | [Icons](icons.md) |
 | `vue/no-restricted-html-elements` | `src/**/*.vue` except the generic folders | Reports layout, grouping, table, list and form elements; use the primitives in `containers/` and the controls | [Components](components.md) |
 | `local/molecule-elements` | the generic folders (`containers/`, `controls/`, `feedback/`, `display/`, `images/`, `selection/`, `animations/`, `icons/` and `illustrations/`) | Reports layout, grouping, table, list and control elements in a file that imports a `.vue` component | [Components](components.md) |
@@ -340,11 +339,11 @@ The JavaScript rules apply to `.js` and `.vue` files under `src/`, and the [Java
 
 ## The local rules
 
-Each rule is a plain ESLint rule file with a spec next to it. The spec uses ESLint's `RuleTester` on top of Node's built-in test runner, so `npm run lint:rules` needs no extra dependency. The files are TypeScript-aware and identical to the ones in a TypeScript project, which the [TypeScript guide's page](https://github.com/codrasil/coding/blob/c78384bbc2c63fe93efa92c44801415fab8dcc00/typescript/linting.md#the-local-rules) describes: they accept `.ts` names, and the three class rules read a `<script lang="ts">` block when `@typescript-eslint/parser` is installed. `class-name-prefix`, `no-global-component-class`, `no-shared-class` and `no-unstyled-class` share the helpers in `eslint/classes.js`, which is below with them, and `no-own-surface` reads the scoped styles with the `parseCss` and `resolved` helpers it exports. The rule messages point at `docs/wiki/coding/vue/…`, where the repository's `install.sh` copies the guide, and a project that keeps the guide elsewhere sets the `guide` option of the five rules that take it: `local/class-name-prefix`, `local/no-shared-class`, `local/no-unstyled-class`, `local/no-own-surface` and `local/import-direction`.
+Each rule is a plain ESLint rule file with a spec next to it. The spec uses ESLint's `RuleTester` on top of Node's built-in test runner, so `npm run lint:rules` needs no extra dependency. The files are TypeScript-aware and identical to the ones in a TypeScript project, which the [TypeScript guide's page](https://github.com/codrasil/coding/blob/127186066a7ad74177415135a6cb20b5bee926f1/typescript/linting.md#the-local-rules) describes: they accept `.ts` names, and the three class rules read a `<script lang="ts">` block when `@typescript-eslint/parser` is installed. `class-name-prefix`, `no-global-component-class`, `no-shared-class` and `no-unstyled-class` share the helpers in `eslint/classes.js`, which is below with them, and `no-own-surface` reads the scoped styles with the `parseCss` and `resolved` helpers it exports. The rule messages point at `docs/wiki/coding/vue/…`, where the repository's `install.sh` copies the guide, and a project that keeps the guide elsewhere sets the `guide` option of the five rules that take it: `local/class-name-prefix`, `local/no-shared-class`, `local/no-unstyled-class`, `local/no-own-surface` and `local/import-direction`.
 
 ### `local/folder-structure`
 
-Reports a `.js` or `.vue` file under `src/` (and a `.ts` file in a TypeScript project, as the [TypeScript guide](https://github.com/codrasil/coding/blob/c78384bbc2c63fe93efa92c44801415fab8dcc00/typescript/README.md) describes) whose path matches none of the allowed patterns: the root files, `api/` modules, `composables/useX.js`, `props/makeXProps.js`, `directives/`, `pages/`, `layouts/` and `components/<folder>/<Name>.vue`. It reads the path only. It does not read the file, check what a folder contains, or look at other file types such as CSS.
+Reports a `.js` or `.vue` file under `src/` (and a `.ts` file in a TypeScript project, as the [TypeScript guide](https://github.com/codrasil/coding/blob/127186066a7ad74177415135a6cb20b5bee926f1/typescript/README.md) describes) whose path matches none of the allowed patterns: the root files, `api/` modules, `composables/useX.js`, `props/makeXProps.js`, `directives/`, `pages/`, `layouts/` and `components/<folder>/<Name>.vue`. It reads the path only. It does not read the file, check what a folder contains, or look at other file types such as CSS.
 
 <details><summary>folder-structure.js</summary>
 
@@ -578,14 +577,14 @@ if (tsParser) {
 
 ### `local/props-shape`
 
-Reports a file in `props/` that is not named `make<Name>Props.js` (or `.ts`), a file that exports anything other than one function called after the file, a file that imports from `vue`, a factory with no parameter for the component's own props, and, in a `.js` file, a factory whose JSDoc has no `@template`. A type export does not count as a second export, and a type-only import from `vue` (`import type { PropType } from 'vue'`) is allowed, because `PropType` is how TypeScript annotates a prop. A `.ts` file does not need `@template`, because its generic parameter holds the type. The factory is exported where it is declared (`export const makeXProps = …`); a separate `export { makeXProps }` list is reported. The shared props are a module constant that is not exported, because the `@returns` type names them as `typeof controlProps & T`.
+Reports a file in `props/` that is not named `make<Name>Props.js` (or `.ts`), a file that exports anything other than one function called after the file, a file that imports from `vue`, and a factory that declares two or more parameters. A factory takes at most one parameter, the `overrides` that a component deep-merges over the shared props with the [`useMerge` composable](composables.md#a-props-factory-merges-its-overrides-with-usemerge), and a factory with no parameter is accepted. A type export does not count as a second export, and a type-only import from `vue` (`import type { PropType } from 'vue'`) is allowed, because `PropType` is how TypeScript annotates a prop. An import from `composables/` is allowed, because the factory imports `useMerge` there. The factory is exported where it is declared (`export const makeXProps = …`); a separate `export { makeXProps }` list is reported. The shared props are a module constant that is not exported, because the `@returns` type names them as `Merged<typeof controlProps, O>`.
 
 <details><summary>props-shape.js</summary>
 
 ```js
 import { basename } from 'node:path';
 
-// props/makeXProps.js (or .ts) exports one function, makeXProps(own), that returns a props object. It holds no state.
+// props/makeXProps.js (or .ts) exports one function, makeXProps(overrides), that takes at most one parameter, the prop options a component merges over the shared props, and returns a fresh object. It holds no state.
 const NAME = /^make[A-Z][A-Za-z0-9]*Props\.[jt]s$/;
 const isFunction = (n) => n?.type === 'ArrowFunctionExpression' || n?.type === 'FunctionExpression';
 const isRuntimeVue = (s) =>
@@ -597,14 +596,13 @@ const isRuntimeVue = (s) =>
 export default {
   meta: {
     type: 'suggestion',
-    docs: { description: 'One props factory per file, with no state, taking the own props as its parameter' },
+    docs: { description: 'One props factory per file, with no state and at most one parameter' },
     schema: [],
     messages: {
       name: 'A props file is named make<Name>Props.js.',
       exports: '{{ file }} exports one function, {{ expected }}, and nothing else.',
       vue: 'A props factory holds no state, so it imports nothing from vue. Put behavior in a composable.',
-      param: "{{ expected }} takes the component's own props as its parameter.",
-      template: "Document the own parameter with @template, or vue-tsc drops the component's own props from its type.",
+      param: '{{ expected }} takes at most one parameter: the prop options a component merges over the shared props.',
     },
   },
   create(context) {
@@ -620,7 +618,6 @@ export default {
 
         const exported = [];
         let factory = null;
-        let factoryExport = null;
         for (const s of node.body) {
           if (s.type === 'ExportDefaultDeclaration') exported.push('default');
           if (s.type === 'ExportAllDeclaration') exported.push('*');
@@ -628,13 +625,13 @@ export default {
           const d = s.declaration;
           if (d?.type === 'FunctionDeclaration') {
             exported.push(d.id.name);
-            if (d.id.name === expected) [factory, factoryExport] = [d, s];
+            if (d.id.name === expected) factory = d;
           }
           if (d?.type === 'ClassDeclaration') exported.push(d.id.name);
           if (d?.type === 'VariableDeclaration') {
             for (const v of d.declarations) {
               exported.push(v.id.name ?? '(pattern)');
-              if (v.id.name === expected && isFunction(v.init)) [factory, factoryExport] = [v.init, s];
+              if (v.id.name === expected && isFunction(v.init)) factory = v.init;
             }
           }
           for (const spec of s.specifiers) if (spec.exportKind !== 'type') exported.push(spec.exported.name);
@@ -643,13 +640,7 @@ export default {
           context.report({ node, messageId: 'exports', data: { file, expected } });
           return;
         }
-        if (factory.params.length === 0) context.report({ node: factory, messageId: 'param', data: { expected } });
-        if (file.endsWith('.js')) {
-          const docs = context.sourceCode
-            .getCommentsBefore(factoryExport)
-            .filter((c) => c.type === 'Block' && c.value.startsWith('*'));
-          if (!docs.some((c) => /@template\b/.test(c.value))) context.report({ node: factory, messageId: 'template' });
-        }
+        if (factory.params.length > 1) context.report({ node: factory, messageId: 'param', data: { expected } });
       },
     };
   },
@@ -679,7 +670,11 @@ const tsParser = (() => {
 })();
 const at = (name) => `/app/src/props/${name}`;
 
-const factory = `const controlProps = {
+const factory = `import { useMerge } from '@/composables/useMerge.js';
+
+const { merge } = useMerge();
+
+const controlProps = {
   /** Visible text above the control. */
   label: { type: String, default: '' },
   /** Help text under the control, shown while the control has no errors. */
@@ -691,32 +686,35 @@ const factory = `const controlProps = {
 };
 
 /**
- * The props every form control declares, followed by the component's own.
+ * The props every form control declares. A component passes the options it changes, and they are merged over the shared props.
  *
- * @template {Record<string, unknown>} [T={}]
- * @param {T} [own] - The component's own props, merged after the shared ones.
- * @returns {typeof controlProps & T} The options object for \`defineProps\`.
+ * @template {object} [O={}]
+ * @param {O} [overrides] - The prop options the component changes, merged over the shared ones.
+ * @returns {import('@/composables/useMerge.js').Merged<typeof controlProps, O>} The options object to spread into defineProps.
  */
-export const makeControlProps = (own) => ({ ...controlProps, .../** @type {T} */ (own) });
+export const makeControlProps = (overrides) => merge(controlProps, overrides);
 `;
-const withoutTemplate = factory.replace(' * @template {Record<string, unknown>} [T={}]\n', '');
 
 tester.run('props-shape', rule, {
   valid: [
     { filename: at('makeControlProps.js'), code: factory },
-    // A module constant that is not exported is not a second export.
+    // A factory needs no JSDoc.
     {
       filename: at('makeControlProps.js'),
-      code: 'const shared = { label: String };\n/** @template T */\nexport const makeControlProps = (own) => ({ ...shared, ...own });',
+      code: 'const shared = { label: String };\nexport const makeControlProps = () => ({ ...shared });',
+    },
+    // A factory takes the overrides a component merges over the shared props.
+    {
+      filename: at('makeControlProps.js'),
+      code: 'const shared = { label: String };\nexport const makeControlProps = (overrides) => merge(shared, overrides);',
     },
     // A function declaration is a factory too.
     {
       filename: at('makeControlProps.js'),
-      code: '/**\n * @template T\n * @param {T} [own]\n */\nexport function makeControlProps(own) {\n  return { ...own };\n}',
+      code: 'const shared = { label: String };\nexport function makeControlProps() {\n  return { ...shared };\n}',
     },
   ],
   invalid: [
-    { filename: at('makeControlProps.js'), code: withoutTemplate, errors: [{ messageId: 'template' }] },
     { filename: at('useControlProps.js'), code: factory, errors: [{ messageId: 'name' }] },
     { filename: at('control.js'), code: factory, errors: [{ messageId: 'name' }] },
     {
@@ -726,12 +724,12 @@ tester.run('props-shape', rule, {
     },
     {
       filename: at('makeControlProps.js'),
-      code: 'export default (own) => ({ ...own });',
+      code: 'export default () => ({ label: String });',
       errors: [{ messageId: 'exports' }],
     },
     {
       filename: at('makeControlProps.js'),
-      code: 'export const makeOtherProps = (own) => ({ ...own });',
+      code: 'export const makeOtherProps = () => ({ label: String });',
       errors: [{ messageId: 'exports' }],
     },
     {
@@ -746,7 +744,7 @@ tester.run('props-shape', rule, {
     },
     {
       filename: at('makeControlProps.js'),
-      code: "/** @template T */\nexport const makeControlProps = () => ({ label: { type: String, default: '' } });",
+      code: 'export const makeControlProps = (overrides, extra) => ({ label: String, ...overrides, ...extra });',
       errors: [{ messageId: 'param' }],
     },
   ],
@@ -756,17 +754,12 @@ if (tsParser) {
   const tsTester = new RuleTester({
     languageOptions: { parser: tsParser, ecmaVersion: 'latest', sourceType: 'module' },
   });
-  const tsFactory = `export const makeControlProps = <T extends object = object>(own?: T): typeof controlProps & T => ({
-  label: { type: String, default: '' },
-  hint: { type: String, default: '' },
-  disabled: { type: Boolean, default: false },
-  ...(own as T),
-});
+  const tsFactory = `export const makeControlProps = <T extends object>(overrides?: T) => merge(controlProps, overrides);
 `;
 
   tsTester.run('props-shape (TypeScript)', rule, {
     valid: [
-      // The generic parameter holds the type, so no @template is needed.
+      // The factory takes one optional parameter.
       { filename: at('makeControlProps.ts'), code: tsFactory },
       // A type export is not a second export.
       {
@@ -788,7 +781,7 @@ if (tsParser) {
       },
       {
         filename: at('makeControlProps.ts'),
-        code: 'export const makeControlProps = () => ({ label: String });',
+        code: 'export const makeControlProps = (overrides?: object, extra?: object) => ({ ...overrides, ...extra });',
         errors: [{ messageId: 'param' }],
       },
       {
