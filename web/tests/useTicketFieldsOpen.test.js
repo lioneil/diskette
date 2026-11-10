@@ -4,17 +4,16 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { useTicketFields } from '@/composables/useTicketFields.js';
 
-const ticket = (labels) => ({ code: 'DEV-0010', column: 'done', type: 'feature', priority: 'Medium', labels });
-
 let scope;
 
 // The drawer's chips as the fields composable finds them, by their data-field attribute.
-function setup(labels, writes = { move() {}, setFields() {}, preview() {} }) {
-  document.body.innerHTML = `<div id="root"><button data-field="priority">Medium</button>${
-    labels.length ? '<button data-field="labels">Labels</button>' : ''
-  }<button data-field="add">Add</button></div>`;
+function setup(fields, writes = { move() {}, setFields() {}, preview() {} }) {
+  const ticket = { code: 'DEV-0010', column: 'done', type: 'feature', priority: 'Medium', labels: [], ...fields };
+  document.body.innerHTML =
+    '<div id="root"><button data-field="priority">Medium</button><button data-field="points">Points</button>' +
+    '<button data-field="due">Due</button><button data-field="labels">Labels</button></div>';
   const els = { root: ref(document.getElementById('root')), pop: ref(null) };
-  return scope.run(() => useTicketFields(() => ticket(labels), writes, els));
+  return scope.run(() => useTicketFields(() => ticket, writes, els));
 }
 
 describe('opening a field from a drawer key', () => {
@@ -29,26 +28,26 @@ describe('opening a field from a drawer key', () => {
   });
 
   it('clicks the chip of a menu field', () => {
-    const fields = setup([]);
+    const fields = setup({});
     const click = vi.spyOn(document.querySelector('[data-field="priority"]'), 'click');
     fields.openField('priority');
     expect(click).toHaveBeenCalled();
   });
 
   it('opens the labels popover from the labels chip', () => {
-    const fields = setup(['Quality-of-Life']);
+    const fields = setup({ labels: ['Quality-of-Life'] });
     fields.openField('labels');
     expect(fields.pop.value).toEqual({ field: 'labels', opener: document.querySelector('[data-field="labels"]') });
   });
 
-  it('opens the labels popover from Add while the ticket has no labels', () => {
-    const fields = setup([]);
+  it('opens the labels popover from the empty labels chip', () => {
+    const fields = setup({});
     fields.openField('labels');
-    expect(fields.pop.value).toEqual({ field: 'labels', opener: document.querySelector('[data-field="add"]') });
+    expect(fields.pop.value).toEqual({ field: 'labels', opener: document.querySelector('[data-field="labels"]') });
   });
 });
 
-describe('the Add menu', () => {
+describe('the popover fields', () => {
   beforeEach(() => {
     vi.spyOn(console, 'warn').mockImplementation(() => {});
     scope = effectScope();
@@ -59,9 +58,28 @@ describe('the Add menu', () => {
     vi.restoreAllMocks();
   });
 
-  it('offers points, the due date and the labels in Add', () => {
-    const fields = setup([]);
-    expect(fields.menus.value.add.map((i) => i.key)).toEqual(['points', 'due', 'labels']);
+  it('gives the points, due date and labels chips with placeholders while they are empty', () => {
+    const fields = setup({});
+    expect(fields.chips.value).toEqual([
+      { field: 'points', text: 'No points', label: 'Points: none', empty: true },
+      { field: 'due', text: 'No due date', label: 'Due: none', empty: true },
+      { field: 'labels', text: 'No labels', label: 'Labels: none', empty: true },
+    ]);
+  });
+
+  it('gives the set values in the same order', () => {
+    const fields = setup({ points: 5, due: '2099-01-27', labels: ['ui', 'drawer'] });
+    const [points, due, labels] = fields.chips.value;
+    expect(points).toEqual({ field: 'points', text: '5 points', label: 'Points: 5 points', empty: false });
+    expect(due).toMatchObject({ field: 'due', text: 'Due Jan 27', empty: false, color: 'default' });
+    expect(due.label.startsWith('Due: ')).toBe(true);
+    expect(labels).toEqual({ field: 'labels', text: '', label: 'Labels: ui, drawer', empty: false });
+  });
+
+  it('has no Add menu', () => {
+    const fields = setup({});
+    expect(fields.menus.value).not.toHaveProperty('add');
+    expect(fields.add).toBeUndefined();
   });
 });
 
@@ -77,7 +95,7 @@ describe('stopping the scope', () => {
     const addDoc = vi.spyOn(document, 'addEventListener');
     const addWin = vi.spyOn(window, 'addEventListener');
     const writes = { move: vi.fn(), setFields: vi.fn(), preview: vi.fn() };
-    const fields = setup(['Quality-of-Life'], writes);
+    const fields = setup({ labels: ['Quality-of-Life'] }, writes);
     fields.openField('labels');
     fields.step('priority', 'High');
     const added = (spy, type) => spy.mock.calls.find(([name]) => name === type)[1];

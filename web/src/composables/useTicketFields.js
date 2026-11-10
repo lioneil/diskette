@@ -1,7 +1,4 @@
 import { computed, nextTick, onScopeDispose, ref, watch } from 'vue';
-import IconCalendar from '@/components/icons/IconCalendar.vue';
-import IconHash from '@/components/icons/IconHash.vue';
-import IconTag from '@/components/icons/IconTag.vue';
 import { useFieldMenus } from '@/composables/useFieldMenus.js';
 import { useFieldSave } from '@/composables/useFieldSave.js';
 import { useFormat } from '@/composables/useFormat.js';
@@ -9,15 +6,8 @@ import { useMeta } from '@/composables/useMeta.js';
 
 const DAY = /^\d{4}-\d{2}-\d{2}$/;
 
-// The fields shown only once set, in the order their chips appear, and their names in the Add menu.
-const OPTIONAL = ['points', 'due', 'labels'];
-const ADD_LABEL = { points: 'Points', due: 'Due date', labels: 'Labels' };
-// The icon of each Add row.
-const ADD_ICON = {
-  points: IconHash,
-  due: IconCalendar,
-  labels: IconTag,
-};
+// The fields edited in the popover, in the order their chips show.
+const FIELDS = ['points', 'due', 'labels'];
 const POP_NAME = { points: 'Edit points', due: 'Edit due date', labels: 'Edit labels' };
 const FOCUSABLE = 'button:not(:disabled), input:not(:disabled), [href]';
 
@@ -32,15 +22,9 @@ const today = () => {
   return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
 };
 
-const isSet = (t, f) => {
-  if (f === 'points') return t.points != null;
-  if (f === 'labels') return (t.labels?.length ?? 0) > 0;
-  return !!t[f];
-};
-
 /**
- * Provides what the drawer's field chips do. The menus hold the items of each menu and the chips the optional fields
- * that are set. A popover edits points, the due date or the labels, and the draft holds its text, which follows the
+ * Provides what the drawer's field chips do. The menus hold the items of each menu and the chips the three fields
+ * edited in the popover, set or empty. A popover edits points, the due date or the labels, and the draft holds its text, which follows the
  * ticket and is put back when a change is not sent.
  *
  * @param {() => import('@/api/tickets.js').Detail} ticket - Returns the open ticket.
@@ -52,13 +36,12 @@ const isSet = (t, f) => {
  * @returns {{
  *   canWrite: import('vue').ComputedRef<boolean>,
  *   draft: import('vue').Ref<{ points: string, due: string, label: string }>,
- *   menus: import('vue').ComputedRef<{ type: import('@/composables/useDropMenu.js').MenuItem[], priority: import('@/composables/useDropMenu.js').MenuItem[], assignee: import('@/composables/useDropMenu.js').MenuItem[], add: import('@/composables/useDropMenu.js').MenuItem[] }>,
+ *   menus: import('vue').ComputedRef<{ type: import('@/composables/useDropMenu.js').MenuItem[], priority: import('@/composables/useDropMenu.js').MenuItem[], assignee: import('@/composables/useDropMenu.js').MenuItem[] }>,
  *   names: import('vue').ComputedRef<{ type: string, priority: string, assignee: string }>,
- *   chips: import('vue').ComputedRef<Array<{ field: string, text: string, label: string, menu?: string, color?: 'error' | 'default' }>>,
+ *   chips: import('vue').ComputedRef<Array<{ field: string, text: string, label: string, empty: boolean, color?: 'error' | 'default' }>>,
  *   pick: (field: string, key: string) => void,
  *   step: (field: string, key: string) => void,
  *   flushStep: () => void,
- *   add: (field: string) => void,
  *   openField: (field: string) => void,
  *   pop: import('vue').Ref<{ field: string, opener: globalThis.HTMLElement | null } | null>,
  *   popPos: import('vue').Ref<{ top: number, left: number, maxHeight: number }>,
@@ -76,13 +59,12 @@ const isSet = (t, f) => {
  *   addLabel: (text: string) => void,
  *   removeLabel: (label: string) => void,
  * }} Whether the board may change tickets, the popover's draft text, the items of each menu, the accessible name and
- *   tooltip of each core chip, the optional fields that are set, the function that applies a menu choice (pick(field,
+ *   tooltip of each core chip, the three popover fields, set or empty, the function that applies a menu choice (pick(field,
  *   key)), the function that shows a choice stepped with the arrow keys at once and saves it once the keys have been
- *   still for 600 ms, the function that saves a stepped choice now, the function that opens a
- *   field's editor from Add, the function that opens a field's editor as a click on its chip would, the open popover
+ *   still for 600 ms, the function that saves a stepped choice now, the function that opens a field's editor as a click on its chip would, the open popover
  *   with its field and the element that opened it (null when none is open), the popover's position, its accessible
  *   name, the refusal of the points, the function that opens a chip's popover or closes it when it is open, the
- *   function that closes the popover (and moves focus to the field's chip, or to Add, when refocusChip is true), the
+ *   function that closes the popover (and moves focus to the field's chip when refocusChip is true), the
  *   popover's keydown handler, the function that saves the points, the keydown handler of the date field, the pointer
  *   handler of the date field, the change handler of the date field, the function that saves the due date and closes
  *   the popover, the function that clears the due date, the function that adds the labels in a text, and the function
@@ -114,11 +96,6 @@ export const useTicketFields = (ticket, writes, els) => {
       type: typeItems(t.type),
       priority: priorityItems(t.priority),
       assignee: assigneeItems(meta.value?.team ?? [], t.assignee || ''),
-      add: OPTIONAL.filter((f) => !isSet(t, f)).map((f) => ({
-        key: f,
-        label: ADD_LABEL[f],
-        icon: ADD_ICON[f],
-      })),
     };
   });
 
@@ -134,31 +111,30 @@ export const useTicketFields = (ticket, writes, els) => {
   });
 
   const CHIP = {
-    points: (t) => ({ text: pointsText(t.points), label: `Points: ${pointsText(t.points)}` }),
-    due: (t) => ({
-      text: `Due ${shortDay(t.due)}`,
-      label: `Due: ${formatDay(t.due)}`,
-      color: !t.resolved && t.due < today() ? 'error' : 'default',
-    }),
-    labels: (t) => ({ text: '', label: `Labels: ${t.labels.join(', ')}` }),
+    points: (t) =>
+      t.points == null
+        ? { text: 'No points', label: 'Points: none', empty: true }
+        : { text: pointsText(t.points), label: `Points: ${pointsText(t.points)}`, empty: false },
+    due: (t) =>
+      !t.due
+        ? { text: 'No due date', label: 'Due: none', empty: true }
+        : {
+            text: `Due ${shortDay(t.due)}`,
+            label: `Due: ${formatDay(t.due)}`,
+            empty: false,
+            color: !t.resolved && t.due < today() ? 'error' : 'default',
+          },
+    labels: (t) =>
+      t.labels?.length
+        ? { text: '', label: `Labels: ${t.labels.join(', ')}`, empty: false }
+        : { text: 'No labels', label: 'Labels: none', empty: true },
   };
 
-  const chips = computed(() => {
-    const t = ticket();
-    return OPTIONAL.filter((f) => isSet(t, f)).map((f) => ({ field: f, ...CHIP[f](t) }));
-  });
+  const chips = computed(() => FIELDS.map((f) => ({ field: f, ...CHIP[f](ticket()) })));
 
   const chipOf = (field) => els.root.value?.querySelector(`[data-field="${field}"]`) ?? null;
-  // Where a field's chip will appear once it is set: before the next optional chip that is shown, or Add.
-  const slotAfter = (field) => {
-    for (const f of OPTIONAL.slice(OPTIONAL.indexOf(field) + 1)) {
-      const c = chipOf(f);
-      if (c) return c;
-    }
-    return chipOf('add');
-  };
-  // After a change the focus goes to the field's chip, or to Add when the chip is gone.
-  const refocus = (field) => nextTick(() => (chipOf(field) || chipOf('add'))?.focus());
+  // After a change the focus goes back to the field's chip.
+  const refocus = (field) => nextTick(() => chipOf(field)?.focus());
 
   const save = useFieldSave(ticket, writes);
   const { step, flushStep } = save;
@@ -175,7 +151,7 @@ export const useTicketFields = (ticket, writes, els) => {
 
   const place = () => {
     if (!pop.value) return;
-    const anchor = chipOf(pop.value.field) || slotAfter(pop.value.field) || pop.value.opener;
+    const anchor = chipOf(pop.value.field) || pop.value.opener;
     if (!anchor?.isConnected) return;
     const r = anchor.getBoundingClientRect();
     const width = els.pop.value?.offsetWidth ?? 0;
@@ -194,7 +170,7 @@ export const useTicketFields = (ticket, writes, els) => {
     if (value !== (t.due || '')) writes.setFields(t.code, { due: value }, `${t.code} due ${value}`);
   };
 
-  // Closing puts back any text not sent. refocus moves the focus to the field's chip, or to Add.
+  // Closing puts back any text not sent. refocus moves the focus to the field's chip.
   const closePop = (refocusChip) => {
     const shown = pop.value;
     if (!shown) return;
@@ -203,7 +179,7 @@ export const useTicketFields = (ticket, writes, els) => {
     resetDraft();
     draft.value.label = '';
     pointsError.value = '';
-    if (refocusChip) nextTick(() => (chipOf(shown.field) || chipOf('add') || shown.opener)?.focus());
+    if (refocusChip) nextTick(() => (chipOf(shown.field) || shown.opener)?.focus());
   };
 
   const saveDue = () => {
@@ -259,20 +235,15 @@ export const useTicketFields = (ticket, writes, els) => {
     else closePop(true);
   };
 
-  // A field picked from Add opens its editor where its chip will appear.
-  const add = (field) => showPop(field, chipOf('add'));
-
-  // A drawer key opens a field's editor as a click on its chip would. The labels open their popover from their chip,
-  // or from Add while the ticket has none.
+  // A drawer key opens a field's editor as a click on its chip would; the labels open their popover from their chip.
   const openField = (field) => {
     const chip = chipOf(field);
     chip?.scrollIntoView({ block: 'nearest' });
     if (field !== 'labels') chip?.click();
-    else if (chip) showPop('labels', chip);
-    else add('labels');
+    else if (pop.value?.field !== 'labels') showPop('labels', chip);
   };
 
-  // The chips move as fields are set and cleared, so the popover follows its anchor.
+  // A chip's width changes as its field is set or cleared, so the popover follows its anchor.
   watch(chips, () => nextTick(place));
   watch(
     () => ticket().code,
@@ -377,7 +348,6 @@ export const useTicketFields = (ticket, writes, els) => {
     pick,
     step,
     flushStep,
-    add,
     openField,
     pop,
     popPos,
