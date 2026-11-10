@@ -97,7 +97,7 @@ defineExpose({ openField });
         @pick="pick('priority', $event)"
         @step="step('priority', $event)"
       >
-        <template #prepend><PriorityMark v-if="ticket.priority" :level="prio" /></template>
+        <template v-if="ticket.priority" #prepend><PriorityMark :level="prio" /></template>
         <strong v-if="ticket.priority" class="ticket-meta-priority">{{ ticket.priority }}</strong>
         <Block v-else tag="span" class="ticket-meta-placeholder">No priority</Block>
       </FieldChip>
