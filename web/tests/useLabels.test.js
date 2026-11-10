@@ -2,8 +2,8 @@ import { describe, expect, it } from 'vitest';
 import { useLabels } from '@/composables/useLabels.js';
 
 describe('useLabels', () => {
-  it('gives each label the type of its color', () => {
-    const { labelType } = useLabels();
+  it('gives each label its color', () => {
+    const { labelColor } = useLabels();
     const expected = {
       editor: 'primary',
       bug: 'error',
@@ -15,6 +15,6 @@ describe('useLabels', () => {
       'Quality of Life': 'error',
       constructor: 'info',
     };
-    for (const [name, type] of Object.entries(expected)) expect(labelType(name)).toBe(type);
+    for (const [name, color] of Object.entries(expected)) expect(labelColor(name)).toBe(color);
   });
 });

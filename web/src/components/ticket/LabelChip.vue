@@ -19,12 +19,12 @@ const props = defineProps({
  */
 const emit = defineEmits(['close']);
 
-const { labelType } = useLabels();
+const { labelColor } = useLabels();
 </script>
 
 <template>
   <Chip
-    :color="labelType(props.label)"
+    :color="labelColor(props.label)"
     :size="props.size"
     :closable="props.closable"
     :close-label="`Remove label ${props.label}`"

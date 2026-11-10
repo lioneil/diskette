@@ -1,22 +1,22 @@
-// The type of each named label; a label outside them takes one of these types by a stable hash of the name.
-const LABEL_TYPES = { editor: 'primary', bug: 'error', models: 'success', ux: 'info', infra: 'warning' };
-const TYPES = Object.values(LABEL_TYPES);
+// The color of each named label; a label outside them takes one of these colors by a stable hash of the name.
+const LABEL_COLORS = { editor: 'primary', bug: 'error', models: 'success', ux: 'info', infra: 'warning' };
+const COLORS = Object.values(LABEL_COLORS);
 
-const labelType = (name) => {
-  if (Object.hasOwn(LABEL_TYPES, name)) return LABEL_TYPES[name];
+const labelColor = (name) => {
+  if (Object.hasOwn(LABEL_COLORS, name)) return LABEL_COLORS[name];
   let h = 0;
   for (let i = 0; i < name.length; i++) h = (h * 31 + name.charCodeAt(i)) >>> 0;
-  return TYPES[h % TYPES.length];
+  return COLORS[h % COLORS.length];
 };
 
 /**
- * Provides the type of a label. A few label names have a type of their own; a label outside them takes one of those
- * types by a stable hash of the name.
+ * Provides the color of a label. A few label names have a color of their own; a label outside them takes one of those
+ * colors by a stable hash of the name.
  *
  * @returns {{
- *   labelType: (name: string) => 'primary' | 'error' | 'success' | 'info' | 'warning',
- * }} The function that returns the type of a label name.
+ *   labelColor: (name: string) => 'primary' | 'error' | 'success' | 'info' | 'warning',
+ * }} The function that returns the color of a label name.
  */
 export const useLabels = () => {
-  return { labelType };
+  return { labelColor };
 };
