@@ -4,8 +4,8 @@ type: feature
 priority: Medium
 reporter: lioneil
 created: 2026-11-02T00:55:19+08:00
-updated: 2026-11-10T17:24:21+08:00
-points: 3
+updated: 2026-11-10T18:10:08+08:00
+points: 5
 sprint: SPRINT-0004
 rank: 19121
 ---
@@ -28,7 +28,7 @@ As someone working tickets in the drawer, I want every field in the same place o
 
 1. [ ] The fields show in this order on every ticket: Assignee, Priority, Points, Due date, Labels. The Type chip stays last until DEV-0060 removes it.
 2. [ ] An empty field shows its slot with a dim placeholder: "Unassigned", "No priority", "No points", "No due date", "No labels". An empty Points and an empty Labels show no glyph, and an empty Priority shows no priority mark.
-3. [ ] Setting or clearing a field changes its value in place; no field appears, disappears or moves.
+3. [ ] Setting or clearing a field changes its value in place; no field appears, disappears or moves. Points can be cleared from the drawer, the CLI, MCP and the API.
 4. [ ] The Add menu ("Add a field") is removed, with the code that only it used (`lateItems`, `pickLate`, `ADD_LABEL`, `ADD_ICON` and the `late` menu in `useTicketFields.js` and `TicketMeta.vue`).
 5. [ ] Points, Due date and Labels open their popovers from their chips whether set or empty, as they do today once set.
 6. [ ] `A`, `P` and `L` open the Assignee, Priority and Labels fields as today.
@@ -77,7 +77,7 @@ A field changed from the CLI, an agent or another browser updates in place on th
 
 #### CLI, MCP and API parity
 
-Unchanged
+Clearing points: `diskette edit CODE --points ""`, `"points": null` in `PATCH /api/v1/tickets/{code}`, and `clear_points: true` in the MCP `ticket_edit` tool. The order and placeholders are browser only.
 
 #### Bulk operations
 
@@ -85,7 +85,7 @@ N/A: the fields edit the one open ticket; the Planning page edits a selection.
 
 #### Documentation
 
-N/A
+The `diskette edit --help` text for `--points`: "story points, or empty to clear".
 
 ### Out of Scope
 
@@ -94,5 +94,6 @@ N/A
 
 ### Additional Information
 
+- Clearing points was added on 2026-11-10, when the browser check found no way back to "No points" in any layer; decided with the user.
 - Requested on 2026-11-02. Decided with the user: every field always shows, and the Add menu goes.
 - Blocked by DEV-0061, which takes Sprint and Parent out of the fields. Related: DEV-0060, DEV-0062, DEV-0064.

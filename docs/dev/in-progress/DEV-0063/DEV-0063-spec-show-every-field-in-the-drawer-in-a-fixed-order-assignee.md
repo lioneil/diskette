@@ -10,6 +10,7 @@
 - **The shortcut in the tooltip.** The Assignee, Priority and Labels chips pass `shortcut` "A", "P" and "L" to `FieldChip`, so their tooltips end with the key and they carry `aria-keyshortcuts`, as the ticket's Accessibility section asks. `FieldChip.vue` already builds both from `shortcut` (`tip` and the `aria-keyshortcuts` binding).
 - **The Add menu goes.** Removed from `useTicketFields.js`: `OPTIONAL` (replaced by `FIELDS`), `ADD_LABEL`, `ADD_ICON` with the `IconHash` and `IconTag` imports, `isSet`, `menus.add`, `slotAfter`, `add`, and the fallbacks to the Add chip in `refocus`, `place`, `closePop` and `openField`. Removed from `TicketMeta.vue`: the dashed Add `FieldChip` and the `IconPlus` import. The `lateItems`, `pickLate` and `late` menu named in the ticket were already removed by an earlier change; `menus.add` and `add` are what is left of them.
 - **The popover chips lose their dead menu bindings.** Since the Sprint and Parent chips left the row, no popover chip has a `menu`, so the loop's `items`, `@pick` and `@step` bindings and the `menu?` key in the `chips` type are removed.
+- **Clearing points.** Added on 2026-11-10 with the user, after the browser check found that points, once set, could not be cleared from the web, the API, MCP or the CLI. The domain `Edit` gets `ClearPoints bool`, which removes the `points:` key; giving both `ClearPoints` and `Points` is refused with "give points or clear them, not both". `PATCH /api/v1/tickets/{code}` clears on `"points": null` (JSON merge patch) and keeps the value when `points` is absent. The MCP `ticket_edit` tool takes `clear_points` ("remove the story points"), since the SDK cannot tell null from absent. `diskette edit --points ""` clears, as `--due ""` does; the flag help reads "story points, or empty to clear", and a value that is not a whole number is refused with "points must be a whole number". In the drawer, saving an empty Points field on a ticket with points sends `{ points: null }`, closes the popover and toasts "<CODE> has no points".
 - **Bulk operations.** N/A: the fields edit the one open ticket; the Planning page edits a selection. Added to the ticket's Feature checklist.
 
 ## User Stories
@@ -20,6 +21,7 @@
 | US-2 | As someone reading a ticket, I want an empty field to show a dim placeholder, so that I see it is empty and not missing. | "Unassigned" and a bold "None" only. | this ticket |
 | US-3 | As a writer, I want to click an empty field, or press `A`, `P` or `L`, to set it, so that I need no Add menu. | Add, then the field's popover. | this ticket |
 | US-4 | As a writer, I want setting or clearing a field to change only its value, so that nothing moves under my pointer. | Chips appear and disappear. | this ticket |
+| US-4b | As someone editing a ticket from the drawer, the CLI, MCP or the API, I want to clear its points, so that an estimate set by mistake can be removed. | No layer can clear points. | this ticket |
 | US-5 | As a viewer without write access, I want the same fields, order and placeholders as plain text, so that I read every ticket the same way. | Only the set fields. | this ticket |
 | US-6 | As a writer, I want to change the type from the Type chip, last in the row, until the header's type glyph takes it over. | The Type chip is first. | this ticket; DEV-0060 removes the chip |
 
@@ -86,6 +88,7 @@ Flex.ticket-meta-fields (wrap, gap small, role group, "Ticket fields")
 5. Points, Due date and Labels open their popovers from their chips whether set or empty.
 6. `A`, `P` and `L` open the Assignee, Priority and Labels fields; their tooltips end with the key and they carry `aria-keyshortcuts`.
 7. A viewer without write access sees the same fields, order and placeholders as plain text.
+8. Points can be cleared from the drawer (an empty Points field saved), the CLI (`edit --points ""`), MCP (`clear_points`) and the API (`"points": null`); the ticket file loses its `points:` key and the chip reads "No points".
 
 ## Verification Plan
 
@@ -94,7 +97,12 @@ Flex.ticket-meta-fields (wrap, gap small, role group, "Ticket fields")
 - **Expectations:** `chips` always holds points, due and labels in that order, with the placeholder texts and names above when empty and today's when set; `menus` has no `add`; `openField('labels')` opens the labels popover from the empty Labels chip; `openField` of a menu field clicks its chip.
 - **Verified when:** `npm test`, `npm run lint`, `npm run lint:rules` and `npm run build` in `web/` pass, with tests covering each expectation.
 
-### VP-2: The fields on the running board (covers AC 1 to 7)
+### VP-2: The fields on the running board (covers AC 1 to 8)
 - **Preconditions:** a scratch board served from this branch's build, with a ticket that has every field set and a ticket with none of them set.
 - **Expectations:** both tickets show the six chips in the same order; the empty one shows the dim placeholders with no priority mark; setting and clearing points, a due date and a label from the empty chips keeps every chip in place; `A`, `P` and `L` open their fields and the tooltips show the keys; no Add chip; at 390 px the row wraps in order with no page scroll; a read-only board (served with `--host` set to the machine's LAN address and opened at that address) shows the same row as plain text.
 - **Verified when:** each expectation is observed on the running board at 1440 px and 390 px, and the user sees the look in both themes.
+
+### VP-3: Clearing points in every layer (covers AC 8)
+- **Preconditions:** the Go and web test suites run.
+- **Expectations:** the domain clear removes `points:` and refuses points with a clear; `PATCH` with `"points": null` clears and without `points` keeps; MCP `clear_points` clears; `edit --points ""` clears and `--points abc` is refused; `savePoints` with an empty field sends `points: null` only when the ticket has points.
+- **Verified when:** `go test ./...` and `npx vitest run` pass with tests covering each expectation, and `diskette edit CODE --points ""` on a scratch board removes the key from the file.

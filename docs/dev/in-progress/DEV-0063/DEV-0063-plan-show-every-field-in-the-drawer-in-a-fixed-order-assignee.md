@@ -8,6 +8,8 @@ Feature plan. Spec: `DEV-0063-spec-show-every-field-in-the-drawer-in-a-fixed-ord
 - Modify: `web/src/components/ticket/TicketMeta.vue`: the `.ticket-meta-fields` row (the Type, Priority and Assignee `FieldChip`s, the `v-for="c in chips"` chip and the dashed Add chip), the imports, the destructured `add`, the header comment and the `.ticket-meta-unassigned` style.
 - Modify: `web/tests/useTicketFieldsOpen.test.js`: the `setup` helper, the test "opens the labels popover from Add while the ticket has no labels" and the `describe('the Add menu')` block.
 - Read only: `web/src/components/ticket/FieldChip.vue`: `shortcut` prop, `tip` computed and the `aria-keyshortcuts` binding, which already give the tooltip key and the attribute.
+- Modify: `internal/domain/update.go` (`Edit`, `Update`), `internal/httpserver/writes.go` (`editRequest` and the PATCH handler's `domain.Edit`), `internal/mcpserver/tools.go` (the edit input struct and its `domain.Edit`), `internal/cli/edit.go` (the `--points` flag): clearing points.
+- Test: `internal/domain/domain_test.go`, `internal/httpserver/writes_test.go`, `internal/mcpserver/server_test.go`, `internal/cli/edit_test.go`, `web/tests/useTicketFieldsOpen.test.js`.
 - Read only: `web/src/composables/useDrawerShortcuts.js`: `A`, `P` and `L` call `fields.value?.openField('assignee' | 'priority' | 'labels')`; unchanged.
 
 ## Confidence notes
@@ -26,6 +28,7 @@ Feature plan. Spec: `DEV-0063-spec-show-every-field-in-the-drawer-in-a-fixed-ord
 - `shortcut` "A" on Assignee, "P" on Priority, "L" on Labels; none on Points, Due date or Type.
 - Every chip in the row keeps `variant="ghost"`.
 - Visible changes the user approved, and no others: the new order; the dim placeholders (an empty Priority reads "No priority" with no mark, where it read a bold "None"); no Add chip; the "(A)", "(P)" and "(L)" tooltip keys; the row wraps in order at narrow widths.
+- Clearing points, exactly: domain `Edit.ClearPoints bool` removes the `points:` key; `ClearPoints` with `Points` is refused as a validation error "give points or clear them, not both"; HTTP `"points": null` clears and an absent `points` keeps; MCP `clear_points` (jsonschema "remove the story points"); CLI `--points ""` clears, help "story points, or empty to clear", a value that is not a whole number refused as a validation error "points must be a whole number"; the drawer sends `{ points: null }` with the toast "<CODE> has no points".
 - Code and comments name no ticket codes, tasks or specs. Commits are Conventional Commits subjects with no trailer and no attribution of any kind.
 
 ## Phase 1: Every field in a fixed order
@@ -141,6 +144,63 @@ Covered by: User Testing Guide steps 2 to 9.
 1. `cd /storage/development/lioneil/diskette/web && npm run lint && npm run lint:rules && npx vitest run && npm run build`: all pass (VP-1).
 2. Drive the User Testing Guide below at 1440 px and 390 px (VP-2).
 
+## Phase 2: Clearing points
+
+### Task 3: Clear points in the domain, the API, MCP and the CLI
+
+**Kind:** core (ticket data written to disk through every entry point)
+**Breaking cases:** `PATCH` with `{"title":"x"}` must keep points while `{"points":null}` clears them (absent against null, targets a decoder that treats both as nil); `edit --points ""` on a ticket with no points must succeed and leave no `points:` key (an already-empty field, targets a write of an empty int)
+
+**Files:**
+- Modify: `internal/domain/update.go`, `internal/httpserver/writes.go`, `internal/mcpserver/tools.go`, `internal/cli/edit.go`
+- Test: `internal/domain/domain_test.go`, `internal/httpserver/writes_test.go`, `internal/mcpserver/server_test.go`, `internal/cli/edit_test.go`
+
+**Interfaces:**
+- Consumes: `func (s *Service) Update(code string, e Edit) (api.Ticket, error)`; `func (d *Doc) Delete(key string)` in `internal/store/doc.go`; `fail.New(fail.Validation, message, hint string) error`.
+- Produces: `domain.Edit` gains `ClearPoints bool`; `editRequest.Points` becomes a nullable int that records whether `points` was present and whether it was `null`; the MCP edit input gains ``ClearPoints bool `json:"clear_points,omitempty" jsonschema:"remove the story points"` ``.
+
+- [ ] **Step 1: Tests first.** Mirror each file's existing edit tests:
+  - domain: an `Edit{ClearPoints: true}` on a ticket with `points: 3` leaves the file with no `points:` line and `Get` returns `Points == nil`; `Edit{Points: &five, ClearPoints: true}` returns a `fail.Validation` error with the message "give points or clear them, not both" and leaves the file unchanged.
+  - HTTP: `PATCH /api/v1/tickets/{code}` with `{"points":null}` answers 200 with no `points` in the ticket; with `{"title":"Renamed"}` the ticket keeps its points; with `{"points":"x"}` answers 400.
+  - MCP: the edit tool with `clear_points: true` clears the points.
+  - CLI: `edit CODE --points ""` clears; `edit CODE --points 8` sets 8; `edit CODE --points abc` fails with "points must be a whole number".
+- [ ] **Step 2: Run them, watch them fail:** `cd /storage/development/lioneil/diskette && go test ./internal/domain/ ./internal/httpserver/ ./internal/mcpserver/ ./internal/cli/`. Each new test fails on its assertion (a compile error for a missing field does not count: add the field first, unused, then run). Record the first as `Failure seen`.
+- [ ] **Step 3: Implement.**
+  - `internal/domain/update.go`: `ClearPoints bool` on `Edit`, documented "ClearPoints removes the points; it cannot be given with Points."; the check joins the others before the write; the write is `if e.ClearPoints { d.Delete("points") }` next to the `SetInt`. Update the `Edit` comment so it states that points are cleared with `ClearPoints`.
+  - `internal/httpserver/writes.go`: a small type for `editRequest.Points` with `UnmarshalJSON` that sets a `present` flag, and on `null` leaves the value nil; the handler passes `Points` when a number came and `ClearPoints` when `null` came. `createRequest` is unchanged.
+  - `internal/mcpserver/tools.go`: `ClearPoints` on the edit input, passed to `domain.Edit`.
+  - `internal/cli/edit.go`: `--points` becomes a string flag with the help "story points, or empty to clear"; when changed, "" sets `e.ClearPoints`, a whole number sets `e.Points`, anything else returns `fail.New(fail.Validation, "points must be a whole number", "")`. Negative numbers still reach `checkPoints`.
+- [ ] **Step 4: Run them, watch them pass:** the same command, then `gofmt -l .` prints nothing, `go vet ./...` and `go test ./...` pass.
+- [ ] **Step 5: Commit:** `git commit -m "feat: clear a ticket's points from the CLI, MCP and the API"`.
+
+### Task 4: Clear points from the drawer
+
+**Kind:** core (what the drawer writes)
+**Breaking cases:** an empty field saved on a ticket with no points must send nothing and put the draft back (an already-empty field, targets a needless write); a field holding only spaces must count as empty (input away from convenient values)
+
+**Files:**
+- Modify: `web/src/composables/useTicketFields.js` (`savePoints`)
+- Test: `web/tests/useTicketFieldsOpen.test.js`
+
+**Interfaces:**
+- Consumes: `writes.setFields(code: string, fields: object, toast: string) -> void`; `draft.value.points: string`; `closePop(refocusChip: boolean) -> void`.
+
+- [ ] **Step 1: Tests first**, in a new `describe('saving the points')` with the file's `beforeEach` and `afterEach`: with `setup({ points: 3 }, writes)`, open the points popover (`fields.togglePop('points')`), set `fields.draft.value.points = '  '`, call `fields.savePoints()`, and expect `writes.setFields` to have been called with `('DEV-0010', { points: null }, 'DEV-0010 has no points')` and `fields.pop.value` to be `null`; with `setup({}, writes)` and the same steps, expect `setFields` not to have been called.
+- [ ] **Step 2: Run them, watch the first fail:** `cd /storage/development/lioneil/diskette/web && npx vitest run tests/useTicketFieldsOpen.test.js`; record `Failure seen`.
+- [ ] **Step 3: Implement:** in `savePoints`, when the trimmed text is empty and the input reports no `badInput`: if the ticket has points, send ``writes.setFields(t.code, { points: null }, `${t.code} has no points`)`` and `closePop(true)`; otherwise keep today's reset and select. Update the function's comment to say an empty field clears the points.
+- [ ] **Step 4: Run them, watch them pass**, then `npm run lint && npm run lint:rules && npx vitest run && npm run build`.
+- [ ] **Step 5: Commit:** `git commit -m "feat(web): clear a ticket's points from the drawer"`.
+
+### Testing
+
+- [ ] **Unit** · Go: the domain clear and refusal, HTTP null against absent, MCP `clear_points`, CLI `--points ""` and `abc`; web: `savePoints` with an empty field.
+- [x] **Feature** · N/A: the HTTP tests above run the real handler and store; the drawer is checked in the User Testing Guide.
+- [ ] **Verification** · Spec VP-3: tick only after its Verified when holds.
+
+##### Manual *(covers VP-3)*
+1. `cd /storage/development/lioneil/diskette && gofmt -l . && go vet ./... && go test ./... && cd web && npx vitest run`: all pass.
+2. On the scratch board in `/tmp/diskette-board` (set up in the User Testing Guide's Setup), run `/tmp/diskette edit DEV-0063 --points ""`, then `grep -c '^points:' "$(/tmp/diskette find DEV-0063 | cut -f2)"` prints 0. Put it back with `/tmp/diskette edit DEV-0063 --points 5`.
+
 ## User Testing Guide
 
 ### Setup
@@ -148,18 +208,19 @@ Covered by: User Testing Guide steps 2 to 9.
 2. Copy the repository to a scratch folder, fill every field on DEV-0063, and take the priority off DEV-0005: `rsync -a --exclude node_modules --exclude .git --exclude web ./ /tmp/diskette-board/ && cd /tmp/diskette-board && /tmp/diskette edit DEV-0063 --assignee lioneil --priority High --points 5 --due 2026-11-03 --label ui --label drawer && sed -i '/^priority:/d' "$(/tmp/diskette find DEV-0005 | cut -f2)"`.
 3. Serve it in the foreground: `/tmp/diskette serve --port 7791`, then open http://127.0.0.1:7791/board/DEV-0063.
 
-### Walkthrough *(covers VP-2)*
+### Walkthrough *(covers VP-2, VP-3)*
 1. DEV-0063's fields row reads, left to right: lioneil (avatar), High (priority mark, bold), 5 points, Due Nov 3 (calendar glyph, red because it is overdue), the ui and drawer label chips, Feature (type glyph). No dashed Add chip.
 2. Open http://127.0.0.1:7791/board/DEV-0005: the row reads "Unassigned" (empty avatar), "No priority" (no mark), "No points", "No due date" (calendar glyph), "No labels", Feature. Every placeholder is in the dim text color, and the chips are in the same places as on DEV-0063.
 3. Hover each chip on DEV-0005: the tooltips read "Assignee: Unassigned (A)", "Priority: None (P)", "Points: none", "Due: none", "Labels: none (L)", "Type: Feature".
-4. Click "No points", type 8, press Enter: the toast confirms, the chip reads "8 points", and no other chip moves. Click it again, clear the field, press Enter: it reads "No points" again.
+4. Click "No points", type 8, press Enter: the toast confirms, the chip reads "8 points", and no chip appears, disappears or changes place in the order. Click it again, clear the field, press Enter: the toast reads "DEV-0005 has no points" and the chip reads "No points" again.
 5. Click "No due date", pick 2026-11-27, press Enter: the chip reads "Due Nov 27" in the normal text color. Click it and press "Clear date": it reads "No due date" again, in the same place.
 6. Press `L`: the labels popover opens under the "No labels" chip. Add the label `qa`, press Escape: the chip shows the `qa` label chip and focus is back on it. Press `L` again, remove `qa`, press Escape: "No labels" again.
-7. Press `P`: the Priority menu opens; pick Low. The chip shows the Low mark and a bold "Low". Press `A` and pick lioneil: the avatar and "lioneil" show.
+7. Press `P`: the Priority menu opens; pick Low. The chip shows the Low mark and a bold "Low". Press `A` and click lioneil (the menu opens on the checked "Unassigned"): the avatar and "lioneil" show.
 8. Press Tab from the title until the Assignee chip is focused; the next Tabs go Priority, Points, Due date, Labels, Type, in that order, each with the focus ring.
 9. Narrow the window to about 390 px: the row wraps onto two lines in the same order, and the page does not scroll sideways.
-10. Switch to the dark theme in Settings and repeat steps 1 and 2: the placeholders are dim and readable.
-11. Read-only, on a second device such as a phone: stop the server, start it with `/tmp/diskette serve --port 7791 --host <this machine's LAN address>` (find it with `hostname -I`), and open `http://<LAN address>:7791/board/DEV-0005` on the other device: the same six fields in the same order, as plain text, with the placeholders, and none opens a menu or a popover.
+10. In a terminal in `/tmp/diskette-board`, run `/tmp/diskette edit DEV-0063 --points ""`: within a second, DEV-0063's Points chip reads "No points" on the open board without a reload. Run `/tmp/diskette edit DEV-0063 --points 5` to put it back.
+11. Switch to the dark theme in Settings and repeat steps 1 and 2: the placeholders are dim and readable.
+12. Read-only, on a second device such as a phone: stop the server, start it with `/tmp/diskette serve --port 7791 --host <this machine's LAN address>` (find it with `hostname -I`), and open `http://<LAN address>:7791/board/DEV-0005` on the other device: the same six fields in the same order, as plain text, with the placeholders, and none opens a menu or a popover.
 
 ### Cleanup
 1. Stop the server with Ctrl+C and delete `/tmp/diskette-board`.
