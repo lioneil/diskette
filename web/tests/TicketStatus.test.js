@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 import { createApp, h, nextTick } from 'vue';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import TicketStatus from '@/components/ticket/TicketStatus.vue';
 import { useMeta } from '@/composables/useMeta.js';
 
@@ -8,11 +8,12 @@ let app;
 let status;
 const host = document.createElement('div');
 const ticket = { code: 'DEV-0001', column: 'waiting-on-review' };
+const todo = { code: 'DEV-0001', column: 'todo' };
 
 // Renders the status for a board that can or cannot be written, and returns the host.
-async function mount(canWrite) {
+async function mount(canWrite, props = { ticket, writes: null }) {
   useMeta().meta.value = { can_write: canWrite, columns: [{ name: 'todo' }, { name: 'waiting-on-review' }] };
-  app = createApp({ render: () => h(TicketStatus, { ticket, writes: null, ref: (r) => (status = r) }) });
+  app = createApp({ render: () => h(TicketStatus, { ...props, ref: (r) => (status = r) }) });
   app.mount(host);
   await nextTick();
   return host;
@@ -39,5 +40,19 @@ describe('TicketStatus', () => {
     status.open();
     await nextTick();
     expect(el.querySelector('button').getAttribute('aria-expanded')).toBe('true');
+  });
+
+  it('moves the ticket to the column picked in its menu', async () => {
+    const writes = { move: vi.fn(), setFields: vi.fn(), preview: vi.fn() };
+    const el = await mount(true, { ticket: todo, writes });
+    status.open();
+    await nextTick();
+    const row = [...document.body.querySelectorAll('[role^="menuitem"]')].find((r) =>
+      r.textContent.includes('Waiting on review'),
+    );
+    row.click();
+    await nextTick();
+    expect(writes.move).toHaveBeenCalledWith('DEV-0001', 'waiting-on-review', null);
+    expect(el.querySelector('button')).not.toBeNull();
   });
 });

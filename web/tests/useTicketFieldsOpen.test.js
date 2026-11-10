@@ -15,7 +15,7 @@ let scope;
 
 // The drawer's chips as the fields composable finds them, by their data-f attribute.
 function setup(labels, writes = { move() {}, setFields() {}, preview() {} }) {
-  document.body.innerHTML = `<div id="root"><button data-f="column">Done</button>${
+  document.body.innerHTML = `<div id="root"><button data-f="priority">Medium</button>${
     labels.length ? '<button data-f="labels">Labels</button>' : ''
   }<button data-f="add">Add</button></div>`;
   const els = { root: ref(document.getElementById('root')), late: ref(null), pop: ref(null) };
@@ -35,8 +35,8 @@ describe('opening a field from a drawer key', () => {
 
   it('clicks the chip of a menu field', () => {
     const fields = setup([]);
-    const click = vi.spyOn(document.querySelector('[data-f="column"]'), 'click');
-    fields.openField('column');
+    const click = vi.spyOn(document.querySelector('[data-f="priority"]'), 'click');
+    fields.openField('priority');
     expect(click).toHaveBeenCalled();
   });
 

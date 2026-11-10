@@ -129,6 +129,13 @@ describe('the ticket drawer keys', () => {
     expect(deps.menu.value.open).toHaveBeenCalled();
   });
 
+  it('ignores a second status key while its menu is open', () => {
+    press('m');
+    document.body.insertAdjacentHTML('beforeend', '<div data-popover="menu"></div>');
+    press('m');
+    expect(deps.status.value.open).toHaveBeenCalledTimes(1);
+  });
+
   it('copies the link and the file path', () => {
     press('y');
     press('Y', { shiftKey: true });
