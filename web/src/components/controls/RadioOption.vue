@@ -23,7 +23,7 @@ const { describedBy } = useDescribedBy({ hintId, hasHint });
 
 <template>
   <Block class="radio-option">
-    <ControlSelection v-model="model" kind="radio" :name="name" :value="props.value" :aria-describedby="describedBy">
+    <ControlSelection v-model="model" type="radio" :name="name" :value="props.value" :aria-describedby="describedBy">
       <template #visual="{ checked }">
         <Sheet tag="span" border border-color="strong" rounded="pill" class="radio-option-dot">
           <Flex tag="span" align="center" justify="center" class="radio-option-dot-row">

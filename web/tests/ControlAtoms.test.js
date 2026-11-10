@@ -112,7 +112,7 @@ describe('ControlGroup', () => {
 
 describe('ControlSelection', () => {
   it('sends class to the label and other attributes to the input', () => {
-    const el = mount(ControlSelection, { kind: 'radio', value: 'a', class: 'mine', name: 'choice' });
+    const el = mount(ControlSelection, { type: 'radio', value: 'a', class: 'mine', name: 'choice' });
     const label = el.querySelector('label.control-selection');
     expect(label.classList.contains('mine')).toBe(true);
     const input = label.querySelector('input.control-selection-input');
@@ -125,7 +125,7 @@ describe('ControlSelection', () => {
     let seen;
     mount(
       ControlSelection,
-      { kind: 'radio', value: 'a', modelValue: 'a' },
+      { type: 'radio', value: 'a', modelValue: 'a' },
       {
         visual: ({ checked }) => {
           seen = checked;
@@ -140,7 +140,7 @@ describe('ControlSelection', () => {
   it('updates its model on change', async () => {
     const model = ref('');
     const el = mount(ControlSelection, {
-      kind: 'radio',
+      type: 'radio',
       value: 'a',
       modelValue: model.value,
       'onUpdate:modelValue': (value) => {

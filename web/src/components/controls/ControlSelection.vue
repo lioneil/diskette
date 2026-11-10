@@ -4,8 +4,8 @@ import { useSelection } from '@/composables/useSelection.js';
 import { useSplitAttrs } from '@/composables/useSplitAttrs.js';
 
 const props = defineProps({
-  /** The kind of control: `checkbox` or `radio`. */
-  kind: { type: /** @type {import('vue').PropType<'checkbox' | 'radio'>} */ (String), required: true },
+  /** The type of control: `checkbox` or `radio`. */
+  type: { type: /** @type {import('vue').PropType<'checkbox' | 'radio'>} */ (String), required: true },
   /** The value a radio, or a checkbox in a group, stands for. */
   value: { type: null, default: undefined },
   /** The model value of a checked single checkbox. */
@@ -16,7 +16,7 @@ const props = defineProps({
 const model = defineModel({ type: null, default: undefined });
 const { isChecked, select } = useSelection({
   model,
-  kind: toRef(props, 'kind'),
+  type: toRef(props, 'type'),
   value: toRef(props, 'value'),
   trueValue: toRef(props, 'trueValue'),
   falseValue: toRef(props, 'falseValue'),
@@ -29,7 +29,7 @@ defineOptions({ inheritAttrs: false });
   <label class="control-selection" v-bind="rootAttrs">
     <input
       class="control-selection-input"
-      :type="props.kind"
+      :type="props.type"
       :checked="isChecked"
       v-bind="elementAttrs"
       @change="select(/** @type {HTMLInputElement} */ ($event.target).checked)"
