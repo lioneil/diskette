@@ -77,7 +77,7 @@ A field changed from the CLI, an agent or another browser updates in place on th
 
 #### CLI, MCP and API parity
 
-Clearing points: `diskette edit CODE --points ""`, `"points": null` in `PATCH /api/v1/tickets/{code}`, and `clear_points: true` in the MCP `ticket_edit` tool. The order and placeholders are browser only.
+Clearing points: `diskette edit CODE --points ""`, `"points": null` in `PATCH /api/v1/tickets/{code}`, and `clear_points: true` in the MCP `ticket_update` tool. The order and placeholders are browser only.
 
 #### Bulk operations
 
