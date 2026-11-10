@@ -54,6 +54,7 @@ defineExpose({ open });
 
 <style scoped>
 .ticket-status-title {
+  display: block;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
