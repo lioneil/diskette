@@ -15,8 +15,8 @@ import { makeVariantProps } from '@/props/makeVariantProps.js';
 
 // One of a ticket's fields as a compact chip: the slot holds its glyph and value, and label, such as
 // "Priority: High", is its accessible name and tooltip. With items it opens that menu; without, it emits open for
-// the popover it opens, and expanded says the popover is shown. readOnly makes it plain text, and to makes it
-// a link instead.
+// the popover it opens, and expanded says the popover is shown. A shortcut is added to the tooltip of a chip that
+// opens something. readOnly makes it plain text, and to makes it a link instead.
 const props = defineProps({
   ...makeTypeProps(),
   ...makeVariantProps({ variant: { default: 'outline' } }),
@@ -44,6 +44,8 @@ const props = defineProps({
   to: { type: String, default: null },
   /** Draws the border dashed and the label dim until hover, for an add action. */
   dashed: { type: Boolean, default: false },
+  /** The key that opens the chip's menu or popover, shown in its tooltip and as aria-keyshortcuts. */
+  shortcut: { type: String, default: null },
 });
 
 /**
@@ -55,6 +57,7 @@ const emit = defineEmits(['pick', 'step', 'open']);
 defineOptions({ inheritAttrs: false });
 
 const name = computed(() => props.label.split(': ')[0]);
+const tip = computed(() => (props.shortcut ? `${props.label} (${props.shortcut})` : props.label));
 const opens = computed(() => `Open ${name.value.toLowerCase()} `);
 
 const { variantClass, typeAttrs } = useVariant(props, 'field-chip');
@@ -100,8 +103,9 @@ const chipClass = computed(() => ['field-chip', variantClass.value, { 'field-chi
         :data-f="field"
         aria-haspopup="menu"
         :aria-expanded="open"
+        :aria-keyshortcuts="shortcut || undefined"
         :aria-label="label"
-        :title="label"
+        :title="tip"
         @click="toggle"
         @keydown="keys"
       >
@@ -139,8 +143,9 @@ const chipClass = computed(() => ['field-chip', variantClass.value, { 'field-chi
     :data-f="field"
     aria-haspopup="dialog"
     :aria-expanded="expanded"
+    :aria-keyshortcuts="shortcut || undefined"
     :aria-label="label"
-    :title="label"
+    :title="tip"
     @click="emit('open')"
   >
     <FieldChipContent>
