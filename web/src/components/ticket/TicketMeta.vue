@@ -7,7 +7,6 @@ import Button from '@/components/controls/Button.vue';
 import Avatar from '@/components/images/Avatar.vue';
 import TextField from '@/components/controls/TextField.vue';
 import IconCalendar from '@/components/icons/IconCalendar.vue';
-import IconPlus from '@/components/icons/IconPlus.vue';
 import RelativeTime from '@/components/controls/RelativeTime.vue';
 import FieldChip from './FieldChip.vue';
 import LabelChip from './LabelChip.vue';
@@ -17,8 +16,8 @@ import { useFormat } from '@/composables/useFormat.js';
 import { useTicketFields } from '@/composables/useTicketFields.js';
 import { useTicketMeta } from '@/composables/useTicketMeta.js';
 
-// The ticket's fields as one wrapping row of chips under the title, then a quiet line of who opened it and when.
-// The four core fields always show; the others show once set, and Add offers the ones still empty.
+// The ticket's fields as one wrapping row of chips under the title, in a fixed order whether set or empty, then a quiet
+// line of who opened it and when.
 const props = defineProps({
   /** The ticket whose fields are shown. */
   ticket: { type: /** @type {import('vue').PropType<import('@/api/tickets.js').Detail>} */ (Object), required: true },
@@ -47,7 +46,6 @@ const {
   pick,
   step,
   flushStep,
-  add,
   openField,
   pop: shown,
   popPos,
@@ -73,32 +71,9 @@ defineExpose({ openField });
   <Block ref="rootBox" @focusout="flushStep">
     <Flex wrap gap="small" role="group" aria-label="Ticket fields" class="ticket-meta-fields">
       <FieldChip
-        field="type"
-        variant="ghost"
-        :label="names.type"
-        :items="canWrite ? menus.type : null"
-        :read-only="!canWrite"
-        @pick="pick('type', $event)"
-        @step="step('type', $event)"
-      >
-        <template #prepend><TypeGlyph :ticket-type="ticket.type" size="default" /></template>
-        {{ cap(ticket.type) }}
-      </FieldChip>
-      <FieldChip
-        field="priority"
-        variant="ghost"
-        :label="names.priority"
-        :items="canWrite ? menus.priority : null"
-        :read-only="!canWrite"
-        @pick="pick('priority', $event)"
-        @step="step('priority', $event)"
-      >
-        <template #prepend><PriorityMark :level="prio" /></template>
-        <strong class="ticket-meta-priority">{{ ticket.priority || 'None' }}</strong>
-      </FieldChip>
-      <FieldChip
         field="assignee"
         variant="ghost"
+        shortcut="A"
         :label="names.assignee"
         :items="canWrite ? menus.assignee : null"
         :read-only="!canWrite"
@@ -110,7 +85,21 @@ defineExpose({ openField });
           <Avatar v-else nobody title="Unassigned" size="small" />
         </template>
         <template v-if="ticket.assignee">{{ ticket.assignee }}</template>
-        <Block v-else tag="span" class="ticket-meta-unassigned">Unassigned</Block>
+        <Block v-else tag="span" class="ticket-meta-placeholder">Unassigned</Block>
+      </FieldChip>
+      <FieldChip
+        field="priority"
+        variant="ghost"
+        shortcut="P"
+        :label="names.priority"
+        :items="canWrite ? menus.priority : null"
+        :read-only="!canWrite"
+        @pick="pick('priority', $event)"
+        @step="step('priority', $event)"
+      >
+        <template #prepend><PriorityMark v-if="ticket.priority" :level="prio" /></template>
+        <strong v-if="ticket.priority" class="ticket-meta-priority">{{ ticket.priority }}</strong>
+        <Block v-else tag="span" class="ticket-meta-placeholder">No priority</Block>
       </FieldChip>
 
       <FieldChip
@@ -120,31 +109,30 @@ defineExpose({ openField });
         variant="ghost"
         :field="c.field"
         :label="c.label"
-        :items="canWrite && c.menu ? menus[c.menu] : null"
+        :shortcut="c.field === 'labels' ? 'L' : null"
         :expanded="shown?.field === c.field"
         :read-only="!canWrite"
-        @pick="pick(c.field, $event)"
-        @step="step(c.field, $event)"
         @open="togglePop(c.field)"
       >
         <template v-if="c.field === 'due'" #prepend><IconCalendar size="small" /></template>
-        <Flex v-if="c.field === 'labels'" tag="span" inline gap="x-small">
+        <Flex v-if="c.field === 'labels' && !c.empty" tag="span" inline gap="x-small">
           <LabelChip v-for="l in ticket.labels" :key="l" :label="l" />
         </Flex>
+        <Block v-else-if="c.empty" tag="span" class="ticket-meta-placeholder">{{ c.text }}</Block>
         <template v-else>{{ c.text }}</template>
       </FieldChip>
 
       <FieldChip
-        v-if="canWrite && menus.add.length"
-        dashed
-        field="add"
-        label="Add a field"
-        :items="menus.add"
-        role="menuitem"
-        @pick="add"
+        field="type"
+        variant="ghost"
+        :label="names.type"
+        :items="canWrite ? menus.type : null"
+        :read-only="!canWrite"
+        @pick="pick('type', $event)"
+        @step="step('type', $event)"
       >
-        <template #prepend><IconPlus size="small" /></template>
-        Add
+        <template #prepend><TypeGlyph :ticket-type="ticket.type" size="default" /></template>
+        {{ cap(ticket.type) }}
       </FieldChip>
     </Flex>
 
@@ -248,7 +236,7 @@ defineExpose({ openField });
 .ticket-meta-fields {
   margin: 0 0 8px;
 }
-.ticket-meta-unassigned {
+.ticket-meta-placeholder {
   color: var(--text-dim);
 }
 .ticket-meta-priority {
