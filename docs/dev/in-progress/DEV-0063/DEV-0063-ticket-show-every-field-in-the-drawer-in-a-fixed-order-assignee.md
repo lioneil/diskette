@@ -4,7 +4,7 @@ type: feature
 priority: Medium
 reporter: lioneil
 created: 2026-11-02T00:55:19+08:00
-updated: 2026-11-10T09:29:36+08:00
+updated: 2026-11-10T17:24:21+08:00
 points: 3
 sprint: SPRINT-0004
 rank: 19121
@@ -26,7 +26,7 @@ As someone working tickets in the drawer, I want every field in the same place o
 
 ### Acceptance Criteria
 
-1. [ ] The fields show in this order on every ticket: Assignee, Priority, Points, Due date, Labels.
+1. [ ] The fields show in this order on every ticket: Assignee, Priority, Points, Due date, Labels. The Type chip stays last until DEV-0060 removes it.
 2. [ ] An empty field shows its slot with a dim placeholder: "Unassigned", "No priority", "No points", "No due date", "No labels". An empty Points and an empty Labels show no glyph, and an empty Priority shows no priority mark.
 3. [ ] Setting or clearing a field changes its value in place; no field appears, disappears or moves.
 4. [ ] The Add menu ("Add a field") is removed, with the code that only it used (`lateItems`, `pickLate`, `ADD_LABEL`, `ADD_ICON` and the `late` menu in `useTicketFields.js` and `TicketMeta.vue`).
@@ -78,6 +78,10 @@ A field changed from the CLI, an agent or another browser updates in place on th
 #### CLI, MCP and API parity
 
 Unchanged
+
+#### Bulk operations
+
+N/A: the fields edit the one open ticket; the Planning page edits a selection.
 
 #### Documentation
 
