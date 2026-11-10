@@ -14,6 +14,8 @@ const props = defineProps({
     type: /** @type {import('vue').PropType<'x-small' | 'small' | 'default' | 'large' | 'x-large'>} */ (String),
     default: 'small',
   },
+  /** Draws the glyph in the dim color in place of the type's color. */
+  disabled: { type: Boolean, default: false },
 });
 
 const TYPE_ICON = { feature: IconLightbulb, task: IconSquareCheck, bug: IconBug, epic: IconZap };
@@ -28,13 +30,20 @@ const TYPE_CLASS = {
 </script>
 
 <template>
-  <Flex tag="span" inline :class="['type-glyph', TYPE_CLASS[props.ticketType]]">
+  <Flex
+    tag="span"
+    inline
+    :class="['type-glyph', props.disabled ? 'type-glyph-disabled' : TYPE_CLASS[props.ticketType]]"
+  >
     <component :is="TYPE_ICON[props.ticketType] || IconSquareCheck" :size="props.size" />
   </Flex>
 </template>
 
 <style scoped>
 .type-glyph {
+  color: var(--text-dim);
+}
+.type-glyph-disabled {
   color: var(--text-dim);
 }
 .type-glyph-feature {

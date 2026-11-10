@@ -92,7 +92,7 @@ describe('the shortcut table', () => {
   });
 
   it('lists the drawer group, and leaves its write rows out for a viewer without write access', () => {
-    expect(visibleGroups(true)[3].rows).toHaveLength(13);
+    expect(visibleGroups(true)[3].rows).toHaveLength(15);
     const labels = visibleGroups(false)[2].rows.map((r) => r.label);
     expect(labels).not.toContain('Edit the description');
     expect(labels).not.toContain('Move to another column');

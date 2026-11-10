@@ -5,12 +5,9 @@ import Flex from '@/components/containers/Flex.vue';
 import Popover from '@/components/containers/Popover.vue';
 import Button from '@/components/controls/Button.vue';
 import Avatar from '@/components/images/Avatar.vue';
-import DropMenu from '@/components/containers/DropMenu.vue';
 import TextField from '@/components/controls/TextField.vue';
 import IconCalendar from '@/components/icons/IconCalendar.vue';
-import IconCornerDownRight from '@/components/icons/IconCornerDownRight.vue';
 import IconPlus from '@/components/icons/IconPlus.vue';
-import IconTimer from '@/components/icons/IconTimer.vue';
 import RelativeTime from '@/components/controls/RelativeTime.vue';
 import FieldChip from './FieldChip.vue';
 import LabelChip from './LabelChip.vue';
@@ -36,7 +33,6 @@ const props = defineProps({
 
 const rootBox = useTemplateRef('rootBox');
 const root = computed(() => rootBox.value?.$el ?? null);
-const late = useTemplateRef('late');
 const popBox = useTemplateRef('popBox');
 const pop = computed(() => popBox.value?.$el ?? null);
 
@@ -51,8 +47,6 @@ const {
   pick,
   step,
   flushStep,
-  lateItems,
-  pickLate,
   add,
   openField,
   pop: shown,
@@ -70,7 +64,7 @@ const {
   clearDue,
   addLabel,
   removeLabel,
-} = useTicketFields(() => props.ticket, props.writes, { root, late, pop });
+} = useTicketFields(() => props.ticket, props.writes, { root, pop });
 
 defineExpose({ openField });
 </script>
@@ -129,16 +123,11 @@ defineExpose({ openField });
         :items="canWrite && c.menu ? menus[c.menu] : null"
         :expanded="shown?.field === c.field"
         :read-only="!canWrite"
-        :to="!canWrite && c.field === 'parent' ? `/board/${ticket.parent}` : null"
         @pick="pick(c.field, $event)"
         @step="step(c.field, $event)"
         @open="togglePop(c.field)"
       >
-        <template v-if="c.field !== 'points' && c.field !== 'labels'" #prepend>
-          <IconTimer v-if="c.field === 'sprint'" size="small" />
-          <IconCalendar v-else-if="c.field === 'due'" size="small" />
-          <IconCornerDownRight v-else size="small" />
-        </template>
+        <template v-if="c.field === 'due'" #prepend><IconCalendar size="small" /></template>
         <Flex v-if="c.field === 'labels'" tag="span" inline gap="x-small">
           <LabelChip v-for="l in ticket.labels" :key="l" :label="l" />
         </Flex>
@@ -173,8 +162,6 @@ defineExpose({ openField });
         </Flex>
       </template>
     </Flex>
-
-    <DropMenu v-if="canWrite" ref="late" :items="lateItems" role="menuitemradio" :keep-open="false" @pick="pickLate" />
 
     <Teleport to="body">
       <Transition name="ticket-meta-popover">

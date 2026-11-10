@@ -1,0 +1,69 @@
+<script setup>
+import { useTemplateRef } from 'vue';
+import Block from '@/components/containers/Block.vue';
+import { useComponentElement } from '@/composables/useComponentElement.js';
+import { useSlideGroup } from '@/composables/useSlideGroup.js';
+
+// A row of content that scrolls sideways when it does not fit, without a scrollbar. A fade at each edge shows that
+// more content is hidden past it.
+const scroller = useTemplateRef('scroller');
+const { moreStart, moreEnd } = useSlideGroup(useComponentElement(scroller));
+</script>
+
+<template>
+  <Block class="slide-group" :data-more-start="moreStart" :data-more-end="moreEnd">
+    <Block ref="scroller" class="slide-group-scroller"
+      ><Block class="slide-group-content"><slot /></Block
+    ></Block>
+  </Block>
+</template>
+
+<style scoped>
+.slide-group {
+  position: relative;
+  min-width: 0;
+}
+
+.slide-group-scroller {
+  overflow-x: auto;
+  scrollbar-width: none;
+  padding: 4px 2px;
+  margin: -4px -2px;
+}
+
+.slide-group-content {
+  width: max-content;
+}
+
+.slide-group-scroller::-webkit-scrollbar {
+  display: none;
+}
+
+.slide-group::before,
+.slide-group::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 28px;
+  pointer-events: none;
+  z-index: 1;
+  opacity: 0;
+  transition: opacity var(--dur-fast) var(--ease);
+}
+
+.slide-group::before {
+  left: 0;
+  background: linear-gradient(to right, var(--surface), transparent);
+}
+
+.slide-group::after {
+  right: 0;
+  background: linear-gradient(to left, var(--surface), transparent);
+}
+
+.slide-group[data-more-start='true']::before,
+.slide-group[data-more-end='true']::after {
+  opacity: 1;
+}
+</style>

@@ -4,13 +4,13 @@ import { createApp, h, nextTick, reactive, ref } from 'vue';
 import { useDropMenu } from '@/composables/useDropMenu.js';
 
 // Runs useDropMenu inside a mounted component, so its cleanup runs when the app unmounts.
-function setup(items, panel = ref(null), { role = 'menuitemradio', emit = () => {} } = {}) {
-  const props = reactive({ items, itemTitle: 'label', itemValue: 'key', role, keepOpen: false, name: '' });
+function setup(items, panel = ref(null), { role = 'menuitemradio', emit = () => {}, step, openOnArrow = false } = {}) {
+  const props = reactive({ items, itemTitle: 'label', itemValue: 'key', role, keepOpen: false, name: '', openOnArrow });
   const subPanel = ref(null);
   let result;
   const app = createApp({
     setup() {
-      result = useDropMenu(props, emit, panel, undefined, subPanel);
+      result = useDropMenu(props, emit, panel, step, subPanel);
       return () => h('div');
     },
   });
@@ -53,6 +53,43 @@ describe('hasGlyph', () => {
     await nextTick();
     expect(menu.hasGlyph.value).toBe(false);
     app.unmount();
+  });
+});
+
+describe('openOnArrow', () => {
+  afterEach(() => vi.restoreAllMocks());
+
+  const key = (name, extra = {}) => {
+    const trigger = { getBoundingClientRect: () => ({ top: 10, bottom: 40, left: 5, right: 100 }), focus() {} };
+    return { key: name, currentTarget: trigger, preventDefault: vi.fn(), ...extra };
+  };
+
+  it('opens a radio menu on Down with openOnArrow', () => {
+    const { menu } = setup(plain, ref(null), { openOnArrow: true });
+    const e = key('ArrowDown');
+    menu.triggerKeydown(e);
+    expect(menu.isOpen.value).toBe(true);
+    expect(e.preventDefault).toHaveBeenCalled();
+  });
+
+  it('emits no step for Up, Down, Home or End with openOnArrow', () => {
+    const step = vi.fn();
+    const { menu } = setup(plain, ref(null), { openOnArrow: true, step });
+    for (const name of ['ArrowUp', 'Home', 'End']) {
+      const e = key(name);
+      menu.triggerKeydown(e);
+      expect(e.preventDefault).not.toHaveBeenCalled();
+    }
+    expect(menu.isOpen.value).toBe(false);
+    menu.triggerKeydown(key('ArrowDown'));
+    expect(step).not.toHaveBeenCalled();
+  });
+
+  it('still steps with the arrows when openOnArrow is off', () => {
+    const step = vi.fn();
+    const { menu } = setup(plain, ref(null), { step });
+    menu.triggerKeydown(key('Home'));
+    expect(step).toHaveBeenCalledWith('manual');
   });
 });
 

@@ -44,6 +44,8 @@ const props = defineProps({
   keepOpen: { type: Boolean, default: true },
   /** What a screen reader hears before the new label when a radio menu steps its choice from the closed trigger. */
   name: { type: String, default: '' },
+  /** Whether Down on the closed trigger opens the menu, and the arrows do not step the choice. */
+  openOnArrow: { type: Boolean, default: false },
 });
 
 /**

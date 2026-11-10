@@ -4,7 +4,7 @@ type: feature
 priority: Medium
 reporter: lioneil
 created: 2026-11-02T00:55:19+08:00
-updated: 2026-11-10T09:29:54+08:00
+updated: 2026-11-10T14:48:07+08:00
 points: 5
 links: {blocks: [DEV-0063, DEV-0060]}
 sprint: SPRINT-0004
@@ -36,6 +36,8 @@ As someone working a ticket in the drawer, I want to see its epic and sprint at 
 7. [ ] The header is one line at every width. The status button (DEV-0062), Read the spec, more actions and close stay on the right, on the close button's row. The breadcrumbs take the remaining width and scroll sideways when they overflow, with no visible scrollbar and a gradient fade into the header background at an edge only while there is more to scroll that way. They start scrolled to the start.
 8. [ ] The crumbs use the ghost look of DEV-0064, with `--radius-control` corners.
 9. [ ] An epic's own drawer shows "No epic" in the Epic crumb and offers no epics to move to (an epic cannot have a parent, which `diskette` already refuses).
+10. [ ] `S` opens the Sprint crumb's menu and `Shift+E` the Epic crumb's, for writers, and the Keyboard shortcuts modal lists "Change the sprint" and "Change the epic" under "In the ticket drawer". Down, Enter or Space opens a crumb's menu, and the arrows never step its choice while it is closed.
+11. [ ] A viewer without write access sees the Epic and Sprint crumbs as links to the epic and to the board filtered to the sprint, with no menus.
 
 ### Feature checklist
 
@@ -61,7 +63,7 @@ The crumbs are a `<nav aria-label="Ticket location">` with an ordered list; the 
 
 #### Components and styling
 
-New: a `TicketBreadcrumbs.vue` component in `web/src/components/ticket/`, using `DropMenu.vue` for the two menus and the `menus.parent` and `menus.sprint` items from `useTicketFields.js` (its `#open` first item already opens the parent). Reuses `CopyButton.vue` on the code crumb, `TypeGlyph.vue` and `IconTimer`. The drawer layout mockup under DEV-0060's `progress/mockup/` covers this ticket and was approved on 2026-11-10.
+New: a `TicketBreadcrumbs.vue` molecule in `web/src/components/ticket/`, whose Epic and Sprint crumbs are ghost `FieldChip`s, with a `useTicketBreadcrumbs.js` composable that holds the two menus (moved out of `useTicketFields.js`) and their picks. New: a `SlideGroup.vue` container atom, after Vuetify's VSlideGroup, that scrolls the crumbs sideways and fades a clipped edge. Changed atoms: `List.vue` takes `direction` for a row, `TypeGlyph.vue` takes `disabled` for the dim "No epic" glyph, and `DropMenu.vue` and `FieldChip.vue` take `openOnArrow`, so Down opens the menu and the arrows do not step. Reuses `CopyButton.vue` on the code crumb, `TypeGlyph.vue`, `IconTimer` and `IconChevronRight` for the separators. A viewer's crumb links hover with the ghost background; the mockup's underline is not built. The drawer layout mockup under DEV-0060's `progress/mockup/` covers this ticket and was approved on 2026-11-10.
 
 #### Responsive layout
 
@@ -79,6 +81,10 @@ While the ticket loads, the header shows the code alone. "No epic" and "No sprin
 
 A sprint or epic changed from the CLI, an agent or another browser updates the crumbs on the next live update. A conflicting save shows the conflict notice the fields use today.
 
+#### Bulk operations
+
+N/A: the crumbs show one ticket's place; moving several tickets to a sprint is done on the Planning page.
+
 #### CLI, MCP and API parity
 
 Unchanged
@@ -95,5 +101,5 @@ N/A
 ### Additional Information
 
 - Requested on 2026-11-02. Decided with the user: the crumbs open menus to go there or move the ticket, and the Sprint crumb links to the board filtered to the sprint until DEV-0052 gives each sprint a page.
-- DEV-0060 needs these crumbs, since the type glyph is inside the code crumb. The link between the two tickets is not recorded yet.
+- DEV-0060 needs these crumbs, since the type glyph is inside the code crumb.
 - Related: DEV-0060 (type glyph menu), DEV-0063 (fields in a fixed order, which assumes Sprint and Parent have left the fields), DEV-0052, DEV-0054.

@@ -47,6 +47,8 @@ const props = defineProps({
   dashed: { type: Boolean, default: false },
   /** The key that opens the chip's menu or popover, shown in its tooltip and as aria-keyshortcuts. */
   shortcut: { type: String, default: null },
+  /** Whether Down on the closed chip opens its menu, and the arrows do not step the choice. */
+  openOnArrow: { type: Boolean, default: false },
 });
 
 /**
@@ -62,8 +64,8 @@ const tip = computed(() => (props.shortcut ? `${props.label} (${props.shortcut})
 const opens = computed(() => `Open ${name.value.toLowerCase()} `);
 
 const trigger = useTemplateRef('trigger');
-const { open } = useFieldChip(trigger);
-defineExpose({ open });
+const { open, element } = useFieldChip(trigger);
+defineExpose({ open, element });
 
 const { variantClass, colorAttrs } = useVariant(props, 'field-chip');
 const chipClass = computed(() => ['field-chip', variantClass.value, { 'field-chip-dashed': props.dashed }]);
@@ -96,6 +98,7 @@ const chipClass = computed(() => ['field-chip', variantClass.value, { 'field-chi
     :role="role"
     :keep-open="false"
     :name="name"
+    :open-on-arrow="openOnArrow"
     @pick="emit('pick', $event)"
     @step="emit('step', $event)"
   >

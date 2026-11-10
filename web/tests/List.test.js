@@ -23,6 +23,17 @@ describe('List', () => {
     expect(el.className).toBe('list');
   });
 
+  it('lays out a row when direction is row', () => {
+    expect(mount(List, { direction: 'row' }).classList.contains('list-direction-row')).toBe(true);
+    expect(mount(List, {}).classList.contains('list-direction-row')).toBe(false);
+  });
+
+  it('keeps the row class when the list also has a gap', () => {
+    const el = mount(List, { direction: 'row', gap: 'x-small' });
+    expect(el.classList.contains('list-direction-row')).toBe(true);
+    expect(el.classList.contains('list-gap-x-small')).toBe(true);
+  });
+
   it('renders an ol when tag is ol', () => {
     expect(mount(List, { tag: 'ol' }).tagName).toBe('OL');
   });
