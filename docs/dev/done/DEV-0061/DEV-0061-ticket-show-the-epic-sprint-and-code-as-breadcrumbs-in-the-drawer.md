@@ -4,11 +4,12 @@ type: feature
 priority: Medium
 reporter: lioneil
 created: 2026-11-02T00:55:19+08:00
-updated: 2026-11-10T14:48:07+08:00
+updated: 2026-11-10T16:24:28+08:00
 points: 5
 links: {blocks: [DEV-0063, DEV-0060]}
 sprint: SPRINT-0004
 rank: 18949
+resolved: 2026-11-10T16:24:28+08:00
 ---
 
 Show the ticket's place in the drawer header as breadcrumbs, Epic › Sprint › Code, where the Epic and Sprint crumbs each open a menu to go there or move the ticket, and remove the Sprint and Parent chips from the drawer's fields (`.ticket-meta-fields` in `TicketMeta.vue`).
@@ -27,17 +28,17 @@ As someone working a ticket in the drawer, I want to see its epic and sprint at 
 
 ### Acceptance Criteria
 
-1. [ ] The header reads `DEV-0017 › SPRINT-0002 › DEV-0059`: the epic's code, the sprint's code and the ticket's code. Each crumb shows its item's icon before its text: the epic glyph (`TypeGlyph.vue` for type epic) on the Epic crumb, the timer icon (`IconTimer`) on the Sprint crumb, and the ticket's own type glyph on the code crumb, where it is the type menu's button (DEV-0060). The tooltips are "Epic: DEV-0017, Sprint data model (Shift+E)" and "Sprint: SPRINT-0002, Planning on the board (S)". The code crumb is in the text color and keeps the copy button.
-2. [ ] A ticket with no epic shows "No epic" in that crumb, and one with no sprint shows "No sprint", in the dim text color with the same icon in the dim color, so the three crumbs are always there.
-3. [ ] **When** the user clicks the Epic crumb, **then** a menu opens: "Open DEV-0017" first (opens the epic in the drawer), then every epic on the board and "No epic", with the current one chosen. Picking another saves the ticket's `parent`.
-4. [ ] **When** the user clicks the Sprint crumb, **then** a menu opens: "Show SPRINT-0002 on the board" first (opens `/board?sprint[0]=SPRINT-0002`), then the planned and active sprints and "No sprint", with the current one chosen. Picking another saves the ticket's `sprint`.
-5. [ ] The code crumb is the current page (`aria-current="page"`) and opens no menu.
-6. [ ] The Sprint and Parent chips are gone from `.ticket-meta-fields`, and Sprint and Parent are gone from its Add menu.
-7. [ ] The header is one line at every width. The status button (DEV-0062), Read the spec, more actions and close stay on the right, on the close button's row. The breadcrumbs take the remaining width and scroll sideways when they overflow, with no visible scrollbar and a gradient fade into the header background at an edge only while there is more to scroll that way. They start scrolled to the start.
-8. [ ] The crumbs use the ghost look of DEV-0064, with `--radius-control` corners.
-9. [ ] An epic's own drawer shows "No epic" in the Epic crumb and offers no epics to move to (an epic cannot have a parent, which `diskette` already refuses).
-10. [ ] `S` opens the Sprint crumb's menu and `Shift+E` the Epic crumb's, for writers, and the Keyboard shortcuts modal lists "Change the sprint" and "Change the epic" under "In the ticket drawer". Down, Enter or Space opens a crumb's menu, and the arrows never step its choice while it is closed.
-11. [ ] A viewer without write access sees the Epic and Sprint crumbs as links to the epic and to the board filtered to the sprint, with no menus.
+1. [x] The header reads `DEV-0017 › SPRINT-0002 › DEV-0059`: the epic's code, the sprint's code and the ticket's code. Each crumb shows its item's icon before its text: the epic glyph (`TypeGlyph.vue` for type epic) on the Epic crumb, the timer icon (`IconTimer`) on the Sprint crumb, and the ticket's own type glyph on the code crumb, where it is the type menu's button (DEV-0060). The tooltips are "Epic: DEV-0017, Sprint data model (Shift+E)" and "Sprint: SPRINT-0002, Planning on the board (S)". The code crumb is in the text color and keeps the copy button.
+2. [x] A ticket with no epic shows "No epic" in that crumb, and one with no sprint shows "No sprint", in the dim text color with the same icon in the dim color, so the three crumbs are always there.
+3. [x] **When** the user clicks the Epic crumb, **then** a menu opens: "Open DEV-0017" first (opens the epic in the drawer), then every epic on the board and "No epic", with the current one chosen. Picking another saves the ticket's `parent`.
+4. [x] **When** the user clicks the Sprint crumb, **then** a menu opens: "Show SPRINT-0002 on the board" first (opens `/board?sprint[0]=SPRINT-0002`), then the planned and active sprints and "No sprint", with the current one chosen. Picking another saves the ticket's `sprint`.
+5. [x] The code crumb is the current page (`aria-current="page"`) and opens no menu.
+6. [x] The Sprint and Parent chips are gone from `.ticket-meta-fields`, and Sprint and Parent are gone from its Add menu.
+7. [x] The header is one line at every width. The status button (DEV-0062), Read the spec, more actions and close stay on the right, on the close button's row. The breadcrumbs take the remaining width and scroll sideways when they overflow, with no visible scrollbar and a gradient fade into the header background at an edge only while there is more to scroll that way. They start scrolled to the start.
+8. [x] The crumbs use the ghost look of DEV-0064, with `--radius-control` corners.
+9. [x] An epic's own drawer shows "No epic" in the Epic crumb and offers no epics to move to (an epic cannot have a parent, which `diskette` already refuses).
+10. [x] `S` opens the Sprint crumb's menu and `Shift+E` the Epic crumb's, for writers, and the Keyboard shortcuts modal lists "Change the sprint" and "Change the epic" under "In the ticket drawer". Down, Enter or Space opens a crumb's menu, and the arrows never step its choice while it is closed.
+11. [x] A viewer without write access sees the Epic and Sprint crumbs as links to the epic and to the board filtered to the sprint, with no menus.
 
 ### Feature checklist
 
