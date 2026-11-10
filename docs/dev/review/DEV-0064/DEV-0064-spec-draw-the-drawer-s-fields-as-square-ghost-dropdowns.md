@@ -26,7 +26,7 @@ Visible changes, each approved on 2026-11-10 in the mockup under DEV-0060's `pro
 
 - Every field in `.ticket-meta-fields` loses its border; an overdue due date keeps its error text color and loses its error-tinted border.
 - The status button and the Labels chip hover with `--hover` in place of the tint and the gray border, and show no accent border while open.
-- The Labels chip's side padding grows from 3 px to 8 px.
+- The Labels chip's side padding grows from 3 px to 8 px, and the status button's from 3 px to 5 px before its dot and 8 px after its title, so it is 7 px wider. On `main` the ghost block's `padding: 2px 3px` came after `.field-chip-prepended` and overrode it.
 
 Any other visible difference is a regression.
 

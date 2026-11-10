@@ -21,7 +21,7 @@ Feature plan. One phase, one task: restyle `FieldChip.vue`'s `ghost` variant and
 
 - `FieldChip`'s default variant stays `outline`, and the variant list in `web/src/props/makeVariantProps.js` is unchanged.
 - The dashed Add chip in `TicketMeta.vue` keeps the outline variant.
-- Approved visible changes: every drawer field and the status button lose their border; an overdue due date loses its error-tinted border and keeps its error text; ghost hover and open state are `--hover` with no tint, no gray border and no accent border; the Labels chip's side padding goes from 3 px to 8 px. Any other visible difference is a regression.
+- Approved visible changes: every drawer field and the status button lose their border; an overdue due date loses its error-tinted border and keeps its error text; ghost hover and open state are `--hover` with no tint, no gray border and no accent border; the Labels chip's side padding goes from 3 px to 8 px, and the status button's from 3 px to 5 px before its dot and 8 px after its title (7 px wider). Any other visible difference is a regression.
 - Lessons from `CLAUDE.md`: never add a class, a lint suppression or a rule exception only to make lint pass; servers run in the foreground and are stopped before the agent finishes.
 
 ## Phase 1: The ghost look
@@ -60,8 +60,8 @@ a.field-chip-variant-ghost:hover,
 ### Testing
 
 - [x] **Unit** · `web/tests/FieldChip.test.js`: the default renders `field-chip-variant-outline`; `variant: 'ghost'` renders `field-chip-variant-ghost`.
-- [ ] **Feature** · N/A: the change is CSS and markup; the board run below checks it.
-- [ ] **Verification** · Spec VP-1 and VP-2.
+- [x] **Feature** · N/A: the change is CSS and markup; the board run below checks it.
+- [x] **Verification** · Spec VP-1 and VP-2: 985 tests pass, `makeVariantProps.js` unchanged; computed styles on the running board match VP-2 at 1910 px and 390 px.
 
 ##### Manual *(covers VP-1, VP-2)*
 1. `cd /storage/development/lioneil/diskette/web && npx vitest run tests/FieldChip.test.js` → passes.
@@ -74,7 +74,7 @@ a.field-chip-variant-ghost:hover,
 
 ## User Testing Guide
 
-*Not yet rehearsed.*
+*Rehearsed 2026-11-10: driven once in the browser by the controller, 1 step corrected and re-driven (DEV-0063 has every field set, so the Add chip moved to its own step on DEV-0064). Measured: every field and the status button ghost, transparent border and fill, 28 px tall (34 px at 390 px), 5 px before a glyph and 8 px otherwise, 8 px corners, `--hover` on hover and while open, the 2 px accent focus ring, Add outline and dashed, the 390 px header on one line ending at 380 px.*
 *Needs you: Walkthrough steps 2 to 6 (the look in both themes).*
 
 ### Setup
@@ -83,13 +83,14 @@ a.field-chip-variant-ghost:hover,
 3. Serve it in the foreground: `/tmp/diskette serve --port 7791`, then open http://127.0.0.1:7791/board.
 
 ### Walkthrough *(covers VP-2)*
-1. Click the DEV-0063 card in To do to open its drawer. The fields row shows Type Feature, Priority Medium, Assignee lioneil, 3 points, the sprint, "Due Nov 1" in red, DEV-0017 and the ui and drawer labels, then a dashed Add.
-2. The fields and the status button in the header have no border and no fill; the dashed Add chip keeps its dashed border. Values, glyphs, the avatar and the label pills are the same size and color as on `main`.
+1. Click the DEV-0063 card in To do to open its drawer. The fields row shows Type Feature, Priority Medium, Assignee lioneil, 3 points, the sprint, "Due Nov 1" in red, DEV-0017 and the ui and drawer labels. Every field is set, so there is no Add chip.
+2. The fields and the status button in the header have no border and no fill. Values, glyphs, the avatar and the label pills are the same size and color as on `main`. The Labels chip and the status button are a little wider than on `main` (8 px side padding, 5 px before the status dot).
 3. Hover each field and the status button: a soft gray background with rounded corners appears, with no colored tint and no border.
 4. Open the Priority menu: the Priority field keeps the gray background while the menu is open, with no accent border. Press Escape.
 5. Press Tab from the drawer's title until a field is focused: the accent focus ring shows around it.
 6. Switch to the dark theme in Settings and repeat steps 2 to 5.
-7. Narrow the window to about 390 px: the fields are taller (34 px), wrap the same way, and the page does not scroll sideways.
+7. Open http://127.0.0.1:7791/board/DEV-0064, a ticket in In progress with a spec and empty fields: the dashed Add chip at the end of the fields row keeps its gray dashed border.
+8. Narrow the window to about 390 px: the fields are taller (34 px), wrap the same way, the drawer header (code, "In progress" status button, spec button, more actions, close) stays on one line, and the page does not scroll sideways.
 
 ### Cleanup
 1. Stop the server with Ctrl+C and delete `/tmp/diskette-board`.
