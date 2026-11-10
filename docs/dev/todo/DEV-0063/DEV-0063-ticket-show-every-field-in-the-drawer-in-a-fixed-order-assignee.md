@@ -4,13 +4,13 @@ type: feature
 priority: Medium
 reporter: lioneil
 created: 2026-11-02T00:55:19+08:00
-updated: 2026-11-08T23:41:21+08:00
+updated: 2026-11-10T09:29:36+08:00
 points: 3
 sprint: SPRINT-0004
 rank: 19121
 ---
 
-Show every field left in the drawer's fields (`.drawer-body > .dk-fields`) in one fixed order, Assignee first, whether set or empty, and remove the Add menu, so each field has the same place on every ticket.
+Show every field left in the drawer's fields (`.ticket-meta-fields` in `TicketMeta.vue`) in one fixed order, Assignee first, whether set or empty, and remove the Add menu, so each field has the same place on every ticket.
 
 ### Need / Pain / Gain
 
@@ -27,7 +27,7 @@ As someone working tickets in the drawer, I want every field in the same place o
 ### Acceptance Criteria
 
 1. [ ] The fields show in this order on every ticket: Assignee, Priority, Points, Due date, Labels.
-2. [ ] An empty field shows its slot with a dim placeholder: "Unassigned", "No priority", "No points", "No due date", "No labels".
+2. [ ] An empty field shows its slot with a dim placeholder: "Unassigned", "No priority", "No points", "No due date", "No labels". An empty Points and an empty Labels show no glyph, and an empty Priority shows no priority mark.
 3. [ ] Setting or clearing a field changes its value in place; no field appears, disappears or moves.
 4. [ ] The Add menu ("Add a field") is removed, with the code that only it used (`lateItems`, `pickLate`, `ADD_LABEL`, `ADD_ICON` and the `late` menu in `useTicketFields.js` and `TicketMeta.vue`).
 5. [ ] Points, Due date and Labels open their popovers from their chips whether set or empty, as they do today once set.
@@ -53,11 +53,11 @@ Tab moves through the five fields in the order above. Each field keeps its keys:
 
 #### Accessibility
 
-Each chip keeps its accessible name ("Assignee: lioneil", "Points: 3"). The placeholders use `--text-dim`, which passes 4.5:1 in both themes. No new motion.
+Each chip keeps its accessible name ("Assignee: lioneil", "Points: 3"), with no key in it. The `title` of each dropdown ends with its shortcut in parentheses: "Assignee: lioneil (A)", "Priority: High (P)", "Labels: ui, drawer (L)", and `aria-keyshortcuts` carries `A`, `P` and `L`. Points and Due date have no shortcut, so their titles have no key. The placeholders use `--text-dim`, which passes 4.5:1 in both themes. No new motion.
 
 #### Components and styling
 
-Changes `TicketMeta.vue` and `useTicketFields.js`; reuses `FieldChip.vue`. The drawer layout mockup under DEV-0060's `progress/mockup/` covers this ticket.
+Changes `TicketMeta.vue` and `useTicketFields.js`; reuses `FieldChip.vue` (`.field-chip`). The drawer layout mockup under DEV-0060's `progress/mockup/` covers this ticket and was approved on 2026-11-10.
 
 #### Responsive layout
 

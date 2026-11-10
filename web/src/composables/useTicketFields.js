@@ -7,6 +7,7 @@ import IconTag from '@/components/icons/IconTag.vue';
 import IconTimer from '@/components/icons/IconTimer.vue';
 import { useBoard } from '@/composables/useBoard.js';
 import { useFieldMenus } from '@/composables/useFieldMenus.js';
+import { useFieldSave } from '@/composables/useFieldSave.js';
 import { useFormat } from '@/composables/useFormat.js';
 import { useMeta } from '@/composables/useMeta.js';
 import { useSprints } from '@/composables/useSprints.js';
@@ -28,12 +29,8 @@ const ADD_ICON = {
 const POP_NAME = { points: 'Edit points', due: 'Edit due date', labels: 'Edit labels' };
 // The key of the Parent menu's first item, which opens the parent instead of choosing it.
 const OPEN = '#open';
-// How long the arrow keys must be still before a stepped choice is saved, in milliseconds.
-const STEP_WAIT = 600;
 const FOCUSABLE = 'button:not(:disabled), input:not(:disabled), [href]';
 
-const VOWELS = ['a', 'e', 'i', 'o', 'u'];
-const article = (word) => (VOWELS.includes(word[0]) ? 'an' : 'a');
 const pointsText = (n) => `${n} ${n === 1 ? 'point' : 'points'}`;
 const shortDay = (iso) =>
   new Date(`${iso}T00:00:00Z`).toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' });
@@ -69,8 +66,8 @@ const offered = (t, f) => !(f === 'parent' && t.type === 'epic');
  * @returns {{
  *   canWrite: import('vue').ComputedRef<boolean>,
  *   draft: import('vue').Ref<{ points: string, due: string, label: string }>,
- *   menus: import('vue').ComputedRef<{ type: import('@/composables/useDropMenu.js').MenuItem[], priority: import('@/composables/useDropMenu.js').MenuItem[], column: import('@/composables/useDropMenu.js').MenuItem[], assignee: import('@/composables/useDropMenu.js').MenuItem[], sprint: import('@/composables/useDropMenu.js').MenuItem[], parent: import('@/composables/useDropMenu.js').MenuItem[], add: import('@/composables/useDropMenu.js').MenuItem[] }>,
- *   names: import('vue').ComputedRef<{ type: string, priority: string, column: string, assignee: string }>,
+ *   menus: import('vue').ComputedRef<{ type: import('@/composables/useDropMenu.js').MenuItem[], priority: import('@/composables/useDropMenu.js').MenuItem[], assignee: import('@/composables/useDropMenu.js').MenuItem[], sprint: import('@/composables/useDropMenu.js').MenuItem[], parent: import('@/composables/useDropMenu.js').MenuItem[], add: import('@/composables/useDropMenu.js').MenuItem[] }>,
+ *   names: import('vue').ComputedRef<{ type: string, priority: string, assignee: string }>,
  *   chips: import('vue').ComputedRef<Array<{ field: string, text: string, label: string, menu?: string, type?: 'error' | 'default', variant?: 'ghost' }>>,
  *   pick: (field: string, key: string) => void,
  *   step: (field: string, key: string) => void,
@@ -110,7 +107,7 @@ const offered = (t, f) => !(f === 'parent' && t.type === 'epic');
  */
 export const useTicketFields = (ticket, writes, els) => {
   const { meta, canWrite } = useMeta();
-  const { tickets, columnTitle, columnDot } = useBoard();
+  const { tickets } = useBoard();
   const { sprints, loadSprints } = useSprints();
   const { formatDay, cap } = useFormat();
   const { open: openTicket } = useTicketRoute();
@@ -141,12 +138,6 @@ export const useTicketFields = (ticket, writes, els) => {
     return {
       type: typeItems(t.type),
       priority: priorityItems(t.priority),
-      column: mark(
-        (meta.value?.columns ?? [])
-          .filter((c) => !c.hidden)
-          .map((c) => ({ key: c.name, label: columnTitle(c.name), dot: columnDot(c.name) })),
-        t.column,
-      ),
       assignee: assigneeItems(meta.value?.team ?? [], t.assignee || ''),
       sprint: sprintItems(sprints.value, t.sprint || ''),
       parent: [
@@ -176,7 +167,6 @@ export const useTicketFields = (ticket, writes, els) => {
       type: `Type: ${cap(t.type)}`,
       // A hand-written ticket file may leave out its priority.
       priority: `Priority: ${t.priority || 'None'}`,
-      column: `Column: ${columnTitle(t.column)}`,
       assignee: `Assignee: ${t.assignee || 'Unassigned'}`,
     };
   });
@@ -198,7 +188,7 @@ export const useTicketFields = (ticket, writes, els) => {
     return OPTIONAL.filter((f) => isSet(t, f) && offered(t, f)).map((f) => ({ field: f, ...CHIP[f](t) }));
   });
 
-  const chipOf = (field) => els.root.value?.querySelector(`[data-f="${field}"]`) ?? null;
+  const chipOf = (field) => els.root.value?.querySelector(`[data-field="${field}"]`) ?? null;
   // Where a field's chip will appear once it is set: before the next optional chip that is shown, or Add.
   const slotAfter = (field) => {
     for (const f of OPTIONAL.slice(OPTIONAL.indexOf(field) + 1)) {
@@ -210,71 +200,17 @@ export const useTicketFields = (ticket, writes, els) => {
   // After a change the focus goes to the field's chip, or to Add when the chip is gone.
   const refocus = (field) => nextTick(() => (chipOf(field) || chipOf('add'))?.focus());
 
-  const SAID = {
-    type: (code, key) => `${code} is now ${article(key)} ${key}`,
-    priority: (code, key) => `${code} priority set to ${key}`,
-    assignee: (code, key) => (key ? `${code} assigned to ${key}` : `${code} unassigned`),
-    sprint: (code, key) => (key ? `${code} added to ${key}` : `${code} taken out of its sprint`),
-    parent: (code, key) => (key ? `${code} parent set to ${key}` : `${code} has no parent`),
-  };
+  const save = useFieldSave(ticket, writes);
+  const { step, flushStep } = save;
 
   const pick = (field, key) => {
-    const t = ticket();
     if (key === OPEN) {
-      openTicket(t.parent);
+      openTicket(ticket().parent);
       return;
     }
-    if (key !== (t[field] || '')) {
-      if (field === 'column') writes.move(t.code, key, null);
-      else writes.setFields(t.code, { [field]: key }, SAID[field](t.code, key));
-    }
+    save.pick(field, key);
     refocus(field);
   };
-
-  // A choice stepped with the arrow keys shows at once and is saved once the keys have been still for STEP_WAIT, so a
-  // run of presses makes one write. queued is { code, field, from, key }: the ticket the steps were made on, so a
-  // switch to another ticket cannot send them to it, the value it had, and the value chosen now.
-  let queued = null;
-  let timer = null;
-
-  const flush = (keepalive) => {
-    clearTimeout(timer);
-    const q = queued;
-    queued = null;
-    if (!q) return;
-    writes.preview(q.code, { [q.field]: q.from });
-    if (q.key === (q.from || '')) return;
-    if (q.field === 'column') writes.move(q.code, q.key, null, keepalive);
-    else writes.setFields(q.code, { [q.field]: q.key }, SAID[q.field](q.code, q.key), keepalive);
-  };
-
-  const flushStep = () => flush(false);
-
-  const step = (field, key) => {
-    const t = ticket();
-    if (queued && (queued.code !== t.code || queued.field !== field)) flushStep();
-    queued ??= { code: t.code, field, from: t[field], key };
-    queued.key = key;
-    writes.preview(t.code, { [field]: key });
-    clearTimeout(timer);
-    timer = setTimeout(flushStep, STEP_WAIT);
-  };
-
-  // A live update or a save echo during the wait brings the server's value, so the stepped one is shown again and the
-  // next press steps from it.
-  watch(ticket, (t) => {
-    if (queued && t.code === queued.code && t[queued.field] !== queued.key) {
-      writes.preview(queued.code, { [queued.field]: queued.key });
-    }
-  });
-
-  // The page going away does not unmount the drawer, so a step still waiting is sent from here.
-  const sendStep = () => flush(true);
-  window.addEventListener('pagehide', sendStep);
-  onScopeDispose(() => {
-    window.removeEventListener('pagehide', sendStep);
-    flushStep();
-  });
 
   // Sprint or Parent picked from Add: its menu opens where the chip will appear, with nothing marked as chosen.
   const late = ref('sprint');
@@ -397,7 +333,6 @@ export const useTicketFields = (ticket, writes, els) => {
   watch(
     () => ticket().code,
     () => {
-      flushStep();
       closePop(false);
       els.late.value?.hide();
     },

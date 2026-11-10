@@ -1,5 +1,5 @@
 <script setup>
-import { computed } from 'vue';
+import { computed, useTemplateRef } from 'vue';
 import Button from '@/components/controls/Button.vue';
 import DropMenu from '@/components/containers/DropMenu.vue';
 import Block from '@/components/containers/Block.vue';
@@ -8,6 +8,7 @@ import VisuallyHidden from '@/components/display/VisuallyHidden.vue';
 import FieldChipContent from '@/components/ticket/FieldChipContent.vue';
 import PriorityMark from '@/components/ticket/PriorityMark.vue';
 import TypeGlyph from '@/components/ticket/TypeGlyph.vue';
+import { useFieldChip } from '@/composables/useFieldChip.js';
 import { useVariant } from '@/composables/useVariant.js';
 import { makeItemsProps } from '@/props/makeItemsProps.js';
 import { makeTypeProps } from '@/props/makeTypeProps.js';
@@ -15,13 +16,13 @@ import { makeVariantProps } from '@/props/makeVariantProps.js';
 
 // One of a ticket's fields as a compact chip: the slot holds its glyph and value, and label, such as
 // "Priority: High", is its accessible name and tooltip. With items it opens that menu; without, it emits open for
-// the popover it opens, and expanded says the popover is shown. readOnly makes it plain text, and to makes it
-// a link instead.
+// the popover it opens, and expanded says the popover is shown. A shortcut is added to the tooltip of a chip that
+// opens something. readOnly makes it plain text, and to makes it a link instead.
 const props = defineProps({
   ...makeTypeProps(),
   ...makeVariantProps({ variant: { default: 'outline' } }),
   ...makeItemsProps(),
-  /** The field the chip shows; the chip carries it as `data-f`. */
+  /** The field the chip shows; the chip carries it as `data-field`. */
   field: { type: String, required: true },
   /** The chip's accessible name and tooltip, such as "Priority: High". */
   label: { type: String, required: true },
@@ -44,6 +45,8 @@ const props = defineProps({
   to: { type: String, default: null },
   /** Draws the border dashed and the label dim until hover, for an add action. */
   dashed: { type: Boolean, default: false },
+  /** The key that opens the chip's menu or popover, shown in its tooltip and as aria-keyshortcuts. */
+  shortcut: { type: String, default: null },
 });
 
 /**
@@ -55,7 +58,12 @@ const emit = defineEmits(['pick', 'step', 'open']);
 defineOptions({ inheritAttrs: false });
 
 const name = computed(() => props.label.split(': ')[0]);
+const tip = computed(() => (props.shortcut ? `${props.label} (${props.shortcut})` : props.label));
 const opens = computed(() => `Open ${name.value.toLowerCase()} `);
+
+const trigger = useTemplateRef('trigger');
+const { open } = useFieldChip(trigger);
+defineExpose({ open });
 
 const { variantClass, typeAttrs } = useVariant(props, 'field-chip');
 const chipClass = computed(() => ['field-chip', variantClass.value, { 'field-chip-dashed': props.dashed }]);
@@ -70,7 +78,7 @@ const chipClass = computed(() => ['field-chip', variantClass.value, { 'field-chi
     align="center"
     :class="[chipClass, 'field-chip-static', { 'field-chip-prepended': $slots.prepend }]"
     :title="label"
-    :data-f="field"
+    :data-field="field"
   >
     <VisuallyHidden>{{ label }}</VisuallyHidden>
     <Block tag="span" class="field-chip-shown" aria-hidden="true">
@@ -91,17 +99,19 @@ const chipClass = computed(() => ['field-chip', variantClass.value, { 'field-chi
     @pick="emit('pick', $event)"
     @step="emit('step', $event)"
   >
-    <template #trigger="{ open, toggle, keys }">
+    <template #trigger="{ open: shown, toggle, keys }">
       <Button
+        ref="trigger"
         v-bind="$attrs"
         unstyled
         :type="type"
         :class="[chipClass, { 'field-chip-prepended': $slots.prepend }]"
-        :data-f="field"
+        :data-field="field"
         aria-haspopup="menu"
-        :aria-expanded="open"
+        :aria-expanded="shown"
+        :aria-keyshortcuts="shortcut || undefined"
         :aria-label="label"
-        :title="label"
+        :title="tip"
         @click="toggle"
         @keydown="keys"
       >
@@ -121,7 +131,7 @@ const chipClass = computed(() => ['field-chip', variantClass.value, { 'field-chi
     :type="type"
     :to="to"
     :class="[chipClass, { 'field-chip-prepended': $slots.prepend }]"
-    :data-f="field"
+    :data-field="field"
     :title="label"
   >
     <VisuallyHidden>{{ opens }}</VisuallyHidden>
@@ -132,15 +142,17 @@ const chipClass = computed(() => ['field-chip', variantClass.value, { 'field-chi
   </Button>
   <Button
     v-else
+    ref="trigger"
     v-bind="$attrs"
     unstyled
     :type="type"
     :class="[chipClass, { 'field-chip-prepended': $slots.prepend }]"
-    :data-f="field"
+    :data-field="field"
     aria-haspopup="dialog"
     :aria-expanded="expanded"
+    :aria-keyshortcuts="shortcut || undefined"
     :aria-label="label"
-    :title="label"
+    :title="tip"
     @click="emit('open')"
   >
     <FieldChipContent>

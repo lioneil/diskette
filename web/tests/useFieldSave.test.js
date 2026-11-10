@@ -1,25 +1,21 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { effectScope, nextTick, ref } from 'vue';
-import { editTicket } from '@/api/tickets.js';
+import { editTicket, moveTicket } from '@/api/tickets.js';
 import { useBoard } from '@/composables/useBoard.js';
-import { useTicketFields } from '@/composables/useTicketFields.js';
+import { useFieldSave } from '@/composables/useFieldSave.js';
 import { useTicketWrites } from '@/composables/useTicketWrites.js';
 
-vi.mock('@/api/tickets.js', () => ({ editTicket: vi.fn() }));
-vi.mock('@/composables/useSprints.js', () => ({
-  useSprints: () => ({ sprints: { value: [] }, loadSprints: () => {} }),
-}));
+vi.mock('@/api/tickets.js', () => ({ editTicket: vi.fn(), moveTicket: vi.fn() }));
 
 const card = (code, priority) => ({ code, column: 'todo', type: 'task', title: code, priority, hash: `${code}-h` });
 /** @type {import('vue').EffectScope} */
 let scope;
-const els = { root: ref(null), late: ref(null), pop: ref(null) };
 
 function setup(priority = 'low') {
   const { tickets } = useBoard();
   tickets.value = [card('ABC-0001', priority), card('ABC-0002', 'low')];
   const open = ref({ ...tickets.value[0] });
-  const fields = scope.run(() => useTicketFields(() => open.value, useTicketWrites(open), els));
+  const fields = scope.run(() => useFieldSave(() => open.value, useTicketWrites(open)));
   return { open, fields };
 }
 
@@ -30,6 +26,8 @@ describe('stepping a field with the arrow keys', () => {
     vi.stubGlobal('window', { addEventListener: () => {}, removeEventListener: () => {} });
     vi.stubGlobal('document', { addEventListener: () => {}, removeEventListener: () => {} });
     editTicket.mockReset();
+    moveTicket.mockReset();
+    moveTicket.mockImplementation(async (code, column) => ({ ...card(code, 'low'), column, hash: 'moved' }));
     editTicket.mockImplementation(async (code, fields) => ({ ...card(code, fields.priority), hash: 'saved' }));
   });
   afterEach(() => {
@@ -85,5 +83,23 @@ describe('stepping a field with the arrow keys', () => {
     listeners.pagehide();
     await vi.advanceTimersByTimeAsync(0);
     expect(editTicket.mock.calls[0][3]).toBe(true);
+  });
+
+  it('saves a column picked from the menu as a move', async () => {
+    const { fields } = setup();
+    fields.pick('column', 'done');
+    await vi.advanceTimersByTimeAsync(0);
+    expect(moveTicket).toHaveBeenCalledTimes(1);
+    expect(moveTicket.mock.calls[0].slice(0, 3)).toEqual(['ABC-0001', 'done', null]);
+  });
+
+  it('saves a stepped column once the keys are still', async () => {
+    const { fields } = setup();
+    fields.step('column', 'doing');
+    fields.step('column', 'done');
+    expect(moveTicket).not.toHaveBeenCalled();
+    await vi.advanceTimersByTimeAsync(600);
+    expect(moveTicket).toHaveBeenCalledTimes(1);
+    expect(moveTicket.mock.calls[0].slice(0, 3)).toEqual(['ABC-0001', 'done', null]);
   });
 });

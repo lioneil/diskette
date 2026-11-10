@@ -4,14 +4,14 @@ type: feature
 priority: Medium
 reporter: lioneil
 created: 2026-11-02T00:55:19+08:00
-updated: 2026-11-08T23:41:19+08:00
+updated: 2026-11-10T10:18:43+08:00
 points: 2
 links: {relates: [DEV-0063]}
 sprint: SPRINT-0004
 rank: 19035
 ---
 
-Move the status (column) menu from the drawer's fields (`.drawer-body > .dk-fields`) into the drawer header, before the "Read the spec" button.
+Move the status (column) menu from the drawer's fields (`.ticket-meta-fields` in `TicketMeta.vue`) into the drawer header, before the "Read the spec" button.
 
 ### Need / Pain / Gain
 
@@ -29,7 +29,7 @@ As someone working a ticket in the drawer, I want its status in the header next 
 
 1. [ ] The drawer header shows the status (its status dot and column title, for example "In progress") as a menu button, placed before the "Read the spec" button, or before the more actions button when the ticket has no spec.
 2. [ ] Clicking it opens the column menu the Column chip opens today, and picking a column moves the ticket and updates the button.
-3. [ ] The Column chip is gone from `.dk-fields`.
+3. [ ] The Column chip is gone from `.ticket-meta-fields`.
 4. [ ] `M` ("Move to another column") opens the menu in its new place.
 5. [ ] **Given** a viewer without write access, **then** the status shows as plain text with its dot, and no menu opens.
 
@@ -49,15 +49,15 @@ N/A
 
 #### Keyboard navigation
 
-The status button is in the header's Tab order after the breadcrumbs and before "Read the spec". Enter, Space or the down arrow opens the menu; the arrows move, Enter picks, Escape closes and returns focus to the button. While closed, the arrows step the column without opening the menu, as the Column chip does today.
+The status button is in the header's Tab order after the code and its copy button (after the breadcrumbs once DEV-0061 adds them) and before "Read the spec". Enter, Space or the down arrow opens the menu; the arrows move, Enter picks, Escape closes and returns focus to the button. While closed, the arrows step the column without opening the menu, as the Column chip does today.
 
 #### Accessibility
 
-Accessible name "Status: In progress", `aria-haspopup="menu"` and `aria-expanded`; the dot is `aria-hidden`. The move is announced through the toast's live region. Contrast of the label uses `--text` in both themes. No new motion.
+Accessible name "Status: In progress", tooltip "Status: In progress (M)", `aria-keyshortcuts="M"`, `aria-haspopup="menu"` and `aria-expanded`; the dot is `aria-hidden`. The move is announced through the toast's live region. Contrast of the label uses `--text` in both themes. No new motion.
 
 #### Components and styling
 
-Reuses `FieldChip.vue` with the `menus.column` items from `useTicketFields.js`, in the ghost square style of DEV-0064. The drawer layout mockup under DEV-0060's `progress/mockup/` covers this ticket.
+New `TicketStatus.vue` in `web/src/components/ticket/`, a `FieldChip.vue` with `variant="ghost"` and the column items of `laneItems` in `useFieldMenus.js`. `FieldChip.vue` takes a `shortcut` prop that adds the key to its tooltip and sets `aria-keyshortcuts`. The pick and arrow-key step logic moves from `useTicketFields.js` into a `useFieldSave.js` composable, which the header's later menus (DEV-0060, DEV-0061) reuse. The button takes today's `ghost` look until DEV-0064 restyles that variant. The drawer layout mockup under DEV-0060's `progress/mockup/` covers this ticket and was approved on 2026-11-10.
 
 #### Responsive layout
 

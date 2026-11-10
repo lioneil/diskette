@@ -24,6 +24,7 @@ import OutlineRail from '@/components/document/OutlineRail.vue';
 import TypeGlyph from './TypeGlyph.vue';
 import TicketMenu from './TicketMenu.vue';
 import TicketMeta from './TicketMeta.vue';
+import TicketStatus from './TicketStatus.vue';
 import TicketTitle from './TicketTitle.vue';
 import BodyEditor from '@/components/ticket/BodyEditor.vue';
 import TicketOffline from '@/components/ticket/TicketOffline.vue';
@@ -69,6 +70,7 @@ const closeBtn = useTemplateRef('closeBtn');
 const fields = useTemplateRef('fields');
 const description = useTemplateRef('description');
 const menu = useTemplateRef('menu');
+const status = useTemplateRef('status');
 
 const {
   offline,
@@ -104,6 +106,7 @@ useDrawerShortcuts({
   fields,
   description,
   menu,
+  status,
   copyLink,
   copyPath,
 });
@@ -140,6 +143,7 @@ useDrawerShortcuts({
             :copy="copyCode"
           />
         </Flex>
+        <TicketStatus v-if="shown" ref="status" :ticket="shown" :writes="writes" />
         <Button
           v-if="spec"
           icon
