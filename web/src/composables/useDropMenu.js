@@ -45,8 +45,8 @@ const CLOSE_DELAY = 200;
  * with a submenu opens it after 100 ms with focus staying on that item, and pointing at another item closes it after
  * 200 ms unless the pointer reaches the submenu panel first.
  *
- * @param {{ items?: MenuItem[], itemTitle: string, itemValue: string, role?: string, name?: string, keepOpen?: boolean }} props - The menu's props: its items,
- *   the keys of an item that hold its text and its identity, the role of its items, the name a screen reader hears with a new choice, and whether it stays open after a pick.
+ * @param {{ items?: MenuItem[], itemTitle: string, itemValue: string, role?: string, name?: string, keepOpen?: boolean, openOnArrow?: boolean }} props - The menu's props: its items,
+ *   the keys of an item that hold its text and its identity, the role of its items, the name a screen reader hears with a new choice, whether it stays open after a pick, and whether Down alone opens it from the closed trigger and the arrows do not step the choice.
  * @param {(key: string) => void} onPick - Called with the key of the item chosen.
  * @param {import('vue').Ref} panel - The menu's element once it is open.
  * @param {(key: string) => void} [onStep] - Called with the new key when the arrows step a closed radio menu.
@@ -354,7 +354,7 @@ export const useDropMenu = (props, onPick, panel, onStep, subPanel = ref(null)) 
 
   const triggerKeydown = (e) => {
     if (props.role !== 'menuitemradio' || isOpen.value || e.ctrlKey || e.metaKey || e.shiftKey) return;
-    if (e.altKey) {
+    if (e.altKey || props.openOnArrow) {
       if (e.key !== 'ArrowDown') return;
       e.preventDefault();
       show(e.currentTarget);
