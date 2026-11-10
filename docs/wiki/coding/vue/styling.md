@@ -337,15 +337,15 @@ Colors, spacing, radii and shadows come from the design system's custom properti
 ### Content in a colored container takes the soft variant
 **Priority:** Recommended · **Enforced by:** review
 
-A colored, contextual container is a `Banner` or alert with a `type` of `info`, `success`, `warning` or `error`. What it holds takes the same `type` with `variant="soft"`. A soft color is the color at about 14% opacity (Vuetify's `tonal`), so a soft card or button reads a step deeper on the container's own soft fill, and close to it on a plain surface. A button in the container is `<Button type="warning" variant="soft">`: no border, the 14% fill, the color as text, and a deeper fill on hover. A nested card or panel is `<Sheet type="warning" variant="soft">` in place of a plain surface, with no border. A neutral surface or an outline button inside a colored container breaks the container's color, and this rule prevents it.
+A colored, contextual container is a `Banner` or alert with a `color` of `info`, `success`, `warning` or `error`. What it holds takes the same `color` with `variant="soft"`. A soft color is the color at about 14% opacity (Vuetify's `tonal`), so a soft card or button reads a step deeper on the container's own soft fill, and close to it on a plain surface. A button in the container is `<Button color="warning" variant="soft">`: no border, the 14% fill, the color as text, and a deeper fill on hover. A nested card or panel is `<Sheet color="warning" variant="soft">` in place of a plain surface, with no border. A neutral surface or an outline button inside a colored container breaks the container's color, and this rule prevents it.
 
 <details><summary>Bad</summary>
 
 ```vue
 <!-- components/feedback/SyncWarning.vue -->
 <template>
-  <Banner type="warning">
-    <Sheet color="surface" border>
+  <Banner color="warning">
+    <Sheet bg-color="surface" border>
       <p>The last sync failed.</p>
     </Sheet>
     <Button variant="outline">Retry</Button>
@@ -359,11 +359,11 @@ A colored, contextual container is a `Banner` or alert with a `type` of `info`, 
 ```vue
 <!-- components/feedback/SyncWarning.vue -->
 <template>
-  <Banner type="warning">
-    <Sheet type="warning" variant="soft">
+  <Banner color="warning">
+    <Sheet color="warning" variant="soft">
       <p>The last sync failed.</p>
     </Sheet>
-    <Button type="warning" variant="soft">Retry</Button>
+    <Button color="warning" variant="soft">Retry</Button>
   </Banner>
 </template>
 ```

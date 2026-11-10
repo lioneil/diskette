@@ -514,22 +514,22 @@ const { describedBy, showsHint } = useDescribedBy({ hintId, hasHint, errorId, is
 
 A props factory takes its overrides as its one argument and returns the shared props with the overrides deep-merged over them, so a component that changes one option of a shared prop writes only that option. `useMerge` is the composable that does the merge: `merge(...objects)` returns a new object in which a later object wins on each key it sets, two object literals under the same key are merged in turn, and an array, a function or a constructor replaces the earlier value whole. The inputs are left as they are, and an `undefined` argument is skipped, so a factory called with no argument returns a copy of the shared props.
 
-A shallow spread, `{ ...shared, ...overrides }`, replaces a whole prop, so an override of `default` drops the `type` and the `validator`, and the component has to restate them. The `Merged` typedef in the composable gives the merged result its type one level deep, which is the depth of a prop declaration. It is written as two typedefs because `jsdoc/no-undefined-types` rejects a conditional on the mapped key inside the mapped type. The factory and a component that calls it are in [`props/` holds shared prop declarations](structure.md#props-holds-shared-prop-declarations) and [A family shares its props through a factory](components.md#a-family-shares-its-props-through-a-factory). The TypeScript form is in [A props factory merges its overrides into a typed result](https://github.com/codrasil/coding/blob/85c4423720126ab41fd1bf22e88a4ba3c8efabd6/typescript/vue.md#a-props-factory-merges-its-overrides-into-a-typed-result).
+A shallow spread, `{ ...shared, ...overrides }`, replaces a whole prop, so an override of `default` drops the `type` and the `validator`, and the component has to restate them. The `Merged` typedef in the composable gives the merged result its type one level deep, which is the depth of a prop declaration. It is written as two typedefs because `jsdoc/no-undefined-types` rejects a conditional on the mapped key inside the mapped type. The factory and a component that calls it are in [`props/` holds shared prop declarations](structure.md#props-holds-shared-prop-declarations) and [A family shares its props through a factory](components.md#a-family-shares-its-props-through-a-factory). The TypeScript form is in [A props factory merges its overrides into a typed result](https://github.com/codrasil/coding/blob/958cad52ef2b3531535d226b0728836f5738e541/typescript/vue.md#a-props-factory-merges-its-overrides-into-a-typed-result).
 
 <details><summary>Bad</summary>
 
 ```js
-// props/makeTypeProps.js, a shallow spread
-const typeProps = {
-  type: {
+// props/makeColorProps.js, a shallow spread
+const colorProps = {
+  color: {
     type: String,
     default: 'default',
     validator: (v) => ['primary', 'info', 'success', 'warning', 'error', 'default'].includes(v),
   },
 };
 
-// makeTypeProps({ type: { default: 'info' } }) loses the type and the validator of the shared prop.
-export const makeTypeProps = (overrides) => ({ ...typeProps, ...overrides });
+// makeColorProps({ color: { default: 'info' } }) loses the type and the validator of the shared prop.
+export const makeColorProps = (overrides) => ({ ...colorProps, ...overrides });
 ```
 </details>
 
@@ -583,14 +583,14 @@ export const useMerge = () => {
 ```
 
 ```js
-// props/makeTypeProps.js
+// props/makeColorProps.js
 import { useMerge } from '@/composables/useMerge.js';
 
 const { merge } = useMerge();
 
-const typeProps = {
+const colorProps = {
   /** The contextual color a component takes. */
-  type: {
+  color: {
     type: /** @type {import('vue').PropType<'primary' | 'info' | 'success' | 'warning' | 'error' | 'default'>} */ (String),
     default: 'default',
     validator: (/** @type {string} */ v) => ['primary', 'info', 'success', 'warning', 'error', 'default'].includes(v),
@@ -598,23 +598,23 @@ const typeProps = {
 };
 
 /**
- * The `type` prop every component that paints a color declares.
+ * The `color` prop every component that paints a color declares.
  *
  * @template {object} [O={}]
- * @param {O} [overrides] - The prop options a component changes, such as another default, merged over the shared `type` prop.
- * @returns {import('@/composables/useMerge.js').Merged<typeof typeProps, O>} The options object to spread into defineProps.
+ * @param {O} [overrides] - The prop options a component changes, such as another default, merged over the shared `color` prop.
+ * @returns {import('@/composables/useMerge.js').Merged<typeof colorProps, O>} The options object to spread into defineProps.
  */
-export const makeTypeProps = (overrides) =>
-  /** @type {import('@/composables/useMerge.js').Merged<typeof typeProps, O>} */ (merge(typeProps, overrides));
+export const makeColorProps = (overrides) =>
+  /** @type {import('@/composables/useMerge.js').Merged<typeof colorProps, O>} */ (merge(colorProps, overrides));
 ```
 
 ```vue
 <!-- components/feedback/Banner.vue, changing only the default of the shared prop -->
 <script setup>
-import { makeTypeProps } from '@/props/makeTypeProps.js';
+import { makeColorProps } from '@/props/makeColorProps.js';
 
 const props = defineProps({
-  ...makeTypeProps({ type: { default: 'info' } }),
+  ...makeColorProps({ color: { default: 'info' } }),
   /** The heading of the banner. */
   title: { type: String, default: '' },
 });
