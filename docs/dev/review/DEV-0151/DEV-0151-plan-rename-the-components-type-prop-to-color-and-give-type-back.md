@@ -63,7 +63,7 @@ The contextual color prop `type` becomes `color` across `web/`, `TextField` and 
 
 - [x] **Unit** · `web/tests/Button.test.js` (default, submit, link), `web/tests/TextField.test.js` (number, text), `web/tests/colorAndVariantSet.test.js` (every `color` and `variant` takes the shared set), `web/tests/useVariant.test.js` (`colorAttrs`).
 - [x] **Feature** · N/A: the web board has no feature-level test harness; the running-board checks are in Manual.
-- [ ] **Verification** · Spec VP-1 and VP-2.
+- [x] **Verification** · Spec VP-1 and VP-2: the closing grep prints only TipTap's `taskList` rules and `useSingleLine`'s `event.inputType`; on the served board the drawer's points field is `input[type=number]` and the sprint dialog's Start and End are `input[type=date]`; lint, 983 tests and the build pass.
 
 ##### Manual *(covers VP-1, VP-2)*
 1. From `web/`, run the Step 5 grep: only `BodyEditor.vue`'s `taskList` line and `useSingleLine.js`'s `event.inputType` print.
@@ -101,16 +101,19 @@ The contextual color prop `type` becomes `color` across `web/`, `TextField` and 
 
 ## User Testing Guide
 
-*Needs you: steps 1 to 4 (the look in both themes), and merging the `codrasil/coding` pull request.*
+*Rehearsed 2026-11-10: Setup driven once, 1 step corrected and re-driven (the scratch copy and the board's URL). The walkthrough is a visual comparison against `main`, which only you can judge.*
+*Needs you: Walkthrough steps 1 to 5 (the look in both themes).*
 
 ### Setup
-1. Serve a scratch copy of the repository from this branch in the foreground (`/tmp/diskette serve`, built with `go build -o /tmp/diskette ./cmd/diskette`), and open the printed URL.
+1. Build the board and the CLI from this branch: `cd /storage/development/lioneil/diskette/web && npm run build && cd .. && go build -o /tmp/diskette ./cmd/diskette`.
+2. Copy the repository to a scratch folder and serve it in the foreground: `rsync -a --exclude node_modules --exclude .git --exclude web ./ /tmp/diskette-board/ && cd /tmp/diskette-board && /tmp/diskette serve --port 7791`, then open http://127.0.0.1:7791/board.
 
 ### Walkthrough *(covers VP-3)*
 1. With the light theme, compare against `main`: the app bar and sidebar fills, the toolbar's vertical divider next to the filters, the column status dots in the lanes and the sidebar, the buttons (solid, soft, ghost), the badges, the drawer's field chips, a banner, a toast (move a ticket), the live status pill and the read-only badge.
 2. Open the drawer: the status button's dot and the points and date fields look as before.
 3. Open the new ticket modal and the sprint dialog: the fields, the lane dots and the buttons look as before.
-4. Switch to the dark theme in Settings and repeat steps 1 to 3.
+4. Open Settings: the radio options (a theme or density choice) look and select as before.
+5. Switch to the dark theme in Settings and repeat steps 1 to 4.
 
 ### Cleanup
-1. Stop the server with Ctrl+C and delete the scratch copy.
+1. Stop the server with Ctrl+C and delete `/tmp/diskette-board`.
