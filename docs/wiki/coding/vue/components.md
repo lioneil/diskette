@@ -266,7 +266,7 @@ When Vuetify has a prop for a concept, a component uses Vuetify's name and its v
 | `hide<Thing>` removes a part | `hideDetails`, `hideSpinButtons` |
 | `<part>Class` targets an inner element | `contentClass` |
 | `item<Key>` names the key to read in each item | `itemTitle`, `itemValue`, `itemProps` |
-| `type` for the color, `variant` for the treatment (values in the next rule) | `type="error"`, `variant="soft"` |
+| `color` for the color, `variant` for the treatment (values in the next rule) | `color="error"`, `variant="soft"` |
 | `location` for a side or position | `location="left"` |
 | `modelValue` for v-model | every input |
 
@@ -322,13 +322,13 @@ defineProps({
 ```
 </details>
 
-### `type` and `variant` mean the same on every component
+### `color` and `variant` mean the same on every component
 **Priority:** Recommended · **Enforced by:** review
 
-`type` names the color and `variant` names the treatment, and each value means one thing wherever it appears. A button, an alert, a card and a badge with `type="warning" variant="soft"` all draw the same tint, so a reader learns the vocabulary once and a designer can swap one component for another without relearning its props. Each component accepts the whole set and picks its own default; it never invents a variant name for a look another value already covers, and it never puts a color into `variant`. How a component declares and draws them is in [A component takes `type` and `variant` from the shared set](#a-component-takes-type-and-variant-from-the-shared-set). Both props come from one shared factory, so the values and their documentation exist in one place. The variant names are this guide's own in place of Vuetify's `flat`, `tonal`, `outlined` and `text`, since they read the same on a field, a chip and a button.
+`color` names the color and `variant` names the treatment, and each value means one thing wherever it appears. A button, an alert, a card and a badge with `color="warning" variant="soft"` all draw the same tint, so a reader learns the vocabulary once and a designer can swap one component for another without relearning its props. Each component accepts the whole set and picks its own default; it never invents a variant name for a look another value already covers, and it never puts a color into `variant`. How a component declares and draws them is in [A component takes `color` and `variant` from the shared set](#a-component-takes-color-and-variant-from-the-shared-set). Both props come from one shared factory, so the values and their documentation exist in one place. The variant names are this guide's own in place of Vuetify's `flat`, `tonal`, `outlined` and `text`, since they read the same on a field, a chip and a button.
 
-- `type`: `default`, `primary`, `info`, `success`, `warning`, `error`. `default` is the neutral look: the text color and the default border.
-- `variant`: `solid` (the type color as the fill, on-color text), `soft` (the type color at about 14% as the fill, type-colored text), `outline` (a 1px type-colored border, no fill), `ghost` (no fill and no border, type-colored text; a button takes the soft fill on hover), `plain` (no box at all).
+- `color`: `default`, `primary`, `info`, `success`, `warning`, `error`. `default` is the neutral look: the text color and the default border.
+- `variant`: `solid` (the color as the fill, on-color text), `soft` (the color at about 14% as the fill, colored text), `outline` (a 1px colored border, no fill), `ghost` (no fill and no border, colored text; a button takes the soft fill on hover), `plain` (no box at all).
 
 A container that holds content, such as a sheet, a card or a banner, keeps the content's text color for every variant but `solid`, so text, links and code inside stay readable; a control, such as a button or a badge, colors its own label as listed. A treatment no variant covers is a different prop with its own name, never a new `variant` value. A layout choice is not a treatment: a centered empty message takes a `centered` boolean, never `variant="centered"`. A field's border style is a treatment, so fields take `outline` and `plain` from the same list.
 
@@ -349,8 +349,8 @@ A container that holds content, such as a sheet, a card or a banner, keeps the c
 
 ```vue
 <template>
-  <Banner type="warning" title="The last sync failed.">
-    <Button type="warning" variant="soft">Retry</Button>
+  <Banner color="warning" title="The last sync failed.">
+    <Button color="warning" variant="soft">Retry</Button>
   </Banner>
   <EmptyMessage centered>No results.</EmptyMessage>
   <TextField variant="outline" label="Name" />
@@ -358,34 +358,34 @@ A container that holds content, such as a sheet, a card or a banner, keeps the c
 ```
 </details>
 
-### A component takes `type` and `variant` from the shared set
+### A component takes `color` and `variant` from the shared set
 **Priority:** Recommended · **Enforced by:** the guard test below, [local/props-shape](linting.md#localprops-shape), `vue-tsc`, review
 
-A component that paints a color spreads `...makeTypeProps()` and `...makeVariantProps()` into `defineProps`, calls `useVariant`, binds its two results on the root element, and writes one CSS rule set per variant. It gets the whole shared set and nothing else, so every component answers `type="error" variant="soft"` the same way and a new component needs no design decision about either prop. The pieces:
+A component that paints a color spreads `...makeColorProps()` and `...makeVariantProps()` into `defineProps`, calls `useVariant`, binds its two results on the root element, and writes one CSS rule set per variant. It gets the whole shared set and nothing else, so every component answers `color="error" variant="soft"` the same way and a new component needs no design decision about either prop. The pieces:
 
-1. **Props.** `type` is `default`, `primary`, `info`, `success`, `warning` or `error`, with the default `'default'` (the neutral look). `variant` is `solid`, `soft`, `outline`, `ghost` or `plain`. A component never narrows either list and never adds a value, because the editor, the validator and every consumer assume the full set. The one option a component passes through the factory argument is its own `default`, as in `...makeVariantProps({ variant: { default: 'ghost' } })`, the same way Vuetify writes `makeVariantProps({ variant: 'tonal' })`. The factories deep-merge that option with [`useMerge`](composables.md#a-props-factory-merges-its-overrides-with-usemerge) and live in `props/` (see [`props/` holds shared prop declarations](structure.md#props-holds-shared-prop-declarations) and [A family shares its props through a factory](#a-family-shares-its-props-through-a-factory)). A prop that means something else, such as the HTML type of an input, a checkbox or radio kind, or a ticket's type, takes another name (`inputType`, `kind`), because `type` and `variant` belong to this vocabulary.
-2. **Type is global.** One block in the global stylesheet maps each `type` to five custom properties on `[data-type]`: `--type` (the color), `--type-label` (the label color of the quiet variants: the dim text color for `default`, the type color for the others), `--type-tint` (the color at about 14%), `--type-tint-hover` (the color at about 22%) and `--on-type` (the text on the color). Every type sets all five, because custom properties inherit: a type that left one out would show the value of the nearest typed ancestor. A project maps the values to its own tokens. A component never writes a rule for a colored type, so a new type is one more block and no component changes. The neutral `default` type is the one exception: it has no color of its own, so a component may give `default` its own rule where the text color alone would look wrong or where the app's established neutral look differs, such as a `solid` button drawn as a white surface with a gray border and an accent hover, or the regular surface field of a `solid` text field. An active `default` component may take the accent, as a selected toggle does.
-3. **`useVariant`.** `useVariant(props, name)` pairs with `makeVariantProps` and returns `variantClass`, the computed class `<name>-variant-<variant>`, and `typeAttrs`, the computed `{ 'data-type': props.type }`. The class starts with the component's name, which is what [local/class-name-prefix](linting.md#localclass-name-prefix) requires. The component binds both on its root, as `:class="[variantClass, 'button']" v-bind="typeAttrs"`.
-4. **Variant is per component.** The scoped style has exactly one rule set per variant (`.<name>-variant-solid`, `-soft`, `-outline`, `-ghost` and `-plain`), with that variant's hover, focus, pressed, active (`[aria-pressed='true']`) and disabled states where the component has them. Each rule reads only the five custom properties and the base text token, never a status token such as `--error`. The meanings follow Vuetify: `solid` is flat (the type fill with `--on-type` text), `soft` is tonal (the 14% tint as the fill, the type color pulled 70% toward the text color as the text), `outline` is outlined (a 1px type border and no fill), `ghost` is text (no fill and no border, the label color as text, and the tint on hover and when active for an interactive component) and `plain` is plain (no box at all; an interactive component dims the label at rest and brings it to full on hover and focus). An element that needs none of the looks, such as a menu row built on a button, takes a boolean prop of its own (`unstyled`) and no variant. A container that holds content keeps the content's text color for every variant but `solid`, as [the rule above](#type-and-variant-mean-the-same-on-every-component) says and [Content in a colored container takes the soft variant](styling.md#content-in-a-colored-container-takes-the-soft-variant) shows.
-5. **A component cut from another passes both props through.** A component whose root is another component of this recipe, such as a banner or a toolbar built on a sheet, passes `type` and `variant` to it, and the inner component binds `data-type` and paints the variant. The outer component calls `useVariant` only for rules of its own, such as a banner's icon color and caret, binds only `variantClass` because the inner component has set `data-type` on the same element, and writes rules only for the variants it draws differently. A divider or border it adds is part of the box, so `plain` draws none.
-6. **A component with one look takes only `type`.** A component with no treatment to vary, such as a progress bar, spreads only `...makeTypeProps()`, binds `:data-type="type"` on its root and reads `--type` in its rules. It calls no `useVariant` and has no variant class, as Vuetify's `VProgressLinear` takes a color and no variant. Its own `default` goes through the factory argument when its untyped look is a color, as a progress bar passes `primary`.
+1. **Props.** `color` is `default`, `primary`, `info`, `success`, `warning` or `error`, with the default `'default'` (the neutral look). `variant` is `solid`, `soft`, `outline`, `ghost` or `plain`. A component never narrows either list and never adds a value, because the editor, the validator and every consumer assume the full set. The one option a component passes through the factory argument is its own `default`, as in `...makeVariantProps({ variant: { default: 'ghost' } })`, the same way Vuetify writes `makeVariantProps({ variant: 'tonal' })`. The factories deep-merge that option with [`useMerge`](composables.md#a-props-factory-merges-its-overrides-with-usemerge) and live in `props/` (see [`props/` holds shared prop declarations](structure.md#props-holds-shared-prop-declarations) and [A family shares its props through a factory](#a-family-shares-its-props-through-a-factory)). `type` is the HTML attribute of an input or a button, as in Vuetify's `VTextField` and `VBtn`, so a field or a button takes `type="email"` or `type="submit"` and passes it to the native element. A prop that means something else takes another name, such as `ticketType` for a ticket's type, because `color` and `variant` belong to this vocabulary.
+2. **Color is global.** One block in the global stylesheet maps each `color` to five custom properties on `[data-color]`: `--color` (the color), `--color-label` (the label color of the quiet variants: the dim text color for `default`, the color for the others), `--color-tint` (the color at about 14%), `--color-tint-hover` (the color at about 22%) and `--on-color` (the text on the color). Every color sets all five, because custom properties inherit: a color that left one out would show the value of the nearest colored ancestor. A project maps the values to its own tokens. A component never writes a rule for a colored value, so a new color is one more block and no component changes. The neutral `default` color is the one exception: it has no color of its own, so a component may give `default` its own rule where the text color alone would look wrong or where the app's established neutral look differs, such as a `solid` button drawn as a white surface with a gray border and an accent hover, or the regular surface field of a `solid` text field. An active `default` component may take the accent, as a selected toggle does. A sheet's or toolbar's neutral background fill is `bgColor` (`bg-color="surface"`), Vuetify's name for a background fill, so it never clashes with `color`.
+3. **`useVariant`.** `useVariant(props, name)` pairs with `makeVariantProps` and returns `variantClass`, the computed class `<name>-variant-<variant>`, and `colorAttrs`, the computed `{ 'data-color': props.color }`. The class starts with the component's name, which is what [local/class-name-prefix](linting.md#localclass-name-prefix) requires. The component binds both on its root, as `:class="[variantClass, 'button']" v-bind="colorAttrs"`.
+4. **Variant is per component.** The scoped style has exactly one rule set per variant (`.<name>-variant-solid`, `-soft`, `-outline`, `-ghost` and `-plain`), with that variant's hover, focus, pressed, active (`[aria-pressed='true']`) and disabled states where the component has them. Each rule reads only the five custom properties and the base text token, never a status token such as `--error`. The meanings follow Vuetify: `solid` is flat (the color fill with `--on-color` text), `soft` is tonal (the 14% tint as the fill, the color pulled 70% toward the text color as the text), `outline` is outlined (a 1px colored border and no fill), `ghost` is text (no fill and no border, the label color as text, and the tint on hover and when active for an interactive component) and `plain` is plain (no box at all; an interactive component dims the label at rest and brings it to full on hover and focus). An element that needs none of the looks, such as a menu row built on a button, takes a boolean prop of its own (`unstyled`) and no variant. A container that holds content keeps the content's text color for every variant but `solid`, as [the rule above](#color-and-variant-mean-the-same-on-every-component) says and [Content in a colored container takes the soft variant](styling.md#content-in-a-colored-container-takes-the-soft-variant) shows.
+5. **A component cut from another passes both props through.** A component whose root is another component of this recipe, such as a banner or a toolbar built on a sheet, passes `color` and `variant` to it, and the inner component binds `data-color` and paints the variant. The outer component calls `useVariant` only for rules of its own, such as a banner's icon color and caret, binds only `variantClass` because the inner component has set `data-color` on the same element, and writes rules only for the variants it draws differently. A divider or border it adds is part of the box, so `plain` draws none.
+6. **A component with one look takes only `color`.** A component with no treatment to vary, such as a progress bar, spreads only `...makeColorProps()`, binds `:data-color="color"` on its root and reads `--color` in its rules. It calls no `useVariant` and has no variant class, as Vuetify's `VProgressLinear` takes a color and no variant. Its own `default` goes through the factory argument when its neutral look is a color, as a progress bar passes `primary`.
 
 A new component is ready for review when each line holds:
 
-1. Both factories are spread, and no list is narrowed or extended. A component with one look spreads only `makeTypeProps` (piece 6).
+1. Both factories are spread, and no list is narrowed or extended. A component with one look spreads only `makeColorProps` (piece 6).
 2. `useVariant(props, '<name>')` is called, unless the component is cut from another and has no rules of its own (piece 5).
-3. `variantClass` and `typeAttrs` are bound on the root element; a component cut from another binds only `variantClass`, and only when it calls `useVariant`; a component with one look binds `:data-type` itself.
+3. `variantClass` and `colorAttrs` are bound on the root element; a component cut from another binds only `variantClass`, and only when it calls `useVariant`; a component with one look binds `:data-color` itself.
 4. The scoped style has one rule set per variant, with its active state where the component has one, and each reads only the custom properties. A component cut from another writes rules only for the variants it draws differently.
-5. No rule names a colored type. A rule for the neutral `default` type appears only where the text color alone would look wrong or the app's neutral look differs.
-6. A mockup or story page shows all six types by all five variants with the component's states, or the six types alone for a component with one look, and the reviewer has seen it.
+5. No rule names a colored value. A rule for the neutral `default` color appears only where the text color alone would look wrong or the app's neutral look differs.
+6. A mockup or story page shows all six colors by all five variants with the component's states, or the six colors alone for a component with one look, and the reviewer has seen it.
 7. The guard test passes.
 
-The guard is one unit test that imports every component and fails when a `type` or `variant` prop accepts other values than the shared set. A `validator` that rejects a shared value or accepts a value outside it fails the test, so a narrowed list, an added value and a prop that reuses the name for something else are all caught before review. The probes in the test are values a component has been tempted to add, and a new tempting value is added to the list. A component with one look goes in the test's second list, which checks `type` alone and fails when the component declares a `variant`.
+The guard is one unit test that imports every component and fails when a `color` or `variant` prop accepts other values than the shared set. A `validator` that rejects a shared value or accepts a value outside it fails the test, so a narrowed list, an added value and a prop that reuses the name for something else are all caught before review. The probes in the test are values a component has been tempted to add, and a new tempting value is added to the list. A component with one look goes in the test's second list, which checks `color` alone and fails when the component declares a `variant`.
 
 <details><summary>Bad</summary>
 
 ```vue
-<!-- components/display/Badge.vue, narrows variant and writes a rule per type -->
+<!-- components/display/Badge.vue, narrows variant and writes a rule per color -->
 <script setup>
 defineProps({
   /** The treatment of the badge. */
@@ -395,20 +395,20 @@ defineProps({
     validator: (v) => ['soft', 'outline'].includes(v),
   },
   /** The color of the badge. */
-  type: { type: String, default: 'default' },
+  color: { type: String, default: 'default' },
 });
 </script>
 
 <template>
-  <span :class="['badge', `badge-${variant}`, `badge-type-${type}`]"><slot /></span>
+  <span :class="['badge', `badge-${variant}`, `badge-color-${color}`]"><slot /></span>
 </template>
 
 <style scoped>
-.badge-type-error {
+.badge-color-error {
   color: var(--error);
 }
 
-.badge-type-success {
+.badge-color-success {
   color: var(--success);
 }
 </style>
@@ -433,28 +433,28 @@ defineProps({
 
 ```css
 /* styles/app.css, the one place that knows the types */
-[data-type='default'] {
-  --type: var(--text);
-  --type-label: var(--text-dim);
-  --type-tint: var(--surface-tint);
-  --type-tint-hover: var(--surface-tint-hover);
-  --on-type: var(--surface);
+[data-color='default'] {
+  --color: var(--text);
+  --color-label: var(--text-dim);
+  --color-tint: var(--surface-tint);
+  --color-tint-hover: var(--surface-tint-hover);
+  --on-color: var(--surface);
 }
 
-[data-type='primary'] {
-  --type: var(--primary);
-  --type-label: var(--primary);
-  --type-tint: var(--primary-tint);
-  --type-tint-hover: var(--primary-tint-hover);
-  --on-type: var(--on-primary);
+[data-color='primary'] {
+  --color: var(--primary);
+  --color-label: var(--primary);
+  --color-tint: var(--primary-tint);
+  --color-tint-hover: var(--primary-tint-hover);
+  --on-color: var(--on-primary);
 }
 
-[data-type='error'] {
-  --type: var(--error);
-  --type-label: var(--error);
-  --type-tint: var(--error-tint);
-  --type-tint-hover: var(--error-tint-hover);
-  --on-type: var(--on-error);
+[data-color='error'] {
+  --color: var(--error);
+  --color-label: var(--error);
+  --color-tint: var(--error-tint);
+  --color-tint-hover: var(--error-tint-hover);
+  --on-color: var(--on-error);
 }
 
 /* info, success and warning follow the same five lines */
@@ -465,17 +465,17 @@ defineProps({
 import { computed } from 'vue';
 
 /**
- * Names the variant class and the type attribute of a component that takes `type` and `variant`.
+ * Names the variant class and the color attribute of a component that takes `color` and `variant`.
  *
- * @param {{ type: string, variant: string }} props - The component's props, spread from `makeTypeProps` and `makeVariantProps`.
+ * @param {{ color: string, variant: string }} props - The component's props, spread from `makeColorProps` and `makeVariantProps`.
  * @param {string} name - The component's kebab-case name, the prefix of the variant class.
- * @returns {{ variantClass: import('vue').ComputedRef<string>, typeAttrs: import('vue').ComputedRef<{ 'data-type': string }> }} The class for the variant and the attributes that select the type.
+ * @returns {{ variantClass: import('vue').ComputedRef<string>, colorAttrs: import('vue').ComputedRef<{ 'data-color': string }> }} The class for the variant and the attributes that select the color.
  */
 export const useVariant = (props, name) => {
   const variantClass = computed(() => `${name}-variant-${props.variant}`);
-  const typeAttrs = computed(() => ({ 'data-type': props.type }));
+  const colorAttrs = computed(() => ({ 'data-color': props.color }));
 
-  return { variantClass, typeAttrs };
+  return { variantClass, colorAttrs };
 };
 ```
 
@@ -483,18 +483,18 @@ export const useVariant = (props, name) => {
 <!-- components/controls/Button.vue -->
 <script setup>
 import { useVariant } from '@/composables/useVariant.js';
-import { makeTypeProps } from '@/props/makeTypeProps.js';
+import { makeColorProps } from '@/props/makeColorProps.js';
 import { makeVariantProps } from '@/props/makeVariantProps.js';
 
 const props = defineProps({
-  ...makeTypeProps(),
+  ...makeColorProps(),
   ...makeVariantProps({ variant: { default: 'solid' } }),
 });
-const { variantClass, typeAttrs } = useVariant(props, 'button');
+const { variantClass, colorAttrs } = useVariant(props, 'button');
 </script>
 
 <template>
-  <button :class="['button', variantClass]" v-bind="typeAttrs"><slot /></button>
+  <button :class="['button', variantClass]" v-bind="colorAttrs"><slot /></button>
 </template>
 
 <style scoped>
@@ -503,52 +503,52 @@ const { variantClass, typeAttrs } = useVariant(props, 'button');
 }
 
 .button:focus-visible {
-  outline: 2px solid var(--type);
+  outline: 2px solid var(--color);
   outline-offset: 2px;
 }
 
 .button-variant-solid {
-  background: var(--type);
-  color: var(--on-type);
+  background: var(--color);
+  color: var(--on-color);
 }
 
 .button-variant-solid:hover {
-  background: color-mix(in srgb, var(--type) 85%, var(--on-type));
+  background: color-mix(in srgb, var(--color) 85%, var(--on-color));
 }
 
 .button-variant-soft {
-  background: var(--type-tint);
-  color: color-mix(in srgb, var(--type) 70%, var(--text));
+  background: var(--color-tint);
+  color: color-mix(in srgb, var(--color) 70%, var(--text));
 }
 
 .button-variant-soft:hover {
-  background: var(--type-tint-hover);
+  background: var(--color-tint-hover);
 }
 
 .button-variant-outline {
-  border-color: var(--type);
+  border-color: var(--color);
   background: transparent;
-  color: var(--type);
+  color: var(--color);
 }
 
 .button-variant-outline:hover {
-  background: var(--type-tint);
+  background: var(--color-tint);
 }
 
 .button-variant-ghost {
   background: transparent;
-  color: var(--type-label);
+  color: var(--color-label);
 }
 
 .button-variant-ghost:hover,
 .button-variant-ghost[aria-pressed='true'] {
-  background: var(--type-tint);
-  color: var(--type);
+  background: var(--color-tint);
+  color: var(--color);
 }
 
 .button-variant-plain {
   background: none;
-  color: var(--type);
+  color: var(--color);
   opacity: 0.62;
 }
 
@@ -557,8 +557,8 @@ const { variantClass, typeAttrs } = useVariant(props, 'button');
   opacity: 1;
 }
 
-/* The neutral default type: the white button, the one rule that names a type */
-.button-variant-solid[data-type='default'] {
+/* The neutral default color: the white button, the one rule that names a color */
+.button-variant-solid[data-color='default'] {
   border-color: var(--border-strong);
   background: var(--surface);
   color: var(--text);
@@ -570,27 +570,27 @@ const { variantClass, typeAttrs } = useVariant(props, 'button');
 <!-- components/display/Badge.vue, a different default and nothing else -->
 <script setup>
 import { useVariant } from '@/composables/useVariant.js';
-import { makeTypeProps } from '@/props/makeTypeProps.js';
+import { makeColorProps } from '@/props/makeColorProps.js';
 import { makeVariantProps } from '@/props/makeVariantProps.js';
 
 const props = defineProps({
-  ...makeTypeProps(),
+  ...makeColorProps(),
   ...makeVariantProps({ variant: { default: 'soft' } }),
 });
-const { variantClass, typeAttrs } = useVariant(props, 'badge');
+const { variantClass, colorAttrs } = useVariant(props, 'badge');
 </script>
 
 <template>
-  <span :class="['badge', variantClass]" v-bind="typeAttrs"><slot /></span>
+  <span :class="['badge', variantClass]" v-bind="colorAttrs"><slot /></span>
 </template>
 ```
 
 ```js
-// tests/typeAndVariant.test.js, the guard
+// tests/colorAndVariant.test.js, the guard
 import { describe, expect, it } from 'vitest';
 
 const shared = {
-  type: ['default', 'primary', 'info', 'success', 'warning', 'error'],
+  color: ['default', 'primary', 'info', 'success', 'warning', 'error'],
   variant: ['solid', 'soft', 'outline', 'ghost', 'plain'],
 };
 // Values a component has been tempted to add.
@@ -603,7 +603,7 @@ const declared = Object.entries(modules).flatMap(([path, module]) =>
     .map((name) => [path, name, module.default.props[name]]),
 );
 
-describe('type and variant props', () => {
+describe('color and variant props', () => {
   it.each(declared)('%s declares %s as the shared set', (path, name, prop) => {
     expect(prop.validator).toBeTypeOf('function');
     for (const value of shared[name]) expect(prop.validator(value)).toBe(true);

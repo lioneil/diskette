@@ -151,12 +151,12 @@ defineExpose({ show, hide, open: isOpen });
                   <Avatar v-else-if="row.raw.nobody" nobody :ring="false" title="Unassigned" />
                   <slot v-else-if="row.raw.type" name="type" :item="row.raw" />
                   <slot v-else-if="row.raw.prio" name="priority" :item="row.raw" />
-                  <StatusDot v-else-if="row.raw.dot" :color="row.raw.dot" />
+                  <StatusDot v-else-if="row.raw.dot" :bg-color="row.raw.dot" />
                   <component :is="row.raw.icon" v-else-if="row.raw.icon" size="large" />
                   <slot v-else name="lead" :item="row.raw" />
                 </Flex>
                 <Flex tag="span" inline align="center" gap="small" class="drop-menu-label"
-                  >{{ row.title }}<Badge v-if="row.raw.badge" type="primary">{{ row.raw.badge }}</Badge></Flex
+                  >{{ row.title }}<Badge v-if="row.raw.badge" color="primary">{{ row.raw.badge }}</Badge></Flex
                 >
                 <IconChevronRight v-if="row.raw.submenu" size="default" class="drop-menu-chevron" />
                 <Flex
@@ -208,7 +208,7 @@ defineExpose({ show, hide, open: isOpen });
             >
               <Flex tag="span" align="center" gap="small" class="drop-menu-row">
                 <Flex tag="span" inline align="center" gap="small" class="drop-menu-label"
-                  >{{ subRow.title }}<Badge v-if="subRow.raw.badge" type="primary">{{ subRow.raw.badge }}</Badge></Flex
+                  >{{ subRow.title }}<Badge v-if="subRow.raw.badge" color="primary">{{ subRow.raw.badge }}</Badge></Flex
                 >
                 <Flex
                   v-if="subRow.raw.role && subRow.raw.role !== 'menuitem'"

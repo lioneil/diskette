@@ -24,7 +24,7 @@ defineProps({
 </script>
 
 <template>
-  <Sheet :tag="tag" color="surface" :border="border" class="drawer-panel">
+  <Sheet :tag="tag" bg-color="surface" :border="border" class="drawer-panel">
     <template v-if="handles">
       <ResizeHandle
         class="drawer-panel-handle"

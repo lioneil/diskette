@@ -1,16 +1,16 @@
 import { describe, expect, it } from 'vitest';
-import { makeTypeProps } from '@/props/makeTypeProps.js';
+import { makeColorProps } from '@/props/makeColorProps.js';
 import { makeVariantProps } from '@/props/makeVariantProps.js';
 
-describe('makeTypeProps', () => {
-  it('declares a type that is default by default', () => {
-    expect(makeTypeProps().type.default).toBe('default');
+describe('makeColorProps', () => {
+  it('declares a color that is default by default', () => {
+    expect(makeColorProps().color.default).toBe('default');
   });
 
   it('accepts the five colors and the neutral default', () => {
-    const { validator } = makeTypeProps().type;
-    for (const type of ['default', 'primary', 'info', 'success', 'warning', 'error'])
-      expect(validator(type)).toBe(true);
+    const { validator } = makeColorProps().color;
+    for (const color of ['default', 'primary', 'info', 'success', 'warning', 'error'])
+      expect(validator(color)).toBe(true);
     expect(validator('danger')).toBe(false);
   });
 });

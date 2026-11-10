@@ -18,7 +18,7 @@ const { isRinging } = useLivePulse();
   <Sheet
     id="live"
     tag="span"
-    :type="isConnected ? 'success' : 'error'"
+    :color="isConnected ? 'success' : 'error'"
     variant="soft"
     rounded="pill"
     :class="['live-status', { 'live-status-pulse': isRinging }]"
@@ -39,7 +39,7 @@ const { isRinging } = useLivePulse();
   width: 28px;
   height: 28px;
   margin-right: 4px;
-  color: var(--type-label);
+  color: var(--color-label);
   cursor: default;
 }
 .live-status-icon {
@@ -67,7 +67,7 @@ const { isRinging } = useLivePulse();
 }
 @keyframes dk-pulse {
   0% {
-    box-shadow: 0 0 0 0 var(--type);
+    box-shadow: 0 0 0 0 var(--color);
   }
   100% {
     box-shadow: 0 0 0 6px transparent;

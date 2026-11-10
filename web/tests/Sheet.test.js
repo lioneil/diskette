@@ -16,26 +16,26 @@ function mount(props) {
 afterEach(() => app?.unmount());
 
 describe('Sheet', () => {
-  it('renders a solid surface of the default type with no props', () => {
+  it('renders a solid surface of the default color with no props', () => {
     const el = mount({});
-    expect(el.className).toBe('sheet sheet-variant-solid sheet-color-surface');
-    expect(el.getAttribute('data-type')).toBe('default');
+    expect(el.className).toBe('sheet sheet-variant-solid sheet-bg-color-surface');
+    expect(el.getAttribute('data-color')).toBe('default');
   });
 
   it('names its color in a class', () => {
-    expect(mount({ color: 'primary-soft' }).classList.contains('sheet-color-primary-soft')).toBe(true);
+    expect(mount({ bgColor: 'primary-soft' }).classList.contains('sheet-bg-color-primary-soft')).toBe(true);
   });
 
-  it('sets the type attribute and the variant class', () => {
-    const el = mount({ type: 'warning', variant: 'soft' });
-    expect(el.getAttribute('data-type')).toBe('warning');
+  it('sets the color attribute and the variant class', () => {
+    const el = mount({ color: 'warning', variant: 'soft' });
+    expect(el.getAttribute('data-color')).toBe('warning');
     expect(el.classList.contains('sheet-variant-soft')).toBe(true);
   });
 
   it('renders the border, rounded and elevation classes', () => {
     const el = mount({ border: 'b', borderColor: 'strong', rounded: 'pill', elevation: 'float' });
     expect(el.className).toBe(
-      'sheet sheet-variant-solid sheet-color-surface sheet-border-bottom sheet-border-color-strong sheet-rounded-pill sheet-elevation-float',
+      'sheet sheet-variant-solid sheet-bg-color-surface sheet-border-bottom sheet-border-color-strong sheet-rounded-pill sheet-elevation-float',
     );
   });
 });

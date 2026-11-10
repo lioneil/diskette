@@ -20,7 +20,7 @@ const { isOpen, code, kinds, newKind, error, selected, pick, submit, close, sele
           <template v-if="kinds.length">
             <p id="add-doc-help">Pick a document type. Arrow keys move, Enter picks.</p>
             <Sheet
-              color="bg"
+              bg-color="bg"
               border
               border-color="strong"
               rounded="control"

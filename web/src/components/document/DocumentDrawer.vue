@@ -111,7 +111,7 @@ const { close } = useDocumentDrawer();
         <Transition name="document-drawer-swap" mode="out-in">
           <Block :key="doc.path">
             <SkeletonLines v-if="isLoading" aria-label="Loading the document" title />
-            <InfoNote v-else-if="failure" type="warning" role="alert"
+            <InfoNote v-else-if="failure" color="warning" role="alert"
               >{{ failure.message }} {{ failure.hint }}</InfoNote
             >
             <Block

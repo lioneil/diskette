@@ -4,12 +4,12 @@ import Sheet from '@/components/containers/Sheet.vue';
 import Button from '@/components/controls/Button.vue';
 import IconX from '@/components/icons/IconX.vue';
 import { useVariant } from '@/composables/useVariant.js';
-import { makeTypeProps } from '@/props/makeTypeProps.js';
+import { makeColorProps } from '@/props/makeColorProps.js';
 import { makeVariantProps } from '@/props/makeVariantProps.js';
 
 /** A small tinted pill, such as a label. With `closable` it draws a button that removes it. */
 const props = defineProps({
-  ...makeTypeProps(),
+  ...makeColorProps(),
   ...makeVariantProps(),
   /** `small` or `default`. */
   size: { type: /** @type {import('vue').PropType<'small' | 'default'>} */ (String), default: 'default' },
@@ -32,7 +32,7 @@ const { variantClass } = useVariant(props, 'chip');
 <template>
   <Sheet
     tag="span"
-    :type="type"
+    :color="color"
     :variant="variant"
     rounded="x-small"
     :class="['chip', variantClass, `chip-${props.size}`, { 'chip-closable': props.closable }]"
@@ -73,27 +73,27 @@ const { variantClass } = useVariant(props, 'chip');
   padding-right: 2px;
 }
 
-/* Soft: the type color pulled 70% toward the text color; the default type keeps the dim label */
+/* Soft: the color pulled 70% toward the text color; the default color keeps the dim label */
 .chip-variant-soft {
-  color: color-mix(in srgb, var(--type-label) 70%, var(--text));
+  color: color-mix(in srgb, var(--color-label) 70%, var(--text));
 }
 
-.chip-variant-soft[data-type='default'] {
-  color: var(--type-label);
+.chip-variant-soft[data-color='default'] {
+  color: var(--color-label);
 }
 
 .chip-variant-outline {
-  color: var(--type-label);
+  color: var(--color-label);
 }
 
 .chip-variant-ghost {
-  color: var(--type-label);
+  color: var(--color-label);
 }
 
 /* No box: the label lines up with the text around it */
 .chip-variant-plain {
   padding: 0;
-  color: var(--type);
+  color: var(--color);
 }
 
 .chip-close {

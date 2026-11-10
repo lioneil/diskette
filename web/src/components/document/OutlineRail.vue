@@ -47,7 +47,14 @@ defineExpose({ shown });
         />
       </Flex>
     </Flex>
-    <Sheet color="surface" border border-color="strong" rounded="button" elevation="float" class="outline-rail-popover">
+    <Sheet
+      bg-color="surface"
+      border
+      border-color="strong"
+      rounded="button"
+      elevation="float"
+      class="outline-rail-popover"
+    >
       <Flex
         v-for="g in groups"
         :key="g.label + g.file"

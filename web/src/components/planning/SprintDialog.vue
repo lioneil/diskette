@@ -59,17 +59,11 @@ const {
               @commit="submit"
             />
             <Grid :columns="2" gap="default">
-              <TextField
-                v-model="form.start"
-                label="Start"
-                input-type="date"
-                :disabled="startLocked"
-                @commit="submit"
-              />
+              <TextField v-model="form.start" label="Start" type="date" :disabled="startLocked" @commit="submit" />
               <TextField
                 v-model="form.end"
                 label="End"
-                input-type="date"
+                type="date"
                 :required="endRequired"
                 :disabled="endLocked"
                 @commit="submit"
@@ -80,7 +74,7 @@ const {
         </ModalBody>
         <ModalFooter>
           <Button @click="close">Cancel</Button>
-          <Button type="primary" variant="solid" :disabled="isBusy" @click="submit">Save</Button>
+          <Button color="primary" variant="solid" :disabled="isBusy" @click="submit">Save</Button>
         </ModalFooter>
       </Modal>
     </FadeTransition>

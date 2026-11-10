@@ -46,7 +46,7 @@ const { menus, anyMenuFilter, count, clear } = useBoardFilters();
         <Button v-if="anyMenuFilter" size="small" class="board-toolbar-clear" @click="clear">
           <IconX size="default" /> Clear
         </Button>
-        <Divider vertical color="strong" aria-hidden="true" class="board-toolbar-divider" />
+        <Divider vertical strong aria-hidden="true" class="board-toolbar-divider" />
         <SortControl />
       </Flex>
     </Flex>

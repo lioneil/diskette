@@ -60,7 +60,7 @@ const isWide = useMediaQuery('(min-width: 761px)');
           <Sheet
             v-if="commandMode"
             tag="span"
-            color="primary-soft"
+            bg-color="primary-soft"
             rounded="x-small"
             role="img"
             aria-label="Commands"
@@ -131,7 +131,7 @@ const isWide = useMediaQuery('(min-width: 761px)');
     </ModalBody>
     <Banner
       v-if="!commandMode && !term"
-      type="info"
+      color="info"
       inset
       location="bottom"
       role="status"

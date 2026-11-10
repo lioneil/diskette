@@ -26,6 +26,12 @@ describe('TextField', () => {
     expect(mount({}).classList.contains('text-field')).toBe(true);
   });
 
+  it('renders a number input for type number and a text input by default', () => {
+    expect(mount({ type: 'number' }).querySelector('input').type).toBe('number');
+    app.unmount();
+    expect(mount({}).querySelector('input').type).toBe('text');
+  });
+
   it('shows the label for the input', () => {
     const el = mount({ label: 'Title' });
     const label = el.querySelector('label.control-label');

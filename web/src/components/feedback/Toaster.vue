@@ -25,7 +25,7 @@ const { toasts, pause, resume, perform } = useToast();
       @focusin="pause(t.id, 'focus')"
       @focusout="resume(t.id, 'focus')"
     >
-      <Flex align="center" gap="default" :data-type="t.kind" class="toaster-row">
+      <Flex align="center" gap="default" :data-color="t.kind" class="toaster-row">
         <IconCheck v-if="t.kind === 'success'" size="large" /><IconInfo v-else size="large" />
         <Block tag="span" class="toaster-message">{{ t.message }}</Block>
         <Button v-if="t.action" class="toaster-action" @click="perform(t.id)">{{ t.action.label }}</Button>
@@ -59,7 +59,7 @@ const { toasts, pause, resume, perform } = useToast();
 }
 
 .toaster-row svg {
-  color: var(--type);
+  color: var(--color);
 }
 
 .toaster-message {

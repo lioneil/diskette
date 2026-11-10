@@ -5,7 +5,7 @@ import { computed, toValue } from 'vue';
  *
  * @param {object} options - The model and what the control stands for.
  * @param {import('vue').Ref<unknown>} options.model - The model the control reads and writes.
- * @param {import('vue').MaybeRefOrGetter<'checkbox' | 'radio'>} options.kind - The kind of control.
+ * @param {import('vue').MaybeRefOrGetter<'checkbox' | 'radio'>} options.type - The type of control.
  * @param {import('vue').MaybeRefOrGetter<unknown>} options.value - The value a radio or a checkbox in a group stands for.
  * @param {import('vue').MaybeRefOrGetter<unknown>} options.trueValue - The model value of a checked single checkbox.
  * @param {import('vue').MaybeRefOrGetter<unknown>} options.falseValue - The model value of an unchecked single checkbox.
@@ -14,16 +14,16 @@ import { computed, toValue } from 'vue';
  *   select: (checked: boolean) => void,
  * }} Whether the control is checked, and the action that sets the model from a change.
  */
-export const useSelection = ({ model, kind, value, trueValue, falseValue }) => {
+export const useSelection = ({ model, type, value, trueValue, falseValue }) => {
   const isChecked = computed(() => {
-    if (toValue(kind) === 'radio') return model.value === toValue(value);
+    if (toValue(type) === 'radio') return model.value === toValue(value);
     if (Array.isArray(model.value)) return model.value.includes(toValue(value));
 
     return model.value === toValue(trueValue);
   });
 
   const select = (checked) => {
-    if (toValue(kind) === 'radio') {
+    if (toValue(type) === 'radio') {
       model.value = toValue(value);
     } else if (Array.isArray(model.value)) {
       const others = model.value.filter((item) => item !== toValue(value));

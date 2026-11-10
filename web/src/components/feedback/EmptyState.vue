@@ -18,7 +18,7 @@ const props = defineProps({
 
 <template>
   <Flex direction="column" align="center" justify="center" gap="small" class="empty-state">
-    <Sheet v-if="props.icon" type="primary" variant="soft" rounded="pill" class="empty-state-icon">
+    <Sheet v-if="props.icon" color="primary" variant="soft" rounded="pill" class="empty-state-icon">
       <Flex align="center" justify="center" class="empty-state-icon-inner">
         <component :is="props.icon" />
       </Flex>

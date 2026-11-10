@@ -11,7 +11,7 @@ import TypeGlyph from '@/components/ticket/TypeGlyph.vue';
 import { useFieldChip } from '@/composables/useFieldChip.js';
 import { useVariant } from '@/composables/useVariant.js';
 import { makeItemsProps } from '@/props/makeItemsProps.js';
-import { makeTypeProps } from '@/props/makeTypeProps.js';
+import { makeColorProps } from '@/props/makeColorProps.js';
 import { makeVariantProps } from '@/props/makeVariantProps.js';
 
 // One of a ticket's fields as a compact chip: the slot holds its glyph and value, and label, such as
@@ -19,7 +19,7 @@ import { makeVariantProps } from '@/props/makeVariantProps.js';
 // the popover it opens, and expanded says the popover is shown. A shortcut is added to the tooltip of a chip that
 // opens something. readOnly makes it plain text, and to makes it a link instead.
 const props = defineProps({
-  ...makeTypeProps(),
+  ...makeColorProps(),
   ...makeVariantProps({ variant: { default: 'outline' } }),
   ...makeItemsProps(),
   /** The field the chip shows; the chip carries it as `data-field`. */
@@ -65,14 +65,14 @@ const trigger = useTemplateRef('trigger');
 const { open } = useFieldChip(trigger);
 defineExpose({ open });
 
-const { variantClass, typeAttrs } = useVariant(props, 'field-chip');
+const { variantClass, colorAttrs } = useVariant(props, 'field-chip');
 const chipClass = computed(() => ['field-chip', variantClass.value, { 'field-chip-dashed': props.dashed }]);
 </script>
 
 <template>
   <Flex
     v-if="readOnly && !to"
-    v-bind="{ ...$attrs, ...typeAttrs }"
+    v-bind="{ ...$attrs, ...colorAttrs }"
     tag="span"
     inline
     align="center"
@@ -104,7 +104,7 @@ const chipClass = computed(() => ['field-chip', variantClass.value, { 'field-chi
         ref="trigger"
         v-bind="$attrs"
         unstyled
-        :type="type"
+        :color="color"
         :class="[chipClass, { 'field-chip-prepended': $slots.prepend }]"
         :data-field="field"
         aria-haspopup="menu"
@@ -128,7 +128,7 @@ const chipClass = computed(() => ['field-chip', variantClass.value, { 'field-chi
     v-else-if="to"
     v-bind="$attrs"
     unstyled
-    :type="type"
+    :color="color"
     :to="to"
     :class="[chipClass, { 'field-chip-prepended': $slots.prepend }]"
     :data-field="field"
@@ -145,7 +145,7 @@ const chipClass = computed(() => ['field-chip', variantClass.value, { 'field-chi
     ref="trigger"
     v-bind="$attrs"
     unstyled
-    :type="type"
+    :color="color"
     :class="[chipClass, { 'field-chip-prepended': $slots.prepend }]"
     :data-field="field"
     aria-haspopup="dialog"
@@ -164,7 +164,7 @@ const chipClass = computed(() => ['field-chip', variantClass.value, { 'field-chi
 
 <style scoped>
 .field-chip {
-  --field-chip-prepend-color: var(--type-label);
+  --field-chip-prepend-color: var(--color-label);
   display: inline-flex;
   align-items: center;
   min-height: 28px;
@@ -173,7 +173,7 @@ const chipClass = computed(() => ['field-chip', variantClass.value, { 'field-chi
   border: 1px solid transparent;
   border-radius: var(--radius-control);
   background: none;
-  color: var(--type);
+  color: var(--color);
   font: inherit;
   font-size: var(--fs-sm);
   line-height: 1.2;
@@ -193,11 +193,11 @@ const chipClass = computed(() => ['field-chip', variantClass.value, { 'field-chi
   padding-left: 5px;
 }
 
-/* Outline: a border at 40% of the type color, the neutral hover, and the accent border when open */
+/* Outline: a border at 40% of the color, the neutral hover, and the accent border when open */
 .field-chip-variant-outline {
-  border-color: color-mix(in srgb, var(--type) 40%, var(--border));
+  border-color: color-mix(in srgb, var(--color) 40%, var(--border));
 }
-.field-chip-variant-outline[data-type='default'] {
+.field-chip-variant-outline[data-color='default'] {
   border-color: var(--border);
 }
 button.field-chip-variant-outline:hover,
@@ -210,43 +210,43 @@ a.field-chip-variant-outline:hover,
   border-color: var(--accent);
 }
 
-/* Solid: the type as the fill, one brightness step on hover and when open */
+/* Solid: the color as the fill, one brightness step on hover and when open */
 .field-chip-variant-solid {
-  --field-chip-prepend-color: var(--on-type);
-  background: var(--type);
-  color: var(--on-type);
+  --field-chip-prepend-color: var(--on-color);
+  background: var(--color);
+  color: var(--on-color);
 }
 button.field-chip-variant-solid:hover,
 a.field-chip-variant-solid:hover,
 .field-chip-variant-solid[aria-expanded='true'] {
   filter: var(--hover-filter);
 }
-/* The default type is the white chip with a gray border, as on Button */
-.field-chip-variant-solid[data-type='default'] {
+/* The default color is the white chip with a gray border, as on Button */
+.field-chip-variant-solid[data-color='default'] {
   --field-chip-prepend-color: var(--text-dim);
   background: var(--surface);
   border-color: var(--border-strong);
   color: var(--text);
 }
-button.field-chip-variant-solid[data-type='default']:hover,
-a.field-chip-variant-solid[data-type='default']:hover,
-.field-chip-variant-solid[data-type='default'][aria-expanded='true'] {
+button.field-chip-variant-solid[data-color='default']:hover,
+a.field-chip-variant-solid[data-color='default']:hover,
+.field-chip-variant-solid[data-color='default'][aria-expanded='true'] {
   filter: none;
   background: var(--hover);
 }
-.field-chip-variant-solid[data-type='default'][aria-expanded='true'] {
+.field-chip-variant-solid[data-color='default'][aria-expanded='true'] {
   border-color: var(--accent);
 }
 
 /* Soft: the tint as the fill, the deeper tint on hover and when open, and the accent border when open */
 .field-chip-variant-soft {
-  background: var(--type-tint);
-  color: color-mix(in srgb, var(--type-label) 70%, var(--text));
+  background: var(--color-tint);
+  color: color-mix(in srgb, var(--color-label) 70%, var(--text));
 }
 button.field-chip-variant-soft:hover,
 a.field-chip-variant-soft:hover,
 .field-chip-variant-soft[aria-expanded='true'] {
-  background: var(--type-tint-hover);
+  background: var(--color-tint-hover);
 }
 .field-chip-variant-soft[aria-expanded='true'] {
   border-color: var(--accent);
@@ -259,7 +259,7 @@ a.field-chip-variant-soft:hover,
 button.field-chip-variant-ghost:hover,
 a.field-chip-variant-ghost:hover,
 .field-chip-variant-ghost[aria-expanded='true'] {
-  background: var(--type-tint);
+  background: var(--color-tint);
   border-color: var(--border-strong);
 }
 .field-chip-variant-ghost[aria-expanded='true'] {

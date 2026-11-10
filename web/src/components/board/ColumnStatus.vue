@@ -14,7 +14,7 @@ const { columnDot, columnTitle } = useBoard();
 
 <template>
   <Flex inline tag="span" align="center" gap="small">
-    <StatusDot :color="columnDot(props.column)" />
+    <StatusDot :bg-color="columnDot(props.column)" />
     {{ columnTitle(props.column) }}
   </Flex>
 </template>

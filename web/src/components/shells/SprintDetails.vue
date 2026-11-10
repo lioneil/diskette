@@ -34,7 +34,7 @@ const { filtering, toggleFilter } = useSprintFilter(() => props.sprint);
     <p v-if="sprint.goal" class="sprint-details-goal">{{ sprint.goal }}</p>
     <SprintProgress :sprint="sprint" :days="days" />
     <Button
-      :type="filtering ? 'default' : 'primary'"
+      :color="filtering ? 'default' : 'primary'"
       variant="solid"
       size="small"
       class="sprint-details-action"

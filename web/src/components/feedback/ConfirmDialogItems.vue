@@ -28,7 +28,7 @@ defineOptions({ inheritAttrs: false });
 
 <template>
   <Sheet
-    color="surface-2"
+    bg-color="surface-2"
     border
     rounded="small"
     :class="['confirm-dialog-items', $attrs.class]"

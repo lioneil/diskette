@@ -2,20 +2,14 @@
 const props = defineProps({
   /** Whether the line runs top to bottom and stretches to the height of a flex row. */
   vertical: { type: Boolean, default: false },
-  /** The color of the line. */
-  color: {
-    type: /** @type {import('vue').PropType<'default' | 'strong'>} */ (String),
-    default: 'default',
-  },
+  /** Draws the stronger border color. */
+  strong: { type: Boolean, default: false },
 });
 </script>
 
 <template>
   <hr
-    :class="[
-      'divider',
-      { 'divider-vertical': props.vertical, [`divider-color-${props.color}`]: props.color !== 'default' },
-    ]"
+    :class="['divider', { 'divider-vertical': props.vertical, 'divider-strong': props.strong }]"
     :aria-orientation="props.vertical ? 'vertical' : undefined"
   />
 </template>
@@ -35,7 +29,7 @@ const props = defineProps({
   height: auto;
 }
 
-.divider-color-strong {
+.divider-strong {
   background: var(--border-strong);
 }
 </style>
