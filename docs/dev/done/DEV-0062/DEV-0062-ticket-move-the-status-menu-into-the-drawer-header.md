@@ -4,11 +4,12 @@ type: feature
 priority: Medium
 reporter: lioneil
 created: 2026-11-02T00:55:19+08:00
-updated: 2026-11-10T10:18:43+08:00
+updated: 2026-11-10T10:37:29+08:00
 points: 2
 links: {relates: [DEV-0063]}
 sprint: SPRINT-0004
 rank: 19035
+resolved: 2026-11-10T10:37:29+08:00
 ---
 
 Move the status (column) menu from the drawer's fields (`.ticket-meta-fields` in `TicketMeta.vue`) into the drawer header, before the "Read the spec" button.
