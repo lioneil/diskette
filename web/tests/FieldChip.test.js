@@ -1,14 +1,15 @@
 // @vitest-environment happy-dom
-import { createApp, h } from 'vue';
+import { createApp, h, nextTick } from 'vue';
 import { afterEach, describe, expect, it } from 'vitest';
 import FieldChip from '@/components/ticket/FieldChip.vue';
 
 let app;
+let chip;
 const host = document.createElement('div');
 
 // Renders the chip with the props into the host, and returns its trigger element.
 function mount(props) {
-  app = createApp({ render: () => h(FieldChip, props, () => 'In progress') });
+  app = createApp({ render: () => h(FieldChip, { ...props, ref: (el) => (chip = el) }, () => 'In progress') });
   app.mount(host);
   return host.querySelector('[data-f="column"]');
 }
@@ -40,5 +41,20 @@ describe('FieldChip', () => {
     const root = mount({ field: 'column', label: 'Status: In progress', readOnly: true, shortcut: 'M' });
     expect(root.getAttribute('title')).toBe('Status: In progress');
     expect(host.querySelector('[aria-keyshortcuts]')).toBeNull();
+  });
+
+  it('opens its menu when open() is called', async () => {
+    const trigger = mount({ field: 'column', label: 'Status: In progress', items });
+    expect(trigger.getAttribute('aria-expanded')).toBe('false');
+    chip.open();
+    await nextTick();
+    expect(trigger.getAttribute('aria-expanded')).toBe('true');
+  });
+
+  it('does nothing on open() when read-only', async () => {
+    mount({ field: 'column', label: 'Status: In progress', readOnly: true });
+    expect(() => chip.open()).not.toThrow();
+    await nextTick();
+    expect(host.querySelector('[aria-expanded]')).toBeNull();
   });
 });

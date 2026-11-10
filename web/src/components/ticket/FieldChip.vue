@@ -1,5 +1,5 @@
 <script setup>
-import { computed } from 'vue';
+import { computed, useTemplateRef } from 'vue';
 import Button from '@/components/controls/Button.vue';
 import DropMenu from '@/components/containers/DropMenu.vue';
 import Block from '@/components/containers/Block.vue';
@@ -8,6 +8,7 @@ import VisuallyHidden from '@/components/display/VisuallyHidden.vue';
 import FieldChipContent from '@/components/ticket/FieldChipContent.vue';
 import PriorityMark from '@/components/ticket/PriorityMark.vue';
 import TypeGlyph from '@/components/ticket/TypeGlyph.vue';
+import { useFieldChip } from '@/composables/useFieldChip.js';
 import { useVariant } from '@/composables/useVariant.js';
 import { makeItemsProps } from '@/props/makeItemsProps.js';
 import { makeTypeProps } from '@/props/makeTypeProps.js';
@@ -60,6 +61,10 @@ const name = computed(() => props.label.split(': ')[0]);
 const tip = computed(() => (props.shortcut ? `${props.label} (${props.shortcut})` : props.label));
 const opens = computed(() => `Open ${name.value.toLowerCase()} `);
 
+const trigger = useTemplateRef('trigger');
+const { open } = useFieldChip(trigger);
+defineExpose({ open });
+
 const { variantClass, typeAttrs } = useVariant(props, 'field-chip');
 const chipClass = computed(() => ['field-chip', variantClass.value, { 'field-chip-dashed': props.dashed }]);
 </script>
@@ -94,15 +99,16 @@ const chipClass = computed(() => ['field-chip', variantClass.value, { 'field-chi
     @pick="emit('pick', $event)"
     @step="emit('step', $event)"
   >
-    <template #trigger="{ open, toggle, keys }">
+    <template #trigger="{ open: shown, toggle, keys }">
       <Button
+        ref="trigger"
         v-bind="$attrs"
         unstyled
         :type="type"
         :class="[chipClass, { 'field-chip-prepended': $slots.prepend }]"
         :data-f="field"
         aria-haspopup="menu"
-        :aria-expanded="open"
+        :aria-expanded="shown"
         :aria-keyshortcuts="shortcut || undefined"
         :aria-label="label"
         :title="tip"
@@ -136,6 +142,7 @@ const chipClass = computed(() => ['field-chip', variantClass.value, { 'field-chi
   </Button>
   <Button
     v-else
+    ref="trigger"
     v-bind="$attrs"
     unstyled
     :type="type"
