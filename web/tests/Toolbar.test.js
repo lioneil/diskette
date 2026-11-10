@@ -23,4 +23,10 @@ describe('Toolbar', () => {
   it('draws no border when plain', () => {
     expect([...mount({ variant: 'plain' }).classList].some((name) => name.startsWith('sheet-border'))).toBe(false);
   });
+
+  it('passes the fill and the contextual color on to its sheet', () => {
+    const el = mount({ bgColor: 'sidebar', color: 'primary' });
+    expect(el.classList.contains('sheet-bg-color-sidebar')).toBe(true);
+    expect(el.getAttribute('data-color')).toBe('primary');
+  });
 });

@@ -34,6 +34,11 @@ const probes = [
 // The values from the probes and the set that the validator accepts.
 const accepted = (validator, values) => values.filter((value) => validator(value));
 
+it('declares a native type prop only on Button and TextField', () => {
+  const typed = components.filter(([, component]) => component.props?.type).map(([name]) => name);
+  expect(typed.sort()).toEqual(['Button', 'TextField']);
+});
+
 it('finds the components', () => {
   expect(colored.map(([name]) => name)).toContain('Button');
   expect(varied.map(([name]) => name)).toContain('Button');

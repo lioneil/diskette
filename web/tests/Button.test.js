@@ -1,5 +1,6 @@
 // @vitest-environment happy-dom
 import { createApp, h } from 'vue';
+import { createMemoryHistory, createRouter } from 'vue-router';
 import { afterEach, describe, expect, it } from 'vitest';
 import Button from '@/components/controls/Button.vue';
 
@@ -9,6 +10,7 @@ const host = document.createElement('div');
 // Renders the button with the props into the host, and returns its root element.
 function mount(props) {
   app = createApp({ render: () => h(Button, props, () => 'Label') });
+  app.use(createRouter({ history: createMemoryHistory(), routes: [] }));
   app.mount(host);
   return host.firstElementChild;
 }
@@ -29,6 +31,12 @@ describe('Button', () => {
 
   it('renders no type attribute on a link', () => {
     expect(mount({ href: '/x', type: 'submit' }).hasAttribute('type')).toBe(false);
+  });
+
+  it('renders no type attribute on a router link', () => {
+    const el = mount({ to: '/x', type: 'submit' });
+    expect(el.tagName).toBe('A');
+    expect(el.hasAttribute('type')).toBe(false);
   });
 
   it.each([
