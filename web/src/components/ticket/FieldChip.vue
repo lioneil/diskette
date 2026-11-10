@@ -43,8 +43,6 @@ const props = defineProps({
   readOnly: { type: Boolean, default: false },
   /** A route the chip links to. */
   to: { type: String, default: null },
-  /** Draws the border dashed and the label dim until hover, for an add action. */
-  dashed: { type: Boolean, default: false },
   /** The key that opens the chip's menu or popover, shown in its tooltip and as aria-keyshortcuts. */
   shortcut: { type: String, default: null },
   /** Whether Down on the closed chip opens its menu, and the arrows do not step the choice. */
@@ -68,7 +66,7 @@ const { open, element } = useFieldChip(trigger);
 defineExpose({ open, element });
 
 const { variantClass, colorAttrs } = useVariant(props, 'field-chip');
-const chipClass = computed(() => ['field-chip', variantClass.value, { 'field-chip-dashed': props.dashed }]);
+const chipClass = computed(() => ['field-chip', variantClass.value]);
 </script>
 
 <template>
@@ -265,18 +263,6 @@ a.field-chip-variant-ghost:hover,
 /* Plain: no box at all, at rest, on hover and when open */
 .field-chip-variant-plain {
   padding: 2px 3px;
-}
-
-/* Dashed: the add action's dashed border, with the label dim until hover */
-.field-chip-dashed {
-  --field-chip-prepend-color: var(--text-dim);
-  padding-left: 6px;
-  color: var(--text-dim);
-  border-style: dashed;
-}
-.field-chip-dashed:hover {
-  --field-chip-prepend-color: var(--text);
-  color: var(--text);
 }
 
 @media (max-width: 760px) {
