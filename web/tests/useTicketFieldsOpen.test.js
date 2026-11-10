@@ -2,11 +2,6 @@
 import { effectScope, ref } from 'vue';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-vi.mock('@/composables/useSprints.js', () => ({
-  useSprints: () => ({ sprints: { value: [] }, loadSprints: () => {} }),
-}));
-vi.mock('@/composables/useTicketRoute.js', () => ({ useTicketRoute: () => ({ open: () => {} }) }));
-
 import { useTicketFields } from '@/composables/useTicketFields.js';
 
 const ticket = (labels) => ({ code: 'DEV-0010', column: 'done', type: 'feature', priority: 'Medium', labels });
@@ -18,7 +13,7 @@ function setup(labels, writes = { move() {}, setFields() {}, preview() {} }) {
   document.body.innerHTML = `<div id="root"><button data-field="priority">Medium</button>${
     labels.length ? '<button data-field="labels">Labels</button>' : ''
   }<button data-field="add">Add</button></div>`;
-  const els = { root: ref(document.getElementById('root')), late: ref(null), pop: ref(null) };
+  const els = { root: ref(document.getElementById('root')), pop: ref(null) };
   return scope.run(() => useTicketFields(() => ticket(labels), writes, els));
 }
 
@@ -50,6 +45,23 @@ describe('opening a field from a drawer key', () => {
     const fields = setup([]);
     fields.openField('labels');
     expect(fields.pop.value).toEqual({ field: 'labels', opener: document.querySelector('[data-field="add"]') });
+  });
+});
+
+describe('the Add menu', () => {
+  beforeEach(() => {
+    vi.spyOn(console, 'warn').mockImplementation(() => {});
+    scope = effectScope();
+  });
+
+  afterEach(() => {
+    scope.stop();
+    vi.restoreAllMocks();
+  });
+
+  it('offers points, the due date and the labels in Add', () => {
+    const fields = setup([]);
+    expect(fields.menus.value.add.map((i) => i.key)).toEqual(['points', 'due', 'labels']);
   });
 });
 

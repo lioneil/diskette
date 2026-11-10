@@ -1,34 +1,24 @@
 import { computed, nextTick, onScopeDispose, ref, watch } from 'vue';
 import IconCalendar from '@/components/icons/IconCalendar.vue';
-import IconCornerDownRight from '@/components/icons/IconCornerDownRight.vue';
-import IconExternalLink from '@/components/icons/IconExternalLink.vue';
 import IconHash from '@/components/icons/IconHash.vue';
 import IconTag from '@/components/icons/IconTag.vue';
-import IconTimer from '@/components/icons/IconTimer.vue';
-import { useBoard } from '@/composables/useBoard.js';
 import { useFieldMenus } from '@/composables/useFieldMenus.js';
 import { useFieldSave } from '@/composables/useFieldSave.js';
 import { useFormat } from '@/composables/useFormat.js';
 import { useMeta } from '@/composables/useMeta.js';
-import { useSprints } from '@/composables/useSprints.js';
-import { useTicketRoute } from '@/composables/useTicketRoute.js';
 
 const DAY = /^\d{4}-\d{2}-\d{2}$/;
 
 // The fields shown only once set, in the order their chips appear, and their names in the Add menu.
-const OPTIONAL = ['points', 'sprint', 'due', 'parent', 'labels'];
-const ADD_LABEL = { points: 'Points', sprint: 'Sprint', due: 'Due date', parent: 'Parent', labels: 'Labels' };
+const OPTIONAL = ['points', 'due', 'labels'];
+const ADD_LABEL = { points: 'Points', due: 'Due date', labels: 'Labels' };
 // The icon of each Add row.
 const ADD_ICON = {
   points: IconHash,
-  sprint: IconTimer,
   due: IconCalendar,
-  parent: IconCornerDownRight,
   labels: IconTag,
 };
 const POP_NAME = { points: 'Edit points', due: 'Edit due date', labels: 'Edit labels' };
-// The key of the Parent menu's first item, which opens the parent instead of choosing it.
-const OPEN = '#open';
 const FOCUSABLE = 'button:not(:disabled), input:not(:disabled), [href]';
 
 const pointsText = (n) => `${n} ${n === 1 ? 'point' : 'points'}`;
@@ -47,8 +37,6 @@ const isSet = (t, f) => {
   if (f === 'labels') return (t.labels?.length ?? 0) > 0;
   return !!t[f];
 };
-// An epic heads the tree, so it takes no parent.
-const offered = (t, f) => !(f === 'parent' && t.type === 'epic');
 
 /**
  * Provides what the drawer's field chips do. The menus hold the items of each menu and the chips the optional fields
@@ -60,20 +48,16 @@ const offered = (t, f) => !(f === 'parent' && t.type === 'epic');
  *   the open ticket.
  * @param {object} els - The template refs.
  * @param {import('vue').Ref} els.root - The element around the chips.
- * @param {import('vue').Ref<{ show: (el: globalThis.HTMLElement, from?: globalThis.HTMLElement, at?: { x: number, y: number } | null) => Promise<void>, hide: () => void } | null>} els.late - The
- *   menu that opens Sprint or Parent from Add before their chip exists.
  * @param {import('vue').Ref} els.pop - The popover.
  * @returns {{
  *   canWrite: import('vue').ComputedRef<boolean>,
  *   draft: import('vue').Ref<{ points: string, due: string, label: string }>,
- *   menus: import('vue').ComputedRef<{ type: import('@/composables/useDropMenu.js').MenuItem[], priority: import('@/composables/useDropMenu.js').MenuItem[], assignee: import('@/composables/useDropMenu.js').MenuItem[], sprint: import('@/composables/useDropMenu.js').MenuItem[], parent: import('@/composables/useDropMenu.js').MenuItem[], add: import('@/composables/useDropMenu.js').MenuItem[] }>,
+ *   menus: import('vue').ComputedRef<{ type: import('@/composables/useDropMenu.js').MenuItem[], priority: import('@/composables/useDropMenu.js').MenuItem[], assignee: import('@/composables/useDropMenu.js').MenuItem[], add: import('@/composables/useDropMenu.js').MenuItem[] }>,
  *   names: import('vue').ComputedRef<{ type: string, priority: string, assignee: string }>,
  *   chips: import('vue').ComputedRef<Array<{ field: string, text: string, label: string, menu?: string, color?: 'error' | 'default' }>>,
  *   pick: (field: string, key: string) => void,
  *   step: (field: string, key: string) => void,
  *   flushStep: () => void,
- *   lateItems: import('vue').ComputedRef<import('@/composables/useDropMenu.js').MenuItem[]>,
- *   pickLate: (key: string) => void,
  *   add: (field: string) => void,
  *   openField: (field: string) => void,
  *   pop: import('vue').Ref<{ field: string, opener: globalThis.HTMLElement | null } | null>,
@@ -94,8 +78,7 @@ const offered = (t, f) => !(f === 'parent' && t.type === 'epic');
  * }} Whether the board may change tickets, the popover's draft text, the items of each menu, the accessible name and
  *   tooltip of each core chip, the optional fields that are set, the function that applies a menu choice (pick(field,
  *   key)), the function that shows a choice stepped with the arrow keys at once and saves it once the keys have been
- *   still for 600 ms, the function that saves a stepped choice now, the items of the menu that Sprint or Parent opens
- *   from Add with none marked chosen, the function that applies a choice from that menu, the function that opens a
+ *   still for 600 ms, the function that saves a stepped choice now, the function that opens a
  *   field's editor from Add, the function that opens a field's editor as a click on its chip would, the open popover
  *   with its field and the element that opened it (null when none is open), the popover's position, its accessible
  *   name, the refusal of the points, the function that opens a chip's popover or closes it when it is open, the
@@ -107,13 +90,8 @@ const offered = (t, f) => !(f === 'parent' && t.type === 'epic');
  */
 export const useTicketFields = (ticket, writes, els) => {
   const { meta, canWrite } = useMeta();
-  const { tickets } = useBoard();
-  const { sprints, loadSprints } = useSprints();
   const { formatDay, cap } = useFormat();
-  const { open: openTicket } = useTicketRoute();
-  const { mark, typeItems, priorityItems, assigneeItems, sprintItems } = useFieldMenus();
-
-  loadSprints();
+  const { typeItems, priorityItems, assigneeItems } = useFieldMenus();
 
   const draft = ref({ points: '', due: '', label: '' });
   const pointsError = ref('');
@@ -130,29 +108,13 @@ export const useTicketFields = (ticket, writes, els) => {
     },
   );
 
-  const sprintName = (code) => sprints.value.find((s) => s.code === code)?.name || code;
-
   const menus = computed(() => {
     const t = ticket();
-    const opener = t.parent ? [{ key: OPEN, label: `Open ${t.parent}`, icon: IconExternalLink, role: 'menuitem' }] : [];
     return {
       type: typeItems(t.type),
       priority: priorityItems(t.priority),
       assignee: assigneeItems(meta.value?.team ?? [], t.assignee || ''),
-      sprint: sprintItems(sprints.value, t.sprint || ''),
-      parent: [
-        ...opener,
-        ...mark(
-          [
-            ...tickets.value
-              .filter((x) => x.type === 'epic' && x.code !== t.code)
-              .map((x) => ({ key: x.code, label: `${x.code} ${x.title}` })),
-            { key: '', label: 'No parent' },
-          ],
-          t.parent || '',
-        ),
-      ],
-      add: OPTIONAL.filter((f) => !isSet(t, f) && offered(t, f)).map((f) => ({
+      add: OPTIONAL.filter((f) => !isSet(t, f)).map((f) => ({
         key: f,
         label: ADD_LABEL[f],
         icon: ADD_ICON[f],
@@ -173,19 +135,17 @@ export const useTicketFields = (ticket, writes, els) => {
 
   const CHIP = {
     points: (t) => ({ text: pointsText(t.points), label: `Points: ${pointsText(t.points)}` }),
-    sprint: (t) => ({ text: sprintName(t.sprint), label: `Sprint: ${sprintName(t.sprint)}`, menu: 'sprint' }),
     due: (t) => ({
       text: `Due ${shortDay(t.due)}`,
       label: `Due: ${formatDay(t.due)}`,
       color: !t.resolved && t.due < today() ? 'error' : 'default',
     }),
-    parent: (t) => ({ text: t.parent, label: `Parent: ${t.parent}`, menu: 'parent' }),
     labels: (t) => ({ text: '', label: `Labels: ${t.labels.join(', ')}` }),
   };
 
   const chips = computed(() => {
     const t = ticket();
-    return OPTIONAL.filter((f) => isSet(t, f) && offered(t, f)).map((f) => ({ field: f, ...CHIP[f](t) }));
+    return OPTIONAL.filter((f) => isSet(t, f)).map((f) => ({ field: f, ...CHIP[f](t) }));
   });
 
   const chipOf = (field) => els.root.value?.querySelector(`[data-field="${field}"]`) ?? null;
@@ -204,18 +164,9 @@ export const useTicketFields = (ticket, writes, els) => {
   const { step, flushStep } = save;
 
   const pick = (field, key) => {
-    if (key === OPEN) {
-      openTicket(ticket().parent);
-      return;
-    }
     save.pick(field, key);
     refocus(field);
   };
-
-  // Sprint or Parent picked from Add: its menu opens where the chip will appear, with nothing marked as chosen.
-  const late = ref('sprint');
-  const lateItems = computed(() => menus.value[late.value].map((it) => ({ ...it, checked: false })));
-  const pickLate = (key) => pick(late.value, key);
 
   // ---------- The popover for points, the due date and the labels ----------
   const pop = ref(null);
@@ -309,14 +260,7 @@ export const useTicketFields = (ticket, writes, els) => {
   };
 
   // A field picked from Add opens its editor where its chip will appear.
-  const add = (field) => {
-    const opener = chipOf('add');
-    const anchor = slotAfter(field) || opener;
-    if (field === 'sprint' || field === 'parent') {
-      late.value = field;
-      els.late.value?.show(anchor, opener);
-    } else showPop(field, opener);
-  };
+  const add = (field) => showPop(field, chipOf('add'));
 
   // A drawer key opens a field's editor as a click on its chip would. The labels open their popover from their chip,
   // or from Add while the ticket has none.
@@ -332,10 +276,7 @@ export const useTicketFields = (ticket, writes, els) => {
   watch(chips, () => nextTick(place));
   watch(
     () => ticket().code,
-    () => {
-      closePop(false);
-      els.late.value?.hide();
-    },
+    () => closePop(false),
   );
 
   const popKey = (e) => {
@@ -436,8 +377,6 @@ export const useTicketFields = (ticket, writes, els) => {
     pick,
     step,
     flushStep,
-    lateItems,
-    pickLate,
     add,
     openField,
     pop,
