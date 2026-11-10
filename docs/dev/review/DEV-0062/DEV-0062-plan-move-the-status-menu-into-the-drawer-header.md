@@ -111,9 +111,9 @@ The ticket drawer's status moves from the Column chip in the fields to a menu bu
 
 ### Testing
 
-- [ ] **Unit** · `web/tests/useFieldSave.test.js`: a column pick saves as one move; two stepped columns save one move after 600 ms; the moved priority step cases still pass. `web/tests/FieldChip.test.js`: the shortcut tooltip, `aria-keyshortcuts`, the modifier form, none on read-only. `web/tests/useDrawerShortcuts.test.js`: `m` opens the status. `web/tests/TicketStatus.test.js`: name, title and popup for a writer; plain text for a viewer.
-- [ ] **Feature** · Full suite and checks from `web/`: `npm test`, `npm run lint`, `npm run build`, each exit 0.
-- [ ] **Verification** · Spec VP-1, VP-2, VP-3, VP-4, VP-5: tick only after each Verified when holds (use the `verification` skill).
+- [x] **Unit** · `web/tests/useFieldSave.test.js`: a column pick saves as one move; two stepped columns save one move after 600 ms; the moved priority step cases still pass. `web/tests/FieldChip.test.js`: the shortcut tooltip, `aria-keyshortcuts`, the modifier form, none on read-only. `web/tests/useDrawerShortcuts.test.js`: `m` opens the status. `web/tests/TicketStatus.test.js`: name, title and popup for a writer; plain text for a viewer.
+- [x] **Feature** · Full suite and checks from `web/`: `npm test`, `npm run lint`, `npm run build`, each exit 0.
+- [x] **Verification** · Spec VP-1, VP-2, VP-3, VP-4, VP-5: tick only after each Verified when holds (use the `verification` skill).
 
 ##### Manual *(covers VP-1, VP-2, VP-4)*
 
@@ -122,19 +122,19 @@ The ticket drawer's status moves from the Column chip in the fields to a menu bu
 3. In `.diskette/config.yml` of the scratch project, add `waiting-on-review` to `workflow.columns` after `review`.
 4. `/tmp/diskette-0062 new "Spec ticket" --column todo`, `/tmp/diskette-0062 doc ABC-0001 spec`, `/tmp/diskette-0062 new "Plain ticket" --column waiting-on-review`, then `git add -A && git commit -qm init`.
 5. Serve in the foreground: `/tmp/diskette-0062 serve --port 7762`.
-6. Open http://127.0.0.1:7762/board/ABC-0001 at 1440 px wide. Expect the header to read the type glyph, `ABC-0001` with its copy button, the status "To do" with its dot, the spec button, the more actions button, and close; expect no Column chip in the fields.
+6. Open http://127.0.0.1:7762/board/ABC-0001 at 1440 px wide. Expect the header to read the type glyph, `ABC-0001` with its copy button, the status "Todo" with its dot, the spec button, the more actions button, and close; expect no Column chip in the fields.
 7. Click the status, pick "In progress". Expect the button to read "In progress" and the card to move lanes; `git -C /tmp/claude-1000/dk0062 status --short` shows the ticket under `in-progress`.
 8. Open http://127.0.0.1:7762/board/ABC-0002. Expect the status before the more actions button (no spec button).
 9. Press `M`. Expect the status menu open; press Escape and expect focus on the status button.
-10. With focus on the closed status button, press Down twice quickly, wait one second. Expect one move toast and one move: `git -C /tmp/claude-1000/dk0062 log --oneline` is unchanged and `git status --short` shows one file moved.
-11. Inspect the status button: `aria-label="Status: Waiting on review"` before the moves, `title` ending `(M)`, `aria-keyshortcuts="M"`, `aria-haspopup="menu"`, `aria-expanded="false"`.
-12. Move ABC-0002 back with `/tmp/diskette-0062 move ABC-0002 waiting-on-review` in a second terminal (from `/tmp/claude-1000/dk0062`), resize to 390 px and open http://127.0.0.1:7762/board/ABC-0002. Expect the header on one line, the title cut with an ellipsis, and `document.documentElement.scrollWidth === window.innerWidth` true in the console.
+10. Open http://127.0.0.1:7762/board/ABC-0001 (now in In progress), click the status and press Escape so the focus is on the closed status button, press Down twice quickly, wait one second. Expect the button to read "Waiting on review", one toast "Moved ABC-0001 to waiting-on-review" and one move: the network panel shows one `POST /api/v1/tickets/ABC-0001/move`, `git -C /tmp/claude-1000/dk0062 log --oneline` is unchanged and `git status --short` shows the ticket under `waiting-on-review`. (On ABC-0002 Down twice reaches only Done, the last visible column, so it shows one step.)
+11. Open http://127.0.0.1:7762/board/ABC-0002 and inspect the status button: `aria-label="Status: Waiting on review"`, `title` ending `(M)`, `aria-keyshortcuts="M"`, `aria-haspopup="menu"`, `aria-expanded="false"`.
+12. Resize to 390 px and open http://127.0.0.1:7762/board/ABC-0002. Expect the header on one line, the title cut with an ellipsis, and `document.documentElement.scrollWidth === window.innerWidth` true in the console.
 13. Cleanup: stop the server with Ctrl+C, `rm -rf /tmp/claude-1000/dk0062`.
 
 ## User Testing Guide
 
-*Not rehearsed yet: a subagent drives it before the review move.*
-*Needs you: step 3 of the Walkthrough (a second device for the read-only view).*
+*Rehearsed 2026-11-10: driven once, 4 steps corrected and re-driven.*
+*Needs you: Walkthrough step 3 (a second device for the read-only view).*
 
 ### Setup
 
@@ -143,14 +143,14 @@ The ticket drawer's status moves from the Column chip in the fields to a menu bu
 
 ### Walkthrough *(covers VP-1, VP-2, VP-3, VP-4, VP-5)*
 
-1. US-1: open http://127.0.0.1:7762/board/ABC-0001. The header shows the status "To do" with its dot between the ticket code and the spec button. The fields under the title start with Type and Priority and have no Column chip.
+1. US-1: open http://127.0.0.1:7762/board/ABC-0001. The header shows the status "Todo" with its dot between the ticket code and the spec button. The fields under the title start with Type and Priority and have no Column chip.
 2. US-2: click the status and pick "In progress". The button reads "In progress" and the ticket's card moves to the In progress lane.
 3. US-4 (needs you): on a phone or another computer on the same network, open the LAN address `serve` printed, then `/board/ABC-0001`. The status shows "In progress" with its dot as plain text, and clicking it opens nothing.
-4. US-3: back on this machine, open http://127.0.0.1:7762/board/ABC-0002, press `M`. The status menu opens; Escape closes it and the focus ring is on the status. Press Down twice on the closed status: it steps two columns, and one toast says the ticket moved.
-5. Hover the status: the tooltip reads "Status: … (M)".
+4. US-3: back on this machine, open http://127.0.0.1:7762/board/ABC-0002, press `M`. The status menu opens; Escape closes it and the focus ring is on the status. Then open http://127.0.0.1:7762/board/ABC-0001 (In progress), click the status, press Escape, and press Down twice on the closed status: it steps two columns to "Waiting on review", and one toast says "Moved ABC-0001 to waiting-on-review".
+5. Hover the status: the tooltip reads "Status: Waiting on review (M)".
 6. Priority still saves: on ABC-0002, press `P` and pick High. The toast reads "ABC-0002 priority set to High".
 7. US-5: narrow the window to 390 px and open http://127.0.0.1:7762/board/ABC-0002 with the ticket in Waiting on review. The header is one line, the status reads "Waiting on r…" or similar with an ellipsis, and the page does not scroll sideways.
-8. US-6: in another terminal, `cd /tmp/claude-1000/dk0062 && /tmp/diskette-0062 move ABC-0001 review`. With ABC-0001 open in the drawer, the status changes to "Review" without a reload.
+8. US-6: in another terminal, `cd /tmp/claude-1000/dk0062 && /tmp/diskette-0062 move ABC-0001 review`. With ABC-0001 open in the drawer, the status changes from "Waiting on review" to "Review" without a reload.
 
 ### Cleanup
 
