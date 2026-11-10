@@ -76,6 +76,26 @@ describe('the popover fields', () => {
     expect(labels).toEqual({ field: 'labels', text: '', label: 'Labels: ui, drawer', empty: false });
   });
 
+  it('gives zero points as a set value', () => {
+    const fields = setup({ points: 0 });
+    expect(fields.chips.value[0]).toEqual({
+      field: 'points',
+      text: '0 points',
+      label: 'Points: 0 points',
+      empty: false,
+    });
+  });
+
+  it('colors an unresolved due date in the past as an error', () => {
+    const fields = setup({ due: '2000-01-03' });
+    expect(fields.chips.value[1].color).toBe('error');
+  });
+
+  it('gives the empty labels chip when the ticket has no labels key', () => {
+    const fields = setup({ labels: undefined });
+    expect(fields.chips.value[2]).toEqual({ field: 'labels', text: 'No labels', label: 'Labels: none', empty: true });
+  });
+
   it('has no Add menu', () => {
     const fields = setup({});
     expect(fields.menus.value).not.toHaveProperty('add');

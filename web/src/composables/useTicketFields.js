@@ -24,8 +24,8 @@ const today = () => {
 
 /**
  * Provides what the drawer's field chips do. The menus hold the items of each menu and the chips the three fields
- * edited in the popover, set or empty. A popover edits points, the due date or the labels, and the draft holds its text, which follows the
- * ticket and is put back when a change is not sent.
+ * edited in the popover, set or empty. A popover edits points, the due date or the labels, and the draft holds its
+ * text, which follows the ticket and is put back when a change is not sent.
  *
  * @param {() => import('@/api/tickets.js').Detail} ticket - Returns the open ticket.
  * @param {ReturnType<typeof import('@/composables/useTicketWrites.js').useTicketWrites>} writes - The store bound to
@@ -59,9 +59,10 @@ const today = () => {
  *   addLabel: (text: string) => void,
  *   removeLabel: (label: string) => void,
  * }} Whether the board may change tickets, the popover's draft text, the items of each menu, the accessible name and
- *   tooltip of each core chip, the three popover fields, set or empty, the function that applies a menu choice (pick(field,
- *   key)), the function that shows a choice stepped with the arrow keys at once and saves it once the keys have been
- *   still for 600 ms, the function that saves a stepped choice now, the function that opens a field's editor as a click on its chip would, the open popover
+ *   tooltip of each core chip, the three popover fields, set or empty, the function that applies a menu choice
+ *   (pick(field, key)), the function that shows a choice stepped with the arrow keys at once and saves it once the keys
+ *   have been still for 600 ms, the function that saves a stepped choice now, the function that opens a field's
+ *   editor as a click on its chip would, the open popover
  *   with its field and the element that opened it (null when none is open), the popover's position, its accessible
  *   name, the refusal of the points, the function that opens a chip's popover or closes it when it is open, the
  *   function that closes the popover (and moves focus to the field's chip when refocusChip is true), the
@@ -240,7 +241,7 @@ export const useTicketFields = (ticket, writes, els) => {
     const chip = chipOf(field);
     chip?.scrollIntoView({ block: 'nearest' });
     if (field !== 'labels') chip?.click();
-    else if (pop.value?.field !== 'labels') showPop('labels', chip);
+    else showPop('labels', chip);
   };
 
   // A chip's width changes as its field is set or cleared, so the popover follows its anchor.
