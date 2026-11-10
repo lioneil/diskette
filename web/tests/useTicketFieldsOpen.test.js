@@ -103,6 +103,37 @@ describe('the popover fields', () => {
   });
 });
 
+describe('saving the points', () => {
+  beforeEach(() => {
+    vi.spyOn(console, 'warn').mockImplementation(() => {});
+    scope = effectScope();
+  });
+
+  afterEach(() => {
+    scope.stop();
+    vi.restoreAllMocks();
+  });
+
+  it('clears the points when the field holds only spaces', () => {
+    const writes = { move: vi.fn(), setFields: vi.fn(), preview: vi.fn() };
+    const fields = setup({ points: 3 }, writes);
+    fields.togglePop('points');
+    fields.draft.value.points = '  ';
+    fields.savePoints();
+    expect(writes.setFields).toHaveBeenCalledWith('DEV-0010', { points: null }, 'DEV-0010 has no points');
+    expect(fields.pop.value).toBeNull();
+  });
+
+  it('sends nothing for an empty field on a ticket with no points', () => {
+    const writes = { move: vi.fn(), setFields: vi.fn(), preview: vi.fn() };
+    const fields = setup({}, writes);
+    fields.togglePop('points');
+    fields.draft.value.points = '  ';
+    fields.savePoints();
+    expect(writes.setFields).not.toHaveBeenCalled();
+  });
+});
+
 describe('stopping the scope', () => {
   beforeEach(() => {
     vi.spyOn(console, 'warn').mockImplementation(() => {});

@@ -270,13 +270,19 @@ export const useTicketFields = (ticket, writes, els) => {
     }
   };
 
-  // Points take a whole number of zero or more. An empty field puts the old value back; anything else, a number
-  // the browser could not read among it, is refused with a hint and sends nothing.
+  // Points take a whole number of zero or more. An empty field clears the points of a ticket that has them and
+  // puts the draft back on one that has none; anything else, a number the browser could not read among it, is
+  // refused with a hint and sends nothing.
   const savePoints = () => {
     const t = ticket();
     const input = els.pop.value?.querySelector('input');
     const raw = String(draft.value.points ?? '').trim();
     if (raw === '' && !input?.validity.badInput) {
+      if (t.points != null) {
+        writes.setFields(t.code, { points: null }, `${t.code} has no points`);
+        closePop(true);
+        return;
+      }
       resetDraft();
       nextTick(() => input?.select());
       return;
