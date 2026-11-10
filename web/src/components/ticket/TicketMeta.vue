@@ -16,8 +16,6 @@ import FieldChip from './FieldChip.vue';
 import LabelChip from './LabelChip.vue';
 import PriorityMark from './PriorityMark.vue';
 import TypeGlyph from './TypeGlyph.vue';
-import StatusDot from '@/components/feedback/StatusDot.vue';
-import { useBoard } from '@/composables/useBoard.js';
 import { useFormat } from '@/composables/useFormat.js';
 import { useTicketFields } from '@/composables/useTicketFields.js';
 import { useTicketMeta } from '@/composables/useTicketMeta.js';
@@ -42,7 +40,6 @@ const late = useTemplateRef('late');
 const popBox = useTemplateRef('popBox');
 const pop = computed(() => popBox.value?.$el ?? null);
 
-const { columnDot, columnTitle } = useBoard();
 const { cap } = useFormat();
 const { prio, stamps } = useTicketMeta(() => props.ticket);
 const {
@@ -102,17 +99,6 @@ defineExpose({ openField });
       >
         <template #prepend><PriorityMark :level="prio" /></template>
         <strong class="ticket-meta-priority">{{ ticket.priority || 'None' }}</strong>
-      </FieldChip>
-      <FieldChip
-        field="column"
-        :label="names.column"
-        :items="canWrite ? menus.column : null"
-        :read-only="!canWrite"
-        @pick="pick('column', $event)"
-        @step="step('column', $event)"
-      >
-        <template #prepend><StatusDot :color="columnDot(ticket.column)" /></template>
-        {{ columnTitle(ticket.column) }}
       </FieldChip>
       <FieldChip
         field="assignee"
