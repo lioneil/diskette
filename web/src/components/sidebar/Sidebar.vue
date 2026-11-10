@@ -38,7 +38,7 @@ const me = computed(() => meta.value?.me);
 </script>
 
 <template>
-  <Sheet id="side" tag="aside" aria-label="Project" color="sidebar" :border="isPhone ? 't' : 'e'" class="sidebar">
+  <Sheet id="side" tag="aside" aria-label="Project" bg-color="sidebar" :border="isPhone ? 't' : 'e'" class="sidebar">
     <Flex direction="column" gap="x-small" class="sidebar-content">
       <SheetGrabber v-if="isPhone" />
       <Flex tag="nav" direction="column" gap="x-small" aria-label="Views">
@@ -62,7 +62,7 @@ const me = computed(() => meta.value?.me);
           :title="isolated(c.name) ? 'Show every column' : `Show only ${columnTitle(c.name)}`"
           @click.prevent="goTo(c.name)"
         >
-          <template #icon><StatusDot class="sidebar-status-dot" :color="columnDot(c.name)" /></template>
+          <template #icon><StatusDot class="sidebar-status-dot" :bg-color="columnDot(c.name)" /></template>
           {{ columnTitle(c.name) }}
         </NavRow>
       </Flex>

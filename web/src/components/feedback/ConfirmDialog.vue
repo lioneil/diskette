@@ -44,7 +44,7 @@ const messageId = useId();
         <Sheet
           v-if="request.subject"
           tag="section"
-          color="surface-2"
+          bg-color="surface-2"
           border
           rounded="small"
           :aria-label="request.subject.name"
@@ -100,7 +100,7 @@ const messageId = useId();
         </Block>
         <ModalFooter>
           <Button v-autofocus="!request.typed" @click="cancel">{{ request.cancel }}</Button>
-          <Button type="primary" variant="solid" :disabled="!ready" @click="confirm">
+          <Button color="primary" variant="solid" :disabled="!ready" @click="confirm">
             <component :is="request.icon" v-if="request.icon" size="small" />
             {{ request.action }}
           </Button>

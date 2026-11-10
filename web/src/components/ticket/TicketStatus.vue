@@ -47,7 +47,7 @@ defineExpose({ open });
     @step="step('column', $event)"
     @focusout="flushStep"
   >
-    <template #prepend><StatusDot :color="columnDot(ticket.column)" /></template>
+    <template #prepend><StatusDot :bg-color="columnDot(ticket.column)" /></template>
     <Block tag="span" class="ticket-status-title">{{ columnTitle(ticket.column) }}</Block>
   </FieldChip>
 </template>

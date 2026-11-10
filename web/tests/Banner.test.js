@@ -18,7 +18,7 @@ afterEach(() => app?.unmount());
 describe('Banner', () => {
   it('is an info soft banner by default', () => {
     const el = mount({});
-    expect(el.getAttribute('data-type')).toBe('info');
+    expect(el.getAttribute('data-color')).toBe('info');
     expect(el.classList.contains('banner-variant-soft')).toBe(true);
   });
 

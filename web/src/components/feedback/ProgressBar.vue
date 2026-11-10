@@ -1,9 +1,9 @@
 <script setup>
 import { computed } from 'vue';
-import { makeTypeProps } from '@/props/makeTypeProps.js';
+import { makeColorProps } from '@/props/makeColorProps.js';
 
 const props = defineProps({
-  ...makeTypeProps({ type: { default: 'primary' } }),
+  ...makeColorProps({ color: { default: 'primary' } }),
   /** The progress, from 0 to 100. */
   modelValue: { type: Number, default: 0 },
   /** The height of the bar in pixels. */
@@ -18,7 +18,7 @@ const percent = computed(() => Math.min(100, Math.max(0, props.modelValue)));
 <template>
   <div
     :class="['progress-bar', { 'progress-bar-indeterminate': props.indeterminate }]"
-    :data-type="props.type"
+    :data-color="props.color"
     role="progressbar"
     aria-valuemin="0"
     aria-valuemax="100"
@@ -40,7 +40,7 @@ const percent = computed(() => Math.min(100, Math.max(0, props.modelValue)));
   height: 100%;
   border-radius: inherit;
   transition: width 0.3s var(--ease-out);
-  background: var(--type);
+  background: var(--color);
 }
 
 .progress-bar-indeterminate .progress-bar-fill {

@@ -2,25 +2,25 @@
 import Flex from '@/components/containers/Flex.vue';
 import Sheet from '@/components/containers/Sheet.vue';
 import { useVariant } from '@/composables/useVariant.js';
-import { makeTypeProps } from '@/props/makeTypeProps.js';
+import { makeColorProps } from '@/props/makeColorProps.js';
 import { makeVariantProps } from '@/props/makeVariantProps.js';
 
 const props = defineProps({
-  ...makeTypeProps(),
+  ...makeColorProps(),
   ...makeVariantProps({ variant: { default: 'outline' } }),
   /** Whether the control is invalid. */
   invalid: { type: Boolean, default: false },
   /** Whether the control is disabled. */
   disabled: { type: Boolean, default: false },
 });
-// The root Sheet takes the type to set `data-type` and draws the border and radius. It is passed `variant="plain"` so it
+// The root Sheet takes the color to set `data-color` and draws the border and radius. It is passed `variant="plain"` so it
 // paints nothing, because a field's fill, focus and disabled looks are its own.
 const { variantClass } = useVariant(props, 'control-field');
 </script>
 
 <template>
   <Sheet
-    :type="type"
+    :color="color"
     variant="plain"
     :border="variant !== 'plain'"
     border-color="strong"
@@ -41,7 +41,7 @@ const { variantClass } = useVariant(props, 'control-field');
 
 <style scoped>
 .control-field {
-  --control-field-focus: var(--type);
+  --control-field-focus: var(--color);
   --control-field-dim: var(--text-dim);
   width: 100%;
   min-width: 0;
@@ -52,8 +52,8 @@ const { variantClass } = useVariant(props, 'control-field');
     background var(--dur-fast) var(--ease);
 }
 
-/* The default type focuses in the accent and keeps the text-colored caret */
-.control-field[data-type='default'] {
+/* The default color focuses in the accent and keeps the text-colored caret */
+.control-field[data-color='default'] {
   --control-field-focus: var(--accent);
   caret-color: auto;
 }
@@ -68,12 +68,12 @@ const { variantClass } = useVariant(props, 'control-field');
   box-shadow: 0 0 0 3px color-mix(in srgb, var(--control-field-focus) 14%, transparent);
 }
 
-/* Solid: the type as the fill with on-type text, one brightness step on hover, and a deeper ring on focus */
+/* Solid: the color as the fill with on-color text, one brightness step on hover, and a deeper ring on focus */
 .control-field-variant-solid {
-  --control-field-dim: color-mix(in srgb, var(--on-type) 72%, transparent);
+  --control-field-dim: color-mix(in srgb, var(--on-color) 72%, transparent);
   border-color: transparent;
-  background: var(--type);
-  color: var(--on-type);
+  background: var(--color);
+  color: var(--on-color);
 }
 
 .control-field-variant-solid:not(.control-field-disabled):hover {
@@ -81,22 +81,22 @@ const { variantClass } = useVariant(props, 'control-field');
 }
 
 .control-field-variant-solid:focus-within {
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--type) 28%, transparent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--color) 28%, transparent);
 }
 
-/* The default type is the regular white field with the strong border and the accent focus */
-.control-field-variant-solid[data-type='default'] {
+/* The default color is the regular white field with the strong border and the accent focus */
+.control-field-variant-solid[data-color='default'] {
   --control-field-dim: var(--text-dim);
   border-color: var(--border-strong);
   background: var(--surface);
   color: var(--text);
 }
 
-.control-field-variant-solid[data-type='default']:not(.control-field-disabled):hover {
+.control-field-variant-solid[data-color='default']:not(.control-field-disabled):hover {
   filter: none;
 }
 
-.control-field-variant-solid[data-type='default']:focus-within {
+.control-field-variant-solid[data-color='default']:focus-within {
   border-color: var(--control-field-focus);
   box-shadow: 0 0 0 3px color-mix(in srgb, var(--control-field-focus) 14%, transparent);
 }
@@ -104,11 +104,11 @@ const { variantClass } = useVariant(props, 'control-field');
 /* Soft: the tint as the fill, deeper on hover, and the focus border and ring */
 .control-field-variant-soft {
   border-color: transparent;
-  background: var(--type-tint);
+  background: var(--color-tint);
 }
 
 .control-field-variant-soft:not(.control-field-disabled):hover {
-  background: var(--type-tint-hover);
+  background: var(--color-tint-hover);
 }
 
 .control-field-variant-soft:focus-within {
@@ -123,7 +123,7 @@ const { variantClass } = useVariant(props, 'control-field');
 
 .control-field-variant-ghost:not(.control-field-disabled):hover,
 .control-field-variant-ghost:focus-within {
-  background: var(--type-tint);
+  background: var(--color-tint);
 }
 
 .control-field-variant-ghost:focus-within {

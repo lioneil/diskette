@@ -5,12 +5,12 @@ import Sheet from '@/components/containers/Sheet.vue';
 import { useCaretTo } from '@/composables/useCaretTo.js';
 import { useComponentElement } from '@/composables/useComponentElement.js';
 import { useVariant } from '@/composables/useVariant.js';
-import { makeTypeProps } from '@/props/makeTypeProps.js';
+import { makeColorProps } from '@/props/makeColorProps.js';
 import { makeVariantProps } from '@/props/makeVariantProps.js';
 
 // A full-width banner. With pointAt it grows a caret that points up at the element with that id.
 const props = defineProps({
-  ...makeTypeProps({ type: { default: 'info' } }),
+  ...makeColorProps({ color: { default: 'info' } }),
   ...makeVariantProps({ variant: { default: 'soft' } }),
   /** The heading line. */
   title: { type: String, required: true },
@@ -37,7 +37,7 @@ const caretStyle = useCaretTo(useComponentElement(root), props.pointAt);
 <template>
   <Sheet
     ref="root"
-    :type="type"
+    :color="color"
     :variant="variant"
     rounded="none"
     :border="divider"
@@ -84,7 +84,7 @@ const caretStyle = useCaretTo(useComponentElement(root), props.pointAt);
 .banner :slotted(svg) {
   flex-shrink: 0;
   margin-top: 1px;
-  color: var(--type);
+  color: var(--color);
 }
 
 .banner-variant-solid :slotted(svg) {
@@ -132,24 +132,24 @@ const caretStyle = useCaretTo(useComponentElement(root), props.pointAt);
 
 /* The caret fills match each variant */
 .banner-variant-soft.banner-pointing::before {
-  background: linear-gradient(var(--type-tint), var(--type-tint)), var(--bg);
+  background: linear-gradient(var(--color-tint), var(--color-tint)), var(--bg);
 }
 
 .banner-variant-solid.banner-pointing::before {
-  background: var(--type);
+  background: var(--color);
 }
 
 /* The default solid banner is the white surface Sheet draws */
-.banner-variant-solid[data-type='default'].banner-pointing::before {
+.banner-variant-solid[data-color='default'].banner-pointing::before {
   background: var(--surface);
 }
 
-/* An outline banner's caret continues the border in the type color; plain draws no edge */
+/* An outline banner's caret continues the border in the color; plain draws no edge */
 .banner-variant-outline.banner-pointing::before {
-  border-color: var(--type);
+  border-color: var(--color);
 }
 
-.banner-variant-outline[data-type='default'].banner-pointing::before {
+.banner-variant-outline[data-color='default'].banner-pointing::before {
   border-color: var(--border-strong);
 }
 

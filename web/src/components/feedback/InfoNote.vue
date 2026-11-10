@@ -4,12 +4,12 @@ import Flex from '@/components/containers/Flex.vue';
 import Sheet from '@/components/containers/Sheet.vue';
 import IconInfo from '@/components/icons/IconInfo.vue';
 import { useVariant } from '@/composables/useVariant.js';
-import { makeTypeProps } from '@/props/makeTypeProps.js';
+import { makeColorProps } from '@/props/makeColorProps.js';
 import { makeVariantProps } from '@/props/makeVariantProps.js';
 
 /** A small note with an info glyph. Attributes such as `role` pass to the paragraph. */
 const props = defineProps({
-  ...makeTypeProps(),
+  ...makeColorProps(),
   ...makeVariantProps({ variant: { default: 'ghost' } }),
 });
 
@@ -17,7 +17,7 @@ const { variantClass } = useVariant(props, 'info-note');
 </script>
 
 <template>
-  <Sheet tag="p" :type="type" :variant="variant" rounded="control" :class="['info-note', variantClass]">
+  <Sheet tag="p" :color="color" :variant="variant" rounded="control" :class="['info-note', variantClass]">
     <Flex tag="span" align="start" gap="small">
       <IconInfo size="small" class="info-note-icon" />
       <Block tag="span"><slot /></Block>
@@ -54,19 +54,19 @@ const { variantClass } = useVariant(props, 'info-note');
 
 .info-note-variant-soft {
   padding: 6px 10px;
-  color: color-mix(in srgb, var(--type-label) 70%, var(--text));
+  color: color-mix(in srgb, var(--color-label) 70%, var(--text));
 }
 
 .info-note-variant-outline {
   padding: 6px 10px;
-  color: var(--type-label);
+  color: var(--color-label);
 }
 
 .info-note-variant-ghost {
-  color: var(--type-label);
+  color: var(--color-label);
 }
 
 .info-note-variant-plain {
-  color: var(--type);
+  color: var(--color);
 }
 </style>

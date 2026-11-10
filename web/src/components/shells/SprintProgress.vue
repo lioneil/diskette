@@ -26,7 +26,7 @@ const { done } = useSprintDetails(() => props.sprint);
       :class="['sprint-progress-track', { 'sprint-progress-track-paced': days.pace !== null }]"
       :style="days.pace !== null ? { '--sprint-progress-pace': `${days.pace * 100}%` } : undefined"
     >
-      <ProgressBar :model-value="done" type="success" :height="8" />
+      <ProgressBar :model-value="done" color="success" :height="8" />
     </Block>
     <Flex justify="space-between" wrap gap="small" class="sprint-progress-numbers">
       <Block tag="span">

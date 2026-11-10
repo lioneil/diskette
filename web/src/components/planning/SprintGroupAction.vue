@@ -50,7 +50,7 @@ const emit = defineEmits(['start', 'complete']);
   </template>
   <Button
     v-else
-    type="primary"
+    color="primary"
     variant="solid"
     :class="{ 'sprint-group-action-block': props.block }"
     :aria-disabled="props.busy ? 'true' : undefined"

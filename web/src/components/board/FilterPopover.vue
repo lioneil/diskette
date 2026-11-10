@@ -38,7 +38,7 @@ const { items, pick } = useFilterMenu(() => props.options, selection);
       >
         <Flex tag="span" inline align="center" gap="small">
           {{ label }}
-          <Badge v-if="selection.length" type="primary">{{ selection.length }}</Badge>
+          <Badge v-if="selection.length" color="primary">{{ selection.length }}</Badge>
           <IconChevronDown size="small" />
         </Flex>
       </Button>

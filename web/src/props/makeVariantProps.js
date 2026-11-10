@@ -5,10 +5,10 @@ const { merge } = useMerge();
 const variantProps = {
   /**
    * The treatment of the color. A component takes all of these and states its own default:
-   * - `solid` fills with the type color and writes on-color text,
-   * - `soft` fills with the type color at 14% and writes type-colored text,
-   * - `outline` draws a 1px type-colored border with no fill and type-colored text,
-   * - `ghost` has no fill and no border and writes type-colored text (a button takes the soft fill on hover)
+   * - `solid` fills with the contextual color and writes on-color text,
+   * - `soft` fills with the contextual color at 14% and writes colored text,
+   * - `outline` draws a 1px colored border with no fill and colored text,
+   * - `ghost` has no fill and no border and writes colored text (a button takes the soft fill on hover)
    * - `plain` draws no box at all.
    */
   variant: {

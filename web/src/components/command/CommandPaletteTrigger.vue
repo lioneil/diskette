@@ -22,7 +22,14 @@ const isPhone = useMediaQuery('(max-width: 760px)');
     aria-keyshortcuts="Control+P Meta+P"
     @click="open()"
   >
-    <Sheet tag="span" color="bg" border border-color="strong" rounded="control" class="command-palette-trigger-surface">
+    <Sheet
+      tag="span"
+      bg-color="bg"
+      border
+      border-color="strong"
+      rounded="control"
+      class="command-palette-trigger-surface"
+    >
       <Flex tag="span" align="center" gap="small" class="command-palette-trigger-content">
         <Flex tag="span" align="center" justify="center" gap="small" class="command-palette-trigger-label">
           <IconSearch size="default" />

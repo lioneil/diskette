@@ -24,7 +24,7 @@ const { labelType } = useLabels();
 
 <template>
   <Chip
-    :type="labelType(props.label)"
+    :color="labelType(props.label)"
     :size="props.size"
     :closable="props.closable"
     :close-label="`Remove label ${props.label}`"

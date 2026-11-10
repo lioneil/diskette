@@ -66,7 +66,7 @@ const isPhone = useMediaQuery('(max-width: 760px)');
         :disabled="state === 'loading'"
         @keydown="onFieldKeydown"
       />
-      <Button v-if="canWrite" class="planning-main-window-plan" type="primary" variant="solid" @click="planSprint()">
+      <Button v-if="canWrite" class="planning-main-window-plan" color="primary" variant="solid" @click="planSprint()">
         <IconPlus size="default" />
         Plan a sprint
         <Kbd v-if="!isPhone" inverse class="planning-main-window-key">N</Kbd>
@@ -95,14 +95,14 @@ const isPhone = useMediaQuery('(max-width: 760px)');
           <IllustrationSprints class="planning-main-window-art" />
         </template>
         <template v-if="canWrite" #actions>
-          <Button type="primary" variant="solid" @click="planSprint()">
+          <Button color="primary" variant="solid" @click="planSprint()">
             <IconPlus size="default" />
             Plan a sprint
           </Button>
         </template>
         <template v-else #default>
           No sprints yet. Plan one with
-          <Sheet tag="code" color="surface-2" border rounded="x-small" class="planning-main-window-command">
+          <Sheet tag="code" bg-color="surface-2" border rounded="x-small" class="planning-main-window-command">
             diskette sprint new
           </Sheet>
         </template>

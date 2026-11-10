@@ -2,12 +2,12 @@
 /** A small round dot that shows a status color. */
 const props = defineProps({
   /** A CSS color for the dot; empty draws the secondary color. */
-  color: { type: String, default: '' },
+  bgColor: { type: String, default: '' },
 });
 </script>
 
 <template>
-  <span class="status-dot" aria-hidden="true" :style="{ '--status-dot-color': props.color || undefined }" />
+  <span class="status-dot" aria-hidden="true" :style="{ '--status-dot-color': props.bgColor || undefined }" />
 </template>
 
 <style scoped>

@@ -58,7 +58,7 @@ const rows = [
                   v-if="s.field === 'points'"
                   v-model="form.points"
                   label="Points"
-                  input-type="number"
+                  type="number"
                   min="0"
                   step="1"
                   inputmode="numeric"
@@ -86,7 +86,7 @@ const rows = [
                         @click="toggle"
                         @keydown="keys"
                       >
-                        <StatusDot v-if="s.field === 'lane'" :color="columnDot(column)" />
+                        <StatusDot v-if="s.field === 'lane'" :bg-color="columnDot(column)" />
                         <PriorityMark v-else-if="s.field === 'priority'" :level="form.priority" />
                       </SelectButton>
                     </template>
@@ -100,7 +100,7 @@ const rows = [
         </ModalBody>
         <ModalFooter>
           <Button @click="close">Cancel</Button>
-          <Button type="primary" variant="solid" :disabled="isBusy" @click="submit">Create</Button>
+          <Button color="primary" variant="solid" :disabled="isBusy" @click="submit">Create</Button>
         </ModalFooter>
       </Modal>
     </FadeTransition>

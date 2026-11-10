@@ -108,7 +108,7 @@ const conflicted = computed(() => session.state.value === 'conflict');
               </Button>
             </Flex>
             <Sheet
-              color="surface-2"
+              bg-color="surface-2"
               border
               rounded="control"
               role="tablist"
@@ -164,7 +164,7 @@ const conflicted = computed(() => session.state.value === 'conflict');
             <template #append>
               <Flex gap="small">
                 <Button :disabled="!hasLink" @click="removeLink">Remove link</Button>
-                <Button type="primary" variant="solid" @click="applyLink">Apply</Button>
+                <Button color="primary" variant="solid" @click="applyLink">Apply</Button>
               </Flex>
             </template>
           </TextField>
@@ -172,7 +172,7 @@ const conflicted = computed(() => session.state.value === 'conflict');
       </Block>
       <Banner
         v-if="isMarkdownNeeded"
-        type="info"
+        color="info"
         inset
         role="status"
         title="Some formatting here can't be edited visually"
@@ -223,7 +223,7 @@ const conflicted = computed(() => session.state.value === 'conflict');
       />
       <Flex justify="end" gap="small" class="body-editor-footer">
         <Button :disabled="conflicted" @click="discard">Cancel</Button>
-        <Button type="primary" variant="solid" :disabled="conflicted" @click="save">Save</Button>
+        <Button color="primary" variant="solid" :disabled="conflicted" @click="save">Save</Button>
       </Flex>
     </Sheet>
     <Block

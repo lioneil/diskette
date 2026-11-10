@@ -1,19 +1,19 @@
 <script setup>
 import { useVariant } from '@/composables/useVariant.js';
-import { makeTypeProps } from '@/props/makeTypeProps.js';
+import { makeColorProps } from '@/props/makeColorProps.js';
 import { makeVariantProps } from '@/props/makeVariantProps.js';
 
-/** A small pill that holds a count or a short word. With no type it is neutral. */
+/** A small pill that holds a count or a short word. With no color it is neutral. */
 const props = defineProps({
-  ...makeTypeProps(),
+  ...makeColorProps(),
   ...makeVariantProps(),
 });
 
-const { variantClass, typeAttrs } = useVariant(props, 'badge');
+const { variantClass, colorAttrs } = useVariant(props, 'badge');
 </script>
 
 <template>
-  <span :class="['badge', variantClass]" v-bind="typeAttrs"><slot /></span>
+  <span :class="['badge', variantClass]" v-bind="colorAttrs"><slot /></span>
 </template>
 
 <style scoped>
@@ -35,44 +35,44 @@ const { variantClass, typeAttrs } = useVariant(props, 'badge');
 }
 
 .badge-variant-solid {
-  background: var(--type);
-  color: var(--on-type);
+  background: var(--color);
+  color: var(--on-color);
 }
 
-/* The default type is the white pill with a gray border, as on Button */
-.badge-variant-solid[data-type='default'] {
+/* The default color is the white pill with a gray border, as on Button */
+.badge-variant-solid[data-color='default'] {
   background: var(--surface);
   border: 1px solid var(--border-strong);
   color: var(--text);
 }
 
 .badge-variant-soft {
-  background: var(--type-tint);
-  color: color-mix(in srgb, var(--type-label) 70%, var(--text));
+  background: var(--color-tint);
+  color: color-mix(in srgb, var(--color-label) 70%, var(--text));
 }
 
 /* The neutral soft badge keeps the dim label on the hover gray */
-.badge-variant-soft[data-type='default'] {
-  color: var(--type-label);
+.badge-variant-soft[data-color='default'] {
+  color: var(--color-label);
 }
 
 .badge-variant-outline {
-  border: 1px solid var(--type);
-  color: var(--type-label);
+  border: 1px solid var(--color);
+  color: var(--color-label);
 }
 
-.badge-variant-outline[data-type='default'] {
+.badge-variant-outline[data-color='default'] {
   border-color: var(--border-strong);
 }
 
 .badge-variant-ghost {
-  color: var(--type-label);
+  color: var(--color-label);
 }
 
 /* No box: the label lines up with the text around it */
 .badge-variant-plain {
   min-width: 0;
   padding: 0;
-  color: var(--type);
+  color: var(--color);
 }
 </style>

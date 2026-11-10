@@ -2,7 +2,7 @@
 import { computed } from 'vue';
 import Flex from '@/components/containers/Flex.vue';
 import Sheet from '@/components/containers/Sheet.vue';
-import { makeTypeProps } from '@/props/makeTypeProps.js';
+import { makeColorProps } from '@/props/makeColorProps.js';
 import { makeVariantProps } from '@/props/makeVariantProps.js';
 
 /**
@@ -12,12 +12,12 @@ import { makeVariantProps } from '@/props/makeVariantProps.js';
  */
 
 const props = defineProps({
-  ...makeTypeProps(),
+  ...makeColorProps(),
   ...makeVariantProps({ variant: { default: 'solid' } }),
   /** The element to render, such as `header` or `div`. */
   tag: { type: String, default: 'header' },
-  /** The fill of a solid bar of the `default` type, from Sheet's neutral surfaces. A bar with a colored type ignores it. */
-  color: {
+  /** The fill of a solid bar of the `default` color, from Sheet's neutral surfaces. A bar with a contextual color ignores it. */
+  bgColor: {
     type: /** @type {import('vue').PropType<'surface' | 'surface-2' | 'bg' | 'sidebar'>} */ (String),
     default: 'surface',
   },
@@ -35,8 +35,8 @@ const divider = computed(() => (props.variant === 'plain' ? false : 'b'));
 <template>
   <Sheet
     :tag="props.tag"
+    :bg-color="props.bgColor"
     :color="props.color"
-    :type="props.type"
     :variant="props.variant"
     :border="divider"
     :class="['toolbar', `toolbar-${props.density}`]"

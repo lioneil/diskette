@@ -62,7 +62,7 @@ useLaneSortable(useComponentElement(list));
   <Sheet
     :id="`col-${column.name}`"
     tag="section"
-    color="surface-2"
+    bg-color="surface-2"
     border
     rounded="default"
     :aria-label="title"
@@ -76,7 +76,7 @@ useLaneSortable(useComponentElement(list));
       :gap="collapsed ? 'default' : 'small'"
       :class="['kanban-column-head', { 'kanban-column-head-collapsed': collapsed }]"
     >
-      <StatusDot :color="columnDot(column.name)" />
+      <StatusDot :bg-color="columnDot(column.name)" />
       <h4 class="kanban-column-title">{{ title }}</h4>
       <Block
         tag="span"

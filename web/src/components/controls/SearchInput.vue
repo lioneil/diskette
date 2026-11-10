@@ -9,7 +9,7 @@ import { useSearchInput } from '@/composables/useSearchInput.js';
 import { useSearchShortcut } from '@/composables/useSearchShortcut.js';
 import { useSplitAttrs } from '@/composables/useSplitAttrs.js';
 import { useVariant } from '@/composables/useVariant.js';
-import { makeTypeProps } from '@/props/makeTypeProps.js';
+import { makeColorProps } from '@/props/makeColorProps.js';
 import { makeVariantProps } from '@/props/makeVariantProps.js';
 
 /**
@@ -18,7 +18,7 @@ import { makeVariantProps } from '@/props/makeVariantProps.js';
  * root, and other attributes go to the input.
  */
 const props = defineProps({
-  ...makeTypeProps(),
+  ...makeColorProps(),
   ...makeVariantProps({ variant: { default: 'outline' } }),
   /** The input's accessible name. */
   label: { type: String, required: true },
@@ -55,7 +55,7 @@ const { clear, onKeydown } = useSearchInput(model, input, () => props.clearable)
       { 'search-input-disabled': props.disabled },
     ]"
     :disabled="props.disabled"
-    :type="props.type"
+    :color="props.color"
     :variant="props.variant"
   >
     <template #prepend

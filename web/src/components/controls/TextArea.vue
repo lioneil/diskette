@@ -15,13 +15,13 @@ import { useDescribedBy } from '@/composables/useDescribedBy.js';
 import { useErrorMessages } from '@/composables/useErrorMessages.js';
 import { useSplitAttrs } from '@/composables/useSplitAttrs.js';
 import { makeControlProps } from '@/props/makeControlProps.js';
-import { makeTypeProps } from '@/props/makeTypeProps.js';
+import { makeColorProps } from '@/props/makeColorProps.js';
 import { makeVariantProps } from '@/props/makeVariantProps.js';
 
 /** A labelled multi-line field. The class and style go to the root, and other attributes go to the textarea. */
 const props = defineProps({
   ...makeControlProps(),
-  ...makeTypeProps(),
+  ...makeColorProps(),
   ...makeVariantProps({ variant: { default: 'outline' } }),
   /** Focus the textarea when it mounts. 'select' also selects its text. */
   autofocus: { type: [Boolean, String], default: false },
@@ -54,7 +54,7 @@ const { describedBy, showsHint } = useDescribedBy({ hintId, hasHint, errorId, is
     :class="['text-area', `text-area-size-${props.size}`, { 'text-area-invalid': isInvalid }]"
   >
     <ControlLabel v-if="props.label" :for="controlId">{{ props.label }}</ControlLabel>
-    <ControlField :invalid="isInvalid" :disabled="props.disabled" :type="props.type" :variant="props.variant">
+    <ControlField :invalid="isInvalid" :disabled="props.disabled" :color="props.color" :variant="props.variant">
       <textarea
         v-bind="elementAttrs"
         :id="controlId"

@@ -13,7 +13,7 @@ const { meta, canWrite } = useMeta();
   <Sheet
     v-if="meta && !canWrite"
     tag="span"
-    type="warning"
+    color="warning"
     variant="soft"
     rounded="pill"
     class="read-only-badge"
@@ -38,7 +38,7 @@ const { meta, canWrite } = useMeta();
   font-size: var(--fs-2xs);
   font-weight: 600;
   line-height: 1;
-  color: var(--type-label);
+  color: var(--color-label);
   cursor: default;
 }
 

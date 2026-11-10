@@ -69,7 +69,7 @@ const { active, days, label, filtering, isOpen, isPhone, pos, toggle, close, lea
           <Sheet
             id="sprint-details"
             ref="sheetBox"
-            color="surface"
+            bg-color="surface"
             border="t"
             rounded="dialog"
             class="sprint-chip-sheet"

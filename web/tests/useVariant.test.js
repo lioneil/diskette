@@ -4,21 +4,21 @@ import { useVariant } from '@/composables/useVariant.js';
 
 describe('useVariant', () => {
   it('names the class from the component name and the variant', () => {
-    const { variantClass } = useVariant({ type: 'default', variant: 'soft' }, 'button');
+    const { variantClass } = useVariant({ color: 'default', variant: 'soft' }, 'button');
     expect(variantClass.value).toBe('button-variant-soft');
   });
 
-  it('selects the type through the data-type attribute', () => {
-    const { typeAttrs } = useVariant({ type: 'error', variant: 'solid' }, 'button');
-    expect(typeAttrs.value).toEqual({ 'data-type': 'error' });
+  it('selects the color through the data-color attribute', () => {
+    const { colorAttrs } = useVariant({ color: 'error', variant: 'solid' }, 'button');
+    expect(colorAttrs.value).toEqual({ 'data-color': 'error' });
   });
 
   it('follows the props when they change', () => {
-    const props = reactive({ type: 'info', variant: 'ghost' });
-    const { variantClass, typeAttrs } = useVariant(props, 'badge');
+    const props = reactive({ color: 'info', variant: 'ghost' });
+    const { variantClass, colorAttrs } = useVariant(props, 'badge');
     props.variant = 'outline';
-    props.type = 'warning';
+    props.color = 'warning';
     expect(variantClass.value).toBe('badge-variant-outline');
-    expect(typeAttrs.value).toEqual({ 'data-type': 'warning' });
+    expect(colorAttrs.value).toEqual({ 'data-color': 'warning' });
   });
 });

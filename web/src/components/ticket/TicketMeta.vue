@@ -119,7 +119,7 @@ defineExpose({ openField });
       <FieldChip
         v-for="c in chips"
         :key="c.field"
-        :type="c.type"
+        :color="c.color"
         :variant="c.variant"
         :field="c.field"
         :label="c.label"
@@ -192,7 +192,7 @@ defineExpose({ openField });
             <TextField
               v-model="draft.points"
               label="Points"
-              input-type="number"
+              type="number"
               min="0"
               step="1"
               inputmode="numeric"
@@ -205,7 +205,7 @@ defineExpose({ openField });
             />
             <Flex justify="end" gap="small" class="ticket-meta-popover-actions">
               <Button @click="closePop(true)">Cancel</Button>
-              <Button type="primary" variant="solid" @click="savePoints">Save</Button>
+              <Button color="primary" variant="solid" @click="savePoints">Save</Button>
             </Flex>
           </template>
 
@@ -213,7 +213,7 @@ defineExpose({ openField });
             <TextField
               v-model="draft.due"
               label="Due date"
-              input-type="date"
+              type="date"
               hide-details
               autofocus="select"
               @keydown="keyDue"
@@ -224,7 +224,7 @@ defineExpose({ openField });
             />
             <Flex justify="end" gap="small" class="ticket-meta-popover-actions">
               <Button :disabled="!ticket.due" @click="clearDue">Clear date</Button>
-              <Button type="primary" variant="solid" @click="saveDue">Done</Button>
+              <Button color="primary" variant="solid" @click="saveDue">Done</Button>
             </Flex>
           </template>
 
@@ -245,7 +245,7 @@ defineExpose({ openField });
               @cancel="closePop(true)"
             />
             <Flex justify="end" gap="small" class="ticket-meta-popover-actions">
-              <Button type="primary" variant="solid" @click="closePop(true)">Done</Button>
+              <Button color="primary" variant="solid" @click="closePop(true)">Done</Button>
             </Flex>
           </template>
         </Popover>
