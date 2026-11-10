@@ -419,3 +419,17 @@ func TestTheInstructionsSayWhereSprintEditGetsItsHash(t *testing.T) {
 		t.Errorf("instructions %q", got)
 	}
 }
+
+func TestTicketUpdateClearsThePoints(t *testing.T) {
+	_, cs := connect(t)
+	created, isError := call(t, cs, "ticket_create", map[string]any{"title": "Cache the config", "points": 5})
+	if isError || created.(map[string]any)["points"] != float64(5) {
+		t.Fatalf("create: %v", created)
+	}
+	hash := created.(map[string]any)["hash"].(string)
+	got, isError := call(t, cs, "ticket_update", map[string]any{"code": "ABC-0001", "expected_hash": hash, "clear_points": true})
+	cleared, _ := got.(map[string]any)
+	if _, has := cleared["points"]; isError || cleared == nil || has {
+		t.Errorf("clear: %v", got)
+	}
+}

@@ -650,3 +650,27 @@ func TestASprintWriteIsAnnouncedBeforeItIsAnswered(t *testing.T) {
 	send("POST", "/api/v1/sprints/SPRINT-0001/complete", "")
 	await(`data: {"kind":"updated","code":"SPRINT-0001","hash":""}`, `data: {"kind":"updated","code":"ABC-0001","hash":"`)
 }
+
+func TestAnEditClearsThePointsOnlyWhenTheyAreNull(t *testing.T) {
+	svc, h := open(t, fstest.MapFS{})
+	five := 5
+	ticket, err := svc.Create(domain.NewTicket{Title: "Cache the config", Points: &five})
+	if err != nil {
+		t.Fatal(err)
+	}
+	w := request(h, local, "PATCH", "/api/v1/tickets/ABC-0001", `{"title":"Renamed","expected_hash":"`+ticket.Hash+`"}`)
+	renamed, _ := decode(t, w.Body.Bytes()).(map[string]any)
+	if w.Code != http.StatusOK || renamed["points"] != float64(5) {
+		t.Fatalf("absent points: %d %s", w.Code, w.Body)
+	}
+	hash, _ := renamed["hash"].(string)
+	w = request(h, local, "PATCH", "/api/v1/tickets/ABC-0001", `{"points":"x","expected_hash":"`+hash+`"}`)
+	if w.Code != http.StatusBadRequest {
+		t.Errorf("text points: %d %s", w.Code, w.Body)
+	}
+	w = request(h, local, "PATCH", "/api/v1/tickets/ABC-0001", `{"points":null,"expected_hash":"`+hash+`"}`)
+	cleared, _ := decode(t, w.Body.Bytes()).(map[string]any)
+	if _, has := cleared["points"]; w.Code != http.StatusOK || has {
+		t.Errorf("null points: %d %s", w.Code, w.Body)
+	}
+}

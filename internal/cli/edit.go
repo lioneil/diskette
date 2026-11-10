@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"io"
 	"os"
+	"strconv"
 
 	"github.com/spf13/cobra"
 
@@ -13,7 +14,8 @@ import (
 
 func (a *app) editCmd() *cobra.Command {
 	var title, typ, priority, assignee, due, parent, sprint, body, bodyFile string
-	var points, position int
+	var points string
+	var position int
 	var labels []string
 	var e domain.Edit
 	c := &cobra.Command{
@@ -36,7 +38,15 @@ func (a *app) editCmd() *cobra.Command {
 				}
 			}
 			if f.Changed("points") {
-				e.Points = &points
+				if points == "" {
+					e.ClearPoints = true
+				} else {
+					n, err := strconv.Atoi(points)
+					if err != nil {
+						return fail.New(fail.Validation, "points must be a whole number", "")
+					}
+					e.Points = &n
+				}
 			}
 			if f.Changed("position") {
 				e.Position = &position
@@ -92,7 +102,7 @@ func (a *app) editCmd() *cobra.Command {
 	f.StringVar(&typ, "type", "", "feature, task, bug or epic")
 	f.StringVar(&priority, "priority", "", "Critical, High, Medium, Low or Trivial")
 	f.StringVar(&assignee, "assignee", "", "team handle, or empty to clear")
-	f.IntVar(&points, "points", 0, "story points")
+	f.StringVar(&points, "points", "", "story points, or empty to clear")
 	f.IntVar(&position, "position", 0, "0-based place in the ticket's sprint, or in the backlog when it has no sprint")
 	f.StringVar(&due, "due", "", "due date, YYYY-MM-DD, or empty to clear")
 	f.StringVar(&parent, "parent", "", "code of the parent epic, or empty to clear")
