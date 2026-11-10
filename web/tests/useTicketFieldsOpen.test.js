@@ -131,6 +131,8 @@ describe('saving the points', () => {
     fields.draft.value.points = '  ';
     fields.savePoints();
     expect(writes.setFields).not.toHaveBeenCalled();
+    expect(fields.pop.value).not.toBeNull();
+    expect(fields.draft.value.points).toBe('');
   });
 });
 

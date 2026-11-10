@@ -673,4 +673,16 @@ func TestAnEditClearsThePointsOnlyWhenTheyAreNull(t *testing.T) {
 	if _, has := cleared["points"]; w.Code != http.StatusOK || has {
 		t.Errorf("null points: %d %s", w.Code, w.Body)
 	}
+	hash, _ = cleared["hash"].(string)
+	w = request(h, local, "PATCH", "/api/v1/tickets/ABC-0001", `{"points":0,"expected_hash":"`+hash+`"}`)
+	zero, _ := decode(t, w.Body.Bytes()).(map[string]any)
+	if w.Code != http.StatusOK || zero["points"] != float64(0) {
+		t.Errorf("zero points: %d %s", w.Code, w.Body)
+	}
+	hash, _ = zero["hash"].(string)
+	w = request(h, local, "PATCH", "/api/v1/tickets/ABC-0001", `{"points":8,"expected_hash":"`+hash+`"}`)
+	eight, _ := decode(t, w.Body.Bytes()).(map[string]any)
+	if w.Code != http.StatusOK || eight["points"] != float64(8) {
+		t.Errorf("eight points: %d %s", w.Code, w.Body)
+	}
 }
