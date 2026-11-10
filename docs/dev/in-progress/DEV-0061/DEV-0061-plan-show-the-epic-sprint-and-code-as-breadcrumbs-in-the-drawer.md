@@ -166,9 +166,9 @@ SlideGroup.ticket-breadcrumbs  (:key ticket.code)
 
 ### Testing
 
-- [ ] **Unit** · `List.test.js` (row), `TypeGlyph.test.js` (disabled), `useDropMenu.test.js` (`openOnArrow` opens on Down, no step), `useSlideGroup.test.js` (edges at 0, 60, 179.4 of 180, and content that fits), `useTicketBreadcrumbs.test.js` (labels, links, menus, picks), `useDrawerShortcuts.test.js` (`S`, `Shift+E`), `useTicketFieldsOpen.test.js` (Add offers points, due, labels).
-- [ ] **Feature** · N/A: the web board has no browser test suite; the board run below drives the assembled header.
-- [ ] **Verification** · Spec VP-1 and VP-2: tick only after Verified when holds for both (use the `verification` skill).
+- [x] **Unit** · `List.test.js` (row), `TypeGlyph.test.js` (disabled), `useDropMenu.test.js` (`openOnArrow` opens on Down, no step), `useSlideGroup.test.js` (edges at 0, 60, 179.4 of 180, and content that fits), `useTicketBreadcrumbs.test.js` (labels, links, menus, picks), `useDrawerShortcuts.test.js` (`S`, `Shift+E`), `useTicketFieldsOpen.test.js` (Add offers points, due, labels).
+- [x] **Feature** · N/A: the web board has no browser test suite; the board run below drives the assembled header.
+- [x] **Verification** · Spec VP-1 and VP-2: lint, lint:rules (247 pass), 118 files and 1012 tests, and the build pass; on the scratch board at 1910 px and 390 px the crumbs read `DEV-0017 › SPRINT-0005 › DEV-0063` at 13.5 px weight 600 on one centred line, the titles and `aria-keyshortcuts` match, `S` and `Shift+E` open the menus with the rows in order, picks save to the file and toast "DEV-0063 added to SPRINT-0005", "No epic" is `--text-dim` weight 400 with a dim glyph, Show on the board goes to `/board?sprint[0]=SPRINT-0004`, Open DEV-0017 opens the epic whose Epic crumb is a `span` with no menu, Up and Home do not step and Down opens, Escape returns focus to the crumb, the fields row and Add have no Sprint or Parent, and at 390 px the header is one 46 px line with 34 px crumbs, the right fade on and no page scroll. The read-only board needs another device: the server grants writes to any request from this machine, its LAN address included (`canWrite` in `internal/httpserver/server.go`).
 
 ##### Manual *(covers VP-1, VP-2)*
 1. `cd /storage/development/lioneil/diskette/web && npm run lint && npm run lint:rules && npx vitest run && npm run build` → all pass.
@@ -182,8 +182,8 @@ SlideGroup.ticket-breadcrumbs  (:key ticket.code)
 
 ## User Testing Guide
 
-*Not yet rehearsed.*
-*Needs you: Walkthrough step 12 (both themes) and step 13 (a read-only board needs the machine's LAN address).*
+*Rehearsed 2026-11-10: driven once in the browser by the controller, 1 step corrected and re-driven (step 13: the server grants writes to any request from this machine, so a read-only board needs a second device). Steps 1 to 11 held; the dark theme was checked on the 390 px header only.*
+*Needs you: Walkthrough step 12 (both themes) and step 13 (a second device on your network, such as a phone).*
 
 ### Setup
 1. Build the board and the CLI from this branch: `cd /storage/development/lioneil/diskette/web && npm run build && cd .. && go build -o /tmp/diskette ./cmd/diskette`.
@@ -203,7 +203,7 @@ SlideGroup.ticket-breadcrumbs  (:key ticket.code)
 10. On DEV-0005, the fields row has no Sprint or Parent chip, and the dashed Add menu offers Points, Due date and Labels only.
 11. Narrow the drawer (or the window to about 390 px): the header stays on one line, the crumbs scroll sideways with no scrollbar, a fade shows at the right edge while there is more that way, and at the left once scrolled; the page does not scroll sideways. Reopening a ticket starts the crumbs at the Epic crumb.
 12. Switch to the dark theme in Settings and repeat steps 1, 2 and 9.
-13. Read-only: stop the server, start it with `/tmp/diskette serve --port 7791 --host <this machine's LAN address>`, open `http://<LAN address>:7791/board/DEV-0063`: the Epic and Sprint crumbs are links with no menus; the Epic crumb opens DEV-0017, and the Sprint crumb opens the board filtered to SPRINT-0005 (SPRINT-0004 if step 3's change is kept).
+13. Read-only, on a second device such as a phone: stop the server, start it with `/tmp/diskette serve --port 7791 --host <this machine's LAN address>` (find it with `hostname -I`), and open `http://<LAN address>:7791/board/DEV-0063` on the other device (this machine still gets write access at that address): the Epic and Sprint crumbs are links with no menus; the Epic crumb opens DEV-0017, and the Sprint crumb opens the board filtered to SPRINT-0005 (SPRINT-0004 if step 3's change is kept).
 
 ### Cleanup
 1. Stop the server with Ctrl+C and delete `/tmp/diskette-board`.
