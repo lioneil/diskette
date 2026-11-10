@@ -51,18 +51,18 @@ The contextual color prop `type` becomes `color` across `web/`, `TextField` and 
 - Produces: `Button` prop `type: { type: String, default: 'button', validator: (value) => ['button', 'submit', 'reset'].includes(value) }`.
 - Produces: `TextField` prop `type: { type: String, default: 'text' }`.
 
-- [ ] **Step 1: Failing tests for the native types.** In `web/tests/Button.test.js`: a Button renders `type="button"` by default; `type="submit"` renders `type="submit"`; a Button with `href` and `type="submit"` renders no `type` attribute. In `web/tests/TextField.test.js`: `type="number"` renders `input[type=number]`; no `type` renders `input[type=text]`.
-- [ ] **Step 2: Run them, watch them fail:** `cd web && npx vitest run tests/Button.test.js tests/TextField.test.js`. The submit case fails on the assertion (the root hard-codes `button`), and the number case fails on the assertion (the prop is `inputType`). Record the `Failure seen` lines.
-- [ ] **Step 3: Rename the vocabulary.** Rename the factory file and its test with `git mv`, rename `typeAttrs`, `data-type`, the five `--type*` properties and every reader, the component props and every color caller, the guard file (it filters `component.props?.color` and checks `color`), and the tests listed in Code grounding. `Sheet` and `Toolbar` take `bgColor` for the fill; `Divider` takes `strong`; `StatusDot` takes `bgColor`. Update each prop's JSDoc comment to the new name.
-- [ ] **Step 4: Native types.** `TextField` binds `props.type`; its callers pass `type="number"` and `type="date"`. `Button` binds `props.to || props.href ? undefined : props.type`.
-- [ ] **Step 5: Closing search.** Run, from `web/`, and fix every hit that is a color: `grep -rnE "makeTypeProps|typeAttrs|data-type|--type|--on-type|inputType|input-type" src tests` (only `BodyEditor.vue`'s `taskList` and `useSingleLine`'s `event.inputType`, a DOM `InputEvent` field, may remain); then list every `type=` and `:type=` attribute inside a component tag whose name starts with a capital, multi-line tags included (a small Node script over `src/**/*.vue` that walks each `<Capitalised …>` tag to its `>` is fine to write in the scratch directory, never in the repo), and confirm each is a native `TextField` or `Button` type.
-- [ ] **Step 6: Run the checks:** `cd web && npm run lint && npm test && npm run build`, all exit 0.
-- [ ] **Step 7: Commit:** `git add -A web && git commit -m "refactor(web): name the components' contextual color prop color and give type back to inputs and buttons"`.
+- [x] **Step 1: Failing tests for the native types.** In `web/tests/Button.test.js`: a Button renders `type="button"` by default; `type="submit"` renders `type="submit"`; a Button with `href` and `type="submit"` renders no `type` attribute. In `web/tests/TextField.test.js`: `type="number"` renders `input[type=number]`; no `type` renders `input[type=text]`.
+- [x] **Step 2: Run them, watch them fail:** `cd web && npx vitest run tests/Button.test.js tests/TextField.test.js`. The submit case fails on the assertion (the root hard-codes `button`), and the number case fails on the assertion (the prop is `inputType`). Record the `Failure seen` lines.
+- [x] **Step 3: Rename the vocabulary.** Rename the factory file and its test with `git mv`, rename `typeAttrs`, `data-type`, the five `--type*` properties and every reader, the component props and every color caller, the guard file (it filters `component.props?.color` and checks `color`), and the tests listed in Code grounding. `Sheet` and `Toolbar` take `bgColor` for the fill; `Divider` takes `strong`; `StatusDot` takes `bgColor`. Update each prop's JSDoc comment to the new name.
+- [x] **Step 4: Native types.** `TextField` binds `props.type`; its callers pass `type="number"` and `type="date"`. `Button` binds `props.to || props.href ? undefined : props.type`.
+- [x] **Step 5: Closing search.** Run, from `web/`, and fix every hit that is a color: `grep -rnE "makeTypeProps|typeAttrs|data-type|--type|--on-type|inputType|input-type" src tests` (only `BodyEditor.vue`'s `taskList` and `useSingleLine`'s `event.inputType`, a DOM `InputEvent` field, may remain); then list every `type=` and `:type=` attribute inside a component tag whose name starts with a capital, multi-line tags included (a small Node script over `src/**/*.vue` that walks each `<Capitalised …>` tag to its `>` is fine to write in the scratch directory, never in the repo), and confirm each is a native `TextField` or `Button` type.
+- [x] **Step 6: Run the checks:** `cd web && npm run lint && npm test && npm run build`, all exit 0.
+- [x] **Step 7: Commit:** `git add -A web && git commit -m "refactor(web): name the components' contextual color prop color and give type back to inputs and buttons"`.
 
 ### Testing
 
-- [ ] **Unit** · `web/tests/Button.test.js` (default, submit, link), `web/tests/TextField.test.js` (number, text), `web/tests/colorAndVariantSet.test.js` (every `color` and `variant` takes the shared set), `web/tests/useVariant.test.js` (`colorAttrs`).
-- [ ] **Feature** · N/A: the web board has no feature-level test harness; the running-board checks are in Manual.
+- [x] **Unit** · `web/tests/Button.test.js` (default, submit, link), `web/tests/TextField.test.js` (number, text), `web/tests/colorAndVariantSet.test.js` (every `color` and `variant` takes the shared set), `web/tests/useVariant.test.js` (`colorAttrs`).
+- [x] **Feature** · N/A: the web board has no feature-level test harness; the running-board checks are in Manual.
 - [ ] **Verification** · Spec VP-1 and VP-2.
 
 ##### Manual *(covers VP-1, VP-2)*
@@ -82,16 +82,16 @@ The contextual color prop `type` becomes `color` across `web/`, `TextField` and 
 **Files:**
 - Modify: `/storage/development/codrasil/coding/vue/components.md`, `vue/composables.md`, `vue/styling.md`, and any other file under `vue/` or `javascript/` a search for `makeTypeProps`, `typeAttrs`, `data-type`, `--type`, `--on-type`, `inputType` or `type="` (as a color) finds.
 
-- [ ] **Step 1: Branch** in `/storage/development/codrasil/coding` from an up-to-date `origin/main`: `git fetch origin && git switch -c docs/vue-color-prop origin/main`. Leave the untracked `HANDOFF.md` alone.
-- [ ] **Step 2: Rewrite.** `type` (the color) becomes `color` in every rule, example, heading and anchor link (`#type-and-variant-mean-the-same-on-every-component` becomes `#color-and-variant-mean-the-same-on-every-component`, and every link to it follows). `makeTypeProps` becomes `makeColorProps`, `typeAttrs` becomes `colorAttrs`, `data-type` becomes `data-color`, the five properties become `--color`, `--color-label`, `--color-tint`, `--color-tint-hover`, `--on-color`. In `components.md` item 1 of "A component takes … from the shared set", the example of a prop that takes another name becomes a ticket's `ticketType` and a radio's `kind`, and the sentence says `type` is the HTML attribute of an input or a button, as in Vuetify's `VTextField` and `VBtn`. Add the neutral fill: a sheet or toolbar's neutral background is `bgColor`, Vuetify's name. The prose rules apply: one paragraph per line, no em or en dashes, no negative parallelisms.
-- [ ] **Step 3: Check:** run the repository's own checks if it has them (look for a `package.json`, `cspell.json` and `install.test.sh`; run `npx cspell --no-progress "**/*.md"` and `bash install.test.sh`).
-- [ ] **Step 4: Commit:** `git commit -am "docs(vue): name the contextual color prop color and leave type to the HTML attribute"`. Do not push; the controller pushes and opens the pull request.
+- [x] **Step 1: Branch** in `/storage/development/codrasil/coding` from an up-to-date `origin/main`: `git fetch origin && git switch -c docs/vue-color-prop origin/main`. Leave the untracked `HANDOFF.md` alone.
+- [x] **Step 2: Rewrite.** `type` (the color) becomes `color` in every rule, example, heading and anchor link (`#type-and-variant-mean-the-same-on-every-component` becomes `#color-and-variant-mean-the-same-on-every-component`, and every link to it follows). `makeTypeProps` becomes `makeColorProps`, `typeAttrs` becomes `colorAttrs`, `data-type` becomes `data-color`, the five properties become `--color`, `--color-label`, `--color-tint`, `--color-tint-hover`, `--on-color`. In `components.md` item 1 of "A component takes … from the shared set", the example of a prop that takes another name becomes a ticket's `ticketType` and a radio's `kind`, and the sentence says `type` is the HTML attribute of an input or a button, as in Vuetify's `VTextField` and `VBtn`. Add the neutral fill: a sheet or toolbar's neutral background is `bgColor`, Vuetify's name. The prose rules apply: one paragraph per line, no em or en dashes, no negative parallelisms.
+- [x] **Step 3: Check:** run the repository's own checks if it has them (look for a `package.json`, `cspell.json` and `install.test.sh`; run `npx cspell --no-progress "**/*.md"` and `bash install.test.sh`).
+- [x] **Step 4: Commit:** `git commit -am "docs(vue): name the contextual color prop color and leave type to the HTML attribute"`. Do not push; the controller pushes and opens the pull request.
 
 ### Testing
 
-- [ ] **Unit** · N/A: documentation.
-- [ ] **Feature** · `bash install.test.sh` in the guide repository passes.
-- [ ] **Verification** · Spec VP-4, after the pull request merges and `install.sh` runs.
+- [x] **Unit** · N/A: documentation.
+- [x] **Feature** · `bash install.test.sh` in the guide repository passes.
+- [x] **Verification** · Spec VP-4: codrasil/coding#11 merged, reinstalled in fa099b7; `components.md` has 0 `makeTypeProps` and 8 `makeColorProps`.
 
 ##### Manual *(covers VP-4)*
 1. After the pull request merges: `cd /storage/development/codrasil/coding && git switch main && git pull`.
