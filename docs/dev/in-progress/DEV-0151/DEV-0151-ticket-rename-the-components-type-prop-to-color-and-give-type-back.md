@@ -6,7 +6,7 @@ reporter: lioneil
 points: 3
 sprint: SPRINT-0004
 created: 2026-11-10T09:25:09+08:00
-updated: 2026-11-10T09:25:09+08:00
+updated: 2026-11-10T10:39:50+08:00
 ---
 
 Rename the components' contextual color prop from `type` to `color`, as Vuetify names it, so `type` is free for the native HTML attribute: `TextField` takes `type="number"`, `"email"` or `"password"` in place of `input-type`, and `Button` takes `type="submit"`. Everything follows the rename: the props factory, the composable, the `data-type` attribute, the `--type*` custom properties, the callers, the guard test and the coding guide.
