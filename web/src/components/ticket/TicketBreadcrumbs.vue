@@ -1,0 +1,126 @@
+<script setup>
+import { computed, useTemplateRef } from 'vue';
+import Block from '@/components/containers/Block.vue';
+import Flex from '@/components/containers/Flex.vue';
+import List from '@/components/containers/List.vue';
+import ListItem from '@/components/containers/ListItem.vue';
+import SlideGroup from '@/components/containers/SlideGroup.vue';
+import CopyButton from '@/components/controls/CopyButton.vue';
+import IconChevronRight from '@/components/icons/IconChevronRight.vue';
+import IconTimer from '@/components/icons/IconTimer.vue';
+import FieldChip from './FieldChip.vue';
+import TypeGlyph from './TypeGlyph.vue';
+import { useMeta } from '@/composables/useMeta.js';
+import { useTicketBreadcrumbs } from '@/composables/useTicketBreadcrumbs.js';
+
+// Where the ticket sits in the drawer header: its epic, its sprint and its own code, with the type glyph and a copy
+// button. With write access the epic and the sprint are menus that move the ticket, and without it they link to the
+// epic and to the board filtered by the sprint. An epic has no epic menu, so its epic is plain text. open() opens a
+// crumb's menu from the keyboard.
+const props = defineProps({
+  /** The ticket whose location is shown. */
+  ticket: { type: /** @type {import('vue').PropType<import('@/api/tickets.js').Detail>} */ (Object), required: true },
+  /** The ticket's write actions; without them the crumbs are links. */
+  writes: {
+    type: /** @type {import('vue').PropType<ReturnType<typeof import('@/composables/useTicketWrites.js').useTicketWrites>>} */ (
+      Object
+    ),
+    default: null,
+  },
+  /** Copies the ticket's code, resolving to whether the copy worked. */
+  copy: { type: /** @type {import('vue').PropType<() => Promise<boolean>>} */ (Function), required: true },
+});
+
+const epicChip = useTemplateRef('epicChip');
+const sprintChip = useTemplateRef('sprintChip');
+const { canWrite } = useMeta();
+const { isEpic, epic, sprint, menus, pick, open } = useTicketBreadcrumbs(() => props.ticket, props.writes, {
+  epic: epicChip,
+  sprint: sprintChip,
+});
+
+const epicItems = computed(() => (canWrite.value && !isEpic.value ? menus.value.epic : null));
+const epicLink = computed(() => (canWrite.value ? null : epic.value.link));
+const sprintItems = computed(() => (canWrite.value ? menus.value.sprint : null));
+const sprintLink = computed(() => (canWrite.value ? null : sprint.value.link));
+
+defineExpose({ open });
+</script>
+
+<template>
+  <SlideGroup :key="ticket.code" class="ticket-breadcrumbs">
+    <Block tag="nav" aria-label="Ticket location">
+      <List tag="ol" direction="row">
+        <ListItem>
+          <FieldChip
+            ref="epicChip"
+            field="epic"
+            variant="ghost"
+            shortcut="Shift+E"
+            open-on-arrow
+            :class="['ticket-breadcrumbs-crumb', { 'ticket-breadcrumbs-unset': !ticket.parent }]"
+            :label="epic.label"
+            :items="epicItems"
+            :to="epicLink"
+            :read-only="!epicItems && !epicLink"
+            @pick="pick('epic', $event)"
+          >
+            <template #prepend><TypeGlyph ticket-type="epic" size="default" :disabled="!ticket.parent" /></template>
+            {{ epic.code || 'No epic' }}
+          </FieldChip>
+        </ListItem>
+        <ListItem class="ticket-breadcrumbs-separator" aria-hidden="true"><IconChevronRight size="small" /></ListItem>
+        <ListItem>
+          <FieldChip
+            ref="sprintChip"
+            field="sprint"
+            variant="ghost"
+            shortcut="S"
+            open-on-arrow
+            :class="['ticket-breadcrumbs-crumb', { 'ticket-breadcrumbs-unset': !ticket.sprint }]"
+            :label="sprint.label"
+            :items="sprintItems"
+            :to="sprintLink"
+            :read-only="!sprintItems && !sprintLink"
+            @pick="pick('sprint', $event)"
+          >
+            <template #prepend><IconTimer size="small" /></template>
+            {{ sprint.code || 'No sprint' }}
+          </FieldChip>
+        </ListItem>
+        <ListItem class="ticket-breadcrumbs-separator" aria-hidden="true"><IconChevronRight size="small" /></ListItem>
+        <ListItem aria-current="page">
+          <Flex tag="span" inline align="center" gap="x-small" class="ticket-breadcrumbs-crumb">
+            <TypeGlyph :ticket-type="ticket.type" size="default" />
+            {{ ticket.code }}
+            <CopyButton size="x-small" title="Copy code" aria-label="Copy the ticket code" :copy="copy" />
+          </Flex>
+        </ListItem>
+      </List>
+    </Block>
+  </SlideGroup>
+</template>
+
+<style scoped>
+.ticket-breadcrumbs {
+  flex: 1;
+}
+
+.ticket-breadcrumbs-crumb {
+  font-size: var(--fs-md);
+  font-weight: 600;
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.ticket-breadcrumbs-unset {
+  --field-chip-prepend-color: var(--text-dim);
+  color: var(--text-dim);
+  font-weight: 400;
+}
+
+.ticket-breadcrumbs-separator {
+  color: var(--text-dim);
+}
+</style>

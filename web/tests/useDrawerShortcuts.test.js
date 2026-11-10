@@ -48,6 +48,7 @@ describe('the ticket drawer keys', () => {
       description: ref({ edit: vi.fn() }),
       menu: ref({ open: vi.fn() }),
       status: ref({ open: vi.fn() }),
+      crumbs: ref({ open: vi.fn() }),
       copyLink: vi.fn(),
       copyPath: vi.fn(),
     };
@@ -127,6 +128,23 @@ describe('the ticket drawer keys', () => {
     expect(deps.status.value.open).toHaveBeenCalledTimes(1);
     expect(deps.description.value.edit).toHaveBeenCalled();
     expect(deps.menu.value.open).toHaveBeenCalled();
+  });
+
+  it('opens the sprint and the epic menus, and e still edits the description', async () => {
+    press('s');
+    press('E', { shiftKey: true });
+    press('e');
+    await settle();
+    expect(deps.crumbs.value.open.mock.calls).toEqual([['sprint'], ['epic']]);
+    expect(deps.description.value.edit).toHaveBeenCalledTimes(1);
+  });
+
+  it('leaves the sprint and epic keys alone without write access', async () => {
+    board.canWrite.value = false;
+    expect(press('s').defaultPrevented).toBe(false);
+    press('E', { shiftKey: true });
+    await settle();
+    expect(deps.crumbs.value.open).not.toHaveBeenCalled();
   });
 
   it('ignores a second status key while its menu is open', () => {

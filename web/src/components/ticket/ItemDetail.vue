@@ -19,9 +19,8 @@ import DrawerPanel from '@/components/shells/DrawerPanel.vue';
 import SkeletonLines from '@/components/feedback/SkeletonLines.vue';
 import CliHint from './CliHint.vue';
 import SectionHeader from './SectionHeader.vue';
-import CopyButton from '@/components/controls/CopyButton.vue';
 import OutlineRail from '@/components/document/OutlineRail.vue';
-import TypeGlyph from './TypeGlyph.vue';
+import TicketBreadcrumbs from './TicketBreadcrumbs.vue';
 import TicketMenu from './TicketMenu.vue';
 import TicketMeta from './TicketMeta.vue';
 import TicketStatus from './TicketStatus.vue';
@@ -71,6 +70,7 @@ const fields = useTemplateRef('fields');
 const description = useTemplateRef('description');
 const menu = useTemplateRef('menu');
 const status = useTemplateRef('status');
+const crumbs = useTemplateRef('crumbs');
 
 const {
   offline,
@@ -107,6 +107,7 @@ useDrawerShortcuts({
   description,
   menu,
   status,
+  crumbs,
   copyLink,
   copyPath,
 });
@@ -132,17 +133,8 @@ useDrawerShortcuts({
     <Block class="item-detail-view" data-ticket-view :inert="stack.cover.value">
       <SheetGrabber v-if="isPhone" />
       <DrawerHeader>
-        <TypeGlyph v-if="shown" :ticket-type="shown.type" />
-        <Flex tag="span" align="center" gap="x-small" class="item-detail-code">
-          {{ code }}
-          <CopyButton
-            v-if="shown"
-            size="x-small"
-            title="Copy code"
-            aria-label="Copy the ticket code"
-            :copy="copyCode"
-          />
-        </Flex>
+        <TicketBreadcrumbs v-if="shown" ref="crumbs" :ticket="shown" :writes="writes" :copy="copyCode" />
+        <Block v-else tag="span" class="item-detail-code">{{ code }}</Block>
         <TicketStatus v-if="shown" ref="status" :ticket="shown" :writes="writes" />
         <Button
           v-if="spec"
