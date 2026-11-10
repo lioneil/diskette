@@ -80,6 +80,7 @@ defineExpose({ openField });
     <Flex wrap gap="small" role="group" aria-label="Ticket fields" class="ticket-meta-fields">
       <FieldChip
         field="type"
+        variant="ghost"
         :label="names.type"
         :items="canWrite ? menus.type : null"
         :read-only="!canWrite"
@@ -91,6 +92,7 @@ defineExpose({ openField });
       </FieldChip>
       <FieldChip
         field="priority"
+        variant="ghost"
         :label="names.priority"
         :items="canWrite ? menus.priority : null"
         :read-only="!canWrite"
@@ -102,6 +104,7 @@ defineExpose({ openField });
       </FieldChip>
       <FieldChip
         field="assignee"
+        variant="ghost"
         :label="names.assignee"
         :items="canWrite ? menus.assignee : null"
         :read-only="!canWrite"
@@ -120,7 +123,7 @@ defineExpose({ openField });
         v-for="c in chips"
         :key="c.field"
         :color="c.color"
-        :variant="c.variant"
+        variant="ghost"
         :field="c.field"
         :label="c.label"
         :items="canWrite && c.menu ? menus[c.menu] : null"

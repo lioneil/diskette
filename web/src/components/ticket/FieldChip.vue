@@ -252,18 +252,11 @@ a.field-chip-variant-soft:hover,
   border-color: var(--accent);
 }
 
-/* Ghost: no border at rest, the tint and the gray hairline on hover, and the accent border when open */
-.field-chip-variant-ghost {
-  padding: 2px 3px;
-}
+/* Ghost: no border and no fill at rest; the neutral hover background on hover and while open */
 button.field-chip-variant-ghost:hover,
 a.field-chip-variant-ghost:hover,
 .field-chip-variant-ghost[aria-expanded='true'] {
-  background: var(--color-tint);
-  border-color: var(--border-strong);
-}
-.field-chip-variant-ghost[aria-expanded='true'] {
-  border-color: var(--accent);
+  background: var(--hover);
 }
 
 /* Plain: no box at all, at rest, on hover and when open */

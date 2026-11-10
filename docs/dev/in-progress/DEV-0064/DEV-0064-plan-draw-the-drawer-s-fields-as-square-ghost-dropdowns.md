@@ -40,7 +40,7 @@ Feature plan. One phase, one task: restyle `FieldChip.vue`'s `ghost` variant and
 **Interfaces:**
 - Consumes: `FieldChip` props `variant: 'solid' | 'soft' | 'outline' | 'ghost' | 'plain'` (default `'outline'`), `useVariant(props, 'field-chip')` returning `variantClass` = `field-chip-variant-<variant>`.
 
-- [ ] **Step 1: Ghost style.** In `FieldChip.vue`, replace the ghost block with:
+- [x] **Step 1: Ghost style.** In `FieldChip.vue`, replace the ghost block with:
 
 ```css
 /* Ghost: no border and no fill at rest; the neutral hover background on hover and while open */
@@ -51,15 +51,15 @@ a.field-chip-variant-ghost:hover,
 }
 ```
 
-- [ ] **Step 2: Drawer fields.** In `TicketMeta.vue`, add `variant="ghost"` to the Type, Priority and Assignee `FieldChip`s and to the `v-for` chip, and remove `:variant="c.variant"` from the `v-for` chip. Leave the dashed Add chip as it is.
-- [ ] **Step 3: Chip data.** In `useTicketFields.js`, change the `labels` entry of `CHIP` to `labels: (t) => ({ text: '', label: \`Labels: ${t.labels.join(', ')}\` })`, and drop `, variant?: 'ghost'` from the `chips` type in the JSDoc.
-- [ ] **Step 4: Tests.** In `web/tests/FieldChip.test.js`, add two tests with the file's `mount` helper and `items`: `it('draws the outline variant by default')` expects the trigger's `classList` to contain `field-chip-variant-outline`; `it('draws the ghost variant when asked')` mounts with `variant: 'ghost'` and expects `field-chip-variant-ghost` and no `field-chip-variant-outline`. Covered by: these tests and User Testing Guide steps 2 to 6.
-- [ ] **Step 5: Run** `cd web && npm run lint && npm run lint:rules && npx vitest run` → all pass.
-- [ ] **Step 6: Commit** `feat(web): draw the drawer's fields as ghost dropdowns`.
+- [x] **Step 2: Drawer fields.** In `TicketMeta.vue`, add `variant="ghost"` to the Type, Priority and Assignee `FieldChip`s and to the `v-for` chip, and remove `:variant="c.variant"` from the `v-for` chip. Leave the dashed Add chip as it is.
+- [x] **Step 3: Chip data.** In `useTicketFields.js`, change the `labels` entry of `CHIP` to `labels: (t) => ({ text: '', label: \`Labels: ${t.labels.join(', ')}\` })`, and drop `, variant?: 'ghost'` from the `chips` type in the JSDoc.
+- [x] **Step 4: Tests.** In `web/tests/FieldChip.test.js`, add two tests with the file's `mount` helper and `items`: `it('draws the outline variant by default')` expects the trigger's `classList` to contain `field-chip-variant-outline`; `it('draws the ghost variant when asked')` mounts with `variant: 'ghost'` and expects `field-chip-variant-ghost` and no `field-chip-variant-outline`. Covered by: these tests and User Testing Guide steps 2 to 6.
+- [x] **Step 5: Run** `cd web && npm run lint && npm run lint:rules && npx vitest run` → all pass.
+- [x] **Step 6: Commit** `feat(web): draw the drawer's fields as ghost dropdowns`.
 
 ### Testing
 
-- [ ] **Unit** · `web/tests/FieldChip.test.js`: the default renders `field-chip-variant-outline`; `variant: 'ghost'` renders `field-chip-variant-ghost`.
+- [x] **Unit** · `web/tests/FieldChip.test.js`: the default renders `field-chip-variant-outline`; `variant: 'ghost'` renders `field-chip-variant-ghost`.
 - [ ] **Feature** · N/A: the change is CSS and markup; the board run below checks it.
 - [ ] **Verification** · Spec VP-1 and VP-2.
 
