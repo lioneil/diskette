@@ -20,7 +20,7 @@ const BOARD = '#board';
  * @param {() => import('@/api/tickets.js').Detail} ticket - Returns the open ticket.
  * @param {ReturnType<typeof import('@/composables/useTicketWrites.js').useTicketWrites>} writes - The store bound to
  *   the open ticket.
- * @param {{ epic?: import('vue').Ref<{ open: () => void } | null>, sprint?: import('vue').Ref<{ open: () => void } | null> }} [chips] - The
+ * @param {{ epic?: import('vue').Ref<{ open: () => void, element?: HTMLElement } | null>, sprint?: import('vue').Ref<{ open: () => void, element?: HTMLElement } | null> }} [chips] - The
  *   template refs of the epic and sprint chips.
  * @returns {{
  *   isEpic: import('vue').ComputedRef<boolean>,
@@ -33,7 +33,7 @@ const BOARD = '#board';
  *   empty and the link null while unset), the items of the epic menu (null for an epic) and of the sprint menu, and the
  *   function that applies a menu choice (pick(crumb, key)): Open goes to the epic, Show goes to the board filtered by
  *   the sprint, and any other key is saved as the parent or the sprint, and the function that opens a crumb's menu, which
- *   does nothing until its chip mounts.
+ *   does nothing until its chip mounts, after scrolling the chip into view.
  */
 export const useTicketBreadcrumbs = (ticket, writes, chips = {}) => {
   const { tickets } = useBoard();
@@ -95,7 +95,11 @@ export const useTicketBreadcrumbs = (ticket, writes, chips = {}) => {
     else save.pick(crumb === 'epic' ? 'parent' : 'sprint', key);
   };
 
-  const open = (crumb) => chips[crumb]?.value?.open();
+  const open = (crumb) => {
+    const chip = chips[crumb]?.value;
+    chip?.element?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+    chip?.open();
+  };
 
   return { isEpic, epic, sprint, menus, pick, open };
 };

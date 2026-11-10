@@ -29,14 +29,15 @@ const props = defineProps({
   padding: 0;
 }
 
-:where(.list-direction-row) {
-  display: flex;
-  flex-direction: row;
-}
-
 :where(.list-gap-none, .list-gap-x-small, .list-gap-small, .list-gap-default, .list-gap-large, .list-gap-x-large) {
   display: flex;
   flex-direction: column;
+}
+
+:where(.list-direction-row) {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
 }
 
 :where(.list-gap-none) {

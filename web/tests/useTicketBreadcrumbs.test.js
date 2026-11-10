@@ -120,6 +120,23 @@ describe('the breadcrumbs', () => {
     expect(epic.value.open).not.toHaveBeenCalled();
   });
 
+  it('names an epic that is not on the board and a sprint that has not loaded by their codes', () => {
+    const { epic, sprint } = setup({ parent: 'DEV-0099', sprint: 'SPRINT-0002' });
+    expect(epic.value.label).toBe('Epic: DEV-0099');
+    expect(sprint.value.label).toBe('Sprint: SPRINT-0002');
+  });
+
+  it('scrolls the chip into view before it opens the menu', () => {
+    const order = [];
+    const element = { scrollIntoView: vi.fn(() => order.push('scroll')) };
+    const sprint = { value: { open: vi.fn(() => order.push('open')), element } };
+    const ticket = { code: 'DEV-0063', type: 'feature' };
+    const { open } = scope.run(() => useTicketBreadcrumbs(() => ticket, {}, { sprint }));
+    open('sprint');
+    expect(element.scrollIntoView).toHaveBeenCalledWith({ block: 'nearest', inline: 'nearest' });
+    expect(order).toEqual(['scroll', 'open']);
+  });
+
   it('saves parent for the epic crumb and sprint for the sprint crumb', () => {
     const { pick } = setup({ parent: 'DEV-0017', sprint: 'SPRINT-0005' });
     pick('epic', 'DEV-0094');

@@ -3,7 +3,6 @@ import { computed, useTemplateRef } from 'vue';
 import Block from '@/components/containers/Block.vue';
 import Flex from '@/components/containers/Flex.vue';
 import List from '@/components/containers/List.vue';
-import ListItem from '@/components/containers/ListItem.vue';
 import SlideGroup from '@/components/containers/SlideGroup.vue';
 import CopyButton from '@/components/controls/CopyButton.vue';
 import IconChevronRight from '@/components/icons/IconChevronRight.vue';
@@ -50,8 +49,8 @@ defineExpose({ open });
 <template>
   <SlideGroup :key="ticket.code" class="ticket-breadcrumbs">
     <Block tag="nav" aria-label="Ticket location">
-      <List tag="ol" direction="row">
-        <ListItem>
+      <List tag="ol" direction="row" gap="x-small">
+        <Flex tag="li" align="center" gap="none">
           <FieldChip
             ref="epicChip"
             field="epic"
@@ -68,9 +67,11 @@ defineExpose({ open });
             <template #prepend><TypeGlyph ticket-type="epic" size="default" :disabled="!ticket.parent" /></template>
             {{ epic.code || 'No epic' }}
           </FieldChip>
-        </ListItem>
-        <ListItem class="ticket-breadcrumbs-separator" aria-hidden="true"><IconChevronRight size="small" /></ListItem>
-        <ListItem>
+        </Flex>
+        <Flex tag="li" align="center" gap="none" class="ticket-breadcrumbs-separator" aria-hidden="true"
+          ><IconChevronRight size="small"
+        /></Flex>
+        <Flex tag="li" align="center" gap="none">
           <FieldChip
             ref="sprintChip"
             field="sprint"
@@ -87,15 +88,17 @@ defineExpose({ open });
             <template #prepend><IconTimer size="small" /></template>
             {{ sprint.code || 'No sprint' }}
           </FieldChip>
-        </ListItem>
-        <ListItem class="ticket-breadcrumbs-separator" aria-hidden="true"><IconChevronRight size="small" /></ListItem>
-        <ListItem aria-current="page">
-          <Flex tag="span" inline align="center" gap="x-small" class="ticket-breadcrumbs-crumb">
+        </Flex>
+        <Flex tag="li" align="center" gap="none" class="ticket-breadcrumbs-separator" aria-hidden="true"
+          ><IconChevronRight size="small"
+        /></Flex>
+        <Flex tag="li" align="center" gap="none" aria-current="page">
+          <Flex tag="span" inline align="center" gap="x-small" class="ticket-breadcrumbs-crumb ticket-breadcrumbs-code">
             <TypeGlyph :ticket-type="ticket.type" size="default" />
             {{ ticket.code }}
             <CopyButton size="x-small" title="Copy code" aria-label="Copy the ticket code" :copy="copy" />
           </Flex>
-        </ListItem>
+        </Flex>
       </List>
     </Block>
   </SlideGroup>
@@ -106,7 +109,7 @@ defineExpose({ open });
   flex: 1;
 }
 
-.ticket-breadcrumbs-crumb {
+.ticket-breadcrumbs :deep(.ticket-breadcrumbs-crumb) {
   font-size: var(--fs-md);
   font-weight: 600;
   color: var(--text);
@@ -114,13 +117,24 @@ defineExpose({ open });
   white-space: nowrap;
 }
 
-.ticket-breadcrumbs-unset {
+.ticket-breadcrumbs :deep(.ticket-breadcrumbs-unset) {
   --field-chip-prepend-color: var(--text-dim);
   color: var(--text-dim);
   font-weight: 400;
 }
 
+.ticket-breadcrumbs-code {
+  padding: 2px 3px 2px 5px;
+  min-height: 28px;
+}
+
 .ticket-breadcrumbs-separator {
   color: var(--text-dim);
+}
+
+@media (max-width: 760px) {
+  .ticket-breadcrumbs-code {
+    min-height: 34px;
+  }
 }
 </style>

@@ -12,7 +12,9 @@ const { moreStart, moreEnd } = useSlideGroup(useComponentElement(scroller));
 
 <template>
   <Block class="slide-group" :data-more-start="moreStart" :data-more-end="moreEnd">
-    <Block ref="scroller" class="slide-group-scroller"><slot /></Block>
+    <Block ref="scroller" class="slide-group-scroller"
+      ><Block class="slide-group-content"><slot /></Block
+    ></Block>
   </Block>
 </template>
 
@@ -27,6 +29,10 @@ const { moreStart, moreEnd } = useSlideGroup(useComponentElement(scroller));
   scrollbar-width: none;
   padding: 4px 2px;
   margin: -4px -2px;
+}
+
+.slide-group-content {
+  width: max-content;
 }
 
 .slide-group-scroller::-webkit-scrollbar {

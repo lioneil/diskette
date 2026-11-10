@@ -64,8 +64,8 @@ const tip = computed(() => (props.shortcut ? `${props.label} (${props.shortcut})
 const opens = computed(() => `Open ${name.value.toLowerCase()} `);
 
 const trigger = useTemplateRef('trigger');
-const { open } = useFieldChip(trigger);
-defineExpose({ open });
+const { open, element } = useFieldChip(trigger);
+defineExpose({ open, element });
 
 const { variantClass, colorAttrs } = useVariant(props, 'field-chip');
 const chipClass = computed(() => ['field-chip', variantClass.value, { 'field-chip-dashed': props.dashed }]);
