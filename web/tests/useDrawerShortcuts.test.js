@@ -47,6 +47,7 @@ describe('the ticket drawer keys', () => {
       fields: ref({ openField: vi.fn() }),
       description: ref({ edit: vi.fn() }),
       menu: ref({ open: vi.fn() }),
+      status: ref({ open: vi.fn() }),
       copyLink: vi.fn(),
       copyPath: vi.fn(),
     };
@@ -122,7 +123,8 @@ describe('the ticket drawer keys', () => {
     press('e');
     press('.');
     await settle();
-    expect(deps.fields.value.openField.mock.calls).toEqual([['column'], ['assignee'], ['priority'], ['labels']]);
+    expect(deps.fields.value.openField.mock.calls).toEqual([['assignee'], ['priority'], ['labels']]);
+    expect(deps.status.value.open).toHaveBeenCalledTimes(1);
     expect(deps.description.value.edit).toHaveBeenCalled();
     expect(deps.menu.value.open).toHaveBeenCalled();
   });
@@ -151,7 +153,7 @@ describe('the ticket drawer keys', () => {
     await settle();
     expect(deps.documents.close).toHaveBeenCalled();
     expect(deps.documents.close.mock.invocationCallOrder[0]).toBeLessThan(
-      deps.fields.value.openField.mock.invocationCallOrder[0],
+      deps.status.value.open.mock.invocationCallOrder[0],
     );
   });
 
