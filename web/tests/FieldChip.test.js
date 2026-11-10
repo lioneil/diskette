@@ -19,6 +19,17 @@ afterEach(() => app?.unmount());
 describe('FieldChip', () => {
   const items = [{ key: 'todo', label: 'To do' }];
 
+  it('draws the outline variant by default', () => {
+    const trigger = mount({ field: 'column', label: 'Status: In progress', items });
+    expect(trigger.classList).toContain('field-chip-variant-outline');
+  });
+
+  it('draws the ghost variant when asked', () => {
+    const trigger = mount({ field: 'column', label: 'Status: In progress', items, variant: 'ghost' });
+    expect(trigger.classList).toContain('field-chip-variant-ghost');
+    expect(trigger.classList).not.toContain('field-chip-variant-outline');
+  });
+
   it('adds the shortcut to the tooltip of a menu chip', () => {
     const trigger = mount({ field: 'column', label: 'Status: In progress', items, shortcut: 'M' });
     expect(trigger.getAttribute('title')).toBe('Status: In progress (M)');

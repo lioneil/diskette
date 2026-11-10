@@ -4,14 +4,14 @@ type: feature
 priority: Medium
 reporter: lioneil
 created: 2026-11-02T00:55:19+08:00
-updated: 2026-11-10T09:29:36+08:00
+updated: 2026-11-10T13:44:11+08:00
 points: 2
 links: {relates: [DEV-0063]}
 sprint: SPRINT-0004
 rank: 19541
 ---
 
-Restyle the existing `ghost` variant of `FieldChip.vue` as a quiet look: no border, a transparent background until hovered or focused, and `--radius-control` corners. Use it for every field left in the drawer's fields (`.ticket-meta-fields` in `TicketMeta.vue`), for the status menu in the header and for the breadcrumbs (DEV-0061).
+Restyle the existing `ghost` variant of `FieldChip.vue` as a quiet look: no border, a transparent background until hovered or focused, and `--radius-control` corners. Use it for every field left in the drawer's fields (`.ticket-meta-fields` in `TicketMeta.vue`), and for the status menu in the header. The breadcrumbs take the same look when DEV-0061 builds them (its AC 8).
 
 ### Need / Pain / Gain
 
@@ -29,8 +29,9 @@ As someone reading a ticket in the drawer, I want its fields drawn as quiet ghos
 
 1. [ ] `FieldChip.vue` keeps its `variant` prop with `outline` (the default), `solid`, `soft`, `ghost` and `plain`; this ticket restyles `ghost` and adds no variant.
 2. [ ] The `ghost` variant has no border, a transparent background, `--radius-control` corners (rounded), the `--hover` background on hover, and the focus ring on keyboard focus. The chip's size is kept: 28 px tall (34 px at 390 px), 8 px side padding (5 px before a glyph).
-3. [ ] Every field in `.ticket-meta-fields` (Assignee, Priority, Points, Due date, Labels), the header's status menu (DEV-0062) and the breadcrumbs (DEV-0061) use `ghost`.
+3. [ ] Every field in `.ticket-meta-fields` (Type, Priority, Assignee, and Points, Sprint, Due date, Parent and Labels when set) and the header's status menu (DEV-0062) use `ghost`. The Add chip keeps `outline`. The breadcrumbs are DEV-0061's (its AC 8), decided with the user on 2026-11-10.
 4. [ ] Values, glyphs, avatars and placeholders keep their sizes and colors; only the frame changes.
+5. [ ] A read-only field shows no hover background.
 
 ### Feature checklist
 
@@ -78,6 +79,10 @@ N/A
 
 Unchanged
 
+#### Bulk operations
+
+N/A
+
 #### Documentation
 
 N/A
@@ -85,7 +90,6 @@ N/A
 ### Out of Scope
 
 - The New ticket modal's fields and the board's filter chips, which keep the outline look.
-- The Labels chip's other uses of `ghost` change with the restyle; check each caller for the new padding and hover.
 
 ### Additional Information
 
