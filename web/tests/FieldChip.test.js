@@ -11,7 +11,7 @@ const host = document.createElement('div');
 function mount(props) {
   app = createApp({ render: () => h(FieldChip, { ...props, ref: (el) => (chip = el) }, () => 'In progress') });
   app.mount(host);
-  return host.querySelector('[data-f="column"]');
+  return host.querySelector('[data-field="column"]');
 }
 
 afterEach(() => app?.unmount());

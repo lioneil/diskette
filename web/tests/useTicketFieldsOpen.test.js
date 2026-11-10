@@ -13,11 +13,11 @@ const ticket = (labels) => ({ code: 'DEV-0010', column: 'done', type: 'feature',
 
 let scope;
 
-// The drawer's chips as the fields composable finds them, by their data-f attribute.
+// The drawer's chips as the fields composable finds them, by their data-field attribute.
 function setup(labels, writes = { move() {}, setFields() {}, preview() {} }) {
-  document.body.innerHTML = `<div id="root"><button data-f="priority">Medium</button>${
-    labels.length ? '<button data-f="labels">Labels</button>' : ''
-  }<button data-f="add">Add</button></div>`;
+  document.body.innerHTML = `<div id="root"><button data-field="priority">Medium</button>${
+    labels.length ? '<button data-field="labels">Labels</button>' : ''
+  }<button data-field="add">Add</button></div>`;
   const els = { root: ref(document.getElementById('root')), late: ref(null), pop: ref(null) };
   return scope.run(() => useTicketFields(() => ticket(labels), writes, els));
 }
@@ -35,7 +35,7 @@ describe('opening a field from a drawer key', () => {
 
   it('clicks the chip of a menu field', () => {
     const fields = setup([]);
-    const click = vi.spyOn(document.querySelector('[data-f="priority"]'), 'click');
+    const click = vi.spyOn(document.querySelector('[data-field="priority"]'), 'click');
     fields.openField('priority');
     expect(click).toHaveBeenCalled();
   });
@@ -43,13 +43,13 @@ describe('opening a field from a drawer key', () => {
   it('opens the labels popover from the labels chip', () => {
     const fields = setup(['Quality-of-Life']);
     fields.openField('labels');
-    expect(fields.pop.value).toEqual({ field: 'labels', opener: document.querySelector('[data-f="labels"]') });
+    expect(fields.pop.value).toEqual({ field: 'labels', opener: document.querySelector('[data-field="labels"]') });
   });
 
   it('opens the labels popover from Add while the ticket has no labels', () => {
     const fields = setup([]);
     fields.openField('labels');
-    expect(fields.pop.value).toEqual({ field: 'labels', opener: document.querySelector('[data-f="add"]') });
+    expect(fields.pop.value).toEqual({ field: 'labels', opener: document.querySelector('[data-field="add"]') });
   });
 });
 

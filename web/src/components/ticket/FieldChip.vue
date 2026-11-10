@@ -22,7 +22,7 @@ const props = defineProps({
   ...makeTypeProps(),
   ...makeVariantProps({ variant: { default: 'outline' } }),
   ...makeItemsProps(),
-  /** The field the chip shows; the chip carries it as `data-f`. */
+  /** The field the chip shows; the chip carries it as `data-field`. */
   field: { type: String, required: true },
   /** The chip's accessible name and tooltip, such as "Priority: High". */
   label: { type: String, required: true },
@@ -78,7 +78,7 @@ const chipClass = computed(() => ['field-chip', variantClass.value, { 'field-chi
     align="center"
     :class="[chipClass, 'field-chip-static', { 'field-chip-prepended': $slots.prepend }]"
     :title="label"
-    :data-f="field"
+    :data-field="field"
   >
     <VisuallyHidden>{{ label }}</VisuallyHidden>
     <Block tag="span" class="field-chip-shown" aria-hidden="true">
@@ -106,7 +106,7 @@ const chipClass = computed(() => ['field-chip', variantClass.value, { 'field-chi
         unstyled
         :type="type"
         :class="[chipClass, { 'field-chip-prepended': $slots.prepend }]"
-        :data-f="field"
+        :data-field="field"
         aria-haspopup="menu"
         :aria-expanded="shown"
         :aria-keyshortcuts="shortcut || undefined"
@@ -131,7 +131,7 @@ const chipClass = computed(() => ['field-chip', variantClass.value, { 'field-chi
     :type="type"
     :to="to"
     :class="[chipClass, { 'field-chip-prepended': $slots.prepend }]"
-    :data-f="field"
+    :data-field="field"
     :title="label"
   >
     <VisuallyHidden>{{ opens }}</VisuallyHidden>
@@ -147,7 +147,7 @@ const chipClass = computed(() => ['field-chip', variantClass.value, { 'field-chi
     unstyled
     :type="type"
     :class="[chipClass, { 'field-chip-prepended': $slots.prepend }]"
-    :data-f="field"
+    :data-field="field"
     aria-haspopup="dialog"
     :aria-expanded="expanded"
     :aria-keyshortcuts="shortcut || undefined"

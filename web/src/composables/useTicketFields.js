@@ -188,7 +188,7 @@ export const useTicketFields = (ticket, writes, els) => {
     return OPTIONAL.filter((f) => isSet(t, f) && offered(t, f)).map((f) => ({ field: f, ...CHIP[f](t) }));
   });
 
-  const chipOf = (field) => els.root.value?.querySelector(`[data-f="${field}"]`) ?? null;
+  const chipOf = (field) => els.root.value?.querySelector(`[data-field="${field}"]`) ?? null;
   // Where a field's chip will appear once it is set: before the next optional chip that is shown, or Add.
   const slotAfter = (field) => {
     for (const f of OPTIONAL.slice(OPTIONAL.indexOf(field) + 1)) {
