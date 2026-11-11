@@ -26,7 +26,7 @@ Feature plan. Spec: `DEV-0153-spec-choose-the-drawer-s-fields-layout-in-settings
 - The layout rule, exactly: `wide = !phone && width >= 680`; `placement = !wide ? 'top' : setting === 'pane' ? 'pane' : editing ? 'top' : 'wrap'`; `columns = placement === 'top' ? (phone || width < 460 ? 1 : width < 680 ? 2 : 3) : 1`.
 - `PageBody`: slots `header`, `aside`, default, `footer`, in that DOM order in every placement; `placement: 'wrap' | 'top' | 'pane'`; in `wrap` and `top` the footer clears the float.
 - The pane, exactly: grid `minmax(0, 1fr)` and the aside width, the aside in column 2 across rows 1 to 3; aside width 248 px (passed by `ItemDetail.vue`; 232 px in the other placements); fill `var(--surface-2)`; `border-inline-start: 1px solid var(--border)`; reaching the drawer body's top, inline end and bottom edges through `--drawer-body-padding-top`, `--drawer-body-padding-inline` and `--drawer-body-padding-bottom` (fallback `0px`); at least the drawer body's height; its content padded by `--drawer-body-padding-top` at the top and sticky at `top: 0`.
-- `TicketMeta` `variant: 'outlined' | 'plain'`, default `outlined`; `plain` has no border, fill or padding.
+- `TicketMeta` takes the shared variant set through `makeVariantProps` (default `solid`, today's card); `plain` has no border, fill or padding. (The brief said `outlined`; `web/tests/colorAndVariantSet.test.js` requires every `variant` prop to use the shared set `solid | soft | outline | ghost | plain`.)
 - Componentize: the pane and every placement stay in `PageBody`; the shared choice in `useFieldsLayout`; nothing about the layout in `ItemDetail.vue` beyond passing props and filling slots.
 - Visible changes the user approved, and no others: the Settings section; the pane with "In a side pane" from 680 px. With "Wrapped in the description" nothing changes from DEV-0152.
 - Code and comments name no ticket codes, tasks or specs. Commits are Conventional Commits subjects with no trailer and no attribution of any kind.
@@ -100,7 +100,7 @@ Covered by: `SettingsModal.test.js`, User Testing Guide steps 1 to 9.
 
 ### Setup
 1. Build the board and the CLI from this branch: `cd /storage/development/lioneil/diskette/web && npm run build && cd .. && go build -o /tmp/diskette ./cmd/diskette`.
-2. Copy the repository to a scratch folder and fill every field on DEV-0063: `rsync -a --delete --exclude node_modules --exclude .git --exclude web ./ /tmp/diskette-board/ && cd /tmp/diskette-board && /tmp/diskette edit DEV-0063 --assignee lioneil --priority High --points 5 --due 2026-11-03 --label ui --label drawer && /tmp/diskette new "A ticket with no description" --type task`. The last command prints the new ticket's code, DEV-0154.
+2. Copy the repository to a scratch folder and fill every field on DEV-0063: `rsync -a --delete --exclude node_modules --exclude .git --exclude web ./ /tmp/diskette-board/ && cd /tmp/diskette-board && /tmp/diskette edit DEV-0063 --assignee lioneil --priority High --points 5 --due 2026-11-03 --label ui --label drawer && /tmp/diskette new "A short ticket" --type task`. The last command prints the new ticket's code, DEV-0154; its description is only the new ticket template's few lines.
 3. Serve it in the foreground: `/tmp/diskette serve --port 7791`, then open http://127.0.0.1:7791/board/DEV-0063 and drag the drawer's left edge until it is about 760 px wide.
 
 ### Walkthrough *(covers VP-2)*
@@ -109,7 +109,7 @@ Covered by: `SettingsModal.test.js`, User Testing Guide steps 1 to 9.
 3. Scroll the drawer body to the Comments: the fields stay in view at the top of the pane, and the pane's fill runs all the way down.
 4. Press `L`: the labels popover opens under the Labels chip in the pane. Scroll the body a little: the popover follows the chip. Press Escape.
 5. Click the description to edit it: the pane stays where it is and the editor fills the left column. Press Escape.
-6. Open http://127.0.0.1:7791/board/DEV-0154, the ticket Setup made with no description: the pane's fill still reaches the bottom of the drawer.
+6. Open http://127.0.0.1:7791/board/DEV-0154, the short ticket Setup made: the pane's fill still reaches the bottom of the drawer.
 7. Reload the page: the pane is still there. Drag the drawer to 480 px: the card runs across under the title with two pairs per row. Narrow the window to about 390 px: one pair per row, and the page does not scroll sideways.
 8. Widen the drawer back to 760 px, open Settings and choose "Wrapped in the description": the card is wrapped in the description again. Choose "In a side pane" once more, switch to the dark theme and look at the pane: its fill and border are told apart from the body. Put the theme and Fields back.
 9. Read-only, on a second device such as a phone: stop the server, start it with `/tmp/diskette serve --port 7791 --host <this machine's LAN address>` (find it with `hostname -I`), and open `http://<LAN address>:7791/board/DEV-0063` in a wide window: the layout follows that device's own Fields setting, with plain text values.
