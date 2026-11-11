@@ -27,7 +27,8 @@ const template = computed(() => (props.beside ? `minmax(0, 1fr) ${props.asideWid
   grid-column: 2;
   grid-row: 1;
   position: sticky;
-  top: 16px;
+  /* A sticky top is measured inside the scroller's padding, which already gives the 16px under the header */
+  top: 0;
   align-self: start;
 }
 
