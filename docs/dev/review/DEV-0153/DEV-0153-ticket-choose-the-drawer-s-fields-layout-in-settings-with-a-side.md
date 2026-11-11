@@ -6,7 +6,7 @@ reporter: lioneil
 points: 5
 sprint: SPRINT-0004
 created: 2026-11-11T11:50:30+08:00
-updated: 2026-11-11T14:07:20+08:00
+updated: 2026-11-11T15:05:44+08:00
 ---
 
 Add a Fields choice to the Settings modal, "Wrapped in the description" (the default, DEV-0152) or "In a side pane", where the pane is a full-height column on the right of the drawer body that holds the ticket's fields. From option C of DEV-0063's placement mockup, approved on 2026-11-11.
