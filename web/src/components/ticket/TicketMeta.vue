@@ -1,23 +1,27 @@
 <script setup>
 import { computed, useTemplateRef } from 'vue';
 import Block from '@/components/containers/Block.vue';
+import DescriptionItem from '@/components/containers/DescriptionItem.vue';
+import DescriptionList from '@/components/containers/DescriptionList.vue';
 import Flex from '@/components/containers/Flex.vue';
 import Popover from '@/components/containers/Popover.vue';
+import Sheet from '@/components/containers/Sheet.vue';
+import Divider from '@/components/display/Divider.vue';
 import Button from '@/components/controls/Button.vue';
 import Avatar from '@/components/images/Avatar.vue';
 import TextField from '@/components/controls/TextField.vue';
 import IconCalendar from '@/components/icons/IconCalendar.vue';
-import RelativeTime from '@/components/controls/RelativeTime.vue';
 import FieldChip from './FieldChip.vue';
 import LabelChip from './LabelChip.vue';
 import PriorityMark from './PriorityMark.vue';
+import TicketStamps from './TicketStamps.vue';
 import TypeGlyph from './TypeGlyph.vue';
 import { useFormat } from '@/composables/useFormat.js';
 import { useTicketFields } from '@/composables/useTicketFields.js';
 import { useTicketMeta } from '@/composables/useTicketMeta.js';
 
-// The ticket's fields as one wrapping row of chips under the title, in a fixed order whether set or empty, then a quiet
-// line of who opened it and when.
+// The ticket's fields as a card of label and value rows, in a fixed order whether set or empty, then a divider and the
+// dates as the last rows. It holds one pair of label and value per row, or two when columns is 2.
 const props = defineProps({
   /** The ticket whose fields are shown. */
   ticket: { type: /** @type {import('vue').PropType<import('@/api/tickets.js').Detail>} */ (Object), required: true },
@@ -28,7 +32,13 @@ const props = defineProps({
     ),
     default: null,
   },
+  /** The number of label and value pairs in a row of the card. */
+  columns: { type: /** @type {import('vue').PropType<1 | 2>} */ (Number), default: 2 },
 });
+
+const template = computed(() =>
+  props.columns === 1 ? '76px minmax(0, 1fr)' : '64px minmax(0, 1fr) 64px minmax(0, 1fr)',
+);
 
 const rootBox = useTemplateRef('rootBox');
 const root = computed(() => rootBox.value?.$el ?? null);
@@ -36,7 +46,7 @@ const popBox = useTemplateRef('popBox');
 const pop = computed(() => popBox.value?.$el ?? null);
 
 const { cap } = useFormat();
-const { prio, stamps } = useTicketMeta(() => props.ticket);
+const { prio } = useTicketMeta(() => props.ticket);
 const {
   canWrite,
   draft,
@@ -68,87 +78,96 @@ defineExpose({ openField });
 </script>
 
 <template>
-  <Block ref="rootBox" @focusout="flushStep">
-    <Flex wrap gap="small" role="group" aria-label="Ticket fields" class="ticket-meta-fields">
-      <FieldChip
-        field="assignee"
-        variant="ghost"
-        shortcut="A"
-        :label="names.assignee"
-        :items="canWrite ? menus.assignee : null"
-        :read-only="!canWrite"
-        @pick="pick('assignee', $event)"
-        @step="step('assignee', $event)"
-      >
-        <template #prepend>
-          <Avatar v-if="ticket.assignee" :handle="ticket.assignee" size="small" />
-          <Avatar v-else nobody title="Unassigned" size="small" />
-        </template>
-        <template v-if="ticket.assignee">{{ ticket.assignee }}</template>
-        <Block v-else tag="span" class="ticket-meta-placeholder">Unassigned</Block>
-      </FieldChip>
-      <FieldChip
-        field="priority"
-        variant="ghost"
-        shortcut="P"
-        :label="names.priority"
-        :items="canWrite ? menus.priority : null"
-        :read-only="!canWrite"
-        @pick="pick('priority', $event)"
-        @step="step('priority', $event)"
-      >
-        <template v-if="ticket.priority" #prepend><PriorityMark :level="prio" /></template>
-        <strong v-if="ticket.priority" class="ticket-meta-priority">{{ ticket.priority }}</strong>
-        <Block v-else tag="span" class="ticket-meta-placeholder">No priority</Block>
-      </FieldChip>
+  <Sheet
+    ref="rootBox"
+    border
+    rounded="small"
+    bg-color="surface"
+    role="group"
+    aria-label="Ticket fields"
+    class="ticket-meta"
+    @focusout="flushStep"
+  >
+    <Flex direction="column" gap="small">
+      <DescriptionList size="small" align="center" gap="x-small" column-gap="small" :columns="template">
+        <DescriptionItem term="Assignee" muted>
+          <FieldChip
+            field="assignee"
+            variant="ghost"
+            flush
+            shortcut="A"
+            :label="names.assignee"
+            :items="canWrite ? menus.assignee : null"
+            :read-only="!canWrite"
+            @pick="pick('assignee', $event)"
+            @step="step('assignee', $event)"
+          >
+            <template #prepend>
+              <Avatar v-if="ticket.assignee" :handle="ticket.assignee" size="small" />
+              <Avatar v-else nobody title="Unassigned" size="small" />
+            </template>
+            <template v-if="ticket.assignee">{{ ticket.assignee }}</template>
+            <Block v-else tag="span" class="ticket-meta-placeholder">Unassigned</Block>
+          </FieldChip>
+        </DescriptionItem>
+        <DescriptionItem term="Priority" muted>
+          <FieldChip
+            field="priority"
+            variant="ghost"
+            flush
+            shortcut="P"
+            :label="names.priority"
+            :items="canWrite ? menus.priority : null"
+            :read-only="!canWrite"
+            @pick="pick('priority', $event)"
+            @step="step('priority', $event)"
+          >
+            <template v-if="ticket.priority" #prepend><PriorityMark :level="prio" /></template>
+            <strong v-if="ticket.priority" class="ticket-meta-priority">{{ ticket.priority }}</strong>
+            <Block v-else tag="span" class="ticket-meta-placeholder">No priority</Block>
+          </FieldChip>
+        </DescriptionItem>
 
-      <FieldChip
-        v-for="c in chips"
-        :key="c.field"
-        :color="c.color"
-        variant="ghost"
-        :field="c.field"
-        :label="c.label"
-        :shortcut="c.field === 'labels' ? 'L' : null"
-        :expanded="shown?.field === c.field"
-        :read-only="!canWrite"
-        @open="togglePop(c.field)"
-      >
-        <template v-if="c.field === 'due'" #prepend><IconCalendar size="small" /></template>
-        <Flex v-if="c.field === 'labels' && !c.empty" tag="span" inline gap="x-small">
-          <LabelChip v-for="l in ticket.labels" :key="l" :label="l" />
-        </Flex>
-        <Block v-else-if="c.empty" tag="span" class="ticket-meta-placeholder">{{ c.text }}</Block>
-        <template v-else>{{ c.text }}</template>
-      </FieldChip>
+        <DescriptionItem v-for="c in chips" :key="c.field" :term="c.term" muted>
+          <FieldChip
+            :color="c.color"
+            variant="ghost"
+            flush
+            :field="c.field"
+            :label="c.label"
+            :shortcut="c.field === 'labels' ? 'L' : null"
+            :expanded="shown?.field === c.field"
+            :read-only="!canWrite"
+            @open="togglePop(c.field)"
+          >
+            <template v-if="c.field === 'due'" #prepend><IconCalendar size="small" /></template>
+            <Flex v-if="c.field === 'labels' && !c.empty" tag="span" inline wrap gap="x-small">
+              <LabelChip v-for="l in ticket.labels" :key="l" :label="l" />
+            </Flex>
+            <Block v-else-if="c.empty" tag="span" class="ticket-meta-placeholder">{{ c.text }}</Block>
+            <template v-else>{{ c.text }}</template>
+          </FieldChip>
+        </DescriptionItem>
 
-      <FieldChip
-        field="type"
-        variant="ghost"
-        :label="names.type"
-        :items="canWrite ? menus.type : null"
-        :read-only="!canWrite"
-        @pick="pick('type', $event)"
-        @step="step('type', $event)"
-      >
-        <template #prepend><TypeGlyph :ticket-type="ticket.type" size="default" /></template>
-        {{ cap(ticket.type) }}
-      </FieldChip>
-    </Flex>
+        <DescriptionItem term="Type" muted>
+          <FieldChip
+            field="type"
+            variant="ghost"
+            flush
+            :label="names.type"
+            :items="canWrite ? menus.type : null"
+            :read-only="!canWrite"
+            @pick="pick('type', $event)"
+            @step="step('type', $event)"
+          >
+            <template #prepend><TypeGlyph :ticket-type="ticket.type" size="default" /></template>
+            {{ cap(ticket.type) }}
+          </FieldChip>
+        </DescriptionItem>
+      </DescriptionList>
 
-    <Flex tag="p" wrap align="center" gap="small" class="ticket-meta-stamps">
-      <template v-for="(s, i) in stamps" :key="s.label">
-        <Block v-if="i" tag="span" aria-hidden="true">&middot;</Block>
-        <Flex v-if="s.label === 'Opened' && ticket.reporter" tag="span" inline align="center" gap="x-small">
-          <Avatar :handle="ticket.reporter" size="small" />
-          {{ ticket.reporter }} opened this
-          <RelativeTime class="ticket-meta-time" :iso="s.iso" />
-        </Flex>
-        <Flex v-else tag="span" inline align="center" gap="x-small">
-          {{ s.label }}
-          <RelativeTime class="ticket-meta-time" :iso="s.iso" />
-        </Flex>
-      </template>
+      <Divider />
+      <TicketStamps :ticket="ticket" :columns="columns" />
     </Flex>
 
     <Teleport to="body">
@@ -229,29 +248,18 @@ defineExpose({ openField });
         </Popover>
       </Transition>
     </Teleport>
-  </Block>
+  </Sheet>
 </template>
 
 <style scoped>
-.ticket-meta-fields {
-  margin: 0 0 8px;
+.ticket-meta {
+  padding: 6px 12px;
 }
 .ticket-meta-placeholder {
   color: var(--text-dim);
 }
 .ticket-meta-priority {
   font-weight: 600;
-}
-
-/* One quiet line of who opened the ticket and when */
-.ticket-meta-stamps {
-  margin: 0 0 16px;
-  font-size: var(--fs-xs);
-  color: var(--text-dim);
-}
-.ticket-meta-time {
-  text-decoration: underline dotted color-mix(in srgb, var(--text-dim) 60%, transparent);
-  text-underline-offset: 3px;
 }
 
 /* The popover for points, the due date and the labels */
@@ -272,11 +280,5 @@ defineExpose({ openField });
 }
 .ticket-meta-popover-actions {
   margin-top: 2px;
-}
-
-@media (max-width: 760px) {
-  .ticket-meta-stamps {
-    margin-bottom: 14px;
-  }
 }
 </style>

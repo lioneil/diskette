@@ -14,6 +14,7 @@ import CloseButton from '@/components/controls/CloseButton.vue';
 import EmptyMessage from '@/components/feedback/EmptyMessage.vue';
 import EmptyState from '@/components/feedback/EmptyState.vue';
 import Flex from '@/components/containers/Flex.vue';
+import PageBody from '@/components/containers/PageBody.vue';
 import SheetGrabber from '@/components/containers/SheetGrabber.vue';
 import DrawerPanel from '@/components/shells/DrawerPanel.vue';
 import SkeletonLines from '@/components/feedback/SkeletonLines.vue';
@@ -37,6 +38,7 @@ import { useFocusTrap } from '@/composables/useFocusTrap.js';
 import { useMediaQuery } from '@/composables/useMediaQuery.js';
 import { useMeta } from '@/composables/useMeta.js';
 import { useOverlay } from '@/composables/useOverlay.js';
+import { useTicketBodyLayout } from '@/composables/useTicketBodyLayout.js';
 import { useTicketPanel } from '@/composables/useTicketPanel.js';
 
 // The ticket panel: it slides over the board's right side, or rises as a sheet on a phone. It
@@ -93,6 +95,7 @@ const shownCode = computed(() => shown.value?.code ?? '');
 const documentOpen = computed(() => documents.doc.value !== null);
 const stack = useDrawerStack({ code: shownCode, open: documentOpen });
 useCoverFocus(stack.cover, () => drawer.value?.$el);
+const layout = useTicketBodyLayout({ width: stack.ticket.width, phone: isPhone });
 
 useFocusTrap(
   () => drawer.value?.$el,
@@ -164,8 +167,12 @@ useDrawerShortcuts({
         <SkeletonLines v-else-if="!shown" class="item-detail-loading" aria-busy="true" title />
         <template v-else>
           <TicketTitle :ticket="shown" :writes="writes" />
-          <TicketMeta ref="fields" :ticket="shown" :writes="writes" />
-          <BodyEditor ref="description" :ticket="shown" :writes="writes" :root="root" :scroller="bodyEl" />
+          <PageBody :beside="layout.beside.value">
+            <template #aside>
+              <TicketMeta ref="fields" :ticket="shown" :writes="writes" :columns="layout.columns.value" />
+            </template>
+            <BodyEditor ref="description" :ticket="shown" :writes="writes" :root="root" :scroller="bodyEl" />
+          </PageBody>
           <Block v-if="shown.links?.length || canWrite" tag="section" class="item-detail-section">
             <TicketLinks :items="shown.links || []" :code="shown.code" :writes="writes" />
           </Block>

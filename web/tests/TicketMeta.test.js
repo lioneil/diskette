@@ -7,9 +7,9 @@ let app;
 const host = document.createElement('div');
 
 // Renders the drawer's fields row for the ticket into the host.
-function mount(fields) {
+function mount(fields, columns) {
   const ticket = { code: 'DEV-0010', column: 'done', type: 'feature', labels: [], ...fields };
-  app = createApp({ render: () => h(TicketMeta, { ticket }) });
+  app = createApp({ render: () => h(TicketMeta, { ticket, columns }) });
   app.mount(host);
   return host;
 }
@@ -25,5 +25,24 @@ describe('TicketMeta priority chip', () => {
   it('has prepend padding when the ticket has a priority', () => {
     const chip = mount({ priority: 'High' }).querySelector('[data-field="priority"]');
     expect(chip.classList.contains('field-chip-prepended')).toBe(true);
+  });
+});
+
+describe('TicketMeta card', () => {
+  const ticket = { created: '2026-01-01T00:00:00Z', updated: '2026-01-02T00:00:00Z', reporter: 'ada' };
+
+  it('reads the terms in order, the fields then the dates', () => {
+    const terms = [...mount(ticket).querySelectorAll('dt')].map((dt) => dt.textContent);
+    expect(terms).toEqual(['Assignee', 'Priority', 'Points', 'Due date', 'Labels', 'Type', 'Opened', 'Updated']);
+  });
+
+  it('sets two pairs per row by default', () => {
+    const list = mount(ticket).querySelector('dl');
+    expect(list.style.getPropertyValue('--description-list-columns')).toBe('64px minmax(0, 1fr) 64px minmax(0, 1fr)');
+  });
+
+  it('sets one pair per row when asked', () => {
+    const list = mount({}, 1).querySelector('dl');
+    expect(list.style.getPropertyValue('--description-list-columns')).toBe('76px minmax(0, 1fr)');
   });
 });
