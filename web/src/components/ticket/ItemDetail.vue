@@ -169,7 +169,7 @@ useDrawerShortcuts({
         <template v-else>
           <TicketTitle :ticket="shown" :writes="writes" />
           <!-- The description's hover box reaches 7px above and 11px past its text. -->
-          <PageBody :placement="layout.placement.value" bleed="7px 11px">
+          <PageBody :placement="layout.placement.value" bleed-block="7px" bleed-inline="11px">
             <template #aside>
               <TicketMeta ref="fields" :ticket="shown" :writes="writes" :columns="layout.columns.value" />
             </template>

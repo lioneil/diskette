@@ -17,7 +17,7 @@ const TWO_PAIR_WIDTH = 460;
  * @returns {{
  *   placement: import('vue').ComputedRef<'wrap' | 'top'>,
  *   columns: import('vue').ComputedRef<1 | 2 | 3>,
- * }} Whether the description wraps round the fields or are drawn across the top, and how many label and value pairs a
+ * }} Whether the description wraps round the fields or the fields run across the top, and how many label and value pairs a
  *   row of them holds.
  */
 export const useTicketBodyLayout = ({ width, phone, editing }) => {

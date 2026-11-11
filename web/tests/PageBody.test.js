@@ -50,7 +50,7 @@ describe('PageBody', () => {
     const none = mount({});
     expect(none.style.getPropertyValue('--page-body-bleed-block')).toBe('0px');
     expect(none.style.getPropertyValue('--page-body-bleed-inline')).toBe('0px');
-    const root = mount({ bleed: '7px 11px' });
+    const root = mount({ bleedBlock: '7px', bleedInline: '11px' });
     expect(root.style.getPropertyValue('--page-body-bleed-block')).toBe('7px');
     expect(root.style.getPropertyValue('--page-body-bleed-inline')).toBe('11px');
   });

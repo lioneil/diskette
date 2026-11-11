@@ -1,12 +1,11 @@
 <script setup>
 import Block from '@/components/containers/Block.vue';
-import { usePageBodyBleed } from '@/composables/usePageBodyBleed.js';
 
 // A page's body in two parts: an aside and the main content. The aside comes first in the DOM so it is reached first.
 // With placement `wrap` it floats on the inline end inside the main content's flow, so the main content's lines run
 // round it and continue under it once they pass its end. The gap is padding on a fill the color of the surface, so
 // whatever the main content paints under the float, such as a hover fill, stops at the gap's outer edge. The fill also
-// reaches the `bleed` distance past the main content's top and inline end edges, where the main content's own boxes
+// reaches the `bleedBlock` and `bleedInline` distances past the main content's top and inline end edges, where the main content's own boxes
 // draw, with the aside kept where it is. With `top` the aside is across the full width above the main content.
 const props = defineProps({
   /** `wrap` floats the aside inside the main content; `top` draws it above the main content. */
@@ -17,11 +16,11 @@ const props = defineProps({
   },
   /** The width of the aside's content when it is wrapped. */
   asideWidth: { type: String, default: '232px' },
-  /** The block and inline distance the main content's own boxes reach past its top and inline end edges. */
-  bleed: { type: String, default: '0px 0px' },
+  /** How far the main content's own boxes reach past its top edge. */
+  bleedBlock: { type: String, default: '0px' },
+  /** How far the main content's own boxes reach past its inline end edge. */
+  bleedInline: { type: String, default: '0px' },
 });
-
-const bleedSides = usePageBodyBleed(() => props.bleed);
 </script>
 
 <template>
@@ -29,8 +28,8 @@ const bleedSides = usePageBodyBleed(() => props.bleed);
     :class="['page-body', { 'page-body-wrap': props.placement === 'wrap' }]"
     :style="{
       '--page-body-aside-width': props.asideWidth,
-      '--page-body-bleed-block': bleedSides.block,
-      '--page-body-bleed-inline': bleedSides.inline,
+      '--page-body-bleed-block': props.bleedBlock,
+      '--page-body-bleed-inline': props.bleedInline,
     }"
   >
     <Block :class="['page-body-aside', { 'page-body-aside-wrap': props.placement === 'wrap' }]"
