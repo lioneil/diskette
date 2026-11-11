@@ -24,6 +24,20 @@ function setup(fields, writes = { move() {}, setFields() {}, preview() {} }) {
   return Object.assign(made, { ticket });
 }
 
+// The frame callbacks the composable asked for, run by hand as the browser does after a scroll's event.
+const frames = [];
+beforeEach(() => {
+  frames.length = 0;
+  vi.stubGlobal('requestAnimationFrame', (fn) => frames.push(fn));
+});
+afterEach(() => vi.unstubAllGlobals());
+const runFrames = () => frames.splice(0).forEach((fn) => fn());
+// Opens a field and runs the frame it waits for.
+const openNow = (fields, field) => {
+  fields.openField(field);
+  runFrames();
+};
+
 describe('opening a field from a drawer key', () => {
   beforeEach(() => {
     vi.spyOn(console, 'warn').mockImplementation(() => {});
@@ -35,22 +49,27 @@ describe('opening a field from a drawer key', () => {
     vi.restoreAllMocks();
   });
 
-  it('clicks the chip of a menu field', () => {
+  it('clicks the chip of a menu field in the frame after the scroll', () => {
     const fields = setup({});
     const click = vi.spyOn(document.querySelector('[data-field="priority"]'), 'click');
     fields.openField('priority');
+    expect(click).not.toHaveBeenCalled();
+    runFrames();
     expect(click).toHaveBeenCalled();
   });
 
-  it('opens the labels popover from the labels chip', () => {
+  it('opens the labels popover from the labels chip in the frame after the scroll', () => {
     const fields = setup({ labels: ['Quality-of-Life'] });
     fields.openField('labels');
+    expect(fields.pop.value).toBe(null);
+    runFrames();
     expect(fields.pop.value).toEqual({ field: 'labels', opener: document.querySelector('[data-field="labels"]') });
   });
 
-  it('opens the labels popover from the empty labels chip', () => {
+  it('opens the labels popover from the empty labels chip in the frame after the scroll', () => {
     const fields = setup({});
     fields.openField('labels');
+    runFrames();
     expect(fields.pop.value).toEqual({ field: 'labels', opener: document.querySelector('[data-field="labels"]') });
   });
 });
@@ -170,7 +189,7 @@ describe('stopping the scope', () => {
     const addWin = vi.spyOn(window, 'addEventListener');
     const writes = { move: vi.fn(), setFields: vi.fn(), preview: vi.fn() };
     const fields = setup({ labels: ['Quality-of-Life'] }, writes);
-    fields.openField('labels');
+    openNow(fields, 'labels');
     fields.step('priority', 'High');
     const added = (spy, type) => spy.mock.calls.find(([name]) => name === type)[1];
     const removeDoc = vi.spyOn(document, 'removeEventListener');
@@ -236,7 +255,6 @@ describe('the popover position', () => {
 
   afterEach(() => {
     scope.stop();
-    vi.unstubAllGlobals();
     vi.restoreAllMocks();
   });
 
@@ -244,7 +262,7 @@ describe('the popover position', () => {
     const fields = setup({ labels: ['a'] });
     const box = { top: 100, height: 20 };
     stubChip(box);
-    fields.openField('labels');
+    openNow(fields, 'labels');
     await nextTick();
     expect(fields.popPos.value.top).toBe(124);
     box.height = 60;
@@ -258,7 +276,7 @@ describe('the popover position', () => {
     const fields = setup({ labels: ['a'] });
     const box = { top: 100, height: 20 };
     stubChip(box);
-    fields.openField('labels');
+    openNow(fields, 'labels');
     await nextTick();
     box.top = 40;
     window.dispatchEvent(new Event('resize'));
@@ -269,7 +287,7 @@ describe('the popover position', () => {
     const fields = setup({ labels: ['a'] });
     stubChip({ top: 100, height: 20 });
     expect(observers).toHaveLength(0);
-    fields.openField('labels');
+    openNow(fields, 'labels');
     await nextTick();
     expect(observers).toHaveLength(1);
     expect(observers[0].observed).toEqual([document.getElementById('root')]);
@@ -281,7 +299,7 @@ describe('the popover position', () => {
     const fields = setup({ labels: ['a'] });
     const box = { top: 100, height: 20 };
     stubChip(box);
-    fields.openField('labels');
+    openNow(fields, 'labels');
     await nextTick();
     const [observer] = observers;
     observer.callback([{ contentRect: { width: 600 } }]);
@@ -295,7 +313,7 @@ describe('the popover position', () => {
     const fields = setup({ labels: ['a'] });
     const box = { top: 100, height: 20 };
     stubChip(box);
-    fields.openField('labels');
+    openNow(fields, 'labels');
     await nextTick();
     const [observer] = observers;
     observer.callback([{ contentRect: { width: 232 } }]);

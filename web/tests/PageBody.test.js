@@ -29,11 +29,29 @@ describe('PageBody', () => {
     );
   });
 
-  it('sets two columns, the second as wide as the aside, when beside', () => {
-    expect(mount({ beside: true }).style.getPropertyValue('--grid-template')).toBe('minmax(0, 1fr) 232px');
+  it('gives the root and the aside the wrap classes when wrapping', () => {
+    const root = mount({ placement: 'wrap' });
+    expect(root.classList).toContain('page-body-wrap');
+    expect(root.querySelector('#side').parentElement.classList).toContain('page-body-aside-wrap');
   });
 
-  it('sets no columns when not beside', () => {
-    expect(mount({}).style.getPropertyValue('--grid-template')).toBe('');
+  it('gives neither wrap class by default', () => {
+    const root = mount({});
+    expect(root.classList).not.toContain('page-body-wrap');
+    expect(root.querySelector('#side').parentElement.classList).not.toContain('page-body-aside-wrap');
+  });
+
+  it('passes the aside width to the CSS and defaults it to 232px', () => {
+    expect(mount({}).style.getPropertyValue('--page-body-aside-width')).toBe('232px');
+    expect(mount({ asideWidth: '300px' }).style.getPropertyValue('--page-body-aside-width')).toBe('300px');
+  });
+
+  it('passes the bleed to the CSS as a block and an inline distance and defaults it to none', () => {
+    const none = mount({});
+    expect(none.style.getPropertyValue('--page-body-bleed-block')).toBe('0px');
+    expect(none.style.getPropertyValue('--page-body-bleed-inline')).toBe('0px');
+    const root = mount({ bleedBlock: '7px', bleedInline: '11px' });
+    expect(root.style.getPropertyValue('--page-body-bleed-block')).toBe('7px');
+    expect(root.style.getPropertyValue('--page-body-bleed-inline')).toBe('11px');
   });
 });

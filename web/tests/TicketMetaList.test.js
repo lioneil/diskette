@@ -28,6 +28,12 @@ describe('TicketMetaList', () => {
     );
   });
 
+  it('sets three pairs per row when columns is 3', () => {
+    expect(mount({ columns: 3 }).style.getPropertyValue('--description-list-columns')).toBe(
+      '64px minmax(0, 1fr) 64px minmax(0, 1fr) 64px minmax(0, 1fr)',
+    );
+  });
+
   it('sets one pair per row when columns is 1', () => {
     expect(mount({ columns: 1 }).style.getPropertyValue('--description-list-columns')).toBe('76px minmax(0, 1fr)');
   });
