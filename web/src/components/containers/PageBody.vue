@@ -10,9 +10,9 @@ import Block from '@/components/containers/Block.vue';
 const props = defineProps({
   /** `wrap` floats the aside inside the main content; `top` draws it above the main content. */
   placement: {
-    type: /** @type {import('vue').PropType<'wrap' | 'top'>} */ (String),
+    type: /** @type {import('vue').PropType<'wrap' | 'top' | 'pane'>} */ (String),
     default: 'top',
-    validator: (/** @type {string} */ v) => ['wrap', 'top'].includes(v),
+    validator: (/** @type {string} */ v) => ['wrap', 'top', 'pane'].includes(v),
   },
   /** The width of the aside's content when it is wrapped. */
   asideWidth: { type: String, default: '232px' },
