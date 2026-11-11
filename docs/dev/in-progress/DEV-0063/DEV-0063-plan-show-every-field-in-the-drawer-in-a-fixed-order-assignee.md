@@ -51,7 +51,7 @@ Feature plan. Spec: `DEV-0063-spec-show-every-field-in-the-drawer-in-a-fixed-ord
 - Consumes: `chipOf(field: string) -> Element | null` (queries `[data-field="<field>"]` under `els.root`); `showPop(field: string, opener: Element | null) -> void`.
 - Produces: `chips: ComputedRef<Array<{ field: 'points' | 'due' | 'labels', text: string, label: string, empty: boolean, color?: 'error' | 'default' }>>`; `menus: ComputedRef<{ type, priority, assignee }>` (no `add`); no `add` in the returned object.
 
-- [ ] **Step 1: Rewrite the tests.** In `web/tests/useTicketFieldsOpen.test.js`:
+- [x] **Step 1: Rewrite the tests.** In `web/tests/useTicketFieldsOpen.test.js`:
   - `setup(fields, writes)` takes ticket overrides: the ticket is `{ code: 'DEV-0010', column: 'done', type: 'feature', priority: 'Medium', labels: [], ...fields }`, and the root always holds `<button data-field="priority">`, `<button data-field="points">`, `<button data-field="due">` and `<button data-field="labels">`, with no `add` button. Update the existing calls: `setup([])` becomes `setup({})`, and `setup(['Quality-of-Life'])` becomes `setup({ labels: ['Quality-of-Life'] })`.
   - Replace "opens the labels popover from Add while the ticket has no labels" with "opens the labels popover from the empty labels chip": `setup({})`, `openField('labels')`, then `expect(fields.pop.value).toEqual({ field: 'labels', opener: document.querySelector('[data-field="labels"]') })`.
   - Replace the `describe('the Add menu')` block with `describe('the popover fields')`, same `beforeEach` and `afterEach`, holding:
@@ -82,8 +82,8 @@ it('has no Add menu', () => {
 });
 ```
 
-- [ ] **Step 2: Run them, watch them fail:** `cd /storage/development/lioneil/diskette/web && npx vitest run tests/useTicketFieldsOpen.test.js`. Expect the three new tests and the empty-labels test to fail on their assertions (today `chips` is empty for an unset ticket, `menus.add` exists, and `openField('labels')` with no Add chip opens from `null`). Record the first failing assertion as `Failure seen`.
-- [ ] **Step 3: Implement** in `web/src/composables/useTicketFields.js`:
+- [x] **Step 2: Run them, watch them fail:** `cd /storage/development/lioneil/diskette/web && npx vitest run tests/useTicketFieldsOpen.test.js`. Expect the three new tests and the empty-labels test to fail on their assertions (today `chips` is empty for an unset ticket, `menus.add` exists, and `openField('labels')` with no Add chip opens from `null`). Record the first failing assertion as `Failure seen`.
+- [x] **Step 3: Implement** in `web/src/composables/useTicketFields.js`:
   - Replace `OPTIONAL` with `const FIELDS = ['points', 'due', 'labels'];` and the comment "The fields edited in the popover, in the order their chips show." Delete `ADD_LABEL`, `ADD_ICON`, `isSet` and the `IconCalendar`, `IconHash` and `IconTag` imports.
   - `menus` returns `{ type, priority, assignee }` only.
   - `CHIP` gives an `empty` flag and the placeholder when unset:
@@ -113,8 +113,8 @@ const CHIP = {
   - `chips` is `FIELDS.map((f) => ({ field: f, ...CHIP[f](ticket()) }))`.
   - Delete `slotAfter` and `add`. `refocus` focuses `chipOf(field)`; `place` anchors on `chipOf(pop.value.field) || pop.value.opener`; `closePop(true)` focuses `chipOf(shown.field) || shown.opener`. `openField`: scroll the chip into view, then `labels` calls `showPop('labels', chip)` when the popover is not already on labels, and other fields click the chip; drop the `else add('labels')` branch. Reword the comments that mention Add: "After a change the focus goes back to the field's chip." and "A drawer key opens a field's editor as a click on its chip would; the labels open their popover from their chip." Keep the comment on `watch(chips, ...)` true: "A chip's width changes as its field is set or cleared, so the popover follows its anchor."
   - Update the JSDoc: the summary says the chips are the three fields edited in the popover, set or empty; `menus` lists `type`, `priority` and `assignee`; `chips` is `Array<{ field: string, text: string, label: string, empty: boolean, color?: 'error' | 'default' }>`; drop `add` from the `@returns` block and from the returned object.
-- [ ] **Step 4: Run them, watch them pass:** the same command passes, then `npx vitest run` passes in full. `TicketMeta.vue` still references `add` and `menus.add` until Task 2, so run `npm run lint` and `npm run build` after Task 2.
-- [ ] **Step 5: Commit:** `git add web/src/composables/useTicketFields.js web/tests/useTicketFieldsOpen.test.js && git commit -m "feat(web): give the drawer's points, due date and labels chips whether set or empty"`.
+- [x] **Step 4: Run them, watch them pass:** the same command passes, then `npx vitest run` passes in full. `TicketMeta.vue` still references `add` and `menus.add` until Task 2, so run `npm run lint` and `npm run build` after Task 2.
+- [x] **Step 5: Commit:** `git add web/src/composables/useTicketFields.js web/tests/useTicketFieldsOpen.test.js && git commit -m "feat(web): give the drawer's points, due date and labels chips whether set or empty"`.
 
 ### Task 2: The fields row in a fixed order with placeholders
 
@@ -127,23 +127,23 @@ const CHIP = {
 **Interfaces:**
 - Consumes: `chips: Array<{ field: 'points' | 'due' | 'labels', text: string, label: string, empty: boolean, color?: 'error' | 'default' }>`; `menus: { type, priority, assignee }`; `FieldChip` props `field`, `variant`, `label`, `items`, `readOnly`, `expanded`, `color`, `shortcut` and events `pick`, `step`, `open`.
 
-- [ ] **Step 1: Reorder the row.** Inside `Flex.ticket-meta-fields`, in this order:
+- [x] **Step 1: Reorder the row.** Inside `Flex.ticket-meta-fields`, in this order:
   1. The Assignee `FieldChip`, as today plus `shortcut="A"`; its empty text uses `class="ticket-meta-placeholder"`.
   2. The Priority `FieldChip`, plus `shortcut="P"`. The prepend is `<PriorityMark v-if="ticket.priority" :level="prio" />`. Its content is `<strong class="ticket-meta-priority">{{ ticket.priority }}</strong>` when `ticket.priority` is set, else `<Block tag="span" class="ticket-meta-placeholder">No priority</Block>`.
   3. The `v-for="c in chips"` `FieldChip`, keeping `:key`, `:color`, `variant="ghost"`, `:field`, `:label`, `:expanded`, `:read-only` and `@open="togglePop(c.field)"`, adding `:shortcut="c.field === 'labels' ? 'L' : null"`, and dropping `:items`, `@pick` and `@step` (no popover chip has a menu). The `IconCalendar` prepend stays on `due`. Content: `LabelChip`s when `c.field === 'labels' && !c.empty`; `<Block tag="span" class="ticket-meta-placeholder">{{ c.text }}</Block>` when `c.empty`; else `{{ c.text }}`.
   4. The Type `FieldChip`, unchanged, moved from first to last.
-- [ ] **Step 2: Remove the Add chip** (the dashed `FieldChip field="add"`), the `IconPlus` import and `add` from the destructured `useTicketFields` result.
-- [ ] **Step 3: Styles and comment.** Rename `.ticket-meta-unassigned` to `.ticket-meta-placeholder` (`color: var(--text-dim)`). The header comment reads: "The ticket's fields as one wrapping row of chips under the title, in a fixed order whether set or empty, then a quiet line of who opened it and when."
-- [ ] **Step 4: Check:** `cd /storage/development/lioneil/diskette/web && npm run lint && npm run lint:rules && npx vitest run && npm run build` all pass. `grep -n "ticket-meta-unassigned\|IconPlus\|menus.add" src/components/ticket/TicketMeta.vue` prints nothing.
-- [ ] **Step 5: Commit:** `git add web/src/components/ticket/TicketMeta.vue && git commit -m "feat(web): show the drawer's fields in a fixed order with placeholders and no Add menu"`.
+- [x] **Step 2: Remove the Add chip** (the dashed `FieldChip field="add"`), the `IconPlus` import and `add` from the destructured `useTicketFields` result.
+- [x] **Step 3: Styles and comment.** Rename `.ticket-meta-unassigned` to `.ticket-meta-placeholder` (`color: var(--text-dim)`). The header comment reads: "The ticket's fields as one wrapping row of chips under the title, in a fixed order whether set or empty, then a quiet line of who opened it and when."
+- [x] **Step 4: Check:** `cd /storage/development/lioneil/diskette/web && npm run lint && npm run lint:rules && npx vitest run && npm run build` all pass. `grep -n "ticket-meta-unassigned\|IconPlus\|menus.add" src/components/ticket/TicketMeta.vue` prints nothing.
+- [x] **Step 5: Commit:** `git add web/src/components/ticket/TicketMeta.vue && git commit -m "feat(web): show the drawer's fields in a fixed order with placeholders and no Add menu"`.
 
 Covered by: User Testing Guide steps 2 to 9.
 
 ### Testing
 
-- [ ] **Unit** · `web/tests/useTicketFieldsOpen.test.js`: empty ticket gives three placeholder chips; set ticket gives `5 points`, `Due Jan 27` and `Labels: ui, drawer`; no `menus.add` and no `add`; L opens labels from the empty Labels chip.
+- [x] **Unit** · `web/tests/useTicketFieldsOpen.test.js`: empty ticket gives three placeholder chips; set ticket gives `5 points`, `Due Jan 27` and `Labels: ui, drawer`; no `menus.add` and no `add`; L opens labels from the empty Labels chip.
 - [x] **Feature** · N/A: the web board has no component-mount tests for the drawer; the running board is checked under Manual.
-- [ ] **Verification** · Spec VP-1 and VP-2: tick only after each Verified when holds (use the `verification` skill).
+- [x] **Verification** · Spec VP-1 and VP-2: tick only after each Verified when holds (use the `verification` skill). Rehearsed on the running board on 2026-11-11. Read-only on a second device and the look in both themes: Needs you, in the User Testing Guide.
 
 ##### Manual *(covers VP-1, VP-2)*
 1. `cd /storage/development/lioneil/diskette/web && npm run lint && npm run lint:rules && npx vitest run && npm run build`: all pass (VP-1).
@@ -164,19 +164,19 @@ Covered by: User Testing Guide steps 2 to 9.
 - Consumes: `func (s *Service) Update(code string, e Edit) (api.Ticket, error)`; `func (d *Doc) Delete(key string)` in `internal/store/doc.go`; `fail.New(fail.Validation, message, hint string) error`.
 - Produces: `domain.Edit` gains `ClearPoints bool`; `editRequest.Points` becomes a nullable int that records whether `points` was present and whether it was `null`; the MCP edit input gains ``ClearPoints bool `json:"clear_points,omitempty" jsonschema:"remove the story points"` ``.
 
-- [ ] **Step 1: Tests first.** Mirror each file's existing edit tests:
+- [x] **Step 1: Tests first.** Mirror each file's existing edit tests:
   - domain: an `Edit{ClearPoints: true}` on a ticket with `points: 3` leaves the file with no `points:` line and `Get` returns `Points == nil`; `Edit{Points: &five, ClearPoints: true}` returns a `fail.Validation` error with the message "give points or clear them, not both" and leaves the file unchanged.
   - HTTP: `PATCH /api/v1/tickets/{code}` with `{"points":null}` answers 200 with no `points` in the ticket; with `{"title":"Renamed"}` the ticket keeps its points; with `{"points":"x"}` answers 400.
   - MCP: the edit tool with `clear_points: true` clears the points.
   - CLI: `edit CODE --points ""` clears; `edit CODE --points 8` sets 8; `edit CODE --points abc` fails with "points must be a whole number".
-- [ ] **Step 2: Run them, watch them fail:** `cd /storage/development/lioneil/diskette && go test ./internal/domain/ ./internal/httpserver/ ./internal/mcpserver/ ./internal/cli/`. Each new test fails on its assertion (a compile error for a missing field does not count: add the field first, unused, then run). Record the first as `Failure seen`.
-- [ ] **Step 3: Implement.**
+- [x] **Step 2: Run them, watch them fail:** `cd /storage/development/lioneil/diskette && go test ./internal/domain/ ./internal/httpserver/ ./internal/mcpserver/ ./internal/cli/`. Each new test fails on its assertion (a compile error for a missing field does not count: add the field first, unused, then run). Record the first as `Failure seen`.
+- [x] **Step 3: Implement.**
   - `internal/domain/update.go`: `ClearPoints bool` on `Edit`, documented "ClearPoints removes the points; it cannot be given with Points."; the check joins the others before the write; the write is `if e.ClearPoints { d.Delete("points") }` next to the `SetInt`. Update the `Edit` comment so it states that points are cleared with `ClearPoints`.
   - `internal/httpserver/writes.go`: a small type for `editRequest.Points` with `UnmarshalJSON` that sets a `present` flag, and on `null` leaves the value nil; the handler passes `Points` when a number came and `ClearPoints` when `null` came. `createRequest` is unchanged.
   - `internal/mcpserver/tools.go`: `ClearPoints` on the edit input, passed to `domain.Edit`.
   - `internal/cli/edit.go`: `--points` becomes a string flag with the help "story points, or empty to clear"; when changed, "" sets `e.ClearPoints`, a whole number sets `e.Points`, anything else returns `fail.New(fail.Validation, "points must be a whole number", "")`. Negative numbers still reach `checkPoints`.
-- [ ] **Step 4: Run them, watch them pass:** the same command, then `gofmt -l .` prints nothing, `go vet ./...` and `go test ./...` pass.
-- [ ] **Step 5: Commit:** `git commit -m "feat: clear a ticket's points from the CLI, MCP and the API"`.
+- [x] **Step 4: Run them, watch them pass:** the same command, then `gofmt -l .` prints nothing, `go vet ./...` and `go test ./...` pass.
+- [x] **Step 5: Commit:** `git commit -m "feat: clear a ticket's points from the CLI, MCP and the API"`.
 
 ### Task 4: Clear points from the drawer
 
@@ -190,17 +190,17 @@ Covered by: User Testing Guide steps 2 to 9.
 **Interfaces:**
 - Consumes: `writes.setFields(code: string, fields: object, toast: string) -> void`; `draft.value.points: string`; `closePop(refocusChip: boolean) -> void`.
 
-- [ ] **Step 1: Tests first**, in a new `describe('saving the points')` with the file's `beforeEach` and `afterEach`: with `setup({ points: 3 }, writes)`, open the points popover (`fields.togglePop('points')`), set `fields.draft.value.points = '  '`, call `fields.savePoints()`, and expect `writes.setFields` to have been called with `('DEV-0010', { points: null }, 'DEV-0010 has no points')` and `fields.pop.value` to be `null`; with `setup({}, writes)` and the same steps, expect `setFields` not to have been called.
-- [ ] **Step 2: Run them, watch the first fail:** `cd /storage/development/lioneil/diskette/web && npx vitest run tests/useTicketFieldsOpen.test.js`; record `Failure seen`.
-- [ ] **Step 3: Implement:** in `savePoints`, when the trimmed text is empty and the input reports no `badInput`: if the ticket has points, send ``writes.setFields(t.code, { points: null }, `${t.code} has no points`)`` and `closePop(true)`; otherwise keep today's reset and select. Update the function's comment to say an empty field clears the points.
-- [ ] **Step 4: Run them, watch them pass**, then `npm run lint && npm run lint:rules && npx vitest run && npm run build`.
-- [ ] **Step 5: Commit:** `git commit -m "feat(web): clear a ticket's points from the drawer"`.
+- [x] **Step 1: Tests first**, in a new `describe('saving the points')` with the file's `beforeEach` and `afterEach`: with `setup({ points: 3 }, writes)`, open the points popover (`fields.togglePop('points')`), set `fields.draft.value.points = '  '`, call `fields.savePoints()`, and expect `writes.setFields` to have been called with `('DEV-0010', { points: null }, 'DEV-0010 has no points')` and `fields.pop.value` to be `null`; with `setup({}, writes)` and the same steps, expect `setFields` not to have been called.
+- [x] **Step 2: Run them, watch the first fail:** `cd /storage/development/lioneil/diskette/web && npx vitest run tests/useTicketFieldsOpen.test.js`; record `Failure seen`.
+- [x] **Step 3: Implement:** in `savePoints`, when the trimmed text is empty and the input reports no `badInput`: if the ticket has points, send ``writes.setFields(t.code, { points: null }, `${t.code} has no points`)`` and `closePop(true)`; otherwise keep today's reset and select. Update the function's comment to say an empty field clears the points.
+- [x] **Step 4: Run them, watch them pass**, then `npm run lint && npm run lint:rules && npx vitest run && npm run build`.
+- [x] **Step 5: Commit:** `git commit -m "feat(web): clear a ticket's points from the drawer"`.
 
 ### Testing
 
-- [ ] **Unit** · Go: the domain clear and refusal, HTTP null against absent, MCP `clear_points`, CLI `--points ""` and `abc`; web: `savePoints` with an empty field.
+- [x] **Unit** · Go: the domain clear and refusal, HTTP null against absent, MCP `clear_points`, CLI `--points ""` and `abc`; web: `savePoints` with an empty field.
 - [x] **Feature** · N/A: the HTTP tests above run the real handler and store; the drawer is checked in the User Testing Guide.
-- [ ] **Verification** · Spec VP-3: tick only after its Verified when holds.
+- [x] **Verification** · Spec VP-3: tick only after its Verified when holds.
 
 ##### Manual *(covers VP-3)*
 1. `cd /storage/development/lioneil/diskette && gofmt -l . && go vet ./... && go test ./... && cd web && npx vitest run`: all pass.
@@ -226,22 +226,22 @@ Covered by: User Testing Guide steps 2 to 9.
 - Produces: `FieldChip` prop `flush: Boolean`.
 - Produces: each entry of `chips` from `useTicketFields` gains `term`: `'Points'`, `'Due date'` or `'Labels'`.
 
-- [ ] **Step 1: Tests first.**
+- [x] **Step 1: Tests first.**
   - `useTicketBodyLayout.test.js`: width 459 gives `{ beside: false, columns: 1 }`, 460 gives `{ false, 2 }`, 679 gives `{ false, 2 }`, 680 gives `{ true, 1 }`, and `phone: true` at 1000 gives `{ false, 1 }`.
   - `PageBody.test.js` (happy-dom, mount like `web/tests/Toolbar.test.js`): the aside slot's element comes before the default slot's in the DOM; with `beside` the root's `--grid-template` style is `minmax(0, 1fr) 232px`; without it there is no `--grid-template`.
   - `DescriptionItem.test.js`: inside a `DescriptionList`, renders a `dt` with the term and a `dd` with the slot; `muted` gives the term `description-term-muted`.
   - `FieldChip.test.js`: `flush` adds `field-chip-flush`.
   - `useTicketFieldsOpen.test.js`: the three chips' `term` are `Points`, `Due date`, `Labels`.
-- [ ] **Step 2: Run them, watch them fail:** `cd /storage/development/lioneil/diskette/web && npx vitest run tests/useTicketBodyLayout.test.js tests/PageBody.test.js tests/DescriptionItem.test.js tests/FieldChip.test.js tests/useTicketFieldsOpen.test.js`. A missing file is not a failure: add each new file as an empty stub first. Record the first assertion failure as `Failure seen`.
-- [ ] **Step 3: Implement.**
+- [x] **Step 2: Run them, watch them fail:** `cd /storage/development/lioneil/diskette/web && npx vitest run tests/useTicketBodyLayout.test.js tests/PageBody.test.js tests/DescriptionItem.test.js tests/FieldChip.test.js tests/useTicketFieldsOpen.test.js`. A missing file is not a failure: add each new file as an empty stub first. Record the first assertion failure as `Failure seen`.
+- [x] **Step 3: Implement.**
   - `useTicketBodyLayout.js`: the two computeds above with `toValue`, the 680 and 460 as named constants with a one line comment each, and JSDoc as in `useTicketMeta.js`.
   - `PageBody.vue`: a `Grid` (`template` and `gap` props: `x-large` when beside, `large` when not) holding `Block.page-body-aside` then `Block.page-body-main`. When beside, the aside is `grid-column: 2; grid-row: 1; position: sticky; top: 16px; align-self: start` and the main is `grid-column: 1; grid-row: 1; min-width: 0`. The top comment says the aside comes first in the DOM so it is reached first, and is drawn on the right when beside.
   - `DescriptionItem.vue`: `div.description-item` with `display: contents`, holding `DescriptionTerm :muted` with the term and `DescriptionDetails` with the slot.
   - `DescriptionList.vue`: the two props, as classes `description-list-small` and `description-list-align-<value>` (or one more custom property, following the file's `style` computed).
   - `FieldChip.vue`: `.field-chip-flush { margin-inline-start: -8px }` and `.field-chip-flush.field-chip-prepended { margin-inline-start: -5px }`, the prop documented "Pulls the chip left by its own padding, so its content starts at the edge of the text around it."
   - `useTicketFields.js`: `term` in each `CHIP` entry and in the `chips` JSDoc type.
-- [ ] **Step 4: Run them, watch them pass**, then `npm run lint && npm run lint:rules && npx vitest run && npm run build`.
-- [ ] **Step 5: Commit:** `git commit -m "feat(web): add the page body layout, description items and flush field chips"`.
+- [x] **Step 4: Run them, watch them pass**, then `npm run lint && npm run lint:rules && npx vitest run && npm run build`.
+- [x] **Step 5: Commit:** `git commit -m "feat(web): add the page body layout, description items and flush field chips"`.
 
 ### Task 6: The fields card in the drawer
 
@@ -257,19 +257,19 @@ Covered by: User Testing Guide steps 2 to 9.
 - Consumes: `useTicketBodyLayout`, `PageBody`, `DescriptionItem`, `DescriptionList` `size` and `align`, `FieldChip` `flush` and `chips[].term`, with the signatures in Task 5; `useTicketMeta(ticket) -> { prio, stamps: ComputedRef<Array<{ label: string, iso: string }>> }`; `stack.ticket.width: ComputedRef<number>` and `isPhone` in `ItemDetail.vue`.
 - Produces: `TicketMeta` prop `columns: 1 | 2` (default 2); `TicketStamps` props `ticket` and `columns: 1 | 2`.
 
-- [ ] **Step 1: TicketStamps.** `DescriptionList size="small" align="center" :columns` (the same two column strings as the card), one `DescriptionItem :term="s.label" muted` per stamp. The Opened row, when the ticket has a reporter, shows the reporter's small `Avatar`, the name, ", " and the `RelativeTime`; every other row shows the `RelativeTime`. The times keep today's dotted underline (`.ticket-meta-time` moves here as `.ticket-stamps-time`), and the text is `--text-dim`. Test: the Opened row holds the reporter's name and the Updated row a time.
-- [ ] **Step 2: The card.** In `TicketMeta.vue` the root `Block` becomes `Sheet ref="rootBox" border rounded="small" bg-color="surface" role="group" aria-label="Ticket fields" class="ticket-meta"` (`padding: 6px 12px`), keeping `@focusout="flushStep"`. Inside, `Flex direction="column" gap="small"` holds a `DescriptionList size="small" align="center" gap="x-small" column-gap="small"` with `columns` `'76px minmax(0, 1fr)'` for 1 and `'64px minmax(0, 1fr) 64px minmax(0, 1fr)'` for 2, a `Divider`, and `TicketStamps`. The list holds, in order, `DescriptionItem term="Assignee" muted`, `term="Priority"`, one per `chips` entry with `:term="c.term"`, and `term="Type"`, each wrapping today's `FieldChip` with `flush` added; every other chip prop, slot and event is unchanged. The labels `Flex` inside the Labels chip gains `wrap`. Remove `Flex.ticket-meta-fields`, the stamps `Flex`, `.ticket-meta-fields`, `.ticket-meta-stamps` and its media query. The header comment describes the card. The `Teleport` popover is unchanged. Update `TicketMeta.test.js` for the card: the terms read Assignee, Priority, Points, Due date, Labels, Type, Opened, Updated in order, and `columns: 1` sets the one pair template.
-- [ ] **Step 3: The body.** In `ItemDetail.vue`, `const layout = useTicketBodyLayout({ width: stack.ticket.width, phone: isPhone })`, and the `TicketMeta` and `BodyEditor` lines become `PageBody :beside="layout.beside.value"` with `<template #aside><TicketMeta ref="fields" :ticket="shown" :writes="writes" :columns="layout.columns.value" /></template>` and the `BodyEditor` as its default slot. The Links, Documents and Comments sections stay after it, outside it. `ref="fields"` keeps working for `useDrawerShortcuts`.
-- [ ] **Step 4: Check:** `cd /storage/development/lioneil/diskette/web && npm run lint && npm run lint:rules && npx vitest run && npm run build`.
-- [ ] **Step 5: Commit:** `git commit -m "feat(web): show the drawer's fields in a card beside the description"`.
+- [x] **Step 1: TicketStamps.** `DescriptionList size="small" align="center" :columns` (the same two column strings as the card), one `DescriptionItem :term="s.label" muted` per stamp. The Opened row, when the ticket has a reporter, shows the reporter's small `Avatar`, the name, ", " and the `RelativeTime`; every other row shows the `RelativeTime`. The times keep today's dotted underline (`.ticket-meta-time` moves here as `.ticket-stamps-time`), and the text is `--text-dim`. Test: the Opened row holds the reporter's name and the Updated row a time.
+- [x] **Step 2: The card.** In `TicketMeta.vue` the root `Block` becomes `Sheet ref="rootBox" border rounded="small" bg-color="surface" role="group" aria-label="Ticket fields" class="ticket-meta"` (`padding: 6px 12px`), keeping `@focusout="flushStep"`. Inside, `Flex direction="column" gap="small"` holds a `DescriptionList size="small" align="center" gap="x-small" column-gap="small"` with `columns` `'76px minmax(0, 1fr)'` for 1 and `'64px minmax(0, 1fr) 64px minmax(0, 1fr)'` for 2, a `Divider`, and `TicketStamps`. The list holds, in order, `DescriptionItem term="Assignee" muted`, `term="Priority"`, one per `chips` entry with `:term="c.term"`, and `term="Type"`, each wrapping today's `FieldChip` with `flush` added; every other chip prop, slot and event is unchanged. The labels `Flex` inside the Labels chip gains `wrap`. Remove `Flex.ticket-meta-fields`, the stamps `Flex`, `.ticket-meta-fields`, `.ticket-meta-stamps` and its media query. The header comment describes the card. The `Teleport` popover is unchanged. Update `TicketMeta.test.js` for the card: the terms read Assignee, Priority, Points, Due date, Labels, Type, Opened, Updated in order, and `columns: 1` sets the one pair template.
+- [x] **Step 3: The body.** In `ItemDetail.vue`, `const layout = useTicketBodyLayout({ width: stack.ticket.width, phone: isPhone })`, and the `TicketMeta` and `BodyEditor` lines become `PageBody :beside="layout.beside.value"` with `<template #aside><TicketMeta ref="fields" :ticket="shown" :writes="writes" :columns="layout.columns.value" /></template>` and the `BodyEditor` as its default slot. The Links, Documents and Comments sections stay after it, outside it. `ref="fields"` keeps working for `useDrawerShortcuts`.
+- [x] **Step 4: Check:** `cd /storage/development/lioneil/diskette/web && npm run lint && npm run lint:rules && npx vitest run && npm run build`.
+- [x] **Step 5: Commit:** `git commit -m "feat(web): show the drawer's fields in a card beside the description"`.
 
 Covered by: `TicketStamps.test.js`, `TicketMeta.test.js`, User Testing Guide steps 1, 2 and 9 to 11.
 
 ### Testing
 
-- [ ] **Unit** · the layout rule at 459, 460, 679, 680 and on a phone; `PageBody` order and template; `DescriptionItem`; `FieldChip` `flush`; the chips' `term`; `TicketStamps`; the card's terms and columns.
+- [x] **Unit** · the layout rule at 459, 460, 679, 680 and on a phone; `PageBody` order and template; `DescriptionItem`; `FieldChip` `flush`; the chips' `term`; `TicketStamps`; the card's terms and columns.
 - [x] **Feature** · N/A: the board is checked running, in the User Testing Guide.
-- [ ] **Verification** · Spec VP-4, and VP-1 and VP-2 again for the card: tick only after each Verified when holds.
+- [x] **Verification** · Spec VP-4, and VP-1 and VP-2 again for the card: tick only after each Verified when holds. Rehearsed on the running board on 2026-11-11 at 760, 480 and 390 px. Read-only on a second device and the look in both themes: Needs you, in the User Testing Guide.
 
 ##### Manual *(covers VP-4)*
 1. `cd /storage/development/lioneil/diskette/web && npm run lint && npm run lint:rules && npx vitest run && npm run build`: all pass.
@@ -277,20 +277,23 @@ Covered by: `TicketStamps.test.js`, `TicketMeta.test.js`, User Testing Guide ste
 
 ## User Testing Guide
 
+*Rehearsed 2026-11-11: driven once, 0 steps corrected and re-driven.*
+*Needs you: Walkthrough step 14 (a second device on your network, for the read-only board), and your own look at both themes in step 13.*
+
 ### Setup
 1. Build the board and the CLI from this branch: `cd /storage/development/lioneil/diskette/web && npm run build && cd .. && go build -o /tmp/diskette ./cmd/diskette`.
 2. Copy the repository to a scratch folder, fill every field on DEV-0063, and take the priority off DEV-0005: `rsync -a --exclude node_modules --exclude .git --exclude web ./ /tmp/diskette-board/ && cd /tmp/diskette-board && /tmp/diskette edit DEV-0063 --assignee lioneil --priority High --points 5 --due 2026-11-03 --label ui --label drawer && sed -i '/^priority:/d' "$(/tmp/diskette find DEV-0005 | cut -f2)"`.
 3. Serve it in the foreground: `/tmp/diskette serve --port 7791`, then open http://127.0.0.1:7791/board/DEV-0063.
 
 ### Walkthrough *(covers VP-2, VP-3, VP-4)*
-1. DEV-0063's drawer opens at its default 480 px width (if it is wider, drag its left edge back, or double-click the edge to reset it). Under the title is a bordered card of rows, two label and value pairs per row: Assignee lioneil (avatar), Priority High (priority mark, bold), Points 5 points, Due date Due Nov 3 (calendar glyph, red because it is overdue), Labels with the ui and drawer label chips, Type Feature (type glyph). After a divider: Opened, with the avatar, "lioneil" and a time, and Updated with a time. Every value starts at the same edge. No dashed Add chip. The description starts under the card.
+1. DEV-0063's drawer opens at its default 480 px width. If it opens wider because a width was saved earlier, double-click the drawer's left edge (the thin handle between the board and the drawer) to reset it to 480 px. Under the title is a bordered card of rows, two label and value pairs per row: Assignee lioneil (avatar), Priority High (priority mark, bold), Points 5 points, Due date Due Nov 3 (calendar glyph, red because it is overdue), Labels with the ui and drawer label chips, Type Feature (type glyph). After a divider: Opened, with the avatar, "lioneil" and a time, and Updated with a time. Every value starts at the same edge. No dashed Add chip. The description starts under the card.
 2. Open http://127.0.0.1:7791/board/DEV-0005: the card's values read "Unassigned" (empty avatar), "No priority" (no mark), "No points", "No due date" (calendar glyph), "No labels", Feature. Every placeholder is in the dim text color, and the rows are in the same places as on DEV-0063.
 3. Hover each chip on DEV-0005: the tooltips read "Assignee: Unassigned (A)", "Priority: None (P)", "Points: none", "Due: none", "Labels: none (L)", "Type: Feature".
 4. Click "No points", type 8, press Enter: the toast confirms, the chip reads "8 points", and no chip appears, disappears or changes place in the order. Click it again, clear the field, press Enter: the toast reads "DEV-0005 has no points" and the chip reads "No points" again.
-5. Click "No due date", pick 2026-11-27, press Enter: the chip reads "Due Nov 27" in the normal text color. Click it and press "Clear date": it reads "No due date" again, in the same place.
+5. Click "No due date", set 27 November 2026 in the browser's date field (typed in its own order, such as 11/27/2026), press Enter: the chip reads "Due Nov 27" in the normal text color. Click it and press "Clear date": it reads "No due date" again, in the same place.
 6. Press `L`: the labels popover opens under the "No labels" chip. Add the label `qa`, press Escape: the chip shows the `qa` label chip and focus is back on it. Press `L` again, remove `qa`, press Escape: "No labels" again.
 7. Press `P`: the Priority menu opens; pick Low. The chip shows the Low mark and a bold "Low". Press `A` and click lioneil (the menu opens on the checked "Unassigned"): the avatar and "lioneil" show.
-8. Press Tab from the title until the Assignee chip is focused; the next Tabs go Priority, Points, Due date, Labels, Type, in that order, each with the focus ring.
+8. Click the Assignee chip and press Escape to close its menu, so the focus is on the Assignee chip; the next Tabs go Priority, Points, Due date, Labels, Type, in that order, each with the focus ring.
 9. Drag the drawer's left edge until the drawer is about 760 px wide: the card moves to a column right of the description, one pair per row, and the title runs across both. Links, Documents and Comments below are full width. Press `L`: the labels popover opens under the Labels chip in the side card; press Escape.
 10. Open http://127.0.0.1:7791/board/DEV-0063, whose description is long, and scroll the drawer body: the card stays 16 px below the drawer header while the description scrolls, and scrolls away with it when the Links section comes up. Scroll back up. Add the labels `accessibility` and `keyboard` with `L`: the four labels wrap onto more lines inside the Labels row, and the popover stays where it opened. Remove `keyboard`, then `accessibility`, with their × buttons: the popover does not move between the two clicks, and the Labels row reads ui, drawer again.
 11. Drag the drawer back to 480 px: the card is under the title again, two pairs per row. Narrow the window to about 390 px: the card shows one pair per row in the same order, and the page does not scroll sideways.
