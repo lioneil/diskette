@@ -267,9 +267,11 @@ const conflicted = computed(() => session.state.value === 'conflict');
 .body-editor-editable:hover {
   background: var(--hover);
 }
+/* An inset shadow is painted with the backgrounds, so a fill drawn above it, such as the fields card's, hides it. An
+   outline is painted above floats and would cross the card. */
 .body-editor-editable:focus-visible {
-  outline: var(--focus-width) solid var(--accent);
-  outline-offset: var(--focus-offset);
+  outline: none;
+  box-shadow: inset 0 0 0 var(--focus-width) var(--accent);
 }
 
 /* The frame fades in around the text and the toolbar slides down from its top edge: the one animated moment. */
