@@ -77,7 +77,7 @@ const {
   closeLink,
 } = useBodyEditor(() => props.ticket, props.writes, { area, mount, scroller });
 
-defineExpose({ edit });
+defineExpose({ edit, isEditing });
 
 const conflicted = computed(() => session.state.value === 'conflict');
 </script>

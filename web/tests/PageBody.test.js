@@ -29,11 +29,20 @@ describe('PageBody', () => {
     );
   });
 
-  it('sets two columns, the second as wide as the aside, when beside', () => {
-    expect(mount({ beside: true }).style.getPropertyValue('--grid-template')).toBe('minmax(0, 1fr) 232px');
+  it('gives the root and the aside the wrap classes when wrapping', () => {
+    const root = mount({ placement: 'wrap' });
+    expect(root.classList).toContain('page-body-wrap');
+    expect(root.querySelector('#side').parentElement.classList).toContain('page-body-aside-wrap');
   });
 
-  it('sets no columns when not beside', () => {
+  it('gives neither wrap class by default', () => {
+    const root = mount({});
+    expect(root.classList).not.toContain('page-body-wrap');
+    expect(root.querySelector('#side').parentElement.classList).not.toContain('page-body-aside-wrap');
+  });
+
+  it('sets no grid template in either placement', () => {
+    expect(mount({ placement: 'wrap' }).style.getPropertyValue('--grid-template')).toBe('');
     expect(mount({}).style.getPropertyValue('--grid-template')).toBe('');
   });
 });
