@@ -4,10 +4,11 @@ type: feature
 priority: Medium
 reporter: lioneil
 created: 2026-11-02T00:55:19+08:00
-updated: 2026-11-11T11:08:53+08:00
+updated: 2026-11-11T20:10:20+08:00
 points: 8
 sprint: SPRINT-0004
 rank: 19121
+resolved: 2026-11-11T20:10:20+08:00
 ---
 
 Show every field left in the drawer's fields (`.ticket-meta-fields` in `TicketMeta.vue`) in one fixed order, Assignee first, whether set or empty, and remove the Add menu, so each field has the same place on every ticket.
@@ -26,13 +27,13 @@ As someone working tickets in the drawer, I want every field in the same place o
 
 ### Acceptance Criteria
 
-1. [ ] The fields show in this order on every ticket: Assignee, Priority, Points, Due date, Labels. The Type chip stays last until DEV-0060 removes it.
-2. [ ] An empty field shows its slot with a dim placeholder: "Unassigned", "No priority", "No points", "No due date", "No labels". An empty Points and an empty Labels show no glyph, and an empty Priority shows no priority mark.
-3. [ ] Setting or clearing a field changes its value in place; no field appears, disappears or moves. Points can be cleared from the drawer, the CLI, MCP and the API.
-4. [ ] The Add menu ("Add a field") is removed, with the code that only it used (`lateItems`, `pickLate`, `ADD_LABEL`, `ADD_ICON` and the `late` menu in `useTicketFields.js` and `TicketMeta.vue`).
-5. [ ] Points, Due date and Labels open their popovers from their chips whether set or empty, as they do today once set.
-6. [ ] `A`, `P` and `L` open the Assignee, Priority and Labels fields as today.
-7. [ ] The fields and the stamps (who opened the ticket, when it last changed) show in a card of label and value rows. When the drawer is 680 px or wider, the card is a 232 px column beside the description and stays in view while the description scrolls. Narrower, it is under the title, with two label and value pairs per row from 460 px and one below that or on a phone. Links, Documents and Comments stay full width below.
+1. [x] The fields show in this order on every ticket: Assignee, Priority, Points, Due date, Labels. The Type chip stays last until DEV-0060 removes it.
+2. [x] An empty field shows its slot with a dim placeholder: "Unassigned", "No priority", "No points", "No due date", "No labels". An empty Points and an empty Labels show no glyph, and an empty Priority shows no priority mark.
+3. [x] Setting or clearing a field changes its value in place; no field appears, disappears or moves. Points can be cleared from the drawer, the CLI, MCP and the API.
+4. [x] The Add menu ("Add a field") is removed, with the code that only it used (`lateItems`, `pickLate`, `ADD_LABEL`, `ADD_ICON` and the `late` menu in `useTicketFields.js` and `TicketMeta.vue`).
+5. [x] Points, Due date and Labels open their popovers from their chips whether set or empty, as they do today once set.
+6. [x] `A`, `P` and `L` open the Assignee, Priority and Labels fields as today.
+7. [x] The fields and the stamps (who opened the ticket, when it last changed) show in a card of label and value rows. When the drawer is 680 px or wider, the card is a 232 px column beside the description and stays in view while the description scrolls. Narrower, it is under the title, with two label and value pairs per row from 460 px and one below that or on a phone. Links, Documents and Comments stay full width below.
 
 ### Feature checklist
 
