@@ -12,8 +12,8 @@
 - **The popover chips lose their dead menu bindings.** Since the Sprint and Parent chips left the row, no popover chip has a `menu`, so the loop's `items`, `@pick` and `@step` bindings and the `menu?` key in the `chips` type are removed.
 - **Clearing points.** Added on 2026-11-10 with the user, after the browser check found that points, once set, could not be cleared from the web, the API, MCP or the CLI. The domain `Edit` gets `ClearPoints bool`, which removes the `points:` key; giving both `ClearPoints` and `Points` is refused with "give points or clear them, not both". `PATCH /api/v1/tickets/{code}` clears on `"points": null` (JSON merge patch) and keeps the value when `points` is absent. The MCP `ticket_update` tool takes `clear_points` ("remove the story points"), since the SDK cannot tell null from absent. `diskette edit --points ""` clears, as `--due ""` does; the flag help reads "story points, or empty to clear", and a value that is not a whole number is refused with "points must be a whole number". In the drawer, saving an empty Points field on a ticket with points sends `{ points: null }`, closes the popover and toasts "<CODE> has no points".
 - **Bulk operations.** N/A: the fields edit the one open ticket; the Planning page edits a selection. Added to the ticket's Feature checklist.
-- **The fields in a card, beside the description.** Added on 2026-11-11 with the user, from the side card mockup in `progress/mockup-side-card/`. The fields row and the stamps line become one card of label and value rows (a bordered `Sheet`), with the stamps as its last rows after a divider. When the drawer is 680 px or wider, the card is a 232 px column right of the description and sticks 16 px below the top of the drawer body while the description scrolls. Narrower, it is under the title, with two label and value pairs per row from 460 px and one below 460 px or on a phone. Only the description shares the width: Links, Documents and Comments follow at full width, below the card when the card is the taller. The mockup's 24 px column gap and 6 px around the divider become 20 px and 8 px, on the gap scale.
-- **Componentized.** The user asked for the card to be built from components. `PageBody` (containers) lays out main content with an `#aside` slot, beside it or above it, the aside first in the DOM so Tab reaches the fields before the description, as today. `DescriptionItem` (containers) is one term and its details in a `DescriptionList`. `TicketStamps` (ticket) shows the stamps. `useTicketBodyLayout` decides the layout from the drawer's width. `DescriptionList` gains `size` (`small` sets `--fs-xs`) and `align` (the rows' `align-items`), and `FieldChip` gains `flush`, which pulls the chip left by its own padding so every value starts at the same edge.
+- **The fields in a card, beside the description.** Added on 2026-11-11 with the user, from the side card mockup in `progress/mockup-side-card/`. The fields row and the stamps line become one card of label and value rows (a bordered `Sheet`), with the stamps as its last rows after a divider. When the drawer is 680 px or wider, the card is a 232 px column right of the description and sticks 16 px below the top of the drawer body while the description scrolls. Narrower, it is under the title, with two label and value pairs per row from 460 px and one below 460 px or on a phone. Only the description shares the width: Links, Documents and Comments follow at full width, below the card when the card is the taller. The mockup's 24 px column gap and 6 px around the divider become 20 px and 8 px, on the gap scale. The divider and the stamps show only when the ticket has a stamp. While a popover is open it keeps the place it opened at as labels are added or removed, so a second click on a remove button lands where the first did; it still follows its chip when the drawer body scrolls, the drawer is resized or the card changes layout (decided with the user on 2026-11-11, after the browser check found the Labels popover jumping a line as the row wrapped).
+- **Componentized.** The user asked for the card to be built from components. `PageBody` (containers) lays out main content with an `#aside` slot, beside it or above it, the aside first in the DOM so Tab reaches the fields before the description, as today. `DescriptionItem` (containers) is one term and its details in a `DescriptionList`. `TicketStamps` (ticket) shows the stamps. `TicketMetaList` (ticket) is the list both the fields and the stamps use, with the card's settings, the one or two pair columns and a row height that matches the field chip's, so the two lists line up and keep one rhythm (approved with the user on 2026-11-11, after the review found the settings written twice). `useTicketBodyLayout` decides the layout from the drawer's width. `DescriptionList` gains `size` (`small` sets `--fs-xs`) and `align` (the rows' `align-items`), and `FieldChip` gains `flush`, which pulls the chip left by its own padding so every value starts at the same edge.
 
 ## User Stories
 
@@ -79,25 +79,30 @@ useTicketBodyLayout({ width, phone }) -> { beside, columns }
 
 PageBody (props: beside, asideWidth = '232px'; slots: aside, default)
   Grid  template = beside ? 'minmax(0, 1fr) <asideWidth>' : ''   gap = beside ? 'x-large' : 'large'
-    Block.page-body-aside  <slot name="aside" />   beside: column 2, row 1, sticky 16 px from the top
+    Block.page-body-aside  <slot name="aside" />   beside: column 2, row 1, sticky at top 0 (the scroller's 16 px padding above it)
     Block.page-body-main   <slot />                 beside: column 1, row 1
 
 DescriptionItem (props: term, muted)
   div.description-item (display: contents)  ->  DescriptionTerm :muted {{ term }}  +  DescriptionDetails <slot />
 
+TicketMetaList (props: columns)
+  DescriptionList size=small align=center gap=x-small column-gap=small
+      columns: 1 -> '76px minmax(0, 1fr)';  2 -> '64px minmax(0, 1fr) 64px minmax(0, 1fr)'
+      rows at least as tall as a field chip: 28 px, 34 px on a phone
+    <slot />
+
 TicketStamps (props: ticket, columns)
-  DescriptionList size=small align=center :columns
+  TicketMetaList :columns
     DescriptionItem v-for s in stamps :term=s.label muted
-      Opened: Avatar + reporter + ", " + RelativeTime;  others: RelativeTime
+      Opened: Avatar + reporter + ", " + RelativeTime, all dim, wrapping;  others: RelativeTime
 
 TicketMeta (props: ticket, writes, columns)
   Sheet border rounded=small bg-color=surface role=group aria-label="Ticket fields"  (padding 6px 12px)
     Flex column gap=small
-      DescriptionList size=small align=center gap=x-small column-gap=small
-          columns: 1 -> '76px minmax(0, 1fr)';  2 -> '64px minmax(0, 1fr) 64px minmax(0, 1fr)'
+      TicketMetaList :columns
         DescriptionItem Assignee | Priority | v-for chips (c.term) | Type, each a FieldChip flush
-      Divider
-      TicketStamps :ticket :columns
+      Divider              (when the ticket has stamps)
+      TicketStamps :ticket :columns   (when the ticket has stamps)
     Teleport Popover (unchanged)
 
 ItemDetail

@@ -11,7 +11,7 @@ sprint: SPRINT-0004
 rank: 18692
 ---
 
-Make the type glyph in the ticket drawer's header a menu that changes the ticket's type, and remove the Type chip from the drawer's fields (`.ticket-meta-fields` in `TicketMeta.vue`).
+Make the type glyph in the ticket drawer's header a menu that changes the ticket's type, and remove the Type row from the drawer's fields card (the `DescriptionItem` with the term "Type" in `TicketMeta.vue`).
 
 ### Need / Pain / Gain
 
@@ -29,7 +29,7 @@ As someone working a ticket in the drawer, I want to change its type from the ty
 
 1. [ ] **Given** a writable board, **when** the user clicks the type glyph inside the code crumb in the drawer header, **then** a menu lists the configured types (`types` in `.diskette/config.yml`), each with its glyph, and picking one saves the ticket's type and redraws the glyph.
 2. [ ] The glyph is an icon-only button named "Type: Feature" (the current type), with the tooltip "Type: Feature (T)", and the menu marks the current type as chosen. The code crumb around it stays the current page and opens no menu.
-3. [ ] The Type chip is gone from `.ticket-meta-fields`.
+3. [ ] The Type row is gone from the fields card in `TicketMeta.vue`.
 4. [ ] **Given** a viewer without write access, **then** the glyph is a plain icon with the type as its accessible name, and no menu opens.
 5. [ ] Saving shows the toast "DEV-0042 is now a bug", and a failed save shows the error toast and keeps the old glyph, as the Type chip does today.
 
