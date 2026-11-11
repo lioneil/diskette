@@ -83,4 +83,19 @@ describe('FieldChip', () => {
     const root = mount({ field: 'column', label: 'Status: In progress', readOnly: true, flush: true });
     expect(root.classList).toContain('field-chip-flush');
   });
+
+  it('fills the width it is in when block', () => {
+    const trigger = mount({ field: 'column', label: 'Status: In progress', items, block: true });
+    expect(trigger.classList).toContain('field-chip-block');
+  });
+
+  it('keeps its content width by default', () => {
+    const trigger = mount({ field: 'column', label: 'Status: In progress', items });
+    expect(trigger.classList).not.toContain('field-chip-block');
+  });
+
+  it('lays a read-only block chip out as a block', () => {
+    const root = mount({ field: 'column', label: 'Status: In progress', readOnly: true, block: true });
+    expect(root.classList).toContain('field-chip-block');
+  });
 });

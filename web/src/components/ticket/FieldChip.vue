@@ -47,6 +47,8 @@ const props = defineProps({
   shortcut: { type: String, default: null },
   /** Pulls the chip left by its own padding, so its content starts at the edge of the text around it. */
   flush: { type: Boolean, default: false },
+  /** Expands the chip to the full width it is in. */
+  block: { type: Boolean, default: false },
   /** Whether Down on the closed chip opens its menu, and the arrows do not step the choice. */
   openOnArrow: { type: Boolean, default: false },
 });
@@ -76,12 +78,12 @@ const chipClass = computed(() => ['field-chip', variantClass.value]);
     v-if="readOnly && !to"
     v-bind="{ ...$attrs, ...colorAttrs }"
     tag="span"
-    inline
+    :inline="!props.block"
     align="center"
     :class="[
       chipClass,
       'field-chip-static',
-      { 'field-chip-prepended': $slots.prepend, 'field-chip-flush': props.flush },
+      { 'field-chip-prepended': $slots.prepend, 'field-chip-flush': props.flush, 'field-chip-block': props.block },
     ]"
     :title="label"
     :data-field="field"
@@ -112,7 +114,10 @@ const chipClass = computed(() => ['field-chip', variantClass.value]);
         v-bind="$attrs"
         unstyled
         :color="color"
-        :class="[chipClass, { 'field-chip-prepended': $slots.prepend, 'field-chip-flush': props.flush }]"
+        :class="[
+          chipClass,
+          { 'field-chip-prepended': $slots.prepend, 'field-chip-flush': props.flush, 'field-chip-block': props.block },
+        ]"
         :data-field="field"
         aria-haspopup="menu"
         :aria-expanded="shown"
@@ -137,7 +142,10 @@ const chipClass = computed(() => ['field-chip', variantClass.value]);
     unstyled
     :color="color"
     :to="to"
-    :class="[chipClass, { 'field-chip-prepended': $slots.prepend, 'field-chip-flush': props.flush }]"
+    :class="[
+      chipClass,
+      { 'field-chip-prepended': $slots.prepend, 'field-chip-flush': props.flush, 'field-chip-block': props.block },
+    ]"
     :data-field="field"
     :title="label"
   >
@@ -153,7 +161,10 @@ const chipClass = computed(() => ['field-chip', variantClass.value]);
     v-bind="$attrs"
     unstyled
     :color="color"
-    :class="[chipClass, { 'field-chip-prepended': $slots.prepend, 'field-chip-flush': props.flush }]"
+    :class="[
+      chipClass,
+      { 'field-chip-prepended': $slots.prepend, 'field-chip-flush': props.flush, 'field-chip-block': props.block },
+    ]"
     :data-field="field"
     aria-haspopup="dialog"
     :aria-expanded="expanded"
@@ -203,6 +214,16 @@ const chipClass = computed(() => ['field-chip', variantClass.value]);
 }
 .field-chip-flush {
   margin-inline-start: calc(-1 * var(--field-chip-padding-start));
+}
+/* A block chip fills its row. A button keeps its content's width even as a block, so the width is set; with flush it
+   also covers the padding it is pulled left by, to end at the row's right edge. */
+.field-chip-block {
+  display: flex;
+  width: 100%;
+  max-width: none;
+}
+.field-chip-block.field-chip-flush {
+  width: calc(100% + var(--field-chip-padding-start));
 }
 
 /* Outline: a border at 40% of the color, the neutral hover, and the accent border when open */

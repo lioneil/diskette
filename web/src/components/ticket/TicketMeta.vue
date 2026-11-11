@@ -91,6 +91,7 @@ defineExpose({ openField });
             field="assignee"
             variant="ghost"
             flush
+            block
             shortcut="A"
             :label="names.assignee"
             :items="canWrite ? menus.assignee : null"
@@ -111,6 +112,7 @@ defineExpose({ openField });
             field="priority"
             variant="ghost"
             flush
+            block
             shortcut="P"
             :label="names.priority"
             :items="canWrite ? menus.priority : null"
@@ -129,6 +131,7 @@ defineExpose({ openField });
             :color="c.color"
             variant="ghost"
             flush
+            block
             :field="c.field"
             :label="c.label"
             :shortcut="c.field === 'labels' ? 'L' : null"
@@ -150,6 +153,7 @@ defineExpose({ openField });
             field="type"
             variant="ghost"
             flush
+            block
             :label="names.type"
             :items="canWrite ? menus.type : null"
             :read-only="!canWrite"
