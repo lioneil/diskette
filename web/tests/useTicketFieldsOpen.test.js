@@ -1,5 +1,5 @@
 // @vitest-environment happy-dom
-import { effectScope, ref } from 'vue';
+import { effectScope, nextTick, reactive, ref } from 'vue';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { useTicketFields } from '@/composables/useTicketFields.js';
@@ -8,12 +8,20 @@ let scope;
 
 // The drawer's chips as the fields composable finds them, by their data-field attribute.
 function setup(fields, writes = { move() {}, setFields() {}, preview() {} }) {
-  const ticket = { code: 'DEV-0010', column: 'done', type: 'feature', priority: 'Medium', labels: [], ...fields };
+  const ticket = reactive({
+    code: 'DEV-0010',
+    column: 'done',
+    type: 'feature',
+    priority: 'Medium',
+    labels: [],
+    ...fields,
+  });
   document.body.innerHTML =
     '<div id="root"><button data-field="priority">Medium</button><button data-field="points">Points</button>' +
     '<button data-field="due">Due</button><button data-field="labels">Labels</button></div>';
   const els = { root: ref(document.getElementById('root')), pop: ref(null) };
-  return scope.run(() => useTicketFields(() => ticket, writes, els));
+  const made = scope.run(() => useTicketFields(() => ticket, writes, els));
+  return Object.assign(made, { ticket });
 }
 
 describe('opening a field from a drawer key', () => {
@@ -187,5 +195,112 @@ describe('chip terms', () => {
   it('names the three popover fields for the card rows', () => {
     const fields = setup({});
     expect(fields.chips.value.map((c) => c.term)).toEqual(['Points', 'Due date', 'Labels']);
+  });
+});
+
+describe('the popover position', () => {
+  const observers = [];
+
+  // The labels chip with a box at a fixed top and the height that the returned object holds.
+  const stubChip = (box) => {
+    document.querySelector('[data-field="labels"]').getBoundingClientRect = () => ({
+      top: box.top,
+      bottom: box.top + box.height,
+      left: 10,
+      height: box.height,
+    });
+  };
+
+  beforeEach(() => {
+    vi.spyOn(console, 'warn').mockImplementation(() => {});
+    observers.length = 0;
+    vi.stubGlobal(
+      'ResizeObserver',
+      class {
+        constructor(callback) {
+          this.callback = callback;
+          this.observed = [];
+          this.disconnected = false;
+          observers.push(this);
+        }
+        observe(el) {
+          this.observed.push(el);
+        }
+        disconnect() {
+          this.disconnected = true;
+        }
+      },
+    );
+    scope = effectScope();
+  });
+
+  afterEach(() => {
+    scope.stop();
+    vi.unstubAllGlobals();
+    vi.restoreAllMocks();
+  });
+
+  it('stays put when the labels chip grows or shrinks and its top is the same', async () => {
+    const fields = setup({ labels: ['a'] });
+    const box = { top: 100, height: 20 };
+    stubChip(box);
+    fields.openField('labels');
+    await nextTick();
+    expect(fields.popPos.value.top).toBe(124);
+    box.height = 60;
+    fields.ticket.labels = ['a', 'b'];
+    await nextTick();
+    await nextTick();
+    expect(fields.popPos.value.top).toBe(124);
+  });
+
+  it('follows the chip when its top moves', async () => {
+    const fields = setup({ labels: ['a'] });
+    const box = { top: 100, height: 20 };
+    stubChip(box);
+    fields.openField('labels');
+    await nextTick();
+    box.top = 40;
+    window.dispatchEvent(new Event('resize'));
+    expect(fields.popPos.value.top).toBe(64);
+  });
+
+  it('observes the card while the popover is open and stops when it closes', async () => {
+    const fields = setup({ labels: ['a'] });
+    stubChip({ top: 100, height: 20 });
+    expect(observers).toHaveLength(0);
+    fields.openField('labels');
+    await nextTick();
+    expect(observers).toHaveLength(1);
+    expect(observers[0].observed).toEqual([document.getElementById('root')]);
+    fields.closePop(false);
+    expect(observers[0].disconnected).toBe(true);
+  });
+
+  it('places the popover again, with the chip height measured again, when the card changes width', async () => {
+    const fields = setup({ labels: ['a'] });
+    const box = { top: 100, height: 20 };
+    stubChip(box);
+    fields.openField('labels');
+    await nextTick();
+    const [observer] = observers;
+    observer.callback([{ contentRect: { width: 600 } }]);
+    box.top = 50;
+    box.height = 60;
+    observer.callback([{ contentRect: { width: 232 } }]);
+    expect(fields.popPos.value.top).toBe(114);
+  });
+
+  it('ignores a change of the card that leaves its width as it was', async () => {
+    const fields = setup({ labels: ['a'] });
+    const box = { top: 100, height: 20 };
+    stubChip(box);
+    fields.openField('labels');
+    await nextTick();
+    const [observer] = observers;
+    observer.callback([{ contentRect: { width: 232 } }]);
+    box.height = 60;
+    observer.callback([{ contentRect: { width: 232 } }]);
+    expect(fields.popPos.value.top).toBe(124);
   });
 });

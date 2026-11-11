@@ -151,16 +151,29 @@ export const useTicketFields = (ticket, writes, els) => {
   const popPos = ref({ top: 0, left: 0, maxHeight: 0 });
   const popName = computed(() => (pop.value ? POP_NAME[pop.value.field] : ''));
 
-  const place = () => {
-    if (!pop.value) return;
+  const anchorOf = () => {
+    if (!pop.value) return null;
     const anchor = chipOf(pop.value.field) || pop.value.opener;
-    if (!anchor?.isConnected) return;
+    return anchor?.isConnected ? anchor : null;
+  };
+
+  // The anchor chip's height when the popover opened or the card last changed width. The popover hangs from the
+  // chip's top by this height, so a chip that only wraps onto more or fewer lines does not move it.
+  let anchorHeight = 0;
+  const measure = () => {
+    anchorHeight = anchorOf()?.getBoundingClientRect().height ?? 0;
+  };
+
+  const place = () => {
+    const anchor = anchorOf();
+    if (!anchor) return;
     const r = anchor.getBoundingClientRect();
+    const bottom = r.top + anchorHeight;
     const width = els.pop.value?.offsetWidth ?? 0;
     popPos.value = {
-      top: r.bottom + 4,
+      top: bottom + 4,
       left: Math.max(8, Math.min(r.left, window.innerWidth - width - 8)),
-      maxHeight: Math.max(160, window.innerHeight - r.bottom - 16),
+      maxHeight: Math.max(160, window.innerHeight - bottom - 16),
     };
   };
 
@@ -206,13 +219,33 @@ export const useTicketFields = (ticket, writes, els) => {
     closePop(true);
   };
 
+  // Dragging the drawer's edge moves the card between layouts without a window resize, so the card's own width
+  // places the popover again. The observer reports its first size when it starts, which is not a change.
+  let observer = null;
+  const watchCard = () => {
+    if (typeof ResizeObserver === 'undefined' || !els.root.value) return;
+    let width = null;
+    observer = new ResizeObserver((entries) => {
+      const next = entries[entries.length - 1].contentRect.width;
+      if (width !== null && next !== width) {
+        measure();
+        place();
+      }
+      width = next;
+    });
+    observer.observe(els.root.value);
+  };
+
   const listen = () => {
+    watchCard();
     document.addEventListener('keydown', escape, true);
     document.addEventListener('mousedown', outside);
     window.addEventListener('resize', place);
     window.addEventListener('scroll', place, true);
   };
   const unlisten = () => {
+    observer?.disconnect();
+    observer = null;
     document.removeEventListener('keydown', escape, true);
     document.removeEventListener('mousedown', outside);
     window.removeEventListener('resize', place);
@@ -227,7 +260,10 @@ export const useTicketFields = (ticket, writes, els) => {
     pointsError.value = '';
     pop.value = { field, opener };
     listen();
-    nextTick(place);
+    nextTick(() => {
+      measure();
+      place();
+    });
   };
 
   // A chip's click opens its popover, or closes it when it is open.
@@ -245,7 +281,9 @@ export const useTicketFields = (ticket, writes, els) => {
     else showPop('labels', chip);
   };
 
-  // A chip's width changes as its field is set or cleared, so the popover follows its anchor.
+  // A chip changes its width and its lines as its field is set or cleared, and the labels chip wraps onto more or fewer
+  // lines as labels change. The popover is placed again from the chip's top and the height it had when the popover
+  // opened, so it follows the chip without shifting by a line, which would move the remove buttons under the pointer.
   watch(chips, () => nextTick(place));
   watch(
     () => ticket().code,
