@@ -47,10 +47,14 @@ describe('PageBody', () => {
     }
   });
 
-  it('keeps the footer under the root, whose style clears the float outside the pane', () => {
-    const root = mount({ placement: 'wrap' });
-    expect(root.querySelector('#foot').parentElement.classList).toContain('page-body-footer');
-    expect(root.classList).not.toContain('page-body-pane');
+  it.each([
+    ['wrap', true],
+    ['top', true],
+    ['pane', false],
+  ])('marks the footer for the float clear with %s: %s', (placement, cleared) => {
+    const footer = mount({ placement }).querySelector('#foot').parentElement;
+    expect(footer.classList).toContain('page-body-footer');
+    expect(footer.classList.contains('page-body-footer-clear')).toBe(cleared);
   });
 
   it('puts the aside before the main content in the DOM', () => {

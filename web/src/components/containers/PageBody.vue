@@ -14,7 +14,8 @@ import Sheet from '@/components/containers/Sheet.vue';
 // second across all three. The aside is a pane with its own fill and a border on its inline start, which reaches the top,
 // inline end and bottom edges of the scrolling body that holds this one, by the `--drawer-body-padding-top`,
 // `--drawer-body-padding-inline` and `--drawer-body-padding-bottom` distances that body publishes. The pane is at least as
-// tall as that body, and its content stays at the top while the body scrolls.
+// tall as that body, and its content stays at the top while the body scrolls. The pane reaches those edges with fixed
+// paddings; inside a reading drawer body, whose inline padding is a percentage, it stops short.
 const props = defineProps({
   /** `wrap` floats the aside inside the main content; `top` draws it above the main content; `pane` draws it as a full-height pane beside everything else. */
   placement: {
@@ -56,7 +57,9 @@ const props = defineProps({
       <Block class="page-body-aside-content"><slot name="aside" /></Block>
     </Sheet>
     <Block class="page-body-main"><slot /></Block>
-    <Block class="page-body-footer"><slot name="footer" /></Block>
+    <Block :class="['page-body-footer', { 'page-body-footer-clear': props.placement !== 'pane' }]">
+      <slot name="footer" />
+    </Block>
   </Block>
 </template>
 
@@ -65,7 +68,7 @@ const props = defineProps({
   display: flow-root;
 }
 
-.page-body:not(.page-body-pane) > .page-body-footer {
+.page-body-footer-clear {
   clear: both;
 }
 
