@@ -6,7 +6,8 @@ reporter: lioneil
 points: 5
 sprint: SPRINT-0004
 created: 2026-11-11T11:50:30+08:00
-updated: 2026-11-11T15:05:44+08:00
+updated: 2026-11-11T20:10:20+08:00
+resolved: 2026-11-11T20:10:20+08:00
 ---
 
 Add a Fields choice to the Settings modal, "Wrapped in the description" (the default, DEV-0152) or "In a side pane", where the pane is a full-height column on the right of the drawer body that holds the ticket's fields. From option C of DEV-0063's placement mockup, approved on 2026-11-11.
@@ -25,11 +26,11 @@ As someone who keeps the drawer wide, I want to choose whether the fields wrap i
 
 ### Acceptance Criteria
 
-1. [ ] The Settings modal has a "Ticket drawer" section after Board, with a Fields radio group: "Wrapped in the description" (the default) and "In a side pane". The choice applies at once and is remembered in this browser under `diskette.drawer.fields`.
-2. [ ] With "In a side pane" and the drawer 680 px or wider, the drawer body has two columns. The title, description, Links, Documents and Comments are on the left. On the right is a 248 px pane the full height of the body, with the `--surface-2` fill and a 1 px `--border` on its left, holding the fields and the dates as rows with no card border. The fields stay in view while the body scrolls.
-3. [ ] With "In a side pane" and the drawer narrower than 680 px, or on a phone, the card runs across under the title, as in the wrapped layout's narrow form.
-4. [ ] While the description is being edited in the pane layout, the pane stays, and the editor takes the left column's width.
-5. [ ] Menus and popovers open from the pane's chips as they do from the card's, and an open popover follows its chip as the body scrolls.
+1. [x] The Settings modal has a "Ticket drawer" section after Board, with a Fields radio group: "Wrapped in the description" (the default) and "In a side pane". The choice applies at once and is remembered in this browser under `diskette.drawer.fields`.
+2. [x] With "In a side pane" and the drawer 680 px or wider, the drawer body has two columns. The title, description, Links, Documents and Comments are on the left. On the right is a 248 px pane the full height of the body, with the `--surface-2` fill and a 1 px `--border` on its left, holding the fields and the dates as rows with no card border. The fields stay in view while the body scrolls.
+3. [x] With "In a side pane" and the drawer narrower than 680 px, or on a phone, the card runs across under the title, as in the wrapped layout's narrow form.
+4. [x] While the description is being edited in the pane layout, the pane stays, and the editor takes the left column's width.
+5. [x] Menus and popovers open from the pane's chips as they do from the card's, and an open popover follows its chip as the body scrolls.
 
 ### Feature checklist
 
