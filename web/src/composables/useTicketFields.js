@@ -157,8 +157,8 @@ export const useTicketFields = (ticket, writes, els) => {
     return anchor?.isConnected ? anchor : null;
   };
 
-  // The anchor chip's height when the popover opened or the card last changed width. The popover hangs from the
-  // chip's top by this height, so a chip that only wraps onto more or fewer lines does not move it.
+  // The anchor chip's height when the popover opened or the card last changed width. The popover is placed this far
+  // below the chip's top, so a chip that only wraps onto more or fewer lines does not move it.
   let anchorHeight = 0;
   const measure = () => {
     anchorHeight = anchorOf()?.getBoundingClientRect().height ?? 0;
