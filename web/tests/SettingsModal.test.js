@@ -103,6 +103,10 @@ describe('SettingsModal Ticket drawer section', () => {
     expect(drawerSection().querySelector('legend').textContent).toBe('Fields');
     expect(drawerRadio('Wrapped in the description').checked).toBe(true);
     expect(drawerRadio('In a side pane').checked).toBe(false);
+    const hintId = drawerRadio('In a side pane').getAttribute('aria-describedby');
+    expect(document.getElementById(hintId).textContent.trim()).toBe(
+      'Below 680 px the fields run across under the title.',
+    );
   });
 
   it('sets the shared choice to pane when In a side pane is chosen', async () => {
