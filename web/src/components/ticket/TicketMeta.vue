@@ -2,7 +2,6 @@
 import { computed, useTemplateRef } from 'vue';
 import Block from '@/components/containers/Block.vue';
 import DescriptionItem from '@/components/containers/DescriptionItem.vue';
-import DescriptionList from '@/components/containers/DescriptionList.vue';
 import Flex from '@/components/containers/Flex.vue';
 import Popover from '@/components/containers/Popover.vue';
 import Sheet from '@/components/containers/Sheet.vue';
@@ -14,6 +13,7 @@ import IconCalendar from '@/components/icons/IconCalendar.vue';
 import FieldChip from './FieldChip.vue';
 import LabelChip from './LabelChip.vue';
 import PriorityMark from './PriorityMark.vue';
+import TicketMetaList from './TicketMetaList.vue';
 import TicketStamps from './TicketStamps.vue';
 import TypeGlyph from './TypeGlyph.vue';
 import { useFormat } from '@/composables/useFormat.js';
@@ -36,17 +36,13 @@ const props = defineProps({
   columns: { type: /** @type {import('vue').PropType<1 | 2>} */ (Number), default: 2 },
 });
 
-const template = computed(() =>
-  props.columns === 1 ? '76px minmax(0, 1fr)' : '64px minmax(0, 1fr) 64px minmax(0, 1fr)',
-);
-
 const rootBox = useTemplateRef('rootBox');
 const root = computed(() => rootBox.value?.$el ?? null);
 const popBox = useTemplateRef('popBox');
 const pop = computed(() => popBox.value?.$el ?? null);
 
 const { cap } = useFormat();
-const { prio } = useTicketMeta(() => props.ticket);
+const { prio, stamps } = useTicketMeta(() => props.ticket);
 const {
   canWrite,
   draft,
@@ -89,7 +85,7 @@ defineExpose({ openField });
     @focusout="flushStep"
   >
     <Flex direction="column" gap="small">
-      <DescriptionList size="small" align="center" gap="x-small" column-gap="small" :columns="template">
+      <TicketMetaList :columns="columns">
         <DescriptionItem term="Assignee" muted>
           <FieldChip
             field="assignee"
@@ -164,10 +160,12 @@ defineExpose({ openField });
             {{ cap(ticket.type) }}
           </FieldChip>
         </DescriptionItem>
-      </DescriptionList>
+      </TicketMetaList>
 
-      <Divider />
-      <TicketStamps :ticket="ticket" :columns="columns" />
+      <template v-if="stamps.length">
+        <Divider />
+        <TicketStamps :ticket="ticket" :columns="columns" />
+      </template>
     </Flex>
 
     <Teleport to="body">

@@ -1,14 +1,14 @@
 <script setup>
-import { computed } from 'vue';
 import Block from '@/components/containers/Block.vue';
 import DescriptionItem from '@/components/containers/DescriptionItem.vue';
-import DescriptionList from '@/components/containers/DescriptionList.vue';
 import Flex from '@/components/containers/Flex.vue';
 import RelativeTime from '@/components/controls/RelativeTime.vue';
 import Avatar from '@/components/images/Avatar.vue';
+import TicketMetaList from './TicketMetaList.vue';
 import { useTicketMeta } from '@/composables/useTicketMeta.js';
 
-// The dates of a ticket as rows of label and value: when it was opened, with its reporter, and when it was updated.
+// The dates of a ticket as rows of label and value: when it was opened, with its reporter, when it was updated, and
+// when it was resolved, for the rows the ticket has.
 const props = defineProps({
   /** The ticket whose dates are shown. */
   ticket: { type: /** @type {import('vue').PropType<import('@/api/tickets.js').Detail>} */ (Object), required: true },
@@ -17,25 +17,33 @@ const props = defineProps({
 });
 
 const { stamps } = useTicketMeta(() => props.ticket);
-const template = computed(() =>
-  props.columns === 1 ? '76px minmax(0, 1fr)' : '64px minmax(0, 1fr) 64px minmax(0, 1fr)',
-);
 </script>
 
 <template>
-  <DescriptionList size="small" align="center" gap="x-small" column-gap="small" :columns="template">
+  <TicketMetaList :columns="columns">
     <DescriptionItem v-for="s in stamps" :key="s.label" :term="s.label" muted>
-      <Flex v-if="s.label === 'Opened' && ticket.reporter" tag="span" inline align="center" gap="x-small">
+      <Flex
+        v-if="s.label === 'Opened' && ticket.reporter"
+        tag="span"
+        inline
+        wrap
+        align="center"
+        gap="x-small"
+        class="ticket-stamps-opened"
+      >
         <Avatar :handle="ticket.reporter" size="small" />
         <Block tag="span">{{ ticket.reporter }},</Block>
         <RelativeTime class="ticket-stamps-time" :iso="s.iso" />
       </Flex>
       <RelativeTime v-else class="ticket-stamps-time" :iso="s.iso" />
     </DescriptionItem>
-  </DescriptionList>
+  </TicketMetaList>
 </template>
 
 <style scoped>
+.ticket-stamps-opened {
+  color: var(--text-dim);
+}
 .ticket-stamps-time {
   color: var(--text-dim);
   text-decoration: underline dotted color-mix(in srgb, var(--text-dim) 60%, transparent);

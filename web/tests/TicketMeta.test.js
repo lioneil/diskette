@@ -6,7 +6,7 @@ import TicketMeta from '@/components/ticket/TicketMeta.vue';
 let app;
 const host = document.createElement('div');
 
-// Renders the drawer's fields row for the ticket into the host.
+// Renders the drawer's fields card for the ticket into the host.
 function mount(fields, columns) {
   const ticket = { code: 'DEV-0010', column: 'done', type: 'feature', labels: [], ...fields };
   app = createApp({ render: () => h(TicketMeta, { ticket, columns }) });
@@ -44,5 +44,24 @@ describe('TicketMeta card', () => {
   it('sets one pair per row when asked', () => {
     const list = mount({}, 1).querySelector('dl');
     expect(list.style.getPropertyValue('--description-list-columns')).toBe('76px minmax(0, 1fr)');
+  });
+
+  it('passes its columns to the date rows too', () => {
+    const lists = mount(ticket, 1).querySelectorAll('dl');
+    expect(lists).toHaveLength(2);
+    for (const list of lists) {
+      expect(list.style.getPropertyValue('--description-list-columns')).toBe('76px minmax(0, 1fr)');
+    }
+  });
+
+  it('shows no divider or date rows when the ticket has no dates', () => {
+    const root = mount({});
+    expect(root.querySelectorAll('dl')).toHaveLength(1);
+    expect(root.querySelector('hr, [role="separator"]')).toBeNull();
+  });
+
+  it('shows the divider above the date rows when the ticket has dates', () => {
+    const root = mount(ticket);
+    expect(root.querySelector('hr, [role="separator"]')).not.toBeNull();
   });
 });
