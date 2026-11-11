@@ -2448,3 +2448,37 @@ func TestAStaleHashStillRefusesAPlacement(t *testing.T) {
 		t.Errorf("got %v", err)
 	}
 }
+
+func TestUpdateClearsThePoints(t *testing.T) {
+	s := setup(t)
+	three := 3
+	ticket, err := s.Create(NewTicket{Title: "Cache the config", Points: &three})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if file := read(t, s, ticket.Path); !strings.Contains(file, "points: 3\n") {
+		t.Fatalf("points not written:\n%s", file)
+	}
+	five := 5
+	before := read(t, s, ticket.Path)
+	_, err = s.Update(ticket.Code, Edit{Points: &five, ClearPoints: true})
+	if err == nil || fail.As(err).Kind != fail.Validation || fail.As(err).Message != "give points or clear them, not both" {
+		t.Errorf("both: %v", err)
+	}
+	if after := read(t, s, ticket.Path); after != before {
+		t.Errorf("a refused edit changed the file")
+	}
+	cleared, err := s.Update(ticket.Code, Edit{ClearPoints: true})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if cleared.Points != nil {
+		t.Errorf("points %v", *cleared.Points)
+	}
+	if file := read(t, s, cleared.Path); strings.Contains(file, "points:") {
+		t.Errorf("points left in:\n%s", file)
+	}
+	if again, err := s.Update(ticket.Code, Edit{ClearPoints: true}); err != nil || again.Points != nil {
+		t.Errorf("clearing empty points: %+v %v", again.Points, err)
+	}
+}

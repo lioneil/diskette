@@ -1,0 +1,67 @@
+// @vitest-environment happy-dom
+import { createApp, h } from 'vue';
+import { afterEach, describe, expect, it } from 'vitest';
+import TicketMeta from '@/components/ticket/TicketMeta.vue';
+
+let app;
+const host = document.createElement('div');
+
+// Renders the drawer's fields card for the ticket into the host.
+function mount(fields, columns) {
+  const ticket = { code: 'DEV-0010', column: 'done', type: 'feature', labels: [], ...fields };
+  app = createApp({ render: () => h(TicketMeta, { ticket, columns }) });
+  app.mount(host);
+  return host;
+}
+
+afterEach(() => app?.unmount());
+
+describe('TicketMeta priority chip', () => {
+  it('has no prepend padding when the ticket has no priority', () => {
+    const chip = mount({}).querySelector('[data-field="priority"]');
+    expect(chip.classList.contains('field-chip-prepended')).toBe(false);
+  });
+
+  it('has prepend padding when the ticket has a priority', () => {
+    const chip = mount({ priority: 'High' }).querySelector('[data-field="priority"]');
+    expect(chip.classList.contains('field-chip-prepended')).toBe(true);
+  });
+});
+
+describe('TicketMeta card', () => {
+  const ticket = { created: '2026-01-01T00:00:00Z', updated: '2026-01-02T00:00:00Z', reporter: 'ada' };
+
+  it('reads the terms in order, the fields then the dates', () => {
+    const terms = [...mount(ticket).querySelectorAll('dt')].map((dt) => dt.textContent);
+    expect(terms).toEqual(['Assignee', 'Priority', 'Points', 'Due date', 'Labels', 'Type', 'Opened', 'Updated']);
+  });
+
+  it('sets two pairs per row by default', () => {
+    const list = mount(ticket).querySelector('dl');
+    expect(list.style.getPropertyValue('--description-list-columns')).toBe('64px minmax(0, 1fr) 64px minmax(0, 1fr)');
+  });
+
+  it('sets one pair per row when asked', () => {
+    const list = mount({}, 1).querySelector('dl');
+    expect(list.style.getPropertyValue('--description-list-columns')).toBe('76px minmax(0, 1fr)');
+  });
+
+  it('passes its columns to the date rows too', () => {
+    const lists = mount(ticket, 1).querySelectorAll('dl');
+    expect(lists).toHaveLength(2);
+    for (const list of lists) {
+      expect(list.style.getPropertyValue('--description-list-columns')).toBe('76px minmax(0, 1fr)');
+    }
+  });
+
+  it('shows no divider or date rows when the ticket has no dates', () => {
+    const root = mount({});
+    expect(root.querySelectorAll('dl')).toHaveLength(1);
+    expect(root.querySelector('hr, [role="separator"]')).toBeNull();
+  });
+
+  it('shows the divider above the date rows when the ticket has dates', () => {
+    const root = mount(ticket);
+    expect(root.querySelector('hr, [role="separator"]')).not.toBeNull();
+  });
+});

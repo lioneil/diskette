@@ -29,20 +29,35 @@ type createRequest struct {
 	Body     string `json:"body"`
 }
 
+// nullableInt is a JSON number that records whether it was sent and whether it was null.
+type nullableInt struct {
+	value   *int
+	present bool
+}
+
+func (n *nullableInt) UnmarshalJSON(data []byte) error {
+	n.present = true
+	if string(data) == "null" {
+		return nil
+	}
+	n.value = new(int)
+	return json.Unmarshal(data, n.value)
+}
+
 // editRequest names the fields to change; a field left out is kept.
 type editRequest struct {
-	Title        *string   `json:"title"`
-	Type         *string   `json:"type"`
-	Priority     *string   `json:"priority"`
-	Assignee     *string   `json:"assignee"`
-	Due          *string   `json:"due"`
-	Parent       *string   `json:"parent"`
-	Sprint       *string   `json:"sprint"`
-	Points       *int      `json:"points"`
-	Labels       *[]string `json:"labels"`
-	Body         *string   `json:"body"`
-	Position     *int      `json:"position"`
-	ExpectedHash string    `json:"expected_hash"`
+	Title        *string     `json:"title"`
+	Type         *string     `json:"type"`
+	Priority     *string     `json:"priority"`
+	Assignee     *string     `json:"assignee"`
+	Due          *string     `json:"due"`
+	Parent       *string     `json:"parent"`
+	Sprint       *string     `json:"sprint"`
+	Points       nullableInt `json:"points"`
+	Labels       *[]string   `json:"labels"`
+	Body         *string     `json:"body"`
+	Position     *int        `json:"position"`
+	ExpectedHash string      `json:"expected_hash"`
 }
 
 // decodeBody reads r's body, one JSON value, into v. A body over maxBody, a field v does not have, or anything but
@@ -162,7 +177,7 @@ func (s *Server) edit(w http.ResponseWriter, r *http.Request) {
 	}
 	code := r.PathValue("code")
 	s.write(w, code, func() (int, any, error) {
-		t, err := s.svc.Update(code, domain.Edit{Title: in.Title, Type: in.Type, Priority: in.Priority, Assignee: in.Assignee, Due: in.Due, Parent: in.Parent, Sprint: in.Sprint, Points: in.Points, Labels: in.Labels, Body: in.Body, Position: in.Position, ExpectedHash: in.ExpectedHash})
+		t, err := s.svc.Update(code, domain.Edit{Title: in.Title, Type: in.Type, Priority: in.Priority, Assignee: in.Assignee, Due: in.Due, Parent: in.Parent, Sprint: in.Sprint, Points: in.Points.value, ClearPoints: in.Points.present && in.Points.value == nil, Labels: in.Labels, Body: in.Body, Position: in.Position, ExpectedHash: in.ExpectedHash})
 		return http.StatusOK, t, err
 	})
 }

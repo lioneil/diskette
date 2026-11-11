@@ -43,10 +43,12 @@ const props = defineProps({
   readOnly: { type: Boolean, default: false },
   /** A route the chip links to. */
   to: { type: String, default: null },
-  /** Draws the border dashed and the label dim until hover, for an add action. */
-  dashed: { type: Boolean, default: false },
   /** The key that opens the chip's menu or popover, shown in its tooltip and as aria-keyshortcuts. */
   shortcut: { type: String, default: null },
+  /** Pulls the chip left by its own padding, so its content starts at the edge of the text around it. */
+  flush: { type: Boolean, default: false },
+  /** Expands the chip to the full width it is in. */
+  block: { type: Boolean, default: false },
   /** Whether Down on the closed chip opens its menu, and the arrows do not step the choice. */
   openOnArrow: { type: Boolean, default: false },
 });
@@ -68,7 +70,7 @@ const { open, element } = useFieldChip(trigger);
 defineExpose({ open, element });
 
 const { variantClass, colorAttrs } = useVariant(props, 'field-chip');
-const chipClass = computed(() => ['field-chip', variantClass.value, { 'field-chip-dashed': props.dashed }]);
+const chipClass = computed(() => ['field-chip', variantClass.value]);
 </script>
 
 <template>
@@ -76,9 +78,13 @@ const chipClass = computed(() => ['field-chip', variantClass.value, { 'field-chi
     v-if="readOnly && !to"
     v-bind="{ ...$attrs, ...colorAttrs }"
     tag="span"
-    inline
+    :inline="!props.block"
     align="center"
-    :class="[chipClass, 'field-chip-static', { 'field-chip-prepended': $slots.prepend }]"
+    :class="[
+      chipClass,
+      'field-chip-static',
+      { 'field-chip-prepended': $slots.prepend, 'field-chip-flush': props.flush, 'field-chip-block': props.block },
+    ]"
     :title="label"
     :data-field="field"
   >
@@ -108,7 +114,10 @@ const chipClass = computed(() => ['field-chip', variantClass.value, { 'field-chi
         v-bind="$attrs"
         unstyled
         :color="color"
-        :class="[chipClass, { 'field-chip-prepended': $slots.prepend }]"
+        :class="[
+          chipClass,
+          { 'field-chip-prepended': $slots.prepend, 'field-chip-flush': props.flush, 'field-chip-block': props.block },
+        ]"
         :data-field="field"
         aria-haspopup="menu"
         :aria-expanded="shown"
@@ -133,7 +142,10 @@ const chipClass = computed(() => ['field-chip', variantClass.value, { 'field-chi
     unstyled
     :color="color"
     :to="to"
-    :class="[chipClass, { 'field-chip-prepended': $slots.prepend }]"
+    :class="[
+      chipClass,
+      { 'field-chip-prepended': $slots.prepend, 'field-chip-flush': props.flush, 'field-chip-block': props.block },
+    ]"
     :data-field="field"
     :title="label"
   >
@@ -149,7 +161,10 @@ const chipClass = computed(() => ['field-chip', variantClass.value, { 'field-chi
     v-bind="$attrs"
     unstyled
     :color="color"
-    :class="[chipClass, { 'field-chip-prepended': $slots.prepend }]"
+    :class="[
+      chipClass,
+      { 'field-chip-prepended': $slots.prepend, 'field-chip-flush': props.flush, 'field-chip-block': props.block },
+    ]"
     :data-field="field"
     aria-haspopup="dialog"
     :aria-expanded="expanded"
@@ -168,11 +183,13 @@ const chipClass = computed(() => ['field-chip', variantClass.value, { 'field-chi
 <style scoped>
 .field-chip {
   --field-chip-prepend-color: var(--color-label);
+  --field-chip-padding-start: 8px;
   display: inline-flex;
   align-items: center;
   min-height: 28px;
   max-width: 100%;
   padding: 2px 8px;
+  padding-inline-start: var(--field-chip-padding-start);
   border: 1px solid transparent;
   border-radius: var(--radius-control);
   background: none;
@@ -193,7 +210,20 @@ const chipClass = computed(() => ['field-chip', variantClass.value, { 'field-chi
   display: contents;
 }
 .field-chip-prepended {
-  padding-left: 5px;
+  --field-chip-padding-start: 5px;
+}
+.field-chip-flush {
+  margin-inline-start: calc(-1 * var(--field-chip-padding-start));
+}
+/* A block chip fills its row. A button keeps its content's width even as a block, so the width is set; with flush it
+   also covers the padding it is pulled left by, to end at the row's right edge. */
+.field-chip-block {
+  display: flex;
+  width: 100%;
+  max-width: none;
+}
+.field-chip-block.field-chip-flush {
+  width: calc(100% + var(--field-chip-padding-start));
 }
 
 /* Outline: a border at 40% of the color, the neutral hover, and the accent border when open */
@@ -264,19 +294,8 @@ a.field-chip-variant-ghost:hover,
 
 /* Plain: no box at all, at rest, on hover and when open */
 .field-chip-variant-plain {
+  --field-chip-padding-start: 3px;
   padding: 2px 3px;
-}
-
-/* Dashed: the add action's dashed border, with the label dim until hover */
-.field-chip-dashed {
-  --field-chip-prepend-color: var(--text-dim);
-  padding-left: 6px;
-  color: var(--text-dim);
-  border-style: dashed;
-}
-.field-chip-dashed:hover {
-  --field-chip-prepend-color: var(--text);
-  color: var(--text);
 }
 
 @media (max-width: 760px) {

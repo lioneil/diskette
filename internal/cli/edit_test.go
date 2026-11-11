@@ -73,3 +73,37 @@ func TestEditPositionPlacesATicket(t *testing.T) {
 		t.Errorf("help\n%s", help)
 	}
 }
+
+func TestEditPointsSetsAndClears(t *testing.T) {
+	t.Chdir(t.TempDir())
+	if code, _, _ := run(t, "init", "--key", "ABC"); code != 0 {
+		t.Fatal("init failed")
+	}
+	if code, _, _ := run(t, "new", "A", "--points", "3"); code != 0 {
+		t.Fatal("new failed")
+	}
+	shown := func() string {
+		_, stdout, _ := run(t, "show", "ABC-0001", "--json")
+		return stdout
+	}
+	if code, _, stderr := run(t, "edit", "ABC-0001", "--points", "8"); code != 0 || !strings.Contains(shown(), `"points":8`) {
+		t.Errorf("set: %d %s\n%s", code, stderr, shown())
+	}
+	if code, _, stderr := run(t, "edit", "ABC-0001", "--points", ""); code != 0 || strings.Contains(shown(), `"points"`) {
+		t.Errorf("clear: %d %s\n%s", code, stderr, shown())
+	}
+	if code, _, stderr := run(t, "edit", "ABC-0001", "--points", ""); code != 0 || strings.Contains(shown(), `"points"`) {
+		t.Errorf("clear again: %d %s\n%s", code, stderr, shown())
+	}
+	if code, _, stderr := run(t, "edit", "ABC-0001", "--points", "0"); code != 0 || !strings.Contains(shown(), `"points":0`) {
+		t.Errorf("zero: %d %s\n%s", code, stderr, shown())
+	}
+	code, stdout, _ := run(t, "edit", "ABC-0001", "--points=-1", "--json")
+	if code != 2 || !strings.Contains(stdout, "points must be zero or more") {
+		t.Errorf("negative: %d %s", code, stdout)
+	}
+	code, stdout, _ = run(t, "edit", "ABC-0001", "--points", "abc", "--json")
+	if code != 2 || !strings.Contains(stdout, "points must be a whole number") {
+		t.Errorf("text: %d %s", code, stdout)
+	}
+}

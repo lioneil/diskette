@@ -249,8 +249,9 @@ const conflicted = computed(() => session.state.value === 'conflict');
 </template>
 
 <style scoped>
+/* No top padding, so the description starts level with the fields card beside it; the page body spaces it below the card. */
 .body-editor {
-  padding: 14px 0;
+  padding: 0 0 14px;
 }
 
 /* The read block and the editor frame share one box (1px border, 10px side padding, 6px top padding), so the text

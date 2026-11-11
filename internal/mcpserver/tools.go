@@ -80,6 +80,7 @@ type updateInput struct {
 	Sprint       *string   `json:"sprint,omitempty" jsonschema:"a sprint code, current for the active sprint, or empty to clear"`
 	Body         *string   `json:"body,omitempty" jsonschema:"the new Markdown body"`
 	Points       *int      `json:"points,omitempty" jsonschema:"story points"`
+	ClearPoints  bool      `json:"clear_points,omitempty" jsonschema:"remove the story points"`
 	Labels       *[]string `json:"labels,omitempty" jsonschema:"the labels, replacing the current ones; an empty list clears them"`
 	Position     *int      `json:"position,omitempty" jsonschema:"the 0-based place in the ticket's sprint, or in the backlog when it has none; with sprint, the place in the new sprint"`
 }
@@ -151,7 +152,7 @@ func (h *handlers) ticketUpdate(_ context.Context, _ *mcp.CallToolRequest, in up
 		if strings.TrimSpace(in.ExpectedHash) == "" {
 			return nil, fail.New(fail.Validation, "ticket_update needs expected_hash", "call ticket_get "+in.Code+" and send the hash it returns")
 		}
-		return h.svc.Update(in.Code, domain.Edit{Title: in.Title, Type: in.Type, Priority: in.Priority, Assignee: in.Assignee, Due: in.Due, Parent: in.Parent, Sprint: in.Sprint, Body: in.Body, Points: in.Points, Labels: in.Labels, Position: in.Position, ExpectedHash: in.ExpectedHash})
+		return h.svc.Update(in.Code, domain.Edit{Title: in.Title, Type: in.Type, Priority: in.Priority, Assignee: in.Assignee, Due: in.Due, Parent: in.Parent, Sprint: in.Sprint, Body: in.Body, Points: in.Points, ClearPoints: in.ClearPoints, Labels: in.Labels, Position: in.Position, ExpectedHash: in.ExpectedHash})
 	})
 }
 

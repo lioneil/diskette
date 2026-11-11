@@ -18,6 +18,13 @@ const props = defineProps({
     ),
     default: 'large',
   },
+  /** The text size of the list: `small` uses the extra small font size. */
+  size: { type: /** @type {import('vue').PropType<'default' | 'small'>} */ (String), default: 'default' },
+  /** How the cells of a row line up on the cross axis. */
+  align: {
+    type: /** @type {import('vue').PropType<'stretch' | 'start' | 'center' | 'baseline'>} */ (String),
+    default: 'stretch',
+  },
 });
 
 const gaps = {
@@ -33,11 +40,12 @@ const style = computed(() => ({
   '--description-list-columns': props.columns,
   '--description-list-gap': gaps[props.gap],
   '--description-list-column-gap': gaps[props.columnGap],
+  '--description-list-align': props.align,
 }));
 </script>
 
 <template>
-  <dl class="description-list" :style="style"><slot /></dl>
+  <dl :class="['description-list', { 'description-list-small': props.size === 'small' }]" :style="style"><slot /></dl>
 </template>
 
 <style scoped>
@@ -45,8 +53,13 @@ const style = computed(() => ({
   display: grid;
   grid-template-columns: var(--description-list-columns);
   gap: var(--description-list-gap) var(--description-list-column-gap);
+  align-items: var(--description-list-align);
   margin: 0;
   font-size: var(--fs-md);
   color: var(--text);
+}
+
+.description-list-small {
+  font-size: var(--fs-xs);
 }
 </style>

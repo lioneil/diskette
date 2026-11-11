@@ -104,7 +104,7 @@ export const createTicket = (fields) => send('POST', '/api/v1/tickets', fields);
  * Changes the fields of a ticket.
  *
  * @param {string} code - The ticket's code.
- * @param {{ title?: string, type?: string, priority?: string, assignee?: string, due?: string, parent?: string, sprint?: string, points?: number, labels?: string[], body?: string, position?: number }} fields - Only the fields to change, which may hold position, the 0-based place in the ticket's group after the change.
+ * @param {{ title?: string, type?: string, priority?: string, assignee?: string, due?: string, parent?: string, sprint?: string, points?: number | null, labels?: string[], body?: string, position?: number }} fields - Only the fields to change, where a null points removes them, which may hold position, the 0-based place in the ticket's group after the change.
  * @param {string} expectedHash - The hash of the ticket file the change started from.
  * @param {boolean} [keepalive] - Whether the browser completes the request while the page goes away.
  * @returns {Promise<Ticket>} The changed ticket.

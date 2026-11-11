@@ -8,11 +8,14 @@ import (
 	"github.com/lioneil/diskette/internal/store"
 )
 
-// Edit names the fields to change. A nil field is left as it is; an empty Assignee, Due, Parent or Sprint clears the field.
+// Edit names the fields to change. A nil field is left as it is; an empty Assignee, Due, Parent or Sprint clears the
+// field, and ClearPoints clears the points.
 type Edit struct {
 	Title, Type, Priority, Assignee, Due, Parent, Sprint, Body *string
 	Points                                                     *int
-	Labels                                                     *[]string
+	// ClearPoints removes the points; it cannot be given with Points.
+	ClearPoints bool
+	Labels      *[]string
 	// Position, when set, places the ticket at that 0-based place in its sprint after the edit, or in the Backlog when it
 	// has no sprint.
 	Position *int
@@ -48,6 +51,9 @@ func (s *Service) Update(code string, e Edit) (api.Ticket, error) {
 		}
 		if e.Due != nil {
 			checks = append(checks, checkDue(*e.Due))
+		}
+		if e.ClearPoints && e.Points != nil {
+			checks = append(checks, fail.New(fail.Validation, "give points or clear them, not both", ""))
 		}
 		checks = append(checks, checkPoints(e.Points), checkPosition(e.Position))
 		if e.Type != nil || e.Parent != nil {
@@ -87,7 +93,7 @@ func (s *Service) Update(code string, e Edit) (api.Ticket, error) {
 			member = !s.cfg.IsHidden(t.Column)
 		}
 		edited := e.Title != nil || e.Type != nil || e.Priority != nil || e.Assignee != nil || e.Due != nil ||
-			e.Parent != nil || e.Sprint != nil || e.Body != nil || e.Points != nil || e.Labels != nil
+			e.Parent != nil || e.Sprint != nil || e.Body != nil || e.Points != nil || e.ClearPoints || e.Labels != nil
 		var others []pendingWrite
 		if e.Position != nil && member {
 			view, err := s.groupCodes(target)
@@ -124,6 +130,9 @@ func (s *Service) Update(code string, e Edit) (api.Ticket, error) {
 		}
 		if e.Points != nil {
 			d.SetInt("points", *e.Points)
+		}
+		if e.ClearPoints {
+			d.Delete("points")
 		}
 		if e.Labels != nil {
 			d.SetList("labels", nonEmpty(*e.Labels))

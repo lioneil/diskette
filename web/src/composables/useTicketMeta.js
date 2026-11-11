@@ -1,13 +1,13 @@
 import { computed } from 'vue';
 
 /**
- * Provides what a ticket's field chips and the line of dates under them derive from the ticket.
+ * Provides what a ticket's field chips and the card's date rows derive from the ticket.
  *
  * @param {() => import('@/api/tickets.js').Ticket} ticket - Returns the ticket on show.
  * @returns {{
  *   prio: import('vue').ComputedRef<string | undefined>,
  *   stamps: import('vue').ComputedRef<Array<{ label: string, iso: string }>>,
- * }} The lowercased priority, and the dates the line names, each with its label and ISO text, in the order they read
+ * }} The lowercased priority, and the dates the card's rows show, each with its label and ISO text, in the order they read
  *   (Opened, Updated, Resolved) and only those the ticket has.
  */
 export const useTicketMeta = (ticket) => {
