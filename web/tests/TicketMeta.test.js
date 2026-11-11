@@ -7,9 +7,9 @@ let app;
 const host = document.createElement('div');
 
 // Renders the drawer's fields card for the ticket into the host.
-function mount(fields, columns) {
+function mount(fields, columns, variant) {
   const ticket = { code: 'DEV-0010', column: 'done', type: 'feature', labels: [], ...fields };
-  app = createApp({ render: () => h(TicketMeta, { ticket, columns }) });
+  app = createApp({ render: () => h(TicketMeta, { ticket, columns, variant }) });
   app.mount(host);
   return host;
 }
@@ -63,5 +63,20 @@ describe('TicketMeta card', () => {
   it('shows the divider above the date rows when the ticket has dates', () => {
     const root = mount(ticket);
     expect(root.querySelector('hr, [role="separator"]')).not.toBeNull();
+  });
+});
+
+describe('TicketMeta variant', () => {
+  it('draws a bordered card by default', () => {
+    const card = mount({}).querySelector('.ticket-meta');
+    expect(card.classList).toContain('sheet-border');
+    expect(card.classList).not.toContain('ticket-meta-plain');
+  });
+
+  it('draws no border with plain', () => {
+    const card = mount({}, 2, 'plain').querySelector('.ticket-meta');
+    expect(card.classList).not.toContain('sheet-border');
+    expect(card.classList).toContain('ticket-meta-plain');
+    expect(card.classList).toContain('sheet-variant-plain');
   });
 });

@@ -11,8 +11,10 @@ function mount(props) {
   app = createApp({
     render: () =>
       h(PageBody, props, {
+        header: () => h('u', { id: 'head' }),
         aside: () => h('i', { id: 'side' }),
         default: () => h('b', { id: 'main' }),
+        footer: () => h('s', { id: 'foot' }),
       }),
   });
   app.mount(host);
@@ -21,7 +23,36 @@ function mount(props) {
 
 afterEach(() => app?.unmount());
 
+const PLACEMENTS = ['wrap', 'top', 'pane'];
+
 describe('PageBody', () => {
+  it.each(PLACEMENTS)('keeps the header, aside, main content and footer in order with %s', (placement) => {
+    const root = mount({ placement });
+    const order = [...root.querySelectorAll('#head, #side, #main, #foot')].map((el) => el.id);
+    expect(order).toEqual(['head', 'side', 'main', 'foot']);
+  });
+
+  it('marks the root and the aside as a pane', () => {
+    const root = mount({ placement: 'pane' });
+    expect(root.classList).toContain('page-body-pane');
+    expect(root.querySelector('#side').closest('.page-body-aside').classList).toContain('page-body-aside-pane');
+    expect(root.classList).not.toContain('page-body-wrap');
+  });
+
+  it('gives no pane class with wrap or top', () => {
+    for (const placement of ['wrap', 'top']) {
+      const root = mount({ placement });
+      expect(root.classList).not.toContain('page-body-pane');
+      expect(root.querySelector('#side').closest('.page-body-aside').classList).not.toContain('page-body-aside-pane');
+    }
+  });
+
+  it('keeps the footer under the root, whose style clears the float outside the pane', () => {
+    const root = mount({ placement: 'wrap' });
+    expect(root.querySelector('#foot').parentElement.classList).toContain('page-body-footer');
+    expect(root.classList).not.toContain('page-body-pane');
+  });
+
   it('puts the aside before the main content in the DOM', () => {
     const root = mount({});
     expect(root.querySelector('#side').compareDocumentPosition(root.querySelector('#main'))).toBe(
@@ -32,13 +63,13 @@ describe('PageBody', () => {
   it('gives the root and the aside the wrap classes when wrapping', () => {
     const root = mount({ placement: 'wrap' });
     expect(root.classList).toContain('page-body-wrap');
-    expect(root.querySelector('#side').parentElement.classList).toContain('page-body-aside-wrap');
+    expect(root.querySelector('#side').closest('.page-body-aside').classList).toContain('page-body-aside-wrap');
   });
 
   it('gives neither wrap class by default', () => {
     const root = mount({});
     expect(root.classList).not.toContain('page-body-wrap');
-    expect(root.querySelector('#side').parentElement.classList).not.toContain('page-body-aside-wrap');
+    expect(root.querySelector('#side').closest('.page-body-aside').classList).not.toContain('page-body-aside-wrap');
   });
 
   it('passes the aside width to the CSS and defaults it to 232px', () => {
