@@ -47,11 +47,11 @@ Feature plan. Spec: `DEV-0153-spec-choose-the-drawer-s-fields-layout-in-settings
 - Produces: `useFieldsLayout() -> { setting: Ref<'wrap' | 'pane'> }`.
 - Produces: `useTicketBodyLayout({ width, phone, editing?, setting?: MaybeRefOrGetter<'wrap' | 'pane'> }) -> { placement: ComputedRef<'wrap' | 'top' | 'pane'>, columns: ComputedRef<1 | 2 | 3> }`; a missing `setting` counts as `wrap`.
 
-- [ ] **Step 1: Tests first.** `useFieldsLayout.test.js`, mirroring `useDoneWindow.test.js`: it restores `pane`; an unknown stored value and a throwing `getItem` give `wrap`; setting `pane` writes it to `diskette.drawer.fields`. `useTicketBodyLayout.test.js`: with `setting: 'pane'`, 680 gives `{ pane, 1 }` editing or not, 679 gives `{ top, 2 }`, 459 `{ top, 1 }`, a phone at 1000 `{ top, 1 }`; every existing case still passes with no `setting`.
-- [ ] **Step 2: Run them, watch them fail:** `cd /storage/development/lioneil/diskette/web && npx vitest run tests/useFieldsLayout.test.js tests/useTicketBodyLayout.test.js`. Record `Failure seen`.
-- [ ] **Step 3: Implement** the composable, the preference key and the rule.
-- [ ] **Step 4: Run them, watch them pass**, then `npm run lint && npm run lint:rules && npx vitest run && npm run build`.
-- [ ] **Step 5: Commit:** `git commit -m "feat(web): keep a fields layout choice and lay the drawer out from it"`.
+- [x] **Step 1: Tests first.** `useFieldsLayout.test.js`, mirroring `useDoneWindow.test.js`: it restores `pane`; an unknown stored value and a throwing `getItem` give `wrap`; setting `pane` writes it to `diskette.drawer.fields`. `useTicketBodyLayout.test.js`: with `setting: 'pane'`, 680 gives `{ pane, 1 }` editing or not, 679 gives `{ top, 2 }`, 459 `{ top, 1 }`, a phone at 1000 `{ top, 1 }`; every existing case still passes with no `setting`.
+- [x] **Step 2: Run them, watch them fail:** `cd /storage/development/lioneil/diskette/web && npx vitest run tests/useFieldsLayout.test.js tests/useTicketBodyLayout.test.js`. Record `Failure seen`.
+- [x] **Step 3: Implement** the composable, the preference key and the rule.
+- [x] **Step 4: Run them, watch them pass**, then `npm run lint && npm run lint:rules && npx vitest run && npm run build`.
+- [x] **Step 5: Commit:** `git commit -m "feat(web): keep a fields layout choice and lay the drawer out from it"`.
 
 ### Task 2: The pane in PageBody, the drawer body's padding and the plain fields
 
@@ -62,11 +62,11 @@ Feature plan. Spec: `DEV-0153-spec-choose-the-drawer-s-fields-layout-in-settings
 - Modify: `web/src/components/containers/PageBody.vue`, `web/src/components/shells/DrawerBody.vue`, `web/src/components/ticket/TicketMeta.vue`
 - Test: `web/tests/PageBody.test.js`, `web/tests/TicketMeta.test.js`
 
-- [ ] **Step 1: PageBody.** Add the `header` and `footer` slots in the DOM order of the constraints, the `pane` placement with its grid and its pane, and the footer's clear in `wrap` and `top`. Keep `wrap` and `top` exactly as they are. Update the header comment. Tests: the four parts come in order in each placement; `pane` marks the root and the aside with their pane classes; the footer has its clearing class outside `pane`.
-- [ ] **Step 2: DrawerBody.** Add `--drawer-body-padding-inline` and `--drawer-body-padding-bottom` beside `--drawer-body-padding-top` in `.drawer-body` and `.drawer-body-reading`, and write each `padding` from the three variables, with the same values as today.
-- [ ] **Step 3: TicketMeta.** `variant: 'outlined' | 'plain'` (JSDoc), mapping `plain` to a `Sheet` with no border and no fill and no padding. Test: `plain` gives no border class and the `plain` class.
-- [ ] **Step 4: Check:** `npm run lint && npm run lint:rules && npx vitest run && npm run build`.
-- [ ] **Step 5: Commit:** `git commit -m "feat(web): add a full-height side pane to the page body"`.
+- [x] **Step 1: PageBody.** Add the `header` and `footer` slots in the DOM order of the constraints, the `pane` placement with its grid and its pane, and the footer's clear in `wrap` and `top`. Keep `wrap` and `top` exactly as they are. Update the header comment. Tests: the four parts come in order in each placement; `pane` marks the root and the aside with their pane classes; the footer has its clearing class outside `pane`.
+- [x] **Step 2: DrawerBody.** Add `--drawer-body-padding-inline` and `--drawer-body-padding-bottom` beside `--drawer-body-padding-top` in `.drawer-body` and `.drawer-body-reading`, and write each `padding` from the three variables, with the same values as today.
+- [x] **Step 3: TicketMeta.** `variant: 'outlined' | 'plain'` (JSDoc), mapping `plain` to a `Sheet` with no border and no fill and no padding. Test: `plain` gives no border class and the `plain` class.
+- [x] **Step 4: Check:** `npm run lint && npm run lint:rules && npx vitest run && npm run build`.
+- [x] **Step 5: Commit:** `git commit -m "feat(web): add a full-height side pane to the page body"`.
 
 Covered by: `PageBody.test.js`, `TicketMeta.test.js`, User Testing Guide steps 2 to 6.
 
@@ -79,24 +79,27 @@ Covered by: `PageBody.test.js`, `TicketMeta.test.js`, User Testing Guide steps 2
 - Modify: `web/src/components/ticket/ItemDetail.vue`, `web/src/components/settings/SettingsModal.vue`
 - Test: `web/tests/SettingsModal.test.js`
 
-- [ ] **Step 1: ItemDetail.** Read `useFieldsLayout()`'s `setting` into `useTicketBodyLayout`. Put `TicketTitle` in `#header`, `TicketMeta` in `#aside` with `:variant`, `BodyEditor` as the default slot and the three sections in `#footer`, all inside `PageBody`, with `:aside-width` 248px in `pane` and 232px otherwise. The sections keep their `.item-detail-section` blocks and their `v-if`s.
-- [ ] **Step 2: SettingsModal.** The "Ticket drawer" section after Board, as the constraints give it, bound to `useFieldsLayout()`'s `setting`. Test: choosing "In a side pane" sets the shared choice to `pane`.
-- [ ] **Step 3: Check:** `npm run lint && npm run lint:rules && npx vitest run && npm run build`.
-- [ ] **Step 4: Commit:** `git commit -m "feat(web): choose the drawer's fields layout in Settings"`.
+- [x] **Step 1: ItemDetail.** Read `useFieldsLayout()`'s `setting` into `useTicketBodyLayout`. Put `TicketTitle` in `#header`, `TicketMeta` in `#aside` with `:variant`, `BodyEditor` as the default slot and the three sections in `#footer`, all inside `PageBody`, with `:aside-width` 248px in `pane` and 232px otherwise. The sections keep their `.item-detail-section` blocks and their `v-if`s.
+- [x] **Step 2: SettingsModal.** The "Ticket drawer" section after Board, as the constraints give it, bound to `useFieldsLayout()`'s `setting`. Test: choosing "In a side pane" sets the shared choice to `pane`.
+- [x] **Step 3: Check:** `npm run lint && npm run lint:rules && npx vitest run && npm run build`.
+- [x] **Step 4: Commit:** `git commit -m "feat(web): choose the drawer's fields layout in Settings"`.
 
 Covered by: `SettingsModal.test.js`, User Testing Guide steps 1 to 9.
 
 ### Testing
 
-- [ ] **Unit** · the shared choice's restore and save; the rule with the setting; `PageBody`'s order and `pane`; `TicketMeta` `plain`; the Settings choice.
+- [x] **Unit** · the shared choice's restore and save; the rule with the setting; `PageBody`'s order and `pane`; `TicketMeta` `plain`; the Settings choice.
 - [x] **Feature** · N/A: the board is checked running, in the User Testing Guide.
-- [ ] **Verification** · Spec VP-1 and VP-2: tick only after each Verified when holds.
+- [x] **Verification** · Spec VP-1 and VP-2: tick only after each Verified when holds. Rehearsed on the running board on 2026-11-11 at 760, 600, 480 and 390 px. Read-only on a second device and the look in both themes: Needs you, in the User Testing Guide.
 
 ##### Manual *(covers VP-1, VP-2)*
 1. `cd /storage/development/lioneil/diskette/web && npm run lint && npm run lint:rules && npx vitest run && npm run build`: all pass (VP-1).
 2. Drive the User Testing Guide below (VP-2).
 
 ## User Testing Guide
+
+*Rehearsed 2026-11-11: driven once, 0 steps corrected and re-driven.*
+*Needs you: Walkthrough step 9 (a second device on your network, for the read-only board), and your own look at both themes in step 8.*
 
 ### Setup
 1. Build the board and the CLI from this branch: `cd /storage/development/lioneil/diskette/web && npm run build && cd .. && go build -o /tmp/diskette ./cmd/diskette`.
