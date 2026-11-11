@@ -12,6 +12,8 @@
 - **The popover chips lose their dead menu bindings.** Since the Sprint and Parent chips left the row, no popover chip has a `menu`, so the loop's `items`, `@pick` and `@step` bindings and the `menu?` key in the `chips` type are removed.
 - **Clearing points.** Added on 2026-11-10 with the user, after the browser check found that points, once set, could not be cleared from the web, the API, MCP or the CLI. The domain `Edit` gets `ClearPoints bool`, which removes the `points:` key; giving both `ClearPoints` and `Points` is refused with "give points or clear them, not both". `PATCH /api/v1/tickets/{code}` clears on `"points": null` (JSON merge patch) and keeps the value when `points` is absent. The MCP `ticket_update` tool takes `clear_points` ("remove the story points"), since the SDK cannot tell null from absent. `diskette edit --points ""` clears, as `--due ""` does; the flag help reads "story points, or empty to clear", and a value that is not a whole number is refused with "points must be a whole number". In the drawer, saving an empty Points field on a ticket with points sends `{ points: null }`, closes the popover and toasts "<CODE> has no points".
 - **Bulk operations.** N/A: the fields edit the one open ticket; the Planning page edits a selection. Added to the ticket's Feature checklist.
+- **The fields in a card, beside the description.** Added on 2026-11-11 with the user, from the side card mockup in `progress/mockup-side-card/`. The fields row and the stamps line become one card of label and value rows (a bordered `Sheet`), with the stamps as its last rows after a divider. When the drawer is 680 px or wider, the card is a 232 px column right of the description and sticks 16 px below the top of the drawer body while the description scrolls. Narrower, it is under the title, with two label and value pairs per row from 460 px and one below 460 px or on a phone. Only the description shares the width: Links, Documents and Comments follow at full width, below the card when the card is the taller. The mockup's 24 px column gap and 6 px around the divider become 20 px and 8 px, on the gap scale.
+- **Componentized.** The user asked for the card to be built from components. `PageBody` (containers) lays out main content with an `#aside` slot, beside it or above it, the aside first in the DOM so Tab reaches the fields before the description, as today. `DescriptionItem` (containers) is one term and its details in a `DescriptionList`. `TicketStamps` (ticket) shows the stamps. `useTicketBodyLayout` decides the layout from the drawer's width. `DescriptionList` gains `size` (`small` sets `--fs-xs`) and `align` (the rows' `align-items`), and `FieldChip` gains `flush`, which pulls the chip left by its own padding so every value starts at the same edge.
 
 ## User Stories
 
@@ -24,6 +26,7 @@
 | US-4b | As someone editing a ticket from the drawer, the CLI, MCP or the API, I want to clear its points, so that an estimate set by mistake can be removed. | No layer can clear points. | this ticket |
 | US-5 | As a viewer without write access, I want the same fields, order and placeholders as plain text, so that I read every ticket the same way. | Only the set fields. | this ticket |
 | US-6 | As a writer, I want to change the type from the Type chip, last in the row, until the header's type glyph takes it over. | The Type chip is first. | this ticket; DEV-0060 removes the chip |
+| US-7 | As someone reading a ticket, I want the fields in a card of labeled rows, beside the description when I widen the drawer, so that I read each field by its name and the description starts right under the title. | A row of chips and a stamps line under the title. | this ticket |
 
 ## Design
 
@@ -32,6 +35,8 @@
 - Modify `web/src/composables/useTicketFields.js`: always three popover chips, with `empty`; the Add menu's code removed.
 - Modify `web/src/components/ticket/TicketMeta.vue`: the new order, the placeholders, the shortcuts, no Add chip.
 - Modify `web/tests/useTicketFieldsOpen.test.js`: the Add tests replaced.
+- Create `web/src/components/containers/PageBody.vue`, `web/src/components/containers/DescriptionItem.vue`, `web/src/components/ticket/TicketStamps.vue`, `web/src/composables/useTicketBodyLayout.js`.
+- Modify `web/src/components/containers/DescriptionList.vue` (`size`, `align`), `web/src/components/ticket/FieldChip.vue` (`flush`), `web/src/components/ticket/ItemDetail.vue` (the `PageBody` around the fields and the description).
 
 ### useTicketFields
 
@@ -65,18 +70,59 @@ Flex.ticket-meta-fields (wrap, gap small, role group, "Ticket fields")
   FieldChip type      (ghost)              TypeGlyph;                 cap(type)
 ```
 
+### The card and the body
+
+```
+useTicketBodyLayout({ width, phone }) -> { beside, columns }
+  beside  = !phone && width >= 680
+  columns = beside || phone || width < 460 ? 1 : 2
+
+PageBody (props: beside, asideWidth = '232px'; slots: aside, default)
+  Grid  template = beside ? 'minmax(0, 1fr) <asideWidth>' : ''   gap = beside ? 'x-large' : 'large'
+    Block.page-body-aside  <slot name="aside" />   beside: column 2, row 1, sticky 16 px from the top
+    Block.page-body-main   <slot />                 beside: column 1, row 1
+
+DescriptionItem (props: term, muted)
+  div.description-item (display: contents)  ->  DescriptionTerm :muted {{ term }}  +  DescriptionDetails <slot />
+
+TicketStamps (props: ticket, columns)
+  DescriptionList size=small align=center :columns
+    DescriptionItem v-for s in stamps :term=s.label muted
+      Opened: Avatar + reporter + ", " + RelativeTime;  others: RelativeTime
+
+TicketMeta (props: ticket, writes, columns)
+  Sheet border rounded=small bg-color=surface role=group aria-label="Ticket fields"  (padding 6px 12px)
+    Flex column gap=small
+      DescriptionList size=small align=center gap=x-small column-gap=small
+          columns: 1 -> '76px minmax(0, 1fr)';  2 -> '64px minmax(0, 1fr) 64px minmax(0, 1fr)'
+        DescriptionItem Assignee | Priority | v-for chips (c.term) | Type, each a FieldChip flush
+      Divider
+      TicketStamps :ticket :columns
+    Teleport Popover (unchanged)
+
+ItemDetail
+  TicketTitle
+  PageBody :beside
+    #aside  TicketMeta :columns
+    BodyEditor
+  Links, Documents, Comments sections (full width)
+```
+
+`CHIP` in `useTicketFields.js` adds `term`: "Points", "Due date", "Labels".
+
 ### Visible changes
 
-- The fields row reads Assignee, Priority, Points, Due date, Labels, Type on every ticket.
+- The fields are a card of rows reading Assignee, Priority, Points, Due date, Labels, Type on every ticket, then Opened and Updated after a divider. The row of chips and the stamps line under it are gone.
+- With the drawer at 680 px or wider, the card is beside the description; narrower, it is under the title. Links, Documents and Comments are full width below.
 - Empty fields show dim placeholders. An empty Priority reads "No priority" with no mark, where today it reads a bold "None".
 - The dashed Add chip is gone.
 - The Assignee, Priority and Labels tooltips end with "(A)", "(P)" and "(L)".
-- In the 480 px drawer and at 390 px the row wraps, in the same order.
+- In the 480 px drawer the card has two label and value pairs per row, and at 390 px one.
 
 ### Unchanged
 
 - The accessible names of set fields, and "Assignee: Unassigned" and "Priority: None" for empty ones.
-- The menus, the popovers, their keys, the toasts and the stamps line.
+- The menus, the popovers, their keys and the toasts. The stamps keep their times and the reporter's avatar and name.
 - `A`, `P` and `L` in `useDrawerShortcuts.js` call `openField` as today.
 
 ## Acceptance Criteria
@@ -89,6 +135,7 @@ Flex.ticket-meta-fields (wrap, gap small, role group, "Ticket fields")
 6. `A`, `P` and `L` open the Assignee, Priority and Labels fields; their tooltips end with the key and they carry `aria-keyshortcuts`.
 7. A viewer without write access sees the same fields, order and placeholders as plain text.
 8. Points can be cleared from the drawer (an empty Points field saved), the CLI (`edit --points ""`), MCP (`clear_points`) and the API (`"points": null`); the ticket file loses its `points:` key and the chip reads "No points".
+9. The fields and the stamps show in a card of label and value rows. With the drawer at 680 px or wider the card is a 232 px column beside the description that stays in view while the description scrolls; narrower it is under the title, two pairs per row from 460 px and one below that or on a phone. Links, Documents and Comments stay full width.
 
 ## Verification Plan
 
@@ -99,10 +146,15 @@ Flex.ticket-meta-fields (wrap, gap small, role group, "Ticket fields")
 
 ### VP-2: The fields on the running board (covers AC 1 to 8)
 - **Preconditions:** a scratch board served from this branch's build, with a ticket that has every field set and a ticket with none of them set.
-- **Expectations:** both tickets show the six chips in the same order; the empty one shows the dim placeholders with no priority mark; setting and clearing points, a due date and a label from the empty chips keeps every chip in place; `A`, `P` and `L` open their fields and the tooltips show the keys; no Add chip; at 390 px the row wraps in order with no page scroll; a read-only board (served with `--host` set to the machine's LAN address and opened at that address) shows the same row as plain text.
+- **Expectations:** both tickets show the six chips in the same order; the empty one shows the dim placeholders with no priority mark; setting and clearing points, a due date and a label from the empty chips keeps every chip in place; `A`, `P` and `L` open their fields and the tooltips show the keys; no Add chip; at 390 px the card shows one pair per row, in order, with no page scroll; a read-only board (served with `--host` set to the machine's LAN address and opened at that address) shows the same row as plain text.
 - **Verified when:** each expectation is observed on the running board at 1440 px and 390 px, and the user sees the look in both themes.
 
 ### VP-3: Clearing points in every layer (covers AC 8)
 - **Preconditions:** the Go and web test suites run.
 - **Expectations:** the domain clear removes `points:` and refuses points with a clear; `PATCH` with `"points": null` clears and without `points` keeps; MCP `clear_points` clears; `edit --points ""` clears and `--points abc` is refused; `savePoints` with an empty field sends `points: null` only when the ticket has points.
 - **Verified when:** `go test ./...` and `npx vitest run` pass with tests covering each expectation, and `diskette edit CODE --points ""` on a scratch board removes the key from the file.
+
+### VP-4: The fields card and the body layout (covers AC 9)
+- **Preconditions:** a scratch board served from this branch's build, with a ticket that has every field set, a long description and a link.
+- **Expectations:** `useTicketBodyLayout` gives one pair below 460 px, two from 460 px, the side from 680 px and never on a phone; `PageBody` puts the aside first in the DOM and builds the two columns when beside; on the board, the card is beside the description in a drawer widened to 760 px and stays in view while the description scrolls, under the title at 480 px with two pairs per row and at 390 px with one; Links, Documents and Comments are full width in every layout.
+- **Verified when:** `npx vitest run` passes with tests for the layout rule and `PageBody`, and each expectation is observed on the running board at 760 px, 480 px and 390 px.

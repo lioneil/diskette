@@ -4,8 +4,8 @@ type: feature
 priority: Medium
 reporter: lioneil
 created: 2026-11-02T00:55:19+08:00
-updated: 2026-11-10T18:10:08+08:00
-points: 5
+updated: 2026-11-11T09:56:15+08:00
+points: 8
 sprint: SPRINT-0004
 rank: 19121
 ---
@@ -32,6 +32,7 @@ As someone working tickets in the drawer, I want every field in the same place o
 4. [ ] The Add menu ("Add a field") is removed, with the code that only it used (`lateItems`, `pickLate`, `ADD_LABEL`, `ADD_ICON` and the `late` menu in `useTicketFields.js` and `TicketMeta.vue`).
 5. [ ] Points, Due date and Labels open their popovers from their chips whether set or empty, as they do today once set.
 6. [ ] `A`, `P` and `L` open the Assignee, Priority and Labels fields as today.
+7. [ ] The fields and the stamps (who opened the ticket, when it last changed) show in a card of label and value rows. When the drawer is 680 px or wider, the card is a 232 px column beside the description and stays in view while the description scrolls. Narrower, it is under the title, with two label and value pairs per row from 460 px and one below that or on a phone. Links, Documents and Comments stay full width below.
 
 ### Feature checklist
 
@@ -49,23 +50,23 @@ N/A
 
 #### Keyboard navigation
 
-Tab moves through the five fields in the order above. Each field keeps its keys: Enter, Space or the down arrow opens its menu or popover, Escape closes and returns focus to the chip, and the arrows step a closed menu as today.
+Tab moves through the fields in the order above, from the title, before the description, whether the card is beside the description or under the title. Each field keeps its keys: Enter, Space or the down arrow opens its menu or popover, Escape closes and returns focus to the chip, and the arrows step a closed menu as today.
 
 #### Accessibility
 
-Each chip keeps its accessible name ("Assignee: lioneil", "Points: 3"), with no key in it. The `title` of each dropdown ends with its shortcut in parentheses: "Assignee: lioneil (A)", "Priority: High (P)", "Labels: ui, drawer (L)", and `aria-keyshortcuts` carries `A`, `P` and `L`. Points and Due date have no shortcut, so their titles have no key. The placeholders use `--text-dim`, which passes 4.5:1 in both themes. No new motion.
+Each chip keeps its accessible name ("Assignee: lioneil", "Points: 3"), with no key in it. The `title` of each dropdown ends with its shortcut in parentheses: "Assignee: lioneil (A)", "Priority: High (P)", "Labels: ui, drawer (L)", and `aria-keyshortcuts` carries `A`, `P` and `L`. Points and Due date have no shortcut, so their titles have no key. The card is a group named "Ticket fields", and each row has a visible label (a `dt`) beside its chip. The placeholders and labels use `--text-dim`, which passes 4.5:1 in both themes. No new motion.
 
 #### Components and styling
 
-Changes `TicketMeta.vue` and `useTicketFields.js`; reuses `FieldChip.vue` (`.field-chip`). The drawer layout mockup under DEV-0060's `progress/mockup/` covers this ticket and was approved on 2026-11-10.
+Changes `TicketMeta.vue` and `useTicketFields.js`; reuses `FieldChip.vue` (`.field-chip`). The drawer layout mockup under DEV-0060's `progress/mockup/` covers this ticket and was approved on 2026-11-10. The side card mockup under this ticket's `progress/mockup-side-card/` was approved on 2026-11-11. New: `PageBody` (containers: main content with an `#aside` slot beside or above it), `DescriptionItem` (containers: one term and its details), `TicketStamps` (ticket: who opened it and when), `useTicketBodyLayout` (the layout from the drawer's width). `DescriptionList` gains `size` and `align`, and `FieldChip` gains `flush`. The card is a `Sheet` with a border and `--radius-sm` corners.
 
 #### Responsive layout
 
-At 1440 px the five fields fit on one row. At 390 px they wrap in the same order. No sideways page scroll.
+With the drawer at 680 px or wider, the card is beside the description. At the 480 px default it is under the title with two pairs per row, and at 390 px it is under the title with one pair per row. No sideways page scroll.
 
 #### Read-only board
 
-A viewer without write access sees the same five fields in the same order, with the placeholders, as plain text.
+A viewer without write access sees the same card, rows and placeholders, with the values as plain text.
 
 #### Empty, loading and error states
 
@@ -94,6 +95,7 @@ The `diskette edit --help` text for `--points`: "story points, or empty to clear
 
 ### Additional Information
 
+- The card, beside the description in a wide drawer, was added on 2026-11-11, decided with the user from the side card mockup; points 5 to 8.
 - Clearing points was added on 2026-11-10, when the browser check found no way back to "No points" in any layer; decided with the user.
 - Requested on 2026-11-02. Decided with the user: every field always shows, and the Add menu goes.
 - Blocked by DEV-0061, which takes Sprint and Parent out of the fields. Related: DEV-0060, DEV-0062, DEV-0064.

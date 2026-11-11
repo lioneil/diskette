@@ -10,6 +10,8 @@ Feature plan. Spec: `DEV-0063-spec-show-every-field-in-the-drawer-in-a-fixed-ord
 - Read only: `web/src/components/ticket/FieldChip.vue`: `shortcut` prop, `tip` computed and the `aria-keyshortcuts` binding, which already give the tooltip key and the attribute.
 - Modify: `internal/domain/update.go` (`Edit`, `Update`), `internal/httpserver/writes.go` (`editRequest` and the PATCH handler's `domain.Edit`), `internal/mcpserver/tools.go` (the edit input struct and its `domain.Edit`), `internal/cli/edit.go` (the `--points` flag): clearing points.
 - Test: `internal/domain/domain_test.go`, `internal/httpserver/writes_test.go`, `internal/mcpserver/server_test.go`, `internal/cli/edit_test.go`, `web/tests/useTicketFieldsOpen.test.js`.
+- Create: `web/src/components/containers/PageBody.vue`, `web/src/components/containers/DescriptionItem.vue`, `web/src/components/ticket/TicketStamps.vue`, `web/src/composables/useTicketBodyLayout.js`: the card beside the description.
+- Modify: `web/src/components/containers/DescriptionList.vue` (`size`, `align`), `web/src/components/ticket/FieldChip.vue` (`flush`), `web/src/components/ticket/ItemDetail.vue` (the `TicketMeta` and `BodyEditor` lines in the body's template).
 - Read only: `web/src/composables/useDrawerShortcuts.js`: `A`, `P` and `L` call `fields.value?.openField('assignee' | 'priority' | 'labels')`; unchanged.
 
 ## Confidence notes
@@ -27,8 +29,10 @@ Feature plan. Spec: `DEV-0063-spec-show-every-field-in-the-drawer-in-a-fixed-ord
 - An empty Priority has no `PriorityMark`. Points and Labels have no glyph. Due keeps `IconCalendar` set or empty.
 - `shortcut` "A" on Assignee, "P" on Priority, "L" on Labels; none on Points, Due date or Type.
 - Every chip in the row keeps `variant="ghost"`.
-- Visible changes the user approved, and no others: the new order; the dim placeholders (an empty Priority reads "No priority" with no mark, where it read a bold "None"); no Add chip; the "(A)", "(P)" and "(L)" tooltip keys; the row wraps in order at narrow widths.
+- Visible changes the user approved, and no others: the new order; the dim placeholders (an empty Priority reads "No priority" with no mark, where it read a bold "None"); no Add chip; the "(A)", "(P)" and "(L)" tooltip keys; the card of label and value rows with the stamps as its last rows, beside the description from a 680 px drawer and under the title below that.
 - Clearing points, exactly: domain `Edit.ClearPoints bool` removes the `points:` key; `ClearPoints` with `Points` is refused as a validation error "give points or clear them, not both"; HTTP `"points": null` clears and an absent `points` keeps; MCP `clear_points` (jsonschema "remove the story points"); CLI `--points ""` clears, help "story points, or empty to clear", a value that is not a whole number refused as a validation error "points must be a whole number"; the drawer sends `{ points: null }` with the toast "<CODE> has no points".
+- The card, exactly: a `Sheet` with `border`, `rounded="small"`, `bg-color="surface"`, padding 6px 12px; rows in a `DescriptionList` `size="small"`, `align="center"`, `gap="x-small"`, `column-gap="small"`, columns `76px minmax(0, 1fr)` (one pair) or `64px minmax(0, 1fr) 64px minmax(0, 1fr)` (two pairs); terms Assignee, Priority, Points, Due date, Labels, Type, then a `Divider` and the stamps (Opened, Updated); every value chip `flush`. Beside from a drawer width of 680 px, two pairs from 460 px, one pair below 460 px or on a phone; the aside 232 px wide, 20 px from the description, sticky 16 px from the top. Links, Documents and Comments outside the `PageBody`, full width.
+- Componentize: the layout is `PageBody` (containers), a term and its value is `DescriptionItem` (containers), the stamps are `TicketStamps` (ticket). No layout or repeated markup written inline in `ItemDetail.vue` or `TicketMeta.vue`.
 - Code and comments name no ticket codes, tasks or specs. Commits are Conventional Commits subjects with no trailer and no attribution of any kind.
 
 ## Phase 1: Every field in a fixed order
@@ -201,6 +205,75 @@ Covered by: User Testing Guide steps 2 to 9.
 1. `cd /storage/development/lioneil/diskette && gofmt -l . && go vet ./... && go test ./... && cd web && npx vitest run`: all pass.
 2. On the scratch board in `/tmp/diskette-board` (set up in the User Testing Guide's Setup), run `/tmp/diskette edit DEV-0063 --points ""`, then `grep -c '^points:' "$(/tmp/diskette find DEV-0063 | cut -f2)"` prints 0. Put it back with `/tmp/diskette edit DEV-0063 --points 5`.
 
+## Phase 3: The fields card beside the description
+
+### Task 5: The layout rule and the building blocks
+
+**Kind:** core (the layout rule decides where the fields are at every drawer width)
+**Breaking cases:** widths 459, 460, 679 and 680 must give one pair, two pairs, two pairs and the side (inputs at the edges, targets an off-by-one comparison); a phone at 1000 px must give one pair and no side (the phone flag over the width, targets a rule that reads the width alone)
+
+**Files:**
+- Create: `web/src/composables/useTicketBodyLayout.js`, `web/src/components/containers/PageBody.vue`, `web/src/components/containers/DescriptionItem.vue`
+- Modify: `web/src/components/containers/DescriptionList.vue`, `web/src/components/ticket/FieldChip.vue`, `web/src/composables/useTicketFields.js` (`CHIP`)
+- Test: `web/tests/useTicketBodyLayout.test.js`, `web/tests/PageBody.test.js`, `web/tests/DescriptionItem.test.js`, `web/tests/FieldChip.test.js`, `web/tests/useTicketFieldsOpen.test.js`
+
+**Interfaces:**
+- Produces: `useTicketBodyLayout({ width: MaybeRefOrGetter<number>, phone: MaybeRefOrGetter<boolean> }) -> { beside: ComputedRef<boolean>, columns: ComputedRef<1 | 2> }`, where `beside = !phone && width >= 680` and `columns = beside || phone || width < 460 ? 1 : 2`.
+- Produces: `PageBody` props `beside: Boolean` (default false), `asideWidth: String` (default `'232px'`); slots `aside` and default.
+- Produces: `DescriptionItem` props `term: String`, `muted: Boolean`; default slot.
+- Produces: `DescriptionList` props `size: 'default' | 'small'` (default `'default'`; `small` sets `font-size: var(--fs-xs)`) and `align: 'stretch' | 'start' | 'center' | 'baseline'` (default `'stretch'`; sets `align-items`).
+- Produces: `FieldChip` prop `flush: Boolean`.
+- Produces: each entry of `chips` from `useTicketFields` gains `term`: `'Points'`, `'Due date'` or `'Labels'`.
+
+- [ ] **Step 1: Tests first.**
+  - `useTicketBodyLayout.test.js`: width 459 gives `{ beside: false, columns: 1 }`, 460 gives `{ false, 2 }`, 679 gives `{ false, 2 }`, 680 gives `{ true, 1 }`, and `phone: true` at 1000 gives `{ false, 1 }`.
+  - `PageBody.test.js` (happy-dom, mount like `web/tests/Toolbar.test.js`): the aside slot's element comes before the default slot's in the DOM; with `beside` the root's `--grid-template` style is `minmax(0, 1fr) 232px`; without it there is no `--grid-template`.
+  - `DescriptionItem.test.js`: inside a `DescriptionList`, renders a `dt` with the term and a `dd` with the slot; `muted` gives the term `description-term-muted`.
+  - `FieldChip.test.js`: `flush` adds `field-chip-flush`.
+  - `useTicketFieldsOpen.test.js`: the three chips' `term` are `Points`, `Due date`, `Labels`.
+- [ ] **Step 2: Run them, watch them fail:** `cd /storage/development/lioneil/diskette/web && npx vitest run tests/useTicketBodyLayout.test.js tests/PageBody.test.js tests/DescriptionItem.test.js tests/FieldChip.test.js tests/useTicketFieldsOpen.test.js`. A missing file is not a failure: add each new file as an empty stub first. Record the first assertion failure as `Failure seen`.
+- [ ] **Step 3: Implement.**
+  - `useTicketBodyLayout.js`: the two computeds above with `toValue`, the 680 and 460 as named constants with a one line comment each, and JSDoc as in `useTicketMeta.js`.
+  - `PageBody.vue`: a `Grid` (`template` and `gap` props: `x-large` when beside, `large` when not) holding `Block.page-body-aside` then `Block.page-body-main`. When beside, the aside is `grid-column: 2; grid-row: 1; position: sticky; top: 16px; align-self: start` and the main is `grid-column: 1; grid-row: 1; min-width: 0`. The top comment says the aside comes first in the DOM so it is reached first, and is drawn on the right when beside.
+  - `DescriptionItem.vue`: `div.description-item` with `display: contents`, holding `DescriptionTerm :muted` with the term and `DescriptionDetails` with the slot.
+  - `DescriptionList.vue`: the two props, as classes `description-list-small` and `description-list-align-<value>` (or one more custom property, following the file's `style` computed).
+  - `FieldChip.vue`: `.field-chip-flush { margin-inline-start: -8px }` and `.field-chip-flush.field-chip-prepended { margin-inline-start: -5px }`, the prop documented "Pulls the chip left by its own padding, so its content starts at the edge of the text around it."
+  - `useTicketFields.js`: `term` in each `CHIP` entry and in the `chips` JSDoc type.
+- [ ] **Step 4: Run them, watch them pass**, then `npm run lint && npm run lint:rules && npx vitest run && npm run build`.
+- [ ] **Step 5: Commit:** `git commit -m "feat(web): add the page body layout, description items and flush field chips"`.
+
+### Task 6: The fields card in the drawer
+
+**Kind:** peripheral (template and style)
+**Breaking cases:** a ticket with four labels in the side card must wrap the labels inside the Labels row (a long value in a narrow column, targets a chip that does not wrap); dragging the drawer from 480 px to 760 px and back must move the card beside the description and back under the title without a reload, with the popover still opening from its chip (a sequence of resizes, targets a layout decided once)
+
+**Files:**
+- Create: `web/src/components/ticket/TicketStamps.vue`
+- Modify: `web/src/components/ticket/TicketMeta.vue`, `web/src/components/ticket/ItemDetail.vue`
+- Test: `web/tests/TicketStamps.test.js`, `web/tests/TicketMeta.test.js`
+
+**Interfaces:**
+- Consumes: `useTicketBodyLayout`, `PageBody`, `DescriptionItem`, `DescriptionList` `size` and `align`, `FieldChip` `flush` and `chips[].term`, with the signatures in Task 5; `useTicketMeta(ticket) -> { prio, stamps: ComputedRef<Array<{ label: string, iso: string }>> }`; `stack.ticket.width: ComputedRef<number>` and `isPhone` in `ItemDetail.vue`.
+- Produces: `TicketMeta` prop `columns: 1 | 2` (default 2); `TicketStamps` props `ticket` and `columns: 1 | 2`.
+
+- [ ] **Step 1: TicketStamps.** `DescriptionList size="small" align="center" :columns` (the same two column strings as the card), one `DescriptionItem :term="s.label" muted` per stamp. The Opened row, when the ticket has a reporter, shows the reporter's small `Avatar`, the name, ", " and the `RelativeTime`; every other row shows the `RelativeTime`. The times keep today's dotted underline (`.ticket-meta-time` moves here as `.ticket-stamps-time`), and the text is `--text-dim`. Test: the Opened row holds the reporter's name and the Updated row a time.
+- [ ] **Step 2: The card.** In `TicketMeta.vue` the root `Block` becomes `Sheet ref="rootBox" border rounded="small" bg-color="surface" role="group" aria-label="Ticket fields" class="ticket-meta"` (`padding: 6px 12px`), keeping `@focusout="flushStep"`. Inside, `Flex direction="column" gap="small"` holds a `DescriptionList size="small" align="center" gap="x-small" column-gap="small"` with `columns` `'76px minmax(0, 1fr)'` for 1 and `'64px minmax(0, 1fr) 64px minmax(0, 1fr)'` for 2, a `Divider`, and `TicketStamps`. The list holds, in order, `DescriptionItem term="Assignee" muted`, `term="Priority"`, one per `chips` entry with `:term="c.term"`, and `term="Type"`, each wrapping today's `FieldChip` with `flush` added; every other chip prop, slot and event is unchanged. The labels `Flex` inside the Labels chip gains `wrap`. Remove `Flex.ticket-meta-fields`, the stamps `Flex`, `.ticket-meta-fields`, `.ticket-meta-stamps` and its media query. The header comment describes the card. The `Teleport` popover is unchanged. Update `TicketMeta.test.js` for the card: the terms read Assignee, Priority, Points, Due date, Labels, Type, Opened, Updated in order, and `columns: 1` sets the one pair template.
+- [ ] **Step 3: The body.** In `ItemDetail.vue`, `const layout = useTicketBodyLayout({ width: stack.ticket.width, phone: isPhone })`, and the `TicketMeta` and `BodyEditor` lines become `PageBody :beside="layout.beside.value"` with `<template #aside><TicketMeta ref="fields" :ticket="shown" :writes="writes" :columns="layout.columns.value" /></template>` and the `BodyEditor` as its default slot. The Links, Documents and Comments sections stay after it, outside it. `ref="fields"` keeps working for `useDrawerShortcuts`.
+- [ ] **Step 4: Check:** `cd /storage/development/lioneil/diskette/web && npm run lint && npm run lint:rules && npx vitest run && npm run build`.
+- [ ] **Step 5: Commit:** `git commit -m "feat(web): show the drawer's fields in a card beside the description"`.
+
+Covered by: `TicketStamps.test.js`, `TicketMeta.test.js`, User Testing Guide steps 1, 2 and 9 to 11.
+
+### Testing
+
+- [ ] **Unit** · the layout rule at 459, 460, 679, 680 and on a phone; `PageBody` order and template; `DescriptionItem`; `FieldChip` `flush`; the chips' `term`; `TicketStamps`; the card's terms and columns.
+- [x] **Feature** · N/A: the board is checked running, in the User Testing Guide.
+- [ ] **Verification** · Spec VP-4, and VP-1 and VP-2 again for the card: tick only after each Verified when holds.
+
+##### Manual *(covers VP-4)*
+1. `cd /storage/development/lioneil/diskette/web && npm run lint && npm run lint:rules && npx vitest run && npm run build`: all pass.
+2. Drive User Testing Guide steps 1, 2 and 9 to 11 at 760 px, 480 px and 390 px.
+
 ## User Testing Guide
 
 ### Setup
@@ -208,19 +281,21 @@ Covered by: User Testing Guide steps 2 to 9.
 2. Copy the repository to a scratch folder, fill every field on DEV-0063, and take the priority off DEV-0005: `rsync -a --exclude node_modules --exclude .git --exclude web ./ /tmp/diskette-board/ && cd /tmp/diskette-board && /tmp/diskette edit DEV-0063 --assignee lioneil --priority High --points 5 --due 2026-11-03 --label ui --label drawer && sed -i '/^priority:/d' "$(/tmp/diskette find DEV-0005 | cut -f2)"`.
 3. Serve it in the foreground: `/tmp/diskette serve --port 7791`, then open http://127.0.0.1:7791/board/DEV-0063.
 
-### Walkthrough *(covers VP-2, VP-3)*
-1. DEV-0063's fields row reads, left to right: lioneil (avatar), High (priority mark, bold), 5 points, Due Nov 3 (calendar glyph, red because it is overdue), the ui and drawer label chips, Feature (type glyph). No dashed Add chip.
-2. Open http://127.0.0.1:7791/board/DEV-0005: the row reads "Unassigned" (empty avatar), "No priority" (no mark), "No points", "No due date" (calendar glyph), "No labels", Feature. Every placeholder is in the dim text color, and the chips are in the same places as on DEV-0063.
+### Walkthrough *(covers VP-2, VP-3, VP-4)*
+1. DEV-0063's drawer opens at its default 480 px width (if it is wider, drag its left edge back, or double-click the edge to reset it). Under the title is a bordered card of rows, two label and value pairs per row: Assignee lioneil (avatar), Priority High (priority mark, bold), Points 5 points, Due date Due Nov 3 (calendar glyph, red because it is overdue), Labels with the ui and drawer label chips, Type Feature (type glyph). After a divider: Opened, with the avatar, "lioneil" and a time, and Updated with a time. Every value starts at the same edge. No dashed Add chip. The description starts under the card.
+2. Open http://127.0.0.1:7791/board/DEV-0005: the card's values read "Unassigned" (empty avatar), "No priority" (no mark), "No points", "No due date" (calendar glyph), "No labels", Feature. Every placeholder is in the dim text color, and the rows are in the same places as on DEV-0063.
 3. Hover each chip on DEV-0005: the tooltips read "Assignee: Unassigned (A)", "Priority: None (P)", "Points: none", "Due: none", "Labels: none (L)", "Type: Feature".
 4. Click "No points", type 8, press Enter: the toast confirms, the chip reads "8 points", and no chip appears, disappears or changes place in the order. Click it again, clear the field, press Enter: the toast reads "DEV-0005 has no points" and the chip reads "No points" again.
 5. Click "No due date", pick 2026-11-27, press Enter: the chip reads "Due Nov 27" in the normal text color. Click it and press "Clear date": it reads "No due date" again, in the same place.
 6. Press `L`: the labels popover opens under the "No labels" chip. Add the label `qa`, press Escape: the chip shows the `qa` label chip and focus is back on it. Press `L` again, remove `qa`, press Escape: "No labels" again.
 7. Press `P`: the Priority menu opens; pick Low. The chip shows the Low mark and a bold "Low". Press `A` and click lioneil (the menu opens on the checked "Unassigned"): the avatar and "lioneil" show.
 8. Press Tab from the title until the Assignee chip is focused; the next Tabs go Priority, Points, Due date, Labels, Type, in that order, each with the focus ring.
-9. Narrow the window to about 390 px: the row wraps onto two lines in the same order, and the page does not scroll sideways.
-10. In a terminal in `/tmp/diskette-board`, run `/tmp/diskette edit DEV-0063 --points ""`: within a second, DEV-0063's Points chip reads "No points" on the open board without a reload. Run `/tmp/diskette edit DEV-0063 --points 5` to put it back.
-11. Switch to the dark theme in Settings and repeat steps 1 and 2: the placeholders are dim and readable.
-12. Read-only, on a second device such as a phone: stop the server, start it with `/tmp/diskette serve --port 7791 --host <this machine's LAN address>` (find it with `hostname -I`), and open `http://<LAN address>:7791/board/DEV-0005` on the other device: the same six fields in the same order, as plain text, with the placeholders, and none opens a menu or a popover.
+9. Drag the drawer's left edge until the drawer is about 760 px wide: the card moves to a column right of the description, one pair per row, and the title runs across both. Links, Documents and Comments below are full width. Press `L`: the labels popover opens under the Labels chip in the side card; press Escape.
+10. Open http://127.0.0.1:7791/board/DEV-0063, whose description is long, and scroll the drawer body: the card stays 16 px below the top while the description scrolls, and scrolls away with it when the Links section comes up. Add the labels `accessibility` and `keyboard` with `L`: the four labels wrap onto a second line inside the Labels row. Remove both again.
+11. Drag the drawer back to 480 px: the card is under the title again, two pairs per row. Narrow the window to about 390 px: the card shows one pair per row in the same order, and the page does not scroll sideways.
+12. In a terminal in `/tmp/diskette-board`, run `/tmp/diskette edit DEV-0063 --points ""`: within a second, DEV-0063's Points chip reads "No points" on the open board without a reload. Run `/tmp/diskette edit DEV-0063 --points 5` to put it back.
+13. Switch to the dark theme in Settings and repeat steps 1 and 2: the card's border, the labels and the placeholders are dim and readable.
+14. Read-only, on a second device such as a phone: stop the server, start it with `/tmp/diskette serve --port 7791 --host <this machine's LAN address>` (find it with `hostname -I`), and open `http://<LAN address>:7791/board/DEV-0005` on the other device: the same card with the same rows in the same order, the values as plain text, with the placeholders, and none opens a menu or a popover.
 
 ### Cleanup
 1. Stop the server with Ctrl+C and delete `/tmp/diskette-board`.
