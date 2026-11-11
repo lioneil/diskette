@@ -30,8 +30,9 @@ As someone reading a ticket in a wide drawer, I want the description to run unde
 2. [ ] The card scrolls with the description; it is not sticky.
 3. [ ] With the drawer narrower than 680 px, on a phone, or while the description is being edited, the card runs across under the title: three label and value pairs per row from 680 px (while editing), two from 460 px, and one below 460 px or on a phone. The editor gets the full width.
 4. [ ] Links, Documents and Comments start below both the card and the description, full width, in every layout.
-5. [ ] The description's hover fill stops at the card's gap: no gray band shows round the card while the description is hovered.
+5. [ ] The description's hover fill and its focus ring stop at the card's gap on every side: no gray band and no ring line shows round or across the card.
 6. [ ] The side column layout and its sticky card are removed, with the code that only they used.
+7. [ ] `A`, `P` and `L` open their fields when the drawer is scrolled, and the menu stays open.
 
 ### Feature checklist
 

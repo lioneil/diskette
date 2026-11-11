@@ -9,6 +9,10 @@
 - **Wrap is a float in the main content's flow.** `PageBody`'s root is `display: flow-root`, so the sections that follow start below the card and the description. In `wrap`, the aside floats to the inline end and the main content keeps the same block formatting context, so its lines run round the card. Blocks in the description that start a formatting context of their own (code blocks with `overflow`, tables, the task list's flex rows) are laid out beside the card at the narrower width.
 - **The card's gap hides the hover fill.** In `wrap`, the gap round the card is the aside's padding (24 px on the inline start, 14 px below) on a `--surface` fill, in place of a margin. A float is painted above the backgrounds of the blocks it sits in and below their text, so the description's gray hover fill stops at the gap and the text is untouched.
 - **No sticky.** The card scrolls with the description.
+- **The gap covers the description's overhang.** The description's read block reaches 7 px above and 11 px past its text (`BodyEditor.vue` `.body-editor-editable`, `margin: -7px -11px`), so its hover fill showed in strips above and right of the card. `PageBody` takes `bleedBlock` and `bleedInline` (how far the main content's boxes reach past its top and its inline end), and the wrapped aside reaches that far with a negative margin and covers it with its fill; `ItemDetail.vue` passes `7px` and `11px`. While the title is being edited, the bottom of its focus glow is hidden across the card's width. Found by the review on 2026-11-11.
+- **An inset focus ring on the description.** An outline paints above floats, so the description's focus ring ran across or round the card. It is drawn as an inset ring (`box-shadow: inset 0 0 0 var(--focus-width) var(--accent)`), which the card's gap hides as it hides the hover fill. The ring sits just inside the description's box at every width. Chosen by the user on 2026-11-11.
+- **Keys open their menus after the scroll.** `A`, `P` and `L` scroll the chip into view, then open it on the next frame, since the scroll would close a menu opened in the same frame. The wrapped card scrolls away with the text, which made this common. Found by the review on 2026-11-11.
+- **Images and diagrams beside the card.** An image-only paragraph and a diagram start a formatting context of their own, so near the top they scale to the width beside the card where they would drop below it.
 - **Editing state.** `BodyEditor` exposes `isEditing` next to `edit`, and `ItemDetail.vue` passes it to `useTicketBodyLayout`.
 - **Read-only board.** A viewer without write access cannot open the editor, so from 680 px the card is always wrapped.
 
@@ -61,7 +65,8 @@ ItemDetail                 layout = useTicketBodyLayout({ width: stack.ticket.wi
 - From 680 px, while reading: the card is at the top right of the description, and the text runs beside it and then under it at full width. The card is no longer sticky.
 - From 680 px, while editing: the card runs across under the title with three pairs per row, and the editor is full width below it.
 - Below 680 px and on a phone: unchanged.
-- Hovering the description shows its gray fill up to the card's gap and no further.
+- Hovering the description shows its gray fill up to the card's gap and no further, on every side.
+- The description's keyboard focus ring is an inset ring, at every width.
 
 ### Unchanged
 
@@ -75,8 +80,9 @@ ItemDetail                 layout = useTicketBodyLayout({ width: stack.ticket.wi
 2. The card scrolls with the description; it is not sticky.
 3. Narrower than 680 px, on a phone, or while the description is being edited, the card runs across under the title: three pairs per row from 680 px, two from 460 px, one below 460 px or on a phone; the editor gets the full width.
 4. Links, Documents and Comments start below both the card and the description, full width, in every layout.
-5. The description's hover fill stops at the card's gap.
+5. The description's hover fill and its focus ring stop at the card's gap, on every side.
 6. The side column layout and its sticky card are removed, with the code that only they used.
+7. `A`, `P` and `L` open their fields when the drawer is scrolled, and the menu stays open.
 
 ## Verification Plan
 
@@ -85,7 +91,7 @@ ItemDetail                 layout = useTicketBodyLayout({ width: stack.ticket.wi
 - **Expectations:** `useTicketBodyLayout` gives `wrap` with one pair from 680 px when not editing, `top` with three pairs at 680 px while editing, two pairs from 460 px to 679 px, one pair below 460 px, and `top` with one pair on a phone at any width; `PageBody` puts the aside first in the DOM and marks `wrap` and `top` apart; `TicketMetaList` builds the three pair template; no `beside` prop or side column style is left.
 - **Verified when:** `npm test`, `npm run lint`, `npm run lint:rules` and `npm run build` in `web/` pass, with tests for each expectation.
 
-### VP-2: The layouts on the running board (covers AC 1 to 5)
+### VP-2: The layouts on the running board (covers AC 1 to 5, 7)
 - **Preconditions:** a scratch board served from this branch's build, with a ticket that has every field set, a long description with a code block, and a link.
-- **Expectations:** at 760 px the card is at the top right of the description and the text runs under it; scrolling moves the card with the text; the hover fill stops at the gap; opening the editor puts the card across with three pairs and the editor full width, and closing it puts the card back; at 480 px and 390 px the card is across with two and one pairs; Links, Documents and Comments are full width in every case; no sideways page scroll.
+- **Expectations:** at 760 px the card is at the top right of the description and the text runs under it; scrolling moves the card with the text; the hover fill and the focus ring stop at the gap on every side; `A` and `P` from a scrolled drawer open menus that stay open; a code block and a table near the top narrow beside the card; opening the editor puts the card across with three pairs and the editor full width, and closing it puts the card back; at 480 px and 390 px the card is across with two and one pairs; Links, Documents and Comments are full width in every case; no sideways page scroll.
 - **Verified when:** each expectation is observed on the running board, and the user sees the look in both themes.

@@ -26,6 +26,7 @@ Feature plan. Spec: `DEV-0152-spec-wrap-the-description-round-the-drawer-s-field
 - `wrap`, exactly: the root `display: flow-root`; the aside `float: inline-end`, `width: calc(<asideWidth> + 24px)`, `padding: 0 0 14px 24px`, `background: var(--surface)`, with the card 232 px wide inside it; no sticky. `top`: the aside full width with 16 px below it.
 - `TicketMetaList` three pair template, exactly: `'64px minmax(0, 1fr) 64px minmax(0, 1fr) 64px minmax(0, 1fr)'`.
 - `BodyEditor` exposes `{ edit, isEditing }`.
+- `PageBody` `bleedBlock` and `bleedInline` (default `'0px'` each); `ItemDetail.vue` passes `7px` and `11px`. The description's focus ring is `box-shadow: inset 0 0 0 var(--focus-width) var(--accent)`. `openField` opens the chip in a `requestAnimationFrame` after `scrollIntoView`. Image-only paragraphs and `.markdown-diagram` are `display: flow-root`.
 - Componentize: the layout stays in `PageBody`; nothing about the float is written in `ItemDetail.vue`, `TicketMeta.vue` or `BodyEditor.vue`.
 - Visible changes the user approved, and no others: from 680 px the card wraps in the description and scrolls with it; while editing it is across with three pairs and the editor is full width; the description's hover fill stops at the card's gap. Below 680 px and on a phone nothing changes.
 - Code and comments name no ticket codes, tasks or specs. Commits are Conventional Commits subjects with no trailer and no attribution of any kind.
@@ -75,7 +76,7 @@ Feature plan. Spec: `DEV-0152-spec-wrap-the-description-round-the-drawer-s-field
 - [ ] **Step 2: Check:** `npm run lint && npm run lint:rules && npx vitest run && npm run build`, and `grep -rn "beside" web/src` prints nothing about the layout.
 - [ ] **Step 3: Commit:** `git commit -m "feat(web): lay the drawer's fields out from the editing state"` with this task's files.
 
-Covered by: User Testing Guide steps 1 to 7.
+Covered by: User Testing Guide steps 1 to 8.
 
 ### Testing
 
@@ -97,12 +98,13 @@ Covered by: User Testing Guide steps 1 to 7.
 ### Walkthrough *(covers VP-2)*
 1. Drag the drawer's left edge until the drawer is about 760 px wide. The card is at the top right of the description, and the description's text runs beside it, then under it at the full width. The title runs across above both.
 2. Scroll the drawer body: the card moves up with the text and leaves the view. Links, Documents and Comments, further down, are full width.
-3. Scroll back up and hover the description: its gray hover fill reaches the card's gap and stops there; no gray shows between the card and the text.
+3. Scroll back up and hover the description: its gray hover fill reaches the card's gap and stops there on every side, with no gray above or right of the card. Press Tab from the title until the description is focused: its focus ring runs inside the description's edges and stops at the card's gap too.
 4. Click the description to edit it: the card moves above the editor and runs across with three pairs per row (Assignee, Priority, Points; Due date, Labels, Type; then Opened and Updated), and the editor and its toolbar are full width. Press Escape: the card is back at the top right and the text runs round it again.
-5. Press `L`: the labels popover opens under the Labels chip in the wrapped card. Press Escape.
-6. Drag the drawer back to 480 px: the card is under the title with two pairs per row, and the description is full width below it. Narrow the window to about 390 px: one pair per row, and the page does not scroll sideways.
-7. Switch to the dark theme in Settings and repeat step 1: the card's border and the gap round it match the drawer's background.
-8. Read-only, on a second device such as a phone: stop the server, start it with `/tmp/diskette serve --port 7791 --host <this machine's LAN address>` (find it with `hostname -I`), and open `http://<LAN address>:7791/board/DEV-0063` on the other device in a wide window: the card is wrapped in the description, with plain text values.
+5. Scroll the drawer body down until the card is out of view, then press `P`: the drawer scrolls the card back into view and the Priority menu opens and stays open. Press Escape. Press `L`: the labels popover opens under the Labels chip in the wrapped card. Press Escape.
+6. Open the description editor, add a fenced code block with a long line and a small table as the description's first lines, and save: both narrow beside the card. While the editor is open, click another ticket on the board: its drawer shows the card wrapped again. Go back to DEV-0063 and undo the description change with the editor.
+7. Drag the drawer back to 480 px: the card is under the title with two pairs per row, and the description is full width below it. Narrow the window to about 390 px: one pair per row, and the page does not scroll sideways.
+8. Switch to the dark theme in Settings and repeat step 1: the card's border and the gap round it match the drawer's background.
+9. Read-only, on a second device such as a phone: stop the server, start it with `/tmp/diskette serve --port 7791 --host <this machine's LAN address>` (find it with `hostname -I`), and open `http://<LAN address>:7791/board/DEV-0063` on the other device in a wide window: the card is wrapped in the description, with plain text values.
 
 ### Cleanup
 1. Stop the server with Ctrl+C and delete `/tmp/diskette-board`.
