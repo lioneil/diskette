@@ -289,7 +289,7 @@ a.field-chip-variant-soft:hover,
 button.field-chip-variant-ghost:hover,
 a.field-chip-variant-ghost:hover,
 .field-chip-variant-ghost[aria-expanded='true'] {
-  background: var(--hover);
+  background: var(--field-chip-hover, var(--hover));
 }
 
 /* Plain: no box at all, at rest, on hover and when open */

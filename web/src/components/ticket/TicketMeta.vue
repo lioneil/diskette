@@ -16,13 +16,14 @@ import PriorityMark from './PriorityMark.vue';
 import TicketMetaList from './TicketMetaList.vue';
 import TicketStamps from './TicketStamps.vue';
 import TypeGlyph from './TypeGlyph.vue';
+import { makeVariantProps } from '@/props/makeVariantProps.js';
 import { useFormat } from '@/composables/useFormat.js';
 import { useTicketFields } from '@/composables/useTicketFields.js';
 import { useTicketMeta } from '@/composables/useTicketMeta.js';
 
 // The ticket's fields as a card of label and value rows, in a fixed order whether set or empty, then, when the ticket
 // has dates, a divider and the dates as the last rows. It holds one pair of label and value per row, two when columns is 2
-// or three when it is 3.
+// or three when it is 3. With the `plain` variant it draws no box, border or padding, for a pane that has its own.
 const props = defineProps({
   /** The ticket whose fields are shown. */
   ticket: { type: /** @type {import('vue').PropType<import('@/api/tickets.js').Detail>} */ (Object), required: true },
@@ -35,6 +36,7 @@ const props = defineProps({
   },
   /** The number of label and value pairs in a row of the card. */
   columns: { type: /** @type {import('vue').PropType<1 | 2 | 3>} */ (Number), default: 2 },
+  ...makeVariantProps({ variant: { default: 'solid' } }),
 });
 
 const rootBox = useTemplateRef('rootBox');
@@ -77,12 +79,13 @@ defineExpose({ openField });
 <template>
   <Sheet
     ref="rootBox"
-    border
-    rounded="small"
+    :border="props.variant === 'solid'"
+    :rounded="props.variant === 'plain' ? 'none' : 'small'"
+    :variant="props.variant"
     bg-color="surface"
     role="group"
     aria-label="Ticket fields"
-    class="ticket-meta"
+    :class="['ticket-meta', { 'ticket-meta-plain': props.variant === 'plain' }]"
     @focusout="flushStep"
   >
     <Flex direction="column" gap="small">
@@ -257,6 +260,11 @@ defineExpose({ openField });
 <style scoped>
 .ticket-meta {
   padding: 6px 12px;
+}
+.ticket-meta-plain {
+  padding: 0;
+  /* On a filled surface the chips' hover and open fills are one step deeper, the mix the default type's tint hover uses */
+  --field-chip-hover: color-mix(in srgb, var(--hover), var(--border-strong));
 }
 .ticket-meta-placeholder {
   color: var(--text-dim);

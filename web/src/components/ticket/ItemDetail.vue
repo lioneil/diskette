@@ -34,6 +34,7 @@ import { useAddDocumentModal } from '@/composables/useAddDocumentModal.js';
 import { useCoverFocus } from '@/composables/useCoverFocus.js';
 import { useDrawerShortcuts } from '@/composables/useDrawerShortcuts.js';
 import { useDrawerStack } from '@/composables/useDrawerStack.js';
+import { useFieldsLayout } from '@/composables/useFieldsLayout.js';
 import { useFocusTrap } from '@/composables/useFocusTrap.js';
 import { useMediaQuery } from '@/composables/useMediaQuery.js';
 import { useMeta } from '@/composables/useMeta.js';
@@ -96,7 +97,13 @@ const documentOpen = computed(() => documents.doc.value !== null);
 const stack = useDrawerStack({ code: shownCode, open: documentOpen });
 useCoverFocus(stack.cover, () => drawer.value?.$el);
 const isEditing = computed(() => !!description.value?.isEditing);
-const layout = useTicketBodyLayout({ width: stack.ticket.width, phone: isPhone, editing: isEditing });
+const { setting: fieldsSetting } = useFieldsLayout();
+const layout = useTicketBodyLayout({
+  width: stack.ticket.width,
+  phone: isPhone,
+  editing: isEditing,
+  setting: fieldsSetting,
+});
 
 useFocusTrap(
   () => drawer.value?.$el,
@@ -167,35 +174,55 @@ useDrawerShortcuts({
         <Banner v-else-if="error" color="error" inset :title="error.message" :body="error.hint" />
         <SkeletonLines v-else-if="!shown" class="item-detail-loading" aria-busy="true" title />
         <template v-else>
-          <TicketTitle :ticket="shown" :writes="writes" />
           <!-- The description's hover box reaches 7px above and 11px past its text. -->
-          <PageBody :placement="layout.placement.value" bleed-block="7px" bleed-inline="11px">
+          <PageBody
+            :placement="layout.placement.value"
+            :aside-width="layout.placement.value === 'pane' ? '248px' : '232px'"
+            bleed-block="7px"
+            bleed-inline="11px"
+          >
+            <template #header>
+              <TicketTitle :ticket="shown" :writes="writes" />
+            </template>
             <template #aside>
-              <TicketMeta ref="fields" :ticket="shown" :writes="writes" :columns="layout.columns.value" />
+              <TicketMeta
+                ref="fields"
+                :ticket="shown"
+                :writes="writes"
+                :columns="layout.columns.value"
+                :variant="layout.placement.value === 'pane' ? 'plain' : 'solid'"
+              />
             </template>
             <BodyEditor ref="description" :ticket="shown" :writes="writes" :root="root" :scroller="bodyEl" />
+            <template #footer>
+              <Block v-if="shown.links?.length || canWrite" tag="section" class="item-detail-section">
+                <TicketLinks :items="shown.links || []" :code="shown.code" :writes="writes" />
+              </Block>
+              <Block v-if="docs.length || canWrite" tag="section" class="item-detail-section">
+                <SectionHeader title="Documents" :count="docs.length">
+                  <template #actions>
+                    <Button
+                      v-if="canWrite"
+                      size="x-small"
+                      aria-label="Add document"
+                      @click="openDocument(shown, writes)"
+                    >
+                      <IconPlus /> Add
+                    </Button>
+                  </template>
+                </SectionHeader>
+                <Flex v-if="docs.length" direction="column" gap="x-small">
+                  <DocSection v-for="(d, i) in docs" :key="d.path" :doc="d" :number="i + 1" />
+                </Flex>
+                <EmptyMessage v-else>No spec yet.</EmptyMessage>
+              </Block>
+              <Block tag="section" class="item-detail-section">
+                <SectionHeader title="Comments" :count="shown.comments?.length || 0" />
+                <TicketComments :code="shown.code" :items="shown.comments || []" :root="root" />
+                <CliHint>Comments are added from the CLI or by an agent for now.</CliHint>
+              </Block>
+            </template>
           </PageBody>
-          <Block v-if="shown.links?.length || canWrite" tag="section" class="item-detail-section">
-            <TicketLinks :items="shown.links || []" :code="shown.code" :writes="writes" />
-          </Block>
-          <Block v-if="docs.length || canWrite" tag="section" class="item-detail-section">
-            <SectionHeader title="Documents" :count="docs.length">
-              <template #actions>
-                <Button v-if="canWrite" size="x-small" aria-label="Add document" @click="openDocument(shown, writes)">
-                  <IconPlus /> Add
-                </Button>
-              </template>
-            </SectionHeader>
-            <Flex v-if="docs.length" direction="column" gap="x-small">
-              <DocSection v-for="(d, i) in docs" :key="d.path" :doc="d" :number="i + 1" />
-            </Flex>
-            <EmptyMessage v-else>No spec yet.</EmptyMessage>
-          </Block>
-          <Block tag="section" class="item-detail-section">
-            <SectionHeader title="Comments" :count="shown.comments?.length || 0" />
-            <TicketComments :code="shown.code" :items="shown.comments || []" :root="root" />
-            <CliHint>Comments are added from the CLI or by an agent for now.</CliHint>
-          </Block>
         </template>
       </DrawerBody>
     </Block>
