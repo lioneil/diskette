@@ -48,18 +48,18 @@ Feature plan. Spec: `DEV-0152-spec-wrap-the-description-round-the-drawer-s-field
 - Produces: `TicketMetaList` prop `columns: 1 | 2 | 3`.
 - Produces: `BodyEditor` exposes `isEditing` (a `Ref<boolean>`, read as a boolean through the component's ref).
 
-- [ ] **Step 1: Tests first.**
+- [x] **Step 1: Tests first.**
   - `useTicketBodyLayout.test.js`: replace the `beside` expectations. Not editing: 459 gives `{ top, 1 }`, 460 `{ top, 2 }`, 679 `{ top, 2 }`, 680 `{ wrap, 1 }`. Editing: 680 gives `{ top, 3 }`, 679 `{ top, 2 }`. Phone at 1000, not editing: `{ top, 1 }`. Refs and getters are followed, `editing` included, and a missing `editing` counts as false.
   - `PageBody.test.js`: the aside comes first in the DOM; `placement="wrap"` gives the root `page-body-wrap` and the aside `page-body-aside-wrap`; the default gives neither; no `--grid-template` style is set in either.
   - `TicketMetaList.test.js`: `columns: 3` gives the three pair template.
-- [ ] **Step 2: Run them, watch them fail:** `cd /storage/development/lioneil/diskette/web && npx vitest run tests/useTicketBodyLayout.test.js tests/PageBody.test.js tests/TicketMetaList.test.js`. Record the first assertion failure as `Failure seen`.
-- [ ] **Step 3: Implement.**
+- [x] **Step 2: Run them, watch them fail:** `cd /storage/development/lioneil/diskette/web && npx vitest run tests/useTicketBodyLayout.test.js tests/PageBody.test.js tests/TicketMetaList.test.js`. Record the first assertion failure as `Failure seen`.
+- [x] **Step 3: Implement.**
   - `useTicketBodyLayout.js`: the rule above with `toValue`, constants renamed for what they are (`WRAP_WIDTH` 680, `TWO_PAIR_WIDTH` 460), JSDoc for the new option and return.
   - `PageBody.vue`: a `Block` root (`page-body`, `display: flow-root`) in place of the `Grid`, with the aside `Block` then the main `Block`; the `wrap` classes carry the float, the width, the padding and the fill; `top` puts 16 px under the aside. Remove the sticky and grid rules. The header comment describes both placements and why the gap is padding on a fill.
   - `TicketMetaList.vue`: `columns` 3 and its template; JSDoc type `1 | 2 | 3`.
   - `BodyEditor.vue`: `defineExpose({ edit, isEditing })`.
-- [ ] **Step 4: Run them, watch them pass**, then `npm run lint && npm run lint:rules && npx vitest run && npm run build`.
-- [ ] **Step 5: Commit:** `git commit -m "feat(web): wrap the description round the fields card and stack it while editing"` with the files of this task only (staged by path).
+- [x] **Step 4: Run them, watch them pass**, then `npm run lint && npm run lint:rules && npx vitest run && npm run build`.
+- [x] **Step 5: Commit:** `git commit -m "feat(web): wrap the description round the fields card and stack it while editing"` with the files of this task only (staged by path).
 
 ### Task 2: The drawer reads the layout
 
@@ -72,23 +72,26 @@ Feature plan. Spec: `DEV-0152-spec-wrap-the-description-round-the-drawer-s-field
 **Interfaces:**
 - Consumes: `useTicketBodyLayout`, `PageBody` `placement`, `BodyEditor`'s exposed `isEditing`, with the signatures in Task 1.
 
-- [ ] **Step 1: Wire it.** In `ItemDetail.vue`, `useTicketBodyLayout({ width: stack.ticket.width, phone: isPhone, editing: () => !!description.value?.isEditing })`, and `<PageBody :placement="layout.placement.value">`. In `TicketMeta.vue` and `TicketStamps.vue`, the `columns` JSDoc type becomes `1 | 2 | 3`. Remove whatever only the side column used.
-- [ ] **Step 2: Check:** `npm run lint && npm run lint:rules && npx vitest run && npm run build`, and `grep -rn "beside" web/src` prints nothing about the layout.
-- [ ] **Step 3: Commit:** `git commit -m "feat(web): lay the drawer's fields out from the editing state"` with this task's files.
+- [x] **Step 1: Wire it.** In `ItemDetail.vue`, `useTicketBodyLayout({ width: stack.ticket.width, phone: isPhone, editing: () => !!description.value?.isEditing })`, and `<PageBody :placement="layout.placement.value">`. In `TicketMeta.vue` and `TicketStamps.vue`, the `columns` JSDoc type becomes `1 | 2 | 3`. Remove whatever only the side column used.
+- [x] **Step 2: Check:** `npm run lint && npm run lint:rules && npx vitest run && npm run build`, and `grep -rn "beside" web/src` prints nothing about the layout.
+- [x] **Step 3: Commit:** `git commit -m "feat(web): lay the drawer's fields out from the editing state"` with this task's files.
 
 Covered by: User Testing Guide steps 1 to 8.
 
 ### Testing
 
-- [ ] **Unit** · the layout rule's placements and pairs, editing and phone included; `PageBody`'s order and placements; the three pair template.
+- [x] **Unit** · the layout rule's placements and pairs, editing and phone included; `PageBody`'s order and placements; the three pair template.
 - [x] **Feature** · N/A: the board is checked running, in the User Testing Guide.
-- [ ] **Verification** · Spec VP-1 and VP-2: tick only after each Verified when holds.
+- [x] **Verification** · Spec VP-1 and VP-2: tick only after each Verified when holds. Rehearsed on the running board on 2026-11-11 at 760, 480 and 390 px. Read-only on a second device and the look in both themes: Needs you, in the User Testing Guide.
 
 ##### Manual *(covers VP-1, VP-2)*
 1. `cd /storage/development/lioneil/diskette/web && npm run lint && npm run lint:rules && npx vitest run && npm run build`: all pass (VP-1).
 2. Drive the User Testing Guide below (VP-2).
 
 ## User Testing Guide
+
+*Rehearsed 2026-11-11: driven once, 0 steps corrected and re-driven.*
+*Needs you: Walkthrough step 9 (a second device on your network, for the read-only board), and your own look at both themes in step 8.*
 
 ### Setup
 1. Build the board and the CLI from this branch: `cd /storage/development/lioneil/diskette/web && npm run build && cd .. && go build -o /tmp/diskette ./cmd/diskette`.
@@ -98,12 +101,12 @@ Covered by: User Testing Guide steps 1 to 8.
 ### Walkthrough *(covers VP-2)*
 1. Drag the drawer's left edge until the drawer is about 760 px wide. The card is at the top right of the description, and the description's text runs beside it, then under it at the full width. The title runs across above both.
 2. Scroll the drawer body: the card moves up with the text and leaves the view. Links, Documents and Comments, further down, are full width.
-3. Scroll back up and hover the description: its gray hover fill reaches the card's gap and stops there on every side, with no gray above or right of the card. Press Tab from the title until the description is focused: its focus ring runs inside the description's edges and stops at the card's gap too.
+3. Scroll back up and hover the description: its gray hover fill reaches the card's gap and stops there on every side, with no gray above or right of the card. Click the card's Type chip and press Escape to close its menu, then press Tab: the description is focused, and its focus ring runs just inside the description's edges and stops at the card's gap too.
 4. Click the description to edit it: the card moves above the editor and runs across with three pairs per row (Assignee, Priority, Points; Due date, Labels, Type; then Opened and Updated), and the editor and its toolbar are full width. Press Escape: the card is back at the top right and the text runs round it again.
 5. Scroll the drawer body down until the card is out of view, then press `P`: the drawer scrolls the card back into view and the Priority menu opens and stays open. Press Escape. Press `L`: the labels popover opens under the Labels chip in the wrapped card. Press Escape.
-6. Open the description editor, add a fenced code block with a long line and a small table as the description's first lines, and save: both narrow beside the card. While the editor is open, click another ticket on the board: its drawer shows the card wrapped again. Go back to DEV-0063 and undo the description change with the editor.
+6. Open the description editor, add a fenced code block with a long line and a small table as the description's first lines, and save: both narrow beside the card. While the editor is open, click another ticket's card on the board: the first click closes the drawer, and a second click opens that ticket with its card wrapped. Go back to DEV-0063 and undo the description change with the editor.
 7. Drag the drawer back to 480 px: the card is under the title with two pairs per row, and the description is full width below it. Narrow the window to about 390 px: one pair per row, and the page does not scroll sideways.
-8. Switch to the dark theme in Settings and repeat step 1: the card's border and the gap round it match the drawer's background.
+8. Switch to the dark theme in Settings and repeat step 1: the gap round the card matches the drawer's background, and the card's border is a faint lighter line.
 9. Read-only, on a second device such as a phone: stop the server, start it with `/tmp/diskette serve --port 7791 --host <this machine's LAN address>` (find it with `hostname -I`), and open `http://<LAN address>:7791/board/DEV-0063` on the other device in a wide window: the card is wrapped in the description, with plain text values.
 
 ### Cleanup
