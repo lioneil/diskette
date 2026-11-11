@@ -58,7 +58,7 @@ Each chip keeps its accessible name ("Assignee: lioneil", "Points: 3"), with no 
 
 #### Components and styling
 
-Changes `TicketMeta.vue` and `useTicketFields.js`; reuses `FieldChip.vue` (`.field-chip`). The drawer layout mockup under DEV-0060's `progress/mockup/` covers this ticket and was approved on 2026-11-10. The side card mockup under this ticket's `progress/mockup-side-card/` was approved on 2026-11-11. New: `PageBody` (containers: main content with an `#aside` slot beside or above it), `DescriptionItem` (containers: one term and its details), `TicketStamps` (ticket: who opened it and when), `TicketMetaList` (ticket: the card's list of rows, shared by the fields and the stamps), `useTicketBodyLayout` (the layout from the drawer's width). `DescriptionList` gains `size` and `align`, and `FieldChip` gains `flush`. The card is a `Sheet` with a border and `--radius-sm` corners.
+Changes `TicketMeta.vue` and `useTicketFields.js`; reuses `FieldChip.vue` (`.field-chip`). The drawer layout mockup under DEV-0060's `progress/mockup/` covers this ticket and was approved on 2026-11-10. The side card mockup under this ticket's `progress/mockup-side-card/` was approved on 2026-11-11. New: `PageBody` (containers: main content with an `#aside` slot beside or above it), `DescriptionItem` (containers: one term and its details), `TicketStamps` (ticket: who opened it and when), `TicketMetaList` (ticket: the card's list of rows, shared by the fields and the stamps), `useTicketBodyLayout` (the layout from the drawer's width). `DescriptionList` gains `size` and `align`, and `FieldChip` gains `flush` (its content starts at the row's edge) and `block` (it fills its cell). The card is a `Sheet` with a border and `--radius-sm` corners.
 
 #### Responsive layout
 

@@ -121,6 +121,8 @@ ItemDetail
 - With the drawer at 680 px or wider, the card is beside the description; narrower, it is under the title. Links, Documents and Comments are full width below.
 - Empty fields show dim placeholders. An empty Priority reads "No priority" with no mark, where today it reads a bold "None".
 - The dashed Add chip is gone.
+- Each value chip fills its value cell (`FieldChip` `block`), so its hover covers the whole cell. Added with the user on 2026-11-11.
+- The description has no top padding, so its first line, and the editor's frame when it opens, start level with the card beside it; under the card it starts 16 px below. Added with the user on 2026-11-11.
 - The Assignee, Priority and Labels tooltips end with "(A)", "(P)" and "(L)".
 - In the 480 px drawer the card has two label and value pairs per row, and at 390 px one.
 
