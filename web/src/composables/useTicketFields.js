@@ -276,9 +276,10 @@ export const useTicketFields = (ticket, writes, els) => {
   // A drawer key opens a field's editor as a click on its chip would; the labels open their popover from their chip.
   const openField = (field) => {
     const chip = chipOf(field);
-    chip?.scrollIntoView({ block: 'nearest' });
-    if (field !== 'labels') chip?.click();
-    else showPop('labels', chip);
+    if (!chip) return;
+    chip.scrollIntoView({ block: 'nearest' });
+    // A scroll's event fires on the next frame and an open menu closes on any scroll, so the field opens after it.
+    requestAnimationFrame(() => (field === 'labels' ? showPop('labels', chip) : chip.click()));
   };
 
   // A chip changes its width and its lines as its field is set or cleared, and the labels chip wraps onto more or fewer
