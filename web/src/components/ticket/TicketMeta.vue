@@ -263,6 +263,8 @@ defineExpose({ openField });
 }
 .ticket-meta-plain {
   padding: 0;
+  /* On a filled surface the chips' hover and open fills are one step deeper, the mix the default type's tint hover uses */
+  --field-chip-hover: color-mix(in srgb, var(--hover), var(--border-strong));
 }
 .ticket-meta-placeholder {
   color: var(--text-dim);
