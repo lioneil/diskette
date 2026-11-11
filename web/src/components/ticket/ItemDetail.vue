@@ -168,7 +168,8 @@ useDrawerShortcuts({
         <SkeletonLines v-else-if="!shown" class="item-detail-loading" aria-busy="true" title />
         <template v-else>
           <TicketTitle :ticket="shown" :writes="writes" />
-          <PageBody :placement="layout.placement.value">
+          <!-- The description's hover box reaches 7px above and 11px past its text. -->
+          <PageBody :placement="layout.placement.value" bleed="7px 11px">
             <template #aside>
               <TicketMeta ref="fields" :ticket="shown" :writes="writes" :columns="layout.columns.value" />
             </template>

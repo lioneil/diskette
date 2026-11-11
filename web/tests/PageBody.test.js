@@ -41,8 +41,17 @@ describe('PageBody', () => {
     expect(root.querySelector('#side').parentElement.classList).not.toContain('page-body-aside-wrap');
   });
 
-  it('sets no grid template in either placement', () => {
-    expect(mount({ placement: 'wrap' }).style.getPropertyValue('--grid-template')).toBe('');
-    expect(mount({}).style.getPropertyValue('--grid-template')).toBe('');
+  it('passes the aside width to the CSS and defaults it to 232px', () => {
+    expect(mount({}).style.getPropertyValue('--page-body-aside-width')).toBe('232px');
+    expect(mount({ asideWidth: '300px' }).style.getPropertyValue('--page-body-aside-width')).toBe('300px');
+  });
+
+  it('passes the bleed to the CSS as a block and an inline distance and defaults it to none', () => {
+    const none = mount({});
+    expect(none.style.getPropertyValue('--page-body-bleed-block')).toBe('0px');
+    expect(none.style.getPropertyValue('--page-body-bleed-inline')).toBe('0px');
+    const root = mount({ bleed: '7px 11px' });
+    expect(root.style.getPropertyValue('--page-body-bleed-block')).toBe('7px');
+    expect(root.style.getPropertyValue('--page-body-bleed-inline')).toBe('11px');
   });
 });
