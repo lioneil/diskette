@@ -95,7 +95,8 @@ const shownCode = computed(() => shown.value?.code ?? '');
 const documentOpen = computed(() => documents.doc.value !== null);
 const stack = useDrawerStack({ code: shownCode, open: documentOpen });
 useCoverFocus(stack.cover, () => drawer.value?.$el);
-const layout = useTicketBodyLayout({ width: stack.ticket.width, phone: isPhone });
+const isEditing = computed(() => !!description.value?.isEditing);
+const layout = useTicketBodyLayout({ width: stack.ticket.width, phone: isPhone, editing: isEditing });
 
 useFocusTrap(
   () => drawer.value?.$el,
@@ -167,7 +168,7 @@ useDrawerShortcuts({
         <SkeletonLines v-else-if="!shown" class="item-detail-loading" aria-busy="true" title />
         <template v-else>
           <TicketTitle :ticket="shown" :writes="writes" />
-          <PageBody :beside="layout.beside.value">
+          <PageBody :placement="layout.placement.value">
             <template #aside>
               <TicketMeta ref="fields" :ticket="shown" :writes="writes" :columns="layout.columns.value" />
             </template>

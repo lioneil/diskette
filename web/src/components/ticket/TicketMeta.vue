@@ -21,7 +21,8 @@ import { useTicketFields } from '@/composables/useTicketFields.js';
 import { useTicketMeta } from '@/composables/useTicketMeta.js';
 
 // The ticket's fields as a card of label and value rows, in a fixed order whether set or empty, then, when the ticket
-// has dates, a divider and the dates as the last rows. It holds one pair of label and value per row, or two when columns is 2.
+// has dates, a divider and the dates as the last rows. It holds one pair of label and value per row, two when columns is 2
+// or three when it is 3.
 const props = defineProps({
   /** The ticket whose fields are shown. */
   ticket: { type: /** @type {import('vue').PropType<import('@/api/tickets.js').Detail>} */ (Object), required: true },
@@ -33,7 +34,7 @@ const props = defineProps({
     default: null,
   },
   /** The number of label and value pairs in a row of the card. */
-  columns: { type: /** @type {import('vue').PropType<1 | 2>} */ (Number), default: 2 },
+  columns: { type: /** @type {import('vue').PropType<1 | 2 | 3>} */ (Number), default: 2 },
 });
 
 const rootBox = useTemplateRef('rootBox');
