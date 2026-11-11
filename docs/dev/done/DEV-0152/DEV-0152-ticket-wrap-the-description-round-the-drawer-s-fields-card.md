@@ -6,8 +6,9 @@ reporter: lioneil
 points: 5
 sprint: SPRINT-0004
 created: 2026-11-11T11:50:30+08:00
-updated: 2026-11-11T14:05:03+08:00
+updated: 2026-11-11T20:10:20+08:00
 links: {blocks: [DEV-0153]}
+resolved: 2026-11-11T20:10:20+08:00
 ---
 
 Float the drawer's fields card at the top right of the description so the text runs under it, and run the card across under the title on a narrow drawer and while the description is being edited, in place of the side column that DEV-0063 built (`PageBody` in `ItemDetail.vue`). From option A of DEV-0063's placement mockup, with option B as the narrow layout, approved on 2026-11-11.
@@ -26,13 +27,13 @@ As someone reading a ticket in a wide drawer, I want the description to run unde
 
 ### Acceptance Criteria
 
-1. [ ] With the drawer 680 px or wider and the description not being edited, the card floats at the top right of the description, 232 px wide, with a 24 px gap on its left and 14 px below it. The description's text runs beside it, then under it at full width. Code blocks and tables narrow beside it.
-2. [ ] The card scrolls with the description; it is not sticky.
-3. [ ] With the drawer narrower than 680 px, on a phone, or while the description is being edited, the card runs across under the title: three label and value pairs per row from 680 px (while editing), two from 460 px, and one below 460 px or on a phone. The editor gets the full width.
-4. [ ] Links, Documents and Comments start below both the card and the description, full width, in every layout.
-5. [ ] The description's hover fill and its focus ring stop at the card's gap on every side: no gray band and no ring line shows round or across the card.
-6. [ ] The side column layout and its sticky card are removed, with the code that only they used.
-7. [ ] `A`, `P` and `L` open their fields when the drawer is scrolled, and the menu stays open.
+1. [x] With the drawer 680 px or wider and the description not being edited, the card floats at the top right of the description, 232 px wide, with a 24 px gap on its left and 14 px below it. The description's text runs beside it, then under it at full width. Code blocks and tables narrow beside it.
+2. [x] The card scrolls with the description; it is not sticky.
+3. [x] With the drawer narrower than 680 px, on a phone, or while the description is being edited, the card runs across under the title: three label and value pairs per row from 680 px (while editing), two from 460 px, and one below 460 px or on a phone. The editor gets the full width.
+4. [x] Links, Documents and Comments start below both the card and the description, full width, in every layout.
+5. [x] The description's hover fill and its focus ring stop at the card's gap on every side: no gray band and no ring line shows round or across the card.
+6. [x] The side column layout and its sticky card are removed, with the code that only they used.
+7. [x] `A`, `P` and `L` open their fields when the drawer is scrolled, and the menu stays open.
 
 ### Feature checklist
 
