@@ -5,12 +5,14 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 let app;
 let root;
 let done;
+let fields;
 
 // Mounts the open modal with fresh modules, since the Done column setting is read when they load.
 async function mount() {
   vi.resetModules();
   const { useSettingsModal } = await import('@/composables/useSettingsModal.js');
   done = (await import('@/composables/useDoneWindow.js')).useDoneWindow();
+  fields = (await import('@/composables/useFieldsLayout.js')).useFieldsLayout();
   const SettingsModal = (await import('@/components/settings/SettingsModal.vue')).default;
   useSettingsModal().open();
   root = document.createElement('div');
@@ -71,5 +73,45 @@ describe('SettingsModal Board section', () => {
     expect(done.setting.value).toBe('days');
     expect(days.checked).toBe(true);
     expect(radio('Active sprint').checked).toBe(false);
+  });
+});
+
+describe('SettingsModal Ticket drawer section', () => {
+  beforeEach(() => localStorage.clear());
+  afterEach(() => {
+    app?.unmount();
+    root?.remove();
+    document.body.innerHTML = '';
+  });
+
+  const drawerSection = () =>
+    [...document.querySelectorAll('section[data-component="SettingsSection"]')].find(
+      (s) => s.querySelector('h3')?.textContent === 'Ticket drawer',
+    );
+  const drawerRadio = (label) =>
+    [...drawerSection().querySelectorAll('label.control-selection')]
+      .find((l) => l.textContent.trim().startsWith(label))
+      .querySelector('input');
+
+  it('follows Board and describes the Fields choice', async () => {
+    await mount();
+    const sections = [...document.querySelectorAll('section[data-component="SettingsSection"]')];
+    expect(sections[2]).toBe(drawerSection());
+    expect(drawerSection().querySelector('.settings-section-text').textContent.replace(/\s+/g, ' ').trim()).toBe(
+      "Where a ticket's fields are shown in a wide drawer. Remembered in this browser.",
+    );
+    expect(drawerSection().querySelector('legend').textContent).toBe('Fields');
+    expect(drawerRadio('Wrapped in the description').checked).toBe(true);
+    expect(drawerRadio('In a side pane').checked).toBe(false);
+  });
+
+  it('sets the shared choice to pane when In a side pane is chosen', async () => {
+    await mount();
+    const pane = drawerRadio('In a side pane');
+    pane.checked = true;
+    pane.dispatchEvent(new Event('change'));
+    await nextTick();
+    expect(fields.setting.value).toBe('pane');
+    expect(localStorage.getItem('diskette.drawer.fields')).toBe('pane');
   });
 });
