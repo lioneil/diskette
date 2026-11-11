@@ -172,11 +172,13 @@ const chipClass = computed(() => ['field-chip', variantClass.value]);
 <style scoped>
 .field-chip {
   --field-chip-prepend-color: var(--color-label);
+  --field-chip-padding-start: 8px;
   display: inline-flex;
   align-items: center;
   min-height: 28px;
   max-width: 100%;
   padding: 2px 8px;
+  padding-inline-start: var(--field-chip-padding-start);
   border: 1px solid transparent;
   border-radius: var(--radius-control);
   background: none;
@@ -197,13 +199,10 @@ const chipClass = computed(() => ['field-chip', variantClass.value]);
   display: contents;
 }
 .field-chip-prepended {
-  padding-left: 5px;
+  --field-chip-padding-start: 5px;
 }
 .field-chip-flush {
-  margin-inline-start: -8px;
-}
-.field-chip-flush.field-chip-prepended {
-  margin-inline-start: -5px;
+  margin-inline-start: calc(-1 * var(--field-chip-padding-start));
 }
 
 /* Outline: a border at 40% of the color, the neutral hover, and the accent border when open */
@@ -274,6 +273,7 @@ a.field-chip-variant-ghost:hover,
 
 /* Plain: no box at all, at rest, on hover and when open */
 .field-chip-variant-plain {
+  --field-chip-padding-start: 3px;
   padding: 2px 3px;
 }
 

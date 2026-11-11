@@ -78,4 +78,9 @@ describe('FieldChip', () => {
     const trigger = mount({ field: 'column', label: 'Status: In progress', items });
     expect(trigger.classList).not.toContain('field-chip-flush');
   });
+
+  it('pulls a read-only chip left when flush', () => {
+    const root = mount({ field: 'column', label: 'Status: In progress', readOnly: true, flush: true });
+    expect(root.classList).toContain('field-chip-flush');
+  });
 });
