@@ -45,6 +45,8 @@ const props = defineProps({
   to: { type: String, default: null },
   /** The key that opens the chip's menu or popover, shown in its tooltip and as aria-keyshortcuts. */
   shortcut: { type: String, default: null },
+  /** Pulls the chip left by its own padding, so its content starts at the edge of the text around it. */
+  flush: { type: Boolean, default: false },
   /** Whether Down on the closed chip opens its menu, and the arrows do not step the choice. */
   openOnArrow: { type: Boolean, default: false },
 });
@@ -76,7 +78,11 @@ const chipClass = computed(() => ['field-chip', variantClass.value]);
     tag="span"
     inline
     align="center"
-    :class="[chipClass, 'field-chip-static', { 'field-chip-prepended': $slots.prepend }]"
+    :class="[
+      chipClass,
+      'field-chip-static',
+      { 'field-chip-prepended': $slots.prepend, 'field-chip-flush': props.flush },
+    ]"
     :title="label"
     :data-field="field"
   >
@@ -106,7 +112,7 @@ const chipClass = computed(() => ['field-chip', variantClass.value]);
         v-bind="$attrs"
         unstyled
         :color="color"
-        :class="[chipClass, { 'field-chip-prepended': $slots.prepend }]"
+        :class="[chipClass, { 'field-chip-prepended': $slots.prepend, 'field-chip-flush': props.flush }]"
         :data-field="field"
         aria-haspopup="menu"
         :aria-expanded="shown"
@@ -131,7 +137,7 @@ const chipClass = computed(() => ['field-chip', variantClass.value]);
     unstyled
     :color="color"
     :to="to"
-    :class="[chipClass, { 'field-chip-prepended': $slots.prepend }]"
+    :class="[chipClass, { 'field-chip-prepended': $slots.prepend, 'field-chip-flush': props.flush }]"
     :data-field="field"
     :title="label"
   >
@@ -147,7 +153,7 @@ const chipClass = computed(() => ['field-chip', variantClass.value]);
     v-bind="$attrs"
     unstyled
     :color="color"
-    :class="[chipClass, { 'field-chip-prepended': $slots.prepend }]"
+    :class="[chipClass, { 'field-chip-prepended': $slots.prepend, 'field-chip-flush': props.flush }]"
     :data-field="field"
     aria-haspopup="dialog"
     :aria-expanded="expanded"
@@ -192,6 +198,12 @@ const chipClass = computed(() => ['field-chip', variantClass.value]);
 }
 .field-chip-prepended {
   padding-left: 5px;
+}
+.field-chip-flush {
+  margin-inline-start: -8px;
+}
+.field-chip-flush.field-chip-prepended {
+  margin-inline-start: -5px;
 }
 
 /* Outline: a border at 40% of the color, the neutral hover, and the accent border when open */

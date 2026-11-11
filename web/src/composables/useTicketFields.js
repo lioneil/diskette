@@ -38,7 +38,7 @@ const today = () => {
  *   draft: import('vue').Ref<{ points: string, due: string, label: string }>,
  *   menus: import('vue').ComputedRef<{ type: import('@/composables/useDropMenu.js').MenuItem[], priority: import('@/composables/useDropMenu.js').MenuItem[], assignee: import('@/composables/useDropMenu.js').MenuItem[] }>,
  *   names: import('vue').ComputedRef<{ type: string, priority: string, assignee: string }>,
- *   chips: import('vue').ComputedRef<Array<{ field: string, text: string, label: string, empty: boolean, color?: 'error' | 'default' }>>,
+ *   chips: import('vue').ComputedRef<Array<{ field: string, term: string, text: string, label: string, empty: boolean, color?: 'error' | 'default' }>>,
  *   pick: (field: string, key: string) => void,
  *   step: (field: string, key: string) => void,
  *   flushStep: () => void,
@@ -114,12 +114,13 @@ export const useTicketFields = (ticket, writes, els) => {
   const CHIP = {
     points: (t) =>
       t.points == null
-        ? { text: 'No points', label: 'Points: none', empty: true }
-        : { text: pointsText(t.points), label: `Points: ${pointsText(t.points)}`, empty: false },
+        ? { term: 'Points', text: 'No points', label: 'Points: none', empty: true }
+        : { term: 'Points', text: pointsText(t.points), label: `Points: ${pointsText(t.points)}`, empty: false },
     due: (t) =>
       !t.due
-        ? { text: 'No due date', label: 'Due: none', empty: true }
+        ? { term: 'Due date', text: 'No due date', label: 'Due: none', empty: true }
         : {
+            term: 'Due date',
             text: `Due ${shortDay(t.due)}`,
             label: `Due: ${formatDay(t.due)}`,
             empty: false,
@@ -127,8 +128,8 @@ export const useTicketFields = (ticket, writes, els) => {
           },
     labels: (t) =>
       t.labels?.length
-        ? { text: '', label: `Labels: ${t.labels.join(', ')}`, empty: false }
-        : { text: 'No labels', label: 'Labels: none', empty: true },
+        ? { term: 'Labels', text: '', label: `Labels: ${t.labels.join(', ')}`, empty: false }
+        : { term: 'Labels', text: 'No labels', label: 'Labels: none', empty: true },
   };
 
   const chips = computed(() => FIELDS.map((f) => ({ field: f, ...CHIP[f](ticket()) })));

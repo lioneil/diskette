@@ -68,4 +68,14 @@ describe('FieldChip', () => {
     await nextTick();
     expect(host.querySelector('[aria-expanded]')).toBeNull();
   });
+
+  it('pulls the chip left when flush', () => {
+    const trigger = mount({ field: 'column', label: 'Status: In progress', items, flush: true });
+    expect(trigger.classList).toContain('field-chip-flush');
+  });
+
+  it('is not pulled left by default', () => {
+    const trigger = mount({ field: 'column', label: 'Status: In progress', items });
+    expect(trigger.classList).not.toContain('field-chip-flush');
+  });
 });

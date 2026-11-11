@@ -61,25 +61,32 @@ describe('the popover fields', () => {
   it('gives the points, due date and labels chips with placeholders while they are empty', () => {
     const fields = setup({});
     expect(fields.chips.value).toEqual([
-      { field: 'points', text: 'No points', label: 'Points: none', empty: true },
-      { field: 'due', text: 'No due date', label: 'Due: none', empty: true },
-      { field: 'labels', text: 'No labels', label: 'Labels: none', empty: true },
+      { field: 'points', term: 'Points', text: 'No points', label: 'Points: none', empty: true },
+      { field: 'due', term: 'Due date', text: 'No due date', label: 'Due: none', empty: true },
+      { field: 'labels', term: 'Labels', text: 'No labels', label: 'Labels: none', empty: true },
     ]);
   });
 
   it('gives the set values in the same order', () => {
     const fields = setup({ points: 5, due: '2099-01-27', labels: ['ui', 'drawer'] });
     const [points, due, labels] = fields.chips.value;
-    expect(points).toEqual({ field: 'points', text: '5 points', label: 'Points: 5 points', empty: false });
-    expect(due).toMatchObject({ field: 'due', text: 'Due Jan 27', empty: false, color: 'default' });
+    expect(points).toEqual({
+      field: 'points',
+      term: 'Points',
+      text: '5 points',
+      label: 'Points: 5 points',
+      empty: false,
+    });
+    expect(due).toMatchObject({ field: 'due', term: 'Due date', text: 'Due Jan 27', empty: false, color: 'default' });
     expect(due.label.startsWith('Due: ')).toBe(true);
-    expect(labels).toEqual({ field: 'labels', text: '', label: 'Labels: ui, drawer', empty: false });
+    expect(labels).toEqual({ field: 'labels', term: 'Labels', text: '', label: 'Labels: ui, drawer', empty: false });
   });
 
   it('gives zero points as a set value', () => {
     const fields = setup({ points: 0 });
     expect(fields.chips.value[0]).toEqual({
       field: 'points',
+      term: 'Points',
       text: '0 points',
       label: 'Points: 0 points',
       empty: false,
@@ -93,7 +100,13 @@ describe('the popover fields', () => {
 
   it('gives the empty labels chip when the ticket has no labels key', () => {
     const fields = setup({ labels: undefined });
-    expect(fields.chips.value[2]).toEqual({ field: 'labels', text: 'No labels', label: 'Labels: none', empty: true });
+    expect(fields.chips.value[2]).toEqual({
+      field: 'labels',
+      term: 'Labels',
+      text: 'No labels',
+      label: 'Labels: none',
+      empty: true,
+    });
   });
 
   it('has no Add menu', () => {
@@ -161,5 +174,18 @@ describe('stopping the scope', () => {
     expect(removeWin).toHaveBeenCalledWith('scroll', added(addWin, 'scroll'), true);
     expect(removeWin).toHaveBeenCalledWith('pagehide', added(addWin, 'pagehide'));
     expect(writes.setFields).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('chip terms', () => {
+  beforeEach(() => {
+    scope = effectScope();
+  });
+
+  afterEach(() => scope.stop());
+
+  it('names the three popover fields for the card rows', () => {
+    const fields = setup({});
+    expect(fields.chips.value.map((c) => c.term)).toEqual(['Points', 'Due date', 'Labels']);
   });
 });
