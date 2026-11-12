@@ -6,7 +6,7 @@ reporter: lioneil
 labels: [web, security]
 points: 2
 created: 2026-11-02T13:18:11+08:00
-updated: 2026-11-12T12:16:08+08:00
+updated: 2026-11-12T12:24:21+08:00
 links: {relates: [DEV-0038]}
 sprint: SPRINT-0004
 rank: 17600
@@ -47,3 +47,4 @@ Security fixes for the toolchain arrive as reviewable pull requests, and a contr
 
 - Related: DEV-0038 (the web build's chunk sizes, which dependency updates change).
 - Audit taken with `npm audit` and `npm audit --json` in `web/` on 2026-11-02.
+- The `minimatch` override in `web/package.json` can go once `eslint`, `@eslint/config-array` and `@typescript-eslint/typescript-estree` all release a version that requires `minimatch` 11.0.1 or later; on 2026-11-12 their latest (10.14.0, 0.23.5 and 8.72.2) required `^10.2.6`, `^10.2.4` and `^10.2.2`.
