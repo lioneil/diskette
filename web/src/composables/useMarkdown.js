@@ -108,17 +108,42 @@ const dark = () => {
   return set ? set === 'dark' : window.matchMedia('(prefers-color-scheme: dark)').matches;
 };
 
-// The board's color tokens as they resolve now. Computed custom properties can carry leading whitespace.
+// The board's color tokens as they resolve now. A custom property keeps the text it was written with, so each one is
+// set as the color of a hidden probe and read back from the browser as a concrete rgb() color.
 const tokens = () => {
   const style = getComputedStyle(document.documentElement);
-  const read = (name) => style.getPropertyValue(name).trim();
-  return {
-    primary: read('--primary'),
-    primarySoft: read('--primary-soft'),
-    text: read('--text'),
-    surface: read('--surface'),
-    onAccent: read('--on-accent'),
+  const probe = document.createElement('span');
+  probe.hidden = true;
+  document.body.append(probe);
+  const read = (name) => {
+    probe.style.color = style.getPropertyValue(name).trim();
+    return getComputedStyle(probe).color;
   };
+  try {
+    return {
+      primary: read('--primary'),
+      primarySoft: read('--primary-soft'),
+      text: read('--text'),
+      surface: read('--surface'),
+      onAccent: read('--on-accent'),
+    };
+  } finally {
+    probe.remove();
+  }
+};
+
+// Mermaid's initialize is global and outside its render queue, so each initialize and render pair runs in turn.
+/** @type {Promise<unknown>} */
+let queue = Promise.resolve();
+/**
+ * @template T
+ * @param {() => Promise<T>} task - The work to run once the earlier work has settled.
+ * @returns {Promise<T>} The task's result.
+ */
+const inTurn = (task) => {
+  const run = queue.then(task);
+  queue = run.catch(() => {});
+  return run;
 };
 
 /**
@@ -203,17 +228,24 @@ export const useMarkdown = (props, host) => {
     const { default: mermaid } = await import('mermaid');
     if (mine !== turn) return;
     // The layout is dagre because Mermaid's own default is ELK, which the build leaves out.
-    mermaid.initialize({
+    const base = /** @type {import('mermaid').MermaidConfig} */ ({
       startOnLoad: false,
       securityLevel: 'strict',
       layout: 'dagre',
       suppressErrorRendering: true,
-      ...useDiagramTheme(tokens(), dark()),
     });
     for (const code of blocks) {
       try {
-        const { svg } = await mermaid.render(`markdown-diagram-${++diagram}`, code.textContent);
-        if (mine !== turn) return;
+        const id = `markdown-diagram-${++diagram}`;
+        const result = await inTurn(async () => {
+          if (mine !== turn) return null;
+          // Board options override the theme a diagram picks for itself, so such a diagram gets the base options only.
+          const parsed = await mermaid.parse(code.textContent, { suppressErrors: true });
+          mermaid.initialize(parsed && parsed.config?.theme ? base : { ...base, ...useDiagramTheme(tokens(), dark()) });
+          return mermaid.render(id, code.textContent);
+        });
+        if (mine !== turn || !result) return;
+        const { svg } = result;
         const fig = document.createElement('div');
         fig.className = 'markdown-diagram';
         fig.innerHTML = svg;
@@ -266,8 +298,12 @@ export const useMarkdown = (props, host) => {
   // The system theme is tracked by no ref, so its changes come from the media query, and count only while the board follows it.
   const { theme } = useTheme();
   const scheme = window.matchMedia('(prefers-color-scheme: dark)');
+  // A theme change only matters to a view that holds a diagram.
+  const repaintDiagrams = () => {
+    if (host.value?.querySelector('.markdown-diagram, code.language-mermaid')) paint();
+  };
   const onSchemeChange = () => {
-    if (theme.value === 'system') paint();
+    if (theme.value === 'system') repaintDiagrams();
   };
 
   onMounted(() => {
@@ -275,7 +311,7 @@ export const useMarkdown = (props, host) => {
     scheme.addEventListener('change', onSchemeChange);
   });
   watch(() => [props.source, props.path, props.root], paint);
-  watch(theme, paint);
+  watch(theme, repaintDiagrams);
   onScopeDispose(() => {
     turn++;
     scheme.removeEventListener('change', onSchemeChange);
