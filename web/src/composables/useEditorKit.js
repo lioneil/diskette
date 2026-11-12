@@ -1,5 +1,7 @@
-import { Editor, Extension, Node } from '@tiptap/core';
+import { Editor, Extension, Mark, Node } from '@tiptap/core';
 import StarterKit from '@tiptap/starter-kit';
+import Bold from '@tiptap/extension-bold';
+import Italic from '@tiptap/extension-italic';
 import { TableKit } from '@tiptap/extension-table';
 import { TaskItem, TaskList } from '@tiptap/extension-list';
 import { Markdown } from '@tiptap/markdown';
@@ -55,14 +57,66 @@ const HintLine = Extension.create({
   parseMarkdown: (token) => ({ type: 'paragraph', content: [{ type: 'hint', attrs: { raw: token.text } }] }),
 });
 
+// A copy of the parsed nodes with the mark on each text and each hint. The Markdown reader marks text alone, so a hint
+// inside bold or italic would lose the mark and the writer would close the mark before it.
+const markTextAndHints = (type, nodes, attrs) =>
+  nodes.map((node) => {
+    if (node.type === 'text' || node.type === 'hint') {
+      return { ...node, marks: [...(node.marks || []), attrs ? { type, attrs } : { type }] };
+    }
+    return node.content ? { ...node, content: markTextAndHints(type, node.content, attrs) } : node;
+  });
+
+// Marks nothing in the editor. The Markdown writer closes the marks around an atom and opens them again after it, which
+// would save **As a <specific role>** as **As a **<specific role>****, so a marked hint is written as a text node
+// carrying this mark. A code mark keeps the writer from escaping the hint's angle brackets.
+const HintText = Mark.create({ name: 'hintText', code: true });
+
+// A copy of the document JSON with each marked hint as a text node, so the writer keeps the marks open across it.
+const writtenAsText = (node) => {
+  if (node.type === 'hint' && node.marks?.length) {
+    return { type: 'text', text: node.attrs.raw, marks: [...node.marks, { type: 'hintText' }] };
+  }
+  return node.content ? { ...node, content: node.content.map(writtenAsText) } : node;
+};
+
+// Writes the Markdown of a document whose hints inside bold or italic keep their marks, in place of the writer's own
+// handling of an atom, which splits the marks around it.
+const HintMarks = Extension.create({
+  name: 'hintMarks',
+  onBeforeCreate: ({ editor }) => {
+    editor.getMarkdown = () => editor.storage.markdown.manager.serialize(writtenAsText(editor.getJSON()));
+  },
+});
+
+// Bold that keeps its mark around a hint, such as the role of **As a <specific role>**.
+const HintBold = Bold.extend({
+  parseMarkdown: (token, helpers) => markTextAndHints('bold', helpers.parseInline(token.tokens || [])),
+});
+
+// Italic that saves back the delimiter it was written with, _like this_ or *like this*, and keeps its mark around a
+// hint. Italic typed in the editor has no written delimiter and saves as asterisks.
+const HintItalic = Italic.extend({
+  addAttributes: () => ({ delimiter: { default: '*', rendered: false } }),
+  parseMarkdown: (token, helpers) =>
+    markTextAndHints('italic', helpers.parseInline(token.tokens || []), {
+      delimiter: token.raw?.[0] === '_' ? '_' : '*',
+    }),
+  renderMarkdown: (node, h) => `${node.attrs.delimiter}${h.renderChildren(node)}${node.attrs.delimiter}`,
+});
+
 const extensions = () => [
-  StarterKit.configure({ link: { openOnClick: false } }),
+  StarterKit.configure({ bold: false, italic: false, link: { openOnClick: false } }),
+  HintBold,
+  HintItalic,
   TableKit,
   TaskList,
   TaskItem.configure({ nested: true }),
   Hint,
   HintLine,
+  HintText,
   Markdown,
+  HintMarks,
 ];
 
 const trimEnd = (text) => text.replace(/\s+$/, '');

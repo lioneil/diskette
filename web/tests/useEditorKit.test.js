@@ -23,6 +23,37 @@ describe('fidelity', () => {
   it('ignores trailing whitespace', () => {
     expect(fidelity('One line.\n\n\n').isMarkdownNeeded).toBe(false);
   });
+
+  const keeps = (body) => {
+    const { serialized, isMarkdownNeeded } = fidelity(body);
+    expect(isMarkdownNeeded).toBe(false);
+    expect(serialized.trimEnd()).toBe(body.trimEnd());
+  };
+
+  it('keeps italic written with underscores', () => {
+    keeps('**As a team lead**, _I want to export_, **so that** _I can share_.\n');
+  });
+
+  it('keeps italic written with asterisks', () => {
+    keeps('**As a team lead**, *I want to export*, **so that** *I can share*.\n');
+  });
+
+  it('keeps both italic delimiters in one paragraph', () => {
+    keeps('_one_ and *two*\n');
+  });
+
+  it('keeps a hint inside bold and italic', () => {
+    keeps('**As a <specific role>**, _I want <capability>_, **so that** _<benefit>_.\n');
+  });
+
+  it('writes italic typed in the editor with asterisks', () => {
+    const editor = createEditor('word\n');
+    editor.commands.setTextSelection({ from: 1, to: 5 });
+    editor.commands.toggleItalic();
+    const markdown = editor.getMarkdown().trimEnd();
+    editor.destroy();
+    expect(markdown).toBe('*word*');
+  });
 });
 
 describe('hints', () => {
