@@ -23,8 +23,7 @@ import { useTicketFields } from '@/composables/useTicketFields.js';
 import { useTicketMeta } from '@/composables/useTicketMeta.js';
 
 // The ticket's fields as a card of label and value rows, in a fixed order whether set or empty (type, status, priority,
-// assignee, points, due date, labels), then, when the ticket
-// has dates, a divider and the dates as the last rows. It holds one pair of label and value per row, two when columns is 2.
+// assignee, points, due date, labels), then, when the ticket has dates, a divider and the dates as the last rows. It holds one pair of label and value per row, two when columns is 2.
 // With the `plain` variant it draws no box, border or padding, for a pane that has its own.
 const props = defineProps({
   /** The ticket whose fields are shown. */
