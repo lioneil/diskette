@@ -24,7 +24,6 @@ import OutlineRail from '@/components/document/OutlineRail.vue';
 import TicketBreadcrumbs from './TicketBreadcrumbs.vue';
 import TicketMenu from './TicketMenu.vue';
 import TicketMeta from './TicketMeta.vue';
-import TicketStatus from './TicketStatus.vue';
 import TicketTitle from './TicketTitle.vue';
 import BodyEditor from '@/components/ticket/BodyEditor.vue';
 import TicketOffline from '@/components/ticket/TicketOffline.vue';
@@ -71,7 +70,6 @@ const closeBtn = useTemplateRef('closeBtn');
 const fields = useTemplateRef('fields');
 const description = useTemplateRef('description');
 const menu = useTemplateRef('menu');
-const status = useTemplateRef('status');
 const crumbs = useTemplateRef('crumbs');
 
 const {
@@ -109,7 +107,6 @@ useDrawerShortcuts({
   fields,
   description,
   menu,
-  status,
   crumbs,
   copyLink,
   copyPath,
@@ -138,7 +135,6 @@ useDrawerShortcuts({
       <DrawerHeader>
         <TicketBreadcrumbs v-if="shown" ref="crumbs" :ticket="shown" :writes="writes" :copy="copyCode" />
         <Block v-else tag="span" class="item-detail-code">{{ code }}</Block>
-        <TicketStatus v-if="shown" ref="status" :ticket="shown" :writes="writes" />
         <Button
           v-if="spec"
           icon

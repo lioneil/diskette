@@ -47,7 +47,6 @@ describe('the ticket drawer keys', () => {
       fields: ref({ openField: vi.fn() }),
       description: ref({ edit: vi.fn() }),
       menu: ref({ open: vi.fn() }),
-      status: ref({ open: vi.fn() }),
       crumbs: ref({ open: vi.fn() }),
       copyLink: vi.fn(),
       copyPath: vi.fn(),
@@ -124,8 +123,7 @@ describe('the ticket drawer keys', () => {
     press('e');
     press('.');
     await settle();
-    expect(deps.fields.value.openField.mock.calls).toEqual([['assignee'], ['priority'], ['labels']]);
-    expect(deps.status.value.open).toHaveBeenCalledTimes(1);
+    expect(deps.fields.value.openField.mock.calls).toEqual([['column'], ['assignee'], ['priority'], ['labels']]);
     expect(deps.description.value.edit).toHaveBeenCalled();
     expect(deps.menu.value.open).toHaveBeenCalled();
   });
@@ -151,7 +149,8 @@ describe('the ticket drawer keys', () => {
     press('m');
     document.body.insertAdjacentHTML('beforeend', '<div data-popover="menu"></div>');
     press('m');
-    expect(deps.status.value.open).toHaveBeenCalledTimes(1);
+    expect(deps.fields.value.openField).toHaveBeenCalledTimes(1);
+    expect(deps.fields.value.openField).toHaveBeenCalledWith('column');
   });
 
   it('copies the link and the file path', () => {
@@ -178,7 +177,7 @@ describe('the ticket drawer keys', () => {
     await settle();
     expect(deps.documents.close).toHaveBeenCalled();
     expect(deps.documents.close.mock.invocationCallOrder[0]).toBeLessThan(
-      deps.status.value.open.mock.invocationCallOrder[0],
+      deps.fields.value.openField.mock.invocationCallOrder[0],
     );
   });
 

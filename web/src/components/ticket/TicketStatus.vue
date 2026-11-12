@@ -9,7 +9,7 @@ import { useFieldSave } from '@/composables/useFieldSave.js';
 import { useMeta } from '@/composables/useMeta.js';
 import { useTicketStatus } from '@/composables/useTicketStatus.js';
 
-// The ticket's status in the drawer header: its column's dot and title as a menu button that moves the ticket to
+// The ticket's status as a row of its fields: its column's dot and title as a menu button that moves the ticket to
 // another column. Without write access it is plain text. open() opens the menu from the keyboard.
 const props = defineProps({
   /** The ticket whose status is shown. */
@@ -58,11 +58,5 @@ defineExpose({ open });
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-}
-
-@media (max-width: 760px) {
-  .ticket-status-title {
-    max-width: 12ch;
-  }
 }
 </style>

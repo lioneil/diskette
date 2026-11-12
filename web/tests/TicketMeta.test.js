@@ -2,6 +2,7 @@
 import { createApp, h } from 'vue';
 import { afterEach, describe, expect, it } from 'vitest';
 import TicketMeta from '@/components/ticket/TicketMeta.vue';
+import { useMeta } from '@/composables/useMeta.js';
 
 let app;
 const host = document.createElement('div');
@@ -33,7 +34,31 @@ describe('TicketMeta card', () => {
 
   it('reads the terms in order, the fields then the dates', () => {
     const terms = [...mount(ticket).querySelectorAll('dt')].map((dt) => dt.textContent);
-    expect(terms).toEqual(['Assignee', 'Priority', 'Points', 'Due date', 'Labels', 'Type', 'Opened', 'Updated']);
+    expect(terms).toEqual([
+      'Type',
+      'Status',
+      'Priority',
+      'Assignee',
+      'Points',
+      'Due date',
+      'Labels',
+      'Opened',
+      'Updated',
+    ]);
+  });
+
+  it('shows the status as a menu button with write access', () => {
+    useMeta().meta.value = { can_write: true, columns: [{ name: 'done' }], team: [] };
+    const chip = mount(ticket).querySelector('[data-field="column"]');
+    expect(chip.tagName).toBe('BUTTON');
+  });
+
+  it('shows the status as plain text without write access', () => {
+    useMeta().meta.value = { can_write: false, columns: [{ name: 'done' }], team: [] };
+    const root = mount(ticket);
+    const chip = root.querySelector('[data-field="column"]');
+    expect(chip.tagName).not.toBe('BUTTON');
+    expect(chip.textContent).toContain('Done');
   });
 
   it('sets two pairs per row by default', () => {
