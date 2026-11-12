@@ -35,7 +35,7 @@ Feature plan, one phase. Branch: `chore/DEV-0070-dependabot-npm-audit`, from `or
 **Files:**
 - Create: `.github/dependabot.yml`
 
-- [ ] **Step 1: Write `.github/dependabot.yml`** with exactly this content:
+- [x] **Step 1: Write `.github/dependabot.yml`** with exactly this content:
 
 ```yaml
 version: 2
@@ -66,9 +66,9 @@ updates:
     open-pull-requests-limit: 5
 ```
 
-- [ ] **Step 2: Check it parses**: `python3 -c "import yaml; print(yaml.safe_load(open('/storage/development/lioneil/diskette/.github/dependabot.yml')))"` prints a dict with three `updates` entries. If PyYAML is missing, use `node -e` with `web/node_modules/yaml` if present, or read the file back and report that it was checked by eye.
-- [ ] **Step 3: Run Prettier on it**: `npx --prefix /storage/development/lioneil/diskette/web prettier --check /storage/development/lioneil/diskette/.github/dependabot.yml`. A formatting complaint is fixed with the Edit tool.
-- [ ] **Step 4: Commit**: `git -C /storage/development/lioneil/diskette add .github/dependabot.yml`, then `git -C /storage/development/lioneil/diskette commit -m "chore: check npm, Go modules and GitHub Actions for updates weekly with Dependabot"`.
+- [x] **Step 2: Check it parses**: `python3 -c "import yaml; print(yaml.safe_load(open('/storage/development/lioneil/diskette/.github/dependabot.yml')))"` prints a dict with three `updates` entries. If PyYAML is missing, use `node -e` with `web/node_modules/yaml` if present, or read the file back and report that it was checked by eye.
+- [x] **Step 3: Run Prettier on it**: `npx --prefix /storage/development/lioneil/diskette/web prettier --check /storage/development/lioneil/diskette/.github/dependabot.yml`. A formatting complaint is fixed with the Edit tool.
+- [x] **Step 4: Commit**: `git -C /storage/development/lioneil/diskette add .github/dependabot.yml`, then `git -C /storage/development/lioneil/diskette commit -m "chore: check npm, Go modules and GitHub Actions for updates weekly with Dependabot"`.
 
 Covered by: User Testing Guide step 1.
 
@@ -81,8 +81,8 @@ Covered by: User Testing Guide step 1.
 - Modify: `web/package.json`
 - Modify: `web/package-lock.json` (generated)
 
-- [ ] **Step 1: Record the baseline**: `npm --prefix /storage/development/lioneil/diskette/web audit` exits 1 with `8 vulnerabilities (7 moderate, 1 high)`.
-- [ ] **Step 2: Edit `web/package.json`** with the Edit tool: change `"happy-dom": "21.0.1"` to `"happy-dom": "21.0.4"`, and add after the closing brace of `devDependencies`:
+- [x] **Step 1: Record the baseline**: `npm --prefix /storage/development/lioneil/diskette/web audit` exits 1 with `8 vulnerabilities (7 moderate, 1 high)`.
+- [x] **Step 2: Edit `web/package.json`** with the Edit tool: change `"happy-dom": "21.0.1"` to `"happy-dom": "21.0.4"`, and add after the closing brace of `devDependencies`:
 
 ```json
   "overrides": {
@@ -91,15 +91,15 @@ Covered by: User Testing Guide step 1.
 ```
 
 (with a comma after the `devDependencies` closing brace).
-- [ ] **Step 3: Regenerate the lockfile**: `npm --prefix /storage/development/lioneil/diskette/web install`.
-- [ ] **Step 4: Reinstall cleanly from the lockfile**: `npm --prefix /storage/development/lioneil/diskette/web ci`.
-- [ ] **Step 5: Check the tree**: `npm --prefix /storage/development/lioneil/diskette/web ls happy-dom` shows `happy-dom@21.0.4`; `npm --prefix /storage/development/lioneil/diskette/web ls minimatch --all` shows only `minimatch@11.0.8`, under `eslint`, `@eslint/config-array` and `@typescript-eslint/typescript-estree`.
-- [ ] **Step 6: Audit**: `npm --prefix /storage/development/lioneil/diskette/web audit` prints `found 0 vulnerabilities` and exits 0.
-- [ ] **Step 7: Lint**: `npm --prefix /storage/development/lioneil/diskette/web run lint` exits 0. Then `npm --prefix /storage/development/lioneil/diskette/web run lint:rules` exits 0. If ESLint fails in a way that traces to `minimatch` 11, stop and report the error; do not change ESLint versions.
-- [ ] **Step 8: Tests**: `npm --prefix /storage/development/lioneil/diskette/web test` exits 0 with every test passing on `happy-dom` 21.0.4.
-- [ ] **Step 9: Build**: `npm --prefix /storage/development/lioneil/diskette/web run build` exits 0 and prints `initial JavaScript: N KB gzipped (budget 150 KB)` with N at most 150.
-- [ ] **Step 10: Confirm the majors held**: `git -C /storage/development/lioneil/diskette diff origin/main -- web/package.json` shows only the `happy-dom` line and the new `overrides` block.
-- [ ] **Step 11: Commit**: `git -C /storage/development/lioneil/diskette add web/package.json web/package-lock.json`, then `git -C /storage/development/lioneil/diskette commit -m "fix(web): update happy-dom to 21.0.4 and pin minimatch to 11 to clear npm audit"`.
+- [x] **Step 3: Regenerate the lockfile**: `npm --prefix /storage/development/lioneil/diskette/web install`.
+- [x] **Step 4: Reinstall cleanly from the lockfile**: `npm --prefix /storage/development/lioneil/diskette/web ci`.
+- [x] **Step 5: Check the tree**: `npm --prefix /storage/development/lioneil/diskette/web ls happy-dom` shows `happy-dom@21.0.4`; `npm --prefix /storage/development/lioneil/diskette/web ls minimatch --all` shows only `minimatch@11.0.8`, under `eslint`, `@eslint/config-array` and `@typescript-eslint/typescript-estree`.
+- [x] **Step 6: Audit**: `npm --prefix /storage/development/lioneil/diskette/web audit` prints `found 0 vulnerabilities` and exits 0.
+- [x] **Step 7: Lint**: `npm --prefix /storage/development/lioneil/diskette/web run lint` exits 0. Then `npm --prefix /storage/development/lioneil/diskette/web run lint:rules` exits 0. If ESLint fails in a way that traces to `minimatch` 11, stop and report the error; do not change ESLint versions.
+- [x] **Step 8: Tests**: `npm --prefix /storage/development/lioneil/diskette/web test` exits 0 with every test passing on `happy-dom` 21.0.4.
+- [x] **Step 9: Build**: `npm --prefix /storage/development/lioneil/diskette/web run build` exits 0 and prints `initial JavaScript: N KB gzipped (budget 150 KB)` with N at most 150.
+- [x] **Step 10: Confirm the majors held**: `git -C /storage/development/lioneil/diskette diff origin/main -- web/package.json` shows only the `happy-dom` line and the new `overrides` block.
+- [x] **Step 11: Commit**: `git -C /storage/development/lioneil/diskette add web/package.json web/package-lock.json`, then `git -C /storage/development/lioneil/diskette commit -m "fix(web): update happy-dom to 21.0.4 and pin minimatch to 11 to clear npm audit"`.
 
 Covered by: User Testing Guide steps 2 to 5.
 
@@ -111,14 +111,14 @@ Covered by: User Testing Guide steps 2 to 5.
 **Files:**
 - Modify: DEV-0070's ticket body, through `diskette edit DEV-0070 --body-file <file>` (build the CLI with `go build -o /tmp/diskette ./cmd/diskette` from `/storage/development/lioneil/diskette`; read the current body with `/tmp/diskette show DEV-0070`).
 
-- [ ] **Step 1: Add to Additional Information** this bullet: "The `minimatch` override in `web/package.json` can go once `eslint`, `@eslint/config-array` and `@typescript-eslint/typescript-estree` all release a version that requires `minimatch` 11.0.1 or later; on 2026-11-12 their latest (10.14.0, 0.23.5 and 8.72.2) required `^10.2.6`, `^10.2.4` and `^10.2.2`."
+- [x] **Step 1: Add to Additional Information** this bullet: "The `minimatch` override in `web/package.json` can go once `eslint`, `@eslint/config-array` and `@typescript-eslint/typescript-estree` all release a version that requires `minimatch` 11.0.1 or later; on 2026-11-12 their latest (10.14.0, 0.23.5 and 8.72.2) required `^10.2.6`, `^10.2.4` and `^10.2.2`."
 - [ ] **Step 2: Add the settings record** once the user confirms that Dependabot alerts and security updates are on at https://github.com/lioneil/diskette/settings/security_analysis: "Dependabot alerts and security updates turned on in Settings, Code security on <date>."
 
 ### Testing
 
 - [x] **Unit** · N/A: no source code changes; `npm test` in Task 2 Step 8 runs the existing Vitest suite on the new `happy-dom`.
 - [x] **Feature** · N/A: no behaviour changes in the board.
-- [ ] **Verification** · Spec VP-1, VP-2, VP-3, VP-4. Tick only after each Verified when holds (use the `verification` skill). VP-4 needs the user.
+- [ ] **Verification** · Spec VP-1, VP-2, VP-3, VP-4. Tick only after each Verified when holds (use the `verification` skill). VP-4 needs the user. 2026-11-12: VP-1 to VP-3 hold (`npm audit` found 0 vulnerabilities; lint exit 0; lint:rules 247 pass, 0 fail; Vitest 1070 passed; build `initial JavaScript: 123 KB gzipped (budget 150 KB)`; dependabot.yml parses with the three entries); VP-4 open.
 
 ##### Manual *(covers VP-1, VP-2, VP-3)*
 1. `npm --prefix /storage/development/lioneil/diskette/web ci`
@@ -129,15 +129,16 @@ Covered by: User Testing Guide steps 2 to 5.
 
 ## User Testing Guide
 
-*Needs you: Setup step 1 (repository settings on GitHub).*
+*Rehearsed 2026-11-12: driven once, 0 steps corrected and re-driven.*
+*Needs you: Setup step 1 (repository settings on GitHub) and Walkthrough step 6 (after the merge).*
 
 ### Setup
 1. On GitHub, open https://github.com/lioneil/diskette/settings/security_analysis and turn on **Dependabot alerts** and **Dependabot security updates**. Tell the agent the date so the ticket records it.
 2. Check out the branch: `git -C /storage/development/lioneil/diskette switch chore/DEV-0070-dependabot-npm-audit`.
 
 ### Walkthrough *(covers VP-1, VP-2, VP-3, VP-4)*
-1. Open `/storage/development/lioneil/diskette/.github/dependabot.yml`. Expect three entries, `npm` in `/web`, `gomod` in `/` and `github-actions` in `/`, each `weekly` with `open-pull-requests-limit: 5`, and an `eslint` group whose patterns (`eslint`, `eslint-*`, `@eslint/*`, `vue-eslint-parser`) cover `eslint`, `@eslint/js`, `eslint-config-prettier`, `eslint-plugin-jsdoc`, `eslint-plugin-vue` and `vue-eslint-parser`.
-2. Run `npm --prefix /storage/development/lioneil/diskette/web ci`, then `npm --prefix /storage/development/lioneil/diskette/web audit`. Expect `found 0 vulnerabilities`.
+1. Open `/storage/development/lioneil/diskette/.github/dependabot.yml`. Expect three entries, `npm` in `/web`, `gomod` in `/` and `github-actions` in `/`, each `weekly` with `open-pull-requests-limit: 5` and `commit-message` set to `prefix: chore`, `include: scope` (so pull request titles read `chore(deps): bump ...`, a Conventional Commits subject for the squash merge), and an `eslint` group whose patterns (`eslint`, `eslint-*`, `@eslint/*`, `vue-eslint-parser`) cover `eslint`, `@eslint/js`, `eslint-config-prettier`, `eslint-plugin-jsdoc`, `eslint-plugin-vue` and `vue-eslint-parser`.
+2. Run `npm --prefix /storage/development/lioneil/diskette/web ci`, then `npm --prefix /storage/development/lioneil/diskette/web audit`. Expect `found 0 vulnerabilities`. On Node older than 22.22.2, `npm ci` also prints `EBADENGINE` warnings for `eslint-plugin-jsdoc` and two of its dependencies; they come from a package this branch does not change and do not fail the install.
 3. Run `npm --prefix /storage/development/lioneil/diskette/web ls happy-dom minimatch --all`. Expect `happy-dom@21.0.4` and every `minimatch` at `11.0.8`.
 4. Run `npm --prefix /storage/development/lioneil/diskette/web run lint`, then `npm --prefix /storage/development/lioneil/diskette/web test`. Expect both to pass.
 5. Run `npm --prefix /storage/development/lioneil/diskette/web run build`. Expect `initial JavaScript: N KB gzipped (budget 150 KB)` with N at most 150.
