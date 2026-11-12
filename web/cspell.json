@@ -58,7 +58,9 @@
     "bodywrap",
     "bodyedit",
     "barwrap",
-    "linkpop"
+    "linkpop",
+    "langium",
+    "prosemirror"
   ],
   "flagWords": [
     "colour",

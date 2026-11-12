@@ -42,6 +42,21 @@ export default defineConfig({
     sourcemap: false,
     emptyOutDir: false,
     assetsDir: 'assets',
+    // The editor group cuts the lazily loaded TipTap editor into pieces well under Vite's chunk warning. The limit sits
+    // at 650 kB because Mermaid's diagram parser arrives as one prebuilt module of about 630 kB (the
+    // `mermaid-parser.core` chunk of `@mermaid-js/parser`, with Chevrotain and Langium inlined) that no split can cut,
+    // so the warning returns when that module or any other chunk grows past it. The first load has its own budget in
+    // `scripts/compress.mjs`.
+    chunkSizeWarningLimit: 650,
+    rolldownOptions: {
+      output: {
+        codeSplitting: {
+          groups: [
+            { name: 'editor', test: /[\\/]node_modules[\\/](@tiptap|prosemirror-[^\\/]+)[\\/]/, maxSize: 1000000 },
+          ],
+        },
+      },
+    },
   },
   test: {
     include: ['tests/**/*.test.js'],
