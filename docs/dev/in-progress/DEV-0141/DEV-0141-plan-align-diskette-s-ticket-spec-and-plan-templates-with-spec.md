@@ -218,9 +218,13 @@ This repo's feature tickets are scaffolded with the Feature checklist headings, 
 
 ### Testing
 
-- [ ] **Unit** · N/A: the only test is the heading comparison in Task 5 Step 3, which reads a template file; `go test ./...` and `npm --prefix web test` still pass.
-- [ ] **Feature** · N/A: nothing here changes behaviour a test can pin; User Testing Guide step 17 files a ticket from the override.
-- [ ] **Verification** · Spec VP-5: tick after Manual steps 1 to 4 below hold and User Testing Guide step 15 prints the help text (use the `verification` skill).
+- [x] **Unit** · N/A: the only test is the heading comparison in Task 5 Step 3, which reads a template file; `go test ./...` and `npm --prefix web test` still pass.
+- [x] **Feature** · N/A: nothing here changes behaviour a test can pin; User Testing Guide step 17 files a ticket from the override.
+- [x] **Verification** · Spec VP-5: tick after Manual steps 1 to 4 below hold and User Testing Guide step 15 prints the help text (use the `verification` skill).
+  - Ran 2026-11-12: Manual steps 1 to 4; `go test -count=1 ./...` ok; `npm --prefix web run lint` exit 0.
+  - AC-16: pass (VP-5: `.diskette/templates/feature.md` holds the checklist before Out of Scope with the 13 headings in `CLAUDE.md`'s order); the filed ticket is User Testing Guide step 17
+  - AC-17, AC-19: pass (VP-5: `CLAUDE.md` lines for Feature tickets and the pre-pull-request check, and the pull request template's Checks box)
+  - AC-18: pass (VP-5: `diskette doc --help` names the skeleton and `.diskette/templates/docs/`)
 
 ##### Manual *(covers VP-5)*
 
