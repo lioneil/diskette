@@ -20,7 +20,7 @@
     "format": "prettier --write . && eslint --fix ."
   },
   "dependencies": {
-    "@tiptap/core": "3.32.0",
+    "@tiptap/core": "3.33.0",
     "@tiptap/extension-bold": "3.32.0",
     "@tiptap/extension-italic": "3.32.0",
     "@tiptap/extension-list": "3.32.0",
