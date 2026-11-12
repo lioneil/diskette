@@ -6,6 +6,20 @@ const SERIES = {
 
 const SERIES_COUNT = 12;
 
+// A token as six-digit lowercase hex. Accepts three-digit and six-digit hex and rgb() or rgba() (alpha is ignored).
+const normalize = (color) => {
+  const value = color.trim().toLowerCase();
+  const short = /^#([0-9a-f])([0-9a-f])([0-9a-f])$/.exec(value);
+  if (short) return `#${short[1]}${short[1]}${short[2]}${short[2]}${short[3]}${short[3]}`;
+  if (/^#[0-9a-f]{6}$/.test(value)) return value;
+  const fn = /^rgba?\(\s*(\d+(?:\.\d+)?)[\s,]+(\d+(?:\.\d+)?)[\s,]+(\d+(?:\.\d+)?)/.exec(value);
+  if (fn) {
+    const channels = fn.slice(1, 4).map((v) => Math.min(255, Math.round(Number(v))));
+    return `#${channels.map((v) => v.toString(16).padStart(2, '0')).join('')}`;
+  }
+  throw new Error(`Unsupported color: "${color}"`);
+};
+
 const toRgb = (hex) => {
   return [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
 };
@@ -21,13 +35,19 @@ const mix = (a, b, t) => {
  * Maps the board's color tokens onto Mermaid's theme options.
  *
  * @param {{ primary: string, primarySoft: string, text: string, surface: string, onAccent: string }} tokens - The
- *   resolved color tokens, as six-digit hex strings.
+ *   resolved color tokens, as hex (three or six digits) or rgb() strings.
  * @param {boolean} isDark - Whether the dark theme is in use.
  * @returns {{ theme: 'base', darkMode: boolean, themeVariables: Record<string, unknown> }} The options to pass to
  *   mermaid.initialize.
  */
 export const useDiagramTheme = (tokens, isDark) => {
-  const { primary, primarySoft, text, surface, onAccent } = tokens;
+  const [primary, primarySoft, text, surface, onAccent] = [
+    tokens.primary,
+    tokens.primarySoft,
+    tokens.text,
+    tokens.surface,
+    tokens.onAccent,
+  ].map(normalize);
   const palette = [primary, ...SERIES[isDark ? 'dark' : 'light'].slice(1)];
   const series = Array.from({ length: SERIES_COUNT }, (_, i) => palette[i % palette.length]);
   const secondary = mix(primarySoft, surface, 0.5);
@@ -68,10 +88,11 @@ export const useDiagramTheme = (tokens, isDark) => {
     loopTextColor: text,
     activationBkgColor: secondary,
     activationBorderColor: primary,
-    sequenceNumberColor: text,
+    sequenceNumberColor: onAccent,
     pieTitleTextColor: text,
     pieLegendTextColor: text,
     pieStrokeColor: surface,
+    pieOpacity: '1',
     pieStrokeWidth: '2px',
     pieOuterStrokeColor: surface,
     pieSectionTextColor: onAccent,
