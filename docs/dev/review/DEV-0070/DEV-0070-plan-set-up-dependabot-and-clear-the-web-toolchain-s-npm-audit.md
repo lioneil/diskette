@@ -118,7 +118,7 @@ Covered by: User Testing Guide steps 2 to 5.
 
 - [x] **Unit** · N/A: no source code changes; `npm test` in Task 2 Step 8 runs the existing Vitest suite on the new `happy-dom`.
 - [x] **Feature** · N/A: no behaviour changes in the board.
-- [x] **Verification** · Spec VP-1, VP-2, VP-3, VP-4, VP-5 (VP-5 added 2026-11-12: `.nvmrc`, `engines` and CI committed in 24c406f, lint passes; `nvm install` from `.nvmrc` installed v22.23.5, and `npm ci` in `web/` under it printed no `EBADENGINE` line and `found 0 vulnerabilities`: VP-5 holds). VP-4 holds as revised: `vulnerability-alerts` returned 204 and `automated-security-fixes` returned `"enabled":false`; VP-1 re-checked with `cooldown: default-days: 7` on all three entries (parsed with PyYAML, Prettier clean). Tick only after each Verified when holds (use the `verification` skill). VP-4 needs the user. 2026-11-12: VP-1 to VP-3 hold (`npm audit` found 0 vulnerabilities; lint exit 0; lint:rules 247 pass, 0 fail; Vitest 1070 passed; build `initial JavaScript: 123 KB gzipped (budget 150 KB)`; dependabot.yml parses with the three entries); VP-4 open.
+- [x] **Verification** · Spec VP-1, VP-2, VP-3, VP-4, VP-5 (VP-5 added 2026-11-12: `.nvmrc`, `engines` and CI committed in 24c406f, lint passes; `nvm install` from `.nvmrc` installed v22.23.5, and `npm ci` in `web/` under it printed no `EBADENGINE` line and `found 0 vulnerabilities`: VP-5 holds). VP-4 holds as revised: `vulnerability-alerts` returned 204 and `automated-security-fixes` returned `"enabled":true` (turned on at the user's request after a first choice to leave it off); VP-1 re-checked with `cooldown: default-days: 7` on all three entries (parsed with PyYAML, Prettier clean). Tick only after each Verified when holds (use the `verification` skill). VP-4 needs the user. 2026-11-12: VP-1 to VP-3 hold (`npm audit` found 0 vulnerabilities; lint exit 0; lint:rules 247 pass, 0 fail; Vitest 1070 passed; build `initial JavaScript: 123 KB gzipped (budget 150 KB)`; dependabot.yml parses with the three entries); VP-4 open.
 
 ##### Manual *(covers VP-1, VP-2, VP-3)*
 1. `npm --prefix /storage/development/lioneil/diskette/web ci`
@@ -133,7 +133,7 @@ Covered by: User Testing Guide steps 2 to 5.
 *Needs you: Walkthrough step 6 (after the merge). Setup step 3, the `EBADENGINE` check in Walkthrough step 2, the cooldown in Walkthrough step 1 and Walkthrough step 7 were added after the rehearsal and driven once on 2026-11-12.*
 
 ### Setup
-1. Done on 2026-11-12: Dependabot alerts turned on with `gh api -X PUT repos/lioneil/diskette/vulnerability-alerts`; Dependabot security updates left off by the user's choice, because the 7-day cooldown cannot delay them.
+1. Done on 2026-11-12: Dependabot alerts and security updates turned on with `gh api -X PUT repos/lioneil/diskette/vulnerability-alerts` and `gh api -X PUT repos/lioneil/diskette/automated-security-fixes`. The 7-day cooldown does not hold security update pull requests.
 2. Check out the branch: `git -C /storage/development/lioneil/diskette switch chore/DEV-0070-dependabot-npm-audit`.
 3. In `/storage/development/lioneil/diskette`, run `nvm install` (it reads `.nvmrc`, which says `22`, and installs and switches to the newest Node 22), then `node --version`. Expect `v22.22.2` or later.
 
@@ -144,7 +144,7 @@ Covered by: User Testing Guide steps 2 to 5.
 4. Run `npm --prefix /storage/development/lioneil/diskette/web run lint`, then `npm --prefix /storage/development/lioneil/diskette/web test`. Expect both to pass.
 5. Run `npm --prefix /storage/development/lioneil/diskette/web run build`. Expect `initial JavaScript: N KB gzipped (budget 150 KB)` with N at most 150.
 6. After the merge, open https://github.com/lioneil/diskette/network/updates. Expect three Dependabot entries (npm `/web`, gomod `/`, github-actions `/`) with no configuration error.
-7. Run `gh api repos/lioneil/diskette/vulnerability-alerts --include`, then `gh api repos/lioneil/diskette/automated-security-fixes`. Expect `HTTP/2.0 204 No Content` from the first (alerts on) and `{"enabled":false,"paused":false}` from the second (security updates off).
+7. Run `gh api repos/lioneil/diskette/vulnerability-alerts --include`, then `gh api repos/lioneil/diskette/automated-security-fixes`. Expect `HTTP/2.0 204 No Content` from the first (alerts on) and `{"enabled":true,"paused":false}` from the second (security updates on).
 
 ### Cleanup
 1. Nothing to clean up; `npm ci` leaves `web/node_modules` matching the lockfile.

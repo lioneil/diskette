@@ -32,8 +32,8 @@ The Acceptance Criteria are in DEV-0070's ticket. This spec records the state fo
 
 ### VP-4: Repository security settings (covers AC 6)
 - **Preconditions:** the repository owner is signed in to GitHub.
-- **Expectations:** Dependabot alerts are on and Dependabot security updates are off, because the 7-day cooldown cannot delay security update pull requests.
-- **Verified when:** `gh api repos/lioneil/diskette/vulnerability-alerts --include` returns `204`, `gh api repos/lioneil/diskette/automated-security-fixes` returns `"enabled":false`, and the ticket records the date and the decision.
+- **Expectations:** Dependabot alerts and Dependabot security updates are on. Security update pull requests are not held by the 7-day cooldown.
+- **Verified when:** `gh api repos/lioneil/diskette/vulnerability-alerts --include` returns `204`, `gh api repos/lioneil/diskette/automated-security-fixes` returns `"enabled":true`, and the ticket records the date.
 
 ### VP-5: Node version is stated (covers AC 7)
 - **Preconditions:** a Node that satisfies `^22.22.2 || >=24.15.0`, installed from `.nvmrc` with `nvm install`.
