@@ -29,9 +29,9 @@ Feature plan. Spec: `DEV-0063-spec-show-every-field-in-the-drawer-in-a-fixed-ord
 - An empty Priority has no `PriorityMark`. Points and Labels have no glyph. Due keeps `IconCalendar` set or empty.
 - `shortcut` "A" on Assignee, "P" on Priority, "L" on Labels; none on Points, Due date or Type.
 - Every chip in the row keeps `variant="ghost"`.
-- Visible changes the user approved, and no others: the new order; the dim placeholders (an empty Priority reads "No priority" with no mark, where it read a bold "None"); no Add chip; the "(A)", "(P)" and "(L)" tooltip keys; the card of label and value rows with the stamps as its last rows, beside the description from a 680 px drawer and under the title below that.
+- Visible changes the user approved, and no others: the new order; the dim placeholders (an empty Priority reads "No priority" with no mark, where it read a bold "None"); no Add chip; the "(A)", "(P)" and "(L)" tooltip keys; the card of label and value rows with the stamps as its last rows, under the title below a 680 px drawer, and the same rows in a 248 px full-height side pane from 680 px (since 2026-11-12, the only wide layout; the description never wraps round the fields, and Settings has no Fields choice); the description's focus ring is an accent outline.
 - Clearing points, exactly: domain `Edit.ClearPoints bool` removes the `points:` key; `ClearPoints` with `Points` is refused as a validation error "give points or clear them, not both"; HTTP `"points": null` clears and an absent `points` keeps; MCP `clear_points` (jsonschema "remove the story points"); CLI `--points ""` clears, help "story points, or empty to clear", a value that is not a whole number refused as a validation error "points must be a whole number"; the drawer sends `{ points: null }` with the toast "<CODE> has no points".
-- The card, exactly: a `Sheet` with `border`, `rounded="small"`, `bg-color="surface"`, padding 6px 12px; rows in a `DescriptionList` `size="small"`, `align="center"`, `gap="x-small"`, `column-gap="small"`, columns `76px minmax(0, 1fr)` (one pair) or `64px minmax(0, 1fr) 64px minmax(0, 1fr)` (two pairs); terms Assignee, Priority, Points, Due date, Labels, Type, then a `Divider` and the stamps (Opened, Updated); every value chip `flush` and `block` (it fills its cell). The description (`.body-editor`) has no top padding, so it starts level with the card. Beside from a drawer width of 680 px, two pairs from 460 px, one pair below 460 px or on a phone; the aside 232 px wide, 20 px from the description, sticky 16 px from the top. Links, Documents and Comments outside the `PageBody`, full width.
+- The card, exactly: a `Sheet` with `border`, `rounded="small"`, `bg-color="surface"`, padding 6px 12px; rows in a `DescriptionList` `size="small"`, `align="center"`, `gap="x-small"`, `column-gap="small"`, columns `76px minmax(0, 1fr)` (one pair) or `64px minmax(0, 1fr) 64px minmax(0, 1fr)` (two pairs); terms Assignee, Priority, Points, Due date, Labels, Type, then a `Divider` and the stamps (Opened, Updated); every value chip `flush` and `block` (it fills its cell). The description (`.body-editor`) has no top padding, so it starts level with the card. In the side pane from a drawer width of 680 px (not on a phone); under the title, two pairs from 460 px, one pair below 460 px or on a phone. Links, Documents and Comments outside the `PageBody`, full width.
 - Componentize: the layout is `PageBody` (containers), a term and its value is `DescriptionItem` (containers), the stamps are `TicketStamps` (ticket), and both lists are `TicketMetaList` (ticket), which holds the list settings, the column strings and rows at least 28 px tall (34 px on a phone).
 - An open popover keeps the place it opened at while its chip grows or shrinks, and follows the chip when the drawer body scrolls, the drawer is resized or the card changes layout. The divider and the stamps show only when the ticket has a stamp. The whole Opened stamp is `--text-dim`. No layout or repeated markup written inline in `ItemDetail.vue` or `TicketMeta.vue`.
 - Code and comments name no ticket codes, tasks or specs. Commits are Conventional Commits subjects with no trailer and no attribution of any kind.
@@ -275,17 +275,104 @@ Covered by: `TicketStamps.test.js`, `TicketMeta.test.js`, User Testing Guide ste
 1. `cd /storage/development/lioneil/diskette/web && npm run lint && npm run lint:rules && npx vitest run && npm run build`: all pass.
 2. Drive User Testing Guide steps 1, 2 and 9 to 11 at 760 px, 480 px and 390 px.
 
+## Phase 4: The side pane only
+
+Since Phase 3, two later changes floated the card inside the description (placement `wrap`) and added a Settings choice between that and a full-height side pane (placement `pane`). This phase removes the wrap and the choice: from a 680 px drawer the fields are always in the side pane, and below 680 px or on a phone they are the full width card under the title. The pane, its 248 px width, the `top` card and the thresholds stay as they are.
+
+Code grounding for this phase:
+- Modify: `web/src/composables/useTicketBodyLayout.js`: `useTicketBodyLayout` loses its `editing` and `setting` inputs and its `wrap` result; `columns` tops out at 2.
+- Modify: `web/src/components/containers/PageBody.vue`: the `placement` prop loses `wrap`; the `bleedBlock` and `bleedInline` props, the `--page-body-bleed-*` style entries, `.page-body-aside-wrap`, `.page-body-footer-clear` and the root's `display: flow-root` go; the header comment describes `top` and `pane` only.
+- Modify: `web/src/components/ticket/ItemDetail.vue`: the `useFieldsLayout` import and call, `isEditing`, and the `bleed-block`/`bleed-inline` attributes and their comment on `PageBody`.
+- Modify: `web/src/components/ticket/BodyEditor.vue`: `defineExpose({ edit, isEditing })` becomes `defineExpose({ edit })`; `.body-editor-editable:focus-visible` goes back to an outline.
+- Modify: `web/src/components/ticket/TicketMetaList.vue`, `web/src/components/ticket/TicketMeta.vue`, `web/src/components/ticket/TicketStamps.vue`: `columns` is `1 | 2`; the 3 entry of `TEMPLATES` goes.
+- Modify: `web/src/components/document/Markdown.vue`: the `display: flow-root` rule for `p:has(> img:only-child)` and `.markdown-diagram`, with its comment.
+- Modify: `web/src/components/settings/SettingsModal.vue`: the `useFieldsLayout` import and call and the "Ticket drawer" `SettingsSection`.
+- Modify: `web/src/preferences.js`: the `drawerFields` entry and its comment.
+- Delete: `web/src/composables/useFieldsLayout.js`, `web/tests/useFieldsLayout.test.js`.
+- Test: `web/tests/useTicketBodyLayout.test.js`, `web/tests/PageBody.test.js`, `web/tests/SettingsModal.test.js`, `web/tests/TicketMetaList.test.js`, `web/tests/TicketMeta.test.js`.
+- Keep: `requestAnimationFrame` in `openField` in `web/src/composables/useTicketFields.js` (an open menu closes on any scroll, in every layout); the `pane` CSS in `PageBody.vue`; `DrawerBody.vue`'s published `--drawer-body-padding-*`; `FieldChip.vue`.
+
+Confidence: every removal traces to the `wrap` placement or the Settings choice. The grep at plan time found no other reader of `isEditing` on the `BodyEditor` ref than `ItemDetail.vue:99`, no other reader of `useFieldsLayout` than `ItemDetail.vue` and `SettingsModal.vue`, and no other `columns` value of 3 in the ticket components than `useTicketBodyLayout`'s. `TicketTitle.vue` and `useTitleEdit.js` have their own `isEditing`, unrelated. Untested at plan time: none of this has run.
+
+### Task 7: The layout rule and the page body without the wrap
+
+**Kind:** core (the layout rule decides where the fields are at every drawer width)
+**Breaking cases:** widths 459, 460, 679 and 680 give `top` 1, `top` 2, `top` 2 and `pane` 1 (inputs at the edges, targets an off-by-one comparison); a phone at 1000 px gives `top` 1 (the phone flag over the width, targets a rule that reads the width alone)
+
+**Files:**
+- Modify: `web/src/composables/useTicketBodyLayout.js`, `web/src/components/containers/PageBody.vue`, `web/src/components/ticket/ItemDetail.vue`, `web/src/components/ticket/BodyEditor.vue`, `web/src/components/ticket/TicketMetaList.vue`, `web/src/components/ticket/TicketMeta.vue`, `web/src/components/ticket/TicketStamps.vue`, `web/src/components/document/Markdown.vue`
+- Test: `web/tests/useTicketBodyLayout.test.js`, `web/tests/PageBody.test.js`, `web/tests/TicketMetaList.test.js`, `web/tests/TicketMeta.test.js`
+
+**Interfaces:**
+- Produces: `useTicketBodyLayout({ width: MaybeRefOrGetter<number>, phone: MaybeRefOrGetter<boolean> }) -> { placement: ComputedRef<'top' | 'pane'>, columns: ComputedRef<1 | 2> }`, where
+
+```js
+const placement = computed(() => (!toValue(phone) && toValue(width) >= PANE_WIDTH ? 'pane' : 'top'));
+const columns = computed(() => (placement.value === 'top' && !toValue(phone) && toValue(width) >= TWO_PAIR_WIDTH ? 2 : 1));
+```
+
+  with `PANE_WIDTH = 680` (rename of `WRAP_WIDTH`, comment "From this drawer width the fields leave the top for a side pane.") and `TWO_PAIR_WIDTH = 460` unchanged.
+- Produces: `PageBody` props `placement: 'top' | 'pane'` (default `'top'`, validator `['top', 'pane']`) and `asideWidth: String` (default `'232px'`, documented as the width of the whole pane in the `pane` placement); slots `header`, `aside`, default, `footer`.
+- Produces: `TicketMetaList`, `TicketMeta` and `TicketStamps` prop `columns: 1 | 2` (default 2). `TEMPLATES` is `{ 1: '76px minmax(0, 1fr)', 2: '64px minmax(0, 1fr) 64px minmax(0, 1fr)' }`.
+
+- [ ] **Step 1: Tests first.**
+  - `useTicketBodyLayout.test.js`: replace the file's cases with: 459 gives `{ placement: 'top', columns: 1 }`, 460 gives `{ 'top', 2 }`, 679 gives `{ 'top', 2 }`, 680 gives `{ 'pane', 1 }`, 1200 gives `{ 'pane', 1 }`, `phone: true` at 1000 gives `{ 'top', 1 }`; and a reactive case: a `ref(480)` width changed to 760 moves `placement` from `top` to `pane` and back when set to 480.
+  - `PageBody.test.js`: `PLACEMENTS` is `['top', 'pane']`; delete every `wrap` case, the "passes the bleed to the CSS" test and any assertion on `page-body-footer-clear`; keep the DOM order test (header, aside, main, footer in every placement) and the `pane` tests; add one asserting `mount({ placement: 'top' })` has no `page-body-pane` class and its aside has no `page-body-aside-pane` class.
+  - `TicketMetaList.test.js`: delete the `columns: 3` case at line 32.
+  - `TicketMeta.test.js`: delete any `columns: 3` case (none at plan time; check).
+- [ ] **Step 2: Run them, watch them fail:** `npx --prefix /storage/development/lioneil/diskette/web vitest run --root /storage/development/lioneil/diskette/web tests/useTicketBodyLayout.test.js tests/PageBody.test.js`. Expect the 680 case to fail with `placement: 'wrap'` against `'pane'`. Record it as `Failure seen`.
+- [ ] **Step 3: Implement.**
+  - `useTicketBodyLayout.js`: the two computeds above; the JSDoc drops `editing` and `setting` and reads the result as "whether the fields run across the top or are in the side pane, and how many label and value pairs a row of them holds".
+  - `PageBody.vue`: drop the `wrap` placement, both bleed props, the two `--page-body-bleed-*` style entries, the `page-body-wrap` and `page-body-aside-wrap` class bindings, `.page-body-aside-wrap`, `.page-body-footer-clear` and its binding, and `.page-body { display: flow-root }`. Change `.page-body-aside:not(.page-body-aside-wrap):not(.page-body-aside-pane)` to `.page-body-aside:not(.page-body-aside-pane)`. Rewrite the header comment to: the four parts in DOM order; `top` puts the aside across the full width above the main content with the footer below both; `pane` as the comment's existing second paragraph says it. Keep every `pane` rule unchanged.
+  - `ItemDetail.vue`: remove the `useFieldsLayout` import, `isEditing` and the `fieldsSetting` line; `const layout = useTicketBodyLayout({ width: stack.ticket.width, phone: isPhone });`. On `PageBody`, remove `bleed-block="7px"`, `bleed-inline="11px"` and the comment above it about the hover box; keep `:placement` and `:aside-width="layout.placement.value === 'pane' ? '248px' : '232px'"`.
+  - `BodyEditor.vue`: `defineExpose({ edit });`. Replace the `.body-editor-editable:focus-visible` rule and the two comment lines above it with `.body-editor-editable:focus-visible { outline: var(--focus-width) solid var(--accent); outline-offset: var(--focus-offset); }`.
+  - `TicketMetaList.vue`, `TicketMeta.vue`, `TicketStamps.vue`: the `columns` prop type `1 | 2`; the 3 entry of `TEMPLATES` removed; the comments that say "three" (the `TicketMetaList` header "one, two or three pairs", the `TicketMeta` header "two when columns is 2 or three when it is 3") say one or two.
+  - `Markdown.vue`: remove the rule `.markdown :deep(p:has(> img:only-child)), .markdown :deep(.markdown-diagram) { display: flow-root; }` and its two comment lines.
+- [ ] **Step 4: Run them, watch them pass**, then the whole web check: `npm --prefix /storage/development/lioneil/diskette/web run lint`, `npm --prefix /storage/development/lioneil/diskette/web run lint:rules`, `npm --prefix /storage/development/lioneil/diskette/web test`, `npm --prefix /storage/development/lioneil/diskette/web run build`, each as its own command.
+- [ ] **Step 5: Commit:** `git commit -m "refactor(web): drop the wrapped fields card from the ticket drawer"`.
+
+### Task 8: No fields choice in Settings
+
+**Kind:** peripheral (a Settings section and its stored preference)
+**Breaking cases:** a browser that saved `diskette.drawer.fields` as `wrap` opens a 760 px drawer with the side pane (a stale saved value, targets a leftover reader); the Settings modal opened, closed and opened again shows Board and no "Ticket drawer" section (reused state, targets a section rendered from a cached setting)
+
+**Files:**
+- Modify: `web/src/components/settings/SettingsModal.vue`, `web/src/preferences.js`
+- Delete: `web/src/composables/useFieldsLayout.js`, `web/tests/useFieldsLayout.test.js`
+- Test: `web/tests/SettingsModal.test.js`
+
+**Interfaces:**
+- Consumes: nothing new. After Task 7, `ItemDetail.vue` no longer imports `useFieldsLayout`.
+
+- [ ] **Step 1: SettingsModal.** Remove the `useFieldsLayout` import (line 20), `const { setting: fieldsSetting } = useFieldsLayout();` (line 29) and the whole `SettingsSection title="Ticket drawer"` with its `RadioGroup` and two `RadioOption`s. Remove any import only that section used (check `RadioGroup` and `RadioOption` against the Done column group, which also uses them).
+- [ ] **Step 2: Tests.** In `SettingsModal.test.js`, remove the `fields = …useFieldsLayout()` setup line and its variable, and replace `describe('SettingsModal Ticket drawer section')` with one test: no `section` `h3` reads "Ticket drawer", and no radio is labelled "Wrapped in the description" or "In a side pane".
+- [ ] **Step 3: Remove the preference.** Delete `drawerFields: 'diskette.drawer.fields'` and its comment line from `PREFERENCES` in `preferences.js`, then `git rm web/src/composables/useFieldsLayout.js web/tests/useFieldsLayout.test.js`.
+- [ ] **Step 4: Check:** Grep `web/src` and `web/tests` for `useFieldsLayout`, `drawerFields`, `drawer.fields`, `bleed`, `page-body-wrap`, `'wrap'` and `Ticket drawer`: no hits, other than `wrap` as a `Flex` prop. Then `npm --prefix /storage/development/lioneil/diskette/web run lint`, `npm --prefix /storage/development/lioneil/diskette/web run lint:rules`, `npm --prefix /storage/development/lioneil/diskette/web test`, `npm --prefix /storage/development/lioneil/diskette/web run build`, each as its own command.
+- [ ] **Step 5: Commit:** `git commit -m "refactor(web): remove the drawer fields choice from Settings"`.
+
+Covered by: `SettingsModal.test.js`, User Testing Guide steps 9, 10, 12 and 13.
+
+### Testing
+
+- [ ] **Unit** · the layout rule at 459, 460, 679, 680, 1200 and on a phone, and reactive across a resize; `PageBody` with `top` and `pane` only; `TicketMetaList` one and two pairs; `SettingsModal` with no Ticket drawer section.
+- [ ] **Feature** · N/A: the board is checked running, in the User Testing Guide.
+- [ ] **Verification** · Spec VP-5, and VP-4 again for the pane: tick only after each Verified when holds.
+
+##### Manual *(covers VP-5)*
+1. `npm --prefix /storage/development/lioneil/diskette/web run lint`, `npm --prefix /storage/development/lioneil/diskette/web run lint:rules`, `npm --prefix /storage/development/lioneil/diskette/web test` and `npm --prefix /storage/development/lioneil/diskette/web run build`, each as its own command: all pass.
+2. Drive User Testing Guide steps 1, 9 to 13 at 760 px, 480 px and 390 px, in both themes.
+
 ## User Testing Guide
 
-*Rehearsed 2026-11-11: driven once, 0 steps corrected and re-driven.*
-*Needs you: Walkthrough step 14 (a second device on your network, for the read-only board), and your own look at both themes in step 13.*
+*Unrehearsed since the side pane change of 2026-11-12: steps 9 to 16 are new or renumbered.*
+*Needs you: Walkthrough step 16 (a second device on your network, for the read-only board), and your own look at both themes in step 15.*
 
 ### Setup
 1. Build the board and the CLI from this branch: `cd /storage/development/lioneil/diskette/web && npm run build && cd .. && go build -o /tmp/diskette ./cmd/diskette`.
 2. Copy the repository to a scratch folder, fill every field on DEV-0063, and take the priority off DEV-0005: `rsync -a --exclude node_modules --exclude .git --exclude web ./ /tmp/diskette-board/ && cd /tmp/diskette-board && /tmp/diskette edit DEV-0063 --assignee lioneil --priority High --points 5 --due 2026-11-03 --label ui --label drawer && sed -i '/^priority:/d' "$(/tmp/diskette find DEV-0005 | cut -f2)"`.
 3. Serve it in the foreground: `/tmp/diskette serve --port 7791`, then open http://127.0.0.1:7791/board/DEV-0063.
 
-### Walkthrough *(covers VP-2, VP-3, VP-4)*
+### Walkthrough *(covers VP-2, VP-3, VP-4, VP-5)*
 1. DEV-0063's drawer opens at its default 480 px width. If it opens wider because a width was saved earlier, double-click the drawer's left edge (the thin handle between the board and the drawer) to reset it to 480 px. Under the title is a bordered card of rows, two label and value pairs per row: Assignee lioneil (avatar), Priority High (priority mark, bold), Points 5 points, Due date Due Nov 3 (calendar glyph, red because it is overdue), Labels with the ui and drawer label chips, Type Feature (type glyph). After a divider: Opened, with the avatar, "lioneil" and a time, and Updated with a time. Every value starts at the same edge. No dashed Add chip. The description starts under the card.
 2. Open http://127.0.0.1:7791/board/DEV-0005: the card's values read "Unassigned" (empty avatar), "No priority" (no mark), "No points", "No due date" (calendar glyph), "No labels", Feature. Every placeholder is in the dim text color, and the rows are in the same places as on DEV-0063.
 3. Hover each chip on DEV-0005: the tooltips read "Assignee: Unassigned (A)", "Priority: None (P)", "Points: none", "Due: none", "Labels: none (L)", "Type: Feature".
@@ -294,12 +381,14 @@ Covered by: `TicketStamps.test.js`, `TicketMeta.test.js`, User Testing Guide ste
 6. Press `L`: the labels popover opens under the "No labels" chip. Add the label `qa`, press Escape: the chip shows the `qa` label chip and focus is back on it. Press `L` again, remove `qa`, press Escape: "No labels" again.
 7. Press `P`: the Priority menu opens; pick Low. The chip shows the Low mark and a bold "Low". Press `A` and click lioneil (the menu opens on the checked "Unassigned"): the avatar and "lioneil" show.
 8. Click the Assignee chip and press Escape to close its menu, so the focus is on the Assignee chip; the next Tabs go Priority, Points, Due date, Labels, Type, in that order, each with the focus ring.
-9. Drag the drawer's left edge until the drawer is about 760 px wide: the card moves to a column right of the description, one pair per row, and the title runs across both. Links, Documents and Comments below are full width. Press `L`: the labels popover opens under the Labels chip in the side card; press Escape.
-10. Open http://127.0.0.1:7791/board/DEV-0063, whose description is long, and scroll the drawer body: the card stays 16 px below the drawer header while the description scrolls, and scrolls away with it when the Links section comes up. Scroll back up. Add the labels `accessibility` and `keyboard` with `L`: the four labels wrap onto more lines inside the Labels row, and the popover stays where it opened. Remove `keyboard`, then `accessibility`, with their × buttons: the popover does not move between the two clicks, and the Labels row reads ui, drawer again.
-11. Drag the drawer back to 480 px: the card is under the title again, two pairs per row. Narrow the window to about 390 px: the card shows one pair per row in the same order, and the page does not scroll sideways.
-12. In a terminal in `/tmp/diskette-board`, run `/tmp/diskette edit DEV-0063 --points ""`: within a second, DEV-0063's Points chip reads "No points" on the open board without a reload. Run `/tmp/diskette edit DEV-0063 --points 5` to put it back.
-13. Switch to the dark theme in Settings and repeat steps 1 and 2: the card's border, the labels and the placeholders are dim and readable.
-14. Read-only, on a second device such as a phone: stop the server, start it with `/tmp/diskette serve --port 7791 --host <this machine's LAN address>` (find it with `hostname -I`), and open `http://<LAN address>:7791/board/DEV-0005` on the other device: the same card with the same rows in the same order, the values as plain text, with the placeholders, and none opens a menu or a popover.
+9. Drag the drawer's left edge until the drawer is about 760 px wide: the fields move into a side pane on the right, the full height of the drawer body, with a slightly darker fill, a 1 px border on its left and no card border, one pair per row. The title, the description, Links, Documents and Comments are in the left column, and no description text runs round or under the fields. Press `L`: the labels popover opens under the Labels chip in the pane; press Escape.
+10. Open http://127.0.0.1:7791/board/DEV-0063, whose description is long, and scroll the drawer body to the bottom: the pane's fields stay at the top of the pane the whole way, past Links and Comments. Scroll back up. Add the labels `accessibility` and `keyboard` with `L`: the four labels wrap onto more lines inside the Labels row, and the popover stays where it opened. Remove `keyboard`, then `accessibility`, with their × buttons: the popover does not move between the two clicks, and the Labels row reads ui, drawer again.
+11. Click the description's text: the editor opens in the left column and the pane stays where it is. Press Escape to close the editor. Click the Type chip, press Escape to close its menu, then press Tab until the description has the focus: it shows an accent outline ring round its text.
+12. Drag the drawer back to 480 px: the fields are a bordered card under the title again, two pairs per row, and the description is under the card at the drawer's full width. Narrow the window to about 390 px: the card shows one pair per row in the same order, and the page does not scroll sideways. Widen the window again.
+13. Open Settings from the account button at the bottom of the sidebar: it has no "Ticket drawer" section and no Fields choice. Close it. In the browser's developer console, run `localStorage.setItem('diskette.drawer.fields', 'wrap')` and reload the page, then drag the drawer to about 760 px: the fields are still in the side pane. Run `localStorage.removeItem('diskette.drawer.fields')`.
+14. In a terminal in `/tmp/diskette-board`, run `/tmp/diskette edit DEV-0063 --points ""`: within a second, DEV-0063's Points chip reads "No points" on the open board without a reload. Run `/tmp/diskette edit DEV-0063 --points 5` to put it back.
+15. Switch to the dark theme in Settings and repeat steps 1, 2 and 9: the card's border, the pane's fill and border, the labels and the placeholders are told apart and readable.
+16. Read-only, on a second device such as a phone: stop the server, start it with `/tmp/diskette serve --port 7791 --host <this machine's LAN address>` (find it with `hostname -I`), and open `http://<LAN address>:7791/board/DEV-0005` on the other device: the same card with the same rows in the same order, the values as plain text, with the placeholders, and none opens a menu or a popover.
 
 ### Cleanup
 1. Stop the server with Ctrl+C and delete `/tmp/diskette-board`.
