@@ -118,7 +118,7 @@ Covered by: User Testing Guide steps 2 to 5.
 
 - [x] **Unit** · N/A: no source code changes; `npm test` in Task 2 Step 8 runs the existing Vitest suite on the new `happy-dom`.
 - [x] **Feature** · N/A: no behaviour changes in the board.
-- [ ] **Verification** · Spec VP-1, VP-2, VP-3, VP-4. Tick only after each Verified when holds (use the `verification` skill). VP-4 needs the user. 2026-11-12: VP-1 to VP-3 hold (`npm audit` found 0 vulnerabilities; lint exit 0; lint:rules 247 pass, 0 fail; Vitest 1070 passed; build `initial JavaScript: 123 KB gzipped (budget 150 KB)`; dependabot.yml parses with the three entries); VP-4 open.
+- [ ] **Verification** · Spec VP-1, VP-2, VP-3, VP-4, VP-5 (VP-5 added 2026-11-12: `.nvmrc`, `engines` and CI committed in 24c406f, lint passes; the no-`EBADENGINE` check needs a Node of 22.22.2 or later). Tick only after each Verified when holds (use the `verification` skill). VP-4 needs the user. 2026-11-12: VP-1 to VP-3 hold (`npm audit` found 0 vulnerabilities; lint exit 0; lint:rules 247 pass, 0 fail; Vitest 1070 passed; build `initial JavaScript: 123 KB gzipped (budget 150 KB)`; dependabot.yml parses with the three entries); VP-4 open.
 
 ##### Manual *(covers VP-1, VP-2, VP-3)*
 1. `npm --prefix /storage/development/lioneil/diskette/web ci`
@@ -130,15 +130,16 @@ Covered by: User Testing Guide steps 2 to 5.
 ## User Testing Guide
 
 *Rehearsed 2026-11-12: driven once, 0 steps corrected and re-driven.*
-*Needs you: Setup step 1 (repository settings on GitHub) and Walkthrough step 6 (after the merge).*
+*Needs you: Setup step 1 (repository settings on GitHub), Setup step 3 (`nvm install` runs in your shell) and Walkthrough step 6 (after the merge). Setup step 3 and the `EBADENGINE` check in Walkthrough step 2 were added after the rehearsal and have not been driven.*
 
 ### Setup
 1. On GitHub, open https://github.com/lioneil/diskette/settings/security_analysis and turn on **Dependabot alerts** and **Dependabot security updates**. Tell the agent the date so the ticket records it.
 2. Check out the branch: `git -C /storage/development/lioneil/diskette switch chore/DEV-0070-dependabot-npm-audit`.
+3. In `/storage/development/lioneil/diskette`, run `nvm install` (it reads `.nvmrc`, which says `22`, and installs and switches to the newest Node 22), then `node --version`. Expect `v22.22.2` or later.
 
-### Walkthrough *(covers VP-1, VP-2, VP-3, VP-4)*
+### Walkthrough *(covers VP-1, VP-2, VP-3, VP-4, VP-5)*
 1. Open `/storage/development/lioneil/diskette/.github/dependabot.yml`. Expect three entries, `npm` in `/web`, `gomod` in `/` and `github-actions` in `/`, each `weekly` with `open-pull-requests-limit: 5` and `commit-message` set to `prefix: chore`, `include: scope` (so pull request titles read `chore(deps): bump ...`, a Conventional Commits subject for the squash merge), and an `eslint` group whose patterns (`eslint`, `eslint-*`, `@eslint/*`, `vue-eslint-parser`) cover `eslint`, `@eslint/js`, `eslint-config-prettier`, `eslint-plugin-jsdoc`, `eslint-plugin-vue` and `vue-eslint-parser`.
-2. Run `npm --prefix /storage/development/lioneil/diskette/web ci`, then `npm --prefix /storage/development/lioneil/diskette/web audit`. Expect `found 0 vulnerabilities`. On Node older than 22.22.2, `npm ci` also prints `EBADENGINE` warnings for `eslint-plugin-jsdoc` and two of its dependencies; they come from a package this branch does not change and do not fail the install.
+2. Run `npm --prefix /storage/development/lioneil/diskette/web ci`, then `npm --prefix /storage/development/lioneil/diskette/web audit`. Expect no `EBADENGINE` line from `npm ci`, and `found 0 vulnerabilities` from the audit. (On Node older than 22.22.2, `npm ci` prints `EBADENGINE` warnings for `eslint-plugin-jsdoc` and two of its dependencies: Setup step 3 was skipped.)
 3. Run `npm --prefix /storage/development/lioneil/diskette/web ls happy-dom minimatch --all`. Expect `happy-dom@21.0.4` and every `minimatch` at `11.0.8`.
 4. Run `npm --prefix /storage/development/lioneil/diskette/web run lint`, then `npm --prefix /storage/development/lioneil/diskette/web test`. Expect both to pass.
 5. Run `npm --prefix /storage/development/lioneil/diskette/web run build`. Expect `initial JavaScript: N KB gzipped (budget 150 KB)` with N at most 150.

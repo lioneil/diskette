@@ -34,3 +34,8 @@ The Acceptance Criteria are in DEV-0070's ticket. This spec records the state fo
 - **Preconditions:** the repository owner is signed in to GitHub.
 - **Expectations:** Dependabot alerts and Dependabot security updates are on under Settings, Code security.
 - **Verified when:** both toggles read enabled, and the ticket records the date it was done.
+
+### VP-5: Node version is stated (covers AC 7)
+- **Preconditions:** a Node that satisfies `^22.22.2 || >=24.15.0`, installed from `.nvmrc` with `nvm install`.
+- **Expectations:** `.nvmrc` reads `22`, `web/package.json` declares `engines.node` as `^22.22.2 || >=24.15.0`, and CI's `actions/setup-node` step reads `node-version-file: .nvmrc`.
+- **Verified when:** the three files read as listed, and `npm ci` in `web/` on that Node prints no `EBADENGINE` line.
