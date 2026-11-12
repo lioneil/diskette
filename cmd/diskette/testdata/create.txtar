@@ -18,7 +18,7 @@ diskette new 'Cache the config' --priority High --assignee ada --label perf
 stdout '^ABC-0001\tdocs/dev/backlog/ABC-0001/ABC-0001-ticket-cache-the-config.md$'
 grep '^title: Cache the config$' docs/dev/backlog/ABC-0001/ABC-0001-ticket-cache-the-config.md
 grep '^labels: \[perf\]$' docs/dev/backlog/ABC-0001/ABC-0001-ticket-cache-the-config.md
-grep '### User Story' docs/dev/backlog/ABC-0001/ABC-0001-ticket-cache-the-config.md
+grep '### Goal' docs/dev/backlog/ABC-0001/ABC-0001-ticket-cache-the-config.md
 
 # show and find read it back
 diskette show ABC-0001
@@ -27,7 +27,7 @@ stdout 'hash +[0-9a-f]{64}'
 diskette show ABC-0001 --json
 stdout '"code":"ABC-0001"'
 stdout '"assignee":"ada"'
-stdout '<!-- one-line summary'
+stdout '<!-- what hurts today'
 ! stdout 'u003c'
 diskette find ABC-0001
 stdout '^backlog\tdocs/dev/backlog/ABC-0001/ABC-0001-ticket-cache-the-config.md$'

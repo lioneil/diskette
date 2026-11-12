@@ -5,6 +5,7 @@ import (
 	"maps"
 	"os"
 	"path/filepath"
+	"regexp"
 	"slices"
 	"strconv"
 	"strings"
@@ -145,13 +146,13 @@ func TestCreateWritesATicketFromTheTemplate(t *testing.T) {
 		t.Fatalf("got %+v", ticket)
 	}
 	file := read(t, s, ticket.Path)
-	for _, want := range []string{"title: Cache the config\n", "type: feature\n", "priority: High\n", "assignee: ada\n", "labels: [perf]\n", "points: 3\n", "created: 2026-10-27T14:02:00+08:00\n", "### User Story"} {
+	for _, want := range []string{"title: Cache the config\n", "type: feature\n", "priority: High\n", "assignee: ada\n", "labels: [perf]\n", "points: 3\n", "created: 2026-10-27T14:02:00+08:00\n", "### Goal"} {
 		if !strings.Contains(file, want) {
 			t.Errorf("missing %q in:\n%s", want, file)
 		}
 	}
 	second, err := s.Create(NewTicket{Title: "Fix the parser", Type: "bug"})
-	if err != nil || second.Code != "ABC-0002" || !strings.Contains(read(t, s, second.Path), "### Steps to Reproduce") {
+	if err != nil || second.Code != "ABC-0002" || !strings.Contains(read(t, s, second.Path), "### Steps to reproduce") {
 		t.Fatalf("second: %+v %v", second, err)
 	}
 	if seq := read(t, s, ".diskette/sequence"); seq != "2\n" {
@@ -1375,7 +1376,7 @@ func TestAsActsAsAHandleOnTheTeam(t *testing.T) {
 	if err != nil || ticket.Reporter != "claude" {
 		t.Fatalf("create: %+v %v", ticket, err)
 	}
-	if file := read(t, s, ticket.Path); !strings.HasSuffix(file, "---\n\nRead the config once.\n") || strings.Contains(file, "### User Story") {
+	if file := read(t, s, ticket.Path); !strings.HasSuffix(file, "---\n\nRead the config once.\n") || strings.Contains(file, "### Goal") {
 		t.Errorf("body:\n%s", file)
 	}
 	if c, err := agent.Comment(ticket.Code, NewComment{Text: "On it."}); err != nil || c.Author != "claude" {
@@ -2480,5 +2481,37 @@ func TestUpdateClearsThePoints(t *testing.T) {
 	}
 	if again, err := s.Update(ticket.Code, Edit{ClearPoints: true}); err != nil || again.Points != nil {
 		t.Errorf("clearing empty points: %+v %v", again.Points, err)
+	}
+}
+
+func TestBuiltInTicketTemplatesHaveTheSpecDrivenSections(t *testing.T) {
+	heading := regexp.MustCompile(`(?m)^### (.+)$`)
+	cases := map[string][]string{
+		"feature": {"Goal", "Need / Pain / Gain", "Business Value", "Out of Scope", "Additional information"},
+		"bug":     {"Description", "Steps to reproduce", "Current result", "Expected result", "Additional information"},
+		"task":    {"Summary", "Impact", "Approach", "Done when"},
+		"epic":    {"Goal", "Business Value", "Done when", "Scope"},
+	}
+	for typ, want := range cases {
+		t.Run(typ, func(t *testing.T) {
+			s := setup(t)
+			ticket, err := s.Create(NewTicket{Title: "Cache the config", Type: typ})
+			if err != nil {
+				t.Fatal(err)
+			}
+			got := []string{}
+			for _, m := range heading.FindAllStringSubmatch(ticket.Body, -1) {
+				got = append(got, m[1])
+			}
+			if !slices.Equal(got, want) {
+				t.Errorf("headings %q, want %q", got, want)
+			}
+			if strings.Contains(ticket.Body, "Acceptance Criteria") || strings.Contains(ticket.Body, "User Story") {
+				t.Errorf("body names a section the spec holds:\n%s", ticket.Body)
+			}
+			if typ == "feature" && regexp.MustCompile(`(?m)^#### `).MatchString(ticket.Body) {
+				t.Errorf("feature body has a #### heading:\n%s", ticket.Body)
+			}
+		})
 	}
 }
