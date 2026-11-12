@@ -34,7 +34,6 @@ import { useAddDocumentModal } from '@/composables/useAddDocumentModal.js';
 import { useCoverFocus } from '@/composables/useCoverFocus.js';
 import { useDrawerShortcuts } from '@/composables/useDrawerShortcuts.js';
 import { useDrawerStack } from '@/composables/useDrawerStack.js';
-import { useFieldsLayout } from '@/composables/useFieldsLayout.js';
 import { useFocusTrap } from '@/composables/useFocusTrap.js';
 import { useMediaQuery } from '@/composables/useMediaQuery.js';
 import { useMeta } from '@/composables/useMeta.js';
@@ -96,14 +95,7 @@ const shownCode = computed(() => shown.value?.code ?? '');
 const documentOpen = computed(() => documents.doc.value !== null);
 const stack = useDrawerStack({ code: shownCode, open: documentOpen });
 useCoverFocus(stack.cover, () => drawer.value?.$el);
-const isEditing = computed(() => !!description.value?.isEditing);
-const { setting: fieldsSetting } = useFieldsLayout();
-const layout = useTicketBodyLayout({
-  width: stack.ticket.width,
-  phone: isPhone,
-  editing: isEditing,
-  setting: fieldsSetting,
-});
+const layout = useTicketBodyLayout({ width: stack.ticket.width, phone: isPhone });
 
 useFocusTrap(
   () => drawer.value?.$el,
@@ -174,12 +166,9 @@ useDrawerShortcuts({
         <Banner v-else-if="error" color="error" inset :title="error.message" :body="error.hint" />
         <SkeletonLines v-else-if="!shown" class="item-detail-loading" aria-busy="true" title />
         <template v-else>
-          <!-- The description's hover box reaches 7px above and 11px past its text. -->
           <PageBody
             :placement="layout.placement.value"
             :aside-width="layout.placement.value === 'pane' ? '248px' : '232px'"
-            bleed-block="7px"
-            bleed-inline="11px"
           >
             <template #header>
               <TicketTitle :ticket="shown" :writes="writes" />

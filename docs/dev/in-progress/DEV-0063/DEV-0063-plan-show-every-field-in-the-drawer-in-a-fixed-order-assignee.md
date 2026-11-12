@@ -315,21 +315,21 @@ const columns = computed(() => (placement.value === 'top' && !toValue(phone) && 
 - Produces: `PageBody` props `placement: 'top' | 'pane'` (default `'top'`, validator `['top', 'pane']`) and `asideWidth: String` (default `'232px'`, documented as the width of the whole pane in the `pane` placement); slots `header`, `aside`, default, `footer`.
 - Produces: `TicketMetaList`, `TicketMeta` and `TicketStamps` prop `columns: 1 | 2` (default 2). `TEMPLATES` is `{ 1: '76px minmax(0, 1fr)', 2: '64px minmax(0, 1fr) 64px minmax(0, 1fr)' }`.
 
-- [ ] **Step 1: Tests first.**
+- [x] **Step 1: Tests first.**
   - `useTicketBodyLayout.test.js`: replace the file's cases with: 459 gives `{ placement: 'top', columns: 1 }`, 460 gives `{ 'top', 2 }`, 679 gives `{ 'top', 2 }`, 680 gives `{ 'pane', 1 }`, 1200 gives `{ 'pane', 1 }`, `phone: true` at 1000 gives `{ 'top', 1 }`; and a reactive case: a `ref(480)` width changed to 760 moves `placement` from `top` to `pane` and back when set to 480.
   - `PageBody.test.js`: `PLACEMENTS` is `['top', 'pane']`; delete every `wrap` case, the "passes the bleed to the CSS" test and any assertion on `page-body-footer-clear`; keep the DOM order test (header, aside, main, footer in every placement) and the `pane` tests; add one asserting `mount({ placement: 'top' })` has no `page-body-pane` class and its aside has no `page-body-aside-pane` class.
   - `TicketMetaList.test.js`: delete the `columns: 3` case at line 32.
   - `TicketMeta.test.js`: delete any `columns: 3` case (none at plan time; check).
-- [ ] **Step 2: Run them, watch them fail:** `npx --prefix /storage/development/lioneil/diskette/web vitest run --root /storage/development/lioneil/diskette/web tests/useTicketBodyLayout.test.js tests/PageBody.test.js`. Expect the 680 case to fail with `placement: 'wrap'` against `'pane'`. Record it as `Failure seen`.
-- [ ] **Step 3: Implement.**
+- [x] **Step 2: Run them, watch them fail:** `npx --prefix /storage/development/lioneil/diskette/web vitest run --root /storage/development/lioneil/diskette/web tests/useTicketBodyLayout.test.js tests/PageBody.test.js`. Expect the 680 case to fail with `placement: 'wrap'` against `'pane'`. Record it as `Failure seen`.
+- [x] **Step 3: Implement.**
   - `useTicketBodyLayout.js`: the two computeds above; the JSDoc drops `editing` and `setting` and reads the result as "whether the fields run across the top or are in the side pane, and how many label and value pairs a row of them holds".
   - `PageBody.vue`: drop the `wrap` placement, both bleed props, the two `--page-body-bleed-*` style entries, the `page-body-wrap` and `page-body-aside-wrap` class bindings, `.page-body-aside-wrap`, `.page-body-footer-clear` and its binding, and `.page-body { display: flow-root }`. Change `.page-body-aside:not(.page-body-aside-wrap):not(.page-body-aside-pane)` to `.page-body-aside:not(.page-body-aside-pane)`. Rewrite the header comment to: the four parts in DOM order; `top` puts the aside across the full width above the main content with the footer below both; `pane` as the comment's existing second paragraph says it. Keep every `pane` rule unchanged.
   - `ItemDetail.vue`: remove the `useFieldsLayout` import, `isEditing` and the `fieldsSetting` line; `const layout = useTicketBodyLayout({ width: stack.ticket.width, phone: isPhone });`. On `PageBody`, remove `bleed-block="7px"`, `bleed-inline="11px"` and the comment above it about the hover box; keep `:placement` and `:aside-width="layout.placement.value === 'pane' ? '248px' : '232px'"`.
   - `BodyEditor.vue`: `defineExpose({ edit });`. Replace the `.body-editor-editable:focus-visible` rule and the two comment lines above it with `.body-editor-editable:focus-visible { outline: var(--focus-width) solid var(--accent); outline-offset: var(--focus-offset); }`.
   - `TicketMetaList.vue`, `TicketMeta.vue`, `TicketStamps.vue`: the `columns` prop type `1 | 2`; the 3 entry of `TEMPLATES` removed; the comments that say "three" (the `TicketMetaList` header "one, two or three pairs", the `TicketMeta` header "two when columns is 2 or three when it is 3") say one or two.
   - `Markdown.vue`: remove the rule `.markdown :deep(p:has(> img:only-child)), .markdown :deep(.markdown-diagram) { display: flow-root; }` and its two comment lines.
-- [ ] **Step 4: Run them, watch them pass**, then the whole web check: `npm --prefix /storage/development/lioneil/diskette/web run lint`, `npm --prefix /storage/development/lioneil/diskette/web run lint:rules`, `npm --prefix /storage/development/lioneil/diskette/web test`, `npm --prefix /storage/development/lioneil/diskette/web run build`, each as its own command.
-- [ ] **Step 5: Commit:** `git commit -m "refactor(web): drop the wrapped fields card from the ticket drawer"`.
+- [x] **Step 4: Run them, watch them pass**, then the whole web check: `npm --prefix /storage/development/lioneil/diskette/web run lint`, `npm --prefix /storage/development/lioneil/diskette/web run lint:rules`, `npm --prefix /storage/development/lioneil/diskette/web test`, `npm --prefix /storage/development/lioneil/diskette/web run build`, each as its own command.
+- [x] **Step 5: Commit:** `git commit -m "refactor(web): drop the wrapped fields card from the ticket drawer"`.
 
 ### Task 8: No fields choice in Settings
 

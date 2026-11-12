@@ -147,12 +147,6 @@ const { onClick } = useMarkdown(props, host);
   border-top: 1px solid var(--border-strong);
   margin: 14px 0;
 }
-/* A paragraph of only an image and the diagram start their own formatting context, so they narrow beside a float
-   like a code block does. */
-.markdown :deep(p:has(> img:only-child)),
-.markdown :deep(.markdown-diagram) {
-  display: flow-root;
-}
 .markdown :deep(img) {
   max-width: 100%;
   height: auto;
