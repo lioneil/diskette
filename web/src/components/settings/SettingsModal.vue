@@ -17,7 +17,6 @@ import IconMoon from '@/components/icons/IconMoon.vue';
 import IconSun from '@/components/icons/IconSun.vue';
 import SettingsSection from '@/components/settings/SettingsSection.vue';
 import { useDoneWindow } from '@/composables/useDoneWindow.js';
-import { useFieldsLayout } from '@/composables/useFieldsLayout.js';
 import { useMeta } from '@/composables/useMeta.js';
 import { useSettingsModal } from '@/composables/useSettingsModal.js';
 import { useTheme } from '@/composables/useTheme.js';
@@ -26,7 +25,6 @@ const { meta } = useMeta();
 const { theme, setTheme } = useTheme();
 const { isOpen, close, address } = useSettingsModal();
 const { setting } = useDoneWindow();
-const { setting: fieldsSetting } = useFieldsLayout();
 
 /** @type {{ key: 'system' | 'light' | 'dark', label: string, icon: import('vue').Component }[]} */
 const themes = [
@@ -77,17 +75,6 @@ const me = computed(() => meta.value?.me);
                   Active sprint
                 </RadioOption>
                 <RadioOption value="days">Last 14 days</RadioOption>
-              </RadioGroup>
-            </SettingsSection>
-            <SettingsSection
-              title="Ticket drawer"
-              text="Where a ticket's fields are shown in a wide drawer. Remembered in this browser."
-            >
-              <RadioGroup v-model="fieldsSetting" label="Fields">
-                <RadioOption value="wrap">Wrapped in the description</RadioOption>
-                <RadioOption value="pane" hint="Below 680 px the fields run across under the title.">
-                  In a side pane
-                </RadioOption>
               </RadioGroup>
             </SettingsSection>
             <SettingsSection v-if="meta" title="This board">
