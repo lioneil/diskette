@@ -31,9 +31,9 @@ Feature plan, one phase. Branch: `chore/DEV-0038-split-large-web-chunks`, from `
 **Files:**
 - Modify: `web/vite.config.js`
 
-- [ ] **Step 1: Record the baseline on the unchanged config.** `node /storage/development/lioneil/diskette/web/node_modules/vite/bin/vite.js build /storage/development/lioneil/diskette/web` (Vite alone, so the raw files stay in `web/dist` for inspection), then `node /storage/development/lioneil/diskette/web/scripts/compress.mjs`. Record: every chunk over 300 kB with its size, and the `initial JavaScript` figure (123 KB on 2026-11-12).
-- [ ] **Step 2: List the packages in the two large chunks.** Rebuild with Vite alone (Step 1's first command) and read which `node_modules` packages end up in the parser chunk (629 kB) and the `useEditorKit` chunk (491 kB). One way: add a temporary `generateBundle(_, bundle)` hook to a throwaway plugin that logs, for each chunk over 300 kB, the package names in `Object.keys(chunk.modules)`; remove it before committing.
-- [ ] **Step 3: Add the groups** in `web/vite.config.js`, inside `build`:
+- [x] **Step 1: Record the baseline on the unchanged config.** `node /storage/development/lioneil/diskette/web/node_modules/vite/bin/vite.js build /storage/development/lioneil/diskette/web` (Vite alone, so the raw files stay in `web/dist` for inspection), then `node /storage/development/lioneil/diskette/web/scripts/compress.mjs`. Record: every chunk over 300 kB with its size, and the `initial JavaScript` figure (123 KB on 2026-11-12).
+- [x] **Step 2: List the packages in the two large chunks.** Rebuild with Vite alone (Step 1's first command) and read which `node_modules` packages end up in the parser chunk (629 kB) and the `useEditorKit` chunk (491 kB). One way: add a temporary `generateBundle(_, bundle)` hook to a throwaway plugin that logs, for each chunk over 300 kB, the package names in `Object.keys(chunk.modules)`; remove it before committing.
+- [x] **Step 3: Add the groups** in `web/vite.config.js`, inside `build`:
 
 ```js
     chunkSizeWarningLimit: 650,
@@ -47,10 +47,10 @@ Feature plan, one phase. Branch: `chore/DEV-0038-split-large-web-chunks`, from `
 ```
 
 Revised on 2026-11-12: the first attempt found the parser chunk is one prebuilt module, `@mermaid-js/parser/dist/chunks/mermaid-parser.core/chunk-NGNAAXSQ.mjs` (1,050,828 source bytes, 628,977 bytes minified), which no group can cut; the user chose the 650 kB limit, and the parser group is dropped. With `maxSize: 300000` the editor group split the editor chunk into pieces of at most about 98 kB. Replace `EDITOR_MAX` with a literal byte count from Step 4. Above the block, a comment in the file's style (the comment above `unavailable` is the model): the editor group cuts the lazily loaded TipTap editor into pieces well under the warning; the limit sits at 650 kB because Mermaid's diagram parser arrives as one prebuilt module of about 630 kB (`@mermaid-js/parser`'s `mermaid-parser.core` chunk, Chevrotain and Langium inlined) that no split can cut, so the warning returns when it or any other chunk grows past that; the first load has its own budget in `scripts/compress.mjs`.
-- [ ] **Step 4: Tune `maxSize`.** Build with Vite alone and read the chunk sizes. Raise `EDITOR_MAX` from 300000 to the largest value that keeps every editor piece at most 400 kB minified (fewer files). Every `.js` chunk other than the parser chunk must be at most 400 kB.
-- [ ] **Step 5: Full build**: `npm --prefix /storage/development/lioneil/diskette/web run build` exits 0, prints no "Some chunks are larger than 500 kB" line, and prints `initial JavaScript: N KB gzipped (budget 150 KB)` with N at most 150 and at most 2 above Step 1's figure.
-- [ ] **Step 6: Lint and tests**: `npm --prefix /storage/development/lioneil/diskette/web run lint`, `npm --prefix /storage/development/lioneil/diskette/web run lint:rules`, `npm --prefix /storage/development/lioneil/diskette/web test`: each exits 0.
-- [ ] **Step 7: Commit**: `git -C /storage/development/lioneil/diskette add web/vite.config.js`, then `git -C /storage/development/lioneil/diskette commit -m "build(web): split the lazy editor chunk and set the chunk warning above the prebuilt diagram parser"`. `git -C /storage/development/lioneil/diskette status --short` must show nothing else changed (`web/dist` is ignored apart from `.gitkeep`).
+- [x] **Step 4: Tune `maxSize`.** Build with Vite alone and read the chunk sizes. Raise `EDITOR_MAX` from 300000 to the largest value that keeps every editor piece at most 400 kB minified (fewer files). Every `.js` chunk other than the parser chunk must be at most 400 kB.
+- [x] **Step 5: Full build**: `npm --prefix /storage/development/lioneil/diskette/web run build` exits 0, prints no "Some chunks are larger than 500 kB" line, and prints `initial JavaScript: N KB gzipped (budget 150 KB)` with N at most 150 and at most 2 above Step 1's figure.
+- [x] **Step 6: Lint and tests**: `npm --prefix /storage/development/lioneil/diskette/web run lint`, `npm --prefix /storage/development/lioneil/diskette/web run lint:rules`, `npm --prefix /storage/development/lioneil/diskette/web test`: each exits 0.
+- [x] **Step 7: Commit**: `git -C /storage/development/lioneil/diskette add web/vite.config.js`, then `git -C /storage/development/lioneil/diskette commit -m "build(web): split the lazy editor chunk and set the chunk warning above the prebuilt diagram parser"`. `git -C /storage/development/lioneil/diskette status --short` must show nothing else changed (`web/dist` is ignored apart from `.gitkeep`).
 
 Covered by: Step 5's build output, and User Testing Guide steps 3 to 7.
 
@@ -58,7 +58,7 @@ Covered by: Step 5's build output, and User Testing Guide steps 3 to 7.
 
 - [x] **Unit** · N/A: no source change; the Vitest suite runs in Task 1 Step 6 and does not load the production chunks.
 - [x] **Feature** · N/A: chunk loading is only observable in the built board, which the Manual covers.
-- [ ] **Verification** · Spec VP-1, VP-2, VP-3. Tick only after each Verified when holds (use the `verification` skill).
+- [x] **Verification** · Spec VP-1, VP-2, VP-3. 2026-11-12: VP-1 holds (build exit 0 with no chunk warning; largest chunk other than the parser `index` 362.22 kB; parser 629.04 kB; `initial JavaScript: 123 KB gzipped`; lint exit 0; lint:rules all pass; Vitest 1070 passed). VP-2 holds (36 types: 30 render on the branch and the same 30 on `main`; the same 6 fail on both; no chunk load error). VP-3 holds (editor opened with its toolbar, `chunk check` saved and present after reload). Evidence: progress/browser-check.md.
 
 ##### Manual *(covers VP-1, VP-2, VP-3)*
 1. `npm --prefix /storage/development/lioneil/diskette/web run build`: expect no "Some chunks are larger than" line, no `.js` line above 400 kB except the parser chunk (about 629 kB), and `initial JavaScript` at most 150 KB and at most 2 KB over the baseline recorded in Task 1 Step 1.
@@ -71,6 +71,7 @@ Covered by: Step 5's build output, and User Testing Guide steps 3 to 7.
 
 ## User Testing Guide
 
+*Rehearsed 2026-11-12: driven once, 0 steps corrected and re-driven (step 6 reworded to say how to open the editor and save).*
 *Needs you: nothing.*
 
 ### Setup
@@ -79,11 +80,11 @@ Covered by: Step 5's build output, and User Testing Guide steps 3 to 7.
 ### Walkthrough *(covers VP-1, VP-2, VP-3)*
 1. `npm --prefix /storage/development/lioneil/diskette/web run build`. Expect no "Some chunks are larger than" warning, no `.js` line above 400 kB except the diagram parser chunk (about 629 kB, one prebuilt module), and `initial JavaScript: N KB gzipped (budget 150 KB)` with N at most 125.
 2. `go -C /storage/development/lioneil/diskette build -o /tmp/diskette-chunks ./cmd/diskette`.
-3. In the scratch project the agent left at the path given in the hand-off, run `/tmp/diskette-chunks serve --port 7791` and open http://127.0.0.1:7791.
-4. Open the Diagrams ticket. Expect a rendered diagram for every block, except the types listed in the hand-off as failing on `main` too.
+3. Serve the scratch project the agent made: `env -C /tmp/claude-1000/-storage-development-lioneil-diskette/dfb4475c-dfb2-4fa2-a3cd-9173c6ed8401/scratchpad/diagrams-project /tmp/diskette-chunks serve --port 7791`, and open http://127.0.0.1:7791.
+4. Open DEV-0001, "Diagrams". Its body has one Mermaid block under a heading per diagram type, 36 in all. Expect 30 rendered diagrams. Six stay as source code, the same as on `main`: `architecture` (its layout engine, cytoscape, is left out of the build on purpose) and `swimlane`, `usecase`, `railroad`, `railroad-abnf` and `railroad-peg` (the samples' syntax is unverified, and they fail identically on `main`).
 5. Open the browser console. Expect no "Failed to fetch dynamically imported module" or other chunk load error.
-6. Open the body editor, type a word, save. Expect the word in the rendered body.
+6. Click the ticket's body to open the editor, type a word at the top, click Save. Expect the word in the rendered body.
 7. Reload the page. Expect the word still there.
 
 ### Cleanup
-1. Stop the server with Ctrl+C and delete the scratch project folder.
+1. Stop the server with Ctrl+C. The scratch project is in the session scratchpad and needs no cleanup.

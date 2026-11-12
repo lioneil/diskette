@@ -4,7 +4,7 @@
 
 `npm --prefix web run build` prints Vite's "Some chunks are larger than 500 kB after minification" warning on every build. On `main` at `faae2db` (2026-11-12) one chunk is over the limit and one is just under it:
 
-- `chunk-<hash>.js`, 629.04 kB (127.32 kB gzipped): the Mermaid diagram parser, `@mermaid-js/parser` with `chevrotain` 13.2.0 and the `@chevrotain/*` packages. It loads when a ticket renders a diagram type that uses that parser. Mermaid is imported only through `import('mermaid')` in `renderDiagrams` in `web/src/composables/useMarkdown.js`.
+- `chunk-<hash>.js`, 629.04 kB (127.32 kB gzipped): the Mermaid diagram parser, one prebuilt module of `@mermaid-js/parser` with Chevrotain and Langium inlined (found during the build; the design revision below covers it). It loads when a ticket renders a diagram type that uses that parser. Mermaid is imported only through `import('mermaid')` in `renderDiagrams` in `web/src/composables/useMarkdown.js`.
 - `useEditorKit-<hash>.js`, 491.39 kB (154.35 kB gzipped): TipTap (`@tiptap/*`) and ProseMirror (`prosemirror-*`). It loads through `import('@/composables/useEditorKit.js')`, on idle after the board mounts (`useBoardLoad` in `web/src/composables/useBoardLoad.js`) and when the body editor opens (`useBodyEditor.js`). It is 9 kB under the limit.
 
 Neither chunk is in the first load: `web/scripts/compress.mjs` measures the initial JavaScript at 123 KB gzipped against its 150 KB budget. A warning that always prints hides a real one.
@@ -21,7 +21,7 @@ The diagram and editor code still loads lazily, as two or three files instead of
 
 **Revised on 2026-11-12 after the first build.** The parser chunk cannot be split: it is one module, `@mermaid-js/parser/dist/chunks/mermaid-parser.core/chunk-NGNAAXSQ.mjs` (1,050,828 source bytes, 628,977 bytes minified), a prebuilt bundle with Chevrotain and Langium already inlined, and every build `@mermaid-js/parser` 2.0.1 ships (`core`, `esm`, `esm.min`) is bundled the same way. The user chose to keep the editor split and set `build.chunkSizeWarningLimit` to 650 kB, with a comment naming that module, so the build goes quiet, every diagram type keeps rendering, and the warning returns when the parser grows past 650 kB or any other chunk does. The parser group is dropped. The cost: another lazy chunk can grow from 500 to 650 kB without a warning, so the 400 kB ceiling in criterion 2 is checked by reading the build output.
 
-Rejected at design time: raising `build.chunkSizeWarningLimit` (hides growth up to the new limit, and the next Mermaid update can trip it again); stubbing the parser's diagram types (drops diagram types that render today).
+Rejected at design time, and superseded for the parser by the revision above: raising `build.chunkSizeWarningLimit` (hides growth up to the new limit, and the next Mermaid update can trip it again); stubbing the parser's diagram types (drops diagram types that render today).
 
 ## User Stories
 
