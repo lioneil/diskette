@@ -4,10 +4,11 @@ type: feature
 priority: Medium
 reporter: lioneil
 created: 2026-11-02T00:55:19+08:00
-updated: 2026-11-12T11:37:31+08:00
+updated: 2026-11-12T12:11:43+08:00
 points: 8
 sprint: SPRINT-0004
 rank: 19121
+resolved: 2026-11-12T12:11:43+08:00
 ---
 
 Show every field left in the drawer's fields (`.ticket-meta-fields` in `TicketMeta.vue`) in one fixed order, Assignee first, whether set or empty, and remove the Add menu, so each field has the same place on every ticket.
