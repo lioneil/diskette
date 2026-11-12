@@ -237,6 +237,8 @@ This repo's feature tickets are scaffolded with the Feature checklist headings, 
 
 ## User Testing Guide
 
+*Rehearsed 2026-11-12: driven once, 6 steps corrected and re-driven.*
+
 *Needs you: nothing.*
 
 ### Setup
@@ -246,7 +248,7 @@ This repo's feature tickets are scaffolded with the Feature checklist headings, 
 
 In every step below, `P` is `/tmp/claude-1000/-storage-development-lioneil-diskette/018e349f-97da-44e9-869e-e2c80b050230/scratchpad/templates-project`, and `diskette` is `env -C P /tmp/diskette-templates`.
 
-### Walkthrough *(covers VP-1, VP-2, VP-3, VP-4, VP-5)*
+### Walkthrough *(covers VP-1, VP-2, VP-3, VP-4, VP-5, VP-6)*
 
 1. File a feature: `diskette new "Export sprint tickets"`. Expect `SCR-0001` and the path `docs/dev/backlog/SCR-0001/SCR-0001-ticket-export-sprint-tickets.md`.
 2. File a bug, a task and an epic: `diskette new "Fix CSV quoting" --type bug`, `diskette new "Raise the Go toolchain" --type task`, `diskette new "Export the board" --type epic`. Expect `SCR-0002`, `SCR-0003` and `SCR-0004`.
@@ -256,18 +258,18 @@ In every step below, `P` is `/tmp/claude-1000/-storage-development-lioneil-diske
 6. Add the plans: `diskette doc SCR-0001 plan` and `diskette doc SCR-0002 plan`. Expect the feature's plan to open `# Export sprint tickets`, a blank line and `**Goal:**` and to hold `## Phase 1: ...` and `## User Testing Guide`, and the bug's to open `# Fix CSV quoting`, a blank line and `**Expected.**` and to hold `## Root cause`, `## Fix` and `## Verification` with no `## Phase`.
 7. Add a plan to the task: `diskette doc SCR-0003 plan`. Expect the feature plan skeleton, opening `**Goal:**` after the task's title.
 8. Add a spec to the bug and a plan to the epic: `diskette doc SCR-0002 spec` and `diskette doc SCR-0004 plan`. Expect each to be written with its skeleton and no refusal.
-9. Add a progress note: `diskette doc SCR-0001 progress`. Expect the file to hold only `# Export sprint tickets`.
+9. Add a progress note: `diskette doc SCR-0001 progress`. Expect `docs/dev/backlog/SCR-0001/progress/SCR-0001-progress-export-sprint-tickets.md` to be printed and the file to hold only `# Export sprint tickets`.
 10. Run `diskette doc SCR-0001 spec` again. Expect the same path printed and the spec file unchanged (`wc -c` of it before and after is the same).
-11. Override a skeleton: write `P/.diskette/templates/docs/spec.md` holding `## Our own section` and, on the next line after a blank one, `Second line.`, then `diskette doc SCR-0003 spec`. Expect the new spec to hold `# Raise the Go toolchain`, a blank line, `## Our own section`, a blank line and `Second line.` and nothing else; a plan added to `SCR-0003` already holds the built-in skeleton.
+11. Override a skeleton: write `P/.diskette/templates/docs/spec.md` holding `## Our own section` and, on the next line after a blank one, `Second line.`, then `diskette doc SCR-0003 spec`. Expect the new spec to hold `# Raise the Go toolchain`, a blank line, `## Our own section`, a blank line and `Second line.` and nothing else; the plan added to `SCR-0003` in step 7 already holds the built-in skeleton. Then remove the override, `rm P/.diskette/templates/docs/spec.md`, so the next steps write the built-in spec again.
 12. Start the board in the foreground: `diskette serve --port 7794`, and open http://127.0.0.1:7794.
-13. In a second terminal, file a feature with the same title as `SCR-0001`: `diskette new "Export sprint tickets"`. Expect `SCR-0005`. In the board, open `SCR-0005`, open the drawer's Add a document modal, and add a `spec`. Expect it to be added without an error and to open in the drawer.
-14. Expect the new spec to show `Overview`, `one paragraph on what the feature does for its user once built` and the other hint texts in grey italic with no raw `<!--` or `-->`, and the story line `US-1. As a` with `specific role`, `capability` and `benefit` greyed. In the terminal, `cmp P/docs/dev/backlog/SCR-0001/SCR-0001-spec-export-sprint-tickets.md P/docs/dev/backlog/SCR-0005/SCR-0005-spec-export-sprint-tickets.md` prints nothing: the board wrote the same file the command line did.
+13. In a second terminal, file a feature with the same title as `SCR-0001`: `diskette new "Export sprint tickets"`. Expect `SCR-0005`. In the board, open `SCR-0005`, open the drawer's Add a document modal, and add a `spec`. Expect it to be added without an error and listed under Documents; click its Read the spec button to open it in the drawer.
+14. Expect the opened spec to show `Overview: one paragraph on what the feature does for its user once built` and the other hint texts in grey italic with no raw `<!--` or `-->`, and the story line `US-1. As a` with `specific role`, `capability` and `benefit` greyed. In the terminal, `cmp P/docs/dev/backlog/SCR-0001/SCR-0001-spec-export-sprint-tickets.md P/docs/dev/backlog/SCR-0005/SCR-0005-spec-export-sprint-tickets.md` prints nothing: the board wrote the same file the command line did.
 15. Stop the board with Ctrl+C. Run `diskette doc --help`. Expect it to say a spec or plan is written from a skeleton, a bug's plan from the bugfix one, that other kinds hold only the title, and that a skeleton is overridden in `.diskette/templates/docs/`.
 16. Copy this repo's template into the scratch project: `mkdir -p P/.diskette/templates` and `cp /storage/development/lioneil/diskette/.diskette/templates/feature.md P/.diskette/templates/feature.md`.
 17. File a feature: `diskette new "Share a board link"`. Expect `grep '^###' ` over its file to print Goal, Need / Pain / Gain, Business Value, Feature checklist, Out of Scope, Additional information in that order with `#### ` headings between Feature checklist and Out of Scope, 13 of them, from Settings entry to Documentation in the order of `CLAUDE.md`'s list, and the hint `fill each item as this project's CLAUDE.md describes it` under Feature checklist.
 18. In `CLAUDE.md` of this repo, confirm the Feature tickets section reads "before Out of Scope" and names `.diskette/templates/feature.md`, and the pre-pull-request line under Tickets and pull requests names a feature's spec criteria, a bug's Expected result and a task's or an epic's Done when; the Checks box in `.github/pull_request_template.md` says the same.
 
-19. Back in the board (`diskette serve --port 7794` in the foreground again), open `SCR-0001`'s body in the editor. Expect it to open on the visual tab with `specific role`, `capability` and `benefit` greyed inside bold and italic. Type `Exports take 20 minutes.` into the Need / Pain / Gain paragraph and save. Expect `git -C P diff` (after `git -C P add -A && git -C P commit -qm base` before the edit) to change only that paragraph's line, with the Goal line unchanged. Stop the board with Ctrl+C.
+19. Back in the board (`diskette serve --port 7794` in the foreground again), open `SCR-0001`'s body in the editor. Expect it to open on the visual tab with `specific role`, `capability` and `benefit` greyed inside bold and italic. Type `Exports take 20 minutes.` into the Need / Pain / Gain paragraph and save. Before the edit, stage the scratch project with `git -C P add -A`, so that `git -C P diff` shows only what the editor changes. Click the body to open the editor. Expect `git -C P diff` after the save to change only the `updated:` line and that paragraph's line, which keeps its `<!-- ... -->` hint and ends with `Exports take 20 minutes.` after it, with the Goal line unchanged. Stop the board with Ctrl+C.
 
 ### Cleanup
 
