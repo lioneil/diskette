@@ -2,7 +2,9 @@ import { onMounted, onScopeDispose, watch } from 'vue';
 import { Marked } from 'marked';
 import DOMPurify from 'dompurify';
 import { useRouter } from 'vue-router';
+import { useDiagramTheme } from '@/composables/useDiagramTheme.js';
 import { useHints } from '@/composables/useHints.js';
+import { useTheme } from '@/composables/useTheme.js';
 
 // marked with the hint extensions, so a template's comments and placeholders render as greyed hints.
 const markdown = new Marked({ gfm: true, async: false }, { extensions: useHints().markedHints });
@@ -106,6 +108,19 @@ const dark = () => {
   return set ? set === 'dark' : window.matchMedia('(prefers-color-scheme: dark)').matches;
 };
 
+// The board's color tokens as they resolve now. Computed custom properties can carry leading whitespace.
+const tokens = () => {
+  const style = getComputedStyle(document.documentElement);
+  const read = (name) => style.getPropertyValue(name).trim();
+  return {
+    primary: read('--primary'),
+    primarySoft: read('--primary-soft'),
+    text: read('--text'),
+    surface: read('--surface'),
+    onAccent: read('--on-accent'),
+  };
+};
+
 /**
  * Renders the Markdown of a ticket file into host. The text can hold raw HTML, so the output is sanitized before it is
  * inserted. Links and images are then resolved against the file the text came from: a link to a ticket or one of its
@@ -191,9 +206,9 @@ export const useMarkdown = (props, host) => {
     mermaid.initialize({
       startOnLoad: false,
       securityLevel: 'strict',
-      theme: dark() ? 'dark' : 'default',
       layout: 'dagre',
       suppressErrorRendering: true,
+      ...useDiagramTheme(tokens(), dark()),
     });
     for (const code of blocks) {
       try {
@@ -248,10 +263,22 @@ export const useMarkdown = (props, host) => {
     }
   };
 
-  onMounted(paint);
+  // The system theme is tracked by no ref, so its changes come from the media query, and count only while the board follows it.
+  const { theme } = useTheme();
+  const scheme = window.matchMedia('(prefers-color-scheme: dark)');
+  const onSchemeChange = () => {
+    if (theme.value === 'system') paint();
+  };
+
+  onMounted(() => {
+    paint();
+    scheme.addEventListener('change', onSchemeChange);
+  });
   watch(() => [props.source, props.path, props.root], paint);
+  watch(theme, paint);
   onScopeDispose(() => {
     turn++;
+    scheme.removeEventListener('change', onSchemeChange);
   });
 
   return { onClick };
