@@ -4,11 +4,10 @@ type: feature
 priority: Medium
 reporter: lioneil
 created: 2026-11-02T00:55:19+08:00
-updated: 2026-11-11T20:10:20+08:00
+updated: 2026-11-12T08:31:16+08:00
 points: 8
 sprint: SPRINT-0004
 rank: 19121
-resolved: 2026-11-11T20:10:20+08:00
 ---
 
 Show every field left in the drawer's fields (`.ticket-meta-fields` in `TicketMeta.vue`) in one fixed order, Assignee first, whether set or empty, and remove the Add menu, so each field has the same place on every ticket.
@@ -33,13 +32,14 @@ As someone working tickets in the drawer, I want every field in the same place o
 4. [x] The Add menu ("Add a field") is removed, with the code that only it used (`lateItems`, `pickLate`, `ADD_LABEL`, `ADD_ICON` and the `late` menu in `useTicketFields.js` and `TicketMeta.vue`).
 5. [x] Points, Due date and Labels open their popovers from their chips whether set or empty, as they do today once set.
 6. [x] `A`, `P` and `L` open the Assignee, Priority and Labels fields as today.
-7. [x] The fields and the stamps (who opened the ticket, when it last changed) show in a card of label and value rows. When the drawer is 680 px or wider, the card is a 232 px column beside the description and stays in view while the description scrolls. Narrower, it is under the title, with two label and value pairs per row from 460 px and one below that or on a phone. Links, Documents and Comments stay full width below.
+7. [ ] The fields and the stamps (who opened the ticket, when it last changed) show as label and value rows. When the drawer is 680 px or wider, they are in a 248 px side pane the full height of the drawer body, which stays in view while the body scrolls. Narrower, or on a phone, they are a full width card under the title, with two label and value pairs per row from 460 px and one below that or on a phone. Links, Documents and Comments stay full width below the description.
+8. [ ] The description no longer wraps round the fields, and the Settings modal has no "Ticket drawer" Fields choice: the side pane is the only wide layout. The code only those used is removed.
 
 ### Feature checklist
 
 #### Settings entry
 
-N/A
+None. The "Ticket drawer" section and its Fields choice are removed from the Settings modal, with the `diskette.drawer.fields` key.
 
 #### Keyboard shortcut
 
@@ -51,23 +51,23 @@ N/A
 
 #### Keyboard navigation
 
-Tab moves through the fields in the order above, from the title, before the description, whether the card is beside the description or under the title. Each field keeps its keys: Enter, Space or the down arrow opens its menu or popover, Escape closes and returns focus to the chip, and the arrows step a closed menu as today.
+Tab moves through the fields in the order above, from the title, before the description, whether the fields are in the side pane or under the title. Each field keeps its keys: Enter, Space or the down arrow opens its menu or popover, Escape closes and returns focus to the chip, and the arrows step a closed menu as today.
 
 #### Accessibility
 
-Each chip keeps its accessible name ("Assignee: lioneil", "Points: 3"), with no key in it. The `title` of each dropdown ends with its shortcut in parentheses: "Assignee: lioneil (A)", "Priority: High (P)", "Labels: ui, drawer (L)", and `aria-keyshortcuts` carries `A`, `P` and `L`. Points and Due date have no shortcut, so their titles have no key. The card is a group named "Ticket fields", and each row has a visible label (a `dt`) beside its chip. The placeholders and labels use `--text-dim`, which passes 4.5:1 in both themes. No new motion.
+Each chip keeps its accessible name ("Assignee: lioneil", "Points: 3"), with no key in it. The `title` of each dropdown ends with its shortcut in parentheses: "Assignee: lioneil (A)", "Priority: High (P)", "Labels: ui, drawer (L)", and `aria-keyshortcuts` carries `A`, `P` and `L`. Points and Due date have no shortcut, so their titles have no key. The card and the pane are a group named "Ticket fields", and each row has a visible label (a `dt`) beside its chip. The placeholders and labels use `--text-dim`, which passes 4.5:1 in both themes. No new motion.
 
 #### Components and styling
 
-Changes `TicketMeta.vue` and `useTicketFields.js`; reuses `FieldChip.vue` (`.field-chip`). The drawer layout mockup under DEV-0060's `progress/mockup/` covers this ticket and was approved on 2026-11-10. The side card mockup under this ticket's `progress/mockup-side-card/` was approved on 2026-11-11. New: `PageBody` (containers: main content with an `#aside` slot beside or above it), `DescriptionItem` (containers: one term and its details), `TicketStamps` (ticket: who opened it and when), `TicketMetaList` (ticket: the card's list of rows, shared by the fields and the stamps), `useTicketBodyLayout` (the layout from the drawer's width). `DescriptionList` gains `size` and `align`, and `FieldChip` gains `flush` (its content starts at the row's edge) and `block` (it fills its cell). The card is a `Sheet` with a border and `--radius-sm` corners.
+Changes `TicketMeta.vue` and `useTicketFields.js`; reuses `FieldChip.vue` (`.field-chip`). The drawer layout mockup under DEV-0060's `progress/mockup/` covers this ticket and was approved on 2026-11-10. The side card mockup under this ticket's `progress/mockup-side-card/` was approved on 2026-11-11. New: `PageBody` (containers: main content with an `#aside` slot beside or above it), `DescriptionItem` (containers: one term and its details), `TicketStamps` (ticket: who opened it and when), `TicketMetaList` (ticket: the card's list of rows, shared by the fields and the stamps), `useTicketBodyLayout` (the layout from the drawer's width). `DescriptionList` gains `size` and `align`, and `FieldChip` gains `flush` (its content starts at the row's edge) and `block` (it fills its cell). The card is a `Sheet` with a border and `--radius-sm` corners. `PageBody` keeps two placements, `top` and `pane`; its `wrap` placement, `useFieldsLayout` and the three pair row of `TicketMetaList` are removed. The side pane is option C of `progress/mockup-card-placement/`.
 
 #### Responsive layout
 
-With the drawer at 680 px or wider, the card is beside the description. At the 480 px default it is under the title with two pairs per row, and at 390 px it is under the title with one pair per row. No sideways page scroll.
+With the drawer at 680 px or wider, the fields are in the side pane. At the 480 px default they are a card under the title with two pairs per row, and at 390 px a card under the title with one pair per row. No sideways page scroll.
 
 #### Read-only board
 
-A viewer without write access sees the same card, rows and placeholders, with the values as plain text.
+A viewer without write access sees the same pane or card, rows and placeholders, with the values as plain text.
 
 #### Empty, loading and error states
 
@@ -96,6 +96,7 @@ The `diskette edit --help` text for `--points`: "story points, or empty to clear
 
 ### Additional Information
 
+- Reopened on 2026-11-12, decided with the user: the wrapped card (DEV-0152) and the Settings choice (DEV-0153) are removed, and the side pane is the only wide layout. The description's focus ring goes back to the accent outline it had before the wrap. About 3 points of rework, kept within the ticket's 8.
 - The card, beside the description in a wide drawer, was added on 2026-11-11, decided with the user from the side card mockup; points 5 to 8.
 - Clearing points was added on 2026-11-10, when the browser check found no way back to "No points" in any layer; decided with the user.
 - Requested on 2026-11-02. Decided with the user: every field always shows, and the Add menu goes.

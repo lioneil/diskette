@@ -14,6 +14,7 @@
 - **Bulk operations.** N/A: the fields edit the one open ticket; the Planning page edits a selection. Added to the ticket's Feature checklist.
 - **The fields in a card, beside the description.** Added on 2026-11-11 with the user, from the side card mockup in `progress/mockup-side-card/`. The fields row and the stamps line become one card of label and value rows (a bordered `Sheet`), with the stamps as its last rows after a divider. When the drawer is 680 px or wider, the card is a 232 px column right of the description and sticks 16 px below the top of the drawer body while the description scrolls. Narrower, it is under the title, with two label and value pairs per row from 460 px and one below 460 px or on a phone. Only the description shares the width: Links, Documents and Comments follow at full width, below the card when the card is the taller. The mockup's 24 px column gap and 6 px around the divider become 20 px and 8 px, on the gap scale. The divider and the stamps show only when the ticket has a stamp. While a popover is open it keeps the place it opened at as labels are added or removed, so a second click on a remove button lands where the first did; it still follows its chip when the drawer body scrolls, the drawer is resized or the card changes layout (decided with the user on 2026-11-11, after the browser check found the Labels popover jumping a line as the row wrapped).
 - **Componentized.** The user asked for the card to be built from components. `PageBody` (containers) lays out main content with an `#aside` slot, beside it or above it, the aside first in the DOM so Tab reaches the fields before the description, as today. `DescriptionItem` (containers) is one term and its details in a `DescriptionList`. `TicketStamps` (ticket) shows the stamps. `TicketMetaList` (ticket) is the list both the fields and the stamps use, with the card's settings, the one or two pair columns and a row height that matches the field chip's, so the two lists line up and keep one rhythm (approved with the user on 2026-11-11, after the review found the settings written twice). `useTicketBodyLayout` decides the layout from the drawer's width. `DescriptionList` gains `size` (`small` sets `--fs-xs`) and `align` (the rows' `align-items`), and `FieldChip` gains `flush`, which pulls the chip left by its own padding so every value starts at the same edge.
+- **The side pane is the only wide layout.** Decided with the user on 2026-11-12, after DEV-0152 floated the card inside the description and DEV-0153 added a Settings choice between that and a side pane. From 680 px the fields are always in the side pane; narrower, or on a phone, they are the full width card under the title. Removed with the wrap: the `wrap` placement of `PageBody` (its float, the `bleedBlock` and `bleedInline` props and the footer's `clear`), the `editing` input of `useTicketBodyLayout` and the `isEditing` that `BodyEditor` exposes for it, the three pair row of `TicketMetaList`, `TicketMeta` and `TicketStamps` (reached only by the card across a wide drawer while editing), and the `flow-root` rule in `Markdown.vue` that narrowed images and diagrams beside the float. The description's `:focus-visible` goes back to the accent `outline` with `--focus-offset`, since the inset shadow only avoided the floated card's fill. Removed with the choice: the "Ticket drawer" section of `SettingsModal.vue`, `useFieldsLayout.js` and `PREFERENCES.drawerFields`. A `diskette.drawer.fields` value already saved in a browser is left there and no longer read. The `requestAnimationFrame` in `useTicketFields.openField` stays, since an open menu closes on any scroll in every layout.
 
 ## User Stories
 
@@ -27,6 +28,9 @@
 | US-5 | As a viewer without write access, I want the same fields, order and placeholders as plain text, so that I read every ticket the same way. | Only the set fields. | this ticket |
 | US-6 | As a writer, I want to change the type from the Type chip, last in the row, until the header's type glyph takes it over. | The Type chip is first. | this ticket; DEV-0060 removes the chip |
 | US-7 | As someone reading a ticket, I want the fields in a card of labeled rows, beside the description when I widen the drawer, so that I read each field by its name and the description starts right under the title. | A row of chips and a stamps line under the title. | this ticket |
+| US-8 | As someone with a wide drawer, I want the fields in the side pane, so that they stay in one place while I read and edit. | The card wraps into the description unless Settings picks the pane. | this ticket |
+| US-9 | As someone with a narrow drawer or a phone, I want the fields as a full width card under the title, so that the description keeps the drawer's width. | Already does this. | exists: `useTicketBodyLayout.js` (`placement` is `top` below 680 px) |
+| US-10 | As someone opening Settings, I want no Fields choice once only one wide layout is left, so that Settings offers only real choices. | A "Ticket drawer" Fields radio group. | this ticket |
 
 ## Design
 
@@ -126,6 +130,28 @@ ItemDetail
 - The Assignee, Priority and Labels tooltips end with "(A)", "(P)" and "(L)".
 - In the 480 px drawer the card has two label and value pairs per row, and at 390 px one.
 
+### The side pane only (2026-11-12)
+
+```
+useTicketBodyLayout({ width, phone }) -> { placement, columns }
+  placement = !phone && width >= 680 ? 'pane' : 'top'
+  columns   = placement === 'top' && !phone && width >= 460 ? 2 : 1
+
+PageBody (props: placement 'top' | 'pane', asideWidth = '232px'; slots: header, aside, default, footer)
+  top:  header, aside (full width, margin below), main, footer
+  pane: unchanged from DEV-0153
+
+ItemDetail
+  layout = useTicketBodyLayout({ width: stack.ticket.width, phone: isPhone })
+  PageBody :placement :aside-width="pane ? '248px' : '232px'"   (no bleed props)
+
+TicketMetaList, TicketMeta, TicketStamps: columns 1 | 2
+SettingsModal: no "Ticket drawer" section
+Deleted: useFieldsLayout.js, web/tests/useFieldsLayout.test.js, PREFERENCES.drawerFields
+```
+
+Visible changes: a wide drawer shows the side pane for everyone, the Settings modal loses its "Ticket drawer" section, and the description's keyboard focus ring is an accent outline again. Nothing else changes.
+
 ### Unchanged
 
 - The accessible names of set fields, and "Assignee: Unassigned" and "Priority: None" for empty ones.
@@ -142,7 +168,8 @@ ItemDetail
 6. `A`, `P` and `L` open the Assignee, Priority and Labels fields; their tooltips end with the key and they carry `aria-keyshortcuts`.
 7. A viewer without write access sees the same fields, order and placeholders as plain text.
 8. Points can be cleared from the drawer (an empty Points field saved), the CLI (`edit --points ""`), MCP (`clear_points`) and the API (`"points": null`); the ticket file loses its `points:` key and the chip reads "No points".
-9. The fields and the stamps show in a card of label and value rows. With the drawer at 680 px or wider the card is a 232 px column beside the description that stays in view while the description scrolls; narrower it is under the title, two pairs per row from 460 px and one below that or on a phone. Links, Documents and Comments stay full width.
+9. The fields and the stamps show as label and value rows. With the drawer at 680 px or wider they are in a 248 px side pane the full height of the drawer body that stays in view while the body scrolls; narrower they are a full width card under the title, two pairs per row from 460 px and one below that or on a phone. Links, Documents and Comments stay full width below the description.
+10. The description never wraps round the fields, the Settings modal has no "Ticket drawer" Fields choice, and the code only those used is removed.
 
 ## Verification Plan
 
@@ -165,3 +192,8 @@ ItemDetail
 - **Preconditions:** a scratch board served from this branch's build, with a ticket that has every field set, a long description and a link.
 - **Expectations:** `useTicketBodyLayout` gives one pair below 460 px, two from 460 px, the side from 680 px and never on a phone; `PageBody` puts the aside first in the DOM and builds the two columns when beside; on the board, the card is beside the description in a drawer widened to 760 px and stays in view while the description scrolls, under the title at 480 px with two pairs per row and at 390 px with one; Links, Documents and Comments are full width in every layout.
 - **Verified when:** `npx vitest run` passes with tests for the layout rule and `PageBody`, and each expectation is observed on the running board at 760 px, 480 px and 390 px.
+
+### VP-5: The side pane only (covers AC 9, 10)
+- **Preconditions:** the web test suite runs; a scratch board served from this branch's build, with a ticket that has every field set, a long description and a link.
+- **Expectations:** `useTicketBodyLayout` gives `pane` from 680 px and `top` below it or on a phone, whatever the description's editing state, and never more than two pairs; `PageBody` accepts only `top` and `pane`; `SettingsModal` renders no "Ticket drawer" section; no source file references `useFieldsLayout`, `drawerFields`, `page-body-wrap`, `bleed` or a three pair template. On the board: at 760 px the fields are in the side pane, which stays in view while the body scrolls and while the description is edited; at 480 px they are the card under the title with two pairs per row, at 390 px with one; the description's focus ring shows as an accent outline; the Settings modal has no Fields choice; no sideways page scroll.
+- **Verified when:** `npm test`, `npm run lint`, `npm run lint:rules` and `npm run build` in `web/` pass with tests covering the layout rule, `PageBody` and `SettingsModal`, a Grep of `web/src` for the removed names finds nothing, and each board expectation is observed at 760 px, 480 px and 390 px in both themes.
