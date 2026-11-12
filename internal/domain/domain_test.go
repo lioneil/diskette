@@ -2609,6 +2609,22 @@ func TestDocLeavesAnExistingDocumentAlone(t *testing.T) {
 	}
 }
 
+func TestADocSkeletonWithWindowsLineEndingsIsWrittenWithNewlines(t *testing.T) {
+	s := setup(t)
+	dir := filepath.Join(s.Config().StateDir(), "templates", "docs")
+	if err := os.MkdirAll(dir, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(dir, "spec.md"), []byte("## Ours\r\n\r\nLine.\r\n\r\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	ticket, _ := s.Create(NewTicket{Title: "Ship it"})
+	spec, _, err := s.Doc(ticket.Code, "spec")
+	if got := read(t, s, spec.Path); err != nil || got != "# Ship it\n\n## Ours\n\nLine.\n" {
+		t.Errorf("spec %q %v", got, err)
+	}
+}
+
 func TestAProjectDocSkeletonOverridesTheBuiltIn(t *testing.T) {
 	s := setup(t)
 	dir := filepath.Join(s.Config().StateDir(), "templates", "docs")
@@ -2618,16 +2634,10 @@ func TestAProjectDocSkeletonOverridesTheBuiltIn(t *testing.T) {
 	if err := os.WriteFile(filepath.Join(dir, "spec.md"), []byte("## Our own section\n\nSecond line.\n\n\n"), 0o644); err != nil {
 		t.Fatal(err)
 	}
-	if err := os.WriteFile(filepath.Join(dir, "plan.md"), nil, 0o644); err != nil {
-		t.Fatal(err)
-	}
 	ticket, _ := s.Create(NewTicket{Title: "Ship it"})
 	spec, _, err := s.Doc(ticket.Code, "spec")
 	if err != nil || read(t, s, spec.Path) != "# Ship it\n\n## Our own section\n\nSecond line.\n" {
 		t.Errorf("spec %q %v", read(t, s, spec.Path), err)
-	}
-	if err := os.Remove(filepath.Join(dir, "plan.md")); err != nil {
-		t.Fatal(err)
 	}
 	plan, _, err := s.Doc(ticket.Code, "plan")
 	if err != nil || !strings.HasPrefix(read(t, s, plan.Path), "# Ship it\n\n**Goal:**") {

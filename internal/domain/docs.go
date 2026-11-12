@@ -19,9 +19,10 @@ import (
 // A kind has no hyphen, so <code>-<kind>-<slug>.md splits back into its parts.
 var docKindPattern = regexp.MustCompile(`^[a-z][a-z0-9]*$`)
 
-// Doc adds a document of kind to the ticket's folder, headed with the ticket's title, and reports whether it
-// wrote one. A spec or a plan gets its skeleton under the title, and any other kind only the title. When
-// the ticket has a document of that kind already, that one is returned. A kind in local_kinds is first added to the project's .gitignore, and its document goes in the <kind>/ folder of the ticket's folder.
+// Doc adds a document of kind to the ticket's folder, headed with the ticket's title, and reports whether it wrote
+// one. A spec or a plan gets its skeleton under the title, and any other kind only the title. When the ticket has a
+// document of that kind already, that one is returned. A kind in local_kinds is first added to the project's
+// .gitignore, and its document goes in the <kind>/ folder of the ticket's folder.
 func (s *Service) Doc(code, kind string) (api.DocFile, bool, error) {
 	var out api.DocFile
 	created := false
@@ -39,7 +40,7 @@ func (s *Service) Doc(code, kind string) (api.DocFile, bool, error) {
 		if err != nil {
 			return err
 		}
-		if body != "" {
+		if body = strings.ReplaceAll(body, "\r\n", "\n"); body != "" {
 			content += "\n" + strings.TrimRight(body, "\n") + "\n"
 		}
 		if _, err := store.Write(path, []byte(content), ""); err != nil {
