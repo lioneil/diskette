@@ -5,7 +5,7 @@ priority: High
 reporter: lioneil
 points: 3
 created: 2026-11-08T17:07:47+08:00
-updated: 2026-11-08T23:34:15+08:00
+updated: 2026-11-12T22:06:23+08:00
 sprint: SPRINT-0004
 rank: 17664
 ---
@@ -64,17 +64,29 @@ Unchanged
 
 Unchanged
 
+#### CLI, MCP and API parity
+
+`diskette doc` and the board's add-document route, `POST /api/v1/tickets/{code}/docs`, both call `Doc`, so both write the spec and plan skeletons. No MCP tool is added: `write_doc` writes the agent's own content, and an agent can create the skeleton with `diskette doc` first.
+
+#### Bulk operations
+
+N/A, a document is added to one ticket at a time.
+
+#### Documentation
+
+The `diskette doc` help text says it writes a skeleton for specs and plans, and Diskette's `CLAUDE.md` places the Feature checklist before Out of Scope and names `.diskette/templates/feature.md`. Its pre-pull-request check and the matching box in `.github/pull_request_template.md` name each type's bar in place of the ticket's Done when. No README section describes the templates or `diskette doc`.
+
 ### Out of Scope
 
 - Rewriting existing tickets: they keep their sections.
 - agent-kit's skills, which agent-kit DEV-0012 changes.
+- A `spike` type for timeboxed research whose result is an `analysis` document: decided against on 2026-11-12.
 
 ### Additional information
 
 - Source: the decision with the user on 2026-11-08 to make the ticket a tracking record, with the stories and criteria in the spec only.
-- Design: the template for each of the four types, agreed with the user on 2026-11-08, each with a golden example, is the `templates` document beside this ticket. The spec and plan skeletons follow agent-kit's `skills/brainstorming/spec-template.md` and the feature plan in `skills/planning/templates.md`.
+- Design: the template for each of the four types, agreed with the user on 2026-11-08, each with a golden example, is the `templates` document beside this ticket. The mockup of every template and skeleton, approved on 2026-11-12, is in this ticket's `progress/mockup/` folder (gitignored). The spec and plan skeletons follow agent-kit's `skills/brainstorming/spec-template.md` and the feature plan in `skills/planning/templates.md`.
 - Related: agent-kit DEV-0012.
 - Decided: the types stay `feature`, `task`, `bug` and `epic`, with no story type; sections are `###` headings; the bug template's sections are Description, Steps to reproduce, Current result, Expected result and Additional information, and the task template's are Summary, Impact, Approach and Done when.
-- Open questions:
-    - Diskette's `CLAUDE.md` places the Feature checklist after Acceptance Criteria. With no criteria on the ticket, it goes before Out of Scope, or moves into the spec's Design, where each item states what the feature does.
-    - A `spike` type for timeboxed research whose result is an `analysis` document.
+- Decided: the Feature checklist goes on the feature ticket before Out of Scope, through this repo's own `.diskette/templates/feature.md`, as bare `####` headings under one hint, and the spec's Design does not repeat it. There is no `spike` type (the user, 2026-11-12).
+- Open questions: none.
