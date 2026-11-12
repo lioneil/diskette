@@ -3,6 +3,9 @@
   "version": "0.0.0",
   "private": true,
   "type": "module",
+  "engines": {
+    "node": "^22.22.2 || >=24.15.0"
+  },
   "scripts": {
     "dev": "vite",
     "build": "vite build && node scripts/compress.mjs",
@@ -40,7 +43,7 @@
     "eslint-plugin-jsdoc": "65.4.2",
     "eslint-plugin-vue": "10.12.0",
     "globals": "17.13.0",
-    "happy-dom": "21.0.1",
+    "happy-dom": "21.0.4",
     "postcss-html": "2.0.0",
     "prettier": "3.9.10",
     "stylelint": "17.16.0",
@@ -50,5 +53,8 @@
     "vitest": "5.0.4",
     "vue-eslint-parser": "10.4.1",
     "vue-tsc": "3.3.14"
+  },
+  "overrides": {
+    "minimatch": "11.0.8"
   }
 }
