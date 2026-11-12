@@ -6,7 +6,7 @@ reporter: lioneil
 labels: [web, security]
 points: 2
 created: 2026-11-02T13:18:11+08:00
-updated: 2026-11-12T12:24:21+08:00
+updated: 2026-11-12T14:53:50+08:00
 links: {relates: [DEV-0038]}
 sprint: SPRINT-0004
 rank: 17600
@@ -31,12 +31,12 @@ Security fixes for the toolchain arrive as reviewable pull requests, and a contr
 
 ### Acceptance Criteria
 
-1. [ ] `.github/dependabot.yml` checks three ecosystems weekly: `npm` in `/web`, `gomod` in `/` and `github-actions` in `/`. npm updates are grouped so the ESLint packages arrive as one pull request, and the open pull request limit keeps the queue reviewable (5 per ecosystem).
+1. [ ] `.github/dependabot.yml` checks three ecosystems weekly: `npm` in `/web`, `gomod` in `/` and `github-actions` in `/`. npm updates are grouped so the ESLint packages arrive as one pull request, and the open pull request limit keeps the queue reviewable (5 per ecosystem). Every ecosystem has `cooldown: default-days: 7`, so Dependabot proposes a release only once it is 7 days old, which leaves time for a malicious or broken release to be found and pulled before it reaches a pull request (added 2026-11-12 at the user's request).
 2. [ ] `happy-dom` is updated to 21.0.4 or later in `web/package.json` and `web/package-lock.json`.
 3. [ ] `minimatch` resolves to 11.0.1 or later everywhere in the tree, through an `overrides` entry in `web/package.json` if `@eslint/config-array` has no release that requires it yet. The ticket's Additional Information names the release that lets the override go.
 4. [ ] `npm audit` in `web/` reports 0 vulnerabilities.
 5. [ ] `eslint`, `eslint-plugin-vue`, `eslint-config-prettier`, `vue-eslint-parser` and `@eslint/js` stay on their current majors, and `npm run lint`, `npm run lint:rules`, `npm test` and `npm run build` pass, with the build's `initial JavaScript` line within its 150 KB budget.
-6. [ ] Dependabot's alerts and security updates are enabled in the repository's settings (Settings, Code security), which needs the owner; the ticket records that it was done.
+6. [ ] Dependabot alerts are enabled in the repository's settings (Settings, Code security), and Dependabot security updates stay off. GitHub's cooldown applies only to version updates, never to security updates, so security updates would open pull requests for releases of any age; with them off, a vulnerable dependency still raises an alert at once, and its fix arrives through the weekly version updates once the fixed release is 7 days old. Decided by the user on 2026-11-12; alerts turned on with `gh api -X PUT repos/lioneil/diskette/vulnerability-alerts` on 2026-11-12.
 7. [ ] The repository states the Node version the web toolchain needs: `.nvmrc` at the root reads `22`, `web/package.json` declares `engines.node` as `^22.22.2 || >=24.15.0` (the range `eslint-plugin-jsdoc` 65 requires), and CI's `actions/setup-node` reads `.nvmrc`. On a matching Node, `npm ci` in `web/` prints no `EBADENGINE` warning. Added on 2026-11-12 at the user's request, after `npm ci` warned on Node 22.19.0.
 
 ### Out of Scope

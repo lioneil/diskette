@@ -112,13 +112,13 @@ Covered by: User Testing Guide steps 2 to 5.
 - Modify: DEV-0070's ticket body, through `diskette edit DEV-0070 --body-file <file>` (build the CLI with `go build -o /tmp/diskette ./cmd/diskette` from `/storage/development/lioneil/diskette`; read the current body with `/tmp/diskette show DEV-0070`).
 
 - [x] **Step 1: Add to Additional Information** this bullet: "The `minimatch` override in `web/package.json` can go once `eslint`, `@eslint/config-array` and `@typescript-eslint/typescript-estree` all release a version that requires `minimatch` 11.0.1 or later; on 2026-11-12 their latest (10.14.0, 0.23.5 and 8.72.2) required `^10.2.6`, `^10.2.4` and `^10.2.2`."
-- [ ] **Step 2: Add the settings record** once the user confirms that Dependabot alerts and security updates are on at https://github.com/lioneil/diskette/settings/security_analysis: "Dependabot alerts and security updates turned on in Settings, Code security on <date>."
+- [x] **Step 2: Add the settings record** once the user confirms that Dependabot alerts and security updates are on at https://github.com/lioneil/diskette/settings/security_analysis: "Dependabot alerts and security updates turned on in Settings, Code security on <date>."
 
 ### Testing
 
 - [x] **Unit** · N/A: no source code changes; `npm test` in Task 2 Step 8 runs the existing Vitest suite on the new `happy-dom`.
 - [x] **Feature** · N/A: no behaviour changes in the board.
-- [ ] **Verification** · Spec VP-1, VP-2, VP-3, VP-4, VP-5 (VP-5 added 2026-11-12: `.nvmrc`, `engines` and CI committed in 24c406f, lint passes; `nvm install` from `.nvmrc` installed v22.23.5, and `npm ci` in `web/` under it printed no `EBADENGINE` line and `found 0 vulnerabilities`: VP-5 holds). VP-4 open. Tick only after each Verified when holds (use the `verification` skill). VP-4 needs the user. 2026-11-12: VP-1 to VP-3 hold (`npm audit` found 0 vulnerabilities; lint exit 0; lint:rules 247 pass, 0 fail; Vitest 1070 passed; build `initial JavaScript: 123 KB gzipped (budget 150 KB)`; dependabot.yml parses with the three entries); VP-4 open.
+- [x] **Verification** · Spec VP-1, VP-2, VP-3, VP-4, VP-5 (VP-5 added 2026-11-12: `.nvmrc`, `engines` and CI committed in 24c406f, lint passes; `nvm install` from `.nvmrc` installed v22.23.5, and `npm ci` in `web/` under it printed no `EBADENGINE` line and `found 0 vulnerabilities`: VP-5 holds). VP-4 holds as revised: `vulnerability-alerts` returned 204 and `automated-security-fixes` returned `"enabled":false`; VP-1 re-checked with `cooldown: default-days: 7` on all three entries (parsed with PyYAML, Prettier clean). Tick only after each Verified when holds (use the `verification` skill). VP-4 needs the user. 2026-11-12: VP-1 to VP-3 hold (`npm audit` found 0 vulnerabilities; lint exit 0; lint:rules 247 pass, 0 fail; Vitest 1070 passed; build `initial JavaScript: 123 KB gzipped (budget 150 KB)`; dependabot.yml parses with the three entries); VP-4 open.
 
 ##### Manual *(covers VP-1, VP-2, VP-3)*
 1. `npm --prefix /storage/development/lioneil/diskette/web ci`
@@ -130,20 +130,21 @@ Covered by: User Testing Guide steps 2 to 5.
 ## User Testing Guide
 
 *Rehearsed 2026-11-12: driven once, 0 steps corrected and re-driven.*
-*Needs you: Setup step 1 (repository settings on GitHub) and Walkthrough step 6 (after the merge). Setup step 3 and the `EBADENGINE` check in Walkthrough step 2 were added after the rehearsal and driven once on 2026-11-12 (v22.23.5 installed, no `EBADENGINE` line).*
+*Needs you: Walkthrough step 6 (after the merge). Setup step 3, the `EBADENGINE` check in Walkthrough step 2, the cooldown in Walkthrough step 1 and Walkthrough step 7 were added after the rehearsal and driven once on 2026-11-12.*
 
 ### Setup
-1. On GitHub, open https://github.com/lioneil/diskette/settings/security_analysis and turn on **Dependabot alerts** and **Dependabot security updates**. Tell the agent the date so the ticket records it.
+1. Done on 2026-11-12: Dependabot alerts turned on with `gh api -X PUT repos/lioneil/diskette/vulnerability-alerts`; Dependabot security updates left off by the user's choice, because the 7-day cooldown cannot delay them.
 2. Check out the branch: `git -C /storage/development/lioneil/diskette switch chore/DEV-0070-dependabot-npm-audit`.
 3. In `/storage/development/lioneil/diskette`, run `nvm install` (it reads `.nvmrc`, which says `22`, and installs and switches to the newest Node 22), then `node --version`. Expect `v22.22.2` or later.
 
 ### Walkthrough *(covers VP-1, VP-2, VP-3, VP-4, VP-5)*
-1. Open `/storage/development/lioneil/diskette/.github/dependabot.yml`. Expect three entries, `npm` in `/web`, `gomod` in `/` and `github-actions` in `/`, each `weekly` with `open-pull-requests-limit: 5` and `commit-message` set to `prefix: chore`, `include: scope` (so pull request titles read `chore(deps): bump ...`, a Conventional Commits subject for the squash merge), and an `eslint` group whose patterns (`eslint`, `eslint-*`, `@eslint/*`, `vue-eslint-parser`) cover `eslint`, `@eslint/js`, `eslint-config-prettier`, `eslint-plugin-jsdoc`, `eslint-plugin-vue` and `vue-eslint-parser`.
+1. Open `/storage/development/lioneil/diskette/.github/dependabot.yml`. Expect three entries, `npm` in `/web`, `gomod` in `/` and `github-actions` in `/`, each `weekly` with `open-pull-requests-limit: 5`, `cooldown` set to `default-days: 7` (a release is proposed only once it is 7 days old) and `commit-message` set to `prefix: chore`, `include: scope` (so pull request titles read `chore(deps): bump ...`, a Conventional Commits subject for the squash merge), and an `eslint` group whose patterns (`eslint`, `eslint-*`, `@eslint/*`, `vue-eslint-parser`) cover `eslint`, `@eslint/js`, `eslint-config-prettier`, `eslint-plugin-jsdoc`, `eslint-plugin-vue` and `vue-eslint-parser`.
 2. Run `npm --prefix /storage/development/lioneil/diskette/web ci`, then `npm --prefix /storage/development/lioneil/diskette/web audit`. Expect no `EBADENGINE` line from `npm ci`, and `found 0 vulnerabilities` from the audit. (On Node older than 22.22.2, `npm ci` prints `EBADENGINE` warnings for `eslint-plugin-jsdoc` and two of its dependencies: Setup step 3 was skipped.)
 3. Run `npm --prefix /storage/development/lioneil/diskette/web ls happy-dom minimatch --all`. Expect `happy-dom@21.0.4` and every `minimatch` at `11.0.8`.
 4. Run `npm --prefix /storage/development/lioneil/diskette/web run lint`, then `npm --prefix /storage/development/lioneil/diskette/web test`. Expect both to pass.
 5. Run `npm --prefix /storage/development/lioneil/diskette/web run build`. Expect `initial JavaScript: N KB gzipped (budget 150 KB)` with N at most 150.
 6. After the merge, open https://github.com/lioneil/diskette/network/updates. Expect three Dependabot entries (npm `/web`, gomod `/`, github-actions `/`) with no configuration error.
+7. Run `gh api repos/lioneil/diskette/vulnerability-alerts --include`, then `gh api repos/lioneil/diskette/automated-security-fixes`. Expect `HTTP/2.0 204 No Content` from the first (alerts on) and `{"enabled":false,"paused":false}` from the second (security updates off).
 
 ### Cleanup
 1. Nothing to clean up; `npm ci` leaves `web/node_modules` matching the lockfile.

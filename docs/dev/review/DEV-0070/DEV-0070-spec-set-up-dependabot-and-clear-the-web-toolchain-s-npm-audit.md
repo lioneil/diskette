@@ -17,7 +17,7 @@ The Acceptance Criteria are in DEV-0070's ticket. This spec records the state fo
 
 ### VP-1: Dependabot configuration (covers AC 1)
 - **Preconditions:** the branch is checked out.
-- **Expectations:** `.github/dependabot.yml` is valid version 2 configuration with three weekly entries (`npm` in `/web`, `gomod` in `/`, `github-actions` in `/`), each with `open-pull-requests-limit: 5`, and an npm group that matches every ESLint package in `web/package.json`.
+- **Expectations:** `.github/dependabot.yml` is valid version 2 configuration with three weekly entries (`npm` in `/web`, `gomod` in `/`, `github-actions` in `/`), each with `open-pull-requests-limit: 5` and `cooldown: default-days: 7`, and an npm group that matches every ESLint package in `web/package.json`.
 - **Verified when:** the file parses as YAML, its three `package-ecosystem`/`directory` pairs and limits read as listed, and the group's patterns match `eslint`, `@eslint/js`, `eslint-config-prettier`, `eslint-plugin-jsdoc`, `eslint-plugin-vue` and `vue-eslint-parser`.
 
 ### VP-2: Audit is clean (covers AC 2, 3, 4)
@@ -32,8 +32,8 @@ The Acceptance Criteria are in DEV-0070's ticket. This spec records the state fo
 
 ### VP-4: Repository security settings (covers AC 6)
 - **Preconditions:** the repository owner is signed in to GitHub.
-- **Expectations:** Dependabot alerts and Dependabot security updates are on under Settings, Code security.
-- **Verified when:** both toggles read enabled, and the ticket records the date it was done.
+- **Expectations:** Dependabot alerts are on and Dependabot security updates are off, because the 7-day cooldown cannot delay security update pull requests.
+- **Verified when:** `gh api repos/lioneil/diskette/vulnerability-alerts --include` returns `204`, `gh api repos/lioneil/diskette/automated-security-fixes` returns `"enabled":false`, and the ticket records the date and the decision.
 
 ### VP-5: Node version is stated (covers AC 7)
 - **Preconditions:** a Node that satisfies `^22.22.2 || >=24.15.0`, installed from `.nvmrc` with `nvm install`.
