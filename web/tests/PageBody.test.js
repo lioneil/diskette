@@ -51,8 +51,8 @@ describe('PageBody', () => {
     );
   });
 
-  it('passes the aside width to the CSS and defaults it to 232px', () => {
-    expect(mount({}).style.getPropertyValue('--page-body-aside-width')).toBe('232px');
+  it('passes the aside width to the CSS and defaults it to 248px', () => {
+    expect(mount({}).style.getPropertyValue('--page-body-aside-width')).toBe('248px');
     expect(mount({ asideWidth: '300px' }).style.getPropertyValue('--page-body-aside-width')).toBe('300px');
   });
 });

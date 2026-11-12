@@ -166,10 +166,7 @@ useDrawerShortcuts({
         <Banner v-else-if="error" color="error" inset :title="error.message" :body="error.hint" />
         <SkeletonLines v-else-if="!shown" class="item-detail-loading" aria-busy="true" title />
         <template v-else>
-          <PageBody
-            :placement="layout.placement.value"
-            :aside-width="layout.placement.value === 'pane' ? '248px' : '232px'"
-          >
+          <PageBody :placement="layout.placement.value">
             <template #header>
               <TicketTitle :ticket="shown" :writes="writes" />
             </template>

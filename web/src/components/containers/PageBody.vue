@@ -19,8 +19,8 @@ const props = defineProps({
     default: 'top',
     validator: (/** @type {string} */ v) => ['top', 'pane'].includes(v),
   },
-  /** The width of the whole pane in the `pane` placement. */
-  asideWidth: { type: String, default: '232px' },
+  /** The width of the whole pane in the `pane` placement. The `top` placement does not read it. */
+  asideWidth: { type: String, default: '248px' },
 });
 </script>
 

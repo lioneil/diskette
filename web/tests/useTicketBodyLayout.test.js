@@ -35,11 +35,14 @@ describe('useTicketBodyLayout', () => {
 
   it('follows refs and getters', () => {
     const width = ref(480);
-    const { placement } = useTicketBodyLayout({ width, phone: () => false });
+    const { placement, columns } = useTicketBodyLayout({ width, phone: () => false });
     expect(placement.value).toBe('top');
+    expect(columns.value).toBe(2);
     width.value = 760;
     expect(placement.value).toBe('pane');
-    width.value = 480;
+    expect(columns.value).toBe(1);
+    width.value = 400;
     expect(placement.value).toBe('top');
+    expect(columns.value).toBe(1);
   });
 });
