@@ -168,7 +168,13 @@ The four ticket templates change, `diskette doc` writes the spec and plan skelet
 
 - [x] **Unit** · `internal/domain/domain_test.go`: the four ticket bodies' headings in order with no Acceptance Criteria or User Story; the spec skeleton under the title; the feature plan for a feature and a task; the bugfix plan for a bug whose title says "bug"; a skeleton on every ticket type; a title-only `progress` and `notes`; an existing document left alone; a project override with trailing blank lines and an empty override.
 - [x] **Feature** · `cmd/diskette/testdata/create.txtar` and `edit.txtar` (the new template through `diskette new` and `diskette edit`), `internal/httpserver/writes_test.go` `TestWritesChangeTheFilesAsTheCLIDoes` (the route and the command write the same spec), `web/tests/useEditorKit.test.js` and `web/tests/useHints.test.js` over the new fixtures.
-- [ ] **Verification** · Spec VP-1, VP-2, VP-3 and the route test of VP-4: tick after `go test ./...` and `npm --prefix web test` pass and the Manual below holds (use the `verification` skill). VP-4's drawer check is User Testing Guide steps 13 and 14.
+- [x] **Verification** · Spec VP-1, VP-2, VP-3 and the route test of VP-4: tick after `go test ./...` and `npm --prefix web test` pass and the Manual below holds (use the `verification` skill). VP-4's drawer check is User Testing Guide steps 13 and 14.
+  - Ran 2026-11-12: `go test ./...` ok (domain, httpserver, cli, cmd/diskette rerun with `-count=1`), `npm --prefix web test` 1096 passed, and the Manual in a scratch project.
+  - AC-1, AC-2, AC-3, AC-4, AC-5: pass (VP-1)
+  - AC-6, AC-7, AC-8, AC-9, AC-10, AC-11, AC-12: pass (VP-2)
+  - AC-15: pass (VP-3)
+  - AC-13: pass (VP-4, `TestWritesChangeTheFilesAsTheCLIDoes`); the drawer half of VP-4 (AC-14) is User Testing Guide steps 13 and 14
+  - AC-20, AC-21, AC-22: pass on the fidelity tests (VP-6); the board half of VP-6 is User Testing Guide step 19
 
 ##### Manual *(covers VP-1, VP-2, VP-3)*
 
