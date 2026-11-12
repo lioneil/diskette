@@ -615,7 +615,7 @@ func TestDocAddsAFileOnceAndIgnoresLocalKinds(t *testing.T) {
 	s := setup(t)
 	ticket, _ := s.Create(NewTicket{Title: "Cache the config"})
 	doc, created, err := s.Doc(ticket.Code, "spec")
-	if err != nil || !created || doc.Path != "docs/dev/backlog/ABC-0001/ABC-0001-spec-cache-the-config.md" || read(t, s, doc.Path) != "# Cache the config\n" {
+	if err != nil || !created || doc.Path != "docs/dev/backlog/ABC-0001/ABC-0001-spec-cache-the-config.md" || !strings.HasPrefix(read(t, s, doc.Path), "# Cache the config\n\n") {
 		t.Fatalf("%+v %v %v", doc, created, err)
 	}
 	if again, created, err := s.Doc(ticket.Code, "spec"); err != nil || created || again != doc {
@@ -2513,5 +2513,132 @@ func TestBuiltInTicketTemplatesHaveTheSpecDrivenSections(t *testing.T) {
 				t.Errorf("feature body has a #### heading:\n%s", ticket.Body)
 			}
 		})
+	}
+}
+
+func TestDocWritesTheSpecSkeletonUnderTheTitle(t *testing.T) {
+	s := setup(t)
+	ticket, _ := s.Create(NewTicket{Title: "Cache the config"})
+	doc, _, err := s.Doc(ticket.Code, "spec")
+	if err != nil {
+		t.Fatal(err)
+	}
+	built, err := templates.ReadFile("templates/docs/spec.md")
+	if err != nil {
+		t.Fatal(err)
+	}
+	file := read(t, s, doc.Path)
+	if want := "# Cache the config\n\n" + strings.TrimRight(string(built), "\n") + "\n"; file != want {
+		t.Errorf("file:\n%s\nwant:\n%s", file, want)
+	}
+	got := []string{}
+	for _, m := range regexp.MustCompile(`(?m)^## (.+)$`).FindAllStringSubmatch(file, -1) {
+		got = append(got, m[1])
+	}
+	if want := []string{"Decisions", "User Stories", "Acceptance Criteria", "Design", "Verification Plan", "Amendments"}; !slices.Equal(got, want) {
+		t.Errorf("headings %q, want %q", got, want)
+	}
+	if !strings.Contains(file, "Where:") || strings.Contains(file, "Today") || !strings.HasSuffix(file, "## Amendments\n\nNone yet.\n") {
+		t.Errorf("spec:\n%s", file)
+	}
+}
+
+func TestDocWritesTheFeaturePlanSkeletonForAFeatureAndATask(t *testing.T) {
+	s := setup(t)
+	for _, typ := range []string{"feature", "task"} {
+		ticket, _ := s.Create(NewTicket{Title: "Cache the " + typ, Type: typ})
+		doc, _, err := s.Doc(ticket.Code, "plan")
+		if err != nil {
+			t.Fatal(err)
+		}
+		file := read(t, s, doc.Path)
+		if !strings.HasPrefix(file, "# Cache the "+typ+"\n\n**Goal:**") || !strings.Contains(file, "## Phase 1") || !strings.Contains(file, "## User Testing Guide") {
+			t.Errorf("%s plan:\n%s", typ, file)
+		}
+	}
+}
+
+func TestDocWritesTheBugfixPlanSkeletonForABug(t *testing.T) {
+	s := setup(t)
+	ticket, _ := s.Create(NewTicket{Title: "Fix the bug in the parser", Type: "bug"})
+	doc, _, err := s.Doc(ticket.Code, "plan")
+	if err != nil {
+		t.Fatal(err)
+	}
+	file := read(t, s, doc.Path)
+	if !strings.HasPrefix(file, "# Fix the bug in the parser\n\n**Expected.**") || !strings.Contains(file, "## Root cause") || !strings.Contains(file, "## Fix") || strings.Contains(file, "## Phase") {
+		t.Errorf("bug plan:\n%s", file)
+	}
+}
+
+func TestDocWritesTheSkeletonOnEveryTicketType(t *testing.T) {
+	s := setup(t)
+	for _, c := range []struct{ typ, kind, first string }{
+		{"bug", "spec", "## Decisions"}, {"task", "spec", "## Decisions"}, {"epic", "spec", "## Decisions"}, {"epic", "plan", "**Goal:**"},
+	} {
+		ticket, _ := s.Create(NewTicket{Title: "Cache the config", Type: c.typ})
+		doc, created, err := s.Doc(ticket.Code, c.kind)
+		if err != nil || !created || !strings.Contains(read(t, s, doc.Path), c.first) {
+			t.Errorf("%s %s: %+v %v %v", c.typ, c.kind, doc, created, err)
+		}
+	}
+}
+
+func TestDocWritesOnlyTheTitleForOtherKinds(t *testing.T) {
+	s := setup(t)
+	ticket, _ := s.Create(NewTicket{Title: "Cache the config"})
+	for _, kind := range []string{"progress", "notes"} {
+		doc, _, err := s.Doc(ticket.Code, kind)
+		if err != nil || read(t, s, doc.Path) != "# Cache the config\n" {
+			t.Errorf("%s: %q %v", kind, read(t, s, doc.Path), err)
+		}
+	}
+}
+
+func TestDocLeavesAnExistingDocumentAlone(t *testing.T) {
+	s := setup(t)
+	ticket, _ := s.Create(NewTicket{Title: "Cache the config"})
+	first, created, err := s.Doc(ticket.Code, "spec")
+	if err != nil || !created {
+		t.Fatalf("%+v %v %v", first, created, err)
+	}
+	before := read(t, s, first.Path)
+	again, created, err := s.Doc(ticket.Code, "spec")
+	if err != nil || created || again.Path != first.Path || read(t, s, again.Path) != before {
+		t.Errorf("second: %+v %v %v", again, created, err)
+	}
+}
+
+func TestAProjectDocSkeletonOverridesTheBuiltIn(t *testing.T) {
+	s := setup(t)
+	dir := filepath.Join(s.Config().StateDir(), "templates", "docs")
+	if err := os.MkdirAll(dir, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(dir, "spec.md"), []byte("## Our own section\n\nSecond line.\n\n\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(dir, "plan.md"), nil, 0o644); err != nil {
+		t.Fatal(err)
+	}
+	ticket, _ := s.Create(NewTicket{Title: "Ship it"})
+	spec, _, err := s.Doc(ticket.Code, "spec")
+	if err != nil || read(t, s, spec.Path) != "# Ship it\n\n## Our own section\n\nSecond line.\n" {
+		t.Errorf("spec %q %v", read(t, s, spec.Path), err)
+	}
+	if err := os.Remove(filepath.Join(dir, "plan.md")); err != nil {
+		t.Fatal(err)
+	}
+	plan, _, err := s.Doc(ticket.Code, "plan")
+	if err != nil || !strings.HasPrefix(read(t, s, plan.Path), "# Ship it\n\n**Goal:**") {
+		t.Errorf("plan %q %v", read(t, s, plan.Path), err)
+	}
+	if err := os.WriteFile(filepath.Join(dir, "plan.md"), nil, 0o644); err != nil {
+		t.Fatal(err)
+	}
+	second, _ := s.Create(NewTicket{Title: "Ship it again"})
+	empty, _, err := s.Doc(second.Code, "plan")
+	if err != nil || read(t, s, empty.Path) != "# Ship it again\n" {
+		t.Errorf("empty override %q %v", read(t, s, empty.Path), err)
 	}
 }
