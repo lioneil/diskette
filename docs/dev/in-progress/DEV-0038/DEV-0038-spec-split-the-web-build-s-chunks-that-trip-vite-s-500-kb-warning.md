@@ -19,7 +19,9 @@ Approach approved on 2026-11-12: split both lazy chunks by package with Rolldown
 
 The diagram and editor code still loads lazily, as two or three files instead of one. A group test matches only packages that the first load does not import; the initial JavaScript figure is the check.
 
-Rejected: raising `build.chunkSizeWarningLimit` (hides growth up to the new limit, and the next Mermaid update can trip it again); stubbing the parser's diagram types (drops diagram types that render today).
+**Revised on 2026-11-12 after the first build.** The parser chunk cannot be split: it is one module, `@mermaid-js/parser/dist/chunks/mermaid-parser.core/chunk-NGNAAXSQ.mjs` (1,050,828 source bytes, 628,977 bytes minified), a prebuilt bundle with Chevrotain and Langium already inlined, and every build `@mermaid-js/parser` 2.0.1 ships (`core`, `esm`, `esm.min`) is bundled the same way. The user chose to keep the editor split and set `build.chunkSizeWarningLimit` to 650 kB, with a comment naming that module, so the build goes quiet, every diagram type keeps rendering, and the warning returns when the parser grows past 650 kB or any other chunk does. The parser group is dropped. The cost: another lazy chunk can grow from 500 to 650 kB without a warning, so the 400 kB ceiling in criterion 2 is checked by reading the build output.
+
+Rejected at design time: raising `build.chunkSizeWarningLimit` (hides growth up to the new limit, and the next Mermaid update can trip it again); stubbing the parser's diagram types (drops diagram types that render today).
 
 ## User Stories
 
@@ -32,8 +34,8 @@ Rejected: raising `build.chunkSizeWarningLimit` (hides growth up to the new limi
 
 ## Acceptance Criteria
 
-1. `npm --prefix web run build` prints no "Some chunks are larger than 500 kB" warning. (US-1)
-2. Every JavaScript chunk the build emits is at most 400 kB minified, leaving at least 100 kB before the warning. (US-4)
+1. `npm --prefix web run build` prints no "Some chunks are larger than" warning. (US-1)
+2. Every JavaScript chunk the build emits is at most 400 kB minified, except the chunk holding the prebuilt parser module, which stays as it is (629 kB on 2026-11-12). `build.chunkSizeWarningLimit` is 650, with a comment in `web/vite.config.js` naming the parser module and why the limit sits above it. (US-4)
 3. The build's `initial JavaScript` line stays within its 150 KB budget and grows by at most 2 KB over the figure measured on `main` before the change. (US-1, US-2, US-3)
 4. Every Mermaid diagram type that renders on `main` still renders in the built board, with no error in the browser console. (US-2)
 5. The body editor opens, accepts an edit and saves it in the built board. (US-3)
@@ -43,8 +45,8 @@ Rejected: raising `build.chunkSizeWarningLimit` (hides growth up to the new limi
 
 ### VP-1: The build is quiet and within limits (covers AC 1, 2, 3, 6)
 - **Preconditions:** `npm ci` in `web/` on the branch; the `initial JavaScript` figure from a build of `main` recorded.
-- **Expectations:** the build emits no chunk over 400 kB and prints no chunk size warning; the initial bundle stays as it was.
-- **Verified when:** `npm --prefix web run build` exits 0 with no "larger than 500 kB" line, the largest `.js` line in its output is at most 400 kB, `initial JavaScript` is at most 150 KB and at most 2 KB over the `main` figure, and lint, lint:rules and test exit 0.
+- **Expectations:** the build emits no chunk over 400 kB apart from the parser chunk, and prints no chunk size warning; the initial bundle stays as it was.
+- **Verified when:** `npm --prefix web run build` exits 0 with no "Some chunks are larger than" line, every `.js` line in its output other than the parser chunk is at most 400 kB, `initial JavaScript` is at most 150 KB and at most 2 KB over the `main` figure, and lint, lint:rules and test exit 0.
 
 ### VP-2: Diagrams render as before (covers AC 4)
 - **Preconditions:** the branch's board built and embedded (`npm --prefix web run build`, then `go build ./cmd/diskette`), served from a scratch project with a ticket whose body holds one Mermaid block per diagram type the build ships.

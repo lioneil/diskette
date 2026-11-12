@@ -18,7 +18,7 @@ Feature plan, one phase. Branch: `chore/DEV-0038-split-large-web-chunks`, from `
 - Shell: one command per Bash call; no `&&`, `;` or pipes; write files with the Edit or Write tools only.
 - Commits: Conventional Commits subject only, no trailers and no AI attribution of any kind; no ticket codes, phase or task labels in commit messages or code comments. No em dash or en dash anywhere.
 - Never add a lint suppression or rule exception to make lint pass.
-- Do not change any dependency version, and do not raise `build.chunkSizeWarningLimit`.
+- Do not change any dependency version. `build.chunkSizeWarningLimit` is 650 and no higher.
 - Servers run only while needed and are stopped before the agent finishes; none is left running.
 
 ## Phase 1: Split the lazy chunks
@@ -36,23 +36,21 @@ Feature plan, one phase. Branch: `chore/DEV-0038-split-large-web-chunks`, from `
 - [ ] **Step 3: Add the groups** in `web/vite.config.js`, inside `build`:
 
 ```js
+    chunkSizeWarningLimit: 650,
     rolldownOptions: {
       output: {
         codeSplitting: {
-          groups: [
-            { name: 'diagram-parser', test: /[\\/]node_modules[\\/](@mermaid-js[\\/]parser|chevrotain|@chevrotain)[\\/]/, maxSize: PARSER_MAX },
-            { name: 'editor', test: /[\\/]node_modules[\\/](@tiptap|prosemirror-[^\\/]+)[\\/]/, maxSize: EDITOR_MAX },
-          ],
+          groups: [{ name: 'editor', test: /[\\/]node_modules[\\/](@tiptap|prosemirror-[^\\/]+)[\\/]/, maxSize: EDITOR_MAX }],
         },
       },
     },
 ```
 
-Extend each `test` with any other package Step 2 found only in that chunk. Replace `PARSER_MAX` and `EDITOR_MAX` with literal byte counts found in Step 4. Above the block, a comment in the file's style (see the comment above `unavailable`): the two groups cut Mermaid's diagram parser and the TipTap editor, both loaded lazily, into pieces that stay under Vite's 500 kB warning with room for updates; the first load has its own budget in `scripts/compress.mjs`.
-- [ ] **Step 4: Tune `maxSize`.** Build with Vite alone and read the chunk sizes. Lower `maxSize` until every emitted `.js` chunk is at most 400 kB minified. Prefer the largest value that meets it (fewer files). If one module alone is over 400 kB, stop and report it with its size.
+Revised on 2026-11-12: the first attempt found the parser chunk is one prebuilt module, `@mermaid-js/parser/dist/chunks/mermaid-parser.core/chunk-NGNAAXSQ.mjs` (1,050,828 source bytes, 628,977 bytes minified), which no group can cut; the user chose the 650 kB limit, and the parser group is dropped. With `maxSize: 300000` the editor group split the editor chunk into pieces of at most about 98 kB. Replace `EDITOR_MAX` with a literal byte count from Step 4. Above the block, a comment in the file's style (the comment above `unavailable` is the model): the editor group cuts the lazily loaded TipTap editor into pieces well under the warning; the limit sits at 650 kB because Mermaid's diagram parser arrives as one prebuilt module of about 630 kB (`@mermaid-js/parser`'s `mermaid-parser.core` chunk, Chevrotain and Langium inlined) that no split can cut, so the warning returns when it or any other chunk grows past that; the first load has its own budget in `scripts/compress.mjs`.
+- [ ] **Step 4: Tune `maxSize`.** Build with Vite alone and read the chunk sizes. Raise `EDITOR_MAX` from 300000 to the largest value that keeps every editor piece at most 400 kB minified (fewer files). Every `.js` chunk other than the parser chunk must be at most 400 kB.
 - [ ] **Step 5: Full build**: `npm --prefix /storage/development/lioneil/diskette/web run build` exits 0, prints no "Some chunks are larger than 500 kB" line, and prints `initial JavaScript: N KB gzipped (budget 150 KB)` with N at most 150 and at most 2 above Step 1's figure.
 - [ ] **Step 6: Lint and tests**: `npm --prefix /storage/development/lioneil/diskette/web run lint`, `npm --prefix /storage/development/lioneil/diskette/web run lint:rules`, `npm --prefix /storage/development/lioneil/diskette/web test`: each exits 0.
-- [ ] **Step 7: Commit**: `git -C /storage/development/lioneil/diskette add web/vite.config.js`, then `git -C /storage/development/lioneil/diskette commit -m "build(web): split the lazy diagram parser and editor chunks under Vite's 500 kB warning"`. `git -C /storage/development/lioneil/diskette status --short` must show nothing else changed (`web/dist` is ignored apart from `.gitkeep`).
+- [ ] **Step 7: Commit**: `git -C /storage/development/lioneil/diskette add web/vite.config.js`, then `git -C /storage/development/lioneil/diskette commit -m "build(web): split the lazy editor chunk and set the chunk warning above the prebuilt diagram parser"`. `git -C /storage/development/lioneil/diskette status --short` must show nothing else changed (`web/dist` is ignored apart from `.gitkeep`).
 
 Covered by: Step 5's build output, and User Testing Guide steps 3 to 7.
 
@@ -63,7 +61,7 @@ Covered by: Step 5's build output, and User Testing Guide steps 3 to 7.
 - [ ] **Verification** · Spec VP-1, VP-2, VP-3. Tick only after each Verified when holds (use the `verification` skill).
 
 ##### Manual *(covers VP-1, VP-2, VP-3)*
-1. `npm --prefix /storage/development/lioneil/diskette/web run build`: expect no "larger than 500 kB" line, no `.js` line above 400 kB, and `initial JavaScript` at most 150 KB and at most 2 KB over the baseline recorded in Task 1 Step 1.
+1. `npm --prefix /storage/development/lioneil/diskette/web run build`: expect no "Some chunks are larger than" line, no `.js` line above 400 kB except the parser chunk (about 629 kB), and `initial JavaScript` at most 150 KB and at most 2 KB over the baseline recorded in Task 1 Step 1.
 2. `go -C /storage/development/lioneil/diskette build -o /tmp/diskette-chunks ./cmd/diskette` (embeds `web/dist`).
 3. Make a scratch project: in a new empty folder under the scratchpad, run `/tmp/diskette-chunks init`, then `/tmp/diskette-chunks new "Diagrams"` (it prints the new code, `DEV-0001` in a fresh project), write a body file holding one fenced `mermaid` block per diagram type, each under a `### <type>` heading, and run `/tmp/diskette-chunks edit DEV-0001 --body-file <that file>`. Cover at least: flowchart, sequence, class, state, er, journey, gantt, pie, quadrant, requirement, gitGraph, c4, mindmap, timeline, sankey, xychart, block, packet, kanban, architecture, radar, treemap, info, and every other type whose chunk name appears in the build output (cynefin, wardley, railroad, treeView, eventmodeling, swimlanes, ishikawa, venn, usecase). Take each sample from Mermaid's own syntax (the parser grammars under `web/node_modules/@mermaid-js/parser` and the diagram definitions in `web/node_modules/mermaid/dist`).
 4. Run `/tmp/diskette-chunks serve --port 7791` from the scratch folder in the background, open http://127.0.0.1:7791 in the browser, open the Diagrams ticket, and record per type: SVG or error text. Read the console for chunk load errors.
@@ -79,7 +77,7 @@ Covered by: Step 5's build output, and User Testing Guide steps 3 to 7.
 1. On the branch: `git -C /storage/development/lioneil/diskette switch chore/DEV-0038-split-large-web-chunks`, then `npm --prefix /storage/development/lioneil/diskette/web ci`.
 
 ### Walkthrough *(covers VP-1, VP-2, VP-3)*
-1. `npm --prefix /storage/development/lioneil/diskette/web run build`. Expect no "Some chunks are larger than 500 kB" warning, no `.js` line above 400 kB, and `initial JavaScript: N KB gzipped (budget 150 KB)` with N at most 125.
+1. `npm --prefix /storage/development/lioneil/diskette/web run build`. Expect no "Some chunks are larger than" warning, no `.js` line above 400 kB except the diagram parser chunk (about 629 kB, one prebuilt module), and `initial JavaScript: N KB gzipped (budget 150 KB)` with N at most 125.
 2. `go -C /storage/development/lioneil/diskette build -o /tmp/diskette-chunks ./cmd/diskette`.
 3. In the scratch project the agent left at the path given in the hand-off, run `/tmp/diskette-chunks serve --port 7791` and open http://127.0.0.1:7791.
 4. Open the Diagrams ticket. Expect a rendered diagram for every block, except the types listed in the hand-off as failing on `main` too.
