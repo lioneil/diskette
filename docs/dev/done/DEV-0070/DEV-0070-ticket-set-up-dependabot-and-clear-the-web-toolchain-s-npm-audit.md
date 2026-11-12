@@ -6,10 +6,11 @@ reporter: lioneil
 labels: [web, security]
 points: 2
 created: 2026-11-02T13:18:11+08:00
-updated: 2026-11-12T14:53:50+08:00
+updated: 2026-11-12T15:05:05+08:00
 links: {relates: [DEV-0038]}
 sprint: SPRINT-0004
 rank: 17600
+resolved: 2026-11-12T15:05:05+08:00
 ---
 
 Set up Dependabot for the repository and clear the 9 vulnerabilities `npm audit` reports in `web/` (8 moderate, 1 high), so dependency fixes arrive as pull requests without anyone running the audit by hand. Requested by the user on 2026-11-02.
