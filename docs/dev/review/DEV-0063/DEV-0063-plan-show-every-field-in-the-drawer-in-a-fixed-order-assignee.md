@@ -372,9 +372,10 @@ Code grounding for this phase:
 - Modify: `web/src/components/ticket/ItemDetail.vue`: the `TicketStatus` import, the `<TicketStatus v-if="shown" ref="status" … />` in `DrawerHeader`, `const status = useTemplateRef('status');` and `status` in the `useDrawerShortcuts({ … })` call.
 - Modify: `web/src/composables/useDrawerShortcuts.js`: `move: onTicket(() => fields.value?.openField('column'))`; the `status` parameter, its JSDoc entry and its destructuring go.
 - Test: `web/tests/useDrawerShortcuts.test.js` (the three `deps.status.value.open` assertions at lines 128, 154 and 181 become `deps.fields.value.openField` called with `'column'`, and the `status` dep goes from the test's `deps`), `web/tests/TicketMeta.test.js` (the order and the read-only status).
-- Keep: `web/src/composables/useTicketStatus.js` and `web/tests/TicketStatus.test.js`, unchanged; `FieldChip.vue`, whose root carries `data-field` so `openField('column')` finds the Status chip with `chipOf` (`useTicketFields.js`, `chipOf`).
+- Removed after review: `TicketStatus`'s exposed `open()` and `web/src/composables/useTicketStatus.js`, which the move to `openField('column')` left with no caller; `web/tests/TicketStatus.test.js` opens the menu by clicking the chip.
+- Keep: `FieldChip.vue`, whose root carries `data-field` so `openField('column')` finds the Status chip with `chipOf` (`useTicketFields.js`, `chipOf`).
 
-Confidence: `TicketStatus`'s root is `FieldChip` and `TicketStatus` declares no `inheritAttrs: false`, so `flush` and `block` passed to `TicketStatus` fall through to `FieldChip`'s props of the same names. `openField` (`useTicketFields.js`, `openField`) scrolls the chip into view and clicks it for every field but `labels`, so `openField('column')` opens the Status menu as `A` and `P` open theirs. `useTicketStatus.js` is then read by `TicketStatus.vue` alone; it stays. Untested at plan time: none of this has run.
+Confidence: `TicketStatus`'s root is `FieldChip` and `TicketStatus` declares no `inheritAttrs: false`, so `flush` and `block` passed to `TicketStatus` fall through to `FieldChip`'s props of the same names. `openField` (`useTicketFields.js`, `openField`) scrolls the chip into view and clicks it for every field but `labels`, so `openField('column')` opens the Status menu as `A` and `P` open theirs. Untested at plan time: none of this has run.
 
 ### Task 9: Status in the fields, in the new order
 
@@ -390,20 +391,20 @@ Confidence: `TicketStatus`'s root is `FieldChip` and `TicketStatus` declares no 
 - Consumes: `TicketStatus` props `ticket: Detail` (required) and `writes` (default `null`); it is plain text when `useMeta().canWrite` is false.
 - Produces: `useDrawerShortcuts({ ticket, docs, documents, cover, fields, description, menu, crumbs, copyLink, copyPath })`, with no `status`.
 
-- [ ] **Step 1: Tests.**
+- [x] **Step 1: Tests.**
   - `useDrawerShortcuts.test.js`: the `M` cases call `deps.fields.value.openField` with `'column'` (at the three places that now assert `deps.status.value.open`), and the test's `deps` has no `status`.
   - `TicketMeta.test.js`: the `dt` terms read, in order, `Type`, `Status`, `Priority`, `Assignee`, `Points`, `Due date`, `Labels`; the Status row's chip carries `data-field="column"` and is a button with write access and plain text (no button) without it, as the file's existing read-only test sets up.
-- [ ] **Step 2: Implement** the Code grounding above. In `TicketMeta.vue` move the existing Type `DescriptionItem` to the top, then the new Status item, then the existing Priority and Assignee items in that order, then the `chips` loop. Remove only what the move orphans.
-- [ ] **Step 3: Check:** Grep `web/src` for `ref="status"` and `status.value`: no hits. Then `npm --prefix /storage/development/lioneil/diskette/web run lint`, `npm --prefix /storage/development/lioneil/diskette/web run lint:rules`, `npm --prefix /storage/development/lioneil/diskette/web test`, `npm --prefix /storage/development/lioneil/diskette/web run build`, each as its own command.
-- [ ] **Step 4: Commit:** `git commit -m "feat(web): show the status among the ticket's fields, type first"`.
+- [x] **Step 2: Implement** the Code grounding above. In `TicketMeta.vue` move the existing Type `DescriptionItem` to the top, then the new Status item, then the existing Priority and Assignee items in that order, then the `chips` loop. Remove only what the move orphans.
+- [x] **Step 3: Check:** Grep `web/src` for `ref="status"` and `status.value`: no hits. Then `npm --prefix /storage/development/lioneil/diskette/web run lint`, `npm --prefix /storage/development/lioneil/diskette/web run lint:rules`, `npm --prefix /storage/development/lioneil/diskette/web test`, `npm --prefix /storage/development/lioneil/diskette/web run build`, each as its own command.
+- [x] **Step 4: Commit:** `git commit -m "feat(web): show the status among the ticket's fields, type first"`.
 
 Covered by: `useDrawerShortcuts.test.js`, `TicketMeta.test.js`, User Testing Guide steps 1, 2, 3, 7, 8, 9, 12 and 16.
 
 ### Testing
 
-- [ ] **Unit** · `M` calls `openField('column')`; `TicketMeta` rows in the new order, the status read-only without write access.
-- [ ] **Feature** · N/A: the board is checked running, in the User Testing Guide.
-- [ ] **Verification** · Spec VP-6: tick only after each Verified when holds.
+- [x] **Unit** · `M` calls `openField('column')`; `TicketMeta` rows in the new order, the status read-only without write access, and `openField('column')` on the mounted fields opens the Status menu.
+- [x] **Feature** · N/A: the board is checked running, in the User Testing Guide.
+- [x] **Verification** · Spec VP-6: tick only after each Verified when holds. On 2026-11-12: lint clean, lint:rules 247/247, vitest 124 files and 1070 tests passed, build ok; the User Testing Guide steps 1 to 15 driven on a scratch board at 760 and 480 px, 390 px in a 390 px frame, and in the dark theme, all passing. The read-only board on a second device: Needs you.
 
 ##### Manual *(covers VP-6)*
 1. `npm --prefix /storage/development/lioneil/diskette/web run lint`, `npm --prefix /storage/development/lioneil/diskette/web run lint:rules`, `npm --prefix /storage/development/lioneil/diskette/web test` and `npm --prefix /storage/development/lioneil/diskette/web run build`, each as its own command: all pass.
@@ -411,7 +412,7 @@ Covered by: `useDrawerShortcuts.test.js`, `TicketMeta.test.js`, User Testing Gui
 
 ## User Testing Guide
 
-*Rehearsed 2026-11-12: driven once, 1 step corrected (step 13) and re-driven. The 390 px check in step 12 was driven in a 390 px frame, since the window could not be resized.*
+*Rehearsed 2026-11-12, after the status moved into the fields: driven once, 0 steps corrected; step 7 now names the Todo column it picks. The 390 px check in step 12 was driven in a 390 px frame, since the window could not be resized.*
 *Needs you: Walkthrough step 16 (a second device on your network, for the read-only board), and your own look at both themes in step 15.*
 
 ### Setup
@@ -426,7 +427,7 @@ Covered by: `useDrawerShortcuts.test.js`, `TicketMeta.test.js`, User Testing Gui
 4. Click "No points", type 8, press Enter: the toast confirms, the chip reads "8 points", and no chip appears, disappears or changes place in the order. Click it again, clear the field, press Enter: the toast reads "DEV-0005 has no points" and the chip reads "No points" again.
 5. Click "No due date", set 27 November 2026 in the browser's date field (typed in its own order, such as 11/27/2026), press Enter: the chip reads "Due Nov 27" in the normal text color. Click it and press "Clear date": it reads "No due date" again, in the same place.
 6. Press `L`: the labels popover opens under the "No labels" chip. Add the label `qa`, press Escape: the chip shows the `qa` label chip and focus is back on it. Press `L` again, remove `qa`, press Escape: "No labels" again.
-7. Press `P`: the Priority menu opens; pick Low. The chip shows the Low mark and a bold "Low". Press `A` and click lioneil (the menu opens on the checked "Unassigned"): the avatar and "lioneil" show. Scroll the drawer body to the bottom and press `M`: the body scrolls the Status chip into view and its menu opens on the checked Backlog; pick the column after it: the toast confirms and the chip shows that column's dot and title. Press `M` and pick Backlog to put it back.
+7. Press `P`: the Priority menu opens; pick Low. The chip shows the Low mark and a bold "Low". Press `A` and click lioneil (the menu opens on the checked "Unassigned"): the avatar and "lioneil" show. Scroll the drawer body to the bottom and press `M`: the body scrolls the Status chip into view and its menu opens on the checked Backlog; pick Todo: the toast confirms and the chip shows Todo with its dot. Press `M` and pick Backlog to put it back.
 8. Click the Type chip and press Escape to close its menu, so the focus is on the Type chip; the next Tabs go Status, Priority, Assignee, Points, Due date, Labels, in that order, each with the focus ring.
 9. Drag the drawer's left edge until the drawer is about 760 px wide: the fields move into a side pane on the right, the full height of the drawer body, with a slightly darker fill, a 1 px border on its left and no card border, one pair per row, Type first and Status second. The title, the description, Links, Documents and Comments are in the left column, and no description text runs round or under the fields. Press `L`: the labels popover opens under the Labels chip in the pane; press Escape.
 10. Open http://127.0.0.1:7791/board/DEV-0063, whose description is long, and scroll the drawer body to the bottom: the pane's fields stay at the top of the pane the whole way, past Links and Comments. Scroll back up. Add the labels `accessibility` and `keyboard` with `L`: the four labels wrap onto more lines inside the Labels row, and the popover stays where it opened. Remove `keyboard`, then `accessibility`, with their × buttons: the popover does not move between the two clicks, and the Labels row reads ui, drawer again.
