@@ -13,7 +13,7 @@ const props = defineProps({
   /** The ticket whose dates are shown. */
   ticket: { type: /** @type {import('vue').PropType<import('@/api/tickets.js').Detail>} */ (Object), required: true },
   /** The number of label and value pairs in a row. */
-  columns: { type: /** @type {import('vue').PropType<1 | 2 | 3>} */ (Number), default: 2 },
+  columns: { type: /** @type {import('vue').PropType<1 | 2>} */ (Number), default: 2 },
 });
 
 const { stamps } = useTicketMeta(() => props.ticket);

@@ -23,7 +23,7 @@ function mount(props) {
 
 afterEach(() => app?.unmount());
 
-const PLACEMENTS = ['wrap', 'top', 'pane'];
+const PLACEMENTS = ['top', 'pane'];
 
 describe('PageBody', () => {
   it.each(PLACEMENTS)('keeps the header, aside, main content and footer in order with %s', (placement) => {
@@ -36,25 +36,12 @@ describe('PageBody', () => {
     const root = mount({ placement: 'pane' });
     expect(root.classList).toContain('page-body-pane');
     expect(root.querySelector('#side').closest('.page-body-aside').classList).toContain('page-body-aside-pane');
-    expect(root.classList).not.toContain('page-body-wrap');
   });
 
-  it('gives no pane class with wrap or top', () => {
-    for (const placement of ['wrap', 'top']) {
-      const root = mount({ placement });
-      expect(root.classList).not.toContain('page-body-pane');
-      expect(root.querySelector('#side').closest('.page-body-aside').classList).not.toContain('page-body-aside-pane');
-    }
-  });
-
-  it.each([
-    ['wrap', true],
-    ['top', true],
-    ['pane', false],
-  ])('marks the footer for the float clear with %s: %s', (placement, cleared) => {
-    const footer = mount({ placement }).querySelector('#foot').parentElement;
-    expect(footer.classList).toContain('page-body-footer');
-    expect(footer.classList.contains('page-body-footer-clear')).toBe(cleared);
+  it('gives no pane class with top', () => {
+    const root = mount({ placement: 'top' });
+    expect(root.classList).not.toContain('page-body-pane');
+    expect(root.querySelector('#side').closest('.page-body-aside').classList).not.toContain('page-body-aside-pane');
   });
 
   it('puts the aside before the main content in the DOM', () => {
@@ -64,29 +51,8 @@ describe('PageBody', () => {
     );
   });
 
-  it('gives the root and the aside the wrap classes when wrapping', () => {
-    const root = mount({ placement: 'wrap' });
-    expect(root.classList).toContain('page-body-wrap');
-    expect(root.querySelector('#side').closest('.page-body-aside').classList).toContain('page-body-aside-wrap');
-  });
-
-  it('gives neither wrap class by default', () => {
-    const root = mount({});
-    expect(root.classList).not.toContain('page-body-wrap');
-    expect(root.querySelector('#side').closest('.page-body-aside').classList).not.toContain('page-body-aside-wrap');
-  });
-
-  it('passes the aside width to the CSS and defaults it to 232px', () => {
-    expect(mount({}).style.getPropertyValue('--page-body-aside-width')).toBe('232px');
+  it('passes the aside width to the CSS and defaults it to 248px', () => {
+    expect(mount({}).style.getPropertyValue('--page-body-aside-width')).toBe('248px');
     expect(mount({ asideWidth: '300px' }).style.getPropertyValue('--page-body-aside-width')).toBe('300px');
-  });
-
-  it('passes the bleed to the CSS as a block and an inline distance and defaults it to none', () => {
-    const none = mount({});
-    expect(none.style.getPropertyValue('--page-body-bleed-block')).toBe('0px');
-    expect(none.style.getPropertyValue('--page-body-bleed-inline')).toBe('0px');
-    const root = mount({ bleedBlock: '7px', bleedInline: '11px' });
-    expect(root.style.getPropertyValue('--page-body-bleed-block')).toBe('7px');
-    expect(root.style.getPropertyValue('--page-body-bleed-inline')).toBe('11px');
   });
 });

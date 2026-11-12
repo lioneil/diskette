@@ -2,16 +2,15 @@
 import { computed } from 'vue';
 import DescriptionList from '@/components/containers/DescriptionList.vue';
 
-// The rows of the ticket's card: labels and values in one, two or three pairs per row, small text and centered cells.
+// The rows of the ticket's card: labels and values in one or two pairs per row, small text and centered cells.
 const props = defineProps({
   /** The number of label and value pairs in a row. */
-  columns: { type: /** @type {import('vue').PropType<1 | 2 | 3>} */ (Number), default: 2 },
+  columns: { type: /** @type {import('vue').PropType<1 | 2>} */ (Number), default: 2 },
 });
 
 const TEMPLATES = {
   1: '76px minmax(0, 1fr)',
   2: '64px minmax(0, 1fr) 64px minmax(0, 1fr)',
-  3: '64px minmax(0, 1fr) 64px minmax(0, 1fr) 64px minmax(0, 1fr)',
 };
 
 const template = computed(() => TEMPLATES[props.columns] ?? TEMPLATES[2]);

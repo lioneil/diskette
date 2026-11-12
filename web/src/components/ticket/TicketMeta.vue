@@ -15,15 +15,17 @@ import LabelChip from './LabelChip.vue';
 import PriorityMark from './PriorityMark.vue';
 import TicketMetaList from './TicketMetaList.vue';
 import TicketStamps from './TicketStamps.vue';
+import TicketStatus from './TicketStatus.vue';
 import TypeGlyph from './TypeGlyph.vue';
 import { makeVariantProps } from '@/props/makeVariantProps.js';
 import { useFormat } from '@/composables/useFormat.js';
 import { useTicketFields } from '@/composables/useTicketFields.js';
 import { useTicketMeta } from '@/composables/useTicketMeta.js';
 
-// The ticket's fields as a card of label and value rows, in a fixed order whether set or empty, then, when the ticket
-// has dates, a divider and the dates as the last rows. It holds one pair of label and value per row, two when columns is 2
-// or three when it is 3. With the `plain` variant it draws no box, border or padding, for a pane that has its own.
+// The ticket's fields as a card of label and value rows, in a fixed order whether set or empty (type, status, priority,
+// assignee, points, due date, labels), then, when the ticket has dates, a divider and the dates as the last rows. It
+// holds one pair of label and value per row, two when columns is 2. With the `plain` variant it draws no box, border or
+// padding, for a pane that has its own.
 const props = defineProps({
   /** The ticket whose fields are shown. */
   ticket: { type: /** @type {import('vue').PropType<import('@/api/tickets.js').Detail>} */ (Object), required: true },
@@ -35,7 +37,7 @@ const props = defineProps({
     default: null,
   },
   /** The number of label and value pairs in a row of the card. */
-  columns: { type: /** @type {import('vue').PropType<1 | 2 | 3>} */ (Number), default: 2 },
+  columns: { type: /** @type {import('vue').PropType<1 | 2>} */ (Number), default: 2 },
   ...makeVariantProps({ variant: { default: 'solid' } }),
 });
 
@@ -90,6 +92,43 @@ defineExpose({ openField });
   >
     <Flex direction="column" gap="small">
       <TicketMetaList :columns="columns">
+        <DescriptionItem term="Type" muted>
+          <FieldChip
+            field="type"
+            variant="ghost"
+            flush
+            block
+            :label="names.type"
+            :items="canWrite ? menus.type : null"
+            :read-only="!canWrite"
+            @pick="pick('type', $event)"
+            @step="step('type', $event)"
+          >
+            <template #prepend><TypeGlyph :ticket-type="ticket.type" size="default" /></template>
+            {{ cap(ticket.type) }}
+          </FieldChip>
+        </DescriptionItem>
+        <DescriptionItem term="Status" muted>
+          <TicketStatus :ticket="ticket" :writes="writes" flush block />
+        </DescriptionItem>
+        <DescriptionItem term="Priority" muted>
+          <FieldChip
+            field="priority"
+            variant="ghost"
+            flush
+            block
+            shortcut="P"
+            :label="names.priority"
+            :items="canWrite ? menus.priority : null"
+            :read-only="!canWrite"
+            @pick="pick('priority', $event)"
+            @step="step('priority', $event)"
+          >
+            <template v-if="ticket.priority" #prepend><PriorityMark :level="prio" /></template>
+            <strong v-if="ticket.priority" class="ticket-meta-priority">{{ ticket.priority }}</strong>
+            <Block v-else tag="span" class="ticket-meta-placeholder">No priority</Block>
+          </FieldChip>
+        </DescriptionItem>
         <DescriptionItem term="Assignee" muted>
           <FieldChip
             field="assignee"
@@ -109,24 +148,6 @@ defineExpose({ openField });
             </template>
             <template v-if="ticket.assignee">{{ ticket.assignee }}</template>
             <Block v-else tag="span" class="ticket-meta-placeholder">Unassigned</Block>
-          </FieldChip>
-        </DescriptionItem>
-        <DescriptionItem term="Priority" muted>
-          <FieldChip
-            field="priority"
-            variant="ghost"
-            flush
-            block
-            shortcut="P"
-            :label="names.priority"
-            :items="canWrite ? menus.priority : null"
-            :read-only="!canWrite"
-            @pick="pick('priority', $event)"
-            @step="step('priority', $event)"
-          >
-            <template v-if="ticket.priority" #prepend><PriorityMark :level="prio" /></template>
-            <strong v-if="ticket.priority" class="ticket-meta-priority">{{ ticket.priority }}</strong>
-            <Block v-else tag="span" class="ticket-meta-placeholder">No priority</Block>
           </FieldChip>
         </DescriptionItem>
 
@@ -149,23 +170,6 @@ defineExpose({ openField });
             </Flex>
             <Block v-else-if="c.empty" tag="span" class="ticket-meta-placeholder">{{ c.text }}</Block>
             <template v-else>{{ c.text }}</template>
-          </FieldChip>
-        </DescriptionItem>
-
-        <DescriptionItem term="Type" muted>
-          <FieldChip
-            field="type"
-            variant="ghost"
-            flush
-            block
-            :label="names.type"
-            :items="canWrite ? menus.type : null"
-            :read-only="!canWrite"
-            @pick="pick('type', $event)"
-            @step="step('type', $event)"
-          >
-            <template #prepend><TypeGlyph :ticket-type="ticket.type" size="default" /></template>
-            {{ cap(ticket.type) }}
           </FieldChip>
         </DescriptionItem>
       </TicketMetaList>

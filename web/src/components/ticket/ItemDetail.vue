@@ -24,7 +24,6 @@ import OutlineRail from '@/components/document/OutlineRail.vue';
 import TicketBreadcrumbs from './TicketBreadcrumbs.vue';
 import TicketMenu from './TicketMenu.vue';
 import TicketMeta from './TicketMeta.vue';
-import TicketStatus from './TicketStatus.vue';
 import TicketTitle from './TicketTitle.vue';
 import BodyEditor from '@/components/ticket/BodyEditor.vue';
 import TicketOffline from '@/components/ticket/TicketOffline.vue';
@@ -34,7 +33,6 @@ import { useAddDocumentModal } from '@/composables/useAddDocumentModal.js';
 import { useCoverFocus } from '@/composables/useCoverFocus.js';
 import { useDrawerShortcuts } from '@/composables/useDrawerShortcuts.js';
 import { useDrawerStack } from '@/composables/useDrawerStack.js';
-import { useFieldsLayout } from '@/composables/useFieldsLayout.js';
 import { useFocusTrap } from '@/composables/useFocusTrap.js';
 import { useMediaQuery } from '@/composables/useMediaQuery.js';
 import { useMeta } from '@/composables/useMeta.js';
@@ -72,7 +70,6 @@ const closeBtn = useTemplateRef('closeBtn');
 const fields = useTemplateRef('fields');
 const description = useTemplateRef('description');
 const menu = useTemplateRef('menu');
-const status = useTemplateRef('status');
 const crumbs = useTemplateRef('crumbs');
 
 const {
@@ -96,14 +93,7 @@ const shownCode = computed(() => shown.value?.code ?? '');
 const documentOpen = computed(() => documents.doc.value !== null);
 const stack = useDrawerStack({ code: shownCode, open: documentOpen });
 useCoverFocus(stack.cover, () => drawer.value?.$el);
-const isEditing = computed(() => !!description.value?.isEditing);
-const { setting: fieldsSetting } = useFieldsLayout();
-const layout = useTicketBodyLayout({
-  width: stack.ticket.width,
-  phone: isPhone,
-  editing: isEditing,
-  setting: fieldsSetting,
-});
+const layout = useTicketBodyLayout({ width: stack.ticket.width, phone: isPhone });
 
 useFocusTrap(
   () => drawer.value?.$el,
@@ -117,7 +107,6 @@ useDrawerShortcuts({
   fields,
   description,
   menu,
-  status,
   crumbs,
   copyLink,
   copyPath,
@@ -146,7 +135,6 @@ useDrawerShortcuts({
       <DrawerHeader>
         <TicketBreadcrumbs v-if="shown" ref="crumbs" :ticket="shown" :writes="writes" :copy="copyCode" />
         <Block v-else tag="span" class="item-detail-code">{{ code }}</Block>
-        <TicketStatus v-if="shown" ref="status" :ticket="shown" :writes="writes" />
         <Button
           v-if="spec"
           icon
@@ -174,13 +162,7 @@ useDrawerShortcuts({
         <Banner v-else-if="error" color="error" inset :title="error.message" :body="error.hint" />
         <SkeletonLines v-else-if="!shown" class="item-detail-loading" aria-busy="true" title />
         <template v-else>
-          <!-- The description's hover box reaches 7px above and 11px past its text. -->
-          <PageBody
-            :placement="layout.placement.value"
-            :aside-width="layout.placement.value === 'pane' ? '248px' : '232px'"
-            bleed-block="7px"
-            bleed-inline="11px"
-          >
+          <PageBody :placement="layout.placement.value">
             <template #header>
               <TicketTitle :ticket="shown" :writes="writes" />
             </template>
