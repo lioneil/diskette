@@ -7,7 +7,8 @@ labels: [web]
 points: 3
 sprint: SPRINT-0004
 created: 2026-11-12T15:54:45+08:00
-updated: 2026-11-12T17:03:50+08:00
+updated: 2026-11-12T18:14:04+08:00
+resolved: 2026-11-12T18:14:04+08:00
 ---
 
 Draw the Mermaid diagrams in a ticket's text in the board's primary blue, in both themes, and redraw them when the theme changes. Requested by the user on 2026-11-12; design approved the same day.
