@@ -1,5 +1,4 @@
 <script setup>
-import { useTemplateRef } from 'vue';
 import Block from '@/components/containers/Block.vue';
 import StatusDot from '@/components/feedback/StatusDot.vue';
 import FieldChip from './FieldChip.vue';
@@ -7,10 +6,9 @@ import { useBoard } from '@/composables/useBoard.js';
 import { useFieldMenus } from '@/composables/useFieldMenus.js';
 import { useFieldSave } from '@/composables/useFieldSave.js';
 import { useMeta } from '@/composables/useMeta.js';
-import { useTicketStatus } from '@/composables/useTicketStatus.js';
 
 // The ticket's status as a row of its fields: its column's dot and title as a menu button that moves the ticket to
-// another column. Without write access it is plain text. open() opens the menu from the keyboard.
+// another column. Without write access it is plain text.
 const props = defineProps({
   /** The ticket whose status is shown. */
   ticket: { type: /** @type {import('vue').PropType<import('@/api/tickets.js').Detail>} */ (Object), required: true },
@@ -23,20 +21,14 @@ const props = defineProps({
   },
 });
 
-const chip = useTemplateRef('chip');
 const { columnDot, columnTitle } = useBoard();
 const { laneItems } = useFieldMenus();
 const { meta, canWrite } = useMeta();
 const { pick, step, flushStep } = useFieldSave(() => props.ticket, props.writes);
-
-const { open } = useTicketStatus(chip);
-
-defineExpose({ open });
 </script>
 
 <template>
   <FieldChip
-    ref="chip"
     field="column"
     variant="ghost"
     shortcut="M"

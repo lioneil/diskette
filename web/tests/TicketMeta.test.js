@@ -1,21 +1,25 @@
 // @vitest-environment happy-dom
-import { createApp, h } from 'vue';
+import { createApp, h, nextTick } from 'vue';
 import { afterEach, describe, expect, it } from 'vitest';
 import TicketMeta from '@/components/ticket/TicketMeta.vue';
 import { useMeta } from '@/composables/useMeta.js';
 
 let app;
 const host = document.createElement('div');
+const initialMeta = useMeta().meta.value;
 
 // Renders the drawer's fields card for the ticket into the host.
-function mount(fields, columns, variant) {
+function mount(fields, columns, variant, ref) {
   const ticket = { code: 'DEV-0010', column: 'done', type: 'feature', labels: [], ...fields };
-  app = createApp({ render: () => h(TicketMeta, { ticket, columns, variant }) });
+  app = createApp({ render: () => h(TicketMeta, { ticket, columns, variant, ref }) });
   app.mount(host);
   return host;
 }
 
-afterEach(() => app?.unmount());
+afterEach(() => {
+  app?.unmount();
+  useMeta().meta.value = initialMeta;
+});
 
 describe('TicketMeta priority chip', () => {
   it('has no prepend padding when the ticket has no priority', () => {
@@ -59,6 +63,22 @@ describe('TicketMeta card', () => {
     const chip = root.querySelector('[data-field="column"]');
     expect(chip.tagName).not.toBe('BUTTON');
     expect(chip.textContent).toContain('Done');
+  });
+
+  it('opens the status menu from openField', async () => {
+    useMeta().meta.value = { can_write: true, columns: [{ name: 'todo' }, { name: 'done' }], team: [] };
+    const original = Element.prototype.scrollIntoView;
+    if (!original) Element.prototype.scrollIntoView = () => {};
+    let fields;
+    mount({}, undefined, undefined, (r) => (fields = r));
+    try {
+      fields.openField('column');
+      await new Promise((r) => requestAnimationFrame(r));
+      await nextTick();
+      expect(host.querySelector('[data-field="column"]').getAttribute('aria-expanded')).toBe('true');
+    } finally {
+      if (!original) delete Element.prototype.scrollIntoView;
+    }
   });
 
   it('sets two pairs per row by default', () => {
