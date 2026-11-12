@@ -118,7 +118,7 @@ Covered by: User Testing Guide steps 2 to 5.
 
 - [x] **Unit** · N/A: no source code changes; `npm test` in Task 2 Step 8 runs the existing Vitest suite on the new `happy-dom`.
 - [x] **Feature** · N/A: no behaviour changes in the board.
-- [ ] **Verification** · Spec VP-1, VP-2, VP-3, VP-4, VP-5 (VP-5 added 2026-11-12: `.nvmrc`, `engines` and CI committed in 24c406f, lint passes; the no-`EBADENGINE` check needs a Node of 22.22.2 or later). Tick only after each Verified when holds (use the `verification` skill). VP-4 needs the user. 2026-11-12: VP-1 to VP-3 hold (`npm audit` found 0 vulnerabilities; lint exit 0; lint:rules 247 pass, 0 fail; Vitest 1070 passed; build `initial JavaScript: 123 KB gzipped (budget 150 KB)`; dependabot.yml parses with the three entries); VP-4 open.
+- [ ] **Verification** · Spec VP-1, VP-2, VP-3, VP-4, VP-5 (VP-5 added 2026-11-12: `.nvmrc`, `engines` and CI committed in 24c406f, lint passes; `nvm install` from `.nvmrc` installed v22.23.5, and `npm ci` in `web/` under it printed no `EBADENGINE` line and `found 0 vulnerabilities`: VP-5 holds). VP-4 open. Tick only after each Verified when holds (use the `verification` skill). VP-4 needs the user. 2026-11-12: VP-1 to VP-3 hold (`npm audit` found 0 vulnerabilities; lint exit 0; lint:rules 247 pass, 0 fail; Vitest 1070 passed; build `initial JavaScript: 123 KB gzipped (budget 150 KB)`; dependabot.yml parses with the three entries); VP-4 open.
 
 ##### Manual *(covers VP-1, VP-2, VP-3)*
 1. `npm --prefix /storage/development/lioneil/diskette/web ci`
@@ -130,7 +130,7 @@ Covered by: User Testing Guide steps 2 to 5.
 ## User Testing Guide
 
 *Rehearsed 2026-11-12: driven once, 0 steps corrected and re-driven.*
-*Needs you: Setup step 1 (repository settings on GitHub), Setup step 3 (`nvm install` runs in your shell) and Walkthrough step 6 (after the merge). Setup step 3 and the `EBADENGINE` check in Walkthrough step 2 were added after the rehearsal and have not been driven.*
+*Needs you: Setup step 1 (repository settings on GitHub) and Walkthrough step 6 (after the merge). Setup step 3 and the `EBADENGINE` check in Walkthrough step 2 were added after the rehearsal and driven once on 2026-11-12 (v22.23.5 installed, no `EBADENGINE` line).*
 
 ### Setup
 1. On GitHub, open https://github.com/lioneil/diskette/settings/security_analysis and turn on **Dependabot alerts** and **Dependabot security updates**. Tell the agent the date so the ticket records it.
