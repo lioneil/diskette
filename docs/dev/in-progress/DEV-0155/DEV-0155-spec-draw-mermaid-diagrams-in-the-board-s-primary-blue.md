@@ -16,7 +16,7 @@ The board's tokens, in `web/src/styles/imago-tokens.css` (`:root` for light, `:r
 
 ## Design
 
-Approved by the user on 2026-11-12: soft fill with blue lines; series colours in shades of blue only; redraw on a theme switch.
+Approved by the user on 2026-11-12: soft fill with blue lines; redraw on a theme switch; series colours first as shades of blue, then, after the mockup, a six-colour cool palette.
 
 - **Theme variables.** A new module, `web/src/composables/useDiagramTheme.js`, exports `useDiagramTheme(tokens, isDark)`: a pure function from token values (`{ primary, primarySoft, text, surface, onAccent }`, hex strings) to the `mermaid.initialize` options `{ theme: 'base', darkMode, themeVariables }`. `renderDiagrams` reads the tokens with `getComputedStyle(document.documentElement)` at draw time and passes the result to `mermaid.initialize`, keeping `startOnLoad`, `securityLevel`, `layout` and `suppressErrorRendering` as they are.
   - Nodes: `primaryColor` = `--primary-soft`, `primaryBorderColor` and `lineColor` = `--primary`, `primaryTextColor` and `textColor` = `--text`, `background` = `--surface`. Secondary and tertiary fills (subgraphs, notes, alternate rows) use shades between `--primary-soft` and `--surface`, so nothing reverts to Mermaid's purple.
@@ -32,8 +32,9 @@ Approved by the user on 2026-11-12: soft fill with blue lines; series colours in
     | 6 | sky | `#007bab` | `#4fe4ff` |
 
     Labels on series colours (`pieSectionTextColor`, `cScaleLabel0` to `cScaleLabel11`) are `--on-accent`: white in light (4.75:1 or better on every series colour) and `#0c1a33` in dark (5.60:1 or better). Every pair of the six is at least 0.125 apart in OKLab in light and 0.151 in dark. Pie slices are separated by a 2 px `--surface` outline (`pieStrokeColor`, `pieStrokeWidth`). The six are fixed values in `useDiagramTheme`, chosen for these two themes; only series 1 follows `--primary`. Chosen by the user on 2026-11-12, replacing the shades of blue: the mockup showed that a blue ladder whose labels reach 4.5:1 leaves neighbouring slices hard to tell apart. Mermaid colours gantt sections with `sectionBkgColor`, `altSectionBkgColor` and `sectionBkgColor2`, which stay tints between `--primary-soft` and `--surface`.
-- **Redraw.** `useMarkdown` repaints when the theme changes: a `MutationObserver` on `document.documentElement`'s `data-theme` attribute, and a `change` listener on `matchMedia('(prefers-color-scheme: dark)')`, both removed in the existing `onScopeDispose`. A repaint is the existing `paint()`.
-- **Own themes.** A diagram's `%%{init: ...}%%` directive is applied by Mermaid after `initialize`, so it keeps working unchanged.
+- **Tokens.** The built CSS is minified, so a token can read back as `#333` or `#fff`. `useMarkdown` resolves each token to a concrete colour through the browser (a probe element's computed `color`), and `useDiagramTheme` normalises `#rgb`, `#rrggbb` and `rgb(...)` to six-digit hex before mixing. Pie slices are opaque (`pieOpacity: '1'`): Mermaid's default of 0.7 lets the surface show through and drops label contrast below 4.5:1. Sequence numbers are `--on-accent` on their `--primary` circle.
+- **Redraw.** `useMarkdown` repaints when the theme changes: a watch on `useTheme().theme` for the Settings switch, and a `change` listener on `matchMedia('(prefers-color-scheme: dark)')` that counts only while the theme is `system`, removed in the existing `onScopeDispose`. Only a view that holds a diagram repaints. A repaint is the existing `paint()`.
+- **Own themes.** Mermaid applies the `themeVariables` given to `initialize` on top of any theme a diagram selects, so a `%%{init: {'theme': 'forest'}}%%` block would draw in the board's blues. `renderDiagrams` parses each block first (`mermaid.parse(text, { suppressErrors: true })`); a block whose result sets `config.theme` is drawn after an `initialize` with no board theme, and every initialize and render pair runs through one queue so views painting at once cannot interleave.
 
 ## User Stories
 
@@ -60,13 +61,13 @@ The ticket's seven criteria, restated:
 
 ### VP-1: Theme variables (covers AC 1, 2, 3, 7)
 - **Preconditions:** `npm ci` in `web/`.
-- **Expectations:** `useDiagramTheme` maps non-round token values to the variables above, the shades step evenly, and every label colour meets 4.5:1 on its fill.
+- **Expectations:** `useDiagramTheme` maps non-round token values to the variables above, the palette repeats from series 7, shortened hex tokens such as `#fff` produce no `NaN`, and every label colour meets 4.5:1 on its fill.
 - **Verified when:** the Vitest file for `useDiagramTheme` passes, including a case with token values off the board's own (such as `#2a5bd7` and `#eef2fd`), a dark case, and a contrast assertion over every series colour; `npm run lint` and `npm test` exit 0.
 
 ### VP-2: Diagrams in the built board (covers AC 1, 2, 3, 5, 6)
 - **Preconditions:** the branch built and embedded, serving DEV-0038's scratch project (`DEV-0001`, one Mermaid block per type), plus one block with a `%%{init: {'theme': 'forest'}}%%` line.
 - **Expectations:** diagrams draw in the board's blues in both themes; the `forest` block keeps Mermaid's forest theme; the types that rendered before still render.
-- **Verified when:** in the light and the dark theme, the flowchart's node fill and stroke read as the theme's `--primary-soft` and `--primary`, the pie's slices are shades of blue, the forest block is green, and the 30 types that rendered before the change render.
+- **Verified when:** in the light and the dark theme, the flowchart's node fill and stroke read as the theme's `--primary-soft` and `--primary`, the pie's seven opaque slices are the theme's six series colours in order and then series 1 again, the forest block is green, and the 30 types that rendered before the change render.
 
 ### VP-3: Redraw on a theme switch (covers AC 4, 7)
 - **Preconditions:** the same served board with `DEV-0001` open.
