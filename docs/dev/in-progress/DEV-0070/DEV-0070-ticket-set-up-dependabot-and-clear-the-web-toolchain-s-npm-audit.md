@@ -37,6 +37,7 @@ Security fixes for the toolchain arrive as reviewable pull requests, and a contr
 4. [ ] `npm audit` in `web/` reports 0 vulnerabilities.
 5. [ ] `eslint`, `eslint-plugin-vue`, `eslint-config-prettier`, `vue-eslint-parser` and `@eslint/js` stay on their current majors, and `npm run lint`, `npm run lint:rules`, `npm test` and `npm run build` pass, with the build's `initial JavaScript` line within its 150 KB budget.
 6. [ ] Dependabot's alerts and security updates are enabled in the repository's settings (Settings, Code security), which needs the owner; the ticket records that it was done.
+7. [ ] The repository states the Node version the web toolchain needs: `.nvmrc` at the root reads `22`, `web/package.json` declares `engines.node` as `^22.22.2 || >=24.15.0` (the range `eslint-plugin-jsdoc` 65 requires), and CI's `actions/setup-node` reads `.nvmrc`. On a matching Node, `npm ci` in `web/` prints no `EBADENGINE` warning. Added on 2026-11-12 at the user's request, after `npm ci` warned on Node 22.19.0.
 
 ### Out of Scope
 
