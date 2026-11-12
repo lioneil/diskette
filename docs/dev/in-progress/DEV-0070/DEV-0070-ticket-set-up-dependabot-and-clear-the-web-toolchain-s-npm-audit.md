@@ -4,9 +4,9 @@ type: task
 priority: High
 reporter: lioneil
 labels: [web, security]
-points: 3
+points: 2
 created: 2026-11-02T13:18:11+08:00
-updated: 2026-11-08T23:41:05+08:00
+updated: 2026-11-12T12:16:08+08:00
 links: {relates: [DEV-0038]}
 sprint: SPRINT-0004
 rank: 17600
