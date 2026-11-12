@@ -28,6 +28,6 @@ Remove any section that is N/A or left empty. Open as Draft until the checks pas
 
 ## Before merge
 
-- [ ] Every line of the ticket's Done when is in this branch, or the ticket was split
+- [ ] The ticket's bar is in this branch (a feature's spec criteria, a bug's Expected result, a task's or an epic's Done when), or the ticket was split
 - [ ] Feature tickets: every Feature checklist item is delivered
 - [ ] `--help`, README or wiki updated where behaviour changed

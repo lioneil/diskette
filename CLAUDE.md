@@ -47,7 +47,7 @@ Before writing or reviewing code, read `docs/wiki/coding/README.md` and the guid
 
 ## Feature tickets
 
-Every new feature ticket carries a `### Feature checklist` section, after Acceptance Criteria and before Out of Scope, with one `####` subsection per item below. Each subsection says what the feature does for that item, or reads a bare `N/A` when the item does not apply, or `Unchanged` when the feature leaves it as it is. The checklist exists so a feature ships complete: nothing in it is left for a later ticket to discover.
+Every new feature ticket carries a `### Feature checklist` section, before Out of Scope, with one `####` subsection per item below. Each subsection says what the feature does for that item, or reads a bare `N/A` when the item does not apply, or `Unchanged` when the feature leaves it as it is. The checklist exists so a feature ships complete: nothing in it is left for a later ticket to discover. `.diskette/templates/feature.md` scaffolds the headings, and the bullets below say what each item asks for.
 
 - **Settings entry**: what the user can configure, where it appears in the Settings modal, its default, and where it is stored (browser storage, `.diskette/config.yml`, `.diskette/local.yml`).
 - **Keyboard shortcut**: the key that runs it, checked against the browser's reserved keys and the board's existing shortcuts, and its row in the Keyboard shortcuts modal.
@@ -66,6 +66,6 @@ Every new feature ticket carries a `### Feature checklist` section, after Accept
 ## Tickets and pull requests
 
 - Every pull request body follows `.github/pull_request_template.md`. Read it before opening one, write the body in its sections and order, delete the sections that do not apply, and tick each box under **Checks** and **Before merge** only for what you ran or confirmed in this branch. The title is a Conventional Commits subject. `gh pr create --body-file` and `--body` skip the template, so build the body file from it; never open a pull request with a free-form body.
-- Before opening a pull request, check the branch against every line of the ticket's **Done when**. When part of it will not be in the branch, say so before opening the pull request, and split the ticket then, before the merge.
+- Before opening a pull request, check the branch against the ticket's bar, which is every Acceptance Criterion of a feature's spec, a bug's **Expected result**, or every line of a task's or an epic's **Done when**. When part of it will not be in the branch, say so before opening the pull request, and split the ticket then, before the merge.
 - A `file:line` reference in a ticket also names what is on that line: the function, selector, class or element. Line numbers change with every merge, and the name finds the line again.
 - Link one ticket as blocking another only when its code needs the other's. A preferred order goes in the epic's work order.
