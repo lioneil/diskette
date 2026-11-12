@@ -57,15 +57,24 @@ describe('fidelity', () => {
 });
 
 describe('hints', () => {
-  it('holds each comment, placeholder and written checkbox of the feature template as a hint', () => {
+  it('holds each comment and placeholder of the feature template as a hint', () => {
     const editor = createEditor(read('./fixtures/template-feature.md'));
     const hints = [];
     editor.state.doc.descendants((node) => {
       if (node.type.name === 'hint') hints.push(node.attrs.raw);
     });
     editor.destroy();
-    expect(hints.filter((raw) => raw.startsWith('<!--'))).toHaveLength(3);
+    expect(hints.filter((raw) => raw.startsWith('<!--'))).toHaveLength(7);
     expect(hints).toContain('<specific role>');
+  });
+
+  it('holds a written checkbox as a hint', () => {
+    const editor = createEditor('1. [ ] <!-- a criterion -->\n');
+    const hints = [];
+    editor.state.doc.descendants((node) => {
+      if (node.type.name === 'hint') hints.push(node.attrs.raw);
+    });
+    editor.destroy();
     expect(hints).toContain('[ ]');
   });
 });

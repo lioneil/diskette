@@ -12,6 +12,7 @@ describe('markedHints', () => {
     const html = markdown.parse(read('./fixtures/template-feature.md'));
     expect(count(html, '<p><span class="editor-hint">')).toBe(3);
     expect(html).toContain('<span class="editor-hint">specific role</span>');
+    expect(html).toContain('<span class="editor-hint">capability</span>');
     expect(html).not.toContain('<!--');
     expect(html).not.toContain('&lt;');
   });
