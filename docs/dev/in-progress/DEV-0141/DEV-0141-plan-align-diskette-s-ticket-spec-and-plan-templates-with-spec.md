@@ -138,13 +138,13 @@ The four ticket templates change, `diskette doc` writes the spec and plan skelet
 - Consumes: `docCmd() *cobra.Command` with its `Long` string.
 - Produces: no new signature.
 
-- [ ] **Step 1: Edit the `Long` text.** Keep its first sentence, which says it writes `<CODE>-<KIND>-<slug>.md` beside the ticket file and prints its path, or prints the path of the existing document. Add: a spec or a plan is written from a skeleton (a bug's plan from the bugfix one) under the ticket's title; any other kind is written with its title only; a project overrides a skeleton with `.diskette/templates/docs/spec.md`, `plan.md` or `plan-bug.md`.
-- [ ] **Step 2: Build and read it.** `go build -o /tmp/diskette-templates ./cmd/diskette`, then `/tmp/diskette-templates doc --help` prints the new text. Covered by: User Testing Guide step 15.
-- [ ] **Step 3: Commit.** `docs: describe the spec and plan skeletons in the diskette doc help`
+- [x] **Step 1: Edit the `Long` text.** Keep its first sentence, which says it writes `<CODE>-<KIND>-<slug>.md` beside the ticket file and prints its path, or prints the path of the existing document. Add: a spec or a plan is written from a skeleton (a bug's plan from the bugfix one) under the ticket's title; any other kind is written with its title only; a project overrides a skeleton with `.diskette/templates/docs/spec.md`, `plan.md` or `plan-bug.md`.
+- [x] **Step 2: Build and read it.** `go build -o /tmp/diskette-templates ./cmd/diskette`, then `/tmp/diskette-templates doc --help` prints the new text. Covered by: User Testing Guide step 15.
+- [x] **Step 3: Commit.** `docs: describe the spec and plan skeletons in the diskette doc help`
 
 ### Testing
 
-- [ ] **Unit** · `internal/domain/domain_test.go`: the four ticket bodies' headings in order with no Acceptance Criteria or User Story; the spec skeleton under the title; the feature plan for a feature and a task; the bugfix plan for a bug whose title says "bug"; a skeleton on every ticket type; a title-only `progress` and `notes`; an existing document left alone; a project override with trailing blank lines and an empty override.
+- [x] **Unit** · `internal/domain/domain_test.go`: the four ticket bodies' headings in order with no Acceptance Criteria or User Story; the spec skeleton under the title; the feature plan for a feature and a task; the bugfix plan for a bug whose title says "bug"; a skeleton on every ticket type; a title-only `progress` and `notes`; an existing document left alone; a project override with trailing blank lines and an empty override.
 - [ ] **Feature** · `cmd/diskette/testdata/create.txtar` and `edit.txtar` (the new template through `diskette new` and `diskette edit`), `internal/httpserver/writes_test.go` `TestWritesChangeTheFilesAsTheCLIDoes` (the route and the command write the same spec), `web/tests/useEditorKit.test.js` and `web/tests/useHints.test.js` over the new fixtures.
 - [ ] **Verification** · Spec VP-1, VP-2, VP-3 and the route test of VP-4: tick after `go test ./...` and `npm --prefix web test` pass and the Manual below holds (use the `verification` skill). VP-4's drawer check is User Testing Guide steps 13 and 14.
 
