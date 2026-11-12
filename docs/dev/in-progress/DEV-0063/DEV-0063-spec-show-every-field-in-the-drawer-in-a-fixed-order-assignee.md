@@ -137,13 +137,13 @@ useTicketBodyLayout({ width, phone }) -> { placement, columns }
   placement = !phone && width >= 680 ? 'pane' : 'top'
   columns   = placement === 'top' && !phone && width >= 460 ? 2 : 1
 
-PageBody (props: placement 'top' | 'pane', asideWidth = '232px'; slots: header, aside, default, footer)
+PageBody (props: placement 'top' | 'pane', asideWidth = '248px'; slots: header, aside, default, footer)
   top:  header, aside (full width, margin below), main, footer
   pane: unchanged from DEV-0153
 
 ItemDetail
   layout = useTicketBodyLayout({ width: stack.ticket.width, phone: isPhone })
-  PageBody :placement :aside-width="pane ? '248px' : '232px'"   (no bleed props)
+  PageBody :placement   (no aside width, no bleed props)
 
 TicketMetaList, TicketMeta, TicketStamps: columns 1 | 2
 SettingsModal: no "Ticket drawer" section
@@ -151,6 +151,22 @@ Deleted: useFieldsLayout.js, web/tests/useFieldsLayout.test.js, PREFERENCES.draw
 ```
 
 Visible changes: a wide drawer shows the side pane for everyone, the Settings modal loses its "Ticket drawer" section, and the description's keyboard focus ring is an accent outline again. Nothing else changes.
+
+### Status in the fields (2026-11-12)
+
+Decided with the user: the Status dropdown leaves the drawer header and becomes a row of the fields, in the side pane and in the card alike, and the fields take a new order.
+
+```
+TicketMeta rows: Type, Status, Priority, Assignee, Points, Due date, Labels; then the divider and the stamps
+  Status row: DescriptionItem term="Status" holding <TicketStatus :ticket :writes flush block />
+  (TicketStatus's root is FieldChip, so flush and block reach it as props)
+
+ItemDetail: the header loses <TicketStatus> and its `status` ref; useDrawerShortcuts gets no `status`
+useDrawerShortcuts: move -> fields.value?.openField('column')   (FieldChip carries data-field="column")
+TicketStatus: comment says the chip is a row of the ticket's fields; the 760 px 12ch cap on the title is removed
+```
+
+With two pairs per row the card reads Type and Status on the first row, Priority and Assignee on the second, then Points and Due date, then Labels. `M` keeps its row in the Keyboard shortcuts modal and its tooltip "Status: Review (M)". Visible changes: the header holds the breadcrumbs, the spec button, the menu and the close button; the fields show Type first and Status second. Nothing else changes.
 
 ### Unchanged
 
@@ -160,7 +176,7 @@ Visible changes: a wide drawer shows the side pane for everyone, the Settings mo
 
 ## Acceptance Criteria
 
-1. The fields show in this order on every ticket: Assignee, Priority, Points, Due date, Labels, then Type until DEV-0060 removes it.
+1. The fields show in this order on every ticket: Type, Status, Priority, Assignee, Points, Due date, Labels.
 2. An empty field shows a dim placeholder: "Unassigned", "No priority", "No points", "No due date", "No labels". An empty Points and an empty Labels show no glyph, and an empty Priority shows no priority mark.
 3. Setting or clearing a field changes its value in place; no field appears, disappears or moves.
 4. The Add menu is removed, with the code only it used.
@@ -170,6 +186,7 @@ Visible changes: a wide drawer shows the side pane for everyone, the Settings mo
 8. Points can be cleared from the drawer (an empty Points field saved), the CLI (`edit --points ""`), MCP (`clear_points`) and the API (`"points": null`); the ticket file loses its `points:` key and the chip reads "No points".
 9. The fields and the stamps show as label and value rows. With the drawer at 680 px or wider they are in a 248 px side pane the full height of the drawer body that stays in view while the body scrolls; narrower they are a full width card under the title, two pairs per row from 460 px and one below that or on a phone. Links, Documents and Comments stay full width below the description.
 10. The description never wraps round the fields, the Settings modal has no "Ticket drawer" Fields choice, and the code only those used is removed.
+11. The Status dropdown is a row of the fields, in the side pane or the card, and is no longer in the drawer header. `M` opens its menu there, scrolled into view, and a viewer without write access sees the status as plain text in its row.
 
 ## Verification Plan
 
@@ -197,3 +214,8 @@ Visible changes: a wide drawer shows the side pane for everyone, the Settings mo
 - **Preconditions:** the web test suite runs; a scratch board served from this branch's build, with a ticket that has every field set, a long description and a link.
 - **Expectations:** `useTicketBodyLayout` gives `pane` from 680 px and `top` below it or on a phone, whatever the description's editing state, and never more than two pairs; `PageBody` accepts only `top` and `pane`; `SettingsModal` renders no "Ticket drawer" section; no source file references `useFieldsLayout`, `drawerFields`, `page-body-wrap`, `bleed` or a three pair template. On the board: at 760 px the fields are in the side pane, which stays in view while the body scrolls and while the description is edited; at 480 px they are the card under the title with two pairs per row, at 390 px with one; the description's focus ring shows as an accent outline; the Settings modal has no Fields choice; no sideways page scroll.
 - **Verified when:** `npm test`, `npm run lint`, `npm run lint:rules` and `npm run build` in `web/` pass with tests covering the layout rule, `PageBody` and `SettingsModal`, a Grep of `web/src` for the removed names finds nothing, and each board expectation is observed at 760 px, 480 px and 390 px in both themes.
+
+### VP-6: Status in the fields, in the new order (covers AC 1, 11)
+- **Preconditions:** the web test suite runs; a scratch board served from this branch's build, with a ticket that has every field set and one with none set.
+- **Expectations:** `TicketMeta` renders its rows as Type, Status, Priority, Assignee, Points, Due date, Labels, with the status read-only without write access; `M` calls `openField('column')`; the drawer header has no status chip. On the board: at 760 px the Status row is second in the side pane, at 480 px Type and Status share the card's first row, at 390 px they are the first two rows; picking a column from the Status row moves the ticket and the chip shows the new column; `M` opens the Status menu with the chip in view.
+- **Verified when:** `npm test`, `npm run lint`, `npm run lint:rules` and `npm run build` in `web/` pass with tests covering the order, the read-only status and `M`, and each board expectation is observed at 760 px, 480 px and 390 px.

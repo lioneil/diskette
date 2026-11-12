@@ -362,6 +362,53 @@ Covered by: `SettingsModal.test.js`, User Testing Guide steps 9, 10, 12 and 13.
 1. `npm --prefix /storage/development/lioneil/diskette/web run lint`, `npm --prefix /storage/development/lioneil/diskette/web run lint:rules`, `npm --prefix /storage/development/lioneil/diskette/web test` and `npm --prefix /storage/development/lioneil/diskette/web run build`, each as its own command: all pass.
 2. Drive User Testing Guide steps 1, 9 to 13 at 760 px, 480 px and 390 px, in both themes.
 
+## Phase 5: Status in the fields, in a new order
+
+Decided with the user on 2026-11-12: the Status dropdown leaves the drawer header and becomes a row of the fields, in the side pane and in the card alike, and the rows read Type, Status, Priority, Assignee, Points, Due date, Labels, then the divider and the stamps.
+
+Code grounding for this phase:
+- Modify: `web/src/components/ticket/TicketMeta.vue`: the rows inside `TicketMetaList` are reordered to Type, Status, Priority, Assignee, then the `chips` loop (Points, Due date, Labels); a new `DescriptionItem term="Status" muted` holds `<TicketStatus :ticket="ticket" :writes="writes" flush block />`; the header comment names the order.
+- Modify: `web/src/components/ticket/TicketStatus.vue`: the comment "The ticket's status in the drawer header" says the status is a row of the ticket's fields; the `@media (max-width: 760px)` rule that caps `.ticket-status-title` at `12ch` goes, since the row has the room.
+- Modify: `web/src/components/ticket/ItemDetail.vue`: the `TicketStatus` import, the `<TicketStatus v-if="shown" ref="status" … />` in `DrawerHeader`, `const status = useTemplateRef('status');` and `status` in the `useDrawerShortcuts({ … })` call.
+- Modify: `web/src/composables/useDrawerShortcuts.js`: `move: onTicket(() => fields.value?.openField('column'))`; the `status` parameter, its JSDoc entry and its destructuring go.
+- Test: `web/tests/useDrawerShortcuts.test.js` (the three `deps.status.value.open` assertions at lines 128, 154 and 181 become `deps.fields.value.openField` called with `'column'`, and the `status` dep goes from the test's `deps`), `web/tests/TicketMeta.test.js` (the order and the read-only status).
+- Keep: `web/src/composables/useTicketStatus.js` and `web/tests/TicketStatus.test.js`, unchanged; `FieldChip.vue`, whose root carries `data-field` so `openField('column')` finds the Status chip with `chipOf` (`useTicketFields.js`, `chipOf`).
+
+Confidence: `TicketStatus`'s root is `FieldChip` and `TicketStatus` declares no `inheritAttrs: false`, so `flush` and `block` passed to `TicketStatus` fall through to `FieldChip`'s props of the same names. `openField` (`useTicketFields.js`, `openField`) scrolls the chip into view and clicks it for every field but `labels`, so `openField('column')` opens the Status menu as `A` and `P` open theirs. `useTicketStatus.js` is then read by `TicketStatus.vue` alone; it stays. Untested at plan time: none of this has run.
+
+### Task 9: Status in the fields, in the new order
+
+**Kind:** peripheral (where a chip is drawn and which key path opens it; the column menu and its save are unchanged)
+**Breaking cases:** `M` on a ticket whose drawer body is scrolled to the bottom at 480 px opens the Status menu with the chip scrolled into view (the chip out of view, targets a key that opens a menu off screen); a read-only board shows the status as plain text in its row with no menu (a viewer without write access, targets a chip that keeps its menu)
+
+**Files:**
+- Modify: `web/src/components/ticket/TicketMeta.vue`, `web/src/components/ticket/TicketStatus.vue`, `web/src/components/ticket/ItemDetail.vue`, `web/src/composables/useDrawerShortcuts.js`
+- Test: `web/tests/useDrawerShortcuts.test.js`, `web/tests/TicketMeta.test.js`
+
+**Interfaces:**
+- Consumes: `openField(field: string) => void`, exposed by `TicketMeta` (`defineExpose({ openField })`), reached in `useDrawerShortcuts` as `fields.value?.openField(field)`.
+- Consumes: `TicketStatus` props `ticket: Detail` (required) and `writes` (default `null`); it is plain text when `useMeta().canWrite` is false.
+- Produces: `useDrawerShortcuts({ ticket, docs, documents, cover, fields, description, menu, crumbs, copyLink, copyPath })`, with no `status`.
+
+- [ ] **Step 1: Tests.**
+  - `useDrawerShortcuts.test.js`: the `M` cases call `deps.fields.value.openField` with `'column'` (at the three places that now assert `deps.status.value.open`), and the test's `deps` has no `status`.
+  - `TicketMeta.test.js`: the `dt` terms read, in order, `Type`, `Status`, `Priority`, `Assignee`, `Points`, `Due date`, `Labels`; the Status row's chip carries `data-field="column"` and is a button with write access and plain text (no button) without it, as the file's existing read-only test sets up.
+- [ ] **Step 2: Implement** the Code grounding above. In `TicketMeta.vue` move the existing Type `DescriptionItem` to the top, then the new Status item, then the existing Priority and Assignee items in that order, then the `chips` loop. Remove only what the move orphans.
+- [ ] **Step 3: Check:** Grep `web/src` for `ref="status"` and `status.value`: no hits. Then `npm --prefix /storage/development/lioneil/diskette/web run lint`, `npm --prefix /storage/development/lioneil/diskette/web run lint:rules`, `npm --prefix /storage/development/lioneil/diskette/web test`, `npm --prefix /storage/development/lioneil/diskette/web run build`, each as its own command.
+- [ ] **Step 4: Commit:** `git commit -m "feat(web): show the status among the ticket's fields, type first"`.
+
+Covered by: `useDrawerShortcuts.test.js`, `TicketMeta.test.js`, User Testing Guide steps 1, 2, 3, 7, 8, 9, 12 and 16.
+
+### Testing
+
+- [ ] **Unit** · `M` calls `openField('column')`; `TicketMeta` rows in the new order, the status read-only without write access.
+- [ ] **Feature** · N/A: the board is checked running, in the User Testing Guide.
+- [ ] **Verification** · Spec VP-6: tick only after each Verified when holds.
+
+##### Manual *(covers VP-6)*
+1. `npm --prefix /storage/development/lioneil/diskette/web run lint`, `npm --prefix /storage/development/lioneil/diskette/web run lint:rules`, `npm --prefix /storage/development/lioneil/diskette/web test` and `npm --prefix /storage/development/lioneil/diskette/web run build`, each as its own command: all pass.
+2. Drive User Testing Guide steps 1, 2, 3, 7, 8, 9 and 12 at 760 px, 480 px and 390 px.
+
 ## User Testing Guide
 
 *Rehearsed 2026-11-12: driven once, 1 step corrected (step 13) and re-driven. The 390 px check in step 12 was driven in a 390 px frame, since the window could not be resized.*
@@ -372,23 +419,23 @@ Covered by: `SettingsModal.test.js`, User Testing Guide steps 9, 10, 12 and 13.
 2. Copy the repository to a scratch folder, fill every field on DEV-0063, and take the priority off DEV-0005: `rsync -a --exclude node_modules --exclude .git --exclude web ./ /tmp/diskette-board/ && cd /tmp/diskette-board && /tmp/diskette edit DEV-0063 --assignee lioneil --priority High --points 5 --due 2026-11-03 --label ui --label drawer && sed -i '/^priority:/d' "$(/tmp/diskette find DEV-0005 | cut -f2)"`.
 3. Serve it in the foreground: `/tmp/diskette serve --port 7791`, then open http://127.0.0.1:7791/board/DEV-0063.
 
-### Walkthrough *(covers VP-2, VP-3, VP-4, VP-5)*
-1. DEV-0063's drawer opens at its default 480 px width. If it opens wider because a width was saved earlier, double-click the drawer's left edge (the thin handle between the board and the drawer) to reset it to 480 px. Under the title is a bordered card of rows, two label and value pairs per row: Assignee lioneil (avatar), Priority High (priority mark, bold), Points 5 points, Due date Due Nov 3 (calendar glyph, red because it is overdue), Labels with the ui and drawer label chips, Type Feature (type glyph). After a divider: Opened, with the avatar, "lioneil" and a time, and Updated with a time. Every value starts at the same edge. No dashed Add chip. The description starts under the card.
-2. Open http://127.0.0.1:7791/board/DEV-0005: the card's values read "Unassigned" (empty avatar), "No priority" (no mark), "No points", "No due date" (calendar glyph), "No labels", Feature. Every placeholder is in the dim text color, and the rows are in the same places as on DEV-0063.
-3. Hover each chip on DEV-0005: the tooltips read "Assignee: Unassigned (A)", "Priority: None (P)", "Points: none", "Due: none", "Labels: none (L)", "Type: Feature".
+### Walkthrough *(covers VP-2, VP-3, VP-4, VP-5, VP-6)*
+1. DEV-0063's drawer opens at its default 480 px width. If it opens wider because a width was saved earlier, double-click the drawer's left edge (the thin handle between the board and the drawer) to reset it to 480 px. The header holds the breadcrumbs, the spec button, the menu and the close button, and no status. Under the title is a bordered card of rows, two label and value pairs per row: Type Feature (type glyph), Status with its column's dot and title, Priority High (priority mark, bold), Assignee lioneil (avatar), Points 5 points, Due date Due Nov 3 (calendar glyph, red because it is overdue), Labels with the ui and drawer label chips. After a divider: Opened, with the avatar, "lioneil" and a time, and Updated with a time. Every value starts at the same edge. No dashed Add chip. The description starts under the card.
+2. Open http://127.0.0.1:7791/board/DEV-0005: the card's values read Feature, Backlog (with its dot), "No priority" (no mark), "Unassigned" (empty avatar), "No points", "No due date" (calendar glyph), "No labels". Every placeholder is in the dim text color, and the rows are in the same places as on DEV-0063.
+3. Hover each chip on DEV-0005: the tooltips read "Type: Feature", "Status: Backlog (M)", "Priority: None (P)", "Assignee: Unassigned (A)", "Points: none", "Due: none", "Labels: none (L)".
 4. Click "No points", type 8, press Enter: the toast confirms, the chip reads "8 points", and no chip appears, disappears or changes place in the order. Click it again, clear the field, press Enter: the toast reads "DEV-0005 has no points" and the chip reads "No points" again.
 5. Click "No due date", set 27 November 2026 in the browser's date field (typed in its own order, such as 11/27/2026), press Enter: the chip reads "Due Nov 27" in the normal text color. Click it and press "Clear date": it reads "No due date" again, in the same place.
 6. Press `L`: the labels popover opens under the "No labels" chip. Add the label `qa`, press Escape: the chip shows the `qa` label chip and focus is back on it. Press `L` again, remove `qa`, press Escape: "No labels" again.
-7. Press `P`: the Priority menu opens; pick Low. The chip shows the Low mark and a bold "Low". Press `A` and click lioneil (the menu opens on the checked "Unassigned"): the avatar and "lioneil" show.
-8. Click the Assignee chip and press Escape to close its menu, so the focus is on the Assignee chip; the next Tabs go Priority, Points, Due date, Labels, Type, in that order, each with the focus ring.
-9. Drag the drawer's left edge until the drawer is about 760 px wide: the fields move into a side pane on the right, the full height of the drawer body, with a slightly darker fill, a 1 px border on its left and no card border, one pair per row. The title, the description, Links, Documents and Comments are in the left column, and no description text runs round or under the fields. Press `L`: the labels popover opens under the Labels chip in the pane; press Escape.
+7. Press `P`: the Priority menu opens; pick Low. The chip shows the Low mark and a bold "Low". Press `A` and click lioneil (the menu opens on the checked "Unassigned"): the avatar and "lioneil" show. Scroll the drawer body to the bottom and press `M`: the body scrolls the Status chip into view and its menu opens on the checked Backlog; pick the column after it: the toast confirms and the chip shows that column's dot and title. Press `M` and pick Backlog to put it back.
+8. Click the Type chip and press Escape to close its menu, so the focus is on the Type chip; the next Tabs go Status, Priority, Assignee, Points, Due date, Labels, in that order, each with the focus ring.
+9. Drag the drawer's left edge until the drawer is about 760 px wide: the fields move into a side pane on the right, the full height of the drawer body, with a slightly darker fill, a 1 px border on its left and no card border, one pair per row, Type first and Status second. The title, the description, Links, Documents and Comments are in the left column, and no description text runs round or under the fields. Press `L`: the labels popover opens under the Labels chip in the pane; press Escape.
 10. Open http://127.0.0.1:7791/board/DEV-0063, whose description is long, and scroll the drawer body to the bottom: the pane's fields stay at the top of the pane the whole way, past Links and Comments. Scroll back up. Add the labels `accessibility` and `keyboard` with `L`: the four labels wrap onto more lines inside the Labels row, and the popover stays where it opened. Remove `keyboard`, then `accessibility`, with their × buttons: the popover does not move between the two clicks, and the Labels row reads ui, drawer again.
 11. Click the description's text: the editor opens in the left column and the pane stays where it is. Press Escape to close the editor. Click the Type chip, press Escape to close its menu, then press Tab until the description has the focus: it shows an accent outline ring round its text.
-12. Drag the drawer back to 480 px: the fields are a bordered card under the title again, two pairs per row, and the description is under the card at the drawer's full width. Narrow the window to about 390 px: the card shows one pair per row in the same order, and the page does not scroll sideways. Widen the window again.
+12. Drag the drawer back to 480 px: the fields are a bordered card under the title again, two pairs per row, and the description is under the card at the drawer's full width. Narrow the window to about 390 px: the card shows one pair per row in the same order, Type then Status first, the status title in full, and the page does not scroll sideways. Widen the window again.
 13. Close the drawer, then open Settings from the account button at the bottom of the sidebar (with the drawer open, the first click only closes the drawer): it has no "Ticket drawer" section and no Fields choice. Close it. In the browser's developer console, run `localStorage.setItem('diskette.drawer.fields', 'wrap')` and reload the page, then drag the drawer to about 760 px: the fields are still in the side pane. Run `localStorage.removeItem('diskette.drawer.fields')`.
 14. In a terminal in `/tmp/diskette-board`, run `/tmp/diskette edit DEV-0063 --points ""`: within a second, DEV-0063's Points chip reads "No points" on the open board without a reload. Run `/tmp/diskette edit DEV-0063 --points 5` to put it back.
 15. Switch to the dark theme in Settings and repeat steps 1, 2 and 9: the card's border, the pane's fill and border, the labels and the placeholders are told apart and readable.
-16. Read-only, on a second device such as a phone: stop the server, start it with `/tmp/diskette serve --port 7791 --host <this machine's LAN address>` (find it with `hostname -I`), and open `http://<LAN address>:7791/board/DEV-0005` on the other device: the same card with the same rows in the same order, the values as plain text, with the placeholders, and none opens a menu or a popover.
+16. Read-only, on a second device such as a phone: stop the server, start it with `/tmp/diskette serve --port 7791 --host <this machine's LAN address>` (find it with `hostname -I`), and open `http://<LAN address>:7791/board/DEV-0005` on the other device: the same card with the same rows in the same order, the values, the status among them, as plain text, with the placeholders, and none opens a menu or a popover; the header has no status.
 
 ### Cleanup
 1. Stop the server with Ctrl+C and delete `/tmp/diskette-board`.
