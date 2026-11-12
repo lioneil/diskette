@@ -47,4 +47,4 @@ Security fixes for the toolchain arrive as reviewable pull requests, and a contr
 
 - Related: DEV-0038 (the web build's chunk sizes, which dependency updates change).
 - Audit taken with `npm audit` and `npm audit --json` in `web/` on 2026-11-02.
-- The `minimatch` override in `web/package.json` can go once `eslint`, `@eslint/config-array` and `@typescript-eslint/typescript-estree` all release a version that requires `minimatch` 11.0.1 or later; on 2026-11-12 their latest (10.14.0, 0.23.5 and 8.72.2) required `^10.2.6`, `^10.2.4` and `^10.2.2`.
+- The `minimatch` override in `web/package.json` can go once `eslint`, `@eslint/config-array` and `@typescript-eslint/typescript-estree` all release a version that requires `minimatch` 11.0.1 or later; on 2026-11-12 their latest (10.14.0, 0.23.5 and 8.72.2) required `^10.2.6`, `^10.2.4` and `^10.2.2`. Dependabot does not update `overrides`, so the pin is kept by hand: on each ESLint group pull request, run `npm ls minimatch --all` in `web/` and check that every package that requires `minimatch` accepts the pinned version, and raise the pin when a `minimatch` 11.x security fix is released.
