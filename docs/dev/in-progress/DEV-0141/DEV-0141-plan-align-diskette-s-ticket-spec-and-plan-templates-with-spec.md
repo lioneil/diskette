@@ -41,6 +41,7 @@ Feature plan, two phases. Branch: `feature/DEV-0141-spec-driven-templates`, alre
 | US-5 | AC-15, AC-18 | VP-3, VP-5 | Task 3, `TestAProjectDocSkeletonOverridesTheBuiltIn` |
 | US-6 | AC-16, AC-17 | VP-5 | Task 5, User Testing Guide step 17 |
 | US-7 | AC-19 | VP-5 | Task 5, User Testing Guide step 18 |
+| US-8 | AC-20, AC-21, AC-22 | VP-6 | Task 2a, Task 2, `web/tests/useEditorKit.test.js`, User Testing Guide step 19 |
 
 ---
 
@@ -69,6 +70,27 @@ The four ticket templates change, `diskette doc` writes the spec and plan skelet
 - [x] **Step 3: Implement.** Copy the templates document's Feature block (the first, built-in one) into `internal/domain/templates/feature.md`, the Bug block into `bug.md`, the Task block into `task.md` and the Epic block into `epic.md`, each without the surrounding fence. Then update the four assertions on today's text: in `domain_test.go` the `"### User Story"` entry in the create test's `want` list becomes `"### Goal"`, and in the test that creates a ticket with `Body: "Read the config once."` the `strings.Contains(file, "### User Story")` check becomes `strings.Contains(file, "### Goal")`; in `cmd/diskette/testdata/create.txtar` the line `grep '### User Story' ...` becomes `grep '### Goal' ...`, and in `edit.txtar` the line `! grep '### User Story' ...` becomes `! grep '### Goal' ...`.
 - [x] **Step 4: Run it, watch it pass.** `go test ./internal/domain/ ./cmd/diskette/` passes, including `TestATemplateInTheProjectOverridesTheBuiltIn`.
 - [x] **Step 5: Commit.** `feat: write spec-driven ticket templates for the four types`
+
+### Task 2a: The editor keeps italic delimiters and marks around hints
+
+**Kind:** bug (the editor rewrites `_italic_` as `*italic*` and drops bold and italic around a hint, so the approved story line opens on the Markdown tab)
+**Breaking cases:** a body mixing `_one_` and `*two*` in one paragraph (targets one delimiter applied to both); a hint as the whole content of a mark, `_<benefit>_` (targets a mark with no text node inside); typing new italic in the editor still writes `*` (targets a default that changed).
+
+**Files:**
+
+- Modify: `web/src/composables/useEditorKit.js`
+- Test: `web/tests/useEditorKit.test.js`
+
+**Interfaces:**
+
+- Consumes: `fidelity(body: string) => { serialized: string, isMarkdownNeeded: boolean }` and `createEditor(text, element?)` from `useEditorKit()`; the Italic extension of `@tiptap/starter-kit` 3.32.0, whose `renderMarkdown` in `node_modules/@tiptap/extension-italic/dist/index.js` always writes `*${children}*` and whose `parseMarkdown` calls `helpers.applyMark("italic", helpers.parseInline(token.tokens || []))` on the `em` token; the `Hint` node in `useEditorKit.js` (inline atom, `renderMarkdown: (node) => node.attrs.raw`).
+- Produces: no new export; `useEditorKit()` returns the same three functions.
+
+- [ ] **Step 1: Write the failing tests.** In `web/tests/useEditorKit.test.js`, under `describe('fidelity')`, add: `keeps italic written with underscores` over `'**As a team lead**, _I want to export_, **so that** _I can share_.\n'` (expect `isMarkdownNeeded` false and `serialized.trimEnd()` equal to the body trimmed); `keeps italic written with asterisks` over the same line with `*` in place of `_`; `keeps both italic delimiters in one paragraph` over `'_one_ and *two*\n'`; `keeps a hint inside bold and italic` over `'**As a <specific role>**, _I want <capability>_, **so that** _<benefit>_.\n'`. Add `writes italic typed in the editor with asterisks`: create an editor over `'word\n'`, select the word, run `toggleItalic`, and expect `getMarkdown().trimEnd()` to be `'*word*'`.
+- [ ] **Step 2: Run them, watch them fail.** `npm --prefix web test -- useEditorKit` fails on the underscore, mixed and hint cases (the serialized text has `*` and `**As a** <specific role>`). Record `Failure seen: <test>: <assertion line>`.
+- [ ] **Step 3: Fix.** In `web/src/composables/useEditorKit.js`, in place of the starter kit's italic (`StarterKit.configure({ italic: false, ... })`), add an Italic extended with one attribute that holds the delimiter, read from the `em` token's `raw` first character in `parseMarkdown` (default `*`), and a `renderMarkdown` that wraps the children in that delimiter. Then make the hint keep the marks around it: find why `**As a <specific role>**` saves as `**As a** <specific role>` (whether the hint node's schema refuses marks, `applyMark` skips atom nodes, or the Markdown writer closes marks around an atom) and fix it at that point, in `useEditorKit.js` only. Write a comment on each extension saying what it keeps and why, in the file's style. Never patch `node_modules`.
+- [ ] **Step 4: Run them, watch them pass.** `npm --prefix web test -- useEditorKit useHints` passes, with every existing fidelity case (`plain`, `tasks`, the table case) still passing.
+- [ ] **Step 5: Commit.** `fix(web): keep italic delimiters and the marks around a hint in the editor`
 
 ### Task 2: The editor fixtures follow the new templates
 
@@ -234,6 +256,8 @@ In every step below, `P` is `/tmp/claude-1000/-storage-development-lioneil-diske
 16. Copy this repo's template into the scratch project: `mkdir -p P/.diskette/templates` and `cp /storage/development/lioneil/diskette/.diskette/templates/feature.md P/.diskette/templates/feature.md`.
 17. File a feature: `diskette new "Share a board link"`. Expect `grep '^###' ` over its file to print Goal, Need / Pain / Gain, Business Value, Feature checklist, Out of Scope, Additional information in that order with `#### ` headings between Feature checklist and Out of Scope, 13 of them, from Settings entry to Documentation in the order of `CLAUDE.md`'s list, and the hint `fill each item as this project's CLAUDE.md describes it` under Feature checklist.
 18. In `CLAUDE.md` of this repo, confirm the Feature tickets section reads "before Out of Scope" and names `.diskette/templates/feature.md`, and the pre-pull-request line under Tickets and pull requests names a feature's spec criteria, a bug's Expected result and a task's or an epic's Done when; the Checks box in `.github/pull_request_template.md` says the same.
+
+19. Back in the board (`diskette serve --port 7794` in the foreground again), open `SCR-0001`'s body in the editor. Expect it to open on the visual tab with `specific role`, `capability` and `benefit` greyed inside bold and italic. Type `Exports take 20 minutes.` into the Need / Pain / Gain paragraph and save. Expect `git -C P diff` (after `git -C P add -A && git -C P commit -qm base` before the edit) to change only that paragraph's line, with the Goal line unchanged. Stop the board with Ctrl+C.
 
 ### Cleanup
 

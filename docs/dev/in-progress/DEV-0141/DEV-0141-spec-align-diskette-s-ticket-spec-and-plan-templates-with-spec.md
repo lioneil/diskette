@@ -15,6 +15,7 @@ Each ticket type's template holds only what tracks the work, and `diskette doc` 
 - **The spec skeleton follows agent-kit's spec template, and a story carries `Where:` and no `Today:`.** Planning, delegating and verification read Where, and nothing reads Today (agent-kit dropped it on 2026-11-12). The skeleton keeps `## Amendments` reading `None yet.`
 - **The plan skeleton follows agent-kit's feature plan without its "For agentic workers" line, the rehearsal line and any Confidence section.** The first names agent-kit's skills, the second is written by the rehearsal, and rejected alternatives are in the spec's Decisions. The bugfix plan leaves out Env, Exception, Trigger, First seen and Steps to reproduce, which the bug ticket holds, and keeps Expected, Where, Code grounding, Root cause, Fix and Verification.
 - **This repo's pre-pull-request check names each type's bar.** `CLAUDE.md`'s Tickets and pull requests section and the Checks list in `.github/pull_request_template.md` check the branch against "the ticket's Done when", which a feature ticket no longer has. Both name the bar by type: a feature's spec criteria, a bug's Expected result, and a task's or an epic's Done when.
+- **The board's editor keeps a story's formatting as written.** The editor saves `_italic_` as `*italic*` and drops bold and italic around a hint, so the feature template's Goal line, and any story filled in with `_italic_`, opens on the Markdown tab. The editor keeps the italic delimiter the source used and keeps a hint inside the marks around it (the user, 2026-11-12). Rejected: a Goal line with no marks, which leaves filled-in stories on the Markdown tab, and marks on the fixed words only, which formats the wrong half of the story.
 - **No new MCP tool.** `write_doc` writes the agent's own content, and an agent can create the skeleton with `diskette doc` first. Existing tickets and documents are not rewritten.
 
 ## User Stories
@@ -32,6 +33,8 @@ Each ticket type's template holds only what tracks the work, and `diskette doc` 
 **US-6. As a Diskette contributor filing a feature ticket in this repo**, _I want the Feature checklist headings scaffolded by the feature template_, **so that** _I answer each item `CLAUDE.md` describes and leave none for a later ticket to discover_. Where: this ticket.
 
 **US-7. As a Diskette contributor opening a pull request**, _I want the pre-pull-request check to name the bar of the ticket's type_, **so that** _a feature is checked against its spec's criteria and a bug against its Expected result_. Where: this ticket.
+
+**US-8. As someone editing a ticket in the board**, _I want a story written as `**As a <role>**, _I want <capability>_` to open in the visual editor and save back as written_, **so that** _the editor never rewrites my formatting or sends me to the Markdown tab_. Where: this ticket.
 
 ## Acceptance Criteria
 
@@ -54,6 +57,9 @@ Each ticket type's template holds only what tracks the work, and `diskette doc` 
 - AC-17: `CLAUDE.md`'s Feature tickets section shall place the checklist before Out of Scope and name `.diskette/templates/feature.md` as the file that scaffolds its headings. (US-6)
 - AC-18: The `diskette doc` help text shall say that a spec or plan is written from a skeleton and that a project overrides it in `.diskette/templates/docs/`. (US-2, US-3, US-5)
 - AC-19: `CLAUDE.md`'s pre-pull-request check and the matching box in `.github/pull_request_template.md` shall name each type's bar: a feature's spec Acceptance Criteria, a bug's Expected result, and a task's or an epic's Done when. (US-7)
+- AC-20: When a body holds italic text written with underscores or with asterisks, the board's editor shall save it with the delimiter it was written with. (US-8)
+- AC-21: When a hint is inside bold or italic text, the board's editor shall save the hint inside that bold or italic text, as written. (US-8)
+- AC-22: When the body of a ticket filed from any of the four built-in ticket templates opens in the board's editor, the editor shall open it on the visual tab and save it back unchanged. (US-1, US-8)
 
 ## Design
 
@@ -80,6 +86,10 @@ The `Long` text of `docCmd` in `internal/cli/doc.go` says that a spec or plan is
 ### This repo's override and CLAUDE.md
 
 `.diskette/templates/feature.md` is a new file, not ignored by `.diskette/.gitignore`, holding the Feature block of the templates document that includes the checklist. `CLAUDE.md`'s Feature tickets section changes "after Acceptance Criteria and before Out of Scope" to "before Out of Scope" and says that `.diskette/templates/feature.md` scaffolds the headings. The list of 13 items and what each asks for stay in `CLAUDE.md` unchanged. The Tickets and pull requests line that checks the branch against "every line of the ticket's **Done when**" names each type's bar, and the box "Every line of the ticket's Done when is in this branch, or the ticket was split" in `.github/pull_request_template.md` follows it.
+
+### Editor round trip
+
+`web/src/composables/useEditorKit.js` adds two things to the editor's extensions. Italic keeps the delimiter it was parsed with (`_` or `*`, read from the Markdown token) and writes that delimiter back; italic typed in the editor keeps writing `*`. A hint keeps the bold and italic marks around it, so the Markdown writer puts it inside them. `fidelity` is unchanged; the four built-in templates pass it (AC-22), which `web/tests/useEditorKit.test.js` checks over the fixtures copied from them.
 
 ### Tests
 
@@ -112,6 +122,11 @@ Go tests in `internal/domain/domain_test.go` cover the four ticket bodies (headi
 - **Expectations:** a feature filed in the scratch project has the checklist before Out of Scope with the 13 headings, `CLAUDE.md` says what AC-17 and AC-19 state, the pull request template says what AC-19 states, and the help text says what AC-18 states.
 - **Verified when:** the filed ticket's headings run Goal, Need / Pain / Gain, Business Value, Feature checklist, its 13 `####` headings in `CLAUDE.md`'s order, Out of Scope, Additional information; `grep -n "before Out of Scope" CLAUDE.md` finds the Feature tickets line and the same line names `.diskette/templates/feature.md`; `diskette doc --help` mentions the skeleton and `.diskette/templates/docs/`; and the pre-pull-request line in `CLAUDE.md` and the Checks box in `.github/pull_request_template.md` each name a feature's spec criteria, a bug's Expected result and a task's or an epic's Done when.
 
+### VP-6: Editor round trip (covers AC-20, AC-21, AC-22)
+- **Preconditions:** the web tests on the branch, and the board serving the scratch project in the foreground.
+- **Expectations:** a story line in the approved form, a body with `*italic*`, and each of the four built-in templates open in the visual editor and save back unchanged.
+- **Verified when:** `npm --prefix web test` passes, including the fidelity tests over the four template fixtures and the italic and hint-in-mark cases; and in the board, a feature filed from the built-in template opens its body on the visual tab, and saving it after typing one word into Need / Pain / Gain changes only that line in the file.
+
 ## Amendments
 
-None yet.
+- 2026-11-12, implementation: US-8, AC-20, AC-21 and AC-22 added. The built-in feature template's Goal line did not survive the board editor's round trip: the editor saved `_italic_` as `*italic*` and dropped bold and italic around a hint, so a ticket filed from the template opened on the Markdown tab. The user chose to fix the editor in this ticket.
