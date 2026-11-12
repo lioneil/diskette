@@ -19,9 +19,10 @@ import (
 // A kind has no hyphen, so <code>-<kind>-<slug>.md splits back into its parts.
 var docKindPattern = regexp.MustCompile(`^[a-z][a-z0-9]*$`)
 
-// Doc adds a document of kind to the ticket's folder, headed with the ticket's title, and reports whether it
-// wrote one: when the ticket has a document of that kind already, that one is returned. A kind in local_kinds
-// is first added to the project's .gitignore, and its document goes in the <kind>/ folder of the ticket's folder.
+// Doc adds a document of kind to the ticket's folder, headed with the ticket's title, and reports whether it wrote
+// one. A spec or a plan gets its skeleton under the title, and any other kind only the title. When the ticket has a
+// document of that kind already, that one is returned. A kind in local_kinds is first added to the project's
+// .gitignore, and its document goes in the <kind>/ folder of the ticket's folder.
 func (s *Service) Doc(code, kind string) (api.DocFile, bool, error) {
 	var out api.DocFile
 	created := false
@@ -34,13 +35,37 @@ func (s *Service) Doc(code, kind string) (api.DocFile, bool, error) {
 			out = *existing
 			return nil
 		}
-		if _, err := store.Write(path, []byte("# "+t.Title+"\n"), ""); err != nil {
+		content := "# " + t.Title + "\n"
+		body, err := s.docSkeleton(kind, t)
+		if err != nil {
+			return err
+		}
+		if body = strings.ReplaceAll(body, "\r\n", "\n"); body != "" {
+			content += "\n" + strings.TrimRight(body, "\n") + "\n"
+		}
+		if _, err := store.Write(path, []byte(content), ""); err != nil {
 			return err
 		}
 		out, created = api.DocFile{Kind: kind, Path: s.rel(path)}, true
 		return nil
 	})
 	return out, created, err
+}
+
+// docSkeleton is the body a new document of kind starts with under its title: the spec skeleton for a spec, the
+// bugfix plan skeleton for the plan of a bug, the feature plan skeleton for any other plan, and an empty string for
+// any other kind. A project's .diskette/templates/docs/ file wins over the built-in one.
+func (s *Service) docSkeleton(kind string, t api.Ticket) (string, error) {
+	switch kind {
+	case "spec":
+		return s.readTemplate("docs/spec.md")
+	case "plan":
+		if t.Type == "bug" {
+			return s.readTemplate("docs/plan-bug.md")
+		}
+		return s.readTemplate("docs/plan.md")
+	}
+	return "", nil
 }
 
 // docSlot checks kind and returns code's ticket with its document of that kind, or, when it has none, the path a new

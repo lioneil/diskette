@@ -18,7 +18,7 @@ grep '^priority: Critical$' docs/dev/backlog/ABC-0001/ABC-0001-ticket-cache-the-
 stdin body.txt
 diskette edit ABC-0001 --body -
 grep 'Read the config once per request.' docs/dev/backlog/ABC-0001/ABC-0001-ticket-cache-the-config.md
-! grep '### User Story' docs/dev/backlog/ABC-0001/ABC-0001-ticket-cache-the-config.md
+! grep '### Goal' docs/dev/backlog/ABC-0001/ABC-0001-ticket-cache-the-config.md
 
 # a hand-written ticket with an unquoted colon in its title and a field diskette does not know
 mkdir docs/dev/todo/ABC-0007

@@ -7,9 +7,17 @@ const read = (path) => readFileSync(new URL(path, import.meta.url), 'utf8');
 const { createEditor, fidelity, linkAddress } = useEditorKit();
 
 describe('fidelity', () => {
-  for (const name of ['plain', 'tasks', 'template-feature', 'template-bug', 'template-task']) {
-    it(`opens ${name}.md visually and gives it back unchanged`, () => {
-      const body = read(`./fixtures/${name}.md`);
+  for (const path of [
+    './fixtures/plain.md',
+    './fixtures/tasks.md',
+    '../../internal/domain/templates/feature.md',
+    '../../internal/domain/templates/bug.md',
+    '../../internal/domain/templates/task.md',
+    '../../internal/domain/templates/epic.md',
+    '../../.diskette/templates/feature.md',
+  ]) {
+    it(`opens ${path} visually and gives it back unchanged`, () => {
+      const body = read(path);
       const { serialized, isMarkdownNeeded } = fidelity(body);
       expect(isMarkdownNeeded).toBe(false);
       expect(serialized.trimEnd()).toBe(body.trimEnd());
@@ -23,18 +31,92 @@ describe('fidelity', () => {
   it('ignores trailing whitespace', () => {
     expect(fidelity('One line.\n\n\n').isMarkdownNeeded).toBe(false);
   });
+
+  const keeps = (body) => {
+    const { serialized, isMarkdownNeeded } = fidelity(body);
+    expect(isMarkdownNeeded).toBe(false);
+    expect(serialized.trimEnd()).toBe(body.trimEnd());
+  };
+
+  it('keeps italic written with underscores', () => {
+    keeps('**As a team lead**, _I want to export_, **so that** _I can share_.\n');
+  });
+
+  it('keeps italic written with asterisks', () => {
+    keeps('**As a team lead**, *I want to export*, **so that** *I can share*.\n');
+  });
+
+  it('keeps both italic delimiters in one paragraph', () => {
+    keeps('_one_ and *two*\n');
+  });
+
+  it('keeps a hint inside bold and italic', () => {
+    keeps('**As a <specific role>**, _I want <capability>_, **so that** _<benefit>_.\n');
+  });
+
+  it('keeps bold around inline code', () => {
+    keeps('**`code`** here\n');
+  });
+
+  it('keeps bold and italic around struck text', () => {
+    keeps('**~~x~~** and *~~x~~*\n');
+  });
+
+  it('keeps italic that touches a word with the delimiter that parses', () => {
+    keeps('_foo_.bar and *foo*bar\n');
+  });
+
+  const saveAfter = (body, edit) => {
+    const editor = createEditor(body);
+    edit(editor);
+    const markdown = editor.getMarkdown().trimEnd();
+    editor.destroy();
+    return markdown;
+  };
+
+  it('writes asterisks when an edit puts a letter against underscore italic', () => {
+    const unItalic = saveAfter('_foobar_\n', (editor) => {
+      editor.commands.setTextSelection({ from: 4, to: 7 });
+      editor.commands.toggleItalic();
+    });
+    expect(unItalic).toBe('*foo*bar');
+    const typed = saveAfter('_foo_\n', (editor) => {
+      editor.commands.setTextSelection(4);
+      editor.commands.unsetMark('italic');
+      editor.commands.insertContent('s');
+    });
+    expect(typed).toBe('*foo*s');
+  });
+
+  it('writes italic typed in the editor with asterisks', () => {
+    const editor = createEditor('word\n');
+    editor.commands.setTextSelection({ from: 1, to: 5 });
+    editor.commands.toggleItalic();
+    const markdown = editor.getMarkdown().trimEnd();
+    editor.destroy();
+    expect(markdown).toBe('*word*');
+  });
 });
 
 describe('hints', () => {
-  it('holds each comment, placeholder and written checkbox of the feature template as a hint', () => {
-    const editor = createEditor(read('./fixtures/template-feature.md'));
+  it('holds each comment and placeholder of the feature template as a hint', () => {
+    const editor = createEditor(read('../../internal/domain/templates/feature.md'));
     const hints = [];
     editor.state.doc.descendants((node) => {
       if (node.type.name === 'hint') hints.push(node.attrs.raw);
     });
     editor.destroy();
-    expect(hints.filter((raw) => raw.startsWith('<!--'))).toHaveLength(3);
+    expect(hints.filter((raw) => raw.startsWith('<!--'))).toHaveLength(7);
     expect(hints).toContain('<specific role>');
+  });
+
+  it('holds a written checkbox as a hint', () => {
+    const editor = createEditor('1. [ ] <!-- a criterion -->\n');
+    const hints = [];
+    editor.state.doc.descendants((node) => {
+      if (node.type.name === 'hint') hints.push(node.attrs.raw);
+    });
+    editor.destroy();
     expect(hints).toContain('[ ]');
   });
 });

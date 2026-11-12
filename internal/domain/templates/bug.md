@@ -1,30 +1,23 @@
-<!-- one-line summary of the bug; link the source report inline -->
+### Description
 
-### Steps to Reproduce
+<!-- a short paragraph: what goes wrong and where; link the source report -->
 
-1. <!-- exact step: full URL as a link, the input, who is logged in -->
-2. <!-- next action -->
-3. <!-- the action that triggers the failure -->
+### Steps to reproduce
 
-### Expected Result
+1. <!-- exact step with the real link, command or data, and who is logged in -->
+2. <!-- the action that triggers the failure -->
 
-<!-- what should happen -->
+### Current result
 
-### Actual Result
+<!-- what happens: the exact error string, exit code or wrong output -->
 
-<!-- what happens instead: the exact error string, status code or wrong behaviour, inlined -->
+### Expected result
 
-### Environment
+<!-- what should happen; cite the spec criterion when there is one, such as DEV-0201 AC-2 -->
 
-<!-- environment, browser and version, account: be specific -->
+### Additional information
 
-### Severity / Impact
-
-<!-- who is affected, how often, and whether there is a workaround -->
-
-### Additional Information
-
-- Error: `<exact message>`
-- Where: `path/to/file.ext:LINE` (if known)
-- Logs / screenshots: <link or reference>
-- Suspected cause: <a lead, or "unknown, to investigate">.
+- Feature: <!-- the ticket whose spec covers this behaviour, or "none" -->
+- Environment: <!-- version or commit, OS, browser and version, account -->
+- Severity: <!-- who is affected, how often, and the workaround if any -->
+- Logs / screenshots: <!-- link or reference, or N/A -->

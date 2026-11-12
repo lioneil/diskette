@@ -9,9 +9,13 @@ const count = (html, text) => html.split(text).length - 1;
 
 describe('markedHints', () => {
   it('renders the feature template comments as hint lines and its placeholders as hints', () => {
-    const html = markdown.parse(read('./fixtures/template-feature.md'));
+    const html = markdown.parse(read('../../internal/domain/templates/feature.md'));
     expect(count(html, '<p><span class="editor-hint">')).toBe(3);
+    expect(html).toContain(
+      `<li><p><span class="editor-hint">what this ticket leaves out, so reviewers don't expect it</span>`,
+    );
     expect(html).toContain('<span class="editor-hint">specific role</span>');
+    expect(html).toContain('<span class="editor-hint">capability</span>');
     expect(html).not.toContain('<!--');
     expect(html).not.toContain('&lt;');
   });

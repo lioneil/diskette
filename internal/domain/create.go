@@ -15,7 +15,7 @@ import (
 	"github.com/lioneil/diskette/internal/store"
 )
 
-//go:embed templates/*.md
+//go:embed templates/*.md templates/docs/*.md
 var templates embed.FS
 
 // NewTicket is a ticket to create. Body, when not blank, replaces the type's template. Column, when set, is the
@@ -130,14 +130,20 @@ func (s *Service) mint() (string, error) {
 
 // template is .diskette/templates/<type>.md when present, else the built-in one, else an empty body.
 func (s *Service) template(typ string) (string, error) {
-	data, err := os.ReadFile(filepath.Join(s.cfg.StateDir(), "templates", typ+".md"))
+	return s.readTemplate(typ + ".md")
+}
+
+// readTemplate is .diskette/templates/<rel> when that file exists, else the built-in templates/<rel>, else an empty
+// string. A read error other than a missing file is returned.
+func (s *Service) readTemplate(rel string) (string, error) {
+	data, err := os.ReadFile(filepath.Join(s.cfg.StateDir(), "templates", filepath.FromSlash(rel)))
 	if err == nil {
 		return string(data), nil
 	}
 	if !errors.Is(err, fs.ErrNotExist) {
 		return "", err
 	}
-	data, err = templates.ReadFile("templates/" + typ + ".md")
+	data, err = templates.ReadFile("templates/" + rel)
 	if err != nil {
 		return "", nil
 	}

@@ -1,7 +1,16 @@
 ### Goal
 
-<!-- the outcome this epic delivers -->
+<!-- the outcome this epic delivers, in one or two sentences -->
+
+### Business Value
+
+<!-- the problem it solves and what that is worth -->
+
+### Done when
+
+- [ ] <!-- an observable result that closes the epic: a capability users have, or a metric -->
 
 ### Scope
 
-- <!-- a feature, task or bug this epic groups -->
+- In: <!-- the themes it covers -->
+- Out: <!-- what it leaves to other epics -->
