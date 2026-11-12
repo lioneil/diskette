@@ -354,9 +354,9 @@ Covered by: `SettingsModal.test.js`, User Testing Guide steps 9, 10, 12 and 13.
 
 ### Testing
 
-- [ ] **Unit** · the layout rule at 459, 460, 679, 680, 1200 and on a phone, and reactive across a resize; `PageBody` with `top` and `pane` only; `TicketMetaList` one and two pairs; `SettingsModal` with no Ticket drawer section.
-- [ ] **Feature** · N/A: the board is checked running, in the User Testing Guide.
-- [ ] **Verification** · Spec VP-5, and VP-4 again for the pane: tick only after each Verified when holds.
+- [x] **Unit** · the layout rule at 459, 460, 679, 680, 1200 and on a phone, and reactive across a resize; `PageBody` with `top` and `pane` only; `TicketMetaList` one and two pairs; `SettingsModal` with no Ticket drawer section.
+- [x] **Feature** · N/A: the board is checked running, in the User Testing Guide.
+- [x] **Verification** · Spec VP-5, and VP-4 again for the pane: tick only after each Verified when holds. On 2026-11-12: lint clean, lint:rules 247/247, vitest 124 files and 1068 tests passed, build ok; the grep of `web/src` for the removed names found none; the User Testing Guide steps 1 to 15 driven on a scratch board at 760, 480 and 390 px and in the dark theme, all passing. The look in both themes and the read-only board on a second device: Needs you.
 
 ##### Manual *(covers VP-5)*
 1. `npm --prefix /storage/development/lioneil/diskette/web run lint`, `npm --prefix /storage/development/lioneil/diskette/web run lint:rules`, `npm --prefix /storage/development/lioneil/diskette/web test` and `npm --prefix /storage/development/lioneil/diskette/web run build`, each as its own command: all pass.
@@ -364,7 +364,7 @@ Covered by: `SettingsModal.test.js`, User Testing Guide steps 9, 10, 12 and 13.
 
 ## User Testing Guide
 
-*Unrehearsed since the side pane change of 2026-11-12: steps 9 to 16 are new or renumbered.*
+*Rehearsed 2026-11-12: driven once, 1 step corrected (step 13) and re-driven. The 390 px check in step 12 was driven in a 390 px frame, since the window could not be resized.*
 *Needs you: Walkthrough step 16 (a second device on your network, for the read-only board), and your own look at both themes in step 15.*
 
 ### Setup
@@ -385,7 +385,7 @@ Covered by: `SettingsModal.test.js`, User Testing Guide steps 9, 10, 12 and 13.
 10. Open http://127.0.0.1:7791/board/DEV-0063, whose description is long, and scroll the drawer body to the bottom: the pane's fields stay at the top of the pane the whole way, past Links and Comments. Scroll back up. Add the labels `accessibility` and `keyboard` with `L`: the four labels wrap onto more lines inside the Labels row, and the popover stays where it opened. Remove `keyboard`, then `accessibility`, with their × buttons: the popover does not move between the two clicks, and the Labels row reads ui, drawer again.
 11. Click the description's text: the editor opens in the left column and the pane stays where it is. Press Escape to close the editor. Click the Type chip, press Escape to close its menu, then press Tab until the description has the focus: it shows an accent outline ring round its text.
 12. Drag the drawer back to 480 px: the fields are a bordered card under the title again, two pairs per row, and the description is under the card at the drawer's full width. Narrow the window to about 390 px: the card shows one pair per row in the same order, and the page does not scroll sideways. Widen the window again.
-13. Open Settings from the account button at the bottom of the sidebar: it has no "Ticket drawer" section and no Fields choice. Close it. In the browser's developer console, run `localStorage.setItem('diskette.drawer.fields', 'wrap')` and reload the page, then drag the drawer to about 760 px: the fields are still in the side pane. Run `localStorage.removeItem('diskette.drawer.fields')`.
+13. Close the drawer, then open Settings from the account button at the bottom of the sidebar (with the drawer open, the first click only closes the drawer): it has no "Ticket drawer" section and no Fields choice. Close it. In the browser's developer console, run `localStorage.setItem('diskette.drawer.fields', 'wrap')` and reload the page, then drag the drawer to about 760 px: the fields are still in the side pane. Run `localStorage.removeItem('diskette.drawer.fields')`.
 14. In a terminal in `/tmp/diskette-board`, run `/tmp/diskette edit DEV-0063 --points ""`: within a second, DEV-0063's Points chip reads "No points" on the open board without a reload. Run `/tmp/diskette edit DEV-0063 --points 5` to put it back.
 15. Switch to the dark theme in Settings and repeat steps 1, 2 and 9: the card's border, the pane's fill and border, the labels and the placeholders are told apart and readable.
 16. Read-only, on a second device such as a phone: stop the server, start it with `/tmp/diskette serve --port 7791 --host <this machine's LAN address>` (find it with `hostname -I`), and open `http://<LAN address>:7791/board/DEV-0005` on the other device: the same card with the same rows in the same order, the values as plain text, with the placeholders, and none opens a menu or a popover.

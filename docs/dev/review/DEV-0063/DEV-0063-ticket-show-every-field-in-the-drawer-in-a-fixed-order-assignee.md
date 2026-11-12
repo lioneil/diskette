@@ -4,7 +4,7 @@ type: feature
 priority: Medium
 reporter: lioneil
 created: 2026-11-02T00:55:19+08:00
-updated: 2026-11-12T08:31:16+08:00
+updated: 2026-11-12T08:49:47+08:00
 points: 8
 sprint: SPRINT-0004
 rank: 19121
@@ -32,8 +32,8 @@ As someone working tickets in the drawer, I want every field in the same place o
 4. [x] The Add menu ("Add a field") is removed, with the code that only it used (`lateItems`, `pickLate`, `ADD_LABEL`, `ADD_ICON` and the `late` menu in `useTicketFields.js` and `TicketMeta.vue`).
 5. [x] Points, Due date and Labels open their popovers from their chips whether set or empty, as they do today once set.
 6. [x] `A`, `P` and `L` open the Assignee, Priority and Labels fields as today.
-7. [ ] The fields and the stamps (who opened the ticket, when it last changed) show as label and value rows. When the drawer is 680 px or wider, they are in a 248 px side pane the full height of the drawer body, which stays in view while the body scrolls. Narrower, or on a phone, they are a full width card under the title, with two label and value pairs per row from 460 px and one below that or on a phone. Links, Documents and Comments stay full width below the description.
-8. [ ] The description no longer wraps round the fields, and the Settings modal has no "Ticket drawer" Fields choice: the side pane is the only wide layout. The code only those used is removed.
+7. [x] The fields and the stamps (who opened the ticket, when it last changed) show as label and value rows. When the drawer is 680 px or wider, they are in a 248 px side pane the full height of the drawer body, which stays in view while the body scrolls. Narrower, or on a phone, they are a full width card under the title, with two label and value pairs per row from 460 px and one below that or on a phone. Links, Documents and Comments stay full width below the description.
+8. [x] The description no longer wraps round the fields, and the Settings modal has no "Ticket drawer" Fields choice: the side pane is the only wide layout. The code only those used is removed.
 
 ### Feature checklist
 
