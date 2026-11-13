@@ -1,8 +1,9 @@
 name: ci
 
-# Runs only when started by hand from the Actions tab, on Linux.
+# Runs when started by hand from the Actions tab, and from the Dependabot merge workflow, on Linux.
 on:
   workflow_dispatch:
+  workflow_call:
 
 permissions:
   contents: read
