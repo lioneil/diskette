@@ -16,7 +16,7 @@ The board and the palette have the same defect, and the user added them to this 
 4. Open http://localhost:7759/planning in Chrome and click DEV-0131's row in SPRINT-0004. The drawer opens at `/planning/DEV-0131`.
 5. Press Ctrl+P, type `DEV-0001`, press Enter. DEV-0001 is in SPRINT-0001, a closed sprint whose rows are collapsed, so it has no row.
 6. **Observed (broken):** the address is `/board/DEV-0001`, so the palette left the Planning page. Escape closes the drawer to `/board`, and `document.activeElement` is `body`: DEV-0001 has no card on the board either.
-7. **Observed (broken), J and K:** open http://localhost:7759/planning again, collapse SPRINT-0004 with its chevron ("Tickets of Epics, Planning filters and the last of the migration"), and click DEV-0081's row in the Backlog group. Press J: the drawer shows DEV-0126, which is in SPRINT-0004 and so has no row. Press Escape: the address is `/planning` and `document.activeElement` is `body`. Expand SPRINT-0004 again afterwards, since the collapse is kept in browser storage.
+7. **Observed (broken), J and K:** open http://localhost:7759/planning again, collapse SPRINT-0004 with its chevron ("Tickets of Epics, Planning filters and the last of the migration"), and click DEV-0081's row in SPRINT-0005, the group under it. Press J: the drawer shows DEV-0126, which is in SPRINT-0004 and so has no row. Press Escape: the address is `/planning` and `document.activeElement` is `body`. Expand SPRINT-0004 again afterwards, since the collapse is kept in browser storage.
 8. **Expected (fixed):** step 5 opens `/planning/DEV-0001`, and Escape closes to `/planning` with focus on DEV-0131's row. On the board, closing on a ticket with no card puts focus on the card the drawer opened on, or on the board's first card.
 
 Reproduced 2026-11-13 on a build of `e1bd77d`: in steps 1 to 6 the palette opened `/board/DEV-0001`, and after Escape the address was `/board` and `document.activeElement` was `BODY`; in step 7, after Escape on DEV-0126, the address was `/planning` and `document.activeElement` was `BODY`.
@@ -126,12 +126,15 @@ Update the JSDoc sentence "When it closes, focus goes back to the card that open
 
 ## Verification
 
-- [ ] Planning, failing tests first: `cd web && npx vitest run tests/usePlanningNavigation.test.js` fails at the focus assertion before the fix. The fixture gives DEV-0009's row `tabindex="-1"` and DEV-0010's `tabindex="0"`, so a fallback to the Tab stop is told apart from a fallback to the first row. The cases: the drawer opens on DEV-0009 (route code `''` then `DEV-0009`), moves to DEV-0099, which has no row, and closes: focus is on DEV-0009's row. The drawer opens on DEV-0098 and moves to DEV-0099, neither with a row, and closes: focus is on DEV-0010's row, the Tab stop. The existing case, closing on DEV-0010 after opening on it, still focuses DEV-0010.
-- [ ] Board, failing tests first: `cd web && npx vitest run tests/useBoardScroll.test.js` fails at the focus assertion before the fix. It mounts a small component with `createApp` and `h`, the way `web/tests/KanbanCard.test.js` mounts, whose setup calls `useBoardScroll(board)` on a `board` ref holding a div with two cards, `<button data-card="DEV-0003">` and `<button data-card="DEV-0004">`, with `vue-router` mocked the way `web/tests/useTicketRoute.test.js` mocks it and a reactive route. The cases: open on DEV-0004, move to DEV-0099, close: focus is on DEV-0004. Open on DEV-0098, move to DEV-0099, close: focus is on DEV-0003, the first card. Open and close on DEV-0004: focus is on DEV-0004.
-- [ ] Palette, failing test first: `cd web && npx vitest run tests/useCommandPalette.test.js` fails before the fix. With the route at `/planning`, `openTicket('DEV-0001')` pushes `{ path: '/planning/DEV-0001' }`. With the route at `/board` and the query `{ 'assignee[0]': 'lioneil' }` (the board's filters sit in the address as indexed keys, which `pickFilterQuery` in `web/src/composables/useFilterQuery.js` keeps), it pushes `{ path: '/board/DEV-0001', query: { 'assignee[0]': 'lioneil' } }`.
-- [ ] Regression tests pass: `cd web && npx vitest run tests/usePlanningNavigation.test.js tests/useBoardScroll.test.js tests/useCommandPalette.test.js` passes after the fix.
-- [ ] Happy path still works: `cd web && npm test`, `npm run lint` and `npm run build` pass, and `go build ./cmd/diskette` passes.
-- [ ] Repro, at the user's Review, in Chrome, on a scratch copy of this repo's tickets:
+- [x] Planning, failing tests first: `cd web && npx vitest run tests/usePlanningNavigation.test.js` fails at the focus assertion before the fix. The fixture gives DEV-0009's row `tabindex="-1"` and DEV-0010's `tabindex="0"`, so a fallback to the Tab stop is told apart from a fallback to the first row. The cases: the drawer opens on DEV-0009 (route code `''` then `DEV-0009`), moves to DEV-0099, which has no row, and closes: focus is on DEV-0009's row. The drawer opens on DEV-0098 and moves to DEV-0099, neither with a row, and closes: focus is on DEV-0010's row, the Tab stop. The existing case, closing on DEV-0010 after opening on it, still focuses DEV-0010.
+- [x] Board, failing tests first: `cd web && npx vitest run tests/useBoardScroll.test.js` fails at the focus assertion before the fix. It mounts a small component with `createApp` and `h`, the way `web/tests/KanbanCard.test.js` mounts, whose setup calls `useBoardScroll(board)` on a `board` ref holding a div with two cards, `<button data-card="DEV-0003">` and `<button data-card="DEV-0004">`, with `vue-router` mocked the way `web/tests/useTicketRoute.test.js` mocks it and a reactive route. The cases: open on DEV-0004, move to DEV-0099, close: focus is on DEV-0004. Open on DEV-0098, move to DEV-0099, close: focus is on DEV-0003, the first card. Open and close on DEV-0004: focus is on DEV-0004.
+- [x] Palette, failing test first: `cd web && npx vitest run tests/useCommandPalette.test.js` fails before the fix. With the route at `/planning`, `openTicket('DEV-0001')` pushes `{ path: '/planning/DEV-0001' }`. With the route at `/board` and the query `{ 'assignee[0]': 'lioneil' }` (the board's filters sit in the address as indexed keys, which `pickFilterQuery` in `web/src/composables/useFilterQuery.js` keeps), it pushes `{ path: '/board/DEV-0001', query: { 'assignee[0]': 'lioneil' } }`.
+- [x] Regression tests pass: `cd web && npx vitest run tests/usePlanningNavigation.test.js tests/useBoardScroll.test.js tests/useCommandPalette.test.js` passes after the fix.
+- [x] Happy path still works: `cd web && npm test`, `npm run lint` and `npm run build` pass, and `go build ./cmd/diskette` passes.
+- [x] Repro, at the user's Review, in Chrome, on a scratch copy of this repo's tickets (driven by an agent on 2026-11-13; AC12 of DEV-0052: pass (VP-1); AC 11 of DEV-0004: pass (VP-5)):
+
+  *Rehearsed 2026-11-13: driven once, 1 step corrected and re-driven (step 7 named DEV-0081's group as the Backlog; it is SPRINT-0005).*
+  *Needs you: nothing; every step runs in a shell and in Chrome.*
 
   1. Build the board and the binary from this branch: `cd /storage/development/lioneil/diskette/web && npm run build && cd .. && go build -o /tmp/diskette-focus-bin ./cmd/diskette`.
   2. Make the scratch project: `rm -rf /tmp/diskette-focus && mkdir /tmp/diskette-focus && cp -r /storage/development/lioneil/diskette/.diskette /storage/development/lioneil/diskette/docs /tmp/diskette-focus/ && rm -f /tmp/diskette-focus/.diskette/lock /tmp/diskette-focus/.diskette/state.sqlite* && cd /tmp/diskette-focus && git init -q && /tmp/diskette-focus-bin reindex --force`.
@@ -139,10 +142,24 @@ Update the JSDoc sentence "When it closes, focus goes back to the card that open
   4. Open http://localhost:7759/planning and click DEV-0131's row in SPRINT-0004. The drawer opens at `/planning/DEV-0131`.
   5. Press Ctrl+P, type `DEV-0001`, press Enter. The address reads `/planning/DEV-0001` and the Planning page stays under the drawer.
   6. Press Escape. The address reads `/planning`, and DEV-0131's row has the focus ring.
-  7. Collapse SPRINT-0004 with its chevron ("Tickets of Epics, Planning filters and the last of the migration"), and click DEV-0081's row in the Backlog group. Press J: the drawer shows DEV-0126, which has no row while SPRINT-0004 is collapsed. Press Escape. The address reads `/planning`, and DEV-0081's row has the focus ring. Expand SPRINT-0004 again.
+  7. Collapse SPRINT-0004 with its chevron ("Tickets of Epics, Planning filters and the last of the migration"), and click DEV-0081's row in SPRINT-0005, the group under it. Press J: the drawer shows DEV-0126, which has no row while SPRINT-0004 is collapsed. Press Escape. The address reads `/planning`, and DEV-0081's row has the focus ring. Expand SPRINT-0004 again.
   8. Open http://localhost:7759/board, click DEV-0131's card in Done, press Ctrl+P, type `DEV-0001`, press Enter, then press Escape. The address reads `/board`, and DEV-0131's card has the focus ring.
   9. Stop the server with Ctrl+C, then `rm -rf /tmp/diskette-focus /tmp/diskette-focus-bin /tmp/diskette-focus-before`.
 
 ## Noticed, unchanged
 
 Other links that open a ticket also hard-code `/board/<code>` and so leave the Planning page: a linked ticket in the drawer (`web/src/components/ticket/TicketLinks.vue`, the `router-link` in the links list), a saved new ticket (`web/src/composables/useNewTicketModal.js`, the `router.push` after save), the epic breadcrumb (`web/src/composables/useTicketBreadcrumbs.js`, the epic crumb's `link`) and ticket links in Markdown (`web/src/composables/useMarkdown.js`, the ticket and document routes). The user decides whether they join this ticket.
+
+## Evidence
+
+2026-11-13:
+
+- Failure seen: usePlanningNavigation.test.js, returns focus to the row the drawer opened on when it closes on a ticket with no row: expected <body> to be DEV-0009's row.
+- Failure seen: useBoardScroll.test.js, focuses the card the drawer opened on when the ticket it shows has no card: expected <body> to be <button data-card="DEV-0004">.
+- Failure seen: useCommandPalette.test.js, opens the ticket over the Planning page when used there: expected `{ path: '/planning/DEV-0001' }`, received "/board/DEV-0001".
+- The whole-ticket review (Opus) found two more defects, fixed in `c0a0e5a`, each test first:
+  - Failure seen: useBoardScroll.test.js, skips a card in a collapsed lane and focuses the card the drawer opened on: expected DEV-0004, received `<button data-card="DEV-0005">` (the hidden card).
+  - Failure seen: useBoardScroll.test.js, skips a collapsed lane when it falls back to the first card: expected DEV-0003, received `<button data-card="DEV-0001">`.
+  - Failure seen: useBoardScroll.test.js, focuses the card of a ticket that was already open when the board mounted: expected DEV-0004, received `<button data-card="DEV-0003">`.
+  - Failure seen: usePlanningNavigation.test.js, returns focus to the row of a ticket that was already open when the page mounted: expected DEV-0009's row, received DEV-0010's.
+- Fresh run at `c0a0e5a`: the three regression files 17 tests passed; `npm test` 131 files, 1121 tests passed; `npm run lint` exit 0; `npm run build` exit 0 (124 KB gzipped); `go build ./cmd/diskette` exit 0; `diskette check` no problems.
