@@ -56,7 +56,7 @@ A group is an `article` labelled by its heading. A sprint's group head holds the
 
 ### Rows
 
-A row is a `button` in a list item: a drag handle (`aria-hidden`, shown on hover and focus for a writer, absent on a closed sprint and for a reader, inert until DEV-0053), the type glyph, the code, the title, the column's status dot and name, the priority mark, the assignee avatar (or the unassigned avatar) and a points badge that a ticket without points does not have. Rows are one Tab stop through roving `tabindex`; Up, Down, Home and End move between the rows shown in the list the row belongs to, skipping collapsed groups; Enter and click open the ticket. A second list (the closed sprints' rows) is its own Tab stop. Closing the drawer returns focus to the row that opened it.
+A row is a `button` in a list item: a drag handle (`aria-hidden`, shown on hover and focus for a writer, absent on a closed sprint and for a reader, inert until DEV-0053), the type glyph, the code, the title, the column's status dot and name, the priority mark, the assignee avatar (or the unassigned avatar) and a points badge that a ticket without points does not have. Rows are one Tab stop through roving `tabindex`; Up, Down, Home and End move between the rows shown in the list the row belongs to, skipping collapsed groups; Enter and click open the ticket. A second list (the closed sprints' rows) is its own Tab stop. Closing the drawer returns focus to the row of the ticket it shows, or to the row of the ticket it opened on when that ticket has no row, or to the row that takes Tab.
 
 ### Writes
 
@@ -135,7 +135,7 @@ Each subsection of the ticket's checklist and the criteria and checks that cover
 ### VP-1: The route, the sidebar entry and the drawer route (AC1, AC12)
 
 - **Preconditions:** a served scratch project with one active sprint and some tickets in it; the unit tests for `useTicketRoute` and `useCurrentView`.
-- **Expectations:** the sidebar's Views navigation lists Board then Planning with its drawing, Planning has `aria-current="page"` on `/planning` and on `/planning/<code>`, the Board entry has it only on `/board` paths, and "Sprints" is gone from Later. A click on a row opens `/planning/<code>` with the drawer over the page, Escape or the close button returns to `/planning`, and focus is on that row.
+- **Expectations:** the sidebar's Views navigation lists Board then Planning with its drawing, Planning has `aria-current="page"` on `/planning` and on `/planning/<code>`, the Board entry has it only on `/board` paths, and "Sprints" is gone from Later. A click on a row opens `/planning/<code>` with the drawer over the page, Escape or the close button returns to `/planning`, and focus is on that row. The palette opens a ticket at `/planning/<code>`. A drawer that J, K or the palette moved to a ticket with no row closes with focus on the row of the ticket it opened on, or on the row that takes Tab when that row is gone.
 - **Verified when:** `npm test` passes the route tests and the Manual steps show the address, the drawer and the focus ring as described.
 
 ### VP-2: Groups, order, heads, tallies and rows (AC2, AC3, AC4, AC5)
@@ -201,4 +201,4 @@ Each subsection of the ticket's checklist and the criteria and checks that cover
 ## Amendments
 
 - 2026-11-13, bug DEV-0071: AC17 added. The spec listed a row's parts and the Plan a sprint key cap and said nothing about the names a screen reader reads: a row read the assignee's initials, a bare number for the points and nothing for the type, and the button read "Plan a sprint N".
-- 2026-11-13, bug DEV-0072: AC12 changed from "when the user opens a ticket from a row, then the ticket drawer opens over the page at `/planning/<code>`, closing it returns to `/planning`, and focus returns to the ticket's row" to the palette opening the ticket over the page and the three rows focus can go to. The spec said nothing about a drawer that J, K or the palette had moved to a ticket with no row: closing it left focus on the page body. The palette opened every ticket at `/board/<code>`, so it took the user off the Planning page.
+- 2026-11-13, bug DEV-0072: AC12 changed from "when the user opens a ticket from a row, then the ticket drawer opens over the page at `/planning/<code>`, closing it returns to `/planning`, and focus returns to the ticket's row" to the palette opening the ticket over the page and the three rows focus can go to. The spec said nothing about a drawer that J, K or the palette had moved to a ticket with no row: closing it left focus on the page body. The palette opened every ticket at `/board/<code>`, so it took the user off the Planning page. The Design's Rows paragraph and VP-1 changed to match.
