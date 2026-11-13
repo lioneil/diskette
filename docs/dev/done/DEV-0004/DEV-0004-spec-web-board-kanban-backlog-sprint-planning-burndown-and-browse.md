@@ -131,6 +131,7 @@ Every write in the browser, including the drawer's field dropdowns (DEV-0016); t
 8. The board works by keyboard alone, follows the light and dark themes, and has no sideways page scroll at 390px.
 9. `gofmt -l .` prints nothing, `go vet ./...` and `go test -count=1 ./...` pass, and `npm run build` passes in `web/`.
 10. A board card's link is named by what the card shows, with the type as a word, "<n> points" ("1 point") for the points and "assigned to <full name>" for the assignee where the card shows them. The app bar's search button is named "Search diskette": its key cap is hidden from screen readers, and `aria-keyshortcuts` names Ctrl+P and ⌘P.
+11. Given the ticket drawer open over the board, when it closes, then focus goes to the card of the ticket it shows; when that ticket has no card, to the card of the ticket it opened on; and when neither has a card, to the board's first card. The search palette opens a ticket over the page it is used on, at `/board/<code>` or `/planning/<code>`.
 
 ## Verification Plan
 
@@ -177,3 +178,4 @@ Every write in the browser, including the drawer's field dropdowns (DEV-0016); t
 ## Amendments
 
 - 2026-11-13, bug DEV-0071: AC 10 added. The spec listed a card's parts and the app bar's search button and said nothing about the names a screen reader reads: a card read a bare number for its points, the assignee's initials and nothing for the type, and the search button read "Search diskette Ctrl P".
+- 2026-11-13, bug DEV-0072: AC 11 added. The spec said focus returns to the card that opened the drawer and nothing about a drawer showing a ticket with no card, such as one the palette opened that a filter hides: closing it left focus on the page body. The palette opened every ticket at `/board/<code>`, which took the user off the Planning page.
