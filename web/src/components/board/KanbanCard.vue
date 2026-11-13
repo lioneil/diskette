@@ -14,6 +14,8 @@ import ListItem from '@/components/containers/ListItem.vue';
 import PriorityMark from '@/components/ticket/PriorityMark.vue';
 import Sheet from '@/components/containers/Sheet.vue';
 import TypeGlyph from '@/components/ticket/TypeGlyph.vue';
+import VisuallyHidden from '@/components/display/VisuallyHidden.vue';
+import { useAvatar } from '@/composables/useAvatar.js';
 import { useFormat } from '@/composables/useFormat.js';
 import { useTicketRoute } from '@/composables/useTicketRoute.js';
 
@@ -23,7 +25,8 @@ const props = defineProps({
 });
 
 const { code } = useTicketRoute();
-const { count } = useFormat();
+const { cap, count } = useFormat();
+const { name } = useAvatar(() => props.ticket.assignee);
 
 const selected = computed(() => code.value === props.ticket.code);
 </script>
@@ -42,9 +45,13 @@ const selected = computed(() => code.value === props.ticket.code);
         <Flex align="center" justify="space-between" gap="small" class="kanban-card-top">
           <Flex tag="span" align="center" gap="small">
             <TypeGlyph :ticket-type="ticket.type" />
+            <VisuallyHidden>{{ cap(ticket.type) }}</VisuallyHidden>
             {{ ticket.code }}
           </Flex>
-          <Badge v-if="ticket.points" :title="`${ticket.points} points`">{{ ticket.points }}</Badge>
+          <Badge v-if="ticket.points" aria-hidden="true" :title="count(ticket.points, 'point')">{{
+            ticket.points
+          }}</Badge>
+          <VisuallyHidden v-if="ticket.points">{{ count(ticket.points, 'point') }}</VisuallyHidden>
         </Flex>
         <p class="kanban-card-title">{{ ticket.title }}</p>
         <Flex v-if="ticket.labels?.length" wrap gap="x-small">
@@ -75,7 +82,8 @@ const selected = computed(() => code.value === props.ticket.code);
               <template #icon><IconFileText size="small" /></template>
             </CountStat>
           </Flex>
-          <Avatar v-if="ticket.assignee" :handle="ticket.assignee" />
+          <Avatar v-if="ticket.assignee" aria-hidden="true" :handle="ticket.assignee" />
+          <VisuallyHidden v-if="ticket.assignee">assigned to {{ name }}</VisuallyHidden>
         </Flex>
       </Flex>
     </Sheet>
