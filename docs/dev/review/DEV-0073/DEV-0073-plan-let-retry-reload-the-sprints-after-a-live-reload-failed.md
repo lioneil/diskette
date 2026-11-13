@@ -135,8 +135,9 @@ Give `untilNewest` a JSDoc block with `@param` and `@returns` the way `accept` h
   - `useSprintWrites.test.js`, "plans a sprint and resolves once the newest list holds it, when a live reload overtook its own": `api.createSprint` resolves `{ code: 'SPRINT-0004' }`; after `load()`, set `api.listSprints` so its first call is held and its second is held; take `useSprints` from `await import('@/composables/useSprints.js')` (the same module copy `load` imported); `const planned = writes.plan({ name: 'Next' }).then(() => sprints.value.map((sprint) => sprint.code))`; flush; `useSprints().reloadSprints()` (the live reload); resolve the first with `[]`; flush; resolve the second with `[{ code: 'SPRINT-0004', state: 'planned' }]`. Expect `await planned` to equal `['SPRINT-0004']`. On `4f206a7` it is `[]`.
 - [x] Regression tests pass: `cd web && npx vitest run tests/useSprints.test.js tests/usePlanning.test.js tests/useSprintWrites.test.js` passes after the fix.
 - [x] Happy path still works: `cd web && npm test`, `npm run lint` and `npm run build` pass, and `go build ./cmd/diskette` passes.
-- [ ] Repro, at the user's Review, in Chrome, on a scratch project (VP-4 of DEV-0052, the error state's Retry):
+- [x] Repro, at the user's Review, in Chrome, on a scratch project (driven by an agent on 2026-11-13; DEV-0052 VP-4, the error state's Retry: pass; DEV-0052 AC7, focus after a write while a live reload overtakes it: pass by `useSprintWrites.test.js`):
 
+  *Rehearsed 2026-11-13: driven once, 2 steps corrected and re-driven (step 6 said the failed reload shows the error during the hold, and Chrome sends that request only after the held one answers; a step that pressed Retry during the hold was dropped, since Chrome cannot set it up).*
   *Needs you: nothing; every step runs in a shell and in Chrome. A Retry pressed while the first request is still held cannot be set up in Chrome, which holds the live reload's request behind it; the test "sends a new request when asked while an overtaken first load is still running" covers that case.*
 
   1. Build the board and the binary from this branch: `cd /storage/development/lioneil/diskette/web && npm run build && cd .. && go build -o /tmp/diskette-retry-bin ./cmd/diskette`.
@@ -145,7 +146,7 @@ Give `untilNewest` a JSDoc block with `@param` and `@returns` the way `accept` h
   4. In a second terminal, start the proxy in the foreground: `python3 -I /tmp/diskette-retry/slow-sprints-proxy.py 7759 7760 15`.
   5. Open http://localhost:7759/planning in Chrome. The skeleton shows, and the proxy prints `sprints request 1: held 15 s, then forwarded`.
   6. Within the 15 s, in a third terminal: `cd /tmp/diskette-retry && /tmp/diskette-retry-bin sprint edit SPRINT-0003 --name "x"`. The page keeps its skeleton: Chrome sends the live reload's request only once the held first request has answered.
-  7. When the 15 s are up, the proxy prints `sprints request 1: answered 200` and `sprints request 2: answered 503` together, and the page shows "Cannot load the sprints." and Retry. Press Retry. The proxy prints `sprints request 3: forwarded`, and the page shows the sprints One, Two and x.
+  7. When the 15 s are up, the proxy prints `sprints request 1: answered 200` and `sprints request 2: answered 503` together, and the page shows the 503 illustration, "Cannot load the sprints." and Retry. Press Retry. The proxy prints `sprints request 3: forwarded`, and the page shows the sprints One, Two and x.
   8. Stop the proxy and the server with Ctrl+C, then `rm -rf /tmp/diskette-retry /tmp/diskette-retry-bin`.
 
 ## Noticed, unchanged
@@ -166,3 +167,4 @@ Give `untilNewest` a JSDoc block with `@param` and `@returns` the way `accept` h
   - Failure seen: useSprints.test.js, resolves a reload once a newer request has answered: expected [] to deeply equal [ 'NEW' ].
   - Failure seen: useSprintWrites.test.js, plans a sprint and resolves once the newest list holds it, when a live reload overtook its own: expected [] to deeply equal [ 'SPRINT-0004' ].
 - Fresh run at `d012658`: the three regression files 23 tests passed; `npm test` 131 files, 1129 tests passed; `npm run lint` exit 0; `npm run build` exit 0 (124 KB gzipped); `go build ./cmd/diskette` exit 0; `diskette check` no problems.
+- Rehearsal re-drive of steps 5 to 7 on this branch's build: proxy log `18:33:13 sprints request 1: held 15 s, then forwarded`, `18:33:28 sprints request 1: answered 200`, `18:33:28 sprints request 2: answered 503`, `18:33:37 sprints request 3: forwarded` (after Retry); the page showed One, Two and x.
