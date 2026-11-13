@@ -29,6 +29,8 @@ const { cap, count } = useFormat();
 const { name } = useAvatar(() => props.ticket.assignee);
 
 const selected = computed(() => code.value === props.ticket.code);
+/** The ticket's points as a phrase, "1 point" or "3 points", for the badge's tooltip and the card's name. */
+const pointsLabel = computed(() => count(props.ticket.points, 'point'));
 </script>
 
 <template>
@@ -48,10 +50,8 @@ const selected = computed(() => code.value === props.ticket.code);
             <VisuallyHidden>{{ cap(ticket.type) }}</VisuallyHidden>
             {{ ticket.code }}
           </Flex>
-          <Badge v-if="ticket.points" aria-hidden="true" :title="count(ticket.points, 'point')">{{
-            ticket.points
-          }}</Badge>
-          <VisuallyHidden v-if="ticket.points">{{ count(ticket.points, 'point') }}</VisuallyHidden>
+          <Badge v-if="ticket.points" aria-hidden="true" :title="pointsLabel">{{ ticket.points }}</Badge>
+          <VisuallyHidden v-if="ticket.points">{{ pointsLabel }}</VisuallyHidden>
         </Flex>
         <p class="kanban-card-title">{{ ticket.title }}</p>
         <Flex v-if="ticket.labels?.length" wrap gap="x-small">

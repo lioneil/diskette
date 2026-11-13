@@ -1,5 +1,5 @@
 <script setup>
-import { useTemplateRef } from 'vue';
+import { computed, useTemplateRef } from 'vue';
 import ColumnStatus from '@/components/board/ColumnStatus.vue';
 import Block from '@/components/containers/Block.vue';
 import Flex from '@/components/containers/Flex.vue';
@@ -41,6 +41,9 @@ const { name } = useAvatar(() => props.ticket.assignee);
 const { toggleFor, menuFor, isOpenFor } = usePlanningRowMenu();
 const more = useTemplateRef('more');
 const { onContextmenu, onKeydown } = useContextMenu(() => menuFor(props.ticket.code), more);
+
+/** The ticket's points as a phrase, "1 point" or "3 points", for the badge's tooltip and the row's name. */
+const pointsLabel = computed(() => count(props.ticket.points, 'point'));
 </script>
 
 <template>
@@ -86,11 +89,12 @@ const { onContextmenu, onKeydown } = useContextMenu(() => menuFor(props.ticket.c
         <Flex tag="span" inline gap="none" class="planning-row-assignee">
           <Avatar v-if="ticket.assignee" :handle="ticket.assignee" aria-hidden="true" />
           <Avatar v-else nobody aria-hidden="true" />
-          <VisuallyHidden>{{ ticket.assignee ? `assigned to ${name}` : 'unassigned' }}</VisuallyHidden>
+          <VisuallyHidden v-if="ticket.assignee">assigned to {{ name }}</VisuallyHidden>
+          <VisuallyHidden v-else>unassigned</VisuallyHidden>
         </Flex>
         <Flex v-if="ticket.points" tag="span" inline gap="none" class="planning-row-points">
-          <Badge aria-hidden="true" :title="count(ticket.points, 'point')">{{ ticket.points }}</Badge>
-          <VisuallyHidden>{{ count(ticket.points, 'point') }}</VisuallyHidden>
+          <Badge aria-hidden="true" :title="pointsLabel">{{ ticket.points }}</Badge>
+          <VisuallyHidden>{{ pointsLabel }}</VisuallyHidden>
         </Flex>
       </Grid>
     </Button>
