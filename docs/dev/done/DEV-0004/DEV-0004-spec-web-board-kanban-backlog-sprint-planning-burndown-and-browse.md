@@ -130,6 +130,7 @@ Every write in the browser, including the drawer's field dropdowns (DEV-0016); t
 7. The binary serves the SPA from its embedded build with Brotli or gzip, immutable caching for hashed assets and `no-cache` for `index.html`; a deep link survives a reload; the build fails when the initial gzipped JavaScript passes 150 KB; a binary built without the SPA still runs the API and names `make web`.
 8. The board works by keyboard alone, follows the light and dark themes, and has no sideways page scroll at 390px.
 9. `gofmt -l .` prints nothing, `go vet ./...` and `go test -count=1 ./...` pass, and `npm run build` passes in `web/`.
+10. A board card's link is named by what the card shows, with the type as a word, "<n> points" ("1 point") for the points and "assigned to <full name>" for the assignee where the card shows them. The app bar's search button is named "Search diskette": its key cap is hidden from screen readers, and `aria-keyshortcuts` names Ctrl+P and ⌘P.
 
 ## Verification Plan
 
@@ -153,9 +154,9 @@ Every write in the browser, including the drawer's field dropdowns (DEV-0016); t
 - Expectations: files under the link roots are served with the safety headers; nothing else is.
 - Verified when: this ticket's spec is served as `text/markdown` with `Content-Security-Policy: sandbox`, and `/files/.diskette/config.yml`, `/files/go.mod` and `/files/docs/dev/../../go.mod` are 404.
 
-**VP-5: Board and ticket view (AC 5, AC 8)**
+**VP-5: Board and ticket view (AC 5, AC 8, AC 10)**
 - Preconditions: `serve` running in a copy of this repo, a browser at 1280px and at 390px.
-- Expectations: the board and every ticket read as described, by mouse and by keyboard, in both themes.
+- Expectations: the board and every ticket read as described, by mouse and by keyboard, in both themes; a card's accessible name reads its type, code, "<n> points", title and "assigned to <full name>", and the search button's reads "Search diskette" with its `aria-keyshortcuts`.
 - Verified when: each non-hidden column shows the tickets `diskette list` shows for it; filtering by type and sorting by priority reorder the cards; DEV-0004's drawer shows its fields, body, its spec as a section, and its links; the link to DEV-0016 in its body opens DEV-0016; reload on `/board/DEV-0004` reopens the drawer; clicking the scrim closes it; the drawer's copy buttons copy the absolute paths of the ticket and of its spec; Tab, Enter, Escape, ⌘K or Ctrl+K and ⌘⇧P or Ctrl+Shift+P reach and operate every control; Dark in Settings turns the board dark with readable contrast; at 390px `document.documentElement.scrollWidth` equals the viewport width.
 
 **VP-6: Live updates (AC 6)**
@@ -172,3 +173,7 @@ Every write in the browser, including the drawer's field dropdowns (DEV-0016); t
 - Preconditions: the branch checked out, Node installed.
 - Expectations: every local check passes.
 - Verified when: `gofmt -l .` prints nothing, `go vet ./...` and `go test -count=1 ./...` exit 0, and `npm run build` in `web/` exits 0 with the budget line under 150 KB.
+
+## Amendments
+
+- 2026-11-13, bug DEV-0071: AC 10 added. The spec listed a card's parts and the app bar's search button and said nothing about the names a screen reader reads: a card read a bare number for its points, the assignee's initials and nothing for the type, and the search button read "Search diskette Ctrl P".
