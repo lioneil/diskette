@@ -38,6 +38,7 @@ Confidence notes:
 | US-4 | AC-7, AC-8 | VP-1, VP-2, VP-3 | Task 1, Task 2, the run on this branch's pull request, a hand-started `ci` run |
 | US-5 | AC-9 | VP-4, VP-5 | Phase 2, the `@dependabot rebase` comments |
 | US-6 | AC-10 | VP-6 | Task 3, a reading of the page |
+| US-1 | AC-12 | VP-7 | Task 5, the `tiptap` group pull request #71 |
 
 ## Phase 1: The workflow and its wiki page
 
@@ -142,21 +143,41 @@ After the pull request is merged into `main`, the open Dependabot pull requests 
 - Consumes: `.github/workflows/dependabot-merge.yml` on `main`.
 - Produces: nothing in the repository.
 
-- [ ] **Step 1: Rebase #57 and #63.** `gh pr comment 57 --body "@dependabot rebase"` and `gh pr comment 63 --body "@dependabot rebase"`.
-- [ ] **Step 2: Watch the runs.** `gh run list --workflow dependabot-merge.yml --limit 5`; expect #57's run to finish with `merge` succeeded and #63's with `ci` and `merge` skipped.
-- [ ] **Step 3: Rebase the rest.** `@dependabot rebase` on each other open Dependabot pull request listed by `gh pr list --author app/dependabot --state open`.
+- [x] **Step 1: Rebase #57 and #63.** `gh pr comment 57 --body "@dependabot rebase"` and `gh pr comment 63 --body "@dependabot rebase"`. Dependabot answered #57 at once and ignored #63's comment, posted one second later; a second comment rebased #63.
+- [x] **Step 2: Watch the runs.** `gh run list --workflow dependabot-merge.yml --limit 5`; expect #57's run to finish with `merge` succeeded and #63's with `ci` and `merge` skipped.
+- [x] **Step 3: Rebase the rest.** `@dependabot rebase` on each other open Dependabot pull request listed by `gh pr list --author app/dependabot --state open`. Dependabot acted on about one command in ten minutes, so the comments went one at a time. #58 rebased itself after #57's merge and merged; #59 was replaced by the `eslint` group #69, which merged; #60, #61 and #62 each bumped one Tiptap package and failed `npm ci` with `ERESOLVE`, which Task 5 fixes.
+
+### Task 5: Bump the Tiptap packages together
+
+**Kind:** peripheral (Dependabot config)
+**Breaking cases:** a pull request that bumps one `@tiptap/*` package alone fails `npm ci`, because each Tiptap package requires `@tiptap/core` at its own exact version; the group must bump all of them at once.
+
+**Files:**
+
+- Modify: `.github/dependabot.yml`: the npm entry's `groups`.
+- Modify: `docs/wiki/process/dependabot.md`: the first paragraph.
+
+- [x] **Step 1: Add the group.** `tiptap`, with the pattern `"@tiptap/*"`, beside `eslint`. The file parses as YAML with both groups.
+- [x] **Step 2: Name the group in the wiki,** with the reason.
+- [x] **Step 3: Merge.** Pull request #70, merged as `986ed7a`.
 
 ### Testing
 
-- [ ] **Unit** · N/A: no code.
-- [ ] **Feature** · N/A: no code.
-- [ ] **Verification** · Spec VP-4 and VP-5, ticked once each Verified when holds.
+- [x] **Unit** · N/A: no code.
+- [x] **Feature** · N/A: no code.
+- [x] **Verification** · Spec VP-4, VP-5 and VP-7, ticked once each Verified when holds.
+  - AC-1: pass (VP-4, VP-7)
+  - AC-2: pass (VP-4, VP-7)
+  - AC-3: pass (VP-5)
+  - AC-9: pass (VP-4, VP-5)
+  - AC-12: pass (VP-7)
 
-##### Manual *(covers VP-4, VP-5)*
+##### Manual *(covers VP-4, VP-5, VP-7)*
 
 1. `gh pr view 57 --json state,mergedBy --jq '.state + " " + .mergedBy.login'`; expect `MERGED github-actions`.
 2. `gh pr view 63 --json state --jq .state`; expect `OPEN`, and `gh pr checks 63` to list `ci` and `merge` as skipped.
-3. Cleanup: nothing to undo.
+3. After #70 merges, `gh pr list --author app/dependabot --state all --limit 5`; expect a `tiptap` group pull request (#71, 8 updates) merged by `github-actions` with `metadata`, `ci` and `merge` succeeded, and #60, #61 and #62 closed as superseded by it.
+4. Cleanup: nothing to undo.
 
 ## User Testing Guide
 

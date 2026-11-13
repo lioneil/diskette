@@ -5,7 +5,8 @@ priority: Medium
 reporter: lioneil
 points: 3
 created: 2026-11-13T10:59:47+08:00
-updated: 2026-11-13T21:53:42+08:00
+updated: 2026-11-13T23:08:38+08:00
+resolved: 2026-11-13T23:08:38+08:00
 ---
 
 ### Summary
@@ -30,10 +31,10 @@ Seven Dependabot pull requests are open, and each one waits for a hand-started C
 
 ### Done when
 
-- [ ] `actionlint` reports no problem in `.github/workflows/ci.yml` or `.github/workflows/dependabot-merge.yml`.
-- [ ] On this branch's own pull request, the Dependabot merge workflow runs and its jobs are skipped, because the author is not Dependabot.
-- [ ] `ci.yml` still runs from the Actions tab by hand.
-- [ ] After the merge, a patch bump (#57, `modernc.org/sqlite` 1.61.0 to 1.61.1) merges itself once the suite passes on it.
-- [ ] After the merge, a major bump (#63, `vue-router` 4.6.4 to 5.4.0) stays open with its `ci` and `merge` jobs skipped.
-- [ ] `docs/wiki/process/dependabot.md` says which bumps merge themselves and how to handle a major or a failing bump.
-- [ ] After the `tiptap` group merges, one Tiptap group pull request replaces #60, #61 and #62 and merges itself once the suite passes on it.
+- [x] `actionlint` reports no problem in `.github/workflows/ci.yml` or `.github/workflows/dependabot-merge.yml`.
+- [x] On this branch's own pull request, the Dependabot merge workflow runs and its jobs are skipped, because the author is not Dependabot.
+- [x] `ci.yml` still runs from the Actions tab by hand.
+- [x] After the merge, a patch bump (#57, `modernc.org/sqlite` 1.61.0 to 1.61.1) merges itself once the suite passes on it.
+- [x] After the merge, a major bump (#63, `vue-router` 4.6.4 to 5.4.0) stays open with its `ci` and `merge` jobs skipped.
+- [x] `docs/wiki/process/dependabot.md` says which bumps merge themselves and how to handle a major or a failing bump.
+- [x] After the `tiptap` group merges, one Tiptap group pull request replaces #60, #61 and #62 and merges itself once the suite passes on it.
