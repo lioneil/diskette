@@ -6,7 +6,7 @@ reporter: lioneil
 labels: [web, accessibility]
 points: 3
 created: 2026-11-02T13:19:33+08:00
-updated: 2026-11-08T22:45:02+08:00
+updated: 2026-11-13T11:59:27+08:00
 links: {relates: [DEV-0052]}
 sprint: SPRINT-0004
 rank: 18005

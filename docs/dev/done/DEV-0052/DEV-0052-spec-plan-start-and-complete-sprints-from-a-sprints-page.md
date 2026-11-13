@@ -109,6 +109,7 @@ Every action calls a route DEV-0051 added: `diskette sprint new`, `sprint edit`,
 14. Given a viewer without write access, then the page shows every sprint, its tickets and the backlog with no Plan, Edit, Start or Complete control and no drag handle.
 15. Given the page is open, when a sprint is planned, edited, started or completed from the CLI, an agent or another browser, then the page shows the change without a reload.
 16. In every modal with a form (the sprint dialog, the New ticket modal and any other), the footer buttons are as tall as the text fields, and a required field shows a red asterisk after its label, drawn by CSS from the input's `:required` state. Date fields are a native `<input type="date">` as tall as the text fields.
+17. A row's button is named by what the row shows: the type as a word, the code, the title, the column, the priority, "assigned to <full name>" or "unassigned", and "<n> points" ("1 point") when the ticket has points. The Plan a sprint button is named "Plan a sprint": its `N` key cap is hidden from screen readers, and `aria-keyshortcuts="N"` names the key.
 
 ## Feature checklist coverage
 
@@ -179,11 +180,11 @@ Each subsection of the ticket's checklist and the criteria and checks that cover
 - **Expectations:** `G` then `P` opens Planning and `G` then `B` opens the board from the board, the Planning page and with the drawer open; a second key after 1500 ms or after another key does nothing special; `N` opens the Plan a sprint dialog on the Planning page only and not for a reader; none of the keys runs in a field, with a dialog, menu or the palette open, or with Ctrl, Cmd or Alt held. The Keyboard shortcuts modal lists "Go to" and "On the Planning page" groups, without `N` for a reader, and `G S` and `G L` do nothing. The palette lists "Go to Planning" and "Plan a sprint".
 - **Verified when:** `npm test` passes the shortcut tests and the Manual steps show the keys.
 
-### VP-9: Menus, keyboard navigation, accessibility and layout (AC3, AC5)
+### VP-9: Menus, keyboard navigation, accessibility and layout (AC3, AC5, AC17)
 
 - **Preconditions:** the served project at 1440 px and 390 px wide, light and dark.
-- **Expectations:** the ⋯ button and a right click, the Menu key and Shift+F10 on a head open the same menu with the items in the Design, Escape closes it and returns focus. Tab visits Plan a sprint, each chevron, Start or Complete and the ⋯ button in order and the rows as one stop; arrows, Home, End and Enter work in the rows; focus goes where the Writes table says. The page has one `h1`, labelled groups, state as text and decorative bars. At 390 px a row wraps, the handle is hidden, Start or Complete and ⋯ stay on the head's first row, dialogs and menus are bottom sheets and nothing scrolls sideways.
-- **Verified when:** `npm test` passes the menu and navigation tests and the Manual steps show the behaviour at both widths.
+- **Expectations:** the ⋯ button and a right click, the Menu key and Shift+F10 on a head open the same menu with the items in the Design, Escape closes it and returns focus. Tab visits Plan a sprint, each chevron, Start or Complete and the ⋯ button in order and the rows as one stop; arrows, Home, End and Enter work in the rows; focus goes where the Writes table says. The page has one `h1`, labelled groups, state as text and decorative bars. A row's accessible name reads its type, code, title, column, priority, "assigned to <full name>" or "unassigned" and "<n> points", and Plan a sprint's reads "Plan a sprint" with `aria-keyshortcuts="N"`. At 390 px a row wraps, the handle is hidden, Start or Complete and ⋯ stay on the head's first row, dialogs and menus are bottom sheets and nothing scrolls sideways.
+- **Verified when:** `npm test` passes the menu, navigation and row name tests and the Manual steps show the behaviour at both widths.
 
 ### VP-10: A viewer without write access (AC14)
 
@@ -196,3 +197,7 @@ Each subsection of the ticket's checklist and the criteria and checks that cover
 - **Preconditions:** the served project and a second terminal; the New ticket modal and the Plan a sprint dialog.
 - **Expectations:** `diskette sprint new`, `sprint edit`, `sprint start` and `sprint complete` run in the second terminal change the open page within about a second with no reload, and ticket moves from `diskette move` update the rows and tallies. In both dialogs the footer buttons and the text and date inputs are the same height, and the Title and Name labels end in a red asterisk drawn by CSS.
 - **Verified when:** the Manual steps show both and `npm run lint`, `npm run lint:rules`, `npm test` and `npm run build` pass.
+
+## Amendments
+
+- 2026-11-13, bug DEV-0071: AC17 added. The spec listed a row's parts and the Plan a sprint key cap and said nothing about the names a screen reader reads: a row read the assignee's initials, a bare number for the points and nothing for the type, and the button read "Plan a sprint N".
