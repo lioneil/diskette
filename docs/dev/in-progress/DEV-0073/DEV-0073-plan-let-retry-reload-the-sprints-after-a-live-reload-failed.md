@@ -18,8 +18,8 @@ The race needs the first sprint load to be slow and the reload to fail, so a sma
 2. Serve it in the foreground with the installed `diskette` (built from `main` before this fix): `cd /tmp/diskette-retry && diskette serve --port 7760`.
 3. In a second terminal, start the proxy in the foreground: `python3 -I /storage/development/lioneil/diskette/docs/dev/in-progress/DEV-0073/progress/slow-sprints-proxy.py 7759 7760 15`.
 4. Open http://localhost:7759/planning in Chrome. The skeleton shows, and the proxy prints `sprints request 1: held 15 s, then forwarded`.
-5. Within the 15 s, in a third terminal: `cd /tmp/diskette-retry && diskette sprint edit SPRINT-0003 --name "x"`. The proxy prints `sprints request 2: answered 503`, and the page shows the 503 illustration, "Cannot load the sprints." and Retry.
-6. Wait for the proxy to print `sprints request 1: answered 200`, then press Retry.
+5. Within the 15 s, in a third terminal: `cd /tmp/diskette-retry && diskette sprint edit SPRINT-0003 --name "x"`. The page keeps its skeleton: Chrome sends the live reload's request only once the held first request has answered.
+6. When the 15 s are up, the proxy prints `sprints request 1: answered 200` and `sprints request 2: answered 503` together, and the page shows the 503 illustration, "Cannot load the sprints." and Retry. Press Retry.
 7. **Observed (broken):** the page stays in the error state and the proxy prints no `sprints request 3` line.
 8. **Expected (fixed):** the proxy prints `sprints request 3: forwarded`, and the page shows One, Two and x.
 
@@ -137,17 +137,16 @@ Give `untilNewest` a JSDoc block with `@param` and `@returns` the way `accept` h
 - [x] Happy path still works: `cd web && npm test`, `npm run lint` and `npm run build` pass, and `go build ./cmd/diskette` passes.
 - [ ] Repro, at the user's Review, in Chrome, on a scratch project (VP-4 of DEV-0052, the error state's Retry):
 
-  *Needs you: nothing; every step runs in a shell and in Chrome.*
+  *Needs you: nothing; every step runs in a shell and in Chrome. A Retry pressed while the first request is still held cannot be set up in Chrome, which holds the live reload's request behind it; the test "sends a new request when asked while an overtaken first load is still running" covers that case.*
 
   1. Build the board and the binary from this branch: `cd /storage/development/lioneil/diskette/web && npm run build && cd .. && go build -o /tmp/diskette-retry-bin ./cmd/diskette`.
   2. Make the scratch project and copy the proxy into it: `rm -rf /tmp/diskette-retry && mkdir /tmp/diskette-retry && cp "/storage/development/lioneil/diskette/$(cd /storage/development/lioneil/diskette && /tmp/diskette-retry-bin find DEV-0073 | cut -f2 | xargs dirname)/progress/slow-sprints-proxy.py" /tmp/diskette-retry/ && cd /tmp/diskette-retry && git init -q && /tmp/diskette-retry-bin init --key DEV --name "Retry race" && /tmp/diskette-retry-bin sprint new One && /tmp/diskette-retry-bin sprint new Two && /tmp/diskette-retry-bin sprint new Three`.
   3. Serve it in the foreground: `cd /tmp/diskette-retry && /tmp/diskette-retry-bin serve --port 7760`.
   4. In a second terminal, start the proxy in the foreground: `python3 -I /tmp/diskette-retry/slow-sprints-proxy.py 7759 7760 15`.
   5. Open http://localhost:7759/planning in Chrome. The skeleton shows, and the proxy prints `sprints request 1: held 15 s, then forwarded`.
-  6. Within the 15 s, in a third terminal: `cd /tmp/diskette-retry && /tmp/diskette-retry-bin sprint edit SPRINT-0003 --name "x"`. The proxy prints `sprints request 2: answered 503`, and the page shows "Cannot load the sprints." and Retry.
-  7. Wait for the proxy to print `sprints request 1: answered 200`, then press Retry. The proxy prints `sprints request 3: forwarded`, and the page shows the sprints One, Two and x.
-  8. Retry pressed while the first load is still held: stop the proxy with Ctrl+C and start it again with the step 4 command, reload the Chrome tab, and within 15 s run `cd /tmp/diskette-retry && /tmp/diskette-retry-bin sprint edit SPRINT-0003 --name "y"`. When the error state shows, press Retry at once, before the proxy prints `sprints request 1: answered 200`. The proxy prints `sprints request 3: forwarded` straight away, and the page shows One, Two and y.
-  9. Stop the proxy and the server with Ctrl+C, then `rm -rf /tmp/diskette-retry /tmp/diskette-retry-bin`.
+  6. Within the 15 s, in a third terminal: `cd /tmp/diskette-retry && /tmp/diskette-retry-bin sprint edit SPRINT-0003 --name "x"`. The page keeps its skeleton: Chrome sends the live reload's request only once the held first request has answered.
+  7. When the 15 s are up, the proxy prints `sprints request 1: answered 200` and `sprints request 2: answered 503` together, and the page shows "Cannot load the sprints." and Retry. Press Retry. The proxy prints `sprints request 3: forwarded`, and the page shows the sprints One, Two and x.
+  8. Stop the proxy and the server with Ctrl+C, then `rm -rf /tmp/diskette-retry /tmp/diskette-retry-bin`.
 
 ## Noticed, unchanged
 
