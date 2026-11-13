@@ -66,10 +66,17 @@ const isPhone = useMediaQuery('(max-width: 760px)');
         :disabled="state === 'loading'"
         @keydown="onFieldKeydown"
       />
-      <Button v-if="canWrite" class="planning-main-window-plan" color="primary" variant="solid" @click="planSprint()">
+      <Button
+        v-if="canWrite"
+        class="planning-main-window-plan"
+        color="primary"
+        variant="solid"
+        aria-keyshortcuts="N"
+        @click="planSprint()"
+      >
         <IconPlus size="default" />
         Plan a sprint
-        <Kbd v-if="!isPhone" inverse class="planning-main-window-key">N</Kbd>
+        <Kbd v-if="!isPhone" inverse aria-hidden="true" class="planning-main-window-key">N</Kbd>
       </Button>
     </PageHeader>
     <Block class="planning-main-window-page">

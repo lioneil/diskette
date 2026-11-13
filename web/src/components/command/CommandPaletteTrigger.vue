@@ -35,7 +35,7 @@ const isPhone = useMediaQuery('(max-width: 760px)');
           <IconSearch size="default" />
           <Block tag="span" class="command-palette-trigger-text">Search diskette</Block>
         </Flex>
-        <Kbd v-if="!isPhone">{{ isMac ? '⌘ P' : 'Ctrl P' }}</Kbd>
+        <Kbd v-if="!isPhone" aria-hidden="true">{{ isMac ? '⌘ P' : 'Ctrl P' }}</Kbd>
       </Flex>
     </Sheet>
   </Button>
