@@ -5,7 +5,7 @@ priority: Medium
 reporter: lioneil
 points: 3
 created: 2026-11-13T10:59:47+08:00
-updated: 2026-11-13T10:59:47+08:00
+updated: 2026-11-13T11:00:54+08:00
 ---
 
 ### Summary
@@ -20,10 +20,10 @@ Seven Dependabot pull requests are open, and each one waits for a hand-started C
 
 - `ci.yml` gains a `workflow_call` trigger, and its header comment says it runs by hand and from the Dependabot merge workflow.
 - A new `.github/workflows/dependabot-merge.yml` runs on `pull_request`, with `permissions: {}` at the top and one concurrency group per pull request that cancels the run in progress.
-- Its `metadata` job runs only when the pull request's author is `dependabot[bot]`, and reads the update type with `dependabot/fetch-metadata`.
+- Its `metadata` job runs only when the pull request's author and the latest push are both `dependabot[bot]`, and reads the update type with `dependabot/fetch-metadata`.
 - Its `ci` job calls `./.github/workflows/ci.yml` when the update type is `version-update:semver-patch` or `version-update:semver-minor`.
 - Its `merge` job runs `gh pr merge --squash --match-head-commit` with the head commit the suite tested, so a push during the run makes the merge fail instead of merging untested code.
-- The repository's "Allow auto-merge" setting stays off: the `main` ruleset already allows a squash merge with no approvals, and the workflow merges directly once the suite passes.
+- The repository's "Allow auto-merge" setting stays off: `main` requires no status check and squash is the only merge method allowed, so the workflow merges directly once the suite passes.
 - `docs/wiki/process/dependabot.md` explains which bumps merge themselves and what to do with the rest.
 - After the merge, `@dependabot rebase` comments on the open Dependabot pull requests (with the user's go-ahead) run the new workflow on them.
 
