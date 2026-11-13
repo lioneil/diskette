@@ -23,8 +23,8 @@ async function load() {
   useBoard().tickets.value = [ticket('DEV-0009', 'SPRINT-0002'), ticket('DEV-0010', 'SPRINT-0002')];
   await nextTick();
   document.body.innerHTML = `
-    <div data-planning-row><button data-row="DEV-0009" data-list="main"></button><button data-actions="DEV-0009"></button></div>
-    <div data-planning-row><button data-row="DEV-0010" data-list="main"></button><button data-actions="DEV-0010"></button></div>`;
+    <div data-planning-row><button data-row="DEV-0009" data-list="main" tabindex="-1"></button><button data-actions="DEV-0009"></button></div>
+    <div data-planning-row><button data-row="DEV-0010" data-list="main" tabindex="0"></button><button data-actions="DEV-0010"></button></div>`;
   const { usePlanningNavigation } = await import('@/composables/usePlanningNavigation.js');
   return usePlanningNavigation();
 }
@@ -84,6 +84,28 @@ describe('Planning navigation', () => {
     route.params = { code: '' };
     await nextTick();
     await nextTick();
+    expect(document.activeElement).toBe(row('DEV-0010'));
+  });
+
+  const showTickets = async (...codes) => {
+    for (const c of codes) {
+      route.params = { code: c };
+      await nextTick();
+    }
+    route.params = { code: '' };
+    await nextTick();
+    await nextTick();
+  };
+
+  it('returns focus to the row the drawer opened on when it closes on a ticket with no row', async () => {
+    await load();
+    await showTickets('DEV-0009', 'DEV-0099');
+    expect(document.activeElement).toBe(row('DEV-0009'));
+  });
+
+  it('returns focus to the row that takes Tab when neither the shown nor the opened ticket has a row', async () => {
+    await load();
+    await showTickets('DEV-0098', 'DEV-0099');
     expect(document.activeElement).toBe(row('DEV-0010'));
   });
 });

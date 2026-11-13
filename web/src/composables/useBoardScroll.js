@@ -4,7 +4,7 @@ import { useTicketRoute } from '@/composables/useTicketRoute.js';
 /**
  * Moves the board: the wheel glides it sideways and the arrow keys step between cards. While a ticket is open the
  * board and the sidebar sit under a scrim and are inert (the shell sets that), so Tab and clicks reach only the
- * panel. When it closes, focus goes back to the card that opened it.
+ * panel. When it closes, focus goes to the card of the ticket it shows, or when that ticket has no card, to the card it opened on, or when neither has a card, to the first card.
  *
  * @param {import('vue').Ref} board - The board's scrolling element.
  * @returns {{
@@ -16,15 +16,26 @@ export const useBoardScroll = (board) => {
   const { code } = useTicketRoute();
 
   const focusCard = (c) => {
-    /** @type {HTMLElement | null} */ (document.querySelector(`[data-card="${CSS.escape(c)}"]`))?.focus({
-      preventScroll: true,
-    });
+    const card = /** @type {HTMLElement | null} */ (document.querySelector(`[data-card="${CSS.escape(c)}"]`));
+    card?.focus({ preventScroll: true });
+    return Boolean(card);
   };
 
+  // The ticket the drawer opened on: its card takes focus when the drawer closes on a ticket that has no card.
+  let opened = '';
+
   watch(code, (c, prev) => {
+    if (c && !prev) opened = c;
     if (c || !prev) return;
     const at = document.activeElement;
-    if (!at || at === document.body || at.closest('[data-drawer="ticket"]')) nextTick(() => focusCard(prev));
+    if (!at || at === document.body || at.closest('[data-drawer="ticket"]')) {
+      nextTick(
+        () =>
+          focusCard(prev) ||
+          focusCard(opened) ||
+          /** @type {HTMLElement | null} */ (board.value?.querySelector('[data-card]'))?.focus(),
+      );
+    }
   });
 
   // A plain wheel over the board's empty space scrolls it sideways; inside a column it scrolls that

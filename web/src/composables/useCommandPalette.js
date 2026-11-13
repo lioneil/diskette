@@ -1,6 +1,6 @@
 import { computed, ref } from 'vue';
-import { useRouter } from 'vue-router';
 import { useOverlay } from '@/composables/useOverlay.js';
+import { useTicketRoute } from '@/composables/useTicketRoute.js';
 
 // The palette's open state and its query. Empty, it lists recent tickets; a leading > lists commands.
 const query = ref('');
@@ -17,10 +17,10 @@ const query = ref('');
  *   openTicket: (code: string) => void,
  * }} Whether the palette is open, the query, the function that opens it with the query set to `prefill` (empty when
  *   omitted), the function that closes it, the keyboard's way in (the same key closes it, a prefilled key replaces
- *   the query, and over another dialog it does nothing), and the function that closes the palette and opens a ticket.
+ *   the query, and over another dialog it does nothing), and the function that closes the palette and opens a ticket over the page the palette is used on.
  */
 export const useCommandPalette = () => {
-  const router = useRouter();
+  const { open: openRoute } = useTicketRoute();
   const { active, open: openOverlay, close: closeOverlay } = useOverlay();
   const isOpen = computed(() => active.value === 'palette');
 
@@ -42,7 +42,7 @@ export const useCommandPalette = () => {
 
   const openTicket = (code) => {
     closeOverlay({ restore: false });
-    router.push(`/board/${encodeURIComponent(code)}`);
+    openRoute(code);
   };
 
   return { isOpen, query, open, close, toggle, openTicket };

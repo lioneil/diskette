@@ -6,7 +6,8 @@ const KEYS = new Set(['ArrowUp', 'ArrowDown', 'Home', 'End']);
 
 /**
  * The keyboard handling of the Planning rows: arrow keys, Home and End between rows, the remembered Tab stop, and
- * focus back on a row when the ticket drawer opened from it closes. A row's actions button belongs to the row for
+ * focus back on a row when the ticket drawer closes: the row of the ticket the drawer shows, or when that ticket has
+ * no row, the row of the ticket it opened on, or when neither has a row, the row that takes Tab. A row's actions button belongs to the row for
  * the Tab stop and takes no arrow keys. Enter and Space open the ticket through the
  * row's own click. The page binds the two handlers on its root.
  *
@@ -20,8 +21,11 @@ export const usePlanningNavigation = () => {
   // The row button of the row an element is in, which may be the row's actions button beside it.
   const rowOf = (el) =>
     el?.closest?.('[data-row]') ?? el?.closest?.('[data-planning-row]')?.querySelector('[data-row]');
-  const focusRow = (ticket) =>
-    /** @type {HTMLElement | null} */ (document.querySelector(`[data-row="${ticket}"]`))?.focus();
+  const focusRow = (ticket) => {
+    const row = /** @type {HTMLElement | null} */ (document.querySelector(`[data-row="${ticket}"]`));
+    row?.focus();
+    return Boolean(row);
+  };
 
   const onKeydown = (e) => {
     const row = rowOf(e.target);
@@ -46,8 +50,19 @@ export const usePlanningNavigation = () => {
     if (row) remember(row.dataset.list, row.dataset.row);
   };
 
+  // The ticket the drawer opened on: its row takes focus when the drawer closes on a ticket that has no row.
+  let opened = '';
+
   watch(code, (now, was) => {
-    if (was && !now) nextTick(() => focusRow(was));
+    if (now && !was) opened = now;
+    if (was && !now) {
+      nextTick(
+        () =>
+          focusRow(was) ||
+          focusRow(opened) ||
+          /** @type {HTMLElement | null} */ (document.querySelector('[data-row][tabindex="0"]'))?.focus(),
+      );
+    }
   });
 
   return { onKeydown, onFocusin };
