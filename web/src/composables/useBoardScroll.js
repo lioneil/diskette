@@ -4,7 +4,9 @@ import { useTicketRoute } from '@/composables/useTicketRoute.js';
 /**
  * Moves the board: the wheel glides it sideways and the arrow keys step between cards. While a ticket is open the
  * board and the sidebar sit under a scrim and are inert (the shell sets that), so Tab and clicks reach only the
- * panel. When it closes, focus goes to the card of the ticket it shows, or when that ticket has no card, to the card it opened on, or when neither has a card, to the first card.
+ * panel. When it closes, focus goes to the card of the ticket it shows, or when that ticket has no card, to the card
+ * it opened on, or when neither has a card, to the first card. Cards in a collapsed lane are hidden and never take
+ * focus.
  *
  * @param {import('vue').Ref} board - The board's scrolling element.
  * @returns {{
@@ -15,14 +17,18 @@ import { useTicketRoute } from '@/composables/useTicketRoute.js';
 export const useBoardScroll = (board) => {
   const { code } = useTicketRoute();
 
+  const OPEN_LANES = '[data-kanban-column]:not([data-collapsed])';
+
   const focusCard = (c) => {
-    const card = /** @type {HTMLElement | null} */ (document.querySelector(`[data-card="${CSS.escape(c)}"]`));
+    const card = /** @type {HTMLElement | null} */ (
+      board.value?.querySelector(`${OPEN_LANES} [data-card="${CSS.escape(c)}"]`)
+    );
     card?.focus({ preventScroll: true });
     return Boolean(card);
   };
 
   // The ticket the drawer opened on: its card takes focus when the drawer closes on a ticket that has no card.
-  let opened = '';
+  let opened = code.value;
 
   watch(code, (c, prev) => {
     if (c && !prev) opened = c;
@@ -33,7 +39,7 @@ export const useBoardScroll = (board) => {
         () =>
           focusCard(prev) ||
           focusCard(opened) ||
-          /** @type {HTMLElement | null} */ (board.value?.querySelector('[data-card]'))?.focus(),
+          /** @type {HTMLElement | null} */ (board.value?.querySelector(`${OPEN_LANES} [data-card]`))?.focus(),
       );
     }
   });

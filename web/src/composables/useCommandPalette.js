@@ -17,7 +17,8 @@ const query = ref('');
  *   openTicket: (code: string) => void,
  * }} Whether the palette is open, the query, the function that opens it with the query set to `prefill` (empty when
  *   omitted), the function that closes it, the keyboard's way in (the same key closes it, a prefilled key replaces
- *   the query, and over another dialog it does nothing), and the function that closes the palette and opens a ticket over the page the palette is used on.
+ *   the query, and over another dialog it does nothing), and the function that closes the palette and opens a ticket
+ *   over the page the palette is used on.
  */
 export const useCommandPalette = () => {
   const { open: openRoute } = useTicketRoute();

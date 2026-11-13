@@ -11,8 +11,10 @@ vi.mock('vue-router', () => ({ useRoute: () => route, useRouter: () => ({ push: 
 let app;
 let root;
 
-// Mounts a component that calls useBoardScroll on a board holding two cards.
-async function mount() {
+const lanes = [{ cards: ['DEV-0003', 'DEV-0004'] }, { collapsed: true, cards: ['DEV-0005'] }];
+
+// Mounts a component that calls useBoardScroll on a board of lanes, each a list of cards.
+async function mount(layout = lanes) {
   vi.resetModules();
   window.matchMedia = () => ({ matches: false });
   const { useBoardScroll } = await import('@/composables/useBoardScroll.js');
@@ -23,7 +25,17 @@ async function mount() {
     setup() {
       useBoardScroll(board);
       return () =>
-        h('div', { ref: board }, [h('button', { 'data-card': 'DEV-0003' }), h('button', { 'data-card': 'DEV-0004' })]);
+        h(
+          'div',
+          { ref: board },
+          layout.map((lane) =>
+            h(
+              'div',
+              { 'data-kanban-column': '', 'data-collapsed': lane.collapsed ? '' : undefined },
+              lane.cards.map((c) => h('button', { 'data-card': c })),
+            ),
+          ),
+        );
     },
   });
   app.mount(root);
@@ -66,5 +78,24 @@ describe('Board focus when the ticket drawer closes', () => {
     await mount();
     await showThenClose('DEV-0098', 'DEV-0099');
     expect(document.activeElement).toBe(card('DEV-0003'));
+  });
+
+  it('skips a card in a collapsed lane and focuses the card the drawer opened on', async () => {
+    await mount();
+    await showThenClose('DEV-0004', 'DEV-0005');
+    expect(document.activeElement).toBe(card('DEV-0004'));
+  });
+
+  it('skips a collapsed lane when it falls back to the first card', async () => {
+    await mount([{ collapsed: true, cards: ['DEV-0001'] }, ...lanes]);
+    await showThenClose('DEV-0098', 'DEV-0099');
+    expect(document.activeElement).toBe(card('DEV-0003'));
+  });
+
+  it('focuses the card of a ticket that was already open when the board mounted', async () => {
+    route.params = { code: 'DEV-0004' };
+    await mount();
+    await showThenClose('DEV-0099');
+    expect(document.activeElement).toBe(card('DEV-0004'));
   });
 });

@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
-import { nextTick } from 'vue';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { effectScope, nextTick } from 'vue';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 const route = await vi.hoisted(async () => {
   const { reactive } = await import('vue');
@@ -10,6 +10,8 @@ vi.mock('vue-router', () => ({ useRoute: () => route, useRouter: () => ({ push: 
 
 const columns = [{ name: 'backlog' }];
 const ticket = (code, sprint) => ({ code, title: code, column: 'backlog', type: 'task', priority: 'Medium', sprint });
+
+let scope;
 
 async function load() {
   vi.resetModules();
@@ -26,7 +28,8 @@ async function load() {
     <div data-planning-row><button data-row="DEV-0009" data-list="main" tabindex="-1"></button><button data-actions="DEV-0009"></button></div>
     <div data-planning-row><button data-row="DEV-0010" data-list="main" tabindex="0"></button><button data-actions="DEV-0010"></button></div>`;
   const { usePlanningNavigation } = await import('@/composables/usePlanningNavigation.js');
-  return usePlanningNavigation();
+  scope = effectScope();
+  return scope.run(() => usePlanningNavigation());
 }
 
 const row = (code) => document.querySelector(`[data-row="${code}"]`);
@@ -35,6 +38,10 @@ const key = (target, name, extra = {}) => ({ target, key: name, preventDefault: 
 describe('Planning navigation', () => {
   beforeEach(() => {
     route.params = { code: '' };
+  });
+
+  afterEach(() => {
+    scope?.stop();
   });
 
   it('moves focus to the next row with the arrow keys', async () => {
@@ -107,5 +114,12 @@ describe('Planning navigation', () => {
     await load();
     await showTickets('DEV-0098', 'DEV-0099');
     expect(document.activeElement).toBe(row('DEV-0010'));
+  });
+
+  it('returns focus to the row of a ticket that was already open when the page mounted', async () => {
+    route.params = { code: 'DEV-0009' };
+    await load();
+    await showTickets('DEV-0099');
+    expect(document.activeElement).toBe(row('DEV-0009'));
   });
 });
