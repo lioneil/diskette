@@ -115,7 +115,7 @@ Covered by: this phase's Manual step 5.
 
 - [x] **Unit** · N/A: no application code changes; the workflow files are checked by `actionlint`.
 - [x] **Feature** · N/A: GitHub runs the workflow; the Manual and the User Testing Guide cover its runs.
-- [ ] **Verification** · Spec VP-1, VP-2, VP-3 and VP-6, ticked through the `verification` skill once each Verified when holds.
+- [x] **Verification** · Spec VP-1, VP-2, VP-3 and VP-6, ticked through the `verification` skill once each Verified when holds.
 
 ##### Manual *(covers VP-1, VP-2, VP-3, VP-6)*
 
@@ -160,12 +160,14 @@ After the pull request is merged into `main`, the open Dependabot pull requests 
 
 ## User Testing Guide
 
+*Rehearsed 2026-11-13: driven once, 2 steps corrected and re-driven. Walkthrough steps 4 to 9 need the merge and were checked for their pull request numbers, titles and versions only.*
+
 *Needs you: Setup step 2 (merge the pull request), and the go-ahead for the `@dependabot rebase` comments in Walkthrough step 4.*
 
 ### Setup
 
-1. The branch `chore/DEV-0156-dependabot-merge` is pushed and its pull request is open; reopen it with `gh pr view chore/DEV-0156-dependabot-merge --web`.
-2. Review the pull request and squash-merge it into `main`.
+1. The branch `chore/DEV-0156-dependabot-merge` is pushed and its pull request, #67, is open and ready for review; open it with `gh pr view 67 --web`.
+2. Review #67 and squash-merge it into `main`.
 
 ### Walkthrough *(covers VP-1, VP-2, VP-3, VP-4, VP-5, VP-6)*
 
