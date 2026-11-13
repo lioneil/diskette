@@ -5,9 +5,10 @@ priority: High
 reporter: lioneil
 points: 5
 created: 2026-11-08T17:07:47+08:00
-updated: 2026-11-12T23:17:39+08:00
+updated: 2026-11-13T20:33:25+08:00
 sprint: SPRINT-0004
 rank: 17664
+resolved: 2026-11-13T20:33:25+08:00
 ---
 
 ### Goal
