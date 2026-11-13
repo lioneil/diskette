@@ -17,6 +17,9 @@ updates:
           - eslint-*
           - "@eslint/*"
           - vue-eslint-parser
+      tiptap:
+        patterns:
+          - "@tiptap/*"
 
   - package-ecosystem: gomod
     directory: /
