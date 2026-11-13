@@ -49,7 +49,7 @@ The `on:` block gains `workflow_call:` beside `workflow_dispatch:`, and the head
 - **Trigger:** `on: pull_request`. A run triggered by Dependabot gets a `GITHUB_TOKEN` limited to the permissions the workflow declares and only Dependabot secrets, which is all it needs.
 - **Permissions:** `permissions: {}` at the top; each job grants its own.
 - **Concurrency:** one group per pull request number, `cancel-in-progress: true` (AC-6).
-- **`metadata` job:** runs only when `github.event.pull_request.user.login == 'dependabot[bot]'` (AC-7), with `pull-requests: read`. It runs `dependabot/fetch-metadata@v3` and exposes `update-type` as a job output.
+- **`metadata` job:** runs only when `github.event.pull_request.user.login == 'dependabot[bot]'` (AC-7), with `contents: read` and `pull-requests: read`. It runs `dependabot/fetch-metadata@v3` and exposes `update-type` as a job output.
 - **`ci` job:** `needs: metadata`, runs when the update type is `version-update:semver-patch` or `version-update:semver-minor` (AC-1, AC-3), with `contents: read`, and is `uses: ./.github/workflows/ci.yml`.
 - **`merge` job:** `needs: [metadata, ci]`, with `contents: write` and `pull-requests: write`, runs `gh pr merge "$PR_URL" --squash --match-head-commit "$HEAD_SHA"`, where `HEAD_SHA` is `github.event.pull_request.head.sha`, the commit the run tested (AC-2, AC-5). A failed or skipped `ci` job skips it (AC-3, AC-4).
 - **Errors:** a refused merge (the head moved, or the branch conflicts with `main`) fails the `merge` job and leaves the pull request open. Dependabot rebases a conflicting pull request, which starts a fresh run.
@@ -99,4 +99,4 @@ A short page in the style of `docs/wiki/process/story-points.md`: what Dependabo
 
 ## Amendments
 
-None yet.
+- 2026-11-13, planning: the `metadata` job's grants are `contents: read` and `pull-requests: read`. `dependabot/fetch-metadata` reads the pull request's commits, and the read grant on contents covers that call in a private repository at no risk.
