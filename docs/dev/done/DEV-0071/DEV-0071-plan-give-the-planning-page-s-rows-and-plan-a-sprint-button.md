@@ -144,7 +144,7 @@ Button (unstyled, aria-haspopup dialog, aria-keyshortcuts "Control+P Meta+P").co
 - [x] Search button, failing test first: `cd web && npx vitest run tests/CommandPaletteTrigger.test.js` before the fix fails because the name is "Search diskette Ctrl P"; after it, the name is "Search diskette" and `aria-keyshortcuts` is "Control+P Meta+P".
 - [x] Regression tests pass: `cd web && npx vitest run tests/PlanningRow.test.js tests/PlanningMainWindow.test.js tests/KanbanCard.test.js tests/CommandPaletteTrigger.test.js` passes after the fix.
 - [x] Happy path still works: `cd web && npm test`, `npm run lint` and `npm run build` pass.
-- [ ] Repro, at the user's Review, in Chrome, on a scratch copy of this repo's tickets:
+- [x] Repro, at the user's Review, in Chrome, on a scratch copy of this repo's tickets (the user verified it on 2026-11-13):
 
   *Rehearsed 2026-11-13: driven once, 1 step corrected (step 3's printed URL, taken from the run's output); steps 1 to 3 and 9 ran as written, and the tickets, sprint, team name and column steps 4 to 7 name were checked against the served API.*
   *Needs you: steps 4 to 8 (Chrome's Accessibility pane and the device toolbar).*
