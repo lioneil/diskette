@@ -5,7 +5,7 @@ priority: Medium
 reporter: lioneil
 points: 3
 created: 2026-11-13T10:59:47+08:00
-updated: 2026-11-13T11:00:54+08:00
+updated: 2026-11-13T21:53:42+08:00
 ---
 
 ### Summary
@@ -26,6 +26,7 @@ Seven Dependabot pull requests are open, and each one waits for a hand-started C
 - The repository's "Allow auto-merge" setting stays off: `main` requires no status check and squash is the only merge method allowed, so the workflow merges directly once the suite passes.
 - `docs/wiki/process/dependabot.md` explains which bumps merge themselves and what to do with the rest.
 - After the merge, `@dependabot rebase` comments on the open Dependabot pull requests (with the user's go-ahead) run the new workflow on them.
+- The npm entry in `.github/dependabot.yml` gains a `tiptap` group (`@tiptap/*`): each Tiptap package requires `@tiptap/core` at its own exact version, so a pull request that bumps one of them alone fails `npm ci`.
 
 ### Done when
 
@@ -35,3 +36,4 @@ Seven Dependabot pull requests are open, and each one waits for a hand-started C
 - [ ] After the merge, a patch bump (#57, `modernc.org/sqlite` 1.61.0 to 1.61.1) merges itself once the suite passes on it.
 - [ ] After the merge, a major bump (#63, `vue-router` 4.6.4 to 5.4.0) stays open with its `ci` and `merge` jobs skipped.
 - [ ] `docs/wiki/process/dependabot.md` says which bumps merge themselves and how to handle a major or a failing bump.
+- [ ] After the `tiptap` group merges, one Tiptap group pull request replaces #60, #61 and #62 and merges itself once the suite passes on it.

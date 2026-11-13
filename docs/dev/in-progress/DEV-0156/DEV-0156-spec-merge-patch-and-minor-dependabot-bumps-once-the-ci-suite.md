@@ -12,6 +12,7 @@ A GitHub Actions workflow, `dependabot-merge.yml`, runs the full CI suite on eac
 - **A minor bump of a 0.x module counts as a minor.** `golang.org/x/term` v0.47.0 or `github.com/gofrs/flock` v0.13.1 moving a minor merges itself once the suite passes, though semver gives a 0.x minor no compatibility promise; the suite is the gate.
 - **A push by anyone other than Dependabot stops the automatic merge.** `fetch-metadata` checks only a pull request's first commit, so the `metadata` job also requires `github.actor` to be `dependabot[bot]`: a commit someone adds to a Dependabot branch makes the pull request wait for the owner, and a later `@dependabot rebase` hands it back to the workflow.
 - **`dependabot/fetch-metadata@v3` reads the update type.** v3.1.0 is the latest release; its `update-type` output is the highest semver change in the pull request, which covers grouped pull requests such as the `eslint` group.
+- **The `@tiptap/*` packages in `/web` arrive as one `tiptap` group.** Each Tiptap package requires `@tiptap/core` at its own exact version, so a Dependabot pull request that bumps one of them alone fails `npm ci` with `ERESOLVE` and can never merge itself. The group bumps them all in one pull request, whose update type is its largest bump.
 
 ## User Stories
 
@@ -40,6 +41,7 @@ A GitHub Actions workflow, `dependabot-merge.yml`, runs the full CI suite on eac
 - AC-9: When a Dependabot pull request opened before the workflow existed is rebased onto a `main` that has the workflow, the Dependabot merge workflow shall run on it. (US-5)
 - AC-10: The wiki page `docs/wiki/process/dependabot.md` shall state which bumps merge themselves and what to do with a major bump or a bump whose suite fails. (US-6)
 - AC-11: If the latest push to a Dependabot pull request came from anyone other than `dependabot[bot]`, then the Dependabot merge workflow shall skip all of its jobs and leave the pull request open. (US-2)
+- AC-12: Dependabot shall bump the `@tiptap/*` packages in `/web` together, in one pull request. (US-1)
 
 ## Design
 
@@ -58,9 +60,13 @@ The `on:` block gains `workflow_call:` beside `workflow_dispatch:`, and the head
 - **Errors:** a refused merge (the head moved, or the branch conflicts with `main`) fails the `merge` job and leaves the pull request open. Dependabot rebases a conflicting pull request, which starts a fresh run.
 - **Known gap:** nothing on GitHub requires a pull request or an up-to-date branch to change `main`, so a commit merged or pushed to `main` during a run, with no conflict, is not tested together with the bump before the merge.
 
+### `.github/dependabot.yml`
+
+The npm entry's `groups` gains `tiptap`, with the pattern `"@tiptap/*"`, beside `eslint` (AC-12).
+
 ### `docs/wiki/process/dependabot.md`
 
-A short page in the style of `docs/wiki/process/story-points.md`: what Dependabot updates and how often (from `.github/dependabot.yml`), that security updates arrive outside that schedule and follow the same rule, that GitHub Actions bumps are majors in practice because the workflows reference actions by major tag, which bumps merge themselves and under what test, what stays open, that a push by anyone other than Dependabot stops the automatic merge until `@dependabot rebase`, how to handle a major bump (read the changelog, start `ci` by hand on its branch, merge or close), how to handle a failed run (read the failed step, fix on a branch or close the bump), that a red `merge` job most often means the bump conflicts with `main` after another bump merged and Dependabot's own rebase starts a fresh run, so it needs action only when it repeats, and how to run the workflow on a pull request opened before it existed (`@dependabot rebase`). `docs/wiki/README.md` links it if it lists the process pages.
+A short page in the style of `docs/wiki/process/story-points.md`: what Dependabot updates and how often (from `.github/dependabot.yml`), that the Tiptap packages arrive as one `tiptap` group and why, that security updates arrive outside that schedule and follow the same rule, that GitHub Actions bumps are majors in practice because the workflows reference actions by major tag, which bumps merge themselves and under what test, what stays open, that a push by anyone other than Dependabot stops the automatic merge until `@dependabot rebase`, how to handle a major bump (read the changelog, start `ci` by hand on its branch, merge or close), how to handle a failed run (read the failed step, fix on a branch or close the bump), that a red `merge` job most often means the bump conflicts with `main` after another bump merged and Dependabot's own rebase starts a fresh run, so it needs action only when it repeats, and how to run the workflow on a pull request opened before it existed (`@dependabot rebase`). `docs/wiki/README.md` links it if it lists the process pages.
 
 ## Verification Plan
 
@@ -100,8 +106,15 @@ A short page in the style of `docs/wiki/process/story-points.md`: what Dependabo
 - **Expectations:** `docs/wiki/process/dependabot.md` covers each item listed for it in the Design.
 - **Verified when:** a reading of the page finds every item.
 
+### VP-7: Tiptap bumps merge themselves as one group (covers AC-1, AC-2, AC-12)
+
+- **Preconditions:** the `tiptap` group is merged into `main`; Dependabot pull requests #60, #61 and #62, each bumping one Tiptap package to 3.33.0, are open.
+- **Expectations:** Dependabot opens one `tiptap` group pull request that bumps every `@tiptap/*` package, and the workflow runs the suite on it and merges it. If no group pull request appears within an hour of the merge, "Check for updates" on the npm entry in the repository's Dependabot tab starts the run.
+- **Verified when:** the group pull request's run shows `metadata`, `ci` and `merge` succeeded, it is merged into `main`, and #60, #61 and #62 are closed, by Dependabot as superseded or by hand.
+
 ## Amendments
 
 - 2026-11-13, planning: the `metadata` job's grants are `contents: read` and `pull-requests: read`. `dependabot/fetch-metadata` reads the pull request's commits, and the read grant on contents covers that call in a private repository at no risk.
 - 2026-11-13, review: AC-11 added. `fetch-metadata` checks only the first commit, so a commit someone else pushed onto a Dependabot branch would have merged under Dependabot's subject with no review.
 - 2026-11-13, review: the Decisions and the Known gap no longer rely on the `main` ruleset, which GitHub does not enforce on this private repository's plan; the 0.x minor decision is recorded; the wiki page also covers security updates, GitHub Actions majors, a push by someone else and a merge refused for a conflict.
+- 2026-11-13, verification: AC-12, the `tiptap` group and VP-7 added. After the merge, the rebased #62 (`@tiptap/markdown` 3.33.0 alone) failed `npm ci` with `ERESOLVE` against `@tiptap/core` 3.32.0, so a single Tiptap bump could never merge itself.
