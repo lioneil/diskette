@@ -74,4 +74,44 @@ describe('useSprints', () => {
     expect(error.value).toBeNull();
     expect(isLoaded.value).toBe(true);
   });
+
+  it('sends a new request when a reload overtook the first load and failed', async () => {
+    let slow;
+    listSprints.mockReturnValueOnce(new Promise((resolve) => (slow = resolve)));
+    const { sprints, isLoaded, loadSprints, reloadSprints } = await load();
+    const first = loadSprints();
+    listSprints.mockRejectedValueOnce(new Error('down'));
+    await reloadSprints();
+    slow([{ code: 'OLD', state: 'planned' }]);
+    await first;
+    listSprints.mockResolvedValueOnce([{ code: 'S1', state: 'planned' }]);
+    await loadSprints();
+    expect(listSprints).toHaveBeenCalledTimes(3);
+    expect(isLoaded.value).toBe(true);
+    expect(sprints.value.map((sprint) => sprint.code)).toEqual(['S1']);
+  });
+
+  it('sends a new request when asked while an overtaken first load is still running', async () => {
+    let slow;
+    listSprints.mockReturnValueOnce(new Promise((resolve) => (slow = resolve)));
+    const { sprints, loadSprints, reloadSprints } = await load();
+    const first = loadSprints();
+    listSprints.mockRejectedValueOnce(new Error('down'));
+    await reloadSprints();
+    listSprints.mockResolvedValueOnce([{ code: 'S1', state: 'planned' }]);
+    const retry = loadSprints();
+    slow([{ code: 'OLD', state: 'planned' }]);
+    await Promise.all([first, retry]);
+    expect(listSprints).toHaveBeenCalledTimes(3);
+    expect(sprints.value.map((sprint) => sprint.code)).toEqual(['S1']);
+  });
+
+  it('sends no request for a load once a load has given the list, after a reload', async () => {
+    listSprints.mockResolvedValue([{ code: 'S1', state: 'planned' }]);
+    const { loadSprints, reloadSprints } = await load();
+    await loadSprints();
+    await reloadSprints();
+    await loadSprints();
+    expect(listSprints).toHaveBeenCalledTimes(2);
+  });
 });

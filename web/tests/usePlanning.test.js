@@ -64,6 +64,22 @@ describe('the Planning page state', () => {
     expect(page.state.value).toBe('ready');
   });
 
+  it('recovers on Retry after a live reload overtook the first load and failed', async () => {
+    let slow;
+    listSprints.mockReturnValueOnce(new Promise((resolve) => (slow = resolve)));
+    const page = await mount();
+    const { useSprints } = await import('@/composables/useSprints.js');
+    listSprints.mockRejectedValueOnce(new Error('down'));
+    await useSprints().reloadSprints();
+    slow([{ code: 'SPRINT-0001', state: 'planned' }]);
+    await settle();
+    expect(page.state.value).toBe('error');
+    listSprints.mockResolvedValueOnce([{ code: 'SPRINT-0001', state: 'planned' }]);
+    await page.reload();
+    await settle();
+    expect(page.state.value).toBe('ready');
+  });
+
   it('is an error when the tickets cannot be loaded and there are none to show', async () => {
     listSprints.mockResolvedValue([{ code: 'SPRINT-0001', state: 'planned' }]);
     listTickets.mockRejectedValue(new Error('down'));

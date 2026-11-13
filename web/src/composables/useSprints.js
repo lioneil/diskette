@@ -2,7 +2,7 @@ import { computed, ref } from 'vue';
 import { listSprints } from '@/api/sprints.js';
 
 // The project's sprints, loaded once and shared by the drawer's Sprint menu and the New ticket modal, which offer the
-// planned and active ones. A failed load is tried again by the next call.
+// planned and active ones. A failed load, and one a newer request overtook, are tried again by the next call.
 /** @type {import('vue').Ref<import('@/api/sprints.js').Sprint[]>} */
 const sprints = ref([]);
 /** @type {import('vue').Ref<import('@/api/client.js').ApiError | null>} */
@@ -12,6 +12,8 @@ const isLoaded = ref(false);
 /** @type {import('vue').ComputedRef<import('@/api/sprints.js').Sprint | null>} */
 const active = computed(() => sprints.value.find((sprint) => sprint.state === 'active') ?? null);
 let loading = null;
+// The request `loading` made. Once a newer request has overtaken it, its answer will be ignored.
+let loadingRequest = 0;
 let latest = 0;
 
 /**
@@ -38,15 +40,15 @@ const fetchSprints = async (request) => {
 };
 
 /**
- * Loads the sprints once, and again on the next call after a failure. A response older than the latest request is
- * ignored. A failure is kept in `error`.
+ * Loads the sprints once, and again on the next call after a failure, or after a newer request overtook the load before
+ * any load succeeded. A response older than the latest request is ignored. A failure is kept in `error`.
  *
  * @returns {Promise<void>} Resolves when the load has finished.
  */
 const loadSprints = () => {
-  if (loading) return loading;
-  const request = ++latest;
-  loading = fetchSprints(request);
+  if (loading && (isLoaded.value || loadingRequest === latest)) return loading;
+  loadingRequest = ++latest;
+  loading = fetchSprints(loadingRequest);
   return loading;
 };
 
