@@ -12,7 +12,9 @@ import Badge from '@/components/feedback/Badge.vue';
 import IconGripVertical from '@/components/icons/IconGripVertical.vue';
 import PriorityMark from '@/components/ticket/PriorityMark.vue';
 import TypeGlyph from '@/components/ticket/TypeGlyph.vue';
+import { useAvatar } from '@/composables/useAvatar.js';
 import { useContextMenu } from '@/composables/useContextMenu.js';
+import { useFormat } from '@/composables/useFormat.js';
 import { usePlanningRowMenu } from '@/composables/usePlanningRowMenu.js';
 import { useTicketRoute } from '@/composables/useTicketRoute.js';
 
@@ -34,6 +36,8 @@ const props = defineProps({
 });
 
 const { open } = useTicketRoute();
+const { cap, count } = useFormat();
+const { name } = useAvatar(() => props.ticket.assignee);
 const { toggleFor, menuFor, isOpenFor } = usePlanningRowMenu();
 const more = useTemplateRef('more');
 const { onContextmenu, onKeydown } = useContextMenu(() => menuFor(props.ticket.code), more);
@@ -68,7 +72,10 @@ const { onContextmenu, onKeydown } = useContextMenu(() => menuFor(props.ticket.c
         <Flex v-if="handle" tag="span" inline gap="none" aria-hidden="true" class="planning-row-handle">
           <IconGripVertical size="default" />
         </Flex>
-        <TypeGlyph class="planning-row-glyph" :ticket-type="ticket.type" />
+        <Flex tag="span" inline gap="none" class="planning-row-glyph">
+          <TypeGlyph :ticket-type="ticket.type" />
+          <VisuallyHidden>{{ cap(ticket.type) }}</VisuallyHidden>
+        </Flex>
         <Block tag="span" class="planning-row-code">{{ ticket.code }}</Block>
         <Block tag="span" class="planning-row-title">{{ ticket.title }}</Block>
         <ColumnStatus class="planning-row-status" :column="ticket.column" />
@@ -77,12 +84,14 @@ const { onContextmenu, onKeydown } = useContextMenu(() => menuFor(props.ticket.c
           <VisuallyHidden>{{ ticket.priority }} priority</VisuallyHidden>
         </Flex>
         <Flex tag="span" inline gap="none" class="planning-row-assignee">
-          <Avatar v-if="ticket.assignee" :handle="ticket.assignee" />
-          <Avatar v-else nobody />
+          <Avatar v-if="ticket.assignee" :handle="ticket.assignee" aria-hidden="true" />
+          <Avatar v-else nobody aria-hidden="true" />
+          <VisuallyHidden>{{ ticket.assignee ? `assigned to ${name}` : 'unassigned' }}</VisuallyHidden>
         </Flex>
-        <Badge v-if="ticket.points" class="planning-row-points" :title="`${ticket.points} points`">{{
-          ticket.points
-        }}</Badge>
+        <Flex v-if="ticket.points" tag="span" inline gap="none" class="planning-row-points">
+          <Badge aria-hidden="true" :title="count(ticket.points, 'point')">{{ ticket.points }}</Badge>
+          <VisuallyHidden>{{ count(ticket.points, 'point') }}</VisuallyHidden>
+        </Flex>
       </Grid>
     </Button>
     <OverflowButton
