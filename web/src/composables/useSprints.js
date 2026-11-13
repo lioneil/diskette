@@ -2,7 +2,8 @@ import { computed, ref } from 'vue';
 import { listSprints } from '@/api/sprints.js';
 
 // The project's sprints, loaded once and shared by the drawer's Sprint menu and the New ticket modal, which offer the
-// planned and active ones. A failed load, and one a newer request overtook, are tried again by the next call.
+// planned and active ones. A failed load, and one a newer request overtook before any load succeeded, are tried again
+// by the next call.
 /** @type {import('vue').Ref<import('@/api/sprints.js').Sprint[]>} */
 const sprints = ref([]);
 /** @type {import('vue').Ref<import('@/api/client.js').ApiError | null>} */
@@ -15,6 +16,8 @@ let loading = null;
 // The request `loading` made. Once a newer request has overtaken it, its answer will be ignored.
 let loadingRequest = 0;
 let latest = 0;
+// The newest request's answer. A caller waits for it, so the list it reads afterwards is the newest one.
+let newest = Promise.resolve();
 
 /**
  * Keeps a fetched list as the shared one and clears the last failure.
@@ -28,27 +31,40 @@ const accept = (list) => {
   error.value = null;
 };
 
-// Awaits the list for the numbered request, keeping a failure in `error` and letting the next load try again.
+// Awaits the list for the numbered request, keeping a failure in `error`. A failed load lets the next call try again,
+// unless a newer load has taken its place.
 const fetchSprints = async (request) => {
   try {
     const list = await listSprints();
     if (request === latest) accept(list);
   } catch (e) {
-    loading = null;
+    if (request === loadingRequest) loading = null;
     error.value = e;
   }
+};
+
+/**
+ * Waits for an answer, then for the answer of each request sent while it waited.
+ *
+ * @param {Promise<void>} answer - The answer of a request.
+ * @returns {Promise<void>} Resolves when the newest request has answered.
+ */
+const untilNewest = async (answer) => {
+  await answer;
+  if (answer !== newest) await untilNewest(newest);
 };
 
 /**
  * Loads the sprints once, and again on the next call after a failure, or after a newer request overtook the load before
  * any load succeeded. A response older than the latest request is ignored. A failure is kept in `error`.
  *
- * @returns {Promise<void>} Resolves when the load has finished.
+ * @returns {Promise<void>} Resolves once the newest request has answered.
  */
 const loadSprints = () => {
   if (loading && (isLoaded.value || loadingRequest === latest)) return loading;
   loadingRequest = ++latest;
-  loading = fetchSprints(loadingRequest);
+  newest = fetchSprints(loadingRequest);
+  loading = untilNewest(newest);
   return loading;
 };
 
@@ -56,16 +72,11 @@ const loadSprints = () => {
  * Fetches the sprints again, and keeps the old list when the request fails. A response older than the latest request
  * is ignored. A failure is kept in `error`.
  *
- * @returns {Promise<void>} Resolves when the request has finished.
+ * @returns {Promise<void>} Resolves once the newest request has answered.
  */
-const reloadSprints = async () => {
-  const request = ++latest;
-  try {
-    const list = await listSprints();
-    if (request === latest) accept(list);
-  } catch (e) {
-    error.value = e;
-  }
+const reloadSprints = () => {
+  newest = fetchSprints(++latest);
+  return untilNewest(newest);
 };
 
 /**

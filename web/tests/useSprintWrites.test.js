@@ -97,4 +97,22 @@ describe('the sprint writes', () => {
     await writes.complete('SPRINT-0004');
     expect(toasts.value.at(-1).message).toBe('Completed SPRINT-0004: 0 points done, no tickets moved');
   });
+
+  it('plans a sprint and resolves once the newest list holds it, when a live reload overtook its own', async () => {
+    api.createSprint.mockResolvedValue({ code: 'SPRINT-0004' });
+    const { writes } = await load();
+    const { useSprints } = await import('@/composables/useSprints.js');
+    const { sprints, reloadSprints } = useSprints();
+    let answerFirst;
+    let answerSecond;
+    api.listSprints.mockReturnValueOnce(new Promise((resolve) => (answerFirst = resolve)));
+    api.listSprints.mockReturnValueOnce(new Promise((resolve) => (answerSecond = resolve)));
+    const planned = writes.plan({ name: 'Next' }).then(() => sprints.value.map((sprint) => sprint.code));
+    await new Promise((resolve) => setTimeout(resolve));
+    reloadSprints();
+    answerFirst([]);
+    await new Promise((resolve) => setTimeout(resolve));
+    answerSecond([{ code: 'SPRINT-0004', state: 'planned' }]);
+    expect(await planned).toEqual(['SPRINT-0004']);
+  });
 });

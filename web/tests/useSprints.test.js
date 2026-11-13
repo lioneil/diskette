@@ -114,4 +114,57 @@ describe('useSprints', () => {
     await loadSprints();
     expect(listSprints).toHaveBeenCalledTimes(2);
   });
+
+  it('joins the newer load when an overtaken first load fails after it started', async () => {
+    let failFirst;
+    listSprints.mockReturnValueOnce(new Promise((resolve, reject) => (failFirst = reject)));
+    const { sprints, isLoaded, loadSprints, reloadSprints } = await load();
+    const first = loadSprints();
+    listSprints.mockRejectedValueOnce(new Error('down'));
+    await reloadSprints();
+    let answer;
+    listSprints.mockReturnValueOnce(new Promise((resolve) => (answer = resolve)));
+    const retry = loadSprints();
+    failFirst(new Error('late'));
+    await new Promise((resolve) => setTimeout(resolve));
+    const other = loadSprints();
+    expect(listSprints).toHaveBeenCalledTimes(3);
+    answer([{ code: 'S1', state: 'planned' }]);
+    await Promise.all([first, retry, other]);
+    expect(isLoaded.value).toBe(true);
+    expect(sprints.value.map((sprint) => sprint.code)).toEqual(['S1']);
+  });
+
+  it('sends no request for a load when an overtaken first load fails after a newer load gave the list', async () => {
+    let failFirst;
+    listSprints.mockReturnValueOnce(new Promise((resolve, reject) => (failFirst = reject)));
+    const { loadSprints, reloadSprints } = await load();
+    const first = loadSprints();
+    listSprints.mockRejectedValueOnce(new Error('down'));
+    await reloadSprints();
+    listSprints.mockResolvedValueOnce([{ code: 'S1', state: 'planned' }]);
+    await loadSprints();
+    failFirst(new Error('late'));
+    await first;
+    await loadSprints();
+    expect(listSprints).toHaveBeenCalledTimes(3);
+  });
+
+  it('resolves a reload once a newer request has answered', async () => {
+    let answerFirst;
+    let answerSecond;
+    listSprints.mockReturnValueOnce(new Promise((resolve) => (answerFirst = resolve)));
+    listSprints.mockReturnValueOnce(new Promise((resolve) => (answerSecond = resolve)));
+    const { sprints, reloadSprints } = await load();
+    let read = null;
+    const reload = reloadSprints().then(() => {
+      read = sprints.value.map((sprint) => sprint.code);
+    });
+    const newer = reloadSprints();
+    answerFirst([{ code: 'OLD', state: 'planned' }]);
+    await new Promise((resolve) => setTimeout(resolve));
+    answerSecond([{ code: 'NEW', state: 'planned' }]);
+    await Promise.all([reload, newer]);
+    expect(read).toEqual(['NEW']);
+  });
 });
