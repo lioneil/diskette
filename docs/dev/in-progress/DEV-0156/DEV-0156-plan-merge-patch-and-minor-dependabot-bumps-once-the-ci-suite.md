@@ -25,15 +25,15 @@
 Confidence notes:
 
 - The suite is reused through `workflow_call`, mirroring nothing in this repo yet (there is one workflow); copying the steps of `.github/workflows/ci.yml:10-62` was rejected because two copies drift. High confidence: a job with `uses: ./.github/workflows/ci.yml` runs the called workflow's jobs with the caller's event, so `actions/checkout` checks out the pull request's merge commit.
-- The merge is a direct `gh pr merge --squash`: the `main` ruleset (`.github/rulesets/main.json`, the `pull_request` rule) allows squash only with 0 approvals and requires no status check, and the repo's squash commit title is the PR title with a blank message, which matches past Dependabot merges such as `6c52d05 chore(deps): bump actions/checkout from 4 to 7 (#56)`.
-- Untested until GitHub runs it: whether the `GITHUB_TOKEN` of a Dependabot-triggered run, with the job's `contents: write` and `pull-requests: write`, is accepted by the ruleset for the merge. The User Testing Guide's patch bump proves it.
+- The merge is a direct `gh pr merge --squash`: `main` has no enforced protection (the ruleset in `.github/rulesets/main.json` needs GitHub Pro on a private repository; the rulesets API answers 403), squash is the only merge method the repository settings allow, and the repo's squash commit title is the PR title with a blank message, which matches past Dependabot merges such as `6c52d05 chore(deps): bump actions/checkout from 4 to 7 (#56)`.
+- Untested until GitHub runs it: the merge by the `GITHUB_TOKEN` of a Dependabot-triggered run, with the job's `contents: write` and `pull-requests: write`. The User Testing Guide's patch bump proves it.
 
 ## Traceability
 
 | Story | Criteria | VP | Task or test |
 |---|---|---|---|
 | US-1 | AC-1, AC-2 | VP-1, VP-4 | Task 1, Task 2, `actionlint`, the run on #57 |
-| US-2 | AC-3, AC-4 | VP-1, VP-5 | Task 2, `actionlint`, the run on #63 |
+| US-2 | AC-3, AC-4, AC-11 | VP-1, VP-5 | Task 2, `actionlint`, the run on #63 |
 | US-3 | AC-5, AC-6 | VP-1 | Task 2, `actionlint` and a reading of the file |
 | US-4 | AC-7, AC-8 | VP-1, VP-2, VP-3 | Task 1, Task 2, the run on this branch's pull request, a hand-started `ci` run |
 | US-5 | AC-9 | VP-4, VP-5 | Phase 2, the `@dependabot rebase` comments |
@@ -57,9 +57,9 @@ The workflow files and the wiki page, checked with `actionlint` and by the workf
 - Consumes: nothing.
 - Produces: a reusable workflow at `./.github/workflows/ci.yml` with no inputs, no secrets and no outputs, callable with `uses: ./.github/workflows/ci.yml`.
 
-- [ ] **Step 1: Edit the trigger.** In `.github/workflows/ci.yml`, change line 3 to `# Runs when started by hand from the Actions tab, and from the Dependabot merge workflow, on Linux.` and add `  workflow_call:` on the line after `  workflow_dispatch:`. Change nothing else in the file.
-- [ ] **Step 2: Lint.** `~/go/bin/actionlint .github/workflows/ci.yml` exits 0 with no output.
-- [ ] **Step 3: Commit.** `git add .github/workflows/ci.yml && git commit -m "ci: let other workflows call the CI suite"`.
+- [x] **Step 1: Edit the trigger.** In `.github/workflows/ci.yml`, change line 3 to `# Runs when started by hand from the Actions tab, and from the Dependabot merge workflow, on Linux.` and add `  workflow_call:` on the line after `  workflow_dispatch:`. Change nothing else in the file.
+- [x] **Step 2: Lint.** `~/go/bin/actionlint .github/workflows/ci.yml` exits 0 with no output.
+- [x] **Step 3: Commit.** `git add .github/workflows/ci.yml && git commit -m "ci: let other workflows call the CI suite"`.
 
 Covered by: `actionlint` in Step 2, and the hand-started run in this phase's Manual step 4.
 
@@ -77,18 +77,18 @@ Covered by: `actionlint` in Step 2, and the hand-started run in this phase's Man
 - Consumes: `./.github/workflows/ci.yml`, reusable with no inputs, secrets or outputs; `dependabot/fetch-metadata@v3` with output `update-type`, one of `version-update:semver-major`, `version-update:semver-minor`, `version-update:semver-patch`, the highest across a grouped pull request.
 - Produces: a workflow named `dependabot-merge` with jobs `metadata`, `ci` and `merge`.
 
-- [ ] **Step 1: Write the workflow.** Create `.github/workflows/dependabot-merge.yml` in the style of `.github/workflows/ci.yml`, with exactly these decisions:
+- [x] **Step 1: Write the workflow.** Create `.github/workflows/dependabot-merge.yml` in the style of `.github/workflows/ci.yml`, with exactly these decisions:
   - `name: dependabot-merge`, and a comment above `on:` saying it runs on every pull request and merges a Dependabot patch or minor bump once the CI suite passes on it.
   - `on: pull_request` with no filters.
   - Top-level `permissions: {}`.
   - Top-level `concurrency:` with `group: dependabot-merge-${{ github.event.pull_request.number }}` and `cancel-in-progress: true`.
-  - Job `metadata`: `runs-on: ubuntu-latest`, `timeout-minutes: 5`, `if: github.event.pull_request.user.login == 'dependabot[bot]'`, `permissions:` `contents: read` and `pull-requests: read`, one step `id: metadata` with `uses: dependabot/fetch-metadata@v3`, and job `outputs:` `update-type: ${{ steps.metadata.outputs.update-type }}`.
+  - Job `metadata`: `runs-on: ubuntu-latest`, `timeout-minutes: 5`, `if: github.event.pull_request.user.login == 'dependabot[bot]' && github.actor == 'dependabot[bot]'`, `permissions:` `contents: read` and `pull-requests: read`, one step `id: metadata` with `uses: dependabot/fetch-metadata@v3`, and job `outputs:` `update-type: ${{ steps.metadata.outputs.update-type }}`.
   - Job `ci`: `needs: metadata`, `if: needs.metadata.outputs.update-type == 'version-update:semver-patch' || needs.metadata.outputs.update-type == 'version-update:semver-minor'`, `permissions:` `contents: read`, `uses: ./.github/workflows/ci.yml`.
-  - Job `merge`: `needs: [metadata, ci]` with no `if:` (a skipped or failed `ci` skips it), `runs-on: ubuntu-latest`, `timeout-minutes: 5`, `permissions:` `contents: write` and `pull-requests: write`, one step with `env:` `GH_TOKEN: ${{ github.token }}`, `PR_URL: ${{ github.event.pull_request.html_url }}`, `HEAD_SHA: ${{ github.event.pull_request.head.sha }}`, and `run: gh pr merge "$PR_URL" --squash --match-head-commit "$HEAD_SHA"`.
-  - One short comment on the `merge` step saying `--match-head-commit` refuses the merge when Dependabot pushed after the suite started.
-- [ ] **Step 2: Lint.** `~/go/bin/actionlint .github/workflows/ci.yml .github/workflows/dependabot-merge.yml` exits 0 with no output.
-- [ ] **Step 3: Read it against the decisions.** Each bullet in Step 1 is in the file, and the file has no other job, step or permission.
-- [ ] **Step 4: Commit.** `git add .github/workflows/dependabot-merge.yml && git commit -m "ci: merge patch and minor Dependabot bumps once the suite passes"`.
+  - Job `merge`: `needs: [metadata, ci]` with no `if:` (a skipped or failed `ci` skips it), `runs-on: ubuntu-latest`, `timeout-minutes: 5`, `permissions:` `contents: write` and `pull-requests: write`, one step named `Merge` with `env:` `GH_TOKEN: ${{ github.token }}`, `PR_URL: ${{ github.event.pull_request.html_url }}`, `HEAD_SHA: ${{ github.event.pull_request.head.sha }}`, and `run: gh pr merge "$PR_URL" --squash --match-head-commit "$HEAD_SHA"`.
+  - One short comment on the `merge` step saying `--match-head-commit` refuses the merge when anyone pushed after the suite started.
+- [x] **Step 2: Lint.** `~/go/bin/actionlint .github/workflows/ci.yml .github/workflows/dependabot-merge.yml` exits 0 with no output.
+- [x] **Step 3: Read it against the decisions.** Each bullet in Step 1 is in the file, and the file has no other job, step or permission.
+- [x] **Step 4: Commit.** `git add .github/workflows/dependabot-merge.yml && git commit -m "ci: merge patch and minor Dependabot bumps once the suite passes"`.
 
 Covered by: `actionlint` in Step 2; the run on this branch's pull request in this phase's Manual step 3; User Testing Guide Walkthrough steps 4 to 9 for the patch and major bumps.
 
@@ -106,21 +106,21 @@ Covered by: `actionlint` in Step 2; the run on this branch's pull request in thi
 - Consumes: `.github/dependabot.yml` (npm in `/web`, gomod in `/`, github-actions in `/`, each weekly, at most 5 open pull requests, a 7-day cooldown, the `eslint` group) and `.github/workflows/dependabot-merge.yml` from Task 2.
 - Produces: the page.
 
-- [ ] **Step 1: Write the page.** Create `docs/wiki/process/dependabot.md` with a `# Dependabot` title, in the voice and layout of `docs/wiki/process/story-points.md` (short paragraphs and lists, one paragraph per source line, no hard wrap). It covers, in this order: what Dependabot updates and how often, from `.github/dependabot.yml`; that a patch or minor bump merges itself once the CI suite passes on it, through `.github/workflows/dependabot-merge.yml`, and that a grouped pull request counts as its largest bump; that a major bump stays open with the `ci` and `merge` jobs skipped, and how to handle it (read the release notes, start `ci` by hand on the pull request's branch from the Actions tab, then merge or close it); that a bump whose suite fails stays open with the failed `ci` job, and how to handle it (read the failed step, fix it on a branch of your own or close the bump); that a push during a run cancels it and a merge is refused when the head moved, so Dependabot's next rebase runs the suite again; and that a pull request opened before the workflow existed runs it after a `@dependabot rebase` comment.
-- [ ] **Step 2: Commit.** `git add docs/wiki/process/dependabot.md && git commit -m "docs: explain which Dependabot bumps merge themselves"`.
+- [x] **Step 1: Write the page.** Create `docs/wiki/process/dependabot.md` with a `# Dependabot` title, in the voice and layout of `docs/wiki/process/story-points.md` (short paragraphs and lists, one paragraph per source line, no hard wrap). It covers, in this order: what Dependabot updates and how often, from `.github/dependabot.yml`, that security updates arrive outside that schedule and follow the same rule, and that GitHub Actions bumps are majors in practice because the workflows reference actions by major tag; that a patch or minor bump merges itself once the CI suite passes on it, through `.github/workflows/dependabot-merge.yml`, and that a grouped pull request counts as its largest bump; that a major bump stays open with the `ci` and `merge` jobs skipped, and how to handle it (read the release notes, start `ci` by hand on the pull request's branch from the Actions tab, then merge or close it); that a bump whose suite fails stays open with the failed `ci` job, and how to handle it (read the failed step, fix it on a branch of your own or close the bump); that a push by anyone other than Dependabot stops the automatic merge until a `@dependabot rebase`; that a push during a run cancels it and starts a fresh one; that a red `merge` job most often means the bump conflicts with `main` after another bump merged, and Dependabot's own rebase starts a fresh run, so it needs action only when it repeats; and that a pull request opened before the workflow existed runs it after a `@dependabot rebase` comment.
+- [x] **Step 2: Commit.** `git add docs/wiki/process/dependabot.md && git commit -m "docs: explain which Dependabot bumps merge themselves"`.
 
 Covered by: this phase's Manual step 5.
 
 ### Testing
 
-- [ ] **Unit** · N/A: no application code changes; the workflow files are checked by `actionlint`.
-- [ ] **Feature** · N/A: GitHub runs the workflow; the Manual and the User Testing Guide cover its runs.
+- [x] **Unit** · N/A: no application code changes; the workflow files are checked by `actionlint`.
+- [x] **Feature** · N/A: GitHub runs the workflow; the Manual and the User Testing Guide cover its runs.
 - [ ] **Verification** · Spec VP-1, VP-2, VP-3 and VP-6, ticked through the `verification` skill once each Verified when holds.
 
 ##### Manual *(covers VP-1, VP-2, VP-3, VP-6)*
 
 1. On branch `chore/DEV-0156-dependabot-merge`, run `~/go/bin/actionlint .github/workflows/ci.yml .github/workflows/dependabot-merge.yml`.
-2. Expect exit 0 and no output, and a reading of `.github/workflows/dependabot-merge.yml` to find the author check, the patch-or-minor check, the concurrency group with `cancel-in-progress: true`, the per-job permissions and the `--match-head-commit` merge (VP-1).
+2. Expect exit 0 and no output, and a reading of `.github/workflows/dependabot-merge.yml` to find the author and actor check, the patch-or-minor check, the concurrency group with `cancel-in-progress: true`, the per-job permissions and the `--match-head-commit` merge (VP-1).
 3. With the branch pushed and its pull request open, run `gh run list --workflow dependabot-merge.yml --branch chore/DEV-0156-dependabot-merge --limit 1`, then `gh run view <run id>`; expect `metadata`, `ci` and `merge` all skipped (VP-2).
 4. Run `gh workflow run ci.yml --ref chore/DEV-0156-dependabot-merge`, then `gh run watch` on the new `ci` run; expect it to conclude `success` (VP-3).
 5. Read `docs/wiki/process/dependabot.md`; expect every item from Task 3 Step 1 (VP-6).
@@ -176,7 +176,7 @@ After the pull request is merged into `main`, the open Dependabot pull requests 
 5. Open #57's Checks tab: `dependabot-merge` runs `metadata`, then `ci` with the full suite (US-1, VP-4).
 6. When `ci` passes, `merge` runs and #57 shows as merged by `github-actions` (US-1, VP-4).
 7. Open #63's Checks tab: `metadata` succeeded, `ci` and `merge` are skipped, and #63 is still open (US-2, VP-5).
-8. Comment `@dependabot rebase` on the other open Dependabot pull requests (#58 to #62); the patch and minor ones merge one by one as Dependabot rebases each after the previous merge (US-1, US-5).
+8. Comment `@dependabot rebase` on the other open Dependabot pull requests (#58 to #62); the patch and minor ones merge one by one as Dependabot rebases each after the previous merge. A `merge` job may show red when its bump conflicted with one merged just before; Dependabot's rebase starts a fresh run that merges it (US-1, US-5).
 9. Read the commit subjects on `main`: each merged bump is one squash commit such as `chore(deps): bump modernc.org/sqlite from 1.61.0 to 1.61.1 (#57)`.
 
 ### Cleanup
