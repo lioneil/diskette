@@ -8,6 +8,8 @@
 
 Every other caller of `loadSprints` is stuck the same way until the browser tab reloads: the drawer's Sprint menu, the New ticket modal, the sprint chip and the epic breadcrumbs (`useSprintChip.js`, `useNewTicketModal.js`, `useTicketBreadcrumbs.js`, `useBoardLoad.js`) all get the ignored answer back and no sprints. The fix in `useSprints.js` frees them all.
 
+The whole-ticket review found a second race of the same kind, older than this bug, and the user added it to this ticket on 2026-11-13: a caller that awaits `reloadSprints` resumes when its own answer arrives, even when a newer request overtook it and that answer was ignored. After a sprint write, `useSprintWrites.js`'s `refresh` awaits `reloadSprints()` while the live event's debounced reload (`useLiveUpdates.js`, `reloadSprintList`, 150 ms after the event) can overtake it. Saving the Plan a sprint dialog or confirming Start can then resume before the sprint is in the list, so focus does not reach its group (DEV-0052 AC7 says Save "moves focus to it"), and the edit dialog's `takeTheirs` (`useSprintDialog.js`) can read the old hash, so the next Save conflicts again. The code breaks a criterion the spec states (AC7), so the fix gets regression tests and the spec stays as it is.
+
 ## Steps to reproduce
 
 The race needs the first sprint load to be slow and the reload to fail, so a small proxy in front of `diskette serve` holds the first `GET /api/v1/sprints` and answers the second with 503. It prints a line for every sprints request.
@@ -28,6 +30,8 @@ Reproduced 2026-11-13 with the installed `diskette` and a 4 s hold: request 1 wa
 - Modify: `web/src/composables/useSprints.js`: `loadSprints` joins the shared `loading` promise only once the sprints are loaded or while its request is still the latest; otherwise it sends a new request. A new `loadingRequest` keeps the request number of `loading`. The module comment and the `loadSprints` JSDoc say a load a newer request overtook is tried again.
 - Test: `web/tests/useSprints.test.js`: three new cases, two that fail before the fix and one that pins the load-once behaviour.
 - Test: `web/tests/usePlanning.test.js`: one new case, the page recovers on Retry.
+- Review fix wave, Modify: `web/src/composables/useSprints.js`: `fetchSprints` clears `loading` only for the load it holds; `loadSprints` and `reloadSprints` resolve once the newest request has answered, through a new `newest` promise and an `untilNewest` helper; `reloadSprints` sends through `fetchSprints`.
+- Review fix wave, Test: `web/tests/useSprints.test.js`: three new cases; `web/tests/useSprintWrites.test.js`: one new case at the write's entry point.
 
 Approach and confidence: high. `loadSprints` already numbers its requests against `latest`, the counter `reloadSprints` shares (`useSprints.js`, `fetchSprints` and `reloadSprints`), so the guard compares the number it already has. Rejected: clearing `loading` when `fetchSprints` ignores an answer, which the ticket suggested, because a Retry pressed while the overtaken first load is still running joins that load, waits for an answer that is then ignored, and sends nothing. Rejected: making `usePlanning.reload` call `reloadSprints` when nothing is loaded, because the other callers of `loadSprints` would stay stuck.
 
@@ -76,6 +80,47 @@ const loadSprints = () => {
 
 `fetchSprints` stays as it is: its `loading = null` on a failure is still what lets the next call try again while no newer request has been made. Change the module comment's last sentence to "A failed load, and one a newer request overtook, are tried again by the next call." and the `loadSprints` JSDoc's first sentence to "Loads the sprints once, and again on the next call after a failure, or after a newer request overtook the load before any load succeeded."
 
+### Review fix wave
+
+The whole-ticket review found that the fix lets an overtaken first load still be pending when a newer load starts, and `fetchSprints`'s `catch` clears `loading` whichever load failed. When the overtaken load fails after Retry started a new one, `loading` is cleared under the new load: the next caller sends a fourth request, Retry's answer is ignored and Retry resolves with nothing loaded; and when the overtaken load fails after a newer one loaded the list, the next `loadSprints` sends a request it does not need. The `catch` clears `loading` only for its own request:
+
+```js
+} catch (e) {
+  if (request === loadingRequest) loading = null;
+  error.value = e;
+}
+```
+
+A request's number equals `loadingRequest` only when `loadSprints` sent it, so `reloadSprints` can send through `fetchSprints` too and keep its own behaviour (the list stays on a failure, the failure is kept in `error`).
+
+The race the user added: every caller waits for the newest request, so the list it reads afterwards is the newest one. A `newest` promise holds the answer of the newest request, and `untilNewest` follows it:
+
+```js
+// The newest request's answer. A caller waits for it, so the list it reads afterwards is the newest one.
+let newest = Promise.resolve();
+
+// Waits for an answer, then for the answer of each request sent while it waited.
+const untilNewest = async (answer) => {
+  await answer;
+  if (answer !== newest) await untilNewest(newest);
+};
+
+const loadSprints = () => {
+  if (loading && (isLoaded.value || loadingRequest === latest)) return loading;
+  loadingRequest = ++latest;
+  newest = fetchSprints(loadingRequest);
+  loading = untilNewest(newest);
+  return loading;
+};
+
+const reloadSprints = () => {
+  newest = fetchSprints(++latest);
+  return untilNewest(newest);
+};
+```
+
+Give `untilNewest` a JSDoc block with `@param` and `@returns` the way `accept` has one, and update `reloadSprints`' JSDoc to say it resolves once the newest request has answered. Fix the module comment's last sentence to "A failed load, and one a newer request overtook before any load succeeded, are tried again by the next call."
+
 ## Verification
 
 - [ ] Failing tests first: `cd web && npx vitest run tests/useSprints.test.js tests/usePlanning.test.js` fails at the call-count and state assertions before the fix. The new cases:
@@ -83,7 +128,12 @@ const loadSprints = () => {
   - `useSprints.test.js`, "sends a new request when asked while an overtaken first load is still running": the same start up to the rejected reload; the next call resolves `[{ code: 'S1', state: 'planned' }]`; `const retry = loadSprints()`; then resolve the held promise with `[{ code: 'OLD', state: 'planned' }]` and `await Promise.all([first, retry])`. Expect `listSprints` called 3 times and the codes `['S1']`.
   - `useSprints.test.js`, "sends no request for a load once a load has given the list, after a reload": `listSprints` resolves `[{ code: 'S1', state: 'planned' }]`; `await loadSprints()`, `await reloadSprints()`, `await loadSprints()`. Expect `listSprints` called 2 times. This one passes before the fix too; it pins that the fix keeps the list loaded once.
   - `usePlanning.test.js`, "recovers on Retry after a live reload overtook the first load and failed": the first `listSprints` call returns a held promise; `const page = await mount()`; take `useSprints` from `await import('@/composables/useSprints.js')` (the same module copy `mount` loaded); the next call rejects with `new Error('down')` and `await useSprints().reloadSprints()`; resolve the held promise with `[{ code: 'SPRINT-0001', state: 'planned' }]`; `await settle()`; expect `page.state.value` to be `'error'`; the next call resolves `[{ code: 'SPRINT-0001', state: 'planned' }]`; `await page.reload()`, `await settle()`; expect `'ready'`.
-- [ ] Regression tests pass: the same command passes after the fix.
+- [ ] Review fix wave, failing tests first: `cd web && npx vitest run tests/useSprints.test.js tests/useSprintWrites.test.js` fails at the assertions below on `4f206a7`. Hold a request with `new Promise((resolve, reject) => { ... })` the way the existing held-promise test does, keeping `reject` where a case needs it. Flush between answers with `await new Promise((resolve) => setTimeout(resolve))` so an ignored answer has resumed its caller before the next answer arrives.
+  - `useSprints.test.js`, "joins the newer load when an overtaken first load fails after it started": the first call held (keep its `reject`); `const first = loadSprints()`; the second call rejects with `new Error('down')` and `await reloadSprints()`; the third call held; `const retry = loadSprints()`; reject the first with `new Error('late')` and `await first`; `const other = loadSprints()`; resolve the third with `[{ code: 'S1', state: 'planned' }]`; `await Promise.all([retry, other])`. Expect `listSprints` called 3 times first, then `isLoaded.value` true and the codes `['S1']`. On `4f206a7` `other` sends a fourth request.
+  - `useSprints.test.js`, "sends no request for a load when an overtaken first load fails after a newer load gave the list": the first call held (keep its `reject`); `const first = loadSprints()`; the second call rejects and `await reloadSprints()`; the third call resolves `[{ code: 'S1', state: 'planned' }]` and `await loadSprints()`; reject the first and `await first`; `await loadSprints()`. Expect `listSprints` called 3 times. On `4f206a7` it is called 4 times.
+  - `useSprints.test.js`, "resolves a reload once a newer request has answered": the first call held, the second call held; `let read = null; const reload = reloadSprints().then(() => { read = sprints.value.map((sprint) => sprint.code); });`; `const newer = reloadSprints();`; resolve the first with `[{ code: 'OLD', state: 'planned' }]`; flush; resolve the second with `[{ code: 'NEW', state: 'planned' }]`; `await Promise.all([reload, newer])`. Expect `read` to equal `['NEW']`. On `4f206a7` it is `[]`: the first reload resumed on its ignored answer.
+  - `useSprintWrites.test.js`, "plans a sprint and resolves once the newest list holds it, when a live reload overtook its own": `api.createSprint` resolves `{ code: 'SPRINT-0004' }`; after `load()`, set `api.listSprints` so its first call is held and its second is held; take `useSprints` from `await import('@/composables/useSprints.js')` (the same module copy `load` imported); `const planned = writes.plan({ name: 'Next' }).then(() => sprints.value.map((sprint) => sprint.code))`; flush; `useSprints().reloadSprints()` (the live reload); resolve the first with `[]`; flush; resolve the second with `[{ code: 'SPRINT-0004', state: 'planned' }]`. Expect `await planned` to equal `['SPRINT-0004']`. On `4f206a7` it is `[]`.
+- [ ] Regression tests pass: `cd web && npx vitest run tests/useSprints.test.js tests/usePlanning.test.js tests/useSprintWrites.test.js` passes after the fix.
 - [ ] Happy path still works: `cd web && npm test`, `npm run lint` and `npm run build` pass, and `go build ./cmd/diskette` passes.
 - [ ] Repro, at the user's Review, in Chrome, on a scratch project (VP-4 of DEV-0052, the error state's Retry):
 
@@ -105,3 +155,9 @@ const loadSprints = () => {
 - A failed answer to an overtaken request still sets `error` (`fetchSprints` and `reloadSprints`, the `catch`), even after a newer request has loaded the sprints. The Planning page shows the error state only while nothing is loaded, and no other caller reads `error`, so nothing shows it.
 
 ## Evidence
+
+2026-11-13:
+
+- Failure seen: useSprints.test.js, sends a new request when a reload overtook the first load and failed: expected "vi.fn()" to be called 3 times, but got 2 times.
+- Failure seen: useSprints.test.js, sends a new request when asked while an overtaken first load is still running: expected "vi.fn()" to be called 3 times, but got 2 times.
+- Failure seen: usePlanning.test.js, recovers on Retry after a live reload overtook the first load and failed: expected 'error' to be 'ready'.
