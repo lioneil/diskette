@@ -50,26 +50,16 @@ describe('PlanningRow accessible name', () => {
 
   it('names the type, the assignee in full and the points', async () => {
     await mount(ticket({ type: 'bug', assignee: 'ana', points: 3 }));
-    const name = accessibleName();
-    expect(name).toContain('Bug');
-    expect(name).toContain('assigned to Ana Maria Reyes');
-    expect(name).toContain('3 points');
-    expect(name).not.toContain('AM');
+    expect(accessibleName()).toBe('Bug T-1 A title Todo high priority assigned to Ana Maria Reyes 3 points');
   });
 
   it('names an unassigned ticket and a single point', async () => {
     await mount(ticket({ type: 'feature', points: 1 }));
-    const name = accessibleName();
-    expect(name).toContain('Feature');
-    expect(name).toContain('unassigned');
-    expect(name).toContain('1 point');
-    expect(name).not.toContain('1 points');
+    expect(accessibleName()).toBe('Feature T-1 A title Todo high priority unassigned 1 point');
   });
 
   it('names an assignee the team does not have by handle and has no points text without points', async () => {
     await mount(ticket({ type: 'task', assignee: 'ghost' }));
-    const name = accessibleName();
-    expect(name).toContain('assigned to ghost');
-    expect(name).not.toMatch(/point/);
+    expect(accessibleName()).toBe('Task T-1 A title Todo high priority assigned to ghost');
   });
 });

@@ -51,26 +51,16 @@ describe('KanbanCard accessible name', () => {
 
   it('names the type, the points and the assignee in full', async () => {
     await mount(ticket({ type: 'bug', assignee: 'ana', points: 3 }));
-    const name = accessibleName();
-    expect(name).toContain('Bug');
-    expect(name).toContain('3 points');
-    expect(name).toContain('assigned to Ana Maria Reyes');
-    expect(name).not.toContain('AM');
+    expect(accessibleName()).toBe('Bug T-1 3 points A title high assigned to Ana Maria Reyes');
   });
 
   it('names a single point and says nothing about the assignee of an unassigned card', async () => {
     await mount(ticket({ type: 'epic', points: 1 }));
-    const name = accessibleName();
-    expect(name).toContain('Epic');
-    expect(name).toContain('1 point');
-    expect(name).not.toContain('1 points');
-    expect(name).not.toMatch(/assign/);
+    expect(accessibleName()).toBe('Epic T-1 1 point A title high');
   });
 
   it('names an assignee the team does not have by handle and has no points text without points', async () => {
     await mount(ticket({ type: 'task', assignee: 'ghost' }));
-    const name = accessibleName();
-    expect(name).toContain('assigned to ghost');
-    expect(name).not.toMatch(/point/);
+    expect(accessibleName()).toBe('Task T-1 A title high assigned to ghost');
   });
 });

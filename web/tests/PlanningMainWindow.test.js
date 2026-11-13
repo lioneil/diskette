@@ -46,6 +46,7 @@ describe('PlanningMainWindow Plan a sprint button', () => {
   it('is named Plan a sprint and names its key', async () => {
     await mount();
     const button = root.querySelector('.planning-main-window-plan');
+    expect(button.querySelector('kbd, .kbd')).not.toBeNull();
     expect(accessibleName(button)).toBe('Plan a sprint');
     expect(button.getAttribute('aria-keyshortcuts')).toBe('N');
   });
