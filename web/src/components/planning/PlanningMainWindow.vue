@@ -191,10 +191,11 @@ const isPhone = useMediaQuery('(max-width: 760px)');
   box-sizing: border-box;
 }
 
-/* The toolbar takes what room is left on the line, so the row never breaks for it: its menus scroll sideways instead */
+/* The toolbar's zero basis keeps the row from breaking a line for it, and max-content stops its growth at its own width, so the free space goes to the search's auto margin and the tools sit on the right; short of room it shrinks and its menus scroll sideways */
 .planning-main-window-toolbar {
   flex: 1 1 0;
   min-width: 0;
+  max-width: max-content;
 }
 
 .planning-main-window-key {
@@ -272,6 +273,7 @@ const isPhone = useMediaQuery('(max-width: 760px)');
   .planning-main-window-toolbar {
     order: 3;
     flex: 1 1 100%;
+    max-width: none;
   }
 }
 
