@@ -102,11 +102,11 @@ export const useSprintDialog = () => {
 
   const submit = async () => {
     if (isBusy.value) return;
-    const nameMissing = !form.value.name.trim();
-    const endMissing = endRequired.value && !form.value.end;
-    error.value = nameMissing ? 'Sprint name is required' : '';
-    endError.value = endMissing ? 'End date is required' : '';
-    if (nameMissing || endMissing) return;
+    const isNameMissing = !form.value.name.trim();
+    const isEndMissing = endRequired.value && !form.value.end;
+    error.value = isNameMissing ? 'Sprint name is required' : '';
+    endError.value = isEndMissing ? 'End date is required' : '';
+    if (isNameMissing || isEndMissing) return;
     const edits = sprint.value ? changes() : null;
     if (edits && Object.keys(edits).length === 0) {
       close();
@@ -136,6 +136,8 @@ export const useSprintDialog = () => {
     sprint.value = fresh;
     hash = fresh.hash;
     form.value = fromSprint(fresh);
+    error.value = '';
+    endError.value = '';
     conflict.value = null;
   };
 

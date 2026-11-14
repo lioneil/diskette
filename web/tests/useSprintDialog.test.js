@@ -180,6 +180,40 @@ describe('the sprint dialog', () => {
     expect(dialog.isOpen.value).toBe(false);
   });
 
+  it('clears the field messages when Take theirs refills the form', async () => {
+    const active = { ...cart, state: 'active' };
+    api.editSprint.mockRejectedValueOnce(Object.assign(new Error('changed'), { status: 409, hash: 'h2' }));
+    const { dialog } = await load();
+    dialog.open(active);
+    dialog.form.value.goal = 'Mine.';
+    await dialog.submit();
+    dialog.form.value.name = '';
+    dialog.form.value.end = '';
+    await dialog.submit();
+    expect(dialog.error.value).toBe('Sprint name is required');
+    expect(dialog.endError.value).toBe('End date is required');
+    api.listSprints.mockResolvedValue([{ ...active, hash: 'h2' }]);
+    await dialog.takeTheirs();
+    expect(dialog.error.value).toBe('');
+    expect(dialog.endError.value).toBe('');
+    expect(dialog.form.value.name).toBe('Cart');
+    expect(dialog.form.value.end).toBe('2026-11-28');
+  });
+
+  it('clears the End message once End is set again', async () => {
+    const { dialog } = await load();
+    dialog.open({ ...cart, state: 'active' });
+    dialog.form.value.name = '';
+    dialog.form.value.end = '';
+    await dialog.submit();
+    expect(dialog.endError.value).toBe('End date is required');
+    dialog.form.value.end = '2026-11-23';
+    await dialog.submit();
+    expect(dialog.endError.value).toBe('');
+    expect(dialog.error.value).toBe('Sprint name is required');
+    expect(api.editSprint).not.toHaveBeenCalled();
+  });
+
   it('refills the form from the sprint on disk when taking theirs', async () => {
     api.editSprint.mockRejectedValueOnce(Object.assign(new Error('changed'), { status: 409, hash: 'h2' }));
     const { dialog, sprints } = await load();
