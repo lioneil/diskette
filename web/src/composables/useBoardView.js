@@ -1,48 +1,24 @@
 import { computed, effectScope, reactive, ref, watch } from 'vue';
 import { PREFERENCES } from '@/preferences.js';
 import { useTicketMatch } from '@/composables/useTicketMatch.js';
+import { useTicketView } from '@/composables/useTicketView.js';
 import { useBoard } from './useBoard.js';
 import { useDoneWindow } from './useDoneWindow.js';
 import { useMeta } from './useMeta.js';
 
 const { matchesText } = useTicketMatch();
+const { NONE, PRIORITY_RANK, matchesFilters, compareCodes } = useTicketView();
 
-const PRIORITY_RANK = { Critical: 0, High: 1, Medium: 2, Low: 3, Trivial: 4 };
 const SORT_FIELDS = ['manual', 'priority', 'code', 'updated'];
 const DEFAULT_FILTERS = { type: [], priority: [], assignee: [], label: [], sprint: [] };
 const DEFAULT_SORT = { field: 'manual' };
 
-// A filter value that selects tickets with no assignee or no sprint.
-const NONE = '\u0000none';
-
 const NONE_RANK = 99;
-
-// With NONE chosen, a missing value matches as well as any other chosen value.
-const matchesOrNone = (chosen, value) => {
-  return chosen.includes(value) || (!value && chosen.includes(NONE));
-};
-
-const matchesFilters = (t, f) => {
-  if (f.type?.length && !f.type.includes(t.type)) return false;
-  if (f.priority?.length && !f.priority.includes(t.priority)) return false;
-  if (f.assignee?.length && !matchesOrNone(f.assignee, t.assignee)) return false;
-  if (f.sprint?.length && !matchesOrNone(f.sprint, t.sprint)) return false;
-  if (f.label?.length && !(t.labels || []).some((l) => f.label.includes(l))) return false;
-  return true;
-};
 
 const filterTickets = (tickets, text, filters) => {
   const q = (text || '').trim().toLowerCase();
   const f = filters || DEFAULT_FILTERS;
   return tickets.filter((t) => matchesText(t, q) && matchesFilters(t, f));
-};
-
-const compareCodes = (a, b) => {
-  const ma = /^(.*?)-?(\d+)$/.exec(a || '');
-  const mb = /^(.*?)-?(\d+)$/.exec(b || '');
-  if (!ma || !mb) return (a || '').localeCompare(b || '');
-  if (ma[1] !== mb[1]) return ma[1] < mb[1] ? -1 : 1;
-  return Number(ma[2]) - Number(mb[2]);
 };
 
 // Negative timestamp, so ascending order is newest first. Unset sorts last.

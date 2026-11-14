@@ -1,0 +1,52 @@
+// A filter value that selects tickets with no assignee or no sprint.
+const NONE = '\u0000none';
+
+const PRIORITY_RANK = { Critical: 0, High: 1, Medium: 2, Low: 3, Trivial: 4 };
+
+// With NONE chosen, a missing value matches as well as any other chosen value.
+const matchesOrNone = (chosen, value) => {
+  return chosen.includes(value) || (!value && chosen.includes(NONE));
+};
+
+const matchesFilters = (t, f) => {
+  if (f.type?.length && !f.type.includes(t.type)) return false;
+  if (f.priority?.length && !f.priority.includes(t.priority)) return false;
+  if (f.assignee?.length && !matchesOrNone(f.assignee, t.assignee)) return false;
+  if (f.sprint?.length && !matchesOrNone(f.sprint, t.sprint)) return false;
+  if (f.label?.length && !(t.labels || []).some((l) => f.label.includes(l))) return false;
+  if (f.column?.length && !f.column.includes(t.column)) return false;
+  return true;
+};
+
+const compareCodes = (a, b) => {
+  const ma = /^(.*?)-?(\d+)$/.exec(a || '');
+  const mb = /^(.*?)-?(\d+)$/.exec(b || '');
+  if (!ma || !mb) return (a || '').localeCompare(b || '');
+  if (ma[1] !== mb[1]) return ma[1] < mb[1] ? -1 : 1;
+  return Number(ma[2]) - Number(mb[2]);
+};
+
+// The values a menu offers: those on the tickets now, plus any chosen earlier that no ticket has any more.
+const menuValues = (tickets, chosen, pick) => {
+  const set = new Set();
+  for (const t of tickets) for (const v of pick(t)) if (v) set.add(v);
+  for (const v of chosen) if (v !== NONE) set.add(v);
+  return [...set];
+};
+
+/**
+ * Provides the filter test, the comparisons and the menu values that the board and the Planning page share.
+ *
+ * @returns {{
+ *   NONE: string,
+ *   PRIORITY_RANK: Record<string, number>,
+ *   matchesFilters: (ticket: object, filters: Partial<Record<'type' | 'priority' | 'assignee' | 'label' | 'sprint' | 'column', string[]>>) => boolean,
+ *   compareCodes: (a: string, b: string) => number,
+ *   menuValues: (tickets: object[], chosen: string[], pick: (ticket: object) => (string | undefined)[]) => string[],
+ * }} The filter value for no assignee or no sprint, the rank of each priority, the test that returns whether a ticket
+ *   passes every filter that has a value chosen, the comparison that orders codes by prefix and then by number, and the
+ *   function that returns the values a menu offers: those on the tickets plus any chosen value other than NONE.
+ */
+export const useTicketView = () => {
+  return { NONE, PRIORITY_RANK, matchesFilters, compareCodes, menuValues };
+};
