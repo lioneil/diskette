@@ -8,8 +8,10 @@ import IconTrash2 from '@/components/icons/IconTrash2.vue';
 import { useBoard } from '@/composables/useBoard.js';
 import { useClipboard } from '@/composables/useClipboard.js';
 import { useMeta } from '@/composables/useMeta.js';
+import { usePlanningFilter } from '@/composables/usePlanningFilter.js';
 import { usePlanningGroups } from '@/composables/usePlanningGroups.js';
 import { usePlanningRowMoves } from '@/composables/usePlanningRowMoves.js';
+import { usePlanningView } from '@/composables/usePlanningView.js';
 import { useTicketRemoval } from '@/composables/useTicketRemoval.js';
 import { useTicketRoute } from '@/composables/useTicketRoute.js';
 import { useTicketWrites } from '@/composables/useTicketWrites.js';
@@ -41,7 +43,9 @@ const current = ref('');
 export const usePlanningRowMenu = (menu = null) => {
   const { tickets } = useBoard();
   const { canWrite } = useMeta();
-  const { groupOf, groupsInOrder, rowsFor } = usePlanningGroups();
+  const { groupOf, groupsInOrder } = usePlanningGroups();
+  const { canReorder, sortName } = usePlanningView();
+  const { viewRowsFor, partOf } = usePlanningFilter();
   const { moveToGroup, toEdge, removeRow } = usePlanningRowMoves();
   const { confirmArchive, confirmDelete } = useTicketRemoval(useTicketWrites());
   const { copyTicketLink } = useClipboard();
@@ -66,7 +70,15 @@ export const usePlanningRowMenu = (menu = null) => {
     const list = [{ key: 'open', label: 'Open', icon: IconExternalLink }];
     const from = card && groupOf(code);
     if (card && canWrite.value && from.state !== 'closed') {
-      const shown = rowsFor(from);
+      const sorted = !canReorder.value;
+      const hint = `Sorted by ${sortName.value}. Sort by planning order to reorder.`;
+      const { rows: part } = partOf(code, from, viewRowsFor(from));
+      const first = part[0]?.code === code;
+      const last = part.at(-1)?.code === code;
+      const edgeHint = (at, said) => {
+        if (sorted) return hint;
+        return at ? said : undefined;
+      };
       list.push(
         {
           key: 'move-to',
@@ -79,15 +91,15 @@ export const usePlanningRowMenu = (menu = null) => {
           key: 'top',
           label: 'Move to the top of its group',
           icon: IconArrowUpDown,
-          disabled: shown[0]?.code === code,
-          hint: shown[0]?.code === code ? 'Already first' : undefined,
+          disabled: sorted || first,
+          hint: edgeHint(first, 'Already first'),
         },
         {
           key: 'bottom',
           label: 'Move to the bottom of its group',
           icon: IconArrowUpDown,
-          disabled: shown.at(-1)?.code === code,
-          hint: shown.at(-1)?.code === code ? 'Already last' : undefined,
+          disabled: sorted || last,
+          hint: edgeHint(last, 'Already last'),
         },
         { separator: true },
       );
