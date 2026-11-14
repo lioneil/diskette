@@ -269,6 +269,65 @@ describe('the announcement of the matches', () => {
   });
 });
 
+describe('the announcement of the menus and the sort', () => {
+  async function loadedWithHighs() {
+    vi.useFakeTimers();
+    const loaded = await load();
+    const { useBoard } = await import('@/composables/useBoard.js');
+    const { usePlanningView } = await import('@/composables/usePlanningView.js');
+    const { tickets } = useBoard();
+    tickets.value = tickets.value.map((t) =>
+      ['PLN-0002', 'PLN-0008'].includes(t.code) ? { ...t, priority: 'High' } : t,
+    );
+    await nextTick();
+    return { ...loaded, view: usePlanningView() };
+  }
+
+  it('announces the count when a menu changes', async () => {
+    const { announce, view } = await loadedWithHighs();
+    view.filters.priority = ['High'];
+    await nextTick();
+    await vi.advanceTimersByTimeAsync(500);
+    expect(announce.message.value).toBe('2 tickets match');
+    view.clear();
+    await nextTick();
+    await vi.advanceTimersByTimeAsync(500);
+    expect(announce.message.value).toBe('7 tickets match');
+  });
+
+  it('announces the count once, for the final menus, when two menus change together', async () => {
+    const { announce, view } = await loadedWithHighs();
+    view.filters.priority = ['High'];
+    view.filters.type = ['task'];
+    view.filters.priority = ['Medium'];
+    await nextTick();
+    await vi.advanceTimersByTimeAsync(500);
+    expect(announce.message.value).toBe('5 tickets match');
+  });
+
+  it('announces the sort', async () => {
+    const { announce, view } = await loadedWithHighs();
+    view.pickSort('priority');
+    await nextTick();
+    await vi.advanceTimersByTimeAsync(500);
+    expect(announce.message.value).toBe('Sorted by Priority, ascending, Done last');
+  });
+
+  it('keeps announcing counts after a sort change with a filter set', async () => {
+    const { announce, filter, view } = await loadedWithHighs();
+    filter.text.value = 'cart';
+    await nextTick();
+    view.pickSort('priority');
+    await nextTick();
+    await vi.advanceTimersByTimeAsync(500);
+    expect(announce.message.value).toBe('Sorted by Priority, ascending, Done last');
+    view.filters.priority = ['Medium'];
+    await nextTick();
+    await vi.advanceTimersByTimeAsync(500);
+    expect(announce.message.value).toBe('2 tickets match');
+  });
+});
+
 describe('the announcement across pages', () => {
   it('announces on a page mounted after another was left', async () => {
     vi.useFakeTimers();

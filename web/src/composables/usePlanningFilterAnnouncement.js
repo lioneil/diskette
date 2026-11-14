@@ -4,16 +4,19 @@ import { useFormat } from '@/composables/useFormat.js';
 import { usePlanningCollapse } from '@/composables/usePlanningCollapse.js';
 import { usePlanningFilter } from '@/composables/usePlanningFilter.js';
 import { usePlanningGroups } from '@/composables/usePlanningGroups.js';
+import { usePlanningView } from '@/composables/usePlanningView.js';
 
-// How long typing pauses before the number of matches is announced.
+// How long a change pauses before the number of matches or the sort is announced.
 const ANNOUNCE_DELAY = 500;
 
 /**
- * Tells a screen reader how many tickets match the Planning filter once typing pauses. The page calls it once; the
- * wait ends when the page's scope does.
+ * Tells a screen reader how many tickets match the Planning filter once typing or a menu change pauses, and how the
+ * rows are sorted once the sort changes. One announcement waits at a time. The page calls it once; the wait ends when
+ * the page's scope does.
  */
 export const usePlanningFilterAnnouncement = () => {
-  const { text, isFiltering, shownRowsFor } = usePlanningFilter();
+  const { text, isFiltering, countShown } = usePlanningFilter();
+  const { filters, sortSaid } = usePlanningView();
   const { closed, groupsInOrder } = usePlanningGroups();
   const { closedOpen } = usePlanningCollapse();
   const { announce } = useAnnounce();
@@ -22,15 +25,25 @@ export const usePlanningFilterAnnouncement = () => {
 
   const announceMatches = () => {
     const groups = [...groupsInOrder(), ...(closedOpen.value ? closed.value : [])];
-    const n = groups.reduce((sum, g) => sum + shownRowsFor(g).length, 0);
+    const n = countShown(groups);
     if (n === 0) announce('No tickets match');
     else if (n === 1) announce('1 ticket matches');
     else announce(`${count(n, 'ticket')} match`);
   };
 
+  const later = (say) => {
+    clearTimeout(timer);
+    timer = setTimeout(say, ANNOUNCE_DELAY);
+  };
+
   watch(text, () => {
     clearTimeout(timer);
-    if (isFiltering.value) timer = setTimeout(announceMatches, ANNOUNCE_DELAY);
+    if (isFiltering.value) later(announceMatches);
   });
+  watch(filters, () => later(announceMatches), { deep: true });
+  watch(
+    () => sortSaid.value,
+    () => later(() => announce(sortSaid.value)),
+  );
   onScopeDispose(() => clearTimeout(timer));
 };
