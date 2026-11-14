@@ -179,14 +179,22 @@ const isPhone = useMediaQuery('(max-width: 760px)');
   box-sizing: border-box;
 }
 
-/* The field is pushed to the right of the bar, before Plan a sprint */
+/* The field is pushed to the right of the bar, before Plan a sprint. The row breaks its lines by the field's smallest
+   width, 160 px, and the field grows to 240 px when the line has room. */
 .planning-main-window-filter {
-  flex: 0 1 240px;
+  flex: 1 1 160px;
   width: auto;
   min-width: 120px;
+  max-width: 240px;
   margin-left: auto;
   height: 32px;
   box-sizing: border-box;
+}
+
+/* The toolbar takes what room is left on the line, so the row never breaks for it: its menus scroll sideways instead */
+.planning-main-window-toolbar {
+  flex: 1 1 0;
+  min-width: 0;
 }
 
 .planning-main-window-key {
@@ -252,9 +260,9 @@ const isPhone = useMediaQuery('(max-width: 760px)');
 
 /* When the main area is narrow the toolbar takes a second line, pushed right; the title, the field and Plan a sprint
    keep the first */
-@container main (max-width: 1260px) {
+@container main (width < 1260px) {
   .planning-main-window {
-    scroll-padding-top: 99px;
+    scroll-padding-top: 95px;
   }
 
   .planning-main-window-plan {
@@ -270,7 +278,7 @@ const isPhone = useMediaQuery('(max-width: 760px)');
 @media (max-width: 760px) {
   /* The bar is two lines tall here, the title and Plan a sprint over the field; see the value above */
   .planning-main-window {
-    scroll-padding-top: 97px;
+    scroll-padding-top: 101px;
   }
 
   .planning-main-window-toolbar {
@@ -285,7 +293,8 @@ const isPhone = useMediaQuery('(max-width: 760px)');
 
   .planning-main-window-filter {
     order: 3;
-    flex: 1 1 0;
+    flex: 1 1 140px;
+    max-width: none;
     margin: 0;
     height: 36px;
   }
