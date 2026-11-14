@@ -11,7 +11,7 @@ import { usePlanningView } from '@/composables/usePlanningView.js';
 
 /**
  * The Planning header's filter menus, Clear and sort, between the search field and Plan a sprint. On a phone they
- * become the one Filter and sort button.
+ * become the one Filter and sort button. One element holds either, so the page's layout rules reach it on every width.
  */
 
 const { filters, sort, menus, anyMenuFilter, clear, sortItems, sortLabel, pickSort } = usePlanningView();
@@ -19,24 +19,31 @@ const isPhone = useMediaQuery('(max-width: 760px)');
 </script>
 
 <template>
-  <PlanningFilterMenu v-if="isPhone" />
   <Flex
-    v-else
     align="center"
     justify="end"
     gap="x-small"
     class="planning-toolbar"
-    role="toolbar"
-    aria-label="Filter and sort"
+    :role="isPhone ? undefined : 'toolbar'"
+    :aria-label="isPhone ? undefined : 'Filter and sort'"
   >
-    <Flex align="center" gap="x-small" class="planning-toolbar-filters">
-      <FilterPopover v-for="m in menus" :key="m.key" v-model="filters[m.key]" :label="m.label" :options="m.options" />
-    </Flex>
-    <Button v-if="anyMenuFilter" size="small" class="planning-toolbar-clear" @click="clear">
-      <IconX size="default" /> Clear
-    </Button>
-    <Divider vertical strong aria-hidden="true" class="planning-toolbar-divider" />
-    <SortControl :items="sortItems" :label="sortLabel" :direction="sort.direction" @pick="pickSort" @step="pickSort" />
+    <PlanningFilterMenu v-if="isPhone" />
+    <template v-else>
+      <Flex align="center" gap="x-small" class="planning-toolbar-filters">
+        <FilterPopover v-for="m in menus" :key="m.key" v-model="filters[m.key]" :label="m.label" :options="m.options" />
+      </Flex>
+      <Button v-if="anyMenuFilter" size="small" class="planning-toolbar-clear" @click="clear">
+        <IconX size="default" /> Clear
+      </Button>
+      <Divider vertical strong aria-hidden="true" class="planning-toolbar-divider" />
+      <SortControl
+        :items="sortItems"
+        :label="sortLabel"
+        :direction="sort.direction"
+        @pick="pickSort"
+        @step="pickSort"
+      />
+    </template>
   </Flex>
 </template>
 

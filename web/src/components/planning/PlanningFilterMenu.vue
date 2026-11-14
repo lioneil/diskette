@@ -8,9 +8,8 @@ import { usePlanningFilterMenu } from '@/composables/usePlanningFilterMenu.js';
 
 /**
  * The phone's one button for the Planning page's filters and sort. Its menu lists each filter with its values in a
- * submenu, then the sort, and Clear filters while any filter has a choice. A class passed to it lands on the button.
+ * submenu, then the sort, and Clear filters while any filter has a choice.
  */
-defineOptions({ inheritAttrs: false });
 
 const { items, pick, count } = usePlanningFilterMenu();
 </script>
@@ -19,7 +18,6 @@ const { items, pick, count } = usePlanningFilterMenu();
   <DropMenu :items="items" role="menuitem" :keep-open="false" @pick="pick">
     <template #trigger="{ open, toggle }">
       <Button
-        v-bind="$attrs"
         size="small"
         class="planning-filter-menu-button"
         aria-haspopup="menu"
