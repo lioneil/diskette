@@ -4,6 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { useBoard } from '@/composables/useBoard.js';
 import { useMeta } from '@/composables/useMeta.js';
 import { usePlanningDrag } from '@/composables/usePlanningDrag.js';
+import { usePlanningView } from '@/composables/usePlanningView.js';
 import { usePlanningSortable } from '@/composables/usePlanningSortable.js';
 import { useSprints } from '@/composables/useSprints.js';
 
@@ -76,6 +77,7 @@ beforeEach(() => {
   created.length = 0;
   vi.clearAllMocks();
   seed();
+  usePlanningView().sort.doneLast = true;
   usePlanningDrag().end();
 });
 afterEach(() => {
@@ -283,6 +285,7 @@ describe('the end of a drag', () => {
   });
 
   it('takes a done ticket into the Backlog with its position', async () => {
+    usePlanningView().sort.doneLast = false;
     const from = listOf('SPRINT-0002', ['DEV-0001', 'DEV-0004']);
     const to = listOf('backlog', ['DEV-0007']);
     const { options } = mount(from);
@@ -290,6 +293,15 @@ describe('the end of a drag', () => {
     await settle();
     const [code, group, position] = moves.moveToGroup.mock.calls[0];
     expect([code, group.code, position]).toEqual(['DEV-0004', 'backlog', 1]);
+  });
+
+  it('sends no position for a done ticket into the Backlog while Done last is on', async () => {
+    const from = listOf('SPRINT-0002', ['DEV-0001', 'DEV-0004']);
+    const to = listOf('backlog', ['DEV-0007']);
+    const { options } = mount(from);
+    options.onEnd(dropped(from, to, 'DEV-0004', 1));
+    await settle();
+    expect(moves.moveToGroup.mock.calls[0][2]).toBe(null);
   });
 
   it('sends no position into an empty group', async () => {
