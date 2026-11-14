@@ -166,7 +166,7 @@ A group with rows and no match shows "No tickets match" under its header, as the
 
 - **Preconditions:** the VP-1 project sorted by Priority, a writer, a screen reader or the live region read from the page.
 - **Expectations:** a drag cannot reorder inside a group and shows the sorted line; a drag onto another group, Move to sprint and Alt+Up or Alt+Down move the ticket between groups; the row menu's top and bottom rows are disabled with the hint; a drag start is announced.
-- **Verified when:** every move changes only the ticket's `sprint:` in its file and leaves its `rank:` unchanged, and the line, the hint and the announcement read as the criteria give them.
+- **Verified when:** every move changes the moved ticket's `sprint:` (and its `updated:` stamp), leaves its `rank:` and every other ticket file unchanged, and the line, the hint and the announcement read as the criteria give them.
 
 ### VP-6: Keyboard and announcements (covers AC-20, AC-21, AC-22, AC-23, AC-24)
 
@@ -206,4 +206,4 @@ A group with rows and no match shows "No tickets match" under its header, as the
 
 ## Amendments
 
-None yet.
+- 2026-11-14, planning: VP-5 changed from "every move changes only the ticket's `sprint:` in its file" to "every move changes the moved ticket's `sprint:` (and its `updated:` stamp), leaves its `rank:` and every other ticket file unchanged". Every edit also writes the `updated:` stamp.
