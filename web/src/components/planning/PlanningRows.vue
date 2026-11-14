@@ -6,6 +6,7 @@ import EmptyMessage from '@/components/feedback/EmptyMessage.vue';
 import PlanningDoneDivider from '@/components/planning/PlanningDoneDivider.vue';
 import PlanningRow from '@/components/planning/PlanningRow.vue';
 import { useComponentElement } from '@/composables/useComponentElement.js';
+import { usePlanningRowEntries } from '@/composables/usePlanningRowEntries.js';
 import { usePlanningRows } from '@/composables/usePlanningRows.js';
 import { useItems } from '@/composables/useItems.js';
 import { usePlanningSortable } from '@/composables/usePlanningSortable.js';
@@ -32,11 +33,13 @@ const props = defineProps({
   group: { type: String, default: '' },
   /** Whether the rows can be dragged to and from this list. */
   draggable: { type: Boolean, default: false },
-  /** The index of the first done row, which a Done line is drawn above, or -1 for no line. */
+  /** The index of the first done row, which a Done line is drawn above. No line is drawn for -1 or 0, a group with no open row above it. */
   doneFrom: { type: Number, default: -1 },
 });
 
 const rows = useItems(props);
+
+const entries = usePlanningRowEntries(rows, () => props.doneFrom);
 
 const { isTabbable } = usePlanningRows();
 const rowsList = useTemplateRef('rowsList');
@@ -45,14 +48,22 @@ usePlanningSortable(useComponentElement(rowsList), () => props.draggable);
 
 <template>
   <List :id="id" ref="rowsList" class="planning-rows" :data-group="group">
-    <template v-for="(row, i) in rows" :key="row.value">
-      <ListItem v-if="i === doneFrom">
-        <PlanningDoneDivider :count="rows.length - doneFrom" />
-      </ListItem>
-      <ListItem :data-code="row.value" :data-column="row.raw.column">
-        <PlanningRow :ticket="row.raw" :list="list" :handle="handle" :tabbable="isTabbable(list, row.value)" />
-      </ListItem>
-    </template>
+    <ListItem
+      v-for="entry in entries"
+      :key="entry.key"
+      :data-code="entry.row?.value"
+      :data-column="entry.row?.raw.column"
+      :aria-hidden="entry.row ? undefined : 'true'"
+    >
+      <PlanningDoneDivider v-if="!entry.row" :count="rows.length - doneFrom" />
+      <PlanningRow
+        v-else
+        :ticket="entry.row.raw"
+        :list="list"
+        :handle="handle"
+        :tabbable="isTabbable(list, entry.row.value)"
+      />
+    </ListItem>
     <ListItem v-if="!rows.length" class="planning-rows-empty">
       <EmptyMessage>{{ empty }}</EmptyMessage>
     </ListItem>

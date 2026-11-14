@@ -129,6 +129,15 @@ describe('PlanningMainWindow filter and sort', () => {
     );
   });
 
+  it('draws no Done line in a group of only done rows', async () => {
+    planning.state = 'ready';
+    await mount({
+      tickets: [ticket('PLN-0001', { rank: 1, column: 'done' }), ticket('PLN-0002', { rank: 2, column: 'done' })],
+    });
+    expect(root.querySelectorAll('.planning-rows [data-code]')).toHaveLength(2);
+    expect(root.textContent).not.toContain('Done · 2');
+  });
+
   it('draws the Done line above the first done row', async () => {
     planning.state = 'ready';
     await mount({
