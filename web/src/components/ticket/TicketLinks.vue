@@ -24,11 +24,12 @@ import { makeItemsProps } from '@/props/makeItemsProps.js';
 // the board's list when that ticket is on it. Where the board may write, each link has a remove button and the
 // heading's Add button opens a form to add one. The component renders the Links heading and the list.
 const props = defineProps({
-  ...makeItemsProps(),
-  /** The links of the ticket. */
-  items: { type: /** @type {import('vue').PropType<import('@/api/tickets.js').Link[]>} */ (Array), required: true },
-  /** The key of a link that holds the linked ticket's code. */
-  itemValue: { type: String, default: 'code' },
+  ...makeItemsProps({
+    /** The links of the ticket. */
+    items: { type: /** @type {import('vue').PropType<import('@/api/tickets.js').Link[]>} */ (Array) },
+    /** The key of a link that holds the linked ticket's code. */
+    itemValue: { default: 'code' },
+  }),
   /** The code of the ticket whose links these are. */
   code: { type: String, required: true },
   /** The ticket writes of the board; without them the links are read only. */

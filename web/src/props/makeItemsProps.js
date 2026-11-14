@@ -1,3 +1,7 @@
+import { useMerge } from '@/composables/useMerge.js';
+
+const { merge } = useMerge();
+
 const itemsProps = {
   /** The items to list, one row each. */
   items: { type: /** @type {import('vue').PropType<Record<string, unknown>[]>} */ (Array), required: true },
@@ -8,9 +12,13 @@ const itemsProps = {
 };
 
 /**
- * The props every component that lists items declares. A component spreads this into `defineProps` and writes its own props after it;
- * it overrides a default or the type of `items` by writing the key again after the spread.
+ * The props every component that lists items declares. A component spreads this into `defineProps` and writes its own props
+ * beside it; it passes only the prop options it changes, such as a narrower `items` type or its own `itemTitle` or
+ * `itemValue` default, through the overrides argument.
  *
- * @returns {typeof itemsProps} The options object to spread into defineProps.
+ * @template {object} [O={}]
+ * @param {O} [overrides] - The prop options a component replaces, merged over the shared props.
+ * @returns {import('@/composables/useMerge.js').Merged<typeof itemsProps, O>} The options object to spread into defineProps.
  */
-export const makeItemsProps = () => ({ ...itemsProps });
+export const makeItemsProps = (overrides) =>
+  /** @type {import('@/composables/useMerge.js').Merged<typeof itemsProps, O>} */ (merge(itemsProps, overrides));

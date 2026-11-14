@@ -21,20 +21,22 @@ import { makeVariantProps } from '@/props/makeVariantProps.js';
 const props = defineProps({
   ...makeColorProps(),
   ...makeVariantProps({ variant: { default: 'outline' } }),
-  ...makeItemsProps(),
+  ...makeItemsProps({
+    /** The menu's items; the chip opens a popover instead when there are none. */
+    items: {
+      type: /** @type {import('vue').PropType<import('@/composables/useDropMenu.js').MenuItem[] | null>} */ (Array),
+      required: false,
+      default: null,
+    },
+    /** The key of an item that holds its label. */
+    itemTitle: { default: 'label' },
+    /** The key of an item that identifies it. */
+    itemValue: { default: 'key' },
+  }),
   /** The field the chip shows; the chip carries it as `data-field`. */
   field: { type: String, required: true },
   /** The chip's accessible name and tooltip, such as "Priority: High". */
   label: { type: String, required: true },
-  /** The menu's items; the chip opens a popover instead when there are none. */
-  items: {
-    type: /** @type {import('vue').PropType<import('@/composables/useDropMenu.js').MenuItem[] | null>} */ (Array),
-    default: null,
-  },
-  /** The key of an item that holds its label. */
-  itemTitle: { type: String, default: 'label' },
-  /** The key of an item that identifies it. */
-  itemValue: { type: String, default: 'key' },
   /** The role of the menu's items. */
   role: { type: String, default: 'menuitemradio' },
   /** Whether the popover the chip opens is shown. */

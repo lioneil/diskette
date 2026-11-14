@@ -29,16 +29,14 @@ import { makeItemsProps } from '@/props/makeItemsProps.js';
 // menu makes the closed trigger's arrows pass over it. An item may also carry a badge, text after its label, and { separator: true } draws a
 // line the arrows skip. At desktop width a submenu also opens when the pointer rests on its item. At phone width the menu rises as a bottom sheet over a scrim, and a submenu replaces its rows.
 const props = defineProps({
-  ...makeItemsProps(),
-  /** The rows of the menu, and the separators between them. */
-  items: {
-    type: /** @type {import('vue').PropType<import('@/composables/useDropMenu.js').MenuItem[]>} */ (Array),
-    required: true,
-  },
-  /** The key of an item that holds its label. */
-  itemTitle: { type: String, default: 'label' },
-  /** The key of an item that identifies it, which a pick is emitted with. */
-  itemValue: { type: String, default: 'key' },
+  ...makeItemsProps({
+    /** The rows of the menu, and the separators between them. */
+    items: { type: /** @type {import('vue').PropType<import('@/composables/useDropMenu.js').MenuItem[]>} */ (Array) },
+    /** The key of an item that holds its label. */
+    itemTitle: { default: 'label' },
+    /** The key of an item that identifies it, which a pick is emitted with. */
+    itemValue: { default: 'key' },
+  }),
   /** The role of a row that sets none: `menuitem`, `menuitemcheckbox` or `menuitemradio`. */
   role: { type: String, default: 'menuitemcheckbox' },
   /** Whether the menu stays open after a pick: a checkbox menu stays open for more picks, a radio menu closes. */

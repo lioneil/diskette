@@ -16,13 +16,14 @@ import { makeItemsProps } from '@/props/makeItemsProps.js';
  * The ticket rows of one Planning group, as a list. An empty group says why it is empty instead.
  */
 const props = defineProps({
-  ...makeItemsProps(),
+  ...makeItemsProps({
+    /** The tickets, in the order to show them. */
+    items: { type: /** @type {import('vue').PropType<import('@/api/tickets.js').Ticket[]>} */ (Array) },
+    /** The key of a ticket that holds its code, also each row's key. */
+    itemValue: { default: 'code' },
+  }),
   /** The list's id, which the group's chevron controls. */
   id: { type: String, required: true },
-  /** The tickets, in the order to show them. */
-  items: { type: /** @type {import('vue').PropType<import('@/api/tickets.js').Ticket[]>} */ (Array), required: true },
-  /** The key of a ticket that holds its code, also each row's key. */
-  itemValue: { type: String, default: 'code' },
   /** What the list says when it has no rows. */
   empty: { type: String, required: true },
   /** The row list the rows belong to, `main` or `closed`, one Tab stop each. */
