@@ -60,9 +60,13 @@ Tests in `web/tests/useNewTicketModal.test.js`, with `vue-router` mocked the way
 
 - [x] **Unit** · "opens the created ticket over the Planning page": `route.path = '/planning'`, title `Plan the retro`, `submit()`: `push` was last called with `expect.objectContaining({ path: '/planning/DEV-0137' })`. It fails before the fix, when `push` gets `'/board/DEV-0137'`. And "opens the created ticket on the board with the board's filters kept": `route.path = '/board'`, `route.query = { 'type[0]': 'bug' }` (the board writes each filter value under an indexed key, and `pickFilterQuery` keeps only those), `submit()`: `push` was last called with `{ path: '/board/DEV-0137', query: { 'type[0]': 'bug' } }`.
 - [x] **Feature** · `cd web && npm run lint && npm run lint:rules && npm test && npm run build`.
-- [ ] **Verification** · Spec DEV-0052 VP-1, the AC19 part, ticked through the `verification` skill once Verified when holds.
+- [x] **Verification** · Spec DEV-0052 VP-1, the AC19 part, ticked through the `verification` skill once Verified when holds.
+  - AC19: pass (VP-1). 2026-11-14 on `942cde6`: `useNewTicketModal.test.js` and `useTicketRoute.test.js` passed in 1138/1138; in Chrome, C and Create on the Planning page went to `/board/DEV-0001` with the installed binary and to `/planning/DEV-0001` with the drawer over the Planning page with the branch's binary, Escape returned to `/planning`, and Create on the board opened `/board/DEV-0002`.
 
 ##### Manual *(covers DEV-0052 VP-1, AC19)*
+
+*Rehearsed 2026-11-14: driven once, 0 steps corrected.*
+*Needs you: nothing.*
 
 1. Before the fix, with the installed binary: steps 1 to 3 of Steps to reproduce. Expect step 4: the address is http://localhost:7759/board/DEV-0001. Stop the server with Ctrl+C and `rm -rf /tmp/diskette-new`.
 2. Build the branch: `cd /storage/development/lioneil/diskette && make build`. It writes the gitignored `./diskette` with the branch's web board inside.
