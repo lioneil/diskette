@@ -6,9 +6,11 @@ reporter: lioneil
 labels: [cli]
 points: 2
 created: 2026-11-06T01:17:05+08:00
-updated: 2026-11-08T23:41:53+08:00
+updated: 2026-11-14T23:23:52+08:00
 rank: 23946
 sprint: SPRINT-0004
+parent: DEV-0157
+links: {blocks: [DEV-0158]}
 ---
 
 When `diskette serve` finds port 7700 taken, it tries 7701, 7702 and on until one is free, and prints the address it took. Requested by the user on 2026-11-06.
