@@ -1,11 +1,13 @@
 import { onMounted, onScopeDispose, toValue, watch } from 'vue';
 import Sortable from 'sortablejs';
+import { useAnnounce } from '@/composables/useAnnounce.js';
 import { useLiveUpdates } from '@/composables/useLiveUpdates.js';
 import { useMeta } from '@/composables/useMeta.js';
 import { usePlanningDrag } from '@/composables/usePlanningDrag.js';
 import { usePlanningFilter } from '@/composables/usePlanningFilter.js';
 import { usePlanningGroups } from '@/composables/usePlanningGroups.js';
 import { usePlanningRowMoves } from '@/composables/usePlanningRowMoves.js';
+import { usePlanningView } from '@/composables/usePlanningView.js';
 
 // The rows of a list. SortableJS puts a copy of the lifted row in the source list while it is dragged; it is no row.
 const rowsOf = (list) =>
@@ -27,6 +29,8 @@ export const usePlanningSortable = (list, draggable) => {
   const { moveToGroup, reorder } = usePlanningRowMoves();
   const { groupsInOrder, groupOf } = usePlanningGroups();
   const { shownRowsFor, placeAmongShown } = usePlanningFilter();
+  const { canReorder, sortName } = usePlanningView();
+  const { announce } = useAnnounce();
   const { drag, begin, over, end } = usePlanningDrag();
   const { hold, release } = useLiveUpdates();
   let sortable = null;
@@ -54,6 +58,7 @@ export const usePlanningSortable = (list, draggable) => {
     showOrigin(e.item);
     hold();
     begin(e.item.dataset.code, e.from.dataset.group);
+    if (!canReorder.value) announce(`Sorted by ${sortName.value}. Drop the ticket on another group to move it.`);
   };
 
   // Every place in a group takes the drop line. The target group is reported for the drag state.
@@ -71,13 +76,17 @@ export const usePlanningSortable = (list, draggable) => {
     e.from.insertBefore(e.item, e.from.children[e.oldIndex] ?? null);
     end();
     if (e.from === e.to) {
+      if (!canReorder.value) return;
       const group = groupOf(code);
       if (position === shownRowsFor(group).findIndex((t) => t.code === code)) return;
       await reorder(code, placeAmongShown(code, group, position));
       return;
     }
     const group = groupsInOrder().find((g) => g.code === e.to.dataset.group);
-    if (group) await moveToGroup(code, group, rows.length > 1 ? placeAmongShown(code, group, position) : null);
+    if (group) {
+      const place = canReorder.value && rows.length > 1 ? placeAmongShown(code, group, position) : null;
+      await moveToGroup(code, group, place);
+    }
   };
 
   const onEnd = (e) => {
@@ -102,6 +111,7 @@ export const usePlanningSortable = (list, draggable) => {
       delay: 150,
       delayOnTouchOnly: true,
       disabled: !canWrite.value,
+      sort: canReorder.value,
       onStart,
       onMove,
       onEnd,
@@ -131,5 +141,6 @@ export const usePlanningSortable = (list, draggable) => {
     },
   );
   watch(canWrite, (can) => sortable?.option('disabled', !can));
+  watch(canReorder, (on) => sortable?.option('sort', on));
   onScopeDispose(destroy);
 };

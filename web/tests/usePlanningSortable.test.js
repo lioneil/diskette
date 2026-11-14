@@ -1,6 +1,7 @@
 // @vitest-environment happy-dom
 import { createApp, h, nextTick, ref, toValue } from 'vue';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { useAnnounce } from '@/composables/useAnnounce.js';
 import { useBoard } from '@/composables/useBoard.js';
 import { useMeta } from '@/composables/useMeta.js';
 import { usePlanningDrag } from '@/composables/usePlanningDrag.js';
@@ -78,6 +79,8 @@ beforeEach(() => {
   vi.clearAllMocks();
   seed();
   usePlanningView().sort.doneLast = true;
+  usePlanningView().sort.field = 'planning';
+  usePlanningView().sort.direction = 'asc';
   usePlanningDrag().end();
 });
 afterEach(() => {
@@ -425,5 +428,56 @@ describe('a drop under a filter', () => {
     const to = listOf('backlog', []);
     await end(from, to, 'DEV-0002', 0);
     expect(moves.moveToGroup.mock.calls[0][2]).toBe(null);
+  });
+});
+
+describe('a sorted view', () => {
+  const sorted = () => usePlanningView().pickSort('priority');
+
+  it('creates the list with sort off while sorted', () => {
+    sorted();
+    expect(mount(listOf('SPRINT-0002', ['DEV-0001'])).options.sort).toBe(false);
+  });
+
+  it('turns sort back on when the order goes back to planning', async () => {
+    sorted();
+    const instance = mount(listOf('SPRINT-0002', ['DEV-0001']));
+    usePlanningView().pickSort('planning');
+    await nextTick();
+    expect(instance.option).toHaveBeenCalledWith('sort', true);
+  });
+
+  it('sends no position for a sorted drop on another group', async () => {
+    sorted();
+    const from = listOf('SPRINT-0002', ['DEV-0001', 'DEV-0002']);
+    const to = listOf('backlog', ['DEV-0007']);
+    const { options } = mount(from);
+    const item = from.children[1];
+    to.insertBefore(item, null);
+    options.onEnd({ item, from, to, oldIndex: 1, newIndex: 1 });
+    await settle();
+    const [code, group, position] = moves.moveToGroup.mock.calls[0];
+    expect([code, group.code, position]).toEqual(['DEV-0002', 'backlog', null]);
+  });
+
+  it('ignores a sorted drop in the same group', async () => {
+    sorted();
+    const from = listOf('SPRINT-0002', ['DEV-0001', 'DEV-0002', 'DEV-0003']);
+    const { options } = mount(from);
+    const item = from.children[0];
+    from.insertBefore(item, null);
+    options.onEnd({ item, from, to: from, oldIndex: 0, newIndex: 2 });
+    await settle();
+    expect(moves.reorder).not.toHaveBeenCalled();
+  });
+
+  it('announces why a sorted drag cannot reorder', () => {
+    sorted();
+    const from = listOf('SPRINT-0002', ['DEV-0001']);
+    const { options } = mount(from);
+    options.onStart({ item: from.children[0], from, oldIndex: 0 });
+    return nextTick().then(() => {
+      expect(useAnnounce().message.value).toBe('Sorted by Priority. Drop the ticket on another group to move it.');
+    });
   });
 });
