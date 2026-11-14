@@ -254,10 +254,12 @@ export const usePlanningRowMoves = () => {
     const next = at + (up ? -1 : 1);
     if (rows[next]) return reorder(code, placeAmongShown(code, from, offset + next), undefined, { animate: true });
     if (!target) return announce(`${code} is the ${up ? 'first' : 'last'} ticket`);
-    // Into the same part of the next group: its bottom when moving up, its top when moving down.
-    const into = shownRowsFor(target);
+    // Into the same part of the next group, filter or not: its bottom when moving up, its top when moving down.
+    const into = viewRowsFor(target);
     const { rows: part, offset: start } = partOf(code, target, into);
-    await moveToGroup(code, target, placeAmongShown(code, target, up ? start + part.length : start), { animate: true });
+    await moveToGroup(code, target, placeAmong(code, target, into, up ? start + part.length : start), {
+      animate: true,
+    });
   };
 
   return { onMoveKey, moveToGroup, reorder, toEdge, removeRow };

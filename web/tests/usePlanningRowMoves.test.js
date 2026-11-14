@@ -757,7 +757,7 @@ describe('with a filter that hides rows', () => {
   it('leaves the group from the last shown row when a hidden row follows it', async () => {
     await filterTo('DEV-0001', 'DEV-0002');
     await press('DEV-0002', 'ArrowDown');
-    expect(editTicket).toHaveBeenCalledWith('DEV-0002', { sprint: 'SPRINT-0003' }, 'DEV-0002-h');
+    expect(editTicket).toHaveBeenCalledWith('DEV-0002', { sprint: 'SPRINT-0003', position: 0 }, 'DEV-0002-h');
   });
 
   it('announces the place among the shown rows', async () => {
@@ -769,7 +769,7 @@ describe('with a filter that hides rows', () => {
   it('leaves the group from its last shown row', async () => {
     await filterTo('DEV-0001', 'DEV-0003');
     await press('DEV-0003', 'ArrowDown');
-    expect(editTicket).toHaveBeenCalledWith('DEV-0003', { sprint: 'SPRINT-0003' }, 'DEV-0003-h');
+    expect(editTicket).toHaveBeenCalledWith('DEV-0003', { sprint: 'SPRINT-0003', position: 0 }, 'DEV-0003-h');
   });
 
   describe('when a ticket leaves', () => {
