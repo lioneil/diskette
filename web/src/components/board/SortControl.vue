@@ -14,8 +14,6 @@ import { makeItemsProps } from '@/props/makeItemsProps.js';
  */
 defineProps({
   ...makeItemsProps({
-    /** The menu's rows. */
-    items: { type: /** @type {import('vue').PropType<import('@/composables/useDropMenu.js').MenuItem[]>} */ (Array) },
     /** The key of an item that holds its label. */
     itemTitle: { default: 'label' },
     /** The key of an item that identifies it. */
