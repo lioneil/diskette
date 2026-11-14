@@ -21,6 +21,8 @@ export const PREFERENCES = Object.freeze({
   drawerMargin: 'diskette.drawer.margin',
   // the document drawer's width, between the ticket drawer and the reading margin
   drawerDocument: 'diskette.drawer.document',
+  // the Planning page's filters and sort
+  planningView: 'diskette.planning.view',
   // the groups the viewer collapsed or expanded on the Planning page, by project folder
   planningCollapsed: 'diskette.planning.collapsed',
   // whether the Closed sprints toggle on the Planning page is open

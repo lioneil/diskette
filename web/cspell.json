@@ -49,6 +49,7 @@
     "prio",
     "dcode",
     "nosq",
+    "menuitemcheckbox",
     "menuitemradio",
     "unlisten",
     "focusables",
