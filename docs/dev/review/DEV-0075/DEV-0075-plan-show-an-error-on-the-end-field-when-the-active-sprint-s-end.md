@@ -73,11 +73,17 @@ SprintDialog.vue  (organism, unchanged structure)
 
 - [x] **Unit** · `web/tests/useSprintDialog.test.js`: "refuses a cleared End on the active sprint without sending anything" (an active sprint, `form.end = ''`, `submit()`: `endError` is "End date is required", `editSprint` is not called, the dialog is open), which fails before the fix; and "marks a blank name and a cleared End together" (both messages set, nothing sent).
 - [x] **Feature** · `cd web && npm run lint && npm run lint:rules && npm test && npm run build`.
-- [ ] **Verification** · Spec DEV-0052 VP-5, the AC18 part, ticked through the `verification` skill once Verified when holds.
+- [x] **Verification** · Spec DEV-0052 VP-5, the AC18 part, ticked through the `verification` skill once Verified when holds.
+  - AC18: pass (VP-5). 2026-11-14 on `ff61cb2`: `useSprintDialog.test.js` 16 passed in 1135/1135; in Chrome, Save and Enter with End cleared showed "End date is required" with no `PATCH`, and Save with 2026-11-23 sent `PATCH` 200 and `diskette sprint list` showed the new end.
 
 ##### Manual *(covers DEV-0052 VP-5, AC18)*
 
-1. Steps 1 to 4 of Steps to reproduce, served by the branch's build.
-2. Expect step 6: the dialog open, "End date is required" under End, and no `PATCH` in the Network tab.
-3. Pick a date in End and press Save: the dialog closes, and `diskette sprint list` in the scratch project shows the new end.
-4. Cleanup: stop the server with Ctrl+C and `rm -rf /tmp/diskette-end`.
+*Rehearsed 2026-11-14: driven once, 1 step corrected (step 3 now spells out the keys the drive used to clear End).*
+*Needs you: nothing.*
+
+1. Build the branch: `cd /storage/development/lioneil/diskette && make build`. It writes the gitignored `./diskette` with the branch's web board inside.
+2. Step 1 of Steps to reproduce, then serve with the branch's binary in the foreground: `cd /tmp/diskette-end && /storage/development/lioneil/diskette/diskette serve --port 7759`. Open http://localhost:7759/planning in Chrome with the DevTools Network tab open.
+3. Step 3 of Steps to reproduce. Clear End: click its month part, then press Backspace, Tab, Backspace, Tab, Backspace (one Backspace clears only the month). Press Save. Expect step 6: the dialog open, "End date is required" under End, and no `PATCH` in the Network tab.
+4. With End still empty, click into Name and press Enter: the same message stays, the dialog stays open, and no `PATCH` appears.
+5. Pick a date in End (for example 2026-11-23) and press Save: the message goes, the dialog closes, and `diskette sprint list` in a second terminal in `/tmp/diskette-end` shows the new end.
+6. Cleanup: stop the server with Ctrl+C and `rm -rf /tmp/diskette-end`.
