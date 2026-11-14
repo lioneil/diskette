@@ -380,9 +380,9 @@ const placeAmongShown = (code, group, shownIndex) => placeAmong(code, group, sho
 
 ### Testing
 
-- [ ] **Unit** · `web/tests/usePlanningView.test.js`: every field both ways, missing last, Done split, natural directions, `canReorder`, `sortSaid`, storage key, restore from bad storage, Column options. `web/tests/usePlanningFilter.test.js`: menus with text, done last in `viewRowsFor`, the four mapping cases, the filter plus parts case, null for an empty part, `clearAll`, `countShown`, the menu and sort announcements. The board's `useBoardView*.test.js` and `useFilterMenu.test.js` pass unchanged.
+- [x] **Unit** · `web/tests/usePlanningView.test.js`: every field both ways, missing last, Done split, natural directions, `canReorder`, `sortSaid`, storage key, restore from bad storage, Column options. `web/tests/usePlanningFilter.test.js`: menus with text, done last in `viewRowsFor`, the four mapping cases, the filter plus parts case, null for an empty part, `clearAll`, `countShown`, the menu and sort announcements. The board's `useBoardView*.test.js` and `useFilterMenu.test.js` pass unchanged.
 - [x] **Feature** · N/A: no route or screen changes in this phase beyond the sprint groups' Done split, which Phase 5's Manual checks in the browser.
-- [ ] **Verification** · Spec VP-2 (the unit half), VP-3 (the order half), VP-8 (the storage half). Full suite: `cd /storage/development/lioneil/diskette/web && npm test` → 0 failed.
+- [x] **Verification** · Spec VP-2 (the unit half), VP-3 (the order half), VP-8 (the storage half). Full suite: `cd /storage/development/lioneil/diskette/web && npm test` → 0 failed.
 
 ##### Manual
 
@@ -425,24 +425,24 @@ const onMoveKey = async (e) => {
   const next = at + (up ? -1 : 1);
   if (rows[next]) return reorder(code, placeAmongShown(code, from, offset + next), undefined, { animate: true });
   if (!target) return announce(`${code} is the ${up ? 'first' : 'last'} ticket`);
-  // Into the same part of the next group: its bottom when moving up, its top when moving down.
-  const into = shownRowsFor(target);
+  // Into the same part of the next group, filter or not: its bottom when moving up, its top when moving down.
+  const into = viewRowsFor(target);
   const { rows: part, offset: start } = partOf(code, target, into);
-  await moveToGroup(code, target, placeAmongShown(code, target, up ? start + part.length : start), { animate: true });
+  await moveToGroup(code, target, placeAmong(code, target, into, up ? start + part.length : start), { animate: true });
 };
 ```
 
-- [ ] **Step 1: Write the tests** in `web/tests/usePlanningRowMoves.test.js`, using its existing fixture and its fake `saveEdit` spy:
+- [x] **Step 1: Write the tests** in `web/tests/usePlanningRowMoves.test.js`, using its existing fixture and its fake `saveEdit` spy:
   - `moves a sorted ticket straight into the next group, keeping its rank`: `usePlanningView().pickSort('priority')`; dispatch Alt+ArrowDown on the middle row of the active sprint; expect the spy called with fields `{ sprint: '' }` for the Backlog (no `position` key).
   - `says it is the last ticket when a sorted ticket has no next group`: sorted, Alt+ArrowDown on a Backlog row → announcement `<code> is the last ticket`, no write.
   - `steps within the open part and leaves it into the next group`: planning order, Done last on, a sprint `o1, o2, d1 (done)`; Alt+ArrowDown on `o2` → a write moving it to the next shown group with `position` equal to the place of that group's first open row in its rank order (`0` for the Backlog); with the sprint the first shown group, Alt+ArrowUp on `d1` (the only done row) → the announcement `d1 is the first ticket` and no write.
   - `moves to the top or bottom of the ticket's part`: planning order, Done last on, sprint rank order `o1 (1024), d1 (1536, done), o2 (2048)`; `toEdge('o1', 'bottom')` → a write with `position: 2` (right after `o2` in the rank order without `o1`: `d1, o2`); `toEdge('d1', 'top')` → no write (it is the only done row).
   - `does nothing for top or bottom while sorted`: sorted, `toEdge('o1', 'bottom')` → no write.
   - The existing tests pass unchanged.
-- [ ] **Step 2: Run them, watch them fail.** `cd /storage/development/lioneil/diskette/web && npx vitest run tests/usePlanningRowMoves.test.js` → the new tests FAIL on the spy's arguments (today Alt+Down reorders within the group, and `toEdge` uses the whole group).
-- [ ] **Step 3: Implement.** `onMoveKey` as above. `toEdge(code, edge)`: return when `!canReorder.value`; `const view = viewRowsFor(groupOf(code))`; `const { rows, offset } = partOf(code, group, view)`; return when `rows.length < 2` or the ticket is already at that end of `rows`; `reorder(code, placeAmong(code, group, view, edge === 'top' ? offset : offset + rows.length - 1), `Moved ${code} to the ${edge === 'top' ? 'top' : 'bottom'} of ${nameOf(group)}`, { animate: true })`. `placeText` reads the place after the move from the view: the 1-based index of the ticket in `isFiltering ? shownRowsFor(group) : viewRowsFor(group)`, of that list's length, with ` shown` before ` in` when filtering (`position 2 of 5 shown in SPRINT-0003`). `reorder` and `place` return without a write while `!canReorder.value`.
-- [ ] **Step 4: Run them, watch them pass.** Same command → PASS.
-- [ ] **Step 5: Commit.** `git add -A && git commit -m "feat(web): move Planning rows by the view's order and keep the rank while sorted"`
+- [x] **Step 2: Run them, watch them fail.** `cd /storage/development/lioneil/diskette/web && npx vitest run tests/usePlanningRowMoves.test.js` → the new tests FAIL on the spy's arguments (today Alt+Down reorders within the group, and `toEdge` uses the whole group).
+- [x] **Step 3: Implement.** `onMoveKey` as above. `toEdge(code, edge)`: return when `!canReorder.value`; `const view = viewRowsFor(groupOf(code))`; `const { rows, offset } = partOf(code, group, view)`; return when `rows.length < 2` or the ticket is already at that end of `rows`; `reorder(code, placeAmong(code, group, view, edge === 'top' ? offset : offset + rows.length - 1), `Moved ${code} to the ${edge === 'top' ? 'top' : 'bottom'} of ${nameOf(group)}`, { animate: true })`. `placeText` reads the place after the move from the view: the 1-based index of the ticket in `isFiltering ? shownRowsFor(group) : viewRowsFor(group)`, of that list's length, with ` shown` before ` in` when filtering (`position 2 of 5 shown in SPRINT-0003`). `reorder` and `place` return without a write while `!canReorder.value`.
+- [x] **Step 4: Run them, watch them pass.** Same command → PASS.
+- [x] **Step 5: Commit.** `git add -A && git commit -m "feat(web): move Planning rows by the view's order and keep the rank while sorted"`
 
 ### Task 8: Drag on a sorted view, `usePlanningSortable.js`
 
@@ -459,16 +459,16 @@ const onMoveKey = async (e) => {
 - Consumes: `usePlanningView() -> { canReorder: ComputedRef<boolean>, sortName: ComputedRef<string> }`; `usePlanningFilter() -> { shownRowsFor, placeAmongShown }`; `usePlanningRowMoves() -> { moveToGroup(code, group, position = null, { animate }), reorder(code, position, said, { animate }) }`; `useAnnounce() -> { announce(text) }`.
 - Produces: the same `usePlanningSortable(list, draggable)`.
 
-- [ ] **Step 1: Write the tests** in `web/tests/usePlanningSortable.test.js`, with its existing SortableJS mock:
+- [x] **Step 1: Write the tests** in `web/tests/usePlanningSortable.test.js`, with its existing SortableJS mock:
   - `creates the list with sort off while sorted`: `pickSort('priority')` before mount; the options given to `Sortable.create` have `sort: false`.
   - `turns sort back on when the order goes back to planning`: after mount, `pickSort('planning')`, `await nextTick()`; the instance's `option` was called with `('sort', true)`.
   - `sends no position for a sorted drop on another group`: sorted, simulate `onEnd` with `from` the sprint list and `to` the Backlog list, the item at index 1 → `moveToGroup` called with `(code, backlogGroup, null)`.
   - `ignores a sorted drop in the same group`: sorted, `from === to` → no `reorder` call.
   - `announces why a sorted drag cannot reorder`: sorted, simulate `onStart` → `useAnnounce().message.value` is `Sorted by Priority. Drop the ticket on another group to move it.`
-- [ ] **Step 2: Run them, watch them fail.** `cd /storage/development/lioneil/diskette/web && npx vitest run tests/usePlanningSortable.test.js` → the new tests FAIL (no `sort` option today; a sorted drop sends `placeAmongShown`'s index).
-- [ ] **Step 3: Implement.** In `create`, pass `sort: canReorder.value`; add `watch(canReorder, (on) => sortable?.option('sort', on))` beside the `canWrite` watcher. In `onStart`, after `begin(...)`, `if (!canReorder.value) announce(\`Sorted by ${sortName.value}. Drop the ticket on another group to move it.\`)`. In `drop`, when `e.from === e.to` and `!canReorder.value`, return after `end()`; for another group, pass `canReorder.value && rows.length > 1 ? placeAmongShown(code, group, position) : null`.
-- [ ] **Step 4: Run them, watch them pass.** Same command → PASS.
-- [ ] **Step 5: Commit.** `git add -A && git commit -m "feat(web): keep Planning drags between groups while the rows are sorted"`
+- [x] **Step 2: Run them, watch them fail.** `cd /storage/development/lioneil/diskette/web && npx vitest run tests/usePlanningSortable.test.js` → the new tests FAIL (no `sort` option today; a sorted drop sends `placeAmongShown`'s index).
+- [x] **Step 3: Implement.** In `create`, pass `sort: canReorder.value`; add `watch(canReorder, (on) => sortable?.option('sort', on))` beside the `canWrite` watcher. In `onStart`, after `begin(...)`, `if (!canReorder.value) announce(\`Sorted by ${sortName.value}. Drop the ticket on another group to move it.\`)`. In `drop`, when `e.from === e.to` and `!canReorder.value`, return after `end()`; for another group, pass `canReorder.value && rows.length > 1 ? placeAmongShown(code, group, position) : null`.
+- [x] **Step 4: Run them, watch them pass.** Same command → PASS.
+- [x] **Step 5: Commit.** `git add -A && git commit -m "feat(web): keep Planning drags between groups while the rows are sorted"`
 
 ### Task 9: Row menu while sorted, `usePlanningRowMenu.js`
 
@@ -497,17 +497,17 @@ const last = part.at(-1)?.code === code;
 { key: 'bottom', label: 'Move to the bottom of its group', icon: IconArrowUpDown, disabled: sorted || last, hint: sorted ? hint : last ? 'Already last' : undefined }
 ```
 
-- [ ] **Step 1: Write the tests.** `disables top and bottom while sorted, with the hint`: `pickSort('updated')`; `items(code)` for a middle row → `top` and `bottom` both `disabled: true`, `hint: 'Sorted by Last update. Sort by planning order to reorder.'`. `reads first and last within the ticket's part`: planning order, Done last on, sprint `o1, o2, d1 (done), d2 (done)` → `d1`'s `top` is `disabled` with `Already first`; `o2`'s `bottom` is `disabled` with `Already last`.
-- [ ] **Step 2: Run them, watch them fail.** `cd /storage/development/lioneil/diskette/web && npx vitest run tests/usePlanningRowMenu.test.js` → the new tests FAIL on `disabled`.
-- [ ] **Step 3: Implement.** Replace the `shown = rowsFor(from)` reads in `items` with the block above; remove `rowsFor` from the destructure when nothing else uses it.
-- [ ] **Step 4: Run them, watch them pass.** Same command → PASS.
-- [ ] **Step 5: Commit.** `git add -A && git commit -m "feat(web): disable reordering in the Planning row menu while sorted"`
+- [x] **Step 1: Write the tests.** `disables top and bottom while sorted, with the hint`: `pickSort('updated')`; `items(code)` for a middle row → `top` and `bottom` both `disabled: true`, `hint: 'Sorted by Last update. Sort by planning order to reorder.'`. `reads first and last within the ticket's part`: planning order, Done last on, sprint `o1, o2, d1 (done), d2 (done)` → `d1`'s `top` is `disabled` with `Already first`; `o2`'s `bottom` is `disabled` with `Already last`.
+- [x] **Step 2: Run them, watch them fail.** `cd /storage/development/lioneil/diskette/web && npx vitest run tests/usePlanningRowMenu.test.js` → the new tests FAIL on `disabled`.
+- [x] **Step 3: Implement.** Replace the `shown = rowsFor(from)` reads in `items` with the block above; remove `rowsFor` from the destructure when nothing else uses it.
+- [x] **Step 4: Run them, watch them pass.** Same command → PASS.
+- [x] **Step 5: Commit.** `git add -A && git commit -m "feat(web): disable reordering in the Planning row menu while sorted"`
 
 ### Testing
 
-- [ ] **Unit** · `web/tests/usePlanningRowMoves.test.js`: sorted Alt+Down into the Backlog with no position, the last-ticket announcement, stepping within the open part and leaving it, `toEdge` within a part, no `toEdge` while sorted. `web/tests/usePlanningSortable.test.js`: `sort: false` at create, the option turned back on, a sorted drop with a null position, a sorted same-group drop ignored, the drag start announcement. `web/tests/usePlanningRowMenu.test.js`: disabled rows with the hint, first and last within a part.
+- [x] **Unit** · `web/tests/usePlanningRowMoves.test.js`: sorted Alt+Down into the Backlog with no position, the last-ticket announcement, stepping within the open part and leaving it, `toEdge` within a part, no `toEdge` while sorted. `web/tests/usePlanningSortable.test.js`: `sort: false` at create, the option turned back on, a sorted drop with a null position, a sorted same-group drop ignored, the drag start announcement. `web/tests/usePlanningRowMenu.test.js`: disabled rows with the hint, first and last within a part.
 - [x] **Feature** · N/A: the drag and keyboard moves are driven in the browser in Phase 5's Manual.
-- [ ] **Verification** · Spec VP-4 and VP-5 (the unit halves). Full suite: `cd /storage/development/lioneil/diskette/web && npm test` → 0 failed.
+- [x] **Verification** · Spec VP-4 and VP-5 (the unit halves). Full suite: `cd /storage/development/lioneil/diskette/web && npm test` → 0 failed.
 
 ##### Manual
 
