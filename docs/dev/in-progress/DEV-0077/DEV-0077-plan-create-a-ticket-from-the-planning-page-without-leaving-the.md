@@ -20,6 +20,7 @@ The cause is read from the code at `useNewTicketModal.js:132` (in `submit`, `rou
 
 - Modify: `web/src/composables/useNewTicketModal.js`: `submit` opens the created ticket with `useTicketRoute().open(saved.code)` in place of `router.push(`/board/${saved.code}`)`; the `useRouter` import and the `router` constant it orphans go.
 - Test: `web/tests/useNewTicketModal.test.js` (new): two cases.
+- Test: `web/tests/useSharedWatchers.test.js`: "shared watcher scope" counts each module's own detached scopes. `useNewTicketModal` now reaches `useBoardView` through `useTicketRoute`, and `useBoardView` makes its own detached scope on its first call, so the row for `useNewTicketModal` counted two. Each row may name the shared composables it calls that make their own scope, warmed before the count; `useNewTicketModal` names `useBoardView`, and every row still expects one scope on the first call and none on the next. Found while building.
 
 No component changes. `NewTicketModal.vue`, `KanbanColumn.vue` and `useShortcuts.js` call `useNewTicketModal()` in their setup, where `useTicketRoute` can read the route, so they need no change.
 
@@ -57,8 +58,8 @@ Import `useTicketRoute` from `@/composables/useTicketRoute.js`. Remove `import {
 
 Tests in `web/tests/useNewTicketModal.test.js`, with `vue-router` mocked the way `web/tests/useTicketRoute.test.js` mocks it (a hoisted `route` object with `path`, `params` and `query`, and a `push` spy), and `@/composables/useTicketWrites.js` mocked so `create` resolves to `{ code: 'DEV-0137' }`. Mock the other composables `useNewTicketModal` calls only as far as `submit` needs; `web/tests/useSharedWatchers.test.js` already mounts `useNewTicketModal` and shows what it needs.
 
-- [ ] **Unit** · "opens the created ticket over the Planning page": `route.path = '/planning'`, title `Plan the retro`, `submit()`: `push` was last called with `expect.objectContaining({ path: '/planning/DEV-0137' })`. It fails before the fix, when `push` gets `'/board/DEV-0137'`. And "opens the created ticket on the board with the board's filters kept": `route.path = '/board'`, `route.query = { type: 'bug' }`, `submit()`: `push` was last called with `{ path: '/board/DEV-0137', query: { type: 'bug' } }`.
-- [ ] **Feature** · `cd web && npm run lint && npm run lint:rules && npm test && npm run build`.
+- [x] **Unit** · "opens the created ticket over the Planning page": `route.path = '/planning'`, title `Plan the retro`, `submit()`: `push` was last called with `expect.objectContaining({ path: '/planning/DEV-0137' })`. It fails before the fix, when `push` gets `'/board/DEV-0137'`. And "opens the created ticket on the board with the board's filters kept": `route.path = '/board'`, `route.query = { 'type[0]': 'bug' }` (the board writes each filter value under an indexed key, and `pickFilterQuery` keeps only those), `submit()`: `push` was last called with `{ path: '/board/DEV-0137', query: { 'type[0]': 'bug' } }`.
+- [x] **Feature** · `cd web && npm run lint && npm run lint:rules && npm test && npm run build`.
 - [ ] **Verification** · Spec DEV-0052 VP-1, the AC19 part, ticked through the `verification` skill once Verified when holds.
 
 ##### Manual *(covers DEV-0052 VP-1, AC19)*
