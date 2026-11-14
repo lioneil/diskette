@@ -63,10 +63,16 @@ SprintDialog.vue  (organism, unchanged structure)
   template: End <TextField ... :error-messages="endError" />   the only template change
 ```
 
+### From the final review
+
+- `takeTheirs` clears `error` and `endError` after it refills the form, so a message refused before a conflict does not stay under a field that now holds the sprint's own date. DEV-0052's Design amended on 2026-11-14 to say so. A unit test fails before the change.
+- A unit test for a corrected End: name blanked and End cleared, `submit()`, End set back to a date, `submit()` again: `endError` is empty, `error` still reads "Sprint name is required", nothing sent.
+- `nameMissing` and `endMissing` become `isNameMissing` and `isEndMissing`, per `docs/wiki/coding/javascript/naming.md`, "Booleans start with `is`, `has` or `can`".
+
 ## Testing
 
-- [ ] **Unit** · `web/tests/useSprintDialog.test.js`: "refuses a cleared End on the active sprint without sending anything" (an active sprint, `form.end = ''`, `submit()`: `endError` is "End date is required", `editSprint` is not called, the dialog is open), which fails before the fix; and "marks a blank name and a cleared End together" (both messages set, nothing sent).
-- [ ] **Feature** · `cd web && npm run lint && npm run lint:rules && npm test && npm run build`.
+- [x] **Unit** · `web/tests/useSprintDialog.test.js`: "refuses a cleared End on the active sprint without sending anything" (an active sprint, `form.end = ''`, `submit()`: `endError` is "End date is required", `editSprint` is not called, the dialog is open), which fails before the fix; and "marks a blank name and a cleared End together" (both messages set, nothing sent).
+- [x] **Feature** · `cd web && npm run lint && npm run lint:rules && npm test && npm run build`.
 - [ ] **Verification** · Spec DEV-0052 VP-5, the AC18 part, ticked through the `verification` skill once Verified when holds.
 
 ##### Manual *(covers DEV-0052 VP-5, AC18)*
