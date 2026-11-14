@@ -7,6 +7,7 @@ import { useBoard } from '@/composables/useBoard.js';
 import { usePlanningGroups } from '@/composables/usePlanningGroups.js';
 import { useMeta } from '@/composables/useMeta.js';
 import { useSprints } from '@/composables/useSprints.js';
+import { usePlanningView } from '@/composables/usePlanningView.js';
 import { useToast } from '@/composables/useToast.js';
 
 vi.mock('@/api/tickets.js', () => ({ editTicket: vi.fn(), getTicket: vi.fn(), moveTicket: vi.fn() }));
@@ -55,6 +56,7 @@ const sprintOf = (code) => useBoard().tickets.value.find((t) => t.code === code)
 
 beforeEach(async () => {
   vi.resetAllMocks();
+  Object.assign(usePlanningView().sort, usePlanningView().DEFAULT_SORT, { doneLast: false });
   captured.mockImplementation(() => played);
   seed();
   useToast().toasts.value = [];
@@ -505,6 +507,68 @@ describe('Alt with Up or Down on a row', () => {
   });
 });
 
+describe('moving by the view of the page', () => {
+  beforeEach(() => {
+    usePlanningView().sort.doneLast = true;
+  });
+
+  const press = (code, name) => {
+    document.body.innerHTML = `<button data-row="${code}"></button>`;
+    return usePlanningRowMoves().onMoveKey({
+      target: document.querySelector('[data-row]'),
+      key: name,
+      altKey: true,
+      preventDefault: vi.fn(),
+    });
+  };
+  const rank = (code, value) => {
+    useBoard().tickets.value.find((t) => t.code === code).rank = value;
+  };
+
+  it('moves a sorted ticket straight into the next group, keeping its rank', async () => {
+    usePlanningView().pickSort('priority');
+    await press('DEV-0002', 'ArrowDown');
+    expect(editTicket).toHaveBeenCalledTimes(1);
+    expect(editTicket).toHaveBeenCalledWith('DEV-0002', { sprint: 'SPRINT-0003' }, 'DEV-0002-h');
+  });
+
+  it('says it is the last ticket when a sorted ticket has no next group', async () => {
+    usePlanningView().pickSort('priority');
+    await press('DEV-0006', 'ArrowDown');
+    expect(useAnnounce().message.value).toBe('DEV-0006 is the last ticket');
+    expect(editTicket).not.toHaveBeenCalled();
+  });
+
+  it('steps within the open part and leaves it into the next group', async () => {
+    await press('DEV-0002', 'ArrowDown');
+    expect(editTicket).toHaveBeenCalledTimes(1);
+    expect(editTicket).toHaveBeenCalledWith('DEV-0002', { sprint: 'SPRINT-0003', position: 0 }, 'DEV-0002-h');
+    editTicket.mockClear();
+    await press('DEV-0003', 'ArrowUp');
+    expect(useAnnounce().message.value).toBe('DEV-0003 is the first ticket');
+    expect(editTicket).not.toHaveBeenCalled();
+  });
+
+  it("moves to the top or bottom of the ticket's part", async () => {
+    rank('DEV-0001', 1024);
+    rank('DEV-0003', 1536);
+    rank('DEV-0002', 2048);
+    const { toEdge } = usePlanningRowMoves();
+    await toEdge('DEV-0001', 'bottom');
+    expect(editTicket).toHaveBeenCalledTimes(1);
+    expect(editTicket).toHaveBeenCalledWith('DEV-0001', { position: 2 }, 'DEV-0001-h');
+    editTicket.mockClear();
+    await toEdge('DEV-0003', 'top');
+    expect(editTicket).not.toHaveBeenCalled();
+  });
+
+  it('does nothing for top or bottom while sorted', async () => {
+    usePlanningView().pickSort('priority');
+    await usePlanningRowMoves().toEdge('DEV-0001', 'bottom');
+    expect(editTicket).not.toHaveBeenCalled();
+  });
+});
+
 describe('announcements and live changes', () => {
   it('announces the receiving tally for a move to a planned sprint, the backlog and the active sprint', async () => {
     const { moveToGroup } = usePlanningRowMoves();
@@ -693,7 +757,7 @@ describe('with a filter that hides rows', () => {
   it('leaves the group from the last shown row when a hidden row follows it', async () => {
     await filterTo('DEV-0001', 'DEV-0002');
     await press('DEV-0002', 'ArrowDown');
-    expect(editTicket).toHaveBeenCalledWith('DEV-0002', { sprint: 'SPRINT-0003', position: 0 }, 'DEV-0002-h');
+    expect(editTicket).toHaveBeenCalledWith('DEV-0002', { sprint: 'SPRINT-0003' }, 'DEV-0002-h');
   });
 
   it('announces the place among the shown rows', async () => {
@@ -705,7 +769,7 @@ describe('with a filter that hides rows', () => {
   it('leaves the group from its last shown row', async () => {
     await filterTo('DEV-0001', 'DEV-0003');
     await press('DEV-0003', 'ArrowDown');
-    expect(editTicket).toHaveBeenCalledWith('DEV-0003', { sprint: 'SPRINT-0003', position: 0 }, 'DEV-0003-h');
+    expect(editTicket).toHaveBeenCalledWith('DEV-0003', { sprint: 'SPRINT-0003' }, 'DEV-0003-h');
   });
 
   describe('when a ticket leaves', () => {

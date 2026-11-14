@@ -8,6 +8,7 @@ import { useMeta } from '@/composables/useMeta.js';
 import { usePlanningCollapse } from '@/composables/usePlanningCollapse.js';
 import { usePlanningFilter } from '@/composables/usePlanningFilter.js';
 import { usePlanningGroups } from '@/composables/usePlanningGroups.js';
+import { usePlanningView } from '@/composables/usePlanningView.js';
 import { useTicketWrites } from '@/composables/useTicketWrites.js';
 import { useToast } from '@/composables/useToast.js';
 
@@ -47,7 +48,8 @@ export const usePlanningRowMoves = () => {
   const { count } = useFormat();
   const { capture } = usePlanningMotion();
   const { isCollapsed } = usePlanningCollapse();
-  const { isFiltering, shownRowsFor, placeAmongShown } = usePlanningFilter();
+  const { isFiltering, viewRowsFor, shownRowsFor, partOf, placeAmong, placeAmongShown } = usePlanningFilter();
+  const { canReorder } = usePlanningView();
   const { active, backlog, rowsFor, groupOf, groupsInOrder, tallyAfter } = usePlanningGroups();
 
   const cardOf = (code) => tickets.value.find((t) => t.code === code);
@@ -185,18 +187,16 @@ export const usePlanningRowMoves = () => {
   const moveToGroup = (code, group, position = null, { animate = false } = {}) =>
     inOrder(code, () => send(code, group, position, animate));
 
-  // Where the ticket stands once it is at index `to` of the whole group, told among the rows a filter shows.
-  const placeText = (code, group, rows, to) => {
-    const shown = new Set(shownRowsFor(group).map((t) => t.code));
-    if (!isFiltering.value || !shown.has(code)) return `position ${to + 1} of ${rows.length} in ${nameOf(group)}`;
-    const before = rows.filter((t) => t.code !== code).slice(0, to);
-    const place = before.filter((t) => shown.has(t.code)).length + 1;
-    return `position ${place} of ${shown.size} shown in ${nameOf(group)}`;
+  // Where the ticket stands once it has moved, among the rows the page lists for the group.
+  const placeText = (code, group) => {
+    const list = isFiltering.value ? shownRowsFor(group) : viewRowsFor(group);
+    const place = list.findIndex((t) => t.code === code) + 1;
+    return `position ${place} of ${list.length}${isFiltering.value ? ' shown' : ''} in ${nameOf(group)}`;
   };
 
   const place = async (code, position, said, animate) => {
     const card = cardOf(code);
-    if (!canWrite.value || !card) return;
+    if (!canWrite.value || !card || !canReorder.value) return;
     const group = groupOf(code);
     const rows = rowsFor(group);
     const at = rows.findIndex((t) => t.code === code);
@@ -208,7 +208,7 @@ export const usePlanningRowMoves = () => {
     );
     if (result.conflict) await settleConflict(code);
     else if (result.error) say(result.error.message);
-    else announce(`${code} moved to ${placeText(code, group, rows, to)}`);
+    else announce(`${code} moved to ${placeText(code, group)}`);
     await focusRow(code);
   };
 
@@ -216,19 +216,23 @@ export const usePlanningRowMoves = () => {
     inOrder(code, () => place(code, position, said, animate));
 
   const toEdge = async (code, edge) => {
-    const rows = rowsFor(groupOf(code));
-    const target = edge === 'top' ? rows[0] : rows.at(-1);
-    if (rows.length < 2 || target?.code === code) return;
+    if (!canReorder.value) return;
+    const group = groupOf(code);
+    const view = viewRowsFor(group);
+    const { rows, offset } = partOf(code, group, view);
+    const at = rows.findIndex((t) => t.code === code);
+    if (rows.length < 2 || at === (edge === 'top' ? 0 : rows.length - 1)) return;
     await reorder(
       code,
-      edge === 'top' ? 0 : rows.length - 1,
-      `Moved ${code} to the ${edge === 'top' ? 'top' : 'bottom'} of ${nameOf(groupOf(code))}`,
+      placeAmong(code, group, view, edge === 'top' ? offset : offset + rows.length - 1),
+      `Moved ${code} to the ${edge === 'top' ? 'top' : 'bottom'} of ${nameOf(group)}`,
       { animate: true },
     );
   };
 
-  // Moves the focused ticket one place in its group, whatever the column of the row it passes. At the first or last row
-  // of its group it goes into the previous or next group that is shown.
+  // Moves the focused ticket one place in its part of its group, whatever the column of the row it passes. At the end of
+  // its part it goes into the same part of the previous or next group that is shown. While the rows are sorted it goes
+  // straight to that group and keeps its rank.
   const onMoveKey = async (e) => {
     const row = e.target.closest?.('[data-row]');
     if (!row || !canWrite.value || !e.altKey || e.ctrlKey || e.metaKey || e.shiftKey || !(e.key in ARROWS)) return;
@@ -238,14 +242,22 @@ export const usePlanningRowMoves = () => {
     if (!from || from.state === 'closed') return;
     e.preventDefault();
     const up = ARROWS[e.key];
-    const rows = shownRowsFor(from);
-    const at = rows.findIndex((t) => t.code === code);
-    const next = at + (up ? -1 : 1);
-    if (rows[next]) return reorder(code, placeAmongShown(code, from, next), undefined, { animate: true });
     const shown = groupsInOrder().filter((g) => g.code === from.code || !isCollapsed(g));
     const target = shown[shown.findIndex((g) => g.code === from.code) + (up ? -1 : 1)];
+    if (!canReorder.value) {
+      if (!target) return announce(`${code} is the ${up ? 'first' : 'last'} ticket`);
+      return moveToGroup(code, target, null, { animate: true });
+    }
+    const view = shownRowsFor(from);
+    const { rows, offset } = partOf(code, from, view);
+    const at = rows.findIndex((t) => t.code === code);
+    const next = at + (up ? -1 : 1);
+    if (rows[next]) return reorder(code, placeAmongShown(code, from, offset + next), undefined, { animate: true });
     if (!target) return announce(`${code} is the ${up ? 'first' : 'last'} ticket`);
-    await moveToGroup(code, target, up ? rowsFor(target).length : 0, { animate: true });
+    // Into the same part of the next group: its bottom when moving up, its top when moving down.
+    const into = shownRowsFor(target);
+    const { rows: part, offset: start } = partOf(code, target, into);
+    await moveToGroup(code, target, placeAmongShown(code, target, up ? start + part.length : start), { animate: true });
   };
 
   return { onMoveKey, moveToGroup, reorder, toEdge, removeRow };
