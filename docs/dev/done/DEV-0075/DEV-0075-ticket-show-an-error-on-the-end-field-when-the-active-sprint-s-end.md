@@ -6,10 +6,11 @@ reporter: lioneil
 labels: [web]
 points: 2
 created: 2026-11-02T13:19:33+08:00
-updated: 2026-11-14T14:39:19+08:00
+updated: 2026-11-14T15:02:21+08:00
 links: {relates: [DEV-0052]}
 sprint: SPRINT-0004
 rank: 18263
+resolved: 2026-11-14T15:02:21+08:00
 ---
 
 Clearing the End date of the active sprint and pressing Save sends the request with `end: ""` and shows only a warning toast, with no mark on the field. Found by the review of the Planning page on 2026-11-02.
