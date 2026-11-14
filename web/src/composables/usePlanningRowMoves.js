@@ -194,7 +194,9 @@ export const usePlanningRowMoves = () => {
     if (place === 0) {
       // A live update has hidden the ticket from the page's rows, so the place is told in the group's rank order.
       const whole = rowsFor(group);
-      return `position ${whole.findIndex((t) => t.code === code) + 1} of ${whole.length} in ${nameOf(group)}`;
+      const rank = whole.findIndex((t) => t.code === code) + 1;
+      if (rank === 0) return nameOf(group);
+      return `position ${rank} of ${whole.length} in ${nameOf(group)}`;
     }
     return `position ${place} of ${list.length}${isFiltering.value ? ' shown' : ''} in ${nameOf(group)}`;
   };
