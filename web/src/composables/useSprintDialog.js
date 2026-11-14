@@ -28,6 +28,7 @@ const fromSprint = (s) => ({ name: s.name ?? '', start: s.start ?? '', end: s.en
 const sprint = ref(null);
 const form = ref(blank());
 const error = ref('');
+const endError = ref('');
 const conflict = ref(null);
 const isBusy = ref(false);
 let hash = '';
@@ -43,6 +44,7 @@ let hash = '';
  *   code: import('vue').ComputedRef<string>,
  *   form: import('vue').Ref<{ name: string, start: string, end: string, goal: string }>,
  *   error: import('vue').Ref<string>,
+ *   endError: import('vue').Ref<string>,
  *   conflict: import('vue').Ref<{ hash: string } | null>,
  *   isBusy: import('vue').Ref<boolean>,
  *   startLocked: import('vue').ComputedRef<boolean>,
@@ -76,6 +78,7 @@ export const useSprintDialog = () => {
     hash = target?.hash ?? '';
     form.value = target ? fromSprint(target) : suggested();
     error.value = '';
+    endError.value = '';
     conflict.value = null;
     overlay.open('sprint');
   };
@@ -99,11 +102,11 @@ export const useSprintDialog = () => {
 
   const submit = async () => {
     if (isBusy.value) return;
-    if (!form.value.name.trim()) {
-      error.value = 'Sprint name is required';
-      return;
-    }
-    error.value = '';
+    const nameMissing = !form.value.name.trim();
+    const endMissing = endRequired.value && !form.value.end;
+    error.value = nameMissing ? 'Sprint name is required' : '';
+    endError.value = endMissing ? 'End date is required' : '';
+    if (nameMissing || endMissing) return;
     const edits = sprint.value ? changes() : null;
     if (edits && Object.keys(edits).length === 0) {
       close();
@@ -155,6 +158,7 @@ export const useSprintDialog = () => {
     code,
     form,
     error,
+    endError,
     conflict,
     isBusy,
     startLocked,

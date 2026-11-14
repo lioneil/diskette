@@ -62,6 +62,46 @@ describe('the sprint dialog', () => {
     expect(dialog.isOpen.value).toBe(true);
   });
 
+  it('refuses a cleared End on the active sprint without sending anything', async () => {
+    const { dialog } = await load();
+    dialog.open({ ...cart, state: 'active' });
+    dialog.form.value.end = '';
+    await dialog.submit();
+    expect(dialog.endError.value).toBe('End date is required');
+    expect(api.editSprint).not.toHaveBeenCalled();
+    expect(dialog.isOpen.value).toBe(true);
+  });
+
+  it('marks a blank name and a cleared End together', async () => {
+    const { dialog } = await load();
+    dialog.open({ ...cart, state: 'active' });
+    dialog.form.value.name = ' ';
+    dialog.form.value.end = '';
+    await dialog.submit();
+    expect(dialog.error.value).toBe('Sprint name is required');
+    expect(dialog.endError.value).toBe('End date is required');
+    expect(api.editSprint).not.toHaveBeenCalled();
+  });
+
+  it('still saves a cleared End on a planned sprint', async () => {
+    api.editSprint.mockResolvedValue({ ...cart, end: '' });
+    const { dialog } = await load();
+    dialog.open(cart);
+    dialog.form.value.end = '';
+    await dialog.submit();
+    expect(dialog.endError.value).toBe('');
+    expect(api.editSprint).toHaveBeenCalledWith('SPRINT-0003', { end: '' }, 'h1');
+  });
+
+  it('clears the End message when the dialog opens again', async () => {
+    const { dialog } = await load();
+    dialog.open({ ...cart, state: 'active' });
+    dialog.form.value.end = '';
+    await dialog.submit();
+    dialog.open({ ...cart, state: 'active' });
+    expect(dialog.endError.value).toBe('');
+  });
+
   it('plans a sprint from the filled fields only, closes, and focuses the new group', async () => {
     document.body.innerHTML = '<article data-group="SPRINT-0004"><button data-chevron></button></article>';
     api.createSprint.mockResolvedValue({ code: 'SPRINT-0004' });

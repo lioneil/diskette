@@ -22,6 +22,7 @@ const {
   code,
   form,
   error,
+  endError,
   conflict,
   isBusy,
   startLocked,
@@ -65,6 +66,7 @@ const {
                 label="End"
                 type="date"
                 :required="endRequired"
+                :error-messages="endError"
                 :disabled="endLocked"
                 @commit="submit"
               />
