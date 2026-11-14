@@ -4,9 +4,9 @@ type: feature
 priority: Medium
 reporter: lioneil
 labels: [web]
-points: 5
+points: 8
 created: 2026-11-06T04:07:22+08:00
-updated: 2026-11-08T23:59:17+08:00
+updated: 2026-11-14T16:41:43+08:00
 links: {blocks: [DEV-0132], relates: [DEV-0085]}
 rank: 18391
 sprint: SPRINT-0004
@@ -30,9 +30,9 @@ As someone planning a sprint, I want to search, filter and sort the Planning pag
 
 1. [ ] The search field (DEV-0085) keeps working as it does, and its "/" shortcut and match counts stay.
 2. [ ] Filter menus for type, priority, assignee, label and column, matching the board's, narrow every group's rows; each group's header keeps its totals for the whole group and says how many rows match, as the search does today.
-3. [ ] A sort control orders the rows inside each group by planning order (the default), priority, points, type, assignee, code or last update, ascending or descending. The sort and the filters are kept in browser storage.
-4. [ ] In the default planning order, each group lists its open tickets first and its tickets in a resolved column (Done) after them, each part by rank and then code, with unranked tickets last in their part. A ticket that moves into or out of a resolved column moves between the two parts without a reload.
-5. [ ] While the rows are sorted by anything but planning order, dragging to reorder inside a group is off and says why; moving a ticket to another group (drag onto a group, the row menu or the keyboard) still works and keeps the ticket's planning rank.
+3. [ ] A sort control, the board's `SortControl` taking its rows as props, orders the rows inside each group by planning order (the default), priority, points, type, assignee, code or last update, with Ascending and Descending rows in the same menu. The sort, its direction, Done last and the filters are kept in browser storage.
+4. [ ] A Done last toggle, on by default and the last row of the sort menu, lists each group's open tickets first and its tickets in a resolved column (Done) after them, each part in the chosen order; off, each group is one list in that order. A ticket that moves into or out of a resolved column moves between the two parts without a reload.
+5. [ ] While the rows are sorted by anything but planning order, ascending, dragging to reorder inside a group is off and says why; moving a ticket to another group (drag onto a group, the row menu's Move to sprint, or Alt+Up and Alt+Down, which go straight to the previous or next group) still works and keeps the ticket's planning rank.
 6. [ ] A ticket moved into a group, or changed by the CLI, an agent or another browser, appears where the sort puts it and leaves or joins the filtered rows without a reload.
 
 ### Feature checklist
@@ -47,11 +47,11 @@ N/A: no Settings modal entry. The sort and the filters are remembered in browser
 
 #### Context menu entry
 
-Unchanged: the Planning row menu keeps its items. A move from the row menu respects the sort as in criterion 4.
+The Planning row menu keeps its items. While the rows are sorted, Move to the top and Move to the bottom of its group are disabled with the hint "Sorted by Priority. Sort by planning order to reorder."; Move to sprint keeps the ticket's rank.
 
 #### Keyboard navigation
 
-Tab reaches the search field, the filter menus, the sort control, then each group's rows. A dropdown changes its value with the arrows without opening, like a native select; Enter or Space opens it, Escape closes it and returns focus to it.
+Tab reaches the search field, the filter menus, the sort control, then each group's rows. The closed sort button steps its field with the arrows without opening, like a native select; Enter or Space opens a menu, Escape closes it and returns focus to it. Alt+Up and Alt+Down on a row reorder it in planning order, and move it straight to the previous or next group while sorted.
 
 #### Accessibility
 
@@ -59,11 +59,11 @@ The filter and sort controls have accessible names and show their current values
 
 #### Components and styling
 
-Reuses the board toolbar's filter menus and sort control and the Planning page's search field. A mockup of the Planning page at 1440 px and 390 px, in both themes, with a filter and a sort applied, is approved before the UI is built.
+Reuses the board toolbar's `SearchInput`, `FilterPopover` and `SortControl` (which takes its rows as props). New: `PlanningToolbar`, `PlanningFilterMenu` (the phone's Filter and sort sheet), `PlanningNoMatch` and `PlanningSortedNote`. A mockup of the Planning page at 1440 px and 390 px, in both themes, with a filter and a sort applied, is approved before the UI is built.
 
 #### Responsive layout
 
-At 1440 px the search, filters and sort share the toolbar row. At 390 px the filters and the sort fold into one Filter and sort button that opens a bottom sheet. No sideways page scroll.
+At 1440 px the search, filters and sort share the toolbar row. At 760 px and below (390 px included) the filters and the sort fold into one Filter and sort button that opens a bottom sheet. No sideways page scroll.
 
 #### Read-only board
 
