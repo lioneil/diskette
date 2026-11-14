@@ -1,9 +1,11 @@
 // @vitest-environment happy-dom
 import { createApp, h, nextTick, ref, toValue } from 'vue';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { useAnnounce } from '@/composables/useAnnounce.js';
 import { useBoard } from '@/composables/useBoard.js';
 import { useMeta } from '@/composables/useMeta.js';
 import { usePlanningDrag } from '@/composables/usePlanningDrag.js';
+import { usePlanningView } from '@/composables/usePlanningView.js';
 import { usePlanningSortable } from '@/composables/usePlanningSortable.js';
 import { useSprints } from '@/composables/useSprints.js';
 
@@ -76,6 +78,9 @@ beforeEach(() => {
   created.length = 0;
   vi.clearAllMocks();
   seed();
+  usePlanningView().sort.doneLast = true;
+  usePlanningView().sort.field = 'planning';
+  usePlanningView().sort.direction = 'asc';
   usePlanningDrag().end();
 });
 afterEach(() => {
@@ -283,6 +288,7 @@ describe('the end of a drag', () => {
   });
 
   it('takes a done ticket into the Backlog with its position', async () => {
+    usePlanningView().sort.doneLast = false;
     const from = listOf('SPRINT-0002', ['DEV-0001', 'DEV-0004']);
     const to = listOf('backlog', ['DEV-0007']);
     const { options } = mount(from);
@@ -290,6 +296,15 @@ describe('the end of a drag', () => {
     await settle();
     const [code, group, position] = moves.moveToGroup.mock.calls[0];
     expect([code, group.code, position]).toEqual(['DEV-0004', 'backlog', 1]);
+  });
+
+  it('sends no position for a done ticket into the Backlog while Done last is on', async () => {
+    const from = listOf('SPRINT-0002', ['DEV-0001', 'DEV-0004']);
+    const to = listOf('backlog', ['DEV-0007']);
+    const { options } = mount(from);
+    options.onEnd(dropped(from, to, 'DEV-0004', 1));
+    await settle();
+    expect(moves.moveToGroup.mock.calls[0][2]).toBe(null);
   });
 
   it('sends no position into an empty group', async () => {
@@ -333,6 +348,26 @@ describe('the end of a drag', () => {
     options.onEnd(dropped(from, from, 'DEV-0001', 0));
     await settle();
     expect(moves.reorder).toHaveBeenCalledWith('DEV-0001', 0);
+  });
+
+  it('sends no write for the only done row dropped among open rows', async () => {
+    const from = listOf('SPRINT-0002', ['DEV-0001', 'DEV-0002', 'DEV-0003', 'DEV-0004']);
+    const { options } = mount(from);
+    options.onEnd(dropped(from, from, 'DEV-0004', 0));
+    await settle();
+    expect(moves.reorder).not.toHaveBeenCalled();
+  });
+
+  it('sends no write for the only open row dropped among done rows', async () => {
+    const { tickets } = useBoard();
+    tickets.value = tickets.value.map((t) =>
+      ['DEV-0002', 'DEV-0003'].includes(t.code) ? { ...t, column: 'done' } : t,
+    );
+    const from = listOf('SPRINT-0002', ['DEV-0001', 'DEV-0002', 'DEV-0003', 'DEV-0004']);
+    const { options } = mount(from);
+    options.onEnd(dropped(from, from, 'DEV-0001', 3));
+    await settle();
+    expect(moves.reorder).not.toHaveBeenCalled();
   });
 
   it('sends nothing for the same place and still releases the live updates', async () => {
@@ -413,5 +448,56 @@ describe('a drop under a filter', () => {
     const to = listOf('backlog', []);
     await end(from, to, 'DEV-0002', 0);
     expect(moves.moveToGroup.mock.calls[0][2]).toBe(null);
+  });
+});
+
+describe('a sorted view', () => {
+  const sorted = () => usePlanningView().pickSort('priority');
+
+  it('creates the list with sort off while sorted', () => {
+    sorted();
+    expect(mount(listOf('SPRINT-0002', ['DEV-0001'])).options.sort).toBe(false);
+  });
+
+  it('turns sort back on when the order goes back to planning', async () => {
+    sorted();
+    const instance = mount(listOf('SPRINT-0002', ['DEV-0001']));
+    usePlanningView().pickSort('planning');
+    await nextTick();
+    expect(instance.option).toHaveBeenCalledWith('sort', true);
+  });
+
+  it('sends no position for a sorted drop on another group', async () => {
+    sorted();
+    const from = listOf('SPRINT-0002', ['DEV-0001', 'DEV-0002']);
+    const to = listOf('backlog', ['DEV-0007']);
+    const { options } = mount(from);
+    const item = from.children[1];
+    to.insertBefore(item, null);
+    options.onEnd({ item, from, to, oldIndex: 1, newIndex: 1 });
+    await settle();
+    const [code, group, position] = moves.moveToGroup.mock.calls[0];
+    expect([code, group.code, position]).toEqual(['DEV-0002', 'backlog', null]);
+  });
+
+  it('ignores a sorted drop in the same group', async () => {
+    sorted();
+    const from = listOf('SPRINT-0002', ['DEV-0001', 'DEV-0002', 'DEV-0003']);
+    const { options } = mount(from);
+    const item = from.children[0];
+    from.insertBefore(item, null);
+    options.onEnd({ item, from, to: from, oldIndex: 0, newIndex: 2 });
+    await settle();
+    expect(moves.reorder).not.toHaveBeenCalled();
+  });
+
+  it('announces why a sorted drag cannot reorder', () => {
+    sorted();
+    const from = listOf('SPRINT-0002', ['DEV-0001']);
+    const { options } = mount(from);
+    options.onStart({ item: from.children[0], from, oldIndex: 0 });
+    return nextTick().then(() => {
+      expect(useAnnounce().message.value).toBe('Sorted by Priority. Drop the ticket on another group to move it.');
+    });
   });
 });

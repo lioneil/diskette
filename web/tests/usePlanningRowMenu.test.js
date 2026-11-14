@@ -140,6 +140,8 @@ describe('the row menu items', () => {
 
   it('dims the top item for the first row of the group and the bottom item for the last, whatever their columns', async () => {
     const { items } = await load();
+    const { usePlanningView } = await import('@/composables/usePlanningView.js');
+    usePlanningView().sort.doneLast = false;
     const first = items('DEV-0001');
     expect(first[2]).toMatchObject({ disabled: true, hint: 'Already first' });
     expect(first[3].disabled).toBeFalsy();
@@ -149,6 +151,33 @@ describe('the row menu items', () => {
     const last = items('DEV-0003');
     expect(last[2].disabled).toBeFalsy();
     expect(last[3]).toMatchObject({ disabled: true, hint: 'Already last' });
+  });
+
+  it('disables top and bottom while sorted, with the hint', async () => {
+    const { items } = await load();
+    const { usePlanningView } = await import('@/composables/usePlanningView.js');
+    usePlanningView().pickSort('updated');
+    const list = items('DEV-0002');
+    const hint = 'Sorted by Last update. Sort by planning order to reorder.';
+    expect(list[2]).toMatchObject({ key: 'top', disabled: true, hint });
+    expect(list[3]).toMatchObject({ key: 'bottom', disabled: true, hint });
+  });
+
+  it("reads first and last within the ticket's part", async () => {
+    const { items } = await load();
+    const { useBoard } = await import('@/composables/useBoard.js');
+    const { usePlanningView } = await import('@/composables/usePlanningView.js');
+    usePlanningView().sort.doneLast = true;
+    useBoard().tickets.value = [
+      ticket('DEV-0001', { sprint: 'SPRINT-0002' }),
+      ticket('DEV-0002', { sprint: 'SPRINT-0002' }),
+      ticket('DEV-0003', { sprint: 'SPRINT-0002', column: 'done' }),
+      ticket('DEV-0004', { sprint: 'SPRINT-0002', column: 'done' }),
+    ];
+    expect(items('DEV-0003')[2]).toMatchObject({ key: 'top', disabled: true, hint: 'Already first' });
+    expect(items('DEV-0003')[3].disabled).toBeFalsy();
+    expect(items('DEV-0002')[3]).toMatchObject({ key: 'bottom', disabled: true, hint: 'Already last' });
+    expect(items('DEV-0002')[2].disabled).toBeFalsy();
   });
 });
 

@@ -31,6 +31,8 @@ const CLOSE_DELAY = 200;
  * @property {boolean} [danger] - Whether the item is styled as dangerous.
  * @property {string} [hint] - The item's tooltip.
  * @property {string} [badge] - A badge shown after the label.
+ * @property {boolean} [skipStep] - Whether the arrows on a closed radio menu's trigger pass over the item.
+ * @property {boolean} [keepOpen] - Whether the item's submenu stays open after a pick, for more picks.
  * @property {string} [submenuLabel] - The accessible name of the item's submenu.
  */
 
@@ -323,16 +325,17 @@ export const useDropMenu = (props, onPick, panel, onStep, subPanel = ref(null)) 
     }
     const sheet = isPhone.value && sub.value >= 0;
     onPick(it[props.itemValue]);
-    if (props.keepOpen && !sheet) nextTick(() => focusRow(rowIndex(i)));
+    if (sheet ? props.items[sub.value]?.keepOpen : props.keepOpen) nextTick(() => focusRow(rowIndex(i)));
     else close(true);
   };
 
-  // Picks the child at index i of the open submenu, which closes both panels.
+  // Picks the child at index i of the open submenu, which closes both panels unless its item keeps the submenu open.
   const pickSub = (i) => {
     const child = props.items[sub.value]?.submenu?.[i];
     if (!child || child.separator || child.disabled) return;
     onPick(child[props.itemValue]);
-    close(true);
+    if (props.items[sub.value].keepOpen) nextTick(() => focusRow(i, subRows()));
+    else close(true);
   };
 
   const keydown = (e) => {

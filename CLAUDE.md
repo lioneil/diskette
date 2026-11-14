@@ -45,6 +45,22 @@ Each line comes from a regression a final review or the user caught. Every imple
 
 Before writing or reviewing code, read `docs/wiki/coding/README.md` and the guide for the stack you are touching: `docs/wiki/coding/vue/` for `web/`, on top of `docs/wiki/coding/javascript/`. The folder is an installed copy of the `codrasil/coding` guides, replaced on every install, so never edit it here: changes go to the `codrasil/coding` repository and come back through `install.sh`.
 
+## Code grounding
+
+A plan's `## Code grounding` lists every file the work creates or changes, and under each Create or Modify line the result of every check below that applies to it, naming the existing file and function it mirrors. Leave out a check that cannot apply (a Go file has no props); a check that applies and is not written is a plan defect, and a brief carries the results to the implementer. `.diskette/templates/docs/plan.md` scaffolds the lines.
+
+1. **Props.** A prop that a factory in `web/src/props/` declares comes from that factory: `makeItemsProps` (`items`, `itemTitle`, `itemValue`), `makeColorProps` (`color`), `makeVariantProps` (`variant`), `makeLayoutProps` (`tag`, `gap`), `makeControlProps` (`label`, `hint`, `errorMessages`, `hideDetails`, `disabled`). The options a component changes go in the factory's argument and are merged with `useMerge`; a key written again after the spread is never the way. `makeLayoutProps` and `makeControlProps` take no argument yet: the first component that changes one of their options gives the factory its argument, as `makeVariantProps` takes it. Names match Vuetify's. A component that wraps another passes the shared props through, as `FieldChip.vue` passes `itemTitle` and `itemValue` to `DropMenu`.
+2. **Reuse.** The existing component, composable or helper that already does the job, or the closest one, with its file and function; when the work makes a new one, why the existing one does not fit.
+3. **Tier and composition.** Atom, molecule, container or page; the atoms and containers it is made of; no native element where a control or a container exists; a new `Flex` or `Grid` that replaces markup with no gap passes `gap="none"`.
+4. **Classes.** Each class is named after its component in whole words, and its kebab-case name is searched in `web/src` before it is used, so `local/no-shared-class` passes.
+5. **Events and docs.** `defineEmits` with a call-signature `@type`, a JSDoc comment on every `defineProps` key, and `@param` and `@returns` on every composable and helper.
+6. **Composable state.** Shared state at module level, watchers created once in a detached `effectScope`, timers and listeners released with `onScopeDispose`, as the composable it mirrors does.
+7. **Storage.** A browser storage key is added to `PREFERENCES` in `web/src/preferences.js`, and restoring it keeps the default for any part it cannot read.
+8. **Icons.** An existing icon in `web/src/components/icons/` is checked first; a new one is a Lucide icon in the format `docs/wiki/coding/vue/icons.md` gives.
+9. **Shared defaults.** When a shared default or signature changes, every caller that spelled out the old value or relied on it.
+10. **Tests.** The existing test file the change extends, or the new one, and whether the task is core or peripheral.
+11. **Layers.** Which of the server (`internal/`), the API, the CLI, the MCP tools and the web board change; for each that does not, the function that already does the job.
+
 ## Feature tickets
 
 Every new feature ticket carries a `### Feature checklist` section, before Out of Scope, with one `####` subsection per item below. Each subsection says what the feature does for that item, or reads a bare `N/A` when the item does not apply, or `Unchanged` when the feature leaves it as it is. The checklist exists so a feature ships complete: nothing in it is left for a later ticket to discover. `.diskette/templates/feature.md` scaffolds the headings, and the bullets below say what each item asks for.

@@ -44,7 +44,7 @@ const { onContextmenu, onKeydown } = useContextMenu(menu, more);
 const collapsed = computed(() => isCollapsed(props.sprint));
 const { shownTally } = usePlanningDrag();
 const tally = computed(() => shownTally(props.sprint, rows.value));
-const { isFiltering, shownRowsFor } = usePlanningFilter();
+const { isFiltering, shownRowsFor, doneFrom } = usePlanningFilter();
 const shownRows = computed(() => shownRowsFor(props.sprint));
 const takesDrops = computed(() => props.sprint.state !== 'closed');
 const isPhone = useMediaQuery('(max-width: 760px)');
@@ -122,6 +122,7 @@ const empty = computed(() => (isFiltering.value && rows.value.length ? 'No ticke
       :handle="canWrite && takesDrops"
       :group="sprint.code"
       :draggable="takesDrops"
+      :done-from="doneFrom(shownRows)"
       :empty="empty"
     />
   </Sheet>

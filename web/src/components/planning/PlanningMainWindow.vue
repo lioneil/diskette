@@ -15,7 +15,10 @@ import IconPlus from '@/components/icons/IconPlus.vue';
 import IllustrationServerError from '@/components/illustrations/IllustrationServerError.vue';
 import IllustrationSprints from '@/components/illustrations/IllustrationSprints.vue';
 import BacklogGroup from '@/components/planning/BacklogGroup.vue';
+import PlanningNoMatch from '@/components/planning/PlanningNoMatch.vue';
 import PlanningRowMenu from '@/components/planning/PlanningRowMenu.vue';
+import PlanningSortedNote from '@/components/planning/PlanningSortedNote.vue';
+import PlanningToolbar from '@/components/planning/PlanningToolbar.vue';
 import SprintGroup from '@/components/planning/SprintGroup.vue';
 import PageHeader from '@/components/shells/PageHeader.vue';
 import ItemDetail from '@/components/ticket/ItemDetail.vue';
@@ -55,7 +58,7 @@ const isPhone = useMediaQuery('(max-width: 760px)');
 
 <template>
   <Block class="planning-main-window" @keydown.capture="onMoveKey" @keydown="onKeydown" @focusin="onFocusin">
-    <PageHeader title="Planning" width="container" sticky :wrap="isPhone">
+    <PageHeader title="Planning" sticky wrap>
       <SearchInput
         v-if="state !== 'error' && state !== 'empty'"
         v-model="text"
@@ -66,6 +69,7 @@ const isPhone = useMediaQuery('(max-width: 760px)');
         :disabled="state === 'loading'"
         @keydown="onFieldKeydown"
       />
+      <PlanningToolbar v-if="state !== 'error' && state !== 'empty'" class="planning-main-window-toolbar" />
       <Button
         v-if="canWrite"
         class="planning-main-window-plan"
@@ -116,6 +120,8 @@ const isPhone = useMediaQuery('(max-width: 760px)');
       </EmptyState>
 
       <template v-else>
+        <PlanningSortedNote />
+        <PlanningNoMatch />
         <List gap="default" aria-label="Active and planned sprints, and the backlog">
           <ListItem v-if="active"><SprintGroup :sprint="active" /></ListItem>
           <ListItem v-for="s in planned" :key="s.code"><SprintGroup :sprint="s" /></ListItem>
@@ -164,7 +170,7 @@ const isPhone = useMediaQuery('(max-width: 760px)');
   min-height: 0;
   overflow-x: hidden;
   overflow-y: auto;
-  /* Both values follow the bar's measured height for a writer: one line, and two lines on a phone */
+  /* The values follow the bar's measured height for a writer: one line, two lines under 1260 px, and a phone's two */
   scroll-padding-top: 55px;
 }
 
@@ -173,14 +179,23 @@ const isPhone = useMediaQuery('(max-width: 760px)');
   box-sizing: border-box;
 }
 
-/* The field is pushed to the right of the bar, before Plan a sprint */
+/* The field is pushed to the right of the bar, before Plan a sprint. The row breaks its lines by the field's smallest
+   width, 160 px, and the field grows to 240 px when the line has room. */
 .planning-main-window-filter {
-  flex: 0 1 240px;
+  flex: 1 1 160px;
   width: auto;
   min-width: 120px;
+  max-width: 240px;
   margin-left: auto;
   height: 32px;
   box-sizing: border-box;
+}
+
+/* The toolbar's zero basis keeps the row from breaking a line for it, and max-content stops its growth at its own width, so the free space goes to the search's auto margin and the tools sit on the right; short of room it shrinks and its menus scroll sideways */
+.planning-main-window-toolbar {
+  flex: 1 1 0;
+  min-width: 0;
+  max-width: max-content;
 }
 
 .planning-main-window-key {
@@ -244,10 +259,32 @@ const isPhone = useMediaQuery('(max-width: 760px)');
   font-size: 0.92em;
 }
 
+/* When the main area is narrow the toolbar takes a second line, pushed right; the title, the field and Plan a sprint
+   keep the first */
+@container main (width < 1260px) {
+  .planning-main-window {
+    scroll-padding-top: 95px;
+  }
+
+  .planning-main-window-plan {
+    order: 2;
+  }
+
+  .planning-main-window-toolbar {
+    order: 3;
+    flex: 1 1 100%;
+    max-width: none;
+  }
+}
+
 @media (max-width: 760px) {
   /* The bar is two lines tall here, the title and Plan a sprint over the field; see the value above */
   .planning-main-window {
-    scroll-padding-top: 97px;
+    scroll-padding-top: 101px;
+  }
+
+  .planning-main-window-toolbar {
+    flex: 0 0 auto;
   }
 
   /* Title and Plan a sprint share the first line; the field takes the second */
@@ -258,7 +295,8 @@ const isPhone = useMediaQuery('(max-width: 760px)');
 
   .planning-main-window-filter {
     order: 3;
-    flex: 1 1 100%;
+    flex: 1 1 140px;
+    max-width: none;
     margin: 0;
     height: 36px;
   }

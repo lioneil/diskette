@@ -204,7 +204,7 @@ describe('a submenu', () => {
   };
 
   // Stand-ins for the two rendered panels, with the buttons the template would draw. Boxes are given as numbers.
-  function mountMenu({ innerWidth = 1440, phone = false } = {}) {
+  function mountMenu({ innerWidth = 1440, phone = false, list = items } = {}) {
     document.body.innerHTML = '';
     Object.defineProperty(window, 'innerWidth', { value: innerWidth, configurable: true });
     Object.defineProperty(window, 'innerHeight', { value: 844, configurable: true });
@@ -233,7 +233,7 @@ describe('a submenu', () => {
     const sub = make(['A', 'B'], { left: 0, width: 200, height: 80, top: 0 });
     main.children[1].getBoundingClientRect = () => ({ top: 170 });
     const picked = vi.fn();
-    const mounted = setup(items, ref(main), { role: 'menuitem', emit: picked });
+    const mounted = setup(list, ref(main), { role: 'menuitem', emit: picked });
     return { ...mounted, main, sub, picked, rows: [...main.children], subRows: [...sub.children] };
   }
 
@@ -392,6 +392,48 @@ describe('a submenu', () => {
     expect(picked).toHaveBeenCalledWith('to:a');
     expect(menu.isOpen.value).toBe(false);
     app.unmount();
+  });
+
+  const staying = items.map((it) => (it.key === 'move' ? { ...it, keepOpen: true } : it));
+
+  it('keeps a submenu open after a phone pick when its item says so', async () => {
+    const { menu, picked, app } = await openMenu({ phone: true, list: staying });
+    await menu.openSub(1);
+    menu.pick(2);
+    await nextTick();
+    expect(picked).toHaveBeenCalledWith('to:a');
+    expect(menu.isOpen.value).toBe(true);
+    expect(menu.view.value[0].back).toBe(true);
+    menu.pick(4);
+    expect(picked).toHaveBeenCalledWith('to:b');
+    expect(menu.isOpen.value).toBe(true);
+    menu.hide();
+    app.unmount();
+  });
+
+  it('keeps the second panel open after a desktop pick when its item says so', async () => {
+    const { menu, picked, app } = await openMenu({ list: staying });
+    await menu.openSub(1);
+    menu.pickSub(0);
+    await nextTick();
+    expect(picked).toHaveBeenCalledWith('to:a');
+    expect(menu.isOpen.value).toBe(true);
+    expect(menu.sub.value).toBe(1);
+    menu.hide();
+    app.unmount();
+  });
+
+  it('closes after a submenu pick by default', async () => {
+    const desktop = await openMenu();
+    await desktop.menu.openSub(1);
+    desktop.menu.pickSub(0);
+    expect(desktop.menu.isOpen.value).toBe(false);
+    desktop.app.unmount();
+    const phone = await openMenu({ phone: true });
+    await phone.menu.openSub(1);
+    phone.menu.pick(2);
+    expect(phone.menu.isOpen.value).toBe(false);
+    phone.app.unmount();
   });
 
   describe('on hover', () => {

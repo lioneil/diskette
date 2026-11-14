@@ -21,7 +21,7 @@ const { canWrite } = useMeta();
 const { backlog, quiet, rowsFor } = usePlanningGroups();
 const { isCollapsed, toggle } = usePlanningCollapse();
 const rows = computed(() => rowsFor(backlog));
-const { isFiltering, shownRowsFor } = usePlanningFilter();
+const { isFiltering, shownRowsFor, doneFrom } = usePlanningFilter();
 const shownRows = computed(() => shownRowsFor(backlog));
 const collapsed = computed(() => isCollapsed(backlog));
 const { shownTally } = usePlanningDrag();
@@ -58,6 +58,7 @@ const tally = computed(() => shownTally(backlog, rows.value));
       :handle="canWrite"
       :group="backlog.code"
       draggable
+      :done-from="doneFrom(shownRows)"
       :empty="isFiltering && rows.length ? 'No tickets match' : 'No tickets.'"
     />
   </Sheet>

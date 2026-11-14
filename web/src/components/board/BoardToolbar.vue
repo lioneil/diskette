@@ -8,10 +8,12 @@ import SearchInput from '@/components/controls/SearchInput.vue';
 import PageHeader from '@/components/shells/PageHeader.vue';
 import FilterPopover from './FilterPopover.vue';
 import SortControl from './SortControl.vue';
+import { useBoardSort } from '@/composables/useBoardSort.js';
 import { useBoardFilters } from '@/composables/useBoardFilters.js';
 import { useBoardView } from '@/composables/useBoardView.js';
 
 const { text, filters } = useBoardView();
+const { sortItems, sortLabel, pickSort } = useBoardSort();
 const { menus, anyMenuFilter, count, clear } = useBoardFilters();
 </script>
 
@@ -47,7 +49,7 @@ const { menus, anyMenuFilter, count, clear } = useBoardFilters();
           <IconX size="default" /> Clear
         </Button>
         <Divider vertical strong aria-hidden="true" class="board-toolbar-divider" />
-        <SortControl />
+        <SortControl :items="sortItems" :label="sortLabel" @pick="pickSort" @step="pickSort" />
       </Flex>
     </Flex>
   </PageHeader>
