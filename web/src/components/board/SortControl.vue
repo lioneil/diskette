@@ -7,16 +7,20 @@ import Button from '@/components/controls/Button.vue';
 import DropMenu from '@/components/containers/DropMenu.vue';
 import VisuallyHidden from '@/components/display/VisuallyHidden.vue';
 import { useMediaQuery } from '@/composables/useMediaQuery.js';
+import { makeItemsProps } from '@/props/makeItemsProps.js';
 
 /**
  * The sort button and its menu. The parent owns the choices; a pick or a step from the closed button is passed up.
  */
 defineProps({
-  /** The menu's rows. */
-  items: {
-    type: /** @type {import('vue').PropType<object[]>} */ (Array),
-    required: true,
-  },
+  ...makeItemsProps({
+    /** The menu's rows. */
+    items: { type: /** @type {import('vue').PropType<import('@/composables/useDropMenu.js').MenuItem[]>} */ (Array) },
+    /** The key of an item that holds its label. */
+    itemTitle: { default: 'label' },
+    /** The key of an item that identifies it. */
+    itemValue: { default: 'key' },
+  }),
   /** The current choice, drawn on the button. */
   label: { type: String, required: true },
   /** The sort direction. When set, an arrow follows the label and the button's name says the direction. */
@@ -41,6 +45,8 @@ const isPhone = useMediaQuery('(max-width: 760px)');
 <template>
   <DropMenu
     :items="items"
+    :item-title="itemTitle"
+    :item-value="itemValue"
     role="menuitemradio"
     :keep-open="false"
     :name="name"
