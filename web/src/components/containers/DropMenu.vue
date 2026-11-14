@@ -25,7 +25,8 @@ import { makeItemsProps } from '@/props/makeItemsProps.js';
 // not picked. A radio menu steps its choice from the closed trigger, which binds
 // keys to its keydown: step is emitted with the new key, and name is what a screen reader hears before the new label.
 // An item with submenu (items of the same shape, usually radio rows) shows a chevron and opens a second panel beside the
-// menu, named by submenuLabel. An item may also carry a badge, text after its label, and { separator: true } draws a
+// menu, named by submenuLabel. keepOpen on such an item keeps its submenu open after a pick, for more picks. skipStep on a row of a radio
+// menu makes the closed trigger's arrows pass over it. An item may also carry a badge, text after its label, and { separator: true } draws a
 // line the arrows skip. At desktop width a submenu also opens when the pointer rests on its item. At phone width the menu rises as a bottom sheet over a scrim, and a submenu replaces its rows.
 const props = defineProps({
   ...makeItemsProps(),

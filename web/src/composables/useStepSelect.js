@@ -1,6 +1,6 @@
 /**
  * Provides the choice a closed single-value dropdown moves to when an arrow key, Home or End is pressed, as a native
- * select does. Rows that are not choices (a role other than menuitemradio) and disabled rows are skipped, and the ends
+ * select does. Rows that are not choices (a role other than menuitemradio) and disabled rows and rows marked skipStep are skipped, and the ends
  * do not wrap.
  *
  * @returns {{
@@ -9,7 +9,9 @@
  */
 export const useStepSelect = () => {
   const stepTarget = (items, key) => {
-    const choices = items.filter((it) => (it.role || 'menuitemradio') === 'menuitemradio' && !it.disabled);
+    const choices = items.filter(
+      (it) => (it.role || 'menuitemradio') === 'menuitemradio' && !it.disabled && !it.skipStep,
+    );
     const at = choices.findIndex((it) => it.checked);
     let to;
     if (key === 'Home') to = 0;

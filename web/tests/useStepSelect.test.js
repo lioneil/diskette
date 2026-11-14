@@ -35,6 +35,23 @@ describe('stepTarget', () => {
     expect(stepTarget(items, 'Home')).toBeNull();
   });
 
+  it('skips rows marked skipStep', () => {
+    const items = [
+      item('order', { checked: true }),
+      item('priority'),
+      item('asc', { skipStep: true }),
+      item('desc', { skipStep: true }),
+      item('last', { role: 'menuitemcheckbox' }),
+    ];
+    expect(stepTarget(items, 'End').key).toBe('priority');
+    expect(
+      stepTarget(
+        items.map((it) => ({ ...it, checked: it.key === 'priority' })),
+        'ArrowDown',
+      ),
+    ).toBeNull();
+  });
+
   it('starts from an end when nothing is chosen', () => {
     expect(stepTarget(menu(''), 'ArrowDown').key).toBe('a');
     expect(stepTarget(menu(''), 'ArrowUp').key).toBe('c');
