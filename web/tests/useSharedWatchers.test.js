@@ -275,7 +275,8 @@ describe('useAddDocumentModal watcher', () => {
 });
 
 describe('shared watcher scope', () => {
-  // Each row is a module and the shared composables it calls that make a detached scope of their own, which are called first so only the module's own scope is counted.
+  // Each row is a module and the shared composables it calls that make a detached scope of their own,
+  // which are called first so only the module's own scope is counted.
   const MODULES = [
     ['useDoneWindow', []],
     ['useAddDocumentModal', []],

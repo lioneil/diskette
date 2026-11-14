@@ -38,8 +38,8 @@ const wire = () => {
 
 /**
  * Provides the New ticket modal: opening it for a lane, the menus of its fields and creating the ticket, which then
- * opens in the drawer over the page showing. A component calls this in its setup, where the router is available. The lane and the fields are
- * shared by the lane's button and the modal.
+ * opens in the drawer over the page showing. A component calls this in its setup, where the router is available.
+ * The lane and the fields are shared by the lane's button and the modal.
  *
  * @returns {{
  *   isOpen: import('vue').ComputedRef<boolean>,
