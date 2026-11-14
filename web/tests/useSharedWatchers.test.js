@@ -275,9 +275,16 @@ describe('useAddDocumentModal watcher', () => {
 });
 
 describe('shared watcher scope', () => {
-  const MODULES = ['useDoneWindow', 'useAddDocumentModal', 'useNewTicketModal', 'useBoardView', 'usePlanningCollapse'];
+  // Each row is a module and the shared composables it calls that make a detached scope of their own, which are called first so only the module's own scope is counted.
+  const MODULES = [
+    ['useDoneWindow', []],
+    ['useAddDocumentModal', []],
+    ['useNewTicketModal', ['useBoardView']],
+    ['useBoardView', []],
+    ['usePlanningCollapse', []],
+  ];
 
-  it.each(MODULES)('%s makes one detached scope on its first call and none on the next', async (name) => {
+  it.each(MODULES)('%s makes one detached scope on its first call and none on the next', async (name, warmed) => {
     vi.resetModules();
     const scopes = vi.fn();
     vi.doMock('vue', async (importOriginal) => {
@@ -289,6 +296,7 @@ describe('shared watcher scope', () => {
     });
     try {
       const use = (await import(`@/composables/${name}.js`))[name];
+      for (const shared of warmed) consumer((await import(`@/composables/${shared}.js`))[shared], true);
       const before = scopes.mock.calls.filter(([detached]) => detached === true).length;
       consumer(use, true);
       const first = scopes.mock.calls.filter(([detached]) => detached === true).length;

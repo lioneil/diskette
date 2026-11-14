@@ -1,10 +1,10 @@
 import { computed, effectScope, ref, watch } from 'vue';
-import { useRouter } from 'vue-router';
 import { useBoard } from '@/composables/useBoard.js';
 import { useFieldMenus } from '@/composables/useFieldMenus.js';
 import { useMeta } from '@/composables/useMeta.js';
 import { useOverlay } from '@/composables/useOverlay.js';
 import { useSprints } from '@/composables/useSprints.js';
+import { useTicketRoute } from '@/composables/useTicketRoute.js';
 import { useTicketWrites } from '@/composables/useTicketWrites.js';
 
 const blank = () => ({ title: '', type: 'feature', priority: 'Medium', assignee: '', points: '', sprint: '' });
@@ -38,7 +38,7 @@ const wire = () => {
 
 /**
  * Provides the New ticket modal: opening it for a lane, the menus of its fields and creating the ticket, which then
- * opens in the drawer. A component calls this in its setup, where the router is available. The lane and the fields are
+ * opens in the drawer over the page showing. A component calls this in its setup, where the router is available. The lane and the fields are
  * shared by the lane's button and the modal.
  *
  * @returns {{
@@ -66,7 +66,7 @@ export const useNewTicketModal = () => {
     scope = effectScope(true);
     scope.run(wire);
   }
-  const router = useRouter();
+  const { open: openTicket } = useTicketRoute();
   const overlay = useOverlay();
   const { meta } = useMeta();
   const { sprints, loadSprints } = useSprints();
@@ -129,7 +129,7 @@ export const useNewTicketModal = () => {
       const saved = await create(fields);
       if (!saved) return;
       close();
-      router.push(`/board/${saved.code}`);
+      openTicket(saved.code);
     } finally {
       isBusy.value = false;
     }
