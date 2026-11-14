@@ -213,6 +213,27 @@ describe('the rows of a group under the menus and the sort', () => {
   });
 });
 
+describe('the index where the done rows start', () => {
+  const rows = (...codes) => codes.map((c) => ticket(c, c, { column: c.startsWith('d') ? 'done' : 'todo' }));
+
+  it('is the first resolved row while Done last is on', async () => {
+    const { filter } = await load();
+    expect(filter.doneFrom(rows('o1', 'o2', 'd1', 'd2'))).toBe(2);
+  });
+
+  it('is -1 when no row is resolved', async () => {
+    const { filter } = await load();
+    expect(filter.doneFrom(rows('o1', 'o2'))).toBe(-1);
+  });
+
+  it('is -1 with Done last off, even over a mixed list', async () => {
+    const { filter } = await load();
+    const { usePlanningView } = await import('@/composables/usePlanningView.js');
+    usePlanningView().sort.doneLast = false;
+    expect(filter.doneFrom(rows('o1', 'o2', 'd1'))).toBe(-1);
+  });
+});
+
 describe('the announcement of the matches', () => {
   async function typed(value, setup) {
     vi.useFakeTimers();
