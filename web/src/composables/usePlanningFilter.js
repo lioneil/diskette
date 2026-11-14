@@ -6,7 +6,6 @@ import { usePlanningView } from '@/composables/usePlanningView.js';
 import { useTicketView } from '@/composables/useTicketView.js';
 
 // The Planning page's filter text, kept apart from the board's. It lasts until the page is reloaded.
-// The Planning page's filter text, kept apart from the board's. It lasts until the page is reloaded.
 const text = ref('');
 const query = computed(() => text.value.trim().toLowerCase());
 

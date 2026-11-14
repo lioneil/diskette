@@ -191,12 +191,17 @@ export const usePlanningRowMoves = () => {
   const placeText = (code, group) => {
     const list = isFiltering.value ? shownRowsFor(group) : viewRowsFor(group);
     const place = list.findIndex((t) => t.code === code) + 1;
+    if (place === 0) {
+      // A live update has hidden the ticket from the page's rows, so the place is told in the group's rank order.
+      const whole = rowsFor(group);
+      return `position ${whole.findIndex((t) => t.code === code) + 1} of ${whole.length} in ${nameOf(group)}`;
+    }
     return `position ${place} of ${list.length}${isFiltering.value ? ' shown' : ''} in ${nameOf(group)}`;
   };
 
   const place = async (code, position, said, animate) => {
     const card = cardOf(code);
-    if (!canWrite.value || !card || !canReorder.value) return;
+    if (!canWrite.value || !card || !canReorder.value || position == null) return;
     const group = groupOf(code);
     const rows = rowsFor(group);
     const at = rows.findIndex((t) => t.code === code);

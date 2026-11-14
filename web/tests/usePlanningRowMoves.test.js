@@ -766,6 +766,18 @@ describe('with a filter that hides rows', () => {
     expect(useAnnounce().message.value).toBe('DEV-0003 moved to position 1 of 2 shown in SPRINT-0002');
   });
 
+  it('announces the rank-order place when the write leaves the ticket hidden by the filter', async () => {
+    await filterTo('DEV-0001', 'DEV-0003');
+    editTicket.mockImplementation(async (code, fields) => ({
+      ...useBoard().tickets.value.find((t) => t.code === code),
+      ...fields,
+      title: 'Other',
+      hash: 'saved',
+    }));
+    await press('DEV-0003', 'ArrowUp');
+    expect(useAnnounce().message.value).toBe('DEV-0003 moved to position 1 of 3 in SPRINT-0002');
+  });
+
   it('leaves the group from its last shown row', async () => {
     await filterTo('DEV-0001', 'DEV-0003');
     await press('DEV-0003', 'ArrowDown');
