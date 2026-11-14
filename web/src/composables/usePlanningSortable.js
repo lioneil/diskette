@@ -79,7 +79,8 @@ export const usePlanningSortable = (list, draggable) => {
       if (!canReorder.value) return;
       const group = groupOf(code);
       if (position === shownRowsFor(group).findIndex((t) => t.code === code)) return;
-      await reorder(code, placeAmongShown(code, group, position));
+      const at = placeAmongShown(code, group, position);
+      if (at !== null) await reorder(code, at);
       return;
     }
     const group = groupsInOrder().find((g) => g.code === e.to.dataset.group);

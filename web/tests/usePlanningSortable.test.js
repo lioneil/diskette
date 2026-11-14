@@ -350,6 +350,26 @@ describe('the end of a drag', () => {
     expect(moves.reorder).toHaveBeenCalledWith('DEV-0001', 0);
   });
 
+  it('sends no write for the only done row dropped among open rows', async () => {
+    const from = listOf('SPRINT-0002', ['DEV-0001', 'DEV-0002', 'DEV-0003', 'DEV-0004']);
+    const { options } = mount(from);
+    options.onEnd(dropped(from, from, 'DEV-0004', 0));
+    await settle();
+    expect(moves.reorder).not.toHaveBeenCalled();
+  });
+
+  it('sends no write for the only open row dropped among done rows', async () => {
+    const { tickets } = useBoard();
+    tickets.value = tickets.value.map((t) =>
+      ['DEV-0002', 'DEV-0003'].includes(t.code) ? { ...t, column: 'done' } : t,
+    );
+    const from = listOf('SPRINT-0002', ['DEV-0001', 'DEV-0002', 'DEV-0003', 'DEV-0004']);
+    const { options } = mount(from);
+    options.onEnd(dropped(from, from, 'DEV-0001', 3));
+    await settle();
+    expect(moves.reorder).not.toHaveBeenCalled();
+  });
+
   it('sends nothing for the same place and still releases the live updates', async () => {
     const from = listOf('SPRINT-0002', ['DEV-0001', 'DEV-0002']);
     const { options } = mount(from);
