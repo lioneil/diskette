@@ -17,7 +17,7 @@
 - A class is named after its component in whole words (`.planning-toolbar-filters` in `PlanningToolbar.vue`), never a `dk-` prefix; layout goes through `components/containers/`. Page containers are `*MainWindow.vue`. New UI is split into components, never inlined into a big template.
 - Controls own their parts: a hint or a sub-part is a prop of the control, styled inside it.
 - Uppercase text uses the sans face. Dialog and menu actions follow the existing components.
-- A brief lists every visible change the user approved; any other visible difference is a regression to fix. The approved visible changes are: the filter menus, Clear, the divider and the sort button in the Planning header; the Done split in sprint groups; the sorted line under the toolbar; the disabled top and bottom rows of the row menu while sorted; the Filter and sort button and its sheet at 760 px and below; the page's "No tickets match" with Clear filters; and whatever the approved mockup adds.
+- A brief lists every visible change the user approved; any other visible difference is a regression to fix. The approved visible changes are: the Planning header spanning the main area as the Board's does, with the search, the filter menus, Clear, the divider, the sort button (an up or down arrow after the field for the direction) and Plan a sprint on one row, and the menus and the sort on a second line, pushed right, when the main area is under 1260 px; the Done split in sprint groups with a "Done · N" line above the first done row (done rows are not dimmed); the sorted line under the toolbar; the disabled top and bottom rows of the row menu while sorted; the Filter and sort button and its sheet at 760 px and below; the page's "No tickets match" with Clear filters; and nothing else.
 - Servers run in the foreground and are stopped before the agent finishes; none is left running.
 - Work on the branch `feature/DEV-0130-planning-filter-sort` in `/storage/development/lioneil/diskette`, made from an up-to-date `origin/main`; no worktree.
 - An issue found while working this ticket is fixed in this ticket and noted in its progress notes; no new ticket.
@@ -59,8 +59,8 @@
 |---|---|---|---|
 | US-1 | AC-1, AC-2 | VP-1 | Tasks 3, 4, 5, 11; `usePlanningFilter.test.js` |
 | US-2 | AC-1, AC-3 | VP-1 | Tasks 5, 11; `usePlanningFilter.test.js` |
-| US-3 | AC-4, AC-5, AC-6, AC-38 | VP-2 | Tasks 3, 4, 10; `usePlanningView.test.js` |
-| US-4 | AC-7, AC-8, AC-9 | VP-3 | Tasks 4, 5; `usePlanningView.test.js`, `usePlanningFilter.test.js` |
+| US-3 | AC-4, AC-5, AC-6, AC-38, AC-40, AC-41, AC-42 | VP-2, VP-6, VP-7 | Tasks 3, 4, 10, 11; `usePlanningView.test.js`; User Testing Guide steps 3, 5 |
+| US-4 | AC-7, AC-8, AC-9, AC-39 | VP-3 | Tasks 4, 5, 11; `usePlanningView.test.js`, `usePlanningFilter.test.js` (`doneFrom`) |
 | US-5 | AC-10, AC-11, AC-12, AC-13, AC-14 | VP-4 | Tasks 5, 7, 8, 9; `usePlanningFilter.test.js`, `usePlanningRowMoves.test.js` |
 | US-6 | AC-15, AC-16, AC-17, AC-18, AC-19 | VP-5 | Tasks 7, 8, 9, 11; `usePlanningRowMoves.test.js`, `usePlanningSortable.test.js`, `usePlanningRowMenu.test.js` |
 | US-7 | AC-20, AC-21, AC-22 | VP-6 | Tasks 9, 10, 11; `useStepSelect.test.js` |
@@ -98,8 +98,8 @@ The approved look and the approved component shapes, before any component is wri
 - Consumes: the board's tokens and component looks, copied from the running app (`web/src/styles/` and the rendered `BoardToolbar`, `FilterPopover`, `SortControl`, `SprintGroup`, `PlanningRows`).
 - Produces: one HTML file with a theme switch (light, dark) and a width switch (1440, 390).
 
-- [ ] **Step 1: Build the mockup.** One static page, today's Planning page look kept, showing: the header at 1440 px with the search, Type, Priority (one value chosen, badge 1), Assignee, Label, Column, Clear, a divider, the sort button reading Priority with its direction, and Plan a sprint; the sort menu open with Planning order, Priority (checked), Points, Type, Assignee, Code, Last update, a separator, Ascending (checked), Descending, a separator, Done last (checked); the sorted line "Sorted by Priority. Drag a row onto another group to move it."; an active sprint with two open rows and two done rows after them; a Backlog group whose header reads "8 tickets, 21 points · 3 of 8 match"; a group reading "No tickets match"; the page-level "No tickets match" with Clear filters as a second state; and at 390 px the header with Filter and sort (badge 1) and its bottom sheet open on Priority's values. Both themes.
-- [ ] **Step 2: Show the user.** Publish the mockup as a private Artifact (or hand over the absolute path `/storage/development/lioneil/diskette/docs/dev/in-progress/DEV-0130/progress/mockup/index.html`), list where it differs from today's page, and wait for approval. Record the approved choices (where the sorted line is drawn, how the button shows the direction, how the no-match state looks) in the progress note `docs/dev/in-progress/DEV-0130/progress/` and in the Amendments of the spec when they change a criterion.
+- [x] **Step 1: Build the mockup.** One static page, today's Planning page look kept, showing: the header at 1440 px with the search, Type, Priority (one value chosen, badge 1), Assignee, Label, Column, Clear, a divider, the sort button reading Priority with its direction, and Plan a sprint; the sort menu open with Planning order, Priority (checked), Points, Type, Assignee, Code, Last update, a separator, Ascending (checked), Descending, a separator, Done last (checked); the sorted line "Sorted by Priority. Drag a row onto another group to move it."; an active sprint with two open rows and two done rows after them; a Backlog group whose header reads "8 tickets, 21 points · 3 of 8 match"; a group reading "No tickets match"; the page-level "No tickets match" with Clear filters as a second state; and at 390 px the header with Filter and sort (badge 1) and its bottom sheet open on Priority's values. Both themes.
+- [x] **Step 2: Show the user.** Publish the mockup as a private Artifact (or hand over the absolute path `/storage/development/lioneil/diskette/docs/dev/in-progress/DEV-0130/progress/mockup/index.html`), list where it differs from today's page, and wait for approval. Record the approved choices (where the sorted line is drawn, how the button shows the direction, how the no-match state looks) in the progress note `docs/dev/in-progress/DEV-0130/progress/` and in the Amendments of the spec when they change a criterion.
 
 ### Task 2: Component shapes
 
@@ -115,14 +115,14 @@ The approved look and the approved component shapes, before any component is wri
 - Consumes: the approved mockup.
 - Produces: one pseudo-code shape per new or changed component: `SortControl.vue`, `PlanningToolbar.vue`, `PlanningFilterMenu.vue`, `PlanningSortedNote.vue`, `PlanningNoMatch.vue`, `PlanningMainWindow.vue` (the header part), each with its tier, root element, the atoms and molecules it composes, props, slots, emits and its own classes.
 
-- [ ] **Step 1: Write the shapes.** Mirror the shape format of the DEV-0153 spec (a fenced block per component: name, props, slots, the element tree). `PlanningToolbar` mirrors `BoardToolbar.vue` (a `Flex` with `role="toolbar"` and `aria-label="Filter and sort"`, `SearchInput`, a `Flex` of `FilterPopover`, a `Button` Clear with `IconX`, a vertical `Divider`, `SortControl`). `PlanningFilterMenu` is a `DropMenu` with a `Button` trigger and a `Badge`.
-- [ ] **Step 2: Show the user and wait for approval.** No component is written or briefed before the user approves the shapes.
+- [x] **Step 1: Write the shapes.** Mirror the shape format of the DEV-0153 spec (a fenced block per component: name, props, slots, the element tree). `PlanningToolbar` mirrors `BoardToolbar.vue` (a `Flex` with `role="toolbar"` and `aria-label="Filter and sort"`, `SearchInput`, a `Flex` of `FilterPopover`, a `Button` Clear with `IconX`, a vertical `Divider`, `SortControl`). `PlanningFilterMenu` is a `DropMenu` with a `Button` trigger and a `Badge`.
+- [x] **Step 2: Show the user and wait for approval.** No component is written or briefed before the user approves the shapes.
 
 ### Testing
 
 - [x] **Unit** · N/A: no code in this phase.
 - [x] **Feature** · N/A: no code in this phase.
-- [ ] **Verification** · the user approved the mockup and the shapes (recorded in the progress note with the date).
+- [x] **Verification** · the user approved the mockup (with the full-width header) and the shapes on 2026-11-14; the shapes are in `docs/dev/in-progress/DEV-0130/progress/shapes.md`.
 
 ##### Manual
 
@@ -517,48 +517,109 @@ N/A: the controls that set a sort arrive in Phase 4; Phase 5's Manual drives the
 
 The visible controls, built to the approved mockup and shapes. Gate: Phase 1's Verification box is ticked before any task here starts.
 
-### Task 10: `DropMenu` stepping and kept-open submenus, and a shared `SortControl`
+### Task 10: `DropMenu` stepping and kept-open submenus
 
 **Kind:** core (the menu's keyboard and pick rules every menu uses)
 **Breaking cases:** a closed sort button on Priority, Down pressed three times, must step Points, Type, Assignee and never Ascending (targets stepping into the direction rows); on a phone, picking two values in a kept-open submenu must leave the sheet open on that submenu after each pick (targets `pick` closing because `sheet` is true).
 
 **Files:**
 
-- Modify: `web/src/composables/useStepSelect.js`, `web/src/composables/useDropMenu.js`, `web/src/components/containers/DropMenu.vue` (its header comment lists the item members), `web/src/components/board/SortControl.vue`, `web/src/components/board/BoardToolbar.vue`
+- Modify: `web/src/composables/useStepSelect.js`, `web/src/composables/useDropMenu.js`, `web/src/components/containers/DropMenu.vue` (its header comment lists the item members)
 - Test: `web/tests/useStepSelect.test.js`, `web/tests/useDropMenu.test.js`
 
 **Interfaces:**
 
-- Consumes: `useBoardSort() -> { sortItems: ComputedRef<{ key, label, checked }[]>, sortLabel: ComputedRef<string>, pickSort(key) }`.
-- Produces: `MenuItem` gains `skipStep?: boolean` ("Whether the arrows on a closed radio menu's trigger pass over the item") and `keepOpen?: boolean` ("Whether the item's submenu stays open after a pick, for more picks"). `SortControl` props: `items: MenuItem[]` (required), `label: string` (required, the button's text), `name: string` (default `'Sort by'`, what a screen reader hears before a stepped choice); emits `pick(key: string)` and `step(key: string)`, with the JSDoc the coding guide asks for.
+- Consumes: nothing new.
+- Produces: `MenuItem` gains `skipStep?: boolean` ("Whether the arrows on a closed radio menu's trigger pass over the item") and `keepOpen?: boolean` ("Whether the item's submenu stays open after a pick, for more picks").
 
-- [ ] **Step 1: Write the tests.** In `useStepSelect.test.js`: `skips rows marked skipStep`: items Planning order (checked), Priority, Ascending (`skipStep`), Descending (`skipStep`), Done last (`role: 'menuitemcheckbox'`) → `End` gives Priority, `ArrowDown` from Priority gives null. In `useDropMenu.test.js`: `keeps a submenu open after a pick when its item says so`: phone width (the file's existing phone helper), an item `{ key: 'type', label: 'Type', keepOpen: true, submenu: [{ key: 'type:bug', label: 'Bug' }, { key: 'type:task', label: 'Task' }] }`; open the menu, open the submenu, `pick` the Bug row → `onPick` called with `type:bug` and `isOpen.value` still `true` with the back row first in `view`; same at desktop width with `pickSub(0)` → still open. And `closes after a submenu pick by default`: the same item without `keepOpen` → closed.
-- [ ] **Step 2: Run them, watch them fail.** `cd /storage/development/lioneil/diskette/web && npx vitest run tests/useStepSelect.test.js tests/useDropMenu.test.js` → the new tests FAIL (`End` gives Done last's neighbour Descending; the sheet closes).
-- [ ] **Step 3: Implement.** `stepTarget` filters out `it.skipStep`. In `useDropMenu.js` `pick`: when `sheet` and `props.items[sub.value]?.keepOpen`, call `onPick` and refocus the picked row with `nextTick(() => focusRow(rowIndex(i)))` in place of closing; `pickSub`: when the parent item has `keepOpen`, refocus the picked child in the submenu panel in place of `close(true)`. Document both members in the `MenuItem` typedef and in `DropMenu.vue`'s header comment. `SortControl.vue` takes the three props and emits `pick` and `step` from the `DropMenu`'s `@pick` and `@step`, drawing exactly today's button (the approved shape decides how the Planning page's label shows the direction). `BoardToolbar.vue` calls `useBoardSort()` and renders `<SortControl :items="sortItems" :label="sortLabel" @pick="pickSort" @step="pickSort" />`.
-- [ ] **Step 4: Run them, watch them pass.** Same command → PASS. Then `cd /storage/development/lioneil/diskette/web && npm test` → 0 failed.
-- [ ] **Step 5: Commit.** `git add -A && git commit -m "feat(web): let menus skip rows when stepping and keep a submenu open"`
+- [x] **Step 1: Write the tests.** In `useStepSelect.test.js`: `skips rows marked skipStep`: items Planning order (checked), Priority, Ascending (`skipStep`), Descending (`skipStep`), Done last (`role: 'menuitemcheckbox'`) → `End` gives Priority, `ArrowDown` from Priority gives null. In `useDropMenu.test.js`: `keeps a submenu open after a pick when its item says so`: phone width (the file's existing phone helper), an item `{ key: 'type', label: 'Type', keepOpen: true, submenu: [{ key: 'type:bug', label: 'Bug' }, { key: 'type:task', label: 'Task' }] }`; open the menu, open the submenu, `pick` the Bug row → `onPick` called with `type:bug` and `isOpen.value` still `true` with the back row first in `view`; same at desktop width with `pickSub(0)` → still open. And `closes after a submenu pick by default`: the same item without `keepOpen` → closed.
+- [x] **Step 2: Run them, watch them fail.** `cd /storage/development/lioneil/diskette/web && npx vitest run tests/useStepSelect.test.js tests/useDropMenu.test.js` → the new tests FAIL (`End` gives Done last's neighbour Descending; the sheet closes).
+- [x] **Step 3: Implement.** `stepTarget` filters out `it.skipStep`. In `useDropMenu.js` `pick`: when `sheet` and `props.items[sub.value]?.keepOpen`, call `onPick` and refocus the picked row with `nextTick(() => focusRow(rowIndex(i)))` in place of closing; `pickSub`: when the parent item has `keepOpen`, refocus the picked child in the submenu panel in place of `close(true)`. Document both members in the `MenuItem` typedef and in `DropMenu.vue`'s header comment.
+- [x] **Step 4: Run them, watch them pass.** Same command → PASS.
+- [x] **Step 5: Commit.** `git add web && git commit -m "feat(web): let menus skip rows when stepping and keep a submenu open"`
 
-### Task 11: `PlanningToolbar`, `PlanningFilterMenu`, `PlanningSortedNote`, `PlanningNoMatch`
+### Task 10b: A shared `SortControl` with a direction
 
-**Kind:** peripheral (markup and wiring over the composables of Phases 2 and 3)
-**Breaking cases:** a header at 1440 px with all five menus holding a choice and the sort on Last update must stay on one row inside the 880 px container, or wrap the menus to a second row as `BoardToolbar` does, with no sideways scroll (User Testing Guide step 5); a read-only viewer must see and use every filter and the sort with no drag handle (`PlanningMainWindow.test.js`).
+**Kind:** peripheral (a control's markup and props; its menu rules are Task 10's)
+**Breaking cases:** the board's sort button with no `direction` must look exactly as on `main` (User Testing Guide step 5 and a side-by-side look at the Board); the Planning sort button on Last update, Descending must read "Last update" with a down arrow and be named "Sort by Last update, descending" (User Testing Guide step 4).
 
 **Files:**
 
-- Create: `web/src/components/planning/PlanningToolbar.vue`, `PlanningFilterMenu.vue`, `PlanningSortedNote.vue`, `PlanningNoMatch.vue`
-- Modify: `web/src/components/planning/PlanningMainWindow.vue:58-81` and its imports and styles (`.planning-main-window-filter` moves into `PlanningToolbar`)
+- Modify: `web/src/components/board/SortControl.vue`, `web/src/components/board/BoardToolbar.vue`
+- Create: `web/src/components/icons/IconArrowUp.vue`, `web/src/components/icons/IconArrowDown.vue` (Lucide `arrow-up`, `arrow-down`, in the format of `IconArrowUpDown.vue`, following `docs/wiki/coding/vue/icons.md`)
+
+**Interfaces:**
+
+- Consumes: `useBoardSort() -> { sortItems: ComputedRef<{ key, label, checked }[]>, sortLabel: ComputedRef<string>, pickSort(key) }`.
+- Produces: `SortControl` props `items: MenuItem[]` (required, the menu's rows), `label: string` (required, the current choice drawn on the button), `direction: 'asc' | 'desc'` (optional; draws `IconArrowUp` or `IconArrowDown` after the label and names the button `Sort by ${label}, ascending|descending`), `name: string` (default `'Sort by'`, what a screen reader hears before a choice stepped from the closed button); emits `pick(key: string)` and `step(key: string)`; JSDoc on each prop and a call-signature `@type` on `defineEmits`.
+
+- [ ] **Step 1: Implement** to the approved shape in `docs/dev/in-progress/DEV-0130/progress/shapes.md` (SortControl section): `DropMenu :items role="menuitemradio" :keep-open="false" :name @pick @step`, the trigger `Button` as today plus the direction icon `.sort-control-direction` and the `aria-label` only when `direction` is set. `BoardToolbar.vue` calls `useBoardSort()` and renders `<SortControl :items="sortItems" :label="sortLabel" @pick="pickSort" @step="pickSort" />`.
+- [ ] **Step 2: Check.** `cd /storage/development/lioneil/diskette/web && npm test && npm run lint` → 0 failed, lint clean. Covered by: User Testing Guide steps 4 and 5, and the board's tests.
+- [ ] **Step 3: Commit.** `git add web && git commit -m "feat(web): let the sort control take its choices and show a direction"`
+
+### Task 11a: The phone sheet's rows and the Done divider's index
+
+**Kind:** core (which rows the sheet offers, what a pick changes, where the divider goes)
+**Breaking cases:** a pick of `assignee:\u0000none` (the Unassigned value, which holds no colon after its prefix but a NUL) must toggle `NONE` in the assignee filter (targets splitting the key at the wrong colon or dropping the NUL); `doneFrom` of rows `o1, o2, d1` with Done last off must be `-1` (targets drawing the divider over a mixed list).
+
+**Files:**
+
+- Create: `web/src/composables/usePlanningFilterMenu.js`
+- Modify: `web/src/composables/usePlanningFilter.js` (add `doneFrom`)
+- Test: `web/tests/usePlanningFilterMenu.test.js` (new), `web/tests/usePlanningFilter.test.js`
+
+**Interfaces:**
+
+- Consumes: `usePlanningView() -> { filters, menus: ComputedRef<{ key, label, options: { value, label, prio?, handle?, nobody? }[] }[]>, anyMenuFilter, clear(), sortItems, pickSort(key) }`.
+- Produces:
+
+```js
+usePlanningFilterMenu() -> {
+  items: ComputedRef<MenuItem[]>,   // one row per menu, a separator, Sort, and Clear filters while a menu has a choice
+  pick: (key: string) => void,
+  count: ComputedRef<number>,       // the menus with a choice
+}
+// one row per menu
+{ key: `menu:${m.key}`, label: m.label, keepOpen: true, submenuLabel: m.label, badge: n ? String(n) : undefined,
+  submenu: m.options.map((o) => ({ key: `${m.key}:${o.value}`, label: o.label, prio: o.prio, handle: o.handle,
+                                   nobody: o.nobody, role: 'menuitemcheckbox', checked: filters[m.key].includes(o.value) })) }
+// then
+{ separator: true }, { key: 'menu:sort', label: 'Sort', submenuLabel: 'Sort by', submenu: sortItems.value }
+// while anyMenuFilter
+{ separator: true }, { key: 'clear', label: 'Clear filters' }
+// pick: 'clear' -> clear(); a key whose prefix before the first ':' is a menu key toggles the rest in that menu;
+// any other key -> pickSort(key)
+
+usePlanningFilter().doneFrom: (rows: Ticket[]) => number   // the index of the first resolved row while Done last is on, else -1
+```
+
+- [ ] **Step 1: Write the tests.** `usePlanningFilterMenu.test.js`: `lists a row per menu, then Sort`: keys `menu:type, menu:priority, menu:assignee, menu:label, menu:column`, a separator, `menu:sort`; no Clear filters. `toggles a value in its menu`: `pick('type:bug')` twice → `filters.type` is `['bug']` then `[]`. `toggles Unassigned`: `pick(\`assignee:${NONE}\`)` → `filters.assignee` is `[NONE]`. `passes sort keys to the sort`: `pick('updated')` → `sort.field` `updated`, `sort.direction` `desc`. `offers Clear filters while a menu has a choice`: after a type pick the last row is `clear`; `pick('clear')` → every menu empty; `count` is `1` with one menu chosen. In `usePlanningFilter.test.js`: `doneFrom` of `o1, o2, d1, d2` → `2` with Done last on, `-1` with it off; of `o1, o2` → `-1`.
+- [ ] **Step 2: Run them, watch them fail.** `cd /storage/development/lioneil/diskette/web && npx vitest run tests/usePlanningFilterMenu.test.js tests/usePlanningFilter.test.js` against stubs (`items` empty, `pick` a no-op, `doneFrom` returning `-1`) → FAIL at the assertions.
+- [ ] **Step 3: Implement** the composable and `doneFrom` as above.
+- [ ] **Step 4: Run them, watch them pass.** Same command → PASS; then `npm test` and `npm run lint` clean.
+- [ ] **Step 5: Commit.** `git add web && git commit -m "feat(web): build the Planning page's filter and sort sheet"`
+
+### Task 11b: The Planning toolbar and page components
+
+**Kind:** peripheral (markup and wiring over the composables already built)
+**Breaking cases:** the header at a 1440 px window with the sidebar closed, all five menus holding a choice and the sort on Last update, must stay on one row with no sideways scroll, and with the sidebar open must move the menus and the sort to a second line (User Testing Guide step 5); a read-only viewer must see every filter and the sort and no sorted line or drag handle (`PlanningMainWindow.test.js`).
+
+**Files:**
+
+- Create: `web/src/components/planning/PlanningToolbar.vue`, `PlanningFilterMenu.vue`, `PlanningDoneDivider.vue`, `PlanningSortedNote.vue`, `PlanningNoMatch.vue`; `web/src/components/icons/IconSlidersHorizontal.vue`, `IconFunnel.vue` (Lucide `sliders-horizontal`, `funnel`)
+- Modify: `web/src/components/planning/PlanningMainWindow.vue` (the `PageHeader` and its styles), `PlanningRows.vue` (`doneFrom`), `SprintGroup.vue` and `BacklogGroup.vue` (pass `doneFrom`)
 - Test: `web/tests/PlanningMainWindow.test.js`
 
 **Interfaces:**
 
-- Consumes: `usePlanningView() -> { filters, menus, anyMenuFilter, clear, sortItems, sortLabel, sortName, pickSort, canReorder }`; `usePlanningFilter() -> { text, onFieldKeydown, isFiltering, countShown(groups), clearAll() }`; `usePlanningGroups() -> { groupsInOrder, closed, rowsFor }`; `usePlanningCollapse() -> { closedOpen }`; `useMediaQuery('(max-width: 760px)') -> Ref<boolean>`; `FilterPopover` (props `label: string`, `options: { value, label, prio?, handle?, nobody? }[]`, `v-model: string[]`); `SortControl` (props `items`, `label`, `name`; emits `pick`, `step`); `SearchInput` (as `PlanningMainWindow.vue:59-68` uses it today: `v-model`, `clearable`, `label="Filter tickets"`, `placeholder="Filter by code or title"`, `:disabled="state === 'loading'"`, `@keydown="onFieldKeydown"`).
-- Produces: the components in the approved shapes from `docs/dev/in-progress/DEV-0130/progress/shapes.md`. The strings, verbatim: the toolbar's `aria-label="Filter and sort"`; Clear; the phone button `Filter and sort`; the phone sheet rows Type, Priority, Assignee, Label, Column, Sort, and Clear filters when a menu has a choice; the note `Sorted by ${sortName}. Drag a row onto another group to move it.`; the page message `No tickets match` and its button `Clear filters`.
+- Consumes: `usePlanningView() -> { filters, sort, menus, anyMenuFilter, clear, sortItems, sortLabel, sortName, pickSort, canReorder }`; `usePlanningFilter() -> { isFiltering, countShown(groups), clearAll(), doneFrom(rows) }`; `usePlanningFilterMenu() -> { items, pick, count }`; `usePlanningGroups() -> { groupsInOrder, closed, rowsFor }`; `usePlanningCollapse() -> { closedOpen }`; `useMeta() -> { canWrite }`; `useMediaQuery('(max-width: 760px)')`; `FilterPopover` (props `label`, `options`, `v-model: string[]`); `SortControl` (props `items`, `label`, `direction`, `name`; emits `pick`, `step`).
+- Produces: the components in the approved shapes, `docs/dev/in-progress/DEV-0130/progress/shapes.md`. The strings, verbatim: the toolbar's `aria-label="Filter and sort"`; `Clear`; the phone button `Filter and sort`; the divider `Done · ${count}`; the note `Sorted by <strong>${sortName}</strong>. Drag a row onto another group to move it.`; the page message title `No tickets match`, text `No ticket in a sprint or the backlog matches the search and filters.`, button `Clear filters`.
 
-- [ ] **Step 1: Write the tests** in `web/tests/PlanningMainWindow.test.js`, with its existing mount helper: `shows No tickets match and Clear filters when nothing matches`: set a Label filter to a label no ticket has → the page shows `No tickets match` and a `Clear filters` button; click it → the label filter and the search text are empty and the rows are back. `offers the filters and the sort to a read-only viewer`: `meta.can_write = false` → the toolbar has the five filter buttons and the sort button, and no row has a drag handle. `shows why reordering is off while sorted`: `pickSort('priority')` → the page shows `Sorted by Priority. Drag a row onto another group to move it.`
+- [ ] **Step 1: Write the tests** in `web/tests/PlanningMainWindow.test.js`, with its existing mount helper: `shows No tickets match and Clear filters when nothing matches`: set a Label filter to a label no ticket has → the page shows `No tickets match` and a `Clear filters` button; click it → the label filter and the search text are empty and the rows are back. `offers the filters and the sort to a read-only viewer`: `can_write` false → the five filter buttons and the sort button are there, no sorted note after `pickSort('priority')`, and no row has a drag handle. `shows why reordering is off while sorted`: a writer, `pickSort('priority')` → the page shows `Sorted by Priority. Drag a row onto another group to move it.` `draws the Done line above the first done row`: a sprint with two open and one done row → `Done · 1` before the done row; after `pickSort('done-last')` → no such line.
 - [ ] **Step 2: Run them, watch them fail.** `cd /storage/development/lioneil/diskette/web && npx vitest run tests/PlanningMainWindow.test.js` → the new tests FAIL (no such text).
-- [ ] **Step 3: Build the components** to the approved shapes. `PlanningToolbar` mirrors `BoardToolbar.vue` (its `Flex` with `role="toolbar"`, the `FilterPopover` loop over `menus` with `v-model="filters[m.key]"`, Clear with `IconX` shown while `anyMenuFilter`, the vertical `Divider`, `SortControl` with `:items="sortItems" :label="sortLabel" @pick="pickSort" @step="pickSort"`), and below 760 px renders `SearchInput` plus `PlanningFilterMenu`. `PlanningFilterMenu` is a `DropMenu` whose items are one `{ key: m.key, label: m.label, keepOpen: true, submenu, submenuLabel: m.label, badge }` per menu (submenu rows keyed `${m.key}:${value}`, checked from `filters`), a separator, `{ key: 'sort', label: 'Sort', submenu: sortItems, submenuLabel: 'Sort by' }`, and, while `anyMenuFilter`, a separator and `{ key: 'clear', label: 'Clear filters' }`; its pick splits a key at the first `:` and toggles the value in that menu, passes a sort key to `pickSort`, or calls `clear()`. Its trigger is a `Button` reading `Filter and sort` with a `Badge` counting the menus with a choice. `PlanningSortedNote` renders the note while `!canReorder`. `PlanningNoMatch` renders `No tickets match` and a `Clear filters` button calling `clearAll()` while `isFiltering`, `countShown(groups) === 0` and some group has rows, with `groups` the shown groups (`groupsInOrder()` plus `closed` while `closedOpen`). `PlanningMainWindow` puts `PlanningToolbar` where the `SearchInput` is (same `v-if`), and `PlanningSortedNote` and `PlanningNoMatch` where the mockup puts them. Before naming each class, search `web/src` for it (`grep -rn "planning-toolbar" web/src` and so on) so `local/no-shared-class` passes.
+- [ ] **Step 3: Build the components** to the approved shapes. `PlanningMainWindow`: `PageHeader title="Planning" sticky wrap` (no `width="container"`), its children the `SearchInput` as today, `PlanningToolbar` (same `v-if` as the search), and Plan a sprint as today; the toolbar takes a second line, pushed right, under `@container main (max-width: 1260px)` as `BoardToolbar.vue` does under 940 px; on a phone the title and Plan a sprint share the first line and the search and Filter and sort the second (order, as today's phone header); `scroll-padding-top` follows the bar's measured height for one line, two lines under 1260 px, and the phone. `PlanningToolbar` mirrors `BoardToolbar.vue`'s filter bar (the scroller with the focus-ring room, Clear, the vertical `Divider`, `SortControl :items="sortItems" :label="sortLabel" :direction="sort.direction" @pick="pickSort" @step="pickSort"`), and is `PlanningFilterMenu` on a phone. `PlanningRows` draws a `ListItem` with no `data-code` holding `PlanningDoneDivider` before the row at `doneFrom`. Before naming each class, search `web/src` for it so `local/no-shared-class` passes.
 - [ ] **Step 4: Run them, watch them pass.** Same command → PASS. Then `cd /storage/development/lioneil/diskette/web && npm test && npm run lint && npm run lint:rules` → 0 failed, 0 lint errors.
-- [ ] **Step 5: Commit.** `git add -A && git commit -m "feat(web): filter and sort the Planning page's rows from its toolbar"`
+- [ ] **Step 5: Commit.** `git add web && git commit -m "feat(web): filter and sort the Planning page's rows from its toolbar"`
 
 ### Testing
 
@@ -646,9 +707,9 @@ The visible controls, built to the approved mockup and shapes. Gate: Phase 1's V
 1. US-1, US-2 (VP-1): open Priority in the header and tick High. Expect Sprint one to list only Pay with a saved card, Sprint two to list Order history, and the Backlog to list Refund flow; Sprint one's header keeps `5 tickets, 18 points` and adds `1 of 5 match`.
 2. Type `refund` in the search field. Expect only the Backlog to list a row (Refund flow), Sprint one and Sprint two to say `No tickets match` under their headers. Clear the search with its x, then press `/` and expect the search field to take focus.
 3. US-3 (VP-2): click Clear. Open the sort button and pick Points. Expect each group ordered by points, smallest first, with Empty cart message, Wishlist page and Gift cards (no points) last in their parts; open the menu again and pick Descending; expect largest first and the no-points rows still last.
-4. Pick Last update in the sort menu. Expect Descending checked (newest first). Pick Planning order and Ascending.
-5. With all five menus holding one choice each and the sort on Last update, expect the header to keep everything inside the page with no sideways scroll (in the console, `document.documentElement.scrollWidth === innerWidth` is `true`). Click Clear and pick Planning order, Ascending.
-6. US-4 (VP-3): in planning order with Done last checked, expect Sprint one to list Pay with a saved card, Fix the total rounding, Coupon field, then Cart icon badge and Empty cart message. Untick Done last; expect Pay with a saved card, Fix the total rounding, Cart icon badge, Coupon field, Empty cart message (the code order of unranked tickets). Tick it again.
+4. Pick Last update in the sort menu. Expect Descending checked (newest first), and the sort button to read Last update with a down arrow after it. Pick Planning order and Ascending.
+5. With all five menus holding one choice each and the sort on Last update, and the sidebar closed, expect the header to span the main area on one row: Planning on the left, then the search, the five menus, Clear, the sort and Plan a sprint on the right, with no sideways scroll (in the console, `document.documentElement.scrollWidth === innerWidth` is `true`). Open the sidebar; expect the menus and the sort on a second line, pushed right, and the title, the search and Plan a sprint on the first. Compare the Board page's header: its sort button looks as before. Click Clear and pick Planning order, Ascending.
+6. US-4 (VP-3): in planning order with Done last checked, expect Sprint one to list Pay with a saved card, Fix the total rounding, Coupon field, then a `DONE · 2` line, then Cart icon badge and Empty cart message. Untick Done last; expect the line gone and Pay with a saved card, Fix the total rounding, Cart icon badge, Coupon field, Empty cart message (the code order of unranked tickets). Tick it again.
 7. In the second terminal: `dk move ABC-0004 done`. Expect Coupon field to move under the open rows into the done part with no reload. Then `dk move ABC-0004 todo`.
 8. US-5 (VP-4): drag Coupon field above Pay with a saved card. Expect it first; reload and expect the same order; `grep '^rank:' docs/dev/*/ABC-0004/*.md docs/dev/*/ABC-0001/*.md` shows ABC-0004's rank below ABC-0001's.
 9. Drag Pay with a saved card down among the done rows (between Cart icon badge and Empty cart message). Expect it to become the last open row, above Cart icon badge.
@@ -658,7 +719,7 @@ The visible controls, built to the approved mockup and shapes. Gate: Phase 1's V
 13. In the second terminal, `git add -A && git commit -qm before-sorted-moves`. Drag Refund flow from the Backlog onto Sprint two. Expect it in Sprint two where Priority puts it; `git diff` shows its `sprint:` and `updated:` lines changed, no `rank:` line, and no other ticket file.
 14. Focus Order history in Sprint two and press Alt+Down. Expect it in the Backlog; `git diff` still shows no `rank:` line changed. Press Alt+Up to send it back.
 15. Open the row menu of any Sprint one row. Expect Move to the top and Move to the bottom of its group dimmed, with the tooltip `Sorted by Priority. Sort by planning order to reorder.` Move to sprint still works: send the row to Sprint two and back.
-16. US-7, US-8 (VP-6): reload, then press Tab from the address bar until the search field has focus; keep pressing Tab and expect Type, Priority, Assignee, Label, Column, the sort button, then Plan a sprint, each with a focus ring, all before any row. On the sort button press Down; expect the field to change to Points without the menu opening. Press Enter, then Escape; expect the menu closed and focus back on the sort button.
+16. US-7, US-8 (VP-6): reload, then press Tab from the address bar until the search field has focus; keep pressing Tab and expect Type, Priority, Assignee, Label, Column, the sort button, then Plan a sprint, each with a focus ring, all before any row; the sort button's name reads `Sort by Points, ascending` (or the current sort). On the sort button press Down; expect the field to change to Points without the menu opening. Press Enter, then Escape; expect the menu closed and focus back on the sort button.
 17. With a screen reader on (Orca, or the live region `[aria-live]` read in the console), tick a Label value and expect `N tickets match`; pick Code in the sort menu and expect `Sorted by Code, ascending, Done last`. Start a drag on a row; expect `Sorted by Code. Drop the ticket on another group to move it.`
 18. US-9 (VP-7): resize to 390 px. Expect Filter and sort beside the search field, with a badge `1`. Tap it; expect a bottom sheet with Type, Priority, Assignee, Label, Column, Sort, and Clear filters. Open Type and tick Bug, then Feature; expect the sheet to stay open on Type's values after each tick. Check `document.documentElement.scrollWidth === innerWidth` in both themes (Settings, Theme).
 19. US-10 (VP-8): back at 1440 px, set Assignee to Ari, sort by Points Descending, untick Done last. Open the Board page and set its Priority filter to Low. Reload the Planning page; expect Ari, Points Descending, Done last off. Open the Board; expect only its Low filter. In the console, `localStorage.setItem('diskette.planning.view', 'not json')` and reload; expect no filters, Planning order, Ascending, Done last on, and no console error.

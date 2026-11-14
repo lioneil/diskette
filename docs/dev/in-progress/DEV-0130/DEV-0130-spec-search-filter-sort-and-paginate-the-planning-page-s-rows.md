@@ -17,7 +17,11 @@ The Planning page gets the board's filter menus (type, priority, assignee, label
 - **The board's controls are reused.** The Planning toolbar uses `SearchInput` and `FilterPopover` as they are. `SortControl` takes its rows, its label and its spoken name as props and emits `pick` and `step`; `BoardToolbar` passes what `useBoardSort` gives it today.
 - **Phone fold.** At 760 px and below, the board's phone width, the filter menus and the sort fold into one Filter and sort button beside the search field, with a badge counting the menus that have a choice. It opens a `DropMenu` bottom sheet: Type, Priority, Assignee, Label and Column, each opening its values, a separator, and Sort, opening the sort rows. A filter's values stay open after a pick for more picks, so `DropMenu` gains a per-item setting that keeps a submenu open.
 - **Why reordering is off.** While sorted, a line under the toolbar reads "Sorted by Priority. Drag a row onto another group to move it.", with the sort's field name. A drag that starts while sorted announces "Sorted by Priority. Drop the ticket on another group to move it." The mockup settles where the line is drawn.
-- **Mockup, then component shapes.** A static mockup of the page at 1440 px and 390 px, in both themes, with a filter and a sort applied and the sorted line shown, is approved before any component is written. The pseudo-code shape of every new or changed component is approved after the mockup.
+- **Mockup, then component shapes.** A static mockup of the page at 1440 px and 390 px, in both themes, with a filter and a sort applied and the sorted line shown, is approved before any component is written. The pseudo-code shape of every new or changed component is approved after the mockup. Both were approved on 2026-11-14; the shapes are in this ticket's `progress/shapes.md`.
+- **Full-width header.** The Planning header spans the main area, as the Board's does: the title on the left, then the search, the filter menus, Clear, the sort and Plan a sprint pushed right, on one row. When the main area is under 1260 px (a 1440 px window with the sidebar open gives 1208 px), the menus and the sort take a second line, pushed right, as `BoardToolbar` does under 940 px. The rows stay in the 880 px page column. Chosen by the user on the mockup over a second header row inside the page column.
+- **Direction on the sort button.** An up arrow after the field for Ascending, a down arrow for Descending; the button is named "Sort by Priority, ascending". The board's sort button passes no direction and is unchanged.
+- **A Done divider.** While Done last is on, a "Done · N" line (uppercase, sans, dim, hidden from screen readers) is drawn above a group's first done row. Without it, a sort by Priority that starts again at Critical in the done part reads as a broken sort. Done rows are not dimmed.
+- **The phone sheet's rows in a composable.** `usePlanningFilterMenu.js` builds the Filter and sort sheet's rows and routes its picks, and is tested on its own.
 - **Size.** 8 points, up from 5, for the shared `SortControl`, the phone fold menu, and the Done last mapping in drag, keyboard moves and the row menu.
 
 ## User Stories
@@ -67,11 +71,11 @@ The Planning page gets the board's filter menus (type, priority, assignee, label
 - AC-13: While Done last is on and the rows are in planning order, ascending, when the viewer presses Alt+Up on the first row or Alt+Down on the last row of the ticket's part, the Planning page shall move the ticket into the previous or next shown group, to the bottom of that group's same part when moving up and to its top when moving down. (US-5)
 - AC-14: While Done last is on and the rows are in planning order, ascending, when the viewer picks Move to the top or Move to the bottom of its group, the Planning page shall move the ticket to the first or last row of its part. (US-5)
 - AC-15: While the rows are sorted by anything but planning order, ascending, the Planning page shall not reorder rows inside a group by drag. (US-6)
-- AC-16: While the rows are sorted by anything but planning order, ascending, the Planning page shall show "Sorted by <field>. Drag a row onto another group to move it." under the toolbar. (US-6)
+- AC-16: While the viewer can write and the rows are sorted by anything but planning order, ascending, the Planning page shall show "Sorted by <field>. Drag a row onto another group to move it." above the groups. (US-6)
 - AC-17: While the rows are sorted, when the viewer moves a ticket to another group by drag, by the row menu's Move to sprint or by Alt+Up or Alt+Down, the Planning page shall change the ticket's sprint and keep its rank. (US-6)
 - AC-18: While the rows are sorted, when the viewer presses Alt+Up or Alt+Down on any row, the Planning page shall move the ticket into the previous or next shown group, or announce that it is the first or last ticket when there is none. (US-6)
 - AC-19: While the rows are sorted, the row menu shall show Move to the top and Move to the bottom of its group disabled, with the hint "Sorted by <field>. Sort by planning order to reorder." (US-6)
-- AC-20: The Planning toolbar shall put the search field, each filter menu, Clear when a menu has a choice, and the sort button in Tab order before the rows. (US-7)
+- AC-20: The Planning header shall put the search field, each filter menu, Clear when a menu has a choice, the sort button and Plan a sprint in Tab order, in that order, before the rows. (US-7)
 - AC-21: When the closed sort button has focus and the viewer presses Up, Down, Home or End, the sort control shall step the sort field without opening the menu and announce the new field. (US-7, US-8)
 - AC-22: When the viewer presses Escape in an open filter or sort menu, the menu shall close and return focus to its button. (US-7)
 - AC-23: When a filter menu's choice changes or Clear is used, the Planning page shall announce how many tickets match. (US-8)
@@ -90,12 +94,16 @@ The Planning page gets the board's filter menus (type, priority, assignee, label
 - AC-36: If a move conflicts with a change made elsewhere, then the Planning page shall keep the server's order and show the existing "<code> changed elsewhere" warning. (US-12)
 - AC-37: While the viewer has no write access, the Planning page shall offer the search, the filters and the sort, and no drag or move. (US-13)
 - AC-38: The board's toolbar shall keep its sort button's look, choices and behaviour once `SortControl` takes its rows as props. (US-3)
+- AC-39: While Done last is on and a group shows a done row, the Planning page shall draw "Done · N" above the group's first done row, N being the done rows shown. (US-4)
+- AC-40: Where the main area is 1260 px wide or more, the Planning header shall show the title, the search, the filter menus, Clear, the sort button and Plan a sprint on one row. (US-1, US-3)
+- AC-41: Where the main area is under 1260 px and the window is wider than 760 px, the Planning header shall show the filter menus and the sort button on a second line, pushed right. (US-1, US-3)
+- AC-42: The Planning sort button shall show an up arrow after the field for Ascending and a down arrow for Descending, and be named "Sort by <field>, ascending" or "Sort by <field>, descending". (US-3, US-8)
 
 ## Design
 
 ### Files
 
-- Create `web/src/composables/useTicketView.js`, `web/src/composables/usePlanningView.js`, `web/src/components/planning/PlanningToolbar.vue`, `web/src/components/planning/PlanningFilterMenu.vue`, `web/src/components/planning/PlanningNoMatch.vue` and `web/src/components/planning/PlanningSortedNote.vue` (the line of AC-16).
+- Create `web/src/composables/useTicketView.js`, `web/src/composables/usePlanningView.js`, `web/src/composables/usePlanningFilterMenu.js`, `web/src/components/planning/PlanningToolbar.vue`, `web/src/components/planning/PlanningFilterMenu.vue`, `web/src/components/planning/PlanningDoneDivider.vue`, `web/src/components/planning/PlanningNoMatch.vue`, `web/src/components/planning/PlanningSortedNote.vue` (the line of AC-16), and the Lucide icons `IconArrowUp.vue`, `IconArrowDown.vue`, `IconSlidersHorizontal.vue` and `IconFunnel.vue` in `web/src/components/icons/`.
 - Modify `web/src/preferences.js` (`planningView`), `web/src/composables/useBoardView.js` and `useBoardFilters.js` (import the shared rules), `web/src/components/board/SortControl.vue` and `BoardToolbar.vue` (props), `web/src/composables/useDropMenu.js` and `web/src/components/containers/DropMenu.vue` (a submenu that stays open, arrows that step the fields only), `web/src/composables/usePlanningFilter.js`, `usePlanningFilterAnnouncement.js`, `usePlanningRowMoves.js`, `usePlanningRowMenu.js`, `usePlanningSortable.js`, `web/src/components/planning/PlanningMainWindow.vue`, `PlanningMatch.vue`, `SprintGroup.vue`, `BacklogGroup.vue`.
 - The server, the CLI and the MCP tools do not change.
 
@@ -117,7 +125,7 @@ While `canReorder` is false: SortableJS runs with `sort: false`, set live throug
 
 ### The toolbar: `PlanningToolbar.vue`, `PlanningFilterMenu.vue`, `SortControl.vue`
 
-`PlanningToolbar` holds what `PlanningMainWindow`'s header holds today (the search field) plus the filter menus, Clear, a divider and the shared `SortControl`, built as `BoardToolbar` is; Plan a sprint stays in the header after it. At 760 px and below it shows the search field and `PlanningFilterMenu`, the Filter and sort button with its bottom sheet. `SortControl` takes `items`, `label` and `name` and emits `pick` and `step`, drawing the same button as today; the arrows on the closed button step the fields only (AC-21). Its pseudo-code shape, and that of every component here, is approved after the mockup.
+`PlanningToolbar` holds the filter menus, Clear, a divider and the shared `SortControl`, built as `BoardToolbar`'s are; in `PlanningMainWindow`'s full-width header it is drawn between the search field and Plan a sprint, which stay where they are. At 760 px and below it shows `PlanningFilterMenu`, the Filter and sort button with its bottom sheet, beside the search field. `SortControl` takes `items`, `label`, `direction` and `name` and emits `pick` and `step`; with no `direction` it draws today's button; the arrows on the closed button step the fields only (AC-21). `PlanningRows` takes `doneFrom`, the index of the first done row, and draws `PlanningDoneDivider` above it (AC-39). The approved shapes are in this ticket's `progress/shapes.md`.
 
 ### Empty, loading and error states
 
@@ -151,11 +159,11 @@ A group with rows and no match shows "No tickets match" under its header, as the
 - **Expectations:** each field orders every group in both directions with ties in planning order and missing values last; picking a field sets its natural direction; the board's sort button looks and behaves as before.
 - **Verified when:** the unit tests of `usePlanningView` pass for every field and direction, a browser check of Priority, Points and Last update in both directions matches them, and the board's sort menu shows its four choices and sorts as on `main`.
 
-### VP-3: Done last (covers AC-7, AC-8, AC-9)
+### VP-3: Done last (covers AC-7, AC-8, AC-9, AC-39)
 
 - **Preconditions:** a sprint whose done tickets have ranks between its open ones.
 - **Expectations:** with Done last on, the done rows come after the open ones under planning order and under one other sort; with it off, they mix in by the sort; moving a ticket to done or out of it from the drawer moves its row between the parts at once.
-- **Verified when:** the row order in the page matches the order the spec's rules give for both settings, and a column change from the drawer and one from the CLI each move the row with no reload.
+- **Verified when:** the row order in the page matches the order the spec's rules give for both settings, the "Done · N" line is above the first done row with N right while Done last is on and absent while it is off, and a column change from the drawer and one from the CLI each move the row with no reload.
 
 ### VP-4: Reordering in planning order with Done last (covers AC-10, AC-11, AC-12, AC-13, AC-14)
 
@@ -169,17 +177,17 @@ A group with rows and no match shows "No tickets match" under its header, as the
 - **Expectations:** a drag cannot reorder inside a group and shows the sorted line; a drag onto another group, Move to sprint and Alt+Up or Alt+Down move the ticket between groups; the row menu's top and bottom rows are disabled with the hint; a drag start is announced.
 - **Verified when:** every move changes the moved ticket's `sprint:` (and its `updated:` stamp), leaves its `rank:` and every other ticket file unchanged, and the line, the hint and the announcement read as the criteria give them.
 
-### VP-6: Keyboard and announcements (covers AC-20, AC-21, AC-22, AC-23, AC-24)
+### VP-6: Keyboard and announcements (covers AC-20, AC-21, AC-22, AC-23, AC-24, AC-42)
 
 - **Preconditions:** the VP-1 project, keyboard only, the live region observed.
-- **Expectations:** Tab goes search, filter menus, Clear, sort, rows; the arrows step the closed sort button's field; Escape closes a menu onto its button; filter and sort changes are announced.
+- **Expectations:** Tab goes search, filter menus, Clear, sort, Plan a sprint, rows; the sort button shows and names its direction; the arrows step the closed sort button's field; Escape closes a menu onto its button; filter and sort changes are announced.
 - **Verified when:** each step reaches the named control with a visible focus ring, and the live region holds the count or the sort words after each change.
 
-### VP-7: Phone fold (covers AC-26, AC-27, AC-28)
+### VP-7: Header layout and phone fold (covers AC-26, AC-27, AC-28, AC-40, AC-41)
 
 - **Preconditions:** the window at 390 px, then 1440 px, in the light and the dark theme, with a filter and a sort applied.
-- **Expectations:** at 390 px the filters and the sort are one Filter and sort button whose bottom sheet holds every filter and the sort, and a filter's values stay open after a pick; at both widths nothing scrolls sideways.
-- **Verified when:** `document.documentElement.scrollWidth` equals the window's width at both widths and in both themes, and two picks in one filter's values need one opening of the sheet.
+- **Expectations:** at 1440 px with the sidebar closed the header is one row; with the sidebar open (1208 px of main area) the menus and the sort take a second line, pushed right; at 390 px the filters and the sort are one Filter and sort button whose bottom sheet holds every filter and the sort, and a filter's values stay open after a pick; at both widths nothing scrolls sideways.
+- **Verified when:** the header's rows read as given at 1440 px with the sidebar closed and open, `document.documentElement.scrollWidth` equals the window's width at 1440 px and 390 px and in both themes, and two picks in one filter's values need one opening of the sheet.
 
 ### VP-8: Kept in this browser (covers AC-29, AC-30)
 
@@ -208,3 +216,6 @@ A group with rows and no match shows "No tickets match" under its header, as the
 ## Amendments
 
 - 2026-11-14, planning: VP-5 changed from "every move changes only the ticket's `sprint:` in its file" to "every move changes the moved ticket's `sprint:` (and its `updated:` stamp), leaves its `rank:` and every other ticket file unchanged". Every edit also writes the `updated:` stamp.
+- 2026-11-14, implementation: AC-16 changed from "While the rows are sorted ... under the toolbar" to "While the viewer can write and the rows are sorted ... above the groups". A read-only viewer cannot drag; the approved mockup draws the line in the page column.
+- 2026-11-14, implementation: AC-20 changed from "the search field, each filter menu, Clear when a menu has a choice, and the sort button in Tab order before the rows" to the same with Plan a sprint after the sort button. The approved full-width header puts Plan a sprint after the toolbar.
+- 2026-11-14, implementation: AC-39, AC-40, AC-41 and AC-42 added; VP-3, VP-6 and VP-7 cover them. From the approved mockup: the Done divider, the full-width header and its second line under 1260 px, and the arrow for the sort's direction.
