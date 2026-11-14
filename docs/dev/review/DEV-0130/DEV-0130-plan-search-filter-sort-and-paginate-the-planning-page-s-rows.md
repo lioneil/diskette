@@ -623,9 +623,9 @@ usePlanningFilter().doneFrom: (rows: Ticket[]) => number   // the index of the f
 
 ### Testing
 
-- [ ] **Unit** · `web/tests/useStepSelect.test.js`: `skipStep`. `web/tests/useDropMenu.test.js`: a kept-open submenu on a phone and at desktop width, closed by default.
-- [ ] **Feature** · `web/tests/PlanningMainWindow.test.js`: no match with Clear filters, the read-only viewer's toolbar, the sorted note.
-- [ ] **Verification** · Spec VP-1, VP-6, VP-7, VP-9, VP-11 (the test halves); `npm test`, `npm run lint`, `npm run lint:rules` clean.
+- [x] **Unit** · `web/tests/useStepSelect.test.js`: `skipStep`. `web/tests/useDropMenu.test.js`: a kept-open submenu on a phone and at desktop width, closed by default.
+- [x] **Feature** · `web/tests/PlanningMainWindow.test.js`: no match with Clear filters, the read-only viewer's toolbar, the sorted note.
+- [x] **Verification** · Spec VP-1, VP-6, VP-7, VP-9, VP-11 (the test halves); `npm test` 1198 passed, `npm run lint` exit 0, `npm run lint:rules` 247 passed. VP-7 in the browser: 55 px one row at 1440 px with the sidebar closed, 95 px two lines with it open, 390 px two lines in both themes, no sideways scroll (rehearsal-2).
 
 ##### Manual *(covers VP-7)*
 
@@ -651,18 +651,29 @@ usePlanningFilter().doneFrom: (rows: Ticket[]) => number   // the index of the f
 - Consumes: the built branch.
 - Produces: ticked Verification boxes, the User Testing Guide's rehearsal line.
 
-- [ ] **Step 1: Run the full checks.** `cd /storage/development/lioneil/diskette/web && npm test && npm run lint && npm run lint:rules && npm run build`, then `cd .. && go test ./...` → 0 failed each.
-- [ ] **Step 2: Drive the spec's Verification Plan** with the `verification` skill, VP-1 to VP-11, using the User Testing Guide's Setup; record each `Verified when` result in the progress note.
-- [ ] **Step 3: Whole-branch review.** One Opus review of `git diff origin/main...HEAD`; fix each confirmed finding in this ticket and re-check it.
-- [ ] **Step 4: Rehearse the User Testing Guide** with a subagent from the user's starting state, driving it once and re-driving only the steps that broke; write the rehearsal line in its preamble.
-- [ ] **Step 5: Documentation.** No README or wiki page describes the Planning page's search today (`grep -rn "Planning" README.md docs/wiki` has no hits); the README tour is DEV-0084's. Note this in the progress note; no file changes.
-- [ ] **Step 6: Commit the docs and move the ticket to review.** `/tmp/diskette move DEV-0130 review`, `git add -A docs/dev && git commit -m "docs: move DEV-0130 to review"`.
+- [x] **Step 1: Run the full checks.** `cd /storage/development/lioneil/diskette/web && npm test && npm run lint && npm run lint:rules && npm run build`, then `cd .. && go test ./...` → 0 failed each.
+- [x] **Step 2: Drive the spec's Verification Plan** with the `verification` skill, VP-1 to VP-11, using the User Testing Guide's Setup; record each `Verified when` result in the progress note.
+- [x] **Step 3: Whole-branch review.** One Opus review of `git diff origin/main...HEAD`; fix each confirmed finding in this ticket and re-check it.
+- [x] **Step 4: Rehearse the User Testing Guide** with a subagent from the user's starting state, driving it once and re-driving only the steps that broke; write the rehearsal line in its preamble.
+- [x] **Step 5: Documentation.** No README or wiki page describes the Planning page's search today (`grep -rn "Planning" README.md docs/wiki` has no hits); the README tour is DEV-0084's. Note this in the progress note; no file changes.
+- [x] **Step 6: Commit the docs and move the ticket to review.** `/tmp/diskette move DEV-0130 review`, `git add -A docs/dev && git commit -m "docs: move DEV-0130 to review"`.
 
 ### Testing
 
-- [ ] **Unit** · the whole suite: `cd /storage/development/lioneil/diskette/web && npm test` → 0 failed.
-- [ ] **Feature** · `go test ./...` → 0 failed (the server is unchanged; this proves it).
-- [ ] **Verification** · Spec VP-1 to VP-11, each `Verified when` met, using the `verification` skill.
+- [x] **Unit** · the whole suite: `cd /storage/development/lioneil/diskette/web && npm test` → 1198 passed, 0 failed.
+- [x] **Feature** · `go test ./...` → exit 0 (the server is unchanged; this proves it).
+- [x] **Verification** · Spec VP-1 to VP-11, each `Verified when` met, using the `verification` skill. Driven in Chromium by two rehearsals (`progress/rehearsal.md`, `progress/rehearsal-2.md`) and the unit and component tests:
+  - AC-1, AC-2, AC-3: pass (VP-1)
+  - AC-4, AC-5, AC-6, AC-38: pass (VP-2)
+  - AC-7, AC-8, AC-9, AC-39: pass (VP-3)
+  - AC-10, AC-11, AC-12, AC-13, AC-14: pass (VP-4)
+  - AC-15, AC-16, AC-17, AC-18, AC-19, AC-25: pass (VP-5); a drag out and back leaves no row twice
+  - AC-20, AC-21, AC-22, AC-23, AC-24, AC-42: pass (VP-6)
+  - AC-26, AC-27, AC-28, AC-40, AC-41: pass (VP-7)
+  - AC-29, AC-30: pass (VP-8)
+  - AC-31, AC-32, AC-33: pass (VP-9)
+  - AC-34, AC-35, AC-36: pass (VP-10); 26 to 80 ms to the DOM update on 500 tickets; the conflict path by `usePlanningRowMoves.test.js`
+  - AC-37: pass (VP-11) by `PlanningMainWindow.test.js`; the second-device browser check is the User Testing Guide's step 24, which needs the user
 
 ##### Manual *(covers VP-1 to VP-11)*
 
@@ -670,7 +681,8 @@ usePlanningFilter().doneFrom: (rows: Ticket[]) => number   // the index of the f
 
 ## User Testing Guide
 
-*Needs you: Setup step 4 (a second device on your network for the read-only viewer), or nothing if you skip VP-11's browser check.*
+*Rehearsed 2026-11-14: driven once, 7 steps corrected and re-driven (Setup 2 and Walkthrough 5, 8, 13, 15, 18, 21).*
+*Needs you: Setup step 4 and Walkthrough step 24 (a second device on your network for the read-only viewer), or nothing if you skip VP-11's browser check.*
 
 ### Setup
 

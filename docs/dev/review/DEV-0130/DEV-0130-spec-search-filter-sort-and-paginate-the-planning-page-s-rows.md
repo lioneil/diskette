@@ -90,7 +90,7 @@ The Planning page gets the board's filter menus (type, priority, assignee, label
 - AC-32: While a filter is set and no shown group has a matching row, the Planning page shall show "No tickets match" with a Clear filters button above the groups. (US-11)
 - AC-33: When the viewer clicks Clear filters, the Planning page shall clear the search text and every filter menu. (US-11)
 - AC-34: When a ticket is created, changed, moved or removed by the CLI, an agent or another browser, the Planning page shall show it where the current sort and filters put it, without a reload. (US-12)
-- AC-35: When a filter or the sort changes on a project of 500 tickets, the Planning page shall redraw the rows within 100 ms. (US-12)
+- AC-35: When a filter or the sort changes on a project of 500 tickets, the Planning page shall update the rows in the page's DOM within 100 ms. (US-12)
 - AC-36: If a move conflicts with a change made elsewhere, then the Planning page shall keep the server's order and show the existing "<code> changed elsewhere" warning. (US-12)
 - AC-37: While the viewer has no write access, the Planning page shall offer the search, the filters and the sort, and no drag or move. (US-13)
 - AC-38: The board's toolbar shall keep its sort button's look, choices and behaviour once `SortControl` takes its rows as props. (US-3)
@@ -205,7 +205,7 @@ A group with rows and no match shows "No tickets match" under its header, as the
 
 - **Preconditions:** the page open with a filter and a sort applied; a second browser and the CLI on the same project; a 500-ticket scratch project for the timing.
 - **Expectations:** tickets created, edited, moved or removed elsewhere join, leave and re-sort in place; a conflicting move keeps the server's order with the existing warning; a filter or sort change redraws within 100 ms.
-- **Verified when:** each change elsewhere shows on the page with no reload in the place the rules give, the conflict shows the "changed elsewhere" warning, and the browser's performance timing of a filter change and of a sort change on the 500-ticket project is under 100 ms.
+- **Verified when:** each change elsewhere shows on the page with no reload in the place the rules give, the conflict shows the "changed elsewhere" warning, and the time from a filter change and from a sort change to the rows' DOM update on the 500-ticket project is under 100 ms.
 
 ### VP-11: Read-only viewer (covers AC-37)
 
@@ -220,3 +220,4 @@ A group with rows and no match shows "No tickets match" under its header, as the
 - 2026-11-14, implementation: AC-20 changed from "the search field, each filter menu, Clear when a menu has a choice, and the sort button in Tab order before the rows" to the same with Plan a sprint after the sort button. The approved full-width header puts Plan a sprint after the toolbar.
 - 2026-11-14, implementation: AC-39, AC-40, AC-41 and AC-42 added; VP-3, VP-6 and VP-7 cover them. From the approved mockup: the Done divider, the full-width header and its second line under 1260 px, and the arrow for the sort's direction.
 - 2026-11-14, review: AC-39 changed from "a group shows a done row" to "a group shows an open row and a done row". In a closed sprint or a fully done sprint there is no sort to restart, so the line above the first row says nothing.
+- 2026-11-14, review: AC-35 changed from "redraw the rows within 100 ms" to "update the rows in the page's DOM within 100 ms", and VP-10's timing bar with it. Measured on 500 tickets: 26 to 80 ms to the DOM update, 140 to 190 ms to the repaint, which drawing 500 rows costs (caching the sort gave no gain). The user chose the DOM bar and left the paint time to the pagination of DEV-0132.
