@@ -9,7 +9,9 @@ import (
 	"io"
 	"net"
 	"net/http"
+	"os"
 	"strings"
+	"syscall"
 	"testing"
 	"time"
 )
@@ -306,6 +308,18 @@ func holdPorts(t *testing.T, count, tries, free int) int {
 	return 0
 }
 
+// stopServeAtOnce replaces serveContext with a cancelled context, so a serve that starts returns at once.
+func stopServeAtOnce(t *testing.T) {
+	t.Helper()
+	original := serveContext
+	serveContext = func() (context.Context, context.CancelFunc) {
+		ctx, cancel := context.WithCancel(context.Background())
+		cancel()
+		return ctx, cancel
+	}
+	t.Cleanup(func() { serveContext = original })
+}
+
 func TestServeRollsPastATakenDefaultPort(t *testing.T) {
 	t.Chdir(t.TempDir())
 	if code, _, _ := run(t, "init", "--key", "ABC", "--name", "Shop"); code != 0 {
@@ -327,17 +341,23 @@ func TestServeRollsPastATakenDefaultPort(t *testing.T) {
 	}()
 	reader := bufio.NewReader(out)
 	first, err := reader.ReadString('\n')
-	want := fmt.Sprintf("serving Shop at http://localhost:%d\n", port+2)
-	if err != nil || first != want {
-		t.Fatalf("first line %q %v, want %q", first, err, want)
+	var taken int
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, scanErr := fmt.Sscanf(first, "serving Shop at http://localhost:%d\n", &taken); scanErr != nil {
+		t.Fatalf("first line %q: %v", first, scanErr)
+	}
+	if taken < port+2 || taken > defaultPort+portTries-1 {
+		t.Fatalf("board took port %d, want %d to %d", taken, port+2, defaultPort+portTries-1)
 	}
 	second, err := reader.ReadString('\n')
-	notice := fmt.Sprintf("port %d is in use, so the board took port %d", port, port+2)
+	notice := fmt.Sprintf("port %d is in use, so the board took port %d", port, taken)
 	if err != nil || !strings.Contains(second, notice) {
 		t.Fatalf("second line %q %v, want it to contain %q", second, err, notice)
 	}
 	client := &http.Client{Transport: &http.Transport{DisableKeepAlives: true}}
-	resp, err := client.Get(fmt.Sprintf("http://localhost:%d/api/v1/meta", port+2))
+	resp, err := client.Get(fmt.Sprintf("http://localhost:%d/api/v1/meta", taken))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -361,11 +381,13 @@ func TestServeFailsWhenEveryPortIsTaken(t *testing.T) {
 	if code, _, _ := run(t, "init", "--key", "ABC", "--name", "Shop"); code != 0 {
 		t.Fatal("init failed")
 	}
+	stopServeAtOnce(t)
 	port := holdPorts(t, 3, 3, 0)
 	code, _, stderr := run(t, "serve")
 	hint := fmt.Sprintf("hint: run diskette serve --port N with a free port, as %d to %d are in use", port, port+2)
-	if code != 2 || !strings.Contains(stderr, "bind: address already in use") || !strings.Contains(stderr, hint) {
-		t.Errorf("every port taken: %d %q, want hint %q", code, stderr, hint)
+	named := fmt.Sprintf("listen tcp 127.0.0.1:%d: bind: address already in use", port)
+	if code != 2 || !strings.Contains(stderr, named) || !strings.Contains(stderr, hint) {
+		t.Errorf("every port taken: %d %q, want %q and hint %q", code, stderr, named, hint)
 	}
 }
 
@@ -374,6 +396,7 @@ func TestServeExplicitPortDoesNotRoll(t *testing.T) {
 	if code, _, _ := run(t, "init", "--key", "ABC", "--name", "Shop"); code != 0 {
 		t.Fatal("init failed")
 	}
+	stopServeAtOnce(t)
 	port := holdPorts(t, 1, 5, 1)
 	code, _, stderr := run(t, "serve", "--port", fmt.Sprint(port))
 	if code != 2 || !strings.Contains(stderr, "hint: run diskette serve --port N with a free port") || strings.Contains(stderr, "are in use") {
@@ -400,17 +423,28 @@ func TestServeOpenUsesTheRolledPort(t *testing.T) {
 		in.Close()
 		done <- code
 	}()
-	if _, err := bufio.NewReader(out).ReadString('\n'); err != nil {
+	first, err := bufio.NewReader(out).ReadString('\n')
+	if err != nil {
 		t.Fatal(err)
+	}
+	var taken int
+	if _, scanErr := fmt.Sscanf(first, "serving Shop at http://localhost:%d\n", &taken); scanErr != nil {
+		t.Fatalf("first line %q: %v", first, scanErr)
+	}
+	if taken < port+1 || taken > defaultPort+portTries-1 {
+		t.Errorf("board took port %d, want %d to %d", taken, port+1, defaultPort+portTries-1)
 	}
 	go io.Copy(io.Discard, out)
 	cancel()
 	select {
-	case <-done:
+	case code := <-done:
+		if code != 0 {
+			t.Errorf("exit %d", code)
+		}
 	case <-time.After(5 * time.Second):
 		t.Fatal("serve did not stop")
 	}
-	if want := fmt.Sprintf("http://localhost:%d", port+1); *opened != want {
+	if want := fmt.Sprintf("http://localhost:%d", taken); *opened != want {
 		t.Errorf("opened %q, want %q", *opened, want)
 	}
 }
@@ -420,9 +454,46 @@ func TestServeDoesNotRollOnOtherErrors(t *testing.T) {
 	if code, _, _ := run(t, "init", "--key", "ABC", "--name", "Shop"); code != 0 {
 		t.Fatal("init failed")
 	}
+	stopServeAtOnce(t)
 	holdPorts(t, 1, 5, 1)
 	code, _, stderr := run(t, "serve", "--host", "192.0.2.1")
 	if code != 2 || !strings.Contains(stderr, "hint: run diskette serve --host with an address this machine has") {
 		t.Errorf("host not on this machine: %d %q", code, stderr)
+	}
+}
+
+func TestAddressInUse(t *testing.T) {
+	wrap := func(err error) error {
+		return &net.OpError{Op: "listen", Net: "tcp", Err: os.NewSyscallError("bind", err)}
+	}
+	for name, c := range map[string]struct {
+		err  error
+		want bool
+	}{
+		"winsock":     {wrap(syscall.Errno(10048)), true},
+		"go constant": {wrap(syscall.EADDRINUSE), true},
+		"not on host": {wrap(syscall.EADDRNOTAVAIL), false},
+	} {
+		if got := addressInUse(c.err); got != c.want {
+			t.Errorf("%s: addressInUse(%v) = %v, want %v", name, c.err, got, c.want)
+		}
+	}
+}
+
+func TestListenFromStopsAtAnErrorThatIsNotInUse(t *testing.T) {
+	original := listen
+	t.Cleanup(func() { listen = original })
+	denied := &net.OpError{Op: "listen", Net: "tcp", Err: os.NewSyscallError("bind", syscall.EACCES)}
+	var asked []string
+	listen = func(network, address string) (net.Listener, error) {
+		asked = append(asked, address)
+		if len(asked) == 1 {
+			return nil, denied
+		}
+		return nil, errors.New("unexpected retry")
+	}
+	ln, err := listenFrom("127.0.0.1", 7700, 5)
+	if ln != nil || err != denied || len(asked) != 1 {
+		t.Errorf("listenFrom = %v, %v after %d calls %v, want %v after 1 call", ln, err, len(asked), asked, denied)
 	}
 }

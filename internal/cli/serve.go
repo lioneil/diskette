@@ -83,7 +83,7 @@ func (a *app) serveCmd() *cobra.Command {
 					start, tries = port, 1
 				}
 				ln, err := listenFrom(host, start, tries)
-				if errors.Is(err, syscall.EADDRINUSE) {
+				if addressInUse(err) {
 					hint := "run diskette serve --port N with a free port"
 					if tries > 1 {
 						hint = fmt.Sprintf("run diskette serve --port N with a free port, as %d to %d are in use", defaultPort, defaultPort+portTries-1)
@@ -184,19 +184,28 @@ func editWarning(s *domain.Service) string {
 	return "devices on your network can edit tickets as " + me.Handle
 }
 
+// addressInUse reports whether err says the address is taken. Winsock reports WSAEADDRINUSE (10048), and Go's
+// syscall.EADDRINUSE on Windows is a value of Go's own that no socket call returns, so both are matched.
+func addressInUse(err error) bool {
+	return errors.Is(err, syscall.EADDRINUSE) || errors.Is(err, syscall.Errno(10048))
+}
+
+// listen opens a TCP listener. A test replaces it.
+var listen = net.Listen
+
 // listenFrom listens on host:port, and while the port is in use and tries is above 1, on the ports after it, up to
 // tries ports in all. When every port is in use it returns the first port's error.
 func listenFrom(host string, port, tries int) (net.Listener, error) {
 	var first error
 	for i := 0; i < tries; i++ {
-		ln, err := net.Listen("tcp", net.JoinHostPort(host, strconv.Itoa(port+i)))
+		ln, err := listen("tcp", net.JoinHostPort(host, strconv.Itoa(port+i)))
 		if err == nil {
 			return ln, nil
 		}
 		if first == nil {
 			first = err
 		}
-		if !errors.Is(err, syscall.EADDRINUSE) {
+		if !addressInUse(err) {
 			return nil, err
 		}
 	}
