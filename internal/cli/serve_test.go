@@ -263,3 +263,166 @@ func TestServeWarningsKeepTheirOrderWhenPiped(t *testing.T) {
 		t.Errorf("line %q\nstderr %q\nwant   %q", line, stderr, want)
 	}
 }
+
+// holdPorts holds count consecutive loopback ports, sets defaultPort to the first and portTries to tries, and returns
+// the first. The ports are released and the variables restored when the test ends. With free above 0, the free ports
+// after the held ones are checked to be free, and another range is picked when they are not.
+func holdPorts(t *testing.T, count, tries, free int) int {
+	t.Helper()
+	for attempt := 0; attempt < 50; attempt++ {
+		first, err := net.Listen("tcp", "127.0.0.1:0")
+		if err != nil {
+			t.Fatal(err)
+		}
+		held := []net.Listener{first}
+		port := first.Addr().(*net.TCPAddr).Port
+		ok := true
+		for i := 1; i < count+free && ok; i++ {
+			ln, err := net.Listen("tcp", net.JoinHostPort("127.0.0.1", fmt.Sprint(port+i)))
+			if err != nil {
+				ok = false
+				break
+			}
+			held = append(held, ln)
+		}
+		if !ok {
+			for _, ln := range held {
+				ln.Close()
+			}
+			continue
+		}
+		for _, ln := range held[count:] {
+			ln.Close()
+		}
+		for _, ln := range held[:count] {
+			t.Cleanup(func() { ln.Close() })
+		}
+		originalPort, originalTries := defaultPort, portTries
+		defaultPort, portTries = port, tries
+		t.Cleanup(func() { defaultPort, portTries = originalPort, originalTries })
+		return port
+	}
+	t.Fatal("no run of free ports")
+	return 0
+}
+
+func TestServeRollsPastATakenDefaultPort(t *testing.T) {
+	t.Chdir(t.TempDir())
+	if code, _, _ := run(t, "init", "--key", "ABC", "--name", "Shop"); code != 0 {
+		t.Fatal("init failed")
+	}
+	port := holdPorts(t, 2, 5, 1)
+
+	ctx, cancel := context.WithCancel(context.Background())
+	defer cancel()
+	original := serveContext
+	serveContext = func() (context.Context, context.CancelFunc) { return ctx, cancel }
+	t.Cleanup(func() { serveContext = original })
+	out, in := io.Pipe()
+	done := make(chan int, 1)
+	go func() {
+		code := Execute([]string{"serve"}, strings.NewReader(""), in, io.Discard)
+		in.Close()
+		done <- code
+	}()
+	reader := bufio.NewReader(out)
+	first, err := reader.ReadString('\n')
+	want := fmt.Sprintf("serving Shop at http://localhost:%d\n", port+2)
+	if err != nil || first != want {
+		t.Fatalf("first line %q %v, want %q", first, err, want)
+	}
+	second, err := reader.ReadString('\n')
+	notice := fmt.Sprintf("port %d is in use, so the board took port %d", port, port+2)
+	if err != nil || !strings.Contains(second, notice) {
+		t.Fatalf("second line %q %v, want it to contain %q", second, err, notice)
+	}
+	client := &http.Client{Transport: &http.Transport{DisableKeepAlives: true}}
+	resp, err := client.Get(fmt.Sprintf("http://localhost:%d/api/v1/meta", port+2))
+	if err != nil {
+		t.Fatal(err)
+	}
+	resp.Body.Close()
+	if resp.StatusCode != http.StatusOK {
+		t.Errorf("meta: %d", resp.StatusCode)
+	}
+	cancel()
+	select {
+	case code := <-done:
+		if code != 0 {
+			t.Errorf("exit %d", code)
+		}
+	case <-time.After(5 * time.Second):
+		t.Fatal("serve did not stop")
+	}
+}
+
+func TestServeFailsWhenEveryPortIsTaken(t *testing.T) {
+	t.Chdir(t.TempDir())
+	if code, _, _ := run(t, "init", "--key", "ABC", "--name", "Shop"); code != 0 {
+		t.Fatal("init failed")
+	}
+	port := holdPorts(t, 3, 3, 0)
+	code, _, stderr := run(t, "serve")
+	hint := fmt.Sprintf("hint: run diskette serve --port N with a free port, as %d to %d are in use", port, port+2)
+	if code != 2 || !strings.Contains(stderr, "bind: address already in use") || !strings.Contains(stderr, hint) {
+		t.Errorf("every port taken: %d %q, want hint %q", code, stderr, hint)
+	}
+}
+
+func TestServeExplicitPortDoesNotRoll(t *testing.T) {
+	t.Chdir(t.TempDir())
+	if code, _, _ := run(t, "init", "--key", "ABC", "--name", "Shop"); code != 0 {
+		t.Fatal("init failed")
+	}
+	port := holdPorts(t, 1, 5, 1)
+	code, _, stderr := run(t, "serve", "--port", fmt.Sprint(port))
+	if code != 2 || !strings.Contains(stderr, "hint: run diskette serve --port N with a free port") || strings.Contains(stderr, "are in use") {
+		t.Errorf("explicit port in use: %d %q", code, stderr)
+	}
+}
+
+func TestServeOpenUsesTheRolledPort(t *testing.T) {
+	t.Chdir(t.TempDir())
+	if code, _, _ := run(t, "init", "--key", "ABC", "--name", "Shop"); code != 0 {
+		t.Fatal("init failed")
+	}
+	port := holdPorts(t, 1, 5, 1)
+	opened := openWith(t, nil)
+	ctx, cancel := context.WithCancel(context.Background())
+	defer cancel()
+	original := serveContext
+	serveContext = func() (context.Context, context.CancelFunc) { return ctx, cancel }
+	t.Cleanup(func() { serveContext = original })
+	out, in := io.Pipe()
+	done := make(chan int, 1)
+	go func() {
+		code := Execute([]string{"serve", "--open"}, strings.NewReader(""), in, io.Discard)
+		in.Close()
+		done <- code
+	}()
+	if _, err := bufio.NewReader(out).ReadString('\n'); err != nil {
+		t.Fatal(err)
+	}
+	go io.Copy(io.Discard, out)
+	cancel()
+	select {
+	case <-done:
+	case <-time.After(5 * time.Second):
+		t.Fatal("serve did not stop")
+	}
+	if want := fmt.Sprintf("http://localhost:%d", port+1); *opened != want {
+		t.Errorf("opened %q, want %q", *opened, want)
+	}
+}
+
+func TestServeDoesNotRollOnOtherErrors(t *testing.T) {
+	t.Chdir(t.TempDir())
+	if code, _, _ := run(t, "init", "--key", "ABC", "--name", "Shop"); code != 0 {
+		t.Fatal("init failed")
+	}
+	holdPorts(t, 1, 5, 1)
+	code, _, stderr := run(t, "serve", "--host", "192.0.2.1")
+	if code != 2 || !strings.Contains(stderr, "hint: run diskette serve --host with an address this machine has") {
+		t.Errorf("host not on this machine: %d %q", code, stderr)
+	}
+}

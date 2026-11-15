@@ -46,6 +46,11 @@ var openBrowser = func(url string) error {
 	return nil
 }
 
+// defaultPort is where serve listens without --port, and portTries how many ports from it serve tries while each is in
+// use. Tests replace them.
+var defaultPort = 7700
+var portTries = 20
+
 func (a *app) serveCmd() *cobra.Command {
 	var host string
 	var port int
@@ -53,7 +58,7 @@ func (a *app) serveCmd() *cobra.Command {
 	c := &cobra.Command{
 		Use:   "serve",
 		Short: "Serve the web board on this machine",
-		Long:  "Serves the web board and its JSON API on 127.0.0.1 until interrupted. --port 0 takes a free port. The board has no login: --host 0.0.0.0, :: or a LAN address opens it to your network and prints a warning, and --http is short for --host 0.0.0.0. Only this machine can change tickets unless --http is given, or --host with --allow-writes, and then other devices change them as this clone's handle. --open opens the board in the default browser. /mcp serves the MCP tools over HTTP to an agent that sends a token from diskette mcp token.",
+		Long:  "Serves the web board and its JSON API on 127.0.0.1 until interrupted. --port 0 takes a free port. Without --port it listens on 7700, or on the next free port up to 7719 when 7700 is taken. The board has no login: --host 0.0.0.0, :: or a LAN address opens it to your network and prints a warning, and --http is short for --host 0.0.0.0. Only this machine can change tickets unless --http is given, or --host with --allow-writes, and then other devices change them as this clone's handle. --open opens the board in the default browser. /mcp serves the MCP tools over HTTP to an agent that sends a token from diskette mcp token.",
 		Args:  args(0, "serve [--host H [--allow-writes] | --http] [--port N] [--open]"),
 		RunE: func(c *cobra.Command, _ []string) error {
 			if network {
@@ -73,9 +78,17 @@ func (a *app) serveCmd() *cobra.Command {
 				if !usableHost(host) {
 					return fail.New(fail.Validation, fmt.Sprintf("host %q is not an address, localhost or this machine's name", host), "run diskette serve --host with an address this machine has")
 				}
-				ln, err := net.Listen("tcp", net.JoinHostPort(host, strconv.Itoa(port)))
+				start, tries := defaultPort, portTries
+				if c.Flags().Changed("port") {
+					start, tries = port, 1
+				}
+				ln, err := listenFrom(host, start, tries)
 				if errors.Is(err, syscall.EADDRINUSE) {
-					return fail.New(fail.Validation, err.Error(), "run diskette serve --port N with a free port")
+					hint := "run diskette serve --port N with a free port"
+					if tries > 1 {
+						hint = fmt.Sprintf("run diskette serve --port N with a free port, as %d to %d are in use", defaultPort, defaultPort+portTries-1)
+					}
+					return fail.New(fail.Validation, err.Error(), hint)
 				}
 				if err != nil {
 					return fail.New(fail.Validation, err.Error(), "run diskette serve --host with an address this machine has")
@@ -112,7 +125,11 @@ func (a *app) serveCmd() *cobra.Command {
 						warnings = append(warnings, "could not open a browser: "+err.Error())
 					}
 				}
-				a.announce(s.Config().Project.Name, "http://"+shown, warnings)
+				notice := ""
+				if tries > 1 && bound.Port != start {
+					notice = fmt.Sprintf("port %d is in use, so the board took port %d", defaultPort, bound.Port)
+				}
+				a.announce(s.Config().Project.Name, "http://"+shown, notice, warnings)
 				ctx, stop := serveContext()
 				watched := make(chan struct{})
 				go func() {
@@ -144,7 +161,7 @@ func (a *app) serveCmd() *cobra.Command {
 		},
 	}
 	c.Flags().StringVar(&host, "host", "127.0.0.1", "the address to listen on, 0.0.0.0 for every interface")
-	c.Flags().IntVar(&port, "port", 7700, "the port to listen on, 0 for any free one")
+	c.Flags().IntVar(&port, "port", defaultPort, "the port to listen on, 0 for any free one; without it, 7700 or the next free port up to 7719")
 	c.Flags().BoolVar(&network, "http", false, "listen on every interface, the same as --host 0.0.0.0")
 	c.Flags().BoolVar(&browse, "open", false, "open the board in the default browser")
 	c.Flags().BoolVar(&allowWrites, "allow-writes", false, "let other devices on the network change tickets, with --host")
@@ -167,9 +184,32 @@ func editWarning(s *domain.Service) string {
 	return "devices on your network can edit tickets as " + me.Handle
 }
 
-// announce prints the board's address and the warnings, then on a terminal how to stop the server.
-func (a *app) announce(name, url string, warnings []string) {
+// listenFrom listens on host:port, and while the port is in use and tries is above 1, on the ports after it, up to
+// tries ports in all. When every port is in use it returns the first port's error.
+func listenFrom(host string, port, tries int) (net.Listener, error) {
+	var first error
+	for i := 0; i < tries; i++ {
+		ln, err := net.Listen("tcp", net.JoinHostPort(host, strconv.Itoa(port+i)))
+		if err == nil {
+			return ln, nil
+		}
+		if first == nil {
+			first = err
+		}
+		if !errors.Is(err, syscall.EADDRINUSE) {
+			return nil, err
+		}
+	}
+	return nil, first
+}
+
+// announce prints the board's address, the notice when the board took another port than the default, and the
+// warnings, then on a terminal how to stop the server.
+func (a *app) announce(name, url, notice string, warnings []string) {
 	a.info("serving " + name + " at " + url)
+	if notice != "" {
+		a.info(notice)
+	}
 	for _, w := range warnings {
 		a.warn(w)
 	}
