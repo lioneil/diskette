@@ -14,14 +14,14 @@ Points are a relative size: estimate a ticket against other tickets. Hours only 
 
 | Points | With agents (agent work and the user's reviews) | Without agents |
 |---|---|---|
-| 1 | 30 min | 5 h |
-| 2 | 1 h | 10 h |
-| 3 | 1.5 h | 15 h |
-| 5 | 2.5 h | 25 h |
-| 8 | 4 h | 40 h, one week |
+| 1 | 30 min | 1 to 2 h |
+| 2 | 1 h | 2 to 4 h |
+| 3 | 1.5 h | 3 to 6 h |
+| 5 | 2.5 h | 5 to 10 h |
+| 8 | 4 h | 8 to 16 h, one to two days |
 | 13 | split it | split it |
 
-The without-agents column is the scale's original definition, 8 points to a 40-hour week. The with-agents column is measured from a time log of active agent hours per ticket, plus the user's review time, estimated from the gaps of 45 minutes or less between logged stretches:
+The without-agents column is the user's own estimate, set on 2026-11-15: an 8 such as DEV-0063 takes one to two working days solo. It replaced the scale's original definition, 8 points to a 40-hour week, which was never measured. The with-agents column is measured from a time log of active agent hours per ticket, plus the user's review time, estimated from the gaps of 45 minutes or less between logged stretches:
 
 | Sprint | Work | Agent hours | Review hours | Points logged | Hours per point | Measured |
 |---|---|---|---|---|---|---|

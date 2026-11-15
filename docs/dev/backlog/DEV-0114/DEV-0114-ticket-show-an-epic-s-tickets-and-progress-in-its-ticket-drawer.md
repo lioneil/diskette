@@ -7,9 +7,9 @@ reporter: lioneil
 labels: [web]
 points: 5
 created: 2026-11-03T21:54:06+08:00
-updated: 2026-11-15T16:29:21+08:00
+updated: 2026-11-15T16:59:49+08:00
 links: {blocks: [DEV-0147], relates: [DEV-0054]}
-rank: 18863
+rank: 18552
 sprint: SPRINT-0005
 ---
 
