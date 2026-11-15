@@ -18,15 +18,17 @@ make hooks
 
 ## Story points
 
-Estimate tickets on the Fibonacci scale: 1, 2, 3, 5, 8 or 13. At 8, look for natural breaking points and split the ticket, or accept the 8 when it does not divide cleanly. At 13, break the ticket down before starting it. The details are in `docs/wiki/process/story-points.md`.
+Estimate tickets on the Fibonacci scale: 1, 2, 3, 5, 8 or 13. At 8, look for natural breaking points and split the ticket, or accept the 8 when it does not divide cleanly. At 13, break the ticket down before starting it. The details are in `docs/wiki/work/story-points.md`.
 
-Points are a relative size; hours only plan capacity. With agents, one point is about 15 minutes of joint time (agent work plus the user's reviews), so an 8 is about 2 hours. Without agents it is 5 hours, and an 8 is a week. SPRINT-0003 measured the agent rate, and its sizes held relative to each other.
+Points are a relative size; hours only plan capacity. With agents, one point is about 30 minutes of joint time (agent work plus the user's reviews), so an 8 is about 4 hours. Without agents it is 5 hours, and an 8 is a week. SPRINT-0004 measured the agent rate on feature work; SPRINT-0003's migration work ran at about half of it.
+
+Raise a ticket's points on the day work joins it or it reopens, to the size of the whole work. When that rework would take it past 8, file the rework as its own ticket.
 
 Before pointing a sweep or close-out ticket, audit the code it covers. Titles like "follow the icons guide" or "close out the migration" have hidden a 73-call-site sweep and a whole ticket of undone work.
 
 ## Sprints
 
-Sprints are one week, with about 90 points committed. 40 hours at 4 points an hour is 160; about 75% of a day goes to ticket work, which leaves 120; work found during a sprint has added about a third to the commitment, which leaves 90. Take 2 points off for each hour under 40 the user can give the week.
+Sprints are one week, with about 45 points committed. 40 hours at 2 points an hour is 80; about 75% of a day goes to ticket work, which leaves 60; work found during a sprint has added about a third to the commitment, which leaves 45. Take 1 point off for each hour under 40 the user can give the week. The retros' lessons are in `docs/wiki/work/retro-lessons.md`.
 
 ## Lessons for agent briefs
 
@@ -38,6 +40,8 @@ Each line comes from a regression a final review or the user caught. Every imple
 - Before adding a component, search for its kebab-case name as an existing class: `local/no-shared-class` gives a same-named class to the new component and fails every other user of it.
 - A claim that the code "already does X", in a spec, shape or brief, cites the file and the function that does it.
 - A brief lists every visible change the user approved; any other visible difference is a regression to fix.
+- A UI brief lists the states to check in a real browser before hand-off: hover, focus, an open menu, the dark theme and 390 px. happy-dom lays nothing out, so CSS with no effect passes the unit suite.
+- A claim about a library's behaviour, in a spec, plan or brief, is proven by running it with the version the repo pins.
 - Servers run in the foreground and are stopped before the agent finishes; none is left running.
 - Branch from an up-to-date `origin/main`, and push a ticket-filing commit before branching from it.
 

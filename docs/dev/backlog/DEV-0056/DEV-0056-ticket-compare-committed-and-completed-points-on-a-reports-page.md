@@ -6,8 +6,7 @@ reporter: lioneil
 points: 3
 parent: DEV-0017
 created: 2026-11-01T15:07:49+08:00
-updated: 2026-11-04T16:13:43+08:00
-sprint: SPRINT-0005
+updated: 2026-11-15T16:47:28+08:00
 rank: 25600
 ---
 

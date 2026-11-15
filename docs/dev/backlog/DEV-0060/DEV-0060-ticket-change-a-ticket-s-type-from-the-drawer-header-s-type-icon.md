@@ -4,10 +4,10 @@ type: feature
 priority: Medium
 reporter: lioneil
 created: 2026-11-02T00:55:19+08:00
-updated: 2026-11-10T09:29:35+08:00
+updated: 2026-11-15T16:29:21+08:00
 points: 2
 links: {relates: [DEV-0063, DEV-0061]}
-sprint: SPRINT-0004
+sprint: SPRINT-0005
 rank: 18692
 ---
 

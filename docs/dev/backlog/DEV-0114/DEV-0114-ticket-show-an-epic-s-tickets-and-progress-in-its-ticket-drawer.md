@@ -7,10 +7,10 @@ reporter: lioneil
 labels: [web]
 points: 5
 created: 2026-11-03T21:54:06+08:00
-updated: 2026-11-08T23:52:12+08:00
+updated: 2026-11-15T16:29:21+08:00
 links: {blocks: [DEV-0147], relates: [DEV-0054]}
 rank: 18863
-sprint: SPRINT-0004
+sprint: SPRINT-0005
 ---
 
 When the ticket drawer shows an epic, a Tickets section lists the epic's child tickets with its progress, and an Add button creates a new ticket already parented to the epic.
