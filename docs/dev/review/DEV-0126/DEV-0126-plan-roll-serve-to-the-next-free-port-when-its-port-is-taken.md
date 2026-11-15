@@ -78,22 +78,22 @@ The loop, since the order of the checks is the decision:
 
 `RunE` uses it as follows: `tries := 1` and `start := port` when `c.Flags().Changed("port")`, else `tries := portTries` and `start := defaultPort`. An `EADDRINUSE` error keeps today's hint `run diskette serve --port N with a free port` when `tries` is 1, and otherwise uses `fmt.Sprintf("run diskette serve --port N with a free port, as %d to %d are in use", defaultPort, defaultPort+portTries-1)`. When the bound port differs from `start` and `tries` is above 1, `announce` gets the notice `fmt.Sprintf("port %d is in use, so the board took port %d", defaultPort, bound.Port)` and prints it with `a.info` right after the address line, before the warnings. With `--port 0`, `Changed` is true, so it is one try as today.
 
-- [ ] **Step 1: Write the failing tests.** In `serve_test.go`, with a helper that holds a listener on 127.0.0.1:0 and returns its port, and that sets `defaultPort` and `portTries` with `t.Cleanup` restoring them:
+- [x] **Step 1: Write the failing tests.** In `serve_test.go`, with a helper that holds a listener on 127.0.0.1:0 and returns its port, and that sets `defaultPort` and `portTries` with `t.Cleanup` restoring them:
   - `TestServeRollsPastATakenDefaultPort`: hold P and P+1, set `defaultPort = P`, `portTries = 5`; run `serve` with no `--port` the way `TestServeAnswersUntilInterrupted` does (replaced `serveContext`, an `io.Pipe` for stdout); the first line is `serving Shop at http://localhost:<P+2>`, the second contains `port <P> is in use, so the board took port <P+2>`, and `GET <url>/api/v1/meta` answers 200. When P+2 happens to be taken by another process, the test picks a new P and retries.
   - `TestServeFailsWhenEveryPortIsTaken`: hold P to P+2, set `defaultPort = P`, `portTries = 3`; `serve` exits 2, stderr contains `bind: address already in use` and `hint: run diskette serve --port N with a free port, as <P> to <P+2> are in use`.
   - `TestServeExplicitPortDoesNotRoll`: hold P, set `defaultPort = P`; `serve --port <P>` exits 2 with stderr containing `hint: run diskette serve --port N with a free port` and not `are in use`.
   - `TestServeOpenUsesTheRolledPort`: hold P, set `defaultPort = P`, replace `openBrowser` to record its URL; `serve --open` records `http://localhost:<P+1>` (mirror `TestServeOpenOpensTheBrowserAtTheAddress`).
   - `TestServeDoesNotRollOnOtherErrors`: `serve --host 192.0.2.1` (TEST-NET, not on the machine) with no `--port` and `defaultPort` set to a free port exits 2 with the hint `run diskette serve --host with an address this machine has`. If `usableHost` refuses that host before listening, use an address `usableHost` accepts that the machine does not have; when no such address can be built, test `listenFrom` directly with a fake: listening on `192.0.2.1` returns `EADDRNOTAVAIL`, and `listenFrom("192.0.2.1", P, 5)` returns that error, not after five tries.
-- [ ] **Step 2: Run them, watch them fail.** `go test ./internal/cli/ -run 'TestServe' -v`: the rolling, every-port and `--open` tests fail on the printed port or the exit code, since `serve` listens on `defaultPort` once.
-- [ ] **Step 3: Implement.** In `serve.go`: add `defaultPort`, `portTries` and `listenFrom` with the loop above; in `RunE` replace the `net.Listen` call with `listenFrom` and the start and tries rule above; build the two hints; pass the notice to `announce`, which prints it with `a.info` after the address line. Change the flag to `c.Flags().IntVar(&port, "port", defaultPort, "the port to listen on, 0 for any free one; without it, 7700 or the next free port up to 7719")`, and add to `Long`, after "--port 0 takes a free port.": "Without --port it listens on 7700, or on the next free port up to 7719 when 7700 is taken."
-- [ ] **Step 4: Run them, watch them pass.** `go test ./internal/cli/ -v -run 'TestServe'`, then `gofmt -l . && go vet ./... && go test ./...`.
-- [ ] **Step 5: Commit.** `feat(cli): roll serve to the next free port when 7700 is taken`
+- [x] **Step 2: Run them, watch them fail.** `go test ./internal/cli/ -run 'TestServe' -v`: the rolling, every-port and `--open` tests fail on the printed port or the exit code, since `serve` listens on `defaultPort` once.
+- [x] **Step 3: Implement.** In `serve.go`: add `defaultPort`, `portTries` and `listenFrom` with the loop above; in `RunE` replace the `net.Listen` call with `listenFrom` and the start and tries rule above; build the two hints; pass the notice to `announce`, which prints it with `a.info` after the address line. Change the flag to `c.Flags().IntVar(&port, "port", defaultPort, "the port to listen on, 0 for any free one; without it, 7700 or the next free port up to 7719")`, and add to `Long`, after "--port 0 takes a free port.": "Without --port it listens on 7700, or on the next free port up to 7719 when 7700 is taken."
+- [x] **Step 4: Run them, watch them pass.** `go test ./internal/cli/ -v -run 'TestServe'`, then `gofmt -l . && go vet ./... && go test ./...`.
+- [x] **Step 5: Commit.** `feat(cli): roll serve to the next free port when 7700 is taken`
 
 ### Testing
 
-- [ ] **Unit** · `internal/cli/serve_test.go`: the five tests above, and `TestServeAnswersUntilInterrupted` still passing with its explicit taken port.
-- [ ] **Feature** · N/A: the unit tests run the real `serve` command through `Execute` on real sockets.
-- [ ] **Verification** · Spec VP-1, VP-2, VP-3 and VP-4, run in a scratch project with the branch's binary.
+- [x] **Unit** · `internal/cli/serve_test.go`: the five tests above, and `TestServeAnswersUntilInterrupted` still passing with its explicit taken port.
+- [x] **Feature** · N/A: the unit tests run the real `serve` command through `Execute` on real sockets.
+- [x] **Verification** · Spec VP-1, VP-2, VP-3 and VP-4, run in a scratch project with the branch's binary.
 
 ##### Manual *(covers VP-1, VP-2, VP-3, VP-4)*
 
@@ -110,7 +110,10 @@ The loop, since the order of the checks is the decision:
 
 ## User Testing Guide
 
+*Rehearsed 2026-11-15: driven once, 6 steps corrected and re-driven.*
 *Needs you: nothing.*
+
+The ports below assume your own board already holds 7700, so the first board in this guide takes 7701. If 7700 is free, every port shifts down by one and the first board prints `serving Roll at http://localhost:7700` with no notice line.
 
 ### Setup
 
@@ -119,13 +122,13 @@ The loop, since the order of the checks is the decision:
 
 ### Walkthrough *(covers VP-1, VP-2, VP-3, VP-4)*
 
-1. In a first terminal, from `/tmp/serve-roll`, run `/tmp/diskette-roll serve`. Expect `serving Roll at http://localhost:7700` (if another board of yours already holds 7700, expect the next free port and the notice line instead). Leave it running.
-2. In a second terminal, run `cd /tmp/serve-roll && /tmp/diskette-roll serve`. Expect `serving Roll at http://localhost:7701` and, on the next line, `port 7700 is in use, so the board took port 7701`. Leave it running.
-3. In a third terminal, run `curl -s -o /dev/null -w '%{http_code}\n' http://localhost:7701/api/v1/meta`. Expect `200`.
-4. In the third terminal, run `cd /tmp/serve-roll && /tmp/diskette-roll serve --port 7700; echo "exit $?"`. Expect an error ending in `address already in use`, the hint `run diskette serve --port N with a free port`, and `exit 2`.
-5. In the third terminal, run `/tmp/diskette-roll serve --port 0`. Expect `serving Roll at http://localhost:<port>` with a port other than 7700 and 7701. Stop it with Ctrl+C.
-6. In the third terminal, run `/tmp/diskette-roll serve --open`. Expect `serving Roll at http://localhost:7702`, the notice naming 7702, and the default browser opening `http://localhost:7702`. Stop it with Ctrl+C.
-7. In the third terminal, run `/tmp/diskette-roll serve --help`. Expect the description to say "Without --port it listens on 7700, or on the next free port up to 7719 when 7700 is taken." and the `--port` line to end with "without it, 7700 or the next free port up to 7719".
+1. In a first terminal, from `/tmp/serve-roll`, run `/tmp/diskette-roll serve`. Expect `serving Roll at http://localhost:7701` and, on the next line, `port 7700 is in use, so the board took port 7701`. Leave it running.
+2. In a second terminal, run `cd /tmp/serve-roll && /tmp/diskette-roll serve`. Expect `serving Roll at http://localhost:7702` and, on the next line, `port 7700 is in use, so the board took port 7702`. Leave it running.
+3. In a third terminal, run `curl -s -o /dev/null -w '%{http_code}\n' http://localhost:7702/api/v1/meta`. Expect `200`.
+4. In the third terminal, run `cd /tmp/serve-roll && /tmp/diskette-roll serve --port 7700; echo "exit $?"`. Expect `error: listen tcp 127.0.0.1:7700: bind: address already in use`, the hint `run diskette serve --port N with a free port`, and `exit 2`.
+5. In the third terminal, run `/tmp/diskette-roll serve --port 0`. Expect `serving Roll at http://localhost:<port>` with a port other than 7700, 7701 and 7702. Stop it with Ctrl+C.
+6. In the third terminal, run `/tmp/diskette-roll serve --open`. Expect `serving Roll at http://localhost:7703`, the notice `port 7700 is in use, so the board took port 7703`, and the default browser opening `http://localhost:7703`. Stop it with Ctrl+C.
+7. In the third terminal, run `/tmp/diskette-roll serve --help`. Expect the description to say "Without --port it listens on 7700, or on the next free port up to 7719 when 7700 is taken." and the `--port` line to read "the port to listen on, 0 for any free one; without it, 7700 or the next free port up to 7719 (default 7700)".
 
 ### Cleanup
 
