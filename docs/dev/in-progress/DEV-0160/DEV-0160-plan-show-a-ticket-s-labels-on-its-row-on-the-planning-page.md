@@ -21,7 +21,7 @@
 
 - Modify: `web/src/components/planning/PlanningRow.vue`: the template's title cell (`<Block tag="span" class="planning-row-title">`), the `ticket` prop's JSDoc, a new computed `labelsLabel`, and the scoped styles (`.planning-row-title`, `.planning-row-status` and the `@media (max-width: 760px)` block).
   - Props: none added. The `ticket` prop's JSDoc gains `labels` in its field list.
-  - Reuse: `LabelChip` (`web/src/components/ticket/LabelChip.vue`) in a `Flex wrap gap="x-small"`, as `KanbanCard.vue` draws its labels in its template; `VisuallyHidden` for the spoken phrase, as the row already does for the type, priority, assignee and points. No list helper exists (`useFormat.js` has `count` and `cap` only), so the phrase uses `Intl.ListFormat` in the row's computed; one caller does not earn a helper.
+  - Reuse: `LabelChip` (`web/src/components/ticket/LabelChip.vue`) in a `Flex wrap gap="x-small"`, as `KanbanCard.vue` draws its labels in its template; `VisuallyHidden` for the spoken phrase, as the row already does for the type, priority, assignee and points. No list helper existed (`useFormat.js` had `count` and `cap` only). The phrase is `listed(items, noun)` in `useFormat.js`, built on one module-level `Intl.ListFormat`, because the repo's `local/no-littering` lint rule refuses a multi-statement computed in a component; `labelsLabel` is `listed(props.ticket.labels, 'label')`.
   - Tier and composition: molecule, unchanged tier. New children: a `Flex tag="span" wrap align="center" gap="small"` (`.planning-row-summary`) holding `Block tag="span"` (`.planning-row-title`, as today), `VisuallyHidden` and a `Flex tag="span" wrap gap="x-small" aria-hidden="true"` (`.planning-row-labels`) of `LabelChip size="small"`. Every element inside the row button is a `span`, since a button holds phrasing content only; `Chip.vue` renders a `Sheet tag="span"`.
   - Classes: `.planning-row-summary` (grid area `title`; `display: contents` at 760 px and below), `.planning-row-labels` (grid area `labels` at 760 px and below) and the grid modifier `.planning-row-grid-labelled` (line 3 areas with labels, on a phone), each searched in `web/src` and unused. `.planning-row-title` keeps `grid-area: title`, which takes effect only on a phone, where its parent is `display: contents`.
   - Events and docs: no emits; the `ticket` prop's JSDoc and the component's doc comment name the labels; `labelsLabel` gets a one-line comment, as `pointsLabel` has.
@@ -62,15 +62,18 @@ One slice: the row draws and names the labels.
 - Consumes: `LabelChip` props `label: string` (required), `size: 'small' | 'default'`; `VisuallyHidden` with a default slot; `Flex` props `tag`, `wrap`, `align`, `gap`; the row's `ticket` object, now read for `labels?: string[]`.
 - Produces: `labelsLabel: ComputedRef<string>`, empty when the ticket has no labels.
 
-The phrase, since the singular and the join are the decision:
+The phrase, since the singular and the join are the decision, in `useFormat.js` (the lint rule `local/no-littering` keeps the logic out of the component):
+
+    const LIST_FORMAT = new Intl.ListFormat('en', { type: 'conjunction' });
+    const listed = (items, noun) => {
+      if (!items?.length) return '';
+      return `${noun}${items.length === 1 ? '' : 's'} ${LIST_FORMAT.format(items)}`;
+    };
+
+and in `PlanningRow.vue`:
 
     /** The ticket's labels as a phrase, "label web" or "labels web and cli", for the row's name. */
-    const labelsLabel = computed(() => {
-      const labels = props.ticket.labels ?? [];
-      if (!labels.length) return '';
-      const names = new Intl.ListFormat('en', { type: 'conjunction' }).format(labels);
-      return `${labels.length === 1 ? 'label' : 'labels'} ${names}`;
-    });
+    const labelsLabel = computed(() => listed(props.ticket.labels, 'label'));
 
 The phone rules, added inside the `@media (max-width: 760px)` block after today's areas, which stay for a row with no labels:
 
