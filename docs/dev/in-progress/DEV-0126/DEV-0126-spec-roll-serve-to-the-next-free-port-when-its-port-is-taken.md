@@ -37,7 +37,7 @@ A new function in `serve.go` does the listening:
     // to tries ports in all. It returns the listener and the first error when every port was in use.
     func listenFrom(host string, port, tries int) (net.Listener, error)
 
-`RunE` calls `listenFrom(host, port, 1)` when the `--port` flag was given (`c.Flags().Changed("port")`), and `listenFrom(host, defaultPort, portTries)` otherwise, where `defaultPort = 7700` and `portTries = 20` are package variables a test replaces. The flag's default value stays `7700` and reads `defaultPort`. The check `errors.Is(err, syscall.EADDRINUSE)` that `RunE` uses today decides whether to try the next port. The out-of-range check on `--port` and the `usableHost` check stay before listening, unchanged.
+`RunE` calls `listenFrom(host, port, 1)` when the `--port` flag was given (`c.Flags().Changed("port")`), and `listenFrom(host, defaultPort, portTries)` otherwise, where `defaultPort = 7700` and `portTries = 20` are package variables a test replaces. The flag's default value stays `7700` and reads `defaultPort`. A helper `addressInUse(err error) bool` decides whether to try the next port, and `RunE` uses it for the in-use hint too. It matches `syscall.EADDRINUSE` and Winsock's `WSAEADDRINUSE` (`syscall.Errno(10048)`), since Go's `syscall.EADDRINUSE` on Windows is a value of Go's own that a socket error never equals. Tests replace the package variable `listen` (`net.Listen` by default) to see how many ports `listenFrom` tries. The out-of-range check on `--port` and the `usableHost` check stay before listening, unchanged.
 
 After listening, `RunE` compares the bound port with the default: when it rolled, `announce` receives the notice and prints it as an info line (`a.info`) right after the address line, before the warnings. The `--open` call already builds its URL from the bound port, so AC-8 needs no change beyond a test.
 
@@ -81,4 +81,4 @@ The ticket's checklist holds: CLI only, the startup notice, and the help text. N
 
 ## Amendments
 
-None yet.
+- 2026-11-15, review: Design changed from "The check `errors.Is(err, syscall.EADDRINUSE)` that `RunE` uses today decides whether to try the next port" to the `addressInUse` helper that also matches Winsock's `WSAEADDRINUSE`. On Windows the old check never matched, so `serve` would never roll there and showed the `--host` hint for a taken port.
