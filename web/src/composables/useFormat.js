@@ -1,4 +1,5 @@
 const DAY_ONLY = /^\d{4}-\d{2}-\d{2}$/;
+const LIST_FORMAT = new Intl.ListFormat('en', { type: 'conjunction' });
 
 const formatDay = (iso) => {
   return new Date(iso + (DAY_ONLY.test(iso) ? 'T00:00:00Z' : '')).toLocaleDateString('en-US', {
@@ -36,7 +37,7 @@ const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
 // The items as one phrase after their noun, "label web" or "labels web, cli, and docs"; empty for no items.
 const listed = (items, noun) => {
   if (!items?.length) return '';
-  const names = new Intl.ListFormat('en', { type: 'conjunction' }).format(items);
+  const names = LIST_FORMAT.format(items);
   return `${noun}${items.length === 1 ? '' : 's'} ${names}`;
 };
 
@@ -53,8 +54,8 @@ const listed = (items, noun) => {
  *   listed: (items: string[] | undefined, noun: string) => string,
  * }} The function that formats a date as a calendar day, the function that formats a date (with the time when it has
  *   one), the function that says how long ago a timestamp was ("just now", "3 hours ago", with `now` in milliseconds,
- *   the current time when omitted), the function that upper-cases the first letter, and the function that gives a
- *   count with its noun, plural unless the count is 1, and the function that gives items as one phrase after their
+ *   the current time when omitted), the function that upper-cases the first letter, the function that gives a
+ *   count with its noun, plural unless the count is 1, the function that gives items as one phrase after their
  *   noun ("label web", "labels web and cli"), empty when there are none.
  */
 export const useFormat = () => {

@@ -20,10 +20,10 @@ import { usePlanningRowMenu } from '@/composables/usePlanningRowMenu.js';
 import { useTicketRoute } from '@/composables/useTicketRoute.js';
 
 /**
- * One ticket in a Planning group: its type, code, title, labels, column, priority, assignee and points, as a row button that
- * opens the ticket in the drawer, with an actions button beside it. The actions button, a right click, the Menu key and
- * Shift+F10 open the row menu. The drag handle shows on hover and focus that the row can be dragged; the drag itself is
- * handled by the list the row is in.
+ * One ticket in a Planning group: its type, code, title, labels, column, priority, assignee and points, as a row button
+ * that opens the ticket in the drawer, with an actions button beside it. The actions button, a right click, the Menu key
+ * and Shift+F10 open the row menu. The drag handle shows on hover and focus that the row can be dragged; the drag itself
+ * is handled by the list the row is in.
  */
 const props = defineProps({
   /** The ticket: `code`, `title`, `type`, `labels`, `column`, `priority`, `assignee` and `points`. */
@@ -208,6 +208,7 @@ const labelsLabel = computed(() => listed(props.ticket.labels, 'label'));
 .planning-row-summary {
   grid-area: title;
   min-width: 0;
+  row-gap: var(--space-1);
 }
 
 .planning-row-title {

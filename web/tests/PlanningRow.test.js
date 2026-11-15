@@ -68,19 +68,27 @@ describe('PlanningRow accessible name', () => {
     expect(accessibleName()).toBe('Bug T-1 A title label web Todo high priority unassigned');
   });
 
-  it('names two and three labels as one phrase', async () => {
-    await mount(ticket({ type: 'bug', labels: ['web', 'cli'] }));
-    expect(accessibleName()).toBe('Bug T-1 A title labels web and cli Todo high priority unassigned');
-    app.unmount();
-    root.remove();
-    await mount(ticket({ type: 'bug', labels: ['web', 'cli', 'docs'] }));
-    expect(accessibleName()).toBe('Bug T-1 A title labels web, cli, and docs Todo high priority unassigned');
+  it.each([
+    [['web', 'cli'], 'labels web and cli'],
+    [['web', 'cli', 'docs'], 'labels web, cli, and docs'],
+  ])('names the labels %j as one phrase', async (labels, phrase) => {
+    await mount(ticket({ type: 'bug', labels }));
+    expect(accessibleName()).toBe(`Bug T-1 A title ${phrase} Todo high priority unassigned`);
+  });
+});
+
+describe('PlanningRow labels', () => {
+  afterEach(() => {
+    app?.unmount();
+    root?.remove();
   });
 
-  it('has no label phrase or chip without labels', async () => {
-    await mount(ticket({ type: 'bug', labels: [] }));
+  it.each([[{ labels: [] }], [{}]])('has no label phrase, chips or labelled grid for %j', async (extra) => {
+    await mount(ticket({ type: 'bug', ...extra }));
     expect(accessibleName()).toBe('Bug T-1 A title Todo high priority unassigned');
     expect(root.querySelectorAll('.chip').length).toBe(0);
+    expect(root.querySelector('.planning-row-labels')).toBeNull();
+    expect(root.querySelector('.planning-row-grid-labelled')).toBeNull();
   });
 
   it('draws one chip per label in order', async () => {
