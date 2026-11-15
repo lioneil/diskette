@@ -1,13 +1,13 @@
 ---
 title: Roll serve to the next free port when its port is taken
 type: feature
-priority: Low
+priority: Medium
 reporter: lioneil
 labels: [cli]
 points: 2
 created: 2026-11-06T01:17:05+08:00
-updated: 2026-11-15T16:29:21+08:00
-rank: 23946
+updated: 2026-11-15T17:01:25+08:00
+rank: 18423
 sprint: SPRINT-0005
 parent: DEV-0157
 links: {blocks: [DEV-0158]}
