@@ -89,22 +89,22 @@ The phone rules, added inside the `@media (max-width: 760px)` block after today'
 
 The labelled rule must win over today's `.planning-row-grid.planning-row-grid-handled` areas for a handled row: check its specificity and order, and that a handled, labelled row on a phone takes the labelled areas.
 
-- [ ] **Step 1: Write the failing tests.** In `web/tests/PlanningRow.test.js`, in the `PlanningRow accessible name` describe:
+- [x] **Step 1: Write the failing tests.** In `web/tests/PlanningRow.test.js`, in the `PlanningRow accessible name` describe:
   - `names one label after the title`: `ticket({ type: 'bug', labels: ['web'] })` gives `Bug T-1 A title label web Todo high priority unassigned`.
   - `names two and three labels as one phrase`: `labels: ['web', 'cli']` gives `... A title labels web and cli Todo ...`; `labels: ['web', 'cli', 'docs']` gives `... A title labels web, cli, and docs Todo ...`.
   - `has no label phrase or chip without labels`: `labels: []` gives `Bug T-1 A title Todo high priority unassigned`, and `root.querySelectorAll('.chip').length` is 0.
   - `draws one chip per label in order`: `labels: ['web', 'cli', 'docs']` gives chip texts `['web', 'cli', 'docs']` from `root.querySelectorAll('.planning-row-labels .chip')`.
-- [ ] **Step 2: Run them, watch them fail.** `cd web && npx vitest run tests/PlanningRow.test.js`: the label tests fail on the name, which has no phrase, and on the chip count.
-- [ ] **Step 3: Implement.** In `PlanningRow.vue`, import `LabelChip` from `@/components/ticket/LabelChip.vue`; add `labelsLabel`; replace the title `Block` with the `Flex` `.planning-row-summary` (`tag="span" wrap align="center" gap="small"`) holding the title `Block`, `<VisuallyHidden v-if="labelsLabel">{{ labelsLabel }}</VisuallyHidden>`, and `<Flex v-if="labelsLabel" tag="span" wrap gap="x-small" aria-hidden="true" class="planning-row-labels">` with `<LabelChip v-for="l in ticket.labels" :key="l" :label="l" size="small" />`. Add `'planning-row-grid-labelled': labelsLabel` to the `Grid`'s class list. In the styles, give `.planning-row-summary` `grid-area: title` and `min-width: 0` as well (the title `Block` keeps `min-width: 0`, `overflow-wrap: anywhere` and `grid-area: title`); add the phone rules above. Update the component's doc comment and the `ticket` prop's JSDoc to name the labels.
-- [ ] **Step 4: Run them, watch them pass.** `cd web && npx vitest run tests/PlanningRow.test.js`, then `npm run lint && npm run lint:rules && npm test && npm run build`.
-- [ ] **Step 5: Check in a browser.** Build with `make build` at the repo root, serve the scratch project from the User Testing Guide's Setup on a free port in the foreground, and look at the Planning page at 1440 px and 390 px, light and dark, with a row hovered, a row focused with the keyboard and a row menu open. Compare with the approved mockup. Stop the server before reporting.
-- [ ] **Step 6: Commit.** `feat(web): show a ticket's labels on its Planning row`
+- [x] **Step 2: Run them, watch them fail.** `cd web && npx vitest run tests/PlanningRow.test.js`: the label tests fail on the name, which has no phrase, and on the chip count.
+- [x] **Step 3: Implement.** In `PlanningRow.vue`, import `LabelChip` from `@/components/ticket/LabelChip.vue`; add `labelsLabel`; replace the title `Block` with the `Flex` `.planning-row-summary` (`tag="span" wrap align="center" gap="small"`) holding the title `Block`, `<VisuallyHidden v-if="labelsLabel">{{ labelsLabel }}</VisuallyHidden>`, and `<Flex v-if="labelsLabel" tag="span" wrap gap="x-small" aria-hidden="true" class="planning-row-labels">` with `<LabelChip v-for="l in ticket.labels" :key="l" :label="l" size="small" />`. Add `'planning-row-grid-labelled': labelsLabel` to the `Grid`'s class list. In the styles, give `.planning-row-summary` `grid-area: title` and `min-width: 0` as well (the title `Block` keeps `min-width: 0`, `overflow-wrap: anywhere` and `grid-area: title`); add the phone rules above. Update the component's doc comment and the `ticket` prop's JSDoc to name the labels.
+- [x] **Step 4: Run them, watch them pass.** `cd web && npx vitest run tests/PlanningRow.test.js`, then `npm run lint && npm run lint:rules && npm test && npm run build`.
+- [x] **Step 5: Check in a browser.** Build with `make build` at the repo root, serve the scratch project from the User Testing Guide's Setup on a free port in the foreground, and look at the Planning page at 1440 px and 390 px, light and dark, with a row hovered, a row focused with the keyboard and a row menu open. Compare with the approved mockup. Stop the server before reporting.
+- [x] **Step 6: Commit.** `feat(web): show a ticket's labels on its Planning row`
 
 ### Testing
 
-- [ ] **Unit** · `web/tests/PlanningRow.test.js`: the four tests above, and the three existing name tests unchanged.
-- [ ] **Feature** · N/A: the row's data and live updates are unchanged code; the browser check and the User Testing Guide cover the layout.
-- [ ] **Verification** · Spec VP-1, VP-2, VP-3 and VP-4.
+- [x] **Unit** · `web/tests/PlanningRow.test.js`: the four tests above, and the three existing name tests unchanged.
+- [x] **Feature** · N/A: the row's data and live updates are unchanged code; the browser check and the User Testing Guide cover the layout.
+- [x] **Verification** · Spec VP-1, VP-2, VP-3 and VP-4.
 
 ##### Manual *(covers VP-1, VP-2, VP-4)*
 
@@ -117,6 +117,7 @@ The labelled rule must win over today's `.planning-row-grid.planning-row-grid-ha
 
 ## User Testing Guide
 
+*Rehearsed 2026-11-15: driven once, 4 steps corrected and re-driven.*
 *Needs you: nothing.*
 
 ### Setup
@@ -152,11 +153,11 @@ The labelled rule must win over today's `.planning-row-grid.planning-row-grid-ha
 4. ABC-0003 "Keep the sort when the board reloads": expect no chip and a one-line row, as before this change.
 5. Open the Board (the sidebar's Board link) and compare ABC-0002's card: expect the same three chips with the same tints. Go back to the Planning page.
 6. Click the `server` chip on ABC-0002: expect ABC-0002 to open in the drawer. Close the drawer with Escape.
-7. Press Tab until a Sprint one row is focused, then Down to reach ABC-0002: expect focus to stay on the rows (the chips take no Tab stop) and the focused row to show its chips inside the focus ring.
+7. Press Tab until a Sprint one row is focused (ABC-0001 is the first, about 26 presses from a fresh load), then Down to reach ABC-0002: expect focus to stay on the rows (the chips take no Tab stop) and the focused row to show its chips inside the focus ring.
 8. Open ABC-0002's row menu with Shift+F10: expect the menu as today; close it with Escape.
-9. Switch to the dark theme in Settings and hover ABC-0002 and ABC-0005: expect the chips readable on the hover background in both themes (switch back to light and hover again).
-10. Narrow the window to 390 px (or use the browser's device toolbar at 390 by 844): expect each labelled row's chips on its third line after the column, wrapping under it for ABC-0005's four chips, ABC-0003 still three lines, and no sideways scroll.
-11. With a screen reader, or the browser's accessibility inspector, check ABC-0002's row button name: expect "Task ABC-0002 Move the drawer's document tabs into the ticket's own route so a reload keeps the open document labels web, server, and docs To do High priority unassigned 5 points" (the inspector's computed name).
+9. Switch to the dark theme (the gear in the top bar opens Settings, then Theme, Dark, then Close) and hover ABC-0002 and ABC-0005: expect the chips readable on the hover background in both themes (switch back to light and hover again).
+10. Narrow the window to 390 px (or use the browser's device toolbar at 390 by 844): expect each labelled row's chips on its third line after the column (ABC-0005's four chips fit on that line), ABC-0003 still three lines with no chip, and no sideways scroll.
+11. With a screen reader, or the browser's accessibility inspector, check ABC-0002's row button name: expect "Task ABC-0002 Move the drawer's document tabs into the ticket's own route so a reload keeps the open document labels web, server, and docs Todo High priority unassigned 5 points" (the inspector's computed name).
 12. In the second terminal run `dk edit ABC-0003 --label server`: expect ABC-0003 to show a `server` chip within a few seconds, with no reload.
 
 ### Cleanup
