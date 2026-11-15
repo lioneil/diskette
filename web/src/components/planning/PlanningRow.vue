@@ -10,6 +10,7 @@ import OverflowButton from '@/components/controls/OverflowButton.vue';
 import VisuallyHidden from '@/components/display/VisuallyHidden.vue';
 import Badge from '@/components/feedback/Badge.vue';
 import IconGripVertical from '@/components/icons/IconGripVertical.vue';
+import LabelChip from '@/components/ticket/LabelChip.vue';
 import PriorityMark from '@/components/ticket/PriorityMark.vue';
 import TypeGlyph from '@/components/ticket/TypeGlyph.vue';
 import { useAvatar } from '@/composables/useAvatar.js';
@@ -19,13 +20,13 @@ import { usePlanningRowMenu } from '@/composables/usePlanningRowMenu.js';
 import { useTicketRoute } from '@/composables/useTicketRoute.js';
 
 /**
- * One ticket in a Planning group: its type, code, title, column, priority, assignee and points, as a row button that
+ * One ticket in a Planning group: its type, code, title, labels, column, priority, assignee and points, as a row button that
  * opens the ticket in the drawer, with an actions button beside it. The actions button, a right click, the Menu key and
  * Shift+F10 open the row menu. The drag handle shows on hover and focus that the row can be dragged; the drag itself is
  * handled by the list the row is in.
  */
 const props = defineProps({
-  /** The ticket: `code`, `title`, `type`, `column`, `priority`, `assignee` and `points`. */
+  /** The ticket: `code`, `title`, `type`, `labels`, `column`, `priority`, `assignee` and `points`. */
   ticket: { type: Object, required: true },
   /** Whether the drag handle shows, on hover and focus. */
   handle: { type: Boolean, default: false },
@@ -36,7 +37,7 @@ const props = defineProps({
 });
 
 const { open } = useTicketRoute();
-const { cap, count } = useFormat();
+const { cap, count, listed } = useFormat();
 const { name } = useAvatar(() => props.ticket.assignee);
 const { toggleFor, menuFor, isOpenFor } = usePlanningRowMenu();
 const more = useTemplateRef('more');
@@ -44,6 +45,9 @@ const { onContextmenu, onKeydown } = useContextMenu(() => menuFor(props.ticket.c
 
 /** The ticket's points as a phrase, "1 point" or "3 points", for the badge's tooltip and the row's name. */
 const pointsLabel = computed(() => count(props.ticket.points, 'point'));
+
+/** The ticket's labels as a phrase, "label web" or "labels web and cli", for the row's name. */
+const labelsLabel = computed(() => listed(props.ticket.labels, 'label'));
 </script>
 
 <template>
@@ -70,7 +74,10 @@ const pointsLabel = computed(() => count(props.ticket.points, 'point'));
         "
         phone-template="auto auto minmax(0, 1fr) auto auto 26px"
         gap="small"
-        :class="['planning-row-grid', { 'planning-row-grid-handled': handle }]"
+        :class="[
+          'planning-row-grid',
+          { 'planning-row-grid-handled': handle, 'planning-row-grid-labelled': labelsLabel },
+        ]"
       >
         <Flex v-if="handle" tag="span" inline gap="none" aria-hidden="true" class="planning-row-handle">
           <IconGripVertical size="default" />
@@ -80,7 +87,13 @@ const pointsLabel = computed(() => count(props.ticket.points, 'point'));
           <VisuallyHidden>{{ cap(ticket.type) }}</VisuallyHidden>
         </Flex>
         <Block tag="span" class="planning-row-code">{{ ticket.code }}</Block>
-        <Block tag="span" class="planning-row-title">{{ ticket.title }}</Block>
+        <Flex tag="span" wrap align="center" gap="small" class="planning-row-summary">
+          <Block tag="span" class="planning-row-title">{{ ticket.title }}</Block>
+          <VisuallyHidden v-if="labelsLabel">{{ labelsLabel }}</VisuallyHidden>
+          <Flex v-if="labelsLabel" tag="span" wrap gap="x-small" aria-hidden="true" class="planning-row-labels">
+            <LabelChip v-for="l in ticket.labels" :key="l" :label="l" size="small" />
+          </Flex>
+        </Flex>
         <ColumnStatus class="planning-row-status" :column="ticket.column" />
         <Flex tag="span" inline gap="none" class="planning-row-priority">
           <PriorityMark :level="ticket.priority" />
@@ -192,6 +205,11 @@ const pointsLabel = computed(() => count(props.ticket.points, 'point'));
   font-variant-numeric: tabular-nums;
 }
 
+.planning-row-summary {
+  grid-area: title;
+  min-width: 0;
+}
+
 .planning-row-title {
   grid-area: title;
   min-width: 0;
@@ -248,6 +266,25 @@ const pointsLabel = computed(() => count(props.ticket.points, 'point'));
       'title title title title title title'
       'status status status status status status';
     padding: 8px;
+  }
+
+  .planning-row-summary {
+    display: contents;
+  }
+
+  .planning-row-labels {
+    grid-area: labels;
+  }
+
+  .planning-row-grid.planning-row-grid-labelled {
+    grid-template-areas:
+      'glyph code . priority assignee points'
+      'title title title title title title'
+      'status status labels labels labels labels';
+  }
+
+  .planning-row-grid-labelled .planning-row-status {
+    min-width: 0;
   }
 
   .planning-row-handle {
