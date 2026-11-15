@@ -1,8 +1,22 @@
 ---
 name: Epics
-state: planned
+state: active
 start: 2026-11-16
 end: 2026-11-20
+committed:
+  - {code: DEV-0060, points: 2}
+  - {code: DEV-0076, points: 1}
+  - {code: DEV-0079, points: 3}
+  - {code: DEV-0114, points: 5}
+  - {code: DEV-0126, points: 2}
+  - {code: DEV-0132, points: 3}
+  - {code: DEV-0144, points: 2}
+  - {code: DEV-0145, points: 3}
+  - {code: DEV-0146, points: 5}
+  - {code: DEV-0147, points: 3}
+  - {code: DEV-0148, points: 5}
+  - {code: DEV-0149, points: 2}
+  - {code: DEV-0160, points: 2}
 ---
 
 ## Goal
