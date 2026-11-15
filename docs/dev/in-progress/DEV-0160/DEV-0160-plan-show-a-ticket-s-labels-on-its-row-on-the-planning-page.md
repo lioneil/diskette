@@ -12,7 +12,7 @@
 - No em dash or en dash anywhere, comments included.
 - A new `Flex` or `Grid` that replaces markup with no gap passes `gap="none"`: `makeLayoutProps` defaults `gap` to `default` (12 px). The two new `Flex`es here pass `small` and `x-small`.
 - Never add a class, a lint suppression or a rule exception only to make lint pass.
-- Classes are named after the component in whole words: `planning-row-summary`, `planning-row-labels`. Neither exists in `web/src` today (`grep -rn "planning-row-summary\|planning-row-labels" web/src` is empty).
+- Classes are named after the component in whole words: `planning-row-summary`, `planning-row-labels`, `planning-row-grid-labelled`. None exists in `web/src` today (`grep -rn "planning-row-summary\|planning-row-labels\|planning-row-grid-labelled" web/src` is empty).
 - Every visible change is the one the approved mockup shows; any other visible difference is a regression.
 - Check in a real browser before hand-off: hover, focus, an open row menu, the dark theme and 390 px.
 - `cd web && npm run lint && npm run lint:rules && npm test && npm run build` pass.
@@ -23,7 +23,7 @@
   - Props: none added. The `ticket` prop's JSDoc gains `labels` in its field list.
   - Reuse: `LabelChip` (`web/src/components/ticket/LabelChip.vue`) in a `Flex wrap gap="x-small"`, as `KanbanCard.vue` draws its labels in its template; `VisuallyHidden` for the spoken phrase, as the row already does for the type, priority, assignee and points. No list helper exists (`useFormat.js` has `count` and `cap` only), so the phrase uses `Intl.ListFormat` in the row's computed; one caller does not earn a helper.
   - Tier and composition: molecule, unchanged tier. New children: a `Flex tag="span" wrap align="center" gap="small"` (`.planning-row-summary`) holding `Block tag="span"` (`.planning-row-title`, as today), `VisuallyHidden` and a `Flex tag="span" wrap gap="x-small" aria-hidden="true"` (`.planning-row-labels`) of `LabelChip size="small"`. Every element inside the row button is a `span`, since a button holds phrasing content only; `Chip.vue` renders a `Sheet tag="span"`.
-  - Classes: `.planning-row-summary` (grid area `title`; `display: contents` at 760 px and below) and `.planning-row-labels` (grid area `labels` at 760 px and below), both searched in `web/src` and unused. `.planning-row-title` keeps `grid-area: title`, which takes effect only on a phone, where its parent is `display: contents`.
+  - Classes: `.planning-row-summary` (grid area `title`; `display: contents` at 760 px and below), `.planning-row-labels` (grid area `labels` at 760 px and below) and the grid modifier `.planning-row-grid-labelled` (line 3 areas with labels, on a phone), each searched in `web/src` and unused. `.planning-row-title` keeps `grid-area: title`, which takes effect only on a phone, where its parent is `display: contents`.
   - Events and docs: no emits; the `ticket` prop's JSDoc and the component's doc comment name the labels; `labelsLabel` gets a one-line comment, as `pointsLabel` has.
   - Icons: none.
   - Shared defaults: none changed.
@@ -41,7 +41,7 @@
 
 ## Phase 0: Mockup and shape
 
-The mockup at `docs/dev/in-progress/DEV-0160/progress/mockup/index.html` (gitignored) and the pseudo-code shape of `PlanningRow.vue` in `docs/dev/in-progress/DEV-0160/progress/shapes.md` are approved by the user before Task 1 starts.
+The mockup at `docs/dev/in-progress/DEV-0160/progress/mockup/index.html` (gitignored) and the pseudo-code shape of `PlanningRow.vue` in `docs/dev/in-progress/DEV-0160/progress/shapes.md` are approved by the user before Task 1 starts. Approved on 2026-11-15.
 
 ## Phase 1: Labels on the row
 
@@ -72,18 +72,19 @@ The phrase, since the singular and the join are the decision:
       return `${labels.length === 1 ? 'label' : 'labels'} ${names}`;
     });
 
-The phone grid, replacing the `@media (max-width: 760px)` areas, with the status's minimum dropped there:
+The phone rules, added inside the `@media (max-width: 760px)` block after today's areas, which stay for a row with no labels:
 
-    .planning-row-grid,
-    .planning-row-grid.planning-row-grid-handled {
+    .planning-row-summary { display: contents; }
+    .planning-row-labels { grid-area: labels; }
+    .planning-row-grid.planning-row-grid-labelled {
       grid-template-areas:
         'glyph code . priority assignee points'
         'title title title title title title'
         'status status labels labels labels labels';
     }
-    .planning-row-summary { display: contents; }
-    .planning-row-labels { grid-area: labels; }
-    .planning-row-status { min-width: 0; }
+    .planning-row-grid-labelled .planning-row-status { min-width: 0; }
+
+The labelled rule must win over today's `.planning-row-grid.planning-row-grid-handled` areas for a handled row: check its specificity and order, and that a handled, labelled row on a phone takes the labelled areas.
 
 - [ ] **Step 1: Write the failing tests.** In `web/tests/PlanningRow.test.js`, in the `PlanningRow accessible name` describe:
   - `names one label after the title`: `ticket({ type: 'bug', labels: ['web'] })` gives `Bug T-1 A title label web Todo high priority unassigned`.
@@ -91,7 +92,7 @@ The phone grid, replacing the `@media (max-width: 760px)` areas, with the status
   - `has no label phrase or chip without labels`: `labels: []` gives `Bug T-1 A title Todo high priority unassigned`, and `root.querySelectorAll('.chip').length` is 0.
   - `draws one chip per label in order`: `labels: ['web', 'cli', 'docs']` gives chip texts `['web', 'cli', 'docs']` from `root.querySelectorAll('.planning-row-labels .chip')`.
 - [ ] **Step 2: Run them, watch them fail.** `cd web && npx vitest run tests/PlanningRow.test.js`: the label tests fail on the name, which has no phrase, and on the chip count.
-- [ ] **Step 3: Implement.** In `PlanningRow.vue`, import `LabelChip` from `@/components/ticket/LabelChip.vue`; add `labelsLabel`; replace the title `Block` with the `Flex` `.planning-row-summary` (`tag="span" wrap align="center" gap="small"`) holding the title `Block`, `<VisuallyHidden v-if="labelsLabel">{{ labelsLabel }}</VisuallyHidden>`, and `<Flex v-if="labelsLabel" tag="span" wrap gap="x-small" aria-hidden="true" class="planning-row-labels">` with `<LabelChip v-for="l in ticket.labels" :key="l" :label="l" size="small" />`. In the styles, move `grid-area: title` and `min-width: 0` to `.planning-row-summary` as well (the title `Block` keeps `min-width: 0`, `overflow-wrap: anywhere` and `grid-area: title`); add the phone rules above. Update the component's doc comment and the `ticket` prop's JSDoc to name the labels.
+- [ ] **Step 3: Implement.** In `PlanningRow.vue`, import `LabelChip` from `@/components/ticket/LabelChip.vue`; add `labelsLabel`; replace the title `Block` with the `Flex` `.planning-row-summary` (`tag="span" wrap align="center" gap="small"`) holding the title `Block`, `<VisuallyHidden v-if="labelsLabel">{{ labelsLabel }}</VisuallyHidden>`, and `<Flex v-if="labelsLabel" tag="span" wrap gap="x-small" aria-hidden="true" class="planning-row-labels">` with `<LabelChip v-for="l in ticket.labels" :key="l" :label="l" size="small" />`. Add `'planning-row-grid-labelled': labelsLabel` to the `Grid`'s class list. In the styles, give `.planning-row-summary` `grid-area: title` and `min-width: 0` as well (the title `Block` keeps `min-width: 0`, `overflow-wrap: anywhere` and `grid-area: title`); add the phone rules above. Update the component's doc comment and the `ticket` prop's JSDoc to name the labels.
 - [ ] **Step 4: Run them, watch them pass.** `cd web && npx vitest run tests/PlanningRow.test.js`, then `npm run lint && npm run lint:rules && npm test && npm run build`.
 - [ ] **Step 5: Check in a browser.** Build with `make build` at the repo root, serve the scratch project from the User Testing Guide's Setup on a free port in the foreground, and look at the Planning page at 1440 px and 390 px, light and dark, with a row hovered, a row focused with the keyboard and a row menu open. Compare with the approved mockup. Stop the server before reporting.
 - [ ] **Step 6: Commit.** `feat(web): show a ticket's labels on its Planning row`
