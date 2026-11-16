@@ -27,6 +27,7 @@ import TicketMeta from './TicketMeta.vue';
 import TicketTitle from './TicketTitle.vue';
 import BodyEditor from '@/components/ticket/BodyEditor.vue';
 import TicketOffline from '@/components/ticket/TicketOffline.vue';
+import EpicTickets from '@/components/ticket/EpicTickets.vue';
 import TicketLinks from '@/components/ticket/TicketLinks.vue';
 import TicketComments from '@/components/ticket/TicketComments.vue';
 import { useCoverFocus } from '@/composables/useCoverFocus.js';
@@ -181,6 +182,9 @@ useDrawerShortcuts({
             <template #footer>
               <Block v-if="shown.links?.length || canWrite" tag="section" class="item-detail-section">
                 <TicketLinks :items="shown.links || []" :code="shown.code" :writes="writes" />
+              </Block>
+              <Block v-if="shown.type === 'epic'" tag="section" class="item-detail-section">
+                <EpicTickets :epic="shown" :writable="canWrite" />
               </Block>
               <Block v-if="docs.length || canWrite" tag="section" class="item-detail-section">
                 <SectionHeader
