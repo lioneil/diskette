@@ -109,7 +109,8 @@ describe('PlanningMainWindow filter and sort', () => {
     planning.state = 'ready';
     await mount({ canWrite: false, tickets: [ticket('PLN-0001')] });
     const { usePlanningView } = await import('@/composables/usePlanningView.js');
-    for (const name of ['Type', 'Priority', 'Assignee', 'Label', 'Column', 'Epic']) expect(buttonNamed(name)).toBeTruthy();
+    for (const name of ['Type', 'Priority', 'Assignee', 'Label', 'Column', 'Epic'])
+      expect(buttonNamed(name)).toBeTruthy();
     expect(root.querySelector('button[aria-label^="Sort by"]')).not.toBeNull();
     usePlanningView().pickSort('priority');
     await nextTick();
