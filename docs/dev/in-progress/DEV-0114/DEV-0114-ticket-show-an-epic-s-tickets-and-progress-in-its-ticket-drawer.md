@@ -49,7 +49,7 @@ N/A: no Settings modal entry. The collapsed sections are remembered in browser s
 
 #### Keyboard shortcut
 
-`Shift+C` with the drawer open on an epic opens New ticket with the Epic field fixed to that epic; plain `C` keeps opening New ticket with no epic. The collapsing has no shortcut. Checked against `web/src/composables/useShortcutTable.js`, where the drawer's keys are `E`, `M`, `A`, `P`, `L`, `Y`, `Shift+Y`, `.`, `J`, `K`, `R` and `1` to `9`, and no browser reserves `Shift+C` without a modifier. The drawer group of the Keyboard shortcuts modal gains the row "New ticket in this epic", shown as needing write access.
+`Shift+C` with the drawer open on an epic opens New ticket with the Epic field fixed to that epic; plain `C` keeps opening New ticket with no epic. The collapsing has no shortcut. Checked against `web/src/composables/useShortcutTable.js`, where the drawer's keys are `E`, `M`, `A`, `P`, `L`, `Y`, `Shift+Y`, `.`, `J`, `K`, `R` and `1` to `9`, and no browser reserves `Shift+C` without a modifier. The drawer group of the Keyboard shortcuts modal gains the row "New ticket in this epic", listed as a write row, which a viewer without write access does not see.
 
 #### Context menu entry
 
