@@ -1,0 +1,89 @@
+---
+title: Show only the active sprint's tickets on the board
+type: feature
+priority: High
+reporter: lioneil
+labels: [web]
+points: 8
+created: 2026-11-16T10:01:11+08:00
+updated: 2026-11-16T10:01:11+08:00
+links: {relates: [DEV-0086]}
+---
+
+### Goal
+
+**As someone working the current sprint on the board**, _I want the board to show only the active sprint's tickets, with a nudge to plan a sprint when none is active_, **so that** _the board is the sprint's working surface and I never have to filter it down to the sprint first_.
+
+### Need / Pain / Gain
+
+Today the board shows every ticket, and the sprint is one filter among others: the board's Sprint filter menu (`useBoardFilters.js`, key `sprint`) and the app bar sprint popover's "Show only its tickets" / "Show every ticket" button (`SprintDetails.vue`, `useSprintFilter`'s `toggleFilter`). Working the sprint means turning that filter on, and the board falls back to every ticket whenever the filter is cleared. Asked for by the user on 2026-11-16.
+
+### Business Value
+
+The board answers one question, what the active sprint holds and where each ticket is, with no setup; the whole backlog is reached on its own page.
+
+### Feature checklist
+
+#### Settings entry
+
+None added. Open question: the Done lane's window preference (`useDoneWindow.js`, "sprint or days", stored in `web/src/preferences.js`) may lose its sprint choice once the board holds one sprint; decide in the design.
+
+#### Keyboard shortcut
+
+Unchanged. The Plan a sprint nudge runs the existing Plan a sprint command (`useCommands.js`, key `N`).
+
+#### Context menu entry
+
+The drawer header's sprint menu loses its "Show SPRINT-XXXX on the board" item for any sprint but the active one, since the board shows no other (`useTicketBreadcrumbs.js`, `menus`, the `BOARD` key).
+
+#### Keyboard navigation
+
+The empty state's Plan a sprint button is the first Tab stop on the board when no sprint is active; Enter or Space opens the Plan a sprint dialog, and focus returns to the button when the dialog closes without planning.
+
+#### Accessibility
+
+The empty state has a heading and text a screen reader reads in order; the nudge is a real button with the accessible name "Plan a sprint"; contrast holds in both themes.
+
+#### Components and styling
+
+The empty state reuses the board's existing empty state component and pattern (`EmptyState`, as `PlanningNoMatch.vue` and `PlanningMainWindow.vue` use it). The sprint filter menu and the popover's Show button are removed. A mockup of the board with no active sprint, at 1440 px and 390 px in both themes, is approved before the build.
+
+#### Responsive layout
+
+At 390 px the empty state and its button fit the width with no sideways page scroll; the lanes keep today's phone layout when a sprint is active.
+
+#### Read-only board
+
+A viewer sees the active sprint's tickets, or the empty state with no Plan a sprint button (a viewer cannot plan) and a line that no sprint is active.
+
+#### Empty, loading and error states
+
+No active sprint: the empty state "No active sprint" with "Plan a sprint to start working on the board." and the Plan a sprint button. An active sprint with no tickets: the lanes show their own empty copy, as today. A board URL that still carries `?sprint[0]=...` loads the active sprint and drops the parameter.
+
+#### Live updates
+
+A sprint started, completed or edited from the CLI, an agent or another browser changes the board without a reload: starting one replaces the empty state with its lanes, completing it shows the empty state, and a ticket added to or taken out of the active sprint appears or leaves.
+
+#### CLI, MCP and API parity
+
+Browser only: `diskette list sprint=current` and the MCP `ticket_search` query `sprint=current` already list the active sprint's tickets.
+
+#### Bulk operations
+
+N/A: the change is to what the board shows.
+
+#### Documentation
+
+The README's board section, and the keyboard shortcuts modal if a filter shortcut named the sprint.
+
+### Out of Scope
+
+- The Tickets page, which becomes the only view of every ticket whatever its sprint: DEV-0086.
+- The Planning page, which keeps every sprint and the Backlog.
+
+### Additional information
+
+- Source: the user's request on 2026-11-16: "The board page will exclusively show current sprint only. If no current sprint is active, we show an EmptyState on the board and a nudge to Plan a Sprint. Removing any filtering related to sprints and the appbar's sprint button will no longer have the "Show all/Show sprint only" button. The only way to view all tickets, regardless of sprint association is a new page called "Tickets"."
+- Design: the mockup is approved before the build (Components and styling).
+- Related: DEV-0086 (the Tickets page) should ship first or with this ticket, since this one removes the board's view of every ticket. Code that reads the board's sprint filter today: `useBoardFilters.js`, `useSprintFilter.js`, `SprintDetails.vue`, `useTicketView.js`, `useTicketBreadcrumbs.js`, `useDoneLane.js`, `useDoneWindow.js`, `useDrawerShortcuts.js`, `useShortcutTable.js`, `useSprintDialog.js`.
+- Open questions: the Done lane's sprint or days window (Settings entry); whether a ticket in no sprint that is in progress has anywhere to show besides the Tickets page.
