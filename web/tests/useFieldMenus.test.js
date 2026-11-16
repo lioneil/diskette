@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { useFieldMenus } from '@/composables/useFieldMenus.js';
 
-const { typeItems, priorityItems, laneItems, assigneeItems, sprintItems } = useFieldMenus();
+const { typeItems, priorityItems, laneItems, assigneeItems, sprintItems, epicItems } = useFieldMenus();
 
 const keys = (items) => items.map((it) => it.key);
 const checked = (items) => items.filter((it) => it.checked).map((it) => it.key);
@@ -38,5 +38,36 @@ describe('useFieldMenus', () => {
     const items = sprintItems(sprints, 'S-2');
     expect(items.map((it) => it.label)).toEqual(['S-2 Now', 'S-3 Next', 'No sprint']);
     expect(checked(items)).toEqual(['S-2']);
+  });
+
+  describe('epicItems', () => {
+    const tickets = [
+      { code: 'E-1', type: 'epic', title: 'Checkout' },
+      { code: 'T-1', type: 'task', title: 'Pay' },
+      { code: 'E-2', type: 'epic', title: 'Search' },
+    ];
+
+    it('lists the epics, then No epic, and marks the current one', () => {
+      const items = epicItems(tickets, 'E-2');
+      expect(keys(items)).toEqual(['E-1', 'E-2', '']);
+      expect(items.map((it) => it.label)).toEqual(['E-1 Checkout', 'E-2 Search', 'No epic']);
+      expect(checked(items)).toEqual(['E-2']);
+    });
+
+    it('leaves out the ticket named by except', () => {
+      expect(keys(epicItems(tickets, '', 'E-1'))).toEqual(['E-2', '']);
+    });
+
+    it('marks No epic when there is no current epic', () => {
+      expect(checked(epicItems(tickets, ''))).toEqual(['']);
+    });
+
+    it('lists only No epic for a project with no epic', () => {
+      expect(keys(epicItems([tickets[1]], ''))).toEqual(['']);
+    });
+
+    it('marks nothing for a current epic it does not list', () => {
+      expect(checked(epicItems(tickets, 'E-9'))).toEqual([]);
+    });
   });
 });

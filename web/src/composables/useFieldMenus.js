@@ -18,9 +18,11 @@ const mark = (items, current) => items.map((it) => ({ ...it, checked: it.key ===
  *   laneItems: (columns: import('@/api/meta.js').Column[], current: string) => import('@/composables/useDropMenu.js').MenuItem[],
  *   assigneeItems: (team: import('@/api/meta.js').Member[], current: string) => import('@/composables/useDropMenu.js').MenuItem[],
  *   sprintItems: (sprints: import('@/api/sprints.js').Sprint[], current: string) => import('@/composables/useDropMenu.js').MenuItem[],
+ *   epicItems: (tickets: import('@/api/tickets.js').Ticket[], current: string, except?: string) => import('@/composables/useDropMenu.js').MenuItem[],
  * }} The function that marks the item whose key is current as the chosen one, and the functions that list the items
  *   of the type, priority, lane (a hidden column takes no new tickets, and each lane carries its status dot), assignee
- *   (a member without a handle cannot be assigned) and sprint (only a planned or an active sprint takes tickets) menus.
+ *   (a member without a handle cannot be assigned) and sprint (only a planned or an active sprint takes tickets) menus,
+ *   and of the epic menu (every epic but the ticket named by except, then No epic).
  */
 export const useFieldMenus = () => {
   const { cap } = useFormat();
@@ -69,5 +71,17 @@ export const useFieldMenus = () => {
       current,
     );
 
-  return { mark, typeItems, priorityItems, laneItems, assigneeItems, sprintItems };
+  // Every epic but the ticket named by except (a ticket cannot be its own parent), then No epic.
+  const epicItems = (tickets, current, except = '') =>
+    mark(
+      [
+        ...tickets
+          .filter((x) => x.type === 'epic' && x.code !== except)
+          .map((x) => ({ key: x.code, label: `${x.code} ${x.title}` })),
+        { key: '', label: 'No epic' },
+      ],
+      current,
+    );
+
+  return { mark, typeItems, priorityItems, laneItems, assigneeItems, sprintItems, epicItems };
 };
