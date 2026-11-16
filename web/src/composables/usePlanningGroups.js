@@ -42,18 +42,18 @@ export const usePlanningGroups = () => {
   const resolved = computed(() => new Set(columns.value.filter((c) => c.resolved).map((c) => c.name)));
   const isOpen = (ticket) => !resolved.value.has(ticket.column);
 
-  const plannable = computed(() => ordered.value.filter((t) => t.type !== 'epic'));
+  const withoutEpics = computed(() => ordered.value.filter((t) => t.type !== 'epic'));
 
   const bySprint = computed(() => {
     const map = new Map();
-    for (const ticket of plannable.value) {
+    for (const ticket of withoutEpics.value) {
       if (!ticket.sprint) continue;
       if (!map.has(ticket.sprint)) map.set(ticket.sprint, []);
       map.get(ticket.sprint).push(ticket);
     }
     return map;
   });
-  const backlogRows = computed(() => plannable.value.filter((t) => !t.sprint && isOpen(t)));
+  const backlogRows = computed(() => withoutEpics.value.filter((t) => !t.sprint && isOpen(t)));
 
   const active = computed(() => sprints.value.find((s) => s.state === 'active') ?? null);
   // A sprint whose state is neither active nor closed is planned, as the server reads it.

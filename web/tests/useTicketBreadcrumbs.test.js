@@ -93,6 +93,14 @@ describe('the breadcrumbs', () => {
     expect(menus.value.epic).toBeNull();
   });
 
+  it('gives an epic no sprint menu', () => {
+    expect(setup({ type: 'epic' }).menus.value.sprint).toBeNull();
+  });
+
+  it('gives an epic left in a sprint no sprint menu', () => {
+    expect(setup({ type: 'epic', sprint: 'SPRINT-0005' }).menus.value.sprint).toBeNull();
+  });
+
   it('lists Show on the board, then the planned and active sprints and No sprint', () => {
     const items = setup({ sprint: 'SPRINT-0005' }).menus.value.sprint;
     expect(items.map((i) => i.key)).toEqual(['#board', 'SPRINT-0004', 'SPRINT-0005', '']);
