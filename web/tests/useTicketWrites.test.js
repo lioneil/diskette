@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { editTicket, moveTicket } from '@/api/tickets.js';
+import { createTicket, editTicket, moveTicket } from '@/api/tickets.js';
 import { useBoardView } from '@/composables/useBoardView.js';
 import { useBoard } from '@/composables/useBoard.js';
 import { useMeta } from '@/composables/useMeta.js';
@@ -7,7 +7,7 @@ import { usePlanningGroups } from '@/composables/usePlanningGroups.js';
 import { useToast } from '@/composables/useToast.js';
 import { useTicketWrites } from '@/composables/useTicketWrites.js';
 
-vi.mock('@/api/tickets.js', () => ({ editTicket: vi.fn(), moveTicket: vi.fn() }));
+vi.mock('@/api/tickets.js', () => ({ createTicket: vi.fn(), editTicket: vi.fn(), moveTicket: vi.fn() }));
 
 const card = (code, column, rank) => ({
   code,
@@ -39,6 +39,27 @@ describe('useTicketWrites', () => {
     expect(moveTicket.mock.calls.map((c) => c[2])).toEqual([1, 2]);
     answers[1]();
     await second;
+  });
+
+  describe('the toast of a create', () => {
+    const saved = card('ABC-0101', 'todo', 1);
+
+    beforeEach(() => {
+      useBoard().tickets.value = [];
+      useToast().toasts.value = [];
+      createTicket.mockResolvedValue(saved);
+    });
+
+    it('toasts "Created" with the new code by default', async () => {
+      await useTicketWrites().create({ title: 'New' });
+      expect(useToast().toasts.value.at(-1).message).toBe('Created ABC-0101');
+    });
+
+    it('toasts the message the caller builds', async () => {
+      await useTicketWrites().create({ title: 'New' }, (s) => `${s.code} added to ABC-0094`);
+      expect(useToast().toasts.value.at(-1).message).toBe('ABC-0101 added to ABC-0094');
+      expect(useBoard().tickets.value.map((t) => t.code)).toEqual(['ABC-0101']);
+    });
   });
 
   describe('the toast of a move', () => {

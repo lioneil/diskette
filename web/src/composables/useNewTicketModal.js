@@ -1,4 +1,5 @@
 import { computed, effectScope, ref, watch } from 'vue';
+import { useAnnounce } from '@/composables/useAnnounce.js';
 import { useBoard } from '@/composables/useBoard.js';
 import { useFieldMenus } from '@/composables/useFieldMenus.js';
 import { useMeta } from '@/composables/useMeta.js';
@@ -48,7 +49,8 @@ const wire = () => {
 
 /**
  * Provides the New ticket modal: opening it for a lane, the menus of its fields and creating the ticket, which then
- * opens in the drawer over the page showing. A component calls this in its setup, where the router is available.
+ * opens in the drawer over the page showing, unless the epic the preset fixed is the ticket the drawer shows: then the
+ * drawer stays on that epic and a toast and an announcement name the new ticket. A component calls this in its setup, where the router is available.
  * The lane and the fields are shared by the lane's button and the modal. A preset passed to open fixes the fields it
  * names: they start at the preset's values and are disabled until the next open. An empty sprint in the preset fixes the
  * sprint at No sprint, and a parent fixes the epic.
@@ -75,14 +77,16 @@ const wire = () => {
  *   choice (an epic clears the sprint and the parent), the function that tells whether a field is disabled (the Sprint and Epic fields are, while
  *   the type is epic, and any field the preset names is), the function that opens the modal for a lane (the first shown
  *   lane when that lane is not shown) with an optional preset of fields to start with and fix, the function that closes
- *   it, and the function that creates the ticket.
+ *   it, and the function that creates the ticket (it leaves the drawer on the epic when the epic was fixed by the preset
+ *   and is the open ticket, else it opens the new ticket).
  */
 export const useNewTicketModal = () => {
   if (!scope) {
     scope = effectScope(true);
     scope.run(wire);
   }
-  const { open: openTicket } = useTicketRoute();
+  const { open: openTicket, code: openCode } = useTicketRoute();
+  const { announce } = useAnnounce();
   const overlay = useOverlay();
   const { meta } = useMeta();
   const { sprints, loadSprints } = useSprints();
@@ -166,10 +170,14 @@ export const useNewTicketModal = () => {
     if (f.parent) fields.parent = f.parent;
     isBusy.value = true;
     try {
-      const saved = await create(fields);
+      // A create from the epic's own drawer leaves that epic open and says where the ticket went.
+      const stay = fixed.value.includes('parent') && !!f.parent && openCode.value === f.parent;
+      const said = (saved) => `${saved.code} added to ${f.parent}`;
+      const saved = await create(fields, stay ? said : undefined);
       if (!saved) return;
       close();
-      openTicket(saved.code);
+      if (stay) announce(said(saved));
+      else openTicket(saved.code);
     } finally {
       isBusy.value = false;
     }

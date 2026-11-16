@@ -129,7 +129,7 @@ const fail = (e) => toast(e.message, 'warning');
  *   setFields: (code: string, fields: object, said: string, keepalive?: boolean) => Promise<import('@/api/tickets.js').Ticket | null>,
  *   saveEdit: (code: string, fields: object, hash: string, said: string, action?: { label: string, run: () => void }) => Promise<{ saved?: import('@/api/tickets.js').Ticket, conflict?: import('@/api/client.js').ApiError, error?: import('@/api/client.js').ApiError }>,
  *   move: (code: string, column: string, position: number | null, keepalive?: boolean, said?: string) => Promise<import('@/api/tickets.js').Ticket | null>,
- *   create: (fields: object) => Promise<import('@/api/tickets.js').Ticket | null>,
+ *   create: (fields: object, message?: (saved: import('@/api/tickets.js').Ticket) => string) => Promise<import('@/api/tickets.js').Ticket | null>,
  *   link: (code: string, kind: string, target: string) => Promise<boolean>,
  *   unlink: (code: string, shownLink: import('@/api/tickets.js').Link) => Promise<boolean>,
  *   addDoc: (code: string, kind: string) => Promise<import('@/api/tickets.js').DocFile | null>,
@@ -146,7 +146,8 @@ const fail = (e) => toast(e.message, 'warning');
  *   error }), the function that moves a card to a position in a lane, or with a null position into the column keeping
  *   its rank (the card and the neighbors whose ranks change show at once and go back when the server refuses, said is the
  *   toast on success, the empty string makes none, and the default says where the card went), the function that
- *   creates a ticket from fields and puts its card at the bottom of its lane, the functions that link two tickets,
+ *   creates a ticket from fields and puts its card at the bottom of its lane (the toast reads message(saved) when the
+ *   caller gives one, else Created and the code), the functions that link two tickets,
  *   remove a link the drawer shows (a link the other ticket holds, shown as blocked-by or duplicated-by, is removed from
  *   that ticket's file) and add a document of a
  *   kind (each resolves whether it succeeded, or the document), the functions that archive and delete a ticket and
@@ -282,13 +283,13 @@ export const useTicketWrites = (open = null) => {
     }
   };
 
-  // Creates a ticket from fields and puts its card at the bottom of its lane.
-  const create = async (fields) => {
+  // Creates a ticket from fields and puts its card at the bottom of its lane; the toast is message(saved) when given.
+  const create = async (fields, message) => {
     try {
       const saved = await run('', () => createTicket(fields));
       // CARD_KEYS lists every required field of a ticket.
       tickets.value = [...tickets.value, /** @type {import('@/api/tickets.js').Ticket} */ (pick(saved, CARD_KEYS))];
-      toast(`Created ${saved.code}`);
+      toast(message ? message(saved) : `Created ${saved.code}`);
       return saved;
     } catch (e) {
       fail(e);

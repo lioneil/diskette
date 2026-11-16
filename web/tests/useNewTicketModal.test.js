@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { ref } from 'vue';
 
-const { route, push, create, sprints, board } = vi.hoisted(() => ({
+const { route, push, create, close, announce, sprints, board } = vi.hoisted(() => ({
   sprints: { value: [] },
   board: {
     tickets: [
@@ -12,13 +12,16 @@ const { route, push, create, sprints, board } = vi.hoisted(() => ({
   },
   route: { path: '/board', params: {}, query: {} },
   push: vi.fn(),
+  close: vi.fn(),
+  announce: vi.fn(),
   create: vi.fn().mockResolvedValue({ code: 'DEV-0137' }),
 }));
 vi.mock('vue-router', () => ({ useRoute: () => route, useRouter: () => ({ push }) }));
 vi.mock('@/composables/useTicketWrites.js', () => ({ useTicketWrites: () => ({ create }) }));
 vi.mock('@/composables/useOverlay.js', () => ({
-  useOverlay: () => ({ active: ref(''), open: vi.fn(), close: vi.fn() }),
+  useOverlay: () => ({ active: ref(''), open: vi.fn(), close }),
 }));
+vi.mock('@/composables/useAnnounce.js', () => ({ useAnnounce: () => ({ announce }) }));
 vi.mock('@/composables/useMeta.js', () => ({ useMeta: () => ({ meta: ref(null) }) }));
 vi.mock('@/composables/useSprints.js', () => ({
   useSprints: () => ({ sprints: ref(sprints.value), loadSprints: vi.fn() }),
@@ -30,6 +33,9 @@ import { useNewTicketModal } from '@/composables/useNewTicketModal.js';
 describe('creating a ticket from the New ticket modal', () => {
   beforeEach(() => {
     push.mockReset();
+    close.mockReset();
+    announce.mockReset();
+    create.mockClear();
     route.path = '/board';
     route.params = {};
     route.query = {};
@@ -229,5 +235,54 @@ describe('creating a ticket from the New ticket modal', () => {
     form.value.title = 'Loose';
     await submit();
     expect('parent' in create.mock.lastCall[0]).toBe(false);
+  });
+
+  describe('after a create', () => {
+    const preset = async (open, params) => {
+      route.params = params;
+      const { form, submit } = useNewTicketModal();
+      open();
+      form.value.title = 'From the epic';
+      await submit();
+    };
+
+    it('stays on the epic after a create from its drawer', async () => {
+      const { open } = useNewTicketModal();
+      await preset(() => open('', { parent: 'E-1' }), { code: 'E-1' });
+      expect(push).not.toHaveBeenCalled();
+      expect(close).toHaveBeenCalled();
+      expect(announce).toHaveBeenCalledWith('DEV-0137 added to E-1');
+      expect(create.mock.lastCall[1]({ code: 'DEV-0137' })).toBe('DEV-0137 added to E-1');
+    });
+
+    it('opens the new ticket when the preset epic is not the open ticket', async () => {
+      const { open } = useNewTicketModal();
+      await preset(() => open('', { parent: 'E-1' }), { code: 'E-2' });
+      expect(push).toHaveBeenCalledWith({ path: '/board/DEV-0137', query: {} });
+      expect(announce).not.toHaveBeenCalled();
+      expect(create.mock.lastCall[1]).toBeUndefined();
+    });
+
+    it('opens the new ticket when the epic was chosen by hand', async () => {
+      const { open, form } = useNewTicketModal();
+      await preset(
+        () => {
+          open('');
+          form.value.parent = 'E-1';
+        },
+        { code: 'E-1' },
+      );
+      expect(push).toHaveBeenCalledWith({ path: '/board/DEV-0137', query: {} });
+      expect(announce).not.toHaveBeenCalled();
+    });
+
+    it('shows nothing and stays open when the create is refused', async () => {
+      create.mockResolvedValueOnce(null);
+      const { open } = useNewTicketModal();
+      await preset(() => open('', { parent: 'E-1' }), { code: 'E-1' });
+      expect(close).not.toHaveBeenCalled();
+      expect(push).not.toHaveBeenCalled();
+      expect(announce).not.toHaveBeenCalled();
+    });
   });
 });
