@@ -6,6 +6,7 @@ import Badge from '@/components/feedback/Badge.vue';
 import StatusDot from '@/components/feedback/StatusDot.vue';
 import TypeGlyph from '@/components/ticket/TypeGlyph.vue';
 import { useBoard } from '@/composables/useBoard.js';
+import { useFormat } from '@/composables/useFormat.js';
 
 /**
  * One ticket line of an expanded epic on the Planning page: its type, its code over its title (up to two lines), the
@@ -24,6 +25,7 @@ defineProps({
 const emit = defineEmits(['pick']);
 
 const { columnDot, columnTitle, isResolved } = useBoard();
+const { count } = useFormat();
 </script>
 
 <template>
@@ -43,7 +45,14 @@ const { columnDot, columnTitle, isResolved } = useBoard();
     </Flex>
     <StatusDot :bg-color="columnDot(ticket.column)" class="planning-epic-ticket-dot" />
     <VisuallyHidden>{{ columnTitle(ticket.column) }}</VisuallyHidden>
-    <Badge v-if="ticket.points" variant="soft" class="planning-epic-ticket-points">{{ ticket.points }}</Badge>
+    <Badge
+      v-if="ticket.points"
+      variant="soft"
+      :title="count(ticket.points, 'point')"
+      class="planning-epic-ticket-points"
+    >
+      {{ ticket.points }}<VisuallyHidden>{{ ticket.points === 1 ? ' point' : ' points' }}</VisuallyHidden>
+    </Badge>
   </Flex>
 </template>
 
@@ -71,7 +80,6 @@ const { columnDot, columnTitle, isResolved } = useBoard();
 .planning-epic-ticket-text {
   flex: 1;
   min-width: 0;
-  gap: 1px;
 }
 
 .planning-epic-ticket-code {
@@ -81,6 +89,7 @@ const { columnDot, columnTitle, isResolved } = useBoard();
 }
 
 .planning-epic-ticket-title {
+  margin-top: 1px;
   display: -webkit-box;
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;

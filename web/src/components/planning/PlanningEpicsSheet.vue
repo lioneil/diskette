@@ -56,7 +56,7 @@ const { noHandles, onKeydown, onOpen } = usePlanningEpicsSheet(props, emit);
         @keydown="onKeydown"
       >
         <SheetGrabber v-if="phone" />
-        <PlanningEpics sheet :state="state" class="planning-epics-sheet-card" @retry="emit('retry')" @open="onOpen">
+        <PlanningEpics sheet :state="state" @retry="emit('retry')" @open="onOpen">
           <template #actions>
             <CloseButton data-epics-close label="Close Epics" @click="emit('close', true)" />
           </template>
@@ -75,10 +75,6 @@ const { noHandles, onKeydown, onOpen } = usePlanningEpicsSheet(props, emit);
   width: min(360px, 100%);
   z-index: 3;
   box-shadow: var(--shadow-panel);
-}
-
-.planning-epics-sheet-card {
-  flex: 1;
 }
 
 .planning-epics-sheet.fade-transition-entering {

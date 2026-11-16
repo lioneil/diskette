@@ -16,6 +16,7 @@ import { usePlanningEpics } from '@/composables/usePlanningEpics.js';
 import { usePlanningEpicsNavigation } from '@/composables/usePlanningEpicsNavigation.js';
 import { usePlanningEpicsOpen } from '@/composables/usePlanningEpicsOpen.js';
 import { usePlanningView } from '@/composables/usePlanningView.js';
+import { useRetryButton } from '@/composables/useRetryButton.js';
 
 /**
  * The Epics card of the Planning page, and the body of its sheets: a header row with the title, the number of epics and
@@ -45,6 +46,7 @@ const { done, shownOpen, shownDone, text, countText, doneShown, toggleDone, isEx
 const { isTabbable, onKeydown, onFocusin } = usePlanningEpicsNavigation();
 const { onOpen } = usePlanningEpicsOpen(props, emit);
 const { filters, toggleEpic } = usePlanningView();
+const { isWorking, retry } = useRetryButton(() => emit('retry'));
 </script>
 
 <template>
@@ -52,13 +54,13 @@ const { filters, toggleEpic } = usePlanningView();
     :tag="props.sheet ? 'div' : 'aside'"
     :border="!props.sheet"
     :rounded="props.sheet ? 'none' : 'default'"
-    aria-label="Epics"
+    :aria-label="props.sheet ? undefined : 'Epics'"
     :aria-busy="props.state === 'loading'"
     class="planning-epics"
   >
     <Flex align="center" gap="none" class="planning-epics-header">
       <h2 class="planning-epics-title">Epics</h2>
-      <Badge class="planning-epics-count">{{ countText }}</Badge>
+      <Badge v-if="props.state !== 'loading'" class="planning-epics-count">{{ countText }}</Badge>
       <SearchInput
         v-if="props.state !== 'loading' && props.state !== 'error' && !none"
         v-model="text"
@@ -68,15 +70,17 @@ const { filters, toggleEpic } = usePlanningView();
         :shortcut="false"
         class="planning-epics-field"
       />
-      <slot name="actions" />
+      <Flex v-if="$slots.actions" gap="none" class="planning-epics-actions">
+        <slot name="actions" />
+      </Flex>
     </Flex>
     <Block class="planning-epics-scroll">
       <Flex v-if="props.state === 'loading'" direction="column" gap="default" aria-hidden="true">
         <SkeletonLines v-for="n in 3" :key="n" :widths="['100%', '70%']" />
       </Flex>
-      <EmptyState v-else-if="props.state === 'error'" text="Cannot load the sprints." role="alert">
+      <EmptyState v-else-if="props.state === 'error'" text="Cannot load the sprints.">
         <template #actions>
-          <Button variant="solid" @click="emit('retry')">Retry</Button>
+          <Button variant="solid" :disabled="isWorking" :aria-busy="isWorking" @click="retry">Retry</Button>
         </template>
       </EmptyState>
       <EmptyMessage v-else-if="none" centered>No epics yet.</EmptyMessage>
@@ -159,6 +163,12 @@ const { filters, toggleEpic } = usePlanningView();
   height: 34px;
   margin-left: 24px;
   box-sizing: border-box;
+}
+
+/* The close button of a sheet stays at the right edge, with or without the field, and 8 px from it */
+.planning-epics-actions {
+  margin-left: auto;
+  padding-left: 8px;
 }
 
 .planning-epics-scroll {

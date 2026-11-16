@@ -58,6 +58,7 @@ const funnelText = computed(() => (props.picked ? 'Show all tickets' : 'Show onl
         role="treeitem"
         :tabindex="tabbable ? 0 : -1"
         :aria-expanded="expanded"
+        :aria-labelledby="`${id}-code ${id}-title`"
         :aria-owns="expanded ? id : undefined"
         direction="column"
         gap="small"
@@ -66,21 +67,22 @@ const funnelText = computed(() => (props.picked ? 'Show all tickets' : 'Show onl
       >
         <Flex align="center" gap="small">
           <TypeGlyph ticket-type="epic" />
-          <HighlightedText :parts="marked(epic.code)" class="planning-epic-code" />
+          <HighlightedText :id="`${id}-code`" :parts="marked(epic.code)" class="planning-epic-code" />
         </Flex>
-        <HighlightedText :parts="marked(epic.title)" class="planning-epic-title" />
+        <HighlightedText :id="`${id}-title`" :parts="marked(epic.title)" class="planning-epic-title" />
         <ProgressBar :model-value="p.percent" color="success" aria-hidden="true" />
         <Block tag="span" class="planning-epic-counts">
           <Block tag="span" class="planning-epic-counts-number">{{ p.done }}</Block>
           of {{ count(p.total, 'ticket') }} done,
           <Block tag="span" class="planning-epic-counts-number">{{ p.donePoints }}</Block>
-          of {{ p.totalPoints }} points
+          of {{ count(p.totalPoints, 'point') }}
         </Block>
       </Flex>
       <Button
         icon
         size="x-small"
         data-epic-pick
+        :tabindex="tabbable ? 0 : -1"
         class="planning-epic-pick"
         :active="picked"
         :aria-label="`${funnelText}: ${epic.code}`"

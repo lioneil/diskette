@@ -1,6 +1,7 @@
 // @vitest-environment happy-dom
 import { createApp, h, nextTick } from 'vue';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import autofocus from '@/directives/autofocus.js';
 
 let app;
 let root;
@@ -33,7 +34,7 @@ const tickets = () => [
 ];
 
 // Mounts a fresh card on a project with five epics, with the modules freshly loaded.
-async function mount({ state = 'ready', all = tickets() } = {}) {
+async function mount({ state = 'ready', all = tickets(), sheet = false } = {}) {
   vi.resetModules();
   localStorage.clear();
   window.matchMedia = () => ({ matches: false, addEventListener: () => {}, removeEventListener: () => {} });
@@ -60,10 +61,12 @@ async function mount({ state = 'ready', all = tickets() } = {}) {
     render: () =>
       h(PlanningEpics, {
         state,
+        sheet,
         onRetry: () => emitted.push(['retry']),
         onOpen: (code) => emitted.push(['open', code]),
       }),
   });
+  app.directive('autofocus', autofocus);
   app.mount(root);
   await nextTick();
 }
@@ -174,7 +177,7 @@ describe('PlanningEpics', () => {
 
   it('shows the error state with Retry', async () => {
     await mount({ state: 'error' });
-    expect(root.querySelector('[role="alert"]')).not.toBeNull();
+    expect(root.textContent).toContain('Cannot load the sprints.');
     buttonNamed('Retry').click();
     expect(emitted).toEqual([['retry']]);
   });
@@ -220,5 +223,62 @@ describe('PlanningEpics', () => {
     expect(input.getAttribute('aria-keyshortcuts')).toBeNull();
     document.dispatchEvent(new KeyboardEvent('keydown', { key: '/', bubbles: true }));
     expect(document.activeElement).not.toBe(input);
+  });
+
+  it("has one Tab stop for the epics, with the focused epic's funnel and Closed sprints fold after it", async () => {
+    await mount({ all: [...tickets(), task('T-7', { sprint: 'SP-A', rank: 7 })] });
+    head('E-1').click();
+    await nextTick();
+    const stops = [...root.querySelectorAll('[role="tree"] *')].filter((el) => el.tabIndex === 0);
+    expect(stops.length).toBe(3);
+    expect(stops[0]).toBe(head('E-1'));
+    expect(stops[1]).toBe(funnel('E-1'));
+    expect(squash(stops[2])).toContain('Closed sprints');
+    for (const code of ['E-2', 'E-3', 'E-4']) expect(funnel(code).tabIndex).toBe(-1);
+  });
+
+  it('names each epic from its code and title only', async () => {
+    await mount();
+    head('E-1').click();
+    await nextTick();
+    const ids = head('E-1').getAttribute('aria-labelledby').split(' ');
+    const names = ids.map((id) => squash(root.querySelector(`[id="${id}"]`)));
+    expect(names).toEqual(['E-1', 'Plan sprints']);
+  });
+
+  it('names the card Epics outside a sheet only', async () => {
+    await mount();
+    expect(root.querySelector('.planning-epics').getAttribute('aria-label')).toBe('Epics');
+    app.unmount();
+    root.remove();
+    await mount({ sheet: true });
+    expect(root.querySelector('.planning-epics').hasAttribute('aria-label')).toBe(false);
+  });
+
+  it('keeps role alert off the error state of the card, and disables Retry while it works', async () => {
+    await mount({ state: 'error' });
+    expect(root.querySelector('[role="alert"]')).toBeNull();
+    expect(root.textContent).toContain('Cannot load the sprints.');
+    const retry = buttonNamed('Retry');
+    retry.click();
+    await nextTick();
+    expect(retry.disabled).toBe(true);
+    expect(retry.getAttribute('aria-busy')).toBe('true');
+  });
+
+  it('draws no count while loading', async () => {
+    await mount({ state: 'loading' });
+    expect(root.querySelector('.planning-epics-count')).toBeNull();
+  });
+
+  it('reads points with their unit', async () => {
+    await mount({ all: [...tickets(), task('T-8', { parent: 'E-3', points: 1, sprint: undefined, rank: 8 })] });
+    expect(squash(root.querySelector('[data-epic-item="E-3"]'))).toContain('0 of 1 ticket done, 0 of 1 point');
+    expect(squash(root.querySelector('[data-epic-item="E-3"]'))).not.toContain('1 points');
+    head('E-1').click();
+    await nextTick();
+    const badge = root.querySelector('[data-epic-ticket="T-3"] .planning-epic-ticket-points');
+    expect(squash(badge)).toBe('5 points');
+    expect(badge.getAttribute('title')).toBe('5 points');
   });
 });

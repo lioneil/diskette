@@ -8,6 +8,7 @@ import PlanningEpicTicketGroup from '@/components/planning/PlanningEpicTicketGro
 import { useToggle } from '@/composables/useToggle.js';
 import { useEpicProgress } from '@/composables/useEpicProgress.js';
 import { usePlanningEpics } from '@/composables/usePlanningEpics.js';
+import { usePlanningEpicsNavigation } from '@/composables/usePlanningEpicsNavigation.js';
 
 /**
  * The tickets of one expanded epic on the Planning page: a group for the active sprint, each planned sprint and the
@@ -29,6 +30,7 @@ const emit = defineEmits(['pick']);
 const id = useId();
 const { groupsFor, closedFor } = usePlanningEpics();
 const { progressOf } = useEpicProgress();
+const { isTabbable } = usePlanningEpicsNavigation();
 const { isOn: closedOpen, toggle: toggleClosed } = useToggle();
 const total = computed(() => progressOf(props.epic).total);
 const closed = computed(() => closedFor(props.epic));
@@ -43,6 +45,7 @@ const closed = computed(() => closedFor(props.epic));
         variant="ghost"
         size="x-small"
         class="planning-epic-tickets-fold"
+        :tabindex="isTabbable(epic) ? 0 : -1"
         :aria-expanded="closedOpen"
         :aria-controls="id"
         @click="toggleClosed"
