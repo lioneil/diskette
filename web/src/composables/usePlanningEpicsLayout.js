@@ -1,5 +1,4 @@
 import { nextTick, onMounted, onScopeDispose, ref, watch } from 'vue';
-import { useMediaQuery } from '@/composables/useMediaQuery.js';
 
 // The main area's width from which the Epics card sits beside the lists, in pixels.
 const WIDE_FROM = 1024;
@@ -11,18 +10,16 @@ const WIDE_FROM = 1024;
  *
  * @returns {{
  *   wide: import('vue').Ref<boolean>,
- *   isPhone: import('vue').Ref<boolean>,
  *   sheetOpen: import('vue').Ref<boolean>,
  *   openSheet: () => void,
  *   closeSheet: (options?: { restoreFocus?: boolean }) => void,
  *   onSheetClose: (restoreFocus: boolean) => void,
- * }} Whether the area is 1024 px wide or wider, whether the window is a phone's, the sheet's state, and the functions
+ * }} Whether the area is 1024 px wide or wider, the sheet's state, and the functions
  *   that open it and close it, the latter optionally putting focus back on the Epics button, and the handler for the
  *   sheet's close event, which carries that choice as a boolean.
  */
 export const usePlanningEpicsLayout = () => {
   const wide = ref(true);
-  const isPhone = useMediaQuery('(max-width: 760px)');
   const sheetOpen = ref(false);
   let observer = null;
 
@@ -59,5 +56,5 @@ export const usePlanningEpicsLayout = () => {
 
   const onSheetClose = (restoreFocus) => closeSheet({ restoreFocus });
 
-  return { wide, isPhone, sheetOpen, openSheet, closeSheet, onSheetClose };
+  return { wide, sheetOpen, openSheet, closeSheet, onSheetClose };
 };
