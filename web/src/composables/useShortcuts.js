@@ -6,6 +6,7 @@ import { useCurrentView } from '@/composables/useCurrentView.js';
 import { useKeySequence } from '@/composables/useKeySequence.js';
 import { useMeta } from '@/composables/useMeta.js';
 import { useNewTicketModal } from '@/composables/useNewTicketModal.js';
+import { usePlanningEpicsSheetState } from '@/composables/usePlanningEpicsSheetState.js';
 import { usePlanningNewTicket } from '@/composables/usePlanningNewTicket.js';
 import { useOverlay } from '@/composables/useOverlay.js';
 import { useSettingsModal } from '@/composables/useSettingsModal.js';
@@ -34,6 +35,7 @@ export const useShortcuts = () => {
   const { open: newTicket } = useNewTicketModal();
   const { open: planSprint } = useSprintDialog();
   const { newEpic } = usePlanningNewTicket();
+  const { sheetOpen } = usePlanningEpicsSheetState();
   const { findRow, findSequence, startsSequence, isTyping } = useShortcutTable();
   const sequence = useKeySequence();
 
@@ -82,6 +84,8 @@ export const useShortcuts = () => {
     );
 
   const onKey = (e) => {
+    // The Epics sheet is a modal surface, so every key but its own Escape is left alone while it is open.
+    if (sheetOpen.value) return;
     if (e.key === 'Escape') {
       if (!overlay() && escape()) e.preventDefault();
       return;

@@ -1,4 +1,5 @@
 import { nextTick, onMounted, onScopeDispose, ref, watch } from 'vue';
+import { usePlanningEpicsSheetState } from '@/composables/usePlanningEpicsSheetState.js';
 
 // The main area's width from which the Epics card sits beside the lists, in pixels.
 const WIDE_FROM = 1024;
@@ -20,7 +21,7 @@ const WIDE_FROM = 1024;
  */
 export const usePlanningEpicsLayout = () => {
   const wide = ref(true);
-  const sheetOpen = ref(false);
+  const { sheetOpen } = usePlanningEpicsSheetState();
   let observer = null;
 
   onMounted(() => {
@@ -37,6 +38,7 @@ export const usePlanningEpicsLayout = () => {
   onScopeDispose(() => {
     observer?.disconnect();
     observer = null;
+    sheetOpen.value = false;
   });
 
   watch(wide, (now) => {

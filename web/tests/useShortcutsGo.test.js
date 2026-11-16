@@ -158,6 +158,20 @@ describe('Shift+N on the Planning page', () => {
     expect(overlay.active.value).toBe('settings');
   });
 
+  it('leaves N, Shift+N, C and the chords alone while the Epics sheet is open, and works again once it closes', async () => {
+    const overlay = await mount({ path: '/planning' });
+    const { sheetOpen } = (await import('@/composables/usePlanningEpicsSheetState.js')).usePlanningEpicsSheetState();
+    sheetOpen.value = true;
+    press('N', { shiftKey: true });
+    press('n');
+    press('c');
+    press('k', { ctrlKey: true });
+    expect(overlay.active.value).toBeNull();
+    sheetOpen.value = false;
+    press('N', { shiftKey: true });
+    expect(overlay.active.value).toBe('new-ticket');
+  });
+
   it('leaves Shift+N alone off the Planning page and for a viewer', async () => {
     const board = await mount({ path: '/board' });
     press('N', { shiftKey: true });
