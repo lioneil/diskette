@@ -128,6 +128,53 @@ describe('N on the Planning page', () => {
   });
 });
 
+describe('Shift+N on the Planning page', () => {
+  afterEach(() => {
+    app?.unmount();
+    document.body.innerHTML = '';
+  });
+
+  it('opens New epic with Shift+N on the Planning page', async () => {
+    const overlay = await mount({ path: '/planning' });
+    press('N', { shiftKey: true });
+    expect(overlay.active.value).toBe('new-ticket');
+    const { useNewTicketModal } = await import('@/composables/useNewTicketModal.js');
+    expect(useNewTicketModal().title.value).toBe('New epic');
+  });
+
+  it('leaves Shift+N alone while a menu, a dialog or a field takes keys', async () => {
+    const overlay = await mount({ path: '/planning' });
+    const menu = document.body.appendChild(document.createElement('div'));
+    menu.dataset.popover = 'menu';
+    press('N', { shiftKey: true });
+    expect(overlay.active.value).toBeNull();
+    menu.remove();
+    const field = document.body.appendChild(document.createElement('input'));
+    press('N', { shiftKey: true }, field);
+    expect(overlay.active.value).toBeNull();
+    field.remove();
+    overlay.open('settings');
+    press('N', { shiftKey: true });
+    expect(overlay.active.value).toBe('settings');
+  });
+
+  it('leaves Shift+N alone off the Planning page and for a viewer', async () => {
+    const board = await mount({ path: '/board' });
+    press('N', { shiftKey: true });
+    expect(board.active.value).toBeNull();
+    app.unmount();
+    const reader = await mount({ path: '/planning', canWrite: false });
+    press('N', { shiftKey: true });
+    expect(reader.active.value).toBeNull();
+  });
+
+  it('still plans a sprint with N, and N does not open New epic', async () => {
+    const overlay = await mount({ path: '/planning' });
+    press('n');
+    expect(overlay.active.value).toBe('sprint');
+  });
+});
+
 describe('single keys on the board while a popover is open', () => {
   afterEach(() => {
     app?.unmount();

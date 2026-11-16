@@ -6,6 +6,7 @@ import { useCurrentView } from '@/composables/useCurrentView.js';
 import { useKeySequence } from '@/composables/useKeySequence.js';
 import { useMeta } from '@/composables/useMeta.js';
 import { useNewTicketModal } from '@/composables/useNewTicketModal.js';
+import { usePlanningNewTicket } from '@/composables/usePlanningNewTicket.js';
 import { useOverlay } from '@/composables/useOverlay.js';
 import { useSettingsModal } from '@/composables/useSettingsModal.js';
 import { useShortcutTable } from '@/composables/useShortcutTable.js';
@@ -17,7 +18,7 @@ import { useSprintDialog } from '@/composables/useSprintDialog.js';
  * Runs the app-wide keys, looked up in the shared shortcut table. Each opens or toggles a dialog or the sidebar through
  * its composable, or goes to a page. The chords work everywhere; the plain keys stay quiet while a dialog or the
  * palette is open or a field takes the typing. G then P and G then B go to the Planning page and the board from
- * anywhere, and N plans a sprint on the Planning page; those three also stay quiet while a menu is open.
+ * anywhere, and N plans a sprint and Shift+N opens New epic on the Planning page; those three also stay quiet while a menu is open.
  */
 export const useShortcuts = () => {
   const router = useRouter();
@@ -32,6 +33,7 @@ export const useShortcuts = () => {
   const { view } = useCurrentView();
   const { open: newTicket } = useNewTicketModal();
   const { open: planSprint } = useSprintDialog();
+  const { newEpic } = usePlanningNewTicket();
   const { findRow, findSequence, startsSequence, isTyping } = useShortcutTable();
   const sequence = useKeySequence();
 
@@ -60,6 +62,10 @@ export const useShortcuts = () => {
     planSprint: () => {
       if (view.value !== 'planning') return false;
       planSprint();
+    },
+    newEpic: () => {
+      if (view.value !== 'planning') return false;
+      newEpic();
     },
   };
 

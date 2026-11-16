@@ -38,6 +38,7 @@ const GROUPS = [
     title: 'On the Planning page',
     rows: [
       { keys: ['N'], label: 'Plan a sprint', key: 'n', action: 'planSprint', write: true },
+      { keys: ['Shift', 'N'], label: 'New epic', key: 'N', action: 'newEpic', write: true },
       { keys: ['Alt', '↑', '↓'], label: 'Move the focused ticket within its group', write: true },
     ],
   },
