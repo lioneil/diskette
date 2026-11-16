@@ -18,13 +18,14 @@ import (
 	"github.com/lioneil/diskette/internal/store"
 )
 
-// Fix repairs the split, sequence, duplicate, link, priority and order problems that have one right answer, kind by kind in
-// that order, scanning afresh before each kind, and returns each repair as a fixed problem. The sequence is raised
-// before a duplicate is renumbered so the new code is above every code in use. renumber gives the ticket file at path
+// Fix repairs the split, sequence, duplicate, epic, link, priority and order problems that have one right answer, kind by
+// kind in that order, scanning afresh before each kind, and returns each repair as a fixed problem. The sequence is raised
+// before a duplicate is renumbered so the new code is above every code in use. An epic is taken out of the sprint its
+// ticket file names, and its entries are deleted from a sprint file that lists it. renumber gives the ticket file at path
 // the next code and returns that code.
 func Fix(cfg *config.Config, renumber func(path string) (string, error)) ([]api.Problem, error) {
 	var fixed []api.Problem
-	for _, kind := range []string{"split", "sequence", "duplicate", "link", "priority", "order"} {
+	for _, kind := range []string{"split", "sequence", "duplicate", "epic", "link", "priority", "order"} {
 		found, err := scan(cfg)
 		if err != nil {
 			return fixed, err
@@ -41,6 +42,12 @@ func Fix(cfg *config.Config, renumber func(path string) (string, error)) ([]api.
 				message, err = renumberLater(cfg, f.abs, renumber)
 			case "sequence":
 				message, err = raise(cfg, f.Code)
+			case "epic":
+				if filepath.Dir(f.abs[0]) == filepath.Join(cfg.TicketsDir(), "sprints") {
+					message, err = dropEpicEntries(f.abs[0], f.Code)
+				} else {
+					message, err = takeEpicOut(f.abs[0])
+				}
 			case "link":
 				message, err = relink(cfg, f.abs[0], f.target)
 			case "priority":
@@ -263,6 +270,63 @@ func renamePriority(path string) (string, error) {
 		return "", err
 	}
 	return old + " rewritten to " + now, nil
+}
+
+// takeEpicOut removes the sprint field from an epic's ticket file. Every other field and the updated stamp stay as they
+// were, since the repair is no one's edit. It changes nothing and returns "" when the file names no sprint.
+func takeEpicOut(path string) (string, error) {
+	d, err := store.Read(path)
+	if err != nil {
+		return "", err
+	}
+	sprint := d.Get("sprint")
+	if sprint == "" {
+		return "", nil
+	}
+	d.Delete("sprint")
+	data, err := d.Bytes()
+	if err != nil {
+		return "", err
+	}
+	if _, err := store.Write(path, data, d.Hash); err != nil {
+		return "", err
+	}
+	return "took this epic out of " + sprint, nil
+}
+
+// dropEpicEntries deletes the entries that name code from every list of a sprint file, and keeps the other entries, the
+// other fields, the body and the updated stamp. It changes nothing and returns "" when no list names code.
+func dropEpicEntries(path, code string) (string, error) {
+	d, err := store.Read(path)
+	if err != nil {
+		return "", err
+	}
+	changed := false
+	for _, list := range sprintLists {
+		entries := d.GetEntries(list)
+		kept := entries[:0:0]
+		for _, e := range entries {
+			if e.Code != code {
+				kept = append(kept, e)
+			}
+		}
+		if len(kept) != len(entries) {
+			d.SetEntries(list, kept)
+			changed = true
+		}
+	}
+	if !changed {
+		return "", nil
+	}
+	data, err := d.Bytes()
+	if err != nil {
+		return "", err
+	}
+	if _, err := store.Write(path, data, d.Hash); err != nil {
+		return "", err
+	}
+	sprint, _ := store.SprintCode(filepath.Base(path))
+	return "deleted this epic's entries from " + sprint, nil
 }
 
 // migrating is a ticket as the rank repair reads it: where it is and the rank and order it holds.
