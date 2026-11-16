@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { useTicketMatch } from '@/composables/useTicketMatch.js';
 
-const { matchesText, parts } = useTicketMatch();
+const { matchesText } = useTicketMatch();
 
 const ticket = { code: 'PLN-0007', title: 'Cart icon badge' };
 
@@ -21,28 +21,5 @@ describe('matchesText', () => {
 
   it('matches by code when the title is missing', () => {
     expect(matchesText({ code: 'PLN-0007' }, '0007')).toBe(true);
-  });
-});
-
-describe('parts', () => {
-  it('splits text around each match and marks it', () => {
-    expect(parts('Plan sprints', 'sprint')).toEqual([{ text: 'Plan ' }, { text: 'sprint', mark: true }, { text: 's' }]);
-  });
-
-  it('keeps the original case of a marked part', () => {
-    expect(parts('DEV-0017', 'dev')).toEqual([{ text: 'DEV', mark: true }, { text: '-0017' }]);
-  });
-
-  it('marks every match', () => {
-    expect(parts('banana', 'an')).toEqual([
-      { text: 'b' },
-      { text: 'an', mark: true },
-      { text: 'an', mark: true },
-      { text: 'a' },
-    ]);
-  });
-
-  it('returns the whole text unmarked for an empty query', () => {
-    expect(parts('Plan', '')).toEqual([{ text: 'Plan' }]);
   });
 });

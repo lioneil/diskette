@@ -4,7 +4,6 @@ import { useBoard } from '@/composables/useBoard.js';
 import { useCommands } from '@/composables/useCommands.js';
 import { useDebounce } from '@/composables/useDebounce.js';
 import { useRecent } from '@/composables/useRecent.js';
-import { useTicketMatch } from '@/composables/useTicketMatch.js';
 
 /**
  * Provides what the command palette lists. Empty, it lists the tickets opened lately; text searches tickets; in command
@@ -27,7 +26,6 @@ export const useTicketSearch = (term, commandMode) => {
   const { commands } = useCommands();
   const { tickets } = useBoard();
   const { recent } = useRecent();
-  const { parts } = useTicketMatch();
 
   /** @type {import('vue').Ref<import('@/api/tickets.js').Ticket[]>} */
   const found = ref([]);
@@ -82,6 +80,22 @@ export const useTicketSearch = (term, commandMode) => {
     },
     { immediate: true },
   );
+
+  // Splits text around each occurrence of the search text, so the matches can be marked.
+  const parts = (text, q) => {
+    if (!q) return [{ text }];
+    const low = text.toLowerCase();
+    const find = q.toLowerCase();
+    const out = [];
+    let pos = 0;
+    for (let at = low.indexOf(find); at >= 0; at = low.indexOf(find, pos)) {
+      if (at > pos) out.push({ text: text.slice(pos, at) });
+      out.push({ text: text.slice(at, at + find.length), mark: true });
+      pos = at + find.length;
+    }
+    if (pos < text.length) out.push({ text: text.slice(pos) });
+    return out;
+  };
 
   return { items, ticketItems, commandItems, group, searched, parts };
 };
