@@ -78,7 +78,7 @@ A helper beside `joinable` in `sprints.go` takes the ticket's code (empty for a 
 
 ### The Planning page: `web/src/composables/usePlanningGroups.js`
 
-A `plannable` computed holds `ordered` without the epics; `bySprint` and `backlogRows` read it. Every consumer of `rowsFor` reads the filtered rows. Tests extend `web/tests/usePlanningGroups.test.js` with an epic in a sprint and one in the Backlog (AC-12, AC-13).
+A `withoutEpics` computed holds `ordered` without the epics; `bySprint` and `backlogRows` read it. Every consumer of `rowsFor` reads the filtered rows. Tests extend `web/tests/usePlanningGroups.test.js` with an epic in a sprint and one in the Backlog (AC-12, AC-13).
 
 ### The drawer's sprint crumb: `web/src/composables/useTicketBreadcrumbs.js`
 

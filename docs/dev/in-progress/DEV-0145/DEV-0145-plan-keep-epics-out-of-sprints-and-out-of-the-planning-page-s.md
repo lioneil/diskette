@@ -40,7 +40,7 @@
   - Layers: `diskette check` and `diskette doctor` go through `Service.Doctor` (`internal/domain/doctor.go`), which calls `health.Fix` and then `reconcile`; neither changes.
 - Modify: `internal/cli/sprint.go` (`sprintAddCmd`), `internal/cli/new.go:46` and `internal/cli/edit.go:109` (the `--sprint` flags), `internal/mcpserver/tools.go` (the `Sprint` fields of `createInput`, line 65, and `updateInput`, line 80) and `internal/mcpserver/server.go:45` (the `sprint_add` description): help text only.
   - Layers: CLI and MCP help; the HTTP API has no help text.
-- Modify: `web/src/composables/usePlanningGroups.js`: a `plannable` computed, `ordered` without `type: 'epic'`, which `bySprint` and `backlogRows` read; the JSDoc says epics are left out of every group.
+- Modify: `web/src/composables/usePlanningGroups.js`: a `withoutEpics` computed, `ordered` without `type: 'epic'`, which `bySprint` and `backlogRows` read; the JSDoc says epics are left out of every group.
   - Reuse: the one place every Planning count comes from: `rowsFor` feeds `tally`, `tallyAfter`, `completion`, `usePlanningFilter`'s `matchText` and `shownRowsFor`, `usePlanningNoMatch` and `usePlanningRowMoves`.
   - Composable state: unchanged; the composable holds no state of its own.
   - Events and docs: the `@returns` JSDoc and the leading comment name the epic rule.
@@ -264,14 +264,14 @@ The Planning rows, the drawer's sprint crumb and the New ticket modal. Task 5 an
 - Consumes: `useBoard()` returning `{ tickets, ordered, columns }` refs; tickets carry `type`.
 - Produces: no new export; `rowsFor`, `tally`, `completion`, `tallyAfter` leave epics out.
 
-- [ ] **Step 1: Write the failing tests** in `web/tests/usePlanningGroups.test.js`, using its `ticket` factory and `seed`: add `ticket('DEV-0016', { type: 'epic', points: 13 })` (Backlog) and `ticket('DEV-0017', { type: 'epic', sprint: 'SPRINT-0002', points: 8 })`.
+- [x] **Step 1: Write the failing tests** in `web/tests/usePlanningGroups.test.js`, using its `ticket` factory and `seed`: add `ticket('DEV-0016', { type: 'epic', points: 13 })` (Backlog) and `ticket('DEV-0017', { type: 'epic', sprint: 'SPRINT-0002', points: 8 })`.
   - `leaves epics out of every group`: `rowsFor(backlog)` and `rowsFor({ code: 'SPRINT-0002' })` contain neither code.
   - `leaves epics out of the tallies and the completion`: `tally(rowsFor({ code: 'SPRINT-0002' }))` reads `2 tickets, 8 points` (DEV-0010 at 5 and DEV-0009 at 3) and `completion('SPRINT-0002').points` is `5`.
   - `drops a ticket that becomes an epic`: set DEV-0013's `type` to `'epic'` in `useBoard().tickets.value`; `rowsFor(backlog)` no longer contains DEV-0013.
-- [ ] **Step 2: Run them, watch them fail.** `cd web && npx vitest run tests/usePlanningGroups.test.js` → FAIL: the epic codes are in the rows.
-- [ ] **Step 3: Implement.** Add `const plannable = computed(() => ordered.value.filter((t) => t.type !== 'epic'));` and read it in `bySprint` and `backlogRows`; add to the leading JSDoc: "Epics never join a sprint, so every group leaves them out."
-- [ ] **Step 4: Run them, watch them pass.** Same command → PASS.
-- [ ] **Step 5: Commit.** `feat(web): leave epics out of the Planning page's groups`
+- [x] **Step 2: Run them, watch them fail.** `cd web && npx vitest run tests/usePlanningGroups.test.js` → FAIL: the epic codes are in the rows.
+- [x] **Step 3: Implement.** Add `const withoutEpics = computed(() => ordered.value.filter((t) => t.type !== 'epic'));` and read it in `bySprint` and `backlogRows`; add to the leading JSDoc: "Epics never join a sprint, so every group leaves them out."
+- [x] **Step 4: Run them, watch them pass.** Same command → PASS.
+- [x] **Step 5: Commit.** `feat(web): leave epics out of the Planning page's groups`
 
 ### Task 6: No sprint menu on an epic's drawer
 
@@ -288,14 +288,14 @@ The Planning rows, the drawer's sprint crumb and the New ticket modal. Task 5 an
 - Consumes: `useTicketBreadcrumbs(ticket, writes, chips)` returning `{ isEpic, epic, sprint, menus, pick, open }`.
 - Produces: `menus.value.sprint` is `null` when `isEpic`.
 
-- [ ] **Step 1: Write the failing tests** in `web/tests/useTicketBreadcrumbs.test.js`, with its `setup`:
+- [x] **Step 1: Write the failing tests** in `web/tests/useTicketBreadcrumbs.test.js`, with its `setup`:
   - `gives an epic no sprint menu`: `setup({ type: 'epic' })`; `menus.value.sprint` is `null`.
   - `gives an epic left in a sprint no sprint menu`: `setup({ type: 'epic', sprint: 'SPRINT-0005' })`; `menus.value.sprint` is `null`.
   - The existing sprint menu tests for a feature still pass.
-- [ ] **Step 2: Run them, watch them fail.** `cd web && npx vitest run tests/useTicketBreadcrumbs.test.js` → FAIL: `menus.value.sprint` is an array.
-- [ ] **Step 3: Implement.** In `menus`, `sprint: isEpic.value ? null : [...showSprint, ...sprintItems(sprints.value, t.sprint || '')]`; the `@returns` JSDoc reads "the items of the epic menu and of the sprint menu (each null for an epic)". After Phase 0's approval, the leading comment of `TicketBreadcrumbs.vue` reads "An epic has no epic menu and no sprint menu, so both are plain text."
-- [ ] **Step 4: Run them, watch them pass.** Same command → PASS; `npx vitest run tests/useDrawerShortcuts.test.js` → PASS.
-- [ ] **Step 5: Commit.** `feat(web): offer no sprint menu on an epic's drawer`
+- [x] **Step 2: Run them, watch them fail.** `cd web && npx vitest run tests/useTicketBreadcrumbs.test.js` → FAIL: `menus.value.sprint` is an array.
+- [x] **Step 3: Implement.** In `menus`, `sprint: isEpic.value ? null : [...showSprint, ...sprintItems(sprints.value, t.sprint || '')]`; the `@returns` JSDoc reads "the items of the epic menu and of the sprint menu (each null for an epic)". After Phase 0's approval, the leading comment of `TicketBreadcrumbs.vue` reads "An epic has no epic menu and no sprint menu, so both are plain text."
+- [x] **Step 4: Run them, watch them pass.** Same command → PASS; `npx vitest run tests/useDrawerShortcuts.test.js` → PASS.
+- [x] **Step 5: Commit.** `feat(web): offer no sprint menu on an epic's drawer`
 
 ### Task 7: Disable the New ticket modal's Sprint field for an epic
 
