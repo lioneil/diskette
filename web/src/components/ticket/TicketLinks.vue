@@ -14,6 +14,8 @@ import IconPlus from '@/components/icons/IconPlus.vue';
 import IconSearch from '@/components/icons/IconSearch.vue';
 import SectionHeader from './SectionHeader.vue';
 import TicketLine from './TicketLine.vue';
+import { useDrawerAdd } from '@/composables/useDrawerAdd.js';
+import { useDrawerCollapse } from '@/composables/useDrawerCollapse.js';
 import { useLinkPicker } from '@/composables/useLinkPicker.js';
 import { useMeta } from '@/composables/useMeta.js';
 import { useItems } from '@/composables/useItems.js';
@@ -52,6 +54,7 @@ const {
   term,
   items: matches,
   isOpen,
+  begin,
   toggle: toggleForm,
   choose,
   cancel,
@@ -63,10 +66,19 @@ const {
   props.writes,
   () => props.items,
 );
+
+const { isCollapsed, toggle: toggleSection } = useDrawerCollapse();
+const { addLink } = useDrawerAdd();
 </script>
 
 <template>
-  <SectionHeader title="Links" :count="links.length">
+  <SectionHeader
+    title="Links"
+    :count="links.length"
+    :collapsed="isCollapsed('links')"
+    controls="drawer-section-links"
+    @toggle="toggleSection('links')"
+  >
     <template #actions>
       <Button
         v-if="canWrite && writes"
@@ -75,98 +87,100 @@ const {
         aria-label="Add link"
         :aria-expanded="isOpen"
         :aria-controls="isOpen ? 'add-link-panel' : undefined"
-        @click="toggleForm"
+        @click="addLink(isOpen, begin, toggleForm)"
       >
         <IconPlus /> Add
       </Button>
     </template>
   </SectionHeader>
-  <Flex direction="column" gap="default" data-component="TicketLinks">
-    <EmptyMessage v-if="!groups.length">No links yet.</EmptyMessage>
-    <Flex v-for="g in groups" :key="g.kind" direction="column" gap="x-small">
-      <p class="ticket-links-kind">{{ g.label }}</p>
-      <Flex direction="column" gap="none">
-        <Flex v-for="row in g.items" :key="row.value" align="center" gap="x-small" class="ticket-links-row">
-          <router-link :to="`/board/${row.value}`" class="ticket-links-link">
-            <TicketLine :ticket="{ code: row.value, title: row.title, type: row.raw.type }">
-              <template #end>
-                <ColumnStatus v-if="row.raw.column" :column="row.raw.column" class="ticket-links-status" />
-              </template>
-            </TicketLine>
-          </router-link>
-          <CloseButton
-            v-if="canWrite && writes"
-            size="x-small"
-            class="ticket-links-unlink"
-            :label="`Remove the link to ${row.value}`"
-            @click="unlink($event, g.kind, row.value)"
-          />
+  <Block v-show="!isCollapsed('links')" id="drawer-section-links" data-section="links">
+    <Flex direction="column" gap="default" data-component="TicketLinks">
+      <EmptyMessage v-if="!groups.length">No links yet.</EmptyMessage>
+      <Flex v-for="g in groups" :key="g.kind" direction="column" gap="x-small">
+        <p class="ticket-links-kind">{{ g.label }}</p>
+        <Flex direction="column" gap="none">
+          <Flex v-for="row in g.items" :key="row.value" align="center" gap="x-small" class="ticket-links-row">
+            <router-link :to="`/board/${row.value}`" class="ticket-links-link">
+              <TicketLine :ticket="{ code: row.value, title: row.title, type: row.raw.type }">
+                <template #end>
+                  <ColumnStatus v-if="row.raw.column" :column="row.raw.column" class="ticket-links-status" />
+                </template>
+              </TicketLine>
+            </router-link>
+            <CloseButton
+              v-if="canWrite && writes"
+              size="x-small"
+              class="ticket-links-unlink"
+              :label="`Remove the link to ${row.value}`"
+              @click="unlink($event, g.kind, row.value)"
+            />
+          </Flex>
         </Flex>
       </Flex>
-    </Flex>
-    <template v-if="canWrite && writes">
-      <Grid
-        v-if="isOpen"
-        id="add-link-panel"
-        template="auto minmax(0, 1fr) auto"
-        gap="small"
-        role="group"
-        aria-label="Add a link"
-        class="ticket-links-panel"
-      >
-        <DropMenu :items="kinds" role="menuitemradio" :keep-open="false" @pick="setKind">
-          <template #trigger="{ open: shown, toggle }">
-            <SelectButton size="small" :value="kindLabel" :expanded="shown" label="Kind of link" @click="toggle" />
-          </template>
-        </DropMenu>
-        <TextField
-          v-model="term"
-          autofocus
-          hide-details
-          autocomplete="off"
-          placeholder="Search by code or title"
-          aria-label="Search tickets to link"
-          role="combobox"
-          aria-expanded="true"
-          aria-controls="link-results"
-          aria-autocomplete="list"
-          :aria-activedescendant="matches.length ? `link-option-${selected}` : undefined"
-          @keydown="onKeydown"
-          @cancel="cancel"
-        />
-        <Button size="x-small" @click="cancel">Cancel</Button>
-        <Sheet
-          id="link-results"
-          border
-          rounded="control"
-          role="listbox"
-          aria-label="Tickets"
-          class="ticket-links-results"
+      <template v-if="canWrite && writes">
+        <Grid
+          v-if="isOpen"
+          id="add-link-panel"
+          template="auto minmax(0, 1fr) auto"
+          gap="small"
+          role="group"
+          aria-label="Add a link"
+          class="ticket-links-panel"
         >
-          <Block
-            v-for="(t, i) in matches"
-            :id="`link-option-${i}`"
-            :key="t.code"
-            class="ticket-links-result"
-            role="option"
-            :aria-selected="i === selected"
-            @mousemove="select(i)"
-            @click="choose(t.code)"
+          <DropMenu :items="kinds" role="menuitemradio" :keep-open="false" @pick="setKind">
+            <template #trigger="{ open: shown, toggle }">
+              <SelectButton size="small" :value="kindLabel" :expanded="shown" label="Kind of link" @click="toggle" />
+            </template>
+          </DropMenu>
+          <TextField
+            v-model="term"
+            autofocus
+            hide-details
+            autocomplete="off"
+            placeholder="Search by code or title"
+            aria-label="Search tickets to link"
+            role="combobox"
+            aria-expanded="true"
+            aria-controls="link-results"
+            aria-autocomplete="list"
+            :aria-activedescendant="matches.length ? `link-option-${selected}` : undefined"
+            @keydown="onKeydown"
+            @cancel="cancel"
+          />
+          <Button size="x-small" @click="cancel">Cancel</Button>
+          <Sheet
+            id="link-results"
+            border
+            rounded="control"
+            role="listbox"
+            aria-label="Tickets"
+            class="ticket-links-results"
           >
-            <TicketLine :ticket="t">
-              <template #end>
-                <ColumnStatus :column="t.column" class="ticket-links-status" />
-              </template>
-            </TicketLine>
-          </Block>
-          <EmptyMessage v-if="!matches.length" role="presentation" class="ticket-links-no-match">
-            <template #icon><IconSearch size="large" /></template>
-            No ticket matches.
-          </EmptyMessage>
-        </Sheet>
-      </Grid>
-    </template>
-  </Flex>
+            <Block
+              v-for="(t, i) in matches"
+              :id="`link-option-${i}`"
+              :key="t.code"
+              class="ticket-links-result"
+              role="option"
+              :aria-selected="i === selected"
+              @mousemove="select(i)"
+              @click="choose(t.code)"
+            >
+              <TicketLine :ticket="t">
+                <template #end>
+                  <ColumnStatus :column="t.column" class="ticket-links-status" />
+                </template>
+              </TicketLine>
+            </Block>
+            <EmptyMessage v-if="!matches.length" role="presentation" class="ticket-links-no-match">
+              <template #icon><IconSearch size="large" /></template>
+              No ticket matches.
+            </EmptyMessage>
+          </Sheet>
+        </Grid>
+      </template>
+    </Flex>
+  </Block>
 </template>
 
 <style scoped>

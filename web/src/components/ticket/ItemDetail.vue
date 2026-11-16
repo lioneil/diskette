@@ -29,8 +29,9 @@ import BodyEditor from '@/components/ticket/BodyEditor.vue';
 import TicketOffline from '@/components/ticket/TicketOffline.vue';
 import TicketLinks from '@/components/ticket/TicketLinks.vue';
 import TicketComments from '@/components/ticket/TicketComments.vue';
-import { useAddDocumentModal } from '@/composables/useAddDocumentModal.js';
 import { useCoverFocus } from '@/composables/useCoverFocus.js';
+import { useDrawerAdd } from '@/composables/useDrawerAdd.js';
+import { useDrawerCollapse } from '@/composables/useDrawerCollapse.js';
 import { useDrawerShortcuts } from '@/composables/useDrawerShortcuts.js';
 import { useDrawerStack } from '@/composables/useDrawerStack.js';
 import { useFocusTrap } from '@/composables/useFocusTrap.js';
@@ -57,7 +58,8 @@ const emit = defineEmits(['close']);
 
 const { isAnyOpen } = useOverlay();
 const { canWrite } = useMeta();
-const { open: openDocument } = useAddDocumentModal();
+const { addDocument } = useDrawerAdd();
+const { isCollapsed, toggle } = useDrawerCollapse();
 
 const drawer = useTemplateRef('drawer');
 const body = useTemplateRef('body');
@@ -181,27 +183,43 @@ useDrawerShortcuts({
                 <TicketLinks :items="shown.links || []" :code="shown.code" :writes="writes" />
               </Block>
               <Block v-if="docs.length || canWrite" tag="section" class="item-detail-section">
-                <SectionHeader title="Documents" :count="docs.length">
+                <SectionHeader
+                  title="Documents"
+                  :count="docs.length"
+                  :collapsed="isCollapsed('documents')"
+                  controls="drawer-section-documents"
+                  @toggle="toggle('documents')"
+                >
                   <template #actions>
                     <Button
                       v-if="canWrite"
                       size="x-small"
                       aria-label="Add document"
-                      @click="openDocument(shown, writes)"
+                      @click="addDocument(shown, writes)"
                     >
                       <IconPlus /> Add
                     </Button>
                   </template>
                 </SectionHeader>
-                <Flex v-if="docs.length" direction="column" gap="x-small">
-                  <DocSection v-for="(d, i) in docs" :key="d.path" :doc="d" :number="i + 1" />
-                </Flex>
-                <EmptyMessage v-else>No spec yet.</EmptyMessage>
+                <Block v-show="!isCollapsed('documents')" id="drawer-section-documents" data-section="documents">
+                  <Flex v-if="docs.length" direction="column" gap="x-small">
+                    <DocSection v-for="(d, i) in docs" :key="d.path" :doc="d" :number="i + 1" />
+                  </Flex>
+                  <EmptyMessage v-else>No spec yet.</EmptyMessage>
+                </Block>
               </Block>
               <Block tag="section" class="item-detail-section">
-                <SectionHeader title="Comments" :count="shown.comments?.length || 0" />
-                <TicketComments :code="shown.code" :items="shown.comments || []" :root="root" />
-                <CliHint>Comments are added from the CLI or by an agent for now.</CliHint>
+                <SectionHeader
+                  title="Comments"
+                  :count="shown.comments?.length || 0"
+                  :collapsed="isCollapsed('comments')"
+                  controls="drawer-section-comments"
+                  @toggle="toggle('comments')"
+                />
+                <Block v-show="!isCollapsed('comments')" id="drawer-section-comments" data-section="comments">
+                  <TicketComments :code="shown.code" :items="shown.comments || []" :root="root" />
+                  <CliHint>Comments are added from the CLI or by an agent for now.</CliHint>
+                </Block>
               </Block>
             </template>
           </PageBody>
