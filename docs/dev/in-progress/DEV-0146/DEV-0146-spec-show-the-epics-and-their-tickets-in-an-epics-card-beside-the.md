@@ -102,7 +102,7 @@ The Planning page gets an Epics card beside its sprints and the Backlog. The car
 - AC-41: When a ticket line in a sheet is picked, the sheet shall close and the ticket drawer shall open. (US-6, US-8)
 - AC-42: When the viewer expands or collapses an epic or opens or closes the Done heading, the Epics card shall save the choice under `diskette.planning.epics` for the project folder. (US-9)
 - AC-43: When the page loads, the Epics card shall restore the saved expanded epics and Done heading, keep each part it cannot read at its default, and drop an epic the project no longer has. (US-9)
-- AC-44: While focus is in the Epics card, the card's epics shall be one Tab stop, the focused epic's "Show only its tickets" button shall follow it in Tab order, and Tab from the card shall reach the next control after it. (US-10)
+- AC-44: While focus is in the Epics card, the card's epics shall be one Tab stop, the focused epic's "Show only its tickets" button and, while it is expanded, its "Closed sprints" heading shall follow it in Tab order, and Tab from the card shall reach the next control after it. (US-10)
 - AC-45: When Up or Down is pressed on an epic or a ticket line, the Epics card shall move focus to the previous or next epic or ticket line in the same list, and Home or End shall move it to the first or last. (US-10)
 - AC-46: When Enter or Right is pressed on a collapsed epic, the Epics card shall expand it and move focus to its first ticket line, and when the epic has no ticket, the card shall expand it and keep focus on the epic. (US-10)
 - AC-47: When Enter or Right is pressed on an expanded epic, the Epics card shall move focus to its first ticket line. (US-10)
@@ -265,3 +265,4 @@ Classes are named after their component in whole words, searched in `web/src` fi
 ## Amendments
 
 - 2026-11-16, design: AC-69 added. A ticket opened from a sheet closes the sheet first (AC-41), so its line is gone when the drawer closes; the user chose the "Epics" button as the place focus returns to. The user also approved, with the shapes, each closed sprint as its own heading inside an epic's "Closed sprints" fold, newest first; arrow keys that stop at the end of the open and the done epic lists; and the card shown when the project has no sprint.
+- 2026-11-16, review: AC-44 changed from "the focused epic's "Show only its tickets" button shall follow it in Tab order" to "the focused epic's "Show only its tickets" button and, while it is expanded, its "Closed sprints" heading shall follow it in Tab order". The whole-ticket review found every funnel and every expanded epic's fold to be a Tab stop; the fold needs a keyboard path, so it follows its epic as the funnel does.
