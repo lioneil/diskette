@@ -34,6 +34,7 @@ const rows = [
     { field: 'assignee', label: 'Assignee' },
   ],
   [{ field: 'points' }, { field: 'sprint', label: 'Sprint' }],
+  [{ field: 'parent', label: 'Epic' }],
 ];
 </script>
 
