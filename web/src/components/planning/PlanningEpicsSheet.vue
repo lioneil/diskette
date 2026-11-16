@@ -38,7 +38,7 @@ const props = defineProps({
  */
 const emit = defineEmits(['close', 'retry', 'open', 'new']);
 
-const { noHandles, onKeydown, onOpen, onNew } = usePlanningEpicsSheet(props, emit);
+const { noHandles, onKeydown, onOpen } = usePlanningEpicsSheet(props, emit);
 </script>
 
 <template>
@@ -62,7 +62,7 @@ const { noHandles, onKeydown, onOpen, onNew } = usePlanningEpicsSheet(props, emi
         @keydown="onKeydown"
       >
         <SheetGrabber v-if="phone" />
-        <PlanningEpics sheet :state="state" @retry="emit('retry')" @open="onOpen" @new="onNew">
+        <PlanningEpics sheet :state="state" @retry="emit('retry')" @open="onOpen" @new="emit('new')">
           <template #actions>
             <CloseButton data-epics-close label="Close Epics" @click="emit('close', true)" />
           </template>

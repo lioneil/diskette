@@ -60,7 +60,7 @@ usePlanningFilterAnnouncement();
 
 const { code, close, open } = useTicketRoute();
 const isPhone = useMediaQuery('(max-width: 760px)');
-const { sheetOpen, openSheet, onSheetClose } = usePlanningEpicsLayout();
+const { sheetOpen, openSheet, onSheetClose, onSheetNew } = usePlanningEpicsLayout();
 </script>
 
 <template>
@@ -180,6 +180,7 @@ const { sheetOpen, openSheet, onSheetClose } = usePlanningEpicsLayout();
     :state="state"
     :phone="isPhone"
     @close="onSheetClose"
+    @new="onSheetNew"
     @retry="retry"
     @open="open"
   />
