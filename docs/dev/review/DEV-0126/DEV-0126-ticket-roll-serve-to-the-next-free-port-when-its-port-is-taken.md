@@ -6,7 +6,7 @@ reporter: lioneil
 labels: [cli]
 points: 2
 created: 2026-11-06T01:17:05+08:00
-updated: 2026-11-15T17:07:45+08:00
+updated: 2026-11-15T17:28:36+08:00
 rank: 18423
 sprint: SPRINT-0005
 parent: DEV-0157
@@ -71,7 +71,7 @@ Unchanged
 
 #### Empty, loading and error states
 
-The startup line names the port taken, and says the default was in use when it rolled, such as `port 7700 is in use, serving on http://127.0.0.1:7701`.
+The startup line names the port taken. When the port rolled, a second line says the default was in use: `serving Roll at http://localhost:7701`, then `port 7700 is in use, so the board took port 7701`.
 
 #### Live updates
 
