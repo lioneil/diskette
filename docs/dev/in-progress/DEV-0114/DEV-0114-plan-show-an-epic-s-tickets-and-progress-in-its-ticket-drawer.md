@@ -261,7 +261,7 @@ The approved design (`progress/design.md`) and the approved mockup cover the com
 
 - [x] **Unit** · `useFieldMenus.test.js` (`epicItems`), `useNewTicketModal.test.js` (the `parent` field, its disabled states, the Type menu's disabled Epic item, the request), `useTicketBreadcrumbs.test.js` (unchanged items).
 - [x] **Feature** · `internal/httpserver/writes_test.go` `TestACreateTakesAParentEpic` (valid parent equals the CLI's files, unknown parent, a feature as parent, an epic with a parent, an empty parent).
-- [x] **Verification** · Spec VP-7 holds for the API and the modal's Epic field (tick after Task 10 checks it in the browser); `go test ./internal/... -count=1` and `npx vitest run` pass.
+- [ ] **Verification** · Spec VP-7 holds for the API and the modal's Epic field (tick after Task 10 checks it in the browser); `go test ./internal/... -count=1` and `npx vitest run` pass.
 
 ##### Manual *(covers VP-7)*
 
