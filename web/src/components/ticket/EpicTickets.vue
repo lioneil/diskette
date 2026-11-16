@@ -6,6 +6,7 @@ import Button from '@/components/controls/Button.vue';
 import EmptyMessage from '@/components/feedback/EmptyMessage.vue';
 import ProgressBar from '@/components/feedback/ProgressBar.vue';
 import IconPlus from '@/components/icons/IconPlus.vue';
+import EpicCounts from './EpicCounts.vue';
 import EpicTicketRow from './EpicTicketRow.vue';
 import SectionHeader from './SectionHeader.vue';
 import { useDrawerAdd } from '@/composables/useDrawerAdd.js';
@@ -25,7 +26,7 @@ const props = defineProps({
   writable: { type: Boolean, default: false },
 });
 
-const { rows, total, line, percent, isTabbable, onFocusin, onKeydown } = useEpicTickets(() => props.epic.code);
+const { rows, total, progress, percent, isTabbable, onFocusin, onKeydown } = useEpicTickets(() => props.epic.code);
 const { isCollapsed, toggle } = useDrawerCollapse();
 const { addTicket } = useDrawerAdd();
 const { open } = useTicketRoute();
@@ -53,15 +54,7 @@ const { open } = useTicketRoute();
   </SectionHeader>
   <Block v-show="!isCollapsed('tickets')" id="drawer-section-tickets" data-section="tickets">
     <Flex direction="column" gap="x-small" class="epic-tickets-progress">
-      <Block tag="span" class="epic-tickets-line"
-        ><Block
-          v-for="(part, i) in line.split(/(\d+)/)"
-          :key="i"
-          tag="span"
-          :class="{ 'epic-tickets-number': i === 1 || i === 5 }"
-          >{{ part }}</Block
-        ></Block
-      >
+      <EpicCounts :progress="progress" />
       <ProgressBar :model-value="percent" color="success" aria-hidden="true" />
     </Flex>
     <EmptyMessage v-if="!rows.length">No tickets in this epic yet.</EmptyMessage>
@@ -74,15 +67,5 @@ const { open } = useTicketRoute();
 <style scoped>
 .epic-tickets-progress {
   margin: -2px 0 10px;
-}
-.epic-tickets-number {
-  display: inline;
-  font-weight: 600;
-  color: var(--text);
-}
-.epic-tickets-line {
-  font-size: var(--fs-sm);
-  color: var(--text-dim);
-  font-variant-numeric: tabular-nums;
 }
 </style>

@@ -76,6 +76,12 @@ describe('EpicTickets', () => {
     expect(bars[0].getAttribute('aria-hidden')).toBe('true');
   });
 
+  it('bolds the done count and the done points of the progress line', async () => {
+    await mount();
+    const bold = [...region().querySelectorAll('.epic-counts-number')].map((el) => el.textContent.trim());
+    expect(bold).toEqual(['2', '8']);
+  });
+
   it('lists the open rows before the done rows, each with glyph, code, title, column name and points', async () => {
     await mount();
     expect(rowButtons().map((b) => b.dataset.epicTicket)).toEqual(['T-3', 'T-4', 'T-5', 'T-1', 'T-2']);

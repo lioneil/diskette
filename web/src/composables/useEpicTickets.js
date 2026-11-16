@@ -1,7 +1,6 @@
 import { computed, ref } from 'vue';
 import { useBoard } from '@/composables/useBoard.js';
 import { useEpicProgress } from '@/composables/useEpicProgress.js';
-import { useFormat } from '@/composables/useFormat.js';
 
 const MOVES = new Set(['ArrowDown', 'ArrowUp', 'Home', 'End']);
 
@@ -15,7 +14,7 @@ const stepIn = (list, el, key) => {
 };
 
 /**
- * The rows, the progress line and the keys of an epic drawer's Tickets section. The rows are the epic's tickets with the
+ * The rows, the progress and the keys of an epic drawer's Tickets section. The rows are the epic's tickets with the
  * open ones first and the done ones after, each group in the board's order. On a row's button, Up, Down, Home and End
  * move among the rows and stop at the ends; every other key, Enter and Space included, is left to the button, and so
  * are keys held with Ctrl, Meta, Alt or Shift. One row takes Tab: the last one focused while it is listed, otherwise
@@ -25,19 +24,18 @@ const stepIn = (list, el, key) => {
  * @returns {{
  *   rows: import('vue').ComputedRef<object[]>,
  *   total: import('vue').ComputedRef<number>,
- *   line: import('vue').ComputedRef<string>,
+ *   progress: import('vue').ComputedRef<{ done: number, total: number, donePoints: number, totalPoints: number }>,
  *   percent: import('vue').ComputedRef<number>,
  *   isTabbable: (code: string) => boolean,
  *   onFocusin: (e: FocusEvent) => void,
  *   onKeydown: (e: KeyboardEvent) => void,
- * }} The epic's tickets in display order, how many there are, the progress line ("2 of 5 tickets done, 8 of 17 points"),
- *   the share done as a whole percent, whether a ticket's row takes Tab, and the focus and key handlers of the list
+ * }} The epic's tickets in display order, how many there are, the epic's progress (the tickets and points done and in all, which
+ *   `EpicCounts` words), the share done as a whole percent, whether a ticket's row takes Tab, and the focus and key handlers of the list
  *   element.
  */
 export const useEpicTickets = (code) => {
   const { isResolved } = useBoard();
   const { progressOf } = useEpicProgress();
-  const { count } = useFormat();
 
   // The row last focused. It takes the Tab stop while it is listed; otherwise the first row does.
   const current = ref('');
@@ -51,11 +49,6 @@ export const useEpicTickets = (code) => {
 
   const total = computed(() => progress.value.total);
   const percent = computed(() => progress.value.percent);
-
-  const line = computed(() => {
-    const { done, donePoints, totalPoints } = progress.value;
-    return `${done} of ${count(total.value, 'ticket')} done, ${donePoints} of ${count(totalPoints, 'point')}`;
-  });
 
   const isTabbable = (ticketCode) => {
     const codes = rows.value.map((t) => t.code);
@@ -76,5 +69,5 @@ export const useEpicTickets = (code) => {
     /** @type {HTMLElement | undefined} */ (stepIn(list, el, e.key))?.focus();
   };
 
-  return { rows, total, line, percent, isTabbable, onFocusin, onKeydown };
+  return { rows, total, progress, percent, isTabbable, onFocusin, onKeydown };
 };

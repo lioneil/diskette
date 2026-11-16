@@ -70,39 +70,37 @@ describe('the rows of an epic', () => {
     expect(total.value).toBe(1);
   });
 
-  it("reads the progress line with the epic's own numbers", async () => {
+  it("reads the progress with the epic's own numbers", async () => {
     const open = [3, 3, 10].map((points, i) => ticket(`O-${i}`, { points }));
     const done = [5, 5, 3, 0].map((points, i) => ticket(`D-${i}`, { points, column: 'done' }));
-    const { line, percent, total } = await load([...open, ...done, ticket('X-1', { parent: 'E-2', points: 8 })]);
-    expect(line.value).toBe('4 of 7 tickets done, 13 of 29 points');
+    const { progress, percent, total } = await load([...open, ...done, ticket('X-1', { parent: 'E-2', points: 8 })]);
+    expect(progress.value).toMatchObject({ done: 4, total: 7, donePoints: 13, totalPoints: 29 });
     expect(total.value).toBe(7);
     expect(percent.value).toBe(57);
   });
 
-  it('uses the singular for 1 and the plural for 0', async () => {
-    const one = await load([ticket('T-1', { column: 'done', points: 1 })]);
-    expect(one.line.value).toBe('1 of 1 ticket done, 1 of 1 point');
+  it('reads 0 for an epic with no tickets', async () => {
     const none = await load([]);
-    expect(none.line.value).toBe('0 of 0 tickets done, 0 of 0 points');
+    expect(none.progress.value).toMatchObject({ done: 0, total: 0, donePoints: 0, totalPoints: 0 });
     expect(none.percent.value).toBe(0);
   });
 
   it('counts a ticket with no points as 0', async () => {
-    const { line } = await load([ticket('T-1', { column: 'done' }), ticket('T-2', { points: 2 })]);
-    expect(line.value).toBe('1 of 2 tickets done, 0 of 2 points');
+    const { progress } = await load([ticket('T-1', { column: 'done' }), ticket('T-2', { points: 2 })]);
+    expect(progress.value).toMatchObject({ done: 1, total: 2, donePoints: 0, totalPoints: 2 });
   });
 
   it("follows a reload of the board and a change of the epic's code", async () => {
     const epic = ref('E-1');
-    const { rows, line, board } = await load([ticket('T-1')], () => epic.value);
+    const { rows, progress, board } = await load([ticket('T-1')], () => epic.value);
     expect(codes(rows.value)).toEqual(['T-1']);
     board.tickets.value = [ticket('T-1'), ticket('T-2', { column: 'done' })];
     expect(codes(rows.value)).toEqual(['T-1', 'T-2']);
-    expect(line.value).toBe('1 of 2 tickets done, 0 of 0 points');
+    expect(progress.value).toMatchObject({ done: 1, total: 2, donePoints: 0, totalPoints: 0 });
     board.tickets.value = [ticket('T-1'), ticket('T-9', { parent: 'E-2' })];
     epic.value = 'E-2';
     expect(codes(rows.value)).toEqual(['T-9']);
-    expect(line.value).toBe('0 of 1 ticket done, 0 of 0 points');
+    expect(progress.value).toMatchObject({ done: 0, total: 1, donePoints: 0, totalPoints: 0 });
   });
 });
 
