@@ -245,6 +245,14 @@ describe('the ticket drawer keys', () => {
     expect(board.expand.mock.invocationCallOrder[0]).toBeLessThan(board.open.mock.invocationCallOrder[0]);
   });
 
+  it('closes a covering document before it opens New ticket on Shift+C', async () => {
+    deps.cover.value = true;
+    press('C', { shiftKey: true });
+    await settle();
+    expect(deps.documents.close).toHaveBeenCalled();
+    expect(deps.documents.close.mock.invocationCallOrder[0]).toBeLessThan(board.open.mock.invocationCallOrder[0]);
+  });
+
   it('stays quiet while the ticket loads', () => {
     deps.ticket.value = null;
     press('j');

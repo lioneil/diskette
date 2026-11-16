@@ -76,13 +76,15 @@ export const useDrawerShortcuts = ({
     run();
   };
 
-  // Opens New ticket with the open epic as its epic, once its Tickets section is expanded so the new ticket shows. It
-  // declines for any other type, so the key is left to the browser.
+  // Opens New ticket with the open epic as its epic, once its Tickets section is expanded so the new ticket shows, and
+  // once a covering document has stepped back. It declines for any other type, so the key is left to the browser.
   const newTicketInEpic = () => {
     const t = toValue(ticket);
     if (t.type !== 'epic') return false;
-    expand('tickets');
-    openNewTicket('', { parent: t.code });
+    return onTicket(() => {
+      expand('tickets');
+      openNewTicket('', { parent: t.code });
+    })();
   };
 
   const actions = {
