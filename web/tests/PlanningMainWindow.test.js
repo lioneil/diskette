@@ -12,6 +12,11 @@ vi.mock('@/composables/useTicketRoute.js', () => ({
   useTicketRoute: () => ({ code: ref(''), close: () => {}, open: route.open }),
 }));
 
+const newTicketIn = vi.hoisted(() => vi.fn());
+vi.mock('@/composables/usePlanningNewTicket.js', () => ({
+  usePlanningNewTicket: () => ({ newTicketIn, newEpic: () => {} }),
+}));
+
 let app;
 let root;
 let main;
@@ -24,10 +29,14 @@ beforeAll(async () => {
 }, 20000);
 
 // Mounts a fresh page on a board the user can write to, with the board's modules freshly loaded.
-async function mount({ canWrite = true, tickets = [] } = {}) {
+async function mount({ canWrite = true, tickets = [], sprints = null, phone = false } = {}) {
   vi.resetModules();
   localStorage.clear();
-  window.matchMedia = () => ({ matches: false, addEventListener: () => {}, removeEventListener: () => {} });
+  window.matchMedia = (query) => ({
+    matches: phone && query === '(max-width: 760px)',
+    addEventListener: () => {},
+    removeEventListener: () => {},
+  });
   observers = [];
   globalThis.ResizeObserver = class {
     constructor(callback) {
@@ -51,7 +60,11 @@ async function mount({ canWrite = true, tickets = [] } = {}) {
     columns: [{ name: 'todo' }, { name: 'done', resolved: true }],
     team: [],
   };
-  if (tickets.length) {
+  if (sprints) {
+    const { useSprints } = await import('@/composables/useSprints.js');
+    useSprints().sprints.value = sprints;
+    useSprints().isLoaded.value = true;
+  } else if (tickets.length) {
     const { useSprints } = await import('@/composables/useSprints.js');
     const { useBoard } = await import('@/composables/useBoard.js');
     useSprints().sprints.value = [{ code: 'SPRINT-0003', name: 'Checkout', state: 'active' }];
@@ -343,5 +356,78 @@ describe('PlanningMainWindow Epics card', () => {
     buttonNamed('Clear filters').click();
     await nextTick();
     expect(usePlanningView().filters.epic).toEqual([]);
+  });
+});
+
+const sprintsToShow = [
+  { code: 'SPRINT-0002', name: 'Beta', state: 'active' },
+  { code: 'SPRINT-0003', name: 'Gamma', state: 'planned' },
+  { code: 'SPRINT-0001', name: 'Alpha', state: 'closed' },
+];
+const plus = (name) => root.querySelector(`button[aria-label="${name}"]`);
+
+describe('PlanningMainWindow New ticket button on the cards', () => {
+  afterEach(() => {
+    app?.unmount();
+    root?.remove();
+    main?.remove();
+    overlays?.remove();
+    planning.state = 'loading';
+    newTicketIn.mockClear();
+  });
+
+  it('shows a + on the active and the planned sprint and the Backlog', async () => {
+    planning.state = 'ready';
+    await mount({ sprints: sprintsToShow });
+    for (const name of ['New ticket in Beta', 'New ticket in Gamma', 'New ticket in the Backlog']) {
+      expect(plus(name).getAttribute('title')).toBe('New ticket');
+    }
+  });
+
+  it("puts the sprint's + after Start or Complete and before the more button", async () => {
+    planning.state = 'ready';
+    await mount({ sprints: sprintsToShow });
+    const actions = plus('New ticket in Beta').closest('.planning-group-header-actions');
+    const names = [...actions.querySelectorAll('button')].map((b) => b.getAttribute('aria-label') ?? accessibleName(b));
+    expect(names).toEqual(['Complete', 'New ticket in Beta', 'Actions for SPRINT-0002']);
+  });
+
+  it('shows no + on a closed sprint', async () => {
+    planning.state = 'ready';
+    await mount({ sprints: sprintsToShow });
+    expect(plus('New ticket in Alpha')).toBeNull();
+    const closed = root.querySelector('[data-group="SPRINT-0001"]');
+    expect(closed === null || closed.querySelector('button[aria-label^="New ticket in"]') === null).toBe(true);
+  });
+
+  it('shows no + for a viewer', async () => {
+    planning.state = 'ready';
+    await mount({ canWrite: false, sprints: sprintsToShow });
+    expect(root.querySelector('button[aria-label^="New ticket in"]')).toBeNull();
+  });
+
+  it("passes the sprint's code to newTicketIn", async () => {
+    planning.state = 'ready';
+    await mount({ sprints: sprintsToShow });
+    plus('New ticket in Beta').click();
+    expect(newTicketIn).toHaveBeenCalledWith('SPRINT-0002');
+  });
+
+  it('passes an empty code for the Backlog', async () => {
+    planning.state = 'ready';
+    await mount({ sprints: sprintsToShow });
+    plus('New ticket in the Backlog').click();
+    expect(newTicketIn).toHaveBeenCalledWith('');
+  });
+
+  it('keeps the + in the header at a phone width while Start moves to the body', async () => {
+    planning.state = 'ready';
+    await mount({ phone: true, sprints: sprintsToShow });
+    const gamma = root.querySelector('[data-group="SPRINT-0003"]');
+    expect(
+      gamma.querySelector('.planning-group-header-actions button[aria-label="New ticket in Gamma"]'),
+    ).not.toBeNull();
+    const start = [...gamma.querySelectorAll('button')].find((b) => accessibleName(b).startsWith('Start'));
+    expect(start.closest('.planning-group-header-actions')).toBeNull();
   });
 });
