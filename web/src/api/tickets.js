@@ -94,7 +94,7 @@ export const getTicket = (code) => json(ticketUrl(code));
 /**
  * Creates a ticket in the column the fields name, or the first one.
  *
- * @param {{ title: string, type?: string, priority?: string, assignee?: string, points?: number, sprint?: string, column?: string, body?: string }} fields - The title and any of the other fields.
+ * @param {{ title: string, type?: string, priority?: string, assignee?: string, parent?: string, points?: number, sprint?: string, column?: string, body?: string }} fields - The title and any of the other fields.
  * @returns {Promise<Ticket>} The new ticket.
  * @throws {import('@/api/client.js').ApiError} When the server cannot be reached or refuses the ticket.
  */

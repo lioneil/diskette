@@ -23,6 +23,7 @@ type createRequest struct {
 	Type     string `json:"type"`
 	Priority string `json:"priority"`
 	Assignee string `json:"assignee"`
+	Parent   string `json:"parent"`
 	Points   *int   `json:"points"`
 	Sprint   string `json:"sprint"`
 	Column   string `json:"column"`
@@ -153,14 +154,15 @@ func needHash(w http.ResponseWriter, hash string) bool {
 	return false
 }
 
-// create makes a ticket, as diskette new does, in the column the request names or the first one.
+// create makes a ticket, as diskette new does, with the parent epic the request names, in the column the request names
+// or the first one.
 func (s *Server) create(w http.ResponseWriter, r *http.Request) {
 	var in createRequest
 	if !decodeBody(w, r, &in) {
 		return
 	}
 	s.write(w, "", func() (int, any, error) {
-		t, err := s.svc.Create(domain.NewTicket{Title: in.Title, Type: in.Type, Priority: in.Priority, Assignee: in.Assignee, Points: in.Points, Sprint: in.Sprint, Column: in.Column, Body: in.Body})
+		t, err := s.svc.Create(domain.NewTicket{Title: in.Title, Type: in.Type, Priority: in.Priority, Assignee: in.Assignee, Parent: in.Parent, Points: in.Points, Sprint: in.Sprint, Column: in.Column, Body: in.Body})
 		return http.StatusCreated, t, err
 	})
 }
