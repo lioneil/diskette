@@ -71,8 +71,10 @@ const { rootAttrs, elementAttrs } = useSplitAttrs();
   outline: none;
 }
 
+/* As tall as a default text field's input, so a form's fields line up */
 .select-button-default .select-button-button {
-  padding: 9px 28px 9px 11px;
+  height: 32px;
+  padding: 0 28px 0 11px;
 }
 
 .select-button-small .select-button-button {
