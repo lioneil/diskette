@@ -73,7 +73,7 @@ The ticket drawer of an epic gets a Tickets section after Links: a heading with 
 - AC-26: The `POST /api/v1/tickets` route shall accept a `parent` code and create the ticket with it. (US-8)
 - AC-27: If the `parent` of `POST /api/v1/tickets` is not an existing epic, then the route shall refuse the request with the error `diskette new --parent` gives: "parent X does not exist" for an unknown code and "X is a feature, and only an epic can be a parent" for another type, with the type named. (US-8)
 - AC-28: If the request's `type` is `epic` and its `parent` is set, then the route shall refuse it with "an epic cannot have a parent". (US-8)
-- AC-29: The API's documentation of the create route shall name `parent`. (US-8)
+- AC-29: The create route's documentation, which is the doc comment of `createRequest` and `create` in `internal/httpserver/writes.go` and the `createTicket` JSDoc in `web/src/api/tickets.js`, shall name `parent`. (US-8)
 - AC-30: While the board is read-only, the drawer shall show the Tickets section and its rows, and shall show no Add button, no menu item and no Shift+C action. (US-9)
 - AC-31: If the epic has no ticket, then the section shall read "No tickets in this epic yet." under the heading, the progress line "0 of 0 tickets done, 0 of 0 points" and an empty bar. (US-2)
 - AC-32: When a ticket is added to the epic, moved, re-pointed or re-parented from the CLI, an agent or another browser, the open drawer's list, count and progress shall update without a reload. (US-10)
@@ -166,4 +166,5 @@ Unit tests for the business logic only: the modal's Epic field and its disabled 
 
 ## Amendments
 
-None yet.
+- 2026-11-17, planning: AC-29 changed from "The API's documentation of the create route shall name `parent`" to name the places. The repo has no API reference page, so the route is documented by the Go doc comments and the `createTicket` JSDoc; the criterion now says which, so it can be checked.
+- 2026-11-17, planning: no criterion changes. The design's "the composable records which control opened the modal" is settled by code the plan cites: `useOverlay` records and restores the opener already, and `submit` stays on the epic when the modal's fixed `parent` equals the code the drawer shows. The modal's menu is keyed `parent` (the field's name) instead of `epic`.
