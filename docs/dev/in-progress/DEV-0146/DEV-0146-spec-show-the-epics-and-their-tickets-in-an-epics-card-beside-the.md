@@ -127,6 +127,7 @@ The Planning page gets an Epics card beside its sprints and the Backlog. The car
 - AC-66: While an epic is picked, the Epics card shall keep that epic's filter button visible, and otherwise show it on hover and on focus. (US-7)
 - AC-67: The Epics card shall give each ticket line a hidden text with its column's name. (US-11)
 - AC-68: When Left is pressed on an expanded epic, the Epics card shall collapse the epic. (US-10)
+- AC-69: When the drawer opened from a ticket line in a sheet is closed, the Planning page shall return focus to the "Epics" button. (US-6, US-10)
 
 ## Design
 
@@ -219,11 +220,11 @@ Classes are named after their component in whole words, searched in `web/src` fi
 - **Expectations:** expanding two epics and opening Done is saved under `diskette.planning.epics` for the project folder; a reload restores them; unreadable storage leaves the defaults; an epic that is gone is dropped.
 - **Verified when:** the key holds the two codes and `done: true`; after a reload both are expanded and Done is open; after the key is set to unreadable text, the card loads with nothing expanded and no error; archiving an epic and reloading removes its code from the key.
 
-### VP-7: Keyboard (covers AC-19, AC-20, AC-26, AC-39, AC-44, AC-45, AC-46, AC-47, AC-48, AC-49, AC-68)
+### VP-7: Keyboard (covers AC-19, AC-20, AC-26, AC-39, AC-44, AC-45, AC-46, AC-47, AC-48, AC-49, AC-68, AC-69)
 
 - **Preconditions:** the board with several epics, one with tickets, using only the keyboard.
 - **Expectations:** the epics are one Tab stop; Tab goes to the focused epic's funnel button, then out of the card; Up, Down, Home and End move among epics, or among an epic's ticket lines; Enter or Right expands and moves into the tickets; Left returns to the epic from a ticket line and collapses an expanded epic; Enter on a ticket line opens the drawer, and closing it returns focus to the line.
-- **Verified when:** each key does what the criterion says, with the focus ring visible, and focus is on the ticket line after the drawer closes.
+- **Verified when:** each key does what the criterion says, with the focus ring visible, and focus is on the ticket line after the drawer closes, or on the "Epics" button when the drawer was opened from a sheet.
 
 ### VP-8: Accessibility (covers AC-50, AC-51, AC-52, AC-53, AC-54, AC-65, AC-67)
 
@@ -263,4 +264,4 @@ Classes are named after their component in whole words, searched in `web/src` fi
 
 ## Amendments
 
-None yet.
+- 2026-11-16, design: AC-69 added. A ticket opened from a sheet closes the sheet first (AC-41), so its line is gone when the drawer closes; the user chose the "Epics" button as the place focus returns to. The user also approved, with the shapes, each closed sprint as its own heading inside an epic's "Closed sprints" fold, newest first; arrow keys that stop at the end of the open and the done epic lists; and the card shown when the project has no sprint.
