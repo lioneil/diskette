@@ -10,8 +10,8 @@ import IconTrash2 from '@/components/icons/IconTrash2.vue';
 import { useTicketActions } from '@/composables/useTicketActions.js';
 
 /**
- * The drawer header's More actions menu: copy the ticket's link or its file path and, with write access, archive the
- * ticket or delete it for good. open() opens it from the keyboard.
+ * The drawer header's More actions menu: copy the ticket's link or its file path and, with write access, add a ticket to
+ * this epic, archive the ticket or delete it for good. open() opens it from the keyboard.
  */
 const props = defineProps({
   /** The open ticket. */

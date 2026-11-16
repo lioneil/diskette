@@ -8,8 +8,9 @@ const PRIORITIES = ['Critical', 'High', 'Medium', 'Low', 'Trivial'];
 const mark = (items, current) => items.map((it) => ({ ...it, checked: it.key === current }));
 
 /**
- * Provides the menus a ticket's type, priority, lane, assignee and sprint are picked from, the same in the New ticket
- * modal and in the drawer. Each takes the value chosen now; the empty choice, Unassigned or No sprint, comes last.
+ * Provides the menus a ticket's type, priority, lane, assignee, sprint and epic are picked from, the same in the New
+ * ticket modal and in the drawer. Each takes the value chosen now; the empty choice, Unassigned, No sprint or No epic,
+ * comes last.
  *
  * @returns {{
  *   mark: (items: import('@/composables/useDropMenu.js').MenuItem[], current: string) => import('@/composables/useDropMenu.js').MenuItem[],

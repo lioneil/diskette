@@ -50,10 +50,10 @@ const wire = () => {
 /**
  * Provides the New ticket modal: opening it for a lane, the menus of its fields and creating the ticket, which then
  * opens in the drawer over the page showing, unless the epic the preset fixed is the ticket the drawer shows: then the
- * drawer stays on that epic and a toast and an announcement name the new ticket. A component calls this in its setup, where the router is available.
- * The lane and the fields are shared by the lane's button and the modal. A preset passed to open fixes the fields it
- * names: they start at the preset's values and are disabled until the next open. An empty sprint in the preset fixes the
- * sprint at No sprint, and a parent fixes the epic.
+ * drawer stays on that epic and a toast and an announcement name the new ticket. A component calls this in its setup,
+ * where the router is available. The lane and the fields are shared by the lane's button and the modal. A preset passed
+ * to open fixes the fields it names: they start at the preset's values and are disabled until the next open. An empty
+ * sprint in the preset fixes the sprint at No sprint, and a parent fixes the epic.
  *
  * @returns {{
  *   isOpen: import('vue').ComputedRef<boolean>,
@@ -71,14 +71,15 @@ const wire = () => {
  *   close: () => void,
  *   submit: () => Promise<void>,
  * }} Whether the modal is open, its title (New epic while the type is fixed to epic), the lane the ticket is created
- *   in, the form's fields, the refusal of the title, the refusal of the points, whether a create is in flight (a second
- *   submit makes no second ticket), the items of each field's menu (the Epic item of the type menu is disabled while the
- *   sprint or the epic is fixed, and the epic menu adds a fixed epic the board does not list), the function that returns the label of the chosen item of a menu, the function that applies a menu
- *   choice (an epic clears the sprint and the parent), the function that tells whether a field is disabled (the Sprint and Epic fields are, while
- *   the type is epic, and any field the preset names is), the function that opens the modal for a lane (the first shown
- *   lane when that lane is not shown) with an optional preset of fields to start with and fix, the function that closes
- *   it, and the function that creates the ticket (it leaves the drawer on the epic when the epic was fixed by the preset
- *   and is the open ticket, else it opens the new ticket).
+ *   in, the form's fields, the refusal of the title, the refusal of the points, whether a create is in flight (a
+ *   second submit makes no second ticket), the items of each field's menu (the Epic item of the type menu is disabled
+ *   while the sprint or the epic is fixed, and the epic menu adds a fixed epic the board does not list), the function
+ *   that returns the label of the chosen item of a menu, the function that applies a menu choice (an epic clears the
+ *   sprint and the parent), the function that tells whether a field is disabled (the Sprint and Epic fields are,
+ *   while the type is epic, and any field the preset names is), the function that opens the modal for a lane (the
+ *   first shown lane when that lane is not shown) with an optional preset of fields to start with and fix, the
+ *   function that closes it, and the function that creates the ticket (it leaves the drawer on the epic when the epic
+ *   was fixed by the preset and is the open ticket, else it opens the new ticket).
  */
 export const useNewTicketModal = () => {
   if (!scope) {
