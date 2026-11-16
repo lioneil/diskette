@@ -90,6 +90,18 @@ describe('the epics of the Planning page', () => {
     expect(second.doneShown.value).toBe(true);
   });
 
+  it('ignores a press on the Done heading while a match holds it open', async () => {
+    const { text, toggleDone, doneShown } = await load(five());
+    text.value = 'archive';
+    toggleDone();
+    await nextTick();
+    expect(doneShown.value).toBe(true);
+    text.value = '';
+    await nextTick();
+    expect(doneShown.value).toBe(false);
+    expect(saved()['/work/a'].done).toBe(false);
+  });
+
   it('says none and noMatch', async () => {
     const empty = await load([]);
     expect(empty.none.value).toBe(true);

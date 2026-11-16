@@ -34,7 +34,8 @@ const done = computed(() => visible.value.filter((t) => isResolved(t.column)));
 const epics = computed(() => [...open.value, ...done.value]);
 const shownOpen = computed(() => open.value.filter((t) => matchesText(t, query.value)));
 const shownDone = computed(() => done.value.filter((t) => matchesText(t, query.value)));
-const doneShown = computed(() => doneChoice.value || (query.value !== '' && shownDone.value.length > 0));
+const doneForced = computed(() => query.value !== '' && shownDone.value.length > 0);
+const doneShown = computed(() => doneChoice.value || doneForced.value);
 const visibleCodes = computed(() =>
   [...shownOpen.value, ...(doneShown.value ? shownDone.value : [])].map((t) => t.code),
 );
@@ -140,6 +141,7 @@ const collapse = (code) => {
 };
 const toggle = (code) => (isExpanded(code) ? collapse(code) : expand(code));
 const toggleDone = () => {
+  if (doneForced.value) return;
   doneChoice.value = !doneChoice.value;
 };
 const marked = (value) => parts(value, query.value);
