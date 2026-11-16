@@ -110,7 +110,7 @@ The Planning page gets an Epics card beside its sprints and the Backlog. The car
 - AC-41: When an epic's button in a sheet is pressed, the sheet shall close and the epic shall open in the ticket drawer. (US-6, US-8)
 - AC-42: When the viewer opens or closes the Done heading, the Epics card shall save the choice under `diskette.planning.epics` for the project folder. (US-9)
 - AC-43: When the page loads, the Epics card shall restore the saved Done heading, ignore a saved `expanded` value from an earlier build, and keep the closed Done heading for any part it cannot read. (US-9)
-- AC-44: While focus is in the Epics card, the card shall put its "New epic" button, then its epics as one Tab stop, then the Done heading in Tab order, and Tab from the card shall reach the next control after it. (US-10)
+- AC-44: While focus is in the Epics card, the card shall put its "New epic" button, then its open epics as one Tab stop, then the Done heading, then, while they show, its done epics as one Tab stop in Tab order, and Tab from the card shall reach the next control after it. (US-10)
 - AC-45: When Up or Down is pressed on an epic's button, the Epics card shall move focus to the previous or next epic in the same list, stopping at the ends of the open list and of the done list, and Home or End shall move it to the first or last. (US-10)
 - AC-46: Removed 2026-11-17: epics no longer expand, so Right and Enter open the epic instead (AC-49).
 - AC-47: Removed 2026-11-17: epics no longer expand, so Right and Enter open the epic instead (AC-49).
@@ -151,6 +151,8 @@ The Planning page gets an Epics card beside its sprints and the Backlog. The car
 - AC-82: When the New ticket modal is opened with preset fields, the modal shall start with those fields set over its blank form and keep them fixed until it is opened again, and the lane button and the C shortcut shall keep opening it with no fixed field and the title "New ticket". (US-20)
 - AC-83: While a field of the New ticket modal is fixed, its control shall be disabled, keep the text at full contrast and be skipped by Tab, and while Sprint is fixed the Epic item of the Type menu shall be disabled. (US-20)
 - AC-84: When the "New epic" button in the sheet is pressed, the Planning page shall close the sheet with focus on the "Epics" button and then open the "New epic" modal, so that Cancel or Escape returns focus to the "Epics" button. (US-18)
+- AC-85: When the drawer showing an epic is closed and it was opened from neither the Epics card nor its sheet, as after New epic creates the epic, the Planning page shall return focus to that epic's button in the card while the card shows. (US-10, US-18)
+- AC-86: While the Epics sheet is open, the board's keyboard shortcuts shall do nothing, as while a modal is open, and Escape shall close the sheet. (US-8, US-10)
 
 ## Design
 
@@ -239,10 +241,10 @@ Removed 2026-11-17: it checked expanding an epic into its tickets (AC-21 to AC-2
 - **Expectations:** opening the Done heading is saved under `diskette.planning.epics` for the project folder; a reload restores it; unreadable storage leaves the heading closed; a saved `expanded` value from an earlier build is ignored.
 - **Verified when:** the key holds `done: true`; after a reload Done is open; after the key is set to unreadable text, the card loads with Done closed and no error; after the key is set to `{"<dir>":{"expanded":["ABC-0001"],"done":false}}` the card loads with Done closed and no epic expanded.
 
-### VP-7: Keyboard (covers AC-26, AC-39, AC-44, AC-45, AC-49, AC-69, AC-74)
+### VP-7: Keyboard (covers AC-26, AC-39, AC-44, AC-45, AC-49, AC-69, AC-74, AC-85, AC-86)
 
 - **Preconditions:** the board with several epics, using only the keyboard.
-- **Expectations:** Tab reaches the "New epic" button, then the epics as one stop, then the Done heading, then leaves the card; Up, Down, Home and End move among the epics and stop at the ends of the open and the done lists; Enter or Space on an epic opens the drawer, and closing it returns focus to that epic's button; Shift+N opens New epic with no menu or modal open and stays quiet while one is; N still opens Plan a sprint.
+- **Expectations:** Tab reaches the "New epic" button, then the open epics as one stop, then the Done heading, then the done epics as one stop while they show, then leaves the card; Up, Down, Home and End move among the epics and stop at the ends of the open and the done lists; Enter or Space on an epic opens the drawer, and closing it returns focus to that epic's button; Shift+N opens New epic with no menu or modal open and stays quiet while one is; N still opens Plan a sprint; closing the drawer of an epic New epic created puts focus on its button in the card; while the Epics sheet is open, N, Shift+N, C and ? do nothing.
 - **Verified when:** each key does what the criterion says, with the focus ring visible, and focus is on the epic's button after the drawer closes, or on the "Epics" button when the drawer was opened from a sheet.
 
 ### VP-8: Accessibility (covers AC-50, AC-51, AC-52, AC-54, AC-70, AC-76, AC-78)
@@ -329,3 +331,6 @@ Removed 2026-11-17: it checked expanding an epic into its tickets (AC-21 to AC-2
 - 2026-11-17, review: AC-70 to AC-83 added, and US-18 to US-20 added. The card's "New epic" button and Shift+N move here from DEV-0147, the + on the active and planned sprint cards and the Backlog card is new, and the New ticket modal takes preset, fixed fields (progress/rework.md, decisions 10 to 16).
 - 2026-11-17, review: US-4 and US-5 removed, US-6, US-7, US-9 to US-15 reworded, and VP-2 and VP-3 removed, VP-1, VP-4 to VP-11 changed, VP-14 to VP-16 added. They follow the criteria above.
 - 2026-11-17, review: AC-84 added. The sheet traps Tab and the modal has its own trap, so the sheet's + closes the sheet first, as opening an epic from the sheet does (AC-41), and the modal's opener is the "Epics" button that still exists after the sheet closes.
+- 2026-11-17, review: AC-44 changed from "then its epics as one Tab stop, then the Done heading" to "then its open epics as one Tab stop, then the Done heading, then, while they show, its done epics as one Tab stop". With one stop for both lists and arrows that stop at each list's end, no key reached a done epic while an open epic existed.
+- 2026-11-17, review: AC-85 added. A new epic's drawer has no opener in the card, and an epic has no row, so focus fell to the first row of the main column.
+- 2026-11-17, review: AC-86 added. The sheet is a modal dialog with its own focus trap, and a shortcut that opened a modal over it left two traps fighting over Tab.
