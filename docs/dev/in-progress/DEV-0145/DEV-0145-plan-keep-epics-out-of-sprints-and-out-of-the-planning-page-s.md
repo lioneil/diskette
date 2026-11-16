@@ -1,8 +1,8 @@
 # Keep epics out of sprints and out of the Planning page's rows
 
-**Goal:** an epic never joins a sprint through any write path, the Planning page lists no epic, the server's group order matches the page, `check` and `doctor --fix` find and repair an epic in a sprint, and the board's New ticket modal and drawer offer no sprint to an epic.
+**Goal:** an epic never joins a sprint through any write path, the Planning page lists no epic, the server's group order matches the page, and the board's New ticket modal and drawer offer no sprint to an epic.
 
-**Architecture:** One domain helper, `sprintRule`, called by `Create`, `Update` and `AddToSprint`, refuses a write that would leave an epic in a sprint; the CLI, MCP and HTTP layers reach it through those functions and change only their help text. `groupRows` skips epics. The health package gains an `epic` problem kind with a fix. On the web, `usePlanningGroups` filters epics once, `useTicketBreadcrumbs` gives an epic no sprint menu, and the New ticket modal disables its Sprint `SelectButton` while Type is Epic.
+**Architecture:** One domain helper, `sprintRule`, called by `Create`, `Update` and `AddToSprint`, refuses a write that would leave an epic in a sprint; the CLI, MCP and HTTP layers reach it through those functions and change only their help text. `groupRows` skips epics. A hand edit that gives an epic a sprint stands: `check` and `doctor` gain nothing. On the web, `usePlanningGroups` filters epics once, `useTicketBreadcrumbs` gives an epic no sprint menu, and the New ticket modal disables its Sprint `SelectButton` while Type is Epic.
 
 **Tech stack:** Go (cobra CLI, the MCP Go SDK, `net/http`), Vue 3 single-file components, Vitest with happy-dom.
 
@@ -32,12 +32,6 @@
 - Modify: `internal/domain/move.go`: `groupRows` (line 218) skips a listed ticket whose `Type` is `"epic"`.
   - Reuse: the loop already skips resolved columns for the Backlog; the epic skip is one more `continue`, for every group.
   - Tests: `internal/domain/domain_test.go`, beside `TestPositionAtTheTop` (line 2118); core.
-- Modify: `internal/health/health.go`: `Kinds` gains `"epic"` after `"sprint"`; the scanner keeps each parsed sprint file's doc and code; a new `epics()` step reports epic problems.
-  - Reuse: `sprints()` (line 181) already reads every sprint file with `readDoc`; `references()` (line 279) is the model for a per-ticket pass over `ticketPaths()`.
-  - Tests: `internal/health/health_test.go` `TestScanFindsEachKind` (line 49) asserts the kinds equal `Kinds`, so it gains an epic case; core.
-- Modify: `internal/health/fix.go`: `Fix`'s kind list gains `"epic"` after `"duplicate"`, dispatching to two new repairs.
-  - Reuse: `renamePriority` (line 247): `store.Read`, change, `d.Bytes()`, `store.Write(path, data, d.Hash)`, keep the `updated` stamp since the repair is no one's edit. Sprint entry lists use `Doc.GetEntries` and `Doc.SetEntries` (`internal/store/sprint.go`, lines 132 and 166).
-  - Layers: `diskette check` and `diskette doctor` go through `Service.Doctor` (`internal/domain/doctor.go`), which calls `health.Fix` and then `reconcile`; neither changes.
 - Modify: `internal/cli/sprint.go` (`sprintAddCmd`), `internal/cli/new.go:46` and `internal/cli/edit.go:109` (the `--sprint` flags), `internal/mcpserver/tools.go` (the `Sprint` fields of `createInput`, line 65, and `updateInput`, line 80) and `internal/mcpserver/server.go:45` (the `sprint_add` description): help text only.
   - Layers: CLI and MCP help; the HTTP API has no help text.
 - Modify: `web/src/composables/usePlanningGroups.js`: a `withoutEpics` computed, `ordered` without `type: 'epic'`, which `bySprint` and `backlogRows` read; the JSDoc says epics are left out of every group.
@@ -66,9 +60,9 @@
   - Tests: extends `web/tests/useNewTicketModal.test.js`; core.
 - Modify: `web/src/components/board/NewTicketModal.vue`: the `SelectButton` binds `:disabled="isDisabled(s.field)"`.
   - Tier and composition: container, unchanged.
-- Test: `internal/domain/domain_test.go`, `internal/health/health_test.go`, `internal/mcpserver/server_test.go`, `internal/httpserver/writes_test.go`, `web/tests/usePlanningGroups.test.js`, `web/tests/useTicketBreadcrumbs.test.js`, `web/tests/useNewTicketModal.test.js`.
+- Test: `internal/domain/domain_test.go`, `internal/mcpserver/server_test.go`, `internal/httpserver/writes_test.go`, `web/tests/usePlanningGroups.test.js`, `web/tests/useTicketBreadcrumbs.test.js`, `web/tests/useNewTicketModal.test.js`.
 
-**Confidence.** High for the domain and health work: each mirrors a function in the same file. High for the Planning filter: every count reads `rowsFor`. Medium for the drawer: the claim that `open('sprint')` does nothing on a read-only chip rests on `useFieldChip`'s `open` (`element.value?.click()`) and the read-only branch of `FieldChip.vue` rendering no `ref="trigger"`; Task 6's test and the browser check prove it. Untested while planning: every code snippet below.
+**Confidence.** High for the domain work: it mirrors a function in the same file. High for the Planning filter: every count reads `rowsFor`. Medium for the drawer: the claim that `open('sprint')` does nothing on a read-only chip rests on `useFieldChip`'s `open` (`element.value?.click()`) and the read-only branch of `FieldChip.vue` rendering no `ref="trigger"`; Task 6's test and the browser check prove it. Untested while planning: every code snippet below.
 
 ## Traceability
 
@@ -76,13 +70,13 @@
 |---|---|---|---|
 | US-1 | AC-1, AC-2 | VP-1, VP-2 | Task 1, `internal/domain/domain_test.go`, `internal/mcpserver/server_test.go` |
 | US-2 | AC-1, AC-3, AC-4 | VP-1, VP-2 | Task 1, `internal/domain/domain_test.go`, `internal/mcpserver/server_test.go`, `internal/httpserver/writes_test.go` |
-| US-3 | AC-5, AC-6 | VP-1 | Task 1, `internal/domain/domain_test.go` |
+| US-3 | AC-5, AC-6, AC-21 | VP-1 | Task 1, Task 8, `internal/domain/domain_test.go` |
 | US-4 | AC-8, AC-9 | VP-5 | Task 7, `web/tests/useNewTicketModal.test.js`, User Testing Guide |
 | US-5 | AC-10, AC-11 | VP-5 | Task 6, `web/tests/useTicketBreadcrumbs.test.js`, User Testing Guide |
-| US-6 | AC-12, AC-13 | VP-4 | Task 5, `web/tests/usePlanningGroups.test.js` |
-| US-7 | AC-14 | VP-4 | Task 2, `internal/domain/domain_test.go` |
-| US-9 | AC-7, AC-16, AC-17, AC-18, AC-19 | VP-1, VP-3 | Task 1, Task 3, `internal/health/health_test.go` |
-| US-10 | AC-20 | VP-1, VP-2 | Task 4 |
+| US-6 | AC-12, AC-13, AC-22 | VP-4 | Task 5, Task 8, `web/tests/usePlanningGroups.test.js`, `web/tests/usePlanningView.test.js` |
+| US-7 | AC-14, AC-23 | VP-4 | Task 2, Task 8, `internal/domain/domain_test.go` |
+| US-9 | AC-7 | VP-1 | Task 1, `internal/domain/domain_test.go` |
+| US-10 | AC-20, AC-23 | VP-1, VP-2 | Task 4, Task 8 |
 
 ## Phase 0: Component shape
 
@@ -90,7 +84,7 @@ The pseudo-code shape of `SelectButton.vue`, `NewTicketModal.vue` and the commen
 
 ## Phase 1: The server keeps epics out of sprints
 
-The domain rule, the group order, the health check and the help text. This phase is complete and testable from the CLI, MCP and API without the web changes.
+The domain rule, the group order and the help text. This phase is complete and testable from the CLI, MCP and API without the web changes.
 
 ### Task 1: The epic rule in `Create`, `Update` and `AddToSprint`
 
@@ -161,36 +155,9 @@ The rule, since its precedence is the decision:
 - [x] **Step 4: Run it, watch it pass.** `go test ./internal/domain -v` → PASS, the existing `TestPosition*` tests included.
 - [x] **Step 5: Commit.** `fix: place a Planning drop among the group's rows without epics`
 
-### Task 3: The `epic` problem in `check` and `doctor --fix`
+### ~~Task 3: The `epic` problem in `check` and `doctor --fix`~~
 
-**Kind:** core (repairs files)
-**Breaking cases:** a closed sprint file whose `committed` list names an epic and whose `completed` list names it again yields one problem for that sprint and that epic, and the fix deletes both entries while keeping every other entry and the file's body (targets a fix that rewrites only the first list or drops the body); running `doctor --fix` twice changes nothing the second time (targets a repair that is not idempotent)
-
-**Files:**
-
-- Modify: `internal/health/health.go`, `internal/health/fix.go`
-- Test: `internal/health/health_test.go`
-
-**Interfaces:**
-
-- Consumes: `(s *scanner) readDoc(code, path string) *store.Doc`; `(s *scanner) add(kind, code, message string, paths ...string) *finding`; `(s *scanner) ticketPaths() []string`; `(d *Doc) GetEntries(key string) []api.SprintEntry`; `(d *Doc) SetEntries(key string, entries []api.SprintEntry)`; `store.Read(path string) (*store.Doc, error)`; `store.Write(path string, data []byte, hash string) (..., error)`.
-- Produces: the problem kind `"epic"`; `func (s *scanner) epics()`; `func takeEpicOut(path string) (string, error)` for a ticket file; `func dropEpicEntries(path, code string) (string, error)` for a sprint file.
-
-The problems and repairs, with their exact messages (`Code` is the epic's code in each):
-
-| Found | Paths | Message | Fixed message |
-|---|---|---|---|
-| an epic's ticket file has `sprint: SPRINT-0001` | the ticket file | `is an epic in SPRINT-0001` | `took this epic out of SPRINT-0001` |
-| `SPRINT-0001`'s file names the epic in any of `committed`, `added`, `removed`, `completed`, `moved` | the sprint file | `SPRINT-0001 lists this epic` | `deleted this epic's entries from SPRINT-0001` |
-
-- [x] **Step 1: Write the failing tests** in `internal/health/health_test.go`:
-  - Extend `TestScanFindsEachKind`: write `docs/dev/backlog/ABC-0005/ABC-0005-ticket-epic.md` with `---\ntitle: Epic\ntype: epic\nsprint: SPRINT-0001\n---\n` and add the wanted problem `{Kind: "epic", Code: "ABC-0005", Paths: []string{"docs/dev/backlog/ABC-0005/ABC-0005-ticket-epic.md"}, Message: "is an epic in SPRINT-0001"}` after the `sprint` row; bump the sequence row's expected code and message if ABC-0005 becomes the highest code.
-  - `TestScanFindsAnEpicListedInASprintFile`: an epic ABC-0001 with no sprint field, and `docs/dev/sprints/SPRINT-0001-first.md` holding `state: closed` and `committed:\n  - {code: ABC-0001, points: 3}\n  - {code: ABC-0002, points: 1}\ncompleted:\n  - {code: ABC-0001, points: 3}`; `Scan` returns exactly one `epic` problem, `SPRINT-0001 lists this epic`.
-  - `TestFixTakesEpicsOutOfSprints`: both cases in one project; `Fix(cfg, nil)` returns the two fixed messages; the ticket file has no `sprint` line and keeps its `updated` line; the sprint file's `committed` is `[ABC-0002]`, `completed` is gone (an empty list removes the field), and its body is unchanged; a second `Fix` returns nothing and `Scan` has no `epic` problem.
-- [x] **Step 2: Run them, watch them fail.** `go test ./internal/health -v` → FAIL: `kinds` misses `epic`, and the new tests find no problem.
-- [x] **Step 3: Implement.** In `health.go`: insert `"epic"` after `"sprint"` in `Kinds`; add `sprintDocs map[string]*store.Doc` (sprint file path to doc) and `sprintCodes map[string]string` (path to code) to `scanner`, filled in `sprints()` for every file that parses (the active-sprint check is unchanged); add `s.epics()` after `s.references()` in `scan`. `epics()` walks `ticketPaths()`: for a doc whose `type` is `epic`, report the field case when `sprint` is set, and remember the code; then for each sprint path in sorted order, report one problem per epic code found in any of the five lists. In `fix.go`: add `"epic"` after `"duplicate"` in `Fix`'s list; dispatch to `takeEpicOut(f.abs[0])` when the path is a ticket file and to `dropEpicEntries(f.abs[0], f.Code)` when the path's folder is the tickets dir's `sprints`; both mirror `renamePriority` (read, change, `Bytes`, `Write` with the read hash, keep `updated`) and return "" when there is nothing left to change. Update `Fix`'s doc comment to list the epic repair.
-- [x] **Step 4: Run them, watch them pass.** `go test ./internal/health ./internal/domain -v` → PASS, `TestDoctorFix*` included.
-- [x] **Step 5: Commit.** `feat: report and repair an epic found in a sprint`
+Removed on 2026-11-16: the user decided the ticket files stay under the user's control, so no check or repair for an epic in a sprint. Its commit `1da85cf` is reverted by `ebc9b81`.
 
 ### Task 4: Help text
 
@@ -212,9 +179,9 @@ The problems and repairs, with their exact messages (`Code` is the epic's code i
 
 ### Testing
 
-- [x] **Unit** · `internal/domain/domain_test.go`: the six epic rule tests and `TestBacklogPositionCountsNoEpic`; `internal/health/health_test.go`: `TestScanFindsEachKind`, `TestScanFindsAnEpicListedInASprintFile`, `TestFixTakesEpicsOutOfSprints`.
+- [x] **Unit** · `internal/domain/domain_test.go`: the six epic rule tests and `TestBacklogPositionCountsNoEpic`.
 - [x] **Feature** · `internal/mcpserver/server_test.go`: `sprint_add` refuses an epic; `internal/httpserver/writes_test.go`: `POST /api/v1/tickets` with an epic and a sprint returns 422 with the message and hint.
-- [x] **Verification** · Spec VP-1, VP-2 and VP-3, driven on 2026-11-16 with the branch binary in a scratch project; `go test -count=1 ./...` passed in every package.
+- [x] **Verification** · Spec VP-1 and VP-2 (VP-3 was removed after it ran), driven on 2026-11-16 with the branch binary in a scratch project; `go test -count=1 ./...` passed in every package.
   - AC-1: pass (VP-1, VP-2)
   - AC-2: pass (VP-1)
   - AC-3: pass (VP-1, VP-2)
@@ -222,13 +189,9 @@ The problems and repairs, with their exact messages (`Code` is the epic's code i
   - AC-5: pass (VP-1)
   - AC-6: pass (VP-1)
   - AC-7: pass (VP-1)
-  - AC-16: pass (VP-3)
-  - AC-17: pass (VP-3)
-  - AC-18: pass (VP-3)
-  - AC-19: pass (VP-3)
   - AC-20: pass (VP-1; the MCP descriptions by reading `internal/mcpserver/server.go` and `tools.go`)
 
-##### Manual *(covers VP-1, VP-2, VP-3)*
+##### Manual *(covers VP-1, VP-2)*
 
 1. Build the branch: `go build -o /tmp/diskette ./cmd/diskette` from `/storage/development/lioneil/diskette`.
 2. Make a scratch project: `rm -rf /tmp/epic-check && mkdir /tmp/epic-check && cd /tmp/epic-check && git init -q && /tmp/diskette init --key ABC`.
@@ -239,11 +202,9 @@ The problems and repairs, with their exact messages (`Code` is the epic's code i
 7. Run `/tmp/diskette edit ABC-0002 --type epic`. Expect exit 2 and `ABC-0002 is in SPRINT-0001` with the hint `take it out of the sprint first`. Then `/tmp/diskette edit ABC-0002 --type epic --sprint ""`. Expect exit 0, and `/tmp/diskette show ABC-0002` shows type epic and no sprint.
 8. Add `sprint: SPRINT-0001` by hand to ABC-0004's frontmatter (`/tmp/diskette find ABC-0004` prints the path). Run `/tmp/diskette edit ABC-0004 --title "Hand edited epic"`. Expect exit 0.
 9. Run `/tmp/diskette sprint add --help`, `/tmp/diskette new --help` and `/tmp/diskette edit --help`. Expect each to say an epic cannot join a sprint.
-10. Run `/tmp/diskette check`. Expect exit 1 and an `epic` problem for ABC-0004, `is an epic in SPRINT-0001`.
-11. Run `/tmp/diskette sprint start SPRINT-0001`. It records ABC-0004, the hand-edited epic, in the sprint file's `committed` list. Run `/tmp/diskette check`. Expect a second `epic` problem for ABC-0004, `SPRINT-0001 lists this epic`.
-12. Run `/tmp/diskette doctor --fix`. Expect both listed as fixed for ABC-0004, `took this epic out of SPRINT-0001` and `deleted this epic's entries from SPRINT-0001`. Run `/tmp/diskette check`. Expect exit 0.
-13. MCP and API (VP-2): from `/tmp/epic-check`, run `/tmp/diskette serve --port 7799` in the foreground in a second terminal; `curl -s -X POST localhost:7799/api/v1/tickets -H 'Content-Type: application/json' -d '{"title":"E3","type":"epic","sprint":"SPRINT-0001"}'`. Expect `{"error":{"code":"validation","message":"an epic cannot join a sprint","hint":"put its tickets in the sprint instead"}}`. `curl -s -X PATCH localhost:7799/api/v1/tickets/ABC-0001 -H 'Content-Type: application/json' -d '{"sprint":"SPRINT-0001","expected_hash":"'$(/tmp/diskette show ABC-0001 --json | python3 -c 'import json,sys; print(json.load(sys.stdin)["hash"])')'"}'`. Expect `ABC-0001 is an epic`. Stop the server with Ctrl+C. The MCP refusal is proven by the `sprint_add` test in `internal/mcpserver/server_test.go`.
-14. Cleanup: `rm -rf /tmp/epic-check`.
+10. Run `/tmp/diskette check`. Expect `no problems`: the hand edit stands.
+11. MCP and API (VP-2): from `/tmp/epic-check`, run `/tmp/diskette serve --port 7799` in the foreground in a second terminal; `curl -s -X POST localhost:7799/api/v1/tickets -H 'Content-Type: application/json' -d '{"title":"E3","type":"epic","sprint":"SPRINT-0001"}'`. Expect `{"error":{"code":"validation","message":"an epic cannot join a sprint","hint":"put its tickets in the sprint instead"}}`. `curl -s -X PATCH localhost:7799/api/v1/tickets/ABC-0001 -H 'Content-Type: application/json' -d '{"sprint":"SPRINT-0001","expected_hash":"'$(/tmp/diskette show ABC-0001 --json | python3 -c 'import json,sys; print(json.load(sys.stdin)["hash"])')'"}'`. Expect `ABC-0001 is an epic`. Stop the server with Ctrl+C. The MCP refusal is proven by the `sprint_add` test in `internal/mcpserver/server_test.go`.
+12. Cleanup: `rm -rf /tmp/epic-check`.
 
 ## Phase 2: The board offers no sprint to an epic
 
@@ -321,6 +282,27 @@ The Planning rows, the drawer's sprint crumb and the New ticket modal. Task 5 an
 - [ ] **Step 4: Run them, watch them pass.** Same command → PASS; then `cd web && npm run lint && npm run lint:rules && npm test && npm run build` → PASS.
 - [ ] **Step 5: Commit.** `feat(web): disable the New ticket modal's sprint for an epic`
 
+### Task 8: Fixes from the whole-ticket review
+
+**Kind:** core (refusals, Planning menus); peripheral for the help text and comments
+**Breaking cases:** an epic whose file names SPRINT-0001 by hand, then `sprint add SPRINT-0001 <epic>`, is refused (targets the "only a change is checked" exemption reaching `sprint add`); a done feature in a closed sprint, `edit --type epic`, gets the closed-sprint hint (targets the dead-end "take it out of the sprint first"); an epic with the label `roadmap` and the assignee `ada` on the board, and no other ticket with them, offers neither in the Planning menus (targets menus read from every board ticket)
+
+**Files:**
+
+- Modify: `internal/domain/sprints.go`, `internal/domain/update.go`, `internal/cli/edit.go`, `internal/mcpserver/tools.go`, `web/src/composables/usePlanningView.js`, `web/src/composables/useNewTicketModal.js`, `web/src/composables/useTicketBreadcrumbs.js`
+- Test: `internal/domain/domain_test.go`, `internal/mcpserver/server_test.go`, `web/tests/usePlanningView.test.js`
+
+- [ ] **Step 1: `sprint add` refuses an epic in every case.** In `AddToSprint`, call `sprintRule(t.Code, typ, typ, "", sprint)` (an empty `sprintWas`, so the call is always a change) after the `leavable` check for the same ticket, so the closed-sprint refusal comes first as the spec says. Test `TestSprintAddRefusesAnEpicAlreadyInTheSprint`: an epic whose file is given `sprint: SPRINT-0001` with `writeFile`; `s.AddToSprint(one.Code, []string{epic.Code})` gives `wantRefusal(t, err, epic.Code+" is an epic", "put its tickets in the sprint instead")`.
+- [ ] **Step 2: The closed-sprint hint.** When the refusal is the "is in" case and that sprint is closed, the hint is `a ticket in a closed sprint keeps its type`; the message stays `<code> is in <sprint>`. Test `TestEditToEpicInAClosedSprintKeepsItsType`: a feature in a sprint that is started and completed (it is done first, so it stays in the closed sprint); `s.Update(f.Code, Edit{Type: str("epic")})` gives `wantRefusal(t, err, f.Code+" is in "+one.Code, "a ticket in a closed sprint keeps its type")`.
+- [ ] **Step 3: One target in `Update`.** `sprintNow` and the existing `target` compute the same value; compute it once above the rule and pass it to both uses.
+- [ ] **Step 4: Tests the review asked for.** `TestEditToTheCurrentSprintRefusesAnEpic`: an active sprint and an epic; `s.Update(epic.Code, Edit{Sprint: str("current")})` gives `wantRefusal(t, err, epic.Code+" is an epic", "put its tickets in the sprint instead")`. The MCP `sprint_add` refusal test also checks the hint `put its tickets in the sprint instead`.
+- [ ] **Step 5: The `sprintRule` comment.** Its doc comment ends "so an unrelated edit to an epic that a hand edit left in a sprint still saves." with no mention of `diskette check`.
+- [ ] **Step 6: Position help.** `internal/cli/edit.go` `--position`: `"0-based place in the ticket's sprint, or in the backlog when it has no sprint; epics are not counted"`. `internal/mcpserver/tools.go` `updateInput.Position` jsonschema: `"the 0-based place in the ticket's sprint, or in the backlog when it has none; with sprint, the place in the new sprint; epics are not counted"`.
+- [ ] **Step 7: The Planning filter menus leave epics out.** In `web/src/composables/usePlanningView.js`, `values` reads the board's tickets without `type: 'epic'`, so the Type, Label and Assignee menus offer only values found on tickets that are not epics. Test in `web/tests/usePlanningView.test.js`: with an epic labelled `roadmap` and assigned to `ada` and a feature labelled `web`, the Type menu has no `epic` option, the Label menu offers `web` and not `roadmap`, and the Assignee menu does not offer `ada`.
+- [ ] **Step 8: Comment widths.** Rewrap to 120 columns the `@returns` text in `web/src/composables/useNewTicketModal.js` and `web/src/composables/useTicketBreadcrumbs.js`.
+- [ ] **Step 9: Run** `go vet ./... && go test ./...` and `cd web && npm run lint && npm run lint:rules && npm test && npm run build` → PASS.
+- [ ] **Step 10: Commit** in three commits: `fix: refuse an epic in every sprint add and give a closed sprint its own hint`, `docs: say epics are not counted in a Planning position`, `fix(web): leave epics out of the Planning filter menus`.
+
 ### Testing
 
 - [ ] **Unit** · `web/tests/usePlanningGroups.test.js` (three cases), `web/tests/useTicketBreadcrumbs.test.js` (two cases), `web/tests/useNewTicketModal.test.js` (three cases).
@@ -359,7 +341,7 @@ The Planning rows, the drawer's sprint crumb and the New ticket modal. Task 5 an
         $D new "Exporter" --points 5
         $D new "Importer" --points 2
 
-### Walkthrough *(covers VP-1, VP-2, VP-3, VP-4, VP-5)*
+### Walkthrough *(covers VP-1, VP-2, VP-4, VP-5)*
 
 1. US-1: run `$D sprint add SPRINT-0001 ABC-0003 ABC-0001`. Expect `ABC-0001 is an epic` and the hint `put its tickets in the sprint instead`; `$D show ABC-0003` shows no sprint.
 2. US-2: run `$D new "Platform" --type epic --sprint SPRINT-0001`. Expect `an epic cannot join a sprint`. Run `$D edit ABC-0001 --sprint SPRINT-0001`. Expect `ABC-0001 is an epic`.
@@ -371,7 +353,7 @@ The Planning rows, the drawer's sprint crumb and the New ticket modal. Task 5 an
 8. US-8: in a second terminal, `$D edit ABC-0003 --type epic`. Expect Exporter to leave the Backlog without a reload, and the tally to read `1 ticket, 2 points`.
 9. US-5: open Roadmap from the Board. Expect its sprint crumb to read "No sprint" with no menu, and `S` to open nothing.
 10. US-4: press `c` for a New ticket. Pick Sprint SPRINT-0001, then Type Epic. Expect Sprint disabled and reading "No sprint". Set Type back to Feature: Sprint is enabled and still reads "No sprint".
-11. US-9: stop the server with Ctrl+C. Add `sprint: SPRINT-0001` by hand to Roadmap's frontmatter (`$D find ABC-0001` prints the path). Run `$D check`. Expect `is an epic in SPRINT-0001`. Run `$D doctor --fix`. Expect `took this epic out of SPRINT-0001`, and `$D check` then exits 0.
+11. US-9: stop the server with Ctrl+C. Add `sprint: SPRINT-0001` by hand to Roadmap's frontmatter (`$D find ABC-0001` prints the path). Run `$D edit ABC-0001 --title "Roadmap 2027"`. Expect exit 0, and `$D show ABC-0001` to keep `sprint SPRINT-0001`. Run `$D check`. Expect `no problems`.
 
 ### Cleanup
 
