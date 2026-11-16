@@ -428,8 +428,8 @@ func (s *Service) leavable(code, current string) error {
 
 // sprintRule refuses a write that would leave an epic in a sprint. code is empty for a ticket not yet created.
 // Only a write that changes the type or the sprint is checked, so an unrelated edit to an epic that a hand edit
-// left in a sprint still saves; diskette check reports that file.
-func sprintRule(code, typeWas, typeNow, sprintWas, sprintNow string) error {
+// left in a sprint still saves. closed says the sprint the ticket stays in is closed, which changes the hint.
+func sprintRule(code, typeWas, typeNow, sprintWas, sprintNow string, closed bool) error {
 	if typeNow != "epic" || sprintNow == "" || (typeNow == typeWas && sprintNow == sprintWas) {
 		return nil
 	}
@@ -439,6 +439,8 @@ func sprintRule(code, typeWas, typeNow, sprintWas, sprintNow string) error {
 		return fail.New(fail.Validation, "an epic cannot join a sprint", join)
 	case sprintNow != sprintWas:
 		return fail.New(fail.Validation, code+" is an epic", join)
+	case closed:
+		return fail.New(fail.Validation, code+" is in "+sprintNow, "a ticket in a closed sprint keeps its type")
 	default:
 		return fail.New(fail.Validation, code+" is in "+sprintNow, "take it out of the sprint first")
 	}
@@ -499,13 +501,13 @@ func (s *Service) AddToSprint(ref string, codes []string) (api.Sprint, error) {
 			return err
 		}
 		for _, t := range tickets {
-			if err := sprintRule(t.Code, t.Doc.Get("type"), t.Doc.Get("type"), t.Doc.Get("sprint"), sprint); err != nil {
-				return err
-			}
 			if current := t.Doc.Get("sprint"); current != sprint {
 				if err := s.leavable(t.Code, current); err != nil {
 					return err
 				}
+			}
+			if err := sprintRule(t.Code, t.Doc.Get("type"), t.Doc.Get("type"), "", sprint, false); err != nil {
+				return err
 			}
 		}
 		return s.setSprint(tickets, sprint)

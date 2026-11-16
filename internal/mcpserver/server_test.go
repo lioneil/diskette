@@ -446,7 +446,7 @@ func TestSprintAddRefusesAnEpic(t *testing.T) {
 	}
 	got, isError := call(t, cs, "sprint_add", map[string]any{"sprint": sprint.Code, "codes": []string{epic.Code}})
 	e, _ := got.(map[string]any)["error"].(map[string]any)
-	if !isError || e["message"] != epic.Code+" is an epic" {
+	if !isError || e["message"] != epic.Code+" is an epic" || e["hint"] != "put its tickets in the sprint instead" {
 		t.Errorf("sprint_add an epic: %v", got)
 	}
 }

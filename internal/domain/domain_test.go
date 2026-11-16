@@ -2675,6 +2675,70 @@ func TestSprintAddRefusesAnEpicAndWritesNothing(t *testing.T) {
 	}
 }
 
+func TestSprintAddRefusesAnEpicAlreadyInTheSprint(t *testing.T) {
+	s := setup(t)
+	one, err := s.NewSprint(SprintInput{Name: "One"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	epic, err := s.Create(NewTicket{Title: "E", Type: "epic"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	path := filepath.Join(s.Config().Dir, filepath.FromSlash(epic.Path))
+	data, err := os.ReadFile(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	text := strings.Replace(string(data), "type: epic\n", "type: epic\nsprint: "+one.Code+"\n", 1)
+	if text == string(data) {
+		t.Fatal("sprint line not added")
+	}
+	writeFile(t, s, epic.Path, text)
+	_, err = s.AddToSprint(one.Code, []string{epic.Code})
+	wantRefusal(t, err, epic.Code+" is an epic", "put its tickets in the sprint instead")
+}
+
+func TestEditToEpicInAClosedSprintKeepsItsType(t *testing.T) {
+	s := setup(t)
+	one, err := s.NewSprint(SprintInput{Name: "One"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	f, err := s.Create(NewTicket{Title: "F", Sprint: one.Code})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := s.StartSprint(one.Code); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := s.Move(f.Code, "done", nil); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := s.CompleteSprint(one.Code); err != nil {
+		t.Fatal(err)
+	}
+	_, err = s.Update(f.Code, Edit{Type: str("epic")})
+	wantRefusal(t, err, f.Code+" is in "+one.Code, "a ticket in a closed sprint keeps its type")
+}
+
+func TestEditToTheCurrentSprintRefusesAnEpic(t *testing.T) {
+	s := setup(t)
+	one, err := s.NewSprint(SprintInput{Name: "One"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := s.StartSprint(one.Code); err != nil {
+		t.Fatal(err)
+	}
+	epic, err := s.Create(NewTicket{Title: "E", Type: "epic"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	_, err = s.Update(epic.Code, Edit{Sprint: str("current")})
+	wantRefusal(t, err, epic.Code+" is an epic", "put its tickets in the sprint instead")
+}
+
 func TestCreateRefusesAnEpicWithASprint(t *testing.T) {
 	s := setup(t)
 	one, err := s.NewSprint(SprintInput{Name: "One"})
