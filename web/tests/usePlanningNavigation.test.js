@@ -35,6 +35,16 @@ async function load() {
 const row = (code) => document.querySelector(`[data-row="${code}"]`);
 const key = (target, name, extra = {}) => ({ target, key: name, preventDefault: vi.fn(), ...extra });
 
+const showTickets = async (...codes) => {
+  for (const c of codes) {
+    route.params = { code: c };
+    await nextTick();
+  }
+  route.params = { code: '' };
+  await nextTick();
+  await nextTick();
+};
+
 describe('Planning navigation', () => {
   beforeEach(() => {
     route.params = { code: '' };
@@ -94,16 +104,6 @@ describe('Planning navigation', () => {
     expect(document.activeElement).toBe(row('DEV-0010'));
   });
 
-  const showTickets = async (...codes) => {
-    for (const c of codes) {
-      route.params = { code: c };
-      await nextTick();
-    }
-    route.params = { code: '' };
-    await nextTick();
-    await nextTick();
-  };
-
   it('returns focus to the row the drawer opened on when it closes on a ticket with no row', async () => {
     await load();
     await showTickets('DEV-0009', 'DEV-0099');
@@ -121,5 +121,71 @@ describe('Planning navigation', () => {
     await load();
     await showTickets('DEV-0099');
     expect(document.activeElement).toBe(row('DEV-0009'));
+  });
+});
+
+describe('Planning navigation focus after a ticket opened from the Epics card', () => {
+  beforeEach(() => {
+    route.params = { code: '' };
+  });
+
+  afterEach(() => {
+    scope?.stop();
+  });
+
+  const addLine = (code) => {
+    document.body.insertAdjacentHTML('beforeend', `<div data-epic-ticket="${code}" tabindex="-1"></div>`);
+  };
+  const addEpicsButton = () => {
+    document.body.insertAdjacentHTML('beforeend', '<button data-epics-button></button>');
+  };
+  const opener = async () => (await import('@/composables/usePlanningEpicsNavigation.js')).usePlanningEpicsNavigation();
+  const line = (code) => document.querySelector(`[data-epic-ticket="${code}"]`);
+
+  it("returns focus to the card's ticket line when the drawer opened from it closes", async () => {
+    await load();
+    addLine('DEV-0010');
+    (await opener()).rememberOpener('DEV-0010', 'card');
+    await showTickets('DEV-0010');
+    expect(document.activeElement).toBe(line('DEV-0010'));
+  });
+
+  it('returns focus to the row when the drawer opened from a row closes', async () => {
+    await load();
+    addLine('DEV-0010');
+    await showTickets('DEV-0010');
+    expect(document.activeElement).toBe(row('DEV-0010'));
+  });
+
+  it("falls back to the row when the opener's line is gone", async () => {
+    await load();
+    (await opener()).rememberOpener('DEV-0010', 'card');
+    await showTickets('DEV-0010');
+    expect(document.activeElement).toBe(row('DEV-0010'));
+  });
+
+  it('forgets the opener after one close', async () => {
+    await load();
+    addLine('DEV-0010');
+    (await opener()).rememberOpener('DEV-0010', 'card');
+    await showTickets('DEV-0010');
+    await showTickets('DEV-0010');
+    expect(document.activeElement).toBe(row('DEV-0010'));
+  });
+
+  it("returns focus to the Epics button when the drawer opened from a sheet's line closes", async () => {
+    await load();
+    addEpicsButton();
+    (await opener()).rememberOpener('DEV-0010', 'sheet');
+    await showTickets('DEV-0010');
+    expect(document.activeElement).toBe(document.querySelector('[data-epics-button]'));
+  });
+
+  it('ignores an opener remembered for another ticket', async () => {
+    await load();
+    addLine('DEV-0009');
+    (await opener()).rememberOpener('DEV-0009', 'card');
+    await showTickets('DEV-0010');
+    expect(document.activeElement).toBe(row('DEV-0010'));
   });
 });

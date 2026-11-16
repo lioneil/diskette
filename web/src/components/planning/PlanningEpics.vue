@@ -14,6 +14,7 @@ import IconChevronDown from '@/components/icons/IconChevronDown.vue';
 import PlanningEpic from '@/components/planning/PlanningEpic.vue';
 import { usePlanningEpics } from '@/composables/usePlanningEpics.js';
 import { usePlanningEpicsNavigation } from '@/composables/usePlanningEpicsNavigation.js';
+import { usePlanningEpicsOpen } from '@/composables/usePlanningEpicsOpen.js';
 import { usePlanningView } from '@/composables/usePlanningView.js';
 
 /**
@@ -42,6 +43,7 @@ const id = useId();
 const { done, shownOpen, shownDone, text, countText, doneShown, toggleDone, isExpanded, toggle, noMatch, none } =
   usePlanningEpics();
 const { isTabbable, onKeydown, onFocusin } = usePlanningEpicsNavigation();
+const { onOpen } = usePlanningEpicsOpen(props, emit);
 const { filters, toggleEpic } = usePlanningView();
 </script>
 
@@ -90,7 +92,7 @@ const { filters, toggleEpic } = usePlanningView();
             :expanded="isExpanded(e.code)"
             @toggle="toggle(e.code)"
             @pick="toggleEpic(e.code)"
-            @open="emit('open', $event)"
+            @open="onOpen"
           />
         </List>
         <Button
@@ -116,7 +118,7 @@ const { filters, toggleEpic } = usePlanningView();
             :expanded="isExpanded(e.code)"
             @toggle="toggle(e.code)"
             @pick="toggleEpic(e.code)"
-            @open="emit('open', $event)"
+            @open="onOpen"
           />
         </List>
       </Block>

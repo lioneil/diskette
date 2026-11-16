@@ -7,6 +7,9 @@ const OPENS = new Set(['Enter', 'ArrowRight']);
 // The epic last focused. It takes Tab while it is shown; otherwise the first shown epic does.
 const current = ref('');
 
+// The ticket the drawer was last opened on from the Epics card or its sheet, and which of the two it was.
+let opener = { code: '', from: '' };
+
 // The element a move key reaches among a list of elements, stopping at the ends.
 const stepIn = (list, el, key) => {
   const at = list.indexOf(el);
@@ -22,13 +25,18 @@ const stepIn = (list, el, key) => {
  * with none; Left collapses an open epic. On a ticket line, Up, Down, Home and End move among the lines of its own
  * epic, Left goes to the epic and Enter clicks the line. Keys from anything else in the tree, such as the epic's filter
  * button, and keys held with Ctrl, Meta, Alt or Shift are left alone. Exactly one epic takes Tab: the last one focused
- * while it is shown, otherwise the first. The card binds the two handlers on its list area.
+ * while it is shown, otherwise the first. The card binds the two handlers on its list area. It also remembers which
+ * ticket the drawer was opened on from the card or its sheet, so focus can go back there when the drawer closes.
  *
  * @returns {{
  *   isTabbable: (code: string) => boolean,
  *   onFocusin: (e: FocusEvent) => void,
  *   onKeydown: (e: KeyboardEvent) => void,
- * }} Whether an epic takes Tab, and the focus and key handlers of the card's list area.
+ *   rememberOpener: (code: string, from: 'card' | 'sheet') => void,
+ *   takeOpener: (code: string) => '' | 'card' | 'sheet',
+ * }} Whether an epic takes Tab, the focus and key handlers of the card's list area, the function that remembers a
+ *   ticket opened from the card or the sheet, and the function that says where a ticket was opened from, `''` when it is
+ *   not the one remembered, and forgets it.
  */
 export const usePlanningEpicsNavigation = () => {
   const { visibleCodes, isExpanded, expand, collapse } = usePlanningEpics();
@@ -93,5 +101,15 @@ export const usePlanningEpicsNavigation = () => {
     else onLineKey(el, e.key);
   };
 
-  return { isTabbable, onFocusin, onKeydown };
+  const rememberOpener = (code, from) => {
+    opener = { code, from };
+  };
+
+  const takeOpener = (code) => {
+    const from = opener.code === code ? opener.from : '';
+    opener = { code: '', from: '' };
+    return /** @type {'' | 'card' | 'sheet'} */ (from);
+  };
+
+  return { isTabbable, onFocusin, onKeydown, rememberOpener, takeOpener };
 };
