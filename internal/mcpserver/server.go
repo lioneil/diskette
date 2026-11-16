@@ -42,7 +42,7 @@ func New(svc *domain.Service, mu sync.Locker) *mcp.Server {
 	mcp.AddTool(s, &mcp.Tool{Name: "ticket_comment", Description: "Add a comment by you to a ticket, optionally as a reply. Each @handle it mentions must be on the team."}, h.ticketComment)
 	mcp.AddTool(s, &mcp.Tool{Name: "ticket_link", Description: "Record that a ticket blocks, relates to or duplicates another, or remove that link, and return the ticket's links."}, h.ticketLink)
 	mcp.AddTool(s, &mcp.Tool{Name: "doc_write", Description: "Write one of a ticket's documents, such as its spec or plan. Replacing one needs the hash doc_get returned; a new one needs none."}, h.docWrite)
-	mcp.AddTool(s, &mcp.Tool{Name: "sprint_add", Description: "Put tickets in a sprint."}, h.sprintAdd)
+	mcp.AddTool(s, &mcp.Tool{Name: "sprint_add", Description: "Put tickets in a sprint. An epic cannot join a sprint: put its tickets in it instead."}, h.sprintAdd)
 	mcp.AddTool(s, &mcp.Tool{Name: "sprint_remove", Description: "Take tickets out of their sprint."}, h.sprintRemove)
 	mcp.AddTool(s, &mcp.Tool{Name: "sprint_new", Description: "Plan a sprint, numbered after the highest one."}, h.sprintNew)
 	mcp.AddTool(s, &mcp.Tool{Name: "sprint_edit", Description: "Change a sprint's name, goal, start or end; a field left out is kept. Name and goal change in any state, start and end while the sprint is planned, and only end while it is active. Send the hash sprint_get returned as expected_hash."}, h.sprintEdit)

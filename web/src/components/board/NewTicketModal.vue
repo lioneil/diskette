@@ -20,7 +20,7 @@ import { useNewTicketModal } from '@/composables/useNewTicketModal.js';
  * The dialog that files a ticket: a title, then its type, priority, lane, assignee, points and sprint.
  */
 const { columnDot } = useBoard();
-const { isOpen, title, column, form, error, pointsError, isBusy, menus, chosen, pick, close, submit } =
+const { isOpen, title, column, form, error, pointsError, isBusy, menus, chosen, pick, isDisabled, close, submit } =
   useNewTicketModal();
 
 // The fields under the title in the order they read and Tab, two to a row where the mockup pairs them.
@@ -82,6 +82,7 @@ const rows = [
                         :id="`nt-${s.field}-value`"
                         :expanded="open"
                         :value="chosen(s.field)"
+                        :disabled="isDisabled(s.field)"
                         :aria-labelledby="`nt-${s.field} nt-${s.field}-value`"
                         @click="toggle"
                         @keydown="keys"

@@ -37,11 +37,33 @@ function seed() {
     ticket('DEV-0013', { points: 1 }),
     ticket('DEV-0014', { points: 4, column: 'todo' }),
     ticket('DEV-0015', { column: 'done' }),
+    ticket('DEV-0016', { type: 'epic', points: 13 }),
+    ticket('DEV-0017', { type: 'epic', sprint: 'SPRINT-0002', points: 8 }),
   ];
 }
 
 describe('the Planning groups', () => {
   beforeEach(seed);
+
+  it('leaves epics out of every group', () => {
+    const { backlog, rowsFor } = usePlanningGroups();
+    const codes = [...rowsFor(backlog), ...rowsFor({ code: 'SPRINT-0002' })].map((t) => t.code);
+    expect(codes).not.toContain('DEV-0016');
+    expect(codes).not.toContain('DEV-0017');
+  });
+
+  it('leaves epics out of the tallies and the completion', () => {
+    const { rowsFor, tally, completion } = usePlanningGroups();
+    expect(tally(rowsFor({ code: 'SPRINT-0002' }))).toBe('2 tickets, 8 points');
+    expect(completion('SPRINT-0002').points).toBe(5);
+  });
+
+  it('drops a ticket that becomes an epic', () => {
+    const { backlog, rowsFor } = usePlanningGroups();
+    expect(rowsFor(backlog).map((t) => t.code)).toContain('DEV-0013');
+    useBoard().tickets.value.find((t) => t.code === 'DEV-0013').type = 'epic';
+    expect(rowsFor(backlog).map((t) => t.code)).not.toContain('DEV-0013');
+  });
 
   it('orders the sprints: the active one, the planned ones by code, the closed ones newest first', () => {
     const { active, planned, closed } = usePlanningGroups();

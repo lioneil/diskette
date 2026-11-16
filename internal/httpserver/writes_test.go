@@ -105,6 +105,9 @@ func TestBadWritesAreRefusedWithTheirStatus(t *testing.T) {
 	if _, err := svc.Create(domain.NewTicket{Title: "Cache the config"}); err != nil {
 		t.Fatal(err)
 	}
+	if _, err := svc.NewSprint(domain.SprintInput{Name: "One"}); err != nil {
+		t.Fatal(err)
+	}
 	huge := `{"title":"` + strings.Repeat("a", 1<<20) + `"}`
 	for _, c := range []struct {
 		method, target, body string
@@ -118,6 +121,7 @@ func TestBadWritesAreRefusedWithTheirStatus(t *testing.T) {
 		{"POST", "/api/v1/tickets", "", 400, `{"error":{"code":"validation","message":"request body is required"}}`},
 		{"POST", "/api/v1/tickets", `{"title":"A","priority":"Hihg"}`, 422, `{"error":{"code":"validation","message":"priority \"Hihg\" is not valid","hint":"did you mean High?"}}`},
 		{"POST", "/api/v1/tickets", `{"title":"A","priority":"Lowest"}`, 422, `{"error":{"code":"validation","message":"priority \"Lowest\" is not valid","hint":"use Trivial"}}`},
+		{"POST", "/api/v1/tickets", `{"title":"E","type":"epic","sprint":"SPRINT-0001"}`, 422, `{"error":{"code":"validation","message":"an epic cannot join a sprint","hint":"put its tickets in the sprint instead"}}`},
 		{"PATCH", "/api/v1/tickets/ABC-0099", `{"title":"A","expected_hash":"x"}`, 404, `{"error":{"code":"not_found","message":"no ticket ABC-0099","hint":"run diskette list --all to see every code"}}`},
 		{"PUT", "/api/v1/tickets/ABC-0001", `{}`, 404, `{"error":{"code":"not_found","message":"no route PUT /api/v1/tickets/ABC-0001"}}`},
 	} {

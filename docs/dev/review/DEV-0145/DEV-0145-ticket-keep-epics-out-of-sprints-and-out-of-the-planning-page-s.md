@@ -8,7 +8,7 @@ points: 5
 parent: DEV-0017
 sprint: SPRINT-0005
 created: 2026-11-08T23:52:04+08:00
-updated: 2026-11-16T09:23:39+08:00
+updated: 2026-11-16T10:03:43+08:00
 rank: 18434
 ---
 
@@ -32,7 +32,7 @@ As someone planning a sprint, I want epics kept out of sprints and out of the Pl
 2. [ ] `diskette new --type epic --sprint ...`, `diskette edit DEV-0094 --sprint ...`, the MCP `ticket_create`, `ticket_update` and sprint tools, and `POST` and `PATCH /api/v1/tickets` refuse the same way.
 3. [ ] Changing the type of a ticket in a sprint to epic is refused with "DEV-0042 is in SPRINT-0004" and the hint "take it out of the sprint first".
 4. [ ] The Planning page's sprint groups and Backlog list no epic, and their totals and match counts leave epics out.
-5. [ ] `diskette check` reports an epic found in a sprint file or with a `sprint` field, and `diskette doctor --fix` takes it out.
+5. [ ] A hand edit that gives an epic a sprint stands: `diskette check` and `diskette doctor` neither report nor change it, since the ticket files stay under the user's control (decided by the user on 2026-11-16).
 6. [ ] The New ticket modal disables its Sprint field while Type is Epic, reading "No sprint", and choosing Epic clears a sprint already picked.
 7. [ ] An epic's drawer shows its sprint crumb as the plain text "No sprint", with no menu, as its epic crumb is today.
 

@@ -15,7 +15,7 @@ const BOARD = '#board';
 /**
  * Provides the ticket's epic and sprint as the breadcrumbs in the drawer header: what each crumb shows and links to,
  * the menus that move the ticket to another epic or sprint, and what a menu choice does. An epic heads the tree, so it
- * has no epic menu.
+ * has no epic menu and no sprint menu.
  *
  * @param {() => import('@/api/tickets.js').Detail} ticket - Returns the open ticket.
  * @param {ReturnType<typeof import('@/composables/useTicketWrites.js').useTicketWrites>} writes - The store bound to
@@ -26,14 +26,14 @@ const BOARD = '#board';
  *   isEpic: import('vue').ComputedRef<boolean>,
  *   epic: import('vue').ComputedRef<{ code: string, label: string, link: string | null }>,
  *   sprint: import('vue').ComputedRef<{ code: string, label: string, link: string | null }>,
- *   menus: import('vue').ComputedRef<{ epic: import('@/composables/useDropMenu.js').MenuItem[] | null, sprint: import('@/composables/useDropMenu.js').MenuItem[] }>,
+ *   menus: import('vue').ComputedRef<{ epic: import('@/composables/useDropMenu.js').MenuItem[] | null, sprint: import('@/composables/useDropMenu.js').MenuItem[] | null }>,
  *   pick: (crumb: 'epic' | 'sprint', key: string) => void,
  *   open: (crumb: 'epic' | 'sprint') => void,
- * }} Whether the ticket is an epic, the code, accessible name and link of the epic and of the sprint (the code is
- *   empty and the link null while unset), the items of the epic menu (null for an epic) and of the sprint menu, and the
+ * }} Whether the ticket is an epic, the code, accessible name and link of the epic and of the sprint (the code is empty
+ *   and the link null while unset), the items of the epic menu and of the sprint menu (each null for an epic), and the
  *   function that applies a menu choice (pick(crumb, key)): Open goes to the epic, Show goes to the board filtered by
- *   the sprint, and any other key is saved as the parent or the sprint, and the function that opens a crumb's menu, which
- *   does nothing until its chip mounts, after scrolling the chip into view.
+ *   the sprint, and any other key is saved as the parent or the sprint, and the function that opens a crumb's menu,
+ *   which does nothing until its chip mounts, after scrolling the chip into view.
  */
 export const useTicketBreadcrumbs = (ticket, writes, chips = {}) => {
   const { tickets } = useBoard();
@@ -85,7 +85,7 @@ export const useTicketBreadcrumbs = (ticket, writes, chips = {}) => {
               t.parent || '',
             ),
           ],
-      sprint: [...showSprint, ...sprintItems(sprints.value, t.sprint || '')],
+      sprint: isEpic.value ? null : [...showSprint, ...sprintItems(sprints.value, t.sprint || '')],
     };
   });
 

@@ -14,8 +14,8 @@ import { useTicketBreadcrumbs } from '@/composables/useTicketBreadcrumbs.js';
 
 // Where the ticket sits in the drawer header: its epic, its sprint and its own code, with the type glyph and a copy
 // button. With write access the epic and the sprint are menus that move the ticket, and without it they link to the
-// epic and to the board filtered by the sprint. An epic has no epic menu, so its epic is plain text. open() opens a
-// crumb's menu from the keyboard.
+// epic and to the board filtered by the sprint. An epic has no epic menu and no sprint menu, so both are plain text.
+// open() opens a crumb's menu from the keyboard.
 const props = defineProps({
   /** The ticket whose location is shown. */
   ticket: { type: /** @type {import('vue').PropType<import('@/api/tickets.js').Detail>} */ (Object), required: true },

@@ -74,11 +74,20 @@ func (s *Service) Update(code string, e Edit) (api.Ticket, error) {
 				return err
 			}
 		}
-		sprintChanges := e.Sprint != nil && *e.Sprint != d.Get("sprint")
 		target := d.Get("sprint")
 		if e.Sprint != nil {
 			target = *e.Sprint
 		}
+		closed := false
+		if target != "" {
+			if sp, err := s.sprint(target); err == nil {
+				closed = sp.Doc.Get("state") == "closed"
+			}
+		}
+		if err := sprintRule(code, d.Get("type"), typ, d.Get("sprint"), target, closed); err != nil {
+			return err
+		}
+		sprintChanges := e.Sprint != nil && *e.Sprint != d.Get("sprint")
 		if e.Position != nil && target != "" {
 			sp, err := s.sprint(target)
 			switch {
