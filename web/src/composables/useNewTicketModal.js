@@ -52,13 +52,15 @@ const wire = () => {
  *   menus: import('vue').ComputedRef<{ type: import('@/composables/useDropMenu.js').MenuItem[], priority: import('@/composables/useDropMenu.js').MenuItem[], lane: import('@/composables/useDropMenu.js').MenuItem[], assignee: import('@/composables/useDropMenu.js').MenuItem[], sprint: import('@/composables/useDropMenu.js').MenuItem[] }>,
  *   chosen: (field: string) => string,
  *   pick: (field: string, key: string) => void,
+ *   isDisabled: (field: string) => boolean,
  *   open: (name: string) => void,
  *   close: () => void,
  *   submit: () => Promise<void>,
  * }} Whether the modal is open, its title, the lane the ticket is created in, the form's fields, the refusal of the
  *   title, the refusal of the points, whether a create is in flight (a second submit makes no second ticket), the items
  *   of each field's menu, the function that returns the label of the chosen item of a menu, the function that applies a
- *   menu choice, the function that opens the modal for a lane (the first shown lane when that lane is not shown), the
+ *   menu choice (an epic clears the sprint), the function that tells whether a field is disabled (the Sprint
+ *   field is, while the type is epic), the function that opens the modal for a lane (the first shown lane when that lane is not shown), the
  *   function that closes it, and the function that creates the ticket.
  */
 export const useNewTicketModal = () => {
@@ -91,7 +93,11 @@ export const useNewTicketModal = () => {
   const pick = (field, key) => {
     if (field === 'lane') column.value = key;
     else form.value[field] = key;
+    if (field === 'type' && key === 'epic') form.value.sprint = '';
   };
+
+  // An epic cannot join a sprint, so its Sprint field is disabled.
+  const isDisabled = (field) => field === 'sprint' && form.value.type === 'epic';
 
   // A lane that is not shown falls back to the first one that is.
   const open = (name) => {
@@ -135,5 +141,20 @@ export const useNewTicketModal = () => {
     }
   };
 
-  return { isOpen, title, column, form, error, pointsError, isBusy, menus, chosen, pick, open, close, submit };
+  return {
+    isOpen,
+    title,
+    column,
+    form,
+    error,
+    pointsError,
+    isBusy,
+    menus,
+    chosen,
+    pick,
+    isDisabled,
+    open,
+    close,
+    submit,
+  };
 };
