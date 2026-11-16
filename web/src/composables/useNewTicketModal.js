@@ -60,14 +60,14 @@ const wire = () => {
  *   open: (name: string, preset?: { type?: string, priority?: string, assignee?: string, points?: string, sprint?: string }) => void,
  *   close: () => void,
  *   submit: () => Promise<void>,
- * }} Whether the modal is open, its title, the lane the ticket is created in, the form's fields, the refusal of the
- *   title, the refusal of the points, whether a create is in flight (a second submit makes no second ticket), the items
- *   of each field's menu, the function that returns the label of the chosen item of a menu, the function that applies a
- *   menu choice (an epic clears the sprint), the function that tells whether a field is disabled (the Sprint field is,
- *   while the type is epic, and any field the preset names is), the function that opens the modal for a lane (the first shown lane when that lane is not
- *   shown) and an optional preset of fields to start with and fix, the function that closes it. The title is New epic
- *   while the type is fixed to epic. While the sprint is fixed, the Epic item of the type menu is disabled. The function
- *   that closes it, and the function that creates the ticket.
+ * }} Whether the modal is open, its title (New epic while the type is fixed to epic), the lane the ticket is created
+ *   in, the form's fields, the refusal of the title, the refusal of the points, whether a create is in flight (a second
+ *   submit makes no second ticket), the items of each field's menu (the Epic item of the type menu is disabled while the
+ *   sprint is fixed), the function that returns the label of the chosen item of a menu, the function that applies a menu
+ *   choice (an epic clears the sprint), the function that tells whether a field is disabled (the Sprint field is, while
+ *   the type is epic, and any field the preset names is), the function that opens the modal for a lane (the first shown
+ *   lane when that lane is not shown) with an optional preset of fields to start with and fix, the function that closes
+ *   it, and the function that creates the ticket.
  */
 export const useNewTicketModal = () => {
   if (!scope) {
