@@ -127,9 +127,12 @@ const { filters, toggleEpic } = usePlanningView();
 </template>
 
 <style scoped>
+/* Fills the page's side column or the sheet, and shrinks below its field's own width to fit them */
 .planning-epics {
   display: flex;
+  flex: 1;
   flex-direction: column;
+  min-width: 0;
   min-height: 0;
 }
 
