@@ -110,16 +110,25 @@ describe('the keyboard handling of the epics list', () => {
     expect(press(head('E-1'), 'a').defaultPrevented).toBe(false);
   });
 
-  it('takes Tab on one epic: the last one focused while visible, else the first', async () => {
+  it('takes Tab on one epic per list: the last one focused in it while shown, else its first', async () => {
     expect(nav.isTabbable('E-1')).toBe(true);
     expect(nav.isTabbable('E-2')).toBe(false);
+    expect(nav.isTabbable('E-9')).toBe(true);
     head('E-2').focus();
     expect(nav.isTabbable('E-2')).toBe(true);
     expect(nav.isTabbable('E-1')).toBe(false);
+    expect(nav.isTabbable('E-9')).toBe(true);
+    head('E-9').focus();
+    expect(nav.isTabbable('E-9')).toBe(true);
+    expect(nav.isTabbable('E-2')).toBe(true);
+    expect(nav.isTabbable('E-3')).toBe(false);
+  });
+
+  it('keeps the done list out of Tab while it is hidden', async () => {
+    head('E-9').focus();
     epics.toggleDone();
     await nextTick();
     expect(epics.visibleCodes.value).not.toContain('E-9');
-    head('E-9').focus();
     expect(nav.isTabbable('E-9')).toBe(false);
     expect(nav.isTabbable('E-1')).toBe(true);
   });

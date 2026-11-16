@@ -167,13 +167,16 @@ describe('PlanningEpics', () => {
     expect(emitted).toEqual([]);
   });
 
-  it('puts the New epic button, then one Tab stop for the epics, then the Done heading in Tab order', async () => {
+  it('puts the New epic button, the open list stop, the Done heading, then the done list stop in Tab order', async () => {
     await mount();
+    buttonNamed('Done').click();
+    await nextTick();
     const stops = [...root.querySelectorAll('button')].filter((el) => el.tabIndex === 0);
     expect(stops[0]).toBe(plus());
     expect(stops[1]).toBe(head('E-1'));
     expect(squash(stops[2])).toContain('Done');
-    expect(stops.length).toBe(3);
+    expect(stops[3]).toBe(head('E-5'));
+    expect(stops.length).toBe(4);
     for (const code of ['E-2', 'E-3', 'E-4']) expect(head(code).tabIndex).toBe(-1);
   });
 
