@@ -4,11 +4,11 @@ type: feature
 priority: Medium
 reporter: lioneil
 labels: [web, cli]
-points: 3
+points: 5
 parent: DEV-0017
 sprint: SPRINT-0005
 created: 2026-11-08T23:52:04+08:00
-updated: 2026-11-15T16:29:21+08:00
+updated: 2026-11-16T09:23:39+08:00
 rank: 18434
 ---
 
@@ -28,11 +28,15 @@ As someone planning a sprint, I want epics kept out of sprints and out of the Pl
 
 ### Acceptance Criteria
 
-1. [ ] `diskette sprint add SPRINT-0004 DEV-0094` refuses with "DEV-0094 is an epic" and the hint "put its tickets in the sprint instead"; the other codes in the same command are added.
+1. [ ] `diskette sprint add SPRINT-0004 DEV-0094` refuses with "DEV-0094 is an epic" and the hint "put its tickets in the sprint instead", and adds none of the codes in the same command, as it refuses an unknown code (decided by the user on 2026-11-16).
 2. [ ] `diskette new --type epic --sprint ...`, `diskette edit DEV-0094 --sprint ...`, the MCP `ticket_create`, `ticket_update` and sprint tools, and `POST` and `PATCH /api/v1/tickets` refuse the same way.
 3. [ ] Changing the type of a ticket in a sprint to epic is refused with "DEV-0042 is in SPRINT-0004" and the hint "take it out of the sprint first".
 4. [ ] The Planning page's sprint groups and Backlog list no epic, and their totals and match counts leave epics out.
 5. [ ] `diskette check` reports an epic found in a sprint file or with a `sprint` field, and `diskette doctor --fix` takes it out.
+6. [ ] The New ticket modal disables its Sprint field while Type is Epic, reading "No sprint", and choosing Epic clears a sprint already picked.
+7. [ ] An epic's drawer shows its sprint crumb as the plain text "No sprint", with no menu, as its epic crumb is today.
+
+The spec holds the full criteria in EARS form.
 
 ### Feature checklist
 
@@ -50,7 +54,7 @@ Unchanged: epics have no Planning row, so no row menu offers them.
 
 #### Keyboard navigation
 
-Unchanged: the Planning rows' Tab and arrow order skips nothing, since the epic rows are gone.
+The Planning rows' Tab and arrow order is unchanged, since the epic rows are gone. While Type is Epic, Tab skips the New ticket modal's disabled Sprint field, and `S` opens nothing on an epic's drawer, as `Shift+E` does today.
 
 #### Accessibility
 
@@ -58,7 +62,7 @@ Unchanged.
 
 #### Components and styling
 
-No component change: the Planning page's row lists filter out `type: epic`.
+The Planning page's groups filter out `type: epic` in `usePlanningGroups`. `useTicketBreadcrumbs` gives an epic no sprint menu. `SelectButton` gains a `disabled` prop, drawn with `ControlField`'s existing disabled look, for the New ticket modal's Sprint field. No mockup: no new look.
 
 #### Responsive layout
 
@@ -82,7 +86,7 @@ All through the domain: `AddToSprint`, `Create`, the ticket edit and the type ch
 
 #### Bulk operations
 
-`diskette sprint add` with several codes adds the tickets and reports each refused epic, as it reports other refusals.
+`diskette sprint add` with several codes refuses the whole command when one is an epic and writes no ticket, as it does for an unknown code or a ticket held by a closed sprint.
 
 #### Documentation
 
