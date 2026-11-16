@@ -108,11 +108,13 @@ export const useNewTicketModal = () => {
   };
 
   const menus = computed(() => ({
-    type: typeItems(form.value.type).map((it) =>
-      it.key === 'epic' && (fixed.value.includes('sprint') || fixed.value.includes('parent'))
-        ? { ...it, disabled: true }
-        : it,
-    ),
+    type: typeItems(form.value.type).map((it) => {
+      if (it.key !== 'epic') return it;
+      if (fixed.value.includes('parent')) {
+        return { ...it, disabled: true, hint: 'An epic cannot be filed under an epic' };
+      }
+      return fixed.value.includes('sprint') ? { ...it, disabled: true } : it;
+    }),
     priority: priorityItems(form.value.priority),
     lane: laneItems(columns.value, column.value),
     assignee: assigneeItems(meta.value?.team ?? [], form.value.assignee),

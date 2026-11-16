@@ -96,6 +96,7 @@ const rows = [
                       >
                         <StatusDot v-if="s.field === 'lane'" :bg-color="columnDot(column)" />
                         <PriorityMark v-else-if="s.field === 'priority'" :level="form.priority" />
+                        <TypeGlyph v-else-if="s.field === 'parent'" ticket-type="epic" :disabled="!form.parent" />
                       </SelectButton>
                     </template>
                     <template #type="{ item }"><TypeGlyph :ticket-type="item.type" /></template>

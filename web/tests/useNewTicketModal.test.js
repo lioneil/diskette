@@ -218,8 +218,15 @@ describe('creating a ticket from the New ticket modal', () => {
     const epic = () => menus.value.type.find((i) => i.key === 'epic');
     open('', { parent: 'E-1' });
     expect(epic().disabled).toBe(true);
+    expect(epic().hint).toBe('An epic cannot be filed under an epic');
     open('');
     expect(epic().disabled).toBeUndefined();
+  });
+
+  it('gives the disabled Epic item no hint while only the sprint is fixed', () => {
+    const { menus, open } = useNewTicketModal();
+    open('', { sprint: 'S-1' });
+    expect(menus.value.type.find((i) => i.key === 'epic').hint).toBeUndefined();
   });
 
   it('sends the chosen epic as parent', async () => {
