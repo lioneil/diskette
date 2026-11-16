@@ -150,6 +150,7 @@ The Planning page gets an Epics card beside its sprints and the Backlog. The car
 - AC-81: While the board is read-only, the Planning page shall show no + button on any sprint card, on the Backlog card or in the Epics card, and Shift+N shall do nothing. (US-18, US-19)
 - AC-82: When the New ticket modal is opened with preset fields, the modal shall start with those fields set over its blank form and keep them fixed until it is opened again, and the lane button and the C shortcut shall keep opening it with no fixed field and the title "New ticket". (US-20)
 - AC-83: While a field of the New ticket modal is fixed, its control shall be disabled, keep the text at full contrast and be skipped by Tab, and while Sprint is fixed the Epic item of the Type menu shall be disabled. (US-20)
+- AC-84: When the "New epic" button in the sheet is pressed, the Planning page shall close the sheet with focus on the "Epics" button and then open the "New epic" modal, so that Cancel or Escape returns focus to the "Epics" button. (US-18)
 
 ## Design
 
@@ -286,7 +287,7 @@ Removed 2026-11-17: it checked expanding an epic into its tickets (AC-21 to AC-2
 - **Expectations:** pressing an epic in the card, or Enter or Space on it, opens it in the ticket drawer over the page; closing the drawer returns focus to that epic's button; from the sheet, the sheet closes and focus returns to the "Epics" button.
 - **Verified when:** the drawer shows the epic's code; `document.activeElement` is the epic's `[data-epic]` button after Escape; from a sheet it is the `[data-epics-button]`.
 
-### VP-15: New epic (covers AC-70, AC-72, AC-73, AC-74, AC-75, AC-82, AC-83)
+### VP-15: New epic (covers AC-70, AC-72, AC-73, AC-74, AC-75, AC-82, AC-83, AC-84)
 
 - **Preconditions:** a writable board on the Planning page at 1440 px and 390 px.
 - **Expectations:** the + in the card header and Shift+N open the New ticket modal titled "New epic", Type fixed to Epic and disabled at full contrast and skipped by Tab, Sprint "No sprint" and disabled; creating files the epic, opens it in the drawer and adds it to the card; the C shortcut and a lane's button still open "New ticket" with every field open; the Keyboard shortcuts modal lists "New epic" with Shift+N for a writer.
@@ -327,3 +328,4 @@ Removed 2026-11-17: it checked expanding an epic into its tickets (AC-21 to AC-2
 - 2026-11-17, review: AC-69 changed from "the drawer opened from a ticket line in a sheet" to "the drawer opened from an epic's button in a sheet". The sheet lists epics only.
 - 2026-11-17, review: AC-70 to AC-83 added, and US-18 to US-20 added. The card's "New epic" button and Shift+N move here from DEV-0147, the + on the active and planned sprint cards and the Backlog card is new, and the New ticket modal takes preset, fixed fields (progress/rework.md, decisions 10 to 16).
 - 2026-11-17, review: US-4 and US-5 removed, US-6, US-7, US-9 to US-15 reworded, and VP-2 and VP-3 removed, VP-1, VP-4 to VP-11 changed, VP-14 to VP-16 added. They follow the criteria above.
+- 2026-11-17, review: AC-84 added. The sheet traps Tab and the modal has its own trap, so the sheet's + closes the sheet first, as opening an epic from the sheet does (AC-41), and the modal's opener is the "Epics" button that still exists after the sheet closes.
