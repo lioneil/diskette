@@ -152,6 +152,7 @@ func (a *app) sprintAddCmd() *cobra.Command {
 	return &cobra.Command{
 		Use:   "add SPRINT CODE...",
 		Short: "Put tickets in a sprint",
+		Long:  "Put tickets in a sprint. Every code is checked before any ticket changes, and an epic cannot join a sprint: put its tickets in it instead.",
 		Args:  minArgs(2, "sprint add SPRINT CODE..."),
 		RunE: func(_ *cobra.Command, argv []string) error {
 			return a.with(func(s *domain.Service) error {

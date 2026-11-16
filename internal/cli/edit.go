@@ -106,7 +106,7 @@ func (a *app) editCmd() *cobra.Command {
 	f.IntVar(&position, "position", 0, "0-based place in the ticket's sprint, or in the backlog when it has no sprint")
 	f.StringVar(&due, "due", "", "due date, YYYY-MM-DD, or empty to clear")
 	f.StringVar(&parent, "parent", "", "code of the parent epic, or empty to clear")
-	f.StringVar(&sprint, "sprint", "", "sprint code, current for the active sprint, or empty to clear")
+	f.StringVar(&sprint, "sprint", "", "sprint code, current for the active sprint, or empty to clear; an epic cannot join one")
 	f.StringArrayVar(&labels, "label", nil, "label (repeatable); replaces the labels, and --label \"\" clears them")
 	f.StringVar(&body, "body", "", "new body text, or - to read it from stdin")
 	f.StringVar(&bodyFile, "body-file", "", "read the new body from a file")

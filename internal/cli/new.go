@@ -43,7 +43,7 @@ func (a *app) newCmd() *cobra.Command {
 	f.IntVar(&points, "points", 0, "story points")
 	f.StringVar(&in.Due, "due", "", "due date, YYYY-MM-DD")
 	f.StringVar(&in.Parent, "parent", "", "code of the parent epic")
-	f.StringVar(&in.Sprint, "sprint", "", "sprint code, or current for the active sprint")
+	f.StringVar(&in.Sprint, "sprint", "", "sprint code, or current for the active sprint; an epic cannot join one")
 	f.StringArrayVar(&in.Labels, "label", nil, "label (repeatable)")
 	f.StringVar(&in.Column, "column", "", "the column to start in, at the bottom of its lane (default the first)")
 	return c

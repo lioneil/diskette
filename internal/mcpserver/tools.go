@@ -62,7 +62,7 @@ type createInput struct {
 	Points   *int     `json:"points,omitempty" jsonschema:"story points"`
 	Due      string   `json:"due,omitempty" jsonschema:"the due date, YYYY-MM-DD"`
 	Parent   string   `json:"parent,omitempty" jsonschema:"the code of the parent epic"`
-	Sprint   string   `json:"sprint,omitempty" jsonschema:"a sprint code, or current for the active sprint"`
+	Sprint   string   `json:"sprint,omitempty" jsonschema:"a sprint code, or current for the active sprint; an epic cannot join a sprint"`
 	Labels   []string `json:"labels,omitempty" jsonschema:"the ticket's labels"`
 	Body     string   `json:"body,omitempty" jsonschema:"the Markdown body; the type's template when left out"`
 	Column   string   `json:"column,omitempty" jsonschema:"the workflow column to start in, at the bottom of its lane; the first when left out"`
@@ -77,7 +77,7 @@ type updateInput struct {
 	Assignee     *string   `json:"assignee,omitempty" jsonschema:"a team handle, or empty to clear"`
 	Due          *string   `json:"due,omitempty" jsonschema:"the due date, YYYY-MM-DD, or empty to clear"`
 	Parent       *string   `json:"parent,omitempty" jsonschema:"the code of the parent epic, or empty to clear"`
-	Sprint       *string   `json:"sprint,omitempty" jsonschema:"a sprint code, current for the active sprint, or empty to clear"`
+	Sprint       *string   `json:"sprint,omitempty" jsonschema:"a sprint code, current for the active sprint, or empty to clear; an epic cannot join a sprint"`
 	Body         *string   `json:"body,omitempty" jsonschema:"the new Markdown body"`
 	Points       *int      `json:"points,omitempty" jsonschema:"story points"`
 	ClearPoints  bool      `json:"clear_points,omitempty" jsonschema:"remove the story points"`
