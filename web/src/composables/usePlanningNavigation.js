@@ -9,8 +9,8 @@ const KEYS = new Set(['ArrowUp', 'ArrowDown', 'Home', 'End']);
  * The keyboard handling of the Planning rows: arrow keys, Home and End between rows, the remembered Tab stop, and
  * focus back when the ticket drawer closes: on the Epics button when the drawer was opened from a sheet's epic,
  * on the card's button of the epic when it was opened from the card, and otherwise on the row of the ticket the drawer
- * shows, or when that ticket has no row, the row of the ticket it opened on, or when neither has a row, the row that
- * takes Tab. A row's actions
+ * shows, or when that ticket is an epic with a visible button in the card, that button, or when it has neither, the
+ * row of the ticket the drawer opened on, or when that has no row either, the row that takes Tab. A row's actions
  * button belongs to the row for the Tab stop and takes no arrow keys. Enter and Space open the ticket through the
  * row's own click. The page binds the two handlers on its root.
  *
@@ -81,6 +81,7 @@ export const usePlanningNavigation = () => {
           (from === 'sheet' && focusEpicsButton()) ||
           (from === 'card' && focusEpic(was)) ||
           focusRow(was) ||
+          focusEpic(was) ||
           focusRow(opened) ||
           /** @type {HTMLElement | null} */ (document.querySelector('[data-row][tabindex="0"]'))?.focus(),
       );

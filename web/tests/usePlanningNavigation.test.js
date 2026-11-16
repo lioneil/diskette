@@ -181,6 +181,14 @@ describe('Planning navigation focus after a ticket opened from the Epics card', 
     expect(document.activeElement).toBe(document.querySelector('[data-epics-button]'));
   });
 
+  it("returns focus to the epic's button when a drawer with no opener closes on an epic that has no row", async () => {
+    await load();
+    addEpic('DEV-0050');
+    Object.defineProperty(epicButton('DEV-0050'), 'offsetParent', { value: document.body });
+    await showTickets('DEV-0050');
+    expect(document.activeElement).toBe(epicButton('DEV-0050'));
+  });
+
   it('ignores an opener remembered for another ticket', async () => {
     await load();
     addEpic('DEV-0009');
