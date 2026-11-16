@@ -6,7 +6,6 @@ import Badge from '@/components/feedback/Badge.vue';
 import StatusDot from '@/components/feedback/StatusDot.vue';
 import TypeGlyph from '@/components/ticket/TypeGlyph.vue';
 import { useBoard } from '@/composables/useBoard.js';
-import { useColumnResolved } from '@/composables/useColumnResolved.js';
 
 /**
  * One ticket line of an expanded epic on the Planning page: its type, its code over its title (up to two lines), the
@@ -24,8 +23,7 @@ defineProps({
  */
 const emit = defineEmits(['pick']);
 
-const { columnDot, columnTitle } = useBoard();
-const { isResolved } = useColumnResolved();
+const { columnDot, columnTitle, isResolved } = useBoard();
 </script>
 
 <template>

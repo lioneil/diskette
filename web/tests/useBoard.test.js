@@ -1,8 +1,9 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { nextTick } from 'vue';
 import { useBoard } from '@/composables/useBoard.js';
+import { useMeta } from '@/composables/useMeta.js';
 
-const { tickets, ordered } = useBoard();
+const { tickets, ordered, isResolved, isHidden } = useBoard();
 
 describe('useBoard ordered', () => {
   beforeEach(() => {
@@ -31,5 +32,28 @@ describe('useBoard ordered', () => {
     ];
     expect(ordered.value).not.toBe(tickets.value);
     expect(tickets.value[0].code).toBe('ABC-0001');
+  });
+});
+
+describe('useBoard isResolved and isHidden', () => {
+  it('follow the resolved and hidden flags of the project columns', () => {
+    useMeta().meta.value = {
+      columns: [{ name: 'todo' }, { name: 'done', resolved: true }, { name: 'archive', resolved: true, hidden: true }],
+    };
+    expect(isResolved('done')).toBe(true);
+    expect(isResolved('archive')).toBe(true);
+    expect(isResolved('todo')).toBe(false);
+    expect(isResolved('unknown')).toBe(false);
+    expect(isHidden('archive')).toBe(true);
+    expect(isHidden('done')).toBe(false);
+    expect(isHidden('unknown')).toBe(false);
+  });
+
+  it('follow the columns when they load', () => {
+    useMeta().meta.value = { columns: [{ name: 'todo' }] };
+    expect(isResolved('todo')).toBe(false);
+    useMeta().meta.value = { columns: [{ name: 'todo', resolved: true, hidden: true }] };
+    expect(isResolved('todo')).toBe(true);
+    expect(isHidden('todo')).toBe(true);
   });
 });

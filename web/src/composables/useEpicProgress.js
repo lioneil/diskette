@@ -1,4 +1,3 @@
-import { computed } from 'vue';
 import { useBoard } from '@/composables/useBoard.js';
 
 /**
@@ -21,14 +20,11 @@ import { useBoard } from '@/composables/useBoard.js';
  *   updates on a reload.
  */
 export const useEpicProgress = () => {
-  const { ordered, columns } = useBoard();
-
-  const resolved = computed(() => new Set(columns.value.filter((c) => c.resolved).map((c) => c.name)));
-  const hidden = computed(() => new Set(columns.value.filter((c) => c.hidden).map((c) => c.name)));
+  const { ordered, isResolved, isHidden } = useBoard();
 
   const progressOf = (code) => {
-    const tickets = ordered.value.filter((t) => t.parent === code && !hidden.value.has(t.column));
-    const finished = tickets.filter((t) => resolved.value.has(t.column));
+    const tickets = ordered.value.filter((t) => t.parent === code && !isHidden(t.column));
+    const finished = tickets.filter((t) => isResolved(t.column));
     const points = (rows) => rows.reduce((sum, t) => sum + (t.points ?? 0), 0);
     return {
       tickets,

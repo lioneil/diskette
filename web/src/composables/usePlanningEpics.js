@@ -18,7 +18,7 @@ const text = ref('');
 const expanded = ref([]);
 const doneChoice = ref(false);
 
-const { ordered, columns } = useBoard();
+const { ordered, isResolved, isHidden } = useBoard();
 const { meta } = useMeta();
 const { active, planned, closed } = usePlanningGroups();
 const { progressOf } = useEpicProgress();
@@ -28,11 +28,9 @@ const { count } = useFormat();
 let restored = false;
 
 const query = computed(() => text.value.trim().toLowerCase());
-const resolved = computed(() => new Set(columns.value.filter((c) => c.resolved).map((c) => c.name)));
-const hidden = computed(() => new Set(columns.value.filter((c) => c.hidden).map((c) => c.name)));
-const visible = computed(() => ordered.value.filter((t) => t.type === 'epic' && !hidden.value.has(t.column)));
-const open = computed(() => visible.value.filter((t) => !resolved.value.has(t.column)));
-const done = computed(() => visible.value.filter((t) => resolved.value.has(t.column)));
+const visible = computed(() => ordered.value.filter((t) => t.type === 'epic' && !isHidden(t.column)));
+const open = computed(() => visible.value.filter((t) => !isResolved(t.column)));
+const done = computed(() => visible.value.filter((t) => isResolved(t.column)));
 const epics = computed(() => [...open.value, ...done.value]);
 const shownOpen = computed(() => open.value.filter((t) => matchesText(t, query.value)));
 const shownDone = computed(() => done.value.filter((t) => matchesText(t, query.value)));
