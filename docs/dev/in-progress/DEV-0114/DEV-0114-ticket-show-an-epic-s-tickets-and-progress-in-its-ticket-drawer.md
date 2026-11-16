@@ -5,9 +5,9 @@ priority: Medium
 assignee: lioneil
 reporter: lioneil
 labels: [web]
-points: 8
+points: 13
 created: 2026-11-03T21:54:06+08:00
-updated: 2026-11-17T02:29:40+08:00
+updated: 2026-11-17T04:16:16+08:00
 links: {blocks: [DEV-0147], relates: [DEV-0054]}
 rank: 18552
 sprint: SPRINT-0005
@@ -37,17 +37,19 @@ As someone working through an epic, I want its drawer to list its tickets and th
 6. [ ] `POST /api/v1/tickets` accepts `parent`, as `diskette new --parent` and the MCP `ticket_create` tool already do, and refuses a code that is not an epic, and an epic with a parent, with the same errors they give.
 7. [ ] **When** a ticket's parent, column or points change, or a ticket is added to the epic, from the CLI, an agent or another browser, **then** the open drawer's list and progress update without a reload.
 8. [ ] A viewer without write access sees the section and its rows with no Add button, no Shift+C and no menu item. An epic with no ticket reads "No tickets in this epic yet." with "0 of 0 tickets done, 0 of 0 points" and an empty bar. At 390 px each row wraps to two lines with no sideways scroll.
+9. [ ] Every drawer section collapses: the heading of Links, Tickets, Documents and Comments holds one button with a chevron, the title and the count, with `aria-expanded` and `aria-controls`, and a click, Enter or Space toggles it with focus staying on it. A collapsed section shows its heading only (chevron, title, live count and Add button), so Tickets folds its progress line, bar and rows and Comments folds its CLI hint. Add link, Add document, the Tickets Add button, Shift+C and "New ticket in this epic" expand a collapsed section first. Sections start expanded, a collapse is remembered in browser storage per project folder and per section for every ticket's drawer, and a stored value that cannot be read leaves the section expanded. Picking an outline heading inside a collapsed section expands it first. A viewer without write access toggles the same, and the chevron hangs in the drawer body's left padding at 1440 px and 390 px with no sideways scroll.
+10. [ ] An epic's drawer header shows its glyph, code and copy button with no epic crumb and no sprint crumb, since the server refuses an epic in a sprint and an epic with a parent; a ticket's header keeps its crumbs.
 
 
 ### Feature checklist
 
 #### Settings entry
 
-N/A
+N/A: no Settings modal entry. The collapsed sections are remembered in browser storage under the `drawerCollapsed` key of `PREFERENCES` (`web/src/preferences.js`), per project folder and per section, with every section expanded by default, as the Planning page's collapsed groups are remembered (`usePlanningCollapse.js`).
 
 #### Keyboard shortcut
 
-`Shift+C` with the drawer open on an epic opens New ticket with the Epic field fixed to that epic; plain `C` keeps opening New ticket with no epic. Checked against `web/src/composables/useShortcutTable.js`, where the drawer's keys are `E`, `M`, `A`, `P`, `L`, `Y`, `Shift+Y`, `.`, `J`, `K`, `R` and `1` to `9`, and no browser reserves `Shift+C` without a modifier. The drawer group of the Keyboard shortcuts modal gains the row "New ticket in this epic", shown as needing write access.
+`Shift+C` with the drawer open on an epic opens New ticket with the Epic field fixed to that epic; plain `C` keeps opening New ticket with no epic. The collapsing has no shortcut. Checked against `web/src/composables/useShortcutTable.js`, where the drawer's keys are `E`, `M`, `A`, `P`, `L`, `Y`, `Shift+Y`, `.`, `J`, `K`, `R` and `1` to `9`, and no browser reserves `Shift+C` without a modifier. The drawer group of the Keyboard shortcuts modal gains the row "New ticket in this epic", shown as needing write access.
 
 #### Context menu entry
 
@@ -55,23 +57,23 @@ The drawer's more actions menu (`TicketMenu.vue`, opened with `.`) gains "New ti
 
 #### Keyboard navigation
 
-The Tickets section is in the drawer's Tab order after Links: the Add button, then the rows as one Tab stop (roving `tabindex`) where Up and Down move, Home and End go to the first and last, and Enter or Space opens the ticket. After a row opens a ticket, focus goes where `J` and `K` leave it. After a ticket is created from the epic, by the Add button, Shift+C or the menu, the modal closes, the drawer stays on the epic and focus returns to the control that opened the modal, the Add button when it was pressed. In the modal the Epic field is skipped by Tab while it is fixed.
+The Tickets section is in the drawer's Tab order after Links: the heading's toggle button, the Add button, then the rows as one Tab stop (roving `tabindex`) where Up and Down move, Home and End go to the first and last, and Enter or Space opens the ticket. After a row opens a ticket, focus goes where `J` and `K` leave it. After a ticket is created from the epic, by the Add button, Shift+C or the menu, the modal closes, the drawer stays on the epic and focus returns to the control that opened the modal, the Add button when it was pressed. In the modal the Epic field is skipped by Tab while it is fixed. Each section's heading is one button in the Tab order, ahead of the section's Add button: Enter and Space toggle it, and focus stays on it. Add link, Add document, the Tickets Add button, Shift+C and the menu item expand a collapsed section first, and the focus rules above hold after the expand. Picking an outline heading inside a collapsed section expands the section, then scrolls to the heading.
 
 #### Accessibility
 
-The heading is an `h5` like the other sections, and the list is a `ul` labelled by it. The bar is decorative (`aria-hidden`) beside the numbers in text, and each row's column shows its name beside the dot. Creating a ticket from the epic announces "DEV-0101 added to DEV-0094" through `useAnnounce`. The Add button is named "Add a ticket to DEV-0094". Focus rings and contrast use the board's tokens in both themes, and the fixed Epic field keeps its text at full contrast.
+The heading is an `h5` like the other sections, and the list is a `ul` labelled by it. The bar is decorative (`aria-hidden`) beside the numbers in text, and each row's column shows its name beside the dot. Creating a ticket from the epic announces "DEV-0101 added to DEV-0094" through `useAnnounce`. The Add button is named "Add a ticket to DEV-0094". Focus rings and contrast use the board's tokens in both themes, and the fixed Epic field keeps its text at full contrast. Each section heading's button carries `aria-expanded` and `aria-controls` naming the section's content region, the heading stays an `h5`, the chevron is decorative, and the turn of the chevron uses the board's `--dur` transition token, as `PlanningGroupHeader.vue`'s does.
 
 #### Components and styling
 
-Reuses the drawer's section pattern (`SectionHeader` with an Add `Button` in its `#actions`, `EmptyMessage`), `TypeGlyph`, `StatusDot`, `ProgressBar` as the Epics card shows it, `IconPlus`, and the epic items of the drawer's Epic crumb menu (`useTicketBreadcrumbs.js`) for the modal's Epic field. New: an `EpicTickets` component in `components/ticket/`. Built to the Coding Style Guide in `docs/wiki/coding/vue/`. The mockup of the section and the modal's Epic field is approved before the UI is built (`progress/mockup/index.html`).
+Reuses the drawer's section pattern (`SectionHeader` with an Add `Button` in its `#actions`, `EmptyMessage`), `TypeGlyph`, `StatusDot`, `ProgressBar` as the Epics card shows it, `IconPlus`, and the epic items of the drawer's Epic crumb menu (`useTicketBreadcrumbs.js`) for the modal's Epic field. New: an `EpicTickets` component in `components/ticket/`, the `useDrawerCollapse` composable, and the collapsible `SectionHeader` (a button with `IconChevronDown`, as `PlanningGroupHeader.vue` draws its chevron). The epic's header (`TicketBreadcrumbs.vue`) leaves out its two crumbs. Built to the Coding Style Guide in `docs/wiki/coding/vue/`. The mockup of the section, the modal's Epic field, the collapsible headings and the epic's header is approved before the UI is built (`progress/mockup/index.html`).
 
 #### Responsive layout
 
-At 1440 px the rows are one line each in the drawer's width. At 390 px the drawer is full width, each row wraps to two lines with the code and title on the first and the column and points on the second, and the progress numbers wrap under the heading. No sideways scroll at either width.
+At 1440 px the rows are one line each in the drawer's width. At 390 px the drawer is full width, each row wraps to two lines with the code and title on the first and the column and points on the second, and the progress numbers wrap under the heading. The collapsible headings' chevron hangs in the drawer body's left padding at both widths (`--drawer-body-padding-inline` in `DrawerBody.vue`) with the titles in line with the rows and the description. No sideways scroll at either width.
 
 #### Read-only board
 
-A viewer without write access (`can_write` false) sees the section and its rows, with no Add button, no `Shift+C` and no menu item. The server refuses `POST /api/v1/tickets` for a reader as it does today.
+A viewer without write access (`can_write` false) sees the section and its rows, with no Add button, no `Shift+C` and no menu item, and toggles every section's heading as a writer does. The server refuses `POST /api/v1/tickets` for a reader as it does today.
 
 #### Empty, loading and error states
 
@@ -82,7 +84,7 @@ A viewer without write access (`can_write` false) sees the section and its rows,
 
 #### Live updates
 
-The rows and progress derive from the board's tickets (`useBoard`), which `useLiveUpdates` reloads on every event, so a ticket added, moved, re-pointed or re-parented elsewhere appears within the debounce. The section writes nothing, so there is no conflicting save.
+The rows and progress derive from the board's tickets (`useBoard`), which `useLiveUpdates` reloads on every event, so a ticket added, moved, re-pointed or re-parented elsewhere appears within the debounce. The section writes nothing, so there is no conflicting save. A collapsed section's count keeps following its items, so a link, ticket, document or comment added elsewhere changes the count at once. The collapsed state is the viewer's own in this browser, so a change from the CLI, an agent or another browser never expands or collapses a section.
 
 #### CLI, MCP and API parity
 

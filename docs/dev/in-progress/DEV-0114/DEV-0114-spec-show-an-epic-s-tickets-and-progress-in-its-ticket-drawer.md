@@ -1,6 +1,6 @@
 # Show an epic's tickets and progress in its ticket drawer
 
-The ticket drawer of an epic gets a Tickets section after Links: a heading with the count, a progress line and bar, and one row per ticket of the epic, the open ones first and the done ones after them. A writer adds a ticket to the epic from an Add button, from Shift+C or from the drawer's more actions menu, in the New ticket modal with its Epic field fixed to the epic, and the drawer stays on the epic. The New ticket modal gains an Epic field for every other way of filing a ticket, and `POST /api/v1/tickets` accepts `parent`, as `diskette new --parent` and the MCP `ticket_create` tool do.
+The ticket drawer of an epic gets a Tickets section after Links: a heading with the count, a progress line and bar, and one row per ticket of the epic, the open ones first and the done ones after them. A writer adds a ticket to the epic from an Add button, from Shift+C or from the drawer's more actions menu, in the New ticket modal with its Epic field fixed to the epic, and the drawer stays on the epic. The New ticket modal gains an Epic field for every other way of filing a ticket, and `POST /api/v1/tickets` accepts `parent`, as `diskette new --parent` and the MCP `ticket_create` tool do. Every section of the drawer (Links, Tickets, Documents and Comments) collapses from its heading and stays collapsed in every ticket of the project, and an epic's drawer header shows only its code, since an epic has no epic and no sprint.
 
 ## Decisions
 
@@ -16,6 +16,9 @@ The ticket drawer of an epic gets a Tickets section after Links: a heading with 
 - **`POST /api/v1/tickets` gains `parent`.** `createRequest` in `internal/httpserver/writes.go` has no `parent` field and the `create` handler builds `domain.NewTicket` without it, although `NewTicket` has `Parent` (`internal/domain/create.go`). The field is added and passed through, and `checkParent` gives the refusals that the CLI and the MCP tool already give: "an epic cannot have a parent", "parent X does not exist" and "X is a <type>, and only an epic can be a parent".
 - **A viewer without write access sees the section with no controls.** The Add button, Shift+C and the menu item need `can_write`; the server refuses the write for a reader as it does today.
 - **The Keyboard shortcuts modal lists Shift+C.** A row in the drawer group of `useShortcutTable.js`, marked `write: true`, with the label "New ticket in this epic". Plain `c` (`action: 'newTicket'`) is unchanged. The table matches a lettered row with Shift by case (`key: 'C'`), as the `Shift+E` and `Shift+N` rows do.
+- **Every drawer section collapses, and the choice is remembered.** `SectionHeader.vue` makes its title a button with a chevron, the title and the count, with `aria-expanded` and `aria-controls`. A new `useDrawerCollapse.js` keeps the collapsed sections in browser storage per project folder and per section, as `usePlanningCollapse.js` keeps the Planning groups, so the choice holds for every ticket's drawer. Every section starts expanded. The collapsing has no keyboard shortcut and no Settings modal entry, as the user decided on 2026-11-17.
+- **A collapsed section keeps its content in the page, hidden.** The content region is hidden with `v-show`, so the outline still lists the headings of a collapsed Comments or Documents section and a pick can expand the section first, as a pick in a closed document opens the document (`go` in `web/src/composables/useOutline.js`). Rejected: removing the content with `v-if`, since the outline would lose the headings and the documents would reload on every expand.
+- **An epic's header shows no crumbs.** `TicketBreadcrumbs.vue` leaves out the epic crumb and the sprint crumb for an epic, because the server refuses an epic in a sprint (`sprintRule` in `internal/domain/sprints.go`) and an epic with a parent (`checkParent` in `internal/domain/validate.go`). A sprint that a hand edit left on an epic is not shown. A ticket's header keeps both crumbs.
 - **The mockup is approved before the UI is built:** `docs/dev/in-progress/DEV-0114/progress/mockup/index.html`.
 - **The branch starts from `feature/DEV-0146-epics-card`** (PR #79), because it needs `useEpicProgress.js` and the New ticket modal's presets. It is rebased onto `main` once #79 merges.
 
@@ -43,6 +46,10 @@ The ticket drawer of an epic gets a Tickets section after Links: a heading with 
 
 **US-11. As a phone user**, _I want each row at 390 px to wrap to two lines, code and title and then column and points, with no sideways scroll_, **so that** _the list reads on a phone_. Where: this ticket.
 
+**US-12. As someone reading a ticket**, _I want to collapse and expand the drawer's Links, Tickets, Documents and Comments sections from their headings, and have a collapsed section stay collapsed in every ticket of the project_, **so that** _the drawer shows what I read and folds what I skip_. Where: this ticket; exists: `web/src/components/ticket/SectionHeader.vue`, `web/src/composables/usePlanningCollapse.js` for the remembering.
+
+**US-13. As someone working through an epic**, _I want the epic's drawer header to show only its code, with no "No epic" and "No sprint" crumbs_, **so that** _the header shows nothing that can never apply to an epic_. Where: this ticket; exists: `web/src/components/ticket/TicketBreadcrumbs.vue`.
+
 ## Acceptance Criteria
 
 - AC-1: While the drawer shows a ticket whose type is `epic`, the drawer shall show a Tickets section between its Links and Documents sections, and for any other type it shall show none. (US-2)
@@ -53,7 +60,7 @@ The ticket drawer of an epic gets a Tickets section after Links: a heading with 
 - AC-6: The Tickets section shall list the epic's tickets as rows in one list named by its heading, the open tickets first and the done tickets after them, each group in planning order. (US-3)
 - AC-7: Each row shall show the ticket's type glyph, code, title, the column's dot and name, and points. (US-3)
 - AC-8: When a row is picked, the drawer shall open that ticket, whose Epic breadcrumb leads back to the epic. (US-1, US-4)
-- AC-9: When focus moves into the Tickets section by Tab, the section shall put the Add button first and then the rows as one Tab stop, and Tab from the rows shall reach the next control. (US-5)
+- AC-9: When focus moves into the Tickets section by Tab, the section shall put the heading's toggle button first, then the Add button, then the rows as one Tab stop, and Tab from the rows shall reach the next control. (US-5)
 - AC-10: When Up, Down, Home or End is pressed on a row, the section shall move focus to the previous row, the next row, the first row or the last row, stopping at the ends of the list. (US-5)
 - AC-11: When Enter or Space is pressed on a row, the drawer shall open that ticket. (US-5)
 - AC-12: When a row opens a ticket, the drawer shall place focus where J and K leave it. (US-5)
@@ -80,7 +87,18 @@ The ticket drawer of an epic gets a Tickets section after Links: a heading with 
 - AC-33: While the viewport is 390 px wide, each row shall wrap to two lines, the code and title first and the column and points second, the progress line shall wrap under the heading, and the page shall not scroll sideways. (US-11)
 - AC-34: The drawer's group of the Keyboard shortcuts modal shall list a "New ticket in this epic" row with Shift+C, marked as needing write access. (US-6, US-9)
 - AC-35: The Tickets section shall draw with the drawer from the tickets already loaded, within 50 ms and with no request of its own. (US-2)
-- AC-36: The Tickets section shall use the board's color tokens and focus rings in both themes, and shall match the approved mockup in the states default, empty, read-only and 390 px. (US-2, US-3, US-11)
+- AC-36: The Tickets section and the collapsible section headings shall use the board's color tokens and focus rings in both themes, and shall match the approved mockup in the states default, empty, read-only, 390 px and collapsed. (US-2, US-3, US-11, US-12)
+- AC-37: While the drawer shows a ticket, the heading of each of its Links, Tickets (an epic only), Documents and Comments sections shall hold one button with a chevron, the title and the count, having `aria-expanded` that reads whether the section is expanded and `aria-controls` that names the section's content, with the heading level unchanged at `h5`. (US-12)
+- AC-38: When the heading's button is clicked, or Enter or Space is pressed while it has focus, the section shall collapse if it is expanded and expand if it is collapsed, with focus staying on the button. (US-12)
+- AC-39: While a section is collapsed, the section shall show its heading only: the chevron turned -90 degrees, the title, the count, which keeps following the section's items, and the Add button where the section has one, with the content folded away, which for Tickets is the progress line, the bar and the rows and for Comments is the comments and the CLI hint. (US-12)
+- AC-40: When Add link, Add document, the Tickets Add button, Shift+C or "New ticket in this epic" is used while its section is collapsed, the app shall expand the section first, so that the link form, the new document or the new ticket shows. (US-6, US-12)
+- AC-41: When a section is collapsed or expanded, the app shall remember the choice in browser storage per project folder and per section, and apply it to the drawer of every ticket of that project, after a switch of ticket and after a reload, and a section with no remembered choice shall start expanded. (US-12)
+- AC-42: If the remembered choices of a project folder cannot be read, or hold a section the drawer does not have or a value that is not a boolean, then the app shall start the affected sections expanded. (US-12)
+- AC-43: When a heading of the outline (`OutlineRail.vue`) that lies inside a collapsed section is picked, the drawer shall expand the section first and then scroll to the heading. (US-12)
+- AC-44: While the board is read-only, the section toggles shall work as they do for a writer, and only the Add buttons shall be absent. (US-9, US-12)
+- AC-45: While the drawer shows an epic, the drawer header shall show the type glyph, the code and the copy button and shall show no epic crumb, no sprint crumb and no separator, also when the epic's file holds a `sprint`. (US-13)
+- AC-46: While the drawer shows a ticket that is not an epic, the drawer header shall keep its epic crumb and its sprint crumb. (US-13)
+- AC-47: While the viewport is 1440 px or 390 px wide, the chevron shall hang in the drawer body's left padding with the title in line with the rows and the description, and the page shall not scroll sideways. (US-11, US-12)
 
 ## Design
 
@@ -100,20 +118,28 @@ The Add button, the drawer's Shift+C action and the `TicketMenu.vue` item call `
 
 `createRequest` in `internal/httpserver/writes.go` gains `Parent string` with the JSON key `parent`, and the `create` handler passes it as `domain.NewTicket.Parent`. `Create` already calls `checkParent` (`internal/domain/create.go`, `internal/domain/validate.go`), so the refusals need no new code. Tests: a Go test in `internal/httpserver` for a create with a valid parent, an unknown parent, a parent that is not an epic and an epic with a parent, extending the existing create tests there. The route's documentation names `parent`.
 
+### Collapsible sections
+
+`web/src/components/ticket/SectionHeader.vue` gains the props `collapsed` and `controls` and the event `toggle`, as `PlanningGroupHeader.vue` has them. Its title, the chevron (`IconChevronDown`) and the count are one unstyled `Button` with `aria-expanded` and `aria-controls`, and the `#actions` slot stays beside it, so the Add button is outside the toggle. The chevron turns -90 degrees while collapsed, as `PlanningGroupHeader.vue` turns its chevron, and hangs in the drawer body's left padding (`--drawer-body-padding-inline` in `DrawerBody.vue`) as the mockup's `.section-toggle` draws it. Each section's content is one region with the id `drawer-section-<key>`, the attribute `data-section="<key>"` and `v-show`, for the keys `links`, `tickets`, `documents` and `comments`. `web/src/composables/useDrawerCollapse.js` is new: `isCollapsed(section)`, `toggle(section)` and `expand(section)` over module-level state, saved under the `drawerCollapsed` key that joins `PREFERENCES` in `web/src/preferences.js`, per project folder, restored once the folder is known and keeping the default for any part it cannot read. Add link (`TicketLinks.vue`), Add document (`ItemDetail.vue`), the Tickets Add button (`EpicTickets.vue`), Shift+C (`useDrawerShortcuts.js`) and the menu item (`useTicketActions.js`) call `expand` first. `useOutline.js` treats a heading inside a collapsed `[data-section]` as not in view, and `go` expands that section before it scrolls. The toggles need no write access. Errors: none of its own; storage that cannot be read or written leaves the section expanded for that visit.
+
+### The epic's header
+
+`TicketBreadcrumbs.vue` renders the epic crumb, the sprint crumb and their separators only while `isEpic` from `useTicketBreadcrumbs` is false, so an epic's header is the glyph, the code and the copy button, and a ticket's header is unchanged. Shift+E and S on an epic already do nothing, since `open` in `useTicketBreadcrumbs.js` returns when the chip is not mounted.
+
 ### Layers
 
-The server (`internal/httpserver`) changes by `parent` in the create request. The domain, the CLI (`diskette new --parent`) and the MCP `ticket_create` tool already accept `parent` and do not change. The web board changes by the section, the shortcut, the menu item and the modal's field.
+The server (`internal/httpserver`) changes by `parent` in the create request. The domain, the CLI (`diskette new --parent`) and the MCP `ticket_create` tool already accept `parent` and do not change. The web board changes by the section, the shortcut, the menu item, the modal's field, the collapsible section headings and the epic's header.
 
 ### Tests
 
-Unit tests for the business logic only: the modal's Epic field and its disabled states in the existing `useNewTicketModal` test, the open and done ordering of the section, and the Go tests above. The layout, the focus return and 390 px are checked in a real browser (VP-4, VP-6, VP-8).
+Unit tests for the business logic only: the modal's Epic field and its disabled states in the existing `useNewTicketModal` test, the open and done ordering of the section, the remembered collapsed sections in a new `useDrawerCollapse` test, the outline's expand in the existing `useOutline` test, and the Go tests above. The heading button's state and the epic's header have small feature tests. The layout, the focus return, the gutter chevron and 390 px are checked in a real browser (VP-4, VP-6, VP-8, VP-10).
 
 ## Verification Plan
 
 ### VP-1: The section and its type rule (covers AC-1, AC-2, AC-35, AC-36)
 
 - **Preconditions:** A board with an epic that has tickets and a ticket of each other type, in both themes.
-- **Expectations:** The epic's drawer shows Tickets between Links and Documents with the count in the section heading style, drawn with the drawer, and no other type shows it. Colors and focus rings are the board's tokens and the section matches the approved mockup.
+- **Expectations:** The epic's drawer shows Tickets between Links and Documents with the count in the section heading style, drawn with the drawer, and no other type shows it. Colors and focus rings are the board's tokens and the section matches the approved mockup, collapsed states included.
 - **Verified when:** The section appears for the epic only, in its place, in both themes, with no network request of its own in the browser's network log, and the mockup states match.
 
 ### VP-2: Counting, progress and rows (covers AC-3, AC-4, AC-5, AC-6, AC-7)
@@ -131,7 +157,7 @@ Unit tests for the business logic only: the modal's Epic field and its disabled 
 ### VP-4: Keyboard (covers AC-9, AC-10, AC-11, AC-12)
 
 - **Preconditions:** An epic with at least three rows, a writer.
-- **Expectations:** Tab reaches the Add button and then one row, Up, Down, Home and End move among the rows and stop at the ends, Enter and Space open the focused row, and focus goes where J and K leave it. Tab from the rows reaches the next control.
+- **Expectations:** Tab reaches the heading's toggle button, then the Add button and then one row, Up, Down, Home and End move among the rows and stop at the ends, Enter and Space open the focused row, and focus goes where J and K leave it. Tab from the rows reaches the next control.
 - **Verified when:** Every key does what the criteria say with no mouse.
 
 ### VP-5: Add, Shift+C and the menu item (covers AC-13, AC-14, AC-15, AC-16, AC-17, AC-34)
@@ -164,7 +190,23 @@ Unit tests for the business logic only: the modal's Epic field and its disabled 
 - **Expectations:** Adding a ticket to the epic, moving one to a resolved column, changing a ticket's points and re-parenting one from the CLI each update the list, the count and the progress with no reload.
 - **Verified when:** Each change shows within the live-update debounce.
 
+### VP-10: Collapsing the sections (covers AC-37, AC-38, AC-39, AC-40, AC-41, AC-42, AC-43, AC-44, AC-47)
+
+- **Preconditions:** A scratch board with an epic that has tickets and a comment holding three headings, a second scratch project at the same address, a writer and a read-only board, windows of 1440 px and 390 px, both themes.
+- **Expectations:** Each of the four sections folds and unfolds from its heading button by click, Enter and Space, with focus staying on the button and the state and the controlled region readable from the accessibility tree. A collapsed section shows its chevron, title, live count and Add button only. Add on a collapsed section expands it, for Add link, Add document, the Tickets Add button, Shift+C and the menu item. A collapse holds after opening another ticket and after a reload, belongs to one project folder, and a stored value that cannot be read leaves the sections expanded. Picking an outline heading inside collapsed Comments expands Comments and scrolls to it. The read-only board toggles the same and shows no Add button. The chevron hangs in the left padding at both widths with no sideways scroll.
+- **Verified when:** Each behavior shows as stated, the stored value under `diskette.drawer.collapsed` holds the folder's choices, and the headings and rows line up with the mockup.
+
+### VP-11: The epic's header (covers AC-45, AC-46)
+
+- **Preconditions:** An epic and a ticket of the epic that has a sprint, open in the drawer.
+- **Expectations:** The epic's header shows the glyph, the code and the copy button with no crumb and no separator. The ticket's header shows its epic crumb, its sprint crumb and its code.
+- **Verified when:** Both headers are as stated, and the feature test of `TicketBreadcrumbs` covers an epic whose file holds a `sprint`.
+
 ## Amendments
 
 - 2026-11-17, planning: AC-29 changed from "The API's documentation of the create route shall name `parent`" to name the places. The repo has no API reference page, so the route is documented by the Go doc comments and the `createTicket` JSDoc; the criterion now says which, so it can be checked.
 - 2026-11-17, planning: no criterion changes. The design's "the composable records which control opened the modal" is settled by code the plan cites: `useOverlay` records and restores the opener already, and `submit` stays on the epic when the modal's fixed `parent` equals the code the drawer shows. The modal's menu is keyed `parent` (the field's name) instead of `epic`.
+- 2026-11-17, design: AC-37 to AC-44 and AC-47 added. In the mockup review the user asked that every drawer section collapse ("all subsections (Links, Documents, Tickets, Comments) should be collapsible"), then approved the chevron in the gutter and the remembering per project folder.
+- 2026-11-17, design: AC-45 and AC-46 added. In the mockup review the user asked that an epic's header drop its crumbs ("for epics let's remove breadcrumb and just have the Epic as the title"), since an epic cannot be in a sprint or under an epic.
+- 2026-11-17, design: AC-36 changed to name the collapsed state and the collapsible headings. The same mockup review approved the collapsed states.
+- 2026-11-17, design: AC-9 changed to put the heading's toggle button ahead of the Add button in the Tab order. The collapsible heading adds the toggle as the section's first focus stop.
