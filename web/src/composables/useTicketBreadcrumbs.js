@@ -29,11 +29,11 @@ const BOARD = '#board';
  *   menus: import('vue').ComputedRef<{ epic: import('@/composables/useDropMenu.js').MenuItem[] | null, sprint: import('@/composables/useDropMenu.js').MenuItem[] | null }>,
  *   pick: (crumb: 'epic' | 'sprint', key: string) => void,
  *   open: (crumb: 'epic' | 'sprint') => void,
- * }} Whether the ticket is an epic, the code, accessible name and link of the epic and of the sprint (the code is
- *   empty and the link null while unset), the items of the epic menu and of the sprint menu (each null for an epic), and the
+ * }} Whether the ticket is an epic, the code, accessible name and link of the epic and of the sprint (the code is empty
+ *   and the link null while unset), the items of the epic menu and of the sprint menu (each null for an epic), and the
  *   function that applies a menu choice (pick(crumb, key)): Open goes to the epic, Show goes to the board filtered by
- *   the sprint, and any other key is saved as the parent or the sprint, and the function that opens a crumb's menu, which
- *   does nothing until its chip mounts, after scrolling the chip into view.
+ *   the sprint, and any other key is saved as the parent or the sprint, and the function that opens a crumb's menu,
+ *   which does nothing until its chip mounts, after scrolling the chip into view.
  */
 export const useTicketBreadcrumbs = (ticket, writes, chips = {}) => {
   const { tickets } = useBoard();

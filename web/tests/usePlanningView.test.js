@@ -194,4 +194,18 @@ describe('usePlanningView', () => {
     filters.column = ['review'];
     expect(labels()).toEqual(['Backlog', 'Todo', 'In progress', 'Done', 'Review']);
   });
+
+  it('offers no value that only an epic has', async () => {
+    const { menus } = await load();
+    const { useBoard } = await import('@/composables/useBoard.js');
+    useBoard().tickets.value = [
+      ticket('A-1', { type: 'epic', labels: ['roadmap'], assignee: 'ada' }),
+      ticket('A-2', { type: 'feature', labels: ['web'], assignee: 'bea' }),
+    ];
+    const offered = (key) => menus.value.find((m) => m.key === key).options.map((o) => o.value);
+    expect(offered('type')).toEqual(['feature']);
+    expect(offered('label')).toEqual(['web']);
+    expect(offered('assignee')).not.toContain('ada');
+    expect(offered('assignee')).toContain('bea');
+  });
 });

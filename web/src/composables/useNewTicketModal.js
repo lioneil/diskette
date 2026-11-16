@@ -59,9 +59,9 @@ const wire = () => {
  * }} Whether the modal is open, its title, the lane the ticket is created in, the form's fields, the refusal of the
  *   title, the refusal of the points, whether a create is in flight (a second submit makes no second ticket), the items
  *   of each field's menu, the function that returns the label of the chosen item of a menu, the function that applies a
- *   menu choice (an epic clears the sprint), the function that tells whether a field is disabled (the Sprint
- *   field is, while the type is epic), the function that opens the modal for a lane (the first shown lane when that lane is not shown), the
- *   function that closes it, and the function that creates the ticket.
+ *   menu choice (an epic clears the sprint), the function that tells whether a field is disabled (the Sprint field is,
+ *   while the type is epic), the function that opens the modal for a lane (the first shown lane when that lane is not
+ *   shown), the function that closes it, and the function that creates the ticket.
  */
 export const useNewTicketModal = () => {
   if (!scope) {

@@ -174,7 +174,13 @@ export const usePlanningView = () => {
   const { tickets, columns, columnTitle } = useBoard();
   const { cap } = useFormat();
 
-  const values = (key, pick) => menuValues(tickets.value, filters[key], pick);
+  // Epics are not on the Planning page, so a value only an epic has is not offered.
+  const values = (key, pick) =>
+    menuValues(
+      tickets.value.filter((t) => t.type !== 'epic'),
+      filters[key],
+      pick,
+    );
   const byName = (a, b) => a.localeCompare(b);
 
   const menus = computed(() => {
