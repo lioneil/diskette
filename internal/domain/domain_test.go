@@ -2758,3 +2758,34 @@ func TestUnrelatedEditOnAnEpicInASprintSaves(t *testing.T) {
 		t.Fatal(err)
 	}
 }
+
+func TestBacklogPositionCountsNoEpic(t *testing.T) {
+	s := setup(t)
+	epic, err := s.Create(NewTicket{Title: "E", Type: "epic"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	a, err := s.Create(NewTicket{Title: "A"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	b, err := s.Create(NewTicket{Title: "B"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	writeRank(t, s, epic.Code, 512)
+	writeRank(t, s, a.Code, 1024)
+	writeRank(t, s, b.Code, 1536)
+	if _, err := s.Update(a.Code, Edit{Position: at(1)}); err != nil {
+		t.Fatal(err)
+	}
+	var got []string
+	for _, c := range listedCodes(t, s, "") {
+		if c != epic.Code {
+			got = append(got, c)
+		}
+	}
+	if want := []string{b.Code, a.Code}; !slices.Equal(got, want) {
+		t.Errorf("backlog order %v, want %v", got, want)
+	}
+}

@@ -214,7 +214,7 @@ func planRanks(rows []rankRow, code string, pos int) map[string]int {
 
 // groupRows lists the members of a group in planning order. sprint is a sprint's code, or the empty string for the
 // Backlog, whose members are the tickets with no sprint that are not in a resolved column. A sprint's members leave out
-// the hidden columns.
+// the hidden columns. Epics are in no group.
 func (s *Service) groupRows(sprint string) ([]rankRow, error) {
 	list, err := s.ix.List(index.Query{Sprints: []string{sprint}})
 	if err != nil {
@@ -222,6 +222,9 @@ func (s *Service) groupRows(sprint string) ([]rankRow, error) {
 	}
 	var rows []rankRow
 	for _, l := range list {
+		if l.Type == "epic" {
+			continue
+		}
 		if sprint == "" && s.cfg.IsResolved(l.Column) {
 			continue
 		}
