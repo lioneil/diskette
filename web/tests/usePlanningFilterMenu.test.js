@@ -28,6 +28,7 @@ describe('usePlanningFilterMenu', () => {
       'menu:assignee',
       'menu:label',
       'menu:column',
+      'menu:epic',
       '-',
       'menu:sort',
     ]);

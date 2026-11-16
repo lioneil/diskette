@@ -158,7 +158,7 @@ describe('usePlanningView', () => {
     pickSort('points');
     await nextTick();
     expect(JSON.parse(localStorage.getItem('diskette.planning.view'))).toEqual({
-      filters: { type: ['bug'], priority: [], assignee: [], label: [], column: [] },
+      filters: { type: ['bug'], priority: [], assignee: [], label: [], column: [], epic: [] },
       sort: { field: 'points', direction: 'asc', doneLast: true },
     });
     expect(localStorage.getItem('diskette.board.view')).toBeNull();
@@ -207,5 +207,67 @@ describe('usePlanningView', () => {
     expect(offered('label')).toEqual(['web']);
     expect(offered('assignee')).not.toContain('ada');
     expect(offered('assignee')).toContain('bea');
+  });
+
+  describe('the Epic filter', () => {
+    const epics = [
+      ticket('E-1', { type: 'epic', title: 'Title one', column: 'done', rank: 1024 }),
+      ticket('E-2', { type: 'epic', title: 'Title two', rank: 2048 }),
+    ];
+    const withEpics = async (stored) => {
+      const view = await load(stored);
+      const { useBoard } = await import('@/composables/useBoard.js');
+      useBoard().tickets.value = [A1, A2, A3, A4, ...epics];
+      await nextTick();
+      return view;
+    };
+
+    it('offers the epics of the card as the Epic menu after Column', async () => {
+      const { menus } = await withEpics();
+      expect(menus.value.map((m) => m.key)).toEqual(['type', 'priority', 'assignee', 'label', 'column', 'epic']);
+      const epic = menus.value.find((m) => m.key === 'epic');
+      expect(epic.label).toBe('Epic');
+      expect(epic.options).toEqual([
+        { value: 'E-2', label: 'E-2 Title two' },
+        { value: 'E-1', label: 'E-1 Title one' },
+      ]);
+    });
+
+    it('keeps a chosen epic that is gone in the menu', async () => {
+      const { menus, filters } = await withEpics();
+      filters.epic = ['E-9'];
+      expect(menus.value.find((m) => m.key === 'epic').options.at(-1)).toEqual({ value: 'E-9', label: 'E-9' });
+    });
+
+    it('toggleEpic adds and removes a code', async () => {
+      const { filters, toggleEpic } = await withEpics();
+      toggleEpic('E-2');
+      expect(filters.epic).toEqual(['E-2']);
+      toggleEpic('E-2');
+      expect(filters.epic).toEqual([]);
+    });
+
+    it('clear empties the Epic filter with the others', async () => {
+      const { filters, clear } = await withEpics();
+      filters.epic = ['E-1'];
+      filters.type = ['bug'];
+      clear();
+      expect(filters.epic).toEqual([]);
+      expect(filters.type).toEqual([]);
+    });
+
+    it('restores a saved Epic filter and keeps [] for what it cannot read', async () => {
+      const list = await withEpics('{"filters":{"epic":["E-1"]}}');
+      expect(list.filters.epic).toEqual(['E-1']);
+      const text = await withEpics('{"filters":{"epic":"E-1"}}');
+      expect(text.filters.epic).toEqual([]);
+    });
+
+    it('anyMenuFilter is true with only an epic chosen', async () => {
+      const { filters, anyMenuFilter } = await withEpics();
+      expect(anyMenuFilter.value).toBe(false);
+      filters.epic = ['E-1'];
+      expect(anyMenuFilter.value).toBe(true);
+    });
   });
 });

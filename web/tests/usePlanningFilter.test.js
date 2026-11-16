@@ -128,6 +128,41 @@ describe('the rows of a group under the menus and the sort', () => {
     inSprint('d2', 3072, { column: 'done' }),
   ];
 
+  async function loadFourByParent() {
+    const loaded = await load();
+    const { useBoard } = await import('@/composables/useBoard.js');
+    useBoard().tickets.value = [
+      ticket('t1', 'One', { sprint: 'SPRINT-0003', rank: 1024, parent: 'E-1' }),
+      ticket('t2', 'Two', { sprint: 'SPRINT-0003', rank: 2048, parent: 'E-2' }),
+      ticket('t3', 'Three', { sprint: 'SPRINT-0003', rank: 3072, parent: 'E-3' }),
+      ticket('t4', 'Four', { sprint: 'SPRINT-0003', rank: 4096 }),
+    ];
+    await nextTick();
+    const { usePlanningView } = await import('@/composables/usePlanningView.js');
+    return { ...loaded, view: usePlanningView() };
+  }
+
+  it('narrows every group to the tickets of the chosen epics', async () => {
+    const { filter, view } = await loadFourByParent();
+    view.filters.epic = ['E-1', 'E-2'];
+    expect(codes(filter.shownRowsFor(sprint))).toEqual(['t1', 't2']);
+  });
+
+  it('counts the matches by epic', async () => {
+    const { filter, view } = await loadFourByParent();
+    view.filters.epic = ['E-1', 'E-2'];
+    expect(filter.matchText(sprint)).toBe('2 of 4 match');
+  });
+
+  it('announces the match count when the Epic filter changes', async () => {
+    vi.useFakeTimers();
+    const { announce, view } = await loadFourByParent();
+    view.filters.epic = ['E-1'];
+    await nextTick();
+    await vi.advanceTimersByTimeAsync(500);
+    expect(announce.message.value).toBe('1 ticket matches');
+  });
+
   it('narrows every group by the menus and the text together', async () => {
     const { filter } = await load();
     const { useBoard } = await import('@/composables/useBoard.js');

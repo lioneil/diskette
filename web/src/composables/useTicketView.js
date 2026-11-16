@@ -15,6 +15,7 @@ const matchesFilters = (t, f) => {
   if (f.sprint?.length && !matchesOrNone(f.sprint, t.sprint)) return false;
   if (f.label?.length && !(t.labels || []).some((l) => f.label.includes(l))) return false;
   if (f.column?.length && !f.column.includes(t.column)) return false;
+  if (f.epic?.length && !f.epic.includes(t.parent)) return false;
   return true;
 };
 
@@ -40,7 +41,7 @@ const menuValues = (tickets, chosen, pick) => {
  * @returns {{
  *   NONE: string,
  *   PRIORITY_RANK: Record<string, number>,
- *   matchesFilters: (ticket: object, filters: Partial<Record<'type' | 'priority' | 'assignee' | 'label' | 'sprint' | 'column', string[]>>) => boolean,
+ *   matchesFilters: (ticket: object, filters: Partial<Record<'type' | 'priority' | 'assignee' | 'label' | 'sprint' | 'column' | 'epic', string[]>>) => boolean,
  *   compareCodes: (a: string, b: string) => number,
  *   menuValues: (tickets: object[], chosen: string[], pick: (ticket: object) => (string | undefined)[]) => string[],
  * }} The filter value for no assignee or no sprint, the rank of each priority, the test that returns whether a ticket
