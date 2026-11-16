@@ -56,7 +56,6 @@ func TestScanFindsEachKind(t *testing.T) {
 	write(t, cfg, "docs/dev/todo/ABC-0004/notes.txt", "left behind\n")
 	write(t, cfg, "docs/dev/sprints/SPRINT-0001-first.md", "---\nname: First\nstate: active\n---\n")
 	write(t, cfg, "docs/dev/sprints/SPRINT-0002-second.md", "---\nname: Second\nstate: active\n---\n")
-	write(t, cfg, "docs/dev/backlog/ABC-0005/ABC-0005-ticket-epic.md", "---\ntitle: Epic\ntype: epic\nsprint: SPRINT-0001\n---\n")
 
 	problems, err := Scan(cfg)
 	if err != nil {
@@ -71,8 +70,7 @@ func TestScanFindsEachKind(t *testing.T) {
 		{Kind: "duplicate", Code: "ABC-0003", Paths: []string{"docs/dev/backlog/ABC-0003/ABC-0003-ticket-one.md", "docs/dev/todo/ABC-0003/ABC-0003-ticket-two.md"}, Message: "2 tickets share this code"},
 		{Kind: "orphan", Code: "ABC-0004", Paths: []string{"docs/dev/todo/ABC-0004"}, Message: "docs/dev/todo/ABC-0004 holds no ticket file"},
 		{Kind: "sprint", Paths: []string{"docs/dev/sprints/SPRINT-0001-first.md", "docs/dev/sprints/SPRINT-0002-second.md"}, Message: "SPRINT-0001 and SPRINT-0002 are active at once"},
-		{Kind: "epic", Code: "ABC-0005", Paths: []string{"docs/dev/backlog/ABC-0005/ABC-0005-ticket-epic.md"}, Message: "is an epic in SPRINT-0001"},
-		{Kind: "sequence", Code: "ABC-0005", Paths: []string{".diskette/sequence"}, Message: ".diskette/sequence is 0, below ABC-0005"},
+		{Kind: "sequence", Code: "ABC-0004", Paths: []string{".diskette/sequence"}, Message: ".diskette/sequence is 0, below ABC-0004"},
 		{Kind: "link", Paths: []string{"docs/dev/backlog/ABC-0002/ABC-0002-ticket-split.md"}, Message: "../ABC-0009/ABC-0009-ticket-gone.md does not exist"},
 		{Kind: "reference", Code: "ABC-0002", Paths: []string{"docs/dev/backlog/ABC-0002/ABC-0002-ticket-split.md"}, Message: "parent ABC-0009 has no ticket"},
 		{Kind: "priority", Code: "ABC-0002", Paths: []string{"docs/dev/backlog/ABC-0002/ABC-0002-ticket-split.md"}, Message: "Highest is now Critical"},
@@ -465,66 +463,5 @@ func TestCountedUsesTheSingularForOne(t *testing.T) {
 		if got := counted(n, "ticket"); got != want {
 			t.Errorf("counted(%d) = %q, want %q", n, got, want)
 		}
-	}
-}
-
-func TestScanFindsAnEpicListedInASprintFile(t *testing.T) {
-	cfg := setup(t)
-	write(t, cfg, "docs/dev/backlog/ABC-0001/ABC-0001-ticket-epic.md", "---\ntitle: Epic\ntype: epic\n---\n")
-	write(t, cfg, "docs/dev/backlog/ABC-0002/ABC-0002-ticket-task.md", "---\ntitle: Task\n---\n")
-	write(t, cfg, "docs/dev/sprints/SPRINT-0001-first.md", "---\nname: First\nstate: closed\ncommitted:\n  - {code: ABC-0001, points: 3}\n  - {code: ABC-0002, points: 1}\ncompleted:\n  - {code: ABC-0001, points: 3}\n---\n")
-	if err := os.WriteFile(filepath.Join(cfg.StateDir(), "sequence"), []byte("2\n"), 0o644); err != nil {
-		t.Fatal(err)
-	}
-
-	problems, err := Scan(cfg)
-	if err != nil {
-		t.Fatal(err)
-	}
-	if len(problems) != 1 || problems[0].Kind != "epic" || problems[0].Code != "ABC-0001" || problems[0].Message != "SPRINT-0001 lists this epic" {
-		t.Fatalf("problems %+v", problems)
-	}
-}
-
-func TestFixTakesEpicsOutOfSprints(t *testing.T) {
-	cfg := setup(t)
-	ticket := write(t, cfg, "docs/dev/backlog/ABC-0001/ABC-0001-ticket-epic.md", "---\ntitle: Epic\ntype: epic\nsprint: SPRINT-0002\nupdated: 2026-10-20T09:00:00+08:00\n---\n\nBody.\n")
-	write(t, cfg, "docs/dev/backlog/ABC-0002/ABC-0002-ticket-task.md", "---\ntitle: Task\n---\n")
-	write(t, cfg, "docs/dev/backlog/ABC-0003/ABC-0003-ticket-listed.md", "---\ntitle: Listed\ntype: epic\n---\n")
-	sprint := write(t, cfg, "docs/dev/sprints/SPRINT-0001-first.md", "---\nname: First\nstate: closed\ncommitted:\n  - {code: ABC-0003, points: 3}\n  - {code: ABC-0002, points: 1}\ncompleted:\n  - {code: ABC-0003, points: 3}\n---\n\nRetro notes.\n")
-	write(t, cfg, "docs/dev/sprints/SPRINT-0002-second.md", "---\nname: Second\nstate: planned\n---\n")
-	if err := os.WriteFile(filepath.Join(cfg.StateDir(), "sequence"), []byte("3\n"), 0o644); err != nil {
-		t.Fatal(err)
-	}
-	renumber := func(string) (string, error) {
-		t.Fatal("nothing to renumber")
-		return "", nil
-	}
-
-	fixed, err := Fix(cfg, renumber)
-	if err != nil {
-		t.Fatal(err)
-	}
-	if got := kinds(fixed); !slices.Equal(got, []string{"epic", "epic"}) {
-		t.Fatalf("fixed %+v", fixed)
-	}
-	if fixed[0].Message != "took this epic out of SPRINT-0002" || fixed[1].Message != "deleted this epic's entries from SPRINT-0001" {
-		t.Errorf("messages %q %q", fixed[0].Message, fixed[1].Message)
-	}
-	data, _ := os.ReadFile(ticket)
-	if want := "---\ntitle: Epic\ntype: epic\nupdated: 2026-10-20T09:00:00+08:00\n---\n\nBody.\n"; string(data) != want {
-		t.Errorf("ticket:\n%s", data)
-	}
-	data, _ = os.ReadFile(sprint)
-	if want := "---\nname: First\nstate: closed\ncommitted:\n  - {code: ABC-0002, points: 1}\n---\n\nRetro notes.\n"; string(data) != want {
-		t.Errorf("sprint:\n%s", data)
-	}
-	again, err := Fix(cfg, renumber)
-	if err != nil || len(again) != 0 {
-		t.Errorf("second fix %+v %v", again, err)
-	}
-	left, err := Scan(cfg)
-	if err != nil || slices.Contains(kinds(left), "epic") {
-		t.Errorf("left %+v %v", left, err)
 	}
 }

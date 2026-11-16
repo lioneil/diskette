@@ -21,7 +21,7 @@ import (
 )
 
 // Kinds are the kinds of problem, in the order they are reported and fixed.
-var Kinds = []string{"parse", "split", "duplicate", "orphan", "sprint", "epic", "sequence", "link", "reference", "priority", "order"}
+var Kinds = []string{"parse", "split", "duplicate", "orphan", "sprint", "sequence", "link", "reference", "priority", "order"}
 
 // finding is a problem with what a fix needs: the absolute paths behind Paths and, for a link, its target.
 type finding struct {
@@ -41,17 +41,15 @@ func Scan(cfg *config.Config) ([]api.Problem, error) {
 }
 
 type scanner struct {
-	cfg         *config.Config
-	folders     map[string][]string   // code to its folders, in column order
-	files       map[string][]string   // code to its ticket files
-	tickets     map[string]*store.Doc // ticket file to its doc, for the files that parse
-	sprintDocs  map[string]*store.Doc // sprint file to its doc, for the files that parse
-	sprintCodes map[string]string     // sprint file to its sprint code
-	found       []finding
+	cfg     *config.Config
+	folders map[string][]string   // code to its folders, in column order
+	files   map[string][]string   // code to its ticket files
+	tickets map[string]*store.Doc // ticket file to its doc, for the files that parse
+	found   []finding
 }
 
 func scan(cfg *config.Config) ([]finding, error) {
-	s := &scanner{cfg: cfg, folders: map[string][]string{}, files: map[string][]string{}, tickets: map[string]*store.Doc{}, sprintDocs: map[string]*store.Doc{}, sprintCodes: map[string]string{}}
+	s := &scanner{cfg: cfg, folders: map[string][]string{}, files: map[string][]string{}, tickets: map[string]*store.Doc{}}
 	for _, step := range []func() error{s.read, s.sprints, s.sequence, s.links} {
 		if err := step(); err != nil {
 			return nil, err
@@ -59,7 +57,6 @@ func scan(cfg *config.Config) ([]finding, error) {
 	}
 	s.copies()
 	s.references()
-	s.epics()
 	s.priorities()
 	s.orders()
 	sort.SliceStable(s.found, func(i, j int) bool {
@@ -197,12 +194,7 @@ func (s *scanner) sprints() error {
 			continue
 		}
 		path := filepath.Join(dir, e.Name())
-		d := s.readDoc(code, path)
-		if d == nil {
-			continue
-		}
-		s.sprintDocs[path], s.sprintCodes[path] = d, code
-		if d.Get("state") == "active" {
+		if d := s.readDoc(code, path); d != nil && d.Get("state") == "active" {
 			codes, paths = append(codes, code), append(paths, path)
 		}
 	}
@@ -296,49 +288,6 @@ func (s *scanner) references() {
 				if len(s.files[target]) == 0 {
 					s.add("reference", code, kind+" "+target+" has no ticket", path)
 				}
-			}
-		}
-	}
-}
-
-// sprintLists are the sprint file lists that name tickets.
-var sprintLists = []string{"committed", "added", "removed", "completed", "moved"}
-
-// epics finds an epic whose ticket file names a sprint, and an epic that a sprint file lists in any of its entry lists.
-// A sprint file gets one problem for each epic it lists, however many lists name it.
-func (s *scanner) epics() {
-	var codes []string
-	isEpic := map[string]bool{}
-	for _, path := range s.ticketPaths() {
-		d := s.tickets[path]
-		if d.Get("type") != "epic" {
-			continue
-		}
-		code := filepath.Base(filepath.Dir(path))
-		if !isEpic[code] {
-			codes = append(codes, code)
-		}
-		isEpic[code] = true
-		if sprint := d.Get("sprint"); sprint != "" {
-			s.add("epic", code, "is an epic in "+sprint, path)
-		}
-	}
-	sort.Strings(codes)
-	paths := make([]string, 0, len(s.sprintDocs))
-	for path := range s.sprintDocs {
-		paths = append(paths, path)
-	}
-	sort.Strings(paths)
-	for _, path := range paths {
-		listed := map[string]bool{}
-		for _, list := range sprintLists {
-			for _, e := range s.sprintDocs[path].GetEntries(list) {
-				listed[e.Code] = true
-			}
-		}
-		for _, code := range codes {
-			if listed[code] {
-				s.add("epic", code, s.sprintCodes[path]+" lists this epic", path)
 			}
 		}
 	}
