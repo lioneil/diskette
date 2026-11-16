@@ -188,4 +188,25 @@ describe('Planning navigation focus after a ticket opened from the Epics card', 
     await showTickets('DEV-0010');
     expect(document.activeElement).toBe(row('DEV-0010'));
   });
+
+  it('falls back to the row when the Epics button cannot take focus', async () => {
+    await load();
+    addEpicsButton();
+    document.querySelector('[data-epics-button]').focus = () => {};
+    (await opener()).rememberOpener('DEV-0010', 'sheet');
+    await showTickets('DEV-0010');
+    expect(document.activeElement).toBe(row('DEV-0010'));
+  });
+
+  it('skips a ticket line that is not laid out', async () => {
+    await load();
+    addLine('DEV-0010');
+    addLine('DEV-0010');
+    const [hidden, shown] = document.querySelectorAll('[data-epic-ticket="DEV-0010"]');
+    Object.defineProperty(hidden, 'offsetParent', { value: null });
+    Object.defineProperty(shown, 'offsetParent', { value: document.body });
+    (await opener()).rememberOpener('DEV-0010', 'card');
+    await showTickets('DEV-0010');
+    expect(document.activeElement).toBe(shown);
+  });
 });

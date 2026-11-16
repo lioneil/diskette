@@ -57,7 +57,7 @@ export const usePlanningNavigation = () => {
   const focusEpicsButton = () => {
     const button = /** @type {HTMLElement | null} */ (document.querySelector('[data-epics-button]'));
     button?.focus();
-    return Boolean(button);
+    return Boolean(button) && document.activeElement === button;
   };
   // The card's line of a ticket, skipping the card that is hidden because the page is narrow.
   const focusLine = (ticket) => {
