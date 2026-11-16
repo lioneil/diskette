@@ -59,7 +59,7 @@ const emit = defineEmits(['click']);
   }
 }
 
-@container main (width <= 760px) {
+@media (max-width: 760px) {
   .planning-epics-button {
     margin-left: auto;
   }

@@ -1,6 +1,7 @@
 // @vitest-environment happy-dom
 import { createApp, h, nextTick, ref } from 'vue';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
+import autofocus from '@/directives/autofocus.js';
 
 const planning = vi.hoisted(() => ({ state: 'loading' }));
 const route = vi.hoisted(() => ({ open: () => {} }));
@@ -16,6 +17,11 @@ let root;
 let main;
 let overlays;
 let observers;
+
+// The first import of the page's module graph is slow; doing it once here keeps it out of the first test's timeout.
+beforeAll(async () => {
+  await import('@/components/planning/PlanningMainWindow.vue');
+}, 20000);
 
 // Mounts a fresh page on a board the user can write to, with the board's modules freshly loaded.
 async function mount({ canWrite = true, tickets = [] } = {}) {
@@ -56,6 +62,7 @@ async function mount({ canWrite = true, tickets = [] } = {}) {
   root = document.createElement('div');
   main.append(root);
   app = createApp({ render: () => h(PlanningMainWindow) });
+  app.directive('autofocus', autofocus);
   app.mount(root);
   await nextTick();
 }
@@ -245,6 +252,46 @@ describe('PlanningMainWindow Epics card', () => {
       await vi.waitFor(() => expect(sheet()).toBeNull());
       expect(document.activeElement).toBe(epicsButton());
     }
+  });
+
+  it('makes the page inert while the sheet is open', async () => {
+    planning.state = 'ready';
+    await mount({ tickets: epicTickets() });
+    const page = root.querySelector('.planning-main-window');
+    expect(page.hasAttribute('inert')).toBe(false);
+    epicsButton().click();
+    await nextTick();
+    expect(page.hasAttribute('inert')).toBe(true);
+    expect(page.contains(sheet())).toBe(false);
+    sheet().querySelector('[data-epics-close]').click();
+    await vi.waitFor(() => expect(sheet()).toBeNull());
+    expect(page.hasAttribute('inert')).toBe(false);
+  });
+
+  it('puts focus on the close button when the sheet opens', async () => {
+    planning.state = 'ready';
+    await mount({ tickets: epicTickets() });
+    epicsButton().click();
+    await vi.waitFor(() => expect(document.activeElement).toBe(sheet().querySelector('[data-epics-close]')));
+  });
+
+  it('clears the sheet field on Escape and closes the sheet on the next one', async () => {
+    planning.state = 'ready';
+    await mount({ tickets: epicTickets() });
+    epicsButton().click();
+    await nextTick();
+    const input = sheet().querySelector('input');
+    input.value = 'check';
+    input.dispatchEvent(new Event('input'));
+    await nextTick();
+    const escape = () =>
+      input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }));
+    escape();
+    await nextTick();
+    expect(input.value).toBe('');
+    expect(sheet()).not.toBeNull();
+    escape();
+    await vi.waitFor(() => expect(sheet()).toBeNull());
   });
 
   it('closes the sheet and opens the drawer when a ticket line is picked', async () => {

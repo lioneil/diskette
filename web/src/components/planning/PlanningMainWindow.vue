@@ -64,7 +64,13 @@ const { sheetOpen, openSheet, onSheetClose } = usePlanningEpicsLayout();
 </script>
 
 <template>
-  <Block class="planning-main-window" @keydown.capture="onMoveKey" @keydown="onKeydown" @focusin="onFocusin">
+  <Block
+    class="planning-main-window"
+    :inert="sheetOpen"
+    @keydown.capture="onMoveKey"
+    @keydown="onKeydown"
+    @focusin="onFocusin"
+  >
     <PageHeader title="Planning" sticky wrap>
       <SearchInput
         v-if="state !== 'error' && state !== 'empty'"
@@ -230,6 +236,7 @@ const { sheetOpen, openSheet, onSheetClose } = usePlanningEpicsLayout();
 .planning-main-window-page {
   display: flex;
   align-items: flex-start;
+  justify-content: center;
   gap: 24px;
   max-width: 1268px;
   margin: 0 auto;
@@ -342,6 +349,11 @@ const { sheetOpen, openSheet, onSheetClose } = usePlanningEpicsLayout();
   .planning-main-window-plan {
     order: 2;
     margin-left: auto;
+  }
+
+  /* With the Epics button before it, the button takes the free space and the two sit together at the right */
+  [data-epics-button] + .planning-main-window-plan {
+    margin-left: 0;
   }
 
   .planning-main-window-filter {
