@@ -40,9 +40,6 @@ Layers, for every line below: the web board only. The server (`internal/`), `/ap
 - Modify: `web/src/composables/useBoardSort.js` (the `manual` entry of `SORTS`: label `Planning order`), `web/src/composables/useLaneSortable.js` (the toast), `web/src/composables/useCardMoveKeys.js` (the announcement): the working-tree wording fix; the sort key stays `manual`.
   - Shared defaults: saved board views keep `manual`; `web/tests/useBoardViewManual.test.js` names a describe block "the Manual order" and is renamed to "the Planning order"; `web/tests/useDropMenu.test.js:22` and `web/eslint/rules/no-littering.test.js:42` use "Manual order" as unrelated fixture data and stay.
   - Tests: `web/tests/useBoardSort*.test.js` if present, else a new case in `web/tests/useBoardViewManual.test.js`; `core`.
-- Modify: `web/src/composables/useTicketMatch.js`: gains `parts(text, query)`, moved from `useTicketSearch.js:85-98` so the card marks matches without starting the palette's search.
-  - Reuse: `useTicketSearch.js` `parts` (the same function, moved); `useTicketSearch` keeps returning it.
-  - Tests: `web/tests/useTicketMatch.test.js` (extend); `web/tests/useTicketSearch.test.js` unchanged; `core`.
 - Create: `web/src/composables/useEpicProgress.js`: the one function that counts an epic's tickets.
   - Reuse: `useBoard()` (`tickets`, `ordered`, `columns` in `web/src/composables/useBoard.js`); `usePlanningGroups.js` `tally` counts rows the same way for a sprint. A new unit is needed because no function counts by `parent`.
   - Composable state: none of its own, it reads the board's refs.
@@ -113,18 +110,18 @@ Phase 5 (the rework of 2026-11-17), every line below. Layers: the web board only
   - Reuse: `PlanningEpicsSheet.vue` (the close button, the `actions` slot after the +); `PlanningGroupHeader.vue` (the icon `Button` with a Lucide icon in a card header); `usePlanningNewTicket().newEpic`.
   - Tier and composition: the same molecule; `SearchInput`, `EmptyMessage` for "No epics match." and the count text are removed.
   - Classes: `.planning-epics-*` as today; the + button takes no new class.
-  - Events and docs: unchanged `retry` and `open`.
+  - Events and docs: `retry`, `open` and `new`; the + button has `aria-keyshortcuts="Shift+N"`, and the actions `Flex` has `gap="small"` (8 px) between the + and the sheet's close button.
   - Icons: the existing `IconPlus` in `web/src/components/icons/` (`IconChevronDown` stays for the Done heading).
   - Tests: `web/tests/PlanningEpics.test.js`, `web/tests/PlanningMainWindow.test.js` (update); `peripheral`.
 - Modify: `web/src/composables/usePlanningEpics.js`: the list and the Done choice only.
   - Reuse: `usePlanningCollapse.js` for the saved shape `{ [dir]: { done } }` it already follows.
   - Composable state: module-level `doneChoice`; the detached `effectScope` keeps the restore and save watchers; the announcement timer and `onScopeDispose` are removed with it.
   - Storage: `PREFERENCES.planningEpics` in `web/src/preferences.js` is unchanged; the value becomes `{ [dir]: { done: boolean } }`, an old `expanded` value is ignored, and restoring keeps `done: false` for any part it cannot read.
-  - Shared defaults: `usePlanningView.js` reads `epics` only; `useTicketMatch.js` keeps `parts` because `useTicketSearch.js` uses it.
+  - Shared defaults: `usePlanningView.js` reads `epics` only; `useTicketMatch.js` and `useTicketSearch.js` are unchanged from `main`, since the card marks no matches.
   - Tests: `web/tests/usePlanningEpics.test.js` (update); `core`.
-- Modify: `web/src/composables/usePlanningEpicsNavigation.js` (`onKeydown`) and `web/src/composables/usePlanningNavigation.js` (`focusLine` becomes `focusEpic`): the list's keys and the focus return to the epic's button.
-  - Reuse: `usePlanningRows.js` (`stepFrom`) and the existing `rememberOpener` and `takeOpener`; `usePlanningEpicsOpen.js` is unchanged.
-  - Composable state: module-level `current` and `opener` as today.
+- Modify: `web/src/composables/usePlanningEpicsNavigation.js` (`isTabbable`, `onFocusin`, `onKeydown`) and `web/src/composables/usePlanningNavigation.js` (`focusLine` becomes `focusEpic`, which the drawer-close chain also tries after the ticket's row): the list's keys, one Tab stop per list and the focus return to the epic's button.
+  - Reuse: `usePlanningRows.js` (`stepFrom`) and the existing `rememberOpener` and `takeOpener`.
+  - Composable state: module-level `current`, holding the last focused epic of each list, and `opener` as before.
   - Tests: `web/tests/usePlanningEpicsNavigation.test.js`, `web/tests/usePlanningNavigation.test.js` (update); `core`.
 - Modify: `web/src/components/planning/SprintGroup.vue` (`#actions`) and `web/src/components/planning/BacklogGroup.vue` (a new `#actions`): the + buttons.
   - Props: none new; the buttons use `hasAction` and `canWrite`, which the files already compute.
@@ -133,7 +130,16 @@ Phase 5 (the rework of 2026-11-17), every line below. Layers: the web board only
   - Icons: `IconPlus`.
   - Shared defaults: `PlanningGroupHeader.vue` draws its actions `Flex` when the `actions` slot exists, so the Backlog's new slot adds the area; the sprint card's phone layout still moves `SprintGroupAction` to the body through `!isPhone`.
   - Tests: `web/tests/PlanningMainWindow.test.js` (extend); `peripheral`.
-- Unchanged and checked: `web/src/components/planning/PlanningEpicsSheet.vue`, `PlanningEpicsButton.vue`, `PlanningMainWindow.vue`, `usePlanningEpicsOpen.js`, `usePlanningEpicsLayout.js`, `NewTicketModal.vue`.
+- Modify: `web/src/components/planning/PlanningEpicsSheet.vue`, `web/src/components/planning/PlanningMainWindow.vue`, `web/src/composables/usePlanningEpicsSheet.js`, `web/src/composables/usePlanningEpicsLayout.js` and `web/src/composables/usePlanningEpicsOpen.js`: the sheet's + button.
+  - Reuse: `closeSheet({ restoreFocus: true })` in `usePlanningEpicsLayout.js`, which closes the sheet, waits a tick and focuses the Epics button; `usePlanningNewTicket().newEpic`.
+  - Behavior: the sheet emits `new` from its card, the page binds it to `onSheetNew` of `usePlanningEpicsLayout.js`, which awaits `closeSheet({ restoreFocus: true })` and then calls `newEpic()`. `usePlanningEpicsSheet.js` holds no copy of the Epics button query.
+  - Tests: `web/tests/PlanningMainWindow.test.js` (the sheet's + closes the sheet, focuses the Epics button, then runs `newEpic` once); `peripheral`.
+- Create: `web/src/composables/usePlanningEpicsSheetState.js`, and modify `web/src/composables/useShortcuts.js` (`onKey`): the shared open state of the sheet, which `usePlanningEpicsLayout.js` writes and `onKey` reads to stay quiet while the sheet is open.
+  - Reuse: `useOverlay.js` is single-active and would close the sheet when a modal opens, so the sheet stays outside it; the state is one module-level ref, as the page has one sheet.
+  - Composable state: one module-level `sheetOpen` ref, reset by `usePlanningEpicsLayout.js` in `onScopeDispose`.
+  - Tests: `web/tests/useShortcutsGo.test.js` (N, Shift+N, C and a chord do nothing while the sheet is open and work after it closes); `core`.
+- Unchanged and checked: `web/src/components/planning/PlanningEpicsButton.vue`, `NewTicketModal.vue`.
+- Unchanged from `main`: `web/src/composables/useTicketMatch.js` and `web/src/composables/useTicketSearch.js`.
 
 ## Traceability
 
