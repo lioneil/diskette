@@ -7,9 +7,10 @@ labels: [web]
 points: 2
 sprint: SPRINT-0005
 created: 2026-11-15T16:28:45+08:00
-updated: 2026-11-15T17:57:11+08:00
+updated: 2026-11-16T08:43:35+08:00
 links: {relates: [DEV-0130, DEV-0071, DEV-0082]}
 rank: 18412
+resolved: 2026-11-16T08:43:35+08:00
 ---
 
 ### Goal
