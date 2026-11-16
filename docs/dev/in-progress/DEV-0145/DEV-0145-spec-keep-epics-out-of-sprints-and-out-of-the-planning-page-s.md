@@ -104,7 +104,7 @@ A `plannable` computed holds `ordered` without the epics; `bySprint` and `backlo
 
 - **Preconditions:** a scratch project from `diskette init`, built from the branch, with a planned sprint, an epic, a feature in the sprint and a feature in no sprint, and a second epic whose file was given a `sprint` field by hand.
 - **Expectations:** each refused command prints its message and hint and exits non-zero; the allowed edits save; the help text names the rule.
-- **Verified when:** `sprint add` with the epic and the free feature exits 1 with "is an epic" and leaves both files byte-identical; `new --type epic --sprint` and `edit <epic> --sprint` exit 1 with their messages; `edit <feature in sprint> --type epic` exits 1 with "is in"; `edit <feature in sprint> --type epic --sprint ""` exits 0; `edit <hand-edited epic> --title` exits 0; `sprint add --help`, `new --help` and `edit --help` mention epics.
+- **Verified when:** `sprint add` with the epic and the free feature exits 2 (the CLI's exit code for a refused write) with "is an epic" and leaves both files byte-identical; `new --type epic --sprint` and `edit <epic> --sprint` exit 2 with their messages; `edit <feature in sprint> --type epic` exits 2 with "is in"; `edit <feature in sprint> --type epic --sprint ""` exits 0; `edit <hand-edited epic> --title` exits 0; `sprint add --help`, `new --help` and `edit --help` mention epics.
 
 ### VP-2: Refusals through MCP and the API (covers AC-1, AC-3, AC-4, AC-20)
 
@@ -132,4 +132,4 @@ A `plannable` computed holds `ordered` without the epics; `bySprint` and `backlo
 
 ## Amendments
 
-None yet.
+- 2026-11-16, implementation: VP-1 changed from "exits 1" to "exits 2" for each refused command. The CLI exits 2 on a refused write (`fail.ExitCode`); exit 1 is `diskette check` finding a problem.

@@ -183,14 +183,14 @@ The problems and repairs, with their exact messages (`Code` is the epic's code i
 | an epic's ticket file has `sprint: SPRINT-0001` | the ticket file | `is an epic in SPRINT-0001` | `took this epic out of SPRINT-0001` |
 | `SPRINT-0001`'s file names the epic in any of `committed`, `added`, `removed`, `completed`, `moved` | the sprint file | `SPRINT-0001 lists this epic` | `deleted this epic's entries from SPRINT-0001` |
 
-- [ ] **Step 1: Write the failing tests** in `internal/health/health_test.go`:
+- [x] **Step 1: Write the failing tests** in `internal/health/health_test.go`:
   - Extend `TestScanFindsEachKind`: write `docs/dev/backlog/ABC-0005/ABC-0005-ticket-epic.md` with `---\ntitle: Epic\ntype: epic\nsprint: SPRINT-0001\n---\n` and add the wanted problem `{Kind: "epic", Code: "ABC-0005", Paths: []string{"docs/dev/backlog/ABC-0005/ABC-0005-ticket-epic.md"}, Message: "is an epic in SPRINT-0001"}` after the `sprint` row; bump the sequence row's expected code and message if ABC-0005 becomes the highest code.
   - `TestScanFindsAnEpicListedInASprintFile`: an epic ABC-0001 with no sprint field, and `docs/dev/sprints/SPRINT-0001-first.md` holding `state: closed` and `committed:\n  - {code: ABC-0001, points: 3}\n  - {code: ABC-0002, points: 1}\ncompleted:\n  - {code: ABC-0001, points: 3}`; `Scan` returns exactly one `epic` problem, `SPRINT-0001 lists this epic`.
   - `TestFixTakesEpicsOutOfSprints`: both cases in one project; `Fix(cfg, nil)` returns the two fixed messages; the ticket file has no `sprint` line and keeps its `updated` line; the sprint file's `committed` is `[ABC-0002]`, `completed` is gone (an empty list removes the field), and its body is unchanged; a second `Fix` returns nothing and `Scan` has no `epic` problem.
-- [ ] **Step 2: Run them, watch them fail.** `go test ./internal/health -v` → FAIL: `kinds` misses `epic`, and the new tests find no problem.
-- [ ] **Step 3: Implement.** In `health.go`: insert `"epic"` after `"sprint"` in `Kinds`; add `sprintDocs map[string]*store.Doc` (sprint file path to doc) and `sprintCodes map[string]string` (path to code) to `scanner`, filled in `sprints()` for every file that parses (the active-sprint check is unchanged); add `s.epics()` after `s.references()` in `scan`. `epics()` walks `ticketPaths()`: for a doc whose `type` is `epic`, report the field case when `sprint` is set, and remember the code; then for each sprint path in sorted order, report one problem per epic code found in any of the five lists. In `fix.go`: add `"epic"` after `"duplicate"` in `Fix`'s list; dispatch to `takeEpicOut(f.abs[0])` when the path is a ticket file and to `dropEpicEntries(f.abs[0], f.Code)` when the path's folder is the tickets dir's `sprints`; both mirror `renamePriority` (read, change, `Bytes`, `Write` with the read hash, keep `updated`) and return "" when there is nothing left to change. Update `Fix`'s doc comment to list the epic repair.
-- [ ] **Step 4: Run them, watch them pass.** `go test ./internal/health ./internal/domain -v` → PASS, `TestDoctorFix*` included.
-- [ ] **Step 5: Commit.** `feat: report and repair an epic found in a sprint`
+- [x] **Step 2: Run them, watch them fail.** `go test ./internal/health -v` → FAIL: `kinds` misses `epic`, and the new tests find no problem.
+- [x] **Step 3: Implement.** In `health.go`: insert `"epic"` after `"sprint"` in `Kinds`; add `sprintDocs map[string]*store.Doc` (sprint file path to doc) and `sprintCodes map[string]string` (path to code) to `scanner`, filled in `sprints()` for every file that parses (the active-sprint check is unchanged); add `s.epics()` after `s.references()` in `scan`. `epics()` walks `ticketPaths()`: for a doc whose `type` is `epic`, report the field case when `sprint` is set, and remember the code; then for each sprint path in sorted order, report one problem per epic code found in any of the five lists. In `fix.go`: add `"epic"` after `"duplicate"` in `Fix`'s list; dispatch to `takeEpicOut(f.abs[0])` when the path is a ticket file and to `dropEpicEntries(f.abs[0], f.Code)` when the path's folder is the tickets dir's `sprints`; both mirror `renamePriority` (read, change, `Bytes`, `Write` with the read hash, keep `updated`) and return "" when there is nothing left to change. Update `Fix`'s doc comment to list the epic repair.
+- [x] **Step 4: Run them, watch them pass.** `go test ./internal/health ./internal/domain -v` → PASS, `TestDoctorFix*` included.
+- [x] **Step 5: Commit.** `feat: report and repair an epic found in a sprint`
 
 ### Task 4: Help text
 
@@ -212,19 +212,31 @@ The problems and repairs, with their exact messages (`Code` is the epic's code i
 
 ### Testing
 
-- [ ] **Unit** · `internal/domain/domain_test.go`: the six epic rule tests and `TestBacklogPositionCountsNoEpic`; `internal/health/health_test.go`: `TestScanFindsEachKind`, `TestScanFindsAnEpicListedInASprintFile`, `TestFixTakesEpicsOutOfSprints`.
-- [ ] **Feature** · `internal/mcpserver/server_test.go`: `sprint_add` refuses an epic; `internal/httpserver/writes_test.go`: `POST /api/v1/tickets` with an epic and a sprint returns 422 with the message and hint.
-- [ ] **Verification** · Spec VP-1, VP-2 and VP-3: tick each only after its Verified when holds (use the `verification` skill).
+- [x] **Unit** · `internal/domain/domain_test.go`: the six epic rule tests and `TestBacklogPositionCountsNoEpic`; `internal/health/health_test.go`: `TestScanFindsEachKind`, `TestScanFindsAnEpicListedInASprintFile`, `TestFixTakesEpicsOutOfSprints`.
+- [x] **Feature** · `internal/mcpserver/server_test.go`: `sprint_add` refuses an epic; `internal/httpserver/writes_test.go`: `POST /api/v1/tickets` with an epic and a sprint returns 422 with the message and hint.
+- [x] **Verification** · Spec VP-1, VP-2 and VP-3, driven on 2026-11-16 with the branch binary in a scratch project; `go test -count=1 ./...` passed in every package.
+  - AC-1: pass (VP-1, VP-2)
+  - AC-2: pass (VP-1)
+  - AC-3: pass (VP-1, VP-2)
+  - AC-4: pass (VP-1, VP-2)
+  - AC-5: pass (VP-1)
+  - AC-6: pass (VP-1)
+  - AC-7: pass (VP-1)
+  - AC-16: pass (VP-3)
+  - AC-17: pass (VP-3)
+  - AC-18: pass (VP-3)
+  - AC-19: pass (VP-3)
+  - AC-20: pass (VP-1; the MCP descriptions by reading `internal/mcpserver/server.go` and `tools.go`)
 
 ##### Manual *(covers VP-1, VP-2, VP-3)*
 
 1. Build the branch: `go build -o /tmp/diskette ./cmd/diskette` from `/storage/development/lioneil/diskette`.
 2. Make a scratch project: `rm -rf /tmp/epic-check && mkdir /tmp/epic-check && cd /tmp/epic-check && git init -q && /tmp/diskette init --key ABC`.
 3. Seed it: `/tmp/diskette sprint new "One"`, `/tmp/diskette new "Epic" --type epic`, `/tmp/diskette new "In sprint" --sprint SPRINT-0001`, `/tmp/diskette new "Free"`, `/tmp/diskette new "Hand edited" --type epic`. The codes are ABC-0001 to ABC-0004.
-4. Run `/tmp/diskette sprint add SPRINT-0001 ABC-0003 ABC-0001`. Expect exit 1 and `ABC-0001 is an epic` with the hint `put its tickets in the sprint instead`; `/tmp/diskette show ABC-0003` shows no sprint.
-5. Run `/tmp/diskette new "E2" --type epic --sprint SPRINT-0001`. Expect exit 1 and `an epic cannot join a sprint`.
-6. Run `/tmp/diskette edit ABC-0001 --sprint SPRINT-0001`. Expect exit 1 and `ABC-0001 is an epic`.
-7. Run `/tmp/diskette edit ABC-0002 --type epic`. Expect exit 1 and `ABC-0002 is in SPRINT-0001` with the hint `take it out of the sprint first`. Then `/tmp/diskette edit ABC-0002 --type epic --sprint ""`. Expect exit 0, and `/tmp/diskette show ABC-0002` shows type epic and no sprint.
+4. Run `/tmp/diskette sprint add SPRINT-0001 ABC-0003 ABC-0001`. Expect exit 2 and `ABC-0001 is an epic` with the hint `put its tickets in the sprint instead`; `/tmp/diskette show ABC-0003` shows no sprint.
+5. Run `/tmp/diskette new "E2" --type epic --sprint SPRINT-0001`. Expect exit 2 and `an epic cannot join a sprint`.
+6. Run `/tmp/diskette edit ABC-0001 --sprint SPRINT-0001`. Expect exit 2 and `ABC-0001 is an epic`.
+7. Run `/tmp/diskette edit ABC-0002 --type epic`. Expect exit 2 and `ABC-0002 is in SPRINT-0001` with the hint `take it out of the sprint first`. Then `/tmp/diskette edit ABC-0002 --type epic --sprint ""`. Expect exit 0, and `/tmp/diskette show ABC-0002` shows type epic and no sprint.
 8. Add `sprint: SPRINT-0001` by hand to ABC-0004's frontmatter (`/tmp/diskette find ABC-0004` prints the path). Run `/tmp/diskette edit ABC-0004 --title "Hand edited epic"`. Expect exit 0.
 9. Run `/tmp/diskette sprint add --help`, `/tmp/diskette new --help` and `/tmp/diskette edit --help`. Expect each to say an epic cannot join a sprint.
 10. Run `/tmp/diskette check`. Expect exit 1 and an `epic` problem for ABC-0004, `is an epic in SPRINT-0001`.
