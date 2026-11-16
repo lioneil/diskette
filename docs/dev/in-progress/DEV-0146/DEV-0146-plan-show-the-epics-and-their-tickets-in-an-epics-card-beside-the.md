@@ -4,6 +4,8 @@
 
 **Goal:** give the Planning page an Epics card beside its sprints and the Backlog, with each epic's progress, a Filter epics field, the epic's tickets grouped by sprint, an Epic filter in the page header, and the card in a side or bottom sheet below 1024 px of main area, as the spec `DEV-0146-spec-show-the-epics-and-their-tickets-in-an-epics-card-beside-the.md` in this folder states; and make two small fixes in the same branch (default select buttons 34 px high, the board's sort named "Planning order").
 
+**Rework (2026-11-17):** Phase 5 turns the card into a list whose epics open in the ticket drawer, adds a "New epic" button and Shift+N, adds a + to the active and planned sprint cards and the Backlog card, and gives the New ticket modal fixed fields (`progress/rework.md`). The Goal and Architecture below describe the card Phases 1 to 4 built; where they name the Filter epics field, the expanded tickets or the epic funnel, Phase 5 removes them.
+
 **Architecture:** the web board only. Every epic, count and group is derived from the tickets and sprints the page already loads (`useBoard().ordered`, `useSprints`). A new `useEpicProgress.js` counts an epic's tickets for the card, the drawer (DEV-0114) and the Epics page (DEV-0054). A new `usePlanningEpics.js` holds the card's state (epics in order, the Filter epics text, the expanded epics, the Done heading, the groups of an epic's tickets) in module-level refs kept per project folder. The narrowing is a new `epic` key of the Planning filters, so the sort, the counts, the phone menu, Clear and the saved view follow with no change of their own. The card shows below and beside the main column by an `@container main` rule at 1024 px; a sheet takes its place below that.
 
 **Tech stack:** Vue 3 (`<script setup>`, composables with module-level state), Vitest with happy-dom, ESLint with the project's `local/*` rules, Stylelint, Prettier, cspell, vue-tsc.
@@ -23,6 +25,7 @@
 - Servers run in the foreground and are stopped before the agent finishes; none is left running.
 - Classes are named after their component in whole words (`.planning-epic-title` in `PlanningEpic.vue`), never a `dk-` prefix; layout goes through `components/containers/`. Page containers are `*MainWindow.vue`. New UI is split into components, never inlined into a big template. Controls own their parts: a hint or sub-part is a prop of the control. Uppercase text uses the sans face. Match Vuetify's prop names.
 - Branch `feature/DEV-0146-epics-card` in `/storage/development/lioneil/diskette`, no worktree. An issue found while working this ticket is fixed in this ticket and noted in `progress/`; points rise on the ticket, and only rework past 8 points splits.
+- Phase 5 visible changes: the Epics card as a list with a + button, the + on the sprint and Backlog cards, and the New epic and New ticket modals with fixed fields, as drawn in `docs/dev/in-progress/DEV-0146/progress/mockup-list/index.html` and listed in `progress/rework.md`; any other visible difference is a regression to fix. The tree mockup `progress/mockup/index.html` is superseded for the card.
 - Component tasks (Tasks 10 to 15) start only after the user approves `progress/shapes.md`. Tasks 1 to 9 may run before that.
 - No per-task reviewer. One whole-ticket review runs after the last phase.
 - Commands run from `/storage/development/lioneil/diskette/web`: tests `npx vitest run <files>`, lint `npx eslint <files>`, `npx stylelint "<files>"`, `npx prettier --check <files>`, types `npm run lint:types`, spelling `npx cspell --no-progress <files>`.
@@ -80,27 +83,83 @@ Layers, for every line below: the web board only. The server (`internal/`), `/ap
   - Tests: `web/tests/PlanningMainWindow.test.js` (extend); `peripheral`.
 - Test: the full web suite and `npm run lint` at the end of each phase.
 
+
+Phase 5 (the rework of 2026-11-17), every line below. Layers: the web board only again; the server (`internal/`), `/api/v1`, the CLI and the MCP tools do not change, because `create` in `web/src/composables/useTicketWrites.js` already sends `type`, `sprint` and `column` to `POST /api/v1/tickets` (`Create` in `internal/domain/create.go` files the ticket at the bottom of its column's lane).
+
+- Modify: `web/src/composables/useNewTicketModal.js` (`open`, `title`, `isDisabled`, `menus`): `open(name, preset = {})`, the fixed fields, the title "New epic", the disabled Epic item.
+  - Reuse: its own `isDisabled` (the sprint while the type is epic) and `useFieldMenus().typeItems`; the disabled item uses `disabled` from the `MenuItem` typedef in `web/src/composables/useDropMenu.js`, which `DropMenu` already honours (`it.disabled` in its pick handlers).
+  - Composable state: a module-level `fixed` ref beside `form`, `column` and `error`; no watcher, so the detached `effectScope` of `wire` is unchanged.
+  - Shared defaults: the existing callers `open(name)` in `KanbanColumn.vue` and the C action in `useShortcuts.js` pass no preset, so `fixed` is `[]` and `title` is "New ticket" for them; `NewTicketModal.vue` needs no change (its `SelectButton` takes `:disabled="isDisabled(s.field)"`).
+  - Tests: `web/tests/useNewTicketModal.test.js` (extend); `core`.
+- Create: `web/src/composables/usePlanningNewTicket.js`: `newEpic()` and `newTicketIn(sprint)`.
+  - Reuse: `usePlanningEpicsOpen.js` (a small composable that calls another composable and returns handlers); a new unit is needed because the card and both group components share the two calls.
+  - Composable state: none.
+  - Tests: `web/tests/usePlanningNewTicket.test.js` (new); `core`.
+- Modify: `web/src/composables/useShortcutTable.js` (the `planning` group) and `web/src/composables/useShortcuts.js` (`actions.newEpic`): the Shift+N row and its action.
+  - Reuse: the `Shift`+`E` row of the `drawer` group (`key: 'E'`, `write: true`) for the uppercase-letter match in `matches`; `actions.planSprint` for the `view.value !== 'planning'` guard.
+  - Shared defaults: the `N` row is a lowercase letter row and needs Shift up, so Shift+N matches only the new row; the Keyboard shortcuts modal lists the rows from `visibleGroups`, so the modal's row needs no component change.
+  - Tests: `web/tests/useShortcutTable.test.js` (extend), `web/tests/useShortcutsGo.test.js` (extend); `core`.
+- Delete: `web/src/components/planning/PlanningEpicTickets.vue`, `PlanningEpicTicketGroup.vue`, `PlanningEpicTicket.vue`: the card has no ticket lines. `grep -rn "PlanningEpicTicket" web/src web/tests` must print nothing afterwards.
+- Modify: `web/src/components/planning/PlanningEpic.vue`: one epic as a button.
+  - Props: `epic` and `tabbable`, its own domain props; none of the `web/src/props/` factories (`makeItemsProps`, `makeColorProps`, `makeVariantProps`, `makeLayoutProps`, `makeControlProps`) declares a prop it takes.
+  - Reuse: the unstyled `Button` usage of the row button in `PlanningRow.vue`; `ProgressBar`, `TypeGlyph` as the file uses them today.
+  - Tier and composition: a molecule in `components/planning/` made of `ListItem`, `Button`, `Flex`, `TypeGlyph` and `ProgressBar`; no native element; a new `Flex` that replaces markup with no gap passes `gap="none"`.
+  - Classes: `.planning-epic-button` and the existing `.planning-epic-*`; `grep -rn "planning-epic-button" web/src` found none outside this file; the chevron, funnel, tickets and highlight classes are deleted with their markup.
+  - Events and docs: `defineEmits` with the call-signature `@type` for `open`, and a JSDoc comment on each `defineProps` key.
+  - Shared defaults: the DOM contract `[data-epic]` stays (now the button), so `usePlanningEpicsNavigation.js`, `usePlanningNavigation.js` and the tests that select it keep their selector.
+  - Tests: `web/tests/PlanningEpics.test.js` (update); `peripheral`.
+- Modify: `web/src/components/planning/PlanningEpics.vue`: the list, the + button, no search.
+  - Props: `state` and `sheet` unchanged; the + `Button` takes `aria-label` and `title` as `PlanningEpicsSheet.vue`'s `CloseButton` takes `label`.
+  - Reuse: `PlanningEpicsSheet.vue` (the close button, the `actions` slot after the +); `PlanningGroupHeader.vue` (the icon `Button` with a Lucide icon in a card header); `usePlanningNewTicket().newEpic`.
+  - Tier and composition: the same molecule; `SearchInput`, `EmptyMessage` for "No epics match." and the count text are removed.
+  - Classes: `.planning-epics-*` as today; the + button takes no new class.
+  - Events and docs: unchanged `retry` and `open`.
+  - Icons: the existing `IconPlus` in `web/src/components/icons/` (`IconChevronDown` stays for the Done heading).
+  - Tests: `web/tests/PlanningEpics.test.js`, `web/tests/PlanningMainWindow.test.js` (update); `peripheral`.
+- Modify: `web/src/composables/usePlanningEpics.js`: the list and the Done choice only.
+  - Reuse: `usePlanningCollapse.js` for the saved shape `{ [dir]: { done } }` it already follows.
+  - Composable state: module-level `doneChoice`; the detached `effectScope` keeps the restore and save watchers; the announcement timer and `onScopeDispose` are removed with it.
+  - Storage: `PREFERENCES.planningEpics` in `web/src/preferences.js` is unchanged; the value becomes `{ [dir]: { done: boolean } }`, an old `expanded` value is ignored, and restoring keeps `done: false` for any part it cannot read.
+  - Shared defaults: `usePlanningView.js` reads `epics` only; `useTicketMatch.js` keeps `parts` because `useTicketSearch.js` uses it.
+  - Tests: `web/tests/usePlanningEpics.test.js` (update); `core`.
+- Modify: `web/src/composables/usePlanningEpicsNavigation.js` (`onKeydown`) and `web/src/composables/usePlanningNavigation.js` (`focusLine` becomes `focusEpic`): the list's keys and the focus return to the epic's button.
+  - Reuse: `usePlanningRows.js` (`stepFrom`) and the existing `rememberOpener` and `takeOpener`; `usePlanningEpicsOpen.js` is unchanged.
+  - Composable state: module-level `current` and `opener` as today.
+  - Tests: `web/tests/usePlanningEpicsNavigation.test.js`, `web/tests/usePlanningNavigation.test.js` (update); `core`.
+- Modify: `web/src/components/planning/SprintGroup.vue` (`#actions`) and `web/src/components/planning/BacklogGroup.vue` (a new `#actions`): the + buttons.
+  - Props: none new; the buttons use `hasAction` and `canWrite`, which the files already compute.
+  - Reuse: `PlanningGroupHeader.vue` (an icon `Button` with a Lucide icon and an `aria-label`), `OverflowButton` usage in `SprintGroup.vue` for the order of the header's actions; `usePlanningNewTicket().newTicketIn`.
+  - Tier and composition: no new component; the `Button` is the control; no new class, and no new `Flex`.
+  - Icons: `IconPlus`.
+  - Shared defaults: `PlanningGroupHeader.vue` draws its actions `Flex` when the `actions` slot exists, so the Backlog's new slot adds the area; the sprint card's phone layout still moves `SprintGroupAction` to the body through `!isPhone`.
+  - Tests: `web/tests/PlanningMainWindow.test.js` (extend); `peripheral`.
+- Unchanged and checked: `web/src/components/planning/PlanningEpicsSheet.vue`, `PlanningEpicsButton.vue`, `PlanningMainWindow.vue`, `usePlanningEpicsOpen.js`, `usePlanningEpicsLayout.js`, `NewTicketModal.vue`.
+
 ## Traceability
 
 | Story | Criteria | VP | Task or test |
 |---|---|---|---|
-| US-1 | AC-1, AC-2, AC-3, AC-4, AC-5 | VP-1 | Tasks 12, 14; `PlanningMainWindow.test.js`; User Testing Guide steps 3, 4 |
-| US-2 | AC-7, AC-8, AC-9 | VP-1 | Tasks 4, 5, 11, 12; `useEpicProgress.test.js`, `usePlanningEpics.test.js`, `PlanningEpics.test.js` |
+| US-1 | AC-1, AC-2, AC-3, AC-4, AC-5 | VP-1 | Tasks 12, 14, 18; `PlanningMainWindow.test.js`; User Testing Guide steps 3, 4 |
+| US-2 | AC-7, AC-8, AC-9 | VP-1 | Tasks 4, 5, 11, 12, 18; `useEpicProgress.test.js`, `usePlanningEpics.test.js`, `PlanningEpics.test.js`; User Testing Guide step 3 |
 | US-3 | AC-10, AC-11, AC-12 | VP-1 | Task 4; `useEpicProgress.test.js` |
-| US-4 | AC-6, AC-13 to AC-20, AC-53 | VP-2 | Tasks 3, 5, 12; `useTicketMatch.test.js`, `usePlanningEpics.test.js`, `PlanningEpics.test.js`; User Testing Guide step 7 |
-| US-5 | AC-21, AC-22, AC-23, AC-24 | VP-3 | Tasks 5, 10; `usePlanningEpics.test.js`, `PlanningEpics.test.js`; User Testing Guide step 9 |
-| US-7 | AC-27 to AC-34, AC-52, AC-65, AC-66 | VP-4 | Tasks 6, 11; `usePlanningView.test.js`, `usePlanningFilter.test.js`, `usePlanningFilterMenu.test.js`; User Testing Guide steps 11, 12 |
-| US-8 | AC-35 to AC-41 | VP-5 | Tasks 7, 13, 14; `usePlanningEpicsLayout.test.js`, `PlanningMainWindow.test.js`; User Testing Guide step 14 |
-| US-9 | AC-42, AC-43 | VP-6 | Task 5; `usePlanningEpics.test.js`; User Testing Guide step 16 |
-| US-10 | AC-19, AC-20, AC-26, AC-39, AC-44 to AC-49, AC-68, AC-69 | VP-7 | Tasks 8, 15; `usePlanningEpicsNavigation.test.js`, `usePlanningNavigation.test.js`; User Testing Guide step 17 |
-| US-11 | AC-50 to AC-54, AC-65, AC-67 | VP-8 | Tasks 10, 11, 12; `PlanningEpics.test.js`; User Testing Guide step 18 |
-| US-12 | AC-17, AC-55 to AC-58 | VP-9 | Task 12; `PlanningEpics.test.js`; User Testing Guide step 19 |
-| US-14 | AC-60 | VP-9 | Tasks 12, 14; `PlanningMainWindow.test.js`; User Testing Guide step 20 |
-| US-15 | AC-61 | VP-11 | Task 16; User Testing Guide step 21 |
+| US-4 | Removed 2026-11-17 (AC-6, AC-13 to AC-20, AC-53) | none | Task 18 deletes the Filter epics field and its tests |
+| US-5 | Removed 2026-11-17 (AC-21 to AC-24) | none | Task 18 deletes the expanded tickets and their components |
+| US-6 | AC-25, AC-26, AC-41, AC-49 | VP-14 | Tasks 15, 18; `PlanningEpics.test.js`, `usePlanningNavigation.test.js`; User Testing Guide step 5 |
+| US-7 | AC-27, AC-31 to AC-34, AC-52 | VP-4 | Tasks 6, 11; `usePlanningView.test.js`, `usePlanningFilter.test.js`, `usePlanningFilterMenu.test.js`; User Testing Guide step 6 |
+| US-8 | AC-35 to AC-41 | VP-5 | Tasks 7, 13, 14, 18; `usePlanningEpicsLayout.test.js`, `PlanningMainWindow.test.js`; User Testing Guide step 8 |
+| US-9 | AC-42, AC-43 | VP-6 | Tasks 5, 18; `usePlanningEpics.test.js`; User Testing Guide step 7 |
+| US-10 | AC-26, AC-39, AC-44, AC-45, AC-49, AC-69, AC-74 | VP-7 | Tasks 8, 15, 17, 18; `usePlanningEpicsNavigation.test.js`, `usePlanningNavigation.test.js`, `useShortcutsGo.test.js`; User Testing Guide step 14 |
+| US-11 | AC-50, AC-51, AC-52, AC-54, AC-70, AC-76, AC-78 | VP-8 | Tasks 10, 11, 12, 18, 19; `PlanningEpics.test.js`, `PlanningMainWindow.test.js`; User Testing Guide step 15 |
+| US-12 | AC-55 to AC-58, AC-71 | VP-9 | Tasks 12, 18; `PlanningEpics.test.js`; User Testing Guide step 16 |
+| US-14 | AC-60, AC-81 | VP-9 | Tasks 12, 14, 18, 19; `PlanningMainWindow.test.js`, `PlanningEpics.test.js`; User Testing Guide step 17 |
+| US-15 | AC-61 | VP-11 | Task 20; User Testing Guide step 18 |
 | US-16 | AC-62 | VP-12 | Task 1; User Testing Guide step 2 |
 | US-17 | AC-63, AC-64 | VP-13 | Task 2; `useBoardViewManual.test.js`; User Testing Guide step 1 |
+| US-18 | AC-70, AC-72, AC-73, AC-74, AC-75, AC-81 | VP-15 | Tasks 17, 18; `useNewTicketModal.test.js`, `usePlanningNewTicket.test.js`, `useShortcutTable.test.js`, `useShortcutsGo.test.js`, `PlanningEpics.test.js`; User Testing Guide steps 9, 10 |
+| US-19 | AC-76 to AC-81 | VP-16 | Tasks 17, 19; `useNewTicketModal.test.js`, `PlanningMainWindow.test.js`; User Testing Guide steps 11, 12 |
+| US-20 | AC-72, AC-79, AC-82, AC-83 | VP-15, VP-16 | Task 17; `useNewTicketModal.test.js`; User Testing Guide steps 9, 11, 13 |
 
-US-6 and US-13 are `exists` stories and get no row; the Walkthrough runs them (steps 10 and 22). AC-59 (live updates) is covered by VP-10 in Task 16 and step 22.
+US-13 is an `exists` story and gets no row; the Walkthrough runs it (step 19). AC-59 (live updates) is covered by VP-10 in Task 20 and step 19.
 
 ## Confidence notes
 
@@ -620,10 +679,155 @@ The built feature against the spec's Verification Plan and the approved mockup, 
 
 The User Testing Guide below is the manual for this phase; the agent drives every step except those it names under "Needs you".
 
+## Phase 5: The rework
+
+Approved by the user on 2026-11-17 (`progress/rework.md`, mockup `progress/mockup-list/index.html`), after the user found the expanded tree too much for a 320 px card. Phases 1 to 4 stay as the record of what was built; Phase 5 changes the card into a list whose epics open in the ticket drawer, adds the card's "New epic" button and Shift+N, adds a + to the active and planned sprint cards and the Backlog card, and gives the New ticket modal fixed fields. Phases 1 to 4 and their Testing blocks name the earlier guide's steps (the tree version); the User Testing Guide below is the reworked one. The spec's criteria AC-6, AC-13 to AC-24, AC-28 to AC-30, AC-46 to AC-48, AC-53, AC-65 to AC-68 are removed and AC-70 to AC-83 are new. Points stay 8. The epic's ticket list in the drawer is DEV-0114 and the filtering extras are DEV-0163. Tasks 17 to 20 run in order: Task 18 and Task 19 use the composable Task 17 makes.
+
+### Task 17: Presets and fixed fields in the New ticket modal, `usePlanningNewTicket.js` and Shift+N
+
+**Kind:** core (what a new ticket or epic is filed with, and a shortcut)
+**Breaking cases:** a modal opened with `{ sprint: '' }` (the Backlog) must fix the sprint, so the Sprint field is disabled at "No sprint" (targets a truthiness check on the preset that treats `''` as no preset); opening the modal for a preset and then for a lane's button with no preset must leave no field fixed and the title "New ticket" (targets a fixed list that outlives its open); Shift+N must open New epic and leave `N` to Plan a sprint, and `N` must not open New epic (targets the two letter rows matching each other); Shift+N pressed while a menu, a modal or a typing field is active must do nothing (targets a handler that skips the `free` check).
+
+**Files:**
+
+- Modify: `web/src/composables/useNewTicketModal.js` (`open`, `title`, `isDisabled`, `menus`)
+- Create: `web/src/composables/usePlanningNewTicket.js`
+- Modify: `web/src/composables/useShortcutTable.js` (the `planning` group), `web/src/composables/useShortcuts.js` (`actions`)
+- Test: `web/tests/useNewTicketModal.test.js`, `web/tests/usePlanningNewTicket.test.js` (new), `web/tests/useShortcutTable.test.js`, `web/tests/useShortcutsGo.test.js`
+
+**Interfaces:**
+
+- Consumes: `useNewTicketModal() -> { open, ... }`; `useFieldMenus().typeItems(current)` and the `MenuItem` typedef of `web/src/composables/useDropMenu.js` (`disabled`); `useCurrentView() -> { view }`; `useMeta() -> { canWrite }`.
+- Produces:
+
+```js
+useNewTicketModal() -> {
+  open: (name: string, preset?: { type?: string, priority?: string, assignee?: string, points?: string, sprint?: string }) => void,
+  // title: 'New epic' while the type is fixed to epic, else 'New ticket'
+  // isDisabled(field): the sprint while the type is epic, or any field named by the preset
+  // menus.type: the Epic item has disabled: true while the sprint is fixed
+  ...
+}
+usePlanningNewTicket() -> {
+  newEpic: () => void,                  // useNewTicketModal().open('', { type: 'epic' })
+  newTicketIn: (sprint: string) => void, // useNewTicketModal().open('', { sprint }); '' is the Backlog
+}
+```
+
+The shortcut row, verbatim: in the `planning` group of `GROUPS`, after the `N` row, `{ keys: ['Shift', 'N'], label: 'New epic', key: 'N', action: 'newEpic', write: true }`. The `useShortcuts.js` action: `newEpic` returns `false` unless `view.value === 'planning'`, else calls `newEpic()` from `usePlanningNewTicket`, as `planSprint` does.
+
+- [ ] **Step 1: Write the tests.**
+  - `web/tests/useNewTicketModal.test.js`: `starts from the blank form when opened with no preset`; `starts from the preset over the blank form` (`open('', { type: 'epic' })` → `form.type` is `epic`, `form.priority` is `Medium`); `fixes the fields the preset names until the next open` (`open('', { type: 'epic' })` → `isDisabled('type')` true and `isDisabled('priority')` false; `open('')` → `isDisabled('type')` false); `fixes the sprint to No sprint for an empty preset sprint` (`open('', { sprint: '' })` → `isDisabled('sprint')` true, `chosen('sprint')` is `No sprint`); `reads New epic while the type is fixed to epic, else New ticket` (title for `{ type: 'epic' }`, for `{ sprint: 'S-1' }`, for no preset, and for a free form whose type is picked as epic: `New ticket`); `disables the Epic item of the Type menu while the sprint is fixed` (`menus.value.type.find(i => i.key === 'epic').disabled` true after `open('', { sprint: 'S-1' })`, and falsy after `open('')`); `files a ticket in the fixed sprint` (`open('', { sprint: 'S-1' })`, a title, `submit()` → `create` called with `sprint: 'S-1'`); keep `files an epic with no sprint`.
+  - `web/tests/usePlanningNewTicket.test.js`: `newEpic opens the modal with the type fixed to epic` (spy on `useNewTicketModal().open`: called with `''` and `{ type: 'epic' }`); `newTicketIn opens it with the sprint fixed` (`newTicketIn('SPRINT-0002')` → `{ sprint: 'SPRINT-0002' }`); `newTicketIn fixes no sprint name for the Backlog` (`newTicketIn('')` → `{ sprint: '' }`).
+  - `web/tests/useShortcutTable.test.js`: `finds Shift+N as New epic and N as Plan a sprint` (`findRow('planning', key('N', { shiftKey: true }))?.action` is `newEpic`; `key('n')` is `planSprint`); extend `lists the sequences with their keys, and N for a viewer who can write` or add `lists New epic after Plan a sprint, for a writer only` (`visibleGroups(true)` planning rows start `Plan a sprint`, `New epic`; `visibleGroups(false)` has no planning group).
+  - `web/tests/useShortcutsGo.test.js`: `opens New epic with Shift+N on the Planning page`; `leaves Shift+N alone while a menu, a dialog or a field takes keys`; `leaves Shift+N alone off the Planning page and for a viewer`; `still plans a sprint with N`.
+- [ ] **Step 2: Run them, watch them fail.** `cd /storage/development/lioneil/diskette/web && npx vitest run tests/useNewTicketModal.test.js tests/usePlanningNewTicket.test.js tests/useShortcutTable.test.js tests/useShortcutsGo.test.js` → FAIL on each new assertion (write `usePlanningNewTicket.js` as stubs that do nothing first, so the failure is the assertion).
+- [ ] **Step 3: Implement `useNewTicketModal.js`.** A module-level `fixed` ref of the preset's keys beside `form`, `column` and `error` (watchers are not needed). `open(name, preset = {})` sets `form.value = { ...blank(), ...preset }` and `fixed.value = Object.keys(preset)`; the rest of `open` is unchanged. `title` is `'New epic'` when `fixed` includes `type` and `form.type` is `epic`, else `'New ticket'`. `isDisabled(field)` is the existing sprint-while-epic rule or `fixed.value.includes(field)`. `menus.type` marks the `epic` item `disabled: true` while `fixed` includes `sprint`, by mapping `typeItems(...)`'s result. Add the two arguments, `fixed` behaviour and the `disabled` item to the JSDoc `@param` and `@returns`. `NewTicketModal.vue` needs no change: its `SelectButton` already takes `:disabled="isDisabled(s.field)"` and its title is `title`.
+- [ ] **Step 4: Implement `usePlanningNewTicket.js`.** Mirror `usePlanningEpicsOpen.js` (a small composable that calls another and returns two handlers); no state of its own. JSDoc with `@returns`. Add the table row and the `useShortcuts.js` action as written above; the key handler already runs `findRow('planning', e)` through `free(e)`, so no other change.
+- [ ] **Step 5: Run them.** Same command → PASS; `npx vitest run` → pass; `npx eslint src/composables/useNewTicketModal.js src/composables/usePlanningNewTicket.js src/composables/useShortcutTable.js src/composables/useShortcuts.js tests --max-warnings 0 && npx prettier --check src/composables tests` → pass.
+- [ ] **Step 6: Commit** `git add web/src/composables/useNewTicketModal.js web/src/composables/usePlanningNewTicket.js web/src/composables/useShortcutTable.js web/src/composables/useShortcuts.js web/tests && git commit -m "feat: open the New ticket modal with fixed fields, and New epic with Shift+N"`.
+
+### Task 18: The Epics card as a list
+
+**Kind:** core for the composables (what the card lists, saves and focuses; their tests are written first), peripheral for the components (markup and styles that follow the mockup)
+**Breaking cases:** a stored `{"/work/a":{"expanded":["E-1"],"done":false}}` must load with the Done heading closed and no error, and the next save must write only `{ done }` for the folder (targets reading the removed `expanded` key); Enter and Space on an epic's button must open the drawer once and the keydown handler must not `preventDefault` or handle them (targets a second open from the list handler); Up on the first epic and Down on the last of a list must stay put and never cross into the other list (targets a flat query of every `[data-epic]`); the card in `loading` and in `error` must show no + button and no count, and a viewer must see no + button in any state (targets the button drawn from `canWrite` alone); the drawer opened from the card must return focus to that epic's button even when the same ticket has a row in the main column (targets `focusRow(was)` winning, now that the card's epic button is the only element for that code).
+
+**Files:**
+
+- Delete: `web/src/components/planning/PlanningEpicTickets.vue`, `web/src/components/planning/PlanningEpicTicketGroup.vue`, `web/src/components/planning/PlanningEpicTicket.vue`
+- Modify: `web/src/components/planning/PlanningEpic.vue`, `web/src/components/planning/PlanningEpics.vue`
+- Modify: `web/src/composables/usePlanningEpics.js`, `web/src/composables/usePlanningEpicsNavigation.js`, `web/src/composables/usePlanningNavigation.js` (`focusLine` becomes `focusEpic`)
+- Test: `web/tests/PlanningEpics.test.js`, `web/tests/usePlanningEpics.test.js`, `web/tests/usePlanningEpicsNavigation.test.js`, `web/tests/usePlanningNavigation.test.js`, `web/tests/PlanningMainWindow.test.js`
+
+**Interfaces:**
+
+- Consumes: `usePlanningNewTicket() -> { newEpic }` (Task 17); `useMeta() -> { canWrite }`; `usePlanningEpicsOpen(props, emit) -> { onOpen }` (unchanged: it remembers the opener, card or sheet, then emits `open(code)`).
+- Produces, as `progress/rework.md` shapes it:
+
+```js
+usePlanningEpics() -> { open, done, epics, visibleCodes, none, doneShown, toggleDone }
+// visibleCodes: open then, while doneShown, done. doneShown: the saved Done choice.
+// Dropped: text, shownOpen, shownDone, noMatch, countText, marked, expanded, isExpanded, toggle, expand, collapse, groupsFor, closedFor, the announcement.
+// The count badge reads the number of epics: String(epics.value.length). The saved value is { [dir]: { done: boolean } }.
+usePlanningEpicsNavigation() -> { isTabbable, onFocusin, onKeydown, rememberOpener, takeOpener }
+// onKeydown: Up, Down, Home, End among the [data-epic] of the same list; every other key is left to the button.
+usePlanningNavigation.js: focusEpic(code) focuses the visible [data-epic="CODE"] (the first whose offsetParent is not null).
+PlanningEpic.vue: props epic ({ code, title }), tabbable: boolean; emits open(code: string); DOM contract [data-epic-item="CODE"], [data-epic="CODE"] (the button).
+PlanningEpics.vue: props state, sheet (unchanged); emits retry(), open(code: string); slot actions (unchanged).
+```
+
+- [ ] **Step 1: Write and update the composable tests first.**
+  - `web/tests/usePlanningEpics.test.js`: delete `filters by code or title, ignoring case and spaces, done epics included`, `opens the Done heading while a done epic matches`, `groups an epic's tickets`, `leaves out a group with no ticket of the epic`, `lists the closed sprints newest first`, `drops an epic the project no longer has`, `announces the matching epics after a pause`; change `says none and noMatch` to `says none for a project with no epic`; change `keeps the expanded epics and the Done heading for the folder` to `keeps the Done heading for the folder` (the key holds `{ '/work/a': { done: true } }`); keep `lists open epics in planning order and done epics apart`, `leaves an epic in a hidden column out`, `restores for the same folder and not for another`, `keeps the defaults for what it cannot read`; add `ignores a saved expanded value` (stored `{"/work/a":{"expanded":["E-1"],"done":true}}` → `doneShown` true, and after `toggleDone()` and a tick the key is `{ '/work/a': { done: false } }`) and `shows the Done heading only by the viewer's choice` (a done epic present, `doneShown` false until `toggleDone()`).
+  - `web/tests/usePlanningEpicsNavigation.test.js`: delete `Down and Up on a line move among the lines of its own epic`, `Enter expands a collapsed epic and focuses its first line`, `Right on an expanded epic focuses its first line`, `keeps focus on an epic with no line`, `Left on a line focuses its epic`, `Left collapses an expanded epic and does nothing on a collapsed one`, `Enter on a line clicks it`; change `leaves keys from the funnel and keys with a modifier alone` to `leaves keys with a modifier alone`; add `leaves Enter, Space and the other keys to the button` (keydown Enter, Space, ArrowRight and ArrowLeft on a `[data-epic]` are not default-prevented and move no focus); keep `moves among the epics of one list and stops at the ends`, `Home and End go to the first and last epic`, `never crosses into the other list`, `takes Tab on one epic: the last one focused while visible, else the first`. The fixture drops the lines and the funnel.
+  - `web/tests/usePlanningNavigation.test.js`, in `Planning navigation focus after a ticket opened from the Epics card`: the card's element is `[data-epic="t1"]` in place of `[data-epic-ticket="t1"]`; rename `returns focus to the card's ticket line when the drawer opened from it closes` to `returns focus to the epic's button when the drawer opened from the card closes`, `falls back to the row when the opener's line is gone` to `falls back to the row when the opener's button is gone`, `skips a ticket line that is not laid out` to `skips an epic button that is not laid out`; the sheet, forget, row, other-ticket and Epics-button cases keep their assertions.
+- [ ] **Step 2: Run them, watch them fail.** `npx vitest run tests/usePlanningEpics.test.js tests/usePlanningEpicsNavigation.test.js tests/usePlanningNavigation.test.js` → FAIL: the saved `expanded` value is still read, Enter on an epic is still handled by the list, and `focusLine` looks for `[data-epic-ticket]` (the failures are assertions).
+- [ ] **Step 3: Implement the composables.** `usePlanningEpics.js`: remove the listed state and functions and the imports they leave unused (`usePlanningGroups`, `useEpicProgress` if nothing else uses it there, `useTicketMatch`, `useAnnounce`, `useFormat`, `ANNOUNCE_DELAY`); `readAll` and `save` keep the per-folder shape and read and write only `done`, so an old `expanded` value is ignored and not rewritten; `wire` keeps the restore-once watcher and the save watcher on `doneChoice` only; `useTicketMatch.js` keeps `parts` because `useTicketSearch.js` uses it. `usePlanningEpicsNavigation.js`: `onKeydown` keeps `stepIn` for Up, Down, Home and End on a `[data-epic]`, scoping every query with `el.closest('[data-epic-list]')`, the attribute each list carries, removes `enter`, `onEpicKey`'s open and collapse branches and the line branch, and returns without `preventDefault` for every other key. `usePlanningNavigation.js`: `focusLine(ticket)` becomes `focusEpic(code)` with the selector `[data-epic="CODE"]`; the watcher's `from === 'card'` branch calls it; the JSDoc says "the card's button of the epic". Update the JSDoc of each.
+- [ ] **Step 4: Run them.** Same command → PASS.
+- [ ] **Step 5: Write and update the component tests.**
+  - `web/tests/PlanningEpics.test.js`: delete `names the funnel by state`, `filters by the field and marks the match`, `opens the Done heading when a done epic matches`, `reads No epics match. under the field when nothing matches`, `expands an epic into grouped ticket lines`, `takes no key for the slash`; change `is a complementary landmark named Epics with a tree of epics` to `is a complementary landmark named Epics with a list of epics` (`aside[aria-label="Epics"]`, a `[role="list"]` named `Epics`, each epic a `button[data-epic]`); change `reads No epics yet. with no field` to `reads No epics yet. and shows New epic for a writer`; change `reads No tickets yet. and 0 of 0 tickets done, 0 of 0 points for an epic with none` to `reads 0 of 0 tickets done, 0 of 0 points for an epic with none`; change `opens the ticket when a line is picked` to `opens the epic when its button is pressed` (the route's `open` called with the code; also Enter and Space presses on the button call it once each); change `has one Tab stop for the epics, with the focused epic's funnel and Closed sprints fold after it` to `puts the New epic button, then one Tab stop for the epics, then the Done heading in Tab order`; change `shows the header and three placeholders while loading`, `shows the error state with Retry`, `draws no count while loading` and `draws no count when the load failed` to assert also that no `button[aria-label="New epic"]` exists; keep `lists open epics in planning order, then a collapsed Done heading with its count`, `shows each epic's code, title and counts`, `hides the progress bar from assistive technology`, `names each epic from its code and title only`, `names the card Epics outside a sheet only`, `keeps role alert off the error state of the card, and disables Retry while it works`, `reads points with their unit`. New: `shows the New epic button for a writer` (`aria-label` `New epic`, `title` `New epic`, after the count badge); `shows no New epic button for a viewer`; `opens New epic when the + is pressed` (`usePlanningNewTicket().newEpic` called once); `reads the count of every epic, open and done` (badge `5` with four open and one done).
+  - `web/tests/PlanningMainWindow.test.js`: change `lets a read-only viewer expand, filter and pick epics` to `lets a read-only viewer open epics and shows no + button anywhere`; change `closes the sheet and opens the drawer when a ticket line is picked` to `closes the sheet and opens the drawer when an epic's button is pressed`; change `clears the sheet field on Escape and closes the sheet on the next one` to `closes the sheet on Escape`; add `shows the New epic button in the sheet before its close button`.
+- [ ] **Step 6: Run them, watch them fail.** `npx vitest run tests/PlanningEpics.test.js tests/PlanningMainWindow.test.js` → FAIL: the card still renders the funnel, the field and the ticket lines, and has no + button (the failures are assertions).
+- [ ] **Step 7: Build the components** from the shapes in `progress/rework.md`. `PlanningEpic.vue`: `ListItem` with `:data-epic-item`, one unstyled `Button` (`class="planning-epic-button"`, `:tabindex="tabbable ? 0 : -1"`, `:data-epic="epic.code"`, `@click="emit('open', epic.code)"`) holding a `Flex` of `TypeGlyph type="epic"` and the code, the title at weight 600, `ProgressBar` (`color="success"`, `aria-hidden="true"`) and the counts line with "ticket" and "point" in the singular for 1; remove the chevron, the funnel, `picked`, `expanded`, `toggle`, `pick` and `HighlightedText`; keep the styles for the head, title, bar and counts and delete the rest. Mirror the unstyled `Button` usage of the row button in `PlanningRow.vue`. `PlanningEpics.vue`: the header is `h2` "Epics", the `Badge` with `String(epics.length)` (not drawn while loading or error), an icon `Button` with `IconPlus`, `aria-label="New epic"`, `title="New epic"` shown for `canWrite` while the state is neither `loading` nor `error` and calling `newEpic()`, then the `actions` slot (the sheet's close button follows the +); the body is the skeleton, the error state, "No epics yet." (with the + in the header), then a `List` named "Epics" with `data-epic-list`, the Done heading and a `List` named "Done epics" with `data-epic-list`; remove `SearchInput`, `text`, `none`'s field condition, "No epics match." and the count text; `@keydown="onKeydown" @focusin="onFocusin"` stay on the list area. Mirror the icon `Button` with `IconX` of `PlanningEpicsSheet.vue`'s `CloseButton` for the size and the `aria-label` and `title` pair. Delete the three `PlanningEpicTicket*` components and run `grep -rn "PlanningEpicTicket" web/src web/tests` → no output. `PlanningEpicsSheet.vue`, `PlanningEpicsButton.vue` and `PlanningMainWindow.vue` need no change: the sheet shows `PlanningEpics`, whose + comes before the `actions` slot.
+- [ ] **Step 8: Run them.** `npx vitest run tests/PlanningEpics.test.js tests/PlanningMainWindow.test.js` → PASS; `npx vitest run` → pass; `npx eslint src tests --max-warnings 0 && npx stylelint "src/components/planning/PlanningEpic*.vue" && npx prettier --check src tests` → pass; `npm run lint:types` → pass.
+- [ ] **Step 9: Commit** `git add web/src web/tests && git commit -m "feat: show the Epics card as a list whose epics open in the drawer"`.
+
+### Task 19: A + on the sprint and Backlog cards
+
+**Kind:** peripheral (markup in two components; the logic is Task 17's `newTicketIn`)
+**Breaking cases:** the Backlog's + must call `newTicketIn('')`, which fixes the sprint at "No sprint", and a sprint's + must call it with the sprint's code (targets the Backlog passing `undefined` and leaving the sprint open); a closed sprint must show no + and a viewer none on any card (targets `hasAction` or `canWrite` missing from the condition); at 390 px the + must stay in the header while Start or Complete is in the body (targets the + following the `!isPhone` condition of `SprintGroupAction`).
+
+**Files:**
+
+- Modify: `web/src/components/planning/SprintGroup.vue` (`#actions` of `PlanningGroupHeader`), `web/src/components/planning/BacklogGroup.vue`
+- Test: `web/tests/PlanningMainWindow.test.js` (the groups render inside the page; no `SprintGroup` or `BacklogGroup` test file exists)
+
+**Interfaces:**
+
+- Consumes: `usePlanningNewTicket() -> { newTicketIn }` (Task 17); `hasAction` and `canWrite` in `SprintGroup.vue`; `canWrite` in `BacklogGroup.vue`.
+- Produces: in `SprintGroup.vue`'s `#actions`, after `SprintGroupAction` and before the `DropMenu`, an icon `Button` with `IconPlus`, `v-if="hasAction"`, `:aria-label="`New ticket in ${sprint.name}`"`, `title="New ticket"`, `@click="newTicketIn(sprint.code)"`; in `BacklogGroup.vue`, a new `#actions` slot (`<template v-if="canWrite" #actions>`) with the same button, `aria-label="New ticket in the Backlog"`, `@click="newTicketIn('')"`.
+
+- [ ] **Step 1: Write the tests** in `web/tests/PlanningMainWindow.test.js`, spying on `usePlanningNewTicket().newTicketIn`: `shows a + on the active and the planned sprint and the Backlog` (`button[aria-label="New ticket in Beta"]`, `New ticket in Gamma`, `New ticket in the Backlog`, each `title` `New ticket`); `puts the sprint's + after Start or Complete and before the more button` (DOM order inside the header's actions); `shows no + on a closed sprint`; `shows no + for a viewer`; `passes the sprint's code to newTicketIn` (`SPRINT-0002`); `passes an empty code for the Backlog` (`''`); `keeps the + in the header at a phone width while Start moves to the body` (`matchMedia` stubbed to match `(max-width: 760px)`: the + is inside `.planning-group-header-actions`, the Start button is not).
+- [ ] **Step 2: Run them, watch them fail.** `npx vitest run tests/PlanningMainWindow.test.js` → FAIL: no `New ticket in` button exists.
+- [ ] **Step 3: Implement.** Add the two buttons as in Interfaces, importing `Button` and `IconPlus` as `PlanningGroupHeader.vue` imports its chevron `Button` and `IconChevronDown`, and `usePlanningNewTicket`. No new class: the `Button`'s own props set its size, and the header's actions `Flex` spaces it (`gap="small"`).
+- [ ] **Step 4: Run them.** Same command → PASS; `npx vitest run` → pass; `npx eslint src/components/planning tests/PlanningMainWindow.test.js --max-warnings 0 && npx prettier --check src/components/planning tests/PlanningMainWindow.test.js` → pass.
+- [ ] **Step 5: Commit** `git add web/src/components/planning/SprintGroup.vue web/src/components/planning/BacklogGroup.vue web/tests/PlanningMainWindow.test.js && git commit -m "feat: add a New ticket button to the sprint and Backlog cards"`.
+
+### Task 20: Verify the rework in a browser
+
+**Kind:** peripheral (verification, no code unless a check fails)
+**Breaking cases:** the New ticket modal opened from the sheet's + at 900 px must stack above the sheet, trap Tab, and on close return focus to a control that still exists (targets a modal opened under the sheet's focus trap); the + buttons at 390 px must not push the sprint card's header past the viewport (targets sideways scroll from three header buttons); the Epic item of the Type menu must read as disabled in the dark theme with its label still legible.
+
+**Files:**
+
+- Modify: only a file a failing check points at; each fix is committed on its own with a Conventional Commits subject describing the code.
+- Modify: `docs/dev/in-progress/DEV-0146/progress/verification.md` (a note of each VP and what was measured; the folder is gitignored)
+
+**Interfaces:**
+
+- Consumes: the built board (`cd /storage/development/lioneil/diskette && make build`), the scratch project of the User Testing Guide Setup, the mockup `docs/dev/in-progress/DEV-0146/progress/mockup-list/index.html`.
+- Produces: the VP results in `progress/verification.md` and the Verification boxes ticked.
+
+- [ ] **Step 1: Build and serve** per the User Testing Guide Setup, in the foreground; stop the server before the task ends.
+- [ ] **Step 2: States.** At 1440 px, 1208 px and 390 px, in the light and the dark theme, check hover, focus, an open menu (the Type menu with the Epic item disabled, the Epic filter menu) and the New epic and New ticket modals from the card's +, the sheet's + and each group's +; read the heights of the modal's controls (34 px) and that the fixed controls keep full-contrast text and are skipped by Tab.
+- [ ] **Step 3: VP-1, VP-4 to VP-10 and VP-14 to VP-16** by the Walkthrough steps 3 to 17 and 19: measure the card (320 px), the column (at most 880 px) and the gap (24 px); compare each epic's counts with `$D list --json | jq '[.[]|select(.parent=="ABC-0001")]|{total:length,done:(map(select(.column=="done"))|length),points:(map(.points//0)|add)}'`; read the accessibility tree (`read_page`: the landmark, the two lists, the + buttons' names); read `document.activeElement` after each drawer close and each modal close; confirm the created epic and tickets with `$D list --json`.
+- [ ] **Step 4: VP-11 is the user's.** Hand the user the list of states in Walkthrough step 18 and the two absolute paths (the mockup and the running board URL); no scripted capture is made. Tick VP-11 only after the user says there is no difference.
+- [ ] **Step 5: Whole-ticket suites.** `cd /storage/development/lioneil/diskette/web && npx vitest run && npm run lint && npm run lint:rules` → all pass; `git diff --stat main -- internal cmd` prints nothing.
+- [ ] **Step 6: Commit** each fix on its own with a Conventional Commits subject that describes the code changed; a pass with no fix commits nothing.
+
+### Testing
+
+- [ ] **Unit** · `useNewTicketModal.test.js` (presets, fixed fields, title, disabled Epic item), `usePlanningNewTicket.test.js`, `useShortcutTable.test.js` and `useShortcutsGo.test.js` (Shift+N), `usePlanningEpics.test.js` (Done only), `usePlanningEpicsNavigation.test.js` (the list keys), `usePlanningNavigation.test.js` (focus on the epic's button).
+- [ ] **Feature** · `PlanningEpics.test.js` (the list, the + button, the states), `PlanningMainWindow.test.js` (the sheet, read-only, the + on the sprint and Backlog cards).
+- [ ] **Verification** · Spec VP-1, VP-4 to VP-10, VP-12 to VP-16 hold in the browser (tick each after its check); VP-11 is ticked by the user (use the `verification` skill). Run `npx vitest run && npm run lint && npm run lint:rules` → pass.
+
+##### Manual *(covers VP-1, VP-4 to VP-10, VP-14, VP-15, VP-16)*
+
+The User Testing Guide below is the manual for this phase; the agent runs every step except those it names under "Needs you".
+
 ## User Testing Guide
 
-*Rehearsed 2026-11-16: driven once, 7 steps corrected and re-driven.*
-*Needs you: step 1's drag (the browser tool cannot drag a card, so the "Switch to Planning order to reorder" toast was not seen), step 19's request blocking in DevTools (driven through a proxy), step 20 (a second device on your network for the read-only viewer) and step 21 (the side-by-side check against the mockup).*
+*Not rehearsed yet: the rework changes it; a rehearsal follows the build.*
+*Needs you: step 1's drag (the browser tool cannot drag a card), step 16's request blocking in DevTools, step 17 (a second device on your network for the read-only viewer) and step 18 (the side-by-side check against `progress/mockup-list/index.html`).*
 
 ### Setup
 
@@ -655,30 +859,27 @@ The User Testing Guide below is the manual for this phase; the agent drives ever
 3. Run `$D serve --port 7799` in the foreground (Ctrl+C stops it) and open http://127.0.0.1:7799/planning in Chrome at a window 1440 px wide.
 4. Needs you (only for step 20): a second device or browser profile that reaches this machine's LAN address, with the board served as `$D serve --host 0.0.0.0 --port 7799`.
 
-### Walkthrough *(covers VP-1 to VP-13)*
+### Walkthrough *(covers VP-1, VP-4 to VP-16)*
 
 1. US-17: open http://127.0.0.1:7799/board, open the sort menu. Expect "Planning order" and no "Manual order". Pick Priority, drag a card inside its lane. Expect the toast `Switch to Planning order to reorder`.
-2. US-16: press `c`. Expect the bordered box of the Title field and of each select, and the Create button, each 34 px high (measure the box with the border, the inner input is 32); at 390 px the same.
-3. US-1, US-2, US-3: back on `/planning`. Expect the groups in a column with the Epics card at its right, with the title "Epics" and the badge `4`. Expect `ABC-0001 Checkout` first with `2 of 5 tickets done, 8 of 19 points` and a progress bar at 40 percent, then `ABC-0002 Search` with `0 of 2 tickets done, 0 of 8 points`, then `ABC-0003 Onboarding` with `0 of 0 tickets done, 0 of 0 points`. Expect a collapsed "Done" heading with the badge `1`.
+2. US-16: press `c`. Expect the bordered box of the Title field and of each select, and the Create button, each 34 px high (measure the box with the border, the inner input is 32); at 390 px the same. Every field is open: the Type menu lists Epic as a choice and Sprint can be changed. Press Escape.
+3. US-1, US-2, US-3: back on `/planning`. Expect the groups in a column with the Epics card at its right, with the title "Epics", the badge `4` and a + button at the right edge of the header named "New epic". Expect `ABC-0001 Checkout` first with `2 of 5 tickets done, 8 of 19 points` and a progress bar at 40 percent, then `ABC-0002 Search` with `0 of 2 tickets done, 0 of 8 points`, then `ABC-0003 Onboarding` with `0 of 0 tickets done, 0 of 0 points`. Each epic is one button with no chevron and no funnel, and the card has no filter field. Expect a collapsed "Done" heading with the badge `1`.
 4. US-1: measure with the console: the card is 320 px wide, the column at most 880 px, the gap 24 px. Scroll the page: the card stays under the header. Narrow the window to 1208 px of main area (a 1440 px window with the nav sidebar open): the card keeps 320 px, the column gives up the width.
-5. US-5: click `ABC-0001 Checkout`. Expect the headings `Beta` with `Active`, `Gamma`, `Backlog` and a collapsed "Closed sprints" with the badge `2`; the payment ticket line stacks its code over two lines of title with a dot and `8`; `Gamma` holds `ABC-0008` and the Backlog `ABC-0009`; `Search` shows no heading it has no ticket in.
-6. US-5: open "Closed sprints" under `Checkout`. Expect `Alpha` with `ABC-0005` and `ABC-0006`. Click `ABC-0003 Onboarding`. Expect "No tickets yet.".
-7. US-4: click into the Filter epics field first (a `c` typed outside a field opens New ticket), then type `ch` (the field is 24 px after the badge, no `/` hint). Expect `Checkout` and `Search` to stay with `ch` marked in each, `Onboarding` and the Done heading to hide, and the badge `2 of 4`. Replace the text with `im`: expect the Done heading open with `Legacy import` and `im` marked, and the badge `1 of 4`. Type `zzz`: expect "No epics match." and `0 of 4`. Press Escape: the text clears. Click on an empty part of the page, press `/`: the page's search takes focus and the card's field does not. Type `ch`, reload: the field is empty.
-8. US-9: expand `Checkout` and `Search` (`Onboarding` stays open from step 6, which is fine), open Done, reload. Expect them expanded and Done open; in the console `localStorage.getItem('diskette.planning.epics')` is an object keyed by the project's folder, and `/tmp/epics-guide` holds the expanded codes (`ABC-0001`, `ABC-0002`, `ABC-0003`) and `done: true`.
-9. US-6: click the payment ticket line. Expect the drawer for its code; press Escape and expect focus back on that line.
-10. US-6: press Enter on a focused line. Expect the drawer again.
-11. US-7: hover `Search`, press its funnel. Expect the epic tinted with the accent, the "Epic" button in the header with the badge `1`, the groups listing only `Search`'s tickets: Beta `1 of 3 match`, Gamma `0 of 1 match` and the Backlog `1 of 2 match`, and the funnel's name `Show all tickets: ABC-0002`. Press it again: every row is back.
-12. US-7: pick `Search` again, press Clear in the header: the Epic filter empties. Pick it, reload: still picked. On a 390 px window open "Filter and sort": an "Epic" row lists the epics.
-13. US-4, US-7: open the Epic menu: the options read `ABC-0001 Checkout`, `ABC-0002 Search`, `ABC-0003 Onboarding`, then `ABC-0004 Legacy import`.
-14. US-8: narrow the main area to 900 px. Expect no card and an "Epics" button after the filter menus. Press it: a 360 px side sheet over a scrim with the title, the badge, the field and a close button in one row. Press Escape, then the scrim, then the close button: each closes it with focus on the button. Open it, widen to 1100 px: the sheet closes and the card shows. At 390 px the button opens a bottom sheet with a grabber, 80 percent high; click a ticket line there: the sheet closes and the drawer opens.
-15. US-8: at 900 px open the sheet, type `ar` in its field, press Escape: the text clears and the sheet stays; press Escape again: it closes. Open the sheet again, expand `ABC-0001 Checkout` and press Enter on a ticket line: the sheet closes and the drawer opens; press Escape: the drawer closes and focus is on the "Epics" button.
-16. US-9: with `Checkout` expanded and the Epic filter off, set `localStorage.setItem('diskette.planning.epics', 'x')`, reload. Expect the card with nothing expanded and no error.
-17. US-10: using only the keyboard from the page's search (press `/`): Tab through the toolbar, the sprint groups and their rows until focus reaches the card's Filter epics field, then Tab once more to land on the first epic (the tree is one Tab stop), then Down, Up, End, Home; Right on `Checkout` (collapsed) expands it and moves to its first line; Down and Up among its lines; Left returns to the epic; Left again collapses it; Tab goes to the epic's funnel, then the Done heading, then out of the card.
-18. US-11: read the accessibility tree: the card is a landmark named "Epics", the epics are a tree with `aria-expanded`, the progress bars are absent, each ticket line's name includes its column. After the Filter epics text `ch` pauses, the live region reads `2 epics match`. After picking `Search` the live region reads `2 tickets match`. Emulate `prefers-reduced-motion: reduce`: the expand and chevron motion stop.
-19. US-12: stopping the server makes the browser show its own error page, so block the API instead: in DevTools (F12) open Network, right-click any request, choose Block request URL and add `*/api/*`, then reload. Expect the card to show "Cannot load the sprints." with Retry (the page shows its own error and an offline banner too). Remove the block (Network, the Request blocking panel) and press the card's Retry: the card loads its epics. Set the throttle to Slow 3G (or a custom profile with 5 s of latency) and reload: the card shows its header and placeholders until the data arrives.
-20. US-14: on the second device open the board as a viewer (Setup step 4): the card, expand, the Filter epics field, a ticket line and the funnel all work, and no write control shows. *Needs you.*
-21. US-15: compare the card, the sheets and the Epic filter with the mockup `/storage/development/lioneil/diskette/docs/dev/in-progress/DEV-0146/progress/mockup/index.html` at 1440, 1208, 900 and 390 px in light and dark, in the states default, one epic expanded, an epic picked, Done open, sheet, search, no match, no tickets, no epics and loading, with hover, focus and an open menu. *Needs you.*
-22. US-13: in a second terminal run `$D edit ABC-0008 --parent ABC-0002`, `$D move ABC-0009 done`, `$D edit ABC-0011 --points 13`, `$D new "Billing" --type epic`. Expect, without a reload, `Checkout` to read `3 of 4 tickets done, 9 of 17 points`, `Search` to read `0 of 3 tickets done, 0 of 18 points`, the badge to read `5` and `Billing` to join the list.
+5. US-6: click `ABC-0001 Checkout`. Expect the drawer for `ABC-0001` over the page; press Escape and expect focus on that epic's button in the card. Press Down to `ABC-0002 Search`, press Enter: the drawer opens for it; Escape. Press Space on `Search`: the drawer opens again; Escape.
+6. US-7: open the Epic menu in the header. Expect the options `ABC-0001 Checkout`, `ABC-0002 Search`, `ABC-0003 Onboarding`, then `ABC-0004 Legacy import`. Pick `Search`: expect the Epic button's badge `1`, the Beta group `1 of 3 match` with only `Index query`, the Gamma group `0 of 1 match` and the Backlog `1 of 2 match` with only `Facet filters`, and the live region reading `2 tickets match`. The card marks nothing as picked. Press Clear: every row is back and the badge is gone. Pick `Search` again and reload: it is still picked; on a 390 px window the "Filter and sort" menu has an "Epic" row listing the epics. Clear the filter.
+7. US-9: open the Done heading and reload: it stays open, and in the console `localStorage.getItem('diskette.planning.epics')` is an object keyed by the project's folder holding `done: true`. Set `localStorage.setItem('diskette.planning.epics', '{"/tmp/epics-guide":{"expanded":["ABC-0001"],"done":false}}')` and reload: the card loads with Done closed and nothing else changed. Set `localStorage.setItem('diskette.planning.epics', 'x')` and reload: the card loads with Done closed and no error.
+8. US-8: narrow the main area to 900 px. Expect no card and an "Epics" button after the filter menus. Press it: a 360 px side sheet over a scrim with the title, the badge, the + button and a close button in one row. Press Escape, then the scrim, then the close button: each closes it with focus on the button. Open it and widen to 1100 px: the sheet closes and the card shows. At 390 px the button opens a bottom sheet with a grabber, 80 percent high. Press an epic there: the sheet closes and the drawer opens; press Escape: the drawer closes and focus is on the "Epics" button.
+9. US-18, US-20: on the card (1440 px), press the + named "New epic". Expect the New ticket modal titled "New epic", Type showing "Epic" and disabled with its text at full contrast, Sprint showing "No sprint" and disabled, and Tab skipping both. Type the title `Reporting` and press Create: expect the drawer for the new epic (`ABC-0013`) and `Reporting` in the card with the badge `5`. Press Escape. Open the 900 px sheet and press its + : expect the same modal above the sheet; press Escape and expect focus on a control that exists.
+10. US-18: click an empty part of the page and press Shift+N: the "New epic" modal opens; press Escape. Click the page's search field and type `N` with Shift: the letter is typed and no modal opens. Open the Epic menu and press Shift+N: nothing opens. Press `n` alone: the Plan a sprint dialog opens; press Escape. Press `?`: the Keyboard shortcuts modal lists "New epic" with Shift N in "On the Planning page".
+11. US-19, US-20: at 1440 px, find the Beta (active) card's header. Expect a + after the Complete sprint button and before the more button, named "New ticket in Beta" (hover shows "New ticket"). Press it: the modal titled "New ticket" with Sprint showing "Beta" and disabled; open the Type menu: the Epic item is disabled. Type `Guide ticket` and press Create: the drawer opens for it; press Escape; `Guide ticket` is in Beta's rows. Gamma (planned) has the same + named "New ticket in Gamma". Open "Closed sprints": Alpha has no +. At 390 px Beta's Complete sprint button is in the card's body and the + is still in the header.
+12. US-19: the Backlog card's header has a + named "New ticket in the Backlog". Press it: the modal titled "New ticket" with Sprint "No sprint" disabled and the Epic item of Type disabled. Type `Guide backlog ticket`, press Create: the drawer opens; press Escape; the ticket is in the Backlog's rows.
+13. US-20: on `/board` press `c` and use a lane's + : the modal is titled "New ticket" and every field is open, including the Epic choice in Type and the Sprint field.
+14. US-10: using only the keyboard from the page's search (press `/`): Tab through the toolbar, the sprint groups, their + buttons and their rows until focus reaches the card's "New epic" button, then Tab once more to land on the first epic (the list is one Tab stop), then Down, Up, End, Home (they stop at the ends and never enter the Done list); Enter opens the drawer; Escape returns focus to that epic; Tab goes on to the Done heading, then out of the card.
+15. US-11: read the accessibility tree: the card is a landmark named "Epics", its epics are a list named "Epics" (the done ones a list named "Done epics"), the progress bars are absent, and the + buttons are named "New epic", "New ticket in Beta" and "New ticket in the Backlog". Contrast and focus rings hold in the dark theme.
+16. US-12: stopping the server makes the browser show its own error page, so block the API instead: in DevTools (F12) open Network, right-click any request, choose Block request URL and add `*/api/*`, then reload. Expect the card to show "Cannot load the sprints." with Retry, with no count and no + button (the page shows its own error and an offline banner too). Remove the block (Network, the Request blocking panel) and press the card's Retry: the card loads its epics. Set the throttle to Slow 3G (or a custom profile with 5 s of latency) and reload: the card shows its header with no count and no + and the placeholders until the data arrives. In a scratch project with no epic the card reads "No epics yet." and shows the + button.
+17. US-14: on the second device open the board as a viewer (Setup step 4): the card lists the epics and an epic opens the drawer, and no + button shows on the card, on any sprint card or on the Backlog card; Shift+N does nothing. *Needs you.*
+18. US-15: compare the card, the sheets, the New epic and New ticket modals and the group + buttons with the mockup `/storage/development/lioneil/diskette/docs/dev/in-progress/DEV-0146/progress/mockup-list/index.html` at 1440, 1208, 900 and 390 px in light and dark, in the states default, done epics open, sheet, modal, sprint modal, read-only, empty and loading, with hover, focus and an open menu. *Needs you.*
+19. US-13: in a second terminal run `$D edit ABC-0008 --parent ABC-0002`, `$D move ABC-0009 done`, `$D edit ABC-0011 --points 13`, `$D new "Billing" --type epic`. Expect, without a reload, `Checkout` to read `3 of 4 tickets done, 9 of 17 points`, `Search` to read `0 of 3 tickets done, 0 of 18 points`, the badge to read `6` and `Billing` to join the list.
 
 ### Cleanup
 
