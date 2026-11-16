@@ -3,19 +3,41 @@ import { createApp, h, nextTick, ref } from 'vue';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 const planning = vi.hoisted(() => ({ state: 'loading' }));
+const route = vi.hoisted(() => ({ open: () => {} }));
 vi.mock('@/composables/usePlanning.js', () => ({
   usePlanning: () => ({ state: ref(planning.state), reload: () => {} }),
 }));
-vi.mock('@/composables/useTicketRoute.js', () => ({ useTicketRoute: () => ({ code: ref(''), close: () => {} }) }));
+vi.mock('@/composables/useTicketRoute.js', () => ({
+  useTicketRoute: () => ({ code: ref(''), close: () => {}, open: route.open }),
+}));
 
 let app;
 let root;
+let main;
+let overlays;
+let observers;
 
 // Mounts a fresh page on a board the user can write to, with the board's modules freshly loaded.
 async function mount({ canWrite = true, tickets = [] } = {}) {
   vi.resetModules();
   localStorage.clear();
   window.matchMedia = () => ({ matches: false, addEventListener: () => {}, removeEventListener: () => {} });
+  observers = [];
+  globalThis.ResizeObserver = class {
+    constructor(callback) {
+      observers.push(callback);
+    }
+
+    observe() {}
+
+    disconnect() {}
+  };
+  main = document.createElement('div');
+  main.id = 'main';
+  overlays = document.createElement('div');
+  overlays.id = 'overlays';
+  document.body.append(main, overlays);
+  route.open = vi.fn();
   const { useMeta } = await import('@/composables/useMeta.js');
   useMeta().meta.value = {
     dir: '/work/a',
@@ -32,7 +54,7 @@ async function mount({ canWrite = true, tickets = [] } = {}) {
   }
   const PlanningMainWindow = (await import('@/components/planning/PlanningMainWindow.vue')).default;
   root = document.createElement('div');
-  document.body.append(root);
+  main.append(root);
   app = createApp({ render: () => h(PlanningMainWindow) });
   app.mount(root);
   await nextTick();
@@ -57,6 +79,8 @@ describe('PlanningMainWindow Plan a sprint button', () => {
   afterEach(() => {
     app?.unmount();
     root?.remove();
+    main?.remove();
+    overlays?.remove();
   });
 
   it('is named Plan a sprint and names its key', async () => {
@@ -84,6 +108,8 @@ describe('PlanningMainWindow filter and sort', () => {
   afterEach(() => {
     app?.unmount();
     root?.remove();
+    main?.remove();
+    overlays?.remove();
     planning.state = 'loading';
   });
 
@@ -157,5 +183,118 @@ describe('PlanningMainWindow filter and sort', () => {
     usePlanningView().pickSort('done-last');
     await nextTick();
     expect(root.textContent).not.toContain('Done · 1');
+  });
+});
+
+const epicTickets = () => [
+  { code: 'E-1', title: 'Checkout', column: 'todo', type: 'epic', rank: 1 },
+  ticket('PLN-0001', { parent: 'E-1', rank: 1 }),
+];
+
+const sheet = () => document.querySelector('[role="dialog"][aria-label="Epics"]');
+const epicsButton = () => root.querySelector('[data-epics-button]');
+const resize = (width) => observers.forEach((callback) => callback([{ contentBoxSize: [{ inlineSize: width }] }]));
+const press = (target, key) => target.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true }));
+
+describe('PlanningMainWindow Epics card', () => {
+  afterEach(() => {
+    app?.unmount();
+    root?.remove();
+    main?.remove();
+    overlays?.remove();
+    planning.state = 'loading';
+  });
+
+  it('shows the Epics card beside the groups', async () => {
+    planning.state = 'ready';
+    await mount({ tickets: epicTickets() });
+    const side = root.querySelector('.planning-main-window-side');
+    const column = root.querySelector('.planning-main-window-column');
+    expect(side.querySelector('aside[aria-label="Epics"]')).not.toBeNull();
+    expect(side.querySelector('[data-epic="E-1"]')).not.toBeNull();
+    expect(column.querySelector('[data-code="PLN-0001"]')).not.toBeNull();
+    expect(column.querySelector('aside[aria-label="Epics"]')).toBeNull();
+  });
+
+  it('shows the card in the empty state too', async () => {
+    planning.state = 'empty';
+    await mount({ tickets: epicTickets() });
+    expect(root.querySelector('.planning-main-window-side [data-epic="E-1"]')).not.toBeNull();
+    expect(epicsButton()).not.toBeNull();
+  });
+
+  it("shows the card's loading state while the page loads", async () => {
+    await mount();
+    expect(root.querySelector('.planning-main-window-side aside[aria-busy="true"]')).not.toBeNull();
+  });
+
+  it('opens the sheet from the Epics button and closes it with Escape, the scrim and the close button', async () => {
+    planning.state = 'ready';
+    await mount({ tickets: epicTickets() });
+    const closers = [
+      () => press(sheet(), 'Escape'),
+      () => overlays.querySelector('.scrim').click(),
+      () => sheet().querySelector('[data-epics-close]').click(),
+    ];
+    for (const close of closers) {
+      epicsButton().click();
+      await nextTick();
+      expect(sheet()).not.toBeNull();
+      expect(epicsButton().getAttribute('aria-expanded')).toBe('true');
+      close();
+      await vi.waitFor(() => expect(sheet()).toBeNull());
+      expect(document.activeElement).toBe(epicsButton());
+    }
+  });
+
+  it('closes the sheet and opens the drawer when a ticket line is picked', async () => {
+    planning.state = 'ready';
+    await mount({ tickets: epicTickets() });
+    epicsButton().click();
+    await nextTick();
+    sheet().querySelector('[data-epic="E-1"]').click();
+    await nextTick();
+    sheet().querySelector('[data-epic-ticket="PLN-0001"]').click();
+    await vi.waitFor(() => expect(sheet()).toBeNull());
+    expect(route.open).toHaveBeenCalledWith('PLN-0001');
+  });
+
+  it('closes the sheet when the area grows wide', async () => {
+    planning.state = 'ready';
+    await mount({ tickets: epicTickets() });
+    resize(900);
+    epicsButton().click();
+    await nextTick();
+    expect(sheet()).not.toBeNull();
+    resize(1100);
+    await vi.waitFor(() => expect(sheet()).toBeNull());
+  });
+
+  it('lets a read-only viewer expand, filter and pick epics', async () => {
+    planning.state = 'ready';
+    await mount({ canWrite: false, tickets: epicTickets() });
+    const { usePlanningView } = await import('@/composables/usePlanningView.js');
+    const side = root.querySelector('.planning-main-window-side');
+    side.querySelector('[data-epic="E-1"]').click();
+    await nextTick();
+    expect(side.querySelector('[data-epic-ticket="PLN-0001"]')).not.toBeNull();
+    side.querySelector('[data-epic-pick]').click();
+    await nextTick();
+    expect(usePlanningView().filters.epic).toEqual(['E-1']);
+    expect(side.querySelector('input')).not.toBeNull();
+    expect(root.querySelector('.planning-main-window-plan')).toBeNull();
+  });
+
+  it('clears the Epic filter with the other filters', async () => {
+    planning.state = 'ready';
+    await mount({ tickets: epicTickets() });
+    const { usePlanningView } = await import('@/composables/usePlanningView.js');
+    const { usePlanningFilter } = await import('@/composables/usePlanningFilter.js');
+    usePlanningView().toggleEpic('E-1');
+    usePlanningFilter().text.value = 'zzz';
+    await nextTick();
+    buttonNamed('Clear filters').click();
+    await nextTick();
+    expect(usePlanningView().filters.epic).toEqual([]);
   });
 });

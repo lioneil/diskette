@@ -15,8 +15,10 @@ const WIDE_FROM = 1024;
  *   sheetOpen: import('vue').Ref<boolean>,
  *   openSheet: () => void,
  *   closeSheet: (options?: { restoreFocus?: boolean }) => void,
+ *   onSheetClose: (restoreFocus: boolean) => void,
  * }} Whether the area is 1024 px wide or wider, whether the window is a phone's, the sheet's state, and the functions
- *   that open it and close it, the latter optionally putting focus back on the Epics button.
+ *   that open it and close it, the latter optionally putting focus back on the Epics button, and the handler for the
+ *   sheet's close event, which carries that choice as a boolean.
  */
 export const usePlanningEpicsLayout = () => {
   const wide = ref(true);
@@ -55,5 +57,7 @@ export const usePlanningEpicsLayout = () => {
     /** @type {HTMLElement | null} */ (document.querySelector('[data-epics-button]'))?.focus();
   };
 
-  return { wide, isPhone, sheetOpen, openSheet, closeSheet };
+  const onSheetClose = (restoreFocus) => closeSheet({ restoreFocus });
+
+  return { wide, isPhone, sheetOpen, openSheet, closeSheet, onSheetClose };
 };

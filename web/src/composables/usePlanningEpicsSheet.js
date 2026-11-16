@@ -19,6 +19,7 @@ const NO_HANDLES = Object.freeze({});
  *   panel must carry the template ref `panel`.
  */
 export const usePlanningEpicsSheet = (props, emit) => {
+  /** @type {import('vue').Ref<{ $el: HTMLElement } | null>} */
   const panel = useTemplateRef('panel');
   useFocusTrap(useComponentElement(panel), () => props.open);
 
@@ -38,7 +39,7 @@ export const usePlanningEpicsSheet = (props, emit) => {
     async (now) => {
       if (!now) return;
       await nextTick();
-      /** @type {HTMLElement | null | undefined} */ (panel.value?.$el)?.querySelector('[data-epics-close]')?.focus();
+      /** @type {HTMLElement | null | undefined} */ (panel.value?.$el?.querySelector('[data-epics-close]'))?.focus();
     },
   );
 
