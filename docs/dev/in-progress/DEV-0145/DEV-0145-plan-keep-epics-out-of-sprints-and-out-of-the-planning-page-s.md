@@ -190,6 +190,8 @@ Removed on 2026-11-16: the user decided the ticket files stay under the user's c
   - AC-6: pass (VP-1)
   - AC-7: pass (VP-1)
   - AC-20: pass (VP-1; the MCP descriptions by reading `internal/mcpserver/server.go` and `tools.go`)
+  - AC-21: pass (VP-1, by `TestEditToEpicInAClosedSprintKeepsItsType`, added after the review)
+  - AC-23: pass (VP-1, `diskette edit --help` and `updateInput.Position` read on 2026-11-16)
 
 ##### Manual *(covers VP-1, VP-2)*
 
@@ -200,7 +202,7 @@ Removed on 2026-11-16: the user decided the ticket files stay under the user's c
 5. Run `/tmp/diskette new "E2" --type epic --sprint SPRINT-0001`. Expect exit 2 and `an epic cannot join a sprint`.
 6. Run `/tmp/diskette edit ABC-0001 --sprint SPRINT-0001`. Expect exit 2 and `ABC-0001 is an epic`.
 7. Run `/tmp/diskette edit ABC-0002 --type epic`. Expect exit 2 and `ABC-0002 is in SPRINT-0001` with the hint `take it out of the sprint first`. Then `/tmp/diskette edit ABC-0002 --type epic --sprint ""`. Expect exit 0, and `/tmp/diskette show ABC-0002` shows type epic and no sprint.
-8. Add `sprint: SPRINT-0001` by hand to ABC-0004's frontmatter (`/tmp/diskette find ABC-0004` prints the path). Run `/tmp/diskette edit ABC-0004 --title "Hand edited epic"`. Expect exit 0.
+8. Add `sprint: SPRINT-0001` by hand to ABC-0004's frontmatter (`/tmp/diskette find ABC-0004` prints its column and then the file's path). Run `/tmp/diskette edit ABC-0004 --title "Hand edited epic"`. Expect exit 0.
 9. Run `/tmp/diskette sprint add --help`, `/tmp/diskette new --help` and `/tmp/diskette edit --help`. Expect each to say an epic cannot join a sprint.
 10. Run `/tmp/diskette check`. Expect `no problems`: the hand edit stands.
 11. MCP and API (VP-2): from `/tmp/epic-check`, run `/tmp/diskette serve --port 7799` in the foreground in a second terminal; `curl -s -X POST localhost:7799/api/v1/tickets -H 'Content-Type: application/json' -d '{"title":"E3","type":"epic","sprint":"SPRINT-0001"}'`. Expect `{"error":{"code":"validation","message":"an epic cannot join a sprint","hint":"put its tickets in the sprint instead"}}`. `curl -s -X PATCH localhost:7799/api/v1/tickets/ABC-0001 -H 'Content-Type: application/json' -d '{"sprint":"SPRINT-0001","expected_hash":"'$(/tmp/diskette show ABC-0001 --json | python3 -c 'import json,sys; print(json.load(sys.stdin)["hash"])')'"}'`. Expect `ABC-0001 is an epic`. Stop the server with Ctrl+C. The MCP refusal is proven by the `sprint_add` test in `internal/mcpserver/server_test.go`.
@@ -306,8 +308,17 @@ The Planning rows, the drawer's sprint crumb and the New ticket modal. Task 5 an
 ### Testing
 
 - [x] **Unit** · `web/tests/usePlanningGroups.test.js` (three cases), `web/tests/useTicketBreadcrumbs.test.js` (two cases), `web/tests/useNewTicketModal.test.js` (three cases), `web/tests/usePlanningView.test.js` (the filter menus); `npm test` 1221 passed.
-- [ ] **Feature** · N/A: the web has no feature-test layer; the real browser run in the Manual covers the wiring.
-- [ ] **Verification** · Spec VP-4 and VP-5: tick each only after its Verified when holds (use the `verification` skill).
+- [x] **Feature** · N/A: the web has no feature-test layer; the real browser run covers the wiring.
+- [x] **Verification** · Spec VP-4 and VP-5, driven on 2026-11-16 in Chrome by the User Testing Guide rehearsal and a check at 1440 px and 390 px in both themes (`progress/rehearsal.md`).
+  - AC-8: pass (VP-5)
+  - AC-9: pass (VP-5)
+  - AC-10: pass (VP-5)
+  - AC-11: pass (VP-5)
+  - AC-12: pass (VP-4)
+  - AC-13: pass (VP-4)
+  - AC-14: pass (VP-4, by `TestBacklogPositionCountsNoEpic`; the browser drag is Walkthrough step 7 for the user)
+  - AC-15: pass (VP-4)
+  - AC-22: pass (VP-4, the Planning Type menu has no Epic)
 
 ##### Manual *(covers VP-4, VP-5)*
 
@@ -325,7 +336,8 @@ The Planning rows, the drawer's sprint crumb and the New ticket modal. Task 5 an
 
 ## User Testing Guide
 
-*Needs you: nothing beyond a browser.*
+*Rehearsed 2026-11-16: driven once, 1 step corrected and re-driven.*
+*Needs you: Walkthrough step 7, the drag (the browser automation cannot drive the Planning page's drag and drop; `TestBacklogPositionCountsNoEpic` covers the saved order).*
 
 ### Setup
 
@@ -353,7 +365,7 @@ The Planning rows, the drawer's sprint crumb and the New ticket modal. Task 5 an
 8. US-8: in a second terminal, `$D edit ABC-0003 --type epic`. Expect Exporter to leave the Backlog without a reload, and the tally to read `1 ticket, 2 points`.
 9. US-5: open Roadmap from the Board. Expect its sprint crumb to read "No sprint" with no menu, and `S` to open nothing.
 10. US-4: press `c` for a New ticket. Pick Sprint SPRINT-0001, then Type Epic. Expect Sprint disabled and reading "No sprint". Set Type back to Feature: Sprint is enabled and still reads "No sprint".
-11. US-9: stop the server with Ctrl+C. Add `sprint: SPRINT-0001` by hand to Roadmap's frontmatter (`$D find ABC-0001` prints the path). Run `$D edit ABC-0001 --title "Roadmap 2027"`. Expect exit 0, and `$D show ABC-0001` to keep `sprint SPRINT-0001`. Run `$D check`. Expect `no problems`.
+11. US-9: stop the server with Ctrl+C. Add `sprint: SPRINT-0001` by hand to Roadmap's frontmatter (`$D find ABC-0001` prints its column and then the file's path). Run `$D edit ABC-0001 --title "Roadmap 2027"`. Expect exit 0, and `$D show ABC-0001` to keep `sprint SPRINT-0001`. Run `$D check`. Expect `no problems`.
 
 ### Cleanup
 
