@@ -29,9 +29,9 @@ const stepIn = (list, el, key) => {
  *   isTabbable: (code: string) => boolean,
  *   onFocusin: (e: FocusEvent) => void,
  *   onKeydown: (e: KeyboardEvent) => void,
- * }} The epic's tickets in display order, how many there are, the epic's progress (the tickets and points done and in all, which
- *   `EpicCounts` words), the share done as a whole percent, whether a ticket's row takes Tab, and the focus and key handlers of the list
- *   element.
+ * }} The epic's tickets in display order, how many there are, the epic's progress (the tickets and points done and
+ *   in all, which `EpicCounts` words), the share done as a whole percent, whether a ticket's row takes Tab, and the
+ *   focus and key handlers of the list element.
  */
 export const useEpicTickets = (code) => {
   const { isResolved } = useBoard();
