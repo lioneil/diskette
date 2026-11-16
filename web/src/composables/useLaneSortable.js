@@ -42,7 +42,7 @@ export const useLaneSortable = (list) => {
     if (e.from === e.to && e.oldIndex === e.newIndex) return;
     const manual = sort.field === 'manual';
     if (e.from === e.to && !manual) {
-      toast('Switch to Manual order to reorder', 'info');
+      toast('Switch to Planning order to reorder', 'info');
       return;
     }
     const others = lane(column).filter((c) => c !== code);

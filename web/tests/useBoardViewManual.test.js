@@ -15,7 +15,16 @@ async function load() {
 const card = (code, extra = {}) => ({ code, title: code, column: 'todo', type: 'task', priority: 'Medium', ...extra });
 const lane = (view, name) => view.viewColumns.value.find((c) => c.name === name).tickets.map((t) => t.code);
 
-describe('the Manual order', () => {
+describe('the Planning order', () => {
+  it('names the manual sort Planning order', async () => {
+    localStorage.setItem('diskette.board.view', JSON.stringify({ sort: { field: 'manual' } }));
+    const view = await load();
+    const { useBoardSort } = await import('@/composables/useBoardSort.js');
+    expect(useBoardSort().sortItems.value.find((s) => s.key === 'manual').label).toBe('Planning order');
+    expect(view.sort.field).toBe('manual');
+    localStorage.clear();
+  });
+
   it('lists a lane by rank, whatever order the server sent', async () => {
     const view = await load();
     view.sort.field = 'manual';

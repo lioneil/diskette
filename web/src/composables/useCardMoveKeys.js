@@ -29,7 +29,7 @@ export const useCardMoveKeys = () => {
 
   const moveWithin = (code, column, shown, key) => {
     if (sort.field !== 'manual') {
-      announce('Switch to Manual order to reorder');
+      announce('Switch to Planning order to reorder');
       return false;
     }
     const i = shown.indexOf(code);
