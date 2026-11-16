@@ -27,13 +27,12 @@ const stepIn = (list, el, key) => {
  *   total: import('vue').ComputedRef<number>,
  *   line: import('vue').ComputedRef<string>,
  *   percent: import('vue').ComputedRef<number>,
- *   isDone: (ticket: object) => boolean,
  *   isTabbable: (code: string) => boolean,
  *   onFocusin: (e: FocusEvent) => void,
  *   onKeydown: (e: KeyboardEvent) => void,
  * }} The epic's tickets in display order, how many there are, the progress line ("2 of 5 tickets done, 8 of 17 points"),
- *   the share done as a whole percent, whether a ticket is in a resolved column, whether a ticket's row takes Tab, and
- *   the focus and key handlers of the list element.
+ *   the share done as a whole percent, whether a ticket's row takes Tab, and the focus and key handlers of the list
+ *   element.
  */
 export const useEpicTickets = (code) => {
   const { isResolved } = useBoard();
@@ -58,8 +57,6 @@ export const useEpicTickets = (code) => {
     return `${done} of ${count(total.value, 'ticket')} done, ${donePoints} of ${count(totalPoints, 'point')}`;
   });
 
-  const isDone = (ticket) => isResolved(ticket.column);
-
   const isTabbable = (ticketCode) => {
     const codes = rows.value.map((t) => t.code);
     return (codes.includes(current.value) ? current.value : codes[0]) === ticketCode;
@@ -79,5 +76,5 @@ export const useEpicTickets = (code) => {
     /** @type {HTMLElement | undefined} */ (stepIn(list, el, e.key))?.focus();
   };
 
-  return { rows, total, line, percent, isDone, isTabbable, onFocusin, onKeydown };
+  return { rows, total, line, percent, isTabbable, onFocusin, onKeydown };
 };

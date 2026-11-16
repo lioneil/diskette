@@ -70,12 +70,6 @@ describe('the rows of an epic', () => {
     expect(total.value).toBe(1);
   });
 
-  it('marks a ticket in a resolved column as done', async () => {
-    const { isDone } = await load();
-    expect(isDone(ticket('T-1', { column: 'done' }))).toBe(true);
-    expect(isDone(ticket('T-2'))).toBe(false);
-  });
-
   it("reads the progress line with the epic's own numbers", async () => {
     const open = [3, 3, 10].map((points, i) => ticket(`O-${i}`, { points }));
     const done = [5, 5, 3, 0].map((points, i) => ticket(`D-${i}`, { points, column: 'done' }));
