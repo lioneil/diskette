@@ -271,6 +271,11 @@ describe('PlanningEpics', () => {
     expect(root.querySelector('.planning-epics-count')).toBeNull();
   });
 
+  it('draws no count when the load failed', async () => {
+    await mount({ state: 'error' });
+    expect(root.querySelector('.planning-epics-count')).toBeNull();
+  });
+
   it('reads points with their unit', async () => {
     await mount({ all: [...tickets(), task('T-8', { parent: 'E-3', points: 1, sprint: undefined, rank: 8 })] });
     expect(squash(root.querySelector('[data-epic-item="E-3"]'))).toContain('0 of 1 ticket done, 0 of 1 point');

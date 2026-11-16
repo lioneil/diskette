@@ -60,7 +60,9 @@ const { isWorking, retry } = useRetryButton(() => emit('retry'));
   >
     <Flex align="center" gap="none" class="planning-epics-header">
       <h2 class="planning-epics-title">Epics</h2>
-      <Badge v-if="props.state !== 'loading'" class="planning-epics-count">{{ countText }}</Badge>
+      <Badge v-if="props.state !== 'loading' && props.state !== 'error'" class="planning-epics-count">{{
+        countText
+      }}</Badge>
       <SearchInput
         v-if="props.state !== 'loading' && props.state !== 'error' && !none"
         v-model="text"
