@@ -433,3 +433,20 @@ func TestTicketUpdateClearsThePoints(t *testing.T) {
 		t.Errorf("clear: %v", got)
 	}
 }
+
+func TestSprintAddRefusesAnEpic(t *testing.T) {
+	svc, cs := connect(t)
+	epic, err := svc.Create(domain.NewTicket{Title: "Checkout", Type: "epic"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	sprint, err := svc.NewSprint(domain.SprintInput{Name: "One"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	got, isError := call(t, cs, "sprint_add", map[string]any{"sprint": sprint.Code, "codes": []string{epic.Code}})
+	e, _ := got.(map[string]any)["error"].(map[string]any)
+	if !isError || e["message"] != epic.Code+" is an epic" {
+		t.Errorf("sprint_add an epic: %v", got)
+	}
+}

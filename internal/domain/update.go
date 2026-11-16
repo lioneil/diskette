@@ -74,6 +74,13 @@ func (s *Service) Update(code string, e Edit) (api.Ticket, error) {
 				return err
 			}
 		}
+		sprintNow := d.Get("sprint")
+		if e.Sprint != nil {
+			sprintNow = *e.Sprint
+		}
+		if err := sprintRule(code, d.Get("type"), typ, d.Get("sprint"), sprintNow); err != nil {
+			return err
+		}
 		sprintChanges := e.Sprint != nil && *e.Sprint != d.Get("sprint")
 		target := d.Get("sprint")
 		if e.Sprint != nil {

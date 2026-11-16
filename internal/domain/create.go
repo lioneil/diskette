@@ -43,6 +43,9 @@ func (s *Service) Create(in NewTicket) (api.Ticket, error) {
 		if err := first(checkTitle(in.Title), s.checkType(in.Type), checkPriority(in.Priority), s.checkAssignee(in.Assignee), checkDue(in.Due), checkPoints(in.Points), s.checkParent(in.Parent, in.Type), s.checkColumn(in.Column)); err != nil {
 			return err
 		}
+		if err := sprintRule("", "", in.Type, "", in.Sprint); err != nil {
+			return err
+		}
 		reporter := ""
 		if me, err := s.Me(); err == nil {
 			reporter = me.Handle

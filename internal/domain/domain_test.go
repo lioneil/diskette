@@ -2652,3 +2652,109 @@ func TestAProjectDocSkeletonOverridesTheBuiltIn(t *testing.T) {
 		t.Errorf("empty override %q %v", read(t, s, empty.Path), err)
 	}
 }
+
+func TestSprintAddRefusesAnEpicAndWritesNothing(t *testing.T) {
+	s := setup(t)
+	one, err := s.NewSprint(SprintInput{Name: "One"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	feature, err := s.Create(NewTicket{Title: "F"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	epic, err := s.Create(NewTicket{Title: "E", Type: "epic"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	before := snapshot(t, s)
+	_, err = s.AddToSprint(one.Code, []string{feature.Code, epic.Code})
+	wantRefusal(t, err, epic.Code+" is an epic", "put its tickets in the sprint instead")
+	if got := changed(before, snapshot(t, s)); len(got) != 0 {
+		t.Errorf("changed %v", got)
+	}
+}
+
+func TestCreateRefusesAnEpicWithASprint(t *testing.T) {
+	s := setup(t)
+	one, err := s.NewSprint(SprintInput{Name: "One"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	_, err = s.Create(NewTicket{Title: "E", Type: "epic", Sprint: one.Code})
+	wantRefusal(t, err, "an epic cannot join a sprint", "put its tickets in the sprint instead")
+}
+
+func TestEditRefusesASprintOnAnEpic(t *testing.T) {
+	s := setup(t)
+	one, err := s.NewSprint(SprintInput{Name: "One"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	epic, err := s.Create(NewTicket{Title: "E", Type: "epic"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	_, err = s.Update(epic.Code, Edit{Sprint: str(one.Code)})
+	wantRefusal(t, err, epic.Code+" is an epic", "put its tickets in the sprint instead")
+}
+
+func TestEditRefusesTheEpicTypeInASprint(t *testing.T) {
+	s := setup(t)
+	one, err := s.NewSprint(SprintInput{Name: "One"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	f, err := s.Create(NewTicket{Title: "F", Sprint: one.Code})
+	if err != nil {
+		t.Fatal(err)
+	}
+	_, err = s.Update(f.Code, Edit{Type: str("epic")})
+	wantRefusal(t, err, f.Code+" is in "+one.Code, "take it out of the sprint first")
+}
+
+func TestEditToEpicThatClearsTheSprintSaves(t *testing.T) {
+	s := setup(t)
+	one, err := s.NewSprint(SprintInput{Name: "One"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	f, err := s.Create(NewTicket{Title: "F", Sprint: one.Code})
+	if err != nil {
+		t.Fatal(err)
+	}
+	got, err := s.Update(f.Code, Edit{Type: str("epic"), Sprint: str("")})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got.Type != "epic" || got.Sprint != "" {
+		t.Errorf("type %q sprint %q", got.Type, got.Sprint)
+	}
+}
+
+func TestUnrelatedEditOnAnEpicInASprintSaves(t *testing.T) {
+	s := setup(t)
+	one, err := s.NewSprint(SprintInput{Name: "One"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	epic, err := s.Create(NewTicket{Title: "E", Type: "epic"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	path := filepath.Join(s.Config().Dir, filepath.FromSlash(epic.Path))
+	data, err := os.ReadFile(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	text := strings.Replace(string(data), "type: epic\n", "type: epic\nsprint: "+one.Code+"\n", 1)
+	if text == string(data) {
+		t.Fatal("sprint line not added")
+	}
+	if err := os.WriteFile(path, []byte(text), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := s.Update(epic.Code, Edit{Title: str("Renamed")}); err != nil {
+		t.Fatal(err)
+	}
+}
