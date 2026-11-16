@@ -151,7 +151,6 @@ const wire = () => {
  *   sort: { field: string, direction: 'asc' | 'desc', doneLast: boolean },
  *   menus: import('vue').ComputedRef<{ key: string, label: string, options: { value: string, label: string, prio?: string, handle?: string, nobody?: boolean }[] }[]>,
  *   anyMenuFilter: import('vue').ComputedRef<boolean>,
- *   toggleEpic: (code: string) => void,
  *   clear: () => void,
  *   sortItems: import('vue').ComputedRef<object[]>,
  *   sortLabel: import('vue').ComputedRef<string>,
@@ -240,10 +239,6 @@ export const usePlanningView = () => {
     ];
   });
 
-  const toggleEpic = (code) => {
-    filters.epic = filters.epic.includes(code) ? filters.epic.filter((c) => c !== code) : [...filters.epic, code];
-  };
-
   const anyMenuFilter = computed(() => Object.keys(DEFAULT_FILTERS).some((k) => filters[k].length));
 
   return {
@@ -251,7 +246,6 @@ export const usePlanningView = () => {
     sort,
     menus,
     anyMenuFilter,
-    toggleEpic,
     clear,
     sortItems,
     sortLabel,

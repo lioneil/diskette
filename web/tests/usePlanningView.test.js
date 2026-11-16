@@ -239,14 +239,6 @@ describe('usePlanningView', () => {
       expect(menus.value.find((m) => m.key === 'epic').options.at(-1)).toEqual({ value: 'E-9', label: 'E-9' });
     });
 
-    it('toggleEpic adds and removes a code', async () => {
-      const { filters, toggleEpic } = await withEpics();
-      toggleEpic('E-2');
-      expect(filters.epic).toEqual(['E-2']);
-      toggleEpic('E-2');
-      expect(filters.epic).toEqual([]);
-    });
-
     it('clear empties the Epic filter with the others', async () => {
       const { filters, clear } = await withEpics();
       filters.epic = ['E-1'];

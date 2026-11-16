@@ -366,7 +366,7 @@ describe('PlanningMainWindow Epics card', () => {
     await mount({ tickets: epicTickets() });
     const { usePlanningView } = await import('@/composables/usePlanningView.js');
     const { usePlanningFilter } = await import('@/composables/usePlanningFilter.js');
-    usePlanningView().toggleEpic('E-1');
+    usePlanningView().filters.epic = ['E-1'];
     usePlanningFilter().text.value = 'zzz';
     await nextTick();
     buttonNamed('Clear filters').click();
