@@ -156,7 +156,7 @@ describe('PlanningEpics', () => {
     expect(emitted).toEqual([['open', 'E-2']]);
   });
 
-  it('opens the epic on Enter and Space once each, leaving the keys to the button', async () => {
+  it('leaves Enter and Space to the button', async () => {
     await mount();
     for (const key of ['Enter', ' ']) {
       const e = new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true });
@@ -188,6 +188,7 @@ describe('PlanningEpics', () => {
   it('shows the New epic button for a writer', async () => {
     await mount();
     expect(plus().getAttribute('title')).toBe('New epic');
+    expect(plus().getAttribute('aria-keyshortcuts')).toBe('Shift+N');
     const count = root.querySelector('.planning-epics-count');
     expect(count.compareDocumentPosition(plus()) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });
@@ -195,6 +196,8 @@ describe('PlanningEpics', () => {
   it('shows no New epic button for a viewer', async () => {
     await mount({ canWrite: false });
     expect(plus()).toBeNull();
+    app.unmount();
+    root.remove();
     await mount({ canWrite: false, all: [] });
     expect(plus()).toBeNull();
   });
@@ -218,7 +221,7 @@ describe('PlanningEpics', () => {
     expect(root.querySelector('.planning-epics-count').textContent).toBe('5');
   });
 
-  it('names each epic from its code and title only', async () => {
+  it('shows the code and title in the epic button', async () => {
     await mount();
     expect(squash(head('E-1'))).toContain('E-1');
     expect(squash(head('E-1'))).toContain('Plan sprints');

@@ -29,7 +29,10 @@ const props = defineProps({
     type: /** @type {import('vue').PropType<'loading' | 'error' | 'empty' | 'ready'>} */ (String),
     required: true,
   },
-  /** Whether the card is the body of a sheet: no border or radius, no landmark, the New epic button asks the sheet to open it, and the `actions` slot follows that button. */
+  /**
+   * Whether the card is the body of a sheet: no border or radius, no landmark, the New epic button asks the sheet to
+   * open it, and the `actions` slot follows that button.
+   */
   sheet: { type: Boolean, default: false },
 });
 
@@ -67,6 +70,7 @@ const { isWorking, retry } = useRetryButton(() => emit('retry'));
           v-if="canWrite && props.state !== 'loading' && props.state !== 'error'"
           icon
           aria-label="New epic"
+          aria-keyshortcuts="Shift+N"
           title="New epic"
           @click="onNew"
         >
@@ -111,7 +115,7 @@ const { isWorking, retry } = useRetryButton(() => emit('retry'));
 </template>
 
 <style scoped>
-/* Fills the page's side column or the sheet, and shrinks below its field's own width to fit them */
+/* Fills the page's side column or the sheet, and shrinks below its content's width to fit them */
 .planning-epics {
   display: flex;
   flex: 1;
@@ -152,7 +156,7 @@ const { isWorking, retry } = useRetryButton(() => emit('retry'));
 }
 
 .planning-epics-done {
-  margin: 8px 0;
+  margin: 8px 0 0;
   letter-spacing: 0.03em;
   text-transform: uppercase;
   color: var(--text-dim);
