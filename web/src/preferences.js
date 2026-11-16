@@ -27,4 +27,6 @@ export const PREFERENCES = Object.freeze({
   planningCollapsed: 'diskette.planning.collapsed',
   // whether the Closed sprints toggle on the Planning page is open
   planningClosed: 'diskette.planning.closed',
+  // the epics the Epics card on the Planning page has expanded and whether its Done heading is open, by project folder
+  planningEpics: 'diskette.planning.epics',
 });
