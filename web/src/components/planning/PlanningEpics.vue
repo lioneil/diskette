@@ -5,23 +5,23 @@ import Flex from '@/components/containers/Flex.vue';
 import List from '@/components/containers/List.vue';
 import Sheet from '@/components/containers/Sheet.vue';
 import Button from '@/components/controls/Button.vue';
-import SearchInput from '@/components/controls/SearchInput.vue';
 import Badge from '@/components/feedback/Badge.vue';
 import EmptyMessage from '@/components/feedback/EmptyMessage.vue';
 import EmptyState from '@/components/feedback/EmptyState.vue';
 import SkeletonLines from '@/components/feedback/SkeletonLines.vue';
 import IconChevronDown from '@/components/icons/IconChevronDown.vue';
+import IconPlus from '@/components/icons/IconPlus.vue';
 import PlanningEpic from '@/components/planning/PlanningEpic.vue';
+import { useMeta } from '@/composables/useMeta.js';
 import { usePlanningEpics } from '@/composables/usePlanningEpics.js';
 import { usePlanningEpicsNavigation } from '@/composables/usePlanningEpicsNavigation.js';
 import { usePlanningEpicsOpen } from '@/composables/usePlanningEpicsOpen.js';
-import { usePlanningView } from '@/composables/usePlanningView.js';
 import { useRetryButton } from '@/composables/useRetryButton.js';
 
 /**
  * The Epics card of the Planning page, and the body of its sheets: a header row with the title, the number of epics and
- * the Filter epics field, and under it a tree of the open epics, the Done heading with the done ones, and the loading,
- * error, empty and no-match states. The scroll area scrolls on its own. In a sheet the card draws no border or radius.
+ * the New epic button, and under it a list of the open epics, the Done heading with the done ones, and the loading,
+ * error and empty states. The scroll area scrolls on its own. In a sheet the card draws no border or radius.
  */
 const props = defineProps({
   /** The page's state: `loading`, `error`, `empty` (no sprint, the card still shows) or `ready`. */
@@ -29,23 +29,22 @@ const props = defineProps({
     type: /** @type {import('vue').PropType<'loading' | 'error' | 'empty' | 'ready'>} */ (String),
     required: true,
   },
-  /** Whether the card is the body of a sheet: no border or radius, no landmark, and the `actions` slot after the field. */
+  /** Whether the card is the body of a sheet: no border or radius, no landmark, the New epic button asks the sheet to open it, and the `actions` slot follows that button. */
   sheet: { type: Boolean, default: false },
 });
 
 /**
- * Retry was pressed in the error state, or a ticket line of an epic was picked.
+ * Retry was pressed in the error state, an epic was picked, or New epic was pressed in a sheet.
  *
- * @type {{ (e: 'retry'): void, (e: 'open', code: string): void }}
+ * @type {{ (e: 'retry'): void, (e: 'open', code: string): void, (e: 'new'): void }}
  */
-const emit = defineEmits(['retry', 'open']);
+const emit = defineEmits(['retry', 'open', 'new']);
 
 const id = useId();
-const { done, shownOpen, shownDone, text, countText, doneShown, toggleDone, isExpanded, toggle, noMatch, none } =
-  usePlanningEpics();
+const { open, done, epics, doneShown, toggleDone, none } = usePlanningEpics();
 const { isTabbable, onKeydown, onFocusin } = usePlanningEpicsNavigation();
-const { onOpen } = usePlanningEpicsOpen(props, emit);
-const { filters, toggleEpic } = usePlanningView();
+const { onOpen, onNew } = usePlanningEpicsOpen(props, emit);
+const { canWrite } = useMeta();
 const { isWorking, retry } = useRetryButton(() => emit('retry'));
 </script>
 
@@ -61,18 +60,18 @@ const { isWorking, retry } = useRetryButton(() => emit('retry'));
     <Flex align="center" gap="none" class="planning-epics-header">
       <h2 class="planning-epics-title">Epics</h2>
       <Badge v-if="props.state !== 'loading' && props.state !== 'error'" class="planning-epics-count">{{
-        countText
+        String(epics.length)
       }}</Badge>
-      <SearchInput
-        v-if="props.state !== 'loading' && props.state !== 'error' && !none"
-        v-model="text"
-        label="Filter epics"
-        placeholder="Filter epics"
-        clearable
-        :shortcut="false"
-        class="planning-epics-field"
-      />
-      <Flex v-if="$slots.actions" gap="none" class="planning-epics-actions">
+      <Flex gap="none" class="planning-epics-actions">
+        <Button
+          v-if="canWrite && props.state !== 'loading' && props.state !== 'error'"
+          icon
+          aria-label="New epic"
+          title="New epic"
+          @click="onNew"
+        >
+          <IconPlus size="default" />
+        </Button>
         <slot name="actions" />
       </Flex>
     </Flex>
@@ -86,23 +85,12 @@ const { isWorking, retry } = useRetryButton(() => emit('retry'));
         </template>
       </EmptyState>
       <EmptyMessage v-else-if="none" centered>No epics yet.</EmptyMessage>
-      <EmptyMessage v-else-if="noMatch" centered>No epics match.</EmptyMessage>
       <Block v-else @keydown="onKeydown" @focusin="onFocusin">
-        <List role="tree" aria-label="Epics" gap="none">
-          <PlanningEpic
-            v-for="e in shownOpen"
-            :key="e.code"
-            :epic="e"
-            :tabbable="isTabbable(e.code)"
-            :picked="filters.epic.includes(e.code)"
-            :expanded="isExpanded(e.code)"
-            @toggle="toggle(e.code)"
-            @pick="toggleEpic(e.code)"
-            @open="onOpen"
-          />
+        <List role="list" aria-label="Epics" gap="x-small" data-epic-list>
+          <PlanningEpic v-for="e in open" :key="e.code" :epic="e" :tabbable="isTabbable(e.code)" @open="onOpen" />
         </List>
         <Button
-          v-if="shownDone.length"
+          v-if="done.length"
           variant="ghost"
           size="x-small"
           class="planning-epics-done"
@@ -114,18 +102,8 @@ const { isWorking, retry } = useRetryButton(() => emit('retry'));
           Done
           <Badge>{{ done.length }}</Badge>
         </Button>
-        <List v-if="shownDone.length && doneShown" :id="id" role="tree" aria-label="Done epics" gap="none">
-          <PlanningEpic
-            v-for="e in shownDone"
-            :key="e.code"
-            :epic="e"
-            :tabbable="isTabbable(e.code)"
-            :picked="filters.epic.includes(e.code)"
-            :expanded="isExpanded(e.code)"
-            @toggle="toggle(e.code)"
-            @pick="toggleEpic(e.code)"
-            @open="onOpen"
-          />
+        <List v-if="done.length && doneShown" :id="id" role="list" aria-label="Done epics" gap="x-small" data-epic-list>
+          <PlanningEpic v-for="e in done" :key="e.code" :epic="e" :tabbable="isTabbable(e.code)" @open="onOpen" />
         </List>
       </Block>
     </Block>
@@ -159,15 +137,7 @@ const { isWorking, retry } = useRetryButton(() => emit('retry'));
   margin-left: 8px;
 }
 
-.planning-epics-field {
-  flex: 1 1 auto;
-  min-width: 0;
-  height: 34px;
-  margin-left: 24px;
-  box-sizing: border-box;
-}
-
-/* The close button of a sheet stays at the right edge, with or without the field, and 8 px from it */
+/* The buttons stay at the right edge, 8 px from the count */
 .planning-epics-actions {
   margin-left: auto;
   padding-left: 8px;

@@ -133,31 +133,31 @@ describe('Planning navigation focus after a ticket opened from the Epics card', 
     scope?.stop();
   });
 
-  const addLine = (code) => {
-    document.body.insertAdjacentHTML('beforeend', `<div data-epic-ticket="${code}" tabindex="-1"></div>`);
+  const addEpic = (code) => {
+    document.body.insertAdjacentHTML('beforeend', `<div data-epic="${code}" tabindex="-1"></div>`);
   };
   const addEpicsButton = () => {
     document.body.insertAdjacentHTML('beforeend', '<button data-epics-button></button>');
   };
   const opener = async () => (await import('@/composables/usePlanningEpicsNavigation.js')).usePlanningEpicsNavigation();
-  const line = (code) => document.querySelector(`[data-epic-ticket="${code}"]`);
+  const epicButton = (code) => document.querySelector(`[data-epic="${code}"]`);
 
-  it("returns focus to the card's ticket line when the drawer opened from it closes", async () => {
+  it("returns focus to the epic's button when the drawer opened from the card closes", async () => {
     await load();
-    addLine('DEV-0010');
+    addEpic('DEV-0010');
     (await opener()).rememberOpener('DEV-0010', 'card');
     await showTickets('DEV-0010');
-    expect(document.activeElement).toBe(line('DEV-0010'));
+    expect(document.activeElement).toBe(epicButton('DEV-0010'));
   });
 
   it('returns focus to the row when the drawer opened from a row closes', async () => {
     await load();
-    addLine('DEV-0010');
+    addEpic('DEV-0010');
     await showTickets('DEV-0010');
     expect(document.activeElement).toBe(row('DEV-0010'));
   });
 
-  it("falls back to the row when the opener's line is gone", async () => {
+  it("falls back to the row when the opener's button is gone", async () => {
     await load();
     (await opener()).rememberOpener('DEV-0010', 'card');
     await showTickets('DEV-0010');
@@ -166,7 +166,7 @@ describe('Planning navigation focus after a ticket opened from the Epics card', 
 
   it('forgets the opener after one close', async () => {
     await load();
-    addLine('DEV-0010');
+    addEpic('DEV-0010');
     (await opener()).rememberOpener('DEV-0010', 'card');
     await showTickets('DEV-0010');
     await showTickets('DEV-0010');
@@ -183,7 +183,7 @@ describe('Planning navigation focus after a ticket opened from the Epics card', 
 
   it('ignores an opener remembered for another ticket', async () => {
     await load();
-    addLine('DEV-0009');
+    addEpic('DEV-0009');
     (await opener()).rememberOpener('DEV-0009', 'card');
     await showTickets('DEV-0010');
     expect(document.activeElement).toBe(row('DEV-0010'));
@@ -198,11 +198,11 @@ describe('Planning navigation focus after a ticket opened from the Epics card', 
     expect(document.activeElement).toBe(row('DEV-0010'));
   });
 
-  it('skips a ticket line that is not laid out', async () => {
+  it('skips an epic button that is not laid out', async () => {
     await load();
-    addLine('DEV-0010');
-    addLine('DEV-0010');
-    const [hidden, shown] = document.querySelectorAll('[data-epic-ticket="DEV-0010"]');
+    addEpic('DEV-0010');
+    addEpic('DEV-0010');
+    const [hidden, shown] = document.querySelectorAll('[data-epic="DEV-0010"]');
     Object.defineProperty(hidden, 'offsetParent', { value: null });
     Object.defineProperty(shown, 'offsetParent', { value: document.body });
     (await opener()).rememberOpener('DEV-0010', 'card');

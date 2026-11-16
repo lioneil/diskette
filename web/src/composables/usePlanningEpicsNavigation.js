@@ -1,13 +1,12 @@
-import { nextTick, ref } from 'vue';
+import { ref } from 'vue';
 import { usePlanningEpics } from '@/composables/usePlanningEpics.js';
 
 const MOVES = new Set(['ArrowDown', 'ArrowUp', 'Home', 'End']);
-const OPENS = new Set(['Enter', 'ArrowRight']);
 
 // The epic last focused. It takes Tab while it is shown; otherwise the first shown epic does.
 const current = ref('');
 
-// The ticket the drawer was last opened on from the Epics card or its sheet, and which of the two it was.
+// The epic the drawer was last opened on from the Epics card or its sheet, and which of the two it was.
 let opener = { code: '', from: '' };
 
 // The element a move key reaches among a list of elements, stopping at the ends.
@@ -20,13 +19,11 @@ const stepIn = (list, el, key) => {
 };
 
 /**
- * The keyboard handling of the Epics card's tree. On an epic, Up, Down, Home and End move among the epics of its list
- * and stop at the ends; Enter and Right open a collapsed epic and move to its first ticket, or keep focus on an epic
- * with none; Left collapses an open epic. On a ticket line, Up, Down, Home and End move among the lines of its own
- * epic, Left goes to the epic and Enter clicks the line. Keys from anything else in the tree, such as the epic's filter
- * button, and keys held with Ctrl, Meta, Alt or Shift are left alone. Exactly one epic takes Tab: the last one focused
- * while it is shown, otherwise the first. The card binds the two handlers on its list area. It also remembers which
- * ticket the drawer was opened on from the card or its sheet, so focus can go back there when the drawer closes.
+ * The keyboard handling of the Epics card's list. On an epic's button, Up, Down, Home and End move among the epics of
+ * its own list (the open ones or the done ones) and stop at the ends. Every other key, Enter and Space included, is
+ * left to the button, and so are keys held with Ctrl, Meta, Alt or Shift. Exactly one epic takes Tab: the last one
+ * focused while it is shown, otherwise the first. The card binds the two handlers on its list area. It also remembers
+ * which ticket the drawer was opened on from the card or its sheet, so focus can go back there when the drawer closes.
  *
  * @returns {{
  *   isTabbable: (code: string) => boolean,
@@ -39,7 +36,7 @@ const stepIn = (list, el, key) => {
  *   not the one remembered, and forgets it.
  */
 export const usePlanningEpicsNavigation = () => {
-  const { visibleCodes, isExpanded, expand, collapse } = usePlanningEpics();
+  const { visibleCodes } = usePlanningEpics();
 
   const isTabbable = (code) => {
     const codes = visibleCodes.value;
@@ -51,54 +48,13 @@ export const usePlanningEpicsNavigation = () => {
     if (code) current.value = code;
   };
 
-  // Focuses the first ticket line of an epic, and keeps focus on the epic when it has none.
-  const enter = (item, head) => {
-    /** @type {HTMLElement | null} */ (item.querySelector('[data-epic-ticket]'))?.focus();
-    if (!item.querySelector('[data-epic-ticket]')) head.focus();
-  };
-
-  const onEpicKey = (head, key) => {
-    const code = head.dataset.epic;
-    if (MOVES.has(key)) {
-      const heads = [...(head.closest('[role="tree"]')?.querySelectorAll('[data-epic]') ?? [])];
-      /** @type {HTMLElement | undefined} */ (stepIn(heads, head, key))?.focus();
-    } else if (OPENS.has(key)) {
-      const item = head.closest('[data-epic-item]');
-      if (isExpanded(code)) enter(item, head);
-      else {
-        expand(code);
-        nextTick(() => enter(item, head));
-      }
-    } else if (key === 'ArrowLeft') {
-      collapse(code);
-    }
-  };
-
-  const onLineKey = (line, key) => {
-    const item = line.closest('[data-epic-item]');
-    if (MOVES.has(key)) {
-      const lines = [...item.querySelectorAll('[data-epic-ticket]')];
-      /** @type {HTMLElement | undefined} */ (stepIn(lines, line, key))?.focus();
-    } else if (key === 'ArrowLeft') {
-      /** @type {HTMLElement | null} */ (item.querySelector('[data-epic]'))?.focus();
-    } else if (key === 'Enter') {
-      line.click();
-    }
-  };
-
   const onKeydown = (e) => {
-    if (e.ctrlKey || e.metaKey || e.altKey || e.shiftKey) return;
+    if (e.ctrlKey || e.metaKey || e.altKey || e.shiftKey || !MOVES.has(e.key)) return;
     const el = e.target;
-    const isHead = el.matches?.('[data-epic]');
-    const isLine = el.matches?.('[data-epic-ticket]');
-    if (!isHead && !isLine) return;
-    const handled = isHead
-      ? MOVES.has(e.key) || OPENS.has(e.key) || e.key === 'ArrowLeft'
-      : MOVES.has(e.key) || e.key === 'ArrowLeft' || e.key === 'Enter';
-    if (!handled) return;
+    if (!el.matches?.('[data-epic]')) return;
     e.preventDefault();
-    if (isHead) onEpicKey(el, e.key);
-    else onLineKey(el, e.key);
+    const list = [...(el.closest('[data-epic-list]')?.querySelectorAll('[data-epic]') ?? [])];
+    /** @type {HTMLElement | undefined} */ (stepIn(list, el, e.key))?.focus();
   };
 
   const rememberOpener = (code, from) => {

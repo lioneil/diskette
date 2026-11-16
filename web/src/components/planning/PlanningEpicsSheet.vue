@@ -26,13 +26,19 @@ const props = defineProps({
 
 /**
  * `close` is sent with whether focus goes back to the Epics button, `retry` when Retry was pressed in the card's error
- * state, and `open` when a ticket line of the card was picked, after the sheet asks to close without taking focus.
+ * state, `new` when its New epic button was pressed, and `open` when an epic of the card was picked, after the sheet
+ * asks to close without taking focus.
  *
- * @type {{ (e: 'close', restoreFocus: boolean): void, (e: 'retry'): void, (e: 'open', code: string): void }}
+ * @type {{
+ *   (e: 'close', restoreFocus: boolean): void,
+ *   (e: 'retry'): void,
+ *   (e: 'open', code: string): void,
+ *   (e: 'new'): void,
+ * }}
  */
-const emit = defineEmits(['close', 'retry', 'open']);
+const emit = defineEmits(['close', 'retry', 'open', 'new']);
 
-const { noHandles, onKeydown, onOpen } = usePlanningEpicsSheet(props, emit);
+const { noHandles, onKeydown, onOpen, onNew } = usePlanningEpicsSheet(props, emit);
 </script>
 
 <template>
@@ -56,7 +62,7 @@ const { noHandles, onKeydown, onOpen } = usePlanningEpicsSheet(props, emit);
         @keydown="onKeydown"
       >
         <SheetGrabber v-if="phone" />
-        <PlanningEpics sheet :state="state" @retry="emit('retry')" @open="onOpen">
+        <PlanningEpics sheet :state="state" @retry="emit('retry')" @open="onOpen" @new="onNew">
           <template #actions>
             <CloseButton data-epics-close label="Close Epics" @click="emit('close', true)" />
           </template>

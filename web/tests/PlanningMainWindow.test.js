@@ -13,8 +13,9 @@ vi.mock('@/composables/useTicketRoute.js', () => ({
 }));
 
 const newTicketIn = vi.hoisted(() => vi.fn());
+const newEpic = vi.hoisted(() => vi.fn());
 vi.mock('@/composables/usePlanningNewTicket.js', () => ({
-  usePlanningNewTicket: () => ({ newTicketIn, newEpic: () => {} }),
+  usePlanningNewTicket: () => ({ newTicketIn, newEpic }),
 }));
 
 let app;
@@ -223,6 +224,7 @@ describe('PlanningMainWindow Epics card', () => {
     main?.remove();
     overlays?.remove();
     planning.state = 'loading';
+    newEpic.mockReset();
   });
 
   it('shows the Epics card beside the groups', async () => {
@@ -288,35 +290,50 @@ describe('PlanningMainWindow Epics card', () => {
     await vi.waitFor(() => expect(document.activeElement).toBe(sheet().querySelector('[data-epics-close]')));
   });
 
-  it('clears the sheet field on Escape and closes the sheet on the next one', async () => {
+  it('closes the sheet on Escape', async () => {
     planning.state = 'ready';
     await mount({ tickets: epicTickets() });
     epicsButton().click();
     await nextTick();
-    const input = sheet().querySelector('input');
-    input.value = 'check';
-    input.dispatchEvent(new Event('input'));
-    await nextTick();
-    const escape = () =>
-      input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }));
-    escape();
-    await nextTick();
-    expect(input.value).toBe('');
-    expect(sheet()).not.toBeNull();
-    escape();
+    press(sheet().querySelector('[data-epic="E-1"]'), 'Escape');
     await vi.waitFor(() => expect(sheet()).toBeNull());
   });
 
-  it('closes the sheet and opens the drawer when a ticket line is picked', async () => {
+  it("closes the sheet and opens the drawer when an epic's button is pressed", async () => {
     planning.state = 'ready';
     await mount({ tickets: epicTickets() });
     epicsButton().click();
     await nextTick();
     sheet().querySelector('[data-epic="E-1"]').click();
-    await nextTick();
-    sheet().querySelector('[data-epic-ticket="PLN-0001"]').click();
     await vi.waitFor(() => expect(sheet()).toBeNull());
-    expect(route.open).toHaveBeenCalledWith('PLN-0001');
+    expect(route.open).toHaveBeenCalledWith('E-1');
+  });
+
+  it('shows the New epic button in the sheet before its close button', async () => {
+    planning.state = 'ready';
+    await mount({ tickets: epicTickets() });
+    epicsButton().click();
+    await nextTick();
+    const add = sheet().querySelector('button[aria-label="New epic"]');
+    const close = sheet().querySelector('[data-epics-close]');
+    expect(add).not.toBeNull();
+    expect(add.compareDocumentPosition(close) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  });
+
+  it("closes the sheet and opens New epic with focus on the Epics button when the sheet's + is pressed", async () => {
+    planning.state = 'ready';
+    let focused;
+    newEpic.mockImplementation(() => {
+      focused = document.activeElement;
+    });
+    await mount({ tickets: epicTickets() });
+    epicsButton().click();
+    await nextTick();
+    sheet().querySelector('button[aria-label="New epic"]').click();
+    await vi.waitFor(() => expect(newEpic).toHaveBeenCalledTimes(1));
+    expect(sheet()).toBeNull();
+    expect(focused).toBe(epicsButton());
+    expect(document.activeElement).toBe(epicsButton());
   });
 
   it('closes the sheet when the area grows wide', async () => {
@@ -330,18 +347,17 @@ describe('PlanningMainWindow Epics card', () => {
     await vi.waitFor(() => expect(sheet()).toBeNull());
   });
 
-  it('lets a read-only viewer expand, filter and pick epics', async () => {
+  it('lets a read-only viewer open epics and shows no + button anywhere', async () => {
     planning.state = 'ready';
     await mount({ canWrite: false, tickets: epicTickets() });
-    const { usePlanningView } = await import('@/composables/usePlanningView.js');
     const side = root.querySelector('.planning-main-window-side');
     side.querySelector('[data-epic="E-1"]').click();
+    expect(route.open).toHaveBeenCalledWith('E-1');
+    expect(side.querySelector('button[aria-label="New epic"]')).toBeNull();
+    expect(root.querySelector('button[aria-label^="New ticket"]')).toBeNull();
+    epicsButton().click();
     await nextTick();
-    expect(side.querySelector('[data-epic-ticket="PLN-0001"]')).not.toBeNull();
-    side.querySelector('[data-epic-pick]').click();
-    await nextTick();
-    expect(usePlanningView().filters.epic).toEqual(['E-1']);
-    expect(side.querySelector('input')).not.toBeNull();
+    expect(sheet().querySelector('button[aria-label="New epic"]')).toBeNull();
     expect(root.querySelector('.planning-main-window-plan')).toBeNull();
   });
 

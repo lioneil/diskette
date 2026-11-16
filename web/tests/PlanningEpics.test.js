@@ -3,6 +3,11 @@ import { createApp, h, nextTick } from 'vue';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import autofocus from '@/directives/autofocus.js';
 
+const newEpic = vi.hoisted(() => vi.fn());
+vi.mock('@/composables/usePlanningNewTicket.js', () => ({
+  usePlanningNewTicket: () => ({ newEpic, newTicketIn: () => {} }),
+}));
+
 let app;
 let root;
 let emitted;
@@ -34,14 +39,14 @@ const tickets = () => [
 ];
 
 // Mounts a fresh card on a project with five epics, with the modules freshly loaded.
-async function mount({ state = 'ready', all = tickets(), sheet = false } = {}) {
+async function mount({ state = 'ready', all = tickets(), sheet = false, canWrite = true } = {}) {
   vi.resetModules();
   localStorage.clear();
   window.matchMedia = () => ({ matches: false, addEventListener: () => {}, removeEventListener: () => {} });
   const { useMeta } = await import('@/composables/useMeta.js');
   useMeta().meta.value = {
     dir: '/work/a',
-    can_write: true,
+    can_write: canWrite,
     columns: [{ name: 'todo' }, { name: 'done', resolved: true }],
     team: [],
   };
@@ -64,6 +69,7 @@ async function mount({ state = 'ready', all = tickets(), sheet = false } = {}) {
         sheet,
         onRetry: () => emitted.push(['retry']),
         onOpen: (code) => emitted.push(['open', code]),
+        onNew: () => emitted.push(['new']),
       }),
   });
   app.directive('autofocus', autofocus);
@@ -73,31 +79,23 @@ async function mount({ state = 'ready', all = tickets(), sheet = false } = {}) {
 
 const heads = () => [...root.querySelectorAll('[data-epic]')];
 const head = (code) => root.querySelector(`[data-epic="${code}"]`);
-const funnel = (code) => root.querySelector(`[data-epic-item="${code}"] [data-epic-pick]`);
 const squash = (el) => el.textContent.replace(/\s+/g, ' ').trim();
 const buttonNamed = (name) => [...root.querySelectorAll('button')].find((b) => squash(b).startsWith(name));
-const type = async (text) => {
-  const input = root.querySelector('input');
-  input.value = text;
-  input.dispatchEvent(new Event('input'));
-  await nextTick();
-};
+const plus = () => root.querySelector('button[aria-label="New epic"]');
 
 describe('PlanningEpics', () => {
   afterEach(() => {
+    newEpic.mockReset();
     app?.unmount();
     root?.remove();
   });
 
-  it('is a complementary landmark named Epics with a tree of epics', async () => {
+  it('is a complementary landmark named Epics with a list of epics', async () => {
     await mount();
     expect(root.querySelector('aside[aria-label="Epics"]')).not.toBeNull();
-    expect(root.querySelector('[role="tree"]')).not.toBeNull();
+    expect(root.querySelector('[role="list"][aria-label="Epics"]')).not.toBeNull();
     expect(heads().length).toBe(4);
-    for (const h of heads()) {
-      expect(h.getAttribute('role')).toBe('treeitem');
-      expect(h.getAttribute('aria-expanded')).toBe('false');
-    }
+    for (const h of heads()) expect(h.tagName).toBe('BUTTON');
   });
 
   it('lists open epics in planning order, then a collapsed Done heading with its count', async () => {
@@ -123,127 +121,99 @@ describe('PlanningEpics', () => {
     expect(bar.getAttribute('aria-hidden')).toBe('true');
   });
 
-  it('names the funnel by state', async () => {
-    await mount();
-    const { usePlanningView } = await import('@/composables/usePlanningView.js');
-    expect(funnel('E-1').getAttribute('aria-label')).toBe('Show only its tickets: E-1');
-    expect(funnel('E-1').getAttribute('aria-pressed')).toBe('false');
-    funnel('E-1').click();
-    await nextTick();
-    expect(funnel('E-1').getAttribute('aria-label')).toBe('Show all tickets: E-1');
-    expect(funnel('E-1').getAttribute('aria-pressed')).toBe('true');
-    expect(usePlanningView().filters.epic).toEqual(['E-1']);
-    expect(head('E-1').getAttribute('aria-expanded')).toBe('false');
-  });
-
-  it('filters by the field and marks the match', async () => {
-    await mount();
-    await type('ship');
-    expect(heads().map((h) => h.dataset.epic)).toEqual(['E-2']);
-    expect(root.querySelectorAll('mark').length).toBe(1);
-    expect(root.querySelector('.planning-epics-count').textContent).toBe('1 of 5');
-  });
-
-  it('opens the Done heading when a done epic matches', async () => {
-    await mount();
-    await type('archive');
-    expect(buttonNamed('Done').getAttribute('aria-expanded')).toBe('true');
-    expect(heads().map((h) => h.dataset.epic)).toEqual(['E-5']);
-    expect(root.querySelector('.planning-epics-count').textContent).toBe('1 of 5');
-  });
-
-  it('reads No epics match. under the field when nothing matches', async () => {
-    await mount();
-    await type('zzz');
-    expect(root.textContent).toContain('No epics match.');
-    expect(root.querySelector('[role="tree"]')).toBeNull();
-    expect(root.querySelector('.planning-epics-count').textContent).toBe('0 of 5');
-  });
-
-  it('reads No epics yet. with no field', async () => {
+  it('reads No epics yet. and shows New epic for a writer', async () => {
     await mount({ all: [task('T-1')] });
     expect(root.querySelector('input')).toBeNull();
     expect(root.textContent).toContain('No epics yet.');
+    expect(plus()).not.toBeNull();
   });
 
   it('shows the header and three placeholders while loading', async () => {
     await mount({ state: 'loading' });
     expect(root.querySelector('aside').getAttribute('aria-busy')).toBe('true');
     expect(root.querySelector('h2').textContent).toBe('Epics');
-    expect(root.querySelector('input')).toBeNull();
     expect(root.querySelectorAll('.skeleton-lines').length).toBe(3);
-    expect(root.querySelector('[role="tree"]')).toBeNull();
+    expect(root.querySelector('[role="list"]')).toBeNull();
+    expect(plus()).toBeNull();
   });
 
   it('shows the error state with Retry', async () => {
     await mount({ state: 'error' });
     expect(root.textContent).toContain('Cannot load the sprints.');
+    expect(plus()).toBeNull();
     buttonNamed('Retry').click();
     expect(emitted).toEqual([['retry']]);
   });
 
-  it('expands an epic into grouped ticket lines', async () => {
+  it('reads 0 of 0 tickets done, 0 of 0 points for an epic with none', async () => {
     await mount();
-    head('E-1').click();
-    await nextTick();
-    expect(head('E-1').getAttribute('aria-expanded')).toBe('true');
-    const item = root.querySelector('[data-epic-item="E-1"]');
-    const names = [...item.querySelectorAll('h3')].map(squash);
-    expect(names).toEqual(['Beta', 'Backlog']);
-    expect(squash(item.querySelector('.planning-epic-ticket-group-state'))).toBe('Active');
-    const line = item.querySelector('[data-epic-ticket="T-3"]');
-    expect(line.getAttribute('role')).toBe('treeitem');
-    expect(line.getAttribute('tabindex')).toBe('-1');
-    expect(squash(line)).toContain('T-3');
-    expect(squash(line)).toContain('Task T-3');
-    expect(squash(line)).toContain('Todo');
-    expect(squash(line)).toContain('5');
+    expect(squash(root.querySelector('[data-epic-item="E-3"]'))).toContain('0 of 0 tickets done, 0 of 0 points');
   });
 
-  it('reads No tickets yet. and 0 of 0 tickets done, 0 of 0 points for an epic with none', async () => {
+  it('opens the epic when its button is pressed', async () => {
     await mount();
-    head('E-3').click();
-    await nextTick();
-    const item = root.querySelector('[data-epic-item="E-3"]');
-    expect(squash(item)).toContain('No tickets yet.');
-    expect(squash(item)).toContain('0 of 0 tickets done, 0 of 0 points');
+    head('E-2').click();
+    expect(emitted).toEqual([['open', 'E-2']]);
   });
 
-  it('opens the ticket when a line is picked', async () => {
+  it('opens the epic on Enter and Space once each, leaving the keys to the button', async () => {
     await mount();
-    head('E-1').click();
-    await nextTick();
-    root.querySelector('[data-epic-ticket="T-2"]').click();
-    expect(emitted).toEqual([['open', 'T-2']]);
+    for (const key of ['Enter', ' ']) {
+      const e = new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true });
+      head('E-1').dispatchEvent(e);
+      expect(e.defaultPrevented).toBe(false);
+    }
+    // A real button turns each of these keys into one click; the list adds none.
+    expect(emitted).toEqual([]);
   });
 
-  it('takes no key for the slash', async () => {
+  it('puts the New epic button, then one Tab stop for the epics, then the Done heading in Tab order', async () => {
     await mount();
-    const input = root.querySelector('input');
-    expect(input.getAttribute('aria-keyshortcuts')).toBeNull();
-    document.dispatchEvent(new KeyboardEvent('keydown', { key: '/', bubbles: true }));
-    expect(document.activeElement).not.toBe(input);
-  });
-
-  it("has one Tab stop for the epics, with the focused epic's funnel and Closed sprints fold after it", async () => {
-    await mount({ all: [...tickets(), task('T-7', { sprint: 'SP-A', rank: 7 })] });
-    head('E-1').click();
-    await nextTick();
-    const stops = [...root.querySelectorAll('[role="tree"] *')].filter((el) => el.tabIndex === 0);
+    const stops = [...root.querySelectorAll('button')].filter((el) => el.tabIndex === 0);
+    expect(stops[0]).toBe(plus());
+    expect(stops[1]).toBe(head('E-1'));
+    expect(squash(stops[2])).toContain('Done');
     expect(stops.length).toBe(3);
-    expect(stops[0]).toBe(head('E-1'));
-    expect(stops[1]).toBe(funnel('E-1'));
-    expect(squash(stops[2])).toContain('Closed sprints');
-    for (const code of ['E-2', 'E-3', 'E-4']) expect(funnel(code).tabIndex).toBe(-1);
+    for (const code of ['E-2', 'E-3', 'E-4']) expect(head(code).tabIndex).toBe(-1);
+  });
+
+  it('shows the New epic button for a writer', async () => {
+    await mount();
+    expect(plus().getAttribute('title')).toBe('New epic');
+    const count = root.querySelector('.planning-epics-count');
+    expect(count.compareDocumentPosition(plus()) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  });
+
+  it('shows no New epic button for a viewer', async () => {
+    await mount({ canWrite: false });
+    expect(plus()).toBeNull();
+    await mount({ canWrite: false, all: [] });
+    expect(plus()).toBeNull();
+  });
+
+  it('opens New epic when the + is pressed', async () => {
+    await mount();
+    plus().click();
+    expect(newEpic).toHaveBeenCalledTimes(1);
+    expect(emitted).toEqual([]);
+  });
+
+  it('asks the sheet to open New epic when its + is pressed', async () => {
+    await mount({ sheet: true });
+    plus().click();
+    expect(emitted).toEqual([['new']]);
+    expect(newEpic).not.toHaveBeenCalled();
+  });
+
+  it('reads the count of every epic, open and done', async () => {
+    await mount();
+    expect(root.querySelector('.planning-epics-count').textContent).toBe('5');
   });
 
   it('names each epic from its code and title only', async () => {
     await mount();
-    head('E-1').click();
-    await nextTick();
-    const ids = head('E-1').getAttribute('aria-labelledby').split(' ');
-    const names = ids.map((id) => squash(root.querySelector(`[id="${id}"]`)));
-    expect(names).toEqual(['E-1', 'Plan sprints']);
+    expect(squash(head('E-1'))).toContain('E-1');
+    expect(squash(head('E-1'))).toContain('Plan sprints');
   });
 
   it('names the card Epics outside a sheet only', async () => {
@@ -269,21 +239,18 @@ describe('PlanningEpics', () => {
   it('draws no count while loading', async () => {
     await mount({ state: 'loading' });
     expect(root.querySelector('.planning-epics-count')).toBeNull();
+    expect(plus()).toBeNull();
   });
 
   it('draws no count when the load failed', async () => {
     await mount({ state: 'error' });
     expect(root.querySelector('.planning-epics-count')).toBeNull();
+    expect(plus()).toBeNull();
   });
 
   it('reads points with their unit', async () => {
     await mount({ all: [...tickets(), task('T-8', { parent: 'E-3', points: 1, sprint: undefined, rank: 8 })] });
     expect(squash(root.querySelector('[data-epic-item="E-3"]'))).toContain('0 of 1 ticket done, 0 of 1 point');
     expect(squash(root.querySelector('[data-epic-item="E-3"]'))).not.toContain('1 points');
-    head('E-1').click();
-    await nextTick();
-    const badge = root.querySelector('[data-epic-ticket="T-3"] .planning-epic-ticket-points');
-    expect(squash(badge)).toBe('5 points');
-    expect(badge.getAttribute('title')).toBe('5 points');
   });
 });

@@ -7,8 +7,8 @@ const KEYS = new Set(['ArrowUp', 'ArrowDown', 'Home', 'End']);
 
 /**
  * The keyboard handling of the Planning rows: arrow keys, Home and End between rows, the remembered Tab stop, and
- * focus back when the ticket drawer closes: on the Epics button when the drawer was opened from a sheet's ticket line,
- * on the card's line of the ticket when it was opened from the card, and otherwise on the row of the ticket the drawer
+ * focus back when the ticket drawer closes: on the Epics button when the drawer was opened from a sheet's epic,
+ * on the card's button of the epic when it was opened from the card, and otherwise on the row of the ticket the drawer
  * shows, or when that ticket has no row, the row of the ticket it opened on, or when neither has a row, the row that
  * takes Tab. A row's actions
  * button belongs to the row for the Tab stop and takes no arrow keys. Enter and Space open the ticket through the
@@ -59,14 +59,14 @@ export const usePlanningNavigation = () => {
     button?.focus();
     return Boolean(button) && document.activeElement === button;
   };
-  // The card's line of a ticket, skipping the card that is hidden because the page is narrow.
-  const focusLine = (ticket) => {
-    const lines = [...document.querySelectorAll(`[data-epic-ticket="${ticket}"]`)];
-    const line = /** @type {HTMLElement | undefined} */ (
-      lines.find((el) => /** @type {HTMLElement} */ (el).offsetParent !== null)
+  // The card's button of an epic, skipping the card that is hidden because the page is narrow.
+  const focusEpic = (epic) => {
+    const buttons = [...document.querySelectorAll(`[data-epic="${epic}"]`)];
+    const button = /** @type {HTMLElement | undefined} */ (
+      buttons.find((el) => /** @type {HTMLElement} */ (el).offsetParent !== null)
     );
-    line?.focus();
-    return Boolean(line);
+    button?.focus();
+    return Boolean(button);
   };
 
   // The ticket the drawer opened on: its row takes focus when the drawer closes on a ticket that has no row.
@@ -79,7 +79,7 @@ export const usePlanningNavigation = () => {
       nextTick(
         () =>
           (from === 'sheet' && focusEpicsButton()) ||
-          (from === 'card' && focusLine(was)) ||
+          (from === 'card' && focusEpic(was)) ||
           focusRow(was) ||
           focusRow(opened) ||
           /** @type {HTMLElement | null} */ (document.querySelector('[data-row][tabindex="0"]'))?.focus(),
