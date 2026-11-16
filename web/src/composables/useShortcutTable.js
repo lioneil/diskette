@@ -64,6 +64,7 @@ const GROUPS = [
       { keys: ['L'], label: 'Edit the labels', key: 'l', action: 'labels', write: true },
       { keys: ['Y'], label: 'Copy the link', key: 'y', action: 'copyLink' },
       { keys: ['Shift', 'Y'], label: 'Copy the file path', key: 'Y', action: 'copyPath' },
+      { keys: ['Shift', 'C'], label: 'New ticket in this epic', key: 'C', action: 'newTicketInEpic', write: true },
       { keys: ['.'], label: 'Open more actions', key: '.', action: 'more' },
       // Escape runs with the ticket drawer's own Escape handler, so it has no action here.
       { keys: ['Esc'], label: 'Close the document, then the ticket' },

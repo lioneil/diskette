@@ -82,6 +82,17 @@ describe('the shortcut table', () => {
     expect(findRow('drawer', key('p', { ctrlKey: true }))).toBeUndefined();
   });
 
+  it('finds Shift+C as New ticket in this epic in the drawer and plain c as none', () => {
+    expect(findRow('drawer', key('C', { shiftKey: true }))?.action).toBe('newTicketInEpic');
+    expect(findRow('drawer', key('c'))).toBeUndefined();
+    expect(findRow('board', key('c'))?.action).toBe('newTicket');
+  });
+
+  it('lists the row for a writer only', () => {
+    expect(visibleGroups(true)[3].rows.map((r) => r.label)).toContain('New ticket in this epic');
+    expect(visibleGroups(false)[2].rows.map((r) => r.label)).not.toContain('New ticket in this epic');
+  });
+
   it('lists the groups in the order the modal shows them', () => {
     expect(visibleGroups(true).map((g) => g.title)).toEqual([
       'On the board',
@@ -92,11 +103,12 @@ describe('the shortcut table', () => {
   });
 
   it('lists the drawer group, and leaves its write rows out for a viewer without write access', () => {
-    expect(visibleGroups(true)[3].rows).toHaveLength(15);
+    expect(visibleGroups(true)[3].rows).toHaveLength(16);
     const labels = visibleGroups(false)[2].rows.map((r) => r.label);
     expect(labels).not.toContain('Edit the description');
     expect(labels).not.toContain('Move to another column');
     expect(labels).toContain('Read the spec');
+    expect(labels).not.toContain('New ticket in this epic');
     expect(labels).toHaveLength(8);
   });
 });

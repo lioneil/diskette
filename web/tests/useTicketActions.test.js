@@ -1,12 +1,27 @@
-import { ref } from 'vue';
+import { nextTick, ref } from 'vue';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-const fake = vi.hoisted(() => ({ canWrite: null, ask: null, close: null, copyPath: null, copyTicketLink: null }));
+const fake = vi.hoisted(() => ({
+  open: null,
+  expand: null,
+  canWrite: null,
+  ask: null,
+  close: null,
+  copyPath: null,
+  copyTicketLink: null,
+}));
 vi.mock('@/composables/useMeta.js', () => ({ useMeta: () => ({ canWrite: fake.canWrite }) }));
 vi.mock('@/composables/useConfirmDialog.js', () => ({ useConfirmDialog: () => ({ ask: (o) => fake.ask(o) }) }));
 vi.mock('@/composables/useTicketRoute.js', () => ({ useTicketRoute: () => ({ close: () => fake.close() }) }));
 vi.mock('@/composables/useClipboard.js', () => ({
   useClipboard: () => ({ copyPath: (p) => fake.copyPath(p), copyTicketLink: (c) => fake.copyTicketLink(c) }),
+}));
+
+vi.mock('@/composables/useNewTicketModal.js', () => ({
+  useNewTicketModal: () => ({ open: (...a) => fake.open(...a) }),
+}));
+vi.mock('@/composables/useDrawerCollapse.js', () => ({
+  useDrawerCollapse: () => ({ expand: (...a) => fake.expand(...a) }),
 }));
 
 import { useTicketActions } from '@/composables/useTicketActions.js';
@@ -15,6 +30,7 @@ const TICKET = {
   code: 'DEV-0033',
   path: 'docs/dev/done/DEV-0033/DEV-0033-ticket-show-the-active-sprint-on-the-web-board.md',
 };
+const EPIC = { ...TICKET, type: 'epic' };
 const writes = { archive: vi.fn(async () => true), remove: vi.fn(async () => true) };
 const els = () => ({ menu: ref({ show: vi.fn() }), trigger: ref({ $el: { tagName: 'BUTTON' } }) });
 
@@ -25,6 +41,8 @@ describe('the more actions menu', () => {
     fake.close = vi.fn();
     fake.copyPath = vi.fn();
     fake.copyTicketLink = vi.fn();
+    fake.open = vi.fn();
+    fake.expand = vi.fn();
   });
 
   it('offers the copy items, then archive and delete with write access', () => {
@@ -37,6 +55,33 @@ describe('the more actions menu', () => {
     expect(useTicketActions(TICKET, writes, els()).items.value.map((i) => i.key)).toEqual(['link', 'path']);
     fake.canWrite.value = true;
     expect(useTicketActions(TICKET, null, els()).items.value.map((i) => i.key)).toEqual(['link', 'path']);
+  });
+
+  it('offers New ticket in this epic first for an epic with write access', () => {
+    const { items } = useTicketActions(EPIC, writes, els());
+    expect(items.value.map((i) => i.key)).toEqual(['newTicket', 'link', 'path', 'archive', 'delete']);
+  });
+
+  it('leaves it out for another type, for a viewer and without a write store', () => {
+    const feature = { ...TICKET, type: 'feature' };
+    expect(useTicketActions(feature, writes, els()).items.value.map((i) => i.key)).not.toContain('newTicket');
+    expect(useTicketActions(EPIC, null, els()).items.value.map((i) => i.key)).not.toContain('newTicket');
+    fake.canWrite.value = false;
+    expect(useTicketActions(EPIC, writes, els()).items.value.map((i) => i.key)).not.toContain('newTicket');
+  });
+
+  it('opens the modal with the epic fixed once the menu has closed', async () => {
+    const pending = useTicketActions(EPIC, writes, els()).run('newTicket');
+    expect(fake.open).not.toHaveBeenCalled();
+    await pending;
+    await nextTick();
+    expect(fake.open).toHaveBeenCalledWith('', { parent: 'DEV-0033' });
+  });
+
+  it('expands the Tickets section before it opens the modal', async () => {
+    await useTicketActions(EPIC, writes, els()).run('newTicket');
+    expect(fake.expand).toHaveBeenCalledWith('tickets');
+    expect(fake.expand.mock.invocationCallOrder[0]).toBeLessThan(fake.open.mock.invocationCallOrder[0]);
   });
 
   it('copies the link and the file path', () => {
