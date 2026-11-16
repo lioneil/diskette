@@ -62,7 +62,7 @@ const { isWorking, retry } = useRetryButton(() => emit('retry'));
       <Badge v-if="props.state !== 'loading' && props.state !== 'error'" class="planning-epics-count">{{
         String(epics.length)
       }}</Badge>
-      <Flex gap="none" class="planning-epics-actions">
+      <Flex gap="small" class="planning-epics-actions">
         <Button
           v-if="canWrite && props.state !== 'loading' && props.state !== 'error'"
           icon

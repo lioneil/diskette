@@ -180,6 +180,11 @@ describe('PlanningEpics', () => {
     for (const code of ['E-2', 'E-3', 'E-4']) expect(head(code).tabIndex).toBe(-1);
   });
 
+  it('spaces the New epic button and the actions slot by 8 px', async () => {
+    await mount({ sheet: true });
+    expect(root.querySelector('.planning-epics-actions').classList.contains('flex-gap-small')).toBe(true);
+  });
+
   it('shows the New epic button for a writer', async () => {
     await mount();
     expect(plus().getAttribute('title')).toBe('New epic');
