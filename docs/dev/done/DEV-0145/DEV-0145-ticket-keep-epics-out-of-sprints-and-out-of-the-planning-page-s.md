@@ -8,8 +8,9 @@ points: 5
 parent: DEV-0017
 sprint: SPRINT-0005
 created: 2026-11-08T23:52:04+08:00
-updated: 2026-11-16T10:03:43+08:00
+updated: 2026-11-16T15:43:32+08:00
 rank: 18434
+resolved: 2026-11-16T15:43:32+08:00
 ---
 
 An epic never joins a sprint, and the Planning page lists no epic among its rows. Every way of putting a ticket in a sprint refuses an epic, so a sprint holds only the work it can finish, and the epic's size stays the sum of its tickets. Decided by the user on 2026-11-08.
