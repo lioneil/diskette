@@ -30,6 +30,10 @@ Before pointing a sweep or close-out ticket, audit the code it covers. Titles li
 
 Sprints are one week, with about 45 points committed. 40 hours at 2 points an hour is 80; about 75% of a day goes to ticket work, which leaves 60; work found during a sprint has added about a third to the commitment, which leaves 45. Take 1 point off for each hour under 40 the user can give the week. The retros' lessons are in `docs/wiki/work/retro-lessons.md`.
 
+## Approvals
+
+A design the user started or approved (the decisions, the mockup, the shapes) covers every component, prop, event, composable and focus step needed to build it. Record such a detail in the plan, and in the spec's Amendments when it adds behaviour, and build it without asking again. Ask again only for new scope, a different architecture, or a visible change the approved mockup does not show.
+
 ## Lessons for agent briefs
 
 Each line comes from a regression a final review or the user caught. Every implementation brief includes them.
