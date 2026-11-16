@@ -18,6 +18,8 @@ import (
 // maxBody is the largest request body the API reads, 1 MiB.
 const maxBody = 1 << 20
 
+// createRequest is the body of a create: the title, type, priority, assignee, parent epic, points, sprint, column and
+// body of the new ticket.
 type createRequest struct {
 	Title    string `json:"title"`
 	Type     string `json:"type"`
