@@ -86,7 +86,7 @@
 
 ## Phase 0: Component shape
 
-The pseudo-code shape of `SelectButton.vue`, `NewTicketModal.vue` and the comment change in `TicketBreadcrumbs.vue` is approved by the user before Task 6's comment edit and Task 7 start. No mockup: the only new look is `ControlField`'s existing disabled style on the modal's Sprint field. Phase 1 needs no approval and runs while the shape is reviewed.
+The pseudo-code shape of `SelectButton.vue`, `NewTicketModal.vue` and the comment change in `TicketBreadcrumbs.vue` is approved by the user before Task 6's comment edit and Task 7 start. Approved on 2026-11-16; the shape is in this ticket's `progress/shapes.md`. No mockup: the only new look is `ControlField`'s existing disabled style on the modal's Sprint field. Phase 1 needs no approval and runs while the shape is reviewed.
 
 ## Phase 1: The server keeps epics out of sprints
 
@@ -127,23 +127,23 @@ The rule, since its precedence is the decision:
         }
     }
 
-- [ ] **Step 1: Write the failing tests** in `internal/domain/domain_test.go`, each building its tickets with `s.Create` and `s.NewSprint(SprintInput{Name: "One"})`:
+- [x] **Step 1: Write the failing tests** in `internal/domain/domain_test.go`, each building its tickets with `s.Create` and `s.NewSprint(SprintInput{Name: "One"})`:
   - `TestSprintAddRefusesAnEpicAndWritesNothing`: an epic and a feature in no sprint; `s.AddToSprint(one.Code, []string{feature.Code, epic.Code})` gives `wantRefusal(t, err, epic.Code+" is an epic", "put its tickets in the sprint instead")`, and `snapshot` before and after is equal (no file changed).
   - `TestCreateRefusesAnEpicWithASprint`: `s.Create(NewTicket{Title: "E", Type: "epic", Sprint: one.Code})` gives `wantRefusal(t, err, "an epic cannot join a sprint", "put its tickets in the sprint instead")`.
   - `TestEditRefusesASprintOnAnEpic`: `s.Update(epic.Code, Edit{Sprint: str(one.Code)})` gives `wantRefusal(t, err, epic.Code+" is an epic", "put its tickets in the sprint instead")`.
   - `TestEditRefusesTheEpicTypeInASprint`: a feature created with `Sprint: one.Code`; `s.Update(f.Code, Edit{Type: str("epic")})` gives `wantRefusal(t, err, f.Code+" is in "+one.Code, "take it out of the sprint first")`.
   - `TestEditToEpicThatClearsTheSprintSaves`: the same feature; `s.Update(f.Code, Edit{Type: str("epic"), Sprint: str("")})` returns a ticket with `Type == "epic"` and `Sprint == ""`.
   - `TestUnrelatedEditOnAnEpicInASprintSaves`: an epic whose file is rewritten with `writeFile` to hold `sprint: SPRINT-0001`; `s.Update(epic.Code, Edit{Title: str("Renamed")})` returns no error.
-- [ ] **Step 2: Run them, watch them fail.** `go test ./internal/domain -run 'Epic|EpicType' -v` → the refusal tests fail with "no error, want ..." from `wantRefusal`; the two saving tests pass already, which is expected (they guard the rule's limits).
-- [ ] **Step 3: Implement.** Add `sprintRule` to `internal/domain/sprints.go` below `leavable`. In `AddToSprint`'s loop over `tickets`, call `sprintRule(t.Code, t.Doc.Get("type"), t.Doc.Get("type"), t.Doc.Get("sprint"), sprint)` first and return its error. In `Create`, return `sprintRule("", "", in.Type, "", in.Sprint)` when it is not nil, right after the `first(...)` field checks. In `Update`, after the `leavable` block, compute `sprintNow` (`*e.Sprint` when `e.Sprint != nil`, else `d.Get("sprint")`) and return `sprintRule(code, d.Get("type"), typ, d.Get("sprint"), sprintNow)` when it is not nil.
-- [ ] **Step 4: Run them, watch them pass.** `go test ./internal/domain -v -run 'Epic'` → PASS.
-- [ ] **Step 5: The MCP and HTTP callers.** In `internal/mcpserver/server_test.go`, add a test that creates an epic and a planned sprint, calls `sprint_add` with the epic's code and checks `isError` is true and the result's message is `"<epic code> is an epic"`, using the file's `call` helper. In `internal/httpserver/writes_test.go`, add one row to `TestBadWritesAreRefusedWithTheirStatus`'s table after creating a sprint in the test's setup: `POST /api/v1/tickets` with `{"title":"E","type":"epic","sprint":"SPRINT-0001"}` returns `422` and `{"error":{"code":"validation","message":"an epic cannot join a sprint","hint":"put its tickets in the sprint instead"}}`. Run `go test ./internal/mcpserver ./internal/httpserver` → PASS.
-- [ ] **Step 6: Commit.** `feat: refuse to put an epic in a sprint`
+- [x] **Step 2: Run them, watch them fail.** `go test ./internal/domain -run 'Epic|EpicType' -v` → the refusal tests fail with "no error, want ..." from `wantRefusal`; the two saving tests pass already, which is expected (they guard the rule's limits).
+- [x] **Step 3: Implement.** Add `sprintRule` to `internal/domain/sprints.go` below `leavable`. In `AddToSprint`'s loop over `tickets`, call `sprintRule(t.Code, t.Doc.Get("type"), t.Doc.Get("type"), t.Doc.Get("sprint"), sprint)` first and return its error. In `Create`, return `sprintRule("", "", in.Type, "", in.Sprint)` when it is not nil, right after the `first(...)` field checks. In `Update`, after the `leavable` block, compute `sprintNow` (`*e.Sprint` when `e.Sprint != nil`, else `d.Get("sprint")`) and return `sprintRule(code, d.Get("type"), typ, d.Get("sprint"), sprintNow)` when it is not nil.
+- [x] **Step 4: Run them, watch them pass.** `go test ./internal/domain -v -run 'Epic'` → PASS.
+- [x] **Step 5: The MCP and HTTP callers.** In `internal/mcpserver/server_test.go`, add a test that creates an epic and a planned sprint, calls `sprint_add` with the epic's code and checks `isError` is true and the result's message is `"<epic code> is an epic"`, using the file's `call` helper. In `internal/httpserver/writes_test.go`, add one row to `TestBadWritesAreRefusedWithTheirStatus`'s table after creating a sprint in the test's setup: `POST /api/v1/tickets` with `{"title":"E","type":"epic","sprint":"SPRINT-0001"}` returns `422` and `{"error":{"code":"validation","message":"an epic cannot join a sprint","hint":"put its tickets in the sprint instead"}}`. Run `go test ./internal/mcpserver ./internal/httpserver` → PASS.
+- [x] **Step 6: Commit.** `feat: refuse to put an epic in a sprint`
 
 ### Task 2: Leave epics out of the server's Planning groups
 
 **Kind:** core (the order a Planning drop is saved in)
-**Breaking cases:** a Backlog of an epic ranked first, then features A and B; dropping B at position 0 ranks B above A (targets a `groupRows` that still counts the epic, which saves B between the epic and A, at the page's position 1)
+**Breaking cases:** a Backlog of an epic ranked first, then features B and A; dropping A at the page's position 1 saves it after B (targets a `groupRows` that still counts the epic, where position 1 is B's place, so A is saved above B). A drop at position 0 cannot show the defect: the epic and the first feature are both above it.
 
 **Files:**
 
@@ -155,11 +155,11 @@ The rule, since its precedence is the decision:
 - Consumes: `(s *Service) groupRows(sprint string) ([]rankRow, error)`, where each listed `api.Ticket` has `Code`, `Rank`, `Column` and `Type`.
 - Produces: no new signature.
 
-- [ ] **Step 1: Write the failing test** `TestBacklogPositionCountsNoEpic`: create an epic, then features A and B in no sprint, and rank them with `writeRank` as epic 512, A 1024, B 1536; `s.Update(b.Code, Edit{Position: at(0)})`; then `listedCodes(t, s, "")` with the epic's code removed reads `[B, A]`. That order is the key assertion.
-- [ ] **Step 2: Run it, watch it fail.** `go test ./internal/domain -run TestBacklogPositionCountsNoEpic -v` → FAIL: the order reads `[A, B]`, since position 0 in a group that counts the epic is the epic's place, which B already follows.
-- [ ] **Step 3: Implement.** In `groupRows`, `continue` when `l.Type == "epic"`, before the resolved-column check; update its comment: "Epics are in no group."
-- [ ] **Step 4: Run it, watch it pass.** `go test ./internal/domain -v` → PASS, the existing `TestPosition*` tests included.
-- [ ] **Step 5: Commit.** `fix: place a Planning drop among the group's rows without epics`
+- [x] **Step 1: Write the failing test** `TestBacklogPositionCountsNoEpic`: an epic ranked first, then features A and B in no sprint; drop A at the page's position 1 with `s.Update(a.Code, Edit{Position: at(1)})`; then `listedCodes(t, s, "")` with the epic's code removed reads `[B, A]`. That order is the key assertion.
+- [x] **Step 2: Run it, watch it fail.** `go test ./internal/domain -run TestBacklogPositionCountsNoEpic -v` → FAIL: `backlog order [A B], want [B A]`.
+- [x] **Step 3: Implement.** In `groupRows`, `continue` when `l.Type == "epic"`, before the resolved-column check; update its comment: "Epics are in no group."
+- [x] **Step 4: Run it, watch it pass.** `go test ./internal/domain -v` → PASS, the existing `TestPosition*` tests included.
+- [x] **Step 5: Commit.** `fix: place a Planning drop among the group's rows without epics`
 
 ### Task 3: The `epic` problem in `check` and `doctor --fix`
 
@@ -201,14 +201,14 @@ The problems and repairs, with their exact messages (`Code` is the epic's code i
 
 - Modify: `internal/cli/sprint.go`, `internal/cli/new.go`, `internal/cli/edit.go`, `internal/mcpserver/tools.go`, `internal/mcpserver/server.go`
 
-- [ ] **Step 1: Write the text.**
+- [x] **Step 1: Write the text.**
   - `sprintAddCmd` gains `Long: "Put tickets in a sprint. Every code is checked before any ticket changes, and an epic cannot join a sprint: put its tickets in it instead."`
   - `new.go` `--sprint`: `"sprint code, or current for the active sprint; an epic cannot join one"`.
   - `edit.go` `--sprint`: `"sprint code, current for the active sprint, or empty to clear; an epic cannot join one"`.
   - `tools.go` `createInput.Sprint` jsonschema: `"a sprint code, or current for the active sprint; an epic cannot join a sprint"`; `updateInput.Sprint`: `"a sprint code, current for the active sprint, or empty to clear; an epic cannot join a sprint"`.
   - `server.go` `sprint_add` description: `"Put tickets in a sprint. An epic cannot join a sprint: put its tickets in it instead."`
-- [ ] **Step 2: Run** `go vet ./... && go test ./...` → PASS. Covered by: User Testing Guide step 9.
-- [ ] **Step 3: Commit.** `docs: say an epic cannot join a sprint in the CLI and MCP help`
+- [x] **Step 2: Run** `go vet ./... && go test ./...` → PASS. Covered by: User Testing Guide step 9.
+- [x] **Step 3: Commit.** `docs: say an epic cannot join a sprint in the CLI and MCP help`
 
 ### Testing
 
