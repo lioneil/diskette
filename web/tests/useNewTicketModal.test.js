@@ -1,8 +1,15 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { ref } from 'vue';
 
-const { route, push, create, sprints } = vi.hoisted(() => ({
+const { route, push, create, sprints, board } = vi.hoisted(() => ({
   sprints: { value: [] },
+  board: {
+    tickets: [
+      { code: 'E-1', title: 'Checkout', type: 'epic' },
+      { code: 'E-2', title: 'Search', type: 'epic' },
+      { code: 'T-1', title: 'A task', type: 'task' },
+    ],
+  },
   route: { path: '/board', params: {}, query: {} },
   push: vi.fn(),
   create: vi.fn().mockResolvedValue({ code: 'DEV-0137' }),
@@ -16,7 +23,7 @@ vi.mock('@/composables/useMeta.js', () => ({ useMeta: () => ({ meta: ref(null) }
 vi.mock('@/composables/useSprints.js', () => ({
   useSprints: () => ({ sprints: ref(sprints.value), loadSprints: vi.fn() }),
 }));
-vi.mock('@/composables/useBoard.js', () => ({ useBoard: () => ({ columns: ref([]) }) }));
+vi.mock('@/composables/useBoard.js', () => ({ useBoard: () => ({ columns: ref([]), tickets: ref(board.tickets) }) }));
 
 import { useNewTicketModal } from '@/composables/useNewTicketModal.js';
 
@@ -34,6 +41,7 @@ describe('creating a ticket from the New ticket modal', () => {
       assignee: '',
       points: '',
       sprint: '',
+      parent: '',
     };
   });
 
@@ -107,6 +115,7 @@ describe('creating a ticket from the New ticket modal', () => {
       assignee: '',
       points: '',
       sprint: '',
+      parent: '',
     });
   });
 
@@ -160,5 +169,65 @@ describe('creating a ticket from the New ticket modal', () => {
     form.value.title = 'In a sprint';
     await submit();
     expect(create.mock.lastCall[0].sprint).toBe('S-1');
+  });
+
+  it('starts the Epic field at No epic', () => {
+    const { form, chosen, open } = useNewTicketModal();
+    open('');
+    expect(form.value.parent).toBe('');
+    expect(chosen('parent')).toBe('No epic');
+  });
+
+  it("lists the board's epics and then No epic", () => {
+    const { menus } = useNewTicketModal();
+    expect(menus.value.parent.map((i) => i.key)).toEqual(['E-1', 'E-2', '']);
+  });
+
+  it('fixes the Epic field to the preset epic until the next open', () => {
+    const { isDisabled, chosen, open } = useNewTicketModal();
+    open('', { parent: 'E-1' });
+    expect(isDisabled('parent')).toBe(true);
+    expect(chosen('parent')).toBe('E-1 Checkout');
+    open('');
+    expect(isDisabled('parent')).toBe(false);
+    expect(chosen('parent')).toBe('No epic');
+  });
+
+  it('disables the Epic field while the type is Epic and clears the parent when Epic is picked', () => {
+    const { form, isDisabled, pick } = useNewTicketModal();
+    pick('parent', 'E-1');
+    pick('type', 'epic');
+    expect(form.value.parent).toBe('');
+    expect(isDisabled('parent')).toBe(true);
+  });
+
+  it('reads a fixed epic that the menu does not list', () => {
+    const { chosen, open } = useNewTicketModal();
+    open('', { parent: 'E-9' });
+    expect(chosen('parent')).toBe('E-9');
+  });
+
+  it('disables the Epic item of the Type menu while the Epic field is fixed', () => {
+    const { menus, open } = useNewTicketModal();
+    const epic = () => menus.value.type.find((i) => i.key === 'epic');
+    open('', { parent: 'E-1' });
+    expect(epic().disabled).toBe(true);
+    open('');
+    expect(epic().disabled).toBeUndefined();
+  });
+
+  it('sends the chosen epic as parent', async () => {
+    const { form, submit } = useNewTicketModal();
+    form.value.parent = 'E-2';
+    form.value.title = 'Under an epic';
+    await submit();
+    expect(create.mock.lastCall[0]).toMatchObject({ parent: 'E-2' });
+  });
+
+  it('sends no parent key when no epic is chosen', async () => {
+    const { form, submit } = useNewTicketModal();
+    form.value.title = 'Loose';
+    await submit();
+    expect('parent' in create.mock.lastCall[0]).toBe(false);
   });
 });

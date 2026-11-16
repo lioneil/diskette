@@ -7,7 +7,15 @@ import { useSprints } from '@/composables/useSprints.js';
 import { useTicketRoute } from '@/composables/useTicketRoute.js';
 import { useTicketWrites } from '@/composables/useTicketWrites.js';
 
-const blank = () => ({ title: '', type: 'feature', priority: 'Medium', assignee: '', points: '', sprint: '' });
+const blank = () => ({
+  title: '',
+  type: 'feature',
+  priority: 'Medium',
+  assignee: '',
+  points: '',
+  sprint: '',
+  parent: '',
+});
 
 // The lane the New ticket modal creates in and its fields, shared by the lane's button and the modal.
 const column = ref('');
@@ -43,28 +51,28 @@ const wire = () => {
  * opens in the drawer over the page showing. A component calls this in its setup, where the router is available.
  * The lane and the fields are shared by the lane's button and the modal. A preset passed to open fixes the fields it
  * names: they start at the preset's values and are disabled until the next open. An empty sprint in the preset fixes the
- * sprint at No sprint.
+ * sprint at No sprint, and a parent fixes the epic.
  *
  * @returns {{
  *   isOpen: import('vue').ComputedRef<boolean>,
  *   title: import('vue').ComputedRef<string>,
  *   column: import('vue').Ref<string>,
- *   form: import('vue').Ref<{ title: string, type: string, priority: string, assignee: string, points: string, sprint: string }>,
+ *   form: import('vue').Ref<{ title: string, type: string, priority: string, assignee: string, points: string, sprint: string, parent: string }>,
  *   error: import('vue').Ref<string>,
  *   pointsError: import('vue').Ref<string>,
  *   isBusy: import('vue').Ref<boolean>,
- *   menus: import('vue').ComputedRef<{ type: import('@/composables/useDropMenu.js').MenuItem[], priority: import('@/composables/useDropMenu.js').MenuItem[], lane: import('@/composables/useDropMenu.js').MenuItem[], assignee: import('@/composables/useDropMenu.js').MenuItem[], sprint: import('@/composables/useDropMenu.js').MenuItem[] }>,
+ *   menus: import('vue').ComputedRef<{ type: import('@/composables/useDropMenu.js').MenuItem[], priority: import('@/composables/useDropMenu.js').MenuItem[], lane: import('@/composables/useDropMenu.js').MenuItem[], assignee: import('@/composables/useDropMenu.js').MenuItem[], sprint: import('@/composables/useDropMenu.js').MenuItem[], parent: import('@/composables/useDropMenu.js').MenuItem[] }>,
  *   chosen: (field: string) => string,
  *   pick: (field: string, key: string) => void,
  *   isDisabled: (field: string) => boolean,
- *   open: (name: string, preset?: { type?: string, priority?: string, assignee?: string, points?: string, sprint?: string }) => void,
+ *   open: (name: string, preset?: { type?: string, priority?: string, assignee?: string, points?: string, sprint?: string, parent?: string }) => void,
  *   close: () => void,
  *   submit: () => Promise<void>,
  * }} Whether the modal is open, its title (New epic while the type is fixed to epic), the lane the ticket is created
  *   in, the form's fields, the refusal of the title, the refusal of the points, whether a create is in flight (a second
  *   submit makes no second ticket), the items of each field's menu (the Epic item of the type menu is disabled while the
- *   sprint is fixed), the function that returns the label of the chosen item of a menu, the function that applies a menu
- *   choice (an epic clears the sprint), the function that tells whether a field is disabled (the Sprint field is, while
+ *   sprint or the epic is fixed, and the epic menu adds a fixed epic the board does not list), the function that returns the label of the chosen item of a menu, the function that applies a menu
+ *   choice (an epic clears the sprint and the parent), the function that tells whether a field is disabled (the Sprint and Epic fields are, while
  *   the type is epic, and any field the preset names is), the function that opens the modal for a lane (the first shown
  *   lane when that lane is not shown) with an optional preset of fields to start with and fix, the function that closes
  *   it, and the function that creates the ticket.
@@ -78,8 +86,8 @@ export const useNewTicketModal = () => {
   const overlay = useOverlay();
   const { meta } = useMeta();
   const { sprints, loadSprints } = useSprints();
-  const { columns } = useBoard();
-  const { typeItems, priorityItems, laneItems, assigneeItems, sprintItems } = useFieldMenus();
+  const { columns, tickets } = useBoard();
+  const { typeItems, priorityItems, laneItems, assigneeItems, sprintItems, epicItems } = useFieldMenus();
   const { create } = useTicketWrites();
 
   const isOpen = computed(() => overlay.active.value === 'new-ticket');
@@ -87,14 +95,24 @@ export const useNewTicketModal = () => {
     fixed.value.includes('type') && form.value.type === 'epic' ? 'New epic' : 'New ticket',
   );
 
+  // The epics, with a fixed epic the board does not list (one in a hidden column) added as the checked item.
+  const parentItems = () => {
+    const items = epicItems(tickets.value, form.value.parent);
+    const code = form.value.parent;
+    return code && !items.some((it) => it.key === code) ? [{ key: code, label: code, checked: true }, ...items] : items;
+  };
+
   const menus = computed(() => ({
     type: typeItems(form.value.type).map((it) =>
-      it.key === 'epic' && fixed.value.includes('sprint') ? { ...it, disabled: true } : it,
+      it.key === 'epic' && (fixed.value.includes('sprint') || fixed.value.includes('parent'))
+        ? { ...it, disabled: true }
+        : it,
     ),
     priority: priorityItems(form.value.priority),
     lane: laneItems(columns.value, column.value),
     assignee: assigneeItems(meta.value?.team ?? [], form.value.assignee),
     sprint: sprintItems(sprints.value, form.value.sprint),
+    parent: parentItems(),
   }));
 
   // The label of the chosen item of a menu, for its trigger.
@@ -103,11 +121,15 @@ export const useNewTicketModal = () => {
   const pick = (field, key) => {
     if (field === 'lane') column.value = key;
     else form.value[field] = key;
-    if (field === 'type' && key === 'epic') form.value.sprint = '';
+    if (field === 'type' && key === 'epic') {
+      form.value.sprint = '';
+      form.value.parent = '';
+    }
   };
 
-  // An epic cannot join a sprint, so its Sprint field is disabled; so is any field the preset named.
-  const isDisabled = (field) => (field === 'sprint' && form.value.type === 'epic') || fixed.value.includes(field);
+  // An epic cannot join a sprint or have a parent, so its Sprint and Epic fields are disabled; so is any field the preset named.
+  const isDisabled = (field) =>
+    ((field === 'sprint' || field === 'parent') && form.value.type === 'epic') || fixed.value.includes(field);
 
   // A lane that is not shown falls back to the first one that is.
   const open = (name, preset = {}) => {
@@ -141,6 +163,7 @@ export const useNewTicketModal = () => {
     if (f.assignee) fields.assignee = f.assignee;
     if (points !== '') fields.points = Number(points);
     if (f.sprint) fields.sprint = f.sprint;
+    if (f.parent) fields.parent = f.parent;
     isBusy.value = true;
     try {
       const saved = await create(fields);
