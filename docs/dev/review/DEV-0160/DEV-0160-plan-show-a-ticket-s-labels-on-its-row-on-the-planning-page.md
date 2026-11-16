@@ -12,7 +12,7 @@
 - No em dash or en dash anywhere, comments included.
 - A new `Flex` or `Grid` that replaces markup with no gap passes `gap="none"`: `makeLayoutProps` defaults `gap` to `default` (12 px). The two new `Flex`es here pass `small` and `x-small`.
 - Never add a class, a lint suppression or a rule exception only to make lint pass.
-- Classes are named after the component in whole words: `planning-row-summary`, `planning-row-labels`. Neither exists in `web/src` today (`grep -rn "planning-row-summary\|planning-row-labels" web/src` is empty).
+- Classes are named after the component in whole words: `planning-row-summary`, `planning-row-labels`, `planning-row-grid-labelled`. None exists in `web/src` today (`grep -rn "planning-row-summary\|planning-row-labels\|planning-row-grid-labelled" web/src` is empty).
 - Every visible change is the one the approved mockup shows; any other visible difference is a regression.
 - Check in a real browser before hand-off: hover, focus, an open row menu, the dark theme and 390 px.
 - `cd web && npm run lint && npm run lint:rules && npm test && npm run build` pass.
@@ -21,9 +21,9 @@
 
 - Modify: `web/src/components/planning/PlanningRow.vue`: the template's title cell (`<Block tag="span" class="planning-row-title">`), the `ticket` prop's JSDoc, a new computed `labelsLabel`, and the scoped styles (`.planning-row-title`, `.planning-row-status` and the `@media (max-width: 760px)` block).
   - Props: none added. The `ticket` prop's JSDoc gains `labels` in its field list.
-  - Reuse: `LabelChip` (`web/src/components/ticket/LabelChip.vue`) in a `Flex wrap gap="x-small"`, as `KanbanCard.vue` draws its labels in its template; `VisuallyHidden` for the spoken phrase, as the row already does for the type, priority, assignee and points. No list helper exists (`useFormat.js` has `count` and `cap` only), so the phrase uses `Intl.ListFormat` in the row's computed; one caller does not earn a helper.
+  - Reuse: `LabelChip` (`web/src/components/ticket/LabelChip.vue`) in a `Flex wrap gap="x-small"`, as `KanbanCard.vue` draws its labels in its template; `VisuallyHidden` for the spoken phrase, as the row already does for the type, priority, assignee and points. No list helper existed (`useFormat.js` had `count` and `cap` only). The phrase is `listed(items, noun)` in `useFormat.js`, built on one module-level `Intl.ListFormat`, because the repo's `local/no-littering` lint rule refuses a multi-statement computed in a component; `labelsLabel` is `listed(props.ticket.labels, 'label')`.
   - Tier and composition: molecule, unchanged tier. New children: a `Flex tag="span" wrap align="center" gap="small"` (`.planning-row-summary`) holding `Block tag="span"` (`.planning-row-title`, as today), `VisuallyHidden` and a `Flex tag="span" wrap gap="x-small" aria-hidden="true"` (`.planning-row-labels`) of `LabelChip size="small"`. Every element inside the row button is a `span`, since a button holds phrasing content only; `Chip.vue` renders a `Sheet tag="span"`.
-  - Classes: `.planning-row-summary` (grid area `title`; `display: contents` at 760 px and below) and `.planning-row-labels` (grid area `labels` at 760 px and below), both searched in `web/src` and unused. `.planning-row-title` keeps `grid-area: title`, which takes effect only on a phone, where its parent is `display: contents`.
+  - Classes: `.planning-row-summary` (grid area `title`; `display: contents` at 760 px and below), `.planning-row-labels` (grid area `labels` at 760 px and below) and the grid modifier `.planning-row-grid-labelled` (line 3 areas with labels, on a phone), each searched in `web/src` and unused. `.planning-row-title` keeps `grid-area: title`, which takes effect only on a phone, where its parent is `display: contents`.
   - Events and docs: no emits; the `ticket` prop's JSDoc and the component's doc comment name the labels; `labelsLabel` gets a one-line comment, as `pointsLabel` has.
   - Icons: none.
   - Shared defaults: none changed.
@@ -41,7 +41,7 @@
 
 ## Phase 0: Mockup and shape
 
-The mockup at `docs/dev/in-progress/DEV-0160/progress/mockup/index.html` (gitignored) and the pseudo-code shape of `PlanningRow.vue` in `docs/dev/in-progress/DEV-0160/progress/shapes.md` are approved by the user before Task 1 starts.
+The mockup at `docs/dev/in-progress/DEV-0160/progress/mockup/index.html` (gitignored) and the pseudo-code shape of `PlanningRow.vue` in `docs/dev/in-progress/DEV-0160/progress/shapes.md` are approved by the user before Task 1 starts. Approved on 2026-11-15.
 
 ## Phase 1: Labels on the row
 
@@ -62,45 +62,49 @@ One slice: the row draws and names the labels.
 - Consumes: `LabelChip` props `label: string` (required), `size: 'small' | 'default'`; `VisuallyHidden` with a default slot; `Flex` props `tag`, `wrap`, `align`, `gap`; the row's `ticket` object, now read for `labels?: string[]`.
 - Produces: `labelsLabel: ComputedRef<string>`, empty when the ticket has no labels.
 
-The phrase, since the singular and the join are the decision:
+The phrase, since the singular and the join are the decision, in `useFormat.js` (the lint rule `local/no-littering` keeps the logic out of the component):
+
+    const LIST_FORMAT = new Intl.ListFormat('en', { type: 'conjunction' });
+    const listed = (items, noun) => {
+      if (!items?.length) return '';
+      return `${noun}${items.length === 1 ? '' : 's'} ${LIST_FORMAT.format(items)}`;
+    };
+
+and in `PlanningRow.vue`:
 
     /** The ticket's labels as a phrase, "label web" or "labels web and cli", for the row's name. */
-    const labelsLabel = computed(() => {
-      const labels = props.ticket.labels ?? [];
-      if (!labels.length) return '';
-      const names = new Intl.ListFormat('en', { type: 'conjunction' }).format(labels);
-      return `${labels.length === 1 ? 'label' : 'labels'} ${names}`;
-    });
+    const labelsLabel = computed(() => listed(props.ticket.labels, 'label'));
 
-The phone grid, replacing the `@media (max-width: 760px)` areas, with the status's minimum dropped there:
+The phone rules, added inside the `@media (max-width: 760px)` block after today's areas, which stay for a row with no labels:
 
-    .planning-row-grid,
-    .planning-row-grid.planning-row-grid-handled {
+    .planning-row-summary { display: contents; }
+    .planning-row-labels { grid-area: labels; }
+    .planning-row-grid.planning-row-grid-labelled {
       grid-template-areas:
         'glyph code . priority assignee points'
         'title title title title title title'
         'status status labels labels labels labels';
     }
-    .planning-row-summary { display: contents; }
-    .planning-row-labels { grid-area: labels; }
-    .planning-row-status { min-width: 0; }
+    .planning-row-grid-labelled .planning-row-status { min-width: 0; }
 
-- [ ] **Step 1: Write the failing tests.** In `web/tests/PlanningRow.test.js`, in the `PlanningRow accessible name` describe:
+The labelled rule must win over today's `.planning-row-grid.planning-row-grid-handled` areas for a handled row: check its specificity and order, and that a handled, labelled row on a phone takes the labelled areas.
+
+- [x] **Step 1: Write the failing tests.** In `web/tests/PlanningRow.test.js`, in the `PlanningRow accessible name` describe:
   - `names one label after the title`: `ticket({ type: 'bug', labels: ['web'] })` gives `Bug T-1 A title label web Todo high priority unassigned`.
   - `names two and three labels as one phrase`: `labels: ['web', 'cli']` gives `... A title labels web and cli Todo ...`; `labels: ['web', 'cli', 'docs']` gives `... A title labels web, cli, and docs Todo ...`.
   - `has no label phrase or chip without labels`: `labels: []` gives `Bug T-1 A title Todo high priority unassigned`, and `root.querySelectorAll('.chip').length` is 0.
   - `draws one chip per label in order`: `labels: ['web', 'cli', 'docs']` gives chip texts `['web', 'cli', 'docs']` from `root.querySelectorAll('.planning-row-labels .chip')`.
-- [ ] **Step 2: Run them, watch them fail.** `cd web && npx vitest run tests/PlanningRow.test.js`: the label tests fail on the name, which has no phrase, and on the chip count.
-- [ ] **Step 3: Implement.** In `PlanningRow.vue`, import `LabelChip` from `@/components/ticket/LabelChip.vue`; add `labelsLabel`; replace the title `Block` with the `Flex` `.planning-row-summary` (`tag="span" wrap align="center" gap="small"`) holding the title `Block`, `<VisuallyHidden v-if="labelsLabel">{{ labelsLabel }}</VisuallyHidden>`, and `<Flex v-if="labelsLabel" tag="span" wrap gap="x-small" aria-hidden="true" class="planning-row-labels">` with `<LabelChip v-for="l in ticket.labels" :key="l" :label="l" size="small" />`. In the styles, move `grid-area: title` and `min-width: 0` to `.planning-row-summary` as well (the title `Block` keeps `min-width: 0`, `overflow-wrap: anywhere` and `grid-area: title`); add the phone rules above. Update the component's doc comment and the `ticket` prop's JSDoc to name the labels.
-- [ ] **Step 4: Run them, watch them pass.** `cd web && npx vitest run tests/PlanningRow.test.js`, then `npm run lint && npm run lint:rules && npm test && npm run build`.
-- [ ] **Step 5: Check in a browser.** Build with `make build` at the repo root, serve the scratch project from the User Testing Guide's Setup on a free port in the foreground, and look at the Planning page at 1440 px and 390 px, light and dark, with a row hovered, a row focused with the keyboard and a row menu open. Compare with the approved mockup. Stop the server before reporting.
-- [ ] **Step 6: Commit.** `feat(web): show a ticket's labels on its Planning row`
+- [x] **Step 2: Run them, watch them fail.** `cd web && npx vitest run tests/PlanningRow.test.js`: the label tests fail on the name, which has no phrase, and on the chip count.
+- [x] **Step 3: Implement.** In `PlanningRow.vue`, import `LabelChip` from `@/components/ticket/LabelChip.vue`; add `labelsLabel`; replace the title `Block` with the `Flex` `.planning-row-summary` (`tag="span" wrap align="center" gap="small"`) holding the title `Block`, `<VisuallyHidden v-if="labelsLabel">{{ labelsLabel }}</VisuallyHidden>`, and `<Flex v-if="labelsLabel" tag="span" wrap gap="x-small" aria-hidden="true" class="planning-row-labels">` with `<LabelChip v-for="l in ticket.labels" :key="l" :label="l" size="small" />`. Add `'planning-row-grid-labelled': labelsLabel` to the `Grid`'s class list. In the styles, give `.planning-row-summary` `grid-area: title` and `min-width: 0` as well (the title `Block` keeps `min-width: 0`, `overflow-wrap: anywhere` and `grid-area: title`); add the phone rules above. Update the component's doc comment and the `ticket` prop's JSDoc to name the labels.
+- [x] **Step 4: Run them, watch them pass.** `cd web && npx vitest run tests/PlanningRow.test.js`, then `npm run lint && npm run lint:rules && npm test && npm run build`.
+- [x] **Step 5: Check in a browser.** Build with `make build` at the repo root, serve the scratch project from the User Testing Guide's Setup on a free port in the foreground, and look at the Planning page at 1440 px and 390 px, light and dark, with a row hovered, a row focused with the keyboard and a row menu open. Compare with the approved mockup. Stop the server before reporting.
+- [x] **Step 6: Commit.** `feat(web): show a ticket's labels on its Planning row`
 
 ### Testing
 
-- [ ] **Unit** · `web/tests/PlanningRow.test.js`: the four tests above, and the three existing name tests unchanged.
-- [ ] **Feature** · N/A: the row's data and live updates are unchanged code; the browser check and the User Testing Guide cover the layout.
-- [ ] **Verification** · Spec VP-1, VP-2, VP-3 and VP-4.
+- [x] **Unit** · `web/tests/PlanningRow.test.js`: the four tests above, and the three existing name tests unchanged.
+- [x] **Feature** · N/A: the row's data and live updates are unchanged code; the browser check and the User Testing Guide cover the layout.
+- [x] **Verification** · Spec VP-1, VP-2, VP-3 and VP-4.
 
 ##### Manual *(covers VP-1, VP-2, VP-4)*
 
@@ -113,6 +117,7 @@ The phone grid, replacing the `@media (max-width: 760px)` areas, with the status
 
 ## User Testing Guide
 
+*Rehearsed 2026-11-15: driven once, 4 steps corrected and re-driven.*
 *Needs you: nothing.*
 
 ### Setup
@@ -148,11 +153,11 @@ The phone grid, replacing the `@media (max-width: 760px)` areas, with the status
 4. ABC-0003 "Keep the sort when the board reloads": expect no chip and a one-line row, as before this change.
 5. Open the Board (the sidebar's Board link) and compare ABC-0002's card: expect the same three chips with the same tints. Go back to the Planning page.
 6. Click the `server` chip on ABC-0002: expect ABC-0002 to open in the drawer. Close the drawer with Escape.
-7. Press Tab until a Sprint one row is focused, then Down to reach ABC-0002: expect focus to stay on the rows (the chips take no Tab stop) and the focused row to show its chips inside the focus ring.
+7. Press Tab until a Sprint one row is focused (ABC-0001 is the first, about 26 presses from a fresh load), then Down to reach ABC-0002: expect focus to stay on the rows (the chips take no Tab stop) and the focused row to show its chips inside the focus ring.
 8. Open ABC-0002's row menu with Shift+F10: expect the menu as today; close it with Escape.
-9. Switch to the dark theme in Settings and hover ABC-0002 and ABC-0005: expect the chips readable on the hover background in both themes (switch back to light and hover again).
-10. Narrow the window to 390 px (or use the browser's device toolbar at 390 by 844): expect each labelled row's chips on its third line after the column, wrapping under it for ABC-0005's four chips, ABC-0003 still three lines, and no sideways scroll.
-11. With a screen reader, or the browser's accessibility inspector, check ABC-0002's row button name: expect "Task ABC-0002 Move the drawer's document tabs into the ticket's own route so a reload keeps the open document labels web, server, and docs To do High priority unassigned 5 points" (the inspector's computed name).
+9. Switch to the dark theme (the gear in the top bar opens Settings, then Theme, Dark, then Close) and hover ABC-0002 and ABC-0005: expect the chips readable on the hover background in both themes (switch back to light and hover again).
+10. Narrow the window to 390 px (or use the browser's device toolbar at 390 by 844): expect each labelled row's chips on its third line after the column (ABC-0005's four chips fit on that line), ABC-0003 still three lines with no chip, and no sideways scroll.
+11. With a screen reader, or the browser's accessibility inspector, check ABC-0002's row button name: expect "Task ABC-0002 Move the drawer's document tabs into the ticket's own route so a reload keeps the open document labels web, server, and docs Todo High priority unassigned 5 points" (the inspector's computed name).
 12. In the second terminal run `dk edit ABC-0003 --label server`: expect ABC-0003 to show a `server` chip within a few seconds, with no reload.
 
 ### Cleanup

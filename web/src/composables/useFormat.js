@@ -1,4 +1,5 @@
 const DAY_ONLY = /^\d{4}-\d{2}-\d{2}$/;
+const LIST_FORMAT = new Intl.ListFormat('en', { type: 'conjunction' });
 
 const formatDay = (iso) => {
   return new Date(iso + (DAY_ONLY.test(iso) ? 'T00:00:00Z' : '')).toLocaleDateString('en-US', {
@@ -33,6 +34,13 @@ const relativeTime = (iso, now = Date.now()) => {
 // Upper-cases the first letter.
 const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
 
+// The items as one phrase after their noun, "label web" or "labels web, cli, and docs"; empty for no items.
+const listed = (items, noun) => {
+  if (!items?.length) return '';
+  const names = LIST_FORMAT.format(items);
+  return `${noun}${items.length === 1 ? '' : 's'} ${names}`;
+};
+
 /**
  * Provides the small text formatters shared by the views. A date without a time (a due date) is a calendar day and is
  * read as UTC so it never slips a day; a full timestamp is shown in the viewer's own zone.
@@ -43,12 +51,14 @@ const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
  *   relativeTime: (iso: string, now?: number) => string,
  *   cap: (s: string) => string,
  *   count: (n: number, noun: string) => string,
+ *   listed: (items: string[] | undefined, noun: string) => string,
  * }} The function that formats a date as a calendar day, the function that formats a date (with the time when it has
  *   one), the function that says how long ago a timestamp was ("just now", "3 hours ago", with `now` in milliseconds,
- *   the current time when omitted), the function that upper-cases the first letter, and the function that gives a
- *   count with its noun, plural unless the count is 1.
+ *   the current time when omitted), the function that upper-cases the first letter, the function that gives a
+ *   count with its noun, plural unless the count is 1, the function that gives items as one phrase after their
+ *   noun ("label web", "labels web and cli"), empty when there are none.
  */
 export const useFormat = () => {
   const count = (n, noun) => `${n} ${noun}${n === 1 ? '' : 's'}`;
-  return { formatDay, formatDate, relativeTime, cap, count };
+  return { formatDay, formatDate, relativeTime, cap, count, listed };
 };
