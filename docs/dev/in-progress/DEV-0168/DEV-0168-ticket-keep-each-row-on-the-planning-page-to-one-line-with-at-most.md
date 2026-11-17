@@ -4,9 +4,9 @@ type: feature
 priority: Medium
 reporter: lioneil
 labels: [web]
-points: 3
+points: 5
 created: 2026-11-17T18:17:43+08:00
-updated: 2026-11-17T19:30:58+08:00
+updated: 2026-11-17T20:04:29+08:00
 links: {relates: [DEV-0160]}
 ---
 
@@ -46,11 +46,11 @@ The row's accessible name keeps the whole title and every label, the hidden ones
 
 #### Components and styling
 
-Reuses `LabelChip` at `size="small"` for the first three labels and `Chip` with the default color at `size="small"` for "+N". The title ends in an ellipsis as `TicketLine.vue` cuts its title (`.ticket-line-title`: `overflow: hidden`, `text-overflow: ellipsis`, `white-space: nowrap`). `Chip.vue` puts its text in a span (`.chip-text`) that ends in an ellipsis when the chip is squeezed; a chip with room looks as today. No new component. A mockup of rows with no label, one, three and five labels and a long title, at 1440 px and 390 px, in both themes and on hover, is approved before the UI is built.
+Reuses `LabelChip` at `size="small"` for the first three labels and `Chip` with the default color at `size="small"` for "+N". The title ends in an ellipsis as `TicketLine.vue` cuts its title (`.ticket-line-title`: `overflow: hidden`, `text-overflow: ellipsis`, `white-space: nowrap`). A new composable, `useChipFit`, counts how many of the first three labels fit whole in the room the row leaves them; the rest go into "+N", so no chip is ever cut. No new component. A mockup of rows with no label, one, three and five labels and a long title, at 1440 px and 390 px, in both themes and on hover, is approved before the UI is built.
 
 #### Responsive layout
 
-At 1440 px a row is one 40 px line: the title takes the title cell and ends in an ellipsis when it is long, the chips are right-aligned at the end of the title cell on the same line, so they line up from row to row, and the column, priority, assignee and points cells keep their places. When the title cell is narrow, the title keeps at least 40% of it and the last label shown gives way. A row narrower than 560 px, at 390 px or in a window from 761 px to about 900 px, keeps the three short lines a phone row has today (meta, title, column), each one line: the title ends in an ellipsis and the chips join the column on line 3, capped at three with "+N". When the chips do not fit line 3, the last label shown gives way and ends in an ellipsis, and the other chips and "+N" keep their width. No sideways scroll.
+At 1440 px a row is one 40 px line: the title takes the title cell and ends in an ellipsis when it is long, the chips are right-aligned at the end of the title cell on the same line, so they line up from row to row, and the column, priority, assignee and points cells keep their places. When the title cell is narrow, the title keeps at least 40% of it and the row shows fewer labels whole, counting the rest in "+N". A row narrower than 560 px, at 390 px or in a window from 761 px to about 900 px, keeps the three short lines a phone row has today (meta, title, column), each one line: the title ends in an ellipsis and the chips join the column on line 3, capped at three with "+N". When the chips do not fit line 3, the row shows fewer of them whole and counts the rest in "+N". No sideways scroll.
 
 #### Read-only board
 
