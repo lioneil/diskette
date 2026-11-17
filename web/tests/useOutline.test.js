@@ -1,10 +1,12 @@
 // @vitest-environment happy-dom
 import { effectScope } from 'vue';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { useDrawerCollapse } from '@/composables/useDrawerCollapse.js';
 import { useOutline } from '@/composables/useOutline.js';
 
 describe('the outline', () => {
   afterEach(() => {
+    useDrawerCollapse().expand('comments');
     vi.restoreAllMocks();
     vi.unstubAllGlobals();
   });
@@ -52,5 +54,31 @@ describe('the outline', () => {
     scope.stop();
     expect(disconnect).toHaveBeenCalledTimes(1);
     expect(remove).toHaveBeenCalledWith('scroll', added);
+  });
+
+  it('expands the collapsed section that holds a picked heading', () => {
+    vi.spyOn(console, 'warn').mockImplementation(() => {});
+    document.body.innerHTML =
+      '<div id="body"><section data-section="comments"><div class="markdown"><h2>One</h2></div></section></div>';
+    const { isCollapsed, toggle } = useDrawerCollapse();
+    toggle('comments');
+    const scope = effectScope();
+    const outline = scope.run(() => useOutline(() => document.getElementById('body')));
+    outline.go(0);
+    expect(isCollapsed('comments')).toBe(false);
+    scope.stop();
+  });
+
+  it('does not expand a section for a heading outside one', () => {
+    vi.spyOn(console, 'warn').mockImplementation(() => {});
+    document.body.innerHTML =
+      '<div id="body"><div class="markdown"><h2>One</h2></div><section data-section="comments"></section></div>';
+    const { isCollapsed, toggle } = useDrawerCollapse();
+    toggle('comments');
+    const scope = effectScope();
+    const outline = scope.run(() => useOutline(() => document.getElementById('body')));
+    outline.go(0);
+    expect(isCollapsed('comments')).toBe(true);
+    scope.stop();
   });
 });

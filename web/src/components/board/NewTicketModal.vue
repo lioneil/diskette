@@ -17,7 +17,7 @@ import { useBoard } from '@/composables/useBoard.js';
 import { useNewTicketModal } from '@/composables/useNewTicketModal.js';
 
 /**
- * The dialog that files a ticket: a title, then its type, priority, lane, assignee, points and sprint.
+ * The dialog that files a ticket: a title, then its type, priority, lane, assignee, points, sprint and epic.
  */
 const { columnDot } = useBoard();
 const { isOpen, title, column, form, error, pointsError, isBusy, menus, chosen, pick, isDisabled, close, submit } =
@@ -34,6 +34,7 @@ const rows = [
     { field: 'assignee', label: 'Assignee' },
   ],
   [{ field: 'points' }, { field: 'sprint', label: 'Sprint' }],
+  [{ field: 'parent', label: 'Epic' }],
 ];
 </script>
 
@@ -52,7 +53,13 @@ const rows = [
               autofocus
               @commit="submit"
             />
-            <Grid v-for="(row, i) in rows" :key="i" :columns="2" phone-template="1fr" gap="default">
+            <Grid
+              v-for="(row, i) in rows"
+              :key="i"
+              :columns="row.length === 1 ? 1 : 2"
+              phone-template="1fr"
+              gap="default"
+            >
               <template v-for="s in row" :key="s.field">
                 <TextField
                   v-if="s.field === 'points'"
@@ -89,6 +96,7 @@ const rows = [
                       >
                         <StatusDot v-if="s.field === 'lane'" :bg-color="columnDot(column)" />
                         <PriorityMark v-else-if="s.field === 'priority'" :level="form.priority" />
+                        <TypeGlyph v-else-if="s.field === 'parent'" ticket-type="epic" :disabled="!form.parent" />
                       </SelectButton>
                     </template>
                     <template #type="{ item }"><TypeGlyph :ticket-type="item.type" /></template>

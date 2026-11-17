@@ -39,7 +39,7 @@ export const useTicketBreadcrumbs = (ticket, writes, chips = {}) => {
   const { tickets } = useBoard();
   const { sprints, loadSprints } = useSprints();
   const { open: openTicket } = useTicketRoute();
-  const { mark, sprintItems } = useFieldMenus();
+  const { epicItems, sprintItems } = useFieldMenus();
   const router = useRouter();
   const save = useFieldSave(ticket, writes);
 
@@ -71,20 +71,7 @@ export const useTicketBreadcrumbs = (ticket, writes, chips = {}) => {
       ? [{ key: BOARD, label: `Show ${t.sprint} on the board`, icon: IconColumns3, role: 'menuitem' }]
       : [];
     return {
-      epic: isEpic.value
-        ? null
-        : [
-            ...openEpic,
-            ...mark(
-              [
-                ...tickets.value
-                  .filter((x) => x.type === 'epic' && x.code !== t.code)
-                  .map((x) => ({ key: x.code, label: `${x.code} ${x.title}` })),
-                { key: '', label: 'No epic' },
-              ],
-              t.parent || '',
-            ),
-          ],
+      epic: isEpic.value ? null : [...openEpic, ...epicItems(tickets.value, t.parent || '', t.code)],
       sprint: isEpic.value ? null : [...showSprint, ...sprintItems(sprints.value, t.sprint || '')],
     };
   });

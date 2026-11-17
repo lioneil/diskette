@@ -2,11 +2,25 @@
 import { effectScope, ref } from 'vue';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-const board = vi.hoisted(() => ({ tickets: null, viewColumns: null, canWrite: null, opened: [] }));
+const board = vi.hoisted(() => ({
+  tickets: null,
+  viewColumns: null,
+  canWrite: null,
+  opened: [],
+  open: null,
+  expand: null,
+}));
 vi.mock('@/composables/useBoard.js', () => ({ useBoard: () => ({ tickets: board.tickets }) }));
 vi.mock('@/composables/useBoardView.js', () => ({ useBoardView: () => ({ viewColumns: board.viewColumns }) }));
 vi.mock('@/composables/useMeta.js', () => ({ useMeta: () => ({ canWrite: board.canWrite }) }));
 vi.mock('@/composables/useTicketRoute.js', () => ({ useTicketRoute: () => ({ open: (c) => board.opened.push(c) }) }));
+
+vi.mock('@/composables/useNewTicketModal.js', () => ({
+  useNewTicketModal: () => ({ open: (...a) => board.open(...a) }),
+}));
+vi.mock('@/composables/useDrawerCollapse.js', () => ({
+  useDrawerCollapse: () => ({ expand: (...a) => board.expand(...a) }),
+}));
 
 import { useOverlay } from '@/composables/useOverlay.js';
 import { useDrawerShortcuts } from '@/composables/useDrawerShortcuts.js';
@@ -39,8 +53,10 @@ describe('the ticket drawer keys', () => {
     board.viewColumns = ref([{ name: 'done', tickets: done }]);
     board.canWrite = ref(true);
     board.opened = [];
+    board.open = vi.fn();
+    board.expand = vi.fn();
     deps = {
-      ticket: ref({ code: 'DEV-0010', column: 'done' }),
+      ticket: ref({ code: 'DEV-0010', column: 'done', type: 'epic' }),
       docs: ref([SPEC, PLAN]),
       documents: { toggle: vi.fn(), close: vi.fn(async () => {}) },
       cover: ref(false),
@@ -192,6 +208,49 @@ describe('the ticket drawer keys', () => {
     document.body.insertAdjacentHTML('beforeend', '<div data-popover="menu"></div>');
     press('j');
     expect(board.opened).toEqual([]);
+  });
+
+  it('opens New ticket with the epic fixed on Shift+C for an epic', () => {
+    const e = press('C', { shiftKey: true });
+    expect(board.open).toHaveBeenCalledWith('', { parent: 'DEV-0010' });
+    expect(e.defaultPrevented).toBe(true);
+  });
+
+  it('does nothing on Shift+C for a ticket that is not an epic', () => {
+    deps.ticket.value = { code: 'DEV-0010', column: 'done', type: 'feature' };
+    const e = press('C', { shiftKey: true });
+    expect(board.open).not.toHaveBeenCalled();
+    expect(e.defaultPrevented).toBe(false);
+  });
+
+  it('leaves plain c to the board', () => {
+    const e = press('c');
+    expect(board.open).not.toHaveBeenCalled();
+    expect(e.defaultPrevented).toBe(false);
+  });
+
+  it('does nothing on Shift+C for a viewer, while a field takes typing or while a dialog is open', () => {
+    board.canWrite.value = false;
+    press('C', { shiftKey: true });
+    board.canWrite.value = true;
+    press('C', { shiftKey: true }, document.getElementById('field'));
+    useOverlay().open('settings');
+    press('C', { shiftKey: true });
+    expect(board.open).not.toHaveBeenCalled();
+  });
+
+  it('expands the Tickets section before it opens the modal on Shift+C', () => {
+    press('C', { shiftKey: true });
+    expect(board.expand).toHaveBeenCalledWith('tickets');
+    expect(board.expand.mock.invocationCallOrder[0]).toBeLessThan(board.open.mock.invocationCallOrder[0]);
+  });
+
+  it('closes a covering document before it opens New ticket on Shift+C', async () => {
+    deps.cover.value = true;
+    press('C', { shiftKey: true });
+    await settle();
+    expect(deps.documents.close).toHaveBeenCalled();
+    expect(deps.documents.close.mock.invocationCallOrder[0]).toBeLessThan(board.open.mock.invocationCallOrder[0]);
   });
 
   it('stays quiet while the ticket loads', () => {

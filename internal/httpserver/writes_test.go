@@ -690,3 +690,59 @@ func TestAnEditClearsThePointsOnlyWhenTheyAreNull(t *testing.T) {
 		t.Errorf("eight points: %d %s", w.Code, w.Body)
 	}
 }
+
+func TestACreateTakesAParentEpic(t *testing.T) {
+	_, h, served, here := twins(t)
+	for _, c := range []struct {
+		body string
+		args []string
+	}{
+		{`{"title":"Checkout","type":"epic"}`, []string{"new", "Checkout", "--type", "epic", "--json"}},
+		{`{"title":"Cart totals","parent":"ABC-0001"}`, []string{"new", "Cart totals", "--parent", "ABC-0001", "--json"}},
+	} {
+		w := request(h, local, "POST", "/api/v1/tickets", c.body)
+		var out, errOut bytes.Buffer
+		if code := cli.Execute(c.args, strings.NewReader(""), &out, &errOut); code != 0 || w.Code != http.StatusCreated {
+			t.Fatalf("POST %s: %d %s\ncli exit %d %s", c.body, w.Code, w.Body, code, errOut.String())
+		}
+		if !reflect.DeepEqual(unstamped(t, w.Body.Bytes()), unstamped(t, out.Bytes())) {
+			t.Errorf("POST %s answered\n%s\nthe command printed\n%s", c.body, w.Body, out.String())
+		}
+	}
+	if api, cmd := files(t, served), files(t, here); !reflect.DeepEqual(api, cmd) {
+		t.Errorf("the route left the files\n%v\nthe command left\n%v", api, cmd)
+	}
+	created := request(h, local, "GET", "/api/v1/tickets/ABC-0002", "")
+	if got, _ := decode(t, created.Body.Bytes()).(map[string]any)["parent"]; got != "ABC-0001" {
+		t.Errorf("the ticket's parent is %v, want ABC-0001", got)
+	}
+
+	for _, c := range []struct{ body, message string }{
+		{`{"title":"A","parent":"ABC-0099"}`, "parent ABC-0099 does not exist"},
+		{`{"title":"A","parent":"ABC-0002"}`, "ABC-0002 is a feature, and only an epic can be a parent"},
+		{`{"title":"E","type":"epic","parent":"ABC-0001"}`, "an epic cannot have a parent"},
+		{`{"title":"E","type":"epic","parent":"ABC-0099"}`, "an epic cannot have a parent"},
+	} {
+		before := files(t, served)
+		w := request(h, local, "POST", "/api/v1/tickets", c.body)
+		if w.Code != http.StatusUnprocessableEntity {
+			t.Errorf("POST %s answered %d %s, want 422", c.body, w.Code, w.Body)
+			continue
+		}
+		fail, _ := decode(t, w.Body.Bytes()).(map[string]any)["error"].(map[string]any)
+		if fail["message"] != c.message {
+			t.Errorf("POST %s refused with %q, want %q", c.body, fail["message"], c.message)
+		}
+		if after := files(t, served); !reflect.DeepEqual(before, after) {
+			t.Errorf("POST %s changed the files\n%v\nto\n%v", c.body, before, after)
+		}
+	}
+
+	w := request(h, local, "POST", "/api/v1/tickets", `{"title":"B","parent":""}`)
+	if w.Code != http.StatusCreated {
+		t.Fatalf("an empty parent answered %d %s", w.Code, w.Body)
+	}
+	if got := decode(t, w.Body.Bytes()).(map[string]any)["parent"]; got != nil && got != "" {
+		t.Errorf("an empty parent made the parent %v", got)
+	}
+}

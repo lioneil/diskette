@@ -1,7 +1,9 @@
 import { nextTick, onScopeDispose, toValue } from 'vue';
 import { useBoard } from '@/composables/useBoard.js';
+import { useDrawerCollapse } from '@/composables/useDrawerCollapse.js';
 import { useBoardView } from '@/composables/useBoardView.js';
 import { useMeta } from '@/composables/useMeta.js';
+import { useNewTicketModal } from '@/composables/useNewTicketModal.js';
 import { useOverlay } from '@/composables/useOverlay.js';
 import { useShortcutTable } from '@/composables/useShortcutTable.js';
 import { useTicketRoute } from '@/composables/useTicketRoute.js';
@@ -9,7 +11,8 @@ import { useTicketRoute } from '@/composables/useTicketRoute.js';
 /**
  * The keys that work while the ticket drawer is open, looked up in the drawer group of the shared shortcut table. A
  * key runs only with no Ctrl, Cmd or Alt held, nothing being typed, and no dialog, palette, menu or popover open; a
- * row that needs write access does nothing on a board without it. The field, description and More actions keys first
+ * row that needs write access does nothing on a board without it. Shift+C opens New ticket with the open epic as its
+ * epic, and does nothing for a ticket that is not an epic. The field, description and More actions keys first
  * close a document that covers the ticket, so they act on the ticket the reader can then see.
  *
  * @param {object} drawer - What the open ticket drawer offers.
@@ -44,6 +47,8 @@ export const useDrawerShortcuts = ({
   const { isAnyOpen } = useOverlay();
   const { open: openTicket } = useTicketRoute();
   const { findRow, isTyping } = useShortcutTable();
+  const { open: openNewTicket } = useNewTicketModal();
+  const { expand } = useDrawerCollapse();
 
   // The ticket before (by -1) or after (by 1) the open one in its column, in the order the board shows them, or in
   // the board's own order when a filter hides the open ticket. It stops at the ends of the column.
@@ -71,6 +76,17 @@ export const useDrawerShortcuts = ({
     run();
   };
 
+  // Opens New ticket with the open epic as its epic, once its Tickets section is expanded so the new ticket shows, and
+  // once a covering document has stepped back. It declines for any other type, so the key is left to the browser.
+  const newTicketInEpic = () => {
+    const t = toValue(ticket);
+    if (t.type !== 'epic') return false;
+    return onTicket(() => {
+      expand('tickets');
+      openNewTicket('', { parent: t.code });
+    })();
+  };
+
   const actions = {
     next: () => step(1),
     previous: () => step(-1),
@@ -85,6 +101,7 @@ export const useDrawerShortcuts = ({
     labels: onTicket(() => fields.value?.openField('labels')),
     copyLink: () => copyLink(),
     copyPath: () => copyPath(),
+    newTicketInEpic,
     more: onTicket(() => menu.value?.open()),
   };
 
@@ -93,8 +110,7 @@ export const useDrawerShortcuts = ({
     if (isAnyOpen.value || document.querySelector('[data-popover]') || isTyping(e.target)) return;
     const row = findRow('drawer', e);
     if (!row?.action || (row.write && !canWrite.value)) return;
-    e.preventDefault();
-    actions[row.action](e.key);
+    if (actions[row.action](e.key) !== false) e.preventDefault();
   };
 
   document.addEventListener('keydown', onKey);

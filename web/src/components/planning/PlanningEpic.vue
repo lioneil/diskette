@@ -5,9 +5,9 @@ import Flex from '@/components/containers/Flex.vue';
 import ListItem from '@/components/containers/ListItem.vue';
 import Button from '@/components/controls/Button.vue';
 import ProgressBar from '@/components/feedback/ProgressBar.vue';
+import EpicCounts from '@/components/ticket/EpicCounts.vue';
 import TypeGlyph from '@/components/ticket/TypeGlyph.vue';
 import { useEpicProgress } from '@/composables/useEpicProgress.js';
-import { useFormat } from '@/composables/useFormat.js';
 
 /**
  * One epic in the Epics card: a button with the epic's glyph, code and title, its progress bar and how many of its
@@ -29,7 +29,6 @@ const props = defineProps({
 const emit = defineEmits(['open']);
 
 const { progressOf } = useEpicProgress();
-const { count } = useFormat();
 const p = computed(() => progressOf(props.epic.code));
 </script>
 
@@ -48,12 +47,7 @@ const p = computed(() => progressOf(props.epic.code));
       </Flex>
       <Block tag="span" class="planning-epic-title">{{ epic.title }}</Block>
       <ProgressBar :model-value="p.percent" color="success" aria-hidden="true" />
-      <Block tag="span" class="planning-epic-counts">
-        <Block tag="span" class="planning-epic-counts-number">{{ p.done }}</Block>
-        of {{ count(p.total, 'ticket') }} done,
-        <Block tag="span" class="planning-epic-counts-number">{{ p.donePoints }}</Block>
-        of {{ count(p.totalPoints, 'point') }}
-      </Block>
+      <EpicCounts :progress="p" />
     </Button>
   </ListItem>
 </template>
@@ -95,17 +89,5 @@ const p = computed(() => progressOf(props.epic.code));
   font-weight: 600;
   line-height: 1.3;
   overflow-wrap: anywhere;
-}
-
-.planning-epic-counts {
-  font-size: var(--fs-sm);
-  color: var(--text-dim);
-  font-variant-numeric: tabular-nums;
-}
-
-.planning-epic-counts-number {
-  display: inline;
-  font-weight: 600;
-  color: var(--text);
 }
 </style>

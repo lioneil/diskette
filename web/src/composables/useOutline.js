@@ -1,4 +1,5 @@
 import { onScopeDispose, ref, watch } from 'vue';
+import { useDrawerCollapse } from '@/composables/useDrawerCollapse.js';
 
 const LEAST = 3;
 
@@ -17,7 +18,7 @@ const LEAST = 3;
  * }} The headings, each with its text and level, the headings grouped by the file they come from, each group with its
  *   label, its file name and the indexes of its headings, the index of the heading in view (-1 when there is none), the
  *   fewest headings worth showing an outline for, and the function that scrolls to the heading at an index, opening the
- *   document that holds it when it is closed.
+ *   document that holds it when it is closed and expanding the drawer section that holds it when it is collapsed.
  */
 export const useOutline = (scroller) => {
   const headings = ref([]);
@@ -36,7 +37,15 @@ export const useOutline = (scroller) => {
     return { label: 'Ticket', file: name(h) };
   };
 
-  const closed = (h) => !!h.closest('details:not([open])');
+  const { isCollapsed, expand } = useDrawerCollapse();
+
+  // The drawer section a heading is in, when the viewer has collapsed it: its content is hidden and has no layout.
+  const hiddenSection = (h) => {
+    const section = h.closest('[data-section]')?.dataset.section;
+    return section && isCollapsed(section) ? section : '';
+  };
+
+  const closed = (h) => !!h.closest('details:not([open])') || !!hiddenSection(h);
 
   // The heading in view is the last shown one whose top has passed the top of the scroller.
   const track = () => {
@@ -66,10 +75,12 @@ export const useOutline = (scroller) => {
     track();
   };
 
-  // A heading in a closed document is laid out only once the document opens, so the scroll waits a frame.
+  // A heading in a closed document or a collapsed section is laid out only once it opens, so the scroll waits a frame.
   const go = (n) => {
     const h = els[n];
     if (!h) return;
+    const section = hiddenSection(h);
+    if (section) expand(section);
     const doc = closed(h) ? h.closest('details') : null;
     if (doc) doc.open = true;
     requestAnimationFrame(() => h.scrollIntoView({ block: 'start', behavior: 'smooth' }));

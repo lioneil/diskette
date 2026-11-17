@@ -1,0 +1,89 @@
+// @vitest-environment happy-dom
+import { createApp, h, nextTick } from 'vue';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+
+vi.mock('@/composables/useBoard.js', () => ({
+  useBoard: () => ({
+    tickets: { value: [{ code: 'DEV-0017', type: 'epic', title: 'Plan sprints' }] },
+    columnTitle: (c) => c,
+    columnDot: () => '',
+  }),
+}));
+vi.mock('@/composables/useSprints.js', () => ({
+  useSprints: () => ({
+    sprints: { value: [{ code: 'SPRINT-0004', name: 'Epics', state: 'active' }] },
+    loadSprints: () => {},
+  }),
+}));
+vi.mock('@/composables/useTicketRoute.js', () => ({ useTicketRoute: () => ({ open: () => {} }) }));
+vi.mock('vue-router', () => ({ useRouter: () => ({ push: () => {} }) }));
+vi.mock('@/composables/useFieldSave.js', () => ({
+  useFieldSave: () => ({ pick: () => {}, step: () => {}, flushStep: () => {} }),
+}));
+
+let app;
+let root;
+
+// Mounts the breadcrumbs of a ticket with the given fields, with write access.
+async function mount(fields) {
+  vi.resetModules();
+  window.matchMedia = () => ({ matches: false, addEventListener: () => {}, removeEventListener: () => {} });
+  const { useMeta } = await import('@/composables/useMeta.js');
+  useMeta().meta.value = { dir: '/work/a', can_write: true, columns: [], team: [] };
+  const TicketBreadcrumbs = (await import('@/components/ticket/TicketBreadcrumbs.vue')).default;
+  root = document.createElement('div');
+  document.body.append(root);
+  app = createApp({
+    render: () =>
+      h(TicketBreadcrumbs, {
+        ticket: { code: 'DEV-0063', type: 'feature', ...fields },
+        writes: {},
+        copy: async () => true,
+      }),
+  });
+  app.mount(root);
+  await nextTick();
+  return root.querySelector('nav[aria-label="Ticket location"]');
+}
+
+const crumbs = (nav) => [...nav.querySelectorAll('li')];
+const separators = (nav) => nav.querySelectorAll('.ticket-breadcrumbs-separator');
+
+describe('the ticket breadcrumbs', () => {
+  afterEach(() => {
+    app?.unmount();
+    root?.remove();
+    app = null;
+  });
+
+  it('shows only the glyph, the code and the copy button for an epic', async () => {
+    const nav = await mount({ code: 'DEV-0017', type: 'epic' });
+    expect(nav.textContent.trim()).toBe('DEV-0017');
+    expect(nav.querySelector('button[aria-label="Copy the ticket code"]')).not.toBeNull();
+    expect(nav.textContent).not.toContain('No epic');
+    expect(nav.textContent).not.toContain('No sprint');
+    expect(crumbs(nav)).toHaveLength(1);
+    expect(separators(nav)).toHaveLength(0);
+  });
+
+  it('shows no sprint crumb for an epic whose file holds a sprint', async () => {
+    const nav = await mount({ code: 'DEV-0017', type: 'epic', sprint: 'SPRINT-0004' });
+    expect(nav.textContent).not.toContain('SPRINT-0004');
+    expect(separators(nav)).toHaveLength(0);
+  });
+
+  it('keeps the epic and sprint crumbs for a ticket', async () => {
+    const nav = await mount({ type: 'feature', parent: 'DEV-0017', sprint: 'SPRINT-0004' });
+    const text = nav.textContent;
+    expect(text.indexOf('DEV-0017')).toBeGreaterThan(-1);
+    expect(text.indexOf('SPRINT-0004')).toBeGreaterThan(text.indexOf('DEV-0017'));
+    expect(text.indexOf('DEV-0063')).toBeGreaterThan(text.indexOf('SPRINT-0004'));
+    expect(separators(nav)).toHaveLength(2);
+  });
+
+  it('keeps the unset crumbs for a ticket with no epic and no sprint', async () => {
+    const nav = await mount({ type: 'feature' });
+    expect(nav.textContent).toContain('No epic');
+    expect(nav.textContent).toContain('No sprint');
+  });
+});
