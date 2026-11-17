@@ -81,6 +81,7 @@ const { clear, onKeydown } = useSearchInput(model, input, () => props.clearable)
         class="search-input-clear"
         title="Clear search"
         aria-label="Clear search"
+        :disabled="props.disabled"
         @click="clear"
       >
         <IconX size="small" />

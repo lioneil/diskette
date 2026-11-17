@@ -59,6 +59,16 @@ describe('SearchInput', () => {
     expect(model.value).toBe('');
   });
 
+  it('disables the clear button while the field is disabled', () => {
+    const el = mount({ clearable: true, disabled: true, modelValue: 'abc' });
+    expect(el.querySelector('.search-input-clear').disabled).toBe(true);
+  });
+
+  it('keeps the clear button enabled while the field is enabled', () => {
+    const el = mount({ clearable: true, modelValue: 'abc' });
+    expect(el.querySelector('.search-input-clear').disabled).toBe(false);
+  });
+
   it('adds the plain variant class to the field', () => {
     expect(mount({ variant: 'plain' }).classList.contains('control-field-variant-plain')).toBe(true);
   });
