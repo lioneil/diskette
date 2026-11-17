@@ -16,6 +16,7 @@ import PriorityMark from '@/components/ticket/PriorityMark.vue';
 import TypeGlyph from '@/components/ticket/TypeGlyph.vue';
 import { useAvatar } from '@/composables/useAvatar.js';
 import { useChipFit } from '@/composables/useChipFit.js';
+import { useComponentElement } from '@/composables/useComponentElement.js';
 import { useContextMenu } from '@/composables/useContextMenu.js';
 import { useFormat } from '@/composables/useFormat.js';
 import { usePlanningRowMenu } from '@/composables/usePlanningRowMenu.js';
@@ -54,8 +55,8 @@ const labelsLabel = computed(() => listed(props.ticket.labels, 'label'));
 
 const rowRef = useTemplateRef('row');
 const labelsRef = useTemplateRef('labels');
-const row = computed(() => rowRef.value?.$el);
-const labelsBox = computed(() => labelsRef.value?.$el);
+const row = useComponentElement(rowRef);
+const labelsBox = useComponentElement(labelsRef);
 
 /** The labels the row draws as chips, the first three that fit whole, and the rest counted in the "+N" chip. */
 const { shown: shownLabels, hidden: hiddenLabels } = useChipFit(labelsBox, row, () => props.ticket.labels, 3);
