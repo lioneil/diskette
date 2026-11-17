@@ -4,10 +4,11 @@ type: bug
 priority: Low
 reporter: lioneil
 created: 2026-11-17T09:24:52+08:00
-updated: 2026-11-17T09:50:13+08:00
+updated: 2026-11-17T13:27:13+08:00
 assignee: lioneil
 points: 2
 labels: [web]
+resolved: 2026-11-17T13:27:13+08:00
 ---
 
 ### Description
