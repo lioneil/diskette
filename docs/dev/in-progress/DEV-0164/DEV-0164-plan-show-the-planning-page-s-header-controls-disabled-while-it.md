@@ -1,0 +1,69 @@
+# Show the Planning page's header controls disabled while it has no sprints
+
+**Expected.** DEV-0130 AC-43: while the Planning page has no sprints or cannot load, its header shall show the search field, the filter menus (the Filter and sort button on a phone), the sort button and the Epics button in their usual places, disabled. Checked by DEV-0130 VP-12.
+
+**Where.** `web/src/components/planning/PlanningMainWindow.vue`, the `PageHeader` slot: the `v-if` on `SearchInput`, `PlanningToolbar` and `PlanningEpicsButton`.
+
+## Code grounding
+
+Layers: web only. The server, the API, the CLI and the MCP tools draw no Planning header.
+
+- Modify: `web/src/components/planning/PlanningMainWindow.vue` (the `PageHeader` slot): `SearchInput`, `PlanningToolbar` and `PlanningEpicsButton` render in every state; `SearchInput` is disabled while `state` is `loading`, `empty` or `error`, and `PlanningToolbar` and `PlanningEpicsButton` take `:disabled` while `state` is `empty` or `error`.
+  - Reuse: `SearchInput`'s `:disabled="state === 'loading'"` in the same slot is the pattern.
+  - Tier and composition: page container; no element added. Classes: none added. Layers: web only.
+  - Shared defaults: none changed. Tests: `web/tests/PlanningMainWindow.test.js` (extend), bug.
+- Modify: `web/src/components/planning/PlanningToolbar.vue`: a `disabled` prop passed to every `FilterPopover`, to `SortControl` and, on a phone, to `PlanningFilterMenu`. Clear stays as it is (it shows only while a menu has a choice).
+  - Props: `disabled: { type: Boolean, default: false }`, declared as `SelectButton.vue` and `SearchInput.vue` declare it. `makeControlProps` is not used: its `label` is the visible text above a form control, which `SortControl`'s and `FilterPopover`'s `label` (the current choice, the menu's name) would clash with, and no component spreads it today.
+  - Events and docs: a JSDoc comment on the prop. Tier: molecule; no element added. Classes: none added.
+- Modify: `web/src/components/board/SortControl.vue`, `web/src/components/board/FilterPopover.vue`, `web/src/components/planning/PlanningFilterMenu.vue`, `web/src/components/planning/PlanningEpicsButton.vue`: the same `disabled` prop, bound to the trigger `Button` as `:disabled="disabled"`.
+  - Reuse: `Button.vue` takes the native `disabled` attribute and styles `.button:disabled` already, so no style is added. `DropMenu` opens only from the trigger's `toggle` and `keys`, which a disabled button does not fire.
+  - Shared defaults: the Board page's `BoardToolbar.vue` uses `SortControl` and `FilterPopover` and passes no `disabled`, so it is unchanged by the `false` default.
+  - Events and docs: a JSDoc comment on each new prop. Classes: none added. Icons: none. Storage: none.
+- Test: `web/tests/PlanningMainWindow.test.js`: the regression tests below.
+
+## Root cause
+
+DEV-0085 added the search field and DEV-0130 the toolbar with the condition the error and empty states used for the page body, and DEV-0146 gave the Epics button the error half of it:
+
+```vue
+<SearchInput v-if="state !== 'error' && state !== 'empty'" ... :disabled="state === 'loading'" />
+<PlanningToolbar v-if="state !== 'error' && state !== 'empty'" class="planning-main-window-toolbar" />
+<PlanningEpicsButton v-if="state !== 'error'" :open="sheetOpen" @click="openSheet()" />
+```
+
+With no sprints (`usePlanning` returns `empty` when `hasSprints` is false) or a failed load (`error`), the controls are removed, and the header's layout changes. None of the triggers can show a disabled state today, since none takes a `disabled` prop.
+
+## Fix
+
+- `PlanningMainWindow.vue`: drop the three `v-if` conditions; `SearchInput` gets `:disabled="state !== 'ready'"`; `PlanningToolbar` and `PlanningEpicsButton` get `:disabled="state === 'empty' || state === 'error'"`. The toolbar keeps working while the page loads, as today.
+- `PlanningToolbar.vue`: `disabled` prop, passed on to each `FilterPopover`, `SortControl` and `PlanningFilterMenu`.
+- `SortControl.vue`, `FilterPopover.vue`, `PlanningFilterMenu.vue`, `PlanningEpicsButton.vue`: `disabled` prop on the trigger `Button`.
+
+## Verification
+
+- [ ] Failing test first: in `web/tests/PlanningMainWindow.test.js`, `keeps the header's controls, disabled, while there are no sprints` (`planning.state = 'empty'`: the search input, each filter menu's button, the sort button and the Epics button are in the header and each has the `disabled` attribute; Plan a sprint is enabled) and `keeps the header's controls, disabled, when the page cannot load` (`planning.state = 'error'`, the same assertions). Run `cd /storage/development/lioneil/diskette/web && npx vitest run tests/PlanningMainWindow.test.js` and record `Failure seen: <test>: <assertion line>` (the controls are missing today, so the first assertion that finds one fails).
+- [ ] Repro: the ticket's steps to reproduce, run again in headless Chrome at 1440 px and 390 px, light and dark: the header holds the search field, the filter menus (the Filter and sort button at 390 px), the sort button and the Epics button, disabled, laid out as on a page with sprints; Tab goes from the sidebar to Plan a sprint without stopping on them; hover shows no hover fill.
+- [ ] Happy path still works: on a project with a sprint, the filters and the sort change the rows, and the Board page's search, filters and sort work as before.
+- [ ] Regression test passes: `cd /storage/development/lioneil/diskette/web && npx vitest run && npm run lint && npm run lint:rules && npm run build`.
+
+## User Testing Guide
+
+*Not rehearsed yet.*
+*Needs you: nothing.*
+
+### Setup
+
+1. Build the branch: `cd /storage/development/lioneil/diskette && make build`.
+2. Make a scratch project with no sprint: `rm -rf /tmp/no-sprints && mkdir /tmp/no-sprints && cd /tmp/no-sprints && git init -q && D=/storage/development/lioneil/diskette/diskette && $D init --key ABC --name Empty && $D new "One"`.
+3. Run `$D serve --port 7798` in the foreground (Ctrl+C stops it).
+
+### Walkthrough *(covers DEV-0130 VP-12)*
+
+1. Open http://127.0.0.1:7798/planning at 1440 px: the page reads "No sprints yet." and the header shows the search field, the filter menus, the sort button and the Epics button, each greyed out; Plan a sprint is enabled.
+2. Press Tab from the page's top: focus skips the disabled controls and reaches Plan a sprint.
+3. Narrow the window to 390 px: the Filter and sort button and the Epics button show, disabled.
+4. Plan a sprint with Plan a sprint, then reload: the controls are enabled and filter and sort the rows.
+
+### Cleanup
+
+1. Stop the server with Ctrl+C and run `rm -rf /tmp/no-sprints`.
