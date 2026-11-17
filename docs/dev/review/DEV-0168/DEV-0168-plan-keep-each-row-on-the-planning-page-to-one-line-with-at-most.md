@@ -170,8 +170,20 @@ A refit that starts while one is running replaces it (a run number checked after
 ### Testing
 
 - [x] **Unit** · `web/tests/useChipFit.test.js`: the six fit tests of Task 3. `web/tests/PlanningRow.test.js`: Task 1's tests less `marks the last shown label`, and Task 2's one- and two-label cases and the reactive label test.
-- [ ] **Feature** · N/A: the row's data and live updates are unchanged code; the browser check and the User Testing Guide cover the layout.
-- [ ] **Verification** · Spec VP-1, VP-2, VP-3 and VP-4.
+- [x] **Feature** · N/A: the row's data and live updates are unchanged code; the browser check and the User Testing Guide cover the layout.
+- [x] **Verification** · Spec VP-1, VP-2, VP-3 and VP-4. Run 2026-11-17 on commit 99b7d60: `npm run lint`, `npm run lint:rules`, `npm test` (155 files, 1487 tests) and `make build` exit 0; headless Chrome on the guide's seven tickets measured every row 40 px at 1440 px and at 1280 px with the Epics card (rows 642 px, title share 0.44 or more), three lines at 800 px and 390 px (rows 506 px and 340 px, chips after the status and before the actions button), every chip whole, no sideways scroll, a refit both ways between 1280 px and 1440 px, both tooltips, and `web cli docs +1` after the CLI edit with no reload.
+  - AC-1: pass (VP-2)
+  - AC-2: pass (VP-2)
+  - AC-3: pass (VP-1)
+  - AC-4: pass (VP-1)
+  - AC-5: pass (VP-1, VP-2)
+  - AC-6: pass (VP-3)
+  - AC-7: pass (VP-3)
+  - AC-8: pass (VP-1)
+  - AC-10: pass (VP-4)
+  - AC-11: pass (VP-2)
+  - AC-12: pass (VP-1, VP-2)
+  - AC-13: pass (VP-1, VP-2)
 
 ##### Manual *(covers VP-2, VP-3, VP-4)*
 
@@ -184,6 +196,7 @@ A refit that starts while one is running replaces it (a run number checked after
 
 ## User Testing Guide
 
+*Rehearsed 2026-11-17: driven twice end to end, the second time after the narrow-row and whole-chip changes; 4 steps corrected (7, 8, 9 and 10), and the last drive passed all 16 steps.*
 *Needs you: nothing.*
 
 ### Setup
@@ -221,8 +234,8 @@ A refit that starts while one is running replaces it (a run number checked after
 4. Hover ABC-0002's title: expect the tooltip to show the whole title, "Move the drawer's document tabs into the ticket's own route so a reload keeps the open document".
 5. In the Backlog, ABC-0005 "Run diskette serve…": expect `cli`, `mcp`, `server` and "+2"; hover "+2" and expect "labels web and docs".
 6. Click the `style-guide` chip on ABC-0002: expect ABC-0002 to open in the drawer, as a click anywhere on the row does.
-7. In the open drawer, look at the Labels field: expect `web`, `style-guide` and `components` with their full names. Click the Labels field: expect the Labels popover to show the same chips in full, each with its close button inside the chip, as before this change. Press Escape to close the popover, and Escape again to close the drawer. Open the Board (the sidebar's Board link): expect ABC-0002's and ABC-0004's cards to show every label in full, as before. Go back to the Planning page.
-8. Press Tab until a Sprint one row is focused, then Down to reach ABC-0004: expect the focus ring around the one-line row, the chips inside it, and no Tab stop on a chip. Open its row menu with Shift+F10: expect the menu as before; close it with Escape.
+7. In the open drawer, look at the Labels field: expect `web`, `style-guide` and `components` with their full names, one per line. Click the Labels field: expect the Labels popover to show the same chips in full, each with its close button inside the chip, as before this change. Press Escape to close the popover, and Escape again to close the drawer. Open the Board (the sidebar's Board link): expect ABC-0002's and ABC-0004's cards to show every label in full, as before. Go back to the Planning page.
+8. Press Tab until a Sprint one row is focused (about 28 presses from a fresh load), then Down to reach ABC-0004: expect the focus ring around the one-line row, the chips inside it, and no Tab stop on a chip. Open its row menu with Shift+F10: expect the menu as before; close it with Escape.
 9. Switch to the dark theme (the gear in the top bar opens Settings, then Theme, Dark, then the X button at the top right of Settings) and hover ABC-0004: expect the chips and the "+1" text readable; the "+1" box blends into the hover fill, as the points badge does. Switch back to light.
 10. Narrow the window to 390 px (or use the browser's device toolbar at 390 by 844): expect each row's three lines to be one line each, with every title too long for the width ending in "…" (short ones such as ABC-0003's fit whole); ABC-0002's third line to read Todo, `web`, `style-guide` and "+1" (hover "+1": "label components"); ABC-0004's to read Done, then its labels that fit whole and a "+N" for the rest; every chip whole, none cut; and no sideways scroll. Widen back to 1440 px.
 11. Widen the window to 800 px: expect every row in the same three-line layout as at 390 px (the meta line, the title on its own line, then the column and the chips), and no chip drawn over another cell.

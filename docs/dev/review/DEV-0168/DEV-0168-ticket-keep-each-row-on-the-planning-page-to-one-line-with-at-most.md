@@ -6,7 +6,7 @@ reporter: lioneil
 labels: [web]
 points: 5
 created: 2026-11-17T18:17:43+08:00
-updated: 2026-11-17T20:04:29+08:00
+updated: 2026-11-17T20:21:50+08:00
 links: {relates: [DEV-0160]}
 ---
 
