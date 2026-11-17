@@ -11,6 +11,11 @@ import { usePlanningFilterMenu } from '@/composables/usePlanningFilterMenu.js';
  * submenu, then the sort, and Clear filters while any filter has a choice.
  */
 
+defineProps({
+  /** Whether the button is disabled and the menu cannot open. */
+  disabled: { type: Boolean, default: false },
+});
+
 const { items, pick, count } = usePlanningFilterMenu();
 </script>
 
@@ -22,6 +27,7 @@ const { items, pick, count } = usePlanningFilterMenu();
         class="planning-filter-menu-button"
         aria-haspopup="menu"
         :aria-expanded="open"
+        :disabled="disabled"
         @click="toggle"
       >
         <IconSlidersHorizontal size="default" />

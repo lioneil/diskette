@@ -25,6 +25,8 @@ defineProps({
   direction: { type: String, default: undefined, validator: (v) => v === 'asc' || v === 'desc' },
   /** What a screen reader hears before a choice stepped from the closed button. */
   name: { type: String, default: 'Sort by' },
+  /** Whether the button is disabled and the menu cannot open. */
+  disabled: { type: Boolean, default: false },
 });
 
 /**
@@ -58,6 +60,7 @@ const isPhone = useMediaQuery('(max-width: 760px)');
         aria-haspopup="menu"
         :aria-expanded="open"
         :aria-label="direction ? `Sort by ${label}, ${direction === 'asc' ? 'ascending' : 'descending'}` : undefined"
+        :disabled="disabled"
         @click="toggle"
         @keydown="keys"
       >

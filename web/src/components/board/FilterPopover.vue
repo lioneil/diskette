@@ -20,6 +20,8 @@ const props = defineProps({
     ),
     required: true,
   },
+  /** Whether the button is disabled and the menu cannot open. */
+  disabled: { type: Boolean, default: false },
 });
 const selection = defineModel({ type: /** @type {import('vue').PropType<string[]>} */ (Array), required: true });
 
@@ -34,6 +36,7 @@ const { items, pick } = useFilterMenu(() => props.options, selection);
         :class="['filter-popover-button', { 'filter-popover-button-active': selection.length }]"
         aria-haspopup="menu"
         :aria-expanded="open"
+        :disabled="disabled"
         @click="onToggle"
       >
         <Flex tag="span" inline align="center" gap="small">

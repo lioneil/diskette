@@ -9,6 +9,8 @@ import IconZap from '@/components/icons/IconZap.vue';
 defineProps({
   /** Whether the sheet it opens is open. */
   open: { type: Boolean, default: false },
+  /** Whether the button is disabled. */
+  disabled: { type: Boolean, default: false },
 });
 
 /**
@@ -27,6 +29,7 @@ const emit = defineEmits(['click']);
     data-epics-button
     aria-haspopup="dialog"
     :aria-expanded="open"
+    :disabled="disabled"
     @click="emit('click')"
   >
     <IconZap size="default" class="planning-epics-button-mark" />
