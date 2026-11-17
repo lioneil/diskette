@@ -15,6 +15,7 @@ import LabelChip from '@/components/ticket/LabelChip.vue';
 import PriorityMark from '@/components/ticket/PriorityMark.vue';
 import TypeGlyph from '@/components/ticket/TypeGlyph.vue';
 import { useAvatar } from '@/composables/useAvatar.js';
+import { useChipFit } from '@/composables/useChipFit.js';
 import { useContextMenu } from '@/composables/useContextMenu.js';
 import { useFormat } from '@/composables/useFormat.js';
 import { usePlanningRowMenu } from '@/composables/usePlanningRowMenu.js';
@@ -25,7 +26,7 @@ import { useTicketRoute } from '@/composables/useTicketRoute.js';
  * that opens the ticket in the drawer, with an actions button beside it. The actions button, a right click, the Menu key
  * and Shift+F10 open the row menu. The drag handle shows on hover and focus that the row can be dragged; the drag itself
  * is handled by the list the row is in. The row keeps to one line: the title ends in an ellipsis when it does not fit,
- * and at most three labels show, then a count of the rest.
+ * and at most three labels show, only as many as fit whole, then a count of the rest.
  */
 const props = defineProps({
   /** The ticket: `code`, `title`, `type`, `labels`, `column`, `priority`, `assignee` and `points`. */
@@ -51,11 +52,13 @@ const pointsLabel = computed(() => count(props.ticket.points, 'point'));
 /** The ticket's labels as a phrase, "label web" or "labels web and cli", for the row's name. */
 const labelsLabel = computed(() => listed(props.ticket.labels, 'label'));
 
-/** The first three labels, the ones the row draws as chips. */
-const shownLabels = computed(() => (props.ticket.labels ?? []).slice(0, 3));
+const rowRef = useTemplateRef('row');
+const labelsRef = useTemplateRef('labels');
+const row = computed(() => rowRef.value?.$el);
+const labelsBox = computed(() => labelsRef.value?.$el);
 
-/** The labels after the first three, counted in the "+N" chip. */
-const hiddenLabels = computed(() => (props.ticket.labels ?? []).slice(shownLabels.value.length));
+/** The labels the row draws as chips, the first three that fit whole, and the rest counted in the "+N" chip. */
+const { shown: shownLabels, hidden: hiddenLabels } = useChipFit(labelsBox, row, () => props.ticket.labels, 3);
 
 /** The hidden labels as a phrase, "label mcp" or "labels mcp and server", for the count chip's tooltip. */
 const hiddenLabelsLabel = computed(() => listed(hiddenLabels.value, 'label'));
@@ -63,6 +66,7 @@ const hiddenLabelsLabel = computed(() => listed(hiddenLabels.value, 'label'));
 
 <template>
   <Flex
+    ref="row"
     align="center"
     gap="x-small"
     data-planning-row
@@ -100,14 +104,8 @@ const hiddenLabelsLabel = computed(() => listed(hiddenLabels.value, 'label'));
         <Flex tag="span" align="center" gap="small" class="planning-row-summary">
           <Block tag="span" :title="ticket.title" class="planning-row-title">{{ ticket.title }}</Block>
           <VisuallyHidden v-if="labelsLabel">{{ labelsLabel }}</VisuallyHidden>
-          <Flex v-if="labelsLabel" tag="span" gap="x-small" aria-hidden="true" class="planning-row-labels">
-            <LabelChip
-              v-for="(l, i) in shownLabels"
-              :key="l"
-              :label="l"
-              size="small"
-              :class="{ 'planning-row-label-last': i === shownLabels.length - 1 }"
-            />
+          <Flex v-if="labelsLabel" ref="labels" tag="span" gap="x-small" aria-hidden="true" class="planning-row-labels">
+            <LabelChip v-for="l in shownLabels" :key="l" :label="l" size="small" />
             <Chip v-if="hiddenLabels.length" size="small" :title="hiddenLabelsLabel">+{{ hiddenLabels.length }}</Chip>
           </Flex>
         </Flex>
@@ -241,10 +239,6 @@ const hiddenLabelsLabel = computed(() => listed(hiddenLabels.value, 'label'));
   flex: 0 1 auto;
   min-width: 0;
   overflow: hidden;
-}
-
-.planning-row-label-last {
-  min-width: 0;
 }
 
 .planning-row-status {

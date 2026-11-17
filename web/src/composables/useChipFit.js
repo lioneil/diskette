@@ -1,0 +1,65 @@
+import { computed, nextTick, onScopeDispose, ref, toValue, watch } from 'vue';
+
+/**
+ * Counts how many of a row's chips fit whole in the box that holds them. Every chip up to `max` is drawn, then one is
+ * dropped at a time until the box no longer overflows, so the rest can be counted in a "+N" chip. The count is fitted
+ * on mount, when the items change and when the row's width changes. A change of height, or of the box's own width from
+ * a new count, never starts a fit.
+ *
+ * @param {import('vue').Ref<HTMLElement | null | undefined>} box - The element that holds the chips and clips them, null until it mounts.
+ * @param {import('vue').Ref<HTMLElement | null | undefined>} row - The element whose width decides the room, null until it mounts.
+ * @param {import('vue').MaybeRefOrGetter<string[] | undefined>} items - The chips' texts, in order.
+ * @param {number} max - The most chips to show.
+ * @returns {{ shown: import('vue').ComputedRef<string[]>, hidden: import('vue').ComputedRef<string[]> }} The items that fit whole and the rest.
+ */
+export const useChipFit = (box, row, items, max) => {
+  const count = ref(max);
+  const shown = computed(() => (toValue(items) ?? []).slice(0, count.value));
+  const hidden = computed(() => (toValue(items) ?? []).slice(count.value));
+  let observer = null;
+  let width = 0;
+  let run = 0;
+
+  // Starts again from the most chips and drops one at a time while the box overflows. A newer run replaces this one.
+  const fit = async () => {
+    run += 1;
+    const mine = run;
+    count.value = Math.min(max, (toValue(items) ?? []).length);
+    await nextTick();
+    while (mine === run && count.value > 0 && box.value && box.value.scrollWidth > box.value.clientWidth) {
+      count.value -= 1;
+      await nextTick();
+    }
+  };
+
+  const onResize = () => {
+    const el = row.value;
+    if (!el || el.clientWidth === width) return;
+    width = el.clientWidth;
+    fit();
+  };
+
+  watch(
+    row,
+    (el) => {
+      observer?.disconnect();
+      observer = null;
+      if (!el) return;
+      width = el.clientWidth;
+      if (typeof ResizeObserver !== 'undefined') {
+        observer = new ResizeObserver(onResize);
+        observer.observe(el);
+      }
+      fit();
+    },
+    { immediate: true },
+  );
+  watch(() => toValue(items)?.slice(), fit);
+
+  onScopeDispose(() => {
+    run += 1;
+    observer?.disconnect();
+  });
+
+  return { shown, hidden };
+};

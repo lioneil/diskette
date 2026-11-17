@@ -1,5 +1,4 @@
 <script setup>
-import Block from '@/components/containers/Block.vue';
 import Flex from '@/components/containers/Flex.vue';
 import Sheet from '@/components/containers/Sheet.vue';
 import Button from '@/components/controls/Button.vue';
@@ -8,10 +7,7 @@ import { useVariant } from '@/composables/useVariant.js';
 import { makeColorProps } from '@/props/makeColorProps.js';
 import { makeVariantProps } from '@/props/makeVariantProps.js';
 
-/**
- * A small tinted pill, such as a label. With `closable` it draws a button that removes it. The text ends in an ellipsis
- * when the chip is squeezed.
- */
+/** A small tinted pill, such as a label. With `closable` it draws a button that removes it. */
 const props = defineProps({
   ...makeColorProps(),
   ...makeVariantProps(),
@@ -41,8 +37,8 @@ const { variantClass } = useVariant(props, 'chip');
     rounded="x-small"
     :class="['chip', variantClass, `chip-${props.size}`, { 'chip-closable': props.closable }]"
   >
-    <Flex tag="span" inline align="center" gap="none" class="chip-content">
-      <Block tag="span" class="chip-text"><slot /></Block>
+    <Flex tag="span" inline align="center" gap="none">
+      <slot />
       <Button
         v-if="props.closable"
         unstyled
@@ -63,16 +59,6 @@ const { variantClass } = useVariant(props, 'chip');
   font-size: 11px;
   font-weight: 600;
   white-space: nowrap;
-}
-
-.chip-content {
-  min-width: 0;
-}
-
-.chip-text {
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
 }
 
 .chip-default {

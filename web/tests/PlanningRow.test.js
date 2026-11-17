@@ -127,17 +127,6 @@ describe('PlanningRow labels', () => {
     );
   });
 
-  it('marks the last shown label', async () => {
-    await mount(ticket({ type: 'bug', labels: ['web', 'cli', 'docs', 'mcp', 'server'] }));
-    expect(root.querySelectorAll('.planning-row-label-last').length).toBe(1);
-    expect(root.querySelector('.planning-row-label-last').textContent.trim()).toBe('docs');
-    app.unmount();
-    root.remove();
-    await mount(ticket({ type: 'bug', labels: ['web', 'cli'] }));
-    expect(root.querySelectorAll('.planning-row-label-last').length).toBe(1);
-    expect(root.querySelector('.planning-row-label-last').textContent.trim()).toBe('cli');
-  });
-
   it('follows a label change on a mounted row', async () => {
     const live = reactive(ticket({ type: 'bug', labels: ['web', 'cli', 'docs'] }));
     await mount(live);
@@ -148,7 +137,6 @@ describe('PlanningRow labels', () => {
     live.labels = ['web', 'cli'];
     await nextTick();
     expect(chipTexts()).toEqual(['web', 'cli']);
-    expect(root.querySelector('.planning-row-label-last').textContent.trim()).toBe('cli');
   });
 
   it('gives the title its whole text as a tooltip', async () => {
