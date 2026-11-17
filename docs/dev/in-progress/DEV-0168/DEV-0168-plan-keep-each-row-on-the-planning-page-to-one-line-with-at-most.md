@@ -26,6 +26,7 @@
   - Tier and composition: molecule, unchanged. The summary stays `Flex tag="span" align="center" gap="small"` without `wrap`; the labels stay `Flex tag="span" gap="x-small" aria-hidden="true"` without `wrap`; every element inside the row button stays a `span`, since a button holds phrasing content only (`Chip.vue` renders a `Sheet tag="span"`).
   - Classes: `planning-row-label-last` on the last shown `LabelChip` (reaches `Chip`'s root `Sheet` through attribute fallthrough, and the row's scoped style reaches a child component's root element), styled in the 760 px query. No class on the "+N" chip, since no rule styles it (`local/no-unstyled-class`). The row's styles never name `.chip`, which belongs to `Chip.vue`.
   - Events and docs: no emits. The component's doc comment says the title ends in an ellipsis and at most three labels show, then a count of the rest; each new computed gets a one-line comment, as `pointsLabel` and `labelsLabel` have.
+  - Layout switch: the row's three-line layout follows the row's own width: `.planning-row` gets `container: planning-row / inline-size`, and the layout rules of the `@media (max-width: 760px)` block move to `@container planning-row (width < 560px)`, as `PlanningMainWindow.vue` switches its header with `@container main (width < 1260px)`. The `Grid`'s `phone-template` prop follows a 760 px media query in `Grid.vue` (`:where(.grid-phone-template)`), so the row sets its narrow `grid-template-columns` in the container block itself, as `EpicTicketRow.vue` sets its columns in its own styles, and the `phone-template` prop is removed from the row's `Grid`. The scoped `.planning-row-grid` rule outranks `Grid.vue`'s zero-specificity `:where(.grid-template)`. Only the actions button's rest look (`opacity: 1`, `margin-right: 2px`) stays in the 760 px media query.
   - Icons: none.
   - Shared defaults: none changed.
   - Tests: extends `web/tests/PlanningRow.test.js` (its `mount`, `accessibleName` and `ticket` helpers); core for which labels show, the "+N" count and the spoken name, peripheral for the layout.
@@ -45,12 +46,12 @@
 
 | Story | Criteria | VP | Task or test |
 |---|---|---|---|
-| US-1 | AC-1 | VP-2 | Task 1, User Testing Guide steps 1, 2 and 13 |
-| US-2 | AC-2, AC-3, AC-4, AC-9 | VP-1, VP-2 | Task 1, `web/tests/PlanningRow.test.js`, User Testing Guide steps 2 to 7 |
+| US-1 | AC-1, AC-11 | VP-2 | Tasks 1 and 2, User Testing Guide steps 1, 2, 12 and 15 |
+| US-2 | AC-2, AC-3, AC-4, AC-9, AC-11 | VP-1, VP-2 | Tasks 1 and 2, `web/tests/PlanningRow.test.js`, User Testing Guide steps 2 to 7 and 12 |
 | US-3 | AC-5 | VP-1, VP-2 | Task 1, `web/tests/PlanningRow.test.js`, User Testing Guide steps 3 and 4 |
-| US-4 | AC-6, AC-7 | VP-3 | Task 1, User Testing Guide step 10 |
-| US-5 | AC-8 | VP-1 | Task 1, `web/tests/PlanningRow.test.js`, User Testing Guide step 11 |
-| US-6 | AC-10 | VP-4 | Task 1, User Testing Guide steps 12 and 13 |
+| US-4 | AC-6, AC-7 | VP-3 | Tasks 1 and 2, User Testing Guide steps 10 and 11 |
+| US-5 | AC-8 | VP-1 | Task 1, `web/tests/PlanningRow.test.js`, User Testing Guide step 13 |
+| US-6 | AC-10 | VP-4 | Tasks 1 and 2, `web/tests/PlanningRow.test.js` (the reactive test), User Testing Guide steps 14 and 15 |
 
 ## Phase 0: Mockup
 
@@ -94,18 +95,41 @@ One slice: the row draws on one line with capped labels, and the chip can cut it
 - [x] **Step 5: Check in a browser.** Run the User Testing Guide's Setup steps 1 to 3 (build, the scratch project `/tmp/dk-0168`, `dk serve --port 7768` in the foreground), then drive Walkthrough steps 1 to 13 at 1440 px and 390 px, light and dark, with a row hovered, a row focused with the keyboard and a row menu open, and compare with the approved mockup. Measure every Planning row at 1440 px with `[...document.querySelectorAll('[data-planning-row]')].map((r) => r.getBoundingClientRect().height)` (each 40) and, at 390 px, `document.documentElement.scrollWidth === document.documentElement.clientWidth`. Compare the Board's cards and the drawer's label field with `main`. Stop the server before reporting.
 - [x] **Step 6: Commit.** `feat(web): keep each Planning row to one line, with at most three labels and a count of the rest`
 
+### Task 2: A narrow row takes three lines, and the review's test fixes
+
+The final review measured title cells of about 110 px to 290 px in windows from 761 px to about 900 px and at 1280 px with the Epics card, where the title shrank to nothing and the chips drew over the status. The spec now sets the three-line layout below 560 px of row width and a 40% floor for the title in the one-line layout (AC-1, AC-2, AC-6, AC-7, AC-11).
+
+**Kind:** peripheral for the layout (styling); core for the reactive label test (what the planner is told after a change)
+**Breaking cases:** a row 559 px wide takes three lines and a row 560 px wide takes one (targets a threshold written as `<=` or keyed to the window); at 1280 px with the Epics card a ticket labelled `documentation`, `accessibility`, `performance` and `web` keeps 40% of its title cell for the title and draws no chip over its status (targets a label group that does not shrink)
+
+**Files:**
+
+- Modify: `web/src/components/planning/PlanningRow.vue`
+- Test: `web/tests/PlanningRow.test.js`
+
+**Interfaces:**
+
+- Consumes: `shownLabels: ComputedRef<string[]>` (the first three labels), `hiddenLabels: ComputedRef<string[]>`, `hiddenLabelsLabel: ComputedRef<string>` in `PlanningRow.vue`; the `Grid` props `template` and `phoneTemplate` (`phoneTemplate` is removed from the row's `Grid`).
+- Produces: no new names. `hiddenLabels` becomes `(props.ticket.labels ?? []).slice(shownLabels.value.length)`, so the cap of three is written once.
+
+- [ ] **Step 1: Tests.** In `web/tests/PlanningRow.test.js`: fold `draws one chip per label in order` into `draws three labels and no count for three labels` (one test, chip texts `['web', 'cli', 'docs']`); add `it.each` over `[['web'], ['web', 'cli']]` asserting the chip texts equal the labels and no chip reads `+N`; add `follows a label change on a mounted row`: mount with a `reactive` ticket labelled `web`, `cli`, `docs`, push `mcp`, await `nextTick`, expect chips `['web', 'cli', 'docs', '+1']` and the "+1" title `label mcp`; then set the labels to `['web', 'cli']`, await `nextTick`, expect chips `['web', 'cli']` and `.planning-row-label-last` reading `cli`. Show the reactive test can fail: break `hiddenLabels` (return `[]`), run it, quote the assertion, restore.
+- [ ] **Step 2: Implement.** In `PlanningRow.vue`: derive `hiddenLabels` from `shownLabels.value.length`; remove `phone-template` from the `Grid`. Styles at every width: `.planning-row` gains `container: planning-row / inline-size`; `.planning-row-title` takes `flex: 1 1 0` and `min-width: 40%` (keeping `overflow: hidden`, `text-overflow: ellipsis`, `white-space: nowrap`, `grid-area: title`); `.planning-row-labels` takes `flex: 0 1 auto`, `min-width: 0` and `overflow: hidden`; `.planning-row-label-last` takes `min-width: 0`. Move every layout rule of the `@media (max-width: 760px)` block into `@container planning-row (width < 560px)`: the narrow `grid-template-areas` for `.planning-row-grid` and `.planning-row-grid.planning-row-grid-handled`, `padding: 8px`, the `labelled` areas and the status's `min-width: 0`, `.planning-row-summary { display: contents; }`, `.planning-row-labels { grid-area: labels; }`, `.planning-row-handle { display: none; }`, plus `grid-template-columns: auto auto minmax(0, 1fr) auto auto 26px` on `.planning-row-grid` and `min-width: 0` on `.planning-row-title`. Keep `.planning-row-actions { opacity: 1; margin-right: 2px; }` in the 760 px media query. Update the comment above the block to say the row takes three short lines when it is narrower than 560 px.
+- [ ] **Step 3: Run.** `cd web && npx vitest run tests/PlanningRow.test.js`, then `npm run lint && npm run lint:rules && npm test && npm run build`.
+- [ ] **Step 4: Check in a browser.** Build with `make build` at the repo root and serve the scratch project in `/tmp/dk-0168` (the six tickets of Task 1's check plus `dk new "Write the release notes" --type task --priority Low --points 1 --label documentation --label accessibility --label performance --label web --column todo --sprint SPRINT-0001`) with `diskette serve --port 7768` in the foreground. Measure each row's width (`[data-planning-row]`), height and title width, and each chip group's right edge against its status cell's left edge, at windows of 1440, 1280 (the Epics card shows), 900, 800, 761 and 390 px; set the window so a row measures 559 px and 560 px and check the layout switches between them. Check a hovered row, a keyboard-focused row, an open row menu and a drag from the sprint to the Backlog at 800 px and 1440 px, since the container on the row could change where the menu or the drag ghost is placed. Stop the server before reporting.
+- [ ] **Step 5: Commit.** `fix(web): give a narrow Planning row three lines and keep room for a title beside long labels`
+
 ### Testing
 
-- [x] **Unit** · `web/tests/PlanningRow.test.js`: the six tests above, and the existing name and label tests unchanged (the three-label chip test now reads through `.planning-row-labels > *`).
+- [ ] **Unit** · `web/tests/PlanningRow.test.js`: Task 1's six tests, and Task 2's one- and two-label cases and the reactive label test, with the duplicated three-label test folded into one.
 - [ ] **Feature** · N/A: the row's data and live updates are unchanged code; the browser check and the User Testing Guide cover the layout.
 - [ ] **Verification** · Spec VP-1, VP-2, VP-3 and VP-4.
 
 ##### Manual *(covers VP-2, VP-3, VP-4)*
 
-1. Build and serve: `cd /storage/development/lioneil/diskette && make build`, make the scratch project in `/tmp/dk-0168` with the six tickets listed in the User Testing Guide's Setup step 2, and run `cd /tmp/dk-0168 && /storage/development/lioneil/diskette/diskette serve --port 7768` in the foreground.
+1. Build and serve: `cd /storage/development/lioneil/diskette && make build`, make the scratch project in `/tmp/dk-0168` with the seven tickets listed in the User Testing Guide's Setup step 2, and run `cd /tmp/dk-0168 && /storage/development/lioneil/diskette/diskette serve --port 7768` in the foreground.
 2. Open http://127.0.0.1:7768/planning at 1440 px; expect every row 40 px tall and ABC-0002's chips `web`, `style-guide` and `components` right-aligned at the end of its title cell, after a title ending in "…".
 3. Expect ABC-0004 to show `web`, `style-guide`, `lint` and "+1", and ABC-0005 `cli`, `mcp`, `server` and "+2".
-4. Resize to 390 px; expect ABC-0002's line 3 to read Todo, `web`, `style-guide` and a third chip ending in "…", and no sideways scroll.
+4. Resize to 390 px; expect ABC-0002's line 3 to read Todo, `web`, `style-guide` and a third chip ending in "…", and no sideways scroll. Resize to 800 px; expect every row in the same three-line layout. Resize to 1280 px; expect the Epics card beside the lists, every row one line, and ABC-0007's chips stopping at its title cell's end with nothing over "Todo".
 5. In a second terminal in `/tmp/dk-0168`, run `/storage/development/lioneil/diskette/diskette edit ABC-0006 --label web --label cli --label docs --label mcp`; expect ABC-0006 to show `web`, `cli`, `docs` and "+1" with no reload.
 6. Cleanup: stop the server with Ctrl+C and run `rm -rf /tmp/dk-0168`.
 
@@ -134,6 +158,7 @@ One slice: the row draws on one line with capped labels, and the chip can cut it
    dk new "Take every shared prop from its props factory, and lint components for hand-written ones" --type feature --priority Medium --points 3 --assignee ari --label web --label style-guide --label lint --label components --column done --sprint SPRINT-0001
    dk new "Run diskette serve in the background and list or stop the boards it serves" --type feature --priority Medium --points 5 --label cli --label mcp --label server --label web --label docs --column backlog
    dk new "Filter the Planning page" --type feature --priority Medium --points 8 --label web --label cli --label docs --column todo --sprint SPRINT-0001
+   dk new "Write the release notes" --type task --priority Low --points 1 --label documentation --label accessibility --label performance --label web --column todo --sprint SPRINT-0001
    git add -A && git commit -qm init
    ```
 
@@ -141,19 +166,21 @@ One slice: the row draws on one line with capped labels, and the chip can cut it
 
 ### Walkthrough *(covers VP-1, VP-2, VP-3, VP-4)*
 
-1. On the Planning page, find Sprint one's five rows and the Backlog's one row: expect every row to be one line, the same height as ABC-0003 "Keep the sort when the board reloads", which has no labels.
+1. On the Planning page, find Sprint one's six rows and the Backlog's one row: expect every row to be one line, the same height as ABC-0003 "Keep the sort when the board reloads", which has no labels.
 2. ABC-0002 "Move the drawer's document tabs…": expect the title to end in "…" and the `web`, `style-guide` and `components` chips right-aligned at the end of the title cell, their right edge lined up with ABC-0001's `cli` chip above, and the column, priority, assignee and points cells lined up with every other row.
 3. ABC-0004 "Take every shared prop…": expect `web`, `style-guide`, `lint` and a gray "+1" chip. Hover "+1": expect the tooltip "label components".
 4. Hover ABC-0002's title: expect the tooltip to show the whole title, "Move the drawer's document tabs into the ticket's own route so a reload keeps the open document".
 5. In the Backlog, ABC-0005 "Run diskette serve…": expect `cli`, `mcp`, `server` and "+2"; hover "+2" and expect "labels web and docs".
 6. Click the `style-guide` chip on ABC-0002: expect ABC-0002 to open in the drawer, as a click anywhere on the row does.
-7. In the open drawer, look at the Labels field: expect `web`, `style-guide` and `components` with their full names and their close buttons, as before this change. Close the drawer with Escape. Open the Board (the sidebar's Board link): expect ABC-0002's and ABC-0004's cards to show every label in full, as before. Go back to the Planning page.
+7. In the open drawer, look at the Labels field: expect `web`, `style-guide` and `components` with their full names. Click the Labels field: expect the Labels popover to show the same chips in full, each with its close button inside the chip, as before this change. Press Escape to close the popover, and Escape again to close the drawer. Open the Board (the sidebar's Board link): expect ABC-0002's and ABC-0004's cards to show every label in full, as before. Go back to the Planning page.
 8. Press Tab until a Sprint one row is focused, then Down to reach ABC-0004: expect the focus ring around the one-line row, the chips inside it, and no Tab stop on a chip. Open its row menu with Shift+F10: expect the menu as before; close it with Escape.
-9. Switch to the dark theme (the gear in the top bar opens Settings, then Theme, Dark, then Close) and hover ABC-0004: expect the chips and the "+1" text readable; the "+1" box blends into the hover fill, as the points badge does. Switch back to light.
-10. Narrow the window to 390 px (or use the browser's device toolbar at 390 by 844): expect each row's three lines to be one line each, titles ending in "…"; ABC-0002's third line to read Todo, `web`, `style-guide` and a third chip cut with "…" before the row's end; ABC-0004's to read Done, `web`, `style-guide`, `lint` (whole or cut with "…") and "+1"; and no sideways scroll. Widen back to 1440 px.
-11. With a screen reader, or the browser's accessibility inspector, check ABC-0004's row button name: expect "Feature ABC-0004 Take every shared prop from its props factory, and lint components for hand-written ones labels web, style-guide, lint, and components Done Medium priority assigned to Ari Lane 3 points".
-12. In the second terminal run `dk edit ABC-0006 --label web --label cli --label docs --label mcp`: expect ABC-0006 "Filter the Planning page" to change from `web`, `cli`, `docs` to `web`, `cli`, `docs` and "+1" within a few seconds, with no reload.
-13. Run `dk edit ABC-0003 --title "Keep the sort and the filters when the board reloads after a change from another browser or an agent"`: expect ABC-0003's row to show the new title within a few seconds, ending in "…", still one line.
+9. Switch to the dark theme (the gear in the top bar opens Settings, then Theme, Dark, then the X button at the top right of Settings) and hover ABC-0004: expect the chips and the "+1" text readable; the "+1" box blends into the hover fill, as the points badge does. Switch back to light.
+10. Narrow the window to 390 px (or use the browser's device toolbar at 390 by 844): expect each row's three lines to be one line each, with every title too long for the width ending in "…" (short ones such as ABC-0003's fit whole); ABC-0002's third line to read Todo, `web`, `style-guide` and a third chip cut with "…" before the row's end; ABC-0004's to read Done, `web`, `style-guide`, `lint` (whole or cut with "…") and "+1"; and no sideways scroll. Widen back to 1440 px.
+11. Widen the window to 800 px: expect every row in the same three-line layout as at 390 px (the meta line, the title on its own line, then the column and the chips), and no chip drawn over another cell.
+12. Widen the window to 1280 px: expect the Epics card on the right of the lists and every row one line again. ABC-0007 "Write the release notes": expect its title to keep at least 40% of the title cell, its chips to stop at the cell's end (cut there), and nothing drawn over its "Todo" status. Widen back to 1440 px.
+13. With a screen reader, or the browser's accessibility inspector, check ABC-0004's row button name: expect "Feature ABC-0004 Take every shared prop from its props factory, and lint components for hand-written ones labels web, style-guide, lint, and components Done Medium priority assigned to Ari Lane 3 points".
+14. In the second terminal run `dk edit ABC-0006 --label web --label cli --label docs --label mcp`: expect ABC-0006 "Filter the Planning page" to change from `web`, `cli`, `docs` to `web`, `cli`, `docs` and "+1" within a few seconds, with no reload.
+15. Run `dk edit ABC-0003 --title "Keep the sort and the filters when the board reloads after a change from another browser or an agent"`: expect ABC-0003's row to show the new title within a few seconds, ending in "…", still one line.
 
 ### Cleanup
 

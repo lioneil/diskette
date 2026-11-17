@@ -4,9 +4,9 @@ type: feature
 priority: Medium
 reporter: lioneil
 labels: [web]
-points: 2
+points: 3
 created: 2026-11-17T18:17:43+08:00
-updated: 2026-11-17T18:59:52+08:00
+updated: 2026-11-17T19:30:58+08:00
 links: {relates: [DEV-0160]}
 ---
 
@@ -50,7 +50,7 @@ Reuses `LabelChip` at `size="small"` for the first three labels and `Chip` with 
 
 #### Responsive layout
 
-At 1440 px a row is one 40 px line: the title takes the title cell and ends in an ellipsis when it is long, the chips are right-aligned at the end of the title cell on the same line, so they line up from row to row, and the column, priority, assignee and points cells keep their places. At 390 px a row keeps its three short lines (meta, title, column), each one line: the title ends in an ellipsis and the chips join the column on line 3, capped at three with "+N". When the chips do not fit line 3, the last label shown gives way and ends in an ellipsis, and the other chips and "+N" keep their width. No sideways scroll.
+At 1440 px a row is one 40 px line: the title takes the title cell and ends in an ellipsis when it is long, the chips are right-aligned at the end of the title cell on the same line, so they line up from row to row, and the column, priority, assignee and points cells keep their places. When the title cell is narrow, the title keeps at least 40% of it and the last label shown gives way. A row narrower than 560 px, at 390 px or in a window from 761 px to about 900 px, keeps the three short lines a phone row has today (meta, title, column), each one line: the title ends in an ellipsis and the chips join the column on line 3, capped at three with "+N". When the chips do not fit line 3, the last label shown gives way and ends in an ellipsis, and the other chips and "+N" keep their width. No sideways scroll.
 
 #### Read-only board
 
