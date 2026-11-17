@@ -55,7 +55,7 @@ const labelsLabel = computed(() => listed(props.ticket.labels, 'label'));
 const shownLabels = computed(() => (props.ticket.labels ?? []).slice(0, 3));
 
 /** The labels after the first three, counted in the "+N" chip. */
-const hiddenLabels = computed(() => (props.ticket.labels ?? []).slice(3));
+const hiddenLabels = computed(() => (props.ticket.labels ?? []).slice(shownLabels.value.length));
 
 /** The hidden labels as a phrase, "label mcp" or "labels mcp and server", for the count chip's tooltip. */
 const hiddenLabelsLabel = computed(() => listed(hiddenLabels.value, 'label'));
@@ -83,7 +83,6 @@ const hiddenLabelsLabel = computed(() => listed(hiddenLabels.value, 'label'));
         :template="
           handle ? '16px auto auto minmax(0, 1fr) auto auto auto 26px' : 'auto auto minmax(0, 1fr) auto auto auto 26px'
         "
-        phone-template="auto auto minmax(0, 1fr) auto auto 26px"
         gap="small"
         :class="[
           'planning-row-grid',
@@ -143,6 +142,7 @@ const hiddenLabelsLabel = computed(() => listed(hiddenLabels.value, 'label'));
 
 <style scoped>
 .planning-row {
+  container: planning-row / inline-size;
   border-radius: var(--radius-sm);
 }
 
@@ -230,15 +230,21 @@ const hiddenLabelsLabel = computed(() => listed(hiddenLabels.value, 'label'));
 
 .planning-row-title {
   grid-area: title;
-  flex: 1 1 auto;
-  min-width: 0;
+  flex: 1 1 0;
+  min-width: 40%;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
 .planning-row-labels {
-  flex: none;
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.planning-row-label-last {
+  min-width: 0;
 }
 
 .planning-row-status {
@@ -282,8 +288,12 @@ const hiddenLabelsLabel = computed(() => listed(hiddenLabels.value, 'label'));
   }
 }
 
-/* On a phone a row takes three short lines, and the handle is left out */
-@media (max-width: 760px) {
+/* A row narrower than 560 px takes three short lines, and the handle is left out */
+@container planning-row (width < 560px) {
+  .planning-row-grid {
+    grid-template-columns: auto auto minmax(0, 1fr) auto auto 26px;
+  }
+
   .planning-row-grid,
   .planning-row-grid.planning-row-grid-handled {
     grid-template-areas:
@@ -297,14 +307,12 @@ const hiddenLabelsLabel = computed(() => listed(hiddenLabels.value, 'label'));
     display: contents;
   }
 
-  .planning-row-labels {
-    grid-area: labels;
+  .planning-row-title {
     min-width: 0;
-    overflow: hidden;
   }
 
-  .planning-row-label-last {
-    min-width: 0;
+  .planning-row-labels {
+    grid-area: labels;
   }
 
   .planning-row-grid.planning-row-grid-labelled {
@@ -321,7 +329,10 @@ const hiddenLabelsLabel = computed(() => listed(hiddenLabels.value, 'label'));
   .planning-row-handle {
     display: none;
   }
+}
 
+/* On a phone the actions button shows at rest */
+@media (max-width: 760px) {
   .planning-row-actions {
     opacity: 1;
     margin-right: 2px;

@@ -1,5 +1,5 @@
 // @vitest-environment happy-dom
-import { createApp, h, nextTick } from 'vue';
+import { createApp, h, nextTick, reactive } from 'vue';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 vi.mock('@/composables/useTicketRoute.js', () => ({ useTicketRoute: () => ({ open: () => {} }) }));
@@ -98,17 +98,19 @@ describe('PlanningRow labels', () => {
     expect(root.querySelector('.planning-row-grid-labelled')).toBeNull();
   });
 
-  it('draws one chip per label in order', async () => {
-    await mount(ticket({ type: 'bug', labels: ['web', 'cli', 'docs'] }));
-    const texts = [...root.querySelectorAll('.planning-row-labels .chip')].map((c) => c.textContent.trim());
-    expect(texts).toEqual(['web', 'cli', 'docs']);
-  });
-
   const chipTexts = () => [...root.querySelectorAll('.planning-row-labels > *')].map((c) => c.textContent.trim());
 
   it('draws three labels and no count for three labels', async () => {
     await mount(ticket({ type: 'bug', labels: ['web', 'cli', 'docs'] }));
+    const texts = [...root.querySelectorAll('.planning-row-labels .chip')].map((c) => c.textContent.trim());
+    expect(texts).toEqual(['web', 'cli', 'docs']);
     expect(chipTexts()).toEqual(['web', 'cli', 'docs']);
+  });
+
+  it.each([[['web']], [['web', 'cli']]])('draws every label of %j and no count', async (labels) => {
+    await mount(ticket({ type: 'bug', labels }));
+    expect(chipTexts()).toEqual(labels);
+    expect(chipTexts().some((t) => t.startsWith('+'))).toBe(false);
   });
 
   it('draws the first three labels and +1 for four', async () => {
@@ -133,6 +135,19 @@ describe('PlanningRow labels', () => {
     root.remove();
     await mount(ticket({ type: 'bug', labels: ['web', 'cli'] }));
     expect(root.querySelectorAll('.planning-row-label-last').length).toBe(1);
+    expect(root.querySelector('.planning-row-label-last').textContent.trim()).toBe('cli');
+  });
+
+  it('follows a label change on a mounted row', async () => {
+    const live = reactive(ticket({ type: 'bug', labels: ['web', 'cli', 'docs'] }));
+    await mount(live);
+    live.labels.push('mcp');
+    await nextTick();
+    expect(chipTexts()).toEqual(['web', 'cli', 'docs', '+1']);
+    expect(root.querySelector('.planning-row-labels').lastElementChild.getAttribute('title')).toBe('label mcp');
+    live.labels = ['web', 'cli'];
+    await nextTick();
+    expect(chipTexts()).toEqual(['web', 'cli']);
     expect(root.querySelector('.planning-row-label-last').textContent.trim()).toBe('cli');
   });
 
