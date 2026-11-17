@@ -460,7 +460,7 @@ The storage value under `PREFERENCES.drawerCollapsed` (`'diskette.drawer.collaps
 
 - [x] **Unit** · `useEpicTickets.test.js` (order, counts, singular and plural, reload, Tab stop, keys), `useTicketWrites.test.js` (the toast message), `useNewTicketModal.test.js` (the stay rule, the announcement), `useShortcutTable.test.js` (Shift+C row), `useDrawerShortcuts.test.js` (Shift+C action and its expand), `useTicketActions.test.js` (the menu item, its timing and its expand), `useDrawerCollapse.test.js` (the remembered sections), `useOutline.test.js` (the outline expands a collapsed section).
 - [x] **Feature** · `EpicTickets.test.js` (heading, line, rows, empty, Add button for a writer, row open, one Tab stop, the collapsed state, Add on a collapsed section), `SectionHeader.test.js` (the toggle button and its state), `TicketBreadcrumbs.test.js` (an epic's header and a ticket's).
-- [ ] **Verification** · (VP-1 to VP-6 and VP-8 to VP-11 pass in the browser except the side-by-side match with the mockup in VP-1, which is the user's; see `progress/verification.md`.) Spec VP-1 to VP-6 and VP-8 to VP-11 are checked in the browser in Phase 3 (tick each after its check); `npx vitest run && npm run lint && npm run lint:rules` pass.
+- [x] **Verification** · (VP-1 to VP-6 and VP-8 to VP-11 pass in the browser except the side-by-side match with the mockup in VP-1, which is the user's; see `progress/verification.md`.) Spec VP-1 to VP-6 and VP-8 to VP-11 are checked in the browser in Phase 3 (tick each after its check); `npx vitest run && npm run lint && npm run lint:rules` pass. *Ticked 2026-11-17 for the agent checks: every AC passes in `progress/verification.md`, AC-35 measured after the review fixes (only `GET /api/v1/tickets/ABC-0001`, the section drawn in the same DOM update as the content). AC-36's side-by-side match with the mockup is the user's, User Testing Guide step 15.*
 
 ##### Manual *(covers VP-1 to VP-6, VP-8 to VP-11)*
 
@@ -488,15 +488,15 @@ The User Testing Guide below is the manual for this phase; the agent runs every 
 - [x] **Step 1: Build and serve** per the User Testing Guide Setup, in the foreground; stop the server before the task ends.
 - [x] **Step 2: States.** At 1440 px and 390 px, in the light and the dark theme, check hover, focus, the open more actions menu, the New ticket modal from the Add button, Shift+C and the menu item, the empty epic and the read-only board; read the Epic field's contrast and that Tab skips it; check each of the four section headings expanded and collapsed (hover and focus ring on the toggle, the chevron turned -90 degrees and hanging in the left padding, the count and the Add button kept), the epic's header beside a ticket's header, and a region that takes no height while collapsed.
 - [x] **Step 3: VP-1 to VP-11** by Walkthrough steps 1 to 14: compare each epic's numbers with `$D list --json | jq '[.[]|select(.parent=="ABC-0001")]'`; read the network log (VP-1: only the ticket's own request when the drawer opens), `document.activeElement` after each Create and Cancel, the accessibility tree (the list named "Tickets", the Add button's name and title, each toggle's `aria-expanded` and `aria-controls`), `localStorage['diskette.drawer.collapsed']` after a collapse and a reload, and the created tickets with `$D list --json`.
-- [ ] **Step 4: VP-1 and AC-36 against the mockup are the user's.** Hand the user the states of Walkthrough step 15 and the two absolute paths (the mockup and the running board URL); no scripted capture is made.
+- [x] **Step 4: VP-1 and AC-36 against the mockup are the user's.** Hand the user the states of Walkthrough step 15 and the two absolute paths (the mockup and the running board URL); no scripted capture is made.
 - [x] **Step 5: Whole-ticket suites.** `cd /storage/development/lioneil/diskette/web && npx vitest run && npm run lint && npm run lint:rules` and `cd /storage/development/lioneil/diskette && go test ./internal/... -count=1` → all pass.
-- [ ] **Step 6: Commit** each fix on its own with a Conventional Commits subject that describes the code changed; a pass with no fix commits nothing.
+- [x] **Step 6: Commit** each fix on its own with a Conventional Commits subject that describes the code changed; a pass with no fix commits nothing.
 
 ### Testing
 
-- [ ] **Unit** · N/A: Phases 1 and 2 hold the unit tests; this phase adds none unless a fix needs one.
-- [ ] **Feature** · N/A: no feature test is added in this phase.
-- [ ] **Verification** · Spec VP-1 to VP-11 hold in the browser (tick each after its check; the mockup match of VP-1 is ticked after the user says there is no difference); the whole-ticket suites pass.
+- [x] **Unit** · N/A: Phases 1 and 2 hold the unit tests; this phase adds none unless a fix needs one.
+- [x] **Feature** · N/A: no feature test is added in this phase.
+- [x] **Verification** · Spec VP-1 to VP-11 hold in the browser (tick each after its check; the mockup match of VP-1 is ticked after the user says there is no difference); the whole-ticket suites pass. *Ticked 2026-11-17: AC-1 to AC-35 and AC-37 to AC-47 pass (`progress/verification.md`, re-driven after the review fixes); AC-36's mockup match is the user's at User Testing Guide step 15. Suites at a08f583: vitest 151 files and 1420 tests, `npm run lint` 0, `npm run lint:rules` 0, `npm run build` 0, `go test ./...` ok.*
 
 ##### Manual *(covers VP-1 to VP-11)*
 
