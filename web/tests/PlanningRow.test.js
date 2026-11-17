@@ -75,6 +75,13 @@ describe('PlanningRow accessible name', () => {
     await mount(ticket({ type: 'bug', labels }));
     expect(accessibleName()).toBe(`Bug T-1 A title ${phrase} Todo high priority unassigned`);
   });
+
+  it('names every label when some are hidden', async () => {
+    await mount(ticket({ type: 'bug', labels: ['web', 'cli', 'docs', 'mcp', 'server'] }));
+    expect(accessibleName()).toBe(
+      'Bug T-1 A title labels web, cli, docs, mcp, and server Todo high priority unassigned',
+    );
+  });
 });
 
 describe('PlanningRow labels', () => {
@@ -95,5 +102,42 @@ describe('PlanningRow labels', () => {
     await mount(ticket({ type: 'bug', labels: ['web', 'cli', 'docs'] }));
     const texts = [...root.querySelectorAll('.planning-row-labels .chip')].map((c) => c.textContent.trim());
     expect(texts).toEqual(['web', 'cli', 'docs']);
+  });
+
+  const chipTexts = () => [...root.querySelectorAll('.planning-row-labels > *')].map((c) => c.textContent.trim());
+
+  it('draws three labels and no count for three labels', async () => {
+    await mount(ticket({ type: 'bug', labels: ['web', 'cli', 'docs'] }));
+    expect(chipTexts()).toEqual(['web', 'cli', 'docs']);
+  });
+
+  it('draws the first three labels and +1 for four', async () => {
+    await mount(ticket({ type: 'bug', labels: ['web', 'cli', 'docs', 'mcp'] }));
+    expect(chipTexts()).toEqual(['web', 'cli', 'docs', '+1']);
+    expect(root.querySelector('.planning-row-labels').lastElementChild.getAttribute('title')).toBe('label mcp');
+  });
+
+  it('draws the first three labels and +2 for five', async () => {
+    await mount(ticket({ type: 'bug', labels: ['web', 'cli', 'docs', 'mcp', 'server'] }));
+    expect(chipTexts()).toEqual(['web', 'cli', 'docs', '+2']);
+    expect(root.querySelector('.planning-row-labels').lastElementChild.getAttribute('title')).toBe(
+      'labels mcp and server',
+    );
+  });
+
+  it('marks the last shown label', async () => {
+    await mount(ticket({ type: 'bug', labels: ['web', 'cli', 'docs', 'mcp', 'server'] }));
+    expect(root.querySelectorAll('.planning-row-label-last').length).toBe(1);
+    expect(root.querySelector('.planning-row-label-last').textContent.trim()).toBe('docs');
+    app.unmount();
+    root.remove();
+    await mount(ticket({ type: 'bug', labels: ['web', 'cli'] }));
+    expect(root.querySelectorAll('.planning-row-label-last').length).toBe(1);
+    expect(root.querySelector('.planning-row-label-last').textContent.trim()).toBe('cli');
+  });
+
+  it('gives the title its whole text as a tooltip', async () => {
+    await mount(ticket({ type: 'bug', title: 'A long title that the row cuts' }));
+    expect(root.querySelector('.planning-row-title').getAttribute('title')).toBe('A long title that the row cuts');
   });
 });

@@ -2,6 +2,7 @@
 import { computed, useTemplateRef } from 'vue';
 import ColumnStatus from '@/components/board/ColumnStatus.vue';
 import Block from '@/components/containers/Block.vue';
+import Chip from '@/components/containers/Chip.vue';
 import Flex from '@/components/containers/Flex.vue';
 import Grid from '@/components/containers/Grid.vue';
 import Avatar from '@/components/images/Avatar.vue';
@@ -23,7 +24,8 @@ import { useTicketRoute } from '@/composables/useTicketRoute.js';
  * One ticket in a Planning group: its type, code, title, labels, column, priority, assignee and points, as a row button
  * that opens the ticket in the drawer, with an actions button beside it. The actions button, a right click, the Menu key
  * and Shift+F10 open the row menu. The drag handle shows on hover and focus that the row can be dragged; the drag itself
- * is handled by the list the row is in.
+ * is handled by the list the row is in. The row keeps to one line: the title ends in an ellipsis when it does not fit,
+ * and at most three labels show, then a count of the rest.
  */
 const props = defineProps({
   /** The ticket: `code`, `title`, `type`, `labels`, `column`, `priority`, `assignee` and `points`. */
@@ -48,6 +50,15 @@ const pointsLabel = computed(() => count(props.ticket.points, 'point'));
 
 /** The ticket's labels as a phrase, "label web" or "labels web and cli", for the row's name. */
 const labelsLabel = computed(() => listed(props.ticket.labels, 'label'));
+
+/** The first three labels, the ones the row draws as chips. */
+const shownLabels = computed(() => (props.ticket.labels ?? []).slice(0, 3));
+
+/** The labels after the first three, counted in the "+N" chip. */
+const hiddenLabels = computed(() => (props.ticket.labels ?? []).slice(3));
+
+/** The hidden labels as a phrase, "label mcp" or "labels mcp and server", for the count chip's tooltip. */
+const hiddenLabelsLabel = computed(() => listed(hiddenLabels.value, 'label'));
 </script>
 
 <template>
@@ -87,11 +98,18 @@ const labelsLabel = computed(() => listed(props.ticket.labels, 'label'));
           <VisuallyHidden>{{ cap(ticket.type) }}</VisuallyHidden>
         </Flex>
         <Block tag="span" class="planning-row-code">{{ ticket.code }}</Block>
-        <Flex tag="span" wrap align="center" gap="small" class="planning-row-summary">
-          <Block tag="span" class="planning-row-title">{{ ticket.title }}</Block>
+        <Flex tag="span" align="center" gap="small" class="planning-row-summary">
+          <Block tag="span" :title="ticket.title" class="planning-row-title">{{ ticket.title }}</Block>
           <VisuallyHidden v-if="labelsLabel">{{ labelsLabel }}</VisuallyHidden>
-          <Flex v-if="labelsLabel" tag="span" wrap gap="x-small" aria-hidden="true" class="planning-row-labels">
-            <LabelChip v-for="l in ticket.labels" :key="l" :label="l" size="small" />
+          <Flex v-if="labelsLabel" tag="span" gap="x-small" aria-hidden="true" class="planning-row-labels">
+            <LabelChip
+              v-for="(l, i) in shownLabels"
+              :key="l"
+              :label="l"
+              size="small"
+              :class="{ 'planning-row-label-last': i === shownLabels.length - 1 }"
+            />
+            <Chip v-if="hiddenLabels.length" size="small" :title="hiddenLabelsLabel">+{{ hiddenLabels.length }}</Chip>
           </Flex>
         </Flex>
         <ColumnStatus class="planning-row-status" :column="ticket.column" />
@@ -208,13 +226,19 @@ const labelsLabel = computed(() => listed(props.ticket.labels, 'label'));
 .planning-row-summary {
   grid-area: title;
   min-width: 0;
-  row-gap: var(--space-1);
 }
 
 .planning-row-title {
   grid-area: title;
+  flex: 1 1 auto;
   min-width: 0;
-  overflow-wrap: anywhere;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.planning-row-labels {
+  flex: none;
 }
 
 .planning-row-status {
@@ -275,6 +299,12 @@ const labelsLabel = computed(() => listed(props.ticket.labels, 'label'));
 
   .planning-row-labels {
     grid-area: labels;
+    min-width: 0;
+    overflow: hidden;
+  }
+
+  .planning-row-label-last {
+    min-width: 0;
   }
 
   .planning-row-grid.planning-row-grid-labelled {
