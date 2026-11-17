@@ -496,7 +496,7 @@ The User Testing Guide below is the manual for this phase; the agent runs every 
 
 - [x] **Unit** · N/A: Phases 1 and 2 hold the unit tests; this phase adds none unless a fix needs one.
 - [x] **Feature** · N/A: no feature test is added in this phase.
-- [x] **Verification** · Spec VP-1 to VP-11 hold in the browser (tick each after its check; the mockup match of VP-1 is ticked after the user says there is no difference); the whole-ticket suites pass. *Ticked 2026-11-17: AC-1 to AC-35 and AC-37 to AC-47 pass (`progress/verification.md`, re-driven after the review fixes); AC-36's mockup match is the user's at User Testing Guide step 15. Suites at a08f583: vitest 151 files and 1420 tests, `npm run lint` 0, `npm run lint:rules` 0, `npm run build` 0, `go test ./...` ok.*
+- [x] **Verification** · Spec VP-1 to VP-11 hold in the browser (tick each after its check; the mockup match of VP-1 is ticked after the user says there is no difference); the whole-ticket suites pass. *Ticked 2026-11-17: AC-1 to AC-35 and AC-37 to AC-47 pass (`progress/verification.md`, re-driven after the review fixes); AC-36's mockup match is the user's at User Testing Guide step 15. Suites at a08f583, and again after the rebase onto main at 25b0855: vitest 151 files and 1420 tests, `npm run lint` 0, `npm run lint:rules` 0, `npm run build` 0, `go test ./...` ok.*
 
 ##### Manual *(covers VP-1 to VP-11)*
 
