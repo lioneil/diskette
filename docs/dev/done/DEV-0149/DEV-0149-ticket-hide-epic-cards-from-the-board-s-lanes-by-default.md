@@ -7,10 +7,11 @@ labels: [web]
 points: 5
 sprint: SPRINT-0005
 created: 2026-11-08T23:52:05+08:00
-updated: 2026-11-17T17:05:43+08:00
+updated: 2026-11-17T18:05:37+08:00
 links: {relates: [DEV-0054, DEV-0148]}
 rank: 18541
 assignee: lioneil
+resolved: 2026-11-17T18:05:37+08:00
 ---
 
 The board's lanes leave epic cards out by default, and a setting brings them back. Epics have their own place on the Planning page's Epics card, and an epic's column follows its tickets, so an epic card in a lane mostly repeats what its tickets already show. Decided by the user on 2026-11-08.
