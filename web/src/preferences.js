@@ -11,6 +11,8 @@ export const PREFERENCES = Object.freeze({
   lanes: 'diskette.board.lanes',
   // which done tickets the board's resolved lanes show: sprint or days
   done: 'diskette.board.done',
+  // whether the board's lanes show epic cards: true or false
+  boardEpics: 'diskette.board.epics',
   // whether the sidebar is shown beside the board
   sidebar: 'diskette.sidebar',
   // the tickets opened most recently

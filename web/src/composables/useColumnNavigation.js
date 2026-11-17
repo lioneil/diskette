@@ -1,6 +1,7 @@
 import { computed, nextTick } from 'vue';
 import { useRouter } from 'vue-router';
 import { useBoard } from '@/composables/useBoard.js';
+import { useBoardEpics } from '@/composables/useBoardEpics.js';
 import { useBoardView } from '@/composables/useBoardView.js';
 import { useCurrentView } from '@/composables/useCurrentView.js';
 import { useSidebar } from '@/composables/useSidebar.js';
@@ -14,10 +15,10 @@ import { useSidebar } from '@/composables/useSidebar.js';
  *   countOf: (name: string) => number,
  *   isolated: (name: string) => boolean,
  *   goTo: (name: string) => Promise<void>,
- * }} The columns the board shows, the number of tickets in them, the function that counts a column's tickets, the
- *   function that tells whether a lane is the one left open, and the function that collapses every other lane so the
- *   column stands alone (or opens them all again when it already does) and brings the column to the left edge of the
- *   board, going to the board first from the Planning page.
+ * }} The columns the board shows, the number of tickets in them (epics left out while the board hides them), the
+ *   function that counts a column's tickets without those epics, the function that tells whether a lane is the one left
+ *   open, and the function that collapses every other lane so the column stands alone (or opens them all again when it
+ *   already does) and brings the column to the left edge of the board, going to the board first from the Planning page.
  */
 export const useColumnNavigation = () => {
   const { closeSheet } = useSidebar();
@@ -25,9 +26,10 @@ export const useColumnNavigation = () => {
   const { view } = useCurrentView();
   const { columns: all, tickets } = useBoard();
   const { isolated, isolateColumn } = useBoardView();
+  const { isOnBoard } = useBoardEpics();
 
   const columns = computed(() => all.value.filter((c) => !c.hidden));
-  const countOf = (name) => tickets.value.filter((t) => t.column === name).length;
+  const countOf = (name) => tickets.value.filter((t) => t.column === name && isOnBoard(t)).length;
   const total = computed(() => columns.value.reduce((n, c) => n + countOf(c.name), 0));
 
   // Collapses every other lane so the column stands alone, or opens them all again when it already

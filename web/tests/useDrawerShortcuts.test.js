@@ -22,6 +22,7 @@ vi.mock('@/composables/useDrawerCollapse.js', () => ({
   useDrawerCollapse: () => ({ expand: (...a) => board.expand(...a) }),
 }));
 
+import { useBoardEpics } from '@/composables/useBoardEpics.js';
 import { useOverlay } from '@/composables/useOverlay.js';
 import { useDrawerShortcuts } from '@/composables/useDrawerShortcuts.js';
 
@@ -265,5 +266,80 @@ describe('the ticket drawer keys', () => {
     scope.stop();
     press('j');
     expect(board.opened).toEqual([]);
+  });
+});
+
+describe('J and K with hidden epics', () => {
+  const F1 = { code: 'F-1', column: 'in-progress', type: 'feature' };
+  const E1 = { code: 'E-1', column: 'in-progress', type: 'epic' };
+  const F2 = { code: 'F-2', column: 'in-progress', type: 'feature' };
+  const E2 = { code: 'E-2', column: 'in-progress', type: 'epic' };
+  const F3 = { code: 'F-3', column: 'in-progress', type: 'feature' };
+
+  // Mounts the keys with a ticket open, and the lane the board shows.
+  const mount = (open, shown, all = [F1, E1, F2, E2, F3]) => {
+    board.tickets = ref(all);
+    board.viewColumns = ref([{ name: 'in-progress', tickets: shown }]);
+    board.canWrite = ref(true);
+    board.opened = [];
+    scope = effectScope();
+    scope.run(() =>
+      useDrawerShortcuts({
+        ticket: ref(open),
+        docs: ref([]),
+        documents: { toggle: vi.fn(), close: vi.fn(async () => {}) },
+        cover: ref(false),
+        fields: ref(null),
+        description: ref(null),
+        menu: ref(null),
+        crumbs: ref(null),
+        copyLink: vi.fn(),
+        copyPath: vi.fn(),
+      }),
+    );
+  };
+
+  beforeEach(() => {
+    useBoardEpics().isShowingEpics.value = false;
+  });
+
+  afterEach(() => {
+    scope.stop();
+    useOverlay().close({ restore: false });
+  });
+
+  it('steps from an open hidden epic to the tickets around it that are not epics', () => {
+    mount(E1, [F1, F2, F3]);
+    press('j');
+    press('k');
+    expect(board.opened).toEqual(['F-2', 'F-1']);
+    scope.stop();
+    mount(E2, [F1, F2, F3]);
+    press('j');
+    expect(board.opened).toEqual(['F-3']);
+  });
+
+  it('steps past two hidden epics side by side', () => {
+    const all = [F1, E1, E2, F2];
+    mount(E1, [F1, F2], all);
+    press('j');
+    expect(board.opened).toEqual(['F-2']);
+    scope.stop();
+    mount(E2, [F1, F2], all);
+    press('k');
+    expect(board.opened).toEqual(['F-1']);
+  });
+
+  it('steps over a hidden epic when a filter hides the open ticket', () => {
+    mount(F1, []);
+    press('j');
+    expect(board.opened).toEqual(['F-2']);
+  });
+
+  it('steps through epics while they show', () => {
+    useBoardEpics().isShowingEpics.value = true;
+    mount(F1, []);
+    press('j');
+    expect(board.opened).toEqual(['E-1']);
   });
 });

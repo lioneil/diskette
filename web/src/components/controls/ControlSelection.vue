@@ -62,6 +62,11 @@ defineOptions({ inheritAttrs: false });
 .control-selection-input:focus-visible + .control-selection-visual {
   outline: var(--focus-width) solid var(--accent);
   outline-offset: var(--focus-offset);
-  border-radius: 50%;
+  border-radius: var(--radius-pill);
+}
+
+.control-selection:has(.control-selection-input:disabled),
+.control-selection-input:disabled {
+  cursor: default;
 }
 </style>

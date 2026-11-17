@@ -3,6 +3,7 @@ import { PREFERENCES } from '@/preferences.js';
 import { useTicketMatch } from '@/composables/useTicketMatch.js';
 import { useTicketView } from '@/composables/useTicketView.js';
 import { useBoard } from './useBoard.js';
+import { useBoardEpics } from './useBoardEpics.js';
 import { useDoneWindow } from './useDoneWindow.js';
 import { useMeta } from './useMeta.js';
 
@@ -105,10 +106,12 @@ const { columns, ordered } = useBoard();
 
 const { isShowingAll, windowStart, isRecent } = useDoneWindow();
 
+const { isOnBoard } = useBoardEpics();
+
 const viewColumns = computed(() => {
   const start = windowStart(Date.now());
   const recent = filtering.value ? null : (t) => isRecent(t, start);
-  const sorted = sortTickets(filterTickets(ordered.value, text.value, filters), sort);
+  const sorted = sortTickets(filterTickets(ordered.value.filter(isOnBoard), text.value, filters), sort);
   return groupByColumn(sorted, columns.value, recent, isShowingAll.value);
 });
 
@@ -204,11 +207,12 @@ const isolateColumn = (name) => {
  *   PRIORITY_RANK: Record<string, number>,
  *   SORT_FIELDS: string[],
  * }} The filter text, the values chosen in each filter menu, the sort (its field is one of SORT_FIELDS), whether the
- *   board is filtering, the shown lanes each with the tickets it lists, its total and how many a Done window hides,
- *   the names of the collapsed lanes (kept in this browser, per project folder), the function that collapses or opens
- *   a lane, whether a lane is the one left open, the function that collapses every lane but one (or opens them all
- *   again when it is already the only one open), the filters with nothing chosen, the filter value that selects tickets
- *   with no assignee or no sprint, the rank of each priority name, and the sort fields.
+ *   board is filtering, the shown lanes (epics left out while the board hides them) each with the tickets it lists, its
+ *   total and how many a Done window hides, the names of the collapsed lanes (kept in this browser, per project
+ *   folder), the function that collapses or opens a lane, whether a lane is the one left open, the function that
+ *   collapses every lane but one (or opens them all again when it is already the only one open), the filters with
+ *   nothing chosen, the filter value that selects tickets with no assignee or no sprint, the rank of each priority
+ *   name, and the sort fields.
  */
 export const useBoardView = () => {
   if (!scope) {

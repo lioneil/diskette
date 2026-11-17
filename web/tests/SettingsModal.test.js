@@ -5,12 +5,15 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 let app;
 let root;
 let done;
+let epics;
 
 // Mounts the open modal with fresh modules, since the Done column setting is read when they load.
-async function mount() {
+async function mount(meta) {
   vi.resetModules();
   const { useSettingsModal } = await import('@/composables/useSettingsModal.js');
   done = (await import('@/composables/useDoneWindow.js')).useDoneWindow();
+  epics = (await import('@/composables/useBoardEpics.js')).useBoardEpics();
+  if (meta) (await import('@/composables/useMeta.js')).useMeta().meta.value = meta;
   const SettingsModal = (await import('@/components/settings/SettingsModal.vue')).default;
   useSettingsModal().open();
   root = document.createElement('div');
@@ -43,9 +46,6 @@ describe('SettingsModal Board section', () => {
     const sections = [...document.querySelectorAll('section[data-component="SettingsSection"]')];
     expect(sections[0].querySelector('h3').textContent).toBe('Appearance');
     expect(sections[1]).toBe(section());
-    expect(section().querySelector('.settings-section-text').textContent.replace(/\s+/g, ' ').trim()).toBe(
-      'Which tickets the Done column shows. Remembered in this browser. The button at the foot of the column shows the rest.',
-    );
     expect(section().querySelector('legend').textContent).toBe('Done column');
   });
 
@@ -71,6 +71,77 @@ describe('SettingsModal Board section', () => {
     expect(done.setting.value).toBe('days');
     expect(days.checked).toBe(true);
     expect(radio('Active sprint').checked).toBe(false);
+  });
+});
+
+const text = (el) => el.textContent.replace(/\s+/g, ' ').trim();
+const switchInput = () => document.querySelector('input[role="switch"]');
+
+describe('SettingsModal Epics card and copy', () => {
+  beforeEach(() => localStorage.clear());
+  afterEach(() => {
+    app?.unmount();
+    root?.remove();
+    document.body.innerHTML = '';
+  });
+
+  it('shows the Epics card after the Done column card', async () => {
+    await mount();
+    const cards = section().querySelectorAll('[data-component="SettingsCard"]');
+    expect(cards).toHaveLength(2);
+    expect(cards[0].querySelector('fieldset')).not.toBeNull();
+    expect(cards[1].querySelector('.settings-card-title').textContent).toBe('Epics');
+    expect(text(cards[1].querySelector('label.control-selection'))).toContain('Show epics on the board');
+    expect(cards[1].querySelector('input[role="switch"]')).not.toBeNull();
+  });
+
+  it('describes the switch with its hint', async () => {
+    await mount();
+    const hint = document.getElementById(switchInput().getAttribute('aria-describedby'));
+    expect(text(hint)).toBe("The Planning page's Epics card lists every epic.");
+  });
+
+  it('reads one set of section texts', async () => {
+    await mount({ dir: '/work/a', name: 'A', key: 'A' });
+    const texts = [...document.querySelectorAll('.settings-section-text')].map(text);
+    expect(texts).toEqual([
+      "Choose the board's colors. System follows your computer's light or dark setting.",
+      'Choose which tickets the lanes show.',
+      'The board reads these when diskette serve starts.',
+    ]);
+    texts.forEach((t) => expect(t).not.toContain('browser'));
+  });
+
+  it('says who you are not yet', async () => {
+    await mount({ dir: '/work/a', name: 'A', key: 'A' });
+    const term = [...document.querySelectorAll('dt')].find((t) => text(t) === 'You are');
+    expect(text(term.nextElementSibling)).toBe('Nobody yet, set with diskette whoami');
+  });
+
+  it('names the theme buttons by the Theme title', async () => {
+    await mount();
+    const group = document.querySelector('.button-group');
+    const title = document.getElementById(group.getAttribute('aria-labelledby'));
+    expect(title.classList.contains('settings-card-title')).toBe(true);
+    expect(title.textContent).toBe('Theme');
+  });
+
+  it('turns epics on and off from the switch', async () => {
+    await mount();
+    switchInput().click();
+    await nextTick();
+    expect(epics.isShowingEpics.value).toBe(true);
+    expect(localStorage.getItem('diskette.board.epics')).toBe('true');
+    switchInput().click();
+    await nextTick();
+    expect(epics.isShowingEpics.value).toBe(false);
+    expect(localStorage.getItem('diskette.board.epics')).toBe('false');
+  });
+
+  it('shows the switch on a read-only board', async () => {
+    await mount({ can_write: false });
+    expect(switchInput()).not.toBeNull();
+    expect(switchInput().disabled).toBe(false);
   });
 });
 

@@ -1,5 +1,5 @@
 <script setup>
-// The Settings dialog: the theme, the Done column window, the drawer's fields layout and the board's details.
+// The Settings dialog: the theme, the Done column window, whether the lanes show epics and the board's details.
 import { computed } from 'vue';
 import FadeTransition from '@/components/animations/FadeTransition.vue';
 import DescriptionDetails from '@/components/containers/DescriptionDetails.vue';
@@ -12,10 +12,13 @@ import Button from '@/components/controls/Button.vue';
 import ButtonGroup from '@/components/controls/ButtonGroup.vue';
 import RadioGroup from '@/components/controls/RadioGroup.vue';
 import RadioOption from '@/components/controls/RadioOption.vue';
+import Switch from '@/components/controls/Switch.vue';
 import IconMonitor from '@/components/icons/IconMonitor.vue';
 import IconMoon from '@/components/icons/IconMoon.vue';
 import IconSun from '@/components/icons/IconSun.vue';
+import SettingsCard from '@/components/settings/SettingsCard.vue';
 import SettingsSection from '@/components/settings/SettingsSection.vue';
+import { useBoardEpics } from '@/composables/useBoardEpics.js';
 import { useDoneWindow } from '@/composables/useDoneWindow.js';
 import { useMeta } from '@/composables/useMeta.js';
 import { useSettingsModal } from '@/composables/useSettingsModal.js';
@@ -25,6 +28,7 @@ const { meta } = useMeta();
 const { theme, setTheme } = useTheme();
 const { isOpen, close, address } = useSettingsModal();
 const { setting } = useDoneWindow();
+const { isShowingEpics } = useBoardEpics();
 
 /** @type {{ key: 'system' | 'light' | 'dark', label: string, icon: import('vue').Component }[]} */
 const themes = [
@@ -49,59 +53,68 @@ const me = computed(() => meta.value?.me);
           <Flex direction="column">
             <SettingsSection
               title="Appearance"
-              text="The board's color theme. Applied immediately and remembered in this browser; System follows your computer's light or dark setting."
+              text="Choose the board's colors. System follows your computer's light or dark setting."
             >
-              <strong id="theme-lbl" class="settings-modal-theme-title">Theme</strong>
-              <ButtonGroup grow gap="small" aria-labelledby="theme-lbl">
-                <Button
-                  v-for="t in themes"
-                  :key="t.key"
-                  v-autofocus="theme === t.key"
-                  depressed
-                  class="settings-modal-theme-button"
-                  :active="theme === t.key"
-                  @click="setTheme(t.key)"
-                >
-                  <component :is="t.icon" size="default" /> {{ t.label }}
-                </Button>
-              </ButtonGroup>
+              <SettingsCard v-slot="{ titleId }" title="Theme">
+                <ButtonGroup grow gap="small" :aria-labelledby="titleId">
+                  <Button
+                    v-for="t in themes"
+                    :key="t.key"
+                    v-autofocus="theme === t.key"
+                    depressed
+                    class="settings-modal-theme-button"
+                    :active="theme === t.key"
+                    @click="setTheme(t.key)"
+                  >
+                    <component :is="t.icon" size="default" /> {{ t.label }}
+                  </Button>
+                </ButtonGroup>
+              </SettingsCard>
             </SettingsSection>
-            <SettingsSection
-              title="Board"
-              text="Which tickets the Done column shows. Remembered in this browser. The button at the foot of the column shows the rest."
-            >
-              <RadioGroup v-model="setting" label="Done column">
-                <RadioOption value="sprint" hint="Falls back to the last 14 days when no sprint is active.">
-                  Active sprint
-                </RadioOption>
-                <RadioOption value="days">Last 14 days</RadioOption>
-              </RadioGroup>
+            <SettingsSection title="Board" text="Choose which tickets the lanes show.">
+              <SettingsCard>
+                <RadioGroup v-model="setting" label="Done column">
+                  <RadioOption value="sprint" hint="Falls back to the last 14 days when no sprint is active.">
+                    Active sprint
+                  </RadioOption>
+                  <RadioOption value="days">Last 14 days</RadioOption>
+                </RadioGroup>
+              </SettingsCard>
+              <SettingsCard title="Epics">
+                <Switch
+                  v-model="isShowingEpics"
+                  label="Show epics on the board"
+                  hint="The Planning page's Epics card lists every epic."
+                />
+              </SettingsCard>
             </SettingsSection>
             <SettingsSection v-if="meta" title="This board">
               <template #text>
-                Where the board reads from. Set when <code class="settings-modal-code">diskette serve</code> starts.
+                The board reads these when <code class="settings-modal-code">diskette serve</code> starts.
               </template>
-              <DescriptionList>
-                <DescriptionTerm muted>Project</DescriptionTerm>
-                <DescriptionDetails class="settings-modal-detail"
-                  >{{ meta.name }}, key {{ meta.key }}</DescriptionDetails
-                >
-                <DescriptionTerm muted>Folder</DescriptionTerm>
-                <DescriptionDetails class="settings-modal-detail">
-                  <code class="settings-modal-code">{{ meta.dir }}</code>
-                </DescriptionDetails>
-                <DescriptionTerm muted>Served at</DescriptionTerm>
-                <DescriptionDetails class="settings-modal-detail">
-                  <code class="settings-modal-code">{{ address }}</code>
-                </DescriptionDetails>
-                <DescriptionTerm muted>You are</DescriptionTerm>
-                <DescriptionDetails v-if="me" class="settings-modal-detail">
-                  {{ me.handle }}, set with <code class="settings-modal-code">diskette whoami</code>
-                </DescriptionDetails>
-                <DescriptionDetails v-else class="settings-modal-detail">
-                  nobody yet, set it with <code class="settings-modal-code">diskette whoami</code>
-                </DescriptionDetails>
-              </DescriptionList>
+              <SettingsCard>
+                <DescriptionList>
+                  <DescriptionTerm muted>Project</DescriptionTerm>
+                  <DescriptionDetails class="settings-modal-detail"
+                    >{{ meta.name }}, key {{ meta.key }}</DescriptionDetails
+                  >
+                  <DescriptionTerm muted>Folder</DescriptionTerm>
+                  <DescriptionDetails class="settings-modal-detail">
+                    <code class="settings-modal-code">{{ meta.dir }}</code>
+                  </DescriptionDetails>
+                  <DescriptionTerm muted>Served at</DescriptionTerm>
+                  <DescriptionDetails class="settings-modal-detail">
+                    <code class="settings-modal-code">{{ address }}</code>
+                  </DescriptionDetails>
+                  <DescriptionTerm muted>You are</DescriptionTerm>
+                  <DescriptionDetails v-if="me" class="settings-modal-detail">
+                    {{ me.handle }}, set with <code class="settings-modal-code">diskette whoami</code>
+                  </DescriptionDetails>
+                  <DescriptionDetails v-else class="settings-modal-detail">
+                    Nobody yet, set with <code class="settings-modal-code">diskette whoami</code>
+                  </DescriptionDetails>
+                </DescriptionList>
+              </SettingsCard>
             </SettingsSection>
           </Flex>
         </ModalBody>
@@ -111,11 +124,6 @@ const me = computed(() => meta.value?.me);
 </template>
 
 <style scoped>
-.settings-modal-theme-title {
-  font-size: var(--fs-ui);
-  font-weight: 600;
-}
-
 .settings-modal-detail {
   font-weight: 500;
   font-variant-numeric: tabular-nums;

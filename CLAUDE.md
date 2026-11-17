@@ -48,6 +48,7 @@ Each line comes from a regression a final review or the user caught. Every imple
 - A claim about a library's behaviour, in a spec, plan or brief, is proven by running it with the version the repo pins.
 - Servers run in the foreground and are stopped before the agent finishes; none is left running.
 - Branch from an up-to-date `origin/main`, and push a ticket-filing commit before branching from it.
+- When work changes any string on a surface (a modal, a page, a card), reread every string on it and run the prose pass on all of them: one sentence shape per role, no reminder repeated across sections, no fact the control already shows. The brief quotes the surface's whole copy.
 
 ## Coding standards
 

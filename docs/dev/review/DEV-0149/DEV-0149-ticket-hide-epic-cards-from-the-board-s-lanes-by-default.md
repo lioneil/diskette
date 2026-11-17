@@ -4,10 +4,10 @@ type: feature
 priority: Medium
 reporter: lioneil
 labels: [web]
-points: 3
+points: 5
 sprint: SPRINT-0005
 created: 2026-11-08T23:52:05+08:00
-updated: 2026-11-17T15:43:35+08:00
+updated: 2026-11-17T17:05:43+08:00
 links: {relates: [DEV-0054, DEV-0148]}
 rank: 18541
 assignee: lioneil
@@ -39,7 +39,7 @@ As someone working the board, I want epic cards out of the lanes unless I ask fo
 
 #### Settings entry
 
-"Show epics on the board", a switch in the Settings modal's Board section after the Done column window, default off, stored in browser storage under a new `PREFERENCES` key, `diskette.board.epics`.
+"Show epics on the board", a switch in its own card titled "Epics" in the Settings modal's Board section, after the Done column card, default off, stored in browser storage under a new `PREFERENCES` key, `diskette.board.epics`.
 
 #### Keyboard shortcut
 
@@ -55,11 +55,11 @@ The switch is in the Settings modal's Tab order after the Done column options; S
 
 #### Accessibility
 
-The switch has its label and a hint, "Epics are listed on the Planning page's Epics card", and its state is announced when toggled. Contrast and focus rings as the other Settings controls.
+The switch has its label and a hint, "The Planning page's Epics card lists every epic.", and its state is announced when toggled. Contrast and focus rings as the other Settings controls.
 
 #### Components and styling
 
-A new `Switch` molecule in `web/src/components/controls/`, built from `ControlSelection`, `Sheet`, `ControlHint` and `ControlErrorMessages`: no switch control existed, and the user chose it over a second `RadioGroup` on 2026-11-17. The board's card list leaves out `type: epic` while the setting is off. A static mockup of the Settings modal with the switch is reviewed before the Switch is built.
+A new `Switch` molecule in `web/src/components/controls/`, built from `ControlSelection`, `Sheet`, `ControlHint` and `ControlErrorMessages`: no switch control existed, and the user chose it over a second `RadioGroup` on 2026-11-17. The board's card list leaves out `type: epic` while the setting is off. The Board section's cards are a new `SettingsCard` molecule, which `SettingsSection` stops drawing itself. The user approved the mockup on 2026-11-17, with the switch in its own Epics card and the whole modal's copy rewritten as one set, the "remembered in this browser" reminder dropped from every section.
 
 #### Responsive layout
 

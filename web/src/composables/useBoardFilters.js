@@ -1,5 +1,6 @@
 import { computed } from 'vue';
 import { useBoard } from '@/composables/useBoard.js';
+import { useBoardEpics } from '@/composables/useBoardEpics.js';
 import { useBoardView } from '@/composables/useBoardView.js';
 import { useFormat } from '@/composables/useFormat.js';
 import { useTicketView } from '@/composables/useTicketView.js';
@@ -13,17 +14,20 @@ import { useTicketView } from '@/composables/useTicketView.js';
  *   filtering: import('vue').ComputedRef<boolean>,
  *   count: import('vue').ComputedRef<string>,
  *   clear: () => void,
- * }} The menus with the values each offers (those on the board now, plus any chosen earlier that no ticket has any
- *   more), whether any menu has a value chosen, whether the board is filtering by a menu or by text, the words for how
- *   many tickets show, and the function that clears every menu.
+ * }} The menus with the values each offers (those on the board now, epics left out while the board hides them, plus
+ *   any chosen earlier that no ticket has any more), whether any menu has a value chosen, whether the board is
+ *   filtering by a menu or by text, the words for how many tickets show, and the function that clears every menu.
  */
 export const useBoardFilters = () => {
   const { tickets } = useBoard();
   const { filters, filtering, viewColumns, DEFAULT_FILTERS } = useBoardView();
   const { NONE, PRIORITY_RANK, menuValues } = useTicketView();
   const { cap } = useFormat();
+  const { isOnBoard } = useBoardEpics();
 
-  const values = (key, pick) => menuValues(tickets.value, filters[key], pick);
+  const onBoard = computed(() => tickets.value.filter(isOnBoard));
+
+  const values = (key, pick) => menuValues(onBoard.value, filters[key], pick);
 
   const byName = (a, b) => a.localeCompare(b);
   const menus = computed(() => [
@@ -74,7 +78,7 @@ export const useBoardFilters = () => {
 
   const total = computed(() => {
     const names = new Set(viewColumns.value.map((c) => c.name));
-    return tickets.value.filter((t) => names.has(t.column)).length;
+    return onBoard.value.filter((t) => names.has(t.column)).length;
   });
   const shown = computed(() => viewColumns.value.reduce((n, c) => n + c.tickets.length, 0));
   const count = computed(() =>

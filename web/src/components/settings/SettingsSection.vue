@@ -1,10 +1,9 @@
 <script setup>
 import Flex from '@/components/containers/Flex.vue';
-import Sheet from '@/components/containers/Sheet.vue';
 import SectionLabel from '@/components/display/SectionLabel.vue';
 
 /**
- * A titled group in the Settings dialog: a label, a line of explanation and a card holding the controls.
+ * A titled group in the Settings dialog: a label, a line of explanation and the cards with the controls.
  */
 const props = defineProps({
   /** The label over the group. */
@@ -20,11 +19,7 @@ const props = defineProps({
     <p v-if="props.text || $slots.text" class="settings-section-text">
       <slot name="text">{{ props.text }}</slot>
     </p>
-    <Sheet border rounded="default">
-      <Flex direction="column" gap="default" class="settings-section-row">
-        <slot />
-      </Flex>
-    </Sheet>
+    <slot />
   </Flex>
 </template>
 
@@ -34,15 +29,5 @@ const props = defineProps({
   font-size: var(--fs-md);
   color: var(--text-dim);
   line-height: 1.5;
-}
-
-.settings-section-row {
-  padding: 16px 18px;
-}
-
-@media (max-width: 760px) {
-  .settings-section-row {
-    padding: 14px;
-  }
 }
 </style>
