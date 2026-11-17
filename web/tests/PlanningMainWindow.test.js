@@ -181,7 +181,7 @@ describe('PlanningMainWindow filter and sort', () => {
         expect(button.disabled, name).toBe(true);
       }
       expect(root.querySelector('button[aria-label^="Sort by"]').disabled).toBe(true);
-      expect(root.querySelector('[data-epics-button]').disabled).toBe(true);
+      expect(root.querySelector('[data-epics-button]').disabled).toBe(state === 'error');
       expect(buttonNamed('Plan a sprint').disabled).toBe(false);
     });
 

@@ -82,7 +82,7 @@ const { sheetOpen, openSheet, onSheetClose, onSheetNew } = usePlanningEpicsLayou
         @keydown="onFieldKeydown"
       />
       <PlanningToolbar class="planning-main-window-toolbar" :disabled="state === 'empty' || state === 'error'" />
-      <PlanningEpicsButton :open="sheetOpen" :disabled="state === 'empty' || state === 'error'" @click="openSheet()" />
+      <PlanningEpicsButton :open="sheetOpen" :disabled="state === 'error'" @click="openSheet()" />
       <Button
         v-if="canWrite"
         class="planning-main-window-plan"
