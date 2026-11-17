@@ -26,7 +26,7 @@ The header has no filter field, no filter menus and no sort button while the pag
 
 ### Expected result
 
-DEV-0130 AC-43: while the Planning page has no sprints or cannot load, its header shall show the filter field, the filter menus (the Filter and sort button on a phone), the sort button and the Epics button in their usual places, disabled, as the filter field is disabled while the page loads.
+DEV-0130 AC-43: while the Planning page has no sprints or cannot load, its header shall show the search field, the filter menus (the Filter and sort button on a phone) and the sort button in their usual places, disabled, and the Epics button in its place, enabled while the page has no sprints (the Epics card still lists the epics) and disabled while the page cannot load.
 
 ### Additional information
 

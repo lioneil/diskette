@@ -1,6 +1,6 @@
 # Show the Planning page's header controls disabled while it has no sprints
 
-**Expected.** DEV-0130 AC-43: while the Planning page has no sprints or cannot load, its header shall show the search field, the filter menus (the Filter and sort button on a phone), the sort button and the Epics button in their usual places, disabled. Checked by DEV-0130 VP-12.
+**Expected.** DEV-0130 AC-43: while the Planning page has no sprints or cannot load, its header shall show the search field, the filter menus (the Filter and sort button on a phone) and the sort button in their usual places, disabled, and the Epics button in its place, enabled while the page has no sprints (the Epics card still lists the epics) and disabled while the page cannot load. Checked by DEV-0130 VP-12.
 
 **Where.** `web/src/components/planning/PlanningMainWindow.vue`, the `PageHeader` slot: the `v-if` on `SearchInput`, `PlanningToolbar` and `PlanningEpicsButton`.
 
@@ -8,7 +8,7 @@
 
 Layers: web only. The server, the API, the CLI and the MCP tools draw no Planning header.
 
-- Modify: `web/src/components/planning/PlanningMainWindow.vue` (the `PageHeader` slot): `SearchInput`, `PlanningToolbar` and `PlanningEpicsButton` render in every state; `SearchInput` is disabled while `state` is `loading`, `empty` or `error`, and `PlanningToolbar` and `PlanningEpicsButton` take `:disabled` while `state` is `empty` or `error`.
+- Modify: `web/src/components/planning/PlanningMainWindow.vue` (the `PageHeader` slot): `SearchInput`, `PlanningToolbar` and `PlanningEpicsButton` render in every state; `SearchInput` is disabled while `state` is `loading`, `empty` or `error`, `PlanningToolbar` takes `:disabled` while `state` is `empty` or `error`, and `PlanningEpicsButton` only while it is `error`, since with no sprints the Epics card still lists the epics and the button is how a narrow window opens it.
   - Reuse: `SearchInput`'s `:disabled="state === 'loading'"` in the same slot is the pattern.
   - Tier and composition: page container; no element added. Classes: none added. Layers: web only.
   - Shared defaults: none changed. Tests: `web/tests/PlanningMainWindow.test.js` (extend), bug.
@@ -35,7 +35,7 @@ With no sprints (`usePlanning` returns `empty` when `hasSprints` is false) or a 
 
 ## Fix
 
-- `PlanningMainWindow.vue`: drop the three `v-if` conditions; `SearchInput` gets `:disabled="state !== 'ready'"`; `PlanningToolbar` and `PlanningEpicsButton` get `:disabled="state === 'empty' || state === 'error'"`. The toolbar keeps working while the page loads, as today.
+- `PlanningMainWindow.vue`: drop the three `v-if` conditions; `SearchInput` gets `:disabled="state !== 'ready'"`; `PlanningToolbar` gets `:disabled="state === 'empty' || state === 'error'"` and `PlanningEpicsButton` gets `:disabled="state === 'error'"`. The toolbar keeps working while the page loads, as today.
 - `PlanningToolbar.vue`: `disabled` prop, passed on to each `FilterPopover`, `SortControl` and `PlanningFilterMenu`.
 - `SortControl.vue`, `FilterPopover.vue`, `PlanningFilterMenu.vue`, `PlanningEpicsButton.vue`: `disabled` prop on the trigger `Button`.
 
@@ -43,11 +43,11 @@ With no sprints (`usePlanning` returns `empty` when `hasSprints` is false) or a 
 
 - [x] Failing test first: in `web/tests/PlanningMainWindow.test.js`, `keeps the header's controls, disabled, while there are no sprints` (`planning.state = 'empty'`: the search input, each filter menu's button, the sort button and the Epics button are in the header and each has the `disabled` attribute; Plan a sprint is enabled) and `keeps the header's controls, disabled, when the page cannot load` (`planning.state = 'error'`, the same assertions). Run `cd /storage/development/lioneil/diskette/web && npx vitest run tests/PlanningMainWindow.test.js` and record `Failure seen: <test>: <assertion line>` (the controls are missing today, so the first assertion that finds one fails).
   - Failure seen: keeps the header controls, disabled, while there are no sprints: `expect(field).not.toBeNull()` (`expected null not to be null`), and the same test for the error state; the phone cases failed at `expect(button).toBeTruthy()`. Now 30 passed.
-- [x] Repro: the ticket's steps to reproduce, run again in headless Chrome at 1440 px and 390 px, light and dark: the header holds the search field, the filter menus (the Filter and sort button at 390 px), the sort button and the Epics button, disabled, laid out as on a page with sprints; Tab goes from the sidebar to Plan a sprint without stopping on them; hover shows no hover fill.
+- [ ] Repro: the ticket's steps to reproduce, run again in headless Chrome at 1440 px and 390 px, light and dark: the header holds the search field, the filter menus (the Filter and sort button at 390 px), the sort button and the Epics button, disabled, laid out as on a page with sprints; Tab goes from the sidebar to Plan a sprint without stopping on them; hover shows no hover fill.
   - headless Chrome over CDP, 1440 and 390 px, light and dark: the header controls (search, six filter menus and sort at 1440, Filter and sort and Epics at 390) are `disabled` in the empty and the forced error state (sprints request blocked), at the same coordinates as on a page with a sprint; computed opacity 0.45, background transparent on hover; Tab from the page top passes the sidebar and reaches Plan a sprint with no stop on a disabled control.
 - [x] Happy path still works: on a project with a sprint, the filters and the sort change the rows, and the Board page's search, filters and sort work as before.
   - with a sprint planned, every control is enabled and in the same place; the Board page's components default `disabled` to false and its markup is untouched.
-- [x] Regression test passes: `cd /storage/development/lioneil/diskette/web && npx vitest run && npm run lint && npm run lint:rules && npm run build`.
+- [ ] Regression test passes: `cd /storage/development/lioneil/diskette/web && npx vitest run && npm run lint && npm run lint:rules && npm run build`.
   - vitest 144 files, 1336 tests passed; `npm run lint` and `lint:rules` (247 pass, 0 fail) and `npm run build` exit 0.
 
 ## User Testing Guide
@@ -63,9 +63,9 @@ With no sprints (`usePlanning` returns `empty` when `hasSprints` is false) or a 
 
 ### Walkthrough *(covers DEV-0130 VP-12)*
 
-1. Open http://127.0.0.1:7798/planning at 1440 px: the page reads "No sprints yet." and the header shows the search field, the filter menus, the sort button and the Epics button, each greyed out; Plan a sprint is enabled.
+1. Open http://127.0.0.1:7798/planning at 1440 px: the page reads "No sprints yet." and the header shows the search field, the filter menus and the sort button, each greyed out; Plan a sprint is enabled.
 2. Press Tab from the page's top: focus skips the disabled controls and reaches Plan a sprint.
-3. Narrow the window to 390 px: the Filter and sort button and the Epics button show, disabled.
+3. Narrow the window to 390 px: the Filter and sort button shows, disabled; the Epics button is enabled and opens the Epics sheet.
 4. Plan a sprint with Plan a sprint, then reload: the controls are enabled and filter and sort the rows.
 
 ### Cleanup
