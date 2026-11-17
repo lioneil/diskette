@@ -205,6 +205,31 @@ describe('PlanningMainWindow filter and sort', () => {
     });
   }
 
+  it('enables the header controls on a ready page', async () => {
+    planning.state = 'ready';
+    await mount({ tickets: [ticket('PLN-0001')] });
+    expect(root.querySelector('input[type="search"], input').disabled).toBe(false);
+    for (const name of ['Type', 'Priority', 'Assignee', 'Label', 'Column', 'Epic'])
+      expect(buttonNamed(name).disabled, name).toBe(false);
+    expect(root.querySelector('button[aria-label^="Sort by"]').disabled).toBe(false);
+    expect(root.querySelector('[data-epics-button]').disabled).toBe(false);
+  });
+
+  it('enables the phone Filter and sort button on a ready page', async () => {
+    planning.state = 'ready';
+    await mount({ phone: true, tickets: [ticket('PLN-0001')] });
+    expect(buttonNamed('Filter and sort').disabled).toBe(false);
+  });
+
+  it('enables the filter menus and the sort while the page loads, with the search field disabled', async () => {
+    planning.state = 'loading';
+    await mount();
+    expect(root.querySelector('input[type="search"], input').disabled).toBe(true);
+    for (const name of ['Type', 'Priority', 'Assignee', 'Label', 'Column', 'Epic'])
+      expect(buttonNamed(name).disabled, name).toBe(false);
+    expect(root.querySelector('button[aria-label^="Sort by"]').disabled).toBe(false);
+  });
+
   it('shows why reordering is off while sorted', async () => {
     planning.state = 'ready';
     await mount({ tickets: [ticket('PLN-0001')] });
