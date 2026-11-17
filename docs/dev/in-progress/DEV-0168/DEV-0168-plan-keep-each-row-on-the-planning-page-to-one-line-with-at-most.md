@@ -2,7 +2,7 @@
 
 **Goal:** every Planning row takes one line on desktop, its title cut with an ellipsis and its labels capped at three right-aligned chips and a "+N" chip; on a phone each of its three lines is one line.
 
-**Architecture:** Two components change. `PlanningRow.vue` stops the title cell from wrapping, cuts the title with an ellipsis, draws the first three labels and a "+N" `Chip`, and adds native tooltips. `Chip.vue` puts its text in a span that can end in an ellipsis, so the last label on a phone row can give way when line 3 is full.
+**Architecture:** `PlanningRow.vue` stops the title cell from wrapping, cuts the title with an ellipsis, draws as many of the first three labels as fit whole and a "+N" `Chip` for the rest, adds native tooltips, and switches to three lines when the row is narrower than 560 px. A new composable, `useChipFit`, measures how many labels fit and refits when the row resizes. Tasks 1 and 2 are the build as first planned and after review; Task 3 replaces their squeezed last label with the whole-chip fit and puts `Chip.vue` back as it is on `main`.
 
 **Tech stack:** Vue 3 single-file components, Vitest with happy-dom, the board's `containers/` and `ticket/` components.
 
@@ -12,7 +12,7 @@
 - No em dash or en dash anywhere, comments included.
 - A new `Flex` or `Grid` that replaces markup with no gap passes `gap="none"`: `makeLayoutProps` defaults `gap` to `default` (12 px). Every `Flex` here keeps the gap it has today.
 - Never add a class, a lint suppression or a rule exception only to make lint pass. Use the primitive's prop, or fix the markup.
-- Classes are named after their component in whole words. The new ones are `chip-content` and `chip-text` (in `Chip.vue`) and `planning-row-label-last` (in `PlanningRow.vue`); `grep -rn "chip-content\|chip-text\|planning-row-label-last" web/src` matches only `field-chip-content*` in `FieldChipContent.vue`, a different whole name, so `local/no-shared-class` passes.
+- Classes are named after their component in whole words. The branch ends with no new class: Task 3 removes `chip-content`, `chip-text` and `planning-row-label-last`, which Tasks 1 and 2 added.
 - Every visible change is one the approved mockup shows (this ticket's `progress/mockup/index.html`, "At the cell's end", approved 2026-11-17); any other visible difference is a regression to fix.
 - Check in a real browser before hand-off: hover, focus, an open row menu, the dark theme and 390 px, on the Planning page, the Board's cards and the drawer's label field. happy-dom lays nothing out, so CSS with no effect passes the unit suite.
 - Servers run in the foreground and are stopped before the agent finishes; none is left running.
@@ -40,18 +40,24 @@
   - Shared defaults: every `Chip` changes its DOM; its users are `LabelChip.vue` alone, drawn in `KanbanCard.vue` (template, the `LabelChip` loop at `size="small"`), `TicketMeta.vue` (the read-only labels loop and the closable loop with `@close="removeLabel(l)"`) and `PlanningRow.vue`. A chip with room keeps its size and look, checked in the browser on all three.
   - Tests: no `Chip` test file exists; the row tests read chip text through `textContent`, which the new span keeps. Peripheral: covered by the browser check and the User Testing Guide steps 7 and 11.
   - Layers: web only.
+- Create: `web/src/composables/useChipFit.js`: how many of a row's labels fit whole in the chips' box, refitted when the row's width or the labels change.
+  - Reuse: mirrors `useSlideGroup` in `web/src/composables/useSlideGroup.js` (a `ResizeObserver` created in a `watch` on the element ref, an overflow check from `scrollWidth` and `clientWidth`, `observer.disconnect()` in `onScopeDispose`, and nothing done where `ResizeObserver` is undefined) and the width-only check of `useAutoGrow` in `web/src/composables/useAutoGrow.js` (`if (el.clientWidth === width) return;`), so a height change never refits. No existing composable fits a count to a box.
+  - Composable state: per call, since each row has its own box; no module-level state. The observer is released with `onScopeDispose`.
+  - Events and docs: a JSDoc block with `@param` for each argument and `@returns` naming `shown` and `hidden`, as `useSlideGroup` has; `local/composable-shape` applies.
+  - Tests: new `web/tests/useChipFit.test.js`, core (it decides what the planner sees), mirroring how `web/tests/useAutoGrow.test.js` stubs `ResizeObserver`.
+  - Layers: web only.
 - Test: `web/tests/PlanningRow.test.js`: which labels show and in what order, the "+N" count and tooltip, the title tooltip, the last-label class and the spoken name with hidden labels.
 
 ## Traceability
 
 | Story | Criteria | VP | Task or test |
 |---|---|---|---|
-| US-1 | AC-1, AC-11 | VP-2 | Tasks 1 and 2, User Testing Guide steps 1, 2, 12 and 15 |
-| US-2 | AC-2, AC-3, AC-4, AC-9, AC-11 | VP-1, VP-2 | Tasks 1 and 2, `web/tests/PlanningRow.test.js`, User Testing Guide steps 2 to 7 and 12 |
+| US-1 | AC-1, AC-11 | VP-2 | Tasks 1 and 2, User Testing Guide steps 1, 2, 12 and 16 |
+| US-2 | AC-2, AC-3, AC-4, AC-11, AC-12, AC-13 | VP-1, VP-2 | Tasks 1, 2 and 3, `web/tests/PlanningRow.test.js`, `web/tests/useChipFit.test.js`, User Testing Guide steps 2 to 7, 12 and 13 |
 | US-3 | AC-5 | VP-1, VP-2 | Task 1, `web/tests/PlanningRow.test.js`, User Testing Guide steps 3 and 4 |
-| US-4 | AC-6, AC-7 | VP-3 | Tasks 1 and 2, User Testing Guide steps 10 and 11 |
-| US-5 | AC-8 | VP-1 | Task 1, `web/tests/PlanningRow.test.js`, User Testing Guide step 13 |
-| US-6 | AC-10 | VP-4 | Tasks 1 and 2, `web/tests/PlanningRow.test.js` (the reactive test), User Testing Guide steps 14 and 15 |
+| US-4 | AC-6, AC-7 | VP-3 | Tasks 1, 2 and 3, User Testing Guide steps 10 and 11 |
+| US-5 | AC-8 | VP-1 | Task 1, `web/tests/PlanningRow.test.js`, User Testing Guide step 14 |
+| US-6 | AC-10 | VP-4 | Tasks 1 and 2, `web/tests/PlanningRow.test.js` (the reactive test), User Testing Guide steps 15 and 16 |
 
 ## Phase 0: Mockup
 
@@ -118,9 +124,52 @@ The final review measured title cells of about 110 px to 290 px in windows from 
 - [x] **Step 4: Check in a browser.** Build with `make build` at the repo root and serve the scratch project in `/tmp/dk-0168` (the six tickets of Task 1's check plus `dk new "Write the release notes" --type task --priority Low --points 1 --label documentation --label accessibility --label performance --label web --column todo --sprint SPRINT-0001`) with `diskette serve --port 7768` in the foreground. Measure each row's width (`[data-planning-row]`), height and title width, and each chip group's right edge against its status cell's left edge, at windows of 1440, 1280 (the Epics card shows), 900, 800, 761 and 390 px; set the window so a row measures 559 px and 560 px and check the layout switches between them. Check a hovered row, a keyboard-focused row, an open row menu and a drag from the sprint to the Backlog at 800 px and 1440 px, since the container on the row could change where the menu or the drag ghost is placed. Stop the server before reporting.
 - [x] **Step 5: Commit.** `fix(web): give a narrow Planning row three lines and keep room for a title beside long labels`
 
+### Task 3: Show only whole chips, counting the rest in "+N"
+
+The Task 2 build squeezed the last label to an empty sliver (`lint` on "Take every shared prop…") and cut long labels mid-word with "+N" hidden, at 1280 px with the Epics card. The user chose whole chips: the spec's AC-3, AC-4, AC-7 and AC-11 changed, AC-12 and AC-13 were added and AC-9 removed.
+
+**Kind:** core for `useChipFit` (it decides which labels the planner sees); peripheral for the row's styles
+**Breaking cases:** a box that fits two of three labels shows two and "+1", and after a resize wide enough for three shows three and no "+N" (targets a count that only ever drops); a box too narrow for any label shows "+N" alone with N the number of labels (targets a loop that stops at one)
+
+**Files:**
+
+- Create: `web/src/composables/useChipFit.js`
+- Create: `web/tests/useChipFit.test.js`
+- Modify: `web/src/components/planning/PlanningRow.vue`
+- Modify: `web/src/components/containers/Chip.vue` (back to its `main` content)
+- Modify: `web/tests/PlanningRow.test.js`
+
+**Interfaces:**
+
+- Consumes: `listed(items: string[] | undefined, noun: string) => string` from `useFormat()` in `web/src/composables/useFormat.js`; Vue's `ref`, `computed`, `watch`, `nextTick`, `toValue`, `onScopeDispose`; the row's `ticket` prop (`labels?: string[]`).
+- Produces: `useChipFit(box, row, items, max) => { shown: ComputedRef<string[]>, hidden: ComputedRef<string[]> }`, where `box` and `row` are `Ref<HTMLElement | null | undefined>` (template refs, null until mounted), `items` is `MaybeRefOrGetter<string[] | undefined>` and `max` a number. `shown` is the first `count` items and `hidden` the rest.
+
+The fit, since the order of measuring and rendering is the decision:
+
+    count = min(max, items.length)          on mount, on a width change of row, on a change of items
+    await nextTick()
+    while count > 0 and box.scrollWidth > box.clientWidth:
+        count -= 1
+        await nextTick()
+
+A refit that starts while one is running replaces it (a run number checked after each `await`). Width changes are read from `row.clientWidth` and compared with the last one seen, as `useAutoGrow` does, so the box resizing from a new count never starts another refit.
+
+- [ ] **Step 1: Write the failing tests.** In `web/tests/useChipFit.test.js`, call `useChipFit` inside an `effectScope` with a fake box whose `clientWidth` is a set number and whose `scrollWidth` is 50 px per shown item plus 4 px per gap between them (computed from `shown.value.length`), a fake row whose `clientWidth` the test sets, and a stubbed `ResizeObserver` the test can fire, as `web/tests/useAutoGrow.test.js` stubs it:
+  - `shows every label that fits`: three items in a 160 px box give `shown` of all three and `hidden` empty.
+  - `drops labels until the rest fit whole`: three items in a 120 px box give `shown` of the first two and `hidden` of the third.
+  - `shows only the count when no label fits`: a 30 px box gives `shown` empty and `hidden` of all three.
+  - `fits again when the row widens`: from a 120 px box to a 160 px box, firing the observer with a wider row, gives all three again.
+  - `ignores a change of height`: firing the observer with the same row width leaves the count as it is.
+  - `refits when the items change`: items going from three to four in a 160 px box give three shown and one hidden.
+- [ ] **Step 2: Run them, watch them fail.** `cd web && npx vitest run tests/useChipFit.test.js` against a stub `useChipFit` that returns every item as shown; quote the failing assertion of `drops labels until the rest fit whole`.
+- [ ] **Step 3: Implement.** Write `useChipFit.js` as the Interfaces and the fit above say, mirroring `useSlideGroup.js`. In `PlanningRow.vue`: replace `shownLabels` and `hiddenLabels` with `const { shown, hidden } = useChipFit(labelsBox, row, () => props.ticket.labels, 3)`, with template refs on the labels `Flex` (its element, `$el`, when the ref gives a component instance) and the row root; derive the "+N" tooltip from `hidden`; drop the `planning-row-label-last` class from the `LabelChip` loop and its style rule. Keep `.planning-row-labels` at `flex: 0 1 auto`, `min-width: 0`, `overflow: hidden` at every width, and the title's 40% floor. Put `Chip.vue` back to its content on `main` (`git show main:web/src/components/containers/Chip.vue`). In `PlanningRow.test.js`, remove the `marks the last shown label` test; the other label tests stand, since happy-dom measures every box as 0 wide, so `scrollWidth > clientWidth` never holds and all three labels show.
+- [ ] **Step 4: Run them, watch them pass.** `cd web && npx vitest run tests/useChipFit.test.js tests/PlanningRow.test.js`, then `npm run lint && npm run lint:rules && npm test && npm run build`.
+- [ ] **Step 5: Check in a browser.** Build with `make build` and serve the scratch project in `/tmp/dk-0168` (the seven tickets of the User Testing Guide's Setup step 2) with `diskette serve --port 7768` in the foreground. At 1440, 1280 (Epics card), 900, 800, 761 and 390 px: for every row, record the chips shown and the "+N" text, check every shown chip is whole (its right edge inside the labels box and its text not cut), no chip is past the left edge of the status cell, and the title keeps at least 40% of its cell in the one-line layout. Resize from 1280 to 1440 px and back with the page open and check the rows refit both ways and settle (log how many refits run per resize). Check a hovered row, a focused row, an open row menu and a drag at 1280 px. Check the Board's cards and the drawer's labels show every label in full, as on `main`. Stop the server before reporting.
+- [ ] **Step 6: Commit.** `feat(web): show only the Planning row labels that fit whole, counting the rest`
+
 ### Testing
 
-- [x] **Unit** · `web/tests/PlanningRow.test.js`: Task 1's six tests, and Task 2's one- and two-label cases and the reactive label test, with the duplicated three-label test folded into one.
+- [ ] **Unit** · `web/tests/useChipFit.test.js`: the six fit tests of Task 3. `web/tests/PlanningRow.test.js`: Task 1's tests less `marks the last shown label`, and Task 2's one- and two-label cases and the reactive label test.
 - [ ] **Feature** · N/A: the row's data and live updates are unchanged code; the browser check and the User Testing Guide cover the layout.
 - [ ] **Verification** · Spec VP-1, VP-2, VP-3 and VP-4.
 
@@ -175,12 +224,13 @@ The final review measured title cells of about 110 px to 290 px in windows from 
 7. In the open drawer, look at the Labels field: expect `web`, `style-guide` and `components` with their full names. Click the Labels field: expect the Labels popover to show the same chips in full, each with its close button inside the chip, as before this change. Press Escape to close the popover, and Escape again to close the drawer. Open the Board (the sidebar's Board link): expect ABC-0002's and ABC-0004's cards to show every label in full, as before. Go back to the Planning page.
 8. Press Tab until a Sprint one row is focused, then Down to reach ABC-0004: expect the focus ring around the one-line row, the chips inside it, and no Tab stop on a chip. Open its row menu with Shift+F10: expect the menu as before; close it with Escape.
 9. Switch to the dark theme (the gear in the top bar opens Settings, then Theme, Dark, then the X button at the top right of Settings) and hover ABC-0004: expect the chips and the "+1" text readable; the "+1" box blends into the hover fill, as the points badge does. Switch back to light.
-10. Narrow the window to 390 px (or use the browser's device toolbar at 390 by 844): expect each row's three lines to be one line each, with every title too long for the width ending in "…" (short ones such as ABC-0003's fit whole); ABC-0002's third line to read Todo, `web`, `style-guide` and a third chip cut with "…" before the row's end; ABC-0004's to read Done, `web`, `style-guide`, `lint` (whole or cut with "…") and "+1"; and no sideways scroll. Widen back to 1440 px.
+10. Narrow the window to 390 px (or use the browser's device toolbar at 390 by 844): expect each row's three lines to be one line each, with every title too long for the width ending in "…" (short ones such as ABC-0003's fit whole); ABC-0002's third line to read Todo, `web`, `style-guide` and "+1" (hover "+1": "label components"); ABC-0004's to read Done, then its labels that fit whole and a "+N" for the rest; every chip whole, none cut; and no sideways scroll. Widen back to 1440 px.
 11. Widen the window to 800 px: expect every row in the same three-line layout as at 390 px (the meta line, the title on its own line, then the column and the chips), and no chip drawn over another cell.
-12. Widen the window to 1280 px: expect the Epics card on the right of the lists and every row one line again. ABC-0007 "Write the release notes": expect its title to keep at least 40% of the title cell, its chips to stop at the cell's end (cut there), and nothing drawn over its "Todo" status. Widen back to 1440 px.
-13. With a screen reader, or the browser's accessibility inspector, check ABC-0004's row button name: expect "Feature ABC-0004 Take every shared prop from its props factory, and lint components for hand-written ones labels web, style-guide, lint, and components Done Medium priority assigned to Ari Lane 3 points".
-14. In the second terminal run `dk edit ABC-0006 --label web --label cli --label docs --label mcp`: expect ABC-0006 "Filter the Planning page" to change from `web`, `cli`, `docs` to `web`, `cli`, `docs` and "+1" within a few seconds, with no reload.
-15. Run `dk edit ABC-0003 --title "Keep the sort and the filters when the board reloads after a change from another browser or an agent"`: expect ABC-0003's row to show the new title within a few seconds, ending in "…", still one line.
+12. Widen the window to 1280 px: expect the Epics card on the right of the lists and every row one line again. ABC-0007 "Write the release notes": expect its title to keep at least 40% of the title cell, then only whole chips (such as `documentation` and "+3"), and nothing drawn over its "Todo" status. Expect no chip cut or squeezed on any row.
+13. Widen the window from 1280 px to 1440 px: expect the rows that showed fewer chips at 1280 px, such as ABC-0002 and ABC-0007, to show more of their labels whole and a smaller "+N", without a reload.
+14. With a screen reader, or the browser's accessibility inspector, check ABC-0004's row button name: expect "Feature ABC-0004 Take every shared prop from its props factory, and lint components for hand-written ones labels web, style-guide, lint, and components Done Medium priority assigned to Ari Lane 3 points".
+15. In the second terminal run `dk edit ABC-0006 --label web --label cli --label docs --label mcp`: expect ABC-0006 "Filter the Planning page" to change from `web`, `cli`, `docs` to `web`, `cli`, `docs` and "+1" within a few seconds, with no reload.
+16. Run `dk edit ABC-0003 --title "Keep the sort and the filters when the board reloads after a change from another browser or an agent"`: expect ABC-0003's row to show the new title within a few seconds, ending in "…", still one line.
 
 ### Cleanup
 
