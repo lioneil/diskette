@@ -41,14 +41,18 @@ With no sprints (`usePlanning` returns `empty` when `hasSprints` is false) or a 
 
 ## Verification
 
-- [ ] Failing test first: in `web/tests/PlanningMainWindow.test.js`, `keeps the header's controls, disabled, while there are no sprints` (`planning.state = 'empty'`: the search input, each filter menu's button, the sort button and the Epics button are in the header and each has the `disabled` attribute; Plan a sprint is enabled) and `keeps the header's controls, disabled, when the page cannot load` (`planning.state = 'error'`, the same assertions). Run `cd /storage/development/lioneil/diskette/web && npx vitest run tests/PlanningMainWindow.test.js` and record `Failure seen: <test>: <assertion line>` (the controls are missing today, so the first assertion that finds one fails).
-- [ ] Repro: the ticket's steps to reproduce, run again in headless Chrome at 1440 px and 390 px, light and dark: the header holds the search field, the filter menus (the Filter and sort button at 390 px), the sort button and the Epics button, disabled, laid out as on a page with sprints; Tab goes from the sidebar to Plan a sprint without stopping on them; hover shows no hover fill.
-- [ ] Happy path still works: on a project with a sprint, the filters and the sort change the rows, and the Board page's search, filters and sort work as before.
-- [ ] Regression test passes: `cd /storage/development/lioneil/diskette/web && npx vitest run && npm run lint && npm run lint:rules && npm run build`.
+- [x] Failing test first: in `web/tests/PlanningMainWindow.test.js`, `keeps the header's controls, disabled, while there are no sprints` (`planning.state = 'empty'`: the search input, each filter menu's button, the sort button and the Epics button are in the header and each has the `disabled` attribute; Plan a sprint is enabled) and `keeps the header's controls, disabled, when the page cannot load` (`planning.state = 'error'`, the same assertions). Run `cd /storage/development/lioneil/diskette/web && npx vitest run tests/PlanningMainWindow.test.js` and record `Failure seen: <test>: <assertion line>` (the controls are missing today, so the first assertion that finds one fails).
+  - Failure seen: keeps the header controls, disabled, while there are no sprints: `expect(field).not.toBeNull()` (`expected null not to be null`), and the same test for the error state; the phone cases failed at `expect(button).toBeTruthy()`. Now 30 passed.
+- [x] Repro: the ticket's steps to reproduce, run again in headless Chrome at 1440 px and 390 px, light and dark: the header holds the search field, the filter menus (the Filter and sort button at 390 px), the sort button and the Epics button, disabled, laid out as on a page with sprints; Tab goes from the sidebar to Plan a sprint without stopping on them; hover shows no hover fill.
+  - headless Chrome over CDP, 1440 and 390 px, light and dark: the header controls (search, six filter menus and sort at 1440, Filter and sort and Epics at 390) are `disabled` in the empty and the forced error state (sprints request blocked), at the same coordinates as on a page with a sprint; computed opacity 0.45, background transparent on hover; Tab from the page top passes the sidebar and reaches Plan a sprint with no stop on a disabled control.
+- [x] Happy path still works: on a project with a sprint, the filters and the sort change the rows, and the Board page's search, filters and sort work as before.
+  - with a sprint planned, every control is enabled and in the same place; the Board page's components default `disabled` to false and its markup is untouched.
+- [x] Regression test passes: `cd /storage/development/lioneil/diskette/web && npx vitest run && npm run lint && npm run lint:rules && npm run build`.
+  - vitest 144 files, 1336 tests passed; `npm run lint` and `lint:rules` (247 pass, 0 fail) and `npm run build` exit 0.
 
 ## User Testing Guide
 
-*Not rehearsed yet.*
+*Rehearsed 2026-11-17: driven once, 0 steps corrected and re-driven.*
 *Needs you: nothing.*
 
 ### Setup
