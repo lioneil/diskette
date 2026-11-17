@@ -64,11 +64,11 @@ const { isCollapsed, toggle } = useDrawerCollapse();
 
 const drawer = useTemplateRef('drawer');
 const body = useTemplateRef('body');
-const outline = useTemplateRef('outline');
 const bodyEl = computed(() => body.value?.scroller ?? null);
-// The outline rail sits over the body's left edge, so the body leaves room for it, except on a phone.
+// The body leaves room at its left edge for the outline rail on every ticket, so the text starts at the same place
+// whether or not the ticket has the headings for a rail. A phone keeps the narrow padding.
 const isPhone = useMediaQuery('(max-width: 760px)');
-const indent = computed(() => !!outline.value?.shown && !isPhone.value);
+const indent = computed(() => !isPhone.value);
 const closeBtn = useTemplateRef('closeBtn');
 const fields = useTemplateRef('fields');
 const description = useTemplateRef('description');
@@ -153,7 +153,7 @@ useDrawerShortcuts({
         <CloseButton ref="closeBtn" label="Close ticket" @click="emit('close')" />
       </DrawerHeader>
 
-      <OutlineRail v-if="shown && !offline" ref="outline" :scroller="bodyEl" />
+      <OutlineRail v-if="shown && !offline" :scroller="bodyEl" />
       <TicketOffline v-if="offline" />
       <DrawerBody v-else ref="body" :indent="indent">
         <EmptyState v-if="isNotFound" :icon="IconSearch" :title="`No ticket ${code}`">
