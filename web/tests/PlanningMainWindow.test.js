@@ -165,6 +165,35 @@ describe('PlanningMainWindow filter and sort', () => {
     expect(root.querySelector('[data-planning-handle], .planning-row-handle')).toBeNull();
   });
 
+  for (const [state, title] of [
+    ['empty', 'keeps the header controls, disabled, while there are no sprints'],
+    ['error', 'keeps the header controls, disabled, when the page cannot load'],
+  ]) {
+    it(title, async () => {
+      planning.state = state;
+      await mount();
+      const field = root.querySelector('input[type="search"], input');
+      expect(field).not.toBeNull();
+      expect(field.disabled).toBe(true);
+      for (const name of ['Type', 'Priority', 'Assignee', 'Label', 'Column', 'Epic']) {
+        const button = buttonNamed(name);
+        expect(button, name).toBeTruthy();
+        expect(button.disabled, name).toBe(true);
+      }
+      expect(root.querySelector('button[aria-label^="Sort by"]').disabled).toBe(true);
+      expect(root.querySelector('[data-epics-button]').disabled).toBe(true);
+      expect(buttonNamed('Plan a sprint').disabled).toBe(false);
+    });
+
+    it(`keeps the phone's Filter and sort button, disabled, in the ${state} state`, async () => {
+      planning.state = state;
+      await mount({ phone: true });
+      const button = buttonNamed('Filter and sort');
+      expect(button).toBeTruthy();
+      expect(button.disabled).toBe(true);
+    });
+  }
+
   it('shows why reordering is off while sorted', async () => {
     planning.state = 'ready';
     await mount({ tickets: [ticket('PLN-0001')] });

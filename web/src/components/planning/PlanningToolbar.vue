@@ -14,6 +14,11 @@ import { usePlanningView } from '@/composables/usePlanningView.js';
  * become the one Filter and sort button. One element holds either, so the page's layout rules reach it on every width.
  */
 
+defineProps({
+  /** Whether the menus and the sort are disabled, as while the page has nothing to filter. */
+  disabled: { type: Boolean, default: false },
+});
+
 const { filters, sort, menus, anyMenuFilter, clear, sortItems, sortLabel, pickSort } = usePlanningView();
 const isPhone = useMediaQuery('(max-width: 760px)');
 </script>
@@ -27,10 +32,17 @@ const isPhone = useMediaQuery('(max-width: 760px)');
     :role="isPhone ? undefined : 'toolbar'"
     :aria-label="isPhone ? undefined : 'Filter and sort'"
   >
-    <PlanningFilterMenu v-if="isPhone" />
+    <PlanningFilterMenu v-if="isPhone" :disabled="disabled" />
     <template v-else>
       <Flex align="center" gap="x-small" class="planning-toolbar-filters">
-        <FilterPopover v-for="m in menus" :key="m.key" v-model="filters[m.key]" :label="m.label" :options="m.options" />
+        <FilterPopover
+          v-for="m in menus"
+          :key="m.key"
+          v-model="filters[m.key]"
+          :label="m.label"
+          :options="m.options"
+          :disabled="disabled"
+        />
       </Flex>
       <Button v-if="anyMenuFilter" size="small" class="planning-toolbar-clear" @click="clear">
         <IconX size="default" /> Clear
@@ -40,6 +52,7 @@ const isPhone = useMediaQuery('(max-width: 760px)');
         :items="sortItems"
         :label="sortLabel"
         :direction="sort.direction"
+        :disabled="disabled"
         @pick="pickSort"
         @step="pickSort"
       />

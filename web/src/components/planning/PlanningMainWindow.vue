@@ -73,17 +73,16 @@ const { sheetOpen, openSheet, onSheetClose, onSheetNew } = usePlanningEpicsLayou
   >
     <PageHeader title="Planning" sticky wrap>
       <SearchInput
-        v-if="state !== 'error' && state !== 'empty'"
         v-model="text"
         class="planning-main-window-filter"
         clearable
         label="Filter tickets"
         placeholder="Filter by code or title"
-        :disabled="state === 'loading'"
+        :disabled="state !== 'ready'"
         @keydown="onFieldKeydown"
       />
-      <PlanningToolbar v-if="state !== 'error' && state !== 'empty'" class="planning-main-window-toolbar" />
-      <PlanningEpicsButton v-if="state !== 'error'" :open="sheetOpen" @click="openSheet()" />
+      <PlanningToolbar class="planning-main-window-toolbar" :disabled="state === 'empty' || state === 'error'" />
+      <PlanningEpicsButton :open="sheetOpen" :disabled="state === 'empty' || state === 'error'" @click="openSheet()" />
       <Button
         v-if="canWrite"
         class="planning-main-window-plan"
