@@ -4,12 +4,13 @@ type: feature
 priority: Medium
 reporter: lioneil
 labels: [web]
-points: 2
+points: 3
 sprint: SPRINT-0005
 created: 2026-11-08T23:52:05+08:00
-updated: 2026-11-15T16:29:21+08:00
+updated: 2026-11-17T15:43:35+08:00
 links: {relates: [DEV-0054, DEV-0148]}
 rank: 18541
+assignee: lioneil
 ---
 
 The board's lanes leave epic cards out by default, and a setting brings them back. Epics have their own place on the Planning page's Epics card, and an epic's column follows its tickets, so an epic card in a lane mostly repeats what its tickets already show. Decided by the user on 2026-11-08.
@@ -58,7 +59,7 @@ The switch has its label and a hint, "Epics are listed on the Planning page's Ep
 
 #### Components and styling
 
-No new component: the Settings modal's existing switch control, and the board's card list filtering out `type: epic` when the setting is off.
+A new `Switch` molecule in `web/src/components/controls/`, built from `ControlSelection`, `Sheet`, `ControlHint` and `ControlErrorMessages`: no switch control existed, and the user chose it over a second `RadioGroup` on 2026-11-17. The board's card list leaves out `type: epic` while the setting is off. A static mockup of the Settings modal with the switch is reviewed before the Switch is built.
 
 #### Responsive layout
 
