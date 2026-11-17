@@ -2,6 +2,7 @@ import { computed, effectScope, reactive, watch } from 'vue';
 import { PREFERENCES } from '@/preferences.js';
 import { useBoard } from '@/composables/useBoard.js';
 import { useFormat } from '@/composables/useFormat.js';
+import { usePlanningEpics } from '@/composables/usePlanningEpics.js';
 import { useTicketView } from '@/composables/useTicketView.js';
 
 const { NONE, PRIORITY_RANK, compareCodes, menuValues } = useTicketView();
@@ -18,7 +19,7 @@ const FIELDS = [
   { key: 'code', label: 'Code', natural: 'asc' },
   { key: 'updated', label: 'Last update', natural: 'desc' },
 ];
-const DEFAULT_FILTERS = { type: [], priority: [], assignee: [], label: [], column: [] };
+const DEFAULT_FILTERS = { type: [], priority: [], assignee: [], label: [], column: [], epic: [] };
 /** @type {{ field: string, direction: 'asc' | 'desc', doneLast: boolean }} */
 const DEFAULT_SORT = { field: 'planning', direction: 'asc', doneLast: true };
 
@@ -146,7 +147,7 @@ const wire = () => {
  * that orders its rows.
  *
  * @returns {{
- *   filters: { type: string[], priority: string[], assignee: string[], label: string[], column: string[] },
+ *   filters: { type: string[], priority: string[], assignee: string[], label: string[], column: string[], epic: string[] },
  *   sort: { field: string, direction: 'asc' | 'desc', doneLast: boolean },
  *   menus: import('vue').ComputedRef<{ key: string, label: string, options: { value: string, label: string, prio?: string, handle?: string, nobody?: boolean }[] }[]>,
  *   anyMenuFilter: import('vue').ComputedRef<boolean>,
@@ -160,7 +161,8 @@ const wire = () => {
  *   orderRows: (rows: object[], isResolved: (ticket: object) => boolean, by?: { field: string, direction: 'asc' | 'desc', doneLast: boolean }) => object[],
  *   DEFAULT_SORT: { field: string, direction: 'asc' | 'desc', doneLast: boolean },
  * }} The values chosen in each filter menu, the sort, the menus with the values each offers (the tickets' own, plus
- *   any chosen earlier that is gone), whether any menu has a value chosen, the function that empties every menu, the
+ *   any chosen earlier that is gone, and the Epic menu's epics as code and title), whether any menu has a value
+ *   chosen, the function that adds or removes an epic's code in the Epic filter, the function that empties every menu, the
  *   rows of the sort menu, the sort field's label, the sort's name, the sentence that says the sort, the function that
  *   applies a choice from the sort menu, whether rows may be reordered by hand, the function that orders rows by the
  *   sort (or by another one passed in, with the resolved rows last while Done last is on), and the sort a fresh view
@@ -173,6 +175,7 @@ export const usePlanningView = () => {
   }
   const { tickets, columns, columnTitle } = useBoard();
   const { cap } = useFormat();
+  const { epics } = usePlanningEpics();
 
   // Epics are not on the Planning page, so a value only an epic has is not offered.
   const values = (key, pick) =>
@@ -186,6 +189,8 @@ export const usePlanningView = () => {
   const menus = computed(() => {
     const names = columns.value.filter((c) => !c.hidden).map((c) => c.name);
     const gone = filters.column.filter((v) => !names.includes(v));
+    const epicCodes = epics.value.map((t) => t.code);
+    const epicGone = filters.epic.filter((v) => !epicCodes.includes(v));
     return [
       {
         key: 'type',
@@ -222,6 +227,14 @@ export const usePlanningView = () => {
         key: 'column',
         label: 'Column',
         options: [...names, ...gone].map((v) => ({ value: v, label: columnTitle(v) })),
+      },
+      {
+        key: 'epic',
+        label: 'Epic',
+        options: [
+          ...epics.value.map((t) => ({ value: t.code, label: `${t.code} ${t.title}` })),
+          ...epicGone.map((v) => ({ value: v, label: v })),
+        ],
       },
     ];
   });

@@ -122,11 +122,25 @@ describe('the Go to and Planning page groups', () => {
       ['G', 'then', 'B'],
     ]);
     expect(findRow('planning', key('n'))?.action).toBe('planSprint');
-    expect(visibleGroups(true)[2].rows.map((r) => r.keys)).toEqual([['N'], ['Alt', '↑', '↓']]);
+    expect(visibleGroups(true)[2].rows.map((r) => r.keys)).toEqual([['N'], ['Shift', 'N'], ['Alt', '↑', '↓']]);
+  });
+
+  it('finds Shift+N as New epic and N as Plan a sprint', () => {
+    expect(findRow('planning', key('N', { shiftKey: true }))?.action).toBe('newEpic');
+    expect(findRow('planning', key('n'))?.action).toBe('planSprint');
+  });
+
+  it('lists New epic after Plan a sprint, for a writer only', () => {
+    expect(
+      visibleGroups(true)[2]
+        .rows.slice(0, 2)
+        .map((r) => r.label),
+    ).toEqual(['Plan a sprint', 'New epic']);
+    expect(visibleGroups(false).some((g) => g.scope === 'planning')).toBe(false);
   });
 
   it('lists the Alt move row with no key of its own, so no handler of the table runs it', () => {
-    const row = visibleGroups(true)[2].rows[1];
+    const row = visibleGroups(true)[2].rows[2];
     expect(row.label).toBe('Move the focused ticket within its group');
     expect(row.action).toBeUndefined();
     expect(findRow('planning', key('ArrowUp', { altKey: true }))).toBeUndefined();

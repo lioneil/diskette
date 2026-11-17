@@ -2,7 +2,7 @@ import { computed } from 'vue';
 import { useBoardView } from '@/composables/useBoardView.js';
 
 const SORTS = [
-  { key: 'manual', label: 'Manual order' },
+  { key: 'manual', label: 'Planning order' },
   { key: 'priority', label: 'Priority' },
   { key: 'code', label: 'Code' },
   { key: 'updated', label: 'Recently updated' },

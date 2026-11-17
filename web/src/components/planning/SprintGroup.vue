@@ -4,7 +4,9 @@ import Block from '@/components/containers/Block.vue';
 import DropMenu from '@/components/containers/DropMenu.vue';
 import Flex from '@/components/containers/Flex.vue';
 import Sheet from '@/components/containers/Sheet.vue';
+import Button from '@/components/controls/Button.vue';
 import OverflowButton from '@/components/controls/OverflowButton.vue';
+import IconPlus from '@/components/icons/IconPlus.vue';
 import PlanningGroupHeader from '@/components/planning/PlanningGroupHeader.vue';
 import PlanningMatch from '@/components/planning/PlanningMatch.vue';
 import PlanningRows from '@/components/planning/PlanningRows.vue';
@@ -16,6 +18,7 @@ import { useMediaQuery } from '@/composables/useMediaQuery.js';
 import { useMeta } from '@/composables/useMeta.js';
 import { usePlanningCollapse } from '@/composables/usePlanningCollapse.js';
 import { usePlanningFilter } from '@/composables/usePlanningFilter.js';
+import { usePlanningNewTicket } from '@/composables/usePlanningNewTicket.js';
 import { useSprintActions } from '@/composables/useSprintActions.js';
 import { usePlanningDrag } from '@/composables/usePlanningDrag.js';
 import { useSprintGroup } from '@/composables/useSprintGroup.js';
@@ -35,6 +38,7 @@ const props = defineProps({
 const id = useId();
 const { canWrite } = useMeta();
 const { isCollapsed, toggle } = usePlanningCollapse();
+const { newTicketIn } = usePlanningNewTicket();
 const { rows, dates, days, stateText } = useSprintGroup(() => props.sprint);
 const { startReason, busy, start, complete } = useSprintActions(() => props.sprint);
 const { items, pick } = useSprintMenu(() => props.sprint);
@@ -92,6 +96,15 @@ const empty = computed(() => (isFiltering.value && rows.value.length ? 'No ticke
           @start="start"
           @complete="complete"
         />
+        <Button
+          v-if="hasAction"
+          icon
+          :aria-label="`New ticket in ${sprint.name}`"
+          title="New ticket"
+          @click="newTicketIn(sprint.code)"
+        >
+          <IconPlus size="default" />
+        </Button>
         <DropMenu ref="menu" :items="items" role="menuitem" :keep-open="false" @pick="pick">
           <template #trigger="{ open, toggle: openMenu }">
             <OverflowButton ref="more" :label="`Actions for ${sprint.code}`" :expanded="open" @click="openMenu" />

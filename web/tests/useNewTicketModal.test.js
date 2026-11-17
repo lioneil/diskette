@@ -95,4 +95,70 @@ describe('creating a ticket from the New ticket modal', () => {
     await submit();
     expect(create.mock.lastCall[0]).not.toHaveProperty('sprint');
   });
+
+  it('starts from the blank form when opened with no preset', () => {
+    const { form, open } = useNewTicketModal();
+    form.value.title = 'Leftover';
+    open('');
+    expect(form.value).toEqual({
+      title: '',
+      type: 'feature',
+      priority: 'Medium',
+      assignee: '',
+      points: '',
+      sprint: '',
+    });
+  });
+
+  it('starts from the preset over the blank form', () => {
+    const { form, open } = useNewTicketModal();
+    open('', { type: 'epic' });
+    expect(form.value.type).toBe('epic');
+    expect(form.value.priority).toBe('Medium');
+  });
+
+  it('fixes the fields the preset names until the next open', () => {
+    const { isDisabled, open } = useNewTicketModal();
+    open('', { type: 'epic' });
+    expect(isDisabled('type')).toBe(true);
+    expect(isDisabled('priority')).toBe(false);
+    open('');
+    expect(isDisabled('type')).toBe(false);
+  });
+
+  it('fixes the sprint to No sprint for an empty preset sprint', () => {
+    const { isDisabled, chosen, open } = useNewTicketModal();
+    open('', { sprint: '' });
+    expect(isDisabled('sprint')).toBe(true);
+    expect(chosen('sprint')).toBe('No sprint');
+  });
+
+  it('reads New epic while the type is fixed to epic, else New ticket', () => {
+    const { title, open, pick } = useNewTicketModal();
+    open('', { type: 'epic' });
+    expect(title.value).toBe('New epic');
+    open('', { sprint: 'S-1' });
+    expect(title.value).toBe('New ticket');
+    open('');
+    expect(title.value).toBe('New ticket');
+    pick('type', 'epic');
+    expect(title.value).toBe('New ticket');
+  });
+
+  it('disables the Epic item of the Type menu while the sprint is fixed', () => {
+    const { menus, open } = useNewTicketModal();
+    const epic = () => menus.value.type.find((i) => i.key === 'epic');
+    open('', { sprint: 'S-1' });
+    expect(epic().disabled).toBe(true);
+    open('');
+    expect(epic().disabled).toBeFalsy();
+  });
+
+  it('files a ticket in the fixed sprint', async () => {
+    const { form, open, submit } = useNewTicketModal();
+    open('', { sprint: 'S-1' });
+    form.value.title = 'In a sprint';
+    await submit();
+    expect(create.mock.lastCall[0].sprint).toBe('S-1');
+  });
 });
