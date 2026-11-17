@@ -185,6 +185,17 @@ describe('PlanningMainWindow filter and sort', () => {
       expect(buttonNamed('Plan a sprint').disabled).toBe(false);
     });
 
+    it(`disables Clear, kept from a stored filter, in the ${state} state`, async () => {
+      planning.state = state;
+      await mount();
+      const { usePlanningView } = await import('@/composables/usePlanningView.js');
+      usePlanningView().filters.type = ['task'];
+      await nextTick();
+      const clear = buttonNamed('Clear');
+      expect(clear).toBeTruthy();
+      expect(clear.disabled).toBe(true);
+    });
+
     it(`keeps the phone's Filter and sort button, disabled, in the ${state} state`, async () => {
       planning.state = state;
       await mount({ phone: true });

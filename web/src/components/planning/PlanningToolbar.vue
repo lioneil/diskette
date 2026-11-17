@@ -44,7 +44,7 @@ const isPhone = useMediaQuery('(max-width: 760px)');
           :disabled="disabled"
         />
       </Flex>
-      <Button v-if="anyMenuFilter" size="small" class="planning-toolbar-clear" @click="clear">
+      <Button v-if="anyMenuFilter" size="small" class="planning-toolbar-clear" :disabled="disabled" @click="clear">
         <IconX size="default" /> Clear
       </Button>
       <Divider vertical strong aria-hidden="true" class="planning-toolbar-divider" />
