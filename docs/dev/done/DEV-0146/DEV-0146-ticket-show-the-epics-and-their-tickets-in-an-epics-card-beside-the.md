@@ -8,9 +8,10 @@ points: 8
 parent: DEV-0017
 sprint: SPRINT-0005
 created: 2026-11-08T23:52:04+08:00
-updated: 2026-11-17T01:55:15+08:00
+updated: 2026-11-17T08:36:58+08:00
 links: {relates: [DEV-0054, DEV-0114, DEV-0130, DEV-0145]}
 rank: 18520
+resolved: 2026-11-17T08:36:58+08:00
 ---
 
 The Planning page gets an Epics card at the right of its main column of sprints and the Backlog. The card lists every epic with its progress as a short list, and each epic opens in the ticket drawer. A "New epic" button in the card and Shift+N create an epic, and a + on each active and planned sprint card and on the Backlog card files a ticket there. The card is drawn apart from the main column's groups, so epics read as a separate layer above the sprint work. Requested by the user on 2026-11-08, and reworked from an expanded tree to a list on 2026-11-17 because a tree of tickets was too much for a 320 px card.
