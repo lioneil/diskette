@@ -87,8 +87,8 @@ The Planning page gets the board's filter menus (type, priority, assignee, label
 - AC-29: When the viewer changes a filter menu, the sort field, the direction or Done last, the Planning page shall keep the change under `diskette.planning.view` in browser storage, apart from the board's view, and restore it when the page is next opened. (US-10)
 - AC-30: If the stored Planning view is missing, unreadable, or names an unknown sort field or direction, then the Planning page shall use the default for each part it cannot read: no filters, Planning order, Ascending, Done last on. (US-10)
 - AC-31: While a filter is set, the Planning page shall show "No tickets match" in each group that has rows and none that match, under the group's header. (US-11)
-- AC-32: While a filter is set and no shown group has a matching row, the Planning page shall show "No tickets match" with a Clear filters button above the groups. (US-11)
-- AC-33: When the viewer clicks Clear filters, the Planning page shall clear the search text and every filter menu. (US-11)
+- ~~AC-32: While a filter is set and no shown group has a matching row, the Planning page shall show "No tickets match" with a Clear filters button above the groups. (US-11)~~ (removed 2026-11-18, see Amendments)
+- ~~AC-33: When the viewer clicks Clear filters, the Planning page shall clear the search text and every filter menu. (US-11)~~ (removed 2026-11-18, see Amendments)
 - AC-34: When a ticket is created, changed, moved or removed by the CLI, an agent or another browser, the Planning page shall show it where the current sort and filters put it, without a reload. (US-12)
 - AC-35: When a filter or the sort changes on a project of 500 tickets, the Planning page shall update the rows in the page's DOM within 100 ms. (US-12)
 - AC-36: If a move conflicts with a change made elsewhere, then the Planning page shall keep the server's order and show the existing "<code> changed elsewhere" warning. (US-12)
@@ -130,7 +130,7 @@ While `canReorder` is false: SortableJS runs with `sort: false`, set live throug
 
 ### Empty, loading and error states
 
-A group with rows and no match shows "No tickets match" under its header, as the search does today. When no shown group has a match, `PlanningNoMatch` shows "No tickets match" and a Clear filters button above the groups. Loading and error states do not change. Every move's toast and conflict warning stays as it is.
+A group with rows and no match shows "No tickets match" under its header, as the search does today. When no shown group has a match, each group says so and the page adds no message above them (amended 2026-11-18). Loading and error states do not change. Every move's toast and conflict warning stays as it is.
 
 ### Feature checklist
 
@@ -196,11 +196,11 @@ A group with rows and no match shows "No tickets match" under its header, as the
 - **Expectations:** a reload restores the Planning view and the board's view separately; a bad stored value gives the defaults for the parts it spoils.
 - **Verified when:** after a reload both pages show their own choices, and with `diskette.planning.view` set to malformed JSON, then to an unknown field, the page opens with the defaults for those parts and no console error.
 
-### VP-9: No match (covers AC-31, AC-32, AC-33)
+### VP-9: No match (covers AC-31)
 
 - **Preconditions:** the VP-1 project with a filter that matches rows in one group only, then one that matches none.
-- **Expectations:** groups without a match say "No tickets match" under their header; with no match anywhere the page shows "No tickets match" and Clear filters, which clears the text and the menus.
-- **Verified when:** the messages read as given, and after Clear filters every group lists all its rows and the search field is empty.
+- **Expectations:** groups without a match say "No tickets match" under their header, with no match anywhere too, and no message shows above the groups.
+- **Verified when:** the messages read as given.
 
 ### VP-10: Live updates and speed (covers AC-34, AC-35, AC-36)
 
@@ -229,3 +229,4 @@ A group with rows and no match shows "No tickets match" under its header, as the
 - 2026-11-14, review: AC-39 changed from "a group shows a done row" to "a group shows an open row and a done row". In a closed sprint or a fully done sprint there is no sort to restart, so the line above the first row says nothing.
 - 2026-11-14, review: AC-35 changed from "redraw the rows within 100 ms" to "update the rows in the page's DOM within 100 ms", and VP-10's timing bar with it. Measured on 500 tickets: 26 to 80 ms to the DOM update, 140 to 190 ms to the repaint, which drawing 500 rows costs (caching the sort gave no gain). The user chose the DOM bar and left the paint time to the pagination of DEV-0132.
 - 2026-11-17, bug DEV-0164: AC-43 added. The spec was silent on the header while the page has no sprints or cannot load, and the build hid the search field, the filter menus, the sort button and (on an error) the Epics button; the user asked for them shown and disabled. The Epics button stays enabled with no sprints, because the Epics card lists the epics then and the button is how a narrow window reaches it. Clear and the search field's Clear search button are disabled with the controls they clear, as the phone's Filter and sort menu already holds Clear.
+- 2026-11-18, bug DEV-0147: AC-32 and AC-33 removed, with the design paragraph and the part of VP-9 that described them. With no match anywhere, the page showed "No tickets match" above groups that each said it too; the user asked for one empty state, and the groups' messages stay because each keeps its header, its "0 of N match" count and its Complete and + buttons. The toolbar's Clear and the search field's Clear search button clear the filters.

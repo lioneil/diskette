@@ -1,0 +1,144 @@
+# Create, archive and delete epics from the Planning page's Epics card
+
+Each epic in the Planning page's Epics card gets an actions menu: Open, Show only its tickets, New ticket in this epic, Copy link, Archive and Delete permanently. A planner manages an epic where they plan it, without opening the drawer. Archiving an epic says its tickets keep it as their epic, and an epic that tickets still name as their parent cannot be deleted, from the board, the CLI or the API. Two fixes found on the same page join this ticket: the Planning page drops the "No tickets match" block it drew above groups that already say so, and the New ticket modal spaces its rows of fields evenly.
+
+## Decisions
+
+- **One menu per card instance, built like the Planning row menu.** A new `PlanningEpicMenu.vue` holds one `DropMenu`, and `usePlanningEpicMenu.js` gives its items and actions, as `PlanningRowMenu.vue` and `usePlanningRowMenu.js` do for rows. The side card and the Epics sheet each mount a `PlanningEpics`, so each holds its own menu; the row menu's module-level registration would let the two fight. Reusing the drawer's `useTicketActions` was rejected: its items and order differ, and it has Copy file path. Extending `usePlanningRowMenu` was rejected: it is built on sprint groups and row moves.
+- **The item that files a ticket under the epic is named "New ticket in this epic",** the drawer's name for the same action (`EPIC_ITEMS` in `useTicketActions.js`), chosen by the user over the ticket's "Add a ticket".
+- **Show only its tickets uses `IconFunnel`,** since it sets a filter, in place of the ticket's `IconColumns3`. The other icons are the ticket's: `IconExternalLink`, `IconPlus`, `IconLink`, `IconArchive` and `IconTrash2`.
+- **Menu icons keep today's color.** A danger row has its label in the error color and its icon in the accent color, as `DropMenu.vue` draws the row menu's Delete permanently today. The mockup's red icon was not taken (the user, 2026-11-18).
+- **The actions button fits the epic's code line.** It is the `OverflowButton` in a size that does not reach the title's line, placed at the epic's top right as a sibling of the epic's button.
+- **Any ticket naming the epic blocks its delete, archived ones included,** so no ticket is left with a parent that does not exist (the user's choice). The board loads no archived tickets, so the menu disables Delete permanently from the tickets it has, and an epic whose only tickets are archived is refused by the server, whose message the toast shows.
+- **The drawer's Delete permanently follows the same rule for an epic,** disabled with the same reason, so the drawer never offers a delete the server refuses. Its Archive asks with the epic wording too, since `useTicketRemoval.confirmArchive` serves both menus.
+- **In the Epics sheet, an item that opens a dialog, a modal or the drawer closes the sheet first.** The sheet's focus trap (`useFocusTrap` in `usePlanningEpicsSheet.js`) and a modal's trap would both pull focus, so the sheet closes and returns focus to the Epics button before New ticket in this epic, Archive or Delete permanently opens its modal, as New epic does through `usePlanningEpicsLayout.onSheetNew`. Open goes through the sheet's existing `onOpen`. Show only its tickets closes the sheet so the narrowed rows show. Copy link keeps the sheet open.
+- **The Planning page keeps its groups and drops the page-level no-match block.** Each group with rows already says "No tickets match" and counts "0 of N match", and keeps its Complete and + buttons; Show only its tickets on an epic with no tickets would otherwise hide the page behind one message. The toolbar's Clear and the search field's own clear remain. This amends DEV-0130's AC-32.
+- **The New ticket modal's text fields show their error line only while they have an error.** Title and Points pass `hide-details="auto"`, so every row of fields has the same gap as the hand-built selects, which have no error line. No other form mixes the two.
+
+## User Stories
+
+**US-1. As a planner**, _I want each epic in the Epics card to have a menu, from its actions button, a right click, the Menu key or Shift+F10_, **so that** _I act on an epic where I see it_. Where: this ticket.
+
+**US-2. As a planner**, _I want Open in the menu_, **so that** _I edit the epic's title, description and fields in the drawer_. Where: exists: `usePlanningEpicsOpen.js` (`onOpen`), which the epic's button already calls.
+
+**US-3. As a planner**, _I want Show only its tickets_, **so that** _the sprints and the Backlog show only that epic's tickets while I plan its work_. Where: this ticket.
+
+**US-4. As a planner**, _I want New ticket in this epic_, **so that** _I file a ticket under the epic from the card_. Where: this ticket, through `useNewTicketModal.js` (`open('', { parent })`), which the drawer already calls.
+
+**US-5. As a planner**, _I want Copy link_, **so that** _I share the epic_. Where: exists: `useClipboard.js` (`copyTicketLink`).
+
+**US-6. As a planner**, _I want to archive an epic that is over and be told its tickets keep it_, **so that** _the card shows only the epics in play_. Where: this ticket.
+
+**US-7. As a planner**, _I want to delete an epic made by mistake, and only when no ticket names it_, **so that** _no ticket is left with a parent that does not exist_. Where: this ticket.
+
+**US-8. As a viewer without write access**, _I want the menu to offer only what I can do_, **so that** _I never pick an action the server refuses_. Where: this ticket.
+
+**US-9. As someone using the CLI or the API**, _I want deleting an epic that tickets name to be refused with the reason_, **so that** _every client keeps the same rule_. Where: this ticket (the domain). The MCP server has no delete tool.
+
+**US-10. As a planner with the board open**, _I want an epic archived or deleted elsewhere to leave the card without a reload_, **so that** _the card stays true_. Where: exists: `useLiveUpdates.js` reloads `useBoard`, which the card reads.
+
+**US-11. As a planner on a phone or a narrow window**, _I want the same menu in the Epics sheet, with the actions button always shown and the menu as a bottom sheet_, **so that** _touch and a narrow window reach every action_. Where: this ticket; `DropMenu.vue` already rises as a bottom sheet at phone width.
+
+**US-12. As a planner whose search and filters match nothing**, _I want the groups to say so once each, with no second message above them_, **so that** _the page shows one empty state_. Where: this ticket.
+
+**US-13. As someone filing a ticket**, _I want the New ticket modal's rows of fields evenly spaced_, **so that** _the form reads as one grid_. Where: this ticket.
+
+## Acceptance Criteria
+
+- AC-1: The Epics card shall give each epic, open and done, an actions button named "Actions for <code>", which opens and closes that epic's menu. (US-1)
+- AC-2: While the window is wider than 760 px, the Epics card shall show an epic's actions button only while the pointer is over the epic, focus is within it, or its menu is open, as a Planning row shows its actions button. (US-1)
+- AC-3: When the viewer right-clicks an epic, the Epics card shall open that epic's menu at the pointer. (US-1)
+- AC-4: When the viewer presses the Menu key or Shift+F10 on a focused epic or its actions button, the Epics card shall open that epic's menu under its actions button. (US-1)
+- AC-5: While the viewer can write, the epic menu shall hold, in order: Open, Show only its tickets, New ticket in this epic, a separator, Copy link, a separator, Archive, and Delete permanently with its label in the danger color. (US-1, US-2, US-3, US-4, US-5, US-6, US-7)
+- AC-6: While the viewer cannot write, the epic menu shall hold Open, Show only its tickets, a separator and Copy link. (US-8)
+- AC-7: When Escape closes the epic menu, the Epics card shall return focus to the control that opened it. (US-1)
+- AC-8: When Open is picked, the board shall show the epic in the ticket drawer. (US-2)
+- AC-9: When Show only its tickets is picked, the Planning page shall set its Epic filter to that epic alone and leave the search and the other filters as they were. (US-3)
+- AC-10: When New ticket in this epic is picked, the board shall open the New ticket modal with its Epic field set to the epic. (US-4)
+- AC-11: When a ticket is created from that modal, the Epics card shall count it under the epic. (US-4)
+- AC-12: When Copy link is picked, the board shall copy the epic's link and announce it, as the row menu's Copy link does. (US-5)
+- AC-13: When Archive is picked on an epic with N tickets on the board, the board shall ask "Archive <code>?" with the message "Its N tickets keep it as their epic.", "Its ticket keeps it as its epic." for one ticket, and "It moves to the archived column, hidden from the board." for none, from the epic menu and from the drawer's More actions menu alike. (US-6)
+- AC-14: When the archive is confirmed, the board shall archive the epic, drop it from the Epics card and toast "Archived <code>". (US-6)
+- AC-15: While an epic has tickets on the board, the epic menu and the drawer's More actions menu shall show Delete permanently disabled, with "Move its tickets to another epic first" as its tooltip and its accessible description. (US-7)
+- AC-16: When Delete permanently is confirmed with the epic's code typed, the board shall delete the epic, drop it from the Epics card and toast "Deleted <code>". (US-7)
+- AC-17: If any ticket, archived ones included, names an epic as its parent, then the domain shall refuse to delete the epic with the message "<code> has N tickets: move them to another epic first" ("has 1 ticket: move it to another epic first" for one), for `diskette delete --hard` and `DELETE /api/v1/tickets/{code}`. (US-7, US-9)
+- AC-18: If the server refuses an archive or a delete, then the board shall toast the server's message and leave the Epics card as it was. (US-7)
+- AC-19: When an archive or a delete from the side card's epic menu removes the epic, the Epics card shall focus the next epic in the same list, else the previous one, else the New epic button. (US-6, US-7)
+- AC-20: When Show only its tickets, New ticket in this epic, Archive or Delete permanently is picked in the Epics sheet, the Planning page shall close the sheet and return focus to the Epics button before the action runs. (US-3, US-4, US-6, US-7, US-11)
+- AC-21: While the window is 760 px wide or narrower, the Epics card shall always show each epic's actions button. (US-11)
+- AC-22: When an epic is archived or deleted from the CLI, an agent or another browser, the Epics card shall drop it without a reload. (US-10)
+- AC-23: While a search or a filter is set and no shown group has a matching row, the Planning page shall show no message above the groups, and each group with rows shall say "No tickets match". (US-12)
+- AC-24: While no field has an error, the New ticket modal shall put the same 12 px gap between every row of fields, Title and Points included. (US-13)
+- AC-25: While the Title or the Points field has an error, the New ticket modal shall show the error under that field. (US-13)
+- AC-26: While the window is a phone's width, the epic menu shall open as a bottom sheet, as `DropMenu` does at that width. (US-11)
+
+## Design
+
+### Domain: refuse to delete an epic that tickets name
+
+`Service.Remove` in `internal/domain/move.go` reads the ticket; when it is an epic, it lists every ticket with `s.ix.List(index.Query{All: true})`, the way `epicCodes` in `internal/domain/validate.go` lists the epics, counts the ones whose `Parent` is the code and returns a `fail.Validation` error with the message in AC-17 when the count is above zero. Validation keeps the 422 status the web board already shows as a toast; a 409 is the board's stale-file conflict. The CLI's `delete --hard` and the API's `DELETE /api/v1/tickets/{code}` both call `Remove`, so both refuse. Archive is unchanged: the tickets keep their `parent`. Tested in `internal/domain/domain_test.go`: an epic with an open ticket, an epic whose only ticket is archived, an epic with none, and a non-epic ticket.
+
+### Web: the confirmations
+
+`useTicketRemoval.js` gives `confirmArchive` the epic message of AC-13 when the ticket is an epic, counting its tickets with `useEpicProgress().progressOf(code).total`. The delete confirmation is unchanged. `useTicketActions.js` disables the drawer's Delete permanently for an epic with tickets and gives it the hint of AC-15. `DropMenu.vue` already renders a disabled row's `hint` as its `title`, which a browser reads as the row's accessible description when the row is named by its text, so `DropMenu` does not change. Tested in the existing test files of both composables.
+
+### Web: the epic menu
+
+`usePlanningEpicMenu.js` takes the card's `DropMenu` ref, its props and its emit, and returns `items(code)`, `pick(key)`, the code the menu is for, and the ways an epic opens the menu and asks whether it is open for it, as `usePlanningRowMenu.js` returns them. `items` builds AC-5's list for a writer and AC-6's for a reader from `useMeta().canWrite`, and disables Delete permanently from `progressOf(code).total`. `pick` runs a tick after the pick, once the menu has returned focus to its opener, as the row menu's `pick` does:
+
+    open        -> the card's onOpen (usePlanningEpicsOpen.js), so a sheet closes as it does today
+    only        -> usePlanningView().filters.epic = [code]; in a sheet, close it with focus on the Epics button
+    newTicket   -> useNewTicketModal().open('', { parent: code }); in a sheet, close it first, as onSheetNew does
+    copy-link   -> useClipboard().copyTicketLink(code)
+    archive     -> useTicketRemoval(useTicketWrites()).confirmArchive(code), then focus per AC-19
+    delete      -> confirmDelete(code), then focus per AC-19; in a sheet, close it first for both
+
+`PlanningEpicMenu.vue` is the `DropMenu` with `role="menuitem"` and `:keep-open="false"`, as `PlanningRowMenu.vue` is. `PlanningEpics.vue` mounts one and passes each `PlanningEpic` whether its menu is open; `PlanningEpic.vue` adds the `OverflowButton` beside its button and binds `useContextMenu` on the item for the right click, the Menu key and Shift+F10, emitting the request to its card. In the sheet, the card asks the sheet to close through events, as its New epic button does today. The focus after a removal reuses the card's `data-epic` buttons and the New epic button. Unit tests cover `items` for a writer, a reader and an epic with tickets, and `pick` for each key.
+
+### Web: the Planning page's no-match block
+
+`PlanningNoMatch.vue` and `usePlanningNoMatch.js` are removed with their tests and their place in `PlanningMainWindow.vue`. `SprintGroup.vue` and `BacklogGroup.vue` already say "No tickets match", and `usePlanningFilterAnnouncement.js` already announces it.
+
+### Web: the New ticket modal's gaps
+
+The Title and Points `TextField`s in `NewTicketModal.vue` pass `hide-details="auto"`; `useControlDetails.js` then renders their error line only while they have a message. The rows keep their 12 px gaps from `Flex` and `Grid`.
+
+### Mockup
+
+`progress/mockup/index.html` shows the actions button, the writer's, the reader's and the disabled-Delete menus, and the Archive and Delete dialogs in both themes at 1440 and 390 px. The user approved it on 2026-11-18, with today's icon color.
+
+## Verification Plan
+
+### VP-1: Domain delete guard (covers AC-17)
+
+- **Preconditions:** a scratch project with an epic that an open ticket names, an epic that only an archived ticket names, an epic that no ticket names, and a feature ticket.
+- **Expectations:** `diskette delete --hard --yes` and `DELETE /api/v1/tickets/{code}` refuse the first two epics with AC-17's message and delete the other two.
+- **Verified when:** the domain tests pass, and a run of the CLI and of the API on the scratch project shows the refusals with the message and exit code 1 or status 422, and the deletes go through.
+
+### VP-2: The menu's items and gestures (covers AC-1, AC-2, AC-3, AC-4, AC-5, AC-6, AC-7, AC-21, AC-26)
+
+- **Preconditions:** the board served in a browser on a project with open and done epics, one with tickets and one without, opened once as a writer and once with `can_write` false.
+- **Expectations:** each epic has its actions button, shown on hover and focus at 1440 px and always at 760 px and narrower; the button, a right click, the Menu key and Shift+F10 open the menu; the writer and the reader see their item lists in order; Escape returns focus to the opener; at 390 px the menu is a bottom sheet.
+- **Verified when:** each gesture opens the menu on both an open and a done epic, the item lists match AC-5 and AC-6 exactly, focus is back on the opener after Escape, and the 390 px menu is a bottom sheet, in both themes.
+
+### VP-3: Open, Show only its tickets, New ticket in this epic and Copy link (covers AC-8, AC-9, AC-10, AC-11, AC-12, AC-20)
+
+- **Preconditions:** the board as a writer, with a search or another filter set before the pick for AC-9, at 1440 px and in the Epics sheet below 1024 px.
+- **Expectations:** Open shows the drawer; Show only its tickets narrows the rows to the epic with the other filters kept; New ticket in this epic opens the modal with the Epic field set, and the created ticket is counted under the epic; Copy link copies the link; in the sheet, every item but Copy link closes it with focus on the Epics button first.
+- **Verified when:** each item's result is seen in the browser, and the clipboard holds the epic's link.
+
+### VP-4: Archive and delete (covers AC-13, AC-14, AC-15, AC-16, AC-18, AC-19, AC-22)
+
+- **Preconditions:** the board as a writer, with an epic with several tickets, one with one ticket, one with none, and one whose only ticket is archived; a terminal on the same project.
+- **Expectations:** Archive asks with the wording for each count, from the epic menu and from the drawer; a confirmed archive drops the epic and toasts; Delete permanently is disabled with its reason on an epic with tickets, in both menus; a confirmed delete of the empty epic drops it and toasts; the epic whose only ticket is archived is refused with the server's message and stays; focus goes to the next epic, the previous one, or New epic; an epic archived from the terminal leaves the card without a reload.
+- **Verified when:** each dialog, toast, disabled row, refusal and focus target is seen in the browser, and the unit tests of `useTicketRemoval`, `useTicketActions` and `usePlanningEpicMenu` pass.
+
+### VP-5: The two fixes (covers AC-23, AC-24, AC-25)
+
+- **Preconditions:** the Planning page with a search that matches nothing, and the New ticket modal open.
+- **Expectations:** no message shows above the groups, and each group with rows says "No tickets match"; the modal's rows are 12 px apart with no error, and an empty Title submit or a negative Points shows its error under the field.
+- **Verified when:** the page and the modal are seen in the browser, with the gaps measured in the browser's layout, and the suite passes with the no-match tests removed.
+
+## Amendments
+
+None yet.

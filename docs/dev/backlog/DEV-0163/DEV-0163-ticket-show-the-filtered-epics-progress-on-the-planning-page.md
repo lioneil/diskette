@@ -59,7 +59,7 @@ A viewer without write access sees the card, the menu's progress and the opened 
 #### Empty, loading and error states
 
 - Loading and error: the card is not drawn; the page's own states show.
-- An epic with no tickets: the card reads "0 of 0 tickets done, 0 of 0 points" with an empty bar, and the page's "No tickets match" state shows under it.
+- An epic with no tickets: the card reads "0 of 0 tickets done, 0 of 0 points" with an empty bar, and each group with tickets says "No tickets match" under it.
 - No toasts: nothing here writes.
 
 #### Live updates
