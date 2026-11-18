@@ -26,13 +26,13 @@ afterEach(() => {
 describe('SelectField', () => {
   it('keeps an empty 16 px line for the hint or error by default', () => {
     const el = mount({});
-    const details = el.querySelector('.select-field-details');
-    expect(details.classList.contains('select-field-details-reserved')).toBe(true);
+    const details = el.querySelector('.control-details');
+    expect(details.classList.contains('control-details-reserved')).toBe(true);
     expect(details.textContent).toBe('');
   });
 
   it('renders no line with hide-details', () => {
-    expect(mount({ hideDetails: true }).querySelector('.select-field-details')).toBeNull();
+    expect(mount({ hideDetails: true }).querySelector('.control-details')).toBeNull();
   });
 
   it('shows an error in the line and marks the button invalid', () => {
@@ -47,7 +47,7 @@ describe('SelectField', () => {
 
   it('shows the hint while there is no error', () => {
     const el = mount({ hint: 'The kind of work' });
-    expect(el.querySelector('.select-field-details').textContent).toBe('The kind of work');
+    expect(el.querySelector('.control-details').textContent).toBe('The kind of work');
     expect(el.querySelector('button').getAttribute('aria-describedby')).toBeTruthy();
   });
 

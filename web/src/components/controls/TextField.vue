@@ -1,10 +1,8 @@
 <script setup>
-import SlideYTransition from '@/components/animations/SlideYTransition.vue';
 import Block from '@/components/containers/Block.vue';
 import Grid from '@/components/containers/Grid.vue';
-import ControlErrorMessages from '@/components/controls/ControlErrorMessages.vue';
+import ControlDetails from '@/components/controls/ControlDetails.vue';
 import ControlField from '@/components/controls/ControlField.vue';
-import ControlHint from '@/components/controls/ControlHint.vue';
 import ControlLabel from '@/components/controls/ControlLabel.vue';
 import { useComposition } from '@/composables/useComposition.js';
 import { useControlDetails } from '@/composables/useControlDetails.js';
@@ -83,12 +81,16 @@ const { describedBy, showsHint } = useDescribedBy({ hintId, hasHint, errorId, is
       />
     </ControlField>
     <Block v-if="$slots.append" class="text-field-append"><slot name="append" /></Block>
-    <Block v-if="hasDetails" :class="['text-field-details', { 'text-field-details-reserved': reservesDetails }]">
-      <SlideYTransition>
-        <ControlErrorMessages v-if="isInvalid" :id="errorId" :messages="messages" />
-        <ControlHint v-else-if="showsHint" :id="hintId">{{ props.hint }}</ControlHint>
-      </SlideYTransition>
-    </Block>
+    <ControlDetails
+      v-if="hasDetails"
+      :messages="messages"
+      :error-id="errorId"
+      :hint="props.hint"
+      :hint-id="hintId"
+      :invalid="isInvalid"
+      :shows-hint="showsHint"
+      :reserved="reservesDetails"
+    />
   </Grid>
 </template>
 
@@ -105,21 +107,6 @@ const { describedBy, showsHint } = useDescribedBy({ hintId, hasHint, errorId, is
   :where(.text-field) {
     font-size: max(16px, 1em);
   }
-}
-
-.text-field-details {
-  padding-left: var(--space-3);
-  font-family: var(--font-sans);
-  font-weight: 400;
-  line-height: 16px;
-}
-
-.text-field-details:not(.text-field-details-reserved):empty {
-  display: none;
-}
-
-.text-field-details-reserved {
-  min-height: 16px;
 }
 
 .text-field-appended {

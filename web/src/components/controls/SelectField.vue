@@ -1,10 +1,7 @@
 <script setup>
-import SlideYTransition from '@/components/animations/SlideYTransition.vue';
-import Block from '@/components/containers/Block.vue';
 import DropMenu from '@/components/containers/DropMenu.vue';
 import Grid from '@/components/containers/Grid.vue';
-import ControlErrorMessages from '@/components/controls/ControlErrorMessages.vue';
-import ControlHint from '@/components/controls/ControlHint.vue';
+import ControlDetails from '@/components/controls/ControlDetails.vue';
 import ControlLabel from '@/components/controls/ControlLabel.vue';
 import SelectButton from '@/components/controls/SelectButton.vue';
 import { useControlDetails } from '@/composables/useControlDetails.js';
@@ -88,32 +85,21 @@ const { describedBy, showsHint } = useDescribedBy({ hintId, hasHint, errorId, is
       <template v-if="$slots.type" #type="{ item }"><slot name="type" :item="item" /></template>
       <template v-if="$slots.priority" #priority="{ item }"><slot name="priority" :item="item" /></template>
     </DropMenu>
-    <Block v-if="hasDetails" :class="['select-field-details', { 'select-field-details-reserved': reservesDetails }]">
-      <SlideYTransition>
-        <ControlErrorMessages v-if="isInvalid" :id="errorId" :messages="messages" />
-        <ControlHint v-else-if="showsHint" :id="hintId">{{ props.hint }}</ControlHint>
-      </SlideYTransition>
-    </Block>
+    <ControlDetails
+      v-if="hasDetails"
+      :messages="messages"
+      :error-id="errorId"
+      :hint="props.hint"
+      :hint-id="hintId"
+      :invalid="isInvalid"
+      :shows-hint="showsHint"
+      :reserved="reservesDetails"
+    />
   </Grid>
 </template>
 
 <style scoped>
 :where(.select-field) {
   min-width: 0;
-}
-
-.select-field-details {
-  padding-left: var(--space-3);
-  font-family: var(--font-sans);
-  font-weight: 400;
-  line-height: 16px;
-}
-
-.select-field-details:not(.select-field-details-reserved):empty {
-  display: none;
-}
-
-.select-field-details-reserved {
-  min-height: 16px;
 }
 </style>
