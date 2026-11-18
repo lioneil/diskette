@@ -49,8 +49,8 @@ An epic's column follows its tickets. It stays in the first column until one of 
 - AC-18: While a card of an epic with tickets is dragged, the board shall keep it out of every lane except the one its tickets give. (US-4)
 - AC-19: When a drag of such a card first reaches another lane, the board shall toast "<code> follows its tickets". (US-4)
 - AC-20: When Alt+Left or Alt+Right is pressed on a focused card of an epic with tickets, the board shall leave the card in its lane and announce "<code> follows its tickets". (US-4)
-- AC-21: When the board moves a ticket and the move changes the column its epic's tickets give, the board shall show the epic in that column at once. (US-1, US-4)
-- AC-22: When the board shows an epic in a new column because of a ticket it moved, the board's live region shall announce "<epic code> moved to <column title>". (US-4)
+- AC-21: When the board moves a ticket whose epic is in a visible column, and the epic's tickets then give a column other than the epic's, the board shall show the epic in that column at once. (US-1, US-4)
+- AC-22: When the server accepts a ticket move that showed its epic in a new column, the board's live region shall announce "<epic code> moved to <column title>". (US-4)
 - AC-23: If the server refuses that ticket's move, then the board shall show the epic in the column it had. (US-4)
 - AC-24: If the server refuses a move of an epic, then the board shall toast the server's message. (US-3)
 - AC-25: When an epic moves because of a change from the CLI, an agent or another browser, the board, the drawer and the Epics card shall show its new column without a reload. (US-5)
@@ -70,7 +70,7 @@ An epic's column follows its tickets. It stays in the first column until one of 
 
 `mutate` lists every ticket (`index.Query{All: true}`) after its first refresh into a map of code to column, parent and type. After `fn` and the second refresh it lists again and diffs: a code added, removed, or with a different column, parent or type adds its parent before and after to the set of epics to follow, and adds itself when it is an epic whose column changed. For each code in the set, in code order, that is an epic, is in a visible column and has tickets, `epicColumn` gives the target; an epic in another column is relocated there. A relocation refreshes the index again before `reconcile` runs. Epics are in no sprint, so the sprint log is unchanged.
 
-The relocation reuses the cross-column half of `Move` (`internal/domain/move.go`): `prepareRelocate`, `store.Rename`, the write of the ticket file with its `updated` and `resolved` stamps, and `rewriteLinks`. That half becomes `relocate(t, column)`, which `Move` and the follow pass both call; the rank stays.
+The relocation reuses `Move` (`internal/domain/move.go`): the body `Move` runs under the lock becomes `move(code, column string, pos *int) error`, which `Move` calls after its refusal check and the follow pass calls with a nil position, so an epic moved by its tickets gets the same `updated` and `resolved` stamps, rename and link rewrite as any move; the rank stays. A relocation that fails is reported through `Warn` and leaves the ticket's write in place, as a link left unrewritten is.
 
 ### The refusal (`internal/domain/move.go`)
 
@@ -128,4 +128,5 @@ The command gains a `Long` text: an epic with tickets follows them through the c
 
 ## Amendments
 
-None yet.
+- 2026-11-18, planning: AC-21 changed from "When the board moves a ticket and the move changes the column its epic's tickets give, the board shall show the epic in that column at once." to the text above. The board mirrors the server, which moves an affected epic whenever its column differs from the one its tickets give.
+- 2026-11-18, planning: AC-22 changed from "When the board shows an epic in a new column because of a ticket it moved, the board's live region shall announce ..." to the text above. The announcement waits for the server, so a refused move announces nothing, and it follows the moved card's own announcement in the live region.
