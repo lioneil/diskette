@@ -365,6 +365,7 @@ The two fixes found on the page. Each is independent of the menu and testable on
 
 ## User Testing Guide
 
+*Rehearsed 2026-11-18: driven once, every step passed; the wording of steps 4, 5 and 13 corrected to what the drive saw.*
 *Needs you: nothing.*
 
 ### Setup
@@ -378,8 +379,8 @@ The two fixes found on the page. Each is independent of the menu and testable on
 1. Hover E1 in the Epics card: the actions button shows on its code line, and hides when the pointer leaves.
 2. Click E1's actions button: the menu reads Open, Show only its tickets, New ticket in this epic, Copy link, Archive, Delete permanently; Delete permanently is greyed out, and hovering it shows "Move its tickets to another epic first". Press Escape: focus returns to the actions button.
 3. Right-click E2: its menu opens at the pointer, with Delete permanently enabled.
-4. Focus E1's button with Tab and press Shift+F10 (or the Menu key): its menu opens under the actions button. Pick Open: E1 shows in the drawer. Close the drawer.
-5. Set the Type filter to Feature, then pick Show only its tickets on E1: the groups show only E1's tickets, the Epic filter names E1, and Type is still Feature. Clear the filters.
+4. Focus E1's button with Tab and press Shift+F10 (or the Menu key): its menu opens at the actions button, under it, or above it when there is no room below. Pick Open: E1 shows in the drawer. Close the drawer.
+5. Set the Type filter to Feature, then pick Show only its tickets on E1: the groups show only E1's tickets, the Epic filter button reads "Epic 1" with E1 checked in its dropdown, and Type is still Feature. Clear the filters.
 6. Pick New ticket in this epic on E1: the New ticket modal's Epic field reads E1. Create "Second child": E1's counts read 2 tickets.
 7. Pick Copy link on E2 and paste somewhere: the link opens E2.
 8. Pick Archive on E1: the dialog asks "Archive E1?" with "Its 2 tickets keep it as their epic." Confirm: the toast reads "Archived E1", E1 leaves the card and focus is on the next epic.
@@ -387,7 +388,7 @@ The two fixes found on the page. Each is independent of the menu and testable on
 10. Pick Delete permanently on E3 (enabled, its only ticket is archived) and confirm: the toast reads "E3 has 1 ticket: move it to another epic first", and E3 stays.
 11. Open E3 in the drawer and open More actions: Delete permanently is enabled, since the board does not load the archived ticket, and Archive asks with "It moves to the archived column, hidden from the board." Cancel.
 12. In a second terminal in `/tmp/dk-guide`, run `./diskette delete E3`: E3 leaves the card without a reload.
-13. Switch to the dark theme and repeat step 2: the button, the menu, the red Delete label and the focus ring read clearly.
+13. Switch to the dark theme and repeat step 2 on DEV-0094, since E1 was archived in step 8: the button, the menu, the red Delete label and the focus ring read clearly.
 14. Resize the window to 390 px. Open the Epics sheet: every epic shows its actions button. Open one's menu: it rises as a bottom sheet. Pick Show only its tickets: the sheet closes, focus is on the Epics button and the rows show that epic's tickets.
 15. Back at 1440 px, type `zzzq` in the Planning search: no message shows above the groups, and each group with tickets says "No tickets match". Clear the search.
 16. Open New ticket: Title, Type and Priority, Lane and Assignee, Points and Sprint, and Epic are evenly spaced. Press Create with no title: "Title is required" shows under Title.
