@@ -99,12 +99,12 @@ The config key, the follow pass, the refusal and the meta flag. It ships on its 
 - Consumes: `func (c *Config) HasColumn(name string) bool`, `func (c *Config) IsResolved(name string) bool`, `bad(field, message string) error` inside `Validate`.
 - Produces: `Workflow.Started []string` with the tag `yaml:"started,omitempty"`, placed after `Columns`; `func (c *Config) StartedColumns() []string`; `func (c *Config) IsStarted(name string) bool`.
 
-- [ ] **Step 1: Write the tests.** In `internal/config/config_test.go`:
+- [x] **Step 1: Write the tests.** In `internal/config/config_test.go`:
   - `TestStartedDefaultsToTheColumnsBetweenTheSecondAndTheFirstResolved`: a `Config` with columns `backlog, todo, in-progress, review, done, archived`, resolved `done, archived` and no `Started` gives `StartedColumns()` equal to `[]string{"in-progress", "review"}`, `IsStarted("review")` true and `IsStarted("todo")` false; columns `todo, doing, done, archived` with resolved `done, archived` give an empty `StartedColumns()`; a set `Started: []string{"review"}` gives `[]string{"review"}` and `IsStarted("in-progress")` false.
   - `TestValidateRejectsABadStartedColumn`: built as `TestValidateRejectsUnsafeColumnsAndRoots` builds its config, with columns `backlog, in-progress, done, archived` and resolved `done, archived`; `Started: []string{"shipped"}` fails with `fail.Validation` and the message `config.yml workflow.started: shipped is not a column`; `Started: []string{"done"}` fails with `config.yml workflow.started: done is resolved`; `Started: []string{"in-progress"}` passes.
   - `TestInitWritesTheStartedColumns`: `Init(t.TempDir(), "ABC", "")`, then `Load` of that folder gives `Workflow.Started` equal to `[]string{"in-progress", "review"}`.
-- [ ] **Step 2: Run them, watch them fail.** `go test ./internal/config -run 'Started' -v`: the build fails on the missing `StartedColumns` first; add a stub `StartedColumns` returning nil and an `IsStarted` returning false, run again, and see the default assertion fail.
-- [ ] **Step 3: Implement.** `StartedColumns` returns `Workflow.Started` when it is not nil; otherwise it walks `Workflow.Columns` in order, stops at the first resolved column, and keeps the columns from index 2 on:
+- [x] **Step 2: Run them, watch them fail.** `go test ./internal/config -run 'Started' -v`: the build fails on the missing `StartedColumns` first; add a stub `StartedColumns` returning nil and an `IsStarted` returning false, run again, and see the default assertion fail.
+- [x] **Step 3: Implement.** `StartedColumns` returns `Workflow.Started` when it is not nil; otherwise it walks `Workflow.Columns` in order, stops at the first resolved column, and keeps the columns from index 2 on:
 
     ```go
     func (c *Config) StartedColumns() []string {
@@ -125,8 +125,8 @@ The config key, the follow pass, the refusal and the meta flag. It ships on its 
     ```
 
   `IsStarted` is `slices.Contains(c.StartedColumns(), name)`. In `Validate`, after the `resolved` and `hidden` loop, each entry of `Workflow.Started` fails with `bad("workflow.started", name+" is not a column")` when `HasColumn` refuses it, then with `bad("workflow.started", name+" is resolved")` when `IsResolved` accepts it. `Init` sets `Started: []string{"in-progress", "review"}`.
-- [ ] **Step 4: Run them, watch them pass.** `go test ./internal/config/... -v` passes, and `go test ./...` passes.
-- [ ] **Step 5: Commit.** `feat(config): add workflow.started, the columns that mean work is under way`
+- [x] **Step 4: Run them, watch them pass.** `go test ./internal/config/... -v` passes, and `go test ./...` passes.
+- [x] **Step 5: Commit.** `feat(config): add workflow.started, the columns that mean work is under way`
 
 ### Task 2: The rule and the follow pass
 
@@ -149,13 +149,13 @@ The config key, the follow pass, the refusal and the meta flag. It ships on its 
   - `type ticketState struct{ column, parent, typ string }`, `func (s *Service) snapshot() (map[string]ticketState, error)` and `func (s *Service) follow(before map[string]ticketState) error`.
   - `func (s *Service) move(code, column string, pos *int) error`: today's body of `Move` inside `mutate`, moved as it is.
 
-- [ ] **Step 1: Write the tests.** In `internal/domain/domain_test.go`, with `setup(t)` (project key `ABC`, the columns `config.Init` writes):
+- [x] **Step 1: Write the tests.** In `internal/domain/domain_test.go`, with `setup(t)` (project key `ABC`, the columns `config.Init` writes):
   - `TestEpicColumnFollowsTheRule`, a table over `epicColumn(s.Config(), columns)`: `[]` gives `"", false`; `backlog, todo` gives `backlog`; `todo, in-progress` gives `in-progress`; `backlog, done` gives `in-progress`; `review` gives `in-progress`; `done, done` gives `done`. With a config whose columns are `todo, doing, done, archived` and resolved `done, archived` (no started column): `todo, done` gives `todo`, and `done` gives `done`.
   - `TestAnEpicFollowsItsTicketsThroughEveryWrite`: create epic E (`NewTicket{Title: "Checkout", Type: "epic"}`), then check `s.Get(E).Column` after each write: child A (`Parent: E`) gives `backlog`; child B (`Parent: E, Column: "todo"`) gives `backlog`; `Move(A, "in-progress", nil)` gives `in-progress`; `Move(A, "done", nil)` and `Move(B, "done", nil)` give `done`, with E's `Resolved` set and its `Path` under `docs/dev/done/`; child C (`Parent: E`) gives `in-progress`; create epic F, then `Update(C, Edit{Parent: &F})` moves E back to `done` and leaves F in `backlog`; child D (`Parent: E`) gives `in-progress`, and `Archive(D)` gives `done`; `Update(B, Edit{Parent: &empty})` and `Update(A, Edit{Parent: &empty})` leave E in `done` with no tickets; child G (`Parent: F, Column: "review"`) moves F to `in-progress`, and `Remove(G)` moves F back to `backlog`.
   - `TestAnArchivedEpicKeepsItsColumn`: epic E with child A; `Archive(E)`; `Move(A, "done", nil)` leaves E in `archived`.
   - `TestAnEpicThatCannotMoveIsReportedAndTheTicketStillMoves`: epic E with child A in `backlog`; create the folder `docs/dev/in-progress/<E>` by hand with `os.MkdirAll`; collect `s.Warn` messages; `Move(A, "in-progress", nil)` returns no error, A is in `in-progress`, E is still in `backlog`, and one warning contains E's code and `in-progress`.
-- [ ] **Step 2: Run them, watch them fail.** `go test ./internal/domain -run 'EpicColumn|AnEpic|ArchivedEpic' -v`: with a stub `epicColumn` returning `"", false` and no follow pass, `TestEpicColumnFollowsTheRule` fails on its second row and `TestAnEpicFollowsItsTicketsThroughEveryWrite` fails at the first `in-progress` check.
-- [ ] **Step 3: Implement.**
+- [x] **Step 2: Run them, watch them fail.** `go test ./internal/domain -run 'EpicColumn|AnEpic|ArchivedEpic' -v`: with a stub `epicColumn` returning `"", false` and no follow pass, `TestEpicColumnFollowsTheRule` fails on its second row and `TestAnEpicFollowsItsTicketsThroughEveryWrite` fails at the first `in-progress` check.
+- [x] **Step 3: Implement.**
   - `epicColumn` in `internal/domain/epics.go`, with "first" meaning first in `Workflow.Columns` order:
 
     ```go
@@ -190,8 +190,8 @@ The config key, the follow pass, the refusal and the meta flag. It ships on its 
   - `follow(before)` lists again into `after`, then collects the epics to follow: for each code in `before` whose state differs from `after`, or is missing from `after`, the `parent` of both states (when not empty); for each code only in `after`, its `parent`; and a code whose `after` state has `typ == "epic"` and a `column` different from `before`. For each collected code in `store.CodeLess` order whose `after` state exists, has `typ == "epic"` and a visible column, it calls `epicColumn(s.cfg, childColumns(s.cfg, list, code))`; when that gives a column other than the epic's, it calls `s.move(code, target, nil)`. An error from `move` goes to `s.Warn(fmt.Sprintf("%s was not moved to %s: %v", code, target, err))` and the pass goes on. When any epic moved, it refreshes the index once more.
   - `mutate`: after `checkActiveWritable`, `before, err := s.snapshot()`; after `fn` and the refresh, `s.follow(before)`, then `s.reconcile()`.
   - `Move` becomes `s.mutate(func() error { return s.move(code, column, pos) })`, with today's body in `move`; the refusal joins it in the next task.
-- [ ] **Step 4: Run them, watch them pass.** `go test ./internal/domain/... -v` passes, then `go test ./...` and `go vet ./...`.
-- [ ] **Step 5: Commit.** `feat: move an epic to the column its tickets give whenever one of them changes`
+- [x] **Step 4: Run them, watch them pass.** `go test ./internal/domain/... -v` passes, then `go test ./...` and `go vet ./...`.
+- [x] **Step 5: Commit.** `feat: move an epic to the column its tickets give whenever one of them changes`
 
 ### Task 3: The refusal
 
@@ -209,12 +209,12 @@ The config key, the follow pass, the refusal and the meta flag. It ships on its 
 - Consumes: `func epicColumn(cfg *config.Config, columns []string) (string, bool)`; `func childColumns(cfg *config.Config, list []api.Ticket, epic string) []string`; `func (s *Service) checkColumn(value string) error`; `func (s *Service) move(code, column string, pos *int) error`; `fail.New(kind fail.Kind, message, hint string) *fail.Error`.
 - Produces: `func (s *Service) follows(code, column string) error`, nil unless the move is refused.
 
-- [ ] **Step 1: Write the tests.**
+- [x] **Step 1: Write the tests.**
   - `TestMovingAnEpicWithTicketsIsRefused` in `internal/domain/domain_test.go`: epic E (`ABC-0001`) with child A in `backlog`. `Move(E, "todo", nil)` returns `fail.Validation` with `Message == "ABC-0001 follows its tickets"` and `Hint == "move its tickets instead"`, and E's hash is unchanged. `Move(E, "nowhere", nil)` returns the unknown column error from `checkColumn`. `Move(E, "backlog", &zero)` returns no error. Move A to `done`: E follows to `done`. Rename E's folder by hand from `docs/dev/done/ABC-0001` to `docs/dev/todo/ABC-0001` and `s.Refresh()`: `Move(E, "review", nil)` is refused, and `Move(E, "done", nil)` succeeds. `Archive(E)` succeeds; `Move(E, "todo", nil)` succeeds and leaves E in `done`. An epic G with no tickets moves to `review`.
   - `TestTicketMoveRefusesAnEpicWithTickets` in `internal/mcpserver/server_test.go`, set up as `TestTicketMovePlacesATicketAmongTheColumn`: `ticket_create` an epic (`"type": "epic"`) and a child (`"parent": "ABC-0001"`), then `ticket_move` `ABC-0001` to `todo` gives `isError` true, with the result naming `ABC-0001 follows its tickets`.
   - `TestTheMoveRouteRefusesAnEpicWithTickets` in `internal/httpserver/writes_test.go`, set up as `TestAPositionAnswers422WhenInvalid`: `svc.Create` an epic and a child, then `POST /api/v1/tickets/ABC-0001/move` with `{"column":"todo"}` answers 422 with the body `{"error":{"code":"validation","message":"ABC-0001 follows its tickets","hint":"move its tickets instead"}}` and a newline.
-- [ ] **Step 2: Run them, watch them fail.** `go test ./internal/domain ./internal/mcpserver ./internal/httpserver -run 'Refuse' -v`: each fails because the move succeeds.
-- [ ] **Step 3: Implement.** `follows` reads the indexed ticket with `s.Get(code)` and returns nil when its `Type` is not `epic`, its `Column` equals `column`, or either column is hidden; otherwise it lists `index.Query{All: true}`, and when `epicColumn(s.cfg, childColumns(s.cfg, list, code))` gives a column other than `column`, it returns `fail.New(fail.Validation, code+" follows its tickets", "move its tickets instead")`. `Move` runs, inside `mutate`, `s.checkColumn(column)`, then `s.follows(code, column)`, then `s.move(code, column, pos)`. The restore from `archived` needs nothing more: the follow pass collects an epic whose own column changed. `moveCmd` gains this `Long`:
+- [x] **Step 2: Run them, watch them fail.** `go test ./internal/domain ./internal/mcpserver ./internal/httpserver -run 'Refuse' -v`: each fails because the move succeeds.
+- [x] **Step 3: Implement.** `follows` reads the indexed ticket with `s.Get(code)` and returns nil when its `Type` is not `epic`, its `Column` equals `column`, or either column is hidden; otherwise it lists `index.Query{All: true}`, and when `epicColumn(s.cfg, childColumns(s.cfg, list, code))` gives a column other than `column`, it returns `fail.New(fail.Validation, code+" follows its tickets", "move its tickets instead")`. `Move` runs, inside `mutate`, `s.checkColumn(column)`, then `s.follows(code, column)`, then `s.move(code, column, pos)`. The restore from `archived` needs nothing more: the follow pass collects an epic whose own column changed. `moveCmd` gains this `Long`:
 
     ```
     Moves a ticket to a column, optionally to a place among its tickets.
@@ -222,8 +222,8 @@ The config key, the follow pass, the refusal and the meta flag. It ships on its 
     An epic with tickets follows them through the columns: it stays in the first column until one is under way, moves to the first started column while work goes on, and to the first resolved column once every ticket is resolved. Moving it to another column is refused; reordering it in its column, moving it to the column its tickets give, and archiving it with diskette delete still work.
     ```
 
-- [ ] **Step 4: Run them, watch them pass.** The same command passes, then `go test ./...` and `go vet ./...`; `go run ./cmd/diskette move --help` prints the `Long` text.
-- [ ] **Step 5: Commit.** `feat: refuse to move an epic that follows its tickets`
+- [x] **Step 4: Run them, watch them pass.** The same command passes, then `go test ./...` and `go vet ./...`; `go run ./cmd/diskette move --help` prints the `Long` text.
+- [x] **Step 5: Commit.** `feat: refuse to move an epic that follows its tickets`
 
 ### Task 4: The started flag in the meta
 
@@ -240,17 +240,17 @@ The config key, the follow pass, the refusal and the meta flag. It ships on its 
 - Consumes: `func (c *Config) IsStarted(name string) bool`.
 - Produces: `api.Column{Name, Resolved, Hidden, Started}` with `Started bool` tagged `json:"started"`; the typedef line `@property {boolean} started - Whether a ticket in the column counts as work under way.`
 
-- [ ] **Step 1: Extend the test.** `TestMetaDescribesTheProject` asserts that `in-progress` and `review` have `started` true and `backlog`, `todo` and `done` have it false.
-- [ ] **Step 2: Run it, watch it fail.** `go test ./internal/httpserver -run TestMetaDescribesTheProject -v`.
-- [ ] **Step 3: Implement.** Add the field and set it beside `Resolved` and `Hidden` in `meta`; add the typedef line.
-- [ ] **Step 4: Run it, watch it pass.** The same command, then `go test ./...`.
-- [ ] **Step 5: Commit.** `feat(api): mark the started columns in the meta`
+- [x] **Step 1: Extend the test.** `TestMetaDescribesTheProject` asserts that `in-progress` and `review` have `started` true and `backlog`, `todo` and `done` have it false.
+- [x] **Step 2: Run it, watch it fail.** `go test ./internal/httpserver -run TestMetaDescribesTheProject -v`.
+- [x] **Step 3: Implement.** Add the field and set it beside `Resolved` and `Hidden` in `meta`; add the typedef line.
+- [x] **Step 4: Run it, watch it pass.** The same command, then `go test ./...`.
+- [x] **Step 5: Commit.** `feat(api): mark the started columns in the meta`
 
 ### Testing
 
-- [ ] **Unit** · `internal/config/config_test.go`: the default, the set key, both validation messages, the key `Init` writes. `internal/domain/domain_test.go`: the rule table, every trigger, an archived epic, a relocation that fails, the refusal and each exception.
-- [ ] **Feature** · `internal/mcpserver/server_test.go` and `internal/httpserver/writes_test.go`: the same refusal through MCP and the API; `internal/httpserver/server_test.go`: the meta flag.
-- [ ] **Verification** · Spec VP-1, VP-2 and VP-3, with the `verification` skill: tick only once each Verified when holds.
+- [x] **Unit** · `internal/config/config_test.go`: the default, the set key, both validation messages, the key `Init` writes. `internal/domain/domain_test.go`: the rule table, every trigger, an archived epic, a relocation that fails, the refusal and each exception.
+- [x] **Feature** · `internal/mcpserver/server_test.go` and `internal/httpserver/writes_test.go`: the same refusal through MCP and the API; `internal/httpserver/server_test.go`: the meta flag.
+- [x] **Verification** · Spec VP-1, VP-2 and VP-3, with the `verification` skill: tick only once each Verified when holds.
 
 ##### Manual *(covers VP-1, VP-2, VP-3)*
 
@@ -285,9 +285,9 @@ The board shows the rule where a move starts and moves the epic card with the ti
 - Consumes: `useBoard()` returning `{ columns, ordered, isResolved, isHidden }`; `useEpicProgress().progressOf(code)` returning `{ tickets, done, total, ... }` with hidden columns left out.
 - Produces: `useBoard().isStarted(name: string) => boolean`; `useEpicProgress().columnOf(code: string) => string | null`.
 
-- [ ] **Step 1: Write the tests.** With the meta columns `backlog`, `todo`, `in-progress` (`started: true`), `review` (`started: true`), `done` (`resolved: true`) and `archived` (`resolved: true, hidden: true`), as `useEpicProgress.test.js` sets its meta: `isStarted('review')` is true and `isStarted('todo')` false; `columnOf('E')` is null with no ticket naming E; `backlog, todo` give `'backlog'`; `todo, review` give `'in-progress'`; `backlog, done` give `'in-progress'`; `done, done` give `'done'`; `done` plus a ticket in `archived` give `'done'`; with no column marked started, `backlog, done` give `'backlog'`.
-- [ ] **Step 2: Run them, watch them fail.** `npx vitest run tests/useBoard.test.js tests/useEpicProgress.test.js` from `web/`: `isStarted` and `columnOf` are not functions; with stubs returning false and null, the `'in-progress'` rows fail.
-- [ ] **Step 3: Implement.** `useBoard` adds `startedColumns`, a computed `Set` of the names of columns with `started`, and `isStarted`, as it does `resolvedColumns` and `isResolved`, and documents it in the `@returns` block. `columnOf` in `useEpicProgress`:
+- [x] **Step 1: Write the tests.** With the meta columns `backlog`, `todo`, `in-progress` (`started: true`), `review` (`started: true`), `done` (`resolved: true`) and `archived` (`resolved: true, hidden: true`), as `useEpicProgress.test.js` sets its meta: `isStarted('review')` is true and `isStarted('todo')` false; `columnOf('E')` is null with no ticket naming E; `backlog, todo` give `'backlog'`; `todo, review` give `'in-progress'`; `backlog, done` give `'in-progress'`; `done, done` give `'done'`; `done` plus a ticket in `archived` give `'done'`; with no column marked started, `backlog, done` give `'backlog'`.
+- [x] **Step 2: Run them, watch them fail.** `npx vitest run tests/useBoard.test.js tests/useEpicProgress.test.js` from `web/`: `isStarted` and `columnOf` are not functions; with stubs returning false and null, the `'in-progress'` rows fail.
+- [x] **Step 3: Implement.** `useBoard` adds `startedColumns`, a computed `Set` of the names of columns with `started`, and `isStarted`, as it does `resolvedColumns` and `isResolved`, and documents it in the `@returns` block. `columnOf` in `useEpicProgress`:
 
     ```js
     const columnOf = (code) => {
@@ -302,8 +302,8 @@ The board shows the rule where a move starts and moves the epic card with the ti
     ```
 
   Its JSDoc says it is the column the epic's tickets give, null when it has none, by the rule the server follows.
-- [ ] **Step 4: Run them, watch them pass.** The same command.
-- [ ] **Step 5: Commit.** `feat(web): work out the column an epic's tickets give`
+- [x] **Step 4: Run them, watch them pass.** The same command.
+- [x] **Step 5: Commit.** `feat(web): work out the column an epic's tickets give`
 
 ### Task 6: The status menu
 
@@ -320,11 +320,11 @@ The board shows the rule where a move starts and moves the epic card with the ti
 - Consumes: `useEpicProgress().columnOf(code: string) => string | null`.
 - Produces: `laneItems(columns, current, follows = null)`; with `follows` set, each shown lane other than `follows` gets `disabled: true` and `hint: 'Follows its tickets'`.
 
-- [ ] **Step 1: Write the tests.** `useFieldMenus.test.js`: `laneItems(columns, 'in-progress', 'in-progress')` marks `in-progress` chosen and every other shown lane disabled with the hint `Follows its tickets`; without a third argument no lane is disabled. `TicketStatus.test.js`: an epic `E` in `in-progress` with a child in `review` opens a menu whose `Backlog`, `Todo`, `Review` and `Done` rows have `aria-disabled="true"` and whose `In progress` row does not; ArrowDown on the closed chip calls no move; a feature ticket's rows are all enabled.
-- [ ] **Step 2: Run them, watch them fail.** `npx vitest run tests/useFieldMenus.test.js tests/TicketStatus.test.js`.
-- [ ] **Step 3: Implement.** `laneItems` spreads `{ disabled: true, hint: FOLLOWS_HINT }` into each lane other than `follows` when `follows` is set, with `const FOLLOWS_HINT = 'Follows its tickets'` at the top of `useFieldMenus.js`, and its JSDoc names the third argument. `TicketStatus.vue` takes `columnOf` from `useEpicProgress()` and passes `columnOf(ticket.code)` as the third argument in its `:items` binding; `useNewTicketModal.js` keeps calling `laneItems` with two arguments.
-- [ ] **Step 4: Run them, watch them pass.** The same command.
-- [ ] **Step 5: Commit.** `feat(web): disable the status menu's other lanes for an epic that follows its tickets`
+- [x] **Step 1: Write the tests.** `useFieldMenus.test.js`: `laneItems(columns, 'in-progress', 'in-progress')` marks `in-progress` chosen and every other shown lane disabled with the hint `Follows its tickets`; without a third argument no lane is disabled. `TicketStatus.test.js`: an epic `E` in `in-progress` with a child in `review` opens a menu whose `Backlog`, `Todo`, `Review` and `Done` rows have `aria-disabled="true"` and whose `In progress` row does not; ArrowDown on the closed chip calls no move; a feature ticket's rows are all enabled.
+- [x] **Step 2: Run them, watch them fail.** `npx vitest run tests/useFieldMenus.test.js tests/TicketStatus.test.js`.
+- [x] **Step 3: Implement.** `laneItems` spreads `{ disabled: true, hint: FOLLOWS_HINT }` into each lane other than `follows` when `follows` is set, with `const FOLLOWS_HINT = 'Follows its tickets'` at the top of `useFieldMenus.js`, and its JSDoc names the third argument. `TicketStatus.vue` takes `columnOf` from `useEpicProgress()` and passes `columnOf(ticket.code)` as the third argument in its `:items` binding; `useNewTicketModal.js` keeps calling `laneItems` with two arguments.
+- [x] **Step 4: Run them, watch them pass.** The same command.
+- [x] **Step 5: Commit.** `feat(web): disable the status menu's other lanes for an epic that follows its tickets`
 
 ### Task 7: The card drag and Alt+arrows
 
@@ -341,11 +341,11 @@ The board shows the rule where a move starts and moves the epic card with the ti
 - Consumes: `useEpicProgress().columnOf(code: string) => string | null`; SortableJS 1.15.7's `onMove(evt)`, where `evt.dragged` is the dragged element, `evt.from` and `evt.to` the lists, and a `false` return cancels the move into `evt.to`; `useToast().toast(message, 'info')`; `useAnnounce().announce(text)`.
 - Produces: no new export.
 
-- [ ] **Step 1: Write the tests.** `useLaneSortable.test.js`, with the `sortablejs` mock already there: `created[0].options.onMove({ from: todoList, to: doneList, dragged: cardE })` for an epic E whose tickets give `todo` returns false and toasts `E follows its tickets` once; a second call in the same drag returns false with no second toast; after `created[0].options.onStart()` a refused move toasts again; a move to the lane `columnOf` gives, a move within the lane, and a feature card all return true. `useCardMoveKeys.test.js`, set up as "says Switch to Planning order to reorder": Alt+ArrowRight on epic E announces `E follows its tickets` and calls no move; Alt+ArrowDown on E in manual order calls `move` within its lane.
-- [ ] **Step 2: Run them, watch them fail.** `npx vitest run tests/useLaneSortable.test.js tests/useCardMoveKeys.test.js`.
-- [ ] **Step 3: Implement.** In `useLaneSortable`, a `let refused = false` per sortable; `onStart` sets `refused = false` and calls `hold()`; `onMove` returns true when `e.from === e.to`, when `columnOf(e.dragged.dataset.code)` is null, or when `e.to.dataset.column` equals it; otherwise it toasts `` `${code} follows its tickets` `` with `'info'` the first time in the drag and returns false. In `useCardMoveKeys.moveAcross`, after `target` is found, a set `columnOf(code)` other than `target` announces `` `${code} follows its tickets` `` and returns false.
-- [ ] **Step 4: Run them, watch them pass.** The same command, then serve a scratch copy, turn on "Show epics on the board" in Settings, and drag an epic card that has tickets toward another lane in Chrome: with SortableJS 1.15.7 the card stays in its lane and the toast shows once.
-- [ ] **Step 5: Commit.** `feat(web): keep an epic that follows its tickets in its lane when dragged or moved with the keys`
+- [x] **Step 1: Write the tests.** `useLaneSortable.test.js`, with the `sortablejs` mock already there: `created[0].options.onMove({ from: todoList, to: doneList, dragged: cardE })` for an epic E whose tickets give `todo` returns false and toasts `E follows its tickets` once; a second call in the same drag returns false with no second toast; after `created[0].options.onStart()` a refused move toasts again; a move to the lane `columnOf` gives, a move within the lane, and a feature card all return true. `useCardMoveKeys.test.js`, set up as "says Switch to Planning order to reorder": Alt+ArrowRight on epic E announces `E follows its tickets` and calls no move; Alt+ArrowDown on E in manual order calls `move` within its lane.
+- [x] **Step 2: Run them, watch them fail.** `npx vitest run tests/useLaneSortable.test.js tests/useCardMoveKeys.test.js`.
+- [x] **Step 3: Implement.** In `useLaneSortable`, a `let refused = false` per sortable; `onStart` sets `refused = false` and calls `hold()`; `onMove` returns true when `e.from === e.to`, when `columnOf(e.dragged.dataset.code)` is null, or when `e.to.dataset.column` equals it; otherwise it toasts `` `${code} follows its tickets` `` with `'info'` the first time in the drag and returns false. In `useCardMoveKeys.moveAcross`, after `target` is found, a set `columnOf(code)` other than `target` announces `` `${code} follows its tickets` `` and returns false.
+- [x] **Step 4: Run them, watch them pass.** The same command, then serve a scratch copy, turn on "Show epics on the board" in Settings, and drag an epic card that has tickets toward another lane in Chrome: with SortableJS 1.15.7 the card stays in its lane and the toast shows once.
+- [x] **Step 5: Commit.** `feat(web): keep an epic that follows its tickets in its lane when dragged or moved with the keys`
 
 ### Task 8: The epic card follows a ticket move
 
@@ -362,17 +362,17 @@ The board shows the rule where a move starts and moves the epic card with the ti
 - Consumes: `patchCard(code, fields)` in `useTicketWrites.js`, which returns the fields it replaced or null; `useEpicProgress().columnOf(code: string) => string | null`; `useBoard()` with `isHidden`, `columnTitle`; `useAnnounce().announce(text)`.
 - Produces: no new export; `move` keeps its signature `move(code, column, position, keepalive = false, said = undefined)`.
 
-- [ ] **Step 1: Write the tests.** In `useTicketWrites.test.js`, with the meta columns `backlog`, `todo`, `in-progress` (`started: true`), `review` (`started: true`), `done` (`resolved: true`) and `archived` (`resolved: true, hidden: true`), epic E in `in-progress`, child A in `review` and child B in `done`: `move('A', 'done', null)` shows E in `done` before the server answers; once it resolves, the announcement reads `E moved to Done`. With the server refusing, E is back in `in-progress` and the announcement is not `E moved to Done`. With E in `archived`, E is untouched. A ticket with no parent patches no other card.
-- [ ] **Step 2: Run them, watch them fail.** `npx vitest run tests/useTicketWrites.test.js`: E stays in `in-progress` after the move.
-- [ ] **Step 3: Implement.** In `move`, find the card's epic in `tickets.value` by `card.parent`. After the moved card and its `resolved` stamp are patched, when the epic exists and its column is not hidden, take `follows = columnOf(epic.code)`; when it is set and differs from the epic's column, patch the epic's `column` and its `resolved` stamp the way the moved card's are, keeping what each patch replaced. After `settle(saved)`, when the epic was patched, `announce(`${epic.code} moved to ${columnTitle(follows)}`)`. In the catch block, put the epic's column and `resolved` back beside the moved card's.
-- [ ] **Step 4: Run them, watch them pass.** The same command, then `npm test` and `npm run lint` from `web/`.
-- [ ] **Step 5: Commit.** `feat(web): move an epic's card with the ticket that moves it`
+- [x] **Step 1: Write the tests.** In `useTicketWrites.test.js`, with the meta columns `backlog`, `todo`, `in-progress` (`started: true`), `review` (`started: true`), `done` (`resolved: true`) and `archived` (`resolved: true, hidden: true`), epic E in `in-progress`, child A in `review` and child B in `done`: `move('A', 'done', null)` shows E in `done` before the server answers; once it resolves, the announcement reads `E moved to Done`. With the server refusing, E is back in `in-progress` and the announcement is not `E moved to Done`. With E in `archived`, E is untouched. A ticket with no parent patches no other card.
+- [x] **Step 2: Run them, watch them fail.** `npx vitest run tests/useTicketWrites.test.js`: E stays in `in-progress` after the move.
+- [x] **Step 3: Implement.** In `move`, find the card's epic in `tickets.value` by `card.parent`. After the moved card and its `resolved` stamp are patched, when the epic exists and its column is not hidden, take `follows = columnOf(epic.code)`; when it is set and differs from the epic's column, patch the epic's `column` and its `resolved` stamp the way the moved card's are, keeping what each patch replaced. After `settle(saved)`, when the epic was patched, `announce(`${epic.code} moved to ${columnTitle(follows)}`)`. In the catch block, put the epic's column and `resolved` back beside the moved card's.
+- [x] **Step 4: Run them, watch them pass.** The same command, then `npm test` and `npm run lint` from `web/`.
+- [x] **Step 5: Commit.** `feat(web): move an epic's card with the ticket that moves it`
 
 ### Testing
 
-- [ ] **Unit** · `web/tests/useBoard.test.js` and `web/tests/useEpicProgress.test.js`: `isStarted` and every row of `columnOf`. `web/tests/useFieldMenus.test.js`: the disabled lanes.
-- [ ] **Feature** · `web/tests/TicketStatus.test.js`, `web/tests/useLaneSortable.test.js`, `web/tests/useCardMoveKeys.test.js`, `web/tests/useTicketWrites.test.js`: the status menu, the drag, the keys, the epic's move, its announcement and its rollback.
-- [ ] **Verification** · Spec VP-4 and VP-5, with the `verification` skill: tick only once each Verified when holds.
+- [x] **Unit** · `web/tests/useBoard.test.js` and `web/tests/useEpicProgress.test.js`: `isStarted` and every row of `columnOf`. `web/tests/useFieldMenus.test.js`: the disabled lanes.
+- [x] **Feature** · `web/tests/TicketStatus.test.js`, `web/tests/useLaneSortable.test.js`, `web/tests/useCardMoveKeys.test.js`, `web/tests/useTicketWrites.test.js`: the status menu, the drag, the keys, the epic's move, its announcement and its rollback.
+- [x] **Verification** · Spec VP-4 and VP-5, with the `verification` skill: tick only once each Verified when holds.
 
 ##### Manual *(covers VP-4, VP-5)*
 
