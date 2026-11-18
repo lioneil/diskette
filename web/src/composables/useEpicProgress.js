@@ -17,9 +17,9 @@ import { useBoard } from '@/composables/useBoard.js';
  *   columnOf: (code: string) => string | null,
  * }} The function that reads an epic's progress by its code: its tickets in planning order, how many are done, how many
  *   there are, the points of the done ones, all the points (a ticket with no points counting 0), and the share done as
- *   a whole percent, 0 when the epic has no ticket. It follows the board's tickets, so a computed that calls it
- *   updates on a reload, and the function that gives the column an epic's tickets put it in, by the rule the server
- *   follows: null unless the code is a ticket of type epic in a visible column, and null when the epic has no ticket.
+ *   a whole percent, 0 when the epic has no ticket. The function columnOf gives the column an epic's tickets put it
+ *   in, by the rule the server follows: null unless the code is a ticket of type epic in a visible column, and null
+ *   when the epic has no ticket. Both follow the board's tickets, so a computed that calls them updates on a reload.
  */
 export const useEpicProgress = () => {
   const { ordered, columns, isResolved, isHidden, isStarted } = useBoard();

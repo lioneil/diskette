@@ -119,6 +119,7 @@ const isOwn = async (code, hash) => {
   return own.has(hash);
 };
 
+// Whether the column named name is one the project marks resolved.
 const resolvedLaneOf = (name) => columns.value.find((c) => c.name === name)?.resolved === true;
 
 const fail = (e) => toast(e.message, 'warning');

@@ -2,8 +2,8 @@ import { useBoard } from '@/composables/useBoard.js';
 import { useFormat } from '@/composables/useFormat.js';
 
 const TYPES = ['feature', 'task', 'bug', 'epic'];
-const FOLLOWS_HINT = 'Follows its tickets';
 const PRIORITIES = ['Critical', 'High', 'Medium', 'Low', 'Trivial'];
+const FOLLOWS_HINT = 'Follows its tickets';
 
 // Marks the item whose key is current as the chosen one.
 const mark = (items, current) => items.map((it) => ({ ...it, checked: it.key === current }));

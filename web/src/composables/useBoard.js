@@ -62,11 +62,13 @@ const load = async (options) => {
  *   isResolved: (name: string) => boolean,
  *   isHidden: (name: string) => boolean,
  *   isStarted: (name: string) => boolean,
- * }} The project's workflow columns, the tickets, the tickets in the one order, the error the last load ended with (null after a good one), the
- *   function that loads the tickets and the project's details, the function that returns the color of a column's dot
- *   (its own for a known column, neutral for any other), the function that turns a column's name into its title, and the functions that say whether a column is one the project
- *   marks resolved, such as done, or hidden, and the function that says whether a column is one the project marks started, a column whose tickets count as work under way. They follow the project's columns, so a computed that calls them updates
- *   when the columns load.
+ * }} The project's workflow columns, the tickets, the tickets in the one order, the error the last load ended with
+ *   (null after a good one), the function that loads the tickets and the project's details, the function that returns
+ *   the color of a column's dot (its own for a known column, neutral for any other), the function that turns a column's
+ *   name into its title, and the functions that say whether a column is one the project marks resolved, such as done,
+ *   or hidden. The function isStarted says whether a column is one the project marks started, a column whose tickets
+ *   count as work under way. They follow the project's columns, so a computed that calls them updates when the columns
+ *   load.
  */
 export const useBoard = () => {
   return { columns, tickets, ordered, error, load, columnDot, columnTitle, isResolved, isHidden, isStarted };

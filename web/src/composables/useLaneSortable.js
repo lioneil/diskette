@@ -12,9 +12,8 @@ import { useToast } from '@/composables/useToast.js';
 /**
  * Provides drag and drop on one lane's list of cards. SortableJS moves the card in the page while it is dragged; on the
  * drop the card is put back where Vue rendered it and the move is made through the store, which renders it in its new
- * place, so the page and Vue's picture of it always agree. An epic card that has tickets cannot be dragged to a lane other
- * than the one its tickets give. Live reloads wait while a card is dragged and until its move
- * is answered.
+ * place, so the page and Vue's picture of it always agree. An epic card that has tickets cannot be dragged to a lane
+ * other than the one its tickets give. Live reloads wait while a card is dragged and until its move is answered.
  *
  * @param {import('vue').MaybeRefOrGetter<globalThis.HTMLElement>} list - The lane's list element, or a ref or function
  *   that returns it.

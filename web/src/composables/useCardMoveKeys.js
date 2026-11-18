@@ -11,8 +11,9 @@ const ARROWS = ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'];
 
 /**
  * Moves the focused card with Alt and an arrow key: up or down one visible place in its lane, left or right to the
- * nearest lane that is not collapsed, except an epic that has tickets, which stays in the lane they give. A card moved to another lane keeps its rank and appears where that rank places
- * it there. The card keeps the focus and scrolls into sight, and the move is announced for a screen reader.
+ * nearest lane that is not collapsed, except an epic that has tickets, which stays in the lane they give. A card moved
+ * to another lane keeps its rank and appears where that rank places it there. The card keeps the focus and scrolls
+ * into sight, and the move is announced for a screen reader.
  *
  * @returns {{
  *   onMoveKey: (e: globalThis.KeyboardEvent) => Promise<void>,
