@@ -16,7 +16,7 @@ func (s *Server) meta(w http.ResponseWriter, r *http.Request) {
 		cfg := s.svc.Config()
 		columns := make([]api.Column, len(cfg.Workflow.Columns))
 		for i, name := range cfg.Workflow.Columns {
-			columns[i] = api.Column{Name: name, Resolved: cfg.IsResolved(name), Hidden: cfg.IsHidden(name)}
+			columns[i] = api.Column{Name: name, Resolved: cfg.IsResolved(name), Hidden: cfg.IsHidden(name), Started: cfg.IsStarted(name)}
 		}
 		m := api.Meta{Name: cfg.Project.Name, Key: cfg.Project.Key, Dir: cfg.Dir, Columns: columns, Team: s.svc.Team(), CanWrite: s.canWrite(r)}
 		if me, err := s.svc.Me(); err == nil {
