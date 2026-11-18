@@ -2,6 +2,7 @@
 import { createApp, h, nextTick } from 'vue';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import TicketStatus from '@/components/ticket/TicketStatus.vue';
+import { useBoard } from '@/composables/useBoard.js';
 import { useMeta } from '@/composables/useMeta.js';
 
 let app;
@@ -46,5 +47,55 @@ describe('TicketStatus', () => {
     await nextTick();
     expect(writes.move).toHaveBeenCalledWith('DEV-0001', 'waiting-on-review', null);
     expect(el.querySelector('button')).not.toBeNull();
+  });
+
+  describe('of an epic that follows its tickets', () => {
+    const lanes = [
+      { name: 'backlog' },
+      { name: 'todo' },
+      { name: 'in-progress', started: true },
+      { name: 'review', started: true },
+      { name: 'done', resolved: true },
+    ];
+    const epic = { code: 'E', column: 'in-progress', type: 'epic' };
+
+    // Mounts the status of a ticket on a board whose tickets are given, with the columns above.
+    async function mountOn(shown, tickets) {
+      useBoard().tickets.value = tickets;
+      const writes = { move: vi.fn(), setFields: vi.fn(), preview: vi.fn() };
+      const el = await mount(true, { ticket: shown, writes });
+      useMeta().meta.value = { can_write: true, columns: lanes };
+      await nextTick();
+      return { el, writes };
+    }
+
+    const rows = () => [...document.body.querySelectorAll('[role^="menuitem"]')];
+
+    it('disables every lane but its own', async () => {
+      const { el } = await mountOn(epic, [epic, { code: 'T', column: 'review', parent: 'E' }]);
+      el.querySelector('button').click();
+      await nextTick();
+      const disabled = rows()
+        .filter((r) => r.getAttribute('aria-disabled') === 'true')
+        .map((r) => r.textContent.trim());
+      expect(disabled).toEqual(['Backlog', 'Todo', 'Review', 'Done']);
+    });
+
+    it('does not move it when ArrowDown steps the closed chip', async () => {
+      const { el, writes } = await mountOn(epic, [epic, { code: 'T', column: 'review', parent: 'E' }]);
+      const button = el.querySelector('button');
+      button.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true }));
+      await nextTick();
+      button.dispatchEvent(new FocusEvent('focusout', { bubbles: true }));
+      expect(writes.move).not.toHaveBeenCalled();
+    });
+
+    it('keeps every lane of a feature ticket enabled', async () => {
+      const feature = { code: 'F', column: 'todo', type: 'feature' };
+      const { el } = await mountOn(feature, [feature, epic, { code: 'T', column: 'review', parent: 'E' }]);
+      el.querySelector('button').click();
+      await nextTick();
+      expect(rows().some((r) => r.getAttribute('aria-disabled') === 'true')).toBe(false);
+    });
   });
 });
