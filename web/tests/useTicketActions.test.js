@@ -12,7 +12,7 @@ const fake = vi.hoisted(() => ({
   total: 0,
 }));
 vi.mock('@/composables/useEpicProgress.js', () => ({
-  useEpicProgress: () => ({ progressOf: () => ({ total: fake.total }) }),
+  useEpicProgress: () => ({ progressOf: (code) => ({ total: code === 'DEV-0033' ? fake.total : 0 }) }),
 }));
 vi.mock('@/composables/useMeta.js', () => ({ useMeta: () => ({ canWrite: fake.canWrite }) }));
 vi.mock('@/composables/useConfirmDialog.js', () => ({ useConfirmDialog: () => ({ ask: (o) => fake.ask(o) }) }));

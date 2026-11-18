@@ -1,5 +1,5 @@
 // @vitest-environment happy-dom
-import { effectScope, nextTick, ref } from 'vue';
+import { nextTick, ref } from 'vue';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 const ask = vi.hoisted(() => vi.fn(async () => true));
@@ -69,17 +69,12 @@ const buildCard = (codes) => {
 const focused = () =>
   document.activeElement?.getAttribute('data-epic') ?? document.activeElement?.hasAttribute('data-epics-new');
 
-/** @type {import('vue').EffectScope} */
-let scope;
-
 beforeEach(() => {
   vi.clearAllMocks();
   ask.mockResolvedValue(true);
-  scope = effectScope();
 });
 
 afterEach(() => {
-  scope.stop();
   host?.remove();
   host = undefined;
 });
@@ -115,14 +110,12 @@ describe('the epic menu items', () => {
       'Archive',
       'Delete permanently',
     ]);
-    expect(list.map((it) => it.icon.__file.split('/').pop())).toEqual([
-      'IconExternalLink.vue',
-      'IconFunnel.vue',
-      'IconPlus.vue',
-      'IconLink.vue',
-      'IconArchive.vue',
-      'IconTrash2.vue',
-    ]);
+    // The composable is freshly loaded, so its icons come from the same module registry as these imports.
+    const icon = async (name) => (await import(`@/components/icons/${name}.vue`)).default;
+    const icons = await Promise.all(
+      ['IconExternalLink', 'IconFunnel', 'IconPlus', 'IconLink', 'IconArchive', 'IconTrash2'].map(icon),
+    );
+    expect(list.map((it) => it.icon)).toEqual(icons);
     expect(list.at(-1).danger).toBe(true);
   });
 
@@ -238,8 +231,10 @@ describe('in the Epics sheet', () => {
     const order = [];
     closeSheet.mockReset();
     openNewTicket.mockReset();
+    let epicAtClose;
     closeSheet.mockImplementation(async () => {
       order.push('close');
+      epicAtClose = [...filters.epic];
     });
     openNewTicket.mockImplementation(() => order.push('action'));
     ask.mockReset();
@@ -251,7 +246,10 @@ describe('in the Epics sheet', () => {
     menu.pick(key);
     await settle();
     expect(closeSheet).toHaveBeenCalledWith({ restoreFocus: true });
-    if (key !== 'only') await vi.waitFor(() => expect(order).toEqual(['close', 'action']));
+    if (key === 'only') {
+      expect(epicAtClose).toEqual(['DEV-0090']);
+      await vi.waitFor(() => expect([...filters.epic]).toEqual(['DEV-0095']));
+    } else await vi.waitFor(() => expect(order).toEqual(['close', 'action']));
   });
 
   it('leaves the sheet open for Copy link and Open', async () => {

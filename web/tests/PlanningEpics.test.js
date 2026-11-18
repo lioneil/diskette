@@ -8,6 +8,11 @@ vi.mock('@/composables/usePlanningNewTicket.js', () => ({
   usePlanningNewTicket: () => ({ newEpic, newTicketIn: () => {} }),
 }));
 
+const ask = vi.hoisted(() => vi.fn(async () => true));
+vi.mock('@/composables/useConfirmDialog.js', () => ({ useConfirmDialog: () => ({ ask }) }));
+const api = vi.hoisted(() => ({ archiveTicket: vi.fn(async () => ({})), deleteTicket: vi.fn(async () => ({})) }));
+vi.mock('@/api/tickets.js', () => api);
+
 let app;
 let root;
 let emitted;
@@ -82,17 +87,32 @@ const head = (code) => root.querySelector(`[data-epic="${code}"]`);
 const squash = (el) => el.textContent.replace(/\s+/g, ' ').trim();
 const buttonNamed = (name) => [...root.querySelectorAll('button')].find((b) => squash(b).startsWith(name));
 const actions = (code) => root.querySelector(`button[aria-label="Actions for ${code}"]`);
-const menuLabels = () => [...document.querySelectorAll('[role="menu"] [role="menuitem"]')].map((el) => squash(el));
+const menuLabels = () =>
+  [...document.querySelectorAll('[role="menu"]:not(.fade-transition-leaving) [role="menuitem"]')].map((el) =>
+    squash(el),
+  );
 const settle = async () => {
   await nextTick();
   await nextTick();
   await new Promise((resolve) => setTimeout(resolve, 0));
+};
+const pickItem = async (code, label) => {
+  actions(code).click();
+  await settle();
+  const item = [...document.querySelectorAll('[role="menu"]:not(.fade-transition-leaving) [role="menuitem"]')].find(
+    (el) => squash(el) === label,
+  );
+  item.click();
+  await vi.waitFor(() => expect(ask).toHaveBeenCalled());
+  await settle();
 };
 const plus = () => root.querySelector('button[aria-label="New epic"]');
 
 describe('PlanningEpics', () => {
   afterEach(() => {
     newEpic.mockReset();
+    ask.mockClear();
+    api.archiveTicket.mockClear();
     app?.unmount();
     root?.remove();
   });
@@ -251,6 +271,24 @@ describe('PlanningEpics', () => {
     actions('E-1').click();
     await settle();
     expect(menuLabels()).toEqual(['Open', 'Show only its tickets', 'Copy link']);
+  });
+
+  it('focuses the next open epic after an epic is archived from its menu', async () => {
+    await mount();
+    await pickItem('E-1', 'Archive');
+    expect(api.archiveTicket).toHaveBeenCalledWith('E-1');
+    expect(head('E-1')).toBeNull();
+    expect(document.activeElement).toBe(head('E-2'));
+  });
+
+  it('focuses the previous open epic, never the done list, after the last open epic is archived', async () => {
+    await mount();
+    buttonNamed('Done').click();
+    await nextTick();
+    await pickItem('E-4', 'Archive');
+    expect(api.archiveTicket).toHaveBeenCalledWith('E-4');
+    expect(head('E-5')).not.toBeNull();
+    expect(document.activeElement).toBe(head('E-3'));
   });
 
   it('spaces the New epic button and the actions slot by 8 px', async () => {
