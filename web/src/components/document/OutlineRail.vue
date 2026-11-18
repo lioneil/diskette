@@ -55,7 +55,14 @@ defineExpose({ shown });
         />
       </Flex>
     </Flex>
-    <DropMenu ref="menu" :items="items" role="menuitemradio" :keep-open="false" @pick="pick" />
+    <DropMenu
+      ref="menu"
+      :items="items"
+      role="menuitemradio"
+      max-width="min(300px, calc(var(--ticket-drawer-width, 480px) - 40px))"
+      :keep-open="false"
+      @pick="pick"
+    />
   </Block>
 </template>
 

@@ -12,7 +12,7 @@ const setPhone = (matches) => {
 };
 
 // Mounts a menu with the items and slots, opens it, and returns the body holding its teleported panel.
-async function open(items, { phone = false, slots = {} } = {}) {
+async function open(items, { phone = false, slots = {}, props = {} } = {}) {
   setPhone(phone);
   const menu = { value: null };
   root = document.createElement('div');
@@ -21,7 +21,7 @@ async function open(items, { phone = false, slots = {} } = {}) {
     render: () =>
       h(
         DropMenu,
-        { ref: (instance) => (menu.value = instance), items, role: 'menuitemradio' },
+        { ref: (instance) => (menu.value = instance), items, role: 'menuitemradio', ...props },
         { trigger: () => h('button', { id: 'anchor' }, 'Open'), ...slots },
       ),
   });
@@ -105,5 +105,26 @@ describe('DropMenu heading and indent', () => {
     const items = [...body.querySelectorAll('.drop-menu-item')];
     expect(items.map((el) => el.classList.contains('drop-menu-item-indent-1'))).toEqual([false, true, false]);
     expect(items.map((el) => el.classList.contains('drop-menu-item-indent-2'))).toEqual([false, false, true]);
+  });
+});
+
+describe('DropMenu maxWidth', () => {
+  it('caps the panel at maxWidth', async () => {
+    const items = [{ key: 'a', label: 'A' }];
+    const panel = (body) => body.querySelector('[data-popover="menu"]');
+    expect(panel(await open(items, { props: { maxWidth: 300 } })).style.maxWidth).toBe('300px');
+    app.unmount();
+    document.body.innerHTML = '';
+    expect(panel(await open(items, { props: { maxWidth: 'min(300px, 50vw)' } })).style.maxWidth).toBe(
+      'min(300px, 50vw)',
+    );
+    app.unmount();
+    document.body.innerHTML = '';
+    expect(panel(await open(items)).style.maxWidth).toBe('');
+  });
+
+  it('cuts a label that does not fit with an ellipsis and keeps its hint as the tooltip', async () => {
+    const body = await open([{ key: 'a', label: 'A long label', hint: 'A long label' }]);
+    expect(body.querySelector('.drop-menu-item').getAttribute('title')).toBe('A long label');
   });
 });

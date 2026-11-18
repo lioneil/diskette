@@ -7,6 +7,7 @@ import Button from '@/components/controls/Button.vue';
 import Divider from '@/components/display/Divider.vue';
 import FadeTransition from '@/components/animations/FadeTransition.vue';
 import Scrim from '@/components/containers/Scrim.vue';
+import Block from '@/components/containers/Block.vue';
 import Badge from '@/components/feedback/Badge.vue';
 import Flex from '@/components/containers/Flex.vue';
 import Sheet from '@/components/containers/Sheet.vue';
@@ -17,7 +18,8 @@ import { makeItemsProps } from '@/props/makeItemsProps.js';
 
 // A menu that opens under its trigger. Items are { key, label, checked, handle?, type?, prio?, dot?, icon?, danger?,
 // role?, disabled?, hint?, indent? }. { heading: true, label, detail? } draws a label row, with dimmer text after it, that
-// the arrows and a pick skip, and indent (1 or 2) steps an item's label in under it. A row leads with one glyph that stays whether or not the item is chosen: a handle gives that person's
+// the arrows and a pick skip, and indent (1 or 2) steps an item's label in under it. maxWidth caps the panel's width, and a label
+// that does not fit is cut with an ellipsis (give the item a hint to keep its full text as a tooltip). A row leads with one glyph that stays whether or not the item is chosen: a handle gives that person's
 // avatar, a type the type slot, a prio (a lowercase priority) the priority slot, a dot (a color) a status dot, an icon the icon
 // component, and the lead slot draws any other from the item's glyph key. The type and priority slots receive the item as `item` and draw the glyph of a row with a type or a prio. A menu whose rows have no glyph has no leading
 // slot. The chosen item of a checkbox or radio menu shows a tick in a column at the right end of the row, after the
@@ -38,6 +40,8 @@ const props = defineProps({
     /** The key of an item that identifies it, which a pick is emitted with. */
     itemValue: { default: 'key' },
   }),
+  /** The widest the panel grows: a number is pixels, a string any CSS length. No cap when omitted. */
+  maxWidth: { type: [Number, String], default: undefined },
   /** The role of a row that sets none: `menuitem`, `menuitemcheckbox` or `menuitemradio`. */
   role: { type: String, default: 'menuitemcheckbox' },
   /** Whether the menu stays open after a pick: a checkbox menu stays open for more picks, a radio menu closes. */
@@ -87,6 +91,7 @@ const {
   (key) => emit('step', key),
   subPanel,
 );
+const cap = computed(() => (typeof props.maxWidth === 'number' ? `${props.maxWidth}px` : props.maxWidth));
 defineExpose({ show, hide, open: isOpen });
 </script>
 
@@ -107,7 +112,11 @@ defineExpose({ show, hide, open: isOpen });
         :class="['drop-menu', { 'drop-menu-actions': role === 'menuitem', 'drop-menu-phone': isPhone }]"
         role="menu"
         data-popover="menu"
-        :style="isPhone ? undefined : { top: pos.top + 'px', left: pos.left + 'px', maxHeight: pos.maxHeight + 'px' }"
+        :style="
+          isPhone
+            ? undefined
+            : { top: pos.top + 'px', left: pos.left + 'px', maxHeight: pos.maxHeight + 'px', maxWidth: cap }
+        "
         @keydown="keydown"
       >
         <Flex direction="column" gap="none">
@@ -173,8 +182,9 @@ defineExpose({ show, hide, open: isOpen });
                   <component :is="row.raw.icon" v-else-if="row.raw.icon" size="large" />
                   <slot v-else name="lead" :item="row.raw" />
                 </Flex>
-                <Flex tag="span" inline align="center" gap="small" class="drop-menu-label"
-                  >{{ row.title }}<Badge v-if="row.raw.badge" color="primary">{{ row.raw.badge }}</Badge></Flex
+                <Flex tag="span" inline align="center" gap="small" class="drop-menu-label">
+                  <Block tag="span" class="drop-menu-label-text">{{ row.title }}</Block
+                  ><Badge v-if="row.raw.badge" color="primary">{{ row.raw.badge }}</Badge></Flex
                 >
                 <IconChevronRight v-if="row.raw.submenu" size="default" class="drop-menu-chevron" />
                 <Flex
@@ -225,8 +235,9 @@ defineExpose({ show, hide, open: isOpen });
               @click="pickSub(j)"
             >
               <Flex tag="span" align="center" gap="small" class="drop-menu-row">
-                <Flex tag="span" inline align="center" gap="small" class="drop-menu-label"
-                  >{{ subRow.title }}<Badge v-if="subRow.raw.badge" color="primary">{{ subRow.raw.badge }}</Badge></Flex
+                <Flex tag="span" inline align="center" gap="small" class="drop-menu-label">
+                  <Block tag="span" class="drop-menu-label-text">{{ subRow.title }}</Block
+                  ><Badge v-if="subRow.raw.badge" color="primary">{{ subRow.raw.badge }}</Badge></Flex
                 >
                 <Flex
                   v-if="subRow.raw.role && subRow.raw.role !== 'menuitem'"
@@ -291,7 +302,6 @@ defineExpose({ show, hide, open: isOpen });
 /* A heading row labels the items after it and is not one of them */
 .drop-menu-heading {
   min-width: 0;
-  max-width: 300px;
   padding: 4px 10px 3px;
   font-size: var(--fs-xs);
   color: var(--text-dim);
@@ -323,7 +333,13 @@ defineExpose({ show, hide, open: isOpen });
 }
 .drop-menu-label {
   flex: 1;
+  min-width: 0;
   white-space: nowrap;
+}
+.drop-menu-label-text {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 /* The leading slot of a menu of choices is as wide on every row, so the labels line up. A menu of actions keeps its glyph's width. */

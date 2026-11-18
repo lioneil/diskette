@@ -74,6 +74,7 @@ describe('useOutlineMenu', () => {
       '8:0',
     ]);
     expect(items.value[0]).toEqual({ heading: true, label: 'Ticket', detail: 'DEV-1.md' });
+    expect(items.value[1].hint).toBe('Title');
     expect(items.value[4]).toEqual({ separator: true });
     expect(items.value[5]).toEqual({ heading: true, label: 'Spec', detail: 'spec.md' });
     scope.stop();

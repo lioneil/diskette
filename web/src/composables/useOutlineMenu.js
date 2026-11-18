@@ -42,6 +42,7 @@ export const useOutlineMenu = (scroller, menu, track) => {
       ...g.items.map((n) => ({
         key: String(n),
         label: headings.value[n].text,
+        hint: headings.value[n].text,
         indent: Math.min(Math.max(headings.value[n].level - 1, 0), 2),
         role: 'menuitemradio',
         checked: n === active.value,
