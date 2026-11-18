@@ -1,0 +1,89 @@
+// @vitest-environment happy-dom
+import { createApp, h } from 'vue';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import SelectField from '@/components/controls/SelectField.vue';
+
+let app;
+const host = document.createElement('div');
+const items = [
+  { key: 'task', label: 'Task', checked: true },
+  { key: 'bug', label: 'Bug' },
+];
+
+// Renders the control with the props and slots into the host, and returns its root element.
+function mount(props, slots) {
+  app = createApp({ render: () => h(SelectField, { items, label: 'Type', value: 'Task', ...props }, slots) });
+  document.body.append(host);
+  app.mount(host);
+  return host.firstElementChild;
+}
+
+afterEach(() => {
+  app?.unmount();
+  host.remove();
+});
+
+describe('SelectField', () => {
+  it('keeps an empty 16 px line for the hint or error by default', () => {
+    const el = mount({});
+    const details = el.querySelector('.select-field-details');
+    expect(details.classList.contains('select-field-details-reserved')).toBe(true);
+    expect(details.textContent).toBe('');
+  });
+
+  it('renders no line with hide-details', () => {
+    expect(mount({ hideDetails: true }).querySelector('.select-field-details')).toBeNull();
+  });
+
+  it('shows an error in the line and marks the button invalid', () => {
+    const el = mount({ errorMessages: 'Pick one' });
+    const list = el.querySelector('ul.control-error-messages');
+    const button = el.querySelector('button');
+    expect(list.textContent).toBe('Pick one');
+    expect(button.getAttribute('aria-invalid')).toBe('true');
+    expect(button.getAttribute('aria-describedby')).toBe(list.id);
+  });
+
+  it('shows the hint while there is no error', () => {
+    const el = mount({ hint: 'The kind of work' });
+    expect(el.querySelector('.select-field-details').textContent).toBe('The kind of work');
+    expect(el.querySelector('button').getAttribute('aria-describedby')).toBeTruthy();
+  });
+
+  it('names the button with the label and the value', () => {
+    const el = mount({ id: 'type-value' });
+    const label = el.querySelector('.control-label');
+    const button = el.querySelector('button');
+    expect(label.textContent).toBe('Type');
+    expect(button.id).toBe('type-value');
+    expect(button.getAttribute('aria-labelledby')).toBe(`${label.id} type-value`);
+    expect(label.getAttribute('for')).toBe('type-value');
+  });
+
+  it('draws the value and the prepend slot in the button', () => {
+    const el = mount({}, { prepend: () => h('i', { class: 'lead' }) });
+    expect(el.querySelector('button .lead')).not.toBeNull();
+    expect(el.querySelector('.select-button-value').textContent).toBe('Task');
+  });
+
+  it('emits pick with the item key', async () => {
+    const onPick = vi.fn();
+    const el = mount({ onPick });
+    el.querySelector('button').click();
+    await new Promise((resolve) => setTimeout(resolve));
+    const row = [...document.querySelectorAll('[role="menuitemradio"]')].find((r) => r.textContent.includes('Bug'));
+    row.click();
+    expect(onPick).toHaveBeenCalledWith('bug');
+  });
+
+  it('emits step with the item key when an arrow key changes the closed button', () => {
+    const onStep = vi.fn();
+    const el = mount({ onStep });
+    el.querySelector('button').dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true }));
+    expect(onStep).toHaveBeenCalledWith('bug');
+  });
+
+  it('disables the button', () => {
+    expect(mount({ disabled: true }).querySelector('button').disabled).toBe(true);
+  });
+});
