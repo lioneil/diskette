@@ -112,6 +112,26 @@ describe('a drag of an epic card', () => {
     expect(toasts()).toHaveLength(2);
   });
 
+  it('keeps its place when a refused drag ends in its own lane', async () => {
+    const { todo, done, cardE, options } = setup();
+    options.onStart();
+    expect(options.onMove({ from: todo, to: done, dragged: cardE })).toBe(false);
+    options.onEnd({ item: cardE, from: todo, to: todo, oldIndex: 0, newIndex: 1 });
+    await settle();
+    expect(writes.move).not.toHaveBeenCalled();
+    expect(useToast().toasts.value).toHaveLength(1);
+  });
+
+  it('still reorders within its lane when the drag never reached another lane', async () => {
+    const { todo, cardE, options } = setup();
+    options.onStart();
+    expect(options.onMove({ from: todo, to: todo, dragged: cardE })).toBe(true);
+    todo.append(cardE);
+    options.onEnd({ item: cardE, from: todo, to: todo, oldIndex: 0, newIndex: 1 });
+    await settle();
+    expect(writes.move).toHaveBeenCalledWith('E', 'todo', expect.any(Number));
+  });
+
   it('allows its own lane, a move within a lane and a card that is not an epic', () => {
     const { todo, done, cardE, cardF, options } = setup();
     expect(options.onMove({ from: done, to: todo, dragged: cardE })).toBe(true);

@@ -43,7 +43,7 @@ export const useLaneSortable = (list) => {
     const before = shown[at + 1] ?? null;
     e.item.remove();
     e.from.insertBefore(e.item, e.from.children[e.oldIndex] ?? null);
-    if (e.from === e.to && e.oldIndex === e.newIndex) return;
+    if (e.from === e.to && (e.oldIndex === e.newIndex || refused)) return;
     const manual = sort.field === 'manual';
     if (e.from === e.to && !manual) {
       toast('Switch to Planning order to reorder', 'info');
