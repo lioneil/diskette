@@ -49,6 +49,7 @@ const rows = [
               label="Title"
               required
               :error-messages="error"
+              hide-details="auto"
               autocomplete="off"
               autofocus
               @commit="submit"
@@ -65,6 +66,7 @@ const rows = [
                   v-if="s.field === 'points'"
                   v-model="form.points"
                   label="Points"
+                  hide-details="auto"
                   type="number"
                   min="0"
                   step="1"
