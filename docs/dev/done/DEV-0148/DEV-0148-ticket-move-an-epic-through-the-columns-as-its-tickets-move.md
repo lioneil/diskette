@@ -7,9 +7,10 @@ labels: [web, cli]
 points: 8
 sprint: SPRINT-0005
 created: 2026-11-08T23:52:05+08:00
-updated: 2026-11-18T17:50:58+08:00
+updated: 2026-11-18T18:11:28+08:00
 links: {relates: [DEV-0062, DEV-0146]}
 rank: 18584
+resolved: 2026-11-18T18:11:28+08:00
 ---
 
 An epic's column follows its tickets: it stays in the first column until one of its tickets is under way, moves to the first started column while work goes on, and moves to the first resolved column once every ticket is done. Nobody moves an epic by hand while it has tickets. Decided by the user on 2026-11-08.
