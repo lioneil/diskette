@@ -1,0 +1,392 @@
+# Create, archive and delete epics from the Planning page's Epics card
+
+**Goal:** give each epic in the Planning page's Epics card an actions menu (Open, Show only its tickets, New ticket in this epic, Copy link, Archive, Delete permanently), refuse to delete an epic that tickets name, drop the Planning page's page-level no-match block, and space the New ticket modal's fields evenly.
+
+**Architecture:** the domain's `Service.Remove` refuses an epic that any ticket names as parent, so the CLI and the API refuse too. On the web, a per-card `usePlanningEpicMenu` composable builds the items and runs the picks, mirroring `usePlanningRowMenu`, and a `PlanningEpicMenu.vue` holds its `DropMenu`; `PlanningEpic.vue` gains an `OverflowButton` and the `useContextMenu` gestures. The archive confirmation and the drawer's Delete permanently learn the epic rule in the composables both menus share.
+
+**Tech stack:** Go (domain, `go test`), Vue 3 with `<script setup>`, Vitest with happy-dom, ESLint with the repo's local rules, Stylelint, Prettier, cspell and `vue-tsc`.
+
+## Global constraints
+
+- The spec is `/storage/development/lioneil/diskette/docs/dev/in-progress/DEV-0147/DEV-0147-spec-create-archive-and-delete-epics-from-the-planning-page-s.md`; its AC-N and VP-N items are the acceptance bar.
+- Coding standards: read `docs/wiki/coding/README.md`, `docs/wiki/coding/javascript/` and `docs/wiki/coding/vue/` before writing web code.
+- No process vocabulary in source, tests or commit messages: no ticket codes, "AC", "Phase", "Task", "spec" or `docs/dev/` paths. Commit subjects are Conventional Commits, subject only, with no trailer and no attribution of any kind.
+- No em dash or en dash anywhere, comments and commit messages included.
+- A new `Flex` or `Grid` that replaces markup with no gap passes `gap="none"`.
+- Never add a class, a lint suppression or a rule exception only to make lint pass; use the primitive's prop or fix the markup.
+- Before adding a class, search its kebab-case name in `web/src`, so `local/no-shared-class` passes.
+- Menu icons keep today's color: a danger row has its label in the error color and its icon in the accent color, as `DropMenu.vue` draws it. No change to `DropMenu.vue`.
+- Servers run in the foreground and are stopped before an agent finishes; none is left running.
+- UI states to check in a real browser before hand-off: hover, focus, an open menu, the dark theme and 390 px. happy-dom lays nothing out.
+- The approved visible changes are the ones the spec's Acceptance Criteria and the mockup at `/storage/development/lioneil/diskette/docs/dev/in-progress/DEV-0147/progress/mockup/index.html` show; any other visible difference is a regression.
+- Commands, from `/storage/development/lioneil/diskette`: `go test ./...`; from `web/`: `npx vitest run <file>`, `npm test`, `npm run lint`.
+
+## Code grounding
+
+- Modify: `internal/domain/move.go`: `Remove` refuses an epic that any ticket, archived ones included, names as parent.
+  - Reuse: lists tickets with `s.ix.List(index.Query{All: true})`, as `epicCodes` in `internal/domain/validate.go` lists epics with `index.Query{Types: []string{"epic"}, All: true}`.
+  - Layers: the domain changes. The API (`DELETE /api/v1/tickets/{code}`, `Server.remove` in `internal/httpserver`) and the CLI (`deleteCmd` in `internal/cli/delete.go`, `--hard`) call `Remove` and need no change. The MCP server has no delete tool. The web board shows the refusal through `useTicketWrites.remove`, which toasts `e.message`.
+  - Tests: `internal/domain/domain_test.go`, a new `TestRemoveRefusesAnEpicThatTicketsName` beside `TestArchiveThenRemove`; core.
+- Modify: `web/src/composables/useTicketRemoval.js`: `confirmArchive` asks with the epic wording for an epic.
+  - Reuse: `useEpicProgress().progressOf(code).total` counts an epic's tickets on the board, hidden columns left out, as the Epics card counts them; `useBoard().tickets` gives the ticket's type.
+  - Events and docs: the JSDoc of `useTicketRemoval` says the archive wording depends on the ticket being an epic.
+  - Shared defaults: callers are `useTicketActions.js` (the drawer) and `usePlanningRowMenu.js` (rows, which are never epics); the signature `confirmArchive(code)` does not change.
+  - Tests: `web/tests/useTicketRemoval.test.js`; core.
+  - Layers: web only; the archive write is `useTicketWrites.archive`, unchanged.
+- Modify: `web/src/composables/useTicketActions.js`: the drawer's Delete permanently is disabled with a hint for an epic with tickets.
+  - Reuse: `progressOf(code).total` from `useEpicProgress.js`; the `disabled` and `hint` item fields `DropMenu.vue` already renders, as `usePlanningRowMenu.items` sets them for its edge moves.
+  - Tests: `web/tests/useTicketActions.test.js`; core.
+- Modify: `web/src/composables/usePlanningEpicsSheetState.js`: gains `closeSheet`, moved from `usePlanningEpicsLayout.js`, so the epic menu in the sheet can close it.
+  - Reuse: the body of `closeSheet` in `usePlanningEpicsLayout.js` moves as it is.
+  - Composable state: `sheetOpen` stays module-level; `closeSheet` is a module-level function over it.
+  - Events and docs: `@param` and `@returns` on `usePlanningEpicsSheetState`, now returning `{ sheetOpen, closeSheet }`.
+  - Shared defaults: `usePlanningEpicsLayout.js` imports `closeSheet` and returns it under the same name, so `PlanningMainWindow.vue` and `web/tests/usePlanningEpicsLayout.test.js` see no change.
+  - Tests: `web/tests/usePlanningEpicsLayout.test.js` ("restores focus to the Epics button for Escape and the close button") keeps covering it; peripheral.
+- Create: `web/src/composables/usePlanningEpicMenu.js`: the epic menu's items and picks for one Epics card.
+  - Reuse: mirrors `usePlanningRowMenu` in `web/src/composables/usePlanningRowMenu.js` (`items`, `pick` a tick after the menu closes, `showFor`, `toggleFor`, `isOpenFor`), without its module-level registration, because the side card and the sheet each mount a `PlanningEpics`. Actions reuse `onOpen` from `usePlanningEpicsOpen.js`, `filters` from `usePlanningView.js`, `open` from `useNewTicketModal.js` (as `useTicketActions.run` calls `openNewTicket('', { parent: t.code })`), `copyTicketLink` from `useClipboard.js`, `confirmArchive` and `confirmDelete` from `useTicketRemoval(useTicketWrites())`, `progressOf` from `useEpicProgress.js` and `closeSheet` from `usePlanningEpicsSheetState.js`.
+  - Composable state: per call, a `current` ref; no module state, no watchers, nothing to dispose.
+  - Events and docs: JSDoc with `@param` and `@returns` in the shape of `usePlanningRowMenu`'s.
+  - Icons: `IconExternalLink`, `IconFunnel`, `IconPlus`, `IconLink`, `IconArchive`, `IconTrash2`, all existing in `web/src/components/icons/`.
+  - Tests: new `web/tests/usePlanningEpicMenu.test.js`, set up as `web/tests/usePlanningRowMenu.test.js` is; core.
+  - Layers: web only; every write is an existing one.
+- Create: `web/src/components/planning/PlanningEpicMenu.vue`: the epic menu's `DropMenu`.
+  - Props: `items` is the `DropMenu`'s own `items` prop, passed through; `DropMenu` declares it with `makeItemsProps` (`web/src/props/makeItemsProps.js`), so this component spreads `makeItemsProps()` for `items` and passes `itemTitle` and `itemValue` through, as `FieldChip.vue` passes them to `DropMenu`.
+  - Reuse: mirrors `PlanningRowMenu.vue` (`<DropMenu role="menuitem" :keep-open="false" @pick>`) and `TicketMenu.vue`, which exposes its menu's `open` through `defineExpose`.
+  - Tier and composition: a molecule made of the `DropMenu` container.
+  - Classes: none.
+  - Events and docs: `defineEmits(['pick'])` with `@type {(e: 'pick', key: string) => void}`; JSDoc on the component and on each prop; `defineExpose({ show, hide, open })` delegating to the `DropMenu`.
+  - Tests: covered through `web/tests/PlanningEpics.test.js`; peripheral.
+- Modify: `web/src/components/planning/PlanningEpic.vue`: gains the actions button, its visibility rule and the context-menu gestures.
+  - Props: a new `menuOpen` Boolean, JSDoc "Whether this epic's menu is open."
+  - Reuse: `OverflowButton.vue` and `useContextMenu.js`, wired as `PlanningRow.vue` wires them (`useContextMenu(() => menuFor(code), more)`, `@contextmenu`, the `OverflowButton` with `:label="`Actions for ${code}`"`, `:expanded`, `:tabindex="tabbable ? 0 : -1"`).
+  - Tier and composition: a molecule: `ListItem`, `Button`, `OverflowButton`, `Flex`, `Block`, `ProgressBar`, `EpicCounts`, `TypeGlyph`.
+  - Classes: `planning-epic` (the `ListItem`), `planning-epic-open`, `planning-epic-actions`; each searched in `web/src` and unused today (`planning-epics-actions` in `PlanningEpics.vue` is a different name).
+  - Events and docs: `@type {{ (e: 'open', code: string): void, (e: 'menu', code: string, el: HTMLElement, opener?: HTMLElement, at?: { x: number, y: number } | null): void, (e: 'toggle-menu', code: string, el: HTMLElement): void }}`.
+  - Tests: `web/tests/PlanningEpics.test.js`; peripheral.
+- Modify: `web/src/components/planning/PlanningEpics.vue`: mounts one `PlanningEpicMenu` per card, wires it to its epics and marks the New epic button.
+  - Reuse: `useComponentElement.js` for the card's root element; `usePlanningEpicsOpen.onOpen` for Open.
+  - Classes: no new class; the New epic `Button` gains `data-epics-new`, as the Epics button carries `data-epics-button`.
+  - Tests: `web/tests/PlanningEpics.test.js`; peripheral.
+- Delete: `web/src/components/planning/PlanningNoMatch.vue` and `web/src/composables/usePlanningNoMatch.js`.
+  - Shared defaults: `clearAll` in `web/src/composables/usePlanningFilter.js` loses its only caller and is removed with its JSDoc line and its test "clears the text and the menus" in `web/tests/usePlanningFilter.test.js`; `countShown` stays, `usePlanningFilterAnnouncement.js` calls it.
+  - Tests: `web/tests/PlanningMainWindow.test.js` ("shows No tickets match and Clear filters when nothing matches") is replaced by a test that no message shows above the groups; peripheral.
+- Modify: `web/src/components/planning/PlanningMainWindow.vue`: drops the `PlanningNoMatch` import and its `<PlanningNoMatch />`.
+- Modify: `web/src/components/board/NewTicketModal.vue`: the Title and Points `TextField`s pass `hide-details="auto"`.
+  - Props: `hideDetails` comes from `makeControlProps` (`web/src/props/makeControlProps.js`); `'auto'` renders the line only while there is a message (`useControlDetails.js`).
+  - Shared defaults: no default changes; `BodyEditor.vue` passes `hide-details="auto"` the same way.
+  - Tests: covered by the User Testing Guide and the browser check; peripheral.
+
+## Traceability
+
+| Story | Criteria | VP | Task or test |
+|---|---|---|---|
+| US-1 | AC-1, AC-2, AC-3, AC-4, AC-5, AC-7 | VP-2 | Task 5 and Task 6, `web/tests/usePlanningEpicMenu.test.js`, `web/tests/PlanningEpics.test.js` |
+| US-3 | AC-9, AC-20 | VP-3 | Task 5, `web/tests/usePlanningEpicMenu.test.js` |
+| US-4 | AC-10, AC-11, AC-20 | VP-3 | Task 5, `web/tests/usePlanningEpicMenu.test.js` |
+| US-6 | AC-13, AC-14, AC-19, AC-20 | VP-4 | Task 2 and Task 5, `web/tests/useTicketRemoval.test.js`, `web/tests/usePlanningEpicMenu.test.js` |
+| US-7 | AC-15, AC-16, AC-17, AC-18, AC-19, AC-20 | VP-1, VP-4 | Task 1, Task 3 and Task 5, `internal/domain/domain_test.go`, `web/tests/useTicketActions.test.js`, `web/tests/usePlanningEpicMenu.test.js` |
+| US-8 | AC-6 | VP-2 | Task 5, `web/tests/usePlanningEpicMenu.test.js` |
+| US-9 | AC-17 | VP-1 | Task 1, `internal/domain/domain_test.go` |
+| US-11 | AC-20, AC-21, AC-26 | VP-2, VP-3 | Task 4, Task 5 and Task 6, browser check at 760 and 390 px |
+| US-12 | AC-23 | VP-5 | Task 7, `web/tests/PlanningMainWindow.test.js` |
+| US-13 | AC-24, AC-25 | VP-5 | Task 8, browser check |
+
+## Phase 1: Refuse to delete an epic that tickets name
+
+The domain rule alone: testable with `go test` and the CLI, and it ships on its own because the web board already toasts a refused delete.
+
+### Task 1: The delete guard in `Service.Remove`
+
+**Kind:** core (a domain rule every client goes through)
+**Breaking cases:** an epic whose only ticket is archived must be refused (the board never loads archived tickets, so this targets a guard that counts only open ones); an epic with three tickets must say "has 3 tickets: move them" and one with one ticket "has 1 ticket: move it" (targets the plural)
+
+**Files:**
+
+- Modify: `internal/domain/move.go` (`Remove`, about line 344)
+- Test: `internal/domain/domain_test.go`
+
+**Interfaces:**
+
+- Consumes: `func (s *Service) Get(code string) (api.Ticket, error)`; `func (ix *Index) List(q index.Query) ([]api.Ticket, error)` reached as `s.ix.List`; `fail.New(kind fail.Kind, message, hint string) *fail.Error`.
+- Produces: `func (s *Service) Remove(code string) error`, unchanged signature, now returning a `fail.Validation` error for an epic with tickets.
+
+- [ ] **Step 1: Write the failing test.** `TestRemoveRefusesAnEpicThatTicketsName` in `internal/domain/domain_test.go`, using `setup(t)` (project key `ABC`): create epic A (`NewTicket{Title: "Checkout", Type: "epic"}`) with three children (`NewTicket{Title: ..., Parent: A.Code}`), epic B with one child that is then archived with `s.Archive`, epic C with no child, and a feature ticket D. Assert `s.Remove(A.Code)` returns `fail.Validation` with `Message == A.Code + " has 3 tickets: move them to another epic first"`; `s.Remove(B.Code)` returns `fail.Validation` with `Message == B.Code + " has 1 ticket: move it to another epic first"`; `s.Remove(C.Code)` and `s.Remove(D.Code)` return nil and `s.Get` then gives `fail.NotFound`; A and B are still found by `s.Get`.
+- [ ] **Step 2: Run it, watch it fail.** `go test ./internal/domain -run TestRemoveRefusesAnEpicThatTicketsName -v` from the repo root: FAIL on the first assertion, because `Remove(A)` returns nil today. Record `Failure seen: <the assertion line>`.
+- [ ] **Step 3: Implement.** In `Remove`, inside the `s.mutate` callback after `s.Get(code)`: when `t.Type == "epic"`, list every ticket with `s.ix.List(index.Query{All: true})`, count those with `Parent == code`, and when the count is above zero return `fail.New(fail.Validation, msg, "")` with `msg` as `fmt.Sprintf("%s has %d tickets: move them to another epic first", code, n)`, or `fmt.Sprintf("%s has 1 ticket: move it to another epic first", code)` for one. Validation, because its 422 is what the web board toasts; a 409 Conflict is the board's stale-file conflict. Update the doc comment of `Remove` to say it refuses an epic that tickets name.
+- [ ] **Step 4: Run it, watch it pass.** The same command: PASS. Then `go test ./...`: all pass.
+- [ ] **Step 5: Commit.** `feat: refuse to delete an epic while tickets name it as their parent`
+
+### Testing
+
+- [ ] **Unit** · `internal/domain/domain_test.go` `TestRemoveRefusesAnEpicThatTicketsName`: three open children, one archived child, no child, and a feature ticket.
+- [ ] **Feature** · N/A: the CLI and the API call `Remove` with no logic of their own; this phase's Manual runs both.
+- [ ] **Verification** · Spec VP-1.
+
+##### Manual *(covers VP-1)*
+
+1. From `/storage/development/lioneil/diskette`, build: `go build -o /tmp/dk-verify/diskette ./cmd/diskette`.
+2. Make a scratch project: `mkdir -p /tmp/dk-verify/p && cd /tmp/dk-verify/p && /tmp/dk-verify/diskette init --key ABC`. The steps below run `/tmp/dk-verify/diskette` as `diskette`, and the codes are given in creation order.
+3. Create epic `ABC-0001` (`diskette new "Checkout" --type epic`), its child `ABC-0002` (`diskette new "Pay" --parent ABC-0001`), epic `ABC-0003` (`diskette new "Search" --type epic`), its child `ABC-0004` (`diskette new "Index" --parent ABC-0003`), then archive the child with `diskette delete ABC-0004`, and epic `ABC-0005` (`diskette new "Empty" --type epic`).
+4. Run `diskette delete ABC-0001 --hard --yes`; expect `ABC-0001 has 1 ticket: move it to another epic first` and exit code 1 (`echo $?`).
+5. Run `diskette delete ABC-0003 --hard --yes`; expect the same refusal for `ABC-0003`, whose only ticket is archived.
+6. Run `diskette delete ABC-0005 --hard --yes`; expect `deleted ABC-0005`.
+7. Start `diskette serve` in the foreground in the scratch project, then from a second shell `curl -s -X DELETE -o /dev/stdout -w '%{http_code}' http://localhost:<port>/api/v1/tickets/ABC-0001` with the port serve printed; expect status 422 and the same message in the JSON `error.message`. Stop serve with Ctrl+C.
+8. Cleanup: `rm -rf /tmp/dk-verify`.
+
+## Phase 2: The epic menu
+
+The confirmations, the drawer's Delete and the card's menu. It ships on its own: the board gains the menu with every action working against the Phase 1 server.
+
+### Task 2: The epic wording of the archive confirmation
+
+**Kind:** core (the copy depends on a count rule)
+**Breaking cases:** an epic with 26 open tickets and 2 archived ones must say 26 (targets counting hidden columns); an epic with exactly one ticket must say "Its ticket keeps it as its epic." (targets the plural)
+
+**Files:**
+
+- Modify: `web/src/composables/useTicketRemoval.js`
+- Test: `web/tests/useTicketRemoval.test.js`
+
+**Interfaces:**
+
+- Consumes: `useEpicProgress(): { progressOf(code: string): { total: number, ... } }`; `useBoard(): { tickets: Ref<object[]> }`; `useConfirmDialog(): { ask(options: { title: string, message: string, action: string, typed?: string }): Promise<boolean> }`.
+- Produces: `useTicketRemoval(writes): { confirmArchive(code: string): Promise<boolean>, confirmDelete(code: string): Promise<boolean> }`, unchanged.
+
+- [ ] **Step 1: Write the failing tests.** In `web/tests/useTicketRemoval.test.js`, with the board's tickets set through `useBoard().tickets.value` and columns through `useMeta().meta.value` (archived hidden), add: "asks with the epic wording for an epic with tickets" (epic `DEV-0094` with 26 children in `todo` and 2 in `archived`: `ask` is called with `title: 'Archive DEV-0094?'` and `message: 'Its 26 tickets keep it as their epic.'`); "uses the singular for an epic with one ticket" (`message: 'Its ticket keeps it as its epic.'`); "keeps the plain wording for an epic with no tickets and for any other type" (`message: 'It moves to the archived column, hidden from the board.'`).
+- [ ] **Step 2: Run them, watch them fail.** From `web/`: `npx vitest run tests/useTicketRemoval.test.js`: the first two FAIL on the `message` assertion. Record `Failure seen:`.
+- [ ] **Step 3: Implement.** `confirmArchive` finds the ticket in `useBoard().tickets`; for `type === 'epic'` it takes `n = progressOf(code).total` and picks the message: `n === 0` the plain one, `n === 1` `'Its ticket keeps it as its epic.'`, else `` `Its ${n} tickets keep it as their epic.` ``. Update the JSDoc.
+- [ ] **Step 4: Run them, watch them pass.** The same command: PASS.
+- [ ] **Step 5: Commit.** `feat(web): say an archived epic's tickets keep it as their epic`
+
+### Task 3: Disable the drawer's Delete permanently for an epic with tickets
+
+**Kind:** core (the rule that keeps a delete the server refuses out of reach)
+**Breaking cases:** an epic whose tickets are all done must still disable Delete (targets counting only open tickets); an epic with none must enable it
+
+**Files:**
+
+- Modify: `web/src/composables/useTicketActions.js`
+- Test: `web/tests/useTicketActions.test.js`
+
+**Interfaces:**
+
+- Consumes: `useEpicProgress(): { progressOf(code: string): { total: number } }`.
+- Produces: `useTicketActions(ticket, writes, els): { items: ComputedRef<object[]>, run, open }`; the `delete` item for an epic with tickets is `{ key: 'delete', label: 'Delete permanently', glyph: 'trash-2', danger: true, disabled: true, hint: 'Move its tickets to another epic first' }`.
+
+- [ ] **Step 1: Write the failing test.** "disables Delete permanently for an epic with tickets, with the reason" (an epic with three done children: the `delete` item has `disabled: true` and `hint: 'Move its tickets to another epic first'`), and "enables it for an epic with none and for any other type".
+- [ ] **Step 2: Run it, watch it fail.** `npx vitest run tests/useTicketActions.test.js`: FAIL on `disabled`.
+- [ ] **Step 3: Implement.** In `items`, map the write items so the `delete` item for an epic with `progressOf(code).total > 0` gains `disabled` and `hint`. Update the JSDoc of `useTicketActions`.
+- [ ] **Step 4: Run it, watch it pass.** The same command: PASS.
+- [ ] **Step 5: Commit.** `feat(web): disable deleting an epic from the drawer while it has tickets`
+
+### Task 4: Share `closeSheet` with the epic menu
+
+**Kind:** peripheral (a function moves between modules unchanged)
+**Breaking cases:** N/A: a move with the same body; the existing layout tests cover it.
+
+**Files:**
+
+- Modify: `web/src/composables/usePlanningEpicsSheetState.js`, `web/src/composables/usePlanningEpicsLayout.js`
+
+**Interfaces:**
+
+- Produces: `usePlanningEpicsSheetState(): { sheetOpen: Ref<boolean>, closeSheet(options?: { restoreFocus?: boolean }): Promise<void> }`. `closeSheet` sets `sheetOpen` to false and, with `restoreFocus`, waits a tick and focuses `document.querySelector('[data-epics-button]')`.
+
+- [ ] **Step 1: Implement.** Move `closeSheet` from `usePlanningEpicsLayout.js` into `usePlanningEpicsSheetState.js` as a module-level function; `usePlanningEpicsLayout` takes it from `usePlanningEpicsSheetState()` and keeps returning it. Update both JSDoc blocks.
+- [ ] **Step 2: Run the tests.** `npx vitest run tests/usePlanningEpicsLayout.test.js`: PASS. Covered by: `tests/usePlanningEpicsLayout.test.js` "restores focus to the Epics button for Escape and the close button".
+- [ ] **Step 3: Commit.** `refactor(web): share closing the Epics sheet with the components inside it`
+
+### Task 5: `usePlanningEpicMenu`
+
+**Kind:** core (which items a viewer gets, the Delete rule, and what each pick does)
+**Breaking cases:** a reader must get exactly Open, Show only its tickets, a separator and Copy link (targets leaking write items); Archive of the middle of three epics must focus the third, of the last must focus the second, of the only one must focus New epic (targets the focus order)
+
+**Files:**
+
+- Create: `web/src/composables/usePlanningEpicMenu.js`
+- Test: `web/tests/usePlanningEpicMenu.test.js`
+
+**Interfaces:**
+
+- Consumes:
+  - `useMeta(): { canWrite: ComputedRef<boolean> }`
+  - `useEpicProgress(): { progressOf(code: string): { total: number } }`
+  - `usePlanningView(): { filters: { epic: string[], ... } }` (a reactive object)
+  - `useNewTicketModal(): { open(name: string, preset?: { type?: string, priority?: string, assignee?: string, points?: string, sprint?: string, parent?: string }): void }`
+  - `useClipboard(): { copyTicketLink(code: string): void }`
+  - `useTicketRemoval(writes): { confirmArchive(code: string): Promise<boolean>, confirmDelete(code: string): Promise<boolean> }` with `useTicketWrites()` as `writes`
+  - `usePlanningEpicsSheetState(): { closeSheet(options?: { restoreFocus?: boolean }): Promise<void> }`
+- Produces:
+
+      usePlanningEpicMenu({ menu, root, sheet, onOpen }) => {
+        items: (code: string) => MenuItem[],
+        pick: (key: string) => void,
+        current: Ref<string>,
+        showFor: (code: string, el: HTMLElement, opener?: HTMLElement, at?: { x: number, y: number } | null) => void,
+        toggleFor: (code: string, el: HTMLElement) => void,
+        isOpenFor: (code: string) => boolean,
+      }
+      // menu: Ref<{ show(el, opener?, at?): void, hide(): void, open: boolean } | null>, the PlanningEpicMenu
+      // root: MaybeRefOrGetter<HTMLElement | null>, the card's root element
+      // sheet: MaybeRefOrGetter<boolean>, whether the card is the body of the Epics sheet
+      // onOpen: (code: string) => void, the card's handler that opens an epic in the drawer
+
+  The writer's items, in order: `{ key: 'open', label: 'Open', icon: IconExternalLink }`, `{ key: 'only', label: 'Show only its tickets', icon: IconFunnel }`, `{ key: 'new-ticket', label: 'New ticket in this epic', icon: IconPlus }`, `{ separator: true }`, `{ key: 'copy-link', label: 'Copy link', icon: IconLink }`, `{ separator: true }`, `{ key: 'archive', label: 'Archive', icon: IconArchive }`, `{ key: 'delete', label: 'Delete permanently', icon: IconTrash2, danger: true }` plus `disabled: true, hint: 'Move its tickets to another epic first'` while `progressOf(code).total > 0`. The reader's: open, only, `{ separator: true }`, copy-link.
+
+- [ ] **Step 1: Write the failing tests.** In `web/tests/usePlanningEpicMenu.test.js`, set up as `web/tests/usePlanningRowMenu.test.js` is (`vi.mock` for `vue-router`, `useConfirmDialog` with an `ask` spy, `@/api/tickets.js` with `archiveTicket` and `deleteTicket` spies, `useClipboard` with a `copyTicketLink` spy, `useNewTicketModal` with an `open` spy; tickets and meta through `useBoard` and `useMeta`). Cases, each with the key assertion:
+  - "gives a writer every item in order": `keys(items('DEV-0094'))` equals `['open', 'only', 'new-ticket', 'separator', 'copy-link', 'separator', 'archive', 'delete']`.
+  - "gives a reader Open, Show only its tickets and Copy link": `['open', 'only', 'separator', 'copy-link']`.
+  - "disables Delete permanently for an epic with tickets, with the reason": the `delete` item of an epic with 3 tickets has `disabled: true` and that `hint`; an epic with none has neither.
+  - "opens the epic through the card's handler": `pick('open')` then a tick calls `onOpen` with the code.
+  - "shows only the epic's tickets and keeps the other filters": with `filters.type = ['bug']` and `filters.epic = ['DEV-0090']`, `pick('only')` on `DEV-0094` leaves `filters.epic` equal to `['DEV-0094']` and `filters.type` equal to `['bug']`.
+  - "opens New ticket with the epic fixed": the modal's `open` is called with `('', { parent: 'DEV-0094' })`.
+  - "copies the link": `copyTicketLink` called with the code.
+  - "archives after asking, then focuses the next epic": a root element holding a `[data-epic-list]` with buttons `data-epic` DEV-0090, DEV-0094, DEV-0092 and a `[data-epics-new]` button; after `pick('archive')` on DEV-0094 and the dialog's yes, `archiveTicket` was called and `document.activeElement` is the DEV-0092 button (remove the DEV-0094 button from the root inside the `archiveTicket` spy, as the card would drop it).
+  - "focuses the previous epic after the last one goes, and New epic after the only one".
+  - "leaves focus alone when the archive is cancelled or refused".
+  - "closes the sheet first in a sheet, for Show only its tickets, New ticket, Archive and Delete": with `sheet` true, each pick calls `closeSheet` with `{ restoreFocus: true }` before its action (spy on a mocked `usePlanningEpicsSheetState`), and Copy link does not call it.
+- [ ] **Step 2: Run them, watch them fail.** `npx vitest run tests/usePlanningEpicMenu.test.js`: FAIL on the first assertion against a stub `usePlanningEpicMenu` whose `items` returns `[]` and whose `pick` does nothing (an import error does not count).
+- [ ] **Step 3: Implement.** In `web/src/composables/usePlanningEpicMenu.js`, mirror `usePlanningRowMenu`: `items(code)` as listed above; `showFor` sets `current` and calls `toValue(menu)?.show(el, opener, at)`; `isOpenFor(code)` is `current.value === code && toValue(menu)?.open === true`; `toggleFor` hides when open for the code, else shows. `pick(key)` reads `current.value` and runs after `nextTick`, because the menu returns focus to its opener first:
+
+      open       -> onOpen(code)
+      copy-link  -> copyTicketLink(code)
+      only       -> if (sheet) await closeSheet({ restoreFocus: true }); filters.epic = [code]
+      new-ticket -> if (sheet) await closeSheet({ restoreFocus: true }); openNewTicket('', { parent: code })
+      archive    -> removeEpic(code, confirmArchive)
+      delete     -> removeEpic(code, confirmDelete)
+
+  `removeEpic(code, confirm)`: in a sheet, `await closeSheet({ restoreFocus: true })` and run `confirm(code)`, leaving focus on the Epics button. Otherwise, before asking, find the epic's `[data-epic="code"]` button in `toValue(root)`, its list (`closest('[data-epic-list]')`) and the codes of the button after it and before it; when `await confirm(code)` resolves true, wait a tick and focus the next code's `[data-epic]` button in the root, else the previous one's, else the root's `[data-epics-new]`. On false, do nothing: the dialog has returned focus to the opener.
+- [ ] **Step 4: Run them, watch them pass.** The same command: PASS.
+- [ ] **Step 5: Commit.** `feat(web): add the actions of an epic in the Planning page's Epics card`
+
+### Task 6: The actions button, the menu component and the card's wiring
+
+**Kind:** peripheral (markup, styles and event wiring around Task 5's composable)
+**Breaking cases:** a long epic title at 390 px must not run under the actions button (targets the overlap at the 40 px touch size); the right click on a done epic must open its menu (targets wiring only the open list)
+
+**Files:**
+
+- Create: `web/src/components/planning/PlanningEpicMenu.vue`
+- Modify: `web/src/components/planning/PlanningEpic.vue`, `web/src/components/planning/PlanningEpics.vue`
+- Test: `web/tests/PlanningEpics.test.js`
+
+**Interfaces:**
+
+- Consumes: `usePlanningEpicMenu({ menu, root, sheet, onOpen })` returning `{ items, pick, current, showFor, toggleFor, isOpenFor }` (the signature in Task 5); `useContextMenu(menu, anchor): { onContextmenu(e: MouseEvent): void, onKeydown(e: KeyboardEvent): void }` where `menu` is a getter of `{ show(el, from?, at?) }`; `useComponentElement(ref): ComputedRef<HTMLElement | null>`.
+- Produces: `PlanningEpicMenu` with prop `items` (from `makeItemsProps`), emit `pick(key: string)`, and `defineExpose({ show, hide, open })`. `PlanningEpic` with the new prop `menuOpen: Boolean` and emits `open(code)`, `menu(code, el, opener?, at?)` and `toggle-menu(code, el)`.
+
+- [ ] **Step 1: Write the failing tests.** In `web/tests/PlanningEpics.test.js`: "gives each epic, open and done, an actions button named for it" (buttons named `Actions for DEV-…` for every epic, the Done list opened); "opens the epic's menu from its actions button, with the writer's items" (click the button, the menu's items read Open, Show only its tickets, New ticket in this epic, Copy link, Archive, Delete permanently); "opens the menu on a right click and on Shift+F10 on the epic"; "shows a reader Open, Show only its tickets and Copy link". Update "puts the New epic button, the open list stop, the Done heading, then the done list stop in Tab order" so each list stop is followed by its epic's actions button, as a Planning row's actions button follows its row.
+- [ ] **Step 2: Run them, watch them fail.** `npx vitest run tests/PlanningEpics.test.js`: FAIL, no button named `Actions for …`.
+- [ ] **Step 3: Implement.**
+  - `PlanningEpicMenu.vue`: the `DropMenu` with `:items`, `role="menuitem"`, `:keep-open="false"`, `@pick="emit('pick', $event)"`, as `PlanningRowMenu.vue` draws it; `defineExpose({ show, hide, open })` delegating to the `DropMenu`'s exposed `show`, `hide` and `open`.
+  - `PlanningEpic.vue`: the `ListItem` takes class `planning-epic` and `planning-epic-open` while `menuOpen`, `@contextmenu="onContextmenu"` and `@keydown="onKeydown"` from `useContextMenu(() => ({ show: (el, from, at) => emit('menu', props.epic.code, el, from, at) }), more)`. After the epic's `Button`, an `OverflowButton` with `ref="more"`, `class="planning-epic-actions"`, `size="small"`, `:label="`Actions for ${epic.code}`"`, `:expanded="menuOpen"`, `:tabindex="tabbable ? 0 : -1"` and `@click="emit('toggle-menu', epic.code, $event.currentTarget)"`. Styles, mirroring `.planning-row-actions` and `.planning-row-open` in `PlanningRow.vue`: `.planning-epic { position: relative; }`; `.planning-epic-actions { position: absolute; top: 3px; right: 4px; opacity: 0; }`; shown at `opacity: 1` on `.planning-epic:hover`, `.planning-epic:focus-within` and `.planning-epic-open`; the epic button keeps `background: var(--hover)` under `.planning-epic:hover` and `.planning-epic-open`; `@media (max-width: 760px) { .planning-epic-actions { opacity: 1; } }`; and at `@media (max-width: 640px)`, where an icon button grows to 40 px, `.planning-epic-title { padding-right: 32px; }` so the title never runs under it. Check the values in the browser and adjust only to meet those two rules (the button stays on the code line at desktop width, and the title never runs under it). Update the component's JSDoc.
+  - `PlanningEpics.vue`: `const menu = useTemplateRef('menu')`; a template ref on the root `Sheet` read through `useComponentElement`; `const { items, pick, current, showFor, toggleFor, isOpenFor } = usePlanningEpicMenu({ menu, root, sheet: () => props.sheet, onOpen })`; each `PlanningEpic`, in both lists, gets `:menu-open="isOpenFor(e.code)" @menu="showFor" @toggle-menu="toggleFor"` (the `menu` event's arguments after the code map onto `showFor(code, el, opener, at)`); one `<PlanningEpicMenu ref="menu" :items="items(current)" @pick="pick" />` inside the card; the New epic `Button` gains `data-epics-new`. Update the component's JSDoc.
+- [ ] **Step 4: Run them, watch them pass.** The same command, then `npm test` and `npm run lint` from `web/`: all pass.
+- [ ] **Step 5: Commit.** `feat(web): open an epic's actions from its button, a right click or the Menu key`
+
+### Testing
+
+- [ ] **Unit** · `web/tests/useTicketRemoval.test.js` (26, 1 and 0 tickets, another type); `web/tests/useTicketActions.test.js` (Delete disabled with its reason); `web/tests/usePlanningEpicMenu.test.js` (writer and reader items, Delete rule, each pick, focus after a removal, the sheet closing first).
+- [ ] **Feature** · `web/tests/PlanningEpics.test.js` (actions buttons on open and done epics, the menu from the button, a right click and Shift+F10, a reader's items, Tab order).
+- [ ] **Verification** · Spec VP-2, VP-3 and VP-4.
+
+##### Manual *(covers VP-2, VP-3, VP-4)*
+
+1. Make a scratch copy of this repository's tickets: `rm -rf /tmp/dk-board && cp -r /storage/development/lioneil/diskette /tmp/dk-board && cd /tmp/dk-board && git checkout -q feature/DEV-0147-epic-menu`, then `make build`.
+2. In the copy, create an epic with one ticket and an empty one: `./diskette new "Menu check one" --type epic`, then `./diskette new "Only child" --parent <that code>`; `./diskette new "Menu check empty" --type epic`; and an epic whose only ticket is archived: `./diskette new "Menu check archived" --type epic`, `./diskette new "Archived child" --parent <that code>`, `./diskette delete <the child's code>`.
+3. Run `./diskette serve` in the foreground and open the printed URL's `/planning` page in Chrome at 1440 px wide.
+4. Hover the epic DEV-0094 in the Epics card: expect its actions button on the code line, and it hides when the pointer leaves.
+5. Tab to the epic's button: expect the actions button to show; press Tab: expect focus on it; press Shift+F10: expect the menu with Open, Show only its tickets, New ticket in this epic, Copy link, Archive and Delete permanently (disabled, label in red, icon in the accent color); hover Delete permanently: expect the tooltip "Move its tickets to another epic first"; press Escape: expect focus back on the actions button.
+6. Right-click a done epic (open the Done heading first): expect its menu at the pointer.
+7. Pick Show only its tickets on DEV-0094 with a Type filter set: expect only DEV-0094's tickets in the groups and the Type filter kept.
+8. Pick New ticket in this epic on "Menu check one": expect the modal's Epic field set to it; create "Second child" and expect the epic's count to read 2 tickets.
+9. Pick Archive on "Menu check one": expect "Archive <code>?" and "Its 2 tickets keep it as their epic."; confirm; expect the toast "Archived <code>", the epic gone and focus on the next epic.
+10. Pick Delete permanently on "Menu check empty": type its code and confirm; expect "Deleted <code>" and focus on the next epic, else the previous, else New epic.
+11. Pick Delete permanently on "Menu check archived" (enabled, since its only ticket is archived): confirm; expect the toast "<code> has 1 ticket: move it to another epic first" and the epic still listed.
+12. Open DEV-0094 in the drawer and open its More actions menu: expect Delete permanently disabled with the same reason; pick Archive and expect the epic wording; cancel.
+13. From a terminal in the copy, `./diskette delete <an epic's code>`: expect the epic to leave the card without a reload.
+14. Switch to the dark theme and repeat steps 4 and 5: expect the button, the menu and the focus ring readable.
+15. Resize to 390 px: open the Epics sheet; expect every epic's actions button shown; open a menu: expect a bottom sheet; pick Show only its tickets: expect the sheet to close, focus on the Epics button and the rows narrowed; reopen the sheet and pick Archive: expect the sheet to close before the dialog; check a long title does not run under the actions button.
+16. Stop serve with Ctrl+C. Cleanup: `rm -rf /tmp/dk-board`.
+
+## Phase 3: The Planning page's empty state and the New ticket modal's gaps
+
+The two fixes found on the page. Each is independent of the menu and testable on its own.
+
+### Task 7: Remove the page-level no-match block
+
+**Kind:** peripheral (removing a view and its now unused helper)
+**Breaking cases:** with a search that matches nothing, every group with rows must still say "No tickets match" (targets removing the groups' messages with the block)
+
+**Files:**
+
+- Delete: `web/src/components/planning/PlanningNoMatch.vue`, `web/src/composables/usePlanningNoMatch.js`
+- Modify: `web/src/components/planning/PlanningMainWindow.vue` (the `PlanningNoMatch` import and `<PlanningNoMatch />`), `web/src/composables/usePlanningFilter.js` (`clearAll`, its JSDoc line and its return entry)
+- Test: `web/tests/PlanningMainWindow.test.js`, `web/tests/usePlanningFilter.test.js`
+
+- [ ] **Step 1: Replace the test.** In `web/tests/PlanningMainWindow.test.js`, replace "shows No tickets match and Clear filters when nothing matches" with "shows no message above the groups when nothing matches": the same setup (`filters.label = ['nothing-has-this']`, `text.value = 'zzz'`); assert the page text does not contain `No ticket in a sprint or the backlog matches the search and filters.`, has no button named Clear filters, and the group still contains `No tickets match`. In `web/tests/usePlanningFilter.test.js`, delete "clears the text and the menus".
+- [ ] **Step 2: Run it, watch it fail.** `npx vitest run tests/PlanningMainWindow.test.js`: FAIL, the block's text is present.
+- [ ] **Step 3: Implement.** Delete the two files, the import and the element in `PlanningMainWindow.vue`, and `clearAll` in `usePlanningFilter.js`.
+- [ ] **Step 4: Run it, watch it pass.** The same command, then `npx vitest run tests/usePlanningFilter.test.js`: PASS.
+- [ ] **Step 5: Commit.** `fix(web): drop the Planning page's message above groups that already say nothing matches`
+
+### Task 8: Even gaps in the New ticket modal
+
+**Kind:** peripheral (a prop on two fields)
+**Breaking cases:** an empty Title submit must still show "Title is required" under the field (targets hiding the error with the empty line); a Points of -1 must show its error
+
+**Files:**
+
+- Modify: `web/src/components/board/NewTicketModal.vue` (the Title and the Points `TextField`)
+
+- [ ] **Step 1: Implement.** Add `hide-details="auto"` to both `TextField`s.
+- [ ] **Step 2: Run the tests.** `npx vitest run tests/useNewTicketModal.test.js tests/TextField.test.js`: PASS. Covered by: User Testing Guide step 16 and this phase's Manual, steps 3 to 5.
+- [ ] **Step 3: Commit.** `fix(web): space the New ticket modal's fields evenly`
+
+### Testing
+
+- [ ] **Unit** · `web/tests/usePlanningFilter.test.js` without `clearAll`'s test.
+- [ ] **Feature** · `web/tests/PlanningMainWindow.test.js` "shows no message above the groups when nothing matches".
+- [ ] **Verification** · Spec VP-5.
+
+##### Manual *(covers VP-5)*
+
+1. In a scratch copy (`rm -rf /tmp/dk-board && cp -r /storage/development/lioneil/diskette /tmp/dk-board && cd /tmp/dk-board && make build`), run `./diskette serve` in the foreground and open `/planning` in Chrome at 1440 px.
+2. Type `zzzq` in the search field: expect no message above the groups, and "No tickets match" in each group that has tickets.
+3. Press the board's New ticket button: in the modal, measure in DevTools the gap between Title and the Type row, and between the Points row and the Epic row: expect 12 px each, the same as between the Type and the Lane rows.
+4. Press Create with an empty Title: expect "Title is required" under Title and the rows below it moving down; type a title and expect the error line gone.
+5. Type a title, enter -1 in Points and press Create: expect "points must be zero or more" under Points.
+6. Stop serve with Ctrl+C. Cleanup: `rm -rf /tmp/dk-board`.
+
+## User Testing Guide
+
+*Needs you: nothing.*
+
+### Setup
+
+1. Make a scratch copy of the repository on the branch: `rm -rf /tmp/dk-guide && cp -r /storage/development/lioneil/diskette /tmp/dk-guide && cd /tmp/dk-guide && git checkout -q feature/DEV-0147-epic-menu && make build`.
+2. In `/tmp/dk-guide`, create the test epics: `./diskette new "Guide epic" --type epic` (note its code as E1), `./diskette new "Guide child" --parent E1`, `./diskette new "Guide empty" --type epic` (E2), `./diskette new "Guide archived" --type epic` (E3), `./diskette new "Archived child" --parent E3` (note it as C3), `./diskette delete C3`.
+3. Run `./diskette serve` in the foreground and open the URL it prints, then the Planning page, in Chrome at 1440 px wide.
+
+### Walkthrough *(covers VP-2, VP-3, VP-4, VP-5)*
+
+1. Hover E1 in the Epics card: the actions button shows on its code line, and hides when the pointer leaves.
+2. Click E1's actions button: the menu reads Open, Show only its tickets, New ticket in this epic, Copy link, Archive, Delete permanently; Delete permanently is greyed out, and hovering it shows "Move its tickets to another epic first". Press Escape: focus returns to the actions button.
+3. Right-click E2: its menu opens at the pointer, with Delete permanently enabled.
+4. Focus E1's button with Tab and press Shift+F10 (or the Menu key): its menu opens under the actions button. Pick Open: E1 shows in the drawer. Close the drawer.
+5. Set the Type filter to Feature, then pick Show only its tickets on E1: the groups show only E1's tickets, the Epic filter names E1, and Type is still Feature. Clear the filters.
+6. Pick New ticket in this epic on E1: the New ticket modal's Epic field reads E1. Create "Second child": E1's counts read 2 tickets.
+7. Pick Copy link on E2 and paste somewhere: the link opens E2.
+8. Pick Archive on E1: the dialog asks "Archive E1?" with "Its 2 tickets keep it as their epic." Confirm: the toast reads "Archived E1", E1 leaves the card and focus is on the next epic.
+9. Pick Delete permanently on E2, type its code and confirm: the toast reads "Deleted E2", and focus is on the next epic, else the previous one, else New epic.
+10. Pick Delete permanently on E3 (enabled, its only ticket is archived) and confirm: the toast reads "E3 has 1 ticket: move it to another epic first", and E3 stays.
+11. Open E3 in the drawer and open More actions: Delete permanently is enabled, since the board does not load the archived ticket, and Archive asks with "It moves to the archived column, hidden from the board." Cancel.
+12. In a second terminal in `/tmp/dk-guide`, run `./diskette delete E3`: E3 leaves the card without a reload.
+13. Switch to the dark theme and repeat step 2: the button, the menu, the red Delete label and the focus ring read clearly.
+14. Resize the window to 390 px. Open the Epics sheet: every epic shows its actions button. Open one's menu: it rises as a bottom sheet. Pick Show only its tickets: the sheet closes, focus is on the Epics button and the rows show that epic's tickets.
+15. Back at 1440 px, type `zzzq` in the Planning search: no message shows above the groups, and each group with tickets says "No tickets match". Clear the search.
+16. Open New ticket: Title, Type and Priority, Lane and Assignee, Points and Sprint, and Epic are evenly spaced. Press Create with no title: "Title is required" shows under Title.
+
+### Cleanup
+
+1. Stop serve with Ctrl+C, then `rm -rf /tmp/dk-guide`.
