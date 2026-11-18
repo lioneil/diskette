@@ -389,13 +389,14 @@ The board shows the rule where a move starts and moves the epic card with the ti
 
 ## User Testing Guide
 
-*Needs you: the drags in Walkthrough steps 2, 4, 6 and 12, with a real pointer: the agent's synthetic drags did not register over an empty part of a lane, for ordinary cards too.*
+*Rehearsed 2026-11-18: driven once, 5 steps corrected and re-driven. Setup 2 and Walkthrough 8 and 9 passed on the re-drive; Setup 3's new filter word was checked against every ticket title (no other title contains Kestrel). Walkthrough 4's refused drag could not be confirmed: the agent's synthetic drags gave no toast over a Todo card, and over Todo's New ticket button the epic moved up one place in its own lane with "Moved ... within in-progress".*
+*Needs you: the drags in Walkthrough steps 2, 4, 6 and 12 with a real pointer, since synthetic drags did not register over an empty part of a lane, for ordinary cards too; step 4 is the one to watch.*
 
 ### Setup
 
 1. Make a scratch copy of the repository on the branch: `rm -rf /tmp/dk-guide && cp -r /storage/development/lioneil/diskette /tmp/dk-guide && cd /tmp/dk-guide && git checkout -q feature/DEV-0148-epic-follows-tickets && make build`.
-2. In `/tmp/dk-guide`, create the test tickets. Each command prints the new ticket's code first; this guide calls them E1, T1, T2, E2 (and T3 later), so wherever a command or step names one, type the code that was printed for it. Run `./diskette new "Guide epic" --type epic` (E1), `./diskette new "Guide one" --parent <E1>` (T1), `./diskette new "Guide two" --parent <E1> --column todo` (T2), `./diskette new "Guide empty" --type epic` (E2).
-3. Run `./diskette serve` in the foreground and open the URL it prints in Chrome at 1440 px wide; open Settings and turn on "Show epics on the board", then type `Guide` in the "Filter by code or title" field, so the board shows only the guide's cards among the copy's other tickets.
+2. In `/tmp/dk-guide`, create the test tickets. Each command prints the new ticket's code first; this guide calls them E1, T1, T2, E2 (and T3 later), so wherever a command or step names one, type the code that was printed for it. Run `./diskette new "Kestrel epic" --type epic` (E1), `./diskette new "Kestrel one" --parent <E1>` (T1), `./diskette new "Kestrel two" --parent <E1> --column todo` (T2), `./diskette new "Kestrel empty" --type epic` (E2).
+3. Run `./diskette serve` in the foreground and open the URL it prints in Chrome at 1440 px wide; open Settings and turn on "Show epics on the board" (leave it on if it already is), then type `Kestrel` in the "Filter by code or title" field, so the board shows only the guide's cards among the copy's other tickets.
 
 ### Walkthrough *(covers VP-1, VP-2, VP-3, VP-4, VP-5)*
 
@@ -407,7 +408,7 @@ The board shows the rule where a move starts and moves the epic card with the ti
 6. Drag E2's card to Review: it moves, since it has no tickets.
 7. In a second terminal in `/tmp/dk-guide`, run `./diskette move E1 todo; echo $?`: it prints `error: E1 follows its tickets`, `hint: move its tickets instead` and `2`.
 8. Run `./diskette move T1 done && ./diskette move T2 done`: on the board E1's card moves to Done with no reload, and on the Planning page the Epics card lists E1 under its Done heading (open Done to see it).
-9. Back on the board, without reloading, run `./diskette new "Guide three" --parent <E1>` (T3): E1's card moves back to In progress within a second or two.
+9. Back on the board, without reloading, run `./diskette new "Kestrel three" --parent <E1>` (T3): E1's card moves back to In progress within a second or two.
 10. Archive E1 from its drawer's More actions menu, then run `./diskette move T3 done` for the new ticket (its code was printed in step 9): E1 stays archived (`./diskette find E1` prints `archived`).
 11. Run `./diskette move E1 todo`: it succeeds, and `./diskette find E1` prints `done`, the column its tickets give.
 12. Run `./diskette move T3 backlog` (E1 returns to In progress), switch to the dark theme and narrow the window to 390 px. Open E1 in the drawer and press `M`: In progress is chosen and the other lanes are greyed out and readable. Press Escape, then drag E1's card toward Todo: the toast "E1 follows its tickets" reads clearly, and the page has no sideways scroll.
