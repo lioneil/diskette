@@ -541,6 +541,32 @@ func TestRemoveRefusesAnEpicThatTicketsName(t *testing.T) {
 	}
 }
 
+func TestRemoveRefusesATicketThatTicketsNameAfterItsTypeChanged(t *testing.T) {
+	s := setup(t)
+	a, err := s.Create(NewTicket{Title: "Checkout", Type: "epic"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := s.Create(NewTicket{Title: "Pay", Parent: a.Code}); err != nil {
+		t.Fatal(err)
+	}
+	typ := "feature"
+	if _, err := s.Update(a.Code, Edit{Type: &typ}); err != nil {
+		t.Fatal(err)
+	}
+	want := a.Code + " has 1 ticket: move it to another epic first"
+	err = s.Remove(a.Code)
+	if err == nil {
+		t.Fatalf("Remove(%s) returned nil, want %q", a.Code, want)
+	}
+	if e := fail.As(err); e.Kind != fail.Validation || e.Message != want {
+		t.Errorf("Remove(%s) = %v %q, want validation %q", a.Code, e.Kind, e.Message, want)
+	}
+	if _, err := s.Get(a.Code); err != nil {
+		t.Errorf("get %s after refused remove: %v", a.Code, err)
+	}
+}
+
 func TestLinkWritesOneSideAndUnlinkRemovesIt(t *testing.T) {
 	s := setup(t)
 	a, _ := s.Create(NewTicket{Title: "A"})

@@ -341,30 +341,28 @@ func (s *Service) groupCodes(sprint string) ([]string, error) {
 // Archive moves a ticket to the archived column.
 func (s *Service) Archive(code string) (api.Ticket, error) { return s.Move(code, "archived", nil) }
 
-// Remove deletes a ticket's folder. It refuses an epic that any ticket, archived ones included, names as its parent.
+// Remove deletes a ticket's folder. It refuses a ticket that any other ticket, archived ones included, names as its parent.
 func (s *Service) Remove(code string) error {
 	return s.mutate(func() error {
 		t, err := s.Get(code)
 		if err != nil {
 			return err
 		}
-		if t.Type == "epic" {
-			all, err := s.ix.List(index.Query{All: true})
-			if err != nil {
-				return err
+		all, err := s.ix.List(index.Query{All: true})
+		if err != nil {
+			return err
+		}
+		n := 0
+		for _, other := range all {
+			if other.Parent == code {
+				n++
 			}
-			n := 0
-			for _, other := range all {
-				if other.Parent == code {
-					n++
-				}
-			}
-			if n == 1 {
-				return fail.New(fail.Validation, fmt.Sprintf("%s has 1 ticket: move it to another epic first", code), "")
-			}
-			if n > 1 {
-				return fail.New(fail.Validation, fmt.Sprintf("%s has %d tickets: move them to another epic first", code, n), "")
-			}
+		}
+		if n == 1 {
+			return fail.New(fail.Validation, fmt.Sprintf("%s has 1 ticket: move it to another epic first", code), "")
+		}
+		if n > 1 {
+			return fail.New(fail.Validation, fmt.Sprintf("%s has %d tickets: move them to another epic first", code, n), "")
 		}
 		return os.RemoveAll(filepath.Dir(filepath.Join(s.cfg.Dir, filepath.FromSlash(t.Path))))
 	})
