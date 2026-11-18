@@ -16,7 +16,14 @@ vi.mock('@/composables/usePlanningEpicsSheetState.js', () => ({
 }));
 
 const columns = [{ name: 'todo' }, { name: 'done', resolved: true }];
-const ticket = (code, extra = {}) => ({ code, title: code, column: 'todo', type: 'task', priority: 'Medium', ...extra });
+const ticket = (code, extra = {}) => ({
+  code,
+  title: code,
+  column: 'todo',
+  type: 'task',
+  priority: 'Medium',
+  ...extra,
+});
 
 let filters;
 let onOpen;
@@ -59,7 +66,8 @@ const buildCard = (codes) => {
   host.innerHTML = `<ul data-epic-list>${codes.map((c) => `<li><button data-epic="${c}">${c}</button></li>`).join('')}</ul><button data-epics-new>New</button>`;
   document.body.append(host);
 };
-const focused = () => document.activeElement?.getAttribute('data-epic') ?? document.activeElement?.hasAttribute('data-epics-new');
+const focused = () =>
+  document.activeElement?.getAttribute('data-epic') ?? document.activeElement?.hasAttribute('data-epics-new');
 
 /** @type {import('vue').EffectScope} */
 let scope;
@@ -121,7 +129,11 @@ describe('the epic menu items', () => {
   it('disables Delete permanently for an epic with tickets, with the reason', async () => {
     const { items } = await load();
     const withTickets = items('DEV-0094').at(-1);
-    expect(withTickets).toMatchObject({ key: 'delete', disabled: true, hint: 'Move its tickets to another epic first' });
+    expect(withTickets).toMatchObject({
+      key: 'delete',
+      disabled: true,
+      hint: 'Move its tickets to another epic first',
+    });
     const empty = items('DEV-0095').at(-1);
     expect(empty.disabled).toBeUndefined();
     expect(empty.hint).toBeUndefined();
@@ -160,7 +172,9 @@ describe('what a pick does', () => {
 
   it('deletes after asking, with the typed code', async () => {
     await pickFor('delete', 'DEV-0095');
-    expect(ask).toHaveBeenCalledWith(expect.objectContaining({ title: 'Delete DEV-0095 permanently?', typed: 'DEV-0095' }));
+    expect(ask).toHaveBeenCalledWith(
+      expect.objectContaining({ title: 'Delete DEV-0095 permanently?', typed: 'DEV-0095' }),
+    );
     expect(api.deleteTicket).toHaveBeenCalledWith('DEV-0095');
   });
 });

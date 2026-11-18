@@ -81,6 +81,13 @@ const heads = () => [...root.querySelectorAll('[data-epic]')];
 const head = (code) => root.querySelector(`[data-epic="${code}"]`);
 const squash = (el) => el.textContent.replace(/\s+/g, ' ').trim();
 const buttonNamed = (name) => [...root.querySelectorAll('button')].find((b) => squash(b).startsWith(name));
+const actions = (code) => root.querySelector(`button[aria-label="Actions for ${code}"]`);
+const menuLabels = () => [...document.querySelectorAll('[role="menu"] [role="menuitem"]')].map((el) => squash(el));
+const settle = async () => {
+  await nextTick();
+  await nextTick();
+  await new Promise((resolve) => setTimeout(resolve, 0));
+};
 const plus = () => root.querySelector('button[aria-label="New epic"]');
 
 describe('PlanningEpics', () => {
@@ -167,17 +174,82 @@ describe('PlanningEpics', () => {
     expect(emitted).toEqual([]);
   });
 
-  it('puts the New epic button, the open list stop, the Done heading, then the done list stop in Tab order', async () => {
+  it("puts the New epic button, the open list stop, the Done heading, then the done list stop in Tab order, each list stop followed by its epic's actions button", async () => {
     await mount();
     buttonNamed('Done').click();
     await nextTick();
     const stops = [...root.querySelectorAll('button')].filter((el) => el.tabIndex === 0);
     expect(stops[0]).toBe(plus());
     expect(stops[1]).toBe(head('E-1'));
-    expect(squash(stops[2])).toContain('Done');
-    expect(stops[3]).toBe(head('E-5'));
-    expect(stops.length).toBe(4);
-    for (const code of ['E-2', 'E-3', 'E-4']) expect(head(code).tabIndex).toBe(-1);
+    expect(stops[2]).toBe(actions('E-1'));
+    expect(squash(stops[3])).toContain('Done');
+    expect(stops[4]).toBe(head('E-5'));
+    expect(stops[5]).toBe(actions('E-5'));
+    expect(stops.length).toBe(6);
+    for (const code of ['E-2', 'E-3', 'E-4']) {
+      expect(head(code).tabIndex).toBe(-1);
+      expect(actions(code).tabIndex).toBe(-1);
+    }
+  });
+
+  it('gives each epic, open and done, an actions button named for it', async () => {
+    await mount();
+    buttonNamed('Done').click();
+    await nextTick();
+    for (const code of ['E-1', 'E-2', 'E-3', 'E-4', 'E-5']) {
+      const button = actions(code);
+      expect(button).not.toBeNull();
+      expect(button.getAttribute('aria-haspopup')).toBe('menu');
+      expect(button.getAttribute('aria-expanded')).toBe('false');
+    }
+  });
+
+  it("opens the epic's menu from its actions button, with the writer's items", async () => {
+    await mount();
+    actions('E-1').click();
+    await settle();
+    expect(menuLabels()).toEqual([
+      'Open',
+      'Show only its tickets',
+      'New ticket in this epic',
+      'Copy link',
+      'Archive',
+      'Delete permanently',
+    ]);
+    expect(actions('E-1').getAttribute('aria-expanded')).toBe('true');
+    expect(root.querySelector('[data-epic-item="E-1"]').classList.contains('planning-epic-open')).toBe(true);
+    actions('E-1').click();
+    await settle();
+    expect(document.querySelector('[role="menu"]')).toBeNull();
+  });
+
+  it('opens the menu of a done epic on a right click, and of an epic on Shift+F10', async () => {
+    await mount();
+    buttonNamed('Done').click();
+    await nextTick();
+    const right = new MouseEvent('contextmenu', { bubbles: true, cancelable: true, clientX: 20, clientY: 30 });
+    root.querySelector('[data-epic-item="E-5"]').dispatchEvent(right);
+    await settle();
+    expect(right.defaultPrevented).toBe(true);
+    expect(menuLabels()).toContain('Delete permanently');
+    expect(actions('E-5').getAttribute('aria-expanded')).toBe('true');
+    app.unmount();
+    root.remove();
+    await mount();
+    head('E-2').focus();
+    head('E-2').dispatchEvent(
+      new KeyboardEvent('keydown', { key: 'F10', shiftKey: true, bubbles: true, cancelable: true }),
+    );
+    await settle();
+    expect(menuLabels()).toContain('Show only its tickets');
+    expect(actions('E-2').getAttribute('aria-expanded')).toBe('true');
+  });
+
+  it('shows a reader Open, Show only its tickets and Copy link', async () => {
+    await mount({ canWrite: false });
+    actions('E-1').click();
+    await settle();
+    expect(menuLabels()).toEqual(['Open', 'Show only its tickets', 'Copy link']);
   });
 
   it('spaces the New epic button and the actions slot by 8 px', async () => {
