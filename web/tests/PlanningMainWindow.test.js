@@ -134,7 +134,7 @@ describe('PlanningMainWindow filter and sort', () => {
     planning.state = 'loading';
   });
 
-  it('shows No tickets match and Clear filters when nothing matches', async () => {
+  it('shows no message above the groups when nothing matches', async () => {
     planning.state = 'ready';
     await mount({ tickets: [ticket('PLN-0001', { labels: ['ui'] })] });
     const { usePlanningView } = await import('@/composables/usePlanningView.js');
@@ -142,14 +142,9 @@ describe('PlanningMainWindow filter and sort', () => {
     usePlanningView().filters.label = ['nothing-has-this'];
     usePlanningFilter().text.value = 'zzz';
     await nextTick();
+    expect(root.textContent).not.toContain('No ticket in a sprint or the backlog matches the search and filters.');
+    expect(buttonNamed('Clear filters')).toBeUndefined();
     expect(root.textContent).toContain('No tickets match');
-    expect(root.textContent).toContain('No ticket in a sprint or the backlog matches the search and filters.');
-    buttonNamed('Clear filters').click();
-    await nextTick();
-    expect(usePlanningView().filters.label).toEqual([]);
-    expect(usePlanningFilter().text.value).toBe('');
-    expect(root.querySelector('[data-code="PLN-0001"]')).not.toBeNull();
-    expect(root.textContent).not.toContain('No ticket in a sprint or the backlog matches');
   });
 
   it('offers the filters and the sort to a read-only viewer', async () => {
@@ -424,19 +419,6 @@ describe('PlanningMainWindow Epics card', () => {
     await nextTick();
     expect(sheet().querySelector('button[aria-label="New epic"]')).toBeNull();
     expect(root.querySelector('.planning-main-window-plan')).toBeNull();
-  });
-
-  it('clears the Epic filter with the other filters', async () => {
-    planning.state = 'ready';
-    await mount({ tickets: epicTickets() });
-    const { usePlanningView } = await import('@/composables/usePlanningView.js');
-    const { usePlanningFilter } = await import('@/composables/usePlanningFilter.js');
-    usePlanningView().filters.epic = ['E-1'];
-    usePlanningFilter().text.value = 'zzz';
-    await nextTick();
-    buttonNamed('Clear filters').click();
-    await nextTick();
-    expect(usePlanningView().filters.epic).toEqual([]);
   });
 });
 
