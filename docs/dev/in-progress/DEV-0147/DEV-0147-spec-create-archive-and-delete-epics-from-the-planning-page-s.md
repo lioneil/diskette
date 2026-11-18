@@ -61,7 +61,7 @@ Each epic in the Planning page's Epics card gets an actions menu: Open, Show onl
 - AC-14: When the archive is confirmed, the board shall archive the epic, drop it from the Epics card and toast "Archived <code>". (US-6)
 - AC-15: While an epic has tickets on the board, the epic menu and the drawer's More actions menu shall show Delete permanently disabled, with "Move its tickets to another epic first" as its tooltip and its accessible description. (US-7)
 - AC-16: When Delete permanently is confirmed with the epic's code typed, the board shall delete the epic, drop it from the Epics card and toast "Deleted <code>". (US-7)
-- AC-17: If any ticket, archived ones included, names an epic as its parent, then the domain shall refuse to delete the epic with the message "<code> has N tickets: move them to another epic first" ("has 1 ticket: move it to another epic first" for one), for `diskette delete --hard` and `DELETE /api/v1/tickets/{code}`. (US-7, US-9)
+- AC-17: If any ticket, archived ones included, names an epic as its parent, then the domain shall refuse to delete the epic with the message "<code> has N tickets: move them to another epic first" ("has 1 ticket: move it to another epic first" for one), for `diskette delete --hard` and `DELETE /api/v1/tickets/{code}?hard=1`. (US-7, US-9)
 - AC-18: If the server refuses an archive or a delete, then the board shall toast the server's message and leave the Epics card as it was. (US-7)
 - AC-19: When an archive or a delete from the side card's epic menu removes the epic, the Epics card shall focus the next epic in the same list, else the previous one, else the New epic button. (US-6, US-7)
 - AC-20: When Show only its tickets, New ticket in this epic, Archive or Delete permanently is picked in the Epics sheet, the Planning page shall close the sheet and return focus to the Epics button before the action runs. (US-3, US-4, US-6, US-7, US-11)
@@ -76,7 +76,7 @@ Each epic in the Planning page's Epics card gets an actions menu: Open, Show onl
 
 ### Domain: refuse to delete an epic that tickets name
 
-`Service.Remove` in `internal/domain/move.go` reads the ticket; when it is an epic, it lists every ticket with `s.ix.List(index.Query{All: true})`, the way `epicCodes` in `internal/domain/validate.go` lists the epics, counts the ones whose `Parent` is the code and returns a `fail.Validation` error with the message in AC-17 when the count is above zero. Validation keeps the 422 status the web board already shows as a toast; a 409 is the board's stale-file conflict. The CLI's `delete --hard` and the API's `DELETE /api/v1/tickets/{code}` both call `Remove`, so both refuse. Archive is unchanged: the tickets keep their `parent`. Tested in `internal/domain/domain_test.go`: an epic with an open ticket, an epic whose only ticket is archived, an epic with none, and a non-epic ticket.
+`Service.Remove` in `internal/domain/move.go` reads the ticket; when it is an epic, it lists every ticket with `s.ix.List(index.Query{All: true})`, the way `epicCodes` in `internal/domain/validate.go` lists the epics, counts the ones whose `Parent` is the code and returns a `fail.Validation` error with the message in AC-17 when the count is above zero. Validation keeps the 422 status the web board already shows as a toast; a 409 is the board's stale-file conflict. The CLI's `delete --hard` and the API's `DELETE /api/v1/tickets/{code}?hard=1` both call `Remove`, so both refuse; the API's `DELETE` without `hard=1` archives. Archive is unchanged: the tickets keep their `parent`. Tested in `internal/domain/domain_test.go`: an epic with an open ticket, an epic whose only ticket is archived, an epic with none, and a non-epic ticket.
 
 ### Web: the confirmations
 
@@ -112,8 +112,8 @@ The Title and Points `TextField`s in `NewTicketModal.vue` pass `hide-details="au
 ### VP-1: Domain delete guard (covers AC-17)
 
 - **Preconditions:** a scratch project with an epic that an open ticket names, an epic that only an archived ticket names, an epic that no ticket names, and a feature ticket.
-- **Expectations:** `diskette delete --hard --yes` and `DELETE /api/v1/tickets/{code}` refuse the first two epics with AC-17's message and delete the other two.
-- **Verified when:** the domain tests pass, and a run of the CLI and of the API on the scratch project shows the refusals with the message and exit code 1 or status 422, and the deletes go through.
+- **Expectations:** `diskette delete --hard --yes` and `DELETE /api/v1/tickets/{code}?hard=1` refuse the first two epics with AC-17's message and delete the other two.
+- **Verified when:** the domain tests pass, and a run of the CLI and of the API on the scratch project shows the refusals with the message and exit code 2 or status 422, and the deletes go through.
 
 ### VP-2: The menu's items and gestures (covers AC-1, AC-2, AC-3, AC-4, AC-5, AC-6, AC-7, AC-21, AC-26)
 
@@ -141,4 +141,5 @@ The Title and Points `TextField`s in `NewTicketModal.vue` pass `hide-details="au
 
 ## Amendments
 
-None yet.
+- 2026-11-18, implementation: AC-17 changed from "`DELETE /api/v1/tickets/{code}`" to "`DELETE /api/v1/tickets/{code}?hard=1`". The API's plain `DELETE` archives (`Server.remove` in `internal/httpserver/writes.go`); `hard=1` deletes, as `deleteTicket` in `web/src/api/tickets.js` sends it.
+- 2026-11-18, implementation: VP-1 changed from "exit code 1" to "exit code 2". A validation error exits with 2 (`fail.ExitCode`).

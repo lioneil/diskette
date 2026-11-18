@@ -25,7 +25,7 @@
 
 - Modify: `internal/domain/move.go`: `Remove` refuses an epic that any ticket, archived ones included, names as parent.
   - Reuse: lists tickets with `s.ix.List(index.Query{All: true})`, as `epicCodes` in `internal/domain/validate.go` lists epics with `index.Query{Types: []string{"epic"}, All: true}`.
-  - Layers: the domain changes. The API (`DELETE /api/v1/tickets/{code}`, `Server.remove` in `internal/httpserver`) and the CLI (`deleteCmd` in `internal/cli/delete.go`, `--hard`) call `Remove` and need no change. The MCP server has no delete tool. The web board shows the refusal through `useTicketWrites.remove`, which toasts `e.message`.
+  - Layers: the domain changes. The API (`DELETE /api/v1/tickets/{code}?hard=1`, `Server.remove` in `internal/httpserver/writes.go`; without `hard=1` it archives) and the CLI (`deleteCmd` in `internal/cli/delete.go`, `--hard`) call `Remove` and need no change. The MCP server has no delete tool. The web board shows the refusal through `useTicketWrites.remove`, which toasts `e.message`.
   - Tests: `internal/domain/domain_test.go`, a new `TestRemoveRefusesAnEpicThatTicketsName` beside `TestArchiveThenRemove`; core.
 - Modify: `web/src/composables/useTicketRemoval.js`: `confirmArchive` asks with the epic wording for an epic.
   - Reuse: `useEpicProgress().progressOf(code).total` counts an epic's tickets on the board, hidden columns left out, as the Epics card counts them; `useBoard().tickets` gives the ticket's type.
@@ -110,27 +110,27 @@ The domain rule alone: testable with `go test` and the CLI, and it ships on its 
 - Consumes: `func (s *Service) Get(code string) (api.Ticket, error)`; `func (ix *Index) List(q index.Query) ([]api.Ticket, error)` reached as `s.ix.List`; `fail.New(kind fail.Kind, message, hint string) *fail.Error`.
 - Produces: `func (s *Service) Remove(code string) error`, unchanged signature, now returning a `fail.Validation` error for an epic with tickets.
 
-- [ ] **Step 1: Write the failing test.** `TestRemoveRefusesAnEpicThatTicketsName` in `internal/domain/domain_test.go`, using `setup(t)` (project key `ABC`): create epic A (`NewTicket{Title: "Checkout", Type: "epic"}`) with three children (`NewTicket{Title: ..., Parent: A.Code}`), epic B with one child that is then archived with `s.Archive`, epic C with no child, and a feature ticket D. Assert `s.Remove(A.Code)` returns `fail.Validation` with `Message == A.Code + " has 3 tickets: move them to another epic first"`; `s.Remove(B.Code)` returns `fail.Validation` with `Message == B.Code + " has 1 ticket: move it to another epic first"`; `s.Remove(C.Code)` and `s.Remove(D.Code)` return nil and `s.Get` then gives `fail.NotFound`; A and B are still found by `s.Get`.
-- [ ] **Step 2: Run it, watch it fail.** `go test ./internal/domain -run TestRemoveRefusesAnEpicThatTicketsName -v` from the repo root: FAIL on the first assertion, because `Remove(A)` returns nil today. Record `Failure seen: <the assertion line>`.
-- [ ] **Step 3: Implement.** In `Remove`, inside the `s.mutate` callback after `s.Get(code)`: when `t.Type == "epic"`, list every ticket with `s.ix.List(index.Query{All: true})`, count those with `Parent == code`, and when the count is above zero return `fail.New(fail.Validation, msg, "")` with `msg` as `fmt.Sprintf("%s has %d tickets: move them to another epic first", code, n)`, or `fmt.Sprintf("%s has 1 ticket: move it to another epic first", code)` for one. Validation, because its 422 is what the web board toasts; a 409 Conflict is the board's stale-file conflict. Update the doc comment of `Remove` to say it refuses an epic that tickets name.
-- [ ] **Step 4: Run it, watch it pass.** The same command: PASS. Then `go test ./...`: all pass.
-- [ ] **Step 5: Commit.** `feat: refuse to delete an epic while tickets name it as their parent`
+- [x] **Step 1: Write the failing test.** `TestRemoveRefusesAnEpicThatTicketsName` in `internal/domain/domain_test.go`, using `setup(t)` (project key `ABC`): create epic A (`NewTicket{Title: "Checkout", Type: "epic"}`) with three children (`NewTicket{Title: ..., Parent: A.Code}`), epic B with one child that is then archived with `s.Archive`, epic C with no child, and a feature ticket D. Assert `s.Remove(A.Code)` returns `fail.Validation` with `Message == A.Code + " has 3 tickets: move them to another epic first"`; `s.Remove(B.Code)` returns `fail.Validation` with `Message == B.Code + " has 1 ticket: move it to another epic first"`; `s.Remove(C.Code)` and `s.Remove(D.Code)` return nil and `s.Get` then gives `fail.NotFound`; A and B are still found by `s.Get`.
+- [x] **Step 2: Run it, watch it fail.** `go test ./internal/domain -run TestRemoveRefusesAnEpicThatTicketsName -v` from the repo root: FAIL on the first assertion, because `Remove(A)` returns nil today. Record `Failure seen: <the assertion line>`.
+- [x] **Step 3: Implement.** In `Remove`, inside the `s.mutate` callback after `s.Get(code)`: when `t.Type == "epic"`, list every ticket with `s.ix.List(index.Query{All: true})`, count those with `Parent == code`, and when the count is above zero return `fail.New(fail.Validation, msg, "")` with `msg` as `fmt.Sprintf("%s has %d tickets: move them to another epic first", code, n)`, or `fmt.Sprintf("%s has 1 ticket: move it to another epic first", code)` for one. Validation, because its 422 is what the web board toasts; a 409 Conflict is the board's stale-file conflict. Update the doc comment of `Remove` to say it refuses an epic that tickets name.
+- [x] **Step 4: Run it, watch it pass.** The same command: PASS. Then `go test ./...`: all pass.
+- [x] **Step 5: Commit.** `feat: refuse to delete an epic while tickets name it as their parent`
 
 ### Testing
 
-- [ ] **Unit** · `internal/domain/domain_test.go` `TestRemoveRefusesAnEpicThatTicketsName`: three open children, one archived child, no child, and a feature ticket.
-- [ ] **Feature** · N/A: the CLI and the API call `Remove` with no logic of their own; this phase's Manual runs both.
-- [ ] **Verification** · Spec VP-1.
+- [x] **Unit** · `internal/domain/domain_test.go` `TestRemoveRefusesAnEpicThatTicketsName`: three open children, one archived child, no child, and a feature ticket.
+- [x] **Feature** · N/A: the CLI and the API call `Remove` with no logic of their own; this phase's Manual runs both.
+- [x] **Verification** · Spec VP-1. AC-17: pass (VP-1). 2026-11-18: CLI exit 2 with the message for an epic with one open ticket and for one whose only ticket is archived, `deleted` for an empty epic; API `?hard=1` gave 422 with the message for 3 and 1 tickets and 204 for an empty epic; `go test ./...` ok, web suite 1487 passed.
 
 ##### Manual *(covers VP-1)*
 
 1. From `/storage/development/lioneil/diskette`, build: `go build -o /tmp/dk-verify/diskette ./cmd/diskette`.
 2. Make a scratch project: `mkdir -p /tmp/dk-verify/p && cd /tmp/dk-verify/p && /tmp/dk-verify/diskette init --key ABC`. The steps below run `/tmp/dk-verify/diskette` as `diskette`, and the codes are given in creation order.
 3. Create epic `ABC-0001` (`diskette new "Checkout" --type epic`), its child `ABC-0002` (`diskette new "Pay" --parent ABC-0001`), epic `ABC-0003` (`diskette new "Search" --type epic`), its child `ABC-0004` (`diskette new "Index" --parent ABC-0003`), then archive the child with `diskette delete ABC-0004`, and epic `ABC-0005` (`diskette new "Empty" --type epic`).
-4. Run `diskette delete ABC-0001 --hard --yes`; expect `ABC-0001 has 1 ticket: move it to another epic first` and exit code 1 (`echo $?`).
+4. Run `diskette delete ABC-0001 --hard --yes`; expect `error: ABC-0001 has 1 ticket: move it to another epic first` and exit code 2 (`echo $?`).
 5. Run `diskette delete ABC-0003 --hard --yes`; expect the same refusal for `ABC-0003`, whose only ticket is archived.
 6. Run `diskette delete ABC-0005 --hard --yes`; expect `deleted ABC-0005`.
-7. Start `diskette serve` in the foreground in the scratch project, then from a second shell `curl -s -X DELETE -o /dev/stdout -w '%{http_code}' http://localhost:<port>/api/v1/tickets/ABC-0001` with the port serve printed; expect status 422 and the same message in the JSON `error.message`. Stop serve with Ctrl+C.
+7. Start `diskette serve` in the foreground in the scratch project, then from a second shell `curl -s -X DELETE -w ' status=%{http_code}' 'http://localhost:<port>/api/v1/tickets/ABC-0001?hard=1'` with the port serve printed (without `?hard=1` the route archives the ticket); expect status 422 and the same message in the JSON `error.message`. Stop serve with Ctrl+C.
 8. Cleanup: `rm -rf /tmp/dk-verify`.
 
 ## Phase 2: The epic menu
