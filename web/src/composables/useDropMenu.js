@@ -18,6 +18,9 @@ const CLOSE_DELAY = 200;
  * @property {import('vue').Component} [icon] - The item's icon.
  * @property {string} [role] - The item's ARIA role.
  * @property {boolean} [separator] - Whether the item is a separator line.
+ * @property {boolean} [heading] - Whether the item is a heading row, its label with an optional detail, that the arrows and a pick skip.
+ * @property {string} [detail] - Dimmer text after a heading row's label.
+ * @property {number} [indent] - How many steps, 1 or 2, the item's label is indented.
  * @property {boolean} [back] - Whether the item is the row that closes a submenu on a phone.
  * @property {boolean} [disabled] - Whether the item cannot be chosen.
  * @property {boolean} [checked] - Whether the item is the chosen one.
@@ -148,10 +151,10 @@ export const useDropMenu = (props, onPick, panel, onStep, subPanel = ref(null)) 
     if (list.length) list[(i + list.length) % list.length].focus();
   };
 
-  // The place in rows() of the item at index i of the main panel's list, which also has separators.
-  const rowIndex = (i) => view.value.slice(0, i).filter((it) => !it.separator).length;
+  // The place in rows() of the item at index i of the main panel's list, which also has separators and headings.
+  const rowIndex = (i) => view.value.slice(0, i).filter((it) => !it.separator && !it.heading).length;
   // The item the row at index i of the focused panel stands for.
-  const itemOf = (i) => view.value.filter((it) => !it.separator)[i];
+  const itemOf = (i) => view.value.filter((it) => !it.separator && !it.heading)[i];
 
   /**
    * Places the open panel on its trigger.
@@ -292,7 +295,7 @@ export const useDropMenu = (props, onPick, panel, onStep, subPanel = ref(null)) 
   const hoverItem = (i) => {
     if (isPhone.value) return;
     const it = view.value[i];
-    if (!it || it.separator) return;
+    if (!it || it.separator || it.heading) return;
     clearHover();
     rows()[rowIndex(i)]?.focus();
     if (it.submenu && !it.disabled) {
@@ -314,7 +317,7 @@ export const useDropMenu = (props, onPick, panel, onStep, subPanel = ref(null)) 
 
   const pick = (i) => {
     const it = view.value[i];
-    if (!it || it.separator || it.disabled) return;
+    if (!it || it.separator || it.heading || it.disabled) return;
     if (it.back) {
       closeSub(true);
       return;

@@ -6,9 +6,7 @@ import Modal from '@/components/containers/Modal.vue';
 import ModalBody from '@/components/containers/ModalBody.vue';
 import ModalFooter from '@/components/containers/ModalFooter.vue';
 import Button from '@/components/controls/Button.vue';
-import DropMenu from '@/components/containers/DropMenu.vue';
-import ControlLabel from '@/components/controls/ControlLabel.vue';
-import SelectButton from '@/components/controls/SelectButton.vue';
+import SelectField from '@/components/controls/SelectField.vue';
 import TextField from '@/components/controls/TextField.vue';
 import PriorityMark from '@/components/ticket/PriorityMark.vue';
 import TypeGlyph from '@/components/ticket/TypeGlyph.vue';
@@ -74,35 +72,25 @@ const rows = [
                   :error-messages="pointsError"
                   @commit="submit"
                 />
-                <Flex v-else direction="column" gap="x-small">
-                  <ControlLabel :id="`nt-${s.field}`" :for="`nt-${s.field}-value`">{{ s.label }}</ControlLabel>
-                  <DropMenu
-                    :items="menus[s.field]"
-                    role="menuitemradio"
-                    :keep-open="false"
-                    :name="s.label"
-                    @pick="pick(s.field, $event)"
-                    @step="pick(s.field, $event)"
-                  >
-                    <template #trigger="{ open, toggle, keys }">
-                      <SelectButton
-                        :id="`nt-${s.field}-value`"
-                        :expanded="open"
-                        :value="chosen(s.field)"
-                        :disabled="isDisabled(s.field)"
-                        :aria-labelledby="`nt-${s.field} nt-${s.field}-value`"
-                        @click="toggle"
-                        @keydown="keys"
-                      >
-                        <StatusDot v-if="s.field === 'lane'" :bg-color="columnDot(column)" />
-                        <PriorityMark v-else-if="s.field === 'priority'" :level="form.priority" />
-                        <TypeGlyph v-else-if="s.field === 'parent'" ticket-type="epic" :disabled="!form.parent" />
-                      </SelectButton>
-                    </template>
-                    <template #type="{ item }"><TypeGlyph :ticket-type="item.type" /></template>
-                    <template #priority="{ item }"><PriorityMark :level="item.prio" /></template>
-                  </DropMenu>
-                </Flex>
+                <SelectField
+                  v-else
+                  :id="`nt-${s.field}-value`"
+                  :label="s.label"
+                  :name="s.label"
+                  :items="menus[s.field]"
+                  :value="chosen(s.field)"
+                  :disabled="isDisabled(s.field)"
+                  @pick="pick(s.field, $event)"
+                  @step="pick(s.field, $event)"
+                >
+                  <template #prepend>
+                    <StatusDot v-if="s.field === 'lane'" :bg-color="columnDot(column)" />
+                    <PriorityMark v-else-if="s.field === 'priority'" :level="form.priority" />
+                    <TypeGlyph v-else-if="s.field === 'parent'" ticket-type="epic" :disabled="!form.parent" />
+                  </template>
+                  <template #type="{ item }"><TypeGlyph :ticket-type="item.type" /></template>
+                  <template #priority="{ item }"><PriorityMark :level="item.prio" /></template>
+                </SelectField>
               </template>
             </Grid>
           </Flex>

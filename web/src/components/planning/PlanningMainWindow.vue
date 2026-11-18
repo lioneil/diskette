@@ -18,7 +18,6 @@ import BacklogGroup from '@/components/planning/BacklogGroup.vue';
 import PlanningEpics from '@/components/planning/PlanningEpics.vue';
 import PlanningEpicsButton from '@/components/planning/PlanningEpicsButton.vue';
 import PlanningEpicsSheet from '@/components/planning/PlanningEpicsSheet.vue';
-import PlanningNoMatch from '@/components/planning/PlanningNoMatch.vue';
 import PlanningRowMenu from '@/components/planning/PlanningRowMenu.vue';
 import PlanningSortedNote from '@/components/planning/PlanningSortedNote.vue';
 import PlanningToolbar from '@/components/planning/PlanningToolbar.vue';
@@ -135,7 +134,6 @@ const { sheetOpen, openSheet, onSheetClose, onSheetNew } = usePlanningEpicsLayou
 
         <template v-else>
           <PlanningSortedNote />
-          <PlanningNoMatch />
           <List gap="default" aria-label="Active and planned sprints, and the backlog">
             <ListItem v-if="active"><SprintGroup :sprint="active" /></ListItem>
             <ListItem v-for="s in planned" :key="s.code"><SprintGroup :sprint="s" /></ListItem>

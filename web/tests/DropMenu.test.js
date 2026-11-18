@@ -12,7 +12,7 @@ const setPhone = (matches) => {
 };
 
 // Mounts a menu with the items and slots, opens it, and returns the body holding its teleported panel.
-async function open(items, { phone = false, slots = {} } = {}) {
+async function open(items, { phone = false, slots = {}, props = {} } = {}) {
   setPhone(phone);
   const menu = { value: null };
   root = document.createElement('div');
@@ -21,7 +21,7 @@ async function open(items, { phone = false, slots = {} } = {}) {
     render: () =>
       h(
         DropMenu,
-        { ref: (instance) => (menu.value = instance), items, role: 'menuitemradio' },
+        { ref: (instance) => (menu.value = instance), items, role: 'menuitemradio', ...props },
         { trigger: () => h('button', { id: 'anchor' }, 'Open'), ...slots },
       ),
   });
@@ -78,5 +78,53 @@ describe('DropMenu scrim', () => {
   it('draws no scrim at desktop width', async () => {
     const body = await open([{ key: 'a', label: 'A' }]);
     expect(body.querySelector('.scrim')).toBeNull();
+  });
+});
+
+describe('DropMenu heading and indent', () => {
+  it('draws a heading row with its label and detail, outside the menu items', async () => {
+    const body = await open([
+      { heading: true, label: 'Ticket', detail: 'DEV-0001.md' },
+      { key: 'a', label: 'A' },
+    ]);
+    const heading = body.querySelector('.drop-menu-heading');
+    expect(heading).not.toBeNull();
+    expect(heading.querySelector('.drop-menu-heading-label').textContent).toBe('Ticket');
+    expect(heading.querySelector('.drop-menu-heading-detail').textContent).toBe('DEV-0001.md');
+    expect(heading.getAttribute('role')).not.toMatch(/^menuitem/);
+    expect(heading.hasAttribute('tabindex')).toBe(false);
+    expect(body.querySelectorAll('[role^="menuitem"]')).toHaveLength(1);
+  });
+
+  it('indents an item by its indent', async () => {
+    const body = await open([
+      { key: 'a', label: 'A' },
+      { key: 'b', label: 'B', indent: 1 },
+      { key: 'c', label: 'C', indent: 2 },
+    ]);
+    const items = [...body.querySelectorAll('.drop-menu-item')];
+    expect(items.map((el) => el.classList.contains('drop-menu-item-indent-1'))).toEqual([false, true, false]);
+    expect(items.map((el) => el.classList.contains('drop-menu-item-indent-2'))).toEqual([false, false, true]);
+  });
+});
+
+describe('DropMenu maxWidth', () => {
+  it('caps the panel at maxWidth', async () => {
+    const items = [{ key: 'a', label: 'A' }];
+    const panel = (body) => body.querySelector('[data-popover="menu"]');
+    expect(panel(await open(items, { props: { maxWidth: 300 } })).style.maxWidth).toBe('300px');
+    app.unmount();
+    document.body.innerHTML = '';
+    expect(panel(await open(items, { props: { maxWidth: 'min(300px, 50vw)' } })).style.maxWidth).toBe(
+      'min(300px, 50vw)',
+    );
+    app.unmount();
+    document.body.innerHTML = '';
+    expect(panel(await open(items)).style.maxWidth).toBe('');
+  });
+
+  it('cuts a label that does not fit with an ellipsis and keeps its hint as the tooltip', async () => {
+    const body = await open([{ key: 'a', label: 'A long label', hint: 'A long label' }]);
+    expect(body.querySelector('.drop-menu-item').getAttribute('title')).toBe('A long label');
   });
 });

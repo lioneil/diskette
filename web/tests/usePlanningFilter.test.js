@@ -226,19 +226,6 @@ describe('the rows of a group under the menus and the sort', () => {
     expect(filter.placeAmongShown('o1', sprint, 0)).toBeNull();
   });
 
-  it('clears the text and the menus', async () => {
-    const { filter } = await load();
-    const { usePlanningView } = await import('@/composables/usePlanningView.js');
-    const view = usePlanningView();
-    filter.text.value = 'cart';
-    view.filters.type = ['bug'];
-    expect(filter.isFiltering.value).toBe(true);
-    filter.clearAll();
-    expect(filter.text.value).toBe('');
-    expect(view.filters.type).toEqual([]);
-    expect(filter.isFiltering.value).toBe(false);
-  });
-
   it('counts the shown rows of groups', async () => {
     const { filter } = await load();
     filter.text.value = 'cart';

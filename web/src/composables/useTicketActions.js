@@ -1,6 +1,7 @@
 import { computed, nextTick, toValue } from 'vue';
 import { useClipboard } from '@/composables/useClipboard.js';
 import { useDrawerCollapse } from '@/composables/useDrawerCollapse.js';
+import { useEpicProgress } from '@/composables/useEpicProgress.js';
 import { useMeta } from '@/composables/useMeta.js';
 import { useNewTicketModal } from '@/composables/useNewTicketModal.js';
 import { useTicketRemoval } from '@/composables/useTicketRemoval.js';
@@ -12,6 +13,7 @@ const COPY_ITEMS = [
   { key: 'path', label: 'Copy file path', glyph: 'copy' },
 ];
 const EPIC_ITEMS = [{ key: 'newTicket', label: 'New ticket in this epic', glyph: 'plus' }];
+const EPIC_DELETE_HINT = 'Move its tickets to another epic first';
 const WRITE_ITEMS = [
   { key: 'archive', label: 'Archive', glyph: 'archive' },
   { key: 'delete', label: 'Delete permanently', glyph: 'trash-2', danger: true },
@@ -20,7 +22,8 @@ const WRITE_ITEMS = [
 /**
  * The actions of the drawer header's More actions menu. Copying works for every viewer; archiving and deleting ask
  * first, and close the drawer once the ticket is gone. An epic's menu starts with New ticket in this epic for a viewer
- * who can write.
+ * who can write. Delete permanently is disabled for an epic with tickets, with the reason as its hint, because the
+ * server refuses that delete.
  *
  * @param {import('vue').MaybeRefOrGetter<{ code: string, path: string, type?: string }>} ticket - The open ticket.
  * @param {object | null} writes - The ticket's write store; null leaves out archive and delete.
@@ -40,11 +43,17 @@ export const useTicketActions = (ticket, writes, { menu, trigger }) => {
 
   const { open: openNewTicket } = useNewTicketModal();
   const { expand } = useDrawerCollapse();
+  const { progressOf } = useEpicProgress();
 
   const items = computed(() => {
     if (!canWrite.value || !writes) return COPY_ITEMS;
-    const lead = toValue(ticket)?.type === 'epic' ? EPIC_ITEMS : [];
-    return [...lead, ...COPY_ITEMS, ...WRITE_ITEMS];
+    const current = toValue(ticket);
+    const isEpic = current?.type === 'epic';
+    const hasTickets = isEpic && progressOf(current.code).total > 0;
+    const write = WRITE_ITEMS.map((item) =>
+      hasTickets && item.key === 'delete' ? { ...item, disabled: true, hint: EPIC_DELETE_HINT } : item,
+    );
+    return [...(isEpic ? EPIC_ITEMS : []), ...COPY_ITEMS, ...write];
   });
 
   const { confirmArchive, confirmDelete } = useTicketRemoval(writes);

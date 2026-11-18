@@ -1,5 +1,5 @@
 <script setup>
-import { useId } from 'vue';
+import { toRef, useId, useTemplateRef } from 'vue';
 import Block from '@/components/containers/Block.vue';
 import Flex from '@/components/containers/Flex.vue';
 import List from '@/components/containers/List.vue';
@@ -12,8 +12,11 @@ import SkeletonLines from '@/components/feedback/SkeletonLines.vue';
 import IconChevronDown from '@/components/icons/IconChevronDown.vue';
 import IconPlus from '@/components/icons/IconPlus.vue';
 import PlanningEpic from '@/components/planning/PlanningEpic.vue';
+import PlanningEpicMenu from '@/components/planning/PlanningEpicMenu.vue';
+import { useComponentElement } from '@/composables/useComponentElement.js';
 import { useMeta } from '@/composables/useMeta.js';
 import { usePlanningEpics } from '@/composables/usePlanningEpics.js';
+import { usePlanningEpicMenu } from '@/composables/usePlanningEpicMenu.js';
 import { usePlanningEpicsNavigation } from '@/composables/usePlanningEpicsNavigation.js';
 import { usePlanningEpicsOpen } from '@/composables/usePlanningEpicsOpen.js';
 import { useRetryButton } from '@/composables/useRetryButton.js';
@@ -21,7 +24,8 @@ import { useRetryButton } from '@/composables/useRetryButton.js';
 /**
  * The Epics card of the Planning page, and the body of its sheets: a header row with the title, the number of epics and
  * the New epic button, and under it a list of the open epics, the Done heading with the done ones, and the loading,
- * error and empty states. The scroll area scrolls on its own. In a sheet the card draws no border or radius.
+ * error and empty states. The scroll area scrolls on its own. In a sheet the card draws no border or radius. Each epic
+ * has an actions menu, which the card holds once and opens for the epic that asks.
  */
 const props = defineProps({
   /** The page's state: `loading`, `error`, `empty` (no sprint, the card still shows) or `ready`. */
@@ -47,12 +51,22 @@ const id = useId();
 const { open, done, epics, doneShown, toggleDone, none } = usePlanningEpics();
 const { isTabbable, onKeydown, onFocusin } = usePlanningEpicsNavigation();
 const { onOpen, onNew } = usePlanningEpicsOpen(props, emit);
+const menu = useTemplateRef('menu');
+const card = useTemplateRef('card');
+const root = useComponentElement(card);
+const { items, pick, current, showFor, toggleFor, isOpenFor } = usePlanningEpicMenu({
+  menu,
+  root,
+  sheet: toRef(props, 'sheet'),
+  onOpen,
+});
 const { canWrite } = useMeta();
 const { isWorking, retry } = useRetryButton(() => emit('retry'));
 </script>
 
 <template>
   <Sheet
+    ref="card"
     :tag="props.sheet ? 'div' : 'aside'"
     :border="!props.sheet"
     :rounded="props.sheet ? 'none' : 'default'"
@@ -72,6 +86,7 @@ const { isWorking, retry } = useRetryButton(() => emit('retry'));
           aria-label="New epic"
           aria-keyshortcuts="Shift+N"
           title="New epic"
+          data-epics-new
           @click="onNew"
         >
           <IconPlus size="default" />
@@ -91,7 +106,16 @@ const { isWorking, retry } = useRetryButton(() => emit('retry'));
       <EmptyMessage v-else-if="none" centered>No epics yet.</EmptyMessage>
       <Block v-else @keydown="onKeydown" @focusin="onFocusin">
         <List role="list" aria-label="Epics" gap="x-small" data-epic-list>
-          <PlanningEpic v-for="e in open" :key="e.code" :epic="e" :tabbable="isTabbable(e.code)" @open="onOpen" />
+          <PlanningEpic
+            v-for="e in open"
+            :key="e.code"
+            :epic="e"
+            :tabbable="isTabbable(e.code)"
+            :menu-open="isOpenFor(e.code)"
+            @open="onOpen"
+            @menu="showFor"
+            @toggle-menu="toggleFor"
+          />
         </List>
         <Button
           v-if="done.length"
@@ -107,10 +131,20 @@ const { isWorking, retry } = useRetryButton(() => emit('retry'));
           <Badge>{{ done.length }}</Badge>
         </Button>
         <List v-if="done.length && doneShown" :id="id" role="list" aria-label="Done epics" gap="x-small" data-epic-list>
-          <PlanningEpic v-for="e in done" :key="e.code" :epic="e" :tabbable="isTabbable(e.code)" @open="onOpen" />
+          <PlanningEpic
+            v-for="e in done"
+            :key="e.code"
+            :epic="e"
+            :tabbable="isTabbable(e.code)"
+            :menu-open="isOpenFor(e.code)"
+            @open="onOpen"
+            @menu="showFor"
+            @toggle-menu="toggleFor"
+          />
         </List>
       </Block>
     </Block>
+    <PlanningEpicMenu ref="menu" :items="items(current)" @pick="pick" />
   </Sheet>
 </template>
 

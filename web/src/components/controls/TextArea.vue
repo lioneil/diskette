@@ -1,11 +1,8 @@
 <script setup>
 import { ref } from 'vue';
-import SlideYTransition from '@/components/animations/SlideYTransition.vue';
-import Block from '@/components/containers/Block.vue';
 import Flex from '@/components/containers/Flex.vue';
-import ControlErrorMessages from '@/components/controls/ControlErrorMessages.vue';
+import ControlDetails from '@/components/controls/ControlDetails.vue';
 import ControlField from '@/components/controls/ControlField.vue';
-import ControlHint from '@/components/controls/ControlHint.vue';
 import ControlLabel from '@/components/controls/ControlLabel.vue';
 import { useAutoGrow } from '@/composables/useAutoGrow.js';
 import { useControlDetails } from '@/composables/useControlDetails.js';
@@ -67,12 +64,16 @@ const { describedBy, showsHint } = useDescribedBy({ hintId, hasHint, errorId, is
         :aria-describedby="describedBy"
       ></textarea>
     </ControlField>
-    <Block v-if="hasDetails" :class="['text-area-details', { 'text-area-details-reserved': reservesDetails }]">
-      <SlideYTransition>
-        <ControlErrorMessages v-if="isInvalid" :id="errorId" :messages="messages" />
-        <ControlHint v-else-if="showsHint" :id="hintId">{{ props.hint }}</ControlHint>
-      </SlideYTransition>
-    </Block>
+    <ControlDetails
+      v-if="hasDetails"
+      :messages="messages"
+      :error-id="errorId"
+      :hint="props.hint"
+      :hint-id="hintId"
+      :invalid="isInvalid"
+      :shows-hint="showsHint"
+      :reserved="reservesDetails"
+    />
   </Flex>
 </template>
 
@@ -93,21 +94,6 @@ const { describedBy, showsHint } = useDescribedBy({ hintId, hasHint, errorId, is
   :where(.text-area) {
     font-size: max(16px, 1em);
   }
-}
-
-.text-area-details {
-  padding-left: var(--space-3);
-  font-family: var(--font-sans);
-  font-weight: 400;
-  line-height: 16px;
-}
-
-.text-area-details:not(.text-area-details-reserved):empty {
-  display: none;
-}
-
-.text-area-details-reserved {
-  min-height: 16px;
 }
 
 .text-area-input {

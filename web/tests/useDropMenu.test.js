@@ -586,3 +586,73 @@ describe('unmounting an open menu', () => {
     expect(menu.isOpen.value).toBe(true);
   });
 });
+
+describe('heading rows', () => {
+  const trigger = {
+    getBoundingClientRect: () => ({ top: 100, bottom: 130, left: 40, right: 70 }),
+    contains: () => false,
+    focus() {},
+  };
+  const items = [
+    { heading: true, label: 'Ticket', detail: 'DEV-0001.md' },
+    { key: 'a', label: 'A', role: 'menuitemradio' },
+    { key: 'm', label: 'More', role: 'menuitemradio', submenu: [{ key: 'm1', label: 'M1' }] },
+    { separator: true },
+    { heading: true, label: 'Spec', detail: 'spec.md' },
+    { key: 'c', label: 'C', role: 'menuitemradio' },
+  ];
+
+  // The panel the template would draw: a button per item, none for a heading or a separator.
+  async function openMenu() {
+    document.body.innerHTML = '';
+    const panel = document.createElement('div');
+    for (const label of ['A', 'More', 'C']) {
+      const b = document.createElement('button');
+      b.setAttribute('role', 'menuitemradio');
+      b.textContent = label;
+      panel.append(b);
+    }
+    document.body.append(panel);
+    const picked = vi.fn();
+    const mounted = setup(items, ref(panel), { emit: picked });
+    await mounted.menu.show(trigger);
+    return { ...mounted, picked, rows: [...panel.children] };
+  }
+
+  afterEach(() => {
+    vi.restoreAllMocks();
+    document.body.innerHTML = '';
+  });
+
+  it('skips heading rows with the arrows, Home and End', async () => {
+    const { menu, rows, app } = await openMenu();
+    expect(document.activeElement).toBe(rows[0]);
+    menu.keydown({ key: 'ArrowDown', preventDefault() {} });
+    expect(document.activeElement).toBe(rows[1]);
+    menu.keydown({ key: 'End', preventDefault() {} });
+    expect(document.activeElement).toBe(rows[2]);
+    menu.keydown({ key: 'Home', preventDefault() {} });
+    expect(document.activeElement).toBe(rows[0]);
+    rows[1].focus();
+    menu.keydown({ key: 'ArrowRight', preventDefault() {} });
+    expect(menu.sub.value).toBe(2);
+    menu.closeSub(false);
+    menu.hoverItem(5);
+    expect(document.activeElement).toBe(rows[2]);
+    menu.hide();
+    app.unmount();
+  });
+
+  it('never picks a heading row', async () => {
+    const { menu, picked, app } = await openMenu();
+    menu.pick(0);
+    menu.pick(4);
+    expect(picked).not.toHaveBeenCalled();
+    menu.hoverItem(0);
+    expect(document.activeElement).not.toBeNull();
+    menu.pick(5);
+    expect(picked).toHaveBeenCalledWith('c');
+    menu.hide();
+    app.unmount();
+  });
+});
