@@ -16,7 +16,8 @@ import { useDropMenu } from '@/composables/useDropMenu.js';
 import { makeItemsProps } from '@/props/makeItemsProps.js';
 
 // A menu that opens under its trigger. Items are { key, label, checked, handle?, type?, prio?, dot?, icon?, danger?,
-// role?, disabled?, hint? }. A row leads with one glyph that stays whether or not the item is chosen: a handle gives that person's
+// role?, disabled?, hint?, indent? }. { heading: true, label, detail? } draws a label row, with dimmer text after it, that
+// the arrows and a pick skip, and indent (1 or 2) steps an item's label in under it. A row leads with one glyph that stays whether or not the item is chosen: a handle gives that person's
 // avatar, a type the type slot, a prio (a lowercase priority) the priority slot, a dot (a color) a status dot, an icon the icon
 // component, and the lead slot draws any other from the item's glyph key. The type and priority slots receive the item as `item` and draw the glyph of a row with a type or a prio. A menu whose rows have no glyph has no leading
 // slot. The chosen item of a checkbox or radio menu shows a tick in a column at the right end of the row, after the
@@ -111,8 +112,22 @@ defineExpose({ show, hide, open: isOpen });
       >
         <Flex direction="column" gap="none">
           <SheetGrabber v-if="isPhone" />
-          <template v-for="(row, i) in itemRows" :key="row.raw.separator ? `separator-${i}` : row.value">
+          <template
+            v-for="(row, i) in itemRows"
+            :key="row.raw.separator ? `separator-${i}` : row.raw.heading ? `heading-${i}` : row.value"
+          >
             <Divider v-if="row.raw.separator" class="drop-menu-separator" role="separator" />
+            <Flex
+              v-else-if="row.raw.heading"
+              align="baseline"
+              gap="small"
+              class="drop-menu-heading"
+              role="presentation"
+              :title="row.raw.detail || undefined"
+            >
+              <Flex tag="span" class="drop-menu-heading-label">{{ row.title }}</Flex>
+              <Flex v-if="row.raw.detail" tag="span" class="drop-menu-heading-detail">{{ row.raw.detail }}</Flex>
+            </Flex>
             <Button
               v-else
               unstyled
@@ -123,6 +138,8 @@ defineExpose({ show, hide, open: isOpen });
                   'drop-menu-item-danger': row.raw.danger,
                   'drop-menu-item-disabled': row.raw.disabled,
                   'drop-menu-item-back': row.raw.back,
+                  'drop-menu-item-indent-1': row.raw.indent === 1,
+                  'drop-menu-item-indent-2': row.raw.indent === 2,
                 },
               ]"
               :role="row.raw.role || role"
@@ -263,6 +280,32 @@ defineExpose({ show, hide, open: isOpen });
 .drop-menu-item[aria-expanded='true'] {
   background: var(--hover);
   outline: none;
+}
+/* An item under a heading steps in by 12px for each level */
+.drop-menu-item-indent-1 {
+  padding-left: 22px;
+}
+.drop-menu-item-indent-2 {
+  padding-left: 34px;
+}
+/* A heading row labels the items after it and is not one of them */
+.drop-menu-heading {
+  min-width: 0;
+  max-width: 300px;
+  padding: 4px 10px 3px;
+  font-size: var(--fs-xs);
+  color: var(--text-dim);
+  white-space: nowrap;
+}
+.drop-menu-heading-label {
+  flex-shrink: 0;
+  color: var(--text);
+  font-weight: 700;
+}
+.drop-menu-heading-detail {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 .drop-menu-item-disabled {
   color: var(--text-dim);

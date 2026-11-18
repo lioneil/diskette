@@ -80,3 +80,30 @@ describe('DropMenu scrim', () => {
     expect(body.querySelector('.scrim')).toBeNull();
   });
 });
+
+describe('DropMenu heading and indent', () => {
+  it('draws a heading row with its label and detail, outside the menu items', async () => {
+    const body = await open([
+      { heading: true, label: 'Ticket', detail: 'DEV-0001.md' },
+      { key: 'a', label: 'A' },
+    ]);
+    const heading = body.querySelector('.drop-menu-heading');
+    expect(heading).not.toBeNull();
+    expect(heading.querySelector('.drop-menu-heading-label').textContent).toBe('Ticket');
+    expect(heading.querySelector('.drop-menu-heading-detail').textContent).toBe('DEV-0001.md');
+    expect(heading.getAttribute('role')).not.toMatch(/^menuitem/);
+    expect(heading.hasAttribute('tabindex')).toBe(false);
+    expect(body.querySelectorAll('[role^="menuitem"]')).toHaveLength(1);
+  });
+
+  it('indents an item by its indent', async () => {
+    const body = await open([
+      { key: 'a', label: 'A' },
+      { key: 'b', label: 'B', indent: 1 },
+      { key: 'c', label: 'C', indent: 2 },
+    ]);
+    const items = [...body.querySelectorAll('.drop-menu-item')];
+    expect(items.map((el) => el.classList.contains('drop-menu-item-indent-1'))).toEqual([false, true, false]);
+    expect(items.map((el) => el.classList.contains('drop-menu-item-indent-2'))).toEqual([false, false, true]);
+  });
+});
