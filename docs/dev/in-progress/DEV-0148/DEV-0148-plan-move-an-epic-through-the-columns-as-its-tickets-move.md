@@ -389,25 +389,25 @@ The board shows the rule where a move starts and moves the epic card with the ti
 
 ## User Testing Guide
 
-*Needs you: nothing.*
+*Needs you: the drags in Walkthrough steps 2, 4, 6 and 12, with a real pointer: the agent's synthetic drags did not register over an empty part of a lane, for ordinary cards too.*
 
 ### Setup
 
 1. Make a scratch copy of the repository on the branch: `rm -rf /tmp/dk-guide && cp -r /storage/development/lioneil/diskette /tmp/dk-guide && cd /tmp/dk-guide && git checkout -q feature/DEV-0148-epic-follows-tickets && make build`.
-2. In `/tmp/dk-guide`, create the test tickets: `./diskette new "Guide epic" --type epic` (note its code as E1), `./diskette new "Guide one" --parent E1` (T1), `./diskette new "Guide two" --parent E1 --column todo` (T2), `./diskette new "Guide empty" --type epic` (E2).
-3. Run `./diskette serve` in the foreground and open the URL it prints in Chrome at 1440 px wide; open Settings and turn on "Show epics on the board".
+2. In `/tmp/dk-guide`, create the test tickets. Each command prints the new ticket's code first; this guide calls them E1, T1, T2, E2 (and T3 later), so wherever a command or step names one, type the code that was printed for it. Run `./diskette new "Guide epic" --type epic` (E1), `./diskette new "Guide one" --parent <E1>` (T1), `./diskette new "Guide two" --parent <E1> --column todo` (T2), `./diskette new "Guide empty" --type epic` (E2).
+3. Run `./diskette serve` in the foreground and open the URL it prints in Chrome at 1440 px wide; open Settings and turn on "Show epics on the board", then type `Guide` in the "Filter by code or title" field, so the board shows only the guide's cards among the copy's other tickets.
 
 ### Walkthrough *(covers VP-1, VP-2, VP-3, VP-4, VP-5)*
 
 1. `grep -A2 started .diskette/config.yml` in `/tmp/dk-guide` shows nothing, since this repository's config has no `started:` key, and E1's card is in Backlog: its tickets are in Backlog and Todo, and the default counts In progress and Review as started.
 2. Drag T1 to In progress: E1's card moves to In progress at once, and the toast reads "Moved T1 to in-progress".
 3. Open E1 in the drawer and press `M`: In progress is chosen, every other lane is greyed out, and hovering one shows "Follows its tickets". Press Escape.
-4. Drag E1's card toward Todo and release it there: the card stays in In progress at the place it had, a toast reads "E1 follows its tickets", and no "Moved E1 within in-progress" toast follows.
+4. Drag E1's card onto the Todo lane and release it over that lane: the card stays in In progress at the place it had, a toast reads "E1 follows its tickets", and no "Moved E1 within in-progress" toast follows.
 5. Focus E1's card and press Alt+ArrowLeft: the card stays, and the live region reads "E1 follows its tickets". Press Alt+ArrowDown: E1 moves down within In progress.
 6. Drag E2's card to Review: it moves, since it has no tickets.
 7. In a second terminal in `/tmp/dk-guide`, run `./diskette move E1 todo; echo $?`: it prints `error: E1 follows its tickets`, `hint: move its tickets instead` and `2`.
-8. Run `./diskette move T1 done && ./diskette move T2 done`: on the board E1's card moves to Done with no reload, and the Planning page's Epics card shows E1 done.
-9. Run `./diskette new "Guide three" --parent E1`: E1 moves back to In progress on the board.
+8. Run `./diskette move T1 done && ./diskette move T2 done`: on the board E1's card moves to Done with no reload, and on the Planning page the Epics card lists E1 under its Done heading (open Done to see it).
+9. Back on the board, without reloading, run `./diskette new "Guide three" --parent <E1>` (T3): E1's card moves back to In progress within a second or two.
 10. Archive E1 from its drawer's More actions menu, then run `./diskette move T3 done` for the new ticket (its code was printed in step 9): E1 stays archived (`./diskette find E1` prints `archived`).
 11. Run `./diskette move E1 todo`: it succeeds, and `./diskette find E1` prints `done`, the column its tickets give.
 12. Run `./diskette move T3 backlog` (E1 returns to In progress), switch to the dark theme and narrow the window to 390 px. Open E1 in the drawer and press `M`: In progress is chosen and the other lanes are greyed out and readable. Press Escape, then drag E1's card toward Todo: the toast "E1 follows its tickets" reads clearly, and the page has no sideways scroll.
