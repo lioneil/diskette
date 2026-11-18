@@ -402,7 +402,7 @@ The board shows the rule where a move starts and moves the epic card with the ti
 1. `grep -A2 started .diskette/config.yml` in `/tmp/dk-guide` shows nothing, since this repository's config has no `started:` key, and E1's card is in Backlog: its tickets are in Backlog and Todo, and the default counts In progress and Review as started.
 2. Drag T1 to In progress: E1's card moves to In progress at once, and the toast reads "Moved T1 to in-progress".
 3. Open E1 in the drawer and press `M`: In progress is chosen, every other lane is greyed out, and hovering one shows "Follows its tickets". Press Escape.
-4. Drag E1's card toward Todo: the card stays in In progress and a toast reads "E1 follows its tickets".
+4. Drag E1's card toward Todo and release it there: the card stays in In progress at the place it had, a toast reads "E1 follows its tickets", and no "Moved E1 within in-progress" toast follows.
 5. Focus E1's card and press Alt+ArrowLeft: the card stays, and the live region reads "E1 follows its tickets". Press Alt+ArrowDown: E1 moves down within In progress.
 6. Drag E2's card to Review: it moves, since it has no tickets.
 7. In a second terminal in `/tmp/dk-guide`, run `./diskette move E1 todo; echo $?`: it prints `error: E1 follows its tickets`, `hint: move its tickets instead` and `2`.
@@ -410,7 +410,7 @@ The board shows the rule where a move starts and moves the epic card with the ti
 9. Run `./diskette new "Guide three" --parent E1`: E1 moves back to In progress on the board.
 10. Archive E1 from its drawer's More actions menu, then run `./diskette move T3 done` for the new ticket (its code was printed in step 9): E1 stays archived (`./diskette find E1` prints `archived`).
 11. Run `./diskette move E1 todo`: it succeeds, and `./diskette find E1` prints `done`, the column its tickets give.
-12. Switch to the dark theme and narrow the window to 390 px; repeat steps 3 and 4 on E1 after moving T3 back with `./diskette move T3 backlog`: the greyed rows, the hint and the toast read clearly, with no sideways scroll.
+12. Run `./diskette move T3 backlog` (E1 returns to In progress), switch to the dark theme and narrow the window to 390 px. Open E1 in the drawer and press `M`: In progress is chosen and the other lanes are greyed out and readable. Press Escape, then drag E1's card toward Todo: the toast "E1 follows its tickets" reads clearly, and the page has no sideways scroll.
 
 ### Cleanup
 
