@@ -17,11 +17,39 @@ import (
 // Every file the move will write is rendered first, so a file that refuses to be rewritten fails the
 // move before anything is renamed or written.
 func (s *Service) Move(code, column string, pos *int) (api.Ticket, error) {
-	err := s.mutate(func() error { return s.move(code, column, pos) })
+	err := s.mutate(func() error {
+		if err := s.checkColumn(column); err != nil {
+			return err
+		}
+		if err := s.follows(code, column); err != nil {
+			return err
+		}
+		return s.move(code, column, pos)
+	})
 	if err != nil {
 		return api.Ticket{}, err
 	}
 	return s.Get(code)
+}
+
+// follows refuses to put an epic in a column its tickets do not give. It lets through a ticket that is not an epic,
+// a move into the epic's own column, and a move out of or into a hidden column.
+func (s *Service) follows(code, column string) error {
+	t, err := s.Get(code)
+	if err != nil {
+		return err
+	}
+	if t.Type != "epic" || t.Column == column || s.cfg.IsHidden(t.Column) || s.cfg.IsHidden(column) {
+		return nil
+	}
+	list, err := s.ix.List(index.Query{All: true})
+	if err != nil {
+		return err
+	}
+	if target, ok := epicColumn(s.cfg, childColumns(s.cfg, list, code)); ok && target != column {
+		return fail.New(fail.Validation, code+" follows its tickets", "move its tickets instead")
+	}
+	return nil
 }
 
 // move is the body of Move, run inside mutate.

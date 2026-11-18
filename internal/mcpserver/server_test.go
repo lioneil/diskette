@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"context"
 	"encoding/json"
+	"fmt"
 	"io"
 	"os"
 	"path/filepath"
@@ -262,6 +263,20 @@ func TestTicketMovePlacesATicketAmongTheColumn(t *testing.T) {
 	list, _ := found.([]any)
 	if isError || len(list) != 3 || list[0].(map[string]any)["code"] != "ABC-0003" {
 		t.Errorf("search: %v", found)
+	}
+}
+
+func TestTicketMoveRefusesAnEpicWithTickets(t *testing.T) {
+	_, cs := connect(t)
+	if got, isError := call(t, cs, "ticket_create", map[string]any{"title": "Checkout", "type": "epic"}); isError {
+		t.Fatalf("epic: %v", got)
+	}
+	if got, isError := call(t, cs, "ticket_create", map[string]any{"title": "Card form", "parent": "ABC-0001"}); isError {
+		t.Fatalf("child: %v", got)
+	}
+	got, isError := call(t, cs, "ticket_move", map[string]any{"code": "ABC-0001", "column": "todo"})
+	if !isError || !strings.Contains(fmt.Sprint(got), "ABC-0001 follows its tickets") {
+		t.Errorf("got %v (error %v)", got, isError)
 	}
 }
 

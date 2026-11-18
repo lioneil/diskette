@@ -3082,3 +3082,67 @@ func TestAnEpicThatCannotMoveIsReportedAndTheTicketStillMoves(t *testing.T) {
 		t.Errorf("warnings: %v", warned)
 	}
 }
+
+func TestMovingAnEpicWithTicketsIsRefused(t *testing.T) {
+	s := setup(t)
+	e, err := s.Create(NewTicket{Title: "E", Type: "epic"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	a, err := s.Create(NewTicket{Title: "A", Parent: e.Code})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if e.Code != "ABC-0001" {
+		t.Fatalf("epic code %s", e.Code)
+	}
+	_, err = s.Move(e.Code, "todo", nil)
+	if err == nil {
+		t.Fatal("refusal: the move succeeded")
+	}
+	if f := fail.As(err); f.Kind != fail.Validation || f.Message != "ABC-0001 follows its tickets" || f.Hint != "move its tickets instead" {
+		t.Fatalf("refusal: %v", err)
+	}
+	if got, _ := s.Get(e.Code); got.Hash != e.Hash {
+		t.Error("the refused move changed the epic")
+	}
+	if _, err := s.Move(e.Code, "nowhere", nil); err == nil || !strings.Contains(fail.As(err).Message, "not valid") {
+		t.Errorf("unknown column: %v", err)
+	}
+	zero := 0
+	if _, err := s.Move(e.Code, "backlog", &zero); err != nil {
+		t.Errorf("reorder: %v", err)
+	}
+	if _, err := s.Move(a.Code, "done", nil); err != nil {
+		t.Fatal(err)
+	}
+	if got, _ := s.Get(e.Code); got.Column != "done" {
+		t.Fatalf("epic in %s", got.Column)
+	}
+	dev := filepath.Join(s.cfg.Dir, "docs", "dev")
+	if err := os.Rename(filepath.Join(dev, "done", e.Code), filepath.Join(dev, "todo", e.Code)); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := s.Refresh(); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := s.Move(e.Code, "review", nil); err == nil || fail.As(err).Message != "ABC-0001 follows its tickets" {
+		t.Errorf("out of line epic to review: %v", err)
+	}
+	if _, err := s.Move(e.Code, "done", nil); err != nil {
+		t.Errorf("out of line epic to its column: %v", err)
+	}
+	if _, err := s.Archive(e.Code); err != nil {
+		t.Errorf("archive: %v", err)
+	}
+	if got, err := s.Move(e.Code, "todo", nil); err != nil || got.Column != "done" {
+		t.Errorf("restore: %v, in %s", err, got.Column)
+	}
+	g, err := s.Create(NewTicket{Title: "G", Type: "epic"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := s.Move(g.Code, "review", nil); err != nil {
+		t.Errorf("epic without tickets: %v", err)
+	}
+}
