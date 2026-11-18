@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createTicket, editTicket, moveTicket } from '@/api/tickets.js';
+import { useAnnounce } from '@/composables/useAnnounce.js';
 import { useBoardView } from '@/composables/useBoardView.js';
 import { useBoard } from '@/composables/useBoard.js';
 import { useMeta } from '@/composables/useMeta.js';
@@ -343,5 +344,71 @@ describe('the resolved time of a moved card', () => {
   it('keeps the resolved time of a card moved between resolved lanes', () => {
     useTicketWrites().move('ABC-0003', 'done', null);
     expect(find('ABC-0003').resolved).toBe('2020-01-01T00:00:00.000Z');
+  });
+});
+
+describe('the epic of a moved card', () => {
+  const lanes = [
+    { name: 'backlog' },
+    { name: 'todo' },
+    { name: 'in-progress', started: true },
+    { name: 'review', started: true },
+    { name: 'done', resolved: true },
+    { name: 'archived', resolved: true, hidden: true },
+  ];
+  const find = (code) => useBoard().tickets.value.find((t) => t.code === code);
+  let answer;
+
+  // Sets the board to an epic E in epicColumn, with a child A in review and a child B in done.
+  const setup = (epicColumn = 'in-progress') => {
+    answer = {};
+    vi.resetAllMocks();
+    useMeta().meta.value = { columns: lanes };
+    useBoard().tickets.value = [
+      { ...card('E', epicColumn, 1), type: 'epic' },
+      { ...card('A', 'review', 2), parent: 'E' },
+      { ...card('B', 'done', 3), parent: 'E', resolved: '2020-01-01T00:00:00.000Z' },
+      card('F', 'todo', 4),
+    ];
+    useAnnounce().message.value = '';
+    moveTicket.mockImplementation(() => new Promise((resolve, reject) => Object.assign(answer, { resolve, reject })));
+  };
+
+  afterEach(async () => {
+    answer.resolve?.({ code: 'ABC-0000' });
+    await Promise.resolve();
+  });
+
+  it('moves with the last ticket that finishes, and says so once the server accepts', async () => {
+    setup();
+    const moving = useTicketWrites().move('A', 'done', null);
+    expect(find('E').column).toBe('done');
+    expect(find('E').resolved).toBeTypeOf('string');
+    expect(useAnnounce().message.value).not.toBe('E moved to Done');
+    answer.resolve(card('A', 'done', 2));
+    await moving;
+    await vi.waitFor(() => expect(useAnnounce().message.value).toBe('E moved to Done'));
+  });
+
+  it('goes back to its column and says nothing when the server refuses', async () => {
+    setup();
+    const moving = useTicketWrites().move('A', 'done', null);
+    answer.reject(new Error('refused'));
+    await moving;
+    expect(find('E').column).toBe('in-progress');
+    expect(find('E')).not.toHaveProperty('resolved');
+    expect(useAnnounce().message.value).not.toBe('E moved to Done');
+  });
+
+  it('leaves an archived epic alone', () => {
+    setup('archived');
+    useTicketWrites().move('A', 'done', null);
+    expect(find('E').column).toBe('archived');
+  });
+
+  it('patches no other card for a ticket with no parent', () => {
+    setup();
+    useTicketWrites().move('F', 'done', null);
+    expect(find('E').column).toBe('in-progress');
   });
 });
