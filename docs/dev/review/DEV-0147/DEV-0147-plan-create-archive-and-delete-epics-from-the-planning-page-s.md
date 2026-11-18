@@ -401,7 +401,7 @@ The two fixes found on the page. Each is independent of the menu and testable on
 
 - [x] **Unit** · `web/tests/usePlanningFilter.test.js` without `clearAll`'s test.
 - [x] **Feature** · `web/tests/PlanningMainWindow.test.js` "shows no message above the groups when nothing matches".
-- [ ] **Verification** · Spec VP-5. Re-verify AC-24 and AC-25 after Task 9. Earlier run: AC-23: pass (VP-5). AC-24: pass (VP-5). AC-25: pass (VP-5). 2026-11-18: no block above the groups and each group with tickets says "No tickets match"; every row gap 12 px at 1440 and 390 px in both themes; "Title is required" and "Points are a whole number" under their fields; web suite 1513 passed.
+- [x] **Verification** · Spec VP-5. AC-23: pass (VP-5). AC-24: pass (VP-5). AC-25: pass (VP-5). 2026-11-18, after Task 9 and the shared hint and error line: every field, select or text, has a 16 px line; no field moves (0 px) when "Title is required" or "Points are a whole number" appears, at 1440 and 390 px, light and dark; web suite 1547 passed.
 
 ##### Manual *(covers VP-5)*
 
@@ -432,18 +432,18 @@ The outline rail's list becomes the board's one menu. It ships on its own: the d
 - Consumes: `useOutline(scroller): { headings: Ref<{ text: string, level: number }[]>, groups: Ref<{ label: string, file: string, items: number[] }[]>, active: Ref<number>, LEAST: number, go: (n: number) => void }`; the `DropMenu` handle `{ show(el, from?, at?: { x, y } | null): Promise<void>, hide(): void, open: boolean }`.
 - Produces: item fields `heading: boolean`, `detail: string`, `indent: 0 | 1 | 2`; `useOutlineMenu(scroller, menu, track) => { shown, items, pick, onPointerenter, onPointerleave, onKeydown }`, where `items` per group is `{ heading: true, label: g.label, detail: g.file }`, then `{ key: String(n), label: headings[n].text, indent: level - 1 clamped to 0..2, role: 'menuitemradio', checked: n === active }` for each of its headings, and `{ separator: true }` between groups; `pick(key)` calls `go(Number(key))`.
 
-- [ ] **Step 1: Write the failing tests.** `web/tests/useDropMenu.test.js`: "skips heading rows with the arrows, Home and End"; "never picks a heading row". `web/tests/DropMenu.test.js`: "draws a heading row with its label and detail, outside the menu's items" (the row is not a `menuitem` and has no `tabindex`); "indents an item by its indent". `web/tests/useOutlineMenu.test.js`: "builds a heading row per group, its headings indented by level, and separators between groups"; "checks the heading in view"; "picks a heading by its index in the outline" (the breaking case above); "opens the menu at the rail on pointer enter and closes it after the pointer leaves the rail and the menu"; "opens it from Enter, Space and the Down arrow on the focused rail". Run them against stubs and watch each fail at an assertion.
-- [ ] **Step 2: Implement `DropMenu`'s heading and indent.** The heading row's look moves from `OutlineRail.vue`'s group head (`padding: 4px 8px 3px`, `font-size: var(--fs-xs)`, label bold in `--text`, detail dim with an ellipsis), adjusted to `DropMenu`'s row padding; an indent step is 12 px.
-- [ ] **Step 3: Implement `useOutlineMenu` and rebuild `OutlineRail.vue` on it.** The menu opens at the rail's top left (`at` from the track's rect), as the popover sits today; the close waits about 200 ms after the pointer leaves both, so moving from the rail into the menu keeps it open. Delete the old list markup and styles.
-- [ ] **Step 4: Run the tests.** The three files, then `npm test` and `npm run lint` from `web/`: all pass.
-- [ ] **Step 5: Check in the browser.** A ticket with headings in the drawer, DEV-0094 for one, at 1440 px, light and dark: hover, the keyboard, a pick into a closed document, the heading in view checked, and an outline row's height and padding against an epic menu row's on the Planning page. Check what the rail does at 390 px today and keep it.
-- [ ] **Step 6: Commit.** `refactor(web): list the drawer's outline in the shared drop menu`
+- [x] **Step 1: Write the failing tests.** `web/tests/useDropMenu.test.js`: "skips heading rows with the arrows, Home and End"; "never picks a heading row". `web/tests/DropMenu.test.js`: "draws a heading row with its label and detail, outside the menu's items" (the row is not a `menuitem` and has no `tabindex`); "indents an item by its indent". `web/tests/useOutlineMenu.test.js`: "builds a heading row per group, its headings indented by level, and separators between groups"; "checks the heading in view"; "picks a heading by its index in the outline" (the breaking case above); "opens the menu at the rail on pointer enter and closes it after the pointer leaves the rail and the menu"; "opens it from Enter, Space and the Down arrow on the focused rail". Run them against stubs and watch each fail at an assertion.
+- [x] **Step 2: Implement `DropMenu`'s heading and indent.** The heading row's look moves from `OutlineRail.vue`'s group head (`padding: 4px 8px 3px`, `font-size: var(--fs-xs)`, label bold in `--text`, detail dim with an ellipsis), adjusted to `DropMenu`'s row padding; an indent step is 12 px.
+- [x] **Step 3: Implement `useOutlineMenu` and rebuild `OutlineRail.vue` on it.** The menu opens at the rail's top left (`at` from the track's rect), as the popover sits today; the close waits about 200 ms after the pointer leaves both, so moving from the rail into the menu keeps it open. Delete the old list markup and styles.
+- [x] **Step 4: Run the tests.** The three files, then `npm test` and `npm run lint` from `web/`: all pass.
+- [x] **Step 5: Check in the browser.** A ticket with headings in the drawer, DEV-0094 for one, at 1440 px, light and dark: hover, the keyboard, a pick into a closed document, the heading in view checked, and an outline row's height and padding against an epic menu row's on the Planning page. Check what the rail does at 390 px today and keep it.
+- [x] **Step 6: Commit.** `refactor(web): list the drawer's outline in the shared drop menu`
 
 ### Testing
 
-- [ ] **Unit** · `web/tests/useDropMenu.test.js`, `web/tests/DropMenu.test.js`, `web/tests/useOutlineMenu.test.js`.
-- [ ] **Feature** · N/A: the drawer's outline has no feature test today; the browser check stands in.
-- [ ] **Verification** · Spec VP-6.
+- [x] **Unit** · `web/tests/useDropMenu.test.js`, `web/tests/DropMenu.test.js`, `web/tests/useOutlineMenu.test.js`.
+- [x] **Feature** · N/A: the drawer's outline has no feature test today; the browser check stands in.
+- [x] **Verification** · Spec VP-6. 2026-11-18, headless Chrome at 1440 px, light and dark: AC-27, AC-28, AC-29, AC-30, AC-31: pass (VP-6). Outline item 29.59 px, the same as the New ticket Sprint menu's icon-less item, padding 7px 10px as the epic menu's; the menu is 300 px on a wide drawer and 240 px on a 280 px one; the rail reads Outline with aria-haspopup menu and aria-expanded; other menus unchanged.
 
 ##### Manual *(covers VP-6)*
 
@@ -458,7 +458,7 @@ The outline rail's list becomes the board's one menu. It ships on its own: the d
 
 ## User Testing Guide
 
-*Rehearsed 2026-11-18: driven once, every step passed; the wording of steps 4, 5 and 13 corrected to what the drive saw.*
+*Rehearsed 2026-11-18: driven once, every step passed; the wording of steps 4, 5 and 13 corrected to what the drive saw. Steps 16 and 17, rewritten for the modal's field lines and the outline menu, driven again and passed.*
 *Needs you: nothing.*
 
 ### Setup
