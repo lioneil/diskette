@@ -4,11 +4,11 @@ type: feature
 priority: Medium
 reporter: lioneil
 labels: [web]
-points: 5
+points: 8
 parent: DEV-0017
 sprint: SPRINT-0005
 created: 2026-11-08T23:52:04+08:00
-updated: 2026-11-18T10:04:25+08:00
+updated: 2026-11-18T10:08:23+08:00
 links: {relates: [DEV-0146]}
 rank: 18563
 ---
@@ -36,7 +36,8 @@ As someone planning a sprint, I want to archive and delete epics and add tickets
 5. [ ] Delete permanently is enabled only for an epic with no tickets; with tickets it is disabled with the reason "Move its tickets to another epic first". Once confirmed it deletes the epic and toasts "Deleted DEV-0094".
 6. [ ] Editing an epic's title, description or fields is Open, which shows it in the ticket drawer.
 7. [ ] Added 2026-11-18: with a search or filters that match nothing, the Planning page shows no "No tickets match" block above the groups; each group with rows says it.
-8. [ ] Added 2026-11-18: the New ticket modal's rows of fields are 12 px apart; Title and Points show an error line only while they have an error.
+8. [ ] Added 2026-11-18: every field of the New ticket modal, select or text, keeps a line for its hint or error, so the rows are evenly spaced and nothing moves when an error appears.
+9. [ ] Added 2026-11-18: the ticket drawer's outline rail lists its headings in the shared drop menu, rows as tight as every other menu's.
 
 ### Feature checklist
 

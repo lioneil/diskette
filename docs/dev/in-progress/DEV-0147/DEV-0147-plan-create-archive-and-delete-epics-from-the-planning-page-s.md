@@ -86,6 +86,21 @@
   - Shared defaults: no default changes; `SelectButton.vue` is unchanged, so its other caller `TicketLinks.vue` is unaffected.
   - Tests: `web/tests/useNewTicketModal.test.js` and any test that queries the modal's select markup (`nt-<field>` ids, `aria-labelledby`) keep passing.
 
+- Modify: `web/src/components/containers/DropMenu.vue` and `web/src/composables/useDropMenu.js`: two more item fields, `heading` and `indent`. Added 2026-11-18 from the user's review.
+  - Reuse: the `separator` item, which the arrows, `rowIndex` and a pick already skip, is the model for `heading`; the outline's group head style in `OutlineRail.vue` (`.outline-rail-group-head`, `.outline-rail-group-label`, `.outline-rail-group-file`) is the model for the heading row's look, moved into `DropMenu.vue` as `drop-menu-heading`, `drop-menu-heading-label`, `drop-menu-heading-detail`.
+  - Events and docs: the `MenuItem` typedef in `useDropMenu.js` gains `@property {boolean} [heading]` and `@property {string} [detail]` and `@property {number} [indent]`; the comment at the top of `DropMenu.vue` names both.
+  - Classes: `drop-menu-heading`, `drop-menu-heading-label`, `drop-menu-heading-detail`, `drop-menu-item-indent-1`, `drop-menu-item-indent-2`, each searched in `web/src` and unused.
+  - Shared defaults: no default changes; an item without the new fields draws as today, so every other menu is unchanged.
+  - Tests: `web/tests/DropMenu.test.js` and `web/tests/useDropMenu.test.js`; core (the arrows' and a pick's rules).
+- Create: `web/src/composables/useOutlineMenu.js`: the outline's menu items from `useOutline()`, the pick that scrolls to a heading, and the rail's hover and key handlers that open and close the `DropMenu`.
+  - Reuse: `useOutline(scroller)` in `web/src/composables/useOutline.js` (`headings`, `groups`, `active`, `LEAST`, `go`); the `show(el, from, at)` and `hide()` the `DropMenu` exposes, as `useContextMenu.js` calls `show` with a point.
+  - Composable state: per call; the close delay is a timer released with `onScopeDispose`.
+  - Tests: new `web/tests/useOutlineMenu.test.js`; core (the items and the hover rule).
+- Modify: `web/src/components/document/OutlineRail.vue`: keeps the `nav`, the track and its marks; replaces the hand-built `Sheet`, group `Flex`es and heading `Button`s with one `DropMenu` fed by `useOutlineMenu`, and drops their styles.
+  - Tier and composition: a molecule: `Block`, `Flex` (the track, its existing gaps), `DropMenu`.
+  - Classes: removes `outline-rail-popover`, `outline-rail-group`, `outline-rail-group-head`, `outline-rail-group-label`, `outline-rail-group-file`, `outline-rail-heading` and their level and active classes.
+  - Tests: through `web/tests/useOutlineMenu.test.js` and the browser; peripheral.
+
 ## Traceability
 
 | Story | Criteria | VP | Task or test |
@@ -99,7 +114,8 @@
 | US-9 | AC-17 | VP-1 | Task 1, `internal/domain/domain_test.go` |
 | US-11 | AC-20, AC-21, AC-26 | VP-2, VP-3 | Task 4, Task 5 and Task 6, browser check at 760 and 390 px |
 | US-12 | AC-23 | VP-5 | Task 7, `web/tests/PlanningMainWindow.test.js` |
-| US-13 | AC-24, AC-25 | VP-5 | Task 8, browser check |
+| US-13 | AC-24, AC-25 | VP-5 | Task 9, `web/tests/SelectField.test.js`, browser check |
+| US-14 | AC-27, AC-28, AC-29, AC-30, AC-31 | VP-6 | Task 10, `web/tests/DropMenu.test.js`, `web/tests/useDropMenu.test.js`, `web/tests/useOutlineMenu.test.js` |
 
 ## Phase 1: Refuse to delete an epic that tickets name
 
@@ -374,12 +390,12 @@ The two fixes found on the page. Each is independent of the menu and testable on
 - Consumes: `makeControlProps()` returning `label`, `hint`, `errorMessages`, `hideDetails` (`false` keeps the line, `'auto'` shows it only with a message, `true` never renders it) and `disabled`; `makeItemsProps(overrides?)` returning `items`, `itemTitle`, `itemValue`; `useControlDetails(props): { hasDetails, reservesDetails }`; `DropMenu` props `items`, `role`, `keepOpen`, `name`, emits `pick(key)` and `step(key)`, slots `trigger({ open, toggle, keys })`, `type({ item })`, `priority({ item })`; `SelectButton` props `value`, `expanded`, `disabled`, default slot for the lead glyph.
 - Produces: `<SelectField label items value name disabled hint error-messages hide-details @pick @step>` with slots `prepend`, `type`, `priority`.
 
-- [ ] **Step 1: Write the tests.** `web/tests/SelectField.test.js`: "keeps an empty 16 px line for the hint or error by default" (a `.select-field-details-reserved` block is rendered with no message); "renders no line with hide-details" ; "shows an error in the line and marks the button invalid" (`error-messages="Pick one"`: the text shows and the button has `aria-invalid="true"` and `aria-describedby` naming the message's id); "shows the hint while there is no error"; "names the button with the label and the value" (`aria-labelledby` lists the label's id and the button's id); "emits pick with the item's key". Run them against a stub `SelectField.vue` that renders only its `SelectButton` and watch them fail at an assertion.
-- [ ] **Step 2: Implement `SelectField.vue`.** Mirror `TextField.vue`'s template order (label, field, details) and its details style; move the select markup from `NewTicketModal.vue` into it unchanged in behaviour.
-- [ ] **Step 3: Use it in the modal.** Remove `hide-details="auto"` from the Title and Points `TextField`s; replace each hand-built select with a `SelectField`, keeping its id, its lead glyph in `prepend`, and the `type` and `priority` slots.
-- [ ] **Step 4: Run the tests.** `npx vitest run tests/SelectField.test.js tests/useNewTicketModal.test.js`, then `npm test` and `npm run lint` from `web/`: all pass.
-- [ ] **Step 5: Check in the browser.** At 1440 and 390 px, light and dark: every field has the line; measure each field's top before and after Create with an empty Title, and after Points -1 with a title: no field moves; the arrows on a closed select still change its value.
-- [ ] **Step 6: Commit.** `fix(web): keep a hint and error line under every field of the New ticket modal`
+- [x] **Step 1: Write the tests.** `web/tests/SelectField.test.js`: "keeps an empty 16 px line for the hint or error by default" (a `.select-field-details-reserved` block is rendered with no message); "renders no line with hide-details" ; "shows an error in the line and marks the button invalid" (`error-messages="Pick one"`: the text shows and the button has `aria-invalid="true"` and `aria-describedby` naming the message's id); "shows the hint while there is no error"; "names the button with the label and the value" (`aria-labelledby` lists the label's id and the button's id); "emits pick with the item's key". Run them against a stub `SelectField.vue` that renders only its `SelectButton` and watch them fail at an assertion.
+- [x] **Step 2: Implement `SelectField.vue`.** Mirror `TextField.vue`'s template order (label, field, details) and its details style; move the select markup from `NewTicketModal.vue` into it unchanged in behaviour.
+- [x] **Step 3: Use it in the modal.** Remove `hide-details="auto"` from the Title and Points `TextField`s; replace each hand-built select with a `SelectField`, keeping its id, its lead glyph in `prepend`, and the `type` and `priority` slots.
+- [x] **Step 4: Run the tests.** `npx vitest run tests/SelectField.test.js tests/useNewTicketModal.test.js`, then `npm test` and `npm run lint` from `web/`: all pass.
+- [x] **Step 5: Check in the browser.** At 1440 and 390 px, light and dark: every field has the line; measure each field's top before and after Create with an empty Title, and after Points -1 with a title: no field moves; the arrows on a closed select still change its value.
+- [x] **Step 6: Commit.** `fix(web): keep a hint and error line under every field of the New ticket modal`
 
 ### Testing
 
@@ -396,6 +412,50 @@ The two fixes found on the page. Each is independent of the menu and testable on
 5. Type a title, enter -1 in Points and press Create: expect "Points are a whole number" in the line under Points, from the modal's own check, no field moving, and no ticket created.
 6. Stop serve with Ctrl+C. Cleanup: `rm -rf /tmp/dk-board`.
 
+## Phase 4: The drawer's outline on `DropMenu`
+
+The outline rail's list becomes the board's one menu. It ships on its own: the drawer keeps working with the old list until this phase lands.
+
+### Task 10: `DropMenu` heading rows and indents, and the outline on them
+
+**Kind:** core (the arrows' and a pick's rules in `useDropMenu`, and the outline's items and hover rule)
+**Breaking cases:** a menu whose first row is a heading must put the first arrow-down on the first item, never on the heading (targets the skip rule); with three groups, picking the second group's fourth heading must call `go` with that heading's index in `headings`, which is not 4 (targets mixing a row's place with a heading's index)
+
+**Files:**
+
+- Modify: `web/src/components/containers/DropMenu.vue`, `web/src/composables/useDropMenu.js`, `web/src/components/document/OutlineRail.vue`
+- Create: `web/src/composables/useOutlineMenu.js`
+- Test: `web/tests/DropMenu.test.js`, `web/tests/useDropMenu.test.js`, `web/tests/useOutlineMenu.test.js`
+
+**Interfaces:**
+
+- Consumes: `useOutline(scroller): { headings: Ref<{ text: string, level: number }[]>, groups: Ref<{ label: string, file: string, items: number[] }[]>, active: Ref<number>, LEAST: number, go: (n: number) => void }`; the `DropMenu` handle `{ show(el, from?, at?: { x, y } | null): Promise<void>, hide(): void, open: boolean }`.
+- Produces: item fields `heading: boolean`, `detail: string`, `indent: 0 | 1 | 2`; `useOutlineMenu(scroller, menu, track) => { shown, items, pick, onPointerenter, onPointerleave, onKeydown }`, where `items` per group is `{ heading: true, label: g.label, detail: g.file }`, then `{ key: String(n), label: headings[n].text, indent: level - 1 clamped to 0..2, role: 'menuitemradio', checked: n === active }` for each of its headings, and `{ separator: true }` between groups; `pick(key)` calls `go(Number(key))`.
+
+- [ ] **Step 1: Write the failing tests.** `web/tests/useDropMenu.test.js`: "skips heading rows with the arrows, Home and End"; "never picks a heading row". `web/tests/DropMenu.test.js`: "draws a heading row with its label and detail, outside the menu's items" (the row is not a `menuitem` and has no `tabindex`); "indents an item by its indent". `web/tests/useOutlineMenu.test.js`: "builds a heading row per group, its headings indented by level, and separators between groups"; "checks the heading in view"; "picks a heading by its index in the outline" (the breaking case above); "opens the menu at the rail on pointer enter and closes it after the pointer leaves the rail and the menu"; "opens it from Enter, Space and the Down arrow on the focused rail". Run them against stubs and watch each fail at an assertion.
+- [ ] **Step 2: Implement `DropMenu`'s heading and indent.** The heading row's look moves from `OutlineRail.vue`'s group head (`padding: 4px 8px 3px`, `font-size: var(--fs-xs)`, label bold in `--text`, detail dim with an ellipsis), adjusted to `DropMenu`'s row padding; an indent step is 12 px.
+- [ ] **Step 3: Implement `useOutlineMenu` and rebuild `OutlineRail.vue` on it.** The menu opens at the rail's top left (`at` from the track's rect), as the popover sits today; the close waits about 200 ms after the pointer leaves both, so moving from the rail into the menu keeps it open. Delete the old list markup and styles.
+- [ ] **Step 4: Run the tests.** The three files, then `npm test` and `npm run lint` from `web/`: all pass.
+- [ ] **Step 5: Check in the browser.** A ticket with headings in the drawer, DEV-0094 for one, at 1440 px, light and dark: hover, the keyboard, a pick into a closed document, the heading in view checked, and an outline row's height and padding against an epic menu row's on the Planning page. Check what the rail does at 390 px today and keep it.
+- [ ] **Step 6: Commit.** `refactor(web): list the drawer's outline in the shared drop menu`
+
+### Testing
+
+- [ ] **Unit** · `web/tests/useDropMenu.test.js`, `web/tests/DropMenu.test.js`, `web/tests/useOutlineMenu.test.js`.
+- [ ] **Feature** · N/A: the drawer's outline has no feature test today; the browser check stands in.
+- [ ] **Verification** · Spec VP-6.
+
+##### Manual *(covers VP-6)*
+
+1. From `/storage/development/lioneil/diskette`, `make build`, then `./diskette serve` in the foreground; open the printed URL in Chrome at 1440 px.
+2. Open DEV-0094 in the drawer (`/dev/DEV-0094` on the board).
+3. Hover the marks in the drawer's left gutter: expect a menu like the epic menu, with "Ticket" and the file name as a heading row and the headings below it, level 2 and 3 indented, the heading in view ticked.
+4. Move the pointer from the rail into the menu: it stays open; move it away from both: it closes.
+5. Tab to the rail and press the Down arrow: the menu opens with focus on the heading in view; the arrows never stop on a heading row; press Enter on another heading: the drawer scrolls to it.
+6. Pick a heading of a closed document: the document opens and scrolls to it.
+7. On the Planning page, open an epic's menu and compare an item's height with an outline item's in DevTools: expect the same.
+8. Switch to the dark theme and repeat step 3. Stop serve with Ctrl+C.
+
 ## User Testing Guide
 
 *Rehearsed 2026-11-18: driven once, every step passed; the wording of steps 4, 5 and 13 corrected to what the drive saw.*
@@ -407,7 +467,7 @@ The two fixes found on the page. Each is independent of the menu and testable on
 2. In `/tmp/dk-guide`, create the test epics: `./diskette new "Guide epic" --type epic` (note its code as E1), `./diskette new "Guide child" --parent E1`, `./diskette new "Guide empty" --type epic` (E2), `./diskette new "Guide archived" --type epic` (E3), `./diskette new "Archived child" --parent E3` (note it as C3), `./diskette delete C3`.
 3. Run `./diskette serve` in the foreground and open the URL it prints, then the Planning page, in Chrome at 1440 px wide.
 
-### Walkthrough *(covers VP-2, VP-3, VP-4, VP-5)*
+### Walkthrough *(covers VP-2, VP-3, VP-4, VP-5, VP-6)*
 
 1. Hover E1 in the Epics card: the actions button shows on its code line, and hides when the pointer leaves.
 2. Click E1's actions button: the menu reads Open, Show only its tickets, New ticket in this epic, Copy link, Archive, Delete permanently; Delete permanently is greyed out, and hovering it shows "Move its tickets to another epic first". Press Escape: focus returns to the actions button.
@@ -425,6 +485,7 @@ The two fixes found on the page. Each is independent of the menu and testable on
 14. Resize the window to 390 px. Open the Epics sheet: every epic shows its actions button. Open one's menu: it rises as a bottom sheet. Pick Show only its tickets: the sheet closes, focus is on the Epics button and the rows show that epic's tickets.
 15. Back at 1440 px, type `zzzq` in the Planning search: no message shows above the groups, and each group with tickets says "No tickets match". Clear the search.
 16. Open New ticket: every field, Title, Type and Priority, Lane and Assignee, Points and Sprint, and Epic, has an empty line under it, and the rows are evenly spaced. Press Create with no title: "Title is required" shows in the line under Title, and nothing else in the form moves.
+17. Open DEV-0094 in the drawer and hover the marks in its left gutter: the outline opens as a menu like the epic menu, with "Ticket" and its file as a heading row and the headings indented by level, as tightly spaced as the epic menu's rows; pick a heading and the drawer scrolls to it.
 
 ### Cleanup
 

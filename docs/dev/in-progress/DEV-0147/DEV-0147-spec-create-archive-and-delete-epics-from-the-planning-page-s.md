@@ -14,6 +14,7 @@ Each epic in the Planning page's Epics card gets an actions menu: Open, Show onl
 - **In the Epics sheet, an item that opens a dialog, a modal or the drawer closes the sheet first.** The sheet's focus trap (`useFocusTrap` in `usePlanningEpicsSheet.js`) and a modal's trap would both pull focus, so the sheet closes and returns focus to the Epics button before New ticket in this epic, Archive or Delete permanently opens its modal, as New epic does through `usePlanningEpicsLayout.onSheetNew`. Open goes through the sheet's existing `onOpen`. Show only its tickets closes the sheet so the narrowed rows show. Copy link keeps the sheet open.
 - **The Planning page keeps its groups and drops the page-level no-match block.** Each group with rows already says "No tickets match" and counts "0 of N match", and keeps its Complete and + buttons; Show only its tickets on an epic with no tickets would otherwise hide the page behind one message. The toolbar's Clear and the search field's own clear remain. This amends DEV-0130's AC-32.
 - **Every field of the New ticket modal keeps a line for its hint or error,** as a Vuetify field does by default, so nothing moves when an error appears (the user, 2026-11-18). The Title and Points `TextField`s keep their default reserved line. The hand-built selects (a `ControlLabel`, a `DropMenu` and a `SelectButton` in `NewTicketModal.vue`) become a `SelectField` control in `web/src/components/controls/`, which owns its label, its menu, its button and that line, as `TextField` owns its label, input and line. Hiding the text fields' line (`hide-details="auto"`) was rejected by the user: the form moved when an error appeared.
+- **The ticket drawer's outline is a `DropMenu`** (the user, 2026-11-18): its list was drawn by hand in `OutlineRail.vue`, with its own rows and a `Flex` that kept its 12 px default gap, so it looked unlike every other menu. `DropMenu` gains a heading row (a group's label and file, which the arrows skip) and an indent for a heading's level; the heading in view is the menu's checked item; the rail opens the menu on hover, and from the keyboard as a menu button does. `OutlineRail.vue` keeps only its marks and drops its own list and row styles.
 
 ## User Stories
 
@@ -43,6 +44,8 @@ Each epic in the Planning page's Epics card gets an actions menu: Open, Show onl
 
 **US-13. As someone filing a ticket**, _I want the New ticket modal's rows of fields evenly spaced, and still when an error appears_, **so that** _the form reads as one grid and nothing jumps under my pointer_. Where: this ticket.
 
+**US-14. As someone reading a ticket in the drawer**, _I want the outline's headings in the same menu as every other menu on the board_, **so that** _the board reads as one product and the rows are as tight as the others_. Where: this ticket.
+
 ## Acceptance Criteria
 
 - AC-1: The Epics card shall give each epic, open and done, an actions button named "Actions for <code>", which opens and closes that epic's menu. (US-1)
@@ -71,6 +74,11 @@ Each epic in the Planning page's Epics card gets an actions menu: Open, Show onl
 - AC-24: The New ticket modal shall keep a 16 px line under every field, text fields and selects alike, for its hint or error, so every row of fields is the same distance from the next. (US-13)
 - AC-25: When the Title or the Points field shows an error, the New ticket modal shall show it in that field's line and leave every field where it was. (US-13)
 - AC-26: While the window is a phone's width, the epic menu shall open as a bottom sheet, as `DropMenu` does at that width. (US-11)
+- AC-27: When the pointer rests on the ticket drawer's outline rail, the drawer shall open the outline as a `DropMenu`, with each group's label and file as a heading row, each heading as an item indented by its level, and the rows spaced as every `DropMenu`'s rows are. (US-14)
+- AC-28: When the outline rail has focus and the viewer presses Enter, Space or the Down arrow, the drawer shall open the outline with focus on the heading in view. (US-14)
+- AC-29: While the outline is open, the outline shall mark the heading in view as its checked item. (US-14)
+- AC-30: When a heading is picked, the drawer shall scroll to it, opening its document first when that is closed and expanding its section when that is collapsed. (US-14)
+- AC-31: When the pointer leaves both the rail and the open outline, the drawer shall close the outline. (US-14)
 
 ## Design
 
@@ -102,6 +110,10 @@ Each epic in the Planning page's Epics card gets an actions menu: Open, Show onl
 ### Web: the New ticket modal's gaps
 
 The Title and Points `TextField`s keep their default `hideDetails: false`, which `useControlDetails.js` turns into a reserved 16 px line. `SelectField.vue` takes `makeControlProps` (`label`, `hint`, `errorMessages`, `hideDetails`, `disabled`) and `makeItemsProps` (`items`, `itemTitle`, `itemValue`, passed to its `DropMenu` as `FieldChip.vue` passes them), draws a `ControlLabel`, the `DropMenu` with a `SelectButton` trigger, and the same details line as `TextField` (`ControlErrorMessages` or `ControlHint` in a reserved block), and passes its slots through. `NewTicketModal.vue` writes one `SelectField` per select. Tested in a new `web/tests/SelectField.test.js` and the browser.
+
+### Web: the outline on `DropMenu`
+
+`DropMenu.vue` and `useDropMenu.js` take two more item fields: `heading` (a row with the item's `label` and a dimmed `detail`, drawn as the outline's group head is today, which the arrows and a pick skip, as they skip a separator) and `indent` (0, 1 or 2 steps of padding before the label). `OutlineRail.vue` keeps its marks and replaces its hand-built `Sheet` and buttons with one `DropMenu`, fed by a composable that builds the items from `useOutline()` (`groups`, `headings`, `active`): per group a heading row, the group's headings as items with `indent` from their level and `checked` on the one in view, and a separator between groups. A pick calls `go(n)`. The rail opens the menu on pointer enter, at the rail's top left as the popover sits today, and closes it a short delay after the pointer leaves both the rail and the menu; on the focused rail, Enter, Space and the Down arrow open it. Tested in `web/tests/DropMenu.test.js`, `web/tests/useDropMenu.test.js` and a test of the new composable.
 
 ### Mockup
 
@@ -139,9 +151,16 @@ The Title and Points `TextField`s keep their default `hideDetails: false`, which
 - **Expectations:** no message shows above the groups, and each group with rows says "No tickets match"; every field of the modal, select or text, has a 16 px line under it and the rows are the same distance apart; an empty Title submit or a negative Points shows its error in that line, and no field moves.
 - **Verified when:** the page and the modal are seen in the browser, with the fields' positions measured in the browser's layout before and after an error, and the suite passes with the no-match tests removed.
 
+### VP-6: The outline on `DropMenu` (covers AC-27, AC-28, AC-29, AC-30, AC-31)
+
+- **Preconditions:** the board in a browser with a ticket open in the drawer whose body and documents have enough headings to show the outline rail, DEV-0094 for one, at 1440 px, light and dark.
+- **Expectations:** hovering the rail opens a menu that looks like every other `DropMenu`, rows as tight as the epic menu's, with each group's label and file as a heading row and headings indented by level; the heading in view is checked; the keyboard opens it from the focused rail and the arrows skip the heading rows; picking a heading scrolls there, opening a closed document; leaving the rail and the menu closes it.
+- **Verified when:** each expectation is seen in the browser, the row height and padding of an outline item measure the same as an epic menu item's, and the tests of `DropMenu`, `useDropMenu` and the new composable pass.
+
 ## Amendments
 
 - 2026-11-18, implementation: AC-17 changed from "`DELETE /api/v1/tickets/{code}`" to "`DELETE /api/v1/tickets/{code}?hard=1`". The API's plain `DELETE` archives (`Server.remove` in `internal/httpserver/writes.go`); `hard=1` deletes, as `deleteTicket` in `web/src/api/tickets.js` sends it.
 - 2026-11-18, implementation: VP-1 changed from "exit code 1" to "exit code 2". A validation error exits with 2 (`fail.ExitCode`).
 - 2026-11-18, review: AC-17 changed from "names an epic as its parent, then the domain shall refuse to delete the epic" to "names a ticket as its parent, then the domain shall refuse to delete that ticket, whatever its type". `Service.Update` lets an epic with tickets change its type, and a hard delete after that left its tickets with a parent that does not exist.
 - 2026-11-18, review: AC-24 changed from "While no field has an error, the New ticket modal shall put the same 12 px gap between every row of fields" to "The New ticket modal shall keep a 16 px line under every field ... for its hint or error", and AC-25 from "shall show the error under that field" to "shall show it in that field's line and leave every field where it was". The user reviewed the built fix: hiding the text fields' line made the form move when an error appeared; a field keeps the line, as a Vuetify field does by default, and the selects gain it through a new `SelectField` control.
+- 2026-11-18, review: US-14, AC-27, AC-28, AC-29, AC-30, AC-31 and VP-6 added. The user found the drawer's outline rail menu with rows far apart and drawn by hand, unlike every other menu, and asked for it to use the same menu.
