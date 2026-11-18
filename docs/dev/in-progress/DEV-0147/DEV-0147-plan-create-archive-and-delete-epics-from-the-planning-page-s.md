@@ -49,6 +49,8 @@
   - Icons: `IconExternalLink`, `IconFunnel`, `IconPlus`, `IconLink`, `IconArchive`, `IconTrash2`, all existing in `web/src/components/icons/`.
   - Tests: new `web/tests/usePlanningEpicMenu.test.js`, set up as `web/tests/usePlanningRowMenu.test.js` is; core.
   - Layers: web only; every write is an existing one.
+- Create: `web/src/composables/useDropMenuHandle.js`: the `show`, `hide` and `open` handle a component that wraps a `DropMenu` exposes. Added while building: `local/no-littering` (`web/eslint/rules/no-littering.js`) keeps functions out of a component's script.
+- Create: `web/src/composables/usePlanningEpicGestures.js`: binds `useContextMenu` to an epic's `menu` emit, for the same rule.
 - Create: `web/src/components/planning/PlanningEpicMenu.vue`: the epic menu's `DropMenu`.
   - Props: `items` is the `DropMenu`'s own `items` prop, passed through; `DropMenu` declares it with `makeItemsProps` (`web/src/props/makeItemsProps.js`), so this component spreads `makeItemsProps()` for `items` and passes `itemTitle` and `itemValue` through, as `FieldChip.vue` passes them to `DropMenu`.
   - Reuse: mirrors `PlanningRowMenu.vue` (`<DropMenu role="menuitem" :keep-open="false" @pick>`) and `TicketMenu.vue`, which exposes its menu's `open` through `defineExpose`.

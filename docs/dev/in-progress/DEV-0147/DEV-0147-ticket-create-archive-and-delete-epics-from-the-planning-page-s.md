@@ -54,7 +54,7 @@ The epic menu in criterion 2, built on `DropMenu` like the Planning row menu, wi
 
 #### Keyboard navigation
 
-On a focused epic, the Menu key or Shift+F10 opens its menu, the arrows move, Enter runs an item and Escape returns focus to the epic. After Archive or Delete, focus goes to the next epic, else the previous one, else the card's + button named "New epic" (DEV-0146).
+On a focused epic, the Menu key or Shift+F10 opens its menu, the arrows move, Enter runs an item and Escape returns focus to the control that opened the menu: the epic, or its actions button for the button and a right click. After Archive or Delete, focus goes to the next epic, else the previous one, else the card's + button named "New epic" (DEV-0146).
 
 #### Accessibility
 
@@ -62,7 +62,7 @@ The menu button is named "Actions for DEV-0094". The disabled Delete keeps its r
 
 #### Components and styling
 
-No new component: the header button is `Button`, the menu `DropMenu`, the dialogs the shared confirm dialog, and the modal the New ticket modal with a preset parent (DEV-0146 adds the modal's presets).
+One new component, `PlanningEpicMenu.vue`, the epic menu's `DropMenu`, built as `PlanningRowMenu.vue` is, with the composables `usePlanningEpicMenu.js`, `usePlanningEpicGestures.js` and `useDropMenuHandle.js`. The actions button is `OverflowButton`, the dialogs the shared confirm dialog, and the modal the New ticket modal with a preset parent (DEV-0146 adds the modal's presets).
 
 #### Responsive layout
 
