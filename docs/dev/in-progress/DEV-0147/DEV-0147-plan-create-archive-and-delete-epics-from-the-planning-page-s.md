@@ -288,7 +288,10 @@ The confirmations, the drawer's Delete and the card's menu. It ships on its own:
 
 - [x] **Unit** · `web/tests/useTicketRemoval.test.js` (26, 1 and 0 tickets, another type); `web/tests/useTicketActions.test.js` (Delete disabled with its reason); `web/tests/usePlanningEpicMenu.test.js` (writer and reader items, Delete rule, each pick, focus after a removal, the sheet closing first).
 - [x] **Feature** · `web/tests/PlanningEpics.test.js` (actions buttons on open and done epics, the menu from the button, a right click and Shift+F10, a reader's items, Tab order).
-- [ ] **Verification** · Spec VP-2, VP-3 and VP-4.
+- [x] **Verification** · Spec VP-2, VP-3 and VP-4. 2026-11-18, headless Chrome on a scratch copy at 1440, 1000, 800, 761, 760 and 390 px, light and dark; web suite 1515 passed.
+  - AC-1, AC-2, AC-3, AC-4, AC-5, AC-6, AC-7, AC-21, AC-26: pass (VP-2)
+  - AC-8, AC-9, AC-10, AC-11, AC-12, AC-20: pass (VP-3)
+  - AC-13, AC-14, AC-15, AC-16, AC-18, AC-19, AC-22: pass (VP-4)
 
 ##### Manual *(covers VP-2, VP-3, VP-4)*
 
@@ -324,11 +327,11 @@ The two fixes found on the page. Each is independent of the menu and testable on
 - Modify: `web/src/components/planning/PlanningMainWindow.vue` (the `PlanningNoMatch` import and `<PlanningNoMatch />`), `web/src/composables/usePlanningFilter.js` (`clearAll`, its JSDoc line and its return entry)
 - Test: `web/tests/PlanningMainWindow.test.js`, `web/tests/usePlanningFilter.test.js`
 
-- [ ] **Step 1: Replace the test.** In `web/tests/PlanningMainWindow.test.js`, replace "shows No tickets match and Clear filters when nothing matches" with "shows no message above the groups when nothing matches": the same setup (`filters.label = ['nothing-has-this']`, `text.value = 'zzz'`); assert the page text does not contain `No ticket in a sprint or the backlog matches the search and filters.`, has no button named Clear filters, and the group still contains `No tickets match`. In `web/tests/usePlanningFilter.test.js`, delete "clears the text and the menus".
-- [ ] **Step 2: Run it, watch it fail.** `npx vitest run tests/PlanningMainWindow.test.js`: FAIL, the block's text is present.
-- [ ] **Step 3: Implement.** Delete the two files, the import and the element in `PlanningMainWindow.vue`, and `clearAll` in `usePlanningFilter.js`.
-- [ ] **Step 4: Run it, watch it pass.** The same command, then `npx vitest run tests/usePlanningFilter.test.js`: PASS.
-- [ ] **Step 5: Commit.** `fix(web): drop the Planning page's message above groups that already say nothing matches`
+- [x] **Step 1: Replace the test.** In `web/tests/PlanningMainWindow.test.js`, replace "shows No tickets match and Clear filters when nothing matches" with "shows no message above the groups when nothing matches": the same setup (`filters.label = ['nothing-has-this']`, `text.value = 'zzz'`); assert the page text does not contain `No ticket in a sprint or the backlog matches the search and filters.`, has no button named Clear filters, and the group still contains `No tickets match`. In `web/tests/usePlanningFilter.test.js`, delete "clears the text and the menus".
+- [x] **Step 2: Run it, watch it fail.** `npx vitest run tests/PlanningMainWindow.test.js`: FAIL, the block's text is present.
+- [x] **Step 3: Implement.** Delete the two files, the import and the element in `PlanningMainWindow.vue`, and `clearAll` in `usePlanningFilter.js`.
+- [x] **Step 4: Run it, watch it pass.** The same command, then `npx vitest run tests/usePlanningFilter.test.js`: PASS.
+- [x] **Step 5: Commit.** `fix(web): drop the Planning page's message above groups that already say nothing matches`
 
 ### Task 8: Even gaps in the New ticket modal
 
@@ -339,15 +342,15 @@ The two fixes found on the page. Each is independent of the menu and testable on
 
 - Modify: `web/src/components/board/NewTicketModal.vue` (the Title and the Points `TextField`)
 
-- [ ] **Step 1: Implement.** Add `hide-details="auto"` to both `TextField`s.
-- [ ] **Step 2: Run the tests.** `npx vitest run tests/useNewTicketModal.test.js tests/TextField.test.js`: PASS. Covered by: User Testing Guide step 16 and this phase's Manual, steps 3 to 5.
-- [ ] **Step 3: Commit.** `fix(web): space the New ticket modal's fields evenly`
+- [x] **Step 1: Implement.** Add `hide-details="auto"` to both `TextField`s.
+- [x] **Step 2: Run the tests.** `npx vitest run tests/useNewTicketModal.test.js tests/TextField.test.js`: PASS. Covered by: User Testing Guide step 16 and this phase's Manual, steps 3 to 5.
+- [x] **Step 3: Commit.** `fix(web): space the New ticket modal's fields evenly`
 
 ### Testing
 
-- [ ] **Unit** · `web/tests/usePlanningFilter.test.js` without `clearAll`'s test.
-- [ ] **Feature** · `web/tests/PlanningMainWindow.test.js` "shows no message above the groups when nothing matches".
-- [ ] **Verification** · Spec VP-5.
+- [x] **Unit** · `web/tests/usePlanningFilter.test.js` without `clearAll`'s test.
+- [x] **Feature** · `web/tests/PlanningMainWindow.test.js` "shows no message above the groups when nothing matches".
+- [x] **Verification** · Spec VP-5. AC-23: pass (VP-5). AC-24: pass (VP-5). AC-25: pass (VP-5). 2026-11-18: no block above the groups and each group with tickets says "No tickets match"; every row gap 12 px at 1440 and 390 px in both themes; "Title is required" and "Points are a whole number" under their fields; web suite 1513 passed.
 
 ##### Manual *(covers VP-5)*
 
@@ -355,7 +358,7 @@ The two fixes found on the page. Each is independent of the menu and testable on
 2. Type `zzzq` in the search field: expect no message above the groups, and "No tickets match" in each group that has tickets.
 3. Press the board's New ticket button: in the modal, measure in DevTools the gap between Title and the Type row, and between the Points row and the Epic row: expect 12 px each, the same as between the Type and the Lane rows.
 4. Press Create with an empty Title: expect "Title is required" under Title and the rows below it moving down; type a title and expect the error line gone.
-5. Type a title, enter -1 in Points and press Create: expect "points must be zero or more" under Points.
+5. Type a title, enter -1 in Points and press Create: expect "Points are a whole number" under Points, from the modal's own check, and no ticket created.
 6. Stop serve with Ctrl+C. Cleanup: `rm -rf /tmp/dk-board`.
 
 ## User Testing Guide
