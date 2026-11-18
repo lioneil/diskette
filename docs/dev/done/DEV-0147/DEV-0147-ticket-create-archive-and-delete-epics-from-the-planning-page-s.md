@@ -8,9 +8,10 @@ points: 8
 parent: DEV-0017
 sprint: SPRINT-0005
 created: 2026-11-08T23:52:04+08:00
-updated: 2026-11-18T10:37:24+08:00
+updated: 2026-11-18T11:09:25+08:00
 links: {relates: [DEV-0146]}
 rank: 18563
+resolved: 2026-11-18T11:09:25+08:00
 ---
 
 The Planning page's Epics card archives and deletes epics and adds a ticket to an epic, so epics are managed where they are planned. Follows DEV-0146, which builds the card's New epic button and Shift+N. Requested by the user on 2026-11-08.
@@ -30,14 +31,14 @@ As someone planning a sprint, I want to archive and delete epics and add tickets
 ### Acceptance Criteria
 
 1. Removed 2026-11-17: DEV-0146 builds the card's New epic button and Shift+N.
-2. [ ] Each epic has a menu, from its more button, a right click, the Menu key or Shift+F10, holding: Open, Show only its tickets, New ticket in this epic, Copy link, Archive, and Delete permanently in the danger color.
-3. [ ] New ticket in this epic opens the New ticket modal with its Epic field set to the epic (the field DEV-0114 adds); the new ticket appears under the epic.
-4. [ ] Archive asks "Archive DEV-0094? Its 26 tickets keep it as their epic.", and once confirmed archives the epic, which leaves the card, and toasts "Archived DEV-0094".
-5. [ ] Delete permanently is enabled only for an epic with no tickets; with tickets it is disabled with the reason "Move its tickets to another epic first". Once confirmed it deletes the epic and toasts "Deleted DEV-0094".
-6. [ ] Editing an epic's title, description or fields is Open, which shows it in the ticket drawer.
-7. [ ] Added 2026-11-18: with a search or filters that match nothing, the Planning page shows no "No tickets match" block above the groups; each group with rows says it.
-8. [ ] Added 2026-11-18: every field of the New ticket modal, select or text, keeps a line for its hint or error, so the rows are evenly spaced and nothing moves when an error appears.
-9. [ ] Added 2026-11-18: the ticket drawer's outline rail lists its headings in the shared drop menu, rows as tight as every other menu's.
+2. [x] Each epic has a menu, from its more button, a right click, the Menu key or Shift+F10, holding: Open, Show only its tickets, New ticket in this epic, Copy link, Archive, and Delete permanently in the danger color.
+3. [x] New ticket in this epic opens the New ticket modal with its Epic field set to the epic (the field DEV-0114 adds); the new ticket appears under the epic.
+4. [x] Archive asks "Archive DEV-0094? Its 26 tickets keep it as their epic.", and once confirmed archives the epic, which leaves the card, and toasts "Archived DEV-0094".
+5. [x] Delete permanently is enabled only for an epic with no tickets; with tickets it is disabled with the reason "Move its tickets to another epic first". Once confirmed it deletes the epic and toasts "Deleted DEV-0094".
+6. [x] Editing an epic's title, description or fields is Open, which shows it in the ticket drawer.
+7. [x] Added 2026-11-18: with a search or filters that match nothing, the Planning page shows no "No tickets match" block above the groups; each group with rows says it.
+8. [x] Added 2026-11-18: every field of the New ticket modal, select or text, keeps a line for its hint or error, so the rows are evenly spaced and nothing moves when an error appears.
+9. [x] Added 2026-11-18: the ticket drawer's outline rail lists its headings in the shared drop menu, rows as tight as every other menu's.
 
 ### Feature checklist
 

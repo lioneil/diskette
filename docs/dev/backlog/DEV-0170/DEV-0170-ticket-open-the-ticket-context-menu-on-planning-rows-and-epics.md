@@ -16,7 +16,7 @@ links: {relates: [DEV-0082, DEV-0053, DEV-0087]}
 
 ### Need / Pain / Gain
 
-A Planning row opens its own menu today, on a right click, the Menu key, Shift+F10 or its ⋯ button: `web/src/components/planning/PlanningRowMenu.vue`, with items from `usePlanningRowMenu` in `web/src/composables/usePlanningRowMenu.js` (Open, Move to sprint, Move to the top or the bottom of its group, Copy link, Archive, Delete permanently). It has no Move to column, Priority, Assign to or Copy file path. DEV-0037 builds the kanban card's context menu with those items. The Epics card's epics (`web/src/components/planning/PlanningEpic.vue`) have no menu at all: a click opens the epic in the drawer. Requested by the user on 2026-11-17, blocked by DEV-0037, whose menu this ticket reuses.
+A Planning row opens its own menu today, on a right click, the Menu key, Shift+F10 or its ⋯ button: `web/src/components/planning/PlanningRowMenu.vue`, with items from `usePlanningRowMenu` in `web/src/composables/usePlanningRowMenu.js` (Open, Move to sprint, Move to the top or the bottom of its group, Copy link, Archive, Delete permanently). It has no Move to column, Priority, Assign to or Copy file path. DEV-0037 builds the kanban card's context menu with those items. The Epics card's epics (`web/src/components/planning/PlanningEpic.vue`) have their own menu since DEV-0147: `usePlanningEpicMenu` in `web/src/composables/usePlanningEpicMenu.js` gives Open, Show only its tickets, New ticket in this epic, Copy link, Archive and Delete permanently, from an actions button, a right click, the Menu key or Shift+F10; it has no Move to column, Priority, Assign to or Copy file path. Requested by the user on 2026-11-17, blocked by DEV-0037, whose menu this ticket reuses.
 
 ### Business Value
 
@@ -30,7 +30,7 @@ N/A: no option.
 
 #### Keyboard shortcut
 
-The Menu key and Shift+F10 open the menu on a focused row, as today, and on a focused epic, which is new. The Keyboard shortcuts modal's "Card actions" row from DEV-0037 says it also works on Planning rows and epics. No new key.
+The Menu key and Shift+F10 open the menu on a focused row, as today, and on a focused epic, as DEV-0147 built. The Keyboard shortcuts modal's "Card actions" row from DEV-0037 says it also works on Planning rows and epics. No new key.
 
 #### Context menu entry
 
@@ -46,7 +46,7 @@ DEV-0037's roles: a `menu` of `menuitem` rows, submenus with `aria-haspopup="men
 
 #### Components and styling
 
-Reuses DEV-0037's ticket menu, its items and their actions, in place of `usePlanningRowMenu`'s own list for the items both menus share, and `useContextMenu.js` for the gestures; `PlanningEpic.vue` gains `useContextMenu`. A mockup of the row's and the epic's menus is approved before the build.
+Reuses DEV-0037's ticket menu, its items and their actions, in place of `usePlanningRowMenu`'s own list for the items both menus share, and `useContextMenu.js` for the gestures; `PlanningEpic.vue` already binds the gestures through `usePlanningEpicGestures.js` (DEV-0147). A mockup of the row's and the epic's menus is approved before the build.
 
 #### Responsive layout
 
