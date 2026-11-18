@@ -1,3 +1,4 @@
+import { ref } from 'vue';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createTicket, editTicket, moveTicket } from '@/api/tickets.js';
 import { useAnnounce } from '@/composables/useAnnounce.js';
@@ -398,6 +399,16 @@ describe('the epic of a moved card', () => {
     expect(find('E').column).toBe('in-progress');
     expect(find('E')).not.toHaveProperty('resolved');
     expect(useAnnounce().message.value).not.toBe('E moved to Done');
+  });
+
+  it('moves the open epic with its card, and puts it back when the server refuses', async () => {
+    setup();
+    const open = ref({ ...find('E') });
+    const moving = useTicketWrites(open).move('A', 'done', null);
+    expect(open.value.column).toBe('done');
+    answer.reject(new Error('refused'));
+    await moving;
+    expect(open.value.column).toBe('in-progress');
   });
 
   it('leaves an archived epic alone', () => {

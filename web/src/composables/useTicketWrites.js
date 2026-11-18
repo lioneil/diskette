@@ -265,6 +265,7 @@ export const useTicketWrites = (open = null) => {
     if (!follows || follows === epic.column) return null;
     const was = { column: epic.column, hadResolved: 'resolved' in epic, resolved: epic.resolved };
     patchCard(epic.code, { column: follows });
+    patchOpen(epic.code, { column: follows });
     if (resolvedLaneOf(follows) !== resolvedLaneOf(was.column)) stampResolved(epic.code, follows);
     return { code: epic.code, column: follows, was };
   };
@@ -272,6 +273,7 @@ export const useTicketWrites = (open = null) => {
   // Puts the epic back in the column and with the resolved time it had before followingEpic moved it.
   const restoreEpic = ({ code, was }) => {
     patchCard(code, { column: was.column });
+    patchOpen(code, { column: was.column });
     tickets.value = tickets.value.map((t) => {
       if (t.code !== code) return t;
       return was.hadResolved ? { ...t, resolved: was.resolved } : without(t, 'resolved');
