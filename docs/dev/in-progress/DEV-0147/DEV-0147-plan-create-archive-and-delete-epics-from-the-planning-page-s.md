@@ -448,12 +448,12 @@ The outline rail's list becomes the board's one menu. It ships on its own: the d
 ##### Manual *(covers VP-6)*
 
 1. From `/storage/development/lioneil/diskette`, `make build`, then `./diskette serve` in the foreground; open the printed URL in Chrome at 1440 px.
-2. Open DEV-0094 in the drawer (`/dev/DEV-0094` on the board).
-3. Hover the marks in the drawer's left gutter: expect a menu like the epic menu, with "Ticket" and the file name as a heading row and the headings below it, level 2 and 3 indented, the heading in view ticked.
+2. Open DEV-0147 in the drawer (`/board/DEV-0147` on the board, or click its row on the Planning page), then open its plan from the Documents section: the document drawer's rail outlines the plan, whose headings run from level 1 to level 3.
+3. Hover the marks in the drawer's left gutter: expect a menu like the epic menu, with the group label and the file name as a heading row and the headings below it, level 2 and 3 indented, the heading in view ticked, at most 300 px wide with long headings cut by an ellipsis.
 4. Move the pointer from the rail into the menu: it stays open; move it away from both: it closes.
 5. Tab to the rail and press the Down arrow: the menu opens with focus on the heading in view; the arrows never stop on a heading row; press Enter on another heading: the drawer scrolls to it.
-6. Pick a heading of a closed document: the document opens and scrolls to it.
-7. On the Planning page, open an epic's menu and compare an item's height with an outline item's in DevTools: expect the same.
+6. Back in DEV-0147's ticket drawer, collapse the Comments section if it has one, and pick a comment's heading from the outline: the section expands and the drawer scrolls to it. With no comments, skip this step.
+7. On the Planning page, open an epic's menu and compare an item with an outline item in DevTools: expect the same padding (7px 10px) and font; the epic item is taller by its 18 px icon, and an outline item is as tall as an item of the New ticket modal's Sprint menu, which has no icons.
 8. Switch to the dark theme and repeat step 3. Stop serve with Ctrl+C.
 
 ## User Testing Guide
@@ -485,7 +485,7 @@ The outline rail's list becomes the board's one menu. It ships on its own: the d
 14. Resize the window to 390 px. Open the Epics sheet: every epic shows its actions button. Open one's menu: it rises as a bottom sheet. Pick Show only its tickets: the sheet closes, focus is on the Epics button and the rows show that epic's tickets.
 15. Back at 1440 px, type `zzzq` in the Planning search: no message shows above the groups, and each group with tickets says "No tickets match". Clear the search.
 16. Open New ticket: every field, Title, Type and Priority, Lane and Assignee, Points and Sprint, and Epic, has an empty line under it, and the rows are evenly spaced. Press Create with no title: "Title is required" shows in the line under Title, and nothing else in the form moves.
-17. Open DEV-0094 in the drawer and hover the marks in its left gutter: the outline opens as a menu like the epic menu, with "Ticket" and its file as a heading row and the headings indented by level, as tightly spaced as the epic menu's rows; pick a heading and the drawer scrolls to it.
+17. Open DEV-0094 in the drawer and hover the marks in its left gutter: the outline opens as a menu like the epic menu, with "Ticket" and its file as a heading row and the headings below it, spaced as the epic menu's rows (the epic menu's rows are a little taller for their icons); pick a heading and the drawer scrolls to it.
 
 ### Cleanup
 

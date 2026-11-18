@@ -77,7 +77,7 @@ Each epic in the Planning page's Epics card gets an actions menu: Open, Show onl
 - AC-27: When the pointer rests on the ticket drawer's outline rail, the drawer shall open the outline as a `DropMenu`, with each group's label and file as a heading row, each heading as an item indented by its level, the rows spaced as every `DropMenu`'s rows are, and the menu at most 300 px wide (less on a narrow drawer) with a long heading cut by an ellipsis. (US-14)
 - AC-28: When the outline rail has focus and the viewer presses Enter, Space or the Down arrow, the drawer shall open the outline with focus on the heading in view. (US-14)
 - AC-29: While the outline is open, the outline shall mark the heading in view as its checked item. (US-14)
-- AC-30: When a heading is picked, the drawer shall scroll to it, opening its document first when that is closed and expanding its section when that is collapsed. (US-14)
+- AC-30: When a heading is picked, the drawer shall scroll to it, expanding its section when that is collapsed. (US-14)
 - AC-31: When the pointer leaves both the rail and the open outline, the drawer shall close the outline. (US-14)
 
 ## Design
@@ -155,7 +155,7 @@ The Title and Points `TextField`s keep their default `hideDetails: false`, which
 
 - **Preconditions:** the board in a browser with a ticket open in the drawer whose body and documents have enough headings to show the outline rail, DEV-0094 for one, at 1440 px, light and dark.
 - **Expectations:** hovering the rail opens a menu that looks like every other `DropMenu`, rows as tight as the epic menu's, with each group's label and file as a heading row and headings indented by level; the heading in view is checked; the keyboard opens it from the focused rail and the arrows skip the heading rows; picking a heading scrolls there, opening a closed document; leaving the rail and the menu closes it.
-- **Verified when:** each expectation is seen in the browser, the row height and padding of an outline item measure the same as an epic menu item's, and the tests of `DropMenu`, `useDropMenu` and the new composable pass.
+- **Verified when:** each expectation is seen in the browser, an outline item's padding and font measure the same as an epic menu item's, and its height the same as an item of a `DropMenu` with no icons (an epic menu item is taller by its 18 px icon), and the tests of `DropMenu`, `useDropMenu` and the new composable pass.
 
 ## Amendments
 
@@ -165,3 +165,4 @@ The Title and Points `TextField`s keep their default `hideDetails: false`, which
 - 2026-11-18, review: AC-24 changed from "While no field has an error, the New ticket modal shall put the same 12 px gap between every row of fields" to "The New ticket modal shall keep a 16 px line under every field ... for its hint or error", and AC-25 from "shall show the error under that field" to "shall show it in that field's line and leave every field where it was". The user reviewed the built fix: hiding the text fields' line made the form move when an error appeared; a field keeps the line, as a Vuetify field does by default, and the selects gain it through a new `SelectField` control.
 - 2026-11-18, review: US-14, AC-27, AC-28, AC-29, AC-30, AC-31 and VP-6 added. The user found the drawer's outline rail menu with rows far apart and drawn by hand, unlike every other menu, and asked for it to use the same menu.
 - 2026-11-18, implementation: AC-27 changed from "and the rows spaced as every `DropMenu`'s rows are" to the same with "and the menu at most 300 px wide (less on a narrow drawer) with a long heading cut by an ellipsis". Built on `DropMenu`, the outline grew to its longest heading (about 780 px on a long spec); the old popover's width is kept through a `maxWidth` prop on `DropMenu`, the name Vuetify's `VMenu` uses.
+- 2026-11-18, implementation: AC-30 changed from "opening its document first when that is closed and expanding its section when that is collapsed" to "expanding its section when that is collapsed". The ticket drawer's outline lists the ticket's headings and its comments'; a document opens in its own drawer with its own rail, so no outline heading is in a closed document. VP-6 changed from "the row height and padding of an outline item measure the same as an epic menu item's" to padding and font against an epic menu item and height against an item of a menu with no icons: the epic menu's 18 px icons make its rows 32 px against 29.6 px.
