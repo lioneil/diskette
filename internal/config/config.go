@@ -33,6 +33,7 @@ type Project struct {
 
 type Workflow struct {
 	Columns  []string `yaml:"columns"`
+	Started  []string `yaml:"started,omitempty"`
 	Resolved []string `yaml:"resolved"`
 	Hidden   []string `yaml:"hidden"`
 }
@@ -70,7 +71,26 @@ func (c *Config) TicketsDir() string          { return filepath.Join(c.Dir, file
 func (c *Config) HasColumn(name string) bool  { return slices.Contains(c.Workflow.Columns, name) }
 func (c *Config) IsResolved(name string) bool { return slices.Contains(c.Workflow.Resolved, name) }
 func (c *Config) IsHidden(name string) bool   { return slices.Contains(c.Workflow.Hidden, name) }
+func (c *Config) IsStarted(name string) bool  { return slices.Contains(c.StartedColumns(), name) }
 func (c *Config) HasType(name string) bool    { return slices.Contains(c.Types, name) }
+
+// StartedColumns are the columns where a ticket counts as work under way: the key when it is set, otherwise the
+// columns from the third on that come before the first resolved column.
+func (c *Config) StartedColumns() []string {
+	if c.Workflow.Started != nil {
+		return c.Workflow.Started
+	}
+	var started []string
+	for i, name := range c.Workflow.Columns {
+		if c.IsResolved(name) {
+			break
+		}
+		if i >= 2 {
+			started = append(started, name)
+		}
+	}
+	return started
+}
 
 // LinkRoots are the folders whose Markdown files have their relative links kept working: the tickets root, which
 // holds the sprint files, and docs/wiki.
@@ -193,6 +213,14 @@ func (c *Config) Validate() error {
 			return bad("workflow", column+" is not a column")
 		}
 	}
+	for _, column := range c.Workflow.Started {
+		if !c.HasColumn(column) {
+			return bad("workflow.started", column+" is not a column")
+		}
+		if c.IsResolved(column) {
+			return bad("workflow.started", column+" is resolved")
+		}
+	}
 	if !c.HasColumn("archived") {
 		return bad("workflow.columns", "must include archived")
 	}
@@ -229,6 +257,7 @@ func InitAt(dir, key, name, root string) (*Config, error) {
 		Root:    root,
 		Workflow: Workflow{
 			Columns:  []string{"backlog", "todo", "in-progress", "review", "done", "archived"},
+			Started:  []string{"in-progress", "review"},
 			Resolved: []string{"done", "archived"},
 			Hidden:   []string{"archived"},
 		},

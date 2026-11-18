@@ -329,3 +329,63 @@ func TestAddMemberCreatesTheTeamFile(t *testing.T) {
 		t.Errorf("reloaded %v %v", reloaded, err)
 	}
 }
+
+func TestStartedDefaultsToTheColumnsBetweenTheSecondAndTheFirstResolved(t *testing.T) {
+	cfg := &Config{Workflow: Workflow{
+		Columns:  []string{"backlog", "todo", "in-progress", "review", "done", "archived"},
+		Resolved: []string{"done", "archived"},
+	}}
+	if got := cfg.StartedColumns(); !slices.Equal(got, []string{"in-progress", "review"}) {
+		t.Errorf("default: got %v", got)
+	}
+	if !cfg.IsStarted("review") || cfg.IsStarted("todo") {
+		t.Errorf("IsStarted: review %v, todo %v", cfg.IsStarted("review"), cfg.IsStarted("todo"))
+	}
+	short := &Config{Workflow: Workflow{
+		Columns:  []string{"todo", "doing", "done", "archived"},
+		Resolved: []string{"done", "archived"},
+	}}
+	if got := short.StartedColumns(); len(got) != 0 {
+		t.Errorf("short board: got %v", got)
+	}
+	cfg.Workflow.Started = []string{"review"}
+	if got := cfg.StartedColumns(); !slices.Equal(got, []string{"review"}) || cfg.IsStarted("in-progress") {
+		t.Errorf("set: got %v", got)
+	}
+}
+
+func TestValidateRejectsABadStartedColumn(t *testing.T) {
+	build := func(started ...string) *Config {
+		return &Config{Project: Project{Key: "ABC"}, Root: "docs/dev", Workflow: Workflow{
+			Columns:  []string{"backlog", "in-progress", "done", "archived"},
+			Resolved: []string{"done", "archived"},
+			Started:  started,
+		}}
+	}
+	for started, message := range map[string]string{
+		"shipped": "config.yml workflow.started: shipped is not a column",
+		"done":    "config.yml workflow.started: done is resolved",
+	} {
+		err := build(started).Validate()
+		if err == nil || fail.As(err).Kind != fail.Validation || fail.As(err).Message != message {
+			t.Errorf("%s: got %v", started, err)
+		}
+	}
+	if err := build("in-progress").Validate(); err != nil {
+		t.Errorf("valid started: %v", err)
+	}
+}
+
+func TestInitWritesTheStartedColumns(t *testing.T) {
+	dir := t.TempDir()
+	if _, err := Init(dir, "ABC", ""); err != nil {
+		t.Fatal(err)
+	}
+	cfg, err := Load(dir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !slices.Equal(cfg.Workflow.Started, []string{"in-progress", "review"}) {
+		t.Errorf("got %v", cfg.Workflow.Started)
+	}
+}
