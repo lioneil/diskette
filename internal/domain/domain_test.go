@@ -494,6 +494,53 @@ func TestArchiveThenRemove(t *testing.T) {
 	}
 }
 
+func TestRemoveRefusesAnEpicThatTicketsName(t *testing.T) {
+	s := setup(t)
+	mk := func(n NewTicket) api.Ticket {
+		t.Helper()
+		ticket, err := s.Create(n)
+		if err != nil {
+			t.Fatal(err)
+		}
+		return ticket
+	}
+	a := mk(NewTicket{Title: "Checkout", Type: "epic"})
+	for _, title := range []string{"Pay", "Cart", "Receipt"} {
+		mk(NewTicket{Title: title, Parent: a.Code})
+	}
+	b := mk(NewTicket{Title: "Search", Type: "epic"})
+	child := mk(NewTicket{Title: "Index", Parent: b.Code})
+	if _, err := s.Archive(child.Code); err != nil {
+		t.Fatal(err)
+	}
+	c := mk(NewTicket{Title: "Empty", Type: "epic"})
+	d := mk(NewTicket{Title: "Plain"})
+
+	refused := func(code, want string) {
+		t.Helper()
+		err := s.Remove(code)
+		if err == nil {
+			t.Fatalf("Remove(%s) returned nil, want %q", code, want)
+		}
+		if e := fail.As(err); e.Kind != fail.Validation || e.Message != want {
+			t.Errorf("Remove(%s) = %v %q, want validation %q", code, e.Kind, e.Message, want)
+		}
+		if _, err := s.Get(code); err != nil {
+			t.Errorf("get %s after refused remove: %v", code, err)
+		}
+	}
+	refused(a.Code, a.Code+" has 3 tickets: move them to another epic first")
+	refused(b.Code, b.Code+" has 1 ticket: move it to another epic first")
+	for _, code := range []string{c.Code, d.Code} {
+		if err := s.Remove(code); err != nil {
+			t.Fatalf("Remove(%s): %v", code, err)
+		}
+		if _, err := s.Get(code); fail.As(err).Kind != fail.NotFound {
+			t.Errorf("get %s after remove: %v", code, err)
+		}
+	}
+}
+
 func TestLinkWritesOneSideAndUnlinkRemovesIt(t *testing.T) {
 	s := setup(t)
 	a, _ := s.Create(NewTicket{Title: "A"})
