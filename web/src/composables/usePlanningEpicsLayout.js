@@ -1,4 +1,4 @@
-import { nextTick, onMounted, onScopeDispose, ref, watch } from 'vue';
+import { onMounted, onScopeDispose, ref, watch } from 'vue';
 import { usePlanningNewTicket } from '@/composables/usePlanningNewTicket.js';
 import { usePlanningEpicsSheetState } from '@/composables/usePlanningEpicsSheetState.js';
 
@@ -14,7 +14,7 @@ const WIDE_FROM = 1024;
  *   wide: import('vue').Ref<boolean>,
  *   sheetOpen: import('vue').Ref<boolean>,
  *   openSheet: () => void,
- *   closeSheet: (options?: { restoreFocus?: boolean }) => void,
+ *   closeSheet: (options?: { restoreFocus?: boolean }) => Promise<void>,
  *   onSheetClose: (restoreFocus: boolean) => void,
  *   onSheetNew: () => Promise<void>,
  * }} Whether the area is 1024 px wide or wider, the sheet's state, and the functions
@@ -24,7 +24,7 @@ const WIDE_FROM = 1024;
  */
 export const usePlanningEpicsLayout = () => {
   const wide = ref(true);
-  const { sheetOpen } = usePlanningEpicsSheetState();
+  const { sheetOpen, closeSheet } = usePlanningEpicsSheetState();
   const { newEpic } = usePlanningNewTicket();
   let observer = null;
 
@@ -51,13 +51,6 @@ export const usePlanningEpicsLayout = () => {
 
   const openSheet = () => {
     sheetOpen.value = true;
-  };
-
-  const closeSheet = async ({ restoreFocus = false } = {}) => {
-    sheetOpen.value = false;
-    if (!restoreFocus) return;
-    await nextTick();
-    /** @type {HTMLElement | null} */ (document.querySelector('[data-epics-button]'))?.focus();
   };
 
   const onSheetClose = (restoreFocus) => closeSheet({ restoreFocus });
