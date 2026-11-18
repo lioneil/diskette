@@ -220,7 +220,8 @@ describe('PlanningEpics', () => {
     expect(root.querySelector('[data-epic-item="E-1"]').classList.contains('planning-epic-open')).toBe(true);
     actions('E-1').click();
     await settle();
-    expect(document.querySelector('[role="menu"]')).toBeNull();
+    expect(actions('E-1').getAttribute('aria-expanded')).toBe('false');
+    expect(root.querySelector('[data-epic-item="E-1"]').classList.contains('planning-epic-open')).toBe(false);
   });
 
   it('opens the menu of a done epic on a right click, and of an epic on Shift+F10', async () => {
