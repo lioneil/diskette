@@ -4,10 +4,10 @@ type: feature
 priority: Medium
 reporter: lioneil
 labels: [web, cli]
-points: 5
+points: 8
 sprint: SPRINT-0005
 created: 2026-11-08T23:52:05+08:00
-updated: 2026-11-15T16:29:21+08:00
+updated: 2026-11-18T12:00:11+08:00
 links: {relates: [DEV-0062, DEV-0146]}
 rank: 18584
 ---
@@ -31,9 +31,9 @@ As someone tracking epics, I want an epic to move through the columns by itself 
 1. [ ] `.diskette/config.yml` gains `workflow.started`, the columns that mean work is under way, defaulting to every column between the second and the first resolved one (`in-progress` and `review` in this repo). `diskette check` reports a `started` column that is not in `columns` or is resolved.
 2. [ ] An epic with tickets takes its column from them, counting the tickets outside the hidden columns: every ticket resolved means the first resolved column (`done`); any ticket in a started or resolved column means the first started column (`in-progress`); otherwise the first column (`backlog`).
 3. [ ] The epic moves in the same write as the change that calls for it: a ticket moved, created, deleted or archived, a ticket's `parent` set or cleared (both the old and the new epic), and a ticket's type changed.
-4. [ ] Moving an epic that has tickets, from the CLI, MCP, the API or the board, is refused with "DEV-0094 follows its tickets" and the hint "move its tickets instead". Archiving it is allowed, and an archived epic keeps its column.
+4. [ ] Moving an epic that has tickets to another column, from the CLI, MCP, the API or the board, is refused with "DEV-0094 follows its tickets" and the hint "move its tickets instead". A move to the column its tickets give, archiving it and reordering it in its lane are allowed, and an archived epic keeps its column.
 5. [ ] An epic with no tickets keeps the column it has and moves by hand as any ticket does.
-6. [ ] `diskette check` reports an epic whose column does not match its tickets, and `diskette doctor --fix` moves it. In this repo that moves DEV-0094 and DEV-0017 to the columns the rule gives.
+6. ~~`diskette check` reports an epic whose column does not match its tickets, and `diskette doctor --fix` moves it.~~ Removed 2026-11-18: check and doctor get no rule for a state only a hand edit can make. A move to the column the tickets give is accepted instead, and DEV-0094 and DEV-0157 were moved to `in-progress` when this work started.
 7. [ ] In the drawer of an epic with tickets, the status menu is disabled with the reason "Follows its tickets", and on the board an epic card with tickets cannot be dragged to another lane.
 
 ### Feature checklist
@@ -48,7 +48,7 @@ Unchanged: `M` in the drawer of an epic with tickets opens the status menu disab
 
 #### Context menu entry
 
-Unchanged: a card's or the drawer's Move items are disabled on an epic with tickets, with the reason "Follows its tickets".
+N/A: board cards have no context menu, and the drawer's More actions menu has no Move items. The drawer's status menu is its only move control (criterion 7).
 
 #### Keyboard navigation
 
@@ -80,15 +80,15 @@ An epic moved by a ticket's change from the CLI, an agent or another browser mov
 
 #### CLI, MCP and API parity
 
-All through the domain, so `diskette move`, `ticket_move` and `PATCH /api/v1/tickets/{code}` follow the same rule and give the same refusal.
+All through the domain, so `diskette move`, `ticket_move` and `POST /api/v1/tickets/{code}/move` follow the same rule and give the same refusal. `GET /api/v1/meta` marks each started column.
 
 #### Bulk operations
 
-A batch that moves several tickets of one epic moves the epic once, after the batch.
+No batch column move exists. Any write that changes several tickets of one epic moves the epic once, after the write.
 
 #### Documentation
 
-The `diskette move` help text, the config reference for `workflow.started`, and the wiki page on epics if one exists.
+The `diskette move` help text, and `workflow.started` in the config `diskette init` writes. The README has no config reference and the wiki has no page on epics.
 
 ### Out of Scope
 
