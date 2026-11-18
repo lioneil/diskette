@@ -34,11 +34,17 @@ const stubOutline = () => {
   };
 };
 
-const setup = () => {
+const setup = (drawerWidth = null) => {
   const menu = { show: vi.fn(), hide: vi.fn(), open: false };
   const track = document.createElement('div');
   track.getBoundingClientRect = () => ({ left: 3, top: 71, right: 20, bottom: 200 });
-  document.body.append(track);
+  if (drawerWidth) {
+    const drawer = document.createElement('div');
+    drawer.dataset.drawer = 'ticket';
+    drawer.getBoundingClientRect = () => ({ width: drawerWidth });
+    drawer.append(track);
+    document.body.append(drawer);
+  } else document.body.append(track);
   const scope = effectScope();
   const result = scope.run(() => useOutlineMenu(() => null, menu, track));
   return { menu, track, scope, ...result };
@@ -139,6 +145,36 @@ describe('useOutlineMenu', () => {
     onKeydown(other);
     expect(menu.show).toHaveBeenCalledTimes(1);
     expect(other.preventDefault).not.toHaveBeenCalled();
+    scope.stop();
+  });
+
+  it("caps the menu at 300 px, or at the drawer's width less 40 px when that is less", () => {
+    const wide = setup(900);
+    wide.onPointerenter();
+    expect(wide.maxWidth.value).toBe(300);
+    wide.scope.stop();
+    document.body.innerHTML = '';
+    const narrow = setup(280);
+    narrow.onKeydown({ key: 'Enter', preventDefault: vi.fn() });
+    expect(narrow.maxWidth.value).toBe(240);
+    narrow.scope.stop();
+  });
+
+  it('caps the menu at 300 px when the rail is in no drawer', () => {
+    const { maxWidth, onPointerenter, scope } = setup();
+    onPointerenter();
+    expect(maxWidth.value).toBe(300);
+    scope.stop();
+  });
+
+  it('keeps a menu opened from the keyboard open when the pointer moves elsewhere', () => {
+    const { menu, onPointerenter, onKeydown, scope } = setup();
+    onPointerenter();
+    menu.open = true;
+    onKeydown({ key: 'ArrowDown', preventDefault: vi.fn() });
+    document.body.dispatchEvent(new Event('pointerover', { bubbles: true }));
+    vi.advanceTimersByTime(500);
+    expect(menu.hide).not.toHaveBeenCalled();
     scope.stop();
   });
 });

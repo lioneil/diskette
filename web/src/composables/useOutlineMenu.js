@@ -1,7 +1,9 @@
-import { computed, onScopeDispose, toValue } from 'vue';
+import { computed, onScopeDispose, ref, toValue } from 'vue';
 import { useOutline } from '@/composables/useOutline.js';
 
 const CLOSE_DELAY = 200;
+const MENU_WIDTH = 300;
+const DRAWER_GUTTER = 40;
 const OPEN_KEYS = ['Enter', ' ', 'ArrowDown'];
 
 /**
@@ -21,12 +23,13 @@ const OPEN_KEYS = ['Enter', ' ', 'ArrowDown'];
  *   groups: import('vue').Ref<Array<{ label: string, file: string, items: number[] }>>,
  *   active: import('vue').Ref<number>,
  *   shown: import('vue').ComputedRef<boolean>,
+ *   maxWidth: import('vue').Ref<number>,
  *   items: import('vue').ComputedRef<import('@/composables/useDropMenu.js').MenuItem[]>,
  *   pick: (key: string) => void,
  *   onPointerenter: () => void,
  *   onPointerleave: () => void,
  *   onKeydown: (e: globalThis.KeyboardEvent) => void,
- * }} The outline's headings, their groups and the index of the one in view, for the rail's marks, whether the outline has enough headings to show, the menu's items (a heading row per group, then its headings
+ * }} The outline's headings, their groups and the index of the one in view, for the rail's marks, whether the outline has enough headings to show, the width the menu is capped at (300 px, or the drawer's width less 40 px when that is less, worked out when the menu opens), the menu's items (a heading row per group, then its headings
  *   indented by level with the one in view checked, and a separator between groups), the function that scrolls to the
  *   heading whose index in the outline is the key, and the rail's `pointerenter`, `pointerleave` and `keydown`
  *   handlers.
@@ -82,9 +85,15 @@ export const useOutlineMenu = (scroller, menu, track) => {
     } else if (!timer) scheduleClose();
   };
 
+  const maxWidth = ref(MENU_WIDTH);
+
   const open = () => {
     const el = rail();
     if (!el) return;
+    const drawer = el.closest?.('[data-drawer]');
+    maxWidth.value = drawer
+      ? Math.min(MENU_WIDTH, Math.round(drawer.getBoundingClientRect().width) - DRAWER_GUTTER)
+      : MENU_WIDTH;
     const r = el.getBoundingClientRect();
     toValue(menu)?.show(el, el, { x: r.left, y: r.top - 4 });
   };
@@ -103,10 +112,11 @@ export const useOutlineMenu = (scroller, menu, track) => {
   const onKeydown = (e) => {
     if (!OPEN_KEYS.includes(e.key)) return;
     e.preventDefault();
+    stopWatching();
     open();
   };
 
   onScopeDispose(stopWatching);
 
-  return { headings, groups, active, shown, items, pick, onPointerenter, onPointerleave, onKeydown };
+  return { headings, groups, active, shown, maxWidth, items, pick, onPointerenter, onPointerleave, onKeydown };
 };

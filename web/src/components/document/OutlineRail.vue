@@ -17,11 +17,8 @@ const props = defineProps({
 
 const menu = useTemplateRef('menu');
 const track = useTemplateRef('track');
-const { headings, groups, active, shown, items, pick, onPointerenter, onPointerleave, onKeydown } = useOutlineMenu(
-  () => props.scroller,
-  menu,
-  track,
-);
+const { headings, groups, active, shown, maxWidth, items, pick, onPointerenter, onPointerleave, onKeydown } =
+  useOutlineMenu(() => props.scroller, menu, track);
 
 defineExpose({ shown });
 </script>
@@ -34,7 +31,9 @@ defineExpose({ shown });
       gap="large"
       class="outline-rail-track"
       tabindex="0"
-      aria-label="Outline, focus to list the headings"
+      aria-label="Outline"
+      aria-haspopup="menu"
+      :aria-expanded="menu?.open ? 'true' : 'false'"
       @pointerenter="onPointerenter"
       @pointerleave="onPointerleave"
       @keydown="onKeydown"
@@ -55,14 +54,7 @@ defineExpose({ shown });
         />
       </Flex>
     </Flex>
-    <DropMenu
-      ref="menu"
-      :items="items"
-      role="menuitemradio"
-      max-width="min(300px, calc(var(--ticket-drawer-width, 480px) - 40px))"
-      :keep-open="false"
-      @pick="pick"
-    />
+    <DropMenu ref="menu" :items="items" role="menuitemradio" :max-width="maxWidth" :keep-open="false" @pick="pick" />
   </Block>
 </template>
 

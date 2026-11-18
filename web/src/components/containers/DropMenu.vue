@@ -17,20 +17,25 @@ import { useDropMenu } from '@/composables/useDropMenu.js';
 import { makeItemsProps } from '@/props/makeItemsProps.js';
 
 // A menu that opens under its trigger. Items are { key, label, checked, handle?, type?, prio?, dot?, icon?, danger?,
-// role?, disabled?, hint?, indent? }. { heading: true, label, detail? } draws a label row, with dimmer text after it, that
-// the arrows and a pick skip, and indent (1 or 2) steps an item's label in under it. maxWidth caps the panel's width, and a label
-// that does not fit is cut with an ellipsis (give the item a hint to keep its full text as a tooltip). A row leads with one glyph that stays whether or not the item is chosen: a handle gives that person's
-// avatar, a type the type slot, a prio (a lowercase priority) the priority slot, a dot (a color) a status dot, an icon the icon
-// component, and the lead slot draws any other from the item's glyph key. The type and priority slots receive the item as `item` and draw the glyph of a row with a type or a prio. A menu whose rows have no glyph has no leading
-// slot. The chosen item of a checkbox or radio menu shows a tick in a column at the right end of the row, after the
-// label. danger paints the row in the error color. role overrides the menu's role for one row. show(el, opener) opens
-// the menu without its trigger, hide closes it and open says whether it is open. Disabled rows are shown dimmed with their hint as a tooltip and are
-// not picked. A radio menu steps its choice from the closed trigger, which binds
-// keys to its keydown: step is emitted with the new key, and name is what a screen reader hears before the new label.
+// role?, disabled?, hint?, indent? }. { heading: true, label, detail? } draws a label row, with dimmer text after it,
+// that the arrows and a pick skip. indent (1 or 2) steps an item's label in under it. A hint is the tooltip of a
+// disabled row, and keeps the full text of a label that is cut. maxWidth caps the panel's width, and a label that does
+// not fit is cut with an ellipsis.
+// A row leads with one glyph that stays whether or not the item is chosen: a handle gives that person's avatar, a type
+// the type slot, a prio (a lowercase priority) the priority slot, a dot (a color) a status dot, an icon the icon
+// component, and the lead slot draws any other from the item's glyph key. The type and priority slots receive the item
+// as `item` and draw the glyph of a row with a type or a prio. A menu whose rows have no glyph has no leading slot. The
+// chosen item of a checkbox or radio menu shows a tick in a column at the right end of the row, after the label. danger
+// paints the row in the error color. role overrides the menu's role for one row. show(el, opener) opens the menu
+// without its trigger, hide closes it and open says whether it is open. Disabled rows are shown dimmed with their hint
+// as a tooltip and are not picked. A radio menu steps its choice from the closed trigger, which binds keys to its
+// keydown: step is emitted with the new key, and name is what a screen reader hears before the new label.
 // An item with submenu (items of the same shape, usually radio rows) shows a chevron and opens a second panel beside the
-// menu, named by submenuLabel. keepOpen on such an item keeps its submenu open after a pick, for more picks. skipStep on a row of a radio
-// menu makes the closed trigger's arrows pass over it. An item may also carry a badge, text after its label, and { separator: true } draws a
-// line the arrows skip. At desktop width a submenu also opens when the pointer rests on its item. At phone width the menu rises as a bottom sheet over a scrim, and a submenu replaces its rows.
+// menu, named by submenuLabel. keepOpen on such an item keeps its submenu open after a pick, for more picks. skipStep
+// on a row of a radio menu makes the closed trigger's arrows pass over it. An item may also carry a badge, text after
+// its label, and { separator: true } draws a line the arrows skip. At desktop width a submenu also opens when the
+// pointer rests on its item. At phone width the menu rises as a bottom sheet over a scrim, and a submenu replaces its
+// rows.
 const props = defineProps({
   ...makeItemsProps({
     /** The rows of the menu, and the separators between them. */
