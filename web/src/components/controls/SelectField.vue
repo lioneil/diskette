@@ -75,6 +75,7 @@ const { describedBy, showsHint } = useDescribedBy({ hintId, hasHint, errorId, is
           :expanded="open"
           :value="props.value"
           :disabled="props.disabled"
+          :invalid="isInvalid"
           :aria-labelledby="props.label ? `${controlId}-label ${controlId}` : undefined"
           :aria-invalid="isInvalid ? 'true' : undefined"
           :aria-describedby="describedBy"

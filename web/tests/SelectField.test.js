@@ -42,6 +42,7 @@ describe('SelectField', () => {
     expect(list.textContent).toBe('Pick one');
     expect(button.getAttribute('aria-invalid')).toBe('true');
     expect(button.getAttribute('aria-describedby')).toBe(list.id);
+    expect(el.querySelector('.select-button').classList.contains('control-field-invalid')).toBe(true);
   });
 
   it('shows the hint while there is no error', () => {

@@ -21,13 +21,20 @@ const props = defineProps({
   size: { type: /** @type {import('vue').PropType<'small' | 'default'>} */ (String), default: 'default' },
   /** Whether the button is disabled: the field shows its disabled look and Tab skips it. */
   disabled: { type: Boolean, default: false },
+  /** Whether the value is invalid: the field shows its error look. */
+  invalid: { type: Boolean, default: false },
 });
 defineOptions({ inheritAttrs: false });
 const { rootAttrs, elementAttrs } = useSplitAttrs();
 </script>
 
 <template>
-  <ControlField v-bind="rootAttrs" :class="['select-button', `select-button-${props.size}`]" :disabled="props.disabled">
+  <ControlField
+    v-bind="rootAttrs"
+    :class="['select-button', `select-button-${props.size}`]"
+    :disabled="props.disabled"
+    :invalid="props.invalid"
+  >
     <Button
       unstyled
       v-bind="elementAttrs"
