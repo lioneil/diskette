@@ -73,10 +73,18 @@
   - Shared defaults: `clearAll` in `web/src/composables/usePlanningFilter.js` loses its only caller and is removed with its JSDoc line and its test "clears the text and the menus" in `web/tests/usePlanningFilter.test.js`; `countShown` stays, `usePlanningFilterAnnouncement.js` calls it.
   - Tests: `web/tests/PlanningMainWindow.test.js` ("shows No tickets match and Clear filters when nothing matches") is replaced by a test that no message shows above the groups; peripheral.
 - Modify: `web/src/components/planning/PlanningMainWindow.vue`: drops the `PlanningNoMatch` import and its `<PlanningNoMatch />`.
-- Modify: `web/src/components/board/NewTicketModal.vue`: the Title and Points `TextField`s pass `hide-details="auto"`.
-  - Props: `hideDetails` comes from `makeControlProps` (`web/src/props/makeControlProps.js`); `'auto'` renders the line only while there is a message (`useControlDetails.js`).
-  - Shared defaults: no default changes; `BodyEditor.vue` passes `hide-details="auto"` the same way.
-  - Tests: covered by the User Testing Guide and the browser check; peripheral.
+- Create: `web/src/components/controls/SelectField.vue`: a select control that owns its label, its menu, its button and the line for its hint or error. Added 2026-11-18 from the user's review.
+  - Props: `...makeControlProps()` (`label`, `hint`, `errorMessages`, `hideDetails`, `disabled`, from `web/src/props/makeControlProps.js`) and `...makeItemsProps()` (`items`, `itemTitle`, `itemValue`, from `web/src/props/makeItemsProps.js`), passed through to the `DropMenu` as `FieldChip.vue` passes them; its own `value` (String, the chosen value's text, drawn by the `SelectButton`) and `name` (String, the `DropMenu`'s `name`, which a screen reader hears before a new value when the arrows step it). Names match Vuetify's.
+  - Reuse: `TextField.vue` for the label, field and details layout and its composables (`useControlId`, `useControlHint`, `useErrorMessages`, `useControlDetails`, `useDescribedBy`); the `DropMenu` with a `SelectButton` trigger exactly as `NewTicketModal.vue` draws its selects today (`role="menuitemradio"`, `:keep-open="false"`, `@pick`, `@step`, the trigger slot's `open`, `toggle` and `keys`, the label wired with `aria-labelledby`); `FieldChip.vue` for passing items and slots through. A new control, because no control today pairs a label and a details line with a menu.
+  - Tier and composition: a control in `web/src/components/controls/`, made of `Grid` (`gap="x-small"`, as `TextField`), `ControlLabel`, `DropMenu`, `SelectButton`, `Block`, `SlideYTransition`, `ControlErrorMessages` and `ControlHint`.
+  - Classes: `select-field`, `select-field-details`, `select-field-details-reserved`, each searched in `web/src` and unused, styled as `.text-field-details` and `.text-field-details-reserved` in `TextField.vue`.
+  - Events and docs: `@type {{ (e: 'pick', key: string): void, (e: 'step', key: string): void }}`; a JSDoc comment on the component and on each own prop.
+  - Slots: `prepend`, drawn inside the `SelectButton` before the value (the status dot, the priority mark or the epic glyph); `type` and `priority`, passed to the `DropMenu`'s slots of the same name.
+  - Tests: new `web/tests/SelectField.test.js`; peripheral (a control's markup), with tests for the details line.
+  - Layers: web only.
+- Modify: `web/src/components/board/NewTicketModal.vue`: the Title and Points `TextField`s keep their default reserved line (no `hide-details`), and each hand-built select (`Flex`, `ControlLabel`, `DropMenu`, `SelectButton`) becomes one `SelectField`.
+  - Shared defaults: no default changes; `SelectButton.vue` is unchanged, so its other caller `TicketLinks.vue` is unaffected.
+  - Tests: `web/tests/useNewTicketModal.test.js` and any test that queries the modal's select markup (`nt-<field>` ids, `aria-labelledby`) keep passing.
 
 ## Traceability
 
@@ -337,6 +345,8 @@ The two fixes found on the page. Each is independent of the menu and testable on
 
 ### Task 8: Even gaps in the New ticket modal
 
+*Superseded 2026-11-18 by Task 9: the user rejected hiding the line; its commit is reverted by Task 9.*
+
 **Kind:** peripheral (a prop on two fields)
 **Breaking cases:** an empty Title submit must still show "Title is required" under the field (targets hiding the error with the empty line); a Points of -1 must show its error
 
@@ -348,19 +358,42 @@ The two fixes found on the page. Each is independent of the menu and testable on
 - [x] **Step 2: Run the tests.** `npx vitest run tests/useNewTicketModal.test.js tests/TextField.test.js`: PASS. Covered by: User Testing Guide step 16 and this phase's Manual, steps 3 to 5.
 - [x] **Step 3: Commit.** `fix(web): space the New ticket modal's fields evenly`
 
+### Task 9: A hint and error line under every field of the New ticket modal
+
+**Kind:** peripheral (a control's markup and the modal's use of it)
+**Breaking cases:** "Title is required" must appear without moving the Type row by a pixel (targets a line that is not reserved); a select must still change its value with the arrow keys on its closed button and announce it (targets losing the `DropMenu`'s `step` and `name` in the move)
+
+**Files:**
+
+- Create: `web/src/components/controls/SelectField.vue`
+- Modify: `web/src/components/board/NewTicketModal.vue`
+- Test: `web/tests/SelectField.test.js`
+
+**Interfaces:**
+
+- Consumes: `makeControlProps()` returning `label`, `hint`, `errorMessages`, `hideDetails` (`false` keeps the line, `'auto'` shows it only with a message, `true` never renders it) and `disabled`; `makeItemsProps(overrides?)` returning `items`, `itemTitle`, `itemValue`; `useControlDetails(props): { hasDetails, reservesDetails }`; `DropMenu` props `items`, `role`, `keepOpen`, `name`, emits `pick(key)` and `step(key)`, slots `trigger({ open, toggle, keys })`, `type({ item })`, `priority({ item })`; `SelectButton` props `value`, `expanded`, `disabled`, default slot for the lead glyph.
+- Produces: `<SelectField label items value name disabled hint error-messages hide-details @pick @step>` with slots `prepend`, `type`, `priority`.
+
+- [ ] **Step 1: Write the tests.** `web/tests/SelectField.test.js`: "keeps an empty 16 px line for the hint or error by default" (a `.select-field-details-reserved` block is rendered with no message); "renders no line with hide-details" ; "shows an error in the line and marks the button invalid" (`error-messages="Pick one"`: the text shows and the button has `aria-invalid="true"` and `aria-describedby` naming the message's id); "shows the hint while there is no error"; "names the button with the label and the value" (`aria-labelledby` lists the label's id and the button's id); "emits pick with the item's key". Run them against a stub `SelectField.vue` that renders only its `SelectButton` and watch them fail at an assertion.
+- [ ] **Step 2: Implement `SelectField.vue`.** Mirror `TextField.vue`'s template order (label, field, details) and its details style; move the select markup from `NewTicketModal.vue` into it unchanged in behaviour.
+- [ ] **Step 3: Use it in the modal.** Remove `hide-details="auto"` from the Title and Points `TextField`s; replace each hand-built select with a `SelectField`, keeping its id, its lead glyph in `prepend`, and the `type` and `priority` slots.
+- [ ] **Step 4: Run the tests.** `npx vitest run tests/SelectField.test.js tests/useNewTicketModal.test.js`, then `npm test` and `npm run lint` from `web/`: all pass.
+- [ ] **Step 5: Check in the browser.** At 1440 and 390 px, light and dark: every field has the line; measure each field's top before and after Create with an empty Title, and after Points -1 with a title: no field moves; the arrows on a closed select still change its value.
+- [ ] **Step 6: Commit.** `fix(web): keep a hint and error line under every field of the New ticket modal`
+
 ### Testing
 
 - [x] **Unit** · `web/tests/usePlanningFilter.test.js` without `clearAll`'s test.
 - [x] **Feature** · `web/tests/PlanningMainWindow.test.js` "shows no message above the groups when nothing matches".
-- [x] **Verification** · Spec VP-5. AC-23: pass (VP-5). AC-24: pass (VP-5). AC-25: pass (VP-5). 2026-11-18: no block above the groups and each group with tickets says "No tickets match"; every row gap 12 px at 1440 and 390 px in both themes; "Title is required" and "Points are a whole number" under their fields; web suite 1513 passed.
+- [ ] **Verification** · Spec VP-5. Re-verify AC-24 and AC-25 after Task 9. Earlier run: AC-23: pass (VP-5). AC-24: pass (VP-5). AC-25: pass (VP-5). 2026-11-18: no block above the groups and each group with tickets says "No tickets match"; every row gap 12 px at 1440 and 390 px in both themes; "Title is required" and "Points are a whole number" under their fields; web suite 1513 passed.
 
 ##### Manual *(covers VP-5)*
 
 1. In a scratch copy (`rm -rf /tmp/dk-board && cp -r /storage/development/lioneil/diskette /tmp/dk-board && cd /tmp/dk-board && make build`), run `./diskette serve` in the foreground and open `/planning` in Chrome at 1440 px.
 2. Type `zzzq` in the search field: expect no message above the groups, and "No tickets match" in each group that has tickets.
-3. Press the board's New ticket button: in the modal, measure in DevTools the gap between Title and the Type row, and between the Points row and the Epic row: expect 12 px each, the same as between the Type and the Lane rows.
-4. Press Create with an empty Title: expect "Title is required" under Title and the rows below it moving down; type a title and expect the error line gone.
-5. Type a title, enter -1 in Points and press Create: expect "Points are a whole number" under Points, from the modal's own check, and no ticket created.
+3. Press the board's New ticket button: in the modal, expect an empty line under every field, select or text, and the rows the same distance apart; note each field's top in DevTools.
+4. Press Create with an empty Title: expect "Title is required" in the line under Title and no field moving from the top you noted; type a title and expect the message gone.
+5. Type a title, enter -1 in Points and press Create: expect "Points are a whole number" in the line under Points, from the modal's own check, no field moving, and no ticket created.
 6. Stop serve with Ctrl+C. Cleanup: `rm -rf /tmp/dk-board`.
 
 ## User Testing Guide
@@ -391,7 +424,7 @@ The two fixes found on the page. Each is independent of the menu and testable on
 13. Switch to the dark theme and repeat step 2 on DEV-0094, since E1 was archived in step 8: the button, the menu, the red Delete label and the focus ring read clearly.
 14. Resize the window to 390 px. Open the Epics sheet: every epic shows its actions button. Open one's menu: it rises as a bottom sheet. Pick Show only its tickets: the sheet closes, focus is on the Epics button and the rows show that epic's tickets.
 15. Back at 1440 px, type `zzzq` in the Planning search: no message shows above the groups, and each group with tickets says "No tickets match". Clear the search.
-16. Open New ticket: Title, Type and Priority, Lane and Assignee, Points and Sprint, and Epic are evenly spaced. Press Create with no title: "Title is required" shows under Title.
+16. Open New ticket: every field, Title, Type and Priority, Lane and Assignee, Points and Sprint, and Epic, has an empty line under it, and the rows are evenly spaced. Press Create with no title: "Title is required" shows in the line under Title, and nothing else in the form moves.
 
 ### Cleanup
 

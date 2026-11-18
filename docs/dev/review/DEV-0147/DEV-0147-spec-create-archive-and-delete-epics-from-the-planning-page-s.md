@@ -1,6 +1,6 @@
 # Create, archive and delete epics from the Planning page's Epics card
 
-Each epic in the Planning page's Epics card gets an actions menu: Open, Show only its tickets, New ticket in this epic, Copy link, Archive and Delete permanently. A planner manages an epic where they plan it, without opening the drawer. Archiving an epic says its tickets keep it as their epic, and an epic that tickets still name as their parent cannot be deleted, from the board, the CLI or the API. Two fixes found on the same page join this ticket: the Planning page drops the "No tickets match" block it drew above groups that already say so, and the New ticket modal spaces its rows of fields evenly.
+Each epic in the Planning page's Epics card gets an actions menu: Open, Show only its tickets, New ticket in this epic, Copy link, Archive and Delete permanently. A planner manages an epic where they plan it, without opening the drawer. Archiving an epic says its tickets keep it as their epic, and an epic that tickets still name as their parent cannot be deleted, from the board, the CLI or the API. Two fixes found on the same page join this ticket: the Planning page drops the "No tickets match" block it drew above groups that already say so, and every field of the New ticket modal keeps a line for its hint or error, so its rows are evenly spaced and nothing moves when an error appears.
 
 ## Decisions
 
@@ -13,7 +13,7 @@ Each epic in the Planning page's Epics card gets an actions menu: Open, Show onl
 - **The drawer's Delete permanently follows the same rule for an epic,** disabled with the same reason, so the drawer never offers a delete the server refuses. Its Archive asks with the epic wording too, since `useTicketRemoval.confirmArchive` serves both menus.
 - **In the Epics sheet, an item that opens a dialog, a modal or the drawer closes the sheet first.** The sheet's focus trap (`useFocusTrap` in `usePlanningEpicsSheet.js`) and a modal's trap would both pull focus, so the sheet closes and returns focus to the Epics button before New ticket in this epic, Archive or Delete permanently opens its modal, as New epic does through `usePlanningEpicsLayout.onSheetNew`. Open goes through the sheet's existing `onOpen`. Show only its tickets closes the sheet so the narrowed rows show. Copy link keeps the sheet open.
 - **The Planning page keeps its groups and drops the page-level no-match block.** Each group with rows already says "No tickets match" and counts "0 of N match", and keeps its Complete and + buttons; Show only its tickets on an epic with no tickets would otherwise hide the page behind one message. The toolbar's Clear and the search field's own clear remain. This amends DEV-0130's AC-32.
-- **The New ticket modal's text fields show their error line only while they have an error.** Title and Points pass `hide-details="auto"`, so every row of fields has the same gap as the hand-built selects, which have no error line. No other form mixes the two.
+- **Every field of the New ticket modal keeps a line for its hint or error,** as a Vuetify field does by default, so nothing moves when an error appears (the user, 2026-11-18). The Title and Points `TextField`s keep their default reserved line. The hand-built selects (a `ControlLabel`, a `DropMenu` and a `SelectButton` in `NewTicketModal.vue`) become a `SelectField` control in `web/src/components/controls/`, which owns its label, its menu, its button and that line, as `TextField` owns its label, input and line. Hiding the text fields' line (`hide-details="auto"`) was rejected by the user: the form moved when an error appeared.
 
 ## User Stories
 
@@ -41,7 +41,7 @@ Each epic in the Planning page's Epics card gets an actions menu: Open, Show onl
 
 **US-12. As a planner whose search and filters match nothing**, _I want the groups to say so once each, with no second message above them_, **so that** _the page shows one empty state_. Where: this ticket.
 
-**US-13. As someone filing a ticket**, _I want the New ticket modal's rows of fields evenly spaced_, **so that** _the form reads as one grid_. Where: this ticket.
+**US-13. As someone filing a ticket**, _I want the New ticket modal's rows of fields evenly spaced, and still when an error appears_, **so that** _the form reads as one grid and nothing jumps under my pointer_. Where: this ticket.
 
 ## Acceptance Criteria
 
@@ -68,8 +68,8 @@ Each epic in the Planning page's Epics card gets an actions menu: Open, Show onl
 - AC-21: While the window is 760 px wide or narrower, the Epics card shall always show each epic's actions button. (US-11)
 - AC-22: When an epic is archived or deleted from the CLI, an agent or another browser, the Epics card shall drop it without a reload. (US-10)
 - AC-23: While a search or a filter is set and no shown group has a matching row, the Planning page shall show no message above the groups, and each group with rows shall say "No tickets match". (US-12)
-- AC-24: While no field has an error, the New ticket modal shall put the same 12 px gap between every row of fields, Title and Points included. (US-13)
-- AC-25: While the Title or the Points field has an error, the New ticket modal shall show the error under that field. (US-13)
+- AC-24: The New ticket modal shall keep a 16 px line under every field, text fields and selects alike, for its hint or error, so every row of fields is the same distance from the next. (US-13)
+- AC-25: When the Title or the Points field shows an error, the New ticket modal shall show it in that field's line and leave every field where it was. (US-13)
 - AC-26: While the window is a phone's width, the epic menu shall open as a bottom sheet, as `DropMenu` does at that width. (US-11)
 
 ## Design
@@ -101,7 +101,7 @@ Each epic in the Planning page's Epics card gets an actions menu: Open, Show onl
 
 ### Web: the New ticket modal's gaps
 
-The Title and Points `TextField`s in `NewTicketModal.vue` pass `hide-details="auto"`; `useControlDetails.js` then renders their error line only while they have a message. The rows keep their 12 px gaps from `Flex` and `Grid`.
+The Title and Points `TextField`s keep their default `hideDetails: false`, which `useControlDetails.js` turns into a reserved 16 px line. `SelectField.vue` takes `makeControlProps` (`label`, `hint`, `errorMessages`, `hideDetails`, `disabled`) and `makeItemsProps` (`items`, `itemTitle`, `itemValue`, passed to its `DropMenu` as `FieldChip.vue` passes them), draws a `ControlLabel`, the `DropMenu` with a `SelectButton` trigger, and the same details line as `TextField` (`ControlErrorMessages` or `ControlHint` in a reserved block), and passes its slots through. `NewTicketModal.vue` writes one `SelectField` per select. Tested in a new `web/tests/SelectField.test.js` and the browser.
 
 ### Mockup
 
@@ -136,11 +136,12 @@ The Title and Points `TextField`s in `NewTicketModal.vue` pass `hide-details="au
 ### VP-5: The two fixes (covers AC-23, AC-24, AC-25)
 
 - **Preconditions:** the Planning page with a search that matches nothing, and the New ticket modal open.
-- **Expectations:** no message shows above the groups, and each group with rows says "No tickets match"; the modal's rows are 12 px apart with no error, and an empty Title submit or a negative Points shows its error under the field.
-- **Verified when:** the page and the modal are seen in the browser, with the gaps measured in the browser's layout, and the suite passes with the no-match tests removed.
+- **Expectations:** no message shows above the groups, and each group with rows says "No tickets match"; every field of the modal, select or text, has a 16 px line under it and the rows are the same distance apart; an empty Title submit or a negative Points shows its error in that line, and no field moves.
+- **Verified when:** the page and the modal are seen in the browser, with the fields' positions measured in the browser's layout before and after an error, and the suite passes with the no-match tests removed.
 
 ## Amendments
 
 - 2026-11-18, implementation: AC-17 changed from "`DELETE /api/v1/tickets/{code}`" to "`DELETE /api/v1/tickets/{code}?hard=1`". The API's plain `DELETE` archives (`Server.remove` in `internal/httpserver/writes.go`); `hard=1` deletes, as `deleteTicket` in `web/src/api/tickets.js` sends it.
 - 2026-11-18, implementation: VP-1 changed from "exit code 1" to "exit code 2". A validation error exits with 2 (`fail.ExitCode`).
 - 2026-11-18, review: AC-17 changed from "names an epic as its parent, then the domain shall refuse to delete the epic" to "names a ticket as its parent, then the domain shall refuse to delete that ticket, whatever its type". `Service.Update` lets an epic with tickets change its type, and a hard delete after that left its tickets with a parent that does not exist.
+- 2026-11-18, review: AC-24 changed from "While no field has an error, the New ticket modal shall put the same 12 px gap between every row of fields" to "The New ticket modal shall keep a 16 px line under every field ... for its hint or error", and AC-25 from "shall show the error under that field" to "shall show it in that field's line and leave every field where it was". The user reviewed the built fix: hiding the text fields' line made the form move when an error appeared; a field keeps the line, as a Vuetify field does by default, and the selects gain it through a new `SelectField` control.
