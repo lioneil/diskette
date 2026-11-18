@@ -17,71 +17,74 @@ import (
 // Every file the move will write is rendered first, so a file that refuses to be rewritten fails the
 // move before anything is renamed or written.
 func (s *Service) Move(code, column string, pos *int) (api.Ticket, error) {
-	err := s.mutate(func() error {
-		if err := s.checkColumn(column); err != nil {
-			return err
-		}
-		t, err := s.load(code)
-		if err != nil {
-			return err
-		}
-		cross := t.Column != column
-		target := ""
-		if cross {
-			if target, err = s.prepareRelocate(t, column); err != nil {
-				return err
-			}
-		}
-		var others []pendingWrite
-		orderChanged := false
-		if pos != nil {
-			if _, err := s.ix.Refresh(); err != nil {
-				return err
-			}
-			lane, err := s.laneCodes(column)
-			if err != nil {
-				return err
-			}
-			if orderChanged, others, err = s.planPlace(t, lane, *pos); err != nil {
-				return err
-			}
-		}
-		var moved []byte
-		if cross || orderChanged {
-			if moved, err = t.Doc.Bytes(); err != nil {
-				return err
-			}
-		}
-
-		path := t.Path
-		if cross {
-			if err := os.MkdirAll(filepath.Dir(target), 0o755); err != nil {
-				return err
-			}
-			if err := store.Rename(filepath.Dir(t.Path), target); err != nil {
-				return err
-			}
-			path = filepath.Join(target, filepath.Base(t.Path))
-		}
-		if moved != nil {
-			if _, err := store.Write(path, moved, t.Doc.Hash); err != nil {
-				return err
-			}
-		}
-		for _, w := range others {
-			if _, err := store.Write(w.path, w.data, w.hash); err != nil {
-				return err
-			}
-		}
-		if cross {
-			s.rewriteLinks(mdlink.Moves{filepath.Dir(t.Path): target})
-		}
-		return nil
-	})
+	err := s.mutate(func() error { return s.move(code, column, pos) })
 	if err != nil {
 		return api.Ticket{}, err
 	}
 	return s.Get(code)
+}
+
+// move is the body of Move, run inside mutate.
+func (s *Service) move(code, column string, pos *int) error {
+	if err := s.checkColumn(column); err != nil {
+		return err
+	}
+	t, err := s.load(code)
+	if err != nil {
+		return err
+	}
+	cross := t.Column != column
+	target := ""
+	if cross {
+		if target, err = s.prepareRelocate(t, column); err != nil {
+			return err
+		}
+	}
+	var others []pendingWrite
+	orderChanged := false
+	if pos != nil {
+		if _, err := s.ix.Refresh(); err != nil {
+			return err
+		}
+		lane, err := s.laneCodes(column)
+		if err != nil {
+			return err
+		}
+		if orderChanged, others, err = s.planPlace(t, lane, *pos); err != nil {
+			return err
+		}
+	}
+	var moved []byte
+	if cross || orderChanged {
+		if moved, err = t.Doc.Bytes(); err != nil {
+			return err
+		}
+	}
+
+	path := t.Path
+	if cross {
+		if err := os.MkdirAll(filepath.Dir(target), 0o755); err != nil {
+			return err
+		}
+		if err := store.Rename(filepath.Dir(t.Path), target); err != nil {
+			return err
+		}
+		path = filepath.Join(target, filepath.Base(t.Path))
+	}
+	if moved != nil {
+		if _, err := store.Write(path, moved, t.Doc.Hash); err != nil {
+			return err
+		}
+	}
+	for _, w := range others {
+		if _, err := store.Write(w.path, w.data, w.hash); err != nil {
+			return err
+		}
+	}
+	if cross {
+		s.rewriteLinks(mdlink.Moves{filepath.Dir(t.Path): target})
+	}
+	return nil
 }
 
 // pendingWrite is a file rendered ahead of time, with the hash it must still match when written.

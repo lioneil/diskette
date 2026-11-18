@@ -70,10 +70,17 @@ func (s *Service) mutate(fn func() error) error {
 	if err := s.checkActiveWritable(); err != nil {
 		return err
 	}
+	before, err := s.snapshot()
+	if err != nil {
+		return err
+	}
 	if err := fn(); err != nil {
 		return err
 	}
 	if _, err := s.ix.Refresh(); err != nil {
+		return err
+	}
+	if err := s.follow(before); err != nil {
 		return err
 	}
 	return s.reconcile()
