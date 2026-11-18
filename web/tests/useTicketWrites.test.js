@@ -1,4 +1,4 @@
-import { ref } from 'vue';
+import { nextTick, ref } from 'vue';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createTicket, editTicket, moveTicket } from '@/api/tickets.js';
 import { useAnnounce } from '@/composables/useAnnounce.js';
@@ -385,6 +385,7 @@ describe('the epic of a moved card', () => {
     const moving = useTicketWrites().move('A', 'done', null);
     expect(find('E').column).toBe('done');
     expect(find('E').resolved).toBeTypeOf('string');
+    await nextTick();
     expect(useAnnounce().message.value).not.toBe('E moved to Done');
     answer.resolve(card('A', 'done', 2));
     await moving;
