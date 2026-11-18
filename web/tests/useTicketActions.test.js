@@ -9,6 +9,10 @@ const fake = vi.hoisted(() => ({
   close: null,
   copyPath: null,
   copyTicketLink: null,
+  total: 0,
+}));
+vi.mock('@/composables/useEpicProgress.js', () => ({
+  useEpicProgress: () => ({ progressOf: () => ({ total: fake.total }) }),
 }));
 vi.mock('@/composables/useMeta.js', () => ({ useMeta: () => ({ canWrite: fake.canWrite }) }));
 vi.mock('@/composables/useConfirmDialog.js', () => ({ useConfirmDialog: () => ({ ask: (o) => fake.ask(o) }) }));
@@ -43,6 +47,7 @@ describe('the more actions menu', () => {
     fake.copyTicketLink = vi.fn();
     fake.open = vi.fn();
     fake.expand = vi.fn();
+    fake.total = 0;
   });
 
   it('offers the copy items, then archive and delete with write access', () => {
@@ -60,6 +65,19 @@ describe('the more actions menu', () => {
   it('offers New ticket in this epic first for an epic with write access', () => {
     const { items } = useTicketActions(EPIC, writes, els());
     expect(items.value.map((i) => i.key)).toEqual(['newTicket', 'link', 'path', 'archive', 'delete']);
+  });
+
+  it('disables Delete permanently for an epic with tickets, with the reason', () => {
+    fake.total = 3;
+    const remove = useTicketActions(EPIC, writes, els()).items.value.find((i) => i.key === 'delete');
+    expect(remove).toMatchObject({ disabled: true, hint: 'Move its tickets to another epic first' });
+  });
+
+  it('enables it for an epic with none and for any other type', () => {
+    const find = (ticket) => useTicketActions(ticket, writes, els()).items.value.find((i) => i.key === 'delete');
+    expect(find(EPIC).disabled).toBeFalsy();
+    fake.total = 3;
+    expect(find({ ...TICKET, type: 'feature' }).disabled).toBeFalsy();
   });
 
   it('leaves it out for another type, for a viewer and without a write store', () => {
