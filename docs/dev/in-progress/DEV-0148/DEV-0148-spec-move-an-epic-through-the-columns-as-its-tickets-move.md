@@ -45,7 +45,7 @@ An epic's column follows its tickets. It stays in the first column until one of 
 - AC-14: When an epic with tickets is moved to a new place within its own column, the domain shall reorder it. (US-3)
 - AC-15: While an epic has no tickets, the domain shall move it to any column a move asks for. (US-3)
 - AC-16: The meta that `GET /api/v1/meta` returns shall mark each started column with `started: true`. (US-2, US-4)
-- AC-17: While the drawer shows an epic with tickets, its status menu shall show every lane except the one its tickets give as disabled, with "Follows its tickets" as each one's tooltip and accessible description. (US-4)
+- AC-17: While the drawer shows an epic with tickets in a visible column, its status menu shall show every lane except the one its tickets give as disabled, with "Follows its tickets" as each one's tooltip and accessible description. (US-4)
 - AC-18: While a card of an epic with tickets is dragged, the board shall keep it out of every lane except the one its tickets give. (US-4)
 - AC-19: When a drag of such a card first reaches another lane, the board shall toast "<code> follows its tickets". (US-4)
 - AC-20: When Alt+Left or Alt+Right is pressed on a focused card of an epic with tickets, the board shall leave the card in its lane and announce "<code> follows its tickets". (US-4)
@@ -55,6 +55,7 @@ An epic's column follows its tickets. It stays in the first column until one of 
 - AC-24: If the server refuses a move of an epic, then the board shall toast the server's message. (US-3)
 - AC-25: When an epic moves because of a change from the CLI, an agent or another browser, the board, the drawer and the Epics card shall show its new column without a reload. (US-5)
 - AC-26: The help of `diskette move` shall say that an epic with tickets follows them, that a move to another column is refused, and that archiving it is allowed. (US-3)
+- AC-27: When a drag of a card of an epic with tickets that reached another lane ends, the board shall leave the card in the place it had. (US-4)
 
 ## Design
 
@@ -114,7 +115,7 @@ The command gains a `Long` text: an epic with tickets follows them through the c
 - **Expectations:** a move of the first epic to another visible column is refused with the same message and hint from the CLI, MCP and the API; archiving it, restoring it and reordering it succeed; the second epic moves anywhere; the board toasts the refusal; `diskette move --help` explains the rule.
 - **Verified when:** the domain, MCP and HTTP tests pass, and `diskette move <epic> todo` in the scratch copy exits non-zero printing "<epic> follows its tickets" and "move its tickets instead".
 
-### VP-4: Board controls (covers AC-16, AC-17, AC-18, AC-19, AC-20)
+### VP-4: Board controls (covers AC-16, AC-17, AC-18, AC-19, AC-20, AC-27)
 
 - **Preconditions:** the board served from a scratch copy, epic cards shown in the lanes, an epic with tickets and an epic with none.
 - **Expectations:** the meta marks the started columns; the status menu of the first epic shows the other lanes disabled with the reason; its card stays in its lane while dragged and toasts the reason; Alt+Left and Alt+Right announce the reason; the second epic moves by every route; the controls look right in the dark theme and at 390 px.
@@ -130,3 +131,5 @@ The command gains a `Long` text: an epic with tickets follows them through the c
 
 - 2026-11-18, planning: AC-21 changed from "When the board moves a ticket and the move changes the column its epic's tickets give, the board shall show the epic in that column at once." to the text above. The board mirrors the server, which moves an affected epic whenever its column differs from the one its tickets give.
 - 2026-11-18, planning: AC-22 changed from "When the board shows an epic in a new column because of a ticket it moved, the board's live region shall announce ..." to the text above. The announcement waits for the server, so a refused move announces nothing, and it follows the moved card's own announcement in the live region.
+- 2026-11-18, review: AC-17 changed from "While the drawer shows an epic with tickets, its status menu ..." to "While the drawer shows an epic with tickets in a visible column, its status menu ...". The board follows the server's refusal, which applies only to an epic in a visible column, so an archived epic's drawer offers every lane.
+- 2026-11-18, review: AC-27 added. The browser check found that a drag refused at another lane could still reorder the epic within its own lane and toast the reorder; the drop now keeps its place.

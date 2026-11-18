@@ -78,7 +78,7 @@
 | US-1 | AC-5, AC-6, AC-7, AC-8, AC-9, AC-10, AC-21 | VP-2, VP-5 | Task 2 and Task 8, `internal/domain/domain_test.go`, `web/tests/useTicketWrites.test.js` |
 | US-2 | AC-1, AC-2, AC-3, AC-4, AC-16 | VP-1, VP-4 | Task 1 and Task 4, `internal/config/config_test.go`, `internal/httpserver/server_test.go` |
 | US-3 | AC-11, AC-12, AC-13, AC-14, AC-15, AC-24, AC-26 | VP-3 | Task 3, `internal/domain/domain_test.go`, `internal/mcpserver/server_test.go`, `internal/httpserver/writes_test.go` |
-| US-4 | AC-16, AC-17, AC-18, AC-19, AC-20, AC-21, AC-22, AC-23 | VP-4, VP-5 | Task 5, Task 6, Task 7 and Task 8, `web/tests/useEpicProgress.test.js`, `web/tests/TicketStatus.test.js`, `web/tests/useLaneSortable.test.js`, `web/tests/useCardMoveKeys.test.js`, `web/tests/useTicketWrites.test.js` |
+| US-4 | AC-16, AC-17, AC-18, AC-19, AC-20, AC-21, AC-22, AC-23, AC-27 | VP-4, VP-5 | Task 5, Task 6, Task 7 and Task 8, `web/tests/useEpicProgress.test.js`, `web/tests/TicketStatus.test.js`, `web/tests/useLaneSortable.test.js`, `web/tests/useCardMoveKeys.test.js`, `web/tests/useTicketWrites.test.js` |
 
 ## Phase 1: The rule on the server
 
