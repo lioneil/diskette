@@ -3,6 +3,7 @@ import { createApp, h } from 'vue';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { useBoard } from '@/composables/useBoard.js';
 import { useBoardView } from '@/composables/useBoardView.js';
+import { useMeta } from '@/composables/useMeta.js';
 import { useLaneSortable } from '@/composables/useLaneSortable.js';
 import { useToast } from '@/composables/useToast.js';
 
@@ -67,5 +68,75 @@ describe('a drop in a lane', () => {
     useBoardView().sort.field = 'manual';
     expect(useToast().toasts.value.map((t) => t.message)).toContain('Switch to Planning order to reorder');
     expect(writes.move).not.toHaveBeenCalled();
+  });
+});
+
+describe('a drag of an epic card', () => {
+  const listOf = (column, ...codes) => {
+    const list = document.createElement('div');
+    list.dataset.column = column;
+    for (const code of codes) {
+      const el = document.createElement('div');
+      el.dataset.code = code;
+      list.append(el);
+    }
+    return list;
+  };
+
+  // Mounts a sortable on a board where epic E has a ticket in todo, so E follows todo. Returns the lanes and cards.
+  const setup = () => {
+    created.length = 0;
+    vi.clearAllMocks();
+    useToast().toasts.value = [];
+    useMeta().meta.value = { dir: '/work/a', columns: [{ name: 'todo' }, { name: 'done', resolved: true }] };
+    useBoard().tickets.value = [
+      { code: 'E', column: 'todo', type: 'epic' },
+      { code: 'T', column: 'todo', type: 'task', parent: 'E' },
+      { code: 'F', column: 'todo', type: 'feature' },
+    ];
+    const todo = listOf('todo', 'E', 'F');
+    const done = listOf('done');
+    mountSortable(todo);
+    const [cardE, cardF] = todo.children;
+    return { todo, done, cardE, cardF, options: created[0].options };
+  };
+  const toasts = () => useToast().toasts.value.filter((t) => t.message === 'E follows its tickets');
+
+  it('refuses a lane its tickets do not give and toasts once per drag', () => {
+    const { todo, done, cardE, options } = setup();
+    expect(options.onMove({ from: todo, to: done, dragged: cardE })).toBe(false);
+    expect(options.onMove({ from: todo, to: done, dragged: cardE })).toBe(false);
+    expect(toasts()).toHaveLength(1);
+    options.onStart();
+    expect(options.onMove({ from: todo, to: done, dragged: cardE })).toBe(false);
+    expect(toasts()).toHaveLength(2);
+  });
+
+  it('keeps its place when a refused drag ends in its own lane', async () => {
+    const { todo, done, cardE, options } = setup();
+    options.onStart();
+    expect(options.onMove({ from: todo, to: done, dragged: cardE })).toBe(false);
+    options.onEnd({ item: cardE, from: todo, to: todo, oldIndex: 0, newIndex: 1 });
+    await settle();
+    expect(writes.move).not.toHaveBeenCalled();
+    expect(useToast().toasts.value).toHaveLength(1);
+  });
+
+  it('still reorders within its lane when the drag never reached another lane', async () => {
+    const { todo, cardE, options } = setup();
+    options.onStart();
+    expect(options.onMove({ from: todo, to: todo, dragged: cardE })).toBe(true);
+    todo.append(cardE);
+    options.onEnd({ item: cardE, from: todo, to: todo, oldIndex: 0, newIndex: 1 });
+    await settle();
+    expect(writes.move).toHaveBeenCalledWith('E', 'todo', expect.any(Number));
+  });
+
+  it('allows its own lane, a move within a lane and a card that is not an epic', () => {
+    const { todo, done, cardE, cardF, options } = setup();
+    expect(options.onMove({ from: done, to: todo, dragged: cardE })).toBe(true);
+    expect(options.onMove({ from: todo, to: todo, dragged: cardE })).toBe(true);
+    expect(options.onMove({ from: todo, to: done, dragged: cardF })).toBe(true);
+    expect(toasts()).toHaveLength(0);
   });
 });

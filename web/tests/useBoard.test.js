@@ -3,7 +3,7 @@ import { nextTick } from 'vue';
 import { useBoard } from '@/composables/useBoard.js';
 import { useMeta } from '@/composables/useMeta.js';
 
-const { tickets, ordered, isResolved, isHidden } = useBoard();
+const { tickets, ordered, isResolved, isHidden, isStarted } = useBoard();
 
 describe('useBoard ordered', () => {
   beforeEach(() => {
@@ -55,5 +55,15 @@ describe('useBoard isResolved and isHidden', () => {
     useMeta().meta.value = { columns: [{ name: 'todo', resolved: true, hidden: true }] };
     expect(isResolved('todo')).toBe(true);
     expect(isHidden('todo')).toBe(true);
+  });
+});
+
+describe('useBoard isStarted', () => {
+  it('follows the started flag of the project columns', () => {
+    useMeta().meta.value = {
+      columns: [{ name: 'todo' }, { name: 'review', started: true }, { name: 'done', resolved: true }],
+    };
+    expect(isStarted('review')).toBe(true);
+    expect(isStarted('todo')).toBe(false);
   });
 });

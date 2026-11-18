@@ -24,6 +24,7 @@ import { json } from '@/api/client.js';
  * @property {string} name - The column's name.
  * @property {boolean} resolved - Whether a ticket in the column counts as resolved.
  * @property {boolean} hidden - Whether the board hides the column.
+ * @property {boolean} started - Whether a ticket in the column counts as work under way.
  */
 
 /**

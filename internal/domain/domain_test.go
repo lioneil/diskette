@@ -2926,3 +2926,284 @@ func TestBacklogPositionCountsNoEpic(t *testing.T) {
 		t.Errorf("backlog order %v, want %v", got, want)
 	}
 }
+
+func TestEpicColumnFollowsTheRule(t *testing.T) {
+	s := setup(t)
+	cases := []struct {
+		columns []string
+		want    string
+		ok      bool
+	}{
+		{nil, "", false},
+		{[]string{"backlog", "todo"}, "backlog", true},
+		{[]string{"todo", "in-progress"}, "in-progress", true},
+		{[]string{"backlog", "done"}, "in-progress", true},
+		{[]string{"review"}, "in-progress", true},
+		{[]string{"done", "done"}, "done", true},
+	}
+	for _, c := range cases {
+		got, ok := epicColumn(s.Config(), c.columns)
+		if got != c.want || ok != c.ok {
+			t.Errorf("%v: got %q, %v", c.columns, got, ok)
+		}
+	}
+	short := &config.Config{Workflow: config.Workflow{
+		Columns:  []string{"todo", "doing", "done", "archived"},
+		Resolved: []string{"done", "archived"},
+	}}
+	if got, _ := epicColumn(short, []string{"todo", "done"}); got != "todo" {
+		t.Errorf("no started column, mixed: got %q", got)
+	}
+	if got, _ := epicColumn(short, []string{"done"}); got != "done" {
+		t.Errorf("no started column, resolved: got %q", got)
+	}
+}
+
+func TestAnEpicFollowsItsTicketsThroughEveryWrite(t *testing.T) {
+	s := setup(t)
+	mustCreate := func(in NewTicket) string {
+		t.Helper()
+		got, err := s.Create(in)
+		if err != nil {
+			t.Fatal(err)
+		}
+		return got.Code
+	}
+	mustMove := func(code, column string) {
+		t.Helper()
+		if _, err := s.Move(code, column, nil); err != nil {
+			t.Fatal(err)
+		}
+	}
+	column := func(code string) api.Ticket {
+		t.Helper()
+		got, err := s.Get(code)
+		if err != nil {
+			t.Fatal(err)
+		}
+		return got
+	}
+	check := func(step, code, want string) {
+		t.Helper()
+		if got := column(code).Column; got != want {
+			t.Errorf("%s: %s is in %s, want %s", step, code, got, want)
+		}
+	}
+	e := mustCreate(NewTicket{Title: "Checkout", Type: "epic"})
+	a := mustCreate(NewTicket{Title: "A", Parent: e})
+	check("child A", e, "backlog")
+	b := mustCreate(NewTicket{Title: "B", Parent: e, Column: "todo"})
+	check("child B in todo", e, "backlog")
+	mustMove(a, "in-progress")
+	check("A in progress", e, "in-progress")
+	mustMove(a, "done")
+	check("A done, B todo", e, "in-progress")
+	mustMove(b, "done")
+	check("both done", e, "done")
+	got := column(e)
+	if got.Resolved == "" || !strings.HasPrefix(got.Path, "docs/dev/done/") {
+		t.Errorf("resolved epic: resolved %q, path %q", got.Resolved, got.Path)
+	}
+	c := mustCreate(NewTicket{Title: "C", Parent: e})
+	check("child C", e, "in-progress")
+	f := mustCreate(NewTicket{Title: "F", Type: "epic"})
+	if _, err := s.Update(c, Edit{Parent: &f}); err != nil {
+		t.Fatal(err)
+	}
+	check("C moved to F", e, "done")
+	check("C moved to F", f, "backlog")
+	d := mustCreate(NewTicket{Title: "D", Parent: e})
+	check("child D", e, "in-progress")
+	if _, err := s.Archive(d); err != nil {
+		t.Fatal(err)
+	}
+	check("D archived", e, "done")
+	empty := ""
+	for _, code := range []string{b, a} {
+		if _, err := s.Update(code, Edit{Parent: &empty}); err != nil {
+			t.Fatal(err)
+		}
+	}
+	check("no tickets left", e, "done")
+	g := mustCreate(NewTicket{Title: "G", Parent: f, Column: "review"})
+	check("child G in review", f, "in-progress")
+	if err := s.Remove(g); err != nil {
+		t.Fatal(err)
+	}
+	check("G removed", f, "backlog")
+}
+
+func TestArchivingAnEpicsLastTicketLeavesItsColumn(t *testing.T) {
+	s := setup(t)
+	e, err := s.Create(NewTicket{Title: "E", Type: "epic"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	a, err := s.Create(NewTicket{Title: "A", Parent: e.Code, Column: "in-progress"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got, _ := s.Get(e.Code); got.Column != "in-progress" {
+		t.Fatalf("before archiving: epic in %s, want in-progress", got.Column)
+	}
+	if _, err := s.Archive(a.Code); err != nil {
+		t.Fatal(err)
+	}
+	if got, _ := s.Get(e.Code); got.Column != "in-progress" {
+		t.Errorf("after archiving: epic in %s, want in-progress", got.Column)
+	}
+}
+
+func TestRenumberingAnEpicOrItsTicketKeepsTheEpicInLine(t *testing.T) {
+	s := setup(t)
+	var warned []string
+	s.Warn = func(m string) { warned = append(warned, m) }
+	e, err := s.Create(NewTicket{Title: "E", Type: "epic"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	a, err := s.Create(NewTicket{Title: "A", Parent: e.Code, Column: "done"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := s.Create(NewTicket{Title: "B", Parent: e.Code}); err != nil {
+		t.Fatal(err)
+	}
+	if got, _ := s.Get(e.Code); got.Column != "in-progress" {
+		t.Fatalf("before renumbering: epic in %s, want in-progress", got.Column)
+	}
+	for _, ref := range []string{a.Code, e.Code} {
+		moved, err := s.Renumber(ref)
+		if err != nil {
+			t.Fatal(err)
+		}
+		epic := e.Code
+		if ref == e.Code {
+			epic = moved.Ticket.Code
+		}
+		got, err := s.Get(epic)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if got.Column != "in-progress" {
+			t.Errorf("after renumbering %s: epic %s in %s, want in-progress", ref, epic, got.Column)
+		}
+		if len(warned) != 0 {
+			t.Errorf("after renumbering %s: warnings %q", ref, warned)
+		}
+	}
+}
+
+func TestAnArchivedEpicKeepsItsColumn(t *testing.T) {
+	s := setup(t)
+	e, err := s.Create(NewTicket{Title: "E", Type: "epic"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	a, err := s.Create(NewTicket{Title: "A", Parent: e.Code})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := s.Archive(e.Code); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := s.Move(a.Code, "done", nil); err != nil {
+		t.Fatal(err)
+	}
+	if got, _ := s.Get(e.Code); got.Column != "archived" {
+		t.Errorf("got %s", got.Column)
+	}
+}
+
+func TestAnEpicThatCannotMoveIsReportedAndTheTicketStillMoves(t *testing.T) {
+	s := setup(t)
+	var warned []string
+	s.Warn = func(m string) { warned = append(warned, m) }
+	e, err := s.Create(NewTicket{Title: "E", Type: "epic"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	a, err := s.Create(NewTicket{Title: "A", Parent: e.Code})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := os.MkdirAll(filepath.Join(s.cfg.Dir, "docs", "dev", "in-progress", e.Code), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := s.Move(a.Code, "in-progress", nil); err != nil {
+		t.Fatalf("move: %v", err)
+	}
+	if got, _ := s.Get(a.Code); got.Column != "in-progress" {
+		t.Errorf("ticket in %s", got.Column)
+	}
+	if got, _ := s.Get(e.Code); got.Column != "backlog" {
+		t.Errorf("epic in %s", got.Column)
+	}
+	if len(warned) != 1 || !strings.Contains(warned[0], e.Code) || !strings.Contains(warned[0], "in-progress") {
+		t.Errorf("warnings: %v", warned)
+	}
+}
+
+func TestMovingAnEpicWithTicketsIsRefused(t *testing.T) {
+	s := setup(t)
+	e, err := s.Create(NewTicket{Title: "E", Type: "epic"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	a, err := s.Create(NewTicket{Title: "A", Parent: e.Code})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if e.Code != "ABC-0001" {
+		t.Fatalf("epic code %s", e.Code)
+	}
+	_, err = s.Move(e.Code, "todo", nil)
+	if err == nil {
+		t.Fatal("refusal: the move succeeded")
+	}
+	if f := fail.As(err); f.Kind != fail.Validation || f.Message != "ABC-0001 follows its tickets" || f.Hint != "move its tickets instead" {
+		t.Fatalf("refusal: %v", err)
+	}
+	if got, _ := s.Get(e.Code); got.Hash != e.Hash {
+		t.Error("the refused move changed the epic")
+	}
+	if _, err := s.Move(e.Code, "nowhere", nil); err == nil || !strings.Contains(fail.As(err).Message, "not valid") {
+		t.Errorf("unknown column: %v", err)
+	}
+	zero := 0
+	if _, err := s.Move(e.Code, "backlog", &zero); err != nil {
+		t.Errorf("reorder: %v", err)
+	}
+	if _, err := s.Move(a.Code, "done", nil); err != nil {
+		t.Fatal(err)
+	}
+	if got, _ := s.Get(e.Code); got.Column != "done" {
+		t.Fatalf("epic in %s", got.Column)
+	}
+	dev := filepath.Join(s.cfg.Dir, "docs", "dev")
+	if err := os.Rename(filepath.Join(dev, "done", e.Code), filepath.Join(dev, "todo", e.Code)); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := s.Refresh(); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := s.Move(e.Code, "review", nil); err == nil || fail.As(err).Message != "ABC-0001 follows its tickets" {
+		t.Errorf("out of line epic to review: %v", err)
+	}
+	if _, err := s.Move(e.Code, "done", nil); err != nil {
+		t.Errorf("out of line epic to its column: %v", err)
+	}
+	if _, err := s.Archive(e.Code); err != nil {
+		t.Errorf("archive: %v", err)
+	}
+	if got, err := s.Move(e.Code, "todo", nil); err != nil || got.Column != "done" {
+		t.Errorf("restore: %v, in %s", err, got.Column)
+	}
+	g, err := s.Create(NewTicket{Title: "G", Type: "epic"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := s.Move(g.Code, "review", nil); err != nil {
+		t.Errorf("epic without tickets: %v", err)
+	}
+}

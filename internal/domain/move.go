@@ -21,67 +21,98 @@ func (s *Service) Move(code, column string, pos *int) (api.Ticket, error) {
 		if err := s.checkColumn(column); err != nil {
 			return err
 		}
-		t, err := s.load(code)
-		if err != nil {
+		if err := s.follows(code, column); err != nil {
 			return err
 		}
-		cross := t.Column != column
-		target := ""
-		if cross {
-			if target, err = s.prepareRelocate(t, column); err != nil {
-				return err
-			}
-		}
-		var others []pendingWrite
-		orderChanged := false
-		if pos != nil {
-			if _, err := s.ix.Refresh(); err != nil {
-				return err
-			}
-			lane, err := s.laneCodes(column)
-			if err != nil {
-				return err
-			}
-			if orderChanged, others, err = s.planPlace(t, lane, *pos); err != nil {
-				return err
-			}
-		}
-		var moved []byte
-		if cross || orderChanged {
-			if moved, err = t.Doc.Bytes(); err != nil {
-				return err
-			}
-		}
-
-		path := t.Path
-		if cross {
-			if err := os.MkdirAll(filepath.Dir(target), 0o755); err != nil {
-				return err
-			}
-			if err := store.Rename(filepath.Dir(t.Path), target); err != nil {
-				return err
-			}
-			path = filepath.Join(target, filepath.Base(t.Path))
-		}
-		if moved != nil {
-			if _, err := store.Write(path, moved, t.Doc.Hash); err != nil {
-				return err
-			}
-		}
-		for _, w := range others {
-			if _, err := store.Write(w.path, w.data, w.hash); err != nil {
-				return err
-			}
-		}
-		if cross {
-			s.rewriteLinks(mdlink.Moves{filepath.Dir(t.Path): target})
-		}
-		return nil
+		return s.move(code, column, pos)
 	})
 	if err != nil {
 		return api.Ticket{}, err
 	}
 	return s.Get(code)
+}
+
+// follows refuses to put an epic in a column its tickets do not give. It lets through a ticket that is not an epic,
+// a move into the epic's own column, and a move out of or into a hidden column.
+func (s *Service) follows(code, column string) error {
+	t, err := s.Get(code)
+	if err != nil {
+		return err
+	}
+	if t.Type != "epic" || t.Column == column || s.cfg.IsHidden(t.Column) || s.cfg.IsHidden(column) {
+		return nil
+	}
+	list, err := s.ix.List(index.Query{All: true})
+	if err != nil {
+		return err
+	}
+	if target, ok := epicColumn(s.cfg, childColumns(s.cfg, list, code)); ok && target != column {
+		return fail.New(fail.Validation, code+" follows its tickets", "move its tickets instead")
+	}
+	return nil
+}
+
+// move is the body of Move, run inside mutate.
+func (s *Service) move(code, column string, pos *int) error {
+	if err := s.checkColumn(column); err != nil {
+		return err
+	}
+	t, err := s.load(code)
+	if err != nil {
+		return err
+	}
+	cross := t.Column != column
+	target := ""
+	if cross {
+		if target, err = s.prepareRelocate(t, column); err != nil {
+			return err
+		}
+	}
+	var others []pendingWrite
+	orderChanged := false
+	if pos != nil {
+		if _, err := s.ix.Refresh(); err != nil {
+			return err
+		}
+		lane, err := s.laneCodes(column)
+		if err != nil {
+			return err
+		}
+		if orderChanged, others, err = s.planPlace(t, lane, *pos); err != nil {
+			return err
+		}
+	}
+	var moved []byte
+	if cross || orderChanged {
+		if moved, err = t.Doc.Bytes(); err != nil {
+			return err
+		}
+	}
+
+	path := t.Path
+	if cross {
+		if err := os.MkdirAll(filepath.Dir(target), 0o755); err != nil {
+			return err
+		}
+		if err := store.Rename(filepath.Dir(t.Path), target); err != nil {
+			return err
+		}
+		path = filepath.Join(target, filepath.Base(t.Path))
+	}
+	if moved != nil {
+		if _, err := store.Write(path, moved, t.Doc.Hash); err != nil {
+			return err
+		}
+	}
+	for _, w := range others {
+		if _, err := store.Write(w.path, w.data, w.hash); err != nil {
+			return err
+		}
+	}
+	if cross {
+		s.rewriteLinks(mdlink.Moves{filepath.Dir(t.Path): target})
+	}
+	return nil
 }
 
 // pendingWrite is a file rendered ahead of time, with the hash it must still match when written.

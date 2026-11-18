@@ -139,6 +139,7 @@ type Column struct {
 	Name     string `json:"name"`
 	Resolved bool   `json:"resolved"`
 	Hidden   bool   `json:"hidden"`
+	Started  bool   `json:"started"`
 }
 
 // Meta describes the project to the web board. Dir is the project folder's absolute path, which the board

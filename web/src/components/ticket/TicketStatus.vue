@@ -3,6 +3,7 @@ import Block from '@/components/containers/Block.vue';
 import StatusDot from '@/components/feedback/StatusDot.vue';
 import FieldChip from './FieldChip.vue';
 import { useBoard } from '@/composables/useBoard.js';
+import { useEpicProgress } from '@/composables/useEpicProgress.js';
 import { useFieldMenus } from '@/composables/useFieldMenus.js';
 import { useFieldSave } from '@/composables/useFieldSave.js';
 import { useMeta } from '@/composables/useMeta.js';
@@ -23,6 +24,7 @@ const props = defineProps({
 
 const { columnDot, columnTitle } = useBoard();
 const { laneItems } = useFieldMenus();
+const { columnOf } = useEpicProgress();
 const { meta, canWrite } = useMeta();
 const { pick, step, flushStep } = useFieldSave(() => props.ticket, props.writes);
 </script>
@@ -33,7 +35,7 @@ const { pick, step, flushStep } = useFieldSave(() => props.ticket, props.writes)
     variant="ghost"
     shortcut="M"
     :label="`Status: ${columnTitle(ticket.column)}`"
-    :items="canWrite ? laneItems(meta?.columns ?? [], ticket.column) : null"
+    :items="canWrite ? laneItems(meta?.columns ?? [], ticket.column, columnOf(ticket.code)) : null"
     :read-only="!canWrite"
     @pick="pick('column', $event)"
     @step="step('column', $event)"

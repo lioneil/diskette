@@ -30,7 +30,9 @@ const { byRank } = usePlanningRanks();
 const ordered = computed(() => [...tickets.value].sort(byRank));
 const resolvedColumns = computed(() => new Set(columns.value.filter((c) => c.resolved).map((c) => c.name)));
 const hiddenColumns = computed(() => new Set(columns.value.filter((c) => c.hidden).map((c) => c.name)));
+const startedColumns = computed(() => new Set(columns.value.filter((c) => c.started).map((c) => c.name)));
 const isResolved = (name) => resolvedColumns.value.has(name);
+const isStarted = (name) => startedColumns.value.has(name);
 const isHidden = (name) => hiddenColumns.value.has(name);
 
 // load({ fresh: true }) fetches the project's details again as well.
@@ -59,12 +61,15 @@ const load = async (options) => {
  *   columnTitle: (name: string) => string,
  *   isResolved: (name: string) => boolean,
  *   isHidden: (name: string) => boolean,
- * }} The project's workflow columns, the tickets, the tickets in the one order, the error the last load ended with (null after a good one), the
- *   function that loads the tickets and the project's details, the function that returns the color of a column's dot
- *   (its own for a known column, neutral for any other), the function that turns a column's name into its title, and the functions that say whether a column is one the project
- *   marks resolved, such as done, or hidden. They follow the project's columns, so a computed that calls them updates
- *   when the columns load.
+ *   isStarted: (name: string) => boolean,
+ * }} The project's workflow columns, the tickets, the tickets in the one order, the error the last load ended with
+ *   (null after a good one), the function that loads the tickets and the project's details, the function that returns
+ *   the color of a column's dot (its own for a known column, neutral for any other), the function that turns a column's
+ *   name into its title, and the functions that say whether a column is one the project marks resolved, such as done,
+ *   or hidden. The function isStarted says whether a column is one the project marks started, a column whose tickets
+ *   count as work under way. They follow the project's columns, so a computed that calls them updates when the columns
+ *   load.
  */
 export const useBoard = () => {
-  return { columns, tickets, ordered, error, load, columnDot, columnTitle, isResolved, isHidden };
+  return { columns, tickets, ordered, error, load, columnDot, columnTitle, isResolved, isHidden, isStarted };
 };

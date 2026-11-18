@@ -3,6 +3,7 @@ import { useAnnounce } from '@/composables/useAnnounce.js';
 import { useBoard } from '@/composables/useBoard.js';
 import { useBoardView } from '@/composables/useBoardView.js';
 import { useDropPosition } from '@/composables/useDropPosition.js';
+import { useEpicProgress } from '@/composables/useEpicProgress.js';
 import { useMeta } from '@/composables/useMeta.js';
 import { useTicketWrites } from '@/composables/useTicketWrites.js';
 
@@ -10,8 +11,9 @@ const ARROWS = ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'];
 
 /**
  * Moves the focused card with Alt and an arrow key: up or down one visible place in its lane, left or right to the
- * nearest lane that is not collapsed. A card moved to another lane keeps its rank and appears where that rank places
- * it there. The card keeps the focus and scrolls into sight, and the move is announced for a screen reader.
+ * nearest lane that is not collapsed, except an epic that has tickets, which stays in the lane they give. A card moved
+ * to another lane keeps its rank and appears where that rank places it there. The card keeps the focus and scrolls
+ * into sight, and the move is announced for a screen reader.
  *
  * @returns {{
  *   onMoveKey: (e: globalThis.KeyboardEvent) => Promise<void>,
@@ -24,6 +26,7 @@ export const useCardMoveKeys = () => {
   const { canWrite } = useMeta();
   const { move } = useTicketWrites();
   const { announce } = useAnnounce();
+  const { columnOf } = useEpicProgress();
 
   const lane = (column) => ordered.value.filter((t) => t.column === column).map((t) => t.code);
 
@@ -45,6 +48,11 @@ export const useCardMoveKeys = () => {
     const names = viewColumns.value.map((c) => c.name).filter((n) => n === column || !collapsed.has(n));
     const target = names[names.indexOf(column) + (key === 'ArrowLeft' ? -1 : 1)];
     if (!target) return false;
+    const follows = columnOf(code);
+    if (follows && follows !== target) {
+      announce(`${code} follows its tickets`);
+      return false;
+    }
     move(code, target, null);
     announce(`${code} moved to ${columnTitle(target)}`);
     return true;

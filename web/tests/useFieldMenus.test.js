@@ -23,6 +23,15 @@ describe('useFieldMenus', () => {
     expect(checked(items)).toEqual(['in-progress']);
   });
 
+  it('disables every lane but the one a ticket follows, and none without it', () => {
+    const columns = [{ name: 'backlog' }, { name: 'in-progress' }, { name: 'done' }];
+    const items = laneItems(columns, 'in-progress', 'in-progress');
+    expect(checked(items)).toEqual(['in-progress']);
+    expect(items.filter((it) => it.disabled).map((it) => it.key)).toEqual(['backlog', 'done']);
+    expect(items.filter((it) => it.disabled).every((it) => it.hint === 'Follows its tickets')).toBe(true);
+    expect(laneItems(columns, 'in-progress').some((it) => it.disabled)).toBe(false);
+  });
+
   it('lists the team with a handle, then Unassigned', () => {
     const team = [{ handle: 'ada' }, { name: 'No handle' }, { handle: 'grace' }];
     expect(keys(assigneeItems(team, ''))).toEqual(['ada', 'grace', '']);

@@ -105,7 +105,7 @@ func TestGuardsAcceptTheHostsTheyAreTold(t *testing.T) {
 
 func TestMetaDescribesTheProject(t *testing.T) {
 	svc, h := open(t, fstest.MapFS{})
-	columns := `[{"name":"backlog","resolved":false,"hidden":false},{"name":"todo","resolved":false,"hidden":false},{"name":"in-progress","resolved":false,"hidden":false},{"name":"review","resolved":false,"hidden":false},{"name":"done","resolved":true,"hidden":false},{"name":"archived","resolved":true,"hidden":true}]`
+	columns := `[{"name":"backlog","resolved":false,"hidden":false,"started":false},{"name":"todo","resolved":false,"hidden":false,"started":false},{"name":"in-progress","resolved":false,"hidden":false,"started":true},{"name":"review","resolved":false,"hidden":false,"started":true},{"name":"done","resolved":true,"hidden":false,"started":false},{"name":"archived","resolved":true,"hidden":true,"started":false}]`
 	head := `{"name":"Shop","key":"ABC","dir":` + strconv.Quote(svc.Config().Dir) + `,"columns":`
 	w := get(h, "/api/v1/meta")
 	want := head + columns + `,"team":[{"handle":"ada","name":"Ada Lovelace"}],"me":null,"doc_kinds":[],"can_write":true}` + "\n"

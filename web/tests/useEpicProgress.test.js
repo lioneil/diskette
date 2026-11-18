@@ -2,14 +2,21 @@
 import { computed } from 'vue';
 import { describe, expect, it, vi } from 'vitest';
 
-async function load(tickets = []) {
+async function load(tickets = [], started = true) {
   vi.resetModules();
   const { useMeta } = await import('@/composables/useMeta.js');
   const { useBoard } = await import('@/composables/useBoard.js');
   const { useEpicProgress } = await import('@/composables/useEpicProgress.js');
   useMeta().meta.value = {
     dir: '/work/a',
-    columns: [{ name: 'todo' }, { name: 'done', resolved: true }, { name: 'archived', resolved: true, hidden: true }],
+    columns: [
+      { name: 'backlog' },
+      { name: 'todo' },
+      { name: 'in-progress', started },
+      { name: 'review', started },
+      { name: 'done', resolved: true },
+      { name: 'archived', resolved: true, hidden: true },
+    ],
   };
   const board = useBoard();
   board.tickets.value = tickets;
@@ -96,5 +103,46 @@ describe('the progress of an epic', () => {
     expect(total.value).toBe(1);
     board.tickets.value = [ticket('T-1', { parent: 'E-1' }), ticket('T-2', { parent: 'E-1' })];
     expect(total.value).toBe(2);
+  });
+});
+
+describe('the column an epic follows', () => {
+  const epic = (column = 'backlog') => ticket('E', { type: 'epic', column });
+  const under = (...columns) => [epic(), ...columns.map((column, i) => ticket(`T-${i}`, { parent: 'E', column }))];
+
+  it('is null when no ticket names the epic', async () => {
+    const { columnOf } = await load([ticket('T-1')]);
+    expect(columnOf('E')).toBeNull();
+  });
+
+  it.each([
+    [['backlog', 'todo'], 'backlog'],
+    [['todo', 'review'], 'in-progress'],
+    [['backlog', 'done'], 'in-progress'],
+    [['done', 'done'], 'done'],
+    [['done', 'archived'], 'done'],
+  ])('is derived from tickets in %j', async (cols, expected) => {
+    const { columnOf } = await load(under(...cols));
+    expect(columnOf('E')).toBe(expected);
+  });
+
+  it('is null for a ticket that is not an epic, though a ticket names it as its parent', async () => {
+    const { columnOf } = await load([ticket('E', { type: 'feature' }), ticket('T-1', { parent: 'E' })]);
+    expect(columnOf('E')).toBeNull();
+  });
+
+  it('is null for an epic in a hidden column', async () => {
+    const { columnOf } = await load([epic('archived'), ticket('T-1', { parent: 'E' })]);
+    expect(columnOf('E')).toBeNull();
+  });
+
+  it('is the epic column of an epic in a visible column', async () => {
+    const { columnOf } = await load([epic('backlog'), ticket('T-1', { parent: 'E' })]);
+    expect(columnOf('E')).toBe('backlog');
+  });
+
+  it('is the first column when no column is started', async () => {
+    const { columnOf } = await load(under('backlog', 'done'), false);
+    expect(columnOf('E')).toBe('backlog');
   });
 });

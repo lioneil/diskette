@@ -280,6 +280,21 @@ func TestAPositionAnswers422WhenInvalid(t *testing.T) {
 	}
 }
 
+func TestTheMoveRouteRefusesAnEpicWithTickets(t *testing.T) {
+	svc, h := open(t, fstest.MapFS{})
+	epic, err := svc.Create(domain.NewTicket{Title: "Checkout", Type: "epic"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := svc.Create(domain.NewTicket{Title: "Card form", Parent: epic.Code}); err != nil {
+		t.Fatal(err)
+	}
+	w := request(h, local, "POST", "/api/v1/tickets/ABC-0001/move", `{"column":"todo"}`)
+	if want := `{"error":{"code":"validation","message":"ABC-0001 follows its tickets","hint":"move its tickets instead"}}` + "\n"; w.Code != 422 || w.Body.String() != want {
+		t.Errorf("%d %s", w.Code, w.Body)
+	}
+}
+
 func TestAMoveNeedsATicketAndAColumn(t *testing.T) {
 	svc, h := open(t, fstest.MapFS{})
 	if _, err := svc.Create(domain.NewTicket{Title: "Cache the config"}); err != nil {

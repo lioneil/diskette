@@ -9,7 +9,9 @@ import {
   moveTicket,
   unlinkTicket,
 } from '@/api/tickets.js';
+import { useAnnounce } from '@/composables/useAnnounce.js';
 import { useBoard } from '@/composables/useBoard.js';
+import { useEpicProgress } from '@/composables/useEpicProgress.js';
 import { usePlanningGroups } from '@/composables/usePlanningGroups.js';
 import { usePlanningRanks } from '@/composables/usePlanningRanks.js';
 import { useToast } from '@/composables/useToast.js';
@@ -43,7 +45,9 @@ const CARD_KEYS = [
 // The kind the other ticket's file holds for a link the drawer shows as an inverse.
 const HELD = { 'blocked-by': 'blocks', 'duplicated-by': 'duplicates' };
 
-const { tickets, ordered, columns } = useBoard();
+const { tickets, ordered, columns, columnTitle, isHidden } = useBoard();
+const { columnOf } = useEpicProgress();
+const { announce } = useAnnounce();
 const { rowsFor } = usePlanningGroups();
 const { viewRanks } = usePlanningRanks();
 const { toast } = useToast();
@@ -115,6 +119,9 @@ const isOwn = async (code, hash) => {
   return own.has(hash);
 };
 
+// Whether the column named name is one the project marks resolved.
+const resolvedLaneOf = (name) => columns.value.find((c) => c.name === name)?.resolved === true;
+
 const fail = (e) => toast(e.message, 'warning');
 
 /**
@@ -145,7 +152,8 @@ const fail = (e) => toast(e.message, 'warning');
  *   retried nor shown as a toast; a toast action goes on the success toast; it resolves { saved }, { conflict } or {
  *   error }), the function that moves a card to a position in a lane, or with a null position into the column keeping
  *   its rank (the card and the neighbors whose ranks change show at once and go back when the server refuses, said is the
- *   toast on success, the empty string makes none, and the default says where the card went), the function that
+ *   toast on success, the empty string makes none, and the default says where the card went; the card's epic moves to the
+ *   column its tickets give and is announced once the server accepts, and goes back when it refuses), the function that
  *   creates a ticket from fields and puts its card at the bottom of its lane (the toast reads message(saved) when the
  *   caller gives one, else Created and the code), the functions that link two tickets,
  *   remove a link the drawer shows (a link the other ticket holds, shown as blocked-by or duplicated-by, is removed from
@@ -240,6 +248,39 @@ export const useTicketWrites = (open = null) => {
     }
   };
 
+  // Puts the card code in column, and stamps or clears its resolved time as the lane is or is not resolved.
+  const stampResolved = (code, column) => {
+    const at = new Date().toISOString();
+    tickets.value = tickets.value.map((t) => {
+      if (t.code !== code) return t;
+      return resolvedLaneOf(column) ? { ...t, resolved: at } : without(t, 'resolved');
+    });
+  };
+
+  // Moves the epic named by parent to the column its tickets now give, and returns what it was and where it went, or
+  // null when the epic is not on the board, is in a hidden column or already is there.
+  const followingEpic = (parent) => {
+    const epic = tickets.value.find((t) => t.code === parent);
+    if (!epic || isHidden(epic.column)) return null;
+    const follows = columnOf(epic.code);
+    if (!follows || follows === epic.column) return null;
+    const was = { column: epic.column, hadResolved: 'resolved' in epic, resolved: epic.resolved };
+    patchCard(epic.code, { column: follows });
+    patchOpen(epic.code, { column: follows });
+    if (resolvedLaneOf(follows) !== resolvedLaneOf(was.column)) stampResolved(epic.code, follows);
+    return { code: epic.code, column: follows, was };
+  };
+
+  // Puts the epic back in the column and with the resolved time it had before followingEpic moved it.
+  const restoreEpic = ({ code, was }) => {
+    patchCard(code, { column: was.column });
+    patchOpen(code, { column: was.column });
+    tickets.value = tickets.value.map((t) => {
+      if (t.code !== code) return t;
+      return was.hadResolved ? { ...t, resolved: was.resolved } : without(t, 'resolved');
+    });
+  };
+
   // Moves the card code to position in column's lane, or with a null position into the column with the rank it has. The
   // card and the neighbors whose ranks change show at once, and go back when the server refuses. said is the toast on
   // success: the empty string makes none, and the default says where the card went.
@@ -247,7 +288,6 @@ export const useTicketWrites = (open = null) => {
     const card = tickets.value.find((t) => t.code === code);
     if (!card) return null;
     const from = { column: card.column };
-    const resolvedLane = (name) => columns.value.find((c) => c.name === name)?.resolved === true;
     const hadResolved = 'resolved' in card;
     const was = card.resolved;
     const lane = ordered.value.filter((t) => t.column === column).map((t) => t.code);
@@ -255,17 +295,15 @@ export const useTicketWrites = (open = null) => {
     const { [code]: mine, ...neighbors } = ranks;
     const shownCard = patchCard(code, { column, ...(code in ranks && { rank: mine }) });
     const others = Object.entries(neighbors).map(([c, rank]) => [c, patchCard(c, { rank })]);
-    if (resolvedLane(column) !== resolvedLane(from.column)) {
-      const at = new Date().toISOString();
-      tickets.value = tickets.value.map((t) => {
-        if (t.code !== code) return t;
-        return resolvedLane(column) ? { ...t, resolved: at } : without(t, 'resolved');
-      });
+    if (resolvedLaneOf(column) !== resolvedLaneOf(from.column)) {
+      stampResolved(code, column);
     }
     const shown = patchOpen(code, { column });
+    const epic = followingEpic(card.parent);
     try {
       const saved = await run(code, () => moveTicket(code, column, position, keepalive));
       settle(saved);
+      if (epic) announce(`${epic.code} moved to ${columnTitle(epic.column)}`);
       if (said !== '') {
         toast(said ?? (column === from.column ? `Moved ${code} within ${column}` : `Moved ${code} to ${column}`));
       }
@@ -278,6 +316,7 @@ export const useTicketWrites = (open = null) => {
         return hadResolved ? { ...t, resolved: was } : without(t, 'resolved');
       });
       if (shown) patchOpen(code, shown);
+      if (epic) restoreEpic(epic);
       fail(e);
       return null;
     }
