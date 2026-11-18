@@ -3033,6 +3033,67 @@ func TestAnEpicFollowsItsTicketsThroughEveryWrite(t *testing.T) {
 	check("G removed", f, "backlog")
 }
 
+func TestArchivingAnEpicsLastTicketLeavesItsColumn(t *testing.T) {
+	s := setup(t)
+	e, err := s.Create(NewTicket{Title: "E", Type: "epic"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	a, err := s.Create(NewTicket{Title: "A", Parent: e.Code, Column: "in-progress"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got, _ := s.Get(e.Code); got.Column != "in-progress" {
+		t.Fatalf("before archiving: epic in %s, want in-progress", got.Column)
+	}
+	if _, err := s.Archive(a.Code); err != nil {
+		t.Fatal(err)
+	}
+	if got, _ := s.Get(e.Code); got.Column != "in-progress" {
+		t.Errorf("after archiving: epic in %s, want in-progress", got.Column)
+	}
+}
+
+func TestRenumberingAnEpicOrItsTicketKeepsTheEpicInLine(t *testing.T) {
+	s := setup(t)
+	var warned []string
+	s.Warn = func(m string) { warned = append(warned, m) }
+	e, err := s.Create(NewTicket{Title: "E", Type: "epic"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	a, err := s.Create(NewTicket{Title: "A", Parent: e.Code, Column: "done"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := s.Create(NewTicket{Title: "B", Parent: e.Code}); err != nil {
+		t.Fatal(err)
+	}
+	if got, _ := s.Get(e.Code); got.Column != "in-progress" {
+		t.Fatalf("before renumbering: epic in %s, want in-progress", got.Column)
+	}
+	for _, ref := range []string{a.Code, e.Code} {
+		moved, err := s.Renumber(ref)
+		if err != nil {
+			t.Fatal(err)
+		}
+		epic := e.Code
+		if ref == e.Code {
+			epic = moved.Ticket.Code
+		}
+		got, err := s.Get(epic)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if got.Column != "in-progress" {
+			t.Errorf("after renumbering %s: epic %s in %s, want in-progress", ref, epic, got.Column)
+		}
+		if len(warned) != 0 {
+			t.Errorf("after renumbering %s: warnings %q", ref, warned)
+		}
+	}
+}
+
 func TestAnArchivedEpicKeepsItsColumn(t *testing.T) {
 	s := setup(t)
 	e, err := s.Create(NewTicket{Title: "E", Type: "epic"})
