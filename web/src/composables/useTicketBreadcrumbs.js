@@ -5,6 +5,7 @@ import IconExternalLink from '@/components/icons/IconExternalLink.vue';
 import { useBoard } from '@/composables/useBoard.js';
 import { useFieldMenus } from '@/composables/useFieldMenus.js';
 import { useFieldSave } from '@/composables/useFieldSave.js';
+import { useFormat } from '@/composables/useFormat.js';
 import { useSprints } from '@/composables/useSprints.js';
 import { useTicketRoute } from '@/composables/useTicketRoute.js';
 
@@ -12,34 +13,43 @@ import { useTicketRoute } from '@/composables/useTicketRoute.js';
 const OPEN = '#open';
 const BOARD = '#board';
 
+// The field each crumb's menu saves.
+const FIELD = { epic: 'parent', sprint: 'sprint', type: 'type' };
+
 /**
  * Provides the ticket's epic and sprint as the breadcrumbs in the drawer header: what each crumb shows and links to,
- * the menus that move the ticket to another epic or sprint, and what a menu choice does. An epic heads the tree, so it
- * has no epic menu and no sprint menu.
+ * the menus that move the ticket to another epic or sprint or change its type, and what a menu choice does. An epic
+ * heads the tree, so it has no epic menu and no sprint menu, but it has a type menu.
  *
  * @param {() => import('@/api/tickets.js').Detail} ticket - Returns the open ticket.
  * @param {ReturnType<typeof import('@/composables/useTicketWrites.js').useTicketWrites>} writes - The store bound to
  *   the open ticket.
- * @param {{ epic?: import('vue').Ref<{ open: () => void, element?: HTMLElement } | null>, sprint?: import('vue').Ref<{ open: () => void, element?: HTMLElement } | null> }} [chips] - The
- *   template refs of the epic and sprint chips.
+ * @param {{ epic?: import('vue').Ref<{ open: () => void, element?: HTMLElement } | null>, sprint?: import('vue').Ref<{ open: () => void, element?: HTMLElement } | null>, type?: import('vue').Ref<{ open: () => void, element?: HTMLElement } | null> }} [chips] - The
+ *   template refs of the epic and sprint chips and of the type button.
  * @returns {{
  *   isEpic: import('vue').ComputedRef<boolean>,
  *   epic: import('vue').ComputedRef<{ code: string, label: string, link: string | null }>,
  *   sprint: import('vue').ComputedRef<{ code: string, label: string, link: string | null }>,
- *   menus: import('vue').ComputedRef<{ epic: import('@/composables/useDropMenu.js').MenuItem[] | null, sprint: import('@/composables/useDropMenu.js').MenuItem[] | null }>,
- *   pick: (crumb: 'epic' | 'sprint', key: string) => void,
- *   open: (crumb: 'epic' | 'sprint') => void,
+ *   type: import('vue').ComputedRef<{ label: string }>,
+ *   menus: import('vue').ComputedRef<{ epic: import('@/composables/useDropMenu.js').MenuItem[] | null, sprint: import('@/composables/useDropMenu.js').MenuItem[] | null, type: import('@/composables/useDropMenu.js').MenuItem[] }>,
+ *   pick: (crumb: 'epic' | 'sprint' | 'type', key: string) => void,
+ *   step: (key: string) => void,
+ *   flushStep: () => void,
+ *   open: (crumb: 'epic' | 'sprint' | 'type') => void,
  * }} Whether the ticket is an epic, the code, accessible name and link of the epic and of the sprint (the code is empty
- *   and the link null while unset), the items of the epic menu and of the sprint menu (each null for an epic), and the
- *   function that applies a menu choice (pick(crumb, key)): Open goes to the epic, Show goes to the board filtered by
- *   the sprint, and any other key is saved as the parent or the sprint, and the function that opens a crumb's menu,
- *   which does nothing until its chip mounts, after scrolling the chip into view.
+ *   and the link null while unset), the accessible name of the type, the items of the epic menu and of the sprint menu
+ *   (each null for an epic) and of the type menu, and the function that applies a menu choice (pick(crumb, key)): Open
+ *   goes to the epic, Show goes to the board filtered by the sprint, and any other key is saved as the parent, the
+ *   sprint or the type, the function that saves an arrow step of the type, the function that flushes a pending step, and
+ *   the function that opens a crumb's menu, which does nothing until its chip mounts, after scrolling the chip into
+ *   view.
  */
 export const useTicketBreadcrumbs = (ticket, writes, chips = {}) => {
   const { tickets } = useBoard();
   const { sprints, loadSprints } = useSprints();
   const { open: openTicket } = useTicketRoute();
-  const { epicItems, sprintItems } = useFieldMenus();
+  const { epicItems, sprintItems, typeItems } = useFieldMenus();
+  const { cap } = useFormat();
   const router = useRouter();
   const save = useFieldSave(ticket, writes);
 
@@ -54,6 +64,8 @@ export const useTicketBreadcrumbs = (ticket, writes, chips = {}) => {
     const title = tickets.value.find((x) => x.code === code)?.title;
     return { code, label: `Epic: ${title ? `${code}, ${title}` : code}`, link: `/board/${code}` };
   });
+
+  const type = computed(() => ({ label: `Type: ${cap(ticket().type)}` }));
 
   const sprint = computed(() => {
     const code = ticket().sprint || '';
@@ -73,14 +85,18 @@ export const useTicketBreadcrumbs = (ticket, writes, chips = {}) => {
     return {
       epic: isEpic.value ? null : [...openEpic, ...epicItems(tickets.value, t.parent || '', t.code)],
       sprint: isEpic.value ? null : [...showSprint, ...sprintItems(sprints.value, t.sprint || '')],
+      type: typeItems(t.type),
     };
   });
 
   const pick = (crumb, key) => {
     if (key === OPEN) openTicket(ticket().parent);
     else if (key === BOARD) router.push(boardLink(ticket().sprint));
-    else save.pick(crumb === 'epic' ? 'parent' : 'sprint', key);
+    else save.pick(FIELD[crumb], key);
   };
+
+  const step = (key) => save.step('type', key);
+  const flushStep = () => save.flushStep();
 
   const open = (crumb) => {
     const chip = chips[crumb]?.value;
@@ -88,5 +104,5 @@ export const useTicketBreadcrumbs = (ticket, writes, chips = {}) => {
     chip?.open();
   };
 
-  return { isEpic, epic, sprint, menus, pick, open };
+  return { isEpic, epic, sprint, type, menus, pick, step, flushStep, open };
 };
