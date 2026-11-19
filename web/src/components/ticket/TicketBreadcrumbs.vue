@@ -1,17 +1,15 @@
 <script setup>
-import { computed, ref, useTemplateRef } from 'vue';
+import { computed, useTemplateRef } from 'vue';
 import Block from '@/components/containers/Block.vue';
-import DropMenu from '@/components/containers/DropMenu.vue';
 import Flex from '@/components/containers/Flex.vue';
 import List from '@/components/containers/List.vue';
 import SlideGroup from '@/components/containers/SlideGroup.vue';
-import Button from '@/components/controls/Button.vue';
 import CopyButton from '@/components/controls/CopyButton.vue';
 import IconChevronRight from '@/components/icons/IconChevronRight.vue';
 import IconTimer from '@/components/icons/IconTimer.vue';
 import FieldChip from './FieldChip.vue';
 import TypeGlyph from './TypeGlyph.vue';
-import { useFieldChip } from '@/composables/useFieldChip.js';
+import TypeMenu from './TypeMenu.vue';
 import { useMeta } from '@/composables/useMeta.js';
 import { useTicketBreadcrumbs } from '@/composables/useTicketBreadcrumbs.js';
 
@@ -37,20 +35,21 @@ const props = defineProps({
 const epicChip = useTemplateRef('epicChip');
 const sprintChip = useTemplateRef('sprintChip');
 const { canWrite } = useMeta();
-const typeTrigger = useTemplateRef('typeTrigger');
+const typeMenu = useTemplateRef('typeMenu');
 const { isEpic, epic, sprint, type, menus, pick, step, flushStep, open } = useTicketBreadcrumbs(
   () => props.ticket,
   props.writes,
   {
     epic: epicChip,
     sprint: sprintChip,
-    type: ref(useFieldChip(typeTrigger)),
+    type: typeMenu,
   },
 );
 
 const epicItems = computed(() => (canWrite.value && !isEpic.value ? menus.value.epic : null));
 const epicLink = computed(() => (canWrite.value ? null : epic.value.link));
 const sprintItems = computed(() => (canWrite.value ? menus.value.sprint : null));
+const typeItems = computed(() => (canWrite.value ? menus.value.type : null));
 const sprintLink = computed(() => (canWrite.value ? null : sprint.value.link));
 
 defineExpose({ open });
@@ -106,40 +105,14 @@ defineExpose({ open });
         </template>
         <Flex tag="li" align="center" gap="none" aria-current="page">
           <Flex tag="span" inline align="center" gap="x-small" class="ticket-breadcrumbs-crumb ticket-breadcrumbs-code">
-            <DropMenu
-              v-if="canWrite"
-              :items="menus.type"
-              role="menuitemradio"
-              :keep-open="false"
-              name="Type"
+            <TypeMenu
+              ref="typeMenu"
+              :ticket-type="ticket.type"
+              :items="typeItems"
+              :label="type.label"
+              shortcut="T"
               @pick="pick('type', $event)"
               @step="step"
-            >
-              <template #trigger="{ open: shown, toggle, keys }">
-                <Button
-                  ref="typeTrigger"
-                  icon
-                  size="x-small"
-                  :aria-label="type.label"
-                  :title="`${type.label} (T)`"
-                  aria-haspopup="menu"
-                  :aria-expanded="shown"
-                  aria-keyshortcuts="T"
-                  @click="toggle"
-                  @keydown="keys"
-                >
-                  <TypeGlyph :ticket-type="ticket.type" size="default" />
-                </Button>
-              </template>
-              <template #type="{ item }"><TypeGlyph :ticket-type="item.type" /></template>
-            </DropMenu>
-            <TypeGlyph
-              v-else
-              :ticket-type="ticket.type"
-              size="default"
-              role="img"
-              :aria-label="type.label"
-              :title="type.label"
             />
             {{ ticket.code }}
             <CopyButton size="x-small" title="Copy code" aria-label="Copy the ticket code" :copy="copy" />
