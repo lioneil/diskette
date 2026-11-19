@@ -1,5 +1,8 @@
 # CLAUDE.md
 
+> [!IMPORTANT]
+> **Every code review brief includes [`docs/wiki/work/review-checklist.md`](docs/wiki/work/review-checklist.md) verbatim.** This covers the whole-ticket review, each task review, and any other reviewer agent. Paste the whole page into the brief: a pointer or a summary is not enough. The reviewer reports each breach of it as a finding, including a breach the spec or plan decided on.
+
 ## Commits
 
 Conventional Commits, subject line only. No trailers and no AI attribution of any kind. A commit that files tickets also stages `.diskette/sequence`, which `diskette new` advances.
