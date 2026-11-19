@@ -58,6 +58,7 @@ const GROUPS = [
       { keys: ['E'], label: 'Edit the description', key: 'e', action: 'edit', write: true },
       { keys: ['S'], label: 'Change the sprint', key: 's', action: 'sprint', write: true },
       { keys: ['Shift', 'E'], label: 'Change the epic', key: 'E', action: 'epic', write: true },
+      { keys: ['T'], label: 'Change the type', key: 't', action: 'type', write: true },
       { keys: ['M'], label: 'Move to another column', key: 'm', action: 'move', write: true },
       { keys: ['A'], label: 'Change the assignee', key: 'a', action: 'assignee', write: true },
       { keys: ['P'], label: 'Change the priority', key: 'p', action: 'priority', write: true },

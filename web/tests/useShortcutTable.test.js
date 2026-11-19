@@ -88,6 +88,11 @@ describe('the shortcut table', () => {
     expect(findRow('board', key('c'))?.action).toBe('newTicket');
   });
 
+  it('finds T as Change the type in the drawer, and no row for Shift+T', () => {
+    expect(findRow('drawer', key('t'))?.action).toBe('type');
+    expect(findRow('drawer', key('T', { shiftKey: true }))).toBeUndefined();
+  });
+
   it('lists the row for a writer only', () => {
     expect(visibleGroups(true)[3].rows.map((r) => r.label)).toContain('New ticket in this epic');
     expect(visibleGroups(false)[2].rows.map((r) => r.label)).not.toContain('New ticket in this epic');
@@ -103,8 +108,10 @@ describe('the shortcut table', () => {
   });
 
   it('lists the drawer group, and leaves its write rows out for a viewer without write access', () => {
-    expect(visibleGroups(true)[3].rows).toHaveLength(16);
+    expect(visibleGroups(true)[3].rows).toHaveLength(17);
+    expect(visibleGroups(true)[3].rows.map((r) => r.label)).toContain('Change the type');
     const labels = visibleGroups(false)[2].rows.map((r) => r.label);
+    expect(labels).not.toContain('Change the type');
     expect(labels).not.toContain('Edit the description');
     expect(labels).not.toContain('Move to another column');
     expect(labels).toContain('Read the spec');

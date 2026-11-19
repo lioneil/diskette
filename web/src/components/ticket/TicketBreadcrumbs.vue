@@ -1,21 +1,25 @@
 <script setup>
-import { computed, useTemplateRef } from 'vue';
+import { computed, ref, useTemplateRef } from 'vue';
 import Block from '@/components/containers/Block.vue';
+import DropMenu from '@/components/containers/DropMenu.vue';
 import Flex from '@/components/containers/Flex.vue';
 import List from '@/components/containers/List.vue';
 import SlideGroup from '@/components/containers/SlideGroup.vue';
+import Button from '@/components/controls/Button.vue';
 import CopyButton from '@/components/controls/CopyButton.vue';
 import IconChevronRight from '@/components/icons/IconChevronRight.vue';
 import IconTimer from '@/components/icons/IconTimer.vue';
 import FieldChip from './FieldChip.vue';
 import TypeGlyph from './TypeGlyph.vue';
+import { useFieldChip } from '@/composables/useFieldChip.js';
 import { useMeta } from '@/composables/useMeta.js';
 import { useTicketBreadcrumbs } from '@/composables/useTicketBreadcrumbs.js';
 
 // Where the ticket sits in the drawer header: its epic, its sprint and its own code, with the type glyph and a copy
 // button. With write access the epic and the sprint are menus that move the ticket, and without it they link to the
 // epic and to the board filtered by the sprint. An epic's header shows only its code, because an epic can be in no
-// sprint and under no epic. open() opens a crumb's menu from the keyboard.
+// sprint and under no epic. The code crumb's glyph opens the type menu for a writer and is a plain named icon for a
+// viewer. open() opens a crumb's menu from the keyboard.
 const props = defineProps({
   /** The ticket whose location is shown. */
   ticket: { type: /** @type {import('vue').PropType<import('@/api/tickets.js').Detail>} */ (Object), required: true },
@@ -33,10 +37,16 @@ const props = defineProps({
 const epicChip = useTemplateRef('epicChip');
 const sprintChip = useTemplateRef('sprintChip');
 const { canWrite } = useMeta();
-const { isEpic, epic, sprint, menus, pick, open } = useTicketBreadcrumbs(() => props.ticket, props.writes, {
-  epic: epicChip,
-  sprint: sprintChip,
-});
+const typeTrigger = useTemplateRef('typeTrigger');
+const { isEpic, epic, sprint, type, menus, pick, step, flushStep, open } = useTicketBreadcrumbs(
+  () => props.ticket,
+  props.writes,
+  {
+    epic: epicChip,
+    sprint: sprintChip,
+    type: ref(useFieldChip(typeTrigger)),
+  },
+);
 
 const epicItems = computed(() => (canWrite.value && !isEpic.value ? menus.value.epic : null));
 const epicLink = computed(() => (canWrite.value ? null : epic.value.link));
@@ -48,7 +58,7 @@ defineExpose({ open });
 
 <template>
   <SlideGroup :key="ticket.code" class="ticket-breadcrumbs">
-    <Block tag="nav" aria-label="Ticket location">
+    <Block tag="nav" aria-label="Ticket location" @focusout="flushStep">
       <List tag="ol" direction="row" gap="x-small">
         <template v-if="!isEpic">
           <Flex tag="li" align="center" gap="none">
@@ -96,7 +106,41 @@ defineExpose({ open });
         </template>
         <Flex tag="li" align="center" gap="none" aria-current="page">
           <Flex tag="span" inline align="center" gap="x-small" class="ticket-breadcrumbs-crumb ticket-breadcrumbs-code">
-            <TypeGlyph :ticket-type="ticket.type" size="default" />
+            <DropMenu
+              v-if="canWrite"
+              :items="menus.type"
+              role="menuitemradio"
+              :keep-open="false"
+              name="Type"
+              @pick="pick('type', $event)"
+              @step="step"
+            >
+              <template #trigger="{ open: shown, toggle, keys }">
+                <Button
+                  ref="typeTrigger"
+                  icon
+                  size="x-small"
+                  :aria-label="type.label"
+                  :title="`${type.label} (T)`"
+                  aria-haspopup="menu"
+                  :aria-expanded="shown"
+                  aria-keyshortcuts="T"
+                  @click="toggle"
+                  @keydown="keys"
+                >
+                  <TypeGlyph :ticket-type="ticket.type" size="default" />
+                </Button>
+              </template>
+              <template #type="{ item }"><TypeGlyph :ticket-type="item.type" /></template>
+            </DropMenu>
+            <TypeGlyph
+              v-else
+              :ticket-type="ticket.type"
+              size="default"
+              role="img"
+              :aria-label="type.label"
+              :title="type.label"
+            />
             {{ ticket.code }}
             <CopyButton size="x-small" title="Copy code" aria-label="Copy the ticket code" :copy="copy" />
           </Flex>

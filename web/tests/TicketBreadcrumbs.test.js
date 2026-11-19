@@ -24,12 +24,12 @@ vi.mock('@/composables/useFieldSave.js', () => ({
 let app;
 let root;
 
-// Mounts the breadcrumbs of a ticket with the given fields, with write access.
-async function mount(fields) {
+// Mounts the breadcrumbs of a ticket with the given fields, with write access unless canWrite is false.
+async function mount(fields, canWrite = true) {
   vi.resetModules();
   window.matchMedia = () => ({ matches: false, addEventListener: () => {}, removeEventListener: () => {} });
   const { useMeta } = await import('@/composables/useMeta.js');
-  useMeta().meta.value = { dir: '/work/a', can_write: true, columns: [], team: [] };
+  useMeta().meta.value = { dir: '/work/a', can_write: canWrite, columns: [], team: [] };
   const TicketBreadcrumbs = (await import('@/components/ticket/TicketBreadcrumbs.vue')).default;
   root = document.createElement('div');
   document.body.append(root);
@@ -85,5 +85,32 @@ describe('the ticket breadcrumbs', () => {
     const nav = await mount({ type: 'feature' });
     expect(nav.textContent).toContain('No epic');
     expect(nav.textContent).toContain('No sprint');
+  });
+
+  it('makes the type glyph the type menu button', async () => {
+    const nav = await mount({ type: 'bug' });
+    const button = nav.querySelector('button[aria-label="Type: Bug"]');
+    expect(button.getAttribute('title')).toBe('Type: Bug (T)');
+    expect(button.getAttribute('aria-haspopup')).toBe('menu');
+    expect(button.getAttribute('aria-expanded')).toBe('false');
+    expect(button.getAttribute('aria-keyshortcuts')).toBe('T');
+    const copy = nav.querySelector('button[aria-label="Copy the ticket code"]');
+    expect(button.compareDocumentPosition(copy) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  });
+
+  it('keeps the code crumb the current page', async () => {
+    const nav = await mount({ type: 'bug' });
+    expect(nav.querySelector('li[aria-current="page"]').hasAttribute('aria-haspopup')).toBe(false);
+  });
+
+  it('draws a plain named glyph for a viewer', async () => {
+    const nav = await mount({ type: 'bug' }, false);
+    expect(nav.querySelector('button[aria-label^="Type:"]')).toBeNull();
+    expect(nav.querySelector('[role="img"][aria-label="Type: Bug"]').getAttribute('title')).toBe('Type: Bug');
+  });
+
+  it('gives an epic the type menu', async () => {
+    const nav = await mount({ code: 'DEV-0017', type: 'epic' });
+    expect(nav.querySelector('button[aria-label="Type: Epic"]')).not.toBeNull();
   });
 });
