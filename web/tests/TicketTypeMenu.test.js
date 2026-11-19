@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 import { createApp, h, nextTick } from 'vue';
 import { afterEach, describe, expect, it } from 'vitest';
-import TypeMenu from '@/components/ticket/TypeMenu.vue';
+import TicketTypeMenu from '@/components/ticket/TicketTypeMenu.vue';
 import { useFieldMenus } from '@/composables/useFieldMenus.js';
 
 let app;
@@ -14,7 +14,7 @@ const items = useFieldMenus().typeItems('bug');
 // Renders the menu with the props into the host, and returns its trigger button.
 function mount(props) {
   app = createApp({
-    render: () => h(TypeMenu, { ticketType: 'bug', label: 'Type: Bug', ...props, ref: (el) => (menu = el) }),
+    render: () => h(TicketTypeMenu, { ticketType: 'bug', label: 'Type: Bug', ...props, ref: (el) => (menu = el) }),
   });
   app.mount(host);
   return host.querySelector('button');
@@ -22,7 +22,7 @@ function mount(props) {
 
 afterEach(() => app?.unmount());
 
-describe('TypeMenu', () => {
+describe('TicketTypeMenu', () => {
   it('names the button and its tooltip, with the shortcut', () => {
     const button = mount({ items, shortcut: 'T' });
     expect(host.querySelector('button[aria-label="Type: Bug"]')).toBe(button);

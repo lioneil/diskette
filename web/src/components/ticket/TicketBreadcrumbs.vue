@@ -9,7 +9,7 @@ import IconChevronRight from '@/components/icons/IconChevronRight.vue';
 import IconTimer from '@/components/icons/IconTimer.vue';
 import FieldChip from './FieldChip.vue';
 import TypeGlyph from './TypeGlyph.vue';
-import TypeMenu from './TypeMenu.vue';
+import TicketTypeMenu from './TicketTypeMenu.vue';
 import { useMeta } from '@/composables/useMeta.js';
 import { useTicketBreadcrumbs } from '@/composables/useTicketBreadcrumbs.js';
 
@@ -105,7 +105,7 @@ defineExpose({ open });
         </template>
         <Flex tag="li" align="center" gap="none" aria-current="page">
           <Flex tag="span" inline align="center" gap="x-small" class="ticket-breadcrumbs-crumb ticket-breadcrumbs-code">
-            <TypeMenu
+            <TicketTypeMenu
               ref="typeMenu"
               :ticket-type="ticket.type"
               :items="typeItems"
