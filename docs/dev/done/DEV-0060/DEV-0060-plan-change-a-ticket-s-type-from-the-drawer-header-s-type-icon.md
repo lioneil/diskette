@@ -41,6 +41,15 @@
   - Classes: none added. The existing `ticket-breadcrumbs-code` crumb keeps its class.
   - Icons: `TypeGlyph`'s existing icons.
   - Tests: extends `web/tests/TicketBreadcrumbs.test.js`; peripheral (markup and wiring), with the User Testing Guide driving it.
+- Create (Phase 2): `web/src/components/ticket/TicketTypeMenu.vue`: the type glyph as the type menu's icon button when it has items, and a plain named glyph without them. The code crumb's type markup moves here from `TicketBreadcrumbs.vue` unchanged.
+  - Props: `...makeItemsProps({ items, itemTitle, itemValue })` with the overrides `FieldChip.vue` passes (`items` a `MenuItem[] | null`, not required, default `null`; `itemTitle` default `label`; `itemValue` default `key`), passed through to `DropMenu` as `FieldChip.vue` does. Its own: `ticketType` (String, required, `TypeGlyph`'s prop name), `label` (String, required, as `FieldChip.vue`'s `label`), `shortcut` (String, default `null`, as `FieldChip.vue`'s `shortcut`).
+  - Reuse: `FieldChip.vue`'s menu branch: `DropMenu` with its `#trigger` and `#type` slots, `@pick` and `@step` passed on as events, the trigger's `aria-*` and `title` attributes, and `useFieldChip(trigger)` exposed as `{ open, element }`. Rejected: `FieldChip` itself, which pads 5 px and 8 px around the glyph where the mockup draws an icon button.
+  - Tier and composition: molecule in `components/ticket/`, beside `TypeGlyph.vue`; made of `DropMenu`, `Button` (`icon`, `size="x-small"`) and `TypeGlyph`. No native element.
+  - Classes: none. `ticket-type-menu` and `TicketTypeMenu` appear nowhere in `web/src` or `web/tests` (searched 2026-11-20, after the user asked for the `Ticket` prefix at sign-off).
+  - Events and docs: `defineEmits(['pick', 'step'])` with the call-signature `@type` `FieldChip.vue` uses; a JSDoc comment on every prop.
+  - Composable state: none; `useFieldChip` gives `open` and `element`.
+  - Tests: new `web/tests/TicketTypeMenu.test.js`; peripheral (markup and wiring). `web/tests/TicketBreadcrumbs.test.js` passes unchanged as the proof that the header behaves as before.
+- Modify (Phase 2): `web/src/components/ticket/TicketBreadcrumbs.vue`: the code crumb's `DropMenu` and viewer `TypeGlyph` become one `<TicketTypeMenu>`; `typeItems` is `computed(() => (canWrite.value ? menus.value.type : null))`, as `sprintItems` is; `chips.type` is `useTemplateRef('typeMenu')`, as `epic` and `sprint` are; the `DropMenu`, `Button`, `useFieldChip` and `ref` imports go.
 - Modify: `web/src/composables/useShortcutTable.js`, the `drawer` group's `rows`: a `T` row after Change the epic.
   - Tests: extends `web/tests/useShortcutTable.test.js`; core (the table decides which key runs).
 - Modify: `web/src/composables/useDrawerShortcuts.js`, `actions`: `type: onTicket(() => crumbs.value?.open('type'))`; the JSDoc of `drawer.crumbs` says "The epic, sprint and type menus in the header".
@@ -188,9 +197,77 @@ TypeGlyph v-else  :ticket-type ticket.type size="default" role="img" :aria-label
 7. In a second terminal: `/tmp/diskette edit DEV-0076 --type bug` in `/tmp/diskette-board`: the glyph turns back into the bug glyph within a second or two.
 8. Stop the server with Ctrl+C, pick Feature from the glyph's menu: the error toast shows and the glyph stays the bug glyph. Delete `/tmp/diskette-board`.
 
+## Phase 2: The type menu as its own component
+
+Added 2026-11-19 after review: the code crumb's type menu is a control with its own state, ARIA and keys inside the breadcrumbs' template, which the Vue guide's Componentize and single-responsibility rules make its own component. Nothing visible changes.
+
+### Task 4: TicketTypeMenu.vue
+
+**Kind:** peripheral (moves markup into a component; no logic changes)
+**Breaking cases:** `T` must still open the menu after the move (targets `chips.type` pointing at a ref that no longer exposes `open` and `element`); a type stepped with the arrows must still save when focus leaves the header (targets the `step` event not being passed on by the new component).
+
+**Files:**
+
+- Create: `web/src/components/ticket/TicketTypeMenu.vue`
+- Modify: `web/src/components/ticket/TicketBreadcrumbs.vue`
+- Test: `web/tests/TicketTypeMenu.test.js` (new); `web/tests/TicketBreadcrumbs.test.js` (unchanged, must pass)
+
+**Interfaces:**
+
+- Consumes: `useFieldChip(trigger: Ref) => { open: () => void, element: ComputedRef<HTMLElement | undefined> }`; `DropMenu`'s `#trigger` slot props `{ open: boolean, toggle: (e: Event) => void, keys: (e: KeyboardEvent) => void }` and `#type` slot `{ item }`; `makeItemsProps(overrides)`.
+- Produces: `<TicketTypeMenu :ticket-type :items :label :shortcut @pick @step />`, exposing `{ open, element }`.
+
+- [x] **Step 1: `TicketTypeMenu.vue`.** Header comment: the ticket's type glyph; with items it is the button that opens the type menu, with `label` as its accessible name and `label` plus the shortcut as its tooltip, and without items it is a plain glyph named by `label`. Props, emits and expose as below; the template is the code crumb's markup today, with `ticket.type` as `ticketType`, `type.label` as `label`, `menus.type` as `items`, and the tooltip from `shortcut`:
+
+```
+<script setup>
+props:   ...makeItemsProps({ items: MenuItem[] | null, not required, default null; itemTitle default 'label'; itemValue default 'key' }),
+         ticketType: String, required; label: String, required; shortcut: String, default null
+emits:   pick, step   (@type {{ (event: 'pick', value: string): void, (event: 'step', value: string): void }})
+const tip = computed(() => (props.shortcut ? `${props.label} (${props.shortcut})` : props.label));
+const trigger = useTemplateRef('trigger');
+const { open, element } = useFieldChip(trigger);
+defineExpose({ open, element });
+
+<template>
+DropMenu v-if="items" :items :item-title :item-value role="menuitemradio" :keep-open="false" name="Type"
+         @pick emit('pick', $event)  @step emit('step', $event)
+  #trigger="{ open: shown, toggle, keys }"
+    Button ref="trigger" icon size="x-small" :aria-label label :title tip
+           aria-haspopup="menu" :aria-expanded shown :aria-keyshortcuts "shortcut || undefined"
+           @click toggle  @keydown keys
+      TypeGlyph :ticket-type ticketType size="default"
+  #type="{ item }"
+    TypeGlyph :ticket-type item.type
+TypeGlyph v-else :ticket-type ticketType size="default" role="img" :aria-label label :title label
+```
+
+- [x] **Step 2: `TicketBreadcrumbs.vue`.** Replace the code crumb's `DropMenu` and its `v-else` `TypeGlyph` with `<TicketTypeMenu ref="typeMenu" :ticket-type="ticket.type" :items="typeItems" :label="type.label" shortcut="T" @pick="pick('type', $event)" @step="step" />`. Add `const typeItems = computed(() => (canWrite.value ? menus.value.type : null));` beside `sprintItems`; replace `typeTrigger` with `const typeMenu = useTemplateRef('typeMenu');` and pass `type: typeMenu` in the chips argument; remove the `DropMenu`, `Button` and `useFieldChip` imports and `ref` from the `vue` import. Keep `@focusout="flushStep"` on the `nav` `Block` and the header comment's sentence about the glyph.
+- [x] **Step 3: `TicketTypeMenu.test.js`.** Mount `TicketTypeMenu` as `FieldChip.test.js` mounts `FieldChip`:
+  - `it('names the button and its tooltip, with the shortcut')`: `items` the four types with Bug checked, `label` `Type: Bug`, `shortcut` `T` → `button[aria-label="Type: Bug"]` has `title` `Type: Bug (T)`, `aria-haspopup` `menu`, `aria-expanded` `false`, `aria-keyshortcuts` `T`.
+  - `it('emits the picked type')`: click the button, click the `Task` `menuitemradio` → `pick` emitted with `task`.
+  - `it('emits the stepped type')`: `keydown` `ArrowUp` on the closed button → `step` emitted with `task`.
+  - `it('opens the menu through open')`: call the exposed `open()` → `aria-expanded` is `true`.
+  - `it('draws a plain named glyph without items')`: `items` null → no `button`, and `[role="img"][aria-label="Type: Bug"]` has `title` `Type: Bug`.
+  Show `emits the stepped type` can fail by removing `@step` from the `DropMenu`, running it, and restoring it.
+- [x] **Step 4: Run.** In `web/`: `npm run lint && npm run lint:rules && npx vitest run && npm run build` → all pass, with `TicketBreadcrumbs.test.js` unchanged.
+- [x] **Step 5: Commit.** `refactor(web): make the drawer header's type menu its own component`.
+
+### Testing
+
+- [x] **Unit** · `TicketTypeMenu.test.js` (button names and tooltip, the tooltip without a shortcut, pick, step, `open()` and the exposed `element`, viewer glyph); `TicketBreadcrumbs.test.js` and `useDrawerShortcuts.test.js` unchanged and passing.
+- [x] **Feature** · N/A: the web board has no browser test suite; the Manual run below drives the assembled header.
+- [x] **Verification** · Spec VP-1 and VP-2: lint, lint:rules (247 pass), 161 files and 1591 tests, and the build pass on `eddd3e1`; User Testing Guide Setup 2 to 5 and Walkthrough 1 to 9 and 13 held on the scratch board with no visible difference from Phase 1. In step 7 the stepped type's delayed toast was not captured (the browser tool was slower than the save delay); the save on Tab showed at once.
+
+##### Manual *(covers VP-1, VP-2)*
+
+1. Run the checks. In `/storage/development/lioneil/diskette/web`, run `npm run lint`, `npm run lint:rules`, `npx vitest run` and `npm run build` → all pass.
+2. Drive User Testing Guide steps 1 to 9 and 13 on the scratch board, from its Setup: each holds as written.
+
 ## User Testing Guide
 
 *Rehearsed 2026-11-19: driven once, 1 step corrected and re-driven (step 5: where to click before `T`). Steps 1 to 13 held; the dark theme was checked for colour and the menu only.*
+*Re-driven 2026-11-19 after the type menu became its own component: Setup 2 to 5 and Walkthrough 1 to 9 and 13 held; at 390 px through a 390 px frame, since the browser window would not resize.*
 *Needs you: Walkthrough step 13 (the look in both themes) and step 14 (a second device on your network, such as a phone).*
 
 ### Setup

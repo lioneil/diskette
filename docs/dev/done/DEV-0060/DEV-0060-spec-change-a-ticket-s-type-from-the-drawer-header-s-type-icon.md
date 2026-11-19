@@ -97,3 +97,4 @@ The glyph moves 2 px right (the button's padding). Any other visible difference 
 ## Amendments
 
 - **2026-11-19, the glyph's shift.** Measured on the running board: the x-small icon button has a 1 px border as well as its 2 px padding, so the glyph moves 3 px right (it is 8 px into the code crumb) and the code text about 6 px. The mockup's button (1 px border, 3 px padding) drew it 1 px further still. The Decisions and Visible changes above said 2 px.
+- **2026-11-19, the type menu is its own component.** The user asked for the type menu to be extracted after review: the icon `Button` in a `DropMenu` moves from `TicketBreadcrumbs.vue` into `TicketTypeMenu.vue`, beside `TypeGlyph.vue`, which `TicketBreadcrumbs.vue` renders in the code crumb. The Vue guide's Componentize and single-responsibility rules make a control with its own state, ARIA and keys its own component. Nothing visible or behavioural changes.
