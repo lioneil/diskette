@@ -1,0 +1,91 @@
+---
+title: Search the Planning page's Epics card from a search field in its header
+type: feature
+priority: Medium
+reporter: lioneil
+labels: [web]
+points: 3
+parent: DEV-0017
+created: 2026-11-18T17:49:57+08:00
+updated: 2026-11-18T18:01:10+08:00
+sprint: SPRINT-0005
+---
+
+### Goal
+
+**As someone looking for an epic on the Planning page**, _I want a search button in the Epics card's header that turns the header into a search field_, **so that** _I find an epic by its code or title without scrolling the card_.
+
+### Need / Pain / Gain
+
+The Epics card (`PlanningEpics.vue`) lists every open epic, then the Done ones, with no way to narrow the list. Its header holds the "Epics" title, the count and the New epic button (`planning-epics-header`). The Planning page's search field (DEV-0085) filters the sprint groups' rows only: `usePlanningEpics.js` builds `open` and `done` from every visible epic and reads no query. As epics add up, finding one means scrolling the card. Asked for by the user on 2026-11-18.
+
+### Business Value
+
+Opening, archiving or narrowing the board to an epic stays a few keystrokes however many epics a project has.
+
+### Feature checklist
+
+#### Settings entry
+
+N/A
+
+#### Keyboard shortcut
+
+Shift+F opens the search field, on the Planning page with nothing typed and no dialog or menu open, beside Shift+N for New epic. Shift+F is free in `useShortcutTable.js` and the browser reserves only Ctrl+F and Command+F. Where the card is the Epics button's sheet, Shift+F opens the sheet with the field open. The key gets a row in the Keyboard shortcuts modal's Planning group: "Search the epics".
+
+#### Context menu entry
+
+N/A: the search is a control of the card's header, and no context menu lists the epics.
+
+#### Keyboard navigation
+
+The search button comes before the New epic button in the Tab order. Activating it, by click, Enter, Space or Shift+F, hides the title, the count and the New epic button and turns the whole header into the search field, with focus in it. Typing narrows the open and the Done epics to those whose code or title holds the query, ignoring case. Down from the field moves to the first epic in the list, as the arrows move between epics today (`usePlanningEpicsNavigation.js`). Escape in the field clears the query, closes the field, brings back the title, the count and the New epic button, and returns focus to the search button. Tab out of a field that holds a query keeps the field and the narrowed list; leaving an empty field closes it.
+
+#### Accessibility
+
+The search button is an icon button named "Search epics", with `aria-keyshortcuts="Shift+F"` and a "Search epics" title, as the New epic button has its own. The field's accessible name is "Search epics". The number of matching epics is announced through `useAnnounce` when typing pauses. The field shows its focus by its caret, since the whole header is the search box; the search button and each epic keep the focus ring in both themes. With reduced motion, the header changes with no movement and no fade.
+
+#### Components and styling
+
+The button is a `Button` with `icon`, holding `IconSearch` (`web/src/components/icons/IconSearch.vue`), placed in `planning-epics-actions` before the New epic button. The search header is `SearchInput` (`web/src/components/controls/SearchInput.vue`), `clearable`, with `shortcut` off since "/" filters the page's rows, drawn with no border, no background and no focus ring over the full header, which keeps its 60 px height. Its clear button shows whenever the search header is open: with text it empties the field, and on an empty field it closes the search header as Escape does. Opening it slides the search button's magnifier to the start of the header while the title, the count and + fade out; closing runs it back. The approved design, with its sizes and timings, is [the design document](DEV-0175-design-search-the-planning-page-s-epics-card-from-a-search-field-in.md), and [the mockup](mockup/index.html) shows the closed header, the search header empty, with a query, and with a query that matches nothing, at 1440 px and in the 390 px sheet, in both themes. `SearchInput` has no borderless look today and shows its clear button only while it holds text, so the build gives it both through its props.
+
+#### Responsive layout
+
+At 1440 px the field spans the card's header. In the Epics sheet at 390 px the field spans the header up to the sheet's close button, which stays. No sideways page scroll at either width.
+
+#### Read-only board
+
+A viewer (`can_write` false) gets the search button and the field, since searching changes nothing. The New epic button is already hidden for a viewer (`v-if="canWrite"` in `PlanningEpics.vue`), so closing the field brings back the title and the count only. The server is unchanged.
+
+#### Empty, loading and error states
+
+The search button is hidden while the card loads or shows its error, as the New epic button is. A query that matches no epic shows "No epics match" in the list. With no epics at all, the card shows "No epics yet." and no search button.
+
+#### Live updates
+
+An epic filed, renamed, moved or archived from the CLI, an agent or another browser joins or leaves the narrowed list with the same query, since the query filters `usePlanningEpics`' lists as they update.
+
+#### CLI, MCP and API parity
+
+Browser only: `diskette list type=epic <text>` already finds epics by text, and the MCP list tool and `/api/v1` list tickets by type.
+
+#### Bulk operations
+
+N/A: the search narrows a list, and the Epics card has no selection of several epics.
+
+#### Documentation
+
+The Keyboard shortcuts modal's row for Shift+F, from `useShortcutTable.js`.
+
+### Out of Scope
+
+- Matching an epic by the codes or titles of its tickets.
+- Keeping the query across page loads.
+- Making the Planning page's "/" search filter the Epics card.
+
+### Additional information
+
+- Source: the user's request on 2026-11-18: "Search icon > click (or shortcut key) > Epics title and the + button will disappear replaced by a header sized search field."
+- Design: approved by the user on 2026-11-18; [the design document](DEV-0175-design-search-the-planning-page-s-epics-card-from-a-search-field-in.md) and [the mockup](mockup/index.html).
+- Related: DEV-0146 added the Epics card; DEV-0085 added the Planning page's search field; DEV-0174 adds a search field to dropdown menus.
+- Open questions: whether the Done list opens on its own while a query matches only done epics.

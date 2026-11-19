@@ -1,0 +1,241 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Epics card search mockup</title>
+<link rel="stylesheet" href="styles/imago-tokens.css" />
+<link rel="stylesheet" href="styles/mockup.css" />
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="i-search" viewBox="0 0 24 24"><path d="m21 21-4.34-4.34" /><circle cx="11" cy="11" r="8" /></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M5 12h14" /><path d="M12 5v14" /></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18" /><path d="m6 6 12 12" /></symbol>
+    <symbol id="i-zap" viewBox="0 0 24 24"><path d="M15.914 4a1.5 1.5 0 00-2.474-1.561l-9 9A1.5 1.5 0 005.5 14h4.002a.5.5 0 01.471.666L8.086 20a1.5 1.5 0 002.475 1.56l9-9A1.5 1.5 0 0018.5 10h-3.997a.5.5 0 01-.472-.667z" /></symbol>
+    <symbol id="i-chevron-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6" /></symbol>
+    <symbol id="i-ellipsis" viewBox="0 0 24 24"><circle cx="12" cy="12" r="1" /><circle cx="19" cy="12" r="1" /><circle cx="5" cy="12" r="1" /></symbol>
+  </defs>
+</svg>
+
+<form class="mock-controls" aria-label="Mockup controls" onsubmit="return false">
+  <fieldset><legend>Width</legend>
+    <label><input type="radio" name="width" value="1440" checked /> 1440</label>
+    <label><input type="radio" name="width" value="390" /> 390 (sheet)</label>
+  </fieldset>
+  <fieldset><legend>Theme</legend>
+    <label><input type="radio" name="theme" value="light" checked /> Light</label>
+    <label><input type="radio" name="theme" value="dark" /> Dark</label>
+  </fieldset>
+  <fieldset><legend>State</legend>
+    <label><input type="radio" name="state" value="closed" checked /> Closed</label>
+    <label><input type="radio" name="state" value="empty" /> Open and empty</label>
+    <label><input type="radio" name="state" value="query" /> Open with a query</label>
+    <label><input type="radio" name="state" value="none" /> No matches</label>
+  </fieldset>
+  <span>Live: click the search button or press Shift+F, type, Escape.</span>
+</form>
+
+<div class="mock-wrap">
+  <div class="frame" id="frame" data-width="1440">
+    <div class="page">
+      <div class="page-main" aria-hidden="true">
+        <div class="stub-group"><div class="stub-line"></div><div class="stub-line" style="width:80%"></div><div class="stub-line" style="width:64%"></div><div class="stub-line" style="width:72%"></div></div>
+        <div class="stub-group"><div class="stub-line"></div><div class="stub-line" style="width:76%"></div><div class="stub-line" style="width:58%"></div></div>
+        <div class="stub-group"><div class="stub-line"></div><div class="stub-line" style="width:70%"></div></div>
+      </div>
+      <div class="page-side" id="slot-side">
+        <aside class="planning-epics" id="card" aria-label="Epics">
+          <div class="planning-epics-header">
+            <h2 class="planning-epics-title">Epics</h2>
+            <span class="badge planning-epics-count" data-color="default" id="count">11</span>
+            <div class="search-input" id="field">
+              <svg class="i" aria-hidden="true"><use href="#i-search" /></svg>
+              <input class="search-input-field" id="input" type="text" aria-label="Search epics" autocomplete="off" />
+              <button type="button" class="btn btn-icon btn-x-small search-input-clear" id="clear" data-color="default" title="Clear search" aria-label="Clear search" hidden><svg class="i"><use href="#i-x" /></svg></button>
+            </div>
+            <div class="planning-epics-actions">
+              <button type="button" class="btn btn-icon" data-color="default" data-epics-search id="search" aria-label="Search epics" aria-keyshortcuts="Shift+F" title="Search epics"><svg class="i"><use href="#i-search" /></svg></button>
+              <button type="button" class="btn btn-icon" data-color="default" data-epics-new aria-label="New epic" aria-keyshortcuts="Shift+N" title="New epic"><svg class="i"><use href="#i-plus" /></svg></button>
+              <button type="button" class="btn btn-icon" data-color="default" data-epics-close aria-label="Close Epics"><svg class="i"><use href="#i-x" /></svg></button>
+            </div>
+          </div>
+          <div class="planning-epics-scroll" id="scroll"></div>
+        </aside>
+      </div>
+    </div>
+    <div class="scrim" aria-hidden="true"></div>
+    <div class="sheet-shell" id="slot-sheet" role="dialog" aria-label="Epics"><span class="sheet-grabber"></span></div>
+  </div>
+</div>
+
+<div class="mock-notes">
+  <h2>The search button</h2>
+  <ul>
+    <li>An icon button with the magnifier, in the header's actions before New epic (+). Accessible name and title "Search epics", <code>aria-keyshortcuts="Shift+F"</code>. Same 36 px button as +, 40 px at 390 px.</li>
+    <li>Click, Enter, Space or <kbd>Shift+F</kbd> open the field with focus in it. At 390 px the shortcut opens the sheet with the field open.</li>
+  </ul>
+  <h2>The field</h2>
+  <ul>
+    <li><code>SearchInput</code>, <code>clearable</code>, <code>shortcut</code> off (no "/" hint), with no border, no background and no focus ring: the whole header is the search box. Accessible name "Search epics", placeholder empty. The clear button shows whenever the search header is open: with text it empties the field and keeps it open, and on an empty field it closes the search header, as Escape does.</li>
+    <li>It covers the whole 60 px header (64 px at 390 px), so the header does not change height. The magnifier is 18 px, 16 px in, where the title starts; the text is 15 px (16 px at 390 px, so a phone does not zoom). The line under the header stays.</li>
+    <li>Opening: the search button's magnifier slides to the start of the header (280 ms, ease-out), the title, the count and + fade out, and the caret and text fade in after it. Closing runs it back (240 ms). Reduced motion swaps the two headers with no movement.</li>
+    <li>Typing narrows the open and the Done epics by code or title, ignoring case. A query with no match shows "No epics match" in the list. The Done heading hides when no done epic matches.</li>
+    <li>Escape clears the query, closes the field, brings back the title, the count and +, and returns focus to the search button. Leaving an empty field closes it. Leaving a field that holds a query keeps it.</li>
+  </ul>
+  <h2>What hides and what stays</h2>
+  <ul>
+    <li>Hidden while searching: the "Epics" title, the count badge, the search button and the + button.</li>
+    <li>Stays: the header's padding and height, the list under it, the Done heading and, in the 390 px sheet, the close button at the right of the field, with the sheet's grabber above.</li>
+  </ul>
+  <h2>Deviations from today's card</h2>
+  <ul>
+    <li>The search button before + in the closed header.</li>
+    <li>The search header that replaces the open header, with its magnifier animation. Its focus is shown by the caret alone, since it has no ring.</li>
+    <li>Nothing else: the list, rows, progress, Done toggle, sheet and tokens are today's. The "No epics match" line uses the card's existing empty-message look.</li>
+  </ul>
+  <h2>Mockup limits</h2>
+  <ul>
+    <li>The card is 320 px wide, as the page's side column is, beside a stub of the sprint groups, and the sheet is a stub of the bottom sheet at 80% height. Loading, error and "No epics yet." states are unchanged and not drawn. Shift+F is live here only while this page has focus and no field is focused.</li>
+  </ul>
+</div>
+
+<script>
+const EPICS = [
+  { code: 'DEV-0017', title: 'Plan and track sprints on the web board', done: 3, total: 14, dp: 11, tp: 41 },
+  { code: 'DEV-0094', title: 'Migrate the web frontend to the Coding Style Guide', done: 9, total: 22, dp: 27, tp: 63 },
+  { code: 'DEV-0157', title: 'Run and manage boards for several projects from one machine', done: 1, total: 8, dp: 3, tp: 25 },
+  { code: 'DEV-0005', title: 'Wiki: GitHub-style pages with links, history, backlinks and search', done: 0, total: 6, dp: 0, tp: 21 },
+  { code: 'DEV-0006', title: 'Self-update and the agent-kit cutover', done: 2, total: 5, dp: 5, tp: 13 },
+  { code: 'DEV-0173', title: 'Go public with release builds, an install script, a license and CI on every push', done: 4, total: 9, dp: 10, tp: 24 },
+  { code: 'DEV-0069', title: 'Branding: favicon, logo, About, help center and wiki pages', done: 2, total: 7, dp: 4, tp: 16 },
+  { code: 'DEV-0054', title: 'Epic progress and filtering the board to one epic', done: 1, total: 4, dp: 3, tp: 11 },
+  { code: 'DEV-0001', title: 'Diskette foundation: file-based tracker, CLI, MCP and the web board', done: 31, total: 31, dp: 96, tp: 96, isDone: true },
+  { code: 'DEV-0048', title: 'Keyboard shortcuts and the shortcuts modal', done: 6, total: 6, dp: 14, tp: 14, isDone: true },
+  { code: 'DEV-0070', title: 'Set up Dependabot and clear the npm audit', done: 3, total: 3, dp: 7, tp: 7, isDone: true },
+];
+const frame = document.getElementById('frame');
+const card = document.getElementById('card');
+const input = document.getElementById('input');
+const clear = document.getElementById('clear');
+const searchBtn = document.getElementById('search');
+const scroll = document.getElementById('scroll');
+const state = { open: false, query: '', doneShown: true };
+const plural = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;
+const esc = (s) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+
+const row = (e) => `
+  <li class="planning-epic">
+    <button type="button" class="planning-epic-button" data-epic="${e.code}">
+      <span class="planning-epic-head"><span class="type-glyph"><svg class="i s14"><use href="#i-zap" /></svg></span><span class="planning-epic-code">${e.code}</span></span>
+      <span class="planning-epic-title">${esc(e.title)}</span>
+      <div class="progress-bar" data-color="success" aria-hidden="true"><div class="progress-bar-fill" style="width:${Math.round(e.dp / e.tp * 100)}%;background:var(--success)"></div></div>
+      <span class="epic-counts"><b>${e.done}</b> of ${plural(e.total, 'ticket')} done, <b>${e.dp}</b> of ${plural(e.tp, 'point')}</span>
+    </button>
+    <button type="button" class="btn btn-icon btn-small planning-epic-actions" data-color="default" aria-haspopup="menu" aria-label="Actions for ${e.code}"><svg class="i"><use href="#i-ellipsis" /></svg></button>
+  </li>`;
+
+function render() {
+  const q = state.query.trim().toLowerCase();
+  const match = (e) => !q || e.code.toLowerCase().includes(q) || e.title.toLowerCase().includes(q);
+  const open = EPICS.filter((e) => !e.isDone && match(e));
+  const done = EPICS.filter((e) => e.isDone && match(e));
+  if (state.open) card.setAttribute('data-searching', ''); else card.removeAttribute('data-searching');
+  clear.hidden = !state.open;
+  scroll.innerHTML = (open.length + done.length === 0)
+    ? '<p class="empty-message">No epics match</p>'
+    : `<div>
+        ${open.length ? `<ul class="list" role="list" aria-label="Epics">${open.map(row).join('')}</ul>` : ''}
+        ${done.length ? `<button type="button" class="btn btn-x-small planning-epics-done" data-color="default" id="done-toggle" aria-expanded="${state.doneShown}"><svg class="i s14"><use href="#i-chevron-down" /></svg>Done <span class="badge" data-color="default">${done.length}</span></button>
+        ${state.doneShown ? `<ul class="list" role="list" aria-label="Done epics">${done.map(row).join('')}</ul>` : ''}` : ''}
+      </div>`;
+  const kind = !state.open ? 'closed' : !state.query ? 'empty' : (open.length + done.length === 0 ? 'none' : 'query');
+  const radio = document.querySelector(`input[name=state][value=${kind === 'none' ? 'none' : kind}]`);
+  if (radio) radio.checked = true;
+}
+
+// The magnifier flies between the search button and the start of the header: from the button's place to its own
+// on opening, and back on closing. Reduced motion skips the flight.
+const fieldIcon = document.querySelector('#field > svg');
+const EASE = 'cubic-bezier(0.22, 0.8, 0.3, 1)';
+const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+function flight() {
+  const a = searchBtn.querySelector('svg').getBoundingClientRect();
+  const b = fieldIcon.getBoundingClientRect();
+  return [{ transform: `translate(${a.left - b.left}px, ${a.top - b.top}px)` }, { transform: 'none' }];
+}
+let closing = null;
+function openField(focus = true) {
+  if (state.open) { if (focus) input.focus(); return; }
+  const frames = flight();
+  state.open = true;
+  render();
+  if (!calm()) fieldIcon.animate(frames, { duration: 280, easing: EASE });
+  if (focus) input.focus();
+}
+function closeField(focusButton) {
+  if (!state.open || closing) return;
+  const finish = () => {
+    card.removeAttribute('data-closing');
+    state.open = false; state.query = ''; input.value = '';
+    render();
+    if (closing) { closing.cancel(); closing = null; }
+    if (focusButton) searchBtn.focus();
+  };
+  if (calm()) return finish();
+  card.setAttribute('data-closing', '');
+  closing = fieldIcon.animate(flight().reverse(), { duration: 240, easing: EASE, fill: 'forwards' });
+  closing.finished.then(finish);
+}
+
+searchBtn.addEventListener('click', () => openField());
+input.addEventListener('input', () => { state.query = input.value; render(); });
+input.addEventListener('keydown', (e) => { if (e.key === 'Escape') { e.preventDefault(); closeField(true); } });
+input.addEventListener('focusout', (e) => {
+  if (!input.value && !(e.relatedTarget && e.relatedTarget.closest('#field'))) closeField(false);
+});
+// With text, the clear button empties the field and keeps it open; on an empty field it closes the search header.
+clear.addEventListener('click', () => {
+  if (!input.value) return closeField(true);
+  input.value = ''; state.query = ''; render(); input.focus();
+});
+scroll.addEventListener('click', (e) => {
+  if (e.target.closest('#done-toggle')) { state.doneShown = !state.doneShown; render(); }
+});
+document.addEventListener('keydown', (e) => {
+  const t = e.target;
+  if (e.key === 'F' && e.shiftKey && !e.ctrlKey && !e.metaKey && !e.altKey && !/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)) { e.preventDefault(); openField(); }
+});
+
+function place() {
+  const sheet = document.getElementById('slot-sheet');
+  const side = document.getElementById('slot-side');
+  (frame.dataset.width === '390' ? sheet : side).appendChild(card);
+}
+
+document.querySelectorAll('input[name=width]').forEach((r) => r.addEventListener('change', () => {
+  frame.dataset.width = r.value; place();
+}));
+document.querySelectorAll('input[name=theme]').forEach((r) => r.addEventListener('change', () => {
+  document.documentElement.dataset.theme = r.value;
+}));
+document.querySelectorAll('input[name=state]').forEach((r) => r.addEventListener('change', () => {
+  const v = r.value;
+  state.open = v !== 'closed';
+  state.query = v === 'query' ? 'pla' : v === 'none' ? 'zzq' : '';
+  input.value = state.query;
+  render();
+  if (state.open) input.focus();
+}));
+
+const params = new URLSearchParams(location.search);
+if (params.get('theme')) document.documentElement.dataset.theme = params.get('theme');
+if (params.get('width')) { frame.dataset.width = params.get('width'); place(); }
+const s = params.get('state');
+if (s) { state.open = s !== 'closed'; state.query = s === 'query' ? 'pla' : s === 'none' ? 'zzq' : ''; input.value = state.query; }
+for (const [n, v] of [['theme', params.get('theme')], ['width', params.get('width')]]) { const r = v && document.querySelector(`input[name=${n}][value="${v}"]`); if (r) r.checked = true; }
+render();
+</script>
+</body>
+</html>

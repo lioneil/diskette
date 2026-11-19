@@ -4,10 +4,10 @@ type: feature
 priority: Medium
 assignee: lioneil
 reporter: lioneil
-labels: [web]
+labels: [web, v1]
 points: 13
 created: 2026-11-03T21:54:06+08:00
-updated: 2026-11-17T13:27:13+08:00
+updated: 2026-11-18T17:27:17+08:00
 links: {blocks: [DEV-0147], relates: [DEV-0054]}
 rank: 18552
 sprint: SPRINT-0005

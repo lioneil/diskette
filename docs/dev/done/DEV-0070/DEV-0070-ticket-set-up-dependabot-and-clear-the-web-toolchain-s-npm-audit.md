@@ -3,10 +3,10 @@ title: Set up Dependabot and clear the web toolchain's npm audit findings
 type: task
 priority: High
 reporter: lioneil
-labels: [web, security]
+labels: [web, security, v1]
 points: 2
 created: 2026-11-02T13:18:11+08:00
-updated: 2026-11-12T15:05:05+08:00
+updated: 2026-11-18T17:27:17+08:00
 links: {relates: [DEV-0038]}
 sprint: SPRINT-0004
 rank: 17600

@@ -3,10 +3,10 @@ title: Better README content
 type: task
 priority: Medium
 reporter: lioneil
-labels: [docs]
-parent: DEV-0069
+labels: [docs, v1]
+parent: DEV-0173
 created: 2026-11-02T21:40:08+08:00
-updated: 2026-11-02T21:40:35+08:00
+updated: 2026-11-18T17:27:17+08:00
 points: 2
 rank: 59392
 ---
