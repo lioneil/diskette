@@ -145,19 +145,21 @@ describe('the ticket drawer keys', () => {
     expect(deps.menu.value.open).toHaveBeenCalled();
   });
 
-  it('opens the sprint and the epic menus, and e still edits the description', async () => {
+  it('opens the sprint, the epic and the type menus, and e still edits the description', async () => {
     press('s');
     press('E', { shiftKey: true });
+    press('t');
     press('e');
     await settle();
-    expect(deps.crumbs.value.open.mock.calls).toEqual([['sprint'], ['epic']]);
+    expect(deps.crumbs.value.open.mock.calls).toEqual([['sprint'], ['epic'], ['type']]);
     expect(deps.description.value.edit).toHaveBeenCalledTimes(1);
   });
 
-  it('leaves the sprint and epic keys alone without write access', async () => {
+  it('leaves the sprint, epic and type keys alone without write access', async () => {
     board.canWrite.value = false;
     expect(press('s').defaultPrevented).toBe(false);
     press('E', { shiftKey: true });
+    expect(press('t').defaultPrevented).toBe(false);
     await settle();
     expect(deps.crumbs.value.open).not.toHaveBeenCalled();
   });

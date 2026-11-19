@@ -2,7 +2,13 @@
 import { effectScope } from 'vue';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-const calls = vi.hoisted(() => ({ open: vi.fn(), push: vi.fn(), pick: vi.fn() }));
+const calls = vi.hoisted(() => ({
+  open: vi.fn(),
+  push: vi.fn(),
+  pick: vi.fn(),
+  step: vi.fn(),
+  flushStep: vi.fn(),
+}));
 vi.mock('@/composables/useBoard.js', () => ({
   useBoard: () => ({
     tickets: {
@@ -31,7 +37,7 @@ vi.mock('@/composables/useSprints.js', () => ({
 vi.mock('@/composables/useTicketRoute.js', () => ({ useTicketRoute: () => ({ open: calls.open }) }));
 vi.mock('vue-router', () => ({ useRouter: () => ({ push: calls.push }) }));
 vi.mock('@/composables/useFieldSave.js', () => ({
-  useFieldSave: () => ({ pick: calls.pick, step: () => {}, flushStep: () => {} }),
+  useFieldSave: () => ({ pick: calls.pick, step: calls.step, flushStep: calls.flushStep }),
 }));
 
 import { useTicketBreadcrumbs } from '@/composables/useTicketBreadcrumbs.js';
@@ -153,5 +159,42 @@ describe('the breadcrumbs', () => {
       ['parent', 'DEV-0094'],
       ['sprint', ''],
     ]);
+  });
+
+  it('names the type', () => {
+    expect(setup({ type: 'bug' }).type.value.label).toBe('Type: Bug');
+  });
+
+  it('lists the four types with the current one chosen', () => {
+    const items = setup({ type: 'bug' }).menus.value.type;
+    expect(items.map((i) => i.key)).toEqual(['feature', 'task', 'bug', 'epic']);
+    expect(items.filter((i) => i.checked).map((i) => i.key)).toEqual(['bug']);
+  });
+
+  it('gives an epic a type menu', () => {
+    const { menus } = setup({ code: 'DEV-0017', type: 'epic' });
+    expect(menus.value.type.map((i) => i.key)).toEqual(['feature', 'task', 'bug', 'epic']);
+    expect(menus.value.type.filter((i) => i.checked).map((i) => i.key)).toEqual(['epic']);
+    expect(menus.value.epic).toBeNull();
+  });
+
+  it('saves a type pick and a type step as the type', () => {
+    const { pick, step, flushStep } = setup();
+    pick('type', 'task');
+    step('feature');
+    flushStep();
+    expect(calls.pick).toHaveBeenCalledWith('type', 'task');
+    expect(calls.step).toHaveBeenCalledWith('type', 'feature');
+    expect(calls.flushStep).toHaveBeenCalledTimes(1);
+  });
+
+  it('opens the type menu', () => {
+    const element = { scrollIntoView: vi.fn() };
+    const type = { value: { open: vi.fn(), element } };
+    const ticket = { code: 'DEV-0063', type: 'feature' };
+    const { open } = scope.run(() => useTicketBreadcrumbs(() => ticket, {}, { type }));
+    open('type');
+    expect(element.scrollIntoView).toHaveBeenCalledTimes(1);
+    expect(type.value.open).toHaveBeenCalledTimes(1);
   });
 });

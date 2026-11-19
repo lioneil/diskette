@@ -38,17 +38,7 @@ describe('TicketMeta card', () => {
 
   it('reads the terms in order, the fields then the dates', () => {
     const terms = [...mount(ticket).querySelectorAll('dt')].map((dt) => dt.textContent);
-    expect(terms).toEqual([
-      'Type',
-      'Status',
-      'Priority',
-      'Assignee',
-      'Points',
-      'Due date',
-      'Labels',
-      'Opened',
-      'Updated',
-    ]);
+    expect(terms).toEqual(['Status', 'Priority', 'Assignee', 'Points', 'Due date', 'Labels', 'Opened', 'Updated']);
   });
 
   it('shows the status as a menu button with write access', () => {

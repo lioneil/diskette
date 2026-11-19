@@ -25,8 +25,8 @@ import { useTicketRoute } from '@/composables/useTicketRoute.js';
  * @param {import('vue').Ref<{ openField: (field: string) => void } | null>} drawer.fields - The ticket's fields.
  * @param {import('vue').Ref<{ edit: () => void } | null>} drawer.description - The ticket's description.
  * @param {import('vue').Ref<{ open: () => void } | null>} drawer.menu - The More actions menu.
- * @param {import('vue').Ref<{ open: (crumb: string) => void } | null>} drawer.crumbs - The epic and sprint menus in the
- *   header.
+ * @param {import('vue').Ref<{ open: (crumb: string) => void } | null>} drawer.crumbs - The epic, sprint and type menus in
+ *   the header.
  * @param {() => void} drawer.copyLink - Copies the ticket's link.
  * @param {() => void} drawer.copyPath - Copies the ticket's file path.
  */
@@ -101,6 +101,7 @@ export const useDrawerShortcuts = ({
     move: onTicket(() => fields.value?.openField('column')),
     sprint: onTicket(() => crumbs.value?.open('sprint')),
     epic: onTicket(() => crumbs.value?.open('epic')),
+    type: onTicket(() => crumbs.value?.open('type')),
     assignee: onTicket(() => fields.value?.openField('assignee')),
     priority: onTicket(() => fields.value?.openField('priority')),
     labels: onTicket(() => fields.value?.openField('labels')),
