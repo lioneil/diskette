@@ -17,9 +17,8 @@ vi.mock('@/composables/useSprints.js', () => ({
 }));
 vi.mock('@/composables/useTicketRoute.js', () => ({ useTicketRoute: () => ({ open: () => {} }) }));
 vi.mock('vue-router', () => ({ useRouter: () => ({ push: () => {} }) }));
-vi.mock('@/composables/useFieldSave.js', () => ({
-  useFieldSave: () => ({ pick: () => {}, step: () => {}, flushStep: () => {} }),
-}));
+const save = vi.hoisted(() => ({ pick: vi.fn(), step: vi.fn(), flushStep: vi.fn() }));
+vi.mock('@/composables/useFieldSave.js', () => ({ useFieldSave: () => save }));
 
 let app;
 let root;
@@ -51,6 +50,8 @@ const separators = (nav) => nav.querySelectorAll('.ticket-breadcrumbs-separator'
 
 describe('the ticket breadcrumbs', () => {
   afterEach(() => {
+    vi.clearAllMocks();
+    document.body.innerHTML = '';
     app?.unmount();
     root?.remove();
     app = null;
@@ -100,7 +101,33 @@ describe('the ticket breadcrumbs', () => {
 
   it('keeps the code crumb the current page', async () => {
     const nav = await mount({ type: 'bug' });
-    expect(nav.querySelector('li[aria-current="page"]').hasAttribute('aria-haspopup')).toBe(false);
+    const current = nav.querySelector('li[aria-current="page"]');
+    const code = current.querySelector('.ticket-breadcrumbs-code');
+    expect(current.hasAttribute('aria-haspopup')).toBe(false);
+    expect(code.tagName).not.toBe('BUTTON');
+    expect(code.hasAttribute('aria-haspopup')).toBe(false);
+    const popups = current.querySelectorAll('[aria-haspopup]');
+    expect(popups).toHaveLength(1);
+    expect(popups[0]).toBe(nav.querySelector('button[aria-label="Type: Bug"]'));
+  });
+
+  it('saves a type stepped with the arrow keys when focus leaves the breadcrumbs', async () => {
+    const nav = await mount({ type: 'bug' });
+    const button = nav.querySelector('button[aria-label="Type: Bug"]');
+    button.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowUp', bubbles: true }));
+    await nextTick();
+    expect(save.step).toHaveBeenCalledWith('type', 'task');
+    nav.dispatchEvent(new FocusEvent('focusout', { bubbles: true }));
+    expect(save.flushStep).toHaveBeenCalled();
+  });
+
+  it('lists the four types in the type menu with the current one checked', async () => {
+    const nav = await mount({ type: 'bug' });
+    nav.querySelector('button[aria-label="Type: Bug"]').click();
+    await nextTick();
+    const items = [...document.querySelectorAll('[role="menuitemradio"]')];
+    expect(items.map((item) => item.textContent.trim())).toEqual(['Feature', 'Task', 'Bug', 'Epic']);
+    expect(items.map((item) => item.getAttribute('aria-checked'))).toEqual(['false', 'false', 'true', 'false']);
   });
 
   it('draws a plain named glyph for a viewer', async () => {
