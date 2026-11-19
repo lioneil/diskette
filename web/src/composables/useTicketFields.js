@@ -36,8 +36,8 @@ const today = () => {
  * @returns {{
  *   canWrite: import('vue').ComputedRef<boolean>,
  *   draft: import('vue').Ref<{ points: string, due: string, label: string }>,
- *   menus: import('vue').ComputedRef<{ type: import('@/composables/useDropMenu.js').MenuItem[], priority: import('@/composables/useDropMenu.js').MenuItem[], assignee: import('@/composables/useDropMenu.js').MenuItem[] }>,
- *   names: import('vue').ComputedRef<{ type: string, priority: string, assignee: string }>,
+ *   menus: import('vue').ComputedRef<{ priority: import('@/composables/useDropMenu.js').MenuItem[], assignee: import('@/composables/useDropMenu.js').MenuItem[] }>,
+ *   names: import('vue').ComputedRef<{ priority: string, assignee: string }>,
  *   chips: import('vue').ComputedRef<Array<{ field: string, term: string, text: string, label: string, empty: boolean, color?: 'error' | 'default' }>>,
  *   pick: (field: string, key: string) => void,
  *   step: (field: string, key: string) => void,
@@ -73,8 +73,8 @@ const today = () => {
  */
 export const useTicketFields = (ticket, writes, els) => {
   const { meta, canWrite } = useMeta();
-  const { formatDay, cap } = useFormat();
-  const { typeItems, priorityItems, assigneeItems } = useFieldMenus();
+  const { formatDay } = useFormat();
+  const { priorityItems, assigneeItems } = useFieldMenus();
 
   const draft = ref({ points: '', due: '', label: '' });
   const pointsError = ref('');
@@ -94,7 +94,6 @@ export const useTicketFields = (ticket, writes, els) => {
   const menus = computed(() => {
     const t = ticket();
     return {
-      type: typeItems(t.type),
       priority: priorityItems(t.priority),
       assignee: assigneeItems(meta.value?.team ?? [], t.assignee || ''),
     };
@@ -104,7 +103,6 @@ export const useTicketFields = (ticket, writes, els) => {
   const names = computed(() => {
     const t = ticket();
     return {
-      type: `Type: ${cap(t.type)}`,
       // A hand-written ticket file may leave out its priority.
       priority: `Priority: ${t.priority || 'None'}`,
       assignee: `Assignee: ${t.assignee || 'Unassigned'}`,
