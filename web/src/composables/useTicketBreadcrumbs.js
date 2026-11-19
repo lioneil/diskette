@@ -25,7 +25,7 @@ const FIELD = { epic: 'parent', sprint: 'sprint', type: 'type' };
  * @param {ReturnType<typeof import('@/composables/useTicketWrites.js').useTicketWrites>} writes - The store bound to
  *   the open ticket.
  * @param {{ epic?: import('vue').Ref<{ open: () => void, element?: HTMLElement } | null>, sprint?: import('vue').Ref<{ open: () => void, element?: HTMLElement } | null>, type?: import('vue').Ref<{ open: () => void, element?: HTMLElement } | null> }} [chips] - The
- *   template refs of the epic and sprint chips and of the type button.
+ *   template refs of the epic and sprint chips and of the type menu.
  * @returns {{
  *   isEpic: import('vue').ComputedRef<boolean>,
  *   epic: import('vue').ComputedRef<{ code: string, label: string, link: string | null }>,

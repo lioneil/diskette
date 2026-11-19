@@ -32,6 +32,12 @@ describe('TypeMenu', () => {
     expect(button.getAttribute('aria-keyshortcuts')).toBe('T');
   });
 
+  it('leaves the shortcut out of the tooltip without one', () => {
+    const button = mount({ items });
+    expect(button.getAttribute('title')).toBe('Type: Bug');
+    expect(button.hasAttribute('aria-keyshortcuts')).toBe(false);
+  });
+
   it('emits the picked type', async () => {
     const picked = [];
     const button = mount({ items, onPick: (value) => picked.push(value) });
@@ -56,6 +62,7 @@ describe('TypeMenu', () => {
   it('opens the menu through open', async () => {
     const button = mount({ items });
     expect(button.getAttribute('aria-expanded')).toBe('false');
+    expect(menu.element).toBe(button);
     menu.open();
     await nextTick();
     expect(button.getAttribute('aria-expanded')).toBe('true');
