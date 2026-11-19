@@ -4,11 +4,12 @@ type: feature
 priority: Medium
 reporter: lioneil
 created: 2026-11-02T00:55:19+08:00
-updated: 2026-11-15T16:29:21+08:00
+updated: 2026-11-19T22:00:10+08:00
 points: 2
 links: {relates: [DEV-0063, DEV-0061]}
 sprint: SPRINT-0005
 rank: 18692
+resolved: 2026-11-19T22:00:10+08:00
 ---
 
 Make the type glyph in the ticket drawer's header a menu that changes the ticket's type, and remove the Type row from the drawer's fields card (the `DescriptionItem` with the term "Type" in `TicketMeta.vue`).
