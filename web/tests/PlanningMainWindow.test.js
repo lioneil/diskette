@@ -245,9 +245,7 @@ describe('PlanningMainWindow filter and sort', () => {
     await nextTick();
     await nextTick();
     searchField().dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
-    await new Promise((r) => setTimeout(r, 400));
-    await nextTick();
-    expect(searchField()).toBeNull();
+    await vi.waitFor(() => expect(searchField()).toBeNull());
     expect(document.activeElement).toBe(searchButton());
   });
 
