@@ -1,0 +1,338 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>SearchHeader mockup</title>
+<link rel="stylesheet" href="styles/imago-tokens.css" />
+<link rel="stylesheet" href="styles/mockup.css" />
+<link rel="stylesheet" href="styles/search-header.css" />
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="i-search" viewBox="0 0 24 24"><path d="m21 21-4.34-4.34" /><circle cx="11" cy="11" r="8" /></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M5 12h14" /><path d="M12 5v14" /></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18" /><path d="m6 6 12 12" /></symbol>
+    <symbol id="i-zap" viewBox="0 0 24 24"><path d="M15.914 4a1.5 1.5 0 00-2.474-1.561l-9 9A1.5 1.5 0 005.5 14h4.002a.5.5 0 01.471.666L8.086 20a1.5 1.5 0 002.475 1.56l9-9A1.5 1.5 0 0018.5 10h-3.997a.5.5 0 01-.472-.667z" /></symbol>
+    <symbol id="i-chevron-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6" /></symbol>
+    <symbol id="i-ellipsis" viewBox="0 0 24 24"><circle cx="12" cy="12" r="1" /><circle cx="19" cy="12" r="1" /><circle cx="5" cy="12" r="1" /></symbol>
+    <symbol id="i-arrow-up-down" viewBox="0 0 24 24"><path d="m21 16-4 4-4-4" /><path d="M17 20V4" /><path d="m3 8 4-4 4 4" /><path d="M7 4v16" /></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5" /></symbol>
+    <symbol id="i-bug" viewBox="0 0 24 24"><path d="M12 20v-9" /><path d="M14 7a4 4 0 0 1 4 4v3a6 6 0 0 1-12 0v-3a4 4 0 0 1 4-4z" /><path d="M14.12 3.88 16 2" /><path d="M21 21a4 4 0 0 0-3.81-4" /><path d="M21 5a4 4 0 0 1-3.55 3.97" /><path d="M22 13h-4" /><path d="M3 21a4 4 0 0 1 3.81-4" /><path d="M3 5a4 4 0 0 0 3.55 3.97" /><path d="M6 13H2" /><path d="m8 2 1.88 1.88" /><path d="M9 7.13V6a3 3 0 1 1 6 0v1.13" /></symbol>
+    <symbol id="i-lightbulb" viewBox="0 0 24 24"><path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5" /><path d="M9 18h6" /><path d="M10 22h4" /></symbol>
+    <symbol id="i-square-check" viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="3" rx="2" /><path d="m16 9-5.5 5.5L8 12" /></symbol>
+  </defs>
+</svg>
+
+<form class="mock-controls" aria-label="Mockup controls" onsubmit="return false">
+  <fieldset><legend>Width</legend>
+    <label><input type="radio" name="width" value="1440" checked /> 1440</label>
+    <label><input type="radio" name="width" value="390" /> 390</label>
+  </fieldset>
+  <fieldset><legend>Theme</legend>
+    <label><input type="radio" name="theme" value="light" checked /> Light</label>
+    <label><input type="radio" name="theme" value="dark" /> Dark</label>
+  </fieldset>
+  <fieldset><legend>State</legend>
+    <label><input type="radio" name="state" value="closed" checked /> Closed</label>
+    <label><input type="radio" name="state" value="empty" /> Open and empty</label>
+    <label><input type="radio" name="state" value="query" /> Open with a query</label>
+  </fieldset>
+  <fieldset><legend>Overlay</legend>
+    <label><input type="checkbox" id="show-parts" /> Show parts</label>
+  </fieldset>
+  <span>Live: click a search button, press / on the Board or Shift+F on the card, type, press Escape.</span>
+</form>
+
+<!-- ============ Host 1: PageHeader (the Board page) ============ -->
+<section class="mock-panel">
+  <h2>1. PageHeader on the Board page</h2>
+  <p>The SearchHeader fills the PageHeader row. Closed: the title and count, then the search button just before the filter menus. Open: the field spans the header.</p>
+  <div class="mock-wrap">
+    <div class="frame frame-board" id="board-frame" data-width="1440">
+      <div class="board-page">
+        <div class="app-bar-stub" aria-hidden="true"></div>
+        <header class="toolbar board-host" data-part="PageHeader" data-part-kind="host">
+          <div class="page-header-row">
+            <div class="search-header" id="sh-board" data-part="SearchHeader" data-part-kind="component" data-search-header>
+              <div class="search-header-closed">
+                <div class="search-header-default" data-part="default slot" data-part-kind="slot">
+                  <h1 class="page-header-title">Board</h1>
+                  <span class="board-toolbar-count" aria-live="polite">40 tickets</span>
+                </div>
+                <span class="search-header-spacer"></span>
+                <button type="button" class="btn btn-icon search-header-button" data-part="SearchHeaderButton" data-part-kind="button" data-color="default" aria-label="Filter by code or title" aria-keyshortcuts="/" title="Filter by code or title (/)"><svg class="i"><use href="#i-search" /></svg></button>
+                <div class="search-header-append board-toolbar-filterbar" data-part="append slot" data-part-kind="slot" role="toolbar" aria-label="Filter and sort">
+                  <div class="board-toolbar-filters">
+                    <button type="button" class="btn btn-small" data-color="default" aria-haspopup="menu" aria-expanded="false"><span class="row">Type<svg class="i"><use href="#i-chevron-down" /></svg></span></button>
+                    <button type="button" class="btn btn-small" data-color="default" aria-haspopup="menu" aria-expanded="false"><span class="row">Priority<svg class="i"><use href="#i-chevron-down" /></svg></span></button>
+                    <button type="button" class="btn btn-small" data-color="default" aria-haspopup="menu" aria-expanded="false"><span class="row">Assignee<svg class="i"><use href="#i-chevron-down" /></svg></span></button>
+                    <button type="button" class="btn btn-small" data-color="default" aria-haspopup="menu" aria-expanded="false"><span class="row">Label<svg class="i"><use href="#i-chevron-down" /></svg></span></button>
+                    <button type="button" class="btn btn-small" data-color="default" aria-haspopup="menu" aria-expanded="false"><span class="row">Sprint<svg class="i"><use href="#i-chevron-down" /></svg></span></button>
+                  </div>
+                  <hr class="divider-vertical" aria-hidden="true" />
+                  <button type="button" class="btn btn-small sort-control-button" data-color="default" aria-haspopup="menu" aria-expanded="false"><svg class="i s16 sort-control-icon"><use href="#i-arrow-up-down" /></svg><span class="sort-label">Planning order</span><svg class="i"><use href="#i-chevron-down" /></svg></button>
+                </div>
+              </div>
+              <div class="search-header-field" data-part="SearchHeaderField" data-part-kind="field">
+                <svg class="i" aria-hidden="true"><use href="#i-search" /></svg>
+                <input class="search-header-field-input" type="text" aria-label="Filter by code or title" placeholder="Filter by code or title" autocomplete="off" />
+                <button type="button" class="btn btn-icon btn-x-small search-header-field-clear" data-color="default" title="Clear search" aria-label="Clear search"><svg class="i"><use href="#i-x" /></svg></button>
+              </div>
+            </div>
+          </div>
+        </header>
+        <div class="board-body" aria-hidden="true">
+          <div class="board-note" id="board-note">Board filtered by: nothing</div>
+          <div class="board-lanes">
+            <div class="board-lane"><div class="stub-line"></div><div class="stub-card"></div><div class="stub-card"></div><div class="stub-card"></div></div>
+            <div class="board-lane"><div class="stub-line"></div><div class="stub-card"></div><div class="stub-card"></div></div>
+            <div class="board-lane"><div class="stub-line"></div><div class="stub-card"></div><div class="stub-card"></div></div>
+            <div class="board-lane"><div class="stub-line"></div><div class="stub-card"></div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ Host 2: a card (the Planning page's Epics card) ============ -->
+<section class="mock-panel">
+  <h2>2. A card: the Planning page's Epics card</h2>
+  <p>Card, CardHeader and CardBody name the hand-built Sheet, header and body that are in the codebase today. At 390 px the card is the Epics bottom sheet and its close button stays right of the field, outside SearchHeader.</p>
+  <div class="mock-wrap">
+    <div class="frame frame-card" id="card-frame" data-width="1440">
+      <div class="page">
+        <div class="page-main" aria-hidden="true">
+          <div class="stub-group"><div class="stub-line"></div><div class="stub-line" style="width:80%"></div><div class="stub-line" style="width:64%"></div><div class="stub-line" style="width:72%"></div></div>
+          <div class="stub-group"><div class="stub-line"></div><div class="stub-line" style="width:76%"></div><div class="stub-line" style="width:58%"></div></div>
+        </div>
+        <div class="page-side" id="slot-side">
+          <aside class="planning-epics" id="card" aria-label="Epics" data-part="Card" data-part-kind="host">
+            <div class="card-header" data-part="CardHeader" data-part-kind="host">
+              <div class="search-header" id="sh-card" data-part="SearchHeader" data-part-kind="component" data-search-header>
+                <div class="search-header-closed">
+                  <div class="search-header-default" data-part="default slot" data-part-kind="slot">
+                    <h2 class="planning-epics-title">Epics</h2>
+                    <span class="badge planning-epics-count" data-color="default">5</span>
+                  </div>
+                  <span class="search-header-spacer"></span>
+                  <button type="button" class="btn btn-icon search-header-button" data-part="SearchHeaderButton" data-part-kind="button" data-color="default" aria-label="Search epics" aria-keyshortcuts="Shift+F" title="Search epics (Shift+F)"><svg class="i"><use href="#i-search" /></svg></button>
+                  <div class="search-header-append" data-part="append slot" data-part-kind="slot">
+                    <button type="button" class="btn btn-icon" data-color="default" aria-label="New epic" aria-keyshortcuts="Shift+N" title="New epic"><svg class="i"><use href="#i-plus" /></svg></button>
+                  </div>
+                </div>
+                <div class="search-header-field" data-part="SearchHeaderField" data-part-kind="field">
+                  <svg class="i" aria-hidden="true"><use href="#i-search" /></svg>
+                  <input class="search-header-field-input" type="text" aria-label="Search epics" placeholder="Search epics" autocomplete="off" />
+                  <button type="button" class="btn btn-icon btn-x-small search-header-field-clear" data-color="default" title="Clear search" aria-label="Clear search"><svg class="i"><use href="#i-x" /></svg></button>
+                </div>
+              </div>
+              <button type="button" class="btn btn-icon card-close" data-color="default" aria-label="Close Epics"><svg class="i"><use href="#i-x" /></svg></button>
+            </div>
+            <div class="planning-epics-scroll" id="scroll" data-part="CardBody" data-part-kind="host"></div>
+          </aside>
+        </div>
+      </div>
+      <div class="scrim" aria-hidden="true"></div>
+      <div class="sheet-shell" id="slot-sheet" role="dialog" aria-label="Epics"><span class="sheet-grabber"></span></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ Panel 3: the two filter menus ============ -->
+<section class="mock-panel">
+  <h2>3. Filter menus: Type with glyphs, Label with no labels</h2>
+  <p>DropMenu as it draws a checkbox menu. Type rows lead with their type glyph, and the tick column is at the right. The empty Label menu holds one dimmed row in place of today's empty box.</p>
+  <div class="menu-set" id="menus" data-width="1440">
+    <div class="mock-wrap menu-desktop">
+      <div class="frame frame-menus" data-width="1440">
+        <div class="menu-stage">
+          <div class="menu-column">
+            <button type="button" class="btn btn-small" data-color="default" aria-haspopup="menu" aria-expanded="true"><span class="row">Type<svg class="i"><use href="#i-chevron-down" /></svg></span></button>
+            <div class="drop-menu" role="menu" aria-label="Type">
+              <button type="button" class="drop-menu-item" role="menuitemcheckbox" aria-checked="false"><span class="drop-menu-row"><span class="drop-menu-lead"><span class="type-glyph type-glyph-feature"><svg class="i"><use href="#i-lightbulb" /></svg></span></span><span class="drop-menu-label">Feature</span><span class="drop-menu-tick" aria-hidden="true"></span></span></button>
+              <button type="button" class="drop-menu-item" role="menuitemcheckbox" aria-checked="true"><span class="drop-menu-row"><span class="drop-menu-lead"><span class="type-glyph type-glyph-task"><svg class="i"><use href="#i-square-check" /></svg></span></span><span class="drop-menu-label">Task</span><span class="drop-menu-tick" aria-hidden="true"><svg class="i"><use href="#i-check" /></svg></span></span></button>
+              <button type="button" class="drop-menu-item" role="menuitemcheckbox" aria-checked="false"><span class="drop-menu-row"><span class="drop-menu-lead"><span class="type-glyph type-glyph-bug"><svg class="i"><use href="#i-bug" /></svg></span></span><span class="drop-menu-label">Bug</span><span class="drop-menu-tick" aria-hidden="true"></span></span></button>
+              <button type="button" class="drop-menu-item" role="menuitemcheckbox" aria-checked="false"><span class="drop-menu-row"><span class="drop-menu-lead"><span class="type-glyph type-glyph-epic"><svg class="i"><use href="#i-zap" /></svg></span></span><span class="drop-menu-label">Epic</span><span class="drop-menu-tick" aria-hidden="true"></span></span></button>
+            </div>
+          </div>
+          <div class="menu-column">
+            <button type="button" class="btn btn-small" data-color="default" aria-haspopup="menu" aria-expanded="true"><span class="row">Label<svg class="i"><use href="#i-chevron-down" /></svg></span></button>
+            <div class="drop-menu" role="menu" aria-label="Label">
+              <div class="drop-menu-item drop-menu-item-empty" role="presentation">No labels</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="mock-wrap menu-phones">
+      <div class="frame frame-phone" data-width="390">
+        <div class="scrim" aria-hidden="true"></div>
+        <div class="drop-menu menu-phone" role="menu" aria-label="Type">
+          <span class="sheet-grabber"></span>
+          <button type="button" class="drop-menu-item" role="menuitemcheckbox" aria-checked="false"><span class="drop-menu-row"><span class="drop-menu-lead"><span class="type-glyph type-glyph-feature"><svg class="i"><use href="#i-lightbulb" /></svg></span></span><span class="drop-menu-label">Feature</span><span class="drop-menu-tick" aria-hidden="true"></span></span></button>
+          <button type="button" class="drop-menu-item" role="menuitemcheckbox" aria-checked="true"><span class="drop-menu-row"><span class="drop-menu-lead"><span class="type-glyph type-glyph-task"><svg class="i"><use href="#i-square-check" /></svg></span></span><span class="drop-menu-label">Task</span><span class="drop-menu-tick" aria-hidden="true"><svg class="i"><use href="#i-check" /></svg></span></span></button>
+          <button type="button" class="drop-menu-item" role="menuitemcheckbox" aria-checked="false"><span class="drop-menu-row"><span class="drop-menu-lead"><span class="type-glyph type-glyph-bug"><svg class="i"><use href="#i-bug" /></svg></span></span><span class="drop-menu-label">Bug</span><span class="drop-menu-tick" aria-hidden="true"></span></span></button>
+          <button type="button" class="drop-menu-item" role="menuitemcheckbox" aria-checked="false"><span class="drop-menu-row"><span class="drop-menu-lead"><span class="type-glyph type-glyph-epic"><svg class="i"><use href="#i-zap" /></svg></span></span><span class="drop-menu-label">Epic</span><span class="drop-menu-tick" aria-hidden="true"></span></span></button>
+        </div>
+      </div>
+      <div class="frame frame-phone" data-width="390">
+        <div class="scrim" aria-hidden="true"></div>
+        <div class="drop-menu menu-phone" role="menu" aria-label="Label">
+          <span class="sheet-grabber"></span>
+          <div class="drop-menu-item drop-menu-item-empty" role="presentation"><span class="drop-menu-row">No labels</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="mock-notes">
+  <h2>Notes</h2>
+  <ul>
+    <li>SearchHeader is made of SearchHeaderButton and SearchHeaderField only. Its closed face is the default slot, a spacer, the button and the append slot; its open face is the field. The host keeps its own padding and height: 55 px minimum on the Board at 1440 (Toolbar default density), 60 px on the card (64 px at 390).</li>
+    <li>Board, 390 px: closed, the header wraps to two rows as BoardToolbar.vue does today (title, count and search button, then the menus). Open, it is one row holding the field, so the header is shorter and the page below moves up. The search button is 40 px square here (Button's phone minimum), taller than today's 32 px field, so the closed title row is about 8 px taller than today.</li>
+    <li>The Board's filter text only shows in a line under the header: the real filtering is not drawn. The card narrows its sample epics by code or title, ignoring case, and shows "No epics match" when none match; its count badge stays at the full number.</li>
+    <li>Tooltips are the native title attribute, as the app uses. "/" opens the Board search when no field has focus; Shift+F opens the card search likewise. Both are live in this page only while it has focus.</li>
+    <li>Motion: the field's magnifier flies from the button to the start of the header (280 ms, --ease-out) and back (240 ms). The closed face fades out in --dur-instant, the field text and clear button fade in (--dur, 120 ms delay). With prefers-reduced-motion the faces swap with no movement and no fade.</li>
+    <li>Not exact: the Board frame uses a stub app bar and stub lanes; the card frame is 320 px wide beside a stub, and the 390 px card is a stub of the bottom sheet at 80% height. The Board's 940 px wrap breakpoint uses a container query on the frame, as the app does with its main container; the 760 px phone rules do the same here, since a mockup page cannot change its viewport width.</li>
+    <li>Not exact: the sort button label (Planning order) and the filter menu button widths are real, but the Assignee, Priority and Sprint menus are not drawn open, and the types' labels (Feature, Task, Bug, Epic) are written out here from the type names. The menus panel draws the panel in place, not positioned under a trigger by script. DropMenu's fade-in animation is not drawn.</li>
+    <li>The clear button shows the whole time the field is open. With text it empties the field and keeps it open; on an empty field it closes the field and returns focus to the search button. Escape clears and closes. Leaving an empty field closes it; leaving a field with text keeps it open.</li>
+  </ul>
+</div>
+
+<script>
+const EPICS = [
+  { code: 'DEV-0017', title: 'Plan and track sprints on the web board', done: 3, total: 14, dp: 11, tp: 41 },
+  { code: 'DEV-0094', title: 'Migrate the web frontend to the Coding Style Guide', done: 9, total: 22, dp: 27, tp: 63 },
+  { code: 'DEV-0157', title: 'Run and manage boards for several projects from one machine', done: 1, total: 8, dp: 3, tp: 25 },
+  { code: 'DEV-0005', title: 'Wiki: GitHub-style pages with links, history, backlinks and search', done: 0, total: 6, dp: 0, tp: 21 },
+  { code: 'DEV-0006', title: 'Self-update and the agent-kit cutover', done: 2, total: 5, dp: 5, tp: 13 },
+];
+const plural = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;
+const esc = (s) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+const easing = () => getComputedStyle(document.documentElement).getPropertyValue('--ease-out').trim();
+
+/* One controller for a SearchHeader: the open and closed faces, the flight of the magnifier, and the focus rules. */
+function searchHeader(root, onChange) {
+  const input = root.querySelector('.search-header-field-input');
+  const clear = root.querySelector('.search-header-field-clear');
+  const button = root.querySelector('.search-header-button');
+  const icon = root.querySelector('.search-header-field > svg');
+  const model = { open: false, query: '', closing: null };
+  const buttonIcon = () => button.querySelector('svg').getBoundingClientRect();
+  const flight = () => {
+    const a = buttonIcon();
+    const b = icon.getBoundingClientRect();
+    return [{ transform: `translate(${a.left - b.left}px, ${a.top - b.top}px)` }, { transform: 'none' }];
+  };
+  const set = (open, query) => {
+    model.open = open; model.query = query; input.value = query;
+    root.toggleAttribute('data-open', open);
+    root.removeAttribute('data-closing');
+    onChange(model);
+  };
+  function open(focus = true) {
+    if (model.open) { if (focus) input.focus(); return; }
+    const a = buttonIcon();
+    root.setAttribute('data-open', '');
+    model.open = true;
+    if (!calm()) {
+      const b = icon.getBoundingClientRect();
+      icon.animate([{ transform: `translate(${a.left - b.left}px, ${a.top - b.top}px)` }, { transform: 'none' }], { duration: 280, easing: easing() });
+    }
+    onChange(model);
+    if (focus) input.focus();
+  }
+  function close(focusButton) {
+    if (!model.open || model.closing) return;
+    const finish = () => {
+      if (model.closing) { model.closing.cancel(); model.closing = null; }
+      set(false, '');
+      if (focusButton) button.focus();
+    };
+    if (calm()) return finish();
+    root.setAttribute('data-closing', '');
+    model.closing = icon.animate(flight().reverse(), { duration: 240, easing: easing(), fill: 'forwards' });
+    model.closing.finished.then(finish, () => {});
+  }
+  button.addEventListener('click', () => open());
+  input.addEventListener('input', () => { model.query = input.value; onChange(model); });
+  input.addEventListener('keydown', (e) => { if (e.key === 'Escape') { e.preventDefault(); close(true); } });
+  input.addEventListener('focusout', (e) => {
+    if (!input.value && !(e.relatedTarget && e.relatedTarget.closest('.search-header-field') === root.querySelector('.search-header-field'))) close(false);
+  });
+  clear.addEventListener('click', () => {
+    if (!input.value) return close(true);
+    input.value = ''; model.query = ''; onChange(model); input.focus();
+  });
+  return { open, close, set, model, input };
+}
+
+/* Board host */
+const boardNote = document.getElementById('board-note');
+const board = searchHeader(document.getElementById('sh-board'), (m) => {
+  boardNote.innerHTML = m.query ? `Board filtered by: <b>${esc(m.query)}</b>` : 'Board filtered by: nothing';
+});
+
+/* Card host */
+const row = (e) => `
+  <li class="planning-epic">
+    <button type="button" class="planning-epic-button" data-epic="${e.code}">
+      <span class="planning-epic-head"><span class="type-glyph"><svg class="i s14"><use href="#i-zap" /></svg></span><span class="planning-epic-code">${e.code}</span></span>
+      <span class="planning-epic-title">${esc(e.title)}</span>
+      <div class="progress-bar" data-color="success" aria-hidden="true"><div class="progress-bar-fill" style="width:${Math.round(e.dp / e.tp * 100)}%;background:var(--success)"></div></div>
+      <span class="epic-counts"><b>${e.done}</b> of ${plural(e.total, 'ticket')} done, <b>${e.dp}</b> of ${plural(e.tp, 'point')}</span>
+    </button>
+    <button type="button" class="btn btn-icon btn-small planning-epic-actions" data-color="default" aria-haspopup="menu" aria-label="Actions for ${e.code}"><svg class="i"><use href="#i-ellipsis" /></svg></button>
+  </li>`;
+const scroll = document.getElementById('scroll');
+function renderEpics(m) {
+  const q = m.query.trim().toLowerCase();
+  const list = EPICS.filter((e) => !q || e.code.toLowerCase().includes(q) || e.title.toLowerCase().includes(q));
+  scroll.innerHTML = list.length
+    ? `<ul class="list" role="list" aria-label="Epics">${list.map(row).join('')}</ul>`
+    : '<p class="empty-message">No epics match</p>';
+}
+const card = searchHeader(document.getElementById('sh-card'), renderEpics);
+renderEpics({ query: '' });
+
+/* Shortcuts: "/" on the Board, Shift+F on the card, when no field has focus */
+document.addEventListener('keydown', (e) => {
+  if (/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName) || e.ctrlKey || e.metaKey || e.altKey) return;
+  if (e.key === '/') { e.preventDefault(); board.open(); }
+  else if (e.key === 'F' && e.shiftKey) { e.preventDefault(); card.open(); }
+});
+
+/* Switches */
+const cardFrame = document.getElementById('card-frame');
+const boardFrame = document.getElementById('board-frame');
+const cardEl = document.getElementById('card');
+function setWidth(v) {
+  for (const f of [boardFrame, cardFrame, document.getElementById('menus')]) f.dataset.width = v;
+  (v === '390' ? document.getElementById('slot-sheet') : document.getElementById('slot-side')).appendChild(cardEl);
+}
+document.querySelectorAll('input[name=width]').forEach((r) => r.addEventListener('change', () => setWidth(r.value)));
+document.querySelectorAll('input[name=theme]').forEach((r) => r.addEventListener('change', () => { document.documentElement.dataset.theme = r.value; }));
+const showParts = document.getElementById('show-parts');
+const applyParts = () => document.body.classList.toggle('show-parts', showParts.checked);
+showParts.addEventListener('change', applyParts);
+function setState(v) {
+  const q = v === 'query' ? 'pla' : '';
+  board.set(v !== 'closed', q);
+  card.set(v !== 'closed', q);
+}
+document.querySelectorAll('input[name=state]').forEach((r) => r.addEventListener('change', () => setState(r.value)));
+
+const params = new URLSearchParams(location.search);
+if (params.get('theme')) document.documentElement.dataset.theme = params.get('theme');
+if (params.get('width')) setWidth(params.get('width'));
+if (params.get('parts')) { showParts.checked = true; applyParts(); }
+if (params.get('state')) setState(params.get('state'));
+for (const n of ['theme', 'width', 'state']) { const v = params.get(n); const r = v && document.querySelector(`input[name=${n}][value="${v}"]`); if (r) r.checked = true; }
+</script>
+</body>
+</html>

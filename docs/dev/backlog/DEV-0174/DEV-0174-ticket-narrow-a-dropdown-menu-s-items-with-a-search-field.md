@@ -6,7 +6,7 @@ reporter: lioneil
 labels: [web, components]
 points: 5
 created: 2026-11-18T17:38:02+08:00
-updated: 2026-11-18T17:38:13+08:00
+updated: 2026-11-20T19:20:00+08:00
 links: {blocks: [DEV-0161]}
 ---
 
@@ -87,5 +87,5 @@ None.
 
 - Source: the user's request on 2026-11-18: "add support for searchbox on dropdown menu".
 - Design: the mockup is approved before the build (Components and styling).
-- Related: DEV-0161 builds its sprint menu search on this field, so this ticket blocks it. DEV-0085 added the Planning page's search field.
+- Related: DEV-0161 builds its sprint menu search on this field, so this ticket blocks it. DEV-0085 added the Planning page's search field. DEV-0178 adds `DropMenu`'s `noDataText` prop, a dimmed row for a menu with no items; the "No matches" row is that row.
 - Open questions: the name of `DropMenu`'s opt-in prop, since Vuetify has no menu search to copy; whether the field appears on its own once a menu holds more than some number of items; and whether DEV-0161's "No sprints match" becomes "No matches" to match this ticket.

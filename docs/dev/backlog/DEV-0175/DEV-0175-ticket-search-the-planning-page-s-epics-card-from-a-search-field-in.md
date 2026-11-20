@@ -7,7 +7,7 @@ labels: [web]
 points: 3
 parent: DEV-0017
 created: 2026-11-18T17:49:57+08:00
-updated: 2026-11-18T18:01:10+08:00
+updated: 2026-11-20T19:20:00+08:00
 sprint: SPRINT-0005
 ---
 
@@ -47,7 +47,7 @@ The search button is an icon button named "Search epics", with `aria-keyshortcut
 
 #### Components and styling
 
-The button is a `Button` with `icon`, holding `IconSearch` (`web/src/components/icons/IconSearch.vue`), placed in `planning-epics-actions` before the New epic button. The search header is `SearchInput` (`web/src/components/controls/SearchInput.vue`), `clearable`, with `shortcut` off since "/" filters the page's rows, drawn with no border, no background and no focus ring over the full header, which keeps its 60 px height. Its clear button shows whenever the search header is open: with text it empties the field, and on an empty field it closes the search header as Escape does. Opening it slides the search button's magnifier to the start of the header while the title, the count and + fade out; closing runs it back. The approved design, with its sizes and timings, is [the design document](DEV-0175-design-search-the-planning-page-s-epics-card-from-a-search-field-in.md), and [the mockup](mockup/index.html) shows the closed header, the search header empty, with a query, and with a query that matches nothing, at 1440 px and in the 390 px sheet, in both themes. `SearchInput` has no borderless look today and shows its clear button only while it holds text, so the build gives it both through its props.
+The header is built from `SearchHeader`, the search header component DEV-0178 adds for the Board page, made of `SearchHeaderButton` and `SearchHeaderField`. `SearchHeader` takes the title and the count in its default slot and the New epic button in its `append` slot, and draws `SearchHeaderButton` (an icon `Button` holding `IconSearch`) between them, before the New epic button. The sheet's close button stays outside `SearchHeader`, so it stays visible while searching. Open, `SearchHeader` shows `SearchHeaderField` across the header, which keeps its 60 px height; this ticket gives it the label "Search epics" and the Shift+F shortcut. Its clear button shows whenever the search header is open: with text it empties the field, and on an empty field it closes the search header as Escape does. Opening it slides the search button's magnifier to the start of the header while the title, the count and + fade out; closing runs it back. The approved design, with its sizes and timings, is [the design document](DEV-0175-design-search-the-planning-page-s-epics-card-from-a-search-field-in.md), and [the mockup](mockup/index.html) shows the closed header, the search header empty, with a query, and with a query that matches nothing, at 1440 px and in the 390 px sheet, in both themes. The borderless field and the clear button on an empty field come with `SearchHeaderField` from DEV-0178.
 
 #### Responsive layout
 
@@ -87,5 +87,5 @@ The Keyboard shortcuts modal's row for Shift+F, from `useShortcutTable.js`.
 
 - Source: the user's request on 2026-11-18: "Search icon > click (or shortcut key) > Epics title and the + button will disappear replaced by a header sized search field."
 - Design: approved by the user on 2026-11-18; [the design document](DEV-0175-design-search-the-planning-page-s-epics-card-from-a-search-field-in.md) and [the mockup](mockup/index.html).
-- Related: DEV-0146 added the Epics card; DEV-0085 added the Planning page's search field; DEV-0174 adds a search field to dropdown menus.
+- Related: DEV-0146 added the Epics card; DEV-0085 added the Planning page's search field; DEV-0174 adds a search field to dropdown menus; DEV-0178 adds `SearchHeader`, which this ticket builds on, so it blocks this ticket.
 - Open questions: whether the Done list opens on its own while a query matches only done epics.

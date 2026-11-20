@@ -1,0 +1,198 @@
+/* Copied from Gesso v13, except the light contextual tokens noted below. */
+/* The light --error, --success, --info and --secondary are darker than Gesso's so label text passes 4.5:1 on --hover; tests/priorityContrast.test.js guards them. */
+:root {
+  color-scheme: light;
+
+  /* Surfaces, lightest to darkest: surface (content) > bg (chrome) > surface-2 (recessed) > border */
+  --bg: #f3f3f3;
+  --surface: #ffffff;
+  --surface-2: #f0f0f0;
+  --sidebar: #ffffff;
+  --border: #e5e5e5;
+  --border-strong: #cdcdcd;
+  --hover: #e8e8e8;
+  --press: rgba(0, 0, 0, 0.1); /* ext: layered over any button fill while pressed */
+  --hover-filter: brightness(0.92); /* ext: solid buttons on hover; dark brightens, as dark hovers do */
+  --track: #e5e5e5;
+
+  /* Ink */
+  --text: #333333;
+  --text-dim: #646464;
+  --heading: #1b2b52;
+
+  /* Brand accent: used as text AND as fill */
+  --accent: #1848cc;
+  --accent-hover: #1743bd;
+  --accent-soft: #e8eeff;
+  --accent-rgb: 24, 72, 204;
+  --on-accent: #ffffff;
+
+  /* Contextual (base + soft fill) */
+  --primary: #1848cc;   --primary-soft: #e8eeff;
+  --secondary: #5d6974; --secondary-soft: #eceff2;
+  --success: #0a764f;   --success-soft: #e2f2ea;
+  --warning: #8c5e00;   --warning-soft: #f7edda;
+  --error: #c12e2e;     --error-soft: #fcf0f0;
+  --info: #386a9e;      --info-soft: #e7eef6;
+
+  /* Soft tints of each contextual color: the fill at rest and one step stronger on hover. Both themes read them, so
+     a theme that sets a base color gets its tints with it. */
+  --info-tint: color-mix(in srgb, var(--info) 14%, transparent);
+  --info-tint-hover: color-mix(in srgb, var(--info) 22%, transparent);
+  --success-tint: color-mix(in srgb, var(--success) 14%, transparent);
+  --success-tint-hover: color-mix(in srgb, var(--success) 22%, transparent);
+  --warning-tint: color-mix(in srgb, var(--warning) 14%, transparent);
+  --warning-tint-hover: color-mix(in srgb, var(--warning) 22%, transparent);
+  --error-tint: color-mix(in srgb, var(--error) 14%, transparent);
+  --error-tint-hover: color-mix(in srgb, var(--error) 22%, transparent);
+  --secondary-tint: color-mix(in srgb, var(--secondary) 14%, transparent);
+  --secondary-tint-hover: color-mix(in srgb, var(--secondary) 22%, transparent);
+  --primary-tint: color-mix(in srgb, var(--primary) 14%, transparent);
+  --primary-tint-hover: color-mix(in srgb, var(--primary) 22%, transparent);
+
+  /* Chat + transparency */
+  --bubble-user: #ffffff;
+  --bubble-assistant: #ffffff;
+  --checker-base: #dfdbe5;
+  --checker-square: #cac4d3;
+
+  /* Over-imagery chrome: deliberately theme-independent literals */
+  --overlay-pill: rgba(0, 0, 0, 0.45);
+  --overlay-pill-hover: rgba(0, 0, 0, 0.64);
+  --overlay-pill-press: rgba(0, 0, 0, 0.78);
+  --overlay-ink: #f5f1e8;
+  --overlay-lit: #a8d4f5;
+  --scrim: rgba(0, 0, 0, 0.34);
+  --scrim-light: rgba(0, 0, 0, 0.14);
+
+  /* Type */
+  --font-sans: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-serif: 'EB Garamond', Georgia, 'Times New Roman', serif;
+  --font-mono: ui-monospace, 'SF Mono', 'Cascadia Code', Menlo, Consolas, monospace; /* ext */
+
+  /* Type scale (ext: names for the sizes Imago already ships) */
+  --fs-2xs: 11px;      /* badges, counters */
+  --fs-xs: 11.5px;     /* micro labels, notes, status bar */
+  --fs-sm: 12.5px;     /* field labels, captions, chips */
+  --fs-md: 13.5px;     /* menus, rows, toasts, secondary body */
+  --fs-ui: 14px;       /* buttons, inputs, tables */
+  --fs-base: 15px;     /* body copy */
+  --fs-title-sm: 19px; /* serif: dialog titles */
+  --fs-title: 24px;    /* serif: empty-state titles */
+  --fs-title-lg: 26px; /* serif: page titles */
+  --fs-display-sm: 34px; /* ext: serif display */
+  --fs-display: 46px;    /* ext */
+  --fs-display-lg: 64px; /* ext */
+  --lh-tight: 1.1;
+  --lh-snug: 1.3;
+  --lh-body: 1.5;
+  --lh-serif: 1.6;
+
+  /* Spacing (ext: 4px base, with Imago's 2px and 6px half-steps) */
+  --space-0-5: 2px;
+  --space-1: 4px;
+  --space-1-5: 6px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-10: 40px;
+  --space-12: 48px;
+  --space-16: 64px;
+  --gutter: 22px;       /* page and composer side padding */
+
+  /* Shape: radius grows with the size of the surface */
+  --radius-xs: 6px;      /* ext: key caps, rail buttons, layer rows */
+  --radius-control: 8px; /* ext: inputs, menu rows */
+  --radius-sm: 9px;      /* list rows, toasts, icon buttons */
+  --radius-btn: 10px;    /* ext: labelled buttons, menu panels */
+  --radius-float: 12px;  /* ext: popovers */
+  --radius: 14px;        /* cards, tables, stages */
+  --radius-dialog: 16px; /* ext: modals, sheets */
+  --radius-xl: 18px;     /* ext: the composer */
+  --radius-pill: 999px;  /* ext */
+
+  /* Elevation (ext: the five shadows Imago uses, named) */
+  --shadow-rest: 0 2px 10px rgba(0, 0, 0, 0.05);
+  --shadow-raise: 0 6px 18px rgba(0, 0, 0, 0.14);
+  --shadow-toast: 0 8px 24px rgba(0, 0, 0, 0.16);
+  --shadow-float: 0 12px 32px rgba(0, 0, 0, 0.16);
+  --shadow-dialog: 0 16px 40px rgba(0, 0, 0, 0.22);
+  --shadow-panel: 2px 0 14px rgba(0, 0, 0, 0.16);
+
+  /* Motion (ext) */
+  --dur-instant: 120ms; /* hover tints, row highlights */
+  --dur-fast: 150ms;    /* focus glow, reveal-on-hover */
+  --dur: 180ms;         /* dialogs, chevrons */
+  --dur-slow: 220ms;    /* docked panels, sidebars */
+  --ease: ease;
+  --ease-out: cubic-bezier(0.22, 0.8, 0.3, 1);
+
+  /* Focus (ext) */
+  --focus-width: 2px;
+  --focus-offset: 2px;
+
+  /* Layering (ext) */
+  --z-raised: 2;
+  --z-sticky: 5;
+  --z-composer: 10;
+  --z-sheet: 95;
+  --z-lightbox: 100;
+  --z-modal: 120;
+  --z-popover: 130;
+  --z-toast: 200;
+  --z-progress: 300;
+
+  /* Charts (ext): series slots in a fixed, colour-blind-checked order; slot 1 is the accent */
+  --viz-1: #1848cc; --viz-2: #eb6834; --viz-3: #1baf7a; --viz-4: #eda100;
+  --viz-5: #e87ba4; --viz-6: #008300; --viz-7: #6250d6; --viz-8: #e34948;
+  /* Sequential: one hue, little to a lot */
+  --seq-1: #cde2fb; --seq-2: #9ec5f4; --seq-3: #6da7ec; --seq-4: #3987e5; --seq-5: #256abf; --seq-6: #184f95; --seq-7: #0d366b;
+}
+
+/* Dark: a deep neutral graphite. Same token names, so components need no dark CSS. */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --bg: #141414; --surface: #1d1d1d; --surface-2: #262626; --sidebar: #1d1d1d;
+    --border: #2e2e2e; --border-strong: #3d3d3d; --hover: #272727; --track: #2e2e2e; --press: rgba(255, 255, 255, 0.08); --hover-filter: brightness(1.08);
+    --text: #e8e7e4; --text-dim: #9a9893; --heading: #c0d0f5;
+    --accent: #6690f5; --accent-hover: #85aaff; --accent-soft: #1b2b47; --accent-rgb: 102, 144, 245; --on-accent: #0c1a33;
+    --primary: #6690f5; --primary-soft: #1b2b47; --secondary: #aba8a2; --secondary-soft: #272727;
+    --success: #5fa372; --success-soft: #1d2a22; --warning: #cf9a3f; --warning-soft: #2c2417;
+    --error: #d9705c; --error-soft: #301d1a; --info: #7da0c4; --info-soft: #1a222c;
+    --bubble-user: #262626; --bubble-assistant: #1d1d1d;
+    --checker-base: #1f1f1f; --checker-square: #2a2a2a;
+    /* ext: shadows need more weight to read on near-black */
+    --shadow-raise: 0 6px 18px rgba(0, 0, 0, 0.4);
+    --shadow-toast: 0 8px 24px rgba(0, 0, 0, 0.45);
+    --shadow-float: 0 12px 32px rgba(0, 0, 0, 0.5);
+    --shadow-dialog: 0 16px 40px rgba(0, 0, 0, 0.55);
+    --scrim: rgba(0, 0, 0, 0.55);
+    --viz-1: #6690f5; --viz-2: #d95926; --viz-3: #199e70; --viz-4: #c98500;
+    --viz-5: #d55181; --viz-6: #008300; --viz-7: #9085e9; --viz-8: #e66767;
+    --seq-1: #0d366b; --seq-2: #184f95; --seq-3: #256abf; --seq-4: #3987e5; --seq-5: #6da7ec; --seq-6: #9ec5f4; --seq-7: #cde2fb;
+  }
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #141414; --surface: #1d1d1d; --surface-2: #262626; --sidebar: #1d1d1d;
+  --border: #2e2e2e; --border-strong: #3d3d3d; --hover: #272727; --track: #2e2e2e; --press: rgba(255, 255, 255, 0.08); --hover-filter: brightness(1.08);
+  --text: #e8e7e4; --text-dim: #9a9893; --heading: #c0d0f5;
+  --accent: #6690f5; --accent-hover: #85aaff; --accent-soft: #1b2b47; --accent-rgb: 102, 144, 245; --on-accent: #0c1a33;
+  --primary: #6690f5; --primary-soft: #1b2b47; --secondary: #aba8a2; --secondary-soft: #272727;
+  --success: #5fa372; --success-soft: #1d2a22; --warning: #cf9a3f; --warning-soft: #2c2417;
+  --error: #d9705c; --error-soft: #301d1a; --info: #7da0c4; --info-soft: #1a222c;
+  --bubble-user: #262626; --bubble-assistant: #1d1d1d;
+  --checker-base: #1f1f1f; --checker-square: #2a2a2a;
+  --shadow-raise: 0 6px 18px rgba(0, 0, 0, 0.4);
+  --shadow-toast: 0 8px 24px rgba(0, 0, 0, 0.45);
+  --shadow-float: 0 12px 32px rgba(0, 0, 0, 0.5);
+  --shadow-dialog: 0 16px 40px rgba(0, 0, 0, 0.55);
+  --scrim: rgba(0, 0, 0, 0.55);
+  --viz-1: #6690f5; --viz-2: #d95926; --viz-3: #199e70; --viz-4: #c98500;
+  --viz-5: #d55181; --viz-6: #008300; --viz-7: #9085e9; --viz-8: #e66767;
+  --seq-1: #0d366b; --seq-2: #184f95; --seq-3: #256abf; --seq-4: #3987e5; --seq-5: #6da7ec; --seq-6: #9ec5f4; --seq-7: #cde2fb;
+}
