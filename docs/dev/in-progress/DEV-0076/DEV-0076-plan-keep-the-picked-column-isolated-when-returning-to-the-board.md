@@ -60,7 +60,7 @@ The collapsed lanes live in `useBoardView`'s module-level `collapsed` set, which
 
 ## Verification
 
-- [ ] Failing test first: the cases below join the `jumping to a column` block, each starting from an empty `collapsed` set with the route mock reactive and its `push` navigating, and run with:
+- [x] Failing test first: the cases below join the `jumping to a column` block, each starting from an empty `collapsed` set with the route mock reactive and its `push` navigating, and run with:
 
   ```
   cd /storage/development/lioneil/diskette/web
@@ -73,9 +73,14 @@ The collapsed lanes live in `useBoardView`'s module-level `collapsed` set, which
   - `tells whether picking a column opens every lane`: `isOpeningAll` is true on `/board` for the isolated column, false on `/planning` for it, and false on `/board` for a column that is not isolated. Record Failure seen for the `/planning` case.
   - `leaves the lanes as they were when a guard keeps the Planning page`: nothing collapsed, the route at `/planning`, `push` resolving with a failure and leaving the route: nothing is collapsed and the route is still `/planning`. Record Failure seen.
   - In `web/tests/Sidebar.test.js`: with `todo` isolated, the Todo row's `title` is "Show every column" on `/board` and "Show only Todo" on `/planning`. Record Failure seen with the binding reading `isolated`.
+  - Failure seen: keeps an isolated column isolated when picked from the Planning page: `expect(isolated('todo')).toBe(true)` (expected false to be true), before the fix. Now passes.
+  - Failure seen: tells whether picking a column opens every lane: `expect(useColumnNavigation().opensAll('todo')).toBe(false)` (expected true to be false), with the function stubbed as `isolated` alone. Now passes under its new name.
+  - Failure seen (review fixes): keeps an isolated column isolated when picked from the Planning page, with the reactive route and a navigating `push`, fails at `expect(isolated('todo')).toBe(true)` (expected false to be true) when `goTo` decides the toggle after the push; the earlier plain route mock let that mutant pass.
+  - Failure seen (review fixes): leaves the lanes as they were when a guard keeps the Planning page: `expect(useBoardView().collapsed.size).toBe(0)` (expected 1 to be +0), before the guard check. Now passes.
+  - Failure seen (review fixes): offers to show only the column on the Planning page, in `web/tests/Sidebar.test.js`: `expect(todoTitle()).toBe('Show only Todo')` (expected 'Show every column' to be 'Show only Todo'), with the binding reading `isolated`. Now passes.
 - [ ] Repro: the ticket's steps to reproduce, run again in Chrome on a scratch project: the board opens with Review still isolated, and the Review row's tooltip on the Planning page reads "Show only Review".
 - [ ] Happy path still works: on the board, picking the isolated column opens every column with the tooltip "Show every column"; picking another column isolates it; at 390 px the sidebar sheet closes after the pick.
-- [ ] Regression test passes:
+- [x] Regression test passes:
 
   ```
   cd /storage/development/lioneil/diskette/web
@@ -84,6 +89,7 @@ The collapsed lanes live in `useBoardView`'s module-level `collapsed` set, which
   npm run lint:rules
   npm run build
   ```
+  - at 34e36c0: vitest 164 files, 1619 tests passed; `npm run lint`, `npm run lint:rules` (247 pass, 0 fail) and `npm run build` exit 0.
 
 ## User Testing Guide
 
