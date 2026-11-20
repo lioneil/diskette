@@ -1,13 +1,14 @@
 <script setup>
 import Flex from '@/components/containers/Flex.vue';
 import Toolbar from '@/components/containers/Toolbar.vue';
+import PageHeaderTitle from './PageHeaderTitle.vue';
 
 /**
  * The bar under the app bar: a page's title and its tools in one row.
  */
 const props = defineProps({
-  /** The page's heading. */
-  title: { type: String, required: true },
+  /** The page's heading. A page that puts its heading in the slot leaves it out. */
+  title: { type: String, default: '' },
   /** Full spans the main area; container limits the row to the page column. */
   width: { type: String, default: 'full' },
   /** Keeps the bar at the top of its scroller. */
@@ -25,7 +26,7 @@ const props = defineProps({
     :class="['page-header', { 'page-header-container': width === 'container', 'page-header-sticky': sticky }]"
   >
     <Flex align="center" gap="default" :wrap="props.wrap" class="page-header-row">
-      <h1 class="page-header-title">{{ title }}</h1>
+      <PageHeaderTitle v-if="title">{{ title }}</PageHeaderTitle>
       <slot />
     </Flex>
   </Toolbar>
@@ -38,13 +39,6 @@ const props = defineProps({
 .page-header-row {
   flex: 1;
   min-width: 0;
-}
-.page-header-title {
-  margin: 0;
-  font-size: 22px;
-  line-height: 1.1;
-  white-space: nowrap;
-  color: var(--text);
 }
 
 /* The row takes the page column's width and edges, so the title lines up with the cards below */
@@ -70,9 +64,6 @@ const props = defineProps({
 @media (max-width: 760px) {
   .page-header.page-header {
     padding: 10px 14px;
-  }
-  .page-header-title {
-    font-size: var(--fs-title-sm);
   }
   .page-header.page-header-container {
     padding-left: 0;

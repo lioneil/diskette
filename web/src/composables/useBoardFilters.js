@@ -9,14 +9,16 @@ import { useTicketView } from '@/composables/useTicketView.js';
  * Provides the filter menus and the count they produce, for the board's toolbar.
  *
  * @returns {{
- *   menus: import('vue').ComputedRef<{ key: string, label: string, options: { value: string, label: string, prio?: string, handle?: string, nobody?: boolean }[] }[]>,
+ *   menus: import('vue').ComputedRef<{ key: string, label: string, options: { value: string, label: string, prio?: string, handle?: string, nobody?: boolean, type?: string }[], noDataText?: string }[]>,
  *   anyMenuFilter: import('vue').ComputedRef<boolean>,
  *   filtering: import('vue').ComputedRef<boolean>,
  *   count: import('vue').ComputedRef<string>,
+ *   shown: import('vue').ComputedRef<number>,
  *   clear: () => void,
  * }} The menus with the values each offers (those on the board now, epics left out while the board hides them, plus
  *   any chosen earlier that no ticket has any more), whether any menu has a value chosen, whether the board is
- *   filtering by a menu or by text, the words for how many tickets show, and the function that clears every menu.
+ *   filtering by a menu or by text, the words for how many tickets show, the number of tickets that show, and the
+ *   function that clears every menu.
  */
 export const useBoardFilters = () => {
   const { tickets } = useBoard();
@@ -34,13 +36,15 @@ export const useBoardFilters = () => {
     {
       key: 'type',
       label: 'Type',
+      noDataText: 'No types',
       options: values('type', (t) => [t.type])
         .sort(byName)
-        .map((v) => ({ value: v, label: cap(v) })),
+        .map((v) => ({ value: v, label: cap(v), type: v })),
     },
     {
       key: 'priority',
       label: 'Priority',
+      noDataText: 'No priorities',
       options: values('priority', (t) => [t.priority])
         .sort((a, b) => (PRIORITY_RANK[a] ?? 99) - (PRIORITY_RANK[b] ?? 99))
         .map((v) => ({ value: v, label: v, prio: v.toLowerCase() })),
@@ -58,6 +62,7 @@ export const useBoardFilters = () => {
     {
       key: 'label',
       label: 'Label',
+      noDataText: 'No labels',
       options: values('label', (t) => t.labels ?? [])
         .sort(byName)
         .map((v) => ({ value: v, label: v })),
@@ -89,5 +94,5 @@ export const useBoardFilters = () => {
     for (const k of Object.keys(DEFAULT_FILTERS)) filters[k] = [];
   };
 
-  return { menus, anyMenuFilter, filtering, count, clear };
+  return { menus, anyMenuFilter, filtering, count, shown, clear };
 };

@@ -41,6 +41,7 @@ const isPhone = useMediaQuery('(max-width: 760px)');
           v-model="filters[m.key]"
           :label="m.label"
           :options="m.options"
+          :no-data-text="m.noDataText"
           :disabled="disabled"
         />
       </Flex>

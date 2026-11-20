@@ -4,54 +4,56 @@ import Button from '@/components/controls/Button.vue';
 import Block from '@/components/containers/Block.vue';
 import Flex from '@/components/containers/Flex.vue';
 import Divider from '@/components/display/Divider.vue';
-import SearchInput from '@/components/controls/SearchInput.vue';
 import PageHeader from '@/components/shells/PageHeader.vue';
+import PageHeaderTitle from '@/components/shells/PageHeaderTitle.vue';
+import SearchHeader from '@/components/shells/SearchHeader.vue';
 import FilterPopover from './FilterPopover.vue';
 import SortControl from './SortControl.vue';
 import { useBoardSort } from '@/composables/useBoardSort.js';
 import { useBoardFilters } from '@/composables/useBoardFilters.js';
 import { useBoardView } from '@/composables/useBoardView.js';
+import { useBoardFilterAnnouncement } from '@/composables/useBoardFilterAnnouncement.js';
 
 const { text, filters } = useBoardView();
 const { sortItems, sortLabel, pickSort } = useBoardSort();
 const { menus, anyMenuFilter, count, clear } = useBoardFilters();
+useBoardFilterAnnouncement();
 </script>
 
 <template>
-  <PageHeader title="Board" wrap>
-    <Block tag="span" class="board-toolbar-count" aria-live="polite">{{ count }}</Block>
-    <Flex
-      align="center"
-      justify="end"
-      gap="small"
-      class="board-toolbar-tools"
-      role="toolbar"
-      aria-label="Filter and sort"
-    >
-      <SearchInput
-        v-model="text"
-        class="board-toolbar-filter"
-        clearable
-        label="Filter by code or title"
-        placeholder="Filter by code or title"
-      />
-      <Flex align="center" justify="end" gap="x-small" class="board-toolbar-filterbar">
-        <Flex align="center" gap="x-small" class="board-toolbar-filters">
-          <FilterPopover
-            v-for="m in menus"
-            :key="m.key"
-            v-model="filters[m.key]"
-            :label="m.label"
-            :options="m.options"
-          />
+  <PageHeader wrap>
+    <SearchHeader v-model="text" label="Filter by code or title" shortcut="/" wrap>
+      <PageHeaderTitle>Board</PageHeaderTitle>
+      <Block tag="span" class="board-toolbar-count" aria-live="polite">{{ count }}</Block>
+      <template #append>
+        <Flex
+          align="center"
+          justify="end"
+          gap="small"
+          class="board-toolbar-tools"
+          role="toolbar"
+          aria-label="Filter and sort"
+        >
+          <Flex align="center" justify="end" gap="x-small" class="board-toolbar-filterbar">
+            <Flex align="center" gap="x-small" class="board-toolbar-filters">
+              <FilterPopover
+                v-for="m in menus"
+                :key="m.key"
+                v-model="filters[m.key]"
+                :label="m.label"
+                :options="m.options"
+                :no-data-text="m.noDataText"
+              />
+            </Flex>
+            <Button v-if="anyMenuFilter" size="small" class="board-toolbar-clear" @click="clear">
+              <IconX size="default" /> Clear
+            </Button>
+            <Divider vertical strong aria-hidden="true" class="board-toolbar-divider" />
+            <SortControl :items="sortItems" :label="sortLabel" @pick="pickSort" @step="pickSort" />
+          </Flex>
         </Flex>
-        <Button v-if="anyMenuFilter" size="small" class="board-toolbar-clear" @click="clear">
-          <IconX size="default" /> Clear
-        </Button>
-        <Divider vertical strong aria-hidden="true" class="board-toolbar-divider" />
-        <SortControl :items="sortItems" :label="sortLabel" @pick="pickSort" @step="pickSort" />
-      </Flex>
-    </Flex>
+      </template>
+    </SearchHeader>
   </PageHeader>
 </template>
 
@@ -62,18 +64,11 @@ const { menus, anyMenuFilter, count, clear } = useBoardFilters();
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
-/* Title and count on the left; search, filter menus and sort pushed to the right */
+/* The tools take the room they need and shrink when the row is short; the search header's spacer takes the free
+   space, so the search button is just before the menus. */
 .board-toolbar-tools {
-  flex: 1;
   min-width: 0;
   margin-left: 6px;
-}
-.board-toolbar-filter {
-  flex: 0 1 240px;
-}
-/* The doubled class outranks the field's own min-width */
-.board-toolbar-filter.board-toolbar-filter {
-  min-width: 120px;
 }
 .board-toolbar-filterbar {
   min-width: 0;
@@ -95,15 +90,10 @@ const { menus, anyMenuFilter, count, clear } = useBoardFilters();
   flex-shrink: 0;
 }
 
-/* When the main area is narrow: title and filter field, then the menus */
+/* When the main area is narrow: title and search button, then the menus */
 @container main (max-width: 940px) {
   .board-toolbar-tools {
     display: contents;
-  }
-  .board-toolbar-filter.board-toolbar-filter {
-    flex: 1 1 160px;
-    width: auto;
-    margin-left: 6px;
   }
   .board-toolbar-filterbar {
     flex: 1 1 100%;

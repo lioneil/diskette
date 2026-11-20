@@ -12,4 +12,14 @@ describe('useFilterMenu', () => {
     expect(items.value[0]).toMatchObject({ key: 'Critical', prio: 'critical', checked: true });
     expect(items.value[1].prio).toBeUndefined();
   });
+
+  it("passes each option's type to its item", () => {
+    const options = [
+      { value: 'bug', label: 'Bug', type: 'bug' },
+      { value: 'High', label: 'High', prio: 'high' },
+    ];
+    const { items } = useFilterMenu(() => options, ref([]));
+    expect(items.value[0].type).toBe('bug');
+    expect(items.value[1].type).toBeUndefined();
+  });
 });

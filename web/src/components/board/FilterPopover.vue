@@ -2,6 +2,7 @@
 import IconChevronDown from '@/components/icons/IconChevronDown.vue';
 import Button from '@/components/controls/Button.vue';
 import DropMenu from '@/components/containers/DropMenu.vue';
+import TypeGlyph from '@/components/ticket/TypeGlyph.vue';
 import PriorityMark from '@/components/ticket/PriorityMark.vue';
 import Badge from '@/components/feedback/Badge.vue';
 import Flex from '@/components/containers/Flex.vue';
@@ -15,11 +16,13 @@ const props = defineProps({
   label: { type: String, required: true },
   /** The menu's choices, each with a value and a label and, for a priority or a person, the data its glyph needs. */
   options: {
-    type: /** @type {import('vue').PropType<{ value: string, label: string, prio?: string, handle?: string, nobody?: boolean }[]>} */ (
+    type: /** @type {import('vue').PropType<{ value: string, label: string, prio?: string, handle?: string, nobody?: boolean, type?: string }[]>} */ (
       Array
     ),
     required: true,
   },
+  /** The text the menu shows when it has no choices. */
+  noDataText: { type: String, default: undefined },
   /** Whether the button is disabled and the menu cannot open. */
   disabled: { type: Boolean, default: false },
 });
@@ -29,7 +32,7 @@ const { items, pick } = useFilterMenu(() => props.options, selection);
 </script>
 
 <template>
-  <DropMenu :items="items" @pick="pick">
+  <DropMenu :items="items" :no-data-text="noDataText" @pick="pick">
     <template #trigger="{ open, toggle: onToggle }">
       <Button
         size="small"
@@ -46,6 +49,7 @@ const { items, pick } = useFilterMenu(() => props.options, selection);
         </Flex>
       </Button>
     </template>
+    <template #type="{ item }"><TypeGlyph :ticket-type="item.type" /></template>
     <template #priority="{ item }"><PriorityMark :level="item.prio" /></template>
   </DropMenu>
 </template>

@@ -35,7 +35,7 @@ import { makeItemsProps } from '@/props/makeItemsProps.js';
 // on a row of a radio menu makes the closed trigger's arrows pass over it. An item may also carry a badge, text after
 // its label, and { separator: true } draws a line the arrows skip. At desktop width a submenu also opens when the
 // pointer rests on its item. At phone width the menu rises as a bottom sheet over a scrim, and a submenu replaces its
-// rows.
+// rows. A menu with no items draws one dimmed row of noDataText that a pick skips.
 const props = defineProps({
   ...makeItemsProps({
     /** The rows of the menu, and the separators between them. */
@@ -47,6 +47,8 @@ const props = defineProps({
   }),
   /** The widest the panel grows: a number is pixels, a string any CSS length. No cap when omitted. */
   maxWidth: { type: [Number, String], default: undefined },
+  /** The text of the one row a menu with no items shows. */
+  noDataText: { type: String, default: 'No items' },
   /** The role of a row that sets none: `menuitem`, `menuitemcheckbox` or `menuitemradio`. */
   role: { type: String, default: 'menuitemcheckbox' },
   /** Whether the menu stays open after a pick: a checkbox menu stays open for more picks, a radio menu closes. */
@@ -205,6 +207,18 @@ defineExpose({ show, hide, open: isOpen });
               </Flex>
             </Button>
           </template>
+          <Button
+            v-if="!items.length"
+            unstyled
+            class="drop-menu-item drop-menu-empty"
+            role="menuitem"
+            aria-disabled="true"
+            tabindex="-1"
+          >
+            <Flex tag="span" align="center" gap="small" class="drop-menu-row">
+              <Block tag="span" class="drop-menu-label-text">{{ noDataText }}</Block>
+            </Flex>
+          </Button>
         </Flex>
       </Sheet>
     </FadeTransition>
@@ -328,6 +342,14 @@ defineExpose({ show, hide, open: isOpen });
   cursor: not-allowed;
 }
 .drop-menu-item-disabled:hover {
+  background: transparent;
+}
+/* The row of a menu with no items is dimmed and does nothing; focus shows as the hover tint, as on every row */
+.drop-menu-empty {
+  color: var(--text-dim);
+  cursor: default;
+}
+.drop-menu-empty:hover {
   background: transparent;
 }
 .drop-menu-item-danger {

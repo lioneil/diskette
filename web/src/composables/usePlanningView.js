@@ -149,7 +149,7 @@ const wire = () => {
  * @returns {{
  *   filters: { type: string[], priority: string[], assignee: string[], label: string[], column: string[], epic: string[] },
  *   sort: { field: string, direction: 'asc' | 'desc', doneLast: boolean },
- *   menus: import('vue').ComputedRef<{ key: string, label: string, options: { value: string, label: string, prio?: string, handle?: string, nobody?: boolean }[] }[]>,
+ *   menus: import('vue').ComputedRef<{ key: string, label: string, options: { value: string, label: string, prio?: string, handle?: string, nobody?: boolean, type?: string }[], noDataText?: string }[]>,
  *   anyMenuFilter: import('vue').ComputedRef<boolean>,
  *   clear: () => void,
  *   sortItems: import('vue').ComputedRef<object[]>,
@@ -195,13 +195,15 @@ export const usePlanningView = () => {
       {
         key: 'type',
         label: 'Type',
+        noDataText: 'No types',
         options: values('type', (t) => [t.type])
           .sort(byName)
-          .map((v) => ({ value: v, label: cap(v) })),
+          .map((v) => ({ value: v, label: cap(v), type: v })),
       },
       {
         key: 'priority',
         label: 'Priority',
+        noDataText: 'No priorities',
         options: values('priority', (t) => [t.priority])
           .sort((a, b) => (PRIORITY_RANK[a] ?? 99) - (PRIORITY_RANK[b] ?? 99))
           .map((v) => ({ value: v, label: v, prio: v.toLowerCase() })),
@@ -219,6 +221,7 @@ export const usePlanningView = () => {
       {
         key: 'label',
         label: 'Label',
+        noDataText: 'No labels',
         options: values('label', (t) => t.labels ?? [])
           .sort(byName)
           .map((v) => ({ value: v, label: v })),
@@ -231,6 +234,7 @@ export const usePlanningView = () => {
       {
         key: 'epic',
         label: 'Epic',
+        noDataText: 'No epics',
         options: [
           ...epics.value.map((t) => ({ value: t.code, label: `${t.code} ${t.title}` })),
           ...epicGone.map((v) => ({ value: v, label: v })),

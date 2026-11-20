@@ -59,6 +59,34 @@ describe('SearchInput', () => {
     expect(model.value).toBe('');
   });
 
+  it('shows the clear button on an empty field with persistentClear', () => {
+    const el = mount({ clearable: true, persistentClear: true, modelValue: '' });
+    expect(el.querySelector('button[aria-label="Clear search"]')).not.toBeNull();
+    expect(el.querySelector('.kbd')).toBeNull();
+  });
+
+  it('emits click:clear before it empties the field', async () => {
+    const model = ref('pla');
+    let seen;
+    const el = mount({
+      clearable: true,
+      modelValue: model.value,
+      'onUpdate:modelValue': (v) => (model.value = v),
+      'onClick:clear': () => (seen = model.value),
+    });
+    el.querySelector('.search-input-clear').click();
+    await nextTick();
+    expect(seen).toBe('pla');
+    expect(model.value).toBe('');
+  });
+
+  it('emits click:clear from an empty field', () => {
+    let count = 0;
+    const el = mount({ clearable: true, persistentClear: true, modelValue: '', 'onClick:clear': () => count++ });
+    el.querySelector('.search-input-clear').click();
+    expect(count).toBe(1);
+  });
+
   it('disables the clear button while the field is disabled', () => {
     const el = mount({ clearable: true, disabled: true, modelValue: 'abc' });
     expect(el.querySelector('.search-input-clear').disabled).toBe(true);
