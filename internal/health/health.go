@@ -204,17 +204,22 @@ func (s *scanner) sprints() error {
 	return nil
 }
 
-// sequence finds a .diskette/sequence lower than the highest KEY-<digits> code.
+// sequence finds a counter in .diskette/sequence that is lower than the highest KEY-<digits> code of its key.
 func (s *scanner) sequence() error {
 	path := filepath.Join(s.cfg.StateDir(), "sequence")
-	data, err := os.ReadFile(path)
-	if err != nil && !errors.Is(err, os.ErrNotExist) {
-		return err
-	}
-	n, _ := strconv.Atoi(strings.TrimSpace(string(data)))
-	top, code := highest(s.cfg.Project.Key, s.codes())
-	if top > n {
-		s.add("sequence", code, fmt.Sprintf(".diskette/sequence is %d, below %s", n, code), path)
+	counters, _ := store.ReadSequence(path, s.cfg.Project.Key)
+	codes, keys := s.codes(), s.cfg.Keys()
+	for _, key := range keys {
+		n := counters[key]
+		top, code := highest(key, codes)
+		if top <= n {
+			continue
+		}
+		if len(keys) == 1 {
+			s.add("sequence", code, fmt.Sprintf(".diskette/sequence is %d, below %s", n, code), path)
+		} else {
+			s.add("sequence", code, fmt.Sprintf(".diskette/sequence has %s at %d, below %s", key, n, code), path)
+		}
 	}
 	return nil
 }

@@ -184,14 +184,21 @@ func renumberLater(cfg *config.Config, files []string, renumber func(string) (st
 	return strings.Join(done, "; "), nil
 }
 
-// raise sets .diskette/sequence to the number of code.
+// raise sets the counter of the key of code in .diskette/sequence to the number of code.
 func raise(cfg *config.Config, code string) (string, error) {
-	n, err := strconv.Atoi(code[strings.LastIndex(code, "-")+1:])
+	cut := strings.LastIndex(code, "-")
+	n, err := strconv.Atoi(code[cut+1:])
 	if err != nil {
 		return "", err
 	}
-	if _, err := store.Write(filepath.Join(cfg.StateDir(), "sequence"), []byte(strconv.Itoa(n)+"\n"), ""); err != nil {
+	path := filepath.Join(cfg.StateDir(), "sequence")
+	counters, _ := store.ReadSequence(path, cfg.Project.Key)
+	counters[code[:cut]] = n
+	if err := store.WriteSequence(path, cfg.Project.Key, cfg.Keys(), counters); err != nil {
 		return "", err
+	}
+	if len(cfg.Keys()) > 1 {
+		return fmt.Sprintf("raised %s to %d", code[:cut], n), nil
 	}
 	return "raised to " + strconv.Itoa(n), nil
 }
