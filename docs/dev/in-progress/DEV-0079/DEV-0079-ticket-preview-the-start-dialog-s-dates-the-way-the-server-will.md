@@ -6,10 +6,11 @@ reporter: lioneil
 labels: [web]
 points: 2
 created: 2026-11-02T13:19:34+08:00
-updated: 2026-11-21T07:46:53+08:00
+updated: 2026-11-21T07:50:54+08:00
 links: {relates: [DEV-0052]}
 sprint: SPRINT-0005
 rank: 22897
+assignee: lioneil
 ---
 
 The Start dialog's date preview can disagree with what the server records. For a planned sprint with an end date and no start, where the end is before today, the dialog reads "Nov 2 to Oct 30" and "-2 days", and after Start sprint the server refuses with "end is before start". Separately, the preview uses the browser's today while the server fills an unset start with its own today. Found by the review of the Planning page on 2026-11-02.
