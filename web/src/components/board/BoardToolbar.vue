@@ -65,7 +65,7 @@ useBoardFilterAnnouncement();
   white-space: nowrap;
 }
 /* The tools take the room they need and shrink when the row is short; the search header's spacer takes the free
-   space, so the search button sits just before the menus. */
+   space, so the search button is just before the menus. */
 .board-toolbar-tools {
   min-width: 0;
   margin-left: 6px;
