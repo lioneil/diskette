@@ -6,10 +6,11 @@ reporter: lioneil
 labels: [web]
 points: 1
 created: 2026-11-02T13:19:33+08:00
-updated: 2026-11-15T16:29:21+08:00
+updated: 2026-11-20T18:56:27+08:00
 links: {relates: [DEV-0052]}
 sprint: SPRINT-0005
 rank: 22478
+resolved: 2026-11-20T18:56:27+08:00
 ---
 
 Picking an already isolated column in the sidebar while on the Planning page opens the board with every column shown, because the pick toggles the isolation off. Found by the review of the Planning page on 2026-11-02.
@@ -23,7 +24,7 @@ Picking an already isolated column in the sidebar while on the Planning page ope
 
 ### Expected Result
 
-The board opens with Review still isolated.
+The board opens with Review still isolated. On the Planning page, the Review row's tooltip reads "Show only Review".
 
 ### Actual Result
 
