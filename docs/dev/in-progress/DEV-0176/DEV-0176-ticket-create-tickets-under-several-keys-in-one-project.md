@@ -34,7 +34,7 @@ Proposed: `.diskette/config.yml` lists the project's keys, with one of them the 
 
 #### Keyboard shortcut
 
-None new: N opens the New ticket modal as today, and its key field is reached by Tab.
+None new: C opens the New ticket modal as today, and its key field is reached by Tab.
 
 #### Context menu entry
 

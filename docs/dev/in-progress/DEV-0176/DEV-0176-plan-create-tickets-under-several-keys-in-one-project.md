@@ -121,7 +121,7 @@ A static page showing the New ticket modal with the Key field and the Settings l
 
 - [x] **Unit** · N/A: a static page with no code under test.
 - [x] **Feature** · N/A: a static page.
-- [ ] **Verification** · The user approved the mockup; the approval date and any change they asked for are recorded at the top of Phase 3.
+- [x] **Verification** · The user approved the mockup (2026-11-20, no changes); the approval date and any change they asked for are recorded at the top of Phase 3.
 
 ##### Manual *(covers no VP; it gates VP-8 and VP-9)*
 
@@ -722,7 +722,7 @@ Every create path files under any of the project's keys, each key counts on its 
 
 ## Phase 3: Key field and Settings line on the board
 
-The New ticket modal picks the key and the Settings modal lists the keys. Starts after the user approves the Phase 1 mockup; the approval date and any change asked for are written here before Task 3.1 starts.
+The New ticket modal picks the key and the Settings modal lists the keys. Starts after the user approves the Phase 1 mockup. Approved 2026-11-20 with no changes: Epic and Key share the last row when the project has more than one key, Key reads the default key, and the Settings Project line reads "Diskette, keys DEV (default) and ABC".
 
 ### Task 3.1: Key field in the New ticket modal
 
@@ -741,21 +741,21 @@ The New ticket modal picks the key and the Settings modal lists the keys. Starts
 - Consumes: `meta.key` (a string, the default key) and `meta.keys` (an array of strings, in the listed order) from the meta route; the create route takes `key`. `SelectField` takes `id`, `label`, `name`, `items`, `value` and `disabled`, and emits `pick` and `step` with the new key.
 - Produces: `useNewTicketModal` also returns `hasKeys`, a computed boolean that is true with more than one key; `form.key` is a string; `menus.key` is a list of items, each with a key, a label and a checked flag.
 
-- [ ] **Step 1: Update the typedef** in `web/src/api/meta.js`:
+- [x] **Step 1: Update the typedef** in `web/src/api/meta.js`:
 
   ```js
    * @property {string} key - The default key, which a new ticket's code starts with unless another is picked.
    * @property {string[]} keys - The project's keys, in the order config.yml lists them, the default among them.
   ```
 
-- [ ] **Step 2: Write the tests** in `web/tests/useNewTicketModal.test.js`. The `useMeta` mock becomes a shared ref the tests set (through `vi.hoisted`); the existing tests keep `null`.
+- [x] **Step 2: Write the tests** in `web/tests/useNewTicketModal.test.js`. The `useMeta` mock becomes a shared ref the tests set (through `vi.hoisted`); the existing tests keep `null`.
   - "starts the Key field at the default key on every open": meta with key DEV and keys DEV, ABC; `open` for the todo lane gives a `form.key` of DEV; after `pick` sets ABC, `close`, and `open` again, `form.key` is DEV.
   - "lists every key in the Key menu": the labels of `menus.key` are DEV and ABC, and DEV is checked.
   - "files the ticket under the picked key": pick ABC, submit, and the fields passed to `create` hold key ABC.
   - "sends no key with one key": meta with keys DEV alone; `hasKeys` is false, and the fields passed to `create` have no key.
-- [ ] **Step 3: Implement the composable.** `blank` gains an empty `key`; `open` sets the form to the blank one, then the key from `meta.key`, then the preset; `hasKeys` is a computed on the length of `meta.keys`; `menus.key` maps `meta.keys` to items with the chosen key checked; `submit` adds `key` to the fields when `hasKeys` is true. Update the `@returns` JSDoc for `form`, `menus` and `hasKeys`.
-- [ ] **Step 4: Implement the modal.** In `NewTicketModal.vue`, `rows` becomes a computed whose last row is Epic, followed by an entry with the field key and the label Key when `hasKeys` is true; the template stays as it is, since it renders each row's `SelectField` from `field` and `label`. The comment above `rows` adds that Key joins Epic when the project has more than one key.
-- [ ] **Step 5: Run the tests and lint.**
+- [x] **Step 3: Implement the composable.** `blank` gains an empty `key`; `open` sets the form to the blank one, then the key from `meta.key`, then the preset; `hasKeys` is a computed on the length of `meta.keys`; `menus.key` maps `meta.keys` to items with the chosen key checked; `submit` adds `key` to the fields when `hasKeys` is true. Update the `@returns` JSDoc for `form`, `menus` and `hasKeys`.
+- [x] **Step 4: Implement the modal.** In `NewTicketModal.vue`, `rows` becomes a computed whose last row is Epic, followed by an entry with the field key and the label Key when `hasKeys` is true; the template stays as it is, since it renders each row's `SelectField` from `field` and `label`. The comment above `rows` adds that Key joins Epic when the project has more than one key.
+- [x] **Step 5: Run the tests and lint.**
 
   ```
   cd web
@@ -763,7 +763,7 @@ The New ticket modal picks the key and the Settings modal lists the keys. Starts
   npm run lint
   ```
 
-- [ ] **Step 6: Check it in a real browser.** Build the board and serve a two-key project in a second terminal:
+- [x] **Step 6: Check it in a real browser.** Build the board and serve a two-key project in a second terminal:
 
   ```
   cd /storage/development/lioneil/diskette
@@ -777,8 +777,8 @@ The New ticket modal picks the key and the Settings modal lists the keys. Starts
   /storage/development/lioneil/diskette/diskette serve --port 7799
   ```
 
-  Open http://127.0.0.1:7799/board, press N, and check the Key field's hover, focus ring and open menu, in the light and the dark theme, and at 390 px. Stop the server with Ctrl+C and remove `/tmp/keys-check`.
-- [ ] **Step 7: Commit.**
+  Open http://127.0.0.1:7799/board, press C, and check the Key field's hover, focus ring and open menu, in the light and the dark theme, and at 390 px. Stop the server with Ctrl+C and remove `/tmp/keys-check`.
+- [x] **Step 7: Commit.**
 
   ```
   git commit -m "feat: pick the key in the New ticket modal"
@@ -799,9 +799,9 @@ The New ticket modal picks the key and the Settings modal lists the keys. Starts
 - Consumes: `listed` from `useFormat`, which gives "key DEV" for one item and "keys DEV (default) and ABC" for two; `meta.key` and `meta.keys`.
 - Produces: the This board line "Diskette, keys DEV (default) and ABC" with several keys, and "Diskette, key DEV" with one.
 
-- [ ] **Step 1: Write the tests** in `web/tests/SettingsModal.test.js`: mounted with name A, key DEV and keys DEV, ABC, the section's text holds "A, keys DEV (default) and ABC"; with keys DEV alone it holds "A, key DEV"; the existing mounts with no keys still read "A, key A".
-- [ ] **Step 2: Implement.** A computed in `SettingsModal.vue` takes `meta.keys` when it has items, else `meta.key` alone; with more than one, the default gets " (default)" after it; the line reads the name, a comma, and the names passed to `listed` with the noun key.
-- [ ] **Step 3: Run the tests and lint.**
+- [x] **Step 1: Write the tests** in `web/tests/SettingsModal.test.js`: mounted with name A, key DEV and keys DEV, ABC, the section's text holds "A, keys DEV (default) and ABC"; with keys DEV alone it holds "A, key DEV"; the existing mounts with no keys still read "A, key A".
+- [x] **Step 2: Implement.** A computed in `SettingsModal.vue` takes `meta.keys` when it has items, else `meta.key` alone; with more than one, the default gets " (default)" after it; the line reads the name, a comma, and the names passed to `listed` with the noun key.
+- [x] **Step 3: Run the tests and lint.**
 
   ```
   cd web
@@ -809,7 +809,7 @@ The New ticket modal picks the key and the Settings modal lists the keys. Starts
   npm run lint
   ```
 
-- [ ] **Step 4: Commit.**
+- [x] **Step 4: Commit.**
 
   ```
   git commit -m "feat: list the project's keys in Settings"
@@ -817,9 +817,13 @@ The New ticket modal picks the key and the Settings modal lists the keys. Starts
 
 ### Testing
 
-- [ ] **Unit** · `web/tests/useNewTicketModal.test.js` (default key on each open, the key menu, the key sent with several keys and not with one) and `web/tests/SettingsModal.test.js` (the keys line with several, one and no keys); `npm test` and `npm run lint` clean.
+- [x] **Unit** · `web/tests/useNewTicketModal.test.js` (default key on each open, the key menu, the key sent with several keys and not with one) and `web/tests/SettingsModal.test.js` (the keys line with several, one and no keys); `npm test` and `npm run lint` clean.
 - [x] **Feature** · N/A: the board has no end-to-end suite; the Manual drives it in a browser.
-- [ ] **Verification** · Spec VP-8, VP-9 and VP-10, each ticked only when its Verified when holds (the `verification` skill).
+- [x] **Verification** · Spec VP-8, VP-9 and VP-10, each ticked only when its Verified when holds (the `verification` skill).
+  - Ran 2026-11-20: web lint exit 0, lint:rules 247 pass, vitest 1608 of 1608; Go 14 of 14 packages. A fresh agent drove the Manual in Chrome; every step passed once the shortcut read C (New ticket) in place of N (Plan a sprint), now corrected. The window could not be resized, so 1440 px and 390 px were driven in a same-origin iframe of that width.
+  - AC-22, AC-23, AC-24, AC-25, AC-26: pass (VP-8)
+  - AC-27: pass (VP-9)
+  - AC-28: pass (VP-10)
 
 ##### Manual *(covers VP-8, VP-9, VP-10)*
 
@@ -834,14 +838,14 @@ The New ticket modal picks the key and the Settings modal lists the keys. Starts
    ```
 
 2. Open http://127.0.0.1:7799/board at 1440 px wide.
-3. Press N. Expect the New ticket modal with Epic and Key on the last row, Key reading DEV.
+3. Press C. Expect the New ticket modal with Epic and Key on the last row, Key reading DEV.
 4. Press Tab from Title until Key has focus; expect Key to be the last field before the buttons, with a visible focus ring.
 5. Press Down. Expect Key to read ABC with the menu closed. Press Up and expect DEV.
 6. Press Alt+Down. Expect the menu open with DEV and ABC, DEV checked. Hover ABC and expect the hover color; press Escape and expect the menu closed with focus on Key.
 7. Pick ABC, type the title "Browser ticket", and press Create. Expect the drawer to open on ABC-0015.
-8. Press N again. Expect Key to read DEV. Press Escape.
+8. Press C again. Expect Key to read DEV. Press Escape.
 9. Switch to the dark theme in Settings and repeat steps 3 and 6; expect the same layout in dark colors.
-10. Narrow the window to 390 px and press N. Expect every field in one column, Key under Epic, and no sideways page scroll; open the Key menu and expect it inside the window.
+10. Narrow the window to 390 px and press C. Expect every field in one column, Key under Epic, and no sideways page scroll; open the Key menu and expect it inside the window.
 11. Open Settings. Expect This board to read "Keys, keys DEV (default) and ABC".
 12. In the first terminal, file a ticket under ABC:
 
@@ -862,7 +866,7 @@ The New ticket modal picks the key and the Settings modal lists the keys. Starts
     /tmp/diskette serve --port 7799
     ```
 
-15. Reload http://127.0.0.1:7799/board, press N, and expect the modal as today: Epic alone on the last row and no Key field. Open Settings and expect "One, key DEV".
+15. Reload http://127.0.0.1:7799/board, press C, and expect the modal as today: Epic alone on the last row and no Key field. Open Settings and expect "One, key DEV".
 16. Cleanup: stop the server with Ctrl+C, then:
 
     ```
@@ -928,10 +932,10 @@ The New ticket modal picks the key and the Settings modal lists the keys. Starts
    ```
 
 6. Expect two JSON tickets, with the codes ABC-0002 and DEV-0003.
-7. Open http://127.0.0.1:7799/board and press N (US-4). Expect Epic and Key on the last row, Key reading DEV.
+7. Open http://127.0.0.1:7799/board and press C (US-4). Expect Epic and Key on the last row, Key reading DEV.
 8. With Key focused, press Down and expect ABC with the menu closed; type the title "Picked on the board" and press Create. Expect the drawer to open on ABC-0003.
-9. Press N again and expect Key back at DEV; press Escape.
-10. Narrow the window to 390 px and press N. Expect one column of fields with Key under Epic, and no sideways scroll. Press Escape and widen the window again.
+9. Press C again and expect Key back at DEV; press Escape.
+10. Narrow the window to 390 px and press C. Expect one column of fields with Key under Epic, and no sideways scroll. Press Escape and widen the window again.
 11. Mistype a key in the first terminal (US-5):
 
     ```
@@ -992,7 +996,7 @@ The New ticket modal picks the key and the Settings modal lists the keys. Starts
     /tmp/diskette serve --port 7799
     ```
 
-22. Reload http://127.0.0.1:7799/board and press N. Expect the modal as it was before this change: Epic alone on the last row and no Key field. Open Settings and expect "One, key DEV".
+22. Reload http://127.0.0.1:7799/board and press C. Expect the modal as it was before this change: Epic alone on the last row and no Key field. Open Settings and expect "One, key DEV".
 
 ### Cleanup
 
