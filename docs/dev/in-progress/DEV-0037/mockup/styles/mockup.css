@@ -1,0 +1,92 @@
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--text); font-family: var(--font-sans); font-size: var(--fs-base); line-height: var(--lh-body); -webkit-font-smoothing: antialiased; }
+button { font: inherit; }
+h1, h2, h3, h4 { font-family: var(--font-serif); font-weight: 600; letter-spacing: -0.01em; color: var(--heading); line-height: var(--lh-snug); }
+:focus-visible { outline: var(--focus-width) solid var(--accent); outline-offset: var(--focus-offset); }
+* { scrollbar-width: thin; scrollbar-color: var(--border-strong) transparent; }
+
+[data-color='default'] { --color: var(--text); --color-label: var(--text-dim); --color-tint: var(--hover); --color-tint-hover: color-mix(in srgb, var(--hover), var(--border-strong)); --on-color: var(--bg); }
+[data-color='success'] { --color: var(--success); --color-label: var(--success); --color-tint: var(--success-tint); }
+
+/* Mockup chrome, outside the frame */
+.mock-controls { position: sticky; top: 0; z-index: 500; display: flex; flex-wrap: wrap; gap: 8px 18px; align-items: center; padding: 10px 16px; background: var(--surface); border-bottom: 1px dashed var(--border-strong); font-size: var(--fs-sm); color: var(--text-dim); }
+.mock-controls fieldset { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; border: 0; margin: 0; padding: 0; }
+.mock-controls legend { float: left; margin-right: 6px; font-weight: 600; }
+.mock-controls label { display: inline-flex; gap: 4px; align-items: center; padding: 3px 8px; border-radius: var(--radius-pill); cursor: pointer; }
+.mock-controls label:has(input:checked) { background: var(--accent-soft); color: var(--accent); }
+.mock-controls input { margin: 0; }
+.mock-wrap { padding: 16px; overflow-x: auto; }
+.mock-notes { max-width: 100ch; margin: 8px 16px 32px; font-size: var(--fs-md); line-height: 1.5; color: var(--text); }
+.mock-notes h2 { font-size: var(--fs-ui); font-family: var(--font-sans); margin: 20px 0 6px; color: var(--text); }
+.mock-notes li { margin-bottom: 4px; }
+.mock-notes code, .mock-notes kbd { font-family: var(--font-mono); font-size: 0.92em; }
+
+/* The frame is the Planning page's main area. A container query on its width stands in for the app's phone breakpoints. */
+.frame { position: relative; margin: 0 auto; background: var(--bg); border: 1px solid var(--border-strong); container: main / inline-size; overflow: hidden; width: var(--w); height: var(--h); }
+.frame[data-width="1440"] { --w: 1440px; --h: 760px; }
+.frame[data-width="390"] { --w: 390px; --h: 844px; }
+
+svg.i { width: 1em; height: 1em; flex-shrink: 0; vertical-align: middle; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.s12 { font-size: 12px; } .s14 { font-size: 14px; } .s16 { font-size: 16px; } .s18 { font-size: 18px; }
+
+/* Stub of the page: sprint groups beside the card (1440) or behind the sheet (390) */
+.page { display: flex; gap: 16px; height: 100%; padding: 16px; }
+.page-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 12px; }
+.stub-group { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px 16px; }
+.stub-line { height: 10px; border-radius: 5px; background: var(--track); margin-top: 10px; }
+.stub-line:first-child { margin-top: 0; width: 30%; height: 12px; background: var(--border-strong); }
+.page-side { width: 320px; flex-shrink: 0; display: flex; }
+.frame[data-width="390"] .page-side { display: none; }
+.frame[data-width="390"] .page { padding: 12px; }
+
+/* Buttons, as Button.vue draws them */
+.btn { position: relative; display: inline-flex; align-items: center; justify-content: center; gap: 7px; border: 1px solid transparent; border-radius: var(--radius-btn); font-size: var(--fs-ui); font-weight: 600; line-height: 1; padding: 9px 16px; cursor: pointer; white-space: nowrap; background: transparent; color: var(--color-label); }
+.btn:hover, .btn:active { background: var(--color-tint); color: var(--color); }
+.btn-icon { padding: 8px; border-radius: var(--radius-sm); }
+.btn-icon svg { font-size: 18px; }
+.btn-x-small { font-size: 12px; padding: 4px 8px; }
+.btn-icon.btn-small { padding: 4px; }
+.btn[hidden] { display: none; }
+@container main (max-width: 640px) { .btn-icon:not(.btn-x-small) { min-width: 40px; min-height: 40px; } }
+
+/* The Epics card: PlanningEpics.vue */
+.planning-epics { display: flex; flex: 1; flex-direction: column; min-width: 0; min-height: 0; color: var(--text); background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); }
+.planning-epics-header { display: flex; align-items: center; padding: 12px 12px 12px 16px; min-height: 60px; }
+@container main (max-width: 640px) { .planning-epics-header { min-height: 64px; } }
+.planning-epics-title { margin: 0; font-family: var(--font-serif); font-size: var(--fs-title-sm); font-weight: 600; line-height: 1.2; color: var(--heading); letter-spacing: -0.01em; }
+.planning-epics-count { margin-left: 8px; }
+.planning-epics-actions { display: flex; gap: var(--space-2); margin-left: auto; padding-left: 8px; }
+.planning-epics-scroll { flex: 1; min-height: 0; overflow-y: auto; border-top: 1px solid var(--border); padding: 8px; }
+.planning-epics-done { margin: 8px 0 0; letter-spacing: 0.03em; text-transform: uppercase; color: var(--text-dim); gap: 7px; }
+.planning-epics-done svg { transform: rotate(-90deg); transition: transform var(--dur) var(--ease); }
+.planning-epics-done[aria-expanded='true'] svg { transform: none; }
+.list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--space-1); }
+.empty-message { margin: 0; font-size: var(--fs-sm); line-height: 1.45; color: var(--text-dim); padding: 20px 12px; text-align: center; }
+
+.badge { display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; min-width: 18px; height: 18px; margin: 0; padding: 0 6px; border-radius: 9px; font-family: var(--font-sans); font-size: var(--fs-2xs); font-weight: 600; line-height: 1; font-variant-numeric: tabular-nums; background: var(--color-tint); color: var(--color-label); letter-spacing: 0; text-transform: none; }
+
+/* One epic: PlanningEpic.vue */
+.planning-epic { position: relative; }
+.planning-epic-actions { position: absolute; top: 3px; right: 4px; opacity: 0; }
+.planning-epic:hover .planning-epic-actions, .planning-epic:focus-within .planning-epic-actions { opacity: 1; }
+.planning-epic-button { display: flex; flex-direction: column; gap: 6px; width: 100%; padding: 8px 12px 10px; border: 1px solid transparent; border-radius: var(--radius-sm); background: none; color: var(--text); font: inherit; font-size: var(--fs-md); text-align: left; cursor: pointer; }
+.planning-epic-button:hover, .planning-epic:hover .planning-epic-button { background: var(--hover); }
+.planning-epic-button:focus-visible { outline: var(--focus-width) solid var(--accent); outline-offset: 0; background: var(--hover); }
+.planning-epic-head { display: flex; align-items: center; gap: var(--space-2); }
+.type-glyph { display: inline-flex; color: var(--viz-7); }
+.planning-epic-code { font-size: var(--fs-xs); color: var(--text-dim); font-variant-numeric: tabular-nums; }
+.planning-epic-title { font-weight: 600; line-height: 1.3; overflow-wrap: anywhere; }
+.progress-bar { height: 6px; overflow: hidden; border-radius: var(--radius-pill); background: var(--track); }
+.progress-bar-fill { height: 100%; border-radius: inherit; background: var(--color); }
+.epic-counts { font-size: var(--fs-sm); color: var(--text-dim); font-variant-numeric: tabular-nums; }
+.epic-counts b { font-weight: 600; color: var(--text); }
+@container main (max-width: 760px) { .planning-epic-actions { opacity: 1; } }
+@container main (max-width: 640px) { .planning-epic-title { padding-right: 32px; } }
+
+/* The sheet at phone width: PlanningEpicsSheet.vue */
+.scrim, .sheet-shell { display: none; }
+.frame[data-width="390"] .scrim { display: block; position: absolute; inset: 0; z-index: 94; background: var(--scrim); }
+.frame[data-width="390"] .sheet-shell { position: absolute; left: 0; right: 0; bottom: 0; height: 80%; z-index: 95; display: flex; flex-direction: column; background: var(--surface); border-top: 1px solid var(--border); border-radius: var(--radius-dialog) var(--radius-dialog) 0 0; box-shadow: 0 -12px 40px rgba(0, 0, 0, 0.18); overflow: hidden; }
+.sheet-grabber { display: block; flex-shrink: 0; width: 36px; height: 4px; margin: 8px auto 0; border-radius: 4px; background: var(--border-strong); }
+.sheet-shell .planning-epics { border: 0; border-radius: 0; }
+

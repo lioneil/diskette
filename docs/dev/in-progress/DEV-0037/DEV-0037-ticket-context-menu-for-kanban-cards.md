@@ -5,9 +5,9 @@ priority: Medium
 assignee: lioneil
 reporter: lioneil
 created: 2026-10-30T15:45:23+08:00
-updated: 2026-11-17T21:37:27+08:00
+updated: 2026-11-20T22:45:27+08:00
 rank: 52224
-points: 5
+points: 8
 sprint: SPRINT-0005
 links: {blocks: [DEV-0169, DEV-0170]}
 ---
@@ -32,11 +32,11 @@ N/A: the menu has no preference to keep.
 
 #### Keyboard shortcut
 
-The Menu key and Shift+F10 on a focused card open the menu, the platform convention for a context menu, as on a Planning row today. Neither is one of the board's shortcuts in `web/src/composables/useShortcutTable.js`. Both get a "Card actions" row in the Keyboard shortcuts modal. No other new key.
+The Menu key and Shift+F10 on a focused card open the menu, the platform convention for a context menu, as on a Planning row today. Neither is one of the board's shortcuts in `web/src/composables/useShortcutTable.js`. Both get a row in the Keyboard shortcuts modal, "Open the focused card's menu", after "Move the focused card". No other new key.
 
 #### Context menu entry
 
-This ticket creates the ticket context menu and gives it to the kanban card. Its items come from one composable that takes a ticket and the viewer's access, mirroring `usePlanningRowMenu`, so DEV-0170 can give Planning rows and epics the same menu. Items, in order: Open (`IconExternalLink`, as the row menu has it), Move to (`IconColumns3`, a submenu of the visible lanes with the current one ticked), Priority (a new Lucide `signal` icon, a submenu with the current one ticked), Assign to (`IconUser`, a submenu of the team and Unassigned with the current one ticked), a separator, Copy link (`IconLink`), Copy file path (`IconCopy`), a separator, Archive (`IconArchive`) and Delete permanently (`IconTrash2`, in the danger color). Each item does what the drawer's control of the same name does, with the same toast, the same optimistic update and the same confirms for Archive and Delete permanently.
+This ticket creates the ticket context menu and gives it to the kanban card. Its items come from one composable that takes a ticket and the viewer's access, mirroring `usePlanningRowMenu`, so DEV-0170 can give Planning rows and epics the same menu. Items, in order: Open (`IconExternalLink`, as the row menu has it), Move to (`IconColumns3`, a submenu of the visible lanes with the current one ticked), Move to the top of its lane and Move to the bottom of its lane (`IconArrowUpDown`, disabled with a hint at the lane's ends and while the board is not sorted by planning order), Priority (a new Lucide `signal` icon, a submenu with the current one ticked), Assign to (`IconUser`, a submenu of the team and Unassigned with the current one ticked), a separator, Copy link (`IconLink`), Copy file path (`IconCopy`), a separator, Archive (`IconArchive`) and Delete permanently (`IconTrash2`, in the danger color). Each item does what the drawer's control of the same name does, with the same toast, the same optimistic update and the same confirms for Archive and Delete permanently.
 
 #### Keyboard navigation
 
@@ -76,7 +76,7 @@ The menu acts on one card. DEV-0171 adds a selection of cards to the board, and 
 
 #### Documentation
 
-The Keyboard shortcuts modal's "Card actions" row. No help text, README or wiki change.
+The Keyboard shortcuts modal's "Open the focused card's menu" row. No help text, README or wiki change.
 
 ### Out of Scope
 
@@ -91,4 +91,4 @@ The Keyboard shortcuts modal's "Card actions" row. No help text, README or wiki 
 - Design: a mockup of the menu, approved before the build.
 - Related: DEV-0016, DEV-0026, DEV-0036, DEV-0082, DEV-0092; blocks DEV-0169 and DEV-0170; DEV-0171 and DEV-0172 build on it.
 - Where: `web/src/components/board/KanbanCard.vue` (the root `Sheet` with `tag="router-link"`), `web/src/composables/useContextMenu.js`, `web/src/composables/usePlanningRowMenu.js` (`items`, the pattern for the item list), `web/src/components/containers/DropMenu.vue`, `web/src/components/ticket/TicketMenu.vue`.
-- Open questions: whether Move to also offers Top of lane and Bottom of lane.
+- Open questions: none. Move to the top and bottom of its lane were added at design on 2026-11-20, matching the Planning row menu.
