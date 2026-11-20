@@ -50,12 +50,12 @@ The search button is an icon button named "Filter by code or title", with the ti
 
 - `SearchHeader`, a new organism with a `v-model` for the query and the props `label`, `placeholder` and `shortcut`. Closed, it lays out its default slot, then `SearchHeaderButton`, then its `append` slot; open, it shows `SearchHeaderField` across its full width and hides the rest.
 - `SearchHeaderButton`: an icon `Button` holding `IconSearch` (`web/src/components/icons/IconSearch.vue`).
-- `SearchHeaderField`: the full-width field, built on `SearchInput` with no border, no background and no focus ring. `SearchInput` gains Vuetify's `persistentClear` prop and `click:clear` event for the clear button that shows on an empty field.
-- `PageHeader` places its title in `SearchHeader`'s default slot when the page gives it a search, so the title hides with the rest. The Board puts its count in the default slot, and its filter menus, Clear, divider and sort in the `append` slot.
+- `SearchHeaderField`: the full-width field, built on `SearchInput` with no border, no background and no focus ring. Its clear button is the search button's size: 36 px, 40 px at phone width. `SearchInput` gains Vuetify's `persistentClear` prop and `click:clear` event for the clear button that shows on an empty field.
+- `PageHeader`'s `title` becomes optional, and a new `PageHeaderTitle` draws the page heading, so the Board puts its title and count in `SearchHeader`'s default slot and its filter menus, Clear, divider and sort in the `append` slot. The title hides with the rest.
 - The motion is DEV-0175's: the magnifier slides from the button to the start of the header (280 ms, `--ease-out`) while the rest fades out, and closing runs it back (240 ms).
 - The Type menu reuses what `TicketTypeMenu.vue` does: `FilterPopover` fills `DropMenu`'s `type` slot with `TypeGlyph`, `useFilterMenu` passes each option's `type` through, and the Type options of `useBoardFilters` and `usePlanningView` carry it. `TicketTypeMenu` itself is a single-choice picker whose trigger is the ticket's own glyph; the filter is a multi-choice menu with a named button and a count badge, so it is not reused whole.
 - `DropMenu` gains Vuetify's `noDataText` prop, "No items" by default, drawn as one dimmed row when the menu has no items. `FilterPopover` passes each menu's own text.
-- The mockup is [mockup/index.html](mockup/index.html), reviewed by the user before the build.
+- The mockup is [mockup/index.html](mockup/index.html), approved by the user on 2026-11-20.
 
 #### Responsive layout
 
@@ -95,6 +95,6 @@ None: the Keyboard shortcuts modal's "/" row is unchanged.
 ### Additional information
 
 - Source: the user's request on 2026-11-20: "add an empty state for the Label Menu", "In the Type Menu add the type's icons similar to the TicketTypeMenu.vue - in fact, check if we can reuse this", "Board page search: convert it into an icon only and when clicked it will expand to the whole Page Header like the one ticket we have for Epic Card. Componentize this". On the approach: "a single organism-sized component: SearchHeader: SearchHeaderButton, SearchHeaderField (the full width), slot", mocked up "with both the PageHeader and a Card".
-- Design: [the mockup](mockup/index.html), awaiting the user's review.
+- Design: [the mockup](mockup/index.html) and [the spec](DEV-0178-spec-board-search-header-and-filter-menu-polish.md), approved by the user on 2026-11-20.
 - Related: DEV-0175 builds the Epics card search from `SearchHeader` and is blocked by this ticket; DEV-0174's "No matches" row is the empty row `noDataText` draws; DEV-0025 added the board field's clear button.
-- Open questions: whether a `Card`, `CardHeader`, `CardBody` and `CardFooter` family is built, here or in its own ticket. The codebase has none: each card is a `Sheet` with a header of its own (`SettingsCard.vue`, `SprintGroup.vue` with `PlanningGroupHeader.vue`, the `planning-epics-header` Flex in `PlanningEpics.vue`, `KanbanColumn.vue`). The mockup names the Epics card's parts that way.
+- Open questions: none. The card family is DEV-0179, filed on 2026-11-20 at the user's approval.
