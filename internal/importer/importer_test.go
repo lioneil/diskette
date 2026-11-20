@@ -218,3 +218,64 @@ func TestImportRanksTicketsByTheirTrackerOrder(t *testing.T) {
 		t.Errorf("ranks %d for the order 10 ticket and %d for the order 20 ticket", second, first)
 	}
 }
+
+// keyedProject makes a project with key DEV that lists the given keys, and a tracker holding two ABC tickets with a
+// _sequence of 7.
+func keyedProject(t *testing.T, keys ...string) string {
+	t.Helper()
+	dir := t.TempDir()
+	if _, err := config.Init(dir, "DEV", ""); err != nil {
+		t.Fatal(err)
+	}
+	path := filepath.Join(dir, ".diskette", "config.yml")
+	data, err := os.ReadFile(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	list := "  key: DEV\n  keys:\n"
+	for _, key := range keys {
+		list += "    - " + key + "\n"
+	}
+	if err := os.WriteFile(path, []byte(strings.Replace(string(data), "  key: DEV\n", list, 1)), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	tree(t, dir, map[string]string{
+		"docs/dev/_sequence":                 "7\n",
+		"docs/dev/backlog/ABC-0001-first.md": "---\ntitle: First\n---\n",
+		"docs/dev/todo/ABC-0002-second.md":   "---\ntitle: Second\n---\n",
+	})
+	return dir
+}
+
+func TestImportAcceptsAnyProjectKey(t *testing.T) {
+	dir := keyedProject(t, "DEV", "ABC")
+	r, err := Run(dir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if r.Tickets != 2 {
+		t.Errorf("result %+v", r)
+	}
+	for _, rel := range []string{"docs/dev/backlog/ABC-0001/ABC-0001-ticket-first.md", "docs/dev/todo/ABC-0002/ABC-0002-ticket-second.md"} {
+		if _, err := os.Stat(filepath.Join(dir, filepath.FromSlash(rel))); err != nil {
+			t.Errorf("missing %s", rel)
+		}
+	}
+	if got := read(t, dir, ".diskette/sequence"); got != "DEV 0\nABC 7\n" {
+		t.Errorf("sequence %q", got)
+	}
+}
+
+func TestImportRefusesAPrefixOutsideTheKeys(t *testing.T) {
+	dir := keyedProject(t, "DEV", "XYZ")
+	_, err := Run(dir)
+	if f := fail.As(err); f.Kind != fail.Validation || f.Message != "the project keys are DEV and XYZ but the tracker codes start with ABC" {
+		t.Fatalf("got %v", err)
+	}
+	if _, err := os.Stat(filepath.Join(dir, "docs/dev/backlog/ABC-0001-first.md")); err != nil {
+		t.Errorf("a ticket moved: %v", err)
+	}
+	if got := read(t, dir, ".diskette/sequence"); got != "0\n" {
+		t.Errorf("sequence %q", got)
+	}
+}
