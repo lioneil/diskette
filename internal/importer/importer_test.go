@@ -279,3 +279,11 @@ func TestImportRefusesAPrefixOutsideTheKeys(t *testing.T) {
 		t.Errorf("sequence %q", got)
 	}
 }
+
+func TestImportNamesEveryKeyWhenThereAreThree(t *testing.T) {
+	dir := keyedProject(t, "DEV", "XYZ", "OPS")
+	_, err := Run(dir)
+	if f := fail.As(err); f.Kind != fail.Validation || f.Message != "the project keys are DEV and XYZ and OPS but the tracker codes start with ABC" {
+		t.Fatalf("got %v", err)
+	}
+}

@@ -3362,3 +3362,42 @@ func TestRenumberGivesAForeignKeyTheDefault(t *testing.T) {
 		t.Errorf("odd %+v %v", odd, err)
 	}
 }
+
+func TestCreateRefusesASequenceWithABadLine(t *testing.T) {
+	s := setup(t)
+	writeFile(t, s, ".diskette/sequence", "<<<<<<< HEAD\n3\n=======\n4\n>>>>>>> other\n")
+	_, err := s.Create(NewTicket{Title: "A"})
+	if err == nil || !strings.Contains(err.Error(), filepath.Join(".diskette", "sequence")) || !strings.Contains(err.Error(), "is not a counter") {
+		t.Errorf("got %v", err)
+	}
+}
+
+func TestRenumberGivesALegacyCodeItsOwnKey(t *testing.T) {
+	s := setup(t)
+	s.cfg.Project.Key = "DEV"
+	s.cfg.Project.Keys = []string{"DEV", "ABC"}
+	writeFile(t, s, "docs/dev/todo/ABC-20260703-024622a/ABC-20260703-024622a-ticket-old.md", "---\ntitle: Old\ncreated: 2026-10-28T09:00:00+08:00\n---\n")
+	if _, err := s.Renumber("ABC-20260703-024622a"); err != nil {
+		t.Fatal(err)
+	}
+	if old, err := s.Get("ABC-0001"); err != nil || old.Title != "Old" {
+		t.Errorf("old %+v %v", old, err)
+	}
+}
+
+func TestCreateWithNoKeyUsesTheDefaultWhenItIsListedLast(t *testing.T) {
+	s := setup(t)
+	s.cfg.Project.Key = "DEV"
+	s.cfg.Project.Keys = []string{"ABC", "DEV"}
+	ticket, err := s.Create(NewTicket{Title: "A"})
+	if err != nil || ticket.Code != "DEV-0001" {
+		t.Errorf("got %+v %v", ticket, err)
+	}
+}
+
+func TestCreateNamesEveryKeyInTheRefusalHint(t *testing.T) {
+	s := setup(t)
+	s.cfg.Project.Keys = []string{"DEV", "ABC", "OPS"}
+	_, err := s.Create(NewTicket{Title: "A", Key: "XYZ"})
+	wantRefusal(t, err, "XYZ is not a key of this project", "this project's keys are DEV and ABC and OPS; add XYZ to project.keys in .diskette/config.yml")
+}
