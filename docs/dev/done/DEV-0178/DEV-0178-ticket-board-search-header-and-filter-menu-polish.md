@@ -7,9 +7,10 @@ reporter: lioneil
 labels: [web]
 points: 5
 created: 2026-11-20T19:03:35+08:00
-updated: 2026-11-20T20:18:07+08:00
+updated: 2026-11-20T21:40:23+08:00
 links: {blocks: [DEV-0175]}
 sprint: SPRINT-0005
+resolved: 2026-11-20T21:40:23+08:00
 ---
 
 ### Goal
