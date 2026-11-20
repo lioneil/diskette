@@ -13,7 +13,7 @@ func (a *app) newCmd() *cobra.Command {
 	var points int
 	c := &cobra.Command{
 		Use:   `new "Title"`,
-		Short: "Create a ticket in the first column, or the one --column names",
+		Short: "Create a ticket under the default key, or the one --key names, in the first column, or the one --column names",
 		Args:  args(1, `new "Title" [flags]`),
 		RunE: func(c *cobra.Command, argv []string) error {
 			in.Title = argv[0]

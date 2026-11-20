@@ -68,7 +68,7 @@ var (
 )
 
 // sprintKey is the key of sprint codes, so no project key may take it.
-const sprintKey = "SPRINT"
+var sprintKey = strings.TrimSuffix(store.SprintPrefix, "-")
 
 func (c *Config) StateDir() string            { return filepath.Join(c.Dir, ".diskette") }
 func (c *Config) TicketsDir() string          { return filepath.Join(c.Dir, filepath.FromSlash(c.Root)) }
