@@ -9,7 +9,12 @@ const closeSheet = async ({ restoreFocus = false } = {}) => {
   sheetOpen.value = false;
   if (!restoreFocus) return;
   await nextTick();
-  /** @type {HTMLElement | null} */ (document.querySelector('[data-epics-button]'))?.focus();
+  const button = /** @type {HTMLElement | null} */ (document.querySelector('[data-epics-button]'));
+  button?.focus();
+  // The page header hides the button while its search is open, and a hidden button cannot take focus; the field that
+  // hides it does.
+  if (button && document.activeElement === button) return;
+  /** @type {HTMLElement | null} */ (document.querySelector('[data-planning-search] input'))?.focus();
 };
 
 /**

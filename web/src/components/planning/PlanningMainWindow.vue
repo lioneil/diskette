@@ -75,6 +75,7 @@ const { sheetOpen, openSheet, onSheetClose, onSheetNew } = usePlanningEpicsLayou
       <SearchHeader
         v-model="text"
         class="planning-main-window-search"
+        data-planning-search
         label="Filter by code or title"
         shortcut="/"
         wrap

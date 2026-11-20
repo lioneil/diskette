@@ -404,6 +404,18 @@ describe('PlanningMainWindow Epics card', () => {
     expect(root.querySelector('.planning-main-window-search').hasAttribute('data-open')).toBe(false);
   });
 
+  it("moves focus to the page header's field when the sheet closes and the Epics button cannot take it", async () => {
+    planning.state = 'ready';
+    await mount({ text: 'cart', tickets: epicTickets() });
+    // A real browser cannot focus the button while the open header hides it; happy-dom has no visibility.
+    epicsButton().focus = () => {};
+    epicsButton().click();
+    await nextTick();
+    sheet().querySelector('[data-epics-close]').click();
+    await vi.waitFor(() => expect(sheet()).toBeNull());
+    expect(document.activeElement).toBe(searchField());
+  });
+
   it('puts focus on the close button when the sheet opens', async () => {
     planning.state = 'ready';
     await mount({ tickets: epicTickets() });
