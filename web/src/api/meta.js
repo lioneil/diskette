@@ -32,7 +32,8 @@ import { json } from '@/api/client.js';
  *
  * @typedef {object} Meta
  * @property {string} name - The project's name.
- * @property {string} key - The ticket code prefix.
+ * @property {string} key - The default key, which a new ticket's code starts with unless another is picked.
+ * @property {string[]} keys - The project's keys, in the order config.yml lists them, the default among them.
  * @property {string} dir - The project folder's absolute path, which the board joins to a ticket's path to copy it.
  * @property {Column[]} columns - The workflow columns.
  * @property {Member[]} team - The team's members.

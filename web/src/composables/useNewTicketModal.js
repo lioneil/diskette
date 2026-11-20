@@ -16,6 +16,7 @@ const blank = () => ({
   points: '',
   sprint: '',
   parent: '',
+  key: '',
 });
 
 // The lane the New ticket modal creates in and its fields, shared by the lane's button and the modal.
@@ -59,11 +60,12 @@ const wire = () => {
  *   isOpen: import('vue').ComputedRef<boolean>,
  *   title: import('vue').ComputedRef<string>,
  *   column: import('vue').Ref<string>,
- *   form: import('vue').Ref<{ title: string, type: string, priority: string, assignee: string, points: string, sprint: string, parent: string }>,
+ *   form: import('vue').Ref<{ title: string, type: string, priority: string, assignee: string, points: string, sprint: string, parent: string, key: string }>,
  *   error: import('vue').Ref<string>,
  *   pointsError: import('vue').Ref<string>,
  *   isBusy: import('vue').Ref<boolean>,
- *   menus: import('vue').ComputedRef<{ type: import('@/composables/useDropMenu.js').MenuItem[], priority: import('@/composables/useDropMenu.js').MenuItem[], lane: import('@/composables/useDropMenu.js').MenuItem[], assignee: import('@/composables/useDropMenu.js').MenuItem[], sprint: import('@/composables/useDropMenu.js').MenuItem[], parent: import('@/composables/useDropMenu.js').MenuItem[] }>,
+ *   menus: import('vue').ComputedRef<{ type: import('@/composables/useDropMenu.js').MenuItem[], priority: import('@/composables/useDropMenu.js').MenuItem[], lane: import('@/composables/useDropMenu.js').MenuItem[], assignee: import('@/composables/useDropMenu.js').MenuItem[], sprint: import('@/composables/useDropMenu.js').MenuItem[], parent: import('@/composables/useDropMenu.js').MenuItem[], key: import('@/composables/useDropMenu.js').MenuItem[] }>,
+ *   hasKeys: import('vue').ComputedRef<boolean>,
  *   chosen: (field: string) => string,
  *   pick: (field: string, key: string) => void,
  *   isDisabled: (field: string) => boolean,
@@ -79,7 +81,9 @@ const wire = () => {
  *   while the type is epic, and any field the preset names is), the function that opens the modal for a lane (the
  *   first shown lane when that lane is not shown) with an optional preset of fields to start with and fix, the
  *   function that closes it, and the function that creates the ticket (it leaves the drawer on the epic when the epic
- *   was fixed by the preset and is the open ticket, else it opens the new ticket).
+ *   was fixed by the preset and is the open ticket, else it opens the new ticket). The key menu lists the project's
+ *   keys, the chosen one checked; it starts at the default key on every open, and `hasKeys` is true when the project
+ *   has more than one key, the only time the form sends a key.
  */
 export const useNewTicketModal = () => {
   if (!scope) {
@@ -120,7 +124,10 @@ export const useNewTicketModal = () => {
     assignee: assigneeItems(meta.value?.team ?? [], form.value.assignee),
     sprint: sprintItems(sprints.value, form.value.sprint),
     parent: parentItems(),
+    key: (meta.value?.keys ?? []).map((k) => ({ key: k, label: k, checked: k === form.value.key })),
   }));
+
+  const hasKeys = computed(() => (meta.value?.keys?.length ?? 0) > 1);
 
   // The label of the chosen item of a menu, for its trigger.
   const chosen = (field) => menus.value[field].find((it) => it.checked)?.label ?? '';
@@ -142,7 +149,7 @@ export const useNewTicketModal = () => {
   const open = (name, preset = {}) => {
     const shown = columns.value.filter((c) => !c.hidden);
     column.value = shown.some((c) => c.name === name) ? name : (shown[0]?.name ?? name);
-    form.value = { ...blank(), ...preset };
+    form.value = { ...blank(), key: meta.value?.key ?? '', ...preset };
     fixed.value = Object.keys(preset);
     error.value = '';
     loadSprints();
@@ -171,6 +178,7 @@ export const useNewTicketModal = () => {
     if (points !== '') fields.points = Number(points);
     if (f.sprint) fields.sprint = f.sprint;
     if (f.parent) fields.parent = f.parent;
+    if (hasKeys.value) fields.key = f.key;
     isBusy.value = true;
     try {
       // A create from the epic's own drawer leaves that epic open and says where the ticket went.
@@ -195,6 +203,7 @@ export const useNewTicketModal = () => {
     pointsError,
     isBusy,
     menus,
+    hasKeys,
     chosen,
     pick,
     isDisabled,
