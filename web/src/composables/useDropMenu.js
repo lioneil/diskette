@@ -6,6 +6,9 @@ import { useMediaQuery } from '@/composables/useMediaQuery.js';
 import { useStepSelect } from '@/composables/useStepSelect.js';
 
 const OPEN_DELAY = 100;
+
+// Whether an item has a glyph for the leading slot.
+const hasLead = (it) => !!(it.handle || it.nobody || it.glyph || it.type || it.prio || it.dot || it.icon);
 const CLOSE_DELAY = 200;
 
 /**
@@ -67,6 +70,7 @@ const CLOSE_DELAY = 200;
  *   keydown: (e: globalThis.KeyboardEvent) => void,
  *   triggerKeydown: (e: globalThis.KeyboardEvent) => void,
  *   hasGlyph: import('vue').ComputedRef<boolean>,
+ *   subHasGlyph: import('vue').ComputedRef<boolean>,
  *   isPhone: import('vue').Ref<boolean>,
  *   view: import('vue').ComputedRef<MenuItem[]>,
  *   itemRows: import('vue').ComputedRef<{ title: string, value: string, raw: MenuItem }[]>,
@@ -82,7 +86,7 @@ const CLOSE_DELAY = 200;
  *   when given), the function that closes it without returning focus, the function that opens or closes it from its
  *   trigger's event, the function that picks an item by its index in the panel's list, the function that picks a
  *   child of the open submenu, the keydown handler of the panel, the keydown handler of the trigger, whether any row
- *   has a glyph for the leading slot (a menu with none drops the slot), whether the window is at phone width, what the
+ *   has a glyph for the leading slot (a menu with none drops the slot), whether any row of the open submenu has one, whether the window is at phone width, what the
  *   main panel lists (the items, or on a phone with a submenu open, a back row and the submenu's items), the rows of
  *   the main panel and of the open submenu, read through the item keys, the index of
  *   the item whose submenu is open (or -1), the second panel's position and side, the function that opens a submenu,
@@ -96,11 +100,11 @@ export const useDropMenu = (props, onPick, panel, onStep, subPanel = ref(null)) 
   const pos = ref({ top: 0, left: 0, maxHeight: 0 });
   const isPhone = useMediaQuery('(max-width: 760px)');
   // Whether any row has a glyph for the leading slot. A menu with none drops the slot, so its labels start at the edge.
-  const hasGlyph = computed(() =>
-    props.items.some((it) => it.handle || it.nobody || it.glyph || it.type || it.prio || it.dot || it.icon),
-  );
+  const hasGlyph = computed(() => props.items.some(hasLead));
   // The index of the item whose submenu is open, or -1.
   const sub = ref(-1);
+  // Whether any row of the open submenu has a glyph, which the submenu's rows answer as the main panel's do.
+  const subHasGlyph = computed(() => (props.items[sub.value]?.submenu ?? []).some(hasLead));
   const subPos = ref({ top: 0, left: 0, side: 'right' });
   // What the main panel lists: the items, or on a phone with a submenu open, a back row and the submenu's items.
   const view = computed(() => {
@@ -391,6 +395,7 @@ export const useDropMenu = (props, onPick, panel, onStep, subPanel = ref(null)) 
     keydown,
     triggerKeydown,
     hasGlyph,
+    subHasGlyph,
     isPhone,
     view,
     itemRows,

@@ -1,18 +1,12 @@
 <script setup>
 import { computed, useTemplateRef } from 'vue';
-import IconCheck from '@/components/icons/IconCheck.vue';
-import IconChevronRight from '@/components/icons/IconChevronRight.vue';
-import Avatar from '@/components/images/Avatar.vue';
-import Button from '@/components/controls/Button.vue';
 import Divider from '@/components/display/Divider.vue';
 import FadeTransition from '@/components/animations/FadeTransition.vue';
 import Scrim from '@/components/containers/Scrim.vue';
-import Block from '@/components/containers/Block.vue';
-import Badge from '@/components/feedback/Badge.vue';
+import DropMenuRow from '@/components/containers/DropMenuRow.vue';
 import Flex from '@/components/containers/Flex.vue';
 import Sheet from '@/components/containers/Sheet.vue';
 import SheetGrabber from '@/components/containers/SheetGrabber.vue';
-import StatusDot from '@/components/feedback/StatusDot.vue';
 import { useDropMenu } from '@/composables/useDropMenu.js';
 import { makeItemsProps } from '@/props/makeItemsProps.js';
 
@@ -84,6 +78,7 @@ const {
   keydown,
   triggerKeydown,
   hasGlyph,
+  subHasGlyph,
   isPhone,
   itemRows,
   subItemRows,
@@ -144,81 +139,32 @@ defineExpose({ show, hide, open: isOpen });
               <Flex tag="span" class="drop-menu-heading-label">{{ row.title }}</Flex>
               <Flex v-if="row.raw.detail" tag="span" class="drop-menu-heading-detail">{{ row.raw.detail }}</Flex>
             </Flex>
-            <Button
+            <DropMenuRow
               v-else
-              unstyled
-              :class="[
-                'drop-menu-item',
-                {
-                  'drop-menu-item-avatar': row.raw.handle || row.raw.nobody,
-                  'drop-menu-item-danger': row.raw.danger,
-                  'drop-menu-item-disabled': row.raw.disabled,
-                  'drop-menu-item-back': row.raw.back,
-                  'drop-menu-item-indent-1': row.raw.indent === 1,
-                  'drop-menu-item-indent-2': row.raw.indent === 2,
-                },
-              ]"
+              :row="row.raw"
+              :title="row.title"
               :role="row.raw.role || role"
-              :aria-checked="(row.raw.role || role) === 'menuitem' ? undefined : row.raw.checked"
-              :aria-disabled="row.raw.disabled ? 'true' : undefined"
-              :aria-haspopup="row.raw.submenu ? 'menu' : undefined"
-              :aria-expanded="row.raw.submenu ? sub === i : undefined"
-              :title="row.raw.hint || undefined"
-              tabindex="-1"
+              :lead="role === 'menuitem' || hasGlyph"
+              :actions="role === 'menuitem'"
+              :phone="isPhone"
+              :expanded="row.raw.submenu ? sub === i : undefined"
               @click="pick(i)"
               @mouseenter="hoverItem(i)"
             >
-              <Flex
-                tag="span"
-                align="center"
-                :gap="row.raw.handle || row.raw.nobody ? 'default' : 'small'"
-                class="drop-menu-row"
-              >
-                <Flex
-                  v-if="role === 'menuitem' || hasGlyph"
-                  tag="span"
-                  align="center"
-                  justify="center"
-                  class="drop-menu-lead"
-                >
-                  <Avatar v-if="row.raw.handle" :handle="row.raw.handle" :ring="false" />
-                  <Avatar v-else-if="row.raw.nobody" nobody :ring="false" title="Unassigned" />
-                  <slot v-else-if="row.raw.type" name="type" :item="row.raw" />
-                  <slot v-else-if="row.raw.prio" name="priority" :item="row.raw" />
-                  <StatusDot v-else-if="row.raw.dot" :bg-color="row.raw.dot" />
-                  <component :is="row.raw.icon" v-else-if="row.raw.icon" size="large" />
-                  <slot v-else name="lead" :item="row.raw" />
-                </Flex>
-                <Flex tag="span" inline align="center" gap="small" class="drop-menu-label">
-                  <Block tag="span" class="drop-menu-label-text">{{ row.title }}</Block
-                  ><Badge v-if="row.raw.badge" color="primary">{{ row.raw.badge }}</Badge></Flex
-                >
-                <IconChevronRight v-if="row.raw.submenu" size="default" class="drop-menu-chevron" />
-                <Flex
-                  v-else-if="(row.raw.role || role) !== 'menuitem'"
-                  tag="span"
-                  align="center"
-                  justify="center"
-                  class="drop-menu-tick"
-                  aria-hidden="true"
-                >
-                  <IconCheck v-if="row.raw.checked" size="large" />
-                </Flex>
-              </Flex>
-            </Button>
+              <template #type="{ item }"><slot name="type" :item="item" /></template>
+              <template #priority="{ item }"><slot name="priority" :item="item" /></template>
+              <template #lead="{ item }"><slot name="lead" :item="item" /></template>
+            </DropMenuRow>
           </template>
-          <Button
+          <DropMenuRow
             v-if="!items.length"
-            unstyled
-            class="drop-menu-item drop-menu-empty"
+            :row="{ label: noDataText }"
+            :title="noDataText"
             role="menuitem"
+            :phone="isPhone"
+            class="drop-menu-empty"
             aria-disabled="true"
-            tabindex="-1"
-          >
-            <Flex tag="span" align="center" gap="small" class="drop-menu-row">
-              <Block tag="span" class="drop-menu-label-text">{{ noDataText }}</Block>
-            </Flex>
-          </Button>
+          />
         </Flex>
       </Sheet>
     </FadeTransition>
@@ -242,34 +188,18 @@ defineExpose({ show, hide, open: isOpen });
         <Flex direction="column" gap="none">
           <template v-for="(subRow, j) in subItemRows" :key="subRow.raw.separator ? `separator-${j}` : subRow.value">
             <Divider v-if="subRow.raw.separator" class="drop-menu-separator" role="separator" />
-            <Button
+            <DropMenuRow
               v-else
-              unstyled
-              :class="['drop-menu-item', { 'drop-menu-item-disabled': subRow.raw.disabled }]"
+              :row="subRow.raw"
+              :title="subRow.title"
               :role="subRow.raw.role || 'menuitem'"
-              :aria-checked="(subRow.raw.role || 'menuitem') === 'menuitem' ? undefined : subRow.raw.checked"
-              :aria-disabled="subRow.raw.disabled ? 'true' : undefined"
-              :title="subRow.raw.hint || undefined"
-              tabindex="-1"
+              :lead="subHasGlyph"
               @click="pickSub(j)"
             >
-              <Flex tag="span" align="center" gap="small" class="drop-menu-row">
-                <Flex tag="span" inline align="center" gap="small" class="drop-menu-label">
-                  <Block tag="span" class="drop-menu-label-text">{{ subRow.title }}</Block
-                  ><Badge v-if="subRow.raw.badge" color="primary">{{ subRow.raw.badge }}</Badge></Flex
-                >
-                <Flex
-                  v-if="subRow.raw.role && subRow.raw.role !== 'menuitem'"
-                  tag="span"
-                  align="center"
-                  justify="center"
-                  class="drop-menu-tick"
-                  aria-hidden="true"
-                >
-                  <IconCheck v-if="subRow.raw.checked" size="large" />
-                </Flex>
-              </Flex>
-            </Button>
+              <template #type="{ item }"><slot name="type" :item="item" /></template>
+              <template #priority="{ item }"><slot name="priority" :item="item" /></template>
+              <template #lead="{ item }"><slot name="lead" :item="item" /></template>
+            </DropMenuRow>
           </template>
         </Flex>
       </Sheet>
@@ -292,32 +222,6 @@ defineExpose({ show, hide, open: isOpen });
 .drop-menu .drop-menu-separator {
   margin: 4px 6px;
 }
-.drop-menu-item {
-  width: 100%;
-  padding: 7px 10px;
-  border: 0;
-  border-radius: 7px;
-  background: transparent;
-  font: inherit;
-  font-size: 13px;
-  line-height: 1.2;
-  text-align: left;
-  color: var(--text);
-  cursor: pointer;
-}
-.drop-menu-item:hover,
-.drop-menu-item:focus-visible,
-.drop-menu-item[aria-expanded='true'] {
-  background: var(--hover);
-  outline: none;
-}
-/* An item under a heading steps in by 12px for each level */
-.drop-menu-item-indent-1 {
-  padding-left: 22px;
-}
-.drop-menu-item-indent-2 {
-  padding-left: 34px;
-}
 /* A heading row labels the items after it and is not one of them */
 .drop-menu-heading {
   min-width: 0;
@@ -336,73 +240,13 @@ defineExpose({ show, hide, open: isOpen });
   overflow: hidden;
   text-overflow: ellipsis;
 }
-.drop-menu-item-disabled {
-  color: var(--text-dim);
-  opacity: 0.5;
-  cursor: not-allowed;
-}
-.drop-menu-item-disabled:hover {
-  background: transparent;
-}
 /* The row of a menu with no items is dimmed and does nothing; focus shows as the hover tint, as on every row */
-.drop-menu-empty {
+.drop-menu .drop-menu-empty {
   color: var(--text-dim);
   cursor: default;
 }
-.drop-menu-empty:hover {
+.drop-menu .drop-menu-empty:hover {
   background: transparent;
-}
-.drop-menu-item-danger {
-  color: var(--error);
-}
-.drop-menu-item-back .drop-menu-label {
-  font-weight: 600;
-}
-.drop-menu-label {
-  flex: 1;
-  min-width: 0;
-  white-space: nowrap;
-}
-.drop-menu-label-text {
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-/* The leading slot of a menu of choices is as wide on every row, so the labels line up. A menu of actions keeps its glyph's width. */
-.drop-menu-lead {
-  --priority-size: 15px;
-  flex-shrink: 0;
-  width: 15px;
-  color: var(--accent);
-}
-.drop-menu:not(.drop-menu-actions) .drop-menu-lead {
-  width: 18px;
-}
-/* An avatar needs a larger slot than a glyph */
-.drop-menu .drop-menu-item-avatar .drop-menu-lead {
-  width: 24px;
-  height: 24px;
-}
-/* A menu of actions has nothing to tick, so a row without an icon starts at the edge */
-.drop-menu-actions .drop-menu-lead:empty {
-  display: none;
-}
-/* A glyph from the lead slot is 18px */
-.drop-menu-lead > :slotted(svg) {
-  font-size: 18px;
-}
-/* The tick column ends every row of a menu of choices and is empty on a row that is not chosen */
-.drop-menu-tick {
-  flex-shrink: 0;
-  width: 15px;
-  height: 15px;
-  color: var(--accent);
-}
-/* A parent item ends in a chevron */
-.drop-menu-chevron {
-  flex-shrink: 0;
-  color: var(--text-dim);
 }
 .drop-menu.fade-transition-entering {
   animation: pop-in var(--dur-instant) var(--ease-out);
@@ -428,13 +272,6 @@ defineExpose({ show, hide, open: isOpen });
   border-bottom-right-radius: 0;
   border-bottom-left-radius: 0;
   box-shadow: 0 -12px 40px rgba(0, 0, 0, 0.18);
-}
-/* The row's padding adds 14px, which brings the whole row to 44px */
-.drop-menu-phone .drop-menu-row {
-  min-height: 30px;
-}
-.drop-menu-phone .drop-menu-item {
-  font-size: var(--fs-base);
 }
 .drop-menu.drop-menu-phone.fade-transition-entering {
   animation: sheet-in var(--dur-slow) var(--ease-out);

@@ -102,9 +102,9 @@ describe('DropMenu heading and indent', () => {
       { key: 'b', label: 'B', indent: 1 },
       { key: 'c', label: 'C', indent: 2 },
     ]);
-    const items = [...body.querySelectorAll('.drop-menu-item')];
-    expect(items.map((el) => el.classList.contains('drop-menu-item-indent-1'))).toEqual([false, true, false]);
-    expect(items.map((el) => el.classList.contains('drop-menu-item-indent-2'))).toEqual([false, false, true]);
+    const items = [...body.querySelectorAll('.drop-menu-row')];
+    expect(items.map((el) => el.classList.contains('drop-menu-row-indent-1'))).toEqual([false, true, false]);
+    expect(items.map((el) => el.classList.contains('drop-menu-row-indent-2'))).toEqual([false, false, true]);
   });
 });
 
@@ -125,7 +125,7 @@ describe('DropMenu maxWidth', () => {
 
   it('cuts a label that does not fit with an ellipsis and keeps its hint as the tooltip', async () => {
     const body = await open([{ key: 'a', label: 'A long label', hint: 'A long label' }]);
-    expect(body.querySelector('.drop-menu-item').getAttribute('title')).toBe('A long label');
+    expect(body.querySelector('.drop-menu-row').getAttribute('title')).toBe('A long label');
   });
 });
 
@@ -175,5 +175,100 @@ describe('DropMenu with no items', () => {
     await nextTick();
     expect(body.querySelector('[role="menuitem"]')).toBeNull();
     expect(body.querySelector('[role="menuitemradio"]').textContent).toBe('A');
+  });
+});
+
+// Opens the submenu of the first item with the Right arrow and returns its panel.
+async function openSubmenu(body) {
+  document.activeElement.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }));
+  await nextTick();
+  await nextTick();
+  return body.querySelector('.drop-menu-submenu');
+}
+
+describe('DropMenu submenu glyphs', () => {
+  it('a submenu row leads with its status dot', async () => {
+    const body = await open([
+      {
+        key: 'move',
+        label: 'Move to',
+        submenu: [
+          { key: 'a', label: 'Backlog', dot: '#f00' },
+          { key: 'b', label: 'Done', dot: '#0f0' },
+        ],
+      },
+    ]);
+    const rows = (await openSubmenu(body)).querySelectorAll('[role^="menuitem"]');
+    expect(rows).toHaveLength(2);
+    for (const row of rows) expect(row.querySelector('.drop-menu-row-lead .status-dot')).not.toBeNull();
+  });
+
+  it('a submenu row leads with its priority mark through the priority slot', async () => {
+    const body = await open(
+      [
+        {
+          key: 'prio',
+          label: 'Priority',
+          submenu: [
+            { key: 'high', label: 'High', prio: 'high' },
+            { key: 'low', label: 'Low', prio: 'low' },
+          ],
+        },
+      ],
+      { slots: { priority: ({ item }) => h('i', { class: 'probe-priority' }, item.key) } },
+    );
+    const panel = await openSubmenu(body);
+    const probes = [...panel.querySelectorAll('.probe-priority')];
+    expect(probes.map((el) => el.textContent)).toEqual(['high', 'low']);
+  });
+
+  it('a submenu row leads with an avatar for a handle and for nobody', async () => {
+    const body = await open([
+      {
+        key: 'assign',
+        label: 'Assign to',
+        submenu: [
+          { key: 'ana', label: 'Ana', handle: 'ana' },
+          { key: 'nobody', label: 'Unassigned', nobody: true },
+        ],
+      },
+    ]);
+    const rows = (await openSubmenu(body)).querySelectorAll('[role^="menuitem"]');
+    expect(rows).toHaveLength(2);
+    for (const row of rows) {
+      expect(row.classList.contains('drop-menu-row-avatar')).toBe(true);
+      expect(row.querySelector('.drop-menu-row-lead .avatar')).not.toBeNull();
+    }
+  });
+
+  it('a submenu with no glyph draws no leading slot', async () => {
+    const body = await open([
+      {
+        key: 'move',
+        label: 'Move to',
+        submenu: [
+          { key: 'a', label: 'A' },
+          { key: 'b', label: 'B' },
+        ],
+      },
+    ]);
+    const panel = await openSubmenu(body);
+    expect(panel.querySelectorAll('[role^="menuitem"]')).toHaveLength(2);
+    expect(panel.querySelector('.drop-menu-row-lead')).toBeNull();
+  });
+
+  it('a phone sheet draws submenu rows in the main panel with their glyph', async () => {
+    const body = await open(
+      [{ key: 'move', label: 'Move to', submenu: [{ key: 'a', label: 'Backlog', dot: '#f00' }] }],
+      { phone: true, props: { role: 'menuitem' } },
+    );
+    document.activeElement.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }));
+    await nextTick();
+    await nextTick();
+    const rows = [...body.querySelectorAll('.drop-menu [role^="menuitem"]')];
+    expect(rows.map((row) => row.textContent)).toEqual(['Move to', 'Backlog']);
+    expect(rows[1].querySelector('.drop-menu-row-lead .status-dot')).not.toBeNull();
+    expect(rows[1].classList.contains('drop-menu-row-phone')).toBe(true);
+    expect(body.querySelector('.drop-menu-submenu')).toBeNull();
   });
 });
