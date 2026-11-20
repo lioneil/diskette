@@ -18,7 +18,7 @@ A project can list several keys, such as DEV and ABC, with one of them the defau
 
 **US-1. As a project maintainer**, _I want to list several keys in `.diskette/config.yml` with one as the default_, **so that** _new tickets keep the default and the other keys are allowed_. Where: this ticket.
 
-**US-2. As a CLI user**, _I want `diskette new --key ABC`_, **so that** _the ticket gets ABC's next code_. Where: this ticket.
+**US-2. As a CLI user**, _I want a `--key` flag on `diskette new`, such as ABC_, **so that** _the ticket gets ABC's next code_. Where: this ticket.
 
 **US-3. As an agent**, _I want a `key` field on the MCP `ticket_create` tool and on `POST /api/v1/tickets`_, **so that** _I can file under any of the project's keys_. Where: this ticket.
 
@@ -38,15 +38,15 @@ A project can list several keys, such as DEV and ABC, with one of them the defau
 
 - AC-1: Where `project.keys` is absent, `GET /api/v1/meta` shall return `project.key` as both `key` and the one item of `keys`. (US-1)
 - AC-2: Where `project.keys` is set, `GET /api/v1/meta` shall return the listed keys in their listed order as `keys`, and `project.key` as `key`. (US-1, US-8)
-- AC-3: If `project.keys` leaves out `project.key`, repeats a key, or holds a key that is not 2 to 10 capital letters or digits starting with a letter, then loading the config shall fail with a `config.yml project.keys:` message naming the problem. (US-1)
-- AC-4: If `project.key` or a key in `project.keys` is SPRINT, then loading the config shall fail with the message `SPRINT is reserved for sprint codes`. (US-1)
-- AC-5: If `diskette init --key SPRINT` runs, then `diskette init` shall refuse it with the message `SPRINT is reserved for sprint codes` before writing any file. (US-1)
-- AC-6: When `diskette new` runs with `--key ABC` and ABC is one of the project's keys, the CLI shall create the ticket with ABC's next code. (US-2)
+- AC-3: If `project.keys` leaves out `project.key`, repeats a key, or holds a key that is not 2 to 10 capital letters or digits starting with a letter, then loading the config shall fail with a message that starts "config.yml project.keys:" and names the problem. (US-1)
+- AC-4: If `project.key` or a key in `project.keys` is SPRINT, then loading the config shall fail with the message "SPRINT is reserved for sprint codes". (US-1)
+- AC-5: If `diskette init` runs with the key SPRINT, then it shall refuse it with the message "SPRINT is reserved for sprint codes" before writing any file. (US-1)
+- AC-6: When `diskette new` runs with the `--key` flag set to ABC and ABC is one of the project's keys, the CLI shall create the ticket with ABC's next code. (US-2)
 - AC-7: When `diskette new` runs without `--key`, the CLI shall create the ticket with the default key's next code. (US-2)
 - AC-8: When the MCP `ticket_create` tool gets a `key` that is one of the project's keys, the tool shall create the ticket with that key's next code. (US-3)
 - AC-9: When `POST /api/v1/tickets` gets a `key` that is one of the project's keys, the API shall create the ticket with that key's next code. (US-3)
 - AC-10: When the MCP `ticket_create` tool or `POST /api/v1/tickets` gets no `key`, it shall create the ticket with the default key's next code. (US-3)
-- AC-11: If a create names a key that is not one of the project's keys, then the CLI, the MCP tool and the API shall refuse it with the message `ABC is not a key of this project` and a hint that names the project's keys and `project.keys` in `.diskette/config.yml`. (US-5)
+- AC-11: If a create names a key that is not one of the project's keys, then the CLI, the MCP tool and the API shall refuse it with the message "ABC is not a key of this project" and a hint that names the project's keys and `project.keys` in `.diskette/config.yml`. (US-5)
 - AC-12: When a ticket is created under a key, diskette shall give it the first code above that key's counter that no ticket uses, and store that number as the key's counter. (US-2, US-3, US-4)
 - AC-13: Diskette shall read a bare number in `.diskette/sequence` as the counter of `project.key`. (US-1)
 - AC-14: While `.diskette/sequence` holds a counter for `project.key` only, diskette shall write it as a bare number followed by a newline, as today. (US-1)
@@ -71,7 +71,7 @@ A project can list several keys, such as DEV and ABC, with one of them the defau
 
 ### Config keys
 
-`Project` in `internal/config/config.go` gains `Keys []string` (`yaml:"keys,omitempty"`). Two helpers read it: `Keys()` returns `Project.Keys` when set, else `[Project.Key]`; `HasKey(key)` reports whether a key is one of them. `Validate` checks every key against `keyPattern`, refuses a repeated key, refuses `project.keys` without `project.key`, and refuses SPRINT in either field (AC-3, AC-4). `InitAt` refuses `--key SPRINT` before it writes anything (AC-5) and writes no `keys`, so a new project has one key as today.
+`Project` in `internal/config/config.go` gains a `Keys` list, read from `project.keys` and left out of the file when empty. Two helpers read it: `Keys` returns that list when it is set, else `project.key` alone; `HasKey` reports whether a key is one of them. `Validate` checks every key against `keyPattern`, refuses a repeated key, refuses `project.keys` without `project.key`, and refuses SPRINT in either field (AC-3, AC-4). `InitAt` refuses the key SPRINT before it writes anything (AC-5) and writes no `keys`, so a new project has one key as today.
 
 Tests extend `internal/config/config_test.go`: a config without `keys`, one with two keys, and one per refusal.
 
@@ -92,7 +92,13 @@ error: ABC is not a key of this project
 hint: this project's keys are DEV and XYZ; add ABC to project.keys in .diskette/config.yml
 ```
 
-With one key, the hint reads `this project's key is DEV; list DEV and ABC under project.keys in .diskette/config.yml`. The check runs inside `mutate` with the other field checks, before the counter is read, so a refusal writes nothing (AC-29). `mint(key)` reads the counters, steps the key's counter until a code is free, and writes the counters back (AC-12). Creating a ticket costs one more small file parse than today.
+With one key, the hint reads:
+
+```
+hint: this project's key is DEV; list DEV and ABC under project.keys in .diskette/config.yml
+```
+
+The check runs inside `mutate` with the other field checks, before the counter is read, so a refusal writes nothing (AC-29). `mint` takes the key, reads the counters, steps the key's counter until a code is free, and writes the counters back (AC-12). Creating a ticket costs one more small file parse than today.
 
 Tests extend the existing create tests in `internal/domain`: a create under each key, the default, a refusal that leaves `.diskette/sequence` unchanged, and two keys counting apart.
 
@@ -104,23 +110,47 @@ Tests extend the renumber tests: a duplicate under a second key, and a foreign k
 
 ### Check and fix
 
-The `sequence` check in `internal/health/health.go` runs `highest` once per key in `Keys()` and reports each key whose counter is below its highest code (AC-16). With one key the message stays `.diskette/sequence is 170, below DEV-0176`; with several it names the key: `.diskette/sequence has ABC at 3, below ABC-0012`. `raise` in `internal/health/fix.go` takes the key from the code the problem names and sets only that key's counter (AC-17); its message names the key when the project has several.
+The `sequence` check in `internal/health/health.go` runs `highest` once per key in `Keys` and reports each key whose counter is below its highest code (AC-16). With one key the message stays as today, and with several it names the key:
+
+```
+.diskette/sequence is 170, below DEV-0176
+.diskette/sequence has ABC at 3, below ABC-0012
+```
+
+ `raise` in `internal/health/fix.go` takes the key from the code the problem names and sets only that key's counter (AC-17); its message names the key when the project has several.
 
 Tests extend `internal/health`: a low counter under a second key, a fix that leaves the other key's counter, and the one-key messages unchanged.
 
 ### Import
 
-`Run` in `internal/importer/importer.go` accepts the tracker's prefix when `HasKey` does (AC-20), in place of the equality check with `project.key`. Its refusal names the keys: with one key it stays `the project key is DEV but the tracker codes start with XYZ`, and with several it reads `the project keys are DEV and ABC but the tracker codes start with XYZ` (AC-21). The plan's `sequence` raises the prefix's counter through the sequence helper (AC-30). Without a config, import initialises the project with the tracker's prefix as today, and `checkEmpty` still allows one import, into a project with no tickets.
+`Run` in `internal/importer/importer.go` accepts the tracker's prefix when `HasKey` does (AC-20), in place of the equality check with `project.key`. Its refusal names the keys; with one key it stays as today, and with several it names them all (AC-21):
+
+```
+the project key is DEV but the tracker codes start with XYZ
+the project keys are DEV and ABC but the tracker codes start with XYZ
+```
+
+ The plan's `sequence` raises the prefix's counter through the sequence helper (AC-30). Without a config, import initialises the project with the tracker's prefix as today, and `checkEmpty` still allows one import, into a project with no tickets.
 
 Tests extend the importer tests: an import whose prefix is a second key, and the refusal with several keys.
 
 ### CLI, MCP and API
 
-- `diskette new` gains `--key`, with the help text `the key the code starts with, one of project.keys in .diskette/config.yml (default project.key)`.
-- `diskette init`'s `--key` help changes to `the default key that new codes start with, such as DEV; list more under project.keys in .diskette/config.yml`.
-- The MCP `ticket_create` arguments in `internal/mcpserver/tools.go` gain `key`, with the field text `the key the code starts with, one of the project's keys; the default key when left out`.
+- `diskette new` gains `--key`, and `diskette init`'s `--key` help changes; the help lines read, in that order:
+
+  ```
+  the key the code starts with, one of project.keys in .diskette/config.yml (default project.key)
+  the default key that new codes start with, such as DEV; list more under project.keys in .diskette/config.yml
+  ```
+
+- The MCP `ticket_create` arguments in `internal/mcpserver/tools.go` gain `key`, with this field text:
+
+  ```
+  the key the code starts with, one of the project's keys; the default key when left out
+  ```
+
 - `createRequest` in `internal/httpserver/writes.go` gains `key`, passed to `Create`.
-- `api.Meta` gains `Keys []string` (`json:"keys"`), filled from `Keys()` in `internal/httpserver/api.go`; `Key` stays `project.key` (AC-1, AC-2).
+- `api.Meta` gains `Keys`, sent as `keys` and filled from the config's `Keys` in `internal/httpserver/api.go`; `Key` stays `project.key` (AC-1, AC-2).
 
 The read-only board is unchanged: a viewer without write access opens no New ticket modal, and the server refuses a create with `forbidden` as today.
 
@@ -134,7 +164,7 @@ Tests extend the `useNewTicketModal` tests: the key resets on open, the menu lis
 
 ### Settings modal
 
-The This board section of `SettingsModal.vue` reads `Diskette, key DEV` today. With more than one key it reads `Diskette, keys DEV (default) and ABC` (AC-27); with one key it is unchanged. The Brand badge keeps showing `meta.key`.
+The This board section of `SettingsModal.vue` reads "Diskette, key DEV" today. With more than one key it reads "Diskette, keys DEV (default) and ABC" (AC-27); with one key it is unchanged. The Brand badge keeps showing `meta.key`.
 
 ### Mockup
 
@@ -144,49 +174,49 @@ A static mockup of the New ticket modal with the Key field, at 1440 px and 390 p
 
 ### VP-1: Config keys (covers AC-1, AC-2, AC-3, AC-4, AC-5)
 
-- **Preconditions:** a scratch project made with `diskette init --key DEV`, and a copy whose config adds `project.keys: [DEV, ABC]`.
-- **Expectations:** the meta endpoint reports the keys; each bad `project.keys` and each SPRINT key is refused with its message; `diskette init --key SPRINT` makes nothing.
-- **Verified when:** `GET /api/v1/meta` returns `"key":"DEV","keys":["DEV"]` for the first project and `"keys":["DEV","ABC"]` for the second, and every refusal prints the message the criterion names, with exit code 1.
+- **Preconditions:** a scratch project made with `diskette init` and the key DEV, and a copy whose `project.keys` lists DEV and ABC.
+- **Expectations:** the meta route reports the keys; each bad `project.keys` and each SPRINT key is refused with its message; `diskette init` with the key SPRINT makes nothing.
+- **Verified when:** the meta route returns key DEV and keys holding DEV alone for the first project, and keys DEV then ABC for the second; every refusal prints the message the criterion names and exits 1.
 
 ### VP-2: Create from the CLI (covers AC-6, AC-7, AC-11, AC-12, AC-29)
 
-- **Preconditions:** the scratch project with keys DEV and ABC, a DEV ticket already filed, and `.diskette/sequence` reading `1`.
-- **Expectations:** `diskette new --key ABC` files ABC-0001, a plain `diskette new` files DEV-0002, and `--key XYZ` is refused with nothing written.
-- **Verified when:** the printed codes are ABC-0001 and DEV-0002, `.diskette/sequence` reads `DEV 2` and `ABC 1` on two lines, and after the refusal the ticket count and `.diskette/sequence` are unchanged.
+- **Preconditions:** the scratch project with keys DEV and ABC, a DEV ticket already filed, and a sequence of 1.
+- **Expectations:** `diskette new` with the key ABC files ABC-0001, a plain `diskette new` files DEV-0002, and the key XYZ is refused with nothing written.
+- **Verified when:** the printed codes are ABC-0001 and DEV-0002, the sequence holds "DEV 2" and "ABC 1" on two lines, and after the refusal the ticket count and the sequence are unchanged.
 
 ### VP-3: Create from MCP and the API (covers AC-8, AC-9, AC-10, AC-11, AC-29)
 
-- **Preconditions:** the two-key scratch project served with `diskette serve --allow-writes`, and `diskette mcp` on the same project.
-- **Expectations:** a create with `key: ABC`, one with no key and one with `key: XYZ` behave on both paths as on the CLI.
-- **Verified when:** each path returns an ABC code, a DEV code and a validation error with the `not a key of this project` message, and the Go tests for both paths pass.
+- **Preconditions:** the two-key scratch project served with `diskette serve`, and its MCP server.
+- **Expectations:** a create with the key ABC, one with no key and one with the key XYZ behave on both paths as on the CLI.
+- **Verified when:** each path returns an ABC code, a DEV code, and a validation error whose message is "XYZ is not a key of this project", and the Go tests for both paths pass.
 
 ### VP-4: Sequence file (covers AC-12, AC-13, AC-14, AC-15)
 
-- **Preconditions:** a one-key project with `.diskette/sequence` reading `176`, and the two-key project.
+- **Preconditions:** a one-key project with a sequence of 176, and the two-key project.
 - **Expectations:** the one-key project keeps a bare number after a create; the first create under ABC rewrites the file in the keyed form, the project's keys in order.
-- **Verified when:** the one-key file reads `177` and a newline after one create, and the two-key file reads `DEV 176` then `ABC 1` after an ABC create; the sequence helper's tests pass.
+- **Verified when:** the one-key file reads 177 and a newline after one create, and the two-key file reads "DEV 176" then "ABC 1" after an ABC create; the sequence helper's tests pass.
 
 ### VP-5: Check and fix (covers AC-16, AC-17)
 
-- **Preconditions:** the two-key project with ABC-0012 on disk and `.diskette/sequence` holding `DEV 2` and `ABC 3`.
-- **Expectations:** check reports ABC's counter only; the fix raises ABC and keeps DEV.
-- **Verified when:** `diskette check` prints one `sequence` problem naming ABC-0012 and exits 1, and after `diskette doctor --fix` the file holds `DEV 2` and `ABC 12` and `diskette check` prints `no problems`.
+- **Preconditions:** the two-key project with ABC-0012 on disk and a sequence holding "DEV 2" and "ABC 3".
+- **Expectations:** the check reports ABC's counter only; the fix raises ABC and keeps DEV.
+- **Verified when:** `diskette check` prints one `sequence` problem naming ABC-0012 and exits 1, and after `diskette doctor --fix` the sequence holds "DEV 2" and "ABC 12" and `diskette check` prints "no problems".
 
 ### VP-6: Renumber keeps the key (covers AC-18, AC-19)
 
 - **Preconditions:** the two-key project with two ticket files sharing the code ABC-0005, and one hand-written XYZ-0001 ticket.
 - **Expectations:** the later ABC-0005 takes ABC's next code; XYZ-0001 takes DEV's next code.
-- **Verified when:** `diskette doctor --fix` reports the duplicate renumbered to an ABC code, and `diskette renumber XYZ-0001` prints a DEV code.
+- **Verified when:** `diskette doctor --fix` reports the duplicate renumbered to an ABC code, and `diskette renumber` on XYZ-0001 prints a DEV code.
 
 ### VP-7: Import (covers AC-20, AC-21, AC-30)
 
 - **Preconditions:** a tracker layout whose codes start with ABC, copied into an empty project with keys DEV and ABC, and into an empty project with keys DEV and XYZ.
 - **Expectations:** the first import keeps the ABC codes and raises ABC's counter; the second is refused with nothing written.
-- **Verified when:** after the first import `diskette list --all` shows the ABC codes and `.diskette/sequence` holds ABC's highest number; the second prints `the project keys are DEV and XYZ but the tracker codes start with ABC` and the project has no tickets.
+- **Verified when:** after the first import, `diskette list` with `--all` shows the ABC codes and the sequence holds ABC's highest number; the second prints "the project keys are DEV and XYZ but the tracker codes start with ABC" and the project has no tickets.
 
 ### VP-8: New ticket modal (covers AC-22, AC-23, AC-24, AC-25, AC-26)
 
-- **Preconditions:** the two-key project and a one-key project served with `diskette serve --allow-writes`, in a real browser, after the user approved the mockup.
+- **Preconditions:** the two-key project and a one-key project served with `diskette serve`, in a real browser, after the user approved the mockup.
 - **Expectations:** the two-key board's modal shows Key beside Epic, set to DEV on every open; Up and Down step it on the closed field; a create with ABC files an ABC code; at 390 px the fields stack; the one-key board's modal shows no Key field.
 - **Verified when:** each expectation is seen in the browser in both themes, with hover, focus and the open menu checked, the page has no sideways scroll at 390 px, and the `useNewTicketModal` tests pass.
 
@@ -194,14 +224,14 @@ A static mockup of the New ticket modal with the Key field, at 1440 px and 390 p
 
 - **Preconditions:** the two-key project and the one-key project, served.
 - **Expectations:** the This board section names both keys and the default on the first, and is unchanged on the second.
-- **Verified when:** the section reads `Diskette, keys DEV (default) and ABC` on the two-key board and `Diskette, key DEV` on the one-key board.
+- **Verified when:** the section reads "Diskette, keys DEV (default) and ABC" on the two-key board and "Diskette, key DEV" on the one-key board.
 
 ### VP-10: Live update (covers AC-28)
 
 - **Preconditions:** the two-key board open in a browser.
-- **Expectations:** a ticket filed with `diskette new --key ABC` in a terminal appears on the board.
+- **Expectations:** a ticket filed with `diskette new` and the key ABC in a terminal appears on the board.
 - **Verified when:** the ABC card shows in its lane within a few seconds, with no reload.
 
 ## Amendments
 
-None yet.
+- 2026-11-20, planning: VP-3 and VP-8 changed from "served with `diskette serve --allow-writes`" to "served with `diskette serve`". The flag opens writes to other devices only together with `--host`; this machine writes without it.
