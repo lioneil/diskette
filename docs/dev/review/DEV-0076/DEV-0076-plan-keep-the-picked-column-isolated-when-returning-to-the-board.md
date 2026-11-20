@@ -74,8 +74,10 @@ The collapsed lanes live in `useBoardView`'s module-level `collapsed` set, which
   - Failure seen: tells whether picking a column opens every lane: `expect(useColumnNavigation().opensAll('todo')).toBe(false)` (expected true to be false), with the function stubbed as `isolated` alone. Now passes under its new name.
   - Failure seen (review fixes): keeps an isolated column isolated when picked from the Planning page, with the reactive route and a navigating `push`, fails at `expect(isolated('todo')).toBe(true)` (expected false to be true) when `goTo` decides the toggle after the push; the earlier plain route mock let that mutant pass.
   - Failure seen (review fixes): offers to show only the column on the Planning page, in `web/tests/Sidebar.test.js`: `expect(todoTitle()).toBe('Show only Todo')` (expected 'Show every column' to be 'Show only Todo'), with the binding reading `isolated`. Now passes.
-- [ ] Repro: the ticket's steps to reproduce, run again in Chrome on a scratch project: the board opens with Review still isolated, and the Review row's tooltip on the Planning page reads "Show only Review".
-- [ ] Happy path still works: on the board, picking the isolated column opens every column with the tooltip "Show every column"; picking another column isolates it; at 390 px the sidebar sheet closes after the pick.
+- [x] Repro: the ticket's steps to reproduce, run again in Chrome on a scratch project: the board opens with Review still isolated, and the Review row's tooltip on the Planning page reads "Show only Review".
+  - at 6b76024, headless Chrome over CDP on the scratch project: on the board, Review picked leaves Review 272 px wide and the other lanes 46 px; on the Planning page the Review row's title reads "Show only Review"; picking Review there opens `/board` with only Review open (272 px, the rest 46 px).
+- [x] Happy path still works: on the board, picking the isolated column opens every column with the tooltip "Show every column"; picking another column isolates it; at 390 px the sidebar sheet closes after the pick.
+  - same run: picking Review again on the board opens every lane (all 272 px) and its title reads "Show every column"; Planning then Backlog opens `/board` with only Backlog open; at 390 px, Planning then Backlog from the sheet closes the sheet (`aria-expanded` false) and shows only Backlog.
 - [x] Regression test passes:
 
   ```
@@ -89,7 +91,7 @@ The collapsed lanes live in `useBoardView`'s module-level `collapsed` set, which
 
 ## User Testing Guide
 
-*Rehearsed 2026-11-20: steps 1 to 6 driven once at 973c65d, 0 steps broke; step 6 reworded to name the Toggle sidebar button. Step 7 added after the review; not yet driven.*
+*Rehearsed 2026-11-20: driven at 973c65d and at 34e36c0, steps 1 to 6 passing; step 6 reworded to name the Toggle sidebar button; a step 7 for the drawer's Discard confirm removed, since the sidebar is inert while a ticket is open. Steps 1 to 6 re-driven at 6b76024: pass.*
 *Needs you: nothing.*
 
 ### Setup
