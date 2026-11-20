@@ -25,26 +25,29 @@
   - Reuse: the `--end` flag text "last day, YYYY-MM-DD; not on a closed sprint" is the shape for `--start`.
   - Tests: `cmd/diskette/testdata/sprints.txtar`; peripheral (text and wiring).
 - Modify: `internal/mcpserver/server.go`: the `sprint_edit` tool's `Description`.
+  - Tests: none; `TestTheToolsAreNineteenAndNoneDeletes` in `internal/mcpserver/server_test.go` checks the tool names only, and no test reads tool descriptions. Peripheral (text).
 - Modify: `internal/mcpserver/tools.go`: the `Start` field's `jsonschema` text on the `sprint_edit` input struct.
   - Reuse: the `End` field's text on the same struct.
   - Tests: `internal/mcpserver/server_test.go` already asserts a validation refusal from `sprint_edit` (around the `sprint_edit with %s` loop); extend it only if one of its cases sends a start to an active sprint.
-- Modify: `web/src/composables/useSprintDialog.js`: `startLocked`, a new `startRequired`, a new module-level `startError`, `open`, `submit`, `takeTheirs`, the returned object and the `@returns` JSDoc.
-  - Reuse: `endLocked`, `endRequired` and `endError` in the same file, line for line.
+- Modify: `web/src/composables/useSprintDialog.js`: `startLocked`, `endLocked` and `endRequired` renamed `isStartLocked`, `isEndLocked` and `isEndRequired` (the naming guide's `is` prefix for booleans), a new `isStartRequired`, a new module-level `startError`, `open`, `submit`, `takeTheirs`, the returned object and the `@returns` JSDoc.
+  - Reuse: `isEndLocked`, `isEndRequired` and `endError` in the same file, line for line.
+  - Shared defaults: the three renamed return keys are read by `SprintDialog.vue` and `web/tests/useSprintDialog.test.js` only (`grep -rn "startLocked\|endLocked\|endRequired" web/src web/tests`); both follow the renames.
   - Composable state: `startError` is a module-level `ref('')` beside `endError`, since the dialog's state is shared by its openers; no watcher, timer or listener is added.
-  - Events and docs: no emit; the `@returns` JSDoc lists `startError` and `startRequired` in the order the object returns them.
+  - Events and docs: no emit; the `@returns` JSDoc lists `startError` and `isStartRequired` in the order the object returns them.
   - Tests: extends `web/tests/useSprintDialog.test.js`; core (it decides what the dialog sends).
   - Layers: web only; the server rules are the domain change above.
-- Modify: `web/src/components/planning/SprintDialog.vue`: the Start `TextField` gains `:required="startRequired"` and `:error-messages="startError"`, and the script destructures both.
-  - Props: `required` and `errorMessages` already come to `TextField` through `makeControlProps`; the End field passes them the same way.
+- Modify: `web/src/components/planning/SprintDialog.vue`: the Start `TextField` gains `:required="isStartRequired"` and `:error-messages="startError"`, and the script destructures both.
+  - Props: `errorMessages` comes to `TextField` from `makeControlProps` (`web/src/props/makeControlProps.js`), and `required` is a `defineProps` key of `TextField.vue` itself; the End field passes both the same way.
   - Reuse: the End `TextField` in the same template.
   - Tier and composition: unchanged container `Grid :columns="2" gap="default"` holding two `TextField` controls.
   - Classes: none added.
   - Icons: none.
-  - Tests: covered through `useSprintDialog.test.js`; the visible states are checked in a real browser (VP-3).
+  - Tests: a new `web/tests/SprintDialog.test.js` mounts the dialog and checks the Start field's bindings (enabled, required mark, message, closed lock), added by the review; the visible states are also checked in a real browser (VP-3).
 - Test: `internal/domain/domain_test.go`: AC-1 to AC-6.
 - Test: `internal/httpserver/writes_test.go`: the API refusal row for a future start on the active sprint.
 - Test: `cmd/diskette/testdata/sprints.txtar`: the CLI saves a past start on the active sprint and refuses a future and a cleared one.
 - Test: `web/tests/useSprintDialog.test.js`: AC-7, AC-8 and the closed-sprint lock.
+- Test: `web/tests/SprintDialog.test.js`: the Start field's bindings on the active, closed and planned sprint.
 
 ## Traceability
 
@@ -107,7 +110,7 @@ The dialog offers Start for the active sprint; testable with `npm --prefix web t
 ### Task 2: `useSprintDialog` and `SprintDialog.vue`
 
 **Kind:** core (it decides what the dialog sends)
-**Breaking cases:** Start and End both cleared on the active sprint must show both messages and send nothing (targets an early return after the first message); a planned sprint with Start cleared must still save the clear (targets a `startRequired` that is true for planned sprints).
+**Breaking cases:** Start and End both cleared on the active sprint must show both messages and send nothing (targets an early return after the first message); a planned sprint with Start cleared must still save the clear (targets a `isStartRequired` that is true for planned sprints).
 
 **Files:**
 
@@ -117,11 +120,11 @@ The dialog offers Start for the active sprint; testable with `npm --prefix web t
 **Interfaces:**
 
 - Consumes: `useSprintWrites().edit(code, edits, hash)`, mocked in the test file as the existing cases do.
-- Produces: `useSprintDialog()` also returns `startError: Ref<string>` and `startRequired: ComputedRef<boolean>`; `startLocked` is true only for a closed sprint.
+- Produces: `useSprintDialog()` also returns `startError: Ref<string>` and `isStartRequired: ComputedRef<boolean>`; `isStartLocked` is true only for a closed sprint.
 
-- [x] **Step 1: Write the failing tests.** In `useSprintDialog.test.js`: the lock test reads `[startLocked, endLocked, startRequired, endRequired]` and expects planned `[false, false, false, false]`, active `[false, false, true, true]`, closed `[true, true, false, false]`; "refuses a cleared Start on the active sprint without sending anything" (`startError` is `Start date is required`, no request); "marks a cleared Start and a cleared End together"; "still saves a cleared Start on a planned sprint"; "sends a changed start on the active sprint with the hash it opened with" (the edits are `{ start: ... }` only); the reopen and Take theirs cases also assert `startError` is cleared.
+- [x] **Step 1: Write the failing tests.** In `useSprintDialog.test.js`: the lock test reads `[isStartLocked, isEndLocked, isStartRequired, isEndRequired]` and expects planned `[false, false, false, false]`, active `[false, false, true, true]`, closed `[true, true, false, false]`; "refuses a cleared Start on the active sprint without sending anything" (`startError` is `Start date is required`, no request); "marks a cleared Start and a cleared End together"; "still saves a cleared Start on a planned sprint"; "sends a changed start on the active sprint with the hash it opened with" (the edits are `{ start: ... }` only); the reopen and Take theirs cases also assert `startError` is cleared.
 - [x] **Step 2: Run them, watch them fail.** `npm --prefix web test -- useSprintDialog`: the lock and Start cases fail.
-- [x] **Step 3: Implement.** In `useSprintDialog.js`, mirror `endLocked`, `endRequired` and `endError` for Start as the spec's Design says; in `SprintDialog.vue`, pass `:required="startRequired"` and `:error-messages="startError"` to the Start field, written in the End field's attribute order.
+- [x] **Step 3: Implement.** In `useSprintDialog.js`, mirror `isEndLocked`, `isEndRequired` and `endError` for Start as the spec's Design says; in `SprintDialog.vue`, pass `:required="isStartRequired"` and `:error-messages="startError"` to the Start field, written in the End field's attribute order.
 - [x] **Step 4: Run them, watch them pass.** `npm --prefix web test`, then `npm --prefix web run lint`.
 - [x] **Step 5: Commit.** `feat(web): edit the active sprint's start in the Edit sprint dialog`
 
@@ -129,7 +132,7 @@ The dialog offers Start for the active sprint; testable with `npm --prefix web t
 
 - [x] **Unit** · `web/tests/useSprintDialog.test.js`: the cases in Step 1.
 - [x] **Feature** · N/A: happy-dom lays nothing out; the dialog is checked in a real browser (Manual below).
-- [ ] **Verification** · Spec VP-3.
+- [x] **Verification** · Spec VP-3.
 
 ##### Manual *(covers VP-3)*
 
@@ -141,12 +144,13 @@ The dialog offers Start for the active sprint; testable with `npm --prefix web t
 6. Edit again, clear Start, Save: expect "Start date is required" under Start and no request in the network panel.
 7. Set Start to tomorrow and Save: expect a toast "start <tomorrow> is after today" and the dialog open with tomorrow's date still typed. Cancel.
 8. Show the closed sprints and open SPRINT-0001's Edit: expect Start and End disabled.
-9. With the page open, run `/tmp/diskette-start sprint edit current --start $(date -d '-4 day' +%F)` in another shell: expect the header to update without a reload.
+9. With the page open, run `/tmp/diskette-start sprint edit current --start $(date -d '-5 day' +%F)` in another shell: expect the header to update without a reload.
 10. Repeat step 4 in the dark theme and at 390 px wide; take a screenshot of the dialog in each theme.
 11. Stop serve with Ctrl+C, then clean up as in Phase 1's Manual step 12.
 
 ## User Testing Guide
 
+*Rehearsed 2026-11-20: driven once, 0 steps corrected and re-driven.*
 *Needs you: nothing.*
 
 ### Setup

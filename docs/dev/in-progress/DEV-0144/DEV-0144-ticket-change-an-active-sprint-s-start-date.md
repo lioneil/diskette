@@ -6,7 +6,7 @@ reporter: lioneil
 labels: [web, cli]
 points: 2
 created: 2026-11-08T22:48:23+08:00
-updated: 2026-11-20T10:30:32+08:00
+updated: 2026-11-20T10:49:20+08:00
 links: {relates: [DEV-0055, DEV-0075, DEV-0079]}
 sprint: SPRINT-0005
 rank: 21639
@@ -60,7 +60,7 @@ The Start field keeps its label. A refusal is announced through the existing toa
 
 #### Components and styling
 
-No new component. `useSprintDialog.js` sets `startLocked` only for a closed sprint, and `startRequired` for an active one, the way `endLocked` and `endRequired` work. No mockup: the dialog looks as it does for a planned sprint.
+No new component. `useSprintDialog.js` sets `isStartLocked` only for a closed sprint, and `isStartRequired` for an active one, the way `isEndLocked` and `isEndRequired` work (the flags take the naming guide's `is` prefix). No mockup: the active sprint's dialog changes only in its Start field, which is enabled and shows the required mark End already shows.
 
 #### Responsive layout
 

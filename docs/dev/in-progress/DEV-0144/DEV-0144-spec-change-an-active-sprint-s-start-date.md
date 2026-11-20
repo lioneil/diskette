@@ -1,10 +1,10 @@
 # Change an active sprint's start date
 
-An active sprint's start date can be changed from the Edit sprint dialog, `diskette sprint edit --start`, the MCP `sprint_edit` tool and `PATCH /api/v1/sprints/{code}`, to any date on or before today and on or before its end. A sprint that began on another day than planned then records the day the work began, and the sprint header, the burndown and the sprint list count from that day. A closed sprint keeps its dates, as today.
+An active sprint's start date can be changed from the Edit sprint dialog, `diskette sprint edit --start`, the MCP `sprint_edit` tool and `PATCH /api/v1/sprints/{code}`, to any date on or before today and on or before its end. A sprint that began on another day than planned then records the day the work began, and the readers of the start count from that day: the Planning page's sprint header (`sprintDays` in `web/src/composables/useSprintDays.js`), the board's Done column when it shows the active sprint (`windowStart` in `web/src/composables/useDoneWindow.js`), and the sprint list. The burndown (DEV-0055, not built yet) will read it too. A closed sprint keeps its dates, as today.
 
 ## Decisions
 
-- **Today is the server's date.** The new start is compared with `s.Now()` formatted as `2006-01-02`, the date `StartSprint` gives an unset start. The dialog sends the typed date and toasts the server's refusal; DEV-0079 owns the browser's own idea of today.
+- **Today is the server's date.** The new start is compared with `s.Now()` formatted as `2006-01-02`, the date `StartSprint` gives an unset start. The dialog sends the typed date and toasts the server's refusal. The browser's own idea of today is DEV-0079's change.
 - **The checks keep today's order, then add the active rules.** The date format is checked first, then "end before start" for any edit that sends a date, then the state rules. For an active sprint whose start changes, a cleared start is refused with "start date is required for an active sprint", then a start after today with "start 2026-11-21 is after today" and the hint "an active sprint has already started". A start after both today and the end therefore gets the end-before-start refusal.
 - **Only a changed start is checked against today.** `StartSprint` keeps a future start that was set while planned, so an active sprint can hold one. Its name, goal and end still change, and sending the start it already has is no change. Rejected: checking the stored start on every edit, which would refuse an end change on such a sprint.
 - **Start gets the End field's treatment from DEV-0075.** In the dialog, for the active sprint, Start is required: it shows the required mark, and a cleared Start shows "Start date is required" under the field and sends nothing, as a cleared End shows "End date is required". The ticket's Additional Information set this, since DEV-0075 shipped first. The after-today and after-end refusals stay the server's and are toasted.
@@ -25,7 +25,7 @@ An active sprint's start date can be changed from the Edit sprint dialog, `diske
 - AC-5: While a sprint is active and its file holds a start after today, when only its name, goal or end is edited, the sprint service shall save the edit. (US-1)
 - AC-6: The sprint service shall change a planned sprint's start and end as it does today, and refuse a changed date on a closed sprint with "SPRINT-0003 is closed" and the hint "a closed sprint keeps its dates". (US-1, US-2)
 - AC-7: When a writer opens the Edit sprint dialog on the active sprint, the dialog shall enable its Start field and mark it required. (US-1)
-- AC-8: If Start is cleared in the Edit sprint dialog on the active sprint, then the dialog shall show "Start date is required" under the field and send nothing. (US-1)
+- AC-8: If Start is empty when the Edit sprint dialog on the active sprint is saved, then the dialog shall show "Start date is required" under the field and send nothing. (US-1)
 - AC-9: If the server refuses a start sent from the Edit sprint dialog, then the dialog shall toast the server's message and stay open with the typed values. (US-1)
 - AC-10: When the Edit sprint dialog opens on a closed sprint, the dialog shall disable its Start and End fields, as today. (US-1)
 - AC-11: The `diskette sprint edit` command, the MCP `sprint_edit` tool and `PATCH /api/v1/sprints/{code}` shall apply AC-1 to AC-6, and the command's long help, its `--start` flag text, the `sprint_edit` description, its `start` field text and the `EditSprint` doc comment shall say that start and end change while a sprint is planned or active. (US-2)
@@ -53,7 +53,7 @@ Tests extend `TestEditSprintChangesTheFieldsEachStateAllows` (the active refusal
 - `internal/cli/sprint.go`, `sprintEditCmd`: `Long` reads "Name and goal change in any state. Start and end change while the sprint is planned or active, and a closed sprint keeps its dates. An active sprint's start and end stay set, and its start stays on or before today. An empty --goal, --start or --end clears the field." The `--start` flag reads "first day, YYYY-MM-DD, or empty to clear; not on a closed sprint", the shape the `--end` flag has.
 - `internal/mcpserver/server.go`: the `sprint_edit` description reads "Change a sprint's name, goal, start or end; a field left out is kept. Name and goal change in any state, and start and end while the sprint is planned or active; an active sprint's start stays on or before today. Send the hash sprint_get returned as expected_hash."
 - `internal/mcpserver/tools.go`: the `sprint_edit` input's `Start` field reads "the first day, YYYY-MM-DD, or empty to clear; not on a closed sprint".
-- `PATCH /api/v1/sprints/{code}` (`internal/httpserver/writes.go`) passes the fields to `EditSprint` and has no text of its own; it follows the domain.
+- `PATCH /api/v1/sprints/{code}` (`editSprint` in `internal/httpserver/writes.go`) passes the fields to `EditSprint` and has no text of its own; it follows the domain.
 
 Tests: `cmd/diskette/testdata/sprints.txtar` turns the active-start refusal into a saved change and adds the after-today and cleared refusals (the after-today case uses a far future start with a far future end, since the script runs on the real clock); `internal/httpserver/writes_test.go` swaps the refusal row for the after-today one; the MCP test file gains a case only if one already covers `sprint_edit` refusals.
 
@@ -67,7 +67,7 @@ The dialog's copy after the change: the title "Edit SPRINT-0005" or "Plan a spri
 
 ### Live updates
 
-Unchanged code: a sprint file change already reaches the Planning page through the events stream, as a changed end does today. AC-12 is checked in the browser.
+Unchanged code: a sprint file change already reaches the Planning page through the events stream, since `onEvent` in `web/src/composables/useLiveUpdates.js` reloads the sprints on every event, as for a changed end today. AC-12 is checked in the browser.
 
 ## Verification Plan
 
@@ -91,4 +91,4 @@ Unchanged code: a sprint file change already reaches the Planning page through t
 
 ## Amendments
 
-None yet.
+- 2026-11-20, review: AC-8 changed from "If Start is cleared in the Edit sprint dialog on the active sprint" to "If Start is empty when the Edit sprint dialog on the active sprint is saved". The dialog requires both dates of an active sprint on every save, as it has required End since DEV-0075, so an active sprint whose file lost its start by a hand edit asks for one before any other change saves; the CLI, MCP and API check only a changed start.
