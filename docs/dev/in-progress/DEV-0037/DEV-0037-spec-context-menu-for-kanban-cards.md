@@ -78,6 +78,7 @@ A kanban card opens a menu of its ticket's actions on a right click, the Menu ke
 - AC-35: If the menu's ticket is deleted, or moves to a hidden lane, while the menu is open, then the board shall close the menu. (US-9)
 - AC-36: When a ticket opens in the drawer while the menu is open, the board shall close the menu. (US-1)
 - AC-37: While the menu is open for a card, the board shall show that card's focus ring, as the approved mockup does. (US-1, US-2)
+- AC-38: If a long press opened the menu, then the menu shall stay open when the touch ends. (US-3)
 
 ## Design
 
@@ -188,7 +189,7 @@ Web only. Every action uses a route that exists: `move`, `edit` with `priority` 
 - **Expectations:** a right click opens the menu at the pointer with no browser menu; the Menu key and Shift+F10 open it under the focused card with focus on Open; Open opens the drawer; Escape closes the menu and returns focus to the card; a ticket opening in the drawer closes the menu; submenus open and close with the keys of AC-28; the roles and ARIA states are as AC-31 says.
 - **Verified when:** `useTicketContextMenu.test.js` and `KanbanCard.test.js` pass with a case per criterion, and in the browser each outcome is seen, the roles in the accessibility tree.
 
-### VP-2: Long press on a touch screen (covers AC-3, AC-4, AC-5, AC-6, AC-7)
+### VP-2: Long press on a touch screen (covers AC-3, AC-4, AC-5, AC-6, AC-7, AC-38)
 
 - **Preconditions:** `useLongPress.test.js`; the scratch board in a browser with touch emulation, at 390 px and at 1440 px.
 - **Expectations:** a still 500 ms touch opens the sheet at 390 px and the menu at the touch point at 1440 px; the card stays in place, the ticket stays closed and no browser long press menu shows; a touch that moves 10 px or more early drags or scrolls as today.
@@ -242,3 +243,4 @@ Web only. Every action uses a route that exists: `move`, `edit` with `priority` 
 - 2026-11-20, review: AC-17 changed from "put focus on the card in its new place and scroll it into sight" to add "as soon as the card shows there" and the collapsed lane's collapse button. Focus waited for the server and was then taken from wherever the user had gone, and a collapsed lane draws no card to focus.
 - 2026-11-20, review: AC-31 changed to name the menu "Actions for CODE", as the approved mockup does, so a screen reader hears which ticket the menu acts on.
 - 2026-11-20, review: Design of useLongPress changed from "a drag start clears it" to SortableJS taking the same 10 px as `fallbackTolerance`. SortableJS 1.15.7 starts a touch drag on any move after its 150 ms delay, so a finger trembling a few pixels would drag and never open the menu.
+- 2026-11-21, implementation: AC-38 added. In touch emulation at 390 px the mouse events a browser sends after the finger lifts reached the sheet's scrim and closed the menu the long press had opened.
