@@ -94,7 +94,7 @@ Confidence notes: the sheet's focus order (Task 3) rests on the sheet's `props.o
 | US-7 | AC-1, AC-21 | VP-1, VP-3 | Task 4, `web/tests/usePlanningEpicsAnnouncement.test.js` |
 | US-8 | AC-27 | VP-5 | Task 6, `web/tests/PlanningEpics.test.js`, User Testing Guide step 16 |
 | US-9 | AC-28 | VP-5 | Task 5, `web/tests/useShortcutTable.test.js`, User Testing Guide step 12 |
-| US-10 | AC-29, AC-30, AC-31, AC-32, AC-33, AC-34, AC-35, AC-36, AC-37, AC-38 | VP-6 | Task 7, `web/tests/PlanningMainWindow.test.js`, User Testing Guide steps 17 to 20 |
+| US-10 | AC-29, AC-30, AC-31, AC-32, AC-33, AC-34, AC-35, AC-36, AC-37, AC-38 | VP-6 | Task 7, `web/tests/PlanningMainWindow.test.js`, User Testing Guide steps 17 to 22 |
 
 ## Phase 1: Search the Epics card
 
@@ -439,6 +439,10 @@ PageHeader (sticky, wrap)
 7. Resize to 1100 px and to 390 px and repeat steps 4 to 6 at each; expect the layouts of the approved mockup and no sideways scroll.
 8. Cleanup: stop the server with Ctrl+C and `rm -rf /tmp/planning-header-check`.
 
+### Review fixes
+
+The whole-branch review (2026-11-21, `progress/final-review.md`) found five Important and eleven Minor issues; the spec's Amendments record the behaviour they changed (AC-35, AC-37 to AC-40). The fixes, in commits `cb3f23a` to `0b87c86`, added `web/src/components/planning/PlanningHeader.vue` (the page header, extracted from `PlanningMainWindow.vue`) and `web/src/components/planning/PlanningEpicsHeader.vue` (the card's header row, extracted from `PlanningEpics.vue`), and `web/tests/PlanningEpicsSheet.test.js`. Left as they are: Escape after every epic is removed mid-search leaves focus on the page, and the header heights are 1 to 2 px under the mockup's numbers because the real controls are 32 px.
+
 ## User Testing Guide
 
 *Needs you: Setup step 4 and Walkthrough step 16 (a second device on your network, for the read-only viewer), and approving the Planning header mockup before Phase 2.*
@@ -493,6 +497,8 @@ PageHeader (sticky, wrap)
 18. US-10: click on a sprint row, then press `/`. Expect the field across the whole page header with the caret in it, and the Epics card's header still closed. Type `coupon`: only "Coupon rounding off by one cent" shows in the backlog, and a pause announces "1 ticket matches".
 19. US-10: press Tab out of the field, then press `G` then `B`, and `G` then `P`. Expect the page header's field open with `coupon`. Click in it and press Escape: the header comes back with the focus on the magnifier.
 20. US-10: narrow the window to 1100 px and then to 390 px; at each, press `/`, expect the one-row field of the approved mockup and no sideways scroll, and press Escape.
+21. US-6 and US-10: set the window to 800 px wide. Press `/`, type `c`, and press Tab to leave the field: the page header stays open with `c`. Press Shift+F: the Epics sheet opens with its field focused. Press Escape twice. Expect the sheet closed and the focus back in the page header's field, which still holds `c`. Press Escape: the page header closes.
+22. US-10: press Shift+F, then Down to move to the first epic in the sheet, and press `/`. Expect nothing to change behind the sheet. Press Escape: the sheet closes, the page header is still closed, and the focus is on the Epics button.
 
 ### Cleanup
 
