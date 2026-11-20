@@ -1,6 +1,6 @@
 <script setup>
 /** A ticket's card in a lane: its type, code, points, title, labels, sprint, counts and assignee, linking to the ticket. */
-import { computed } from 'vue';
+import { computed, useTemplateRef } from 'vue';
 import Badge from '@/components/feedback/Badge.vue';
 import Block from '@/components/containers/Block.vue';
 import CountStat from './CountStat.vue';
@@ -16,7 +16,10 @@ import Sheet from '@/components/containers/Sheet.vue';
 import TypeGlyph from '@/components/ticket/TypeGlyph.vue';
 import VisuallyHidden from '@/components/display/VisuallyHidden.vue';
 import { useAvatar } from '@/composables/useAvatar.js';
+import { useComponentElement } from '@/composables/useComponentElement.js';
+import { useContextMenu } from '@/composables/useContextMenu.js';
 import { useFormat } from '@/composables/useFormat.js';
+import { useTicketContextMenu } from '@/composables/useTicketContextMenu.js';
 import { useTicketRoute } from '@/composables/useTicketRoute.js';
 
 const props = defineProps({
@@ -28,6 +31,11 @@ const { code } = useTicketRoute();
 const { cap, count } = useFormat();
 const { name } = useAvatar(() => props.ticket.assignee);
 
+const cardRef = useTemplateRef('card');
+const element = useComponentElement(cardRef);
+const { menuFor } = useTicketContextMenu();
+const { onContextmenu, onKeydown } = useContextMenu(() => menuFor(props.ticket.code), element);
+
 const selected = computed(() => code.value === props.ticket.code);
 /** The ticket's points as a phrase, "1 point" or "3 points", for the badge's tooltip and the card's name. */
 const pointsLabel = computed(() => count(props.ticket.points, 'point'));
@@ -36,12 +44,15 @@ const pointsLabel = computed(() => count(props.ticket.points, 'point'));
 <template>
   <ListItem :data-code="ticket.code">
     <Sheet
+      ref="card"
       tag="router-link"
       :to="`/board/${ticket.code}`"
       border
       rounded="small"
       :class="['kanban-card', { 'kanban-card-selected': selected }]"
       :data-card="ticket.code"
+      @contextmenu="onContextmenu"
+      @keydown="onKeydown"
     >
       <Flex direction="column" gap="small">
         <Flex align="center" justify="space-between" gap="small" class="kanban-card-top">
