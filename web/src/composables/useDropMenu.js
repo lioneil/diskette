@@ -358,7 +358,26 @@ export const useDropMenu = (props, onPick, panel, onStep, subPanel = ref(null)) 
     else if (e.key === 'ArrowLeft' && (inSub || (isPhone.value && sub.value >= 0))) closeSub(true);
     else if (item?.submenu && ['ArrowRight', 'Enter', ' '].includes(e.key)) openSub(props.items.indexOf(item));
     else if (item?.back && ['Enter', ' '].includes(e.key)) closeSub(true);
-    else return;
+    else if (e.key.length === 1 && e.key !== ' ' && !e.ctrlKey && !e.altKey && !e.metaKey) {
+      // Typing jumps to the next row, after the focused one and wrapping, whose label starts with the letter. The event
+      // stops here so no board shortcut runs while the menu is open.
+      const items = (inSub ? (props.items[sub.value]?.submenu ?? []) : view.value).filter(
+        (it) => !it.separator && !it.heading,
+      );
+      const typed = e.key.toLowerCase();
+      for (let step = 1; step <= list.length; step++) {
+        const at = (Math.max(i, -1) + step) % list.length;
+        if (
+          String(items[at]?.[props.itemTitle] ?? '')
+            .toLowerCase()
+            .startsWith(typed)
+        ) {
+          focusRow(at, list);
+          break;
+        }
+      }
+      e.stopPropagation();
+    } else return;
     if (e.key !== 'Tab') e.preventDefault();
   };
 

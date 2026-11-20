@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 import { createApp, h, nextTick, shallowRef } from 'vue';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import DropMenu from '@/components/containers/DropMenu.vue';
 
 let app;
@@ -270,5 +270,21 @@ describe('DropMenu submenu glyphs', () => {
     expect(rows[1].querySelector('.drop-menu-row-lead .status-dot')).not.toBeNull();
     expect(rows[1].classList.contains('drop-menu-row-phone')).toBe(true);
     expect(body.querySelector('.drop-menu-submenu')).toBeNull();
+  });
+});
+
+describe('DropMenu typed letters', () => {
+  it('runs no document shortcut for a typed letter in an open menu', async () => {
+    const body = await open([
+      { key: 'open', label: 'Open' },
+      { key: 'copy', label: 'Copy link' },
+    ]);
+    const spy = vi.fn();
+    document.addEventListener('keydown', spy);
+    document.activeElement.dispatchEvent(new KeyboardEvent('keydown', { key: 'c', bubbles: true, cancelable: true }));
+    document.activeElement.dispatchEvent(new KeyboardEvent('keydown', { key: '/', bubbles: true, cancelable: true }));
+    document.removeEventListener('keydown', spy);
+    expect(spy).not.toHaveBeenCalled();
+    expect(document.activeElement).toBe(body.querySelectorAll('[role^="menuitem"]')[1]);
   });
 });
