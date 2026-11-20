@@ -82,7 +82,8 @@ describe('TicketContextMenu', () => {
     row.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }));
     await vi.waitFor(() => expect(document.querySelectorAll('[role="menuitemradio"]').length).toBeGreaterThan(0));
     const radios = [...document.querySelectorAll('[role="menuitemradio"]')];
-    expect(radios.some((r) => r.querySelector('[data-priority-mark], .priority-mark, svg'))).toBe(true);
+    expect(radios.length).toBeGreaterThan(0);
+    for (const r of radios) expect(r.querySelector('[data-component="PriorityMark"]')).not.toBeNull();
   });
 
   it('ticks the new priority when the ticket changes while the menu is open', async () => {

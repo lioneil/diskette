@@ -158,6 +158,36 @@ describe('useLongPress', () => {
     expect(e.preventDefault).not.toHaveBeenCalled();
   });
 
+  it('a fired press with no click after it passes a later click untouched 400 ms after its pointer lifts', () => {
+    press.onPointerdown(touch());
+    vi.advanceTimersByTime(500);
+    press.onPointerup(touch());
+    vi.advanceTimersByTime(400);
+    const e = { preventDefault: vi.fn(), stopPropagation: vi.fn() };
+    press.onClickCapture(e);
+    expect(e.preventDefault).not.toHaveBeenCalled();
+    expect(e.stopPropagation).not.toHaveBeenCalled();
+  });
+
+  it('still swallows the click that follows the lift of a fired press within 400 ms', () => {
+    press.onPointerdown(touch());
+    vi.advanceTimersByTime(500);
+    press.onPointerup(touch());
+    vi.advanceTimersByTime(5);
+    const e = { preventDefault: vi.fn(), stopPropagation: vi.fn() };
+    press.onClickCapture(e);
+    expect(e.preventDefault).toHaveBeenCalledTimes(1);
+  });
+
+  it('stops swallowing when the scope stops', () => {
+    press.onPointerdown(touch());
+    vi.advanceTimersByTime(500);
+    scope.stop();
+    const e = { preventDefault: vi.fn(), stopPropagation: vi.fn() };
+    press.onClickCapture(e);
+    expect(e.preventDefault).not.toHaveBeenCalled();
+  });
+
   it('clears its timer when the scope stops', () => {
     press.onPointerdown(touch());
     scope.stop();

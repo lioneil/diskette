@@ -1,5 +1,5 @@
 // @vitest-environment happy-dom
-import { effectScope, nextTick, ref } from 'vue';
+import { effectScope, nextTick, reactive, ref } from 'vue';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 const route = await vi.hoisted(async () => {
@@ -36,7 +36,7 @@ const ticket = (code, extra = {}) => ({
   priority: 'Medium',
   assignee: '',
   path: `docs/dev/todo/${code}/${code}.md`,
-  rank: code,
+  rank: Number(code.slice(-4)) * 1024,
   ...extra,
 });
 
@@ -52,9 +52,9 @@ async function load({ canWrite = true, tickets } = {}) {
     team: [{ handle: 'ana' }, { handle: 'ben' }],
   };
   useBoard().tickets.value = tickets ?? [
-    ticket('ABC-0001', { rank: 'a' }),
-    ticket('ABC-0002', { rank: 'b' }),
-    ticket('ABC-0003', { rank: 'c' }),
+    ticket('ABC-0001'),
+    ticket('ABC-0002'),
+    ticket('ABC-0003'),
   ];
   const { useTicketContextMenu } = await import('@/composables/useTicketContextMenu.js');
   const menu = useTicketContextMenu();
@@ -157,11 +157,11 @@ describe('the ticket menu items', () => {
   it('disables top for the first card and bottom for the last, among every card of the lane even while a filter hides some, and ignoring an epic the board hides', async () => {
     const { menu, useBoard } = await load({
       tickets: [
-        ticket('ABC-0000', { type: 'epic', rank: '0' }),
-        ticket('ABC-0001', { rank: 'a' }),
-        ticket('ABC-0002', { rank: 'b' }),
-        ticket('ABC-0003', { rank: 'c' }),
-        ticket('ABC-0004', { rank: 'd', column: 'done' }),
+        ticket('ABC-0000', { type: 'epic' }),
+        ticket('ABC-0001'),
+        ticket('ABC-0002'),
+        ticket('ABC-0003'),
+        ticket('ABC-0004', { column: 'done' }),
       ],
     });
     const { useBoardView } = await import('@/composables/useBoardView.js');
@@ -214,7 +214,7 @@ describe('the ticket menu items', () => {
 describe('picking an item', () => {
   async function pick(key, code = 'ABC-0002', options) {
     const loaded = await load(options);
-    loaded.menu.showFor(code, document.body, document.body);
+    loaded.menu.menuFor(code).show(document.body, document.body);
     loaded.menu.pick(key);
     await nextTick();
     await nextTick();
@@ -236,6 +236,20 @@ describe('picking an item', () => {
   it("moves to the bottom with the count of the lane's other cards", async () => {
     await pick('bottom', 'ABC-0001');
     expect(api.moveTicket).toHaveBeenCalledWith('ABC-0001', 'todo', 2, false);
+  });
+
+  it('moves to the bottom past a hidden epic ranked inside the lane, so the card shows last', async () => {
+    api.moveTicket.mockReturnValueOnce(new Promise(() => {}));
+    const { useBoard } = await pick('bottom', 'ABC-0001', {
+      tickets: [ticket('ABC-0001'), ticket('ABC-0002'), ticket('ABC-0009', { type: 'epic', rank: 3072 }), ticket('ABC-0003')],
+    });
+    const { useBoardEpics } = await import('@/composables/useBoardEpics.js');
+    const { isOnBoard } = useBoardEpics();
+    expect(api.moveTicket).toHaveBeenCalledWith('ABC-0001', 'todo', 3, false);
+    const shown = useBoard()
+      .ordered.value.filter((t) => t.column === 'todo' && isOnBoard(t))
+      .map((t) => t.code);
+    expect(shown).toEqual(['ABC-0002', 'ABC-0003', 'ABC-0001']);
   });
 
   it('sets a priority and says so', async () => {
@@ -276,7 +290,7 @@ describe('picking an item', () => {
     api.moveTicket.mockRejectedValueOnce(Object.assign(new Error('Server error'), { status: 500 }));
     const { menu } = await load();
     const board = (await import('@/composables/useBoard.js')).useBoard();
-    menu.showFor('ABC-0002', document.body, document.body);
+    menu.menuFor('ABC-0002').show(document.body, document.body);
     menu.pick('lane:done');
     await vi.waitFor(() => expect(api.moveTicket).toHaveBeenCalled());
     const { useToast } = await import('@/composables/useToast.js');
@@ -284,19 +298,70 @@ describe('picking an item', () => {
     expect(board.tickets.value.find((t) => t.code === 'ABC-0002').column).toBe('todo');
   });
 
-  it('focuses the card in its new place after a move', async () => {
-    const { menu } = await load();
-    document.body.innerHTML = `
-      <div data-column="in-progress"><div data-code="ABC-0002"><button data-card="ABC-0002"></button></div></div>`;
-    const card = document.querySelector('[data-card="ABC-0002"]');
-    menu.showFor('ABC-0002', document.body, document.body);
-    menu.pick('lane:in-progress');
-    await vi.waitFor(() => expect(document.activeElement).toBe(card));
+  describe('focus after a move', () => {
+    const lane = (name, inner) => `
+      <section data-kanban-column><button data-column-toggle></button>
+        <div data-column="${name}">${inner}</div>
+      </section>`;
+    const card = '<div data-code="ABC-0002"><button data-card="ABC-0002"></button></div>';
+
+    // Starts a move to in-progress whose request stays pending until `release` is called.
+    async function startMove(html) {
+      let release;
+      api.moveTicket.mockReturnValueOnce(
+        new Promise((resolve) => {
+          release = () => resolve({ code: 'ABC-0002', column: 'in-progress', hash: 'h' });
+        }),
+      );
+      const loaded = await load();
+      document.body.innerHTML = html;
+      loaded.menu.menuFor('ABC-0002').show(document.body, document.body);
+      loaded.menu.pick('lane:in-progress');
+      return { ...loaded, release };
+    }
+
+    it('puts focus on the card before the request settles', async () => {
+      const { release } = await startMove(lane('in-progress', card));
+      await vi.waitFor(() => expect(api.moveTicket).toHaveBeenCalled());
+      await vi.waitFor(() => expect(document.activeElement).toBe(document.querySelector('[data-card="ABC-0002"]')));
+      release();
+    });
+
+    it('keeps focus on a control the user moved to while the request is pending', async () => {
+      const { release } = await startMove(lane('in-progress', card) + '<input id="filter">');
+      await vi.waitFor(() => expect(api.moveTicket).toHaveBeenCalled());
+      await vi.waitFor(() => expect(document.activeElement).toBe(document.querySelector('[data-card="ABC-0002"]')));
+      const input = document.querySelector('#filter');
+      input.focus();
+      release();
+      await new Promise((resolve) => setTimeout(resolve, 20));
+      expect(document.activeElement).toBe(input);
+    });
+
+    it('takes focus back after the request settles when focus fell to the page', async () => {
+      const { release } = await startMove(lane('in-progress', card));
+      await vi.waitFor(() => expect(api.moveTicket).toHaveBeenCalled());
+      await vi.waitFor(() => expect(document.activeElement).toBe(document.querySelector('[data-card="ABC-0002"]')));
+      document.querySelector('[data-card="ABC-0002"]').blur();
+      release();
+      await vi.waitFor(() => expect(document.activeElement).toBe(document.querySelector('[data-card="ABC-0002"]')));
+    });
+
+    it("puts focus on a collapsed lane's toggle, since its cards are not drawn", async () => {
+      const loaded = await load();
+      const { useBoardView } = await import('@/composables/useBoardView.js');
+      useBoardView().collapsed.add('in-progress');
+      document.body.innerHTML = lane('in-progress', '') + lane('todo', card);
+      loaded.menu.menuFor('ABC-0002').show(document.body, document.body);
+      loaded.menu.pick('lane:in-progress');
+      const toggle = document.querySelector('[data-column="in-progress"]').closest('section').querySelector('[data-column-toggle]');
+      await vi.waitFor(() => expect(document.activeElement).toBe(toggle));
+    });
   });
 
   it('runs a pick a tick later, after the menu has returned focus', async () => {
     const { menu } = await load();
-    menu.showFor('ABC-0002', document.body, document.body);
+    menu.menuFor('ABC-0002').show(document.body, document.body);
     menu.pick('copy-link');
     expect(clipboard.copyTicketLink).not.toHaveBeenCalled();
     await nextTick();
@@ -316,7 +381,7 @@ describe('archiving and deleting', () => {
     ask.mockResolvedValueOnce(answer);
     const { menu } = await load();
     document.body.innerHTML = lane(codes);
-    menu.showFor('ABC-0002', document.body, document.body);
+    menu.menuFor('ABC-0002').show(document.body, document.body);
     menu.pick(key);
     await nextTick();
     await vi.waitFor(() => expect(ask).toHaveBeenCalled());
@@ -341,16 +406,32 @@ describe('archiving and deleting', () => {
 
 describe('the registered menu', () => {
   it('opens the registered menu for a ticket and clears it when the scope stops', async () => {
-    const { menu } = await load();
-    const shown = { show: vi.fn(), open: false };
+    const { useTicketContextMenu } = await load().then(() => import('@/composables/useTicketContextMenu.js'));
+    const shown = { show: vi.fn(), open: false, hide: vi.fn() };
     const own = effectScope();
-    own.run(() => menu.register(ref(shown)));
+    const menu = own.run(() => useTicketContextMenu(ref(shown)));
     const el = document.createElement('button');
     menu.menuFor('ABC-0001').show(el, el, { x: 1, y: 2 });
     expect(shown.show).toHaveBeenCalledWith(el, el, { x: 1, y: 2 });
     expect(menu.current.value).toBe('ABC-0001');
     own.stop();
-    menu.showFor('ABC-0001', el);
+    menu.menuFor('ABC-0001').show(el);
     expect(shown.show).toHaveBeenCalledTimes(1);
+  });
+
+  it('says whether the menu is open for a code', async () => {
+    const { useTicketContextMenu } = await load().then(() => import('@/composables/useTicketContextMenu.js'));
+    const shown = reactive({ show: vi.fn(), open: false, hide: vi.fn() });
+    const own = effectScope();
+    const menu = own.run(() => useTicketContextMenu(ref(shown)));
+    const el = document.createElement('button');
+    menu.menuFor('ABC-0001').show(el);
+    expect(menu.isOpenFor('ABC-0001')).toBe(false);
+    shown.open = true;
+    expect(menu.isOpenFor('ABC-0001')).toBe(true);
+    expect(menu.isOpenFor('ABC-0002')).toBe(false);
+    shown.open = false;
+    expect(menu.isOpenFor('ABC-0001')).toBe(false);
+    own.stop();
   });
 });
