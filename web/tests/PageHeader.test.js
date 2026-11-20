@@ -7,8 +7,8 @@ let app;
 const root = document.createElement('div');
 
 // Mounts the header with the props and a button in its slot, and returns the header element.
-function render(props) {
-  app = createApp({ render: () => h(PageHeader, props, { default: () => h('button', 'Tool') }) });
+function render(props, slotText = 'Tool') {
+  app = createApp({ render: () => h(PageHeader, props, { default: () => h('button', slotText) }) });
   app.mount(root);
   return root.querySelector('header');
 }
@@ -21,6 +21,12 @@ describe('PageHeader', () => {
     const row = header.querySelector('.page-header-row');
     expect([...row.children].map((el) => el.tagName)).toEqual(['H1', 'BUTTON']);
     expect(row.querySelector('h1').textContent).toBe('Board');
+  });
+
+  it('draws no heading without a title', () => {
+    const header = render({}, 'Board');
+    expect(header.querySelector('h1')).toBeNull();
+    expect(header.textContent).toBe('Board');
   });
 
   it('has neither modifier class by default', () => {
