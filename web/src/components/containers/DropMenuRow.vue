@@ -171,10 +171,10 @@ defineProps({
   color: var(--text-dim);
 }
 
-/* The row's padding adds 14px, which brings the whole row to 44px */
 .drop-menu-row-phone {
   font-size: var(--fs-base);
 }
+/* The row's padding adds 14px, which brings the whole row to 44px */
 .drop-menu-row-phone .drop-menu-row-content {
   min-height: 30px;
 }

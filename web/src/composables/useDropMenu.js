@@ -6,10 +6,10 @@ import { useMediaQuery } from '@/composables/useMediaQuery.js';
 import { useStepSelect } from '@/composables/useStepSelect.js';
 
 const OPEN_DELAY = 100;
-
-// Whether an item has a glyph for the leading slot.
-const hasLead = (it) => !!(it.handle || it.nobody || it.glyph || it.type || it.prio || it.dot || it.icon);
 const CLOSE_DELAY = 200;
+
+/** Whether an item has a glyph for the leading slot. */
+const hasLead = (it) => !!(it.handle || it.nobody || it.glyph || it.type || it.prio || it.dot || it.icon);
 
 /**
  * One item of a menu. A separator has no other member; a back row and the items of a submenu are made by the menu
@@ -54,7 +54,9 @@ const CLOSE_DELAY = 200;
  * 200 ms unless the pointer reaches the submenu panel first.
  *
  * @param {{ items?: MenuItem[], itemTitle: string, itemValue: string, role?: string, name?: string, keepOpen?: boolean, openOnArrow?: boolean }} props - The menu's props: its items,
- *   the keys of an item that hold its text and its identity, the role of its items, the name a screen reader hears with a new choice, whether it stays open after a pick, and whether Down alone opens it from the closed trigger and the arrows do not step the choice.
+ *   the keys of an item that hold its text and its identity, the role of its items, the name a screen reader hears
+ *   with a new choice, whether it stays open after a pick, and whether Down alone opens it from the closed trigger
+ *   and the arrows do not step the choice.
  * @param {(key: string) => void} onPick - Called with the key of the item chosen.
  * @param {import('vue').Ref} panel - The menu's element once it is open.
  * @param {(key: string) => void} [onStep] - Called with the new key when the arrows step a closed radio menu.
@@ -86,8 +88,8 @@ const CLOSE_DELAY = 200;
  *   when given), the function that closes it without returning focus, the function that opens or closes it from its
  *   trigger's event, the function that picks an item by its index in the panel's list, the function that picks a
  *   child of the open submenu, the keydown handler of the panel, the keydown handler of the trigger, whether any row
- *   has a glyph for the leading slot (a menu with none drops the slot), whether any row of the open submenu has one, whether the window is at phone width, what the
- *   main panel lists (the items, or on a phone with a submenu open, a back row and the submenu's items), the rows of
+ *   has a glyph for the leading slot (a menu with none drops the slot), whether any row of the open submenu has one,
+ *   whether the window is at phone width, what the main panel lists (the items, or on a phone with a submenu open, a back row and the submenu's items), the rows of
  *   the main panel and of the open submenu, read through the item keys, the index of
  *   the item whose submenu is open (or -1), the second panel's position and side, the function that opens a submenu,
  *   the function that closes it, the pointer handler for an item, and the pointer handler for the submenu panel,
@@ -103,7 +105,7 @@ export const useDropMenu = (props, onPick, panel, onStep, subPanel = ref(null)) 
   const hasGlyph = computed(() => props.items.some(hasLead));
   // The index of the item whose submenu is open, or -1.
   const sub = ref(-1);
-  // Whether any row of the open submenu has a glyph, which the submenu's rows answer as the main panel's do.
+  // Whether any row of the open submenu has a glyph for the leading slot, as hasGlyph says for the main panel.
   const subHasGlyph = computed(() => (props.items[sub.value]?.submenu ?? []).some(hasLead));
   const subPos = ref({ top: 0, left: 0, side: 'right' });
   // What the main panel lists: the items, or on a phone with a submenu open, a back row and the submenu's items.
