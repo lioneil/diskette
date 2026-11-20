@@ -1,6 +1,8 @@
 // @vitest-environment happy-dom
 import { createApp, h, nextTick } from 'vue';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { usePlanningEpics } from '@/composables/usePlanningEpics.js';
+import { usePlanningEpicsSheetState } from '@/composables/usePlanningEpicsSheetState.js';
 import { usePlanningEpicsLayout } from '@/composables/usePlanningEpicsLayout.js';
 
 let observers;
@@ -100,6 +102,26 @@ describe('the width of the Planning main area', () => {
     layout.closeSheet({ restoreFocus: true });
     await nextTick();
     expect(document.activeElement).toBe(button);
+  });
+
+  it('empties the epics query when the sheet closes', async () => {
+    mount();
+    const { query } = usePlanningEpics();
+    layout.openSheet();
+    query.value = 'abc';
+    await nextTick();
+    layout.onSheetClose(true);
+    await nextTick();
+    expect(query.value).toBe('');
+  });
+
+  it('writes the shared width', () => {
+    mount();
+    const { wide } = usePlanningEpicsSheetState();
+    resize(1023);
+    expect(wide.value).toBe(false);
+    resize(1024);
+    expect(wide.value).toBe(true);
   });
 
   it('stays wide with no observer or no #main', () => {
