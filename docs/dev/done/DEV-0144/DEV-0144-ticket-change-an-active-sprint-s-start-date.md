@@ -6,10 +6,11 @@ reporter: lioneil
 labels: [web, cli]
 points: 2
 created: 2026-11-08T22:48:23+08:00
-updated: 2026-11-20T10:53:52+08:00
+updated: 2026-11-20T13:27:42+08:00
 links: {relates: [DEV-0055, DEV-0075, DEV-0079]}
 sprint: SPRINT-0005
 rank: 21639
+resolved: 2026-11-20T13:27:42+08:00
 ---
 
 An active sprint's start date can be changed, from the board's Edit sprint dialog, the CLI, MCP and the API, so a sprint that began on another day than planned records the day it really began. Requested by the user on 2026-11-08.
