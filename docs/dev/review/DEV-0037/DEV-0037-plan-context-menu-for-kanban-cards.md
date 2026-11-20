@@ -338,7 +338,7 @@ Item keys: `open`, `move-to` (submenu, children `lane:NAME`), `top`, `bottom`, `
 
 - [x] **Unit** · `web/tests/useFieldSaid.test.js` (the nine texts); `web/tests/useTicketContextMenu.test.js` (items, picks, no-write picks, refused write, focus); `web/tests/TicketContextMenu.test.js` (roles, live ticks, closing); `web/tests/KanbanCard.test.js` (right click, Menu, Shift+F10); `web/tests/useShortcutTable.test.js` and `web/tests/KeyCombo.test.js` (the row and `or`).
 - [x] **Feature** · N/A: the board's feature path is the composable plus the component, tested above with the real `DropMenu`; the browser pass is the Manual below.
-- [ ] **Verification** · VP-1, VP-3, VP-4, VP-5, VP-6 (the shortcuts row), VP-7 at 1440 px, VP-8 (tick only after Verified when holds; use the `verification` skill). VP-7 at 390 px and the touch part of VP-2 wait for Phase 3.
+- [x] **Verification** · Verified 2026-11-20 and 2026-11-21 at 1d0d3fd, then after the review fixes at 233adc5, in Chromium at 1440 and 390 px in both themes (progress/phase-2-verification.md, progress/fix-report.md, progress/rehearsal.md). AC-1, AC-2, AC-10, AC-27, AC-28, AC-31, AC-36: pass (VP-1); AC-8, AC-9, AC-11, AC-13, AC-15, AC-16, AC-18, AC-20: pass (VP-3); AC-12, AC-14, AC-17, AC-19, AC-21, AC-22, AC-23: pass (VP-4); AC-24, AC-25, AC-26: pass (VP-5); AC-33: pass (VP-6); AC-37: pass (VP-7); AC-34, AC-35: pass (VP-8). Bar: VP-1, VP-3, VP-4, VP-5, VP-6 (the shortcuts row), VP-7 at 1440 px, VP-8 (tick only after Verified when holds; use the `verification` skill). VP-7 at 390 px and the touch part of VP-2 wait for Phase 3.
 
   ```
   cd /storage/development/lioneil/diskette/web
@@ -358,7 +358,7 @@ Item keys: `open`, `move-to` (submenu, children `lane:NAME`), `top`, `bottom`, `
 1. Run the User Testing Guide's Setup steps 1 to 3 and open http://127.0.0.1:7799/board at 1440 px.
 2. Right-click ABC-0003. Expect the menu at the pointer and no browser menu; focus on Open.
 3. Press Escape. Expect focus on ABC-0003's card. Press Shift+F10: the menu opens under the card.
-4. Open Priority with Right; pick Low. Expect the card's priority mark to change at once and the toast "ABC-0003 priority set to Low". Run `/storage/development/lioneil/diskette/diskette show ABC-0003` in the scratch project and expect `Low`.
+4. Open Priority with Right; pick Critical. Expect the card's priority mark to change at once and the toast "ABC-0003 priority set to Critical". Run `/storage/development/lioneil/diskette/diskette show ABC-0003` in the scratch project and expect `Critical`.
 5. Open the menu, Move to, pick Review. Expect ABC-0003 in Review, focus on it, and the toast "Moved ABC-0003 to review".
 6. With the menu open on ABC-0004, run `/storage/development/lioneil/diskette/diskette edit ABC-0004 --priority Critical` in a second shell. Expect the tick in an open Priority submenu to move to Critical. Then run `/storage/development/lioneil/diskette/diskette delete ABC-0004 --hard --yes`; expect the menu to close.
 7. Cleanup: Ctrl+C on the server and `rm -rf /tmp/card-menu-guide`.
@@ -463,7 +463,7 @@ A touch that rests on a card for 500 ms opens the same menu, without a drag, a s
 
 - [x] **Unit** · `web/tests/useLongPress.test.js` (timing, slop, mouse, restarts, swallowing, scope release); `web/tests/KanbanCard.test.js` (the long press wiring); `web/tests/useLaneSortable.test.js` only if Task 8 changed `useLaneSortable.js`.
 - [x] **Feature** · N/A: the gesture needs a real browser and touch emulation, which the proof script and the Manual below drive.
-- [ ] **Verification** · VP-2 and VP-7 at 390 px (tick only after Verified when holds; use the `verification` skill). All of VP-1 to VP-8 now have a phase that proves them.
+- [x] **Verification** · Verified 2026-11-21 at 233adc5 in Chromium touch emulation at 390 and 1440 px (progress/task-10-report.md, progress/fix-report.md, progress/rehearsal.md). AC-3, AC-4, AC-5, AC-7, AC-38: pass (VP-2); AC-6: pass in markup and style, the browser's own long press menu and link preview show only on a real device (VP-2); AC-32 at 390 px: pass (VP-7). Bar: VP-2 and VP-7 at 390 px (tick only after Verified when holds; use the `verification` skill). All of VP-1 to VP-8 now have a phase that proves them.
 
   ```
   cd /storage/development/lioneil/diskette/web
@@ -489,7 +489,8 @@ A touch that rests on a card for 500 ms opens the same menu, without a drag, a s
 
 ## User Testing Guide
 
-*Needs you: Walkthrough step 14 (a touch screen, or Chrome's touch emulation) and step 15 (a second device on your network, for the read-only viewer).*
+*Rehearsed 2026-11-21: driven once, 3 steps corrected and re-driven.*
+*Needs you: Walkthrough step 14 (a touch screen, or Chrome's touch emulation; the browser's own long press menu and the iOS link preview show only on a real device) and step 15 (a second device on your network, for the read-only viewer).*
 
 ### Setup
 
@@ -530,20 +531,20 @@ A touch that rests on a card for 500 ms opens the same menu, without a drag, a s
 
 ### Walkthrough *(covers VP-1 to VP-8)*
 
-1. US-1: right-click ABC-0003 "Bump the Go toolchain". Expect the menu at the pointer, no browser menu, the items Open, Move to, Move to the top of its lane, Move to the bottom of its lane, Priority, Assign to, a line, Copy link, Copy file path, a line, Archive and Delete permanently in red, each with its icon, and focus on Open.
+1. US-1: right-click ABC-0003 "Bump the Go toolchain". Expect the menu at the pointer, no browser menu, the items Open, Move to, Move to the top of its lane, Move to the bottom of its lane, Priority, Assign to, a line, Copy link, Copy file path, a line, Archive and Delete permanently in red, each with its icon, and focus on Open. ABC-0003 keeps its focus ring while the menu is open, and a screen reader names the menu "Actions for ABC-0003".
 2. US-2: press Escape. Expect focus on ABC-0003. Press Shift+F10: the menu opens under the card. Press Down twice, End, Home, then type `p`: focus goes to Priority. Type `d`: focus goes to Delete permanently.
-3. US-2: press Home, then Right on Move to. Expect a second panel on the right with Backlog, Todo, In progress, Review and Done, each led by its status dot, Todo ticked. Press Left: the panel closes with focus on Move to. Press `c` with the menu open: no New ticket modal opens.
+3. US-2: press Home, then Down to Move to, then Right. Expect a second panel on the right with Backlog, Todo, In progress, Review and Done, each led by its status dot, Todo ticked. Press Left: the panel closes with focus on Move to. Press `c` with the menu open: no New ticket modal opens.
 4. US-4: in Move to, pick Review. Expect ABC-0003 in Review, focus on it, and the toast "Moved ABC-0003 to review". Then run `$D show ABC-0003` in a second shell: the column is review.
 5. US-4: right-click ABC-0001 (first in Todo). Expect "Move to the top of its lane" dimmed with the hover hint "Already first". Pick "Move to the bottom of its lane". Expect ABC-0001 last in Todo and the toast "Moved ABC-0001 within todo".
 6. US-5: right-click ABC-0002, open Priority. Expect Critical, High, Medium, Low and Trivial each led by its mark, High ticked. Pick Trivial: the card's mark changes at once and the toast reads "ABC-0002 priority set to Trivial". Reopen Priority and pick Trivial again: no toast, no change.
 7. US-5: open Assign to on ABC-0002. Expect ana and ben led by avatars, then Unassigned, ana ticked. Pick Unassigned: the avatar leaves the card and the toast reads "ABC-0002 unassigned". Then pick ben: "ABC-0002 assigned to ben".
 8. US-4: open Settings and turn on "Show epics on the board". Right-click ABC-0005 "Checkout" (the epic). Open Move to. Expect every lane but In progress dimmed with "Follows its tickets", and Todo not ticked, In progress ticked.
 9. US-4: choose Priority in the toolbar's sort menu so the board is sorted by priority, right-click any card. Expect top and bottom dimmed with "Sorted by Priority. Sort by planning order to reorder." Switch the sort back to Planning order.
-10. US-6: right-click ABC-0004, pick Copy link, and paste into the address bar: it opens `http://127.0.0.1:7799/board/ABC-0004`. Pick Copy file path: the toast reads "Copied ABC-0004-ticket-refund-email.md" and the clipboard holds the absolute path under `/tmp/card-menu-guide/docs/dev/`.
+10. US-6: right-click ABC-0004, pick Copy link, and paste into the address bar: it opens `http://127.0.0.1:7799/board/ABC-0004`. The toast reads "Link copied". Pick Copy file path: the toast reads "Copied ABC-0004-ticket-refund-email.md" and the clipboard holds the absolute path under `/tmp/card-menu-guide/docs/dev/`.
 11. US-7: Todo now reads ABC-0002, ABC-0004, ABC-0001. Right-click ABC-0004 and pick Archive. Expect the confirm "Archive ABC-0004?"; press Cancel: focus on the card. Pick Archive again and confirm: the card leaves and focus is on ABC-0001, the next card. Right-click ABC-0001 (now last), pick Delete permanently, type `ABC-0001`, confirm: focus goes to ABC-0002, the previous card. Right-click ABC-0003, alone in Review, pick Archive and confirm: focus goes to the Review lane's fold button, named "Collapse Review".
 12. US-9: right-click ABC-0002, open Priority, and in a second shell run `$D edit ABC-0002 --priority Critical`. Expect the tick to move to Critical. Then run `$D delete ABC-0002 --hard --yes`: the menu closes.
-13. US-10: press `?`. Expect, in "On the board", the row "Menu or Shift F10 Open the focused card's menu" after "Move the focused card". Also with the menu open on a card, left-click that same card: the menu closes and the drawer opens.
-14. US-3, needs you: at 390 px with touch (a phone, or Chrome's device toolbar with touch), press and hold ABC-0006 for one second without moving. Expect the bottom sheet at about half a second, Move to showing its lanes under a "Move ABC-0006 to" back row, the card still in its lane, no drawer and no browser long press menu. Drag a card 40 px at once: it drags and opens no menu. At 1440 px with touch emulation, a long press opens the menu at the touch point.
+13. US-10: press `?`. Expect, in "On the board", the row "Menu or Shift F10 Open the focused card's menu" after "Move the focused card". Also with the menu open on a card, left-click that same card: the menu closes and the drawer opens; close the drawer. Then collapse the Done lane with its header button, focus ABC-0006, press Shift+F10 and pick Move to, Done: focus goes to Done's lane button, named "Expand Done". Press it to expand Done again.
+14. US-3, needs you: at 390 px with touch (a phone, or Chrome's device toolbar with touch), press and hold ABC-0006 for one second without moving. Expect the bottom sheet at about half a second, still open after you lift the finger, Move to showing its lanes under a "Move to" back row, the card still in its lane, no drawer and no browser long press menu. Touch a card, wait about a quarter of a second, then drag it into another lane: it moves and no menu opens. A swipe that starts at once scrolls the board, as today. At 1440 px with touch emulation, a long press opens the menu at the touch point.
 15. US-8, needs you: stop the server and run it open to the network, then open `http://ADDRESS:7799/board` on the second device, with ADDRESS the first one `hostname -I` prints. Right-click or long press a card: expect only Open, a line, Copy link and Copy file path.
 
     ```
@@ -551,7 +552,7 @@ A touch that rests on a card for 500 ms opens the same menu, without a drag, a s
     ```
 
 16. Sibling stories, not runnable yet: the same menu on Planning rows and epics (DEV-0170) and a double-click to open a card (DEV-0169).
-17. Both themes and widths: repeat steps 1, 3 and 6 in the dark theme (Settings, Appearance) and at 390 px. Expect visible focus rings, readable dimmed rows and no sideways page scroll; the menu matches `docs/dev/in-progress/DEV-0037/mockup/index.html`.
+17. Both themes and widths: in the dark theme (Settings, Appearance), and again at 390 px, right-click ABC-0006 (or long press it at 390 px), open Move to, then Priority. Expect visible focus rings, readable dimmed rows and no sideways page scroll; the menu matches `docs/dev/in-progress/DEV-0037/mockup/index.html`.
 
 ### Cleanup
 
