@@ -109,25 +109,25 @@ const isPhone = useMediaQuery('(max-width: 760px)');
 }
 
 /* At 760 px and narrower the lines are fixed: the title, the magnifier and Epics, then Plan a sprint and the menus. The
-   break takes a line of its own, so it pulls back the gap that comes with it. */
+   break takes a line of its own, which adds a second 8 px gap; the controls of the second line pull up by 4 px, which
+   leaves the lines 12 px apart. */
 @media (max-width: 760px) {
   .planning-header-break {
     display: block;
     order: 1;
     flex: 0 0 100%;
     height: 0;
-    margin-top: calc(-1 * var(--space-2));
   }
 
   .planning-header-plan {
     order: 2;
-    margin-top: var(--space-1);
+    margin-top: calc(-1 * var(--space-1));
   }
 
   .planning-header-toolbar {
     order: 3;
     flex: 0 0 auto;
-    margin: var(--space-1) 0 0 auto;
+    margin: calc(-1 * var(--space-1)) 0 0 auto;
   }
 }
 </style>

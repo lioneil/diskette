@@ -272,15 +272,26 @@ const { sheetOpen, openSheet, onSheetClose, onSheetNew } = usePlanningEpicsLayou
    menus */
 @media (max-width: 760px) {
   .planning-main-window {
+    --planning-main-window-header: 105px;
+  }
+
+  .planning-main-window:has([data-planning-search][data-open]:not([data-closing])) {
+    --planning-main-window-header: 57px;
+  }
+
+  .planning-main-window-page {
+    padding: 16px 16px 32px;
+  }
+}
+
+/* The icon buttons are taller at 640 px and narrower */
+@media (max-width: 640px) {
+  .planning-main-window {
     --planning-main-window-header: 109px;
   }
 
   .planning-main-window:has([data-planning-search][data-open]:not([data-closing])) {
     --planning-main-window-header: 61px;
-  }
-
-  .planning-main-window-page {
-    padding: 16px 16px 32px;
   }
 }
 </style>
