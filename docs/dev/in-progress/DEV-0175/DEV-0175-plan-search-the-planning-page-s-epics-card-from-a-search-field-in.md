@@ -115,15 +115,15 @@ The whole feature is one slice: the card, its shortcut and its sheet ship and ar
 - Consumes: `useTicketMatch().matchesText(ticket: { code?: string, title?: string }, query: string) => boolean`, where `query` is already trimmed and lowercased and an empty text matches every ticket.
 - Produces: `usePlanningEpics()` returns `{ open, done, epics, visibleCodes, none, noMatch, query, doneShown, toggleDone }`, with `query: Ref<string>` (module state, `''` at load) and `noMatch: ComputedRef<boolean>` (`!none.value && open.value.length + done.value.length === 0`).
 
-- [ ] **Step 1: Write the failing tests** in `web/tests/usePlanningEpics.test.js`, in the existing `describe('the epics of the Planning page')`:
+- [x] **Step 1: Write the failing tests** in `web/tests/usePlanningEpics.test.js`, in the existing `describe('the epics of the Planning page')`:
   - `'narrows the open and the done epics by code or title, trimmed and ignoring case'`: with the file's fixtures, set `query.value` to a title fragment in another case and to a code with spaces around it; assert the codes of `open` and `done`.
   - `'keeps every epic in epics and none while a query narrows the lists'`: a query that matches nothing leaves `epics.value.length` at its full count and `none.value` false.
   - `'says noMatch only when the project has epics and none matches'`: `noMatch` false for an empty query, true for `'zzz'`, false for a query that matches only a done epic, and false for a project with no epic and any query.
   - `'lists only the matching visible codes'`: with the Done heading open, `visibleCodes` holds the matching open and done codes only.
-- [ ] **Step 2: Run them, watch them fail.** `cd web && npx vitest run tests/usePlanningEpics.test.js` fails on the first assertion of each new case (for the first: `expected [ 'E-1', 'E-2', … ] to deeply equal [ 'E-2' ]`).
-- [ ] **Step 3: Implement.** In `usePlanningEpics.js`, add `const query = ref('')` beside `doneChoice`, take `matchesText` from `useTicketMatch()`, build `const visible` as today, then `const matching = computed(() => { const q = query.value.trim().toLowerCase(); return visible.value.filter((t) => matchesText(t, q)); })`. `open` and `done` filter `matching`; `epics` keeps every visible epic, open ones first, built from `visible` with `isResolved` in place of the narrowed lists; `none` reads `epics`; `noMatch` as in Interfaces. Update the `@returns` JSDoc.
-- [ ] **Step 4: Run them, watch them pass.** Same command.
-- [ ] **Step 5: Commit.** `feat(web): narrow the Planning epics by a search query`
+- [x] **Step 2: Run them, watch them fail.** `cd web && npx vitest run tests/usePlanningEpics.test.js` fails on the first assertion of each new case (for the first: `expected [ 'E-1', 'E-2', … ] to deeply equal [ 'E-2' ]`).
+- [x] **Step 3: Implement.** In `usePlanningEpics.js`, add `const query = ref('')` beside `doneChoice`, take `matchesText` from `useTicketMatch()`, build `const visible` as today, then `const matching = computed(() => { const q = query.value.trim().toLowerCase(); return visible.value.filter((t) => matchesText(t, q)); })`. `open` and `done` filter `matching`; `epics` keeps every visible epic, open ones first, built from `visible` with `isResolved` in place of the narrowed lists; `none` reads `epics`; `noMatch` as in Interfaces. Update the `@returns` JSDoc.
+- [x] **Step 4: Run them, watch them pass.** Same command.
+- [x] **Step 5: Commit.** `feat(web): narrow the Planning epics by a search query`
 
 ### Task 2: SearchHeader can leave its button out
 
@@ -139,11 +139,11 @@ The whole feature is one slice: the card, its shortcut and its sheet ship and ar
 
 - Produces: `SearchHeader` prop `hideButton: { type: Boolean, default: false }`.
 
-- [ ] **Step 1: Write the failing test** in `web/tests/SearchHeader.test.js`: `'leaves the search button out with hideButton and keeps both slots'`: mounted with `hideButton`, no `[data-component="SearchHeaderButton"]` is rendered, and the default and `append` slot contents are.
-- [ ] **Step 2: Run it, watch it fail.** `cd web && npx vitest run tests/SearchHeader.test.js` fails on `expected <button …> to be null`.
-- [ ] **Step 3: Implement.** Add the prop with its JSDoc ("Leaves the search button out, for a host that cannot be searched yet; an open field stays open.") and `v-if="!props.hideButton"` on `SearchHeaderButton`.
-- [ ] **Step 4: Run it, watch it pass.** Same command.
-- [ ] **Step 5: Commit.** `feat(web): let a search header leave its button out`
+- [x] **Step 1: Write the failing test** in `web/tests/SearchHeader.test.js`: `'leaves the search button out with hideButton and keeps both slots'`: mounted with `hideButton`, no `[data-component="SearchHeaderButton"]` is rendered, and the default and `append` slot contents are.
+- [x] **Step 2: Run it, watch it fail.** `cd web && npx vitest run tests/SearchHeader.test.js` fails on `expected <button …> to be null`.
+- [x] **Step 3: Implement.** Add the prop with its JSDoc ("Leaves the search button out, for a host that cannot be searched yet; an open field stays open.") and `v-if="!props.hideButton"` on `SearchHeaderButton`.
+- [x] **Step 4: Run it, watch it pass.** Same command.
+- [x] **Step 5: Commit.** `feat(web): let a search header leave its button out`
 
 ### Task 3: Route Shift+F's request to the shown card
 
@@ -180,16 +180,16 @@ const take = (sheet) => {
 };
 ```
 
-- [ ] **Step 1: Write the failing tests.** New `web/tests/usePlanningEpicsSearch.test.js` (happy-dom, `vi.resetModules()` per case, as `web/tests/usePlanningEpicsLayout.test.js` loads its modules):
+- [x] **Step 1: Write the failing tests.** New `web/tests/usePlanningEpicsSearch.test.js` (happy-dom, `vi.resetModules()` per case, as `web/tests/usePlanningEpicsLayout.test.js` loads its modules):
   - `'asks nothing and opens nothing while no card can search'`: `request()` returns false, `requested` and `sheetOpen` stay false.
   - `'asks the side card while the area is wide'`: `available` true, `wide` true; `request()` is true, `sheetOpen` stays false, `take(true)` is false, `take(false)` is true, then `take(false)` is false.
   - `'opens the sheet and asks its card while the area is narrow'`: `wide` false; `request()` opens the sheet; `take(false)` is false, `take(true)` is true once.
   - `'takes a new request after the last was taken'`.
   - In `web/tests/usePlanningEpicsLayout.test.js`: `'empties the epics query when the sheet closes'` (open the sheet, set `query`, close it with `onSheetClose(true)`, `query.value` is `''`) and `'writes the shared width'` (`usePlanningEpicsSheetState().wide` follows the observer's 1023 px and 1024 px entries).
-- [ ] **Step 2: Run them, watch them fail.** `cd web && npx vitest run tests/usePlanningEpicsSearch.test.js tests/usePlanningEpicsLayout.test.js`: the new file fails to import until the module exists, so first add `usePlanningEpicsSearch.js` exporting a stub whose `request` and `take` return false, then see `'asks the side card while the area is wide'` fail on `expected false to be true`, and the layout cases fail on `expected 'abc' to be ''` and on `wide` staying true.
-- [ ] **Step 3: Implement.** Move `wide` into `usePlanningEpicsSheetState.js` as module state and return it; `usePlanningEpicsLayout.js` reads it from there and adds the query watcher (`watch(sheetOpen, (now) => { if (!now) query.value = ''; })`). Write `usePlanningEpicsSearch.js` with the rule in this task's code block and its JSDoc. In `usePlanningEpicsSheet.js`'s `props.open` watcher, read `const searching = requested.value;` before `await nextTick()`, and focus `[data-epics-close]` only when `searching` is false; add one sentence to its JSDoc ("When Shift+F opened the sheet, the card's search field takes the focus").
-- [ ] **Step 4: Run them, watch them pass.** Same command, then the whole suite: `cd web && npm test`.
-- [ ] **Step 5: Commit.** `feat(web): route the epics search key to the card that shows`
+- [x] **Step 2: Run them, watch them fail.** `cd web && npx vitest run tests/usePlanningEpicsSearch.test.js tests/usePlanningEpicsLayout.test.js`: the new file fails to import until the module exists, so first add `usePlanningEpicsSearch.js` exporting a stub whose `request` and `take` return false, then see `'asks the side card while the area is wide'` fail on `expected false to be true`, and the layout cases fail on `expected 'abc' to be ''` and on `wide` staying true.
+- [x] **Step 3: Implement.** Move `wide` into `usePlanningEpicsSheetState.js` as module state and return it; `usePlanningEpicsLayout.js` reads it from there and adds the query watcher (`watch(sheetOpen, (now) => { if (!now) query.value = ''; })`). Write `usePlanningEpicsSearch.js` with the rule in this task's code block and its JSDoc. In `usePlanningEpicsSheet.js`'s `props.open` watcher, read `const searching = requested.value;` before `await nextTick()`, and focus `[data-epics-close]` only when `searching` is false; add one sentence to its JSDoc ("When Shift+F opened the sheet, the card's search field takes the focus").
+- [x] **Step 4: Run them, watch them pass.** Same command, then the whole suite: `cd web && npm test`.
+- [x] **Step 5: Commit.** `feat(web): route the epics search key to the card that shows`
 
 ### Task 4: Announce the matching epics
 
@@ -206,11 +206,11 @@ const take = (sheet) => {
 - Consumes: `usePlanningEpics() => { open, done, query, … }`; `useAnnounce() => { message: Ref<string>, announce: (text: string) => Promise<void> }`; `useFormat().count(n: number, noun: string) => string` (`count(12, 'epic')` is `'12 epics'`).
 - Produces: `usePlanningEpicsAnnouncement() => void`.
 
-- [ ] **Step 1: Write the failing tests**, mirroring `web/tests/useBoardFilterAnnouncement.test.js` (fake timers, a bare app that calls the composable, `vi.resetModules()` per case), with `usePlanningEpics` mocked to return `query` and `open` and `done` refs the test sets: `'announces the matches 500 ms after the query changes'` (two open and one done match give `'3 epics match'` at 500 ms and nothing at 499 ms), `'says 1 epic matches and No epics match'`, `'announces once after a burst of typing'`, `'announces nothing for an emptied query'`.
-- [ ] **Step 2: Run them, watch them fail.** `cd web && npx vitest run tests/usePlanningEpicsAnnouncement.test.js`, with a stub export that does nothing: `expected '' to be '3 epics match'`.
-- [ ] **Step 3: Implement** the composable as `useBoardFilterAnnouncement.js` is written, with "No epics match", "1 epic matches" and `` `${count(n, 'epic')} match` ``, and `if (query.value.trim())` before the timer.
-- [ ] **Step 4: Run them, watch them pass.** Same command.
-- [ ] **Step 5: Commit.** `feat(web): announce the matching epics while searching`
+- [x] **Step 1: Write the failing tests**, mirroring `web/tests/useBoardFilterAnnouncement.test.js` (fake timers, a bare app that calls the composable, `vi.resetModules()` per case), with `usePlanningEpics` mocked to return `query` and `open` and `done` refs the test sets: `'announces the matches 500 ms after the query changes'` (two open and one done match give `'3 epics match'` at 500 ms and nothing at 499 ms), `'says 1 epic matches and No epics match'`, `'announces once after a burst of typing'`, `'announces nothing for an emptied query'`.
+- [x] **Step 2: Run them, watch them fail.** `cd web && npx vitest run tests/usePlanningEpicsAnnouncement.test.js`, with a stub export that does nothing: `expected '' to be '3 epics match'`.
+- [x] **Step 3: Implement** the composable as `useBoardFilterAnnouncement.js` is written, with "No epics match", "1 epic matches" and `` `${count(n, 'epic')} match` ``, and `if (query.value.trim())` before the timer.
+- [x] **Step 4: Run them, watch them pass.** Same command.
+- [x] **Step 5: Commit.** `feat(web): announce the matching epics while searching`
 
 ### Task 5: The Shift+F shortcut
 
@@ -228,11 +228,11 @@ const take = (sheet) => {
 - Consumes: `usePlanningEpicsSearch().request: () => boolean`.
 - Produces: the table row `{ keys: ['Shift', 'F'], label: 'Search the epics', key: 'F', action: 'searchEpics' }` in the `planning` group after `newEpic`; the `searchEpics` action in `useShortcuts`.
 
-- [ ] **Step 1: Write the failing tests.** In `web/tests/useShortcutTable.test.js`: `'finds Shift+F as Search the epics on the Planning page, for a viewer too, and no row for plain f or Shift+F10'`. In `web/tests/useShortcutsGo.test.js`, a `describe('Shift+F on the Planning page')` mocking `@/composables/usePlanningEpicsSearch.js` with a `request` spy, mirroring the existing `describe('Shift+N on the Planning page')`: it asks for the search with Shift+F on the Planning page and prevents the default; it leaves the key alone off the Planning page, while a menu, a dialog or a field takes keys, and while the Epics sheet is open; it works for a viewer; it does not prevent the default when `request` returns false.
-- [ ] **Step 2: Run them, watch them fail.** `cd web && npx vitest run tests/useShortcutTable.test.js tests/useShortcutsGo.test.js`: `expected undefined to match object { label: 'Search the epics' }` and `expected "spy" to be called 1 times`.
-- [ ] **Step 3: Implement** the row and the action (`searchEpics: () => { if (view.value !== 'planning' || !request()) return false; }`), and name Shift+F in `useShortcuts`' JSDoc beside Shift+N.
-- [ ] **Step 4: Run them, watch them pass.** Same command.
-- [ ] **Step 5: Commit.** `feat(web): open the epics search with Shift+F`
+- [x] **Step 1: Write the failing tests.** In `web/tests/useShortcutTable.test.js`: `'finds Shift+F as Search the epics on the Planning page, for a viewer too, and no row for plain f or Shift+F10'`. In `web/tests/useShortcutsGo.test.js`, a `describe('Shift+F on the Planning page')` mocking `@/composables/usePlanningEpicsSearch.js` with a `request` spy, mirroring the existing `describe('Shift+N on the Planning page')`: it asks for the search with Shift+F on the Planning page and prevents the default; it leaves the key alone off the Planning page, while a menu, a dialog or a field takes keys, and while the Epics sheet is open; it works for a viewer; it does not prevent the default when `request` returns false.
+- [x] **Step 2: Run them, watch them fail.** `cd web && npx vitest run tests/useShortcutTable.test.js tests/useShortcutsGo.test.js`: `expected undefined to match object { label: 'Search the epics' }` and `expected "spy" to be called 1 times`.
+- [x] **Step 3: Implement** the row and the action (`searchEpics: () => { if (view.value !== 'planning' || !request()) return false; }`), and name Shift+F in `useShortcuts`' JSDoc beside Shift+N.
+- [x] **Step 4: Run them, watch them pass.** Same command.
+- [x] **Step 5: Commit.** `feat(web): open the epics search with Shift+F`
 
 ### Task 6: The Epics card's search header
 
@@ -285,7 +285,7 @@ const onHeaderKeydown = (e) => {
 };
 ```
 
-- [ ] **Step 1: Write the failing tests** in `web/tests/PlanningEpics.test.js`, with the file's `mount()` helper:
+- [x] **Step 1: Write the failing tests** in `web/tests/PlanningEpics.test.js`, with the file's `mount()` helper:
   - `'shows a search button named Search epics, titled with Shift+F, before New epic in Tab order'`: the button's `aria-label`, `title` "Search epics (Shift+F)", `aria-keyshortcuts` "Shift+F", and its index before `[data-epics-new]` among the card's buttons.
   - `'shows no search button while loading, on error, or with no epics'`.
   - `'opens the search field with focus when the search button is pressed'`: `[data-open]` on the search header and `document.activeElement` is the field's input named "Search epics".
@@ -297,17 +297,45 @@ const onHeaderKeydown = (e) => {
   - `'reports whether the side card can search'`: `available` is true for a ready card with epics and false while loading and with no epics.
   - `'shows a viewer the search button, and the title and count on closing'`.
   - Update `'puts the New epic button, the open list stop, …'` to start with the search button, and `'spaces the New epic button and the actions slot by 8 px'` to the new header (`flex-gap-small` on the header row).
-- [ ] **Step 2: Run them, watch them fail.** `cd web && npx vitest run tests/PlanningEpics.test.js`: the first new case fails on `expected null not to be null` (no search button).
-- [ ] **Step 3: Implement.** Write `usePlanningEpicsSearchHeader.js` from this task's code block with its JSDoc. In `PlanningEpics.vue`: the header shape in this task; `const searchable = computed(() => (props.state === 'ready' || props.state === 'empty') && !none.value)`; `const header = useTemplateRef('header')`; call `usePlanningEpicsAnnouncement()` and `usePlanningEpicsSearchHeader({ sheet: () => props.sheet, searchable, header, root })`; the "No epics match" branch; remove `.planning-epics-actions` and the count's `margin-left`; update the component's JSDoc to name the search button and the field.
-- [ ] **Step 4: Run them, watch them pass.** Same command, then `cd web && npm test` and `cd web && npm run lint`.
-- [ ] **Step 5: Check in a real browser** on a scratch project in `/tmp` (`diskette init --key ABC`, four `diskette new "…" --type epic`, `diskette sprint new "S1"`, one epic moved to `done`), served with `diskette serve --port 7798` in the foreground: the closed header (hover and focus ring on the search button and +), the open header empty, with a query and with no match, at 1440 px and in the 390 px sheet, in the light and the dark theme, and an epic's open menu while a query narrows the list. Compare each with `/storage/development/lioneil/diskette/docs/dev/in-progress/DEV-0175/mockup/index.html`. Stop the server before finishing.
-- [ ] **Step 6: Commit.** `feat(web): search the Planning epics from the card's header`
+- [x] **Step 2: Run them, watch them fail.** `cd web && npx vitest run tests/PlanningEpics.test.js`: the first new case fails on `expected null not to be null` (no search button).
+- [x] **Step 3: Implement.** Write `usePlanningEpicsSearchHeader.js` from this task's code block with its JSDoc. In `PlanningEpics.vue`: the header shape in this task; `const searchable = computed(() => (props.state === 'ready' || props.state === 'empty') && !none.value)`; `const header = useTemplateRef('header')`; call `usePlanningEpicsAnnouncement()` and `usePlanningEpicsSearchHeader({ sheet: () => props.sheet, searchable, header, root })`; the "No epics match" branch; remove `.planning-epics-actions` and the count's `margin-left`; update the component's JSDoc to name the search button and the field.
+- [x] **Step 4: Run them, watch them pass.** Same command, then `cd web && npm test` and `cd web && npm run lint`.
+- [x] **Step 5: Check in a real browser** on a scratch project in `/tmp` (`diskette init --key ABC`, four `diskette new "…" --type epic`, `diskette sprint new "S1"`, one epic moved to `done`), served with `diskette serve --port 7798` in the foreground: the closed header (hover and focus ring on the search button and +), the open header empty, with a query and with no match, at 1440 px and in the 390 px sheet, in the light and the dark theme, and an epic's open menu while a query narrows the list. Compare each with `/storage/development/lioneil/diskette/docs/dev/in-progress/DEV-0175/mockup/index.html`. Stop the server before finishing.
+- [x] **Step 6: Commit.** `feat(web): search the Planning epics from the card's header`
 
 ### Testing
 
-- [ ] **Unit** · `web/tests/usePlanningEpics.test.js` (the narrowed lists, `noMatch`), `web/tests/usePlanningEpicsSearch.test.js` (the request and the take), `web/tests/usePlanningEpicsLayout.test.js` (the query emptied on sheet close, the shared width), `web/tests/usePlanningEpicsAnnouncement.test.js` (the three phrasings, one announcement per burst), `web/tests/useShortcutTable.test.js` (the Shift+F row).
-- [ ] **Feature** · `web/tests/PlanningEpics.test.js` (the card's button, field, lists, Down, Escape, the request in the side card and the sheet, a viewer), `web/tests/SearchHeader.test.js` (`hideButton`), `web/tests/useShortcutsGo.test.js` (Shift+F on the Planning page); `cd web && npm test` and `cd web && npm run lint` pass.
-- [ ] **Verification** · Spec VP-1, VP-2, VP-3, VP-4 and VP-5; tick only after each Verified when holds (use the `verification` skill).
+- [x] **Unit** · `web/tests/usePlanningEpics.test.js` (the narrowed lists, `noMatch`), `web/tests/usePlanningEpicsSearch.test.js` (the request and the take), `web/tests/usePlanningEpicsLayout.test.js` (the query emptied on sheet close, the shared width), `web/tests/usePlanningEpicsAnnouncement.test.js` (the three phrasings, one announcement per burst), `web/tests/useShortcutTable.test.js` (the Shift+F row).
+- [x] **Feature** · `web/tests/PlanningEpics.test.js` (the card's button, field, lists, Down, Escape, the request in the side card and the sheet, a viewer), `web/tests/SearchHeader.test.js` (`hideButton`), `web/tests/useShortcutsGo.test.js` (Shift+F on the Planning page); `cd web && npm test` and `cd web && npm run lint` pass.
+- [x] **Verification** · Spec VP-1, VP-2, VP-3, VP-4 and VP-5; tick only after each Verified when holds (use the `verification` skill). Driven in headless Chrome on 2026-11-21 at 1440, 1000 and 390 px in both themes, with the suite at 174 files and 1775 tests passing; AC-27 with the viewer simulated by rewriting `/api/v1/meta`.
+  - AC-1: pass (VP-1)
+  - AC-2: pass (VP-1)
+  - AC-3: pass (VP-1)
+  - AC-4: pass (VP-1)
+  - AC-5: pass (VP-2)
+  - AC-6: pass (VP-2)
+  - AC-7: pass (VP-2)
+  - AC-8: pass (VP-1)
+  - AC-9: pass (VP-1)
+  - AC-10: pass (VP-1)
+  - AC-11: pass (VP-1)
+  - AC-12: pass (VP-1)
+  - AC-13: pass (VP-1)
+  - AC-14: pass (VP-1)
+  - AC-15: pass (VP-1)
+  - AC-16: pass (VP-1)
+  - AC-17: pass (VP-1)
+  - AC-18: pass (VP-1)
+  - AC-19: pass (VP-2)
+  - AC-20: pass (VP-2)
+  - AC-21: pass (VP-3)
+  - AC-22: pass (VP-4)
+  - AC-23: pass (VP-4)
+  - AC-24: pass (VP-4)
+  - AC-25: pass (VP-4)
+  - AC-26: pass (VP-4)
+  - AC-27: pass (VP-5)
+  - AC-28: pass (VP-5)
 
 ##### Manual *(covers VP-1, VP-2, VP-4, VP-5)*
 
@@ -332,7 +360,7 @@ const onHeaderKeydown = (e) => {
    ```
 3. Open http://127.0.0.1:7798/planning in headless Chrome at 1440 px. Expect the Epics card's header to read "Epics", "4", the magnifier button and +.
 4. Click the magnifier. Expect the field across the header, 60 px tall, its magnifier 16 px from the card's left edge, and the caret in it.
-5. Type `CO`. Expect "Checkout flow" and "Coupon engine" only, and no Done heading.
+5. Type `OU`. Expect "Checkout flow" and "Coupon engine" only, and no Done heading.
 6. Type to `coupon`, press Down. Expect focus on "Coupon engine".
 7. Click the field, press Escape. Expect the header back with focus on the magnifier button.
 8. Press Shift+F, type `zzz`. Expect "No epics match". Press Escape.
@@ -449,7 +477,7 @@ PageHeader (sticky, wrap)
 3. US-2: press Enter on the magnifier. Expect the field across the card's header with the caret in it, the magnifier sliding to the left edge, and the title, the count and + gone.
 4. Press Escape, then press Space on the magnifier: the field opens again. Press Escape.
 5. US-2: click on an empty part of the page and press Shift+F. Expect the field open with the caret in it.
-6. US-3: type `CO`. Expect "Checkout flow" and "Coupon engine" only, and no Done heading.
+6. US-3: type `OU`. Expect "Checkout flow" and "Coupon engine" only, and no Done heading.
 7. Clear the text with the clear button (the field stays open with the caret), then type `ABC-0003`. Expect "Search the archive" only.
 8. US-3: clear the text and type `bill`. Expect no open epic, the Done heading with 1, still closed. Open it: "Billing cleanup" shows.
 9. US-3: type to `billzz`. Expect "No epics match". Clear the text and type `cart` (a feature, not an epic): "No epics match" again.
