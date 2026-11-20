@@ -2,7 +2,7 @@
 name: Epics
 state: active
 start: 2026-11-16
-end: 2026-11-20
+end: 2026-11-22
 committed:
   - {code: DEV-0060, points: 2}
   - {code: DEV-0076, points: 1}

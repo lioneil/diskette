@@ -4,9 +4,9 @@ type: bug
 priority: Low
 reporter: lioneil
 labels: [web]
-points: 3
+points: 2
 created: 2026-11-02T13:19:34+08:00
-updated: 2026-11-15T16:29:21+08:00
+updated: 2026-11-21T07:46:53+08:00
 links: {relates: [DEV-0052]}
 sprint: SPRINT-0005
 rank: 22897
