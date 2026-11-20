@@ -75,6 +75,11 @@ describe('TicketContextMenu', () => {
       expect(r.hasAttribute('aria-checked')).toBe(true);
   });
 
+  it('names the menu after the ticket it acts on', async () => {
+    await open();
+    expect(document.querySelector('[role="menu"]').getAttribute('aria-label')).toBe('Actions for ABC-0002');
+  });
+
   it('draws the priority mark in the Priority submenu rows', async () => {
     await open();
     const row = [...document.querySelectorAll('[role="menuitem"]')].find((r) => r.textContent.trim() === 'Priority');

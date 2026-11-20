@@ -37,6 +37,18 @@ afterEach(() => {
   document.body.innerHTML = '';
 });
 
+describe('DropMenu label', () => {
+  it('names the main panel with the label', async () => {
+    const body = await open([{ key: 'a', label: 'A' }], { props: { label: 'Actions for ABC-0001' } });
+    expect(body.querySelector('[role="menu"]').getAttribute('aria-label')).toBe('Actions for ABC-0001');
+  });
+
+  it('gives the panel no name when the label is empty', async () => {
+    const body = await open([{ key: 'a', label: 'A' }]);
+    expect(body.querySelector('[role="menu"]').hasAttribute('aria-label')).toBe(false);
+  });
+});
+
 describe('DropMenu glyph slots', () => {
   it('draws the type slot for a row with a type', async () => {
     const body = await open([{ key: 'bug', label: 'Bug', type: 'bug' }], {

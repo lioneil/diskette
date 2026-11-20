@@ -14,7 +14,14 @@ const { items, pick, current } = useTicketContextMenu(menu);
 </script>
 
 <template>
-  <DropMenu ref="menu" :items="items(current)" role="menuitem" :keep-open="false" @pick="pick">
+  <DropMenu
+    ref="menu"
+    :items="items(current)"
+    :label="current ? `Actions for ${current}` : undefined"
+    role="menuitem"
+    :keep-open="false"
+    @pick="pick"
+  >
     <template #priority="{ item }"><PriorityMark :level="item.prio" /></template>
   </DropMenu>
 </template>

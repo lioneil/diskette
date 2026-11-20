@@ -51,11 +51,7 @@ async function load({ canWrite = true, tickets } = {}) {
     can_write: canWrite,
     team: [{ handle: 'ana' }, { handle: 'ben' }],
   };
-  useBoard().tickets.value = tickets ?? [
-    ticket('ABC-0001'),
-    ticket('ABC-0002'),
-    ticket('ABC-0003'),
-  ];
+  useBoard().tickets.value = tickets ?? [ticket('ABC-0001'), ticket('ABC-0002'), ticket('ABC-0003')];
   const { useTicketContextMenu } = await import('@/composables/useTicketContextMenu.js');
   const menu = useTicketContextMenu();
   return { menu, useBoard, useMeta };
@@ -241,7 +237,12 @@ describe('picking an item', () => {
   it('moves to the bottom past a hidden epic ranked inside the lane, so the card shows last', async () => {
     api.moveTicket.mockReturnValueOnce(new Promise(() => {}));
     const { useBoard } = await pick('bottom', 'ABC-0001', {
-      tickets: [ticket('ABC-0001'), ticket('ABC-0002'), ticket('ABC-0009', { type: 'epic', rank: 3072 }), ticket('ABC-0003')],
+      tickets: [
+        ticket('ABC-0001'),
+        ticket('ABC-0002'),
+        ticket('ABC-0009', { type: 'epic', rank: 3072 }),
+        ticket('ABC-0003'),
+      ],
     });
     const { useBoardEpics } = await import('@/composables/useBoardEpics.js');
     const { isOnBoard } = useBoardEpics();
@@ -354,7 +355,10 @@ describe('picking an item', () => {
       document.body.innerHTML = lane('in-progress', '') + lane('todo', card);
       loaded.menu.menuFor('ABC-0002').show(document.body, document.body);
       loaded.menu.pick('lane:in-progress');
-      const toggle = document.querySelector('[data-column="in-progress"]').closest('section').querySelector('[data-column-toggle]');
+      const toggle = document
+        .querySelector('[data-column="in-progress"]')
+        .closest('section')
+        .querySelector('[data-column-toggle]');
       await vi.waitFor(() => expect(document.activeElement).toBe(toggle));
     });
   });
