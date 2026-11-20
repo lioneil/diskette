@@ -64,9 +64,9 @@ useBoardFilterAnnouncement();
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
-/* Title and count on the left; search, filter menus and sort pushed to the right */
+/* The tools take the room they need and shrink when the row is short; the search header's spacer takes the free
+   space, so the search button sits just before the menus. */
 .board-toolbar-tools {
-  flex: 1;
   min-width: 0;
   margin-left: 6px;
 }

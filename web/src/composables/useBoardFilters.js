@@ -17,7 +17,8 @@ import { useTicketView } from '@/composables/useTicketView.js';
  *   clear: () => void,
  * }} The menus with the values each offers (those on the board now, epics left out while the board hides them, plus
  *   any chosen earlier that no ticket has any more), whether any menu has a value chosen, whether the board is
- *   filtering by a menu or by text, the words for how many tickets show, and the function that clears every menu.
+ *   filtering by a menu or by text, the words for how many tickets show, the number of tickets that show, and the
+ *   function that clears every menu.
  */
 export const useBoardFilters = () => {
   const { tickets } = useBoard();
