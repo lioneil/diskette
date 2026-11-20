@@ -7,7 +7,7 @@ The Board page's search becomes a magnifier button in the page header. Activatin
 - **One organism, `SearchHeader`, made of `SearchHeaderButton` and `SearchHeaderField` and a slot.** Chosen by the user on 2026-11-20. Rejected: a container and a button sharing state through provide and inject, which splits one control in two; and an overlay over the header, which has to copy the header's background and leaves the covered controls in the Tab order.
 - **`SearchHeader` has a default slot and an `append` slot.** Closed, it lays out the default slot, the button, then the `append` slot; open, it shows the field alone. The Board's title and count go in the default slot and its menus in `append`; the Epics card's title and count go in the default slot and its + button in `append`. Shown in the approved mockup.
 - **A page puts its title inside `SearchHeader` through a new `PageHeaderTitle`.** `PageHeader`'s `title` prop becomes optional; a page that searches leaves it out and puts `PageHeaderTitle` in `SearchHeader`'s default slot, so the title hides with the rest. Rejected: search props on `PageHeader`, which give a shell a search API that cards would need again.
-- **The closed header is hidden with `v-show`.** Its controls leave the Tab order and the accessibility tree while the field is open. Rejected: `inert` under an overlay, as above.
+- **The closed header stays laid out under the field, hidden with `visibility`.** Both faces share one grid cell; while the field is open the closed face is `visibility: hidden` and `opacity: 0`, so its controls leave the Tab order and the accessibility tree, and the search button keeps its place for the closing flight to measure. Rejected: `v-show`, whose `display: none` measures the button as a zero rect, so the magnifier flew to the window's corner on close and the closed face could not fade; and `inert` under an overlay, as above.
 - **The ticket count is announced while it is hidden.** The count's live region is hidden with the closed header, so a pause in typing announces the matches through `useAnnounce`, in the Planning page's words ("No tickets match", "1 ticket matches", "12 tickets match") after its 500 ms pause (`usePlanningFilterAnnouncement.js`). Rejected: keeping the hidden count rendered for screen readers only, which leaves two live regions saying the same thing in two phrasings.
 - **The clear button is the search button's size.** 36 px, and 40 px at phone width, with an 18 px icon. Asked for by the user on 2026-11-20 while reviewing the mockup.
 - **At 390 px the open search header is one row.** The closed Board header wraps onto two rows (title row, menus row); the open one holds only the field, so the board below moves up while searching. Shown in the approved mockup.
@@ -55,7 +55,7 @@ The Board page's search becomes a magnifier button in the page header. Activatin
 - AC-16: While the main area is wider than 940 px, the open search header shall keep the closed page header's height. (US-4)
 - AC-17: While the closed page header wraps onto two rows, the open search header shall be one row holding the field. (US-4)
 - AC-18: The Type filter menu shall lead each row with that type's `TypeGlyph`, on the Board page and in the Planning page's desktop toolbar. (US-2)
-- AC-19: If a filter menu has no items, then the menu shall show one dimmed row with the menu's empty text: "No labels" for Label, "No types" for Type, "No priorities" for Priority. (US-1)
+- AC-19: If a filter menu has no items, then the menu shall show one dimmed row with the menu's empty text: "No labels" for Label, "No types" for Type, "No priorities" for Priority, "No epics" for the Planning page's Epic menu. (US-1)
 - AC-20: When a filter menu with no items opens, the menu shall put focus on its empty row, exposed as a `menuitem` with `aria-disabled="true"`. (US-1, US-8)
 - AC-21: Where the viewer has no write access, the Board page header shall show the search button and the filter menus as for a writer. (US-3)
 - AC-22: The `SearchHeader` component shall work in any host, given a `v-model` query, a `label`, an optional `placeholder` that defaults to the label, an optional `shortcut` key, a default slot and an `append` slot, with no dependence on `PageHeader`. (US-9)
@@ -77,7 +77,7 @@ SearchHeader (shells/)
     SearchHeaderField (v-if open; v-model, label, placeholder)
 ```
 
-It holds the open state and starts open when the query is not empty. Opening focuses the field; closing from Escape or the clear button returns focus to the button, and closing on blur leaves focus alone. The motion measures the button's magnifier before the swap and slides the field's magnifier from there (a FLIP), with the fades of AC-13 and AC-14; under `prefers-reduced-motion: reduce` it swaps with neither. Tested in a new `web/tests/SearchHeader.test.js`: open by click and by the shortcut, focus on open and on close, Escape, clear on text and on empty, blur on empty and with text, open on mount with a query, slots and labels, and the reduced-motion class.
+It holds the open state and starts open when the query is not empty. Opening focuses the field; closing from Escape or the clear button returns focus to the button, and closing on blur leaves focus alone. The motion measures the button's magnifier before the swap and slides the field's magnifier from there (a FLIP), with the fades of AC-13 and AC-14; under `prefers-reduced-motion: reduce` it swaps with neither. Tested in a new `web/tests/SearchHeader.test.js`: open by click and by the shortcut, focus on open and on close, Escape, clear on text and on empty, blur on empty and with text, open on mount with a query, slots and labels, and the animated path with `animate` stubbed (the flight's start, the close waiting for the animation, a second close ignored, an open during a close).
 
 ### SearchHeaderButton and SearchHeaderField
 
@@ -137,4 +137,5 @@ Replaces its `SearchInput` with `SearchHeader` (`label="Filter by code or title"
 
 ## Amendments
 
-None yet.
+- 2026-11-20, review: Decision "The closed header is hidden with `v-show`" changed to "The closed header stays laid out under the field, hidden with `visibility`". With `display: none` the closing flight measured the hidden button as a zero rect and the closed face could not fade, so AC-13 and AC-14 failed.
+- 2026-11-20, review: AC-19 changed to add "No epics" for the Planning page's Epic menu. The Epic menu opens empty in a project with no epics and showed the default "No items".

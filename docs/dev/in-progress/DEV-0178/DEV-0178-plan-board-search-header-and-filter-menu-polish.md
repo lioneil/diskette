@@ -18,7 +18,7 @@
 - Props come from the factories in `web/src/props/` where one declares them; names follow Vuetify (`persistentClear`, `click:clear`, `noDataText`).
 - Every `defineProps` key has a JSDoc comment, every `defineEmits` a call-signature `@type`, every composable and helper `@param` and `@returns`.
 - No em dash or en dash in code, comments, strings or commit messages.
-- UI copy, exactly: "Filter by code or title", "Filter by code or title (/)", "Clear search", "No labels", "No types", "No priorities", "No items", "No tickets match", "1 ticket matches", "N tickets match".
+- UI copy, exactly: "Filter by code or title", "Filter by code or title (/)", "Clear search", "No labels", "No types", "No priorities", "No epics", "No items", "No tickets match", "1 ticket matches", "N tickets match".
 - Visible changes approved: the search button in place of the field; the full-width search header; its motion; the clear button at the search button's size (36 px, 40 px at phone width, 18 px icon); the one-row search header at 390 px; the type glyphs; the empty menu row. Any other visible difference is a regression.
 - Before hand-off, check in a real browser: hover, focus, an open menu, the dark theme and 390 px. happy-dom lays nothing out.
 - Any server runs in the foreground and is stopped before the agent finishes.
@@ -138,13 +138,13 @@ The Type menu's glyphs and the empty row, on the Board and the Planning page's d
 - Consumes: `useDropMenu(props, onPick, panel, onStep, subPanel)` returning `{ show, itemRows, ... }`; `rows()` selects `[role^="menuitem"]` in the panel and `show` calls `focusRow(0)` for a checkbox menu.
 - Produces: `DropMenu` prop `noDataText: string` (default `'No items'`).
 
-- [ ] **Step 1: Write the tests** in `web/tests/DropMenu.test.js`, using its `open(items, { props })` helper:
+- [x] **Step 1: Write the tests** in `web/tests/DropMenu.test.js`, using its `open(items, { props })` helper:
   - `it('draws noDataText as one disabled row when it has no items')`: `open([], { props: { noDataText: 'No labels' } })`; the panel holds exactly one `[role="menuitem"]`, its text is `No labels` and it has `aria-disabled="true"`.
   - `it('says No items when it has no items and no text')`: `open([])`; the one row reads `No items`.
   - `it('focuses the empty row when it opens')`: `document.activeElement` is the empty row.
   - `it('picks nothing from the empty row')`: dispatch `keydown` Enter and a click on it; no `pick` was emitted and the menu is still open.
-- [ ] **Step 2: Run them, watch them fail:** `cd /storage/development/lioneil/diskette/web && npx vitest run tests/DropMenu.test.js`; the first fails on the count of `[role="menuitem"]` (0, expected 1).
-- [ ] **Step 3: Implement.** In the main panel's `Flex`, after the row loop, draw when `items.length === 0`:
+- [x] **Step 2: Run them, watch them fail:** `cd /storage/development/lioneil/diskette/web && npx vitest run tests/DropMenu.test.js`; the first fails on the count of `[role="menuitem"]` (0, expected 1).
+- [x] **Step 3: Implement.** In the main panel's `Flex`, after the row loop, draw when `items.length === 0`:
 
   ```
   Button (unstyled, role="menuitem", aria-disabled="true", tabindex="-1").drop-menu-item.drop-menu-empty
@@ -153,8 +153,8 @@ The Type menu's glyphs and the empty row, on the Board and the Planning page's d
   ```
 
   It has no `@click`. Style `.drop-menu-empty` in the scoped style: `color: var(--text-dim)`, `cursor: default`, and no hover or focus background (`.drop-menu-empty:hover, .drop-menu-empty:focus-visible { background: transparent; }`); its font and padding are `.drop-menu-item`'s. Add `noDataText` to `defineProps` with its JSDoc ("The text of the one row a menu with no items shows.") and a sentence to the comment above `defineProps`.
-- [ ] **Step 4: Run them, watch them pass:** the same command.
-- [ ] **Step 5: Commit:** `feat(web): show an empty row in a menu with no items`.
+- [x] **Step 4: Run them, watch them pass:** the same command.
+- [x] **Step 5: Commit:** `feat(web): show an empty row in a menu with no items`.
 
 ### Task 2: Type glyphs and empty texts in the filter menus
 
@@ -171,20 +171,20 @@ The Type menu's glyphs and the empty row, on the Board and the Planning page's d
 - Consumes: `useFilterMenu(options: () => { value, label, prio?, handle?, nobody? }[], selection: Ref<string[]>) -> { items, pick }`; `DropMenu`'s `type` slot, which receives `{ item }` for a row with `type`; `DropMenu`'s `noDataText` prop from Task 1.
 - Produces: options and items with `type?: string`; menu definitions with `noDataText?: string`; `FilterPopover` prop `noDataText`.
 
-- [ ] **Step 1: Write the test** in `web/tests/useFilterMenu.test.js`: `it('passes each option\'s type to its item')`: options `[{ value: 'bug', label: 'Bug', type: 'bug' }, { value: 'High', label: 'High', prio: 'high' }]`; `items.value[0].type` is `'bug'` and `items.value[1].type` is `undefined`.
-- [ ] **Step 2: Run it, watch it fail:** `cd /storage/development/lioneil/diskette/web && npx vitest run tests/useFilterMenu.test.js`; fails with `expected undefined to be 'bug'`.
-- [ ] **Step 3: Implement.**
+- [x] **Step 1: Write the test** in `web/tests/useFilterMenu.test.js`: `it('passes each option\'s type to its item')`: options `[{ value: 'bug', label: 'Bug', type: 'bug' }, { value: 'High', label: 'High', prio: 'high' }]`; `items.value[0].type` is `'bug'` and `items.value[1].type` is `undefined`.
+- [x] **Step 2: Run it, watch it fail:** `cd /storage/development/lioneil/diskette/web && npx vitest run tests/useFilterMenu.test.js`; fails with `expected undefined to be 'bug'`.
+- [x] **Step 3: Implement.**
   - `useFilterMenu.js`: add `type: o.type` to each item, and `type?: string` to both JSDoc types.
   - `FilterPopover.vue`: import `TypeGlyph`; add `<template #type="{ item }"><TypeGlyph :ticket-type="item.type" /></template>` beside the `priority` template; add the `noDataText` prop with JSDoc ("The text the menu shows when it has no choices.") and pass `:no-data-text="noDataText"` to `DropMenu`; add `type?: string` to the `options` type.
   - `useBoardFilters.js` and `usePlanningView.js`: the Type options become `{ value: v, label: cap(v), type: v }`; add `noDataText: 'No types'` to Type, `'No priorities'` to Priority and `'No labels'` to Label; update the `@returns` types.
   - `BoardToolbar.vue` and `PlanningToolbar.vue`: add `:no-data-text="m.noDataText"` to the `FilterPopover` loop.
-- [ ] **Step 4: Run it, watch it pass:** the same command, then the whole suite: `npx vitest run`.
-- [ ] **Step 5: Commit:** `feat(web): lead the Type filter rows with their glyphs and name empty menus`.
+- [x] **Step 4: Run it, watch it pass:** the same command, then the whole suite: `npx vitest run`.
+- [x] **Step 5: Commit:** `feat(web): lead the Type filter rows with their glyphs and name empty menus`.
 
 ### Testing
 
-- [ ] **Unit** · `web/tests/DropMenu.test.js`: the empty row's text, default, focus and no pick. `web/tests/useFilterMenu.test.js`: `type` passes through.
-- [ ] **Feature** · N/A: the web suite has no feature layer; the Manual drives the real board.
+- [x] **Unit** · `web/tests/DropMenu.test.js`: the empty row's text, default, focus and no pick. `web/tests/useFilterMenu.test.js`: `type` passes through.
+- [x] **Feature** · N/A: the web suite has no feature layer; the Manual drives the real board.
 - [ ] **Verification** · Spec VP-4: tick only when its Verified when holds, through the `verification` skill.
 
 ##### Manual *(covers VP-4)*
@@ -231,14 +231,14 @@ The Type menu's glyphs and the empty row, on the Board and the Planning page's d
 - Consumes: `useSearchInput(model, input, clearable) -> { clear, onKeydown }`.
 - Produces: prop `persistentClear: boolean`; event `click:clear`, emitted before the field empties.
 
-- [ ] **Step 1: Write the tests** in `web/tests/SearchInput.test.js`:
+- [x] **Step 1: Write the tests** in `web/tests/SearchInput.test.js`:
   - `it('shows the clear button on an empty field with persistentClear')`: `clearable`, `persistentClear`, model `''`; a button named `Clear search` exists and no `/` hint.
   - `it('emits click:clear before it empties the field')`: model `'pla'`, `onClick:clear` records the model's value at the time; after a click the recorded value is `'pla'` and the model is `''`.
   - `it('emits click:clear from an empty field')`: model `''`, `persistentClear`; a click emits once.
-- [ ] **Step 2: Run them, watch them fail:** `cd /storage/development/lioneil/diskette/web && npx vitest run tests/SearchInput.test.js`; the first fails finding no `Clear search` button.
-- [ ] **Step 3: Implement.** Add the prop with JSDoc ("Shows the clear button whenever the field shows, empty or not, in place of the "/" hint."), `defineEmits` with its `@type`, an `onClear` that emits then calls `clear()`, and the conditions `props.clearable && (model || props.persistentClear)` on the `append` template and the button. At `size="large"` the clear button is the icon `Button`'s size: add `.search-input-size-large .search-input-clear.search-input-clear { width: 36px; height: 36px; padding: 0; border-radius: var(--radius-sm); }` after the 18 px rule, and inside the 760 px media query `{ width: 40px; height: 40px; margin-right: 0; }`; draw its `IconX` with no `size` attribute at `size="large"`, so it takes the button's 18 px (`IconX size="small"` stays for the other sizes). Check it in the browser against the mockup's clear button.
-- [ ] **Step 4: Run them, watch them pass:** the same command.
-- [ ] **Step 5: Commit:** `feat(web): keep the search field's clear button shown on request`.
+- [x] **Step 2: Run them, watch them fail:** `cd /storage/development/lioneil/diskette/web && npx vitest run tests/SearchInput.test.js`; the first fails finding no `Clear search` button.
+- [x] **Step 3: Implement.** Add the prop with JSDoc ("Shows the clear button whenever the field shows, empty or not, in place of the "/" hint."), `defineEmits` with its `@type`, an `onClear` that emits then calls `clear()`, and the conditions `props.clearable && (model || props.persistentClear)` on the `append` template and the button. At `size="large"` the clear button is the icon `Button`'s size: add `.search-input-size-large .search-input-clear.search-input-clear { width: 36px; height: 36px; padding: 0; border-radius: var(--radius-sm); }` after the 18 px rule, and inside the 760 px media query `{ width: 40px; height: 40px; margin-right: 0; }`; draw its `IconX` with no `size` attribute at `size="large"`, so it takes the button's 18 px (`IconX size="small"` stays for the other sizes). Check it in the browser against the mockup's clear button.
+- [x] **Step 4: Run them, watch them pass:** the same command.
+- [x] **Step 5: Commit:** `feat(web): keep the search field's clear button shown on request`.
 
 ### Task 4: PageHeaderTitle and an optional page title
 
@@ -255,10 +255,10 @@ The Type menu's glyphs and the empty row, on the Board and the Planning page's d
 
 - Produces: `PageHeaderTitle` with a default slot; `PageHeader` prop `title: string` (default `''`).
 
-- [ ] **Step 1: Write the test** in `web/tests/PageHeader.test.js`: `it('draws no heading without a title')`: mount with no `title` and slot text `Board`; no `h1` exists and the slot text shows. The existing `renders the title in an h1 and the slot after it` stays.
-- [ ] **Step 2: Implement.** `PageHeaderTitle.vue`: `<h1 class="page-header-title"><slot /></h1>` with the `.page-header-title` rules and its 760 px rule moved from `PageHeader.vue`, and a JSDoc comment. `PageHeader.vue`: `title` default `''`, its JSDoc says a page that puts its heading in the slot leaves it out, and `<PageHeaderTitle v-if="title">{{ title }}</PageHeaderTitle>`.
-- [ ] **Step 3: Run them:** `cd /storage/development/lioneil/diskette/web && npx vitest run tests/PageHeader.test.js`.
-- [ ] **Step 4: Commit:** `refactor(web): draw the page heading through PageHeaderTitle`.
+- [x] **Step 1: Write the test** in `web/tests/PageHeader.test.js`: `it('draws no heading without a title')`: mount with no `title` and slot text `Board`; no `h1` exists and the slot text shows. The existing `renders the title in an h1 and the slot after it` stays.
+- [x] **Step 2: Implement.** `PageHeaderTitle.vue`: `<h1 class="page-header-title"><slot /></h1>` with the `.page-header-title` rules and its 760 px rule moved from `PageHeader.vue`, and a JSDoc comment. `PageHeader.vue`: `title` default `''`, its JSDoc says a page that puts its heading in the slot leaves it out, and `<PageHeaderTitle v-if="title">{{ title }}</PageHeaderTitle>`.
+- [x] **Step 3: Run them:** `cd /storage/development/lioneil/diskette/web && npx vitest run tests/PageHeader.test.js`.
+- [x] **Step 4: Commit:** `refactor(web): draw the page heading through PageHeaderTitle`.
 
 ### Task 5: SearchHeader, its button, its field and useSearchHeader
 
@@ -279,7 +279,7 @@ The Type menu's glyphs and the empty row, on the Board and the Planning page's d
   - `useSearchHeader(model: Ref<string>, button: Ref, field: Ref) -> { isOpen: Ref<boolean>, open: () => Promise<void>, close: (focusButton: boolean) => void }`.
   - `SearchHeader` props `label: string`, `placeholder: string` (default `''`, meaning the label), `shortcut: string | null`, `wrap: boolean`; `v-model: string`; slots `default` and `append`; exposes `open()`.
 
-- [ ] **Step 1: Write the tests** in a new `web/tests/SearchHeader.test.js` (happy-dom, `createApp` and `h` as `web/tests/SearchInput.test.js` mounts), with `window.matchMedia` stubbed to `matches: true` for reduced motion. Each mounts `SearchHeader` with `label: 'Filter by code or title'`, `shortcut: '/'`, a `v-model` ref, a default slot `Board` and an `append` slot `Menus`:
+- [x] **Step 1: Write the tests** in a new `web/tests/SearchHeader.test.js` (happy-dom, `createApp` and `h` as `web/tests/SearchInput.test.js` mounts), with `window.matchMedia` stubbed to `matches: true` for reduced motion. Each mounts `SearchHeader` with `label: 'Filter by code or title'`, `shortcut: '/'`, a `v-model` ref, a default slot `Board` and an `append` slot `Menus`:
   - `it('shows the slots and a named button while closed')`: `Board` and `Menus` show; a button named `Filter by code or title` with `title` `Filter by code or title (/)` and `aria-keyshortcuts` `/`; no input.
   - `it('opens with focus in the field when the button is clicked')`: after the click, `Board` and `Menus` are hidden (`display: none`), an input named `Filter by code or title` has the focus and its placeholder is `Filter by code or title`.
   - `it('opens on "/"')`: a `keydown` `/` on `document.body` opens it with focus in the field.
@@ -290,14 +290,14 @@ The Type menu's glyphs and the empty row, on the Board and the Planning page's d
   - `it('closes when focus leaves an empty field')`: open with `''`, `focusout` with `relatedTarget` an outside button; closed, and focus is not moved to the search button.
   - `it('stays open when focus leaves a field with text')`: the same with model `'pla'`; still open.
   - `it('works without PageHeader')`: mount `SearchHeader` alone in a `div`, with the default slot `Epics` and the `append` slot `+`; the root has the `search-header` class, and a click on the button opens the field.
-- [ ] **Step 2: Run them, watch them fail:** first create `web/src/components/shells/SearchHeader.vue` as a stub that renders only its default slot, so the run fails on assertions and not on a missing file; then `cd /storage/development/lioneil/diskette/web && npx vitest run tests/SearchHeader.test.js`. Expect `shows the slots and a named button while closed` to fail finding no button named `Filter by code or title`.
-- [ ] **Step 3: Implement.**
+- [x] **Step 2: Run them, watch them fail:** first create `web/src/components/shells/SearchHeader.vue` as a stub that renders only its default slot, so the run fails on assertions and not on a missing file; then `cd /storage/development/lioneil/diskette/web && npx vitest run tests/SearchHeader.test.js`. Expect `shows the slots and a named button while closed` to fail finding no button named `Filter by code or title`.
+- [x] **Step 3: Implement.**
   - `SearchHeaderButton.vue`: `Button` with `icon`, `:aria-label="label"`, `:title="shortcut ? \`${label} (${shortcut})\` : label"`, `:aria-keyshortcuts="shortcut || undefined"`, `data-component="SearchHeaderButton"`, holding `IconSearch`; `useTemplateRef` and `defineExpose({ focus, magnifier })`.
   - `SearchHeaderField.vue`: `SearchInput` as the Code grounding gives it, `v-model` passed through. `onKeydown` (bound with `@keydown`, which goes to the input): on Escape, `preventDefault()`, set the model to `''`, emit `close(true)`. On `click:clear`, emit `close(true)` when the model is `''` (it still holds the text when the event arrives, so a field that held text only empties). On `focusout`, emit `close(false)` when the model is `''` and `event.relatedTarget` is not inside the field's root.
   - `useSearchHeader.js`: `isOpen = ref(model.value !== '')`. `open()`: when open, focus the field and return; else read the button's `magnifier()` rect, set `isOpen`, `await nextTick()`, focus the field, and unless motion is reduced or `animate` is missing, animate the field's magnifier from the button's rect to its own (`[{ transform: translate(dx, dy) }, { transform: 'none' }]`, 280 ms, the `--ease-out` token read with `getComputedStyle(document.documentElement)`). `close(focusButton)`: guarded against a close already running; with reduced motion, finish at once; else animate the field's magnifier back to the button's spot (240 ms, `fill: 'forwards'`) and finish when it ends. Finishing sets the model to `''`, `isOpen` to false and, after `nextTick`, focuses the button when `focusButton`. Cancel a running animation in `onScopeDispose`. The fades are CSS in `SearchHeader.vue`. The mockup's `searchHeader` function is the reference.
   - `SearchHeader.vue`: `Flex.search-header` (`align="center"`, `gap="none"`) holding a closed face `Flex.search-header-closed` (`v-show="!isOpen"`, `align="center"`, `gap="default"`, `:wrap="wrap"`) with the default slot, a `Block.search-header-spacer` (`flex: 1`), `SearchHeaderButton` and the `append` slot; and `SearchHeaderField` (`v-if="isOpen"`, `flex: 1`, `@close="close"`). Bind "/" with `useSearchShortcut(shallowRef({ focus: open }), () => props.shortcut === '/')`. The fades follow the approved timings: the closed face out over `--dur-instant`, the field's text and clear button in over `--dur` after 120 ms, none under `prefers-reduced-motion: reduce`. `defineExpose({ open })`.
-- [ ] **Step 4: Run them, watch them pass:** the same command, then `npx vitest run`.
-- [ ] **Step 5: Commit:** `feat(web): add SearchHeader, a header that turns into a search field`.
+- [x] **Step 4: Run them, watch them pass:** the same command, then `npx vitest run`.
+- [x] **Step 5: Commit:** `feat(web): add SearchHeader, a header that turns into a search field`.
 
 ### Task 6: The Board's header and the announcement
 
@@ -315,12 +315,12 @@ The Type menu's glyphs and the empty row, on the Board and the Planning page's d
 - Consumes: `useBoardView() -> { text: Ref<string>, ... }`; `useBoardFilters() -> { menus, anyMenuFilter, filtering, count, clear, shown }` (`shown: ComputedRef<number>`, added here); `useAnnounce() -> { message, announce(text: string): Promise<void> }`; `useFormat() -> { count(n: number, word: string): string, ... }`; `SearchHeader` from Task 5.
 - Produces: `useBoardFilterAnnouncement(): void`.
 
-- [ ] **Step 1: Write the tests** in `web/tests/useBoardFilterAnnouncement.test.js`, with `vi.useFakeTimers()`, mocking `useBoardFilters` to return `shown` as a ref and spying on `useAnnounce().announce`, mirroring `web/tests/usePlanningFilter.test.js`'s mounting:
+- [x] **Step 1: Write the tests** in `web/tests/useBoardFilterAnnouncement.test.js`, with `vi.useFakeTimers()`, mocking `useBoardFilters` to return `shown` as a ref and spying on `useAnnounce().announce`, mirroring `web/tests/usePlanningFilter.test.js`'s mounting:
   - `it('announces the matches 500 ms after the query changes')`: set `text` to `'pla'` with `shown` 12; nothing at 499 ms; `12 tickets match` at 500 ms.
   - `it('announces once for a burst of typing')`: `p`, `pl`, `pla` 100 ms apart; one announcement.
   - `it('says No tickets match and 1 ticket matches')`: `shown` 0, then 1.
-- [ ] **Step 2: Run them, watch them fail:** `cd /storage/development/lioneil/diskette/web && npx vitest run tests/useBoardFilterAnnouncement.test.js`, against a stub composable that announces nothing; fails expecting `12 tickets match`.
-- [ ] **Step 3: Implement.**
+- [x] **Step 2: Run them, watch them fail:** `cd /storage/development/lioneil/diskette/web && npx vitest run tests/useBoardFilterAnnouncement.test.js`, against a stub composable that announces nothing; fails expecting `12 tickets match`.
+- [x] **Step 3: Implement.**
   - `useBoardFilters.js`: return `shown`, with its `@returns` line ("the number of tickets the lanes show").
   - `useBoardFilterAnnouncement.js`: mirror `usePlanningFilterAnnouncement.js`'s `ANNOUNCE_DELAY`, `later` and wording, watching `text` and reading `shown`.
   - `BoardToolbar.vue`: replace `SearchInput` and `PageHeader`'s `title` with:
@@ -336,13 +336,13 @@ The Type menu's glyphs and the empty row, on the Board and the Planning page's d
     ```
 
     Drop `board-toolbar-filter` and its rules; keep the 940 px container rule so the menus take their own row when the main area is narrow; call `useBoardFilterAnnouncement()` once.
-- [ ] **Step 4: Run them, watch them pass:** the same command, then `npx vitest run` and `npm run lint`.
-- [ ] **Step 5: Commit:** `feat(web): turn the board's search into a header search button`.
+- [x] **Step 4: Run them, watch them pass:** the same command, then `npx vitest run` and `npm run lint`.
+- [x] **Step 5: Commit:** `feat(web): turn the board's search into a header search button`.
 
 ### Testing
 
-- [ ] **Unit** · `web/tests/SearchInput.test.js`: the persistent clear button and the event's order. `web/tests/PageHeader.test.js`: no heading without a title. `web/tests/SearchHeader.test.js`: the ten cases of Task 5. `web/tests/useBoardFilterAnnouncement.test.js`: timing and wording.
-- [ ] **Feature** · N/A: the web suite has no feature layer; the Manual drives the real board.
+- [x] **Unit** · `web/tests/SearchInput.test.js`: the persistent clear button and the event's order. `web/tests/PageHeader.test.js`: no heading without a title. `web/tests/SearchHeader.test.js`: the ten cases of Task 5. `web/tests/useBoardFilterAnnouncement.test.js`: timing and wording.
+- [x] **Feature** · N/A: the web suite has no feature layer; the Manual drives the real board.
 - [ ] **Verification** · Spec VP-1, VP-2, VP-3 and VP-5: tick only when each Verified when holds, through the `verification` skill.
 
 ##### Manual *(covers VP-1, VP-3, VP-5)*
