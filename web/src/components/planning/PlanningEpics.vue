@@ -49,7 +49,7 @@ const props = defineProps({
 const emit = defineEmits(['retry', 'open', 'new']);
 
 const id = useId();
-const { open, done, epics, doneShown, toggleDone, none, noMatch, query } = usePlanningEpics();
+const { open, done, epics, doneShown, toggleDone, none, hasNoMatch, query } = usePlanningEpics();
 const { isTabbable, onKeydown, onFocusin } = usePlanningEpicsNavigation();
 const { onOpen, onNew } = usePlanningEpicsOpen(props, emit);
 const menu = useTemplateRef('menu');
@@ -63,9 +63,9 @@ const { items, pick, current, showFor, toggleFor, isOpenFor } = usePlanningEpicM
 });
 const epicsHeader = useTemplateRef('header');
 const header = computed(() => epicsHeader.value?.search);
-const searchable = computed(() => (props.state === 'ready' || props.state === 'empty') && !none.value);
+const canSearch = computed(() => (props.state === 'ready' || props.state === 'empty') && !none.value);
 usePlanningEpicsAnnouncement();
-const { onHeaderKeydown } = usePlanningEpicsSearchHeader({ sheet: toRef(props, 'sheet'), searchable, header, root });
+const { onHeaderKeydown } = usePlanningEpicsSearchHeader({ sheet: toRef(props, 'sheet'), canSearch, header, root });
 const { isWorking, retry } = useRetryButton(() => emit('retry'));
 </script>
 
@@ -84,7 +84,7 @@ const { isWorking, retry } = useRetryButton(() => emit('retry'));
       v-model="query"
       :state="props.state"
       :count="epics.length"
-      :can-search="searchable"
+      :can-search="canSearch"
       @new="onNew"
       @keydown="onHeaderKeydown"
     >
@@ -100,7 +100,7 @@ const { isWorking, retry } = useRetryButton(() => emit('retry'));
         </template>
       </EmptyState>
       <EmptyMessage v-else-if="none" centered>No epics yet.</EmptyMessage>
-      <EmptyMessage v-else-if="noMatch" centered>No epics match</EmptyMessage>
+      <EmptyMessage v-else-if="hasNoMatch" centered>No epics match</EmptyMessage>
       <Block v-else @keydown="onKeydown" @focusin="onFocusin">
         <List role="list" aria-label="Epics" gap="x-small" data-epic-list>
           <PlanningEpic

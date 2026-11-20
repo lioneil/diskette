@@ -14,12 +14,12 @@ describe('the epics search request', () => {
   it('asks nothing and opens nothing while no card can search', () => {
     state.wide.value = false;
     expect(search.request()).toBe(false);
-    expect(search.requested.value).toBe(false);
+    expect(search.isRequested.value).toBe(false);
     expect(state.sheetOpen.value).toBe(false);
   });
 
   it('asks the side card while the area is wide', () => {
-    search.available.value = true;
+    search.canSearch.value = true;
     expect(search.request()).toBe(true);
     expect(state.sheetOpen.value).toBe(false);
     expect(search.take(true)).toBe(false);
@@ -28,7 +28,7 @@ describe('the epics search request', () => {
   });
 
   it('opens the sheet and asks its card while the area is narrow', () => {
-    search.available.value = true;
+    search.canSearch.value = true;
     state.wide.value = false;
     expect(search.request()).toBe(true);
     expect(state.sheetOpen.value).toBe(true);
@@ -38,12 +38,12 @@ describe('the epics search request', () => {
   });
 
   it('takes a new request after the last was taken', () => {
-    search.available.value = true;
+    search.canSearch.value = true;
     search.request();
     expect(search.take(false)).toBe(true);
     expect(search.take(false)).toBe(false);
     search.request();
-    expect(search.requested.value).toBe(true);
+    expect(search.isRequested.value).toBe(true);
     expect(search.take(false)).toBe(true);
   });
 });

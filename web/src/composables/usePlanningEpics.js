@@ -28,7 +28,7 @@ const epics = computed(() => [
 const doneShown = computed(() => doneChoice.value);
 const visibleCodes = computed(() => [...open.value, ...(doneShown.value ? done.value : [])].map((t) => t.code));
 const none = computed(() => epics.value.length === 0);
-const noMatch = computed(() => !none.value && open.value.length + done.value.length === 0);
+const hasNoMatch = computed(() => !none.value && open.value.length + done.value.length === 0);
 
 const readAll = () => {
   try {
@@ -89,7 +89,7 @@ const toggleDone = () => {
  *   epics: import('vue').ComputedRef<object[]>,
  *   visibleCodes: import('vue').ComputedRef<string[]>,
  *   none: import('vue').ComputedRef<boolean>,
- *   noMatch: import('vue').ComputedRef<boolean>,
+ *   hasNoMatch: import('vue').ComputedRef<boolean>,
  *   query: import('vue').Ref<string>,
  *   doneShown: import('vue').ComputedRef<boolean>,
  *   toggleDone: () => void,
@@ -102,5 +102,5 @@ export const usePlanningEpics = () => {
     scope = effectScope(true);
     scope.run(wire);
   }
-  return { open, done, epics, visibleCodes, none, noMatch, query, doneShown, toggleDone };
+  return { open, done, epics, visibleCodes, none, hasNoMatch, query, doneShown, toggleDone };
 };

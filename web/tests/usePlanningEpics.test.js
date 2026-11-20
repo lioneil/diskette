@@ -94,16 +94,16 @@ describe('the epics of the Planning page', () => {
     expect(none.value).toBe(false);
   });
 
-  it('says noMatch only when the project has epics and none matches', async () => {
-    const { noMatch, query } = await load(five());
-    expect(noMatch.value).toBe(false);
+  it('says hasNoMatch only when the project has epics and none matches', async () => {
+    const { hasNoMatch, query } = await load(five());
+    expect(hasNoMatch.value).toBe(false);
     query.value = 'zzz';
-    expect(noMatch.value).toBe(true);
+    expect(hasNoMatch.value).toBe(true);
     query.value = 'archive';
-    expect(noMatch.value).toBe(false);
+    expect(hasNoMatch.value).toBe(false);
     const empty = await load([]);
     empty.query.value = 'zzz';
-    expect(empty.noMatch.value).toBe(false);
+    expect(empty.hasNoMatch.value).toBe(false);
   });
 
   it('lists only the matching visible codes', async () => {

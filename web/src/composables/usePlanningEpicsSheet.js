@@ -24,7 +24,7 @@ export const usePlanningEpicsSheet = (props, emit) => {
   /** @type {import('vue').Ref<{ $el: HTMLElement } | null>} */
   const panel = useTemplateRef('panel');
   useFocusTrap(useComponentElement(panel), () => props.open);
-  const { requested } = usePlanningEpicsSearch();
+  const { isRequested } = usePlanningEpicsSearch();
 
   // Only a free Escape closes the sheet.
   const onKeydown = (e) => {
@@ -42,9 +42,9 @@ export const usePlanningEpicsSheet = (props, emit) => {
     async (now) => {
       if (!now) return;
       // Read before rendering: the card clears the request once it takes it.
-      const searching = requested.value;
+      const isSearching = isRequested.value;
       await nextTick();
-      if (searching) return;
+      if (isSearching) return;
       /** @type {HTMLElement | null | undefined} */ (panel.value?.$el?.querySelector('[data-epics-close]'))?.focus();
     },
   );

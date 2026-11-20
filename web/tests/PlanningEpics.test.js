@@ -397,11 +397,11 @@ describe('PlanningEpics', () => {
     const { usePlanningEpicsSearch } = await import('@/composables/usePlanningEpicsSearch.js');
     const { usePlanningEpicsSheetState } = await import('@/composables/usePlanningEpicsSheetState.js');
     usePlanningEpicsSheetState().wide.value = false;
-    usePlanningEpicsSearch().available.value = true;
+    usePlanningEpicsSearch().canSearch.value = true;
     expect(usePlanningEpicsSearch().request()).toBe(true);
     await settle();
     expect(document.activeElement).toBe(field());
-    expect(usePlanningEpicsSearch().requested.value).toBe(false);
+    expect(usePlanningEpicsSearch().isRequested.value).toBe(false);
   });
 
   it('opens its search when a request waits as the sheet card mounts', async () => {
@@ -411,7 +411,7 @@ describe('PlanningEpics', () => {
     const { usePlanningEpicsSearch } = await import('@/composables/usePlanningEpicsSearch.js');
     const { usePlanningEpicsSheetState } = await import('@/composables/usePlanningEpicsSheetState.js');
     usePlanningEpicsSheetState().wide.value = false;
-    usePlanningEpicsSearch().available.value = true;
+    usePlanningEpicsSearch().canSearch.value = true;
     usePlanningEpicsSearch().request();
     await mountCard({ state: 'ready', sheet: true });
     await settle();
@@ -421,7 +421,7 @@ describe('PlanningEpics', () => {
   it('reports whether the side card can search', async () => {
     const availability = async () => {
       const { usePlanningEpicsSearch } = await import('@/composables/usePlanningEpicsSearch.js');
-      return usePlanningEpicsSearch().available.value;
+      return usePlanningEpicsSearch().canSearch.value;
     };
     await mount();
     expect(await availability()).toBe(true);
