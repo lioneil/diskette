@@ -139,7 +139,7 @@ describe('Planning navigation focus after a ticket opened from the Epics card', 
   const addEpicsButton = () => {
     document.body.insertAdjacentHTML('beforeend', '<button data-epics-button></button>');
   };
-  const opener = async () => (await import('@/composables/usePlanningEpicsNavigation.js')).usePlanningEpicsNavigation();
+  const opener = async () => (await import('@/composables/useEpicsNavigation.js')).useEpicsNavigation();
   const epicButton = (code) => document.querySelector(`[data-epic="${code}"]`);
 
   it("returns focus to the epic's button when the drawer opened from the card closes", async () => {

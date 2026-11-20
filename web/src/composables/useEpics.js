@@ -1,7 +1,7 @@
 import { computed, effectScope, ref, watch } from 'vue';
 import { useBoard } from '@/composables/useBoard.js';
 import { useMeta } from '@/composables/useMeta.js';
-import { usePlanningEpicsSheetState } from '@/composables/usePlanningEpicsSheetState.js';
+import { useEpicsSheetState } from '@/composables/useEpicsSheetState.js';
 import { useTicketMatch } from '@/composables/useTicketMatch.js';
 import { PREFERENCES } from '@/preferences.js';
 
@@ -13,7 +13,7 @@ const query = ref('');
 
 const { ordered, isResolved, isHidden } = useBoard();
 const { meta } = useMeta();
-const { sheetOpen } = usePlanningEpicsSheetState();
+const { sheetOpen } = useEpicsSheetState();
 const { matchesText } = useTicketMatch();
 let restored = false;
 
@@ -105,7 +105,7 @@ const toggleDone = () => {
  *   the epics the card shows, whether the project has no epic, whether epics exist and none matches, the search text,
  *   whether the Done heading is open and its switch.
  */
-export const usePlanningEpics = () => {
+export const useEpics = () => {
   if (!scope) {
     scope = effectScope(true);
     scope.run(wire);

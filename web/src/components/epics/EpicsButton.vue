@@ -25,32 +25,32 @@ const emit = defineEmits(['click']);
   <Button
     size="small"
     variant="outline"
-    class="planning-epics-button"
+    class="epics-button"
     data-epics-button
     aria-haspopup="dialog"
     :aria-expanded="open"
     :disabled="disabled"
     @click="emit('click')"
   >
-    <IconZap size="default" class="planning-epics-button-mark" />
+    <IconZap size="default" class="epics-button-mark" />
     Epics
   </Button>
 </template>
 
 <style scoped>
-.planning-epics-button {
+.epics-button {
   display: none;
   height: 32px;
   box-sizing: border-box;
 }
 
 /* The epic glyph keeps the color the ticket type glyph gives an epic */
-.planning-epics-button-mark {
+.epics-button-mark {
   color: var(--viz-7);
 }
 
 @container main (width < 1024px) {
-  .planning-epics-button {
+  .epics-button {
     display: inline-flex;
   }
 }

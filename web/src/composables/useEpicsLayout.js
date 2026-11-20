@@ -1,6 +1,6 @@
 import { onMounted, onScopeDispose, watch } from 'vue';
 import { usePlanningNewTicket } from '@/composables/usePlanningNewTicket.js';
-import { usePlanningEpicsSheetState } from '@/composables/usePlanningEpicsSheetState.js';
+import { useEpicsSheetState } from '@/composables/useEpicsSheetState.js';
 
 // The main area's width from which the Epics card sits beside the lists, in pixels.
 const WIDE_FROM = 1024;
@@ -23,8 +23,8 @@ const WIDE_FROM = 1024;
  *   sheet's close event, which carries that choice as a boolean, and the handler for its New epic event, which closes
  *   the sheet, puts focus on the Epics button and opens the New epic modal.
  */
-export const usePlanningEpicsLayout = () => {
-  const { sheetOpen, wide, closeSheet } = usePlanningEpicsSheetState();
+export const useEpicsLayout = () => {
+  const { sheetOpen, wide, closeSheet } = useEpicsSheetState();
   const { newEpic } = usePlanningNewTicket();
   let observer = null;
 

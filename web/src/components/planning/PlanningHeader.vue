@@ -3,7 +3,7 @@ import Block from '@/components/containers/Block.vue';
 import Button from '@/components/controls/Button.vue';
 import Kbd from '@/components/display/Kbd.vue';
 import IconPlus from '@/components/icons/IconPlus.vue';
-import PlanningEpicsButton from '@/components/planning/PlanningEpicsButton.vue';
+import EpicsButton from '@/components/epics/EpicsButton.vue';
 import PlanningToolbar from '@/components/planning/PlanningToolbar.vue';
 import PageHeader from '@/components/shells/PageHeader.vue';
 import PageHeaderTitle from '@/components/shells/PageHeaderTitle.vue';
@@ -57,7 +57,7 @@ const isPhone = useMediaQuery('(max-width: 760px)');
           class="planning-header-toolbar"
           :disabled="props.state === 'empty' || props.state === 'error'"
         />
-        <PlanningEpicsButton :open="props.epicsOpen" :disabled="props.state === 'error'" @click="emit('epics')" />
+        <EpicsButton :open="props.epicsOpen" :disabled="props.state === 'error'" @click="emit('epics')" />
         <Block aria-hidden="true" class="planning-header-break" />
         <Button
           v-if="canWrite"

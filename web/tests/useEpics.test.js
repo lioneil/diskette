@@ -25,8 +25,8 @@ async function load(tickets = [], dir = '/work/a') {
   useSprints().isLoaded.value = true;
   useBoard().tickets.value = tickets;
   await nextTick();
-  const { usePlanningEpics } = await import('@/composables/usePlanningEpics.js');
-  return usePlanningEpics();
+  const { useEpics } = await import('@/composables/useEpics.js');
+  return useEpics();
 }
 
 const five = () => [

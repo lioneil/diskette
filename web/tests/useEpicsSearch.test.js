@@ -6,8 +6,8 @@ let state;
 
 beforeEach(async () => {
   vi.resetModules();
-  state = (await import('@/composables/usePlanningEpicsSheetState.js')).usePlanningEpicsSheetState();
-  search = (await import('@/composables/usePlanningEpicsSearch.js')).usePlanningEpicsSearch();
+  state = (await import('@/composables/useEpicsSheetState.js')).useEpicsSheetState();
+  search = (await import('@/composables/useEpicsSearch.js')).useEpicsSearch();
 });
 
 describe('the epics search request', () => {

@@ -1,7 +1,7 @@
 import { effectScope, onScopeDispose, watch } from 'vue';
 import { useAnnounce } from '@/composables/useAnnounce.js';
 import { useFormat } from '@/composables/useFormat.js';
-import { usePlanningEpics } from '@/composables/usePlanningEpics.js';
+import { useEpics } from '@/composables/useEpics.js';
 
 // How long typing pauses before the number of matches is announced.
 const ANNOUNCE_DELAY = 500;
@@ -16,11 +16,11 @@ let timer = 0;
  *
  * @returns {void}
  */
-export const usePlanningEpicsAnnouncement = () => {
+export const useEpicsAnnouncement = () => {
   if (!scope) {
     scope = effectScope(true);
     scope.run(() => {
-      const { query, open, done } = usePlanningEpics();
+      const { query, open, done } = useEpics();
       const { announce } = useAnnounce();
       const { count } = useFormat();
 

@@ -160,7 +160,7 @@ describe('Shift+N on the Planning page', () => {
 
   it('leaves N, Shift+N, C and the chords alone while the Epics sheet is open, and works again once it closes', async () => {
     const overlay = await mount({ path: '/planning' });
-    const { sheetOpen } = (await import('@/composables/usePlanningEpicsSheetState.js')).usePlanningEpicsSheetState();
+    const { sheetOpen } = (await import('@/composables/useEpicsSheetState.js')).useEpicsSheetState();
     sheetOpen.value = true;
     press('N', { shiftKey: true });
     press('n');
@@ -195,12 +195,12 @@ describe('Shift+F on the Planning page', () => {
   beforeEach(() => {
     request.mockReset();
     request.mockReturnValue(true);
-    vi.doMock('@/composables/usePlanningEpicsSearch.js', () => ({ usePlanningEpicsSearch: () => ({ request }) }));
+    vi.doMock('@/composables/useEpicsSearch.js', () => ({ useEpicsSearch: () => ({ request }) }));
   });
   afterEach(() => {
     app?.unmount();
     document.body.innerHTML = '';
-    vi.doUnmock('@/composables/usePlanningEpicsSearch.js');
+    vi.doUnmock('@/composables/useEpicsSearch.js');
   });
 
   it('asks for the search with Shift+F and prevents the default', async () => {
@@ -233,7 +233,7 @@ describe('Shift+F on the Planning page', () => {
 
   it('is left alone while the Epics sheet is open', async () => {
     await mount({ path: '/planning' });
-    const { sheetOpen } = (await import('@/composables/usePlanningEpicsSheetState.js')).usePlanningEpicsSheetState();
+    const { sheetOpen } = (await import('@/composables/useEpicsSheetState.js')).useEpicsSheetState();
     sheetOpen.value = true;
     press('F', { shiftKey: true });
     expect(request).not.toHaveBeenCalled();

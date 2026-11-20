@@ -22,9 +22,9 @@ async function mount() {
   overlays = document.createElement('div');
   overlays.id = 'overlays';
   document.body.append(overlays);
-  const PlanningEpicsSheet = (await import('@/components/planning/PlanningEpicsSheet.vue')).default;
+  const EpicsSheet = (await import('@/components/epics/EpicsSheet.vue')).default;
   open = ref(false);
-  app = createApp({ render: () => h(PlanningEpicsSheet, { open: open.value, state: 'ready' }) });
+  app = createApp({ render: () => h(EpicsSheet, { open: open.value, state: 'ready' }) });
   app.directive('autofocus', autofocus);
   app.mount(document.createElement('div'));
   await nextTick();
@@ -40,7 +40,7 @@ afterEach(() => {
   overlays?.remove();
 });
 
-describe('PlanningEpicsSheet', () => {
+describe('EpicsSheet', () => {
   it('puts focus on the close button when it opens with no search waiting', async () => {
     await mount();
     open.value = true;
@@ -50,11 +50,11 @@ describe('PlanningEpicsSheet', () => {
 
   it("puts focus in the card's search field, not on the close button, when a search request waits", async () => {
     await mount();
-    const { usePlanningEpicsSearch } = await import('@/composables/usePlanningEpicsSearch.js');
-    const { usePlanningEpicsSheetState } = await import('@/composables/usePlanningEpicsSheetState.js');
-    usePlanningEpicsSheetState().wide.value = false;
-    usePlanningEpicsSearch().canSearch.value = true;
-    expect(usePlanningEpicsSearch().request()).toBe(true);
+    const { useEpicsSearch } = await import('@/composables/useEpicsSearch.js');
+    const { useEpicsSheetState } = await import('@/composables/useEpicsSheetState.js');
+    useEpicsSheetState().wide.value = false;
+    useEpicsSearch().canSearch.value = true;
+    expect(useEpicsSearch().request()).toBe(true);
     const focused = [];
     const onFocusin = (e) => focused.push(e.target);
     document.addEventListener('focusin', onFocusin);

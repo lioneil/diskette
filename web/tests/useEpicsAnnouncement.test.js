@@ -12,10 +12,10 @@ async function load(openCount = 0, doneCount = 0) {
   const rows = (n) => Array.from({ length: n }, (_, i) => ({ code: `E-${i}` }));
   const open = ref(rows(openCount));
   const done = ref(rows(doneCount));
-  vi.doMock('@/composables/usePlanningEpics.js', () => ({ usePlanningEpics: () => ({ query, open, done }) }));
+  vi.doMock('@/composables/useEpics.js', () => ({ useEpics: () => ({ query, open, done }) }));
   const { useAnnounce } = await import('@/composables/useAnnounce.js');
-  const { usePlanningEpicsAnnouncement } = await import('@/composables/usePlanningEpicsAnnouncement.js');
-  const app = createApp({ setup: () => void usePlanningEpicsAnnouncement(), render: () => null });
+  const { useEpicsAnnouncement } = await import('@/composables/useEpicsAnnouncement.js');
+  const app = createApp({ setup: () => void useEpicsAnnouncement(), render: () => null });
   app.mount(document.createElement('div'));
   apps.push(app);
   await nextTick();
@@ -25,7 +25,7 @@ async function load(openCount = 0, doneCount = 0) {
 afterEach(() => {
   for (const app of apps.splice(0)) app.unmount();
   vi.useRealTimers();
-  vi.doUnmock('@/composables/usePlanningEpics.js');
+  vi.doUnmock('@/composables/useEpics.js');
 });
 
 describe('the Planning epics search announcement', () => {

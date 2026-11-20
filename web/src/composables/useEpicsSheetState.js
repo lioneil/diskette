@@ -29,4 +29,4 @@ const closeSheet = async ({ restoreFocus = false } = {}) => {
  * }} The shared open state, whether the main area is wide, and the function that closes the sheet, optionally putting
  *   focus back on the Epics button, or on the page header's search field when the open header hides the button.
  */
-export const usePlanningEpicsSheetState = () => ({ sheetOpen, wide, closeSheet });
+export const useEpicsSheetState = () => ({ sheetOpen, wide, closeSheet });

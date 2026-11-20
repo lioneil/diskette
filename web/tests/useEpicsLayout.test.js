@@ -1,9 +1,9 @@
 // @vitest-environment happy-dom
 import { createApp, h, nextTick } from 'vue';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { usePlanningEpics } from '@/composables/usePlanningEpics.js';
-import { usePlanningEpicsSheetState } from '@/composables/usePlanningEpicsSheetState.js';
-import { usePlanningEpicsLayout } from '@/composables/usePlanningEpicsLayout.js';
+import { useEpics } from '@/composables/useEpics.js';
+import { useEpicsSheetState } from '@/composables/useEpicsSheetState.js';
+import { useEpicsLayout } from '@/composables/useEpicsLayout.js';
 
 let observers;
 let app;
@@ -35,7 +35,7 @@ function mount() {
   document.body.append(root);
   app = createApp({
     setup() {
-      layout = usePlanningEpicsLayout();
+      layout = useEpicsLayout();
       return () => h('div');
     },
   });
@@ -106,7 +106,7 @@ describe('the width of the Planning main area', () => {
 
   it('empties the epics query when the sheet closes', async () => {
     mount();
-    const { query } = usePlanningEpics();
+    const { query } = useEpics();
     layout.openSheet();
     query.value = 'abc';
     await nextTick();
@@ -117,7 +117,7 @@ describe('the width of the Planning main area', () => {
 
   it('empties the epics query when the page unmounts with the sheet open', async () => {
     mount();
-    const { query } = usePlanningEpics();
+    const { query } = useEpics();
     layout.openSheet();
     query.value = 'abc';
     await nextTick();
@@ -130,7 +130,7 @@ describe('the width of the Planning main area', () => {
 
   it('writes the shared width', () => {
     mount();
-    const { wide } = usePlanningEpicsSheetState();
+    const { wide } = useEpicsSheetState();
     resize(1023);
     expect(wide.value).toBe(false);
     resize(1024);

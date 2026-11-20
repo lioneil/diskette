@@ -13,8 +13,8 @@ import IconPlus from '@/components/icons/IconPlus.vue';
 import IllustrationServerError from '@/components/illustrations/IllustrationServerError.vue';
 import IllustrationSprints from '@/components/illustrations/IllustrationSprints.vue';
 import BacklogGroup from '@/components/planning/BacklogGroup.vue';
-import PlanningEpics from '@/components/planning/PlanningEpics.vue';
-import PlanningEpicsSheet from '@/components/planning/PlanningEpicsSheet.vue';
+import EpicsCard from '@/components/epics/EpicsCard.vue';
+import EpicsSheet from '@/components/epics/EpicsSheet.vue';
 import PlanningHeader from '@/components/planning/PlanningHeader.vue';
 import PlanningRowMenu from '@/components/planning/PlanningRowMenu.vue';
 import PlanningSortedNote from '@/components/planning/PlanningSortedNote.vue';
@@ -25,7 +25,7 @@ import { useMediaQuery } from '@/composables/useMediaQuery.js';
 import { useMeta } from '@/composables/useMeta.js';
 import { usePlanning } from '@/composables/usePlanning.js';
 import { usePlanningCollapse } from '@/composables/usePlanningCollapse.js';
-import { usePlanningEpicsLayout } from '@/composables/usePlanningEpicsLayout.js';
+import { useEpicsLayout } from '@/composables/useEpicsLayout.js';
 import { usePlanningFilterAnnouncement } from '@/composables/usePlanningFilterAnnouncement.js';
 import { usePlanningGroups } from '@/composables/usePlanningGroups.js';
 import { usePlanningNavigation } from '@/composables/usePlanningNavigation.js';
@@ -53,7 +53,7 @@ usePlanningFilterAnnouncement();
 
 const { code, close, open } = useTicketRoute();
 const isPhone = useMediaQuery('(max-width: 760px)');
-const { sheetOpen, openSheet, onSheetClose, onSheetNew } = usePlanningEpicsLayout();
+const { sheetOpen, openSheet, onSheetClose, onSheetNew } = useEpicsLayout();
 </script>
 
 <template>
@@ -135,14 +135,14 @@ const { sheetOpen, openSheet, onSheetClose, onSheetNew } = usePlanningEpicsLayou
         </template>
       </Block>
       <Block class="planning-main-window-side">
-        <PlanningEpics :state="state" @retry="retry" @open="open" />
+        <EpicsCard :state="state" @retry="retry" @open="open" />
       </Block>
     </Block>
   </Block>
 
   <PlanningRowMenu />
 
-  <PlanningEpicsSheet
+  <EpicsSheet
     :open="sheetOpen"
     :state="state"
     :phone="isPhone"

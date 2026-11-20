@@ -12,5 +12,5 @@ import { useContextMenu } from '@/composables/useContextMenu.js';
  * @returns {{ onContextmenu: (e: MouseEvent) => void, onKeydown: (e: KeyboardEvent) => void }} The handlers for the
  *   epic's `contextmenu` and `keydown` events.
  */
-export const usePlanningEpicGestures = (code, emit, anchor) =>
+export const useEpicsGestures = (code, emit, anchor) =>
   useContextMenu({ show: (el, from, at) => emit('menu', toValue(code), el, from, at) }, anchor);

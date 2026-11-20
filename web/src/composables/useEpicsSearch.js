@@ -1,5 +1,5 @@
 import { ref } from 'vue';
-import { usePlanningEpicsSheetState } from '@/composables/usePlanningEpicsSheetState.js';
+import { useEpicsSheetState } from '@/composables/useEpicsSheetState.js';
 
 // Whether the side card can be searched. Only the side card sets it, shown or hidden.
 const canSearch = ref(false);
@@ -18,8 +18,8 @@ const isRequested = ref(false);
  * }} Whether a request waits, whether a card can search, the function that asks for the search and returns false when
  *   no card can search, and the function a card calls to take the request, given whether it is the sheet's card.
  */
-export const usePlanningEpicsSearch = () => {
-  const { sheetOpen, wide } = usePlanningEpicsSheetState();
+export const useEpicsSearch = () => {
+  const { sheetOpen, wide } = useEpicsSheetState();
 
   const request = () => {
     if (!canSearch.value) return false;

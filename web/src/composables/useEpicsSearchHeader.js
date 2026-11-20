@@ -1,5 +1,5 @@
 import { onMounted, onScopeDispose, toValue, watch } from 'vue';
-import { usePlanningEpicsSearch } from '@/composables/usePlanningEpicsSearch.js';
+import { useEpicsSearch } from '@/composables/useEpicsSearch.js';
 
 /**
  * Wires the Epics card's search header to the page: the side card says whether Shift+F can open a search, the card a
@@ -13,8 +13,8 @@ import { usePlanningEpicsSearch } from '@/composables/usePlanningEpicsSearch.js'
  * @param {import('vue').MaybeRefOrGetter<HTMLElement | null | undefined>} options.root - The card's element.
  * @returns {{ onHeaderKeydown: (e: KeyboardEvent) => void }} The header row's keydown handler.
  */
-export const usePlanningEpicsSearchHeader = ({ sheet, canSearch, header, root }) => {
-  const { isRequested, canSearch: pageCanSearch, take } = usePlanningEpicsSearch();
+export const useEpicsSearchHeader = ({ sheet, canSearch, header, root }) => {
+  const { isRequested, canSearch: pageCanSearch, take } = useEpicsSearch();
 
   if (!toValue(sheet)) {
     watch(

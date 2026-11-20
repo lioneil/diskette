@@ -9,7 +9,7 @@ import ProgressBar from '@/components/feedback/ProgressBar.vue';
 import EpicCounts from '@/components/ticket/EpicCounts.vue';
 import TypeGlyph from '@/components/ticket/TypeGlyph.vue';
 import { useEpicProgress } from '@/composables/useEpicProgress.js';
-import { usePlanningEpicGestures } from '@/composables/usePlanningEpicGestures.js';
+import { useEpicsGestures } from '@/composables/useEpicsGestures.js';
 
 /**
  * One epic in the Epics card: a button with the epic's glyph, code and title, its progress bar and how many of its
@@ -40,35 +40,35 @@ const emit = defineEmits(['open', 'menu', 'toggle-menu']);
 const { progressOf } = useEpicProgress();
 const p = computed(() => progressOf(props.epic.code));
 const more = useTemplateRef('more');
-const { onContextmenu, onKeydown } = usePlanningEpicGestures(() => props.epic.code, emit, more);
+const { onContextmenu, onKeydown } = useEpicsGestures(() => props.epic.code, emit, more);
 </script>
 
 <template>
   <ListItem
     :data-epic-item="epic.code"
-    :class="['planning-epic', { 'planning-epic-open': menuOpen }]"
+    :class="['epics-item', { 'epics-item-open': menuOpen }]"
     @contextmenu="onContextmenu"
     @keydown="onKeydown"
   >
     <Button
       unstyled
-      class="planning-epic-button"
+      class="epics-item-button"
       :tabindex="tabbable ? 0 : -1"
       :data-epic="epic.code"
       @click="emit('open', epic.code)"
     >
       <Flex tag="span" align="center" gap="small">
         <TypeGlyph ticket-type="epic" />
-        <Block tag="span" class="planning-epic-code">{{ epic.code }}</Block>
+        <Block tag="span" class="epics-item-code">{{ epic.code }}</Block>
       </Flex>
-      <Block tag="span" class="planning-epic-title">{{ epic.title }}</Block>
+      <Block tag="span" class="epics-item-title">{{ epic.title }}</Block>
       <ProgressBar :model-value="p.percent" color="success" aria-hidden="true" />
       <EpicCounts :progress="p" />
     </Button>
     <OverflowButton
       ref="more"
       size="small"
-      class="planning-epic-actions"
+      class="epics-item-actions"
       :label="`Actions for ${epic.code}`"
       :expanded="menuOpen"
       :tabindex="tabbable ? 0 : -1"
@@ -78,29 +78,29 @@ const { onContextmenu, onKeydown } = usePlanningEpicGestures(() => props.epic.co
 </template>
 
 <style scoped>
-.planning-epic {
+.epics-item {
   position: relative;
 }
 
-.planning-epic-actions {
+.epics-item-actions {
   position: absolute;
   top: 3px;
   right: 4px;
   opacity: 0;
 }
 
-.planning-epic:hover .planning-epic-actions,
-.planning-epic:focus-within .planning-epic-actions,
-.planning-epic-open .planning-epic-actions {
+.epics-item:hover .epics-item-actions,
+.epics-item:focus-within .epics-item-actions,
+.epics-item-open .epics-item-actions {
   opacity: 1;
 }
 
-.planning-epic:hover .planning-epic-button,
-.planning-epic-open .planning-epic-button {
+.epics-item:hover .epics-item-button,
+.epics-item-open .epics-item-button {
   background: var(--hover);
 }
 
-.planning-epic-button {
+.epics-item-button {
   display: flex;
   flex-direction: column;
   gap: 6px;
@@ -116,23 +116,23 @@ const { onContextmenu, onKeydown } = usePlanningEpicGestures(() => props.epic.co
   cursor: pointer;
 }
 
-.planning-epic-button:hover {
+.epics-item-button:hover {
   background: var(--hover);
 }
 
-.planning-epic-button:focus-visible {
+.epics-item-button:focus-visible {
   outline: var(--focus-width) solid var(--accent);
   outline-offset: 0;
   background: var(--hover);
 }
 
-.planning-epic-code {
+.epics-item-code {
   font-size: var(--fs-xs);
   color: var(--text-dim);
   font-variant-numeric: tabular-nums;
 }
 
-.planning-epic-title {
+.epics-item-title {
   font-weight: 600;
   line-height: 1.3;
   overflow-wrap: anywhere;
@@ -140,14 +140,14 @@ const { onContextmenu, onKeydown } = usePlanningEpicGestures(() => props.epic.co
 
 /* On a phone the actions button shows at rest */
 @media (max-width: 760px) {
-  .planning-epic-actions {
+  .epics-item-actions {
     opacity: 1;
   }
 }
 
 /* An icon button grows to 40 px at this width, so the title leaves room for it */
 @media (max-width: 640px) {
-  .planning-epic-title {
+  .epics-item-title {
     padding-right: 32px;
   }
 }

@@ -11,8 +11,8 @@ vi.mock('@/composables/useClipboard.js', () => ({ useClipboard: () => ({ copyTic
 const openNewTicket = vi.hoisted(() => vi.fn());
 vi.mock('@/composables/useNewTicketModal.js', () => ({ useNewTicketModal: () => ({ open: openNewTicket }) }));
 const closeSheet = vi.hoisted(() => vi.fn(async () => {}));
-vi.mock('@/composables/usePlanningEpicsSheetState.js', () => ({
-  usePlanningEpicsSheetState: () => ({ closeSheet }),
+vi.mock('@/composables/useEpicsSheetState.js', () => ({
+  useEpicsSheetState: () => ({ closeSheet }),
 }));
 
 const columns = [{ name: 'todo' }, { name: 'done', resolved: true }];
@@ -49,8 +49,8 @@ async function load({ canWrite = true, sheet = false } = {}) {
   filters.type = ['bug'];
   filters.epic = ['DEV-0090'];
   onOpen = vi.fn();
-  const { usePlanningEpicMenu } = await import('@/composables/usePlanningEpicMenu.js');
-  return usePlanningEpicMenu({ menu: ref(null), root: () => host, sheet: () => sheet, onOpen });
+  const { useEpicsMenu } = await import('@/composables/useEpicsMenu.js');
+  return useEpicsMenu({ menu: ref(null), root: () => host, sheet: () => sheet, onOpen });
 }
 
 const keys = (items) => items.map((it) => it.key ?? 'separator');

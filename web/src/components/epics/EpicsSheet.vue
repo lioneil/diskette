@@ -3,9 +3,9 @@ import FadeTransition from '@/components/animations/FadeTransition.vue';
 import Scrim from '@/components/containers/Scrim.vue';
 import SheetGrabber from '@/components/containers/SheetGrabber.vue';
 import CloseButton from '@/components/controls/CloseButton.vue';
-import PlanningEpics from '@/components/planning/PlanningEpics.vue';
+import EpicsCard from '@/components/epics/EpicsCard.vue';
 import DrawerPanel from '@/components/shells/DrawerPanel.vue';
-import { usePlanningEpicsSheet } from '@/composables/usePlanningEpicsSheet.js';
+import { useEpicsSheet } from '@/composables/useEpicsSheet.js';
 
 /**
  * The Epics card in a sheet over the Planning page, for a main area too narrow to hold it beside the lists: a side
@@ -38,7 +38,7 @@ const props = defineProps({
  */
 const emit = defineEmits(['close', 'retry', 'open', 'new']);
 
-const { noHandles, onKeydown, onOpen } = usePlanningEpicsSheet(props, emit);
+const { noHandles, onKeydown, onOpen } = useEpicsSheet(props, emit);
 </script>
 
 <template>
@@ -58,22 +58,22 @@ const { noHandles, onKeydown, onOpen } = usePlanningEpicsSheet(props, emit);
         :panel="noHandles"
         :handles="false"
         :border="phone ? 't' : 's'"
-        :class="['planning-epics-sheet', { 'planning-epics-sheet-phone': phone }]"
+        :class="['epics-sheet', { 'epics-sheet-phone': phone }]"
         @keydown="onKeydown"
       >
         <SheetGrabber v-if="phone" />
-        <PlanningEpics sheet :state="state" @retry="emit('retry')" @open="onOpen" @new="emit('new')">
+        <EpicsCard sheet :state="state" @retry="emit('retry')" @open="onOpen" @new="emit('new')">
           <template #actions>
             <CloseButton data-epics-close label="Close Epics" @click="emit('close', true)" />
           </template>
-        </PlanningEpics>
+        </EpicsCard>
       </DrawerPanel>
     </FadeTransition>
   </Teleport>
 </template>
 
 <style scoped>
-.planning-epics-sheet {
+.epics-sheet {
   position: absolute;
   top: 0;
   right: 0;
@@ -83,29 +83,29 @@ const { noHandles, onKeydown, onOpen } = usePlanningEpicsSheet(props, emit);
   box-shadow: var(--shadow-panel);
 }
 
-.planning-epics-sheet.fade-transition-entering {
-  animation: planning-epics-sheet-in var(--dur) var(--ease-out);
+.epics-sheet.fade-transition-entering {
+  animation: epics-sheet-in var(--dur) var(--ease-out);
 }
 
-.planning-epics-sheet.fade-transition-leaving {
-  animation: planning-epics-sheet-out 140ms var(--ease) forwards;
+.epics-sheet.fade-transition-leaving {
+  animation: epics-sheet-out 140ms var(--ease) forwards;
 }
 
-@keyframes planning-epics-sheet-in {
+@keyframes epics-sheet-in {
   from {
     opacity: 0;
     transform: translateX(24px);
   }
 }
 
-@keyframes planning-epics-sheet-out {
+@keyframes epics-sheet-out {
   to {
     opacity: 0;
     transform: translateX(24px);
   }
 }
 
-.planning-epics-sheet-phone {
+.epics-sheet-phone {
   position: fixed;
   top: auto;
   left: 0;
@@ -118,11 +118,11 @@ const { noHandles, onKeydown, onOpen } = usePlanningEpicsSheet(props, emit);
   box-shadow: 0 -12px 40px rgba(0, 0, 0, 0.18);
 }
 
-.planning-epics-sheet.planning-epics-sheet-phone.fade-transition-entering {
+.epics-sheet.epics-sheet-phone.fade-transition-entering {
   animation-name: sheet-in;
 }
 
-.planning-epics-sheet.planning-epics-sheet-phone.fade-transition-leaving {
+.epics-sheet.epics-sheet-phone.fade-transition-leaving {
   animation-name: sheet-out;
 }
 </style>

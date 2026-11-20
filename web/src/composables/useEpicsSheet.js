@@ -1,7 +1,7 @@
 import { nextTick, useTemplateRef, watch } from 'vue';
 import { useComponentElement } from '@/composables/useComponentElement.js';
 import { useFocusTrap } from '@/composables/useFocusTrap.js';
-import { usePlanningEpicsSearch } from '@/composables/usePlanningEpicsSearch.js';
+import { useEpicsSearch } from '@/composables/useEpicsSearch.js';
 
 // The drawer panel reads its handles only while they show, and the sheet never shows them.
 const NO_HANDLES = Object.freeze({});
@@ -20,11 +20,11 @@ const NO_HANDLES = Object.freeze({});
  * }} The stand-in for the panel's resize state, the panel's key handler and the handler for a picked epic. The panel
  *   must carry the template ref `panel`.
  */
-export const usePlanningEpicsSheet = (props, emit) => {
+export const useEpicsSheet = (props, emit) => {
   /** @type {import('vue').Ref<{ $el: HTMLElement } | null>} */
   const panel = useTemplateRef('panel');
   useFocusTrap(useComponentElement(panel), () => props.open);
-  const { isRequested } = usePlanningEpicsSearch();
+  const { isRequested } = useEpicsSearch();
 
   // Only a free Escape closes the sheet.
   const onKeydown = (e) => {

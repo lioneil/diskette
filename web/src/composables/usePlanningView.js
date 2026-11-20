@@ -2,7 +2,7 @@ import { computed, effectScope, reactive, watch } from 'vue';
 import { PREFERENCES } from '@/preferences.js';
 import { useBoard } from '@/composables/useBoard.js';
 import { useFormat } from '@/composables/useFormat.js';
-import { usePlanningEpics } from '@/composables/usePlanningEpics.js';
+import { useEpics } from '@/composables/useEpics.js';
 import { useTicketView } from '@/composables/useTicketView.js';
 
 const { NONE, PRIORITY_RANK, compareCodes, menuValues } = useTicketView();
@@ -175,7 +175,7 @@ export const usePlanningView = () => {
   }
   const { tickets, columns, columnTitle } = useBoard();
   const { cap } = useFormat();
-  const { epics } = usePlanningEpics();
+  const { epics } = useEpics();
 
   // Epics are not on the Planning page, so a value only an epic has is not offered.
   const values = (key, pick) =>

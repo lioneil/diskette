@@ -42,9 +42,9 @@ const { canWrite } = useMeta();
 </script>
 
 <template>
-  <Flex align="center" gap="small" class="planning-epics-header">
+  <Flex align="center" gap="small" class="epics-header">
     <SearchHeader ref="search" v-model="query" label="Search epics" shortcut="Shift+F" :hide-button="!props.canSearch">
-      <h2 class="planning-epics-header-title">Epics</h2>
+      <h2 class="epics-header-title">Epics</h2>
       <Badge v-if="props.state !== 'loading' && props.state !== 'error'" data-epics-count>{{
         String(props.count)
       }}</Badge>
@@ -67,11 +67,11 @@ const { canWrite } = useMeta();
 </template>
 
 <style scoped>
-.planning-epics-header {
+.epics-header {
   padding: 12px 12px 12px 16px;
 }
 
-.planning-epics-header-title {
+.epics-header-title {
   margin: 0;
   font-family: var(--font-serif);
   font-size: var(--fs-title-sm);
