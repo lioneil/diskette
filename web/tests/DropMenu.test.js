@@ -163,7 +163,13 @@ describe('DropMenu with no items', () => {
 
   it('replaces the empty row with an item that arrives while it is open', async () => {
     const items = shallowRef([]);
-    const body = await open(items.value, { props: { get items() { return items.value; } } });
+    const body = await open(items.value, {
+      props: {
+        get items() {
+          return items.value;
+        },
+      },
+    });
     expect(body.querySelectorAll('[role="menuitem"]')).toHaveLength(1);
     items.value = [{ key: 'a', label: 'A' }];
     await nextTick();

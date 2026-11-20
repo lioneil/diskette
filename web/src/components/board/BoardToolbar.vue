@@ -43,6 +43,7 @@ const { menus, anyMenuFilter, count, clear } = useBoardFilters();
             v-model="filters[m.key]"
             :label="m.label"
             :options="m.options"
+            :no-data-text="m.noDataText"
           />
         </Flex>
         <Button v-if="anyMenuFilter" size="small" class="board-toolbar-clear" @click="clear">
