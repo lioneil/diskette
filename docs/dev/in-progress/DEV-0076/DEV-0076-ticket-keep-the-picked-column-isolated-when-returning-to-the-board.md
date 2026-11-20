@@ -4,9 +4,9 @@ type: bug
 priority: Low
 reporter: lioneil
 labels: [web]
-points: 2
+points: 1
 created: 2026-11-02T13:19:33+08:00
-updated: 2026-11-20T18:29:11+08:00
+updated: 2026-11-20T18:46:18+08:00
 links: {relates: [DEV-0052]}
 sprint: SPRINT-0005
 rank: 22478
@@ -23,7 +23,7 @@ Picking an already isolated column in the sidebar while on the Planning page ope
 
 ### Expected Result
 
-The board opens with Review still isolated. On the Planning page, the Review row's tooltip reads "Show only Review". When the Discard confirm of an unsaved edit in the drawer keeps the Planning page open, the lanes stay as they were.
+The board opens with Review still isolated. On the Planning page, the Review row's tooltip reads "Show only Review".
 
 ### Actual Result
 
