@@ -24,7 +24,7 @@ import { useSidebar } from '@/composables/useSidebar.js';
 const { open: openSettings } = useSettingsModal();
 const { isPhone, closeSheet } = useSidebar();
 const { columnDot, columnTitle } = useBoard();
-const { columns, total, countOf, isolated, opensAll, goTo } = useColumnNavigation();
+const { columns, total, countOf, isolated, isOpeningAll, goTo } = useColumnNavigation();
 const { meta } = useMeta();
 const { view } = useCurrentView();
 
@@ -59,7 +59,7 @@ const me = computed(() => meta.value?.me);
           href="#"
           :active="isolated(c.name)"
           :count="countOf(c.name)"
-          :title="opensAll(c.name) ? 'Show every column' : `Show only ${columnTitle(c.name)}`"
+          :title="isOpeningAll(c.name) ? 'Show every column' : `Show only ${columnTitle(c.name)}`"
           @click.prevent="goTo(c.name)"
         >
           <template #icon><StatusDot class="sidebar-status-dot" :bg-color="columnDot(c.name)" /></template>

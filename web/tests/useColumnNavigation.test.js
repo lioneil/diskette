@@ -1,7 +1,11 @@
 // @vitest-environment happy-dom
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-const { route, push } = vi.hoisted(() => ({ route: { path: '/board', params: {}, query: {} }, push: vi.fn() }));
+const { route, push } = await vi.hoisted(async () => {
+  const { reactive } = await import('vue');
+  const route = reactive({ path: '/board', params: {}, query: {} });
+  return { route, push: vi.fn() };
+});
 vi.mock('vue-router', () => ({ useRoute: () => route, useRouter: () => ({ push }) }));
 
 import { useColumnNavigation } from '@/composables/useColumnNavigation.js';
@@ -13,6 +17,9 @@ import { useMeta } from '@/composables/useMeta.js';
 describe('jumping to a column', () => {
   beforeEach(() => {
     push.mockReset();
+    push.mockImplementation(async (path) => {
+      route.path = path;
+    });
     useMeta().meta.value = { dir: '/w', columns: [{ name: 'todo' }, { name: 'done' }] };
     useBoardView().collapsed.clear();
   });
@@ -38,6 +45,13 @@ describe('jumping to a column', () => {
     expect(useBoardView().collapsed.has('done')).toBe(true);
   });
 
+  it('leaves the lanes as they were when a guard keeps the Planning page', async () => {
+    push.mockResolvedValueOnce({ type: 16, from: {}, to: {} });
+    route.path = '/planning';
+    await useColumnNavigation().goTo('todo');
+    expect(useBoardView().collapsed.size).toBe(0);
+  });
+
   it('isolates a column picked from the Planning page', async () => {
     route.path = '/planning';
     const { goTo, isolated } = useColumnNavigation();
@@ -55,11 +69,11 @@ describe('jumping to a column', () => {
   it('tells whether picking a column opens every lane', () => {
     useBoardView().isolateColumn('todo');
     route.path = '/board';
-    const { opensAll } = useColumnNavigation();
-    expect(opensAll('todo')).toBe(true);
-    expect(opensAll('done')).toBe(false);
+    const { isOpeningAll } = useColumnNavigation();
+    expect(isOpeningAll('todo')).toBe(true);
+    expect(isOpeningAll('done')).toBe(false);
     route.path = '/planning';
-    expect(useColumnNavigation().opensAll('todo')).toBe(false);
+    expect(useColumnNavigation().isOpeningAll('todo')).toBe(false);
   });
 });
 
