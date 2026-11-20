@@ -437,6 +437,18 @@ describe('PlanningEpics', () => {
     expect(usePlanningEpicsSearch().isRequested.value).toBe(false);
   });
 
+  it('shows the search open with its query when the side card mounts again', async () => {
+    await mount();
+    await typeQuery('sprint');
+    app.unmount();
+    root.remove();
+    await mountCard({ state: 'ready', sheet: false });
+    await settle();
+    expect(root.querySelector('.search-header[data-open]')).not.toBeNull();
+    expect(field().value).toBe('sprint');
+    expect(heads().map((h) => h.dataset.epic)).toEqual(['E-1']);
+  });
+
   it('opens its search when a request waits as the sheet card mounts', async () => {
     await mount({ sheet: true });
     app.unmount();

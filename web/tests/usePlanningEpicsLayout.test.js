@@ -115,6 +115,19 @@ describe('the width of the Planning main area', () => {
     expect(query.value).toBe('');
   });
 
+  it('empties the epics query when the page unmounts with the sheet open', async () => {
+    mount();
+    const { query } = usePlanningEpics();
+    layout.openSheet();
+    query.value = 'abc';
+    await nextTick();
+    app.unmount();
+    app = undefined;
+    await nextTick();
+    expect(layout.sheetOpen.value).toBe(false);
+    expect(query.value).toBe('');
+  });
+
   it('writes the shared width', () => {
     mount();
     const { wide } = usePlanningEpicsSheetState();

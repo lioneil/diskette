@@ -1,16 +1,19 @@
 import { computed, effectScope, ref, watch } from 'vue';
 import { useBoard } from '@/composables/useBoard.js';
 import { useMeta } from '@/composables/useMeta.js';
+import { usePlanningEpicsSheetState } from '@/composables/usePlanningEpicsSheetState.js';
 import { useTicketMatch } from '@/composables/useTicketMatch.js';
 import { PREFERENCES } from '@/preferences.js';
 
 // The viewer's choice for the Done heading is kept in this browser per project folder.
 const doneChoice = ref(false);
-// The text the card is searched by; it is not kept, so the card always opens with no search.
+// The text the card is searched by. It is kept until the page reloads, so the side card opens with the search the viewer
+// left, and it is emptied whenever the Epics sheet closes.
 const query = ref('');
 
 const { ordered, isResolved, isHidden } = useBoard();
 const { meta } = useMeta();
+const { sheetOpen } = usePlanningEpicsSheetState();
 const { matchesText } = useTicketMatch();
 let restored = false;
 
@@ -73,6 +76,11 @@ const wire = () => {
   );
 
   watch(doneChoice, save);
+
+  // The sheet's closing empties the search, even when the page goes away with the sheet open.
+  watch(sheetOpen, (now) => {
+    if (!now) query.value = '';
+  });
 };
 
 const toggleDone = () => {
