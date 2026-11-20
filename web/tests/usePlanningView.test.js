@@ -233,6 +233,11 @@ describe('usePlanningView', () => {
       ]);
     });
 
+    it('names its empty menu No epics', async () => {
+      const { menus } = await withEpics();
+      expect(menus.value.find((m) => m.key === 'epic').noDataText).toBe('No epics');
+    });
+
     it('keeps a chosen epic that is gone in the menu', async () => {
       const { menus, filters } = await withEpics();
       filters.epic = ['E-9'];

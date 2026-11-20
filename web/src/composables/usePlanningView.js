@@ -234,6 +234,7 @@ export const usePlanningView = () => {
       {
         key: 'epic',
         label: 'Epic',
+        noDataText: 'No epics',
         options: [
           ...epics.value.map((t) => ({ value: t.code, label: `${t.code} ${t.title}` })),
           ...epicGone.map((v) => ({ value: v, label: v })),

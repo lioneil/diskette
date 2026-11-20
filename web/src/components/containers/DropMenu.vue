@@ -344,13 +344,12 @@ defineExpose({ show, hide, open: isOpen });
 .drop-menu-item-disabled:hover {
   background: transparent;
 }
-/* The row of a menu with no items is dimmed and does nothing */
+/* The row of a menu with no items is dimmed and does nothing; focus shows as the hover tint, as on every row */
 .drop-menu-empty {
   color: var(--text-dim);
   cursor: default;
 }
-.drop-menu-empty:hover,
-.drop-menu-empty:focus-visible {
+.drop-menu-empty:hover {
   background: transparent;
 }
 .drop-menu-item-danger {
