@@ -5,6 +5,7 @@ import IllustrationComplete from '@/components/illustrations/IllustrationComplet
 import IllustrationSprints from '@/components/illustrations/IllustrationSprints.vue';
 import { useConfirmDialog } from '@/composables/useConfirmDialog.js';
 import { useFormat } from '@/composables/useFormat.js';
+import { useMeta } from '@/composables/useMeta.js';
 import { usePlanningFocus } from '@/composables/usePlanningFocus.js';
 import { usePlanningGroups } from '@/composables/usePlanningGroups.js';
 import { useSprintDays } from '@/composables/useSprintDays.js';
@@ -16,9 +17,10 @@ import { useSprintWrites } from '@/composables/useSprintWrites.js';
 const pending = ref([]);
 
 /**
- * The Start and Complete buttons of a sprint's card. Start is blocked while another sprint is active, with its
- * reason. Both ask first and do nothing on Cancel. Start shows the sprint's dates, length and tickets, with the dates
- * the server fills in when they are unset. Complete lists the open tickets and where they go. After either
+ * The Start and Complete buttons of a sprint's card. Start is blocked while another sprint is active, and when the
+ * sprint has no start and ends before the server's today, with its reason. Both ask first and do nothing on Cancel.
+ * Start shows the sprint's dates, length and tickets, with the dates the server fills in when they are unset, counted
+ * from the server's today, which a press fetches again. Complete lists the open tickets and where they go. After either
  * change focus goes to the chevron of the sprint that started, or of the group that received the open tickets. While
  * either request waits for the server, the sprint is busy and a second press does nothing.
  *
@@ -37,10 +39,17 @@ export const useSprintActions = (sprint) => {
   const { focusGroup } = usePlanningFocus();
   const { count } = useFormat();
   const { todayISO, addDays, daysBetween, shortDate } = useSprintDays();
+  const { meta, loadMeta } = useMeta();
+
+  // The server's date, with the browser's while the meta has none.
+  const today = () => meta.value?.today || todayISO();
 
   const startReason = computed(() => {
+    const planned = toValue(sprint);
     const other = active.value;
-    return other && other.code !== toValue(sprint).code ? `Complete ${other.code} first` : '';
+    if (other && other.code !== planned.code) return `Complete ${other.code} first`;
+    if (!planned.start && planned.end && daysBetween(today(), planned.end) < 0) return 'Ends before it starts';
+    return '';
   });
   const busy = computed(() => pending.value.includes(toValue(sprint).code));
 
@@ -62,18 +71,18 @@ export const useSprintActions = (sprint) => {
 
   /**
    * The dates, length and scope a start will record, as the panel's facts. An unset start is today and an unset end is
-   * two weeks on, both ends counted, as the server fills them.
+   * two weeks on, both ends counted, as the server fills them, with today the server's.
    *
    * @param {{ start?: string, end?: string }} planned - The sprint.
    * @param {string} scope - The tally of its tickets.
    * @returns {{ label: string, value: string, note?: string }[]} The facts.
    */
   const startFacts = (planned, scope) => {
-    const today = todayISO();
-    const first = planned.start || today;
+    const now = today();
+    const first = planned.start || now;
     const last = planned.end || addDays(first, 13);
     const length = daysBetween(first, last) + 1;
-    const ahead = daysBetween(today, first);
+    const ahead = daysBetween(now, first);
     let note;
     if (!planned.start) note = 'Set when it starts';
     else if (ahead > 0) note = `Begins in ${count(ahead, 'day')}`;
@@ -85,6 +94,8 @@ export const useSprintActions = (sprint) => {
   };
 
   const start = async () => {
+    if (startReason.value || busy.value) return;
+    await loadMeta(true).catch(() => {});
     if (startReason.value || busy.value) return;
     const planned = toValue(sprint);
     const { code } = planned;
