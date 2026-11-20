@@ -7,7 +7,6 @@ import Scrim from '@/components/containers/Scrim.vue';
 import Sheet from '@/components/containers/Sheet.vue';
 import Button from '@/components/controls/Button.vue';
 import Kbd from '@/components/display/Kbd.vue';
-import SearchInput from '@/components/controls/SearchInput.vue';
 import EmptyState from '@/components/feedback/EmptyState.vue';
 import SkeletonLines from '@/components/feedback/SkeletonLines.vue';
 import IconChevronDown from '@/components/icons/IconChevronDown.vue';
@@ -23,6 +22,8 @@ import PlanningSortedNote from '@/components/planning/PlanningSortedNote.vue';
 import PlanningToolbar from '@/components/planning/PlanningToolbar.vue';
 import SprintGroup from '@/components/planning/SprintGroup.vue';
 import PageHeader from '@/components/shells/PageHeader.vue';
+import PageHeaderTitle from '@/components/shells/PageHeaderTitle.vue';
+import SearchHeader from '@/components/shells/SearchHeader.vue';
 import ItemDetail from '@/components/ticket/ItemDetail.vue';
 import Badge from '@/components/feedback/Badge.vue';
 import { useMediaQuery } from '@/composables/useMediaQuery.js';
@@ -54,7 +55,7 @@ const { active, planned, closed } = usePlanningGroups();
 const { closedOpen, toggleClosed } = usePlanningCollapse();
 const { onKeydown, onFocusin } = usePlanningNavigation();
 const { onMoveKey } = usePlanningRowMoves();
-const { text, onFieldKeydown } = usePlanningFilter();
+const { text } = usePlanningFilter();
 usePlanningFilterAnnouncement();
 
 const { code, close, open } = useTicketRoute();
@@ -70,30 +71,33 @@ const { sheetOpen, openSheet, onSheetClose, onSheetNew } = usePlanningEpicsLayou
     @keydown="onKeydown"
     @focusin="onFocusin"
   >
-    <PageHeader title="Planning" sticky wrap>
-      <SearchInput
+    <PageHeader sticky wrap>
+      <SearchHeader
         v-model="text"
-        class="planning-main-window-filter"
-        clearable
-        label="Filter tickets"
-        placeholder="Filter by code or title"
-        :disabled="state !== 'ready'"
-        @keydown="onFieldKeydown"
-      />
-      <PlanningToolbar class="planning-main-window-toolbar" :disabled="state === 'empty' || state === 'error'" />
-      <PlanningEpicsButton :open="sheetOpen" :disabled="state === 'error'" @click="openSheet()" />
-      <Button
-        v-if="canWrite"
-        class="planning-main-window-plan"
-        color="primary"
-        variant="solid"
-        aria-keyshortcuts="N"
-        @click="planSprint()"
+        class="planning-main-window-search"
+        label="Filter by code or title"
+        shortcut="/"
+        wrap
+        :hide-button="state !== 'ready'"
       >
-        <IconPlus size="default" />
-        Plan a sprint
-        <Kbd v-if="!isPhone" inverse aria-hidden="true" class="planning-main-window-key">N</Kbd>
-      </Button>
+        <PageHeaderTitle>Planning</PageHeaderTitle>
+        <template #append>
+          <PlanningToolbar class="planning-main-window-toolbar" :disabled="state === 'empty' || state === 'error'" />
+          <PlanningEpicsButton :open="sheetOpen" :disabled="state === 'error'" @click="openSheet()" />
+          <Button
+            v-if="canWrite"
+            class="planning-main-window-plan"
+            color="primary"
+            variant="solid"
+            aria-keyshortcuts="N"
+            @click="planSprint()"
+          >
+            <IconPlus size="default" />
+            Plan a sprint
+            <Kbd v-if="!isPhone" inverse aria-hidden="true" class="planning-main-window-key">N</Kbd>
+          </Button>
+        </template>
+      </SearchHeader>
     </PageHeader>
     <Block class="planning-main-window-page">
       <Block class="planning-main-window-column">
@@ -198,7 +202,7 @@ const { sheetOpen, openSheet, onSheetClose, onSheetNew } = usePlanningEpicsLayou
   overflow-y: auto;
   /* The card beside the lists is as tall as this scroller, so its height is measured here */
   container: planning / size;
-  /* The bar's measured height for a writer: one line, two lines under 1260 px, and a phone's two */
+  /* The bar's measured height for a writer, closed: one line from 1200 px, two lines under it, and a phone's two */
   --planning-main-window-header: 55px;
   scroll-padding-top: var(--planning-main-window-header);
 }
@@ -208,23 +212,11 @@ const { sheetOpen, openSheet, onSheetClose, onSheetNew } = usePlanningEpicsLayou
   box-sizing: border-box;
 }
 
-/* The field is pushed to the right of the bar, before Plan a sprint. The row breaks its lines by the field's smallest
-   width, 160 px, and the field grows to 240 px when the line has room. */
-.planning-main-window-filter {
-  flex: 1 1 160px;
-  width: auto;
-  min-width: 120px;
-  max-width: 240px;
-  margin-left: auto;
-  height: 32px;
-  box-sizing: border-box;
-}
-
-/* The toolbar's zero basis keeps the row from breaking a line for it, and max-content stops its growth at its own width, so the free space goes to the search's auto margin and the tools sit on the right; short of room it shrinks and its menus scroll sideways */
+/* The tools take the room they need and shrink when the row is short; the search header's spacer takes the free space,
+   so the magnifier is just before the menus. Short of room the menus scroll sideways. */
 .planning-main-window-toolbar {
-  flex: 1 1 0;
+  flex: 0 1 auto;
   min-width: 0;
-  max-width: max-content;
 }
 
 .planning-main-window-key {
@@ -308,21 +300,25 @@ const { sheetOpen, openSheet, onSheetClose, onSheetNew } = usePlanningEpicsLayou
   font-size: 0.92em;
 }
 
-/* When the main area is narrow the toolbar takes a second line, pushed right; the title, the field and Plan a sprint
-   keep the first */
-@container main (width < 1260px) {
+/* When the main area is narrow the toolbar takes a second line, pushed right; the title, the magnifier, Epics and Plan
+   a sprint keep the first. Open, the field is one line. */
+@container main (width < 1200px) {
   .planning-main-window {
-    --planning-main-window-header: 95px;
+    --planning-main-window-header: 97px;
   }
 
-  .planning-main-window-plan {
-    order: 2;
-  }
-
+  /* The 4 px above the toolbar's line make the closed bar's lines 12 px apart, with the 8 px between them */
   .planning-main-window-toolbar {
     order: 3;
     flex: 1 1 100%;
-    max-width: none;
+    margin-top: 4px;
+  }
+}
+
+/* Open, the field is the one line of the bar */
+@container main (width < 1200px) {
+  .planning-main-window:has(.planning-main-window-search[data-open]) {
+    --planning-main-window-header: 55px;
   }
 }
 
@@ -334,32 +330,18 @@ const { sheetOpen, openSheet, onSheetClose, onSheetNew } = usePlanningEpicsLayou
 }
 
 @media (max-width: 760px) {
-  /* The bar is two lines tall here, the title and Plan a sprint over the field; see the value above */
+  /* The bar is two lines tall here: the title, the magnifier and Epics over Plan a sprint and Filter and sort */
   .planning-main-window {
-    --planning-main-window-header: 101px;
+    --planning-main-window-header: 109px;
   }
 
   .planning-main-window-toolbar {
     flex: 0 0 auto;
+    margin: 2px 0 2px auto;
   }
 
-  /* Title and Plan a sprint share the first line; the field takes the second */
-  .planning-main-window-plan {
-    order: 2;
-    margin-left: auto;
-  }
-
-  /* With the Epics button before it, the button takes the free space and the two sit together at the right */
-  [data-epics-button] + .planning-main-window-plan {
-    margin-left: 0;
-  }
-
-  .planning-main-window-filter {
-    order: 3;
-    flex: 1 1 140px;
-    max-width: none;
-    margin: 0;
-    height: 36px;
+  .planning-main-window:has(.planning-main-window-search[data-open]) {
+    --planning-main-window-header: 61px;
   }
 
   .planning-main-window-page {

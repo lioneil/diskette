@@ -30,7 +30,7 @@ beforeAll(async () => {
 }, 20000);
 
 // Mounts a fresh page on a board the user can write to, with the board's modules freshly loaded.
-async function mount({ canWrite = true, tickets = [], sprints = null, phone = false } = {}) {
+async function mount({ canWrite = true, tickets = [], sprints = null, phone = false, text = '' } = {}) {
   vi.resetModules();
   localStorage.clear();
   window.matchMedia = (query) => ({
@@ -71,6 +71,10 @@ async function mount({ canWrite = true, tickets = [], sprints = null, phone = fa
     useSprints().sprints.value = [{ code: 'SPRINT-0003', name: 'Checkout', state: 'active' }];
     useSprints().isLoaded.value = true;
     useBoard().tickets.value = tickets;
+  }
+  if (text) {
+    const { usePlanningFilter } = await import('@/composables/usePlanningFilter.js');
+    usePlanningFilter().text.value = text;
   }
   const PlanningMainWindow = (await import('@/components/planning/PlanningMainWindow.vue')).default;
   root = document.createElement('div');
@@ -123,6 +127,9 @@ const ticket = (code, extra = {}) => ({
   ...extra,
 });
 
+const searchButton = () => root.querySelector('button[aria-label="Filter by code or title"]');
+const searchField = () => root.querySelector('input[aria-label="Filter by code or title"]');
+
 const buttonNamed = (name) => [...root.querySelectorAll('button')].find((b) => accessibleName(b).startsWith(name));
 
 describe('PlanningMainWindow filter and sort', () => {
@@ -167,9 +174,7 @@ describe('PlanningMainWindow filter and sort', () => {
     it(title, async () => {
       planning.state = state;
       await mount();
-      const field = root.querySelector('input[aria-label="Filter tickets"]');
-      expect(field).not.toBeNull();
-      expect(field.disabled).toBe(true);
+      expect(root.querySelector('button[aria-label="Filter by code or title"]')).toBeNull();
       for (const name of ['Type', 'Priority', 'Assignee', 'Label', 'Column', 'Epic']) {
         const button = buttonNamed(name);
         expect(button, name).toBeTruthy();
@@ -203,11 +208,54 @@ describe('PlanningMainWindow filter and sort', () => {
   it('enables the header controls on a ready page', async () => {
     planning.state = 'ready';
     await mount({ tickets: [ticket('PLN-0001')] });
-    expect(root.querySelector('input[aria-label="Filter tickets"]').disabled).toBe(false);
     for (const name of ['Type', 'Priority', 'Assignee', 'Label', 'Column', 'Epic'])
       expect(buttonNamed(name).disabled, name).toBe(false);
     expect(root.querySelector('button[aria-label^="Sort by"]').disabled).toBe(false);
     expect(root.querySelector('[data-epics-button]').disabled).toBe(false);
+  });
+
+  it('shows a search button titled with its key once the page is ready', async () => {
+    planning.state = 'ready';
+    await mount({ tickets: [ticket('PLN-0001')] });
+    expect(searchButton()).not.toBeNull();
+    expect(searchButton().title).toBe('Filter by code or title (/)');
+    expect(searchField()).toBeNull();
+  });
+
+  it('opens the filter field with focus from the button, and narrows the groups as text is typed', async () => {
+    planning.state = 'ready';
+    await mount({ tickets: [ticket('PLN-0001', { title: 'Cart totals' }), ticket('PLN-0002', { title: 'Coupons' })] });
+    searchButton().click();
+    await nextTick();
+    await nextTick();
+    const field = searchField();
+    expect(field).not.toBeNull();
+    expect(document.activeElement).toBe(field);
+    field.value = 'cart';
+    field.dispatchEvent(new Event('input', { bubbles: true }));
+    await nextTick();
+    expect(root.querySelector('[data-code="PLN-0001"]')).not.toBeNull();
+    expect(root.querySelector('[data-code="PLN-0002"]')).toBeNull();
+  });
+
+  it('closes the field on Escape and puts focus on the button', async () => {
+    planning.state = 'ready';
+    await mount({ tickets: [ticket('PLN-0001')] });
+    searchButton().click();
+    await nextTick();
+    await nextTick();
+    searchField().dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+    await new Promise((r) => setTimeout(r, 400));
+    await nextTick();
+    expect(searchField()).toBeNull();
+    expect(document.activeElement).toBe(searchButton());
+  });
+
+  it('shows the field open with its text when the page mounts with a filter text set', async () => {
+    planning.state = 'ready';
+    await mount({ text: 'cart', tickets: [ticket('PLN-0001', { title: 'Cart totals' })] });
+    expect(searchField()).not.toBeNull();
+    expect(searchField().value).toBe('cart');
   });
 
   it('enables the phone Filter and sort button on a ready page', async () => {
@@ -216,10 +264,10 @@ describe('PlanningMainWindow filter and sort', () => {
     expect(buttonNamed('Filter and sort').disabled).toBe(false);
   });
 
-  it('enables the filter menus and the sort while the page loads, with the search field disabled', async () => {
+  it('enables the filter menus and the sort while the page loads, with no search button', async () => {
     planning.state = 'loading';
     await mount();
-    expect(root.querySelector('input[aria-label="Filter tickets"]').disabled).toBe(true);
+    expect(searchButton()).toBeNull();
     for (const name of ['Type', 'Priority', 'Assignee', 'Label', 'Column', 'Epic'])
       expect(buttonNamed(name).disabled, name).toBe(false);
     expect(root.querySelector('button[aria-label^="Sort by"]').disabled).toBe(false);

@@ -54,17 +54,4 @@ const emit = defineEmits(['click']);
     display: inline-flex;
   }
 }
-
-/* With the toolbar on a second line, the button takes the first line beside Plan a sprint */
-@container main (width < 1260px) {
-  .planning-epics-button {
-    order: 2;
-  }
-}
-
-@media (max-width: 760px) {
-  .planning-epics-button {
-    margin-left: auto;
-  }
-}
 </style>
