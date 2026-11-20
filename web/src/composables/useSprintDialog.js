@@ -28,6 +28,7 @@ const fromSprint = (s) => ({ name: s.name ?? '', start: s.start ?? '', end: s.en
 const sprint = ref(null);
 const form = ref(blank());
 const error = ref('');
+const startError = ref('');
 const endError = ref('');
 const conflict = ref(null);
 const isBusy = ref(false);
@@ -44,12 +45,14 @@ let hash = '';
  *   code: import('vue').ComputedRef<string>,
  *   form: import('vue').Ref<{ name: string, start: string, end: string, goal: string }>,
  *   error: import('vue').Ref<string>,
+ *   startError: import('vue').Ref<string>,
  *   endError: import('vue').Ref<string>,
  *   conflict: import('vue').Ref<{ hash: string } | null>,
  *   isBusy: import('vue').Ref<boolean>,
- *   startLocked: import('vue').ComputedRef<boolean>,
- *   endLocked: import('vue').ComputedRef<boolean>,
- *   endRequired: import('vue').ComputedRef<boolean>,
+ *   isStartLocked: import('vue').ComputedRef<boolean>,
+ *   isEndLocked: import('vue').ComputedRef<boolean>,
+ *   isStartRequired: import('vue').ComputedRef<boolean>,
+ *   isEndRequired: import('vue').ComputedRef<boolean>,
  *   open: (target?: object | null) => void,
  *   close: () => void,
  *   submit: () => Promise<void>,
@@ -69,15 +72,17 @@ export const useSprintDialog = () => {
   const title = computed(() => (sprint.value ? `Edit ${sprint.value.code}` : 'Plan a sprint'));
   const code = computed(() => sprint.value?.code ?? '');
   // The server refuses a changed date where the state locks it, so the dialog does not offer the field.
-  const startLocked = computed(() => !!sprint.value && sprint.value.state !== 'planned');
-  const endLocked = computed(() => sprint.value?.state === 'closed');
-  const endRequired = computed(() => sprint.value?.state === 'active');
+  const isStartLocked = computed(() => sprint.value?.state === 'closed');
+  const isEndLocked = computed(() => sprint.value?.state === 'closed');
+  const isStartRequired = computed(() => sprint.value?.state === 'active');
+  const isEndRequired = computed(() => sprint.value?.state === 'active');
 
   const open = (target = null) => {
     sprint.value = target;
     hash = target?.hash ?? '';
     form.value = target ? fromSprint(target) : suggested();
     error.value = '';
+    startError.value = '';
     endError.value = '';
     conflict.value = null;
     overlay.open('sprint');
@@ -103,10 +108,12 @@ export const useSprintDialog = () => {
   const submit = async () => {
     if (isBusy.value) return;
     const isNameMissing = !form.value.name.trim();
-    const isEndMissing = endRequired.value && !form.value.end;
+    const isStartMissing = isStartRequired.value && !form.value.start;
+    const isEndMissing = isEndRequired.value && !form.value.end;
     error.value = isNameMissing ? 'Sprint name is required' : '';
+    startError.value = isStartMissing ? 'Start date is required' : '';
     endError.value = isEndMissing ? 'End date is required' : '';
-    if (isNameMissing || isEndMissing) return;
+    if (isNameMissing || isStartMissing || isEndMissing) return;
     const edits = sprint.value ? changes() : null;
     if (edits && Object.keys(edits).length === 0) {
       close();
@@ -137,6 +144,7 @@ export const useSprintDialog = () => {
     hash = fresh.hash;
     form.value = fromSprint(fresh);
     error.value = '';
+    startError.value = '';
     endError.value = '';
     conflict.value = null;
   };
@@ -160,12 +168,14 @@ export const useSprintDialog = () => {
     code,
     form,
     error,
+    startError,
     endError,
     conflict,
     isBusy,
-    startLocked,
-    endLocked,
-    endRequired,
+    isStartLocked,
+    isEndLocked,
+    isStartRequired,
+    isEndRequired,
     open,
     close,
     submit,

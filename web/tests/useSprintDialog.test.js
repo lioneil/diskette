@@ -72,6 +72,48 @@ describe('the sprint dialog', () => {
     expect(dialog.isOpen.value).toBe(true);
   });
 
+  it('refuses a cleared Start on the active sprint without sending anything', async () => {
+    const { dialog } = await load();
+    dialog.open({ ...cart, state: 'active' });
+    dialog.form.value.start = '';
+    await dialog.submit();
+    expect(dialog.startError.value).toBe('Start date is required');
+    expect(dialog.endError.value).toBe('');
+    expect(api.editSprint).not.toHaveBeenCalled();
+    expect(dialog.isOpen.value).toBe(true);
+  });
+
+  it('marks a cleared Start and a cleared End together', async () => {
+    const { dialog } = await load();
+    dialog.open({ ...cart, state: 'active' });
+    dialog.form.value.start = '';
+    dialog.form.value.end = '';
+    await dialog.submit();
+    expect(dialog.startError.value).toBe('Start date is required');
+    expect(dialog.endError.value).toBe('End date is required');
+    expect(api.editSprint).not.toHaveBeenCalled();
+  });
+
+  it('still saves a cleared Start on a planned sprint', async () => {
+    api.editSprint.mockResolvedValue({ ...cart, start: '' });
+    const { dialog } = await load();
+    dialog.open(cart);
+    dialog.form.value.start = '';
+    await dialog.submit();
+    expect(dialog.startError.value).toBe('');
+    expect(api.editSprint).toHaveBeenCalledWith('SPRINT-0003', { start: '' }, 'h1');
+  });
+
+  it('sends a changed start on the active sprint with the hash it opened with', async () => {
+    const active = { ...cart, state: 'active' };
+    api.editSprint.mockResolvedValue({ ...active, start: '2026-11-14' });
+    const { dialog } = await load();
+    dialog.open(active);
+    dialog.form.value.start = '2026-11-14';
+    await dialog.submit();
+    expect(api.editSprint).toHaveBeenCalledWith('SPRINT-0003', { start: '2026-11-14' }, 'h1');
+  });
+
   it('marks a blank name and a cleared End together', async () => {
     const { dialog } = await load();
     dialog.open({ ...cart, state: 'active' });
@@ -93,12 +135,14 @@ describe('the sprint dialog', () => {
     expect(api.editSprint).toHaveBeenCalledWith('SPRINT-0003', { end: '' }, 'h1');
   });
 
-  it('clears the End message when the dialog opens again', async () => {
+  it('clears the Start and End messages when the dialog opens again', async () => {
     const { dialog } = await load();
     dialog.open({ ...cart, state: 'active' });
+    dialog.form.value.start = '';
     dialog.form.value.end = '';
     await dialog.submit();
     dialog.open({ ...cart, state: 'active' });
+    expect(dialog.startError.value).toBe('');
     expect(dialog.endError.value).toBe('');
   });
 
@@ -136,14 +180,20 @@ describe('the sprint dialog', () => {
     expect(dialog.isOpen.value).toBe(false);
   });
 
-  it('locks the dates its state locks, and requires the end of an active sprint', async () => {
+  it('locks the dates a closed sprint locks, and requires both dates of an active sprint', async () => {
     const { dialog } = await load();
+    const flags = () => [
+      dialog.isStartLocked.value,
+      dialog.isEndLocked.value,
+      dialog.isStartRequired.value,
+      dialog.isEndRequired.value,
+    ];
     dialog.open(cart);
-    expect([dialog.startLocked.value, dialog.endLocked.value, dialog.endRequired.value]).toEqual([false, false, false]);
+    expect(flags()).toEqual([false, false, false, false]);
     dialog.open({ ...cart, state: 'active' });
-    expect([dialog.startLocked.value, dialog.endLocked.value, dialog.endRequired.value]).toEqual([true, false, true]);
+    expect(flags()).toEqual([false, false, true, true]);
     dialog.open({ ...cart, state: 'closed' });
-    expect([dialog.startLocked.value, dialog.endLocked.value, dialog.endRequired.value]).toEqual([true, true, false]);
+    expect(flags()).toEqual([true, true, false, false]);
   });
 
   it('keeps the dialog and its values when the server refuses a change', async () => {
@@ -188,13 +238,16 @@ describe('the sprint dialog', () => {
     dialog.form.value.goal = 'Mine.';
     await dialog.submit();
     dialog.form.value.name = '';
+    dialog.form.value.start = '';
     dialog.form.value.end = '';
     await dialog.submit();
     expect(dialog.error.value).toBe('Sprint name is required');
+    expect(dialog.startError.value).toBe('Start date is required');
     expect(dialog.endError.value).toBe('End date is required');
     api.listSprints.mockResolvedValue([{ ...active, hash: 'h2' }]);
     await dialog.takeTheirs();
     expect(dialog.error.value).toBe('');
+    expect(dialog.startError.value).toBe('');
     expect(dialog.endError.value).toBe('');
     expect(dialog.form.value.name).toBe('Cart');
     expect(dialog.form.value.end).toBe('2026-11-28');

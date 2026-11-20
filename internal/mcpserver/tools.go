@@ -136,7 +136,7 @@ type sprintEditInput struct {
 	ExpectedHash string  `json:"expected_hash,omitempty" jsonschema:"the hash sprint_get returned; the edit is refused when the sprint changed since"`
 	Name         *string `json:"name,omitempty" jsonschema:"the new name"`
 	Goal         *string `json:"goal,omitempty" jsonschema:"what the sprint is for, or empty to clear"`
-	Start        *string `json:"start,omitempty" jsonschema:"the first day, YYYY-MM-DD, or empty to clear; a planned sprint only"`
+	Start        *string `json:"start,omitempty" jsonschema:"the first day, YYYY-MM-DD, or empty to clear; not on a closed sprint"`
 	End          *string `json:"end,omitempty" jsonschema:"the last day, YYYY-MM-DD; not on a closed sprint"`
 }
 

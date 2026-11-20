@@ -257,9 +257,9 @@ func (s *Service) NewSprint(in SprintInput) (api.Sprint, error) {
 }
 
 // EditSprint changes a sprint's name, goal, start or end and keeps the rest of its file, including the scope lists and
-// the Retro section. Name and goal change in any state, start and end while the sprint is planned, and only end while
-// it is active, since the burndown counts from the start. A closed sprint keeps its dates. A field sent with the
-// value it already has is no change, and an edit that changes nothing writes nothing. The file keeps its name.
+// the Retro section. Name and goal change in any state, start and end while the sprint is planned or active. An
+// active sprint keeps both dates set and its start on or before today. A closed sprint keeps its dates. A field sent
+// with the value it already has is no change, and an edit that changes nothing writes nothing. The file keeps its name.
 func (s *Service) EditSprint(ref string, e SprintEdit) (api.Sprint, error) {
 	var code string
 	err := s.mutate(func() error {
@@ -297,8 +297,11 @@ func (s *Service) EditSprint(ref string, e SprintEdit) (api.Sprint, error) {
 				return fail.New(fail.Validation, code+" is closed", "a closed sprint keeps its dates")
 			}
 		case "active":
-			if startChanges {
-				return fail.New(fail.Validation, code+" is active", "only its end can change once it has started")
+			if startChanges && *e.Start == "" {
+				return fail.New(fail.Validation, "start date is required for an active sprint", "")
+			}
+			if startChanges && *e.Start > s.Now().Format("2006-01-02") {
+				return fail.New(fail.Validation, "start "+*e.Start+" is after today", "an active sprint has already started")
 			}
 			if endChanges && *e.End == "" {
 				return fail.New(fail.Validation, "end date is required for an active sprint", "")

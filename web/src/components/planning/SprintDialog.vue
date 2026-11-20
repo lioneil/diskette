@@ -22,12 +22,14 @@ const {
   code,
   form,
   error,
+  startError,
   endError,
   conflict,
   isBusy,
-  startLocked,
-  endLocked,
-  endRequired,
+  isStartLocked,
+  isEndLocked,
+  isStartRequired,
+  isEndRequired,
   close,
   submit,
   takeTheirs,
@@ -60,14 +62,22 @@ const {
               @commit="submit"
             />
             <Grid :columns="2" gap="default">
-              <TextField v-model="form.start" label="Start" type="date" :disabled="startLocked" @commit="submit" />
+              <TextField
+                v-model="form.start"
+                label="Start"
+                type="date"
+                :required="isStartRequired"
+                :error-messages="startError"
+                :disabled="isStartLocked"
+                @commit="submit"
+              />
               <TextField
                 v-model="form.end"
                 label="End"
                 type="date"
-                :required="endRequired"
+                :required="isEndRequired"
                 :error-messages="endError"
-                :disabled="endLocked"
+                :disabled="isEndLocked"
                 @commit="submit"
               />
             </Grid>

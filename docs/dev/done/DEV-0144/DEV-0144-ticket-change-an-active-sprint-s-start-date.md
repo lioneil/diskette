@@ -6,10 +6,11 @@ reporter: lioneil
 labels: [web, cli]
 points: 2
 created: 2026-11-08T22:48:23+08:00
-updated: 2026-11-15T16:29:21+08:00
+updated: 2026-11-20T13:27:42+08:00
 links: {relates: [DEV-0055, DEV-0075, DEV-0079]}
 sprint: SPRINT-0005
 rank: 21639
+resolved: 2026-11-20T13:27:42+08:00
 ---
 
 An active sprint's start date can be changed, from the board's Edit sprint dialog, the CLI, MCP and the API, so a sprint that began on another day than planned records the day it really began. Requested by the user on 2026-11-08.
@@ -60,7 +61,7 @@ The Start field keeps its label. A refusal is announced through the existing toa
 
 #### Components and styling
 
-No new component. `useSprintDialog.js` sets `startLocked` only for a closed sprint, and `startRequired` for an active one, the way `endLocked` and `endRequired` work. No mockup: the dialog looks as it does for a planned sprint.
+No new component. `useSprintDialog.js` sets `isStartLocked` only for a closed sprint, and `isStartRequired` for an active one, the way `isEndLocked` and `isEndRequired` work (the flags take the naming guide's `is` prefix). No mockup: the active sprint's dialog changes only in its Start field, which is enabled and shows the required mark End already shows.
 
 #### Responsive layout
 

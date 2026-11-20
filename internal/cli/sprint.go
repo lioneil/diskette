@@ -90,7 +90,7 @@ func (a *app) sprintEditCmd() *cobra.Command {
 	c := &cobra.Command{
 		Use:   "edit SPRINT",
 		Short: "Change a sprint's name, goal or dates",
-		Long:  "Name and goal change in any state. Start and end change while the sprint is planned, only end changes while it is active, and a closed sprint keeps its dates. An empty --goal, --start or --end clears the field.",
+		Long:  "Name and goal change in any state. Start and end change while the sprint is planned or active, and a closed sprint keeps its dates. An active sprint's start and end stay set, and its start stays on or before today. An empty --goal, --start or --end clears the field.",
 		Args:  args(1, "sprint edit SPRINT [--name TEXT] [--goal TEXT] [--start YYYY-MM-DD] [--end YYYY-MM-DD] [--expected-hash HASH]"),
 		RunE: func(c *cobra.Command, argv []string) error {
 			f := c.Flags()
@@ -121,7 +121,7 @@ func (a *app) sprintEditCmd() *cobra.Command {
 	f := c.Flags()
 	f.StringVar(&name, "name", "", "new name")
 	f.StringVar(&goal, "goal", "", "what the sprint is for, or empty to clear")
-	f.StringVar(&start, "start", "", "first day, YYYY-MM-DD, or empty to clear; a planned sprint only")
+	f.StringVar(&start, "start", "", "first day, YYYY-MM-DD, or empty to clear; not on a closed sprint")
 	f.StringVar(&end, "end", "", "last day, YYYY-MM-DD; not on a closed sprint")
 	f.StringVar(&e.ExpectedHash, "expected-hash", "", "refuse the edit unless the file still has this hash")
 	return c

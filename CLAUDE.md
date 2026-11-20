@@ -97,3 +97,26 @@ Every new feature ticket carries a `### Feature checklist` section, before Out o
 - Before opening a pull request, check the branch against the ticket's bar, which is every Acceptance Criterion of a feature's spec, a bug's **Expected result**, or every line of a task's or an epic's **Done when**. When part of it will not be in the branch, say so before opening the pull request, and split the ticket then, before the merge.
 - A `file:line` reference in a ticket also names what is on that line: the function, selector, class or element. Line numbers change with every merge, and the name finds the line again.
 - Link one ticket as blocking another only when its code needs the other's. A preferred order goes in the epic's work order.
+
+## Code in documents
+
+Code, commands, their output and pseudo-code go in fenced code blocks, one command or line per line, indented to show nesting. Inline backticks hold a single name only: a file, a function, a prop, a class, a flag or a key. This applies to tickets, specs, plans and their User Testing Guides, wiki pages, briefs, shapes files, pull request bodies and chat replies that show code.
+
+In a numbered step, the sentence says what to do and the block follows, indented under the step so it stays part of it. A `&&` chain is split into one command per line, and a component shape is a tree with one element per line, its props in parentheses and its class after a dot.
+
+````markdown
+1. Make a scratch project:
+
+   ```
+   mkdir /tmp/scratch
+   cd /tmp/scratch
+   diskette init --key ST --name Start
+   ```
+
+2. Try a start of tomorrow, and expect the refusal:
+
+   ```
+   error: start 2026-11-21 is after today
+   hint: an active sprint has already started
+   ```
+````
