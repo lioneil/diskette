@@ -68,14 +68,13 @@
 .search-header-field-input:focus-visible { outline: none; }
 .search-header-field-input::placeholder { color: var(--text-dim); }
 .search-header-field-input::-webkit-search-cancel-button { display: none; }
-.search-header-field .search-header-field-clear { flex-shrink: 0; width: 18px; height: 18px; margin-left: var(--space-2); padding: 0; border-radius: var(--radius-xs); }
-.search-header-field-clear svg { font-size: 14px; }
+/* The clear button is the search button's size: an icon button, 36px, 40px at phone width */
+.search-header-field .search-header-field-clear { flex-shrink: 0; margin-left: var(--space-2); }
 .search-header-field-input, .search-header-field-clear { opacity: 0; transition: opacity var(--dur-instant) var(--ease); }
 .search-header[data-open] :is(.search-header-field-input, .search-header-field-clear) { opacity: 1; transition: opacity var(--dur) var(--ease) 120ms; }
 .search-header[data-open][data-closing] :is(.search-header-field-input, .search-header-field-clear) { opacity: 0; transition: opacity var(--dur-instant) var(--ease); }
 @container main (max-width: 760px) {
   .search-header { --search-header-field-height: 40px; }
-  .search-header-field .search-header-field-clear { width: 28px; height: 28px; margin-right: -5px; }
   .search-header-field-input { font-size: 16px; }
 }
 @media (prefers-reduced-motion: reduce) { .search-header * { transition: none !important; } }
