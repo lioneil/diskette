@@ -58,7 +58,7 @@ Every line below is also a web-only change (server, API, CLI and MCP unchanged: 
 
 | Story | Criteria | VP | Task or test |
 |---|---|---|---|
-| US-1 | AC-1, AC-8, AC-10 | VP-1, VP-3 | Tasks 5, 6, 7; `useTicketContextMenu.test.js`, `KanbanCard.test.js` |
+| US-1 | AC-1, AC-8, AC-10, AC-36, AC-37 | VP-1, VP-3, VP-7 | Tasks 5, 6, 7, the final review fix; `useTicketContextMenu.test.js`, `KanbanCard.test.js` |
 | US-2 | AC-2, AC-27, AC-28, AC-29, AC-30, AC-31 | VP-1, VP-6 | Tasks 2, 7; `useDropMenu.test.js`, `DropMenu.test.js`, `KanbanCard.test.js` |
 | US-3 | AC-3, AC-4, AC-5, AC-6, AC-7 | VP-2, VP-7 | Tasks 8, 9, 10; `useLongPress.test.js`, `KanbanCard.test.js` |
 | US-4 | AC-8, AC-11 to AC-17, AC-22, AC-23, AC-32 | VP-3, VP-4, VP-7 | Tasks 1, 5; `useTicketContextMenu.test.js`, `DropMenu.test.js` |
@@ -89,23 +89,23 @@ Every `DropMenu` gains submenu rows with their glyph and a typed-letter jump. No
 - Consumes: `useDropMenu(props, onPick, panel, onStep, subPanel)` returning `hasGlyph`, `itemRows`, `subItemRows`, `sub`; a row's `raw` item `{ key, label, checked, handle, nobody, type, prio, dot, icon, danger, disabled, back, indent, role, hint, badge, submenu }`.
 - Produces: `DropMenuRow` props `row: object`, `title: string`, `role: string`, `lead: boolean`, `actions: boolean`, `phone: boolean`, `expanded: boolean | undefined`; slots `type`, `priority`, `lead` with `item`. `useDropMenu` also returns `subHasGlyph: ComputedRef<boolean>`.
 
-- [ ] **Step 1: Write the tests.** In `DropMenu.test.js`, with the existing `open(items, options)` helper and a submenu opened by `Right`:
+- [x] **Step 1: Write the tests.** In `DropMenu.test.js`, with the existing `open(items, options)` helper and a submenu opened by `Right`:
   - `a submenu row leads with its status dot`: a Move to-style submenu of `{ dot }` rows has a `.status-dot` in each row of the submenu panel.
   - `a submenu row leads with its priority mark through the priority slot`: rows with `prio` call the `priority` slot once each.
   - `a submenu row leads with an avatar for a handle and for nobody`.
   - `a submenu with no glyph draws no leading slot`: no `.drop-menu-row-lead` in the panel.
   - `a phone sheet draws submenu rows in the main panel with their glyph` (existing behavior, pinned).
   - Rename the selectors of the existing cases at lines 105 to 128 to `drop-menu-row` and `drop-menu-row-indent-1`, `-2`, and the stand-in buttons of `useDropMenu.test.js` to `drop-menu-row`.
-- [ ] **Step 2: Run them, watch them fail.** The new cases fail at their assertions against the old submenu markup (no lead element in the submenu panel); the renamed selectors fail with no match.
+- [x] **Step 2: Run them, watch them fail.** The new cases fail at their assertions against the old submenu markup (no lead element in the submenu panel); the renamed selectors fail with no match.
 
   ```
   cd /storage/development/lioneil/diskette/web
   npx vitest run tests/DropMenu.test.js tests/useDropMenu.test.js
   ```
 
-- [ ] **Step 3: Implement.** Create `DropMenuRow.vue` from the main-panel row markup of `DropMenu.vue` (root `Button`, inner `Flex` content, lead with the avatar, nobody, type, priority, dot, icon and lead branches, label with badge, chevron or tick) with the renamed classes and its scoped styles, and the `actions` and `phone` modifiers in place of the ancestor selectors. In `DropMenu.vue`, both loops render `DropMenuRow`; the main panel passes `:lead="role === 'menuitem' || hasGlyph"` and the submenu panel passes `:lead="subHasGlyph"`, `:role="subRow.raw.role || 'menuitem'"`, and forwards the slots. The empty row passes `{ label: noDataText }` with `aria-disabled="true"`. In `useDropMenu.js`, extract the predicate over `handle`, `nobody`, `glyph`, `type`, `prio`, `dot` and `icon` into a helper used by `hasGlyph` and by `subHasGlyph`.
-- [ ] **Step 4: Run them, watch them pass.** Same command, then `npx vitest run` for the whole suite (the renamed classes must break nothing else).
-- [ ] **Step 5: Commit.** `refactor(web): draw menu rows with one DropMenuRow and lead submenu rows with their glyph`
+- [x] **Step 3: Implement.** Create `DropMenuRow.vue` from the main-panel row markup of `DropMenu.vue` (root `Button`, inner `Flex` content, lead with the avatar, nobody, type, priority, dot, icon and lead branches, label with badge, chevron or tick) with the renamed classes and its scoped styles, and the `actions` and `phone` modifiers in place of the ancestor selectors. In `DropMenu.vue`, both loops render `DropMenuRow`; the main panel passes `:lead="role === 'menuitem' || hasGlyph"` and the submenu panel passes `:lead="subHasGlyph"`, `:role="subRow.raw.role || 'menuitem'"`, and forwards the slots. The empty row passes `{ label: noDataText }` with `aria-disabled="true"`. In `useDropMenu.js`, extract the predicate over `handle`, `nobody`, `glyph`, `type`, `prio`, `dot` and `icon` into a helper used by `hasGlyph` and by `subHasGlyph`.
+- [x] **Step 4: Run them, watch them pass.** Same command, then `npx vitest run` for the whole suite (the renamed classes must break nothing else).
+- [x] **Step 5: Commit.** `refactor(web): draw menu rows with one DropMenuRow and lead submenu rows with their glyph`
 
 ### Task 2: Typed-letter jump
 
@@ -122,7 +122,7 @@ Every `DropMenu` gains submenu rows with their glyph and a typed-letter jump. No
 - Consumes: `keydown(e)` of `useDropMenu`, which reads `inSub`, `list` (the focused panel's rows), `i` (the focused index), and `itemOf(i)`.
 - Produces: `keydown` also handles a single printable character.
 
-- [ ] **Step 1: Write the tests.** In `useDropMenu.test.js`, with its `mountMenu` stand-in panels and items Open, Move to sprint, Copy link:
+- [x] **Step 1: Write the tests.** In `useDropMenu.test.js`, with its `mountMenu` stand-in panels and items Open, Move to sprint, Copy link:
   - `typing a letter focuses the next row that starts with it, ignoring case`.
   - `typing the same letter again moves to the next match and then back to the first`: add a second `C` row.
   - `typing a letter in the submenu jumps within the submenu rows`.
@@ -131,16 +131,16 @@ Every `DropMenu` gains submenu rows with their glyph and a typed-letter jump. No
   - `a letter with no matching row leaves focus where it is and still stops the event`.
 
   In `DropMenu.test.js`: `a typed letter in an open menu runs no document shortcut`, with a `document` keydown listener spy, since `useShortcuts.js` and `useDrawerShortcuts.js` already skip while `[data-popover]` exists and only the search shortcut of `useSearchShortcut.js` does not.
-- [ ] **Step 2: Run them, watch them fail.** The jump cases fail at `document.activeElement` still being the old row; the spy case fails with one call.
-- [ ] **Step 3: Implement.** In `keydown`, after the submenu and back-row branches and before the final `return`, a `e.key.length === 1`, not `' '`, no `ctrlKey`, `altKey` or `metaKey` branch finds the next row of `list` after `i` (from 0 when `i < 0`) whose item label starts with the key (lowercased on both sides), wrapping, focuses it with `focusRow`, and always calls `e.preventDefault()` and `e.stopPropagation()`. The label of row `n` is read from the panel's item list: `props.items[sub.value].submenu` filtered of separators and headings for the submenu, and the same filter of `view.value` for the main panel (the filter `itemOf` already uses).
-- [ ] **Step 4: Run them, watch them pass.** Same command as Task 1.
-- [ ] **Step 5: Commit.** `feat(web): jump to a menu row by typing its first letter`
+- [x] **Step 2: Run them, watch them fail.** The jump cases fail at `document.activeElement` still being the old row; the spy case fails with one call.
+- [x] **Step 3: Implement.** In `keydown`, after the submenu and back-row branches and before the final `return`, a `e.key.length === 1`, not `' '`, no `ctrlKey`, `altKey` or `metaKey` branch finds the next row of `list` after `i` (from 0 when `i < 0`) whose item label starts with the key (lowercased on both sides), wrapping, focuses it with `focusRow`, and always calls `e.preventDefault()` and `e.stopPropagation()`. The label of row `n` is read from the panel's item list: `props.items[sub.value].submenu` filtered of separators and headings for the submenu, and the same filter of `view.value` for the main panel (the filter `itemOf` already uses).
+- [x] **Step 4: Run them, watch them pass.** Same command as Task 1.
+- [x] **Step 5: Commit.** `feat(web): jump to a menu row by typing its first letter`
 
 ### Testing
 
-- [ ] **Unit** · `web/tests/DropMenu.test.js`: submenu rows lead with dot, priority mark, avatar and nobody; no glyph means no lead; the phone sheet. `web/tests/useDropMenu.test.js`: the letter jump cases above.
-- [ ] **Feature** · N/A: a `DropMenu` is exercised through the same two test files; the browser pass is the Manual below.
-- [ ] **Verification** · VP-6 for the jump and for no shortcut while a menu is open; VP-7 for the submenu glyphs at 1440 px (tick only after Verified when holds; use the `verification` skill).
+- [x] **Unit** · `web/tests/DropMenu.test.js`: submenu rows lead with dot, priority mark, avatar and nobody; no glyph means no lead; the phone sheet. `web/tests/useDropMenu.test.js`: the letter jump cases above.
+- [x] **Feature** · N/A: a `DropMenu` is exercised through the same two test files; the browser pass is the Manual below.
+- [x] **Verification** · Verified 2026-11-20 at 1d0d3fd in Chromium at 1440 and 390 px, both themes (progress/phase-2-verification.md): AC-29: pass (VP-6); AC-30: pass (VP-6); AC-32: pass (VP-7). VP-6 for the jump and for no shortcut while a menu is open; VP-7 for the submenu glyphs at 1440 px (tick only after Verified when holds; use the `verification` skill).
 
   ```
   cd /storage/development/lioneil/diskette/web
@@ -178,15 +178,15 @@ A card opens the shared menu by mouse and keyboard, and every action works with 
 - Consumes: the board group rows of `GROUPS` in `useShortcutTable.js`; `words = ['then', 'to']` in `KeyCombo.vue`.
 - Produces: the row `{ keys: ['Menu', 'or', 'Shift', 'F10'], label: "Open the focused card's menu" }` with no `write`, no `key` and no `action`, because the card's own handlers run it; `words` becomes `['then', 'to', 'or']`.
 
-- [ ] **Step 1: Write the tests.** `useShortcutTable.test.js`: update the list at line 41 to put the new label after "Move the focused card", and the viewer case at line 65 to `toHaveLength(11)` (the new row is not a write row, so a viewer sees it); add `the menu row has no key, so no handler of the table runs it`. `KeyCombo.test.js`: `draws or as a word between keycaps`, with `['Menu', 'or', 'Shift', 'F10']` giving three keycaps and one `.key-combo-word` reading `or`.
-- [ ] **Step 2: Run them, watch them fail.** The label list fails at the missing row; the combo fails with `or` drawn as a keycap.
+- [x] **Step 1: Write the tests.** `useShortcutTable.test.js`: update the list at line 41 to put the new label after "Move the focused card", and the viewer case at line 65 to `toHaveLength(11)` (the new row is not a write row, so a viewer sees it); add `the menu row has no key, so no handler of the table runs it`. `KeyCombo.test.js`: `draws or as a word between keycaps`, with `['Menu', 'or', 'Shift', 'F10']` giving three keycaps and one `.key-combo-word` reading `or`.
+- [x] **Step 2: Run them, watch them fail.** The label list fails at the missing row; the combo fails with `or` drawn as a keycap.
 
   ```
   cd /storage/development/lioneil/diskette/web
   npx vitest run tests/useShortcutTable.test.js tests/KeyCombo.test.js
   ```
 
-- [ ] **Step 3: Implement.** Add the row and the word. Create `IconSignal.vue` in the format of `IconColumns3.vue`, with the comment `<!-- Lucide "signal", https://lucide.dev/icons/signal -->` and these children:
+- [x] **Step 3: Implement.** Add the row and the word. Create `IconSignal.vue` in the format of `IconColumns3.vue`, with the comment `<!-- Lucide "signal", https://lucide.dev/icons/signal -->` and these children:
 
   ```
   <path d="M2 20h.01" />
@@ -196,8 +196,8 @@ A card opens the shared menu by mouse and keyboard, and every action works with 
   <path d="M22 4v16" />
   ```
 
-- [ ] **Step 4: Run them, watch them pass.** Same command, then `npm run lint:rules` and `npm run lint:js` for the icon-shape check.
-- [ ] **Step 5: Commit.** `feat(web): list the card menu keys in the shortcuts modal`
+- [x] **Step 4: Run them, watch them pass.** Same command, then `npm run lint:rules` and `npm run lint:js` for the icon-shape check.
+- [x] **Step 5: Commit.** `feat(web): list the card menu keys in the shortcuts modal`
 
 ### Task 4: useFieldSaid
 
@@ -214,17 +214,17 @@ A card opens the shared menu by mouse and keyboard, and every action works with 
 - Consumes: the five texts now in `SAID` of `useFieldSave.js`: type, priority, assignee, sprint, parent.
 - Produces: `useFieldSaid() -> { said: (field: 'type' | 'priority' | 'assignee' | 'sprint' | 'parent', code: string, key: string) => string }`.
 
-- [ ] **Step 1: Write the test.** `said` for each field with a set and an empty key: `ABC-0001 is now an epic`, `ABC-0001 is now a bug`, `ABC-0001 priority set to High`, `ABC-0001 assigned to ana`, `ABC-0001 unassigned`, `ABC-0001 added to SPRINT-0001`, `ABC-0001 taken out of its sprint`, `ABC-0001 parent set to ABC-0009`, `ABC-0001 has no parent`.
-- [ ] **Step 2: Run it, watch it fail.** The import fails because the file is missing, so first create the file with a `said` that returns the empty string and run it: every case fails at `expect('').toBe(...)`.
+- [x] **Step 1: Write the test.** `said` for each field with a set and an empty key: `ABC-0001 is now an epic`, `ABC-0001 is now a bug`, `ABC-0001 priority set to High`, `ABC-0001 assigned to ana`, `ABC-0001 unassigned`, `ABC-0001 added to SPRINT-0001`, `ABC-0001 taken out of its sprint`, `ABC-0001 parent set to ABC-0009`, `ABC-0001 has no parent`.
+- [x] **Step 2: Run it, watch it fail.** The import fails because the file is missing, so first create the file with a `said` that returns the empty string and run it: every case fails at `expect('').toBe(...)`.
 
   ```
   cd /storage/development/lioneil/diskette/web
   npx vitest run tests/useFieldSaid.test.js
   ```
 
-- [ ] **Step 3: Implement.** Move `SAID`, `VOWELS` and `article` into `useFieldSaid.js` unchanged and return `{ said: (field, code, key) => SAID[field](code, key) }`. In `useFieldSave.js`, call `useFieldSaid()` in `useFieldSave` and replace `SAID[field](...)` with `said(field, ...)` at its two call sites (`pick` and `flush`).
-- [ ] **Step 4: Run it, watch it pass.** The new test, then `npx vitest run tests/useFieldSave.test.js` unchanged.
-- [ ] **Step 5: Commit.** `refactor(web): share the saved-field toast texts through useFieldSaid`
+- [x] **Step 3: Implement.** Move `SAID`, `VOWELS` and `article` into `useFieldSaid.js` unchanged and return `{ said: (field, code, key) => SAID[field](code, key) }`. In `useFieldSave.js`, call `useFieldSaid()` in `useFieldSave` and replace `SAID[field](...)` with `said(field, ...)` at its two call sites (`pick` and `flush`).
+- [x] **Step 4: Run it, watch it pass.** The new test, then `npx vitest run tests/useFieldSave.test.js` unchanged.
+- [x] **Step 5: Commit.** `refactor(web): share the saved-field toast texts through useFieldSaid`
 
 ### Task 5: useTicketContextMenu
 
@@ -243,7 +243,7 @@ A card opens the shared menu by mouse and keyboard, and every action works with 
 
 Item keys: `open`, `move-to` (submenu, children `lane:NAME`), `top`, `bottom`, `priority` (submenu, children `priority:NAME`), `assignee` (submenu, children `assignee:HANDLE`, empty handle for Unassigned), `copy-link`, `copy-path`, `archive`, `delete`. A writer's list is Open, Move to, top, bottom, Priority, Assign to, separator, Copy link, Copy file path, separator, Archive, Delete permanently; a viewer's is Open, separator, Copy link, Copy file path; a code with no card gives an empty list. Each submenu child gets `role: 'menuitemradio'`, each submenu parent `submenuLabel` of `Move CODE to`, `Priority of CODE` or `Assign CODE to`, and Delete permanently `danger: true`.
 
-- [ ] **Step 1: Write the tests.** Follow `usePlanningRowMenu.test.js`: `vi.resetModules()`, set `useMeta().meta.value` (columns `todo`, `in-progress`, `done` resolved, a hidden `archived`, `team` of `ana` and `ben`), fill `useBoard().tickets`, mock `@/api/tickets.js` (`moveTicket`, `editTicket`, `archiveTicket`, `deleteTicket`, `getTicket`), `@/composables/useConfirmDialog.js` (`ask`), `@/composables/useClipboard.js` and `vue-router`. Cases:
+- [x] **Step 1: Write the tests.** Follow `usePlanningRowMenu.test.js`: `vi.resetModules()`, set `useMeta().meta.value` (columns `todo`, `in-progress`, `done` resolved, a hidden `archived`, `team` of `ana` and `ben`), fill `useBoard().tickets`, mock `@/api/tickets.js` (`moveTicket`, `editTicket`, `archiveTicket`, `deleteTicket`, `getTicket`), `@/composables/useConfirmDialog.js` (`ask`), `@/composables/useClipboard.js` and `vue-router`. Cases:
   - `lists the writer's items in order with the icons and the danger row`.
   - `lists only Open and the copies for a viewer`; `gives no items for a code the board lacks`.
   - `the Move to submenu lists the shown lanes in order and ticks the card's lane` (hidden lane left out, each role `menuitemradio`).
@@ -257,7 +257,7 @@ Item keys: `open`, `move-to` (submenu, children `lane:NAME`), `top`, `bottom`, `
   - `focuses the card in its new place after a move`: a fixture list with `[data-column]` and `[data-card]` elements, the card focused after the next tick.
   - `focuses the next card after an archive, else the previous, else the lane's fold button`, and `focuses the card when the confirm is cancelled`.
   - `runs a pick a tick later, after the menu has returned focus`.
-- [ ] **Step 2: Run it, watch it fail.** Create `useTicketContextMenu.js` with an `items` that returns `[]` and a `pick` that does nothing, then run:
+- [x] **Step 2: Run it, watch it fail.** Create `useTicketContextMenu.js` with an `items` that returns `[]` and a `pick` that does nothing, then run:
 
   ```
   cd /storage/development/lioneil/diskette/web
@@ -265,9 +265,9 @@ Item keys: `open`, `move-to` (submenu, children `lane:NAME`), `top`, `bottom`, `
   ```
 
   Every case fails at its assertion (an empty list, no request).
-- [ ] **Step 3: Implement.** Mirror `usePlanningRowMenu.js` for `register`, `showFor`, `menuFor` and the `pick` in `nextTick`. `items(code)`: find the card in `tickets`; none gives `[]`; start with Open; for a writer add Move to (`laneItems(columns.value, card.column, columnOf(code))`), the top and bottom items, Priority (`priorityItems(card.priority)`), Assign to (`assigneeItems(meta.value?.team ?? [], card.assignee ?? '')`) each child given the `menuitemradio` role, and a separator; then the copies; for a writer a separator, Archive and Delete permanently. First and last are read from `ordered.value` filtered to the card's column and to `isOnBoard` (epics are off the board by default, so a hidden epic never makes a card second). Hints: sorted board first (`Sorted by ${sortLabel}. Sort by planning order to reorder.`), else `Already first` or `Already last`. `pick(key)`: a key of a ticked value returns before any write. Moves call `move(code, column, null)` for a lane, `move(code, column, 0)` for top, and `move(code, column, others)` for bottom, `others` being the count of the lane's other cards in `ordered`, as `drop` in `useLaneSortable.js` passes `others.length` for an unsorted drop; after any move call `await nextTick()`, focus the card by `[data-card="CODE"]` with `{ preventScroll: true }` then `scrollIntoView({ block: 'nearest' })`, as the end of `onMoveKey` in `useCardMoveKeys.js` does, and focus it once more when the move resolved `null`. Priority and assignee go to `setFields(code, { priority }, said('priority', code, name))` and the assignee likewise. Archive and Delete read the neighbor first (the next `[data-code]` in the card's `[data-column]` list, else the previous), call `confirmArchive` or `confirmDelete` from `useTicketRemoval(useTicketWrites())`, and on true focus the neighbor, else the `[data-column-toggle]` of the card's `[data-kanban-column]`, on false the card, mirroring `removeRow` in `usePlanningRowMoves.js`.
-- [ ] **Step 4: Run it, watch it pass.** Same command.
-- [ ] **Step 5: Commit.** `feat(web): add the ticket context menu composable`
+- [x] **Step 3: Implement.** Mirror `usePlanningRowMenu.js` for `register`, `showFor`, `menuFor` and the `pick` in `nextTick`. `items(code)`: find the card in `tickets`; none gives `[]`; start with Open; for a writer add Move to (`laneItems(columns.value, card.column, columnOf(code))`), the top and bottom items, Priority (`priorityItems(card.priority)`), Assign to (`assigneeItems(meta.value?.team ?? [], card.assignee ?? '')`) each child given the `menuitemradio` role, and a separator; then the copies; for a writer a separator, Archive and Delete permanently. First and last are read from `ordered.value` filtered to the card's column and to `isOnBoard` (epics are off the board by default, so a hidden epic never makes a card second). Hints: sorted board first (`Sorted by ${sortLabel}. Sort by planning order to reorder.`), else `Already first` or `Already last`. `pick(key)`: a key of a ticked value returns before any write. Moves call `move(code, column, null)` for a lane, `move(code, column, 0)` for top, and `move(code, column, others)` for bottom, `others` being the count of the lane's other cards in `ordered`, as `drop` in `useLaneSortable.js` passes `others.length` for an unsorted drop; after any move call `await nextTick()`, focus the card by `[data-card="CODE"]` with `{ preventScroll: true }` then `scrollIntoView({ block: 'nearest' })`, as the end of `onMoveKey` in `useCardMoveKeys.js` does, and focus it once more when the move resolved `null`. Priority and assignee go to `setFields(code, { priority }, said('priority', code, name))` and the assignee likewise. Archive and Delete read the neighbor first (the next `[data-code]` in the card's `[data-column]` list, else the previous), call `confirmArchive` or `confirmDelete` from `useTicketRemoval(useTicketWrites())`, and on true focus the neighbor, else the `[data-column-toggle]` of the card's `[data-kanban-column]`, on false the card, mirroring `removeRow` in `usePlanningRowMoves.js`.
+- [x] **Step 4: Run it, watch it pass.** Same command.
+- [x] **Step 5: Commit.** `feat(web): add the ticket context menu composable`
 
 ### Task 6: TicketContextMenu and the board mount
 
@@ -285,13 +285,13 @@ Item keys: `open`, `move-to` (submenu, children `lane:NAME`), `top`, `bottom`, `
 - Consumes: `useTicketContextMenu(menu) -> { items, pick, current }`; `DropMenu` props `items`, `role`, `keepOpen` and slot `priority` with `item`; `PriorityMark` prop `level`; the `hide()` exposed by `DropMenu`; `useTicketRoute().code`; `useBoard() -> { tickets, isHidden }`.
 - Produces: `<TicketContextMenu />` with no props or events.
 
-- [ ] **Step 1: Write the tests.** Mount the component with the real `DropMenu`, a card fixture and `useTicketContextMenu().menuFor('ABC-0002').show(anchor, anchor)`:
+- [x] **Step 1: Write the tests.** Mount the component with the real `DropMenu`, a card fixture and `useTicketContextMenu().menuFor('ABC-0002').show(anchor, anchor)`:
   - `draws the writer's rows with the roles of the menu pattern`: `role="menu"`, rows `menuitem`, Move to with `aria-haspopup="menu"`, and after `Right` its panel's rows `menuitemradio` with `aria-checked`.
   - `draws the priority mark in the Priority submenu rows`.
   - `ticks the new priority when the ticket changes while the menu is open`: set the card's `priority` in `useBoard().tickets`, expect the ticked row to follow.
   - `closes when its ticket leaves the board`: remove the card, then separately move it to the hidden lane; expect no `[data-popover]`.
   - `closes when a ticket opens in the drawer`: change the mocked route's `code`.
-- [ ] **Step 2: Run it, watch it fail.**
+- [x] **Step 2: Run it, watch it fail.**
 
   ```
   cd /storage/development/lioneil/diskette/web
@@ -299,9 +299,9 @@ Item keys: `open`, `move-to` (submenu, children `lane:NAME`), `top`, `bottom`, `
   ```
 
   Expected failures: the import fails until the component exists, so create it with the `DropMenu` alone and no watch; the close cases then fail at a `[data-popover]` still being present.
-- [ ] **Step 3: Implement.** `TicketContextMenu.vue` mirrors `PlanningRowMenu.vue`: `useTemplateRef('menu')`, `useTicketContextMenu(menu)`, one `DropMenu` with `role="menuitem"`, `:keep-open="false"`, `:items="items(current)"`, `@pick="pick"` and the `#priority` slot drawing `PriorityMark :level="item.prio"`. Two `watch` calls hide the menu: one when the current code is no longer in `tickets` or its column `isHidden`, one when the route's `code` changes. In `KanbanBoard.vue` render `<TicketContextMenu />` once after the `Flex` of columns. In `KanbanColumn.vue` add `data-column-toggle` to the fold `Button`.
-- [ ] **Step 4: Run it, watch it pass.** Same command, then `npx vitest run` for the suite.
-- [ ] **Step 5: Commit.** `feat(web): mount one ticket context menu on the board`
+- [x] **Step 3: Implement.** `TicketContextMenu.vue` mirrors `PlanningRowMenu.vue`: `useTemplateRef('menu')`, `useTicketContextMenu(menu)`, one `DropMenu` with `role="menuitem"`, `:keep-open="false"`, `:items="items(current)"`, `@pick="pick"` and the `#priority` slot drawing `PriorityMark :level="item.prio"`. Two `watch` calls hide the menu: one when the current code is no longer in `tickets` or its column `isHidden`, one when the route's `code` changes. In `KanbanBoard.vue` render `<TicketContextMenu />` once after the `Flex` of columns. In `KanbanColumn.vue` add `data-column-toggle` to the fold `Button`.
+- [x] **Step 4: Run it, watch it pass.** Same command, then `npx vitest run` for the suite.
+- [x] **Step 5: Commit.** `feat(web): mount one ticket context menu on the board`
 
 ### Task 7: Card gestures
 
@@ -318,11 +318,11 @@ Item keys: `open`, `move-to` (submenu, children `lane:NAME`), `top`, `bottom`, `
 - Consumes: `useContextMenu(menu, anchor) -> { onContextmenu, onKeydown }`; `useTicketContextMenu() -> { menuFor(code) }`; `useComponentElement(ref) -> ComputedRef<HTMLElement>`.
 - Produces: no new interface; the card's root handles `contextmenu` and `keydown`.
 
-- [ ] **Step 1: Write the tests.** Mock `@/composables/useTicketContextMenu.js` to return `menuFor: (code) => ({ show })` with a `vi.fn` `show`:
+- [x] **Step 1: Write the tests.** Mock `@/composables/useTicketContextMenu.js` to return `menuFor: (code) => ({ show })` with a `vi.fn` `show`:
   - `opens the card's menu at the pointer on a right click`: a `contextmenu` event with `clientX: 120`, `clientY: 80` is default-prevented and `show` is called with the card element twice and `{ x: 120, y: 80 }`.
   - `opens the menu under the card on the Menu key and on Shift+F10`.
   - `ignores other keys`.
-- [ ] **Step 2: Run it, watch it fail.**
+- [x] **Step 2: Run it, watch it fail.**
 
   ```
   cd /storage/development/lioneil/diskette/web
@@ -330,14 +330,14 @@ Item keys: `open`, `move-to` (submenu, children `lane:NAME`), `top`, `bottom`, `
   ```
 
   The cases fail at `show` never having been called.
-- [ ] **Step 3: Implement.** In `KanbanCard.vue` add `const card = useTemplateRef('card')`, `const element = useComponentElement(card)`, `const { menuFor } = useTicketContextMenu()` and `const { onContextmenu, onKeydown } = useContextMenu(() => menuFor(props.ticket.code), element)`, as `PlanningRow.vue` does with its `more` ref. Bind `ref="card"`, `@contextmenu="onContextmenu"` and `@keydown="onKeydown"` on the root `Sheet`. Add to `.kanban-card` in the scoped style `-webkit-touch-callout: none;`, `-webkit-user-select: none;` and `user-select: none;`.
-- [ ] **Step 4: Run it, watch it pass.** Same command, then `npx vitest run`.
-- [ ] **Step 5: Commit.** `feat(web): open the ticket menu from a card by right click and keys`
+- [x] **Step 3: Implement.** In `KanbanCard.vue` add `const card = useTemplateRef('card')`, `const element = useComponentElement(card)`, `const { menuFor } = useTicketContextMenu()` and `const { onContextmenu, onKeydown } = useContextMenu(() => menuFor(props.ticket.code), element)`, as `PlanningRow.vue` does with its `more` ref. Bind `ref="card"`, `@contextmenu="onContextmenu"` and `@keydown="onKeydown"` on the root `Sheet`. Add to `.kanban-card` in the scoped style `-webkit-touch-callout: none;`, `-webkit-user-select: none;` and `user-select: none;`.
+- [x] **Step 4: Run it, watch it pass.** Same command, then `npx vitest run`.
+- [x] **Step 5: Commit.** `feat(web): open the ticket menu from a card by right click and keys`
 
 ### Testing
 
-- [ ] **Unit** · `web/tests/useFieldSaid.test.js` (the nine texts); `web/tests/useTicketContextMenu.test.js` (items, picks, no-write picks, refused write, focus); `web/tests/TicketContextMenu.test.js` (roles, live ticks, closing); `web/tests/KanbanCard.test.js` (right click, Menu, Shift+F10); `web/tests/useShortcutTable.test.js` and `web/tests/KeyCombo.test.js` (the row and `or`).
-- [ ] **Feature** · N/A: the board's feature path is the composable plus the component, tested above with the real `DropMenu`; the browser pass is the Manual below.
+- [x] **Unit** · `web/tests/useFieldSaid.test.js` (the nine texts); `web/tests/useTicketContextMenu.test.js` (items, picks, no-write picks, refused write, focus); `web/tests/TicketContextMenu.test.js` (roles, live ticks, closing); `web/tests/KanbanCard.test.js` (right click, Menu, Shift+F10); `web/tests/useShortcutTable.test.js` and `web/tests/KeyCombo.test.js` (the row and `or`).
+- [x] **Feature** · N/A: the board's feature path is the composable plus the component, tested above with the real `DropMenu`; the browser pass is the Manual below.
 - [ ] **Verification** · VP-1, VP-3, VP-4, VP-5, VP-6 (the shortcuts row), VP-7 at 1440 px, VP-8 (tick only after Verified when holds; use the `verification` skill). VP-7 at 390 px and the touch part of VP-2 wait for Phase 3.
 
   ```
@@ -382,15 +382,15 @@ A touch that rests on a card for 500 ms opens the same menu, without a drag, a s
 - Consumes: the Phase 2 board served by `diskette serve`; `useLaneSortable.js` creating SortableJS 1.15.7 with `delay: 150` and `delayOnTouchOnly: true`; Chromium builds cached in `~/.cache/ms-playwright`.
 - Produces: written answers to the four questions below, which Task 9 and 10 follow.
 
-- [ ] **Step 1: Build and serve.** Run the User Testing Guide's Setup steps 1 to 3 (the build embeds the web, so the board under test has the pinned SortableJS and the Phase 2 menu).
-- [ ] **Step 2: Drive a still touch.** Install Playwright in an empty directory outside the repo with a version whose browser is in `~/.cache/ms-playwright`, open a context with `hasTouch: true`, `isMobile: true` and a 1440 px wide viewport, and a second one at 390 px. On http://127.0.0.1:7799/board press a card with `page.touchscreen` events through a CDP session (`Input.dispatchTouchEvent` with `touchStart`, a 700 ms wait, `touchEnd`), recording from the page: the order and times of `pointerdown`, `touchstart`, `contextmenu`, `pointerup`, `touchend`, `click` on the card; whether the lane's list gets the `kanban-card-ghost` or `kanban-card-chosen` class and the card's `kanban-card-drag` clone appears; and the card's lane and rank after `touchEnd`.
-- [ ] **Step 3: Answer four questions in the note.**
+- [x] **Step 1: Build and serve.** Run the User Testing Guide's Setup steps 1 to 3 (the build embeds the web, so the board under test has the pinned SortableJS and the Phase 2 menu).
+- [x] **Step 2: Drive a still touch.** Install Playwright in an empty directory outside the repo with a version whose browser is in `~/.cache/ms-playwright`, open a context with `hasTouch: true`, `isMobile: true` and a 1440 px wide viewport, and a second one at 390 px. On http://127.0.0.1:7799/board press a card with `page.touchscreen` events through a CDP session (`Input.dispatchTouchEvent` with `touchStart`, a 700 ms wait, `touchEnd`), recording from the page: the order and times of `pointerdown`, `touchstart`, `contextmenu`, `pointerup`, `touchend`, `click` on the card; whether the lane's list gets the `kanban-card-ghost` or `kanban-card-chosen` class and the card's `kanban-card-drag` clone appears; and the card's lane and rank after `touchEnd`.
+- [x] **Step 3: Answer four questions in the note.**
   - Does a still touch past 150 ms start a drag (ghost and clone present at 500 ms)?
   - Does the browser fire `contextmenu` on its own at about 500 ms on the card, and when, relative to a 500 ms timer?
   - After the menu opens at 500 ms and the finger lifts, does the card stay in place, and does a `click` follow?
   - Which cancel leaves the card in place and no clone or class behind, tried in this order, each in a fresh page: (a) dispatching `pointercancel` then `touchcancel` on the card at 500 ms; (b) calling `sortable.option('disabled', true)` then `false` through `Sortable.get(list)`; (c) dispatching `pointerup` and `touchend` on `document` at 500 ms and letting `useLaneSortable.js` `drop` put the card back (its `e.oldIndex === e.newIndex` check returns before any `move`).
-- [ ] **Step 4: Run the control.** Repeat Step 2 with a 20 px move after 100 ms. Expect a drag, unchanged from today, so the cancel must never fire for it.
-- [ ] **Step 5: Record and stop.** Write the four answers and the chosen cancel into the note, stop the server with Ctrl+C, and delete the throwaway directory. A cancel that none of (a), (b) or (c) delivers is reported to the controller before Task 9, since the design's "the menu opening cancels any drag" then needs a different mechanism.
+- [x] **Step 4: Run the control.** Repeat Step 2 with a 20 px move after 100 ms. Expect a drag, unchanged from today, so the cancel must never fire for it.
+- [x] **Step 5: Record and stop.** Write the four answers and the chosen cancel into the note, stop the server with Ctrl+C, and delete the throwaway directory. A cancel that none of (a), (b) or (c) delivers is reported to the controller before Task 9, since the design's "the menu opening cancels any drag" then needs a different mechanism.
 
 ### Task 9: useLongPress
 
@@ -407,7 +407,7 @@ A touch that rests on a card for 500 ms opens the same menu, without a drag, a s
 - Consumes: nothing from the app; the handlers take `PointerEvent`-shaped objects (`pointerType`, `pointerId`, `clientX`, `clientY`, `preventDefault`, `stopPropagation`).
 - Produces: `useLongPress(onPress: (point: { x: number, y: number }) => void) -> { onPointerdown, onPointermove, onPointerup, onPointercancel, onClickCapture, onContextmenuCapture }`, each `(e) => void`. The 500 ms delay and the 10 px slop are module constants.
 
-- [ ] **Step 1: Write the tests** with `vi.useFakeTimers()` and an `effectScope` to run the composable:
+- [x] **Step 1: Write the tests** with `vi.useFakeTimers()` and an `effectScope` to run the composable:
   - `fires at 500 ms of a still touch with the point it started at` and `does not fire at 499 ms`.
   - `fires after a 6 by 8 px move and not after a 7 by 8 px move`.
   - `never fires for a mouse or a pen`.
@@ -416,7 +416,7 @@ A touch that rests on a card for 500 ms opens the same menu, without a drag, a s
   - `swallows the click that follows a fired press once`: `preventDefault` and `stopPropagation` called on the first click only.
   - `swallows the contextmenu that follows a fired press`.
   - `clears its timer when the scope stops`.
-- [ ] **Step 2: Run it, watch it fail.** Create the file with handlers that do nothing, then:
+- [x] **Step 2: Run it, watch it fail.** Create the file with handlers that do nothing, then:
 
   ```
   cd /storage/development/lioneil/diskette/web
@@ -424,9 +424,9 @@ A touch that rests on a card for 500 ms opens the same menu, without a drag, a s
   ```
 
   Each case fails at `onPress` not having been called, or the swallow calls not having happened.
-- [ ] **Step 3: Implement.** One `setTimeout` per press, started by a touch `pointerdown` with the start point kept; `pointermove` clears it when the distance from the start exceeds 10 px; `pointerup` and `pointercancel` clear it; a second `pointerdown` restarts it only for a new press and clears a running one for a second pointer. When the timer fires, it sets a `swallow` flag, calls `onPress(start)` and runs the cancel the Task 8 note chose against the pressed element's lane. The click and contextmenu capture handlers call `preventDefault` and `stopPropagation` while `swallow` is set, and the click handler clears it; a new `pointerdown` also clears it. `onScopeDispose` clears the timer.
-- [ ] **Step 4: Run it, watch it pass.** Same command.
-- [ ] **Step 5: Commit.** `feat(web): add a long press gesture for touch`
+- [x] **Step 3: Implement.** One `setTimeout` per press, started by a touch `pointerdown` with the start point kept; `pointermove` clears it when the distance from the start exceeds 10 px; `pointerup` and `pointercancel` clear it; a second `pointerdown` restarts it only for a new press and clears a running one for a second pointer. When the timer fires, it sets a `swallow` flag, calls `onPress(start)` and runs the cancel the Task 8 note chose against the pressed element's lane. The click and contextmenu capture handlers call `preventDefault` and `stopPropagation` while `swallow` is set, and the click handler clears it; a new `pointerdown` also clears it. `onScopeDispose` clears the timer.
+- [x] **Step 4: Run it, watch it pass.** Same command.
+- [x] **Step 5: Commit.** `feat(web): add a long press gesture for touch`
 
 ### Task 10: Long press on the card
 
@@ -443,11 +443,11 @@ A touch that rests on a card for 500 ms opens the same menu, without a drag, a s
 - Consumes: `useLongPress(onPress)` from Task 9; `menuFor(code).show(el, opener, at)` from Task 5.
 - Produces: the card binds `@pointerdown`, `@pointermove`, `@pointerup`, `@pointercancel`, `@click.capture` and `@contextmenu.capture` from `useLongPress`, with `onPress` calling `menuFor(code).show(element, element, point)`.
 
-- [ ] **Step 1: Write the tests** in `KanbanCard.test.js` with fake timers:
+- [x] **Step 1: Write the tests** in `KanbanCard.test.js` with fake timers:
   - `opens the card's menu at the touch point after 500 ms of a still touch`: a touch `pointerdown` at (40, 90) then 500 ms gives `show(element, element, { x: 40, y: 90 })`.
   - `opens no menu when the touch moves 11 px first`.
   - `the click after a long press does not follow the link`: the card's click default is prevented.
-- [ ] **Step 2: Run it, watch it fail.**
+- [x] **Step 2: Run it, watch it fail.**
 
   ```
   cd /storage/development/lioneil/diskette/web
@@ -455,14 +455,14 @@ A touch that rests on a card for 500 ms opens the same menu, without a drag, a s
   ```
 
   The new cases fail at `show` not being called.
-- [ ] **Step 3: Implement.** Bind the handlers on the root `Sheet` next to the Task 7 ones. If Task 8 chose a cancel through the Sortable instance, `useLaneSortable.js` exposes it the way the note says and its test pins the call; otherwise `useLaneSortable.js` is untouched.
-- [ ] **Step 4: Run it, watch it pass.** Same command, then the full suite. Then, in a real browser with touch emulation at 390 px and at 1440 px, check hover, focus, the open sheet, the dark theme and that the card stays in place after the touch ends.
-- [ ] **Step 5: Commit.** `feat(web): open the card menu with a long press`
+- [x] **Step 3: Implement.** Bind the handlers on the root `Sheet` next to the Task 7 ones. If Task 8 chose a cancel through the Sortable instance, `useLaneSortable.js` exposes it the way the note says and its test pins the call; otherwise `useLaneSortable.js` is untouched.
+- [x] **Step 4: Run it, watch it pass.** Same command, then the full suite. Then, in a real browser with touch emulation at 390 px and at 1440 px, check hover, focus, the open sheet, the dark theme and that the card stays in place after the touch ends.
+- [x] **Step 5: Commit.** `feat(web): open the card menu with a long press`
 
 ### Testing
 
-- [ ] **Unit** · `web/tests/useLongPress.test.js` (timing, slop, mouse, restarts, swallowing, scope release); `web/tests/KanbanCard.test.js` (the long press wiring); `web/tests/useLaneSortable.test.js` only if Task 8 changed `useLaneSortable.js`.
-- [ ] **Feature** · N/A: the gesture needs a real browser and touch emulation, which the proof script and the Manual below drive.
+- [x] **Unit** · `web/tests/useLongPress.test.js` (timing, slop, mouse, restarts, swallowing, scope release); `web/tests/KanbanCard.test.js` (the long press wiring); `web/tests/useLaneSortable.test.js` only if Task 8 changed `useLaneSortable.js`.
+- [x] **Feature** · N/A: the gesture needs a real browser and touch emulation, which the proof script and the Manual below drive.
 - [ ] **Verification** · VP-2 and VP-7 at 390 px (tick only after Verified when holds; use the `verification` skill). All of VP-1 to VP-8 now have a phase that proves them.
 
   ```

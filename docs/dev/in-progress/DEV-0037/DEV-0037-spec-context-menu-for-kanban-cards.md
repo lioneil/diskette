@@ -77,6 +77,7 @@ A kanban card opens a menu of its ticket's actions on a right click, the Menu ke
 - AC-34: While the menu is open, when a live update changes its ticket, the submenus shall tick the new values. (US-9)
 - AC-35: If the menu's ticket is deleted, or moves to a hidden lane, while the menu is open, then the board shall close the menu. (US-9)
 - AC-36: When a ticket opens in the drawer while the menu is open, the board shall close the menu. (US-1)
+- AC-37: While the menu is open for a card, the board shall show that card's focus ring, as the approved mockup does. (US-1, US-2)
 
 ## Design
 
@@ -217,10 +218,10 @@ Web only. Every action uses a route that exists: `move`, `edit` with `priority` 
 - **Expectations:** a typed letter moves focus to the next matching row and wraps; "c" in an open menu opens no New ticket modal; the shortcuts modal lists the new row in its place.
 - **Verified when:** a unit case per criterion passes, and the browser shows the jump, no shortcut firing, and the modal row.
 
-### VP-7: Layout and themes (covers AC-3, AC-32)
+### VP-7: Layout and themes (covers AC-3, AC-32, AC-37)
 
 - **Preconditions:** the scratch board at 1440 px and at 390 px, in the light and dark themes.
-- **Expectations:** submenu rows lead with their status dots, priority marks and avatars at 1440 px; a submenu opens on the left near the window's right edge; at 390 px the sheet replaces its rows with a submenu under a back row; no sideways page scroll; focus rings show in both themes; the menu matches the approved mockup in `mockup/index.html`.
+- **Expectations:** the card a menu is open for keeps its focus ring; submenu rows lead with their status dots, priority marks and avatars at 1440 px; a submenu opens on the left near the window's right edge; at 390 px the sheet replaces its rows with a submenu under a back row; no sideways page scroll; focus rings show in both themes; the menu matches the approved mockup in `mockup/index.html`.
 - **Verified when:** each state is seen in both themes at both widths.
 
 ### VP-8: Live updates (covers AC-34, AC-35)
@@ -237,3 +238,4 @@ Web only. Every action uses a route that exists: `move`, `edit` with `priority` 
 - 2026-11-20, planning: AC-30 changed from "a typed letter shall run no board shortcut" to "a typed character shall run no board shortcut, the '/' search shortcut included". `useSearchShortcut.js` is the one listener that does not skip an open menu.
 - 2026-11-20, planning: AC-35 changed from "leaves the board" to "is deleted, or moves to a hidden lane", which says what leaving means.
 - 2026-11-20, planning: AC-36 added. `useDropMenu.js` ignores a press on the opener, so a left click on the same card would open the drawer with the menu still showing.
+- 2026-11-20, implementation: AC-37 added. Browser verification found the card's focus ring gone while its menu is open, where the approved mockup keeps it, so the reader loses which card the menu acts on.
