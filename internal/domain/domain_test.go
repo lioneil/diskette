@@ -1685,6 +1685,10 @@ func TestEditSprintChangesTheFieldsEachStateAllows(t *testing.T) {
 	if err != nil || got.Start != "2026-11-04" || got.End != "2026-11-16" {
 		t.Fatalf("active start edit %+v %v", got, err)
 	}
+	got, err = s.EditSprint(one.Code, SprintEdit{Start: str("2026-11-10")})
+	if err != nil || got.Start != "2026-11-10" {
+		t.Fatalf("a start of today %+v %v", got, err)
+	}
 	got, err = s.EditSprint("current", SprintEdit{Name: str("Checkout"), Start: str("2026-11-03"), End: str("2026-11-20")})
 	if err != nil || got.Name != "Checkout" || got.Start != "2026-11-03" || got.End != "2026-11-20" {
 		t.Fatalf("active edit %+v %v", got, err)
@@ -1740,13 +1744,40 @@ func TestEditSprintKeepsTheScopeListsAndTheRetro(t *testing.T) {
 		t.Fatal(err)
 	}
 	s.Now = func() time.Time { return time.Date(2026, 11, 10, 9, 0, 0, 0, time.UTC) }
+	b, err := s.Create(NewTicket{Title: "B", Sprint: one.Code})
+	if err != nil {
+		t.Fatal(err)
+	}
+	path := s.abs(one.Path)
+	scope := func(data []byte) string {
+		var kept []string
+		for _, line := range strings.Split(string(data), "\n") {
+			if strings.Contains(line, a.Code) || strings.Contains(line, b.Code) || strings.HasPrefix(line, "committed:") || strings.HasPrefix(line, "added:") {
+				kept = append(kept, line)
+			}
+		}
+		return strings.Join(kept, "\n")
+	}
+	beforeStart, err := os.ReadFile(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !strings.Contains(scope(beforeStart), "added:") || !strings.Contains(scope(beforeStart), b.Code) {
+		t.Fatalf("the sprint file has no added entry: %q", beforeStart)
+	}
 	if _, err := s.EditSprint(one.Code, SprintEdit{Start: str("2026-11-03")}); err != nil {
 		t.Fatal(err)
+	}
+	afterStart, err := os.ReadFile(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !strings.Contains(string(afterStart), "start: 2026-11-03") || scope(beforeStart) != scope(afterStart) {
+		t.Errorf("start edit changed the scope lists:\nbefore %q\nafter  %q", scope(beforeStart), scope(afterStart))
 	}
 	if _, err := s.CompleteSprint(one.Code); err != nil {
 		t.Fatal(err)
 	}
-	path := s.abs(one.Path)
 	data, err := os.ReadFile(path)
 	if err != nil {
 		t.Fatal(err)
