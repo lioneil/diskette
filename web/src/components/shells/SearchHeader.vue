@@ -5,13 +5,16 @@ import Flex from '@/components/containers/Flex.vue';
 import Grid from '@/components/containers/Grid.vue';
 import SearchHeaderButton from '@/components/controls/SearchHeaderButton.vue';
 import SearchHeaderField from '@/components/controls/SearchHeaderField.vue';
+import { useComponentElement } from '@/composables/useComponentElement.js';
 import { useSearchHeader } from '@/composables/useSearchHeader.js';
 import { useSearchShortcut } from '@/composables/useSearchShortcut.js';
 
 /**
  * A header that shows its own content, a magnifier button and an `append` slot, and turns into a full-width search
  * field when the button, or "/" when `shortcut` is "/", is pressed. A host binds any other key through `open()`. The
- * field closes on Escape, on its clear button when empty, and when focus leaves it empty; a query keeps it open.
+ * field closes on Escape, on its clear button when empty, and when focus leaves it empty; a query keeps it open. "/"
+ * does nothing while the button is hidden, or while the header is inside an inert element, whose field cannot take
+ * focus.
  */
 const props = defineProps({
   /** The accessible name of the button and the field. */
@@ -28,15 +31,26 @@ const props = defineProps({
 const model = defineModel({ type: String, default: '' });
 
 const button = useTemplateRef('button');
+const header = useTemplateRef('header');
+const headerElement = useComponentElement(header);
 const field = useTemplateRef('field');
 const { isOpen, isClosing, open, close } = useSearchHeader(model, button, field);
-useSearchShortcut(shallowRef({ focus: open }), () => props.shortcut === '/');
+useSearchShortcut(
+  shallowRef({ focus: open }),
+  () => props.shortcut === '/' && !props.hideButton && !headerElement.value?.closest('[inert]'),
+);
 
 defineExpose({ open });
 </script>
 
 <template>
-  <Grid gap="none" class="search-header" :data-open="isOpen || undefined" :data-closing="isClosing || undefined">
+  <Grid
+    ref="header"
+    gap="none"
+    class="search-header"
+    :data-open="isOpen || undefined"
+    :data-closing="isClosing || undefined"
+  >
     <Flex align="center" gap="small" :wrap="props.wrap" class="search-header-closed">
       <slot />
       <Block class="search-header-spacer" />

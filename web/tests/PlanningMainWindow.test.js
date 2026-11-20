@@ -391,6 +391,19 @@ describe('PlanningMainWindow Epics card', () => {
     expect(page.hasAttribute('inert')).toBe(false);
   });
 
+  it('leaves the page header closed when "/" is pressed on an epic in the open sheet', async () => {
+    planning.state = 'ready';
+    await mount({ tickets: epicTickets() });
+    epicsButton().click();
+    await nextTick();
+    sheet()
+      .querySelector('[data-epic="E-1"]')
+      .dispatchEvent(new KeyboardEvent('keydown', { key: '/', bubbles: true, cancelable: true }));
+    await nextTick();
+    await nextTick();
+    expect(root.querySelector('.planning-main-window-search').hasAttribute('data-open')).toBe(false);
+  });
+
   it('puts focus on the close button when the sheet opens', async () => {
     planning.state = 'ready';
     await mount({ tickets: epicTickets() });

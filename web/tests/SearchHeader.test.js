@@ -99,6 +99,27 @@ describe('SearchHeader', () => {
     expect(document.activeElement).toBe(input());
   });
 
+  it('ignores "/" while the header is inside an inert element', async () => {
+    host.setAttribute('inert', '');
+    try {
+      mount();
+      document.body.dispatchEvent(new KeyboardEvent('keydown', { key: '/', bubbles: true, cancelable: true }));
+      await settle();
+      expect(root().hasAttribute('data-open')).toBe(false);
+      expect(input()).toBe(null);
+    } finally {
+      host.removeAttribute('inert');
+    }
+  });
+
+  it('ignores "/" while the button is hidden', async () => {
+    mount('', { hideButton: true });
+    document.body.dispatchEvent(new KeyboardEvent('keydown', { key: '/', bubbles: true, cancelable: true }));
+    await settle();
+    expect(root().hasAttribute('data-open')).toBe(false);
+    expect(input()).toBe(null);
+  });
+
   it('keeps the field open and focused on "/" while open with text, with no second open', async () => {
     mount('pla');
     document.body.dispatchEvent(new KeyboardEvent('keydown', { key: '/', bubbles: true, cancelable: true }));
