@@ -207,7 +207,12 @@ func (s *scanner) sprints() error {
 // sequence finds a counter in .diskette/sequence that is lower than the highest KEY-<digits> code of its key.
 func (s *scanner) sequence() error {
 	path := filepath.Join(s.cfg.StateDir(), "sequence")
-	counters, _ := store.ReadSequence(path, s.cfg.Project.Key)
+	counters, err := store.ReadSequence(path, s.cfg.Project.Key)
+	if errors.Is(err, store.ErrBadSequence) {
+		counters = map[string]int{}
+	} else if err != nil {
+		return err
+	}
 	codes, keys := s.codes(), s.cfg.Keys()
 	for _, key := range keys {
 		n := counters[key]

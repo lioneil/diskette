@@ -192,7 +192,10 @@ func raise(cfg *config.Config, code string) (string, error) {
 		return "", err
 	}
 	path := filepath.Join(cfg.StateDir(), "sequence")
-	counters, _ := store.ReadSequence(path, cfg.Project.Key)
+	counters, err := store.ReadSequence(path, cfg.Project.Key)
+	if err != nil && !errors.Is(err, store.ErrBadSequence) {
+		return "", err
+	}
 	counters[code[:cut]] = n
 	if err := store.WriteSequence(path, cfg.Project.Key, cfg.Keys(), counters); err != nil {
 		return "", err

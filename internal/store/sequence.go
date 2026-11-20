@@ -10,9 +10,19 @@ import (
 	"strings"
 )
 
+// ErrBadSequence is what the error of ReadSequence wraps when a line of the file is not a counter, so a caller can
+// tell it from an I/O error with errors.Is.
+var ErrBadSequence = errors.New("bad sequence line")
+
+type badLine struct{ msg string }
+
+func (e badLine) Error() string { return e.msg }
+func (e badLine) Unwrap() error { return ErrBadSequence }
+
 // ReadSequence reads the counters in a .diskette/sequence file. A bare number is the counter of defaultKey, and a
 // "KEY N" line is the counter of KEY. A missing file reads as no counters. A line that is neither makes an error
-// naming the file and the line; the counters read from the other lines are returned with it.
+// naming the file and the line, which satisfies errors.Is(err, ErrBadSequence); the counters read from the other
+// lines are returned with it. Any other error is an I/O error.
 func ReadSequence(path, defaultKey string) (map[string]int, error) {
 	counters := map[string]int{}
 	data, err := os.ReadFile(path)
@@ -38,7 +48,7 @@ func ReadSequence(path, defaultKey string) (map[string]int, error) {
 		n, err := strconv.Atoi(number)
 		if number == "" || err != nil {
 			if bad == nil {
-				bad = fmt.Errorf("%s: %q is not a counter", path, strings.TrimSpace(line))
+				bad = badLine{fmt.Sprintf("%s: %q is not a counter", path, strings.TrimSpace(line))}
 			}
 			continue
 		}
