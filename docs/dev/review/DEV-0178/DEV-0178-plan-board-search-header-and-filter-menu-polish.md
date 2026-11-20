@@ -185,7 +185,10 @@ The Type menu's glyphs and the empty row, on the Board and the Planning page's d
 
 - [x] **Unit** · `web/tests/DropMenu.test.js`: the empty row's text, default, focus and no pick. `web/tests/useFilterMenu.test.js`: `type` passes through.
 - [x] **Feature** · N/A: the web suite has no feature layer; the Manual drives the real board.
-- [ ] **Verification** · Spec VP-4: tick only when its Verified when holds, through the `verification` skill.
+- [x] **Verification** · Spec VP-4 holds, driven in headless Chrome on 2026-11-20 (`progress/verification-report.md`).
+  - AC-18: pass (VP-4)
+  - AC-19: pass (VP-4)
+  - AC-20: pass (VP-4)
 
 ##### Manual *(covers VP-4)*
 
@@ -203,6 +206,7 @@ The Type menu's glyphs and the empty row, on the Board and the Planning page's d
    $D new "Coupon rounding off by one cent" --type bug --priority High
    $D new "Bump the Go toolchain" --type task --priority Low
    $D new "Checkout" --type epic
+   $D sprint new "S1"
    ```
 
 3. Run `$D serve --port 7799` in the foreground and open http://127.0.0.1:7799/board at 1440 px.
@@ -343,7 +347,27 @@ The Type menu's glyphs and the empty row, on the Board and the Planning page's d
 
 - [x] **Unit** · `web/tests/SearchInput.test.js`: the persistent clear button and the event's order. `web/tests/PageHeader.test.js`: no heading without a title. `web/tests/SearchHeader.test.js`: the ten cases of Task 5. `web/tests/useBoardFilterAnnouncement.test.js`: timing and wording.
 - [x] **Feature** · N/A: the web suite has no feature layer; the Manual drives the real board.
-- [ ] **Verification** · Spec VP-1, VP-2, VP-3 and VP-5: tick only when each Verified when holds, through the `verification` skill.
+- [x] **Verification** · Spec VP-1, VP-2 and VP-3 hold, driven in headless Chrome on 2026-11-20 with the suite at 168 files and 1656 tests passing (`progress/verification-report.md`). VP-5 holds in the web app with the viewer simulated; the real viewer on a second device is the User Testing Guide's Walkthrough step 12.
+  - AC-1: pass (VP-1)
+  - AC-2: pass (VP-1)
+  - AC-3: pass (VP-1)
+  - AC-4: pass (VP-1)
+  - AC-5: pass (VP-1)
+  - AC-6: pass (VP-1)
+  - AC-7: pass (VP-1)
+  - AC-8: pass (VP-1)
+  - AC-9: pass (VP-1)
+  - AC-10: pass (VP-1)
+  - AC-11: pass (VP-1)
+  - AC-12: pass (VP-1, VP-2)
+  - AC-13: pass (VP-3)
+  - AC-14: pass (VP-3)
+  - AC-15: pass (VP-3)
+  - AC-16: pass (VP-3)
+  - AC-17: pass (VP-3)
+  - AC-21: pass (VP-5, viewer simulated)
+  - AC-22: pass (VP-1)
+  - AC-23: pass (VP-1)
 
 ##### Manual *(covers VP-1, VP-3, VP-5)*
 
@@ -353,16 +377,17 @@ The Type menu's glyphs and the empty row, on the Board and the Planning page's d
 4. Click it. Expect the magnifier to slide to the header's start, the field to span the header with "Filter by code or title" as its placeholder and the caret in it, the header's height unchanged, and a clear button the size of the search button.
 5. Type `coupon`. Expect only "Coupon rounding off by one cent" on the board; after a pause a screen reader (or the live region in the DevTools accessibility pane) says "1 ticket matches".
 6. Click the clear button. Expect the field empty, open, with the caret. Click it again. Expect the header back and the focus on the search button.
-7. Press `/`. Expect the field open. Type `cart`, press Tab. Expect the field kept open with `cart`. Press Escape in the field. Expect the header back, the board unfiltered and the focus on the search button.
-8. Press `/`, type `cart`, open http://127.0.0.1:7799/planning with `G` then `P`, come back with `G` then `B`. Expect the field open with `cart`. Press Escape.
+7. Press `/`. Expect the field open. Type `cart`, press Tab. Expect the field kept open with `cart`. Click in the field and press Escape. Expect the header back, the board unfiltered and the focus on the search button.
+8. Press `/`, type `cart`, and press Tab to leave the field. Press `G` then `P` to open the Planning page, then `G` then `B` to come back. Expect the field open with `cart`. Click in the field and press Escape.
 9. Open the field, click the board below with the field empty. Expect the header back, and the focus not on the search button.
 10. At 390 px: expect two header rows closed (title row with the button, menus row) and one row open. In the dark theme, check the closed header and its tooltip, then open the search: the magnifier slides and the field spans the header. Turn on reduced motion (DevTools Rendering, `prefers-reduced-motion: reduce`), close the search and open it again with the button: the headers swap with no slide and no fade.
-11. Stop the server. Run `/storage/development/lioneil/diskette/diskette serve --host 0.0.0.0 --port 7799` from `/tmp/search-header-guide` in the foreground; without `--allow-writes`, a browser on another address is a viewer. Open `http://$(hostname -I | awk '{print $1}'):7799/board` and expect the read-only badge in the app bar (if it does not show, the same machine counts as local: use a second device on the network). Repeat steps 4 and 5 there.
+11. Needs a second device. Stop the server and run `/storage/development/lioneil/diskette/diskette serve --host 0.0.0.0 --port 7799` from `/tmp/search-header-guide` in the foreground; without `--allow-writes`, a browser on another device is a viewer, while this machine keeps write access even at its LAN address. On the second device open `http://<the address hostname -I prints first>:7799/board`. Expect the read-only badge in the app bar. Open the search, type `coupon` and expect only "Coupon rounding off by one cent"; open the Label menu and expect "No labels".
 12. Stop the server with Ctrl+C.
 
 ## User Testing Guide
 
-*Needs you: nothing.*
+*Rehearsed 2026-11-20: driven once, 6 steps corrected and re-driven.*
+*Needs you: Setup step 4 and Walkthrough step 12 (a second device on your network, for the read-only viewer).*
 
 ### Setup
 
@@ -380,9 +405,11 @@ The Type menu's glyphs and the empty row, on the Board and the Planning page's d
    $D new "Coupon rounding off by one cent" --type bug --priority High
    $D new "Bump the Go toolchain" --type task --priority Low
    $D new "Checkout" --type epic
+   $D sprint new "S1"
    ```
 
 3. Run `$D serve --port 7799` in the foreground (Ctrl+C stops it) and open http://127.0.0.1:7799/board in Chrome at a window 1440 px wide.
+4. Needs you (only for Walkthrough step 12): a second device on the same network, such as a phone, to open the board as a viewer.
 
 ### Walkthrough *(covers VP-1 to VP-5)*
 
@@ -393,10 +420,11 @@ The Type menu's glyphs and the empty row, on the Board and the Planning page's d
 5. US-5: type `COUPON`. Expect only "Coupon rounding off by one cent".
 6. US-8: pause. Expect the announcement "1 ticket matches" (DevTools accessibility pane, or a screen reader).
 7. US-6: press Tab. Expect the field kept with `COUPON`. Click the clear button: the field empties and keeps the caret. Click it again: the header comes back with the focus on the search button.
-8. US-7: press `/`, type `cart`, press `G` then `P`, then `G` then `B`. Expect the field open with `cart`. Press Escape: the header comes back and the focus is on the search button.
+8. US-7: press `/`, type `cart`, and press Tab to leave the field. Press `G` then `P`, then `G` then `B`. Expect the field open with `cart`. Click in the field and press Escape: the header comes back and the focus is on the search button.
 9. US-4 at 390 px: narrow the window to 390 px. Expect the header on two rows; open the search: one row with the field; the clear button and the search button are 40 px.
 10. Open http://127.0.0.1:7799/planning. Expect its "Planning" heading as before, 22 px at 1440 px, and its own search field unchanged; its Type menu has the glyphs and its Label menu says "No labels".
 11. US-9: `SearchHeader` serves the Epics card in DEV-0175, which is not built yet; nothing to run here.
+12. Needs you, read-only viewer (VP-5): stop the server and run `$D serve --host 0.0.0.0 --port 7799` in the foreground. On the second device, open `http://<the address hostname -I prints first>:7799/board`. Expect the read-only badge in the app bar, the search button, and the search narrowing the board to "Coupon rounding off by one cent" when you type `coupon`.
 
 ### Cleanup
 
