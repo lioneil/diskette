@@ -8,8 +8,8 @@ import { toValue } from 'vue';
  * @param {import('vue').Ref<HTMLInputElement|null>} input - The field's input element.
  * @param {boolean|(() => boolean)} [clearable] - Whether the field clears at all; true when omitted.
  * @param {() => void} [beforeClear] - Runs when the clear button is pressed, before the field empties.
- * @returns {{ clear: () => void, press: () => void, onKeydown: (e: KeyboardEvent) => void }} The clear
- *   action, the clear button's press handler and the field's keydown handler.
+ * @returns {{ press: () => void, onKeydown: (e: KeyboardEvent) => void }} The clear button's press handler and the
+ *   field's keydown handler.
  */
 export const useSearchInput = (model, input, clearable = true, beforeClear = undefined) => {
   /** Empties the field and puts the caret back in it, ready for the next search. */
@@ -31,5 +31,5 @@ export const useSearchInput = (model, input, clearable = true, beforeClear = und
     clear();
   };
 
-  return { clear, press, onKeydown };
+  return { press, onKeydown };
 };

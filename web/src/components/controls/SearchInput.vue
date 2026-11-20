@@ -13,9 +13,9 @@ import { makeColorProps } from '@/props/makeColorProps.js';
 import { makeVariantProps } from '@/props/makeVariantProps.js';
 
 /**
- * A search field. The board's filter binds "/" to it; the palette turns that off and passes its own
- * attributes, which go to the input, and its own icons through the prepend slot. The class and style go to the
- * root, and other attributes go to the input.
+ * A search field. It binds "/" to itself unless `shortcut` is off, as the palette and the search header do; the
+ * palette passes its own icons through the prepend slot. The class and style go to the root, and other attributes go
+ * to the input.
  */
 const props = defineProps({
   ...makeColorProps(),
@@ -34,7 +34,7 @@ const props = defineProps({
   clearable: { type: Boolean, default: false },
   /** Shows the clear button whenever the field shows, empty or not, in place of the "/" hint. */
   persistentClear: { type: Boolean, default: false },
-  /** The field's size: `small` for toolbars, `large` for the palette. */
+  /** The field's size: `small` for toolbars, `large` for the palette and the search header. */
   size: { type: /** @type {import('vue').PropType<'small' | 'large'>} */ (String), default: 'small' },
 });
 /**
@@ -70,7 +70,7 @@ const { press, onKeydown } = useSearchInput(
     :variant="props.variant"
   >
     <template #prepend
-      ><slot name="prepend"><IconSearch /></slot
+      ><slot name="prepend"><IconSearch class="search-input-icon" /></slot
     ></template>
     <input
       ref="input"
@@ -93,6 +93,7 @@ const { press, onKeydown } = useSearchInput(
         title="Clear search"
         aria-label="Clear search"
         :disabled="props.disabled"
+        @mousedown.prevent
         @click="press"
       >
         <IconX v-if="props.size === 'large'" />
@@ -122,6 +123,11 @@ const { press, onKeydown } = useSearchInput(
 .search-input-size-large .search-input-field {
   padding-block: 4px;
   padding-inline: 0;
+}
+
+/* The large field draws its own magnifier at the icon Button's 18px, which the field's 16px prepend size would shrink. */
+.search-input-size-large .search-input-icon.search-input-icon {
+  font-size: 18px;
 }
 
 .search-input-variant-plain {
@@ -194,14 +200,23 @@ const { press, onKeydown } = useSearchInput(
   }
 
   .search-input-size-large .search-input-clear.search-input-clear {
-    width: 40px;
-    height: 40px;
+    width: 36px;
+    height: 36px;
     margin-right: 0;
   }
 
   /* 16px stops phones from zooming into a focused field */
   .search-input-field {
     font-size: 16px;
+  }
+}
+
+/* An icon Button is 40px at 640px and narrower, so the large clear button is too. */
+@media (max-width: 640px) {
+  .search-input-size-large .search-input-clear.search-input-clear {
+    width: 40px;
+    height: 40px;
+    margin-right: 0;
   }
 }
 </style>
