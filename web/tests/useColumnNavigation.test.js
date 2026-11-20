@@ -7,12 +7,14 @@ vi.mock('vue-router', () => ({ useRoute: () => route, useRouter: () => ({ push }
 import { useColumnNavigation } from '@/composables/useColumnNavigation.js';
 import { useBoard } from '@/composables/useBoard.js';
 import { useBoardEpics } from '@/composables/useBoardEpics.js';
+import { useBoardView } from '@/composables/useBoardView.js';
 import { useMeta } from '@/composables/useMeta.js';
 
 describe('jumping to a column', () => {
   beforeEach(() => {
     push.mockReset();
     useMeta().meta.value = { dir: '/w', columns: [{ name: 'todo' }, { name: 'done' }] };
+    useBoardView().collapsed.clear();
   });
 
   it('goes to the board first from the Planning page', async () => {
@@ -25,6 +27,39 @@ describe('jumping to a column', () => {
     route.path = '/board';
     await useColumnNavigation().goTo('todo');
     expect(push).not.toHaveBeenCalled();
+  });
+
+  it('keeps an isolated column isolated when picked from the Planning page', async () => {
+    useBoardView().isolateColumn('todo');
+    route.path = '/planning';
+    const { goTo, isolated } = useColumnNavigation();
+    await goTo('todo');
+    expect(isolated('todo')).toBe(true);
+    expect(useBoardView().collapsed.has('done')).toBe(true);
+  });
+
+  it('isolates a column picked from the Planning page', async () => {
+    route.path = '/planning';
+    const { goTo, isolated } = useColumnNavigation();
+    await goTo('todo');
+    expect(isolated('todo')).toBe(true);
+  });
+
+  it('opens every column when the isolated one is picked on the board', async () => {
+    useBoardView().isolateColumn('todo');
+    route.path = '/board';
+    await useColumnNavigation().goTo('todo');
+    expect(useBoardView().collapsed.size).toBe(0);
+  });
+
+  it('tells whether picking a column opens every lane', () => {
+    useBoardView().isolateColumn('todo');
+    route.path = '/board';
+    const { opensAll } = useColumnNavigation();
+    expect(opensAll('todo')).toBe(true);
+    expect(opensAll('done')).toBe(false);
+    route.path = '/planning';
+    expect(useColumnNavigation().opensAll('todo')).toBe(false);
   });
 });
 
