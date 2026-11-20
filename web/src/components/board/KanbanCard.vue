@@ -1,6 +1,10 @@
 <script setup>
-/** A ticket's card in a lane: its type, code, points, title, labels, sprint, counts and assignee, linking to the ticket. */
-import { computed } from 'vue';
+/**
+ * A ticket's card in a lane: its type, code, points, title, labels, sprint, counts and assignee, linking to the ticket.
+ * It opens the ticket's menu by a right click, the Menu key, Shift+F10 or a long press, and keeps a ring while that
+ * menu is open.
+ */
+import { computed, useTemplateRef } from 'vue';
 import Badge from '@/components/feedback/Badge.vue';
 import Block from '@/components/containers/Block.vue';
 import CountStat from './CountStat.vue';
@@ -16,7 +20,11 @@ import Sheet from '@/components/containers/Sheet.vue';
 import TypeGlyph from '@/components/ticket/TypeGlyph.vue';
 import VisuallyHidden from '@/components/display/VisuallyHidden.vue';
 import { useAvatar } from '@/composables/useAvatar.js';
+import { useComponentElement } from '@/composables/useComponentElement.js';
+import { useContextMenu } from '@/composables/useContextMenu.js';
 import { useFormat } from '@/composables/useFormat.js';
+import { useLongPress } from '@/composables/useLongPress.js';
+import { useTicketContextMenu } from '@/composables/useTicketContextMenu.js';
 import { useTicketRoute } from '@/composables/useTicketRoute.js';
 
 const props = defineProps({
@@ -28,6 +36,12 @@ const { code } = useTicketRoute();
 const { cap, count } = useFormat();
 const { name } = useAvatar(() => props.ticket.assignee);
 
+const cardRef = useTemplateRef('card');
+const element = useComponentElement(cardRef);
+const { menuFor, isOpenFor } = useTicketContextMenu();
+const { onContextmenu, onKeydown } = useContextMenu(() => menuFor(props.ticket.code), element);
+const longPress = useLongPress((point) => menuFor(props.ticket.code).show(element.value, element.value, point));
+
 const selected = computed(() => code.value === props.ticket.code);
 /** The ticket's points as a phrase, "1 point" or "3 points", for the badge's tooltip and the card's name. */
 const pointsLabel = computed(() => count(props.ticket.points, 'point'));
@@ -36,12 +50,22 @@ const pointsLabel = computed(() => count(props.ticket.points, 'point'));
 <template>
   <ListItem :data-code="ticket.code">
     <Sheet
+      ref="card"
       tag="router-link"
       :to="`/board/${ticket.code}`"
       border
       rounded="small"
-      :class="['kanban-card', { 'kanban-card-selected': selected }]"
+      :class="['kanban-card', { 'kanban-card-selected': selected, 'kanban-card-menu-open': isOpenFor(ticket.code) }]"
       :data-card="ticket.code"
+      @contextmenu="onContextmenu"
+      @keydown="onKeydown"
+      @pointerdown="longPress.onPointerdown"
+      @pointermove="longPress.onPointermove"
+      @pointerup="longPress.onPointerup"
+      @pointercancel="longPress.onPointercancel"
+      @touchend="longPress.onTouchend"
+      @click.capture="longPress.onClickCapture"
+      @contextmenu.capture="longPress.onContextmenuCapture"
     >
       <Flex direction="column" gap="small">
         <Flex align="center" justify="space-between" gap="small" class="kanban-card-top">
@@ -98,6 +122,9 @@ const pointsLabel = computed(() => count(props.ticket.points, 'point'));
   text-align: left;
   text-decoration: none;
   cursor: pointer;
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
   box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
   transition:
     box-shadow var(--dur-instant) var(--ease),
@@ -112,6 +139,11 @@ const pointsLabel = computed(() => count(props.ticket.points, 'point'));
 .kanban-card.kanban-card-selected {
   border-color: var(--accent);
   box-shadow: 0 0 0 1px var(--accent);
+}
+/* The card its menu is open for keeps the focus ring, as the focus moves into the menu */
+.kanban-card.kanban-card-menu-open {
+  outline: var(--focus-width) solid var(--accent);
+  outline-offset: var(--focus-offset);
 }
 
 .kanban-card-top,

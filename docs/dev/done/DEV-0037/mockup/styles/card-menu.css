@@ -1,0 +1,152 @@
+/* Frames for this mockup */
+.frame-board[data-width="1440"] { --h: 620px; }
+.frame-epic[data-width="1440"] { --w: 640px; --h: 520px; }
+.frame-phone { --w: 390px; --h: 844px; }
+.frame { container: main / inline-size; }
+.section-controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding: 0 16px; font-size: var(--fs-sm); color: var(--text-dim); }
+.section-controls label { display: inline-flex; gap: 6px; align-items: center; cursor: pointer; }
+.mock-panel > p { margin: 0 16px 8px; max-width: 100ch; font-size: var(--fs-md); }
+.mock-panel > h2 { margin: 20px 16px 6px; font-size: var(--fs-title-sm); }
+.hint-line { margin: 0 16px 8px; font-size: var(--fs-sm); color: var(--text-dim); }
+
+/* Page header stub: PageHeader.vue row with the sort button */
+.board-page { display: flex; flex-direction: column; height: 100%; }
+.board-header { display: flex; align-items: center; gap: var(--space-3); min-height: 55px; padding: 8px 22px; background: var(--surface); border-bottom: 1px solid var(--border); flex-shrink: 0; }
+.board-title { margin: 0; font-size: var(--fs-title-lg); }
+.board-count { font-size: var(--fs-xs); color: var(--text-dim); font-variant-numeric: tabular-nums; }
+.board-header .spacer { flex: 1; }
+.btn-small { font-size: 13px; padding: 7px 12px; }
+.btn-small .row { display: inline-flex; align-items: center; gap: var(--space-2); }
+.btn[data-color='default'] { border-color: var(--border-strong); background: var(--surface); color: var(--text); }
+.btn[data-color='default']:hover { background: var(--hover); }
+.btn-plain { border-color: transparent !important; background: transparent !important; color: var(--text-dim) !important; }
+.btn-plain:hover { background: var(--hover) !important; color: var(--text) !important; }
+
+/* KanbanColumn.vue */
+.kanban-lanes { display: flex; align-items: flex-start; gap: 12px; flex: 1; min-height: 0; padding: 16px 0 0; overflow-x: auto; }
+.kanban-column { --kanban-column-gutter: 22px; display: flex; flex-direction: column; flex: 0 0 272px; min-width: 0; max-height: 100%; background: var(--surface-2); border: 1px solid var(--border); border-radius: var(--radius); }
+.kanban-column:first-child { margin-left: var(--kanban-column-gutter); }
+.kanban-column:last-child { margin-right: var(--kanban-column-gutter); }
+.kanban-column-head { display: flex; align-items: center; gap: var(--space-2); padding: 9px 8px 7px 12px; }
+.kanban-column-title { margin: 0; flex: 1; min-width: 0; font-family: var(--font-sans); font-size: var(--fs-md); font-weight: 600; letter-spacing: 0; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.kanban-column-count { font-size: var(--fs-xs); font-variant-numeric: tabular-nums; color: var(--text-dim); white-space: nowrap; }
+.kanban-column-toggle { padding: 2px; border-radius: 7px; border: 1px solid transparent; background: transparent; color: var(--text-dim); font-size: 12px; cursor: pointer; display: inline-flex; }
+.kanban-column-toggle svg { font-size: 18px; }
+.kanban-column-toggle:hover { background: var(--hover); color: var(--text); }
+.kanban-column-body { flex: 1; min-height: 56px; overflow-y: auto; margin: 0; padding: 6px 8px 8px; list-style: none; display: flex; flex-direction: column; gap: var(--space-2); border-radius: 0 0 var(--radius) var(--radius); }
+.kanban-column-foot { flex-shrink: 0; display: flex; flex-direction: column; gap: var(--space-1); padding: 4px 8px 8px; }
+.kanban-column-new-ticket { width: 100%; justify-content: flex-start; }
+.kanban-column-new-ticket svg { font-size: 16px; }
+.frame[data-width="390"] .kanban-column { --kanban-column-gutter: 14px; flex-basis: 300px; scroll-snap-align: start; }
+.frame[data-width="390"] .kanban-lanes { scroll-snap-type: x mandatory; }
+.frame-phone .kanban-lanes { overflow-x: hidden; }
+
+/* KanbanCard.vue */
+.kanban-card { display: block; position: relative; padding: 10px 12px; text-align: left; text-decoration: none; cursor: pointer; color: var(--text); background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-sm); box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04); transition: box-shadow var(--dur-instant) var(--ease), border-color var(--dur-instant) var(--ease); user-select: none; -webkit-touch-callout: none; }
+.kanban-card:hover { border-color: var(--border-strong); box-shadow: 0 3px 10px rgba(0, 0, 0, 0.08); }
+.kanban-card-menu-open { outline: var(--focus-width) solid var(--accent); outline-offset: var(--focus-offset); }
+.kanban-card-stack { display: flex; flex-direction: column; gap: var(--space-2); }
+.kanban-card-top, .kanban-card-meta { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); font-size: var(--fs-xs); color: var(--text-dim); font-variant-numeric: tabular-nums; }
+.kanban-card-meta { --priority-size: 14px; gap: var(--space-3); white-space: nowrap; }
+.kanban-card-code { display: inline-flex; align-items: center; gap: var(--space-2); }
+.kanban-card-stats { display: inline-flex; align-items: center; gap: var(--space-3); min-width: 0; }
+.kanban-card-stats > * { flex-shrink: 0; }
+.kanban-card-title { margin: 0; font-size: var(--fs-md); line-height: 1.4; color: var(--text); font-weight: 500; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.kanban-card-labels { display: flex; flex-wrap: wrap; gap: var(--space-1); }
+.count-stat { display: inline-flex; align-items: center; gap: var(--space-1); }
+.count-stat svg { font-size: 14px; }
+.sprint-stat { display: inline-flex; align-items: center; gap: var(--space-1); min-width: 0; }
+.sprint-stat svg { font-size: 14px; }
+
+/* Primitives: TypeGlyph, PriorityMark, StatusDot, Avatar, Badge, Chip, Kbd, Divider */
+.type-glyph { display: inline-flex; color: var(--text-dim); }
+.type-glyph svg { font-size: 14px; }
+.type-glyph-feature { color: var(--success); }
+.type-glyph-task { color: var(--info); }
+.type-glyph-bug { color: var(--error); }
+.type-glyph-epic { color: var(--viz-7); }
+.priority-mark { display: inline-flex; align-items: center; gap: var(--space-1); }
+.priority-mark svg { font-size: var(--priority-size, 16px); }
+.priority-mark small { font-size: var(--fs-xs); font-weight: 600; }
+.priority-mark-critical { color: var(--error); }
+.priority-mark-high { color: var(--warning); }
+.priority-mark-medium { color: var(--success); }
+.priority-mark-low { color: var(--info); }
+.priority-mark-trivial { color: var(--secondary); }
+.status-dot { flex-shrink: 0; width: 8px; height: 8px; border-radius: 50%; background: var(--status-dot-color, var(--secondary)); }
+.avatar { display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; width: 24px; height: 24px; border-radius: var(--radius-pill); background: var(--primary-soft); color: var(--primary); font-size: 10px; font-weight: 700; line-height: 1; letter-spacing: 0.02em; box-shadow: 0 0 0 2px var(--surface); user-select: none; }
+.avatar-ringless { box-shadow: none; }
+.avatar-nobody { background: var(--surface-2); color: var(--text-dim); }
+.avatar svg { font-size: 14px; }
+.badge-solid { display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; min-width: 18px; height: 18px; padding: 0 6px; border-radius: 9px; background: var(--surface); border: 1px solid var(--border-strong); color: var(--text); font-family: var(--font-sans); font-size: var(--fs-2xs); font-weight: 600; line-height: 1; font-variant-numeric: tabular-nums; }
+.chip { display: inline-flex; align-items: center; height: 20px; padding: 0 7px; border-radius: var(--radius-xs); font-size: 11px; font-weight: 600; white-space: nowrap; background: var(--chip-tint); color: color-mix(in srgb, var(--chip-color) 70%, var(--text)); }
+.chip-success { --chip-color: var(--success); --chip-tint: var(--success-tint); }
+.chip-info { --chip-color: var(--info); --chip-tint: var(--info-tint); }
+.chip-warning { --chip-color: var(--warning); --chip-tint: var(--warning-tint); }
+.chip-primary { --chip-color: var(--primary); --chip-tint: var(--primary-tint); }
+.chip-error { --chip-color: var(--error); --chip-tint: var(--error-tint); }
+.kbd { display: inline-flex; align-items: center; justify-content: center; min-width: 22px; height: 20px; padding: 0 6px; font-family: var(--font-sans); font-size: 11px; font-weight: 600; line-height: 1; color: var(--text); background: var(--surface-2); border: 1px solid var(--border-strong); border-bottom-width: 2px; border-radius: var(--radius-xs); }
+.key-combo { display: inline-flex; align-items: center; gap: var(--space-1); }
+.key-combo-word { align-self: center; padding: 0 2px; font-size: var(--fs-xs); color: var(--text-dim); }
+.divider { height: 1px; margin: 0; border: 0; background: var(--border); }
+
+/* DropMenu.vue: panel, rows, separators, submenu, phone sheet. The frame stands in for the window. */
+.drop-menu { position: absolute; z-index: 130; min-width: 220px; padding: 5px; overflow-y: auto; display: flex; flex-direction: column; background: var(--surface); border: 1px solid var(--border-strong); border-radius: var(--radius-btn); box-shadow: var(--shadow-float); color: var(--text); transform-origin: top left; animation: pop-in var(--dur-instant) var(--ease-out); }
+.drop-menu.drop-menu-submenu { min-width: 200px; }
+.drop-menu .drop-menu-separator { margin: 4px 6px; }
+.drop-menu-item { display: block; width: 100%; padding: 7px 10px; border: 0; border-radius: 7px; background: transparent; font: inherit; font-size: 13px; line-height: 1.2; text-align: left; color: var(--text); cursor: pointer; }
+.drop-menu-item:hover, .drop-menu-item:focus-visible, .drop-menu-item[aria-expanded='true'] { background: var(--hover); outline: none; }
+.drop-menu-item-disabled { color: var(--text-dim); opacity: 0.5; cursor: not-allowed; }
+.drop-menu-item-disabled:hover { background: transparent; }
+.drop-menu-item-disabled:focus-visible { background: var(--hover); }
+.drop-menu-item-danger { color: var(--error); }
+.drop-menu-item-back .drop-menu-label { font-weight: 600; }
+.drop-menu-row { display: flex; align-items: center; gap: var(--space-2); }
+.drop-menu-item-avatar .drop-menu-row { gap: var(--space-3); }
+.drop-menu-label { display: inline-flex; align-items: center; gap: var(--space-2); flex: 1; min-width: 0; white-space: nowrap; }
+.drop-menu-label-text { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.drop-menu-lead { --priority-size: 15px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; width: 15px; color: var(--accent); }
+.drop-menu:not(.drop-menu-actions) .drop-menu-lead { width: 18px; }
+.drop-menu .drop-menu-item-avatar .drop-menu-lead { width: 24px; height: 24px; }
+.drop-menu-lead > svg { font-size: 18px; }
+.drop-menu-lead .priority-mark { color: inherit; }
+.drop-menu-lead .priority-mark-critical { color: var(--error); }
+.drop-menu-lead .priority-mark-high { color: var(--warning); }
+.drop-menu-lead .priority-mark-medium { color: var(--success); }
+.drop-menu-lead .priority-mark-low { color: var(--info); }
+.drop-menu-lead .priority-mark-trivial { color: var(--secondary); }
+.drop-menu-tick { display: flex; align-items: center; justify-content: center; flex-shrink: 0; width: 15px; height: 15px; color: var(--accent); }
+.drop-menu-tick svg { font-size: 18px; }
+.drop-menu-chevron { flex-shrink: 0; color: var(--text-dim); font-size: 16px; }
+.drop-menu-scrim { position: absolute; inset: 0; z-index: 129; background: var(--scrim); animation: fade var(--dur) var(--ease); }
+.drop-menu.drop-menu-phone { top: auto; right: 0; bottom: 0; left: 0; max-height: 70%; min-width: 0; padding: 8px 18px 18px; border-color: var(--border); border-bottom: 0; border-radius: var(--radius-dialog) var(--radius-dialog) 0 0; box-shadow: 0 -12px 40px rgba(0, 0, 0, 0.18); animation: sheet-in var(--dur-slow) var(--ease-out); }
+.drop-menu-phone .drop-menu-row { min-height: 30px; }
+.drop-menu-phone .drop-menu-item { font-size: var(--fs-base); }
+.sheet-grabber { display: block; flex-shrink: 0; width: 36px; height: 4px; margin: 8px auto 0; border-radius: 4px; background: var(--border-strong); }
+@keyframes pop-in { from { opacity: 0; transform: scale(0.97); } }
+@keyframes fade { from { opacity: 0; } }
+@keyframes sheet-in { from { transform: translateY(100%); } }
+@media (prefers-reduced-motion: reduce) { .drop-menu, .drop-menu-scrim { animation: none; } }
+
+/* Toaster.vue, placed at the bottom of the window in this mockup */
+.toaster { position: fixed; right: 0; top: 18px; left: 0; z-index: 200; display: flex; flex-direction: column; align-items: center; gap: var(--space-2); pointer-events: none; }
+.toaster-toast { display: flex; align-items: center; gap: var(--space-3); min-width: 240px; max-width: 380px; padding: 11px 12px 11px 13px; background: var(--surface); border: 1px solid var(--border-strong); border-radius: var(--radius-sm); box-shadow: var(--shadow-toast); animation: toaster-in var(--dur-slow) var(--ease-out); }
+.toaster-toast svg { font-size: 18px; color: var(--success); }
+.toaster-toast[data-kind='info'] svg { color: var(--info); }
+.toaster-message { flex: 1; font-size: var(--fs-md); line-height: 1.4; }
+@keyframes toaster-in { from { opacity: 0; transform: translateY(-10px); } }
+
+/* ShortcutsModal.vue excerpt */
+.modal-stage { display: flex; justify-content: center; padding: 28px 20px; background: var(--scrim); border: 1px solid var(--border-strong); max-width: 640px; margin: 0 auto; }
+.modal { width: 100%; max-width: 480px; background: var(--surface); border: 1px solid var(--border-strong); border-radius: var(--radius-dialog); box-shadow: var(--shadow-dialog); color: var(--text); }
+.modal-content { padding: 20px 22px 22px; display: flex; flex-direction: column; gap: var(--space-5); }
+.modal-header { display: flex; align-items: center; justify-content: space-between; }
+.modal-title { margin: 0; font-size: var(--fs-title-sm); }
+.modal-section { display: flex; flex-direction: column; gap: var(--space-3); }
+.section-label { margin: 0; font-family: var(--font-sans); font-size: var(--fs-xs); font-weight: 700; letter-spacing: 0.03em; text-transform: uppercase; color: var(--text-dim); }
+.description-list { display: grid; grid-template-columns: 1fr auto; gap: var(--space-3) var(--space-5); align-items: center; margin: 0; font-size: var(--fs-md); color: var(--text); }
+.description-list dt { margin: 0; }
+.description-list dd { margin: 0; text-align: end; }
+.cut { text-align: center; color: var(--text-dim); font-size: var(--fs-xs); }
+
+@media (prefers-reduced-motion: reduce) { .toaster-toast { animation: none; } }

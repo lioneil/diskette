@@ -204,7 +204,12 @@ describe('a submenu', () => {
   };
 
   // Stand-ins for the two rendered panels, with the buttons the template would draw. Boxes are given as numbers.
-  function mountMenu({ innerWidth = 1440, phone = false, list = items } = {}) {
+  function mountMenu({
+    innerWidth = 1440,
+    phone = false,
+    list = items,
+    labels = ['Open', 'Move to sprint', 'Copy link'],
+  } = {}) {
     document.body.innerHTML = '';
     Object.defineProperty(window, 'innerWidth', { value: innerWidth, configurable: true });
     Object.defineProperty(window, 'innerHeight', { value: 844, configurable: true });
@@ -217,7 +222,7 @@ describe('a submenu', () => {
       const el = document.createElement('div');
       for (const label of labels) {
         const b = document.createElement('button');
-        b.className = 'drop-menu-item';
+        b.className = 'drop-menu-row';
         b.setAttribute('role', 'menuitem');
         b.textContent = label;
         if (label === 'B') b.setAttribute('aria-checked', 'true');
@@ -229,7 +234,7 @@ describe('a submenu', () => {
       document.body.append(el);
       return el;
     };
-    const main = make(['Open', 'Move to sprint', 'Copy link'], { left: 100, width: 220, height: 160, top: 134 });
+    const main = make(labels, { left: 100, width: 220, height: 160, top: 134 });
     const sub = make(['A', 'B'], { left: 0, width: 200, height: 80, top: 0 });
     main.children[1].getBoundingClientRect = () => ({ top: 170 });
     const picked = vi.fn();
@@ -248,6 +253,95 @@ describe('a submenu', () => {
   afterEach(() => {
     vi.restoreAllMocks();
     document.body.innerHTML = '';
+  });
+
+  describe('typing a letter', () => {
+    const press = (menu, key, extra = {}) => {
+      const e = { key, preventDefault: vi.fn(), stopPropagation: vi.fn(), ...extra };
+      menu.keydown(e);
+      return e;
+    };
+
+    it('focuses the next row that starts with it, ignoring case', async () => {
+      const { menu, rows, app } = await openMenu();
+      press(menu, 'c');
+      expect(document.activeElement).toBe(rows[2]);
+      rows[2].focus();
+      press(menu, 'M', { shiftKey: true });
+      expect(document.activeElement).toBe(rows[1]);
+      menu.hide();
+      app.unmount();
+    });
+
+    it('moves to the next match and then back to the first when the same letter is typed again', async () => {
+      const list = [...items, { key: 'path', label: 'Copy file path' }];
+      const { menu, rows, app } = await openMenu({
+        list,
+        labels: ['Open', 'Move to sprint', 'Copy link', 'Copy file path'],
+      });
+      press(menu, 'c');
+      expect(document.activeElement).toBe(rows[2]);
+      press(menu, 'c');
+      expect(document.activeElement).toBe(rows[3]);
+      press(menu, 'c');
+      expect(document.activeElement).toBe(rows[2]);
+      menu.hide();
+      app.unmount();
+    });
+
+    it('jumps within the submenu rows', async () => {
+      const { menu, rows, subRows, app } = await openMenu();
+      await menu.openSub(1);
+      expect(document.activeElement).toBe(subRows[1]);
+      press(menu, 'a');
+      expect(document.activeElement).toBe(subRows[0]);
+      press(menu, 'c');
+      expect(document.activeElement).toBe(subRows[0]);
+      expect(document.activeElement).not.toBe(rows[2]);
+      menu.hide();
+      app.unmount();
+    });
+
+    it('leaves a key with Ctrl, Alt or Meta, and Space, alone', async () => {
+      const { menu, rows, app } = await openMenu();
+      for (const extra of [
+        { key: 'c', ctrlKey: true },
+        { key: 'c', altKey: true },
+        { key: 'c', metaKey: true },
+        { key: ' ' },
+      ]) {
+        const e = press(menu, extra.key, extra);
+        expect(document.activeElement).toBe(rows[0]);
+        expect(e.preventDefault).not.toHaveBeenCalled();
+        expect(e.stopPropagation).not.toHaveBeenCalled();
+      }
+      menu.hide();
+      app.unmount();
+    });
+
+    it('stops the event so no document listener sees it', async () => {
+      const { menu, rows, app } = await openMenu();
+      const spy = vi.fn();
+      document.addEventListener('keydown', spy);
+      for (const key of ['c', '/']) {
+        rows[0].addEventListener('keydown', menu.keydown, { once: true });
+        rows[0].dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true }));
+      }
+      expect(spy).not.toHaveBeenCalled();
+      document.removeEventListener('keydown', spy);
+      menu.hide();
+      app.unmount();
+    });
+
+    it('keeps focus where it is for a letter with no matching row, and still stops the event', async () => {
+      const { menu, rows, app } = await openMenu();
+      const e = press(menu, 'z');
+      expect(document.activeElement).toBe(rows[0]);
+      expect(e.preventDefault).toHaveBeenCalled();
+      expect(e.stopPropagation).toHaveBeenCalled();
+      menu.hide();
+      app.unmount();
+    });
   });
 
   it('opens with Right and Enter, and with a press, but not with Down', async () => {

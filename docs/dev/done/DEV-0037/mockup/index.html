@@ -1,0 +1,595 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Card context menu mockup</title>
+<link rel="stylesheet" href="styles/imago-tokens.css" />
+<link rel="stylesheet" href="styles/mockup.css" />
+<link rel="stylesheet" href="styles/card-menu.css" />
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="i-external-link" viewBox="0 0 24 24"><path d="M15 3h6v6" /><path d="M10 14 21 3" /><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" /></symbol>
+    <symbol id="i-columns-3" viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="3" rx="2" /><path d="M9 3v18" /><path d="M15 3v18" /></symbol>
+    <symbol id="i-arrow-up-down" viewBox="0 0 24 24"><path d="m21 16-4 4-4-4" /><path d="M17 20V4" /><path d="m3 8 4-4 4 4" /><path d="M7 4v16" /></symbol>
+    <symbol id="i-signal" viewBox="0 0 24 24"><path d="M2 20h.01" /><path d="M7 20v-4" /><path d="M12 20v-8" /><path d="M17 20V8" /><path d="M22 4v16" /></symbol>
+    <symbol id="i-user" viewBox="0 0 24 24"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2" /><circle cx="12" cy="7" r="4" /></symbol>
+    <symbol id="i-link" viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71" /><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71" /></symbol>
+    <symbol id="i-copy" viewBox="0 0 24 24"><rect width="14" height="14" x="8" y="8" rx="2" ry="2" /><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" /></symbol>
+    <symbol id="i-archive" viewBox="0 0 24 24"><rect width="20" height="5" x="2" y="3" rx="1" /><path d="M4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8" /><path d="M10 12h4" /></symbol>
+    <symbol id="i-trash-2" viewBox="0 0 24 24"><path d="M3 6h18" /><path d="M19 6v14c0 1-1 2-2 2H8c-1 0-2-1-2-2V6" /><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2" /><line x1="10" x2="10" y1="11" y2="17" /><line x1="14" x2="14" y1="11" y2="17" /></symbol>
+    <symbol id="i-chevron-right" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6" /></symbol>
+    <symbol id="i-chevron-left" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6" /></symbol>
+    <symbol id="i-chevron-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6" /></symbol>
+    <symbol id="i-chevron-up" viewBox="0 0 24 24"><path d="m18 15-6-6-6 6" /></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5" /></symbol>
+    <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" /><path d="M12 16v-4" /><path d="M12 8h.01" /></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18" /><path d="m6 6 12 12" /></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M5 12h14" /><path d="M12 5v14" /></symbol>
+    <symbol id="i-chevrons-left-right" viewBox="0 0 24 24"><path d="m9 7-5 5 5 5" /><path d="m15 7 5 5-5 5" /></symbol>
+    <symbol id="i-bug" viewBox="0 0 24 24"><path d="M12 20v-9" /><path d="M14 7a4 4 0 0 1 4 4v3a6 6 0 0 1-12 0v-3a4 4 0 0 1 4-4z" /><path d="M14.12 3.88 16 2" /><path d="M21 21a4 4 0 0 0-3.81-4" /><path d="M21 5a4 4 0 0 1-3.55 3.97" /><path d="M22 13h-4" /><path d="M3 21a4 4 0 0 1 3.81-4" /><path d="M3 5a4 4 0 0 0 3.55 3.97" /><path d="M6 13H2" /><path d="m8 2 1.88 1.88" /><path d="M9 7.13V6a3 3 0 1 1 6 0v1.13" /></symbol>
+    <symbol id="i-lightbulb" viewBox="0 0 24 24"><path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5" /><path d="M9 18h6" /><path d="M10 22h4" /></symbol>
+    <symbol id="i-square-check" viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="3" rx="2" /><path d="m16 9-5.5 5.5L8 12" /></symbol>
+    <symbol id="i-zap" viewBox="0 0 24 24"><path d="M15.914 4a1.5 1.5 0 00-2.474-1.561l-9 9A1.5 1.5 0 005.5 14h4.002a.5.5 0 01.471.666L8.086 20a1.5 1.5 0 002.475 1.56l9-9A1.5 1.5 0 0018.5 10h-3.997a.5.5 0 01-.472-.667z" /></symbol>
+    <symbol id="i-timer" viewBox="0 0 24 24"><line x1="10" x2="14" y1="2" y2="2" /><line x1="12" x2="15" y1="14" y2="11" /><circle cx="12" cy="14" r="8" /></symbol>
+    <symbol id="i-message-square" viewBox="0 0 24 24"><path d="M22 17a2 2 0 0 1-2 2H6.828a2 2 0 0 0-1.414.586l-2.202 2.202A.71.71 0 0 1 2 21.286V5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2z" /></symbol>
+    <symbol id="i-critical-alert" viewBox="0 0 24 24"><path d="M2.7 10.3a2.41 2.41 0 0 0 0 3.41l7.59 7.59a2.41 2.41 0 0 0 3.41 0l7.59-7.59a2.41 2.41 0 0 0 0-3.41l-7.59-7.59a2.41 2.41 0 0 0-3.41 0Z" /><path d="M12 8v4" /><path d="M12 16h.01" /></symbol>
+    <symbol id="i-equal" viewBox="0 0 24 24"><path d="M5 9h14" /><path d="M5 15h14" /></symbol>
+    <symbol id="i-circle-small" viewBox="0 0 24 24"><circle cx="12" cy="12" r="6" /></symbol>
+  </defs>
+</svg>
+
+<form class="mock-controls" aria-label="Mockup controls" onsubmit="return false">
+  <fieldset><legend>Width</legend>
+    <label><input type="radio" name="width" value="1440" checked /> 1440</label>
+    <label><input type="radio" name="width" value="390" /> 390</label>
+  </fieldset>
+  <fieldset><legend>Theme</legend>
+    <label><input type="radio" name="theme" value="light" checked /> Light</label>
+    <label><input type="radio" name="theme" value="dark" /> Dark</label>
+  </fieldset>
+  <fieldset><legend>Access</legend>
+    <label><input type="radio" name="access" value="writer" checked /> Writer</label>
+    <label><input type="radio" name="access" value="viewer" /> Viewer</label>
+  </fieldset>
+  <fieldset><legend>Board sort</legend>
+    <label><input type="radio" name="sort" value="planning" checked /> Planning order</label>
+    <label><input type="radio" name="sort" value="priority" /> Priority</label>
+  </fieldset>
+  <span>Live: right-click a card, or focus one and press Menu or Shift+F10. Arrow keys, Home, End, letters, Enter and Escape work in the menu.</span>
+</form>
+
+<!-- ============ 1: the menu on a card ============ -->
+<section class="mock-panel">
+  <h2>1. The menu on a card, 1440 px</h2>
+  <p>Right-click any card to open its menu at the pointer. The card the menu belongs to keeps a focus ring while the menu is open. The width control switches this board to 390 px, where a long press opens the sheet.</p>
+  <div class="mock-wrap">
+    <div class="frame frame-board" id="frame-1" data-width="1440" data-follows-width></div>
+  </div>
+</section>
+
+<!-- ============ 2: submenus ============ -->
+<section class="mock-panel">
+  <h2>2. The submenus</h2>
+  <p>Each button opens the menu with one submenu open. The right edge toggle moves the menu to the edge of the frame, so the submenu panel opens on the left.</p>
+  <div class="section-controls">
+    <button type="button" class="btn btn-small" data-color="default" data-sub="lane">Move to</button>
+    <button type="button" class="btn btn-small" data-color="default" data-sub="prio">Priority</button>
+    <button type="button" class="btn btn-small" data-color="default" data-sub="assign">Assign to</button>
+    <label><input type="checkbox" id="edge" /> Near the right edge</label>
+  </div>
+  <div class="mock-wrap">
+    <div class="frame frame-board" id="frame-2" data-width="1440" data-follows-width></div>
+  </div>
+</section>
+
+<!-- ============ 3: phone sheet ============ -->
+<section class="mock-panel">
+  <h2>3. The phone sheet, 390 px</h2>
+  <p>Press and hold a card for half a second. The menu rises as a bottom sheet over a scrim. Move to, Priority and Assign to replace the rows with their choices under a back row.</p>
+  <p class="hint-line">Click stands in for a long press, so a desktop reviewer can open the sheet.</p>
+  <div class="mock-wrap">
+    <div class="frame frame-phone" id="frame-3" data-width="390" data-click-opens></div>
+  </div>
+</section>
+
+<!-- ============ 4: epic ============ -->
+<section class="mock-panel">
+  <h2>4. An epic card</h2>
+  <p>An epic follows its tickets, so its Move to submenu keeps its own lane and dims every other lane. Point at a dimmed row to read the tooltip.</p>
+  <div class="mock-wrap">
+    <div class="frame frame-board frame-epic" id="frame-4" data-width="1440" data-follows-width></div>
+  </div>
+</section>
+
+<!-- ============ 5: shortcuts modal ============ -->
+<section class="mock-panel">
+  <h2>5. The Keyboard shortcuts modal row</h2>
+  <p>An excerpt of the "On the board" list. The new row comes after "Move the focused card".</p>
+  <div class="mock-wrap">
+    <div class="modal-stage">
+      <section class="modal" role="dialog" aria-labelledby="modal-title">
+        <div class="modal-content">
+          <div class="modal-header">
+            <h2 class="modal-title" id="modal-title">Keyboard shortcuts</h2>
+            <button type="button" class="btn btn-icon" data-color="default" aria-label="Close"><svg class="i"><use href="#i-x" /></svg></button>
+          </div>
+          <section class="modal-section" aria-labelledby="keys-board">
+            <h3 class="section-label" id="keys-board">On the board</h3>
+            <div class="cut" aria-hidden="true">Earlier rows left out</div>
+            <dl class="description-list">
+              <dt>Move between cards</dt>
+              <dd><span class="key-combo"><span class="kbd">←</span><span class="kbd">↑</span><span class="kbd">↓</span><span class="kbd">→</span></span></dd>
+              <dt>Move the focused card</dt>
+              <dd><span class="key-combo"><span class="kbd">Alt</span><span class="kbd">←</span><span class="kbd">↑</span><span class="kbd">↓</span><span class="kbd">→</span></span></dd>
+              <dt>Open the focused card's menu</dt>
+              <dd><span class="key-combo"><span class="kbd">Menu</span><small class="key-combo-word">or</small><span class="kbd">Shift</span><span class="kbd">F10</span></span></dd>
+              <dt>Open the focused ticket</dt>
+              <dd><span class="key-combo"><span class="kbd">Enter</span></span></dd>
+              <dt>Close the ticket or a dialog</dt>
+              <dd><span class="key-combo"><span class="kbd">Esc</span></span></dd>
+            </dl>
+            <div class="cut" aria-hidden="true">Later rows left out</div>
+          </section>
+        </div>
+      </section>
+    </div>
+  </div>
+</section>
+
+<div class="mock-notes">
+  <h2>Notes</h2>
+  <ul>
+    <li>The panel, rows, separators, chevron, tick column, dimmed and danger rows, submenu panel and phone sheet use DropMenu's own values. A row's tooltip is its native title.</li>
+    <li>Desktop submenus draw the same leading glyphs as the main rows (status dots, priority marks, avatars) and the tick column at the right end. DropMenu draws no lead in a submenu panel today, so this is a visible change to approve.</li>
+    <li>The Priority item uses the Lucide signal icon, which the app does not have yet.</li>
+    <li>Move to the top and bottom say "Moved ABC-12 within in-progress", the app's wording for a move inside a lane. The mockup does not move cards or change the ticks.</li>
+    <li>The Done lane is not drawn on the boards. It is in the Move to submenu.</li>
+    <li>Hovering a submenu row at desktop width opens its panel. On a phone the sheet shows a back row labelled with the parent item, then a separator, then the submenu rows.</li>
+  </ul>
+</div>
+
+<div class="toaster" id="toaster" role="status" aria-live="polite"></div>
+
+<script>
+const LANES = [
+  { id: 'todo', title: 'To Do', dot: 'var(--info)' },
+  { id: 'in-progress', title: 'In Progress', dot: 'var(--accent)' },
+  { id: 'review', title: 'Review', dot: 'var(--warning)' },
+  { id: 'done', title: 'Done', dot: 'var(--success)' },
+];
+const SHOWN = ['todo', 'in-progress', 'review'];
+const PRIORITIES = ['critical', 'high', 'medium', 'low', 'trivial'];
+const PRIO_ICON = { critical: 'critical-alert', high: 'chevron-up', medium: 'equal', low: 'chevron-down', trivial: 'circle-small' };
+const TYPE_ICON = { feature: 'lightbulb', task: 'square-check', bug: 'bug', epic: 'zap' };
+const TEAM = ['lioneil', 'mara', 'devon'];
+const TICKETS = [
+  { code: 'ABC-14', type: 'feature', title: 'Export the board as a CSV file', labels: [['export', 'success'], ['web', 'info']], points: 5, priority: 'high', assignee: 'mara', lane: 'todo', sprint: 'Sprint 5' },
+  { code: 'ABC-15', type: 'task', title: 'Retry the sync job after a network error', labels: [['api', 'primary']], points: 2, priority: 'medium', assignee: 'devon', lane: 'todo', comments: 2 },
+  { code: 'ABC-16', type: 'bug', title: 'Wrong count on a lane with a hidden ticket', labels: [], points: 1, priority: 'low', assignee: '', lane: 'todo' },
+  { code: 'ABC-12', type: 'feature', title: 'Context menu for kanban cards', labels: [['ux', 'warning'], ['board', 'info']], points: 3, priority: 'high', assignee: 'lioneil', lane: 'in-progress', sprint: 'Sprint 5', comments: 3 },
+  { code: 'ABC-9', type: 'bug', title: 'Card focus ring is clipped at the top of a lane', labels: [['a11y', 'error']], points: 2, priority: 'critical', assignee: 'mara', lane: 'in-progress', sprint: 'Sprint 5' },
+  { code: 'ABC-3', type: 'epic', title: 'Keyboard first board', labels: [], points: 0, priority: 'medium', assignee: 'lioneil', lane: 'in-progress' },
+  { code: 'ABC-10', type: 'task', title: 'Rename the sprint field in the API', labels: [['api', 'primary']], points: 1, priority: 'low', assignee: 'devon', lane: 'review' },
+  { code: 'ABC-11', type: 'bug', title: 'Toast hides behind the ticket drawer', labels: [['web', 'info']], points: 2, priority: 'medium', assignee: '', lane: 'review', comments: 1 },
+  { code: 'ABC-13', type: 'task', title: 'Document the shortcut table', labels: [['docs', 'success']], points: 1, priority: 'trivial', assignee: 'lioneil', lane: 'review' },
+];
+const byCode = (c) => TICKETS.find((t) => t.code === c);
+const laneTickets = (id) => TICKETS.filter((t) => t.lane === id);
+const state = { writer: true, planning: true, width: '1440' };
+
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+const icon = (id, cls = '') => `<svg class="i ${cls}" aria-hidden="true"><use href="#i-${id}" /></svg>`;
+const dot = (color) => `<span class="status-dot" aria-hidden="true" style="--status-dot-color:${color}"></span>`;
+const prio = (level, label = false) => `<span class="priority-mark priority-mark-${level}">${icon(PRIO_ICON[level])}${label ? `<small>${level}</small>` : ''}</span>`;
+const avatar = (h, ring = true) => `<span class="avatar${ring ? '' : ' avatar-ringless'}" title="${esc(h)}">${esc(h.slice(0, 2).toUpperCase())}</span>`;
+const nobody = (ring = true) => `<span class="avatar avatar-nobody${ring ? '' : ' avatar-ringless'}" title="Unassigned">${icon('user')}</span>`;
+const typeGlyph = (t) => `<span class="type-glyph type-glyph-${t}">${icon(TYPE_ICON[t])}</span>`;
+
+/* ---------- Boards ---------- */
+function cardHtml(t) {
+  const labels = t.labels.length ? `<div class="kanban-card-labels">${t.labels.map(([l, c]) => `<span class="chip chip-${c}">${esc(l)}</span>`).join('')}</div>` : '';
+  const sprint = t.sprint ? `<span class="sprint-stat" title="${t.sprint}">${icon('timer')}<span>${t.sprint}</span></span>` : '';
+  const comments = t.comments ? `<span class="count-stat" title="${t.comments} comments">${icon('message-square')}${t.comments}</span>` : '';
+  return `<li><a href="#" class="kanban-card" tabindex="0" data-card="${t.code}" aria-label="${t.type} ${t.code}, ${esc(t.title)}">
+    <div class="kanban-card-stack">
+      <div class="kanban-card-top"><span class="kanban-card-code">${typeGlyph(t.type)}${t.code}</span>${t.points ? `<span class="badge-solid" title="${t.points} points">${t.points}</span>` : ''}</div>
+      <p class="kanban-card-title">${esc(t.title)}</p>${labels}
+      <div class="kanban-card-meta"><span class="kanban-card-stats">${prio(t.priority, true)}${sprint}${comments}</span>${t.assignee ? avatar(t.assignee) : ''}</div>
+    </div></a></li>`;
+}
+function laneHtml(l) {
+  const list = laneTickets(l.id);
+  return `<section class="kanban-column" aria-label="${l.title}">
+    <div class="kanban-column-head">${dot(l.dot)}<h4 class="kanban-column-title">${l.title}</h4><span class="kanban-column-count">${list.length}</span>
+      <button type="button" class="kanban-column-toggle" aria-expanded="true" aria-label="Collapse ${l.title}">${icon('chevrons-left-right')}</button></div>
+    <ul class="kanban-column-body">${list.map(cardHtml).join('')}</ul>
+    ${state.writer ? `<div class="kanban-column-foot"><button type="button" class="btn kanban-column-new-ticket btn-plain" data-color="default">${icon('plus')}New ticket</button></div>` : ''}
+  </section>`;
+}
+function boardHtml(laneIds, withHeader) {
+  const header = withHeader ? `<header class="board-header"><h1 class="board-title">Board</h1><span class="board-count">${TICKETS.length} tickets</span><span class="spacer"></span>
+    <button type="button" class="btn btn-small" data-color="default" tabindex="-1"><span class="row">${icon('arrow-up-down', 's16')}${state.planning ? 'Planning order' : 'Priority'}${icon('chevron-down')}</span></button></header>` : '';
+  return `<div class="board-page">${header}<div class="kanban-lanes">${laneIds.map((id) => laneHtml(LANES.find((l) => l.id === id))).join('')}</div></div>`;
+}
+const FRAMES = {
+  'frame-1': () => boardHtml(SHOWN, true),
+  'frame-2': () => boardHtml(SHOWN, true),
+  'frame-3': () => boardHtml(['in-progress'], false),
+  'frame-4': () => boardHtml(['in-progress'], false),
+};
+
+/* ---------- Menu model ---------- */
+function menuItems(t) {
+  const items = [{ id: 'open', label: 'Open', icon: 'external-link' }];
+  if (state.writer) {
+    const list = laneTickets(t.lane);
+    const i = list.indexOf(t);
+    const epic = t.type === 'epic';
+    const lock = 'Sorted by priority. Sort by planning order to reorder.';
+    items.push({
+      id: 'lane', label: 'Move to', icon: 'columns-3', title: `Move ${t.code} to`,
+      submenu: LANES.map((l) => ({ id: l.id, label: l.title, lead: dot(l.dot), checked: l.id === t.lane, disabled: epic && l.id !== t.lane, hint: epic && l.id !== t.lane ? 'Follows its tickets' : '' })),
+    });
+    items.push({ id: 'top', label: 'Move to the top of its lane', icon: 'arrow-up-down', disabled: !state.planning || i === 0, hint: !state.planning ? lock : i === 0 ? 'Already first' : '' });
+    items.push({ id: 'bottom', label: 'Move to the bottom of its lane', icon: 'arrow-up-down', disabled: !state.planning || i === list.length - 1, hint: !state.planning ? lock : i === list.length - 1 ? 'Already last' : '' });
+    items.push({
+      id: 'prio', label: 'Priority', icon: 'signal', title: `Priority of ${t.code}`,
+      submenu: PRIORITIES.map((p) => ({ id: p, label: p[0].toUpperCase() + p.slice(1), lead: prio(p), checked: p === t.priority })),
+    });
+    items.push({
+      id: 'assign', label: 'Assign to', icon: 'user', title: `Assign ${t.code} to`,
+      submenu: [...TEAM.map((h) => ({ id: h, label: h, avatar: true, lead: avatar(h, false), checked: h === t.assignee })),
+        { id: '', label: 'Unassigned', avatar: true, lead: nobody(false), checked: !t.assignee }],
+    });
+    items.push({ separator: true });
+  } else {
+    items.push({ separator: true });
+  }
+  items.push({ id: 'link', label: 'Copy link', icon: 'link' });
+  items.push({ id: 'path', label: 'Copy file path', icon: 'copy' });
+  if (state.writer) {
+    items.push({ separator: true });
+    items.push({ id: 'archive', label: 'Archive', icon: 'archive' });
+    items.push({ id: 'delete', label: 'Delete permanently', icon: 'trash-2', danger: true });
+  }
+  return items;
+}
+
+function toastFor(t, item, sub) {
+  if (sub) {
+    if (item.id === 'lane') return `Moved ${t.code} to ${sub.id}`;
+    if (item.id === 'prio') return `${t.code} priority set to ${sub.label}`;
+    return sub.id ? `${t.code} assigned to ${sub.id}` : `${t.code} unassigned`;
+  }
+  return ({
+    open: [`Opens ${t.code} in the drawer`, 'info'],
+    top: [`Moved ${t.code} within ${t.lane}`],
+    bottom: [`Moved ${t.code} within ${t.lane}`],
+    link: ['Copied link'],
+    path: ['Copied file path'],
+    archive: ['Opens the existing confirm dialog', 'info'],
+    delete: ['Opens the existing confirm dialog', 'info'],
+  })[item.id];
+}
+let toastTimer;
+function toast(message, kind = 'success') {
+  const host = document.getElementById('toaster');
+  host.innerHTML = `<div class="toaster-toast" data-kind="${kind}">${icon(kind === 'success' ? 'check' : 'info')}<span class="toaster-message">${esc(message)}</span></div>`;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { host.innerHTML = ''; }, 2600);
+}
+
+/* ---------- Menu rendering ---------- */
+const menus = new Map(); // frame id -> open menu state
+const isPhone = (frame) => frame.dataset.width === '390';
+
+function rowHtml(row, i, role, opts = {}) {
+  if (row.separator) return '<hr class="divider drop-menu-separator" role="separator" />';
+  const radio = role === 'menuitemradio';
+  const lead = row.lead ? `<span class="drop-menu-lead">${row.lead}</span>` : row.icon ? `<span class="drop-menu-lead">${icon(row.icon)}</span>` : '';
+  const end = row.submenu ? icon('chevron-right', 'drop-menu-chevron') : radio ? `<span class="drop-menu-tick" aria-hidden="true">${row.checked ? icon('check') : ''}</span>` : '';
+  const cls = ['drop-menu-item', row.disabled && 'drop-menu-item-disabled', row.danger && 'drop-menu-item-danger', row.back && 'drop-menu-item-back', row.avatar && 'drop-menu-item-avatar'].filter(Boolean).join(' ');
+  return `<button type="button" class="${cls}" role="${role}" tabindex="-1" data-i="${i}" ${radio ? `aria-checked="${!!row.checked}"` : ''} ${row.disabled ? 'aria-disabled="true"' : ''} ${row.submenu ? `aria-haspopup="menu" aria-expanded="${opts.expanded === i}"` : ''} ${row.hint ? `title="${esc(row.hint)}"` : ''}><span class="drop-menu-row">${lead}<span class="drop-menu-label"><span class="drop-menu-label-text">${esc(row.label)}</span></span>${end}</span></button>`;
+}
+
+function renderMain(st) {
+  const phone = isPhone(st.frame);
+  let rows = st.items;
+  let role = () => 'menuitem';
+  if (phone && st.sub >= 0) {
+    const parent = st.items[st.sub];
+    rows = [{ id: 'back', label: parent.label, icon: 'chevron-left', back: true }, { separator: true }, ...parent.submenu];
+    role = (_, i) => (i < 2 ? 'menuitem' : 'menuitemradio');
+  }
+  st.view = rows;
+  st.el.innerHTML = (phone ? '<span class="sheet-grabber" aria-hidden="true"></span>' : '') + rows.map((r, i) => rowHtml(r, i, role(r, i), { expanded: phone ? -1 : st.sub })).join('');
+}
+
+function renderSub(st) {
+  if (st.subEl) { st.subEl.remove(); st.subEl = null; }
+  if (isPhone(st.frame) || st.sub < 0) return;
+  const parent = st.items[st.sub];
+  const el = document.createElement('div');
+  el.className = 'drop-menu drop-menu-submenu';
+  el.setAttribute('role', 'menu');
+  el.setAttribute('aria-label', parent.title);
+  el.innerHTML = parent.submenu.map((r, j) => rowHtml(r, j, 'menuitemradio')).join('');
+  el.addEventListener('keydown', (e) => onKey(e, st));
+  el.addEventListener('click', (e) => onClick(e, st));
+  st.frame.appendChild(el);
+  st.subEl = el;
+  const f = st.frame.getBoundingClientRect();
+  const m = st.el.getBoundingClientRect();
+  const r = st.el.querySelector(`[data-i="${st.sub}"]`).getBoundingClientRect();
+  const w = el.offsetWidth, h = el.offsetHeight;
+  let left = m.right - f.left - 2;
+  let side = 'right';
+  if (left + w > f.width - 8) { left = m.left - f.left - w + 2; side = 'left'; }
+  let top = r.top - f.top - 5;
+  top = Math.max(8, Math.min(top, f.height - h - 8));
+  el.style.left = left + 'px';
+  el.style.top = top + 'px';
+  el.dataset.side = side;
+}
+
+function openMenu(frame, code, o = {}) {
+  closeMenu(frame, false);
+  const t = byCode(code);
+  const st = { frame, t, items: menuItems(t), sub: -1, subEl: null, o, cardEl: frame.querySelector(`[data-card="${code}"]`) };
+  const phone = isPhone(frame);
+  if (phone) {
+    st.scrim = document.createElement('div');
+    st.scrim.className = 'drop-menu-scrim';
+    frame.appendChild(st.scrim);
+  }
+  st.el = document.createElement('div');
+  st.el.className = 'drop-menu drop-menu-actions' + (phone ? ' drop-menu-phone' : '');
+  st.el.setAttribute('role', 'menu');
+  st.el.setAttribute('aria-label', `Actions for ${code}`);
+  st.el.addEventListener('keydown', (e) => onKey(e, st));
+  st.el.addEventListener('click', (e) => onClick(e, st));
+  st.el.addEventListener('mouseover', (e) => onHover(e, st));
+  frame.appendChild(st.el);
+  renderMain(st);
+  if (!phone) {
+    const f = frame.getBoundingClientRect();
+    const w = st.el.offsetWidth, h = st.el.offsetHeight;
+    st.el.style.left = Math.max(8, Math.min(o.x, f.width - w - 8)) + 'px';
+    st.el.style.top = Math.max(8, Math.min(o.y, f.height - h - 8)) + 'px';
+  }
+  if (st.cardEl) st.cardEl.classList.add('kanban-card-menu-open');
+  menus.set(frame.id, st);
+  if (o.sub) {
+    const i = st.items.findIndex((it) => it.id === o.sub);
+    if (i >= 0) openSub(st, i, !!o.focus);
+  } else if (o.focus) focusRow(st, 0);
+  return st;
+}
+
+function closeMenu(frame, returnFocus) {
+  const st = menus.get(frame.id);
+  if (!st) return;
+  st.el.remove();
+  if (st.subEl) st.subEl.remove();
+  if (st.scrim) st.scrim.remove();
+  if (st.cardEl) { st.cardEl.classList.remove('kanban-card-menu-open'); if (returnFocus) st.cardEl.focus({ preventScroll: true }); }
+  menus.delete(frame.id);
+}
+
+/* Rows of the panel that holds focus, in order. */
+const rowsOf = (panel) => [...panel.querySelectorAll('[role^="menuitem"]')];
+const activePanel = (st, target) => (st.subEl && st.subEl.contains(target) ? st.subEl : st.el);
+function focusRow(st, i, panel = st.el) {
+  const rows = rowsOf(panel);
+  if (rows.length) rows[(i + rows.length) % rows.length].focus({ preventScroll: true });
+}
+
+function openSub(st, i, focus) {
+  const phone = isPhone(st.frame);
+  st.sub = i;
+  if (phone) {
+    renderMain(st);
+    if (focus) {
+      const rows = rowsOf(st.el);
+      const ticked = rows.findIndex((r, k) => k > 0 && r.getAttribute('aria-checked') === 'true');
+      focusRow(st, ticked > 0 ? ticked : 1);
+    }
+    return;
+  }
+  st.el.querySelectorAll('[aria-haspopup]').forEach((b) => b.setAttribute('aria-expanded', String(+b.dataset.i === i)));
+  renderSub(st);
+  if (focus) {
+    const rows = rowsOf(st.subEl);
+    const ticked = rows.findIndex((r) => r.getAttribute('aria-checked') === 'true');
+    focusRow(st, ticked >= 0 ? ticked : 0, st.subEl);
+  }
+}
+
+function closeSub(st, focusParent) {
+  const i = st.sub;
+  st.sub = -1;
+  if (isPhone(st.frame)) renderMain(st);
+  else {
+    if (st.subEl) { st.subEl.remove(); st.subEl = null; }
+    st.el.querySelectorAll('[aria-haspopup]').forEach((b) => b.setAttribute('aria-expanded', 'false'));
+  }
+  if (focusParent && i >= 0) focusRow(st, i);
+}
+
+function pick(st, btn) {
+  if (btn.getAttribute('aria-disabled') === 'true') return;
+  const i = +btn.dataset.i;
+  const inSub = st.subEl && st.subEl.contains(btn);
+  const phoneSub = isPhone(st.frame) && st.sub >= 0;
+  if (inSub || (phoneSub && i >= 2)) {
+    const parent = st.items[st.sub];
+    const row = parent.submenu[inSub ? i : i - 2];
+    const [msg, kind] = [toastFor(st.t, parent, row)];
+    closeMenu(st.frame, true);
+    toast(msg, kind);
+    return;
+  }
+  if (phoneSub && i === 0) return closeSub(st, true);
+  const item = st.view[i];
+  if (item.submenu) return openSub(st, i, true);
+  const [msg, kind] = toastFor(st.t, item);
+  closeMenu(st.frame, true);
+  toast(msg, kind);
+}
+
+function onClick(e, st) {
+  const btn = e.target.closest('[role^="menuitem"]');
+  if (btn) pick(st, btn);
+}
+
+function onHover(e, st) {
+  if (isPhone(st.frame)) return;
+  const btn = e.target.closest('[role^="menuitem"]');
+  if (!btn || !st.el.contains(btn)) return;
+  const i = +btn.dataset.i;
+  if (st.view[i].submenu) { if (st.sub !== i) openSub(st, i, false); }
+  else if (st.sub >= 0) closeSub(st, false);
+}
+
+function onKey(e, st) {
+  if (e.ctrlKey || e.metaKey || e.altKey) return;
+  const panel = activePanel(st, e.target);
+  const rows = rowsOf(panel);
+  const at = rows.indexOf(document.activeElement);
+  const phoneSub = isPhone(st.frame) && st.sub >= 0;
+  const inSub = panel === st.subEl;
+  const current = rows[at];
+  const k = e.key;
+  const stop = () => { e.preventDefault(); e.stopPropagation(); };
+  if (k === 'ArrowDown') { stop(); focusRow(st, at < 0 ? 0 : at + 1, panel); }
+  else if (k === 'ArrowUp') { stop(); focusRow(st, at < 0 ? -1 : at - 1, panel); }
+  else if (k === 'Home') { stop(); focusRow(st, 0, panel); }
+  else if (k === 'End') { stop(); focusRow(st, -1, panel); }
+  else if (k === 'ArrowRight') {
+    if (current && current.hasAttribute('aria-haspopup') && !inSub) { stop(); openSub(st, +current.dataset.i, true); }
+    else stop();
+  } else if (k === 'Enter' || k === ' ') { stop(); if (current) pick(st, current); }
+  else if (k === 'ArrowLeft') { stop(); if (inSub || phoneSub) closeSub(st, true); }
+  else if (k === 'Escape') { stop(); if (inSub || phoneSub) closeSub(st, true); else closeMenu(st.frame, true); }
+  else if (k === 'Tab') { stop(); }
+  else if (k.length === 1 && /\S/.test(k)) {
+    const q = k.toLowerCase();
+    for (let n = 1; n <= rows.length; n++) {
+      const row = rows[(Math.max(at, -1) + n) % rows.length];
+      if (row.textContent.trim().toLowerCase().startsWith(q)) { stop(); row.focus({ preventScroll: true }); break; }
+    }
+  }
+}
+
+/* ---------- Opening from a card ---------- */
+function openAtPoint(frame, card, x, y, o = {}) {
+  const f = frame.getBoundingClientRect();
+  openMenu(frame, card.dataset.card, { x: x - f.left, y: y - f.top, ...o });
+}
+function openUnderCard(frame, card, o = {}) {
+  const r = card.getBoundingClientRect();
+  openAtPoint(frame, card, r.left + 16, r.bottom + 4, { focus: true, ...o });
+}
+
+function wireFrame(frame) {
+  let press = null;
+  let swallow = false;
+  frame.addEventListener('contextmenu', (e) => {
+    const card = e.target.closest('.kanban-card');
+    if (!card) return;
+    e.preventDefault();
+    if (swallow) return;
+    openAtPoint(frame, card, e.clientX, e.clientY, { focus: true });
+  });
+  frame.addEventListener('keydown', (e) => {
+    const card = e.target.closest && e.target.closest('.kanban-card');
+    if (!card || e.target !== card) return;
+    if (e.key === 'ContextMenu' || (e.key === 'F10' && e.shiftKey)) { e.preventDefault(); openUnderCard(frame, card); }
+  });
+  frame.addEventListener('pointerdown', (e) => {
+    if (!e.target.closest('.drop-menu') && menus.has(frame.id)) closeMenu(frame, false);
+    const card = e.target.closest('.kanban-card');
+    clearTimeout(press && press.timer);
+    swallow = false;
+    if (!card || e.button > 0 || !isPhone(frame)) return;
+    press = { x: e.clientX, y: e.clientY, timer: setTimeout(() => { swallow = true; openUnderCard(frame, card, { focus: false }); }, 500) };
+  });
+  const cancel = () => { if (press) clearTimeout(press.timer); };
+  frame.addEventListener('pointerup', cancel);
+  frame.addEventListener('pointercancel', cancel);
+  frame.addEventListener('pointermove', (e) => { if (press && Math.hypot(e.clientX - press.x, e.clientY - press.y) > 10) cancel(); });
+  frame.addEventListener('click', (e) => {
+    const card = e.target.closest('.kanban-card');
+    if (card) {
+      e.preventDefault();
+      if (swallow) { swallow = false; return; }
+      if (frame.hasAttribute('data-click-opens')) openUnderCard(frame, card, { focus: false });
+    } else if (e.target.closest('a[href="#"]')) e.preventDefault();
+  });
+}
+
+/* ---------- Frames, switches, demos ---------- */
+const frames = [...document.querySelectorAll('.frame')];
+function renderFrames() {
+  const open = [...menus.values()].map((st) => ({ frame: st.frame, code: st.t.code, sub: st.sub >= 0 ? st.items[st.sub].id : '' }));
+  for (const st of [...menus.values()]) closeMenu(st.frame, false);
+  for (const f of frames) f.innerHTML = FRAMES[f.id]();
+  return open;
+}
+function reopen(list) {
+  for (const { frame, code, sub } of list) openDemo(frame, code, sub);
+}
+function openDemo(frame, code, sub, edge) {
+  const card = frame.querySelector(`[data-card="${code}"]`);
+  if (!card) return;
+  const lanes = card.closest('.kanban-lanes');
+  if (isPhone(frame)) lanes.scrollLeft = card.closest('.kanban-column').offsetLeft - 14;
+  const c = card.getBoundingClientRect();
+  const f = frame.getBoundingClientRect();
+  const x = edge ? f.right - 12 : c.left + c.width * 0.45;
+  openAtPoint(frame, card, x, c.top + c.height * 0.55, { sub, focus: false });
+}
+
+let demo2 = { code: 'ABC-11', sub: 'lane' };
+function refresh() {
+  const open = renderFrames();
+  reopen(open);
+}
+function applyWidth(v) {
+  state.width = v;
+  const open = [...menus.values()].map((st) => st.frame.id);
+  for (const f of frames) if (f.hasAttribute('data-follows-width')) f.dataset.width = v;
+  const list = renderFrames();
+  reopen(list.filter((m) => open.includes(m.frame.id)));
+}
+
+document.querySelectorAll('input[name=width]').forEach((r) => r.addEventListener('change', () => applyWidth(r.value)));
+document.querySelectorAll('input[name=theme]').forEach((r) => r.addEventListener('change', () => { document.documentElement.dataset.theme = r.value; }));
+document.querySelectorAll('input[name=access]').forEach((r) => r.addEventListener('change', () => { state.writer = r.value === 'writer'; refresh(); }));
+document.querySelectorAll('input[name=sort]').forEach((r) => r.addEventListener('change', () => { state.planning = r.value === 'planning'; refresh(); }));
+
+const frame2 = document.getElementById('frame-2');
+const edgeBox = document.getElementById('edge');
+document.querySelectorAll('[data-sub]').forEach((b) => b.addEventListener('click', () => {
+  demo2 = { code: 'ABC-11', sub: b.dataset.sub };
+  openDemo(frame2, demo2.code, state.writer ? demo2.sub : '', edgeBox.checked);
+}));
+edgeBox.addEventListener('change', () => openDemo(frame2, demo2.code, state.writer ? demo2.sub : '', edgeBox.checked));
+
+for (const f of frames) { f.innerHTML = FRAMES[f.id](); wireFrame(f); }
+openDemo(document.getElementById('frame-1'), 'ABC-12', '');
+openDemo(frame2, 'ABC-11', 'lane');
+openDemo(document.getElementById('frame-4'), 'ABC-3', 'lane');
+
+const params = new URLSearchParams(location.search);
+if (params.get('theme')) document.documentElement.dataset.theme = params.get('theme');
+if (params.get('width')) applyWidth(params.get('width'));
+for (const n of ['theme', 'width', 'access', 'sort']) { const v = params.get(n); const r = v && document.querySelector(`input[name=${n}][value="${v}"]`); if (r) r.checked = true; }
+if (params.get('access') === 'viewer') { state.writer = false; refresh(); }
+if (params.get('sort') === 'priority') { state.planning = false; refresh(); }
+</script>
+</body>
+</html>

@@ -140,3 +140,11 @@ describe('a drag of an epic card', () => {
     expect(toasts()).toHaveLength(0);
   });
 });
+
+describe('the touch drag options', () => {
+  it('waits 150 ms and then 10 px of touch movement before a drag starts', () => {
+    created.length = 0;
+    mountSortable(document.createElement('div'));
+    expect(created[0].options).toMatchObject({ delay: 150, delayOnTouchOnly: true, fallbackTolerance: 10 });
+  });
+});

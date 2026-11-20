@@ -19,6 +19,7 @@ const GROUPS = [
       { keys: ['c'], label: 'New ticket', key: 'c', action: 'newTicket', write: true },
       { keys: ['←', '↑', '↓', '→'], label: 'Move between cards' },
       { keys: ['Alt', '←', '↑', '↓', '→'], label: 'Move the focused card', write: true },
+      { keys: ['Menu', 'or', 'Shift', 'F10'], label: "Open the focused card's menu" },
       { keys: ['Enter'], label: 'Open the focused ticket' },
       { keys: ['Esc'], label: 'Close the ticket or a dialog' },
       { keys: ['['], label: 'Toggle the sidebar', key: '[', action: 'sidebar' },

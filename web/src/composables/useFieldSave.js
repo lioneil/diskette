@@ -1,18 +1,8 @@
 import { onScopeDispose, watch } from 'vue';
+import { useFieldSaid } from '@/composables/useFieldSaid.js';
 
 // How long the arrow keys must be still before a stepped choice is saved, in milliseconds.
 const STEP_WAIT = 600;
-
-const VOWELS = ['a', 'e', 'i', 'o', 'u'];
-const article = (word) => (VOWELS.includes(word[0]) ? 'an' : 'a');
-
-const SAID = {
-  type: (code, key) => `${code} is now ${article(key)} ${key}`,
-  priority: (code, key) => `${code} priority set to ${key}`,
-  assignee: (code, key) => (key ? `${code} assigned to ${key}` : `${code} unassigned`),
-  sprint: (code, key) => (key ? `${code} added to ${key}` : `${code} taken out of its sprint`),
-  parent: (code, key) => (key ? `${code} parent set to ${key}` : `${code} has no parent`),
-};
 
 /**
  * Provides the saves of a ticket's single-choice fields: a choice picked from a menu is saved at once, and a choice
@@ -30,11 +20,13 @@ const SAID = {
  *   once the keys have been still for 600 ms, and the function that saves a stepped choice now.
  */
 export const useFieldSave = (ticket, writes) => {
+  const { said } = useFieldSaid();
+
   const pick = (field, key) => {
     const t = ticket();
     if (key === (t[field] || '')) return;
     if (field === 'column') writes.move(t.code, key, null);
-    else writes.setFields(t.code, { [field]: key }, SAID[field](t.code, key));
+    else writes.setFields(t.code, { [field]: key }, said(field, t.code, key));
   };
 
   // queued is { code, field, from, key }: the ticket the steps were made on, so a switch to another ticket cannot send
@@ -50,7 +42,7 @@ export const useFieldSave = (ticket, writes) => {
     writes.preview(q.code, { [q.field]: q.from });
     if (q.key === (q.from || '')) return;
     if (q.field === 'column') writes.move(q.code, q.key, null, keepalive);
-    else writes.setFields(q.code, { [q.field]: q.key }, SAID[q.field](q.code, q.key), keepalive);
+    else writes.setFields(q.code, { [q.field]: q.key }, said(q.field, q.code, q.key), keepalive);
   };
 
   const flushStep = () => flush(false);

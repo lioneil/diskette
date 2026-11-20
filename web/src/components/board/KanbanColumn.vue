@@ -88,6 +88,7 @@ useLaneSortable(useComponentElement(list));
         icon
         size="x-small"
         class="kanban-column-toggle"
+        data-column-toggle
         :aria-expanded="!collapsed"
         :aria-label="`${collapsed ? 'Expand' : 'Collapse'} ${title}`"
         @click="emit('toggle', column.name)"

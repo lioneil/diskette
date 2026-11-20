@@ -4,6 +4,15 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 vi.mock('@/composables/useTicketRoute.js', () => ({ useTicketRoute: () => ({ code: { value: '' }, open: () => {} }) }));
 
+const show = vi.fn();
+const menuCode = await vi.hoisted(async () => {
+  const { ref } = await import('vue');
+  return ref('');
+});
+vi.mock('@/composables/useTicketContextMenu.js', () => ({
+  useTicketContextMenu: () => ({ menuFor: () => ({ show }), isOpenFor: (code) => menuCode.value === code }),
+}));
+
 let app;
 let root;
 
@@ -62,5 +71,95 @@ describe('KanbanCard accessible name', () => {
   it('names an assignee the team does not have by handle and has no points text without points', async () => {
     await mount(ticket({ type: 'task', assignee: 'ghost' }));
     expect(accessibleName()).toBe('Task T-1 A title high assigned to ghost');
+  });
+});
+
+describe('KanbanCard context menu gestures', () => {
+  afterEach(() => {
+    app?.unmount();
+    root?.remove();
+    show.mockClear();
+  });
+
+  it("opens the card's menu at the pointer on a right click", async () => {
+    await mount(ticket({ type: 'task' }));
+    const card = root.querySelector('.kanban-card');
+    const event = new MouseEvent('contextmenu', { bubbles: true, cancelable: true, clientX: 120, clientY: 80 });
+    card.dispatchEvent(event);
+    expect(event.defaultPrevented).toBe(true);
+    expect(show).toHaveBeenCalledWith(card, card, { x: 120, y: 80 });
+  });
+
+  it('opens the menu under the card on the Menu key and on Shift+F10', async () => {
+    await mount(ticket({ type: 'task' }));
+    const card = root.querySelector('.kanban-card');
+    card.focus();
+    const menuKey = new KeyboardEvent('keydown', { key: 'ContextMenu', bubbles: true, cancelable: true });
+    card.dispatchEvent(menuKey);
+    expect(menuKey.defaultPrevented).toBe(true);
+    card.dispatchEvent(new KeyboardEvent('keydown', { key: 'F10', shiftKey: true, bubbles: true, cancelable: true }));
+    expect(show).toHaveBeenCalledTimes(2);
+    expect(show.mock.calls[0][0]).toBe(card);
+  });
+
+  it('ignores other keys', async () => {
+    await mount(ticket({ type: 'task' }));
+    const card = root.querySelector('.kanban-card');
+    for (const init of [{ key: 'Enter' }, { key: 'F10' }, { key: 'a', shiftKey: true }]) {
+      const e = new KeyboardEvent('keydown', { ...init, bubbles: true, cancelable: true });
+      card.dispatchEvent(e);
+      expect(e.defaultPrevented).toBe(false);
+    }
+    expect(show).not.toHaveBeenCalled();
+  });
+
+  it('keeps the ring class on the card while its menu is open and drops it when the menu closes', async () => {
+    menuCode.value = 'T-1';
+    await mount(ticket({ type: 'task' }));
+    const card = root.querySelector('.kanban-card');
+    expect(card.classList.contains('kanban-card-menu-open')).toBe(true);
+    menuCode.value = '';
+    await nextTick();
+    expect(card.classList.contains('kanban-card-menu-open')).toBe(false);
+    menuCode.value = 'T-2';
+    await nextTick();
+    expect(card.classList.contains('kanban-card-menu-open')).toBe(false);
+  });
+
+  describe('long press', () => {
+    const touch = (type, init) =>
+      new PointerEvent(type, { bubbles: true, cancelable: true, pointerType: 'touch', pointerId: 1, ...init });
+
+    afterEach(() => vi.useRealTimers());
+
+    it("opens the card's menu at the touch point after 500 ms of a still touch", async () => {
+      vi.useFakeTimers();
+      await mount(ticket({ type: 'task' }));
+      const card = root.querySelector('.kanban-card');
+      card.dispatchEvent(touch('pointerdown', { clientX: 40, clientY: 90 }));
+      vi.advanceTimersByTime(500);
+      expect(show).toHaveBeenCalledWith(card, card, { x: 40, y: 90 });
+    });
+
+    it('opens no menu when the touch moves 11 px first', async () => {
+      vi.useFakeTimers();
+      await mount(ticket({ type: 'task' }));
+      const card = root.querySelector('.kanban-card');
+      card.dispatchEvent(touch('pointerdown', { clientX: 40, clientY: 90 }));
+      card.dispatchEvent(touch('pointermove', { clientX: 40, clientY: 101 }));
+      vi.advanceTimersByTime(600);
+      expect(show).not.toHaveBeenCalled();
+    });
+
+    it('the click after a long press does not follow the link', async () => {
+      vi.useFakeTimers();
+      await mount(ticket({ type: 'task' }));
+      const card = root.querySelector('.kanban-card');
+      card.dispatchEvent(touch('pointerdown', { clientX: 40, clientY: 90 }));
+      vi.advanceTimersByTime(500);
+      const click = new MouseEvent('click', { bubbles: true, cancelable: true });
+      card.dispatchEvent(click);
+      expect(click.defaultPrevented).toBe(true);
+    });
   });
 });

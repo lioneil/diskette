@@ -76,6 +76,12 @@ describe('tokens', () => {
     expect(parts(toEl)).toEqual(['1', 'to', '9']);
   });
 
+  it('draws or as a word between keycaps', () => {
+    const el = mount(['Menu', 'or', 'Shift', 'F10']);
+    expect(keycaps(el)).toEqual(['Menu', 'Shift', 'F10']);
+    expect(words(el)).toEqual(['or']);
+  });
+
   it('keeps any other token verbatim and in order', () => {
     expect(keycaps(mount(['Shift', 'Esc', 'Enter']))).toEqual(['Shift', 'Esc', 'Enter']);
   });

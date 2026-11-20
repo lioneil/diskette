@@ -81,6 +81,8 @@ export const useLaneSortable = (list) => {
       animation: 150,
       delay: 150,
       delayOnTouchOnly: true,
+      // A touch drag waits for the same 10 px as the long press, so a touch that trembles less stays a press.
+      fallbackTolerance: 10,
       disabled: !canWrite.value,
       onStart,
       onMove,

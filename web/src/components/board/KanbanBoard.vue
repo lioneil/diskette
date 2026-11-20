@@ -7,6 +7,7 @@ import Button from '@/components/controls/Button.vue';
 import Flex from '@/components/containers/Flex.vue';
 import KanbanColumn from './KanbanColumn.vue';
 import ItemDetail from '@/components/ticket/ItemDetail.vue';
+import TicketContextMenu from '@/components/ticket/TicketContextMenu.vue';
 import Scrim from '@/components/containers/Scrim.vue';
 import { useComponentElement } from '@/composables/useComponentElement.js';
 import { useBoardFilters } from '@/composables/useBoardFilters.js';
@@ -53,6 +54,7 @@ const { onMoveKey } = useCardMoveKeys();
       />
     </Flex>
   </Flex>
+  <TicketContextMenu />
   <Teleport to="#overlays" defer>
     <Scrim v-if="code" clear @close="close" />
     <FadeTransition>
