@@ -19,6 +19,23 @@ import (
 	"github.com/lioneil/diskette/internal/store"
 )
 
+func TestMetaListsTheKeys(t *testing.T) {
+	for _, c := range []struct {
+		keys []string
+		want []any
+	}{
+		{nil, []any{"ABC"}},
+		{[]string{"ABC", "DEF", "GHI"}, []any{"ABC", "DEF", "GHI"}},
+	} {
+		_, h := openKeys(t, fstest.MapFS{}, c.keys...)
+		w := get(h, "/api/v1/meta")
+		meta, _ := decode(t, w.Body.Bytes()).(map[string]any)
+		if w.Code != http.StatusOK || meta["key"] != "ABC" || !reflect.DeepEqual(meta["keys"], c.want) {
+			t.Errorf("%v: %d %s", c.keys, w.Code, w.Body)
+		}
+	}
+}
+
 // decode reads one JSON value.
 func decode(t *testing.T, data []byte) any {
 	t.Helper()

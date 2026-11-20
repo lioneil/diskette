@@ -31,7 +31,7 @@ func (a *app) initCmd() *cobra.Command {
 			return nil
 		},
 	}
-	c.Flags().StringVar(&key, "key", "", "project key that prefixes every code, such as DEV")
+	c.Flags().StringVar(&key, "key", "", "the default key that new codes start with, such as DEV; list more under project.keys in .diskette/config.yml")
 	c.Flags().StringVar(&name, "name", "", "project name (default: the folder name)")
 	return c
 }

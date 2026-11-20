@@ -26,6 +26,12 @@ import (
 // that acts as claude.
 func connect(t *testing.T) (*domain.Service, *mcp.ClientSession) {
 	t.Helper()
+	return connectKeys(t)
+}
+
+// connectKeys is connect with the project's keys set to keys, or its one key when none are given.
+func connectKeys(t *testing.T, keys ...string) (*domain.Service, *mcp.ClientSession) {
+	t.Helper()
 	dir := t.TempDir()
 	if _, err := config.Init(dir, "ABC", "Shop"); err != nil {
 		t.Fatal(err)
@@ -38,6 +44,7 @@ func connect(t *testing.T) (*domain.Service, *mcp.ClientSession) {
 	if err != nil {
 		t.Fatal(err)
 	}
+	cfg.Project.Keys = keys
 	svc, err := domain.Open(cfg)
 	if err != nil {
 		t.Fatal(err)
@@ -166,6 +173,26 @@ func TestReadToolsReturnWhatTheCLIPrints(t *testing.T) {
 
 // must drops the tool error flag from call's results.
 func must(v any, _ bool) any { return v }
+
+func TestTicketCreateTakesAKeyOfTheProject(t *testing.T) {
+	_, cs := connectKeys(t, "ABC", "DEF")
+	for _, c := range []struct {
+		args map[string]any
+		code string
+	}{
+		{map[string]any{"title": "Second", "key": "DEF"}, "DEF-0001"},
+		{map[string]any{"title": "Default"}, "ABC-0001"},
+	} {
+		created, isError := call(t, cs, "ticket_create", c.args)
+		if m, _ := created.(map[string]any); isError || m["code"] != c.code {
+			t.Errorf("%v: %v", c.args, created)
+		}
+	}
+	got, isError := call(t, cs, "ticket_create", map[string]any{"title": "Stray", "key": "XYZ"})
+	if !isError || errorCode(got) != "validation" || !strings.Contains(fmt.Sprint(got), "XYZ is not a key of this project") {
+		t.Errorf("unknown key: %v", got)
+	}
+}
 
 func TestTheToolsAreNineteenAndNoneDeletes(t *testing.T) {
 	_, cs := connect(t)

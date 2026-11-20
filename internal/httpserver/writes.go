@@ -30,6 +30,7 @@ type createRequest struct {
 	Sprint   string `json:"sprint"`
 	Column   string `json:"column"`
 	Body     string `json:"body"`
+	Key      string `json:"key"`
 }
 
 // nullableInt is a JSON number that records whether it was sent and whether it was null.
@@ -164,7 +165,7 @@ func (s *Server) create(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	s.write(w, "", func() (int, any, error) {
-		t, err := s.svc.Create(domain.NewTicket{Title: in.Title, Type: in.Type, Priority: in.Priority, Assignee: in.Assignee, Parent: in.Parent, Points: in.Points, Sprint: in.Sprint, Column: in.Column, Body: in.Body})
+		t, err := s.svc.Create(domain.NewTicket{Title: in.Title, Type: in.Type, Priority: in.Priority, Assignee: in.Assignee, Parent: in.Parent, Points: in.Points, Sprint: in.Sprint, Column: in.Column, Body: in.Body, Key: in.Key})
 		return http.StatusCreated, t, err
 	})
 }

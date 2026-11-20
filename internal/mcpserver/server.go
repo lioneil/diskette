@@ -36,7 +36,7 @@ func New(svc *domain.Service, mu sync.Locker) *mcp.Server {
 	mcp.AddTool(s, &mcp.Tool{Name: "sprint_list", Description: "List the sprints with their state, dates and points.", Annotations: read}, h.sprintList)
 	mcp.AddTool(s, &mcp.Tool{Name: "sprint_get", Description: "Read a sprint, or current for the active one, with its goal, points, tickets and the hash sprint_edit needs.", Annotations: read}, h.sprintGet)
 	mcp.AddTool(s, &mcp.Tool{Name: "team_list", Description: "List the people and agents on the team, whose handles assignees and @mentions take.", Annotations: read}, h.teamList)
-	mcp.AddTool(s, &mcp.Tool{Name: "ticket_create", Description: "Create a ticket in the first column, or the one column names, with you as its reporter."}, h.ticketCreate)
+	mcp.AddTool(s, &mcp.Tool{Name: "ticket_create", Description: "Create a ticket under the default key, or the one key names, in the first column, or the one column names, with you as its reporter."}, h.ticketCreate)
 	mcp.AddTool(s, &mcp.Tool{Name: "ticket_update", Description: "Change a ticket's fields or body; a field left out is kept. Send the hash ticket_get returned as expected_hash. Send position to place the ticket at a 0-based place in its sprint, or in the backlog when it has none."}, h.ticketUpdate)
 	mcp.AddTool(s, &mcp.Tool{Name: "ticket_move", Description: "Move a ticket to a column, optionally to a 0-based place among the column's tickets. Moving it to archived is how a ticket is deleted."}, h.ticketMove)
 	mcp.AddTool(s, &mcp.Tool{Name: "ticket_comment", Description: "Add a comment by you to a ticket, optionally as a reply. Each @handle it mentions must be on the team."}, h.ticketComment)

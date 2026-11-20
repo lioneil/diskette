@@ -100,6 +100,32 @@ func TestAStaleEditGetsTheCurrentFile(t *testing.T) {
 	}
 }
 
+func TestACreateTakesAKeyOfTheProject(t *testing.T) {
+	_, h := openKeys(t, fstest.MapFS{}, "ABC", "DEF")
+	for _, c := range []struct {
+		body, code string
+	}{
+		{`{"title":"Second","key":"DEF"}`, "DEF-0001"},
+		{`{"title":"Default","key":""}`, "ABC-0001"},
+		{`{"title":"Left out"}`, "ABC-0002"},
+	} {
+		w := request(h, local, "POST", "/api/v1/tickets", c.body)
+		if made, _ := decode(t, w.Body.Bytes()).(map[string]any); w.Code != http.StatusCreated || made["code"] != c.code {
+			t.Errorf("%s: %d %s", c.body, w.Code, w.Body)
+		}
+	}
+	w := request(h, local, "POST", "/api/v1/tickets", `{"title":"Stray","key":"XYZ"}`)
+	var got struct {
+		Error struct{ Code, Message string }
+	}
+	if err := json.Unmarshal(w.Body.Bytes(), &got); err != nil {
+		t.Fatal(err)
+	}
+	if w.Code != http.StatusUnprocessableEntity || got.Error.Code != "validation" || got.Error.Message != "XYZ is not a key of this project" {
+		t.Errorf("unknown key: %d %s", w.Code, w.Body)
+	}
+}
+
 func TestBadWritesAreRefusedWithTheirStatus(t *testing.T) {
 	svc, h := open(t, fstest.MapFS{})
 	if _, err := svc.Create(domain.NewTicket{Title: "Cache the config"}); err != nil {
