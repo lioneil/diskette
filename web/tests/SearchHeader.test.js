@@ -189,6 +189,28 @@ describe('SearchHeader', () => {
     outside.remove();
   });
 
+  it('closes without moving focus when its query is emptied from outside while focus is elsewhere', async () => {
+    mount('pla');
+    const outside = document.createElement('button');
+    document.body.appendChild(outside);
+    outside.focus();
+    query.value = '';
+    await settle();
+    expect(input()).toBe(null);
+    expect(root().hasAttribute('data-open')).toBe(false);
+    expect(document.activeElement).toBe(outside);
+    outside.remove();
+  });
+
+  it('stays open when its query is emptied while focus is in the field', async () => {
+    mount('pla');
+    input().focus();
+    query.value = '';
+    await settle();
+    expect(input()).not.toBe(null);
+    expect(document.activeElement).toBe(input());
+  });
+
   it('stays open when focus leaves a field with text', async () => {
     mount();
     searchButton().click();

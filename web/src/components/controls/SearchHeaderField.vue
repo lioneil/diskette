@@ -23,11 +23,13 @@ const emit = defineEmits(['close']);
 const model = defineModel({ type: String, default: '' });
 
 const input = useTemplateRef('input');
-const { onKeydown, onClear, onFocusout, focus, magnifier } = useSearchHeaderField(model, input, (focusButton) =>
-  emit('close', focusButton),
+const { onKeydown, onClear, onFocusout, focus, hasFocus, magnifier } = useSearchHeaderField(
+  model,
+  input,
+  (focusButton) => emit('close', focusButton),
 );
 
-defineExpose({ focus, magnifier });
+defineExpose({ focus, hasFocus, magnifier });
 </script>
 
 <template>

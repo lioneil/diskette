@@ -10,8 +10,10 @@
  *   onClear: () => void,
  *   onFocusout: (e: FocusEvent) => void,
  *   focus: () => void,
+ *   hasFocus: () => boolean,
  *   magnifier: () => Element | null,
- * }} The keydown, clear and focusout handlers, and the actions that focus the input and find the magnifier.
+ * }} The keydown, clear and focusout handlers, and the actions that focus the input, tell whether focus is in the field
+ *   and find the magnifier.
  */
 export const useSearchHeaderField = (model, field, close) => {
   /** Escape empties the field and closes it; the key is claimed so the ticket drawer behind keeps its own Escape. */
@@ -39,11 +41,18 @@ export const useSearchHeaderField = (model, field, close) => {
   const focus = () => field.value?.$el.querySelector('input')?.focus();
 
   /**
+   * Tells whether focus is in the field, its input or its clear button.
+   *
+   * @returns {boolean} True when the focused element is inside the field.
+   */
+  const hasFocus = () => field.value?.$el.contains(document.activeElement) ?? false;
+
+  /**
    * Finds the magnifier icon.
    *
    * @returns {Element | null} The icon's element.
    */
   const magnifier = () => field.value?.$el.querySelector('svg') ?? null;
 
-  return { onKeydown, onClear, onFocusout, focus, magnifier };
+  return { onKeydown, onClear, onFocusout, focus, hasFocus, magnifier };
 };
