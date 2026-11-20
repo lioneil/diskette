@@ -19,6 +19,7 @@ import { useAvatar } from '@/composables/useAvatar.js';
 import { useComponentElement } from '@/composables/useComponentElement.js';
 import { useContextMenu } from '@/composables/useContextMenu.js';
 import { useFormat } from '@/composables/useFormat.js';
+import { useLongPress } from '@/composables/useLongPress.js';
 import { useTicketContextMenu } from '@/composables/useTicketContextMenu.js';
 import { useTicketRoute } from '@/composables/useTicketRoute.js';
 
@@ -35,6 +36,7 @@ const cardRef = useTemplateRef('card');
 const element = useComponentElement(cardRef);
 const { menuFor } = useTicketContextMenu();
 const { onContextmenu, onKeydown } = useContextMenu(() => menuFor(props.ticket.code), element);
+const longPress = useLongPress((point) => menuFor(props.ticket.code).show(element.value, element.value, point));
 
 const selected = computed(() => code.value === props.ticket.code);
 /** The ticket's points as a phrase, "1 point" or "3 points", for the badge's tooltip and the card's name. */
@@ -53,6 +55,12 @@ const pointsLabel = computed(() => count(props.ticket.points, 'point'));
       :data-card="ticket.code"
       @contextmenu="onContextmenu"
       @keydown="onKeydown"
+      @pointerdown="longPress.onPointerdown"
+      @pointermove="longPress.onPointermove"
+      @pointerup="longPress.onPointerup"
+      @pointercancel="longPress.onPointercancel"
+      @click.capture="longPress.onClickCapture"
+      @contextmenu.capture="longPress.onContextmenuCapture"
     >
       <Flex direction="column" gap="small">
         <Flex align="center" justify="space-between" gap="small" class="kanban-card-top">
@@ -109,6 +117,9 @@ const pointsLabel = computed(() => count(props.ticket.points, 'point'));
   text-align: left;
   text-decoration: none;
   cursor: pointer;
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
   box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
   transition:
     box-shadow var(--dur-instant) var(--ease),

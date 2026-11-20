@@ -108,4 +108,41 @@ describe('KanbanCard context menu gestures', () => {
     }
     expect(show).not.toHaveBeenCalled();
   });
+
+  describe('long press', () => {
+    const touch = (type, init) =>
+      new PointerEvent(type, { bubbles: true, cancelable: true, pointerType: 'touch', pointerId: 1, ...init });
+
+    afterEach(() => vi.useRealTimers());
+
+    it("opens the card's menu at the touch point after 500 ms of a still touch", async () => {
+      vi.useFakeTimers();
+      await mount(ticket({ type: 'task' }));
+      const card = root.querySelector('.kanban-card');
+      card.dispatchEvent(touch('pointerdown', { clientX: 40, clientY: 90 }));
+      vi.advanceTimersByTime(500);
+      expect(show).toHaveBeenCalledWith(card, card, { x: 40, y: 90 });
+    });
+
+    it('opens no menu when the touch moves 11 px first', async () => {
+      vi.useFakeTimers();
+      await mount(ticket({ type: 'task' }));
+      const card = root.querySelector('.kanban-card');
+      card.dispatchEvent(touch('pointerdown', { clientX: 40, clientY: 90 }));
+      card.dispatchEvent(touch('pointermove', { clientX: 40, clientY: 101 }));
+      vi.advanceTimersByTime(600);
+      expect(show).not.toHaveBeenCalled();
+    });
+
+    it('the click after a long press does not follow the link', async () => {
+      vi.useFakeTimers();
+      await mount(ticket({ type: 'task' }));
+      const card = root.querySelector('.kanban-card');
+      card.dispatchEvent(touch('pointerdown', { clientX: 40, clientY: 90 }));
+      vi.advanceTimersByTime(500);
+      const click = new MouseEvent('click', { bubbles: true, cancelable: true });
+      card.dispatchEvent(click);
+      expect(click.defaultPrevented).toBe(true);
+    });
+  });
 });
