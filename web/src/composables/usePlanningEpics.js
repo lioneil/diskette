@@ -6,7 +6,7 @@ import { PREFERENCES } from '@/preferences.js';
 
 // The viewer's choice for the Done heading is kept in this browser per project folder.
 const doneChoice = ref(false);
-// The text the card is searched by; it is not kept, so the card opens unsearched.
+// The text the card is searched by; it is not kept, so the card always opens with no search.
 const query = ref('');
 
 const { ordered, isResolved, isHidden } = useBoard();
