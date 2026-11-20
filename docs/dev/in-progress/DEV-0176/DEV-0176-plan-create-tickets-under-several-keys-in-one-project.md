@@ -111,11 +111,11 @@ A static page showing the New ticket modal with the Key field and the Settings l
 - Create: `docs/dev/in-progress/DEV-0176/progress/mockup/index.html`
 - Create: `docs/dev/in-progress/DEV-0176/progress/mockup/styles/` (copies of the board's stylesheets)
 
-- [ ] **Step 1: Copy the styles.** Copy the board's tokens and the styles of `Modal`, `ModalBody`, `ModalFooter`, `TextField`, `SelectField`, `Button`, `Grid` and the Settings card from `web/src` into `progress/mockup/styles/`, so the mockup looks like the board today.
-- [ ] **Step 2: Build the modal frames.** The New ticket modal as today (Title; Type and Priority; Lane and Assignee; Points and Sprint; Epic alone), and the same modal with keys DEV, ABC and PLATFORM01: Epic and Key share the last row, Key reads DEV. A third frame shows the Key menu open, DEV checked.
-- [ ] **Step 3: Add the switches.** A Compare to today switch that hides the Key field, a Light and Dark theme switch, and a 1440 px and 390 px width switch. At 390 px the rows stack in one column.
-- [ ] **Step 4: Build the Settings frame.** The This board card reading "Diskette, keys DEV (default) and ABC", and with the compare switch on, "Diskette, key DEV".
-- [ ] **Step 5: Hand it to the user.** Give the absolute path of `index.html`; nothing is committed, since `progress/` is ignored by git.
+- [x] **Step 1: Copy the styles.** Copy the board's tokens and the styles of `Modal`, `ModalBody`, `ModalFooter`, `TextField`, `SelectField`, `Button`, `Grid` and the Settings card from `web/src` into `progress/mockup/styles/`, so the mockup looks like the board today.
+- [x] **Step 2: Build the modal frames.** The New ticket modal as today (Title; Type and Priority; Lane and Assignee; Points and Sprint; Epic alone), and the same modal with keys DEV, ABC and PLATFORM01: Epic and Key share the last row, Key reads DEV. A third frame shows the Key menu open, DEV checked.
+- [x] **Step 3: Add the switches.** A Compare to today switch that hides the Key field, a Light and Dark theme switch, and a 1440 px and 390 px width switch. At 390 px the rows stack in one column.
+- [x] **Step 4: Build the Settings frame.** The This board card reading "Diskette, keys DEV (default) and ABC", and with the compare switch on, "Diskette, key DEV".
+- [x] **Step 5: Hand it to the user.** Give the absolute path of `index.html`; nothing is committed, since `progress/` is ignored by git.
 
 ### Testing
 
@@ -174,7 +174,7 @@ Every create path files under any of the project's keys, each key counts on its 
   func (c *Config) HasKey(key string) bool
   ```
 
-- [ ] **Step 1: Write the tests.**
+- [x] **Step 1: Write the tests.**
   - `TestKeysDefaultToTheProjectKey`: after `Init` with key DEV, `Keys` returns DEV alone, and `HasKey` accepts DEV and rejects ABC.
   - `TestKeysListEveryKeyInItsOrder`: a config with key DEV and keys ABC, DEV loads, and `Keys` returns ABC then DEV.
   - `TestValidateRejectsBadKeys`, a table whose messages are exact:
@@ -194,21 +194,21 @@ Every create path files under any of the project's keys, each key counts on its 
     pick another key, such as DEV
     ```
 
-- [ ] **Step 2: Run them, watch them fail.**
+- [x] **Step 2: Run them, watch them fail.**
 
   ```
   go test ./internal/config -run 'TestKeys|TestValidateRejectsBadKeys|TestInitRefusesSprint' -v
   ```
 
   Expect failures on the missing methods first; once `Keys` and `HasKey` exist as stubs returning nil and false, expect the assertions to fail.
-- [ ] **Step 3: Implement.** Add the field and the two methods. In `Validate`, after the `project.key` pattern check, refuse SPRINT for `project.key`, then for each entry of `project.keys` check the pattern, a repeat, SPRINT, and finally that `project.key` is listed; each message goes through `bad("project.keys", ...)` with the wording in Step 1. In `InitAt`, refuse SPRINT after the pattern check and before anything is written.
-- [ ] **Step 4: Run them, watch them pass,** then the whole package:
+- [x] **Step 3: Implement.** Add the field and the two methods. In `Validate`, after the `project.key` pattern check, refuse SPRINT for `project.key`, then for each entry of `project.keys` check the pattern, a repeat, SPRINT, and finally that `project.key` is listed; each message goes through `bad("project.keys", ...)` with the wording in Step 1. In `InitAt`, refuse SPRINT after the pattern check and before anything is written.
+- [x] **Step 4: Run them, watch them pass,** then the whole package:
 
   ```
   go test ./internal/config
   ```
 
-- [ ] **Step 5: Commit.**
+- [x] **Step 5: Commit.**
 
   ```
   git commit -m "feat: list several keys in a project's config"
@@ -245,7 +245,7 @@ Every create path files under any of the project's keys, each key counts on its 
   func WriteSequence(path, defaultKey string, order []string, counters map[string]int) error
   ```
 
-- [ ] **Step 1: Write the tests** in `internal/store/store_test.go`, one table test each:
+- [x] **Step 1: Write the tests** in `internal/store/store_test.go`, one table test each:
   - `TestReadSequence`: the file text, the default key, the counters:
 
     ```
@@ -266,20 +266,20 @@ Every create path files under any of the project's keys, each key counts on its 
     DEV [DEV ABC]   {OLD: 9, ABC: 1, DEV: 176}  -> "DEV 176\nABC 1\nOLD 9\n"
     ```
 
-- [ ] **Step 2: Run them against stubs that return nil, watch them fail.**
+- [x] **Step 2: Run them against stubs that return nil, watch them fail.**
 
   ```
   go test ./internal/store -run 'TestReadSequence|TestWriteSequence' -v
   ```
 
-- [ ] **Step 3: Implement** `internal/store/sequence.go`: read with `os.ReadFile`, treat `fs.ErrNotExist` as no counters, split each non-blank line with `strings.Fields`; one field is a bare number for `defaultKey`, two fields are a key and a number. Write with `Write(path, data, "")`.
-- [ ] **Step 4: Run them, watch them pass.**
+- [x] **Step 3: Implement** `internal/store/sequence.go`: read with `os.ReadFile`, treat `fs.ErrNotExist` as no counters, split each non-blank line with `strings.Fields`; one field is a bare number for `defaultKey`, two fields are a key and a number. Write with `Write(path, data, "")`.
+- [x] **Step 4: Run them, watch them pass.**
 
   ```
   go test ./internal/store
   ```
 
-- [ ] **Step 5: Commit.**
+- [x] **Step 5: Commit.**
 
   ```
   git commit -m "feat: read and write a counter per key in the sequence file"
@@ -321,7 +321,7 @@ Every create path files under any of the project's keys, each key counts on its 
   func (s *Service) checkKey(key string) error
   ```
 
-- [ ] **Step 1: Write the tests** in `internal/domain/domain_test.go`. The `setup` helper makes a project with key ABC; a two-key test then sets the keys:
+- [x] **Step 1: Write the tests** in `internal/domain/domain_test.go`. The `setup` helper makes a project with key ABC; a two-key test then sets the keys:
 
   ```go
   s.cfg.Project.Keys = []string{"ABC", "DEV"}
@@ -346,14 +346,14 @@ Every create path files under any of the project's keys, each key counts on its 
   - `TestMintSkipsCodesInUseUnderItsKey`: with keys ABC and DEV, a hand-written ABC-0003 (through `writeFile`), then two ABC creates give ABC-0001 and ABC-0002, a third gives ABC-0004.
   - `TestRenumberKeepsAProjectKey`: with keys ABC and DEV, two ticket files share DEV-0005 and DEV's counter is 5; the doctor fix through the service renumbers the later one to DEV-0006. Mirror `TestDoctorRenumbersTheLaterDuplicate`.
   - `TestRenumberGivesAForeignKeyTheDefault`: a hand-written XYZ-0001, renumbered through `Renumber`, takes an ABC code.
-- [ ] **Step 2: Run them, watch them fail.**
+- [x] **Step 2: Run them, watch them fail.**
 
   ```
   go test ./internal/domain -run 'TestCreateUnderEachKey|TestCreateKeepsABare|TestCreateRefusesAKey|TestMintSkips|TestRenumberKeeps|TestRenumberGivesAForeign' -v
   ```
 
   Expect the codes and the refusal assertions to fail; a compile error on the missing `Key` field does not count, so add the field first.
-- [ ] **Step 3: Implement.** In `Create`, an empty key becomes the default key beside the other defaults, and `checkKey` joins the `first` list, so the refusal comes before the counter is read. `checkKey` returns a `fail.Validation` error with this message, and the one-key or the several-key hint, the keys joined with " and ":
+- [x] **Step 3: Implement.** In `Create`, an empty key becomes the default key beside the other defaults, and `checkKey` joins the `first` list, so the refusal comes before the counter is read. `checkKey` returns a `fail.Validation` error with this message, and the one-key or the several-key hint, the keys joined with " and ":
 
   ```
   XYZ is not a key of this project
@@ -362,13 +362,13 @@ Every create path files under any of the project's keys, each key counts on its 
   ```
 
   `mint` reads the counters with `ReadSequence`, passing the default key, and returns its error; it steps the key's counter until the index finds the code free, stores it, and writes the counters with `WriteSequence`, passing the default key and `Keys` as the order. In `renumber`, the old code's key is the text before its first hyphen (`strings.Cut`); the default key takes its place when `HasKey` rejects it, and `freeCode` passes it to `mint`.
-- [ ] **Step 4: Run them, watch them pass,** then the package:
+- [x] **Step 4: Run them, watch them pass,** then the package:
 
   ```
   go test ./internal/domain
   ```
 
-- [ ] **Step 5: Commit.**
+- [x] **Step 5: Commit.**
 
   ```
   git commit -m "feat: create and renumber tickets under any of the project's keys"
@@ -398,7 +398,7 @@ Every create path files under any of the project's keys, each key counts on its 
 
 - Produces: `sequence` reports one problem per low key; `raise(cfg, code)` sets the counter of the code's key.
 
-- [ ] **Step 1: Write the test** `TestSequenceIsCheckedAndRaisedPerKey`, mirroring `TestFixMergesASplitRaisesTheSequenceAndRepairsALink`: a config with keys ABC and DEV, tickets ABC-0002, ABC-0009 and DEV-0012, and `.diskette/sequence` reading:
+- [x] **Step 1: Write the test** `TestSequenceIsCheckedAndRaisedPerKey`, mirroring `TestFixMergesASplitRaisesTheSequenceAndRepairsALink`: a config with keys ABC and DEV, tickets ABC-0002, ABC-0009 and DEV-0012, and `.diskette/sequence` reading:
 
   ```
   ABC 2
@@ -413,13 +413,13 @@ Every create path files under any of the project's keys, each key counts on its 
   ```
 
   After `Fix`, the messages include "raised ABC to 9" and "raised DEV to 12", the file reads "ABC 9" and "DEV 12" on two lines, and a second check finds no `sequence` problem.
-- [ ] **Step 2: Run it, watch it fail.**
+- [x] **Step 2: Run it, watch it fail.**
 
   ```
   go test ./internal/health -run TestSequenceIsCheckedAndRaisedPerKey -v
   ```
 
-- [ ] **Step 3: Implement.** `sequence` reads the counters with `ReadSequence`, ignoring its error as today's `strconv.Atoi` error is ignored, takes `s.codes()` once, and for each key in `Keys()` compares `highest(key, codes)` with the key's counter. With one key the message stays as today; with several it names the key:
+- [x] **Step 3: Implement.** `sequence` reads the counters with `ReadSequence`, ignoring its error as today's `strconv.Atoi` error is ignored, takes `s.codes()` once, and for each key in `Keys()` compares `highest(key, codes)` with the key's counter. With one key the message stays as today; with several it names the key:
 
   ```
   .diskette/sequence is 170, below DEV-0176
@@ -427,13 +427,13 @@ Every create path files under any of the project's keys, each key counts on its 
   ```
 
   `raise` takes the key as the text before the last hyphen of the code, reads the counters, sets that key, and writes them with `WriteSequence`, passing the default key and `Keys` as the order; its message stays "raised to N" with one key and reads "raised ABC to N" with several.
-- [ ] **Step 4: Run it, watch it pass,** with the existing one-key tests unchanged:
+- [x] **Step 4: Run it, watch it pass,** with the existing one-key tests unchanged:
 
   ```
   go test ./internal/health ./internal/domain
   ```
 
-- [ ] **Step 5: Commit.**
+- [x] **Step 5: Commit.**
 
   ```
   git commit -m "feat: check and raise each key's counter"
@@ -462,7 +462,7 @@ Every create path files under any of the project's keys, each key counts on its 
 
 - Produces: `Run` accepts a tracker prefix that `HasKey` accepts; `plan.sequence` raises that key's counter.
 
-- [ ] **Step 1: Write the tests,** with the `tree` helper.
+- [x] **Step 1: Write the tests,** with the `tree` helper.
   - `TestImportAcceptsAnyProjectKey`: a project made with `config.Init` and key DEV, its config given keys DEV and ABC, a tracker under `docs/dev/` with `backlog/ABC-0001-first.md` and `todo/ABC-0002-second.md` (frontmatter title only) and `docs/dev/_sequence` reading 7. `Run(dir)` succeeds, both tickets are listed under their ABC codes, and `.diskette/sequence` reads "DEV 0" and "ABC 7" on two lines.
   - `TestImportRefusesAPrefixOutsideTheKeys`, mirroring `TestImportRefusesBeforeWritingAnything`: the same tracker in a project with keys DEV and XYZ is refused with the message below, and the tracker files have not moved.
 
@@ -470,13 +470,13 @@ Every create path files under any of the project's keys, each key counts on its 
     the project keys are DEV and XYZ but the tracker codes start with ABC
     ```
 
-- [ ] **Step 2: Run them, watch them fail.**
+- [x] **Step 2: Run them, watch them fail.**
 
   ```
   go test ./internal/importer -run 'TestImportAcceptsAnyProjectKey|TestImportRefusesAPrefixOutsideTheKeys' -v
   ```
 
-- [ ] **Step 3: Implement.** In `Run`, the equality check with the default key becomes a `HasKey` check of the tracker's prefix; with one key the message stays as today, and with several it names the keys, joined with " and ":
+- [x] **Step 3: Implement.** In `Run`, the equality check with the default key becomes a `HasKey` check of the tracker's prefix; with one key the message stays as today, and with several it names the keys, joined with " and ":
 
   ```
   the project key is DEV but the tracker codes start with XYZ
@@ -484,13 +484,13 @@ Every create path files under any of the project's keys, each key counts on its 
   ```
 
   `plan.sequence` keeps its maximum of the tracker codes and `_sequence`, adds the key's current counter from `ReadSequence`, and writes the counters with `WriteSequence`, passing the default key and `Keys` as the order.
-- [ ] **Step 4: Run them, watch them pass.**
+- [x] **Step 4: Run them, watch them pass.**
 
   ```
   go test ./internal/importer
   ```
 
-- [ ] **Step 5: Commit.**
+- [x] **Step 5: Commit.**
 
   ```
   git commit -m "feat: import a tracker under any of the project's keys"
@@ -528,25 +528,25 @@ Every create path files under any of the project's keys, each key counts on its 
   Keys []string `json:"keys"`
   ```
 
-- [ ] **Step 1: Wire the CLI.** `diskette new` gains the flag, and `diskette init`'s `--key` help changes:
+- [x] **Step 1: Wire the CLI.** `diskette new` gains the flag, and `diskette init`'s `--key` help changes:
 
   ```go
   f.StringVar(&in.Key, "key", "", "the key the code starts with, one of project.keys in .diskette/config.yml (default project.key)")
   c.Flags().StringVar(&key, "key", "", "the default key that new codes start with, such as DEV; list more under project.keys in .diskette/config.yml")
   ```
 
-- [ ] **Step 2: Wire MCP.** `createInput` gains `Key`, `ticketCreate` passes it to `Create`, and the `ticket_create` description in `internal/mcpserver/server.go` reads:
+- [x] **Step 2: Wire MCP.** `createInput` gains `Key`, `ticketCreate` passes it to `Create`, and the `ticket_create` description in `internal/mcpserver/server.go` reads:
 
   ```
   Create a ticket under the default key, or the one key names, in the first column, or the one column names, with you as its reporter.
   ```
 
-- [ ] **Step 3: Wire the API.** `createRequest` gains `Key`, `create` passes it to `Create`, and the meta handler fills `Keys` from the config's `Keys`.
-- [ ] **Step 4: Write the tests.**
+- [x] **Step 3: Wire the API.** `createRequest` gains `Key`, `create` passes it to `Create`, and the meta handler fills `Keys` from the config's `Keys`.
+- [x] **Step 4: Write the tests.**
   - In `internal/mcpserver/server_test.go`, beside the `ticket_create` call: with keys set on the test project, a create with key set to the second key returns that key's code, one with no key returns the default key's code, and one with key XYZ is an error whose text holds "XYZ is not a key of this project".
-  - In `internal/httpserver/writes_test.go`: a POST to the tickets route with key set to the second key answers 201 with that key's code; with an empty key, the default key's code; with key XYZ, 400 with code validation and the message "XYZ is not a key of this project".
+  - In `internal/httpserver/writes_test.go`: a POST to the tickets route with key set to the second key answers 201 with that key's code; with an empty key, the default key's code; with key XYZ, 422 with code validation and the message "XYZ is not a key of this project" (`status` in `internal/httpserver/server.go` maps a validation error to 422).
   - In `internal/httpserver/api_test.go`, `TestMetaListsTheKeys`: the meta route answers with key and keys, the keys in their listed order, and keys holds the one key for a project without `project.keys`.
-- [ ] **Step 5: Run them, watch them pass, then everything.**
+- [x] **Step 5: Run them, watch them pass, then everything.**
 
   ```
   go test ./internal/mcpserver ./internal/httpserver
@@ -555,7 +555,7 @@ Every create path files under any of the project's keys, each key counts on its 
   ```
 
   Covered by: the tests in Step 4 and the Manual below.
-- [ ] **Step 6: Commit.**
+- [x] **Step 6: Commit.**
 
   ```
   git commit -m "feat: take a ticket's key from the CLI, MCP and the API"
@@ -563,9 +563,17 @@ Every create path files under any of the project's keys, each key counts on its 
 
 ### Testing
 
-- [ ] **Unit** · `internal/config/config_test.go` (keys, refusals, SPRINT), `internal/store/store_test.go` (both formats), `internal/domain/domain_test.go` (create, mint, renumber per key), `internal/health/health_test.go` (check and fix per key), `internal/importer/importer_test.go` (import under a second key and the refusal).
-- [ ] **Feature** · `internal/mcpserver/server_test.go` and `internal/httpserver/writes_test.go` (create with a key, no key and an unknown key), `internal/httpserver/api_test.go` (meta keys); then `go vet ./...`, the gofmt check and `go test ./...` all clean.
-- [ ] **Verification** · Spec VP-1, VP-2, VP-3, VP-4, VP-5, VP-6 and VP-7, each ticked only when its Verified when holds (the `verification` skill).
+- [x] **Unit** · `internal/config/config_test.go` (keys, refusals, SPRINT), `internal/store/store_test.go` (both formats), `internal/domain/domain_test.go` (create, mint, renumber per key), `internal/health/health_test.go` (check and fix per key), `internal/importer/importer_test.go` (import under a second key and the refusal).
+- [x] **Feature** · `internal/mcpserver/server_test.go` and `internal/httpserver/writes_test.go` (create with a key, no key and an unknown key), `internal/httpserver/api_test.go` (meta keys); then `go vet ./...`, the gofmt check and `go test ./...` all clean.
+- [x] **Verification** · Spec VP-1, VP-2, VP-3, VP-4, VP-5, VP-6 and VP-7, each ticked only when its Verified when holds (the `verification` skill).
+  - Ran 2026-11-20: gofmt clean, go vet clean, `go test -count=1 ./...` 14 of 14 packages ok; the Manual driven end to end, all 21 steps as written, with step 8's exit code corrected to 2.
+  - AC-1, AC-2: pass (VP-1); AC-3: pass (VP-1, by `TestValidateRejectsBadKeys`); AC-4, AC-5: pass (VP-1)
+  - AC-6, AC-7, AC-11, AC-12, AC-29: pass (VP-2, VP-3)
+  - AC-8, AC-9, AC-10: pass (VP-3; MCP by `TestTicketCreateTakesAKeyOfTheProject`)
+  - AC-13, AC-14, AC-15: pass (VP-4)
+  - AC-16, AC-17: pass (VP-5)
+  - AC-18, AC-19: pass (VP-6)
+  - AC-20, AC-21, AC-30: pass (VP-7)
 
 ##### Manual *(covers VP-1, VP-2, VP-3, VP-4, VP-5, VP-6, VP-7)*
 
@@ -619,7 +627,7 @@ Every create path files under any of the project's keys, each key counts on its 
    /tmp/diskette new "Typo" --key XYZ
    ```
 
-8. Expect exit code 1, this output, the sequence unchanged, and three tickets when you list them:
+8. Expect exit code 2 (a validation error), this output, the sequence unchanged, and three tickets when you list them:
 
    ```
    error: XYZ is not a key of this project

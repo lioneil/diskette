@@ -176,7 +176,7 @@ A static mockup of the New ticket modal with the Key field, at 1440 px and 390 p
 
 - **Preconditions:** a scratch project made with `diskette init` and the key DEV, and a copy whose `project.keys` lists DEV and ABC.
 - **Expectations:** the meta route reports the keys; each bad `project.keys` and each SPRINT key is refused with its message; `diskette init` with the key SPRINT makes nothing.
-- **Verified when:** the meta route returns key DEV and keys holding DEV alone for the first project, and keys DEV then ABC for the second; every refusal prints the message the criterion names and exits 1.
+- **Verified when:** the meta route returns key DEV and keys holding DEV alone for the first project, and keys DEV then ABC for the second; every refusal prints the message the criterion names and exits 2.
 
 ### VP-2: Create from the CLI (covers AC-6, AC-7, AC-11, AC-12, AC-29)
 
@@ -235,3 +235,4 @@ A static mockup of the New ticket modal with the Key field, at 1440 px and 390 p
 ## Amendments
 
 - 2026-11-20, planning: VP-3 and VP-8 changed from "served with `diskette serve --allow-writes`" to "served with `diskette serve`". The flag opens writes to other devices only together with `--host`; this machine writes without it.
+- 2026-11-20, implementation: VP-1 changed from "exits 1" to "exits 2". `ExitCode` in `internal/fail/fail.go` gives every validation error exit code 2.
