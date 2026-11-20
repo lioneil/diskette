@@ -1,4 +1,4 @@
-import { nextTick, onScopeDispose, ref, shallowRef } from 'vue';
+import { nextTick, onScopeDispose, ref, shallowRef, watch } from 'vue';
 import IconArchive from '@/components/icons/IconArchive.vue';
 import IconArrowUpDown from '@/components/icons/IconArrowUpDown.vue';
 import IconColumns3 from '@/components/icons/IconColumns3.vue';
@@ -35,20 +35,20 @@ const cardSelector = (code) => `[data-card="${CSS.escape(code)}"]`;
  * pick of the value a ticket already has sends no request. After a move the card has focus in its new place; after an
  * archive or a delete the next card in the lane has it, else the previous, else the lane's fold button.
  *
- * @param {import('vue').Ref<{ show: (el: globalThis.HTMLElement, from?: globalThis.HTMLElement, at?: { x: number, y: number } | null) => Promise<void>, open: boolean } | null> | null} [menu] - The ref of the `DropMenu`, given by
+ * @param {import('vue').Ref<{ show: (el: globalThis.HTMLElement, from?: globalThis.HTMLElement, at?: { x: number, y: number } | null) => Promise<void>, open: boolean, hide: () => void } | null> | null} [menu] - The ref of the `DropMenu`, given by
  *   the component that holds the menu so cards can open it.
  * @returns {{
  *   items: (code: string) => object[],
  *   pick: (key: string) => void,
  *   current: import('vue').Ref<string>,
- *   register: (menu: import('vue').Ref<{ show: (el: globalThis.HTMLElement, from?: globalThis.HTMLElement, at?: { x: number, y: number } | null) => Promise<void>, open: boolean } | null>) => void,
+ *   register: (menu: import('vue').Ref<{ show: (el: globalThis.HTMLElement, from?: globalThis.HTMLElement, at?: { x: number, y: number } | null) => Promise<void>, open: boolean, hide: () => void } | null>) => void,
  *   showFor: (code: string, el: HTMLElement, opener?: HTMLElement, at?: { x: number, y: number } | null) => void,
  *   menuFor: (code: string) => { show: (el: HTMLElement, opener?: HTMLElement, at?: { x: number, y: number } | null) => void },
  * }} The `DropMenu` items for a ticket (none for a code the board lacks), the handler for a picked key, the code the
  *   menu is for, the registration of the menu component, and the ways a card opens the menu.
  */
 export const useTicketContextMenu = (menu = null) => {
-  const { tickets, ordered, columns } = useBoard();
+  const { tickets, ordered, columns, isHidden } = useBoard();
   const { isOnBoard } = useBoardEpics();
   const { canWrite, meta } = useMeta();
   const { sortLabel } = useBoardSort();
@@ -59,7 +59,7 @@ export const useTicketContextMenu = (menu = null) => {
   const writes = useTicketWrites();
   const { confirmArchive, confirmDelete } = useTicketRemoval(writes);
   const { copyTicketLink, copyPath } = useClipboard();
-  const { open } = useTicketRoute();
+  const { open, code: routeCode } = useTicketRoute();
 
   const cardOf = (code) => tickets.value.find((t) => t.code === code);
 
@@ -214,7 +214,20 @@ export const useTicketContextMenu = (menu = null) => {
     registered.value?.value?.show(el, opener, at);
   };
 
-  if (menu) register(menu);
+  if (menu) {
+    register(menu);
+    // The menu closes when its ticket is deleted or sits in a lane the board hides, and when a ticket opens in the drawer.
+    watch(
+      () => {
+        const card = cardOf(current.value);
+        return !card || isHidden(card.column);
+      },
+      (gone) => {
+        if (gone) menu.value?.hide();
+      },
+    );
+    watch(routeCode, () => menu.value?.hide());
+  }
 
   const menuFor = (code) => ({ show: (el, opener, at) => showFor(code, el, opener, at) });
 
