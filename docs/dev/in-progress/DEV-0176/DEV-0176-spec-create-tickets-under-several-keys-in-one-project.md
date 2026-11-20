@@ -6,7 +6,7 @@ A project can list several keys, such as DEV and ABC, with one of them the defau
 
 - **The key is picked per ticket, for any purpose.** Whoever files the ticket picks its key; diskette does not ask what a key stands for. Rejected: a key that follows the ticket's type through a type-to-key map, which ties every key to one use.
 - **`project.key` stays the default, and `project.keys` lists every key.** When `project.keys` is absent, the keys are `[project.key]`, so every existing config stays valid. Rejected: a list of the extra keys only, which reads as if those were all the keys.
-- **One counter per key, in the one `.diskette/sequence` file.** A bare number, today's format, is the counter of `project.key`. Once a second key has a counter, the file holds one `KEY N` line per key, so changing the default later points no counter at the wrong key. Rejected: one file per key (`.diskette/sequence-ABC`), where changing the default makes `.diskette/sequence` count a different key; and one shared counter (DEV-0176, then ABC-0177), which leaves gaps in every key and clashes with imported codes.
+- **One counter per key, in the one `.diskette/sequence` file.** A bare number, today's format, is the counter of `project.key`. Once the project lists a second key, the file holds one `KEY N` line per key from its next write, so changing the default later points no counter at the wrong key. Rejected: one file per key (`.diskette/sequence-ABC`), where changing the default makes `.diskette/sequence` count a different key; and one shared counter (DEV-0176, then ABC-0177), which leaves gaps in every key and clashes with imported codes.
 - **SPRINT is refused as a key.** Sprint codes use the `SPRINT-` prefix (`SprintPrefix` in `internal/store/sprint.go`), so a ticket key of SPRINT would make codes such as SPRINT-0005 name a ticket and a sprint at once.
 - **No key filter.** The board and the Planning page search match the code (`matchesText` in `web/src/composables/useTicketMatch.js`), so searching `ABC-` narrows either to one key. `diskette list` gains no key term.
 - **The modal starts at the default key on each open.** It remembers no last key, as it remembers no last type.
@@ -49,8 +49,8 @@ A project can list several keys, such as DEV and ABC, with one of them the defau
 - AC-11: If a create names a key that is not one of the project's keys, then the CLI, the MCP tool and the API shall refuse it with the message "ABC is not a key of this project" and a hint that names the project's keys and `project.keys` in `.diskette/config.yml`. (US-5)
 - AC-12: When a ticket is created under a key, diskette shall give it the first code above that key's counter that no ticket uses, and store that number as the key's counter. (US-2, US-3, US-4)
 - AC-13: Diskette shall read a bare number in `.diskette/sequence` as the counter of `project.key`. (US-1)
-- AC-14: While `.diskette/sequence` holds a counter for `project.key` only, diskette shall write it as a bare number followed by a newline, as today. (US-1)
-- AC-15: When a counter for a key other than `project.key` is stored, diskette shall write `.diskette/sequence` as one `KEY N` line per key, the project's keys first in their listed order. (US-1)
+- AC-14: While the project has one key and `.diskette/sequence` holds a counter for that key only, diskette shall write it as a bare number followed by a newline, as today. (US-1)
+- AC-15: While the project has more than one key, or `.diskette/sequence` holds a counter for a key other than `project.key`, diskette shall write `.diskette/sequence` as one `KEY N` line per key, the project's keys first in their listed order. (US-1)
 - AC-16: When `diskette check` runs, it shall report a `sequence` problem for each key whose counter is below that key's highest `KEY-<digits>` code. (US-7)
 - AC-17: When `diskette doctor --fix` repairs a `sequence` problem, it shall raise only that key's counter, to the number of the code the problem names. (US-7)
 - AC-18: When `diskette renumber` gives a new code to a ticket whose key is one of the project's keys, it shall take that key's next code. (US-7)
@@ -66,6 +66,7 @@ A project can list several keys, such as DEV and ABC, with one of them the defau
 - AC-28: When a ticket is created under a key other than the default from the CLI, the board shall show its card without a reload. (US-2)
 - AC-29: If a create is refused for its key, then diskette shall leave the ticket files and `.diskette/sequence` as they were. (US-5)
 - AC-30: When `diskette import` imports tickets under one of the project's keys, it shall raise that key's counter to the highest of its imported codes and the tracker's `_sequence`. (US-6)
+- AC-31: If `.diskette/sequence` holds a line that is neither a bare number nor a `KEY N` line, then `diskette check` shall read every counter as 0 and report a `sequence` problem for each key with codes, as it did before keys. (US-7)
 
 ## Design
 
@@ -77,7 +78,7 @@ Tests extend `internal/config/config_test.go`: a config without `keys`, one with
 
 ### Sequence file
 
-One helper reads and writes `.diskette/sequence` for every caller, so the format is parsed in one place. Reading returns a counter per key: a bare number counts for `project.key` (AC-13), and a `KEY N` line counts for that key. A missing file or a missing key reads as 0, since minting already skips codes in use. A line that is neither form is an error naming the file, as `mint` reports an unreadable number today. Writing keeps the bare number while the only counter is `project.key`'s (AC-14), and otherwise writes one `KEY N` line per key: the project's keys in their listed order, then any other key the file held, in alphabetical order, so a key taken out of the config keeps its counter for when it returns (AC-15).
+One helper reads and writes `.diskette/sequence` for every caller, so the format is parsed in one place. Reading returns a counter per key: a bare number counts for `project.key` (AC-13), and a `KEY N` line counts for that key. A missing file or a missing key reads as 0, since minting already skips codes in use. A line that is neither form is an error naming the file, as `mint` reports an unreadable number today. Writing keeps the bare number while the project has one key and the only counter is its own (AC-14), and otherwise writes one `KEY N` line per key (AC-15): the project's keys in their listed order, then any other key the file held, in alphabetical order, so a key taken out of the config keeps its counter for when it returns. A bare number is read as the counter of `project.key`, so a default changed in the same edit that adds the second key takes over the old default's count; once the file has been written with several keys, every counter names its key.
 
 The callers are `mint` in `internal/domain/create.go`, `sequence` and `highest` in `internal/health/health.go`, `raise` in `internal/health/fix.go`, the importer's `sequence` in `internal/importer/importer.go`, and `InitAt`, which keeps writing `0`.
 
@@ -110,7 +111,7 @@ Tests extend the renumber tests: a duplicate under a second key, and a foreign k
 
 ### Check and fix
 
-The `sequence` check in `internal/health/health.go` runs `highest` once per key in `Keys` and reports each key whose counter is below its highest code (AC-16). With one key the message stays as today, and with several it names the key:
+The `sequence` check in `internal/health/health.go` runs `highest` once per key in `Keys` and reports each key whose counter is below its highest code (AC-16). A file with an unreadable line reads as no counters, so every key with codes is reported and the fix rewrites the file from its readable lines (AC-31); any other read error is returned, as before. With one key the message stays as today, and with several it names the key:
 
 ```
 .diskette/sequence is 170, below DEV-0176
@@ -136,6 +137,7 @@ Tests extend the importer tests: an import whose prefix is a second key, and the
 
 ### CLI, MCP and API
 
+- The short description of `diskette new` reads "Create a ticket under the default key, or the one --key names, in the first column, or the one --column names".
 - `diskette new` gains `--key`, and `diskette init`'s `--key` help changes; the help lines read, in that order:
 
   ```
@@ -196,11 +198,11 @@ A static mockup of the New ticket modal with the Key field, at 1440 px and 390 p
 - **Expectations:** the one-key project keeps a bare number after a create; the first create under ABC rewrites the file in the keyed form, the project's keys in order.
 - **Verified when:** the one-key file reads 177 and a newline after one create, and the two-key file reads "DEV 176" then "ABC 1" after an ABC create; the sequence helper's tests pass.
 
-### VP-5: Check and fix (covers AC-16, AC-17)
+### VP-5: Check and fix (covers AC-16, AC-17, AC-31)
 
 - **Preconditions:** the two-key project with ABC-0012 on disk and a sequence holding "DEV 2" and "ABC 3".
 - **Expectations:** the check reports ABC's counter only; the fix raises ABC and keeps DEV.
-- **Verified when:** `diskette check` prints one `sequence` problem naming ABC-0012 and exits 1, and after `diskette doctor --fix` the sequence holds "DEV 2" and "ABC 12" and `diskette check` prints "no problems".
+- **Verified when:** `diskette check` prints one `sequence` problem naming ABC-0012 and exits 1, and after `diskette doctor --fix` the sequence holds "DEV 2" and "ABC 12" and `diskette check` prints "no problems"; and a sequence file holding git conflict markers is reported by `diskette check` and rewritten by `diskette doctor --fix`, after which `diskette new` succeeds.
 
 ### VP-6: Renumber keeps the key (covers AC-18, AC-19)
 
@@ -236,3 +238,5 @@ A static mockup of the New ticket modal with the Key field, at 1440 px and 390 p
 
 - 2026-11-20, planning: VP-3 and VP-8 changed from "served with `diskette serve --allow-writes`" to "served with `diskette serve`". The flag opens writes to other devices only together with `--host`; this machine writes without it.
 - 2026-11-20, implementation: VP-1 changed from "exits 1" to "exits 2". `ExitCode` in `internal/fail/fail.go` gives every validation error exit code 2.
+- 2026-11-20, review: AC-14 changed from "While `.diskette/sequence` holds a counter for `project.key` only" to "While the project has one key and `.diskette/sequence` holds a counter for that key only", and AC-15 from "When a counter for a key other than `project.key` is stored" to "While the project has more than one key, or `.diskette/sequence` holds a counter for a key other than `project.key`". A bare file read after the default key changed gave the old default's count to the new one; writing the keyed form as soon as a second key is listed narrows that to an edit that adds a key and changes the default at once.
+- 2026-11-20, review: AC-31 added, and VP-5 covers it. The check ignored a sequence file it could not parse, such as one with git conflict markers, and reported nothing while `diskette new` refused the file; before keys the check reported it and the fix rewrote it.

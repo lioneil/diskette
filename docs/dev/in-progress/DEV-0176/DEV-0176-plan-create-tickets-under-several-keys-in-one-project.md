@@ -94,7 +94,7 @@
 | US-4 | AC-12, AC-22, AC-23, AC-24, AC-25, AC-26 | VP-8 | Task 3.1; `web/tests/useNewTicketModal.test.js` |
 | US-5 | AC-11, AC-29 | VP-2, VP-3 | Tasks 2.3, 2.6; `internal/domain/domain_test.go` |
 | US-6 | AC-20, AC-21, AC-30 | VP-7 | Task 2.5; `internal/importer/importer_test.go` |
-| US-7 | AC-16, AC-17, AC-18, AC-19 | VP-5, VP-6 | Tasks 2.3, 2.4; `internal/health/health_test.go`, `internal/domain/domain_test.go` |
+| US-7 | AC-16, AC-17, AC-18, AC-19, AC-31 | VP-5, VP-6 | Tasks 2.3, 2.4, review fixes; `internal/health/health_test.go`, `internal/domain/domain_test.go` |
 | US-8 | AC-2, AC-27 | VP-1, VP-9 | Tasks 2.6, 3.2; `web/tests/SettingsModal.test.js` |
 
 ## Phase 1: Mockup of the Key field
