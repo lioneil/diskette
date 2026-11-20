@@ -348,6 +348,39 @@ describe('PlanningEpics', () => {
     expect(head('E-5')).toBeNull();
   });
 
+  it('shows the Done heading with its count, still closed, when only a done epic matches', async () => {
+    await mount();
+    await typeQuery('archive');
+    expect(heads()).toHaveLength(0);
+    const done = buttonNamed('Done');
+    expect(done.querySelector('.badge').textContent).toBe('1');
+    expect(done.getAttribute('aria-expanded')).toBe('false');
+    expect(root.querySelector('[role="list"][aria-label="Done epics"]')).toBeNull();
+    expect(root.textContent).not.toContain('No epics match');
+  });
+
+  it('announces the number of matches once typing pauses', async () => {
+    await mount();
+    const { useAnnounce } = await import('@/composables/useAnnounce.js');
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+    try {
+      searchButton().click();
+      await nextTick();
+      await nextTick();
+      field().value = 'sprint';
+      field().dispatchEvent(new Event('input', { bubbles: true }));
+      await nextTick();
+      vi.advanceTimersByTime(499);
+      expect(useAnnounce().message.value).toBe('');
+      vi.advanceTimersByTime(1);
+      await nextTick();
+      await nextTick();
+      expect(useAnnounce().message.value).toBe('2 epics match');
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it('hides the Done heading when no done epic matches', async () => {
     await mount();
     await typeQuery('board');
@@ -433,6 +466,14 @@ describe('PlanningEpics', () => {
     root.remove();
     await mount({ all: [] });
     expect(await availability()).toBe(false);
+  });
+
+  it('says the side card cannot search once it unmounts', async () => {
+    await mount();
+    const { usePlanningEpicsSearch } = await import('@/composables/usePlanningEpicsSearch.js');
+    expect(usePlanningEpicsSearch().canSearch.value).toBe(true);
+    app.unmount();
+    expect(usePlanningEpicsSearch().canSearch.value).toBe(false);
   });
 
   it('shows a viewer the search button, and the title and count on closing', async () => {
