@@ -40,6 +40,7 @@ const GROUPS = [
     rows: [
       { keys: ['N'], label: 'Plan a sprint', key: 'n', action: 'planSprint', write: true },
       { keys: ['Shift', 'N'], label: 'New epic', key: 'N', action: 'newEpic', write: true },
+      { keys: ['Shift', 'F'], label: 'Search the epics', key: 'F', action: 'searchEpics' },
       { keys: ['Alt', '↑', '↓'], label: 'Move the focused ticket within its group', write: true },
     ],
   },

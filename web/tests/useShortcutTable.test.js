@@ -104,7 +104,7 @@ describe('the shortcut table', () => {
 
   it('lists the row for a writer only', () => {
     expect(visibleGroups(true)[3].rows.map((r) => r.label)).toContain('New ticket in this epic');
-    expect(visibleGroups(false)[2].rows.map((r) => r.label)).not.toContain('New ticket in this epic');
+    expect(visibleGroups(false)[3].rows.map((r) => r.label)).not.toContain('New ticket in this epic');
   });
 
   it('lists the groups in the order the modal shows them', () => {
@@ -119,7 +119,7 @@ describe('the shortcut table', () => {
   it('lists the drawer group, and leaves its write rows out for a viewer without write access', () => {
     expect(visibleGroups(true)[3].rows).toHaveLength(17);
     expect(visibleGroups(true)[3].rows.map((r) => r.label)).toContain('Change the type');
-    const labels = visibleGroups(false)[2].rows.map((r) => r.label);
+    const labels = visibleGroups(false)[3].rows.map((r) => r.label);
     expect(labels).not.toContain('Change the type');
     expect(labels).not.toContain('Edit the description');
     expect(labels).not.toContain('Move to another column');
@@ -150,7 +150,12 @@ describe('the Go to and Planning page groups', () => {
       ['G', 'then', 'B'],
     ]);
     expect(findRow('planning', key('n'))?.action).toBe('planSprint');
-    expect(visibleGroups(true)[2].rows.map((r) => r.keys)).toEqual([['N'], ['Shift', 'N'], ['Alt', '↑', '↓']]);
+    expect(visibleGroups(true)[2].rows.map((r) => r.keys)).toEqual([
+      ['N'],
+      ['Shift', 'N'],
+      ['Shift', 'F'],
+      ['Alt', '↑', '↓'],
+    ]);
   });
 
   it('finds Shift+N as New epic and N as Plan a sprint', () => {
@@ -164,17 +169,36 @@ describe('the Go to and Planning page groups', () => {
         .rows.slice(0, 2)
         .map((r) => r.label),
     ).toEqual(['Plan a sprint', 'New epic']);
-    expect(visibleGroups(false).some((g) => g.scope === 'planning')).toBe(false);
+    expect(
+      visibleGroups(false)
+        .find((g) => g.scope === 'planning')
+        .rows.map((r) => r.label),
+    ).toEqual(['Search the epics']);
+  });
+
+  it('finds Shift+F as Search the epics on the Planning page, for a viewer too, and no row for plain f or Shift+F10', () => {
+    expect(findRow('planning', key('F', { shiftKey: true }))).toMatchObject({
+      label: 'Search the epics',
+      action: 'searchEpics',
+    });
+    expect(findRow('planning', key('F', { shiftKey: true }))?.write).toBeUndefined();
+    expect(findRow('planning', key('f'))).toBeUndefined();
+    expect(findRow('planning', key('F10', { shiftKey: true }))).toBeUndefined();
   });
 
   it('lists the Alt move row with no key of its own, so no handler of the table runs it', () => {
-    const row = visibleGroups(true)[2].rows[2];
+    const row = visibleGroups(true)[2].rows[3];
     expect(row.label).toBe('Move the focused ticket within its group');
     expect(row.action).toBeUndefined();
     expect(findRow('planning', key('ArrowUp', { altKey: true }))).toBeUndefined();
   });
 
-  it('leaves the Planning page group out for a viewer without write access', () => {
-    expect(visibleGroups(false).map((g) => g.title)).toEqual(['On the board', 'Go to', 'In the ticket drawer']);
+  it('leaves only the search row of the Planning page group for a viewer without write access', () => {
+    expect(visibleGroups(false).map((g) => g.title)).toEqual([
+      'On the board',
+      'Go to',
+      'On the Planning page',
+      'In the ticket drawer',
+    ]);
   });
 });

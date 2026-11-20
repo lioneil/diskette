@@ -6,6 +6,7 @@ import { useCurrentView } from '@/composables/useCurrentView.js';
 import { useKeySequence } from '@/composables/useKeySequence.js';
 import { useMeta } from '@/composables/useMeta.js';
 import { useNewTicketModal } from '@/composables/useNewTicketModal.js';
+import { usePlanningEpicsSearch } from '@/composables/usePlanningEpicsSearch.js';
 import { usePlanningEpicsSheetState } from '@/composables/usePlanningEpicsSheetState.js';
 import { usePlanningNewTicket } from '@/composables/usePlanningNewTicket.js';
 import { useOverlay } from '@/composables/useOverlay.js';
@@ -19,8 +20,8 @@ import { useSprintDialog } from '@/composables/useSprintDialog.js';
  * Runs the app-wide keys, looked up in the shared shortcut table. Each opens or toggles a dialog or the sidebar through
  * its composable, or goes to a page. The chords work everywhere; the plain keys stay quiet while a dialog or the
  * palette is open or a field takes the typing. G then P and G then B go to the Planning page and the board from
- * anywhere, and N plans a sprint and Shift+N opens New epic on the Planning page; those four also stay quiet while a
- * menu is open. Every key stays quiet while the Epics sheet is open, except its own Escape.
+ * anywhere, and N plans a sprint, Shift+N opens New epic and Shift+F searches the epics on the Planning page; those five
+ * also stay quiet while a menu is open. Every key stays quiet while the Epics sheet is open, except its own Escape.
  */
 export const useShortcuts = () => {
   const router = useRouter();
@@ -36,6 +37,7 @@ export const useShortcuts = () => {
   const { open: newTicket } = useNewTicketModal();
   const { open: planSprint } = useSprintDialog();
   const { newEpic } = usePlanningNewTicket();
+  const { request: searchEpicsRequest } = usePlanningEpicsSearch();
   const { sheetOpen } = usePlanningEpicsSheetState();
   const { findRow, findSequence, startsSequence, isTyping } = useShortcutTable();
   const sequence = useKeySequence();
@@ -69,6 +71,9 @@ export const useShortcuts = () => {
     newEpic: () => {
       if (view.value !== 'planning') return false;
       newEpic();
+    },
+    searchEpics: () => {
+      if (view.value !== 'planning' || !searchEpicsRequest()) return false;
     },
   };
 

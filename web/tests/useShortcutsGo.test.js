@@ -189,6 +189,79 @@ describe('Shift+N on the Planning page', () => {
   });
 });
 
+const request = vi.fn(() => true);
+
+describe('Shift+F on the Planning page', () => {
+  beforeEach(() => {
+    request.mockReset();
+    request.mockReturnValue(true);
+    vi.doMock('@/composables/usePlanningEpicsSearch.js', () => ({ usePlanningEpicsSearch: () => ({ request }) }));
+  });
+  afterEach(() => {
+    app?.unmount();
+    document.body.innerHTML = '';
+    vi.doUnmock('@/composables/usePlanningEpicsSearch.js');
+  });
+
+  it('asks for the search with Shift+F and prevents the default', async () => {
+    await mount({ path: '/planning' });
+    const event = new KeyboardEvent('keydown', { key: 'F', shiftKey: true, bubbles: true, cancelable: true });
+    document.body.dispatchEvent(event);
+    expect(request).toHaveBeenCalledTimes(1);
+    expect(event.defaultPrevented).toBe(true);
+  });
+
+  it('leaves the key alone off the Planning page', async () => {
+    await mount({ path: '/board' });
+    press('F', { shiftKey: true });
+    expect(request).not.toHaveBeenCalled();
+  });
+
+  it('leaves the key alone while a menu, a dialog or a field takes keys', async () => {
+    const overlay = await mount({ path: '/planning' });
+    const menu = document.body.appendChild(document.createElement('div'));
+    menu.dataset.popover = 'menu';
+    press('F', { shiftKey: true });
+    menu.remove();
+    const field = document.body.appendChild(document.createElement('input'));
+    press('F', { shiftKey: true }, field);
+    field.remove();
+    overlay.open('settings');
+    press('F', { shiftKey: true });
+    expect(request).not.toHaveBeenCalled();
+  });
+
+  it('is left alone while the Epics sheet is open', async () => {
+    await mount({ path: '/planning' });
+    const { sheetOpen } = (await import('@/composables/usePlanningEpicsSheetState.js')).usePlanningEpicsSheetState();
+    sheetOpen.value = true;
+    press('F', { shiftKey: true });
+    expect(request).not.toHaveBeenCalled();
+  });
+
+  it('works for a viewer', async () => {
+    await mount({ path: '/planning', canWrite: false });
+    press('F', { shiftKey: true });
+    expect(request).toHaveBeenCalledTimes(1);
+  });
+
+  it('ignores plain f and Shift+F10', async () => {
+    await mount({ path: '/planning' });
+    press('f');
+    press('F10', { shiftKey: true });
+    expect(request).not.toHaveBeenCalled();
+  });
+
+  it('does not prevent the default when no card can search', async () => {
+    await mount({ path: '/planning' });
+    request.mockReturnValue(false);
+    const event = new KeyboardEvent('keydown', { key: 'F', shiftKey: true, bubbles: true, cancelable: true });
+    document.body.dispatchEvent(event);
+    expect(request).toHaveBeenCalledTimes(1);
+    expect(event.defaultPrevented).toBe(false);
+  });
+});
+
 describe('single keys on the board while a popover is open', () => {
   afterEach(() => {
     app?.unmount();
