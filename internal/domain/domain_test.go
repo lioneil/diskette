@@ -3263,3 +3263,141 @@ func TestMovingAnEpicWithTicketsIsRefused(t *testing.T) {
 		t.Errorf("epic without tickets: %v", err)
 	}
 }
+
+func TestCreateUnderEachKeyCountsApart(t *testing.T) {
+	s := setup(t)
+	s.cfg.Project.Keys = []string{"ABC", "DEV"}
+	var got []string
+	for _, key := range []string{"DEV", "", "DEV"} {
+		ticket, err := s.Create(NewTicket{Title: "A", Key: key})
+		if err != nil {
+			t.Fatal(err)
+		}
+		got = append(got, ticket.Code)
+	}
+	if !slices.Equal(got, []string{"DEV-0001", "ABC-0001", "DEV-0002"}) {
+		t.Errorf("codes %v", got)
+	}
+	if seq := read(t, s, ".diskette/sequence"); seq != "ABC 1\nDEV 2\n" {
+		t.Errorf("sequence %q", seq)
+	}
+}
+
+func TestCreateKeepsABareSequenceWithOneKey(t *testing.T) {
+	s := setup(t)
+	if _, err := s.Create(NewTicket{Title: "A"}); err != nil {
+		t.Fatal(err)
+	}
+	if seq := read(t, s, ".diskette/sequence"); seq != "1\n" {
+		t.Errorf("sequence %q", seq)
+	}
+}
+
+func TestCreateRefusesAKeyThatIsNotTheProjects(t *testing.T) {
+	s := setup(t)
+	before := snapshot(t, s)
+	_, err := s.Create(NewTicket{Title: "A", Key: "XYZ"})
+	wantRefusal(t, err, "XYZ is not a key of this project", "this project's key is ABC; list ABC and XYZ under project.keys in .diskette/config.yml")
+	if c := changed(before, snapshot(t, s)); len(c) != 0 {
+		t.Errorf("changed %v", c)
+	}
+	s.cfg.Project.Keys = []string{"ABC", "DEV"}
+	_, err = s.Create(NewTicket{Title: "A", Key: "XYZ"})
+	wantRefusal(t, err, "XYZ is not a key of this project", "this project's keys are ABC and DEV; add XYZ to project.keys in .diskette/config.yml")
+
+	if _, err := s.Create(NewTicket{Title: "A", Key: "DEV"}); err != nil {
+		t.Fatal(err)
+	}
+	good := snapshot(t, s)
+	_, err = s.Create(NewTicket{Title: "B", Key: "XYZ"})
+	wantRefusal(t, err, "XYZ is not a key of this project", "this project's keys are ABC and DEV; add XYZ to project.keys in .diskette/config.yml")
+	if c := changed(good, snapshot(t, s)); len(c) != 0 {
+		t.Errorf("changed after the refusal %v", c)
+	}
+}
+
+func TestMintSkipsCodesInUseUnderItsKey(t *testing.T) {
+	s := setup(t)
+	s.cfg.Project.Keys = []string{"ABC", "DEV"}
+	writeFile(t, s, "docs/dev/todo/ABC-0003/ABC-0003-ticket-hand.md", "---\ntitle: Hand\ncreated: 2026-10-28T09:00:00+08:00\n---\n")
+	var got []string
+	for range 3 {
+		ticket, err := s.Create(NewTicket{Title: "A"})
+		if err != nil {
+			t.Fatal(err)
+		}
+		got = append(got, ticket.Code)
+	}
+	if !slices.Equal(got, []string{"ABC-0001", "ABC-0002", "ABC-0004"}) {
+		t.Errorf("codes %v", got)
+	}
+}
+
+func TestRenumberKeepsAProjectKey(t *testing.T) {
+	s := setup(t)
+	s.cfg.Project.Keys = []string{"ABC", "DEV"}
+	writeFile(t, s, ".diskette/sequence", "ABC 0\nDEV 5\n")
+	writeFile(t, s, "docs/dev/todo/DEV-0005/DEV-0005-ticket-first.md", "---\ntitle: First\ncreated: 2026-10-27T09:00:00+08:00\n---\n")
+	writeFile(t, s, "docs/dev/todo/DEV-0005/DEV-0005-ticket-later.md", "---\ntitle: Later\ncreated: 2026-10-28T09:00:00+08:00\n---\n")
+
+	fixed, err := s.Doctor(true)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(fixed) != 1 || !fixed[0].Fixed || fixed[0].Message != "renumbered docs/dev/todo/DEV-0005/DEV-0005-ticket-later.md to DEV-0006" {
+		t.Fatalf("fixed %+v", fixed)
+	}
+	if later, err := s.Get("DEV-0006"); err != nil || later.Title != "Later" {
+		t.Errorf("later %+v %v", later, err)
+	}
+}
+
+func TestRenumberGivesAForeignKeyTheDefault(t *testing.T) {
+	s := setup(t)
+	writeFile(t, s, "docs/dev/todo/XYZ-0001/XYZ-0001-ticket-odd.md", "---\ntitle: Odd\ncreated: 2026-10-28T09:00:00+08:00\n---\n")
+	if _, err := s.Renumber("XYZ-0001"); err != nil {
+		t.Fatal(err)
+	}
+	if odd, err := s.Get("ABC-0001"); err != nil || odd.Title != "Odd" {
+		t.Errorf("odd %+v %v", odd, err)
+	}
+}
+
+func TestCreateRefusesASequenceWithABadLine(t *testing.T) {
+	s := setup(t)
+	writeFile(t, s, ".diskette/sequence", "<<<<<<< HEAD\n3\n=======\n4\n>>>>>>> other\n")
+	_, err := s.Create(NewTicket{Title: "A"})
+	if err == nil || !strings.Contains(err.Error(), filepath.Join(".diskette", "sequence")) || !strings.Contains(err.Error(), "is not a counter") {
+		t.Errorf("got %v", err)
+	}
+}
+
+func TestRenumberGivesALegacyCodeItsOwnKey(t *testing.T) {
+	s := setup(t)
+	s.cfg.Project.Key = "DEV"
+	s.cfg.Project.Keys = []string{"DEV", "ABC"}
+	writeFile(t, s, "docs/dev/todo/ABC-20260703-024622a/ABC-20260703-024622a-ticket-old.md", "---\ntitle: Old\ncreated: 2026-10-28T09:00:00+08:00\n---\n")
+	if _, err := s.Renumber("ABC-20260703-024622a"); err != nil {
+		t.Fatal(err)
+	}
+	if old, err := s.Get("ABC-0001"); err != nil || old.Title != "Old" {
+		t.Errorf("old %+v %v", old, err)
+	}
+}
+
+func TestCreateWithNoKeyUsesTheDefaultWhenItIsListedLast(t *testing.T) {
+	s := setup(t)
+	s.cfg.Project.Key = "DEV"
+	s.cfg.Project.Keys = []string{"ABC", "DEV"}
+	ticket, err := s.Create(NewTicket{Title: "A"})
+	if err != nil || ticket.Code != "DEV-0001" {
+		t.Errorf("got %+v %v", ticket, err)
+	}
+}
+
+func TestCreateNamesEveryKeyInTheRefusalHint(t *testing.T) {
+	s := setup(t)
+	s.cfg.Project.Keys = []string{"DEV", "ABC", "OPS"}
+	_, err := s.Create(NewTicket{Title: "A", Key: "XYZ"})
+	wantRefusal(t, err, "XYZ is not a key of this project", "this project's keys are DEV and ABC and OPS; add XYZ to project.keys in .diskette/config.yml")
+}

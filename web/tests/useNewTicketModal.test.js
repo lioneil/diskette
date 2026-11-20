@@ -1,7 +1,17 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { ref } from 'vue';
 
-const { route, push, create, close, announce, sprints, board } = vi.hoisted(() => ({
+const { route, push, create, close, announce, sprints, board, metaRef } = vi.hoisted(() => ({
+  // A ref the tests set, so the composable's computeds track it; the useMeta mock creates the ref.
+  metaRef: {
+    state: null,
+    get value() {
+      return this.state.value;
+    },
+    set value(v) {
+      this.state.value = v;
+    },
+  },
   sprints: { value: [] },
   board: {
     tickets: [
@@ -22,7 +32,10 @@ vi.mock('@/composables/useOverlay.js', () => ({
   useOverlay: () => ({ active: ref(''), open: vi.fn(), close }),
 }));
 vi.mock('@/composables/useAnnounce.js', () => ({ useAnnounce: () => ({ announce }) }));
-vi.mock('@/composables/useMeta.js', () => ({ useMeta: () => ({ meta: ref(null) }) }));
+vi.mock('@/composables/useMeta.js', () => {
+  metaRef.state = ref(null);
+  return { useMeta: () => ({ meta: metaRef.state }) };
+});
 vi.mock('@/composables/useSprints.js', () => ({
   useSprints: () => ({ sprints: ref(sprints.value), loadSprints: vi.fn() }),
 }));
@@ -40,6 +53,7 @@ describe('creating a ticket from the New ticket modal', () => {
     route.params = {};
     route.query = {};
     sprints.value = [];
+    metaRef.value = null;
     useNewTicketModal().form.value = {
       title: '',
       type: 'feature',
@@ -48,6 +62,7 @@ describe('creating a ticket from the New ticket modal', () => {
       points: '',
       sprint: '',
       parent: '',
+      key: '',
     };
   });
 
@@ -122,6 +137,7 @@ describe('creating a ticket from the New ticket modal', () => {
       points: '',
       sprint: '',
       parent: '',
+      key: '',
     });
   });
 
@@ -242,6 +258,69 @@ describe('creating a ticket from the New ticket modal', () => {
     form.value.title = 'Loose';
     await submit();
     expect('parent' in create.mock.lastCall[0]).toBe(false);
+  });
+
+  describe('with several keys', () => {
+    beforeEach(() => {
+      metaRef.value = { key: 'DEV', keys: ['DEV', 'ABC'] };
+    });
+
+    it('starts the Key field at the default key on every open', () => {
+      const { form, open, pick, close: shut } = useNewTicketModal();
+      open('todo');
+      expect(form.value.key).toBe('DEV');
+      pick('key', 'ABC');
+      shut();
+      open('todo');
+      expect(form.value.key).toBe('DEV');
+    });
+
+    it('lists every key in the Key menu', () => {
+      const { menus, open } = useNewTicketModal();
+      open('todo');
+      expect(menus.value.key.map((i) => i.label)).toEqual(['DEV', 'ABC']);
+      expect(menus.value.key.find((i) => i.checked).label).toBe('DEV');
+    });
+
+    it('files the ticket under the picked key', async () => {
+      const { form, open, pick, submit } = useNewTicketModal();
+      open('todo');
+      pick('key', 'ABC');
+      form.value.title = 'Under ABC';
+      await submit();
+      expect(create.mock.lastCall[0]).toMatchObject({ key: 'ABC' });
+    });
+
+    it('reports several keys', () => {
+      expect(useNewTicketModal().hasSeveralKeys.value).toBe(true);
+    });
+
+    it('starts the Key field at the default key when it is listed last', () => {
+      metaRef.value = { key: 'DEV', keys: ['ABC', 'DEV'] };
+      const { form, open } = useNewTicketModal();
+      open('todo');
+      expect(form.value.key).toBe('DEV');
+    });
+
+    it('follows a meta that changes after the composable is created', () => {
+      metaRef.value = { key: 'DEV', keys: ['DEV'] };
+      const { hasSeveralKeys, menus } = useNewTicketModal();
+      expect(hasSeveralKeys.value).toBe(false);
+      expect(menus.value.key.map((i) => i.label)).toEqual(['DEV']);
+      metaRef.value = { key: 'DEV', keys: ['DEV', 'ABC'] };
+      expect(hasSeveralKeys.value).toBe(true);
+      expect(menus.value.key.map((i) => i.label)).toEqual(['DEV', 'ABC']);
+    });
+  });
+
+  it('sends no key with one key', async () => {
+    metaRef.value = { key: 'DEV', keys: ['DEV'] };
+    const { form, hasSeveralKeys, open, submit } = useNewTicketModal();
+    open('todo');
+    form.value.title = 'One key';
+    await submit();
+    expect(hasSeveralKeys.value).toBe(false);
+    expect('key' in create.mock.lastCall[0]).toBe(false);
   });
 
   describe('after a create', () => {

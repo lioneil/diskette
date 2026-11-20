@@ -7,9 +7,10 @@ labels: [cli, web]
 points: 8
 sprint: SPRINT-0005
 created: 2026-11-20T13:26:05+08:00
-updated: 2026-11-20T13:26:10+08:00
+updated: 2026-11-20T15:49:39+08:00
 rank: 18401
 links: {relates: [DEV-0157]}
+resolved: 2026-11-20T15:49:39+08:00
 ---
 
 ### Goal
@@ -34,7 +35,7 @@ Proposed: `.diskette/config.yml` lists the project's keys, with one of them the 
 
 #### Keyboard shortcut
 
-None new: N opens the New ticket modal as today, and its key field is reached by Tab.
+None new: C opens the New ticket modal as today, and its key field is reached by Tab.
 
 #### Context menu entry
 

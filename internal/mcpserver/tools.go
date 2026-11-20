@@ -66,6 +66,7 @@ type createInput struct {
 	Labels   []string `json:"labels,omitempty" jsonschema:"the ticket's labels"`
 	Body     string   `json:"body,omitempty" jsonschema:"the Markdown body; the type's template when left out"`
 	Column   string   `json:"column,omitempty" jsonschema:"the workflow column to start in, at the bottom of its lane; the first when left out"`
+	Key      string   `json:"key,omitempty" jsonschema:"the key the code starts with, one of the project's keys; the default key when left out"`
 }
 
 type updateInput struct {
@@ -142,7 +143,7 @@ type sprintEditInput struct {
 
 func (h *handlers) ticketCreate(_ context.Context, _ *mcp.CallToolRequest, in createInput) (*mcp.CallToolResult, any, error) {
 	return h.call(func() (any, error) {
-		return h.svc.Create(domain.NewTicket{Title: in.Title, Type: in.Type, Priority: in.Priority, Assignee: in.Assignee, Due: in.Due, Parent: in.Parent, Sprint: in.Sprint, Column: in.Column, Body: in.Body, Points: in.Points, Labels: in.Labels})
+		return h.svc.Create(domain.NewTicket{Title: in.Title, Type: in.Type, Priority: in.Priority, Assignee: in.Assignee, Due: in.Due, Parent: in.Parent, Sprint: in.Sprint, Column: in.Column, Body: in.Body, Key: in.Key, Points: in.Points, Labels: in.Labels})
 	})
 }
 

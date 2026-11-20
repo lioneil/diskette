@@ -149,6 +149,7 @@ type Column struct {
 type Meta struct {
 	Name     string   `json:"name"`
 	Key      string   `json:"key"`
+	Keys     []string `json:"keys"`
 	Dir      string   `json:"dir"`
 	Columns  []Column `json:"columns"`
 	Team     []Member `json:"team"`

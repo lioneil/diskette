@@ -13,7 +13,7 @@ func (a *app) newCmd() *cobra.Command {
 	var points int
 	c := &cobra.Command{
 		Use:   `new "Title"`,
-		Short: "Create a ticket in the first column, or the one --column names",
+		Short: "Create a ticket under the default key, or the one --key names, in the first column, or the one --column names",
 		Args:  args(1, `new "Title" [flags]`),
 		RunE: func(c *cobra.Command, argv []string) error {
 			in.Title = argv[0]
@@ -45,6 +45,7 @@ func (a *app) newCmd() *cobra.Command {
 	f.StringVar(&in.Parent, "parent", "", "code of the parent epic")
 	f.StringVar(&in.Sprint, "sprint", "", "sprint code, or current for the active sprint; an epic cannot join one")
 	f.StringArrayVar(&in.Labels, "label", nil, "label (repeatable)")
+	f.StringVar(&in.Key, "key", "", "the key the code starts with, one of project.keys in .diskette/config.yml (default project.key)")
 	f.StringVar(&in.Column, "column", "", "the column to start in, at the bottom of its lane (default the first)")
 	return c
 }

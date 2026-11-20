@@ -1,4 +1,5 @@
 <script setup>
+import { computed } from 'vue';
 import FadeTransition from '@/components/animations/FadeTransition.vue';
 import Flex from '@/components/containers/Flex.vue';
 import Grid from '@/components/containers/Grid.vue';
@@ -15,14 +16,30 @@ import { useBoard } from '@/composables/useBoard.js';
 import { useNewTicketModal } from '@/composables/useNewTicketModal.js';
 
 /**
- * The dialog that files a ticket: a title, then its type, priority, lane, assignee, points, sprint and epic.
+ * The dialog that files a ticket: a title, then its type, priority, lane, assignee, points, sprint, epic and, when the
+ * project has several keys, the key.
  */
 const { columnDot } = useBoard();
-const { isOpen, title, column, form, error, pointsError, isBusy, menus, chosen, pick, isDisabled, close, submit } =
-  useNewTicketModal();
+const {
+  isOpen,
+  title,
+  column,
+  form,
+  error,
+  pointsError,
+  isBusy,
+  menus,
+  hasSeveralKeys,
+  chosen,
+  pick,
+  isDisabled,
+  close,
+  submit,
+} = useNewTicketModal();
 
-// The fields under the title in the order they read and Tab, two to a row where the mockup pairs them.
-const rows = [
+// The fields under the title in the order they read and Tab, two to a row where the mockup pairs them. With one key
+// there is nothing to pick, so the Key field is left out and Epic keeps its row to itself.
+const rows = computed(() => [
   [
     { field: 'type', label: 'Type' },
     { field: 'priority', label: 'Priority' },
@@ -32,8 +49,8 @@ const rows = [
     { field: 'assignee', label: 'Assignee' },
   ],
   [{ field: 'points' }, { field: 'sprint', label: 'Sprint' }],
-  [{ field: 'parent', label: 'Epic' }],
-];
+  [{ field: 'parent', label: 'Epic' }, ...(hasSeveralKeys.value ? [{ field: 'key', label: 'Key' }] : [])],
+]);
 </script>
 
 <template>

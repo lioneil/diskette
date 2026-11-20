@@ -16,11 +16,18 @@ import (
 // open makes a project with the key ABC and Ada on the team, and a server for it with assets.
 func open(t *testing.T, assets fs.FS) (*domain.Service, *httpserver.Server) {
 	t.Helper()
+	return openKeys(t, assets)
+}
+
+// openKeys is open with the project's keys set to keys, or its one key when none are given.
+func openKeys(t *testing.T, assets fs.FS, keys ...string) (*domain.Service, *httpserver.Server) {
+	t.Helper()
 	cfg, err := config.Init(t.TempDir(), "ABC", "Shop")
 	if err != nil {
 		t.Fatal(err)
 	}
 	cfg.Team = []config.Member{{Handle: "ada", Name: "Ada Lovelace"}}
+	cfg.Project.Keys = keys
 	svc, err := domain.Open(cfg)
 	if err != nil {
 		t.Fatal(err)
@@ -106,7 +113,7 @@ func TestGuardsAcceptTheHostsTheyAreTold(t *testing.T) {
 func TestMetaDescribesTheProject(t *testing.T) {
 	svc, h := open(t, fstest.MapFS{})
 	columns := `[{"name":"backlog","resolved":false,"hidden":false,"started":false},{"name":"todo","resolved":false,"hidden":false,"started":false},{"name":"in-progress","resolved":false,"hidden":false,"started":true},{"name":"review","resolved":false,"hidden":false,"started":true},{"name":"done","resolved":true,"hidden":false,"started":false},{"name":"archived","resolved":true,"hidden":true,"started":false}]`
-	head := `{"name":"Shop","key":"ABC","dir":` + strconv.Quote(svc.Config().Dir) + `,"columns":`
+	head := `{"name":"Shop","key":"ABC","keys":["ABC"],"dir":` + strconv.Quote(svc.Config().Dir) + `,"columns":`
 	w := get(h, "/api/v1/meta")
 	want := head + columns + `,"team":[{"handle":"ada","name":"Ada Lovelace"}],"me":null,"doc_kinds":[],"can_write":true}` + "\n"
 	if w.Code != http.StatusOK || w.Header().Get("Content-Type") != "application/json" || w.Body.String() != want {

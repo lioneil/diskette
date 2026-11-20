@@ -82,7 +82,11 @@ func (s *Service) renumber(path string) (Renumbered, error) {
 			shared++
 		}
 	}
-	code, err := s.freeCode()
+	key, _, _ := strings.Cut(old, "-")
+	if !s.cfg.HasKey(key) {
+		key = s.cfg.Project.Key
+	}
+	code, err := s.freeCode(key)
 	if err != nil {
 		return out, err
 	}
@@ -117,15 +121,15 @@ func (s *Service) renumber(path string) (Renumbered, error) {
 	return out, err
 }
 
-// freeCode mints codes until one has no folder in any column, since a folder the index does not know, such as one
-// holding no ticket file, would otherwise be reused.
-func (s *Service) freeCode() (string, error) {
+// freeCode mints codes of key until one has no folder in any column, since a folder the index does not know, such as
+// one holding no ticket file, would otherwise be reused.
+func (s *Service) freeCode(key string) (string, error) {
 	folders, err := store.TicketFolders(s.cfg.TicketsDir(), s.cfg.Workflow.Columns)
 	if err != nil {
 		return "", err
 	}
 	for {
-		code, err := s.mint()
+		code, err := s.mint(key)
 		if err != nil {
 			return "", err
 		}

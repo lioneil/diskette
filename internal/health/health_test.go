@@ -465,3 +465,112 @@ func TestCountedUsesTheSingularForOne(t *testing.T) {
 		}
 	}
 }
+
+func TestSequenceIsCheckedAndRaisedPerKey(t *testing.T) {
+	cfg := setup(t)
+	cfg.Project.Keys = []string{"ABC", "DEV"}
+	write(t, cfg, "docs/dev/todo/ABC-0002/ABC-0002-ticket-a.md", "---\ntitle: A\n---\n")
+	write(t, cfg, "docs/dev/todo/ABC-0009/ABC-0009-ticket-b.md", "---\ntitle: B\n---\n")
+	write(t, cfg, "docs/dev/todo/DEV-0012/DEV-0012-ticket-c.md", "---\ntitle: C\n---\n")
+	write(t, cfg, ".diskette/sequence", "ABC 2\nDEV 3\n")
+
+	found, err := Scan(cfg)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var messages []string
+	for _, p := range found {
+		if p.Kind == "sequence" {
+			messages = append(messages, p.Message)
+		}
+	}
+	want := []string{".diskette/sequence has ABC at 2, below ABC-0009", ".diskette/sequence has DEV at 3, below DEV-0012"}
+	if !slices.Equal(messages, want) {
+		t.Fatalf("messages %q, want %q", messages, want)
+	}
+
+	fixed, err := Fix(cfg, func(string) (string, error) { return "", nil })
+	if err != nil {
+		t.Fatal(err)
+	}
+	messages = nil
+	for _, p := range fixed {
+		messages = append(messages, p.Message)
+	}
+	if !slices.Contains(messages, "raised ABC to 9") || !slices.Contains(messages, "raised DEV to 12") {
+		t.Errorf("messages %q", messages)
+	}
+	if data, _ := os.ReadFile(filepath.Join(cfg.StateDir(), "sequence")); string(data) != "ABC 9\nDEV 12\n" {
+		t.Errorf("sequence %q", data)
+	}
+	left, err := Scan(cfg)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, p := range left {
+		if p.Kind == "sequence" {
+			t.Errorf("still reported: %+v", p)
+		}
+	}
+}
+
+const conflictedSequence = "<<<<<<< HEAD\n3\n=======\n4\n>>>>>>> other\n"
+
+func sequenceMessages(t *testing.T, cfg *config.Config) []string {
+	t.Helper()
+	found, err := Scan(cfg)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var messages []string
+	for _, p := range found {
+		if p.Kind == "sequence" {
+			messages = append(messages, p.Message)
+		}
+	}
+	return messages
+}
+
+func TestSequenceWithAConflictIsReportedAndRewritten(t *testing.T) {
+	cfg, err := config.Init(t.TempDir(), "DEV", "")
+	if err != nil {
+		t.Fatal(err)
+	}
+	write(t, cfg, "docs/dev/todo/DEV-0003/DEV-0003-ticket-a.md", "---\ntitle: A\n---\n")
+	write(t, cfg, ".diskette/sequence", conflictedSequence)
+
+	if got, want := sequenceMessages(t, cfg), []string{".diskette/sequence is 0, below DEV-0003"}; !slices.Equal(got, want) {
+		t.Fatalf("messages %q, want %q", got, want)
+	}
+	if _, err := Fix(cfg, func(string) (string, error) { return "", nil }); err != nil {
+		t.Fatal(err)
+	}
+	if data, _ := os.ReadFile(filepath.Join(cfg.StateDir(), "sequence")); string(data) != "3\n" {
+		t.Errorf("sequence %q", data)
+	}
+	if got := sequenceMessages(t, cfg); len(got) != 0 {
+		t.Errorf("still reported: %q", got)
+	}
+}
+
+func TestSequenceWithAConflictIsReportedForEveryKey(t *testing.T) {
+	cfg := setup(t)
+	cfg.Project.Keys = []string{"ABC", "DEV"}
+	write(t, cfg, "docs/dev/todo/ABC-0002/ABC-0002-ticket-a.md", "---\ntitle: A\n---\n")
+	write(t, cfg, "docs/dev/todo/DEV-0003/DEV-0003-ticket-b.md", "---\ntitle: B\n---\n")
+	write(t, cfg, ".diskette/sequence", conflictedSequence)
+
+	want := []string{".diskette/sequence has ABC at 0, below ABC-0002", ".diskette/sequence has DEV at 0, below DEV-0003"}
+	if got := sequenceMessages(t, cfg); !slices.Equal(got, want) {
+		t.Fatalf("messages %q, want %q", got, want)
+	}
+	if _, err := Fix(cfg, func(string) (string, error) { return "", nil }); err != nil {
+		t.Fatal(err)
+	}
+	if data, _ := os.ReadFile(filepath.Join(cfg.StateDir(), "sequence")); string(data) != "ABC 2\nDEV 3\n" {
+		t.Errorf("sequence %q", data)
+	}
+	if got := sequenceMessages(t, cfg); len(got) != 0 {
+		t.Errorf("still reported: %q", got)
+	}
+}

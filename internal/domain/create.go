@@ -7,7 +7,6 @@ import (
 	"io/fs"
 	"os"
 	"path/filepath"
-	"strconv"
 	"strings"
 
 	"github.com/lioneil/diskette/internal/api"
@@ -21,9 +20,9 @@ var templates embed.FS
 // NewTicket is a ticket to create. Body, when not blank, replaces the type's template. Column, when set, is the
 // column the ticket starts in instead of the first.
 type NewTicket struct {
-	Title, Type, Priority, Assignee, Due, Parent, Sprint, Column, Body string
-	Points                                                             *int
-	Labels                                                             []string
+	Title, Type, Priority, Assignee, Due, Parent, Sprint, Column, Body, Key string
+	Points                                                                  *int
+	Labels                                                                  []string
 }
 
 // Create mints the next code and writes the ticket at the bottom of its column's lane, with the body from its type's
@@ -38,9 +37,12 @@ func (s *Service) Create(in NewTicket) (api.Ticket, error) {
 	if in.Column == "" {
 		in.Column = s.cfg.Workflow.Columns[0]
 	}
+	if in.Key == "" {
+		in.Key = s.cfg.Project.Key
+	}
 	var code string
 	err := s.mutate(func() error {
-		if err := first(checkTitle(in.Title), s.checkType(in.Type), checkPriority(in.Priority), s.checkAssignee(in.Assignee), checkDue(in.Due), checkPoints(in.Points), s.checkParent(in.Parent, in.Type), s.checkColumn(in.Column)); err != nil {
+		if err := first(checkTitle(in.Title), s.checkType(in.Type), checkPriority(in.Priority), s.checkAssignee(in.Assignee), checkDue(in.Due), checkPoints(in.Points), s.checkParent(in.Parent, in.Type), s.checkColumn(in.Column), s.checkKey(in.Key)); err != nil {
 			return err
 		}
 		if err := sprintRule("", "", in.Type, "", in.Sprint, false); err != nil {
@@ -58,7 +60,7 @@ func (s *Service) Create(in NewTicket) (api.Ticket, error) {
 				return err
 			}
 		}
-		if code, err = s.mint(); err != nil {
+		if code, err = s.mint(in.Key); err != nil {
 			return err
 		}
 		body, err := s.template(in.Type)
@@ -105,26 +107,37 @@ func (s *Service) Create(in NewTicket) (api.Ticket, error) {
 	return s.Get(code)
 }
 
-// mint takes the next number from .diskette/sequence, skipping codes already in use. The caller holds the lock.
-func (s *Service) mint() (string, error) {
+// checkKey refuses a key the project does not list, naming the keys it has.
+func (s *Service) checkKey(key string) error {
+	if s.cfg.HasKey(key) {
+		return nil
+	}
+	keys := s.cfg.Keys()
+	hint := "this project's key is " + keys[0] + "; list " + keys[0] + " and " + key + " under project.keys in .diskette/config.yml"
+	if len(keys) > 1 {
+		hint = "this project's keys are " + strings.Join(keys, " and ") + "; add " + key + " to project.keys in .diskette/config.yml"
+	}
+	return fail.New(fail.Validation, key+" is not a key of this project", hint)
+}
+
+// mint takes the next number of key from .diskette/sequence, skipping codes already in use. The caller holds the lock.
+func (s *Service) mint(key string) (string, error) {
 	path := filepath.Join(s.cfg.StateDir(), "sequence")
-	data, err := os.ReadFile(path)
+	counters, err := store.ReadSequence(path, s.cfg.Project.Key)
 	if err != nil {
 		return "", err
 	}
-	n, err := strconv.Atoi(strings.TrimSpace(string(data)))
-	if err != nil {
-		return "", fmt.Errorf("%s: %w", path, err)
-	}
+	n := counters[key]
 	for {
 		n++
-		code := fmt.Sprintf("%s-%04d", s.cfg.Project.Key, n)
+		code := fmt.Sprintf("%s-%04d", key, n)
 		if _, used, err := s.ix.Get(code); err != nil {
 			return "", err
 		} else if used {
 			continue
 		}
-		if _, err := store.Write(path, []byte(strconv.Itoa(n)+"\n"), ""); err != nil {
+		counters[key] = n
+		if err := store.WriteSequence(path, s.cfg.Project.Key, s.cfg.Keys(), counters); err != nil {
 			return "", err
 		}
 		return code, nil

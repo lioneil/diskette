@@ -84,8 +84,12 @@ func Run(dir string) (Result, error) {
 	if err != nil {
 		return Result{}, err
 	}
-	if cfg != nil && cfg.Project.Key != p.key {
-		return Result{}, fail.New(fail.Validation, fmt.Sprintf("the project key is %s but the tracker codes start with %s", cfg.Project.Key, p.key), "")
+	if cfg != nil && !cfg.HasKey(p.key) {
+		message := fmt.Sprintf("the project key is %s but the tracker codes start with %s", cfg.Project.Key, p.key)
+		if keys := cfg.Keys(); len(keys) > 1 {
+			message = fmt.Sprintf("the project keys are %s but the tracker codes start with %s", strings.Join(keys, " and "), p.key)
+		}
+		return Result{}, fail.New(fail.Validation, message, "")
 	}
 	if cfg == nil {
 		root, err := filepath.Rel(dir, ticketsDir)
@@ -479,7 +483,8 @@ func emptied(removed, folders []string) []string {
 	return out
 }
 
-// sequence sets .diskette/sequence to the largest of itself, dev/_sequence and the highest KEY-<digits> code.
+// sequence sets the counter of the tracker's key in .diskette/sequence to the largest of itself, dev/_sequence and the
+// highest KEY-<digits> code, and keeps the counters of the other keys.
 func (p *plan) sequence(cfg *config.Config, dev string) error {
 	pattern := regexp.MustCompile(`^` + regexp.QuoteMeta(p.key) + `-([0-9]+)$`)
 	n := 0
@@ -489,15 +494,14 @@ func (p *plan) sequence(cfg *config.Config, dev string) error {
 			n = max(n, v)
 		}
 	}
-	path := filepath.Join(cfg.StateDir(), "sequence")
-	for _, file := range []string{filepath.Join(dev, "_sequence"), path} {
-		if data, err := os.ReadFile(file); err == nil {
-			v, _ := strconv.Atoi(strings.TrimSpace(string(data)))
-			n = max(n, v)
-		}
+	if data, err := os.ReadFile(filepath.Join(dev, "_sequence")); err == nil {
+		v, _ := strconv.Atoi(strings.TrimSpace(string(data)))
+		n = max(n, v)
 	}
-	_, err := store.Write(path, []byte(strconv.Itoa(n)+"\n"), "")
-	return err
+	path := filepath.Join(cfg.StateDir(), "sequence")
+	counters, _ := store.ReadSequence(path, cfg.Project.Key)
+	counters[p.key] = max(n, counters[p.key])
+	return store.WriteSequence(path, cfg.Project.Key, cfg.Keys(), counters)
 }
 
 // cleanUpPaths lists what the clean up deletes: the tracker's generated board, its sequence, header and column notes,

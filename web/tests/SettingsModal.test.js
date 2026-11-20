@@ -118,6 +118,31 @@ describe('SettingsModal Epics card and copy', () => {
     expect(text(term.nextElementSibling)).toBe('Nobody yet, set with diskette whoami');
   });
 
+  const projectLine = () => {
+    const term = [...document.querySelectorAll('dt')].find((t) => text(t) === 'Project');
+    return text(term.nextElementSibling);
+  };
+
+  it('names every key and marks the default', async () => {
+    await mount({ dir: '/work/a', name: 'A', key: 'DEV', keys: ['DEV', 'ABC'] });
+    expect(projectLine()).toBe('A, keys DEV (default) and ABC');
+  });
+
+  it('names three keys in a list', async () => {
+    await mount({ dir: '/work/a', name: 'A', key: 'DEV', keys: ['DEV', 'ABC', 'XYZ'] });
+    expect(projectLine()).toBe('A, keys DEV (default), ABC, and XYZ');
+  });
+
+  it('names one key with no default mark', async () => {
+    await mount({ dir: '/work/a', name: 'A', key: 'DEV', keys: ['DEV'] });
+    expect(projectLine()).toBe('A, key DEV');
+  });
+
+  it('reads the key alone when the meta lists no keys', async () => {
+    await mount({ dir: '/work/a', name: 'A', key: 'A' });
+    expect(projectLine()).toBe('A, key A');
+  });
+
   it('names the theme buttons by the Theme title', async () => {
     await mount();
     const group = document.querySelector('.button-group');
