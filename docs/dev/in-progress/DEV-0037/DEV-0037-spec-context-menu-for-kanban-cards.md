@@ -52,10 +52,10 @@ A kanban card opens a menu of its ticket's actions on a right click, the Menu ke
 - AC-9: While the viewer cannot write, the menu shall list only Open, a separator, Copy link and Copy file path. (US-8)
 - AC-10: When the user picks Open, the board shall open the ticket in the drawer, as Enter on the card does. (US-1)
 - AC-11: The Move to submenu, named "Move CODE to", shall list every lane the board shows, in the board's order, each led by its status dot, with the card's lane ticked. (US-4)
-- AC-12: When the user picks another lane from Move to, the board shall move the card to that lane with the rank it has, show it there at once, and toast "Moved CODE to LANE", as a drag does. (US-4)
+- AC-12: When the user picks another lane from Move to, the board shall move the card to that lane with the rank it has, show it there at once, and toast "Moved CODE to LANE", LANE being the lane's name such as in-progress, as a drag does. (US-4)
 - AC-13: While the card is an epic whose tickets give it a lane, Move to shall disable every other lane with the hint "Follows its tickets". (US-4)
-- AC-14: When the user picks Move to the top of its lane or Move to the bottom of its lane, the board shall put the card first or last among all the cards of its lane and toast "Moved CODE within LANE". (US-4)
-- AC-15: While the card is first in its lane, Move to the top of its lane shall be disabled with the hint "Already first", and while it is last, Move to the bottom of its lane with "Already last". (US-4)
+- AC-14: When the user picks Move to the top of its lane or Move to the bottom of its lane, the board shall put the card first or last among every card the board lists in its lane, filters ignored, and toast "Moved CODE within LANE", LANE being the lane's name. (US-4)
+- AC-15: While the card is first among every card the board lists in its lane, filters ignored, Move to the top of its lane shall be disabled with the hint "Already first", and while it is last, Move to the bottom of its lane with "Already last". (US-4)
 - AC-16: While the board is sorted by anything but planning order, both top and bottom items shall be disabled with the hint "Sorted by SORT. Sort by planning order to reorder.", SORT being the sort control's label. (US-4)
 - AC-17: When the menu moves a card, the board shall put focus on the card in its new place and scroll it into sight. (US-4)
 - AC-18: The Priority submenu, named "Priority of CODE", shall list Critical, High, Medium, Low and Trivial, each led by its priority mark, with the ticket's priority ticked. (US-5)
@@ -70,12 +70,13 @@ A kanban card opens a menu of its ticket's actions on a right click, the Menu ke
 - AC-27: When the user closes the menu with Escape, or cancels a confirm the menu opened, the board shall return focus to the card. (US-2, US-7)
 - AC-28: When the user presses Right, Enter or Space on a submenu item, the menu shall open its submenu with focus on the ticked row, and Left or Escape in the submenu shall close it with focus on its item. (US-2)
 - AC-29: When the user types a letter with no Ctrl, Alt or Meta in an open `DropMenu`, the menu shall move focus to the next row of the focused panel whose label starts with that letter, ignoring case and wrapping around. (US-2)
-- AC-30: While a `DropMenu` is open, a typed letter shall run no board shortcut. (US-2)
+- AC-30: While a `DropMenu` is open, a typed character shall run no board shortcut, the "/" search shortcut included. (US-2)
 - AC-31: The menu shall have the `menu` role with `menuitem` rows; a submenu item shall set `aria-haspopup` to `menu` and set `aria-expanded`, and a submenu row shall be a `menuitemradio` with `aria-checked`. (US-2)
 - AC-32: At desktop width, a submenu panel's rows shall lead with the glyph their item names, as the rows of the top-level panel do. (US-4, US-5)
 - AC-33: The Keyboard shortcuts modal's "On the board" list shall show the keys "Menu or Shift F10" with the label "Open the focused card's menu", after "Move the focused card". (US-10)
 - AC-34: While the menu is open, when a live update changes its ticket, the submenus shall tick the new values. (US-9)
-- AC-35: If the menu's ticket leaves the board while the menu is open, then the board shall close the menu. (US-9)
+- AC-35: If the menu's ticket is deleted, or moves to a hidden lane, while the menu is open, then the board shall close the menu. (US-9)
+- AC-36: When a ticket opens in the drawer while the menu is open, the board shall close the menu. (US-1)
 
 ## Design
 
@@ -180,10 +181,10 @@ Web only. Every action uses a route that exists: `move`, `edit` with `priority` 
 
 ## Verification Plan
 
-### VP-1: Opening and closing the menu (covers AC-1, AC-2, AC-10, AC-27, AC-28, AC-31)
+### VP-1: Opening and closing the menu (covers AC-1, AC-2, AC-10, AC-27, AC-28, AC-31, AC-36)
 
 - **Preconditions:** the web unit suite; a board served by `diskette serve` from a scratch copy of a project with tickets in three lanes, opened at 1440 px as a writer.
-- **Expectations:** a right click opens the menu at the pointer with no browser menu; the Menu key and Shift+F10 open it under the focused card with focus on Open; Open opens the drawer; Escape closes the menu and returns focus to the card; submenus open and close with the keys of AC-28; the roles and ARIA states are as AC-31 says.
+- **Expectations:** a right click opens the menu at the pointer with no browser menu; the Menu key and Shift+F10 open it under the focused card with focus on Open; Open opens the drawer; Escape closes the menu and returns focus to the card; a ticket opening in the drawer closes the menu; submenus open and close with the keys of AC-28; the roles and ARIA states are as AC-31 says.
 - **Verified when:** `useTicketContextMenu.test.js` and `KanbanCard.test.js` pass with a case per criterion, and in the browser each outcome is seen, the roles in the accessibility tree.
 
 ### VP-2: Long press on a touch screen (covers AC-3, AC-4, AC-5, AC-6, AC-7)
@@ -230,4 +231,9 @@ Web only. Every action uses a route that exists: `move`, `edit` with `priority` 
 
 ## Amendments
 
-None yet.
+- 2026-11-20, planning: AC-12 changed from "toast 'Moved CODE to LANE', as a drag does" to name LANE as the lane's name. The toast uses the column name, as a drag's does.
+- 2026-11-20, planning: AC-14 changed from "among all the cards of its lane" to "among every card the board lists in its lane, filters ignored", and LANE named as the lane's name. Hidden epics are never on the board, and a filter must not change which card is first.
+- 2026-11-20, planning: AC-15 changed from "first in its lane" to "first among every card the board lists in its lane, filters ignored", to match AC-14.
+- 2026-11-20, planning: AC-30 changed from "a typed letter shall run no board shortcut" to "a typed character shall run no board shortcut, the '/' search shortcut included". `useSearchShortcut.js` is the one listener that does not skip an open menu.
+- 2026-11-20, planning: AC-35 changed from "leaves the board" to "is deleted, or moves to a hidden lane", which says what leaving means.
+- 2026-11-20, planning: AC-36 added. `useDropMenu.js` ignores a press on the opener, so a left click on the same card would open the drawer with the menu still showing.
