@@ -32,9 +32,15 @@ const props = defineProps({
   shortcut: { type: Boolean, default: true },
   /** Shows a clear button in place of the "/" hint while the field holds text, and lets Escape clear it. */
   clearable: { type: Boolean, default: false },
+  /** Shows the clear button whenever the field shows, empty or not, in place of the "/" hint. */
+  persistentClear: { type: Boolean, default: false },
   /** The field's size: `small` for toolbars, `large` for the palette. */
   size: { type: /** @type {import('vue').PropType<'small' | 'large'>} */ (String), default: 'small' },
 });
+/**
+ * @type {{ (e: 'click:clear'): void }}
+ */
+const emit = defineEmits(['click:clear']);
 const model = defineModel({ type: String, default: '' });
 defineOptions({ inheritAttrs: false });
 
@@ -42,7 +48,12 @@ const { variantClass } = useVariant(props, 'search-input');
 const { rootAttrs, elementAttrs } = useSplitAttrs();
 const input = useTemplateRef('input');
 useSearchShortcut(input, () => props.shortcut);
-const { clear, onKeydown } = useSearchInput(model, input, () => props.clearable);
+const { press, onKeydown } = useSearchInput(
+  model,
+  input,
+  () => props.clearable,
+  () => emit('click:clear'),
+);
 </script>
 
 <template>
@@ -73,18 +84,19 @@ const { clear, onKeydown } = useSearchInput(model, input, () => props.clearable)
       v-bind="elementAttrs"
       @keydown="onKeydown"
     />
-    <template v-if="(props.clearable && model) || props.shortcut" #append>
+    <template v-if="(props.clearable && (model || props.persistentClear)) || props.shortcut" #append>
       <Button
-        v-if="props.clearable && model"
+        v-if="props.clearable && (model || props.persistentClear)"
         icon
         size="x-small"
         class="search-input-clear"
         title="Clear search"
         aria-label="Clear search"
         :disabled="props.disabled"
-        @click="clear"
+        @click="press"
       >
-        <IconX size="small" />
+        <IconX v-if="props.size === 'large'" />
+        <IconX v-else size="small" />
       </Button>
       <Kbd v-else class="search-input-shortcut" aria-hidden="true">/</Kbd>
     </template>
@@ -160,6 +172,14 @@ const { clear, onKeydown } = useSearchInput(model, input, () => props.clearable)
   border-radius: var(--radius-xs);
 }
 
+/* At the large size the clear button is the icon Button's own size. */
+.search-input-size-large .search-input-clear.search-input-clear {
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border-radius: var(--radius-sm);
+}
+
 @media (max-width: 760px) {
   .search-input-shortcut {
     display: none;
@@ -171,6 +191,12 @@ const { clear, onKeydown } = useSearchInput(model, input, () => props.clearable)
     height: 28px;
     margin-right: -5px;
     margin-left: var(--space-2);
+  }
+
+  .search-input-size-large .search-input-clear.search-input-clear {
+    width: 40px;
+    height: 40px;
+    margin-right: 0;
   }
 
   /* 16px stops phones from zooming into a focused field */
