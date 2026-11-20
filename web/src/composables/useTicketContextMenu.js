@@ -198,8 +198,9 @@ export const useTicketContextMenu = (menu = null) => {
       ?.querySelector('[data-column-toggle]');
     if (!(await confirm(code))) return focusCard(code);
     await nextTick();
-    /** @type {HTMLElement | null} */
-    const target = (neighbor && document.querySelector(cardSelector(neighbor))) || toggle;
+    const target = /** @type {HTMLElement | null} */ (
+      (neighbor && document.querySelector(cardSelector(neighbor))) || toggle
+    );
     target?.focus({ preventScroll: true });
   };
 
