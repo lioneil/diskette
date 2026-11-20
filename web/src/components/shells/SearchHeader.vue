@@ -22,6 +22,8 @@ const props = defineProps({
   shortcut: { type: String, default: null },
   /** Lets the closed face wrap onto further lines. */
   wrap: { type: Boolean, default: false },
+  /** Leaves the search button out, for a host that cannot be searched yet; an open field stays open. */
+  hideButton: { type: Boolean, default: false },
 });
 const model = defineModel({ type: String, default: '' });
 
@@ -38,7 +40,13 @@ defineExpose({ open });
     <Flex align="center" gap="small" :wrap="props.wrap" class="search-header-closed">
       <slot />
       <Block class="search-header-spacer" />
-      <SearchHeaderButton ref="button" :label="props.label" :shortcut="props.shortcut" @click="open" />
+      <SearchHeaderButton
+        v-if="!props.hideButton"
+        ref="button"
+        :label="props.label"
+        :shortcut="props.shortcut"
+        @click="open"
+      />
       <slot name="append" />
     </Flex>
     <SearchHeaderField

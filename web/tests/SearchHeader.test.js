@@ -1,5 +1,5 @@
 // @vitest-environment happy-dom
-import { createApp, h, nextTick, ref } from 'vue';
+import { createApp, h, nextTick, reactive, ref } from 'vue';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import SearchHeader from '@/components/shells/SearchHeader.vue';
 import autofocus from '@/directives/autofocus.js';
@@ -59,6 +59,27 @@ describe('SearchHeader', () => {
     expect(closedFace().textContent).toContain('Board');
     expect(closedFace().textContent).toContain('Menus');
     expect(input()).toBe(null);
+  });
+
+  it('leaves the search button out with hideButton and keeps both slots', () => {
+    mount('', { hideButton: true });
+    expect(searchButton()).toBe(null);
+    expect(closedFace().textContent).toContain('Board');
+    expect(closedFace().textContent).toContain('Menus');
+  });
+
+  it('keeps an open field open with its query when hideButton is set', async () => {
+    const props = reactive({});
+    mount('', props);
+    searchButton().click();
+    await settle();
+    query.value = 'pla';
+    await settle();
+    props.hideButton = true;
+    await settle();
+    expect(searchButton()).toBe(null);
+    expect(input().value).toBe('pla');
+    expect(root().hasAttribute('data-open')).toBe(true);
   });
 
   it('opens with focus in the field when the button is clicked', async () => {
