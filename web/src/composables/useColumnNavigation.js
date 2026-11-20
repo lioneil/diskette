@@ -39,17 +39,16 @@ export const useColumnNavigation = () => {
   // that a second pick can close.
   const isOpeningAll = (name) => view.value === 'board' && isolated(name);
 
-  // Both answers are read before the push because the push changes the view. A guard can keep the Planning page open,
+  // The toggle is decided before the push because the push changes the view. A guard can keep the Planning page open,
   // and the lanes must then stay as they were, so the push result is checked before any lane changes. A pick from the
   // Planning page keeps an isolated column isolated, since the user came back to see it.
   const goTo = async (name) => {
-    const opensAll = isOpeningAll(name);
-    const alreadyIsolated = isolated(name);
+    const isToggling = isOpeningAll(name) || !isolated(name);
     if (view.value === 'planning') {
       const failure = await router.push('/board');
       if (failure) return;
     }
-    if (!alreadyIsolated || opensAll) isolateColumn(name);
+    if (isToggling) isolateColumn(name);
     await nextTick();
     document.getElementById(`col-${name}`)?.scrollIntoView({ inline: 'start', block: 'nearest', behavior: 'smooth' });
     closeSheet();
