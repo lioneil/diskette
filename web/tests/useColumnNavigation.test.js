@@ -45,13 +45,6 @@ describe('jumping to a column', () => {
     expect(useBoardView().collapsed.has('done')).toBe(true);
   });
 
-  it('leaves the lanes as they were when a guard keeps the Planning page', async () => {
-    push.mockResolvedValueOnce({ type: 4, from: {}, to: {} });
-    route.path = '/planning';
-    await useColumnNavigation().goTo('todo');
-    expect(useBoardView().collapsed.size).toBe(0);
-  });
-
   it('isolates a column picked from the Planning page', async () => {
     route.path = '/planning';
     const { goTo, isolated } = useColumnNavigation();

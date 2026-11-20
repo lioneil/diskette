@@ -21,7 +21,7 @@ import { useSidebar } from '@/composables/useSidebar.js';
  *   open, the function that tells whether picking a column opens every lane again (only on the board), and the
  *   function that collapses every other lane so the column stands alone (or, on the board, opens them all again when it
  *   already does) and brings the column to the left edge of the board. From the Planning page it goes to the board
- *   first, keeps an isolated column isolated, and changes nothing when a navigation guard keeps the page open.
+ *   first and keeps an isolated column isolated.
  */
 export const useColumnNavigation = () => {
   const { closeSheet } = useSidebar();
@@ -39,15 +39,11 @@ export const useColumnNavigation = () => {
   // that a second pick can close.
   const isOpeningAll = (name) => view.value === 'board' && isolated(name);
 
-  // The toggle is decided before the push because the push changes the view. A guard can keep the Planning page open,
-  // and the lanes must then stay as they were, so the push result is checked before any lane changes. A pick from the
-  // Planning page keeps an isolated column isolated, since the user came back to see it.
+  // The toggle is decided before the push because the push changes the view. A pick from the Planning page keeps an
+  // isolated column isolated, since the user came back to see it.
   const goTo = async (name) => {
     const isToggling = isOpeningAll(name) || !isolated(name);
-    if (view.value === 'planning') {
-      const failure = await router.push('/board');
-      if (failure) return;
-    }
+    if (view.value === 'planning') await router.push('/board');
     if (isToggling) isolateColumn(name);
     await nextTick();
     document.getElementById(`col-${name}`)?.scrollIntoView({ inline: 'start', block: 'nearest', behavior: 'smooth' });
