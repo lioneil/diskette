@@ -51,6 +51,15 @@ describe('the Board search announcement', () => {
     expect(said).toEqual(['12 tickets match']);
   });
 
+  it('announces nothing when the query is emptied within 500 ms', async () => {
+    const { text, announce } = await load(12);
+    text.value = 'pla';
+    await vi.advanceTimersByTimeAsync(200);
+    text.value = '';
+    await vi.advanceTimersByTimeAsync(1000);
+    expect(announce.message.value).toBe('');
+  });
+
   it('says No tickets match and 1 ticket matches', async () => {
     const { text, shown, announce } = await load(0);
     text.value = 'zzz';
