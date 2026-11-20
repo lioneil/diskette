@@ -7,15 +7,15 @@ The Epics card on the Planning page gains a magnifier button in its header, befo
 - **The header is `SearchHeader`.** The title and the count go in its default slot and New epic in its `append` slot; the sheet's close button stays outside it, so it shows while searching. Approved with the design on 2026-11-18 and built by DEV-0178.
 - **`SearchHeader` gains `hideButton`.** The card passes it while it loads, shows its error, or the project has no epics, so the header shows no search button then. Rejected: two header branches in the card, one with `SearchHeader` and one without, which write the title, the count and New epic twice.
 - **The button's title is "Search epics (Shift+F)".** `SearchHeaderButton` titles every search button with its key, as the Board's reads "Filter by code or title (/)". The ticket's "Search epics" title was written before DEV-0178 built the button.
-- **One query per page.** The query is module state in `usePlanningEpics.js`, read by the side card and the sheet's card, because the lists it narrows and the Tab stops of `usePlanningEpicsNavigation.js` are module state already. Closing the sheet empties it, so the side card never lists epics narrowed by a field it does not show; a watcher in a detached scope does it, so it holds when the page goes away with the sheet open. A query typed in the side card is kept until the page reloads, as the page filter is. Rejected: a query per card, which needs the lists and the Tab stops rebuilt per card.
+- **One query per page.** The query is module state in `useEpics.js`, read by the side card and the sheet's card, because the lists it narrows and the Tab stops of `useEpicsNavigation.js` are module state already. Closing the sheet empties it, so the side card never lists epics narrowed by a field it does not show; a watcher in a detached scope does it, so it holds when the page goes away with the sheet open. A query typed in the side card is kept until the page reloads, as the page filter is. Rejected: a query per card, which needs the lists and the Tab stops rebuilt per card.
 - **The Done heading keeps the viewer's choice while searching.** Its count shows the matching done epics, and it hides when none match, as the approved mockup does. This settles the ticket's open question. Rejected: opening it on its own when only done epics match, which changes the heading under the viewer's hands and closes it again on the next keystroke.
-- **Shift+F runs from the shortcut table.** A row in `useShortcutTable.js`'s Planning group, run by `useShortcuts.js` as Shift+N is, asks a new `usePlanningEpicsSearch` to open the search. Where the main area is narrower than 1024 px, the request opens the Epics sheet first, and the sheet's card opens its field; otherwise the side card does. Rejected: a key listener in `PlanningEpics.vue`, which both mounted cards would run.
-- **Shift+F does nothing when the card has no search button.** The side card tells `usePlanningEpicsSearch` whether it can search, and the shortcut leaves the key alone when it cannot.
+- **Shift+F runs from the shortcut table.** A row in `useShortcutTable.js`'s Planning group, run by `useShortcuts.js` as Shift+N is, asks a new `useEpicsSearch` to open the search. Where the main area is narrower than 1024 px, the request opens the Epics sheet first, and the sheet's card opens its field; otherwise the side card does. Rejected: a key listener in `EpicsCard.vue`, which both mounted cards would run.
+- **Shift+F does nothing when the card has no search button.** The side card tells `useEpicsSearch` whether it can search, and the shortcut leaves the key alone when it cannot.
 - **The sheet's field takes the focus when Shift+F opened the sheet.** Otherwise the sheet's close button takes it, as today, so a phone's keyboard does not rise when the sheet opens from the Epics button.
 - **The Planning page header becomes a `SearchHeader`, as the Board's is.** Asked for by the user on 2026-11-21. `PageHeaderTitle` ("Planning") goes in the default slot and `PlanningToolbar`, the Epics button and Plan a sprint in `append`, with the Board's label "Filter by code or title" and its shortcut "/". Open, the field spans the page header and hides all of them, as the Board's hides its tools. The layout at each width follows the Planning header mockup (`mockup/planning-header.html`), approved by the user on 2026-11-21 as drawn: one row from a 1200 px main area (today's two rows start under 1260 px), and at 390 px Plan a sprint on the second row beside "Filter and sort".
 - **The page header's search button hides while the page is not ready.** Today's field is disabled while the page loads, has no sprint or shows its error; `hideButton` leaves the button out then and turns off the "/" binding, so the key opens nothing, as today.
 - **`usePlanningFilter`'s `onFieldKeydown` is removed.** It blurred an empty field on Escape; `SearchHeaderField` closes the field on Escape, so nothing calls it.
-- **The matches are announced once.** `usePlanningEpicsAnnouncement` mirrors `useBoardFilterAnnouncement.js`: one watcher in a detached scope, so two mounted cards announce once, in "No epics match", "1 epic matches" and "12 epics match" after 500 ms.
+- **The matches are announced once.** `useEpicsAnnouncement` mirrors `useBoardFilterAnnouncement.js`: one watcher in a detached scope, so two mounted cards announce once, in "No epics match", "1 epic matches" and "12 epics match" after 500 ms.
 
 ## User Stories
 
@@ -86,37 +86,37 @@ The Epics card on the Planning page gains a magnifier button in its header, befo
 
 ## Design
 
-### usePlanningEpics: the query
+### useEpics: the query
 
-`web/src/composables/usePlanningEpics.js` gains a module-level `query` ref, returned with the rest. `open` and `done` keep only the epics that `useTicketMatch.js` `matchesText` matches against the query, trimmed and lowercased. `epics` and `none` keep every visible epic, since the count badge, the "No epics yet." state and `usePlanningView.js`'s Epic filter menu read them. A new `noMatch` computed is true when the project has epics and none matches. `visibleCodes` follows the narrowed lists. Tested in `web/tests/usePlanningEpics.test.js`.
+`web/src/composables/useEpics.js` gains a module-level `query` ref, returned with the rest. `open` and `done` keep only the epics that `useTicketMatch.js` `matchesText` matches against the query, trimmed and lowercased. `epics` and `none` keep every visible epic, since the count badge, the "No epics yet." state and `usePlanningView.js`'s Epic filter menu read them. A new `noMatch` computed is true when the project has epics and none matches. `visibleCodes` follows the narrowed lists. Tested in `web/tests/useEpics.test.js`.
 
-### usePlanningEpicsSearch: Shift+F's request
+### useEpicsSearch: Shift+F's request
 
-A new `web/src/composables/usePlanningEpicsSearch.js` with module state: `requested` (a search was asked for and no card has opened it yet) and `available` (the side card can search). `request()` returns false when `available` is false; otherwise it sets `requested`, opens the sheet through `usePlanningEpicsSheetState`'s `sheetOpen` when its `wide` is false, and returns true. `take(sheet)` returns true, once, to the card the request is for: the sheet's card when the area is narrow, the side card when it is wide. Tested in a new `web/tests/usePlanningEpicsSearch.test.js`.
+A new `web/src/composables/useEpicsSearch.js` with module state: `requested` (a search was asked for and no card has opened it yet) and `available` (the side card can search). `request()` returns false when `available` is false; otherwise it sets `requested`, opens the sheet through `useEpicsSheetState`'s `sheetOpen` when its `wide` is false, and returns true. `take(sheet)` returns true, once, to the card the request is for: the sheet's card when the area is narrow, the side card when it is wide. Tested in a new `web/tests/useEpicsSearch.test.js`.
 
-### usePlanningEpicsSheetState and usePlanningEpicsLayout
+### useEpicsSheetState and useEpicsLayout
 
-`wide` moves from a per-call ref in `usePlanningEpicsLayout.js` to module state in `usePlanningEpicsSheetState.js`, so `usePlanningEpicsSearch` reads the width the layout measures. `usePlanningEpicsLayout` writes it as today and empties `usePlanningEpics`' query whenever `sheetOpen` turns false. `web/tests/usePlanningEpicsLayout.test.js` gains the query case.
+`wide` moves from a per-call ref in `useEpicsLayout.js` to module state in `useEpicsSheetState.js`, so `useEpicsSearch` reads the width the layout measures. `useEpicsLayout` writes it as today and empties `useEpics`' query whenever `sheetOpen` turns false. `web/tests/useEpicsLayout.test.js` gains the query case.
 
-### usePlanningEpicsSheet: the focus on open
+### useEpicsSheet: the focus on open
 
-The sheet's open watcher reads `usePlanningEpicsSearch`'s `requested` before it waits for the render; when a search was requested, it leaves the focus to the card's field and skips the close button. Tested through `web/tests/PlanningEpics.test.js` or a sheet case beside it.
+The sheet's open watcher reads `useEpicsSearch`'s `requested` before it waits for the render; when a search was requested, it leaves the focus to the card's field and skips the close button. Tested through `web/tests/EpicsCard.test.js` or a sheet case beside it.
 
 ### SearchHeader: hideButton
 
 `web/src/components/shells/SearchHeader.vue` gains a `hideButton` Boolean prop that leaves `SearchHeaderButton` out; the slots and an open field are unchanged. `useSearchHeader.js` already copes with no button: the flight is skipped and no focus moves. `web/tests/SearchHeader.test.js` gains the case.
 
-### PlanningEpics: the header
+### EpicsCard: the header
 
-The header row holds `SearchHeader` (`v-model` on the query, `label="Search epics"`, `shortcut="Shift+F"`, `hide-button` unless the card can search) and, after it, the `actions` slot with the sheet's close button. The title and the count go in the default slot and New epic in `append`. The card can search when its state is `ready` or `empty` and the project has epics. "No epics match" shows as an `EmptyMessage` with `centered`, as "No epics yet." does. A keydown handler on the header moves focus from the field to the first `[data-epic]` of the card on Down. The side card writes `available`; each card takes the request meant for it after it renders and calls the header's `open()`. Tested in `web/tests/PlanningEpics.test.js`.
+The header row holds `SearchHeader` (`v-model` on the query, `label="Search epics"`, `shortcut="Shift+F"`, `hide-button` unless the card can search) and, after it, the `actions` slot with the sheet's close button. The title and the count go in the default slot and New epic in `append`. The card can search when its state is `ready` or `empty` and the project has epics. "No epics match" shows as an `EmptyMessage` with `centered`, as "No epics yet." does. A keydown handler on the header moves focus from the field to the first `[data-epic]` of the card on Down. The side card writes `available`; each card takes the request meant for it after it renders and calls the header's `open()`. Tested in `web/tests/EpicsCard.test.js`.
 
-### usePlanningEpicsAnnouncement
+### useEpicsAnnouncement
 
-A new `web/src/composables/usePlanningEpicsAnnouncement.js`, a copy of `useBoardFilterAnnouncement.js`'s shape for the epics: it watches the query and, while it holds text, announces `open.length + done.length` after 500 ms. The card calls it. Tested in a new `web/tests/usePlanningEpicsAnnouncement.test.js` with fake timers.
+A new `web/src/composables/useEpicsAnnouncement.js`, a copy of `useBoardFilterAnnouncement.js`'s shape for the epics: it watches the query and, while it holds text, announces `open.length + done.length` after 500 ms. The card calls it. Tested in a new `web/tests/useEpicsAnnouncement.test.js` with fake timers.
 
 ### PlanningMainWindow: the page header
 
-`web/src/components/planning/PlanningMainWindow.vue`'s `PageHeader` drops its `title` prop and its `SearchInput`, and holds a `SearchHeader` (`v-model` on `usePlanningFilter`'s `text`, `label="Filter by code or title"`, `shortcut="/"`, `wrap`, `hide-button` unless the state is `ready`) with `PageHeaderTitle` in the default slot and `PlanningToolbar`, `PlanningEpicsButton` and Plan a sprint in `append`, as `BoardToolbar.vue` builds the Board's. The layout rules under 1260 px and at 760 px move onto the slot content, and `--planning-main-window-header` takes the open header's height while the search is open, so the Epics card's sticky top and the scroll padding follow it. `usePlanningFilter.js` loses `onFieldKeydown`. Tested in `web/tests/PlanningMainWindow.test.js` and `web/tests/usePlanningFilter.test.js`, and in the browser against the approved mockup.
+`web/src/components/planning/PlanningMainWindow.vue`'s `PageHeader` drops its `title` prop and its `SearchInput`, and holds a `SearchHeader` (`v-model` on `usePlanningFilter`'s `text`, `label="Filter by code or title"`, `shortcut="/"`, `wrap`, `hide-button` unless the state is `ready`) with `PageHeaderTitle` in the default slot and `PlanningToolbar`, `EpicsButton` and Plan a sprint in `append`, as `BoardToolbar.vue` builds the Board's. The layout rules under 1260 px and at 760 px move onto the slot content, and `--planning-main-window-header` takes the open header's height while the search is open, so the Epics card's sticky top and the scroll padding follow it. `usePlanningFilter.js` loses `onFieldKeydown`. Tested in `web/tests/PlanningMainWindow.test.js` and `web/tests/usePlanningFilter.test.js`, and in the browser against the approved mockup.
 
 ### The shortcut
 
@@ -128,19 +128,19 @@ A new `web/src/composables/usePlanningEpicsAnnouncement.js`, a copy of `useBoard
 
 - **Preconditions:** the web unit suite; the Planning page served by `diskette serve` from a scratch copy of this repository at 1440 px, which has open and done epics.
 - **Expectations:** the button shows only when the card can search, before New epic; it opens the field by click, Enter and Space; typing narrows both lists by code or title; the Done heading counts matches, keeps its state and hides with no done match; a query with no match shows "No epics match"; Escape, the clear button and blur close or keep the field with focus where the criteria say; Down reaches the first epic; an epic renamed from the CLI joins or leaves the narrowed list.
-- **Verified when:** `PlanningEpics.test.js`, `usePlanningEpics.test.js` and `SearchHeader.test.js` pass with a case per criterion, and in the browser each criterion's outcome is seen, including the button's name, title and `aria-keyshortcuts` in the accessibility tree.
+- **Verified when:** `EpicsCard.test.js`, `useEpics.test.js` and `SearchHeader.test.js` pass with a case per criterion, and in the browser each criterion's outcome is seen, including the button's name, title and `aria-keyshortcuts` in the accessibility tree.
 
 ### VP-2: Shift+F and the sheet (covers AC-5, AC-6, AC-7, AC-19, AC-20, AC-26, AC-39, AC-40)
 
 - **Preconditions:** the web unit suite; the served Planning page at 1440 px and at 390 px.
 - **Expectations:** Shift+F opens the side card's field at 1440 px and the sheet with its field open at 390 px; it opens nothing in a project with no epics or while a field takes the typing; Escape in the sheet's field closes the field and leaves the sheet open; closing the sheet empties the query; the close button shows beside the open field.
-- **Verified when:** `usePlanningEpicsSearch.test.js`, `usePlanningEpicsLayout.test.js`, `useShortcutsGo.test.js` and `PlanningEpics.test.js` pass with the cases, and each outcome is seen in the browser at both widths.
+- **Verified when:** `useEpicsSearch.test.js`, `useEpicsLayout.test.js`, `useShortcutsGo.test.js` and `EpicsCard.test.js` pass with the cases, and each outcome is seen in the browser at both widths.
 
 ### VP-3: Announcing the matches (covers AC-21)
 
 - **Preconditions:** the web unit suite with fake timers.
 - **Expectations:** a change of the query announces the matches once, 500 ms after the last change, in the three phrasings; an empty query announces nothing.
-- **Verified when:** `usePlanningEpicsAnnouncement.test.js` passes with a case for none, one and many matches and for a burst of typing that announces once.
+- **Verified when:** `useEpicsAnnouncement.test.js` passes with a case for none, one and many matches and for a burst of typing that announces once.
 
 ### VP-4: Motion and layout (covers AC-22, AC-23, AC-24, AC-25, AC-26)
 
@@ -152,7 +152,7 @@ A new `web/src/composables/usePlanningEpicsAnnouncement.js`, a copy of `useBoard
 
 - **Preconditions:** the web unit suite; the served Planning page with write access off.
 - **Expectations:** a viewer sees the search button, searches, and on closing sees the title and the count; the Keyboard shortcuts modal lists Shift+F as "Search the epics" in the Planning group for a writer and a viewer.
-- **Verified when:** `PlanningEpics.test.js` and `useShortcutTable.test.js` pass with the cases, and both are seen in the browser.
+- **Verified when:** `EpicsCard.test.js` and `useShortcutTable.test.js` pass with the cases, and both are seen in the browser.
 
 ### VP-6: The Planning page header's search (covers AC-29, AC-30, AC-31, AC-32, AC-33, AC-34, AC-35, AC-36, AC-37, AC-38)
 

@@ -2,7 +2,7 @@
 
 **Goal:** The Planning page's Epics card gets a `SearchHeader` (a magnifier button before New epic that turns the card's header into a search field), Shift+F opens it at every width, and the query narrows the open and the Done epics by code or title.
 
-**Architecture:** The query is module state in `usePlanningEpics`, which narrows its `open` and `done` lists, so the side card, the sheet's card and the list's keyboard Tab stops all read one query. A new `usePlanningEpicsSearch` routes Shift+F: it opens the Epics sheet when the main area is narrow, and the card the request is for opens its `SearchHeader` through the header's exposed `open()`. A new `usePlanningEpicsSearchHeader` wires a card to that request, reports whether the side card can search, and moves focus from the field to the first epic on Down. `SearchHeader` gains `hideButton` for the card's loading, error and no-epics states. Phase 2 turns the Planning page header's filter field into a `SearchHeader`, as `BoardToolbar.vue` did for the Board, once the user approves its mockup.
+**Architecture:** The query is module state in `useEpics`, which narrows its `open` and `done` lists, so the side card, the sheet's card and the list's keyboard Tab stops all read one query. A new `useEpicsSearch` routes Shift+F: it opens the Epics sheet when the main area is narrow, and the card the request is for opens its `SearchHeader` through the header's exposed `open()`. A new `useEpicsSearchHeader` wires a card to that request, reports whether the side card can search, and moves focus from the field to the first epic on Down. `SearchHeader` gains `hideButton` for the card's loading, error and no-epics states. Phase 2 turns the Planning page header's filter field into a `SearchHeader`, as `BoardToolbar.vue` did for the Board, once the user approves its mockup.
 
 **Tech stack:** Vue 3 `<script setup>`, Vitest with happy-dom (`npm test` in `web/`), ESLint with the local rules, Stylelint, Prettier, cspell and vue-tsc (`npm run lint` in `web/`), the Gesso tokens in `web/src/styles/`.
 
@@ -24,60 +24,60 @@
 
 ## Code grounding
 
-- Modify: `web/src/composables/usePlanningEpics.js` (the module computeds and `usePlanningEpics`): a module-level `query` ref; `open` and `done` narrowed by it; a new `noMatch` computed.
+- Modify: `web/src/composables/useEpics.js` (the module computeds and `useEpics`): a module-level `query` ref; `open` and `done` narrowed by it; a new `noMatch` computed.
   - Reuse: `useTicketMatch.js` `matchesText(ticket, query)`, which takes the text already trimmed and lowercased and matches title or code; the Board's `useBoardView.js` `filterTickets` uses it the same way.
   - Composable state: `query` is module state beside `doneChoice`, read by every caller; no new watcher.
-  - Shared defaults: `epics` and `none` stay unnarrowed, because `usePlanningView.js` (the Epic filter menu's options, `const { epics } = usePlanningEpics()`) and the card's count badge read every epic. `visibleCodes` has no reader outside its test and follows the narrowed lists. `usePlanningEpicsNavigation.js` `listOf` reads `open`, `done` and `doneShown`, so the first shown epic takes Tab with no change there.
+  - Shared defaults: `epics` and `none` stay unnarrowed, because `usePlanningView.js` (the Epic filter menu's options, `const { epics } = useEpics()`) and the card's count badge read every epic. `visibleCodes` has no reader outside its test and follows the narrowed lists. `useEpicsNavigation.js` `listOf` reads `open`, `done` and `doneShown`, so the first shown epic takes Tab with no change there.
   - Events and docs: the `@returns` type gains `query: import('vue').Ref<string>` and `noMatch: import('vue').ComputedRef<boolean>`, and its sentence says `open` and `done` hold the epics that match the query.
-  - Tests: extends `web/tests/usePlanningEpics.test.js`; core (it decides which epics the card lists).
+  - Tests: extends `web/tests/useEpics.test.js`; core (it decides which epics the card lists).
   - Layers: web only. The server, API, CLI and MCP are unchanged: `diskette list type=epic <text>` already finds epics by text.
 - Modify: `web/src/components/shells/SearchHeader.vue`: a `hideButton` prop.
   - Props: adds `hideButton: { type: Boolean, default: false }` after `wrap`, with the JSDoc "Leaves the search button out, for a host that cannot be searched yet; an open field stays open." No factory declares it; the name follows Vuetify's `hide-*` props (`hideDetails`, `hideNoData`).
   - Reuse: `useSearchHeader.js` copes with a missing button already: `buttonSpot()` returns undefined, so `open()` skips the flight and `finish()` focuses nothing.
   - Shared defaults: `BoardToolbar.vue` passes nothing and keeps its button.
   - Tests: extends `web/tests/SearchHeader.test.js`; peripheral.
-- Modify: `web/src/composables/usePlanningEpicsSheetState.js`: `wide` becomes module state here, returned with `sheetOpen` and `closeSheet`.
+- Modify: `web/src/composables/useEpicsSheetState.js`: `wide` becomes module state here, returned with `sheetOpen` and `closeSheet`.
   - Composable state: module ref `wide = ref(true)`, as `sheetOpen` is; the JSDoc says the layout writes it and the Shift+F request reads it.
-  - Tests: covered by `web/tests/usePlanningEpicsLayout.test.js` and `web/tests/usePlanningEpicsSearch.test.js`.
-- Modify: `web/src/composables/usePlanningEpicsLayout.js` (`usePlanningEpicsLayout`): takes `wide` from `usePlanningEpicsSheetState()` in place of its own `ref(true)`, and adds `watch(sheetOpen, (now) => { if (!now) query.value = ''; })` with `query` from `usePlanningEpics()`.
+  - Tests: covered by `web/tests/useEpicsLayout.test.js` and `web/tests/useEpicsSearch.test.js`.
+- Modify: `web/src/composables/useEpicsLayout.js` (`useEpicsLayout`): takes `wide` from `useEpicsSheetState()` in place of its own `ref(true)`, and adds `watch(sheetOpen, (now) => { if (!now) query.value = ''; })` with `query` from `useEpics()`.
   - Shared defaults: the returned `wide` keeps its name and meaning, so `PlanningMainWindow.vue` is unchanged.
-  - Tests: extends `web/tests/usePlanningEpicsLayout.test.js`; core (the query's lifetime).
-- Create: `web/src/composables/usePlanningEpicsSearch.js`: Shift+F's request to open an Epics card's search.
-  - Reuse: no composable routes a key to one of two mounted cards. The closest is `usePlanningEpicsNavigation.js`'s `rememberOpener` and `takeOpener`, a remember-then-take pair in module state; `take` here follows it.
+  - Tests: extends `web/tests/useEpicsLayout.test.js`; core (the query's lifetime).
+- Create: `web/src/composables/useEpicsSearch.js`: Shift+F's request to open an Epics card's search.
+  - Reuse: no composable routes a key to one of two mounted cards. The closest is `useEpicsNavigation.js`'s `rememberOpener` and `takeOpener`, a remember-then-take pair in module state; `take` here follows it.
   - Composable state: module refs `requested = ref(false)` and `available = ref(false)`; no watcher.
   - Events and docs: `@returns` for `requested`, `available`, `request` and `take`.
-  - Tests: new `web/tests/usePlanningEpicsSearch.test.js`; core (it decides which surface opens).
-- Create: `web/src/composables/usePlanningEpicsSearchHeader.js`: a card's side of the search: it writes `available` for the side card, takes the request meant for its card, and handles Down in the field.
-  - Reuse: `usePlanningEpicsOpen.js` is the card-side composable that takes `props` and `emit`; this one takes `props`, the `searchable` computed, the header's template ref and the card's root element from `useComponentElement`, the way `usePlanningEpicMenu` takes `root`.
+  - Tests: new `web/tests/useEpicsSearch.test.js`; core (it decides which surface opens).
+- Create: `web/src/composables/useEpicsSearchHeader.js`: a card's side of the search: it writes `available` for the side card, takes the request meant for its card, and handles Down in the field.
+  - Reuse: `useEpicsOpen.js` is the card-side composable that takes `props` and `emit`; this one takes `props`, the `searchable` computed, the header's template ref and the card's root element from `useComponentElement`, the way `useEpicsMenu` takes `root`.
   - Composable state: per card; the `watch` calls run in the card's own scope, and `onScopeDispose` resets `available` to false when the side card unmounts.
   - Events and docs: `@param` for each argument, `@returns {{ onHeaderKeydown: (e: KeyboardEvent) => void }}`.
-  - Tests: covered by `web/tests/PlanningEpics.test.js`; core for the take (which card opens), tested there.
-- Modify: `web/src/composables/usePlanningEpicsSheet.js` (the `props.open` watcher): reads `usePlanningEpicsSearch().requested` before `await nextTick()` and skips focusing `[data-epics-close]` when it was true.
-  - Tests: covered by `web/tests/PlanningEpics.test.js` through the sheet case, and by the User Testing Guide.
-- Create: `web/src/composables/usePlanningEpicsAnnouncement.js`: announces the number of matching epics 500 ms after typing pauses.
-  - Reuse: a copy of `useBoardFilterAnnouncement.js`'s shape (module `scope` and `timer`, one `watch` on the query in a detached `effectScope`, `onScopeDispose(() => clearTimeout(timer))`), counting `open.value.length + done.value.length` from `usePlanningEpics()`, worded with `useFormat().count(n, 'epic')`.
+  - Tests: covered by `web/tests/EpicsCard.test.js`; core for the take (which card opens), tested there.
+- Modify: `web/src/composables/useEpicsSheet.js` (the `props.open` watcher): reads `useEpicsSearch().requested` before `await nextTick()` and skips focusing `[data-epics-close]` when it was true.
+  - Tests: covered by `web/tests/EpicsCard.test.js` through the sheet case, and by the User Testing Guide.
+- Create: `web/src/composables/useEpicsAnnouncement.js`: announces the number of matching epics 500 ms after typing pauses.
+  - Reuse: a copy of `useBoardFilterAnnouncement.js`'s shape (module `scope` and `timer`, one `watch` on the query in a detached `effectScope`, `onScopeDispose(() => clearTimeout(timer))`), counting `open.value.length + done.value.length` from `useEpics()`, worded with `useFormat().count(n, 'epic')`.
   - Composable state: as `useBoardFilterAnnouncement.js`: the watcher is created once, so the side card and the sheet's card both call it and the matches are announced once.
-  - Tests: new `web/tests/usePlanningEpicsAnnouncement.test.js`, mirroring `web/tests/useBoardFilterAnnouncement.test.js`; core.
-- Modify: `web/src/components/planning/PlanningEpics.vue`: the header becomes `SearchHeader`; "No epics match"; the search wiring.
+  - Tests: new `web/tests/useEpicsAnnouncement.test.js`, mirroring `web/tests/useBoardFilterAnnouncement.test.js`; core.
+- Modify: `web/src/components/epics/EpicsCard.vue`: the header becomes `SearchHeader`; "No epics match"; the search wiring.
   - Reuse: `SearchHeader` (`web/src/components/shells/SearchHeader.vue`), as `BoardToolbar.vue` uses it; `EmptyMessage` with `centered`, as "No epics yet." is drawn.
   - Tier and composition: an organism; `Flex` (the header row), `SearchHeader`, `Badge`, `Button`, `EmptyMessage`, as today. The `h2` title stays a native heading, as today.
   - Classes: `planning-epics-actions` and its rule are removed (New epic moves into `SearchHeader`'s `append` slot, and the `actions` slot follows `SearchHeader` in the header row); `.planning-epics-count`'s `margin-left: 8px` is removed, because `SearchHeader`'s closed face is a `Flex gap="small"` (8 px). No new class.
   - Icons: `IconSearch` comes with `SearchHeaderButton`; `IconPlus` stays on New epic.
   - Events and docs: emits unchanged; the component's JSDoc names the search button and the field.
-  - Tests: extends `web/tests/PlanningEpics.test.js`; peripheral (wiring), with the take covered there as core.
+  - Tests: extends `web/tests/EpicsCard.test.js`; peripheral (wiring), with the take covered there as core.
 - Modify: `web/src/composables/useShortcutTable.js` (`GROUPS`, the `planning` group): the row `{ keys: ['Shift', 'F'], label: 'Search the epics', key: 'F', action: 'searchEpics' }` after New epic, with no `write` flag.
   - Shared defaults: `matches()` treats an uppercase letter row as Shift held, so `f` alone matches nothing and Shift+F10 (key `F10`) still matches no letter row.
   - Tests: extends `web/tests/useShortcutTable.test.js`; core.
-- Modify: `web/src/composables/useShortcuts.js` (`actions`): `searchEpics: () => { if (view.value !== 'planning' || !request()) return false; }` with `request` from `usePlanningEpicsSearch()`; the JSDoc sentence on N and Shift+N names Shift+F too.
+- Modify: `web/src/composables/useShortcuts.js` (`actions`): `searchEpics: () => { if (view.value !== 'planning' || !request()) return false; }` with `request` from `useEpicsSearch()`; the JSDoc sentence on N and Shift+N names Shift+F too.
   - Tests: extends `web/tests/useShortcutsGo.test.js`; core.
 - Modify: `web/src/components/planning/PlanningMainWindow.vue` (the `PageHeader` block and its styles): `SearchHeader` in place of the `title` prop and the `SearchInput`.
   - Reuse: `BoardToolbar.vue`, which holds `PageHeader wrap` > `SearchHeader` (`v-model`, `label`, `shortcut="/"`, `wrap`) > `PageHeaderTitle` and the tools in `append`; `PageHeader`'s `title` is optional since DEV-0178.
-  - Tier and composition: page; `PageHeader`, `SearchHeader`, `PageHeaderTitle`, `PlanningToolbar`, `PlanningEpicsButton`, `Button`, `Kbd`, as today less `SearchInput`.
+  - Tier and composition: page; `PageHeader`, `SearchHeader`, `PageHeaderTitle`, `PlanningToolbar`, `EpicsButton`, `Button`, `Kbd`, as today less `SearchInput`.
   - Classes: `planning-main-window-filter` and its rules go; a `planning-main-window-search` class on the `SearchHeader` lets the page's styles tell its header's `[data-open]` from the Epics card's (searched in `web/src`, no hit). The rules under 1260 px and at 760 px move to the slot content as the approved mockup lays it out; `--planning-main-window-header` gets a value for `.planning-main-window:has(.planning-main-window-search[data-open])`.
-  - Shared defaults: `PlanningEpicsButton.vue` and `PlanningToolbar.vue` keep their own `order` and `margin-left` rules, which the mockup may change; each change is listed in the brief.
+  - Shared defaults: `EpicsButton.vue` and `PlanningToolbar.vue` keep their own `order` and `margin-left` rules, which the mockup may change; each change is listed in the brief.
   - Tests: extends `web/tests/PlanningMainWindow.test.js` (its three `input[aria-label="Filter tickets"]` cases move to the search button and field); peripheral.
 - Modify: `web/src/composables/usePlanningFilter.js` (`onFieldKeydown`, returned and documented): removed, since `SearchHeaderField` handles Escape; `web/tests/usePlanningFilter.test.js` drops its `onFieldKeydown` case (lines 400 to 420).
-- Test: `web/tests/usePlanningEpics.test.js`, `web/tests/SearchHeader.test.js`, `web/tests/usePlanningEpicsLayout.test.js`, `web/tests/usePlanningEpicsSearch.test.js` (new), `web/tests/usePlanningEpicsAnnouncement.test.js` (new), `web/tests/useShortcutTable.test.js`, `web/tests/useShortcutsGo.test.js`, `web/tests/PlanningEpics.test.js`.
+- Test: `web/tests/useEpics.test.js`, `web/tests/SearchHeader.test.js`, `web/tests/useEpicsLayout.test.js`, `web/tests/useEpicsSearch.test.js` (new), `web/tests/useEpicsAnnouncement.test.js` (new), `web/tests/useShortcutTable.test.js`, `web/tests/useShortcutsGo.test.js`, `web/tests/EpicsCard.test.js`.
 
 Confidence notes: the sheet's focus order (Task 3) rests on the sheet's `props.open` watcher running before the sheet's card takes the request after render; Task 6's sheet test proves it. One edge stays: a side card left open with a query, then narrowed, then the sheet opened and closed, comes back open and empty when the window widens again, since `SearchHeader` reads its open state from the query only when it mounts. It shows an empty field with the full list and closes on the next focus out.
 
@@ -85,14 +85,14 @@ Confidence notes: the sheet's focus order (Task 3) rests on the sheet's `props.o
 
 | Story | Criteria | VP | Task or test |
 |---|---|---|---|
-| US-1 | AC-1, AC-2, AC-3 | VP-1 | Task 2, Task 6, `web/tests/PlanningEpics.test.js`, `web/tests/SearchHeader.test.js` |
+| US-1 | AC-1, AC-2, AC-3 | VP-1 | Task 2, Task 6, `web/tests/EpicsCard.test.js`, `web/tests/SearchHeader.test.js` |
 | US-2 | AC-4, AC-5, AC-7, AC-22, AC-23, AC-25 | VP-1, VP-2, VP-4 | Task 3, Task 5, Task 6, `web/tests/useShortcutsGo.test.js`, User Testing Guide steps 3 to 5 |
-| US-3 | AC-8, AC-9, AC-10, AC-11, AC-12, AC-40 | VP-1 | Task 1, Task 6, `web/tests/usePlanningEpics.test.js`, User Testing Guide steps 6 to 9 |
-| US-4 | AC-13, AC-14, AC-15, AC-16, AC-17, AC-19, AC-24, AC-25, AC-39 | VP-1, VP-2, VP-4 | Task 6, `web/tests/PlanningEpics.test.js`, User Testing Guide steps 10 and 11 |
-| US-5 | AC-18 | VP-1 | Task 6, `web/tests/PlanningEpics.test.js` |
-| US-6 | AC-6, AC-19, AC-20, AC-26, AC-38 | VP-2, VP-4, VP-6 | Task 3, Task 6, `web/tests/usePlanningEpicsSearch.test.js`, User Testing Guide steps 13 to 15 |
-| US-7 | AC-1, AC-21 | VP-1, VP-3 | Task 4, `web/tests/usePlanningEpicsAnnouncement.test.js` |
-| US-8 | AC-27 | VP-5 | Task 6, `web/tests/PlanningEpics.test.js`, User Testing Guide step 16 |
+| US-3 | AC-8, AC-9, AC-10, AC-11, AC-12, AC-40 | VP-1 | Task 1, Task 6, `web/tests/useEpics.test.js`, User Testing Guide steps 6 to 9 |
+| US-4 | AC-13, AC-14, AC-15, AC-16, AC-17, AC-19, AC-24, AC-25, AC-39 | VP-1, VP-2, VP-4 | Task 6, `web/tests/EpicsCard.test.js`, User Testing Guide steps 10 and 11 |
+| US-5 | AC-18 | VP-1 | Task 6, `web/tests/EpicsCard.test.js` |
+| US-6 | AC-6, AC-19, AC-20, AC-26, AC-38 | VP-2, VP-4, VP-6 | Task 3, Task 6, `web/tests/useEpicsSearch.test.js`, User Testing Guide steps 13 to 15 |
+| US-7 | AC-1, AC-21 | VP-1, VP-3 | Task 4, `web/tests/useEpicsAnnouncement.test.js` |
+| US-8 | AC-27 | VP-5 | Task 6, `web/tests/EpicsCard.test.js`, User Testing Guide step 16 |
 | US-9 | AC-28 | VP-5 | Task 5, `web/tests/useShortcutTable.test.js`, User Testing Guide step 12 |
 | US-10 | AC-29, AC-30, AC-31, AC-32, AC-33, AC-34, AC-35, AC-36, AC-37, AC-38 | VP-6 | Task 7, `web/tests/PlanningMainWindow.test.js`, User Testing Guide steps 17 to 22 |
 
@@ -100,28 +100,28 @@ Confidence notes: the sheet's focus order (Task 3) rests on the sheet's `props.o
 
 The whole feature is one slice: the card, its shortcut and its sheet ship and are tested together.
 
-### Task 1: The query in usePlanningEpics
+### Task 1: The query in useEpics
 
 **Kind:** core (decides which epics the card lists)
 **Breaking cases:** the query `"  dev-0017 "` (spaces and lowercase) must match the epic `DEV-0017` by code, targeting a query compared untrimmed or case-sensitively; a query that matches only a done epic must leave `open` empty, `done` holding it and `noMatch` false, targeting a `noMatch` that reads only the open list.
 
 **Files:**
 
-- Modify: `web/src/composables/usePlanningEpics.js`
-- Test: `web/tests/usePlanningEpics.test.js`
+- Modify: `web/src/composables/useEpics.js`
+- Test: `web/tests/useEpics.test.js`
 
 **Interfaces:**
 
 - Consumes: `useTicketMatch().matchesText(ticket: { code?: string, title?: string }, query: string) => boolean`, where `query` is already trimmed and lowercased and an empty text matches every ticket.
-- Produces: `usePlanningEpics()` returns `{ open, done, epics, visibleCodes, none, noMatch, query, doneShown, toggleDone }`, with `query: Ref<string>` (module state, `''` at load) and `noMatch: ComputedRef<boolean>` (`!none.value && open.value.length + done.value.length === 0`).
+- Produces: `useEpics()` returns `{ open, done, epics, visibleCodes, none, noMatch, query, doneShown, toggleDone }`, with `query: Ref<string>` (module state, `''` at load) and `noMatch: ComputedRef<boolean>` (`!none.value && open.value.length + done.value.length === 0`).
 
-- [x] **Step 1: Write the failing tests** in `web/tests/usePlanningEpics.test.js`, in the existing `describe('the epics of the Planning page')`:
+- [x] **Step 1: Write the failing tests** in `web/tests/useEpics.test.js`, in the existing `describe('the epics of the Planning page')`:
   - `'narrows the open and the done epics by code or title, trimmed and ignoring case'`: with the file's fixtures, set `query.value` to a title fragment in another case and to a code with spaces around it; assert the codes of `open` and `done`.
   - `'keeps every epic in epics and none while a query narrows the lists'`: a query that matches nothing leaves `epics.value.length` at its full count and `none.value` false.
   - `'says noMatch only when the project has epics and none matches'`: `noMatch` false for an empty query, true for `'zzz'`, false for a query that matches only a done epic, and false for a project with no epic and any query.
   - `'lists only the matching visible codes'`: with the Done heading open, `visibleCodes` holds the matching open and done codes only.
-- [x] **Step 2: Run them, watch them fail.** `cd web && npx vitest run tests/usePlanningEpics.test.js` fails on the first assertion of each new case (for the first: `expected [ 'E-1', 'E-2', … ] to deeply equal [ 'E-2' ]`).
-- [x] **Step 3: Implement.** In `usePlanningEpics.js`, add `const query = ref('')` beside `doneChoice`, take `matchesText` from `useTicketMatch()`, build `const visible` as today, then `const matching = computed(() => { const q = query.value.trim().toLowerCase(); return visible.value.filter((t) => matchesText(t, q)); })`. `open` and `done` filter `matching`; `epics` keeps every visible epic, open ones first, built from `visible` with `isResolved` in place of the narrowed lists; `none` reads `epics`; `noMatch` as in Interfaces. Update the `@returns` JSDoc.
+- [x] **Step 2: Run them, watch them fail.** `cd web && npx vitest run tests/useEpics.test.js` fails on the first assertion of each new case (for the first: `expected [ 'E-1', 'E-2', … ] to deeply equal [ 'E-2' ]`).
+- [x] **Step 3: Implement.** In `useEpics.js`, add `const query = ref('')` beside `doneChoice`, take `matchesText` from `useTicketMatch()`, build `const visible` as today, then `const matching = computed(() => { const q = query.value.trim().toLowerCase(); return visible.value.filter((t) => matchesText(t, q)); })`. `open` and `done` filter `matching`; `epics` keeps every visible epic, open ones first, built from `visible` with `isResolved` in place of the narrowed lists; `none` reads `epics`; `noMatch` as in Interfaces. Update the `@returns` JSDoc.
 - [x] **Step 4: Run them, watch them pass.** Same command.
 - [x] **Step 5: Commit.** `feat(web): narrow the Planning epics by a search query`
 
@@ -152,19 +152,19 @@ The whole feature is one slice: the card, its shortcut and its sheet ship and ar
 
 **Files:**
 
-- Modify: `web/src/composables/usePlanningEpicsSheetState.js`
-- Modify: `web/src/composables/usePlanningEpicsLayout.js`
-- Modify: `web/src/composables/usePlanningEpicsSheet.js`
-- Create: `web/src/composables/usePlanningEpicsSearch.js`
-- Test: `web/tests/usePlanningEpicsSearch.test.js` (new), `web/tests/usePlanningEpicsLayout.test.js`
+- Modify: `web/src/composables/useEpicsSheetState.js`
+- Modify: `web/src/composables/useEpicsLayout.js`
+- Modify: `web/src/composables/useEpicsSheet.js`
+- Create: `web/src/composables/useEpicsSearch.js`
+- Test: `web/tests/useEpicsSearch.test.js` (new), `web/tests/useEpicsLayout.test.js`
 
 **Interfaces:**
 
-- Consumes: `usePlanningEpicsSheetState() => { sheetOpen: Ref<boolean>, closeSheet: (options?: { restoreFocus?: boolean }) => Promise<void> }`, which gains `wide: Ref<boolean>` (module state, `true` at load); `usePlanningEpics().query: Ref<string>`.
-- Produces: `usePlanningEpicsSearch() => { requested: Ref<boolean>, available: Ref<boolean>, request: () => boolean, take: (sheet: boolean) => boolean }`.
+- Consumes: `useEpicsSheetState() => { sheetOpen: Ref<boolean>, closeSheet: (options?: { restoreFocus?: boolean }) => Promise<void> }`, which gains `wide: Ref<boolean>` (module state, `true` at load); `useEpics().query: Ref<string>`.
+- Produces: `useEpicsSearch() => { requested: Ref<boolean>, available: Ref<boolean>, request: () => boolean, take: (sheet: boolean) => boolean }`.
 
 ```js
-// usePlanningEpicsSearch.js: the rule, verbatim
+// useEpicsSearch.js: the rule, verbatim
 const request = () => {
   if (!available.value) return false;
   requested.value = true;
@@ -180,14 +180,14 @@ const take = (sheet) => {
 };
 ```
 
-- [x] **Step 1: Write the failing tests.** New `web/tests/usePlanningEpicsSearch.test.js` (happy-dom, `vi.resetModules()` per case, as `web/tests/usePlanningEpicsLayout.test.js` loads its modules):
+- [x] **Step 1: Write the failing tests.** New `web/tests/useEpicsSearch.test.js` (happy-dom, `vi.resetModules()` per case, as `web/tests/useEpicsLayout.test.js` loads its modules):
   - `'asks nothing and opens nothing while no card can search'`: `request()` returns false, `requested` and `sheetOpen` stay false.
   - `'asks the side card while the area is wide'`: `available` true, `wide` true; `request()` is true, `sheetOpen` stays false, `take(true)` is false, `take(false)` is true, then `take(false)` is false.
   - `'opens the sheet and asks its card while the area is narrow'`: `wide` false; `request()` opens the sheet; `take(false)` is false, `take(true)` is true once.
   - `'takes a new request after the last was taken'`.
-  - In `web/tests/usePlanningEpicsLayout.test.js`: `'empties the epics query when the sheet closes'` (open the sheet, set `query`, close it with `onSheetClose(true)`, `query.value` is `''`) and `'writes the shared width'` (`usePlanningEpicsSheetState().wide` follows the observer's 1023 px and 1024 px entries).
-- [x] **Step 2: Run them, watch them fail.** `cd web && npx vitest run tests/usePlanningEpicsSearch.test.js tests/usePlanningEpicsLayout.test.js`: the new file fails to import until the module exists, so first add `usePlanningEpicsSearch.js` exporting a stub whose `request` and `take` return false, then see `'asks the side card while the area is wide'` fail on `expected false to be true`, and the layout cases fail on `expected 'abc' to be ''` and on `wide` staying true.
-- [x] **Step 3: Implement.** Move `wide` into `usePlanningEpicsSheetState.js` as module state and return it; `usePlanningEpicsLayout.js` reads it from there and adds the query watcher (`watch(sheetOpen, (now) => { if (!now) query.value = ''; })`). Write `usePlanningEpicsSearch.js` with the rule in this task's code block and its JSDoc. In `usePlanningEpicsSheet.js`'s `props.open` watcher, read `const searching = requested.value;` before `await nextTick()`, and focus `[data-epics-close]` only when `searching` is false; add one sentence to its JSDoc ("When Shift+F opened the sheet, the card's search field takes the focus").
+  - In `web/tests/useEpicsLayout.test.js`: `'empties the epics query when the sheet closes'` (open the sheet, set `query`, close it with `onSheetClose(true)`, `query.value` is `''`) and `'writes the shared width'` (`useEpicsSheetState().wide` follows the observer's 1023 px and 1024 px entries).
+- [x] **Step 2: Run them, watch them fail.** `cd web && npx vitest run tests/useEpicsSearch.test.js tests/useEpicsLayout.test.js`: the new file fails to import until the module exists, so first add `useEpicsSearch.js` exporting a stub whose `request` and `take` return false, then see `'asks the side card while the area is wide'` fail on `expected false to be true`, and the layout cases fail on `expected 'abc' to be ''` and on `wide` staying true.
+- [x] **Step 3: Implement.** Move `wide` into `useEpicsSheetState.js` as module state and return it; `useEpicsLayout.js` reads it from there and adds the query watcher (`watch(sheetOpen, (now) => { if (!now) query.value = ''; })`). Write `useEpicsSearch.js` with the rule in this task's code block and its JSDoc. In `useEpicsSheet.js`'s `props.open` watcher, read `const searching = requested.value;` before `await nextTick()`, and focus `[data-epics-close]` only when `searching` is false; add one sentence to its JSDoc ("When Shift+F opened the sheet, the card's search field takes the focus").
 - [x] **Step 4: Run them, watch them pass.** Same command, then the whole suite: `cd web && npm test`.
 - [x] **Step 5: Commit.** `feat(web): route the epics search key to the card that shows`
 
@@ -198,16 +198,16 @@ const take = (sheet) => {
 
 **Files:**
 
-- Create: `web/src/composables/usePlanningEpicsAnnouncement.js`
-- Test: `web/tests/usePlanningEpicsAnnouncement.test.js` (new)
+- Create: `web/src/composables/useEpicsAnnouncement.js`
+- Test: `web/tests/useEpicsAnnouncement.test.js` (new)
 
 **Interfaces:**
 
-- Consumes: `usePlanningEpics() => { open, done, query, … }`; `useAnnounce() => { message: Ref<string>, announce: (text: string) => Promise<void> }`; `useFormat().count(n: number, noun: string) => string` (`count(12, 'epic')` is `'12 epics'`).
-- Produces: `usePlanningEpicsAnnouncement() => void`.
+- Consumes: `useEpics() => { open, done, query, … }`; `useAnnounce() => { message: Ref<string>, announce: (text: string) => Promise<void> }`; `useFormat().count(n: number, noun: string) => string` (`count(12, 'epic')` is `'12 epics'`).
+- Produces: `useEpicsAnnouncement() => void`.
 
-- [x] **Step 1: Write the failing tests**, mirroring `web/tests/useBoardFilterAnnouncement.test.js` (fake timers, a bare app that calls the composable, `vi.resetModules()` per case), with `usePlanningEpics` mocked to return `query` and `open` and `done` refs the test sets: `'announces the matches 500 ms after the query changes'` (two open and one done match give `'3 epics match'` at 500 ms and nothing at 499 ms), `'says 1 epic matches and No epics match'`, `'announces once after a burst of typing'`, `'announces nothing for an emptied query'`.
-- [x] **Step 2: Run them, watch them fail.** `cd web && npx vitest run tests/usePlanningEpicsAnnouncement.test.js`, with a stub export that does nothing: `expected '' to be '3 epics match'`.
+- [x] **Step 1: Write the failing tests**, mirroring `web/tests/useBoardFilterAnnouncement.test.js` (fake timers, a bare app that calls the composable, `vi.resetModules()` per case), with `useEpics` mocked to return `query` and `open` and `done` refs the test sets: `'announces the matches 500 ms after the query changes'` (two open and one done match give `'3 epics match'` at 500 ms and nothing at 499 ms), `'says 1 epic matches and No epics match'`, `'announces once after a burst of typing'`, `'announces nothing for an emptied query'`.
+- [x] **Step 2: Run them, watch them fail.** `cd web && npx vitest run tests/useEpicsAnnouncement.test.js`, with a stub export that does nothing: `expected '' to be '3 epics match'`.
 - [x] **Step 3: Implement** the composable as `useBoardFilterAnnouncement.js` is written, with "No epics match", "1 epic matches" and `` `${count(n, 'epic')} match` ``, and `if (query.value.trim())` before the timer.
 - [x] **Step 4: Run them, watch them pass.** Same command.
 - [x] **Step 5: Commit.** `feat(web): announce the matching epics while searching`
@@ -225,10 +225,10 @@ const take = (sheet) => {
 
 **Interfaces:**
 
-- Consumes: `usePlanningEpicsSearch().request: () => boolean`.
+- Consumes: `useEpicsSearch().request: () => boolean`.
 - Produces: the table row `{ keys: ['Shift', 'F'], label: 'Search the epics', key: 'F', action: 'searchEpics' }` in the `planning` group after `newEpic`; the `searchEpics` action in `useShortcuts`.
 
-- [x] **Step 1: Write the failing tests.** In `web/tests/useShortcutTable.test.js`: `'finds Shift+F as Search the epics on the Planning page, for a viewer too, and no row for plain f or Shift+F10'`. In `web/tests/useShortcutsGo.test.js`, a `describe('Shift+F on the Planning page')` mocking `@/composables/usePlanningEpicsSearch.js` with a `request` spy, mirroring the existing `describe('Shift+N on the Planning page')`: it asks for the search with Shift+F on the Planning page and prevents the default; it leaves the key alone off the Planning page, while a menu, a dialog or a field takes keys, and while the Epics sheet is open; it works for a viewer; it does not prevent the default when `request` returns false.
+- [x] **Step 1: Write the failing tests.** In `web/tests/useShortcutTable.test.js`: `'finds Shift+F as Search the epics on the Planning page, for a viewer too, and no row for plain f or Shift+F10'`. In `web/tests/useShortcutsGo.test.js`, a `describe('Shift+F on the Planning page')` mocking `@/composables/useEpicsSearch.js` with a `request` spy, mirroring the existing `describe('Shift+N on the Planning page')`: it asks for the search with Shift+F on the Planning page and prevents the default; it leaves the key alone off the Planning page, while a menu, a dialog or a field takes keys, and while the Epics sheet is open; it works for a viewer; it does not prevent the default when `request` returns false.
 - [x] **Step 2: Run them, watch them fail.** `cd web && npx vitest run tests/useShortcutTable.test.js tests/useShortcutsGo.test.js`: `expected undefined to match object { label: 'Search the epics' }` and `expected "spy" to be called 1 times`.
 - [x] **Step 3: Implement** the row and the action (`searchEpics: () => { if (view.value !== 'planning' || !request()) return false; }`), and name Shift+F in `useShortcuts`' JSDoc beside Shift+N.
 - [x] **Step 4: Run them, watch them pass.** Same command.
@@ -241,19 +241,19 @@ const take = (sheet) => {
 
 **Files:**
 
-- Create: `web/src/composables/usePlanningEpicsSearchHeader.js`
-- Modify: `web/src/components/planning/PlanningEpics.vue`
-- Test: `web/tests/PlanningEpics.test.js`
+- Create: `web/src/composables/useEpicsSearchHeader.js`
+- Modify: `web/src/components/epics/EpicsCard.vue`
+- Test: `web/tests/EpicsCard.test.js`
 
 **Interfaces:**
 
-- Consumes: `usePlanningEpics() => { open, done, epics, none, noMatch, query, doneShown, toggleDone }`; `usePlanningEpicsSearch() => { requested, available, request, take }`; `usePlanningEpicsAnnouncement() => void`; `SearchHeader` props `v-model` (string), `label`, `shortcut`, `hideButton`, slots default and `append`, exposed `open(): Promise<void>`.
-- Produces: `usePlanningEpicsSearchHeader({ sheet: () => boolean, searchable: Ref<boolean>, header: Ref<{ open: () => Promise<void> } | null>, root: Ref<HTMLElement | null> }) => { onHeaderKeydown: (e: KeyboardEvent) => void }`.
+- Consumes: `useEpics() => { open, done, epics, none, noMatch, query, doneShown, toggleDone }`; `useEpicsSearch() => { requested, available, request, take }`; `useEpicsAnnouncement() => void`; `SearchHeader` props `v-model` (string), `label`, `shortcut`, `hideButton`, slots default and `append`, exposed `open(): Promise<void>`.
+- Produces: `useEpicsSearchHeader({ sheet: () => boolean, searchable: Ref<boolean>, header: Ref<{ open: () => Promise<void> } | null>, root: Ref<HTMLElement | null> }) => { onHeaderKeydown: (e: KeyboardEvent) => void }`.
 
 The card's header, as a shape:
 
 ```
-Flex.planning-epics-header (align center, gap small, @keydown onHeaderKeydown)
+Flex.epics-header (align center, gap small, @keydown onHeaderKeydown)
   SearchHeader (ref header, v-model query, label "Search epics", shortcut "Shift+F", hide-button !searchable)
     h2.planning-epics-title  Epics
     Badge.planning-epics-count (v-if not loading and not error)  epics.length
@@ -265,7 +265,7 @@ Flex.planning-epics-header (align center, gap small, @keydown onHeaderKeydown)
 
 The list area adds `EmptyMessage (centered) No epics match` as `v-else-if="noMatch"` after the `none` branch; the open list, the Done heading and the done list keep their markup and read the narrowed `open` and `done`.
 
-`usePlanningEpicsSearchHeader` does three things:
+`useEpicsSearchHeader` does three things:
 
 ```js
 // The side card says whether Shift+F can open a search.
@@ -285,7 +285,7 @@ const onHeaderKeydown = (e) => {
 };
 ```
 
-- [x] **Step 1: Write the failing tests** in `web/tests/PlanningEpics.test.js`, with the file's `mount()` helper:
+- [x] **Step 1: Write the failing tests** in `web/tests/EpicsCard.test.js`, with the file's `mount()` helper:
   - `'shows a search button named Search epics, titled with Shift+F, before New epic in Tab order'`: the button's `aria-label`, `title` "Search epics (Shift+F)", `aria-keyshortcuts` "Shift+F", and its index before `[data-epics-new]` among the card's buttons.
   - `'shows no search button while loading, on error, or with no epics'`.
   - `'opens the search field with focus when the search button is pressed'`: `[data-open]` on the search header and `document.activeElement` is the field's input named "Search epics".
@@ -297,16 +297,16 @@ const onHeaderKeydown = (e) => {
   - `'reports whether the side card can search'`: `available` is true for a ready card with epics and false while loading and with no epics.
   - `'shows a viewer the search button, and the title and count on closing'`.
   - Update `'puts the New epic button, the open list stop, …'` to start with the search button, and `'spaces the New epic button and the actions slot by 8 px'` to the new header (`flex-gap-small` on the header row).
-- [x] **Step 2: Run them, watch them fail.** `cd web && npx vitest run tests/PlanningEpics.test.js`: the first new case fails on `expected null not to be null` (no search button).
-- [x] **Step 3: Implement.** Write `usePlanningEpicsSearchHeader.js` from this task's code block with its JSDoc. In `PlanningEpics.vue`: the header shape in this task; `const searchable = computed(() => (props.state === 'ready' || props.state === 'empty') && !none.value)`; `const header = useTemplateRef('header')`; call `usePlanningEpicsAnnouncement()` and `usePlanningEpicsSearchHeader({ sheet: () => props.sheet, searchable, header, root })`; the "No epics match" branch; remove `.planning-epics-actions` and the count's `margin-left`; update the component's JSDoc to name the search button and the field.
+- [x] **Step 2: Run them, watch them fail.** `cd web && npx vitest run tests/EpicsCard.test.js`: the first new case fails on `expected null not to be null` (no search button).
+- [x] **Step 3: Implement.** Write `useEpicsSearchHeader.js` from this task's code block with its JSDoc. In `EpicsCard.vue`: the header shape in this task; `const searchable = computed(() => (props.state === 'ready' || props.state === 'empty') && !none.value)`; `const header = useTemplateRef('header')`; call `useEpicsAnnouncement()` and `useEpicsSearchHeader({ sheet: () => props.sheet, searchable, header, root })`; the "No epics match" branch; remove `.planning-epics-actions` and the count's `margin-left`; update the component's JSDoc to name the search button and the field.
 - [x] **Step 4: Run them, watch them pass.** Same command, then `cd web && npm test` and `cd web && npm run lint`.
 - [x] **Step 5: Check in a real browser** on a scratch project in `/tmp` (`diskette init --key ABC`, four `diskette new "…" --type epic`, `diskette sprint new "S1"`, one epic moved to `done`), served with `diskette serve --port 7798` in the foreground: the closed header (hover and focus ring on the search button and +), the open header empty, with a query and with no match, at 1440 px and in the 390 px sheet, in the light and the dark theme, and an epic's open menu while a query narrows the list. Compare each with `/storage/development/lioneil/diskette/docs/dev/in-progress/DEV-0175/mockup/index.html`. Stop the server before finishing.
 - [x] **Step 6: Commit.** `feat(web): search the Planning epics from the card's header`
 
 ### Testing
 
-- [x] **Unit** · `web/tests/usePlanningEpics.test.js` (the narrowed lists, `noMatch`), `web/tests/usePlanningEpicsSearch.test.js` (the request and the take), `web/tests/usePlanningEpicsLayout.test.js` (the query emptied on sheet close, the shared width), `web/tests/usePlanningEpicsAnnouncement.test.js` (the three phrasings, one announcement per burst), `web/tests/useShortcutTable.test.js` (the Shift+F row).
-- [x] **Feature** · `web/tests/PlanningEpics.test.js` (the card's button, field, lists, Down, Escape, the request in the side card and the sheet, a viewer), `web/tests/SearchHeader.test.js` (`hideButton`), `web/tests/useShortcutsGo.test.js` (Shift+F on the Planning page); `cd web && npm test` and `cd web && npm run lint` pass.
+- [x] **Unit** · `web/tests/useEpics.test.js` (the narrowed lists, `noMatch`), `web/tests/useEpicsSearch.test.js` (the request and the take), `web/tests/useEpicsLayout.test.js` (the query emptied on sheet close, the shared width), `web/tests/useEpicsAnnouncement.test.js` (the three phrasings, one announcement per burst), `web/tests/useShortcutTable.test.js` (the Shift+F row).
+- [x] **Feature** · `web/tests/EpicsCard.test.js` (the card's button, field, lists, Down, Escape, the request in the side card and the sheet, a viewer), `web/tests/SearchHeader.test.js` (`hideButton`), `web/tests/useShortcutsGo.test.js` (Shift+F on the Planning page); `cd web && npm test` and `cd web && npm run lint` pass.
 - [x] **Verification** · Spec VP-1, VP-2, VP-3, VP-4 and VP-5; tick only after each Verified when holds (use the `verification` skill). Driven in headless Chrome on 2026-11-21 at 1440, 1000 and 390 px in both themes, with the suite at 174 files and 1775 tests passing; AC-27 with the viewer simulated by rewriting `/api/v1/meta`.
   - AC-1: pass (VP-1)
   - AC-2: pass (VP-1)
@@ -396,7 +396,7 @@ PageHeader (sticky, wrap)
     PageHeaderTitle  Planning
     #append
       PlanningToolbar.planning-main-window-toolbar (disabled as today)
-      PlanningEpicsButton (as today)
+      EpicsButton (as today)
       Button.planning-main-window-plan (v-if canWrite, as today)
 ```
 
@@ -453,7 +453,7 @@ PageHeader (sticky, wrap)
 
 ### Review fixes
 
-The whole-branch review (2026-11-21, `progress/final-review.md`) found five Important and eleven Minor issues; the spec's Amendments record the behaviour they changed (AC-35, AC-37 to AC-40). The fixes, in commits `cb3f23a` to `0b87c86`, added `web/src/components/planning/PlanningHeader.vue` (the page header, extracted from `PlanningMainWindow.vue`) and `web/src/components/planning/PlanningEpicsHeader.vue` (the card's header row, extracted from `PlanningEpics.vue`), and `web/tests/PlanningEpicsSheet.test.js`. Left as they are: Escape after every epic is removed mid-search leaves focus on the page, and the header heights are 1 to 2 px under the mockup's numbers because the real controls are 32 px.
+The whole-branch review (2026-11-21, `progress/final-review.md`) found five Important and eleven Minor issues; the spec's Amendments record the behaviour they changed (AC-35, AC-37 to AC-40). The fixes, in commits `cb3f23a` to `0b87c86`, added `web/src/components/planning/PlanningHeader.vue` (the page header, extracted from `PlanningMainWindow.vue`) and `web/src/components/epics/EpicsHeader.vue` (the card's header row, extracted from `EpicsCard.vue`), and `web/tests/EpicsSheet.test.js`. After the review, at the user's request, the Epics card's six components moved to `web/src/components/epics/` (`EpicsCard`, `EpicsHeader`, `EpicsItem`, `EpicsMenu`, `EpicsSheet`, `EpicsButton`) and its composables were renamed `useEpics*`, in commit `abde639`; this plan and the spec use the new names. Left as they are: Escape after every epic is removed mid-search leaves focus on the page, and the header heights are 1 to 2 px under the mockup's numbers because the real controls are 32 px.
 
 ## User Testing Guide
 
