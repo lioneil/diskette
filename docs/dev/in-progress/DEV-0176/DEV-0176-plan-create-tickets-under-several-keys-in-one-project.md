@@ -572,6 +572,7 @@ Every create path files under any of the project's keys, each key counts on its 
   - AC-8, AC-9, AC-10: pass (VP-3; MCP by `TestTicketCreateTakesAKeyOfTheProject`)
   - AC-13, AC-14, AC-15: pass (VP-4)
   - AC-16, AC-17: pass (VP-5)
+  - AC-31 (added in review): pass (VP-5), re-run after the review fixes: a sequence file with git conflict markers is reported by `diskette check`, refused by `diskette new`, and rewritten by `diskette doctor --fix`, after which `diskette new` gives the next code; AC-14 and AC-15 as amended re-run the same day (a DEV create in a project listing DEV and ABC writes the keyed form). Suites after the fixes: Go 14 of 14 ok, web lint exit 0, lint:rules 247 pass, vitest 1612 of 1612.
   - AC-18, AC-19: pass (VP-6)
   - AC-20, AC-21, AC-30: pass (VP-7)
 
