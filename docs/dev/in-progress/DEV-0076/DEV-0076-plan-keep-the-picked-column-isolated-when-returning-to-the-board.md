@@ -1,6 +1,6 @@
 # Keep the picked column isolated when returning to the board from the Planning page
 
-**Expected.** DEV-0052's spec, Decisions, "Columns in the sidebar": a column row in the sidebar on the Planning page goes to the board first and then isolates the column. When the user picks a column in the sidebar on the Planning page, the board shall open with only that column shown, whether or not it was already the one left open. The row's tooltip on the Planning page shall name that action ("Show only Review"). On the board, picking the column that is already the one left open still opens every column, with the tooltip "Show every column". The code breaks a decision the spec states, so the spec stays unchanged.
+**Expected.** DEV-0052's spec, Decisions, "Columns in the sidebar", amended on 2026-11-20 by this bug: when the user picks a column in the sidebar on the Planning page, the board shall open with only that column shown, whether or not it was already the one left open, and the row's tooltip there shall read "Show only Review". When a route guard keeps the Planning page open (the drawer's Discard confirm answered with Keep editing), the lanes shall stay as they were. On the board, picking the column that is already the one left open still opens every column, with the tooltip "Show every column". The code broke the isolation the decision states; the decision was silent on the tooltip and on a cancelled leave, so it gained both.
 
 **Where.** `web/src/composables/useColumnNavigation.js` (`goTo`), and the column rows' `title` in `web/src/components/sidebar/Sidebar.vue`.
 
@@ -8,15 +8,16 @@
 
 Layers: web only. The server, the API, the CLI and the MCP tools keep no collapsed lanes: they are browser state in `useBoardView` (`collapsed`, saved per project folder).
 
-- Modify: `web/src/composables/useColumnNavigation.js` (`goTo`): from the Planning page it goes to the board and isolates the column only when it is not already the one left open; on the board it keeps the toggle. A new returned function, `opensAll`, is true when picking the column opens every lane again: the view is the board and `isolated` holds for the column.
-  - Reuse: `isolated` and `isolateColumn` from `useBoardView` (`web/src/composables/useBoardView.js`), and `view` from `useCurrentView`, already destructured in this composable. No new state.
-  - Events and docs: the composable's `@returns` gains `opensAll: (name: string) => boolean` and a sentence for it; the comment above `goTo` is reworded to the new rule.
+- Modify: `web/src/composables/useColumnNavigation.js` (`goTo`, new `isOpeningAll`): `isOpeningAll` is true when picking the column opens every lane again, which is only on the board for the column left open. `goTo` reads it once, before the push changes the view, and calls the toggling `isolateColumn` unless the column is already isolated and the pick keeps it so. From the Planning page it returns before touching the lanes when the push resolves with a navigation failure.
+  - Reuse: `isolated` and `isolateColumn` from `useBoardView` (`web/src/composables/useBoardView.js`), and `view` from `useCurrentView`, already destructured in this composable. vue-router's `router.push` resolves with a `NavigationFailure` when a guard cancels the leave (`useEditGuard`'s `onBeforeRouteLeave`, `web/src/composables/useEditGuard.js`). No new state.
+  - Events and docs: the composable's `@returns` gains `isOpeningAll: (name: string) => boolean` and a sentence for it; the comments give the reason for the rule.
   - Composable state: none added; `useBoardView` keeps the shared `collapsed` set.
-  - Tests: `web/tests/useColumnNavigation.test.js` (extend), bug.
-- Modify: `web/src/components/sidebar/Sidebar.vue`: the column row's `title` reads `opensAll` in place of `isolated`, so the isolated row on the Planning page reads "Show only Review". Its `active` binding keeps reading `isolated`, so the row still marks the lane left open.
+  - Tests: `web/tests/useColumnNavigation.test.js` (extend), bug. Its route mock becomes reactive and its `push` mock navigates, as `web/tests/usePlanningNavigation.test.js` mocks the route, so a test sees the view change after the push.
+- Modify: `web/src/components/sidebar/Sidebar.vue`: the column row's `title` reads `isOpeningAll` in place of `isolated`, so the isolated row on the Planning page reads "Show only Review". Its `active` binding keeps reading `isolated`, so the row still marks the lane left open.
   - Tier and composition: container; no element, prop or class added. Classes: none. Icons: none. Storage: none.
   - Shared defaults: `useColumnNavigation` has one caller, `Sidebar.vue`.
-- Test: `web/tests/useColumnNavigation.test.js`: the regression tests under Verification.
+  - Tests: new `web/tests/Sidebar.test.js`, bug: the title binding on `/board` and on `/planning`, mounted as `web/tests/KanbanCard.test.js` mounts a component with `createApp`.
+- Test: `web/tests/useColumnNavigation.test.js` and `web/tests/Sidebar.test.js`: the regression tests under Verification.
 
 ## Root cause
 
@@ -40,34 +41,38 @@ const isolateColumn = (name) => {
 
 The collapsed lanes live in `useBoardView`'s module-level `collapsed` set, which the Planning page keeps. With Review already the only open lane, `isolated` is true for it, so `isolateColumn` clears the set and the board opens with every column. The toggle is right on the board, where the lanes are in view; from the Planning page the user cannot see them and picks the column to reach it. The row's `title` reads `isolated` the same way, so on the Planning page the isolated row offers "Show every column".
 
+`goTo` also ignores the result of `router.push`. With an unsaved edit in the drawer at `/planning/<code>`, `useEditGuard` asks the Discard confirm, and Keep editing cancels the leave: the push resolves with a navigation failure, the page stays, and `goTo` still changes the lanes and saves them to browser storage.
+
 ## Fix
 
-- `goTo`: on the Planning page, it pushes `/board` and calls `isolateColumn` only when `isolated` is false for the column; on the board, it calls `isolateColumn` as today. The scroll and `closeSheet` run in both cases.
-- `opensAll`: returned beside `isolated`:
+- `isOpeningAll`: returned beside `isolated`:
 
   ```js
-  const opensAll = (name) => view.value === 'board' && isolated(name);
+  const isOpeningAll = (name) => view.value === 'board' && isolated(name);
   ```
 
+- `goTo`: reads `isOpeningAll` and `isolated` for the column before the push; on the Planning page, pushes `/board` and returns when the push resolves with a failure; then calls `isolateColumn` unless the column is isolated and the pick is not opening every lane. The scroll and `closeSheet` run after it as today.
 - `Sidebar.vue`: the column row's `title`:
 
   ```vue
-  :title="opensAll(c.name) ? 'Show every column' : `Show only ${columnTitle(c.name)}`"
+  :title="isOpeningAll(c.name) ? 'Show every column' : `Show only ${columnTitle(c.name)}`"
   ```
 
 ## Verification
 
-- [ ] Failing test first: the cases below join the `jumping to a column` block, each starting from an empty `collapsed` set, and run with:
+- [ ] Failing test first: the cases below join the `jumping to a column` block, each starting from an empty `collapsed` set with the route mock reactive and its `push` navigating, and run with:
 
   ```
   cd /storage/development/lioneil/diskette/web
-  npx vitest run tests/useColumnNavigation.test.js
+  npx vitest run tests/useColumnNavigation.test.js tests/Sidebar.test.js
   ```
 
-  - `keeps an isolated column isolated when picked from the Planning page`: `todo` isolated, the route at `/planning`, then `goTo` on `todo`: `todo` is still isolated and `done` is still collapsed. Record Failure seen.
+  - `keeps an isolated column isolated when picked from the Planning page`: `todo` isolated, the route at `/planning`, then `goTo` on `todo`: `todo` is still isolated and `done` is still collapsed. Record Failure seen, and show that it fails when `goTo` reads `isOpeningAll` after the push.
   - `isolates a column picked from the Planning page`: nothing collapsed, the route at `/planning`, then `goTo` on `todo`: `todo` is isolated.
   - `opens every column when the isolated one is picked on the board`: `todo` isolated, the route at `/board`, then `goTo` on `todo`: nothing is collapsed.
-  - `tells whether picking a column opens every lane`: `opensAll` is true on `/board` for the isolated column, false on `/planning` for it, and false on `/board` for a column that is not isolated. Record Failure seen for the `/planning` case.
+  - `tells whether picking a column opens every lane`: `isOpeningAll` is true on `/board` for the isolated column, false on `/planning` for it, and false on `/board` for a column that is not isolated. Record Failure seen for the `/planning` case.
+  - `leaves the lanes as they were when a guard keeps the Planning page`: nothing collapsed, the route at `/planning`, `push` resolving with a failure and leaving the route: nothing is collapsed and the route is still `/planning`. Record Failure seen.
+  - In `web/tests/Sidebar.test.js`: with `todo` isolated, the Todo row's `title` is "Show every column" on `/board` and "Show only Todo" on `/planning`. Record Failure seen with the binding reading `isolated`.
 - [ ] Repro: the ticket's steps to reproduce, run again in Chrome on a scratch project: the board opens with Review still isolated, and the Review row's tooltip on the Planning page reads "Show only Review".
 - [ ] Happy path still works: on the board, picking the isolated column opens every column with the tooltip "Show every column"; picking another column isolates it; at 390 px the sidebar sheet closes after the pick.
 - [ ] Regression test passes:
@@ -82,7 +87,7 @@ The collapsed lanes live in `useBoardView`'s module-level `collapsed` set, which
 
 ## User Testing Guide
 
-*Unrehearsed.*
+*Rehearsed 2026-11-20: steps 1 to 6 driven once at 973c65d, 0 steps broke; step 6 reworded to name the Toggle sidebar button. Step 7 added after the review; not yet driven.*
 *Needs you: nothing.*
 
 ### Setup
@@ -121,7 +126,8 @@ The collapsed lanes live in `useBoardView`'s module-level `collapsed` set, which
 3. Pick Review: the board opens with only the Review lane open.
 4. Pick Review again: every lane opens.
 5. Pick Planning, then pick Backlog: the board opens with only the Backlog lane open.
-6. Narrow the window to 390 px, open the sidebar sheet, pick Planning, open the sheet again and pick Backlog: the sheet closes and the board shows only the Backlog lane.
+6. Narrow the window to 390 px, open the sidebar sheet with the Toggle sidebar button at the top left, pick Planning, open the sheet again and pick Backlog: the sheet closes and the board shows only the Backlog lane.
+7. Widen the window to 1440 px and pick Planning. Open First from its row, click its title in the drawer and type a few letters without saving. Pick Review in the sidebar: the Discard confirm opens. Choose Keep editing: the Planning page stays, with the drawer open and the edit kept. Then pick Board in the sidebar and choose Discard: the board shows only the Backlog lane, as step 6 left it.
 
 ### Cleanup
 
