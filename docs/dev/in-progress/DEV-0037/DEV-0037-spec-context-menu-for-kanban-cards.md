@@ -57,7 +57,7 @@ A kanban card opens a menu of its ticket's actions on a right click, the Menu ke
 - AC-14: When the user picks Move to the top of its lane or Move to the bottom of its lane, the board shall put the card first or last among every card the board lists in its lane, filters ignored, and toast "Moved CODE within LANE", LANE being the lane's name. (US-4)
 - AC-15: While the card is first among every card the board lists in its lane, filters ignored, Move to the top of its lane shall be disabled with the hint "Already first", and while it is last, Move to the bottom of its lane with "Already last". (US-4)
 - AC-16: While the board is sorted by anything but planning order, both top and bottom items shall be disabled with the hint "Sorted by SORT. Sort by planning order to reorder.", SORT being the sort control's label. (US-4)
-- AC-17: When the menu moves a card, the board shall put focus on the card in its new place and scroll it into sight. (US-4)
+- AC-17: When the menu moves a card, the board shall put focus on the card in its new place, as soon as the card shows there, and scroll it into sight, or on the lane's collapse button when that lane is collapsed. (US-4)
 - AC-18: The Priority submenu, named "Priority of CODE", shall list Critical, High, Medium, Low and Trivial, each led by its priority mark, with the ticket's priority ticked. (US-5)
 - AC-19: When the user picks another priority, the board shall show it on the card at once, save it and toast "CODE priority set to PRIORITY". (US-5)
 - AC-20: The Assign to submenu, named "Assign CODE to", shall list each team member who has a handle, led by their avatar, then Unassigned led by the empty avatar, with the ticket's assignee ticked. (US-5)
@@ -71,7 +71,7 @@ A kanban card opens a menu of its ticket's actions on a right click, the Menu ke
 - AC-28: When the user presses Right, Enter or Space on a submenu item, the menu shall open its submenu with focus on the ticked row, and Left or Escape in the submenu shall close it with focus on its item. (US-2)
 - AC-29: When the user types a letter with no Ctrl, Alt or Meta in an open `DropMenu`, the menu shall move focus to the next row of the focused panel whose label starts with that letter, ignoring case and wrapping around. (US-2)
 - AC-30: While a `DropMenu` is open, a typed character shall run no board shortcut, the "/" search shortcut included. (US-2)
-- AC-31: The menu shall have the `menu` role with `menuitem` rows; a submenu item shall set `aria-haspopup` to `menu` and set `aria-expanded`, and a submenu row shall be a `menuitemradio` with `aria-checked`. (US-2)
+- AC-31: The menu shall have the `menu` role, named "Actions for CODE", with `menuitem` rows; a submenu item shall set `aria-haspopup` to `menu` and set `aria-expanded`, and a submenu row shall be a `menuitemradio` with `aria-checked`. (US-2)
 - AC-32: At desktop width, a submenu panel's rows shall lead with the glyph their item names, as the rows of the top-level panel do. (US-4, US-5)
 - AC-33: The Keyboard shortcuts modal's "On the board" list shall show the keys "Menu or Shift F10" with the label "Open the focused card's menu", after "Move the focused card". (US-10)
 - AC-34: While the menu is open, when a live update changes its ticket, the submenus shall tick the new values. (US-9)
@@ -148,7 +148,7 @@ It registers its `DropMenu` through `useTicketContextMenu(menu)`. A watch closes
 
 ### useLongPress
 
-`web/src/composables/useLongPress.js` takes a handler and returns the pointer handlers for an element. A `pointerdown` with `pointerType` touch starts a 500 ms timer; a move beyond 10 px, `pointerup`, `pointercancel` or a drag start clears it. When the timer fires, it calls the handler with the touch point, swallows the `click` and the native `contextmenu` that follow on that element, and cancels a drag under way. How SortableJS 1.15.7 behaves when a still touch passes its 150 ms delay is proven in a browser with touch emulation before the code relies on it. Timers are released with `onScopeDispose`. Tested with fake timers: fires at 500 ms, never on a move past 10 px or an early `pointerup`, never for a mouse, and swallows the following click.
+`web/src/composables/useLongPress.js` takes a handler and returns the pointer handlers for an element. A `pointerdown` with `pointerType` touch starts a 500 ms timer; a move beyond 10 px, `pointerup` or `pointercancel` clears it. The lanes' SortableJS takes the same 10 px as its `fallbackTolerance`, so a touch that trembles less than that starts no drag and stays a press. When the timer fires, it calls the handler with the touch point, swallows the `click` and the native `contextmenu` that follow on that element, and cancels a drag under way. How SortableJS 1.15.7 behaves when a still touch passes its 150 ms delay is proven in a browser with touch emulation before the code relies on it. Timers are released with `onScopeDispose`. Tested with fake timers: fires at 500 ms, never on a move past 10 px or an early `pointerup`, never for a mouse, and swallows the following click.
 
 ### DropMenu: letter jump and submenu glyphs
 
@@ -239,3 +239,6 @@ Web only. Every action uses a route that exists: `move`, `edit` with `priority` 
 - 2026-11-20, planning: AC-35 changed from "leaves the board" to "is deleted, or moves to a hidden lane", which says what leaving means.
 - 2026-11-20, planning: AC-36 added. `useDropMenu.js` ignores a press on the opener, so a left click on the same card would open the drawer with the menu still showing.
 - 2026-11-20, implementation: AC-37 added. Browser verification found the card's focus ring gone while its menu is open, where the approved mockup keeps it, so the reader loses which card the menu acts on.
+- 2026-11-20, review: AC-17 changed from "put focus on the card in its new place and scroll it into sight" to add "as soon as the card shows there" and the collapsed lane's collapse button. Focus waited for the server and was then taken from wherever the user had gone, and a collapsed lane draws no card to focus.
+- 2026-11-20, review: AC-31 changed to name the menu "Actions for CODE", as the approved mockup does, so a screen reader hears which ticket the menu acts on.
+- 2026-11-20, review: Design of useLongPress changed from "a drag start clears it" to SortableJS taking the same 10 px as `fallbackTolerance`. SortableJS 1.15.7 starts a touch drag on any move after its 150 ms delay, so a finger trembling a few pixels would drag and never open the menu.
