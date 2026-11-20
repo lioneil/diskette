@@ -2,7 +2,16 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { ref } from 'vue';
 
 const { route, push, create, close, announce, sprints, board, metaRef } = vi.hoisted(() => ({
-  metaRef: { value: null },
+  // A ref the tests set, so the composable's computeds track it; the useMeta mock creates the ref.
+  metaRef: {
+    state: null,
+    get value() {
+      return this.state.value;
+    },
+    set value(v) {
+      this.state.value = v;
+    },
+  },
   sprints: { value: [] },
   board: {
     tickets: [
@@ -23,7 +32,10 @@ vi.mock('@/composables/useOverlay.js', () => ({
   useOverlay: () => ({ active: ref(''), open: vi.fn(), close }),
 }));
 vi.mock('@/composables/useAnnounce.js', () => ({ useAnnounce: () => ({ announce }) }));
-vi.mock('@/composables/useMeta.js', () => ({ useMeta: () => ({ meta: metaRef }) }));
+vi.mock('@/composables/useMeta.js', () => {
+  metaRef.state = ref(null);
+  return { useMeta: () => ({ meta: metaRef.state }) };
+});
 vi.mock('@/composables/useSprints.js', () => ({
   useSprints: () => ({ sprints: ref(sprints.value), loadSprints: vi.fn() }),
 }));
@@ -280,17 +292,34 @@ describe('creating a ticket from the New ticket modal', () => {
     });
 
     it('reports several keys', () => {
-      expect(useNewTicketModal().hasKeys.value).toBe(true);
+      expect(useNewTicketModal().hasSeveralKeys.value).toBe(true);
+    });
+
+    it('starts the Key field at the default key when it is listed last', () => {
+      metaRef.value = { key: 'DEV', keys: ['ABC', 'DEV'] };
+      const { form, open } = useNewTicketModal();
+      open('todo');
+      expect(form.value.key).toBe('DEV');
+    });
+
+    it('follows a meta that changes after the composable is created', () => {
+      metaRef.value = { key: 'DEV', keys: ['DEV'] };
+      const { hasSeveralKeys, menus } = useNewTicketModal();
+      expect(hasSeveralKeys.value).toBe(false);
+      expect(menus.value.key.map((i) => i.label)).toEqual(['DEV']);
+      metaRef.value = { key: 'DEV', keys: ['DEV', 'ABC'] };
+      expect(hasSeveralKeys.value).toBe(true);
+      expect(menus.value.key.map((i) => i.label)).toEqual(['DEV', 'ABC']);
     });
   });
 
   it('sends no key with one key', async () => {
     metaRef.value = { key: 'DEV', keys: ['DEV'] };
-    const { form, hasKeys, open, submit } = useNewTicketModal();
+    const { form, hasSeveralKeys, open, submit } = useNewTicketModal();
     open('todo');
     form.value.title = 'One key';
     await submit();
-    expect(hasKeys.value).toBe(false);
+    expect(hasSeveralKeys.value).toBe(false);
     expect('key' in create.mock.lastCall[0]).toBe(false);
   });
 

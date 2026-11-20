@@ -16,7 +16,8 @@ import { useBoard } from '@/composables/useBoard.js';
 import { useNewTicketModal } from '@/composables/useNewTicketModal.js';
 
 /**
- * The dialog that files a ticket: a title, then its type, priority, lane, assignee, points, sprint and epic.
+ * The dialog that files a ticket: a title, then its type, priority, lane, assignee, points, sprint, epic and, when the
+ * project has several keys, the key.
  */
 const { columnDot } = useBoard();
 const {
@@ -28,7 +29,7 @@ const {
   pointsError,
   isBusy,
   menus,
-  hasKeys,
+  hasSeveralKeys,
   chosen,
   pick,
   isDisabled,
@@ -36,8 +37,8 @@ const {
   submit,
 } = useNewTicketModal();
 
-// The fields under the title in the order they read and Tab, two to a row where the mockup pairs them. Key joins Epic
-// when the project has more than one key.
+// The fields under the title in the order they read and Tab, two to a row where the mockup pairs them. With one key
+// there is nothing to pick, so the Key field is left out and Epic keeps its row to itself.
 const rows = computed(() => [
   [
     { field: 'type', label: 'Type' },
@@ -48,7 +49,7 @@ const rows = computed(() => [
     { field: 'assignee', label: 'Assignee' },
   ],
   [{ field: 'points' }, { field: 'sprint', label: 'Sprint' }],
-  [{ field: 'parent', label: 'Epic' }, ...(hasKeys.value ? [{ field: 'key', label: 'Key' }] : [])],
+  [{ field: 'parent', label: 'Epic' }, ...(hasSeveralKeys.value ? [{ field: 'key', label: 'Key' }] : [])],
 ]);
 </script>
 

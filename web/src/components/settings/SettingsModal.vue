@@ -26,7 +26,7 @@ import { useTheme } from '@/composables/useTheme.js';
 
 const { meta } = useMeta();
 const { theme, setTheme } = useTheme();
-const { isOpen, close, address, keys } = useSettingsModal();
+const { isOpen, close, address, keysLine } = useSettingsModal();
 const { setting } = useDoneWindow();
 const { isShowingEpics } = useBoardEpics();
 
@@ -95,7 +95,7 @@ const me = computed(() => meta.value?.me);
               <SettingsCard>
                 <DescriptionList>
                   <DescriptionTerm muted>Project</DescriptionTerm>
-                  <DescriptionDetails class="settings-modal-detail">{{ meta.name }}, {{ keys }}</DescriptionDetails>
+                  <DescriptionDetails class="settings-modal-detail">{{ meta.name }}, {{ keysLine }}</DescriptionDetails>
                   <DescriptionTerm muted>Folder</DescriptionTerm>
                   <DescriptionDetails class="settings-modal-detail">
                     <code class="settings-modal-code">{{ meta.dir }}</code>

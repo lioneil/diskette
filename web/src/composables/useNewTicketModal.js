@@ -65,7 +65,7 @@ const wire = () => {
  *   pointsError: import('vue').Ref<string>,
  *   isBusy: import('vue').Ref<boolean>,
  *   menus: import('vue').ComputedRef<{ type: import('@/composables/useDropMenu.js').MenuItem[], priority: import('@/composables/useDropMenu.js').MenuItem[], lane: import('@/composables/useDropMenu.js').MenuItem[], assignee: import('@/composables/useDropMenu.js').MenuItem[], sprint: import('@/composables/useDropMenu.js').MenuItem[], parent: import('@/composables/useDropMenu.js').MenuItem[], key: import('@/composables/useDropMenu.js').MenuItem[] }>,
- *   hasKeys: import('vue').ComputedRef<boolean>,
+ *   hasSeveralKeys: import('vue').ComputedRef<boolean>,
  *   chosen: (field: string) => string,
  *   pick: (field: string, key: string) => void,
  *   isDisabled: (field: string) => boolean,
@@ -82,8 +82,8 @@ const wire = () => {
  *   first shown lane when that lane is not shown) with an optional preset of fields to start with and fix, the
  *   function that closes it, and the function that creates the ticket (it leaves the drawer on the epic when the epic
  *   was fixed by the preset and is the open ticket, else it opens the new ticket). The key menu lists the project's
- *   keys, the chosen one checked; it starts at the default key on every open, and `hasKeys` is true when the project
- *   has more than one key, the only time the form sends a key.
+ *   keys, the chosen one checked; it starts at the default key on every open, and `hasSeveralKeys` is true when the
+ *   project has more than one key, the only time the form sends a key.
  */
 export const useNewTicketModal = () => {
   if (!scope) {
@@ -96,7 +96,7 @@ export const useNewTicketModal = () => {
   const { meta } = useMeta();
   const { sprints, loadSprints } = useSprints();
   const { columns, tickets } = useBoard();
-  const { typeItems, priorityItems, laneItems, assigneeItems, sprintItems, epicItems } = useFieldMenus();
+  const { mark, typeItems, priorityItems, laneItems, assigneeItems, sprintItems, epicItems } = useFieldMenus();
   const { create } = useTicketWrites();
 
   const isOpen = computed(() => overlay.active.value === 'new-ticket');
@@ -124,10 +124,13 @@ export const useNewTicketModal = () => {
     assignee: assigneeItems(meta.value?.team ?? [], form.value.assignee),
     sprint: sprintItems(sprints.value, form.value.sprint),
     parent: parentItems(),
-    key: (meta.value?.keys ?? []).map((k) => ({ key: k, label: k, checked: k === form.value.key })),
+    key: mark(
+      (meta.value?.keys ?? []).map((k) => ({ key: k, label: k })),
+      form.value.key,
+    ),
   }));
 
-  const hasKeys = computed(() => (meta.value?.keys?.length ?? 0) > 1);
+  const hasSeveralKeys = computed(() => (meta.value?.keys?.length ?? 0) > 1);
 
   // The label of the chosen item of a menu, for its trigger.
   const chosen = (field) => menus.value[field].find((it) => it.checked)?.label ?? '';
@@ -178,7 +181,7 @@ export const useNewTicketModal = () => {
     if (points !== '') fields.points = Number(points);
     if (f.sprint) fields.sprint = f.sprint;
     if (f.parent) fields.parent = f.parent;
-    if (hasKeys.value) fields.key = f.key;
+    if (hasSeveralKeys.value) fields.key = f.key;
     isBusy.value = true;
     try {
       // A create from the epic's own drawer leaves that epic open and says where the ticket went.
@@ -203,7 +206,7 @@ export const useNewTicketModal = () => {
     pointsError,
     isBusy,
     menus,
-    hasKeys,
+    hasSeveralKeys,
     chosen,
     pick,
     isDisabled,
