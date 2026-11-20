@@ -27,8 +27,9 @@ const File = ".diskette/config.yml"
 const TeamFile = ".diskette/team.yml"
 
 type Project struct {
-	Key  string `yaml:"key"`
-	Name string `yaml:"name"`
+	Key  string   `yaml:"key"`
+	Keys []string `yaml:"keys,omitempty"`
+	Name string   `yaml:"name"`
 }
 
 type Workflow struct {
@@ -66,6 +67,9 @@ var (
 	reserved      = []string{"sprints", "releases"}
 )
 
+// sprintKey is the key of sprint codes, so no project key may take it.
+const sprintKey = "SPRINT"
+
 func (c *Config) StateDir() string            { return filepath.Join(c.Dir, ".diskette") }
 func (c *Config) TicketsDir() string          { return filepath.Join(c.Dir, filepath.FromSlash(c.Root)) }
 func (c *Config) HasColumn(name string) bool  { return slices.Contains(c.Workflow.Columns, name) }
@@ -73,6 +77,17 @@ func (c *Config) IsResolved(name string) bool { return slices.Contains(c.Workflo
 func (c *Config) IsHidden(name string) bool   { return slices.Contains(c.Workflow.Hidden, name) }
 func (c *Config) IsStarted(name string) bool  { return slices.Contains(c.StartedColumns(), name) }
 func (c *Config) HasType(name string) bool    { return slices.Contains(c.Types, name) }
+
+// Keys returns project.keys when it is set, else project.key alone.
+func (c *Config) Keys() []string {
+	if len(c.Project.Keys) > 0 {
+		return c.Project.Keys
+	}
+	return []string{c.Project.Key}
+}
+
+// HasKey reports whether key is one of the project's keys.
+func (c *Config) HasKey(key string) bool { return slices.Contains(c.Keys(), key) }
 
 // StartedColumns are the columns where a ticket counts as work under way: the key when it is set, otherwise the
 // columns from the third on that come before the first resolved column.
@@ -188,6 +203,27 @@ func (c *Config) Validate() error {
 	if !keyPattern.MatchString(c.Project.Key) {
 		return bad("project.key", "must be 2 to 10 capital letters or digits, starting with a letter")
 	}
+	if c.Project.Key == sprintKey {
+		return bad("project.key", sprintKey+" is reserved for sprint codes")
+	}
+	if len(c.Project.Keys) > 0 {
+		listed := map[string]bool{}
+		for _, key := range c.Project.Keys {
+			if !keyPattern.MatchString(key) {
+				return bad("project.keys", key+" must be 2 to 10 capital letters or digits, starting with a letter")
+			}
+			if listed[key] {
+				return bad("project.keys", key+" appears twice")
+			}
+			if key == sprintKey {
+				return bad("project.keys", sprintKey+" is reserved for sprint codes")
+			}
+			listed[key] = true
+		}
+		if !listed[c.Project.Key] {
+			return bad("project.keys", "must include project.key "+c.Project.Key)
+		}
+	}
 	if c.Root == "" {
 		return bad("root", "is empty")
 	}
@@ -245,6 +281,9 @@ func Init(dir, key, name string) (*Config, error) { return InitAt(dir, key, name
 func InitAt(dir, key, name, root string) (*Config, error) {
 	if !keyPattern.MatchString(key) {
 		return nil, fail.New(fail.Validation, fmt.Sprintf("invalid key %q", key), "use 2 to 10 capital letters or digits, starting with a letter, such as DEV")
+	}
+	if key == sprintKey {
+		return nil, fail.New(fail.Validation, sprintKey+" is reserved for sprint codes", "pick another key, such as DEV")
 	}
 	if _, err := os.Stat(filepath.Join(dir, File)); err == nil {
 		return nil, fail.New(fail.Validation, "this folder is already a diskette project", "")

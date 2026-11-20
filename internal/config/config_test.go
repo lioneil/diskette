@@ -389,3 +389,67 @@ func TestInitWritesTheStartedColumns(t *testing.T) {
 		t.Errorf("got %v", cfg.Workflow.Started)
 	}
 }
+
+func TestKeysDefaultToTheProjectKey(t *testing.T) {
+	cfg, err := Init(t.TempDir(), "DEV", "")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got := cfg.Keys(); !slices.Equal(got, []string{"DEV"}) {
+		t.Errorf("Keys = %v, want [DEV]", got)
+	}
+	if !cfg.HasKey("DEV") || cfg.HasKey("ABC") {
+		t.Errorf("HasKey(DEV) = %v, HasKey(ABC) = %v", cfg.HasKey("DEV"), cfg.HasKey("ABC"))
+	}
+}
+
+func TestKeysListEveryKeyInItsOrder(t *testing.T) {
+	config := "project: {key: DEV, keys: [ABC, DEV], name: demo}\nroot: docs/dev\nworkflow:\n  columns: [backlog, archived]\ntypes: [task]\n"
+	cfg, err := Load(writeProject(t, config, ""))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got := cfg.Keys(); !slices.Equal(got, []string{"ABC", "DEV"}) {
+		t.Errorf("Keys = %v, want [ABC DEV]", got)
+	}
+	if !cfg.HasKey("ABC") || !cfg.HasKey("DEV") || cfg.HasKey("XYZ") {
+		t.Error("HasKey does not follow project.keys")
+	}
+}
+
+func TestValidateRejectsBadKeys(t *testing.T) {
+	cases := []struct {
+		name string
+		key  string
+		keys []string
+		want string
+	}{
+		{"key SPRINT", "SPRINT", nil, "config.yml project.key: SPRINT is reserved for sprint codes"},
+		{"keys [DEV, abc]", "DEV", []string{"DEV", "abc"}, "config.yml project.keys: abc must be 2 to 10 capital letters or digits, starting with a letter"},
+		{"keys [DEV, ABC, ABC]", "DEV", []string{"DEV", "ABC", "ABC"}, "config.yml project.keys: ABC appears twice"},
+		{"key DEV, keys [ABC]", "DEV", []string{"ABC"}, "config.yml project.keys: must include project.key DEV"},
+		{"keys [DEV, SPRINT]", "DEV", []string{"DEV", "SPRINT"}, "config.yml project.keys: SPRINT is reserved for sprint codes"},
+	}
+	for _, c := range cases {
+		cfg := &Config{Project: Project{Key: c.key, Keys: c.keys}, Root: "docs/dev", Workflow: Workflow{Columns: []string{"backlog", "archived"}}}
+		err := cfg.Validate()
+		if err == nil || fail.As(err).Kind != fail.Validation || fail.As(err).Message != c.want {
+			t.Errorf("%s: got %v, want %q", c.name, err, c.want)
+		}
+	}
+}
+
+func TestInitRefusesSprintAsAKeyBeforeWriting(t *testing.T) {
+	dir := filepath.Join(t.TempDir(), "project")
+	if err := os.Mkdir(dir, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	_, err := Init(dir, "SPRINT", "")
+	var e *fail.Error
+	if !errors.As(err, &e) || e.Kind != fail.Validation || e.Message != "SPRINT is reserved for sprint codes" || e.Hint != "pick another key, such as DEV" {
+		t.Fatalf("err = %v, want the reserved-key validation error with its hint", err)
+	}
+	if _, err := os.Stat(filepath.Join(dir, ".diskette")); !os.IsNotExist(err) {
+		t.Error(".diskette exists after a refused init")
+	}
+}
