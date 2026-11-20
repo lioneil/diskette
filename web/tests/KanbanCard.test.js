@@ -5,8 +5,12 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 vi.mock('@/composables/useTicketRoute.js', () => ({ useTicketRoute: () => ({ code: { value: '' }, open: () => {} }) }));
 
 const show = vi.fn();
+const menuCode = await vi.hoisted(async () => {
+  const { ref } = await import('vue');
+  return ref('');
+});
 vi.mock('@/composables/useTicketContextMenu.js', () => ({
-  useTicketContextMenu: () => ({ menuFor: () => ({ show }) }),
+  useTicketContextMenu: () => ({ menuFor: () => ({ show }), isOpenFor: (code) => menuCode.value === code }),
 }));
 
 let app;
@@ -107,6 +111,19 @@ describe('KanbanCard context menu gestures', () => {
       expect(e.defaultPrevented).toBe(false);
     }
     expect(show).not.toHaveBeenCalled();
+  });
+
+  it('keeps the ring class on the card while its menu is open and drops it when the menu closes', async () => {
+    menuCode.value = 'T-1';
+    await mount(ticket({ type: 'task' }));
+    const card = root.querySelector('.kanban-card');
+    expect(card.classList.contains('kanban-card-menu-open')).toBe(true);
+    menuCode.value = '';
+    await nextTick();
+    expect(card.classList.contains('kanban-card-menu-open')).toBe(false);
+    menuCode.value = 'T-2';
+    await nextTick();
+    expect(card.classList.contains('kanban-card-menu-open')).toBe(false);
   });
 
   describe('long press', () => {

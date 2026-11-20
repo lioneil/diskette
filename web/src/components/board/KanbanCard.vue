@@ -1,5 +1,9 @@
 <script setup>
-/** A ticket's card in a lane: its type, code, points, title, labels, sprint, counts and assignee, linking to the ticket. */
+/**
+ * A ticket's card in a lane: its type, code, points, title, labels, sprint, counts and assignee, linking to the ticket.
+ * It opens the ticket's menu by a right click, the Menu key, Shift+F10 or a long press, and keeps a ring while that
+ * menu is open.
+ */
 import { computed, useTemplateRef } from 'vue';
 import Badge from '@/components/feedback/Badge.vue';
 import Block from '@/components/containers/Block.vue';
@@ -34,7 +38,7 @@ const { name } = useAvatar(() => props.ticket.assignee);
 
 const cardRef = useTemplateRef('card');
 const element = useComponentElement(cardRef);
-const { menuFor } = useTicketContextMenu();
+const { menuFor, isOpenFor } = useTicketContextMenu();
 const { onContextmenu, onKeydown } = useContextMenu(() => menuFor(props.ticket.code), element);
 const longPress = useLongPress((point) => menuFor(props.ticket.code).show(element.value, element.value, point));
 
@@ -51,7 +55,7 @@ const pointsLabel = computed(() => count(props.ticket.points, 'point'));
       :to="`/board/${ticket.code}`"
       border
       rounded="small"
-      :class="['kanban-card', { 'kanban-card-selected': selected }]"
+      :class="['kanban-card', { 'kanban-card-selected': selected, 'kanban-card-menu-open': isOpenFor(ticket.code) }]"
       :data-card="ticket.code"
       @contextmenu="onContextmenu"
       @keydown="onKeydown"
@@ -134,6 +138,11 @@ const pointsLabel = computed(() => count(props.ticket.points, 'point'));
 .kanban-card.kanban-card-selected {
   border-color: var(--accent);
   box-shadow: 0 0 0 1px var(--accent);
+}
+/* The card its menu is open for keeps the focus ring, as the focus moves into the menu */
+.kanban-card.kanban-card-menu-open {
+  outline: var(--focus-width) solid var(--accent);
+  outline-offset: var(--focus-offset);
 }
 
 .kanban-card-top,
