@@ -38,7 +38,6 @@ export const usePlanningEpicsSearchHeader = ({ sheet, canSearch, header, root })
   onMounted(search);
   watch(isRequested, search, { flush: 'post' });
 
-  // Down in the field moves to the first epic the card lists.
   const onHeaderKeydown = (e) => {
     const isPlain = !e.altKey && !e.ctrlKey && !e.metaKey && !e.shiftKey;
     if (e.key !== 'ArrowDown' || !isPlain || e.target.tagName !== 'INPUT') return;

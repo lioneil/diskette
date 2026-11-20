@@ -27,8 +27,11 @@ const flight = (from, to) => {
  *
  * @param {import('vue').Ref<string>} model - The query.
  * @param {import('vue').Ref<{ $el: HTMLElement } | null>} button - The template ref of the header's button.
- * @param {import('vue').Ref<{ focus: () => void, hasFocus: () => boolean, magnifier: () => Element | null } | null>} field - The header's field,
- *   which exists only while open.
+ * @param {import('vue').Ref<{
+ *   focus: () => void,
+ *   hasFocus: () => boolean,
+ *   magnifier: () => Element | null,
+ * } | null>} field - The header's field, which exists only while open.
  * @returns {{
  *   isOpen: import('vue').Ref<boolean>,
  *   isClosing: import('vue').Ref<boolean>,
@@ -126,8 +129,8 @@ export const useSearchHeader = (model, button, field) => {
     if (closing === animation) await finish(focusButton);
   };
 
-  // A query emptied from outside, as the Epics sheet's closing empties the side card's, leaves an empty field nobody is
-  // typing in, so the header closes. Escape, the clear button and typing keep the focus in the field and are left alone.
+  // A query emptied from outside, as the Epics sheet's closing empties the side card's, leaves an empty field nobody
+  // is typing in, so the header closes. Escape, the clear button and typing keep the focus in the field.
   watch(model, (now) => {
     if (now === '' && isOpen.value && !isClosing.value && !field.value?.hasFocus()) close(false);
   });

@@ -24,9 +24,10 @@ import { useRetryButton } from '@/composables/useRetryButton.js';
 
 /**
  * The Epics card of the Planning page, and the body of its sheets: a header row with the title, the number of epics, a
- * search button that opens a search field over the header, and the New epic button, and under it a list of the open epics, the Done heading with the done ones, and the loading,
- * error and empty states. The scroll area scrolls on its own. In a sheet the card draws no border or radius. Each epic
- * has an actions menu, which the card holds once and opens for the epic that asks.
+ * search button that opens a search field over the header, and the New epic button, and under it a list of the open
+ * epics, the Done heading with the done ones, and the loading, error and empty states. The scroll area scrolls on its
+ * own. In a sheet the card draws no border or radius. Each epic has an actions menu, which the card holds once and
+ * opens for the epic that asks.
  */
 const props = defineProps({
   /** The page's state: `loading`, `error`, `empty` (no sprint, the card still shows) or `ready`. */

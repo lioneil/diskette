@@ -7,8 +7,8 @@ import { PREFERENCES } from '@/preferences.js';
 
 // The viewer's choice for the Done heading is kept in this browser per project folder.
 const doneChoice = ref(false);
-// The text the card is searched by. It is kept until the page reloads, so the side card opens with the search the viewer
-// left, and it is emptied whenever the Epics sheet closes.
+// The text the card is searched by. It is kept until the page reloads, so the side card opens with the search the
+// viewer left, and it is emptied whenever the Epics sheet closes.
 const query = ref('');
 
 const { ordered, isResolved, isHidden } = useBoard();

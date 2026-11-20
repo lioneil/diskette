@@ -168,7 +168,7 @@ const { sheetOpen, openSheet, onSheetClose, onSheetNew } = usePlanningEpicsLayou
   overflow-y: auto;
   /* The card beside the lists is as tall as this scroller, so its height is measured here */
   container: planning / size;
-  /* The header's measured height for a writer, closed: one line from 1200 px; the rules below set the two-line heights */
+  /* The header's measured height for a writer, closed: one line from 1200 px; the rules below set the others */
   --planning-main-window-header: 55px;
   scroll-padding-top: var(--planning-main-window-header);
 }
@@ -268,7 +268,8 @@ const { sheetOpen, openSheet, onSheetClose, onSheetNew } = usePlanningEpicsLayou
   }
 }
 
-/* At 760 px and narrower the header is two lines: the title, the magnifier and Epics over Plan a sprint and the menus */
+/* At 760 px and narrower the header is two lines: the title, the magnifier and Epics, then Plan a sprint and the
+   menus */
 @media (max-width: 760px) {
   .planning-main-window {
     --planning-main-window-header: 109px;

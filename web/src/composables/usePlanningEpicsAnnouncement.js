@@ -12,7 +12,7 @@ let timer = 0;
 
 /**
  * Tells a screen reader how many epics match the Epics card's search once typing pauses. One announcement waits at a
- * time. The page calls it once; the wait ends when the page's scope does.
+ * time. Each Epics card calls it, and one watcher serves them all; a card's scope ends the wait.
  *
  * @returns {void}
  */
@@ -24,6 +24,7 @@ export const usePlanningEpicsAnnouncement = () => {
       const { announce } = useAnnounce();
       const { count } = useFormat();
 
+      // Says how many epics match the query, as a screen reader should read it.
       const announceMatches = () => {
         const n = open.value.length + done.value.length;
         if (n === 0) announce('No epics match');

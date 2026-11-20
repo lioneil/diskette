@@ -1,7 +1,7 @@
 import { ref } from 'vue';
 import { usePlanningEpicsSheetState } from '@/composables/usePlanningEpicsSheetState.js';
 
-// Whether a shown card has a search field, set by the cards that show one.
+// Whether the side card can be searched. Only the side card sets it, shown or hidden.
 const canSearch = ref(false);
 // Whether Shift+F asked for the search and no card has taken the request yet.
 const isRequested = ref(false);
@@ -15,8 +15,8 @@ const isRequested = ref(false);
  *   canSearch: import('vue').Ref<boolean>,
  *   request: () => boolean,
  *   take: (sheet: boolean) => boolean,
- * }} Whether a request waits, whether a card can search, the function that asks for the search and returns false when no
- *   card can search, and the function a card calls to take the request, given whether it is the sheet's card.
+ * }} Whether a request waits, whether a card can search, the function that asks for the search and returns false when
+ *   no card can search, and the function a card calls to take the request, given whether it is the sheet's card.
  */
 export const usePlanningEpicsSearch = () => {
   const { sheetOpen, wide } = usePlanningEpicsSheetState();
