@@ -411,7 +411,19 @@ PageHeader (sticky, wrap)
 
 - [x] **Unit** · `web/tests/usePlanningFilter.test.js` passes without the `onFieldKeydown` case.
 - [x] **Feature** · `web/tests/PlanningMainWindow.test.js` (the button, the field, Escape, a kept text); `cd web && npm test` and `cd web && npm run lint` pass.
-- [ ] **Verification** · Spec VP-6; tick only after its Verified when holds (use the `verification` skill).
+- [x] **Verification** · Spec VP-6; tick only after its Verified when holds (use the `verification` skill). Driven in headless Chrome on 2026-11-21 (`progress/verify6-report.md`, then after the review fixes `progress/rehearsal.md`) at 1440, 1100, 760, 640 and 390 px in both themes, with the suite at 175 files and 1790 tests passing; the viewer and the loading state simulated by rewriting the API responses.
+  - AC-29: pass (VP-6)
+  - AC-30: pass (VP-6)
+  - AC-31: pass (VP-6)
+  - AC-32: pass (VP-6)
+  - AC-33: pass (VP-6)
+  - AC-34: pass (VP-6)
+  - AC-35: pass (VP-6), the header 1 to 2 px under the mockup's heights at 1440 and 1100 px, from the real 32 px controls
+  - AC-36: pass (VP-6)
+  - AC-37: pass (VP-6)
+  - AC-38: pass (VP-6)
+  - AC-39: pass (VP-2)
+  - AC-40: pass (VP-2)
 
 ##### Manual *(covers VP-6)*
 
@@ -445,7 +457,8 @@ The whole-branch review (2026-11-21, `progress/final-review.md`) found five Impo
 
 ## User Testing Guide
 
-*Needs you: Setup step 4 and Walkthrough step 16 (a second device on your network, for the read-only viewer), and approving the Planning header mockup before Phase 2.*
+*Rehearsed 2026-11-21: driven once, 2 steps corrected and re-driven.*
+*Needs you: Setup step 4 and Walkthrough step 16 (a second device on your network, for the read-only viewer).*
 
 ### Setup
 
@@ -477,7 +490,7 @@ The whole-branch review (2026-11-21, `progress/final-review.md`) found five Impo
 ### Walkthrough *(covers VP-1 to VP-5)*
 
 1. US-1: expect the Epics card's header to read "Epics", "4", a magnifier button and +, with the tooltip "Search epics (Shift+F)" on the magnifier.
-2. US-1: click in the page's "Filter by code or title" field, then press Tab until the focus ring is on the magnifier; the next Tab goes to +.
+2. US-1: click the magnifier in the page header (left of the filter menus), press Escape, then press Tab until the focus ring is on the Epics card's magnifier; the next Tab goes to +.
 3. US-2: press Enter on the magnifier. Expect the field across the card's header with the caret in it, the magnifier sliding to the left edge, and the title, the count and + gone.
 4. Press Escape, then press Space on the magnifier: the field opens again. Press Escape.
 5. US-2: click on an empty part of the page and press Shift+F. Expect the field open with the caret in it.
@@ -486,7 +499,7 @@ The whole-branch review (2026-11-21, `progress/final-review.md`) found five Impo
 8. US-3: clear the text and type `bill`. Expect no open epic, the Done heading with 1, still closed. Open it: "Billing cleanup" shows.
 9. US-3: type to `billzz`. Expect "No epics match". Clear the text and type `cart` (a feature, not an epic): "No epics match" again.
 10. US-3, live update: clear the text and type `ledger`, then in a second terminal in `/tmp/epics-search-guide` run `/storage/development/lioneil/diskette/diskette edit ABC-0002 --title "Coupon ledger"`. Expect "Coupon ledger" to appear in the narrowed list within a few seconds.
-11. US-4: press Tab out of the field. Expect the field kept with `ledger` and the narrowed list. Click in the field, empty it with Backspace, and click elsewhere on the page: the header comes back. Press Shift+F, then click the clear button on the empty field: the header comes back with the focus on the magnifier.
+11. US-4: press Tab twice to leave the field (the first Tab reaches its clear button). Expect the field kept with `ledger` and the narrowed list. Click in the field, empty it with Backspace, and click elsewhere on the page: the header comes back. Press Shift+F, then click the clear button on the empty field: the header comes back with the focus on the magnifier.
 12. US-5 and US-9: press Shift+F, type `c`, press Down. Expect the focus on the first listed epic. Press `?`. Expect the Keyboard shortcuts modal's "On the Planning page" group to list Shift F, "Search the epics". Close it.
 13. US-6: narrow the window to 390 px wide and press Shift+F. Expect the Epics sheet from the bottom with the field open, focused, and the close button at its right.
 14. US-4 and US-6: type `co`, press Escape. Expect the field closed and the sheet still open. Press Escape again: the sheet closes.
