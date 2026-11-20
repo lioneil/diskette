@@ -10,12 +10,10 @@ import EmptyMessage from '@/components/feedback/EmptyMessage.vue';
 import EmptyState from '@/components/feedback/EmptyState.vue';
 import SkeletonLines from '@/components/feedback/SkeletonLines.vue';
 import IconChevronDown from '@/components/icons/IconChevronDown.vue';
-import IconPlus from '@/components/icons/IconPlus.vue';
 import PlanningEpic from '@/components/planning/PlanningEpic.vue';
 import PlanningEpicMenu from '@/components/planning/PlanningEpicMenu.vue';
-import SearchHeader from '@/components/shells/SearchHeader.vue';
+import PlanningEpicsHeader from '@/components/planning/PlanningEpicsHeader.vue';
 import { useComponentElement } from '@/composables/useComponentElement.js';
-import { useMeta } from '@/composables/useMeta.js';
 import { usePlanningEpics } from '@/composables/usePlanningEpics.js';
 import { usePlanningEpicMenu } from '@/composables/usePlanningEpicMenu.js';
 import { usePlanningEpicsAnnouncement } from '@/composables/usePlanningEpicsAnnouncement.js';
@@ -63,11 +61,11 @@ const { items, pick, current, showFor, toggleFor, isOpenFor } = usePlanningEpicM
   sheet: toRef(props, 'sheet'),
   onOpen,
 });
-const header = useTemplateRef('header');
+const epicsHeader = useTemplateRef('header');
+const header = computed(() => epicsHeader.value?.search);
 const searchable = computed(() => (props.state === 'ready' || props.state === 'empty') && !none.value);
 usePlanningEpicsAnnouncement();
 const { onHeaderKeydown } = usePlanningEpicsSearchHeader({ sheet: toRef(props, 'sheet'), searchable, header, root });
-const { canWrite } = useMeta();
 const { isWorking, retry } = useRetryButton(() => emit('retry'));
 </script>
 
@@ -81,28 +79,17 @@ const { isWorking, retry } = useRetryButton(() => emit('retry'));
     :aria-busy="props.state === 'loading'"
     class="planning-epics"
   >
-    <Flex align="center" gap="small" class="planning-epics-header" @keydown="onHeaderKeydown">
-      <SearchHeader ref="header" v-model="query" label="Search epics" shortcut="Shift+F" :hide-button="!searchable">
-        <h2 class="planning-epics-title">Epics</h2>
-        <Badge v-if="props.state !== 'loading' && props.state !== 'error'" data-epics-count>{{
-          String(epics.length)
-        }}</Badge>
-        <template #append>
-          <Button
-            v-if="canWrite && props.state !== 'loading' && props.state !== 'error'"
-            icon
-            aria-label="New epic"
-            aria-keyshortcuts="Shift+N"
-            title="New epic"
-            data-epics-new
-            @click="onNew"
-          >
-            <IconPlus size="default" />
-          </Button>
-        </template>
-      </SearchHeader>
-      <slot name="actions" />
-    </Flex>
+    <PlanningEpicsHeader
+      ref="header"
+      v-model="query"
+      :state="props.state"
+      :count="epics.length"
+      :can-search="searchable"
+      @new="onNew"
+      @keydown="onHeaderKeydown"
+    >
+      <template #actions><slot name="actions" /></template>
+    </PlanningEpicsHeader>
     <Block class="planning-epics-scroll">
       <Flex v-if="props.state === 'loading'" direction="column" gap="default" aria-hidden="true">
         <SkeletonLines v-for="n in 3" :key="n" :widths="['100%', '70%']" />
@@ -166,19 +153,6 @@ const { isWorking, retry } = useRetryButton(() => emit('retry'));
   flex-direction: column;
   min-width: 0;
   min-height: 0;
-}
-
-.planning-epics-header {
-  padding: 12px 12px 12px 16px;
-}
-
-.planning-epics-title {
-  margin: 0;
-  font-family: var(--font-serif);
-  font-size: var(--fs-title-sm);
-  font-weight: 600;
-  line-height: 1.2;
-  color: var(--heading);
 }
 
 .planning-epics-scroll {

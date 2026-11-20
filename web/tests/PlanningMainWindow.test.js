@@ -110,7 +110,7 @@ describe('PlanningMainWindow Plan a sprint button', () => {
 
   it('is named Plan a sprint and names its key', async () => {
     await mount();
-    const button = root.querySelector('.planning-main-window-plan');
+    const button = root.querySelector('.planning-header-plan');
     expect(button.querySelector('kbd, .kbd')).not.toBeNull();
     expect(accessibleName(button)).toBe('Plan a sprint');
     expect(button.getAttribute('aria-keyshortcuts')).toBe('N');
@@ -401,7 +401,7 @@ describe('PlanningMainWindow Epics card', () => {
       .dispatchEvent(new KeyboardEvent('keydown', { key: '/', bubbles: true, cancelable: true }));
     await nextTick();
     await nextTick();
-    expect(root.querySelector('.planning-main-window-search').hasAttribute('data-open')).toBe(false);
+    expect(root.querySelector('[data-planning-search]').hasAttribute('data-open')).toBe(false);
   });
 
   it("moves focus to the page header's field when the sheet closes and the Epics button cannot take it", async () => {
@@ -491,7 +491,7 @@ describe('PlanningMainWindow Epics card', () => {
     epicsButton().click();
     await nextTick();
     expect(sheet().querySelector('button[aria-label="New epic"]')).toBeNull();
-    expect(root.querySelector('.planning-main-window-plan')).toBeNull();
+    expect(root.querySelector('.planning-header-plan')).toBeNull();
   });
 });
 
