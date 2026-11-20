@@ -155,21 +155,85 @@ The dialog offers Start for the active sprint; testable with `npm --prefix web t
 
 ### Setup
 
-1. In the diskette checkout on this branch: `make web && go build -o /tmp/diskette-start ./cmd/diskette`.
-2. `rm -rf /tmp/sprint-start && mkdir /tmp/sprint-start && cd /tmp/sprint-start && git init -q && /tmp/diskette-start init --key ST --name Start`.
-3. `/tmp/diskette-start new "One" --points 3 && /tmp/diskette-start sprint new Week --start $(date -d '-2 day' +%F) --end $(date -d '+5 day' +%F) && /tmp/diskette-start sprint add SPRINT-0001 ST-0001 && /tmp/diskette-start sprint start SPRINT-0001`.
+1. In the diskette checkout on this branch, build the web board and the binary:
+
+   ```
+   make web
+   go build -o /tmp/diskette-start ./cmd/diskette
+   ```
+
+2. Make a scratch project:
+
+   ```
+   rm -rf /tmp/sprint-start
+   mkdir /tmp/sprint-start
+   cd /tmp/sprint-start
+   git init -q
+   /tmp/diskette-start init --key ST --name Start
+   ```
+
+3. File a ticket, plan a sprint that started two days ago, and start it:
+
+   ```
+   /tmp/diskette-start new "One" --points 3
+   /tmp/diskette-start sprint new Week --start $(date -d '-2 day' +%F) --end $(date -d '+5 day' +%F)
+   /tmp/diskette-start sprint add SPRINT-0001 ST-0001
+   /tmp/diskette-start sprint start SPRINT-0001
+   ```
 
 ### Walkthrough *(covers VP-1, VP-2, VP-3)*
 
-1. `/tmp/diskette-start sprint edit current --start $(date -d '-3 day' +%F)`. Expect `SPRINT-0001` and its path, and `grep '^start:' docs/dev/sprints/SPRINT-0001-*.md` to show the new date.
-2. `/tmp/diskette-start sprint edit current --start $(date -d '+1 day' +%F)`. Expect `error: start <tomorrow> is after today` and `hint: an active sprint has already started`.
-3. `/tmp/diskette-start serve --port 0` in the foreground, and open the printed URL at `/planning`.
-4. Open SPRINT-0001's menu and choose Edit. Expect Start enabled with the required mark.
+1. Move the active sprint's start one day earlier:
+
+   ```
+   /tmp/diskette-start sprint edit current --start $(date -d '-3 day' +%F)
+   ```
+
+   Expect the code and the path:
+
+   ```
+   SPRINT-0001	docs/dev/sprints/SPRINT-0001-week.md
+   ```
+
+   Then read the file's start:
+
+   ```
+   grep '^start:' docs/dev/sprints/SPRINT-0001-week.md
+   ```
+
+   Expect the date from three days ago.
+
+2. Try a start of tomorrow:
+
+   ```
+   /tmp/diskette-start sprint edit current --start $(date -d '+1 day' +%F)
+   ```
+
+   Expect the refusal, with tomorrow's date in place of `YYYY-MM-DD`:
+
+   ```
+   error: start YYYY-MM-DD is after today
+   hint: an active sprint has already started
+   ```
+
+3. Start the board in the foreground:
+
+   ```
+   /tmp/diskette-start serve --port 0
+   ```
+
+   Open the printed URL and go to `/planning`.
+
+4. Open SPRINT-0001's menu and choose Edit. Expect Start enabled with the required mark, as End has.
 5. Set Start one day earlier and Save. Expect the header's days to change.
 6. Edit again, clear Start and Save. Expect "Start date is required" under Start.
-7. Set Start to tomorrow and Save. Expect the toast "start <tomorrow> is after today" and the dialog still open. Cancel.
+7. Set Start to tomorrow and Save. Expect the toast "start YYYY-MM-DD is after today", with tomorrow's date, and the dialog still open. Cancel.
 
 ### Cleanup
 
 1. Stop serve with Ctrl+C.
-2. `rm -rf /tmp/sprint-start /tmp/diskette-start`.
+2. Remove the scratch project and the binary:
+
+   ```
+   rm -rf /tmp/sprint-start /tmp/diskette-start
+   ```
