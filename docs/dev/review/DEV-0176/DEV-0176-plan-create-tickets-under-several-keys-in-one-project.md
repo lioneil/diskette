@@ -876,7 +876,7 @@ The New ticket modal picks the key and the Settings modal lists the keys. Starts
 
 ## User Testing Guide
 
-*Rehearsal: a subagent drives this guide once before the ticket moves to review, and records the result on this line.*
+*Rehearsed 2026-11-20: driven once, 0 steps corrected and re-driven.*
 *Needs you: nothing beyond a browser.*
 
 ### Setup
