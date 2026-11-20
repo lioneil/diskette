@@ -3,15 +3,15 @@ import Flex from '@/components/containers/Flex.vue';
 import Kbd from '@/components/display/Kbd.vue';
 
 /**
- * A keyboard shortcut drawn as keycaps. `mod` stands for the platform's command key, and `then` and `to` are drawn as
- * words between keycaps.
+ * A keyboard shortcut drawn as keycaps. `mod` stands for the platform's command key, and `then`, `to` and `or` are
+ * drawn as words between keycaps.
  */
 const props = defineProps({
   /** The tokens of the shortcut, in order, such as `['Mod', 'Shift', 'P']` or `['G', 'then', 'B']`. */
   keys: { type: /** @type {import('vue').PropType<string[]>} */ (Array), default: () => [] },
 });
 
-const words = ['then', 'to'];
+const words = ['then', 'to', 'or'];
 </script>
 
 <template>

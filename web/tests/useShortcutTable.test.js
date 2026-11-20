@@ -52,6 +52,7 @@ describe('the shortcut table', () => {
       'New ticket',
       'Move between cards',
       'Move the focused card',
+      "Open the focused card's menu",
       'Open the focused ticket',
       'Close the ticket or a dialog',
       'Toggle the sidebar',
@@ -63,7 +64,15 @@ describe('the shortcut table', () => {
     const labels = visibleGroups(false)[0].rows.map((r) => r.label);
     expect(labels).not.toContain('New ticket');
     expect(labels).not.toContain('Move the focused card');
-    expect(labels).toHaveLength(10);
+    expect(labels).toHaveLength(11);
+  });
+
+  it('has no key on the menu row, so no handler of the table runs it', () => {
+    const row = visibleGroups(true)[0].rows.find((r) => r.label === "Open the focused card's menu");
+    expect(row.keys).toEqual(['Menu', 'or', 'Shift', 'F10']);
+    expect(row).not.toHaveProperty('key');
+    expect(row).not.toHaveProperty('action');
+    expect(row).not.toHaveProperty('write');
   });
 
   it('knows an element that takes typing', () => {
