@@ -1,6 +1,6 @@
-import { onMounted, onScopeDispose, ref, watch } from 'vue';
+import { onMounted, onScopeDispose, watch } from 'vue';
 import { usePlanningNewTicket } from '@/composables/usePlanningNewTicket.js';
-import { usePlanningEpicsSheetState } from '@/composables/usePlanningEpicsSheetState.js';
+import { useEpicsSheetState } from '@/composables/useEpicsSheetState.js';
 
 // The main area's width from which the Epics card sits beside the lists, in pixels.
 const WIDE_FROM = 1024;
@@ -8,7 +8,8 @@ const WIDE_FROM = 1024;
 /**
  * Tells whether the main area is wide enough for the Epics card and holds the open state of the narrow-width sheet.
  * The width is the main area's, read when the page mounts and whenever the area resizes. The area counts as wide until
- * it is measured, and when it cannot be measured. The sheet closes when the area grows wide.
+ * it is measured, and when it cannot be measured. The sheet closes when the area grows wide, and when the page goes
+ * away.
  *
  * @returns {{
  *   wide: import('vue').Ref<boolean>,
@@ -22,9 +23,8 @@ const WIDE_FROM = 1024;
  *   sheet's close event, which carries that choice as a boolean, and the handler for its New epic event, which closes
  *   the sheet, puts focus on the Epics button and opens the New epic modal.
  */
-export const usePlanningEpicsLayout = () => {
-  const wide = ref(true);
-  const { sheetOpen, closeSheet } = usePlanningEpicsSheetState();
+export const useEpicsLayout = () => {
+  const { sheetOpen, wide, closeSheet } = useEpicsSheetState();
   const { newEpic } = usePlanningNewTicket();
   let observer = null;
 

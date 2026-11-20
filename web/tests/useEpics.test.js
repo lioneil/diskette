@@ -25,8 +25,8 @@ async function load(tickets = [], dir = '/work/a') {
   useSprints().isLoaded.value = true;
   useBoard().tickets.value = tickets;
   await nextTick();
-  const { usePlanningEpics } = await import('@/composables/usePlanningEpics.js');
-  return usePlanningEpics();
+  const { useEpics } = await import('@/composables/useEpics.js');
+  return useEpics();
 }
 
 const five = () => [
@@ -72,6 +72,49 @@ describe('the epics of the Planning page', () => {
     expect(visibleCodes.value).toEqual(['E-2', 'E-3', 'E-4']);
     toggleDone();
     expect(visibleCodes.value).toEqual(['E-2', 'E-3', 'E-4', 'E-1', 'E-5']);
+  });
+
+  it('narrows the open and the done epics by code or title, trimmed and ignoring case', async () => {
+    const { open, done, query } = await load(five());
+    query.value = 'PLAN SPR';
+    expect(codes(open.value)).toEqual(['E-2']);
+    expect(codes(done.value)).toEqual([]);
+    query.value = 'SPRINT ARCHIVE';
+    expect(codes(open.value)).toEqual([]);
+    expect(codes(done.value)).toEqual(['E-1']);
+    query.value = '  e-5 ';
+    expect(codes(open.value)).toEqual([]);
+    expect(codes(done.value)).toEqual(['E-5']);
+  });
+
+  it('keeps every epic in epics and none while a query narrows the lists', async () => {
+    const { epics, none, query } = await load(five());
+    query.value = 'zzz';
+    expect(epics.value).toHaveLength(5);
+    expect(none.value).toBe(false);
+  });
+
+  it('says hasNoMatch only when the project has epics and none matches', async () => {
+    const { hasNoMatch, query } = await load(five());
+    expect(hasNoMatch.value).toBe(false);
+    query.value = 'zzz';
+    expect(hasNoMatch.value).toBe(true);
+    query.value = 'archive';
+    expect(hasNoMatch.value).toBe(false);
+    const empty = await load([]);
+    empty.query.value = 'zzz';
+    expect(empty.hasNoMatch.value).toBe(false);
+  });
+
+  it('lists only the matching visible codes', async () => {
+    const { visibleCodes, toggleDone, query } = await load(five());
+    toggleDone();
+    query.value = 'e-';
+    expect(visibleCodes.value).toEqual(['E-2', 'E-3', 'E-4', 'E-1', 'E-5']);
+    query.value = 'e-5';
+    expect(visibleCodes.value).toEqual(['E-5']);
+    query.value = 'plan';
+    expect(visibleCodes.value).toEqual(['E-2']);
   });
 
   it("shows the Done heading only by the viewer's choice", async () => {

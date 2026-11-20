@@ -1,0 +1,157 @@
+/* DEV-0178 additions on top of mockup.css: the two hosts, SearchHeader and its parts, the menus panel, the parts overlay. */
+
+/* ---------- Panels and frames ---------- */
+.mock-panel { margin: 0 16px 8px; }
+.mock-panel > h2 { font-size: var(--fs-ui); font-family: var(--font-sans); margin: 22px 0 4px; color: var(--text); }
+.mock-panel > p { margin: 0 0 8px; font-size: var(--fs-sm); color: var(--text-dim); max-width: 110ch; }
+.mock-panel .mock-wrap { padding: 8px 0; }
+.frame-board[data-width="1440"] { --h: 300px; }
+.frame-board[data-width="390"] { --h: 380px; }
+.frame-card[data-width="1440"] { --h: 640px; }
+.frame-card[data-width="390"] { --h: 780px; }
+.frame.frame-menus { --w: 1440px; --h: 300px; }
+.frame.frame-phone { --w: 390px; --h: 290px; width: 390px; height: 290px; flex-shrink: 0; margin: 0; }
+.menu-set[data-width="1440"] .menu-phones { display: none; }
+.menu-set[data-width="390"] .menu-desktop { display: none; }
+.menu-phones { display: flex; flex-wrap: wrap; gap: 16px; justify-content: center; }
+
+/* ---------- Board host: PageHeader, Toolbar, BoardToolbar ---------- */
+.board-page { display: flex; flex-direction: column; height: 100%; background: var(--bg); }
+.app-bar-stub { flex-shrink: 0; height: 28px; background: var(--sidebar); border-bottom: 1px solid var(--border); }
+.board-body { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 10px; padding: 14px 22px; }
+.board-note { font-size: var(--fs-sm); color: var(--text-dim); }
+.board-note b { color: var(--text); font-weight: 600; }
+.board-lanes { flex: 1; min-height: 0; display: flex; gap: 12px; overflow: hidden; }
+.board-lane { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 8px; padding: 10px; background: var(--surface-2); border-radius: var(--radius); }
+.board-lane .stub-line { margin-top: 0; flex-shrink: 0; }
+.board-lane .stub-card { height: 44px; flex-shrink: 0; border-radius: var(--radius-sm); background: var(--surface); border: 1px solid var(--border); }
+.frame[data-width="390"] .board-lane:nth-child(n+2) { display: none; }
+.frame[data-width="390"] .board-body { padding: 12px 14px; }
+
+/* Toolbar.vue (default density) as PageHeader.vue sets it: surface, bottom divider, at least 55px, padding 8px 22px */
+.toolbar { display: flex; flex-direction: column; flex-shrink: 0; min-width: 0; min-height: 55px; padding: 8px 22px; background: var(--surface); border-bottom: 1px solid var(--border); }
+.page-header-row { display: flex; align-items: center; gap: var(--space-3); flex: 1; min-width: 0; }
+.page-header-title { margin: 0; font-size: 22px; line-height: 1.1; white-space: nowrap; color: var(--text); }
+.board-toolbar-count { font-size: var(--fs-sm); color: var(--text-dim); font-variant-numeric: tabular-nums; white-space: nowrap; }
+@container main (max-width: 760px) {
+  .toolbar { padding: 10px 14px; }
+  .page-header-title { font-size: var(--fs-title-sm); }
+}
+
+/* BoardToolbar.vue: filterbar, filter menus, divider, sort */
+.board-toolbar-filterbar { display: flex; align-items: center; justify-content: flex-end; gap: var(--space-1); min-width: 0; }
+.board-toolbar-filters { display: flex; align-items: center; gap: var(--space-1); min-width: 0; overflow-x: auto; scrollbar-width: none; padding: calc(var(--focus-width) + var(--focus-offset)); margin: calc(-1 * (var(--focus-width) + var(--focus-offset))); }
+.divider-vertical { flex-shrink: 0; align-self: stretch; width: 1px; margin: 7px 4px; background: var(--border-strong); }
+.btn-small { font-size: 13px; padding: 7px 12px; flex-shrink: 0; }
+.btn-small .row { display: inline-flex; align-items: center; gap: var(--space-2); }
+.btn-small svg.i { font-size: 14px; }
+.btn-small svg.i.s16 { font-size: 16px; }
+.btn-small[aria-expanded='true'] { background: var(--hover); color: var(--text); }
+.sort-control-icon { color: var(--text-dim); }
+.btn-small.sort-control-button { gap: 7px; }
+@container main (max-width: 760px) { .btn-small { min-height: 36px; } .sort-label { display: none; } }
+
+/* ---------- SearchHeader, SearchHeaderButton, SearchHeaderField ---------- */
+/* One grid cell holds both faces, so the header is as tall as the taller one. While open, the closed face leaves the flow. */
+.search-header { --search-header-field-height: 39px; position: relative; display: grid; flex: 1 1 auto; align-items: center; min-width: 0; }
+.search-header > * { grid-area: 1 / 1; min-width: 0; }
+.search-header-closed { display: flex; align-items: center; gap: var(--space-2); min-width: 0; align-content: flex-start; transition: opacity var(--dur-instant) var(--ease) 80ms, visibility 0s; }
+.search-header-default { display: flex; align-items: center; gap: var(--space-3); min-width: 0; }
+.search-header-spacer { flex: 1 1 0; min-width: 0; }
+.search-header-append { display: flex; align-items: center; justify-content: flex-end; min-width: 0; }
+.search-header[data-open]:not([data-closing]) .search-header-closed { position: absolute; inset: 0; }
+.search-header[data-open] .search-header-closed { opacity: 0; visibility: hidden; transition: opacity var(--dur-instant) var(--ease), visibility 0s linear var(--dur-instant); }
+.search-header-field { display: flex; align-items: center; min-width: 0; min-height: var(--search-header-field-height); font-size: var(--fs-base); color: var(--text); background: transparent; border: 0; visibility: hidden; pointer-events: none; }
+.search-header[data-open] .search-header-field { visibility: visible; pointer-events: auto; }
+.search-header-field > svg { font-size: 18px; color: var(--text-dim); }
+.search-header-field-input { flex: 1; align-self: stretch; min-width: 0; margin-left: 10px; padding: 0; border: 0; background: transparent; color: inherit; font: inherit; outline: none; }
+.search-header-field-input:focus-visible { outline: none; }
+.search-header-field-input::placeholder { color: var(--text-dim); }
+.search-header-field-input::-webkit-search-cancel-button { display: none; }
+/* The clear button is the search button's size: an icon button, 36px, 40px at phone width */
+.search-header-field .search-header-field-clear { flex-shrink: 0; margin-left: var(--space-2); }
+.search-header-field-input, .search-header-field-clear { opacity: 0; transition: opacity var(--dur-instant) var(--ease); }
+.search-header[data-open] :is(.search-header-field-input, .search-header-field-clear) { opacity: 1; transition: opacity var(--dur) var(--ease) 120ms; }
+.search-header[data-open][data-closing] :is(.search-header-field-input, .search-header-field-clear) { opacity: 0; transition: opacity var(--dur-instant) var(--ease); }
+@container main (max-width: 760px) {
+  .search-header { --search-header-field-height: 40px; }
+  .search-header-field-input { font-size: 16px; }
+}
+@media (prefers-reduced-motion: reduce) { .search-header * { transition: none !important; } }
+
+/* Board: at 940px and narrower the title row comes first and the menus take the second row, as BoardToolbar.vue does */
+.board-host .search-header-default { margin-right: 6px; }
+@container main (max-width: 940px) {
+  .board-host .search-header-closed { flex-wrap: wrap; row-gap: var(--space-3); }
+  .board-host .search-header-append { flex: 1 1 100%; }
+}
+
+/* ---------- Card host: Sheet with a hand-built header, as PlanningEpics.vue draws it ---------- */
+.planning-epics { overflow: hidden; }
+.card-header { padding: 12px 12px 12px 16px; min-height: 60px; display: flex; align-items: center; gap: var(--space-2); }
+.card-header .search-header { --search-header-field-height: 36px; }
+.card-header .search-header-default { gap: 0; }
+.card-header .planning-epics-title { margin: 0; }
+.card-close { display: none; flex-shrink: 0; }
+.frame[data-width="390"] .card-close { display: inline-flex; }
+@container main (max-width: 640px) {
+  .card-header { min-height: 64px; }
+  .card-header .search-header { --search-header-field-height: 40px; }
+}
+
+/* ---------- Menus panel: DropMenu.vue ---------- */
+.menu-stage { display: flex; flex-wrap: wrap; gap: 32px; padding: 20px 22px; align-items: flex-start; }
+.menu-column { display: flex; flex-direction: column; gap: 4px; align-items: flex-start; }
+.menu-caption { font-size: var(--fs-sm); color: var(--text-dim); margin: 6px 0 0; }
+.drop-menu { min-width: 220px; padding: 5px; background: var(--surface); border: 1px solid var(--border-strong); border-radius: var(--radius-btn); box-shadow: var(--shadow-float); color: var(--text); display: flex; flex-direction: column; }
+.drop-menu-item { display: block; width: 100%; padding: 7px 10px; border: 0; border-radius: 7px; background: transparent; font: inherit; font-size: 13px; line-height: 1.2; text-align: left; color: var(--text); cursor: pointer; }
+.drop-menu-item:hover, .drop-menu-item:focus-visible { background: var(--hover); outline: none; }
+.drop-menu-row { display: flex; align-items: center; gap: var(--space-2); }
+.drop-menu-lead { display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; width: 18px; color: var(--accent); }
+.drop-menu-label { flex: 1; min-width: 0; white-space: nowrap; }
+.drop-menu-tick { display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; width: 15px; height: 15px; color: var(--accent); }
+.drop-menu-tick svg { font-size: 18px; }
+.drop-menu-item-empty { color: var(--text-dim); cursor: default; }
+.drop-menu-item-empty:hover { background: transparent; }
+.type-glyph-feature { color: var(--success); }
+.type-glyph-task { color: var(--info); }
+.type-glyph-bug { color: var(--error); }
+.type-glyph-epic { color: var(--viz-7); }
+.type-glyph svg.i { font-size: 14px; }
+.frame.frame-phone[data-width] .scrim { z-index: 0; display: block; position: absolute; inset: 0; background: var(--scrim); }
+.menu-phone { z-index: 1; position: absolute; left: 0; right: 0; bottom: 0; max-height: 70%; min-width: 0; padding: 8px 18px 18px; border-bottom: 0; border-color: var(--border); border-radius: var(--radius-dialog) var(--radius-dialog) 0 0; box-shadow: 0 -12px 40px rgba(0, 0, 0, 0.18); }
+.menu-phone .drop-menu-row { min-height: 30px; }
+.menu-phone .drop-menu-item { font-size: var(--fs-base); }
+.menu-phone .sheet-grabber { margin-bottom: 6px; }
+
+/* ---------- Show parts overlay ---------- */
+[data-part] { position: relative; }
+[data-part-kind="host"] { --part-color: #8a4fbf; }
+[data-part-kind="component"] { --part-color: #1848cc; }
+[data-part-kind="button"] { --part-color: #c12e2e; }
+[data-part-kind="field"] { --part-color: #b45f06; }
+[data-part-kind="slot"] { --part-color: #0a764f; }
+:root[data-theme="dark"] [data-part-kind="host"] { --part-color: #b98bf0; }
+:root[data-theme="dark"] [data-part-kind="component"] { --part-color: #7ea0ff; }
+:root[data-theme="dark"] [data-part-kind="button"] { --part-color: #ff8a8a; }
+:root[data-theme="dark"] [data-part-kind="field"] { --part-color: #f0a84c; }
+:root[data-theme="dark"] [data-part-kind="slot"] { --part-color: #4fd1a0; }
+.show-parts [data-part] { outline: 1.5px dashed var(--part-color); outline-offset: -1px; }
+.show-parts [data-part]::after { content: attr(data-part); position: absolute; z-index: 40; top: var(--tag-top, 0); left: var(--tag-left, 0); padding: 1px 5px; border-radius: 3px; font: 600 9.5px/1.3 var(--font-mono); letter-spacing: 0; text-transform: none; white-space: nowrap; background: var(--part-color); color: #fff; pointer-events: none; }
+:root[data-theme="dark"] .show-parts [data-part]::after { color: #111; }
+/* Tags of nested parts sit outside the part's edge, above or below, in different corners so they do not pile up */
+.show-parts [data-part]::after { --tag-top: auto; }
+.show-parts [data-part-kind="host"]::after { top: 0; left: 0; bottom: auto; }
+.show-parts [data-part-kind="component"]::after { top: -11px; left: 110px; bottom: auto; }
+.show-parts [data-part-kind="slot"]::after { top: auto; bottom: -11px; left: 0; }
+.show-parts [data-part-kind="button"]::after { top: auto; bottom: -11px; left: auto; right: 0; }
+.show-parts [data-part-kind="field"]::after { top: auto; bottom: -11px; left: 45%; }
+.show-parts .card-header [data-part="append slot"]::after { top: -11px; bottom: auto; left: auto; right: 0; }
+.show-parts [data-part="CardHeader"]::after { top: 0; left: 60px; }
+.show-parts [data-part="CardBody"]::after { top: auto; bottom: 0; left: 0; }
+.show-parts [data-part="Card"]::after { top: auto; bottom: 0; left: auto; right: 0; }
+/* A face that is not showing draws no outline */
+.show-parts .search-header:not([data-open]) .search-header-field,
+.show-parts .search-header[data-open]:not([data-closing]) .search-header-closed [data-part] { outline: none; }
+.show-parts .search-header:not([data-open]) .search-header-field::after,
+.show-parts .search-header[data-open] .search-header-closed [data-part]::after { display: none; }

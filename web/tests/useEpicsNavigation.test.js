@@ -26,9 +26,9 @@ async function load() {
     epic('E-9', { rank: 4, column: 'done' }),
   ];
   await nextTick();
-  epics = (await import('@/composables/usePlanningEpics.js')).usePlanningEpics();
+  epics = (await import('@/composables/useEpics.js')).useEpics();
   epics.toggleDone();
-  nav = (await import('@/composables/usePlanningEpicsNavigation.js')).usePlanningEpicsNavigation();
+  nav = (await import('@/composables/useEpicsNavigation.js')).useEpicsNavigation();
 }
 
 // A list of epic items, each with its button.

@@ -1,5 +1,5 @@
 import { ref } from 'vue';
-import { usePlanningEpics } from '@/composables/usePlanningEpics.js';
+import { useEpics } from '@/composables/useEpics.js';
 
 const MOVES = new Set(['ArrowDown', 'ArrowUp', 'Home', 'End']);
 
@@ -36,8 +36,8 @@ const stepIn = (list, el, key) => {
  *   epic opened from the card or the sheet, and the function that says where an epic was opened from, `''` when it is
  *   not the one remembered, and forgets it.
  */
-export const usePlanningEpicsNavigation = () => {
-  const { open, done, doneShown } = usePlanningEpics();
+export const useEpicsNavigation = () => {
+  const { open, done, doneShown } = useEpics();
 
   // The list an epic is in, with the codes it shows.
   const listOf = (code) => {

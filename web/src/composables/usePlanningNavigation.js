@@ -1,5 +1,5 @@
 import { nextTick, watch } from 'vue';
-import { usePlanningEpicsNavigation } from '@/composables/usePlanningEpicsNavigation.js';
+import { useEpicsNavigation } from '@/composables/useEpicsNavigation.js';
 import { usePlanningRows } from '@/composables/usePlanningRows.js';
 import { useTicketRoute } from '@/composables/useTicketRoute.js';
 
@@ -20,7 +20,7 @@ const KEYS = new Set(['ArrowUp', 'ArrowDown', 'Home', 'End']);
 export const usePlanningNavigation = () => {
   const { stepFrom, remember } = usePlanningRows();
   const { code } = useTicketRoute();
-  const { takeOpener } = usePlanningEpicsNavigation();
+  const { takeOpener } = useEpicsNavigation();
 
   // The row button of the row an element is in, which may be the row's actions button beside it.
   const rowOf = (el) =>

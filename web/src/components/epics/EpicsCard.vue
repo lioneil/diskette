@@ -1,5 +1,5 @@
 <script setup>
-import { toRef, useId, useTemplateRef } from 'vue';
+import { computed, toRef, useId, useTemplateRef } from 'vue';
 import Block from '@/components/containers/Block.vue';
 import Flex from '@/components/containers/Flex.vue';
 import List from '@/components/containers/List.vue';
@@ -10,22 +10,24 @@ import EmptyMessage from '@/components/feedback/EmptyMessage.vue';
 import EmptyState from '@/components/feedback/EmptyState.vue';
 import SkeletonLines from '@/components/feedback/SkeletonLines.vue';
 import IconChevronDown from '@/components/icons/IconChevronDown.vue';
-import IconPlus from '@/components/icons/IconPlus.vue';
-import PlanningEpic from '@/components/planning/PlanningEpic.vue';
-import PlanningEpicMenu from '@/components/planning/PlanningEpicMenu.vue';
+import EpicsItem from '@/components/epics/EpicsItem.vue';
+import EpicsMenu from '@/components/epics/EpicsMenu.vue';
+import EpicsHeader from '@/components/epics/EpicsHeader.vue';
 import { useComponentElement } from '@/composables/useComponentElement.js';
-import { useMeta } from '@/composables/useMeta.js';
-import { usePlanningEpics } from '@/composables/usePlanningEpics.js';
-import { usePlanningEpicMenu } from '@/composables/usePlanningEpicMenu.js';
-import { usePlanningEpicsNavigation } from '@/composables/usePlanningEpicsNavigation.js';
-import { usePlanningEpicsOpen } from '@/composables/usePlanningEpicsOpen.js';
+import { useEpics } from '@/composables/useEpics.js';
+import { useEpicsMenu } from '@/composables/useEpicsMenu.js';
+import { useEpicsAnnouncement } from '@/composables/useEpicsAnnouncement.js';
+import { useEpicsNavigation } from '@/composables/useEpicsNavigation.js';
+import { useEpicsOpen } from '@/composables/useEpicsOpen.js';
+import { useEpicsSearchHeader } from '@/composables/useEpicsSearchHeader.js';
 import { useRetryButton } from '@/composables/useRetryButton.js';
 
 /**
- * The Epics card of the Planning page, and the body of its sheets: a header row with the title, the number of epics and
- * the New epic button, and under it a list of the open epics, the Done heading with the done ones, and the loading,
- * error and empty states. The scroll area scrolls on its own. In a sheet the card draws no border or radius. Each epic
- * has an actions menu, which the card holds once and opens for the epic that asks.
+ * The Epics card of the Planning page, and the body of its sheets: a header row with the title, the number of epics, a
+ * search button that opens a search field over the header, and the New epic button, and under it a list of the open
+ * epics, the Done heading with the done ones, and the loading, error and empty states. The scroll area scrolls on its
+ * own. In a sheet the card draws no border or radius. Each epic has an actions menu, which the card holds once and
+ * opens for the epic that asks.
  */
 const props = defineProps({
   /** The page's state: `loading`, `error`, `empty` (no sprint, the card still shows) or `ready`. */
@@ -48,19 +50,23 @@ const props = defineProps({
 const emit = defineEmits(['retry', 'open', 'new']);
 
 const id = useId();
-const { open, done, epics, doneShown, toggleDone, none } = usePlanningEpics();
-const { isTabbable, onKeydown, onFocusin } = usePlanningEpicsNavigation();
-const { onOpen, onNew } = usePlanningEpicsOpen(props, emit);
+const { open, done, epics, doneShown, toggleDone, none, hasNoMatch, query } = useEpics();
+const { isTabbable, onKeydown, onFocusin } = useEpicsNavigation();
+const { onOpen, onNew } = useEpicsOpen(props, emit);
 const menu = useTemplateRef('menu');
 const card = useTemplateRef('card');
 const root = useComponentElement(card);
-const { items, pick, current, showFor, toggleFor, isOpenFor } = usePlanningEpicMenu({
+const { items, pick, current, showFor, toggleFor, isOpenFor } = useEpicsMenu({
   menu,
   root,
   sheet: toRef(props, 'sheet'),
   onOpen,
 });
-const { canWrite } = useMeta();
+const epicsHeader = useTemplateRef('header');
+const header = computed(() => epicsHeader.value?.search);
+const canSearch = computed(() => (props.state === 'ready' || props.state === 'empty') && !none.value);
+useEpicsAnnouncement();
+const { onHeaderKeydown } = useEpicsSearchHeader({ sheet: toRef(props, 'sheet'), canSearch, header, root });
 const { isWorking, retry } = useRetryButton(() => emit('retry'));
 </script>
 
@@ -72,29 +78,20 @@ const { isWorking, retry } = useRetryButton(() => emit('retry'));
     :rounded="props.sheet ? 'none' : 'default'"
     :aria-label="props.sheet ? undefined : 'Epics'"
     :aria-busy="props.state === 'loading'"
-    class="planning-epics"
+    class="epics-card"
   >
-    <Flex align="center" gap="none" class="planning-epics-header">
-      <h2 class="planning-epics-title">Epics</h2>
-      <Badge v-if="props.state !== 'loading' && props.state !== 'error'" class="planning-epics-count">{{
-        String(epics.length)
-      }}</Badge>
-      <Flex gap="small" class="planning-epics-actions">
-        <Button
-          v-if="canWrite && props.state !== 'loading' && props.state !== 'error'"
-          icon
-          aria-label="New epic"
-          aria-keyshortcuts="Shift+N"
-          title="New epic"
-          data-epics-new
-          @click="onNew"
-        >
-          <IconPlus size="default" />
-        </Button>
-        <slot name="actions" />
-      </Flex>
-    </Flex>
-    <Block class="planning-epics-scroll">
+    <EpicsHeader
+      ref="header"
+      v-model="query"
+      :state="props.state"
+      :count="epics.length"
+      :can-search="canSearch"
+      @new="onNew"
+      @keydown="onHeaderKeydown"
+    >
+      <template #actions><slot name="actions" /></template>
+    </EpicsHeader>
+    <Block class="epics-card-scroll">
       <Flex v-if="props.state === 'loading'" direction="column" gap="default" aria-hidden="true">
         <SkeletonLines v-for="n in 3" :key="n" :widths="['100%', '70%']" />
       </Flex>
@@ -104,9 +101,10 @@ const { isWorking, retry } = useRetryButton(() => emit('retry'));
         </template>
       </EmptyState>
       <EmptyMessage v-else-if="none" centered>No epics yet.</EmptyMessage>
+      <EmptyMessage v-else-if="hasNoMatch" centered>No epics match</EmptyMessage>
       <Block v-else @keydown="onKeydown" @focusin="onFocusin">
         <List role="list" aria-label="Epics" gap="x-small" data-epic-list>
-          <PlanningEpic
+          <EpicsItem
             v-for="e in open"
             :key="e.code"
             :epic="e"
@@ -121,7 +119,7 @@ const { isWorking, retry } = useRetryButton(() => emit('retry'));
           v-if="done.length"
           variant="ghost"
           size="x-small"
-          class="planning-epics-done"
+          class="epics-card-done"
           :aria-expanded="doneShown"
           :aria-controls="id"
           @click="toggleDone"
@@ -131,7 +129,7 @@ const { isWorking, retry } = useRetryButton(() => emit('retry'));
           <Badge>{{ done.length }}</Badge>
         </Button>
         <List v-if="done.length && doneShown" :id="id" role="list" aria-label="Done epics" gap="x-small" data-epic-list>
-          <PlanningEpic
+          <EpicsItem
             v-for="e in done"
             :key="e.code"
             :epic="e"
@@ -144,13 +142,13 @@ const { isWorking, retry } = useRetryButton(() => emit('retry'));
         </List>
       </Block>
     </Block>
-    <PlanningEpicMenu ref="menu" :items="items(current)" @pick="pick" />
+    <EpicsMenu ref="menu" :items="items(current)" @pick="pick" />
   </Sheet>
 </template>
 
 <style scoped>
 /* Fills the page's side column or the sheet, and shrinks below its content's width to fit them */
-.planning-epics {
+.epics-card {
   display: flex;
   flex: 1;
   flex-direction: column;
@@ -158,30 +156,7 @@ const { isWorking, retry } = useRetryButton(() => emit('retry'));
   min-height: 0;
 }
 
-.planning-epics-header {
-  padding: 12px 12px 12px 16px;
-}
-
-.planning-epics-title {
-  margin: 0;
-  font-family: var(--font-serif);
-  font-size: var(--fs-title-sm);
-  font-weight: 600;
-  line-height: 1.2;
-  color: var(--heading);
-}
-
-.planning-epics-count {
-  margin-left: 8px;
-}
-
-/* The buttons stay at the right edge, 8 px from the count */
-.planning-epics-actions {
-  margin-left: auto;
-  padding-left: 8px;
-}
-
-.planning-epics-scroll {
+.epics-card-scroll {
   flex: 1;
   min-height: 0;
   overflow-y: auto;
@@ -189,24 +164,24 @@ const { isWorking, retry } = useRetryButton(() => emit('retry'));
   padding: 8px;
 }
 
-.planning-epics-done {
+.epics-card-done {
   margin: 8px 0 0;
   letter-spacing: 0.03em;
   text-transform: uppercase;
   color: var(--text-dim);
 }
 
-.planning-epics-done svg {
+.epics-card-done svg {
   transform: rotate(-90deg);
   transition: transform var(--dur) var(--ease);
 }
 
-.planning-epics-done[aria-expanded='true'] svg {
+.epics-card-done[aria-expanded='true'] svg {
   transform: none;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .planning-epics-done svg {
+  .epics-card-done svg {
     transition: none;
   }
 }

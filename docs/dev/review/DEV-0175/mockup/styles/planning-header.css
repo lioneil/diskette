@@ -1,0 +1,125 @@
+/* DEV-0175: the Planning page's header as a SearchHeader. Today's header is drawn from today's CSS
+   (PlanningMainWindow.vue, PlanningToolbar.vue, PlanningEpicsButton.vue, SearchInput.vue, Kbd.vue). */
+
+/* ---------- Intro, notes ---------- */
+.intro { max-width: 120ch; margin: 18px 16px 4px; font-size: var(--fs-md); line-height: 1.5; color: var(--text); }
+.intro h1 { margin: 0 0 6px; font-size: var(--fs-title-sm); }
+.intro h2 { font-family: var(--font-sans); font-size: var(--fs-ui); margin: 18px 0 6px; color: var(--text); }
+.intro table { border-collapse: collapse; width: 100%; font-size: var(--fs-sm); }
+.intro th, .intro td { text-align: left; vertical-align: top; padding: 6px 10px; border-bottom: 1px solid var(--border); }
+.intro th { color: var(--text-dim); font-weight: 600; }
+.intro td:first-child { width: 8ch; color: var(--text-dim); font-variant-numeric: tabular-nums; }
+.intro ul, .intro ol { margin: 0; padding-left: 20px; }
+.intro li { margin-bottom: 4px; }
+.intro code, .intro kbd { font-family: var(--font-mono); font-size: 0.92em; }
+.mock-controls output { font-variant-numeric: tabular-nums; color: var(--text); font-weight: 600; }
+.frame-label { margin: 14px 16px 0; font-size: var(--fs-sm); color: var(--text-dim); }
+.frame-label b { color: var(--text); font-weight: 600; }
+
+[data-color='primary'] { --color: var(--primary); --color-label: var(--primary); --color-tint: var(--primary-tint); --color-tint-hover: var(--primary-tint-hover); --on-color: var(--on-accent); }
+
+/* ---------- Frame: the Planning page's main area (window minus the 232 px sidebar) ---------- */
+.pm-frame[data-width="1440"] { --w: 1208px; --h: 560px; }
+.pm-frame[data-width="1100"] { --w: 868px; --h: 560px; }
+.pm-frame[data-width="390"] { --w: 390px; --h: 640px; }
+
+/* PlanningMainWindow.vue */
+.pm { height: 100%; overflow-x: hidden; overflow-y: auto; container: planning / size; --planning-main-window-header: 55px; }
+.pm-header { position: sticky; top: 0; z-index: 3; }
+.pm-frame[data-compare="off"] .pm-old, .pm-frame[data-compare="on"] .pm-new { display: none; }
+.pm-page { display: flex; align-items: flex-start; justify-content: center; gap: 24px; max-width: 1268px; margin: 0 auto; padding: 16px 22px 40px; box-sizing: border-box; }
+.pm-column { flex: 1 1 0; min-width: 0; max-width: 880px; display: flex; flex-direction: column; gap: var(--space-3); }
+.pm-side { display: flex; flex: 0 0 320px; width: 320px; position: sticky; top: calc(var(--planning-main-window-header) + 16px); max-height: calc(100cqh - var(--planning-main-window-header) - 32px); }
+@container main (width < 1024px) { .pm-side { display: none; } }
+@container main (max-width: 760px) { .pm-page { padding: 16px 16px 32px; } }
+.pm-note { margin: 0; font-size: var(--fs-sm); color: var(--text-dim); }
+.pm-note b { color: var(--text); font-weight: 600; }
+
+/* Placeholder sprint groups */
+.sg { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; }
+.sg-head { display: flex; align-items: center; gap: var(--space-3); padding: 12px 16px; border-bottom: 1px solid var(--border); }
+.sg-title { margin: 0; font-family: var(--font-serif); font-size: var(--fs-ui); font-weight: 600; color: var(--heading); }
+.sg-dates { font-size: var(--fs-sm); color: var(--text-dim); }
+.sg-points { margin-left: auto; font-size: var(--fs-sm); color: var(--text-dim); font-variant-numeric: tabular-nums; }
+.sg-row { display: flex; align-items: center; gap: var(--space-3); padding: 9px 16px; border-top: 1px solid var(--border); font-size: var(--fs-md); }
+.sg-row:first-of-type { border-top: 0; }
+.sg-code { flex-shrink: 0; width: 8ch; font-size: var(--fs-xs); color: var(--text-dim); font-variant-numeric: tabular-nums; }
+.sg-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sg-pts { flex-shrink: 0; min-width: 24px; text-align: right; font-size: var(--fs-sm); color: var(--text-dim); }
+.sg-row[hidden] { display: none; }
+
+/* ---------- The header, both versions: shared parts ---------- */
+.pt-toolbar { display: flex; align-items: center; justify-content: flex-end; gap: var(--space-1); min-width: 0; }
+.pt-filters { display: flex; align-items: center; gap: var(--space-1); min-width: 0; overflow-x: auto; scrollbar-width: none; padding: calc(var(--focus-width) + var(--focus-offset)); margin: calc(-1 * (var(--focus-width) + var(--focus-offset))); }
+.pt-clear { flex-shrink: 0; }
+.pt-phone { display: none; }
+.pm-frame[data-filters="off"] .pt-clear, .pm-frame[data-filters="off"] .pt-count { display: none; }
+.pm-frame[data-role="viewer"] .pm-plan { display: none; }
+.pm-frame[data-ready="false"] .pt-toolbar { opacity: 0.45; pointer-events: none; }
+.pm-epics { display: none; height: 32px; box-sizing: border-box; }
+.pm-epics svg.epics-mark { color: var(--viz-7); }
+.pm-plan { height: 32px; box-sizing: border-box; }
+.btn-primary { background: var(--color); border-color: transparent; color: var(--on-color); }
+.btn-primary:hover { filter: var(--hover-filter); background: var(--color); color: var(--on-color); }
+.btn-outline { border-color: var(--border-strong); color: var(--text); }
+.btn-outline:hover, .btn-outline:active { border-color: var(--accent); background: var(--accent-soft); color: var(--text); }
+.kbd { display: inline-flex; align-items: center; justify-content: center; min-width: 22px; height: 20px; padding: 0 6px; font-family: var(--font-sans); font-size: 11px; font-weight: 600; line-height: 1; color: var(--text); background: var(--surface-2); border: 1px solid var(--border-strong); border-bottom-width: 2px; border-radius: var(--radius-xs); }
+.kbd-inverse { color: inherit; background: rgba(255, 255, 255, 0.18); border-color: transparent; }
+.pm-plan .kbd { margin-left: 2px; }
+.badge-primary { --color-tint: var(--primary-tint); --color-label: var(--primary); }
+.btn-small .badge { margin-left: 0; }
+.pt-filter-and-sort { min-height: 36px; }
+
+@container main (width < 1024px) { .pm-epics { display: inline-flex; } }
+@container main (max-width: 760px) {
+  .pt-desktop { display: none; }
+  .pt-phone { display: inline-flex; }
+  .pm-plan .kbd { display: none; }
+}
+
+/* ---------- Proposed header: SearchHeader with the tools in its append slot ---------- */
+.pm-new .search-header-closed { flex-wrap: wrap; row-gap: var(--space-3); }
+.pm-new .pt-toolbar { flex: 0 1 auto; }
+.pm-new .search-header-default { margin-right: 4px; }
+.pm-frame[data-ready="false"] .pm-new .search-header-button { display: none; }
+/* Narrower than 1200 px the toolbar takes a second line, pushed right, as today; the title, the magnifier, Epics and Plan a sprint keep the first */
+@container main (width < 1200px) {
+  .pm-new .pt-toolbar { order: 3; flex: 1 1 100%; }
+}
+@container main (max-width: 760px) {
+  .pm-new .pt-toolbar { order: 3; flex: 0 0 auto; margin-left: auto; }
+}
+
+/* ---------- Today's header: PageHeader wrap, SearchInput, toolbar, Epics button, Plan a sprint ---------- */
+.pm-old .page-header-row { flex-wrap: wrap; }
+.pm-filter { display: flex; align-items: center; flex: 1 1 160px; min-width: 120px; max-width: 240px; margin-left: auto; height: 32px; box-sizing: border-box; padding-inline: 8px; font-size: 13px; color: var(--text); background: var(--surface); border: 1px solid var(--border-strong); border-radius: var(--radius-control); transition: border-color var(--dur-fast) var(--ease), box-shadow var(--dur-fast) var(--ease); }
+.pm-filter:focus-within { border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 14%, transparent); }
+.pm-filter > svg { font-size: 16px; color: var(--text-dim); }
+.pm-filter-input { flex: 1; align-self: stretch; min-width: 0; margin-left: var(--space-2); padding-block: 5px; padding-inline: 0; border: 0; background: transparent; color: inherit; font: inherit; outline: none; }
+.pm-filter-input::placeholder { color: var(--text-dim); }
+.pm-filter .kbd { margin-left: var(--space-2); height: 18px; min-width: 18px; padding: 0 5px; color: var(--text-dim); }
+.pm-filter .pm-filter-clear { flex-shrink: 0; width: 18px; height: 18px; margin-left: var(--space-2); padding: 0; border-radius: var(--radius-xs); }
+.pm-filter .pm-filter-clear svg { font-size: 14px; }
+.pm-filter[data-has-text="true"] .kbd, .pm-filter[data-has-text="false"] .pm-filter-clear { display: none; }
+.pm-frame[data-ready="false"] .pm-filter { background: var(--surface-2); opacity: 0.45; pointer-events: none; }
+.pm-old .pt-toolbar { flex: 1 1 0; max-width: max-content; }
+@container main (width < 1260px) {
+  .pm-old .pm-plan { order: 2; }
+  .pm-old .pm-epics { order: 2; }
+  .pm-old .pt-toolbar { order: 3; flex: 1 1 100%; max-width: none; }
+}
+@container main (max-width: 760px) {
+  .pm-old .pt-toolbar { flex: 0 0 auto; }
+  .pm-old .pm-epics { margin-left: auto; }
+  .pm-old .pm-plan { order: 2; margin-left: auto; }
+  .pm-old .pm-epics + .pm-plan { margin-left: 0; }
+  .pm-old .pm-filter { order: 3; flex: 1 1 140px; max-width: none; margin: 0; height: 36px; font-size: 16px; }
+  .pm-old .pm-filter .kbd { display: none; }
+  .pm-old .pm-filter .pm-filter-clear { width: 28px; height: 28px; margin-right: -5px; }
+}
+
+/* Heights as the real buttons give them: the toolbar's small buttons are 34 px (36 px at phone width), Epics and Plan a sprint are 32 px */
+.pt-toolbar .btn-small { min-height: 34px; }
+.btn-small.pm-epics { min-height: 32px; height: 32px; }
+@container main (max-width: 760px) { .pt-toolbar .btn-small { min-height: 36px; } }
+.divider-vertical { border: 0; }

@@ -25,13 +25,11 @@ const query = computed(() => text.value.trim().toLowerCase());
  *   placeAmongShown: (code: string, group: { code: string }, shownIndex: number) => number | null,
  *   countShown: (groups: { code: string }[]) => number,
  *   doneFrom: (rows: object[]) => number,
- *   onFieldKeydown: (e: KeyboardEvent) => void,
  * }} The filter text, whether the text or any menu filters, a group's rows in the order of the view, the view's rows
  *   that pass the text and the menus, the words for how many do (empty for a group with no tickets), the rows of a
  *   ticket's own part (open or done) with where that part starts, the place in the group's planning order of a ticket
  *   put at an index among given rows or among the shown rows (null when its part has no other row), how many rows
- *   groups show, the index of the first resolved row among rows while Done last is on (else -1), and the keydown
- *   handler of the filter field.
+ *   groups show, and the index of the first resolved row among rows while Done last is on (else -1).
  */
 export const usePlanningFilter = () => {
   const { rowsFor } = usePlanningGroups();
@@ -86,11 +84,6 @@ export const usePlanningFilter = () => {
 
   const countShown = (groups) => groups.reduce((total, g) => total + shownRowsFor(g).length, 0);
 
-  // Escape in the filter field with nothing to clear leaves the field.
-  const onFieldKeydown = (e) => {
-    if (e.key === 'Escape' && text.value === '' && !e.defaultPrevented) e.target.blur();
-  };
-
   return {
     text,
     isFiltering,
@@ -102,6 +95,5 @@ export const usePlanningFilter = () => {
     placeAmongShown,
     countShown,
     doneFrom,
-    onFieldKeydown,
   };
 };

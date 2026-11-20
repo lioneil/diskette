@@ -1,13 +1,15 @@
 import { nextTick, useTemplateRef, watch } from 'vue';
 import { useComponentElement } from '@/composables/useComponentElement.js';
 import { useFocusTrap } from '@/composables/useFocusTrap.js';
+import { useEpicsSearch } from '@/composables/useEpicsSearch.js';
 
 // The drawer panel reads its handles only while they show, and the sheet never shows them.
 const NO_HANDLES = Object.freeze({});
 
 /**
  * The behavior of the Epics sheet: Tab stays inside its panel while it is open, a free Escape closes it, and the close
- * button takes focus when it opens, so a phone's keyboard does not rise with it.
+ * button takes focus when it opens, so a phone's keyboard does not rise with it. When Shift+F opened the sheet, the
+ * card's search field takes the focus.
  *
  * @param {{ open: boolean }} props - The sheet's props.
  * @param {{ (e: 'close', restoreFocus: boolean): void, (e: 'open', code: string): void }} emit - The sheet's emit.
@@ -18,10 +20,11 @@ const NO_HANDLES = Object.freeze({});
  * }} The stand-in for the panel's resize state, the panel's key handler and the handler for a picked epic. The panel
  *   must carry the template ref `panel`.
  */
-export const usePlanningEpicsSheet = (props, emit) => {
+export const useEpicsSheet = (props, emit) => {
   /** @type {import('vue').Ref<{ $el: HTMLElement } | null>} */
   const panel = useTemplateRef('panel');
   useFocusTrap(useComponentElement(panel), () => props.open);
+  const { isRequested } = useEpicsSearch();
 
   // Only a free Escape closes the sheet.
   const onKeydown = (e) => {
@@ -38,7 +41,10 @@ export const usePlanningEpicsSheet = (props, emit) => {
     () => props.open,
     async (now) => {
       if (!now) return;
+      // Read before rendering: the card clears the request once it takes it.
+      const isSearching = isRequested.value;
       await nextTick();
+      if (isSearching) return;
       /** @type {HTMLElement | null | undefined} */ (panel.value?.$el?.querySelector('[data-epics-close]'))?.focus();
     },
   );

@@ -6,8 +6,6 @@ import ListItem from '@/components/containers/ListItem.vue';
 import Scrim from '@/components/containers/Scrim.vue';
 import Sheet from '@/components/containers/Sheet.vue';
 import Button from '@/components/controls/Button.vue';
-import Kbd from '@/components/display/Kbd.vue';
-import SearchInput from '@/components/controls/SearchInput.vue';
 import EmptyState from '@/components/feedback/EmptyState.vue';
 import SkeletonLines from '@/components/feedback/SkeletonLines.vue';
 import IconChevronDown from '@/components/icons/IconChevronDown.vue';
@@ -15,22 +13,19 @@ import IconPlus from '@/components/icons/IconPlus.vue';
 import IllustrationServerError from '@/components/illustrations/IllustrationServerError.vue';
 import IllustrationSprints from '@/components/illustrations/IllustrationSprints.vue';
 import BacklogGroup from '@/components/planning/BacklogGroup.vue';
-import PlanningEpics from '@/components/planning/PlanningEpics.vue';
-import PlanningEpicsButton from '@/components/planning/PlanningEpicsButton.vue';
-import PlanningEpicsSheet from '@/components/planning/PlanningEpicsSheet.vue';
+import EpicsCard from '@/components/epics/EpicsCard.vue';
+import EpicsSheet from '@/components/epics/EpicsSheet.vue';
+import PlanningHeader from '@/components/planning/PlanningHeader.vue';
 import PlanningRowMenu from '@/components/planning/PlanningRowMenu.vue';
 import PlanningSortedNote from '@/components/planning/PlanningSortedNote.vue';
-import PlanningToolbar from '@/components/planning/PlanningToolbar.vue';
 import SprintGroup from '@/components/planning/SprintGroup.vue';
-import PageHeader from '@/components/shells/PageHeader.vue';
 import ItemDetail from '@/components/ticket/ItemDetail.vue';
 import Badge from '@/components/feedback/Badge.vue';
 import { useMediaQuery } from '@/composables/useMediaQuery.js';
 import { useMeta } from '@/composables/useMeta.js';
 import { usePlanning } from '@/composables/usePlanning.js';
 import { usePlanningCollapse } from '@/composables/usePlanningCollapse.js';
-import { usePlanningEpicsLayout } from '@/composables/usePlanningEpicsLayout.js';
-import { usePlanningFilter } from '@/composables/usePlanningFilter.js';
+import { useEpicsLayout } from '@/composables/useEpicsLayout.js';
 import { usePlanningFilterAnnouncement } from '@/composables/usePlanningFilterAnnouncement.js';
 import { usePlanningGroups } from '@/composables/usePlanningGroups.js';
 import { usePlanningNavigation } from '@/composables/usePlanningNavigation.js';
@@ -54,12 +49,11 @@ const { active, planned, closed } = usePlanningGroups();
 const { closedOpen, toggleClosed } = usePlanningCollapse();
 const { onKeydown, onFocusin } = usePlanningNavigation();
 const { onMoveKey } = usePlanningRowMoves();
-const { text, onFieldKeydown } = usePlanningFilter();
 usePlanningFilterAnnouncement();
 
 const { code, close, open } = useTicketRoute();
 const isPhone = useMediaQuery('(max-width: 760px)');
-const { sheetOpen, openSheet, onSheetClose, onSheetNew } = usePlanningEpicsLayout();
+const { sheetOpen, openSheet, onSheetClose, onSheetNew } = useEpicsLayout();
 </script>
 
 <template>
@@ -70,31 +64,7 @@ const { sheetOpen, openSheet, onSheetClose, onSheetNew } = usePlanningEpicsLayou
     @keydown="onKeydown"
     @focusin="onFocusin"
   >
-    <PageHeader title="Planning" sticky wrap>
-      <SearchInput
-        v-model="text"
-        class="planning-main-window-filter"
-        clearable
-        label="Filter tickets"
-        placeholder="Filter by code or title"
-        :disabled="state !== 'ready'"
-        @keydown="onFieldKeydown"
-      />
-      <PlanningToolbar class="planning-main-window-toolbar" :disabled="state === 'empty' || state === 'error'" />
-      <PlanningEpicsButton :open="sheetOpen" :disabled="state === 'error'" @click="openSheet()" />
-      <Button
-        v-if="canWrite"
-        class="planning-main-window-plan"
-        color="primary"
-        variant="solid"
-        aria-keyshortcuts="N"
-        @click="planSprint()"
-      >
-        <IconPlus size="default" />
-        Plan a sprint
-        <Kbd v-if="!isPhone" inverse aria-hidden="true" class="planning-main-window-key">N</Kbd>
-      </Button>
-    </PageHeader>
+    <PlanningHeader :state="state" :epics-open="sheetOpen" @epics="openSheet()" />
     <Block class="planning-main-window-page">
       <Block class="planning-main-window-column">
         <List v-if="state === 'loading'" gap="default" aria-busy="true" aria-label="Loading the planning page">
@@ -165,14 +135,14 @@ const { sheetOpen, openSheet, onSheetClose, onSheetNew } = usePlanningEpicsLayou
         </template>
       </Block>
       <Block class="planning-main-window-side">
-        <PlanningEpics :state="state" @retry="retry" @open="open" />
+        <EpicsCard :state="state" @retry="retry" @open="open" />
       </Block>
     </Block>
   </Block>
 
   <PlanningRowMenu />
 
-  <PlanningEpicsSheet
+  <EpicsSheet
     :open="sheetOpen"
     :state="state"
     :phone="isPhone"
@@ -198,37 +168,9 @@ const { sheetOpen, openSheet, onSheetClose, onSheetNew } = usePlanningEpicsLayou
   overflow-y: auto;
   /* The card beside the lists is as tall as this scroller, so its height is measured here */
   container: planning / size;
-  /* The bar's measured height for a writer: one line, two lines under 1260 px, and a phone's two */
+  /* The header's measured height for a writer, closed: one line from 1200 px; the rules below set the others */
   --planning-main-window-header: 55px;
   scroll-padding-top: var(--planning-main-window-header);
-}
-
-.planning-main-window-plan {
-  height: 32px;
-  box-sizing: border-box;
-}
-
-/* The field is pushed to the right of the bar, before Plan a sprint. The row breaks its lines by the field's smallest
-   width, 160 px, and the field grows to 240 px when the line has room. */
-.planning-main-window-filter {
-  flex: 1 1 160px;
-  width: auto;
-  min-width: 120px;
-  max-width: 240px;
-  margin-left: auto;
-  height: 32px;
-  box-sizing: border-box;
-}
-
-/* The toolbar's zero basis keeps the row from breaking a line for it, and max-content stops its growth at its own width, so the free space goes to the search's auto margin and the tools sit on the right; short of room it shrinks and its menus scroll sideways */
-.planning-main-window-toolbar {
-  flex: 1 1 0;
-  min-width: 0;
-  max-width: max-content;
-}
-
-.planning-main-window-key {
-  margin-left: 2px;
 }
 
 .planning-main-window-page {
@@ -308,21 +250,14 @@ const { sheetOpen, openSheet, onSheetClose, onSheetNew } = usePlanningEpicsLayou
   font-size: 0.92em;
 }
 
-/* When the main area is narrow the toolbar takes a second line, pushed right; the title, the field and Plan a sprint
-   keep the first */
-@container main (width < 1260px) {
+/* The header is one line from 1200 px, two lines under it. Open, the search field is one line. */
+@container main (width < 1200px) {
   .planning-main-window {
-    --planning-main-window-header: 95px;
+    --planning-main-window-header: 97px;
   }
 
-  .planning-main-window-plan {
-    order: 2;
-  }
-
-  .planning-main-window-toolbar {
-    order: 3;
-    flex: 1 1 100%;
-    max-width: none;
+  .planning-main-window:has([data-planning-search][data-open]:not([data-closing])) {
+    --planning-main-window-header: 55px;
   }
 }
 
@@ -333,37 +268,30 @@ const { sheetOpen, openSheet, onSheetClose, onSheetNew } = usePlanningEpicsLayou
   }
 }
 
+/* At 760 px and narrower the header is two lines: the title, the magnifier and Epics, then Plan a sprint and the
+   menus */
 @media (max-width: 760px) {
-  /* The bar is two lines tall here, the title and Plan a sprint over the field; see the value above */
   .planning-main-window {
-    --planning-main-window-header: 101px;
+    --planning-main-window-header: 105px;
   }
 
-  .planning-main-window-toolbar {
-    flex: 0 0 auto;
-  }
-
-  /* Title and Plan a sprint share the first line; the field takes the second */
-  .planning-main-window-plan {
-    order: 2;
-    margin-left: auto;
-  }
-
-  /* With the Epics button before it, the button takes the free space and the two sit together at the right */
-  [data-epics-button] + .planning-main-window-plan {
-    margin-left: 0;
-  }
-
-  .planning-main-window-filter {
-    order: 3;
-    flex: 1 1 140px;
-    max-width: none;
-    margin: 0;
-    height: 36px;
+  .planning-main-window:has([data-planning-search][data-open]:not([data-closing])) {
+    --planning-main-window-header: 57px;
   }
 
   .planning-main-window-page {
     padding: 16px 16px 32px;
+  }
+}
+
+/* The icon buttons are taller at 640 px and narrower */
+@media (max-width: 640px) {
+  .planning-main-window {
+    --planning-main-window-header: 109px;
+  }
+
+  .planning-main-window:has([data-planning-search][data-open]:not([data-closing])) {
+    --planning-main-window-header: 61px;
   }
 }
 </style>

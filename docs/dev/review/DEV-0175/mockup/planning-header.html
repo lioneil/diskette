@@ -1,0 +1,357 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Planning header mockup</title>
+<link rel="stylesheet" href="styles/imago-tokens.css" />
+<link rel="stylesheet" href="styles/mockup.css" />
+<link rel="stylesheet" href="styles/search-header.css" />
+<link rel="stylesheet" href="styles/planning-header.css" />
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="i-search" viewBox="0 0 24 24"><path d="m21 21-4.34-4.34" /><circle cx="11" cy="11" r="8" /></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M5 12h14" /><path d="M12 5v14" /></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18" /><path d="m6 6 12 12" /></symbol>
+    <symbol id="i-zap" viewBox="0 0 24 24"><path d="M15.914 4a1.5 1.5 0 00-2.474-1.561l-9 9A1.5 1.5 0 005.5 14h4.002a.5.5 0 01.471.666L8.086 20a1.5 1.5 0 002.475 1.56l9-9A1.5 1.5 0 0018.5 10h-3.997a.5.5 0 01-.472-.667z" /></symbol>
+    <symbol id="i-chevron-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6" /></symbol>
+    <symbol id="i-ellipsis" viewBox="0 0 24 24"><circle cx="12" cy="12" r="1" /><circle cx="19" cy="12" r="1" /><circle cx="5" cy="12" r="1" /></symbol>
+    <symbol id="i-arrow-up-down" viewBox="0 0 24 24"><path d="m21 16-4 4-4-4" /><path d="M17 20V4" /><path d="m3 8 4-4 4 4" /><path d="M7 4v16" /></symbol>
+    <symbol id="i-sliders" viewBox="0 0 24 24"><path d="M21 4h-7" /><path d="M10 4H3" /><path d="M21 12h-9" /><path d="M8 12H3" /><path d="M21 20h-5" /><path d="M12 20H3" /><path d="M14 2v4" /><path d="M8 10v4" /><path d="M16 18v4" /></symbol>
+  </defs>
+</svg>
+
+<div class="intro">
+  <h1>Planning page header as a SearchHeader</h1>
+  <p>The Planning header reuses the Board's SearchHeader: the title, then a magnifier button, then the filter menus, Clear, the divider, the sort, Epics (under 1024 px) and Plan a sprint. Open, the field spans the whole header and hides all of them. Nothing here is built yet; "Compare to today" draws today's header from today's CSS.</p>
+
+  <h2>Deviations from today</h2>
+  <table>
+    <thead><tr><th></th><th>Proposed</th><th>Today</th></tr></thead>
+    <tbody>
+      <tr><td>1</td><td>The always-visible "Filter by code or title" field is gone. A magnifier button (title "Filter by code or title (/)") sits after the title and opens it.</td><td>A 120 to 240 px field with a "/" hint sits between the title and the toolbar, and a clear button replaces the hint while it holds text.</td></tr>
+      <tr><td>2</td><td>Open, the field is one row across the whole header and hides the title, the menus, Clear, the sort, Epics and Plan a sprint. The clear button shows the whole time; on an empty field it closes the header.</td><td>The field stays 120 to 240 px, the tools stay visible, and the clear button shows only with text.</td></tr>
+      <tr><td>3</td><td>Main area 1200 px and wider: one row (title, magnifier, menus, Clear, sort, Plan a sprint), 56 px tall closed. The 1440 px window's 1208 px main area is in this range.</td><td>Under 1260 px the toolbar takes a second row, 95 px tall, so the 1440 px window shows two rows.</td></tr>
+      <tr><td>4</td><td>Main area from 761 to 1199 px (868 px for the 1100 px window): row 1 is the title, the magnifier, Epics (under 1024 px) and Plan a sprint, row 2 is the toolbar pushed right. 99 px tall closed.</td><td>Row 1 is the title, the field, Epics and Plan a sprint, row 2 is the toolbar: 95 px.</td></tr>
+      <tr><td>5</td><td>760 px and narrower: at 390 px row 1 is the title, the magnifier and Epics; Plan a sprint no longer fits beside them and takes row 2 with "Filter and sort" pushed right. 109 px tall closed.</td><td>Row 1 is the title, Epics and Plan a sprint; row 2 is the field, then "Filter and sort": 101 px.</td></tr>
+      <tr><td>6</td><td>The header height changes with the state: open it is 56 px at 1440 and 1100 and 61 px at 390 (one row holding the field). The sticky Epics card follows the header's measured height.</td><td>The header height is the fixed value of its closed layout (55, 95 or 101 px), and the card's top follows it.</td></tr>
+      <tr><td>7</td><td>The magnifier is a 36 px icon button (40 px at 390 px), so the title row at 390 px is 8 px taller than the 32 px buttons it replaces, and the closed one-row header is 56 px (the open field's 39 px height plus padding and the divider).</td><td>The tallest item in row 1 is the 32 px field and the 32 px buttons.</td></tr>
+      <tr><td>8</td><td>Items in the closed header are 8 px apart (SearchHeader's small gap).</td><td>12 px apart (PageHeader's default gap).</td></tr>
+      <tr><td>9</td><td>Not ready (loading, or no sprint): no magnifier, the menus and sort dimmed.</td><td>The field is disabled and the toolbar is dimmed.</td></tr>
+      <tr><td>10</td><td>"/" opens the header's field.</td><td>"/" focuses the field (SearchInput's own shortcut).</td></tr>
+    </tbody>
+  </table>
+
+  <h2>Open questions</h2>
+  <ol>
+    <li>The wrap point for the one-row header is 1200 px, about what the six menus, Clear, the sort and Plan a sprint need (at 1208 px with Clear showing the row has about 3 px to spare, and the menus scroll sideways if the real fonts are wider). Today's is 1260 px. Use 1200 px so the 1440 px window gets one row, or keep 1260 px and the two rows there?</li>
+    <li>At 390 px Plan a sprint falls to row 2 beside "Filter and sort" (109 px closed). Keep that, or make Epics an icon button so Plan a sprint stays on row 1 and "Filter and sort" is alone on row 2?</li>
+    <li>Not ready: the magnifier is absent (SearchHeader needs a way to omit it). Show it disabled and dimmed instead?</li>
+  </ol>
+</div>
+
+<form class="mock-controls" aria-label="Mockup controls" onsubmit="return false">
+  <fieldset><legend>Width</legend>
+    <label><input type="radio" name="width" value="1440" checked /> 1440</label>
+    <label><input type="radio" name="width" value="1100" /> 1100</label>
+    <label><input type="radio" name="width" value="390" /> 390</label>
+  </fieldset>
+  <fieldset><legend>Theme</legend>
+    <label><input type="radio" name="theme" value="light" checked /> Light</label>
+    <label><input type="radio" name="theme" value="dark" /> Dark</label>
+  </fieldset>
+  <fieldset><legend>State</legend>
+    <label><input type="radio" name="state" value="closed" checked /> Closed</label>
+    <label><input type="radio" name="state" value="empty" /> Open and empty</label>
+    <label><input type="radio" name="state" value="query" /> Open with a query</label>
+    <label><input type="radio" name="state" value="notready" /> Not ready</label>
+  </fieldset>
+  <fieldset><legend>Role</legend>
+    <label><input type="radio" name="role" value="writer" checked /> Writer</label>
+    <label><input type="radio" name="role" value="viewer" /> Viewer</label>
+  </fieldset>
+  <fieldset><legend>Filters</legend>
+    <label><input type="checkbox" id="filters" /> A menu filter is set (Clear shows)</label>
+  </fieldset>
+  <fieldset><legend>Compare</legend>
+    <label><input type="checkbox" id="compare" /> Compare to today</label>
+  </fieldset>
+  <span>Header: <output id="hdr-h">0</output> px. Live: click the magnifier, press / or type, press Escape.</span>
+</form>
+
+<p class="frame-label" id="frame-label"></p>
+<div class="mock-wrap">
+  <div class="frame pm-frame" id="frame" data-width="1440" data-role="writer" data-ready="true" data-filters="off" data-compare="off">
+    <div class="pm" id="pm">
+
+      <!-- Proposed: SearchHeader -->
+      <header class="toolbar pm-header pm-new" id="hdr-new">
+        <div class="page-header-row">
+          <div class="search-header" id="sh" data-search-header>
+            <div class="search-header-closed">
+              <h1 class="page-header-title">Planning</h1>
+              <span class="search-header-spacer"></span>
+              <button type="button" class="btn btn-icon search-header-button" data-color="default" aria-label="Filter by code or title" aria-keyshortcuts="/" title="Filter by code or title (/)"><svg class="i"><use href="#i-search" /></svg></button>
+              <div class="pt-toolbar" role="toolbar" aria-label="Filter and sort">
+                <div class="pt-filters pt-desktop">
+                  <button type="button" class="btn btn-small" data-color="default" aria-haspopup="menu"><span class="row">Type<svg class="i"><use href="#i-chevron-down" /></svg></span></button>
+                  <button type="button" class="btn btn-small" data-color="default" aria-haspopup="menu"><span class="row">Priority<svg class="i"><use href="#i-chevron-down" /></svg></span></button>
+                  <button type="button" class="btn btn-small" data-color="default" aria-haspopup="menu"><span class="row">Assignee<svg class="i"><use href="#i-chevron-down" /></svg></span></button>
+                  <button type="button" class="btn btn-small" data-color="default" aria-haspopup="menu"><span class="row">Label<svg class="i"><use href="#i-chevron-down" /></svg></span></button>
+                  <button type="button" class="btn btn-small" data-color="default" aria-haspopup="menu"><span class="row">Column<svg class="i"><use href="#i-chevron-down" /></svg></span></button>
+                  <button type="button" class="btn btn-small" data-color="default" aria-haspopup="menu"><span class="row">Epic<svg class="i"><use href="#i-chevron-down" /></svg></span></button>
+                </div>
+                <button type="button" class="btn btn-small pt-clear pt-desktop" data-color="default"><svg class="i s14"><use href="#i-x" /></svg> Clear</button>
+                <hr class="divider-vertical pt-desktop" aria-hidden="true" />
+                <button type="button" class="btn btn-small sort-control-button pt-desktop" data-color="default" aria-haspopup="menu"><svg class="i s16 sort-control-icon"><use href="#i-arrow-up-down" /></svg><span class="sort-label">Planning order</span><svg class="i"><use href="#i-chevron-down" /></svg></button>
+                <button type="button" class="btn btn-small pt-phone pt-filter-and-sort" data-color="default" aria-haspopup="menu"><svg class="i"><use href="#i-sliders" /></svg> Filter and sort <span class="badge badge-primary pt-count">2</span></button>
+              </div>
+              <button type="button" class="btn btn-small btn-outline pm-epics" data-color="default" aria-haspopup="dialog"><svg class="i epics-mark"><use href="#i-zap" /></svg> Epics</button>
+              <button type="button" class="btn btn-primary pm-plan" data-color="primary" aria-keyshortcuts="N"><svg class="i"><use href="#i-plus" /></svg> Plan a sprint <kbd class="kbd kbd-inverse" aria-hidden="true">N</kbd></button>
+            </div>
+            <div class="search-header-field">
+              <svg class="i" aria-hidden="true"><use href="#i-search" /></svg>
+              <input class="search-header-field-input" type="text" aria-label="Filter by code or title" placeholder="Filter by code or title" autocomplete="off" />
+              <button type="button" class="btn btn-icon search-header-field-clear" data-color="default" title="Clear search" aria-label="Clear search"><svg class="i"><use href="#i-x" /></svg></button>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <!-- Today: PageHeader with a SearchInput, as PlanningMainWindow.vue draws it -->
+      <header class="toolbar pm-header pm-old" id="hdr-old">
+        <div class="page-header-row">
+          <h1 class="page-header-title">Planning</h1>
+          <label class="pm-filter" id="old-filter" data-has-text="false">
+            <svg class="i" aria-hidden="true"><use href="#i-search" /></svg>
+            <input class="pm-filter-input" id="old-input" type="text" aria-label="Filter tickets" placeholder="Filter by code or title" autocomplete="off" />
+            <kbd class="kbd" aria-hidden="true">/</kbd>
+            <button type="button" class="btn btn-icon pm-filter-clear" id="old-clear" data-color="default" title="Clear search" aria-label="Clear search"><svg class="i"><use href="#i-x" /></svg></button>
+          </label>
+          <div class="pt-toolbar" role="toolbar" aria-label="Filter and sort">
+            <div class="pt-filters pt-desktop">
+              <button type="button" class="btn btn-small" data-color="default" aria-haspopup="menu"><span class="row">Type<svg class="i"><use href="#i-chevron-down" /></svg></span></button>
+              <button type="button" class="btn btn-small" data-color="default" aria-haspopup="menu"><span class="row">Priority<svg class="i"><use href="#i-chevron-down" /></svg></span></button>
+              <button type="button" class="btn btn-small" data-color="default" aria-haspopup="menu"><span class="row">Assignee<svg class="i"><use href="#i-chevron-down" /></svg></span></button>
+              <button type="button" class="btn btn-small" data-color="default" aria-haspopup="menu"><span class="row">Label<svg class="i"><use href="#i-chevron-down" /></svg></span></button>
+              <button type="button" class="btn btn-small" data-color="default" aria-haspopup="menu"><span class="row">Column<svg class="i"><use href="#i-chevron-down" /></svg></span></button>
+              <button type="button" class="btn btn-small" data-color="default" aria-haspopup="menu"><span class="row">Epic<svg class="i"><use href="#i-chevron-down" /></svg></span></button>
+            </div>
+            <button type="button" class="btn btn-small pt-clear pt-desktop" data-color="default"><svg class="i s14"><use href="#i-x" /></svg> Clear</button>
+            <hr class="divider-vertical pt-desktop" aria-hidden="true" />
+            <button type="button" class="btn btn-small sort-control-button pt-desktop" data-color="default" aria-haspopup="menu"><svg class="i s16 sort-control-icon"><use href="#i-arrow-up-down" /></svg><span class="sort-label">Planning order</span><svg class="i"><use href="#i-chevron-down" /></svg></button>
+            <button type="button" class="btn btn-small pt-phone pt-filter-and-sort" data-color="default" aria-haspopup="menu"><svg class="i"><use href="#i-sliders" /></svg> Filter and sort <span class="badge badge-primary pt-count">2</span></button>
+          </div>
+          <button type="button" class="btn btn-small btn-outline pm-epics" data-color="default" aria-haspopup="dialog"><svg class="i epics-mark"><use href="#i-zap" /></svg> Epics</button>
+          <button type="button" class="btn btn-primary pm-plan" data-color="primary" aria-keyshortcuts="N"><svg class="i"><use href="#i-plus" /></svg> Plan a sprint <kbd class="kbd kbd-inverse" aria-hidden="true">N</kbd></button>
+        </div>
+      </header>
+
+      <div class="pm-page">
+        <div class="pm-column">
+          <p class="pm-note" id="pm-note">Filtered by: nothing</p>
+          <section class="sg" aria-label="SPRINT-0007"></section>
+          <section class="sg" aria-label="SPRINT-0008"></section>
+          <section class="sg" aria-label="Backlog"></section>
+        </div>
+        <div class="pm-side" id="pm-side">
+          <aside class="planning-epics" aria-label="Epics">
+            <div class="planning-epics-header">
+              <h2 class="planning-epics-title">Epics</h2>
+              <span class="badge planning-epics-count" data-color="default">5</span>
+              <div class="planning-epics-actions">
+                <button type="button" class="btn btn-icon" data-color="default" aria-label="Search epics" title="Search epics (Shift+F)"><svg class="i"><use href="#i-search" /></svg></button>
+                <button type="button" class="btn btn-icon" data-color="default" aria-label="New epic" title="New epic"><svg class="i"><use href="#i-plus" /></svg></button>
+              </div>
+            </div>
+            <div class="planning-epics-scroll" id="epics-scroll"></div>
+          </aside>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="mock-notes">
+  <h2>Notes</h2>
+  <ul>
+    <li>The frame is the Planning page's main area: the window minus the 232 px sidebar (1440 px gives 1208, 1100 px gives 868), and the whole window at 390 px, where the sidebar is a bottom bar. Its container queries stand in for the app's, as in the Board mockup.</li>
+    <li>Heights shown in the controls bar are measured live from the visible header. The sticky Epics card (1208 px frame) is placed 16 px under that measured height, so it follows the header when the search opens.</li>
+    <li>The Epics card is the closed card from the approved Epics search mockup; its own search is not drawn here. Sprint groups are placeholders. Filtering only narrows the sample rows by code or title and writes the query in the line above the first group.</li>
+    <li>Not drawn: the filter and sort menus opening, the Epics sheet at narrow widths, and the ticket drawer.</li>
+    <li>Motion and focus follow the Board mockup: the magnifier flies to the start of the header (280 ms) and back (240 ms), Escape or the clear button on an empty field closes it with focus on the magnifier, leaving an empty field closes it, a query keeps it open. With reduced motion the faces swap with no movement.</li>
+  </ul>
+</div>
+
+<script>
+const ROWS = {
+  'SPRINT-0007': [['DEV-0171', 'Open a ticket menu from a kanban card', 3], ['DEV-0175', 'Search the Epics card from its header', 3], ['DEV-0178', 'Open the board search across the page header', 5], ['DEV-0181', 'File the sprint close prompt', 2]],
+  'SPRINT-0008': [['DEV-0182', 'Show sprint capacity on the Planning page', 5], ['DEV-0190', 'Keyboard move of a row between sprints', 8], ['DEV-0193', 'Bulk assign from the selection bar', 3]],
+  'Backlog': [['DEV-0201', 'Release notes from closed tickets', 5], ['DEV-0204', 'Wiki page history view', 8], ['DEV-0207', 'Label colors in the filter menu', 2], ['DEV-0210', 'Export a sprint as Markdown', 3], ['DEV-0213', 'Dark theme contrast pass on the drawer', 2], ['DEV-0216', 'Import tickets from a CSV file', 5]],
+};
+const EPICS = [
+  { code: 'DEV-0017', title: 'Plan and track sprints on the web board', done: 3, total: 14, dp: 11, tp: 41 },
+  { code: 'DEV-0094', title: 'Migrate the web frontend to the Coding Style Guide', done: 9, total: 22, dp: 27, tp: 63 },
+  { code: 'DEV-0157', title: 'Run and manage boards for several projects from one machine', done: 1, total: 8, dp: 3, tp: 25 },
+  { code: 'DEV-0005', title: 'Wiki: GitHub-style pages with links, history, backlinks and search', done: 0, total: 6, dp: 0, tp: 21 },
+  { code: 'DEV-0006', title: 'Self-update and the agent-kit cutover', done: 2, total: 5, dp: 5, tp: 13 },
+];
+const plural = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;
+const esc = (s) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+const easing = () => getComputedStyle(document.documentElement).getPropertyValue('--ease-out').trim();
+
+/* Sample content */
+document.querySelectorAll('.sg').forEach((g) => {
+  const name = g.getAttribute('aria-label');
+  const rows = ROWS[name];
+  const meta = name === 'Backlog' ? '' : `<span class="sg-dates">${name === 'SPRINT-0007' ? 'Nov 16 to Nov 22' : 'Nov 23 to Nov 29'}</span>`;
+  const pts = rows.reduce((n, r) => n + r[2], 0);
+  g.innerHTML = `<div class="sg-head"><h2 class="sg-title">${name}</h2>${meta}<span class="sg-points">${pts} points</span></div>` +
+    rows.map(([c, t, p]) => `<div class="sg-row" data-code="${c}" data-title="${esc(t)}"><span class="sg-code">${c}</span><span class="sg-name">${esc(t)}</span><span class="sg-pts">${p}</span></div>`).join('');
+});
+document.getElementById('epics-scroll').innerHTML = `<ul class="list" role="list" aria-label="Epics">${EPICS.map((e) => `
+  <li class="planning-epic">
+    <button type="button" class="planning-epic-button">
+      <span class="planning-epic-head"><span class="type-glyph"><svg class="i s14"><use href="#i-zap" /></svg></span><span class="planning-epic-code">${e.code}</span></span>
+      <span class="planning-epic-title">${esc(e.title)}</span>
+      <div class="progress-bar" aria-hidden="true"><div class="progress-bar-fill" style="width:${Math.round(e.dp / e.tp * 100)}%;background:var(--success)"></div></div>
+      <span class="epic-counts"><b>${e.done}</b> of ${plural(e.total, 'ticket')} done, <b>${e.dp}</b> of ${plural(e.tp, 'point')}</span>
+    </button>
+  </li>`).join('')}</ul>`;
+
+/* Filtering of the sample rows */
+const note = document.getElementById('pm-note');
+function applyQuery(q) {
+  const s = q.trim().toLowerCase();
+  note.innerHTML = s ? `Filtered by: <b>${esc(q)}</b>` : 'Filtered by: nothing';
+  document.querySelectorAll('.sg-row').forEach((r) => { r.hidden = !!s && !(r.dataset.code.toLowerCase().includes(s) || r.dataset.title.toLowerCase().includes(s)); });
+}
+
+/* One controller for a SearchHeader: the open and closed faces, the flight of the magnifier, and the focus rules. */
+function searchHeader(root, onChange) {
+  const input = root.querySelector('.search-header-field-input');
+  const clear = root.querySelector('.search-header-field-clear');
+  const button = root.querySelector('.search-header-button');
+  const icon = root.querySelector('.search-header-field > svg');
+  const model = { open: false, query: '', closing: null };
+  const buttonIcon = () => button.querySelector('svg').getBoundingClientRect();
+  const flight = () => {
+    const a = buttonIcon();
+    const b = icon.getBoundingClientRect();
+    return [{ transform: `translate(${a.left - b.left}px, ${a.top - b.top}px)` }, { transform: 'none' }];
+  };
+  const set = (open, query) => {
+    model.open = open; model.query = query; input.value = query;
+    root.toggleAttribute('data-open', open);
+    root.removeAttribute('data-closing');
+    onChange(model);
+  };
+  function open(focus = true) {
+    if (model.open) { if (focus) input.focus(); return; }
+    const a = buttonIcon();
+    root.setAttribute('data-open', '');
+    model.open = true;
+    if (!calm()) {
+      const b = icon.getBoundingClientRect();
+      icon.animate([{ transform: `translate(${a.left - b.left}px, ${a.top - b.top}px)` }, { transform: 'none' }], { duration: 280, easing: easing() });
+    }
+    onChange(model);
+    if (focus) input.focus();
+  }
+  function close(focusButton) {
+    if (!model.open || model.closing) return;
+    const finish = () => {
+      if (model.closing) { model.closing.cancel(); model.closing = null; }
+      set(false, '');
+      if (focusButton) button.focus();
+    };
+    if (calm()) return finish();
+    root.setAttribute('data-closing', '');
+    model.closing = icon.animate(flight().reverse(), { duration: 240, easing: easing(), fill: 'forwards' });
+    model.closing.finished.then(finish, () => {});
+  }
+  button.addEventListener('click', () => open());
+  input.addEventListener('input', () => { model.query = input.value; onChange(model); });
+  input.addEventListener('keydown', (e) => { if (e.key === 'Escape') { e.preventDefault(); close(true); } });
+  input.addEventListener('focusout', (e) => {
+    if (!input.value && !(e.relatedTarget && e.relatedTarget.closest('.search-header-field') === root.querySelector('.search-header-field'))) close(false);
+  });
+  clear.addEventListener('click', () => {
+    if (!input.value) return close(true);
+    input.value = ''; model.query = ''; onChange(model); input.focus();
+  });
+  return { open, close, set, model, input };
+}
+
+const frame = document.getElementById('frame');
+const pm = document.getElementById('pm');
+const sh = searchHeader(document.getElementById('sh'), (m) => applyQuery(m.query));
+
+/* Today's field: the "/" hint turns into the clear button while it holds text */
+const oldInput = document.getElementById('old-input');
+const oldField = document.getElementById('old-filter');
+const syncOld = () => { oldField.dataset.hasText = String(!!oldInput.value); applyQuery(oldInput.value); };
+oldInput.addEventListener('input', syncOld);
+oldInput.addEventListener('keydown', (e) => { if (e.key === 'Escape' && oldInput.value) { oldInput.value = ''; syncOld(); } });
+document.getElementById('old-clear').addEventListener('click', () => { oldInput.value = ''; syncOld(); oldInput.focus(); });
+
+document.addEventListener('keydown', (e) => {
+  if (/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName) || e.ctrlKey || e.metaKey || e.altKey || e.key !== '/') return;
+  e.preventDefault();
+  if (frame.dataset.ready === 'false') return;
+  if (frame.dataset.compare === 'on') oldInput.focus(); else sh.open();
+});
+
+/* The sticky card and the scroll offset follow the visible header's measured height */
+const hdrOut = document.getElementById('hdr-h');
+const visibleHeader = () => document.getElementById(frame.dataset.compare === 'on' ? 'hdr-old' : 'hdr-new');
+function measure() {
+  const h = visibleHeader().getBoundingClientRect().height;
+  pm.style.setProperty('--planning-main-window-header', `${h}px`);
+  hdrOut.textContent = String(Math.round(h * 10) / 10);
+}
+const ro = new ResizeObserver(measure);
+ro.observe(document.getElementById('hdr-new'));
+ro.observe(document.getElementById('hdr-old'));
+
+/* Switches */
+const LABELS = { 1440: ['1440', 1208], 1100: ['1100', 868], 390: ['390', 390] };
+function setWidth(v) {
+  frame.dataset.width = v;
+  const [w, m] = LABELS[v];
+  document.getElementById('frame-label').innerHTML = `Window <b>${w} px</b>, main area <b>${m} px</b>${v === '390' ? ' (the sidebar is a bottom bar)' : ' (window minus the 232 px sidebar)'}`;
+  measure();
+}
+function setState(v) {
+  const q = v === 'query' ? 'spr' : '';
+  frame.dataset.ready = v === 'notready' ? 'false' : 'true';
+  sh.set(v === 'empty' || v === 'query', q);
+  oldInput.value = q; syncOld();
+  measure();
+}
+const on = (name, fn) => document.querySelectorAll(`input[name=${name}]`).forEach((r) => r.addEventListener('change', () => fn(r.value)));
+on('width', setWidth);
+on('theme', (v) => { document.documentElement.dataset.theme = v; });
+on('state', setState);
+on('role', (v) => { frame.dataset.role = v; measure(); });
+document.getElementById('filters').addEventListener('change', (e) => { frame.dataset.filters = e.target.checked ? 'on' : 'off'; measure(); });
+document.getElementById('compare').addEventListener('change', (e) => { frame.dataset.compare = e.target.checked ? 'on' : 'off'; measure(); });
+
+const params = new URLSearchParams(location.search);
+const pick = (name, v) => { const r = v && document.querySelector(`input[name=${name}][value="${v}"]`); if (r) { r.checked = true; r.dispatchEvent(new Event('change')); } };
+pick('theme', params.get('theme'));
+setWidth(params.get('width') || '1440');
+pick('width', params.get('width'));
+pick('role', params.get('role'));
+if (params.get('filters')) { document.getElementById('filters').checked = true; frame.dataset.filters = 'on'; }
+if (params.get('compare')) { document.getElementById('compare').checked = true; frame.dataset.compare = 'on'; }
+pick('state', params.get('state'));
+setState(params.get('state') || 'closed');
+if (params.get('scroll')) pm.scrollTop = Number(params.get('scroll'));
+requestAnimationFrame(measure);
+</script>
+</body>
+</html>

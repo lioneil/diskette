@@ -1,4 +1,4 @@
-import { usePlanningEpicsNavigation } from '@/composables/usePlanningEpicsNavigation.js';
+import { useEpicsNavigation } from '@/composables/useEpicsNavigation.js';
 import { usePlanningNewTicket } from '@/composables/usePlanningNewTicket.js';
 
 /**
@@ -10,8 +10,8 @@ import { usePlanningNewTicket } from '@/composables/usePlanningNewTicket.js';
  * @param {{ (e: 'open', code: string): void, (e: 'new'): void }} emit - The card's emit.
  * @returns {{ onOpen: (code: string) => void, onNew: () => void }} The handlers of a picked epic and of New epic.
  */
-export const usePlanningEpicsOpen = (props, emit) => {
-  const { rememberOpener } = usePlanningEpicsNavigation();
+export const useEpicsOpen = (props, emit) => {
+  const { rememberOpener } = useEpicsNavigation();
   const { newEpic } = usePlanningNewTicket();
 
   const onOpen = (code) => {

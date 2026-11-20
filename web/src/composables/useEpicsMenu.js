@@ -9,7 +9,7 @@ import { useClipboard } from '@/composables/useClipboard.js';
 import { useEpicProgress } from '@/composables/useEpicProgress.js';
 import { useMeta } from '@/composables/useMeta.js';
 import { useNewTicketModal } from '@/composables/useNewTicketModal.js';
-import { usePlanningEpicsSheetState } from '@/composables/usePlanningEpicsSheetState.js';
+import { useEpicsSheetState } from '@/composables/useEpicsSheetState.js';
 import { usePlanningView } from '@/composables/usePlanningView.js';
 import { useTicketRemoval } from '@/composables/useTicketRemoval.js';
 import { useTicketWrites } from '@/composables/useTicketWrites.js';
@@ -22,7 +22,7 @@ import { useTicketWrites } from '@/composables/useTicketWrites.js';
  *
  * @param {object} options - The card's parts.
  * @param {import('vue').MaybeRefOrGetter<{ show: (el: globalThis.HTMLElement, from?: globalThis.HTMLElement, at?: { x: number, y: number } | null) => Promise<void>, hide: () => void, open: boolean } | null>} options.menu - The
- *   `PlanningEpicMenu` of the card.
+ *   `EpicsMenu` of the card.
  * @param {import('vue').MaybeRefOrGetter<HTMLElement | null | undefined>} options.root - The card's root element, where
  *   focus goes after an epic is removed.
  * @param {import('vue').MaybeRefOrGetter<boolean>} options.sheet - Whether the card is the body of the Epics sheet,
@@ -38,14 +38,14 @@ import { useTicketWrites } from '@/composables/useTicketWrites.js';
  * }} The `DropMenu` items for an epic, the handler for a picked key, the code the menu is for, the ways to open the
  *   menu for an epic, and whether it is open for one.
  */
-export const usePlanningEpicMenu = ({ menu, root, sheet, onOpen }) => {
+export const useEpicsMenu = ({ menu, root, sheet, onOpen }) => {
   const { canWrite } = useMeta();
   const { progressOf } = useEpicProgress();
   const { filters } = usePlanningView();
   const { open: openNewTicket } = useNewTicketModal();
   const { copyTicketLink } = useClipboard();
   const { confirmArchive, confirmDelete } = useTicketRemoval(useTicketWrites());
-  const { closeSheet } = usePlanningEpicsSheetState();
+  const { closeSheet } = useEpicsSheetState();
   const current = ref('');
 
   const items = (code) => {
