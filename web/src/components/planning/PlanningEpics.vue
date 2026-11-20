@@ -1,5 +1,5 @@
 <script setup>
-import { toRef, useId, useTemplateRef } from 'vue';
+import { computed, toRef, useId, useTemplateRef } from 'vue';
 import Block from '@/components/containers/Block.vue';
 import Flex from '@/components/containers/Flex.vue';
 import List from '@/components/containers/List.vue';
@@ -13,17 +13,20 @@ import IconChevronDown from '@/components/icons/IconChevronDown.vue';
 import IconPlus from '@/components/icons/IconPlus.vue';
 import PlanningEpic from '@/components/planning/PlanningEpic.vue';
 import PlanningEpicMenu from '@/components/planning/PlanningEpicMenu.vue';
+import SearchHeader from '@/components/shells/SearchHeader.vue';
 import { useComponentElement } from '@/composables/useComponentElement.js';
 import { useMeta } from '@/composables/useMeta.js';
 import { usePlanningEpics } from '@/composables/usePlanningEpics.js';
 import { usePlanningEpicMenu } from '@/composables/usePlanningEpicMenu.js';
+import { usePlanningEpicsAnnouncement } from '@/composables/usePlanningEpicsAnnouncement.js';
 import { usePlanningEpicsNavigation } from '@/composables/usePlanningEpicsNavigation.js';
 import { usePlanningEpicsOpen } from '@/composables/usePlanningEpicsOpen.js';
+import { usePlanningEpicsSearchHeader } from '@/composables/usePlanningEpicsSearchHeader.js';
 import { useRetryButton } from '@/composables/useRetryButton.js';
 
 /**
- * The Epics card of the Planning page, and the body of its sheets: a header row with the title, the number of epics and
- * the New epic button, and under it a list of the open epics, the Done heading with the done ones, and the loading,
+ * The Epics card of the Planning page, and the body of its sheets: a header row with the title, the number of epics, a
+ * search button that opens a search field over the header, and the New epic button, and under it a list of the open epics, the Done heading with the done ones, and the loading,
  * error and empty states. The scroll area scrolls on its own. In a sheet the card draws no border or radius. Each epic
  * has an actions menu, which the card holds once and opens for the epic that asks.
  */
@@ -48,7 +51,7 @@ const props = defineProps({
 const emit = defineEmits(['retry', 'open', 'new']);
 
 const id = useId();
-const { open, done, epics, doneShown, toggleDone, none } = usePlanningEpics();
+const { open, done, epics, doneShown, toggleDone, none, noMatch, query } = usePlanningEpics();
 const { isTabbable, onKeydown, onFocusin } = usePlanningEpicsNavigation();
 const { onOpen, onNew } = usePlanningEpicsOpen(props, emit);
 const menu = useTemplateRef('menu');
@@ -60,6 +63,10 @@ const { items, pick, current, showFor, toggleFor, isOpenFor } = usePlanningEpicM
   sheet: toRef(props, 'sheet'),
   onOpen,
 });
+const header = useTemplateRef('header');
+const searchable = computed(() => (props.state === 'ready' || props.state === 'empty') && !none.value);
+usePlanningEpicsAnnouncement();
+const { onHeaderKeydown } = usePlanningEpicsSearchHeader({ sheet: toRef(props, 'sheet'), searchable, header, root });
 const { canWrite } = useMeta();
 const { isWorking, retry } = useRetryButton(() => emit('retry'));
 </script>
@@ -74,25 +81,27 @@ const { isWorking, retry } = useRetryButton(() => emit('retry'));
     :aria-busy="props.state === 'loading'"
     class="planning-epics"
   >
-    <Flex align="center" gap="none" class="planning-epics-header">
-      <h2 class="planning-epics-title">Epics</h2>
-      <Badge v-if="props.state !== 'loading' && props.state !== 'error'" class="planning-epics-count">{{
-        String(epics.length)
-      }}</Badge>
-      <Flex gap="small" class="planning-epics-actions">
-        <Button
-          v-if="canWrite && props.state !== 'loading' && props.state !== 'error'"
-          icon
-          aria-label="New epic"
-          aria-keyshortcuts="Shift+N"
-          title="New epic"
-          data-epics-new
-          @click="onNew"
-        >
-          <IconPlus size="default" />
-        </Button>
-        <slot name="actions" />
-      </Flex>
+    <Flex align="center" gap="small" class="planning-epics-header" @keydown="onHeaderKeydown">
+      <SearchHeader ref="header" v-model="query" label="Search epics" shortcut="Shift+F" :hide-button="!searchable">
+        <h2 class="planning-epics-title">Epics</h2>
+        <Badge v-if="props.state !== 'loading' && props.state !== 'error'" data-epics-count>{{
+          String(epics.length)
+        }}</Badge>
+        <template #append>
+          <Button
+            v-if="canWrite && props.state !== 'loading' && props.state !== 'error'"
+            icon
+            aria-label="New epic"
+            aria-keyshortcuts="Shift+N"
+            title="New epic"
+            data-epics-new
+            @click="onNew"
+          >
+            <IconPlus size="default" />
+          </Button>
+        </template>
+      </SearchHeader>
+      <slot name="actions" />
     </Flex>
     <Block class="planning-epics-scroll">
       <Flex v-if="props.state === 'loading'" direction="column" gap="default" aria-hidden="true">
@@ -104,6 +113,7 @@ const { isWorking, retry } = useRetryButton(() => emit('retry'));
         </template>
       </EmptyState>
       <EmptyMessage v-else-if="none" centered>No epics yet.</EmptyMessage>
+      <EmptyMessage v-else-if="noMatch" centered>No epics match</EmptyMessage>
       <Block v-else @keydown="onKeydown" @focusin="onFocusin">
         <List role="list" aria-label="Epics" gap="x-small" data-epic-list>
           <PlanningEpic
@@ -169,16 +179,6 @@ const { isWorking, retry } = useRetryButton(() => emit('retry'));
   font-weight: 600;
   line-height: 1.2;
   color: var(--heading);
-}
-
-.planning-epics-count {
-  margin-left: 8px;
-}
-
-/* The buttons stay at the right edge, 8 px from the count */
-.planning-epics-actions {
-  margin-left: auto;
-  padding-left: 8px;
 }
 
 .planning-epics-scroll {

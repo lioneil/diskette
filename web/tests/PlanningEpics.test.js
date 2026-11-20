@@ -43,6 +43,25 @@ const tickets = () => [
   task('T-6', { parent: 'E-4', sprint: undefined, column: 'done', points: 2, rank: 6 }),
 ];
 
+// Mounts the card in a new root, with the modules as they are loaded.
+async function mountCard({ state, sheet }) {
+  const PlanningEpics = (await import('@/components/planning/PlanningEpics.vue')).default;
+  root = document.createElement('div');
+  document.body.append(root);
+  app = createApp({
+    render: () =>
+      h(PlanningEpics, {
+        state,
+        sheet,
+        onRetry: () => emitted.push(['retry']),
+        onOpen: (code) => emitted.push(['open', code]),
+        onNew: () => emitted.push(['new']),
+      }),
+  });
+  app.directive('autofocus', autofocus);
+  app.mount(root);
+}
+
 // Mounts a fresh card on a project with five epics, with the modules freshly loaded.
 async function mount({ state = 'ready', all = tickets(), sheet = false, canWrite = true } = {}) {
   vi.resetModules();
@@ -63,22 +82,8 @@ async function mount({ state = 'ready', all = tickets(), sheet = false, canWrite
   ];
   useSprints().isLoaded.value = true;
   useBoard().tickets.value = all;
-  const PlanningEpics = (await import('@/components/planning/PlanningEpics.vue')).default;
   emitted = [];
-  root = document.createElement('div');
-  document.body.append(root);
-  app = createApp({
-    render: () =>
-      h(PlanningEpics, {
-        state,
-        sheet,
-        onRetry: () => emitted.push(['retry']),
-        onOpen: (code) => emitted.push(['open', code]),
-        onNew: () => emitted.push(['new']),
-      }),
-  });
-  app.directive('autofocus', autofocus);
-  app.mount(root);
+  await mountCard({ state, sheet });
   await nextTick();
 }
 
@@ -104,6 +109,15 @@ const pickItem = async (code, label) => {
   );
   item.click();
   await vi.waitFor(() => expect(ask).toHaveBeenCalled());
+  await settle();
+};
+const searchButton = () => root.querySelector('button[aria-label="Search epics"]');
+const field = () => root.querySelector('input[aria-label="Search epics"]');
+const typeQuery = async (text) => {
+  searchButton().click();
+  await settle();
+  field().value = text;
+  field().dispatchEvent(new Event('input', { bubbles: true }));
   await settle();
 };
 const plus = () => root.querySelector('button[aria-label="New epic"]');
@@ -194,18 +208,19 @@ describe('PlanningEpics', () => {
     expect(emitted).toEqual([]);
   });
 
-  it("puts the New epic button, the open list stop, the Done heading, then the done list stop in Tab order, each list stop followed by its epic's actions button", async () => {
+  it("puts the search button, the New epic button, the open list stop, the Done heading, then the done list stop in Tab order, each list stop followed by its epic's actions button", async () => {
     await mount();
     buttonNamed('Done').click();
     await nextTick();
     const stops = [...root.querySelectorAll('button')].filter((el) => el.tabIndex === 0);
-    expect(stops[0]).toBe(plus());
-    expect(stops[1]).toBe(head('E-1'));
-    expect(stops[2]).toBe(actions('E-1'));
-    expect(squash(stops[3])).toContain('Done');
-    expect(stops[4]).toBe(head('E-5'));
-    expect(stops[5]).toBe(actions('E-5'));
-    expect(stops.length).toBe(6);
+    expect(stops[0]).toBe(searchButton());
+    expect(stops[1]).toBe(plus());
+    expect(stops[2]).toBe(head('E-1'));
+    expect(stops[3]).toBe(actions('E-1'));
+    expect(squash(stops[4])).toContain('Done');
+    expect(stops[5]).toBe(head('E-5'));
+    expect(stops[6]).toBe(actions('E-5'));
+    expect(stops.length).toBe(7);
     for (const code of ['E-2', 'E-3', 'E-4']) {
       expect(head(code).tabIndex).toBe(-1);
       expect(actions(code).tabIndex).toBe(-1);
@@ -291,16 +306,151 @@ describe('PlanningEpics', () => {
     expect(document.activeElement).toBe(head('E-3'));
   });
 
-  it('spaces the New epic button and the actions slot by 8 px', async () => {
+  it('spaces the header and the actions slot by 8 px', async () => {
     await mount({ sheet: true });
-    expect(root.querySelector('.planning-epics-actions').classList.contains('flex-gap-small')).toBe(true);
+    expect(root.querySelector('.planning-epics-header').classList.contains('flex-gap-small')).toBe(true);
+  });
+
+  it('shows a search button named Search epics, titled with Shift+F, before New epic in Tab order', async () => {
+    await mount();
+    const button = searchButton();
+    expect(button.getAttribute('title')).toBe('Search epics (Shift+F)');
+    expect(button.getAttribute('aria-keyshortcuts')).toBe('Shift+F');
+    const buttons = [...root.querySelectorAll('button')];
+    expect(buttons.indexOf(button)).toBeLessThan(buttons.indexOf(plus()));
+  });
+
+  it('shows no search button while loading, on error, or with no epics', async () => {
+    for (const options of [{ state: 'loading' }, { state: 'error' }, { all: [] }]) {
+      await mount(options);
+      expect(searchButton()).toBeNull();
+      app.unmount();
+      root.remove();
+    }
+  });
+
+  it('opens the search field with focus when the search button is pressed', async () => {
+    await mount();
+    searchButton().click();
+    await settle();
+    expect(root.querySelector('.search-header[data-open]')).not.toBeNull();
+    expect(document.activeElement).toBe(field());
+    expect(field().getAttribute('aria-label')).toBe('Search epics');
+  });
+
+  it('narrows both lists as the user types, and keeps the Done heading as the viewer left it', async () => {
+    await mount();
+    await typeQuery('sprint');
+    expect(heads().map((h) => h.dataset.epic)).toEqual(['E-1']);
+    const done = buttonNamed('Done');
+    expect(done.querySelector('.badge').textContent).toBe('1');
+    expect(done.getAttribute('aria-expanded')).toBe('false');
+    expect(head('E-5')).toBeNull();
+  });
+
+  it('hides the Done heading when no done epic matches', async () => {
+    await mount();
+    await typeQuery('board');
+    expect(heads().map((h) => h.dataset.epic)).toEqual(['E-2']);
+    expect(buttonNamed('Done')).toBeUndefined();
+  });
+
+  it('shows No epics match when nothing matches', async () => {
+    await mount();
+    await typeQuery('zzz');
+    expect(squash(root.querySelector('.planning-epics-scroll'))).toBe('No epics match');
+  });
+
+  it('moves focus to the first epic on Down from the field', async () => {
+    await mount();
+    searchButton().click();
+    await settle();
+    const event = new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true, cancelable: true });
+    field().dispatchEvent(event);
+    expect(event.defaultPrevented).toBe(true);
+    expect(document.activeElement).toBe(head('E-1'));
+  });
+
+  it('closes on Escape, empties the query and focuses the search button', async () => {
+    await mount();
+    await typeQuery('sprint');
+    const event = new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true });
+    field().dispatchEvent(event);
+    await vi.waitFor(() => expect(root.querySelector('.search-header[data-open]')).toBeNull());
+    expect(event.defaultPrevented).toBe(true);
+    expect(heads().length).toBe(4);
+    expect(document.activeElement).toBe(searchButton());
+  });
+
+  it('opens its own search when Shift+F asks the side card', async () => {
+    await mount();
+    const { usePlanningEpicsSearch } = await import('@/composables/usePlanningEpicsSearch.js');
+    const { usePlanningEpicsSheetState } = await import('@/composables/usePlanningEpicsSheetState.js');
+    usePlanningEpicsSheetState().wide.value = true;
+    expect(usePlanningEpicsSearch().request()).toBe(true);
+    await settle();
+    expect(document.activeElement).toBe(field());
+  });
+
+  it("leaves a request for the sheet's card to that card while the area is narrow", async () => {
+    await mount({ sheet: true });
+    const { usePlanningEpicsSearch } = await import('@/composables/usePlanningEpicsSearch.js');
+    const { usePlanningEpicsSheetState } = await import('@/composables/usePlanningEpicsSheetState.js');
+    usePlanningEpicsSheetState().wide.value = false;
+    usePlanningEpicsSearch().available.value = true;
+    expect(usePlanningEpicsSearch().request()).toBe(true);
+    await settle();
+    expect(document.activeElement).toBe(field());
+    expect(usePlanningEpicsSearch().requested.value).toBe(false);
+  });
+
+  it('opens its search when a request waits as the sheet card mounts', async () => {
+    await mount({ sheet: true });
+    app.unmount();
+    root.remove();
+    const { usePlanningEpicsSearch } = await import('@/composables/usePlanningEpicsSearch.js');
+    const { usePlanningEpicsSheetState } = await import('@/composables/usePlanningEpicsSheetState.js');
+    usePlanningEpicsSheetState().wide.value = false;
+    usePlanningEpicsSearch().available.value = true;
+    usePlanningEpicsSearch().request();
+    await mountCard({ state: 'ready', sheet: true });
+    await settle();
+    expect(document.activeElement).toBe(field());
+  });
+
+  it('reports whether the side card can search', async () => {
+    const availability = async () => {
+      const { usePlanningEpicsSearch } = await import('@/composables/usePlanningEpicsSearch.js');
+      return usePlanningEpicsSearch().available.value;
+    };
+    await mount();
+    expect(await availability()).toBe(true);
+    app.unmount();
+    root.remove();
+    await mount({ state: 'loading' });
+    expect(await availability()).toBe(false);
+    app.unmount();
+    root.remove();
+    await mount({ all: [] });
+    expect(await availability()).toBe(false);
+  });
+
+  it('shows a viewer the search button, and the title and count on closing', async () => {
+    await mount({ canWrite: false });
+    expect(searchButton()).not.toBeNull();
+    searchButton().click();
+    await settle();
+    field().dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }));
+    await vi.waitFor(() => expect(root.querySelector('.search-header[data-open]')).toBeNull());
+    expect(squash(root.querySelector('.planning-epics-header'))).toContain('Epics');
+    expect(root.querySelector('[data-epics-count]').textContent).toBe('5');
   });
 
   it('shows the New epic button for a writer', async () => {
     await mount();
     expect(plus().getAttribute('title')).toBe('New epic');
     expect(plus().getAttribute('aria-keyshortcuts')).toBe('Shift+N');
-    const count = root.querySelector('.planning-epics-count');
+    const count = root.querySelector('[data-epics-count]');
     expect(count.compareDocumentPosition(plus()) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });
 
@@ -329,7 +479,7 @@ describe('PlanningEpics', () => {
 
   it('reads the count of every epic, open and done', async () => {
     await mount();
-    expect(root.querySelector('.planning-epics-count').textContent).toBe('5');
+    expect(root.querySelector('[data-epics-count]').textContent).toBe('5');
   });
 
   it('shows the code and title in the epic button', async () => {
@@ -360,13 +510,13 @@ describe('PlanningEpics', () => {
 
   it('draws no count while loading', async () => {
     await mount({ state: 'loading' });
-    expect(root.querySelector('.planning-epics-count')).toBeNull();
+    expect(root.querySelector('[data-epics-count]')).toBeNull();
     expect(plus()).toBeNull();
   });
 
   it('draws no count when the load failed', async () => {
     await mount({ state: 'error' });
-    expect(root.querySelector('.planning-epics-count')).toBeNull();
+    expect(root.querySelector('[data-epics-count]')).toBeNull();
     expect(plus()).toBeNull();
   });
 
