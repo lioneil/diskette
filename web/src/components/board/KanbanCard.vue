@@ -63,6 +63,7 @@ const pointsLabel = computed(() => count(props.ticket.points, 'point'));
       @pointermove="longPress.onPointermove"
       @pointerup="longPress.onPointerup"
       @pointercancel="longPress.onPointercancel"
+      @touchend="longPress.onTouchend"
       @click.capture="longPress.onClickCapture"
       @contextmenu.capture="longPress.onContextmenuCapture"
     >

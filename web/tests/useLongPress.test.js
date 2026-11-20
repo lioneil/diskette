@@ -179,6 +179,31 @@ describe('useLongPress', () => {
     expect(e.preventDefault).toHaveBeenCalledTimes(1);
   });
 
+  it('default-prevents the real touchend of a fired press once, and no other touchend', () => {
+    const idle = { preventDefault: vi.fn() };
+    press.onTouchend(idle);
+    expect(idle.preventDefault).not.toHaveBeenCalled();
+
+    press.onPointerdown(touch());
+    vi.advanceTimersByTime(500);
+    press.onPointerup(touch());
+    const real = { preventDefault: vi.fn() };
+    press.onTouchend(real);
+    expect(real.preventDefault).toHaveBeenCalledTimes(1);
+    const next = { preventDefault: vi.fn() };
+    press.onTouchend(next);
+    expect(next.preventDefault).not.toHaveBeenCalled();
+  });
+
+  it('a touchend after a press that was cancelled before firing is not prevented', () => {
+    press.onPointerdown(touch());
+    vi.advanceTimersByTime(300);
+    press.onPointerup(touch());
+    const e = { preventDefault: vi.fn() };
+    press.onTouchend(e);
+    expect(e.preventDefault).not.toHaveBeenCalled();
+  });
+
   it('stops swallowing when the scope stops', () => {
     press.onPointerdown(touch());
     vi.advanceTimersByTime(500);

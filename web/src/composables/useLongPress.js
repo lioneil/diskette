@@ -12,7 +12,9 @@ const SWALLOW_WINDOW = 400;
  * Turns a still touch held for half a second into a call, ends that touch for the page so a drag library that waits
  * for the touch's next move never starts a drag from it, and swallows the click and native context menu that follow.
  * A click that never comes is forgiven 400 ms after the press's own pointer lifts, so a later keyboard Enter on the
- * element is never swallowed.
+ * element is never swallowed. The press's own real `touchend` is default-prevented, which keeps the browser from sending
+ * the mouse events and the click it would send for that touch, so an outside-press listener on `mousedown` does not close
+ * the menu the press opened.
  *
  * @param {(point: { x: number, y: number }) => void} onPress - Called with the point the touch started at.
  * @returns {{
@@ -22,6 +24,7 @@ const SWALLOW_WINDOW = 400;
  *   onPointercancel: (e: PointerEvent) => void,
  *   onClickCapture: (e: Event) => void,
  *   onContextmenuCapture: (e: Event) => void,
+ *   onTouchend: (e: TouchEvent) => void,
  * }} The handlers to bind on the pressed element.
  */
 export const useLongPress = (onPress) => {
@@ -30,6 +33,7 @@ export const useLongPress = (onPress) => {
   let start = { x: 0, y: 0 };
   let firedId = null;
   let isSwallowing = false;
+  let isAwaitingTouchend = false;
   let swallowTimer = 0;
 
   /** Cancels the pending press. */
@@ -54,6 +58,7 @@ export const useLongPress = (onPress) => {
     clear();
     firedId = id;
     isSwallowing = true;
+    isAwaitingTouchend = true;
     endPress(id);
     onPress(start);
   };
@@ -61,6 +66,7 @@ export const useLongPress = (onPress) => {
   const onPointerdown = (e) => {
     clearTimeout(swallowTimer);
     isSwallowing = false;
+    isAwaitingTouchend = false;
     if (e.pointerType !== 'touch') return;
     if (timer && e.pointerId !== pointerId) return clear();
     clear();
@@ -96,10 +102,18 @@ export const useLongPress = (onPress) => {
 
   const onContextmenuCapture = swallowEvent;
 
+  /** Cancels the real `touchend` of a fired press, so the browser sends no compatibility mouse events or click for it. */
+  const onTouchend = (e) => {
+    if (!isAwaitingTouchend) return;
+    isAwaitingTouchend = false;
+    e.preventDefault();
+  };
+
   onScopeDispose(() => {
     clear();
     clearTimeout(swallowTimer);
     isSwallowing = false;
+    isAwaitingTouchend = false;
   });
 
   return {
@@ -109,5 +123,6 @@ export const useLongPress = (onPress) => {
     onPointercancel: onPointerup,
     onClickCapture,
     onContextmenuCapture,
+    onTouchend,
   };
 };
