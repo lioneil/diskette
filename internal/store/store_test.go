@@ -464,3 +464,65 @@ func TestSetGoalRewritesOnlyTheGoalSection(t *testing.T) {
 		}
 	}
 }
+
+func TestReadSequence(t *testing.T) {
+	cases := []struct {
+		name    string
+		text    *string
+		key     string
+		want    map[string]int
+		wantErr string
+	}{
+		{"a bare number", ptr("176\n"), "DEV", map[string]int{"DEV": 176}, ""},
+		{"a line per key", ptr("DEV 176\nABC 3\n"), "DEV", map[string]int{"DEV": 176, "ABC": 3}, ""},
+		{"extra spaces and a blank line", ptr("  DEV   176  \n\nABC 3"), "DEV", map[string]int{"DEV": 176, "ABC": 3}, ""},
+		{"a bare number for another default", ptr("176\n"), "ABC", map[string]int{"ABC": 176}, ""},
+		{"no file", nil, "DEV", map[string]int{}, ""},
+		{"a line that is neither", ptr("DEV 176\nnonsense\n"), "DEV", map[string]int{"DEV": 176}, "nonsense"},
+	}
+	for _, c := range cases {
+		path := filepath.Join(t.TempDir(), "sequence")
+		if c.text != nil {
+			if err := os.WriteFile(path, []byte(*c.text), 0o644); err != nil {
+				t.Fatal(err)
+			}
+		}
+		got, err := ReadSequence(path, c.key)
+		if c.wantErr == "" && err != nil {
+			t.Errorf("%s: unexpected error %v", c.name, err)
+		}
+		if c.wantErr != "" && (err == nil || !strings.Contains(err.Error(), path) || !strings.Contains(err.Error(), c.wantErr)) {
+			t.Errorf("%s: error %v does not name %q and %q", c.name, err, path, c.wantErr)
+		}
+		if !reflect.DeepEqual(got, c.want) {
+			t.Errorf("%s: got %v, want %v", c.name, got, c.want)
+		}
+	}
+}
+
+func TestWriteSequence(t *testing.T) {
+	cases := []struct {
+		name     string
+		order    []string
+		counters map[string]int
+		want     string
+	}{
+		{"one key is a bare number", []string{"DEV"}, map[string]int{"DEV": 177}, "177\n"},
+		{"two keys are a line each", []string{"DEV", "ABC"}, map[string]int{"DEV": 176, "ABC": 1}, "DEV 176\nABC 1\n"},
+		{"a counter of another key only", []string{"DEV", "ABC"}, map[string]int{"ABC": 3}, "ABC 3\n"},
+		{"unlisted keys follow in alphabetical order", []string{"DEV", "ABC"}, map[string]int{"OLD": 9, "ABC": 1, "DEV": 176}, "DEV 176\nABC 1\nOLD 9\n"},
+	}
+	for _, c := range cases {
+		path := filepath.Join(t.TempDir(), "sequence")
+		if err := WriteSequence(path, "DEV", c.order, c.counters); err != nil {
+			t.Errorf("%s: %v", c.name, err)
+			continue
+		}
+		got, err := os.ReadFile(path)
+		if err != nil || string(got) != c.want {
+			t.Errorf("%s: got %q (%v), want %q", c.name, got, err, c.want)
+		}
+	}
+}
+
+func ptr(s string) *string { return &s }
