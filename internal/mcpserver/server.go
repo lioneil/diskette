@@ -45,7 +45,7 @@ func New(svc *domain.Service, mu sync.Locker) *mcp.Server {
 	mcp.AddTool(s, &mcp.Tool{Name: "sprint_add", Description: "Put tickets in a sprint. An epic cannot join a sprint: put its tickets in it instead."}, h.sprintAdd)
 	mcp.AddTool(s, &mcp.Tool{Name: "sprint_remove", Description: "Take tickets out of their sprint."}, h.sprintRemove)
 	mcp.AddTool(s, &mcp.Tool{Name: "sprint_new", Description: "Plan a sprint, numbered after the highest one."}, h.sprintNew)
-	mcp.AddTool(s, &mcp.Tool{Name: "sprint_edit", Description: "Change a sprint's name, goal, start or end; a field left out is kept. Name and goal change in any state, start and end while the sprint is planned, and only end while it is active. Send the hash sprint_get returned as expected_hash."}, h.sprintEdit)
+	mcp.AddTool(s, &mcp.Tool{Name: "sprint_edit", Description: "Change a sprint's name, goal, start or end; a field left out is kept. Name and goal change in any state, and start and end while the sprint is planned or active; an active sprint's start stays on or before today. Send the hash sprint_get returned as expected_hash."}, h.sprintEdit)
 	mcp.AddTool(s, &mcp.Tool{Name: "sprint_start", Description: "Start a planned sprint and record the tickets it commits to."}, h.sprintStart)
 	mcp.AddTool(s, &mcp.Tool{Name: "sprint_complete", Description: "Close the active sprint and move its open tickets to the next planned sprint, or to the backlog when none is planned."}, h.sprintComplete)
 	s.AddResource(&mcp.Resource{URI: "diskette://board", Name: "board", Description: "Every ticket in the visible columns, without bodies.", MIMEType: "application/json"}, h.board)

@@ -67,6 +67,7 @@ stdout '"done_points":3'
 # edit changes a sprint's name, goal and dates by its state
 diskette sprint edit --help
 stdout '--expected-hash'
+stdout 'planned or active'
 diskette sprint new 'Third' --goal 'Old goal.' --start 2026-11-02 --end 2026-11-13
 stdout '^SPRINT-0003\t'
 diskette sprint edit SPRINT-0003 --name 'Third try' --goal 'New goal.' --start 2026-11-03 --end 2026-11-16
@@ -80,9 +81,13 @@ grep '^## Retro$' docs/dev/sprints/SPRINT-0003-third.md
 ! diskette sprint edit SPRINT-0003 --expected-hash 0000
 stderr 'SPRINT-0003 changed since it was read'
 diskette sprint start SPRINT-0003
-! diskette sprint edit SPRINT-0003 --start 2026-11-05
-stderr 'SPRINT-0003 is active'
-stderr 'only its end can change once it has started'
+diskette sprint edit SPRINT-0003 --start 2026-11-05
+grep '^start: 2026-11-05$' docs/dev/sprints/SPRINT-0003-third.md
+! diskette sprint edit SPRINT-0003 --start 2999-01-01 --end 2999-01-31
+stderr 'start 2999-01-01 is after today'
+stderr 'an active sprint has already started'
+! diskette sprint edit SPRINT-0003 --start ''
+stderr 'start date is required for an active sprint'
 diskette sprint edit current --end 2026-11-20
 grep '^end: 2026-11-20$' docs/dev/sprints/SPRINT-0003-third.md
 diskette sprint complete current

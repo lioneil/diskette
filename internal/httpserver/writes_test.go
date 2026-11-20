@@ -498,7 +498,7 @@ func TestASprintWriteIsRefusedWithItsStatus(t *testing.T) {
 		{"POST", "/api/v1/sprints/SPRINT-0002/start", "", 422, `{"error":{"code":"validation","message":"SPRINT-0001 is active","hint":"run diskette sprint complete SPRINT-0001"}}`},
 		{"POST", "/api/v1/sprints/SPRINT-0001/start", "", 422, `{"error":{"code":"validation","message":"SPRINT-0001 is active","hint":"only a planned sprint can start"}}`},
 		{"POST", "/api/v1/sprints/SPRINT-0002/complete", "", 422, `{"error":{"code":"validation","message":"SPRINT-0002 is not active","hint":"only the active sprint can be completed"}}`},
-		{"PATCH", "/api/v1/sprints/SPRINT-0001", `{"start":"2026-11-04","expected_hash":"HASH"}`, 422, `{"error":{"code":"validation","message":"SPRINT-0001 is active","hint":"only its end can change once it has started"}}`},
+		{"PATCH", "/api/v1/sprints/SPRINT-0001", `{"start":"2999-01-01","end":"2999-01-31","expected_hash":"HASH"}`, 422, `{"error":{"code":"validation","message":"start 2999-01-01 is after today","hint":"an active sprint has already started"}}`},
 		{"PATCH", "/api/v1/sprints/SPRINT-0001", `{"end":"","expected_hash":"HASH"}`, 422, `{"error":{"code":"validation","message":"end date is required for an active sprint"}}`},
 	})
 

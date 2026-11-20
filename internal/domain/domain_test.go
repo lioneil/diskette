@@ -1676,20 +1676,41 @@ func TestEditSprintChangesTheFieldsEachStateAllows(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	// An active sprint changes name, goal and end, and refuses a new start.
+	// An active sprint changes name, goal, end and a start on or before today.
+	s.Now = func() time.Time { return time.Date(2026, 11, 10, 9, 0, 0, 0, time.UTC) }
 	if _, err := s.StartSprint(one.Code); err != nil {
 		t.Fatal(err)
 	}
-	_, err = s.EditSprint(one.Code, SprintEdit{Start: str("2026-11-04")})
-	wantRefusal(t, err, "SPRINT-0001 is active", "only its end can change once it has started")
+	got, err = s.EditSprint(one.Code, SprintEdit{Start: str("2026-11-04")})
+	if err != nil || got.Start != "2026-11-04" || got.End != "2026-11-16" {
+		t.Fatalf("active start edit %+v %v", got, err)
+	}
 	got, err = s.EditSprint("current", SprintEdit{Name: str("Checkout"), Start: str("2026-11-03"), End: str("2026-11-20")})
 	if err != nil || got.Name != "Checkout" || got.Start != "2026-11-03" || got.End != "2026-11-20" {
 		t.Fatalf("active edit %+v %v", got, err)
 	}
+	_, err = s.EditSprint(one.Code, SprintEdit{Start: str("2026-11-11")})
+	wantRefusal(t, err, "start 2026-11-11 is after today", "an active sprint has already started")
+	_, err = s.EditSprint(one.Code, SprintEdit{Start: str("2026-11-21")})
+	wantRefusal(t, err, "end 2026-11-20 is before start 2026-11-21", "")
+	_, err = s.EditSprint(one.Code, SprintEdit{Start: str("")})
+	wantRefusal(t, err, "start date is required for an active sprint", "")
 	_, err = s.EditSprint(one.Code, SprintEdit{End: str("")})
 	wantRefusal(t, err, "end date is required for an active sprint", "")
 	_, err = s.EditSprint(one.Code, SprintEdit{End: str("2026-11-01")})
 	wantRefusal(t, err, "end 2026-11-01 is before start 2026-11-03", "")
+
+	// An active sprint that holds a start after today still changes its end.
+	s.Now = func() time.Time { return time.Date(2026, 11, 1, 9, 0, 0, 0, time.UTC) }
+	got, err = s.EditSprint(one.Code, SprintEdit{End: str("2026-11-18")})
+	if err != nil || got.Start != "2026-11-03" || got.End != "2026-11-18" {
+		t.Fatalf("end edit with a later stored start %+v %v", got, err)
+	}
+	got, err = s.EditSprint(one.Code, SprintEdit{Start: str("2026-11-03"), End: str("2026-11-20")})
+	if err != nil || got.End != "2026-11-20" {
+		t.Fatalf("the start it already has is no change %+v %v", got, err)
+	}
+	s.Now = func() time.Time { return time.Date(2026, 11, 10, 9, 0, 0, 0, time.UTC) }
 
 	// A closed sprint changes name and goal and keeps its dates.
 	if _, err := s.CompleteSprint(one.Code); err != nil {
@@ -1716,6 +1737,10 @@ func TestEditSprintKeepsTheScopeListsAndTheRetro(t *testing.T) {
 		t.Fatal(err)
 	}
 	if _, err := s.StartSprint(one.Code); err != nil {
+		t.Fatal(err)
+	}
+	s.Now = func() time.Time { return time.Date(2026, 11, 10, 9, 0, 0, 0, time.UTC) }
+	if _, err := s.EditSprint(one.Code, SprintEdit{Start: str("2026-11-03")}); err != nil {
 		t.Fatal(err)
 	}
 	if _, err := s.CompleteSprint(one.Code); err != nil {
