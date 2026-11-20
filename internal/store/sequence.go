@@ -57,10 +57,10 @@ func ReadSequence(path, defaultKey string) (map[string]int, error) {
 	return counters, bad
 }
 
-// WriteSequence writes the counters: a bare number while defaultKey is the only key with a counter, else one
-// "KEY N" line per key, the keys in order first and then any other key in alphabetical order.
+// WriteSequence writes the counters: a bare number while order lists defaultKey alone and it is the only key with a
+// counter, else one "KEY N" line per key, the keys in order first and then any other key in alphabetical order.
 func WriteSequence(path, defaultKey string, order []string, counters map[string]int) error {
-	if n, ok := counters[defaultKey]; ok && len(counters) == 1 {
+	if n, ok := counters[defaultKey]; ok && len(counters) == 1 && len(order) == 1 {
 		_, err := Write(path, []byte(fmt.Sprintf("%d\n", n)), "")
 		return err
 	}

@@ -507,6 +507,7 @@ func TestWriteSequence(t *testing.T) {
 		counters map[string]int
 		want     string
 	}{
+		{"two keys listed keep the keyed form for the default alone", []string{"DEV", "ABC"}, map[string]int{"DEV": 177}, "DEV 177\n"},
 		{"one key is a bare number", []string{"DEV"}, map[string]int{"DEV": 177}, "177\n"},
 		{"two keys are a line each", []string{"DEV", "ABC"}, map[string]int{"DEV": 176, "ABC": 1}, "DEV 176\nABC 1\n"},
 		{"a counter of another key only", []string{"DEV", "ABC"}, map[string]int{"ABC": 3}, "ABC 3\n"},
