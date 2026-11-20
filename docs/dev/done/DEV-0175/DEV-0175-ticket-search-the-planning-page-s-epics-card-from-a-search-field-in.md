@@ -7,8 +7,9 @@ labels: [web]
 points: 6
 parent: DEV-0017
 created: 2026-11-18T17:49:57+08:00
-updated: 2026-11-21T07:38:50+08:00
+updated: 2026-11-21T07:45:16+08:00
 sprint: SPRINT-0005
+resolved: 2026-11-21T07:45:16+08:00
 ---
 
 ### Goal
