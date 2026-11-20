@@ -87,14 +87,14 @@ Confidence notes: the sheet's focus order (Task 3) rests on the sheet's `props.o
 |---|---|---|---|
 | US-1 | AC-1, AC-2, AC-3 | VP-1 | Task 2, Task 6, `web/tests/PlanningEpics.test.js`, `web/tests/SearchHeader.test.js` |
 | US-2 | AC-4, AC-5, AC-7, AC-22, AC-23, AC-25 | VP-1, VP-2, VP-4 | Task 3, Task 5, Task 6, `web/tests/useShortcutsGo.test.js`, User Testing Guide steps 3 to 5 |
-| US-3 | AC-8, AC-9, AC-10, AC-11, AC-12 | VP-1 | Task 1, Task 6, `web/tests/usePlanningEpics.test.js`, User Testing Guide steps 6 to 9 |
-| US-4 | AC-13, AC-14, AC-15, AC-16, AC-17, AC-19, AC-24, AC-25 | VP-1, VP-2, VP-4 | Task 6, `web/tests/PlanningEpics.test.js`, User Testing Guide steps 10 and 11 |
+| US-3 | AC-8, AC-9, AC-10, AC-11, AC-12, AC-40 | VP-1 | Task 1, Task 6, `web/tests/usePlanningEpics.test.js`, User Testing Guide steps 6 to 9 |
+| US-4 | AC-13, AC-14, AC-15, AC-16, AC-17, AC-19, AC-24, AC-25, AC-39 | VP-1, VP-2, VP-4 | Task 6, `web/tests/PlanningEpics.test.js`, User Testing Guide steps 10 and 11 |
 | US-5 | AC-18 | VP-1 | Task 6, `web/tests/PlanningEpics.test.js` |
-| US-6 | AC-6, AC-19, AC-20, AC-26 | VP-2, VP-4 | Task 3, Task 6, `web/tests/usePlanningEpicsSearch.test.js`, User Testing Guide steps 13 to 15 |
+| US-6 | AC-6, AC-19, AC-20, AC-26, AC-38 | VP-2, VP-4, VP-6 | Task 3, Task 6, `web/tests/usePlanningEpicsSearch.test.js`, User Testing Guide steps 13 to 15 |
 | US-7 | AC-1, AC-21 | VP-1, VP-3 | Task 4, `web/tests/usePlanningEpicsAnnouncement.test.js` |
 | US-8 | AC-27 | VP-5 | Task 6, `web/tests/PlanningEpics.test.js`, User Testing Guide step 16 |
 | US-9 | AC-28 | VP-5 | Task 5, `web/tests/useShortcutTable.test.js`, User Testing Guide step 12 |
-| US-10 | AC-29, AC-30, AC-31, AC-32, AC-33, AC-34, AC-35 | VP-6 | Task 7, `web/tests/PlanningMainWindow.test.js`, User Testing Guide steps 17 to 20 |
+| US-10 | AC-29, AC-30, AC-31, AC-32, AC-33, AC-34, AC-35, AC-36, AC-37, AC-38 | VP-6 | Task 7, `web/tests/PlanningMainWindow.test.js`, User Testing Guide steps 17 to 20 |
 
 ## Phase 1: Search the Epics card
 
@@ -400,17 +400,17 @@ PageHeader (sticky, wrap)
       Button.planning-main-window-plan (v-if canWrite, as today)
 ```
 
-- [ ] **Step 1: Write the failing tests** in `web/tests/PlanningMainWindow.test.js`: the header shows a button named "Filter by code or title" titled "Filter by code or title (/)" once the page is ready and none while it loads or has no sprint (replacing the two `.disabled` cases); clicking it opens a field named "Filter by code or title" with focus; typing narrows the groups (replacing the `input[aria-label="Filter tickets"]` case at line 170); Escape in the field closes it with focus on the button; a page mounted with `text` already set shows the field open with the text.
-- [ ] **Step 2: Run them, watch them fail.** `cd web && npx vitest run tests/PlanningMainWindow.test.js`: `expected null not to be null` for the button.
-- [ ] **Step 3: Implement** the shape above in `PlanningMainWindow.vue` with the approved mockup's layout rules, remove `onFieldKeydown` from `usePlanningFilter.js` and its test, and give `--planning-main-window-header` the open header's measured height under `.planning-main-window:has(.planning-main-window-search[data-open])` at each width.
-- [ ] **Step 4: Run them, watch them pass.** `cd web && npm test` and `cd web && npm run lint`.
-- [ ] **Step 5: Check in a real browser** on a scratch project in `/tmp` with an epic, a feature, a bug and a sprint, served with `diskette serve --port 7798` in the foreground: closed and open at 1440 px, 1100 px and 390 px, both themes, hover and focus on the search button, an open filter menu, and the Epics card's top 16 px under the open header at 1440 px. Compare each with the approved mockup. Stop the server before finishing.
-- [ ] **Step 6: Commit.** `feat(web): open the Planning filter across the page header`
+- [x] **Step 1: Write the failing tests** in `web/tests/PlanningMainWindow.test.js`: the header shows a button named "Filter by code or title" titled "Filter by code or title (/)" once the page is ready and none while it loads or has no sprint (replacing the two `.disabled` cases); clicking it opens a field named "Filter by code or title" with focus; typing narrows the groups (replacing the `input[aria-label="Filter tickets"]` case at line 170); Escape in the field closes it with focus on the button; a page mounted with `text` already set shows the field open with the text.
+- [x] **Step 2: Run them, watch them fail.** `cd web && npx vitest run tests/PlanningMainWindow.test.js`: `expected null not to be null` for the button.
+- [x] **Step 3: Implement** the shape above in `PlanningMainWindow.vue` with the approved mockup's layout rules, remove `onFieldKeydown` from `usePlanningFilter.js` and its test, and give `--planning-main-window-header` the open header's measured height under `.planning-main-window:has(.planning-main-window-search[data-open])` at each width.
+- [x] **Step 4: Run them, watch them pass.** `cd web && npm test` and `cd web && npm run lint`.
+- [x] **Step 5: Check in a real browser** on a scratch project in `/tmp` with an epic, a feature, a bug and a sprint, served with `diskette serve --port 7798` in the foreground: closed and open at 1440 px, 1100 px and 390 px, both themes, hover and focus on the search button, an open filter menu, and the Epics card's top 16 px under the open header at 1440 px. Compare each with the approved mockup. Stop the server before finishing.
+- [x] **Step 6: Commit.** `feat(web): open the Planning filter across the page header`
 
 ### Testing
 
-- [ ] **Unit** · `web/tests/usePlanningFilter.test.js` passes without the `onFieldKeydown` case.
-- [ ] **Feature** · `web/tests/PlanningMainWindow.test.js` (the button, the field, Escape, a kept text); `cd web && npm test` and `cd web && npm run lint` pass.
+- [x] **Unit** · `web/tests/usePlanningFilter.test.js` passes without the `onFieldKeydown` case.
+- [x] **Feature** · `web/tests/PlanningMainWindow.test.js` (the button, the field, Escape, a kept text); `cd web && npm test` and `cd web && npm run lint` pass.
 - [ ] **Verification** · Spec VP-6; tick only after its Verified when holds (use the `verification` skill).
 
 ##### Manual *(covers VP-6)*

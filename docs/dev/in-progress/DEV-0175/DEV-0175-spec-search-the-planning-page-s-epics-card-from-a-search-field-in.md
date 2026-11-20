@@ -7,13 +7,13 @@ The Epics card on the Planning page gains a magnifier button in its header, befo
 - **The header is `SearchHeader`.** The title and the count go in its default slot and New epic in its `append` slot; the sheet's close button stays outside it, so it shows while searching. Approved with the design on 2026-11-18 and built by DEV-0178.
 - **`SearchHeader` gains `hideButton`.** The card passes it while it loads, shows its error, or the project has no epics, so the header shows no search button then. Rejected: two header branches in the card, one with `SearchHeader` and one without, which write the title, the count and New epic twice.
 - **The button's title is "Search epics (Shift+F)".** `SearchHeaderButton` titles every search button with its key, as the Board's reads "Filter by code or title (/)". The ticket's "Search epics" title was written before DEV-0178 built the button.
-- **One query per page.** The query is module state in `usePlanningEpics.js`, read by the side card and the sheet's card, because the lists it narrows and the Tab stops of `usePlanningEpicsNavigation.js` are module state already. Closing the sheet empties it, so the side card never lists epics narrowed by a field it does not show. Rejected: a query per card, which needs the lists and the Tab stops rebuilt per card.
+- **One query per page.** The query is module state in `usePlanningEpics.js`, read by the side card and the sheet's card, because the lists it narrows and the Tab stops of `usePlanningEpicsNavigation.js` are module state already. Closing the sheet empties it, so the side card never lists epics narrowed by a field it does not show; a watcher in a detached scope does it, so it holds when the page goes away with the sheet open. A query typed in the side card is kept until the page reloads, as the page filter is. Rejected: a query per card, which needs the lists and the Tab stops rebuilt per card.
 - **The Done heading keeps the viewer's choice while searching.** Its count shows the matching done epics, and it hides when none match, as the approved mockup does. This settles the ticket's open question. Rejected: opening it on its own when only done epics match, which changes the heading under the viewer's hands and closes it again on the next keystroke.
 - **Shift+F runs from the shortcut table.** A row in `useShortcutTable.js`'s Planning group, run by `useShortcuts.js` as Shift+N is, asks a new `usePlanningEpicsSearch` to open the search. Where the main area is narrower than 1024 px, the request opens the Epics sheet first, and the sheet's card opens its field; otherwise the side card does. Rejected: a key listener in `PlanningEpics.vue`, which both mounted cards would run.
 - **Shift+F does nothing when the card has no search button.** The side card tells `usePlanningEpicsSearch` whether it can search, and the shortcut leaves the key alone when it cannot.
 - **The sheet's field takes the focus when Shift+F opened the sheet.** Otherwise the sheet's close button takes it, as today, so a phone's keyboard does not rise when the sheet opens from the Epics button.
-- **The Planning page header becomes a `SearchHeader`, as the Board's is.** Asked for by the user on 2026-11-21. `PageHeaderTitle` ("Planning") goes in the default slot and `PlanningToolbar`, the Epics button and Plan a sprint in `append`, with the Board's label "Filter by code or title" and its shortcut "/". Open, the field spans the page header and hides all of them, as the Board's hides its tools. The layout at each width follows a mockup the user reviews before the build.
-- **The page header's search button hides while the page is not ready.** Today's field is disabled while the page loads, has no sprint or shows its error; `hideButton` leaves the button out then.
+- **The Planning page header becomes a `SearchHeader`, as the Board's is.** Asked for by the user on 2026-11-21. `PageHeaderTitle` ("Planning") goes in the default slot and `PlanningToolbar`, the Epics button and Plan a sprint in `append`, with the Board's label "Filter by code or title" and its shortcut "/". Open, the field spans the page header and hides all of them, as the Board's hides its tools. The layout at each width follows the Planning header mockup (`mockup/planning-header.html`), approved by the user on 2026-11-21 as drawn: one row from a 1200 px main area (today's two rows start under 1260 px), and at 390 px Plan a sprint on the second row beside "Filter and sort".
+- **The page header's search button hides while the page is not ready.** Today's field is disabled while the page loads, has no sprint or shows its error; `hideButton` leaves the button out then and turns off the "/" binding, so the key opens nothing, as today.
 - **`usePlanningFilter`'s `onFieldKeydown` is removed.** It blurred an empty field on Escape; `SearchHeaderField` closes the field on Escape, so nothing calls it.
 - **The matches are announced once.** `usePlanningEpicsAnnouncement` mirrors `useBoardFilterAnnouncement.js`: one watcher in a detached scope, so two mounted cards announce once, in "No epics match", "1 epic matches" and "12 epics match" after 500 ms.
 
@@ -77,7 +77,12 @@ The Epics card on the Planning page gains a magnifier button in its header, befo
 - AC-32: When the user presses Escape in the page header's field, or its clear button on an empty field, the page header shall close with an empty filter text and focus on its search button. (US-10)
 - AC-33: When the Planning page shows with a filter text already set, the page header's search shall be open with the text in the field. (US-10)
 - AC-34: While the page header's search is open, the Epics card beside the lists shall keep its top 16 px below the page header's bottom edge. (US-10)
-- AC-35: The Planning page header shall keep the closed layout and the one-row open layout the approved Planning header mockup shows at 1440 px, at 1100 px and at 390 px, with no sideways page scroll. (US-10)
+- AC-35: The Planning page header shall keep the closed layout and the one-row open layout the approved Planning header mockup shows at 1440 px, at 1100 px and at 760 px and narrower, with no sideways page scroll. (US-10)
+- AC-36: While the Planning page loads, has no sprint or shows its error, when the user presses "/", the page header shall open nothing, as today's disabled field takes no focus. (US-10)
+- AC-37: While the page behind is inert, as under the Epics sheet, the ticket drawer or a dialog, when the user presses "/", the page header shall open nothing. (US-10)
+- AC-38: When the Epics sheet closes while the page header's search is open, the page shall move focus to the page header's field, which hides the Epics button. (US-6, US-10)
+- AC-39: If a search header's query is emptied while focus is outside its field, as the sheet's closing does to the side card's query, then the search header shall close without moving focus. (US-4)
+- AC-40: When the Planning page shows with an epics query kept from an earlier visit, the side card's search shall be open with the query. (US-3)
 
 ## Design
 
@@ -125,7 +130,7 @@ A new `web/src/composables/usePlanningEpicsAnnouncement.js`, a copy of `useBoard
 - **Expectations:** the button shows only when the card can search, before New epic; it opens the field by click, Enter and Space; typing narrows both lists by code or title; the Done heading counts matches, keeps its state and hides with no done match; a query with no match shows "No epics match"; Escape, the clear button and blur close or keep the field with focus where the criteria say; Down reaches the first epic; an epic renamed from the CLI joins or leaves the narrowed list.
 - **Verified when:** `PlanningEpics.test.js`, `usePlanningEpics.test.js` and `SearchHeader.test.js` pass with a case per criterion, and in the browser each criterion's outcome is seen, including the button's name, title and `aria-keyshortcuts` in the accessibility tree.
 
-### VP-2: Shift+F and the sheet (covers AC-5, AC-6, AC-7, AC-19, AC-20, AC-26)
+### VP-2: Shift+F and the sheet (covers AC-5, AC-6, AC-7, AC-19, AC-20, AC-26, AC-39, AC-40)
 
 - **Preconditions:** the web unit suite; the served Planning page at 1440 px and at 390 px.
 - **Expectations:** Shift+F opens the side card's field at 1440 px and the sheet with its field open at 390 px; it opens nothing in a project with no epics or while a field takes the typing; Escape in the sheet's field closes the field and leaves the sheet open; closing the sheet empties the query; the close button shows beside the open field.
@@ -149,12 +154,18 @@ A new `web/src/composables/usePlanningEpicsAnnouncement.js`, a copy of `useBoard
 - **Expectations:** a viewer sees the search button, searches, and on closing sees the title and the count; the Keyboard shortcuts modal lists Shift+F as "Search the epics" in the Planning group for a writer and a viewer.
 - **Verified when:** `PlanningEpics.test.js` and `useShortcutTable.test.js` pass with the cases, and both are seen in the browser.
 
-### VP-6: The Planning page header's search (covers AC-29, AC-30, AC-31, AC-32, AC-33, AC-34, AC-35)
+### VP-6: The Planning page header's search (covers AC-29, AC-30, AC-31, AC-32, AC-33, AC-34, AC-35, AC-36, AC-37, AC-38)
 
 - **Preconditions:** the web unit suite; the Planning header mockup approved by the user; the served Planning page at 1440 px, 1100 px and 390 px, in both themes.
-- **Expectations:** the search button replaces the field and hides until the page is ready; the button, Enter, Space and "/" open the field across the header; typing narrows the groups and announces as today; Escape and the clear button on an empty field close it with focus on the button; a filter text kept from an earlier visit shows the field open; the Epics card stays 16 px under the header while searching; each width matches the mockup.
+- **Expectations:** the search button replaces the field and hides until the page is ready, and "/" opens nothing until then; the button, Enter, Space and "/" open the field across the header; typing narrows the groups and announces as today; Escape and the clear button on an empty field close it with focus on the button; a filter text kept from an earlier visit shows the field open; the Epics card stays 16 px under the header while searching; each width matches the mockup.
 - **Verified when:** the page header's tests pass with a case per criterion, and in the browser each criterion's outcome is seen and each width and theme matches the approved mockup.
 
 ## Amendments
 
 - 2026-11-21, planning: US-10, US-11, AC-29 to AC-35 and VP-6 added. The user asked for the Planning page header to use `SearchHeader` in this ticket.
+- 2026-11-21, review: AC-36 added and VP-6 extended. The browser check found "/" opening the page header's field while the page was not ready and its button hidden; today's field is disabled then, so "/" did nothing. `SearchHeader`'s `hideButton` also turns its "/" binding off.
+- 2026-11-21, review: AC-35 changed from "at 1440 px, at 1100 px and at 390 px" to "at 1440 px, at 1100 px and at 760 px and narrower". The header was one row from about 600 to 760 px while the mockup draws the phone's two rows for 760 px and narrower.
+- 2026-11-21, review: AC-37 added. "/" opened the page header behind the Epics sheet, the ticket drawer and dialogs, whose page is inert; today's field could take no focus there.
+- 2026-11-21, review: AC-38 added. Closing the sheet while the page search was open sent focus to the body, since the open header hides the Epics button the sheet returns focus to.
+- 2026-11-21, review: AC-39 added. A side card left open with a query came back open and empty after the sheet emptied the query.
+- 2026-11-21, review: AC-40 added, with the One query per page decision extended. The epics query was kept across pages with comments saying it was not; it is kept, as the page filter is, and the sheet's closing empties it even when the page goes away with the sheet open (AC-20).
