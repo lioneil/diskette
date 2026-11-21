@@ -36,6 +36,17 @@ func TestMetaListsTheKeys(t *testing.T) {
 	}
 }
 
+// TestMetaGivesTheServersToday sets the clock to an instant whose calendar day in the clock's zone differs from UTC's.
+func TestMetaGivesTheServersToday(t *testing.T) {
+	svc, h := openKeys(t, fstest.MapFS{})
+	svc.Now = func() time.Time { return time.Date(2026, 11, 3, 6, 0, 0, 0, time.FixedZone("", 14*3600)) }
+	w := get(h, "/api/v1/meta")
+	meta, _ := decode(t, w.Body.Bytes()).(map[string]any)
+	if w.Code != http.StatusOK || meta["today"] != "2026-11-03" {
+		t.Errorf("%d %s", w.Code, w.Body)
+	}
+}
+
 // decode reads one JSON value.
 func decode(t *testing.T, data []byte) any {
 	t.Helper()

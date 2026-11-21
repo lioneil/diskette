@@ -24,12 +24,12 @@ const now = { code: 'SPRINT-0002', name: 'Now', state: 'active', hash: 'h' };
 const next = { code: 'SPRINT-0003', name: 'Next', state: 'planned', hash: 'h' };
 const old = { code: 'SPRINT-0001', name: 'Old', state: 'closed', hash: 'h' };
 
-async function load({ canWrite = true, sprints = [now, next, old] } = {}) {
+async function load({ canWrite = true, sprints = [now, next, old], today } = {}) {
   vi.resetModules();
   push.mockReset();
   const { useMeta } = await import('@/composables/useMeta.js');
   const { useSprints } = await import('@/composables/useSprints.js');
-  useMeta().meta.value = { dir: '/w', columns: [], team: [], can_write: canWrite };
+  useMeta().meta.value = { dir: '/w', columns: [], team: [], can_write: canWrite, today };
   useSprints().sprints.value = sprints;
   const { useSprintMenu } = await import('@/composables/useSprintMenu.js');
   return { menu: (sprint) => useSprintMenu(() => sprint) };
@@ -54,6 +54,13 @@ describe('the sprint menu', () => {
       'Show its tickets on the board',
       'Copy code',
     ]);
+  });
+
+  it('disables Start, with its reason, for a sprint with no start that ends before today', async () => {
+    const past = { ...next, end: '2026-10-30' };
+    const { menu } = await load({ sprints: [past], today: '2026-11-02' });
+    const start = menu(past).items.value.find((i) => i.key === 'start');
+    expect(start).toMatchObject({ disabled: true, hint: 'Ends before it starts' });
   });
 
   it('leaves Start off an active and a closed sprint, and Complete off every sprint', async () => {
@@ -94,6 +101,7 @@ describe('the sprint menu', () => {
     menu(next).pick('start');
     expect(useConfirmDialog().request.value).toBe(null);
     await nextTick();
+    await vi.waitFor(() => expect(useConfirmDialog().request.value).not.toBeNull());
     expect(useConfirmDialog().request.value.title).toBe('Start SPRINT-0003?');
     useConfirmDialog().cancel();
   });

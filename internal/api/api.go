@@ -145,7 +145,7 @@ type Column struct {
 // Meta describes the project to the web board. Dir is the project folder's absolute path, which the board
 // joins to a ticket's path to copy it. Me is null when this clone has no handle. DocKinds are the kinds of the
 // documents the project's tickets have, which the board offers when adding one. CanWrite reports whether the board
-// asking may change tickets.
+// asking may change tickets. Today is the server's date as YYYY-MM-DD, the day StartSprint fills an unset start with.
 type Meta struct {
 	Name     string   `json:"name"`
 	Key      string   `json:"key"`
@@ -156,6 +156,7 @@ type Meta struct {
 	Me       *Me      `json:"me"`
 	DocKinds []string `json:"doc_kinds"`
 	CanWrite bool     `json:"can_write"`
+	Today    string   `json:"today"`
 }
 
 // Event is one live update of a ticket or a sprint file: Kind is added, updated, removed or moved, and Hash is empty

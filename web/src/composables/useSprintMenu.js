@@ -12,7 +12,7 @@ import { useSprintFilter } from '@/composables/useSprintFilter.js';
 
 /**
  * The menu of a sprint's card, the same from its ⋯ button and from the context menu gestures: Edit, Start (a planned
- * sprint, disabled with its reason while another is active), Show its tickets on the board and Copy code. A viewer
+ * sprint, disabled with its reason when it cannot start), Show its tickets on the board and Copy code. A viewer
  * without write access gets the last two. There is no Complete item, because the active card's Complete button is
  * always beside the menu.
  *

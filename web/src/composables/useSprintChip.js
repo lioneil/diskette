@@ -1,6 +1,7 @@
 import { computed, nextTick, onScopeDispose, ref, toValue, watch } from 'vue';
 import { useFocusTrap } from '@/composables/useFocusTrap.js';
 import { useMediaQuery } from '@/composables/useMediaQuery.js';
+import { useMeta } from '@/composables/useMeta.js';
 import { useSprintDays } from '@/composables/useSprintDays.js';
 import { useSprintFilter } from '@/composables/useSprintFilter.js';
 import { useSprints } from '@/composables/useSprints.js';
@@ -25,7 +26,8 @@ const clamp = (min, value, max) => {
 
 /**
  * The app bar's chip for the active sprint and the details it opens: a popover placed on the chip, or a bottom sheet
- * on a phone. Escape, a mousedown outside, the scrim, focus leaving the popover and a window resize close it.
+ * on a phone. The days count from the server's today. Escape, a mousedown outside, the scrim, focus leaving the
+ * popover and a window resize close it.
  *
  * @param {import('vue').MaybeRefOrGetter<HTMLElement | { $el: HTMLElement } | null>} chip - The chip, or its component.
  * @param {import('vue').Ref<HTMLElement | null>} panel - The popover or the sheet while it is open.
@@ -45,7 +47,8 @@ const clamp = (min, value, max) => {
  */
 export const useSprintChip = (chip, panel) => {
   const { active, loadSprints } = useSprints();
-  const { sprintDays, todayISO } = useSprintDays();
+  const { sprintDays } = useSprintDays();
+  const { today, loadMeta } = useMeta();
   const { filtering } = useSprintFilter(active);
   const isPhone = useMediaQuery('(max-width: 760px)');
 
@@ -53,10 +56,6 @@ export const useSprintChip = (chip, panel) => {
   const isOpen = ref(false);
   /** @type {import('vue').Ref<{ top: number, left: number, arrow: number, above: boolean }>} */
   const pos = ref({ top: 0, left: 0, arrow: 0, above: false });
-  // Read again each time the details open and the sprints reload, so a board left open overnight counts from the new
-  // day.
-  /** @type {import('vue').Ref<string>} */
-  const today = ref(todayISO());
 
   /** @type {import('vue').ComputedRef<{ text: string, short: string, late: boolean, pace: number | null } | null>} */
   const days = computed(() => (active.value ? sprintDays(active.value, today.value) : null));
@@ -167,12 +166,22 @@ export const useSprintChip = (chip, panel) => {
   };
 
   /**
+   * Reads the meta again so a board left open overnight counts from the server's new day. The details open at once, and
+   * their days count from the new day once the meta answers. A failed read keeps the last meta.
+   *
+   * @returns {void}
+   */
+  const refreshToday = () => {
+    loadMeta(true).catch(() => {});
+  };
+
+  /**
    * Opens the details, places the popover and focuses the details' button.
    *
    * @returns {Promise<void>} Resolves once the details are drawn and focused.
    */
   const show = async () => {
-    today.value = todayISO();
+    refreshToday();
     isOpen.value = true;
     document.addEventListener('mousedown', outside);
     window.addEventListener('keydown', escape, true);
@@ -217,7 +226,6 @@ export const useSprintChip = (chip, panel) => {
 
   useFocusTrap(panel, () => isOpen.value && isPhone.value);
   watch(active, async (sprint) => {
-    today.value = todayISO();
     if (!sprint) {
       close();
       return;

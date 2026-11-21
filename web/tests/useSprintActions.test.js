@@ -10,11 +10,16 @@ const api = vi.hoisted(() => ({
 }));
 vi.mock('@/api/sprints.js', () => api);
 vi.mock('@/api/tickets.js', () => ({ listTickets: () => Promise.resolve([]) }));
-vi.mock('@/api/meta.js', () => ({
-  getMeta: () => Promise.resolve({ name: 'Demo', dir: '/w', columns: [], team: [], can_write: true }),
-}));
+const { columns, served, getMeta } = vi.hoisted(() => {
+  const columns = [{ name: 'backlog' }, { name: 'done', resolved: true }];
+  const served = { today: '2026-11-02' };
+  const getMeta = vi.fn(() =>
+    Promise.resolve({ name: 'Demo', dir: '/w', columns, team: [], can_write: true, today: served.today }),
+  );
+  return { columns, served, getMeta };
+});
+vi.mock('@/api/meta.js', () => ({ getMeta }));
 
-const columns = [{ name: 'backlog' }, { name: 'done', resolved: true }];
 const ticket = (code, extra = {}) => ({
   code,
   title: `Title ${code}`,
@@ -31,13 +36,16 @@ const tickets = [
   ticket('DEV-0011', { sprint: 'SPRINT-0002', points: 3 }),
 ];
 
-async function load(sprints, board = tickets) {
+// Waits for the dialog's request, which a press opens once it has fetched the meta again.
+const asked = (confirm) => vi.waitFor(() => expect(confirm.request.value).not.toBeNull());
+
+async function load(sprints, board = tickets, today) {
   vi.resetModules();
   api.listSprints.mockResolvedValue(sprints);
   const { useMeta } = await import('@/composables/useMeta.js');
   const { useSprints } = await import('@/composables/useSprints.js');
   const { useBoard } = await import('@/composables/useBoard.js');
-  useMeta().meta.value = { dir: '/w', columns, team: [], can_write: true };
+  useMeta().meta.value = { dir: '/w', columns, team: [], can_write: true, today };
   useSprints().sprints.value = sprints;
   useBoard().tickets.value = board;
   const { useConfirmDialog } = await import('@/composables/useConfirmDialog.js');
@@ -46,7 +54,10 @@ async function load(sprints, board = tickets) {
 }
 
 describe('starting a sprint', () => {
-  beforeEach(() => Object.values(api).forEach((fn) => fn.mockReset()));
+  beforeEach(() => {
+    Object.values(api).forEach((fn) => fn.mockReset());
+    served.today = '2026-11-02';
+  });
 
   it('sends one start for a double press, and is busy until the server answers', async () => {
     const { confirm, actions } = await load([next]);
@@ -55,6 +66,7 @@ describe('starting a sprint', () => {
     const first = actions(next);
     const second = actions(next);
     const pressed = first.start();
+    await asked(confirm);
     confirm.confirm();
     await Promise.resolve();
     await Promise.resolve();
@@ -73,6 +85,7 @@ describe('starting a sprint', () => {
     api.startSprint.mockRejectedValue(new Error('refused'));
     const { busy, start } = actions(next);
     const pressed = start();
+    await asked(confirm);
     confirm.confirm();
     await pressed;
     expect(busy.value).toBe(false);
@@ -81,6 +94,7 @@ describe('starting a sprint', () => {
   it('sends nothing when another sprint became active while it asked', async () => {
     const { confirm, actions } = await load([next]);
     const pressed = actions(next).start();
+    await asked(confirm);
     const { useSprints } = await import('@/composables/useSprints.js');
     useSprints().sprints.value = [now, next];
     confirm.confirm();
@@ -103,6 +117,7 @@ describe('starting a sprint', () => {
     const { startReason, start } = actions(next);
     expect(startReason.value).toBe('');
     const pressed = start();
+    await asked(confirm);
     confirm.confirm();
     await pressed;
     expect(api.startSprint).toHaveBeenCalledWith('SPRINT-0003');
@@ -114,6 +129,7 @@ describe('starting a sprint', () => {
 describe('the start confirmation', () => {
   beforeEach(() => {
     Object.values(api).forEach((fn) => fn.mockReset());
+    served.today = '2026-11-02';
     vi.useFakeTimers({ toFake: ['Date'] });
     vi.setSystemTime(new Date(2026, 10, 2, 9, 0));
   });
@@ -129,6 +145,7 @@ describe('the start confirmation', () => {
   it('sends nothing on Cancel', async () => {
     const { confirm, actions } = await load([next]);
     const pressed = actions(next).start();
+    await asked(confirm);
     confirm.cancel();
     await pressed;
     expect(api.startSprint).not.toHaveBeenCalled();
@@ -137,6 +154,7 @@ describe('the start confirmation', () => {
   it('asks with the sprint, its tickets and its dates, length and scope', async () => {
     const { confirm, actions } = await load([cart], cartTickets);
     const pressed = actions(cart).start();
+    await asked(confirm);
     const ask = confirm.request.value;
     expect(ask.title).toBe('Start SPRINT-0003?');
     expect(ask.action).toBe('Start sprint');
@@ -161,6 +179,7 @@ describe('the start confirmation', () => {
   it('shows today and two weeks on for an undated sprint with no tickets', async () => {
     const { confirm, actions } = await load([next], []);
     const pressed = actions(next).start();
+    await asked(confirm);
     const ask = confirm.request.value;
     expect(ask.message).toBe('It becomes the active sprint, committed to no tickets.');
     expect(ask.subject.text).toBe('');
@@ -178,14 +197,122 @@ describe('the start confirmation', () => {
     const began = { ...next, start: '2026-11-01', end: '2026-11-14' };
     const { confirm, actions } = await load([tomorrow]);
     const pressed = actions(tomorrow).start();
+    await asked(confirm);
     expect(confirm.request.value.subject.facts[0].note).toBe('Begins in 1 day');
     expect(confirm.request.value.subject.facts[1].value).toBe('1 day');
     confirm.cancel();
     await pressed;
     const again = actions(began).start();
+    await asked(confirm);
     expect(confirm.request.value.subject.facts[0]).toEqual({ label: 'Dates', value: 'Nov 1 to Nov 14' });
     confirm.cancel();
     await again;
+  });
+});
+
+describe('the start of a sprint with no start date', () => {
+  beforeEach(() => {
+    Object.values(api).forEach((fn) => fn.mockReset());
+    served.today = '2026-11-02';
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(new Date(2026, 10, 2, 9, 0));
+  });
+  afterEach(() => vi.useRealTimers());
+
+  const ending = (end) => ({ ...next, end });
+
+  it('blocks a sprint with no start whose end is before today', async () => {
+    const past = ending('2026-10-30');
+    const { confirm, actions } = await load([past], [], '2026-11-02');
+    const { startReason, start } = actions(past);
+    expect(startReason.value).toBe('Ends before it starts');
+    await start();
+    expect(confirm.request.value).toBeNull();
+    expect(api.startSprint).not.toHaveBeenCalled();
+  });
+
+  it('lets a sprint with no start end today', async () => {
+    const endsToday = ending('2026-11-02');
+    const { confirm, actions } = await load([endsToday], [], '2026-11-02');
+    const { startReason, start } = actions(endsToday);
+    expect(startReason.value).toBe('');
+    const pressed = start();
+    await asked(confirm);
+    expect(confirm.request.value.subject.facts[1].value).toBe('1 day');
+    confirm.cancel();
+    await pressed;
+  });
+
+  it("previews the server's today", async () => {
+    served.today = '2026-11-03';
+    const { confirm, actions } = await load([next], [], '2026-11-03');
+    const pressed = actions(next).start();
+    await asked(confirm);
+    expect(confirm.request.value.subject.facts[0]).toEqual({
+      label: 'Dates',
+      value: 'Nov 3 to Nov 16',
+      note: 'Set when it starts',
+    });
+    confirm.cancel();
+    await pressed;
+  });
+
+  it("reads the server's today again when Start is pressed", async () => {
+    served.today = '2026-11-03';
+    const { confirm, actions } = await load([next], [], '2026-11-02');
+    const pressed = actions(next).start();
+    await asked(confirm);
+    expect(confirm.request.value.subject.facts[0].value).toBe('Nov 3 to Nov 16');
+    confirm.cancel();
+    await pressed;
+  });
+
+  it('opens no dialog when the fresh today blocks the start', async () => {
+    served.today = '2026-11-02';
+    const past = ending('2026-10-31');
+    const { confirm, actions } = await load([past], [], '2026-10-30');
+    const { startReason, start } = actions(past);
+    expect(startReason.value).toBe('');
+    await start();
+    expect(confirm.request.value).toBeNull();
+    expect(api.startSprint).not.toHaveBeenCalled();
+    expect(startReason.value).toBe('Ends before it starts');
+  });
+
+  it('blocks a sprint whose end is before its start', async () => {
+    const inverted = { ...next, start: '2026-11-10', end: '2026-11-05' };
+    const { confirm, actions } = await load([inverted], [], '2026-11-02');
+    const { startReason, start } = actions(inverted);
+    expect(startReason.value).toBe('Ends before it starts');
+    await start();
+    expect(confirm.request.value).toBeNull();
+    expect(api.startSprint).not.toHaveBeenCalled();
+  });
+
+  it('asks with the last meta when the fetch fails', async () => {
+    getMeta.mockRejectedValueOnce(new Error('offline'));
+    const { confirm, actions } = await load([next], [], '2026-11-03');
+    const pressed = actions(next).start();
+    await asked(confirm);
+    expect(confirm.request.value.subject.facts[0].value).toBe('Nov 3 to Nov 16');
+    confirm.cancel();
+    await pressed;
+  });
+
+  it('opens one dialog for two presses during the fetch', async () => {
+    api.startSprint.mockResolvedValue({ code: 'SPRINT-0003', scope_points: 1 });
+    const { confirm, actions } = await load([next], []);
+    const first = actions(next).start();
+    const second = actions(next).start();
+    await asked(confirm);
+    confirm.confirm();
+    await Promise.all([first, second]);
+    expect(api.startSprint).toHaveBeenCalledTimes(1);
+  });
+
+  it("keeps the active sprint's reason first", async () => {
+    const { actions } = await load([now, ending('2026-10-30')], [], '2026-11-02');
+    expect(actions(ending('2026-10-30')).startReason.value).toBe('Complete SPRINT-0002 first');
   });
 });
 
