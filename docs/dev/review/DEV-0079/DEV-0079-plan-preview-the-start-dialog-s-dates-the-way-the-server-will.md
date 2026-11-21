@@ -148,7 +148,7 @@ So a sprint with no start and an end before today previews "Nov 2 to Oct 30" and
   - Failure seen: previews the server's today: expected "Nov 2 to Nov 15" to equal "Nov 3 to Nov 16", before the fix. Now passes.
   - Failure seen (review fixes): blocks a sprint whose end is before its start: `expect(startReason.value).toBe('Ends before it starts')` received '', with the block limited to sprints with no start. Now passes.
   - Failure seen (review fixes): asks with the last meta when the fetch fails: `expect(confirm.request.value).not.toBeNull()`, with the `catch` on `loadMeta(true)` removed and then restored. Now passes.
-- [ ] Failing test first, for the card and the chip:
+- [x] Failing test first, for the card and the chip:
 
   ```
   cd /storage/development/lioneil/diskette/web
@@ -159,16 +159,21 @@ So a sprint with no start and an end before today previews "Nov 2 to Oct 30" and
   - `counts the chip's days from the server's today` in `useSprintChip.test.js`: the same clock, meta and sprint: `days.text` reads "13 days left" and the label ends in ", 13 days left". Record Failure seen.
   - `keeps the last meta when the read on opening fails`: the meta set with `today: '2026-11-03'` and `getMeta` rejecting: after the chip opens, `days.text` still reads "13 days left" and no rejection is unhandled. Record Failure seen with the `catch` removed.
   - `reads the meta again when the details open`: the meta set with `today: '2026-11-03'` and `getMeta` answering `today: '2026-11-04'`: after the chip opens and the fetch answers, `days.text` reads "12 days left". Record Failure seen.
+  - Failure seen: counts the active sprint's days from the server's today: expected '14 days left' to be '13 days left', before the fix. Now passes.
+  - Failure seen: counts the chip's days from the server's today: expected '14 days left' to be '13 days left', before the fix. Now passes.
+  - Failure seen: reads the meta again when the details open: expected '14 days left' to be '12 days left', before the fix. Now passes.
+  - Failure seen: keeps the last meta when the read on opening fails: with the `catch` in `refreshToday` removed, vitest reports one unhandled rejection ("offline") and exits non-zero; restored, the file passes.
 - [x] Repro: the ticket's steps to reproduce, run again in Chrome on a scratch project: Start on a sprint with no start and an end before today is disabled with "Ends before it starts", and with the server under a time zone on another day the dialog shows the server's today.
   - at b898970, the guide's rehearsal in headless Chrome, server under `Etc/GMT+12` (Nov 20) and the machine on Nov 21: "Past end" (no start, end Nov 10) and "Inverted" (Dec 10 to Dec 5) show Start `aria-disabled` with the title and description "Ends before it starts", and a press opens no dialog; the menu item is disabled with the same tooltip, also in the 390 px bottom sheet.
 - [x] Happy path still works: a sprint with no dates previews today and 13 days on with "Set when it starts" and starts with those dates; a sprint with a start ahead shows "Begins in N days"; while another sprint is active the reason reads "Complete SPRINT-0002 first".
   - same run: "No dates" previews "Nov 20 to Dec 3", "Set when it starts", "14 days" (the server's day, the machine on Nov 21) and starts with start 2026-11-20, end 2026-12-03 in `diskette sprint list`; "Ahead" shows "Begins in 3 days"; with SPRINT-0002 active, "Past end" reads "Complete SPRINT-0002 first".
-- [ ] Repro, for the card and the chip: with the server a day off the machine, the chip and the card count the days left from the server's today.
-- [ ] Refused button hover, in headless Chrome on the guide's scratch project:
-  - Reproduced: at 754f090, hovering Start on "Past end" shows no tooltip; the button has `pointer-events: none` from `.button[aria-disabled='true']` in `Button.vue`.
-  - Re-tested: after the fix, hovering Start on "Past end" and on "Inverted" shows "Ends before it starts", and with a sprint active "Complete SPRINT-0002 first"; the button's look does not change on hover or press; a press opens no dialog; a refused BodyEditor tool still shows its title and no hover look.
+- [x ] Repro, for the card and the chip: with the server a day off the machine, the chip and the card count the days left from the server's today.
+  - at ea2e5e1, the guide's third drive in headless Chrome, server under `Etc/GMT+12` (Nov 20) and the machine on Nov 21: after SPRINT-0002 started for Nov 20 to Dec 3, the chip's name and title read "SPRINT-0002 No dates, 0 of 0 points, 13 days left", the card shows "13 days left", and the chip's details read "13 days left".
+- [x] Refused button hover, in headless Chrome on a scratch project:
+  - Reproduced: before the fix, hovering Start on "Past end" at /planning: `elementFromPoint` is a `div`, the button has `pointer-events: none` from `.button[aria-disabled='true']` in `Button.vue`, and the title "Ends before it starts" never shows.
+  - Re-tested: at 1ecc43f the Start button is under the mouse with the title "Ends before it starts"; its background, color, box-shadow, filter and `::before` opacity are the same at rest, hovered and pressed; a click opens no dialog; a refused BodyEditor tool ("Bulleted list") keeps its look and title on hover.
   - No practical test: happy-dom applies no CSS.
-- [ ] Regression test passes, with the card and the chip:
+- [x] Regression test passes, with the card, the chip and the button:
 
   ```
   cd /storage/development/lioneil/diskette
@@ -180,10 +185,11 @@ So a sprint with no start and an end before today previews "Nov 2 to Oct 30" and
   npm run build
   ```
   - at b898970: `go test -count=1 ./...` exit 0; vitest 175 files, 1800 tests passed; `npm run lint` exit 0; `npm run lint:rules` 247 pass, 0 fail; `npm run build` exit 0.
+  - at ea2e5e1: `gofmt -l .` empty; `go vet ./...`, `go build ./cmd/diskette` and `go test -count=1 ./...` exit 0; vitest 176 files, 1804 tests passed; `npm run lint` exit 0; `npm run lint:rules` 247 pass, 0 fail; `npm run build` exit 0.
 
 ## User Testing Guide
 
-*Rehearsed 2026-11-21: driven once at b898970 in headless Chrome with the server under `Etc/GMT+12`, 12 of 12 steps passing; steps 2 and 4 reworded (the menu shows the reason as a tooltip) and no step re-driven, since none broke. Step 8 added for the card and the chip, not yet driven.*
+*Rehearsed 2026-11-21: driven once at b898970 (12 of 12), then in full at 754f090 after the card and chip joined: step 8 reworded (the chip is an icon, named with its days) and steps 1, 3 and 9 failed on a build bug (a refused Start showed no tooltip on hover), fixed in `Button`; driven in full again at ea2e5e1, 13 of 13 steps passing.*
 *Needs you: nothing.*
 
 ### Setup
