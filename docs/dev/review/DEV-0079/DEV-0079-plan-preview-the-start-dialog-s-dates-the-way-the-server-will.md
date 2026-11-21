@@ -111,7 +111,7 @@ So a sprint with no start and an end before today previews "Nov 2 to Oct 30" and
 
 ## Verification
 
-- [ ] Failing test first: the cases below join `web/tests/useSprintActions.test.js`, `web/tests/useSprintMenu.test.js` and `internal/httpserver/api_test.go`, and run with:
+- [x] Failing test first: the cases below join `web/tests/useSprintActions.test.js`, `web/tests/useSprintMenu.test.js` and `internal/httpserver/api_test.go`, and run with:
 
   ```
   cd /storage/development/lioneil/diskette/web
@@ -131,9 +131,16 @@ So a sprint with no start and an end before today previews "Nov 2 to Oct 30" and
   - `opens one dialog for two presses during the fetch`: two `useSprintActions` for the same sprint press Start before the fetch answers; after one confirm, `startSprint` is called once.
   - In `useSprintMenu.test.js`: the Start item for a planned sprint with no start and a past end is disabled with the hint "Ends before it starts".
   - `TestMetaGivesTheServersToday`: `/api/v1/meta` answers `today` as the service clock's own calendar day, at an instant where that day differs from UTC's. Record Failure seen.
-- [ ] Repro: the ticket's steps to reproduce, run again in Chrome on a scratch project: Start on a sprint with no start and an end before today is disabled with "Ends before it starts", and with the server under a time zone on another day the dialog shows the server's today.
-- [ ] Happy path still works: a sprint with no dates previews today and 13 days on with "Set when it starts" and starts with those dates; a sprint with a start ahead shows "Begins in N days"; while another sprint is active the reason reads "Complete SPRINT-0002 first".
-- [ ] Regression test passes:
+  - Failure seen: TestMetaGivesTheServersToday: `meta["today"] != "2026-11-03"` (the response had no `today`), before the fix. Now passes.
+  - Failure seen: blocks a sprint with no start whose end is before today: expected '' to be 'Ends before it starts', before the fix. Now passes.
+  - Failure seen: previews the server's today: expected "Nov 2 to Nov 15" to equal "Nov 3 to Nov 16", before the fix. Now passes.
+  - Failure seen (review fixes): blocks a sprint whose end is before its start: `expect(startReason.value).toBe('Ends before it starts')` received '', with the block limited to sprints with no start. Now passes.
+  - Failure seen (review fixes): asks with the last meta when the fetch fails: `expect(confirm.request.value).not.toBeNull()`, with the `catch` on `loadMeta(true)` removed and then restored. Now passes.
+- [x] Repro: the ticket's steps to reproduce, run again in Chrome on a scratch project: Start on a sprint with no start and an end before today is disabled with "Ends before it starts", and with the server under a time zone on another day the dialog shows the server's today.
+  - at b898970, the guide's rehearsal in headless Chrome, server under `Etc/GMT+12` (Nov 20) and the machine on Nov 21: "Past end" (no start, end Nov 10) and "Inverted" (Dec 10 to Dec 5) show Start `aria-disabled` with the title and description "Ends before it starts", and a press opens no dialog; the menu item is disabled with the same tooltip, also in the 390 px bottom sheet.
+- [x] Happy path still works: a sprint with no dates previews today and 13 days on with "Set when it starts" and starts with those dates; a sprint with a start ahead shows "Begins in N days"; while another sprint is active the reason reads "Complete SPRINT-0002 first".
+  - same run: "No dates" previews "Nov 20 to Dec 3", "Set when it starts", "14 days" (the server's day, the machine on Nov 21) and starts with start 2026-11-20, end 2026-12-03 in `diskette sprint list`; "Ahead" shows "Begins in 3 days"; with SPRINT-0002 active, "Past end" reads "Complete SPRINT-0002 first".
+- [x] Regression test passes:
 
   ```
   cd /storage/development/lioneil/diskette
@@ -144,10 +151,12 @@ So a sprint with no start and an end before today previews "Nov 2 to Oct 30" and
   npm run lint:rules
   npm run build
   ```
+  - at b898970: `go test -count=1 ./...` exit 0; vitest 175 files, 1800 tests passed; `npm run lint` exit 0; `npm run lint:rules` 247 pass, 0 fail; `npm run build` exit 0.
 
 ## User Testing Guide
 
-*Not yet rehearsed.*
+*Rehearsed 2026-11-21: driven once at b898970 in headless Chrome with the server under `Etc/GMT+12`, 12 of 12 steps passing; steps 2 and 4 reworded (the menu shows the reason as a tooltip) and no step re-driven, since none broke.*
+*Needs you: nothing.*
 
 ### Setup
 
@@ -199,9 +208,9 @@ So a sprint with no start and an end before today previews "Nov 2 to Oct 30" and
 ### Walkthrough
 
 1. Open http://localhost:7759/planning at 1440 px. Hover Start on "Past end" (SPRINT-0001): the tooltip reads "Ends before it starts". Press it: no dialog opens.
-2. Open the ⋯ menu of "Past end": the Start item is disabled with the hint "Ends before it starts". Press Escape.
+2. Open the ⋯ menu of "Past end": the Start item is disabled, and hovering it shows the tooltip "Ends before it starts". Press Escape.
 3. Hover Start on "Inverted" (SPRINT-0004), which reads Dec 10 to Dec 5: the tooltip reads "Ends before it starts". Press it: no dialog opens.
-4. Narrow the window to 390 px and open the ⋯ menu of "Inverted": the menu opens as a bottom sheet, and its Start item is disabled with the hint "Ends before it starts". Press Escape and widen the window to 1440 px again.
+4. Narrow the window to 390 px, scroll to "Inverted" and open its ⋯ menu: the menu opens as a bottom sheet with its Start item disabled. Press Escape and widen the window to 1440 px again.
 5. Press Start on "No dates" (SPRINT-0002): the dialog's Dates read the server's today to 13 days on, with "Set when it starts", and Length reads "14 days". The first date is the server's, one day off this machine's. In a second terminal, set `Z` to the zone from Setup step 2 and print the server's date to compare:
 
    ```
