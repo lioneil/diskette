@@ -6,9 +6,10 @@ reporter: lioneil
 labels: [web]
 points: 5
 created: 2026-11-02T21:52:34+08:00
-updated: 2026-11-15T16:47:28+08:00
-links: {blocks: [DEV-0129], relates: [DEV-0082, DEV-0085, DEV-0057]}
+updated: 2026-11-21T09:45:27+08:00
+links: {blocks: [DEV-0129, DEV-0162], relates: [DEV-0082, DEV-0085, DEV-0057]}
 rank: 23526
+sprint: SPRINT-0006
 ---
 
 A Tickets page lists every ticket in the repository in one table that can be searched, filtered and sorted, including done tickets from closed sprints and, on request, archived ones. Requested by the user on 2026-11-02, who asked whether the board needs a Backlog page or a page showing every ticket.

@@ -6,12 +6,13 @@ reporter: lioneil
 labels: [web, components]
 points: 5
 created: 2026-11-20T19:16:41+08:00
-updated: 2026-11-20T19:17:11+08:00
+updated: 2026-11-21T09:42:47+08:00
+sprint: SPRINT-0006
 ---
 
 ### Summary
 
-Add the card family to `web/src/components/containers/`: `Card`, a `Sheet` with a border and the card radius, and `CardHeader`, `CardBody` and `CardFooter` for its parts, named and split as `Modal`, `ModalHeader`, `ModalBody` and `ModalFooter` are. Move every hand-built card onto them, with no visible change: `SettingsCard.vue`, `SprintGroup.vue` (its header is `PlanningGroupHeader.vue`), `BacklogGroup.vue`, `PlanningEpics.vue` (the `planning-epics-header` Flex), `KanbanColumn.vue` and the loading skeleton in `PlanningMainWindow.vue`.
+Add the card family to `web/src/components/containers/`: `Card`, a `Sheet` with a border and the card radius, and `CardHeader`, `CardBody` and `CardFooter` for its parts, named and split as `Modal`, `ModalHeader`, `ModalBody` and `ModalFooter` are. Move every hand-built card onto them, with no visible change: `SettingsCard.vue`, `SprintGroup.vue` (its header is `PlanningGroupHeader.vue`), `BacklogGroup.vue`, `EpicsCard.vue` (its header row is `EpicsHeader.vue`), `KanbanColumn.vue` and the loading skeleton in `PlanningMainWindow.vue`.
 
 ### Impact
 
