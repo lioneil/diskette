@@ -4,9 +4,9 @@ type: bug
 priority: Low
 reporter: lioneil
 labels: [web]
-points: 2
+points: 3
 created: 2026-11-02T13:19:34+08:00
-updated: 2026-11-21T08:16:00+08:00
+updated: 2026-11-21T08:35:01+08:00
 links: {relates: [DEV-0052]}
 sprint: SPRINT-0005
 rank: 22897
@@ -44,3 +44,4 @@ Low: the server refuses the bad start, and the one-day offset needs a time zone 
 - Suspected cause: the preview computes today in the browser, and nothing checks that the end is not before the start.
 - Expected fix: prefer the server's date, for example a `today` field on the meta endpoint, so the CLI, API and board agree. Fall back to blocking the start with a reason in `startReason` when the end is before the start, and leave the length out.
 - Related: DEV-0052.
+- Joined on 2026-11-21: the active sprint's days left, on the Planning page's card and in the app bar chip, count from the server's today too. With the server a day ahead, a sprint it had just started read one day more than it has. Points raised from 2 to 3.

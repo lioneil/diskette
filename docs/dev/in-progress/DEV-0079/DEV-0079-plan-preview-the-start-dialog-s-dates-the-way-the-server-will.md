@@ -1,8 +1,8 @@
 # Preview the Start dialog's dates the way the server will record them
 
-**Expected.** DEV-0052's spec, AC9, amended on 2026-11-21 by this bug: the Start dialog's dates and its "Begins in N days" count from the server's today, so the dialog shows the dates the start records. A planned sprint whose end is before its start, or before that today when it has no start, cannot start: Start is `aria-disabled`, its tooltip and the menu item's hint say "Ends before it starts", and a press opens no dialog. The review of this bug widened the block from sprints with no start: a sprint file edited by hand can end before it starts. The Decisions' Start button paragraph adds that the board reads today from the meta endpoint's `today` and reads the meta again when Start is pressed. The spec was silent on both, so it was amended.
+**Expected.** DEV-0052's spec, AC9, amended on 2026-11-21 by this bug: the Start dialog's dates and its "Begins in N days" count from the server's today, so the dialog shows the dates the start records. A planned sprint whose end is before its start, or before that today when it has no start, cannot start: Start is `aria-disabled`, its tooltip and the menu item's hint say "Ends before it starts", and a press opens no dialog. The review of this bug widened the block from sprints with no start: a sprint file edited by hand can end before it starts. The Decisions' Start button paragraph adds that the board reads today from the meta endpoint's `today` and reads the meta again when Start is pressed. The spec was silent on both, so it was amended. Joined on 2026-11-21: the active sprint's days left and pace tick, on the Planning page's card (DEV-0052's Decisions, Dates and days) and in the app bar chip (DEV-0033's Decisions, days left), count from the same server's today, and the chip reads the meta again when its details open and when the sprints reload. Both specs were amended.
 
-**Where.** `web/src/composables/useSprintActions.js` (`startReason`, `startFacts`, `start`), and the meta endpoint, which has no today: `internal/httpserver/api.go` (`meta`) and `internal/api/api.go` (`Meta`).
+**Where.** `web/src/composables/useSprintActions.js` (`startReason`, `startFacts`, `start`), `web/src/composables/useSprintGroup.js` (`days`), `web/src/composables/useSprintChip.js` (`today`, `show`, the `active` watcher), and the meta endpoint, which has no today: `internal/httpserver/api.go` (`meta`) and `internal/api/api.go` (`Meta`).
 
 ## Code grounding
 
@@ -18,7 +18,7 @@ Layers: the server's API and the web board change. The CLI and the MCP tools nee
   - Docs: JSDoc only; no wiki or README page lists the meta fields (searched `docs/wiki`, `README.md`).
 - Modify: `web/src/composables/useMeta.js`: a module-level computed `today`, `meta.value?.today ?? todayISO()`, the server's date with the browser's as the fallback while the meta has none, declared and returned beside `canWrite`, the value it mirrors as state derived from the meta. The `useMeta` doc comment's `@returns` gains it.
   - Reuse: `todayISO` from `useSprintDays` (`web/src/composables/useSprintDays.js`).
-  - Composable state: module level, as `canWrite` is. `useSprintGroup.js` and `useSprintChip.js` keep the browser's `todayISO` for the active sprint's days left; moving them is outside this bug.
+  - Composable state: module level, as `canWrite` is.
   - Tests: covered through `web/tests/useSprintActions.test.js`.
 - Modify: `web/src/composables/useSprintActions.js`:
   - Reads `today` and `loadMeta` from `useMeta` (`web/src/composables/useMeta.js`).
@@ -31,6 +31,14 @@ Layers: the server's API and the web board change. The CLI and the MCP tools nee
   - Shared defaults: `useSprintActions` has two callers, `SprintGroup.vue` (`:reason="startReason"` on the Start button) and `useSprintMenu.js` (`disabled` and `hint` from `startReason`); both show any reason string already, so neither changes.
   - Tests: `web/tests/useSprintActions.test.js` (extend), bug. The `getMeta` mock returns the meta the `load` helper sets (the same `columns`) plus a `today`, so the fetch on a press keeps the done column resolved. The tests that call `start()` and then `confirm.confirm()` at once wait for the dialog's request first, since the press now fetches before it asks.
 - Modify: `internal/httpserver/server_test.go` (`TestMetaDescribesTheProject`): pins `svc.Now` and expects `"today"` in the whole meta body it compares.
+- Modify: `web/src/composables/useSprintGroup.js` (`days`): `sprintDays(current, today.value)` with `today` from `useMeta`, in place of `todayISO()`. The computed then follows the meta, so a refetch moves the card to the new day.
+  - Reuse: `today` from `useMeta` (`web/src/composables/useMeta.js`), as `useSprintActions` reads it.
+  - Docs: the composable's doc comment says the days count from the server's today.
+  - Tests: `web/tests/useSprintGroup.test.js` (extend), bug.
+- Modify: `web/src/composables/useSprintChip.js`: the local `today` ref and its two `todayISO()` assignments go; `days` reads `today` from `useMeta`. `show` and the `active` watcher, the two places that read the browser's date again today, call `loadMeta(true)` with a `catch` that keeps the last meta, without awaiting it, so the details open at once and move to the new day when the meta answers. The comment above the old ref moves to the refetch.
+  - Reuse: `today` and `loadMeta` from `useMeta`; the press on Start in `useSprintActions` (`start`) refetches the same way.
+  - Composable state: none added.
+  - Tests: new `web/tests/useSprintChip.test.js`, bug: the chip's `days` and `label` count from the meta's `today`, and opening the details refetches the meta. The composable is run inside an `effectScope`, or mounted in a small host component as `web/tests/useSprintGroup.test.js` or the other composable tests do, whichever the existing tests use for a composable with `onScopeDispose`.
 - Test: `web/tests/useSprintMenu.test.js` (extend), peripheral: the Start item is disabled with the hint "Ends before it starts" for a planned sprint with no start and an end before the meta's today.
 
 Props, tier and composition, classes and events do not apply: no component, prop, class or event changes.
@@ -136,11 +144,22 @@ So a sprint with no start and an end before today previews "Nov 2 to Oct 30" and
   - Failure seen: previews the server's today: expected "Nov 2 to Nov 15" to equal "Nov 3 to Nov 16", before the fix. Now passes.
   - Failure seen (review fixes): blocks a sprint whose end is before its start: `expect(startReason.value).toBe('Ends before it starts')` received '', with the block limited to sprints with no start. Now passes.
   - Failure seen (review fixes): asks with the last meta when the fetch fails: `expect(confirm.request.value).not.toBeNull()`, with the `catch` on `loadMeta(true)` removed and then restored. Now passes.
+- [ ] Failing test first, for the card and the chip:
+
+  ```
+  cd /storage/development/lioneil/diskette/web
+  npx vitest run tests/useSprintGroup.test.js tests/useSprintChip.test.js
+  ```
+
+  - `counts the active sprint's days from the server's today` in `useSprintGroup.test.js`: the browser's clock at 2026-11-02 09:00, the meta's `today` `2026-11-03`, an active sprint 2026-11-03 to 2026-11-16: the days text reads "13 days left". Record Failure seen.
+  - `counts the chip's days from the server's today` in `useSprintChip.test.js`: the same clock, meta and sprint: `days.text` reads "13 days left" and the label ends in ", 13 days left". Record Failure seen.
+  - `reads the meta again when the details open`: the meta set with `today: '2026-11-03'` and `getMeta` answering `today: '2026-11-04'`: after the chip opens and the fetch answers, `days.text` reads "12 days left". Record Failure seen.
 - [x] Repro: the ticket's steps to reproduce, run again in Chrome on a scratch project: Start on a sprint with no start and an end before today is disabled with "Ends before it starts", and with the server under a time zone on another day the dialog shows the server's today.
   - at b898970, the guide's rehearsal in headless Chrome, server under `Etc/GMT+12` (Nov 20) and the machine on Nov 21: "Past end" (no start, end Nov 10) and "Inverted" (Dec 10 to Dec 5) show Start `aria-disabled` with the title and description "Ends before it starts", and a press opens no dialog; the menu item is disabled with the same tooltip, also in the 390 px bottom sheet.
 - [x] Happy path still works: a sprint with no dates previews today and 13 days on with "Set when it starts" and starts with those dates; a sprint with a start ahead shows "Begins in N days"; while another sprint is active the reason reads "Complete SPRINT-0002 first".
   - same run: "No dates" previews "Nov 20 to Dec 3", "Set when it starts", "14 days" (the server's day, the machine on Nov 21) and starts with start 2026-11-20, end 2026-12-03 in `diskette sprint list`; "Ahead" shows "Begins in 3 days"; with SPRINT-0002 active, "Past end" reads "Complete SPRINT-0002 first".
-- [x] Regression test passes:
+- [ ] Repro, for the card and the chip: with the server a day off the machine, the chip and the card count the days left from the server's today.
+- [ ] Regression test passes, with the card and the chip:
 
   ```
   cd /storage/development/lioneil/diskette
@@ -155,7 +174,7 @@ So a sprint with no start and an end before today previews "Nov 2 to Oct 30" and
 
 ## User Testing Guide
 
-*Rehearsed 2026-11-21: driven once at b898970 in headless Chrome with the server under `Etc/GMT+12`, 12 of 12 steps passing; steps 2 and 4 reworded (the menu shows the reason as a tooltip) and no step re-driven, since none broke.*
+*Rehearsed 2026-11-21: driven once at b898970 in headless Chrome with the server under `Etc/GMT+12`, 12 of 12 steps passing; steps 2 and 4 reworded (the menu shows the reason as a tooltip) and no step re-driven, since none broke. Step 8 added for the card and the chip, not yet driven.*
 *Needs you: nothing.*
 
 ### Setup
@@ -227,7 +246,8 @@ So a sprint with no start and an end before today previews "Nov 2 to Oct 30" and
    /storage/development/lioneil/diskette/diskette sprint list
    ```
 
-8. Hover Start on "Past end": with SPRINT-0002 active, the tooltip now reads "Complete SPRINT-0002 first".
+8. Read the days left of the sprint just started: the chip in the app bar reads "13d", and the "No dates" card's head reads "13 days left", both counted from the server's today (the machine's date would give one day off). Open the chip: its details read "13 days left". Press Escape.
+9. Hover Start on "Past end": with SPRINT-0002 active, the tooltip now reads "Complete SPRINT-0002 first".
 
 ### Cleanup
 
