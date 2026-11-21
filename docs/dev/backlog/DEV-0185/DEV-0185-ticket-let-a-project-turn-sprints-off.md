@@ -17,7 +17,7 @@ links: {blocks: [DEV-0162], relates: [DEV-0086]}
 
 ### Need / Pain / Gain
 
-DEV-0162 makes the board show only the active sprint's tickets, with an empty state and a Plan a sprint button while no sprint is active. A project that never plans sprints would then see no tickets on its board. The user asked on 2026-11-21 how such projects are supported, and chose a project setting in `.diskette/config.yml`, changed from the Settings modal. Nothing writes `config.yml` after `diskette init` today: `internal/config/config.go` reads it, and no route, command or tool changes it.
+DEV-0162 makes the board show only the active sprint's tickets, and every ticket under a banner with Plan a sprint and Turn off sprints while no sprint is active. A project that never plans sprints keeps its Kanban board, and the banner stays until sprints are turned off. The user chose on 2026-11-21 a project setting in `.diskette/config.yml`, changed from the Settings modal or from the banner's Turn off sprints button. Nothing writes `config.yml` after `diskette init` today: `internal/config/config.go` reads it, and no route, command or tool changes it.
 
 ### Business Value
 
@@ -79,7 +79,7 @@ The new command's `--help`, and the README's configuration section.
 
 ### Out of Scope
 
-- What the board shows with sprints off or on: DEV-0162, which reads this setting (every ticket when sprints are off; the active sprint, or its empty state with a "Use the board without sprints" button, when they are on).
+- What the board shows with sprints off or on, and the banner's Turn off sprints button: DEV-0162, which reads this setting (every ticket and no banner when sprints are off; the active sprint's tickets, or every ticket under the banner, when they are on).
 - Hiding the rest of the sprint UI when sprints are off (the Planning page's sprint groups, the app bar's sprint chip, the drawer's sprint field, the reports): a later ticket.
 
 ### Additional information
