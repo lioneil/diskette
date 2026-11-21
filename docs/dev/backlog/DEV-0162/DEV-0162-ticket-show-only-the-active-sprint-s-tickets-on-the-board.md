@@ -27,7 +27,7 @@ The board answers one question, what the active sprint holds and where each tick
 
 #### Settings entry
 
-None added. Open question: the Done lane's window preference (`useDoneWindow.js`, "sprint or days", stored in `web/src/preferences.js`) may lose its sprint choice once the board holds one sprint; decide in the design.
+The board follows the project's sprints setting, the "Use sprints" switch in Settings that DEV-0185 adds and stores in `.diskette/config.yml`: with sprints on, the board shows the active sprint's tickets; with sprints off, it shows every ticket, as it does today, and never the Plan a sprint empty state. Decided by the user on 2026-11-21, so a project without sprints still has a Kanban board. Open question: the Done lane's window preference (`useDoneWindow.js`, "sprint or days", stored in `web/src/preferences.js`) may lose its sprint choice once the board holds one sprint; decide in the design.
 
 #### Keyboard shortcut
 
@@ -55,11 +55,11 @@ At 390 px the empty state and its button fit the width with no sideways page scr
 
 #### Read-only board
 
-A viewer sees the active sprint's tickets, or the empty state with no Plan a sprint button (a viewer cannot plan) and a line that no sprint is active.
+A viewer sees the active sprint's tickets, or the empty state with neither button (a viewer can neither plan nor change the setting) and a line that no sprint is active.
 
 #### Empty, loading and error states
 
-No active sprint: the empty state "No active sprint" with "Plan a sprint to start working on the board." and the Plan a sprint button. An active sprint with no tickets: the lanes show their own empty copy, as today. A board URL that still carries `?sprint[0]=...` loads the active sprint and drops the parameter.
+No active sprint: the empty state "No active sprint" with "Plan a sprint to start working on the board.", the Plan a sprint button, and a second button, "Use the board without sprints", which turns the project's sprints setting off (DEV-0185) so the board shows every ticket. An active sprint with no tickets: the lanes show their own empty copy, as today. A board URL that still carries `?sprint[0]=...` loads the active sprint and drops the parameter.
 
 #### Live updates
 
@@ -88,3 +88,4 @@ The README's board section, and the keyboard shortcuts modal if a filter shortcu
 - Design: the mockup is approved before the build (Components and styling).
 - Related: DEV-0086 (the Tickets page) should ship first or with this ticket, since this one removes the board's view of every ticket. Code that reads the board's sprint filter today: `useBoardFilters.js`, `useSprintFilter.js`, `SprintDetails.vue`, `useTicketView.js`, `useTicketBreadcrumbs.js`, `useDoneLane.js`, `useDoneWindow.js`, `useDrawerShortcuts.js`, `useShortcutTable.js`, `useSprintDialog.js`.
 - Open questions: the Done lane's sprint or days window (Settings entry); whether a ticket in no sprint that is in progress has anywhere to show besides the Tickets page.
+- Decided on 2026-11-21: a project that does not use sprints turns them off with DEV-0185's setting, and the board then shows every ticket. DEV-0185 blocks this ticket.
