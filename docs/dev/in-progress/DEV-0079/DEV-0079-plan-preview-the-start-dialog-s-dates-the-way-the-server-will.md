@@ -201,7 +201,8 @@ So a sprint with no start and an end before today previews "Nov 2 to Oct 30" and
 1. Open http://localhost:7759/planning at 1440 px. Hover Start on "Past end" (SPRINT-0001): the tooltip reads "Ends before it starts". Press it: no dialog opens.
 2. Open the ⋯ menu of "Past end": the Start item is disabled with the hint "Ends before it starts". Press Escape.
 3. Hover Start on "Inverted" (SPRINT-0004), which reads Dec 10 to Dec 5: the tooltip reads "Ends before it starts". Press it: no dialog opens.
-4. Press Start on "No dates" (SPRINT-0002): the dialog's Dates read the server's today to 13 days on, with "Set when it starts", and Length reads "14 days". The first date is the server's, one day off this machine's. In a second terminal, set `Z` to the zone from Setup step 2 and print the server's date to compare:
+4. Narrow the window to 390 px and open the ⋯ menu of "Inverted": the menu opens as a bottom sheet, and its Start item is disabled with the hint "Ends before it starts". Press Escape and widen the window to 1440 px again.
+5. Press Start on "No dates" (SPRINT-0002): the dialog's Dates read the server's today to 13 days on, with "Set when it starts", and Length reads "14 days". The first date is the server's, one day off this machine's. In a second terminal, set `Z` to the zone from Setup step 2 and print the server's date to compare:
 
    ```
    Z=Etc/GMT+12
@@ -209,16 +210,15 @@ So a sprint with no start and an end before today previews "Nov 2 to Oct 30" and
    ```
 
    Press Cancel.
-5. Press Start on "Ahead" (SPRINT-0003): the Dates note reads "Begins in 3 days". Press Cancel.
-6. Press Start on "No dates" again and press Start sprint: the toast reads "Started SPRINT-0002, 0 points committed" and the group moves to the top. In the second terminal, check that the start it recorded is the date step 4 showed:
+6. Press Start on "Ahead" (SPRINT-0003): the Dates note reads "Begins in 3 days". Press Cancel.
+7. Press Start on "No dates" again and press Start sprint: the toast reads "Started SPRINT-0002, 0 points committed" and the group moves to the top. In the second terminal, check that the start it recorded is the date step 5 showed:
 
    ```
    cd /tmp/start-dates
    /storage/development/lioneil/diskette/diskette sprint list
    ```
 
-7. Hover Start on "Past end": with SPRINT-0002 active, the tooltip now reads "Complete SPRINT-0002 first".
-8. Narrow the window to 390 px and open the ⋯ menu of "Inverted": the menu opens as a bottom sheet, and its Start item is disabled with the hint "Ends before it starts". Press Escape.
+8. Hover Start on "Past end": with SPRINT-0002 active, the tooltip now reads "Complete SPRINT-0002 first".
 
 ### Cleanup
 
