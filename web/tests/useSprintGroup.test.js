@@ -1,5 +1,5 @@
 // @vitest-environment happy-dom
-import { beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { useBoard } from '@/composables/useBoard.js';
 import { useMeta } from '@/composables/useMeta.js';
 import { useSprintDays } from '@/composables/useSprintDays.js';
@@ -52,5 +52,19 @@ describe('a sprint group', () => {
     expect(active.days.value.text).toBe('Ends today');
     const planned = useSprintGroup({ code: 'S', state: 'planned', start: today, end: today });
     expect(planned.days.value).toEqual({ text: '', short: '', late: false, pace: null });
+  });
+
+  describe('with the browser a day behind the server', () => {
+    beforeEach(() => {
+      vi.useFakeTimers({ toFake: ['Date'] });
+      vi.setSystemTime(new Date(2026, 10, 2, 9, 0));
+    });
+    afterEach(() => vi.useRealTimers());
+
+    it("counts the active sprint's days from the server's today", () => {
+      useMeta().meta.value = { columns: [], today: '2026-11-03' };
+      const { days } = useSprintGroup({ code: 'S', state: 'active', start: '2026-11-03', end: '2026-11-16' });
+      expect(days.value.text).toBe('13 days left');
+    });
   });
 });
