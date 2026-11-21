@@ -10,7 +10,7 @@ import (
 )
 
 // meta describes the project, its columns and team, me, which is null when whoami would fail, the kinds of document
-// its tickets have, and whether the asking board may change tickets.
+// its tickets have, whether the asking board may change tickets, and the server's date.
 func (s *Server) meta(w http.ResponseWriter, r *http.Request) {
 	s.read(w, func() (any, error) {
 		cfg := s.svc.Config()
