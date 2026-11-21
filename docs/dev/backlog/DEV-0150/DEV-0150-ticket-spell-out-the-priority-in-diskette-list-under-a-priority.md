@@ -6,6 +6,7 @@ reporter: lioneil
 points: 1
 created: 2026-11-09T22:33:27+08:00
 updated: 2026-11-09T22:33:27+08:00
+rank: 144384
 ---
 
 `diskette list` prints the priority as a bare number under a one-letter `P` header, and a reader took it for story points. The user reported it from an agent's note: "I took the 2 from the P column of diskette list, assuming it was points. That column is actually the priority, and 2 means High."

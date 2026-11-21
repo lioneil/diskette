@@ -9,6 +9,7 @@ created: 2026-11-12T12:07:08+08:00
 updated: 2026-11-15T16:48:57+08:00
 due: 2026-11-15
 resolved: 2026-11-15T16:48:57+08:00
+rank: 148480
 ---
 
 Recheck the story point rates against SPRINT-0004, as the note at the end of `docs/wiki/work/story-points.md` asks, and decide how rework on a ticket after its estimate is counted. Take it up in SPRINT-0004's retro on 2026-11-15, or before SPRINT-0005 starts on 2026-11-16. Requested by the user on 2026-11-12.

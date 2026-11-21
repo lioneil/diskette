@@ -8,6 +8,7 @@ points: 3
 created: 2026-11-16T23:51:16+08:00
 updated: 2026-11-16T23:51:16+08:00
 links: {relates: [DEV-0146, DEV-0114]}
+rank: 156672
 ---
 
 ### Goal

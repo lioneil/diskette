@@ -9,6 +9,7 @@ created: 2026-11-11T11:50:30+08:00
 updated: 2026-11-11T20:10:20+08:00
 links: {blocks: [DEV-0153]}
 resolved: 2026-11-11T20:10:20+08:00
+rank: 146432
 ---
 
 Float the drawer's fields card at the top right of the description so the text runs under it, and run the card across under the title on a narrow drawer and while the description is being edited, in place of the side column that DEV-0063 built (`PageBody` in `ItemDetail.vue`). From option A of DEV-0063's placement mockup, with option B as the narrow layout, approved on 2026-11-11.

@@ -8,6 +8,7 @@ points: 5
 created: 2026-11-14T23:23:20+08:00
 updated: 2026-11-14T23:23:52+08:00
 parent: DEV-0157
+rank: 153600
 ---
 
 A button in the app bar opens a menu of every board this machine serves: each project's name and key, its folder, its address with the port, and whether it is open to the network, with Open, Copy link and Stop. Requested by the user on 2026-11-14. Blocked by DEV-0158, whose registry of running boards the menu reads.

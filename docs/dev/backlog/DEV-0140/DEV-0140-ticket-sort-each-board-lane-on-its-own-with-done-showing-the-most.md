@@ -7,6 +7,7 @@ labels: [web]
 points: 3
 created: 2026-11-07T21:38:09+08:00
 updated: 2026-11-07T21:38:09+08:00
+rank: 142336
 ---
 
 Give each board lane its own sort, chosen from the lane's header, while the tickets keep the one `rank:` order the files hold. The Done lane sorts by most recently done by default, so the newest finished work is at the top. Requested by the user on 2026-11-07.

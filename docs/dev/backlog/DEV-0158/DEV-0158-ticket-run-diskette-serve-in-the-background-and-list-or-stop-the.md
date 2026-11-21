@@ -9,6 +9,7 @@ created: 2026-11-14T23:23:20+08:00
 updated: 2026-11-14T23:23:52+08:00
 parent: DEV-0157
 links: {blocks: [DEV-0159]}
+rank: 152576
 ---
 
 `diskette serve --background` starts a project's board and gives the terminal back, printing the address it took; `diskette serve list` shows every board running on this machine with its project, folder, address and port; `diskette serve stop` stops one or all of them. Requested by the user on 2026-11-14. Blocked by DEV-0126: a board started in the background cannot be asked for another port, so it rolls to the next free one.

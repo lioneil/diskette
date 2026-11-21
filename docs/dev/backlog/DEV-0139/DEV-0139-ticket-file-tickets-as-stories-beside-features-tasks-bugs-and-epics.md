@@ -7,6 +7,7 @@ labels: [web, cli]
 points: 3
 created: 2026-11-07T01:08:17+08:00
 updated: 2026-11-07T01:08:17+08:00
+rank: 141312
 ---
 
 Add `story` as a ticket type beside `feature`, `task`, `bug` and `epic`, so a team that works in Scrum or Kanban can file user stories under epics the way Jira and similar trackers do. Requested by the user on 2026-11-07: the tracker goes to full parity with Agile and Kanban workflows, whether or not this repository uses every part.

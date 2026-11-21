@@ -9,6 +9,7 @@ points: 2
 created: 2026-11-17T10:53:33+08:00
 updated: 2026-11-21T09:45:22+08:00
 sprint: SPRINT-0006
+rank: 158720
 ---
 
 ### Description
