@@ -1,6 +1,6 @@
 # Preview the Start dialog's dates the way the server will record them
 
-**Expected.** DEV-0052's spec, AC9, amended on 2026-11-21 by this bug: the Start dialog's dates and its "Begins in N days" count from the server's today, so the dialog shows the dates the start records. A planned sprint with no start whose end is before that today cannot start: Start is `aria-disabled`, its tooltip and the menu item's hint say "Ends before it starts", and a press opens no dialog. The Decisions' Start button paragraph adds that the board reads today from the meta endpoint's `today` and reads the meta again when Start is pressed. The spec was silent on both, so it was amended.
+**Expected.** DEV-0052's spec, AC9, amended on 2026-11-21 by this bug: the Start dialog's dates and its "Begins in N days" count from the server's today, so the dialog shows the dates the start records. A planned sprint whose end is before its start, or before that today when it has no start, cannot start: Start is `aria-disabled`, its tooltip and the menu item's hint say "Ends before it starts", and a press opens no dialog. The review of this bug widened the block from sprints with no start: a sprint file edited by hand can end before it starts. The Decisions' Start button paragraph adds that the board reads today from the meta endpoint's `today` and reads the meta again when Start is pressed. The spec was silent on both, so it was amended.
 
 **Where.** `web/src/composables/useSprintActions.js` (`startReason`, `startFacts`, `start`), and the meta endpoint, which has no today: `internal/httpserver/api.go` (`meta`) and `internal/api/api.go` (`Meta`).
 
@@ -16,16 +16,21 @@ Layers: the server's API and the web board change. The CLI and the MCP tools nee
   - Tests: a new `TestMetaGivesTheServersToday` in `internal/httpserver/api_test.go`: with `svc.Now` set to 2026-11-03 06:00 in a zone 14 hours east of UTC, which is still Nov 2 in UTC, `/api/v1/meta` answers `"today": "2026-11-03"`, the server's own calendar day.
 - Modify: `web/src/api/meta.js` (the `Meta` typedef): gains `@property {string} today - The server's date as YYYY-MM-DD, the day a sprint start fills in.`
   - Docs: JSDoc only; no wiki or README page lists the meta fields (searched `docs/wiki`, `README.md`).
+- Modify: `web/src/composables/useMeta.js`: a module-level computed `today`, `meta.value?.today ?? todayISO()`, the server's date with the browser's as the fallback while the meta has none, declared and returned beside `canWrite`, the value it mirrors as state derived from the meta. The `useMeta` doc comment's `@returns` gains it.
+  - Reuse: `todayISO` from `useSprintDays` (`web/src/composables/useSprintDays.js`).
+  - Composable state: module level, as `canWrite` is. `useSprintGroup.js` and `useSprintChip.js` keep the browser's `todayISO` for the active sprint's days left; moving them is outside this bug.
+  - Tests: covered through `web/tests/useSprintActions.test.js`.
 - Modify: `web/src/composables/useSprintActions.js`:
-  - A `today` function inside the composable: `meta.value?.today || todayISO()`, the server's date with the browser's as the fallback while the meta has none. `meta` and `loadMeta` come from `useMeta` (`web/src/composables/useMeta.js`).
-  - `startReason`: after the active-sprint reason, returns `'Ends before it starts'` when the sprint has no `start`, has an `end`, and `daysBetween(today(), end) < 0`. The active-sprint reason keeps precedence. No other reason is added: the server refuses an end before a set start on every write (`internal/domain/sprints.go`, `CreateSprint` and `EditSprint`), so a sprint with both dates is never inverted.
-  - `startFacts`: reads `today()` in place of `todayISO()`.
+  - Reads `today` and `loadMeta` from `useMeta` (`web/src/composables/useMeta.js`).
+  - `startReason`: after the active-sprint reason, returns `'Ends before it starts'` when the sprint has an `end` and `daysBetween(start || today, end) < 0`, the same check `StartSprint` makes after it fills an unset start. The active-sprint reason keeps precedence. `CreateSprint` and `EditSprint` (`internal/domain/sprints.go`) refuse an end before a set start, but a sprint file edited by hand can hold one, and `diskette check` accepts it.
+  - `startFacts`: reads `today.value` in place of `todayISO()`.
   - `start`: after the existing `if (startReason.value || busy.value) return;`, awaits `loadMeta(true)` with a `catch` that keeps the last meta (a failed fetch leaves `meta` as it was, `fetchMeta` in `useMeta.js`), then returns when `startReason.value` is set, before `ask`. Because a stale `today` can only be earlier than the server's real date, a reason can only appear after the fetch, never disappear. A second press while the fetch runs opens one dialog: `ask` settles the earlier request with false (`web/src/composables/useConfirmDialog.js`, `ask`).
   - The doc comment of `useSprintActions` and of `startFacts` say the dates count from the server's today, fetched again on a press, and that an end before it blocks the start.
   - Reuse: `todayISO`, `daysBetween` and `addDays` from `useSprintDays` (`web/src/composables/useSprintDays.js`), already destructured. The `useSprintChip` composable (`web/src/composables/useSprintChip.js`) reads its `today` again when its details open, the same rule as reading the meta again on a press.
   - Composable state: none added; `pending` stays module level. Storage: none. Icons: none.
   - Shared defaults: `useSprintActions` has two callers, `SprintGroup.vue` (`:reason="startReason"` on the Start button) and `useSprintMenu.js` (`disabled` and `hint` from `startReason`); both show any reason string already, so neither changes.
   - Tests: `web/tests/useSprintActions.test.js` (extend), bug. The `getMeta` mock returns the meta the `load` helper sets (the same `columns`) plus a `today`, so the fetch on a press keeps the done column resolved. The tests that call `start()` and then `confirm.confirm()` at once wait for the dialog's request first, since the press now fetches before it asks.
+- Modify: `internal/httpserver/server_test.go` (`TestMetaDescribesTheProject`): pins `svc.Now` and expects `"today"` in the whole meta body it compares.
 - Test: `web/tests/useSprintMenu.test.js` (extend), peripheral: the Start item is disabled with the hint "Ends before it starts" for a planned sprint with no start and an end before the meta's today.
 
 Props, tier and composition, classes and events do not apply: no component, prop, class or event changes.
@@ -74,22 +79,27 @@ So a sprint with no start and an end before today previews "Nov 2 to Oct 30" and
   m := api.Meta{..., CanWrite: s.canWrite(r), Today: s.svc.Now().Format("2006-01-02")}
   ```
 
+- Web, `useMeta.js`: a module-level `today` beside `canWrite`, returned by `useMeta`:
+
+  ```js
+  const today = computed(() => meta.value?.today ?? todayISO());
+  ```
+
 - Web, `useSprintActions.js`:
 
   ```js
-  const { meta, loadMeta } = useMeta();
-  const today = () => meta.value?.today || todayISO();
+  const { today, loadMeta } = useMeta();
 
   const startReason = computed(() => {
     const planned = toValue(sprint);
     const other = active.value;
     if (other && other.code !== planned.code) return `Complete ${other.code} first`;
-    if (!planned.start && planned.end && daysBetween(today(), planned.end) < 0) return 'Ends before it starts';
+    if (planned.end && daysBetween(planned.start || today.value, planned.end) < 0) return 'Ends before it starts';
     return '';
   });
   ```
 
-  `startFacts` reads `today()`. `start` fetches the meta before it asks:
+  `startFacts` reads `today.value`. `start` fetches the meta before it asks:
 
   ```js
   const start = async () => {
@@ -116,6 +126,9 @@ So a sprint with no start and an end before today previews "Nov 2 to Oct 30" and
   - `reads the server's today again when Start is pressed`: the meta set with `today: '2026-11-02'` and the `getMeta` mock answering `today: '2026-11-03'`: the Dates fact reads "Nov 3 to Nov 16".
   - `opens no dialog when the fresh today blocks the start`: the meta set with `today: '2026-10-30'`, the mock answering `today: '2026-11-02'`, a sprint with no start and `end: '2026-10-31'`: `start()` opens no dialog, and `startReason` then reads "Ends before it starts".
   - `keeps the active sprint's reason first`: an active sprint and a planned one with no start and a past end: the reason is "Complete SPRINT-0002 first".
+  - `blocks a sprint whose end is before its start`: the meta's `today` is `2026-11-02`, a planned sprint with `start: '2026-11-10'` and `end: '2026-11-05'`: `startReason` is "Ends before it starts", and `start()` opens no dialog and sends nothing. Record Failure seen.
+  - `asks with the last meta when the fetch fails`: the meta set with `today: '2026-11-03'` and the `getMeta` mock rejecting: `start()` still opens the dialog, with the Dates fact "Nov 3 to Nov 16". Record Failure seen with the `catch` on `loadMeta` removed.
+  - `opens one dialog for two presses during the fetch`: two `useSprintActions` for the same sprint press Start before the fetch answers; after one confirm, `startSprint` is called once.
   - In `useSprintMenu.test.js`: the Start item for a planned sprint with no start and a past end is disabled with the hint "Ends before it starts".
   - `TestMetaGivesTheServersToday`: `/api/v1/meta` answers `today` as the service clock's own calendar day, at an instant where that day differs from UTC's. Record Failure seen.
 - [ ] Repro: the ticket's steps to reproduce, run again in Chrome on a scratch project: Start on a sprint with no start and an end before today is disabled with "Ends before it starts", and with the server under a time zone on another day the dialog shows the server's today.
@@ -131,3 +144,86 @@ So a sprint with no start and an end before today previews "Nov 2 to Oct 30" and
   npm run lint:rules
   npm run build
   ```
+
+## User Testing Guide
+
+*Not yet rehearsed.*
+
+### Setup
+
+1. Build the branch:
+
+   ```
+   cd /storage/development/lioneil/diskette
+   make build
+   ```
+
+2. Pick a time zone for the server that is on another calendar day than this machine. Print this machine's date and the date in two far zones:
+
+   ```
+   date +%F
+   TZ=Etc/GMT+12 date +%F
+   TZ=Etc/GMT-14 date +%F
+   ```
+
+   Use the zone whose date differs from the first line as `Z` (from midnight to 8 pm Manila time it is `Etc/GMT+12`, from 6 pm to midnight `Etc/GMT-14`):
+
+   ```
+   Z=Etc/GMT+12
+   ```
+
+3. Make a scratch project with four planned sprints: one with no start and an end before today, one with no dates, one starting three days after the server's today, and one whose file is edited by hand to end before it starts:
+
+   ```
+   rm -rf /tmp/start-dates
+   mkdir /tmp/start-dates
+   cd /tmp/start-dates
+   git init -q
+   D=/storage/development/lioneil/diskette/diskette
+   $D init --key ST --name Start
+   $D new "First"
+   $D sprint new "Past end" --end 2026-11-10
+   $D sprint new "No dates"
+   $D sprint new "Ahead" --start $(TZ=$Z date -d '+3 days' +%F)
+   $D sprint add SPRINT-0002 ST-0001
+   $D sprint new "Inverted" --start 2026-12-10 --end 2026-12-20
+   sed -i 's/^end: .*/end: 2026-12-05/' docs/dev/sprints/SPRINT-0004-inverted.md
+   ```
+
+4. Run the board in the foreground under that zone (Ctrl+C stops it):
+
+   ```
+   TZ=$Z $D serve --port 7759
+   ```
+
+### Walkthrough
+
+1. Open http://localhost:7759/planning at 1440 px. Hover Start on "Past end" (SPRINT-0001): the tooltip reads "Ends before it starts". Press it: no dialog opens.
+2. Open the ⋯ menu of "Past end": the Start item is disabled with the hint "Ends before it starts". Press Escape.
+3. Hover Start on "Inverted" (SPRINT-0004), which reads Dec 10 to Dec 5: the tooltip reads "Ends before it starts". Press it: no dialog opens.
+4. Press Start on "No dates" (SPRINT-0002): the dialog's Dates read the server's today to 13 days on, with "Set when it starts", and Length reads "14 days". The first date is the server's, one day off this machine's. In a second terminal, set `Z` to the zone from Setup step 2 and print the server's date to compare:
+
+   ```
+   Z=Etc/GMT+12
+   TZ=$Z date '+%b %-d'
+   ```
+
+   Press Cancel.
+5. Press Start on "Ahead" (SPRINT-0003): the Dates note reads "Begins in 3 days". Press Cancel.
+6. Press Start on "No dates" again and press Start sprint: the toast reads "Started SPRINT-0002, 0 points committed" and the group moves to the top. In the second terminal, check that the start it recorded is the date step 4 showed:
+
+   ```
+   cd /tmp/start-dates
+   /storage/development/lioneil/diskette/diskette sprint list
+   ```
+
+7. Hover Start on "Past end": with SPRINT-0002 active, the tooltip now reads "Complete SPRINT-0002 first".
+8. Narrow the window to 390 px and open the ⋯ menu of "Inverted": the menu opens as a bottom sheet, and its Start item is disabled with the hint "Ends before it starts". Press Escape.
+
+### Cleanup
+
+1. Stop the server with Ctrl+C and run:
+
+   ```
+   rm -rf /tmp/start-dates
+   ```
