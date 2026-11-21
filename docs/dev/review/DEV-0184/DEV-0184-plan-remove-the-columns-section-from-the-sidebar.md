@@ -178,7 +178,10 @@ One slice: the section moves to its own component, the sidebar drops it, and the
 
 - [x] **Unit** · `web/tests/SidebarColumns.test.js`: Todo isolated on the board offers "Show every column"; on the Planning page it offers "Show only Todo". `web/tests/Sidebar.test.js`: no `nav[aria-label="Columns"]` and no "Columns" text on `/board` and `/planning`; the Board row's count reads 3 for three tickets and an epic in two columns.
 - [x] **Feature** · N/A: the web board has no feature or end-to-end suite; the User Testing Guide drives the sidebar in a real browser.
-- [ ] **Verification** · The ticket's Done when: the sidebar shows no Columns label or rows at 1440 px and in the 390 px sheet and the Board row shows its count (User Testing Guide steps 1 to 6); `SidebarColumns.vue` holds the section, nothing mounts it, and its test passes (`grep -rln "SidebarColumns" web/src` prints nothing, and `npx vitest run tests/SidebarColumns.test.js` passes); `npm test`, `npm run lint`, `npm run lint:rules` and `npm run build` pass in `web/` (Task 2 Step 5).
+- [x] **Verification** · The ticket's Done when: the sidebar shows no Columns label or rows at 1440 px and in the 390 px sheet and the Board row shows its count (User Testing Guide steps 1 to 6); `SidebarColumns.vue` holds the section, nothing mounts it, and its test passes (`grep -rln "SidebarColumns" web/src` prints nothing, and `npx vitest run tests/SidebarColumns.test.js` passes); `npm test`, `npm run lint`, `npm run lint:rules` and `npm run build` pass in `web/` (Task 2 Step 5).
+  - Sidebar at 1440 px and in the 390 px sheet: pass (guide steps 1 to 6 driven in headless Chrome 157 on 2026-11-21; no Columns label or rows, Board reads 3, no sideways scroll at 390 px).
+  - `SidebarColumns.vue` unmounted and tested: pass (`grep -rln SidebarColumns web/src` printed nothing; its 2 tests pass).
+  - Checks: pass (`npm test` 177 files and 1807 tests; `npm run lint`, `npm run lint:rules` 247 pass and `npm run build` exit 0).
 
 ##### Manual
 
@@ -186,6 +189,7 @@ N/A: the User Testing Guide below is this phase's browser check, and the Done wh
 
 ## User Testing Guide
 
+*Rehearsed 2026-11-21: driven once in headless Chrome 157, 1 step's wording corrected from what the drive showed; no step broke.*
 *Needs you: nothing.*
 
 ### Setup
@@ -222,7 +226,7 @@ N/A: the User Testing Guide below is this phase's browser check, and the Done wh
 1. Open http://127.0.0.1:7799/board in Chrome at a window 1440 px wide.
 2. Expect the sidebar to show, from the top: Board with the count 3, Planning, the Coming Soon™ label over Reports, Wiki and Chat, and the identity button at the foot. No Columns label and no column rows.
 3. Click Planning. Expect the same sidebar, with Planning marked as the current page and still no Columns section.
-4. Click the identity button at the foot of the sidebar to open Settings, choose Dark under Theme, and close Settings. Expect the same rows, with nothing out of place.
+4. Click the identity button at the foot of the sidebar (in this scratch project it reads "No identity set") to open Settings, choose Dark under Theme, and close Settings. Expect the same rows, with nothing out of place.
 5. Narrow the window to 390 px wide (DevTools device toolbar) and open the sidebar sheet with the "Toggle sidebar" button at the left of the page header. Expect the sheet to show Board with its count, Planning and the Coming Soon™ rows, no Columns section, and no sideways page scroll.
 6. Tap Board in the sheet. Expect the sheet to close and the board to show its lanes.
 
