@@ -23,7 +23,7 @@ make hooks
 
 Estimate tickets on the Fibonacci scale: 1, 2, 3, 5, 8 or 13. At 8, look for natural breaking points and split the ticket, or accept the 8 when it does not divide cleanly. At 13, break the ticket down before starting it. The details are in `docs/wiki/work/story-points.md`.
 
-Points are a relative size; hours only plan capacity. With agents, one point is about 30 minutes of joint time (agent work plus the user's reviews), so an 8 is about 4 hours. Without agents it is 1 to 2 hours, so an 8 is one to two days. SPRINT-0004 measured the agent rate on feature work; SPRINT-0003's migration work ran at about half of it.
+Points are a relative size of the perceived implementation effort, of which time is one aspect; hours only plan capacity. With agents, one point is about 30 minutes of joint time (agent work plus the user's reviews), so an 8 is about 4 hours. Without agents it is 1 to 2 hours, so an 8 is one to two days. SPRINT-0004 measured the agent rate on feature work; SPRINT-0003's migration work ran at about half of it.
 
 Raise a ticket's points on the day work joins it or it reopens, to the size of the whole work. When that rework would take it past 8, file the rework as its own ticket.
 
@@ -39,7 +39,7 @@ A design the user started or approved (the decisions, the mockup, the shapes) co
 
 ## Lessons for agent briefs
 
-Each line comes from a regression a final review or the user caught. Every implementation brief includes them.
+Each line comes from a regression a final review or the user caught. Every implementation brief includes them, and the lessons under Briefs and premises, Tests and Testing guides in `docs/wiki/work/retro-lessons.md`.
 
 - A new `Flex` or `Grid` that replaces markup with no gap passes `gap="none"`: `makeLayoutProps` defaults `gap` to `default` (12 px).
 - When a shared default changes, update every caller that spelled out the old value, and check every caller that relied on it.

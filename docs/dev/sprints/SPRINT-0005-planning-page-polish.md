@@ -50,7 +50,7 @@ Add epics: keep them out of sprints and the Planning page's rows, show them and 
 
 ## Retro
 
-Held 2026-11-21. The sprint closed a day early with all 16 tickets and 89 points done, and nothing carried over. The lessons are in `docs/wiki/work/retro-lessons.md`.
+Held 2026-11-21. The sprint's end moved from 2026-11-20 to 2026-11-22 because the user's day job left less time that week, and it closed on 2026-11-21, one day past its first end, with all 16 tickets and 89 points done and nothing carried over. The lessons are in `docs/wiki/work/retro-lessons.md`.
 
 ### The numbers
 

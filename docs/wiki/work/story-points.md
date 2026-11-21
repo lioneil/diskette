@@ -10,7 +10,7 @@ Points are set with `diskette new --points N` or `diskette edit`, and the sprint
 
 ## Hours per point
 
-Points are a relative size: estimate a ticket against other tickets. Hours only plan a sprint's capacity.
+Points are a relative size of a ticket's perceived implementation effort: estimate a ticket against other tickets. Time is one aspect of that effort, and the hours below only plan a sprint's capacity.
 
 | Points | With agents (agent work and the user's reviews) | Without agents |
 |---|---|---|
@@ -27,8 +27,9 @@ The without-agents column is the user's own estimate, set on 2026-11-15: an 8 su
 |---|---|---|---|---|---|---|
 | SPRINT-0003 | style guide migration | 12.94 | about 11 | 91 | 0.26 | 2026-11-08 |
 | SPRINT-0004 | features and bugs | 21.77 | 7.92 | 59 | 0.50 | 2026-11-15 |
+| SPRINT-0005 | features and bugs | 25.20 | about 9.3 | 88 | 0.39 | 2026-11-21 |
 
-The scale uses SPRINT-0004's 0.50, since feature work is what sprints hold from now on. Both figures are floors: the clock was stopped during some background agent work in SPRINT-0003, and in SPRINT-0004 five tickets (11 points) and one rework pull request were never logged. Small tickets vary most: SPRINT-0004's 2-point tickets ran from 0.19 to 2.40 agent hours each.
+The scale uses SPRINT-0004's 0.50, since feature work is what sprints hold from now on; SPRINT-0005's 0.39 left it unchanged. Both figures are floors: the clock was stopped during some background agent work in SPRINT-0003, and in SPRINT-0004 five tickets (11 points) and one rework pull request were never logged. Small tickets vary most: SPRINT-0004's 2-point tickets ran from 0.19 to 2.40 agent hours each.
 
 ## Rework
 
@@ -44,4 +45,6 @@ Sprints are one week, with about 45 points committed:
 - About 75% of a day goes to ticket work, which leaves 60.
 - Work found during a sprint added 37% to SPRINT-0003's commitment and 30% to SPRINT-0004's, about a third, which leaves about 45.
 
-Take 1 point off for each hour under 40 the user can give the week. SPRINT-0004 committed 90 points and finished 70 in seven days, with 29.68 joint hours logged for 59 of them; SPRINT-0005 is the first sprint planned against this figure.
+Take 1 point off for each hour under 40 the user can give the week. SPRINT-0004 committed 90 points and finished 70 in seven days, with 29.68 joint hours logged for 59 of them. SPRINT-0005, the first sprint planned against this figure, committed 38 points and finished 89, with about 34.5 joint hours for 88 of them; its end moved two days later because the user's day job left less time that week, and it closed one day past its first end.
+
+diskette is a side project worked in the time a day job leaves, and that time changes from week to week. The capacity stays at about 45 points when a sprint finishes more, so a busy week still fits it.
