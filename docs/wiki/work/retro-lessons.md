@@ -11,7 +11,7 @@ What the sprint retros taught, grouped by the part of the work each lesson chang
 ## Estimating
 
 - **Re-point a UI ticket once its mockup and shape are approved.** The rounds before building are where its size shows: DEV-0063 went from 3 to 8, DEV-0130 from 5 to 8 and DEV-0141 from 3 to 5, and each was raised only at close. (SPRINT-0004)
-- **Raise a ticket's points on the day work joins it or it reopens.** DEV-0071 gained two components, DEV-0072 two defects and DEV-0073 a second race, each at its first points, and DEV-0063 kept about 5 points of rework within its 8. `story-points.md` has the rule. (SPRINT-0004)
+- **Raise a ticket's points on the day work joins it or it reopens.** DEV-0071 gained two components, DEV-0072 two defects and DEV-0073 a second race, each at its first points, and DEV-0063 kept about 5 points of rework within its 8. `story-points.md` has the rule. In SPRINT-0005 re-estimates on 10 tickets gave 35 of the sprint's 51 points of growth, and DEV-0114 went from 5 to 13 after it started when the collapsing sections and the epic header joined it; past 8, that work is its own ticket. (SPRINT-0004, SPRINT-0005)
 - **Audit a sweep or close-out ticket's code before pointing it.** "Follow icons.md" was a sweep of 73 call sites, and a "close out" ticket had none of its work done. (SPRINT-0003)
 
 ## Designing
@@ -24,9 +24,22 @@ What the sprint retros taught, grouped by the part of the work each lesson chang
 - **Prove a claim about a library by running it** with the version the repo pins, before a spec or plan depends on it. DEV-0155's spec said a Mermaid diagram's own theme ignores the board's `themeVariables`; Mermaid 12.2.0 applies them. (SPRINT-0004)
 - **A claim that the code already does something cites the file and function.** DEV-0117's spec said popovers already paused shortcuts, and they did not. (SPRINT-0003)
 - **A brief lists every visible change the user approved,** and any other visible difference is a regression. This recurred in SPRINT-0004 on DEV-0064, DEV-0130, DEV-0152 and DEV-0153. (SPRINT-0003, SPRINT-0004)
+- **A brief that adds a shortcut, an overlay or a focus move lists the overlay cases to try:** the key pressed while a sheet, a modal or the drawer is already open, where focus goes when the overlay closes, and Tab out of its last control. happy-dom shows none of them. SPRINT-0005's reviews found six such defects on four tickets: "/" opened a search behind the open Epics sheet (DEV-0146, DEV-0175), Shift+N opened a modal over the sheet and the sheet's focus trap took Tab from it (DEV-0146), closing the sheet lost focus (DEV-0175), Tab out through the clear button left an empty search open (DEV-0178), and focus moved only after the server answered a menu move (DEV-0037). (SPRINT-0005)
+- **A premise that a value cannot occur names what refuses it in the files.** The commands refuse values a hand edit can still write, and `diskette check` accepts them. DEV-0079's plan said a sprint with both dates is never inverted because `CreateSprint` and `EditSprint` refuse it; a sprint file edited by hand ended before it started, the board previewed "-4 days", and the server refused the start. (SPRINT-0005)
+
+## Tests
+
+- **Show every new test fails without the code it covers, branches included.** Break the line, run the test, watch it fail, and restore the line: a guard, a `catch`, a boundary and a wiring binding each get that run, and the report records it. On 10 of 16 SPRINT-0005 tickets the final review found a test that passed with its code broken, or a branch with no test: a mocked router that never navigated (DEV-0076), a `>` to `>=` boundary (DEV-0144), two port tests (DEV-0126), a failed-fetch `catch` (DEV-0079), and wiring tests on DEV-0037, DEV-0060, DEV-0160, DEV-0175, DEV-0176 and DEV-0178. (SPRINT-0005)
+
+## Testing guides
+
+- **Write a guide's expected text from the running build.** Rehearsals corrected guides on 8 of 13 tickets, most of them for text the guide predicted: 6 of DEV-0126's 7 steps had the wrong ports and error lines, 4 of DEV-0160's steps were wrong, and DEV-0079's step 8 quoted a "13d" the icon-only chip never draws. Drive the build once while writing the guide, and copy what it shows. (SPRINT-0005)
+- **A rehearsal checks a hover the way a pointer does:** move a real mouse event onto the element and check that the element under the pointer (`document.elementFromPoint`) is the one with the `title`. DEV-0079's first rehearsal read the `title` attribute and passed a tooltip that never showed, because `Button` gave every `aria-disabled` button `pointer-events: none`; the second rehearsal found it after two reviews and the suite had passed it. (SPRINT-0005)
+- **Mark a drag step as needing the user, and give it a keyboard path where the board has one.** The rehearsals drove no SortableJS or HTML5 drag: DEV-0145's step 7 and DEV-0148's steps 2, 4, 6 and 12 became the user's steps. (SPRINT-0005)
 
 ## What to keep
 
-- **One Opus whole-ticket review per ticket.** It found a defect the tests had passed on 13 of the 16 tickets it reviewed in SPRINT-0004, and on nearly every ticket in SPRINT-0003.
+- **One Opus whole-ticket review per ticket.** It found a defect the tests had passed on 14 of 16 tickets in SPRINT-0005, 13 of 16 in SPRINT-0004, and nearly every ticket in SPRINT-0003.
 - **Plan a bug from its root cause first.** DEV-0075 and DEV-0077 took about 0.3 agent hours each, with one implementer, one review and one fix wave. (SPRINT-0004)
 - **Reproduce a browser defect in a real browser.** DEV-0072's focus on a card in a collapsed lane passed in happy-dom and failed in headless Chrome. (SPRINT-0004)
+- **Specify a ticket in full before it starts.** DEV-0176 (8 points in 0.95 agent hours, its server work in four dispatches of 1 to 2 minutes) and DEV-0144 (2 points in 0.40 hours) had complete specs and independent tasks at filing. (SPRINT-0005)
