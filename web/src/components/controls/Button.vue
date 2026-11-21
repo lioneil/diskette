@@ -97,6 +97,8 @@ const sizeClasses = {
 .button[aria-disabled='true'] {
   opacity: 0.45;
   cursor: default;
+}
+.button:disabled {
   pointer-events: none;
 }
 .button-x-small {
@@ -147,11 +149,11 @@ const sizeClasses = {
   opacity: 0;
   transition: opacity var(--dur-fast) var(--ease);
 }
-.button:active,
-.button:not([aria-busy='true']):active::before {
+.button:not([aria-disabled='true']):active,
+.button:not([aria-disabled='true']):not([aria-busy='true']):active::before {
   transition-duration: 0s;
 }
-.button:not([aria-busy='true']):active::before {
+.button:not([aria-disabled='true']):not([aria-busy='true']):active::before {
   opacity: 1;
 }
 /* An active default button borrows the accent, as toggles do; solid has its own rule below */
@@ -166,7 +168,7 @@ const sizeClasses = {
   background: var(--color);
   color: var(--on-color);
 }
-.button-variant-solid:hover {
+.button-variant-solid:not([aria-disabled='true']):hover {
   filter: var(--hover-filter);
 }
 .button-variant-solid:not([data-color='default'])[aria-pressed='true']::before {
@@ -179,8 +181,8 @@ const sizeClasses = {
   border-color: var(--border-strong);
   color: var(--text);
 }
-.button-variant-solid[data-color='default']:hover,
-.button-variant-solid[data-color='default']:active,
+.button-variant-solid[data-color='default']:not([aria-disabled='true']):hover,
+.button-variant-solid[data-color='default']:not([aria-disabled='true']):active,
 .button-variant-solid[data-color='default'][aria-pressed='true'] {
   filter: none;
   border-color: var(--accent);
@@ -198,8 +200,8 @@ const sizeClasses = {
   background: var(--color-tint);
   color: color-mix(in srgb, var(--color-label) 70%, var(--text));
 }
-.button-variant-soft:hover,
-.button-variant-soft:active,
+.button-variant-soft:not([aria-disabled='true']):hover,
+.button-variant-soft:not([aria-disabled='true']):active,
 .button-variant-soft[aria-pressed='true'] {
   background: var(--color-tint-hover);
 }
@@ -211,8 +213,8 @@ const sizeClasses = {
   border-color: var(--color);
   color: var(--color);
 }
-.button-variant-outline:hover,
-.button-variant-outline:active,
+.button-variant-outline:not([aria-disabled='true']):hover,
+.button-variant-outline:not([aria-disabled='true']):active,
 .button-variant-outline[aria-pressed='true'] {
   background: var(--color-tint);
 }
@@ -225,8 +227,8 @@ const sizeClasses = {
   border-color: var(--border-strong);
   color: var(--text);
 }
-.button-variant-outline[data-color='default']:hover,
-.button-variant-outline[data-color='default']:active,
+.button-variant-outline[data-color='default']:not([aria-disabled='true']):hover,
+.button-variant-outline[data-color='default']:not([aria-disabled='true']):active,
 .button-variant-outline[data-color='default'][aria-pressed='true'] {
   border-color: var(--accent);
   background: var(--accent-soft);
@@ -238,8 +240,8 @@ const sizeClasses = {
 .button-variant-ghost {
   color: var(--color-label);
 }
-.button-variant-ghost:hover,
-.button-variant-ghost:active,
+.button-variant-ghost:not([aria-disabled='true']):hover,
+.button-variant-ghost:not([aria-disabled='true']):active,
 .button-variant-ghost[aria-pressed='true'] {
   background: var(--color-tint);
   color: var(--color);
@@ -253,9 +255,9 @@ const sizeClasses = {
   color: var(--color);
   opacity: 0.62;
 }
-.button-variant-plain:hover,
+.button-variant-plain:not([aria-disabled='true']):hover,
 .button-variant-plain:focus-visible,
-.button-variant-plain:active,
+.button-variant-plain:not([aria-disabled='true']):active,
 .button-variant-plain[aria-pressed='true'] {
   opacity: 1;
 }
@@ -267,12 +269,12 @@ const sizeClasses = {
   opacity: 0.28;
 }
 /* Depressed: a segmented toggle's look, outside the variant set. Quiet until hovered, and a pressed one is sunk in with the accent label */
-.button-depressed:not([aria-pressed='true']):hover,
-.button-depressed:not([aria-pressed='true']):active {
+.button-depressed:not([aria-pressed='true']):not([aria-disabled='true']):hover,
+.button-depressed:not([aria-pressed='true']):not([aria-disabled='true']):active {
   background: var(--hover);
   color: var(--text);
 }
-.button-depressed:not([aria-pressed='true']):hover {
+.button-depressed:not([aria-pressed='true']):not([aria-disabled='true']):hover {
   box-shadow: 0 1px 4px rgba(0, 0, 0, 0.15);
 }
 .button-depressed[aria-pressed='true'] {

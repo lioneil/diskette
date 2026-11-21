@@ -308,25 +308,14 @@ const conflicted = computed(() => session.state.value === 'conflict');
   }
 }
 /* The frame and toolbar classes lift these above Button's own rules for the same properties. The corner and the instant
-   hover keep the tools as they were; a disabled tool takes pointer events back so its title shows on hover, and stays
-   inert because the toolbar's mousedown handler keeps focus and run ignores it. It carries aria-disabled in place
-   of the disabled attribute, which would swallow the mouse events that keep focus in the text. */
+   hover keep the tools as they were. A disabled tool carries aria-disabled in place of the disabled attribute, which
+   would swallow the mouse events that keep focus in the text, and stays inert because the toolbar's mousedown handler
+   keeps focus and run ignores it. */
 .body-editor-frame .body-editor-toolbar .body-editor-tool {
   width: 30px;
   height: 30px;
   border-radius: var(--radius-control);
   transition-duration: var(--dur-instant);
-}
-.body-editor-frame .body-editor-toolbar .body-editor-tool[aria-disabled='true'] {
-  pointer-events: auto;
-}
-.body-editor-frame .body-editor-toolbar .body-editor-tool[aria-disabled='true']:hover,
-.body-editor-frame .body-editor-toolbar .body-editor-tool[aria-disabled='true']:active {
-  background: transparent;
-  color: var(--text-dim);
-}
-.body-editor-frame .body-editor-toolbar .body-editor-tool[aria-disabled='true']::before {
-  display: none;
 }
 .body-editor-segment {
   margin-left: auto;
