@@ -59,7 +59,7 @@ One slice: the section moves to its own component, the sidebar drops it, and the
 - Consumes: `useColumnNavigation(): { columns: ComputedRef<Column[]>, total: ComputedRef<number>, countOf: (name: string) => number, isolated: (name: string) => boolean, isOpeningAll: (name: string) => boolean, goTo: (name: string) => Promise<void> }` from `web/src/composables/useColumnNavigation.js`; `useBoard(): { columnDot: (name: string) => string, columnTitle: (name: string) => string, ... }` from `web/src/composables/useBoard.js`.
 - Produces: the default export of `web/src/components/sidebar/SidebarColumns.vue`, a component with no props and no emits.
 
-- [ ] **Step 1: Write the test.** Create `web/tests/SidebarColumns.test.js` from `web/tests/Sidebar.test.js` as it is on the branch: the same `// @vitest-environment happy-dom` line, the same `vue-router` mock (`useRoute` returns the hoisted reactive `route`, `useRouter` returns `{ push: () => {} }`, `RouterLink` renders `null`), the same `mount(path)` that clears `localStorage`, sets `useMeta().meta.value = { dir: '/w', columns: [{ name: 'todo' }, { name: 'done' }] }` and calls `useBoardView().isolateColumn('todo')`, except that it imports `@/components/sidebar/SidebarColumns.vue` and renders that. Keep the `todoTitle` helper that reads `nav[aria-label="Columns"] a` and its `title`. The `describe` is `'SidebarColumns tooltip'` with the two cases:
+- [x] **Step 1: Write the test.** Create `web/tests/SidebarColumns.test.js` from `web/tests/Sidebar.test.js` as it is on the branch: the same `// @vitest-environment happy-dom` line, the same `vue-router` mock (`useRoute` returns the hoisted reactive `route`, `useRouter` returns `{ push: () => {} }`, `RouterLink` renders `null`), the same `mount(path)` that clears `localStorage`, sets `useMeta().meta.value = { dir: '/w', columns: [{ name: 'todo' }, { name: 'done' }] }` and calls `useBoardView().isolateColumn('todo')`, except that it imports `@/components/sidebar/SidebarColumns.vue` and renders that. Keep the `todoTitle` helper that reads `nav[aria-label="Columns"] a` and its `title`. The `describe` is `'SidebarColumns tooltip'` with the two cases:
 
   ```
   it('offers to show every column on the board')            mount('/board')    -> todoTitle() is 'Show every column'
@@ -68,7 +68,7 @@ One slice: the section moves to its own component, the sidebar drops it, and the
 
   The comment over `mount` reads `// Mounts the Columns section with the Todo lane isolated, on the given path.`
 
-- [ ] **Step 2: Run it, watch it fail.**
+- [x] **Step 2: Run it, watch it fail.**
 
   ```
   cd /storage/development/lioneil/diskette/web
@@ -77,15 +77,15 @@ One slice: the section moves to its own component, the sidebar drops it, and the
 
   Expect a failure to resolve `@/components/sidebar/SidebarColumns.vue`. That is a missing-file error, so the test's power to fail is shown in Step 4.
 
-- [ ] **Step 3: Implement.** Create `web/src/components/sidebar/SidebarColumns.vue`. Script: import `Flex`, `SectionLabel`, `StatusDot`, `NavRow`, `useBoard` and `useColumnNavigation` from the same paths `Sidebar.vue` uses; `const { columnDot, columnTitle } = useBoard();` and `const { columns, countOf, isolated, isOpeningAll, goTo } = useColumnNavigation();`, with a JSDoc block above them: `The sidebar's Columns section: a label over one row per column the board shows, with its ticket count. A row leaves its column alone on the board, or shows every column again when it already stands alone. Nothing mounts it.` Template: one root `<Flex direction="column" gap="x-small">` holding the `SectionLabel` (class `sidebar-columns-section-label`) and the `Flex tag="nav" direction="column" gap="x-small" aria-label="Columns"` block moved verbatim from `Sidebar.vue`, with the `StatusDot` class renamed to `sidebar-columns-status-dot`. Scoped style:
+- [x] **Step 3: Implement.** Create `web/src/components/sidebar/SidebarColumns.vue`. Script: import `Flex`, `SectionLabel`, `StatusDot`, `NavRow`, `useBoard` and `useColumnNavigation` from the same paths `Sidebar.vue` uses; `const { columnDot, columnTitle } = useBoard();` and `const { columns, countOf, isolated, isOpeningAll, goTo } = useColumnNavigation();`, with a JSDoc block above them: `The sidebar's Columns section: a label over one row per column the board shows, with its ticket count. A row collapses every other lane so its column stands alone. On the board, a row whose column already stands alone opens every lane again.` Template: one root `<Flex direction="column" gap="x-small">` holding the `SectionLabel` (class `sidebar-columns-section-label`) and the `Flex tag="nav" direction="column" gap="x-small" aria-label="Columns"` block moved verbatim from `Sidebar.vue`, with the `StatusDot` class renamed to `sidebar-columns-status-dot`. Scoped style:
 
   ```
   .sidebar-columns-section-label { padding: 16px 10px 4px; }
   .sidebar-columns-status-dot { margin: 0 4px; }
   ```
 
-- [ ] **Step 4: Run it, watch it pass, then show it can fail.** Run the Step 2 command and expect 2 passed. Then in `SidebarColumns.vue` swap the two strings of the row's `:title` ternary, run again and expect both tests to fail on their `toBe`, and restore the line. Run once more and expect 2 passed. Record the failing run in the report.
-- [ ] **Step 5: Lint the new component.**
+- [x] **Step 4: Run it, watch it pass, then show it can fail.** Run the Step 2 command and expect 2 passed. Then in `SidebarColumns.vue` swap the two strings of the row's `:title` ternary, run again and expect both tests to fail on their `toBe`, and restore the line. Run once more and expect 2 passed. Record the failing run in the report.
+- [x] **Step 5: Lint the new component.**
 
   ```
   cd /storage/development/lioneil/diskette/web
@@ -94,7 +94,7 @@ One slice: the section moves to its own component, the sidebar drops it, and the
   ```
 
   Expect no output from either. If a rule reports the component because nothing mounts it, stop the task, delete `SidebarColumns.vue` and `SidebarColumns.test.js`, and carry on with Task 2 alone; the report names the rule and its message.
-- [ ] **Step 6: Commit.** `refactor(web): move the sidebar's Columns section into its own component`
+- [x] **Step 6: Commit.** `refactor(web): move the sidebar's Columns section into its own component`
 
 ### Task 2: Take the section out of Sidebar.vue
 
@@ -111,7 +111,7 @@ One slice: the section moves to its own component, the sidebar drops it, and the
 - Consumes: `useColumnNavigation(): { total: ComputedRef<number>, ... }` from `web/src/composables/useColumnNavigation.js`; `useBoard(): { tickets: Ref<Ticket[]>, ... }` from `web/src/composables/useBoard.js`, used only by the test to seed tickets.
 - Produces: nothing new.
 
-- [ ] **Step 1: Rewrite the test.** In `web/tests/Sidebar.test.js`:
+- [x] **Step 1: Rewrite the test.** In `web/tests/Sidebar.test.js`:
   - The `vue-router` mock's `RouterLink` renders an anchor with its default slot, so the Board row and its count are in the DOM. The factory becomes async to get `h`:
 
     ```
@@ -138,10 +138,11 @@ One slice: the section moves to its own component, the sidebar drops it, and the
       { code: 'ABC-0001', column: 'todo', type: 'task' },
       { code: 'ABC-0002', column: 'todo', type: 'bug' },
       { code: 'ABC-0003', column: 'done', type: 'feature' },
+      { code: 'ABC-0004', column: 'done', type: 'epic' },
     ];
     ```
 
-    Its comment reads `// Mounts the sidebar with three tickets in two columns, on the given path.`
+    Its comment reads `// Mounts the sidebar with three tickets and an epic in two columns, on the given path.` The epic is there because the board hides epics by default, so a Board row bound to the raw ticket count would read 4.
   - The `todoTitle` helper and the two tooltip tests leave. The `describe` is `'Sidebar'` with three cases:
 
     ```
@@ -150,7 +151,7 @@ One slice: the section moves to its own component, the sidebar drops it, and the
     it('counts the board tickets on the Board row')     mount('/board')    -> root.querySelector('a[href="/board"] .nav-row-count')?.textContent is '3'
     ```
 
-- [ ] **Step 2: Run it, watch it fail.**
+- [x] **Step 2: Run it, watch it fail.**
 
   ```
   cd /storage/development/lioneil/diskette/web
@@ -158,9 +159,9 @@ One slice: the section moves to its own component, the sidebar drops it, and the
   ```
 
   Expect the two "draws no Columns section" tests to fail on the `toBeNull` assertion, and the count test to pass. Record the failure lines as `Failure seen:` in the report.
-- [ ] **Step 3: Implement.** In `web/src/components/sidebar/Sidebar.vue`: delete the `<SectionLabel class="sidebar-section-label">Columns</SectionLabel>` line and the `<Flex tag="nav" direction="column" gap="x-small" aria-label="Columns">` block under it; change `const { columns, total, countOf, isolated, isOpeningAll, goTo } = useColumnNavigation();` to `const { total } = useColumnNavigation();`; delete `const { columnDot, columnTitle } = useBoard();`, `import { useBoard } from '@/composables/useBoard.js';` and `import StatusDot from '@/components/feedback/StatusDot.vue';`; delete the `.sidebar-status-dot { margin: 0 4px; }` rule. Leave everything else as it is.
-- [ ] **Step 4: Run it, watch it pass, then show the count test can fail.** Run the Step 2 command and expect 3 passed. Then remove `:count="total"` from the Board `NavRow`, run again and expect the count test to fail, and restore the attribute. Run once more and expect 3 passed. Record the failing run in the report.
-- [ ] **Step 5: Run the full checks.**
+- [x] **Step 3: Implement.** In `web/src/components/sidebar/Sidebar.vue`: delete the `<SectionLabel class="sidebar-section-label">Columns</SectionLabel>` line and the `<Flex tag="nav" direction="column" gap="x-small" aria-label="Columns">` block under it; change `const { columns, total, countOf, isolated, isOpeningAll, goTo } = useColumnNavigation();` to `const { total } = useColumnNavigation();`; delete `const { columnDot, columnTitle } = useBoard();`, `import { useBoard } from '@/composables/useBoard.js';` and `import StatusDot from '@/components/feedback/StatusDot.vue';`; delete the `.sidebar-status-dot { margin: 0 4px; }` rule. Leave everything else as it is.
+- [x] **Step 4: Run it, watch it pass, then show the count test can fail.** Run the Step 2 command and expect 3 passed. Then remove `:count="total"` from the Board `NavRow`, run again and expect the count test to fail, and restore the attribute. Run once more and expect 3 passed. Record the failing run in the report.
+- [x] **Step 5: Run the full checks.**
 
   ```
   cd /storage/development/lioneil/diskette/web
@@ -171,13 +172,13 @@ One slice: the section moves to its own component, the sidebar drops it, and the
   ```
 
   Expect each to exit 0, with no failed test and no lint output.
-- [ ] **Step 6: Commit.** `feat(web): remove the Columns section from the sidebar`
+- [x] **Step 6: Commit.** `feat(web): remove the Columns section from the sidebar`
 
 ### Testing
 
-- [ ] **Unit** · `web/tests/SidebarColumns.test.js`: Todo isolated on the board offers "Show every column"; on the Planning page it offers "Show only Todo". `web/tests/Sidebar.test.js`: no `nav[aria-label="Columns"]` and no "Columns" text on `/board` and `/planning`; the Board row's count reads 3 for three tickets in two columns.
-- [ ] **Feature** · N/A: the web board has no feature or end-to-end suite; the User Testing Guide drives the sidebar in a real browser.
-- [ ] **Verification** · The ticket's Done when: the sidebar shows no Columns label or rows at 1440 px and in the 390 px sheet and the Board row shows its count (User Testing Guide steps 1 to 6); `SidebarColumns.vue` holds the section, nothing mounts it, and its test passes (`grep -rn "SidebarColumns" web/src` prints only the file's own path, and `npx vitest run tests/SidebarColumns.test.js` passes); `npm test`, `npm run lint`, `npm run lint:rules` and `npm run build` pass in `web/` (Task 2 Step 5).
+- [x] **Unit** · `web/tests/SidebarColumns.test.js`: Todo isolated on the board offers "Show every column"; on the Planning page it offers "Show only Todo". `web/tests/Sidebar.test.js`: no `nav[aria-label="Columns"]` and no "Columns" text on `/board` and `/planning`; the Board row's count reads 3 for three tickets and an epic in two columns.
+- [x] **Feature** · N/A: the web board has no feature or end-to-end suite; the User Testing Guide drives the sidebar in a real browser.
+- [ ] **Verification** · The ticket's Done when: the sidebar shows no Columns label or rows at 1440 px and in the 390 px sheet and the Board row shows its count (User Testing Guide steps 1 to 6); `SidebarColumns.vue` holds the section, nothing mounts it, and its test passes (`grep -rln "SidebarColumns" web/src` prints nothing, and `npx vitest run tests/SidebarColumns.test.js` passes); `npm test`, `npm run lint`, `npm run lint:rules` and `npm run build` pass in `web/` (Task 2 Step 5).
 
 ##### Manual
 
