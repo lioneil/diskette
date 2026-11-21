@@ -8,6 +8,18 @@ Tickets are estimated in points from the Fibonacci sequence: 1, 2, 3, 5, 8 or 13
 
 Points are set with `diskette new --points N` or `diskette edit`, and the sprint totals in `diskette sprint show` add them up.
 
+## Reference tickets
+
+Size a new ticket against these done tickets, whose points at close matched their estimate:
+
+| Points | Ticket | The work |
+|---|---|---|
+| 1 | DEV-0076 | A bug with its cause known: picking an isolated column from the Planning page turned the isolation off. One composable's decision and one sidebar binding. |
+| 2 | DEV-0144 | An active sprint's start made editable: one server rule, reached from the CLI, MCP, the API and the Edit sprint dialog's Start field, fully specified at filing. |
+| 3 | DEV-0085 | A search field that narrows the Planning page's sprints and Backlog by code or title, as the board's search does. |
+| 5 | DEV-0178 | The board's search as a button that turns the page header into a search field, type glyphs in the Type menu and an empty state for the filter menus, after a mockup round. |
+| 8 | DEV-0176 | Tickets under several keys in one project: the keys in the config, codes minted under each, and the key choice in the CLI, MCP, the API and the New ticket modal. |
+
 ## Hours per point
 
 Points are a relative size of a ticket's perceived implementation effort: estimate a ticket against other tickets. Time is one aspect of that effort, and the hours below only plan a sprint's capacity.
