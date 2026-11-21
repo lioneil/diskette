@@ -1,6 +1,6 @@
 # Preview the Start dialog's dates the way the server will record them
 
-**Expected.** DEV-0052's spec, AC9, amended on 2026-11-21 by this bug: the Start dialog's dates and its "Begins in N days" count from the server's today, so the dialog shows the dates the start records. A planned sprint whose end is before its start, or before that today when it has no start, cannot start: Start is `aria-disabled`, its tooltip and the menu item's hint say "Ends before it starts", and a press opens no dialog. The review of this bug widened the block from sprints with no start: a sprint file edited by hand can end before it starts. The Decisions' Start button paragraph adds that the board reads today from the meta endpoint's `today` and reads the meta again when Start is pressed. The spec was silent on both, so it was amended. Joined on 2026-11-21: the active sprint's days left and pace tick, on the Planning page's card (DEV-0052's Decisions, Dates and days) and in the app bar chip (DEV-0033's Decisions, days left), count from the same server's today, and the chip reads the meta again when its details open and when the sprints reload. Both specs were amended.
+**Expected.** DEV-0052's spec, AC9, amended on 2026-11-21 by this bug: the Start dialog's dates and its "Begins in N days" count from the server's today, so the dialog shows the dates the start records. A planned sprint whose end is before its start, or before that today when it has no start, cannot start: Start is `aria-disabled`, its tooltip and the menu item's hint say "Ends before it starts", and a press opens no dialog. The review of this bug widened the block from sprints with no start: a sprint file edited by hand can end before it starts. The Decisions' Start button paragraph adds that the board reads today from the meta endpoint's `today` and reads the meta again when Start is pressed. The spec was silent on both, so it was amended. Joined on 2026-11-21: the active sprint's days left and pace tick, on the Planning page's card (DEV-0052's Decisions, Dates and days) and in the app bar chip (DEV-0033's Decisions, days left), count from the same server's today, and the chip reads the meta again when its details open and when the sprints reload. Both specs were amended. Found by the guide's second rehearsal on 2026-11-21 and fixed here: a refused Start button never showed its tooltip, because `Button` gives an `aria-disabled` button `pointer-events: none`; DEV-0052's Decisions (Start button) state the tooltip, so the code broke the spec and the spec stays.
 
 **Where.** `web/src/composables/useSprintActions.js` (`startReason`, `startFacts`, `start`), `web/src/composables/useSprintGroup.js` (`days`), `web/src/composables/useSprintChip.js` (`today`, `show`, the `active` watcher), and the meta endpoint, which has no today: `internal/httpserver/api.go` (`meta`) and `internal/api/api.go` (`Meta`).
 
@@ -39,6 +39,10 @@ Layers: the server's API and the web board change. The CLI and the MCP tools nee
   - Reuse: `today` and `loadMeta` from `useMeta`; the press on Start in `useSprintActions` (`start`) refetches the same way.
   - Composable state: none added.
   - Tests: new `web/tests/useSprintChip.test.js`, bug: the chip's `days` and `label` count from the meta's `today`, and opening the details refetches the meta. The composable is run inside an `effectScope`, or mounted in a small host component as `web/tests/useSprintGroup.test.js` or the other composable tests do, whichever the existing tests use for a composable with `onScopeDispose`.
+- Modify: `web/src/components/controls/Button.vue` (styles): `pointer-events: none` stays on `.button:disabled` and leaves `.button[aria-disabled='true']`, so a refused button keeps its pointer events and its `title` shows on hover. The hover and press feedback (the variant `:hover` and `:active` rules and the `::before` press) does not apply to an `aria-disabled` button, so hovering or pressing it changes nothing on screen; `cursor: default` and the dimmed opacity stay.
+  - Reuse: `BodyEditor.vue` already gives its refused tools pointer events back for the same reason (the `.body-editor-tool[aria-disabled='true']` rules); the atom now does it for every button.
+  - Shared defaults: the `Button` callers that set `aria-disabled` are `SprintGroupAction.vue` (Start and Complete, whose `start` and `complete` handlers in `useSprintActions.js` return on a reason or while busy) and `BodyEditor.vue` (the toolbar tools, which `run` ignores when they cannot run). Clicks and Enter now reach both handlers, which already ignore them. BodyEditor's `pointer-events: auto` rule becomes redundant and goes, with the sentence of its comment that explains it; its hover and press resets stay only where its look still differs from the atom's.
+  - Tests: no practical automated test: happy-dom applies no CSS, so pointer events and hover are checked in Chrome and recorded as Reproduced and Re-tested.
 - Test: `web/tests/useSprintMenu.test.js` (extend), peripheral: the Start item is disabled with the hint "Ends before it starts" for a planned sprint with no start and an end before the meta's today.
 
 Props, tier and composition, classes and events do not apply: no component, prop, class or event changes.
@@ -159,6 +163,10 @@ So a sprint with no start and an end before today previews "Nov 2 to Oct 30" and
 - [x] Happy path still works: a sprint with no dates previews today and 13 days on with "Set when it starts" and starts with those dates; a sprint with a start ahead shows "Begins in N days"; while another sprint is active the reason reads "Complete SPRINT-0002 first".
   - same run: "No dates" previews "Nov 20 to Dec 3", "Set when it starts", "14 days" (the server's day, the machine on Nov 21) and starts with start 2026-11-20, end 2026-12-03 in `diskette sprint list`; "Ahead" shows "Begins in 3 days"; with SPRINT-0002 active, "Past end" reads "Complete SPRINT-0002 first".
 - [ ] Repro, for the card and the chip: with the server a day off the machine, the chip and the card count the days left from the server's today.
+- [ ] Refused button hover, in headless Chrome on the guide's scratch project:
+  - Reproduced: at 754f090, hovering Start on "Past end" shows no tooltip; the button has `pointer-events: none` from `.button[aria-disabled='true']` in `Button.vue`.
+  - Re-tested: after the fix, hovering Start on "Past end" and on "Inverted" shows "Ends before it starts", and with a sprint active "Complete SPRINT-0002 first"; the button's look does not change on hover or press; a press opens no dialog; a refused BodyEditor tool still shows its title and no hover look.
+  - No practical test: happy-dom applies no CSS.
 - [ ] Regression test passes, with the card and the chip:
 
   ```
@@ -246,7 +254,7 @@ So a sprint with no start and an end before today previews "Nov 2 to Oct 30" and
    /storage/development/lioneil/diskette/diskette sprint list
    ```
 
-8. Read the days left of the sprint just started: the chip in the app bar reads "13d", and the "No dates" card's head reads "13 days left", both counted from the server's today (the machine's date would give one day off). Open the chip: its details read "13 days left". Press Escape.
+8. Read the days left of the sprint just started: hover the timer icon in the app bar, the active sprint's chip, and its tooltip reads "SPRINT-0002 No dates, 0 of 0 points, 13 days left". The "No dates" card shows "13 days left" beside its progress bar. Both count from the server's today; the machine's date would give one day off. Click the chip: its details read "13 days left". Press Escape.
 9. Hover Start on "Past end": with SPRINT-0002 active, the tooltip now reads "Complete SPRINT-0002 first".
 
 ### Cleanup
