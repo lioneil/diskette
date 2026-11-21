@@ -12,9 +12,7 @@ import IllustrationChat from '@/components/illustrations/IllustrationChat.vue';
 import IllustrationPlanning from '@/components/illustrations/IllustrationPlanning.vue';
 import IllustrationReports from '@/components/illustrations/IllustrationReports.vue';
 import IllustrationWiki from '@/components/illustrations/IllustrationWiki.vue';
-import StatusDot from '@/components/feedback/StatusDot.vue';
 import NavRow from '@/components/sidebar/NavRow.vue';
-import { useBoard } from '@/composables/useBoard.js';
 import { useColumnNavigation } from '@/composables/useColumnNavigation.js';
 import { useCurrentView } from '@/composables/useCurrentView.js';
 import { useMeta } from '@/composables/useMeta.js';
@@ -23,8 +21,7 @@ import { useSidebar } from '@/composables/useSidebar.js';
 
 const { open: openSettings } = useSettingsModal();
 const { isPhone, closeSheet } = useSidebar();
-const { columnDot, columnTitle } = useBoard();
-const { columns, total, countOf, isolated, isOpeningAll, goTo } = useColumnNavigation();
+const { total } = useColumnNavigation();
 const { meta } = useMeta();
 const { view } = useCurrentView();
 
@@ -49,21 +46,6 @@ const me = computed(() => meta.value?.me);
         <NavRow to="/planning" :active="view === 'planning'" @click="closeSheet()">
           <template #icon><IllustrationPlanning class="sidebar-nav-art" /></template>
           Planning
-        </NavRow>
-      </Flex>
-      <SectionLabel class="sidebar-section-label">Columns</SectionLabel>
-      <Flex tag="nav" direction="column" gap="x-small" aria-label="Columns">
-        <NavRow
-          v-for="c in columns"
-          :key="c.name"
-          href="#"
-          :active="isolated(c.name)"
-          :count="countOf(c.name)"
-          :title="isOpeningAll(c.name) ? 'Show every column' : `Show only ${columnTitle(c.name)}`"
-          @click.prevent="goTo(c.name)"
-        >
-          <template #icon><StatusDot class="sidebar-status-dot" :bg-color="columnDot(c.name)" /></template>
-          {{ columnTitle(c.name) }}
         </NavRow>
       </Flex>
       <SectionLabel class="sidebar-section-label">Coming Soon™</SectionLabel>
@@ -106,10 +88,6 @@ const me = computed(() => meta.value?.me);
 
 .sidebar-section-label {
   padding: 16px 10px 4px;
-}
-
-.sidebar-status-dot {
-  margin: 0 4px;
 }
 
 /* Freehand duotone glyphs: the outline follows the row's text color, the second tone is the accent */
