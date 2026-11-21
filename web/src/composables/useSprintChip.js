@@ -166,8 +166,8 @@ export const useSprintChip = (chip, panel) => {
   };
 
   /**
-   * Reads the meta again so a board left open overnight counts from the server's new day. A failed read keeps the last
-   * meta, and the days move to the new day when the meta answers.
+   * Reads the meta again so a board left open overnight counts from the server's new day. The details open at once, and
+   * their days count from the new day once the meta answers. A failed read keeps the last meta.
    *
    * @returns {void}
    */
@@ -226,7 +226,6 @@ export const useSprintChip = (chip, panel) => {
 
   useFocusTrap(panel, () => isOpen.value && isPhone.value);
   watch(active, async (sprint) => {
-    refreshToday();
     if (!sprint) {
       close();
       return;

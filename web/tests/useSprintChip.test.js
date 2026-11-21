@@ -47,4 +47,13 @@ describe('the app bar chip', () => {
     toggle();
     await vi.waitFor(() => expect(days.value.text).toBe('12 days left'));
   });
+
+  it('keeps the last meta when the read on opening fails', async () => {
+    getMeta.mockRejectedValue(new Error('offline'));
+    const { days, toggle } = await load();
+    toggle();
+    await vi.waitFor(() => expect(getMeta).toHaveBeenCalled());
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    expect(days.value.text).toBe('13 days left');
+  });
 });
