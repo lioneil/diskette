@@ -1,7 +1,7 @@
 ---
 name: Board features
 state: active
-start: 2026-11-21
+start: 2026-11-23
 end: 2026-11-29
 committed:
   - {code: DEV-0086, points: 5}
