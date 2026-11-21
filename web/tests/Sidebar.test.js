@@ -6,29 +6,36 @@ const route = await vi.hoisted(async () => {
   const { reactive } = await import('vue');
   return reactive({ path: '/board', params: {}, query: {} });
 });
-vi.mock('vue-router', () => ({
-  useRoute: () => route,
-  useRouter: () => ({ push: () => {} }),
-  RouterLink: {
-    props: ['to'],
-    render() {
-      return null;
+vi.mock('vue-router', async () => {
+  const { h } = await import('vue');
+  return {
+    useRoute: () => route,
+    useRouter: () => ({ push: () => {} }),
+    RouterLink: {
+      props: ['to'],
+      render() {
+        return h('a', { href: this.to }, this.$slots.default?.());
+      },
     },
-  },
-}));
+  };
+});
 
 let app;
 let root;
 
-// Mounts the sidebar with the Todo lane isolated, on the given path.
+// Mounts the sidebar with three tickets in two columns, on the given path.
 async function mount(path) {
   vi.resetModules();
   localStorage.clear();
   route.path = path;
   const { useMeta } = await import('@/composables/useMeta.js');
   useMeta().meta.value = { dir: '/w', columns: [{ name: 'todo' }, { name: 'done' }] };
-  const { useBoardView } = await import('@/composables/useBoardView.js');
-  useBoardView().isolateColumn('todo');
+  const { useBoard } = await import('@/composables/useBoard.js');
+  useBoard().tickets.value = [
+    { code: 'ABC-0001', column: 'todo', type: 'task' },
+    { code: 'ABC-0002', column: 'todo', type: 'bug' },
+    { code: 'ABC-0003', column: 'done', type: 'feature' },
+  ];
   const Sidebar = (await import('@/components/sidebar/Sidebar.vue')).default;
   root = document.createElement('div');
   document.body.append(root);
@@ -37,21 +44,26 @@ async function mount(path) {
   await nextTick();
 }
 
-const todoTitle = () => root.querySelector('nav[aria-label="Columns"] a')?.getAttribute('title');
-
-describe('Sidebar column tooltip', () => {
+describe('Sidebar', () => {
   afterEach(() => {
     app?.unmount();
     root?.remove();
   });
 
-  it('offers to show every column on the board', async () => {
+  it('draws no Columns section on the board', async () => {
     await mount('/board');
-    expect(todoTitle()).toBe('Show every column');
+    expect(root.querySelector('nav[aria-label="Columns"]')).toBeNull();
+    expect(root.textContent).not.toContain('Columns');
   });
 
-  it('offers to show only the column on the Planning page', async () => {
+  it('draws no Columns section on the Planning page', async () => {
     await mount('/planning');
-    expect(todoTitle()).toBe('Show only Todo');
+    expect(root.querySelector('nav[aria-label="Columns"]')).toBeNull();
+    expect(root.textContent).not.toContain('Columns');
+  });
+
+  it('counts the board tickets on the Board row', async () => {
+    await mount('/board');
+    expect(root.querySelector('a[href="/board"] .nav-row-count')?.textContent).toBe('3');
   });
 });
