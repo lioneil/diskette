@@ -16,6 +16,6 @@ committed:
 
 ## Goal
 
-Show only the active sprint's tickets on the board, make the board operable from the keyboard alone, list every ticket on a Tickets page, close the live-updates stream when the browser leaves a board page, and finish the props factory sweep and the Card family.
+List every ticket on a Tickets page, show only the active sprint's tickets on the board and every ticket under a banner when none is active, let a project turn sprints off, remove the sidebar's Columns section, close the live-updates stream when the browser leaves a board page, and finish the props factory sweep and the Card family.
 
 ## Retro
