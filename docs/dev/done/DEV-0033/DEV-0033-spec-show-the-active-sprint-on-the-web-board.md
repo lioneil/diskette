@@ -34,7 +34,7 @@ Starting, completing or editing a sprint from the CLI changes only the sprint's 
 
 Dates are calendar days in the browser's time zone, compared as `YYYY-MM-DD`.
 
-- Days left is `end` minus today, where today is the server's date, the meta endpoint's `today`. The chip reads the meta again when its details open and when the sprints reload, so a board left open overnight counts from the new day. More than one reads "N days left", one reads "1 day left", zero reads "Ends today", and below zero reads "N days over" (or "1 day over") in the warning color. The chip uses the short forms "11d", "today" and "2d over".
+- Days left is `end` minus today, where today is the server's date, the meta endpoint's `today`. The chip reads the meta again when its details open, and the board reads it again when it reconnects or comes back to the foreground after a while away, so a board left open overnight counts from the new day. More than one reads "N days left", one reads "1 day left", zero reads "Ends today", and below zero reads "N days over" (or "1 day over") in the warning color. The chip uses the short forms "11d", "today" and "2d over".
 - The pace tick is at days gone over the sprint's length: days gone is today minus `start`, clamped to 0 and the length, and the length is `end` minus `start` plus one. On 2026-10-31, SPRINT-0001 (2026-10-29 to 2026-11-11) has 2 of 14 days gone, so the tick is at 14.3%. Past the end it is at 100%.
 - A sprint without `start` or `end` has no days text and no tick, and shows its points only.
 - The bar's fill is `done_points` over `scope_points`, and is empty when the scope is 0.
@@ -97,4 +97,4 @@ When no sprint is active, or `/api/v1/sprints` fails, the chip is absent and the
 
 ## Amendments
 
-- 2026-11-21, bug DEV-0079: the Decisions' days left changed from "`end` minus today" counted from the browser's date to counting from the server's date, the meta endpoint's `today`, read again when the details open and when the sprints reload. With the server a day ahead of the browser, a sprint the server had just started showed one day more than it has.
+- 2026-11-21, bug DEV-0079: the Decisions' days left changed from "`end` minus today" counted from the browser's date to counting from the server's date, the meta endpoint's `today`, read again when the details open and when the board reconnects or comes back to the foreground; the chip used to read the browser's date again on each sprints reload, and a review found a meta read on each reload costs a request per live event. With the server a day ahead of the browser, a sprint the server had just started showed one day more than it has.
