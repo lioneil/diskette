@@ -8,7 +8,8 @@ import { useColumnNavigation } from '@/composables/useColumnNavigation.js';
 
 /**
  * The sidebar's Columns section: a label over one row per column the board shows, with its ticket count. A row
- * leaves its column alone on the board, or shows every column again when it already stands alone. Nothing mounts it.
+ * collapses every other lane so its column stands alone. On the board, a row whose column already stands alone opens
+ * every lane again.
  */
 const { columnDot, columnTitle } = useBoard();
 const { columns, countOf, isolated, isOpeningAll, goTo } = useColumnNavigation();

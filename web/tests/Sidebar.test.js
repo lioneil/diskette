@@ -23,7 +23,7 @@ vi.mock('vue-router', async () => {
 let app;
 let root;
 
-// Mounts the sidebar with three tickets in two columns, on the given path.
+// Mounts the sidebar with three tickets and an epic in two columns, on the given path.
 async function mount(path) {
   vi.resetModules();
   localStorage.clear();
@@ -35,6 +35,7 @@ async function mount(path) {
     { code: 'ABC-0001', column: 'todo', type: 'task' },
     { code: 'ABC-0002', column: 'todo', type: 'bug' },
     { code: 'ABC-0003', column: 'done', type: 'feature' },
+    { code: 'ABC-0004', column: 'done', type: 'epic' },
   ];
   const Sidebar = (await import('@/components/sidebar/Sidebar.vue')).default;
   root = document.createElement('div');
