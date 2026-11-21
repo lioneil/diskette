@@ -18,7 +18,8 @@ const pending = ref([]);
 
 /**
  * The Start and Complete buttons of a sprint's card. Start is blocked while another sprint is active, and when the
- * sprint has no start and ends before the server's today, with its reason. Both ask first and do nothing on Cancel.
+ * sprint ends before it starts (an unset start is the server's today), with its reason. Both ask first and do nothing
+ * on Cancel.
  * Start shows the sprint's dates, length and tickets, with the dates the server fills in when they are unset, counted
  * from the server's today, which a press fetches again. Complete lists the open tickets and where they go. After either
  * change focus goes to the chevron of the sprint that started, or of the group that received the open tickets. While
@@ -38,17 +39,14 @@ export const useSprintActions = (sprint) => {
   const { ask } = useConfirmDialog();
   const { focusGroup } = usePlanningFocus();
   const { count } = useFormat();
-  const { todayISO, addDays, daysBetween, shortDate } = useSprintDays();
-  const { meta, loadMeta } = useMeta();
-
-  // The server's date, with the browser's while the meta has none.
-  const today = () => meta.value?.today || todayISO();
+  const { addDays, daysBetween, shortDate } = useSprintDays();
+  const { today, loadMeta } = useMeta();
 
   const startReason = computed(() => {
     const planned = toValue(sprint);
     const other = active.value;
     if (other && other.code !== planned.code) return `Complete ${other.code} first`;
-    if (!planned.start && planned.end && daysBetween(today(), planned.end) < 0) return 'Ends before it starts';
+    if (planned.end && daysBetween(planned.start || today.value, planned.end) < 0) return 'Ends before it starts';
     return '';
   });
   const busy = computed(() => pending.value.includes(toValue(sprint).code));
@@ -78,7 +76,7 @@ export const useSprintActions = (sprint) => {
    * @returns {{ label: string, value: string, note?: string }[]} The facts.
    */
   const startFacts = (planned, scope) => {
-    const now = today();
+    const now = today.value;
     const first = planned.start || now;
     const last = planned.end || addDays(first, 13);
     const length = daysBetween(first, last) + 1;

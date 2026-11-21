@@ -1,11 +1,14 @@
 import { computed, ref } from 'vue';
 import { getMeta } from '@/api/meta.js';
+import { useSprintDays } from '@/composables/useSprintDays.js';
 
 // One copy for the whole app: the board, the palette and the live updates share it.
 /** @type {import('vue').Ref<import('@/api/meta.js').Meta | null>} */
 const meta = ref(null);
 // Whether this board may change tickets: the server says no to a board opened from another device.
 const canWrite = computed(() => meta.value?.can_write === true);
+// The server's date, with the browser's while the meta has none.
+const today = computed(() => meta.value?.today ?? useSprintDays().todayISO());
 
 let pending = null;
 
@@ -35,11 +38,12 @@ const loadMeta = (fresh = false) => {
  *   meta: import('vue').Ref<import('@/api/meta.js').Meta | null>,
  *   loadMeta: (fresh?: boolean) => Promise<import('@/api/meta.js').Meta>,
  *   canWrite: import('vue').ComputedRef<boolean>,
+ *   today: import('vue').ComputedRef<string>,
  * }} The description (null until it loads), the function that fetches it once (a call while one is loaded or in flight
  *   reuses it, a failed fetch is tried again by the next call, and fresh fetches it again, for a reload after the page
  *   may have missed changes), and whether this board may change tickets (the server says no to a board opened from
- *   another device).
+ *   another device), and the server's date as YYYY-MM-DD (the browser's while the meta has none).
  */
 export const useMeta = () => {
-  return { meta, loadMeta, canWrite };
+  return { meta, loadMeta, canWrite, today };
 };
