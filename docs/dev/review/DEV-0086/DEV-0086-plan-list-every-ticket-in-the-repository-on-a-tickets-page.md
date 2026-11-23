@@ -668,6 +668,7 @@ Covered by: `web/tests/TicketsMainWindow.test.js` (Task 10) and User Testing Gui
 
 ## User Testing Guide
 
+*Rehearsed 2026-11-23: driven once, 1 step corrected and re-driven.*
 *Needs you: step 21 (a second device on your network for the read-only board).*
 
 ### Setup
@@ -720,7 +721,7 @@ Covered by: `web/tests/TicketsMainWindow.test.js` (Task 10) and User Testing Gui
 7. US-3: expect the Updated heading's down arrow and the most recently changed ticket first. Press Title; expect "A document kind made outside the board…" first. Press Title again; expect "Write, reply to, edit and delete comments…" first.
 8. US-3: press Priority; expect a Critical ticket first. Press Points twice; expect a 13-point ticket first and the tickets with no points last.
 9. US-3: reload the page; expect the Points descending sort kept.
-10. US-4: press `/`, type `gt` and expect the two letters in the field, the table narrowed to the tickets matching them, and no move to another page. The open field covers the header row, as on the board and the Planning page. Clear it and press Escape to close it.
+10. US-4: press `/`, type `gt` and expect the two letters in the field, "No tickets match" with Clear filters (no code or title holds "gt"), and no move to another page. The open field covers the header row, as on the board and the Planning page. Clear it and press Escape to close it.
 11. US-4: open Priority, choose High; open Column, choose Done. Expect "16 of 183 tickets" and Clear in the header. Press `/` and type `planning`; expect only DEV-0131. Clear the field, press Escape, then press Clear; expect the menus emptied and "183 tickets".
 12. US-4 and US-11: type `zzz` in the search field; expect "No tickets match" and Clear filters. Press Clear filters; expect every ticket back.
 13. US-5: turn Show archived on. Expect "184 tickets", DEV-0143 listed, and Archived offered in the Column menu. Reload; expect the switch still on.
@@ -738,7 +739,7 @@ Covered by: `web/tests/TicketsMainWindow.test.js` (Task 10) and User Testing Gui
     Expect "Live check row" to appear in its sorted place, with the search text and sort kept. Run `/tmp/diskette edit <its code> --priority High` and expect its Priority cell to change. Press its row to open it in the drawer, run `/tmp/diskette delete <its code> --hard --yes`, press Escape, and expect the row gone and focus on the first row.
 20. US-11: stop the server, run `/tmp/diskette serve --port 7763` in `/tmp/tickets-empty`, and open `http://127.0.0.1:7763/tickets`. Expect the Tickets illustration, "No tickets yet." and New ticket. Press New ticket; expect the new ticket form. Close it, stop the server.
 21. US-10, needs you: in `/tmp/tickets-page-try` run `/tmp/diskette serve --host 0.0.0.0 --port 7799` in the foreground. On a second device on your network, open `http://<the address hostname -I prints first>:7799/tickets`; this machine counts as the writer at any of its own addresses. Expect the read-only badge, the same table, and a ticket opening with no edit controls.
-22. US-11: back on this machine at `http://127.0.0.1:7799/tickets`, open DevTools, press Ctrl+Shift+P, run "Show Network request blocking", add the pattern `*/api/v1/tickets*` and reload. Expect skeleton rows, then "Cannot load the tickets." and Retry. Remove the pattern and press Retry; expect the table. Stop the server.
+22. US-11: back on this machine at `http://127.0.0.1:7799/tickets`, open DevTools, press Ctrl+Shift+P, run "Show Network request blocking", add the pattern `*/api/v1/tickets*` and reload. Expect skeleton rows, briefly, then "Cannot load the tickets." and Retry. Remove the pattern and press Retry; expect the table. Stop the server.
 23. Speed: in `/tmp/tickets-speed` run `/tmp/diskette serve --port 7764` and open `http://127.0.0.1:7764/tickets` at 1440 px. Expect "200 tickets". Press Title and type a letter in the search field; expect each change to show at once (under 200 ms). Clear the field; expect every row back within about a quarter of a second. Stop the server.
 
 ### Cleanup

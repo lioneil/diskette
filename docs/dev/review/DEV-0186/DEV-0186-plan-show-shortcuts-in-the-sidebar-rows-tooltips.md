@@ -59,6 +59,7 @@ N/A: the User Testing Guide's walkthrough is the check.
 
 ## User Testing Guide
 
+*Rehearsed 2026-11-23: driven once, 0 steps corrected and re-driven.*
 *Needs you: nothing.*
 
 ### Setup

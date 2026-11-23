@@ -8,7 +8,7 @@ labels: [web]
 points: 1
 sprint: SPRINT-0006
 created: 2026-11-23T18:49:29+08:00
-updated: 2026-11-23T18:50:29+08:00
+updated: 2026-11-23T20:44:18+08:00
 ---
 
 ### Goal
