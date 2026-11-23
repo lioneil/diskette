@@ -45,6 +45,9 @@
   - Shared defaults: its only caller, `PlanningFilterMenu.vue`, becomes `PlanningToolbar.vue`.
   - Tests: `web/tests/usePlanningFilterMenu.test.js` moves to `web/tests/useFilterSortMenu.test.js`, core.
 - Modify: `web/src/components/planning/PlanningToolbar.vue`: renders `FilterSortMenu` with `useFilterSortMenu(usePlanningView())`.
+- Create: `web/src/composables/useDataTableRows.js`: the table's rows, focus keys and sort presses, out of `DataTable.vue`'s `<script setup>` as `local/no-littering` requires (added while building).
+  - Reuse: `useDataTable` for the order and the next sort; `useMediaQuery` for the stacked layout.
+  - Tests: covered by `web/tests/DataTable.test.js`, core.
 - Create: `web/src/composables/useDataTable.js`: the table's comparison, ordering and next sort.
   - Reuse: none fits. `usePlanningView`'s `orderPart` orders by a fixed field table for one page; this one orders any items by any key with per-key comparisons.
   - Events and docs: `@param` and `@returns` on each helper.
@@ -252,7 +255,7 @@ The filter menu builder and the phone Filter and sort menu become shared code. T
 
 ### Testing
 
-- [ ] **Unit** · `web/tests/useFilterMenus.test.js` (the six menus, rank order with an unknown priority last, Unassigned and No sprint, stale choices, given columns); `web/tests/useFilterSortMenu.test.js` (today's cases plus the extra rows and `pickExtra`).
+- [x] **Unit** · `web/tests/useFilterMenus.test.js` (the six menus, rank order with an unknown priority last, Unassigned and No sprint, stale choices, given columns); `web/tests/useFilterSortMenu.test.js` (today's cases plus the extra rows and `pickExtra`).
 - [x] **Feature** · N/A: no route or API changes in this phase.
 - [ ] **Verification** · Spec VP-11: `npm test` passes with `BoardToolbar.test.js`, `usePlanningView.test.js` and `PlanningMainWindow.test.js` unchanged, `npm run lint` passes, and this phase's Manual shows the same menus as `main`.
 
@@ -387,16 +390,16 @@ defineProps({
   - `loading` replaces the body with one row whose cell spans every column and holds the `loading` slot; no items gives one such row with the `no-data` slot or `noDataText`.
   - Stacked (`stack` and `useMediaQuery('(max-width: 760px)')`): the root has `.data-table-stacked`; the rule `.data-table-stacked .data-table-heading` hides `thead` with the declarations of `.visually-hidden` in `web/src/components/display/VisuallyHidden.vue` (`position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip-path: inset(50%)`), so assistive technology still reads the headings; `stackHidden` cells are not rendered; each `tr` is a two-line grid, the `primary` cell on the first line, the others in a row on the second; `table`, `thead`, `tbody`, `tr`, `th` and `td` have explicit `role` attributes (`table`, `rowgroup`, `row`, `columnheader`, `cell`); the `item.<key>` slots get `stacked: true`.
 
-- [ ] **Step 1: Write the tests** in `web/tests/DataTable.test.js`, mounting with the helpers `web/tests/PlainTable.test.js` uses: `renders a column heading per header with scope col`; `marks the sorted heading with aria-sort and the arrow`; `emits the next sort when a heading is pressed` (unsorted to asc, asc to desc, desc to `[]` without `mustSort`, desc to asc with it); `draws a heading with sortable false as text`; `orders the rows by the sort with empty values last`; `fills a cell from its item slot`; `emits click:row on a press and on Enter`; `moves focus with Up, Down, Home and End`; `keeps one row in the Tab order`; `keeps focus on the same index when the focused item leaves`; `focuses the row focusRow names`; `shows the no-data slot when there are no items`; `shows the loading slot while loading`; `stacks with roles and leaves out stackHidden cells` (with `window.matchMedia` stubbed to match `(max-width: 760px)`).
-- [ ] **Step 2: Run them, watch them fail.** With `DataTable.vue` rendering only `PlainTable` and its caption: `npx vitest run tests/DataTable.test.js` fails on the assertions.
-- [ ] **Step 3: Implement** `DataTable.vue` by this task's Behaviour list, mirroring the coding guide's `DataTable` sketch for the markup and `PlanningRow.vue` for the row focus look (`:focus-visible` ring from the tokens).
-- [ ] **Step 4: Run them, watch them pass.** Same command, then `npm run lint`.
-- [ ] **Step 5: Show the branch tests can fail.** Break the `aria-sort` binding, the `mustSort` branch, the index fallback and the stacked `role` binding in turn, run, watch the matching test fail, restore.
-- [ ] **Step 6: Commit.** `feat(web): add a sortable data table`
+- [x] **Step 1: Write the tests** in `web/tests/DataTable.test.js`, mounting with the helpers `web/tests/PlainTable.test.js` uses: `renders a column heading per header with scope col`; `marks the sorted heading with aria-sort and the arrow`; `emits the next sort when a heading is pressed` (unsorted to asc, asc to desc, desc to `[]` without `mustSort`, desc to asc with it); `draws a heading with sortable false as text`; `orders the rows by the sort with empty values last`; `fills a cell from its item slot`; `emits click:row on a press and on Enter`; `moves focus with Up, Down, Home and End`; `keeps one row in the Tab order`; `keeps focus on the same index when the focused item leaves`; `focuses the row focusRow names`; `shows the no-data slot when there are no items`; `shows the loading slot while loading`; `stacks with roles and leaves out stackHidden cells` (with `window.matchMedia` stubbed to match `(max-width: 760px)`).
+- [x] **Step 2: Run them, watch them fail.** With `DataTable.vue` rendering only `PlainTable` and its caption: `npx vitest run tests/DataTable.test.js` fails on the assertions.
+- [x] **Step 3: Implement** `DataTable.vue` by this task's Behaviour list, mirroring the coding guide's `DataTable` sketch for the markup and `PlanningRow.vue` for the row focus look (`:focus-visible` ring from the tokens).
+- [x] **Step 4: Run them, watch them pass.** Same command, then `npm run lint`.
+- [x] **Step 5: Show the branch tests can fail.** Break the `aria-sort` binding, the `mustSort` branch, the index fallback and the stacked `role` binding in turn, run, watch the matching test fail, restore.
+- [x] **Step 6: Commit.** `feat(web): add a sortable data table`
 
 ### Testing
 
-- [ ] **Unit** · `web/tests/useDataTable.test.js` (number and text comparison, empty values last in both directions, ties, custom comparisons, no mutation, the sort steps with and without `mustSort`); `web/tests/DataTable.test.js` (headings, `aria-sort`, sort events, slots, `click:row`, row keys, focus kept, `focusRow`, no-data and loading, stacked roles).
+- [x] **Unit** · `web/tests/useDataTable.test.js` (number and text comparison, empty values last in both directions, ties, custom comparisons, no mutation, the sort steps with and without `mustSort`); `web/tests/DataTable.test.js` (headings, `aria-sort`, sort events, slots, `click:row`, row keys, focus kept, `focusRow`, no-data and loading, stacked roles).
 - [x] **Feature** · N/A: nothing renders the table until Phase 4.
 - [x] **Verification** · N/A: the table's VP items (VP-3, VP-6, VP-7) are verified on the page in Phase 4.
 
