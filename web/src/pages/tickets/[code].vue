@@ -1,10 +1,10 @@
 <script setup>
-import PageHeader from '@/components/shells/PageHeader.vue';
+import TicketsMainWindow from '@/components/tickets/TicketsMainWindow.vue';
 import { useRecentRecorder } from '@/composables/useRecentRecorder.js';
 
 useRecentRecorder();
 </script>
 
 <template>
-  <PageHeader title="Tickets" />
+  <TicketsMainWindow />
 </template>
