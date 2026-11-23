@@ -8,7 +8,7 @@ import Button from '@/components/controls/Button.vue';
 import Banner from '@/components/feedback/Banner.vue';
 import EmptyState from '@/components/feedback/EmptyState.vue';
 import IconPlus from '@/components/icons/IconPlus.vue';
-import IllustrationServerError from '@/components/illustrations/IllustrationServerError.vue';
+import IconTriangleAlert from '@/components/icons/IconTriangleAlert.vue';
 import IllustrationTickets from '@/components/illustrations/IllustrationTickets.vue';
 import ItemDetail from '@/components/ticket/ItemDetail.vue';
 import TicketsHeader from '@/components/tickets/TicketsHeader.vue';
@@ -43,44 +43,43 @@ useTicketsDrawerFocus(table);
   <Block class="tickets-main-window">
     <TicketsHeader :state="state" />
     <Block class="tickets-main-window-column">
-      <EmptyState v-if="state === 'error'" text="Cannot load the tickets." role="alert">
-        <template #art>
-          <IllustrationServerError class="tickets-main-window-art tickets-main-window-art-error" />
-        </template>
-        <template #actions>
-          <Button variant="solid" :disabled="isWorking" :aria-busy="isWorking" @click="retry">Retry</Button>
-        </template>
-      </EmptyState>
+      <Sheet v-if="state === 'error'" border rounded="default">
+        <EmptyState title="Cannot load the tickets." role="alert">
+          <template #actions>
+            <Button variant="solid" :disabled="isWorking" :aria-busy="isWorking" @click="retry">Retry</Button>
+          </template>
+        </EmptyState>
+      </Sheet>
 
-      <EmptyState v-else-if="state === 'empty'" :text="canWrite ? 'No tickets yet.' : undefined">
-        <template #art>
-          <IllustrationTickets class="tickets-main-window-art" />
-        </template>
-        <template v-if="canWrite" #actions>
-          <Button color="primary" variant="solid" @click="open('')">
-            <IconPlus size="default" />
-            New ticket
-          </Button>
-        </template>
-        <template v-else #default>
-          No tickets yet. Create one with
-          <Sheet tag="code" bg-color="surface-2" border rounded="x-small" class="tickets-main-window-command">
-            diskette new
-          </Sheet>
-        </template>
-      </EmptyState>
+      <Sheet v-else-if="state === 'empty'" border rounded="default">
+        <EmptyState :title="canWrite ? 'No tickets yet.' : undefined">
+          <template #art>
+            <IllustrationTickets class="tickets-main-window-art" />
+          </template>
+          <template v-if="canWrite" #actions>
+            <Button color="primary" variant="solid" @click="open('')">
+              <IconPlus size="default" />
+              New ticket
+            </Button>
+          </template>
+          <template v-else #default>
+            No tickets yet. Create one with
+            <Sheet tag="code" bg-color="surface-2" border rounded="x-small" class="tickets-main-window-command">
+              diskette new
+            </Sheet>
+          </template>
+        </EmptyState>
+      </Sheet>
 
       <template v-else>
-        <Banner
-          v-if="archived && archiveError"
-          color="error"
-          title="Cannot load the archived tickets."
-          class="tickets-main-window-banner"
-        >
-          <template #actions>
-            <Button color="error" size="x-small" @click="retryArchive">Retry</Button>
-          </template>
-        </Banner>
+        <Block v-if="archived && archiveError" class="tickets-main-window-banner">
+          <Banner color="error" title="Cannot load the archived tickets.">
+            <template #icon><IconTriangleAlert size="default" /></template>
+            <template #actions>
+              <Button color="error" size="x-small" @click="retryArchive">Retry</Button>
+            </template>
+          </Banner>
+        </Block>
         <TicketsTable ref="table" :state="state" />
       </template>
     </Block>
@@ -100,7 +99,7 @@ useTicketsDrawerFocus(table);
   min-height: 0;
   overflow-x: hidden;
   overflow-y: auto;
-  /* The header's measured height, one line from 1100 px; the rules below set the others */
+  /* The header's measured height, one line from 1060 px; the rules below set the others */
   --tickets-main-window-header: 55px;
   --data-table-sticky-top: var(--tickets-main-window-header);
   scroll-padding-top: var(--tickets-main-window-header);
@@ -115,19 +114,16 @@ useTicketsDrawerFocus(table);
 
 .tickets-main-window-banner {
   margin-bottom: 12px;
+  overflow: hidden;
+  border-radius: var(--radius-sm);
 }
 
-/* The empty and error states hold an illustration over a plain paragraph. Its two tones follow the text and the accent,
-   and the error state draws the accent in the danger color. */
+/* The empty state holds an illustration over its title. Its two tones follow the text and the accent. */
 .tickets-main-window-art {
   width: 96px;
   height: 96px;
   margin-bottom: 4px;
   --illustration-tint: var(--accent);
-}
-
-.tickets-main-window-art-error {
-  --illustration-tint: var(--error);
 }
 
 .tickets-main-window-command {
@@ -139,9 +135,40 @@ useTicketsDrawerFocus(table);
   font-size: 0.92em;
 }
 
+/* The header is one line from 1060 px, two lines under it. Open, the search field is one line. */
+@container main (width < 1060px) {
+  .tickets-main-window {
+    --tickets-main-window-header: 95px;
+  }
+
+  .tickets-main-window:has([data-tickets-search][data-open]:not([data-closing])) {
+    --tickets-main-window-header: 55px;
+  }
+}
+
+/* At 760 px and narrower the header is one line with the Filter and sort button */
 @media (max-width: 760px) {
+  .tickets-main-window {
+    --tickets-main-window-header: 57px;
+  }
+
+  .tickets-main-window:has([data-tickets-search][data-open]:not([data-closing])) {
+    --tickets-main-window-header: 57px;
+  }
+
   .tickets-main-window-column {
     padding: 16px 16px 32px;
+  }
+}
+
+/* The icon buttons are taller at 640 px and narrower */
+@media (max-width: 640px) {
+  .tickets-main-window {
+    --tickets-main-window-header: 61px;
+  }
+
+  .tickets-main-window:has([data-tickets-search][data-open]:not([data-closing])) {
+    --tickets-main-window-header: 61px;
   }
 }
 </style>

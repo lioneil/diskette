@@ -112,7 +112,7 @@ describe('DataTable', () => {
     const { el } = mount({}, undefined, { 'onClick:row': (e, row) => calls.push([e.type, row.item.id, row.index]) });
     const rows = bodyRows(el);
     rows[1].click();
-    key(rows[2], 'Enter');
+    expect(key(rows[2], 'Enter')).toBe(false);
     expect(calls).toEqual([
       ['click', 'b', 1],
       ['keydown', 'c', 2],
@@ -194,6 +194,12 @@ describe('DataTable', () => {
     expect(bodyRows(el)).toHaveLength(1);
     expect(el.querySelector('tbody td').getAttribute('colspan')).toBe('3');
     expect(el.querySelector('tbody td i').textContent).toBe('Loading');
+  });
+
+  it('marks the cell of a stackEnd header', () => {
+    const { el } = mount({ headers: [headers[0], { ...headers[1], stackEnd: true }, headers[2]] });
+    const cells = bodyRows(el)[0].querySelectorAll('td');
+    expect([...cells].map((td) => td.classList.contains('data-table-cell-stack-end'))).toEqual([false, true, false]);
   });
 
   it('stacks with roles and leaves out stackHidden cells', () => {

@@ -20,9 +20,9 @@ import { makeItemsProps } from '@/props/makeItemsProps.js';
  */
 const props = defineProps({
   ...makeItemsProps({ itemValue: { default: 'id' } }),
-  /** The columns: the key each cell reads, its heading, whether it sorts, its alignment, whether it leads a stacked row, and whether a stacked row leaves it out. */
+  /** The columns: the key each cell reads, its heading, whether it sorts, its alignment, whether it leads a stacked row, whether a stacked row leaves it out, and whether a stacked row puts it and the cells after it at the right end. */
   headers: {
-    type: /** @type {import('vue').PropType<{ key: string, title: string, sortable?: boolean, align?: 'start' | 'end', primary?: boolean, stackHidden?: boolean }[]>} */ (
+    type: /** @type {import('vue').PropType<{ key: string, title: string, sortable?: boolean, align?: 'start' | 'end', primary?: boolean, stackHidden?: boolean, stackEnd?: boolean }[]>} */ (
       Array
     ),
     required: true,
@@ -134,7 +134,11 @@ defineExpose({ focusRow });
               :role="stacked ? 'cell' : undefined"
               :class="[
                 'data-table-cell',
-                { 'data-table-cell-end': header.align === 'end', 'data-table-cell-primary': header.primary },
+                {
+                  'data-table-cell-end': header.align === 'end',
+                  'data-table-cell-primary': header.primary,
+                  'data-table-cell-stack-end': header.stackEnd,
+                },
               ]"
             >
               <slot :name="`item.${header.key}`" :item="item" :index="index" :stacked="stacked">{{
@@ -192,6 +196,13 @@ defineExpose({ focusRow });
   text-align: right;
 }
 
+/* The primary column takes the width the other columns leave, and its text ends in an ellipsis. A cell as wide as the
+   table that cannot grow past its own box gives its content width to the other columns. */
+.data-table:not(.data-table-stacked) .data-table-cell-primary {
+  width: 100%;
+  max-width: 0;
+}
+
 .data-table-heading-cell {
   position: sticky;
   top: var(--data-table-sticky-top, 0);
@@ -234,6 +245,11 @@ defineExpose({ focusRow });
   letter-spacing: inherit;
   text-transform: inherit;
   cursor: pointer;
+}
+
+/* A right-aligned heading keeps its left margin, so the narrow column has room for the arrow after the text */
+.data-table-cell-end .data-table-sort {
+  margin-left: 0;
 }
 
 .data-table-sort:hover {
@@ -323,5 +339,14 @@ defineExpose({ focusRow });
 .data-table-stacked .data-table-cell-primary {
   flex: 1 0 100%;
   min-width: 0;
+}
+
+/* The loading and no-data rows hold one cell, which fills the row */
+.data-table-stacked .data-table-body > :not(.data-table-row) {
+  display: block;
+}
+
+.data-table-stacked .data-table-cell-stack-end {
+  margin-left: auto;
 }
 </style>

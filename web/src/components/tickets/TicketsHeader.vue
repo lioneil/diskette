@@ -43,7 +43,7 @@ const isPhone = useMediaQuery('(max-width: 760px)');
       :hide-button="props.state !== 'ready'"
     >
       <PageHeaderTitle>Tickets</PageHeaderTitle>
-      <Block tag="span" class="tickets-header-count">{{ count }}</Block>
+      <Block v-if="props.state === 'ready'" tag="span" class="tickets-header-count">{{ count }}</Block>
       <template #append>
         <FilterSortMenu
           v-if="isPhone"
@@ -84,6 +84,8 @@ const isPhone = useMediaQuery('(max-width: 760px)');
           <Switch
             v-model="archived"
             label="Show archived"
+            hide-details
+            class="tickets-header-archived"
             :disabled="props.state === 'empty' || props.state === 'error'"
           />
         </Flex>
@@ -122,7 +124,23 @@ const isPhone = useMediaQuery('(max-width: 760px)');
   margin: calc(-1 * (var(--focus-width) + var(--focus-offset)));
 }
 
-.tickets-header-clear {
+.tickets-header-clear,
+.tickets-header-archived {
   flex-shrink: 0;
+}
+
+.tickets-header-archived {
+  white-space: nowrap;
+}
+
+/* When the main area is narrow the tools take a second line, pushed right; the title, the count and the magnifier keep
+   the first. */
+@container main (width < 1060px) {
+  .tickets-header-toolbar {
+    order: 3;
+    flex: 1 1 100%;
+    justify-content: flex-end;
+    margin-top: var(--space-1);
+  }
 }
 </style>

@@ -10,7 +10,7 @@ import { useMediaQuery } from '@/composables/useMediaQuery.js';
  * @param {{
  *   items?: Record<string, unknown>[],
  *   itemValue: string,
- *   headers: { key: string, sortable?: boolean, align?: 'start' | 'end', primary?: boolean, stackHidden?: boolean }[],
+ *   headers: { key: string, sortable?: boolean, align?: 'start' | 'end', primary?: boolean, stackHidden?: boolean, stackEnd?: boolean }[],
  *   sortBy: { key: string, order: 'asc' | 'desc' }[],
  *   mustSort: boolean,
  *   customKeySort: Record<string, (a: unknown, b: unknown) => number>,
@@ -24,7 +24,7 @@ import { useMediaQuery } from '@/composables/useMediaQuery.js';
  * @returns {{
  *   stacked: import('vue').ComputedRef<boolean>,
  *   shown: import('vue').ComputedRef<Record<string, unknown>[]>,
- *   cells: import('vue').ComputedRef<{ key: string, align?: 'start' | 'end', primary?: boolean }[]>,
+ *   cells: import('vue').ComputedRef<{ key: string, align?: 'start' | 'end', primary?: boolean, stackEnd?: boolean }[]>,
  *   tabbable: import('vue').ComputedRef<unknown>,
  *   ariaSort: (key: string, sortable?: boolean) => 'ascending' | 'descending' | undefined,
  *   orderOf: (key: string) => 'asc' | 'desc' | null,
@@ -71,6 +71,8 @@ export const useDataTableRows = (props, emit, root) => {
       event.preventDefault();
       moveTo(targets[event.key]);
     } else if (event.key === 'Enter') {
+      // The press can move focus to a button, which the same keystroke's keypress would then click.
+      event.preventDefault();
       onPress(event, item, index);
     }
   };
