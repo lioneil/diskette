@@ -80,16 +80,16 @@
   - Classes: `.tickets-table` plus one class per cell part named `tickets-table-<part>`; searched, no match.
   - Events and docs: no emits; JSDoc on the component's one exposed method.
   - Tests: covered by `web/tests/TicketsMainWindow.test.js` and the User Testing Guide; peripheral.
-- Create: `web/src/components/tickets/TicketsHeader.vue`: the page header: the title, the count and the search. `web/src/components/tickets/TicketsToolbar.vue` holds the menus, Clear, the switch and the phone menu, as `PlanningToolbar.vue` does, and `web/src/components/tickets/TicketsNoMatch.vue` the no-match text with Clear filters. (Split after the whole-ticket review.)
+- Create: `web/src/components/tickets/TicketsHeader.vue`: the page header: the title and the search (the count left at the user's review; the pagination footer shows it). `web/src/components/tickets/TicketsToolbar.vue` holds the menus, Clear, the switch and the phone menu, as `PlanningToolbar.vue` does, and `web/src/components/tickets/TicketsNoMatch.vue` the no-match text with Clear filters. (Split after the whole-ticket review.)
   - Reuse: `PlanningHeader.vue` and `PlanningToolbar.vue` (layout, `PageHeader sticky wrap`, `SearchHeader`, `FilterPopover`s, Clear, `Divider`), `BoardToolbar.vue` (the count's look), `Switch`, `FilterSortMenu`, `useMediaQuery('(max-width: 760px)')`.
   - Props: `state` (`'loading' | 'error' | 'empty' | 'ready'`, required), as `PlanningHeader` takes it.
-  - Classes: `.tickets-header`, `.tickets-header-count`, `.tickets-header-filters`, `.tickets-header-clear`, `.tickets-header-divider`; searched, no match.
+  - Classes: `.tickets-header`, `.tickets-header-filters`, `.tickets-header-clear`, `.tickets-header-divider`; searched, no match.
   - Tests: covered by `web/tests/TicketsMainWindow.test.js` and the User Testing Guide; peripheral.
 - Create: `web/src/components/tickets/TicketsMainWindow.vue`: the page: header, states, table and drawer.
   - Reuse: `PlanningMainWindow.vue` (scroller, centered column, states, drawer teleport), `EmptyState`, `Banner`, `useRetryButton`, `useNewTicketModal().open('')` as `usePlanningNewTicket` calls it, `ItemDetail`, `Scrim`, `FadeTransition`, `useTicketRoute`.
   - Classes: `.tickets-main-window`, `.tickets-main-window-page`, `.tickets-main-window-art`, `.tickets-main-window-art-error`, `.tickets-main-window-command`; searched, no match.
   - Tests: new `web/tests/TicketsMainWindow.test.js`, peripheral, mirroring `web/tests/PlanningMainWindow.test.js`.
-- Create: `web/src/components/illustrations/IllustrationTickets.vue`: the sidebar and empty state art, in the two tones of `IllustrationPlanning.vue`.
+- Create: `web/src/components/illustrations/IllustrationTickets.vue`: the sidebar and empty state art, the Streamline Freehand Accounting Invoice drawing without its dollar sign (the user's choice at review), in the two tones and the format of `IllustrationPlanning.vue`.
 - Create: `web/src/composables/useTicketsTable.js`: opens a row's ticket and forwards `focusRow`, out of `TicketsTable.vue` as `local/no-littering` requires.
 - Create: `web/src/composables/useTicketsDrawerFocus.js`: returns focus to the closed ticket's row through `focusRow`, which focuses the first shown row when the ticket left, out of `TicketsMainWindow.vue` for the same rule.
 - Modify: `web/src/composables/useLiveUpdates.js`: a `reloaded` counter that `reloadAll` raises, so the archived list follows a reconnect; `pulse` stays as it was, since `LiveStatus` and `useLivePulse` ring on it. (Added after the whole-ticket review.)
@@ -637,11 +637,11 @@ Covered by: `web/tests/TicketsMainWindow.test.js` (Task 10) and User Testing Gui
 
 - [x] **Unit** · `web/tests/useTicketRoute.test.js` (Tickets routes, no board query, `/ticketsx`); `web/tests/useTicketsView.test.js` (rows, counts, menus, archived fetch, pulse refetch, the out-of-order race, failure fallback, storage round trip and partial restore, `customKeySort`, sort picks); `web/tests/useTickets.test.js` (states); `web/tests/useTicketsAnnouncement.test.js` (count and sort announcements, one wait, scope end); `web/tests/TicketsMainWindow.test.js` (states, drawer, focus return); `web/tests/Sidebar.test.js`, `web/tests/useShortcutTable.test.js`, `web/tests/useShortcutsGo.test.js`, `web/tests/useCommands.test.js` (the entry, G then T, the labels, the palette command).
 - [x] **Feature** · N/A: the repo has no browser test suite; this phase's Manual and the User Testing Guide test the page in a real browser.
-- [x] **Verification** · Spec VP-1, VP-2, VP-3, VP-4, VP-5, VP-6, VP-7, VP-8, VP-9, VP-10: tick only after each Verified when holds (the `verification` skill). Run 2026-11-23 at 9c90453 (`docs/sdd/DEV-0086-verification-report.md`), VP-10 at 53782db with 200 tickets; the code has not changed since.
+- [x] **Verification** · Spec VP-1, VP-2, VP-3, VP-4, VP-5, VP-6, VP-7, VP-8, VP-9, VP-10: tick only after each Verified when holds (the `verification` skill). Run 2026-11-23 at 9c90453 (`docs/sdd/DEV-0086-verification-report.md`), VP-10 at 53782db with 200 tickets. After the user's review (adbb1d7: the three-press sort, no header count, the invoice art, the heading widths and focus ring), VP-2, VP-3 and VP-4 were checked again by `docs/sdd/DEV-0086-user-review-fix-report.md` and the guide's re-driven steps.
   - AC-1, AC-2, AC-3, AC-45: pass (VP-1).
-  - AC-4, AC-5, AC-6, AC-7, AC-28: pass (VP-2). 183 rows equal `diskette list --json`, 0 cell mismatches.
-  - AC-9, AC-10, AC-11, AC-12, AC-13, AC-27, AC-42: pass (VP-3). 18 of 18 sorts match AC-12's order.
-  - AC-8, AC-16, AC-17, AC-18, AC-19, AC-20, AC-41: pass (VP-4), AC-8 and AC-20 as amended for the open search field.
+  - AC-4, AC-5, AC-6, AC-28: pass (VP-2). AC-7 and AC-8 removed at review: the header shows no count (`shows no count in the header, at rest or while filtering`). 183 rows equal `diskette list --json`, 0 cell mismatches.
+  - AC-9, AC-10, AC-11, AC-12, AC-13, AC-27, AC-42, AC-46: pass (VP-3). 18 of 18 sorts match AC-12's order. Three presses on Title and on Updated give ascending, descending and none, kept after a reload, with "Sort cleared" announced (`clears the sort on a third press of a heading, and keeps it cleared after a reload`, `saves a cleared sort and restores it as cleared`, `says the sort is cleared, and checks no sort row while it is`).
+  - AC-16, AC-17, AC-18, AC-19, AC-20, AC-41: pass (VP-4), AC-20 as amended for the open search field.
   - AC-14, AC-15, AC-21, AC-33, AC-40: pass (VP-5). 184 rows with the switch on equal `diskette list --all --json`.
   - AC-22, AC-23, AC-24, AC-25, AC-26: pass (VP-6).
   - AC-29, AC-30, AC-31: pass (VP-7). `scrollWidth` 390 at 390 px in both themes.
@@ -715,18 +715,18 @@ Covered by: `web/tests/TicketsMainWindow.test.js` (Task 10) and User Testing Gui
 1. US-1: in the sidebar, under Planning, press Tickets. Expect `http://127.0.0.1:7761/tickets` and the Tickets entry marked current.
 2. US-1: press `g` then `b`, then `g` then `t`. Expect the board, then the Tickets page. Go back to the board, open any card in the drawer, and press `g` then `t`; expect the Tickets page with no drawer open.
 3. US-1: press Ctrl+Shift+P, type `tickets`, press Enter on Go to Tickets. Expect the Tickets page. Press `?` and expect "Open Tickets" with G then T under Go to.
-4. US-2: expect the header to read "183 tickets" and the table's headings Code, Title, Type, Column, Priority, Assignee, Sprint, Points, Updated. Expect DEV-0143 absent.
+4. US-2: expect the header to read "Tickets" with no count beside it, the invoice drawing on the sidebar's Tickets row, and the table's headings Code, Title, Type, Column, Priority, Assignee, Sprint, Points, Updated. Expect DEV-0143 absent.
 5. US-2: find a row with no assignee, no sprint and no points; expect "Unassigned" and two blank cells. Hover an Updated cell; expect the full date.
 6. US-2: scroll to the bottom; expect the heading row still under the page header.
-7. US-3: expect the Updated heading's down arrow and the most recently changed ticket first. Press Title; expect "A document kind made outside the board…" first. Press Title again; expect "Write, reply to, edit and delete comments…" first.
+7. US-3: expect the Updated heading's down arrow and the most recently changed ticket first. Press Title; expect "A document kind made outside the board…" first. Press Title again; expect "Write, reply to, edit and delete comments…" first. Press Title a third time; expect the neutral arrow on every heading and the rows in the board's ticket order, the first card of the board's first lane first. Hover the Updated heading; expect its text and arrow inside the gray hover background.
 8. US-3: press Priority; expect a Critical ticket first. Press Points twice; expect a 13-point ticket first and the tickets with no points last.
-9. US-3: reload the page; expect the Points descending sort kept.
+9. US-3: reload the page; expect the Points descending sort kept. Press Points again; expect no sorted heading. Reload; expect the table still unsorted.
 10. US-4: press `/`, type `gt` and expect the two letters in the field, "No tickets match" with Clear filters (no code or title holds "gt"), and no move to another page. The open field covers the header row, as on the board and the Planning page. Clear it and press Escape to close it.
-11. US-4: open Priority, choose High; open Column, choose Done. Expect "16 of 183 tickets" and Clear in the header. Press `/` and type `planning`; expect only DEV-0131. Clear the field, press Escape, then press Clear; expect the menus emptied and "183 tickets".
+11. US-4: open Priority, choose High; open Column, choose Done. Expect 16 rows, each High and Done, and Clear in the header. Press `/` and type `planning`; expect only DEV-0131. Clear the field, press Escape, then press Clear; expect the menus emptied and every ticket back.
 12. US-4 and US-11: type `zzz` in the search field; expect "No tickets match" and Clear filters. Press Clear filters; expect every ticket back.
-13. US-5: turn Show archived on. Expect "184 tickets", DEV-0143 listed, and Archived offered in the Column menu. Reload; expect the switch still on.
+13. US-5: turn Show archived on. Expect DEV-0143 listed, and Archived offered in the Column menu. Reload; expect the switch still on.
 14. US-6: press the row of DEV-0086. Expect the drawer open at `/tickets/DEV-0086`. Press Escape; expect `/tickets` and the DEV-0086 row focused.
-15. US-7: from the address bar, press Tab until the search button has focus, then through the menus, the switch and the nine headings to the table. Press Down twice, End, Home, then Enter. Expect the drawer on the first row's ticket; close it.
+15. US-7: from the address bar, press Tab until the search button has focus, then through the menus, the switch and the nine headings to the table, with each heading's focus ring whole. Press Down twice, End, Home, then Enter. Expect the drawer on the first row's ticket; close it.
 16. US-7: Tab to the Title heading and press Space; expect the sort to change.
 17. US-8: resize the window to 390 px. Expect each row on two lines (glyph, code and title, then column, priority, avatar and points), the Filter and sort button, and no sideways scroll. Open Filter and sort; choose Sort, Title; expect the rows sorted by title. Choose a value in Type, Priority, Assignee and Column; expect the count badge on the button reading 4 and still no sideways scroll.
 18. US-8: switch to the dark theme (Settings, Theme) at 390 px and at 1440 px; expect the same layout in the dark colors.
@@ -737,10 +737,10 @@ Covered by: `web/tests/TicketsMainWindow.test.js` (Task 10) and User Testing Gui
     ```
 
     Expect "Live check row" to appear in its sorted place, with the search text and sort kept. Run `/tmp/diskette edit <its code> --priority High` and expect its Priority cell to change. Press its row to open it in the drawer, run `/tmp/diskette delete <its code> --hard --yes`, press Escape, and expect the row gone and focus on the first row.
-20. US-11: stop the server, run `/tmp/diskette serve --port 7763` in `/tmp/tickets-empty`, and open `http://127.0.0.1:7763/tickets`. Expect the Tickets illustration, "No tickets yet." and New ticket. Press New ticket; expect the new ticket form. Close it, stop the server.
+20. US-11: stop the server, run `/tmp/diskette serve --port 7763` in `/tmp/tickets-empty`, and open `http://127.0.0.1:7763/tickets`. Expect the invoice drawing, "No tickets yet." and New ticket. Press New ticket; expect the new ticket form. Close it, stop the server.
 21. US-10, needs you: in `/tmp/tickets-page-try` run `/tmp/diskette serve --host 0.0.0.0 --port 7799` in the foreground. On a second device on your network, open `http://<the address hostname -I prints first>:7799/tickets`; this machine counts as the writer at any of its own addresses. Expect the read-only badge, the same table, and a ticket opening with no edit controls.
 22. US-11: back on this machine at `http://127.0.0.1:7799/tickets`, open DevTools, press Ctrl+Shift+P, run "Show Network request blocking", add the pattern `*/api/v1/tickets*` and reload. Expect skeleton rows, briefly, then "Cannot load the tickets." and Retry. Remove the pattern and press Retry; expect the table. Stop the server.
-23. Speed: in `/tmp/tickets-speed` run `/tmp/diskette serve --port 7764` and open `http://127.0.0.1:7764/tickets` at 1440 px. Expect "200 tickets". Press Title and type a letter in the search field; expect each change to show at once (under 200 ms). Clear the field; expect every row back within about a quarter of a second. Stop the server.
+23. Speed: in `/tmp/tickets-speed` run `/tmp/diskette serve --port 7764` and open `http://127.0.0.1:7764/tickets` at 1440 px. Expect 200 beside Board in the sidebar. Press Title and type a letter in the search field; expect each change to show at once (under 200 ms). Clear the field; expect every row back within about a quarter of a second. Stop the server.
 
 ### Cleanup
 
