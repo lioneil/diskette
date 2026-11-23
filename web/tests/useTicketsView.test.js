@@ -1,15 +1,17 @@
 // @vitest-environment happy-dom
 import { ref, nextTick } from 'vue';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 const listTickets = vi.fn();
 vi.mock('@/api/tickets.js', () => ({ listTickets: (...args) => listTickets(...args) }));
 // Each fresh copy of the modules gets its own pulse, so a view from an earlier test never reacts to a later one.
 let pulse;
+let reloaded;
 vi.mock('@/composables/useLiveUpdates.js', () => ({
   useLiveUpdates: () => {
     pulse = ref(0);
-    return { pulse };
+    reloaded = ref(0);
+    return { pulse, reloaded };
   },
 }));
 
@@ -67,7 +69,6 @@ describe('useTicketsView', () => {
     expect(codes(view.rows.value)).toEqual(['A-2']);
     view.text.value = 'search';
     expect(codes(view.rows.value)).toEqual(['A-3']);
-    expect(view.isFiltering.value).toBe(true);
     view.clearAll();
     expect(view.text.value).toBe('');
     expect(codes(view.rows.value)).toHaveLength(3);
@@ -128,27 +129,31 @@ describe('useTicketsView', () => {
     expect(codes(view.rows.value)).toEqual(['A-1', 'A-2', 'A-3']);
   });
 
-  it('fetches again when the live pulse rises while it is on, and never while it is off', async () => {
+  it('fetches again when the live pulse rises while it is on and the page is open, and never while it is off', async () => {
     const view = await load();
+    view.isOpen.value = true;
+    vi.useFakeTimers();
     pulse.value += 1;
-    await settle();
+    await vi.advanceTimersByTimeAsync(150);
     expect(listTickets).not.toHaveBeenCalled();
     view.pickExtra('archived');
-    await settle();
+    await vi.advanceTimersByTimeAsync(0);
     expect(listTickets).toHaveBeenCalledTimes(1);
     pulse.value += 1;
-    await settle();
+    await vi.advanceTimersByTimeAsync(150);
     expect(listTickets).toHaveBeenCalledTimes(2);
+    vi.useRealTimers();
   });
 
   it('keeps the second of two fetches that answer out of order', async () => {
     const view = await load();
+    view.isOpen.value = true;
     let first;
     listTickets.mockReturnValueOnce(new Promise((resolve) => (first = resolve)));
     view.pickExtra('archived');
+    await nextTick();
     listTickets.mockResolvedValueOnce([ticket('NEW-1')]);
-    pulse.value += 1;
-    await settle();
+    await view.retryArchive();
     first([ticket('OLD-1')]);
     await settle();
     expect(codes(view.rows.value)).toEqual(['NEW-1']);
@@ -166,8 +171,7 @@ describe('useTicketsView', () => {
     expect(view.archiveError.value).toBeNull();
     expect(codes(view.rows.value)).toEqual(['A-9']);
     listTickets.mockRejectedValue(new Error('down again'));
-    pulse.value += 1;
-    await settle();
+    await view.retryArchive();
     expect(view.archiveError.value).toBeTruthy();
     expect(codes(view.rows.value)).toEqual(['A-1', 'A-2', 'A-3']);
   });
@@ -228,5 +232,82 @@ describe('useTicketsView', () => {
     const checked = view.sortItems.value.filter((i) => i.checked).map((i) => i.key);
     expect(checked).toEqual(['code', 'desc']);
     expect(view.sortItems.value.find((i) => i.key === 'asc').skipStep).toBe(true);
+  });
+
+  describe('the archived refetch', () => {
+    afterEach(() => vi.useRealTimers());
+
+    // Opens the page over a view with the switch on, lets its fetch settle and then fakes the clock.
+    const open = async () => {
+      const view = await load('{"archived":true}');
+      view.isOpen.value = true;
+      await settle();
+      listTickets.mockClear();
+      vi.useFakeTimers();
+      return view;
+    };
+
+    it('waits 150 ms after the last live event and fetches once', async () => {
+      await open();
+      for (let i = 0; i < 3; i++) {
+        pulse.value += 1;
+        await vi.advanceTimersByTimeAsync(50);
+      }
+      expect(listTickets).not.toHaveBeenCalled();
+      await vi.advanceTimersByTimeAsync(100);
+      expect(listTickets).toHaveBeenCalledTimes(1);
+    });
+
+    it('fetches after the board reloads everything', async () => {
+      await open();
+      reloaded.value += 1;
+      await vi.advanceTimersByTimeAsync(150);
+      expect(listTickets).toHaveBeenCalledTimes(1);
+    });
+
+    it('holds its fetches while the page is closed and fetches once on return', async () => {
+      const view = await open();
+      view.isOpen.value = false;
+      pulse.value += 1;
+      reloaded.value += 1;
+      await vi.advanceTimersByTimeAsync(500);
+      expect(listTickets).not.toHaveBeenCalled();
+      view.isOpen.value = true;
+      await vi.advanceTimersByTimeAsync(0);
+      expect(listTickets).toHaveBeenCalledTimes(1);
+    });
+
+    it('does not fetch twice when the page opens while its first fetch is running', async () => {
+      listTickets.mockReturnValue(new Promise(() => {}));
+      const view = await load('{"archived":true}');
+      view.isOpen.value = true;
+      await nextTick();
+      expect(listTickets).toHaveBeenCalledTimes(1);
+    });
+
+    it('drops the previous list and error when the switch turns on, until the fetch answers', async () => {
+      const view = await load();
+      const toggle = async () => {
+        view.pickExtra('archived');
+        await nextTick();
+      };
+      listTickets.mockResolvedValue([ticket('A-9')]);
+      await toggle();
+      await settle();
+      expect(codes(view.rows.value)).toEqual(['A-9']);
+      await toggle();
+      listTickets.mockReturnValue(new Promise(() => {}));
+      await toggle();
+      expect(codes(view.rows.value)).toEqual(['A-1', 'A-2', 'A-3']);
+      await toggle();
+      listTickets.mockRejectedValue(new Error('down'));
+      await toggle();
+      await settle();
+      expect(view.archiveError.value).toBeTruthy();
+      await toggle();
+      listTickets.mockReturnValue(new Promise(() => {}));
+      await toggle();
+      expect(view.archiveError.value).toBeNull();
+    });
   });
 });

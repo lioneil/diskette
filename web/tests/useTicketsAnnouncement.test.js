@@ -12,6 +12,7 @@ async function load() {
     text: ref(''),
     filters: reactive({ type: [], priority: [], assignee: [], label: [], sprint: [], column: [] }),
     archived: ref(false),
+    isFetchingArchive: ref(false),
     sortBy: ref([{ key: 'updated', order: 'desc' }]),
     count: ref('182 tickets'),
     sortSaid: ref('Sorted by Updated, descending'),
@@ -62,6 +63,18 @@ describe('the Tickets page announcement', () => {
     view.count.value = '9 of 240 tickets';
     await vi.advanceTimersByTimeAsync(500);
     expect(said).toEqual(['9 of 182 tickets', '9 of 240 tickets']);
+  });
+
+  it('waits for the archived fetch before announcing the count after the switch changes', async () => {
+    const { view, said } = await load();
+    view.archived.value = true;
+    view.isFetchingArchive.value = true;
+    await vi.advanceTimersByTimeAsync(2000);
+    expect(said).toEqual([]);
+    view.count.value = '240 tickets';
+    view.isFetchingArchive.value = false;
+    await vi.advanceTimersByTimeAsync(0);
+    expect(said).toEqual(['240 tickets']);
   });
 
   it('announces the sort after it changes', async () => {

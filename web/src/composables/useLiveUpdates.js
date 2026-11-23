@@ -15,9 +15,11 @@ const dispatch = (event, openCode) => {
 // One event stream for the whole app, shared by every caller. isConnected is false while it is down.
 const isConnected = ref(true);
 // Counters the views watch: refreshed rises when the open ticket should be fetched again, pulse
-// when any change arrived. lastEvent is the latest event, which an open edit compares with the hash it began from.
+// when any change arrived, reloaded when the board reloaded after a gap in the events. lastEvent is the latest event,
+// which an open edit compares with the hash it began from.
 const refreshed = ref(0);
 const pulse = ref(0);
+const reloaded = ref(0);
 const lastEvent = ref(null);
 
 const AWAY = 30000;
@@ -61,6 +63,7 @@ const reloadSprintList = useDebounce(() => reloadSprints(), 150);
 const reloadAll = () => {
   loadBoard({ fresh: true });
   reloadSprints();
+  reloaded.value++;
   if (openCode()) refreshed.value++;
 };
 
@@ -133,13 +136,15 @@ const retry = () => {
  *   isConnected: import('vue').Ref<boolean>,
  *   refreshed: import('vue').Ref<number>,
  *   pulse: import('vue').Ref<number>,
+ *   reloaded: import('vue').Ref<number>,
  *   lastEvent: import('vue').Ref<import('@/api/events.js').Event | null>,
  * }} The function that opens the stream once, taking a function that returns the code of the ticket on screen, or
  *   nothing, the function that opens a fresh stream now and loads what it may have missed, the function that holds the
  *   board's reloads, the function that runs the reloads held, whether the stream is up, the counter that rises when the
- *   open ticket should be fetched again, the counter that rises when any change arrived, and the latest event, which an
+ *   open ticket should be fetched again, the counter that rises when any change arrived, the counter that rises when the board reloads after a gap in the
+ *   events, and the latest event, which an
  *   open edit compares with the hash it began from.
  */
 export const useLiveUpdates = () => {
-  return { start, retry, hold, release, isConnected, refreshed, pulse, lastEvent };
+  return { start, retry, hold, release, isConnected, refreshed, pulse, reloaded, lastEvent };
 };

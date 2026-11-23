@@ -51,4 +51,15 @@ describe('useLiveUpdates', () => {
     expect(listSprints).toHaveBeenCalledTimes(1);
     expect(load).toHaveBeenCalledWith({ fresh: true });
   });
+
+  it('raises reloaded on a reconnect after a drop, and pulse only on an event', async () => {
+    const live = await start();
+    handlers.onError();
+    handlers.onOpen();
+    expect(live.reloaded.value).toBe(1);
+    expect(live.pulse.value).toBe(0);
+    handlers.onEvent({ kind: 'updated', code: 'A-1', hash: '' });
+    expect(live.pulse.value).toBe(1);
+    expect(live.reloaded.value).toBe(1);
+  });
 });
