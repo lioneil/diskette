@@ -35,22 +35,22 @@
 - Modify: `web/src/components/sidebar/Sidebar.vue`
 - Test: `web/tests/Sidebar.test.js`
 
-- [ ] **Step 1: Write the test** `names each view's shortcut in its row's title`: the rows linking `/board`, `/planning` and `/tickets` have the titles "Board (G then B)", "Planning (G then P)" and "Tickets (G then T)", and the Reports row keeps "Comes with sprint planning".
-- [ ] **Step 2: Run it, watch it fail.** From `web/`:
+- [x] **Step 1: Write the test** `names each view's shortcut in its row's title`: the rows linking `/board`, `/planning` and `/tickets` have the titles "Board (G then B)", "Planning (G then P)" and "Tickets (G then T)", and the Reports row keeps "Comes with sprint planning".
+- [x] **Step 2: Run it, watch it fail.** From `web/`:
 
   ```
   npx vitest run tests/Sidebar.test.js
   ```
 
   The new test fails on the Board row's title.
-- [ ] **Step 3: Implement** the three `title` attributes in `Sidebar.vue`.
-- [ ] **Step 4: Run it, watch it pass.** The same command, then `npm run lint`.
-- [ ] **Step 5: Commit.** `feat(web): name each sidebar view's shortcut in its tooltip`
+- [x] **Step 3: Implement** the three `title` attributes in `Sidebar.vue`.
+- [x] **Step 4: Run it, watch it pass.** The same command, then `npm run lint`.
+- [x] **Step 5: Commit.** `feat(web): name each sidebar view's shortcut in its tooltip`
 
 ### Testing
 
-- [ ] **Unit** · `web/tests/Sidebar.test.js`: `names each view's shortcut in its row's title`.
-- [ ] **Feature** · N/A: no server change.
+- [x] **Unit** · `web/tests/Sidebar.test.js`: `names each view's shortcut in its row's title`.
+- [x] **Feature** · N/A: no server change.
 - [ ] **Verification** · the ticket's Keyboard shortcut item: the three titles read as written, and the Coming Soon hints are unchanged.
 
 ##### Manual
