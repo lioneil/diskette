@@ -10,6 +10,7 @@ import SectionLabel from '@/components/display/SectionLabel.vue';
 import IllustrationBoard from '@/components/illustrations/IllustrationBoard.vue';
 import IllustrationChat from '@/components/illustrations/IllustrationChat.vue';
 import IllustrationPlanning from '@/components/illustrations/IllustrationPlanning.vue';
+import IllustrationTickets from '@/components/illustrations/IllustrationTickets.vue';
 import IllustrationReports from '@/components/illustrations/IllustrationReports.vue';
 import IllustrationWiki from '@/components/illustrations/IllustrationWiki.vue';
 import NavRow from '@/components/sidebar/NavRow.vue';
@@ -46,6 +47,10 @@ const me = computed(() => meta.value?.me);
         <NavRow to="/planning" :active="view === 'planning'" @click="closeSheet()">
           <template #icon><IllustrationPlanning class="sidebar-nav-art" /></template>
           Planning
+        </NavRow>
+        <NavRow to="/tickets" :active="view === 'tickets'" @click="closeSheet()">
+          <template #icon><IllustrationTickets class="sidebar-nav-art" /></template>
+          Tickets
         </NavRow>
       </Flex>
       <SectionLabel class="sidebar-section-label">Coming Soon™</SectionLabel>

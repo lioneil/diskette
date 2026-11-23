@@ -63,6 +63,18 @@ describe('Sidebar', () => {
     expect(root.textContent).not.toContain('Columns');
   });
 
+  it('links Tickets after Planning and marks it current on /tickets and /tickets/DEV-0042', async () => {
+    await mount('/tickets');
+    const links = [...root.querySelectorAll('nav[aria-label="Views"] a')].map((a) => a.getAttribute('href'));
+    expect(links).toEqual(['/board', '/planning', '/tickets']);
+    expect(root.querySelector('a[href="/tickets"]').getAttribute('aria-current')).toBe('page');
+    expect(root.querySelector('a[href="/planning"]').getAttribute('aria-current')).toBeNull();
+    app.unmount();
+    root.remove();
+    await mount('/tickets/DEV-0042');
+    expect(root.querySelector('a[href="/tickets"]').getAttribute('aria-current')).toBe('page');
+  });
+
   it('counts the board tickets on the Board row', async () => {
     await mount('/board');
     expect(root.querySelector('a[href="/board"] .nav-row-count')?.textContent).toBe('3');

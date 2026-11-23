@@ -47,8 +47,8 @@ describe('the shortcut table', () => {
       'Search tickets',
       'Run a command',
       'Open settings',
-      'Filter the board or the Planning page',
-      'Clear the board or Planning page filter',
+      'Filter the board, the Planning page or the Tickets page',
+      'Clear the filter on the board, the Planning page or the Tickets page',
       'New ticket',
       'Move between cards',
       'Move the focused card',
@@ -144,9 +144,14 @@ describe('the Go to and Planning page groups', () => {
     expect(findSequence(key('l'))).toBeUndefined();
   });
 
+  it('lists G then T as Open Tickets', () => {
+    expect(findSequence(key('t'))).toMatchObject({ action: 'tickets', label: 'Open Tickets' });
+  });
+
   it('lists the sequences with their keys, and N for a viewer who can write', () => {
     expect(visibleGroups(true)[1].rows.map((r) => r.keys)).toEqual([
       ['G', 'then', 'P'],
+      ['G', 'then', 'T'],
       ['G', 'then', 'B'],
     ]);
     expect(findRow('planning', key('n'))?.action).toBe('planSprint');
