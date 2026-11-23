@@ -175,7 +175,10 @@ const sortItems = computed(() => [
 // direction sorts by Updated.
 const pickSort = (key) => {
   if (SORT_FIELDS.some((f) => f.key === key)) sortBy.value = [{ key, order: 'asc' }];
-  else if (key === 'asc' || key === 'desc') sortBy.value = [{ key: sortBy.value[0]?.key ?? DEFAULT_SORT[0].key, order: key }];
+  else if (key === 'asc' || key === 'desc') {
+    const field = sortBy.value[0]?.key ?? DEFAULT_SORT[0].key;
+    sortBy.value = [{ key: field, order: key }];
+  }
 };
 
 const sortSaid = computed(() => {
