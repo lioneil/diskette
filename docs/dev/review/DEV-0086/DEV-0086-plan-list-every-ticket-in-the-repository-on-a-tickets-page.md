@@ -668,7 +668,7 @@ Covered by: `web/tests/TicketsMainWindow.test.js` (Task 10) and User Testing Gui
 
 ## User Testing Guide
 
-*Rehearsed 2026-11-23: driven once, 1 step corrected and re-driven.*
+*Rehearsed 2026-11-23: driven once, 1 step corrected and re-driven. After the user's review, steps 4, 7, 9, 11, 13, 15, 17, 20 and 23 driven again, 2 steps corrected and re-driven.*
 *Needs you: step 21 (a second device on your network for the read-only board).*
 
 ### Setup
