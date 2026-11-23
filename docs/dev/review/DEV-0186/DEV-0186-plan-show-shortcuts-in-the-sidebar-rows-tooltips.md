@@ -64,7 +64,7 @@ N/A: the User Testing Guide's walkthrough is the check.
 
 ### Setup
 
-1. Build this branch and serve a copy of the repository's tickets, from `/storage/development/lioneil/diskette`:
+1. Done already: `/tmp/diskette` holds this branch, and `/tmp/sidebar-titles-try` holds a copy of this repository's tickets. To redo it, from `/storage/development/lioneil/diskette`:
 
    ```
    cd web
@@ -74,6 +74,11 @@ N/A: the User Testing Guide's walkthrough is the check.
    rm -rf /tmp/sidebar-titles-try
    mkdir /tmp/sidebar-titles-try
    cp -a .diskette docs /tmp/sidebar-titles-try/
+   ```
+
+2. In a terminal, serve the copy in the foreground; leave it running and stop it with Ctrl+C at the end:
+
+   ```
    cd /tmp/sidebar-titles-try
    /tmp/diskette serve --port 7766
    ```

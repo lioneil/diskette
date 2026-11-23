@@ -673,7 +673,7 @@ Covered by: `web/tests/TicketsMainWindow.test.js` (Task 10) and User Testing Gui
 
 ### Setup
 
-1. Rebuilt already: `/tmp/diskette` holds this branch. To redo it, from `/storage/development/lioneil/diskette`:
+1. Done already: `/tmp/diskette` holds this branch. To redo it, from `/storage/development/lioneil/diskette`:
 
    ```
    cd web
@@ -682,7 +682,7 @@ Covered by: `web/tests/TicketsMainWindow.test.js` (Task 10) and User Testing Gui
    go build -o /tmp/diskette ./cmd/diskette
    ```
 
-2. Make a throwaway copy of this repository's tickets:
+2. Done already: `/tmp/tickets-page-try` holds a copy of this repository's 183 tickets. To redo it:
 
    ```
    rm -rf /tmp/tickets-page-try
@@ -690,7 +690,7 @@ Covered by: `web/tests/TicketsMainWindow.test.js` (Task 10) and User Testing Gui
    cp -a /storage/development/lioneil/diskette/.diskette /storage/development/lioneil/diskette/docs /tmp/tickets-page-try/
    ```
 
-3. Make an empty project:
+3. Done already: `/tmp/tickets-empty` is an empty project. To redo it:
 
    ```
    rm -rf /tmp/tickets-empty
@@ -699,7 +699,7 @@ Covered by: `web/tests/TicketsMainWindow.test.js` (Task 10) and User Testing Gui
    /tmp/diskette init --key EM --name Empty
    ```
 
-4. Make a 200-ticket copy for the speed check:
+4. Done already: `/tmp/tickets-speed` holds 200 tickets for the speed check. To redo it:
 
    ```
    rm -rf /tmp/tickets-speed
