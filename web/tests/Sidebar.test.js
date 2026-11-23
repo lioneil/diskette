@@ -75,6 +75,15 @@ describe('Sidebar', () => {
     expect(root.querySelector('a[href="/tickets"]').getAttribute('aria-current')).toBe('page');
   });
 
+  it("names each view's shortcut in its row's title", async () => {
+    await mount('/board');
+    const title = (href) => root.querySelector(`a[href="${href}"]`).getAttribute('title');
+    expect(title('/board')).toBe('Board (G then B)');
+    expect(title('/planning')).toBe('Planning (G then P)');
+    expect(title('/tickets')).toBe('Tickets (G then T)');
+    expect(root.querySelector('[aria-disabled="true"]').getAttribute('title')).toBe('Comes with sprint planning');
+  });
+
   it('counts the board tickets on the Board row', async () => {
     await mount('/board');
     expect(root.querySelector('a[href="/board"] .nav-row-count')?.textContent).toBe('3');
