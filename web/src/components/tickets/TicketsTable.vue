@@ -21,7 +21,7 @@ import { useTicketsView } from '@/composables/useTicketsView.js';
 
 /**
  * The Tickets page's table: one row per ticket with its code, title, type, column, priority, assignee, sprint, points
- * and last update, sorted by a pressed heading: ascending, descending, then in the board's order. A row opens the
+ * and last update, sorted by a pressed heading: ascending, descending, then in planning order. A row opens the
  * ticket in the drawer. At 760 px and narrower each row is two lines, the type glyph, code and title first, then the
  * column, priority, assignee and points without names. While the page is loading the table draws skeleton rows.
  */
