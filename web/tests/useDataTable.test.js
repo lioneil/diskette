@@ -1,24 +1,46 @@
-import { describe, expect, it } from 'vitest';
+// @vitest-environment happy-dom
+import { ref } from 'vue';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { useDataTable } from '@/composables/useDataTable.js';
 
-const { compareValues, sortItems, nextSortBy } = useDataTable();
+const base = {
+  itemValue: 'id',
+  headers: [{ key: 'p', title: 'P' }],
+  sortBy: [],
+  mustSort: false,
+  customKeySort: {},
+  stack: false,
+};
 
-const ordered = (items, sortBy, customKeySort) => sortItems(items, sortBy, customKeySort).map((item) => item.p);
+// Builds the table's rows over the props, and returns them with the calls the handlers made.
+const table = (props) => {
+  const onSort = vi.fn();
+  const onRow = vi.fn();
+  const rows = useDataTable({ ...base, ...props }, ref(undefined), onSort, onRow);
+  return { rows, onSort, onRow };
+};
+const ordered = (items, sortBy, customKeySort = {}) =>
+  table({ items, sortBy, customKeySort }).rows.shown.value.map((item) => item.p);
 
-describe('compareValues', () => {
-  it('compares numbers as numbers', () => {
-    expect(compareValues(9, 10)).toBeLessThan(0);
-    expect(compareValues('9', '10')).toBeLessThan(0);
-  });
-
-  it('compares text with numeric parts', () => {
-    expect(compareValues('DEV-0009', 'DEV-0010')).toBeLessThan(0);
-    expect(compareValues('b', 'A')).toBeGreaterThan(0);
-  });
+beforeEach(() => {
+  window.matchMedia = () => ({ matches: false, addEventListener() {}, removeEventListener() {} });
 });
 
-describe('sortItems', () => {
+describe('the order of the shown rows', () => {
   const rows = [{ p: 10 }, { p: 9 }, { p: '' }, { p: 2 }];
+
+  it('compares numbers and numeric text as numbers', () => {
+    expect(ordered([{ p: 10 }, { p: 9 }], [{ key: 'p', order: 'asc' }])).toEqual([9, 10]);
+    expect(ordered([{ p: '10' }, { p: '9' }], [{ key: 'p', order: 'asc' }])).toEqual(['9', '10']);
+  });
+
+  it('compares text with numeric parts by value, ignoring case', () => {
+    expect(ordered([{ p: 'DEV-0010' }, { p: 'DEV-0009' }], [{ key: 'p', order: 'asc' }])).toEqual([
+      'DEV-0009',
+      'DEV-0010',
+    ]);
+    expect(ordered([{ p: 'b' }, { p: 'A' }], [{ key: 'p', order: 'asc' }])).toEqual(['A', 'b']);
+  });
 
   it('puts empty values last in both directions', () => {
     expect(ordered(rows, [{ key: 'p', order: 'desc' }])).toEqual([10, 9, 2, '']);
@@ -30,8 +52,12 @@ describe('sortItems', () => {
       { id: 'a', p: 1 },
       { id: 'b', p: 1 },
     ];
-    expect(sortItems(ties, [{ key: 'p', order: 'asc' }]).map((x) => x.id)).toEqual(['a', 'b']);
-    expect(sortItems(ties, [{ key: 'p', order: 'desc' }]).map((x) => x.id)).toEqual(['a', 'b']);
+    for (const order of ['asc', 'desc']) {
+      expect(table({ items: ties, sortBy: [{ key: 'p', order }] }).rows.shown.value.map((x) => x.id)).toEqual([
+        'a',
+        'b',
+      ]);
+    }
   });
 
   it('uses a custom comparison for its key', () => {
@@ -41,15 +67,15 @@ describe('sortItems', () => {
 
   it('never changes the items passed in', () => {
     const input = [{ p: 2 }, { p: 10 }, { p: 9 }];
-    sortItems(input, [{ key: 'p', order: 'desc' }]);
+    table({ items: input, sortBy: [{ key: 'p', order: 'desc' }] }).rows.shown.value;
     expect(input.map((item) => item.p)).toEqual([2, 10, 9]);
   });
 
   it('returns a copy when nothing sorts', () => {
     const input = [{ p: 2 }, { p: 10 }];
-    const result = sortItems(input, []);
-    expect(result).not.toBe(input);
-    expect(result).toEqual(input);
+    const shown = table({ items: input, sortBy: [] }).rows.shown.value;
+    expect(shown).not.toBe(input);
+    expect(shown).toEqual(input);
   });
 
   it('sorts the same items twice without compounding the first sort', () => {
@@ -59,22 +85,28 @@ describe('sortItems', () => {
   });
 });
 
-describe('nextSortBy', () => {
+describe('the sort a pressed heading asks for', () => {
+  const press = (sortBy, key, mustSort = false) => {
+    const { rows, onSort } = table({ items: [], sortBy, mustSort });
+    rows.sort(key);
+    return onSort.mock.calls[0][0];
+  };
+
   it('steps a heading ascending, then descending', () => {
-    const first = nextSortBy([], 'a', false);
+    const first = press([], 'a');
     expect(first).toEqual([{ key: 'a', order: 'asc' }]);
-    expect(nextSortBy(first, 'a', false)).toEqual([{ key: 'a', order: 'desc' }]);
+    expect(press(first, 'a')).toEqual([{ key: 'a', order: 'desc' }]);
   });
 
   it('clears the sort on a third press without mustSort', () => {
-    expect(nextSortBy([{ key: 'a', order: 'desc' }], 'a', false)).toEqual([]);
+    expect(press([{ key: 'a', order: 'desc' }], 'a')).toEqual([]);
   });
 
   it('returns to ascending on a third press with mustSort', () => {
-    expect(nextSortBy([{ key: 'a', order: 'desc' }], 'a', true)).toEqual([{ key: 'a', order: 'asc' }]);
+    expect(press([{ key: 'a', order: 'desc' }], 'a', true)).toEqual([{ key: 'a', order: 'asc' }]);
   });
 
   it('sorts another heading ascending', () => {
-    expect(nextSortBy([{ key: 'a', order: 'desc' }], 'b', false)).toEqual([{ key: 'b', order: 'asc' }]);
+    expect(press([{ key: 'a', order: 'desc' }], 'b')).toEqual([{ key: 'b', order: 'asc' }]);
   });
 });

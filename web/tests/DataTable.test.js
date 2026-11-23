@@ -99,10 +99,23 @@ describe('DataTable', () => {
     expect(codes(desc.el)).toEqual(['DEV-0002', 'DEV-0003', 'DEV-0001']);
   });
 
+  it('orders the rows with the custom comparison of the sorted key', () => {
+    const customKeySort = { points: (a, b) => b - a };
+    const { el } = mount({ sortBy: [{ key: 'points', order: 'asc' }], customKeySort });
+    expect(codes(el)).toEqual(['DEV-0002', 'DEV-0003', 'DEV-0001']);
+  });
+
+  it('passes aria attributes to the table and the class to the root', () => {
+    const { el } = mount({ 'aria-label': 'Every ticket', class: 'mine' });
+    expect(el.classList.contains('mine')).toBe(true);
+    expect(el.hasAttribute('aria-label')).toBe(false);
+    expect(el.querySelector('table').getAttribute('aria-label')).toBe('Every ticket');
+  });
+
   it('fills a cell from its item slot', () => {
     const { el } = mount(
       {},
-      { 'item.title': ({ item, index, stacked }) => h('b', `${item.title}-${index}-${stacked}`) },
+      { 'item.title': ({ item, index, isStacked }) => h('b', `${item.title}-${index}-${isStacked}`) },
     );
     expect(el.querySelector('tbody tr td:nth-child(2) b').textContent).toBe('Beta-0-false');
   });
@@ -178,6 +191,16 @@ describe('DataTable', () => {
     expect(bodyRows(el)[2].getAttribute('tabindex')).toBe('0');
   });
 
+  it('focuses the first shown row when focusRow names a value no row has', async () => {
+    const { el, table } = mount({ sortBy: [{ key: 'points', order: 'asc' }] });
+    expect(codes(el)).toEqual(['DEV-0003', 'DEV-0002', 'DEV-0001']);
+    table().focusRow('gone');
+    await nextTick();
+    await nextTick();
+    expect(document.activeElement).toBe(bodyRows(el)[0]);
+    expect(bodyRows(el)[0].getAttribute('tabindex')).toBe('0');
+  });
+
   it('shows the no-data slot when there are no items', () => {
     const { el } = mount({ items: [] }, { 'no-data': () => h('i', 'Nothing here') });
     expect(bodyRows(el)).toHaveLength(1);
@@ -231,7 +254,7 @@ describe('DataTable', () => {
 
   it('stacks with roles and leaves out stackHidden cells', () => {
     stubMedia(true);
-    const { el } = mount({ stack: true }, { 'item.code': ({ stacked }) => h('b', String(stacked)) });
+    const { el } = mount({ stack: true }, { 'item.code': ({ isStacked }) => h('b', String(isStacked)) });
     expect(el.classList.contains('data-table-stacked')).toBe(true);
     expect(el.querySelector('table').getAttribute('role')).toBe('table');
     expect(el.querySelector('thead').getAttribute('role')).toBe('rowgroup');
@@ -241,7 +264,26 @@ describe('DataTable', () => {
     expect([...el.querySelectorAll('td')].every((td) => td.getAttribute('role') === 'cell')).toBe(true);
     expect(bodyRows(el)[0].querySelectorAll('td')).toHaveLength(2);
     expect(bodyRows(el)[0].querySelector('b').textContent).toBe('true');
-    expect(el.querySelectorAll('thead th')).toHaveLength(3);
+  });
+
+  it('draws one heading for each drawn cell while stacked, so assistive technology pairs them', () => {
+    stubMedia(true);
+    const { el } = mount({ stack: true });
+    const ths = [...el.querySelectorAll('thead th')];
+    expect(ths.map((th) => th.textContent.trim())).toEqual(['Code', 'Title']);
+    expect(bodyRows(el)[0].querySelectorAll('td')).toHaveLength(ths.length);
+  });
+
+  it('keeps every heading button out of the Tab order while stacked', () => {
+    stubMedia(true);
+    const stacked = mount({ stack: true }).el;
+    const buttons = [...stacked.querySelectorAll('thead button')];
+    expect(buttons.length).toBeGreaterThan(0);
+    expect(buttons.every((b) => b.getAttribute('tabindex') === '-1')).toBe(true);
+    app.unmount();
+    stubMedia(false);
+    const wide = mount({ stack: true }).el;
+    expect([...wide.querySelectorAll('thead button')].some((b) => b.getAttribute('tabindex') === '-1')).toBe(false);
   });
 
   it('draws no stacked roles above the phone width', () => {

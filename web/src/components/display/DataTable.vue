@@ -1,23 +1,22 @@
 <script setup>
 import { useTemplateRef } from 'vue';
 import Sheet from '@/components/containers/Sheet.vue';
-import Button from '@/components/controls/Button.vue';
 import PlainTable from '@/components/display/PlainTable.vue';
 import TableBody from '@/components/display/TableBody.vue';
 import TableCell from '@/components/display/TableCell.vue';
 import TableHead from '@/components/display/TableHead.vue';
 import TableRow from '@/components/display/TableRow.vue';
+import TableSortButton from '@/components/display/TableSortButton.vue';
 import SkeletonLines from '@/components/feedback/SkeletonLines.vue';
-import IconArrowDown from '@/components/icons/IconArrowDown.vue';
-import IconArrowUp from '@/components/icons/IconArrowUp.vue';
-import IconArrowUpDown from '@/components/icons/IconArrowUpDown.vue';
 import { useComponentElement } from '@/composables/useComponentElement.js';
-import { useDataTableRows } from '@/composables/useDataTableRows.js';
+import { useDataTable } from '@/composables/useDataTable.js';
+import { useSplitAttrs } from '@/composables/useSplitAttrs.js';
 import { makeItemsProps } from '@/props/makeItemsProps.js';
 
 /**
  * A table of items with sortable headings and rows that move focus with the arrow keys. At 760 px and narrower a table
- * with `stack` set draws each row as two lines and hides the heading row from the screen, not from assistive technology.
+ * with `stack` set draws each row as two lines, with one heading for each cell a row draws, and hides the heading row
+ * from the screen and from the Tab order, not from assistive technology.
  */
 const props = defineProps({
   ...makeItemsProps({ itemValue: { default: 'id' } }),
@@ -63,14 +62,16 @@ const props = defineProps({
  */
 const emit = defineEmits(['update:sortBy', 'click:row']);
 
+defineOptions({ inheritAttrs: false });
+const { rootAttrs, elementAttrs } = useSplitAttrs();
 const sheet = useTemplateRef('sheet');
 const root = useComponentElement(sheet);
 const {
-  stacked,
+  isStacked,
   shown,
   cells,
   tabbable,
-  fixed,
+  isFixed,
   skeletonRows,
   barWidth,
   ariaSort,
@@ -79,70 +80,92 @@ const {
   onPress,
   onKeydown,
   focusRow,
-} = useDataTableRows(props, emit, root);
+} = useDataTable(
+  props,
+  root,
+  (sortBy) => emit('update:sortBy', sortBy),
+  (event, row) => emit('click:row', event, row),
+);
 
+/** Moves focus to the row whose item has this value, or to the first shown row when no row has it. */
 defineExpose({ focusRow });
 </script>
 
 <template>
-  <Sheet ref="sheet" border rounded="default" :class="['data-table', { 'data-table-stacked': stacked }]">
+  <Sheet
+    ref="sheet"
+    border
+    rounded="default"
+    :class="['data-table', { 'data-table-stacked': isStacked }]"
+    v-bind="rootAttrs"
+  >
     <PlainTable
-      :class="['data-table-table', { 'data-table-table-fixed': fixed }]"
+      :class="['data-table-table', { 'data-table-table-fixed': isFixed }]"
       :caption="props.caption"
-      :role="stacked ? 'table' : undefined"
+      hide-caption
+      :role="isStacked ? 'table' : undefined"
       :aria-busy="props.loading || undefined"
+      v-bind="elementAttrs"
     >
-      <TableHead class="data-table-heading" :role="stacked ? 'rowgroup' : undefined">
-        <TableRow :role="stacked ? 'row' : undefined">
+      <TableHead class="data-table-heading" :visually-hidden="isStacked" :role="isStacked ? 'rowgroup' : undefined">
+        <TableRow :role="isStacked ? 'row' : undefined">
           <TableCell
-            v-for="header in props.headers"
+            v-for="header in cells"
             :key="header.key"
             header
             scope="col"
-            :role="stacked ? 'columnheader' : undefined"
+            :role="isStacked ? 'columnheader' : undefined"
             :class="['data-table-heading-cell', { 'data-table-cell-end': header.align === 'end' }]"
-            :style="header.width && !stacked ? { width: `${header.width}px` } : undefined"
+            :style="header.width && !isStacked ? { width: `${header.width}px` } : undefined"
             :aria-sort="ariaSort(header.key, header.sortable)"
           >
             <slot v-if="header.sortable === false" :name="`header.${header.key}`" :header="header">{{
               header.title
             }}</slot>
-            <Button v-else unstyled class="data-table-sort" @click="sort(header.key)">
+            <TableSortButton
+              v-else
+              :order="orderOf(header.key)"
+              :align="header.align"
+              :tabindex="isStacked ? -1 : undefined"
+              @click="sort(header.key)"
+            >
               <slot :name="`header.${header.key}`" :header="header">{{ header.title }}</slot>
-              <IconArrowUp v-if="orderOf(header.key) === 'asc'" class="data-table-arrow" />
-              <IconArrowDown v-else-if="orderOf(header.key) === 'desc'" class="data-table-arrow" />
-              <IconArrowUpDown v-else class="data-table-arrow" />
-            </Button>
+            </TableSortButton>
           </TableCell>
         </TableRow>
       </TableHead>
-      <TableBody class="data-table-body" :role="stacked ? 'rowgroup' : undefined">
-        <TableRow v-if="props.loading && $slots.loading" :role="stacked ? 'row' : undefined">
+      <TableBody class="data-table-body" :role="isStacked ? 'rowgroup' : undefined">
+        <TableRow v-if="props.loading && $slots.loading" :role="isStacked ? 'row' : undefined">
           <TableCell
             class="data-table-cell data-table-message"
             :colspan="cells.length"
-            :role="stacked ? 'cell' : undefined"
+            :role="isStacked ? 'cell' : undefined"
           >
             <slot name="loading" />
           </TableCell>
         </TableRow>
         <template v-else-if="props.loading">
-          <TableRow v-for="n in skeletonRows" :key="n" class="data-table-skeleton" :role="stacked ? 'row' : undefined">
+          <TableRow
+            v-for="n in skeletonRows"
+            :key="n"
+            class="data-table-skeleton"
+            :role="isStacked ? 'row' : undefined"
+          >
             <TableCell
               v-for="header in cells"
               :key="header.key"
-              :role="stacked ? 'cell' : undefined"
+              :role="isStacked ? 'cell' : undefined"
               :class="['data-table-cell', { 'data-table-cell-primary': header.primary }]"
             >
               <SkeletonLines :widths="[barWidth(header)]" />
             </TableCell>
           </TableRow>
         </template>
-        <TableRow v-else-if="!shown.length" :role="stacked ? 'row' : undefined">
+        <TableRow v-else-if="!shown.length" :role="isStacked ? 'row' : undefined">
           <TableCell
             class="data-table-cell data-table-message"
             :colspan="cells.length"
-            :role="stacked ? 'cell' : undefined"
+            :role="isStacked ? 'cell' : undefined"
           >
             <slot name="no-data">{{ props.noDataText }}</slot>
           </TableCell>
@@ -152,7 +175,7 @@ defineExpose({ focusRow });
             v-for="(item, index) in shown"
             :key="String(item[props.itemValue])"
             class="data-table-row"
-            :role="stacked ? 'row' : undefined"
+            :role="isStacked ? 'row' : undefined"
             :tabindex="item[props.itemValue] === tabbable ? 0 : -1"
             @click="onPress($event, item, index)"
             @keydown="onKeydown($event, item, index)"
@@ -160,7 +183,7 @@ defineExpose({ focusRow });
             <TableCell
               v-for="header in cells"
               :key="header.key"
-              :role="stacked ? 'cell' : undefined"
+              :role="isStacked ? 'cell' : undefined"
               :class="[
                 'data-table-cell',
                 {
@@ -170,7 +193,7 @@ defineExpose({ focusRow });
                 },
               ]"
             >
-              <slot :name="`item.${header.key}`" :item="item" :index="index" :stacked="stacked">{{
+              <slot :name="`item.${header.key}`" :item="item" :index="index" :is-stacked="isStacked">{{
                 item[header.key]
               }}</slot>
             </TableCell>
@@ -189,21 +212,10 @@ defineExpose({ focusRow });
   font-size: var(--fs-md);
 }
 
-.data-table-table :deep(caption) {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  margin: -1px;
-  padding: 0;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
-}
-
 .data-table-cell,
 .data-table-heading-cell {
   height: 40px;
-  padding: 0 8px;
+  padding: 0 var(--space-2);
   border-bottom: 1px solid var(--border);
   overflow: hidden;
   text-align: left;
@@ -213,12 +225,12 @@ defineExpose({ focusRow });
 
 .data-table-cell:first-child,
 .data-table-heading-cell:first-child {
-  padding-left: 16px;
+  padding-left: var(--space-4);
 }
 
 .data-table-cell:last-child,
 .data-table-heading-cell:last-child {
-  padding-right: 16px;
+  padding-right: var(--space-4);
 }
 
 .data-table-cell-end {
@@ -263,48 +275,6 @@ defineExpose({ focusRow });
   color: var(--text);
 }
 
-.data-table-sort {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  max-width: 100%;
-  margin: 0 -6px;
-  padding: 4px 6px;
-  border: 0;
-  border-radius: var(--radius-xs);
-  background: none;
-  color: inherit;
-  font: inherit;
-  letter-spacing: inherit;
-  text-transform: inherit;
-  cursor: pointer;
-}
-
-/* A right-aligned heading keeps its left margin, so the narrow column has room for the arrow after the text */
-.data-table-cell-end .data-table-sort {
-  margin-left: 0;
-}
-
-.data-table-sort:hover {
-  background: var(--hover);
-  color: var(--text);
-}
-
-.data-table-sort:focus-visible {
-  outline: var(--focus-width) solid var(--accent);
-  outline-offset: var(--focus-offset);
-}
-
-.data-table-arrow {
-  font-size: 12px;
-  opacity: 0.6;
-}
-
-.data-table-heading-cell[aria-sort] .data-table-arrow {
-  color: var(--accent);
-  opacity: 1;
-}
-
 .data-table-row {
   cursor: pointer;
 }
@@ -325,19 +295,9 @@ defineExpose({ focusRow });
 }
 
 .data-table-message {
-  padding: 28px 16px;
+  padding: 28px var(--space-4);
   text-align: center;
   white-space: normal;
-}
-
-.data-table-stacked .data-table-heading {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  margin: -1px;
-  padding: 0;
-  overflow: hidden;
-  clip-path: inset(50%);
 }
 
 .data-table-stacked .data-table-table,
@@ -350,8 +310,8 @@ defineExpose({ focusRow });
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 6px var(--space-2);
-  padding: 10px 12px;
+  gap: var(--space-1-5) var(--space-2);
+  padding: 10px var(--space-3);
   border-bottom: 1px solid var(--border);
 }
 
@@ -367,9 +327,13 @@ defineExpose({ focusRow });
 .data-table-stacked .data-table-cell {
   display: block;
   height: auto;
-  padding: 0;
   border: 0;
   background: none;
+}
+
+/* The loading and no-data cells keep the padding of a message */
+.data-table-stacked .data-table-cell:not(.data-table-message) {
+  padding: 0;
 }
 
 .data-table-stacked .data-table-cell-primary {

@@ -77,8 +77,8 @@ defineExpose({ focusRow });
     <template #[`item.code`]="{ item }">
       <Block tag="span" class="tickets-table-code">{{ ticket(item).code }}</Block>
     </template>
-    <template #[`item.title`]="{ item, stacked }">
-      <TicketLine v-if="stacked" :ticket="ticket(item)" />
+    <template #[`item.title`]="{ item, isStacked }">
+      <TicketLine v-if="isStacked" :ticket="ticket(item)" />
       <Block v-else tag="span" :title="ticket(item).title" class="tickets-table-title">{{ ticket(item).title }}</Block>
     </template>
     <template #[`item.type`]="{ item }">
@@ -87,25 +87,25 @@ defineExpose({ focusRow });
         {{ cap(ticket(item).type) }}
       </Flex>
     </template>
-    <template #[`item.column`]="{ item, stacked }">
-      <Flex v-if="stacked" inline tag="span" align="center" gap="none" class="tickets-table-with">
+    <template #[`item.column`]="{ item, isStacked }">
+      <Flex v-if="isStacked" inline tag="span" align="center" gap="none" class="tickets-table-with">
         <StatusDot :bg-color="columnDot(ticket(item).column)" aria-hidden="true" />
         <VisuallyHidden>{{ columnTitle(ticket(item).column) }}</VisuallyHidden>
       </Flex>
       <ColumnStatus v-else :column="ticket(item).column" class="tickets-table-with" />
     </template>
-    <template #[`item.priority`]="{ item, stacked }">
+    <template #[`item.priority`]="{ item, isStacked }">
       <Flex inline tag="span" align="center" gap="small" class="tickets-table-with">
         <PriorityMark :level="ticket(item).priority" />
-        <VisuallyHidden v-if="stacked">{{ ticket(item).priority }} priority</VisuallyHidden>
+        <VisuallyHidden v-if="isStacked">{{ ticket(item).priority }} priority</VisuallyHidden>
         <template v-else>{{ ticket(item).priority }}</template>
       </Flex>
     </template>
-    <template #[`item.assignee`]="{ item, stacked }">
+    <template #[`item.assignee`]="{ item, isStacked }">
       <Flex inline tag="span" align="center" gap="small" class="tickets-table-with">
         <Avatar v-if="ticket(item).assignee" :handle="ticket(item).assignee" aria-hidden="true" />
         <Avatar v-else nobody aria-hidden="true" />
-        <VisuallyHidden v-if="stacked">{{
+        <VisuallyHidden v-if="isStacked">{{
           ticket(item).assignee ? `assigned to ${ticket(item).assignee}` : 'unassigned'
         }}</VisuallyHidden>
         <Block v-else-if="ticket(item).assignee" tag="span">{{ ticket(item).assignee }}</Block>
@@ -115,10 +115,10 @@ defineExpose({ focusRow });
     <template #[`item.sprint`]="{ item }">
       <Block v-if="ticket(item).sprint" tag="span" class="tickets-table-dim">{{ ticket(item).sprint }}</Block>
     </template>
-    <template #[`item.points`]="{ item, stacked }">
+    <template #[`item.points`]="{ item, isStacked }">
       <template v-if="ticket(item).points">
         <Badge aria-hidden="true" :title="count(ticket(item).points, 'point')">{{ ticket(item).points }}</Badge>
-        <VisuallyHidden v-if="stacked">{{ count(ticket(item).points, 'point') }}</VisuallyHidden>
+        <VisuallyHidden v-if="isStacked">{{ count(ticket(item).points, 'point') }}</VisuallyHidden>
       </template>
     </template>
     <template #[`item.updated`]="{ item }">

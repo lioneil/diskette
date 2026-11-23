@@ -35,6 +35,14 @@ describe('PlainTable', () => {
     expect(el.firstElementChild.textContent).toBe('Sprints');
   });
 
+  it('marks a hidden caption', () => {
+    expect(mount(PlainTable, { caption: 'Sprints', hideCaption: true }).querySelector('caption').className).toBe(
+      'plain-table-caption plain-table-caption-hidden',
+    );
+    app.unmount();
+    expect(mount(PlainTable, { caption: 'Sprints' }).querySelector('caption').className).toBe('plain-table-caption');
+  });
+
   it('draws no caption by default', () => {
     expect(mount(PlainTable, {}).querySelector('caption')).toBeNull();
   });
@@ -47,6 +55,14 @@ describe('PlainTable', () => {
     const el = mount(component, {});
     expect(el.tagName).toBe(tagName);
     expect(el.className).toBe(className);
+  });
+
+  it('renders a visually hidden head as a thead with the rows inside', () => {
+    const el = mount(TableHead, { visuallyHidden: true }, { default: () => h(TableRow) });
+    expect(el.tagName).toBe('THEAD');
+    expect(el.classList.contains('visually-hidden')).toBe(true);
+    expect(el.classList.contains('table-head')).toBe(true);
+    expect(el.querySelector('tr')).not.toBeNull();
   });
 
   it('renders a row as a tr', () => {

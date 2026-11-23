@@ -1,3 +1,6 @@
+import { computed, nextTick, ref, watch } from 'vue';
+import { useMediaQuery } from '@/composables/useMediaQuery.js';
+
 /**
  * Tells whether a cell has no value to order by: null, undefined or the empty string.
  *
@@ -25,14 +28,14 @@ const compareValues = (a, b) => {
  * Returns the items in the order the first sort rule gives. Rows whose value is empty go last in both directions,
  * ties keep the order they arrived in, and the items passed in are left unchanged.
  *
- * @param {object[]} items - The rows to sort.
+ * @param {Record<string, unknown>[]} items - The rows to sort.
  * @param {{ key: string, order: 'asc' | 'desc' }[]} sortBy - The sort rules; only the first one is applied.
- * @param {Record<string, (a: unknown, b: unknown) => number>} [customKeySort] - Comparisons for a key that orders its
+ * @param {Record<string, (a: unknown, b: unknown) => number>} customKeySort - Comparisons for a key that orders its
  *   values another way, keyed by the row property name. A key without one uses `compareValues`.
- * @returns {object[]} A new array holding the same rows in sorted order, or a copy in the same order when there is no
- *   rule.
+ * @returns {Record<string, unknown>[]} A new array holding the same rows in sorted order, or a copy in the same order
+ *   when there is no rule.
  */
-const sortItems = (items, sortBy, customKeySort = {}) => {
+const sortItems = (items, sortBy, customKeySort) => {
   const by = sortBy[0];
   if (!by) return [...items];
   const compare = customKeySort[by.key] ?? compareValues;
@@ -49,14 +52,14 @@ const sortItems = (items, sortBy, customKeySort = {}) => {
 };
 
 /**
- * Returns the sort rules a click on a column heading leaves behind: ascending first, then descending, then either
+ * Returns the sort rules a press on a column heading leaves behind: ascending first, then descending, then either
  * nothing or ascending again, depending on whether the sort may be cleared.
  *
- * @param {{ key: string, order: 'asc' | 'desc' }[]} sortBy - The sort rules before the click.
- * @param {string} key - The row property name of the heading clicked.
- * @param {boolean} mustSort - True when the table must keep a sort, so a third click returns to ascending instead of
+ * @param {{ key: string, order: 'asc' | 'desc' }[]} sortBy - The sort rules before the press.
+ * @param {string} key - The row property name of the heading pressed.
+ * @param {boolean} mustSort - True when the table must keep a sort, so a third press returns to ascending instead of
  *   clearing it.
- * @returns {{ key: string, order: 'asc' | 'desc' }[]} The sort rules after the click: one rule for the heading, or an
+ * @returns {{ key: string, order: 'asc' | 'desc' }[]} The sort rules after the press: one rule for the heading, or an
  *   empty list when the sort is cleared.
  */
 const nextSortBy = (sortBy, key, mustSort) => {
@@ -67,16 +70,139 @@ const nextSortBy = (sortBy, key, mustSort) => {
 };
 
 /**
- * Provides the helpers a sortable data table uses to order its rows and to step a heading through its sort states.
- *
- * @returns {{
- *   compareValues: (a: unknown, b: unknown) => number,
- *   sortItems: (items: object[], sortBy: { key: string, order: 'asc' | 'desc' }[], customKeySort?: Record<string, (a: unknown, b: unknown) => number>) => object[],
- *   nextSortBy: (sortBy: { key: string, order: 'asc' | 'desc' }[], key: string, mustSort: boolean) => { key: string, order: 'asc' | 'desc' }[],
- *   isEmpty: (v: unknown) => boolean,
- * }} The comparison of two cell values, the sort of the rows, the step of a heading through its sort states, and the
- *   test for an empty value.
+ * @typedef {{
+ *   key: string,
+ *   title: string,
+ *   width?: number,
+ *   sortable?: boolean,
+ *   align?: 'start' | 'end',
+ *   primary?: boolean,
+ *   stackHidden?: boolean,
+ *   stackEnd?: boolean,
+ * }} Header
  */
-export const useDataTable = () => {
-  return { compareValues, sortItems, nextSortBy, isEmpty };
+
+/**
+ * The rows of a data table: the items in sort order, the columns a row draws, the one row Tab reaches, the keys that
+ * move focus between rows, the eight skeleton rows and bar widths a loading table draws, and the presses that sort a
+ * heading or open a row. When the focused row leaves the items, the row now at its old index takes its place, else the
+ * last row, and keeps the focus the old row held.
+ *
+ * @param {{
+ *   items?: Record<string, unknown>[],
+ *   itemValue: string,
+ *   headers: Header[],
+ *   sortBy: { key: string, order: 'asc' | 'desc' }[],
+ *   mustSort: boolean,
+ *   customKeySort: Record<string, (a: unknown, b: unknown) => number>,
+ *   stack: boolean,
+ * }} props - The table's props, read when they change.
+ * @param {import('vue').Ref<HTMLElement | undefined>} root - The table's root element, which holds the rows.
+ * @param {(sortBy: { key: string, order: 'asc' | 'desc' }[]) => void} onSort - Called with the sort a pressed heading
+ *   asks for.
+ * @param {(event: Event, row: { item: Record<string, unknown>, index: number }) => void} onRow - Called with the event
+ *   and the row's item and index when a row is pressed or Enter is pressed on it.
+ * @returns {{
+ *   isStacked: import('vue').ComputedRef<boolean>,
+ *   shown: import('vue').ComputedRef<Record<string, unknown>[]>,
+ *   cells: import('vue').ComputedRef<Header[]>,
+ *   tabbable: import('vue').ComputedRef<unknown>,
+ *   isFixed: import('vue').ComputedRef<boolean>,
+ *   skeletonRows: number[],
+ *   barWidth: (header: { primary?: boolean, align?: 'start' | 'end' }) => string,
+ *   ariaSort: (key: string, sortable?: boolean) => 'ascending' | 'descending' | undefined,
+ *   orderOf: (key: string) => 'asc' | 'desc' | null,
+ *   sort: (key: string) => void,
+ *   onPress: (event: Event, item: Record<string, unknown>, index: number) => void,
+ *   onKeydown: (event: KeyboardEvent, item: Record<string, unknown>, index: number) => void,
+ *   focusRow: (value: unknown) => void,
+ * }} Whether the table is stacked, the items in sort order, the columns a row draws, the value of the row Tab
+ *   reaches, whether the layout is fixed, the skeleton rows, the bar width of a column, the `aria-sort` of a heading,
+ *   the direction a heading sorts, and the handlers the table's template binds.
+ */
+export const useDataTable = (props, root, onSort, onRow) => {
+  const isPhone = useMediaQuery('(max-width: 760px)');
+  const isStacked = computed(() => props.stack && isPhone.value);
+  const shown = computed(() => sortItems(props.items, props.sortBy, props.customKeySort));
+  const cells = computed(() => props.headers.filter((header) => !(isStacked.value && header.stackHidden)));
+  const isFixed = computed(() => !isStacked.value && props.headers.some((header) => header.width));
+  const skeletonRows = Array.from({ length: 8 }, (_, index) => index);
+  // A stacked cell is as wide as its content, so its bar has a length of its own.
+  const barWidth = (header) => {
+    if (header.primary) return '70%';
+    if (header.align === 'end') return '20px';
+    return isStacked.value ? '32px' : '60%';
+  };
+  const focused = ref(/** @type {unknown} */ (null));
+  const indexOf = (value) => shown.value.findIndex((item) => item[props.itemValue] === value);
+  const tabbable = computed(() => (indexOf(focused.value) === -1 ? shown.value[0]?.[props.itemValue] : focused.value));
+  const rowAt = (index) => /** @type {HTMLElement | undefined} */ (root.value?.querySelectorAll('tbody > tr')[index]);
+
+  const orderOf = (key) => (props.sortBy[0]?.key === key ? props.sortBy[0].order : null);
+  const ariaSort = (key, sortable) => {
+    const order = sortable === false ? null : orderOf(key);
+    if (!order) return undefined;
+    return order === 'asc' ? 'ascending' : 'descending';
+  };
+  const sort = (key) => onSort(nextSortBy(props.sortBy, key, props.mustSort));
+
+  const moveTo = (index) => {
+    const value = shown.value[index]?.[props.itemValue];
+    if (value === undefined) return;
+    focused.value = value;
+    rowAt(index)?.focus();
+  };
+  const onPress = (event, item, index) => {
+    focused.value = item[props.itemValue];
+    onRow(event, { item, index });
+  };
+  const onKeydown = (event, item, index) => {
+    if (event.target !== event.currentTarget) return;
+    const last = shown.value.length - 1;
+    const targets = { ArrowDown: Math.min(index + 1, last), ArrowUp: Math.max(index - 1, 0), Home: 0, End: last };
+    if (event.key in targets) {
+      event.preventDefault();
+      moveTo(targets[event.key]);
+    } else if (event.key === 'Enter') {
+      // The press can move focus to a button, which the same keystroke's keypress would then click.
+      event.preventDefault();
+      onPress(event, item, index);
+    }
+  };
+  // A value no row has leaves the first shown row to take the focus, as when a ticket left while its drawer was open.
+  const focusRow = (value) => {
+    const index = Math.max(indexOf(value), 0);
+    focused.value = shown.value[index]?.[props.itemValue] ?? null;
+    nextTick(() => rowAt(index)?.focus());
+  };
+
+  watch(
+    shown,
+    (now, before) => {
+      if (focused.value === null || indexOf(focused.value) !== -1) return;
+      const old = before.findIndex((item) => item[props.itemValue] === focused.value);
+      if (old === -1 || !now.length) return;
+      const hasFocus = rowAt(old)?.contains(document.activeElement);
+      const index = Math.min(old, now.length - 1);
+      focused.value = now[index][props.itemValue];
+      if (hasFocus) nextTick(() => rowAt(index)?.focus());
+    },
+    { flush: 'pre' },
+  );
+
+  return {
+    isStacked,
+    shown,
+    cells,
+    tabbable,
+    isFixed,
+    skeletonRows,
+    barWidth,
+    ariaSort,
+    orderOf,
+    sort,
+    onPress,
+    onKeydown,
+    focusRow,
+  };
 };
