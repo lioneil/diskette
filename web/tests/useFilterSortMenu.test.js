@@ -99,13 +99,15 @@ describe('useFilterSortMenu', () => {
   });
 
   it('toggles only the value after the first colon', async () => {
-    const { menu, view } = await load();
-    menu.pick('epic:DEV-1');
-    expect(view.filters.epic).toEqual(['DEV-1']);
-    expect(
-      Object.entries(view.filters)
-        .filter(([, v]) => v.length)
-        .map(([k]) => k),
-    ).toEqual(['epic']);
+    const { view } = await load();
+    const { useBoard } = await import('@/composables/useBoard.js');
+    const { useFilterSortMenu } = await import('@/composables/useFilterSortMenu.js');
+    useBoard().tickets.value = [ticket('A-1', { labels: ['area:web'] })];
+    await nextTick();
+    const pickSort = vi.fn();
+    const menu = useFilterSortMenu({ ...view, pickSort });
+    menu.pick('label:area:web');
+    expect(view.filters.label).toEqual(['area:web']);
+    expect(pickSort).not.toHaveBeenCalled();
   });
 });
