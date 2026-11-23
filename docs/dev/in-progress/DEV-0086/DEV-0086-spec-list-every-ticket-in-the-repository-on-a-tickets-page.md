@@ -56,7 +56,7 @@ A Tickets page at `/tickets` lists every ticket of the project in one table, in 
 - AC-5: The Tickets page's table shall have the columns Code, Title, Type, Column, Priority, Assignee, Sprint, Points and Updated, and the caption "Tickets". (US-2, US-12)
 - AC-6: A row shall show the ticket's code; its title; its type's glyph and name; its column's dot and title; its priority's mark and name; its assignee's avatar and handle, or "Unassigned"; its sprint's code, or nothing; its points, or nothing; and how long ago it was updated, with the full date in its tooltip. (US-2)
 - AC-7: While tickets are listed and no filter text and no menu value is set, the page header shall show the number of listed tickets, such as "128 tickets" or "1 ticket". (US-2)
-- AC-8: While filter text or a menu value is set, the page header shall show the shown and listed counts, such as "12 of 128 tickets". (US-4)
+- AC-8: While filter text or a menu value is set and the search field is closed, the page header shall show the shown and listed counts, such as "12 of 128 tickets". (US-4)
 - AC-9: When a browser opens the Tickets page with no saved sort, the table shall be sorted by Updated, descending. (US-3)
 - AC-10: When the user presses a sortable heading other than the sorted one, the table shall sort by that column, ascending. (US-3)
 - AC-11: When the user presses the sorted heading, the table shall reverse the sort's direction. (US-3)
@@ -68,7 +68,7 @@ A Tickets page at `/tickets` lists every ticket of the project in one table, in 
 - AC-17: When the user presses "/" outside a text field on the Tickets page, the page shall focus the search field. (US-4, US-7)
 - AC-18: The page header shall offer the filter menus Type, Priority, Assignee, Label, Sprint and Column, each offering the values the listed tickets have plus any value chosen earlier, with Unassigned in Assignee and No sprint in Sprint. (US-4)
 - AC-19: When the user chooses values in the filter menus, the table shall show only the tickets that match a chosen value in every menu that has one. (US-4)
-- AC-20: While any filter menu has a value chosen, the page header shall show Clear, which empties every menu when pressed. (US-4)
+- AC-20: While any filter menu has a value chosen and the search field is closed, the page header shall show Clear, which empties every menu when pressed. (US-4)
 - AC-21: When the user turns Show archived on, the table shall add the tickets of the project's hidden columns, and the Column menu shall offer the hidden columns. (US-5)
 - AC-22: When the user presses a row or presses Enter on the focused row, the page shall open that ticket in the drawer over the table and change the address to `/tickets/<code>`. (US-6)
 - AC-23: When the user opens `/tickets/<code>` directly, the page shall show the table with that ticket open in the drawer. (US-6)
@@ -229,3 +229,4 @@ A new component, `web/src/components/tickets/TicketsMainWindow.vue`, with the Pl
 - 2026-11-23, review: the stacked layout's heading row has one heading per drawn cell and keeps its sort buttons out of the Tab order. With every heading drawn over five cells, a screen reader read each cell under the wrong heading, and Tab stopped nine times on hidden buttons.
 - 2026-11-23, review: AC-36 changed from "While the project has no tickets" to "While no ticket is listed", and the Show archived switch stays enabled in the empty and error states, as the approved mockup draws it. A project whose tickets were all in hidden columns showed the empty state with the one control that lists them disabled.
 - 2026-11-23, review: the archived refetch waits 150 ms after the last live event, as the board's reload does, and runs only while the page is open; a return to the page with the switch on fetches once. Each event in a burst started a full fetch, and the fetches went on from the other pages.
+- 2026-11-23, verification: AC-8 and AC-20 changed from "While filter text or a menu value is set" and "While any filter menu has a value chosen" to add "and the search field is closed". The open search field covers the header row, as the approved mockup draws it and as the board and the Planning page do, and a field holding text stays open; the count is announced while it is open (AC-41).
