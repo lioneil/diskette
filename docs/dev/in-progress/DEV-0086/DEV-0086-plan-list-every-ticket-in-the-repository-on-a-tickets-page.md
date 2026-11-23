@@ -693,7 +693,7 @@ Covered by: `web/tests/TicketsMainWindow.test.js` (Task 10) and User Testing Gui
 ### Walkthrough *(covers VP-1 to VP-10)*
 
 1. US-1: in the sidebar, under Planning, press Tickets. Expect `http://127.0.0.1:7761/tickets` and the Tickets entry marked current.
-2. US-1: press `g` then `b`, then `g` then `t`. Expect the board, then the Tickets page.
+2. US-1: press `g` then `b`, then `g` then `t`. Expect the board, then the Tickets page. Go back to the board, open any card in the drawer, and press `g` then `t`; expect the Tickets page with no drawer open.
 3. US-1: press Ctrl+K, type `tickets`, press Enter on Go to Tickets. Expect the Tickets page. Press `?` and expect "Open Tickets" with G then T under Go to.
 4. US-2: expect the header to read "182 tickets" and the table's headings Code, Title, Type, Column, Priority, Assignee, Sprint, Points, Updated. Expect DEV-0143 absent.
 5. US-2: find a row with no assignee, no sprint and no points; expect "Unassigned" and two blank cells. Hover an Updated cell; expect the full date.
@@ -701,14 +701,14 @@ Covered by: `web/tests/TicketsMainWindow.test.js` (Task 10) and User Testing Gui
 7. US-3: expect the Updated heading's down arrow and the most recently changed ticket first. Press Title; expect "A document kind made outside the board…" first. Press Title again; expect "Write, reply to, edit and delete comments…" first.
 8. US-3: press Priority; expect a Critical ticket first. Press Points twice; expect a 13-point ticket first and the tickets with no points last.
 9. US-3: reload the page; expect the Points descending sort kept.
-10. US-4: press `/`, type `planning`; expect only rows with "planning" in the code or title, and "27 of 182 tickets".
+10. US-4: press `/`, type `gt` and expect the two letters in the field with the page unchanged; clear it, then type `planning`; expect only rows with "planning" in the code or title, and "27 of 182 tickets".
 11. US-4: open Priority, choose High; open Column, choose Done. Expect only DEV-0131 and "1 of 182 tickets", and Clear in the header. Press Clear; expect the menus emptied, the text kept and "27 of 182 tickets".
 12. US-4 and US-11: type `zzz` in the search field; expect "No tickets match" and Clear filters. Press Clear filters; expect every ticket back.
 13. US-5: turn Show archived on. Expect "183 tickets", DEV-0143 listed, and Archived offered in the Column menu. Reload; expect the switch still on.
 14. US-6: press the row of DEV-0086. Expect the drawer open at `/tickets/DEV-0086`. Press Escape; expect `/tickets` and the DEV-0086 row focused.
 15. US-7: from the address bar, press Tab until the search button has focus, then through the menus, the switch and the nine headings to the table. Press Down twice, End, Home, then Enter. Expect the drawer on the first row's ticket; close it.
 16. US-7: Tab to the Title heading and press Space; expect the sort to change.
-17. US-8: resize the window to 390 px. Expect each row on two lines (glyph, code and title, then column, priority, avatar and points), the Filter and sort button, and no sideways scroll. Open Filter and sort; choose Sort, Title; expect the rows sorted by title.
+17. US-8: resize the window to 390 px. Expect each row on two lines (glyph, code and title, then column, priority, avatar and points), the Filter and sort button, and no sideways scroll. Open Filter and sort; choose Sort, Title; expect the rows sorted by title. Choose a value in Type, Priority, Assignee and Column; expect the count badge on the button reading 4 and still no sideways scroll.
 18. US-8: switch to the dark theme (Settings, Theme) at 390 px and at 1440 px; expect the same layout in the dark colors.
 19. US-9: at 1440 px, sorted by Title, with `check` in the search field, in a second terminal run from `/tmp/tickets-page-try`:
 
@@ -716,7 +716,7 @@ Covered by: `web/tests/TicketsMainWindow.test.js` (Task 10) and User Testing Gui
     /tmp/diskette new "Live check row"
     ```
 
-    Expect "Live check row" to appear in its sorted place, with the search text and sort kept. Run `/tmp/diskette edit <its code> --priority High` and expect its Priority cell to change; run `/tmp/diskette delete <its code>` and expect the row to leave.
+    Expect "Live check row" to appear in its sorted place, with the search text and sort kept. Run `/tmp/diskette edit <its code> --priority High` and expect its Priority cell to change. Press its row to open it in the drawer, run `/tmp/diskette delete <its code>`, press Escape, and expect the row gone and focus on the first row.
 20. US-11: stop the server, run `/tmp/diskette serve --port 7763` in `/tmp/tickets-empty`, and open `http://127.0.0.1:7763/tickets`. Expect the Tickets illustration, "No tickets yet." and New ticket. Press New ticket; expect the new ticket form. Close it, stop the server.
 21. US-10, needs you: in `/tmp/tickets-page-try` run `/tmp/diskette serve --host 0.0.0.0 --port 7799` in the foreground. On a second device, open `http://<the address hostname -I prints first>:7799/tickets`. Expect the read-only badge, the same table, and a ticket opening with no edit controls.
 22. US-11: back on this machine at `http://127.0.0.1:7799/tickets`, open DevTools, press Ctrl+Shift+P, run "Show Network request blocking", add the pattern `*/api/v1/tickets*` and reload. Expect skeleton rows, then "Cannot load the tickets." and Retry. Remove the pattern and press Retry; expect the table. Stop the server.
