@@ -1,5 +1,5 @@
 // @vitest-environment happy-dom
-import { nextTick } from 'vue';
+import { computed, nextTick } from 'vue';
 import { describe, expect, it, vi } from 'vitest';
 
 const ticket = (code, extra = {}) => ({ code, title: code, column: 'todo', ...extra });
@@ -13,13 +13,13 @@ async function load() {
   useMeta().meta.value = { dir: '/w', columns: [{ name: 'todo' }, { name: 'done', resolved: true }] };
   useBoard().tickets.value = [ticket('A-1', { type: 'bug' }), ticket('A-2', { type: 'task' })];
   await nextTick();
-  const { usePlanningFilterMenu } = await import('@/composables/usePlanningFilterMenu.js');
+  const { useFilterSortMenu } = await import('@/composables/useFilterSortMenu.js');
   const { usePlanningView } = await import('@/composables/usePlanningView.js');
   const { useTicketView } = await import('@/composables/useTicketView.js');
-  return { menu: usePlanningFilterMenu(), view: usePlanningView(), NONE: useTicketView().NONE };
+  return { menu: useFilterSortMenu(usePlanningView()), view: usePlanningView(), NONE: useTicketView().NONE };
 }
 
-describe('usePlanningFilterMenu', () => {
+describe('useFilterSortMenu', () => {
   it('lists a row per menu, then Sort', async () => {
     const { menu } = await load();
     expect(menu.items.value.map((i) => (i.separator ? '-' : i.key))).toEqual([
@@ -73,5 +73,39 @@ describe('usePlanningFilterMenu', () => {
     menu.pick('clear');
     expect(Object.values(view.filters).every((v) => v.length === 0)).toBe(true);
     expect(menu.items.value.some((i) => i.key === 'clear')).toBe(false);
+  });
+
+  it('adds the extra rows after the sort', async () => {
+    const { view } = await load();
+    const { useFilterSortMenu } = await import('@/composables/useFilterSortMenu.js');
+    const row = { key: 'archived', label: 'Show archived', role: 'menuitemcheckbox', checked: false };
+    const menu = useFilterSortMenu({ ...view, extraItems: computed(() => [row]), pickExtra: vi.fn() });
+    menu.pick('type:bug');
+    const keys = menu.items.value.map((i) => (i.separator ? '-' : i.key));
+    expect(keys.slice(keys.indexOf('menu:sort'))).toEqual(['menu:sort', '-', 'archived', '-', 'clear']);
+  });
+
+  it("sends an extra row's pick to pickExtra", async () => {
+    const { view } = await load();
+    const { useFilterSortMenu } = await import('@/composables/useFilterSortMenu.js');
+    const pickExtra = vi.fn();
+    const pickSort = vi.fn();
+    const row = { key: 'archived', label: 'Show archived', role: 'menuitemcheckbox', checked: false };
+    const menu = useFilterSortMenu({ ...view, pickSort, extraItems: computed(() => [row]), pickExtra });
+    menu.pick('archived');
+    expect(pickExtra).toHaveBeenCalledTimes(1);
+    expect(pickExtra).toHaveBeenCalledWith('archived');
+    expect(pickSort).not.toHaveBeenCalled();
+  });
+
+  it('toggles only the value after the first colon', async () => {
+    const { menu, view } = await load();
+    menu.pick('epic:DEV-1');
+    expect(view.filters.epic).toEqual(['DEV-1']);
+    expect(
+      Object.entries(view.filters)
+        .filter(([, v]) => v.length)
+        .map(([k]) => k),
+    ).toEqual(['epic']);
   });
 });

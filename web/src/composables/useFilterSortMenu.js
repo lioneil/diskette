@@ -1,18 +1,27 @@
 import { computed } from 'vue';
-import { usePlanningView } from '@/composables/usePlanningView.js';
 
 /**
  * Provides the rows and picks of the phone's Filter and sort menu: one row per filter menu with its values in a
- * submenu, the sort, and Clear filters while any menu has a choice.
+ * submenu, the sort, any extra rows the view adds, and Clear filters while any menu has a choice.
  *
+ * @param {{
+ *   filters: Record<string, string[]>,
+ *   menus: import('vue').ComputedRef<object[]>,
+ *   anyMenuFilter: import('vue').ComputedRef<boolean>,
+ *   clear: () => void,
+ *   sortItems: import('vue').ComputedRef<object[]>,
+ *   pickSort: (key: string) => void,
+ *   extraItems?: import('vue').ComputedRef<object[]>,
+ *   pickExtra?: (key: string) => void,
+ * }} view - The page's view: its filters, menus, sort and, optionally, extra checkbox rows with their pick.
  * @returns {{
  *   items: import('vue').ComputedRef<object[]>,
  *   pick: (key: string) => void,
  *   count: import('vue').ComputedRef<number>,
  * }} The menu's rows, the function that applies a pick by its key, and the number of menus with a choice.
  */
-export const usePlanningFilterMenu = () => {
-  const { filters, menus, anyMenuFilter, clear, sortItems, pickSort } = usePlanningView();
+export const useFilterSortMenu = (view) => {
+  const { filters, menus, anyMenuFilter, clear, sortItems, pickSort, extraItems, pickExtra } = view;
 
   const count = computed(() => menus.value.filter((m) => filters[m.key].length).length);
 
@@ -38,6 +47,7 @@ export const usePlanningFilterMenu = () => {
     }),
     { separator: true },
     { key: 'menu:sort', label: 'Sort', submenuLabel: 'Sort by', submenu: sortItems.value },
+    ...(extraItems?.value?.length ? [{ separator: true }, ...extraItems.value] : []),
     ...(anyMenuFilter.value ? [{ separator: true }, { key: 'clear', label: 'Clear filters' }] : []),
   ]);
 
@@ -46,7 +56,7 @@ export const usePlanningFilterMenu = () => {
     if (key === 'clear') return clear();
     const at = key.indexOf(':');
     const menu = at > 0 ? menus.value.find((m) => m.key === key.slice(0, at)) : undefined;
-    if (!menu) return pickSort(key);
+    if (!menu) return extraItems?.value?.some((e) => e.key === key) ? pickExtra(key) : pickSort(key);
     const value = key.slice(at + 1);
     const chosen = filters[menu.key];
     filters[menu.key] = chosen.includes(value) ? chosen.filter((v) => v !== value) : [...chosen, value];
