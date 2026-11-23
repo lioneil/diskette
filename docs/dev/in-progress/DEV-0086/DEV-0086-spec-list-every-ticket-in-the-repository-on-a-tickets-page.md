@@ -55,7 +55,7 @@ A Tickets page at `/tickets` lists every ticket of the project in one table, in 
 - AC-4: While Show archived is off, the Tickets page shall list every ticket outside the project's hidden columns, epics and resolved tickets included, one row per ticket. (US-2)
 - AC-5: The Tickets page's table shall have the columns Code, Title, Type, Column, Priority, Assignee, Sprint, Points and Updated, and the caption "Tickets". (US-2, US-12)
 - AC-6: A row shall show the ticket's code; its title; its type's glyph and name; its column's dot and title; its priority's mark and name; its assignee's avatar and handle, or "Unassigned"; its sprint's code, or nothing; its points, or nothing; and how long ago it was updated, with the full date in its tooltip. (US-2)
-- AC-7: While no filter text and no menu value is set, the page header shall show the number of listed tickets, such as "128 tickets" or "1 ticket". (US-2)
+- AC-7: While tickets are listed and no filter text and no menu value is set, the page header shall show the number of listed tickets, such as "128 tickets" or "1 ticket". (US-2)
 - AC-8: While filter text or a menu value is set, the page header shall show the shown and listed counts, such as "12 of 128 tickets". (US-4)
 - AC-9: When a browser opens the Tickets page with no saved sort, the table shall be sorted by Updated, descending. (US-3)
 - AC-10: When the user presses a sortable heading other than the sorted one, the table shall sort by that column, ascending. (US-3)
@@ -83,11 +83,11 @@ A Tickets page at `/tickets` lists every ticket of the project in one table, in 
 - AC-32: When a ticket is created, changed, moved or deleted by the CLI, an agent or another browser, the table shall show the change without a reload, keeping the sort, the filters, the search text and the focused row. (US-9)
 - AC-33: While Show archived is on, when any ticket changes elsewhere, the page shall fetch the tickets of every column again and show the change. (US-5, US-9)
 - AC-34: While the board is read-only, the Tickets page shall list and filter the same tickets and open them read-only in the drawer. (US-10)
-- AC-35: While the tickets are loading for the first time, the table shall show skeleton rows marked busy. (US-11)
+- AC-35: While the tickets are loading for the first time, the table shall show skeleton rows with a bar in each column, marked busy. (US-11)
 - AC-36: While the project has no tickets, the page shall show the Tickets illustration with "No tickets yet." and, for a writer, a New ticket button that opens the new ticket form. (US-11)
 - AC-37: While the project has no tickets and the board is read-only, the page shall show "No tickets yet. Create one with" followed by the command `diskette new`. (US-11)
 - AC-38: While the search text or the filter menus match no listed ticket, the table shall show "No tickets match" and a Clear filters button that empties the search text and every menu. (US-11)
-- AC-39: If the tickets cannot be loaded, then the page shall show the server error illustration with "Cannot load the tickets." and a Retry button that loads them again. (US-11)
+- AC-39: If the tickets cannot be loaded, then the page shall show "Cannot load the tickets." and a Retry button that loads them again. (US-11)
 - AC-40: If the tickets of the hidden columns cannot be loaded while Show archived is on, then the page shall show an error banner "Cannot load the archived tickets." with Retry, and keep listing the tickets outside hidden columns. (US-5, US-11)
 - AC-41: When the search text, a filter menu or the Show archived switch changes, the page shall announce the new count 500 ms after the last change, such as "12 of 128 tickets". (US-12)
 - AC-42: When the sort changes, the page shall announce it, such as "Sorted by Title, ascending". (US-12)
@@ -109,11 +109,12 @@ A Tickets page at `/tickets` lists every ticket of the project in one table, in 
 
 A new component, `web/src/components/display/DataTable.vue`, drawn with `PlainTable` and its parts in a bordered `Sheet` card like a Planning group.
 
-- Props: `headers` (array of `{ key, title, sortable = true, align = 'start', primary = false, stackHidden = false }`), `items` and `itemValue` from `makeItemsProps` (with `itemValue` defaulting to `id`), `sortBy` (array of `{ key, order: 'asc' | 'desc' }`, `v-model:sortBy`), `mustSort` (Boolean), `customKeySort` (object of comparison functions by key), `caption` (String), `stack` (Boolean), `loading` (Boolean) and `noDataText` (String).
-- Slots: `item.<key>` (`{ item, index, stacked }`) for a cell, `header.<key>` (`{ header }`) for a heading, `no-data` for the body while `items` is empty, and `loading` for the body while `loading` is true.
-- Event: `click:row` with `(event, { item, index })`, fired by a press on a row or Enter on the focused row.
+- Props: `headers` (array of `{ key, title, sortable = true, align = 'start', width, primary = false, stackHidden = false, stackEnd = false }`, where `width` is the column's width in pixels as Vuetify's headers take it, and `stackEnd` puts the cell at the end of the stacked second line), `items` and `itemValue` from `makeItemsProps` (with `itemValue` defaulting to `id`), `sortBy` (array of `{ key, order: 'asc' | 'desc' }`, `v-model:sortBy`), `mustSort` (Boolean), `customKeySort` (object of comparison functions by key), `caption` (String), `stack` (Boolean), `loading` (Boolean) and `noDataText` (String).
+- Slots: `item.<key>` (`{ item, index, stacked }`) for a cell, `header.<key>` (`{ header }`) for a heading, `no-data` for the body while `items` is empty, and `loading` for the body while `loading` is true; without a `loading` slot, the table draws eight skeleton rows with a bar in each shown column.
+- Event: `click:row` with `(event, { item, index })`, fired by a press on a row or Enter on the focused row. Enter's default action is prevented, so a control that takes focus from the handler is not pressed by the same keystroke.
 - Sorting: a sortable heading's text is a `Button` inside the `th`, with the arrow icon after it (`IconArrowUp`, `IconArrowDown`, or `IconArrowUpDown` while unsorted); the `th` has `aria-sort` while sorted. A press emits the next `sortBy`: with `mustSort`, by the rule in Decisions; without it, a third press on the sorted heading empties `sortBy` and the rows keep the order they arrive in, as Vuetify's table does. The shown rows are `items` ordered by `sortBy` with the comparison in Decisions, recomputed from `items` on every change.
 - Rows: each `tr` is keyed by its `itemValue`. One row at a time has `tabindex="0"` and the others `-1`; Up, Down, Home and End move focus, and the focused row's key is kept when `items` changes, falling back to the row at the same index, then the last row. A `focusRow(value)` method is exposed so a caller can return focus to a row.
+- Columns: while any header has a `width`, the table has a fixed layout, so sorting or filtering never moves a column; the primary column takes the width the others leave, and its text ends in an ellipsis.
 - Heading row: `position: sticky; top: var(--data-table-sticky-top, 0)`, with a background so rows scroll under it.
 - Stack: while `stack` is set and `useMediaQuery('(max-width: 760px)')` matches, the table is stacked: `thead` is visually hidden, each `tr` is a two-line grid (the primary cell's line, then the other cells in a row), `stackHidden` cells are not drawn, and the `table`, `tr`, `th` and `td` keep explicit `role` attributes.
 - Tests: a new `web/tests/DataTable.test.js` for the headings (`scope`, `aria-sort`, arrows), the sort cycle with and without `mustSort`, the comparison (numbers, collation, empty last in both directions, ties, `customKeySort`), the slots, `click:row` from a press and from Enter, the row keys, focus kept across an `items` change, and the stacked roles.
@@ -147,7 +148,7 @@ A new component, `web/src/components/tickets/TicketsTable.vue`, rendering `DataT
 
 ### `TicketsMainWindow`
 
-A new component, `web/src/components/tickets/TicketsMainWindow.vue`, with the Planning page's scroller and centered column: `TicketsHeader`, then by `state` the skeleton rows (`SkeletonLines` in the table card), the error `EmptyState` with `IllustrationServerError` and Retry (`useRetryButton`), the empty `EmptyState` with `IllustrationTickets` and New ticket (`useNewTicketModal`) or the `diskette new` command for a reader, or the archived error `Banner` and `TicketsTable` with its `no-data` slot holding "No tickets match" and Clear filters. The drawer is `Scrim` and `ItemDetail` teleported to `#overlays`, as on the Planning page; when it closes, the window calls the table's `focusRow` with the closed code.
+A new component, `web/src/components/tickets/TicketsMainWindow.vue`, with the Planning page's scroller and centered column: `TicketsHeader`, then by `state` the table's skeleton rows, the error `EmptyState` with Retry (`useRetryButton`), the empty `EmptyState` with `IllustrationTickets` and New ticket (`useNewTicketModal`) or the `diskette new` command for a reader, or the archived error `Banner` and `TicketsTable` with its `no-data` slot holding "No tickets match" and Clear filters. The drawer is `Scrim` and `ItemDetail` teleported to `#overlays`, as on the Planning page; when it closes, the window calls the table's `focusRow` with the closed code.
 
 ## Verification Plan
 
@@ -221,3 +222,7 @@ A new component, `web/src/components/tickets/TicketsMainWindow.vue`, with the Pl
 
 - 2026-11-23, planning: AC-45 added. The command palette lists Go to the board and Go to Planning, so the Tickets page needs its own entry to be reached the same ways.
 - 2026-11-23, planning: VP-9's preconditions changed from "the server stopped after the page loads" to "the browser blocking `/api/v1/tickets` before the page loads". A server stopped after a load leaves the tickets listed, so the error state never shows.
+- 2026-11-23, mockup: AC-7 changed from "While no filter text and no menu value is set" to "While tickets are listed and no filter text and no menu value is set". The approved mockup shows no count while the tickets load, while the project has none and after a failed load.
+- 2026-11-23, mockup: AC-35 changed from "skeleton rows marked busy" to "skeleton rows with a bar in each column, marked busy", as the approved mockup draws them; `DataTable` draws them when no `loading` slot is given.
+- 2026-11-23, mockup: AC-39 changed from "the server error illustration with "Cannot load the tickets."" to "Cannot load the tickets."". The approved mockup draws no illustration, and the server error illustration reads 503 when the browser is offline.
+- 2026-11-23, implementation: `DataTable` headers take `width` and `stackEnd`, and a table with widths has a fixed layout, as the approved mockup's columns are fixed. Enter on a row prevents its default action: in Chromium the drawer's close button took focus during the keystroke and the same keystroke pressed it, closing the drawer it had opened.
