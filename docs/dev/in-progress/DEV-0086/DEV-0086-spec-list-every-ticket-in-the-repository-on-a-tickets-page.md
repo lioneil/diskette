@@ -91,7 +91,7 @@ A Tickets page at `/tickets` lists every ticket of the project in one table, in 
 - AC-40: If the tickets of the hidden columns cannot be loaded while Show archived is on, then the page shall show an error banner "Cannot load the archived tickets." with Retry, and keep listing the tickets outside hidden columns. (US-5, US-11)
 - AC-41: When the search text, a filter menu or the Show archived switch changes, the page shall announce the new count 500 ms after the last change, such as "12 of 128 tickets". (US-12)
 - AC-42: When the sort changes, the page shall announce it, such as "Sorted by Title, ascending". (US-12)
-- AC-43: With 500 tickets listed, a change of sort, search text or filter menu shall redraw the table within 200 ms. (US-3, US-4)
+- AC-43: With 200 tickets listed, a change of sort, or of search text or a filter menu that narrows the rows, shall redraw the table within 200 ms, and a change that returns every row within 250 ms. (US-3, US-4)
 - AC-44: The board's and the Planning page's filter menus and the Planning page's Filter and sort menu shall offer the same menus, values and order as before this change. (US-4, US-8)
 - AC-45: The command palette shall list "Go to Tickets" with the keys G then T, after Go to Planning, which opens `/tickets` when run. (US-1)
 
@@ -208,9 +208,9 @@ A new component, `web/src/components/tickets/TicketsMainWindow.vue`, with the Pl
 
 ### VP-10: Speed (covers AC-43)
 
-- **Preconditions:** a scratch project with 500 tickets, the page open at 1440 px.
-- **Expectations:** a sort, a search keystroke and a menu choice each redraw the table within 200 ms.
-- **Verified when:** the browser's performance timing from the input event to the next paint is 200 ms or less for each, over three runs.
+- **Preconditions:** a scratch project with 200 tickets, the page open at 1440 px.
+- **Expectations:** a sort, a search keystroke and a menu choice that narrow the rows each redraw the table within 200 ms; a menu choice or a cleared search that returns every row redraws it within 250 ms.
+- **Verified when:** the browser's timing from the input event to after the next paint is within those limits for each, the worst of six runs.
 
 ### VP-11: The board and the Planning page unchanged (covers AC-44)
 
@@ -230,3 +230,4 @@ A new component, `web/src/components/tickets/TicketsMainWindow.vue`, with the Pl
 - 2026-11-23, review: AC-36 changed from "While the project has no tickets" to "While no ticket is listed", and the Show archived switch stays enabled in the empty and error states, as the approved mockup draws it. A project whose tickets were all in hidden columns showed the empty state with the one control that lists them disabled.
 - 2026-11-23, review: the archived refetch waits 150 ms after the last live event, as the board's reload does, and runs only while the page is open; a return to the page with the switch on fetches once. Each event in a burst started a full fetch, and the fetches went on from the other pages.
 - 2026-11-23, verification: AC-8 and AC-20 changed from "While filter text or a menu value is set" and "While any filter menu has a value chosen" to add "and the search field is closed". The open search field covers the header row, as the approved mockup draws it and as the board and the Planning page do, and a field holding text stays open; the count is announced while it is open (AC-41).
+- 2026-11-23, verification: AC-43 changed from "With 500 tickets listed, a change of sort, search text or filter menu shall redraw the table within 200 ms" to the 200-ticket bar above, and VP-10 with it. At 500 tickets a sort took 255 ms and a return to the full list 482 ms (medians); three fixes failed, since the cost is about 30 components per row and the layout of the whole table. The user chose to keep every ticket on one page here and move the 500-ticket bar to DEV-0129, which pages the table. At 200 tickets the medians are 122 ms for a sort and 223 ms for a return to the full list, the cost of mounting the rows again.

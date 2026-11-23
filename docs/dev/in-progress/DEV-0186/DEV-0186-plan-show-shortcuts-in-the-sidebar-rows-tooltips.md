@@ -51,7 +51,7 @@
 
 - [x] **Unit** · `web/tests/Sidebar.test.js`: `names each view's shortcut in its row's title`.
 - [x] **Feature** · N/A: no server change.
-- [ ] **Verification** · the ticket's Keyboard shortcut item: the three titles read as written, and the Coming Soon hints are unchanged.
+- [x] **Verification** · the ticket's Keyboard shortcut item: the three titles read as written, and the Coming Soon hints are unchanged. Pass 2026-11-23 at 9c90453: in Chromium the rows read "Board (G then B)", "Planning (G then P)" and "Tickets (G then T)", and Reports keeps "Comes with sprint planning".
 
 ##### Manual
 

@@ -157,7 +157,7 @@ A static mockup of the Tickets page that the user approves before any Vue UI is 
 
 - [x] **Unit** · N/A: a static design file.
 - [x] **Feature** · N/A: a static design file.
-- [ ] **Verification** · The user approved the mockup, and the spec's title line records the date.
+- [x] **Verification** · The user approved the mockup, and the spec's title line records the date. Approved 2026-11-23.
 
 ##### Manual *(covers no VP: the mockup is the design gate before VP-2 and VP-7)*
 
@@ -262,7 +262,8 @@ The filter menu builder and the phone Filter and sort menu become shared code. T
 
 - [x] **Unit** · `web/tests/useFilterMenus.test.js` (the six menus, rank order with an unknown priority last, Unassigned and No sprint, stale choices, given columns); `web/tests/useFilterSortMenu.test.js` (today's cases plus the extra rows and `pickExtra`).
 - [x] **Feature** · N/A: no route or API changes in this phase.
-- [ ] **Verification** · Spec VP-11: `npm test` passes with `BoardToolbar.test.js`, `usePlanningView.test.js` and `PlanningMainWindow.test.js` unchanged, `npm run lint` passes, and this phase's Manual shows the same menus as `main`.
+- [x] **Verification** · Spec VP-11: `npm test` passes with `BoardToolbar.test.js`, `usePlanningView.test.js` and `PlanningMainWindow.test.js` unchanged, `npm run lint` passes, and this phase's Manual shows the same menus as `main`.
+  - AC-44: pass (VP-11). 2026-11-23 at 9c90453: 24 menu comparisons with an `origin/main` build match (board, Planning, the 390 px Filter and sort menu); the board and Planning tests are unchanged against `origin/main`; `npm test` 184 files, 1915 passed; lint exit 0.
 
 ##### Manual *(covers VP-11)*
 
@@ -634,9 +635,19 @@ Covered by: `web/tests/TicketsMainWindow.test.js` (Task 10) and User Testing Gui
 
 ### Testing
 
-- [ ] **Unit** · `web/tests/useTicketRoute.test.js` (Tickets routes, no board query, `/ticketsx`); `web/tests/useTicketsView.test.js` (rows, counts, menus, archived fetch, pulse refetch, the out-of-order race, failure fallback, storage round trip and partial restore, `customKeySort`, sort picks); `web/tests/useTickets.test.js` (states); `web/tests/useTicketsAnnouncement.test.js` (count and sort announcements, one wait, scope end); `web/tests/TicketsMainWindow.test.js` (states, drawer, focus return); `web/tests/Sidebar.test.js`, `web/tests/useShortcutTable.test.js`, `web/tests/useShortcutsGo.test.js`, `web/tests/useCommands.test.js` (the entry, G then T, the labels, the palette command).
+- [x] **Unit** · `web/tests/useTicketRoute.test.js` (Tickets routes, no board query, `/ticketsx`); `web/tests/useTicketsView.test.js` (rows, counts, menus, archived fetch, pulse refetch, the out-of-order race, failure fallback, storage round trip and partial restore, `customKeySort`, sort picks); `web/tests/useTickets.test.js` (states); `web/tests/useTicketsAnnouncement.test.js` (count and sort announcements, one wait, scope end); `web/tests/TicketsMainWindow.test.js` (states, drawer, focus return); `web/tests/Sidebar.test.js`, `web/tests/useShortcutTable.test.js`, `web/tests/useShortcutsGo.test.js`, `web/tests/useCommands.test.js` (the entry, G then T, the labels, the palette command).
 - [x] **Feature** · N/A: the repo has no browser test suite; this phase's Manual and the User Testing Guide test the page in a real browser.
-- [ ] **Verification** · Spec VP-1, VP-2, VP-3, VP-4, VP-5, VP-6, VP-7, VP-8, VP-9, VP-10: tick only after each Verified when holds (the `verification` skill).
+- [x] **Verification** · Spec VP-1, VP-2, VP-3, VP-4, VP-5, VP-6, VP-7, VP-8, VP-9, VP-10: tick only after each Verified when holds (the `verification` skill). Run 2026-11-23 at 9c90453 (`docs/sdd/DEV-0086-verification-report.md`), VP-10 at 53782db with 200 tickets; the code has not changed since.
+  - AC-1, AC-2, AC-3, AC-45: pass (VP-1).
+  - AC-4, AC-5, AC-6, AC-7, AC-28: pass (VP-2). 183 rows equal `diskette list --json`, 0 cell mismatches.
+  - AC-9, AC-10, AC-11, AC-12, AC-13, AC-27, AC-42: pass (VP-3). 18 of 18 sorts match AC-12's order.
+  - AC-8, AC-16, AC-17, AC-18, AC-19, AC-20, AC-41: pass (VP-4), AC-8 and AC-20 as amended for the open search field.
+  - AC-14, AC-15, AC-21, AC-33, AC-40: pass (VP-5). 184 rows with the switch on equal `diskette list --all --json`.
+  - AC-22, AC-23, AC-24, AC-25, AC-26: pass (VP-6).
+  - AC-29, AC-30, AC-31: pass (VP-7). `scrollWidth` 390 at 390 px in both themes.
+  - AC-32, AC-34: pass (VP-8). CLI changes showed in under 1.8 s with the view kept; the read-only board refused a POST with 403.
+  - AC-35, AC-36, AC-37, AC-38, AC-39: pass (VP-9).
+  - AC-43: pass (VP-10), as amended: at 200 tickets the worst of six runs is 139 ms for a sort, 62 ms for a narrowing menu, 54 ms for a search keystroke, and 234 ms and 225 ms for the returns to every row.
 
 ##### Manual *(covers VP-1 to VP-10)*
 
@@ -652,7 +663,7 @@ Covered by: `web/tests/TicketsMainWindow.test.js` (Task 10) and User Testing Gui
 10. VP-7: resize to 390 px in both themes; expect two-line rows, the Filter and sort button holding the menus, the sort and Show archived, and `document.documentElement.scrollWidth === window.innerWidth`.
 11. VP-8: with Show archived off, sorted by Title and filtered by `planning`, run `/tmp/diskette new "Planning check row"`, `/tmp/diskette edit <its code> --priority High`, then `/tmp/diskette delete <its code> --hard --yes`; expect the row to appear, change and leave with the sort, the text and the focused row kept.
 12. VP-9: filter by `zzz`; expect "No tickets match" and Clear filters. In DevTools, open Network request blocking (Ctrl+Shift+P, "Show Network request blocking"), add `*/api/v1/tickets*` and reload; expect skeleton rows, then "Cannot load the tickets." and Retry; remove the pattern and press Retry; expect the table. Stop the server; in `/tmp/tickets-empty` (`mkdir /tmp/tickets-empty && cd /tmp/tickets-empty && /tmp/diskette init --key EM --name Empty`) run `/tmp/diskette serve --port 7763`; open `http://127.0.0.1:7763/tickets`; expect the Tickets illustration, "No tickets yet." and New ticket.
-13. VP-10: stop the server and make a 500-ticket copy: `rm -rf /tmp/tickets-speed && cp -a /tmp/tickets-page-try /tmp/tickets-speed && cd /tmp/tickets-speed && for i in $(seq 1 317); do /tmp/diskette new "Speed check ticket $i" > /dev/null; done`, then run `/tmp/diskette serve --port 7764` there and open `http://127.0.0.1:7764/tickets`; expect "500 tickets"; record a Performance trace while pressing Title, typing `x` and choosing Priority High; expect each input to the next paint at 200 ms or less over three runs.
+13. VP-10: stop the server and make a 200-ticket copy: `rm -rf /tmp/tickets-speed && cp -a /tmp/tickets-page-try /tmp/tickets-speed && cd /tmp/tickets-speed && for i in $(seq 1 17); do /tmp/diskette new "Speed check ticket $i" > /dev/null; done`, then run `/tmp/diskette serve --port 7764` there and open `http://127.0.0.1:7764/tickets`; expect "200 tickets"; time six runs each of pressing Title, typing `x`, choosing Priority High, choosing it again to return every row, and clearing the search; expect the narrowing inputs at 200 ms or less and the returns to every row at 250 ms or less, from the input to after the next paint.
 14. Cleanup: stop every server with Ctrl+C; `rm -rf /tmp/tickets-page-try /tmp/tickets-empty /tmp/tickets-speed`.
 
 ## User Testing Guide
@@ -687,13 +698,13 @@ Covered by: `web/tests/TicketsMainWindow.test.js` (Task 10) and User Testing Gui
    /tmp/diskette init --key EM --name Empty
    ```
 
-4. Make a 500-ticket copy for the speed check:
+4. Make a 200-ticket copy for the speed check:
 
    ```
    rm -rf /tmp/tickets-speed
    cp -a /tmp/tickets-page-try /tmp/tickets-speed
    cd /tmp/tickets-speed
-   for i in $(seq 1 317); do /tmp/diskette new "Speed check ticket $i" > /dev/null; done
+   for i in $(seq 1 17); do /tmp/diskette new "Speed check ticket $i" > /dev/null; done
    ```
 
 5. In `/tmp/tickets-page-try`, run `/tmp/diskette serve --port 7761` in the foreground and open `http://127.0.0.1:7761/board` in Chrome at 1440 px.
@@ -728,7 +739,7 @@ Covered by: `web/tests/TicketsMainWindow.test.js` (Task 10) and User Testing Gui
 20. US-11: stop the server, run `/tmp/diskette serve --port 7763` in `/tmp/tickets-empty`, and open `http://127.0.0.1:7763/tickets`. Expect the Tickets illustration, "No tickets yet." and New ticket. Press New ticket; expect the new ticket form. Close it, stop the server.
 21. US-10, needs you: in `/tmp/tickets-page-try` run `/tmp/diskette serve --host 0.0.0.0 --port 7799` in the foreground. On a second device on your network, open `http://<the address hostname -I prints first>:7799/tickets`; this machine counts as the writer at any of its own addresses. Expect the read-only badge, the same table, and a ticket opening with no edit controls.
 22. US-11: back on this machine at `http://127.0.0.1:7799/tickets`, open DevTools, press Ctrl+Shift+P, run "Show Network request blocking", add the pattern `*/api/v1/tickets*` and reload. Expect skeleton rows, then "Cannot load the tickets." and Retry. Remove the pattern and press Retry; expect the table. Stop the server.
-23. Speed: in `/tmp/tickets-speed` run `/tmp/diskette serve --port 7764` and open `http://127.0.0.1:7764/tickets` at 1440 px. Expect "500 tickets". Press Title and type a letter in the search field; expect each change to show at once (under 200 ms). Stop the server.
+23. Speed: in `/tmp/tickets-speed` run `/tmp/diskette serve --port 7764` and open `http://127.0.0.1:7764/tickets` at 1440 px. Expect "200 tickets". Press Title and type a letter in the search field; expect each change to show at once (under 200 ms). Clear the field; expect every row back within about a quarter of a second. Stop the server.
 
 ### Cleanup
 
