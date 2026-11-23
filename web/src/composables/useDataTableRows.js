@@ -4,13 +4,13 @@ import { useMediaQuery } from '@/composables/useMediaQuery.js';
 
 /**
  * The rows of a data table: the items in sort order, the columns a row draws, the one row Tab reaches, the keys that
- * move focus between rows, and the presses that sort a heading or open a row. When the focused row leaves the items, the
+ * move focus between rows, the eight skeleton rows and bar widths a loading table draws, and the presses that sort a heading or open a row. When the focused row leaves the items, the
  * row now at its old index takes its place, else the last row, and keeps the focus the old row held.
  *
  * @param {{
  *   items?: Record<string, unknown>[],
  *   itemValue: string,
- *   headers: { key: string, sortable?: boolean, align?: 'start' | 'end', primary?: boolean, stackHidden?: boolean, stackEnd?: boolean }[],
+ *   headers: { key: string, width?: number, sortable?: boolean, align?: 'start' | 'end', primary?: boolean, stackHidden?: boolean, stackEnd?: boolean }[],
  *   sortBy: { key: string, order: 'asc' | 'desc' }[],
  *   mustSort: boolean,
  *   customKeySort: Record<string, (a: unknown, b: unknown) => number>,
@@ -26,6 +26,9 @@ import { useMediaQuery } from '@/composables/useMediaQuery.js';
  *   shown: import('vue').ComputedRef<Record<string, unknown>[]>,
  *   cells: import('vue').ComputedRef<{ key: string, align?: 'start' | 'end', primary?: boolean, stackEnd?: boolean }[]>,
  *   tabbable: import('vue').ComputedRef<unknown>,
+ *   fixed: import('vue').ComputedRef<boolean>,
+ *   skeletonRows: number[],
+ *   barWidth: (header: { primary?: boolean, align?: 'start' | 'end' }) => string,
  *   ariaSort: (key: string, sortable?: boolean) => 'ascending' | 'descending' | undefined,
  *   orderOf: (key: string) => 'asc' | 'desc' | null,
  *   sort: (key: string) => void,
@@ -40,6 +43,14 @@ export const useDataTableRows = (props, emit, root) => {
   const stacked = computed(() => props.stack && phone.value);
   const shown = computed(() => sortItems(props.items, props.sortBy, props.customKeySort));
   const cells = computed(() => props.headers.filter((header) => !(stacked.value && header.stackHidden)));
+  const fixed = computed(() => !stacked.value && props.headers.some((header) => header.width));
+  const skeletonRows = Array.from({ length: 8 }, (_, index) => index);
+  // A stacked cell is as wide as its content, so its bar has a length of its own.
+  const barWidth = (header) => {
+    if (header.primary) return '70%';
+    if (header.align === 'end') return '20px';
+    return stacked.value ? '32px' : '60%';
+  };
   const focused = ref(/** @type {unknown} */ (null));
   const indexOf = (value) => shown.value.findIndex((item) => item[props.itemValue] === value);
   const tabbable = computed(() => (indexOf(focused.value) === -1 ? shown.value[0]?.[props.itemValue] : focused.value));
@@ -95,5 +106,19 @@ export const useDataTableRows = (props, emit, root) => {
     { flush: 'pre' },
   );
 
-  return { stacked, shown, cells, tabbable, ariaSort, orderOf, sort, onPress, onKeydown, focusRow };
+  return {
+    stacked,
+    shown,
+    cells,
+    tabbable,
+    fixed,
+    skeletonRows,
+    barWidth,
+    ariaSort,
+    orderOf,
+    sort,
+    onPress,
+    onKeydown,
+    focusRow,
+  };
 };

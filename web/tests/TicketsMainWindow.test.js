@@ -103,7 +103,8 @@ describe('TicketsMainWindow', () => {
   it('shows skeleton rows while loading', async () => {
     tickets.state = 'loading';
     await mount();
-    expect(root.querySelectorAll('.skeleton-lines-line')).toHaveLength(5);
+    expect(bodyRows()).toHaveLength(8);
+    expect(root.querySelectorAll('tbody .skeleton-lines-line')).toHaveLength(8 * 9);
     expect(root.querySelector('.empty-state')).toBeNull();
   });
 

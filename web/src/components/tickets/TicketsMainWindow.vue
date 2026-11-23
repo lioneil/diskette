@@ -120,9 +120,11 @@ useTicketsDrawerFocus(table);
 
 /* The empty state holds an illustration over its title. Its two tones follow the text and the accent. */
 .tickets-main-window-art {
-  width: 96px;
-  height: 96px;
+  width: 80px;
+  height: 80px;
   margin-bottom: 4px;
+  color: var(--border-strong);
+  stroke-width: 0.5;
   --illustration-tint: var(--accent);
 }
 

@@ -7,6 +7,7 @@ import TableBody from '@/components/display/TableBody.vue';
 import TableCell from '@/components/display/TableCell.vue';
 import TableHead from '@/components/display/TableHead.vue';
 import TableRow from '@/components/display/TableRow.vue';
+import SkeletonLines from '@/components/feedback/SkeletonLines.vue';
 import IconArrowDown from '@/components/icons/IconArrowDown.vue';
 import IconArrowUp from '@/components/icons/IconArrowUp.vue';
 import IconArrowUpDown from '@/components/icons/IconArrowUpDown.vue';
@@ -20,9 +21,9 @@ import { makeItemsProps } from '@/props/makeItemsProps.js';
  */
 const props = defineProps({
   ...makeItemsProps({ itemValue: { default: 'id' } }),
-  /** The columns: the key each cell reads, its heading, whether it sorts, its alignment, whether it leads a stacked row, whether a stacked row leaves it out, and whether a stacked row puts it and the cells after it at the right end. */
+  /** The columns: the key each cell reads, its heading, its width in pixels, whether it sorts, its alignment, whether it leads a stacked row, whether a stacked row leaves it out, and whether a stacked row puts it and the cells after it at the right end. */
   headers: {
-    type: /** @type {import('vue').PropType<{ key: string, title: string, sortable?: boolean, align?: 'start' | 'end', primary?: boolean, stackHidden?: boolean, stackEnd?: boolean }[]>} */ (
+    type: /** @type {import('vue').PropType<{ key: string, title: string, width?: number, sortable?: boolean, align?: 'start' | 'end', primary?: boolean, stackHidden?: boolean, stackEnd?: boolean }[]>} */ (
       Array
     ),
     required: true,
@@ -43,7 +44,7 @@ const props = defineProps({
   caption: { type: String, default: '' },
   /** Whether each row stacks into two lines at 760 px and narrower. */
   stack: { type: Boolean, default: false },
-  /** Whether the rows are loading; the loading slot replaces the body. */
+  /** Whether the rows are loading; the body is eight skeleton rows, or the loading slot when one is given. */
   loading: { type: Boolean, default: false },
   /** The text the body shows when there are no items. */
   noDataText: { type: String, default: 'No data' },
@@ -64,18 +65,33 @@ const emit = defineEmits(['update:sortBy', 'click:row']);
 
 const sheet = useTemplateRef('sheet');
 const root = useComponentElement(sheet);
-const { stacked, shown, cells, tabbable, ariaSort, orderOf, sort, onPress, onKeydown, focusRow } = useDataTableRows(
-  props,
-  emit,
-  root,
-);
+const {
+  stacked,
+  shown,
+  cells,
+  tabbable,
+  fixed,
+  skeletonRows,
+  barWidth,
+  ariaSort,
+  orderOf,
+  sort,
+  onPress,
+  onKeydown,
+  focusRow,
+} = useDataTableRows(props, emit, root);
 
 defineExpose({ focusRow });
 </script>
 
 <template>
   <Sheet ref="sheet" border rounded="default" :class="['data-table', { 'data-table-stacked': stacked }]">
-    <PlainTable class="data-table-table" :caption="props.caption" :role="stacked ? 'table' : undefined">
+    <PlainTable
+      :class="['data-table-table', { 'data-table-table-fixed': fixed }]"
+      :caption="props.caption"
+      :role="stacked ? 'table' : undefined"
+      :aria-busy="props.loading || undefined"
+    >
       <TableHead class="data-table-heading" :role="stacked ? 'rowgroup' : undefined">
         <TableRow :role="stacked ? 'row' : undefined">
           <TableCell
@@ -85,6 +101,7 @@ defineExpose({ focusRow });
             scope="col"
             :role="stacked ? 'columnheader' : undefined"
             :class="['data-table-heading-cell', { 'data-table-cell-end': header.align === 'end' }]"
+            :style="header.width && !stacked ? { width: `${header.width}px` } : undefined"
             :aria-sort="ariaSort(header.key, header.sortable)"
           >
             <slot v-if="header.sortable === false" :name="`header.${header.key}`" :header="header">{{
@@ -100,7 +117,7 @@ defineExpose({ focusRow });
         </TableRow>
       </TableHead>
       <TableBody class="data-table-body" :role="stacked ? 'rowgroup' : undefined">
-        <TableRow v-if="props.loading" :role="stacked ? 'row' : undefined">
+        <TableRow v-if="props.loading && $slots.loading" :role="stacked ? 'row' : undefined">
           <TableCell
             class="data-table-cell data-table-message"
             :colspan="cells.length"
@@ -109,6 +126,18 @@ defineExpose({ focusRow });
             <slot name="loading" />
           </TableCell>
         </TableRow>
+        <template v-else-if="props.loading">
+          <TableRow v-for="n in skeletonRows" :key="n" class="data-table-skeleton" :role="stacked ? 'row' : undefined">
+            <TableCell
+              v-for="header in cells"
+              :key="header.key"
+              :role="stacked ? 'cell' : undefined"
+              :class="['data-table-cell', { 'data-table-cell-primary': header.primary }]"
+            >
+              <SkeletonLines :widths="[barWidth(header)]" />
+            </TableCell>
+          </TableRow>
+        </template>
         <TableRow v-else-if="!shown.length" :role="stacked ? 'row' : undefined">
           <TableCell
             class="data-table-cell data-table-message"
@@ -203,6 +232,10 @@ defineExpose({ focusRow });
   max-width: 0;
 }
 
+.data-table-table-fixed {
+  table-layout: fixed;
+}
+
 .data-table-heading-cell {
   position: sticky;
   top: var(--data-table-sticky-top, 0);
@@ -286,6 +319,7 @@ defineExpose({ focusRow });
 }
 
 .data-table-row:last-child .data-table-cell,
+.data-table-skeleton:last-child .data-table-cell,
 .data-table-body > :last-child .data-table-message {
   border-bottom: 0;
 }
@@ -311,7 +345,8 @@ defineExpose({ focusRow });
   display: block;
 }
 
-.data-table-stacked .data-table-row {
+.data-table-stacked .data-table-row,
+.data-table-stacked .data-table-skeleton {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -320,7 +355,8 @@ defineExpose({ focusRow });
   border-bottom: 1px solid var(--border);
 }
 
-.data-table-stacked .data-table-row:last-child {
+.data-table-stacked .data-table-row:last-child,
+.data-table-stacked .data-table-skeleton:last-child {
   border-bottom: 0;
 }
 
@@ -342,7 +378,7 @@ defineExpose({ focusRow });
 }
 
 /* The loading and no-data rows hold one cell, which fills the row */
-.data-table-stacked .data-table-body > :not(.data-table-row) {
+.data-table-stacked .data-table-body > :not(.data-table-row, .data-table-skeleton) {
   display: block;
 }
 

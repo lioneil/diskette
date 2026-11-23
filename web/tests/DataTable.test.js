@@ -196,6 +196,33 @@ describe('DataTable', () => {
     expect(el.querySelector('tbody td i').textContent).toBe('Loading');
   });
 
+  it('draws a skeleton bar in each shown column while loading', () => {
+    const { el } = mount({ loading: true });
+    expect(bodyRows(el)).toHaveLength(8);
+    expect(bodyRows(el).every((tr) => tr.querySelectorAll('td .skeleton-lines-line').length === 3)).toBe(true);
+    expect(el.querySelector('table').getAttribute('aria-busy')).toBe('true');
+    app.unmount();
+    stubMedia(true);
+    const stacked = mount({ loading: true, stack: true }).el;
+    expect(bodyRows(stacked)).toHaveLength(8);
+    expect(bodyRows(stacked).every((tr) => tr.querySelectorAll('.skeleton-lines-line').length === 2)).toBe(true);
+  });
+
+  it("sets each heading's width and fixes the layout when a header has one", () => {
+    const sized = [{ ...headers[0], width: 92 }, headers[1], { ...headers[2], width: 84 }];
+    const { el } = mount({ headers: sized });
+    const ths = [...el.querySelectorAll('thead th')];
+    expect(ths.map((th) => th.style.width)).toEqual(['92px', '', '84px']);
+    expect(el.querySelector('table').classList.contains('data-table-table-fixed')).toBe(true);
+    app.unmount();
+    expect(mount().el.querySelector('table').classList.contains('data-table-table-fixed')).toBe(false);
+    app.unmount();
+    stubMedia(true);
+    expect(
+      mount({ headers: sized, stack: true }).el.querySelector('table').classList.contains('data-table-table-fixed'),
+    ).toBe(false);
+  });
+
   it('marks the cell of a stackEnd header', () => {
     const { el } = mount({ headers: [headers[0], { ...headers[1], stackEnd: true }, headers[2]] });
     const cells = bodyRows(el)[0].querySelectorAll('td');

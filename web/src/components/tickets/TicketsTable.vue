@@ -9,7 +9,6 @@ import DataTable from '@/components/display/DataTable.vue';
 import VisuallyHidden from '@/components/display/VisuallyHidden.vue';
 import Badge from '@/components/feedback/Badge.vue';
 import StatusDot from '@/components/feedback/StatusDot.vue';
-import SkeletonLines from '@/components/feedback/SkeletonLines.vue';
 import Avatar from '@/components/images/Avatar.vue';
 import PriorityMark from '@/components/ticket/PriorityMark.vue';
 import TicketLine from '@/components/ticket/TicketLine.vue';
@@ -25,24 +24,24 @@ import { useTicketsView } from '@/composables/useTicketsView.js';
  * is two lines, the type glyph, code and title first, then the column, priority, assignee and points without names.
  */
 const props = defineProps({
-  /** The page's state: `loading`, `error`, `empty` or `ready`. While it is `loading` the table draws skeleton lines. */
+  /** The page's state: `loading`, `error`, `empty` or `ready`. While it is `loading` the table draws skeleton rows. */
   state: {
     type: /** @type {import('vue').PropType<'loading' | 'error' | 'empty' | 'ready'>} */ (String),
     required: true,
   },
 });
 
-/** @type {{ key: string, title: string, align?: 'end', primary?: boolean, stackHidden?: boolean, stackEnd?: boolean }[]} */
+/** @type {{ key: string, title: string, width?: number, align?: 'end', primary?: boolean, stackHidden?: boolean, stackEnd?: boolean }[]} */
 const HEADERS = [
-  { key: 'code', title: 'Code', stackHidden: true },
+  { key: 'code', title: 'Code', width: 92, stackHidden: true },
   { key: 'title', title: 'Title', primary: true },
-  { key: 'type', title: 'Type', stackHidden: true },
-  { key: 'column', title: 'Column' },
-  { key: 'priority', title: 'Priority' },
-  { key: 'assignee', title: 'Assignee', stackEnd: true },
-  { key: 'sprint', title: 'Sprint', stackHidden: true },
-  { key: 'points', title: 'Points', align: 'end' },
-  { key: 'updated', title: 'Updated', stackHidden: true },
+  { key: 'type', title: 'Type', width: 112, stackHidden: true },
+  { key: 'column', title: 'Column', width: 128 },
+  { key: 'priority', title: 'Priority', width: 112 },
+  { key: 'assignee', title: 'Assignee', width: 132, stackEnd: true },
+  { key: 'sprint', title: 'Sprint', width: 116, stackHidden: true },
+  { key: 'points', title: 'Points', width: 84, align: 'end' },
+  { key: 'updated', title: 'Updated', width: 96, stackHidden: true },
 ];
 
 const { sortBy, customKeySort, rows, clearAll } = useTicketsView();
@@ -69,13 +68,10 @@ defineExpose({ focusRow });
     :custom-key-sort="customKeySort"
     @click:row="openRow"
   >
-    <template #loading>
-      <SkeletonLines :widths="['100%', '100%', '100%', '100%', '100%']" />
-    </template>
     <template #no-data>
       <Flex direction="column" align="center" gap="small" class="tickets-table-no-match">
         <Block tag="p" class="tickets-table-none">No tickets match</Block>
-        <Button size="small" @click="clearAll">Clear filters</Button>
+        <Button variant="outline" @click="clearAll">Clear filters</Button>
       </Flex>
     </template>
     <template #[`item.code`]="{ item }">

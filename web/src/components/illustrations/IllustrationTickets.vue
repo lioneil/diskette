@@ -8,19 +8,9 @@
     stroke-linejoin="round"
     aria-hidden="true"
   >
-    <rect
-      x="1.5"
-      y="3"
-      width="21"
-      height="18"
-      rx="2.5"
-      fill="var(--illustration-tint, currentColor)"
-      fill-opacity="0.18"
-    />
-    <path d="M1.5 8h21" />
-    <path d="M5 5.5h4" stroke="var(--illustration-tint, currentColor)" stroke-width="1.5" />
-    <path d="M5 11.5h2M9.5 11.5h9" />
-    <path d="M5 14.5h2M9.5 14.5h6.5" />
-    <path d="M5 17.5h2M9.5 17.5h8" />
+    <rect x="1.5" y="5.6" width="21" height="12.8" rx="1.75" />
+    <path d="M1.5 9.7h21" />
+    <path d="M5 13.2h7.6" stroke="var(--illustration-tint, currentColor)" />
+    <path d="M5 15.5h11.7" />
   </svg>
 </template>
