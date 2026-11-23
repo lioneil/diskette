@@ -242,13 +242,13 @@ The filter menu builder and the phone Filter and sort menu become shared code. T
 
   `FilterSortMenu.vue` props: `...makeItemsProps({ itemTitle: { default: 'label' }, itemValue: { default: 'key' } })` passed to `DropMenu`, `count` (Number, default 0), `disabled` (Boolean, default false); emits `pick` with the key.
 
-- [ ] **Step 1: Move the files** with `git mv`, rename the class to `.filter-sort-menu-button`, the composable to `useFilterSortMenu(view)`, and update the test's imports and its calls to `useFilterSortMenu(usePlanningView())`. Its assertions stay as they are.
-- [ ] **Step 2: Add the tests** to `web/tests/useFilterSortMenu.test.js`: `adds the extra rows after the sort` (an `extraItems` row `{ key: 'archived', label: 'Show archived', role: 'menuitemcheckbox', checked: false }` comes after the Sort row and a separator, and before Clear filters); `sends an extra row's pick to pickExtra` (pick `archived` calls `pickExtra('archived')` once and `pickSort` never).
-- [ ] **Step 3: Run them, watch the new ones fail.** `npx vitest run tests/useFilterSortMenu.test.js`: the two new tests fail on their assertions, the moved ones pass.
-- [ ] **Step 4: Implement** the extra rows and `pickExtra` in `useFilterSortMenu.js`, `FilterSortMenu.vue`'s props, emit and pass-through, and in `PlanningToolbar.vue` `const { items, pick, count } = useFilterSortMenu(usePlanningView())` with `<FilterSortMenu v-if="isPhone" :items="items" :count="count" :disabled="disabled" @pick="pick" />`.
-- [ ] **Step 5: Run the Planning and menu tests.** `npx vitest run tests/useFilterSortMenu.test.js tests/PlanningMainWindow.test.js tests/DropMenu.test.js`: all pass.
-- [ ] **Step 6: Show each new test can fail.** Break the extra rows' append and the `pickExtra` branch in turn, run, watch the matching test fail, restore.
-- [ ] **Step 7: Commit.** `refactor(web): share the phone's filter and sort menu`
+- [x] **Step 1: Move the files** with `git mv`, rename the class to `.filter-sort-menu-button`, the composable to `useFilterSortMenu(view)`, and update the test's imports and its calls to `useFilterSortMenu(usePlanningView())`. Its assertions stay as they are.
+- [x] **Step 2: Add the tests** to `web/tests/useFilterSortMenu.test.js`: `adds the extra rows after the sort` (an `extraItems` row `{ key: 'archived', label: 'Show archived', role: 'menuitemcheckbox', checked: false }` comes after the Sort row and a separator, and before Clear filters); `sends an extra row's pick to pickExtra` (pick `archived` calls `pickExtra('archived')` once and `pickSort` never).
+- [x] **Step 3: Run them, watch the new ones fail.** `npx vitest run tests/useFilterSortMenu.test.js`: the two new tests fail on their assertions, the moved ones pass.
+- [x] **Step 4: Implement** the extra rows and `pickExtra` in `useFilterSortMenu.js`, `FilterSortMenu.vue`'s props, emit and pass-through, and in `PlanningToolbar.vue` `const { items, pick, count } = useFilterSortMenu(usePlanningView())` with `<FilterSortMenu v-if="isPhone" :items="items" :count="count" :disabled="disabled" @pick="pick" />`.
+- [x] **Step 5: Run the Planning and menu tests.** `npx vitest run tests/useFilterSortMenu.test.js tests/PlanningMainWindow.test.js tests/DropMenu.test.js`: all pass.
+- [x] **Step 6: Show each new test can fail.** Break the extra rows' append and the `pickExtra` branch in turn, run, watch the matching test fail, restore.
+- [x] **Step 7: Commit.** `refactor(web): share the phone's filter and sort menu`
 
 ### Testing
 
