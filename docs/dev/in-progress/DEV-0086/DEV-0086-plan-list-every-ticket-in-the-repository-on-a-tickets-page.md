@@ -45,10 +45,10 @@
   - Shared defaults: its only caller, `PlanningFilterMenu.vue`, becomes `PlanningToolbar.vue`.
   - Tests: `web/tests/usePlanningFilterMenu.test.js` moves to `web/tests/useFilterSortMenu.test.js`, core.
 - Modify: `web/src/components/planning/PlanningToolbar.vue`: renders `FilterSortMenu` with `useFilterSortMenu(usePlanningView())`.
-- Create: `web/src/composables/useDataTableRows.js`: the table's rows, focus keys and sort presses, out of `DataTable.vue`'s `<script setup>` as `local/no-littering` requires (added while building).
+- Create: `web/src/composables/useDataTable.js`: `DataTable`'s own composable (the coding guide names it after the component): the rows, the focus keys and the sort presses, with the comparison, ordering and next sort as private functions above it. It takes `onSort` and `onRow` callbacks, and `DataTable.vue` decides what they emit. (Reshaped after the whole-ticket review; it was `useDataTableRows.js` beside a helper file.)
   - Reuse: `useDataTable` for the order and the next sort; `useMediaQuery` for the stacked layout.
   - Tests: covered by `web/tests/DataTable.test.js`, core.
-- Create: `web/src/composables/useDataTable.js`: the table's comparison, ordering and next sort.
+- Create: `web/src/components/display/TableSortButton.vue`: a sortable heading's button with its arrow (`size="x-small"`), out of `DataTable.vue`. Modify: `PlainTable.vue` (`hideCaption`) and `TableHead.vue` (`visuallyHidden`), so the hidden caption and the stacked heading row are drawn inside the table parts. (Added after the whole-ticket review.)
   - Reuse: none fits. `usePlanningView`'s `orderPart` orders by a fixed field table for one page; this one orders any items by any key with per-key comparisons.
   - Events and docs: `@param` and `@returns` on each helper.
   - Tests: new `web/tests/useDataTable.test.js`, core.
@@ -61,7 +61,7 @@
   - Events and docs: `defineEmits(['update:sortBy', 'click:row'])` with `@type {{(e: 'update:sortBy', value: { key: string, order: 'asc' | 'desc' }[]): void; (e: 'click:row', event: Event, row: { item: object, index: number }): void}}` and a list of the events above it, as `web/src/components/board/SortControl.vue` types its two; JSDoc on every prop; `defineExpose({ focusRow })`.
   - Icons: `IconArrowUp`, `IconArrowDown`, `IconArrowUpDown`, existing.
   - Tests: new `web/tests/DataTable.test.js`, core.
-- Create: `web/src/composables/useTickets.js`: the Tickets page's load and state.
+- Create: `web/src/composables/useTickets.js`: the Tickets page's load and module-level state, read by the header, the toolbar and the table. `web/src/composables/useTicketsPage.js` marks the page open and loads on mount. (Reshaped after the whole-ticket review.)
   - Reuse: `usePlanning` (`web/src/composables/usePlanning.js`): the same `settled` ref and `onMounted(reload)`.
   - Tests: new `web/tests/useTickets.test.js`, core, mirroring `web/tests/usePlanning.test.js`.
 - Create: `web/src/composables/useTicketsView.js`: the page's filters, sort, switch, search text, archived fetch, rows and counts.
@@ -80,7 +80,7 @@
   - Classes: `.tickets-table` plus one class per cell part named `tickets-table-<part>`; searched, no match.
   - Events and docs: no emits; JSDoc on the component's one exposed method.
   - Tests: covered by `web/tests/TicketsMainWindow.test.js` and the User Testing Guide; peripheral.
-- Create: `web/src/components/tickets/TicketsHeader.vue`: the page header.
+- Create: `web/src/components/tickets/TicketsHeader.vue`: the page header: the title, the count and the search. `web/src/components/tickets/TicketsToolbar.vue` holds the menus, Clear, the switch and the phone menu, as `PlanningToolbar.vue` does, and `web/src/components/tickets/TicketsNoMatch.vue` the no-match text with Clear filters. (Split after the whole-ticket review.)
   - Reuse: `PlanningHeader.vue` and `PlanningToolbar.vue` (layout, `PageHeader sticky wrap`, `SearchHeader`, `FilterPopover`s, Clear, `Divider`), `BoardToolbar.vue` (the count's look), `Switch`, `FilterSortMenu`, `useMediaQuery('(max-width: 760px)')`.
   - Props: `state` (`'loading' | 'error' | 'empty' | 'ready'`, required), as `PlanningHeader` takes it.
   - Classes: `.tickets-header`, `.tickets-header-count`, `.tickets-header-filters`, `.tickets-header-clear`, `.tickets-header-divider`; searched, no match.
@@ -91,7 +91,8 @@
   - Tests: new `web/tests/TicketsMainWindow.test.js`, peripheral, mirroring `web/tests/PlanningMainWindow.test.js`.
 - Create: `web/src/components/illustrations/IllustrationTickets.vue`: the sidebar and empty state art, in the two tones of `IllustrationPlanning.vue`.
 - Create: `web/src/composables/useTicketsTable.js`: opens a row's ticket and forwards `focusRow`, out of `TicketsTable.vue` as `local/no-littering` requires.
-- Create: `web/src/composables/useTicketsDrawerFocus.js`: returns focus to the closed ticket's row, or the first row when it left, out of `TicketsMainWindow.vue` for the same rule.
+- Create: `web/src/composables/useTicketsDrawerFocus.js`: returns focus to the closed ticket's row through `focusRow`, which focuses the first shown row when the ticket left, out of `TicketsMainWindow.vue` for the same rule.
+- Modify: `web/src/composables/useLiveUpdates.js`: a `reloaded` counter that `reloadAll` raises, so the archived list follows a reconnect; `pulse` stays as it was, since `LiveStatus` and `useLivePulse` ring on it. (Added after the whole-ticket review.)
 - Create: `web/src/pages/tickets/[code].vue`: calls `useRecentRecorder()` and renders `TicketsMainWindow`, as `web/src/pages/planning/[code].vue` does.
 - Modify: `web/src/router.js`: the `/tickets/:code?` route.
 - Modify: `web/src/composables/useCurrentView.js`: returns `'tickets'` for `/tickets` and its ticket routes.
