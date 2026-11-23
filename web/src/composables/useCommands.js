@@ -10,6 +10,7 @@ import IconPanelLeft from '@/components/icons/IconPanelLeft.vue';
 import IconPlus from '@/components/icons/IconPlus.vue';
 import IconSettings from '@/components/icons/IconSettings.vue';
 import IconSun from '@/components/icons/IconSun.vue';
+import IconTable from '@/components/icons/IconTable.vue';
 import { useClipboard } from '@/composables/useClipboard.js';
 import { useCurrentView } from '@/composables/useCurrentView.js';
 import { useMeta } from '@/composables/useMeta.js';
@@ -76,6 +77,15 @@ export const useCommands = () => {
         run: () => {
           close({ restore: false });
           router.push('/planning');
+        },
+      },
+      {
+        label: 'Go to Tickets',
+        icon: IconTable,
+        kbd: ['G', 'then', 'T'],
+        run: () => {
+          close({ restore: false });
+          router.push('/tickets');
         },
       },
       { label: 'Open settings', icon: IconSettings, kbd: ['mod', ','], run: () => openSettings() },

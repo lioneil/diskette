@@ -29,6 +29,15 @@ describe('the palette commands for Planning', () => {
     expect(push).toHaveBeenCalledWith('/planning');
   });
 
+  it('lists Go to Tickets after Go to Planning and opens /tickets', async () => {
+    const list = await commands();
+    const labels = list.map((c) => c.label);
+    expect(labels.indexOf('Go to Tickets')).toBe(labels.indexOf('Go to Planning') + 1);
+    expect(find(list, 'Go to Tickets').kbd).toEqual(['G', 'then', 'T']);
+    find(list, 'Go to Tickets').run();
+    expect(push).toHaveBeenCalledWith('/tickets');
+  });
+
   it('offers Plan a sprint on the Planning page to a writer only', async () => {
     expect(find(await commands({ path: '/planning' }), 'Plan a sprint').kbd).toEqual(['N']);
     expect(find(await commands({ path: '/planning', canWrite: false }), 'Plan a sprint')).toBeUndefined();

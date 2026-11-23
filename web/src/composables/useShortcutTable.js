@@ -14,8 +14,8 @@ const GROUPS = [
       { keys: ['Mod', 'P'], label: 'Search tickets', key: 'p', mod: true, action: 'search' },
       { keys: ['Mod', 'Shift', 'P'], label: 'Run a command', key: 'p', mod: true, shift: true, action: 'command' },
       { keys: ['Mod', ','], label: 'Open settings', key: ',', mod: true, action: 'settings' },
-      { keys: ['/'], label: 'Filter the board or the Planning page' },
-      { keys: ['Esc'], label: 'Clear the board or Planning page filter' },
+      { keys: ['/'], label: 'Filter the board, the Planning page or the Tickets page' },
+      { keys: ['Esc'], label: 'Clear the filter on the board, the Planning page or the Tickets page' },
       { keys: ['c'], label: 'New ticket', key: 'c', action: 'newTicket', write: true },
       { keys: ['←', '↑', '↓', '→'], label: 'Move between cards' },
       { keys: ['Alt', '←', '↑', '↓', '→'], label: 'Move the focused card', write: true },
@@ -31,6 +31,7 @@ const GROUPS = [
     title: 'Go to',
     rows: [
       { keys: ['G', 'then', 'P'], label: 'Open Planning', sequence: ['g', 'p'], action: 'planning' },
+      { keys: ['G', 'then', 'T'], label: 'Open Tickets', sequence: ['g', 't'], action: 'tickets' },
       { keys: ['G', 'then', 'B'], label: 'Open the board', sequence: ['g', 'b'], action: 'board' },
     ],
   },

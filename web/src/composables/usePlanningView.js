@@ -1,11 +1,11 @@
 import { computed, effectScope, reactive, watch } from 'vue';
 import { PREFERENCES } from '@/preferences.js';
 import { useBoard } from '@/composables/useBoard.js';
-import { useFormat } from '@/composables/useFormat.js';
+import { useFilterMenus } from '@/composables/useFilterMenus.js';
 import { useEpics } from '@/composables/useEpics.js';
 import { useTicketView } from '@/composables/useTicketView.js';
 
-const { NONE, PRIORITY_RANK, compareCodes, menuValues } = useTicketView();
+const { PRIORITY_RANK, compareCodes } = useTicketView();
 
 const STORAGE_KEY = PREFERENCES.planningView;
 
@@ -173,73 +173,32 @@ export const usePlanningView = () => {
     scope = effectScope(true);
     scope.run(wire);
   }
-  const { tickets, columns, columnTitle } = useBoard();
-  const { cap } = useFormat();
+  const { tickets, columns } = useBoard();
+  const { buildMenus } = useFilterMenus();
   const { epics } = useEpics();
-
-  // Epics are not on the Planning page, so a value only an epic has is not offered.
-  const values = (key, pick) =>
-    menuValues(
-      tickets.value.filter((t) => t.type !== 'epic'),
-      filters[key],
-      pick,
-    );
-  const byName = (a, b) => a.localeCompare(b);
 
   const menus = computed(() => {
     const names = columns.value.filter((c) => !c.hidden).map((c) => c.name);
-    const gone = filters.column.filter((v) => !names.includes(v));
     const epicCodes = epics.value.map((t) => t.code);
     const epicGone = filters.epic.filter((v) => !epicCodes.includes(v));
+    const epicMenu = {
+      key: 'epic',
+      label: 'Epic',
+      noDataText: 'No epics',
+      options: [
+        ...epics.value.map((t) => ({ value: t.code, label: `${t.code} ${t.title}` })),
+        ...epicGone.map((v) => ({ value: v, label: v })),
+      ],
+    };
+    // Epics are not on the Planning page, so a value only an epic has is not offered.
     return [
-      {
-        key: 'type',
-        label: 'Type',
-        noDataText: 'No types',
-        options: values('type', (t) => [t.type])
-          .sort(byName)
-          .map((v) => ({ value: v, label: cap(v), type: v })),
-      },
-      {
-        key: 'priority',
-        label: 'Priority',
-        noDataText: 'No priorities',
-        options: values('priority', (t) => [t.priority])
-          .sort((a, b) => (PRIORITY_RANK[a] ?? 99) - (PRIORITY_RANK[b] ?? 99))
-          .map((v) => ({ value: v, label: v, prio: v.toLowerCase() })),
-      },
-      {
-        key: 'assignee',
-        label: 'Assignee',
-        options: [
-          ...values('assignee', (t) => [t.assignee])
-            .sort(byName)
-            .map((v) => ({ value: v, label: v, handle: v })),
-          { value: NONE, label: 'Unassigned', nobody: true },
-        ],
-      },
-      {
-        key: 'label',
-        label: 'Label',
-        noDataText: 'No labels',
-        options: values('label', (t) => t.labels ?? [])
-          .sort(byName)
-          .map((v) => ({ value: v, label: v })),
-      },
-      {
-        key: 'column',
-        label: 'Column',
-        options: [...names, ...gone].map((v) => ({ value: v, label: columnTitle(v) })),
-      },
-      {
-        key: 'epic',
-        label: 'Epic',
-        noDataText: 'No epics',
-        options: [
-          ...epics.value.map((t) => ({ value: t.code, label: `${t.code} ${t.title}` })),
-          ...epicGone.map((v) => ({ value: v, label: v })),
-        ],
-      },
+      ...buildMenus(
+        tickets.value.filter((t) => t.type !== 'epic'),
+        filters,
+        ['type', 'priority', 'assignee', 'label', 'column'],
+        { columns: names },
+      ),
+      epicMenu,
     ];
   });
 

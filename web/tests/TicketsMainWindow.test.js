@@ -1,0 +1,325 @@
+// @vitest-environment happy-dom
+import { createApp, defineComponent, h, nextTick, ref } from 'vue';
+import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
+
+const tickets = vi.hoisted(() => ({ state: 'loading', reload: vi.fn() }));
+const route = vi.hoisted(() => ({ code: null, open: () => {}, close: () => {} }));
+const newTicket = vi.hoisted(() => vi.fn());
+const archive = vi.hoisted(() => ({ list: () => Promise.reject(new Error('archive down')) }));
+
+vi.mock('@/composables/useTickets.js', () => ({
+  useTickets: () => ({
+    state: ref(tickets.state),
+    canFilter: ref(tickets.state !== 'empty' && tickets.state !== 'error'),
+    reload: tickets.reload,
+  }),
+}));
+vi.mock('@/composables/useTicketRoute.js', () => ({
+  useTicketRoute: () => ({ code: route.code, open: route.open, close: route.close }),
+}));
+vi.mock('@/composables/useNewTicketModal.js', () => ({
+  useNewTicketModal: () => ({ open: newTicket }),
+}));
+vi.mock('@/api/tickets.js', () => ({ listTickets: (...args) => archive.list(...args) }));
+vi.mock('@/components/ticket/ItemDetail.vue', async () => {
+  const { defineComponent: define, h: render } = await import('vue');
+  return {
+    default: define({
+      props: { code: { type: String, required: true } },
+      setup: (props) => () => render('aside', { 'data-item-detail': props.code }),
+    }),
+  };
+});
+
+let app;
+let root;
+let main;
+let overlays;
+
+// The first import of the page's module graph is slow; doing it once here keeps it out of the first test's timeout.
+beforeAll(async () => {
+  await import('@/components/tickets/TicketsMainWindow.vue');
+}, 20000);
+
+const ticket = (code, extra = {}) => ({
+  code,
+  title: `Ticket ${code}`,
+  column: 'todo',
+  type: 'task',
+  priority: 'Medium',
+  updated: '2026-11-20T10:00:00Z',
+  ...extra,
+});
+
+// Mounts a fresh page with the board's modules freshly loaded.
+async function mount({ canWrite = true, list = [], code = '' } = {}) {
+  vi.resetModules();
+  localStorage.clear();
+  window.matchMedia = (query) => ({
+    matches: false,
+    media: query,
+    addEventListener: () => {},
+    removeEventListener: () => {},
+  });
+  globalThis.ResizeObserver = class {
+    observe() {}
+
+    disconnect() {}
+  };
+  main = document.createElement('div');
+  overlays = document.createElement('div');
+  overlays.id = 'overlays';
+  document.body.append(main, overlays);
+  route.code = ref(code);
+  route.open = vi.fn();
+  route.close = vi.fn();
+  const { useMeta } = await import('@/composables/useMeta.js');
+  useMeta().meta.value = {
+    dir: '/work/a',
+    can_write: canWrite,
+    columns: [{ name: 'todo' }, { name: 'done', resolved: true }],
+    team: [],
+  };
+  const { useBoard } = await import('@/composables/useBoard.js');
+  useBoard().tickets.value = list;
+  const TicketsMainWindow = (await import('@/components/tickets/TicketsMainWindow.vue')).default;
+  root = document.createElement('div');
+  main.append(root);
+  app = createApp(defineComponent({ render: () => h(TicketsMainWindow) }));
+  app.mount(root);
+  await nextTick();
+}
+
+const buttonNamed = (name) => [...document.querySelectorAll('button')].find((b) => b.textContent.trim() === name);
+const bodyRows = () => [...root.querySelectorAll('tbody > tr')];
+
+describe('TicketsMainWindow', () => {
+  afterEach(() => {
+    app?.unmount();
+    root?.remove();
+    main?.remove();
+    overlays?.remove();
+    tickets.state = 'loading';
+    tickets.reload = vi.fn();
+    archive.list = () => Promise.reject(new Error('archive down'));
+  });
+
+  it('shows skeleton rows while loading', async () => {
+    tickets.state = 'loading';
+    await mount();
+    expect(bodyRows()).toHaveLength(8);
+    expect(root.querySelectorAll('tbody .skeleton-lines-line')).toHaveLength(8 * 9);
+    expect(root.querySelector('.empty-state')).toBeNull();
+  });
+
+  it('loads when it mounts', async () => {
+    tickets.state = 'ready';
+    await mount({ list: [ticket('T-1')] });
+    expect(tickets.reload).toHaveBeenCalledTimes(1);
+  });
+
+  it('shows the error state with Retry, which loads again', async () => {
+    tickets.state = 'error';
+    await mount();
+    const alert = root.querySelector('[role="alert"]');
+    expect(alert.textContent).toContain('Cannot load the tickets.');
+    expect(root.querySelector('table')).toBeNull();
+    expect(tickets.reload).toHaveBeenCalledTimes(1);
+    tickets.reload.mockClear();
+    buttonNamed('Retry').click();
+    expect(tickets.reload).toHaveBeenCalledTimes(1);
+  });
+
+  it('shows the empty state with New ticket for a writer', async () => {
+    tickets.state = 'empty';
+    await mount({ canWrite: true });
+    expect(root.querySelector('.empty-state').textContent).toContain('No tickets yet.');
+    buttonNamed('New ticket').click();
+    expect(newTicket).toHaveBeenCalledWith('');
+  });
+
+  it('shows the diskette new command and no button for a reader', async () => {
+    tickets.state = 'empty';
+    await mount({ canWrite: false });
+    const state = root.querySelector('.empty-state');
+    expect(state.textContent).toContain('No tickets yet. Create one with');
+    expect(state.querySelector('code').textContent.trim()).toBe('diskette new');
+    expect(state.querySelector('button')).toBeNull();
+  });
+
+  it('shows the archived banner with Retry and keeps the table', async () => {
+    tickets.state = 'ready';
+    await mount({ list: [ticket('T-1')] });
+    const { useTicketsView } = await import('@/composables/useTicketsView.js');
+    useTicketsView().archived.value = true;
+    await vi.waitFor(() => expect(root.textContent).toContain('Cannot load the archived tickets.'));
+    expect(bodyRows()).toHaveLength(1);
+    const calls = vi.fn(() => Promise.resolve([]));
+    archive.list = calls;
+    buttonNamed('Retry').click();
+    expect(calls).toHaveBeenCalledTimes(1);
+    await vi.waitFor(() => expect(root.textContent).not.toContain('Cannot load the archived tickets.'));
+  });
+
+  it("opens the drawer for the address's ticket", async () => {
+    tickets.state = 'ready';
+    await mount({ list: [ticket('T-1')], code: 'T-1' });
+    expect(overlays.querySelector('[data-item-detail]').getAttribute('data-item-detail')).toBe('T-1');
+    bodyRows()[0].click();
+    expect(route.open).toHaveBeenCalledWith('T-1');
+  });
+
+  it("focuses the closed ticket's row, or the first shown row when it left", async () => {
+    tickets.state = 'ready';
+    // The default sort shows the newest first, so the shown order differs from the arrival order.
+    await mount({ list: [ticket('T-1', { updated: '2026-11-19T10:00:00Z' }), ticket('T-2')], code: 'T-1' });
+    route.code.value = '';
+    await vi.waitFor(() => expect(document.activeElement).toBe(bodyRows()[1]));
+    document.activeElement.blur();
+    route.code.value = 'T-9';
+    await nextTick();
+    route.code.value = '';
+    await vi.waitFor(() => expect(document.activeElement).toBe(bodyRows()[0]));
+    expect(document.activeElement.textContent).toContain('Ticket T-2');
+  });
+
+  it('clears the sort on a third press of a heading, and keeps it cleared after a reload', async () => {
+    tickets.state = 'ready';
+    const list = [ticket('T-1', { updated: '2026-11-19T10:00:00Z' }), ticket('T-2')];
+    await mount({ list });
+    const arrival = () => bodyRows().map((tr) => tr.textContent.includes('T-1'));
+    const heading = () => [...root.querySelectorAll('thead th')].find((th) => th.textContent.includes('Title'));
+    const press = async () => {
+      heading().querySelector('button').click();
+      await nextTick();
+      await nextTick();
+    };
+    await press();
+    expect(heading().getAttribute('aria-sort')).toBe('ascending');
+    await press();
+    expect(heading().getAttribute('aria-sort')).toBe('descending');
+    await press();
+    expect(root.querySelectorAll('thead [aria-sort]')).toHaveLength(0);
+    expect(arrival()).toEqual([true, false]);
+    expect(root.querySelectorAll('thead .table-sort-button-sorted')).toHaveLength(0);
+    expect(root.querySelectorAll('thead .table-sort-button')).toHaveLength(9);
+    expect(JSON.parse(localStorage.getItem('diskette.tickets.view')).sortBy).toEqual([]);
+  });
+
+  it('names the points of an estimated ticket to assistive technology at every width', async () => {
+    tickets.state = 'ready';
+    await mount({ list: [ticket('T-1', { points: 3 })] });
+    const cell = bodyRows()[0].querySelectorAll('td')[7];
+    expect(cell.querySelector('.visually-hidden').textContent).toBe('3 points');
+  });
+
+  it('shows 0 in the Points cell of a ticket with no points left', async () => {
+    tickets.state = 'ready';
+    await mount({ list: [ticket('T-1', { points: 0 }), ticket('T-2')] });
+    const cells = bodyRows().map((tr) => tr.querySelectorAll('td')[7]);
+    expect(cells[0].querySelector('.badge').textContent).toBe('0');
+    expect(cells[1].querySelector('.badge')).toBeNull();
+  });
+
+  it('keeps the Show archived switch enabled and the menus disabled with nothing listed or on an error', async () => {
+    for (const state of ['empty', 'error']) {
+      tickets.state = state;
+      await mount();
+      const archived = [...document.querySelectorAll('[role="switch"]')].find((el) =>
+        el.closest('label')?.textContent.includes('Show archived'),
+      );
+      expect(archived.disabled, state).toBe(false);
+      expect(document.querySelector('.filter-popover-button').disabled, state).toBe(true);
+      app.unmount();
+      root.remove();
+      main.remove();
+      overlays.remove();
+    }
+  });
+
+  describe('the header and the table', () => {
+    const bug = ticket('T-1', { type: 'bug', priority: 'Low' });
+    const task = ticket('T-2', { type: 'task', priority: 'Critical' });
+    const codes = () => bodyRows().map((tr) => tr.querySelectorAll('td')[0].textContent.trim());
+    const settle = async () => {
+      await nextTick();
+      await nextTick();
+    };
+    // Opens a filter menu from its button and returns the row of one of its values.
+    async function menuRow(menu, value) {
+      [...root.querySelectorAll('.filter-popover-button')].find((b) => b.textContent.includes(menu)).click();
+      await settle();
+      return [...document.body.querySelectorAll('[role^="menuitem"]')].find((r) => r.textContent.includes(value));
+    }
+
+    it('shows no count in the header, at rest or while filtering', async () => {
+      tickets.state = 'ready';
+      await mount({ list: [bug, task] });
+      const header = () => root.querySelector('.page-header').textContent;
+      expect(header()).not.toMatch(/\d+ tickets?/);
+      (await menuRow('Type', 'Bug')).click();
+      await settle();
+      expect(codes()).toHaveLength(1);
+      expect(header()).not.toMatch(/\d+ (of \d+ )?tickets?/);
+    });
+
+    it('narrows the rows to a menu choice, and Clear brings them back', async () => {
+      tickets.state = 'ready';
+      await mount({ list: [bug, task] });
+      expect(buttonNamed('Clear')).toBeUndefined();
+      (await menuRow('Type', 'Bug')).click();
+      await settle();
+      expect(codes()).toEqual(['T-1']);
+      buttonNamed('Clear').click();
+      await settle();
+      expect(codes().sort()).toEqual(['T-1', 'T-2']);
+      expect(buttonNamed('Clear')).toBeUndefined();
+    });
+
+    it('lists the archived tickets when the switch turns on', async () => {
+      tickets.state = 'ready';
+      await mount({ list: [bug] });
+      archive.list = vi.fn(() => Promise.resolve([bug, ticket('T-9', { column: 'archived' })]));
+      root.querySelector('[role="switch"]').click();
+      await vi.waitFor(() => expect(codes().sort()).toEqual(['T-1', 'T-9']));
+      expect(archive.list).toHaveBeenCalledWith('', true);
+    });
+
+    it('draws Unassigned and blank sprint and points cells for a bare ticket', async () => {
+      tickets.state = 'ready';
+      await mount({ list: [ticket('T-1')] });
+      const cells = bodyRows()[0].querySelectorAll('td');
+      expect(cells[5].textContent.trim()).toBe('Unassigned');
+      expect(cells[6].textContent.trim()).toBe('');
+      expect(cells[7].textContent.trim()).toBe('');
+    });
+
+    it('draws the assignee handle and the sprint of an assigned ticket', async () => {
+      tickets.state = 'ready';
+      await mount({ list: [ticket('T-1', { assignee: 'bea', sprint: 'SPRINT-0001' })] });
+      const cells = bodyRows()[0].querySelectorAll('td');
+      expect(cells[5].textContent).toContain('bea');
+      expect(cells[6].textContent.trim()).toBe('SPRINT-0001');
+    });
+
+    it('draws No tickets match with Clear filters, which clears the filter text', async () => {
+      tickets.state = 'ready';
+      await mount({ list: [bug, task] });
+      const { useTicketsView } = await import('@/composables/useTicketsView.js');
+      useTicketsView().text.value = 'nothing like it';
+      await settle();
+      expect(root.querySelector('tbody').textContent).toContain('No tickets match');
+      buttonNamed('Clear filters').click();
+      await settle();
+      expect(codes().sort()).toEqual(['T-1', 'T-2']);
+    });
+
+    it('sorts a heading with its own comparison', async () => {
+      tickets.state = 'ready';
+      await mount({ list: [bug, task, ticket('T-3', { priority: 'Medium' })] });
+      [...root.querySelectorAll('thead button')].find((b) => b.textContent.includes('Priority')).click();
+      await settle();
+      expect(codes()).toEqual(['T-2', 'T-3', 'T-1']);
+    });
+  });
+});

@@ -13,6 +13,9 @@ describe('the current view', () => {
     ['/planning', 'planning'],
     ['/planning/DEV-0001', 'planning'],
     ['/planningx', 'board'],
+    ['/tickets', 'tickets'],
+    ['/tickets/DEV-0001', 'tickets'],
+    ['/ticketsx', 'board'],
   ])('reads %s as the %s', (path, view) => {
     route.path = path;
     expect(useCurrentView().view.value).toBe(view);
@@ -43,6 +46,36 @@ describe('the ticket route', () => {
     expect(push).toHaveBeenLastCalledWith({ path: '/planning/DEV-0001' });
     close();
     expect(push).toHaveBeenLastCalledWith({ path: '/planning' });
+  });
+
+  it('opens a ticket under /tickets on the Tickets page', () => {
+    route.path = '/tickets';
+    const { open } = useTicketRoute();
+    open('DEV-0042');
+    expect(push).toHaveBeenLastCalledWith({ path: '/tickets/DEV-0042' });
+  });
+
+  it('closes to /tickets', () => {
+    route.path = '/tickets/DEV-0042';
+    route.params = { code: 'DEV-0042' };
+    const { close } = useTicketRoute();
+    close();
+    expect(push).toHaveBeenLastCalledWith({ path: '/tickets' });
+  });
+
+  it("drops the board's filter query on the Tickets page", () => {
+    route.path = '/tickets';
+    route.query = { 'type[0]': 'bug' };
+    const { open } = useTicketRoute();
+    open('DEV-0042');
+    expect(push).toHaveBeenLastCalledWith({ path: '/tickets/DEV-0042' });
+  });
+
+  it('keeps /ticketsx on the board', () => {
+    route.path = '/ticketsx';
+    const { open } = useTicketRoute();
+    open('DEV-0042');
+    expect(push).toHaveBeenLastCalledWith(expect.objectContaining({ path: '/board/DEV-0042' }));
   });
 
   it('reads the open ticket from the route on both views', () => {

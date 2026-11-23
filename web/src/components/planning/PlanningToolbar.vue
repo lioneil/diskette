@@ -3,9 +3,10 @@ import Flex from '@/components/containers/Flex.vue';
 import Button from '@/components/controls/Button.vue';
 import Divider from '@/components/display/Divider.vue';
 import FilterPopover from '@/components/board/FilterPopover.vue';
+import FilterSortMenu from '@/components/board/FilterSortMenu.vue';
 import SortControl from '@/components/board/SortControl.vue';
 import IconX from '@/components/icons/IconX.vue';
-import PlanningFilterMenu from '@/components/planning/PlanningFilterMenu.vue';
+import { useFilterSortMenu } from '@/composables/useFilterSortMenu.js';
 import { useMediaQuery } from '@/composables/useMediaQuery.js';
 import { usePlanningView } from '@/composables/usePlanningView.js';
 
@@ -20,6 +21,7 @@ defineProps({
 });
 
 const { filters, sort, menus, anyMenuFilter, clear, sortItems, sortLabel, pickSort } = usePlanningView();
+const { items, pick, count } = useFilterSortMenu(usePlanningView());
 const isPhone = useMediaQuery('(max-width: 760px)');
 </script>
 
@@ -32,7 +34,7 @@ const isPhone = useMediaQuery('(max-width: 760px)');
     :role="isPhone ? undefined : 'toolbar'"
     :aria-label="isPhone ? undefined : 'Filter and sort'"
   >
-    <PlanningFilterMenu v-if="isPhone" :disabled="disabled" />
+    <FilterSortMenu v-if="isPhone" :items="items" :count="count" :disabled="disabled" @pick="pick" />
     <template v-else>
       <Flex align="center" gap="x-small" class="planning-toolbar-filters">
         <FilterPopover

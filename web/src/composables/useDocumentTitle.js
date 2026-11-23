@@ -4,7 +4,7 @@ import { useMeta } from '@/composables/useMeta.js';
 import { useTicketRoute } from '@/composables/useTicketRoute.js';
 
 /**
- * Titles the tab by the open ticket's code, and by the page otherwise: the board or the Planning page.
+ * Titles the tab by the open ticket's code, and by the page otherwise: the board, the Planning page or the Tickets page.
  */
 export const useDocumentTitle = () => {
   const { meta } = useMeta();

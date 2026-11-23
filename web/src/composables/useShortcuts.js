@@ -19,10 +19,10 @@ import { useSprintDialog } from '@/composables/useSprintDialog.js';
 /**
  * Runs the app-wide keys, looked up in the shared shortcut table. Each opens or toggles a dialog or the sidebar through
  * its composable, or goes to a page. The chords work everywhere; the plain keys stay quiet while a dialog or the
- * palette is open or a field takes the typing. G then P and G then B go to the Planning page and the board from
- * anywhere, and N plans a sprint, Shift+N opens New epic and Shift+F searches the epics on the Planning page; those
- * five also stay quiet while a menu is open. Every key stays quiet while the Epics sheet is open, except its own
- * Escape.
+ * palette is open or a field takes the typing. G then P, G then B and G then T go to the Planning page, the board
+ * and the Tickets page from anywhere, and N plans a sprint, Shift+N opens New epic and Shift+F searches the epics on
+ * the Planning page; those six also stay quiet while a menu is open. Every key stays quiet while the Epics sheet is
+ * open, except its own Escape.
  */
 export const useShortcuts = () => {
   const router = useRouter();
@@ -64,6 +64,7 @@ export const useShortcuts = () => {
       newTicket(lane);
     },
     planning: () => router.push('/planning'),
+    tickets: () => router.push('/tickets'),
     board: () => router.push('/board'),
     planSprint: () => {
       if (view.value !== 'planning') return false;

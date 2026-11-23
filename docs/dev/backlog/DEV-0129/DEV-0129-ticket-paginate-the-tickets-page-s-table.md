@@ -6,9 +6,10 @@ reporter: lioneil
 labels: [web]
 points: 3
 created: 2026-11-06T03:54:54+08:00
-updated: 2026-11-06T08:08:33+08:00
+updated: 2026-11-23T20:33:28+08:00
 links: {blocks: [DEV-0132]}
 rank: 78848
+sprint: SPRINT-0006
 ---
 
 The Tickets page's table (DEV-0086) shows one page of tickets at a time, with a page size menu and Previous, page number and Next controls, as a standard index page. Requested by the user on 2026-11-06 and split from DEV-0086 so the table can ship first.
@@ -28,10 +29,11 @@ As anyone using the board, I want the Tickets table split into pages so I can mo
 ### Acceptance Criteria
 
 1. [ ] The table shows one page of tickets at a time, 50 by default, with a page size menu (25, 50, 100) kept in browser storage.
-2. [ ] A footer under the table shows the range ("51 to 100 of 128") and Previous, page number and Next controls; Previous is disabled on the first page and Next on the last.
+2. [ ] A footer under the table shows the range ("51 to 100 of 128") and Previous, page number and Next controls; Previous is disabled on the first page and Next on the last. The range is the page's only count: the Tickets page header shows none.
 3. [ ] The page number is in the URL (`/tickets?page=3`), so a reload, the browser's Back and a shared link keep it. Opening a row keeps the page (`/tickets/<code>?page=3`), and closing the drawer returns to it.
 4. [ ] Changing the search, a filter, the sort, Show archived or the page size returns to page 1.
 5. [ ] A live update keeps the current page; when tickets leave so that the page no longer exists, the table moves to the last page.
+6. [ ] With 500 tickets listed, a change of sort, search text, filter menu or page redraws the table within 200 ms, from the input to the next paint. DEV-0086 measured its one-page table at 500 tickets: a sort took 255 ms and a filter back to the full list 482 ms (medians), from about 30 components per row and about 125 ms of layout for the whole table; a page of rows removes both.
 
 ### Feature checklist
 
@@ -94,5 +96,5 @@ None beyond DEV-0086's.
 
 ### Additional Information
 
-- Builds on DEV-0086's `TicketTable.vue` and the `/tickets/:code?` route in `web/src/router.js`.
+- Builds on DEV-0086's `DataTable.vue` (`web/src/components/display/`), `TicketsTable.vue` and the `/tickets/:code?` route in `web/src/router.js`. The page controls belong to `DataTable`, so every later table gets them.
 - Related: DEV-0086.

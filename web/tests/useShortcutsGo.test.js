@@ -52,6 +52,13 @@ describe('the go sequences', () => {
     expect(push).toHaveBeenLastCalledWith('/board');
   });
 
+  it('opens Tickets on G then T', async () => {
+    await mount();
+    press('g');
+    press('t');
+    expect(push).toHaveBeenLastCalledWith('/tickets');
+  });
+
   it('stops reacting to keys after the component unmounts', async () => {
     await mount();
     press('g');

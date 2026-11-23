@@ -4,12 +4,14 @@ type: feature
 priority: High
 reporter: lioneil
 labels: [web]
-points: 5
+points: 8
 created: 2026-11-02T21:52:34+08:00
-updated: 2026-11-21T09:45:27+08:00
-links: {blocks: [DEV-0129, DEV-0162], relates: [DEV-0082, DEV-0085, DEV-0057]}
+updated: 2026-11-23T23:05:01+08:00
+links: {blocks: [DEV-0129, DEV-0162, DEV-0186], relates: [DEV-0082, DEV-0085, DEV-0057]}
 rank: 23526
 sprint: SPRINT-0006
+assignee: lioneil
+resolved: 2026-11-23T23:05:01+08:00
 ---
 
 A Tickets page lists every ticket in the repository in one table that can be searched, filtered and sorted, including done tickets from closed sprints and, on request, archived ones. Requested by the user on 2026-11-02, who asked whether the board needs a Backlog page or a page showing every ticket.
@@ -31,7 +33,7 @@ As anyone using the board, I want to see every ticket in one sortable, filterabl
 ### Acceptance Criteria
 
 1. [ ] **Given** the board, **when** the user opens Tickets from the sidebar or presses G then T, **then** `/tickets` shows one table of every ticket outside hidden columns, with the columns Code, Title, Type, Column, Priority, Assignee, Sprint, Points and Updated.
-2. [ ] Pressing a column heading sorts by it, ascending then descending, with Updated descending by default; the sort is kept in browser storage.
+2. [ ] Pressing a column heading sorts by it, ascending, then descending, then back to unsorted, with Updated descending by default; the sort is kept in browser storage.
 3. [ ] The page's search field and filter menus (type, priority, assignee, label, sprint, column) match the board's, with "/" focusing the search field. A Show archived switch adds the tickets of hidden columns.
 4. [ ] Pressing a row opens the ticket in the drawer on top of the table, as the board and the Planning page do, at `/tickets/<code>`.
 5. [ ] The page header shows how many tickets the table lists ("128 tickets", or "12 of 128 tickets" with a filter).
