@@ -540,11 +540,11 @@ const count = computed(() =>
 - Consumes: `useTicketsView() => { text, filters, archived, sortBy, count, sortSaid }`; `useAnnounce() => { announce: (text: string) => Promise<void> }`.
 - Produces: `useTicketsAnnouncement() => void`: 500 ms after `text`, `filters` (deep) or `archived` last changed, `announce(count.value)`; 500 ms after `sortBy` changed, `announce(sortSaid.value)`; one wait at a time, the newer replacing the older; the timer cleared with `onScopeDispose`, as `usePlanningFilterAnnouncement` does.
 
-- [ ] **Step 1: Write the tests** in `web/tests/useTicketsAnnouncement.test.js` with fake timers, mirroring `web/tests/useBoardFilterAnnouncement.test.js`: `announces the count once after typing pauses`; `announces the count after a menu or the switch changes`; `announces the sort after it changes`; `stops waiting when the page's scope ends`.
-- [ ] **Step 2: Run them, watch them fail.** With the composable empty: `npx vitest run tests/useTicketsAnnouncement.test.js` fails on `announce` never called.
-- [ ] **Step 3: Implement** by mirroring `web/src/composables/usePlanningFilterAnnouncement.js`.
-- [ ] **Step 4: Run them, watch them pass.** Same command.
-- [ ] **Step 5: Commit.** `feat(web): announce the tickets page's count and sort`
+- [x] **Step 1: Write the tests** in `web/tests/useTicketsAnnouncement.test.js` with fake timers, mirroring `web/tests/useBoardFilterAnnouncement.test.js`: `announces the count once after typing pauses`; `announces the count after a menu or the switch changes`; `announces the sort after it changes`; `stops waiting when the page's scope ends`.
+- [x] **Step 2: Run them, watch them fail.** With the composable empty: `npx vitest run tests/useTicketsAnnouncement.test.js` fails on `announce` never called.
+- [x] **Step 3: Implement** by mirroring `web/src/composables/usePlanningFilterAnnouncement.js`.
+- [x] **Step 4: Run them, watch them pass.** Same command.
+- [x] **Step 5: Commit.** `feat(web): announce the tickets page's count and sort`
 
 ### Task 9: `TicketsTable` and `TicketsHeader`
 
