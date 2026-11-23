@@ -29,7 +29,7 @@ As anyone using the board, I want the Tickets table split into pages so I can mo
 ### Acceptance Criteria
 
 1. [ ] The table shows one page of tickets at a time, 50 by default, with a page size menu (25, 50, 100) kept in browser storage.
-2. [ ] A footer under the table shows the range ("51 to 100 of 128") and Previous, page number and Next controls; Previous is disabled on the first page and Next on the last.
+2. [ ] A footer under the table shows the range ("51 to 100 of 128") and Previous, page number and Next controls; Previous is disabled on the first page and Next on the last. The range is the page's only count: the Tickets page header shows none.
 3. [ ] The page number is in the URL (`/tickets?page=3`), so a reload, the browser's Back and a shared link keep it. Opening a row keeps the page (`/tickets/<code>?page=3`), and closing the drawer returns to it.
 4. [ ] Changing the search, a filter, the sort, Show archived or the page size returns to page 1.
 5. [ ] A live update keeps the current page; when tickets leave so that the page no longer exists, the table moves to the last page.

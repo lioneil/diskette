@@ -9,25 +9,25 @@ A Tickets page at `/tickets` lists every ticket of the project in one table, in 
 - **A table in the Planning page's style.** The page draws one card of rows with a heading row (Code, Title, Type, Column, Priority, Assignee, Sprint, Points, Updated) whose headings sort it. Planning's rows with a Sort menu in the header were rejected: nine fields read better under column headings, and a heading with `aria-sort` tells a screen reader which column orders the table. The user chose this on 2026-11-23.
 - **A generic `DataTable` in `components/display/`.** It is built from the existing `PlainTable`, `TableHead`, `TableBody`, `TableRow` and `TableCell`, as the coding guide's `DataTable` example sketches, and uses Vuetify's names (`headers`, `items`, `itemValue`, `sortBy`, `mustSort`, `customKeySort`, `noDataText`, the `item.<key>` and `header.<key>` slots, `click:row`). A one-off `TicketsTable` drawing its own headings was rejected: pagination (DEV-0129) and every later table would repeat the sort headings, the row keys and the stacked layout.
 - **The table sorts its rows in the browser.** `DataTable` orders `items` by `sortBy` itself, starting from the order the items arrive in each time, so a change of direction never compounds: values compare as numbers when both are numbers and otherwise with locale collation with numeric parts, empty values go last in both directions, ties keep the arrival order, and `customKeySort` gives a key its own comparison. The Tickets page passes comparisons for Code (`compareCodes`), Priority (`PRIORITY_RANK`), Column (the project's workflow order), Sprint (`compareCodes`) and Updated (the parsed time). Handing the ordering to the caller was rejected because every caller would write it again; the Planning page keeps its own ordering in `usePlanningView` unchanged.
-- **Two presses per heading.** With `mustSort`, pressing the sorted heading reverses it and pressing another heading sorts by that column ascending, as the ticket asks. The default is Updated, descending. A third press that clears the sort was rejected: the table always has an order, and the order with no sort (the planning rank) has no heading to show it.
+- **Three presses per heading.** Pressing a heading sorts by that column ascending, pressing it again sorts it descending, and a third press clears the sort: the rows return to the board's ticket order and every heading shows the neutral arrow, as Vuetify's table does without `mustSort`. The default is Updated, descending, and a cleared sort is kept like any other. On a phone the Filter and sort menu then checks no field and no direction, and a direction chosen with no field sorts by Updated. The user chose the third press at review on 2026-11-23.
 - **The heading row stays in view with CSS.** It is `position: sticky` under the page header inside the page's scroller. A copy of the heading row positioned by script was rejected as needless with a single scroller.
 - **A stacked layout at 760 px and narrower.** With `stack`, each row becomes two lines: the cell of the header marked `primary` on the first line, then the other cells in order on the second, with no labels, as the Planning rows look; a header marked `stackHidden` is left out (Code and Type, whose glyph and code join the title's line, and Sprint and Updated). The heading row is visually hidden and stays in the table for assistive technology, with one heading for each drawn cell so each cell is read under its own heading, and its sort buttons leave the Tab order, since the sort moves into the Filter and sort menu. While stacked, the table's elements keep their roles through explicit `role` attributes, because a browser may drop a table element's role when CSS changes its `display`.
 - **The rows come from the board's tickets.** With Show archived off, the rows are `useBoard().tickets`, which the live updates already reload. With it on, the page fetches `listTickets('', true)` and fetches it again each time the live updates' `pulse` rises. A second store of tickets for the page was rejected: the board's store already loads and refreshes them.
 - **One filter menu builder.** The menu lists that `useBoardFilters` and `usePlanningView` each build today become one composable, `useFilterMenus`, that the board, the Planning page and the Tickets page call with the menus they show. The board's and the Planning page's menus stay as they are.
 - **One phone Filter and sort menu.** `PlanningFilterMenu` and `usePlanningFilterMenu` become `FilterSortMenu` and `useFilterSortMenu`, used by the Planning page and the Tickets page. The Planning page's menu stays as it is; the Tickets page's adds a Show archived row.
 - **The filters are kept like the Planning page's.** The sort, the filter menus and the Show archived switch are kept in browser storage under `diskette.tickets.view`; the search text lasts until the page is reloaded, as on the Planning page.
-- **No count in the sidebar.** The Tickets entry has no count, like the Planning entry; the page header shows it.
+- **No count on the page.** The Tickets entry in the sidebar has no count, like the Planning entry, and the page header has none: the pagination footer (DEV-0129) shows the range and the total. The count is still announced after a change (AC-41).
 - **A mockup first.** A static mockup of the page at 1440 px and 390 px, in both themes, with a sorted column and a filter applied, is approved before the page is built in Vue.
 
 ## User Stories
 
 **US-1. As anyone using the board**, _I want to open Tickets from the sidebar or with G then T_, **so that** _the whole project is one step away_. Where: this ticket.
 
-**US-2. As anyone using the board**, _I want every ticket outside hidden columns in one table with the columns Code, Title, Type, Column, Priority, Assignee, Sprint, Points and Updated, and the count in the header_, **so that** _I can review the whole project in one place_. Where: this ticket.
+**US-2. As anyone using the board**, _I want every ticket outside hidden columns in one table with the columns Code, Title, Type, Column, Priority, Assignee, Sprint, Points and Updated_, **so that** _I can review the whole project in one place_. Where: this ticket.
 
-**US-3. As a reviewer**, _I want to sort by pressing a column heading, ascending and then descending, with Updated descending by default and the sort remembered in this browser_, **so that** _I can find what is unestimated, oldest or most urgent_. Where: this ticket.
+**US-3. As a reviewer**, _I want to sort by pressing a column heading, ascending, then descending, then back to unsorted, with Updated descending by default and the sort remembered in this browser_, **so that** _I can find what is unestimated, oldest or most urgent_. Where: this ticket.
 
-**US-4. As a reviewer**, _I want the search field ("/") and the Type, Priority, Assignee, Label, Sprint and Column menus, with Clear and a count such as "12 of 128 tickets"_, **so that** _I can narrow the table the way I narrow the board_. Where: this ticket.
+**US-4. As a reviewer**, _I want the search field ("/") and the Type, Priority, Assignee, Label, Sprint and Column menus, with Clear_, **so that** _I can narrow the table the way I narrow the board_. Where: this ticket.
 
 **US-5. As a reviewer**, _I want a Show archived switch, remembered in this browser, that adds the tickets of hidden columns_, **so that** _I can find archived work_. Where: this ticket.
 
@@ -55,14 +55,14 @@ A Tickets page at `/tickets` lists every ticket of the project in one table, in 
 - AC-4: While Show archived is off, the Tickets page shall list every ticket outside the project's hidden columns, epics and resolved tickets included, one row per ticket. (US-2)
 - AC-5: The Tickets page's table shall have the columns Code, Title, Type, Column, Priority, Assignee, Sprint, Points and Updated, and the caption "Tickets". (US-2, US-12)
 - AC-6: A row shall show the ticket's code; its title; its type's glyph and name; its column's dot and title; its priority's mark and name; its assignee's avatar and handle, or "Unassigned"; its sprint's code, or nothing; its points, or nothing; and how long ago it was updated, with the full date in its tooltip. (US-2)
-- AC-7: While tickets are listed and no filter text and no menu value is set, the page header shall show the number of listed tickets, such as "128 tickets" or "1 ticket". (US-2)
-- AC-8: While filter text or a menu value is set and the search field is closed, the page header shall show the shown and listed counts, such as "12 of 128 tickets". (US-4)
+- AC-7: Removed 2026-11-23: the page header shows no count.
+- AC-8: Removed 2026-11-23: the page header shows no count.
 - AC-9: When a browser opens the Tickets page with no saved sort, the table shall be sorted by Updated, descending. (US-3)
 - AC-10: When the user presses a sortable heading other than the sorted one, the table shall sort by that column, ascending. (US-3)
-- AC-11: When the user presses the sorted heading, the table shall reverse the sort's direction. (US-3)
+- AC-11: When the user presses a heading sorted ascending, the table shall sort by it descending. (US-3)
 - AC-12: The table shall order Priority by rank (Critical first when ascending), Column by the project's workflow order, Code and Sprint by prefix and then number, Updated by time, Points as numbers, and Title, Type and Assignee alphabetically, with tickets that have no value last in both directions and ties in the board's ticket order. (US-3)
 - AC-13: The sorted heading shall have `aria-sort` set to `ascending` or `descending` and an arrow in the same direction, and every other sortable heading shall show the neutral sort arrow. (US-3, US-12)
-- AC-14: When the user changes the sort, the filter menus or the Show archived switch, the page shall save them in browser storage under `diskette.tickets.view`, and a reload shall restore them. (US-3, US-4, US-5)
+- AC-14: When the user changes the sort, the filter menus or the Show archived switch, the page shall save them in browser storage under `diskette.tickets.view`, a cleared sort included, and a reload shall restore them. (US-3, US-4, US-5)
 - AC-15: If the saved view cannot be read, in whole or in part, then the page shall use the default for each part it cannot read. (US-3, US-4, US-5)
 - AC-16: When the user types in the search field, the table shall show only the tickets whose code or title contain the text, ignoring case. (US-4)
 - AC-17: When the user presses "/" outside a text field on the Tickets page, the page shall focus the search field. (US-4, US-7)
@@ -90,10 +90,11 @@ A Tickets page at `/tickets` lists every ticket of the project in one table, in 
 - AC-39: If the tickets cannot be loaded, then the page shall show "Cannot load the tickets." and a Retry button that loads them again. (US-11)
 - AC-40: If the tickets of the hidden columns cannot be loaded while Show archived is on, then the page shall show an error banner "Cannot load the archived tickets." with Retry, and keep listing the tickets outside hidden columns. (US-5, US-11)
 - AC-41: When the search text, a filter menu or the Show archived switch changes, the page shall announce the new count 500 ms after the last change, such as "12 of 128 tickets". (US-12)
-- AC-42: When the sort changes, the page shall announce it, such as "Sorted by Title, ascending". (US-12)
+- AC-42: When the sort changes, the page shall announce it, such as "Sorted by Title, ascending", or "Sort cleared" when the sort is cleared. (US-12)
 - AC-43: With 200 tickets listed, a change of sort, or of search text or a filter menu that narrows the rows, shall redraw the table within 200 ms, and a change that returns every row within 250 ms. (US-3, US-4)
 - AC-44: The board's and the Planning page's filter menus and the Planning page's Filter and sort menu shall offer the same menus, values and order as before this change. (US-4, US-8)
 - AC-45: The command palette shall list "Go to Tickets" with the keys G then T, after Go to Planning, which opens `/tickets` when run. (US-1)
+- AC-46: When the user presses a heading sorted descending, the table shall clear the sort and list the rows in the board's ticket order, with the neutral sort arrow on every sortable heading and no `aria-sort`. (US-3, US-12)
 
 ## Design
 
@@ -103,7 +104,7 @@ A Tickets page at `/tickets` lists every ticket of the project in one table, in 
 
 ### Sidebar and shortcuts
 
-`Sidebar.vue` adds a `NavRow` to `/tickets` after Planning, active while the view is `tickets`, with a new `IllustrationTickets.vue` drawn in the two tones of the other nav illustrations. `useShortcutTable.js` adds `{ keys: ['G', 'then', 'T'], label: 'Open Tickets', sequence: ['g', 't'], action: 'tickets' }` after the Planning row, and `useShortcuts.js` maps `tickets` to `router.push('/tickets')`, and `useCommands.js` adds "Go to Tickets" (`IconTable`, keys G then T) after Go to Planning. The "/" row's label becomes "Filter the board, the Planning page or the Tickets page", and the Esc row's label names the Tickets page too. Tested in the existing shortcut table and shortcuts tests.
+`Sidebar.vue` adds a `NavRow` to `/tickets` after Planning, active while the view is `tickets`, with a new `IllustrationTickets.vue`, the Streamline Freehand Accounting Invoice drawing without its dollar sign, in the two tones of the other nav illustrations. `useShortcutTable.js` adds `{ keys: ['G', 'then', 'T'], label: 'Open Tickets', sequence: ['g', 't'], action: 'tickets' }` after the Planning row, and `useShortcuts.js` maps `tickets` to `router.push('/tickets')`, and `useCommands.js` adds "Go to Tickets" (`IconTable`, keys G then T) after Go to Planning. The "/" row's label becomes "Filter the board, the Planning page or the Tickets page", and the Esc row's label names the Tickets page too. Tested in the existing shortcut table and shortcuts tests.
 
 ### `DataTable`
 
@@ -140,7 +141,7 @@ A new composable, `web/src/composables/useFilterMenus.js`, building the menu lis
 
 ### `TicketsHeader`
 
-A new component, `web/src/components/tickets/TicketsHeader.vue`, laid out as `PlanningHeader.vue`: `PageHeader sticky wrap`, `SearchHeader` (label "Filter by code or title", shortcut "/"), `PageHeaderTitle` "Tickets" and the count beside it, then in the append slot the six `FilterPopover`s, Clear, a `Divider` and a `Switch` "Show archived"; at 760 px and narrower, `FilterSortMenu` takes the place of the menus, Clear and the switch. The search button shows while the state is `ready`; the menus and Clear are disabled while it is `error` or `empty`, and the switch stays enabled, as the approved mockup draws it, so a project whose tickets are all in hidden columns can list them.
+A new component, `web/src/components/tickets/TicketsHeader.vue`, laid out as `PlanningHeader.vue`: `PageHeader sticky wrap`, `SearchHeader` (label "Filter by code or title", shortcut "/"), `PageHeaderTitle` "Tickets", then in the append slot the six `FilterPopover`s, Clear, a `Divider` and a `Switch` "Show archived"; at 760 px and narrower, `FilterSortMenu` takes the place of the menus, Clear and the switch. The search button shows while the state is `ready`; the menus and Clear are disabled while it is `error` or `empty`, and the switch stays enabled, as the approved mockup draws it, so a project whose tickets are all in hidden columns can list them.
 
 ### `TicketsTable`
 
@@ -158,22 +159,22 @@ A new component, `web/src/components/tickets/TicketsMainWindow.vue`, with the Pl
 - **Expectations:** the sidebar's Tickets entry, G then T and the palette's Go to Tickets open `/tickets`, the entry is marked current there and on `/tickets/<code>`, and the shortcuts modal lists the new and changed rows.
 - **Verified when:** each path opens `/tickets`, the entry has `aria-current="page"` on both addresses, and the modal's rows read as AC-3 states; the shortcut table, command and router tests pass.
 
-### VP-2: The table and its rows (covers AC-4, AC-5, AC-6, AC-7, AC-28)
+### VP-2: The table and its rows (covers AC-4, AC-5, AC-6, AC-28)
 
 - **Preconditions:** the scratch copy, with tickets in every column including Done and Archived, an epic, a ticket with no assignee, sprint or points.
-- **Expectations:** the table lists every ticket outside hidden columns with the nine columns and the cell contents AC-6 names, the header shows the count, and the heading row stays under the page header while scrolling.
-- **Verified when:** the row count equals `diskette list --json` without `--all`, no Archived ticket is listed, the empty cells are blank, the count matches, and the heading row is visible after scrolling to the last row.
+- **Expectations:** the table lists every ticket outside hidden columns with the nine columns and the cell contents AC-6 names, and the heading row stays under the page header while scrolling.
+- **Verified when:** the row count equals `diskette list --json` without `--all`, no Archived ticket is listed, the empty cells are blank, and the heading row is visible after scrolling to the last row.
 
-### VP-3: Sorting (covers AC-9, AC-10, AC-11, AC-12, AC-13, AC-27, AC-42)
+### VP-3: Sorting (covers AC-9, AC-10, AC-11, AC-12, AC-13, AC-27, AC-42, AC-46)
 
 - **Preconditions:** the scratch copy with a fresh browser profile.
-- **Expectations:** the table opens sorted by Updated, descending; each heading sorts ascending on its first press and reverses on the next, by the order AC-12 gives; `aria-sort` and the arrows follow; Enter and Space sort as a press; the sort is announced.
+- **Expectations:** the table opens sorted by Updated, descending; each heading sorts ascending on its first press, descending on the next and clears the sort on the third, by the order AC-12 gives; `aria-sort` and the arrows follow; Enter and Space sort as a press; the sort is announced.
 - **Verified when:** the `DataTable` tests for the cycle and the comparison pass, and in the browser the first and last rows of each column's sort match the order AC-12 gives, with the empty values last in both directions.
 
-### VP-4: Search and filters (covers AC-8, AC-16, AC-17, AC-18, AC-19, AC-20, AC-41)
+### VP-4: Search and filters (covers AC-16, AC-17, AC-18, AC-19, AC-20, AC-41)
 
 - **Preconditions:** the scratch copy at 1440 px.
-- **Expectations:** "/" focuses the field; typing narrows the rows by code or title; each menu offers the values AC-18 gives and narrows the rows; Clear empties the menus; the count reads "N of M tickets" and is announced.
+- **Expectations:** "/" focuses the field; typing narrows the rows by code or title; each menu offers the values AC-18 gives and narrows the rows; Clear empties the menus; the count "N of M tickets" is announced.
 - **Verified when:** the `useTicketsView` and `useFilterMenus` tests pass, and in the browser a search and a two-menu filter show the rows `diskette list` returns for the same query.
 
 ### VP-5: Show archived and the kept view (covers AC-14, AC-15, AC-21, AC-33, AC-40)
@@ -231,3 +232,6 @@ A new component, `web/src/components/tickets/TicketsMainWindow.vue`, with the Pl
 - 2026-11-23, review: the archived refetch waits 150 ms after the last live event, as the board's reload does, and runs only while the page is open; a return to the page with the switch on fetches once. Each event in a burst started a full fetch, and the fetches went on from the other pages.
 - 2026-11-23, verification: AC-8 and AC-20 changed from "While filter text or a menu value is set" and "While any filter menu has a value chosen" to add "and the search field is closed". The open search field covers the header row, as the approved mockup draws it and as the board and the Planning page do, and a field holding text stays open; the count is announced while it is open (AC-41).
 - 2026-11-23, verification: AC-43 changed from "With 500 tickets listed, a change of sort, search text or filter menu shall redraw the table within 200 ms" to the 200-ticket bar above, and VP-10 with it. At 500 tickets a sort took 255 ms and a return to the full list 482 ms (medians); three fixes failed, since the cost is about 30 components per row and the layout of the whole table. The user chose to keep every ticket on one page here and move the 500-ticket bar to DEV-0129, which pages the table. At 200 tickets the medians are 122 ms for a sort and 223 ms for a return to the full list, the cost of mounting the rows again.
+- 2026-11-23, review: AC-7 and AC-8 removed, with the count in US-2 and US-4: the page header shows no count. The user moved the count to the pagination footer of DEV-0129, whose range shows the total; the count is still announced after a change (AC-41).
+- 2026-11-23, review: AC-11 changed from "When the user presses the sorted heading, the table shall reverse the sort's direction" to "When the user presses a heading sorted ascending, the table shall sort by it descending"; AC-46 added for the third press, which clears the sort; AC-14 keeps a cleared sort and AC-42 announces "Sort cleared". The user asked for a third press that returns the table to unsorted.
+- 2026-11-23, review: the Tickets illustration is the Streamline Freehand Accounting Invoice drawing without its dollar sign, as the user chose; the first drawing read lighter than the Planning one at 20 px.

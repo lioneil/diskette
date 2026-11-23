@@ -110,9 +110,9 @@
 | Story | Criteria | VP | Task or test |
 |---|---|---|---|
 | US-1 | AC-1, AC-2, AC-3, AC-45 | VP-1 | Task 6, Task 11; `web/tests/Sidebar.test.js`, `web/tests/useShortcutsGo.test.js`, `web/tests/useShortcutTable.test.js`, `web/tests/useCommands.test.js` |
-| US-2 | AC-4, AC-5, AC-6, AC-7, AC-28 | VP-2 | Task 5, Task 7, Task 9, Task 10; `web/tests/useTicketsView.test.js`, `web/tests/DataTable.test.js` |
-| US-3 | AC-9, AC-10, AC-11, AC-12, AC-13, AC-14, AC-15, AC-27, AC-43 | VP-3, VP-5, VP-10 | Task 4, Task 5, Task 7; `web/tests/useDataTable.test.js`, `web/tests/DataTable.test.js`, `web/tests/useTicketsView.test.js` |
-| US-4 | AC-8, AC-14, AC-15, AC-16, AC-17, AC-18, AC-19, AC-20, AC-43, AC-44 | VP-4, VP-5, VP-10, VP-11 | Task 2, Task 7, Task 9; `web/tests/useFilterMenus.test.js`, `web/tests/useTicketsView.test.js` |
+| US-2 | AC-4, AC-5, AC-6, AC-28 | VP-2 | Task 5, Task 7, Task 9, Task 10; `web/tests/useTicketsView.test.js`, `web/tests/DataTable.test.js` |
+| US-3 | AC-9, AC-10, AC-11, AC-12, AC-13, AC-14, AC-15, AC-27, AC-43, AC-46 | VP-3, VP-5, VP-10 | Task 4, Task 5, Task 7; `web/tests/useDataTable.test.js`, `web/tests/DataTable.test.js`, `web/tests/useTicketsView.test.js` |
+| US-4 | AC-14, AC-15, AC-16, AC-17, AC-18, AC-19, AC-20, AC-43, AC-44 | VP-4, VP-5, VP-10, VP-11 | Task 2, Task 7, Task 9; `web/tests/useFilterMenus.test.js`, `web/tests/useTicketsView.test.js` |
 | US-5 | AC-14, AC-15, AC-21, AC-33, AC-40 | VP-5 | Task 7, Task 10; `web/tests/useTicketsView.test.js` |
 | US-6 | AC-22, AC-23, AC-24 | VP-6 | Task 6, Task 10; `web/tests/useTicketRoute.test.js`, `web/tests/DataTable.test.js` |
 | US-7 | AC-17, AC-24, AC-25, AC-26, AC-27 | VP-6 | Task 5, Task 9; `web/tests/DataTable.test.js` |
@@ -120,7 +120,7 @@
 | US-9 | AC-32, AC-33 | VP-8, VP-5 | Task 5, Task 7; `web/tests/useTicketsView.test.js`, `web/tests/DataTable.test.js` |
 | US-10 | AC-34 | VP-8 | Task 10; User Testing Guide step 21 |
 | US-11 | AC-35, AC-36, AC-37, AC-38, AC-39, AC-40 | VP-9, VP-5 | Task 7, Task 10; `web/tests/useTickets.test.js`, `web/tests/TicketsMainWindow.test.js` |
-| US-12 | AC-5, AC-13, AC-41, AC-42 | VP-2, VP-3, VP-4 | Task 5, Task 8; `web/tests/DataTable.test.js`, `web/tests/useTicketsAnnouncement.test.js` |
+| US-12 | AC-5, AC-13, AC-41, AC-42, AC-46 | VP-2, VP-3, VP-4 | Task 5, Task 8; `web/tests/DataTable.test.js`, `web/tests/useTicketsAnnouncement.test.js` |
 
 ## Phase 1: The mockup
 
