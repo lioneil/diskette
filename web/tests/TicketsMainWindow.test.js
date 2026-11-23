@@ -183,6 +183,29 @@ describe('TicketsMainWindow', () => {
     expect(document.activeElement.textContent).toContain('Ticket T-2');
   });
 
+  it('clears the sort on a third press of a heading, and keeps it cleared after a reload', async () => {
+    tickets.state = 'ready';
+    const list = [ticket('T-1', { updated: '2026-11-19T10:00:00Z' }), ticket('T-2')];
+    await mount({ list });
+    const arrival = () => bodyRows().map((tr) => tr.textContent.includes('T-1'));
+    const heading = () => [...root.querySelectorAll('thead th')].find((th) => th.textContent.includes('Title'));
+    const press = async () => {
+      heading().querySelector('button').click();
+      await nextTick();
+      await nextTick();
+    };
+    await press();
+    expect(heading().getAttribute('aria-sort')).toBe('ascending');
+    await press();
+    expect(heading().getAttribute('aria-sort')).toBe('descending');
+    await press();
+    expect(root.querySelectorAll('thead [aria-sort]')).toHaveLength(0);
+    expect(arrival()).toEqual([true, false]);
+    expect(root.querySelectorAll('thead .table-sort-button-sorted')).toHaveLength(0);
+    expect(root.querySelectorAll('thead .table-sort-button')).toHaveLength(9);
+    expect(JSON.parse(localStorage.getItem('diskette.tickets.view')).sortBy).toEqual([]);
+  });
+
   it('names the points of an estimated ticket to assistive technology at every width', async () => {
     tickets.state = 'ready';
     await mount({ list: [ticket('T-1', { points: 3 })] });
@@ -229,20 +252,15 @@ describe('TicketsMainWindow', () => {
       return [...document.body.querySelectorAll('[role^="menuitem"]')].find((r) => r.textContent.includes(value));
     }
 
-    it('counts the listed tickets beside the title, and the shown ones of them while filtering', async () => {
+    it('shows no count in the header, at rest or while filtering', async () => {
       tickets.state = 'ready';
       await mount({ list: [bug, task] });
-      const count = () => root.querySelector('.tickets-header-count').textContent;
-      expect(count()).toBe('2 tickets');
+      const header = () => root.querySelector('.page-header').textContent;
+      expect(header()).not.toMatch(/\d+ tickets?/);
       (await menuRow('Type', 'Bug')).click();
       await settle();
-      expect(count()).toBe('1 of 2 tickets');
-    });
-
-    it('shows no count while the tickets are not ready', async () => {
-      tickets.state = 'loading';
-      await mount({ list: [bug] });
-      expect(root.querySelector('.tickets-header-count')).toBeNull();
+      expect(codes()).toHaveLength(1);
+      expect(header()).not.toMatch(/\d+ (of \d+ )?tickets?/);
     });
 
     it('narrows the rows to a menu choice, and Clear brings them back', async () => {

@@ -24,7 +24,7 @@ import { useTicketsPage } from '@/composables/useTicketsPage.js';
 import { useTicketsView } from '@/composables/useTicketsView.js';
 
 /**
- * The Tickets page: every ticket of the project in a sortable table under a header with the count, the search and the
+ * The Tickets page: every ticket of the project in a sortable table under a header with the search and the
  * filter menus, with the loading, error and empty states. The ticket drawer opens over the page, and closing it
  * returns focus to the ticket's row.
  */
