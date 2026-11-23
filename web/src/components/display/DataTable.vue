@@ -261,6 +261,13 @@ defineExpose({ focusRow });
   font-weight: 600;
   letter-spacing: 0.06em;
   text-transform: uppercase;
+  /* The sort button's focus ring reaches past the cell's padding, so a heading does not clip its content. */
+  overflow: visible;
+}
+
+/* A later heading's background would cover the ring of the one before it, so the focused heading rises over them. */
+.data-table-heading-cell:focus-within {
+  z-index: 3;
 }
 
 .data-table-heading-cell:first-child {

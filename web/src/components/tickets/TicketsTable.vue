@@ -35,8 +35,8 @@ const HEADERS = [
   { key: 'priority', title: 'Priority', width: 112 },
   { key: 'assignee', title: 'Assignee', width: 132, stackEnd: true },
   { key: 'sprint', title: 'Sprint', width: 116, stackHidden: true },
-  { key: 'points', title: 'Points', width: 84, align: 'end' },
-  { key: 'updated', title: 'Updated', width: 96, stackHidden: true },
+  { key: 'points', title: 'Points', width: 88, align: 'end' },
+  { key: 'updated', title: 'Updated', width: 104, stackHidden: true },
 ];
 
 const { state } = useTickets();
