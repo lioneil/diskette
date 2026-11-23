@@ -426,12 +426,12 @@ The page, its route, its state, the sidebar entry, the shortcut and the palette 
 
 - Produces: `useCurrentView() => { view: ComputedRef<'board' | 'planning' | 'tickets'> }` with `/^\/tickets(\/|$)/` giving `tickets`; `useTicketRoute().open(code)` going to `/tickets/<code>` and `close()` to `/tickets` on the Tickets view, each with no query; `PREFERENCES.ticketsView === 'diskette.tickets.view'`.
 
-- [ ] **Step 1: Write the tests** in `web/tests/useTicketRoute.test.js`, mirroring its Planning cases: `opens a ticket under /tickets on the Tickets page`; `closes to /tickets`; `drops the board's filter query on the Tickets page` (route `/tickets?type[0]=bug`, `open('DEV-0042')` pushes `{ path: '/tickets/DEV-0042' }`); `keeps /ticketsx on the board`.
-- [ ] **Step 2: Run them, watch them fail.** `npx vitest run tests/useTicketRoute.test.js`: the new cases fail on the pushed path.
-- [ ] **Step 3: Implement.** `router.js` adds `const TicketsPage = () => import('@/pages/tickets/[code].vue');` and `{ path: '/tickets/:code?', component: TicketsPage }` after Planning. `useCurrentView` tests the Planning pattern, then `/^\/tickets(\/|$)/`, else `board`, and its JSDoc and `@type` name the three views. `useTicketRoute`: `base()` returns `/planning`, `/tickets` or `/board` by the view; `go` keeps `pickFilterQuery(route.query)` only on the board. `preferences.js` adds the key after `planningClosed`'s neighbours, with its comment.
-- [ ] **Step 4: Run them, watch them pass.** Same command.
-- [ ] **Step 5: Show each can fail.** Break the `(\/|$)` boundary and the board-only query in turn, run, watch the matching test fail, restore.
-- [ ] **Step 6: Commit.** `feat(web): add the tickets route`
+- [x] **Step 1: Write the tests** in `web/tests/useTicketRoute.test.js`, mirroring its Planning cases: `opens a ticket under /tickets on the Tickets page`; `closes to /tickets`; `drops the board's filter query on the Tickets page` (route `/tickets?type[0]=bug`, `open('DEV-0042')` pushes `{ path: '/tickets/DEV-0042' }`); `keeps /ticketsx on the board`.
+- [x] **Step 2: Run them, watch them fail.** `npx vitest run tests/useTicketRoute.test.js`: the new cases fail on the pushed path.
+- [x] **Step 3: Implement.** `router.js` adds `const TicketsPage = () => import('@/pages/tickets/[code].vue');` and `{ path: '/tickets/:code?', component: TicketsPage }` after Planning. `useCurrentView` tests the Planning pattern, then `/^\/tickets(\/|$)/`, else `board`, and its JSDoc and `@type` name the three views. `useTicketRoute`: `base()` returns `/planning`, `/tickets` or `/board` by the view; `go` keeps `pickFilterQuery(route.query)` only on the board. `preferences.js` adds the key after `planningClosed`'s neighbours, with its comment.
+- [x] **Step 4: Run them, watch them pass.** Same command.
+- [x] **Step 5: Show each can fail.** Break the `(\/|$)` boundary and the board-only query in turn, run, watch the matching test fail, restore.
+- [x] **Step 6: Commit.** `feat(web): add the tickets route`
 
 ### Task 7: `useTickets` and `useTicketsView`
 
