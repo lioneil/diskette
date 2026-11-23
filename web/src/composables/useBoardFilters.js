@@ -2,8 +2,7 @@ import { computed } from 'vue';
 import { useBoard } from '@/composables/useBoard.js';
 import { useBoardEpics } from '@/composables/useBoardEpics.js';
 import { useBoardView } from '@/composables/useBoardView.js';
-import { useFormat } from '@/composables/useFormat.js';
-import { useTicketView } from '@/composables/useTicketView.js';
+import { useFilterMenus } from '@/composables/useFilterMenus.js';
 
 /**
  * Provides the filter menus and the count they produce, for the board's toolbar.
@@ -23,61 +22,12 @@ import { useTicketView } from '@/composables/useTicketView.js';
 export const useBoardFilters = () => {
   const { tickets } = useBoard();
   const { filters, filtering, viewColumns, DEFAULT_FILTERS } = useBoardView();
-  const { NONE, PRIORITY_RANK, menuValues } = useTicketView();
-  const { cap } = useFormat();
+  const { buildMenus } = useFilterMenus();
   const { isOnBoard } = useBoardEpics();
 
   const onBoard = computed(() => tickets.value.filter(isOnBoard));
 
-  const values = (key, pick) => menuValues(onBoard.value, filters[key], pick);
-
-  const byName = (a, b) => a.localeCompare(b);
-  const menus = computed(() => [
-    {
-      key: 'type',
-      label: 'Type',
-      noDataText: 'No types',
-      options: values('type', (t) => [t.type])
-        .sort(byName)
-        .map((v) => ({ value: v, label: cap(v), type: v })),
-    },
-    {
-      key: 'priority',
-      label: 'Priority',
-      noDataText: 'No priorities',
-      options: values('priority', (t) => [t.priority])
-        .sort((a, b) => (PRIORITY_RANK[a] ?? 99) - (PRIORITY_RANK[b] ?? 99))
-        .map((v) => ({ value: v, label: v, prio: v.toLowerCase() })),
-    },
-    {
-      key: 'assignee',
-      label: 'Assignee',
-      options: [
-        ...values('assignee', (t) => [t.assignee])
-          .sort(byName)
-          .map((v) => ({ value: v, label: v, handle: v })),
-        { value: NONE, label: 'Unassigned', nobody: true },
-      ],
-    },
-    {
-      key: 'label',
-      label: 'Label',
-      noDataText: 'No labels',
-      options: values('label', (t) => t.labels ?? [])
-        .sort(byName)
-        .map((v) => ({ value: v, label: v })),
-    },
-    {
-      key: 'sprint',
-      label: 'Sprint',
-      options: [
-        ...values('sprint', (t) => [t.sprint])
-          .sort(byName)
-          .map((v) => ({ value: v, label: v })),
-        { value: NONE, label: 'No sprint' },
-      ],
-    },
-  ]);
+  const menus = computed(() => buildMenus(onBoard.value, filters, ['type', 'priority', 'assignee', 'label', 'sprint']));
 
   const anyMenuFilter = computed(() => Object.keys(DEFAULT_FILTERS).some((k) => filters[k].length));
 
