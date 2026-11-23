@@ -1,5 +1,7 @@
 # List every ticket in the repository on a Tickets page
 
+Mockup approved 2026-11-23: progress/mockup/index.html beside this file.
+
 A Tickets page at `/tickets` lists every ticket of the project in one table, in the Planning page's look: the same sticky header with the title, the count, the "/" search field, the filter menus and, on a phone, the Filter and sort menu, and rows drawn with the same parts as the Planning rows. Pressing a column heading sorts the table, the search field and six filter menus narrow it, and a Show archived switch adds the tickets of hidden columns such as Archived. A row opens the ticket in the drawer at `/tickets/<code>`. The table follows the board's live updates, and the sort, the filters and the switch are kept in the browser.
 
 ## Decisions
