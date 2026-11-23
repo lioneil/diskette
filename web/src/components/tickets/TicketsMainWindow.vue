@@ -20,6 +20,7 @@ import { useTicketRoute } from '@/composables/useTicketRoute.js';
 import { useTickets } from '@/composables/useTickets.js';
 import { useTicketsAnnouncement } from '@/composables/useTicketsAnnouncement.js';
 import { useTicketsDrawerFocus } from '@/composables/useTicketsDrawerFocus.js';
+import { useTicketsPage } from '@/composables/useTicketsPage.js';
 import { useTicketsView } from '@/composables/useTicketsView.js';
 
 /**
@@ -35,13 +36,14 @@ const { canWrite } = useMeta();
 const { open } = useNewTicketModal();
 const { code, close } = useTicketRoute();
 const table = useTemplateRef('table');
+useTicketsPage();
 useTicketsAnnouncement();
 useTicketsDrawerFocus(table);
 </script>
 
 <template>
   <Block class="tickets-main-window">
-    <TicketsHeader :state="state" />
+    <TicketsHeader />
     <Block class="tickets-main-window-column">
       <Sheet v-if="state === 'error'" border rounded="default">
         <EmptyState title="Cannot load the tickets." role="alert">
@@ -76,11 +78,11 @@ useTicketsDrawerFocus(table);
           <Banner color="error" title="Cannot load the archived tickets.">
             <template #icon><IconTriangleAlert size="default" /></template>
             <template #actions>
-              <Button color="error" size="x-small" @click="retryArchive">Retry</Button>
+              <Button color="error" variant="soft" size="x-small" @click="retryArchive">Retry</Button>
             </template>
           </Banner>
         </Block>
-        <TicketsTable ref="table" :state="state" />
+        <TicketsTable ref="table" />
       </template>
     </Block>
   </Block>
@@ -108,21 +110,21 @@ useTicketsDrawerFocus(table);
 .tickets-main-window-column {
   max-width: 1268px;
   margin: 0 auto;
-  padding: 16px 22px 40px;
+  padding: var(--space-4) 22px var(--space-10);
   box-sizing: border-box;
 }
 
 .tickets-main-window-banner {
-  margin-bottom: 12px;
+  margin-bottom: var(--space-3);
   overflow: hidden;
   border-radius: var(--radius-sm);
 }
 
-/* The empty state holds an illustration over its title. Its two tones follow the text and the accent. */
+/* The empty state holds an illustration over its title. Its two tones are the strong border color and the accent. */
 .tickets-main-window-art {
   width: 80px;
   height: 80px;
-  margin-bottom: 4px;
+  margin-bottom: var(--space-1);
   color: var(--border-strong);
   stroke-width: 0.5;
   --illustration-tint: var(--accent);
@@ -131,8 +133,8 @@ useTicketsDrawerFocus(table);
 .tickets-main-window-command {
   display: block;
   width: fit-content;
-  margin: 8px auto 0;
-  padding: 6px 10px;
+  margin: var(--space-2) auto 0;
+  padding: var(--space-1-5) 10px;
   font-family: var(--font-mono);
   font-size: 0.92em;
 }
@@ -159,7 +161,7 @@ useTicketsDrawerFocus(table);
   }
 
   .tickets-main-window-column {
-    padding: 16px 16px 32px;
+    padding: var(--space-4) var(--space-4) var(--space-8);
   }
 }
 

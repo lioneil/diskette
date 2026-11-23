@@ -26,8 +26,8 @@ export const useTicketRoute = () => {
   // The routes /board/:code?, /planning/:code? and /tickets/:code? never repeat the parameter.
   const code = computed(() => /** @type {string} */ (route.params.code) || '');
   const isOpen = computed(() => code.value !== '');
-  const BASES = { planning: '/planning', tickets: '/tickets', board: '/board' };
-  const base = () => BASES[view.value];
+  const bases = { planning: '/planning', tickets: '/tickets', board: '/board' };
+  const base = () => bases[view.value];
   const go = (path) => router.push(view.value === 'board' ? { path, query: pickFilterQuery(route.query) } : { path });
   const open = (c) => go(`${base()}/${encodeURIComponent(c)}`);
   const close = () => go(base());

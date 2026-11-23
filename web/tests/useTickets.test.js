@@ -1,5 +1,5 @@
 // @vitest-environment happy-dom
-import { createApp, h, nextTick } from 'vue';
+import { createApp, h, nextTick, onMounted } from 'vue';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 const listTickets = vi.fn();
@@ -11,7 +11,7 @@ vi.mock('@/composables/useLiveUpdates.js', async () => {
   return { useLiveUpdates: () => ({ pulse: ref(0) }) };
 });
 
-// Runs useTickets inside a mounted component, since it loads on mount.
+// Runs useTickets inside a mounted component that loads on mount, as the page does.
 async function mount(before) {
   vi.resetModules();
   localStorage.clear();
@@ -21,6 +21,7 @@ async function mount(before) {
   createApp({
     setup() {
       result = useTickets();
+      onMounted(result.reload);
       return () => h('div');
     },
   }).mount(document.createElement('div'));
@@ -75,5 +76,44 @@ describe('the Tickets page state', () => {
       useBoard().tickets.value = [{ code: 'A-1', title: 'One', column: 'todo' }];
     });
     expect(page.state.value).toBe('ready');
+  });
+
+  describe('with Show archived', () => {
+    const hidden = { code: 'A-9', title: 'Old', column: 'archived' };
+
+    // Answers the board's load and the archived fetch, which passes the all flag, with their own lists.
+    const answer = ({ board, archive }) => listTickets.mockImplementation((column, all) => (all ? archive() : board()));
+
+    const turnOn = async () => {
+      const { useTicketsView } = await import('@/composables/useTicketsView.js');
+      const view = useTicketsView();
+      view.archived.value = true;
+      await settle();
+      return view;
+    };
+
+    it('leaves the empty state when the archived list has tickets, and returns to it with the switch off', async () => {
+      answer({ board: () => Promise.resolve([]), archive: () => Promise.resolve([hidden]) });
+      const page = await mount();
+      await settle();
+      expect(page.state.value).toBe('empty');
+      const view = await turnOn();
+      expect(page.state.value).toBe('ready');
+      view.archived.value = false;
+      await settle();
+      expect(page.state.value).toBe('empty');
+    });
+
+    it('leaves the error state when the archived list loads, and keeps it when that fetch fails', async () => {
+      answer({ board: () => Promise.reject(new Error('down')), archive: () => Promise.reject(new Error('down')) });
+      const page = await mount();
+      await settle();
+      expect(page.state.value).toBe('error');
+      const view = await turnOn();
+      expect(page.state.value).toBe('error');
+      answer({ board: () => Promise.reject(new Error('down')), archive: () => Promise.resolve([hidden]) });
+      await view.retryArchive();
+      expect(page.state.value).toBe('ready');
+    });
   });
 });

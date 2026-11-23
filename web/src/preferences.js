@@ -33,6 +33,6 @@ export const PREFERENCES = Object.freeze({
   planningClosed: 'diskette.planning.closed',
   // whether the Epics card's Done heading on the Planning page is open, by project folder
   planningEpics: 'diskette.planning.epics',
-  // the Tickets page's view: the list or the board
+  // the Tickets page's filters, sort and Show archived switch
   ticketsView: 'diskette.tickets.view',
 });

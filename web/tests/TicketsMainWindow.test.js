@@ -8,7 +8,11 @@ const newTicket = vi.hoisted(() => vi.fn());
 const archive = vi.hoisted(() => ({ list: () => Promise.reject(new Error('archive down')) }));
 
 vi.mock('@/composables/useTickets.js', () => ({
-  useTickets: () => ({ state: ref(tickets.state), reload: tickets.reload }),
+  useTickets: () => ({
+    state: ref(tickets.state),
+    canFilter: ref(tickets.state !== 'empty' && tickets.state !== 'error'),
+    reload: tickets.reload,
+  }),
 }));
 vi.mock('@/composables/useTicketRoute.js', () => ({
   useTicketRoute: () => ({ code: route.code, open: route.open, close: route.close }),
@@ -108,12 +112,20 @@ describe('TicketsMainWindow', () => {
     expect(root.querySelector('.empty-state')).toBeNull();
   });
 
+  it('loads when it mounts', async () => {
+    tickets.state = 'ready';
+    await mount({ list: [ticket('T-1')] });
+    expect(tickets.reload).toHaveBeenCalledTimes(1);
+  });
+
   it('shows the error state with Retry, which loads again', async () => {
     tickets.state = 'error';
     await mount();
     const alert = root.querySelector('[role="alert"]');
     expect(alert.textContent).toContain('Cannot load the tickets.');
     expect(root.querySelector('table')).toBeNull();
+    expect(tickets.reload).toHaveBeenCalledTimes(1);
+    tickets.reload.mockClear();
     buttonNamed('Retry').click();
     expect(tickets.reload).toHaveBeenCalledTimes(1);
   });
@@ -157,9 +169,10 @@ describe('TicketsMainWindow', () => {
     expect(route.open).toHaveBeenCalledWith('T-1');
   });
 
-  it("focuses the closed ticket's row, or the first row when it left", async () => {
+  it("focuses the closed ticket's row, or the first shown row when it left", async () => {
     tickets.state = 'ready';
-    await mount({ list: [ticket('T-1'), ticket('T-2', { updated: '2026-11-19T10:00:00Z' })], code: 'T-2' });
+    // The default sort shows the newest first, so the shown order differs from the arrival order.
+    await mount({ list: [ticket('T-1', { updated: '2026-11-19T10:00:00Z' }), ticket('T-2')], code: 'T-1' });
     route.code.value = '';
     await vi.waitFor(() => expect(document.activeElement).toBe(bodyRows()[1]));
     document.activeElement.blur();
@@ -167,5 +180,128 @@ describe('TicketsMainWindow', () => {
     await nextTick();
     route.code.value = '';
     await vi.waitFor(() => expect(document.activeElement).toBe(bodyRows()[0]));
+    expect(document.activeElement.textContent).toContain('Ticket T-2');
+  });
+
+  it('names the points of an estimated ticket to assistive technology at every width', async () => {
+    tickets.state = 'ready';
+    await mount({ list: [ticket('T-1', { points: 3 })] });
+    const cell = bodyRows()[0].querySelectorAll('td')[7];
+    expect(cell.querySelector('.visually-hidden').textContent).toBe('3 points');
+  });
+
+  it('shows 0 in the Points cell of a ticket with no points left', async () => {
+    tickets.state = 'ready';
+    await mount({ list: [ticket('T-1', { points: 0 }), ticket('T-2')] });
+    const cells = bodyRows().map((tr) => tr.querySelectorAll('td')[7]);
+    expect(cells[0].querySelector('.badge').textContent).toBe('0');
+    expect(cells[1].querySelector('.badge')).toBeNull();
+  });
+
+  it('keeps the Show archived switch enabled and the menus disabled with nothing listed or on an error', async () => {
+    for (const state of ['empty', 'error']) {
+      tickets.state = state;
+      await mount();
+      const archived = [...document.querySelectorAll('[role="switch"]')].find((el) =>
+        el.closest('label')?.textContent.includes('Show archived'),
+      );
+      expect(archived.disabled, state).toBe(false);
+      expect(document.querySelector('.filter-popover-button').disabled, state).toBe(true);
+      app.unmount();
+      root.remove();
+      main.remove();
+      overlays.remove();
+    }
+  });
+
+  describe('the header and the table', () => {
+    const bug = ticket('T-1', { type: 'bug', priority: 'Low' });
+    const task = ticket('T-2', { type: 'task', priority: 'Critical' });
+    const codes = () => bodyRows().map((tr) => tr.querySelectorAll('td')[0].textContent.trim());
+    const settle = async () => {
+      await nextTick();
+      await nextTick();
+    };
+    // Opens a filter menu from its button and returns the row of one of its values.
+    async function menuRow(menu, value) {
+      [...root.querySelectorAll('.filter-popover-button')].find((b) => b.textContent.includes(menu)).click();
+      await settle();
+      return [...document.body.querySelectorAll('[role^="menuitem"]')].find((r) => r.textContent.includes(value));
+    }
+
+    it('counts the listed tickets beside the title, and the shown ones of them while filtering', async () => {
+      tickets.state = 'ready';
+      await mount({ list: [bug, task] });
+      const count = () => root.querySelector('.tickets-header-count').textContent;
+      expect(count()).toBe('2 tickets');
+      (await menuRow('Type', 'Bug')).click();
+      await settle();
+      expect(count()).toBe('1 of 2 tickets');
+    });
+
+    it('shows no count while the tickets are not ready', async () => {
+      tickets.state = 'loading';
+      await mount({ list: [bug] });
+      expect(root.querySelector('.tickets-header-count')).toBeNull();
+    });
+
+    it('narrows the rows to a menu choice, and Clear brings them back', async () => {
+      tickets.state = 'ready';
+      await mount({ list: [bug, task] });
+      expect(buttonNamed('Clear')).toBeUndefined();
+      (await menuRow('Type', 'Bug')).click();
+      await settle();
+      expect(codes()).toEqual(['T-1']);
+      buttonNamed('Clear').click();
+      await settle();
+      expect(codes().sort()).toEqual(['T-1', 'T-2']);
+      expect(buttonNamed('Clear')).toBeUndefined();
+    });
+
+    it('lists the archived tickets when the switch turns on', async () => {
+      tickets.state = 'ready';
+      await mount({ list: [bug] });
+      archive.list = vi.fn(() => Promise.resolve([bug, ticket('T-9', { column: 'archived' })]));
+      root.querySelector('[role="switch"]').click();
+      await vi.waitFor(() => expect(codes().sort()).toEqual(['T-1', 'T-9']));
+      expect(archive.list).toHaveBeenCalledWith('', true);
+    });
+
+    it('draws Unassigned and blank sprint and points cells for a bare ticket', async () => {
+      tickets.state = 'ready';
+      await mount({ list: [ticket('T-1')] });
+      const cells = bodyRows()[0].querySelectorAll('td');
+      expect(cells[5].textContent.trim()).toBe('Unassigned');
+      expect(cells[6].textContent.trim()).toBe('');
+      expect(cells[7].textContent.trim()).toBe('');
+    });
+
+    it('draws the assignee handle and the sprint of an assigned ticket', async () => {
+      tickets.state = 'ready';
+      await mount({ list: [ticket('T-1', { assignee: 'bea', sprint: 'SPRINT-0001' })] });
+      const cells = bodyRows()[0].querySelectorAll('td');
+      expect(cells[5].textContent).toContain('bea');
+      expect(cells[6].textContent.trim()).toBe('SPRINT-0001');
+    });
+
+    it('draws No tickets match with Clear filters, which clears the filter text', async () => {
+      tickets.state = 'ready';
+      await mount({ list: [bug, task] });
+      const { useTicketsView } = await import('@/composables/useTicketsView.js');
+      useTicketsView().text.value = 'nothing like it';
+      await settle();
+      expect(root.querySelector('tbody').textContent).toContain('No tickets match');
+      buttonNamed('Clear filters').click();
+      await settle();
+      expect(codes().sort()).toEqual(['T-1', 'T-2']);
+    });
+
+    it('sorts a heading with its own comparison', async () => {
+      tickets.state = 'ready';
+      await mount({ list: [bug, task, ticket('T-3', { priority: 'Medium' })] });
+      [...root.querySelectorAll('thead button')].find((b) => b.textContent.includes('Priority')).click();
+      await settle();
+      expect(codes()).toEqual(['T-2', 'T-3', 'T-1']);
+    });
   });
 });

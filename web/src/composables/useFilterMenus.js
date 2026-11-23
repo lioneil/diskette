@@ -7,6 +7,7 @@ import { useTicketView } from '@/composables/useTicketView.js';
  * @typedef {{ key: string, label: string, options: MenuOption[], noDataText?: string }} FilterMenu
  */
 
+// Orders two names alphabetically.
 const byName = (a, b) => a.localeCompare(b);
 
 /**
