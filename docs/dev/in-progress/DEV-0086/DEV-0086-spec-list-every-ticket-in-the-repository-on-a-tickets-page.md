@@ -9,7 +9,7 @@ A Tickets page at `/tickets` lists every ticket of the project in one table, in 
 - **The table sorts its rows in the browser.** `DataTable` orders `items` by `sortBy` itself, starting from the order the items arrive in each time, so a change of direction never compounds: values compare as numbers when both are numbers and otherwise with locale collation with numeric parts, empty values go last in both directions, ties keep the arrival order, and `customKeySort` gives a key its own comparison. The Tickets page passes comparisons for Code (`compareCodes`), Priority (`PRIORITY_RANK`), Column (the project's workflow order), Sprint (`compareCodes`) and Updated (the parsed time). Handing the ordering to the caller was rejected because every caller would write it again; the Planning page keeps its own ordering in `usePlanningView` unchanged.
 - **Two presses per heading.** With `mustSort`, pressing the sorted heading reverses it and pressing another heading sorts by that column ascending, as the ticket asks. The default is Updated, descending. A third press that clears the sort was rejected: the table always has an order, and the order with no sort (the planning rank) has no heading to show it.
 - **The heading row stays in view with CSS.** It is `position: sticky` under the page header inside the page's scroller. A copy of the heading row positioned by script was rejected as needless with a single scroller.
-- **A stacked layout at 760 px and narrower.** With `stack`, each row becomes two lines: the cell of the header marked `primary` on the first line, then the other cells in order on the second, with no labels, as the Planning rows look; a header marked `stackHidden` is left out (Sprint and Updated). The heading row is visually hidden and stays in the table for assistive technology, and the sort moves into the Filter and sort menu. While stacked, the table's elements keep their roles through explicit `role` attributes, because a browser may drop a table element's role when CSS changes its `display`.
+- **A stacked layout at 760 px and narrower.** With `stack`, each row becomes two lines: the cell of the header marked `primary` on the first line, then the other cells in order on the second, with no labels, as the Planning rows look; a header marked `stackHidden` is left out (Code and Type, whose glyph and code join the title's line, and Sprint and Updated). The heading row is visually hidden and stays in the table for assistive technology, and the sort moves into the Filter and sort menu. While stacked, the table's elements keep their roles through explicit `role` attributes, because a browser may drop a table element's role when CSS changes its `display`.
 - **The rows come from the board's tickets.** With Show archived off, the rows are `useBoard().tickets`, which the live updates already reload. With it on, the page fetches `listTickets('', true)` and fetches it again each time the live updates' `pulse` rises. A second store of tickets for the page was rejected: the board's store already loads and refreshes them.
 - **One filter menu builder.** The menu lists that `useBoardFilters` and `usePlanningView` each build today become one composable, `useFilterMenus`, that the board, the Planning page and the Tickets page call with the menus they show. The board's and the Planning page's menus stay as they are.
 - **One phone Filter and sort menu.** `PlanningFilterMenu` and `usePlanningFilterMenu` become `FilterSortMenu` and `useFilterSortMenu`, used by the Planning page and the Tickets page. The Planning page's menu stays as it is; the Tickets page's adds a Show archived row.
@@ -91,6 +91,7 @@ A Tickets page at `/tickets` lists every ticket of the project in one table, in 
 - AC-42: When the sort changes, the page shall announce it, such as "Sorted by Title, ascending". (US-12)
 - AC-43: With 500 tickets listed, a change of sort, search text or filter menu shall redraw the table within 200 ms. (US-3, US-4)
 - AC-44: The board's and the Planning page's filter menus and the Planning page's Filter and sort menu shall offer the same menus, values and order as before this change. (US-4, US-8)
+- AC-45: The command palette shall list "Go to Tickets" with the keys G then T, after Go to Planning, which opens `/tickets` when run. (US-1)
 
 ## Design
 
@@ -100,19 +101,19 @@ A Tickets page at `/tickets` lists every ticket of the project in one table, in 
 
 ### Sidebar and shortcuts
 
-`Sidebar.vue` adds a `NavRow` to `/tickets` after Planning, active while the view is `tickets`, with a new `IllustrationTickets.vue` drawn in the two tones of the other nav illustrations. `useShortcutTable.js` adds `{ keys: ['G', 'then', 'T'], label: 'Open Tickets', sequence: ['g', 't'], action: 'tickets' }` after the Planning row, and `useShortcuts.js` maps `tickets` to `router.push('/tickets')`. The "/" row's label becomes "Filter the board, the Planning page or the Tickets page", and the Esc row's label names the Tickets page too. Tested in the existing shortcut table and shortcuts tests.
+`Sidebar.vue` adds a `NavRow` to `/tickets` after Planning, active while the view is `tickets`, with a new `IllustrationTickets.vue` drawn in the two tones of the other nav illustrations. `useShortcutTable.js` adds `{ keys: ['G', 'then', 'T'], label: 'Open Tickets', sequence: ['g', 't'], action: 'tickets' }` after the Planning row, and `useShortcuts.js` maps `tickets` to `router.push('/tickets')`, and `useCommands.js` adds "Go to Tickets" (`IconTable`, keys G then T) after Go to Planning. The "/" row's label becomes "Filter the board, the Planning page or the Tickets page", and the Esc row's label names the Tickets page too. Tested in the existing shortcut table and shortcuts tests.
 
 ### `DataTable`
 
 A new component, `web/src/components/display/DataTable.vue`, drawn with `PlainTable` and its parts in a bordered `Sheet` card like a Planning group.
 
 - Props: `headers` (array of `{ key, title, sortable = true, align = 'start', primary = false, stackHidden = false }`), `items` and `itemValue` from `makeItemsProps` (with `itemValue` defaulting to `id`), `sortBy` (array of `{ key, order: 'asc' | 'desc' }`, `v-model:sortBy`), `mustSort` (Boolean), `customKeySort` (object of comparison functions by key), `caption` (String), `stack` (Boolean), `loading` (Boolean) and `noDataText` (String).
-- Slots: `item.<key>` (`{ item, index }`) for a cell, `header.<key>` (`{ header }`) for a heading, `no-data` for the body while `items` is empty, and `loading` for the body while `loading` is true.
+- Slots: `item.<key>` (`{ item, index, stacked }`) for a cell, `header.<key>` (`{ header }`) for a heading, `no-data` for the body while `items` is empty, and `loading` for the body while `loading` is true.
 - Event: `click:row` with `(event, { item, index })`, fired by a press on a row or Enter on the focused row.
 - Sorting: a sortable heading's text is a `Button` inside the `th`, with the arrow icon after it (`IconArrowUp`, `IconArrowDown`, or `IconArrowUpDown` while unsorted); the `th` has `aria-sort` while sorted. A press emits the next `sortBy`: with `mustSort`, by the rule in Decisions; without it, a third press on the sorted heading empties `sortBy` and the rows keep the order they arrive in, as Vuetify's table does. The shown rows are `items` ordered by `sortBy` with the comparison in Decisions, recomputed from `items` on every change.
 - Rows: each `tr` is keyed by its `itemValue`. One row at a time has `tabindex="0"` and the others `-1`; Up, Down, Home and End move focus, and the focused row's key is kept when `items` changes, falling back to the row at the same index, then the last row. A `focusRow(value)` method is exposed so a caller can return focus to a row.
 - Heading row: `position: sticky; top: var(--data-table-sticky-top, 0)`, with a background so rows scroll under it.
-- Stack: below 760 px with `stack`, `thead` is visually hidden, each `tr` is a two-line grid (the primary cell's line, then the other cells in a row), `stackHidden` cells are not drawn, and the `table`, `tr`, `th` and `td` keep explicit `role` attributes.
+- Stack: while `stack` is set and `useMediaQuery('(max-width: 760px)')` matches, the table is stacked: `thead` is visually hidden, each `tr` is a two-line grid (the primary cell's line, then the other cells in a row), `stackHidden` cells are not drawn, and the `table`, `tr`, `th` and `td` keep explicit `role` attributes.
 - Tests: a new `web/tests/DataTable.test.js` for the headings (`scope`, `aria-sort`, arrows), the sort cycle with and without `mustSort`, the comparison (numbers, collation, empty last in both directions, ties, `customKeySort`), the slots, `click:row` from a press and from Enter, the row keys, focus kept across an `items` change, and the stacked roles.
 
 ### `useTicketsView`
@@ -140,7 +141,7 @@ A new component, `web/src/components/tickets/TicketsHeader.vue`, laid out as `Pl
 
 ### `TicketsTable`
 
-A new component, `web/src/components/tickets/TicketsTable.vue`, rendering `DataTable` with `caption="Tickets"`, `item-value="code"`, `must-sort`, `stack`, `v-model:sort-by` bound to the view's `sortBy`, the headers in AC-5 (Title primary, Sprint and Updated `stackHidden`), the `customKeySort` comparisons from Decisions, and cell slots: `TicketLine` for the primary cell while stacked, `TypeGlyph` with the type's name, `ColumnStatus`, `PriorityMark` with the priority's name, `AvatarLabel` (or the nobody avatar with "Unassigned"), the sprint code, the points `Badge`, and `RelativeTime`. While stacked, the second line shows the dot, the priority mark, the avatar and the points without their names, each with a `VisuallyHidden` name as `PlanningRow` has. `click:row` opens the ticket with `useTicketRoute().open`.
+A new component, `web/src/components/tickets/TicketsTable.vue`, rendering `DataTable` with `caption="Tickets"`, `item-value="code"`, `must-sort`, `stack`, `v-model:sort-by` bound to the view's `sortBy`, the headers in AC-5 (Title primary; Code, Type, Sprint and Updated `stackHidden`), the `customKeySort` comparisons from Decisions, and cell slots: `TicketLine` for the primary cell while stacked, `TypeGlyph` with the type's name, `ColumnStatus`, `PriorityMark` with the priority's name, `AvatarLabel` (or the nobody avatar with "Unassigned"), the sprint code, the points `Badge`, and `RelativeTime`. While stacked, the second line shows the dot, the priority mark, the avatar and the points without their names, each with a `VisuallyHidden` name as `PlanningRow` has. `click:row` opens the ticket with `useTicketRoute().open`.
 
 ### `TicketsMainWindow`
 
@@ -148,11 +149,11 @@ A new component, `web/src/components/tickets/TicketsMainWindow.vue`, with the Pl
 
 ## Verification Plan
 
-### VP-1: Reaching the page (covers AC-1, AC-2, AC-3)
+### VP-1: Reaching the page (covers AC-1, AC-2, AC-3, AC-45)
 
 - **Preconditions:** `diskette serve` on a scratch copy of this repository's tickets, opened in a browser at 1440 px.
-- **Expectations:** the sidebar's Tickets entry and G then T open `/tickets`, the entry is marked current there and on `/tickets/<code>`, and the shortcuts modal lists the new and changed rows.
-- **Verified when:** each path opens `/tickets`, the entry has `aria-current="page"` on both addresses, and the modal's rows read as AC-3 states; the shortcut table and router tests pass.
+- **Expectations:** the sidebar's Tickets entry, G then T and the palette's Go to Tickets open `/tickets`, the entry is marked current there and on `/tickets/<code>`, and the shortcuts modal lists the new and changed rows.
+- **Verified when:** each path opens `/tickets`, the entry has `aria-current="page"` on both addresses, and the modal's rows read as AC-3 states; the shortcut table, command and router tests pass.
 
 ### VP-2: The table and its rows (covers AC-4, AC-5, AC-6, AC-7, AC-28)
 
@@ -198,7 +199,7 @@ A new component, `web/src/components/tickets/TicketsMainWindow.vue`, with the Pl
 
 ### VP-9: Loading, empty, no-match and error states (covers AC-35, AC-36, AC-37, AC-38, AC-39)
 
-- **Preconditions:** a scratch project with no tickets, served with and without write access; the scratch copy with the server stopped after the page loads.
+- **Preconditions:** a scratch project with no tickets, served with and without write access; the scratch copy with the browser blocking `/api/v1/tickets` before the page loads.
 - **Expectations:** the skeleton rows while loading, the empty state for a writer and for a reader, the no-match row with Clear filters, and the error state with Retry, each with the copy the criteria give.
 - **Verified when:** each state shows its copy in the browser, and the `useTicketsView` state tests pass.
 
@@ -216,4 +217,5 @@ A new component, `web/src/components/tickets/TicketsMainWindow.vue`, with the Pl
 
 ## Amendments
 
-None yet.
+- 2026-11-23, planning: AC-45 added. The command palette lists Go to the board and Go to Planning, so the Tickets page needs its own entry to be reached the same ways.
+- 2026-11-23, planning: VP-9's preconditions changed from "the server stopped after the page loads" to "the browser blocking `/api/v1/tickets` before the page loads". A server stopped after a load leaves the tickets listed, so the error state never shows.
