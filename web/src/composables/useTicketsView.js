@@ -51,7 +51,8 @@ const restore = () => {
       if (Array.isArray(list) && list.every((v) => typeof v === 'string')) filters[key] = list;
     }
     const by = saved.sortBy;
-    if (
+    if (Array.isArray(by) && by.length === 0) sortBy.value = [];
+    else if (
       Array.isArray(by) &&
       by.length === 1 &&
       SORT_FIELDS.some((f) => f.key === by[0]?.key) &&
@@ -157,26 +158,28 @@ const sortItems = computed(() => [
     key: f.key,
     label: f.label,
     role: 'menuitemradio',
-    checked: sortBy.value[0].key === f.key,
+    checked: sortBy.value[0]?.key === f.key,
   })),
   { separator: true },
-  { key: 'asc', label: 'Ascending', role: 'menuitemradio', checked: sortBy.value[0].order === 'asc', skipStep: true },
+  { key: 'asc', label: 'Ascending', role: 'menuitemradio', checked: sortBy.value[0]?.order === 'asc', skipStep: true },
   {
     key: 'desc',
     label: 'Descending',
     role: 'menuitemradio',
-    checked: sortBy.value[0].order === 'desc',
+    checked: sortBy.value[0]?.order === 'desc',
     skipStep: true,
   },
 ]);
 
-// Sorts by the field a row of the sort menu names, or sets the direction the sort goes in.
+// Sorts by the field a row of the sort menu names, or sets the direction the sort goes in. With no field sorted, a
+// direction sorts by Updated.
 const pickSort = (key) => {
   if (SORT_FIELDS.some((f) => f.key === key)) sortBy.value = [{ key, order: 'asc' }];
-  else if (key === 'asc' || key === 'desc') sortBy.value = [{ key: sortBy.value[0].key, order: key }];
+  else if (key === 'asc' || key === 'desc') sortBy.value = [{ key: sortBy.value[0]?.key ?? DEFAULT_SORT[0].key, order: key }];
 };
 
 const sortSaid = computed(() => {
+  if (!sortBy.value.length) return 'Sort cleared';
   const { key, order: direction } = sortBy.value[0];
   const label = SORT_FIELDS.find((f) => f.key === key).label;
   return `Sorted by ${label}, ${direction === 'asc' ? 'ascending' : 'descending'}`;

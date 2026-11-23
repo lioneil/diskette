@@ -190,6 +190,16 @@ describe('useTicketsView', () => {
     });
   });
 
+  it('saves a cleared sort and restores it as cleared', async () => {
+    const view = await load();
+    view.sortBy.value = [];
+    await nextTick();
+    expect(JSON.parse(localStorage.getItem('diskette.tickets.view')).sortBy).toEqual([]);
+    const restored = await load('{"sortBy":[],"archived":false}');
+    expect(restored.sortBy.value).toEqual([]);
+    expect(codes(restored.rows.value)).toEqual(['A-1', 'A-2', 'A-3']);
+  });
+
   it('restores each readable part and keeps the default for the rest', async () => {
     const view = await load(
       '{"filters":{"type":["bug"],"priority":"High"},"sortBy":[{"key":"nope","order":"asc"}],"archived":"yes"}',
@@ -232,6 +242,26 @@ describe('useTicketsView', () => {
     const checked = view.sortItems.value.filter((i) => i.checked).map((i) => i.key);
     expect(checked).toEqual(['code', 'desc']);
     expect(view.sortItems.value.find((i) => i.key === 'asc').skipStep).toBe(true);
+  });
+
+  it('says the sort is cleared, and checks no sort row while it is', async () => {
+    const view = await load();
+    view.sortBy.value = [];
+    expect(view.sortSaid.value).toBe('Sort cleared');
+    expect(view.sortItems.value.filter((i) => i.checked)).toEqual([]);
+  });
+
+  it('sorts by Updated in the direction picked while no field is sorted', async () => {
+    const view = await load();
+    view.sortBy.value = [];
+    view.pickSort('asc');
+    expect(view.sortBy.value).toEqual([{ key: 'updated', order: 'asc' }]);
+    view.sortBy.value = [];
+    view.pickSort('desc');
+    expect(view.sortBy.value).toEqual([{ key: 'updated', order: 'desc' }]);
+    view.sortBy.value = [];
+    view.pickSort('code');
+    expect(view.sortBy.value).toEqual([{ key: 'code', order: 'asc' }]);
   });
 
   describe('the archived refetch', () => {
