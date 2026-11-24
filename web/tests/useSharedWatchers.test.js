@@ -62,41 +62,6 @@ afterAll(() => {
   setItem.mockRestore();
 });
 
-describe('useDoneWindow watcher', () => {
-  const KEY = 'diskette.board.done';
-  const load = () => {
-    vi.resetModules();
-    return import('@/composables/useDoneWindow.js');
-  };
-
-  it('saves the setting after the first call', async () => {
-    const { useDoneWindow } = await load();
-    const { setting } = consumer(useDoneWindow).result;
-    setting.value = 'days';
-    await nextTick();
-    expect(writes(setItem, KEY)).toBe(1);
-  });
-
-  it('writes the setting once with two consumers', async () => {
-    const { useDoneWindow } = await load();
-    const { setting } = consumer(useDoneWindow).result;
-    consumer(useDoneWindow);
-    setting.value = 'days';
-    await nextTick();
-    expect(writes(setItem, KEY)).toBe(1);
-  });
-
-  it('keeps saving after the first consumer unmounts', async () => {
-    const { useDoneWindow } = await load();
-    const a = consumer(useDoneWindow);
-    consumer(useDoneWindow);
-    a.app.unmount();
-    a.result.setting.value = 'days';
-    await nextTick();
-    expect(writes(setItem, KEY)).toBe(1);
-  });
-});
-
 describe('usePlanningCollapse watchers', () => {
   const COLLAPSED = 'diskette.planning.collapsed';
   const CLOSED = 'diskette.planning.closed';
@@ -278,7 +243,6 @@ describe('shared watcher scope', () => {
   // Each row is a module and the shared composables it calls that make a detached scope of their own,
   // which are called first so only the module's own scope is counted.
   const MODULES = [
-    ['useDoneWindow', []],
     ['useAddDocumentModal', []],
     ['useNewTicketModal', ['useBoardView']],
     ['useBoardView', []],

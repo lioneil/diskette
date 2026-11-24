@@ -4,14 +4,12 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 let app;
 let root;
-let done;
 let epics;
 
-// Mounts the open modal with fresh modules, since the Done column setting is read when they load.
+// Mounts the open modal with fresh modules, since the modal's state is read when they load.
 async function mount(meta) {
   vi.resetModules();
   const { useSettingsModal } = await import('@/composables/useSettingsModal.js');
-  done = (await import('@/composables/useDoneWindow.js')).useDoneWindow();
   epics = (await import('@/composables/useBoardEpics.js')).useBoardEpics();
   if (meta) (await import('@/composables/useMeta.js')).useMeta().meta.value = meta;
   const SettingsModal = (await import('@/components/settings/SettingsModal.vue')).default;
@@ -28,10 +26,6 @@ const section = () =>
   [...document.querySelectorAll('section[data-component="SettingsSection"]')].find(
     (s) => s.querySelector('h3')?.textContent === 'Board',
   );
-const radio = (label) =>
-  [...section().querySelectorAll('label.control-selection')]
-    .find((l) => l.textContent.trim() === label)
-    .querySelector('input');
 
 describe('SettingsModal Board section', () => {
   beforeEach(() => localStorage.clear());
@@ -41,36 +35,11 @@ describe('SettingsModal Board section', () => {
     document.body.innerHTML = '';
   });
 
-  it('follows Appearance and describes the Done column choice', async () => {
+  it('follows Appearance', async () => {
     await mount();
     const sections = [...document.querySelectorAll('section[data-component="SettingsSection"]')];
     expect(sections[0].querySelector('h3').textContent).toBe('Appearance');
     expect(sections[1]).toBe(section());
-    expect(section().querySelector('legend').textContent).toBe('Done column');
-  });
-
-  it('holds the two radios in one group with the sprint hint described', async () => {
-    await mount();
-    const sprint = radio('Active sprint');
-    const days = radio('Last 14 days');
-    expect(section().querySelector('fieldset legend')).not.toBeNull();
-    expect(sprint.checked).toBe(true);
-    expect(days.checked).toBe(false);
-    expect(sprint.name).toBe(days.name);
-    const hint = document.getElementById(sprint.getAttribute('aria-describedby'));
-    expect(hint.tagName).toBe('P');
-    expect(hint.textContent.trim()).toBe('Falls back to the last 14 days when no sprint is active.');
-  });
-
-  it('sets the setting when Last 14 days is chosen', async () => {
-    await mount();
-    const days = radio('Last 14 days');
-    days.checked = true;
-    days.dispatchEvent(new Event('change'));
-    await nextTick();
-    expect(done.setting.value).toBe('days');
-    expect(days.checked).toBe(true);
-    expect(radio('Active sprint').checked).toBe(false);
   });
 });
 
@@ -85,14 +54,14 @@ describe('SettingsModal Epics card and copy', () => {
     document.body.innerHTML = '';
   });
 
-  it('shows the Epics card after the Done column card', async () => {
+  it('holds only the Epics card in the Board section', async () => {
     await mount();
     const cards = section().querySelectorAll('[data-component="SettingsCard"]');
-    expect(cards).toHaveLength(2);
-    expect(cards[0].querySelector('fieldset')).not.toBeNull();
-    expect(cards[1].querySelector('.settings-card-title').textContent).toBe('Epics');
-    expect(text(cards[1].querySelector('label.control-selection'))).toContain('Show epics on the board');
-    expect(cards[1].querySelector('input[role="switch"]')).not.toBeNull();
+    expect(cards).toHaveLength(1);
+    expect(section().querySelector('fieldset')).toBeNull();
+    expect(cards[0].querySelector('.settings-card-title').textContent).toBe('Epics');
+    expect(text(cards[0].querySelector('label.control-selection'))).toContain('Show epics on the board');
+    expect(cards[0].querySelector('input[role="switch"]')).not.toBeNull();
   });
 
   it('describes the switch with its hint', async () => {
@@ -260,25 +229,5 @@ describe('SettingsModal Project section', () => {
     expect(init.method).toBe('PATCH');
     expect(JSON.parse(init.body)).toEqual({ sprints: false });
     expect(sprintsSwitch().checked).toBe(false);
-  });
-});
-
-describe('SettingsModal with sprints off', () => {
-  beforeEach(() => localStorage.clear());
-  afterEach(() => {
-    app?.unmount();
-    root?.remove();
-    document.body.innerHTML = '';
-  });
-
-  it('leaves the Done column choice out while sprints are off', async () => {
-    await mount({ dir: '/work/a', name: 'A', key: 'A', sprints: false });
-    expect(text(section())).not.toContain('Done column');
-    expect(text(section())).toContain('Show epics on the board');
-    app.unmount();
-    root.remove();
-    document.body.innerHTML = '';
-    await mount({ dir: '/work/a', name: 'A', key: 'A', sprints: true });
-    expect(text(section())).toContain('Done column');
   });
 });

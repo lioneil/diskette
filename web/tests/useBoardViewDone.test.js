@@ -16,7 +16,7 @@ const T1 = ticket('T1', 'todo', { priority: 'High' });
 const A1 = ticket('A1', 'archived', { resolved: '2026-11-02T09:00:00' });
 
 // A fresh copy of the modules each time, since the view's state is created when they load.
-async function load(extra = []) {
+async function load(extra = [], sprints = []) {
   vi.resetModules();
   const { useMeta } = await import('@/composables/useMeta.js');
   const { useBoard } = await import('@/composables/useBoard.js');
@@ -26,7 +26,7 @@ async function load(extra = []) {
   const { useDoneWindow } = await import('@/composables/useDoneWindow.js');
   useMeta().meta.value = { dir: '/work/a', columns };
   useBoard().tickets.value = [T1, D1, D2, D3, A1, ...extra];
-  useSprints().sprints.value = [];
+  useSprints().sprints.value = sprints;
   await nextTick();
   return { view: useBoardView(), filters: useBoardFilters(), done: useDoneWindow() };
 }
@@ -85,11 +85,21 @@ describe('the window in resolved lanes', () => {
     expect(lane(view, 'done').hidden).toBe(2);
   });
 
-  it('uses the last 14 days with the days setting', async () => {
-    const { view, done } = await load([ticket('D4', 'done', { resolved: '2026-10-21T09:00:00' })]);
-    done.setting.value = 'days';
+  it('shows the last 14 days with no active sprint', async () => {
+    const { view } = await load([
+      ticket('D4', 'done', { resolved: '2026-10-20T13:00:00' }),
+      ticket('D5', 'done', { resolved: '2026-10-20T11:00:00' }),
+    ]);
     expect(codes(lane(view, 'done'))).toEqual(['D1', 'D4']);
-    expect(lane(view, 'done').hidden).toBe(2);
+    expect(lane(view, 'done').hidden).toBe(3);
+  });
+
+  it('shows every done ticket of the active sprint', async () => {
+    const old = ticket('S1', 'done', { resolved: '2026-10-04T09:00:00', sprint: 'SP-1' });
+    const other = ticket('S2', 'done', { resolved: '2026-11-02T09:00:00', sprint: 'SP-2' });
+    const { view } = await load([old, other], [{ code: 'SP-1', state: 'active', start: '2026-11-01' }]);
+    expect(codes(lane(view, 'done'))).toEqual(['S1']);
+    expect(lane(view, 'done').hidden).toBe(0);
   });
 
   it('gives the filters composable the same filtering as the view', async () => {

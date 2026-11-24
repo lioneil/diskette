@@ -20,16 +20,14 @@ import { useDoneWindow } from './useDoneWindow.js';
  */
 export const useDoneLane = (getColumn, getFiltering, title) => {
   const { announce } = useAnnounce();
-  const { isShowingAll, source } = useDoneWindow();
+  const { isShowingAll } = useDoneWindow();
 
   const lane = computed(() => toValue(title).toLowerCase());
   const windowed = computed(() => getColumn().hidden > 0 && !isShowingAll.value);
 
   const emptyText = computed(() => {
     if (getFiltering()) return 'No tickets match the filters.';
-    if (getColumn().hidden > 0) {
-      return source.value === 'sprint' ? 'Nothing done this sprint yet.' : 'Nothing done in the last 14 days.';
-    }
+    if (getColumn().hidden > 0) return 'Nothing done in the last 14 days.';
     return 'Nothing here.';
   });
 
