@@ -75,7 +75,7 @@
 | US-3 | AC-8, AC-21, AC-22, AC-26 | VP-2, VP-5 | Task 6 `useSprintsSetting.test.js`; User Testing Guide step 8 |
 | US-4 | AC-1, AC-2, AC-3, AC-4, AC-5, AC-6 | VP-1 | Task 2 `internal/config/config_test.go`; Task 3 `domain_test.go` |
 | US-5 | AC-7, AC-11, AC-20, AC-25, AC-28 | VP-2, VP-5 | Task 3 `writes_test.go`; Task 7 `SettingsModal.test.js`; User Testing Guide step 11 |
-| US-6 | AC-10, AC-11, AC-23, AC-24 | VP-2, VP-5 | Task 3 `writes_test.go`; Task 6 `useSprintsSetting.test.js`; User Testing Guide step 10 |
+| US-6 | AC-10, AC-11, AC-23, AC-24, AC-31 | VP-2, VP-5 | Task 3 `writes_test.go`; Task 6 `useSprintsSetting.test.js`; User Testing Guide step 10 |
 | US-7 | AC-8 to AC-16, AC-30 | VP-2, VP-3 | Task 3; Task 4 `sprints.txtar`, `internal/mcpserver/server_test.go`; Task 5 README |
 | US-8 | AC-7, AC-20 | VP-2, VP-5 | Task 3 `api_test.go`; User Testing Guide step 9 |
 

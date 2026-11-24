@@ -46,7 +46,7 @@ A project can turn sprints off for everyone from a "Use sprints" switch in the S
 - AC-7: The meta endpoint `GET /api/v1/meta` shall report the setting as a `sprints` boolean read from `config.yml` at the time of the request. (US-1, US-5, US-8)
 - AC-8: When `PATCH /api/v1/settings` receives `{"sprints": false}` or `{"sprints": true}`, the server shall save the setting and answer 200 with the settings, such as `{"sprints": false}`. (US-2, US-3, US-7)
 - AC-9: When `PATCH /api/v1/settings` receives a body with no `sprints` field, the server shall keep the setting and answer 200 with the settings. (US-7)
-- AC-10: If `PATCH /api/v1/settings` receives a body that is not a JSON object or a `sprints` value that is not a boolean, then the server shall answer 400 with a validation error. (US-6, US-7)
+- AC-10: If `PATCH /api/v1/settings` receives a body that is not a JSON object or `null`, or a `sprints` value that is not a boolean or `null`, then the server shall answer 400 with a validation error. A `null` body or `"sprints": null` is read as a body with no `sprints` field. (US-6, US-7)
 - AC-11: If `PATCH /api/v1/settings` comes from a board that may not change tickets, then the server shall answer 403 and leave `config.yml` unwritten. (US-5, US-6)
 - AC-12: When `diskette sprint off` runs, the CLI shall save sprints off and print `sprints are off`. (US-7)
 - AC-13: When `diskette sprint on` runs, the CLI shall save sprints on and print `sprints are on`. (US-7)
@@ -59,21 +59,22 @@ A project can turn sprints off for everyone from a "Use sprints" switch in the S
 - AC-20: The "Use sprints" switch shall show the `sprints` value the meta reports. (US-1, US-5, US-8)
 - AC-21: When the "Use sprints" switch is toggled, the board shall set the meta's `sprints` to the new value before the request answers. (US-2, US-3)
 - AC-22: When the server accepts a change from the switch, the board shall toast "Sprints turned off" or "Sprints turned on". (US-2, US-3)
-- AC-23: If the server refuses a change from the switch, then the board shall put the meta's `sprints` and the switch back to the value before the toggle. (US-6)
+- AC-23: If the server refuses a change from the switch and no later change is waiting, then the board shall put the meta's `sprints` and the switch back to the value the server last saved. (US-6)
 - AC-24: If the server refuses a change from the switch, then the board shall toast the server's message as a warning. (US-6)
 - AC-25: While the board may not change tickets, the "Use sprints" switch shall be disabled. (US-5)
 - AC-26: When Space is pressed on the focused "Use sprints" switch, the switch shall toggle, and focus shall stay on it after the save answers. (US-2, US-3)
 - AC-27: The Settings modal at 390 px shall show the Project section's text, the switch and its hint within the modal's width, with no sideways scroll. (US-1)
-- AC-28: The Project section's text and the switch's label and hint shall have a contrast of at least 4.5:1 against their background in both themes. (US-1, US-5)
+- AC-28: While the switch is enabled, the Project section's text and the switch's label and hint shall have a contrast of at least 4.5:1 against their background in both themes. (US-1)
 - AC-29: When `PATCH /api/v1/settings` runs on a local board, the server shall answer within 300 ms. (US-2)
+- AC-31: When the last waiting change from the switch has been answered, the board shall set the meta's `sprints` to the value the server last saved, whatever a meta read during the save gave. (US-2, US-6)
 - AC-30: The `--help` of `diskette sprint on` and `diskette sprint off`, and the README's Configuration section, shall describe the `sprints` key. (US-7)
 
 ## Design
 
 ### `internal/config`: the key and its write
 
-- `Config` gains `Sprints *bool` (`yaml:"-"`, so the struct decode never fails on it) and `UsesSprints() bool`, true unless the pointer holds false. `Load` decodes the `sprints` node from the key map it already reads (`keys`, the check for a `team` key) into a bool, and refuses a value that does not decode with `config.yml sprints: must be true or false`, as `Validate` words its other errors.
-- `SetSprints(dir string, on bool) error` reads `config.yml` and finds the top-level `sprints` value node. It replaces the value's bytes at the node's line and column with `true` or `false`, after checking the bytes there equal the node's value. When the key is missing, it appends `sprints: <value>\n`, adding a newline first when the file does not end with one. When the value already reads `on`, it writes nothing. Before writing through `store.Write`, it checks the new text reads back as the new value, so a write never leaves a file `Load` refuses.
+- `Load` takes the `sprints` node from the key map it already reads (`keys`, the check for a `team` key) and refuses a value that is not a boolean with `config.yml sprints: must be true or false`, as `Validate` words its other errors. `Config` holds no copy of the setting: `diskette serve` loads the config once, and every reader goes through `ReadSprints`.
+- `SetSprints(dir string, on bool) error` reads `config.yml` and finds the top-level `sprints` value node. It replaces the value's bytes at the node's line and column with `true` or `false`, after checking the bytes there equal the node's value. When the key is missing and `on` is false, it appends `sprints: false`, adding a line ending first when the file does not end with one, and ending the line with `\r\n` when the file's lines do; a missing key with `on` true is already on and writes nothing. A file the appended line would not reach (one ending in a `...` or `---` marker, or a flow mapping) is refused with `config.yml sprints: cannot be added to this file`. When the value already reads `on`, it writes nothing. Before writing through `store.Write`, it checks the new text reads back as the new value, so a write never leaves a file `Load` refuses.
 - A `sprints` value counts only when it is a scalar that yaml.v3 resolves to `!!bool`, so `true` and `false` pass and `yes`, a quoted `"false"` and an empty value are refused with the load error.
 - `ReadSprints(dir string) (bool, error)` reads the file and decodes only the `sprints` key, the same way `Load` does, for the meta's per-request read.
 - Tests in `internal/config/config_test.go`: the missing key reads on; `yes`, `"false"`, an empty value and a list refuse to load with the message; set in place on a hand-written file with comments, 4-space lists, flow lists and quoted strings, comparing the whole file byte for byte apart from the value; append with and without a trailing newline; no write when the value matches (the file's modification time and bytes unchanged).
@@ -105,8 +106,8 @@ A project can turn sprints off for everyone from a "Use sprints" switch in the S
 ### Web: `updateSettings`, `useSprintsSetting` and the Settings modal
 
 - `web/src/api/settings.js` exports `updateSettings(patch)`, sending `PATCH /api/v1/settings` through the client's `send`, with a `Settings` typedef. The `Meta` typedef in `web/src/api/meta.js` gains `sprints`.
-- `web/src/composables/useSprintsSetting.js` returns `isUsingSprints`, a computed of `meta.sprints` (true before the meta loads), and `setUsingSprints(value)`. It sets `meta.sprints` to the value, sends the request, toasts "Sprints turned off" or "Sprints turned on" on success, and on a refusal restores the earlier value and toasts the error's message as a warning. A toggle made while one is still being saved is sent after it, so the last toggle wins.
-- `SettingsModal.vue` gains the Project section between Board and This board: `SettingsSection` titled "Project" with its text in the `text` slot (the path in the modal's existing `settings-modal-code` class), a `SettingsCard` titled "Sprints", and a `Switch` with `:model-value="isUsingSprints"`, `@update:model-value="setUsingSprints"`, the label, the hint and `:disabled="!canWrite"`. No new class; the approved mockup sets any spacing it needs through the existing containers.
+- `web/src/composables/useSprintsSetting.js` returns `isUsingSprints`, a module-level computed of `meta.sprints` (true before the meta loads), and `setUsingSprints(isOn)`. It sets `meta.sprints` at once and saves after any save still waiting. It keeps the value the server last saved: a save that succeeds updates it and toasts "Sprints turned off" or "Sprints turned on"; a refused one toasts the error's message as a warning. When the last waiting save has been answered, it sets `meta.sprints` to the value the server last saved, which puts the switch back after a refusal and holds it against a meta read during the save.
+- A new `web/src/components/settings/SettingsProjectSection.vue` holds the Project section, and `SettingsModal.vue` places it between Board and This board: `SettingsSection` titled "Project" with its text in the `text` slot (the path in the modal's existing `settings-modal-code` class), a `SettingsCard` titled "Sprints", and a `Switch` with `:model-value="isUsingSprints"`, `@update:model-value="setUsingSprints"`, the label, the hint and `:disabled="!canWrite"`. No new class; the approved mockup sets any spacing it needs through the existing containers.
 - Tests: a new `web/tests/useSprintsSetting.test.js` (the value before the meta loads, the change before the answer, the success toasts, the restore and the warning on a refusal, two quick toggles ending on the last) and the Settings modal's test file (the section's copy and order, the switch's label, hint and description, disabled on a read-only board).
 
 ### Documentation
@@ -139,7 +140,7 @@ A project can turn sprints off for everyone from a "Use sprints" switch in the S
 - **Expectations:** turning sprints off changes `config.yml` and nothing else.
 - **Verified when:** `git status --short` in the scratch project shows only `.diskette/config.yml` changed after `diskette sprint off`.
 
-### VP-5: The Settings switch (covers AC-18, AC-19, AC-20, AC-21, AC-22, AC-23, AC-24, AC-25, AC-26, AC-27, AC-28)
+### VP-5: The Settings switch (covers AC-18, AC-19, AC-20, AC-21, AC-22, AC-23, AC-24, AC-25, AC-26, AC-27, AC-28, AC-31)
 
 - **Preconditions:** the board served on a scratch project, opened in a real browser at 1440 px and at 390 px, in the light and the dark theme; the same board opened from another device without `--allow-writes` for the read-only state; the approved mockup beside the spec.
 - **Expectations:** the Project section and its copy match the mockup and the criteria; toggling with the mouse and with Space changes the switch at once, toasts, and keeps focus on it; `config.yml` follows; a refused save (the server stopped, or the read-only board) puts the switch back and toasts the message; the read-only board shows the switch disabled with the project's state; nothing scrolls sideways at 390 px; the copy's contrast is at least 4.5:1 in both themes.
@@ -150,3 +151,7 @@ A project can turn sprints off for everyone from a "Use sprints" switch in the S
 - 2026-11-24, planning: AC-12 changed from "print `Sprints are off`" to "print `sprints are off`", and AC-13 from "print `Sprints are on`" to "print `sprints are on`". The CLI's other confirmations are lowercase, such as `started SPRINT-0001, 8 points committed`.
 - 2026-11-24, planning: AC-14's example changed from `{"sprints": false}` to `{"sprints":false}`. The CLI prints compact JSON (`internal/cli/root.go`, `encode`).
 - 2026-11-24, implementation: AC-19 changed from the hint "Changes the board for everyone on the project." to "View and manage the sprints for the tickets." The user chose the wording at the mockup review; the period matches the modal's other hints.
+- 2026-11-24, review: AC-10 changed from "a body that is not a JSON object or a `sprints` value that is not a boolean" to also read a `null` body or `"sprints": null` as no field. `decodeBody` reads `null` that way on every route, and the MCP tool keeps a field left out.
+- 2026-11-24, review: AC-23 changed from "back to the value before the toggle" to "back to the value the server last saved, once no later change is waiting". Two quick toggles, both refused, left the switch off while the file said on.
+- 2026-11-24, review: AC-31 added. A meta read during a save could undo the switch while the save went through.
+- 2026-11-24, review: AC-28 changed to hold while the switch is enabled. The disabled switch keeps today's shared `Switch` look at 0.45 opacity, which the approved mockup showed; WCAG 1.4.3 exempts inactive controls.
