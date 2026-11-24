@@ -40,7 +40,7 @@ const ticket = (code, extra = {}) => ({
   ...extra,
 });
 
-async function load({ canWrite = true, tickets } = {}) {
+async function load({ canWrite = true, tickets, activeSprint } = {}) {
   vi.resetModules();
   localStorage.clear();
   const { useMeta } = await import('@/composables/useMeta.js');
@@ -51,6 +51,10 @@ async function load({ canWrite = true, tickets } = {}) {
     can_write: canWrite,
     team: [{ handle: 'ana' }, { handle: 'ben' }],
   };
+  if (activeSprint) {
+    const { useSprints } = await import('@/composables/useSprints.js');
+    useSprints().sprints.value = [{ code: activeSprint, state: 'active' }];
+  }
   useBoard().tickets.value = tickets ?? [ticket('ABC-0001'), ticket('ABC-0002'), ticket('ABC-0003')];
   const { useTicketContextMenu } = await import('@/composables/useTicketContextMenu.js');
   const menu = useTicketContextMenu();
@@ -172,6 +176,19 @@ describe('the ticket menu items', () => {
     const last = menu.items('ABC-0003');
     expect(find(last, 'top').disabled).toBeFalsy();
     expect(find(last, 'bottom')).toMatchObject({ disabled: true, hint: 'Already last' });
+  });
+
+  it('reads a lane as only the active sprint tickets, so the first card shown has Move to the top disabled', async () => {
+    const { menu } = await load({
+      activeSprint: 'SPRINT-0001',
+      tickets: [
+        ticket('ABC-0001'),
+        ticket('ABC-0002', { sprint: 'SPRINT-0001' }),
+        ticket('ABC-0003', { sprint: 'SPRINT-0001' }),
+      ],
+    });
+    expect(find(menu.items('ABC-0002'), 'top')).toMatchObject({ disabled: true, hint: 'Already first' });
+    expect(find(menu.items('ABC-0003'), 'bottom')).toMatchObject({ disabled: true, hint: 'Already last' });
   });
 
   it('disables both for a lane of one card, naming first on top and last on bottom', async () => {

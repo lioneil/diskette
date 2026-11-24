@@ -13,6 +13,7 @@ import { useBoard } from '@/composables/useBoard.js';
 import { useBoardEpics } from '@/composables/useBoardEpics.js';
 import { useBoardView } from '@/composables/useBoardView.js';
 import { useMeta } from '@/composables/useMeta.js';
+import { useSprints } from '@/composables/useSprints.js';
 
 describe('jumping to a column', () => {
   beforeEach(() => {
@@ -95,5 +96,20 @@ describe('counting a column', () => {
     expect(countOf('in-progress')).toBe(3);
     expect(countOf('backlog')).toBe(1);
     expect(total.value).toBe(4);
+  });
+
+  it('counts only the active sprint tickets while a sprint is active', () => {
+    useSprints().sprints.value = [{ code: 'SPRINT-0001', state: 'active' }];
+    useBoard().tickets.value = [
+      { code: 'A-1', column: 'in-progress', type: 'feature' },
+      { code: 'A-2', column: 'in-progress', type: 'feature', sprint: 'SPRINT-0001' },
+      { code: 'A-3', column: 'backlog', type: 'feature', sprint: 'SPRINT-0001' },
+      { code: 'A-4', column: 'backlog', type: 'feature', sprint: 'SPRINT-0002' },
+    ];
+    const { countOf, total } = useColumnNavigation();
+    expect(countOf('in-progress')).toBe(1);
+    expect(countOf('backlog')).toBe(1);
+    expect(total.value).toBe(2);
+    useSprints().sprints.value = [];
   });
 });

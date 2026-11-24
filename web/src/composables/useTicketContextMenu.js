@@ -10,6 +10,7 @@ import IconTrash2 from '@/components/icons/IconTrash2.vue';
 import IconUser from '@/components/icons/IconUser.vue';
 import { useBoard } from '@/composables/useBoard.js';
 import { useBoardEpics } from '@/composables/useBoardEpics.js';
+import { useBoardSprint } from '@/composables/useBoardSprint.js';
 import { useBoardSort } from '@/composables/useBoardSort.js';
 import { useBoardView } from '@/composables/useBoardView.js';
 import { useClipboard } from '@/composables/useClipboard.js';
@@ -58,6 +59,7 @@ const cardSelector = (code) => `[data-card="${CSS.escape(code)}"]`;
 export const useTicketContextMenu = (menu = null) => {
   const { tickets, ordered, columns, isHidden } = useBoard();
   const { isOnBoard } = useBoardEpics();
+  const { isInScope } = useBoardSprint();
   const { canWrite, meta } = useMeta();
   const { sortLabel, orderName } = useBoardSort();
   const { sort, collapsed } = useBoardView();
@@ -71,8 +73,10 @@ export const useTicketContextMenu = (menu = null) => {
 
   const cardOf = (code) => tickets.value.find((t) => t.code === code);
 
-  // The codes of the cards the board lists in a lane, filters ignored.
-  const laneOf = (column) => ordered.value.filter((t) => t.column === column && isOnBoard(t)).map((t) => t.code);
+  // The codes of the cards the board lists in a lane, filters ignored: the epics it hides and the tickets outside the
+  // active sprint are left out.
+  const laneOf = (column) =>
+    ordered.value.filter((t) => t.column === column && isOnBoard(t) && isInScope(t)).map((t) => t.code);
 
   // How many other tickets are in a lane, hidden epics included, which is the space a move's position is read in.
   const othersInLane = (code, column) => ordered.value.filter((t) => t.column === column && t.code !== code).length;

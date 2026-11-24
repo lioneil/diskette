@@ -24,6 +24,7 @@ vi.mock('@/composables/useDrawerCollapse.js', () => ({
 }));
 
 import { useBoardEpics } from '@/composables/useBoardEpics.js';
+import { useSprints } from '@/composables/useSprints.js';
 import { useOverlay } from '@/composables/useOverlay.js';
 import { useDrawerShortcuts } from '@/composables/useDrawerShortcuts.js';
 
@@ -352,6 +353,17 @@ describe('J and K with hidden epics', () => {
     mount(F1, []);
     press('j');
     expect(board.opened).toEqual(['F-2']);
+  });
+
+  it('steps over a ticket outside the active sprint when a filter hides the open ticket', () => {
+    useSprints().sprints.value = [{ code: 'SPRINT-0001', state: 'active' }];
+    const inSprint = { ...F1, sprint: 'SPRINT-0001' };
+    const outside = { ...F2, sprint: 'SPRINT-0002' };
+    const next = { ...F3, sprint: 'SPRINT-0001' };
+    mount(inSprint, [], [inSprint, outside, next]);
+    press('j');
+    useSprints().sprints.value = [];
+    expect(board.opened).toEqual(['F-3']);
   });
 
   it('steps through epics while they show', () => {
