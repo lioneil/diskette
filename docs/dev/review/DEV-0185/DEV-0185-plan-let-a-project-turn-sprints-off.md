@@ -836,7 +836,7 @@ With sprints off, the web board hides Planning, the app bar's sprint chip, the S
 
 ## User Testing Guide
 
-*Not yet rehearsed for Phase 4.*
+*Rehearsed 2026-11-25: driven once, 3 steps corrected and re-driven.*
 *Needs you: Walkthrough step 11 (a second device on your network), or nothing if you skip it.*
 
 Setup has already been run for you; run it again only for a clean slate.
@@ -911,19 +911,19 @@ Setup has already been run for you; run it again only for a clean slate.
 10. Stop the server with Ctrl+C in its shell and click the switch. Expect the switch to stay off (it flips on for a moment and back) and a warning toast "Cannot reach the server." Start the server again with the command from step 1. (US-6)
 11. Optional, on a second device: stop the server and start it with `/tmp/dk185/diskette serve --port 7785 --host 0.0.0.0`, open the LAN address it prints on a phone, and open Settings. Expect the switch disabled and showing off. (US-5)
 12. In the second shell, try the agent path: `/tmp/dk185/diskette --json sprint on`. Expect `{"sprints":true}`. (US-7)
-13. Check the starting state with sprints on (step 12 left them on). Open http://127.0.0.1:7785/board at 1440 px. Expect the Planning row in the sidebar, the sprint chip `SPRINT-0001` in the app bar, `SPRINT-0001` on the cards of ABC-0001, ABC-0002 and ABC-0003, and ABC-0003 `Ship the report` in the Done column. Open Settings and expect the Done column choice on Active sprint. Close Settings. (US-14)
+13. Check the starting state with sprints on (step 12 left them on). Open http://127.0.0.1:7785/board at 1440 px. Expect the Planning row in the sidebar, the sprint chip (a timer icon) in the app bar, `SPRINT-0001` on the cards of ABC-0001, ABC-0002 and ABC-0003, and ABC-0003 `Ship the report` in the Done column. Open Settings and expect the Done column choice on Active sprint. Close Settings. (US-14)
 14. In the board's filter bar open the Sprint menu and choose `SPRINT-0001`. Expect `sprint[0]=SPRINT-0001` in the address and ABC-0004 `Tidy the docs` gone from the board.
-15. Open http://127.0.0.1:7785/tickets, open the sort menu and choose Sprint. Expect the table sorted by its Sprint column.
+15. Open http://127.0.0.1:7785/tickets and click the Sprint column header. Expect the table sorted by its Sprint column.
 16. Open http://127.0.0.1:7785/planning/ABC-0001, press Ctrl+Comma and turn "Use sprints" off. Expect the toast "Sprints turned off", the address replaced by `http://127.0.0.1:7785/board/ABC-0001` with ABC-0001's drawer open, and the browser's Back button not returning to `/planning`. Press Esc to close the drawer and the modal. (US-10)
 17. On the board, expect no Planning row in the sidebar, no sprint chip in the app bar, no Sprint menu in the filter bar, no `sprint[0]` in the address, all four tickets shown, no sprint code on any card, and the Done column without ABC-0003. (US-10, US-11, US-12)
 18. Open Settings. Expect the Board section to hold only the Epics card, with no Done column choice, the Epics switch's hint reading "The Tickets page lists every epic.", and the Project switch off. Close it. (US-10, US-12)
-19. Open http://127.0.0.1:7785/tickets. Expect no Sprint column, no Sprint menu in the filter bar, no Sprint row in the sort menu, and the sort menu showing Updated with Descending checked. (US-12)
+19. Open http://127.0.0.1:7785/tickets. Expect no Sprint column, no Sprint menu in the filter bar, and the table sorted by its Updated column, newest first. (US-12)
 20. Open ABC-0001 from its row. Expect breadcrumbs of Epic: none, one chevron and the code `ABC-0001`, with no Sprint crumb. Press S and expect no menu. Press Esc. (US-13)
 21. Press C. Expect the New ticket modal to hold Type, Priority, Lane, Assignee, Points and Epic, with Points on its own row and no Sprint field. Press Esc. (US-13)
 22. Press Ctrl+Shift+P and type `Planning`. Expect no Go to Planning command. Press Esc, then press `?`. Expect no Open Planning row, no On the Planning page group, no Change the sprint row in the In the ticket drawer group, the `/` row reading "Filter the board or the Tickets page" and the Esc row reading "Clear the filter on the board or the Tickets page". Press Esc. (US-10, US-13)
 23. On the board press G, then P. Expect the page to stay on `/board`. Open the board's sort menu and expect its first row to read Board order. Choose Priority, then drag a card up within its lane, and expect the card to stay put and the toast "Switch to Board order to reorder". Open the sort menu and choose Board order again. (US-10)
 24. Type http://127.0.0.1:7785/planning in the address bar and expect `/board`. Type http://127.0.0.1:7785/planning/ABC-0002 and expect `/board/ABC-0002` with its drawer open. (US-10)
-25. Narrow the window to 390 px, open Settings, choose the Dark theme and close it. Open the sidebar and expect no Planning row, no sprint chip in the app bar, and no sideways scroll on the board, the Tickets page, a ticket's drawer or the New ticket modal. Choose the Light theme again and return to 1440 px.
+25. Narrow the window to 390 px, open Settings, choose the Dark theme and close it. Open the sidebar and expect no Planning row, no sprint chip in the app bar, and no sideways scroll on the board, the Tickets page, a ticket's drawer or the New ticket modal. On the Tickets page open Filter and sort, then Sort, and expect no Sprint row, with Updated and Descending checked. Choose the Light theme again and return to 1440 px.
 26. Open Settings and turn "Use sprints" on. Expect the toast "Sprints turned on", then the Planning row, the sprint chip, the Sprint menu in the board's and the Tickets page's filter bars with nothing chosen, the sprint codes on the cards, the Sprint column and sort row on Tickets, the Sprint crumb in a ticket's drawer, the Sprint field in New ticket, the board's sort menu reading Planning order, and G then P opening Planning. Open Settings again and expect the Done column choice on Active sprint, the Epics hint reading "The Planning page's Epics card lists every epic.", and ABC-0003 back in the Done column. (US-14)
 27. Stop the server with Ctrl+C.
 
