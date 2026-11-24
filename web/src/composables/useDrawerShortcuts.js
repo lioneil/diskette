@@ -15,7 +15,8 @@ import { useTicketRoute } from '@/composables/useTicketRoute.js';
  * key runs only with no Ctrl, Cmd or Alt held, nothing being typed, and no dialog, palette, menu or popover open; a
  * row that needs write access does nothing on a board without it. Shift+C opens New ticket with the open epic as its
  * epic, and does nothing for a ticket that is not an epic. The field, description and More actions keys first
- * close a document that covers the ticket, so they act on the ticket the reader can then see.
+ * close a document that covers the ticket, so they act on the ticket the reader can then see. While the project uses
+ * no sprints, the Sprint key does nothing.
  *
  * @param {object} drawer - What the open ticket drawer offers.
  * @param {import('vue').MaybeRefOrGetter<object | null>} drawer.ticket - The ticket on screen, or null while it loads.

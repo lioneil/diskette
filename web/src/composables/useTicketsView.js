@@ -133,7 +133,6 @@ const customKeySort = {
 };
 
 const { isUsingSprints } = useSprintsSetting();
-// The Sprint menu and sort row exist only while sprints are on.
 const menuKeys = computed(() => (isUsingSprints.value ? MENU_KEYS : MENU_KEYS.filter((k) => k !== 'sprint')));
 const sortFields = computed(() => (isUsingSprints.value ? SORT_FIELDS : SORT_FIELDS.filter((f) => f.key !== 'sprint')));
 
@@ -224,7 +223,8 @@ const wire = () => {
   watch(() => ({ filters, sortBy: sortBy.value, archived: archived.value, itemsPerPage: itemsPerPage.value }), save, {
     deep: true,
   });
-  // The Sprint filter and a sort by sprint have no menu while sprints are off, so each is reset.
+  // The Sprint filter and a sort by sprint have no menu while sprints are off, so each is reset. A save the server
+  // refuses leaves them reset: the switch changes the board at once, and a refusal on a local board is rare.
   watch(
     () => !isUsingSprints.value && filters.sprint.length > 0,
     (isStale) => {
@@ -292,11 +292,13 @@ const wire = () => {
  *   sortSaid: import('vue').ComputedRef<string>,
  *   extraItems: import('vue').ComputedRef<object[]>,
  *   pickExtra: (key: string) => void,
- * }} The search text, the values chosen in each menu, the sort, the page size, the page sizes on offer (25, 50 or 100), the switch, the six menus, whether any menu narrows the
- *   list, the calls that empty them, the tickets that pass, the sentence that counts them, whether any ticket is
- *   listed, the archived fetch's error, whether that fetch is running, whether the switch is on and the first archived list has not answered, whether the Tickets page is on screen (the page
- *   sets it), the retry of the fetch, the comparisons for the table's sortable columns, the sort menu's rows and its
- *   pick, the sentence that says the sort, and the extra row of the phone menu with its pick.
+ * }} The search text, the values chosen in each menu, the sort, the page size, the page sizes on offer (25, 50 or 100),
+ *   the switch, the menus (six, or five while sprints are off), whether any menu narrows the list, the calls that empty
+ *   them, the tickets that pass, the sentence that counts them, whether any ticket is listed, the archived fetch's
+ *   error, whether that fetch is running, whether the switch is on and the first archived list has not answered,
+ *   whether the Tickets page is on screen (the page sets it), the retry of the fetch, the comparisons for the table's
+ *   sortable columns, the sort menu's rows (without Sprint while sprints are off) and its pick, the sentence that says
+ *   the sort, and the extra row of the phone menu with its pick.
  */
 export const useTicketsView = () => {
   if (!scope) {

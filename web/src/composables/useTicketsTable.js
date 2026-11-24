@@ -17,11 +17,11 @@ import { useTicketRoute } from '@/composables/useTicketRoute.js';
  */
 
 /**
- * Provides the Tickets table's row handlers: opening a pressed row's ticket in the drawer, and moving focus to a
- * ticket's row, and its headers without the Sprint one while sprints are off.
+ * Provides the Tickets table's row handlers, which open a pressed row's ticket in the drawer and move focus to a
+ * ticket's row, and its headers, which leave out the Sprint one while sprints are off.
  *
- * @param {import('vue').Ref<{ focusRow: (value: unknown) => void } | null>} table - The data table the rows are in.
  * @template {{ key: string }} Header
+ * @param {import('vue').Ref<{ focusRow: (value: unknown) => void } | null>} table - The data table the rows are in.
  * @param {Header[]} allHeaders - Every header the table has with sprints on.
  * @returns {{
  *   openRow: (event: Event, row: { item: Record<string, unknown> }) => void,

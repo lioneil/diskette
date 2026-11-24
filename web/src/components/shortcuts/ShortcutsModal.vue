@@ -15,7 +15,8 @@ import { useSprintsSetting } from '@/composables/useSprintsSetting.js';
 
 /**
  * The Keyboard shortcuts list: one titled section per group of the shared shortcut table, the same rows the key
- * handlers read. Rows that change tickets are left out for a viewer without write access.
+ * handlers read. Rows that change tickets are left out for a viewer without write access, and the Planning rows and
+ * group are left out while the project uses no sprints.
  */
 const { isOpen, close } = useShortcutsModal();
 const { canWrite } = useMeta();

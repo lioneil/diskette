@@ -153,7 +153,8 @@ let scope;
 const wire = () => {
   watch([filters, sort], save, { deep: true });
 
-  // A Sprint filter has no menu while sprints are off, so one restored or set from the address is emptied.
+  // A Sprint filter has no menu while sprints are off, so one restored or set from the address is emptied. A save the
+  // server refuses leaves it emptied: the switch changes the board at once, and a refusal on a local board is rare.
   watch(
     () => !isUsingSprints.value && filters.sprint.length > 0,
     (isStale) => {

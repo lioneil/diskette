@@ -18,7 +18,8 @@ import { useSprintsSetting } from '@/composables/useSprintsSetting.js';
 
 /**
  * The dialog that files a ticket: a title, then its type, priority, lane, assignee, points, sprint, epic and, when the
- * project has several keys, the key.
+ * project has several keys, the key. The sprint field shows only while the project uses sprints, and Points then has
+ * its row to itself.
  */
 const { columnDot } = useBoard();
 const {
@@ -40,7 +41,8 @@ const {
 const { isUsingSprints } = useSprintsSetting();
 
 // The fields under the title in the order they read and Tab, two to a row where the mockup pairs them. With one key
-// there is nothing to pick, so the Key field is left out and Epic keeps its row to itself. Points keeps its row to itself while sprints are off.
+// there is nothing to pick, so the Key field is left out and Epic keeps its row to itself. Points keeps its row to
+// itself while sprints are off.
 const rows = computed(() => [
   [
     { field: 'type', label: 'Type' },

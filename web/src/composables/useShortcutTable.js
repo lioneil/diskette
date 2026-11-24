@@ -2,9 +2,9 @@
 // look them up here, so the list always says what the keys do. Each group has a scope and a title. Each row has the
 // keys the modal shows ('Mod' is Ctrl, or the Command key on a Mac; 'to' is a word between two keys), its label, and
 // write: true when it changes tickets, so a board without write access leaves it out, and sprint: true when it
-// belongs to sprints, so a project that uses no sprints leaves it out (a group with sprint: true goes whole). A row that a handler runs also
-// has key, the KeyboardEvent.key that runs it (lowercase in a chord with Mod), mod and shift for a chord, and the name
-// of its action. Rows without an action are run by the board's own listeners and are listed for the modal only. A row
+// belongs to sprints, so a project that uses no sprints leaves it out (a group with sprint: true is left out with all
+// its rows). A row that a handler runs also has key, the KeyboardEvent.key that runs it (lowercase in a chord with
+// Mod), mod and shift for a chord, and the name of its action. Rows without an action are run by the board's own listeners and are listed for the modal only. A row
 // with a sequence (two keys, such as ['g', 'p']) is run by useShortcuts when the second key follows the first within a
 // short window.
 const GROUPS = [
@@ -95,7 +95,10 @@ const matches = (row, e) => {
  * The shortcut table and the lookups on it.
  *
  * @returns {{
- *   visibleGroups: (canWrite: boolean, isUsingSprints?: boolean) => Array<{ scope: string, title: string, rows: object[] }>,
+ *   visibleGroups: (
+ *     canWrite: boolean,
+ *     isUsingSprints?: boolean,
+ *   ) => Array<{ scope: string, title: string, rows: object[] }>,
  *   findRow: (scope: string, e: KeyboardEvent) => object | undefined,
  *   startsSequence: (e: KeyboardEvent) => boolean,
  *   findSequence: (e: KeyboardEvent) => object | undefined,

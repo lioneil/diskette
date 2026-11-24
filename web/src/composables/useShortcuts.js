@@ -22,8 +22,9 @@ import { useSprintsSetting } from '@/composables/useSprintsSetting.js';
  * its composable, or goes to a page. The chords work everywhere; the plain keys stay quiet while a dialog or the
  * palette is open or a field takes the typing. G then P, G then B and G then T go to the Planning page, the board
  * and the Tickets page from anywhere, and N plans a sprint, Shift+N opens New epic and Shift+F searches the epics on
- * the Planning page; those six also stay quiet while a menu is open. Every key stays quiet while the Epics sheet is
- * open, except its own Escape.
+ * the Planning page; those six also stay quiet while a menu is open. While the project uses no sprints, the Planning
+ * page's keys and G then P do nothing, and the P after G is prevented so no other listener acts on it. Every key stays
+ * quiet while the Epics sheet is open, except its own Escape.
  */
 export const useShortcuts = () => {
   const router = useRouter();
