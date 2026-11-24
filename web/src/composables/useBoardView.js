@@ -210,7 +210,7 @@ const isolateColumn = (name) => {
  *   PRIORITY_RANK: Record<string, number>,
  *   SORT_FIELDS: string[],
  * }} The filter text, the values chosen in each filter menu, the sort (its field is one of SORT_FIELDS), whether the
- *   board is filtering, the shown lanes (epics left out while the board hides them) each with the tickets it lists, its
+ *   board is filtering, the shown lanes (epics left out while the board hides them, and tickets outside the active sprint while one scopes the board) each with the tickets it lists, its
  *   total and how many a Done window hides, the names of the collapsed lanes (kept in this browser, per project
  *   folder), the function that collapses or opens a lane, whether a lane is the one left open, the function that
  *   collapses every lane but one (or opens them all again when it is already the only one open), the filters with

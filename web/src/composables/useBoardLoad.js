@@ -13,7 +13,7 @@ import { useSprints } from '@/composables/useSprints.js';
 export const useBoardLoad = () => {
   const { error, load } = useBoard();
   onMounted(load);
-  // The Done column's sprint window needs the active sprint.
+  // The board's sprint scope needs the active sprint, so the lanes can leave out the tickets of other sprints.
   onMounted(useSprints().loadSprints);
   // The description editor is a chunk of its own; fetch it once the board is idle so opening it is instant.
   onMounted(() => (window.requestIdleCallback ?? setTimeout)(() => import('@/composables/useEditorKit.js')));
