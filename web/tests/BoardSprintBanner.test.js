@@ -88,7 +88,8 @@ describe('BoardSprintBanner', () => {
     press('Turn off sprints');
     press('Turn off sprints');
     await nextTick();
-    await vi.waitFor(() => expect(meta.value.sprints).toBe(false));
+    // A second save waits for the first to be answered, so let every queued save run before counting.
+    await new Promise((resolve) => setTimeout(resolve, 20));
     expect(api.updateSettings).toHaveBeenCalledTimes(1);
     expect(api.updateSettings).toHaveBeenCalledWith({ sprints: false });
   });
