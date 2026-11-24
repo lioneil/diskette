@@ -20,7 +20,7 @@
 
 ## Code grounding
 
-- Create: `web/src/composables/useBoardSprint.js`: which sprint scopes the board, the scope predicate and whether the banner shows.
+- Create: `web/src/composables/useBoardSprint.js`: which sprint scopes the board, the scope predicate and whether the banner shows. Both `sprint` and `isMissing` wait for the meta (`useMeta().meta` not null), since the sprints setting is unknown until then and the sprints can load first (review fix).
   - Reuse: `useBoardEpics.js` `isOnBoard` is the closest unit, a predicate the board view and filters both apply; this one is separate because its input is the sprints and the sprints setting, not the epics switch. It reads `useSprints` (`active`, `isLoaded`) and `useSprintsSetting` (`isUsingSprints`).
   - Composable state: no state of its own; module-level computeds over the shared refs of `useSprints` and `useMeta`, as `useSprintsSetting.js` builds `isUsingSprints` at module level.
   - Events and docs: `@returns` documents `sprint`, `isInScope` and `isMissing`.
@@ -53,18 +53,25 @@
   - Events and docs: `defineEmits` with `@type {{ (e: 'off'): void }}`, emitted as Turn off sprints calls `setUsingSprints`; a top comment says what it shows and when.
   - Icons: none.
   - Tests: new `web/tests/BoardSprintBanner.test.js`, peripheral with real assertions on the copy, the viewer, the dialog and the toast.
-- Create: `web/src/composables/useSprintBanner.js`: `useSprintBanner(emit)` returns `plan()`, which opens the Plan a sprint dialog, and `turnOff()`, which calls `setUsingSprints(false, 'Sprints turned off. Turn them on again in Settings.')` and emits `off`. Added in the build: `local/no-littering` keeps the handlers out of `BoardSprintBanner.vue`'s `<script setup>`.
-- Modify: `web/src/composables/useBoardScroll.js`: returns `focusBoard()` beside `onKeydown`; after the next tick it focuses the first card under `OPEN_LANES` or the toolbar's `SearchHeaderButton`. Added in the build: the lint rules refuse exporting `OPEN_LANES` from a composable and a root constants file, so the focus move is beside the selector.
+- Create: `web/src/composables/useBoardSprintBanner.js`: `useBoardSprintBanner(onOff)` returns `plan()`, which opens the Plan a sprint dialog, and `turnOff()`, which calls `setUsingSprints(false, 'Sprints turned off. Turn them on again in Settings.')` and then `onOff`. Added in the build: `local/no-littering` keeps the handlers out of `BoardSprintBanner.vue`'s `<script setup>`.
+  - Name: the banner's own composable takes the component's name (renamed from `useSprintBanner` in the review fixes).
+  - Events and docs: it takes a callback, never `emit` (`BoardSprintBanner.vue` passes `() => emit('off')`, as `SprintDetails.vue` passes `() => emit('navigate')`); `@param` and `@returns` on the composable and each handler.
+  - Tests: `web/tests/BoardSprintBanner.test.js`, through the component.
+- Modify: `web/src/composables/useBoardScroll.js`: returns `focusBoard()` beside `onKeydown`; after the next tick it focuses the first card under `OPEN_LANES` or the toolbar's search inside the board's `main` element: its field while it is open, otherwise its `SearchHeaderButton` (review fix: the first version searched the whole document and missed the hidden button). Added in the build: the lint rules refuse exporting `OPEN_LANES` from a composable and a root constants file, so the focus move is beside the selector.
+  - Tests: `web/tests/useBoardScroll.test.js` (first card of the first open lane, a collapsed lane skipped, the search's field and button fallbacks), core.
 - Modify: `web/src/components/feedback/Banner.vue`: at the phone width (`max-width: 760px`) its row wraps, the text takes the full row and the actions go under it, as the approved mockup draws it. The row's `Flex` takes the class `banner-row` for the rule, since `Flex`'s `wrap` prop cannot depend on the width.
   - Shared defaults: every Banner with actions wraps the same way on a phone: the board's error banner (`KanbanBoard.vue`, Retry) and any other `#actions` user the implementer finds with `grep -rn "#actions" web/src`. Each is checked by the user at 390 px in the guide.
-  - Tests: `web/tests/Banner.test.js` is unchanged; happy-dom lays nothing out, so the wrap is covered by User Testing Guide step 9.
+  - Tests: `web/tests/Banner.test.js` is unchanged; happy-dom lays nothing out, so the wrap is covered by User Testing Guide step 11.
 - Modify: `web/src/components/board/KanbanBoard.vue`: renders `BoardSprintBanner` after `BoardToolbar` and before the lanes, inside the error banner's `FadeTransition`, only while `isMissing` is true and the error banner is not shown; on `off` it moves focus after the next tick to the first card in an open lane (`[data-kanban-column]:not([data-collapsed]) [data-card]`, the selector `useBoardScroll.js` holds as `OPEN_LANES`), or to the toolbar's search button (the `SearchHeaderButton` inside `BoardToolbar`) when no card shows.
-  - Tests: `web/tests/BoardSprintBanner.test.js` covers the banner; the mount and the focus move are User Testing Guide steps 5 and 7, since `KanbanBoard` has no test file and happy-dom lays out nothing.
+  - Tests: `web/tests/BoardSprintBanner.test.js` covers the banner; `web/tests/KanbanBoard.test.js` (added in the review fixes) covers the banner's mount, the error banner's precedence and the `off` binding; the look at 390 px is User Testing Guide step 11.
 - Modify: `web/src/components/shells/SprintDetails.vue`: drops `useSprintFilter`; one `Button color="primary" variant="solid" size="small"` reading "Open Planning" pushes `/planning` with `useRouter` and emits `navigate`; the doc comment's last sentence describes the new button.
   - Events and docs: `defineEmits` with `@type {{ (e: 'navigate'): void }}`.
   - Tests: new `web/tests/SprintDetails.test.js` (the button's label, the push to `/planning`, the emit), peripheral.
-- Create: `web/src/composables/useOpenPlanning.js`: `useOpenPlanning(after?)` returns `openPlanning()`, which pushes `/planning` and calls `after`. Added in the build: `local/no-littering` (`web/eslint/rules/no-littering.js`) keeps a router call out of a component's `<script setup>`, and `useSprintDetails` holds only the details' text and numbers, with no router. It mirrors the `/planning` push in `useShortcuts.js` (`planning`).
+- Create: `web/src/composables/usePlanningRoute.js`: `usePlanningRoute(after?)` returns `openPlanning()`, which pushes `/planning` and calls `after`. Added in the build: `local/no-littering` (`web/eslint/rules/no-littering.js`) keeps a router call out of a component's `<script setup>`, and `useSprintDetails` holds only the details' text and numbers, with no router. It mirrors the `/planning` push in `useShortcuts.js` (`planning`).
+  - Name: named after the route it manages (renamed from `useOpenPlanning` in the review fixes).
+  - Tests: `web/tests/SprintDetails.test.js`, through the component.
 - Modify: `web/src/components/shells/SprintChip.vue`: drops `filtering` and the `:active` binding; both `SprintDetails` uses get `@navigate="close(true)"`; the doc comment drops "accented while the board shows only the sprint's tickets".
+  - Tests: `web/tests/SprintChip.test.js` (added in the review fixes): `navigate` closes the details and restores focus to the chip, in the popover and in the bottom sheet.
 - Modify: `web/src/composables/useSprintChip.js`: drops `useSprintFilter`, `filtering` and its `@returns` line.
   - Tests: `web/tests/useSprintChip.test.js` loses any `filtering` assertion.
 - Delete: `web/src/composables/useSprintFilter.js`, and the `useSprintFilter` describe block in `web/tests/useSprintDetails.test.js` with its imports.
@@ -76,7 +83,12 @@
 - Modify: `web/src/components/controls/Button.vue`: `.button-icon.button-x-small` takes `border-radius: var(--radius-icon-xs)` in place of `7px`; the value is unchanged.
 - Modify: `web/src/components/containers/Sheet.vue`: `rounded` gains `'icon-x-small'` in its PropType and a `.sheet-rounded-icon-x-small { border-radius: var(--radius-icon-xs); }` rule after `.sheet-rounded-x-small`.
 - Modify: `web/src/components/shells/LiveStatus.vue`: `rounded="icon-x-small"`; `.live-status` becomes 24 px by 24 px and loses `margin-right: 4px` and its phone rule; the doc comment says "A rounded square status light".
-  - Tests: none today; User Testing Guide step 12 covers it.
+  - Tests: none today; User Testing Guide step 14 covers it.
+- Modify: `web/src/composables/useColumnNavigation.js` (`countOf`), `web/src/composables/useTicketContextMenu.js` (`laneOf`) and `web/src/composables/useDrawerShortcuts.js` (`step`'s fallback lane): apply `useBoardSprint().isInScope` beside `isOnBoard` (review fix, AC-5 and AC-33). `othersInLane` keeps the whole lane, the space a move's position is read in.
+  - Reuse: `isInScope` from `useBoardSprint.js`, as `useBoardFilters.js` applies it.
+  - Tests: `web/tests/useColumnNavigation.test.js`, `web/tests/useTicketContextMenu.test.js`, `web/tests/useDrawerShortcuts.test.js`, each with a ticket outside the active sprint first in its lane, core.
+- Modify (review fixes): `web/src/composables/useBoardFilters.js` builds its count with `useFormat().count(n, 'ticket')`, so one ticket reads "1 ticket"; `web/src/composables/useSprintMenu.js` names the Show item's key `board`; `web/src/components/settings/SettingsModal.vue`'s Epics hint with sprints on reads "Epics show while no sprint is active. The Planning page's Epics card lists every epic." (AC-34); `useBoardLoad.js`, `TicketBreadcrumbs.vue` and `useBoardView.js` comments follow the sprint scope.
+  - Tests: `web/tests/useBoardFilters.test.js`, `web/tests/useSprintMenu.test.js`, `web/tests/SettingsModal.test.js`.
 - Modify: `README.md`: line 7's Done column sentence and line 13's sprints-off paragraph describe the scoped board, the banner and the Done lane with no setting.
 
 ## Traceability
@@ -88,13 +100,13 @@
 | US-3 | AC-7 | VP-1 | Task 6, `web/tests/useFilterUrl.test.js` |
 | US-4 | AC-9, AC-10, AC-11 | VP-2 | Task 7, `web/tests/useBoardViewDone.test.js`, `web/tests/useDoneWindow.test.js`, `web/tests/SettingsModal.test.js` |
 | US-5 | AC-2, AC-12, AC-13, AC-15, AC-17, AC-19, AC-22 | VP-1, VP-3 | Tasks 5, 8 and 9, `web/tests/BoardSprintBanner.test.js`, `web/tests/useSprintsSetting.test.js` |
-| US-6 | AC-16, AC-18, AC-21 | VP-3 | Task 9, User Testing Guide steps 5 to 7 |
+| US-6 | AC-16, AC-18, AC-21 | VP-3 | Task 9, User Testing Guide steps 7 to 9 |
 | US-7 | AC-14 | VP-3 | Task 9, `web/tests/BoardSprintBanner.test.js` |
 | US-8 | AC-3, AC-20 | VP-1, VP-3 | Task 5, `web/tests/useBoardSprint.test.js` |
 | US-9 | AC-23, AC-24, AC-25 | VP-4 | Task 3, `web/tests/SprintDetails.test.js` |
 | US-10 | AC-27, AC-28, AC-29, AC-30, AC-31 | VP-5 | Task 2, `web/tests/useTicketBreadcrumbs.test.js`, `web/tests/useSprintMenu.test.js` |
-| US-11 | AC-8 | VP-1 | Task 5, `web/tests/useBoardViewSprint.test.js`, User Testing Guide step 4 |
-| US-12 | AC-26 | VP-4 | Task 4, User Testing Guide step 12 |
+| US-11 | AC-8 | VP-1 | Task 5, `web/tests/useBoardViewSprint.test.js`, User Testing Guide step 6 |
+| US-12 | AC-26 | VP-4 | Task 4, User Testing Guide step 14 |
 | US-13 | AC-32 | VP-6 | Task 10 |
 
 ## Phase 1: The mockup review
@@ -157,7 +169,7 @@ Removes every caller of `useSprintFilter` outside the board view, so the board's
 **Files:**
 
 - Modify: `web/src/components/shells/SprintDetails.vue`, `web/src/components/shells/SprintChip.vue`, `web/src/composables/useSprintChip.js`
-- Create: `web/src/composables/useOpenPlanning.js`
+- Create: `web/src/composables/useOpenPlanning.js` (renamed `usePlanningRoute.js` in the review fixes)
 - Delete: `web/src/composables/useSprintFilter.js`
 - Create: `web/tests/SprintDetails.test.js`
 - Modify: `web/tests/useSprintDetails.test.js`, `web/tests/useSprintChip.test.js`
@@ -186,17 +198,17 @@ Removes every caller of `useSprintFilter` outside the board view, so the board's
 - [x] **Step 2: Lint.** `npx stylelint src/components/shells/LiveStatus.vue src/components/containers/Sheet.vue src/components/controls/Button.vue src/styles/imago-tokens.css` passes.
 - [x] **Step 3: Commit.** `style(web): make the connection light a rounded square`
 
-Covered by: User Testing Guide step 12.
+Covered by: User Testing Guide step 14.
 
 ### Testing
 
 - [x] **Unit** · `web/tests/useTicketBreadcrumbs.test.js`, `web/tests/TicketBreadcrumbs.test.js`, `web/tests/useSprintMenu.test.js`, `web/tests/SprintDetails.test.js`, `web/tests/useSprintDetails.test.js`, `web/tests/useSprintChip.test.js`: run together with `npx vitest run` and these six paths, all pass. Ran 2026-11-25: 6 files, 51 tests passed; full suite 195 files, 2075 tests passed; `npm run lint` (eslint, prettier, stylelint, cspell, vue-tsc) exit 0.
 - [x] **Feature** · N/A: the web board has no feature test layer; the browser steps are the User Testing Guide's.
-- [x] **Verification** · Spec VP-5 by its unit tests; VP-4's browser half waits for the User Testing Guide, which the user runs. AI half run 2026-11-25. AC-23: pass (VP-4, `SprintDetails.test.js`, both chip layouts render the same `SprintDetails`). AC-24: pass for the push and the emit (VP-4); the close is the user's, guide step 10. AC-25: pass by reading `SprintChip.vue`, no `active` binding (VP-4). AC-26: the user's, guide step 12 (VP-4). AC-27 to AC-31: pass (VP-5, `useTicketBreadcrumbs.test.js`, `TicketBreadcrumbs.test.js`, `useSprintMenu.test.js`); the browser look is the user's, guide step 11.
+- [x] **Verification** · Spec VP-5 by its unit tests; VP-4's browser half waits for the User Testing Guide, which the user runs. AI half run 2026-11-25. AC-23: pass (VP-4, `SprintDetails.test.js`, both chip layouts render the same `SprintDetails`). AC-24: pass for the push and the emit (VP-4); the close is the user's, guide step 12. AC-25: pass by reading `SprintChip.vue`, no `active` binding (VP-4). AC-26: the user's, guide step 14 (VP-4). AC-27 to AC-31: pass (VP-5, `useTicketBreadcrumbs.test.js`, `TicketBreadcrumbs.test.js`, `useSprintMenu.test.js`); the browser look is the user's, guide step 13.
 
 ##### Manual *(covers VP-4, VP-5)*
 
-N/A in this session: browser automation is ruled out, so the user runs User Testing Guide steps 10 to 13.
+N/A in this session: browser automation is ruled out, so the user runs User Testing Guide steps 12 to 14.
 
 ## Phase 3: The board's scope, the Done lane, the banner and the README
 
@@ -293,7 +305,7 @@ Narrows the board to the active sprint, removes its Sprint filter and the Done c
 
 **Files:**
 
-- Create: `web/src/components/board/BoardSprintBanner.vue`, `web/tests/BoardSprintBanner.test.js`, `web/src/composables/useSprintBanner.js`
+- Create: `web/src/components/board/BoardSprintBanner.vue`, `web/tests/BoardSprintBanner.test.js`, `web/src/composables/useSprintBanner.js` (renamed `useBoardSprintBanner.js` in the review fixes)
 - Modify: `web/src/components/feedback/Banner.vue`, `web/src/components/board/KanbanBoard.vue`, `web/src/composables/useBoardScroll.js`
 
 **Interfaces:**
@@ -325,16 +337,16 @@ Narrows the board to the active sprint, removes its Sprint filter and the Done c
 
 - [x] **Unit** · `npx vitest run tests/useBoardSprint.test.js tests/useBoardViewSprint.test.js tests/useBoardFilters.test.js tests/useBoardViewRestore.test.js tests/useFilterUrl.test.js tests/useBoardViewDone.test.js tests/useDoneWindow.test.js tests/SettingsModal.test.js tests/KanbanColumn.test.js tests/useSprintsSetting.test.js tests/BoardSprintBanner.test.js tests/Banner.test.js` passes. Ran 2026-11-25 at the phase boundary: full suite 199 files, 2069 tests passed; `npm run lint` exit 0.
 - [x] **Feature** · N/A: the web board has no feature test layer; the browser steps are the User Testing Guide's.
-- [ ] **Verification** · Spec VP-1, VP-2, VP-3 and VP-6 by their unit tests and a read of the README; their browser halves wait for the User Testing Guide, which the user runs.
+- [x] **Verification** · Spec VP-1, VP-2, VP-3 and VP-6 by their unit tests and a read of the README; their browser halves wait for the User Testing Guide, which the user runs. AI half run 2026-11-25 after the review fixes: the ticket's 22 test files, 217 tests passed (the full suite last ran at 6e4b6aa: 201 files, 2085 tests, and `npm run lint` exit 0; the user then ruled out full runs, and the two later commits ran their own files and lint). AC-1, AC-2, AC-3: pass (VP-1, `useBoardSprint.test.js`, `useBoardViewSprint.test.js`). AC-4, AC-6: pass (VP-1, `useBoardFilters.test.js`). AC-5: pass (VP-1, `useBoardFilters.test.js`, `useColumnNavigation.test.js`). AC-7: pass (VP-1, `useFilterUrl.test.js`). AC-8: pass for the view (VP-1, `useBoardViewSprint.test.js`); live from the CLI is the user's, guide steps 6 and 12. AC-33: pass (VP-1, `useTicketContextMenu.test.js`, `useDrawerShortcuts.test.js`). AC-9, AC-10: pass (VP-2, `useBoardViewDone.test.js`). AC-11, AC-34: pass (VP-2, `SettingsModal.test.js`). AC-12: pass (VP-3, `BoardSprintBanner.test.js`, `KanbanBoard.test.js`, `useBoardSprint.test.js`). AC-13, AC-14, AC-15, AC-17: pass (VP-3, `BoardSprintBanner.test.js`). AC-16: the user's, guide step 8 (VP-3). AC-18: pass for the focus move (VP-3, `KanbanBoard.test.js`, `useBoardScroll.test.js`); in a browser, guide step 9. AC-19: pass (VP-3, `useSprintsSetting.test.js`). AC-20: pass (VP-3, `useBoardSprint.test.js`). AC-21: the user's, guide step 7 (VP-3). AC-22: the user's, guide step 11 (VP-3). AC-32: pass (VP-6, README lines 7 and 13 read on 2026-11-25).
 
 ##### Manual *(covers VP-1, VP-2, VP-3, VP-6)*
 
-N/A in this session: browser automation is ruled out, so the user runs User Testing Guide steps 1 to 9.
+N/A in this session: browser automation is ruled out, so the user runs User Testing Guide steps 1 to 11 and 16.
 
 ## User Testing Guide
 
-*Unrehearsed in the browser: the user ruled out browser automation for this ticket on 2026-11-25. A subagent runs the Setup's commands before the hand-off, once the user allows the build in Setup step 1.*
-*Needs you: Setup step 1 (it compiles), Setup step 4 (the server), Walkthrough step 13 (a second device), and every Walkthrough step.*
+*Unrehearsed: the user ruled out browser automation for this ticket, and builds again, in this session on 2026-11-25, so no agent drove the walkthrough. Its expected text comes from the code and the tests.*
+*Needs you: Setup step 1 (`make build` compiles), Setup step 4 (the server), Walkthrough step 15 (a second device), and every Walkthrough step.*
 
 ### Setup
 
@@ -345,7 +357,7 @@ N/A in this session: browser automation is ruled out, so the user runs User Test
    make build
    ```
 
-2. Make a scratch project:
+2. Made the scratch project already, on 2026-11-25. To start again from a clean copy:
 
    ```
    rm -rf /tmp/dk-0162
@@ -356,7 +368,7 @@ N/A in this session: browser automation is ruled out, so the user runs User Test
    $D init --key ST --name Sprintboard
    ```
 
-3. Add twelve tickets, put the first eight in a started sprint, spread them over the lanes, and date two done tickets 30 days back:
+3. Added the tickets already, on 2026-11-25: twelve tickets, the first eight in the started SPRINT-0001, spread over the lanes, two done tickets dated 30 days back, and ST-0009 (in no sprint) first in To do. To repeat it after step 2:
 
    ```
    for t in "Plan the release" "Write the notes" "Fix the login" "Sort the backlog" "Tidy the board" "Ship the chip" "Close the epic" "Retire the flag" "Read the logs" "Draft the wiki" "Rename the key" "Clean the cache"; do $D new "$t" --type task; done
@@ -375,6 +387,7 @@ N/A in this session: browser automation is ruled out, so the user runs User Test
    $D move ST-0010 in-progress
    $D move ST-0011 done
    $D move ST-0012 done
+   $D move ST-0009 todo --index 0
    sed -i "s/^resolved: .*/resolved: 2026-10-26T09:00:00+08:00/" "$($D find ST-0008 | cut -f2)"
    sed -i "s/^resolved: .*/resolved: 2026-10-26T09:00:00+08:00/" "$($D find ST-0012 | cut -f2)"
    ```
@@ -388,23 +401,25 @@ N/A in this session: browser automation is ruled out, so the user runs User Test
 
 ### Walkthrough *(covers VP-1, VP-2, VP-3, VP-4, VP-5, VP-6)*
 
-1. Open the address `diskette serve` printed, at 1440 px. Expect the lanes to hold ST-0001 to ST-0008 only, and the toolbar's count to read "8 tickets". (US-1)
-2. Open the toolbar's filter menus. Expect Type, Priority, Assignee and Label, and no Sprint menu; the Type menu lists Task only. (US-2)
+1. Open the address `diskette serve` printed, at 1440 px. Expect the lanes to hold ST-0001 to ST-0008 only, the toolbar's count to read "8 tickets", and the sidebar's Board count to read 8. (US-1, US-2)
+2. Open the toolbar's filter menus. Expect Type, Priority, Assignee and Label, and no Sprint menu; the Type menu lists Task only. Type "login" in the toolbar's search and expect "1 of 8 tickets"; clear it. (US-2)
 3. Expect the Done lane to hold ST-0006, ST-0007 and ST-0008, the last resolved 30 days ago, and no Show all at its foot. (US-4)
-4. In a second terminal, complete the sprint:
+4. Right-click ST-0001, the first card in To do (ST-0009, in no sprint, is first in the lane but hidden). Expect Move to the top disabled and Move to the bottom enabled. Press Escape. (US-1)
+5. Open Settings. Expect the Board section to hold only the Epics card, with the hint "Epics show while no sprint is active. The Planning page's Epics card lists every epic.", and no Done column card. Close Settings. (US-4, US-1)
+6. In a second terminal, complete the sprint:
 
    ```
    cd /tmp/dk-0162
    /storage/development/lioneil/diskette/diskette sprint complete SPRINT-0001
    ```
 
-   Expect the board, without a reload, to show all 12 tickets under the "No active sprint" banner, the Done lane to show ST-0006, ST-0007 and ST-0011 with Show all for ST-0008 and ST-0012, and the app bar to have no sprint chip. (US-11, US-5, US-4)
-5. Press Tab from the toolbar's last control. Expect focus on Plan a sprint, then Turn off sprints, then the lanes. (US-6)
-6. Press Enter on Plan a sprint. Expect the Plan a sprint dialog; press Escape and expect focus back on Plan a sprint. (US-5, US-6)
-7. Press Turn off sprints. Expect the toast "Sprints turned off. Turn them on again in Settings.", the banner gone, focus on the first card in the first open lane, and Settings' Use sprints switch off. Turn the switch back on, and expect the banner back. (US-5, US-6, US-8)
-8. Open `/board?sprint[0]=SPRINT-0001` on the same address. Expect the address to become `/board`, and Back not to return to the old address. (US-3)
-9. Narrow the window to 390 px with the banner showing, in the light and then the dark theme. Expect the banner's text on its own row and the two buttons under it, with no sideways scroll. Stop the server for a moment and expect the error banner, if it shows, to wrap the same way. (US-5)
-10. In the second terminal, plan and start a second sprint with three tickets:
+   Expect the board, without a reload, to show all 12 tickets under the "No active sprint" banner, "The board shows every ticket until a sprint starts.", with Plan a sprint and Turn off sprints as soft blue buttons; the sidebar's Board count to read 12; the Done lane to show ST-0006, ST-0007 and ST-0011 with Show all for ST-0008 and ST-0012; and the app bar to have no sprint chip. (US-11, US-5, US-4)
+7. Press Tab from the toolbar's last control. Expect focus on Plan a sprint, then Turn off sprints, then the lanes. (US-6)
+8. Press Enter on Plan a sprint. Expect the Plan a sprint dialog; press Escape and expect focus back on Plan a sprint. (US-5, US-6)
+9. Press Turn off sprints. Expect the toast "Sprints turned off. Turn them on again in Settings.", the banner gone, focus on the first card in the first open lane, and Settings' Use sprints switch off. Turn the switch back on, and expect the banner back. (US-5, US-6, US-8)
+10. Open `/board?sprint[0]=SPRINT-0001` on the same address. Expect the address to become `/board`, and Back not to return to the old address. (US-3)
+11. Narrow the window to 390 px with the banner showing, in the light and then the dark theme. Expect the banner's text on one row and the two buttons under it, with no sideways scroll. Stop the server for a moment and expect the offline banner's icon to stay beside its text, with its button under them; start the server again. (US-5)
+12. In the second terminal, plan and start a second sprint with three tickets:
 
     ```
     /storage/development/lioneil/diskette/diskette sprint new "Sprint two"
@@ -412,11 +427,11 @@ N/A in this session: browser automation is ruled out, so the user runs User Test
     /storage/development/lioneil/diskette/diskette sprint start SPRINT-0002
     ```
 
-    Expect the board to narrow to ST-0001, ST-0002 and ST-0003. Open the app bar's sprint chip. Expect the details with one button, "Open Planning", and the chip not accented. Press it and expect the Planning page, the details closed and focus on the chip. Repeat at 390 px with the bottom sheet. (US-9, US-11)
-11. Open ST-0001 and open its sprint crumb's menu. Expect "Show SPRINT-0002 on the board" first, opening `/board`. Open ST-0009, which is in no sprint, and expect no Show item. Open ST-0008, a done ticket left in the completed SPRINT-0001: expect no Show item, and its sprint crumb to open the Planning page. On the Planning page, expect "Show its tickets on the board" only in SPRINT-0002's card menu. (US-10)
-12. Compare the connection light with the shortcuts and settings buttons beside it, live, then offline by stopping the server. Expect the same 24 px rounded square in both states, in both themes. (US-12)
-13. Restart the server with `--http`, and open the LAN address it prints from a phone or a second computer, which reads the board without write access. Complete SPRINT-0002 from the terminal. Expect the banner on that device with no buttons. (US-7)
-14. Read the README's board lines. Expect the scoped board, the banner and the Done lane with no setting. (US-13)
+    Expect the board to narrow to ST-0001, ST-0002 and ST-0003 and the sidebar's Board count to read 3. Open the app bar's sprint chip. Expect the details with one button, "Open Planning", and the chip not accented. Press it and expect the Planning page, the details closed and focus on the chip. Open the chip again on the Planning page and press Open Planning: expect the details to close with focus on the chip. Repeat at 390 px with the bottom sheet. (US-9, US-11)
+13. Open ST-0001 and open its sprint crumb's menu. Expect "Show SPRINT-0002 on the board" first, opening `/board`. Open ST-0009, which is in no sprint, and expect no Show item. Open ST-0008, a done ticket left in the completed SPRINT-0001: expect no Show item, and its sprint crumb to open the Planning page. On the Planning page, expect "Show its tickets on the board" only in SPRINT-0002's card menu. (US-10)
+14. Compare the connection light with the shortcuts and settings buttons beside it, live, then offline by stopping the server. Expect the same 24 px rounded square in both states, in both themes. Start the server again. (US-12)
+15. Restart the server with `--http`, and open the LAN address it prints from a phone or a second computer, which reads the board without write access. Complete SPRINT-0002 from the terminal. Expect the banner on that device with no buttons. (US-7)
+16. Read the README's board lines. Expect the scoped board, the banner and the Done lane with no setting. (US-13)
 
 ### Cleanup
 

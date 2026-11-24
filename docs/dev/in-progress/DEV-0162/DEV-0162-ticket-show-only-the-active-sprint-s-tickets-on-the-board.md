@@ -28,7 +28,7 @@ The board answers one question, what the active sprint holds and where each tick
 
 #### Settings entry
 
-The board follows the project's sprints setting, the "Use sprints" switch in Settings that DEV-0185 adds and stores in `.diskette/config.yml`. With sprints on and a sprint active, the board shows that sprint's tickets. With no sprint active, or with sprints off, it shows every ticket, as it does today. Decided by the user on 2026-11-21. The Settings modal's Done column choice (`useDoneWindow.js`, "sprint or days", `PREFERENCES.done` in `web/src/preferences.js`) is removed: inside a sprint the Done lane shows every done ticket of the sprint, and while the board shows every ticket it shows the last 14 days with Show all. Decided by the user on 2026-11-25.
+The board follows the project's sprints setting, the "Use sprints" switch in Settings that DEV-0185 adds and stores in `.diskette/config.yml`. With sprints on and a sprint active, the board shows that sprint's tickets. With no sprint active, or with sprints off, it shows every ticket, as it does today. Decided by the user on 2026-11-21. The Settings modal's Done column choice (`useDoneWindow.js`, "sprint or days", `PREFERENCES.done` in `web/src/preferences.js`) is removed: inside a sprint the Done lane shows every done ticket of the sprint, and while the board shows every ticket it shows the last 14 days with Show all. Decided by the user on 2026-11-25. With sprints on, the Epics switch's hint says that epics show while no sprint is active, since an epic cannot join a sprint. Decided by the user on 2026-11-25.
 
 #### Keyboard shortcut
 
