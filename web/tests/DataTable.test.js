@@ -292,4 +292,55 @@ describe('DataTable', () => {
     expect(el.querySelector('tr').hasAttribute('role')).toBe(false);
     expect(bodyRows(el)[0].querySelectorAll('td')).toHaveLength(3);
   });
+
+  describe('pages', () => {
+    const many = Array.from({ length: 25 }, (_, i) => ({
+      id: `r${i + 1}`,
+      code: `R-${String(i + 1).padStart(2, '0')}`,
+      title: 't',
+      points: i,
+    }));
+    const footer = (el) => el.querySelector('.data-table-footer');
+
+    it('draws the footer under the rows', () => {
+      const { el } = mount({ items: many, page: 2 });
+      expect(bodyRows(el)).toHaveLength(10);
+      expect(codes(el)[0]).toBe('R-11');
+      expect(footer(el)).not.toBeNull();
+      expect(footer(el).previousElementSibling.tagName).toBe('TABLE');
+    });
+
+    it('draws no footer while loading', () => {
+      expect(footer(mount({ items: many, loading: true }).el)).toBeNull();
+    });
+
+    it('draws no footer with no rows', () => {
+      expect(footer(mount({ items: [] }).el)).toBeNull();
+    });
+
+    it('emits update:page from the footer', () => {
+      const calls = [];
+      const { el } = mount({ items: many, 'onUpdate:page': (p) => calls.push(p) });
+      [...footer(el).querySelectorAll('button')].find((b) => b.getAttribute('aria-label') === 'Next page').click();
+      expect(calls).toEqual([2]);
+    });
+
+    it('focuses the first row of the new page once the page changes', async () => {
+      const state = reactive({ page: 1 });
+      const { el } = mount({
+        items: many,
+        get page() {
+          return state.page;
+        },
+        'onUpdate:page': () => {},
+      });
+      [...footer(el).querySelectorAll('button')].find((b) => b.getAttribute('aria-label') === 'Next page').click();
+      state.page = 2;
+      await nextTick();
+      await nextTick();
+      expect(codes(el)[0]).toBe('R-11');
+      expect(document.activeElement).toBe(bodyRows(el)[0]);
+      expect(bodyRows(el)[0].getAttribute('tabindex')).toBe('0');
+    });
+  });
 });
