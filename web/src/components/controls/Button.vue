@@ -124,7 +124,7 @@ const sizeClasses = {
 }
 .button-icon.button-x-small {
   padding: 2px;
-  border-radius: 7px;
+  border-radius: var(--radius-icon-xs);
 }
 .button-icon.button-small {
   padding: 4px;

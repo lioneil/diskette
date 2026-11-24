@@ -7,7 +7,7 @@ import { useLiveUpdates } from '@/composables/useLiveUpdates.js';
 import { useLivePulse } from '@/composables/useLivePulse.js';
 
 /**
- * A round status light in the app bar: green with a radio tower while the live connection is up, red with an unplugged cable
+ * A rounded square status light in the app bar: green with a radio tower while the live connection is up, red with an unplugged cable
  * while it is down. It pulses when an update arrives.
  */
 const { isConnected } = useLiveUpdates();
@@ -20,7 +20,7 @@ const { isRinging } = useLivePulse();
     tag="span"
     :color="isConnected ? 'success' : 'error'"
     variant="soft"
-    rounded="pill"
+    rounded="icon-x-small"
     :class="['live-status', { 'live-status-pulse': isRinging }]"
     role="status"
     :aria-label="isConnected ? 'Live' : 'Offline'"
@@ -36,9 +36,8 @@ const { isRinging } = useLivePulse();
 <style scoped>
 .live-status {
   display: inline-block;
-  width: 28px;
-  height: 28px;
-  margin-right: 4px;
+  width: 24px;
+  height: 24px;
   color: var(--color-label);
   cursor: default;
 }
@@ -71,12 +70,6 @@ const { isRinging } = useLivePulse();
   }
   100% {
     box-shadow: 0 0 0 6px transparent;
-  }
-}
-
-@media (max-width: 760px) {
-  .live-status {
-    margin-right: 0;
   }
 }
 </style>
