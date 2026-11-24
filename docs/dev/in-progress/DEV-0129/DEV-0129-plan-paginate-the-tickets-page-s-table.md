@@ -114,8 +114,8 @@ A static mockup of the table's footer that the user approves before any footer U
 - Consumes: the Tickets page mockup at `/storage/development/lioneil/diskette/docs/dev/done/DEV-0086/progress/mockup/` (`index.html` and `styles/` with `imago-tokens.css`, `mockup.css`, `tickets.css`), which draws the Tickets page's header and table at 1440 px and 390 px in both themes.
 - Produces: a mockup the user approves, with a note under the frame naming what to look at.
 
-- [ ] **Step 1: Copy the base.** Copy the DEV-0086 mockup folder to `/storage/development/lioneil/diskette/docs/dev/in-progress/DEV-0129/progress/mockup/` without its `.png` files, and read its `index.html` whole.
-- [ ] **Step 2: Draw the footer.** A subagent (Sonnet) builds it from the brief in this step and writes its report to `/storage/development/lioneil/diskette/docs/sdd/DEV-0129-mockup-report.md`. The brief states:
+- [x] **Step 1: Copy the base.** Copy the DEV-0086 mockup folder to `/storage/development/lioneil/diskette/docs/dev/in-progress/DEV-0129/progress/mockup/` without its `.png` files, and read its `index.html` whole.
+- [x] **Step 2: Draw the footer.** A subagent (Sonnet) builds it from the brief in this step and writes its report to `/storage/development/lioneil/diskette/docs/sdd/DEV-0129-mockup-report.md`. The brief states:
   - Today's page: the header and the table as the built Tickets page draws them today, with no count in the header. Run the built board to compare: from `/storage/development/lioneil/diskette`, build with `cd web`, `npm run build`, `cd ..`, `go build -o /tmp/diskette ./cmd/diskette`, then in a scratch copy (`rm -rf /tmp/pagination-mockup`, `mkdir /tmp/pagination-mockup`, `cp -a .diskette docs /tmp/pagination-mockup/`, `cd /tmp/pagination-mockup`) run `/tmp/diskette serve --port 7770` in the foreground, open `http://127.0.0.1:7770/tickets`, and stop the server before finishing. Where the DEV-0086 mockup differs from the built page above the table, the built page wins.
   - The footer, inside the table's bordered card under the last row, separated by the row border: at 1440 px one line with the Rows per page menu at the start (the label "Rows per page" beside a small select showing "50" with the chevron), the range "51 to 100 of 183" in the dim text, and at the end the page buttons: Previous (chevron left, icon only), "1 2 3 4" with page 2 current, Next (chevron right, icon only). The current page has a filled look from the board's tokens (the accent or the selected surface), the others the ghost button look; Previous and Next are disabled on the first and the last page.
   - At 390 px two lines: the Rows per page menu and the range on the first; Previous, "Page 2 of 4" and Next on the second, centered or spread as reads best. No sideways scroll.
@@ -123,15 +123,15 @@ A static mockup of the table's footer that the user approves before any footer U
   - The rows shown follow the page: 50 rows from this repository's tickets (`diskette list --json` from `/storage/development/lioneil/diskette`), the next 50 on page 2.
   - The note under the frame: what to look at (the footer's line at 1440 px, the two lines at 390 px, the current page's look, the disabled ends, the menu, both themes) and the one open choice: the current page's look, filled with the accent or with the selected surface.
   - Checks: Playwright from `/storage/development/codrasil/itinerarium/node_modules/playwright-core` with the cached Chromium in `~/.cache/ms-playwright`, from `file://`, at 1440 and 390 in both themes and every Page, Data and State value: no console errors, and `scrollWidth` equal to the frame's width at 390. The agent looks at the 1440 light page 2, 1440 dark 500-ticket page 5 and 390 dark page 2 screenshots itself and fixes what looks wrong. No git commit; edit nothing outside the mockup folder and the report.
-- [ ] **Step 3: Read the report and the screenshots,** fix what the report flags, and show the user the path `/storage/development/lioneil/diskette/docs/dev/in-progress/DEV-0129/progress/mockup/index.html`.
-- [ ] **Step 4: Rounds with the user.** Each correction is one change, one line back, then wait (the fast tuning loop). Every visible decision the user makes is recorded in the spec's Decisions or Amendments.
-- [ ] **Step 5: Record the approval.** Add the line `Mockup approved <date>: progress/mockup/index.html beside this file.` under the spec's title, and commit the spec with `docs: record the DEV-0129 mockup approval`.
+- [x] **Step 3: Read the report and the screenshots,** fix what the report flags, and show the user the path `/storage/development/lioneil/diskette/docs/dev/in-progress/DEV-0129/progress/mockup/index.html`.
+- [x] **Step 4: Rounds with the user.** Each correction is one change, one line back, then wait (the fast tuning loop). Every visible decision the user makes is recorded in the spec's Decisions or Amendments.
+- [x] **Step 5: Record the approval.** Add the line `Mockup approved <date>: progress/mockup/index.html beside this file.` under the spec's title, and commit the spec with `docs: record the DEV-0129 mockup approval`.
 
 ### Testing
 
-- [ ] **Unit** · N/A: a static design file.
-- [ ] **Feature** · N/A: a static design file.
-- [ ] **Verification** · The user approved the mockup, and the spec's title line records the date.
+- [x] **Unit** · N/A: a static design file.
+- [x] **Feature** · N/A: a static design file.
+- [x] **Verification** · The user approved the mockup, and the spec's title line records the date. Approved 2026-11-24.
 
 ##### Manual *(covers no VP: the mockup is the design gate before VP-1, VP-6 and VP-7)*
 

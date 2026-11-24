@@ -1,5 +1,7 @@
 # Paginate the Tickets page's table
 
+Mockup approved 2026-11-24: progress/mockup/index.html beside this file.
+
 The Tickets page's table shows one page of tickets at a time, 50 by default. A footer under the table shows the range of the rows shown ("51 to 100 of 128"), a Rows per page menu (25, 50 or 100, kept in this browser) and Previous, page number and Next buttons. The page number is in the address (`/tickets?page=3`), so a reload, the browser's Back, a shared link and opening and closing a ticket keep it. A new search, filter, sort, Show archived or page size starts again from page 1, and a live update keeps the page unless it no longer exists. The paging belongs to `DataTable`, so every later table can page by setting two props, and the Planning page's groups (DEV-0132) reuse the address handling.
 
 ## Decisions
@@ -13,7 +15,7 @@ The Tickets page's table shows one page of tickets at a time, 50 by default. A f
 - **The page size is kept with the rest of the view.** `itemsPerPage` joins the object under `diskette.tickets.view`, beside the filters, the sort and Show archived. A new `PREFERENCES` key was rejected: the view's object already holds the table's sort.
 - **At most seven page slots.** With more than seven pages, the buttons are the first page, the last page and the current page with its neighbours, with an ellipsis for each gap, and always seven slots so the buttons never shift: "1 2 3 4 5 … 12", "1 … 4 5 6 … 12", "1 … 8 9 10 11 12".
 - **The phone footer keeps the range.** At 760 px and narrower the footer's first line holds the Rows per page menu and the range, and its second line Previous, "Page 2 of 3" and Next. The ticket put the menu alone on its line; the range moves up beside it so the page's only count stays on a phone. The user approved this on 2026-11-24.
-- **A mockup first.** A static mockup of the table's footer on a middle page, at 1440 px and 390 px, in both themes, is approved before the footer is built in Vue.
+- **A mockup first.** A static mockup of the table's footer on a middle page, at 1440 px and 390 px, in both themes, is approved before the footer is built in Vue. The user approved it on 2026-11-24 with the current page button filled with the accent color, Previous and Next as icon buttons, and the footer inside the table's card under the last row.
 
 ## User Stories
 
