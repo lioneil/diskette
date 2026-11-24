@@ -53,8 +53,6 @@ type Config struct {
 	Workflow   Workflow `yaml:"workflow"`
 	Types      []string `yaml:"types"`
 	LocalKinds []string `yaml:"local_kinds"`
-	// Sprints is the sprints key, nil when config.yml has none.
-	Sprints *bool `yaml:"-"`
 	// Team is read from team.yml, not config.yml.
 	Team []Member `yaml:"-"`
 
@@ -80,9 +78,6 @@ func (c *Config) IsResolved(name string) bool { return slices.Contains(c.Workflo
 func (c *Config) IsHidden(name string) bool   { return slices.Contains(c.Workflow.Hidden, name) }
 func (c *Config) IsStarted(name string) bool  { return slices.Contains(c.StartedColumns(), name) }
 func (c *Config) HasType(name string) bool    { return slices.Contains(c.Types, name) }
-
-// UsesSprints reports whether the project uses sprints: true unless config.yml sets sprints to false.
-func (c *Config) UsesSprints() bool { return c.Sprints == nil || *c.Sprints }
 
 // Keys returns project.keys when it is set, else project.key alone.
 func (c *Config) Keys() []string {
@@ -170,16 +165,10 @@ func Load(dir string) (*Config, error) {
 	if _, ok := keys["team"]; ok {
 		return nil, fail.New(fail.Validation, "config.yml team: the team lives in "+TeamFile, "move the team: list to "+TeamFile)
 	}
-	sprints, err := sprintsValue(data)
-	if err != nil {
-		return nil, err
-	}
-	if sprints != nil {
-		var b bool
-		if err := sprints.Decode(&b); err != nil {
-			return nil, fail.New(fail.Validation, "config.yml sprints: must be true or false", "")
+	if n, ok := keys["sprints"]; ok {
+		if err := checkSprints(&n); err != nil {
+			return nil, err
 		}
-		c.Sprints = &b
 	}
 	c.Dir = dir
 	_, team, err := readTeam(dir)
@@ -526,22 +515,23 @@ func sprintsValue(data []byte) (*yaml.Node, error) {
 	if !ok {
 		return nil, nil
 	}
-	if n.Kind != yaml.ScalarNode || n.ShortTag() != "!!bool" {
-		return nil, fail.New(fail.Validation, "config.yml sprints: must be true or false", "")
+	if err := checkSprints(&n); err != nil {
+		return nil, err
 	}
 	return &n, nil
 }
 
-// sprintsOf decodes the sprints node, true when the key is missing.
-func sprintsOf(n *yaml.Node) (bool, error) {
-	if n == nil {
-		return true, nil
+// checkSprints refuses a sprints node that is not a boolean.
+func checkSprints(n *yaml.Node) error {
+	if n.Kind != yaml.ScalarNode || n.ShortTag() != "!!bool" {
+		return fail.New(fail.Validation, "config.yml sprints: must be true or false", "")
 	}
-	var b bool
-	if err := n.Decode(&b); err != nil {
-		return false, fail.New(fail.Validation, "config.yml sprints: must be true or false", "")
-	}
-	return b, nil
+	return nil
+}
+
+// sprintsOf reads the sprints node, true when the key is missing. A node from sprintsValue is a boolean scalar.
+func sprintsOf(n *yaml.Node) bool {
+	return n == nil || strings.EqualFold(n.Value, "true")
 }
 
 // ReadSprints returns the sprints setting in dir's config.yml, true when the key is missing.
@@ -554,7 +544,7 @@ func ReadSprints(dir string) (bool, error) {
 	if err != nil {
 		return false, err
 	}
-	return sprintsOf(n)
+	return sprintsOf(n), nil
 }
 
 // SetSprints sets the sprints key in dir's config.yml by editing the bytes of that one value, or by appending the
@@ -576,16 +566,16 @@ func SetSprints(dir string, on bool) error {
 		if on {
 			return nil
 		}
+		eol := "\n"
+		if i := bytes.LastIndexByte(data, '\n'); i > 0 && data[i-1] == '\r' {
+			eol = "\r\n"
+		}
 		if len(data) > 0 && data[len(data)-1] != '\n' {
-			data = append(data, '\n')
+			data = append(data, eol...)
 		}
-		out = slices.Concat(data, []byte("sprints: "+value+"\n"))
+		out = slices.Concat(data, []byte("sprints: "+value+eol))
 	} else {
-		current, err := sprintsOf(n)
-		if err != nil {
-			return err
-		}
-		if current == on {
+		if sprintsOf(n) == on {
 			return nil
 		}
 		// Column counts characters; the text before a top-level value is the ASCII key, and the check below refuses
@@ -600,8 +590,8 @@ func SetSprints(dir string, on bool) error {
 	if err != nil {
 		return err
 	}
-	if got, err := sprintsOf(check); err != nil || got != on {
-		return fail.New(fail.Validation, "config.yml sprints: cannot be changed in place", "set sprints: "+value+" in "+File+" by hand")
+	if sprintsOf(check) != on {
+		return fail.New(fail.Validation, "config.yml sprints: cannot be added to this file", "set sprints: "+value+" in "+File+" by hand")
 	}
 	_, err = store.Write(file, out, "")
 	return err

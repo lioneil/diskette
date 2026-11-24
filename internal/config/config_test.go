@@ -460,9 +460,8 @@ func TestASprintsKeyThatIsMissingReadsOn(t *testing.T) {
 	if _, err := Init(dir, "ABC", "demo"); err != nil {
 		t.Fatal(err)
 	}
-	cfg, err := Load(dir)
-	if err != nil || !cfg.UsesSprints() {
-		t.Fatalf("Load: got %v, %v", cfg, err)
+	if _, err := Load(dir); err != nil {
+		t.Fatalf("Load: %v", err)
 	}
 	if on, err := ReadSprints(dir); err != nil || !on {
 		t.Errorf("ReadSprints: got %v, %v", on, err)
@@ -486,9 +485,8 @@ func TestASprintsValueThatIsNotABooleanRefusesToLoad(t *testing.T) {
 func TestLoadReadsASprintsValue(t *testing.T) {
 	for line, want := range map[string]bool{"sprints: false": false, "sprints: true": true} {
 		dir := writeProject(t, minimalConfig+line+"\n", "")
-		cfg, err := Load(dir)
-		if err != nil || cfg.UsesSprints() != want || cfg.Sprints == nil {
-			t.Errorf("Load %q: got %+v, %v", line, cfg, err)
+		if _, err := Load(dir); err != nil {
+			t.Errorf("Load %q: %v", line, err)
 		}
 		if on, err := ReadSprints(dir); err != nil || on != want {
 			t.Errorf("ReadSprints %q: got %v, %v", line, on, err)
@@ -621,6 +619,32 @@ func TestSetSprintsRefusesANonBooleanValueWithoutWriting(t *testing.T) {
 	}
 	if got, _ := os.ReadFile(filepath.Join(dir, File)); string(got) != src {
 		t.Errorf("file changed: %q", got)
+	}
+}
+
+func TestSetSprintsRefusesAFileItCannotAppendTo(t *testing.T) {
+	src := minimalConfig + "...\n"
+	dir := writeProject(t, src, "")
+	err := SetSprints(dir, false)
+	if !refusesWith(err, "config.yml sprints: cannot be added to this file") || !strings.Contains(fail.As(err).Hint, "set sprints: false in .diskette/config.yml by hand") {
+		t.Errorf("got %v", err)
+	}
+	if got, _ := os.ReadFile(filepath.Join(dir, File)); string(got) != src {
+		t.Errorf("file changed: %q", got)
+	}
+}
+
+func TestSetSprintsAppendsWithTheFilesLineEndings(t *testing.T) {
+	crlf := strings.ReplaceAll(minimalConfig, "\n", "\r\n")
+	for name, src := range map[string]string{"ends in a line ending": crlf, "lacks the last line ending": strings.TrimSuffix(crlf, "\r\n")} {
+		dir := writeProject(t, src, "")
+		if err := SetSprints(dir, false); err != nil {
+			t.Fatalf("%s: %v", name, err)
+		}
+		want := crlf + "sprints: false\r\n"
+		if got, _ := os.ReadFile(filepath.Join(dir, File)); string(got) != want {
+			t.Errorf("%s: got %q, want %q", name, got, want)
+		}
 	}
 }
 
