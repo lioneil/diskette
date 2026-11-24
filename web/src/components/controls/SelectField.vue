@@ -59,6 +59,7 @@ const { describedBy, showsHint } = useDescribedBy({ hintId, hasHint, errorId, is
 <template>
   <Grid
     gap="x-small"
+    :template="props.inline ? 'auto auto' : ''"
     v-bind="rootAttrs"
     :class="['select-field', { 'select-field-invalid': isInvalid, 'select-field-inline': props.inline }]"
   >
@@ -115,7 +116,6 @@ const { describedBy, showsHint } = useDescribedBy({ hintId, hasHint, errorId, is
 }
 
 .select-field-inline {
-  grid-auto-flow: column;
   align-items: center;
   justify-content: start;
 }

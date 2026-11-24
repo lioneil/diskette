@@ -35,26 +35,22 @@ const { range, length, sizeItems, setPage, setItemsPerPage } = useDataTableFoote
 </script>
 
 <template>
-  <Flex align="center" wrap gap="small" class="data-table-footer">
-    <SelectField
-      label="Rows per page"
-      name="Rows per page"
-      inline
-      size="small"
-      hide-details
-      :items="sizeItems"
-      :value="String(props.itemsPerPage)"
-      @pick="setItemsPerPage"
-      @step="setItemsPerPage"
-    />
-    <Block tag="span" class="data-table-footer-range">{{ range }}</Block>
-    <Pagination
-      v-if="length > 1"
-      class="data-table-footer-pagination"
-      :model-value="props.page"
-      :length="length"
-      @update:model-value="setPage"
-    />
+  <Flex align="center" justify="space-between" wrap gap="small" class="data-table-footer">
+    <Flex align="center" gap="x-large" class="data-table-footer-summary">
+      <SelectField
+        label="Rows per page"
+        name="Rows per page"
+        inline
+        size="small"
+        hide-details
+        :items="sizeItems"
+        :value="String(props.itemsPerPage)"
+        @pick="setItemsPerPage"
+        @step="setItemsPerPage"
+      />
+      <Block tag="span" class="data-table-footer-range">{{ range }}</Block>
+    </Flex>
+    <Pagination v-if="length > 1" :model-value="props.page" :length="length" @update:model-value="setPage" />
   </Flex>
 </template>
 
@@ -63,7 +59,6 @@ const { range, length, sizeItems, setPage, setItemsPerPage } = useDataTableFoote
   min-height: 52px;
   padding: var(--space-2) var(--space-4);
   border-top: 1px solid var(--border);
-  column-gap: var(--space-5);
   color: var(--text-dim);
   font-size: var(--fs-md);
   font-variant-numeric: tabular-nums;
@@ -71,19 +66,13 @@ const { range, length, sizeItems, setPage, setItemsPerPage } = useDataTableFoote
 .data-table-footer-range {
   white-space: nowrap;
 }
-.data-table-footer-pagination {
-  margin-left: auto;
-}
 @media (max-width: 760px) {
   .data-table-footer {
-    padding: var(--space-2) var(--space-3) 10px;
-    column-gap: var(--space-3);
+    padding: var(--space-2) var(--space-3);
   }
-  .data-table-footer-range {
-    margin-left: auto;
-  }
-  .data-table-footer-pagination {
-    margin-left: 0;
+  .data-table-footer-summary {
+    width: 100%;
+    justify-content: space-between;
   }
 }
 </style>
