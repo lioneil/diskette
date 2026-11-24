@@ -82,4 +82,14 @@ describe('BoardSprintBanner', () => {
     const { toasts } = useToast();
     await vi.waitFor(() => expect(JSON.stringify(toasts.value)).toContain(COPY));
   });
+
+  it('sends one save when Turn off sprints is pressed twice', async () => {
+    await mount();
+    press('Turn off sprints');
+    press('Turn off sprints');
+    await nextTick();
+    await vi.waitFor(() => expect(meta.value.sprints).toBe(false));
+    expect(api.updateSettings).toHaveBeenCalledTimes(1);
+    expect(api.updateSettings).toHaveBeenCalledWith({ sprints: false });
+  });
 });

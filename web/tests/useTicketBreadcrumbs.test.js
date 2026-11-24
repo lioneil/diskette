@@ -8,6 +8,9 @@ const calls = vi.hoisted(() => ({
   pick: vi.fn(),
   step: vi.fn(),
   flushStep: vi.fn(),
+  active: {
+    value: { code: 'SPRINT-0004', name: 'Epics, Planning filters and the last of the migration', state: 'active' },
+  },
 }));
 vi.mock('@/composables/useBoard.js', () => ({
   useBoard: () => ({
@@ -31,9 +34,7 @@ vi.mock('@/composables/useSprints.js', () => ({
         { code: 'SPRINT-0003', name: 'Style guide migration', state: 'closed' },
       ],
     },
-    active: {
-      value: { code: 'SPRINT-0004', name: 'Epics, Planning filters and the last of the migration', state: 'active' },
-    },
+    active: calls.active,
     loadSprints: () => {},
   }),
 }));
@@ -125,6 +126,18 @@ describe('the breadcrumbs', () => {
   it('lists no Show item for a sprint that is not active or for no sprint', () => {
     for (const sprint of ['SPRINT-0005', 'SPRINT-0003', undefined]) {
       expect(setup({ sprint }).menus.value.sprint.every((i) => i.key !== '#board')).toBe(true);
+    }
+  });
+
+  it('lists no Show item and links the crumb to Planning before the sprints load', () => {
+    const loaded = calls.active.value;
+    calls.active.value = null;
+    try {
+      const { menus, sprint } = setup({ sprint: 'SPRINT-0004' });
+      expect(menus.value.sprint.every((i) => i.key !== '#board')).toBe(true);
+      expect(sprint.value.link).toBe('/planning');
+    } finally {
+      calls.active.value = loaded;
     }
   });
 
