@@ -60,6 +60,16 @@ describe('the shortcut table', () => {
     ]);
   });
 
+  it('words the filter rows without the Planning page while sprints are off', () => {
+    const labels = visibleGroups(true, false)[0].rows.map((r) => r.label);
+    expect(labels).toContain('Filter the board or the Tickets page');
+    expect(labels).toContain('Clear the filter on the board or the Tickets page');
+    expect(labels.join('|')).not.toContain('Planning');
+    expect(visibleGroups(true, true)[0].rows.map((r) => r.label)).toContain(
+      'Filter the board, the Planning page or the Tickets page',
+    );
+  });
+
   it('leaves the write rows out for a viewer without write access', () => {
     const labels = visibleGroups(false)[0].rows.map((r) => r.label);
     expect(labels).not.toContain('New ticket');
@@ -105,6 +115,31 @@ describe('the shortcut table', () => {
   it('lists the row for a writer only', () => {
     expect(visibleGroups(true)[3].rows.map((r) => r.label)).toContain('New ticket in this epic');
     expect(visibleGroups(false)[3].rows.map((r) => r.label)).not.toContain('New ticket in this epic');
+  });
+
+  it('leaves out the sprint rows while sprints are off', () => {
+    const groups = visibleGroups(true, false);
+    expect(groups.map((g) => g.title)).toEqual(['On the board', 'Go to', 'In the ticket drawer']);
+    expect(groups[1].rows.map((r) => r.label)).toEqual(['Open Tickets', 'Open the board']);
+    expect(groups[2].rows.map((r) => r.label)).not.toContain('Change the sprint');
+  });
+
+  it('keeps every row with sprints on or no second argument', () => {
+    for (const groups of [visibleGroups(true), visibleGroups(true, true)]) {
+      expect(groups.map((g) => g.title)).toEqual([
+        'On the board',
+        'Go to',
+        'On the Planning page',
+        'In the ticket drawer',
+      ]);
+      expect(groups[3].rows).toHaveLength(17);
+    }
+  });
+
+  it('drops write rows and sprint rows together', () => {
+    const groups = visibleGroups(false, false);
+    expect(groups.flatMap((g) => g.rows.map((r) => r.label))).not.toContain('Change the sprint');
+    expect(groups.map((g) => g.title)).not.toContain('On the Planning page');
   });
 
   it('lists the groups in the order the modal shows them', () => {

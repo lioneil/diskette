@@ -155,8 +155,14 @@ type Meta struct {
 	Team     []Member `json:"team"`
 	Me       *Me      `json:"me"`
 	DocKinds []string `json:"doc_kinds"`
+	Sprints  bool     `json:"sprints"`
 	CanWrite bool     `json:"can_write"`
 	Today    string   `json:"today"`
+}
+
+// Settings is the project settings a client can change.
+type Settings struct {
+	Sprints bool `json:"sprints"`
 }
 
 // Event is one live update of a ticket or a sprint file: Kind is added, updated, removed or moved, and Hash is empty

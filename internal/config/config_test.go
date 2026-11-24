@@ -8,6 +8,7 @@ import (
 	"slices"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/lioneil/diskette/internal/fail"
 )
@@ -452,4 +453,206 @@ func TestInitRefusesSprintAsAKeyBeforeWriting(t *testing.T) {
 	if _, err := os.Stat(filepath.Join(dir, ".diskette")); !os.IsNotExist(err) {
 		t.Error(".diskette exists after a refused init")
 	}
+}
+
+func TestASprintsKeyThatIsMissingReadsOn(t *testing.T) {
+	dir := t.TempDir()
+	if _, err := Init(dir, "ABC", "demo"); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := Load(dir); err != nil {
+		t.Fatalf("Load: %v", err)
+	}
+	if on, err := ReadSprints(dir); err != nil || !on {
+		t.Errorf("ReadSprints: got %v, %v", on, err)
+	}
+}
+
+func TestASprintsValueThatIsNotABooleanRefusesToLoad(t *testing.T) {
+	for _, line := range []string{"sprints: yes", `sprints: "false"`, "sprints:", "sprints: [true]"} {
+		dir := writeProject(t, minimalConfig+line+"\n", "")
+		_, err := Load(dir)
+		if !refusesWith(err, "config.yml sprints: must be true or false") {
+			t.Errorf("Load %q: got %v", line, err)
+		}
+		_, err = ReadSprints(dir)
+		if !refusesWith(err, "config.yml sprints: must be true or false") {
+			t.Errorf("ReadSprints %q: got %v", line, err)
+		}
+	}
+}
+
+func TestLoadReadsASprintsValue(t *testing.T) {
+	for line, want := range map[string]bool{"sprints: false": false, "sprints: true": true} {
+		dir := writeProject(t, minimalConfig+line+"\n", "")
+		if _, err := Load(dir); err != nil {
+			t.Errorf("Load %q: %v", line, err)
+		}
+		if on, err := ReadSprints(dir); err != nil || on != want {
+			t.Errorf("ReadSprints %q: got %v, %v", line, on, err)
+		}
+	}
+}
+
+func TestSetSprintsAppendsTheKey(t *testing.T) {
+	dir := t.TempDir()
+	if _, err := Init(dir, "ABC", "demo"); err != nil {
+		t.Fatal(err)
+	}
+	file := filepath.Join(dir, File)
+	old, err := os.ReadFile(file)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := SetSprints(dir, false); err != nil {
+		t.Fatal(err)
+	}
+	got, _ := os.ReadFile(file)
+	if want := string(old) + "sprints: false\n"; string(got) != want {
+		t.Errorf("got %q, want %q", got, want)
+	}
+
+	trimmed := strings.TrimSuffix(string(old), "\n")
+	if err := os.WriteFile(file, []byte(trimmed), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if err := SetSprints(dir, false); err != nil {
+		t.Fatal(err)
+	}
+	got, _ = os.ReadFile(file)
+	if want := trimmed + "\nsprints: false\n"; string(got) != want {
+		t.Errorf("without a trailing newline: got %q, want %q", got, want)
+	}
+}
+
+func TestSetSprintsChangesOnlyTheValue(t *testing.T) {
+	const handWritten = "# my project\n" +
+		"project: {key: ABC, name: demo}\n" +
+		"root: docs/dev\n" +
+		"workflow:\n" +
+		"    columns:\n" +
+		"        - backlog\n" +
+		"        - archived\n" +
+		"    resolved: [archived]\n" +
+		"types:   [task]\n" +
+		"name: \"quoted\"\n" +
+		"sprints: true   # off for kanban\n" +
+		"local_kinds:\n" +
+		"    - progress   # kept\n" +
+		"last: end"
+	dir := writeProject(t, handWritten, "")
+	if err := SetSprints(dir, false); err != nil {
+		t.Fatal(err)
+	}
+	got, _ := os.ReadFile(filepath.Join(dir, File))
+	want := strings.Replace(handWritten, "sprints: true ", "sprints: false ", 1)
+	if string(got) != want {
+		t.Errorf("got %q, want %q", got, want)
+	}
+	if on, err := ReadSprints(dir); err != nil || on {
+		t.Errorf("ReadSprints: got %v, %v", on, err)
+	}
+	if err := SetSprints(dir, true); err != nil {
+		t.Fatal(err)
+	}
+	got, _ = os.ReadFile(filepath.Join(dir, File))
+	if string(got) != handWritten {
+		t.Errorf("turned back on: got %q, want %q", got, handWritten)
+	}
+}
+
+func TestSetSprintsLeavesAMatchingValueUnwritten(t *testing.T) {
+	dir := writeProject(t, minimalConfig+"sprints: false\n", "")
+	file := filepath.Join(dir, File)
+	past := time.Date(2020, 1, 2, 3, 4, 5, 0, time.UTC)
+	if err := os.Chtimes(file, past, past); err != nil {
+		t.Fatal(err)
+	}
+	if err := SetSprints(dir, false); err != nil {
+		t.Fatal(err)
+	}
+	info, _ := os.Stat(file)
+	got, _ := os.ReadFile(file)
+	if string(got) != minimalConfig+"sprints: false\n" || !info.ModTime().Equal(past) {
+		t.Errorf("file was written: %q, mtime %v", got, info.ModTime())
+	}
+}
+
+func TestSetSprintsOnLeavesAFileWithNoKeyUnwritten(t *testing.T) {
+	dir := t.TempDir()
+	if _, err := Init(dir, "DEV", "Dev"); err != nil {
+		t.Fatal(err)
+	}
+	file := filepath.Join(dir, File)
+	before, _ := os.ReadFile(file)
+	past := time.Date(2020, 1, 2, 3, 4, 5, 0, time.UTC)
+	if err := os.Chtimes(file, past, past); err != nil {
+		t.Fatal(err)
+	}
+	if err := SetSprints(dir, true); err != nil {
+		t.Fatal(err)
+	}
+	info, _ := os.Stat(file)
+	got, _ := os.ReadFile(file)
+	if string(got) != string(before) || !info.ModTime().Equal(past) {
+		t.Errorf("file was written: %q, mtime %v", got, info.ModTime())
+	}
+}
+
+func TestSetSprintsRefusesAValueItCannotFindInPlace(t *testing.T) {
+	src := minimalConfig + "sprints: !!bool true\n"
+	dir := writeProject(t, src, "")
+	err := SetSprints(dir, false)
+	if !refusesWith(err, "config.yml sprints: cannot be changed in place") || !strings.Contains(fail.As(err).Hint, "sprints: false") {
+		t.Errorf("got %v", err)
+	}
+	if got, _ := os.ReadFile(filepath.Join(dir, File)); string(got) != src {
+		t.Errorf("file changed: %q", got)
+	}
+}
+
+func TestSetSprintsRefusesANonBooleanValueWithoutWriting(t *testing.T) {
+	src := minimalConfig + "sprints: yes\n"
+	dir := writeProject(t, src, "")
+	if err := SetSprints(dir, false); err == nil {
+		t.Error("got nil")
+	}
+	if got, _ := os.ReadFile(filepath.Join(dir, File)); string(got) != src {
+		t.Errorf("file changed: %q", got)
+	}
+}
+
+func TestSetSprintsRefusesAFileItCannotAppendTo(t *testing.T) {
+	src := minimalConfig + "...\n"
+	dir := writeProject(t, src, "")
+	err := SetSprints(dir, false)
+	if !refusesWith(err, "config.yml sprints: cannot be added to this file") || !strings.Contains(fail.As(err).Hint, "set sprints: false in .diskette/config.yml by hand") {
+		t.Errorf("got %v", err)
+	}
+	if got, _ := os.ReadFile(filepath.Join(dir, File)); string(got) != src {
+		t.Errorf("file changed: %q", got)
+	}
+}
+
+func TestSetSprintsAppendsWithTheFilesLineEndings(t *testing.T) {
+	crlf := strings.ReplaceAll(minimalConfig, "\n", "\r\n")
+	for name, src := range map[string]string{"ends in a line ending": crlf, "lacks the last line ending": strings.TrimSuffix(crlf, "\r\n")} {
+		dir := writeProject(t, src, "")
+		if err := SetSprints(dir, false); err != nil {
+			t.Fatalf("%s: %v", name, err)
+		}
+		want := crlf + "sprints: false\r\n"
+		if got, _ := os.ReadFile(filepath.Join(dir, File)); string(got) != want {
+			t.Errorf("%s: got %q, want %q", name, got, want)
+		}
+	}
+}
+
+// refusesWith reports whether err is a validation failure with message.
+func refusesWith(err error, message string) bool {
+	if err == nil {
+		return false
+	}
+	f := fail.As(err)
+	return f.Kind == fail.Validation && f.Message == message
 }

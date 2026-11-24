@@ -14,6 +14,7 @@ import (
 	"time"
 
 	"github.com/lioneil/diskette/internal/cli"
+	"github.com/lioneil/diskette/internal/config"
 	"github.com/lioneil/diskette/internal/domain"
 	"github.com/lioneil/diskette/internal/lock"
 	"github.com/lioneil/diskette/internal/store"
@@ -155,5 +156,21 @@ func TestSprintReadsHaveTheHashOfTheFile(t *testing.T) {
 	}
 	if w := get(h, "/api/v1/sprints/SPRINT-0099"); w.Code != http.StatusNotFound || !strings.Contains(w.Body.String(), `"code":"not_found"`) {
 		t.Errorf("unknown: %d %s", w.Code, w.Body)
+	}
+}
+
+func TestMetaReportsTheSprintsSetting(t *testing.T) {
+	svc, h := openKeys(t, fstest.MapFS{})
+	for _, want := range []bool{true, false} {
+		if !want {
+			if err := config.SetSprints(svc.Config().Dir, false); err != nil {
+				t.Fatal(err)
+			}
+		}
+		w := get(h, "/api/v1/meta")
+		meta, _ := decode(t, w.Body.Bytes()).(map[string]any)
+		if w.Code != http.StatusOK || meta["sprints"] != want {
+			t.Errorf("want %v: %d %s", want, w.Code, w.Body)
+		}
 	}
 }

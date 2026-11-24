@@ -19,6 +19,7 @@ import { useSettingsModal } from '@/composables/useSettingsModal.js';
 import { useShortcutsModal } from '@/composables/useShortcutsModal.js';
 import { useSidebar } from '@/composables/useSidebar.js';
 import { useSprintDialog } from '@/composables/useSprintDialog.js';
+import { useSprintsSetting } from '@/composables/useSprintsSetting.js';
 import { useTheme } from '@/composables/useTheme.js';
 import { useTicketRoute } from '@/composables/useTicketRoute.js';
 import { useToast } from '@/composables/useToast.js';
@@ -43,6 +44,7 @@ export const useCommands = () => {
   const { canWrite } = useMeta();
   const { view } = useCurrentView();
   const { open: planSprint } = useSprintDialog();
+  const { isUsingSprints } = useSprintsSetting();
 
   // A command that changes the page closes the palette and gives focus back to where it was.
   const then = (fn) => {
@@ -70,15 +72,19 @@ export const useCommands = () => {
           router.push('/board');
         },
       },
-      {
-        label: 'Go to Planning',
-        icon: IconListTodo,
-        kbd: ['G', 'then', 'P'],
-        run: () => {
-          close({ restore: false });
-          router.push('/planning');
-        },
-      },
+      ...(isUsingSprints.value
+        ? [
+            {
+              label: 'Go to Planning',
+              icon: IconListTodo,
+              kbd: ['G', 'then', 'P'],
+              run: () => {
+                close({ restore: false });
+                router.push('/planning');
+              },
+            },
+          ]
+        : []),
       {
         label: 'Go to Tickets',
         icon: IconTable,

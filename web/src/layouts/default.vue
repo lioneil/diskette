@@ -17,12 +17,14 @@ import FadeTransition from '@/components/animations/FadeTransition.vue';
 import { useLiveUpdates } from '@/composables/useLiveUpdates.js';
 import { useOverlay } from '@/composables/useOverlay.js';
 import { useSidebar } from '@/composables/useSidebar.js';
+import { useSprintsSetting } from '@/composables/useSprintsSetting.js';
 import { useTicketRoute } from '@/composables/useTicketRoute.js';
 
 const { isOpen: ticketOpen } = useTicketRoute();
 const { isAnyOpen } = useOverlay();
 const { shown, isPhone, closeSheet } = useSidebar();
 const { isConnected, retry } = useLiveUpdates();
+const { isUsingSprints } = useSprintsSetting();
 </script>
 
 <template>
@@ -35,7 +37,7 @@ const { isConnected, retry } = useLiveUpdates();
       <CommandPaletteTrigger />
       <template #append>
         <ReadOnlyBadge />
-        <SprintChip />
+        <SprintChip v-if="isUsingSprints" />
         <LiveStatus />
         <ShortcutsTrigger />
         <SettingsTrigger />

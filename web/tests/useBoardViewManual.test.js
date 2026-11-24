@@ -25,6 +25,20 @@ describe('the Planning order', () => {
     localStorage.clear();
   });
 
+  it('names the manual sort Board order while sprints are off', async () => {
+    localStorage.setItem('diskette.board.view', JSON.stringify({ sort: { field: 'manual' } }));
+    await load();
+    const { useMeta } = await import('@/composables/useMeta.js');
+    const { useBoardSort } = await import('@/composables/useBoardSort.js');
+    const sort = useBoardSort();
+    useMeta().meta.value.sprints = false;
+    expect(sort.sortItems.value.find((s) => s.key === 'manual').label).toBe('Board order');
+    expect(sort.sortLabel.value).toBe('Board order');
+    useMeta().meta.value.sprints = true;
+    expect(sort.sortLabel.value).toBe('Planning order');
+    localStorage.clear();
+  });
+
   it('lists a lane by rank, whatever order the server sent', async () => {
     const view = await load();
     view.sort.field = 'manual';

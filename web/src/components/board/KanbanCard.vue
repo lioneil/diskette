@@ -24,6 +24,7 @@ import { useComponentElement } from '@/composables/useComponentElement.js';
 import { useContextMenu } from '@/composables/useContextMenu.js';
 import { useFormat } from '@/composables/useFormat.js';
 import { useLongPress } from '@/composables/useLongPress.js';
+import { useSprintsSetting } from '@/composables/useSprintsSetting.js';
 import { useTicketContextMenu } from '@/composables/useTicketContextMenu.js';
 import { useTicketRoute } from '@/composables/useTicketRoute.js';
 
@@ -34,6 +35,7 @@ const props = defineProps({
 
 const { code } = useTicketRoute();
 const { cap, count } = useFormat();
+const { isUsingSprints } = useSprintsSetting();
 const { name } = useAvatar(() => props.ticket.assignee);
 
 const cardRef = useTemplateRef('card');
@@ -85,7 +87,7 @@ const pointsLabel = computed(() => count(props.ticket.points, 'point'));
           <Flex tag="span" align="center" gap="default" class="kanban-card-stats">
             <PriorityMark :level="ticket.priority" :label="ticket.priority" />
             <Flex
-              v-if="ticket.sprint"
+              v-if="ticket.sprint && isUsingSprints"
               tag="span"
               align="center"
               gap="x-small"

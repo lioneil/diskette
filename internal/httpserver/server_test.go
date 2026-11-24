@@ -117,7 +117,7 @@ func TestMetaDescribesTheProject(t *testing.T) {
 	columns := `[{"name":"backlog","resolved":false,"hidden":false,"started":false},{"name":"todo","resolved":false,"hidden":false,"started":false},{"name":"in-progress","resolved":false,"hidden":false,"started":true},{"name":"review","resolved":false,"hidden":false,"started":true},{"name":"done","resolved":true,"hidden":false,"started":false},{"name":"archived","resolved":true,"hidden":true,"started":false}]`
 	head := `{"name":"Shop","key":"ABC","keys":["ABC"],"dir":` + strconv.Quote(svc.Config().Dir) + `,"columns":`
 	w := get(h, "/api/v1/meta")
-	want := head + columns + `,"team":[{"handle":"ada","name":"Ada Lovelace"}],"me":null,"doc_kinds":[],"can_write":true,"today":"2026-11-03"}` + "\n"
+	want := head + columns + `,"team":[{"handle":"ada","name":"Ada Lovelace"}],"me":null,"doc_kinds":[],"sprints":true,"can_write":true,"today":"2026-11-03"}` + "\n"
 	if w.Code != http.StatusOK || w.Header().Get("Content-Type") != "application/json" || w.Body.String() != want {
 		t.Fatalf("no handle: %d %q\n%s", w.Code, w.Header().Get("Content-Type"), w.Body)
 	}
@@ -125,7 +125,7 @@ func TestMetaDescribesTheProject(t *testing.T) {
 		t.Fatal(err)
 	}
 	w = get(h, "/api/v1/meta")
-	want = head + columns + `,"team":[{"handle":"ada","name":"Ada Lovelace"}],"me":{"handle":"ada","name":"Ada Lovelace","source":"set"},"doc_kinds":[],"can_write":true,"today":"2026-11-03"}` + "\n"
+	want = head + columns + `,"team":[{"handle":"ada","name":"Ada Lovelace"}],"me":{"handle":"ada","name":"Ada Lovelace","source":"set"},"doc_kinds":[],"sprints":true,"can_write":true,"today":"2026-11-03"}` + "\n"
 	if w.Body.String() != want {
 		t.Errorf("with a handle:\n%s", w.Body)
 	}

@@ -1,11 +1,13 @@
 // Every keyboard shortcut on the board, as data. The Keyboard shortcuts modal lists them from here and the key handlers
 // look them up here, so the list always says what the keys do. Each group has a scope and a title. Each row has the
 // keys the modal shows ('Mod' is Ctrl, or the Command key on a Mac; 'to' is a word between two keys), its label, and
-// write: true when it changes tickets, so a board without write access leaves it out. A row that a handler runs also
-// has key, the KeyboardEvent.key that runs it (lowercase in a chord with Mod), mod and shift for a chord, and the name
-// of its action. Rows without an action are run by the board's own listeners and are listed for the modal only. A row
-// with a sequence (two keys, such as ['g', 'p']) is run by useShortcuts when the second key follows the first within a
-// short window.
+// write: true when it changes tickets, so a board without write access leaves it out, and sprint: true when it
+// belongs to sprints, so a project that uses no sprints leaves it out (a group with sprint: true is left out with all
+// its rows). A row with offLabel shows that label while sprints are off. A row that a handler runs also has key, the
+// KeyboardEvent.key that runs it (lowercase in a chord with Mod), mod and shift for a chord, and the name of its
+// action. Rows without an action are run by the board's own listeners and are listed for the modal only. A row with a
+// sequence (two keys, such as ['g', 'p']) is run by useShortcuts when the second key follows the first within a short
+// window.
 const GROUPS = [
   {
     scope: 'board',
@@ -14,8 +16,16 @@ const GROUPS = [
       { keys: ['Mod', 'P'], label: 'Search tickets', key: 'p', mod: true, action: 'search' },
       { keys: ['Mod', 'Shift', 'P'], label: 'Run a command', key: 'p', mod: true, shift: true, action: 'command' },
       { keys: ['Mod', ','], label: 'Open settings', key: ',', mod: true, action: 'settings' },
-      { keys: ['/'], label: 'Filter the board, the Planning page or the Tickets page' },
-      { keys: ['Esc'], label: 'Clear the filter on the board, the Planning page or the Tickets page' },
+      {
+        keys: ['/'],
+        label: 'Filter the board, the Planning page or the Tickets page',
+        offLabel: 'Filter the board or the Tickets page',
+      },
+      {
+        keys: ['Esc'],
+        label: 'Clear the filter on the board, the Planning page or the Tickets page',
+        offLabel: 'Clear the filter on the board or the Tickets page',
+      },
       { keys: ['c'], label: 'New ticket', key: 'c', action: 'newTicket', write: true },
       { keys: ['←', '↑', '↓', '→'], label: 'Move between cards' },
       { keys: ['Alt', '←', '↑', '↓', '→'], label: 'Move the focused card', write: true },
@@ -30,7 +40,7 @@ const GROUPS = [
     scope: 'go',
     title: 'Go to',
     rows: [
-      { keys: ['G', 'then', 'P'], label: 'Open Planning', sequence: ['g', 'p'], action: 'planning' },
+      { keys: ['G', 'then', 'P'], label: 'Open Planning', sequence: ['g', 'p'], action: 'planning', sprint: true },
       { keys: ['G', 'then', 'T'], label: 'Open Tickets', sequence: ['g', 't'], action: 'tickets' },
       { keys: ['G', 'then', 'B'], label: 'Open the board', sequence: ['g', 'b'], action: 'board' },
     ],
@@ -38,6 +48,7 @@ const GROUPS = [
   {
     scope: 'planning',
     title: 'On the Planning page',
+    sprint: true,
     rows: [
       { keys: ['N'], label: 'Plan a sprint', key: 'n', action: 'planSprint', write: true },
       { keys: ['Shift', 'N'], label: 'New epic', key: 'N', action: 'newEpic', write: true },
@@ -59,7 +70,7 @@ const GROUPS = [
         action: 'document',
       },
       { keys: ['E'], label: 'Edit the description', key: 'e', action: 'edit', write: true },
-      { keys: ['S'], label: 'Change the sprint', key: 's', action: 'sprint', write: true },
+      { keys: ['S'], label: 'Change the sprint', key: 's', action: 'sprint', write: true, sprint: true },
       { keys: ['Shift', 'E'], label: 'Change the epic', key: 'E', action: 'epic', write: true },
       { keys: ['T'], label: 'Change the type', key: 't', action: 'type', write: true },
       { keys: ['M'], label: 'Move to another column', key: 'm', action: 'move', write: true },
@@ -93,18 +104,29 @@ const matches = (row, e) => {
  * The shortcut table and the lookups on it.
  *
  * @returns {{
- *   visibleGroups: (canWrite: boolean) => Array<{ scope: string, title: string, rows: object[] }>,
+ *   visibleGroups: (
+ *     canWrite: boolean,
+ *     isUsingSprints?: boolean,
+ *   ) => Array<{ scope: string, title: string, rows: object[] }>,
  *   findRow: (scope: string, e: KeyboardEvent) => object | undefined,
  *   startsSequence: (e: KeyboardEvent) => boolean,
  *   findSequence: (e: KeyboardEvent) => object | undefined,
  *   isTyping: (el: Element | null) => boolean,
- * }} The groups a viewer sees (a group with no rows for them is left out), the row a key event runs, whether a key
+ * }} The groups a viewer sees (rows for sprints go while isUsingSprints is false, default true, and a group with
+ *   no rows for them is left out), the row a key event runs, whether a key
  *   event is the first key of a sequence, the sequence row a second key completes, and whether an element takes typed
  *   text.
  */
 export const useShortcutTable = () => {
-  const visibleGroups = (canWrite) =>
-    GROUPS.map((g) => ({ ...g, rows: g.rows.filter((r) => canWrite || !r.write) })).filter((g) => g.rows.length);
+  const visibleGroups = (canWrite, isUsingSprints = true) =>
+    GROUPS.filter((g) => isUsingSprints || !g.sprint)
+      .map((g) => ({
+        ...g,
+        rows: g.rows
+          .filter((r) => (canWrite || !r.write) && (isUsingSprints || !r.sprint))
+          .map((r) => (!isUsingSprints && r.offLabel ? { ...r, label: r.offLabel } : r)),
+      }))
+      .filter((g) => g.rows.length);
   const findRow = (scope, e) => GROUPS.find((g) => g.scope === scope)?.rows.find((r) => matches(r, e));
   const sequences = GROUPS.find((g) => g.scope === 'go').rows;
   const startsSequence = (e) => sequences.some((r) => matches({ key: r.sequence[0] }, e));

@@ -48,7 +48,7 @@ const page = usePageUrl([text, filters, archived]);
 const { cap, count } = useFormat();
 const { columnDot, columnTitle } = useBoard();
 const table = useTemplateRef('table');
-const { openRow, focusRow, ticket } = useTicketsTable(table);
+const { openRow, focusRow, ticket, headers } = useTicketsTable(table, HEADERS);
 
 /** Moves focus to the row of a ticket, by its code. */
 defineExpose({ focusRow });
@@ -63,7 +63,7 @@ defineExpose({ focusRow });
     caption="Tickets"
     item-value="code"
     stack
-    :headers="HEADERS"
+    :headers="headers"
     :items="rows"
     :items-per-page-options="itemsPerPageOptions"
     :loading="state === 'loading' || isArchivePending"

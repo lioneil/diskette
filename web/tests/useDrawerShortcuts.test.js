@@ -2,7 +2,8 @@
 import { effectScope, ref } from 'vue';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-const board = vi.hoisted(() => ({
+const board = await vi.hoisted(async () => ({
+  meta: (await import('vue')).ref({ sprints: true }),
   tickets: null,
   viewColumns: null,
   canWrite: null,
@@ -12,7 +13,7 @@ const board = vi.hoisted(() => ({
 }));
 vi.mock('@/composables/useBoard.js', () => ({ useBoard: () => ({ tickets: board.tickets }) }));
 vi.mock('@/composables/useBoardView.js', () => ({ useBoardView: () => ({ viewColumns: board.viewColumns }) }));
-vi.mock('@/composables/useMeta.js', () => ({ useMeta: () => ({ canWrite: board.canWrite }) }));
+vi.mock('@/composables/useMeta.js', () => ({ useMeta: () => ({ canWrite: board.canWrite, meta: board.meta }) }));
 vi.mock('@/composables/useTicketRoute.js', () => ({ useTicketRoute: () => ({ open: (c) => board.opened.push(c) }) }));
 
 vi.mock('@/composables/useNewTicketModal.js', () => ({
@@ -53,6 +54,7 @@ describe('the ticket drawer keys', () => {
     board.tickets = ref(done);
     board.viewColumns = ref([{ name: 'done', tickets: done }]);
     board.canWrite = ref(true);
+    board.meta.value = { sprints: true };
     board.opened = [];
     board.open = vi.fn();
     board.expand = vi.fn();
@@ -153,6 +155,19 @@ describe('the ticket drawer keys', () => {
     await settle();
     expect(deps.crumbs.value.open.mock.calls).toEqual([['sprint'], ['epic'], ['type']]);
     expect(deps.description.value.edit).toHaveBeenCalledTimes(1);
+  });
+
+  it('does nothing on S while sprints are off', async () => {
+    board.meta.value = { sprints: false };
+    press('s');
+    press('e');
+    await settle();
+    expect(deps.crumbs.value.open).not.toHaveBeenCalled();
+    expect(deps.description.value.edit).toHaveBeenCalledTimes(1);
+    board.meta.value = { sprints: true };
+    press('s');
+    await settle();
+    expect(deps.crumbs.value.open).toHaveBeenCalledWith('sprint');
   });
 
   it('leaves the sprint, epic and type keys alone without write access', async () => {
@@ -283,6 +298,7 @@ describe('J and K with hidden epics', () => {
     board.tickets = ref(all);
     board.viewColumns = ref([{ name: 'in-progress', tickets: shown }]);
     board.canWrite = ref(true);
+    board.meta.value = { sprints: true };
     board.opened = [];
     scope = effectScope();
     scope.run(() =>

@@ -24,12 +24,12 @@ let app;
 let root;
 
 // Mounts the sidebar with three tickets and an epic in two columns, on the given path.
-async function mount(path) {
+async function mount(path, { sprints = true } = {}) {
   vi.resetModules();
   localStorage.clear();
   route.path = path;
   const { useMeta } = await import('@/composables/useMeta.js');
-  useMeta().meta.value = { dir: '/w', columns: [{ name: 'todo' }, { name: 'done' }] };
+  useMeta().meta.value = { dir: '/w', columns: [{ name: 'todo' }, { name: 'done' }], sprints };
   const { useBoard } = await import('@/composables/useBoard.js');
   useBoard().tickets.value = [
     { code: 'ABC-0001', column: 'todo', type: 'task' },
@@ -73,6 +73,12 @@ describe('Sidebar', () => {
     root.remove();
     await mount('/tickets/DEV-0042');
     expect(root.querySelector('a[href="/tickets"]').getAttribute('aria-current')).toBe('page');
+  });
+
+  it('leaves out the Planning row while sprints are off', async () => {
+    await mount('/board', { sprints: false });
+    const links = [...root.querySelectorAll('nav[aria-label="Views"] a')].map((a) => a.getAttribute('href'));
+    expect(links).toEqual(['/board', '/tickets']);
   });
 
   it("names each view's shortcut in its row's title", async () => {

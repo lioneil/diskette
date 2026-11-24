@@ -17,10 +17,10 @@ func (a *app) sprintCmd() *cobra.Command {
 		Use:   "sprint",
 		Short: "Plan, start and complete sprints",
 		Long:  "Wherever a command takes SPRINT, current names the active sprint.",
-		Args:  args(0, "sprint new|edit|start|add|remove|complete|list|show"),
+		Args:  args(0, "sprint new|edit|start|add|remove|complete|on|off|list|show"),
 		RunE:  func(c *cobra.Command, _ []string) error { return c.Help() },
 	}
-	sprint.AddCommand(a.sprintNewCmd(), a.sprintEditCmd(), a.sprintStartCmd(), a.sprintAddCmd(), a.sprintRemoveCmd(), a.sprintCompleteCmd(), a.sprintListCmd(), a.sprintShowCmd())
+	sprint.AddCommand(a.sprintNewCmd(), a.sprintEditCmd(), a.sprintStartCmd(), a.sprintAddCmd(), a.sprintRemoveCmd(), a.sprintCompleteCmd(), a.sprintUseCmd(true), a.sprintUseCmd(false), a.sprintListCmd(), a.sprintShowCmd())
 	return sprint
 }
 
@@ -214,6 +214,32 @@ func (a *app) sprintCompleteCmd() *cobra.Command {
 					to = "the backlog"
 				}
 				fmt.Fprintf(a.stdout, "completed %s: %s done, %s moved to %s\n", sp.Code, count(sp.DonePoints, "point"), count(len(sp.Moved), "ticket"), to)
+				return nil
+			})
+		},
+	}
+}
+
+func (a *app) sprintUseCmd(on bool) *cobra.Command {
+	state, long := "off", "Turn sprints off for the whole project, saved as sprints: false in .diskette/config.yml. Existing sprints and the sprint commands are left as they are."
+	if on {
+		state, long = "on", "Turn sprints on for the whole project, saved as sprints: true in .diskette/config.yml."
+	}
+	return &cobra.Command{
+		Use:   state,
+		Short: "Turn sprints " + state + " for the whole project",
+		Long:  long,
+		Args:  args(0, "sprint "+state),
+		RunE: func(*cobra.Command, []string) error {
+			return a.with(func(s *domain.Service) error {
+				settings, err := s.SetSettings(domain.SettingsEdit{Sprints: &on})
+				if err != nil {
+					return err
+				}
+				if a.json {
+					return a.printJSON(settings)
+				}
+				fmt.Fprintf(a.stdout, "sprints are %s\n", state)
 				return nil
 			})
 		},

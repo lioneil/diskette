@@ -69,3 +69,49 @@ describe('NewTicketModal Key field', () => {
     expect(lastRow()).toEqual(['nt-parent-value']);
   });
 });
+
+describe('NewTicketModal Sprint field', () => {
+  afterEach(() => {
+    app?.unmount();
+    root?.remove();
+    document.body.innerHTML = '';
+  });
+
+  const labels = () => [...document.querySelectorAll('[id^="nt-"][id$="-value-label"]')].map((el) => el.textContent);
+
+  it('leaves the Sprint field out while sprints are off', async () => {
+    await mount({ key: 'DEV', keys: ['DEV'], sprints: false });
+    expect(labels()).not.toContain('Sprint');
+    expect(document.querySelector('input[type="number"]')).not.toBeNull();
+    expect(document.body.textContent).toContain('Points');
+    expect(labels()).toContain('Epic');
+  });
+
+  it('shows the Sprint field with sprints on', async () => {
+    await mount({ key: 'DEV', keys: ['DEV'] });
+    expect(labels()).toContain('Sprint');
+  });
+});
+
+describe('NewTicketModal Points row', () => {
+  afterEach(() => {
+    app?.unmount();
+    root?.remove();
+    document.body.innerHTML = '';
+  });
+
+  // The grid row holding the Points field, the nearest ancestor that sets the phone template.
+  const pointsRow = () => document.querySelector('input[type="number"]').closest('.grid-phone-template');
+
+  it('gives Points its own row while sprints are off', async () => {
+    await mount({ key: 'DEV', keys: ['DEV'], sprints: false });
+    expect(pointsRow().children).toHaveLength(1);
+    expect(pointsRow().classList).toContain('grid-columns-1');
+  });
+
+  it('pairs Points with Sprint in one row with sprints on', async () => {
+    await mount({ key: 'DEV', keys: ['DEV'] });
+    expect(pointsRow().children).toHaveLength(2);
+    expect(pointsRow().classList).toContain('grid-columns-2');
+  });
+});

@@ -11,12 +11,12 @@ vi.mock('@/api/meta.js', () => ({ getMeta: () => Promise.resolve({}) }));
 let app;
 
 // Mounts the app-wide key handler, and returns the overlay state so a test can open a dialog.
-async function mount({ canWrite = true, path = '/board' } = {}) {
+async function mount({ canWrite = true, path = '/board', sprints = true } = {}) {
   vi.resetModules();
   route.path = path;
   window.matchMedia = () => ({ matches: false, addEventListener() {}, removeEventListener() {} });
   const { useMeta } = await import('@/composables/useMeta.js');
-  useMeta().meta.value = { dir: '/w', columns: [{ name: 'backlog' }], team: [], can_write: canWrite };
+  useMeta().meta.value = { dir: '/w', columns: [{ name: 'backlog' }], team: [], can_write: canWrite, sprints };
   const { useShortcuts } = await import('@/composables/useShortcuts.js');
   app = createApp({
     setup() {
@@ -25,7 +25,8 @@ async function mount({ canWrite = true, path = '/board' } = {}) {
     },
   });
   app.mount(document.createElement('div'));
-  return (await import('@/composables/useOverlay.js')).useOverlay();
+  const overlay = (await import('@/composables/useOverlay.js')).useOverlay();
+  return Object.assign(overlay, { meta: useMeta().meta });
 }
 
 const press = (name, mods = {}, target = document.body) =>
@@ -50,6 +51,39 @@ describe('the go sequences', () => {
     press('g');
     press('b');
     expect(push).toHaveBeenLastCalledWith('/board');
+  });
+
+  it('does not open Planning on G then P while sprints are off, and opens it again once they are on', async () => {
+    const { meta } = await mount({ sprints: false });
+    press('g');
+    press('p');
+    expect(push).not.toHaveBeenCalled();
+    press('g');
+    press('b');
+    expect(push).toHaveBeenLastCalledWith('/board');
+    push.mockReset();
+    meta.value.sprints = true;
+    press('g');
+    press('p');
+    expect(push).toHaveBeenCalledWith('/planning');
+  });
+
+  it('prevents the P after G while sprints are off, so no other listener acts on it, and leaves it free with sprints on', async () => {
+    const { meta } = await mount({ sprints: false });
+    const seen = [];
+    const record = (e) => seen.push(e.defaultPrevented);
+    document.addEventListener('keydown', record);
+    press('g');
+    press('p');
+    expect(seen.at(-1)).toBe(true);
+    press('p');
+    expect(seen.at(-1)).toBe(false);
+    meta.value.sprints = true;
+    press('g');
+    press('p');
+    expect(seen.at(-1)).toBe(true);
+    expect(push).toHaveBeenCalledWith('/planning');
+    document.removeEventListener('keydown', record);
   });
 
   it('opens Tickets on G then T', async () => {
@@ -122,6 +156,12 @@ describe('N on the Planning page', () => {
     const overlay = await mount({ path: '/planning' });
     press('n');
     expect(overlay.active.value).toBe('sprint');
+  });
+
+  it('does not plan a sprint on N while sprints are off', async () => {
+    const overlay = await mount({ path: '/planning', sprints: false });
+    press('n');
+    expect(overlay.active.value).toBeNull();
   });
 
   it('does nothing on the board, or for a viewer without write access', async () => {

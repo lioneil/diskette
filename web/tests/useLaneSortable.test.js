@@ -56,6 +56,21 @@ describe('a drop in a lane', () => {
     expect(writes.move).toHaveBeenCalledWith('A', 'todo', 0);
   });
 
+  it('says Switch to Board order to reorder while sprints are off', async () => {
+    useMeta().meta.value = { ...useMeta().meta.value, sprints: false };
+    useBoardView().sort.field = 'priority';
+    useBoard().tickets.value = [card('A', 1024), card('B', 2048)];
+    const list = document.createElement('div');
+    list.dataset.column = 'todo';
+    document.body.append(list);
+    mountSortable(list);
+    created[0].options.onEnd({ item: document.createElement('div'), from: list, to: list, oldIndex: 1, newIndex: 0 });
+    await settle();
+    useBoardView().sort.field = 'manual';
+    expect(useToast().toasts.value.map((t) => t.message)).toContain('Switch to Board order to reorder');
+    useMeta().meta.value = { ...useMeta().meta.value, sprints: true };
+  });
+
   it('says Switch to Planning order to reorder', async () => {
     useBoardView().sort.field = 'priority';
     useBoard().tickets.value = [card('A', 1024), card('B', 2048)];

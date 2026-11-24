@@ -15,14 +15,16 @@ import { useShortcutTable } from '@/composables/useShortcutTable.js';
 import { useShortcutsModal } from '@/composables/useShortcutsModal.js';
 import { useSidebar } from '@/composables/useSidebar.js';
 import { useSprintDialog } from '@/composables/useSprintDialog.js';
+import { useSprintsSetting } from '@/composables/useSprintsSetting.js';
 
 /**
  * Runs the app-wide keys, looked up in the shared shortcut table. Each opens or toggles a dialog or the sidebar through
  * its composable, or goes to a page. The chords work everywhere; the plain keys stay quiet while a dialog or the
  * palette is open or a field takes the typing. G then P, G then B and G then T go to the Planning page, the board
  * and the Tickets page from anywhere, and N plans a sprint, Shift+N opens New epic and Shift+F searches the epics on
- * the Planning page; those six also stay quiet while a menu is open. Every key stays quiet while the Epics sheet is
- * open, except its own Escape.
+ * the Planning page; those six also stay quiet while a menu is open. While the project uses no sprints, the Planning
+ * page's keys and G then P do nothing, and the P after G is prevented so no other listener acts on it. Every key stays
+ * quiet while the Epics sheet is open, except its own Escape.
  */
 export const useShortcuts = () => {
   const router = useRouter();
@@ -37,6 +39,7 @@ export const useShortcuts = () => {
   const { view } = useCurrentView();
   const { open: newTicket } = useNewTicketModal();
   const { open: planSprint } = useSprintDialog();
+  const { isUsingSprints } = useSprintsSetting();
   const { newEpic } = usePlanningNewTicket();
   const { request: searchEpicsRequest } = useEpicsSearch();
   const { sheetOpen } = useEpicsSheetState();
@@ -100,6 +103,11 @@ export const useShortcuts = () => {
     }
     if (sequence.take() && free(e)) {
       const go = findSequence(e);
+      if (go?.sprint && !isUsingSprints.value) {
+        // The second key does nothing at all, so a listener such as the drawer's cannot act on it.
+        e.preventDefault();
+        return;
+      }
       if (go && actions[go.action]() !== false) {
         e.preventDefault();
         return;
@@ -109,7 +117,7 @@ export const useShortcuts = () => {
       sequence.start();
       return;
     }
-    const plan = findRow('planning', e);
+    const plan = isUsingSprints.value ? findRow('planning', e) : undefined;
     if (plan && !(plan.write && !canWrite.value) && free(e)) {
       if (actions[plan.action]() !== false) e.preventDefault();
       return;

@@ -332,3 +332,20 @@ func (s *Server) completeSprint(w http.ResponseWriter, r *http.Request) {
 		return http.StatusOK, sp, err
 	})
 }
+
+// settingsRequest is the body of PATCH /api/v1/settings; a field left out is not changed.
+type settingsRequest struct {
+	Sprints *bool `json:"sprints"`
+}
+
+// settings changes the project's settings the request names, as diskette sprint on and off do.
+func (s *Server) settings(w http.ResponseWriter, r *http.Request) {
+	var in settingsRequest
+	if !decodeBody(w, r, &in) {
+		return
+	}
+	s.write(w, "", func() (int, any, error) {
+		settings, err := s.svc.SetSettings(domain.SettingsEdit{Sprints: in.Sprints})
+		return http.StatusOK, settings, err
+	})
+}

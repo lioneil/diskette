@@ -12,6 +12,7 @@ import (
 	"path/filepath"
 	"regexp"
 	"slices"
+	"strconv"
 	"strings"
 
 	"go.yaml.in/yaml/v3"
@@ -163,6 +164,11 @@ func Load(dir string) (*Config, error) {
 	}
 	if _, ok := keys["team"]; ok {
 		return nil, fail.New(fail.Validation, "config.yml team: the team lives in "+TeamFile, "move the team: list to "+TeamFile)
+	}
+	if n, ok := keys["sprints"]; ok {
+		if err := checkSprints(&n); err != nil {
+			return nil, err
+		}
 	}
 	c.Dir = dir
 	_, team, err := readTeam(dir)
@@ -497,3 +503,109 @@ func GitEmail(dir string) string { return gitConfig(dir, "user.email") }
 
 // GitName is git's user.name in dir, or "" when it is not set.
 func GitName(dir string) string { return gitConfig(dir, "user.name") }
+
+// sprintsValue returns the sprints node of config.yml's data, nil when the key is missing. The node must be a
+// boolean, so yes, a quoted string, a null and a list are refused.
+func sprintsValue(data []byte) (*yaml.Node, error) {
+	var keys map[string]yaml.Node
+	if err := yaml.Unmarshal(data, &keys); err != nil {
+		return nil, fail.New(fail.Validation, "config.yml: "+err.Error(), "")
+	}
+	n, ok := keys["sprints"]
+	if !ok {
+		return nil, nil
+	}
+	if err := checkSprints(&n); err != nil {
+		return nil, err
+	}
+	return &n, nil
+}
+
+// checkSprints refuses a sprints node that is not a boolean.
+func checkSprints(n *yaml.Node) error {
+	if n.Kind != yaml.ScalarNode || n.ShortTag() != "!!bool" {
+		return fail.New(fail.Validation, "config.yml sprints: must be true or false", "")
+	}
+	return nil
+}
+
+// sprintsOf reads the sprints node, true when the key is missing. A node from sprintsValue is a boolean scalar.
+func sprintsOf(n *yaml.Node) bool {
+	return n == nil || strings.EqualFold(n.Value, "true")
+}
+
+// ReadSprints returns the sprints setting in dir's config.yml, true when the key is missing.
+func ReadSprints(dir string) (bool, error) {
+	data, err := os.ReadFile(filepath.Join(dir, File))
+	if err != nil {
+		return false, err
+	}
+	n, err := sprintsValue(data)
+	if err != nil {
+		return false, err
+	}
+	return sprintsOf(n), nil
+}
+
+// SetSprints sets the sprints key in dir's config.yml by editing the bytes of that one value, or by appending the
+// key when it is missing, so every other byte of the file stays as it was. A file that already holds the value is
+// not written.
+func SetSprints(dir string, on bool) error {
+	file := filepath.Join(dir, File)
+	data, err := os.ReadFile(file)
+	if err != nil {
+		return err
+	}
+	n, err := sprintsValue(data)
+	if err != nil {
+		return err
+	}
+	value := strconv.FormatBool(on)
+	var out []byte
+	if n == nil {
+		if on {
+			return nil
+		}
+		eol := "\n"
+		if i := bytes.LastIndexByte(data, '\n'); i > 0 && data[i-1] == '\r' {
+			eol = "\r\n"
+		}
+		if len(data) > 0 && data[len(data)-1] != '\n' {
+			data = append(data, eol...)
+		}
+		out = slices.Concat(data, []byte("sprints: "+value+eol))
+	} else {
+		if sprintsOf(n) == on {
+			return nil
+		}
+		// Column counts characters; the text before a top-level value is the ASCII key, and the check below refuses
+		// anything else.
+		at := lineStart(data, n.Line) + n.Column - 1
+		if at < 0 || at+len(n.Value) > len(data) || string(data[at:at+len(n.Value)]) != n.Value {
+			return fail.New(fail.Validation, "config.yml sprints: cannot be changed in place", "set sprints: "+value+" in "+File+" by hand")
+		}
+		out = slices.Concat(data[:at], []byte(value), data[at+len(n.Value):])
+	}
+	check, err := sprintsValue(out)
+	if err != nil {
+		return err
+	}
+	if sprintsOf(check) != on {
+		return fail.New(fail.Validation, "config.yml sprints: cannot be added to this file", "set sprints: "+value+" in "+File+" by hand")
+	}
+	_, err = store.Write(file, out, "")
+	return err
+}
+
+// lineStart is the byte offset of the start of the 1-based line in data.
+func lineStart(data []byte, line int) int {
+	at := 0
+	for ; line > 1; line-- {
+		i := bytes.IndexByte(data[at:], '\n')
+		if i < 0 {
+			return len(data)
+		}
+		at += i + 1
+	}
+	return at
+}

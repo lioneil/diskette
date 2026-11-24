@@ -1,5 +1,6 @@
 <script setup>
-// The Settings dialog: the theme, the Done column window, whether the lanes show epics and the board's details.
+// The Settings dialog: the theme, the Done column window (shown only while sprints are on), whether the lanes show
+// epics, the project's sprints setting and the board's details.
 import { computed } from 'vue';
 import FadeTransition from '@/components/animations/FadeTransition.vue';
 import DescriptionDetails from '@/components/containers/DescriptionDetails.vue';
@@ -17,10 +18,12 @@ import IconMonitor from '@/components/icons/IconMonitor.vue';
 import IconMoon from '@/components/icons/IconMoon.vue';
 import IconSun from '@/components/icons/IconSun.vue';
 import SettingsCard from '@/components/settings/SettingsCard.vue';
+import SettingsProjectSection from '@/components/settings/SettingsProjectSection.vue';
 import SettingsSection from '@/components/settings/SettingsSection.vue';
 import { useBoardEpics } from '@/composables/useBoardEpics.js';
 import { useDoneWindow } from '@/composables/useDoneWindow.js';
 import { useMeta } from '@/composables/useMeta.js';
+import { useSprintsSetting } from '@/composables/useSprintsSetting.js';
 import { useSettingsModal } from '@/composables/useSettingsModal.js';
 import { useTheme } from '@/composables/useTheme.js';
 
@@ -28,6 +31,7 @@ const { meta } = useMeta();
 const { theme, setTheme } = useTheme();
 const { isOpen, close, address, keysLine } = useSettingsModal();
 const { setting } = useDoneWindow();
+const { isUsingSprints } = useSprintsSetting();
 const { isShowingEpics } = useBoardEpics();
 
 /** @type {{ key: 'system' | 'light' | 'dark', label: string, icon: import('vue').Component }[]} */
@@ -72,7 +76,7 @@ const me = computed(() => meta.value?.me);
               </SettingsCard>
             </SettingsSection>
             <SettingsSection title="Board" text="Choose which tickets the lanes show.">
-              <SettingsCard>
+              <SettingsCard v-if="isUsingSprints">
                 <RadioGroup v-model="setting" label="Done column">
                   <RadioOption value="sprint" hint="Falls back to the last 14 days when no sprint is active.">
                     Active sprint
@@ -84,10 +88,15 @@ const me = computed(() => meta.value?.me);
                 <Switch
                   v-model="isShowingEpics"
                   label="Show epics on the board"
-                  hint="The Planning page's Epics card lists every epic."
+                  :hint="
+                    isUsingSprints
+                      ? `The Planning page's Epics card lists every epic.`
+                      : 'The Tickets page lists every epic.'
+                  "
                 />
               </SettingsCard>
             </SettingsSection>
+            <SettingsProjectSection />
             <SettingsSection v-if="meta" title="This board">
               <template #text>
                 The board reads these when <code class="settings-modal-code">diskette serve</code> starts.

@@ -5,6 +5,7 @@ import { useBoard } from '@/composables/useBoard.js';
 import { useDebounce } from '@/composables/useDebounce.js';
 import { useFilterMenus } from '@/composables/useFilterMenus.js';
 import { useLiveUpdates } from '@/composables/useLiveUpdates.js';
+import { useSprintsSetting } from '@/composables/useSprintsSetting.js';
 import { useTicketMatch } from '@/composables/useTicketMatch.js';
 import { useTicketView } from '@/composables/useTicketView.js';
 
@@ -131,9 +132,13 @@ const customKeySort = {
   updated: (a, b) => (Date.parse(a) || 0) - (Date.parse(b) || 0),
 };
 
+const { isUsingSprints } = useSprintsSetting();
+const menuKeys = computed(() => (isUsingSprints.value ? MENU_KEYS : MENU_KEYS.filter((k) => k !== 'sprint')));
+const sortFields = computed(() => (isUsingSprints.value ? SORT_FIELDS : SORT_FIELDS.filter((f) => f.key !== 'sprint')));
+
 const menus = computed(() => {
   const names = archived.value ? columnNames.value : columns.value.filter((c) => !c.hidden).map((c) => c.name);
-  return buildMenus(source.value, filters, MENU_KEYS, { columns: names });
+  return buildMenus(source.value, filters, menuKeys.value, { columns: names });
 });
 
 const anyMenuFilter = computed(() => MENU_KEYS.some((k) => filters[k].length));
@@ -164,7 +169,7 @@ const count = computed(() =>
 );
 
 const sortItems = computed(() => [
-  ...SORT_FIELDS.map((f) => ({
+  ...sortFields.value.map((f) => ({
     key: f.key,
     label: f.label,
     role: 'menuitemradio',
@@ -218,6 +223,22 @@ const wire = () => {
   watch(() => ({ filters, sortBy: sortBy.value, archived: archived.value, itemsPerPage: itemsPerPage.value }), save, {
     deep: true,
   });
+  // The Sprint filter and a sort by sprint have no menu while sprints are off, so each is reset. A save the server
+  // refuses leaves them reset: the switch changes the board at once, and a refusal on a local board is rare.
+  watch(
+    () => !isUsingSprints.value && filters.sprint.length > 0,
+    (isStale) => {
+      if (isStale) filters.sprint = [];
+    },
+    { immediate: true },
+  );
+  watch(
+    () => !isUsingSprints.value && sortBy.value[0]?.key === 'sprint',
+    (isStale) => {
+      if (isStale) sortBy.value = structuredClone(DEFAULT_SORT);
+    },
+    { immediate: true },
+  );
   // Turning the switch on drops the last list and error, so nothing stale shows until the fetch answers.
   watch(
     archived,
@@ -271,11 +292,13 @@ const wire = () => {
  *   sortSaid: import('vue').ComputedRef<string>,
  *   extraItems: import('vue').ComputedRef<object[]>,
  *   pickExtra: (key: string) => void,
- * }} The search text, the values chosen in each menu, the sort, the page size, the page sizes on offer (25, 50 or 100), the switch, the six menus, whether any menu narrows the
- *   list, the calls that empty them, the tickets that pass, the sentence that counts them, whether any ticket is
- *   listed, the archived fetch's error, whether that fetch is running, whether the switch is on and the first archived list has not answered, whether the Tickets page is on screen (the page
- *   sets it), the retry of the fetch, the comparisons for the table's sortable columns, the sort menu's rows and its
- *   pick, the sentence that says the sort, and the extra row of the phone menu with its pick.
+ * }} The search text, the values chosen in each menu, the sort, the page size, the page sizes on offer (25, 50 or 100),
+ *   the switch, the menus (six, or five while sprints are off), whether any menu narrows the list, the calls that empty
+ *   them, the tickets that pass, the sentence that counts them, whether any ticket is listed, the archived fetch's
+ *   error, whether that fetch is running, whether the switch is on and the first archived list has not answered,
+ *   whether the Tickets page is on screen (the page sets it), the retry of the fetch, the comparisons for the table's
+ *   sortable columns, the sort menu's rows (without Sprint while sprints are off) and its pick, the sentence that says
+ *   the sort, and the extra row of the phone menu with its pick.
  */
 export const useTicketsView = () => {
   if (!scope) {

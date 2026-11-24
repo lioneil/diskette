@@ -39,6 +39,7 @@ import { json } from '@/api/client.js';
  * @property {Member[]} team - The team's members.
  * @property {Me | null} me - The member this clone acts as, null when this clone has no handle.
  * @property {string[]} doc_kinds - The kinds of the documents the project's tickets have, which the board offers when adding one.
+ * @property {boolean} sprints - Whether the project uses sprints: config.yml's sprints key, true when it is missing.
  * @property {boolean} can_write - Whether the board asking may change tickets.
  * @property {string} today - The server's date as YYYY-MM-DD, the day a sprint start fills in.
  */

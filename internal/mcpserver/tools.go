@@ -125,6 +125,10 @@ type sprintInput struct {
 	Sprint string `json:"sprint" jsonschema:"a sprint code, or current for the active sprint"`
 }
 
+type settingsInput struct {
+	Sprints *bool `json:"sprints,omitempty" jsonschema:"true to use sprints, false to stop; left out to keep the setting"`
+}
+
 type sprintNewInput struct {
 	Name  string `json:"name" jsonschema:"the sprint's name"`
 	Goal  string `json:"goal,omitempty" jsonschema:"what the sprint is for"`
@@ -227,4 +231,8 @@ func (h *handlers) sprintStart(_ context.Context, _ *mcp.CallToolRequest, in spr
 
 func (h *handlers) sprintComplete(_ context.Context, _ *mcp.CallToolRequest, in sprintInput) (*mcp.CallToolResult, any, error) {
 	return h.call(func() (any, error) { return h.svc.CompleteSprint(in.Sprint) })
+}
+
+func (h *handlers) settingsUpdate(_ context.Context, _ *mcp.CallToolRequest, in settingsInput) (*mcp.CallToolResult, any, error) {
+	return h.call(func() (any, error) { return h.svc.SetSettings(domain.SettingsEdit{Sprints: in.Sprints}) })
 }

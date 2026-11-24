@@ -27,7 +27,7 @@ const settle = async () => {
 };
 
 // A fresh copy of the modules each time, since the view is restored when they load.
-async function load(stored, board = [A1, A2, A3]) {
+async function load(stored, board = [A1, A2, A3], sprints) {
   await settle();
   vi.resetModules();
   localStorage.clear();
@@ -36,6 +36,7 @@ async function load(stored, board = [A1, A2, A3]) {
   const { useBoard } = await import('@/composables/useBoard.js');
   useMeta().meta.value = {
     dir: '/w',
+    ...(sprints === undefined ? {} : { sprints }),
     columns: [
       { name: 'backlog' },
       { name: 'todo' },
@@ -392,5 +393,62 @@ describe('useTicketsView', () => {
       await toggle();
       expect(view.archiveError.value).toBeNull();
     });
+  });
+});
+
+describe('useTicketsView with sprints off', () => {
+  beforeEach(() => {
+    listTickets.mockReset();
+    listTickets.mockResolvedValue([]);
+  });
+
+  const turnOff = async () => {
+    const { useMeta } = await import('@/composables/useMeta.js');
+    useMeta().meta.value.sprints = false;
+    await nextTick();
+  };
+  const sortKeys = (view) => view.sortItems.value.map((r) => r.key);
+
+  it('leaves the Sprint menu and sort row out while sprints are off', async () => {
+    const off = await load(undefined, [A1, A2, A3], false);
+    expect(off.menus.value.map((m) => m.key)).toEqual(['type', 'priority', 'assignee', 'label', 'column']);
+    expect(sortKeys(off)).not.toContain('sprint');
+    const on = await load(undefined, [A1, A2, A3], true);
+    expect(on.menus.value.map((m) => m.key)).toContain('sprint');
+    expect(sortKeys(on)).toContain('sprint');
+  });
+
+  it('clears a stored sprint filter once the meta says sprints are off', async () => {
+    const view = await load(JSON.stringify({ filters: { sprint: ['SPRINT-0001'] } }));
+    expect(view.filters.sprint).toEqual(['SPRINT-0001']);
+    await turnOff();
+    expect(view.filters.sprint).toEqual([]);
+    expect(view.anyMenuFilter.value).toBe(false);
+  });
+
+  it('replaces a sort by sprint with the default sort', async () => {
+    const view = await load(JSON.stringify({ sortBy: [{ key: 'sprint', order: 'asc' }] }));
+    expect(view.sortBy.value).toEqual([{ key: 'sprint', order: 'asc' }]);
+    await turnOff();
+    expect(view.sortBy.value).toEqual([{ key: 'updated', order: 'desc' }]);
+    const other = await load(JSON.stringify({ sortBy: [{ key: 'code', order: 'asc' }] }));
+    await turnOff();
+    expect(other.sortBy.value).toEqual([{ key: 'code', order: 'asc' }]);
+  });
+
+  it('clears a stored sprint filter and a stored sort by sprint when the meta already reads off', async () => {
+    const stored = JSON.stringify({
+      filters: { sprint: ['SPRINT-0001'] },
+      sortBy: [{ key: 'sprint', order: 'asc' }],
+    });
+    const view = await load(stored, [A1, A2, A3], false);
+    expect(view.filters.sprint).toEqual([]);
+    expect(view.sortBy.value).toEqual([{ key: 'updated', order: 'desc' }]);
+  });
+
+  it('says the sort without throwing while sprints are off', async () => {
+    const view = await load(JSON.stringify({ sortBy: [{ key: 'sprint', order: 'asc' }] }));
+    await turnOff();
+    expect(view.sortSaid.value).toBe('Sorted by Updated, descending');
   });
 });

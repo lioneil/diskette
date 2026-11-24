@@ -101,12 +101,25 @@ describe('SettingsModal Epics card and copy', () => {
     expect(text(hint)).toBe("The Planning page's Epics card lists every epic.");
   });
 
+  it('names the Tickets page in the hint while sprints are off', async () => {
+    await mount({ dir: '/work/a', sprints: false });
+    const hint = document.getElementById(switchInput().getAttribute('aria-describedby'));
+    expect(text(hint)).toBe('The Tickets page lists every epic.');
+  });
+
+  it('keeps the Planning page in the hint with sprints on', async () => {
+    await mount({ dir: '/work/a', sprints: true });
+    const hint = document.getElementById(switchInput().getAttribute('aria-describedby'));
+    expect(text(hint)).toBe("The Planning page's Epics card lists every epic.");
+  });
+
   it('reads one set of section texts', async () => {
     await mount({ dir: '/work/a', name: 'A', key: 'A' });
     const texts = [...document.querySelectorAll('.settings-section-text')].map(text);
     expect(texts).toEqual([
       "Choose the board's colors. System follows your computer's light or dark setting.",
       'Choose which tickets the lanes show.',
+      'Kept in .diskette/config.yml with the project.',
       'The board reads these when diskette serve starts.',
     ]);
     texts.forEach((t) => expect(t).not.toContain('browser'));
@@ -187,5 +200,85 @@ describe('SettingsModal without a fields choice', () => {
     const labels = [...document.querySelectorAll('label.control-selection')].map((l) => l.textContent.trim());
     expect(labels).not.toContain('Wrapped in the description');
     expect(labels).not.toContain('In a side pane');
+  });
+});
+
+describe('SettingsModal Project section', () => {
+  beforeEach(() => localStorage.clear());
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    app?.unmount();
+    root?.remove();
+    document.body.innerHTML = '';
+  });
+
+  const sections = () => [...document.querySelectorAll('section[data-component="SettingsSection"]')];
+  const project = () => sections().find((s) => s.querySelector('h3')?.textContent === 'Project');
+  const sprintsSwitch = () => project().querySelector('input[role="switch"]');
+
+  it('orders the sections Appearance, Board, Project, This board', async () => {
+    await mount({ dir: '/work/a', name: 'A', key: 'A' });
+    expect(sections().map((s) => s.querySelector('h3').textContent)).toEqual([
+      'Appearance',
+      'Board',
+      'Project',
+      'This board',
+    ]);
+  });
+
+  it('shows the copy', async () => {
+    await mount({ dir: '/work/a', name: 'A', key: 'A' });
+    expect(text(project().querySelector('.settings-section-text'))).toBe(
+      'Kept in .diskette/config.yml with the project.',
+    );
+    expect(project().querySelector('.settings-card-title').textContent).toBe('Sprints');
+    expect(text(project().querySelector('label.control-selection'))).toContain('Use sprints');
+    const hint = document.getElementById(sprintsSwitch().getAttribute('aria-describedby'));
+    expect(text(hint)).toBe('View and manage the sprints for the tickets.');
+  });
+
+  it("shows the project's state", async () => {
+    await mount({ dir: '/work/a', name: 'A', key: 'A', sprints: false, can_write: true });
+    expect(sprintsSwitch().checked).toBe(false);
+    expect(sprintsSwitch().disabled).toBe(false);
+  });
+
+  it('is disabled on a read-only board', async () => {
+    await mount({ dir: '/work/a', name: 'A', key: 'A', sprints: false, can_write: false });
+    expect(sprintsSwitch().disabled).toBe(true);
+    expect(sprintsSwitch().checked).toBe(false);
+  });
+
+  it('saves the choice when the switch is toggled', async () => {
+    const fetchMock = vi.fn(async () => new Response(JSON.stringify({ sprints: false }), { status: 200 }));
+    vi.stubGlobal('fetch', fetchMock);
+    await mount({ dir: '/work/a', name: 'A', key: 'A', sprints: true, can_write: true });
+    sprintsSwitch().click();
+    await vi.waitFor(() => expect(fetchMock).toHaveBeenCalled());
+    const [url, init] = fetchMock.mock.calls[0];
+    expect(url).toBe('/api/v1/settings');
+    expect(init.method).toBe('PATCH');
+    expect(JSON.parse(init.body)).toEqual({ sprints: false });
+    expect(sprintsSwitch().checked).toBe(false);
+  });
+});
+
+describe('SettingsModal with sprints off', () => {
+  beforeEach(() => localStorage.clear());
+  afterEach(() => {
+    app?.unmount();
+    root?.remove();
+    document.body.innerHTML = '';
+  });
+
+  it('leaves the Done column choice out while sprints are off', async () => {
+    await mount({ dir: '/work/a', name: 'A', key: 'A', sprints: false });
+    expect(text(section())).not.toContain('Done column');
+    expect(text(section())).toContain('Show epics on the board');
+    app.unmount();
+    root.remove();
+    document.body.innerHTML = '';
+    await mount({ dir: '/work/a', name: 'A', key: 'A', sprints: true });
+    expect(text(section())).toContain('Done column');
   });
 });

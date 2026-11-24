@@ -27,6 +27,11 @@ func (s *Server) meta(w http.ResponseWriter, r *http.Request) {
 			return nil, err
 		}
 		m.DocKinds = kinds
+		settings, err := s.svc.Settings()
+		if err != nil {
+			return nil, err
+		}
+		m.Sprints = settings.Sprints
 		return m, nil
 	})
 }

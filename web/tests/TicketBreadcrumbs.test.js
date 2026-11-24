@@ -22,19 +22,22 @@ vi.mock('@/composables/useFieldSave.js', () => ({ useFieldSave: () => save }));
 
 let app;
 let root;
+let exposed;
 
-// Mounts the breadcrumbs of a ticket with the given fields, with write access unless canWrite is false.
-async function mount(fields, canWrite = true) {
+// Mounts the breadcrumbs of a ticket with the given fields, with write access unless canWrite is false and with
+// sprints on unless sprints is false.
+async function mount(fields, canWrite = true, sprints = true) {
   vi.resetModules();
   window.matchMedia = () => ({ matches: false, addEventListener: () => {}, removeEventListener: () => {} });
   const { useMeta } = await import('@/composables/useMeta.js');
-  useMeta().meta.value = { dir: '/work/a', can_write: canWrite, columns: [], team: [] };
+  useMeta().meta.value = { dir: '/work/a', can_write: canWrite, sprints, columns: [], team: [] };
   const TicketBreadcrumbs = (await import('@/components/ticket/TicketBreadcrumbs.vue')).default;
   root = document.createElement('div');
   document.body.append(root);
   app = createApp({
     render: () =>
       h(TicketBreadcrumbs, {
+        ref: (instance) => (exposed = instance),
         ticket: { code: 'DEV-0063', type: 'feature', ...fields },
         writes: {},
         copy: async () => true,
@@ -80,6 +83,34 @@ describe('the ticket breadcrumbs', () => {
     expect(text.indexOf('SPRINT-0004')).toBeGreaterThan(text.indexOf('DEV-0017'));
     expect(text.indexOf('DEV-0063')).toBeGreaterThan(text.indexOf('SPRINT-0004'));
     expect(separators(nav)).toHaveLength(2);
+  });
+
+  it('leaves the Sprint crumb out while sprints are off', async () => {
+    const nav = await mount({ type: 'feature', parent: 'DEV-0017', sprint: 'SPRINT-0004' }, true, false);
+    expect(nav.textContent).not.toContain('SPRINT-0004');
+    expect(nav.textContent).not.toContain('No sprint');
+    expect(nav.textContent).toContain('DEV-0017');
+    expect(nav.textContent).toContain('DEV-0063');
+    app.unmount();
+    root.remove();
+    const bare = await mount({ type: 'feature' }, true, false);
+    expect(bare.textContent).not.toContain('No sprint');
+  });
+
+  it('keeps one separator between the Epic crumb and the code', async () => {
+    const off = await mount({ type: 'feature', parent: 'DEV-0017' }, true, false);
+    expect(separators(off)).toHaveLength(1);
+    app.unmount();
+    root.remove();
+    const on = await mount({ type: 'feature', parent: 'DEV-0017' });
+    expect(separators(on)).toHaveLength(2);
+  });
+
+  it('opens nothing for the sprint crumb while sprints are off', async () => {
+    await mount({ type: 'feature', sprint: 'SPRINT-0004' }, true, false);
+    expect(() => exposed.open('sprint')).not.toThrow();
+    await nextTick();
+    expect(document.querySelector('[role="menu"]')).toBeNull();
   });
 
   it('keeps the unset crumbs for a ticket with no epic and no sprint', async () => {
