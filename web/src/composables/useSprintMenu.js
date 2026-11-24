@@ -8,13 +8,12 @@ import { useClipboard } from '@/composables/useClipboard.js';
 import { useMeta } from '@/composables/useMeta.js';
 import { useSprintActions } from '@/composables/useSprintActions.js';
 import { useSprintDialog } from '@/composables/useSprintDialog.js';
-import { useSprintFilter } from '@/composables/useSprintFilter.js';
 
 /**
  * The menu of a sprint's card, the same from its ⋯ button and from the context menu gestures: Edit, Start (a planned
- * sprint, disabled with its reason when it cannot start), Show its tickets on the board and Copy code. A viewer
- * without write access gets the last two. There is no Complete item, because the active card's Complete button is
- * always beside the menu.
+ * sprint, disabled with its reason when it cannot start), Show its tickets on the board (the active sprint only) and
+ * Copy code. A viewer without write access gets Copy code and, on the active sprint, Show its tickets. There is no
+ * Complete item, because the active card's Complete button is always beside the menu.
  *
  * @param {import('vue').MaybeRefOrGetter<import('@/api/sprints.js').Sprint>} sprint - The sprint.
  * @returns {{
@@ -27,7 +26,6 @@ export const useSprintMenu = (sprint) => {
   const { canWrite } = useMeta();
   const { copy } = useClipboard();
   const { open: openDialog } = useSprintDialog();
-  const { filtering, toggleFilter } = useSprintFilter(sprint);
   const { startReason, busy, start } = useSprintActions(sprint);
 
   const items = computed(() => {
@@ -44,10 +42,10 @@ export const useSprintMenu = (sprint) => {
         });
       }
     }
-    list.push(
-      { key: 'filter', label: 'Show its tickets on the board', icon: IconColumns3 },
-      { key: 'copy', label: 'Copy code', icon: IconCopy },
-    );
+    if (toValue(sprint).state === 'active') {
+      list.push({ key: 'filter', label: 'Show its tickets on the board', icon: IconColumns3 });
+    }
+    list.push({ key: 'copy', label: 'Copy code', icon: IconCopy });
     return list;
   });
 
@@ -57,10 +55,8 @@ export const useSprintMenu = (sprint) => {
     // remember that button as the control to return to.
     if (key === 'edit') nextTick(() => openDialog(current));
     else if (key === 'start') nextTick(start);
-    else if (key === 'filter') {
-      if (!filtering.value) toggleFilter();
-      router.push('/board');
-    } else if (key === 'copy') copy(current.code, `Copied ${current.code}`);
+    else if (key === 'filter') router.push('/board');
+    else if (key === 'copy') copy(current.code, `Copied ${current.code}`);
   };
 
   return { items, pick };

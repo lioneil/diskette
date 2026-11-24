@@ -31,6 +31,9 @@ vi.mock('@/composables/useSprints.js', () => ({
         { code: 'SPRINT-0003', name: 'Style guide migration', state: 'closed' },
       ],
     },
+    active: {
+      value: { code: 'SPRINT-0004', name: 'Epics, Planning filters and the last of the migration', state: 'active' },
+    },
     loadSprints: () => {},
   }),
 }));
@@ -65,7 +68,12 @@ describe('the breadcrumbs', () => {
     expect(epic.value.label).toBe('Epic: DEV-0017, Plan and track sprints on the web board');
     expect(epic.value.link).toBe('/board/DEV-0017');
     expect(sprint.value.label).toBe('Sprint: SPRINT-0005, Sprint reports');
-    expect(sprint.value.link).toBe('/board?sprint[0]=SPRINT-0005');
+  });
+
+  it("links the active sprint's crumb to the board and another sprint's to Planning", () => {
+    expect(setup({ sprint: 'SPRINT-0004' }).sprint.value.link).toBe('/board');
+    expect(setup({ sprint: 'SPRINT-0005' }).sprint.value.link).toBe('/planning');
+    expect(setup({ sprint: 'SPRINT-0003' }).sprint.value.link).toBe('/planning');
   });
 
   it('names an unset epic and sprint as none', () => {
@@ -107,20 +115,25 @@ describe('the breadcrumbs', () => {
     expect(setup({ type: 'epic', sprint: 'SPRINT-0005' }).menus.value.sprint).toBeNull();
   });
 
-  it('lists Show on the board, then the planned and active sprints and No sprint', () => {
-    const items = setup({ sprint: 'SPRINT-0005' }).menus.value.sprint;
+  it('lists Show on the board first for the active sprint', () => {
+    const items = setup({ sprint: 'SPRINT-0004' }).menus.value.sprint;
     expect(items.map((i) => i.key)).toEqual(['#board', 'SPRINT-0004', 'SPRINT-0005', '']);
-    expect(items[0].label).toBe('Show SPRINT-0005 on the board');
-    expect(items.filter((i) => i.checked).map((i) => i.key)).toEqual(['SPRINT-0005']);
-    expect(setup().menus.value.sprint.map((i) => i.key)).toEqual(['SPRINT-0004', 'SPRINT-0005', '']);
+    expect(items[0].label).toBe('Show SPRINT-0004 on the board');
+    expect(items.filter((i) => i.checked).map((i) => i.key)).toEqual(['SPRINT-0004']);
   });
 
-  it('opens the epic for Open and shows the sprint on the board for Show', () => {
-    const { pick } = setup({ parent: 'DEV-0017', sprint: 'SPRINT-0005' });
+  it('lists no Show item for a sprint that is not active or for no sprint', () => {
+    for (const sprint of ['SPRINT-0005', 'SPRINT-0003', undefined]) {
+      expect(setup({ sprint }).menus.value.sprint.every((i) => i.key !== '#board')).toBe(true);
+    }
+  });
+
+  it('opens the epic for Open and the board for Show', () => {
+    const { pick } = setup({ parent: 'DEV-0017', sprint: 'SPRINT-0004' });
     pick('epic', '#open');
     pick('sprint', '#board');
     expect(calls.open).toHaveBeenCalledWith('DEV-0017');
-    expect(calls.push).toHaveBeenCalledWith('/board?sprint[0]=SPRINT-0005');
+    expect(calls.push).toHaveBeenCalledWith('/board');
     expect(calls.pick).not.toHaveBeenCalled();
   });
 

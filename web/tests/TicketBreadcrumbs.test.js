@@ -12,6 +12,7 @@ vi.mock('@/composables/useBoard.js', () => ({
 vi.mock('@/composables/useSprints.js', () => ({
   useSprints: () => ({
     sprints: { value: [{ code: 'SPRINT-0004', name: 'Epics', state: 'active' }] },
+    active: { value: { code: 'SPRINT-0004', name: 'Epics', state: 'active' } },
     loadSprints: () => {},
   }),
 }));
