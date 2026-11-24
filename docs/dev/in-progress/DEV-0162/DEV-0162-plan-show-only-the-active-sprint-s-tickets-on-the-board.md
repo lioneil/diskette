@@ -48,7 +48,7 @@
 - Create: `web/src/components/board/BoardSprintBanner.vue`: the No active sprint banner.
   - Props: none.
   - Reuse: `Banner.vue` with its actions slot, as `KanbanBoard.vue` builds the error banner (`<Banner v-if="error && !error.offline" color="error" ...>` with a `Retry` `Button` in `#actions`). `useSprintDialog().open()` plans a sprint, as the command palette's "Plan a sprint" does in `useCommands.js`. `useSprintsSetting().setUsingSprints` turns sprints off.
-  - Tier and composition: molecule; `Banner` (`color="info"`, `role="status"`, `title="No active sprint"`, `body="The board shows every ticket until a sprint starts."`) and two `Button`s in `#actions`, shown only while `useMeta().canWrite` is true: `Button color="primary" variant="solid" size="x-small"` "Plan a sprint" and `Button variant="solid" size="x-small"` "Turn off sprints", the look the approved mockup shows. No native element.
+  - Tier and composition: molecule; `Banner` (`color="info"`, `role="status"`, `title="No active sprint"`, `body="The board shows every ticket until a sprint starts."`) and two `Button`s in `#actions`, shown only while `useMeta().canWrite` is true: `Button color="info" variant="soft" size="x-small"` "Plan a sprint" and the same for "Turn off sprints", as the styling guide asks inside a colored container (the user chose it over the mockup's solid buttons on 2026-11-25). No native element.
   - Classes: none; the component needs no style of its own. `board-sprint-banner` is free in `web/src` if one is ever needed.
   - Events and docs: `defineEmits` with `@type {{ (e: 'off'): void }}`, emitted as Turn off sprints calls `setUsingSprints`; a top comment says what it shows and when.
   - Icons: none.
@@ -83,7 +83,7 @@
 
 | Story | Criteria | VP | Task or test |
 |---|---|---|---|
-| US-1 | AC-1, AC-33 | VP-1 | Task 5, `web/tests/useBoardViewSprint.test.js`; the review fixes, `web/tests/useTicketContextMenu.test.js`, `web/tests/useDrawerShortcuts.test.js` |
+| US-1 | AC-1, AC-33, AC-34 | VP-1 | Task 5, `web/tests/useBoardViewSprint.test.js`; the review fixes, `web/tests/useTicketContextMenu.test.js`, `web/tests/useDrawerShortcuts.test.js`, `web/tests/SettingsModal.test.js` |
 | US-2 | AC-4, AC-5, AC-6 | VP-1 | Task 5, `web/tests/useBoardFilters.test.js`; the review fixes, `web/tests/useColumnNavigation.test.js` |
 | US-3 | AC-7 | VP-1 | Task 6, `web/tests/useFilterUrl.test.js` |
 | US-4 | AC-9, AC-10, AC-11 | VP-2 | Task 7, `web/tests/useBoardViewDone.test.js`, `web/tests/useDoneWindow.test.js`, `web/tests/SettingsModal.test.js` |

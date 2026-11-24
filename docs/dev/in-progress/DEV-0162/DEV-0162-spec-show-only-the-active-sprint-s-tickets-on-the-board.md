@@ -59,7 +59,7 @@ While a project uses sprints and one is active, the web board shows only that sp
 - AC-10: While no sprint scopes the board, the board's resolved lanes shall show the tickets resolved in the last 14 days, with Show all for the rest. (US-4)
 - AC-11: The Settings modal shall offer no Done column setting. (US-4)
 - AC-12: While sprints are on, the sprints have loaded and no sprint is active, the board shall show a status banner titled "No active sprint" with the body "The board shows every ticket until a sprint starts." between its toolbar and its lanes. (US-5)
-- AC-13: While the banner shows on a board with write access, the banner shall offer the buttons "Plan a sprint" and "Turn off sprints". (US-5)
+- AC-13: While the banner shows on a board with write access, the banner shall offer the buttons "Plan a sprint" and "Turn off sprints", in the banner's info color with the soft variant. (US-5)
 - AC-14: While the board has no write access, the banner shall show no buttons. (US-7)
 - AC-15: When Plan a sprint is pressed, the board shall open the Plan a sprint dialog. (US-5)
 - AC-16: When the Plan a sprint dialog opened from the banner closes without planning, the board shall return focus to the Plan a sprint button. (US-6)
@@ -80,6 +80,7 @@ While a project uses sprints and one is active, the web board shows only that sp
 - AC-31: When "Show its tickets on the board" is picked, the Planning page shall open the board. (US-10)
 - AC-32: The README's board section shall describe the board showing the active sprint's tickets, the No active sprint banner and the Done lane with no setting. (US-13)
 - AC-33: While a sprint is active, a card menu's Move to the top and Move to the bottom, and the drawer's previous and next ticket keys for a ticket the board does not show, shall read a lane as only the active sprint's tickets in it. (US-1)
+- AC-34: While sprints are on, the Settings modal's "Show epics on the board" switch shall have the hint "Epics show while no sprint is active. The Planning page's Epics card lists every epic." (US-1)
 
 ## Design
 
@@ -139,7 +140,7 @@ The board section's Done column sentence and the sprints-off paragraph change to
 - **Expectations:** with a sprint active the lanes, count and filter menus cover only its tickets and there is no Sprint menu; with none active, or sprints off, every ticket shows; a `/board?sprint[0]=…` address loads with the parameter gone; starting, completing or changing the sprint from the CLI changes the open board.
 - **Verified when:** the unit suite's scope, filter and address tests pass, and in a browser the lanes, count and menus match the sprint's tickets in each state, the address has no `sprint` key and the CLI changes show without a reload.
 
-### VP-2: The Done lane (covers AC-9, AC-10, AC-11)
+### VP-2: The Done lane (covers AC-9, AC-10, AC-11, AC-34)
 
 - **Preconditions:** the VP-1 project, with a done ticket in the active sprint resolved more than 14 days ago and done tickets in no sprint of both ages.
 - **Expectations:** inside the sprint the Done lane shows all of the sprint's done tickets with no Show all; with no sprint active it shows the last 14 days with Show all; Settings has no Done column group.
@@ -175,3 +176,5 @@ The board section's Done column sentence and the sprints-off paragraph change to
 - 2026-11-25, planning: AC-19 changed from "keep the banner" to "show the banner again". The banner leaves at the press for the same reason, and a refused save puts the meta back.
 - 2026-11-25, review: AC-5 changed from "the board toolbar's count shall count only the active sprint's tickets" to "the board toolbar's count and the sidebar's Board count shall count only the active sprint's tickets". The sidebar's Board count (`useColumnNavigation.js`, `countOf`) read 12 beside a toolbar reading 8.
 - 2026-11-25, review: AC-33 added. The card menu (`useTicketContextMenu.js`, `laneOf`) and the drawer's ticket steps (`useDrawerShortcuts.js`, `step`) read a lane with the epic scope only, so Move to the top stayed enabled on the first card the board shows.
+- 2026-11-25, review: AC-13 changed from "shall offer the buttons "Plan a sprint" and "Turn off sprints"" to add "in the banner's info color with the soft variant". The approved mockup drew them solid; the user chose the styling guide's rule (`docs/wiki/coding/vue/styling.md`, "Content in a colored container takes the soft variant") on 2026-11-25.
+- 2026-11-25, review: AC-34 added. An epic cannot join a sprint (`internal/domain/sprints.go`, `sprintRule`), so inside a sprint the switch has no visible effect; the user chose on 2026-11-25 to say so in its hint.
