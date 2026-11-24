@@ -306,6 +306,67 @@ describe('TicketsMainWindow', () => {
       expect(archive.list).toHaveBeenCalledWith('', true);
     });
 
+    describe('the page of the table', () => {
+      const many = Array.from({ length: 150 }, (_, i) => ticket(`T-${i + 1}`));
+      // Mounts the page on page 3 of the address and clears the replace calls the mount made.
+      async function onPageThree() {
+        tickets.state = 'ready';
+        address.route.query = { page: '3' };
+        await mount({ list: many });
+        expect(root.textContent).toContain('101 to 150 of 150');
+        address.replace.mockClear();
+      }
+      const withoutPage = () => expect(address.replace).toHaveBeenCalledWith(expect.objectContaining({ query: {} }));
+
+      it('returns to page 1 when the search text changes', async () => {
+        await onPageThree();
+        const { useTicketsView } = await import('@/composables/useTicketsView.js');
+        useTicketsView().text.value = 'T-1';
+        await settle();
+        withoutPage();
+      });
+
+      it('returns to page 1 when a filter changes', async () => {
+        await onPageThree();
+        const { useTicketsView } = await import('@/composables/useTicketsView.js');
+        useTicketsView().filters.type = ['task'];
+        await settle();
+        withoutPage();
+      });
+
+      it('returns to page 1 when Show archived changes', async () => {
+        await onPageThree();
+        archive.list = vi.fn(() => Promise.resolve(many));
+        root.querySelector('[role="switch"]').click();
+        await settle();
+        withoutPage();
+      });
+
+      it('draws skeleton rows and no footer while the first archived list loads', async () => {
+        tickets.state = 'ready';
+        await mount({ list: many });
+        archive.list = vi.fn(() => new Promise(() => {}));
+        root.querySelector('[role="switch"]').click();
+        await settle();
+        expect(root.querySelectorAll('tbody .skeleton-lines-line').length).toBeGreaterThan(0);
+        expect(root.querySelector('.data-table-footer')).toBeNull();
+      });
+
+      it('offers 25, 50 and 100 rows per page and keeps the one picked', async () => {
+        tickets.state = 'ready';
+        await mount({ list: many });
+        root.querySelector('.data-table-footer .select-field button').click();
+        await settle();
+        const rows = [...document.querySelectorAll('[role="menuitemradio"]')];
+        expect(rows.map((r) => r.textContent.trim())).toEqual(['25', '50', '100']);
+        rows.find((r) => r.textContent.trim() === '25').click();
+        await settle();
+        const { useTicketsView } = await import('@/composables/useTicketsView.js');
+        expect(useTicketsView().itemsPerPage.value).toBe(25);
+        expect(bodyRows()).toHaveLength(25);
+      });
+    });
+
     it('draws Unassigned and blank sprint and points cells for a bare ticket', async () => {
       tickets.state = 'ready';
       await mount({ list: [ticket('T-1')] });
