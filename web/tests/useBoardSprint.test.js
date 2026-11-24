@@ -48,4 +48,15 @@ describe('useBoardSprint', () => {
     expect((await load({ sprints: [], isLoaded: false })).isMissing.value).toBe(false);
     expect((await load({ meta: { sprints: false }, sprints: [] })).isMissing.value).toBe(false);
   });
+
+  it('is not missing before the meta loads', async () => {
+    const { isMissing } = await load({ meta: null, sprints: [SPRINTS[0]] });
+    expect(isMissing.value).toBe(false);
+  });
+
+  it('scopes nothing before the meta loads, even with a sprint active', async () => {
+    const { sprint, isInScope } = await load({ meta: null });
+    expect(sprint.value).toBeNull();
+    expect(isInScope({ sprint: 'SPRINT-0001' })).toBe(true);
+  });
 });
