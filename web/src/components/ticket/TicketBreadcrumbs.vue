@@ -11,11 +11,12 @@ import FieldChip from './FieldChip.vue';
 import TypeGlyph from './TypeGlyph.vue';
 import TicketTypeMenu from './TicketTypeMenu.vue';
 import { useMeta } from '@/composables/useMeta.js';
+import { useSprintsSetting } from '@/composables/useSprintsSetting.js';
 import { useTicketBreadcrumbs } from '@/composables/useTicketBreadcrumbs.js';
 
 // Where the ticket sits in the drawer header: its epic, its sprint and its own code, with the type glyph and a copy
 // button. With write access the epic and the sprint are menus that move the ticket, and without it they link to the
-// epic and to the board filtered by the sprint. An epic's header shows only its code, because an epic can be in no
+// epic and to the board filtered by the sprint. The sprint crumb shows only while the project uses sprints. An epic's header shows only its code, because an epic can be in no
 // sprint and under no epic. The code crumb's glyph opens the type menu for a writer and is a plain named icon for a
 // viewer. open() opens a crumb's menu from the keyboard.
 const props = defineProps({
@@ -35,6 +36,7 @@ const props = defineProps({
 const epicChip = useTemplateRef('epicChip');
 const sprintChip = useTemplateRef('sprintChip');
 const { canWrite } = useMeta();
+const { isUsingSprints } = useSprintsSetting();
 const typeMenu = useTemplateRef('typeMenu');
 const { isEpic, epic, sprint, type, menus, pick, step, flushStep, open } = useTicketBreadcrumbs(
   () => props.ticket,
@@ -81,27 +83,29 @@ defineExpose({ open });
           <Flex tag="li" align="center" gap="none" class="ticket-breadcrumbs-separator" aria-hidden="true"
             ><IconChevronRight size="small"
           /></Flex>
-          <Flex tag="li" align="center" gap="none">
-            <FieldChip
-              ref="sprintChip"
-              field="sprint"
-              variant="ghost"
-              shortcut="S"
-              open-on-arrow
-              :class="['ticket-breadcrumbs-crumb', { 'ticket-breadcrumbs-unset': !ticket.sprint }]"
-              :label="sprint.label"
-              :items="sprintItems"
-              :to="sprintLink"
-              :read-only="!sprintItems && !sprintLink"
-              @pick="pick('sprint', $event)"
-            >
-              <template #prepend><IconTimer size="small" /></template>
-              {{ sprint.code || 'No sprint' }}
-            </FieldChip>
-          </Flex>
-          <Flex tag="li" align="center" gap="none" class="ticket-breadcrumbs-separator" aria-hidden="true"
-            ><IconChevronRight size="small"
-          /></Flex>
+          <template v-if="isUsingSprints">
+            <Flex tag="li" align="center" gap="none">
+              <FieldChip
+                ref="sprintChip"
+                field="sprint"
+                variant="ghost"
+                shortcut="S"
+                open-on-arrow
+                :class="['ticket-breadcrumbs-crumb', { 'ticket-breadcrumbs-unset': !ticket.sprint }]"
+                :label="sprint.label"
+                :items="sprintItems"
+                :to="sprintLink"
+                :read-only="!sprintItems && !sprintLink"
+                @pick="pick('sprint', $event)"
+              >
+                <template #prepend><IconTimer size="small" /></template>
+                {{ sprint.code || 'No sprint' }}
+              </FieldChip>
+            </Flex>
+            <Flex tag="li" align="center" gap="none" class="ticket-breadcrumbs-separator" aria-hidden="true"
+              ><IconChevronRight size="small"
+            /></Flex>
+          </template>
         </template>
         <Flex tag="li" align="center" gap="none" aria-current="page">
           <Flex tag="span" inline align="center" gap="x-small" class="ticket-breadcrumbs-crumb ticket-breadcrumbs-code">

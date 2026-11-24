@@ -17,12 +17,13 @@ let app;
 let root;
 
 // Mounts a fresh card for the ticket, with the board's modules freshly loaded.
-async function mount(ticket) {
+async function mount(ticket, sprints = true) {
   vi.resetModules();
   const { useMeta } = await import('@/composables/useMeta.js');
   useMeta().meta.value = {
     dir: '/work/a',
     can_write: true,
+    sprints,
     columns: [{ name: 'todo' }],
     team: [{ handle: 'ana', name: 'Ana Maria Reyes', kind: 'human' }],
   };
@@ -161,5 +162,23 @@ describe('KanbanCard context menu gestures', () => {
       card.dispatchEvent(click);
       expect(click.defaultPrevented).toBe(true);
     });
+  });
+});
+
+describe('KanbanCard sprint code', () => {
+  afterEach(() => {
+    app?.unmount();
+    root?.remove();
+  });
+
+  it('shows the sprint code with sprints on', async () => {
+    await mount(ticket({ type: 'task', sprint: 'SPRINT-0001' }));
+    expect(root.textContent).toContain('SPRINT-0001');
+  });
+
+  it('leaves the sprint code out while sprints are off', async () => {
+    await mount(ticket({ type: 'task', sprint: 'SPRINT-0001' }), false);
+    expect(root.textContent).not.toContain('SPRINT-0001');
+    expect(root.querySelector('.kanban-card-sprint')).toBeNull();
   });
 });

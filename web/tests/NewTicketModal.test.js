@@ -69,3 +69,26 @@ describe('NewTicketModal Key field', () => {
     expect(lastRow()).toEqual(['nt-parent-value']);
   });
 });
+
+describe('NewTicketModal Sprint field', () => {
+  afterEach(() => {
+    app?.unmount();
+    root?.remove();
+    document.body.innerHTML = '';
+  });
+
+  const labels = () => [...document.querySelectorAll('[id^="nt-"][id$="-value-label"]')].map((el) => el.textContent);
+
+  it('leaves the Sprint field out while sprints are off', async () => {
+    await mount({ key: 'DEV', keys: ['DEV'], sprints: false });
+    expect(labels()).not.toContain('Sprint');
+    expect(document.querySelector('input[type="number"]')).not.toBeNull();
+    expect(document.body.textContent).toContain('Points');
+    expect(labels()).toContain('Epic');
+  });
+
+  it('shows the Sprint field with sprints on', async () => {
+    await mount({ key: 'DEV', keys: ['DEV'] });
+    expect(labels()).toContain('Sprint');
+  });
+});
