@@ -19,11 +19,13 @@ import { useCurrentView } from '@/composables/useCurrentView.js';
 import { useMeta } from '@/composables/useMeta.js';
 import { useSettingsModal } from '@/composables/useSettingsModal.js';
 import { useSidebar } from '@/composables/useSidebar.js';
+import { useSprintsSetting } from '@/composables/useSprintsSetting.js';
 
 const { open: openSettings } = useSettingsModal();
 const { isPhone, closeSheet } = useSidebar();
 const { total } = useColumnNavigation();
 const { meta } = useMeta();
+const { isUsingSprints } = useSprintsSetting();
 const { view } = useCurrentView();
 
 const later = [
@@ -44,7 +46,13 @@ const me = computed(() => meta.value?.me);
           <template #icon><IllustrationBoard class="sidebar-nav-art" /></template>
           Board
         </NavRow>
-        <NavRow to="/planning" :active="view === 'planning'" title="Planning (G then P)" @click="closeSheet()">
+        <NavRow
+          v-if="isUsingSprints"
+          to="/planning"
+          :active="view === 'planning'"
+          title="Planning (G then P)"
+          @click="closeSheet()"
+        >
           <template #icon><IllustrationPlanning class="sidebar-nav-art" /></template>
           Planning
         </NavRow>

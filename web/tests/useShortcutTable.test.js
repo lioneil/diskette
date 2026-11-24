@@ -107,6 +107,31 @@ describe('the shortcut table', () => {
     expect(visibleGroups(false)[3].rows.map((r) => r.label)).not.toContain('New ticket in this epic');
   });
 
+  it('leaves out the sprint rows while sprints are off', () => {
+    const groups = visibleGroups(true, false);
+    expect(groups.map((g) => g.title)).toEqual(['On the board', 'Go to', 'In the ticket drawer']);
+    expect(groups[1].rows.map((r) => r.label)).toEqual(['Open Tickets', 'Open the board']);
+    expect(groups[2].rows.map((r) => r.label)).not.toContain('Change the sprint');
+  });
+
+  it('keeps every row with sprints on or no second argument', () => {
+    for (const groups of [visibleGroups(true), visibleGroups(true, true)]) {
+      expect(groups.map((g) => g.title)).toEqual([
+        'On the board',
+        'Go to',
+        'On the Planning page',
+        'In the ticket drawer',
+      ]);
+      expect(groups[3].rows).toHaveLength(17);
+    }
+  });
+
+  it('drops write rows and sprint rows together', () => {
+    const groups = visibleGroups(false, false);
+    expect(groups.flatMap((g) => g.rows.map((r) => r.label))).not.toContain('Change the sprint');
+    expect(groups.map((g) => g.title)).not.toContain('On the Planning page');
+  });
+
   it('lists the groups in the order the modal shows them', () => {
     expect(visibleGroups(true).map((g) => g.title)).toEqual([
       'On the board',

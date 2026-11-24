@@ -7,6 +7,7 @@ import { useMeta } from '@/composables/useMeta.js';
 import { useNewTicketModal } from '@/composables/useNewTicketModal.js';
 import { useOverlay } from '@/composables/useOverlay.js';
 import { useShortcutTable } from '@/composables/useShortcutTable.js';
+import { useSprintsSetting } from '@/composables/useSprintsSetting.js';
 import { useTicketRoute } from '@/composables/useTicketRoute.js';
 
 /**
@@ -46,6 +47,7 @@ export const useDrawerShortcuts = ({
   const { viewColumns } = useBoardView();
   const { isOnBoard } = useBoardEpics();
   const { canWrite } = useMeta();
+  const { isUsingSprints } = useSprintsSetting();
   const { isAnyOpen } = useOverlay();
   const { open: openTicket } = useTicketRoute();
   const { findRow, isTyping } = useShortcutTable();
@@ -115,7 +117,7 @@ export const useDrawerShortcuts = ({
     if (e.ctrlKey || e.metaKey || e.altKey || e.defaultPrevented || e.repeat || !toValue(ticket)) return;
     if (isAnyOpen.value || document.querySelector('[data-popover]') || isTyping(e.target)) return;
     const row = findRow('drawer', e);
-    if (!row?.action || (row.write && !canWrite.value)) return;
+    if (!row?.action || (row.write && !canWrite.value) || (row.sprint && !isUsingSprints.value)) return;
     if (actions[row.action](e.key) !== false) e.preventDefault();
   };
 

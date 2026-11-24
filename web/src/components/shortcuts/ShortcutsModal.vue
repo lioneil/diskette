@@ -11,6 +11,7 @@ import SectionLabel from '@/components/display/SectionLabel.vue';
 import { useMeta } from '@/composables/useMeta.js';
 import { useShortcutTable } from '@/composables/useShortcutTable.js';
 import { useShortcutsModal } from '@/composables/useShortcutsModal.js';
+import { useSprintsSetting } from '@/composables/useSprintsSetting.js';
 
 /**
  * The Keyboard shortcuts list: one titled section per group of the shared shortcut table, the same rows the key
@@ -19,6 +20,7 @@ import { useShortcutsModal } from '@/composables/useShortcutsModal.js';
 const { isOpen, close } = useShortcutsModal();
 const { canWrite } = useMeta();
 const { visibleGroups } = useShortcutTable();
+const { isUsingSprints } = useSprintsSetting();
 </script>
 
 <template>
@@ -28,7 +30,7 @@ const { visibleGroups } = useShortcutTable();
         <ModalBody>
           <Flex direction="column" gap="x-large">
             <Flex
-              v-for="g in visibleGroups(canWrite)"
+              v-for="g in visibleGroups(canWrite, isUsingSprints)"
               :key="g.scope"
               tag="section"
               direction="column"

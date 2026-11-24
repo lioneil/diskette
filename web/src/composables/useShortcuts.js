@@ -15,6 +15,7 @@ import { useShortcutTable } from '@/composables/useShortcutTable.js';
 import { useShortcutsModal } from '@/composables/useShortcutsModal.js';
 import { useSidebar } from '@/composables/useSidebar.js';
 import { useSprintDialog } from '@/composables/useSprintDialog.js';
+import { useSprintsSetting } from '@/composables/useSprintsSetting.js';
 
 /**
  * Runs the app-wide keys, looked up in the shared shortcut table. Each opens or toggles a dialog or the sidebar through
@@ -37,6 +38,7 @@ export const useShortcuts = () => {
   const { view } = useCurrentView();
   const { open: newTicket } = useNewTicketModal();
   const { open: planSprint } = useSprintDialog();
+  const { isUsingSprints } = useSprintsSetting();
   const { newEpic } = usePlanningNewTicket();
   const { request: searchEpicsRequest } = useEpicsSearch();
   const { sheetOpen } = useEpicsSheetState();
@@ -100,7 +102,7 @@ export const useShortcuts = () => {
     }
     if (sequence.take() && free(e)) {
       const go = findSequence(e);
-      if (go && actions[go.action]() !== false) {
+      if (go && !(go.sprint && !isUsingSprints.value) && actions[go.action]() !== false) {
         e.preventDefault();
         return;
       }
@@ -109,7 +111,7 @@ export const useShortcuts = () => {
       sequence.start();
       return;
     }
-    const plan = findRow('planning', e);
+    const plan = isUsingSprints.value ? findRow('planning', e) : undefined;
     if (plan && !(plan.write && !canWrite.value) && free(e)) {
       if (actions[plan.action]() !== false) e.preventDefault();
       return;

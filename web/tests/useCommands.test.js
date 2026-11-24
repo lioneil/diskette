@@ -4,12 +4,12 @@ import { describe, expect, it, vi } from 'vitest';
 const { route, push } = vi.hoisted(() => ({ route: { path: '/board', params: {}, query: {} }, push: vi.fn() }));
 vi.mock('vue-router', () => ({ useRoute: () => route, useRouter: () => ({ push }) }));
 
-async function commands({ path = '/board', canWrite = true } = {}) {
+async function commands({ path = '/board', canWrite = true, sprints = true } = {}) {
   vi.resetModules();
   push.mockReset();
   route.path = path;
   const { useMeta } = await import('@/composables/useMeta.js');
-  useMeta().meta.value = { dir: '/w', columns: [], team: [], can_write: canWrite };
+  useMeta().meta.value = { dir: '/w', columns: [], team: [], can_write: canWrite, sprints };
   const { useCommands } = await import('@/composables/useCommands.js');
   return useCommands().commands.value;
 }
@@ -21,6 +21,21 @@ describe('the palette commands for Planning', () => {
     const list = await commands();
     expect(find(list, 'Go to Planning').kbd).toEqual(['G', 'then', 'P']);
     expect(find(list, 'Go to the board').kbd).toEqual(['G', 'then', 'B']);
+  });
+
+  it('leaves out Go to Planning while sprints are off', async () => {
+    const list = await commands({ sprints: false });
+    expect(find(list, 'Go to Planning')).toBeUndefined();
+    const labels = list.map((c) => c.label);
+    expect(labels.indexOf('Go to Tickets')).toBe(labels.indexOf('Go to the board') + 1);
+  });
+
+  it('lists Go to Planning while the meta has not loaded', async () => {
+    vi.resetModules();
+    const { useMeta } = await import('@/composables/useMeta.js');
+    useMeta().meta.value = null;
+    const { useCommands } = await import('@/composables/useCommands.js');
+    expect(find(useCommands().commands.value, 'Go to Planning')).toBeDefined();
   });
 
   it('goes to Planning', async () => {
