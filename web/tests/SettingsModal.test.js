@@ -194,6 +194,7 @@ describe('SettingsModal without a fields choice', () => {
 describe('SettingsModal Project section', () => {
   beforeEach(() => localStorage.clear());
   afterEach(() => {
+    vi.unstubAllGlobals();
     app?.unmount();
     root?.remove();
     document.body.innerHTML = '';
@@ -247,6 +248,5 @@ describe('SettingsModal Project section', () => {
     expect(init.method).toBe('PATCH');
     expect(JSON.parse(init.body)).toEqual({ sprints: false });
     expect(sprintsSwitch().checked).toBe(false);
-    vi.unstubAllGlobals();
   });
 });

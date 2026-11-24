@@ -18,20 +18,19 @@ import IconMonitor from '@/components/icons/IconMonitor.vue';
 import IconMoon from '@/components/icons/IconMoon.vue';
 import IconSun from '@/components/icons/IconSun.vue';
 import SettingsCard from '@/components/settings/SettingsCard.vue';
+import SettingsProjectSection from '@/components/settings/SettingsProjectSection.vue';
 import SettingsSection from '@/components/settings/SettingsSection.vue';
 import { useBoardEpics } from '@/composables/useBoardEpics.js';
 import { useDoneWindow } from '@/composables/useDoneWindow.js';
 import { useMeta } from '@/composables/useMeta.js';
-import { useSprintsSetting } from '@/composables/useSprintsSetting.js';
 import { useSettingsModal } from '@/composables/useSettingsModal.js';
 import { useTheme } from '@/composables/useTheme.js';
 
-const { meta, canWrite } = useMeta();
+const { meta } = useMeta();
 const { theme, setTheme } = useTheme();
 const { isOpen, close, address, keysLine } = useSettingsModal();
 const { setting } = useDoneWindow();
 const { isShowingEpics } = useBoardEpics();
-const { isUsingSprints, setUsingSprints } = useSprintsSetting();
 
 /** @type {{ key: 'system' | 'light' | 'dark', label: string, icon: import('vue').Component }[]} */
 const themes = [
@@ -91,20 +90,7 @@ const me = computed(() => meta.value?.me);
                 />
               </SettingsCard>
             </SettingsSection>
-            <SettingsSection title="Project">
-              <template #text>
-                Kept in <code class="settings-modal-code">.diskette/config.yml</code> with the project.
-              </template>
-              <SettingsCard title="Sprints">
-                <Switch
-                  :model-value="isUsingSprints"
-                  label="Use sprints"
-                  hint="View and manage the sprints for the tickets."
-                  :disabled="!canWrite"
-                  @update:model-value="setUsingSprints"
-                />
-              </SettingsCard>
-            </SettingsSection>
+            <SettingsProjectSection />
             <SettingsSection v-if="meta" title="This board">
               <template #text>
                 The board reads these when <code class="settings-modal-code">diskette serve</code> starts.
