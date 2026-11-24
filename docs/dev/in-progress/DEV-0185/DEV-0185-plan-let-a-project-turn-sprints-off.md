@@ -146,6 +146,20 @@ Layers for every file below: web only. The server, the API, the CLI and the MCP 
   - Reuse: the spread already used on the Epic row for `hasSeveralKeys`; the `Grid`'s `:columns="row.length === 1 ? 1 : 2"` already gives a lone Points field its own row.
   - Tier and composition: unchanged; no class.
   - Tests: extends `web/tests/NewTicketModal.test.js`; peripheral.
+- Modify: `web/src/composables/useShortcutTable.js`: the two filter rows of the first group carry `offLabel`, and `visibleGroups` swaps it in while sprints are off.
+  - Reuse: the row flags `write` and `sprint`, which `visibleGroups` already reads per row; `offLabel` is one more row key, read in the same `map`.
+  - Shared defaults: `visibleGroups(canWrite, isUsingSprints = true)` keeps its signature and the labels with sprints on; `ShortcutsModal.vue` is the only caller that reads the label.
+  - Tests: extends `web/tests/useShortcutTable.test.js` and `web/tests/ShortcutsModal.test.js`; peripheral.
+- Modify: `web/src/composables/useBoardSort.js`: returns `orderName`, "Planning order" or "Board order" while sprints are off, and the `manual` choice reads it.
+  - Reuse: `useSprintsSetting` (`isUsingSprints`); `useLaneSortable.js`, `useCardMoveKeys.js` and `useTicketContextMenu.js` read `orderName` from this composable. `usePlanningView.js` keeps its own "Planning order".
+  - Composable state: computeds only, so a toggle changes the label at once.
+  - Events and docs: the `@returns` type and sentence gain `orderName`.
+  - Tests: extends `web/tests/useBoardViewManual.test.js`; peripheral.
+- Modify: `web/src/composables/useLaneSortable.js`, `web/src/composables/useCardMoveKeys.js`, `web/src/composables/useTicketContextMenu.js`: the toast, the announcement and the menu hint name `orderName`.
+  - Tests: extends `web/tests/useLaneSortable.test.js`, `web/tests/useCardMoveKeys.test.js` and `web/tests/useTicketContextMenu.test.js`; peripheral.
+- Modify: `web/src/components/settings/SettingsModal.vue`: the Epics switch's `hint` reads "The Tickets page lists every epic." while sprints are off.
+  - Reuse: the `isUsingSprints` the file already holds for the Done column card.
+  - Tests: extends `web/tests/SettingsModal.test.js`; peripheral.
 - Modify: `README.md`: the Configuration section gains the parts of the board that hide.
 
 ## Traceability
@@ -160,7 +174,7 @@ Layers for every file below: web only. The server, the API, the CLI and the MCP 
 | US-6 | AC-10, AC-11, AC-23, AC-24, AC-31 | VP-2, VP-5 | Task 3 `writes_test.go`; Task 6 `useSprintsSetting.test.js`; User Testing Guide step 10 |
 | US-7 | AC-8 to AC-16, AC-30 | VP-2, VP-3 | Task 3; Task 4 `sprints.txtar`, `internal/mcpserver/server_test.go`; Task 5 README; Task 11 README |
 | US-8 | AC-7, AC-20 | VP-2, VP-5 | Task 3 `api_test.go`; User Testing Guide step 9 |
-| US-10 | AC-30, AC-32, AC-33, AC-34, AC-35, AC-36, AC-49 | VP-3, VP-6 | Task 8 `Sidebar.test.js`, `PlanningPage.test.js`, `useCommands.test.js`, `useShortcutsGo.test.js`, `useShortcutTable.test.js`; Task 11 README; User Testing Guide steps 16, 17, 22, 23, 24 |
+| US-10 | AC-30, AC-32, AC-33, AC-34, AC-35, AC-36, AC-49, AC-50, AC-51, AC-52 | VP-3, VP-6 | Task 8 `Sidebar.test.js`, `PlanningPage.test.js`, `useCommands.test.js`, `useShortcutsGo.test.js`, `useShortcutTable.test.js`; Task 11 README; User Testing Guide steps 16, 17, 22, 23, 24 |
 | US-11 | AC-37, AC-49 | VP-6 | Task 8 `layouts/default.vue` (no layout test: Phase 4 Manual and User Testing Guide step 17) |
 | US-12 | AC-38, AC-39, AC-40, AC-41, AC-42, AC-43, AC-44, AC-49 | VP-6 | Task 9 `useBoardFilters.test.js`, `useBoardViewRestore.test.js`, `useTicketsView.test.js`, `TicketsMainWindow.test.js`, `useDoneWindow.test.js`, `SettingsModal.test.js`; Task 10 `KanbanCard.test.js`; User Testing Guide steps 14, 15, 17, 18, 19 |
 | US-13 | AC-36, AC-45, AC-46, AC-47, AC-49 | VP-6 | Task 8 `useDrawerShortcuts.test.js`, `useShortcutTable.test.js`; Task 10 `TicketBreadcrumbs.test.js`, `NewTicketModal.test.js`; User Testing Guide steps 20, 21, 22 |
@@ -734,6 +748,28 @@ With sprints off, the web board hides Planning, the app bar's sprint chip, the S
   ```
   git add README.md
   git commit -m 'docs: name the board parts that hide while sprints are off'
+  ```
+
+### Task 12: Wording that names Planning follows the setting
+
+**Kind:** peripheral (copy that reads `isUsingSprints`)
+
+**Breaking cases:** the board's rank sort or one of its two messages left saying "Planning order" while sprints are off; the shortcuts list still naming the Planning page in the filter rows; the Epics hint still naming the Planning page; a label that stays changed once sprints are turned back on; the Planning page's own sort label changed by mistake.
+
+**Files:**
+
+- Modify: `web/src/composables/useShortcutTable.js`, `web/src/composables/useBoardSort.js`, `web/src/composables/useLaneSortable.js`, `web/src/composables/useCardMoveKeys.js`, `web/src/composables/useTicketContextMenu.js`, `web/src/components/settings/SettingsModal.vue`
+- Test: `web/tests/useShortcutTable.test.js`, `web/tests/ShortcutsModal.test.js`, `web/tests/useBoardViewManual.test.js`, `web/tests/useLaneSortable.test.js`, `web/tests/useCardMoveKeys.test.js`, `web/tests/useTicketContextMenu.test.js`, `web/tests/SettingsModal.test.js`
+
+- [x] **Step 1: Write the tests.** Each states the sprints-off wording and the sprints-on wording.
+- [x] **Step 2: Run them, watch them fail.** With the source changes stashed, seven tests fail on their assertions.
+- [x] **Step 3: Implement.** `offLabel` on the two filter rows and its swap in `visibleGroups`; `orderName` in `useBoardSort` used by the three other places; the Epics hint switched on `isUsingSprints`.
+- [x] **Step 4: Run them, watch them pass.** `npm --prefix web test`, `npm --prefix web run lint` and `npm --prefix web run lint:rules`.
+- [x] **Step 5: Check it in a real browser** on a scratch project with sprints off and on: the Keyboard shortcuts modal, the board's sort menu and a drag in Priority sort, and the Settings modal.
+- [x] **Step 6: Commit.**
+
+  ```
+  git commit -m 'feat(web): name the board and Tickets page, not Planning, while sprints are off'
   ```
 
 ### Testing
