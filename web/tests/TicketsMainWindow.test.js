@@ -6,6 +6,16 @@ const tickets = vi.hoisted(() => ({ state: 'loading', reload: vi.fn() }));
 const route = vi.hoisted(() => ({ code: null, open: () => {}, close: () => {} }));
 const newTicket = vi.hoisted(() => vi.fn());
 const archive = vi.hoisted(() => ({ list: () => Promise.reject(new Error('archive down')) }));
+const address = await vi.hoisted(async () => {
+  const { reactive: makeReactive } = await import('vue');
+  const route = makeReactive({ path: '/tickets', query: {} });
+  // A replace moves the address, as the router does.
+  const replace = vi.fn(({ query }) => {
+    route.query = query;
+  });
+  return { route, replace };
+});
+vi.mock('vue-router', () => ({ useRoute: () => address.route, useRouter: () => ({ replace: address.replace }) }));
 
 vi.mock('@/composables/useTickets.js', () => ({
   useTickets: () => ({
@@ -102,6 +112,8 @@ describe('TicketsMainWindow', () => {
     tickets.state = 'loading';
     tickets.reload = vi.fn();
     archive.list = () => Promise.reject(new Error('archive down'));
+    address.route.query = {};
+    address.replace.mockClear();
   });
 
   it('shows skeleton rows while loading', async () => {
@@ -159,6 +171,15 @@ describe('TicketsMainWindow', () => {
     buttonNamed('Retry').click();
     expect(calls).toHaveBeenCalledTimes(1);
     await vi.waitFor(() => expect(root.textContent).not.toContain('Cannot load the archived tickets.'));
+  });
+
+  it('pages the Tickets table', async () => {
+    tickets.state = 'ready';
+    await mount({ list: Array.from({ length: 60 }, (_, i) => ticket(`T-${i + 1}`)) });
+    expect(bodyRows()).toHaveLength(50);
+    expect(root.textContent).toContain('1 to 50 of 60');
+    root.querySelector('[aria-label="Next page"]').click();
+    expect(address.replace).toHaveBeenCalledWith(expect.objectContaining({ query: { page: '2' } }));
   });
 
   it("opens the drawer for the address's ticket", async () => {
