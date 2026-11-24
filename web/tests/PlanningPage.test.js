@@ -25,7 +25,10 @@ async function mount({ meta, params = {} }) {
 }
 
 describe('the Planning page', () => {
-  beforeEach(() => replace.mockReset());
+  beforeEach(() => {
+    replace.mockReset();
+    route.path = '/planning';
+  });
   afterEach(() => app?.unmount());
 
   it('replaces /planning with /board while sprints are off', async () => {
@@ -55,5 +58,14 @@ describe('the Planning page', () => {
     await nextTick();
     expect(replace).toHaveBeenCalledTimes(1);
     expect(replace).toHaveBeenCalledWith('/board/ABC-0001');
+  });
+
+  it('leaves the address alone once the view is the board, when sprints are turned off', async () => {
+    const meta = await mount({ meta: { sprints: true } });
+    app.unmount();
+    route.path = '/board';
+    meta.value.sprints = false;
+    await nextTick();
+    expect(replace).not.toHaveBeenCalled();
   });
 });
