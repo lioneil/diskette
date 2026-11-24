@@ -91,6 +91,8 @@ describe('the ticket breadcrumbs', () => {
     expect(nav.textContent).not.toContain('No sprint');
     expect(nav.textContent).toContain('DEV-0017');
     expect(nav.textContent).toContain('DEV-0063');
+    app.unmount();
+    root.remove();
     const bare = await mount({ type: 'feature' }, true, false);
     expect(bare.textContent).not.toContain('No sprint');
   });

@@ -30,6 +30,18 @@ describe('the palette commands for Planning', () => {
     expect(labels.indexOf('Go to Tickets')).toBe(labels.indexOf('Go to the board') + 1);
   });
 
+  it('follows the setting after the commands are made', async () => {
+    const { useMeta } = await import('@/composables/useMeta.js');
+    const { useCommands } = await import('@/composables/useCommands.js');
+    useMeta().meta.value = { dir: '/w', columns: [], team: [], can_write: true, sprints: true };
+    const list = useCommands().commands;
+    expect(find(list.value, 'Go to Planning')).toBeDefined();
+    useMeta().meta.value.sprints = false;
+    expect(find(list.value, 'Go to Planning')).toBeUndefined();
+    useMeta().meta.value.sprints = true;
+    expect(find(list.value, 'Go to Planning')).toBeDefined();
+  });
+
   it('lists Go to Planning while the meta has not loaded', async () => {
     vi.resetModules();
     const { useMeta } = await import('@/composables/useMeta.js');
