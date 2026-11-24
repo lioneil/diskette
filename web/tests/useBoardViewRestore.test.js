@@ -32,6 +32,17 @@ describe('restoring saved board filters', () => {
     expect(stored().filters.sprint).toEqual([]);
   });
 
+  it('clears a restored sprint filter at once when the meta already reads off', async () => {
+    localStorage.setItem(PREFERENCES.boardView, JSON.stringify(SAVED));
+    vi.resetModules();
+    const { useMeta } = await import('@/composables/useMeta.js');
+    useMeta().meta.value = { sprints: false };
+    const { useBoardView } = await import('@/composables/useBoardView.js');
+    const { filters } = useBoardView();
+    expect(filters.sprint).toEqual([]);
+    expect(filters.type).toEqual(['bug']);
+  });
+
   it('clears a sprint filter set while sprints are off', async () => {
     const { filters, meta } = await loadWith({});
     meta.value = { sprints: false };

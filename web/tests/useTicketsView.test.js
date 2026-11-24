@@ -436,6 +436,16 @@ describe('useTicketsView with sprints off', () => {
     expect(other.sortBy.value).toEqual([{ key: 'code', order: 'asc' }]);
   });
 
+  it('clears a stored sprint filter and a stored sort by sprint when the meta already reads off', async () => {
+    const stored = JSON.stringify({
+      filters: { sprint: ['SPRINT-0001'] },
+      sortBy: [{ key: 'sprint', order: 'asc' }],
+    });
+    const view = await load(stored, [A1, A2, A3], false);
+    expect(view.filters.sprint).toEqual([]);
+    expect(view.sortBy.value).toEqual([{ key: 'updated', order: 'desc' }]);
+  });
+
   it('says the sort without throwing while sprints are off', async () => {
     const view = await load(JSON.stringify({ sortBy: [{ key: 'sprint', order: 'asc' }] }));
     await turnOff();
