@@ -6,6 +6,10 @@ Diskette is in early development and written in Go. The web board is a Vue 3 sin
 
 On the web board the Done column shows the tickets done in the active sprint, or in the last 14 days by a setting, and Show all done at its foot shows the rest.
 
+## Configuration
+
+A project's shared settings are in `.diskette/config.yml`, which git shares with the team. `sprints: false` turns sprints off for everyone: `diskette sprint off` and `diskette sprint on` change it, as do the Use sprints switch in the board's Settings and the MCP tool `settings_update`. Without the key, sprints are on.
+
 ## Building
 
 ```bash
