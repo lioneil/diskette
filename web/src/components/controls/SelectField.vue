@@ -33,6 +33,10 @@ const props = defineProps({
   value: { type: String, default: '' },
   /** What a screen reader hears before the new value when the arrows step the choice, such as `Type`. */
   name: { type: String, default: '' },
+  /** Whether the label sits beside the button on one line instead of above it. */
+  inline: { type: Boolean, default: false },
+  /** The button's size, `small` or `default`. */
+  size: { type: /** @type {import('vue').PropType<'small' | 'default'>} */ (String), default: 'default' },
 });
 /**
  * Events the field sends to the parent.
@@ -53,8 +57,14 @@ const { describedBy, showsHint } = useDescribedBy({ hintId, hasHint, errorId, is
 </script>
 
 <template>
-  <Grid gap="x-small" v-bind="rootAttrs" :class="['select-field', { 'select-field-invalid': isInvalid }]">
-    <ControlLabel v-if="props.label" :id="`${controlId}-label`" :for="controlId">{{ props.label }}</ControlLabel>
+  <Grid
+    gap="x-small"
+    v-bind="rootAttrs"
+    :class="['select-field', { 'select-field-invalid': isInvalid, 'select-field-inline': props.inline }]"
+  >
+    <ControlLabel v-if="props.label" :id="`${controlId}-label`" class="select-field-label" :for="controlId">{{
+      props.label
+    }}</ControlLabel>
     <DropMenu
       :items="props.items"
       :item-title="props.itemTitle"
@@ -71,6 +81,7 @@ const { describedBy, showsHint } = useDescribedBy({ hintId, hasHint, errorId, is
           :id="controlId"
           :expanded="open"
           :value="props.value"
+          :size="props.size"
           :disabled="props.disabled"
           :invalid="isInvalid"
           :aria-labelledby="props.label ? `${controlId}-label ${controlId}` : undefined"
@@ -101,5 +112,17 @@ const { describedBy, showsHint } = useDescribedBy({ hintId, hasHint, errorId, is
 <style scoped>
 :where(.select-field) {
   min-width: 0;
+}
+
+.select-field-inline {
+  grid-auto-flow: column;
+  align-items: center;
+  justify-content: start;
+}
+
+.select-field-inline .select-field-label {
+  font-weight: 400;
+  color: var(--text-dim);
+  white-space: nowrap;
 }
 </style>
