@@ -29,6 +29,7 @@ export const useBoardFilters = () => {
 
   const onBoard = computed(() => tickets.value.filter((t) => isOnBoard(t) && isInScope(t)));
 
+  /** @type {('type' | 'priority' | 'assignee' | 'label')[]} */
   const keys = ['type', 'priority', 'assignee', 'label'];
   const menus = computed(() => buildMenus(onBoard.value, filters, keys));
 
