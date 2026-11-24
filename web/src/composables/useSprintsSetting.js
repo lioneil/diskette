@@ -19,21 +19,21 @@ let savedIsOn = true;
  *
  * @returns {{
  *   isUsingSprints: import('vue').ComputedRef<boolean>,
- *   setUsingSprints: (isOn: boolean) => Promise<void>,
+ *   setUsingSprints: (isOn: boolean, message?: string) => Promise<void>,
  * }} Whether sprints are on (true until the meta loads), and a function that turns them on or off. It changes the meta
- *   at once, saves after any save still running, toasts the result, and ends with the meta on the value the server
+ *   at once, saves after any save still running, toasts the result (the given message after a successful save), and ends with the meta on the value the server
  *   last saved. It sends nothing before the meta loads or when the value is the current one.
  */
 export const useSprintsSetting = () => {
   const { toast } = useToast();
 
-  // Saves isOn once the save before it has been answered, and toasts the answer or the refusal.
-  const save = async (isOn, previous) => {
+  // Saves isOn once the save before it has been answered, and toasts the message or the answer, or the refusal.
+  const save = async (isOn, previous, message) => {
     await previous;
     try {
       const saved = await updateSettings({ sprints: isOn });
       savedIsOn = saved.sprints;
-      toast(savedIsOn ? 'Sprints turned on' : 'Sprints turned off');
+      toast(message ?? (savedIsOn ? 'Sprints turned on' : 'Sprints turned off'));
     } catch (e) {
       toast(e.message, 'warning');
     } finally {
@@ -46,14 +46,15 @@ export const useSprintsSetting = () => {
    * Turns sprints on or off for the project, saving the choice after any save still waiting.
    *
    * @param {boolean} isOn - Whether the project uses sprints.
+   * @param {string} [message] - What to toast after a successful save, in place of the default wording.
    * @returns {Promise<void>} Resolves once this save has been answered.
    */
-  const setUsingSprints = (isOn) => {
+  const setUsingSprints = (isOn, message) => {
     if (!meta.value || isOn === isUsingSprints.value) return queue;
     if (waiting === 0) savedIsOn = isUsingSprints.value;
     meta.value.sprints = isOn;
     waiting += 1;
-    queue = save(isOn, queue);
+    queue = save(isOn, queue, message);
     return queue;
   };
 

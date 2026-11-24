@@ -54,6 +54,36 @@ describe('the sprints setting', () => {
     expect(toasts.value.at(-1)).toMatchObject({ message: 'Sprints turned on', kind: 'success' });
   });
 
+  it('toasts the given message after a successful save', async () => {
+    api.updateSettings.mockResolvedValue({ sprints: false });
+    const { toasts, setUsingSprints } = await load();
+    await setUsingSprints(false, 'Sprints turned off. Turn them on again in Settings.');
+    expect(toasts.value.map((t) => t.message)).toEqual(['Sprints turned off. Turn them on again in Settings.']);
+    expect(toasts.value.at(-1).kind).toBe('success');
+  });
+
+  it("toasts the server's message, not the given one, when the save is refused", async () => {
+    api.updateSettings.mockRejectedValue(refusal);
+    const { toasts, setUsingSprints } = await load();
+    await setUsingSprints(false, 'Sprints turned off. Turn them on again in Settings.');
+    expect(toasts.value.map((t) => t.message)).toEqual([refusal.message]);
+    expect(toasts.value.at(-1).kind).toBe('warning');
+  });
+
+  it('gives the message to its own save only', async () => {
+    api.updateSettings.mockResolvedValueOnce({ sprints: false });
+    api.updateSettings.mockResolvedValueOnce({ sprints: true });
+    const { toasts, setUsingSprints } = await load();
+    await Promise.all([
+      setUsingSprints(false, 'Sprints turned off. Turn them on again in Settings.'),
+      setUsingSprints(true),
+    ]);
+    expect(toasts.value.map((t) => t.message)).toEqual([
+      'Sprints turned off. Turn them on again in Settings.',
+      'Sprints turned on',
+    ]);
+  });
+
   it('puts the meta back and toasts the refusal', async () => {
     api.updateSettings.mockRejectedValue(refusal);
     const { meta, toasts, setUsingSprints } = await load();
