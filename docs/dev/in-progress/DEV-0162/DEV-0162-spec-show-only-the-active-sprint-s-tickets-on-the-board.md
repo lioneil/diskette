@@ -51,7 +51,7 @@ While a project uses sprints and one is active, the web board shows only that sp
 - AC-2: While sprints are on and no sprint is active, the board shall show every ticket in its lanes. (US-5)
 - AC-3: While sprints are off, the board shall show every ticket in its lanes. (US-8)
 - AC-4: The board's toolbar shall offer no Sprint filter menu. (US-2)
-- AC-5: While a sprint is active, the board toolbar's count shall count only the active sprint's tickets. (US-2)
+- AC-5: While a sprint is active, the board toolbar's count and the sidebar's Board count shall count only the active sprint's tickets. (US-2)
 - AC-6: While a sprint is active, the board's filter menus shall offer the values held by the active sprint's tickets, plus any value chosen earlier. (US-2)
 - AC-7: When the board's address holds a `sprint` filter parameter, the board shall replace the address with one that leaves the parameter out, adding no history entry. (US-3)
 - AC-8: When a sprint starts or completes, or a ticket joins or leaves the active sprint, from the CLI, an agent or another browser, the board shall change its lanes to match without a reload. (US-11)
@@ -79,6 +79,7 @@ While a project uses sprints and one is active, the web board shows only that sp
 - AC-30: The Planning page's sprint card menu shall offer "Show its tickets on the board" only on the active sprint's card. (US-10)
 - AC-31: When "Show its tickets on the board" is picked, the Planning page shall open the board. (US-10)
 - AC-32: The README's board section shall describe the board showing the active sprint's tickets, the No active sprint banner and the Done lane with no setting. (US-13)
+- AC-33: While a sprint is active, a card menu's Move to the top and Move to the bottom, and the drawer's previous and next ticket keys for a ticket the board does not show, shall read a lane as only the active sprint's tickets in it. (US-1)
 
 ## Design
 
@@ -132,7 +133,7 @@ The board section's Done column sentence and the sprints-off paragraph change to
 
 ## Verification Plan
 
-### VP-1: The board's scope (covers AC-1, AC-2, AC-3, AC-4, AC-5, AC-6, AC-7, AC-8)
+### VP-1: The board's scope (covers AC-1, AC-2, AC-3, AC-4, AC-5, AC-6, AC-7, AC-8, AC-33)
 
 - **Preconditions:** a scratch copy of a project with tickets in an active sprint, in another sprint and in no sprint, served by `diskette serve`; the same project with no active sprint; the same project with `sprints: false`.
 - **Expectations:** with a sprint active the lanes, count and filter menus cover only its tickets and there is no Sprint menu; with none active, or sprints off, every ticket shows; a `/board?sprint[0]=…` address loads with the parameter gone; starting, completing or changing the sprint from the CLI changes the open board.
@@ -172,3 +173,5 @@ The board section's Done column sentence and the sprints-off paragraph change to
 
 - 2026-11-25, planning: AC-18 changed from "When Turn off sprints has turned sprints off, the board shall remove the banner and move focus to the first card in an open lane, or to the toolbar's search field when no card shows" to "When Turn off sprints is pressed, the board shall remove the banner and move focus to the first card in an open lane, or to the toolbar's search button when no card shows". `setUsingSprints` changes the meta before the server answers, so the banner leaves at the press, and the toolbar's search is a button (`SearchHeader.vue`, `SearchHeaderButton`) until it opens.
 - 2026-11-25, planning: AC-19 changed from "keep the banner" to "show the banner again". The banner leaves at the press for the same reason, and a refused save puts the meta back.
+- 2026-11-25, review: AC-5 changed from "the board toolbar's count shall count only the active sprint's tickets" to "the board toolbar's count and the sidebar's Board count shall count only the active sprint's tickets". The sidebar's Board count (`useColumnNavigation.js`, `countOf`) read 12 beside a toolbar reading 8.
+- 2026-11-25, review: AC-33 added. The card menu (`useTicketContextMenu.js`, `laneOf`) and the drawer's ticket steps (`useDrawerShortcuts.js`, `step`) read a lane with the epic scope only, so Move to the top stayed enabled on the first card the board shows.

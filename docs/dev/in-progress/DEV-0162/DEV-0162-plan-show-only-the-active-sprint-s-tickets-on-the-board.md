@@ -53,7 +53,9 @@
   - Events and docs: `defineEmits` with `@type {{ (e: 'off'): void }}`, emitted as Turn off sprints calls `setUsingSprints`; a top comment says what it shows and when.
   - Icons: none.
   - Tests: new `web/tests/BoardSprintBanner.test.js`, peripheral with real assertions on the copy, the viewer, the dialog and the toast.
-- Modify: `web/src/components/feedback/Banner.vue`: at the phone width (`max-width: 760px`) its row wraps, the text takes the full row and the actions go under it, as the approved mockup draws it.
+- Create: `web/src/composables/useSprintBanner.js`: `useSprintBanner(emit)` returns `plan()`, which opens the Plan a sprint dialog, and `turnOff()`, which calls `setUsingSprints(false, 'Sprints turned off. Turn them on again in Settings.')` and emits `off`. Added in the build: `local/no-littering` keeps the handlers out of `BoardSprintBanner.vue`'s `<script setup>`.
+- Modify: `web/src/composables/useBoardScroll.js`: returns `focusBoard()` beside `onKeydown`; after the next tick it focuses the first card under `OPEN_LANES` or the toolbar's `SearchHeaderButton`. Added in the build: the lint rules refuse exporting `OPEN_LANES` from a composable and a root constants file, so the focus move is beside the selector.
+- Modify: `web/src/components/feedback/Banner.vue`: at the phone width (`max-width: 760px`) its row wraps, the text takes the full row and the actions go under it, as the approved mockup draws it. The row's `Flex` takes the class `banner-row` for the rule, since `Flex`'s `wrap` prop cannot depend on the width.
   - Shared defaults: every Banner with actions wraps the same way on a phone: the board's error banner (`KanbanBoard.vue`, Retry) and any other `#actions` user the implementer finds with `grep -rn "#actions" web/src`. Each is checked by the user at 390 px in the guide.
   - Tests: `web/tests/Banner.test.js` is unchanged; happy-dom lays nothing out, so the wrap is covered by User Testing Guide step 9.
 - Modify: `web/src/components/board/KanbanBoard.vue`: renders `BoardSprintBanner` after `BoardToolbar` and before the lanes, inside the error banner's `FadeTransition`, only while `isMissing` is true and the error banner is not shown; on `off` it moves focus after the next tick to the first card in an open lane (`[data-kanban-column]:not([data-collapsed]) [data-card]`, the selector `useBoardScroll.js` holds as `OPEN_LANES`), or to the toolbar's search button (the `SearchHeaderButton` inside `BoardToolbar`) when no card shows.
@@ -61,6 +63,7 @@
 - Modify: `web/src/components/shells/SprintDetails.vue`: drops `useSprintFilter`; one `Button color="primary" variant="solid" size="small"` reading "Open Planning" pushes `/planning` with `useRouter` and emits `navigate`; the doc comment's last sentence describes the new button.
   - Events and docs: `defineEmits` with `@type {{ (e: 'navigate'): void }}`.
   - Tests: new `web/tests/SprintDetails.test.js` (the button's label, the push to `/planning`, the emit), peripheral.
+- Create: `web/src/composables/useOpenPlanning.js`: `useOpenPlanning(after?)` returns `openPlanning()`, which pushes `/planning` and calls `after`. Added in the build: `local/no-littering` (`web/eslint/rules/no-littering.js`) keeps a router call out of a component's `<script setup>`, and `useSprintDetails` holds only the details' text and numbers, with no router. It mirrors the `/planning` push in `useShortcuts.js` (`planning`).
 - Modify: `web/src/components/shells/SprintChip.vue`: drops `filtering` and the `:active` binding; both `SprintDetails` uses get `@navigate="close(true)"`; the doc comment drops "accented while the board shows only the sprint's tickets".
 - Modify: `web/src/composables/useSprintChip.js`: drops `useSprintFilter`, `filtering` and its `@returns` line.
   - Tests: `web/tests/useSprintChip.test.js` loses any `filtering` assertion.
@@ -80,8 +83,8 @@
 
 | Story | Criteria | VP | Task or test |
 |---|---|---|---|
-| US-1 | AC-1 | VP-1 | Task 5, `web/tests/useBoardViewSprint.test.js` |
-| US-2 | AC-4, AC-5, AC-6 | VP-1 | Task 5, `web/tests/useBoardFilters.test.js` |
+| US-1 | AC-1, AC-33 | VP-1 | Task 5, `web/tests/useBoardViewSprint.test.js`; the review fixes, `web/tests/useTicketContextMenu.test.js`, `web/tests/useDrawerShortcuts.test.js` |
+| US-2 | AC-4, AC-5, AC-6 | VP-1 | Task 5, `web/tests/useBoardFilters.test.js`; the review fixes, `web/tests/useColumnNavigation.test.js` |
 | US-3 | AC-7 | VP-1 | Task 6, `web/tests/useFilterUrl.test.js` |
 | US-4 | AC-9, AC-10, AC-11 | VP-2 | Task 7, `web/tests/useBoardViewDone.test.js`, `web/tests/useDoneWindow.test.js`, `web/tests/SettingsModal.test.js` |
 | US-5 | AC-2, AC-12, AC-13, AC-15, AC-17, AC-19, AC-22 | VP-1, VP-3 | Tasks 5, 8 and 9, `web/tests/BoardSprintBanner.test.js`, `web/tests/useSprintsSetting.test.js` |
@@ -140,11 +143,11 @@ Removes every caller of `useSprintFilter` outside the board view, so the board's
 - Consumes: `useSprints(): { sprints: Ref<Sprint[]>, active: ComputedRef<Sprint | null>, isLoaded: Ref<boolean>, loadSprints(): Promise<void> }`; a `Sprint` has `code`, `name`, `state` (`'planned' | 'active' | 'closed'`).
 - Produces: `useTicketBreadcrumbs(...)` keeps its return shape; `sprint.link` is `'/board'` or `'/planning'` (null while unset); `menus.sprint` lists `{ key: BOARD, label: 'Show SPRINT-XXXX on the board', icon: IconColumns3, role: 'menuitem' }` first only for the active sprint. `useSprintMenu(sprint)` keeps `{ items, pick }`; `items` lists `{ key: 'filter', label: 'Show its tickets on the board', icon: IconColumns3 }` only for an active sprint, and `pick('filter')` calls `router.push('/board')`.
 
-- [ ] **Step 1: Write the tests.** In `useTicketBreadcrumbs.test.js`: "lists Show on the board first for the active sprint" (`menus.value.sprint[0].label === 'Show SPRINT-0002 on the board'` with SPRINT-0002 active); "lists no Show item for a sprint that is not active" (`menus.value.sprint.every((i) => i.key !== BOARD)`); "links the active sprint's crumb to the board and another sprint's to Planning" (`'/board'` and `'/planning'`); "goes to the board for Show" (the router's `push` gets `'/board'`). In `useSprintMenu.test.js`: "offers Show its tickets on the board only on the active card" (absent for `planned` and `closed`), "goes to the board for Show" (`push('/board')`). Update the two existing tests that assert `/board?sprint[0]=` and the unconditional item.
-- [ ] **Step 2: Run them, watch them fail.** `npx vitest run tests/useTicketBreadcrumbs.test.js tests/TicketBreadcrumbs.test.js tests/useSprintMenu.test.js` fails on the Show item for a non-active sprint and on the `/board?sprint[0]=` link.
-- [ ] **Step 3: Implement.** In `useTicketBreadcrumbs.js` take `active` from the `useSprints()` call already there, list the Show item only when `t.sprint && t.sprint === active.value?.code`, set the crumb link from the same test, and push `'/board'` for `BOARD`. In `useSprintMenu.js` drop `useSprintFilter`, list the `filter` item only for `state === 'active'`, and make `pick('filter')` push `'/board'`. Update both doc comments.
-- [ ] **Step 4: Run them, watch them pass.** The same command passes.
-- [ ] **Step 5: Commit.** `feat(web): offer Show on the board for the active sprint only`
+- [x] **Step 1: Write the tests.** In `useTicketBreadcrumbs.test.js`: "lists Show on the board first for the active sprint" (`menus.value.sprint[0].label === 'Show SPRINT-0002 on the board'` with SPRINT-0002 active); "lists no Show item for a sprint that is not active" (`menus.value.sprint.every((i) => i.key !== BOARD)`); "links the active sprint's crumb to the board and another sprint's to Planning" (`'/board'` and `'/planning'`); "goes to the board for Show" (the router's `push` gets `'/board'`). In `useSprintMenu.test.js`: "offers Show its tickets on the board only on the active card" (absent for `planned` and `closed`), "goes to the board for Show" (`push('/board')`). Update the two existing tests that assert `/board?sprint[0]=` and the unconditional item.
+- [x] **Step 2: Run them, watch them fail.** `npx vitest run tests/useTicketBreadcrumbs.test.js tests/TicketBreadcrumbs.test.js tests/useSprintMenu.test.js` fails on the Show item for a non-active sprint and on the `/board?sprint[0]=` link.
+- [x] **Step 3: Implement.** In `useTicketBreadcrumbs.js` take `active` from the `useSprints()` call already there, list the Show item only when `t.sprint && t.sprint === active.value?.code`, set the crumb link from the same test, and push `'/board'` for `BOARD`. In `useSprintMenu.js` drop `useSprintFilter`, list the `filter` item only for `state === 'active'`, and make `pick('filter')` push `'/board'`. Update both doc comments.
+- [x] **Step 4: Run them, watch them pass.** The same command passes.
+- [x] **Step 5: Commit.** `feat(web): offer Show on the board for the active sprint only`
 
 ### Task 3: Open Planning in the sprint details
 
@@ -154,6 +157,7 @@ Removes every caller of `useSprintFilter` outside the board view, so the board's
 **Files:**
 
 - Modify: `web/src/components/shells/SprintDetails.vue`, `web/src/components/shells/SprintChip.vue`, `web/src/composables/useSprintChip.js`
+- Create: `web/src/composables/useOpenPlanning.js`
 - Delete: `web/src/composables/useSprintFilter.js`
 - Create: `web/tests/SprintDetails.test.js`
 - Modify: `web/tests/useSprintDetails.test.js`, `web/tests/useSprintChip.test.js`
@@ -163,11 +167,11 @@ Removes every caller of `useSprintFilter` outside the board view, so the board's
 - Consumes: `useRouter().push(path: string): Promise<void>`; `useSprintChip(chip, panel)` returns `close(restore?: boolean): void`.
 - Produces: `SprintDetails` props unchanged (`sprint`, `days`), emits `navigate`; `useSprintChip` returns `{ active, days, label, isOpen, isPhone, pos, toggle, close, leave, keydown }`.
 
-- [ ] **Step 1: Write the tests.** `SprintDetails.test.js` mounts it with a router stub and a sprint `{ code: 'SPRINT-0006', name: 'Sprint 6', start: '2026-11-23', end: '2026-12-06', goal: 'Ship the sprint board', done_points: 3, scope_points: 21 }`: "shows one button, Open Planning" (one `button`, text `Open Planning`), "opens Planning and says so" (click: `push` gets `'/planning'`, `emitted('navigate')` has one entry).
-- [ ] **Step 2: Implement.** `SprintDetails.vue` per the Code grounding line; `SprintChip.vue` drops `filtering` and `:active`, and both `<SprintDetails>` tags get `@navigate="close(true)"`; `useSprintChip.js` drops `useSprintFilter` and `filtering`; delete `useSprintFilter.js` and the `useSprintFilter` describe block, its `useAnnounce`, `useBoardView`, `nextTick` and `afterEach` imports if nothing else in the file uses them, from `useSprintDetails.test.js`; drop any `filtering` assertion in `useSprintChip.test.js`.
-- [ ] **Step 3: Run them.** `npx vitest run tests/SprintDetails.test.js tests/useSprintDetails.test.js tests/useSprintChip.test.js` passes. Break the `push` line, watch "opens Planning and says so" fail, restore it.
-- [ ] **Step 4: Check nothing imports the deleted file.** `grep -rn "useSprintFilter" src tests` prints nothing.
-- [ ] **Step 5: Commit.** `feat(web): open Planning from the sprint details`
+- [x] **Step 1: Write the tests.** `SprintDetails.test.js` mounts it with a router stub and a sprint `{ code: 'SPRINT-0006', name: 'Sprint 6', start: '2026-11-23', end: '2026-12-06', goal: 'Ship the sprint board', done_points: 3, scope_points: 21 }`: "shows one button, Open Planning" (one `button`, text `Open Planning`), "opens Planning and says so" (click: `push` gets `'/planning'`, `emitted('navigate')` has one entry).
+- [x] **Step 2: Implement.** `SprintDetails.vue` per the Code grounding line; `SprintChip.vue` drops `filtering` and `:active`, and both `<SprintDetails>` tags get `@navigate="close(true)"`; `useSprintChip.js` drops `useSprintFilter` and `filtering`; delete `useSprintFilter.js` and the `useSprintFilter` describe block, its `useAnnounce`, `useBoardView`, `nextTick` and `afterEach` imports if nothing else in the file uses them, from `useSprintDetails.test.js`; drop any `filtering` assertion in `useSprintChip.test.js`.
+- [x] **Step 3: Run them.** `npx vitest run tests/SprintDetails.test.js tests/useSprintDetails.test.js tests/useSprintChip.test.js` passes. Break the `push` line, watch "opens Planning and says so" fail, restore it.
+- [x] **Step 4: Check nothing imports the deleted file.** `grep -rn "useSprintFilter" src tests` prints nothing.
+- [x] **Step 5: Commit.** `feat(web): open Planning from the sprint details`
 
 ### Task 4: The connection light as a rounded square
 
@@ -178,17 +182,17 @@ Removes every caller of `useSprintFilter` outside the board view, so the board's
 
 - Modify: `web/src/styles/imago-tokens.css`, `web/src/components/controls/Button.vue`, `web/src/components/containers/Sheet.vue`, `web/src/components/shells/LiveStatus.vue`
 
-- [ ] **Step 1: Implement.** Add `--radius-icon-xs: 7px; /* ext: x-small icon buttons and the connection light */` after `--radius-xs` in `imago-tokens.css`; `Button.vue` `.button-icon.button-x-small` uses `var(--radius-icon-xs)`; `Sheet.vue` `rounded` gains `'icon-x-small'` in its PropType union and `.sheet-rounded-icon-x-small { border-radius: var(--radius-icon-xs); }` after `.sheet-rounded-x-small`; `LiveStatus.vue` passes `rounded="icon-x-small"`, sets `.live-status` to `width: 24px; height: 24px;`, removes `margin-right: 4px` and the `@media (max-width: 760px)` block, and its doc comment reads "A rounded square status light in the app bar".
-- [ ] **Step 2: Lint.** `npx stylelint src/components/shells/LiveStatus.vue src/components/containers/Sheet.vue src/components/controls/Button.vue src/styles/imago-tokens.css` passes.
-- [ ] **Step 3: Commit.** `style(web): make the connection light a rounded square`
+- [x] **Step 1: Implement.** Add `--radius-icon-xs: 7px; /* ext: x-small icon buttons and the connection light */` after `--radius-xs` in `imago-tokens.css`; `Button.vue` `.button-icon.button-x-small` uses `var(--radius-icon-xs)`; `Sheet.vue` `rounded` gains `'icon-x-small'` in its PropType union and `.sheet-rounded-icon-x-small { border-radius: var(--radius-icon-xs); }` after `.sheet-rounded-x-small`; `LiveStatus.vue` passes `rounded="icon-x-small"`, sets `.live-status` to `width: 24px; height: 24px;`, removes `margin-right: 4px` and the `@media (max-width: 760px)` block, and its doc comment reads "A rounded square status light in the app bar".
+- [x] **Step 2: Lint.** `npx stylelint src/components/shells/LiveStatus.vue src/components/containers/Sheet.vue src/components/controls/Button.vue src/styles/imago-tokens.css` passes.
+- [x] **Step 3: Commit.** `style(web): make the connection light a rounded square`
 
 Covered by: User Testing Guide step 12.
 
 ### Testing
 
-- [ ] **Unit** · `web/tests/useTicketBreadcrumbs.test.js`, `web/tests/TicketBreadcrumbs.test.js`, `web/tests/useSprintMenu.test.js`, `web/tests/SprintDetails.test.js`, `web/tests/useSprintDetails.test.js`, `web/tests/useSprintChip.test.js`: run together with `npx vitest run` and these six paths, all pass.
+- [x] **Unit** · `web/tests/useTicketBreadcrumbs.test.js`, `web/tests/TicketBreadcrumbs.test.js`, `web/tests/useSprintMenu.test.js`, `web/tests/SprintDetails.test.js`, `web/tests/useSprintDetails.test.js`, `web/tests/useSprintChip.test.js`: run together with `npx vitest run` and these six paths, all pass. Ran 2026-11-25: 6 files, 51 tests passed; full suite 195 files, 2075 tests passed; `npm run lint` (eslint, prettier, stylelint, cspell, vue-tsc) exit 0.
 - [x] **Feature** · N/A: the web board has no feature test layer; the browser steps are the User Testing Guide's.
-- [ ] **Verification** · Spec VP-5 by its unit tests; VP-4's browser half waits for the User Testing Guide, which the user runs.
+- [x] **Verification** · Spec VP-5 by its unit tests; VP-4's browser half waits for the User Testing Guide, which the user runs. AI half run 2026-11-25. AC-23: pass (VP-4, `SprintDetails.test.js`, both chip layouts render the same `SprintDetails`). AC-24: pass for the push and the emit (VP-4); the close is the user's, guide step 10. AC-25: pass by reading `SprintChip.vue`, no `active` binding (VP-4). AC-26: the user's, guide step 12 (VP-4). AC-27 to AC-31: pass (VP-5, `useTicketBreadcrumbs.test.js`, `TicketBreadcrumbs.test.js`, `useSprintMenu.test.js`); the browser look is the user's, guide step 11.
 
 ##### Manual *(covers VP-4, VP-5)*
 
@@ -214,11 +218,11 @@ Narrows the board to the active sprint, removes its Sprint filter and the Done c
 - Consumes: `useSprints(): { active: ComputedRef<Sprint | null>, isLoaded: Ref<boolean> }`; `useSprintsSetting(): { isUsingSprints: ComputedRef<boolean> }` (true until the meta loads); `useBoardEpics(): { isOnBoard: (t) => boolean }`.
 - Produces: `useBoardSprint(): { sprint: ComputedRef<Sprint | null>, isInScope: (ticket: { sprint?: string }) => boolean, isMissing: ComputedRef<boolean> }`, where `sprint` is `isUsingSprints && active ? active : null`, `isInScope(t)` is `!sprint.value || t.sprint === sprint.value.code`, and `isMissing` is `isUsingSprints && isLoaded && !active`.
 
-- [ ] **Step 1: Write the tests.** `useBoardSprint.test.js`: "scopes the board to the active sprint", "scopes nothing with no active sprint", "scopes nothing while sprints are off, even with a sprint active", "is missing only while sprints are on, loaded and none is active" (false before the load). `useBoardViewSprint.test.js`, with tickets DEV-0001 (SPRINT-0002, In progress), DEV-0002 (SPRINT-0001), DEV-0003 (no sprint), DEV-0004 (SPRINT-0002, an epic): "shows only the active sprint's tickets" (only DEV-0001 with epics hidden), "shows every ticket with no active sprint", "widens when the sprint completes and narrows when one starts" (change the mocked sprints and assert `viewColumns` follows without remounting). `useBoardFilters.test.js`: the four Sprint menu tests become "never offers a Sprint menu" and "counts and offers only the active sprint's tickets" (count `'1 tickets'` style text as the composable builds it, and the Type menu lists only DEV-0001's type). `useBoardViewRestore.test.js`: the five sprint filter tests become "ignores a saved sprint filter" (a saved `{ filters: { sprint: ['SPRINT-0001'] } }` leaves `filters.sprint` undefined).
-- [ ] **Step 2: Run them, watch them fail.** `npx vitest run tests/useBoardSprint.test.js tests/useBoardViewSprint.test.js tests/useBoardFilters.test.js tests/useBoardViewRestore.test.js` fails: the composable is a stub, the view shows every ticket, the menus include Sprint.
-- [ ] **Step 3: Implement.** Create `useBoardSprint.js` as the Produces line says, mirroring the module-level computed in `useSprintsSetting.js`. In `useBoardView.js` remove `sprint` from `DEFAULT_FILTERS`, apply `isInScope` with `isOnBoard`, set `recent` to null while `sprint.value` is set, and remove the stale sprint filter watcher. In `useBoardFilters.js` apply `isInScope` in `onBoard` and fix the keys.
-- [ ] **Step 4: Run them, watch them pass.** The same command passes, plus `npx vitest run tests/useBoardViewDone.test.js tests/useBoardViewEpics.test.js tests/useBoardViewLanes.test.js tests/useBoardViewManual.test.js tests/useBoardViewPriority.test.js tests/useBoardFilterAnnouncement.test.js`. Break `isInScope`'s comparison, watch "shows only the active sprint's tickets" fail, restore it.
-- [ ] **Step 5: Commit.** `feat(web): show only the active sprint's tickets on the board`
+- [x] **Step 1: Write the tests.** `useBoardSprint.test.js`: "scopes the board to the active sprint", "scopes nothing with no active sprint", "scopes nothing while sprints are off, even with a sprint active", "is missing only while sprints are on, loaded and none is active" (false before the load). `useBoardViewSprint.test.js`, with tickets DEV-0001 (SPRINT-0002, In progress), DEV-0002 (SPRINT-0001), DEV-0003 (no sprint), DEV-0004 (SPRINT-0002, an epic): "shows only the active sprint's tickets" (only DEV-0001 with epics hidden), "shows every ticket with no active sprint", "widens when the sprint completes and narrows when one starts" (change the mocked sprints and assert `viewColumns` follows without remounting). `useBoardFilters.test.js`: the four Sprint menu tests become "never offers a Sprint menu" and "counts and offers only the active sprint's tickets" (count `'1 tickets'` style text as the composable builds it, and the Type menu lists only DEV-0001's type). `useBoardViewRestore.test.js`: the five sprint filter tests become "ignores a saved sprint filter" (a saved `{ filters: { sprint: ['SPRINT-0001'] } }` leaves `filters.sprint` undefined).
+- [x] **Step 2: Run them, watch them fail.** `npx vitest run tests/useBoardSprint.test.js tests/useBoardViewSprint.test.js tests/useBoardFilters.test.js tests/useBoardViewRestore.test.js` fails: the composable is a stub, the view shows every ticket, the menus include Sprint.
+- [x] **Step 3: Implement.** Create `useBoardSprint.js` as the Produces line says, mirroring the module-level computed in `useSprintsSetting.js`. In `useBoardView.js` remove `sprint` from `DEFAULT_FILTERS`, apply `isInScope` with `isOnBoard`, set `recent` to null while `sprint.value` is set, and remove the stale sprint filter watcher. In `useBoardFilters.js` apply `isInScope` in `onBoard` and fix the keys.
+- [x] **Step 4: Run them, watch them pass.** The same command passes, plus `npx vitest run tests/useBoardViewDone.test.js tests/useBoardViewEpics.test.js tests/useBoardViewLanes.test.js tests/useBoardViewManual.test.js tests/useBoardViewPriority.test.js tests/useBoardFilterAnnouncement.test.js`. Break `isInScope`'s comparison, watch "shows only the active sprint's tickets" fail, restore it.
+- [x] **Step 5: Commit.** `feat(web): show only the active sprint's tickets on the board`
 
 ### Task 6: Drop a sprint filter from the board's address
 
@@ -235,11 +239,11 @@ Narrows the board to the active sprint, removes its Sprint filter and the Done c
 - Consumes: `useRoute()`, `useRouter().replace(location)`; `useFilterQuery(keys, none): { buildQuery, parseFilters, pickFilterQuery }`.
 - Produces: `useFilterUrl(): void`, unchanged.
 
-- [ ] **Step 1: Write the tests** with a memory-history router and a host component: "drops a sprint filter from the address" (`/board?sprint[0]=SPRINT-0001` becomes `/board` with `replace`, and `history.length` is unchanged), "keeps the other filters" (the first breaking case), "keeps the ticket path" (the second).
-- [ ] **Step 2: Run them, watch them fail.** `npx vitest run tests/useFilterUrl.test.js` fails: the `sprint[0]` key stays.
-- [ ] **Step 3: Implement.** In the route watcher, before the comparison, when any query key matches `/^sprint\[\d+\]$/`, `router.replace` the same path with those keys left out and return; the next run of the watcher handles the rest.
-- [ ] **Step 4: Run them, watch them pass.** The same command passes. Break the pattern, watch "drops a sprint filter" fail, restore it.
-- [ ] **Step 5: Commit.** `feat(web): drop a sprint filter from old board links`
+- [x] **Step 1: Write the tests** with a memory-history router and a host component: "drops a sprint filter from the address" (`/board?sprint[0]=SPRINT-0001` becomes `/board` with `replace`, and `history.length` is unchanged), "keeps the other filters" (the first breaking case), "keeps the ticket path" (the second).
+- [x] **Step 2: Run them, watch them fail.** `npx vitest run tests/useFilterUrl.test.js` fails: the `sprint[0]` key stays.
+- [x] **Step 3: Implement.** In the route watcher, before the comparison, when any query key matches `/^sprint\[\d+\]$/`, `router.replace` the same path with those keys left out and return; the next run of the watcher handles the rest.
+- [x] **Step 4: Run them, watch them pass.** The same command passes. Break the pattern, watch "drops a sprint filter" fail, restore it.
+- [x] **Step 5: Commit.** `feat(web): drop a sprint filter from old board links`
 
 ### Task 7: The Done lane with no setting
 
@@ -256,11 +260,11 @@ Narrows the board to the active sprint, removes its Sprint filter and the Done c
 - Consumes: `useBoardSprint(): { sprint: ComputedRef<Sprint | null> }`.
 - Produces: `useDoneWindow(): { isShowingAll: Ref<boolean>, DAYS: number, windowStart: (now: number) => number, isRecent: (ticket: { resolved?: string }, start: number) => boolean }`; `windowStart(now)` is `now - 14 * 86400000`.
 
-- [ ] **Step 1: Write the tests.** `useBoardViewDone.test.js`: "shows every done ticket of the active sprint" (the first breaking case), "shows the last 14 days with no active sprint" (the second), replacing "uses the last 14 days with the days setting". `useDoneWindow.test.js`: the `setting`, sprint window and sprints off tests go; "is 14 days back" stays. `SettingsModal.test.js`: the three Done column tests go; "holds only the Epics card in the Board section" replaces "shows the Epics card after the Done column card".
-- [ ] **Step 2: Run them, watch them fail.** `npx vitest run tests/useBoardViewDone.test.js tests/useDoneWindow.test.js tests/SettingsModal.test.js` fails on the sprint's old done ticket and on the Done column group.
-- [ ] **Step 3: Implement** per the Code grounding lines for these four files. `grep -rn "Nothing done this sprint yet\|PREFERENCES.done\|useDoneWindow().setting\|source" src tests` finds the last callers.
-- [ ] **Step 4: Run them, watch them pass.** The same command passes, plus `npx vitest run tests/KanbanColumn.test.js`.
-- [ ] **Step 5: Commit.** `feat(web): show the sprint's done tickets and drop the Done column setting`
+- [x] **Step 1: Write the tests.** `useBoardViewDone.test.js`: "shows every done ticket of the active sprint" (the first breaking case), "shows the last 14 days with no active sprint" (the second), replacing "uses the last 14 days with the days setting". `useDoneWindow.test.js`: the `setting`, sprint window and sprints off tests go; "is 14 days back" stays. `SettingsModal.test.js`: the three Done column tests go; "holds only the Epics card in the Board section" replaces "shows the Epics card after the Done column card".
+- [x] **Step 2: Run them, watch them fail.** `npx vitest run tests/useBoardViewDone.test.js tests/useDoneWindow.test.js tests/SettingsModal.test.js` fails on the sprint's old done ticket and on the Done column group.
+- [x] **Step 3: Implement** per the Code grounding lines for these four files. `grep -rn "Nothing done this sprint yet\|PREFERENCES.done\|useDoneWindow().setting\|source" src tests` finds the last callers.
+- [x] **Step 4: Run them, watch them pass.** The same command passes, plus `npx vitest run tests/KanbanColumn.test.js`.
+- [x] **Step 5: Commit.** `feat(web): show the sprint's done tickets and drop the Done column setting`
 
 ### Task 8: A toast message for turning sprints off
 
@@ -276,11 +280,11 @@ Narrows the board to the active sprint, removes its Sprint filter and the Done c
 
 - Produces: `setUsingSprints(isOn: boolean, message?: string): Promise<void>`.
 
-- [ ] **Step 1: Write the tests:** "toasts the given message after a successful save" (`'Sprints turned off. Turn them on again in Settings.'`), and the two breaking cases.
-- [ ] **Step 2: Run them, watch them fail.** `npx vitest run tests/useSprintsSetting.test.js` fails: the toast reads "Sprints turned off".
-- [ ] **Step 3: Implement.** Pass `message` into `save` and toast `message ?? (savedIsOn ? 'Sprints turned on' : 'Sprints turned off')` on success; update the JSDoc.
-- [ ] **Step 4: Run them, watch them pass.** The same command passes.
-- [ ] **Step 5: Commit.** `feat(web): let a sprints setting change name its own toast`
+- [x] **Step 1: Write the tests:** "toasts the given message after a successful save" (`'Sprints turned off. Turn them on again in Settings.'`), and the two breaking cases.
+- [x] **Step 2: Run them, watch them fail.** `npx vitest run tests/useSprintsSetting.test.js` fails: the toast reads "Sprints turned off".
+- [x] **Step 3: Implement.** Pass `message` into `save` and toast `message ?? (savedIsOn ? 'Sprints turned on' : 'Sprints turned off')` on success; update the JSDoc.
+- [x] **Step 4: Run them, watch them pass.** The same command passes.
+- [x] **Step 5: Commit.** `feat(web): let a sprints setting change name its own toast`
 
 ### Task 9: The No active sprint banner
 
@@ -289,20 +293,20 @@ Narrows the board to the active sprint, removes its Sprint filter and the Done c
 
 **Files:**
 
-- Create: `web/src/components/board/BoardSprintBanner.vue`, `web/tests/BoardSprintBanner.test.js`
-- Modify: `web/src/components/feedback/Banner.vue`, `web/src/components/board/KanbanBoard.vue`
+- Create: `web/src/components/board/BoardSprintBanner.vue`, `web/tests/BoardSprintBanner.test.js`, `web/src/composables/useSprintBanner.js`
+- Modify: `web/src/components/feedback/Banner.vue`, `web/src/components/board/KanbanBoard.vue`, `web/src/composables/useBoardScroll.js`
 
 **Interfaces:**
 
 - Consumes: `useSprintDialog(): { open(sprint?): void }`; `useSprintsSetting(): { setUsingSprints(isOn: boolean, message?: string): Promise<void> }`; `useMeta(): { canWrite: ComputedRef<boolean> }`; `useBoardSprint(): { isMissing: ComputedRef<boolean> }`.
 - Produces: `BoardSprintBanner`, no props, emits `off`.
 
-- [ ] **Step 1: Write the tests.** `BoardSprintBanner.test.js`: "titles the banner and says what the board shows" (`role="status"`, "No active sprint", "The board shows every ticket until a sprint starts."), "offers Plan a sprint and Turn off sprints with write access", "shows no button to a viewer", "opens the Plan a sprint dialog" (`useSprintDialog().isOpen` true after the click), "turns sprints off with its toast and emits off" (`setUsingSprints` called with `false` and `'Sprints turned off. Turn them on again in Settings.'`, `emitted('off')` once).
-- [ ] **Step 2: Run them, watch them fail.** `npx vitest run tests/BoardSprintBanner.test.js` fails against an empty component.
-- [ ] **Step 3: Implement.** `BoardSprintBanner.vue` per its Code grounding line. `Banner.vue`: at `max-width: 760px` its row wraps and `.banner-text` takes the full row (`flex: 1 1 100%`), using the `Flex` row's `wrap` prop if the rule cannot go on the Flex otherwise; read `Flex.vue` for how `wrap` is set. `KanbanBoard.vue`: render `<BoardSprintBanner v-else-if="isMissing" @off="focusBoard" />` after the error banner inside its `FadeTransition`, and `focusBoard` moves focus after `nextTick` to the first `[data-kanban-column]:not([data-collapsed]) [data-card]` in the board, or to the toolbar's search button.
-- [ ] **Step 4: Run them, watch them pass.** `npx vitest run tests/BoardSprintBanner.test.js tests/Banner.test.js` passes. Break the `canWrite` check, watch "shows no button to a viewer" fail, restore it.
-- [ ] **Step 5: Lint.** `npx eslint src/components/board/BoardSprintBanner.vue src/components/board/KanbanBoard.vue src/components/feedback/Banner.vue` and `npx stylelint` on the same files pass.
-- [ ] **Step 6: Commit.** `feat(web): nudge to plan a sprint when none is active`
+- [x] **Step 1: Write the tests.** `BoardSprintBanner.test.js`: "titles the banner and says what the board shows" (`role="status"`, "No active sprint", "The board shows every ticket until a sprint starts."), "offers Plan a sprint and Turn off sprints with write access", "shows no button to a viewer", "opens the Plan a sprint dialog" (`useSprintDialog().isOpen` true after the click), "turns sprints off with its toast and emits off" (`setUsingSprints` called with `false` and `'Sprints turned off. Turn them on again in Settings.'`, `emitted('off')` once).
+- [x] **Step 2: Run them, watch them fail.** `npx vitest run tests/BoardSprintBanner.test.js` fails against an empty component.
+- [x] **Step 3: Implement.** `BoardSprintBanner.vue` per its Code grounding line. `Banner.vue`: at `max-width: 760px` its row wraps and `.banner-text` takes the full row (`flex: 1 1 100%`), using the `Flex` row's `wrap` prop if the rule cannot go on the Flex otherwise; read `Flex.vue` for how `wrap` is set. `KanbanBoard.vue`: render `<BoardSprintBanner v-else-if="isMissing" @off="focusBoard" />` after the error banner inside its `FadeTransition`, and `focusBoard` moves focus after `nextTick` to the first `[data-kanban-column]:not([data-collapsed]) [data-card]` in the board, or to the toolbar's search button.
+- [x] **Step 4: Run them, watch them pass.** `npx vitest run tests/BoardSprintBanner.test.js tests/Banner.test.js` passes. Break the `canWrite` check, watch "shows no button to a viewer" fail, restore it.
+- [x] **Step 5: Lint.** `npx eslint src/components/board/BoardSprintBanner.vue src/components/board/KanbanBoard.vue src/components/feedback/Banner.vue` and `npx stylelint` on the same files pass.
+- [x] **Step 6: Commit.** `feat(web): nudge to plan a sprint when none is active`
 
 ### Task 10: The README
 
@@ -313,13 +317,13 @@ Narrows the board to the active sprint, removes its Sprint filter and the Done c
 
 - Modify: `README.md`
 
-- [ ] **Step 1: Rewrite line 7** ("On the web board the Done column shows the tickets done in the active sprint, or in the last 14 days by a setting, and Show all done at its foot shows the rest.") to say the board shows the active sprint's tickets with every done ticket of the sprint in Done; with no active sprint it shows every ticket under a No active sprint banner, with the last 14 days in Done and Show all for the rest.
-- [ ] **Step 2: Rewrite line 13's list** of what sprints off hides: drop "the Done column's sprint choice", drop "the Sprint filter" from the board's parts (the Tickets page keeps its Sprint filter, column and sort), add the No active sprint banner, and drop "with the Done column choice as it was".
-- [ ] **Step 3: Commit.** `docs: describe the sprint board in the README`
+- [x] **Step 1: Rewrite line 7** ("On the web board the Done column shows the tickets done in the active sprint, or in the last 14 days by a setting, and Show all done at its foot shows the rest.") to say the board shows the active sprint's tickets with every done ticket of the sprint in Done; with no active sprint it shows every ticket under a No active sprint banner, with the last 14 days in Done and Show all for the rest.
+- [x] **Step 2: Rewrite line 13's list** of what sprints off hides: drop "the Done column's sprint choice", drop "the Sprint filter" from the board's parts (the Tickets page keeps its Sprint filter, column and sort), add the No active sprint banner, and drop "with the Done column choice as it was".
+- [x] **Step 3: Commit.** `docs: describe the sprint board in the README`
 
 ### Testing
 
-- [ ] **Unit** · `npx vitest run tests/useBoardSprint.test.js tests/useBoardViewSprint.test.js tests/useBoardFilters.test.js tests/useBoardViewRestore.test.js tests/useFilterUrl.test.js tests/useBoardViewDone.test.js tests/useDoneWindow.test.js tests/SettingsModal.test.js tests/KanbanColumn.test.js tests/useSprintsSetting.test.js tests/BoardSprintBanner.test.js tests/Banner.test.js` passes.
+- [x] **Unit** · `npx vitest run tests/useBoardSprint.test.js tests/useBoardViewSprint.test.js tests/useBoardFilters.test.js tests/useBoardViewRestore.test.js tests/useFilterUrl.test.js tests/useBoardViewDone.test.js tests/useDoneWindow.test.js tests/SettingsModal.test.js tests/KanbanColumn.test.js tests/useSprintsSetting.test.js tests/BoardSprintBanner.test.js tests/Banner.test.js` passes. Ran 2026-11-25 at the phase boundary: full suite 199 files, 2069 tests passed; `npm run lint` exit 0.
 - [x] **Feature** · N/A: the web board has no feature test layer; the browser steps are the User Testing Guide's.
 - [ ] **Verification** · Spec VP-1, VP-2, VP-3 and VP-6 by their unit tests and a read of the README; their browser halves wait for the User Testing Guide, which the user runs.
 
