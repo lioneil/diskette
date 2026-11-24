@@ -20,7 +20,8 @@ import { useAnnounce } from '@/composables/useAnnounce.js';
  */
 export const useDataTableFooter = (props, emit) => {
   const { announce } = useAnnounce();
-  const pending = ref(false);
+  // What the footer asked for, announced once the props hold it; null when no footer change waits.
+  const pending = ref(null);
 
   const length = computed(() => Math.max(1, Math.ceil(props.itemsLength / props.itemsPerPage)));
   const range = computed(() => {
@@ -34,20 +35,22 @@ export const useDataTableFooter = (props, emit) => {
 
   const setPage = (page) => {
     if (page === props.page) return;
-    pending.value = true;
+    pending.value = { page, itemsPerPage: props.itemsPerPage };
     emit('update:page', page);
   };
   const setItemsPerPage = (key) => {
     if (Number(key) === props.itemsPerPage) return;
-    pending.value = true;
+    // The table returns to page 1 on a size change, and that arrives after the size.
+    pending.value = { page: 1, itemsPerPage: Number(key) };
     emit('update:itemsPerPage', Number(key));
   };
 
   watch(
     () => [props.page, props.itemsPerPage],
     () => {
-      if (!pending.value) return;
-      pending.value = false;
+      const asked = pending.value;
+      if (!asked || asked.page !== props.page || asked.itemsPerPage !== props.itemsPerPage) return;
+      pending.value = null;
       announce(`Showing ${range.value}`);
     },
     { flush: 'post' },

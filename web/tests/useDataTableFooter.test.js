@@ -80,7 +80,19 @@ describe('the table footer', () => {
     await nextTick();
     expect(said).toEqual([]);
     props.itemsPerPage = 25;
+    await nextTick();
+    await nextTick();
+    expect(said).toEqual([]);
     props.page = 1;
+    await nextTick();
+    await nextTick();
+    expect(said).toEqual(['Showing 1 to 25 of 183']);
+  });
+
+  it('announces a size change from page 1 once the size arrives', async () => {
+    const { props, footer, said } = await load({ page: 1 });
+    footer.setItemsPerPage('25');
+    props.itemsPerPage = 25;
     await nextTick();
     await nextTick();
     expect(said).toEqual(['Showing 1 to 25 of 183']);
