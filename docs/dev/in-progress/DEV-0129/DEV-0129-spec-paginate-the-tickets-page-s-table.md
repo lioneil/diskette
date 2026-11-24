@@ -103,8 +103,8 @@ The Tickets page's table shows one page of tickets at a time, 50 by default. A f
 ### `DataTableFooter`
 
 - A molecule in `components/display/`: the Rows per page menu (`SelectField`, its label "Rows per page", its items the table's `itemsPerPageOptions`), the range ("A to B of N") and the `Pagination`, which it leaves out while there is one page.
-- Props: `page`, `itemsPerPage`, `itemsPerPageOptions` and `itemsLength`. Events: `update:page` and `update:itemsPerPage`.
-- `useDataTableFooter` computes the range, the page count and the menu's items. Once a page or page size change from the footer has reached its props, it announces "Showing A to B of N" through `useAnnounce`; a change from elsewhere (a clamp, a reset, a live update) announces nothing.
+- Props: `page`, `pageCount` (the table's page count, so it is computed once), `itemsPerPage`, `itemsPerPageOptions` and `itemsLength`, with `DataTable`'s defaults. Events: `update:page` and `update:itemsPerPage`.
+- `useDataTableFooter(props, onPage, onItemsPerPage)` computes the range and the menu's items. A press on the current page or a pick of the current size changes nothing. Once a page change from the footer has reached its props, or a page size change has reached them together with the reset to page 1, it announces "Showing A to B of N" through `useAnnounce`; a change from elsewhere (a clamp, a reset, a live update) announces nothing.
 - Layout by the responsive criteria AC-36 and AC-37; the approved mockup sets the spacing, the order on the line and the colors.
 - Tests: new `web/tests/DataTableFooter.test.js` and `web/tests/useDataTableFooter.test.js` (the range on the first, a middle and the last page, the `Pagination` left out on one page, the events, the announcement).
 

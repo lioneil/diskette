@@ -43,6 +43,11 @@ Spec: `/storage/development/lioneil/diskette/docs/dev/in-progress/DEV-0129/DEV-0
   - Classes: `.select-field-inline`, searched: none in `web/src` today.
   - Shared defaults: the one caller, `NewTicketModal.vue`, passes neither prop and keeps today's look.
   - Tests: `web/tests/SelectField.test.js` gains the inline class and the size passed to the button; peripheral.
+- Modify: `web/src/components/controls/ControlLabel.vue`: an `inline` prop for a label beside its control (added while building, after `SelectField` first restyled the label through a borrowed class).
+  - Props: `inline` (Boolean, default false), declared in the component; no factory declares it.
+  - Classes: `.control-label-inline`, searched: none in `web/src` before.
+  - Shared defaults: every existing `ControlLabel` passes no `inline` and keeps its look.
+  - Tests: `web/tests/ControlAtoms.test.js`; peripheral.
 - Create: `web/src/components/display/DataTableFooter.vue`: the Rows per page menu, the range and the `Pagination`.
   - Props: `page`, `itemsPerPage`, `itemsPerPageOptions` (Vuetify's names) and `itemsLength` (Vuetify's name for the count of all items); no factory declares them.
   - Reuse: `SelectField` with `inline`, `size="small"`, `hide-details`; `Pagination`; `useAnnounce` (`web/src/composables/useAnnounce.js`) for the range.
@@ -68,7 +73,7 @@ Spec: `/storage/development/lioneil/diskette/docs/dev/in-progress/DEV-0129/DEV-0
   - Composable state: no module-level state; its watchers are created in the calling component's setup and end with its scope, as `useTicketsDrawerFocus` (`web/src/composables/useTicketsDrawerFocus.js`) does.
   - Tests: new `web/tests/usePageUrl.test.js`, mocking `vue-router` as `web/tests/useTicketRoute.test.js` does; core.
 - Modify: `web/src/composables/useTicketRoute.js` (`useTicketRoute`, its `go`): keep the `page` key of the address on open and close.
-  - Shared defaults: `open` and `close` keep their signatures; the board still keeps its filter keys through `pickFilterQuery`.
+  - Shared defaults: `open` and `close` keep their signatures; the board still keeps its filter keys through `pickFilterQuery`. `go` now always pushes a `query`, so the exact `push` assertions in `web/tests/useCommandPalette.test.js`, `web/tests/useNewTicketModal.test.js` and `web/tests/usePlanningRowMenu.test.js` expect `query: {}` (missed at planning, fixed in the build).
   - Tests: `web/tests/useTicketRoute.test.js`; core.
 - Modify: `web/src/composables/useTicketsView.js`: `itemsPerPage` in the saved view, and `isArchivePending`.
   - Storage: no new `PREFERENCES` key; `itemsPerPage` joins the object under `PREFERENCES.ticketsView` (`diskette.tickets.view`). `restore` keeps 50 unless the stored value is 25, 50 or 100, and keeps every other readable part, as it does for `filters`, `sortBy` and `archived`.
@@ -361,17 +366,17 @@ const write = (n) => {
 
 On setup, and whenever `route.query.page` changes, a `page` key that reads as 1 is removed with `write(1)`. `resetOn` is watched with `{ deep: true }`; a change calls `write(1)`.
 
-- [ ] **Step 1: Write the tests,** mocking `vue-router` with a hoisted `route` and `replace` as `web/tests/useTicketRoute.test.js` does with `push`: "reads a whole page from the address" (`'3'` gives 3); "reads every other value as page 1" (`undefined`, `'0'`, `'-2'`, `'abc'`, `'2.5'`, `'1'`); "removes a page that reads as 1, keeping the other keys" (`{ page: '0', x: 'y' }` replaces with `{ x: 'y' }`); "writes a page with replace" (setting 4 replaces with `{ page: '4' }` on the same path); "drops the key for page 1"; "returns to page 1 when a ref in resetOn changes" and "when a reactive object in resetOn changes deep"; "replaces nothing on a reset already on page 1".
-- [ ] **Step 2: Run them, watch them fail** against a stub returning `computed(() => 1)`:
+- [x] **Step 1: Write the tests,** mocking `vue-router` with a hoisted `route` and `replace` as `web/tests/useTicketRoute.test.js` does with `push`: "reads a whole page from the address" (`'3'` gives 3); "reads every other value as page 1" (`undefined`, `'0'`, `'-2'`, `'abc'`, `'2.5'`, `'1'`); "removes a page that reads as 1, keeping the other keys" (`{ page: '0', x: 'y' }` replaces with `{ x: 'y' }`); "writes a page with replace" (setting 4 replaces with `{ page: '4' }` on the same path); "drops the key for page 1"; "returns to page 1 when a ref in resetOn changes" and "when a reactive object in resetOn changes deep"; "replaces nothing on a reset already on page 1".
+- [x] **Step 2: Run them, watch them fail** against a stub returning `computed(() => 1)`:
 
   ```
   cd /storage/development/lioneil/diskette/web
   npx vitest run tests/usePageUrl.test.js
   ```
 
-- [ ] **Step 3: Implement** `usePageUrl.js` with the rules above, a writable `computed` (`get` reads `readPage(route.query.page)`, `set` calls `write`), and `@param` and `@returns`.
-- [ ] **Step 4: Run them, watch them pass** with the same command, then `npm run lint`.
-- [ ] **Step 5: Commit.** `feat(web): keep a page number in the address with usePageUrl`
+- [x] **Step 3: Implement** `usePageUrl.js` with the rules above, a writable `computed` (`get` reads `readPage(route.query.page)`, `set` calls `write`), and `@param` and `@returns`.
+- [x] **Step 4: Run them, watch them pass** with the same command, then `npm run lint`.
+- [x] **Step 5: Commit.** `feat(web): keep a page number in the address with usePageUrl`
 
 ### Task 7: `useTicketRoute` keeps the page
 
@@ -388,17 +393,17 @@ On setup, and whenever `route.query.page` changes, a `page` key that reads as 1 
 - Consumes: `pickFilterQuery(query: object) => object` from `useFilterQuery(keys, NONE)`.
 - Produces: unchanged signatures `open(code: string)` and `close()`; `go(path)` now pushes `{ path, query: { ...(board ? pickFilterQuery(route.query) : {}), ...(route.query.page ? { page: route.query.page } : {}) } }`.
 
-- [ ] **Step 1: Write the tests** in the existing `describe('the ticket route')`: "keeps the page when a ticket opens and closes on the Tickets page" (the first breaking case); "keeps the filters and the page on the board".
-- [ ] **Step 2: Run them, watch them fail** (today's `go` pushes `{ path }` with no query on the Tickets page):
+- [x] **Step 1: Write the tests** in the existing `describe('the ticket route')`: "keeps the page when a ticket opens and closes on the Tickets page" (the first breaking case); "keeps the filters and the page on the board".
+- [x] **Step 2: Run them, watch them fail** (today's `go` pushes `{ path }` with no query on the Tickets page):
 
   ```
   cd /storage/development/lioneil/diskette/web
   npx vitest run tests/useTicketRoute.test.js
   ```
 
-- [ ] **Step 3: Implement** the new `go` in `useTicketRoute.js` and update its JSDoc sentence on what the address keeps.
-- [ ] **Step 4: Run them, watch them pass** with the same command.
-- [ ] **Step 5: Commit.** `feat(web): keep the page when a ticket opens or closes`
+- [x] **Step 3: Implement** the new `go` in `useTicketRoute.js` and update its JSDoc sentence on what the address keeps.
+- [x] **Step 4: Run them, watch them pass** with the same command.
+- [x] **Step 5: Commit.** `feat(web): keep the page when a ticket opens or closes`
 
 ### Task 8: `useTicketsView` keeps the page size
 
@@ -415,17 +420,17 @@ On setup, and whenever `route.query.page` changes, a `page` key that reads as 1 
 - Consumes: today's `restore`, `save`, `archived`, `isArchiveLoaded`, `archiveError`, `isFetchingArchive`.
 - Produces: `useTicketsView()` adds `itemsPerPage: Ref<number>` (default 50, saved) and `isArchivePending: ComputedRef<boolean>`, where `isArchivePending = archived.value && !isArchiveLoaded.value && !archiveError.value`.
 
-- [ ] **Step 1: Write the tests:** "keeps 50 rows per page by default"; "saves the page size" (setting 25 stores `itemsPerPage: 25` in `diskette.tickets.view`); "restores a page size of 25, 50 or 100"; "keeps 50 for any other stored value and restores the rest" (the first breaking case); "is pending until the first archived fetch settles" (the second breaking case). Update the two existing `toEqual` assertions on the stored object to include `itemsPerPage: 50`.
-- [ ] **Step 2: Run them, watch them fail:**
+- [x] **Step 1: Write the tests:** "keeps 50 rows per page by default"; "saves the page size" (setting 25 stores `itemsPerPage: 25` in `diskette.tickets.view`); "restores a page size of 25, 50 or 100"; "keeps 50 for any other stored value and restores the rest" (the first breaking case); "is pending until the first archived fetch settles" (the second breaking case). Update the two existing `toEqual` assertions on the stored object to include `itemsPerPage: 50`.
+- [x] **Step 2: Run them, watch them fail:**
 
   ```
   cd /storage/development/lioneil/diskette/web
   npx vitest run tests/useTicketsView.test.js
   ```
 
-- [ ] **Step 3: Implement.** A module-level `itemsPerPage = ref(50)` beside `sortBy`; in `restore`, `if ([25, 50, 100].includes(saved.itemsPerPage)) itemsPerPage.value = saved.itemsPerPage;`; `save` and its watcher in `wire()` include `itemsPerPage`; add `isArchivePending`; return both and add them to the `@returns` block.
-- [ ] **Step 4: Run them, watch them pass** with the same command, then `npm test` and `npm run lint`.
-- [ ] **Step 5: Commit.** `feat(web): remember the Tickets page's page size`
+- [x] **Step 3: Implement.** A module-level `itemsPerPage = ref(50)` beside `sortBy`; in `restore`, `if ([25, 50, 100].includes(saved.itemsPerPage)) itemsPerPage.value = saved.itemsPerPage;`; `save` and its watcher in `wire()` include `itemsPerPage`; add `isArchivePending`; return both and add them to the `@returns` block.
+- [x] **Step 4: Run them, watch them pass** with the same command, then `npm test` and `npm run lint`.
+- [x] **Step 5: Commit.** `feat(web): remember the Tickets page's page size`
 
 ### Task 9: The Tickets table pages
 
@@ -442,9 +447,9 @@ On setup, and whenever `route.query.page` changes, a `page` key that reads as 1 
 - Consumes: `usePageUrl(resetOn) => WritableComputedRef<number>`; `useTicketsView()` fields `text`, `filters`, `archived`, `itemsPerPage`, `isArchivePending`; `DataTable` props `page`, `itemsPerPage`, `itemsPerPageOptions`, `loading`.
 - Produces: the Tickets page's table bound to the address and the saved page size.
 
-- [ ] **Step 1: Implement.** In `TicketsTable.vue`: `const page = usePageUrl([text, filters, archived]);`, then on `DataTable` add `v-model:page="page"`, `v-model:items-per-page="itemsPerPage"`, `:items-per-page-options="[25, 50, 100]"` and set `:loading="state === 'loading' || isArchivePending"`. Update the component's JSDoc sentence to say the table shows one page.
-- [ ] **Step 2: Add the test** in `TicketsMainWindow.test.js`, with the router mocked as the file already does: "pages the Tickets table" (60 tickets show 50 rows and "1 to 50 of 60"; pressing Next calls `replace` with `{ page: '2' }`).
-- [ ] **Step 3: Run the suite and lint:**
+- [x] **Step 1: Implement.** In `TicketsTable.vue`: `const page = usePageUrl([text, filters, archived]);`, then on `DataTable` add `v-model:page="page"`, `v-model:items-per-page="itemsPerPage"`, `:items-per-page-options="[25, 50, 100]"` and set `:loading="state === 'loading' || isArchivePending"`. Update the component's JSDoc sentence to say the table shows one page.
+- [x] **Step 2: Add the test** in `TicketsMainWindow.test.js`, with the router mocked as the file already does: "pages the Tickets table" (60 tickets show 50 rows and "1 to 50 of 60"; pressing Next calls `replace` with `{ page: '2' }`).
+- [x] **Step 3: Run the suite and lint:**
 
   ```
   cd /storage/development/lioneil/diskette/web
@@ -454,7 +459,7 @@ On setup, and whenever `route.query.page` changes, a `page` key that reads as 1 
   go test ./...
   ```
 
-- [ ] **Step 4: Commit.** `feat(web): page the Tickets table`
+- [x] **Step 4: Commit.** `feat(web): page the Tickets table`
 
 ### Testing
 
