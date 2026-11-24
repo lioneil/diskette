@@ -86,9 +86,9 @@ The Tickets page's table shows one page of tickets at a time, 50 by default. A f
 - `useDataTable` keeps the sorted rows and cuts them to the page: rows `(page - 1) * itemsPerPage` to `page * itemsPerPage`. Up, Down, Home and End move between the rows of the current page, Tab reaches one of them, and `focusRow` picks the first of them when no row has the value it is given.
 - The page count is `ceil(rows / itemsPerPage)`, at least 1. When the page is past the last page and `loading` is false, the table emits `update:page` with the last page.
 - When `sortBy` or `itemsPerPage` changes, the table emits `update:page` with 1, unless it is already 1.
-- A page change from the footer emits `update:page`, moves focus to the first row of the new page after the next render, and announces "Showing A to B of N" through `useAnnounce`. A page size change from the footer emits `update:itemsPerPage` and announces the new range.
+- A page change from the footer emits `update:page` and, once the new page is drawn, moves focus to its first row. A page size change from the footer emits `update:itemsPerPage`.
 - The footer is drawn under the rows, inside the table's sheet, while `loading` is false and the rows are not empty.
-- Tests: `web/tests/useDataTable.test.js` (the page cut, the page count, the clamp and its hold while loading, the resets on sort and page size, Home and End on a page) and `web/tests/DataTable.test.js` (the footer shown and hidden, `update:page` from the footer, focus on the first row, the announcement).
+- Tests: `web/tests/useDataTable.test.js` (the page cut, the page count, the clamp and its hold while loading, the resets on sort and page size, Home and End on a page) and `web/tests/DataTable.test.js` (the footer shown and hidden, `update:page` from the footer, focus on the first row).
 
 ### `Pagination` and `usePagination`
 
@@ -102,8 +102,9 @@ The Tickets page's table shows one page of tickets at a time, 50 by default. A f
 
 - A molecule in `components/display/`: the Rows per page menu (`SelectField`, its label "Rows per page", its items the table's `itemsPerPageOptions`), the range ("A to B of N") and the `Pagination`, which it leaves out while there is one page.
 - Props: `page`, `itemsPerPage`, `itemsPerPageOptions` and `itemsLength`. Events: `update:page` and `update:itemsPerPage`.
+- `useDataTableFooter` computes the range, the page count and the menu's items. Once a page or page size change from the footer has reached its props, it announces "Showing A to B of N" through `useAnnounce`; a change from elsewhere (a clamp, a reset, a live update) announces nothing.
 - Layout by the responsive criteria AC-36 and AC-37; the approved mockup sets the spacing, the order on the line and the colors.
-- Tests: a new `web/tests/DataTableFooter.test.js` (the range on the first, a middle and the last page, the `Pagination` left out on one page, the events).
+- Tests: new `web/tests/DataTableFooter.test.js` and `web/tests/useDataTableFooter.test.js` (the range on the first, a middle and the last page, the `Pagination` left out on one page, the events, the announcement).
 
 ### `usePageUrl`
 
@@ -129,43 +130,43 @@ The Tickets page's table shows one page of tickets at a time, 50 by default. A f
 
 ### VP-1: Paging and the footer (covers AC-1, AC-2, AC-3, AC-4, AC-5, AC-6, AC-7, AC-8, AC-9, AC-10)
 
-- **Preconditions:** `diskette serve` on a scratch project seeded with 128 tickets, opened in a browser at 1440 px with the default view.
-- **Expectations:** the table shows 50 rows with "1 to 50 of 128" and the page buttons under them; pressing Next, a page number and Previous moves between the pages; a scratch project with 600 tickets shows the seven-slot window; a filter that leaves 12 rows shows "1 to 12 of 12" with no page buttons.
-- **Verified when:** each page shows the expected rows in sort order and the expected range, Previous is disabled on page 1 and Next on page 3, the 600-ticket project shows "1 2 3 4 5 … 12", "1 … 4 5 6 … 12" and "1 … 8 9 10 11 12" on pages 1, 5 and 12 at 50 rows per page, the header shows no count, and the unit tests for `useDataTable`, `Pagination`, `usePagination` and `DataTableFooter` pass.
+- **Preconditions:** `diskette serve` on a scratch copy of this repository's tickets (N listed, between 151 and 200, so four pages of 50), opened in a browser at 1440 px with the default view; and a second scratch copy topped up to 500 tickets.
+- **Expectations:** the table shows 50 rows with "1 to 50 of N" and the page buttons under them; pressing Next, a page number and Previous moves between the pages; the 500-ticket copy shows the seven-slot window; a filter that leaves fewer than 50 rows shows "1 to M of M" with no page buttons.
+- **Verified when:** each page shows the expected rows in sort order and the expected range, Previous is disabled on page 1 and Next on page 4, the 500-ticket copy shows "1 2 3 4 5 … 10", "1 … 4 5 6 … 10" and "1 … 6 7 8 9 10" on pages 1, 5 and 10 at 50 rows per page, the header shows no count, and the unit tests for `useDataTable`, `Pagination`, `usePagination` and `DataTableFooter` pass.
 
 ### VP-2: Page size (covers AC-11, AC-12, AC-13)
 
-- **Preconditions:** the 128-ticket scratch project in a browser.
-- **Expectations:** picking 25 shows 25 rows and six pages, a reload keeps 25, and a stored value of 30 or an unreadable stored view shows 50 rows.
+- **Preconditions:** the scratch copy of this repository's tickets in a browser.
+- **Expectations:** picking 25 shows 25 rows and the page count for 25, a reload keeps 25, and a stored value of 30 or an unreadable stored view shows 50 rows.
 - **Verified when:** the row count, the range and `localStorage['diskette.tickets.view']` match after each step, and the `useTicketsView` tests pass.
 
 ### VP-3: The address (covers AC-14, AC-15, AC-16, AC-17, AC-18, AC-19, AC-20)
 
-- **Preconditions:** the 128-ticket scratch project in a browser.
+- **Preconditions:** the scratch copy of this repository's tickets in a browser.
 - **Expectations:** moving to page 3 writes `?page=3` without a history entry, page 1 removes it, a reload and a pasted link keep page 3, opening and closing a row keeps the page in the address, Back from the board returns to page 3, and `?page=0`, `?page=abc` and `?page=2.5` show page 1 with no `page` in the address.
 - **Verified when:** the address and the shown range match each expectation, `history.length` does not grow on a page change, and the `usePageUrl` and `useTicketRoute` tests pass.
 
 ### VP-4: Resets and live updates (covers AC-21, AC-22, AC-23, AC-24)
 
-- **Preconditions:** the 128-ticket scratch project in a browser on page 3, and a terminal in the project for the CLI.
+- **Preconditions:** the scratch copy of this repository's tickets in a browser on page 3, and a terminal in the project for the CLI.
 - **Expectations:** a search keystroke, a filter menu choice, a heading press, the Show archived switch and a page size change each return to page 1; `diskette edit` on a ticket keeps page 3; deleting enough tickets with the CLI that page 3 no longer exists moves to page 2; a reload of `?page=3` and a reload of a page of the archived list with Show archived on keep the page from the address.
 - **Verified when:** the address and the range match each expectation, and the `useDataTable` and `usePageUrl` tests pass.
 
 ### VP-5: States (covers AC-25)
 
-- **Preconditions:** a scratch project with no tickets, the 128-ticket project, and the server stopped for the failed load.
+- **Preconditions:** a scratch project with no tickets, the scratch copy of this repository's tickets, and the tickets request blocked in the browser for the failed load.
 - **Expectations:** no footer while loading, in the empty project, for a search with no match, and after a failed load.
 - **Verified when:** the footer is absent in each state, and the `DataTable` and `TicketsMainWindow` tests pass.
 
 ### VP-6: Keyboard and screen reader (covers AC-26, AC-27, AC-28, AC-29, AC-30, AC-31, AC-32, AC-33, AC-34, AC-35, AC-40)
 
-- **Preconditions:** the 128-ticket scratch project in a browser in both themes, with the accessibility tree open in the developer tools.
+- **Preconditions:** the scratch copy of this repository's tickets in a browser in both themes, with the accessibility tree open in the developer tools.
 - **Expectations:** Tab from the table reaches the Rows per page menu, Previous, the page numbers and Next in that order; the arrows step the closed menu; Enter and Space press the buttons; a page change focuses the first row and the live region reads "Showing 51 to 100 of 128"; Home and End stay on the page; closing the drawer returns focus to the ticket's row, or to the first row when the ticket left the page.
 - **Verified when:** the order, the names, `aria-current`, the focus after each action and the live region's text match, the measured text contrast is at least 4.5:1 in both themes, and the `Pagination` and `DataTable` tests pass.
 
 ### VP-7: Layout (covers AC-36, AC-37, AC-38)
 
-- **Preconditions:** the 128-ticket scratch project in a browser at 1440 px and 390 px, in both themes.
+- **Preconditions:** the scratch copy of this repository's tickets in a browser at 1440 px and 390 px, in both themes.
 - **Expectations:** at 1440 px the footer is one line; at 390 px its first line holds the menu and the range and its second Previous, "Page 2 of 3" and Next, as the approved mockup draws them.
 - **Verified when:** the footer matches the mockup at both widths in both themes, and `document.documentElement.scrollWidth` equals the window's width at 390 px.
 
@@ -177,4 +178,4 @@ The Tickets page's table shows one page of tickets at a time, 50 by default. A f
 
 ## Amendments
 
-None yet.
+- 2026-11-24, planning: VP-1 to VP-7 changed from a project seeded with 128 tickets to a scratch copy of this repository's tickets, and VP-1's seven-slot check from a 600-ticket project to the 500-ticket copy VP-8 uses (pages 1, 5 and 10 of 10). The repository's own tickets give four pages without a seeding script, and one 500-ticket copy serves both checks.
