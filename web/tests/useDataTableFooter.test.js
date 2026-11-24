@@ -16,11 +16,12 @@ async function load(initial = {}) {
     itemsLength: 183,
     ...initial,
   });
-  const emit = vi.fn();
+  const onPage = vi.fn();
+  const onItemsPerPage = vi.fn();
   let footer;
   const app = createApp({
     setup: () => {
-      footer = useDataTableFooter(props, emit);
+      footer = useDataTableFooter(props, onPage, onItemsPerPage);
       return () => null;
     },
   });
@@ -29,7 +30,7 @@ async function load(initial = {}) {
   const said = [];
   const { watch } = await import('vue');
   watch(useAnnounce().message, (m) => m && said.push(m), { flush: 'sync' });
-  return { props, emit, footer, said };
+  return { props, onPage, onItemsPerPage, footer, said };
 }
 
 afterEach(() => {
@@ -62,9 +63,9 @@ describe('the table footer', () => {
   });
 
   it('announces the range after a page change from the footer', async () => {
-    const { props, emit, footer, said } = await load();
+    const { props, onPage, footer, said } = await load();
     footer.setPage(2);
-    expect(emit).toHaveBeenCalledWith('update:page', 2);
+    expect(onPage).toHaveBeenCalledWith(2);
     await nextTick();
     expect(said).toEqual([]);
     props.page = 2;
@@ -74,9 +75,9 @@ describe('the table footer', () => {
   });
 
   it('announces the first page at the new size after a size change from the footer', async () => {
-    const { props, emit, footer, said } = await load({ page: 3 });
+    const { props, onItemsPerPage, footer, said } = await load({ page: 3 });
     footer.setItemsPerPage('25');
-    expect(emit).toHaveBeenCalledWith('update:itemsPerPage', 25);
+    expect(onItemsPerPage).toHaveBeenCalledWith(25);
     await nextTick();
     expect(said).toEqual([]);
     props.itemsPerPage = 25;
@@ -99,9 +100,9 @@ describe('the table footer', () => {
   });
 
   it('sends nothing and announces nothing for the page already shown', async () => {
-    const { props, emit, footer, said } = await load({ page: 2 });
+    const { props, onPage, footer, said } = await load({ page: 2 });
     footer.setPage(2);
-    expect(emit).not.toHaveBeenCalled();
+    expect(onPage).not.toHaveBeenCalled();
     props.page = 3;
     await nextTick();
     await nextTick();
@@ -109,9 +110,9 @@ describe('the table footer', () => {
   });
 
   it('sends nothing and announces nothing for the size already checked', async () => {
-    const { props, emit, footer, said } = await load({ page: 2 });
+    const { props, onItemsPerPage, footer, said } = await load({ page: 2 });
     footer.setItemsPerPage('50');
-    expect(emit).not.toHaveBeenCalled();
+    expect(onItemsPerPage).not.toHaveBeenCalled();
     props.page = 1;
     await nextTick();
     await nextTick();

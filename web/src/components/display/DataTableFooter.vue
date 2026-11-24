@@ -27,7 +27,11 @@ const props = defineProps({
  */
 const emit = defineEmits(['update:page', 'update:itemsPerPage']);
 
-const { range, length, sizeItems, setPage, setItemsPerPage } = useDataTableFooter(props, emit);
+const { range, length, sizeItems, setPage, setItemsPerPage } = useDataTableFooter(
+  props,
+  (page) => emit('update:page', page),
+  (size) => emit('update:itemsPerPage', size),
+);
 </script>
 
 <template>
