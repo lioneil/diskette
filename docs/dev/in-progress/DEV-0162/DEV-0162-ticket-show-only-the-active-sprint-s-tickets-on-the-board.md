@@ -6,7 +6,7 @@ reporter: lioneil
 labels: [web]
 points: 8
 created: 2026-11-16T10:01:11+08:00
-updated: 2026-11-21T09:45:27+08:00
+updated: 2026-11-25T01:50:08+08:00
 links: {relates: [DEV-0086]}
 sprint: SPRINT-0006
 rank: 155648
@@ -28,7 +28,7 @@ The board answers one question, what the active sprint holds and where each tick
 
 #### Settings entry
 
-The board follows the project's sprints setting, the "Use sprints" switch in Settings that DEV-0185 adds and stores in `.diskette/config.yml`. With sprints on and a sprint active, the board shows that sprint's tickets. With no sprint active, or with sprints off, it shows every ticket, as it does today. Decided by the user on 2026-11-21. Open question: the Done lane's window preference (`useDoneWindow.js`, "sprint or days", stored in `web/src/preferences.js`) may lose its sprint choice once the board holds one sprint; decide in the design.
+The board follows the project's sprints setting, the "Use sprints" switch in Settings that DEV-0185 adds and stores in `.diskette/config.yml`. With sprints on and a sprint active, the board shows that sprint's tickets. With no sprint active, or with sprints off, it shows every ticket, as it does today. Decided by the user on 2026-11-21. The Settings modal's Done column choice (`useDoneWindow.js`, "sprint or days", `PREFERENCES.done` in `web/src/preferences.js`) is removed: inside a sprint the Done lane shows every done ticket of the sprint, and while the board shows every ticket it shows the last 14 days with Show all. Decided by the user on 2026-11-25.
 
 #### Keyboard shortcut
 
@@ -36,11 +36,11 @@ Unchanged. The Plan a sprint nudge runs the existing Plan a sprint command (`use
 
 #### Context menu entry
 
-The drawer header's sprint menu loses its "Show SPRINT-XXXX on the board" item for any sprint but the active one, since the board shows no other (`useTicketBreadcrumbs.js`, `menus`, the `BOARD` key).
+The drawer header's sprint menu loses its "Show SPRINT-XXXX on the board" item for any sprint but the active one, since the board shows no other (`useTicketBreadcrumbs.js`, `menus`, the `BOARD` key), and the item opens `/board`. The Planning page's sprint card menu shows "Show its tickets on the board" only on the active sprint's card (`useSprintMenu.js`, `items`, the `filter` key).
 
 #### Keyboard navigation
 
-While no sprint is active, the banner's Plan a sprint and Turn off sprints buttons are the board's first Tab stops, before the lanes; Enter or Space runs them. Plan a sprint opens the Plan a sprint dialog, and focus returns to the button when the dialog closes without planning. After Turn off sprints the banner leaves and focus goes to the board's first card.
+While no sprint is active, the banner's Plan a sprint and Turn off sprints buttons are the Tab stops after the toolbar, before the lanes; Enter or Space runs them. Plan a sprint opens the Plan a sprint dialog, and focus returns to the button when the dialog closes without planning. After Turn off sprints the banner leaves and focus goes to the board's first card.
 
 #### Accessibility
 
@@ -48,7 +48,7 @@ The banner is a `status` region, read once when it appears, and its buttons are 
 
 #### Components and styling
 
-The banner reuses `Banner` with its actions slot, as the board's error banner in `KanbanBoard.vue` does. The sprint filter menu and the popover's Show button are removed. A mockup of the board with no active sprint, at 1440 px and 390 px in both themes, is approved before the build.
+The banner reuses `Banner` with its actions slot, as the board's error banner in `KanbanBoard.vue` does. The sprint filter menu and the popover's Show button are removed. The app bar sprint popover's one button becomes "Open Planning", which opens the Planning page, and the chip loses its accented state. The app bar's connection light (`LiveStatus.vue`) becomes the same rounded square as the app bar's icon buttons: 24 px with a 7 px corner, in place of a 28 px circle. Both asked for by the user on 2026-11-25. A mockup of the board with no active sprint, at 1440 px and 390 px in both themes, is approved before the build.
 
 #### Responsive layout
 
@@ -88,5 +88,5 @@ The README's board section, and the keyboard shortcuts modal if a filter shortcu
 - Source: the user's request on 2026-11-16: "The board page will exclusively show current sprint only. If no current sprint is active, we show an EmptyState on the board and a nudge to Plan a Sprint. Removing any filtering related to sprints and the appbar's sprint button will no longer have the "Show all/Show sprint only" button. The only way to view all tickets, regardless of sprint association is a new page called "Tickets"."
 - Design: the mockup is approved before the build (Components and styling).
 - Related: DEV-0086 (the Tickets page) should ship first or with this ticket, since this one removes the board's view of every ticket. Code that reads the board's sprint filter today: `useBoardFilters.js`, `useSprintFilter.js`, `SprintDetails.vue`, `useTicketView.js`, `useTicketBreadcrumbs.js`, `useDoneLane.js`, `useDoneWindow.js`, `useDrawerShortcuts.js`, `useShortcutTable.js`, `useSprintDialog.js`.
-- Open questions: the Done lane's sprint or days window (Settings entry); whether a ticket in no sprint that is in progress has anywhere to show besides the Tickets page.
+- Settled on 2026-11-25: the Done lane's window loses its setting (Settings entry), and a ticket outside the active sprint shows only on the Tickets page, as the 2026-11-16 request says.
 - Decided on 2026-11-21: with no sprint active the board shows every ticket under a banner with Plan a sprint and Turn off sprints, which turns DEV-0185's setting off. This replaces the empty state of the 2026-11-16 request, so a project without sprints keeps its Kanban board. DEV-0185 blocks this ticket.
