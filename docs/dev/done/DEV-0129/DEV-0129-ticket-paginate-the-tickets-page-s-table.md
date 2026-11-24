@@ -6,11 +6,12 @@ reporter: lioneil
 labels: [web]
 points: 5
 created: 2026-11-06T03:54:54+08:00
-updated: 2026-11-24T16:50:57+08:00
+updated: 2026-11-24T18:23:00+08:00
 links: {blocks: [DEV-0132]}
 rank: 78848
 sprint: SPRINT-0006
 assignee: lioneil
+resolved: 2026-11-24T18:23:00+08:00
 ---
 
 The Tickets page's table (DEV-0086) shows one page of tickets at a time, with a page size menu and Previous, page number and Next controls, as a standard index page. Requested by the user on 2026-11-06 and split from DEV-0086 so the table can ship first.
