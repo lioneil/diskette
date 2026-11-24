@@ -17,8 +17,8 @@ const { plan, turnOff } = useBoardSprintBanner(() => emit('off'));
 <template>
   <Banner role="status" title="No active sprint" body="The board shows every ticket until a sprint starts.">
     <template v-if="canWrite" #actions>
-      <Button color="primary" variant="solid" size="x-small" @click="plan">Plan a sprint</Button>
-      <Button variant="solid" size="x-small" @click="turnOff">Turn off sprints</Button>
+      <Button color="info" variant="soft" size="x-small" @click="plan">Plan a sprint</Button>
+      <Button color="info" variant="soft" size="x-small" @click="turnOff">Turn off sprints</Button>
     </template>
   </Banner>
 </template>

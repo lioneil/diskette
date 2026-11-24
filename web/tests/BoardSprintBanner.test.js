@@ -57,6 +57,14 @@ describe('BoardSprintBanner', () => {
     expect(labels()).toEqual(['Plan a sprint', 'Turn off sprints']);
   });
 
+  it('colors both buttons info, in the soft variant', async () => {
+    await mount();
+    for (const button of root.querySelectorAll('button')) {
+      expect(button.dataset.color).toBe('info');
+      expect(button.classList.contains('button-variant-soft')).toBe(true);
+    }
+  });
+
   it('shows no button to a viewer', async () => {
     meta.value = { can_write: false, sprints: true };
     await mount();
