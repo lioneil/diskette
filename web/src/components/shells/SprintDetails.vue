@@ -4,7 +4,7 @@ import Button from '@/components/controls/Button.vue';
 import SprintProgress from '@/components/shells/SprintProgress.vue';
 import IconTimer from '@/components/icons/IconTimer.vue';
 import Badge from '@/components/feedback/Badge.vue';
-import { useOpenPlanning } from '@/composables/useOpenPlanning.js';
+import { usePlanningRoute } from '@/composables/usePlanningRoute.js';
 import { useSprintDetails } from '@/composables/useSprintDetails.js';
 
 /**
@@ -23,7 +23,7 @@ const props = defineProps({
 const emit = defineEmits(['navigate']);
 
 const { range } = useSprintDetails(() => props.sprint);
-const { openPlanning } = useOpenPlanning(() => emit('navigate'));
+const { openPlanning } = usePlanningRoute(() => emit('navigate'));
 </script>
 
 <template>

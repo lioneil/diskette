@@ -6,7 +6,7 @@ import { useRouter } from 'vue-router';
  * @param {() => void} [after] - Called once the page is asked for, for a caller that closes what it was in.
  * @returns {{ openPlanning: () => void }} The handler that opens the Planning page.
  */
-export const useOpenPlanning = (after) => {
+export const usePlanningRoute = (after) => {
   const router = useRouter();
 
   /**
