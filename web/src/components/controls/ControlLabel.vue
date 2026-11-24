@@ -4,11 +4,13 @@ const props = defineProps({
   for: { type: String, required: true },
   /** Whether the control is required. */
   required: { type: Boolean, default: false },
+  /** Draws the label for a control beside it on one line: normal weight, dim text, no wrapping. */
+  inline: { type: Boolean, default: false },
 });
 </script>
 
 <template>
-  <label :for="props.for" class="control-label">
+  <label :for="props.for" :class="['control-label', { 'control-label-inline': props.inline }]">
     <slot />
     <span v-if="props.required" class="control-label-required" aria-hidden="true">*</span>
   </label>
@@ -19,6 +21,12 @@ const props = defineProps({
   font-size: var(--fs-sm);
   font-weight: 700;
   color: var(--text);
+}
+
+.control-label-inline {
+  font-weight: 400;
+  color: var(--text-dim);
+  white-space: nowrap;
 }
 
 .control-label-required {

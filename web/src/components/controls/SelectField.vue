@@ -62,7 +62,7 @@ const { describedBy, showsHint } = useDescribedBy({ hintId, hasHint, errorId, is
     v-bind="rootAttrs"
     :class="['select-field', { 'select-field-invalid': isInvalid, 'select-field-inline': props.inline }]"
   >
-    <ControlLabel v-if="props.label" :id="`${controlId}-label`" class="select-field-label" :for="controlId">{{
+    <ControlLabel v-if="props.label" :id="`${controlId}-label`" :inline="props.inline" :for="controlId">{{
       props.label
     }}</ControlLabel>
     <DropMenu
@@ -118,11 +118,5 @@ const { describedBy, showsHint } = useDescribedBy({ hintId, hasHint, errorId, is
   grid-auto-flow: column;
   align-items: center;
   justify-content: start;
-}
-
-.select-field-inline .select-field-label {
-  font-weight: 400;
-  color: var(--text-dim);
-  white-space: nowrap;
 }
 </style>

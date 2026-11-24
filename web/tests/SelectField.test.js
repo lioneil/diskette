@@ -94,6 +94,11 @@ describe('SelectField', () => {
     expect(el.querySelector('.select-button').classList.contains('select-button-small')).toBe(true);
   });
 
+  it('gives the label the inline look with inline', () => {
+    const el = mount({ inline: true });
+    expect(el.querySelector('.control-label').classList.contains('control-label-inline')).toBe(true);
+  });
+
   it('disables the button', () => {
     expect(mount({ disabled: true }).querySelector('button').disabled).toBe(true);
   });

@@ -52,6 +52,13 @@ describe('ControlLabel', () => {
     const el = mount(ControlLabel, { for: 'name', id: 'name-label' });
     expect(el.querySelector('label').id).toBe('name-label');
   });
+
+  it('draws the inline look with inline', () => {
+    const el = mount(ControlLabel, { for: 'name', inline: true }, { default: () => 'Name' });
+    expect(el.querySelector('label').classList.contains('control-label-inline')).toBe(true);
+    const plain = mount(ControlLabel, { for: 'name' }, { default: () => 'Name' });
+    expect(plain.querySelector('label').classList.contains('control-label-inline')).toBe(false);
+  });
 });
 
 describe('ControlField', () => {
