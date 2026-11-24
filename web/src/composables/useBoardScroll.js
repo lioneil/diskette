@@ -11,8 +11,10 @@ import { useTicketRoute } from '@/composables/useTicketRoute.js';
  * @param {import('vue').Ref} board - The board's scrolling element.
  * @returns {{
  *   onKeydown: (e: globalThis.KeyboardEvent) => void,
+ *   focusBoard: () => Promise<void>,
  * }} The keydown handler that moves between cards: up and down within a column, left and right to the neighboring
- *   column that has cards.
+ *   column that has cards; and the function that, after the next tick, focuses the first card in an open lane, or the
+ *   toolbar's search button when no card shows.
  */
 export const useBoardScroll = (board) => {
   const { code } = useTicketRoute();
@@ -25,6 +27,14 @@ export const useBoardScroll = (board) => {
     );
     card?.focus({ preventScroll: true });
     return Boolean(card);
+  };
+
+  const focusBoard = async () => {
+    await nextTick();
+    /** @type {HTMLElement | null} */ (
+      board.value?.querySelector(`${OPEN_LANES} [data-card]`) ??
+        document.querySelector('[data-component="SearchHeaderButton"]')
+    )?.focus();
   };
 
   // The ticket the drawer opened on: its card takes focus when the drawer closes on a ticket that has no card.
@@ -113,5 +123,5 @@ export const useBoardScroll = (board) => {
     cancelAnimationFrame(frame);
   });
 
-  return { onKeydown };
+  return { onKeydown, focusBoard };
 };

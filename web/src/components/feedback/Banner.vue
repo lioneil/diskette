@@ -45,7 +45,7 @@ const caretStyle = useCaretTo(useComponentElement(root), props.pointAt);
     :style="caretStyle"
     :class="['banner', variantClass, { 'banner-pointing': pointAt, 'banner-inset': inset }]"
   >
-    <Flex align="start" gap="default">
+    <Flex align="start" gap="default" class="banner-row">
       <slot name="icon" />
       <Flex direction="column" gap="x-small" class="banner-text">
         <strong class="banner-title">{{ title }}</strong>
@@ -71,6 +71,16 @@ const caretStyle = useCaretTo(useComponentElement(root), props.pointAt);
 
 .banner-text {
   flex: 1;
+}
+
+@media (max-width: 760px) {
+  .banner-row {
+    flex-wrap: wrap;
+  }
+
+  .banner-text {
+    flex: 1 1 100%;
+  }
 }
 
 .banner-title {

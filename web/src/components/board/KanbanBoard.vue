@@ -1,6 +1,7 @@
 <script setup>
 import { useTemplateRef } from 'vue';
 import FadeTransition from '@/components/animations/FadeTransition.vue';
+import BoardSprintBanner from '@/components/board/BoardSprintBanner.vue';
 import BoardToolbar from '@/components/board/BoardToolbar.vue';
 import Banner from '@/components/feedback/Banner.vue';
 import Button from '@/components/controls/Button.vue';
@@ -13,6 +14,7 @@ import { useComponentElement } from '@/composables/useComponentElement.js';
 import { useBoardFilters } from '@/composables/useBoardFilters.js';
 import { useBoardLoad } from '@/composables/useBoardLoad.js';
 import { useBoardScroll } from '@/composables/useBoardScroll.js';
+import { useBoardSprint } from '@/composables/useBoardSprint.js';
 import { useBoardView } from '@/composables/useBoardView.js';
 import { useCardMoveKeys } from '@/composables/useCardMoveKeys.js';
 import { useTicketRoute } from '@/composables/useTicketRoute.js';
@@ -23,7 +25,8 @@ const { filtering } = useBoardFilters();
 const { code, close } = useTicketRoute();
 
 const board = useComponentElement(useTemplateRef('board'));
-const { onKeydown } = useBoardScroll(board);
+const { onKeydown, focusBoard } = useBoardScroll(board);
+const { isMissing } = useBoardSprint();
 const { onMoveKey } = useCardMoveKeys();
 </script>
 
@@ -33,6 +36,7 @@ const { onMoveKey } = useCardMoveKeys();
     <Banner v-if="error && !error.offline" color="error" :title="error.message" :body="error.hint">
       <template #actions><Button color="error" size="x-small" @click="load">Retry</Button></template>
     </Banner>
+    <BoardSprintBanner v-else-if="isMissing" @off="focusBoard" />
   </FadeTransition>
   <Flex gap="none" class="kanban-board-wrap">
     <Flex
