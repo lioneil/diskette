@@ -18,6 +18,8 @@ What the sprint retros taught, grouped by the part of the work each lesson chang
 
 - **Choose one design before building.** When a mockup round ends with two favourites, compare them in the mockup with real content until one wins. DEV-0063's round ended with two drawer layouts; DEV-0152 and DEV-0153 built both behind a Settings choice, merged on 2026-11-11, and PR #52 removed both the next day, with 480 lines deleted and no points or logged time for the removal. (SPRINT-0004)
 
+- **File the ticket an Out of Scope line defers to, on the day the line is written.** DEV-0185's Out of Scope left hiding the sprint UI to "a later ticket" that was never filed, so its Settings switch reached review with no visible effect, and the user found the gap there; the hiding joined the ticket and took it from 5 to 8 points. Read each Out of Scope line against the ticket's Goal: work the Goal still needs belongs in the ticket. (SPRINT-0006)
+
 ## Briefs and premises
 
 - **A UI brief lists the states to check in a real browser:** hover, focus, an open menu, the dark theme and 390 px. happy-dom lays nothing out, so CSS with no effect passes the unit suite. On seven SPRINT-0004 tickets the final review was the first to see such a defect: DEV-0061, DEV-0062, DEV-0064, DEV-0130, DEV-0152, DEV-0153 and DEV-0155. (SPRINT-0004)
