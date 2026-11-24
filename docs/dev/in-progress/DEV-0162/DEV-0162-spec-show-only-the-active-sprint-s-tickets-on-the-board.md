@@ -62,8 +62,8 @@ While a project uses sprints and one is active, the web board shows only that sp
 - AC-15: When Plan a sprint is pressed, the board shall open the Plan a sprint dialog. (US-5)
 - AC-16: When the Plan a sprint dialog opened from the banner closes without planning, the board shall return focus to the Plan a sprint button. (US-6)
 - AC-17: When Turn off sprints is pressed, the board shall turn the project's sprints setting off and toast "Sprints turned off. Turn them on again in Settings." (US-5)
-- AC-18: When Turn off sprints has turned sprints off, the board shall remove the banner and move focus to the first card in an open lane, or to the toolbar's search field when no card shows. (US-6)
-- AC-19: If the server refuses to turn sprints off, then the board shall toast the server's message and keep the banner. (US-5)
+- AC-18: When Turn off sprints is pressed, the board shall remove the banner and move focus to the first card in an open lane, or to the toolbar's search button when no card shows. (US-6)
+- AC-19: If the server refuses to turn sprints off, then the board shall toast the server's message and show the banner again. (US-5)
 - AC-20: While sprints are off, the board shall show no banner. (US-8)
 - AC-21: The banner's buttons shall come after the toolbar's controls and before the lanes in Tab order. (US-6)
 - AC-22: While the window is 390 px wide, the banner shall wrap its text and buttons within the window with no sideways page scroll. (US-5)
@@ -98,7 +98,7 @@ On every address it reads, the composable replaces an address holding a `sprint`
 
 ### `BoardSprintBanner.vue` and `KanbanBoard.vue`: the banner
 
-A new molecule in `web/src/components/board/`, made of `Banner` (`color="info"`, `role="status"`, the title and body of AC-12) and, in its actions slot, two `Button`s while `canWrite` is true: "Plan a sprint" (primary) runs `useSprintDialog().open()`, and "Turn off sprints" runs `setUsingSprints(false, …)` with the banner's toast. `useOverlay` already gives focus back to the control that opened a dialog when it closes (`open` keeps `document.activeElement`, `close` focuses it), which covers AC-16. After a successful Turn off sprints the banner emits nothing: `KanbanBoard.vue` moves focus to the first card in an open lane, found as `useBoardScroll` finds it, or to the toolbar's search field when none shows (AC-18). A refused save leaves `isUsingSprints` true, so the banner stays (AC-19). `KanbanBoard.vue` renders it with `isMissing`, after the toolbar and before the lanes, in the error banner's `FadeTransition`, and never with the error banner (AC-12 to AC-15, AC-17, AC-20, AC-21). The banner's actions wrap at 390 px (AC-22). Tests: a new `BoardSprintBanner` test for the buttons, the viewer and the two actions.
+A new molecule in `web/src/components/board/`, made of `Banner` (`color="info"`, `role="status"`, the title and body of AC-12) and, in its actions slot, two `Button`s while `canWrite` is true: "Plan a sprint" (primary) runs `useSprintDialog().open()`, and "Turn off sprints" runs `setUsingSprints(false, …)` with the banner's toast. `useOverlay` already gives focus back to the control that opened a dialog when it closes (`open` keeps `document.activeElement`, `close` focuses it), which covers AC-16. `setUsingSprints` changes the meta before the server answers, so the banner leaves at once; it emits `off` as it calls `setUsingSprints`, and `KanbanBoard.vue` moves focus to the first card in an open lane, found with the selector `useBoardScroll` uses (`[data-kanban-column]:not([data-collapsed]) [data-card]`), or to the toolbar's search button when none shows (AC-18). A refused save puts `isUsingSprints` back to true, so the banner shows again (AC-19). `KanbanBoard.vue` renders it with `isMissing`, after the toolbar and before the lanes, in the error banner's `FadeTransition`, and never with the error banner (AC-12 to AC-15, AC-17, AC-20, AC-21). The banner's actions wrap at 390 px (AC-22). Tests: a new `BoardSprintBanner` test for the buttons, the viewer and the two actions.
 
 ### `useSprintsSetting`: the banner's toast
 
@@ -145,7 +145,7 @@ The board section's Done column sentence and the sprints-off paragraph change to
 ### VP-3: The No active sprint banner (covers AC-12, AC-13, AC-14, AC-15, AC-16, AC-17, AC-18, AC-19, AC-20, AC-21, AC-22)
 
 - **Preconditions:** the VP-1 project with no active sprint, served writable and read-only; a writable copy where the settings write is refused.
-- **Expectations:** the banner shows with its copy between the toolbar and the lanes; its buttons show only with write access and follow the toolbar in Tab order; Plan a sprint opens the dialog and focus returns to it on close; Turn off sprints toasts its message, the banner leaves and focus moves to the first card; a refusal keeps the banner with the server's message; sprints off shows no banner; at 390 px nothing scrolls sideways.
+- **Expectations:** the banner shows with its copy between the toolbar and the lanes; its buttons show only with write access and follow the toolbar in Tab order; Plan a sprint opens the dialog and focus returns to it on close; Turn off sprints toasts its message, the banner leaves and focus moves to the first card; a refusal toasts the server's message and the banner shows again; sprints off shows no banner; at 390 px nothing scrolls sideways.
 - **Verified when:** the banner and sprints setting tests pass, and in a browser each expectation holds at 1440 px and 390 px in both themes.
 
 ### VP-4: The app bar (covers AC-23, AC-24, AC-25, AC-26)
@@ -168,4 +168,5 @@ The board section's Done column sentence and the sprints-off paragraph change to
 
 ## Amendments
 
-None yet.
+- 2026-11-25, planning: AC-18 changed from "When Turn off sprints has turned sprints off, the board shall remove the banner and move focus to the first card in an open lane, or to the toolbar's search field when no card shows" to "When Turn off sprints is pressed, the board shall remove the banner and move focus to the first card in an open lane, or to the toolbar's search button when no card shows". `setUsingSprints` changes the meta before the server answers, so the banner leaves at the press, and the toolbar's search is a button (`SearchHeader.vue`, `SearchHeaderButton`) until it opens.
+- 2026-11-25, planning: AC-19 changed from "keep the banner" to "show the banner again". The banner leaves at the press for the same reason, and a refused save puts the meta back.
