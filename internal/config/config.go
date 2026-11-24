@@ -573,6 +573,9 @@ func SetSprints(dir string, on bool) error {
 	value := strconv.FormatBool(on)
 	var out []byte
 	if n == nil {
+		if on {
+			return nil
+		}
 		if len(data) > 0 && data[len(data)-1] != '\n' {
 			data = append(data, '\n')
 		}

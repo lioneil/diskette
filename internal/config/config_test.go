@@ -580,6 +580,27 @@ func TestSetSprintsLeavesAMatchingValueUnwritten(t *testing.T) {
 	}
 }
 
+func TestSetSprintsOnLeavesAFileWithNoKeyUnwritten(t *testing.T) {
+	dir := t.TempDir()
+	if _, err := Init(dir, "DEV", "Dev"); err != nil {
+		t.Fatal(err)
+	}
+	file := filepath.Join(dir, File)
+	before, _ := os.ReadFile(file)
+	past := time.Date(2020, 1, 2, 3, 4, 5, 0, time.UTC)
+	if err := os.Chtimes(file, past, past); err != nil {
+		t.Fatal(err)
+	}
+	if err := SetSprints(dir, true); err != nil {
+		t.Fatal(err)
+	}
+	info, _ := os.Stat(file)
+	got, _ := os.ReadFile(file)
+	if string(got) != string(before) || !info.ModTime().Equal(past) {
+		t.Errorf("file was written: %q, mtime %v", got, info.ModTime())
+	}
+}
+
 func TestSetSprintsRefusesAValueItCannotFindInPlace(t *testing.T) {
 	src := minimalConfig + "sprints: !!bool true\n"
 	dir := writeProject(t, src, "")
