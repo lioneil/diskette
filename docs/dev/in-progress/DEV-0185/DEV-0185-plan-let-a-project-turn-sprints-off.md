@@ -12,7 +12,7 @@
 - The write changes only the `sprints` value, or appends one `sprints:` line; every other byte of `config.yml` stays as it was. Re-encoding the YAML tree is ruled out: yaml.v3 v3.0.6 re-indents lists and respaces comments.
 - `config.yml` with no `sprints` key means sprints on. `diskette init` writes no key.
 - Turning sprints off leaves every sprint and ticket file unwritten, and every sprint command keeps working.
-- Exact copy: section "Project", its text "Kept in `.diskette/config.yml` with the project.", card "Sprints", switch "Use sprints", hint "Changes the board for everyone on the project.", toasts "Sprints turned off" and "Sprints turned on"; CLI lines `sprints are off` and `sprints are on`; load error `config.yml sprints: must be true or false`.
+- Exact copy: section "Project", its text "Kept in `.diskette/config.yml` with the project.", card "Sprints", switch "Use sprints", hint "View and manage the sprints for the tickets.", toasts "Sprints turned off" and "Sprints turned on"; CLI lines `sprints are off` and `sprints are on`; load error `config.yml sprints: must be true or false`.
 - No new CSS class, lint suppression or rule exception. A new `Flex` or `Grid` replacing markup with no gap passes `gap="none"`.
 - Servers run in the foreground and are stopped before an agent finishes.
 - UI changes are checked in a real browser at hover, focus, the dark theme and 390 px before hand-off.
@@ -98,7 +98,7 @@ A static mockup of the Settings modal with the Project section, which the user a
   SettingsSection (title "Project")
     #text: Kept in <code.settings-modal-code>.diskette/config.yml</code> with the project.
     SettingsCard (title "Sprints")
-      Switch (label "Use sprints", hint "Changes the board for everyone on the project.")
+      Switch (label "Use sprints", hint "View and manage the sprints for the tickets.")
   ```
 
   Frames: 1440 px and 390 px, each in the light and the dark theme; the switch on, off, focused (keyboard focus ring), and disabled (read-only board, shown on and off). A toolbar switches theme and width, and a toast "Sprints turned off" is shown in the frame where the switch is off. A "Deviations" list at the top reads "None: the section reuses SettingsSection, SettingsCard and Switch as they look today".
@@ -410,7 +410,7 @@ The board shows and changes the setting. Starts once the user approves the Phase
 
 - [ ] **Step 1: Write the tests** in `web/tests/SettingsModal.test.js`, a new `describe('SettingsModal Project section')` using the file's `mount(meta)`:
   - `orders the sections Appearance, Board, Project, This board`: the `h3` texts of `section[data-component="SettingsSection"]` read `Appearance`, `Board`, `Project`, `This board`.
-  - `shows the copy`: the Project section's text reads `Kept in .diskette/config.yml with the project.`, its card title `Sprints`, the switch's label `Use sprints`, and the switch input's `aria-describedby` resolves to an element reading `Changes the board for everyone on the project.`
+  - `shows the copy`: the Project section's text reads `Kept in .diskette/config.yml with the project.`, its card title `Sprints`, the switch's label `Use sprints`, and the switch input's `aria-describedby` resolves to an element reading `View and manage the sprints for the tickets.`
   - `shows the project's state`: with `{ ..., sprints: false, can_write: true }` the switch input is unchecked and enabled.
   - `is disabled on a read-only board`: with `can_write: false` the switch input is disabled and shows the meta's state.
 - [ ] **Step 2: Implement.** In `SettingsModal.vue`, import `useSprintsSetting` and take `canWrite` from `useMeta`; between the Board section and the This board section add:
@@ -419,7 +419,7 @@ The board shows and changes the setting. Starts once the user approves the Phase
   SettingsSection (title "Project")
     #text: Kept in <code.settings-modal-code>.diskette/config.yml</code> with the project.
     SettingsCard (title "Sprints")
-      Switch (:model-value isUsingSprints, @update:model-value setUsingSprints, label "Use sprints", hint "Changes the board for everyone on the project.", :disabled !canWrite)
+      Switch (:model-value isUsingSprints, @update:model-value setUsingSprints, label "Use sprints", hint "View and manage the sprints for the tickets.", :disabled !canWrite)
   ```
 
   Update the file's header comment to name the project's sprints setting. Apply any spacing the approved mockup changed through the existing containers' props.
@@ -492,7 +492,7 @@ The board shows and changes the setting. Starts once the user approves the Phase
    ```
 
 2. Open http://127.0.0.1:7785 and open Settings from the gear in the app bar.
-3. Expect a Project section between Board and This board: "Kept in .diskette/config.yml with the project.", a Sprints card, and the "Use sprints" switch on with the hint "Changes the board for everyone on the project." (US-1)
+3. Expect a Project section between Board and This board: "Kept in .diskette/config.yml with the project.", a Sprints card, and the "Use sprints" switch on with the hint "View and manage the sprints for the tickets." (US-1)
 4. Click the switch. Expect it off at once and the toast "Sprints turned off". (US-2)
 5. In a second shell, check the file and the history:
 

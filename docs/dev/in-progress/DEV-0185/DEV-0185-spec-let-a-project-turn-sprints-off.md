@@ -1,5 +1,7 @@
 # Let a project turn sprints off
 
+Mockup approved 2026-11-24: progress/mockup/index.html beside this file, with the switch's hint changed to "View and manage the sprints for the tickets."
+
 A project can turn sprints off for everyone from a "Use sprints" switch in the Settings modal, from `diskette sprint off` and `diskette sprint on`, from the MCP tool `settings_update` or from `PATCH /api/v1/settings`. The setting is a top-level `sprints: false` in `.diskette/config.yml`, so git shares it with the team, and every write changes only that line and leaves the rest of the file byte for byte as it was. The meta reports it as `sprints`, which DEV-0162 reads to decide what the board shows. A missing key means sprints are on, so existing projects and `diskette init` are unchanged.
 
 ## Decisions
@@ -11,7 +13,7 @@ A project can turn sprints off for everyone from a "Use sprints" switch in the S
 - **CLI `diskette sprint on|off`, MCP `settings_update`, route `PATCH /api/v1/settings`.** The CLI commands join the sprint group, where `diskette sprint --help` lists them beside the commands a user already knows. The MCP tool and the route are named after the settings they change, take a `sprints` boolean, keep a field left out, as `ticket_update` does, and return the settings.
 - **The switch changes at once and goes back on a refusal.** A toggle sets `meta.sprints` before the request, so the board that made the change follows at once, and restores it when the server refuses.
 - **A board in another browser picks up the change when it next reads the meta:** on load, when the live-update stream reconnects (`useLiveUpdates`, `loadBoard({ fresh: true })`), when the sprint chip's details open (`useSprintChip`, `refreshToday`) and before a sprint starts (`useSprintActions`, `start`). A config event on the live-update stream is out of scope; the ticket accepted the next meta read.
-- **A mockup first.** A static mockup of the Settings modal with the new Project section, at 1440 px and 390 px, in both themes, with the read-only state, is approved before the switch is built in Vue.
+- **A mockup first.** A static mockup of the Settings modal with the new Project section, at 1440 px and 390 px, in both themes, with the read-only state, is approved before the switch is built in Vue. The user approved it on 2026-11-24 with the hint "View and manage the sprints for the tickets."
 
 ## User Stories
 
@@ -53,7 +55,7 @@ A project can turn sprints off for everyone from a "Use sprints" switch in the S
 - AC-16: When the MCP tool `settings_update` is called with no `sprints`, the MCP server shall keep the setting and return the settings. (US-7)
 - AC-17: While a sprint is active, when sprints are turned off, the service shall leave every sprint file and every ticket file unwritten. (US-2)
 - AC-18: The Settings modal shall show a section titled "Project", with the text "Kept in `.diskette/config.yml` with the project.", between the Board and This board sections. (US-1)
-- AC-19: The Project section shall hold a card titled "Sprints" with a switch labelled "Use sprints" and the hint "Changes the board for everyone on the project.", which is the switch's accessible description. (US-1)
+- AC-19: The Project section shall hold a card titled "Sprints" with a switch labelled "Use sprints" and the hint "View and manage the sprints for the tickets.", which is the switch's accessible description. (US-1)
 - AC-20: The "Use sprints" switch shall show the `sprints` value the meta reports. (US-1, US-5, US-8)
 - AC-21: When the "Use sprints" switch is toggled, the board shall set the meta's `sprints` to the new value before the request answers. (US-2, US-3)
 - AC-22: When the server accepts a change from the switch, the board shall toast "Sprints turned off" or "Sprints turned on". (US-2, US-3)
@@ -147,3 +149,4 @@ A project can turn sprints off for everyone from a "Use sprints" switch in the S
 
 - 2026-11-24, planning: AC-12 changed from "print `Sprints are off`" to "print `sprints are off`", and AC-13 from "print `Sprints are on`" to "print `sprints are on`". The CLI's other confirmations are lowercase, such as `started SPRINT-0001, 8 points committed`.
 - 2026-11-24, planning: AC-14's example changed from `{"sprints": false}` to `{"sprints":false}`. The CLI prints compact JSON (`internal/cli/root.go`, `encode`).
+- 2026-11-24, implementation: AC-19 changed from the hint "Changes the board for everyone on the project." to "View and manage the sprints for the tickets." The user chose the wording at the mockup review; the period matches the modal's other hints.
