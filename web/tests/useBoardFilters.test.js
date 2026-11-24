@@ -43,7 +43,7 @@ describe('useBoardFilters menus', () => {
       ],
       [{ code: 'SPRINT-0002', state: 'active' }],
     );
-    expect(view.count.value).toBe('1 tickets');
+    expect(view.count.value).toBe('1 ticket');
     const type = view.menus.value.find((m) => m.key === 'type');
     expect(type.options.map((o) => o.value)).toEqual(['bug']);
   });

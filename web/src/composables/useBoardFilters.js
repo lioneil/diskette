@@ -4,6 +4,7 @@ import { useBoardEpics } from '@/composables/useBoardEpics.js';
 import { useBoardSprint } from '@/composables/useBoardSprint.js';
 import { useBoardView } from '@/composables/useBoardView.js';
 import { useFilterMenus } from '@/composables/useFilterMenus.js';
+import { useFormat } from '@/composables/useFormat.js';
 
 /**
  * Provides the filter menus and the count they produce, for the board's toolbar.
@@ -26,6 +27,7 @@ export const useBoardFilters = () => {
   const { buildMenus } = useFilterMenus();
   const { isOnBoard } = useBoardEpics();
   const { isInScope } = useBoardSprint();
+  const { count: noun } = useFormat();
 
   const onBoard = computed(() => tickets.value.filter((t) => isOnBoard(t) && isInScope(t)));
 
@@ -41,7 +43,7 @@ export const useBoardFilters = () => {
   });
   const shown = computed(() => viewColumns.value.reduce((n, c) => n + c.tickets.length, 0));
   const count = computed(() =>
-    filtering.value ? `${shown.value} of ${total.value} tickets` : `${total.value} tickets`,
+    filtering.value ? `${shown.value} of ${noun(total.value, 'ticket')}` : noun(total.value, 'ticket'),
   );
 
   const clear = () => {
