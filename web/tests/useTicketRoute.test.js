@@ -43,16 +43,16 @@ describe('the ticket route', () => {
     route.query = { sprint: 'SPRINT-0001' };
     const { open, close } = useTicketRoute();
     open('DEV-0001');
-    expect(push).toHaveBeenLastCalledWith({ path: '/planning/DEV-0001' });
+    expect(push).toHaveBeenLastCalledWith({ path: '/planning/DEV-0001', query: {} });
     close();
-    expect(push).toHaveBeenLastCalledWith({ path: '/planning' });
+    expect(push).toHaveBeenLastCalledWith({ path: '/planning', query: {} });
   });
 
   it('opens a ticket under /tickets on the Tickets page', () => {
     route.path = '/tickets';
     const { open } = useTicketRoute();
     open('DEV-0042');
-    expect(push).toHaveBeenLastCalledWith({ path: '/tickets/DEV-0042' });
+    expect(push).toHaveBeenLastCalledWith({ path: '/tickets/DEV-0042', query: {} });
   });
 
   it('closes to /tickets', () => {
@@ -60,7 +60,7 @@ describe('the ticket route', () => {
     route.params = { code: 'DEV-0042' };
     const { close } = useTicketRoute();
     close();
-    expect(push).toHaveBeenLastCalledWith({ path: '/tickets' });
+    expect(push).toHaveBeenLastCalledWith({ path: '/tickets', query: {} });
   });
 
   it("drops the board's filter query on the Tickets page", () => {
@@ -68,7 +68,28 @@ describe('the ticket route', () => {
     route.query = { 'type[0]': 'bug' };
     const { open } = useTicketRoute();
     open('DEV-0042');
-    expect(push).toHaveBeenLastCalledWith({ path: '/tickets/DEV-0042' });
+    expect(push).toHaveBeenLastCalledWith({ path: '/tickets/DEV-0042', query: {} });
+  });
+
+  it('keeps the page when a ticket opens and closes on the Tickets page', () => {
+    route.path = '/tickets';
+    route.query = { page: '3' };
+    const { open, close } = useTicketRoute();
+    open('DEV-0042');
+    expect(push).toHaveBeenLastCalledWith({ path: '/tickets/DEV-0042', query: { page: '3' } });
+    close();
+    expect(push).toHaveBeenLastCalledWith({ path: '/tickets', query: { page: '3' } });
+  });
+
+  it('keeps the filters and the page on the board', () => {
+    route.path = '/board';
+    route.query = { 'type[0]': 'bug', page: '2', other: 'x' };
+    const { open } = useTicketRoute();
+    open('DEV-0042');
+    expect(push).toHaveBeenLastCalledWith({
+      path: '/board/DEV-0042',
+      query: { 'type[0]': 'bug', page: '2' },
+    });
   });
 
   it('keeps /ticketsx on the board', () => {
