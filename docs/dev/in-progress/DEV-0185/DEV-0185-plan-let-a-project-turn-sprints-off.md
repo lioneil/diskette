@@ -79,7 +79,7 @@ Layers for every file below: web only. The server, the API, the CLI and the MCP 
 - Modify: `web/src/components/shortcuts/ShortcutsModal.vue`: `v-for="g in visibleGroups(canWrite, isUsingSprints)"`.
   - Reuse: `useSprintsSetting`, imported as `SettingsModal.vue` imports it through `SettingsProjectSection.vue`.
   - Tier and composition: unchanged; the template only passes one more value.
-  - Tests: through `useShortcutTable.test.js` (the modal only forwards the flag); the Manual checks the rendered modal.
+  - Tests: through `useShortcutTable.test.js` for the flag, and new `web/tests/ShortcutsModal.test.js` for the binding; the Manual checks the rendered modal.
 - Modify: `web/src/composables/useShortcuts.js`: with sprints off, the `go` sequence row `planning` and every row of the `planning` group do nothing.
   - Reuse: its own skip of a `write` row on a read-only board. The sequence block becomes `go && !(go.sprint && !isUsingSprints.value)` before `actions[go.action]()`, and the `planning` lookup becomes `isUsingSprints.value ? findRow('planning', e) : undefined`. `actions.planning` (`router.push('/planning')`) is not reached while off.
   - Composable state: `isUsingSprints` is read inside `onKey` on every key, never copied at mount, so a toggle takes effect on the next key. The listener is added in `onMounted` and removed in `onScopeDispose`, as today.
@@ -93,13 +93,17 @@ Layers for every file below: web only. The server, the API, the CLI and the MCP 
   - Reuse: the file's `useMeta` destructuring beside it; `SettingsModal.vue`'s `v-if="meta"` on a section is the same kind of condition on a row.
   - Tier and composition: no new element; the `Coming Soon` Reports row (`hint: 'Comes with sprint planning'`) stays.
   - Tests: extends `web/tests/Sidebar.test.js` (its `mount(path)` gains a `sprints` option); peripheral.
-- Modify: `web/src/pages/planning/[code].vue`: redirects to the board while sprints are off.
-  - Reuse: `useRoute` and `useRouter` from `vue-router`, as `useTicketRoute.js` and `useColumnNavigation.js` (`router.push('/board')`) use them; the page keeps `useRecentRecorder()` and `PlanningMainWindow`.
-  - Composable state: the watcher is created in the page's `<script setup>`, so it ends with the page; it needs no detached scope. It is `watch(isUsingSprints, (isOn) => { if (!isOn) router.replace(...) }, { immediate: true })`, so it also acts when sprints are turned off while the page is open.
+- Modify: `web/src/pages/planning/[code].vue`: calls `usePlanningRedirect()`, which redirects to the board while sprints are off.
+  - Reuse: the page keeps `useRecentRecorder()` and `PlanningMainWindow`; the redirect is the new composable below, so the page stays imports and calls (`local/no-littering`).
   - Tests: new `web/tests/PlanningPage.test.js`. No page has a test today and `Sidebar.test.js` is the closest router mock: a reactive `route` and a `vue-router` mock whose `useRouter` returns `{ replace }`. It stubs `PlanningMainWindow.vue` and `useRecentRecorder.js`; core.
+- Create: `web/src/composables/usePlanningRedirect.js`: sends the Planning page to the board while sprints are off, keeping the ticket code.
+  - Reuse: `useSprintsSetting` (`isUsingSprints`), `useCurrentView` (`view`), and `useRoute` and `useRouter` from `vue-router`, as `useTicketRoute.js` and `useColumnNavigation.js` (`router.push('/board')`) use them. `useBoardEpics.js` is the wiring it mirrors.
+  - Composable state: the watcher is on shared state, so `wire()` makes it once in a detached `effectScope(true)` behind a module-level `scope` guard, as `useBoardEpics.js` does. It watches `[isUsingSprints, view]` with `immediate: true` and calls `router.replace` only while the view is `planning`, so a detached watcher never redirects from another page. The first call, from the Planning page's setup, captures the router and the route.
+  - Events and docs: a JSDoc block on the exported function and on `wire` with `@param` tags.
+  - Tests: through `web/tests/PlanningPage.test.js`, with a case that leaves the address alone once the view is the board; core.
 - Modify: `web/src/layouts/default.vue`: `<SprintChip v-if="isUsingSprints" />`.
   - Reuse: `useSprintsSetting`; `SprintChip.vue` already renders nothing with no active sprint (`<template v-if="active">`), and `v-if` keeps its `useSprintChip` setup (`loadSprints()`, `loadMeta(true)`) from running at all while sprints are off.
-  - Tests: no layout test exists and mounting the layout needs the router, the live-update stream and the app bar; covered by the Phase 4 Manual and the User Testing Guide; peripheral.
+  - Tests: new `web/tests/DefaultLayout.test.js`, which mounts the layout with a memory router and stubs the app bar's children and the live-update stream, as `AppBar.test.js` mounts the bar; peripheral.
 - Modify: `web/src/composables/useBoardView.js`: `wire()` gains a watcher that clears the board's Sprint filter while sprints are off.
   - Reuse: its `wire()` and detached `effectScope(true)`, which already hold `watch([filters, sort], save, { deep: true })`; the clearing writes `filters.sprint = []`, so the existing watcher saves the cleared filter to `PREFERENCES.boardView` and `useFilterUrl`'s `watch(filters, writeAddress)` rewrites the address without `sprint[0]`.
   - Composable state: shared module state (`filters`) and a watcher made once in the detached scope: `watch(() => !isUsingSprints.value && filters.sprint.length > 0, (isStale) => { if (isStale) filters.sprint = []; }, { immediate: true })`. The getter yields a boolean, so a sprint filter set again while sprints are off (from an address, by `useFilterUrl`) turns it true again and is cleared again.
@@ -114,10 +118,15 @@ Layers for every file below: web only. The server, the API, the CLI and the MCP 
   - Composable state: two watchers made once in `wire()`: the filter watcher of `useBoardView` above on this file's `filters.sprint`, and `watch(() => !isUsingSprints.value && sortBy.value[0]?.key === 'sprint', (isStale) => { if (isStale) sortBy.value = structuredClone(DEFAULT_SORT); }, { immediate: true })`. Two computeds are added: `menuKeys` (`MENU_KEYS` without `'sprint'` while off) used by `menus`, and `sortFields` (`SORT_FIELDS` without `'sprint'` while off) used by `sortItems`. `restore`, `anyMenuFilter`, `clear`, `pickSort` and `sortSaid` keep using `MENU_KEYS` and `SORT_FIELDS`, so a restored sprint filter loads, shows in Clear until the watcher empties it, and `sortSaid` never reads a field that is missing.
   - Shared defaults: no exported name or signature changes.
   - Tests: extends `web/tests/useTicketsView.test.js`; core.
-- Modify: `web/src/components/tickets/TicketsTable.vue`: `HEADERS` becomes a computed that leaves out the `sprint` header while sprints are off.
-  - Reuse: its `HEADERS` array and `:headers="HEADERS"`; the `item.sprint` slot is only drawn for a header that exists.
+- Modify: `web/src/components/tickets/TicketsTable.vue`: `:headers="headers"`, where `headers` comes from `useTicketsTable(table, HEADERS)`.
+  - Reuse: its `HEADERS` array and `:headers`; the `item.sprint` slot is only drawn for a header that exists.
   - Tier and composition: unchanged; no class.
   - Tests: extends `web/tests/TicketsMainWindow.test.js` (the header row of the mounted table); peripheral.
+- Modify: `web/src/composables/useTicketsTable.js`: `useTicketsTable(table, allHeaders)` also returns `headers`, a computed that leaves out the `sprint` header while sprints are off.
+  - Reuse: the composable already provides the table's row handlers (`openRow`, `focusRow`, `ticket`), so the table's derived state stays in its own composable; `useItems.js` is the model for the `@template` JSDoc.
+  - Composable state: a `computed` reading `isUsingSprints.value`, so a toggle rebuilds the headers. No watcher and no module state.
+  - Events and docs: the JSDoc gains `@template` before the `@param` tags, the `allHeaders` `@param` and the `headers` line of `@returns`.
+  - Tests: through `web/tests/TicketsMainWindow.test.js`; peripheral.
 - Modify: `web/src/composables/useDoneWindow.js`: `source` is `days` while sprints are off.
   - Reuse: its `source` computed, now `isUsingSprints.value && setting.value === 'sprint' && active.value?.start ? 'sprint' : 'days'`. `setting`, `restore()` and the watcher that saves `PREFERENCES.done` are untouched, so the stored choice is neither read differently nor rewritten.
   - Composable state: no new state or watcher; one more read in an existing computed.
@@ -552,7 +561,7 @@ With sprints off, the web board hides Planning, the app bar's sprint chip, the S
   - Rows `{ keys: ['G','then','P'], ..., sprint: true }` and `{ keys: ['S'], label: 'Change the sprint', ..., write: true, sprint: true }`, and the group `{ scope: 'planning', title: 'On the Planning page', sprint: true, rows: [...] }`.
   - `findRow(scope: string, e: KeyboardEvent) => object | undefined`, `startsSequence(e)` and `findSequence(e)` unchanged.
 
-- [ ] **Step 1: Write the tests.**
+- [x] **Step 1: Write the tests.**
   - `web/tests/useShortcutTable.test.js`:
     - `leaves out the sprint rows while sprints are off`: `visibleGroups(true, false).map((g) => g.title)` equals `['On the board', 'Go to', 'In the ticket drawer']`; the `Go to` rows read `['Open Tickets', 'Open the board']`; the drawer rows do not contain `Change the sprint`.
     - `keeps every row with sprints on or no second argument`: `visibleGroups(true)` and `visibleGroups(true, true)` have the four titles of today, 17 drawer rows and the `On the Planning page` group at index 2.
@@ -575,8 +584,8 @@ With sprints off, the web board hides Planning, the app bar's sprint chip, the S
     - `leaves the page alone with sprints on`: `replace` not called.
     - `leaves the page alone before the meta loads`: `meta` null: `replace` not called.
     - `redirects when sprints are turned off while the page is open`: mount with `meta.sprints` true and `params` `{ code: 'ABC-0001' }`, set `meta.value.sprints = false`, `await nextTick()`: `replace` called once with `'/board/ABC-0001'`.
-- [ ] **Step 2: Run them, watch them fail.** `npm --prefix web test -- useShortcutTable useShortcutsGo useDrawerShortcuts useCommands Sidebar PlanningPage` fails on the assertions: the sprint rows are still listed, `push('/planning')` is still called, `replace` is never called. The `leaves the page alone` and `with sprints on` tests pass before and after, as the control cases.
-- [ ] **Step 3: Implement.**
+- [x] **Step 2: Run them, watch them fail.** `npm --prefix web test -- useShortcutTable useShortcutsGo useDrawerShortcuts useCommands Sidebar PlanningPage` fails on the assertions: the sprint rows are still listed, `push('/planning')` is still called, `replace` is never called. The `leaves the page alone` and `with sprints on` tests pass before and after, as the control cases.
+- [x] **Step 3: Implement.**
   - `useShortcutTable.js`: add `sprint: true` to the three rows and the group named under Interfaces; `visibleGroups` becomes:
 
     ```js
@@ -595,23 +604,11 @@ With sprints off, the web board hides Planning, the app bar's sprint chip, the S
   - `useDrawerShortcuts.js`: the guard line under Code grounding.
   - `useCommands.js`: the `Go to Planning` object is spread into `list` as `...(isUsingSprints.value ? [{ ... }] : [])` at its current place, reading `isUsingSprints` inside the `commands` computed so a toggle rebuilds the list.
   - `Sidebar.vue`: `v-if="isUsingSprints"` on the Planning `NavRow`.
-  - `[code].vue`: the page's `<script setup>` takes `isUsingSprints`, `route` and `router`, and adds:
-
-    ```js
-    watch(
-      isUsingSprints,
-      (isOn) => {
-        if (!isOn) router.replace(route.params.code ? `/board/${route.params.code}` : '/board');
-      },
-      { immediate: true },
-    );
-    ```
-
-    Only the path is replaced; any query on the Planning address is dropped.
+  - `usePlanningRedirect.js` (new): a module-level `scope`, a `wire(router, route)` that watches `[isUsingSprints, view]` with `immediate: true` and calls `router.replace` with `/board/` and the ticket code, or `/board` with no code, only while `view` is `planning`, and an exported `usePlanningRedirect()` whose first call captures the router and the route and runs `wire` in `effectScope(true)`. `[code].vue` imports it and calls it, because `local/no-littering` refuses a watcher in the page's `<script setup>`. Only the path is replaced; any query on the Planning address is dropped.
   - `layouts/default.vue`: import `useSprintsSetting`, take `isUsingSprints`, and write `<SprintChip v-if="isUsingSprints" />`.
-- [ ] **Step 4: Run them, watch them pass.** The same `npm --prefix web test -- ...` command, then `npm --prefix web test` and `npm --prefix web run lint`.
-- [ ] **Step 5: Check it in a real browser** on a scratch project with sprints off: the sidebar, the app bar and the Keyboard shortcuts modal, and `/planning/ABC-0001` replaced by `/board/ABC-0001`; the Phase 4 Manual lists the checks.
-- [ ] **Step 6: Commit.** Stage by path; the working tree holds an unrelated `.diskette/config.yml` change that must stay out of the commit.
+- [x] **Step 4: Run them, watch them pass.** The same `npm --prefix web test -- ...` command, then `npm --prefix web test` and `npm --prefix web run lint`.
+- [x] **Step 5: Check it in a real browser** on a scratch project with sprints off: the sidebar, the app bar and the Keyboard shortcuts modal, and `/planning/ABC-0001` replaced by `/board/ABC-0001`; the Phase 4 Manual lists the checks.
+- [x] **Step 6: Commit.** Stage by path; the working tree holds an unrelated `.diskette/config.yml` change that must stay out of the commit.
 
   ```
   git add web/src/composables/useShortcutTable.js web/src/components/shortcuts/ShortcutsModal.vue web/src/composables/useShortcuts.js web/src/composables/useDrawerShortcuts.js web/src/composables/useCommands.js web/src/components/sidebar/Sidebar.vue 'web/src/pages/planning/[code].vue' web/src/layouts/default.vue
@@ -639,7 +636,7 @@ With sprints off, the web board hides Planning, the app bar's sprint chip, the S
   - `useTicketsView().menus` has no `sprint` entry, `sortItems` has no row with `key === 'sprint'`, `filters.sprint` is `[]` and `sortBy` is `[{ key: 'updated', order: 'desc' }]` when it held `sprint`, all while sprints are off.
   - `useDoneWindow().source` is `'days'` while sprints are off; `setting` is unchanged.
 
-- [ ] **Step 1: Write the tests.**
+- [x] **Step 1: Write the tests.**
   - `web/tests/useBoardViewRestore.test.js` (it reloads the module with storage set; add `sprints` handling through `useMeta().meta.value`):
     - `clears a restored sprint filter once the meta says sprints are off`: storage `diskette.board.view` holds `filters.sprint` `['SPRINT-0001']` and `['bug']` for `type`. After the load with `meta` null, `filters.sprint` is `['SPRINT-0001']`. Set `meta.value = { sprints: false }`, `await nextTick()`: `filters.sprint` is `[]`, `filters.type` is still `['bug']`, and storage no longer holds the sprint.
     - `clears a sprint filter set while sprints are off`: with the meta off, `filters.sprint = ['SPRINT-0002']`, `await nextTick()`: `[]`.
@@ -660,17 +657,17 @@ With sprints off, the web board hides Planning, the app bar's sprint chip, the S
     - `keeps the stored choice while sprints are off and after they are back on`: in the same state `setting.value` is `'sprint'`, `localStorage.getItem('diskette.board.done')` is still `'sprint'` after a tick; after `meta.value.sprints = true`, `source.value` is `'sprint'`.
     - `follows the sprint while the meta has not loaded`: `meta` null gives `'sprint'`.
   - `web/tests/SettingsModal.test.js`: `leaves the Done column choice out while sprints are off`: with `sprints: false` the modal has no text `Done column` and still has the Epics card's `Show epics on the board`; with `sprints: true` it has `Done column`.
-- [ ] **Step 2: Run them, watch them fail.** `npm --prefix web test -- useBoardViewRestore useBoardFilters useTicketsView TicketsMainWindow useDoneWindow SettingsModal` fails on the assertions: the sprint filter stays, the Sprint menu and sort row are listed, `source` stays `'sprint'`, the Done column text is present. The `with sprints on` and `before the meta loads` cases pass before and after, as the control cases.
-- [ ] **Step 3: Implement.**
+- [x] **Step 2: Run them, watch them fail.** `npm --prefix web test -- useBoardViewRestore useBoardFilters useTicketsView TicketsMainWindow useDoneWindow SettingsModal` fails on the assertions: the sprint filter stays, the Sprint menu and sort row are listed, `source` stays `'sprint'`, the Done column text is present. The `with sprints on` and `before the meta loads` cases pass before and after, as the control cases.
+- [x] **Step 3: Implement.**
   - `useBoardView.js`: import `useSprintsSetting`, take `isUsingSprints` at module level beside `useMeta`, and add the filter watcher given under Code grounding to `wire()`.
   - `useBoardFilters.js`: `const keys = computed(() => (isUsingSprints.value ? ['type', 'priority', 'assignee', 'label', 'sprint'] : ['type', 'priority', 'assignee', 'label']));` and `menus` passes `keys.value`. Update the `menus` JSDoc sentence.
   - `useTicketsView.js`: add `menuKeys` and `sortFields`, use them in `menus` and `sortItems`, and add the two watchers given under Code grounding to `wire()`.
-  - `TicketsTable.vue`: `const headers = computed(() => (isUsingSprints.value ? HEADERS : HEADERS.filter((h) => h.key !== 'sprint')));` and `:headers="headers"`; the `HEADERS` array and its JSDoc type stay.
+  - `useTicketsTable.js` and `TicketsTable.vue`: `useTicketsTable(table, allHeaders)` returns `headers`, `computed(() => (isUsingSprints.value ? allHeaders : allHeaders.filter((h) => h.key !== 'sprint')))`, and the table calls `useTicketsTable(table, HEADERS)` and binds `:headers="headers"`; the `HEADERS` array and its JSDoc type stay. A computed with a callback in the component is refused by `local/no-littering`, so the headers join the table's own composable.
   - `useDoneWindow.js`: `const source = computed(() => (isUsingSprints.value && setting.value === 'sprint' && active.value?.start ? 'sprint' : 'days'));`. The header comment says the choice is ignored while the project uses no sprints and kept for when they come back.
   - `SettingsModal.vue`: `v-if="isUsingSprints"` on the Done column `SettingsCard`; update the file's header comment to say the card shows only while sprints are on.
-- [ ] **Step 4: Run them, watch them pass.** The same command, then `npm --prefix web test` and `npm --prefix web run lint`.
-- [ ] **Step 5: Check it in a real browser** on a scratch project with sprints off: a stored Sprint filter and a sprint sort cleared on load, the Done column showing the last 14 days, and the Done column choice back on after turning sprints on.
-- [ ] **Step 6: Commit.**
+- [x] **Step 4: Run them, watch them pass.** The same command, then `npm --prefix web test` and `npm --prefix web run lint`.
+- [x] **Step 5: Check it in a real browser** on a scratch project with sprints off: a stored Sprint filter and a sprint sort cleared on load, the Done column showing the last 14 days, and the Done column choice back on after turning sprints on.
+- [x] **Step 6: Commit.**
 
   ```
   git add web/src/composables/useBoardView.js web/src/composables/useBoardFilters.js web/src/composables/useTicketsView.js web/src/components/tickets/TicketsTable.vue web/src/composables/useDoneWindow.js web/src/components/settings/SettingsModal.vue
@@ -693,7 +690,7 @@ With sprints off, the web board hides Planning, the app bar's sprint chip, the S
 - Consumes: `useSprintsSetting() => { isUsingSprints: ComputedRef<boolean>, setUsingSprints: (isOn: boolean) => Promise<void> }`; `open(crumb: string) => void` exposed by `TicketBreadcrumbs.vue` through `useTicketBreadcrumbs`.
 - Produces: no new names. `TicketBreadcrumbs.vue` renders no Sprint crumb and one separator fewer while sprints are off; `NewTicketModal.vue`'s `rows` has `[{ field: 'points' }]` as its third row; `KanbanCard.vue` renders no `.kanban-card-sprint` while sprints are off.
 
-- [ ] **Step 1: Write the tests.** Covered by: the three test files below and User Testing Guide steps 17, 20 and 21.
+- [x] **Step 1: Write the tests.** Covered by: the three test files below and User Testing Guide steps 17, 20 and 21.
   - `web/tests/TicketBreadcrumbs.test.js`, beside its sprint cases:
     - `leaves the Sprint crumb out while sprints are off`: a ticket with `sprint: 'SPRINT-0004'` and `meta.sprints` false renders no text `SPRINT-0004` and no `No sprint`, and still renders the Epic crumb and the ticket code.
     - `keeps one separator between the Epic crumb and the code`: with sprints off the nav has one `li.ticket-breadcrumbs-separator`; with sprints on it has two.
@@ -703,13 +700,13 @@ With sprints off, the web board hides Planning, the app bar's sprint chip, the S
   - `web/tests/KanbanCard.test.js`:
     - `shows the sprint code with sprints on`: a ticket with `sprint: 'SPRINT-0001'` shows `SPRINT-0001`.
     - `leaves the sprint code out while sprints are off`: the same ticket with `meta.sprints` false shows no `SPRINT-0001` and no `.kanban-card-sprint`.
-- [ ] **Step 2: Implement.**
+- [x] **Step 2: Implement.**
   - `TicketBreadcrumbs.vue`: import `useSprintsSetting`, take `isUsingSprints`, and wrap the Sprint crumb's `Flex tag="li"` and the separator `li` that follows it in `<template v-if="isUsingSprints">`, inside the existing `<template v-if="!isEpic">`. Update the header comment: the Sprint crumb shows only while the project uses sprints.
   - `NewTicketModal.vue`: the points row spread given under Code grounding.
   - `KanbanCard.vue`: `v-if="ticket.sprint && isUsingSprints"`.
-- [ ] **Step 3: Run the tests and lint.** `npm --prefix web test -- TicketBreadcrumbs NewTicketModal KanbanCard`, then `npm --prefix web test` and `npm --prefix web run lint`.
-- [ ] **Step 4: Check it in a real browser** at 1440 px and 390 px, light and dark, with sprints off: the drawer's breadcrumbs (Epic, one chevron, code), the New ticket modal (Points on its own row, no sideways scroll at 390 px) and a card of a ticket in a sprint.
-- [ ] **Step 5: Commit.**
+- [x] **Step 3: Run the tests and lint.** `npm --prefix web test -- TicketBreadcrumbs NewTicketModal KanbanCard`, then `npm --prefix web test` and `npm --prefix web run lint`.
+- [x] **Step 4: Check it in a real browser** at 1440 px and 390 px, light and dark, with sprints off: the drawer's breadcrumbs (Epic, one chevron, code), the New ticket modal (Points on its own row, no sideways scroll at 390 px) and a card of a ticket in a sprint.
+- [x] **Step 5: Commit.**
 
   ```
   git add web/src/components/ticket/TicketBreadcrumbs.vue web/src/components/board/NewTicketModal.vue web/src/components/board/KanbanCard.vue
@@ -726,13 +723,13 @@ With sprints off, the web board hides Planning, the app bar's sprint chip, the S
 
 - Modify: `README.md`
 
-- [ ] **Step 1: Add a second paragraph** to the `## Configuration` section, after the paragraph that names `sprints: false` and before `## Building`:
+- [x] **Step 1: Add a second paragraph** to the `## Configuration` section, after the paragraph that names `sprints: false` and before `## Building`:
 
   ```markdown
   While sprints are off, the web board hides its sprint UI: the Planning page with its sidebar row, G then P and the command palette's Go to Planning, the app bar's sprint chip, the Sprint filter, column and sort, the Done column's sprint choice, the sprint code on cards, and the ticket's Sprint field. A `/planning` address opens the board. Sprints, their files and the sprint commands are unchanged, and turning sprints back on shows every part again, with the Done column choice as it was.
   ```
 
-- [ ] **Step 2: Commit.**
+- [x] **Step 2: Commit.**
 
   ```
   git add README.md
