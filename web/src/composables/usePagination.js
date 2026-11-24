@@ -6,13 +6,15 @@ import { useMediaQuery } from '@/composables/useMediaQuery.js';
  * first and last page with a window of neighbors around the current one, and an ellipsis for each gap.
  *
  * @param {{ modelValue: number, length: number }} props - The current page, counted from 1, and the page count.
+ * @param {(page: number) => void} [onPage] - Called with the page `goTo` is given, unless it is the current page.
  * @returns {{
  *   slots: import('vue').ComputedRef<(number | 'start' | 'end')[]>,
- *   isPhone: import('vue').Ref<boolean>
- * }} The slots to draw, where `'start'` is the ellipsis before the window and `'end'` the one after it, and whether
- *   the window is phone width.
+ *   isPhone: import('vue').Ref<boolean>,
+ *   goTo: (page: number) => void
+ * }} The slots to draw, where `'start'` is the ellipsis before the window and `'end'` the one after it, whether the
+ *   window is phone width, and the function that passes a page on. A press on the current page passes nothing.
  */
-export const usePagination = (props) => {
+export const usePagination = (props, onPage = () => {}) => {
   const isPhone = useMediaQuery('(max-width: 760px)');
 
   const slots = computed(() => {
@@ -26,5 +28,9 @@ export const usePagination = (props) => {
     return result;
   });
 
-  return { slots, isPhone };
+  const goTo = (page) => {
+    if (page !== props.modelValue) onPage(page);
+  };
+
+  return { slots, isPhone, goTo };
 };
