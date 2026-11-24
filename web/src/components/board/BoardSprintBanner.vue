@@ -2,7 +2,7 @@
 import Banner from '@/components/feedback/Banner.vue';
 import Button from '@/components/controls/Button.vue';
 import { useMeta } from '@/composables/useMeta.js';
-import { useSprintBanner } from '@/composables/useSprintBanner.js';
+import { useBoardSprintBanner } from '@/composables/useBoardSprintBanner.js';
 
 // The banner under the board's toolbar while sprints are on and none is active. With write access it offers to plan a
 // sprint or to turn sprints off; a viewer sees the message alone.
@@ -11,7 +11,7 @@ import { useSprintBanner } from '@/composables/useSprintBanner.js';
  */
 const emit = defineEmits(['off']);
 const { canWrite } = useMeta();
-const { plan, turnOff } = useSprintBanner(emit);
+const { plan, turnOff } = useBoardSprintBanner(() => emit('off'));
 </script>
 
 <template>
