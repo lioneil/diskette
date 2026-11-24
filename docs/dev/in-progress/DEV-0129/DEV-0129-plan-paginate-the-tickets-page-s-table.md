@@ -463,9 +463,11 @@ On setup, and whenever `route.query.page` changes, a `page` key that reads as 1 
 
 ### Testing
 
-- [ ] **Unit** · `web/tests/usePageUrl.test.js` (good and bad values, the replace keeping other keys, page 1 dropping the key, resets from a ref and a reactive object); `web/tests/useTicketsView.test.js` (the page size saved, restored and defaulted, `isArchivePending`).
-- [ ] **Feature** · `web/tests/useTicketRoute.test.js` (the page kept on open and close, with the board's filters); `web/tests/TicketsMainWindow.test.js` (the footer on the page, Next writing the address).
-- [ ] **Verification** · Spec VP-1, VP-2, VP-3, VP-4, VP-5, VP-6, VP-7 and VP-8: tick only after each Verified when holds (the `verification` skill).
+- [x] **Unit** · `web/tests/usePageUrl.test.js` (good and bad values, the replace keeping other keys, page 1 dropping the key, resets from a ref and a reactive object); `web/tests/useTicketsView.test.js` (the page size saved, restored and defaulted, `isArchivePending`).
+- [x] **Feature** · `web/tests/useTicketRoute.test.js` (the page kept on open and close, with the board's filters); `web/tests/TicketsMainWindow.test.js` (the footer on the page, Next writing the address).
+- [x] **Verification** · Spec VP-1, VP-2, VP-3, VP-4, VP-5, VP-6, VP-7 and VP-8: tick only after each Verified when holds (the `verification` skill). Run 2026-11-24 at b2dbaf3 in headless Chromium (`docs/sdd/DEV-0129-verification-report.md`); the archived hold of AC-24 re-checked with 100 archived tickets during the guide rehearsal (`docs/sdd/DEV-0129-rehearsal-report.md`): two pages off, four on, a reload of page 4 kept `?page=4`. `npm test` 1998 passed and `npm run lint` clean at 6ec922c.
+  - AC-1 to AC-10: pass (VP-1); AC-11 to AC-13: pass (VP-2); AC-14 to AC-20: pass (VP-3); AC-21 to AC-24: pass (VP-4); AC-25: pass (VP-5); AC-26 to AC-35 and AC-40: pass (VP-6), range contrast 5.92 and 5.85; AC-36 to AC-38: pass (VP-7); AC-39: pass (VP-8), worst of six 88 ms Title, 88 ms search key, 80 ms Priority pick, 96 ms Next.
+  - Looks against the mockup: page buttons 33 by 29 px and Previous and Next 28 px at 1440 px, 44 px at 390 px (the mockup draws 32 px and 40 px); tighter gaps between the page buttons; the Rows per page button keeps the select's gray fill in the light theme; at 390 px its menu opens as the board's bottom sheet.
 
 ##### Manual *(covers VP-1 to VP-8)*
 
@@ -490,10 +492,10 @@ On setup, and whenever `route.query.page` changes, a `page` key that reads as 1 
 
 3. In `/tmp/pagination-try` run `/tmp/diskette serve --port 7771` in the foreground and open `http://127.0.0.1:7771/tickets` in Chrome at 1440 px with the default view (clear `localStorage['diskette.tickets.view']` in DevTools first).
 4. VP-1: expect 50 rows, "1 to 50 of N" and the buttons Previous (disabled), 1, 2, 3, 4 and Next; press Next, then 4, then Previous; expect "51 to 100 of N", "151 to N of N" with Next disabled, then "101 to 150 of N"; expect no count in the header. Choose Priority High; expect "1 to M of M" and no page buttons; press Clear.
-5. VP-3: on page 3 expect `?page=3`; reload; expect page 3; open a row; expect `/tickets/<code>?page=3`; press Escape; expect `/tickets?page=3`; press the sidebar's Board, then the browser's Back; expect page 3. In DevTools run `history.length`, press Next, run it again; expect the same number. Open `http://127.0.0.1:7771/tickets?page=0`, then `?page=abc`, then `?page=2.5`; expect page 1 with no `page` in the address each time.
+5. VP-3: on page 3 expect `?page=3`; reload; expect page 3; open a row; expect `/tickets/<code>?page=3`; press Escape; expect `/tickets?page=3`; press the sidebar's Board, then the browser's Back; expect page 3. In DevTools run `history.length` just before a Next press and again just after it; expect the same number (an address typed or a link followed adds an entry, as it should). Open `http://127.0.0.1:7771/tickets?page=0`, then `?page=abc`, then `?page=2.5`; expect page 1 with no `page` in the address each time.
 6. VP-2: pick 25 in Rows per page; expect 25 rows, page 1 and "1 to 25 of N"; reload; expect 25. In DevTools set `localStorage['diskette.tickets.view']` to `{"itemsPerPage":30,"sortBy":[{"key":"title","order":"asc"}]}` and reload; expect 50 rows sorted by Title. Expect the label "Rows per page" beside the menu, as the approved mockup draws it.
-7. VP-4: on page 3 type `a` in the search field; expect page 1. Go back to page 3 and choose a filter, press a heading, turn Show archived on, and change Rows per page, going back to page 3 before each; expect page 1 after each. Turn Show archived off, set Rows per page to 50 and press Updated until the sort is Updated descending. On page 3, in a second terminal in `/tmp/pagination-try` run `/tmp/diskette edit DEV-0001 --priority High`; expect page 3 kept.
-8. VP-6 and VP-7: with the keyboard only, Tab from the last row; expect Rows per page, Previous, the page numbers and Next in order. Press Down on the closed menu; expect 100 rows per page without the menu opening; press Up; expect 50 again. Press Enter on page 2; expect focus on the first row and the app's live region reading "Showing 51 to 100 of N" (DevTools Accessibility pane). Tab to Next and press Space; expect page 3. Press End on a row; expect the page's last row. Open a row, press Escape; expect focus back on it. In the Accessibility pane expect the `nav` named "Pagination", `aria-current="page"` on the current page and the names "Previous page", "Next page" and "Page 3". Check the range text's contrast with DevTools' color picker in both themes (at least 4.5:1), and hover, focus and the open menu in both themes. Resize to 390 px on page 2; expect the menu and the range on the first line, Previous, "Page 2 of 4" and Next on the second, and `document.documentElement.scrollWidth === window.innerWidth`. Resize back to 1440 px.
+7. VP-4: on page 3 press `/` to open the search field and type `a`; expect page 1. Go back to page 3 and choose a filter, press a heading, turn Show archived on, and change Rows per page, going back to page 3 before each; expect page 1 after each. Turn Show archived off, set Rows per page to 50 and press Updated twice (ascending, then descending). On page 3, in a second terminal in `/tmp/pagination-try` run `/tmp/diskette edit DEV-0001 --priority Low`; expect page 3 kept.
+8. VP-6 and VP-7: with the keyboard only, press End on a row to focus the page's last row, then Tab; expect Rows per page, Previous, the page numbers and Next in order. Press Down on the closed Rows per page button; expect 100 rows per page without the menu opening; press Up; expect 50 again. Press Enter on page 2; expect focus on the first row and the app's live region reading "Showing 51 to 100 of N" (DevTools Accessibility pane). Tab to Next and press Space; expect page 3. Press End on a row; expect the page's last row. Open a row, press Escape; expect focus back on it. In the Accessibility pane expect the `nav` named "Pagination", `aria-current="page"` on the current page and the names "Previous page", "Next page" and "Page 3". Check the range text's contrast with DevTools' color picker in both themes (at least 4.5:1), and hover, focus and the open menu in both themes. Resize to 390 px on page 2; expect the menu and the range on the first line, Previous, "Page 2 of 4" and Next on the second, and `document.documentElement.scrollWidth === window.innerWidth`. Resize back to 1440 px.
 9. VP-4: go to page 4 (the last). In the second terminal delete tickets until N falls under 151:
 
    ```
@@ -501,7 +503,13 @@ On setup, and whenever `route.query.page` changes, a `page` key that reads as 1 
    for c in $(/tmp/diskette list --json | jq -r '.[-40:][].code'); do /tmp/diskette delete "$c" --hard --yes; done
    ```
 
-   Expect the table on page 3, the new last page, and `?page=3`. Turn Show archived on, go to the last page, reload; expect the same page after the skeleton rows.
+   Two epics refuse a hard delete ("move them to another epic first"), which is expected. Expect the table on page 3, the new last page, and `?page=3`. Then archive 60 tickets, so the list with Show archived on has a page more than the board's list:
+
+   ```
+   for c in $(/tmp/diskette list --json | jq -r '.[:60][].code'); do /tmp/diskette delete "$c" --yes; done
+   ```
+
+   Expect two pages with Show archived off. Turn Show archived on; expect three pages; go to page 3 and reload; expect skeleton rows, then page 3 with `?page=3` kept (the board's list alone has two pages, so a clamp against it would show page 2).
 10. VP-5: search `zzz`; expect "No tickets match" and no footer. In DevTools block `*/api/v1/tickets*` (Network request blocking) and reload; expect skeleton rows and no footer, then "Cannot load the tickets." and no footer; remove the block. Stop the server; make an empty project and serve it:
 
    ```
@@ -533,6 +541,7 @@ On setup, and whenever `route.query.page` changes, a `page` key that reads as 1 
 
 ## User Testing Guide
 
+*Rehearsed 2026-11-24: driven once, 4 steps corrected and re-driven.*
 *Needs you: nothing.*
 
 ### Setup
@@ -574,9 +583,9 @@ On setup, and whenever `route.query.page` changes, a `page` key that reads as 1 
 4. US-4: open any row; expect the address `/tickets/<code>?page=3`. Press Escape; expect `/tickets?page=3` and focus on that row.
 5. US-4: press Board in the sidebar, then the browser's Back; expect page 3.
 6. US-3: pick 25 in Rows per page; expect page 1, 25 rows and "1 to 25 of 183". Reload; expect 25 rows. Pick 50 again.
-7. US-5: go to page 3, type `plan` in the search field; expect page 1 of the matches.
+7. US-5: go to page 3, press the magnifier in the header (or `/`) and type `plan`; expect page 1 of the matches (32 of 183, one page).
 8. US-5: clear the search, go to page 3, press the Title heading; expect page 1, sorted by Title.
-9. US-6: go to page 3. In a second terminal in `/tmp/pagination-try` run `/tmp/diskette edit DEV-0001 --priority High`; expect page 3 kept.
+9. US-6: go to page 3. In a second terminal in `/tmp/pagination-try` run `/tmp/diskette edit DEV-0001 --priority Low`; expect page 3 kept.
 10. US-6: go to page 4. In the second terminal remove the last 40 tickets:
 
     ```
@@ -584,9 +593,9 @@ On setup, and whenever `route.query.page` changes, a `page` key that reads as 1 
     for c in $(/tmp/diskette list --json | jq -r '.[-40:][].code'); do /tmp/diskette delete "$c" --hard --yes; done
     ```
 
-    Expect page 3, now the last, and `?page=3`.
+    Two epics refuse a hard delete ("move them to another epic first"), which is expected; 145 tickets remain. Expect page 3, now the last, and `?page=3`.
 11. US-7: with the keyboard, Tab from the table to Rows per page, Previous, the numbers and Next; press Enter on a page number; expect focus on the first row of that page.
-12. US-8: resize the window to 390 px; expect the menu and the range on one line, Previous, "Page 3 of 3" and Next on the next, and no sideways scroll. Switch to the dark theme and check both lines.
+12. US-8: resize the window to 390 px; expect the menu and the range on one line, Previous, "Page 3 of 3" and Next on the next, and no sideways scroll. Switch to the dark theme (Settings, Theme, Dark) and check both lines.
 13. US-9: stop the server. In `/tmp/pagination-speed` run `/tmp/diskette serve --port 7772` and open `http://127.0.0.1:7772/tickets` at 1440 px; expect "1 to 50 of 500" and "1 2 3 4 5 … 10". Press Title, type a letter in the search field, and press Next; expect each change to show at once (under 200 ms). Stop the server.
 
 ### Cleanup
