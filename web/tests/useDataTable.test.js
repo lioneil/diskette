@@ -1,5 +1,5 @@
 // @vitest-environment happy-dom
-import { ref } from 'vue';
+import { nextTick, reactive, ref } from 'vue';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { useDataTable } from '@/composables/useDataTable.js';
 
@@ -10,14 +10,20 @@ const base = {
   mustSort: false,
   customKeySort: {},
   stack: false,
+  page: 1,
+  itemsPerPage: 10,
+  loading: false,
 };
 
 // Builds the table's rows over the props, and returns them with the calls the handlers made.
 const table = (props) => {
   const onSort = vi.fn();
   const onRow = vi.fn();
-  const rows = useDataTable({ ...base, ...props }, ref(undefined), onSort, onRow);
-  return { rows, onSort, onRow };
+  const onPage = vi.fn();
+  const onItemsPerPage = vi.fn();
+  const state = reactive({ ...base, ...props });
+  const rows = useDataTable(state, ref(undefined), onSort, onRow, onPage, onItemsPerPage);
+  return { rows, state, onSort, onRow, onPage, onItemsPerPage };
 };
 const ordered = (items, sortBy, customKeySort = {}) =>
   table({ items, sortBy, customKeySort }).rows.shown.value.map((item) => item.p);
@@ -108,5 +114,108 @@ describe('the sort a pressed heading asks for', () => {
 
   it('sorts another heading ascending', () => {
     expect(press([{ key: 'a', order: 'desc' }], 'b')).toEqual([{ key: 'b', order: 'asc' }]);
+  });
+});
+
+describe('the pages of the rows', () => {
+  const many = (count) => Array.from({ length: count }, (_, i) => ({ id: `r${i + 1}`, p: i + 1 }));
+
+  it('shows the rows of the current page', () => {
+    const { rows } = table({ items: many(120), page: 2, itemsPerPage: 50, sortBy: [{ key: 'p', order: 'asc' }] });
+    expect(rows.shown.value.map((item) => item.p)).toEqual(Array.from({ length: 50 }, (_, i) => 51 + i));
+  });
+
+  it('sorts across every page', () => {
+    const { rows } = table({ items: many(120), page: 1, itemsPerPage: 50, sortBy: [{ key: 'p', order: 'desc' }] });
+    expect(rows.shown.value[0].p).toBe(120);
+  });
+
+  it('counts the pages', () => {
+    expect(table({ items: many(120), itemsPerPage: 50 }).rows.pageCount.value).toBe(3);
+    expect(table({ items: [], itemsPerPage: 50 }).rows.pageCount.value).toBe(1);
+  });
+
+  it('moves to the last page when the rows shrink', async () => {
+    const { state, onPage } = table({ items: many(183), page: 4, itemsPerPage: 50 });
+    expect(onPage).not.toHaveBeenCalled();
+    state.items = many(120);
+    await nextTick();
+    expect(onPage).toHaveBeenCalledWith(3);
+  });
+
+  it('keeps the page while loading', async () => {
+    const { state, onPage } = table({ items: many(183), page: 4, itemsPerPage: 50, loading: true });
+    state.items = many(120);
+    await nextTick();
+    expect(onPage).not.toHaveBeenCalled();
+  });
+
+  it('starts again from page 1 on a new sort', async () => {
+    const { state, onPage } = table({ items: many(120), page: 3, itemsPerPage: 50 });
+    state.sortBy = [{ key: 'p', order: 'asc' }];
+    await nextTick();
+    expect(onPage).toHaveBeenCalledTimes(1);
+    expect(onPage).toHaveBeenCalledWith(1);
+  });
+
+  it('starts again from page 1 on a new page size', async () => {
+    const { state, onPage } = table({ items: many(120), page: 3, itemsPerPage: 25 });
+    state.itemsPerPage = 50;
+    await nextTick();
+    expect(onPage).toHaveBeenCalledWith(1);
+  });
+
+  it('calls nothing when already on page 1', async () => {
+    const { state, onPage } = table({ items: many(120), page: 1, itemsPerPage: 25 });
+    state.sortBy = [{ key: 'p', order: 'asc' }];
+    state.itemsPerPage = 50;
+    await nextTick();
+    expect(onPage).not.toHaveBeenCalled();
+  });
+
+  it('moves no focus for a page change from outside after a press on the current page', async () => {
+    const root = document.createElement('div');
+    root.innerHTML = `<table><tbody>${'<tr tabindex="-1"></tr>'.repeat(10)}</tbody></table>`;
+    const first = root.querySelector('tbody > tr');
+    first.focus = vi.fn();
+    const state = reactive({ ...base, items: many(120), page: 2, itemsPerPage: 10 });
+    const rows = useDataTable(state, ref(root), vi.fn(), vi.fn(), vi.fn(), vi.fn());
+    rows.setPage(2);
+    state.page = 3;
+    await nextTick();
+    expect(first.focus).not.toHaveBeenCalled();
+  });
+
+  it('focuses the first row once a page change from the footer arrives', async () => {
+    const root = document.createElement('div');
+    root.innerHTML = `<table><tbody>${'<tr tabindex="-1"></tr>'.repeat(10)}</tbody></table>`;
+    const first = root.querySelector('tbody > tr');
+    first.focus = vi.fn();
+    const state = reactive({ ...base, items: many(120), page: 2, itemsPerPage: 10 });
+    const rows = useDataTable(state, ref(root), vi.fn(), vi.fn(), vi.fn(), vi.fn());
+    rows.setPage(3);
+    state.page = 3;
+    await nextTick();
+    expect(first.focus).toHaveBeenCalledTimes(1);
+  });
+
+  it('passes the page size on', () => {
+    const { rows, onItemsPerPage } = table({ items: many(120) });
+    rows.setItemsPerPage(25);
+    expect(onItemsPerPage).toHaveBeenCalledWith(25);
+  });
+
+  it('moves Home and End within the page', () => {
+    const root = document.createElement('div');
+    root.innerHTML = '<table><tbody>' + '<tr tabindex="-1"></tr>'.repeat(2) + '</tbody></table>';
+    document.body.append(root);
+    const state = reactive({ ...base, items: many(5), page: 2, itemsPerPage: 2 });
+    const { onKeydown, shown } = useDataTable(state, ref(root), vi.fn(), vi.fn(), vi.fn(), vi.fn());
+    expect(shown.value.map((item) => item.id)).toEqual(['r3', 'r4']);
+    const first = root.querySelectorAll('tr')[0];
+    first.focus();
+    onKeydown({ key: 'End', target: first, currentTarget: first, preventDefault() {} }, shown.value[0], 0);
+    expect(document.activeElement).toBe(root.querySelectorAll('tr')[1]);
+    root.remove();
   });
 });

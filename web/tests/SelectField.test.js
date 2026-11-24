@@ -84,6 +84,21 @@ describe('SelectField', () => {
     expect(onStep).toHaveBeenCalledWith('bug');
   });
 
+  it('lays its label beside the button with inline', () => {
+    expect(mount({ inline: true }).classList.contains('select-field-inline')).toBe(true);
+    expect(mount({}).classList.contains('select-field-inline')).toBe(false);
+  });
+
+  it('passes its size to the button', () => {
+    const el = mount({ size: 'small' });
+    expect(el.querySelector('.select-button').classList.contains('select-button-small')).toBe(true);
+  });
+
+  it('gives the label the inline look with inline', () => {
+    const el = mount({ inline: true });
+    expect(el.querySelector('.control-label').classList.contains('control-label-inline')).toBe(true);
+  });
+
   it('disables the button', () => {
     expect(mount({ disabled: true }).querySelector('button').disabled).toBe(true);
   });

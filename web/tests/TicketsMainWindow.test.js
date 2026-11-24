@@ -6,6 +6,16 @@ const tickets = vi.hoisted(() => ({ state: 'loading', reload: vi.fn() }));
 const route = vi.hoisted(() => ({ code: null, open: () => {}, close: () => {} }));
 const newTicket = vi.hoisted(() => vi.fn());
 const archive = vi.hoisted(() => ({ list: () => Promise.reject(new Error('archive down')) }));
+const address = await vi.hoisted(async () => {
+  const { reactive: makeReactive } = await import('vue');
+  const route = makeReactive({ path: '/tickets', query: {} });
+  // A replace moves the address, as the router does.
+  const replace = vi.fn(({ query }) => {
+    route.query = query;
+  });
+  return { route, replace };
+});
+vi.mock('vue-router', () => ({ useRoute: () => address.route, useRouter: () => ({ replace: address.replace }) }));
 
 vi.mock('@/composables/useTickets.js', () => ({
   useTickets: () => ({
@@ -102,6 +112,8 @@ describe('TicketsMainWindow', () => {
     tickets.state = 'loading';
     tickets.reload = vi.fn();
     archive.list = () => Promise.reject(new Error('archive down'));
+    address.route.query = {};
+    address.replace.mockClear();
   });
 
   it('shows skeleton rows while loading', async () => {
@@ -159,6 +171,15 @@ describe('TicketsMainWindow', () => {
     buttonNamed('Retry').click();
     expect(calls).toHaveBeenCalledTimes(1);
     await vi.waitFor(() => expect(root.textContent).not.toContain('Cannot load the archived tickets.'));
+  });
+
+  it('pages the Tickets table', async () => {
+    tickets.state = 'ready';
+    await mount({ list: Array.from({ length: 60 }, (_, i) => ticket(`T-${i + 1}`)) });
+    expect(bodyRows()).toHaveLength(50);
+    expect(root.textContent).toContain('1 to 50 of 60');
+    root.querySelector('[aria-label="Next page"]').click();
+    expect(address.replace).toHaveBeenCalledWith(expect.objectContaining({ query: { page: '2' } }));
   });
 
   it("opens the drawer for the address's ticket", async () => {
@@ -283,6 +304,67 @@ describe('TicketsMainWindow', () => {
       root.querySelector('[role="switch"]').click();
       await vi.waitFor(() => expect(codes().sort()).toEqual(['T-1', 'T-9']));
       expect(archive.list).toHaveBeenCalledWith('', true);
+    });
+
+    describe('the page of the table', () => {
+      const many = Array.from({ length: 150 }, (_, i) => ticket(`T-${i + 1}`));
+      // Mounts the page on page 3 of the address and clears the replace calls the mount made.
+      async function onPageThree() {
+        tickets.state = 'ready';
+        address.route.query = { page: '3' };
+        await mount({ list: many });
+        expect(root.textContent).toContain('101 to 150 of 150');
+        address.replace.mockClear();
+      }
+      const withoutPage = () => expect(address.replace).toHaveBeenCalledWith(expect.objectContaining({ query: {} }));
+
+      it('returns to page 1 when the search text changes', async () => {
+        await onPageThree();
+        const { useTicketsView } = await import('@/composables/useTicketsView.js');
+        useTicketsView().text.value = 'T-1';
+        await settle();
+        withoutPage();
+      });
+
+      it('returns to page 1 when a filter changes', async () => {
+        await onPageThree();
+        const { useTicketsView } = await import('@/composables/useTicketsView.js');
+        useTicketsView().filters.type = ['task'];
+        await settle();
+        withoutPage();
+      });
+
+      it('returns to page 1 when Show archived changes', async () => {
+        await onPageThree();
+        archive.list = vi.fn(() => Promise.resolve(many));
+        root.querySelector('[role="switch"]').click();
+        await settle();
+        withoutPage();
+      });
+
+      it('draws skeleton rows and no footer while the first archived list loads', async () => {
+        tickets.state = 'ready';
+        await mount({ list: many });
+        archive.list = vi.fn(() => new Promise(() => {}));
+        root.querySelector('[role="switch"]').click();
+        await settle();
+        expect(root.querySelectorAll('tbody .skeleton-lines-line').length).toBeGreaterThan(0);
+        expect(root.querySelector('.data-table-footer')).toBeNull();
+      });
+
+      it('offers 25, 50 and 100 rows per page and keeps the one picked', async () => {
+        tickets.state = 'ready';
+        await mount({ list: many });
+        root.querySelector('.data-table-footer .select-field button').click();
+        await settle();
+        const rows = [...document.querySelectorAll('[role="menuitemradio"]')];
+        expect(rows.map((r) => r.textContent.trim())).toEqual(['25', '50', '100']);
+        rows.find((r) => r.textContent.trim() === '25').click();
+        await settle();
+        const { useTicketsView } = await import('@/composables/useTicketsView.js');
+        expect(useTicketsView().itemsPerPage.value).toBe(25);
+        expect(bodyRows()).toHaveLength(25);
+      });
     });
 
     it('draws Unassigned and blank sprint and points cells for a bare ticket', async () => {

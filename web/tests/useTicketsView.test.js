@@ -187,7 +187,59 @@ describe('useTicketsView', () => {
       filters: { type: ['bug'], priority: [], assignee: [], label: [], sprint: [], column: [] },
       sortBy: [{ key: 'points', order: 'desc' }],
       archived: true,
+      itemsPerPage: 50,
     });
+  });
+
+  it('keeps 50 rows per page by default', async () => {
+    const view = await load();
+    expect(view.itemsPerPage.value).toBe(50);
+  });
+
+  it('saves the page size', async () => {
+    const view = await load();
+    view.itemsPerPage.value = 25;
+    await nextTick();
+    expect(JSON.parse(localStorage.getItem('diskette.tickets.view')).itemsPerPage).toBe(25);
+  });
+
+  it.each([25, 50, 100])('restores a page size of %i', async (size) => {
+    const view = await load(`{"itemsPerPage":${size}}`);
+    expect(view.itemsPerPage.value).toBe(size);
+  });
+
+  it('keeps 50 for any other stored value and restores the rest', async () => {
+    const view = await load('{"itemsPerPage":30,"sortBy":[{"key":"code","order":"asc"}]}');
+    expect(view.itemsPerPage.value).toBe(50);
+    expect(view.sortBy.value).toEqual([{ key: 'code', order: 'asc' }]);
+  });
+
+  it('is pending until the first archived fetch settles, and not on a live refetch', async () => {
+    const view = await load();
+    view.isOpen.value = true;
+    await settle();
+    expect(view.isArchivePending.value).toBe(false);
+    let answer;
+    listTickets.mockReturnValueOnce(new Promise((resolve) => (answer = resolve)));
+    view.pickExtra('archived');
+    await nextTick();
+    expect(view.isArchivePending.value).toBe(true);
+    answer([A1]);
+    await settle();
+    expect(view.isArchivePending.value).toBe(false);
+    listTickets.mockReturnValueOnce(new Promise(() => {}));
+    view.retryArchive();
+    await nextTick();
+    expect(view.isFetchingArchive.value).toBe(true);
+    expect(view.isArchivePending.value).toBe(false);
+  });
+
+  it('is not pending after a failed archived fetch', async () => {
+    const view = await load();
+    listTickets.mockRejectedValue(new Error('down'));
+    view.pickExtra('archived');
+    await settle();
+    expect(view.isArchivePending.value).toBe(false);
   });
 
   it('saves a cleared sort and restores it as cleared', async () => {
@@ -208,6 +260,7 @@ describe('useTicketsView', () => {
     expect(view.filters.priority).toEqual([]);
     expect(view.sortBy.value).toEqual([{ key: 'updated', order: 'desc' }]);
     expect(view.archived.value).toBe(false);
+    expect(view.itemsPerPage.value).toBe(50);
 
     const good = await load('{"sortBy":[{"key":"code","order":"asc"}],"archived":true}');
     expect(good.sortBy.value).toEqual([{ key: 'code', order: 'asc' }]);

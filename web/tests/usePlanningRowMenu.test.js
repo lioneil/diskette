@@ -235,7 +235,7 @@ describe('picking an item', () => {
 
   it('opens the ticket', async () => {
     await pick('open');
-    expect(push).toHaveBeenCalledWith({ path: '/planning/DEV-0002' });
+    expect(push).toHaveBeenCalledWith({ path: '/planning/DEV-0002', query: {} });
   });
 });
 

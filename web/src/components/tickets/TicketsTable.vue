@@ -15,6 +15,7 @@ import TypeGlyph from '@/components/ticket/TypeGlyph.vue';
 import TicketsNoMatch from '@/components/tickets/TicketsNoMatch.vue';
 import { useBoard } from '@/composables/useBoard.js';
 import { useFormat } from '@/composables/useFormat.js';
+import { usePageUrl } from '@/composables/usePageUrl.js';
 import { useTickets } from '@/composables/useTickets.js';
 import { useTicketsTable } from '@/composables/useTicketsTable.js';
 import { useTicketsView } from '@/composables/useTicketsView.js';
@@ -22,7 +23,8 @@ import { useTicketsView } from '@/composables/useTicketsView.js';
 /**
  * The Tickets page's table: one row per ticket with its code, title, type, column, priority, assignee, sprint, points
  * and last update, sorted by a pressed heading: ascending, descending, then in planning order. A row opens the
- * ticket in the drawer. At 760 px and narrower each row is two lines, the type glyph, code and title first, then the
+ * ticket in the drawer. The table shows one page of the rows, the page kept in the address and the page size saved.
+ * At 760 px and narrower each row is two lines, the type glyph, code and title first, then the
  * column, priority, assignee and points without names. While the page is loading the table draws skeleton rows.
  */
 
@@ -40,7 +42,9 @@ const HEADERS = [
 ];
 
 const { state } = useTickets();
-const { sortBy, customKeySort, rows } = useTicketsView();
+const { text, filters, archived, sortBy, itemsPerPage, itemsPerPageOptions, isArchivePending, customKeySort, rows } =
+  useTicketsView();
+const page = usePageUrl([text, filters, archived]);
 const { cap, count } = useFormat();
 const { columnDot, columnTitle } = useBoard();
 const table = useTemplateRef('table');
@@ -53,13 +57,16 @@ defineExpose({ focusRow });
 <template>
   <DataTable
     ref="table"
+    v-model:page="page"
+    v-model:items-per-page="itemsPerPage"
     v-model:sort-by="sortBy"
     caption="Tickets"
     item-value="code"
     stack
     :headers="HEADERS"
     :items="rows"
-    :loading="state === 'loading'"
+    :items-per-page-options="itemsPerPageOptions"
+    :loading="state === 'loading' || isArchivePending"
     :custom-key-sort="customKeySort"
     @click:row="openRow"
   >

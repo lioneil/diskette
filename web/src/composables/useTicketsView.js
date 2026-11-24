@@ -29,14 +29,20 @@ const MENU_KEYS = ['type', 'priority', 'assignee', 'label', 'sprint', 'column'];
 /** @type {{ key: string, order: 'asc' | 'desc' }[]} */
 const DEFAULT_SORT = [{ key: 'updated', order: 'desc' }];
 
+// The page sizes the table offers, and the only ones a saved view may restore.
+const ITEMS_PER_PAGE_OPTIONS = [25, 50, 100];
+
 const text = ref('');
 const filters = reactive({ type: [], priority: [], assignee: [], label: [], sprint: [], column: [] });
 const sortBy = ref(structuredClone(DEFAULT_SORT));
+const itemsPerPage = ref(50);
 const archived = ref(false);
 const archive = ref(/** @type {object[]} */ ([]));
 const isArchiveLoaded = ref(false);
 const archiveError = ref(/** @type {import('@/api/client.js').ApiError | null} */ (null));
 const isFetchingArchive = ref(false);
+// Whether Show archived is on and its first list has not yet answered, so a live refetch never counts.
+const isArchivePending = computed(() => archived.value && !isArchiveLoaded.value && !archiveError.value);
 // Whether the Tickets page is on screen, which the page sets while it is mounted.
 const isOpen = ref(false);
 
@@ -60,6 +66,7 @@ const restore = () => {
     ) {
       sortBy.value = [{ key: by[0].key, order: by[0].order }];
     }
+    if (ITEMS_PER_PAGE_OPTIONS.includes(saved.itemsPerPage)) itemsPerPage.value = saved.itemsPerPage;
     if (typeof saved.archived === 'boolean') archived.value = saved.archived;
   } catch {
     // unreadable storage leaves the defaults
@@ -69,7 +76,10 @@ const restore = () => {
 // Keeps the view in this browser's storage.
 const save = () => {
   try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify({ filters, sortBy: sortBy.value, archived: archived.value }));
+    localStorage.setItem(
+      STORAGE_KEY,
+      JSON.stringify({ filters, sortBy: sortBy.value, archived: archived.value, itemsPerPage: itemsPerPage.value }),
+    );
   } catch {
     // storage may be full or blocked; the view just is not remembered
   }
@@ -205,7 +215,9 @@ let scope;
 
 /** Creates the watchers on the shared state, once, inside the detached scope. */
 const wire = () => {
-  watch(() => ({ filters, sortBy: sortBy.value, archived: archived.value }), save, { deep: true });
+  watch(() => ({ filters, sortBy: sortBy.value, archived: archived.value, itemsPerPage: itemsPerPage.value }), save, {
+    deep: true,
+  });
   // Turning the switch on drops the last list and error, so nothing stale shows until the fetch answers.
   watch(
     archived,
@@ -238,6 +250,8 @@ const wire = () => {
  *   text: import('vue').Ref<string>,
  *   filters: { type: string[], priority: string[], assignee: string[], label: string[], sprint: string[], column: string[] },
  *   sortBy: import('vue').Ref<{ key: string, order: 'asc' | 'desc' }[]>,
+ *   itemsPerPage: import('vue').Ref<number>,
+ *   itemsPerPageOptions: number[],
  *   archived: import('vue').Ref<boolean>,
  *   menus: import('vue').ComputedRef<{ key: string, label: string, options: object[], noDataText?: string }[]>,
  *   anyMenuFilter: import('vue').ComputedRef<boolean>,
@@ -248,6 +262,7 @@ const wire = () => {
  *   hasAny: import('vue').ComputedRef<boolean>,
  *   archiveError: import('vue').Ref<import('@/api/client.js').ApiError | null>,
  *   isFetchingArchive: import('vue').Ref<boolean>,
+ *   isArchivePending: import('vue').ComputedRef<boolean>,
  *   isOpen: import('vue').Ref<boolean>,
  *   retryArchive: () => Promise<void>,
  *   customKeySort: Record<string, (a: string, b: string) => number>,
@@ -256,9 +271,9 @@ const wire = () => {
  *   sortSaid: import('vue').ComputedRef<string>,
  *   extraItems: import('vue').ComputedRef<object[]>,
  *   pickExtra: (key: string) => void,
- * }} The search text, the values chosen in each menu, the sort, the switch, the six menus, whether any menu narrows the
+ * }} The search text, the values chosen in each menu, the sort, the page size, the page sizes on offer (25, 50 or 100), the switch, the six menus, whether any menu narrows the
  *   list, the calls that empty them, the tickets that pass, the sentence that counts them, whether any ticket is
- *   listed, the archived fetch's error, whether that fetch is running, whether the Tickets page is on screen (the page
+ *   listed, the archived fetch's error, whether that fetch is running, whether the switch is on and the first archived list has not answered, whether the Tickets page is on screen (the page
  *   sets it), the retry of the fetch, the comparisons for the table's sortable columns, the sort menu's rows and its
  *   pick, the sentence that says the sort, and the extra row of the phone menu with its pick.
  */
@@ -271,6 +286,8 @@ export const useTicketsView = () => {
     text,
     filters,
     sortBy,
+    itemsPerPage,
+    itemsPerPageOptions: ITEMS_PER_PAGE_OPTIONS,
     archived,
     menus,
     anyMenuFilter,
@@ -281,6 +298,7 @@ export const useTicketsView = () => {
     hasAny,
     archiveError,
     isFetchingArchive,
+    isArchivePending,
     isOpen,
     retryArchive: fetchArchive,
     customKeySort,

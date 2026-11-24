@@ -1,6 +1,7 @@
 <script setup>
 import { useTemplateRef } from 'vue';
 import Sheet from '@/components/containers/Sheet.vue';
+import DataTableFooter from '@/components/display/DataTableFooter.vue';
 import PlainTable from '@/components/display/PlainTable.vue';
 import TableBody from '@/components/display/TableBody.vue';
 import TableCell from '@/components/display/TableCell.vue';
@@ -47,20 +48,33 @@ const props = defineProps({
   loading: { type: Boolean, default: false },
   /** The text the body shows when there are no items. */
   noDataText: { type: String, default: 'No data' },
+  /** The current page, counted from 1. */
+  page: { type: Number, default: 1 },
+  /** How many rows a page holds. */
+  itemsPerPage: { type: Number, default: 10 },
+  /** The page sizes the footer's menu offers. */
+  itemsPerPageOptions: {
+    type: /** @type {import('vue').PropType<number[]>} */ (Array),
+    default: () => [10, 25, 50, 100],
+  },
 });
 
 /**
  * Events the table sends to the parent.
  *
  * - `update:sortBy` is sent with the sort a pressed heading asks for.
+ * - `update:page` is sent with the page a press or the rows asks for.
+ * - `update:itemsPerPage` is sent with the page size the footer's menu asks for.
  * - `click:row` is sent with the event and the row's item and index when a row is pressed or Enter is pressed on it.
  *
  * @type {{
  *   (e: 'update:sortBy', value: { key: string, order: 'asc' | 'desc' }[]): void,
+ *   (e: 'update:page', page: number): void,
+ *   (e: 'update:itemsPerPage', size: number): void,
  *   (e: 'click:row', event: Event, row: { item: Record<string, unknown>, index: number }): void,
  * }}
  */
-const emit = defineEmits(['update:sortBy', 'click:row']);
+const emit = defineEmits(['update:sortBy', 'update:page', 'update:itemsPerPage', 'click:row']);
 
 defineOptions({ inheritAttrs: false });
 const { rootAttrs, elementAttrs } = useSplitAttrs();
@@ -68,6 +82,8 @@ const sheet = useTemplateRef('sheet');
 const root = useComponentElement(sheet);
 const {
   isStacked,
+  sorted,
+  pageCount,
   shown,
   cells,
   tabbable,
@@ -80,11 +96,15 @@ const {
   onPress,
   onKeydown,
   focusRow,
+  setPage,
+  setItemsPerPage,
 } = useDataTable(
   props,
   root,
   (sortBy) => emit('update:sortBy', sortBy),
   (event, row) => emit('click:row', event, row),
+  (page) => emit('update:page', page),
+  (size) => emit('update:itemsPerPage', size),
 );
 
 /** Moves focus to the row whose item has this value, or to the first shown row when no row has it. */
@@ -201,6 +221,16 @@ defineExpose({ focusRow });
         </template>
       </TableBody>
     </PlainTable>
+    <DataTableFooter
+      v-if="!props.loading && sorted.length"
+      :page="props.page"
+      :items-per-page="props.itemsPerPage"
+      :items-per-page-options="props.itemsPerPageOptions"
+      :items-length="sorted.length"
+      :page-count="pageCount"
+      @update:page="setPage"
+      @update:items-per-page="setItemsPerPage"
+    />
   </Sheet>
 </template>
 

@@ -96,14 +96,22 @@ const nextSortBy = (sortBy, key, mustSort) => {
  *   mustSort: boolean,
  *   customKeySort: Record<string, (a: unknown, b: unknown) => number>,
  *   stack: boolean,
+ *   page: number,
+ *   itemsPerPage: number,
+ *   loading: boolean,
  * }} props - The table's props, read when they change.
  * @param {import('vue').Ref<HTMLElement | undefined>} root - The table's root element, which holds the rows.
  * @param {(sortBy: { key: string, order: 'asc' | 'desc' }[]) => void} onSort - Called with the sort a pressed heading
  *   asks for.
  * @param {(event: Event, row: { item: Record<string, unknown>, index: number }) => void} onRow - Called with the event
  *   and the row's item and index when a row is pressed or Enter is pressed on it.
+ * @param {(page: number) => void} onPage - Called with the page the table asks for: the last page when the rows shrink
+ *   below the current one, page 1 after a new sort or page size, or the page a footer press asks for.
+ * @param {(size: number) => void} onItemsPerPage - Called with the page size a footer press asks for.
  * @returns {{
  *   isStacked: import('vue').ComputedRef<boolean>,
+ *   sorted: import('vue').ComputedRef<Record<string, unknown>[]>,
+ *   pageCount: import('vue').ComputedRef<number>,
  *   shown: import('vue').ComputedRef<Record<string, unknown>[]>,
  *   cells: import('vue').ComputedRef<Header[]>,
  *   tabbable: import('vue').ComputedRef<unknown>,
@@ -116,14 +124,22 @@ const nextSortBy = (sortBy, key, mustSort) => {
  *   onPress: (event: Event, item: Record<string, unknown>, index: number) => void,
  *   onKeydown: (event: KeyboardEvent, item: Record<string, unknown>, index: number) => void,
  *   focusRow: (value: unknown) => void,
- * }} Whether the table is stacked, the items in sort order, the columns a row draws, the value of the row Tab
+ *   setPage: (page: number) => void,
+ *   setItemsPerPage: (size: number) => void,
+ * }} Whether the table is stacked, every item in sort order, the number of pages, the items of the current page, the columns a row draws, the value of the row Tab
  *   reaches, whether the layout is fixed, the skeleton rows, the bar width of a column, the `aria-sort` of a heading,
- *   the direction a heading sorts, and the handlers the table's template binds.
+ *   the direction a heading sorts, and the handlers the table's template binds. `setPage` moves focus to the first row
+ *   once the new page reaches the props.
  */
-export const useDataTable = (props, root, onSort, onRow) => {
+export const useDataTable = (props, root, onSort, onRow, onPage, onItemsPerPage) => {
   const isPhone = useMediaQuery('(max-width: 760px)');
   const isStacked = computed(() => props.stack && isPhone.value);
-  const shown = computed(() => sortItems(props.items, props.sortBy, props.customKeySort));
+  const sorted = computed(() => sortItems(props.items, props.sortBy, props.customKeySort));
+  const pageCount = computed(() => Math.max(1, Math.ceil(sorted.value.length / props.itemsPerPage)));
+  const shown = computed(() => {
+    const start = (props.page - 1) * props.itemsPerPage;
+    return sorted.value.slice(start, start + props.itemsPerPage);
+  });
   const cells = computed(() => props.headers.filter((header) => !(isStacked.value && header.stackHidden)));
   const isFixed = computed(() => !isStacked.value && props.headers.some((header) => header.width));
   const skeletonRows = Array.from({ length: 8 }, (_, index) => index);
@@ -190,8 +206,47 @@ export const useDataTable = (props, root, onSort, onRow) => {
     { flush: 'pre' },
   );
 
+  // The page moves to the last page when the rows shrink below it. It waits for loading to end, because a reload of
+  // ?page=8 hands over the page before its rows arrive.
+  watch(
+    [pageCount, () => props.page, () => props.loading],
+    () => {
+      if (!props.loading && props.page > pageCount.value) onPage(pageCount.value);
+    },
+    { immediate: true },
+  );
+  // A new sort or page size starts from page 1, because the old page number no longer points at the same rows.
+  watch(
+    [() => props.sortBy, () => props.itemsPerPage],
+    () => {
+      if (props.page !== 1) onPage(1);
+    },
+    { deep: true },
+  );
+
+  // A page change from the footer waits for the parent to apply it, then focuses the first row of the new page.
+  let isFocusPending = false;
+  const setPage = (page) => {
+    if (page === props.page) return;
+    isFocusPending = true;
+    onPage(page);
+  };
+  const setItemsPerPage = (size) => onItemsPerPage(size);
+  watch(
+    () => props.page,
+    () => {
+      if (!isFocusPending) return;
+      isFocusPending = false;
+      focused.value = shown.value[0]?.[props.itemValue] ?? null;
+      rowAt(0)?.focus();
+    },
+    { flush: 'post' },
+  );
+
   return {
     isStacked,
+    sorted,
+    pageCount,
     shown,
     cells,
     tabbable,
@@ -204,5 +259,7 @@ export const useDataTable = (props, root, onSort, onRow) => {
     onPress,
     onKeydown,
     focusRow,
+    setPage,
+    setItemsPerPage,
   };
 };

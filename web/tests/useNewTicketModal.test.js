@@ -72,7 +72,7 @@ describe('creating a ticket from the New ticket modal', () => {
     const { form, submit } = useNewTicketModal();
     form.value.title = 'Plan the retro';
     await submit();
-    expect(push).toHaveBeenLastCalledWith({ path: '/planning/DEV-0137' });
+    expect(push).toHaveBeenLastCalledWith({ path: '/planning/DEV-0137', query: {} });
   });
 
   it("opens the created ticket on the board with the board's filters kept", async () => {
