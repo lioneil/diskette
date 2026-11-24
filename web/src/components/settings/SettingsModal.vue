@@ -1,5 +1,6 @@
 <script setup>
-// The Settings dialog: the theme, the Done column window, whether the lanes show epics and the board's details.
+// The Settings dialog: the theme, the Done column window, whether the lanes show epics, the project's sprints setting and
+// the board's details.
 import { computed } from 'vue';
 import FadeTransition from '@/components/animations/FadeTransition.vue';
 import DescriptionDetails from '@/components/containers/DescriptionDetails.vue';
@@ -21,14 +22,16 @@ import SettingsSection from '@/components/settings/SettingsSection.vue';
 import { useBoardEpics } from '@/composables/useBoardEpics.js';
 import { useDoneWindow } from '@/composables/useDoneWindow.js';
 import { useMeta } from '@/composables/useMeta.js';
+import { useSprintsSetting } from '@/composables/useSprintsSetting.js';
 import { useSettingsModal } from '@/composables/useSettingsModal.js';
 import { useTheme } from '@/composables/useTheme.js';
 
-const { meta } = useMeta();
+const { meta, canWrite } = useMeta();
 const { theme, setTheme } = useTheme();
 const { isOpen, close, address, keysLine } = useSettingsModal();
 const { setting } = useDoneWindow();
 const { isShowingEpics } = useBoardEpics();
+const { isUsingSprints, setUsingSprints } = useSprintsSetting();
 
 /** @type {{ key: 'system' | 'light' | 'dark', label: string, icon: import('vue').Component }[]} */
 const themes = [
@@ -85,6 +88,20 @@ const me = computed(() => meta.value?.me);
                   v-model="isShowingEpics"
                   label="Show epics on the board"
                   hint="The Planning page's Epics card lists every epic."
+                />
+              </SettingsCard>
+            </SettingsSection>
+            <SettingsSection title="Project">
+              <template #text>
+                Kept in <code class="settings-modal-code">.diskette/config.yml</code> with the project.
+              </template>
+              <SettingsCard title="Sprints">
+                <Switch
+                  :model-value="isUsingSprints"
+                  label="Use sprints"
+                  hint="View and manage the sprints for the tickets."
+                  :disabled="!canWrite"
+                  @update:model-value="setUsingSprints"
                 />
               </SettingsCard>
             </SettingsSection>
