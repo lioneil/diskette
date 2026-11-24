@@ -137,14 +137,14 @@ The setting is read, written, reported and changed from every non-browser entry 
   - `func ReadSprints(dir string) (bool, error)`: the file's setting, true when the key is missing.
   - `func SetSprints(dir string, on bool) error`.
 
-- [ ] **Step 1: Write the tests.**
+- [x] **Step 1: Write the tests.**
   - `TestASprintsKeyThatIsMissingReadsOn`: `Init` a project; `Load(dir).UsesSprints()` is true and `ReadSprints(dir)` is true.
   - `TestASprintsValueThatIsNotABooleanRefusesToLoad`: for `sprints: yes`, `sprints: "false"`, `sprints:` (null) and `sprints: [true]`, `Load` fails with message `config.yml sprints: must be true or false`, and `ReadSprints` fails with the same message.
   - `TestSetSprintsAppendsTheKey`: on an `Init` file, `SetSprints(dir, false)`; the file equals the old bytes plus `sprints: false\n`; with the trailing newline removed first, the result is old bytes plus `\nsprints: false\n`.
   - `TestSetSprintsChangesOnlyTheValue`: on the hand-written file from Breaking cases with `sprints: true   # off for kanban` in the middle, `SetSprints(dir, false)`; the file equals the input with `true` replaced by `false` on that line and nothing else (compare whole byte slices).
   - `TestSetSprintsLeavesAMatchingValueUnwritten`: with `sprints: false`, set the file's mtime to a fixed past time, `SetSprints(dir, false)`; bytes and mtime are unchanged.
-- [ ] **Step 2: Run them, watch them fail.** `go test ./internal/config/ -run 'Sprints'` fails on the assertions against stubs `ReadSprints` returning `true, nil` and `SetSprints` returning `nil`.
-- [ ] **Step 3: Implement.** In `internal/config/config.go`:
+- [x] **Step 2: Run them, watch them fail.** `go test ./internal/config/ -run 'Sprints'` fails on the assertions against stubs `ReadSprints` returning `true, nil` and `SetSprints` returning `nil`.
+- [x] **Step 3: Implement.** In `internal/config/config.go`:
   - `sprintsValue(data []byte) (*yaml.Node, error)` unmarshals into `map[string]yaml.Node` and returns the `sprints` node, nil when missing. The node must be a scalar whose resolved tag is `!!bool`, so only `true`/`false` (any case yaml.v3 resolves) pass and `yes`, a quoted string and a null are refused:
 
     ```go
@@ -160,7 +160,7 @@ The setting is read, written, reported and changed from every non-browser entry 
 
   - `Load` calls `sprintsValue` on the data it read, after its `team` check, and sets `c.Sprints` from `n.Decode(&b)` when the node is present.
   - `ReadSprints` reads the file and decodes it the same way.
-  - `SetSprints` reads the file and finds the node. When the node is missing, it appends `sprints: <true|false>\n`, adding `\n` first when the data does not end with one. When the node decodes to `on`, it returns nil without writing. Otherwise it replaces the value's bytes in place:
+  - `SetSprints` reads the file and finds the node. A missing node reads as on: with `on` true it returns nil without writing, and with `on` false it appends `sprints: false\n`, adding `\n` first when the data does not end with one. When the node decodes to `on`, it returns nil without writing. Otherwise it replaces the value's bytes in place:
 
     ```go
     // Column counts characters; the text before a top-level value is the ASCII key, and the check below refuses
@@ -173,8 +173,8 @@ The setting is read, written, reported and changed from every non-browser entry 
     ```
 
     `lineStart(data, line)` is the byte offset after the `(line-1)`th `\n`. Before writing, `SetSprints` runs `sprintsValue(out)` and checks it decodes to `on`, then writes with `store.Write(path, out, "")`.
-- [ ] **Step 4: Run them, watch them pass.** `go test ./internal/config/`.
-- [ ] **Step 5: Commit.** `feat(config): read and write a project's sprints setting`
+- [x] **Step 4: Run them, watch them pass.** `go test ./internal/config/`.
+- [x] **Step 5: Commit.** `feat(config): read and write a project's sprints setting`
 
 ### Task 3: `Settings`, `SetSettings`, the meta field and `PATCH /api/v1/settings`
 
@@ -198,20 +198,20 @@ The setting is read, written, reported and changed from every non-browser entry 
   - `func (s *Service) SetSettings(e SettingsEdit) (api.Settings, error)`.
   - Route `PATCH /api/v1/settings`, body `{"sprints": <bool>}` with the field optional, answer 200 with `api.Settings`.
 
-- [ ] **Step 1: Write the tests.**
+- [x] **Step 1: Write the tests.**
   - `internal/domain/domain_test.go`, `TestSetSettingsTurnsSprintsOffAndOn`: off, then on, each returning the setting and leaving `config.ReadSprints` matching; `SetSettings(SettingsEdit{})` returns the current setting and leaves the file's bytes unchanged.
   - `internal/domain/domain_test.go`, `TestTurningSprintsOffLeavesAnActiveSprintAlone`: plan and start a sprint with two tickets, hash every file under the tickets root, turn sprints off; every hash is unchanged.
   - `internal/httpserver/api_test.go`, `TestMetaReportsTheSprintsSetting`: the meta gives `"sprints": true`; after `config.SetSprints(dir, false)` straight on the file, the next meta gives `false`.
   - `internal/httpserver/writes_test.go`, `TestSettingsTurnsSprintsOff`: `PATCH /api/v1/settings` `{"sprints":false}` answers 200 `{"sprints":false}` and the file reads false; `{}` answers 200 `{"sprints":false}`; `{"sprints":"no"}`, `[]` and `{"sprint":false}` answer 400 with code `validation`.
   - `internal/httpserver/writes_test.go`, `TestSettingsIsRefusedFromAnotherDevice`: the request with a non-loopback `RemoteAddr`, as the existing another-device write tests build it, answers 403 and the file's bytes are unchanged.
-- [ ] **Step 2: Run them, watch them fail.** `go test ./internal/domain/ ./internal/httpserver/ -run 'Settings|Sprints'` fails on the assertions (with stub `Settings`/`SetSettings` returning `api.Settings{Sprints: true}, nil` and the route registered to a handler answering `{"sprints":true}`).
-- [ ] **Step 3: Implement.**
+- [x] **Step 2: Run them, watch them fail.** `go test ./internal/domain/ ./internal/httpserver/ -run 'Settings|Sprints'` fails on the assertions (with stub `Settings`/`SetSettings` returning `api.Settings{Sprints: true}, nil` and the route registered to a handler answering `{"sprints":true}`).
+- [x] **Step 3: Implement.**
   - `internal/domain/settings.go`: `Settings` calls `config.ReadSprints(s.cfg.Dir)`. `SetSettings` returns `s.Settings()` when `e.Sprints` is nil; otherwise it takes `lock.Acquire(s.cfg.StateDir())`, defers `Release`, calls `config.SetSprints(s.cfg.Dir, *e.Sprints)`, and returns `s.Settings()`.
   - `internal/httpserver/api.go`, `meta`: after `DocKinds`, `settings, err := s.svc.Settings()`; return the error; set `m.Sprints`.
   - `internal/httpserver/writes.go`: `settingsRequest struct { Sprints *bool \`json:"sprints"\` }` and `settings(w, r)`, which decodes with `decodeBody` and calls `s.write(w, "", ...)` returning `http.StatusOK` and `s.svc.SetSettings(domain.SettingsEdit{Sprints: in.Sprints})`. Its doc comment: "settings changes the project's settings the request names, as diskette sprint on and off do."
   - `internal/httpserver/server.go`, `New`: `s.mux.HandleFunc("PATCH /api/v1/settings", s.settings)` after the sprint routes.
-- [ ] **Step 4: Run them, watch them pass.** `go test ./internal/...`.
-- [ ] **Step 5: Commit.** `feat(api): report and change the sprints setting`
+- [x] **Step 4: Run them, watch them pass.** `go test ./internal/...`.
+- [x] **Step 5: Commit.** `feat(api): report and change the sprints setting`
 
 ### Task 4: `diskette sprint on|off` and the MCP tool `settings_update`
 
@@ -228,7 +228,7 @@ The setting is read, written, reported and changed from every non-browser entry 
 - Consumes: `func (s *Service) SetSettings(e domain.SettingsEdit) (api.Settings, error)`; `domain.SettingsEdit struct { Sprints *bool }`; `api.Settings struct { Sprints bool \`json:"sprints"\` }`; `(a *app) with(fn func(*domain.Service) error) error`; `(a *app) printJSON(v any) error`; `(h *handlers) call(fn func() (any, error)) (*mcp.CallToolResult, any, error)`.
 - Produces: commands `diskette sprint on` and `diskette sprint off`; MCP tool `settings_update` with input `settingsInput struct { Sprints *bool \`json:"sprints,omitempty" jsonschema:"true to use sprints, false to stop; left out to keep the setting"\` }`.
 
-- [ ] **Step 1: Write the tests.**
+- [x] **Step 1: Write the tests.**
   - `cmd/diskette/testdata/sprints.txtar`, a new block `# sprints can be turned off and on for the project` after the existing ones:
 
     ```
@@ -251,12 +251,12 @@ The setting is read, written, reported and changed from every non-browser entry 
 
     `diskette sprint list` after the second `off` proves the sprint commands still answer with sprints off.
   - `internal/mcpserver/server_test.go`: add `settings_update` to the sorted `want` list in the tools test; a new `TestSettingsUpdateTurnsSprintsOff` calls `settings_update` with `{"sprints": false}`, expects `{"sprints": false}` and `config.ReadSprints` false, then calls it with `{}` and expects `{"sprints": false}` again.
-- [ ] **Step 2: Implement.**
+- [x] **Step 2: Implement.**
   - `internal/cli/sprint.go`: `a.sprintUseCmd(on bool) *cobra.Command`, added twice to `sprintCmd`'s `AddCommand` after `sprintCompleteCmd`, with `args(0, "sprint on")` or `args(0, "sprint off")`; the group's `args` usage line becomes `sprint new|edit|start|add|remove|complete|on|off|list|show`. `Short`: "Turn sprints on for the whole project" or "Turn sprints off for the whole project". `Long`: "Turn sprints on for the whole project, saved as sprints: true in .diskette/config.yml." or "Turn sprints off for the whole project, saved as sprints: false in .diskette/config.yml. Existing sprints and the sprint commands are left as they are." It prints `sprints are on` or `sprints are off`, or `a.printJSON(settings)` with `--json`.
   - `internal/mcpserver/tools.go`: `settingsInput` and `settingsUpdate`, which calls `h.svc.SetSettings(domain.SettingsEdit{Sprints: in.Sprints})` through `h.call`.
   - `internal/mcpserver/server.go`: `mcp.AddTool(s, &mcp.Tool{Name: "settings_update", Description: "Turn sprints on or off for the whole project, saved in .diskette/config.yml; a field left out is kept. Returns the project's settings."}, h.settingsUpdate)` after `sprint_complete`.
-- [ ] **Step 3: Run the tests.** `go test ./cmd/... ./internal/...` passes.
-- [ ] **Step 4: Commit.** `feat(cli): turn sprints on or off from the CLI and MCP`
+- [x] **Step 3: Run the tests.** `go test ./cmd/... ./internal/...` passes.
+- [x] **Step 4: Commit.** `feat(cli): turn sprints on or off from the CLI and MCP`
 
 ### Task 5: README Configuration section
 
@@ -267,7 +267,7 @@ The setting is read, written, reported and changed from every non-browser entry 
 
 - Modify: `README.md`
 
-- [ ] **Step 1: Write the section** after the paragraph about the Done column and before `## Building`:
+- [x] **Step 1: Write the section** after the paragraph about the Done column and before `## Building`:
 
   ```markdown
   ## Configuration
@@ -275,13 +275,13 @@ The setting is read, written, reported and changed from every non-browser entry 
   A project's shared settings are in `.diskette/config.yml`, which git shares with the team. `sprints: false` turns sprints off for everyone: `diskette sprint off` and `diskette sprint on` change it, as do the Use sprints switch in the board's Settings and the MCP tool `settings_update`. Without the key, sprints are on.
   ```
 
-- [ ] **Step 2: Commit.** `docs: describe the sprints setting in the README`
+- [x] **Step 2: Commit.** `docs: describe the sprints setting in the README`
 
 ### Testing
 
-- [ ] **Unit** · `internal/config/config_test.go`: missing key reads on; `yes`, `"false"`, null and a list refuse to load with `config.yml sprints: must be true or false`; append with and without a trailing newline; in-place change on the hand-written file, compared byte for byte; matching value leaves bytes and mtime unchanged. `internal/domain/domain_test.go`: off and on, an empty edit, an active sprint's files unchanged.
-- [ ] **Feature** · `internal/httpserver/api_test.go` and `writes_test.go`: the meta's `sprints` follows a file change; PATCH answers 200, keeps on `{}`, 400 on bad bodies, 403 from another device with the file unchanged. `cmd/diskette/testdata/sprints.txtar`: `sprint off` twice, `--json sprint on`, the `--help` text. `internal/mcpserver/server_test.go`: `settings_update` with and without `sprints`.
-- [ ] **Verification** · Spec VP-1, VP-2, VP-3, VP-4 (use the `verification` skill). AC-6 (the lock) is verified by reading `SetSettings` in `internal/domain/settings.go`: a held lock makes `lock.Acquire` wait its full timeout, too slow for a unit test.
+- [x] **Unit** · `internal/config/config_test.go`: missing key reads on; `yes`, `"false"`, null and a list refuse to load with `config.yml sprints: must be true or false`; append with and without a trailing newline; in-place change on the hand-written file, compared byte for byte; matching value leaves bytes and mtime unchanged. `internal/domain/domain_test.go`: off and on, an empty edit, an active sprint's files unchanged.
+- [x] **Feature** · `internal/httpserver/api_test.go` and `writes_test.go`: the meta's `sprints` follows a file change; PATCH answers 200, keeps on `{}`, 400 on bad bodies, 403 from another device with the file unchanged. `cmd/diskette/testdata/sprints.txtar`: `sprint off` twice, `--json sprint on`, the `--help` text. `internal/mcpserver/server_test.go`: `settings_update` with and without `sprints`.
+- [x] **Verification** · Spec VP-1, VP-2, VP-3, VP-4 (use the `verification` skill). Driven 2026-11-24 on a scratch project; the first run found `sprint on` writing `sprints: true` to a file with no key, fixed and re-driven. AC-1: pass (VP-1). AC-2: pass (VP-1). AC-3: pass (VP-1). AC-4: pass (VP-1). AC-5: pass (VP-1). AC-6: pass by reading `SetSettings` (VP-1). AC-7: pass (VP-2). AC-8: pass (VP-2). AC-9: pass (VP-2). AC-10: pass (VP-2). AC-11: pass by `TestSettingsIsRefusedFromAnotherDevice` (VP-2). AC-12: pass (VP-3). AC-13: pass (VP-3). AC-14: pass (VP-3). AC-15: pass (VP-3). AC-16: pass (VP-3). AC-17: pass (VP-4). AC-29: pass, 2 ms (VP-2). AC-30: pass (VP-3). AC-6 (the lock) is verified by reading `SetSettings` in `internal/domain/settings.go`: a held lock makes `lock.Acquire` wait its full timeout, too slow for a unit test.
 
 ##### Manual *(covers VP-1, VP-2, VP-3, VP-4)*
 
