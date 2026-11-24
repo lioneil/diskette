@@ -1,3 +1,5 @@
+import { computed } from 'vue';
+import { useSprintsSetting } from '@/composables/useSprintsSetting.js';
 import { useTicketRoute } from '@/composables/useTicketRoute.js';
 
 /**
@@ -16,20 +18,25 @@ import { useTicketRoute } from '@/composables/useTicketRoute.js';
 
 /**
  * Provides the Tickets table's row handlers: opening a pressed row's ticket in the drawer, and moving focus to a
- * ticket's row.
+ * ticket's row, and its headers without the Sprint one while sprints are off.
  *
  * @param {import('vue').Ref<{ focusRow: (value: unknown) => void } | null>} table - The data table the rows are in.
+ * @template {{ key: string }} Header
+ * @param {Header[]} allHeaders - Every header the table has with sprints on.
  * @returns {{
  *   openRow: (event: Event, row: { item: Record<string, unknown> }) => void,
  *   focusRow: (code: string) => void,
  *   ticket: (item: Record<string, unknown>) => TableTicket,
- * }} The function that opens the ticket of a pressed row, the function that focuses a ticket's row, and the function
- *   that reads a row's item as a ticket.
+ *   headers: import('vue').ComputedRef<Header[]>,
+ * }} The function that opens the ticket of a pressed row, the function that focuses a ticket's row, the function
+ *   that reads a row's item as a ticket, and the headers to draw.
  */
-export const useTicketsTable = (table) => {
+export const useTicketsTable = (table, allHeaders) => {
+  const { isUsingSprints } = useSprintsSetting();
   const { open } = useTicketRoute();
   const openRow = (event, { item }) => open(String(item.code));
   const focusRow = (code) => table.value?.focusRow(code);
   const ticket = (item) => /** @type {TableTicket} */ (item);
-  return { openRow, focusRow, ticket };
+  const headers = computed(() => (isUsingSprints.value ? allHeaders : allHeaders.filter((h) => h.key !== 'sprint')));
+  return { openRow, focusRow, ticket, headers };
 };

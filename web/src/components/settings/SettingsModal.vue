@@ -1,6 +1,6 @@
 <script setup>
-// The Settings dialog: the theme, the Done column window, whether the lanes show epics, the project's sprints setting and
-// the board's details.
+// The Settings dialog: the theme, the Done column window (shown only while sprints are on), whether the lanes show
+// epics, the project's sprints setting and the board's details.
 import { computed } from 'vue';
 import FadeTransition from '@/components/animations/FadeTransition.vue';
 import DescriptionDetails from '@/components/containers/DescriptionDetails.vue';
@@ -23,6 +23,7 @@ import SettingsSection from '@/components/settings/SettingsSection.vue';
 import { useBoardEpics } from '@/composables/useBoardEpics.js';
 import { useDoneWindow } from '@/composables/useDoneWindow.js';
 import { useMeta } from '@/composables/useMeta.js';
+import { useSprintsSetting } from '@/composables/useSprintsSetting.js';
 import { useSettingsModal } from '@/composables/useSettingsModal.js';
 import { useTheme } from '@/composables/useTheme.js';
 
@@ -30,6 +31,7 @@ const { meta } = useMeta();
 const { theme, setTheme } = useTheme();
 const { isOpen, close, address, keysLine } = useSettingsModal();
 const { setting } = useDoneWindow();
+const { isUsingSprints } = useSprintsSetting();
 const { isShowingEpics } = useBoardEpics();
 
 /** @type {{ key: 'system' | 'light' | 'dark', label: string, icon: import('vue').Component }[]} */
@@ -74,7 +76,7 @@ const me = computed(() => meta.value?.me);
               </SettingsCard>
             </SettingsSection>
             <SettingsSection title="Board" text="Choose which tickets the lanes show.">
-              <SettingsCard>
+              <SettingsCard v-if="isUsingSprints">
                 <RadioGroup v-model="setting" label="Done column">
                   <RadioOption value="sprint" hint="Falls back to the last 14 days when no sprint is active.">
                     Active sprint

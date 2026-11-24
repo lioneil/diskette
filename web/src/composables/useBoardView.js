@@ -6,6 +6,7 @@ import { useBoard } from './useBoard.js';
 import { useBoardEpics } from './useBoardEpics.js';
 import { useDoneWindow } from './useDoneWindow.js';
 import { useMeta } from './useMeta.js';
+import { useSprintsSetting } from './useSprintsSetting.js';
 
 const { matchesText } = useTicketMatch();
 const { NONE, PRIORITY_RANK, matchesFilters, compareCodes } = useTicketView();
@@ -119,6 +120,7 @@ const viewColumns = computed(() => {
 const collapsed = reactive(new Set());
 
 const { meta } = useMeta();
+const { isUsingSprints } = useSprintsSetting();
 let lanesRestored = false;
 
 const readLanes = () => {
@@ -150,6 +152,15 @@ let scope;
 /** Creates the watchers on the shared state, once, inside the detached scope. */
 const wire = () => {
   watch([filters, sort], save, { deep: true });
+
+  // A Sprint filter has no menu while sprints are off, so one restored or set from the address is emptied.
+  watch(
+    () => !isUsingSprints.value && filters.sprint.length > 0,
+    (isStale) => {
+      if (isStale) filters.sprint = [];
+    },
+    { immediate: true },
+  );
 
   // Restores this folder's collapsed lanes once the folder and its columns are known. Names of lanes that no longer
   // exist are dropped, and a malformed entry leaves every lane expanded.

@@ -62,7 +62,7 @@ const ticket = (code, extra = {}) => ({
 });
 
 // Mounts a fresh page with the board's modules freshly loaded.
-async function mount({ canWrite = true, list = [], code = '' } = {}) {
+async function mount({ canWrite = true, list = [], code = '', sprints } = {}) {
   vi.resetModules();
   localStorage.clear();
   window.matchMedia = (query) => ({
@@ -87,6 +87,7 @@ async function mount({ canWrite = true, list = [], code = '' } = {}) {
   useMeta().meta.value = {
     dir: '/work/a',
     can_write: canWrite,
+    ...(sprints === undefined ? {} : { sprints }),
     columns: [{ name: 'todo' }, { name: 'done', resolved: true }],
     team: [],
   };
@@ -101,6 +102,7 @@ async function mount({ canWrite = true, list = [], code = '' } = {}) {
 }
 
 const buttonNamed = (name) => [...document.querySelectorAll('button')].find((b) => b.textContent.trim() === name);
+const headerText = () => [...root.querySelectorAll('thead th')].map((th) => th.textContent).join(' ');
 const bodyRows = () => [...root.querySelectorAll('tbody > tr')];
 
 describe('TicketsMainWindow', () => {
@@ -122,6 +124,18 @@ describe('TicketsMainWindow', () => {
     expect(bodyRows()).toHaveLength(8);
     expect(root.querySelectorAll('tbody .skeleton-lines-line')).toHaveLength(8 * 9);
     expect(root.querySelector('.empty-state')).toBeNull();
+  });
+
+  it('has no Sprint column while sprints are off', async () => {
+    tickets.state = 'ready';
+    await mount({ list: [ticket('T-1')], sprints: false });
+    expect(headerText()).not.toContain('Sprint');
+  });
+
+  it('has the Sprint column while sprints are on', async () => {
+    tickets.state = 'ready';
+    await mount({ list: [ticket('T-1')], sprints: true });
+    expect(headerText()).toContain('Sprint');
   });
 
   it('loads when it mounts', async () => {

@@ -250,3 +250,23 @@ describe('SettingsModal Project section', () => {
     expect(sprintsSwitch().checked).toBe(false);
   });
 });
+
+describe('SettingsModal with sprints off', () => {
+  beforeEach(() => localStorage.clear());
+  afterEach(() => {
+    app?.unmount();
+    root?.remove();
+    document.body.innerHTML = '';
+  });
+
+  it('leaves the Done column choice out while sprints are off', async () => {
+    await mount({ dir: '/work/a', name: 'A', key: 'A', sprints: false });
+    expect(text(section())).not.toContain('Done column');
+    expect(text(section())).toContain('Show epics on the board');
+    app.unmount();
+    root.remove();
+    document.body.innerHTML = '';
+    await mount({ dir: '/work/a', name: 'A', key: 'A', sprints: true });
+    expect(text(section())).toContain('Done column');
+  });
+});

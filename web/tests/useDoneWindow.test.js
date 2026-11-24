@@ -6,12 +6,14 @@ const KEY = 'diskette.board.done';
 const DAY = 86400000;
 
 // A fresh copy of the modules each time, since the setting is restored when they load.
-async function load(sprints = []) {
+async function load(sprints = [], meta = null) {
   vi.resetModules();
   const { useSprints } = await import('@/composables/useSprints.js');
   const { useDoneWindow } = await import('@/composables/useDoneWindow.js');
   useSprints().sprints.value = sprints;
-  return useDoneWindow();
+  const { useMeta } = await import('@/composables/useMeta.js');
+  useMeta().meta.value = meta;
+  return { ...useDoneWindow(), meta: useMeta().meta };
 }
 
 const ACTIVE = [{ state: 'active', start: '2026-11-01' }];
@@ -115,5 +117,32 @@ describe('useDoneWindow isRecent', () => {
   it('reads a date-only value as local midnight', () => {
     expect(done.isRecent({ resolved: '2026-11-01' }, start)).toBe(true);
     expect(done.isRecent({ resolved: '2026-10-31' }, start)).toBe(false);
+  });
+});
+
+describe('useDoneWindow with sprints off', () => {
+  beforeEach(() => localStorage.clear());
+
+  it('shows the last 14 days while sprints are off', async () => {
+    localStorage.setItem(KEY, 'sprint');
+    const done = await load(ACTIVE, { sprints: false });
+    const now = Date.now();
+    expect(done.source.value).toBe('days');
+    expect(done.windowStart(now)).toBe(now - 14 * DAY);
+  });
+
+  it('keeps the stored choice while sprints are off and after they are back on', async () => {
+    localStorage.setItem(KEY, 'sprint');
+    const done = await load(ACTIVE, { sprints: false });
+    await nextTick();
+    expect(done.setting.value).toBe('sprint');
+    expect(localStorage.getItem(KEY)).toBe('sprint');
+    done.meta.value.sprints = true;
+    expect(done.source.value).toBe('sprint');
+  });
+
+  it('follows the sprint while the meta has not loaded', async () => {
+    localStorage.setItem(KEY, 'sprint');
+    expect((await load(ACTIVE, null)).source.value).toBe('sprint');
   });
 });

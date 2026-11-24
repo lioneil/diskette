@@ -1,9 +1,11 @@
 import { computed, effectScope, ref, watch } from 'vue';
 import { PREFERENCES } from '@/preferences.js';
 import { useSprints } from './useSprints.js';
+import { useSprintsSetting } from './useSprintsSetting.js';
 
 // Which done tickets the board's resolved lanes show: those resolved since the active sprint began, or within the last
-// DAYS days. The choice is kept in this browser.
+// DAYS days. The choice is kept in this browser. It is ignored while the project uses no sprints and kept for when
+// they come back.
 
 const SETTINGS = ['sprint', 'days'];
 const DAY = 86400000;
@@ -12,6 +14,7 @@ const DAY = 86400000;
 const DAYS = 14;
 
 const { active } = useSprints();
+const { isUsingSprints } = useSprintsSetting();
 
 /**
  * Reads the saved choice. Storage that throws or holds an unknown value gives `sprint`.
@@ -49,7 +52,9 @@ const wire = () => {
 };
 
 /** @type {import('vue').ComputedRef<'sprint' | 'days'>} */
-const source = computed(() => (setting.value === 'sprint' && active.value?.start ? 'sprint' : 'days'));
+const source = computed(() =>
+  isUsingSprints.value && setting.value === 'sprint' && active.value?.start ? 'sprint' : 'days',
+);
 
 /**
  * The start of the window: local midnight of the active sprint's first day, or DAYS before now.
