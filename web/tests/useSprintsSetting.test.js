@@ -78,4 +78,45 @@ describe('the sprints setting', () => {
     expect(toasts.value.filter((t) => t.kind === 'warning')).toHaveLength(1);
     expect(toasts.value.filter((t) => t.message === 'Sprints turned on')).toHaveLength(1);
   });
+
+  it("ends on the server's value when two quick toggles are refused", async () => {
+    api.updateSettings.mockRejectedValue(refusal);
+    const { meta, setUsingSprints } = await load();
+    await Promise.all([setUsingSprints(false), setUsingSprints(true)]);
+    expect(meta.value.sprints).toBe(true);
+  });
+
+  it('ends on the last saved value when the first of three toggles is refused', async () => {
+    api.updateSettings.mockRejectedValueOnce(refusal);
+    api.updateSettings.mockResolvedValueOnce({ sprints: true });
+    api.updateSettings.mockResolvedValueOnce({ sprints: false });
+    const { meta, setUsingSprints } = await load();
+    await Promise.all([setUsingSprints(false), setUsingSprints(true), setUsingSprints(false)]);
+    expect(meta.value.sprints).toBe(false);
+  });
+
+  it('keeps the saved value when the meta is read during a save', async () => {
+    let resolveSave;
+    api.updateSettings.mockReturnValue(new Promise((resolve) => (resolveSave = resolve)));
+    const { meta, setUsingSprints } = await load();
+    const saving = setUsingSprints(false);
+    meta.value = { sprints: true };
+    resolveSave({ sprints: false });
+    await saving;
+    expect(meta.value.sprints).toBe(false);
+  });
+
+  it('ends off when a toggle from off is refused', async () => {
+    api.updateSettings.mockRejectedValue(refusal);
+    const { meta, setUsingSprints } = await load({ sprints: false });
+    await setUsingSprints(true);
+    expect(meta.value.sprints).toBe(false);
+  });
+
+  it("ends on the server's answer when it differs from the request", async () => {
+    api.updateSettings.mockResolvedValue({ sprints: true });
+    const { meta, setUsingSprints } = await load();
+    await setUsingSprints(false);
+    expect(meta.value.sprints).toBe(true);
+  });
 });
