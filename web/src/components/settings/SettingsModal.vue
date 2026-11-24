@@ -77,7 +77,7 @@ const me = computed(() => meta.value?.me);
                   label="Show epics on the board"
                   :hint="
                     isUsingSprints
-                      ? `The Planning page's Epics card lists every epic.`
+                      ? `Epics show while no sprint is active. The Planning page's Epics card lists every epic.`
                       : 'The Tickets page lists every epic.'
                   "
                 />

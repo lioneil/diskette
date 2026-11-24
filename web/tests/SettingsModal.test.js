@@ -67,7 +67,7 @@ describe('SettingsModal Epics card and copy', () => {
   it('describes the switch with its hint', async () => {
     await mount();
     const hint = document.getElementById(switchInput().getAttribute('aria-describedby'));
-    expect(text(hint)).toBe("The Planning page's Epics card lists every epic.");
+    expect(text(hint)).toBe("Epics show while no sprint is active. The Planning page's Epics card lists every epic.");
   });
 
   it('names the Tickets page in the hint while sprints are off', async () => {
@@ -79,7 +79,7 @@ describe('SettingsModal Epics card and copy', () => {
   it('keeps the Planning page in the hint with sprints on', async () => {
     await mount({ dir: '/work/a', sprints: true });
     const hint = document.getElementById(switchInput().getAttribute('aria-describedby'));
-    expect(text(hint)).toBe("The Planning page's Epics card lists every epic.");
+    expect(text(hint)).toBe("Epics show while no sprint is active. The Planning page's Epics card lists every epic.");
   });
 
   it('reads one set of section texts', async () => {
