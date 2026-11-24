@@ -194,7 +194,7 @@ func TestTicketCreateTakesAKeyOfTheProject(t *testing.T) {
 	}
 }
 
-func TestTheToolsAreNineteenAndNoneDeletes(t *testing.T) {
+func TestTheToolsAreTwentyAndNoneDeletes(t *testing.T) {
 	_, cs := connect(t)
 	res, err := cs.ListTools(context.Background(), nil)
 	if err != nil {
@@ -205,7 +205,7 @@ func TestTheToolsAreNineteenAndNoneDeletes(t *testing.T) {
 		names = append(names, tool.Name)
 	}
 	slices.Sort(names)
-	want := []string{"doc_get", "doc_write", "sprint_add", "sprint_complete", "sprint_current", "sprint_edit", "sprint_get", "sprint_list", "sprint_new", "sprint_remove", "sprint_start", "team_list", "ticket_comment", "ticket_create", "ticket_get", "ticket_link", "ticket_move", "ticket_search", "ticket_update"}
+	want := []string{"doc_get", "doc_write", "settings_update", "sprint_add", "sprint_complete", "sprint_current", "sprint_edit", "sprint_get", "sprint_list", "sprint_new", "sprint_remove", "sprint_start", "team_list", "ticket_comment", "ticket_create", "ticket_get", "ticket_link", "ticket_move", "ticket_search", "ticket_update"}
 	if !slices.Equal(names, want) {
 		t.Errorf("tools %v", names)
 	}
@@ -451,6 +451,21 @@ func TestSprintWriteTools(t *testing.T) {
 	}
 	if got, isError := call(t, cs, "sprint_complete", map[string]any{"sprint": "SPRINT-0001"}); !isError || errorCode(got) != "validation" {
 		t.Errorf("second complete: %v", got)
+	}
+}
+
+func TestSettingsUpdateTurnsSprintsOff(t *testing.T) {
+	svc, cs := connect(t)
+	got, isError := call(t, cs, "settings_update", map[string]any{"sprints": false})
+	if m, _ := got.(map[string]any); isError || m["sprints"] != false {
+		t.Fatalf("settings_update: %v", got)
+	}
+	if on, err := config.ReadSprints(svc.Config().Dir); err != nil || on {
+		t.Fatalf("ReadSprints = %v, %v", on, err)
+	}
+	got, isError = call(t, cs, "settings_update", map[string]any{})
+	if m, _ := got.(map[string]any); isError || m["sprints"] != false {
+		t.Fatalf("settings_update with no fields: %v", got)
 	}
 }
 

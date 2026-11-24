@@ -99,3 +99,20 @@ stdout '"goal":"Retold after the close\."'
 stdout '"hash":"[0-9a-f]{64}"'
 ! diskette sprint edit SPRINT-0003 --name ''
 stderr 'sprint name is required'
+
+# sprints can be turned off and on for the project
+diskette sprint off
+stdout '^sprints are off$'
+grep '^sprints: false$' .diskette/config.yml
+diskette sprint off
+stdout '^sprints are off$'
+grep -count=1 '^sprints:' .diskette/config.yml
+diskette sprint list
+stdout 'SPRINT-0001'
+diskette --json sprint on
+stdout '^\{"sprints":true\}$'
+grep '^sprints: true$' .diskette/config.yml
+diskette sprint on --help
+stdout 'saved as sprints: true in \.diskette/config\.yml'
+diskette sprint off --help
+stdout 'Existing sprints and the sprint commands are left as they are'

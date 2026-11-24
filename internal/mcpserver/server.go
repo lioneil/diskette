@@ -48,6 +48,7 @@ func New(svc *domain.Service, mu sync.Locker) *mcp.Server {
 	mcp.AddTool(s, &mcp.Tool{Name: "sprint_edit", Description: "Change a sprint's name, goal, start or end; a field left out is kept. Name and goal change in any state, and start and end while the sprint is planned or active; an active sprint's start stays on or before today. Send the hash sprint_get returned as expected_hash."}, h.sprintEdit)
 	mcp.AddTool(s, &mcp.Tool{Name: "sprint_start", Description: "Start a planned sprint and record the tickets it commits to."}, h.sprintStart)
 	mcp.AddTool(s, &mcp.Tool{Name: "sprint_complete", Description: "Close the active sprint and move its open tickets to the next planned sprint, or to the backlog when none is planned."}, h.sprintComplete)
+	mcp.AddTool(s, &mcp.Tool{Name: "settings_update", Description: "Turn sprints on or off for the whole project, saved in .diskette/config.yml; a field left out is kept. Returns the project's settings."}, h.settingsUpdate)
 	s.AddResource(&mcp.Resource{URI: "diskette://board", Name: "board", Description: "Every ticket in the visible columns, without bodies.", MIMEType: "application/json"}, h.board)
 	s.AddResourceTemplate(&mcp.ResourceTemplate{URITemplate: "diskette://ticket/{code}", Name: "ticket", Description: "A ticket with its body, links, documents and comments.", MIMEType: "application/json"}, h.ticket)
 	return s
