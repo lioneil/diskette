@@ -16,8 +16,8 @@ import { useSprintsSetting } from '@/composables/useSprintsSetting.js';
  *   shown: import('vue').ComputedRef<number>,
  *   clear: () => void,
  * }} The menus with the values each offers (those on the board now, epics left out while the board hides them, plus
- *   any chosen earlier that no ticket has any more, and the Sprint menu only while sprints are on), whether any menu has
- *   a value chosen, whether the board is filtering by a menu or by text, the words for how many tickets show, the
+ *   any chosen earlier that no ticket has any more, and the Sprint menu only while sprints are on), whether any menu
+ *   has a value chosen, whether the board is filtering by a menu or by text, the words for how many tickets show, the
  *   number of tickets that show, and the function that clears every menu.
  */
 export const useBoardFilters = () => {

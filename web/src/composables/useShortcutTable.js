@@ -4,9 +4,9 @@
 // write: true when it changes tickets, so a board without write access leaves it out, and sprint: true when it
 // belongs to sprints, so a project that uses no sprints leaves it out (a group with sprint: true is left out with all
 // its rows). A row that a handler runs also has key, the KeyboardEvent.key that runs it (lowercase in a chord with
-// Mod), mod and shift for a chord, and the name of its action. Rows without an action are run by the board's own listeners and are listed for the modal only. A row
-// with a sequence (two keys, such as ['g', 'p']) is run by useShortcuts when the second key follows the first within a
-// short window.
+// Mod), mod and shift for a chord, and the name of its action. Rows without an action are run by the board's own
+// listeners and are listed for the modal only. A row with a sequence (two keys, such as ['g', 'p']) is run by
+// useShortcuts when the second key follows the first within a short window.
 const GROUPS = [
   {
     scope: 'board',
