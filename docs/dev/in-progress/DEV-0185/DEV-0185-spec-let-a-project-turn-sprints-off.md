@@ -46,9 +46,9 @@ A project can turn sprints off for everyone from a "Use sprints" switch in the S
 - AC-9: When `PATCH /api/v1/settings` receives a body with no `sprints` field, the server shall keep the setting and answer 200 with the settings. (US-7)
 - AC-10: If `PATCH /api/v1/settings` receives a body that is not a JSON object or a `sprints` value that is not a boolean, then the server shall answer 400 with a validation error. (US-6, US-7)
 - AC-11: If `PATCH /api/v1/settings` comes from a board that may not change tickets, then the server shall answer 403 and leave `config.yml` unwritten. (US-5, US-6)
-- AC-12: When `diskette sprint off` runs, the CLI shall save sprints off and print `Sprints are off`. (US-7)
-- AC-13: When `diskette sprint on` runs, the CLI shall save sprints on and print `Sprints are on`. (US-7)
-- AC-14: When `diskette sprint on` or `diskette sprint off` runs with `--json`, the CLI shall print the settings as JSON, such as `{"sprints": false}`. (US-7)
+- AC-12: When `diskette sprint off` runs, the CLI shall save sprints off and print `sprints are off`. (US-7)
+- AC-13: When `diskette sprint on` runs, the CLI shall save sprints on and print `sprints are on`. (US-7)
+- AC-14: When `diskette sprint on` or `diskette sprint off` runs with `--json`, the CLI shall print the settings as JSON, such as `{"sprints":false}`. (US-7)
 - AC-15: When the MCP tool `settings_update` is called with `sprints`, the MCP server shall save the setting and return the settings. (US-7)
 - AC-16: When the MCP tool `settings_update` is called with no `sprints`, the MCP server shall keep the setting and return the settings. (US-7)
 - AC-17: While a sprint is active, when sprints are turned off, the service shall leave every sprint file and every ticket file unwritten. (US-2)
@@ -71,9 +71,10 @@ A project can turn sprints off for everyone from a "Use sprints" switch in the S
 ### `internal/config`: the key and its write
 
 - `Config` gains `Sprints *bool` (`yaml:"-"`, so the struct decode never fails on it) and `UsesSprints() bool`, true unless the pointer holds false. `Load` decodes the `sprints` node from the key map it already reads (`keys`, the check for a `team` key) into a bool, and refuses a value that does not decode with `config.yml sprints: must be true or false`, as `Validate` words its other errors.
-- `SetSprints(dir string, on bool) (changed bool, err error)` reads `config.yml`, parses it into a `yaml.Node`, and finds the top-level mapping's `sprints` key. When the value node is a scalar on the key's line, it replaces the value's bytes at the value node's line and column with `true` or `false`, after checking the bytes there equal the node's value. When the key is missing, it appends `sprints: <value>\n`, adding a newline first when the file does not end with one. When the value already reads `on`, it returns `changed` false and writes nothing. It writes through `store.Write`, then loads the result again and returns any error, so a write never leaves a file `Load` refuses.
+- `SetSprints(dir string, on bool) error` reads `config.yml` and finds the top-level `sprints` value node. It replaces the value's bytes at the node's line and column with `true` or `false`, after checking the bytes there equal the node's value. When the key is missing, it appends `sprints: <value>\n`, adding a newline first when the file does not end with one. When the value already reads `on`, it writes nothing. Before writing through `store.Write`, it checks the new text reads back as the new value, so a write never leaves a file `Load` refuses.
+- A `sprints` value counts only when it is a scalar that yaml.v3 resolves to `!!bool`, so `true` and `false` pass and `yes`, a quoted `"false"` and an empty value are refused with the load error.
 - `ReadSprints(dir string) (bool, error)` reads the file and decodes only the `sprints` key, the same way `Load` does, for the meta's per-request read.
-- Tests in `internal/config/config_test.go`: the missing key reads on; a bad value refuses to load with the message; set in place on a hand-written file with comments, 4-space lists, flow lists and quoted strings, comparing the whole file byte for byte apart from the value; append with and without a trailing newline; no write when the value matches (the file's modification time and bytes unchanged).
+- Tests in `internal/config/config_test.go`: the missing key reads on; `yes`, `"false"`, an empty value and a list refuse to load with the message; set in place on a hand-written file with comments, 4-space lists, flow lists and quoted strings, comparing the whole file byte for byte apart from the value; append with and without a trailing newline; no write when the value matches (the file's modification time and bytes unchanged).
 
 ### `internal/domain`: `Settings` and `SetSettings`
 
@@ -90,7 +91,7 @@ A project can turn sprints off for everyone from a "Use sprints" switch in the S
 
 ### `internal/cli`: `diskette sprint on` and `diskette sprint off`
 
-- Two subcommands of `sprint`, added to `sprintCmd`'s list and its `args` usage line. Each calls `SetSettings` and prints `Sprints are on` or `Sprints are off`, or the settings with `--json`.
+- Two subcommands of `sprint`, added to `sprintCmd`'s list and its `args` usage line. Each calls `SetSettings` and prints `sprints are on` or `sprints are off`, lowercase like the other sprint confirmations (`started SPRINT-0001, 8 points committed`), or the settings with `--json`.
 - `--help`: `on` reads "Turn sprints on for the whole project, saved as sprints: true in .diskette/config.yml." and `off` reads "Turn sprints off for the whole project, saved as sprints: false in .diskette/config.yml. Existing sprints and the sprint commands are left as they are."
 - Tests in `cmd/diskette/testdata/sprints.txtar`, beside the other sprint commands: the printed line, the JSON, and the file afterwards.
 
@@ -128,7 +129,7 @@ A project can turn sprints off for everyone from a "Use sprints" switch in the S
 
 - **Preconditions:** a scratch project and a built binary.
 - **Expectations:** `diskette sprint off` and `on` print their lines and JSON and change the file; their `--help` describes the key; `settings_update` changes the setting and returns it, and keeps it with no field; the README has its Configuration section.
-- **Verified when:** `go test ./...` passes, and the commands' output and `--help` read as above.
+- **Verified when:** `go test ./...` passes, and the commands print their lines and JSON, change the file, and their `--help` names the `sprints` key in `.diskette/config.yml`.
 
 ### VP-4: An active sprint is left alone (covers AC-17)
 
@@ -144,4 +145,5 @@ A project can turn sprints off for everyone from a "Use sprints" switch in the S
 
 ## Amendments
 
-None yet.
+- 2026-11-24, planning: AC-12 changed from "print `Sprints are off`" to "print `sprints are off`", and AC-13 from "print `Sprints are on`" to "print `sprints are on`". The CLI's other confirmations are lowercase, such as `started SPRINT-0001, 8 points committed`.
+- 2026-11-24, planning: AC-14's example changed from `{"sprints": false}` to `{"sprints":false}`. The CLI prints compact JSON (`internal/cli/root.go`, `encode`).
