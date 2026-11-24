@@ -26,7 +26,7 @@ async function load(extra = []) {
   const { useDoneWindow } = await import('@/composables/useDoneWindow.js');
   useMeta().meta.value = { dir: '/work/a', columns };
   useBoard().tickets.value = [T1, D1, D2, D3, A1, ...extra];
-  useSprints().sprints.value = [{ state: 'active', start: '2026-11-01' }];
+  useSprints().sprints.value = [];
   await nextTick();
   return { view: useBoardView(), filters: useBoardFilters(), done: useDoneWindow() };
 }

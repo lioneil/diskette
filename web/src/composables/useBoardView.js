@@ -4,15 +4,15 @@ import { useTicketMatch } from '@/composables/useTicketMatch.js';
 import { useTicketView } from '@/composables/useTicketView.js';
 import { useBoard } from './useBoard.js';
 import { useBoardEpics } from './useBoardEpics.js';
+import { useBoardSprint } from './useBoardSprint.js';
 import { useDoneWindow } from './useDoneWindow.js';
 import { useMeta } from './useMeta.js';
-import { useSprintsSetting } from './useSprintsSetting.js';
 
 const { matchesText } = useTicketMatch();
 const { NONE, PRIORITY_RANK, matchesFilters, compareCodes } = useTicketView();
 
 const SORT_FIELDS = ['manual', 'priority', 'code', 'updated'];
-const DEFAULT_FILTERS = { type: [], priority: [], assignee: [], label: [], sprint: [] };
+const DEFAULT_FILTERS = { type: [], priority: [], assignee: [], label: [] };
 const DEFAULT_SORT = { field: 'manual' };
 
 const NONE_RANK = 99;
@@ -108,11 +108,13 @@ const { columns, ordered } = useBoard();
 const { isShowingAll, windowStart, isRecent } = useDoneWindow();
 
 const { isOnBoard } = useBoardEpics();
+const { sprint, isInScope } = useBoardSprint();
 
 const viewColumns = computed(() => {
   const start = windowStart(Date.now());
-  const recent = filtering.value ? null : (t) => isRecent(t, start);
-  const sorted = sortTickets(filterTickets(ordered.value.filter(isOnBoard), text.value, filters), sort);
+  const recent = filtering.value || sprint.value ? null : (t) => isRecent(t, start);
+  const onBoard = ordered.value.filter((t) => isOnBoard(t) && isInScope(t));
+  const sorted = sortTickets(filterTickets(onBoard, text.value, filters), sort);
   return groupByColumn(sorted, columns.value, recent, isShowingAll.value);
 });
 
@@ -120,7 +122,6 @@ const viewColumns = computed(() => {
 const collapsed = reactive(new Set());
 
 const { meta } = useMeta();
-const { isUsingSprints } = useSprintsSetting();
 let lanesRestored = false;
 
 const readLanes = () => {
@@ -152,16 +153,6 @@ let scope;
 /** Creates the watchers on the shared state, once, inside the detached scope. */
 const wire = () => {
   watch([filters, sort], save, { deep: true });
-
-  // A Sprint filter has no menu while sprints are off, so one restored or set from the address is emptied. A save the
-  // server refuses leaves it emptied: the switch changes the board at once, and a refusal on a local board is rare.
-  watch(
-    () => !isUsingSprints.value && filters.sprint.length > 0,
-    (isStale) => {
-      if (isStale) filters.sprint = [];
-    },
-    { immediate: true },
-  );
 
   // Restores this folder's collapsed lanes once the folder and its columns are known. Names of lanes that no longer
   // exist are dropped, and a malformed entry leaves every lane expanded.
@@ -206,7 +197,7 @@ const isolateColumn = (name) => {
  *
  * @returns {{
  *   text: import('vue').Ref<string>,
- *   filters: { type: string[], priority: string[], assignee: string[], label: string[], sprint: string[] },
+ *   filters: { type: string[], priority: string[], assignee: string[], label: string[] },
  *   sort: { field: string },
  *   filtering: import('vue').ComputedRef<boolean>,
  *   viewColumns: import('vue').ComputedRef<{ name: string, tickets: import('@/api/tickets.js').Ticket[], total: number, hidden: number }[]>,
@@ -214,7 +205,7 @@ const isolateColumn = (name) => {
  *   toggleColumn: (name: string) => void,
  *   isolated: (name: string) => boolean,
  *   isolateColumn: (name: string) => void,
- *   DEFAULT_FILTERS: { type: string[], priority: string[], assignee: string[], label: string[], sprint: string[] },
+ *   DEFAULT_FILTERS: { type: string[], priority: string[], assignee: string[], label: string[] },
  *   NONE: string,
  *   PRIORITY_RANK: Record<string, number>,
  *   SORT_FIELDS: string[],
@@ -223,7 +214,7 @@ const isolateColumn = (name) => {
  *   total and how many a Done window hides, the names of the collapsed lanes (kept in this browser, per project
  *   folder), the function that collapses or opens a lane, whether a lane is the one left open, the function that
  *   collapses every lane but one (or opens them all again when it is already the only one open), the filters with
- *   nothing chosen, the filter value that selects tickets with no assignee or no sprint, the rank of each priority
+ *   nothing chosen, the filter value that selects tickets with no assignee, the rank of each priority
  *   name, and the sort fields.
  */
 export const useBoardView = () => {
