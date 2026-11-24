@@ -2,17 +2,21 @@
 
 Mockup approved 2026-11-24: progress/mockup/index.html beside this file, with the switch's hint changed to "View and manage the sprints for the tickets."
 
-A project can turn sprints off for everyone from a "Use sprints" switch in the Settings modal, from `diskette sprint off` and `diskette sprint on`, from the MCP tool `settings_update` or from `PATCH /api/v1/settings`. The setting is a top-level `sprints: false` in `.diskette/config.yml`, so git shares it with the team, and every write changes only that line and leaves the rest of the file byte for byte as it was. The meta reports it as `sprints`, which DEV-0162 reads to decide what the board shows. A missing key means sprints are on, so existing projects and `diskette init` are unchanged.
+A project can turn sprints off for everyone from a "Use sprints" switch in the Settings modal, from `diskette sprint off` and `diskette sprint on`, from the MCP tool `settings_update` or from `PATCH /api/v1/settings`. The setting is a top-level `sprints: false` in `.diskette/config.yml`, so git shares it with the team, and every write changes only that line and leaves the rest of the file byte for byte as it was. The meta reports it as `sprints`. While it is off, the web board hides its sprint UI: Planning, the app bar's sprint chip, the Sprint filters, column and sort, the Done column's sprint choice, the cards' sprint codes and the ticket's Sprint field. DEV-0162 reads it to decide which tickets the lanes show. A missing key means sprints are on, so existing projects and `diskette init` are unchanged.
 
 ## Decisions
 
 - **A top-level `sprints` key in `config.yml`.** A missing key or `sprints: true` means sprints are on, and `sprints: false` means they are off. The user chose `config.yml` on 2026-11-21; a separate settings file was rejected for that reason. `diskette init` writes no key.
 - **The write edits only the `sprints` line.** The service parses `config.yml` into a yaml.v3 node tree to find the top-level key's value, replaces that value's text on its line, or appends `sprints: false` (or `true`) when the key is missing, and writes nothing when the value already matches. Re-encoding the node tree, as `Config.AddMember` writes `team.yml`, was rejected: run with the pinned go.yaml.in/yaml/v3 v3.0.6 on a hand-written config, it changed list indentation from 4 to 2 spaces and the spacing before an inline comment.
 - **The meta rereads the key on every read.** `diskette serve` loads the config once at start and its handlers share it, so writing the new value into that struct from a handler would race with readers. `Service.Settings` reads the key from the file each time, which also lets a change made by the CLI reach a running server without a restart.
-- **Turning sprints off leaves an active sprint as it is.** The setting changes what the board shows (DEV-0162); sprint commands, the MCP sprint tools and the sprint routes keep working whatever it says, and turning sprints back on finds every sprint unchanged. Refusing the change while a sprint is active was rejected: nothing about the sprint conflicts with a board that shows every ticket.
+- **Turning sprints off leaves an active sprint as it is.** The setting hides the web board's sprint UI and, with DEV-0162, changes which tickets the lanes show; sprint commands, the MCP sprint tools and the sprint routes keep working whatever it says, and turning sprints back on finds every sprint unchanged. Refusing the change while a sprint is active was rejected: nothing about the sprint conflicts with a board that shows every ticket.
 - **CLI `diskette sprint on|off`, MCP `settings_update`, route `PATCH /api/v1/settings`.** The CLI commands join the sprint group, where `diskette sprint --help` lists them beside the commands a user already knows. The MCP tool and the route are named after the settings they change, take a `sprints` boolean, keep a field left out, as `ticket_update` does, and return the settings.
 - **The switch changes at once and goes back on a refusal.** A toggle sets `meta.sprints` before the request, so the board that made the change follows at once, and restores it when the server refuses.
 - **A board in another browser picks up the change when it next reads the meta:** on load, when the live-update stream reconnects (`useLiveUpdates`, `loadBoard({ fresh: true })`), when the sprint chip's details open (`useSprintChip`, `refreshToday`) and before a sprint starts (`useSprintActions`, `start`). A config event on the live-update stream is out of scope; the ticket accepted the next meta read.
+- **With sprints off, the web board hides its sprint UI.** The user chose on 2026-11-25 to hide four parts in this ticket: Planning (the sidebar row, the page, the G then P keys, the command palette's Go to Planning and the Planning page's key rows), the app bar's sprint chip, the Sprint filter (with the Done column's sprint choice) and the ticket's Sprint field (the drawer's Sprint crumb, the S key and the New ticket modal's field). The Tickets page's Sprint filter, column and sort, and the sprint code on the board's cards, hide with them, since they show the same field. Hiding the Planning page also hides its Epics card; epics stay on the Tickets page, and on the board while Show epics on the board is on.
+- **Every part reads `isUsingSprints`.** `useSprintsSetting`'s `isUsingSprints` is true until the meta loads, so a project with sprints on never sees its sprint UI arrive late, and a project with sprints off can show it until the meta answers, a few milliseconds on a local board. A Settings toggle changes the meta at once, so the board that made the change hides or shows the parts at once.
+- **A Planning address opens the board.** While sprints are off, `/planning` becomes `/board` and `/planning/CODE` becomes `/board/CODE`, with the address replaced, so a saved or shared ticket link still opens its ticket. The Planning page does it, so it also happens when sprints are turned off while the page is open.
+- **A sprint filter or sort is cleared; the Done column choice is kept.** A sprint filter left in place by the address or this browser's storage would hide tickets behind a menu that is no longer shown, so it is cleared, and a Tickets page sorted by sprint goes back to its default sort. The Done column's choice is a preference of this browser that matters again when sprints come back on, so it is kept and ignored while they are off.
 - **A mockup first.** A static mockup of the Settings modal with the new Project section, at 1440 px and 390 px, in both themes, with the read-only state, is approved before the switch is built in Vue. The user approved it on 2026-11-24 with the hint "View and manage the sprints for the tickets."
 
 ## User Stories
@@ -34,6 +38,16 @@ A project can turn sprints off for everyone from a "Use sprints" switch in the S
 **US-8. As a member with the board open while someone else changes the setting**, _I want the board to pick up the change the next time it reads the meta_, **so that** _it follows the project_. Where: this ticket.
 
 **US-9. As a member with sprints off**, _I want the board to show every ticket with no sprint banner_, **so that** _it works as a plain Kanban board_. Where: sibling: DEV-0162 Show only the active sprint's tickets on the board.
+
+**US-10. As a member with sprints off**, _I want Planning gone from the sidebar, the command palette and the keyboard shortcuts, and a Planning link to open the board_, **so that** _nothing asks me to plan a sprint_. Where: this ticket.
+
+**US-11. As a member with sprints off**, _I want no sprint chip in the app bar_, **so that** _the app bar shows only what the project uses_. Where: this ticket.
+
+**US-12. As a member with sprints off**, _I want no Sprint filter, column or sort, no sprint choice for the Done column and no sprint code on the cards_, **so that** _the board and the Tickets page show my tickets with nothing about sprints_. Where: this ticket.
+
+**US-13. As a member with sprints off**, _I want no Sprint field in the ticket drawer or the New ticket form_, **so that** _I never put a ticket in a sprint the project does not use_. Where: this ticket.
+
+**US-14. As a member who turns sprints back on**, _I want the sprint UI back, with my Done column choice as I left it_, **so that** _the project goes back to sprints with nothing to set again_. Where: this ticket.
 
 ## Acceptance Criteria
 
@@ -67,7 +81,25 @@ A project can turn sprints off for everyone from a "Use sprints" switch in the S
 - AC-28: While the switch is enabled, the Project section's text and the switch's label and hint shall have a contrast of at least 4.5:1 against their background in both themes. (US-1)
 - AC-29: When `PATCH /api/v1/settings` runs on a local board, the server shall answer within 300 ms. (US-2)
 - AC-31: When the last waiting change from the switch has been answered, the board shall set the meta's `sprints` to the value the server last saved, whatever a meta read during the save gave. (US-2, US-6)
-- AC-30: The `--help` of `diskette sprint on` and `diskette sprint off`, and the README's Configuration section, shall describe the `sprints` key. (US-7)
+- AC-30: The `--help` of `diskette sprint on` and `diskette sprint off`, and the README's Configuration section, shall describe the `sprints` key, and the README shall name the parts of the web board that hide while it is off. (US-7, US-10)
+- AC-32: While sprints are off, the sidebar shall show no Planning row. (US-10)
+- AC-33: While sprints are off and the address is `/planning` or `/planning/CODE`, the board shall replace the address with `/board` or `/board/CODE`. (US-10)
+- AC-34: While sprints are off, the command palette shall offer no Go to Planning command. (US-10)
+- AC-35: While sprints are off, when G then P is pressed, the board shall stay on the page it shows. (US-10)
+- AC-36: While sprints are off, the Keyboard shortcuts modal shall list none of the Open Planning row, the On the Planning page group and the drawer's Change the sprint row. (US-10, US-13)
+- AC-37: While sprints are off, the app bar shall show no sprint chip. (US-11)
+- AC-38: While sprints are off, the filter bars of the board and the Tickets page shall offer no Sprint filter. (US-12)
+- AC-39: While sprints are off, if the board's or the Tickets page's filters hold sprints, from the address or this browser's storage, then the board shall clear the sprints from those filters. (US-12)
+- AC-40: While sprints are off, the Tickets page shall show no Sprint column and no Sprint row in its sort menu. (US-12)
+- AC-41: While sprints are off, if the Tickets page is sorted by sprint, then the board shall sort it by its default, the most recently updated first. (US-12)
+- AC-42: While sprints are off, the Done column shall show the tickets done in the last 14 days, whatever this browser's Done column choice. (US-12)
+- AC-43: While sprints are off, the Settings modal shall show no Done column choice. (US-12)
+- AC-44: While sprints are off, the board's cards shall show no sprint code. (US-12)
+- AC-45: While sprints are off, the ticket drawer's breadcrumbs shall show no Sprint crumb. (US-13)
+- AC-46: While sprints are off, when S is pressed in the ticket drawer, the board shall open no menu. (US-13)
+- AC-47: While sprints are off, the New ticket modal shall show no Sprint field. (US-13)
+- AC-48: When sprints are turned on again, the board shall show every part AC-32 to AC-47 hides, with this browser's Done column choice as it was before sprints were turned off. (US-14)
+- AC-49: While the meta has not loaded, the board shall show the sprint UI as it does with sprints on. (US-10, US-11, US-12, US-13)
 
 ## Design
 
@@ -110,9 +142,21 @@ A project can turn sprints off for everyone from a "Use sprints" switch in the S
 - A new `web/src/components/settings/SettingsProjectSection.vue` holds the Project section, and `SettingsModal.vue` places it between Board and This board: `SettingsSection` titled "Project" with its text in the `text` slot (the path in the modal's existing `settings-modal-code` class), a `SettingsCard` titled "Sprints", and a `Switch` with `:model-value="isUsingSprints"`, `@update:model-value="setUsingSprints"`, the label, the hint and `:disabled="!canWrite"`. No new class; the approved mockup sets any spacing it needs through the existing containers.
 - Tests: a new `web/tests/useSprintsSetting.test.js` (the value before the meta loads, the change before the answer, the success toasts, the restore and the warning on a refusal, two quick toggles ending on the last) and the Settings modal's test file (the section's copy and order, the switch's label, hint and description, disabled on a read-only board).
 
+### Web: hiding the sprint UI
+
+- Each part reads `useSprintsSetting().isUsingSprints`, true until the meta loads.
+- Planning: the sidebar's Planning `NavRow` takes `v-if="isUsingSprints"`; the Planning page (`pages/planning/[code].vue`) watches `isUsingSprints` with `immediate` and, while it is false, replaces the route with `/board` or `/board/CODE`; `useCommands` adds Go to Planning only while sprints are on.
+- Key rows: the Open Planning row, the On the Planning page group and the drawer's Change the sprint row in `useShortcutTable.js` are marked as sprint rows. `visibleGroups` drops them while sprints are off, and the key dispatch in `useShortcuts` and `useDrawerShortcuts` skips them, the way both already treat `write` rows on a read-only board.
+- The app bar's `<SprintChip />` in `layouts/default.vue` takes `v-if="isUsingSprints"`.
+- Filters: `useBoardFilters` and `useTicketsView` leave `sprint` out of their menu keys while sprints are off, and each clears a non-empty `filters.sprint` while they are off, so the address and storage follow. The Tickets page leaves the Sprint column out of `TicketsTable`'s headers and the Sprint row out of its sort menu, and replaces a sort by sprint with `DEFAULT_SORT`.
+- Done column: `useDoneWindow`'s `source` is `days` while sprints are off, with the stored `setting` untouched; the Settings modal's Done column card takes `v-if="isUsingSprints"`.
+- The card's sprint code in `KanbanCard.vue` shows only while sprints are on.
+- Ticket field: `TicketBreadcrumbs.vue` leaves out the Sprint crumb and its chevron while sprints are off, and its `open('sprint')` opens nothing; `NewTicketModal.vue` leaves the Sprint field out of its rows.
+- Tests extend each part's existing test file: `Sidebar.test.js`, `useCommands.test.js`, `useShortcutTable.test.js`, `useShortcutsGo.test.js`, `useDrawerShortcuts.test.js`, `useFilterMenus.test.js` or the board filters' test, `useTicketsView.test.js`, `useDoneWindow.test.js`, `SettingsModal.test.js`, `KanbanCard.test.js`, `TicketBreadcrumbs.test.js`, `NewTicketModal.test.js`, and a test for the Planning page's redirect.
+
 ### Documentation
 
-- The README gains a `## Configuration` section after the opening paragraphs, naming `.diskette/config.yml` as the project's shared settings and its `sprints` key, with the two commands that change it.
+- The README gains a `## Configuration` section after the opening paragraphs, naming `.diskette/config.yml` as the project's shared settings and its `sprints` key, with the two commands that change it and the parts of the web board that hide while sprints are off.
 
 ## Verification Plan
 
@@ -146,6 +190,12 @@ A project can turn sprints off for everyone from a "Use sprints" switch in the S
 - **Expectations:** the Project section and its copy match the mockup and the criteria; toggling with the mouse and with Space changes the switch at once, toasts, and keeps focus on it; `config.yml` follows; a refused save (the server stopped, or the read-only board) puts the switch back and toasts the message; the read-only board shows the switch disabled with the project's state; nothing scrolls sideways at 390 px; the copy's contrast is at least 4.5:1 in both themes.
 - **Verified when:** `npm --prefix web test` and `npm --prefix web run lint` pass, and a browser pass over hover, focus, the dark theme and 390 px shows each expectation.
 
+### VP-6: The sprint UI hides (covers AC-30, AC-32, AC-33, AC-34, AC-35, AC-36, AC-37, AC-38, AC-39, AC-40, AC-41, AC-42, AC-43, AC-44, AC-45, AC-46, AC-47, AC-48, AC-49)
+
+- **Preconditions:** the board served on a scratch project with an active sprint holding tickets and a done ticket older than 14 days in that sprint, opened in a real browser at 1440 px and at 390 px, in the light and the dark theme; this browser's Done column set to Active sprint, a board Sprint filter chosen and the Tickets page sorted by sprint before sprints are turned off.
+- **Expectations:** with the switch off, the sidebar, the app bar, the board's and the Tickets page's filter bars, the Tickets page's columns and sort menu, the cards, the drawer's breadcrumbs, the New ticket modal, the command palette, the Keyboard shortcuts modal and the Settings modal show no sprint UI; G then P and S do nothing; `/planning` and `/planning/CODE` open the board; the Sprint filter and the sprint sort are cleared; the Done column shows the last 14 days; turning the switch on brings every part back with the Done column on Active sprint; the README names the parts.
+- **Verified when:** `npm --prefix web test` and `npm --prefix web run lint` pass with the tests above, and a browser pass at both widths and in both themes shows each expectation, with no sideways scroll at 390 px.
+
 ## Amendments
 
 - 2026-11-24, planning: AC-12 changed from "print `Sprints are off`" to "print `sprints are off`", and AC-13 from "print `Sprints are on`" to "print `sprints are on`". The CLI's other confirmations are lowercase, such as `started SPRINT-0001, 8 points committed`.
@@ -155,3 +205,5 @@ A project can turn sprints off for everyone from a "Use sprints" switch in the S
 - 2026-11-24, review: AC-23 changed from "back to the value before the toggle" to "back to the value the server last saved, once no later change is waiting". Two quick toggles, both refused, left the switch off while the file said on.
 - 2026-11-24, review: AC-31 added. A meta read during a save could undo the switch while the save went through.
 - 2026-11-24, review: AC-28 changed to hold while the switch is enabled. The disabled switch keeps today's shared `Switch` look at 0.45 opacity, which the approved mockup showed; WCAG 1.4.3 exempts inactive controls.
+- 2026-11-25, review: US-10 to US-14, AC-32 to AC-49 and VP-6 added, with the Decisions on hiding the sprint UI, `isUsingSprints`, Planning addresses and cleared sprint filters. At review the user found that turning sprints off changed nothing on the board, and chose on 2026-11-25 to hide Planning, the app bar sprint chip, the Sprint filter and the Sprint field in this ticket. The ticket's Out of Scope had left them to a later ticket that was never filed.
+- 2026-11-25, review: AC-30 changed from "shall describe the `sprints` key" to also "the README shall name the parts of the web board that hide while it is off". The README is where a team reads what the key does.

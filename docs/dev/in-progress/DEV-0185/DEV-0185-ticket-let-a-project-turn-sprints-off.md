@@ -4,10 +4,10 @@ type: feature
 priority: Medium
 reporter: lioneil
 labels: [web, cli]
-points: 5
+points: 8
 sprint: SPRINT-0006
 created: 2026-11-21T09:50:45+08:00
-updated: 2026-11-24T22:56:31+08:00
+updated: 2026-11-25T00:02:06+08:00
 links: {blocks: [DEV-0162], relates: [DEV-0086]}
 rank: 155136
 ---
@@ -32,7 +32,7 @@ A switch "Use sprints" in the Settings modal (`web/src/components/settings/Setti
 
 #### Keyboard shortcut
 
-N/A
+No new key. While sprints are off, G then P (Open Planning) and the drawer's S (Change the sprint) do nothing, and the Keyboard shortcuts modal lists neither them nor the On the Planning page group.
 
 #### Context menu entry
 
@@ -40,7 +40,7 @@ N/A
 
 #### Keyboard navigation
 
-The switch is one Tab stop in the modal's order; Space toggles it, and focus stays on it after the save.
+The switch is one Tab stop in the modal's order; Space toggles it, and focus stays on it after the save. While sprints are off, the hidden parts leave the Tab order: the sidebar's Planning row, the app bar's sprint chip, the Sprint filter, the drawer's Sprint crumb, the New ticket modal's Sprint field and the Done column choice.
 
 #### Accessibility
 
@@ -48,15 +48,15 @@ The switch's accessible name is "Use sprints" and its hint is its description. A
 
 #### Components and styling
 
-Reuses `Switch`, `SettingsCard` and `SettingsSection`. A mockup of the Settings modal with the switch, at 1440 px and 390 px in both themes, is approved before the build.
+Reuses `Switch`, `SettingsCard` and `SettingsSection`. A mockup of the Settings modal with the switch, at 1440 px and 390 px in both themes, is approved before the build. While sprints are off, the board hides Planning (the sidebar row and the page, whose address opens the board), the app bar's sprint chip, the Sprint filter on the board and the Tickets page, the Tickets page's Sprint column and sort, the Done column's sprint choice, the cards' sprint codes, the drawer's Sprint crumb and the New ticket modal's Sprint field. The user chose these on 2026-11-25; hiding adds no element, so no mockup.
 
 #### Responsive layout
 
-At 390 px the switch and its hint fit the modal's width, as the Epics switch does, with no sideways scroll.
+At 390 px the switch and its hint fit the modal's width, as the Epics switch does, with no sideways scroll. With sprints off, the New ticket modal's Points field stands alone in its row, and the drawer's breadcrumbs keep their wrap, at both widths.
 
 #### Read-only board
 
-A viewer sees the switch with the project's state, disabled. The server refuses the write from a board that may not change tickets, as it refuses every write (`canWrite`).
+A viewer sees the switch with the project's state, disabled. The server refuses the write from a board that may not change tickets, as it refuses every write (`canWrite`). A viewer's board hides the sprint UI the same way while sprints are off.
 
 #### Empty, loading and error states
 
@@ -64,7 +64,7 @@ The switch shows the state the meta reports. A saved change toasts "Sprints turn
 
 #### Live updates
 
-A change from the CLI, an agent or another browser reaches an open board when it next reads the meta; the board that made the change follows at once.
+A change from the CLI, an agent or another browser reaches an open board when it next reads the meta; the board that made the change follows at once, hiding or showing the sprint UI with the switch.
 
 #### CLI, MCP and API parity
 
@@ -76,12 +76,11 @@ N/A
 
 #### Documentation
 
-The new command's `--help`, and the README's configuration section.
+The new command's `--help`, and the README's configuration section, which names the parts of the board that hide while sprints are off.
 
 ### Out of Scope
 
-- What the board shows with sprints off or on, and the banner's Turn off sprints button: DEV-0162, which reads this setting (every ticket and no banner when sprints are off; the active sprint's tickets, or every ticket under the banner, when they are on).
-- Hiding the rest of the sprint UI when sprints are off (the Planning page's sprint groups, the app bar's sprint chip, the drawer's sprint field, the reports): a later ticket.
+- Which tickets the board's lanes show with sprints off or on, and the banner's Turn off sprints button: DEV-0162, which reads this setting (every ticket and no banner when sprints are off; the active sprint's tickets, or every ticket under the banner, when they are on).
 
 ### Additional information
 
