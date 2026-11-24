@@ -14,7 +14,7 @@ import { useTicketRoute } from '@/composables/useTicketRoute.js';
  *   focusBoard: () => Promise<void>,
  * }} The keydown handler that moves between cards: up and down within a column, left and right to the neighboring
  *   column that has cards; and the function that, after the next tick, focuses the first card in an open lane, or the
- *   toolbar's search button when no card shows.
+ *   toolbar's search (its field while open, otherwise its button) when no card shows.
  */
 export const useBoardScroll = (board) => {
   const { code } = useTicketRoute();
@@ -29,11 +29,17 @@ export const useBoardScroll = (board) => {
     return Boolean(card);
   };
 
+  // The toolbar's search is found inside the board's own page. While its field is open the button is hidden and cannot
+  // take focus, so the field is the one to focus then.
+  const searchOf = () => {
+    const page = board.value?.closest('main');
+    return page?.querySelector('[data-open] input') ?? page?.querySelector('[data-component="SearchHeaderButton"]');
+  };
+
   const focusBoard = async () => {
     await nextTick();
-    /** @type {HTMLElement | null} */ (
-      board.value?.querySelector(`${OPEN_LANES} [data-card]`) ??
-        document.querySelector('[data-component="SearchHeaderButton"]')
+    /** @type {HTMLElement | null | undefined} */ (
+      board.value?.querySelector(`${OPEN_LANES} [data-card]`) ?? searchOf()
     )?.focus();
   };
 
