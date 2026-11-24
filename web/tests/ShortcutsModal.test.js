@@ -33,6 +33,7 @@ describe('ShortcutsModal', () => {
     expect(text).toContain('Open Planning');
     expect(text).toContain('On the Planning page');
     expect(text).toContain('Change the sprint');
+    expect(text).toContain('Filter the board, the Planning page or the Tickets page');
   });
 
   it('lists no Planning row while sprints are off', async () => {
@@ -41,5 +42,7 @@ describe('ShortcutsModal', () => {
     expect(text).not.toContain('Open Planning');
     expect(text).not.toContain('On the Planning page');
     expect(text).not.toContain('Change the sprint');
+    expect(text).toContain('Filter the board or the Tickets page');
+    expect(text).toContain('Clear the filter on the board or the Tickets page');
   });
 });

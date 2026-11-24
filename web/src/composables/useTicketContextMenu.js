@@ -59,7 +59,7 @@ export const useTicketContextMenu = (menu = null) => {
   const { tickets, ordered, columns, isHidden } = useBoard();
   const { isOnBoard } = useBoardEpics();
   const { canWrite, meta } = useMeta();
-  const { sortLabel } = useBoardSort();
+  const { sortLabel, orderName } = useBoardSort();
   const { sort, collapsed } = useBoardView();
   const { columnOf } = useEpicProgress();
   const { laneItems, priorityItems, assigneeItems } = useFieldMenus();
@@ -86,7 +86,7 @@ export const useTicketContextMenu = (menu = null) => {
     if (canWrite.value) {
       const lane = laneOf(card.column);
       const sorted = sort.field !== 'manual';
-      const hint = `Sorted by ${sortLabel.value}. Sort by planning order to reorder.`;
+      const hint = `Sorted by ${sortLabel.value}. Sort by ${orderName.value.toLowerCase()} to reorder.`;
       const first = lane[0] === code;
       const last = lane.at(-1) === code;
       const edgeHint = (at, text) => {

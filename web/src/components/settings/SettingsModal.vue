@@ -88,7 +88,11 @@ const me = computed(() => meta.value?.me);
                 <Switch
                   v-model="isShowingEpics"
                   label="Show epics on the board"
-                  hint="The Planning page's Epics card lists every epic."
+                  :hint="
+                    isUsingSprints
+                      ? `The Planning page's Epics card lists every epic.`
+                      : 'The Tickets page lists every epic.'
+                  "
                 />
               </SettingsCard>
             </SettingsSection>

@@ -1,6 +1,7 @@
 import { onMounted, onScopeDispose, toValue, watch } from 'vue';
 import Sortable from 'sortablejs';
 import { useBoard } from '@/composables/useBoard.js';
+import { useBoardSort } from '@/composables/useBoardSort.js';
 import { useBoardView } from '@/composables/useBoardView.js';
 import { useDropPosition } from '@/composables/useDropPosition.js';
 import { useEpicProgress } from '@/composables/useEpicProgress.js';
@@ -21,6 +22,7 @@ import { useToast } from '@/composables/useToast.js';
 export const useLaneSortable = (list) => {
   const { ordered } = useBoard();
   const { sort } = useBoardView();
+  const { orderName } = useBoardSort();
   const { dropPosition } = useDropPosition();
   const { canWrite } = useMeta();
   const { move } = useTicketWrites();
@@ -45,7 +47,7 @@ export const useLaneSortable = (list) => {
     if (e.from === e.to && (e.oldIndex === e.newIndex || refused)) return;
     const manual = sort.field === 'manual';
     if (e.from === e.to && !manual) {
-      toast('Switch to Planning order to reorder', 'info');
+      toast(`Switch to ${orderName.value} to reorder`, 'info');
       return;
     }
     const others = lane(column).filter((c) => c !== code);

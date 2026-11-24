@@ -29,6 +29,22 @@ describe('moving a card with the keyboard', () => {
     useBoardView().sort.field = 'manual';
   });
 
+  it('says Switch to Board order to reorder while sprints are off', async () => {
+    useMeta().meta.value = { dir: '/work/a', can_write: true, columns: [{ name: 'todo' }], sprints: false };
+    useBoardView().sort.field = 'priority';
+    const onMoveKey = mountKeys();
+    const body = document.createElement('div');
+    body.dataset.column = 'todo';
+    const card = document.createElement('div');
+    card.dataset.card = 'A';
+    card.dataset.code = 'A';
+    body.append(card);
+    document.body.append(body);
+    await onMoveKey({ target: card, key: 'ArrowDown', preventDefault() {} });
+    await settle();
+    expect(useAnnounce().message.value).toBe('Switch to Board order to reorder');
+  });
+
   it('says Switch to Planning order to reorder', async () => {
     useMeta().meta.value = { dir: '/work/a', can_write: true, columns: [{ name: 'todo' }] };
     useBoardView().sort.field = 'priority';

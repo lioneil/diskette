@@ -101,6 +101,18 @@ describe('SettingsModal Epics card and copy', () => {
     expect(text(hint)).toBe("The Planning page's Epics card lists every epic.");
   });
 
+  it('names the Tickets page in the hint while sprints are off', async () => {
+    await mount({ dir: '/work/a', sprints: false });
+    const hint = document.getElementById(switchInput().getAttribute('aria-describedby'));
+    expect(text(hint)).toBe('The Tickets page lists every epic.');
+  });
+
+  it('keeps the Planning page in the hint with sprints on', async () => {
+    await mount({ dir: '/work/a', sprints: true });
+    const hint = document.getElementById(switchInput().getAttribute('aria-describedby'));
+    expect(text(hint)).toBe("The Planning page's Epics card lists every epic.");
+  });
+
   it('reads one set of section texts', async () => {
     await mount({ dir: '/work/a', name: 'A', key: 'A' });
     const texts = [...document.querySelectorAll('.settings-section-text')].map(text);

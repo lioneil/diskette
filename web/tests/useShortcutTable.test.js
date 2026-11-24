@@ -60,6 +60,16 @@ describe('the shortcut table', () => {
     ]);
   });
 
+  it('words the filter rows without the Planning page while sprints are off', () => {
+    const labels = visibleGroups(true, false)[0].rows.map((r) => r.label);
+    expect(labels).toContain('Filter the board or the Tickets page');
+    expect(labels).toContain('Clear the filter on the board or the Tickets page');
+    expect(labels.join('|')).not.toContain('Planning');
+    expect(visibleGroups(true, true)[0].rows.map((r) => r.label)).toContain(
+      'Filter the board, the Planning page or the Tickets page',
+    );
+  });
+
   it('leaves the write rows out for a viewer without write access', () => {
     const labels = visibleGroups(false)[0].rows.map((r) => r.label);
     expect(labels).not.toContain('New ticket');

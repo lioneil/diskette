@@ -1,6 +1,7 @@
 import { nextTick } from 'vue';
 import { useAnnounce } from '@/composables/useAnnounce.js';
 import { useBoard } from '@/composables/useBoard.js';
+import { useBoardSort } from '@/composables/useBoardSort.js';
 import { useBoardView } from '@/composables/useBoardView.js';
 import { useDropPosition } from '@/composables/useDropPosition.js';
 import { useEpicProgress } from '@/composables/useEpicProgress.js';
@@ -22,6 +23,7 @@ const ARROWS = ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'];
 export const useCardMoveKeys = () => {
   const { ordered, columnTitle } = useBoard();
   const { sort, viewColumns, collapsed } = useBoardView();
+  const { orderName } = useBoardSort();
   const { dropPosition } = useDropPosition();
   const { canWrite } = useMeta();
   const { move } = useTicketWrites();
@@ -32,7 +34,7 @@ export const useCardMoveKeys = () => {
 
   const moveWithin = (code, column, shown, key) => {
     if (sort.field !== 'manual') {
-      announce('Switch to Planning order to reorder');
+      announce(`Switch to ${orderName.value} to reorder`);
       return false;
     }
     const i = shown.indexOf(code);

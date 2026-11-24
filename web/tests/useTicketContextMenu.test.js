@@ -191,6 +191,17 @@ describe('the ticket menu items', () => {
     expect(find(list, 'bottom')).toMatchObject({ disabled: true, hint });
   });
 
+  it('names Board order in the sort hint while sprints are off', async () => {
+    const { menu } = await load();
+    const { useMeta } = await import('@/composables/useMeta.js');
+    const { useBoardSort } = await import('@/composables/useBoardSort.js');
+    useMeta().meta.value.sprints = false;
+    useBoardSort().pickSort('priority');
+    expect(find(menu.items('ABC-0002'), 'top')).toMatchObject({
+      hint: 'Sorted by Priority. Sort by board order to reorder.',
+    });
+  });
+
   it("the Priority and Assign to submenus tick the ticket's values", async () => {
     const { menu } = await load({
       tickets: [ticket('ABC-0001', { priority: 'High', assignee: 'ben' }), ticket('ABC-0002')],
