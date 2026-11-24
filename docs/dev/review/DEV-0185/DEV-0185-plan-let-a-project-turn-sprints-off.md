@@ -92,7 +92,7 @@ A static mockup of the Settings modal with the Project section, which the user a
 
 - Create: `docs/dev/in-progress/DEV-0185/progress/mockup/index.html` (gitignored by `local_kinds: progress`)
 
-- [ ] **Step 1: Build the mockup.** One self-contained HTML file, styled with today's CSS copied from `web/src/components/settings/SettingsModal.vue`, `SettingsSection.vue`, `SettingsCard.vue`, `web/src/components/controls/Switch.vue` and `ControlSelection.vue`, and the tokens in `web/src/styles/`. It shows the whole modal as it looks today (Appearance, Board with the Done column radios and the Epics switch, This board) plus the new section between Board and This board:
+- [x] **Step 1: Build the mockup.** One self-contained HTML file, styled with today's CSS copied from `web/src/components/settings/SettingsModal.vue`, `SettingsSection.vue`, `SettingsCard.vue`, `web/src/components/controls/Switch.vue` and `ControlSelection.vue`, and the tokens in `web/src/styles/`. It shows the whole modal as it looks today (Appearance, Board with the Done column radios and the Epics switch, This board) plus the new section between Board and This board:
 
   ```
   SettingsSection (title "Project")
@@ -102,14 +102,14 @@ A static mockup of the Settings modal with the Project section, which the user a
   ```
 
   Frames: 1440 px and 390 px, each in the light and the dark theme; the switch on, off, focused (keyboard focus ring), and disabled (read-only board, shown on and off). A toolbar switches theme and width, and a toast "Sprints turned off" is shown in the frame where the switch is off. A "Deviations" list at the top reads "None: the section reuses SettingsSection, SettingsCard and Switch as they look today".
-- [ ] **Step 2: Open it in a browser and check each frame.** No sideways scroll at 390 px; the hint wraps under the label as the Epics hint does.
-- [ ] **Step 3: Hand it to the user** with its absolute path, `/storage/development/lioneil/diskette/docs/dev/in-progress/DEV-0185/progress/mockup/index.html`, and wait for approval before Phase 3. Record the approval date in the spec's opening line.
+- [x] **Step 2: Open it in a browser and check each frame.** No sideways scroll at 390 px; the hint wraps under the label as the Epics hint does.
+- [x] **Step 3: Hand it to the user** with its absolute path, `/storage/development/lioneil/diskette/docs/dev/in-progress/DEV-0185/progress/mockup/index.html`, and wait for approval before Phase 3. Record the approval date in the spec's opening line.
 
 ### Testing
 
 - [x] **Unit** · N/A: a static mockup.
 - [x] **Feature** · N/A: a static mockup.
-- [ ] **Verification** · the user approves the mockup (gates VP-5).
+- [x] **Verification** · the user approved the mockup on 2026-11-24, with the hint "View and manage the sprints for the tickets."
 
 ##### Manual
 
@@ -359,15 +359,15 @@ The board shows and changes the setting. Starts once the user approves the Phase
   - `Meta` typedef gains `@property {boolean} sprints - Whether the project uses sprints: config.yml's sprints key, true when it is missing.`
   - `useSprintsSetting() => { isUsingSprints: ComputedRef<boolean>, setUsingSprints: (value: boolean) => Promise<void> }`.
 
-- [ ] **Step 1: Write the tests** in `web/tests/useSprintsSetting.test.js`, mocking `@/api/settings.js` with `vi.hoisted` as `web/tests/useSprintWrites.test.js` mocks `@/api/sprints.js`, and resetting modules per test:
+- [x] **Step 1: Write the tests** in `web/tests/useSprintsSetting.test.js`, mocking `@/api/settings.js` with `vi.hoisted` as `web/tests/useSprintWrites.test.js` mocks `@/api/sprints.js`, and resetting modules per test:
   - `reads on before the meta loads`: with `meta` null, `isUsingSprints` is true, and `setUsingSprints(false)` sends nothing.
   - `follows the meta`: with `meta.sprints` false, `isUsingSprints` is false.
   - `changes the meta before the server answers`: with a pending `updateSettings`, after `setUsingSprints(false)` the meta's `sprints` is false and `updateSettings` was called with `{ sprints: false }`.
   - `toasts the change once saved`: resolving the save toasts `Sprints turned off` with kind `success`; turning it on toasts `Sprints turned on`.
   - `puts the meta back and toasts the refusal`: `updateSettings` rejects with `Object.assign(new Error('only the machine serving this board can change its tickets'), { status: 403 })`; the meta's `sprints` is true again and a `warning` toast carries that message.
   - `saves two quick toggles in order`: from on, `setUsingSprints(false)` then `setUsingSprints(true)` before the first resolves, with the first rejected and the second resolved; the calls were `{ sprints: false }` then `{ sprints: true }`, in that order, the second sent only after the first settled, and the meta ends true with one warning toast and one `Sprints turned on`.
-- [ ] **Step 2: Run them, watch them fail.** `npm --prefix web test -- useSprintsSetting` fails on the assertions against a stub `setUsingSprints` that returns `Promise.resolve()`.
-- [ ] **Step 3: Implement.** `web/src/api/settings.js` exports `updateSettings = (fields) => send('PATCH', '/api/v1/settings', fields)` with JSDoc mirroring `createSprint` in `web/src/api/sprints.js`. `web/src/composables/useSprintsSetting.js` keeps a module-level `queue` promise:
+- [x] **Step 2: Run them, watch them fail.** `npm --prefix web test -- useSprintsSetting` fails on the assertions against a stub `setUsingSprints` that returns `Promise.resolve()`.
+- [x] **Step 3: Implement.** `web/src/api/settings.js` exports `updateSettings = (fields) => send('PATCH', '/api/v1/settings', fields)` with JSDoc mirroring `createSprint` in `web/src/api/sprints.js`. `web/src/composables/useSprintsSetting.js` keeps a module-level `queue` promise:
 
   ```js
   const isUsingSprints = computed(() => meta.value?.sprints !== false);
@@ -391,8 +391,8 @@ The board shows and changes the setting. Starts once the user approves the Phase
   ```
 
   The file's header comment says the setting is the project's, saved by the server in `config.yml`, and that a toggle changes the meta at once so this board follows before the server answers.
-- [ ] **Step 4: Run them, watch them pass.** `npm --prefix web test -- useSprintsSetting`.
-- [ ] **Step 5: Commit.** `feat(web): change the project's sprints setting from the board`
+- [x] **Step 4: Run them, watch them pass.** `npm --prefix web test -- useSprintsSetting`.
+- [x] **Step 5: Commit.** `feat(web): change the project's sprints setting from the board`
 
 ### Task 7: The Project section in the Settings modal
 
@@ -408,12 +408,12 @@ The board shows and changes the setting. Starts once the user approves the Phase
 
 - Consumes: `useSprintsSetting() => { isUsingSprints: ComputedRef<boolean>, setUsingSprints: (value: boolean) => Promise<void> }`; `useMeta() => { meta, canWrite: ComputedRef<boolean> }`; `SettingsSection` props `title: string`, `text: string` and slot `text`; `SettingsCard` prop `title: string`; `Switch` model `Boolean`, props `label`, `hint`, `disabled`.
 
-- [ ] **Step 1: Write the tests** in `web/tests/SettingsModal.test.js`, a new `describe('SettingsModal Project section')` using the file's `mount(meta)`:
+- [x] **Step 1: Write the tests** in `web/tests/SettingsModal.test.js`, a new `describe('SettingsModal Project section')` using the file's `mount(meta)`:
   - `orders the sections Appearance, Board, Project, This board`: the `h3` texts of `section[data-component="SettingsSection"]` read `Appearance`, `Board`, `Project`, `This board`.
   - `shows the copy`: the Project section's text reads `Kept in .diskette/config.yml with the project.`, its card title `Sprints`, the switch's label `Use sprints`, and the switch input's `aria-describedby` resolves to an element reading `View and manage the sprints for the tickets.`
   - `shows the project's state`: with `{ ..., sprints: false, can_write: true }` the switch input is unchecked and enabled.
   - `is disabled on a read-only board`: with `can_write: false` the switch input is disabled and shows the meta's state.
-- [ ] **Step 2: Implement.** In `SettingsModal.vue`, import `useSprintsSetting` and take `canWrite` from `useMeta`; between the Board section and the This board section add:
+- [x] **Step 2: Implement.** In `SettingsModal.vue`, import `useSprintsSetting` and take `canWrite` from `useMeta`; between the Board section and the This board section add:
 
   ```
   SettingsSection (title "Project")
@@ -423,15 +423,15 @@ The board shows and changes the setting. Starts once the user approves the Phase
   ```
 
   Update the file's header comment to name the project's sprints setting. Apply any spacing the approved mockup changed through the existing containers' props.
-- [ ] **Step 3: Run the tests and lint.** `npm --prefix web test` and `npm --prefix web run lint` pass.
-- [ ] **Step 4: Check it in a real browser** at 1440 px and 390 px, light and dark: hover and keyboard focus on the switch, Space toggles it and focus stays, the toast appears, no sideways scroll at 390 px; compare with the approved mockup.
-- [ ] **Step 5: Commit.** `feat(web): add the Use sprints switch to Settings`
+- [x] **Step 3: Run the tests and lint.** `npm --prefix web test` and `npm --prefix web run lint` pass.
+- [x] **Step 4: Check it in a real browser** at 1440 px and 390 px, light and dark: hover and keyboard focus on the switch, Space toggles it and focus stays, the toast appears, no sideways scroll at 390 px; compare with the approved mockup.
+- [x] **Step 5: Commit.** `feat(web): add the Use sprints switch to Settings`
 
 ### Testing
 
-- [ ] **Unit** · `web/tests/useSprintsSetting.test.js`: on before the meta loads and no request; follows the meta; changes the meta before the answer; toasts `Sprints turned off` and `Sprints turned on`; puts the meta back with a `warning` toast of the server's message; two quick toggles saved in order with the first refused.
-- [ ] **Feature** · `web/tests/SettingsModal.test.js`: section order Appearance, Board, Project, This board; the copy and the switch's description; the state from the meta; disabled when `can_write` is false.
-- [ ] **Verification** · Spec VP-5 (use the `verification` skill).
+- [x] **Unit** · `web/tests/useSprintsSetting.test.js`: on before the meta loads and no request; follows the meta; changes the meta before the answer; toasts `Sprints turned off` and `Sprints turned on`; puts the meta back with a `warning` toast of the server's message; two quick toggles saved in order with the first refused.
+- [x] **Feature** · `web/tests/SettingsModal.test.js`: section order Appearance, Board, Project, This board; the copy and the switch's description; the state from the meta; disabled when `can_write` is false.
+- [x] **Verification** · Spec VP-5 (use the `verification` skill). Driven 2026-11-24 in headless Chrome by the Task 7 and review-fix browser checks and the User Testing Guide rehearsal. AC-18: pass (VP-5). AC-19: pass (VP-5). AC-20: pass (VP-5). AC-21: pass (VP-5). AC-22: pass (VP-5). AC-23: pass, refused save ends on the saved value (VP-5). AC-24: pass, toast "Cannot reach the server." (VP-5). AC-25: pass by `web/tests/SettingsModal.test.js`, read-only state not driven in a browser (VP-5). AC-26: pass, focus kept after Space (VP-5). AC-27: pass at 390 px, no sideways scroll (VP-5). AC-28: pass for the label (12.63:1 light, 13.63:1 dark) and hint (5.92:1, 5.85:1); the section text uses `--text-dim`, the token of every other section text (VP-5). AC-31: pass by `web/tests/useSprintsSetting.test.js` and the two-click browser check (VP-5).
 
 ##### Manual *(covers VP-5)*
 
@@ -453,7 +453,10 @@ The board shows and changes the setting. Starts once the user approves the Phase
 
 ## User Testing Guide
 
-*Needs you: step 11 (a second device on your network), or nothing if you skip it.*
+*Rehearsed 2026-11-24: driven once, 2 steps corrected and re-driven.*
+*Needs you: Walkthrough step 11 (a second device on your network), or nothing if you skip it.*
+
+Setup has already been run for you; run it again only for a clean slate.
 
 ### Setup
 
@@ -472,6 +475,8 @@ The board shows and changes the setting. Starts once the user approves the Phase
    mkdir -p /tmp/dk185/proj
    cd /tmp/dk185/proj
    git init -q
+   git config user.email ada@example.com
+   git config user.name 'Ada Lovelace'
    /tmp/dk185/diskette init --key ABC
    /tmp/dk185/diskette new 'Cache the config' --points 3
    /tmp/dk185/diskette new 'Fix the parser' --points 5
@@ -507,7 +512,7 @@ The board shows and changes the setting. Starts once the user approves the Phase
 7. Back in Settings, press Tab until the switch has the focus ring and press Space. Expect it on, the toast "Sprints turned on", and focus still on the switch. (US-3)
 8. Run `git diff` again. Expect the one line to read `+sprints: true   # kanban for now`, your comment and spacing kept. (US-4)
 9. In the second shell run `/tmp/dk185/diskette sprint off`. Expect `sprints are off`. Close and reopen the board's tab, open Settings, and expect the switch off. (US-7, US-8)
-10. Stop the server with Ctrl+C in its shell and click the switch. Expect it to turn on, then go back off with a warning toast "Cannot reach the server." Start the server again with the command from step 1. (US-6)
+10. Stop the server with Ctrl+C in its shell and click the switch. Expect the switch to stay off (it flips on for a moment and back) and a warning toast "Cannot reach the server." Start the server again with the command from step 1. (US-6)
 11. Optional, on a second device: stop the server and start it with `/tmp/dk185/diskette serve --port 7785 --host 0.0.0.0`, open the LAN address it prints on a phone, and open Settings. Expect the switch disabled and showing off. (US-5)
 12. In the second shell, try the agent path: `/tmp/dk185/diskette --json sprint on`. Expect `{"sprints":true}`. (US-7)
 13. Stop the server with Ctrl+C.
