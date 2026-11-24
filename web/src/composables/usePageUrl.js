@@ -1,7 +1,12 @@
 import { computed, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 
-// A whole number of 1 or more is a page; anything else reads as page 1.
+/**
+ * Reads a page from a query value; anything but a whole number of 1 or more reads as page 1.
+ *
+ * @param {unknown} value - The `page` query value.
+ * @returns {number} The page, 1 or more.
+ */
 const readPage = (value) => (typeof value === 'string' && /^[1-9]\d*$/.test(value) ? Number(value) : 1);
 
 /**

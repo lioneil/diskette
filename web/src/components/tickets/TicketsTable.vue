@@ -42,7 +42,8 @@ const HEADERS = [
 ];
 
 const { state } = useTickets();
-const { text, filters, archived, sortBy, itemsPerPage, isArchivePending, customKeySort, rows } = useTicketsView();
+const { text, filters, archived, sortBy, itemsPerPage, itemsPerPageOptions, isArchivePending, customKeySort, rows } =
+  useTicketsView();
 const page = usePageUrl([text, filters, archived]);
 const { cap, count } = useFormat();
 const { columnDot, columnTitle } = useBoard();
@@ -64,7 +65,7 @@ defineExpose({ focusRow });
     stack
     :headers="HEADERS"
     :items="rows"
-    :items-per-page-options="[25, 50, 100]"
+    :items-per-page-options="itemsPerPageOptions"
     :loading="state === 'loading' || isArchivePending"
     :custom-key-sort="customKeySort"
     @click:row="openRow"

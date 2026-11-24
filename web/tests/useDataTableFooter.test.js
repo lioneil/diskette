@@ -45,12 +45,6 @@ describe('the table footer', () => {
     expect(footer.range.value).toBe('51 to 100 of 183');
     props.page = 4;
     expect(footer.range.value).toBe('151 to 183 of 183');
-    expect(footer.length.value).toBe(4);
-  });
-
-  it('counts at least one page', async () => {
-    const { footer } = await load({ itemsLength: 0 });
-    expect(footer.length.value).toBe(1);
   });
 
   it('checks the current size', async () => {

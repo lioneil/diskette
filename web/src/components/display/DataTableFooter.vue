@@ -13,11 +13,16 @@ const props = defineProps({
   /** The current page, counted from 1. */
   page: { type: Number, default: 1 },
   /** How many rows a page holds. */
-  itemsPerPage: { type: Number, default: 50 },
+  itemsPerPage: { type: Number, default: 10 },
   /** The page sizes the menu offers. */
-  itemsPerPageOptions: { type: /** @type {import('vue').PropType<number[]>} */ (Array), default: () => [25, 50, 100] },
+  itemsPerPageOptions: {
+    type: /** @type {import('vue').PropType<number[]>} */ (Array),
+    default: () => [10, 25, 50, 100],
+  },
   /** How many rows the table holds across all pages. */
   itemsLength: { type: Number, default: 0 },
+  /** How many pages the rows fill, at least 1. */
+  pageCount: { type: Number, default: 1 },
 });
 
 /**
@@ -27,7 +32,7 @@ const props = defineProps({
  */
 const emit = defineEmits(['update:page', 'update:itemsPerPage']);
 
-const { range, length, sizeItems, setPage, setItemsPerPage } = useDataTableFooter(
+const { range, sizeItems, setPage, setItemsPerPage } = useDataTableFooter(
   props,
   (page) => emit('update:page', page),
   (size) => emit('update:itemsPerPage', size),
@@ -50,7 +55,12 @@ const { range, length, sizeItems, setPage, setItemsPerPage } = useDataTableFoote
       />
       <Block tag="span" class="data-table-footer-range">{{ range }}</Block>
     </Flex>
-    <Pagination v-if="length > 1" :model-value="props.page" :length="length" @update:model-value="setPage" />
+    <Pagination
+      v-if="props.pageCount > 1"
+      :model-value="props.page"
+      :length="props.pageCount"
+      @update:model-value="setPage"
+    />
   </Flex>
 </template>
 

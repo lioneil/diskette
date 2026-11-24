@@ -16,6 +16,7 @@ function mount(props = {}, listeners = {}) {
         itemsPerPage: 50,
         itemsPerPageOptions: [25, 50, 100],
         itemsLength: 183,
+        pageCount: 4,
         ...props,
         ...listeners,
       }),
@@ -37,7 +38,7 @@ describe('the table footer component', () => {
   });
 
   it('leaves out the Pagination on one page', () => {
-    const el = mount({ page: 1, itemsLength: 40 });
+    const el = mount({ page: 1, itemsLength: 40, pageCount: 1 });
     expect(el.querySelector('nav[aria-label="Pagination"]')).toBeNull();
     expect(el.querySelector('.data-table-footer-range').textContent).toBe('1 to 40 of 40');
   });

@@ -83,6 +83,7 @@ const root = useComponentElement(sheet);
 const {
   isStacked,
   sorted,
+  pageCount,
   shown,
   cells,
   tabbable,
@@ -226,6 +227,7 @@ defineExpose({ focusRow });
       :items-per-page="props.itemsPerPage"
       :items-per-page-options="props.itemsPerPageOptions"
       :items-length="sorted.length"
+      :page-count="pageCount"
       @update:page="setPage"
       @update:items-per-page="setItemsPerPage"
     />

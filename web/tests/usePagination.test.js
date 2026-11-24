@@ -23,7 +23,7 @@ describe('the page slots', () => {
     expect(slotsFor(4, 10)).toEqual([1, 2, 3, 4, 5, 'end', 10]);
   });
 
-  it('centres the window on a middle page', () => {
+  it('centers the window on a middle page', () => {
     expect(slotsFor(5, 10)).toEqual([1, 'start', 4, 5, 6, 'end', 10]);
   });
 

@@ -206,7 +206,8 @@ export const useDataTable = (props, root, onSort, onRow, onPage, onItemsPerPage)
     { flush: 'pre' },
   );
 
-  // The page moves to the last page when the rows shrink below it, but never while loading.
+  // The page moves to the last page when the rows shrink below it. It waits for loading to end, because a reload of
+  // ?page=8 hands over the page before its rows arrive.
   watch(
     [pageCount, () => props.page, () => props.loading],
     () => {
@@ -214,7 +215,7 @@ export const useDataTable = (props, root, onSort, onRow, onPage, onItemsPerPage)
     },
     { immediate: true },
   );
-  // A new sort or page size starts again from page 1.
+  // A new sort or page size starts from page 1, because the old page number no longer points at the same rows.
   watch(
     [() => props.sortBy, () => props.itemsPerPage],
     () => {
@@ -224,18 +225,18 @@ export const useDataTable = (props, root, onSort, onRow, onPage, onItemsPerPage)
   );
 
   // A page change from the footer waits for the parent to apply it, then focuses the first row of the new page.
-  let pendingFocus = false;
+  let isFocusPending = false;
   const setPage = (page) => {
     if (page === props.page) return;
-    pendingFocus = true;
+    isFocusPending = true;
     onPage(page);
   };
   const setItemsPerPage = (size) => onItemsPerPage(size);
   watch(
     () => props.page,
     () => {
-      if (!pendingFocus) return;
-      pendingFocus = false;
+      if (!isFocusPending) return;
+      isFocusPending = false;
       focused.value = shown.value[0]?.[props.itemValue] ?? null;
       rowAt(0)?.focus();
     },

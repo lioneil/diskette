@@ -29,6 +29,9 @@ const MENU_KEYS = ['type', 'priority', 'assignee', 'label', 'sprint', 'column'];
 /** @type {{ key: string, order: 'asc' | 'desc' }[]} */
 const DEFAULT_SORT = [{ key: 'updated', order: 'desc' }];
 
+// The page sizes the table offers, and the only ones a saved view may restore.
+const ITEMS_PER_PAGE_OPTIONS = [25, 50, 100];
+
 const text = ref('');
 const filters = reactive({ type: [], priority: [], assignee: [], label: [], sprint: [], column: [] });
 const sortBy = ref(structuredClone(DEFAULT_SORT));
@@ -63,7 +66,7 @@ const restore = () => {
     ) {
       sortBy.value = [{ key: by[0].key, order: by[0].order }];
     }
-    if ([25, 50, 100].includes(saved.itemsPerPage)) itemsPerPage.value = saved.itemsPerPage;
+    if (ITEMS_PER_PAGE_OPTIONS.includes(saved.itemsPerPage)) itemsPerPage.value = saved.itemsPerPage;
     if (typeof saved.archived === 'boolean') archived.value = saved.archived;
   } catch {
     // unreadable storage leaves the defaults
@@ -248,6 +251,7 @@ const wire = () => {
  *   filters: { type: string[], priority: string[], assignee: string[], label: string[], sprint: string[], column: string[] },
  *   sortBy: import('vue').Ref<{ key: string, order: 'asc' | 'desc' }[]>,
  *   itemsPerPage: import('vue').Ref<number>,
+ *   itemsPerPageOptions: number[],
  *   archived: import('vue').Ref<boolean>,
  *   menus: import('vue').ComputedRef<{ key: string, label: string, options: object[], noDataText?: string }[]>,
  *   anyMenuFilter: import('vue').ComputedRef<boolean>,
@@ -267,7 +271,7 @@ const wire = () => {
  *   sortSaid: import('vue').ComputedRef<string>,
  *   extraItems: import('vue').ComputedRef<object[]>,
  *   pickExtra: (key: string) => void,
- * }} The search text, the values chosen in each menu, the sort, the page size (25, 50 or 100), the switch, the six menus, whether any menu narrows the
+ * }} The search text, the values chosen in each menu, the sort, the page size, the page sizes on offer (25, 50 or 100), the switch, the six menus, whether any menu narrows the
  *   list, the calls that empty them, the tickets that pass, the sentence that counts them, whether any ticket is
  *   listed, the archived fetch's error, whether that fetch is running, whether the switch is on and the first archived list has not answered, whether the Tickets page is on screen (the page
  *   sets it), the retry of the fetch, the comparisons for the table's sortable columns, the sort menu's rows and its
@@ -283,6 +287,7 @@ export const useTicketsView = () => {
     filters,
     sortBy,
     itemsPerPage,
+    itemsPerPageOptions: ITEMS_PER_PAGE_OPTIONS,
     archived,
     menus,
     anyMenuFilter,
