@@ -68,6 +68,24 @@ describe('the go sequences', () => {
     expect(push).toHaveBeenCalledWith('/planning');
   });
 
+  it('prevents the P after G while sprints are off, so no other listener acts on it, and leaves it free with sprints on', async () => {
+    const { meta } = await mount({ sprints: false });
+    const seen = [];
+    const record = (e) => seen.push(e.defaultPrevented);
+    document.addEventListener('keydown', record);
+    press('g');
+    press('p');
+    expect(seen.at(-1)).toBe(true);
+    press('p');
+    expect(seen.at(-1)).toBe(false);
+    meta.value.sprints = true;
+    press('g');
+    press('p');
+    expect(seen.at(-1)).toBe(true);
+    expect(push).toHaveBeenCalledWith('/planning');
+    document.removeEventListener('keydown', record);
+  });
+
   it('opens Tickets on G then T', async () => {
     await mount();
     press('g');

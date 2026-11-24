@@ -102,7 +102,12 @@ export const useShortcuts = () => {
     }
     if (sequence.take() && free(e)) {
       const go = findSequence(e);
-      if (go && !(go.sprint && !isUsingSprints.value) && actions[go.action]() !== false) {
+      if (go?.sprint && !isUsingSprints.value) {
+        // The second key does nothing at all, so a listener such as the drawer's cannot act on it.
+        e.preventDefault();
+        return;
+      }
+      if (go && actions[go.action]() !== false) {
         e.preventDefault();
         return;
       }
