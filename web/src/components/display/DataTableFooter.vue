@@ -58,6 +58,7 @@ const { range, length, sizeItems, setPage, setItemsPerPage } = useDataTableFoote
 .data-table-footer {
   min-height: 52px;
   padding: var(--space-2) var(--space-4);
+  border-top: 1px solid var(--border);
   column-gap: var(--space-5);
   color: var(--text-dim);
   font-size: var(--fs-md);
