@@ -16,7 +16,7 @@ describe('the command palette opening a ticket', () => {
   it('opens the ticket over the Planning page when used there', () => {
     route.path = '/planning';
     useCommandPalette().openTicket('DEV-0001');
-    expect(push).toHaveBeenLastCalledWith({ path: '/planning/DEV-0001' });
+    expect(push).toHaveBeenLastCalledWith({ path: '/planning/DEV-0001', query: {} });
   });
 
   it('opens the ticket over the board with its filters when used there', () => {
