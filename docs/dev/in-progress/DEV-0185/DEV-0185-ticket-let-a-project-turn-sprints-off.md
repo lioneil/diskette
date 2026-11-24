@@ -7,7 +7,7 @@ labels: [web, cli]
 points: 5
 sprint: SPRINT-0006
 created: 2026-11-21T09:50:45+08:00
-updated: 2026-11-21T12:16:17+08:00
+updated: 2026-11-24T22:00:53+08:00
 links: {blocks: [DEV-0162], relates: [DEV-0086]}
 rank: 155136
 ---
