@@ -16,6 +16,7 @@ import (
 	"github.com/lioneil/diskette/internal/config"
 	"github.com/lioneil/diskette/internal/fail"
 	"github.com/lioneil/diskette/internal/index"
+	"github.com/lioneil/diskette/internal/lock"
 	"github.com/lioneil/diskette/internal/store"
 )
 
@@ -3427,6 +3428,25 @@ func TestSetSettingsTurnsSprintsOffAndOn(t *testing.T) {
 	after, _ := os.ReadFile(path)
 	if err != nil || got.Sprints || string(before) != string(after) {
 		t.Errorf("empty edit: %+v %v, file changed %v", got, err, string(before) != string(after))
+	}
+}
+
+func TestSetSettingsWaitsForTheLock(t *testing.T) {
+	s := setup(t)
+	held, err := lock.Acquire(s.Config().StateDir())
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer held.Release()
+	was := lock.Timeout
+	lock.Timeout = 50 * time.Millisecond
+	t.Cleanup(func() { lock.Timeout = was })
+	off := false
+	if _, err := s.SetSettings(SettingsEdit{Sprints: &off}); err == nil || fail.As(err).Kind != fail.LockBusy {
+		t.Errorf("err = %v, want the lock refusal", err)
+	}
+	if on, err := config.ReadSprints(s.cfg.Dir); err != nil || !on {
+		t.Errorf("ReadSprints: %v %v", on, err)
 	}
 }
 
