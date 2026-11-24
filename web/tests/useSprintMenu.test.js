@@ -53,10 +53,10 @@ describe('the sprint menu', () => {
 
   it('offers Show its tickets on the board only on the active card', async () => {
     const { menu } = await load();
-    expect(keys(menu(now))).toContain('filter');
-    expect(menu(now).items.value.find((i) => i.key === 'filter').label).toBe('Show its tickets on the board');
-    expect(keys(menu(next))).not.toContain('filter');
-    expect(keys(menu(old))).not.toContain('filter');
+    expect(keys(menu(now))).toContain('board');
+    expect(menu(now).items.value.find((i) => i.key === 'board').label).toBe('Show its tickets on the board');
+    expect(keys(menu(next))).not.toContain('board');
+    expect(keys(menu(old))).not.toContain('board');
   });
 
   it('disables Start, with its reason, for a sprint with no start that ends before today', async () => {
@@ -68,7 +68,7 @@ describe('the sprint menu', () => {
 
   it('leaves Start off an active and a closed sprint, and Complete off every sprint', async () => {
     const { menu } = await load();
-    expect(keys(menu(now))).toEqual(['edit', 'filter', 'copy']);
+    expect(keys(menu(now))).toEqual(['edit', 'board', 'copy']);
     expect(keys(menu(old))).toEqual(['edit', 'copy']);
   });
 
@@ -81,7 +81,7 @@ describe('the sprint menu', () => {
   it('offers a reader only Copy code, and Show its tickets on the active card', async () => {
     const { menu } = await load({ canWrite: false });
     expect(keys(menu(next))).toEqual(['copy']);
-    expect(keys(menu(now))).toEqual(['filter', 'copy']);
+    expect(keys(menu(now))).toEqual(['board', 'copy']);
   });
 
   it('copies the code', async () => {
@@ -93,7 +93,7 @@ describe('the sprint menu', () => {
 
   it('goes to the board for Show', async () => {
     const { menu } = await load();
-    menu(now).pick('filter');
+    menu(now).pick('board');
     expect(push).toHaveBeenCalledWith('/board');
   });
 

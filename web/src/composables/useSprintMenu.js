@@ -43,7 +43,7 @@ export const useSprintMenu = (sprint) => {
       }
     }
     if (toValue(sprint).state === 'active') {
-      list.push({ key: 'filter', label: 'Show its tickets on the board', icon: IconColumns3 });
+      list.push({ key: 'board', label: 'Show its tickets on the board', icon: IconColumns3 });
     }
     list.push({ key: 'copy', label: 'Copy code', icon: IconCopy });
     return list;
@@ -55,7 +55,7 @@ export const useSprintMenu = (sprint) => {
     // remember that button as the control to return to.
     if (key === 'edit') nextTick(() => openDialog(current));
     else if (key === 'start') nextTick(start);
-    else if (key === 'filter') router.push('/board');
+    else if (key === 'board') router.push('/board');
     else if (key === 'copy') copy(current.code, `Copied ${current.code}`);
   };
 
