@@ -78,8 +78,8 @@ const caretStyle = useCaretTo(useComponentElement(root), props.pointAt);
     flex-wrap: wrap;
   }
 
-  .banner-text {
-    flex: 1 1 100%;
+  .banner-actions {
+    flex-basis: 100%;
   }
 }
 
