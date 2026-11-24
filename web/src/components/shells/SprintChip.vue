@@ -13,7 +13,7 @@ import { useSprintChip } from '@/composables/useSprintChip.js';
 /**
  * The app bar's button for the active sprint, an icon whose label and tooltip give its code, name, done over scope
  * points and days left. It opens the sprint's details in a popover on the button, or in a bottom sheet over a scrim
- * on a phone, and is accented while the board shows only the sprint's tickets. Nothing shows without an active sprint.
+ * on a phone. Nothing shows without an active sprint.
  */
 
 /** @type {import('vue').ShallowRef<HTMLElement | { $el: HTMLElement } | null>} */
@@ -23,10 +23,7 @@ const sheetBox = useTemplateRef('sheetBox');
 // The desktop popover and the phone sheet are both components; the composable takes the element.
 const panel = computed(() => popoverBox.value?.$el ?? sheetBox.value?.$el ?? null);
 
-const { active, days, label, filtering, isOpen, isPhone, pos, toggle, close, leave, keydown } = useSprintChip(
-  chip,
-  panel,
-);
+const { active, days, label, isOpen, isPhone, pos, toggle, close, leave, keydown } = useSprintChip(chip, panel);
 </script>
 
 <template>
@@ -35,7 +32,6 @@ const { active, days, label, filtering, isOpen, isPhone, pos, toggle, close, lea
       ref="chip"
       icon
       size="x-small"
-      :active="filtering || undefined"
       aria-haspopup="dialog"
       :aria-expanded="isOpen"
       :aria-controls="isOpen ? 'sprint-details' : undefined"
@@ -62,7 +58,7 @@ const { active, days, label, filtering, isOpen, isPhone, pos, toggle, close, lea
           @keydown="keydown"
           @focusout="leave"
         >
-          <SprintDetails :sprint="active" :days="days" />
+          <SprintDetails :sprint="active" :days="days" @navigate="close(true)" />
         </Popover>
         <template v-else>
           <Scrim @close="close(true)" />
@@ -79,7 +75,7 @@ const { active, days, label, filtering, isOpen, isPhone, pos, toggle, close, lea
           >
             <Flex direction="column" gap="large">
               <SheetGrabber />
-              <SprintDetails :sprint="active" :days="days" />
+              <SprintDetails :sprint="active" :days="days" @navigate="close(true)" />
             </Flex>
           </Sheet>
         </template>

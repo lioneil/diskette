@@ -4,13 +4,13 @@ import Button from '@/components/controls/Button.vue';
 import SprintProgress from '@/components/shells/SprintProgress.vue';
 import IconTimer from '@/components/icons/IconTimer.vue';
 import Badge from '@/components/feedback/Badge.vue';
+import { useOpenPlanning } from '@/composables/useOpenPlanning.js';
 import { useSprintDetails } from '@/composables/useSprintDetails.js';
-import { useSprintFilter } from '@/composables/useSprintFilter.js';
 
 /**
  * A sprint's details, the same in the app bar's popover and in the phone's bottom sheet. The bar is how many of the
  * sprint's points are done; the tick on it is how much of its time has gone, so a bar short of its tick is behind
- * pace. The button shows only the sprint's tickets on the board, or every ticket again.
+ * pace. The button opens the Planning page and closes the details.
  */
 const props = defineProps({
   /** The sprint: `code`, `name`, `start`, `end`, `goal`, `done_points` and `scope_points`. */
@@ -19,8 +19,11 @@ const props = defineProps({
   days: { type: Object, required: true },
 });
 
+/** @type {{(e: 'navigate'): void}} */
+const emit = defineEmits(['navigate']);
+
 const { range } = useSprintDetails(() => props.sprint);
-const { filtering, toggleFilter } = useSprintFilter(() => props.sprint);
+const { openPlanning } = useOpenPlanning(() => emit('navigate'));
 </script>
 
 <template>
@@ -33,14 +36,8 @@ const { filtering, toggleFilter } = useSprintFilter(() => props.sprint);
     <p v-if="range" class="sprint-details-dates">{{ range }}</p>
     <p v-if="sprint.goal" class="sprint-details-goal">{{ sprint.goal }}</p>
     <SprintProgress :sprint="sprint" :days="days" />
-    <Button
-      :color="filtering ? 'default' : 'primary'"
-      variant="solid"
-      size="small"
-      class="sprint-details-action"
-      @click="toggleFilter()"
-    >
-      {{ filtering ? 'Show every ticket' : 'Show only its tickets' }}
+    <Button color="primary" variant="solid" size="small" class="sprint-details-action" @click="openPlanning()">
+      Open Planning
     </Button>
   </Flex>
 </template>

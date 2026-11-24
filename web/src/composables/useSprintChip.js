@@ -3,7 +3,6 @@ import { useFocusTrap } from '@/composables/useFocusTrap.js';
 import { useMediaQuery } from '@/composables/useMediaQuery.js';
 import { useMeta } from '@/composables/useMeta.js';
 import { useSprintDays } from '@/composables/useSprintDays.js';
-import { useSprintFilter } from '@/composables/useSprintFilter.js';
 import { useSprints } from '@/composables/useSprints.js';
 
 // Space between the chip and the popover, the popover's least distance from the window's edges, and the arrow's
@@ -35,7 +34,6 @@ const clamp = (min, value, max) => {
  *   active: import('vue').ComputedRef<object | null>,
  *   days: import('vue').ComputedRef<{ text: string, short: string, late: boolean, pace: number | null } | null>,
  *   label: import('vue').ComputedRef<string>,
- *   filtering: import('vue').ComputedRef<boolean>,
  *   isOpen: import('vue').Ref<boolean>,
  *   isPhone: import('vue').Ref<boolean>,
  *   pos: import('vue').Ref<{ top: number, left: number, arrow: number, above: boolean }>,
@@ -49,7 +47,6 @@ export const useSprintChip = (chip, panel) => {
   const { active, loadSprints } = useSprints();
   const { sprintDays } = useSprintDays();
   const { today, loadMeta } = useMeta();
-  const { filtering } = useSprintFilter(active);
   const isPhone = useMediaQuery('(max-width: 760px)');
 
   /** @type {import('vue').Ref<boolean>} */
@@ -238,5 +235,5 @@ export const useSprintChip = (chip, panel) => {
   onScopeDispose(unlisten);
   loadSprints();
 
-  return { active, days, label, filtering, isOpen, isPhone, pos, toggle, close, leave, keydown };
+  return { active, days, label, isOpen, isPhone, pos, toggle, close, leave, keydown };
 };
