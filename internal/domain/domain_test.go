@@ -3401,3 +3401,55 @@ func TestCreateNamesEveryKeyInTheRefusalHint(t *testing.T) {
 	_, err := s.Create(NewTicket{Title: "A", Key: "XYZ"})
 	wantRefusal(t, err, "XYZ is not a key of this project", "this project's keys are DEV and ABC and OPS; add XYZ to project.keys in .diskette/config.yml")
 }
+
+func TestSetSettingsTurnsSprintsOffAndOn(t *testing.T) {
+	s := setup(t)
+	off, on := false, true
+	for _, c := range []struct {
+		name string
+		edit SettingsEdit
+		want bool
+	}{{"off", SettingsEdit{Sprints: &off}, false}, {"on", SettingsEdit{Sprints: &on}, true}} {
+		got, err := s.SetSettings(c.edit)
+		if read, rerr := config.ReadSprints(s.cfg.Dir); err != nil || got.Sprints != c.want || rerr != nil || read != c.want {
+			t.Errorf("%s: %+v %v, file %v %v", c.name, got, err, read, rerr)
+		}
+	}
+	if _, err := s.SetSettings(SettingsEdit{Sprints: &off}); err != nil {
+		t.Fatal(err)
+	}
+	path := filepath.Join(s.cfg.Dir, config.File)
+	before, err := os.ReadFile(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	got, err := s.SetSettings(SettingsEdit{})
+	after, _ := os.ReadFile(path)
+	if err != nil || got.Sprints || string(before) != string(after) {
+		t.Errorf("empty edit: %+v %v, file changed %v", got, err, string(before) != string(after))
+	}
+}
+
+func TestTurningSprintsOffLeavesAnActiveSprintAlone(t *testing.T) {
+	s := setup(t)
+	sp, err := s.NewSprint(SprintInput{Name: "Checkout"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, title := range []string{"A", "B"} {
+		if _, err := s.Create(NewTicket{Title: title, Sprint: sp.Code}); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if _, err := s.StartSprint(sp.Code); err != nil {
+		t.Fatal(err)
+	}
+	before := snapshot(t, s)
+	off := false
+	if _, err := s.SetSettings(SettingsEdit{Sprints: &off}); err != nil {
+		t.Fatal(err)
+	}
+	if after := snapshot(t, s); len(before) == 0 || len(changed(before, after)) != 0 {
+		t.Errorf("files changed: %v", changed(before, after))
+	}
+}

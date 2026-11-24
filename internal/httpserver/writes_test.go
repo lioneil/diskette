@@ -787,3 +787,40 @@ func TestACreateTakesAParentEpic(t *testing.T) {
 		t.Errorf("an empty parent made the parent %v", got)
 	}
 }
+
+func TestSettingsTurnsSprintsOff(t *testing.T) {
+	svc, h := open(t, fstest.MapFS{})
+	w := request(h, local, "PATCH", "/api/v1/settings", `{"sprints":false}`)
+	if on, err := config.ReadSprints(svc.Config().Dir); w.Code != http.StatusOK || w.Body.String() != `{"sprints":false}`+"\n" || err != nil || on {
+		t.Fatalf("off: %d %s file %v %v", w.Code, w.Body, on, err)
+	}
+	w = request(h, local, "PATCH", "/api/v1/settings", `{}`)
+	if w.Code != http.StatusOK || w.Body.String() != `{"sprints":false}`+"\n" {
+		t.Errorf("empty: %d %s", w.Code, w.Body)
+	}
+	for _, body := range []string{`{"sprints":"no"}`, `[]`, `{"sprint":false}`} {
+		w := request(h, local, "PATCH", "/api/v1/settings", body)
+		var got struct{ Error struct{ Code string } }
+		if err := json.Unmarshal(w.Body.Bytes(), &got); err != nil || w.Code != http.StatusBadRequest || got.Error.Code != "validation" {
+			t.Errorf("%s: %d %s", body, w.Code, w.Body)
+		}
+	}
+	if on, _ := config.ReadSprints(svc.Config().Dir); on {
+		t.Errorf("a refused body turned sprints on")
+	}
+}
+
+func TestSettingsIsRefusedFromAnotherDevice(t *testing.T) {
+	svc, h := open(t, fstest.MapFS{})
+	h.AllowHosts("192.168.1.20")
+	path := filepath.Join(svc.Config().Dir, config.File)
+	before, err := os.ReadFile(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	w := request(h, lan, "PATCH", "/api/v1/settings", `{"sprints":false}`)
+	after, _ := os.ReadFile(path)
+	if w.Code != http.StatusForbidden || string(before) != string(after) {
+		t.Errorf("%d %s, file changed %v", w.Code, w.Body, string(before) != string(after))
+	}
+}
