@@ -175,17 +175,17 @@ const slots = computed(() => {
 });
 ```
 
-- [ ] **Step 1: Write the tests.** `usePagination.test.js`: "lists every page up to seven" (`length` 7 gives `[1..7]`), "windows eight pages and more" (`length` 8, page 1 gives `[1, 2, 3, 4, 5, 'end', 8]`), "keeps the window at the start through page 4", "centres the window on a middle page" (page 5 of 10 gives `[1, 'start', 4, 5, 6, 'end', 10]`), "keeps the window at the end from length minus 3" (page 7 of 10). `Pagination.test.js`: "is a nav named Pagination" (`nav[aria-label="Pagination"]`), "marks the current page" (only the page 2 button has `aria-current="page"`), "names its buttons" ("Previous page", "Next page", "Page 3"), "disables Previous on the first page and Next on the last", "emits the page pressed" (pressing "Page 3" and Next on page 1 emit `update:modelValue` with 3 and 2), "hides each ellipsis from assistive technology" (`aria-hidden="true"`), "draws Page N of M on a phone" (with `matchMedia` mocked true, the text "Page 2 of 4" and no page number buttons).
-- [ ] **Step 2: Run them, watch them fail** on their assertions against a stub `usePagination` that returns `{ slots: computed(() => []) }` and a stub `Pagination.vue` with an empty `nav`:
+- [x] **Step 1: Write the tests.** `usePagination.test.js`: "lists every page up to seven" (`length` 7 gives `[1..7]`), "windows eight pages and more" (`length` 8, page 1 gives `[1, 2, 3, 4, 5, 'end', 8]`), "keeps the window at the start through page 4", "centres the window on a middle page" (page 5 of 10 gives `[1, 'start', 4, 5, 6, 'end', 10]`), "keeps the window at the end from length minus 3" (page 7 of 10). `Pagination.test.js`: "is a nav named Pagination" (`nav[aria-label="Pagination"]`), "marks the current page" (only the page 2 button has `aria-current="page"`), "names its buttons" ("Previous page", "Next page", "Page 3"), "disables Previous on the first page and Next on the last", "emits the page pressed" (pressing "Page 3" and Next on page 1 emit `update:modelValue` with 3 and 2), "hides each ellipsis from assistive technology" (`aria-hidden="true"`), "draws Page N of M on a phone" (with `matchMedia` mocked true, the text "Page 2 of 4" and no page number buttons).
+- [x] **Step 2: Run them, watch them fail** on their assertions against a stub `usePagination` that returns `{ slots: computed(() => []) }` and a stub `Pagination.vue` with an empty `nav`:
 
   ```
   cd /storage/development/lioneil/diskette/web
   npx vitest run tests/usePagination.test.js tests/Pagination.test.js
   ```
 
-- [ ] **Step 3: Implement.** `usePagination.js` with the rule above and `useMediaQuery('(max-width: 760px)')`. `Pagination.vue`: a `Flex` with `tag="nav"`, `align="center"`, `gap="x-small"`, `aria-label="Pagination"` and class `.pagination`; Previous is a `Button` (`variant="ghost"`, `size="small"`, `icon`, `aria-label="Previous page"`, disabled on page 1) with `IconChevronLeft`; each number slot is a `Button` (`size="small"`, class `.pagination-page`, `aria-label="Page N"`, `aria-current="page"` and the approved current look on the current page); each `'start'` or `'end'` slot is a `Block` tag `span` with class `.pagination-gap`, `aria-hidden="true"`, text `…`; Next mirrors Previous with `IconChevronRight` and "Next page". While `isPhone`, the number slots are replaced by a `Block` tag `span` with class `.pagination-status` reading "Page N of M". Spacing, sizes and the current page's look come from the approved mockup.
-- [ ] **Step 4: Run them, watch them pass** with the same command, then `npm run lint`.
-- [ ] **Step 5: Commit.** `feat(web): add the Pagination control`
+- [x] **Step 3: Implement.** `usePagination.js` with the rule above and `useMediaQuery('(max-width: 760px)')`. `Pagination.vue`: a `Flex` with `tag="nav"`, `align="center"`, `gap="x-small"`, `aria-label="Pagination"` and class `.pagination`; Previous is a `Button` (`variant="ghost"`, `size="small"`, `icon`, `aria-label="Previous page"`, disabled on page 1) with `IconChevronLeft`; each number slot is a `Button` (`size="small"`, class `.pagination-page`, `aria-label="Page N"`, `aria-current="page"` and the approved current look on the current page); each `'start'` or `'end'` slot is a `Block` tag `span` with class `.pagination-gap`, `aria-hidden="true"`, text `…`; Next mirrors Previous with `IconChevronRight` and "Next page". While `isPhone`, the number slots are replaced by a `Block` tag `span` with class `.pagination-status` reading "Page N of M". Spacing, sizes and the current page's look come from the approved mockup.
+- [x] **Step 4: Run them, watch them pass** with the same command, then `npm run lint`.
+- [x] **Step 5: Commit.** `feat(web): add the Pagination control`
 
 ### Task 3: `SelectField` draws its label inline
 
@@ -202,9 +202,9 @@ const slots = computed(() => {
 - Consumes: `SelectButton` prop `size: 'small' | 'default'`.
 - Produces: `SelectField` props `inline: boolean` (default false) and `size: 'small' | 'default'` (default `'default'`).
 
-- [ ] **Step 1: Add the tests.** "lays its label beside the button with inline" (the root has `.select-field-inline`); "passes its size to the button" (`size="small"` gives the `SelectButton` the class `.select-button-small`).
-- [ ] **Step 2: Implement.** Declare both props with a JSDoc comment each after the spread factories. The root `Grid` gets `.select-field-inline` while `inline`; the scoped style lays it out as one row (`grid-auto-flow: column`, `align-items: center`, `justify-content: start`) with the label's normal weight and the dim text as the mockup draws it. Pass `size` to `SelectButton`.
-- [ ] **Step 3: Run the tests and lint:**
+- [x] **Step 1: Add the tests.** "lays its label beside the button with inline" (the root has `.select-field-inline`); "passes its size to the button" (`size="small"` gives the `SelectButton` the class `.select-button-small`).
+- [x] **Step 2: Implement.** Declare both props with a JSDoc comment each after the spread factories. The root `Grid` gets `.select-field-inline` while `inline`; the scoped style lays it out as one row (`grid-auto-flow: column`, `align-items: center`, `justify-content: start`) with the label's normal weight and the dim text as the mockup draws it. Pass `size` to `SelectButton`.
+- [x] **Step 3: Run the tests and lint:**
 
   ```
   cd /storage/development/lioneil/diskette/web
@@ -212,7 +212,7 @@ const slots = computed(() => {
   npm run lint
   ```
 
-- [ ] **Step 4: Commit.** `feat(web): let SelectField draw its label inline`
+- [x] **Step 4: Commit.** `feat(web): let SelectField draw its label inline`
 
 ### Task 4: `useDataTableFooter` and `DataTableFooter`
 
@@ -244,17 +244,17 @@ const range = computed(() => {
 
 The announcement waits for the parent: `setPage` and `setItemsPerPage` set a pending flag and emit; a `watch(() => [props.page, props.itemsPerPage], …, { flush: 'post' })` announces `Showing ${range.value}` and clears the flag only while it is set. A change that did not come from the footer (a clamp, a reset, a live update) announces nothing.
 
-- [ ] **Step 1: Write the tests.** `useDataTableFooter.test.js`: "reads the range of the first, a middle and the last page" (183 at 50: "1 to 50 of 183", "51 to 100 of 183", "151 to 183 of 183"); "counts at least one page" (0 items gives `length` 1); "checks the current size" (`sizeItems` for 50 of `[25, 50, 100]`); "announces the range after a page change from the footer" (`setPage(2)`, then the props change, then `announce` called with "Showing 51 to 100 of 183"); "announces nothing for a page change from outside" (props change with no `setPage`). `DataTableFooter.test.js`: "shows the range"; "leaves out the Pagination on one page" (40 items at 50); "emits update:page from the Pagination"; "emits update:itemsPerPage as a number from the menu's pick and step" (key `'25'` emits 25).
-- [ ] **Step 2: Run them, watch them fail** against stubs (`range` returning `''`, an empty footer):
+- [x] **Step 1: Write the tests.** `useDataTableFooter.test.js`: "reads the range of the first, a middle and the last page" (183 at 50: "1 to 50 of 183", "51 to 100 of 183", "151 to 183 of 183"); "counts at least one page" (0 items gives `length` 1); "checks the current size" (`sizeItems` for 50 of `[25, 50, 100]`); "announces the range after a page change from the footer" (`setPage(2)`, then the props change, then `announce` called with "Showing 51 to 100 of 183"); "announces nothing for a page change from outside" (props change with no `setPage`). `DataTableFooter.test.js`: "shows the range"; "leaves out the Pagination on one page" (40 items at 50); "emits update:page from the Pagination"; "emits update:itemsPerPage as a number from the menu's pick and step" (key `'25'` emits 25).
+- [x] **Step 2: Run them, watch them fail** against stubs (`range` returning `''`, an empty footer):
 
   ```
   cd /storage/development/lioneil/diskette/web
   npx vitest run tests/useDataTableFooter.test.js tests/DataTableFooter.test.js
   ```
 
-- [ ] **Step 3: Implement.** `useDataTableFooter.js` with the rules above and `@param` and `@returns`. `DataTableFooter.vue`: a `Flex` (`align="center"`, `justify="space-between"`, `wrap`, `gap` from the mockup) with class `.data-table-footer`, holding a `SelectField` (`label="Rows per page"`, `name="Rows per page"`, `inline`, `size="small"`, `hide-details`, `:items="sizeItems"`, `:value="String(itemsPerPage)"`, `@pick` and `@step` calling `setItemsPerPage`), a `Block` tag `span` with class `.data-table-footer-range` showing `range`, and `Pagination` (`v-if="length > 1"`, `:model-value="page"`, `:length="length"`, `@update:model-value="setPage"`). At 760 px and narrower the scoped style puts the menu and the range on the first line and the `Pagination` alone on the second, as the approved mockup draws it.
-- [ ] **Step 4: Run them, watch them pass** with the same command, then `npm run lint`.
-- [ ] **Step 5: Commit.** `feat(web): add DataTableFooter`
+- [x] **Step 3: Implement.** `useDataTableFooter.js` with the rules above and `@param` and `@returns`. `DataTableFooter.vue`: a `Flex` (`align="center"`, `justify="space-between"`, `wrap`, `gap` from the mockup) with class `.data-table-footer`, holding a `SelectField` (`label="Rows per page"`, `name="Rows per page"`, `inline`, `size="small"`, `hide-details`, `:items="sizeItems"`, `:value="String(itemsPerPage)"`, `@pick` and `@step` calling `setItemsPerPage`), a `Block` tag `span` with class `.data-table-footer-range` showing `range`, and `Pagination` (`v-if="length > 1"`, `:model-value="page"`, `:length="length"`, `@update:model-value="setPage"`). At 760 px and narrower the scoped style puts the menu and the range on the first line and the `Pagination` alone on the second, as the approved mockup draws it.
+- [x] **Step 4: Run them, watch them pass** with the same command, then `npm run lint`.
+- [x] **Step 5: Commit.** `feat(web): add DataTableFooter`
 
 ### Task 5: `DataTable` pages its rows
 
@@ -298,29 +298,29 @@ watch([() => props.sortBy, () => props.itemsPerPage], () => {
 
 Focus after a footer page change waits for the new rows: `setPage` sets a pending flag and calls `onPage`; a `watch(() => props.page, …, { flush: 'post' })` focuses `rowAt(0)` and sets `focused` to the first shown row's value, then clears the flag, only while it is set.
 
-- [ ] **Step 1: Write the tests.** `useDataTable.test.js`: "shows the rows of the current page" (120 items, page 2 at 50 gives items 51 to 100 in sort order); "sorts across every page" (a sort puts the last item first on page 1); "counts the pages" (120 at 50 is 3; 0 items is 1); "moves to the last page when the rows shrink" (page 4 of 183, items cut to 120, `onPage` called with 3); "keeps the page while loading" (`loading` true, nothing called); "starts again from page 1 on a new sort" and "on a new page size"; "calls nothing when already on page 1"; "moves Home and End within the page" (End on page 2's first row focuses page 2's last row). `DataTable.test.js`: "draws the footer under the rows"; "draws no footer while loading"; "draws no footer with no rows"; "emits update:page from the footer"; "focuses the first row of the new page once the page changes" (emit, then set the `page` prop, then the first row of the new page holds focus).
-- [ ] **Step 2: Run them, watch them fail** on their assertions (today's `shown` returns every row and no footer is drawn):
+- [x] **Step 1: Write the tests.** `useDataTable.test.js`: "shows the rows of the current page" (120 items, page 2 at 50 gives items 51 to 100 in sort order); "sorts across every page" (a sort puts the last item first on page 1); "counts the pages" (120 at 50 is 3; 0 items is 1); "moves to the last page when the rows shrink" (page 4 of 183, items cut to 120, `onPage` called with 3); "keeps the page while loading" (`loading` true, nothing called); "starts again from page 1 on a new sort" and "on a new page size"; "calls nothing when already on page 1"; "moves Home and End within the page" (End on page 2's first row focuses page 2's last row). `DataTable.test.js`: "draws the footer under the rows"; "draws no footer while loading"; "draws no footer with no rows"; "emits update:page from the footer"; "focuses the first row of the new page once the page changes" (emit, then set the `page` prop, then the first row of the new page holds focus).
+- [x] **Step 2: Run them, watch them fail** on their assertions (today's `shown` returns every row and no footer is drawn):
 
   ```
   cd /storage/development/lioneil/diskette/web
   npx vitest run tests/useDataTable.test.js tests/DataTable.test.js
   ```
 
-- [ ] **Step 3: Implement.** In `useDataTable.js`, rename today's sorted list to `sorted`, add `pageCount`, `shown`, the two watchers, `setPage` with the pending focus, and `setItemsPerPage(size)` calling `onItemsPerPage(size)`; update the JSDoc `@param props` and `@returns`. In `DataTable.vue`, declare the three props with a JSDoc comment each, add `update:page` and `update:itemsPerPage` to the `@type` and `defineEmits`, pass `(page) => emit('update:page', page)` and `(size) => emit('update:itemsPerPage', size)` to `useDataTable`, and draw `DataTableFooter` after `PlainTable` inside the `Sheet` while `!props.loading && sorted.length`, with `:items-length="sorted.length"`, `@update:page="setPage"` and `@update:items-per-page="setItemsPerPage"`.
-- [ ] **Step 4: Run them, watch them pass** with the same command, then the whole suite and lint:
+- [x] **Step 3: Implement.** In `useDataTable.js`, rename today's sorted list to `sorted`, add `pageCount`, `shown`, the two watchers, `setPage` with the pending focus, and `setItemsPerPage(size)` calling `onItemsPerPage(size)`; update the JSDoc `@param props` and `@returns`. In `DataTable.vue`, declare the three props with a JSDoc comment each, add `update:page` and `update:itemsPerPage` to the `@type` and `defineEmits`, pass `(page) => emit('update:page', page)` and `(size) => emit('update:itemsPerPage', size)` to `useDataTable`, and draw `DataTableFooter` after `PlainTable` inside the `Sheet` while `!props.loading && sorted.length`, with `:items-length="sorted.length"`, `@update:page="setPage"` and `@update:items-per-page="setItemsPerPage"`.
+- [x] **Step 4: Run them, watch them pass** with the same command, then the whole suite and lint:
 
   ```
   npm test
   npm run lint
   ```
 
-- [ ] **Step 5: Commit.** `feat(web): page DataTable's rows`
+- [x] **Step 5: Commit.** `feat(web): page DataTable's rows`
 
 ### Testing
 
-- [ ] **Unit** · `web/tests/usePagination.test.js` (the window at the start, middle and end, 7 and 8 pages); `web/tests/useDataTableFooter.test.js` (the range on the first, a middle and a short last page, the announcement only after a footer change); `web/tests/useDataTable.test.js` (the page cut, the count, the clamp held while loading, the resets, Home and End on a page).
-- [ ] **Feature** · `web/tests/Pagination.test.js` (nav name, `aria-current`, names, disabled ends, emits, phone status); `web/tests/DataTableFooter.test.js` (range, one page, emits); `web/tests/DataTable.test.js` (the footer shown and hidden, focus after a page change); `web/tests/SelectField.test.js` (inline, size).
-- [ ] **Verification** · Spec VP-1's unit-test bar (the `useDataTable`, `Pagination`, `usePagination` and `DataTableFooter` tests pass); VP-1 in the browser is checked in Phase 3, when the Tickets page passes the page props.
+- [x] **Unit** · `web/tests/usePagination.test.js` (the window at the start, middle and end, 7 and 8 pages); `web/tests/useDataTableFooter.test.js` (the range on the first, a middle and a short last page, the announcement only after a footer change); `web/tests/useDataTable.test.js` (the page cut, the count, the clamp held while loading, the resets, Home and End on a page).
+- [x] **Feature** · `web/tests/Pagination.test.js` (nav name, `aria-current`, names, disabled ends, emits, phone status); `web/tests/DataTableFooter.test.js` (range, one page, emits); `web/tests/DataTable.test.js` (the footer shown and hidden, focus after a page change); `web/tests/SelectField.test.js` (inline, size).
+- [x] **Verification** · Spec VP-1's unit-test bar (the `useDataTable`, `Pagination`, `usePagination` and `DataTableFooter` tests pass); VP-1 in the browser is checked in Phase 3, when the Tickets page passes the page props. Run 2026-11-24 at fc7698f: the eight Phase 2 test files 97 passed; `npm test` and `npm run lint` exit 0. AC-1, AC-5 to AC-10: pass in unit tests (VP-1); the browser half of VP-1 stays open in Phase 3.
 
 ##### Manual
 
