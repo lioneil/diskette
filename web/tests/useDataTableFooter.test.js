@@ -86,6 +86,26 @@ describe('the table footer', () => {
     expect(said).toEqual(['Showing 1 to 25 of 183']);
   });
 
+  it('sends nothing and announces nothing for the page already shown', async () => {
+    const { props, emit, footer, said } = await load({ page: 2 });
+    footer.setPage(2);
+    expect(emit).not.toHaveBeenCalled();
+    props.page = 3;
+    await nextTick();
+    await nextTick();
+    expect(said).toEqual([]);
+  });
+
+  it('sends nothing and announces nothing for the size already checked', async () => {
+    const { props, emit, footer, said } = await load({ page: 2 });
+    footer.setItemsPerPage('50');
+    expect(emit).not.toHaveBeenCalled();
+    props.page = 1;
+    await nextTick();
+    await nextTick();
+    expect(said).toEqual([]);
+  });
+
   it('announces nothing for a page change from outside', async () => {
     const { props, said } = await load();
     props.page = 3;

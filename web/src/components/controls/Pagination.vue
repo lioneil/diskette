@@ -25,6 +25,11 @@ const props = defineProps({
 const emit = defineEmits(['update:modelValue']);
 
 const { slots, isPhone } = usePagination(props);
+
+// A press on the current page changes nothing, so it sends nothing.
+const goTo = (page) => {
+  if (page !== props.modelValue) emit('update:modelValue', page);
+};
 </script>
 
 <template>
@@ -52,7 +57,7 @@ const { slots, isPhone } = usePagination(props);
           :color="slot === props.modelValue ? 'primary' : 'default'"
           :aria-label="`Page ${slot}`"
           :aria-current="slot === props.modelValue ? 'page' : undefined"
-          @click="emit('update:modelValue', slot)"
+          @click="goTo(slot)"
         >
           {{ slot }}
         </Button>

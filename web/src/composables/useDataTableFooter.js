@@ -33,10 +33,12 @@ export const useDataTableFooter = (props, emit) => {
   );
 
   const setPage = (page) => {
+    if (page === props.page) return;
     pending.value = true;
     emit('update:page', page);
   };
   const setItemsPerPage = (key) => {
+    if (Number(key) === props.itemsPerPage) return;
     pending.value = true;
     emit('update:itemsPerPage', Number(key));
   };

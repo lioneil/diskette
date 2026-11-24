@@ -70,6 +70,14 @@ describe('Pagination', () => {
     expect(onUpdate.mock.calls).toEqual([[3], [2]]);
   });
 
+  it('emits nothing for a press on the current page', () => {
+    stubMedia(false);
+    const onUpdate = vi.fn();
+    mount({ modelValue: 2, length: 4 }, { 'onUpdate:modelValue': onUpdate });
+    button('Page 2').click();
+    expect(onUpdate).not.toHaveBeenCalled();
+  });
+
   it('hides each ellipsis from assistive technology', () => {
     stubMedia(false);
     mount({ modelValue: 5, length: 10 });

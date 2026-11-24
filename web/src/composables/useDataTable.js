@@ -226,6 +226,7 @@ export const useDataTable = (props, root, onSort, onRow, onPage, onItemsPerPage)
   // A page change from the footer waits for the parent to apply it, then focuses the first row of the new page.
   let pendingFocus = false;
   const setPage = (page) => {
+    if (page === props.page) return;
     pendingFocus = true;
     onPage(page);
   };

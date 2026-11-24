@@ -173,6 +173,32 @@ describe('the pages of the rows', () => {
     expect(onPage).not.toHaveBeenCalled();
   });
 
+  it('moves no focus for a page change from outside after a press on the current page', async () => {
+    const root = document.createElement('div');
+    root.innerHTML = `<table><tbody>${'<tr tabindex="-1"></tr>'.repeat(10)}</tbody></table>`;
+    const first = root.querySelector('tbody > tr');
+    first.focus = vi.fn();
+    const state = reactive({ ...base, items: many(120), page: 2, itemsPerPage: 10 });
+    const rows = useDataTable(state, ref(root), vi.fn(), vi.fn(), vi.fn(), vi.fn());
+    rows.setPage(2);
+    state.page = 3;
+    await nextTick();
+    expect(first.focus).not.toHaveBeenCalled();
+  });
+
+  it('focuses the first row once a page change from the footer arrives', async () => {
+    const root = document.createElement('div');
+    root.innerHTML = `<table><tbody>${'<tr tabindex="-1"></tr>'.repeat(10)}</tbody></table>`;
+    const first = root.querySelector('tbody > tr');
+    first.focus = vi.fn();
+    const state = reactive({ ...base, items: many(120), page: 2, itemsPerPage: 10 });
+    const rows = useDataTable(state, ref(root), vi.fn(), vi.fn(), vi.fn(), vi.fn());
+    rows.setPage(3);
+    state.page = 3;
+    await nextTick();
+    expect(first.focus).toHaveBeenCalledTimes(1);
+  });
+
   it('passes the page size on', () => {
     const { rows, onItemsPerPage } = table({ items: many(120) });
     rows.setItemsPerPage(25);
