@@ -1,5 +1,7 @@
 # Show only the active sprint's tickets on the board
 
+*Mockup approved 2026-11-25: progress/mockup/index.html beside this file.*
+
 While a project uses sprints and one is active, the web board shows only that sprint's tickets, with no Sprint filter to set or clear; every ticket in the repository stays on the Tickets page. With sprints on and no sprint active, the board shows every ticket under a "No active sprint" banner whose buttons plan a sprint or turn sprints off; with sprints off it shows every ticket and no banner. The Done lane shows every done ticket of the sprint, or the last 14 days while the board shows every ticket, and its Settings choice is gone. The app bar's sprint details offer one button, Open Planning, and the connection light becomes the same rounded square as the app bar's icon buttons.
 
 ## Decisions

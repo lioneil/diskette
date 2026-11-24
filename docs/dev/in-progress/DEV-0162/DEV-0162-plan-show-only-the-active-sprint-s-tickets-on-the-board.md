@@ -8,7 +8,7 @@
 
 ## Global constraints
 
-- **Session constraints from the user (2026-11-25):** no browser automation (no Claude in Chrome, Playwright or headless browser), no build or compile step (`npm run build`, `vite build`, `vue-tsc`, `npm run lint:types`), no dev server, and no full test suite run. Run only the test files a task names, with `npx vitest run <files>` from `/storage/development/lioneil/diskette/web`, and lint only the changed files with `npx eslint <files>`, `npx prettier --check <files>` and `npx stylelint <vue and css files>`.
+- **Session constraints from the user (2026-11-25):** no browser automation for this ticket (no Claude in Chrome, Playwright or headless browser). Builds and tests are allowed again: a task runs the test files it names while it works, and its changed files through `npx eslint`, `npx prettier --check` and `npx stylelint` from `/storage/development/lioneil/diskette/web`; the controller runs `npm test` and `npm run lint` at each phase boundary.
 - One whole-ticket review at the end, on Opus; no review after each task.
 - Commits are Conventional Commits subjects only, with no trailer and no attribution of any kind. No ticket code, phase, task, AC or spec reference in source, tests or commit messages.
 - No em dash or en dash anywhere, comments included.
@@ -108,13 +108,13 @@ The user reviews the static mockup before any Vue is written. It can be judged o
 - Create: `docs/dev/in-progress/DEV-0162/progress/mockup/index.html`, `styles/mockup.css`, `styles/board.css` (built 2026-11-25, gitignored)
 
 - [x] **Step 1: Build the mockup.** Built by a subagent on 2026-11-25 with the board, the banner, the viewer's banner, the sprint details with Open Planning and the new connection light, at 1440 px and 390 px in both themes, with a Compare to today switch.
-- [ ] **Step 2: The user approves it.** Record the approval and any change the user asks for at the top of the spec, as "Mockup approved <date>: progress/mockup/index.html beside this file", and amend the spec for any change in behaviour.
+- [x] **Step 2: The user approves it.** Record the approval and any change the user asks for at the top of the spec, as "Mockup approved <date>: progress/mockup/index.html beside this file", and amend the spec for any change in behaviour.
 
 ### Testing
 
 - [x] **Unit** · N/A: a static page.
 - [x] **Feature** · N/A: a static page.
-- [ ] **Verification** · the user's approval of the mockup, recorded in the spec.
+- [x] **Verification** · the user's approval of the mockup, recorded in the spec.
 
 ##### Manual
 
@@ -334,7 +334,7 @@ N/A in this session: browser automation is ruled out, so the user runs User Test
 
 ### Setup
 
-1. Build the branch's binary with the web board embedded. It compiles the board and the Go binary, so it waits until the user allows builds again:
+1. Build the branch's binary with the web board embedded:
 
    ```
    cd /storage/development/lioneil/diskette
