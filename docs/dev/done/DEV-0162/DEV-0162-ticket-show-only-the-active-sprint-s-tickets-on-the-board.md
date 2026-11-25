@@ -6,10 +6,11 @@ reporter: lioneil
 labels: [web]
 points: 8
 created: 2026-11-16T10:01:11+08:00
-updated: 2026-11-25T04:26:10+08:00
+updated: 2026-11-25T23:05:34+08:00
 links: {relates: [DEV-0086]}
 sprint: SPRINT-0006
 rank: 155648
+resolved: 2026-11-25T23:05:34+08:00
 ---
 
 ### Goal
