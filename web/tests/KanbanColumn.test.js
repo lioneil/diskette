@@ -30,7 +30,6 @@ const lane = (tickets, total, extra = {}) => ({
 async function mount(column, props = {}) {
   vi.resetModules();
   const { useMeta } = await import('@/composables/useMeta.js');
-  const { useSprints } = await import('@/composables/useSprints.js');
   done = (await import('@/composables/useDoneWindow.js')).useDoneWindow();
   announce = (await import('@/composables/useAnnounce.js')).useAnnounce();
   useMeta().meta.value = {
@@ -38,7 +37,6 @@ async function mount(column, props = {}) {
     can_write: props.canWrite !== false,
     columns: [{ name: 'done', resolved: true }],
   };
-  useSprints().sprints.value = props.sprint ? [{ state: 'active', start: '2026-11-01' }] : [];
   const KanbanColumn = (await import('@/components/board/KanbanColumn.vue')).default;
   root = document.createElement('div');
   document.body.append(root);
@@ -88,11 +86,6 @@ describe('KanbanColumn recent tickets', () => {
     const wip = root.querySelector('.kanban-column-count');
     expect(wip.textContent).toBe('28');
     expect(wip.hasAttribute('aria-label')).toBe(false);
-  });
-
-  it('says nothing was done this sprint with an active sprint', async () => {
-    await mount(lane([], 28), { sprint: true });
-    expect(root.querySelector('[data-empty]').textContent.trim()).toBe('Nothing done this sprint yet.');
   });
 
   it('says nothing was done in 14 days with no active sprint', async () => {

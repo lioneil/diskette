@@ -1,9 +1,10 @@
 import { computed } from 'vue';
 import { useBoard } from '@/composables/useBoard.js';
 import { useBoardEpics } from '@/composables/useBoardEpics.js';
+import { useBoardSprint } from '@/composables/useBoardSprint.js';
 import { useBoardView } from '@/composables/useBoardView.js';
 import { useFilterMenus } from '@/composables/useFilterMenus.js';
-import { useSprintsSetting } from '@/composables/useSprintsSetting.js';
+import { useFormat } from '@/composables/useFormat.js';
 
 /**
  * Provides the filter menus and the count they produce, for the board's toolbar.
@@ -15,8 +16,8 @@ import { useSprintsSetting } from '@/composables/useSprintsSetting.js';
  *   count: import('vue').ComputedRef<string>,
  *   shown: import('vue').ComputedRef<number>,
  *   clear: () => void,
- * }} The menus with the values each offers (those on the board now, epics left out while the board hides them, plus
- *   any chosen earlier that no ticket has any more, and the Sprint menu only while sprints are on), whether any menu
+ * }} The menus with the values each offers (those on the board now, epics left out while the board hides them and only
+ *   the active sprint's tickets counted while one is active, plus any chosen earlier that no ticket has any more), whether any menu
  *   has a value chosen, whether the board is filtering by a menu or by text, the words for how many tickets show, the
  *   number of tickets that show, and the function that clears every menu.
  */
@@ -25,17 +26,14 @@ export const useBoardFilters = () => {
   const { filters, filtering, viewColumns, DEFAULT_FILTERS } = useBoardView();
   const { buildMenus } = useFilterMenus();
   const { isOnBoard } = useBoardEpics();
-  const { isUsingSprints } = useSprintsSetting();
+  const { isInScope } = useBoardSprint();
+  const { count: noun } = useFormat();
 
-  const onBoard = computed(() => tickets.value.filter(isOnBoard));
+  const onBoard = computed(() => tickets.value.filter((t) => isOnBoard(t) && isInScope(t)));
 
-  /** @type {import('vue').ComputedRef<('type' | 'priority' | 'assignee' | 'label' | 'sprint')[]>} */
-  const keys = computed(() =>
-    isUsingSprints.value
-      ? ['type', 'priority', 'assignee', 'label', 'sprint']
-      : ['type', 'priority', 'assignee', 'label'],
-  );
-  const menus = computed(() => buildMenus(onBoard.value, filters, keys.value));
+  /** @type {('type' | 'priority' | 'assignee' | 'label')[]} */
+  const keys = ['type', 'priority', 'assignee', 'label'];
+  const menus = computed(() => buildMenus(onBoard.value, filters, keys));
 
   const anyMenuFilter = computed(() => Object.keys(DEFAULT_FILTERS).some((k) => filters[k].length));
 
@@ -45,7 +43,7 @@ export const useBoardFilters = () => {
   });
   const shown = computed(() => viewColumns.value.reduce((n, c) => n + c.tickets.length, 0));
   const count = computed(() =>
-    filtering.value ? `${shown.value} of ${total.value} tickets` : `${total.value} tickets`,
+    filtering.value ? `${shown.value} of ${noun(total.value, 'ticket')}` : noun(total.value, 'ticket'),
   );
 
   const clear = () => {

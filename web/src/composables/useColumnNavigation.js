@@ -2,6 +2,7 @@ import { computed, nextTick } from 'vue';
 import { useRouter } from 'vue-router';
 import { useBoard } from '@/composables/useBoard.js';
 import { useBoardEpics } from '@/composables/useBoardEpics.js';
+import { useBoardSprint } from '@/composables/useBoardSprint.js';
 import { useBoardView } from '@/composables/useBoardView.js';
 import { useCurrentView } from '@/composables/useCurrentView.js';
 import { useSidebar } from '@/composables/useSidebar.js';
@@ -16,7 +17,7 @@ import { useSidebar } from '@/composables/useSidebar.js';
  *   isolated: (name: string) => boolean,
  *   isOpeningAll: (name: string) => boolean,
  *   goTo: (name: string) => Promise<void>,
- * }} The columns the board shows, the number of tickets in them (epics left out while the board hides them), the
+ * }} The columns the board shows, the number of tickets in them (epics left out while the board hides them, and tickets outside the active sprint while one scopes the board), the
  *   function that counts a column's tickets without those epics, the function that tells whether a lane is the one left
  *   open, the function that tells whether picking a column opens every lane again (only on the board), and the
  *   function that collapses every other lane so the column stands alone (or, on the board, opens them all again when it
@@ -30,9 +31,10 @@ export const useColumnNavigation = () => {
   const { columns: all, tickets } = useBoard();
   const { isolated, isolateColumn } = useBoardView();
   const { isOnBoard } = useBoardEpics();
+  const { isInScope } = useBoardSprint();
 
   const columns = computed(() => all.value.filter((c) => !c.hidden));
-  const countOf = (name) => tickets.value.filter((t) => t.column === name && isOnBoard(t)).length;
+  const countOf = (name) => tickets.value.filter((t) => t.column === name && isOnBoard(t) && isInScope(t)).length;
   const total = computed(() => columns.value.reduce((n, c) => n + countOf(c.name), 0));
 
   // The Planning page shows no lanes, so a pick there is a way back to the column. Only the board has a lane left open

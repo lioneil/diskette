@@ -25,7 +25,7 @@ const props = defineProps({
   },
   /** The corner radius, on the radius token scale. */
   rounded: {
-    type: /** @type {import('vue').PropType<'none' | 'x-small' | 'control' | 'small' | 'button' | 'float' | 'default' | 'dialog' | 'x-large' | 'pill'>} */ (
+    type: /** @type {import('vue').PropType<'none' | 'x-small' | 'icon-x-small' | 'control' | 'small' | 'button' | 'float' | 'default' | 'dialog' | 'x-large' | 'pill'>} */ (
       String
     ),
     default: 'none',
@@ -137,6 +137,10 @@ const sides = { t: 'top', b: 'bottom', s: 'start', e: 'end' };
 
 .sheet-rounded-x-small {
   border-radius: var(--radius-xs);
+}
+
+.sheet-rounded-icon-x-small {
+  border-radius: var(--radius-icon-xs);
 }
 
 .sheet-rounded-control {

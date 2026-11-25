@@ -105,6 +105,7 @@
 
   /* Shape: radius grows with the size of the surface */
   --radius-xs: 6px;      /* ext: key caps, rail buttons, layer rows */
+  --radius-icon-xs: 7px; /* ext: x-small icon buttons and the connection light */
   --radius-control: 8px; /* ext: inputs, menu rows */
   --radius-sm: 9px;      /* list rows, toasts, icon buttons */
   --radius-btn: 10px;    /* ext: labelled buttons, menu panels */

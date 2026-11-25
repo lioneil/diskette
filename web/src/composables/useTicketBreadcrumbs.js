@@ -9,7 +9,8 @@ import { useFormat } from '@/composables/useFormat.js';
 import { useSprints } from '@/composables/useSprints.js';
 import { useTicketRoute } from '@/composables/useTicketRoute.js';
 
-// The keys of the first row of the epic and sprint menus, which go to the epic or the board instead of choosing it.
+// The keys of the first row of the epic and sprint menus, which go to the epic or the board instead of choosing it. The
+// board row is listed only for the active sprint.
 const OPEN = '#open';
 const BOARD = '#board';
 
@@ -37,16 +38,16 @@ const FIELD = { epic: 'parent', sprint: 'sprint', type: 'type' };
  *   flushStep: () => void,
  *   open: (crumb: 'epic' | 'sprint' | 'type') => void,
  * }} Whether the ticket is an epic, the code, accessible name and link of the epic and of the sprint (the code is empty
- *   and the link null while unset), the accessible name of the type, the items of the epic menu and of the sprint menu
+ *   and the link null while unset), the accessible name of the type, where the sprint's link goes (the board for the active sprint, Planning for any other), the items of the epic menu and of the sprint menu
  *   (each null for an epic) and of the type menu, and the function that applies a menu choice (pick(crumb, key)): Open
- *   goes to the epic, Show goes to the board filtered by the sprint, and any other key is saved as the parent, the
+ *   goes to the epic, Show goes to the board, and any other key is saved as the parent, the
  *   sprint or the type, the function that saves an arrow step of the type, the function that flushes a pending step, and
  *   the function that opens a crumb's menu, which does nothing until its chip mounts, after scrolling the chip into
  *   view.
  */
 export const useTicketBreadcrumbs = (ticket, writes, chips = {}) => {
   const { tickets } = useBoard();
-  const { sprints, loadSprints } = useSprints();
+  const { sprints, active, loadSprints } = useSprints();
   const { open: openTicket } = useTicketRoute();
   const { epicItems, sprintItems, typeItems } = useFieldMenus();
   const { cap } = useFormat();
@@ -56,7 +57,7 @@ export const useTicketBreadcrumbs = (ticket, writes, chips = {}) => {
   loadSprints();
 
   const isEpic = computed(() => ticket().type === 'epic');
-  const boardLink = (code) => `/board?sprint[0]=${code}`;
+  const isActive = (code) => !!code && code === active.value?.code;
 
   const epic = computed(() => {
     const code = ticket().parent || '';
@@ -71,7 +72,11 @@ export const useTicketBreadcrumbs = (ticket, writes, chips = {}) => {
     const code = ticket().sprint || '';
     if (!code) return { code, label: 'Sprint: none', link: null };
     const name = sprints.value.find((s) => s.code === code)?.name;
-    return { code, label: `Sprint: ${name ? `${code}, ${name}` : code}`, link: boardLink(code) };
+    return {
+      code,
+      label: `Sprint: ${name ? `${code}, ${name}` : code}`,
+      link: isActive(code) ? '/board' : '/planning',
+    };
   });
 
   const menus = computed(() => {
@@ -79,7 +84,7 @@ export const useTicketBreadcrumbs = (ticket, writes, chips = {}) => {
     const openEpic = t.parent
       ? [{ key: OPEN, label: `Open ${t.parent}`, icon: IconExternalLink, role: 'menuitem' }]
       : [];
-    const showSprint = t.sprint
+    const showSprint = isActive(t.sprint)
       ? [{ key: BOARD, label: `Show ${t.sprint} on the board`, icon: IconColumns3, role: 'menuitem' }]
       : [];
     return {
@@ -91,7 +96,7 @@ export const useTicketBreadcrumbs = (ticket, writes, chips = {}) => {
 
   const pick = (crumb, key) => {
     if (key === OPEN) openTicket(ticket().parent);
-    else if (key === BOARD) router.push(boardLink(ticket().sprint));
+    else if (key === BOARD) router.push('/board');
     else save.pick(FIELD[crumb], key);
   };
 

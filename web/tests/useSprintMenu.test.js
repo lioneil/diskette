@@ -45,15 +45,18 @@ describe('the sprint menu', () => {
     }),
   );
 
-  it('offers a writer Edit, Start on a planned sprint, Show its tickets and Copy code', async () => {
+  it('offers a writer Edit, Start on a planned sprint and Copy code', async () => {
     const { menu } = await load({ sprints: [next] });
-    expect(keys(menu(next))).toEqual(['edit', 'start', 'filter', 'copy']);
-    expect(menu(next).items.value.map((i) => i.label)).toEqual([
-      'Edit',
-      'Start',
-      'Show its tickets on the board',
-      'Copy code',
-    ]);
+    expect(keys(menu(next))).toEqual(['edit', 'start', 'copy']);
+    expect(menu(next).items.value.map((i) => i.label)).toEqual(['Edit', 'Start', 'Copy code']);
+  });
+
+  it('offers Show its tickets on the board only on the active card', async () => {
+    const { menu } = await load();
+    expect(keys(menu(now))).toContain('board');
+    expect(menu(now).items.value.find((i) => i.key === 'board').label).toBe('Show its tickets on the board');
+    expect(keys(menu(next))).not.toContain('board');
+    expect(keys(menu(old))).not.toContain('board');
   });
 
   it('disables Start, with its reason, for a sprint with no start that ends before today', async () => {
@@ -65,8 +68,8 @@ describe('the sprint menu', () => {
 
   it('leaves Start off an active and a closed sprint, and Complete off every sprint', async () => {
     const { menu } = await load();
-    expect(keys(menu(now))).toEqual(['edit', 'filter', 'copy']);
-    expect(keys(menu(old))).toEqual(['edit', 'filter', 'copy']);
+    expect(keys(menu(now))).toEqual(['edit', 'board', 'copy']);
+    expect(keys(menu(old))).toEqual(['edit', 'copy']);
   });
 
   it('disables Start, with its reason, while another sprint is active', async () => {
@@ -75,9 +78,10 @@ describe('the sprint menu', () => {
     expect(start).toMatchObject({ disabled: true, hint: 'Complete SPRINT-0002 first' });
   });
 
-  it('offers a reader only Show its tickets and Copy code', async () => {
+  it('offers a reader only Copy code, and Show its tickets on the active card', async () => {
     const { menu } = await load({ canWrite: false });
-    expect(keys(menu(next))).toEqual(['filter', 'copy']);
+    expect(keys(menu(next))).toEqual(['copy']);
+    expect(keys(menu(now))).toEqual(['board', 'copy']);
   });
 
   it('copies the code', async () => {
@@ -87,11 +91,9 @@ describe('the sprint menu', () => {
     expect(navigator.clipboard.writeText).toHaveBeenCalledWith('SPRINT-0003');
   });
 
-  it('filters the board to the sprint and goes there', async () => {
+  it('goes to the board for Show', async () => {
     const { menu } = await load();
-    menu(next).pick('filter');
-    const { useBoardView } = await import('@/composables/useBoardView.js');
-    expect(useBoardView().filters.sprint).toEqual(['SPRINT-0003']);
+    menu(now).pick('board');
     expect(push).toHaveBeenCalledWith('/board');
   });
 

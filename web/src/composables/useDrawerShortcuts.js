@@ -2,6 +2,7 @@ import { nextTick, onScopeDispose, toValue } from 'vue';
 import { useBoard } from '@/composables/useBoard.js';
 import { useDrawerCollapse } from '@/composables/useDrawerCollapse.js';
 import { useBoardEpics } from '@/composables/useBoardEpics.js';
+import { useBoardSprint } from '@/composables/useBoardSprint.js';
 import { useBoardView } from '@/composables/useBoardView.js';
 import { useMeta } from '@/composables/useMeta.js';
 import { useNewTicketModal } from '@/composables/useNewTicketModal.js';
@@ -47,6 +48,7 @@ export const useDrawerShortcuts = ({
   const { tickets } = useBoard();
   const { viewColumns } = useBoardView();
   const { isOnBoard } = useBoardEpics();
+  const { isInScope } = useBoardSprint();
   const { canWrite } = useMeta();
   const { isUsingSprints } = useSprintsSetting();
   const { isAnyOpen } = useOverlay();
@@ -56,14 +58,17 @@ export const useDrawerShortcuts = ({
   const { expand } = useDrawerCollapse();
 
   // The ticket before (by -1) or after (by 1) the open one in its column, in the order the board shows them, or in
-  // the board's own order when a filter hides the open ticket. Epics the board hides are skipped, except the open one.
+  // the board's own order when a filter hides the open ticket. Epics the board hides and tickets outside the active
+  // sprint are skipped, except the open one.
   // It stops at the ends of the column.
   const step = (by) => {
     const t = toValue(ticket);
     const shown = viewColumns.value.find((c) => c.name === t.column)?.tickets.map((x) => x.code) ?? [];
     const lane = shown.includes(t.code)
       ? shown
-      : tickets.value.filter((x) => x.column === t.column && (x.code === t.code || isOnBoard(x))).map((x) => x.code);
+      : tickets.value
+          .filter((x) => x.column === t.column && (x.code === t.code || (isOnBoard(x) && isInScope(x))))
+          .map((x) => x.code);
     const at = lane.indexOf(t.code);
     if (at < 0) return;
     const next = lane[at + by];
