@@ -43,6 +43,7 @@ func (s *Service) Tickets(q index.Query) ([]api.Ticket, error) {
 		tickets = []api.Ticket{}
 	}
 	for i := range tickets {
+		tickets[i].Cover = cover(tickets[i].Body)
 		tickets[i].Body = ""
 		docs, err := s.docsOf(tickets[i])
 		if err != nil {

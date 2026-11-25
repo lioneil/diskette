@@ -237,5 +237,6 @@ func (s *Service) Show(code string) (api.Detail, error) {
 		return api.Detail{}, err
 	}
 	t.DocCount, t.CommentCount = len(docs), len(comments)
+	t.Cover = cover(t.Body)
 	return api.Detail{Ticket: t, Links: links, Docs: docs, Comments: comments}, nil
 }

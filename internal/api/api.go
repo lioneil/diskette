@@ -27,6 +27,10 @@ type Ticket struct {
 	// show fill them; the index does not.
 	CommentCount int `json:"comment_count,omitempty"`
 	DocCount     int `json:"doc_count,omitempty"`
+
+	// Cover is the source of the first image in the body, as written there, relative to the ticket file unless it is
+	// a URL. Listings and show fill it; the index does not.
+	Cover string `json:"cover,omitempty"`
 }
 
 // Error is an error a user can act on. Hash and Content are set on a conflict over a ticket's or a sprint's file in the

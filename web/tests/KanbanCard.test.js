@@ -165,6 +165,43 @@ describe('KanbanCard context menu gestures', () => {
   });
 });
 
+describe('KanbanCard cover', () => {
+  afterEach(() => {
+    app?.unmount();
+    root?.remove();
+  });
+
+  const path = 'docs/dev/todo/T-1/T-1-ticket-a-title.md';
+
+  it('shows no cover for a ticket without an image', async () => {
+    await mount(ticket({ type: 'task', path }));
+    expect(root.querySelector('.kanban-card-cover')).toBeNull();
+  });
+
+  it('loads a relative image from the project files, resolved against the ticket file', async () => {
+    await mount(ticket({ type: 'task', path, cover: 'assets/mock up.png' }));
+    const img = root.querySelector('.kanban-card-cover');
+    expect(img.getAttribute('src')).toBe('/files/docs/dev/todo/T-1/assets/mock%20up.png');
+    expect(img.getAttribute('alt')).toBe('');
+  });
+
+  it('loads an https image as it is and refuses any other scheme', async () => {
+    await mount(ticket({ type: 'task', path, cover: 'https://example.com/a.png' }));
+    expect(root.querySelector('.kanban-card-cover').getAttribute('src')).toBe('https://example.com/a.png');
+    app.unmount();
+    root.remove();
+    await mount(ticket({ type: 'task', path, cover: 'javascript:alert(1)' }));
+    expect(root.querySelector('.kanban-card-cover')).toBeNull();
+  });
+
+  it('drops a cover that fails to load', async () => {
+    await mount(ticket({ type: 'task', path, cover: 'missing.png' }));
+    root.querySelector('.kanban-card-cover').dispatchEvent(new Event('error'));
+    await nextTick();
+    expect(root.querySelector('.kanban-card-cover')).toBeNull();
+  });
+});
+
 describe('KanbanCard sprint code', () => {
   afterEach(() => {
     app?.unmount();

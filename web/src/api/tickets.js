@@ -26,6 +26,7 @@ import { json, send } from '@/api/client.js';
  * @property {string} [body] - The ticket file's text after the front matter.
  * @property {number} [comment_count] - The number of comments.
  * @property {number} [doc_count] - The number of documents.
+ * @property {string} [cover] - The source of the first image in the body, as written there.
  */
 
 /**

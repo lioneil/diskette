@@ -1,6 +1,7 @@
 <script setup>
 /**
- * A ticket's card in a lane: its type, code, points, title, labels, sprint, counts and assignee, linking to the ticket.
+ * A ticket's card in a lane: the first image in its body as a cover, its type, code, points, title, labels, sprint,
+ * counts and assignee, linking to the ticket.
  * It opens the ticket's menu by a right click, the Menu key, Shift+F10 or a long press, and keeps a ring while that
  * menu is open.
  */
@@ -26,6 +27,7 @@ import { useFormat } from '@/composables/useFormat.js';
 import { useLongPress } from '@/composables/useLongPress.js';
 import { useSprintsSetting } from '@/composables/useSprintsSetting.js';
 import { useTicketContextMenu } from '@/composables/useTicketContextMenu.js';
+import { useTicketCover } from '@/composables/useTicketCover.js';
 import { useTicketRoute } from '@/composables/useTicketRoute.js';
 
 const props = defineProps({
@@ -47,6 +49,7 @@ const longPress = useLongPress((point) => menuFor(props.ticket.code).show(elemen
 const selected = computed(() => code.value === props.ticket.code);
 /** The ticket's points as a phrase, "1 point" or "3 points", for the badge's tooltip and the card's name. */
 const pointsLabel = computed(() => count(props.ticket.points, 'point'));
+const { cover, onError: onCoverError } = useTicketCover(() => props.ticket);
 </script>
 
 <template>
@@ -70,6 +73,15 @@ const pointsLabel = computed(() => count(props.ticket.points, 'point'));
       @contextmenu.capture="longPress.onContextmenuCapture"
     >
       <Flex direction="column" gap="small">
+        <img
+          v-if="cover"
+          :src="cover"
+          alt=""
+          loading="lazy"
+          draggable="false"
+          class="kanban-card-cover"
+          @error="onCoverError"
+        />
         <Flex align="center" justify="space-between" gap="small" class="kanban-card-top">
           <Flex tag="span" align="center" gap="small">
             <TypeGlyph :ticket-type="ticket.type" />
@@ -159,6 +171,18 @@ const pointsLabel = computed(() => count(props.ticket.points, 'point'));
 .kanban-card-meta {
   --priority-size: 14px;
   white-space: nowrap;
+}
+
+/* The cover reaches the card's top, left and right edges past its padding, keeps its shape up to a fixed height and is
+   cropped past it. Its top corners follow the card's, inside the card's 1px border. */
+.kanban-card-cover {
+  display: block;
+  width: calc(100% + 24px);
+  max-width: none;
+  max-height: 160px;
+  margin: -10px -12px 0;
+  object-fit: cover;
+  border-radius: calc(var(--radius-sm) - 1px) calc(var(--radius-sm) - 1px) 0 0;
 }
 
 .kanban-card-title {

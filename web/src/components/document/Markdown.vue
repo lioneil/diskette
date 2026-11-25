@@ -150,6 +150,7 @@ const { onClick } = useMarkdown(props, host);
 .markdown :deep(img) {
   max-width: 100%;
   height: auto;
+  border-radius: var(--radius-sm);
 }
 .markdown :deep(.markdown-diagram) {
   text-align: center;
