@@ -5,20 +5,28 @@ describe('makeItemsProps', () => {
   it('declares the shared props with a title and a value key', () => {
     const props = makeItemsProps();
     expect(Object.keys(props)).toEqual(['items', 'itemTitle', 'itemValue']);
-    expect(props.items.required).toBe(true);
+    expect(props.items.required).toBeUndefined();
+    expect(props.items.default()).toEqual([]);
     expect(props.itemTitle.default).toBe('title');
     expect(props.itemValue.default).toBe('value');
   });
 
-  it('changes only the default an override names', () => {
-    const props = makeItemsProps({ itemValue: { default: 'code' } });
-    expect(props.itemValue.default).toBe('code');
+  it('sets the defaults it is given by name', () => {
+    const props = makeItemsProps({ itemTitle: 'label', itemValue: 'key' });
+    expect(props.itemTitle.default).toBe('label');
+    expect(props.itemValue.default).toBe('key');
+    expect(props.itemTitle.type).toBe(String);
     expect(props.itemValue.type).toBe(String);
-    expect(props.itemTitle.default).toBe('title');
   });
 
-  it('keeps items required unless the override says otherwise', () => {
-    expect(makeItemsProps({ items: { type: Array } }).items.required).toBe(true);
-    expect(makeItemsProps({ items: { type: Array, required: false } }).items.required).toBe(false);
+  it('takes a typed items default', () => {
+    const props = makeItemsProps({ items: () => null });
+    expect(props.items.default()).toBeNull();
+    expect(props.items.type).toBe(Array);
+  });
+
+  it('leaves the next call at the shared defaults', () => {
+    makeItemsProps({ itemValue: 'code' });
+    expect(makeItemsProps().itemValue.default).toBe('value');
   });
 });

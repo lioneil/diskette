@@ -12,11 +12,11 @@ import { makeItemsProps } from '@/props/makeItemsProps.js';
 const props = defineProps({
   ...makeItemsProps({
     /** The rows of the menu, and the separators between them. */
-    items: { type: /** @type {import('vue').PropType<import('@/composables/useDropMenu.js').MenuItem[]>} */ (Array) },
+    items: () => /** @type {import('@/composables/useDropMenu.js').MenuItem[]} */ ([]),
     /** The key of an item that holds its label. */
-    itemTitle: { default: 'label' },
+    itemTitle: 'label',
     /** The key of an item that identifies it, which a pick is emitted with. */
-    itemValue: { default: 'key' },
+    itemValue: 'key',
   }),
 });
 

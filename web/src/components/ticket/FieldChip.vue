@@ -23,15 +23,11 @@ const props = defineProps({
   ...makeVariantProps({ variant: 'outline' }),
   ...makeItemsProps({
     /** The menu's items; the chip opens a popover instead when there are none. */
-    items: {
-      type: /** @type {import('vue').PropType<import('@/composables/useDropMenu.js').MenuItem[] | null>} */ (Array),
-      required: false,
-      default: null,
-    },
+    items: () => /** @type {import('@/composables/useDropMenu.js').MenuItem[] | null} */ (null),
     /** The key of an item that holds its label. */
-    itemTitle: { default: 'label' },
+    itemTitle: 'label',
     /** The key of an item that identifies it. */
-    itemValue: { default: 'key' },
+    itemValue: 'key',
   }),
   /** The field the chip shows; the chip carries it as `data-field`. */
   field: { type: String, required: true },

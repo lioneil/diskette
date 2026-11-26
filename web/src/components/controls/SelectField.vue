@@ -23,11 +23,11 @@ const props = defineProps({
   ...makeControlProps(),
   ...makeItemsProps({
     /** The menu's items. */
-    items: { type: /** @type {import('vue').PropType<import('@/composables/useDropMenu.js').MenuItem[]>} */ (Array) },
+    items: () => /** @type {import('@/composables/useDropMenu.js').MenuItem[]} */ ([]),
     /** The key of an item that holds its label. */
-    itemTitle: { default: 'label' },
+    itemTitle: 'label',
     /** The key of an item that identifies it. */
-    itemValue: { default: 'key' },
+    itemValue: 'key',
   }),
   /** The chosen value's text, drawn in the button. */
   value: { type: String, default: '' },

@@ -9,11 +9,11 @@ import { makeItemsProps } from '@/props/makeItemsProps.js';
 const props = defineProps({
   ...makeItemsProps({
     /** The ticket's comments, replies included. */
-    items: { type: /** @type {import('vue').PropType<import('@/api/tickets.js').Comment[]>} */ (Array) },
+    items: () => /** @type {import('@/api/tickets.js').Comment[]} */ ([]),
     /** The key of a comment that holds its text. */
-    itemTitle: { default: 'body' },
+    itemTitle: 'body',
     /** The key of a comment that identifies it. */
-    itemValue: { default: 'id' },
+    itemValue: 'id',
   }),
   /** The code of the ticket the comments belong to. */
   code: { type: String, required: true },
