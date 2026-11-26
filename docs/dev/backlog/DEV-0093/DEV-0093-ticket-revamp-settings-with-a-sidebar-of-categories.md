@@ -5,9 +5,10 @@ priority: Medium
 reporter: lioneil
 points: 5
 created: 2026-11-03T10:18:40+08:00
-updated: 2026-11-03T10:18:40+08:00
+updated: 2026-11-26T19:45:04+08:00
 links: {relates: [DEV-0057]}
-rank: 66560
+rank: 21415
+sprint: SPRINT-0007
 ---
 
 Revamp the Settings UI with a sidebar of topics: Appearance, Board and This board today, each a category that shows its own settings beside the list, so Settings stays easy to scan as more settings are added.

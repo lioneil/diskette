@@ -6,10 +6,9 @@ reporter: lioneil
 labels: [docs, v1]
 parent: DEV-0173
 created: 2026-11-02T21:40:08+08:00
-updated: 2026-11-26T19:25:10+08:00
+updated: 2026-11-26T19:45:03+08:00
 points: 3
 rank: 24471
-sprint: SPRINT-0007
 ---
 
 Rewrite the README so a visitor to the repository learns what Diskette is, how to install it and how to start using it, as part of the branding epic. Requested by the user on 2026-11-02. Today the README is 18 lines: a two-sentence description, two build commands and a note on why Diskette is written in Go. It has no install steps, no quick start, no sight of the board, no word on the CLI or how to connect an AI agent over MCP, and its description names a wiki and an AI chat that the board does not have yet.

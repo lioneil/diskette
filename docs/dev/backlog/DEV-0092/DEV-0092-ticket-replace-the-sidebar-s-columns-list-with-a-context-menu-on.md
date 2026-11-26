@@ -3,11 +3,12 @@ title: Replace the sidebar's Columns list with a context menu on each lane
 type: feature
 priority: Medium
 reporter: lioneil
-points: 5
+points: 3
 created: 2026-11-03T08:38:48+08:00
-updated: 2026-11-20T22:53:36+08:00
+updated: 2026-11-26T19:45:04+08:00
 links: {blocks: [DEV-0182], relates: [DEV-0037, DEV-0057]}
-rank: 65536
+rank: 21422
+sprint: SPRINT-0007
 ---
 
 Remove the sidebar's Columns section and give each board lane a context menu instead, holding the lane's actions: Collapse other lanes (Show every lane when the lane already stands alone), Collapse or Expand the lane, and New ticket in the lane.
@@ -26,7 +27,7 @@ As someone working the board, I want to right-click a lane and collapse the othe
 
 ### Acceptance Criteria
 
-1. [ ] The sidebar no longer has a Columns section; its Views list (Board with its count, Planning), Later and the identity button are unchanged.
+1. [x] The sidebar no longer has a Columns section; its Views list (Board with its count, Planning), Later and the identity button are unchanged. Done by DEV-0184 on 2026-11-21, so this ticket dropped from 5 to 3 points on 2026-11-26.
 2. [ ] **Given** a lane, **when** the user right-clicks its head or its empty body, or clicks the lane's "Lane actions" button in its head, or focuses a control in the lane head and presses the Menu key or Shift+F10, **then** the lane's menu opens with focus on its first item: at the pointer for a right click, under the button otherwise.
 3. [ ] The menu holds, in this order: Collapse other lanes, Collapse lane, a separator, New ticket. When the lane is the only one open, the first item reads "Show every lane"; when the lane is collapsed, the second reads "Expand lane".
 4. [ ] Collapse other lanes does what the sidebar's column link did: every other lane collapses, and the lane scrolls to the left edge of the board. Show every lane expands them all. Both are remembered per project folder as collapsed lanes are today.

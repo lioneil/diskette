@@ -1,0 +1,103 @@
+---
+title: Draw the Diskette logo and favicons
+type: feature
+priority: Medium
+assignee: lioneil
+reporter: lioneil
+labels: [web]
+points: 5
+parent: DEV-0069
+created: 2026-11-26T19:44:39+08:00
+updated: 2026-11-26T19:45:03+08:00
+links: {blocks: [DEV-0204]}
+sprint: SPRINT-0007
+rank: 19750
+---
+
+### Goal
+
+**As someone who opens the board or the repository**, _I want Diskette to have its own mark in the browser tab, the app bar and the README_, **so that** _I can find its tab among the others and recognise the project at a glance_.
+
+### Need / Pain / Gain
+
+Diskette has no logo. `web/index.html` sets only the `<title>` and links no icon, so the tab shows the browser's blank page icon. `web/public/` holds only fonts. The app bar's `Brand.vue` shows the project's name in the serif face beside `TicketKeyBadge`, with nothing that says Diskette. The server already serves any file at the root of the web build, revalidated on each load (`asset` in `internal/httpserver/assets.go`, with `/favicon.svg` in `assets_test.go`), so the icons need files and links only. The user wants the branding in place before the repository goes public (DEV-0189).
+
+### Business Value
+
+The project gets a recognisable identity for the public launch: the tab, the app bar, the README header and the release page all show the same mark, and DEV-0069's About page and the tray icons build on it.
+
+### Acceptance Criteria
+
+1. [ ] A static mockup page shows three directions for the mark, each in light and dark, at 16, 32 and 128 px, and in the app bar beside a project name. The user picks one, and rounds of changes follow until the user approves the mark.
+2. [ ] The approved mark ships as SVG in two forms, the mark alone and the mark with the word Diskette, each in a light and a dark version, in a new `assets/brand/` folder at the repository root, where the README and DEV-0069's About page read them.
+3. [ ] The tab icon is `/favicon.svg`, whose colors follow `prefers-color-scheme` inside the file so it reads on light and dark tab strips, with `/favicon.ico` (16, 32 and 48 px) for browsers without SVG icons and `/apple-touch-icon.png` (180 px). The three files are in `web/public/`, and `web/index.html` links all three.
+4. [ ] The app bar's brand shows the mark before the project name, at the height of the name's text, in the theme's colors. The brand link's accessible name is unchanged, and the mark is decorative (`aria-hidden="true"`).
+5. [ ] Every mark keeps a contrast of at least 3:1 against the app bar and the README's background in both themes.
+
+### Feature checklist
+
+#### Settings entry
+
+N/A: the mark follows the theme and has nothing to set.
+
+#### Keyboard shortcut
+
+N/A: nothing new to run.
+
+#### Context menu entry
+
+N/A: no new action.
+
+#### Keyboard navigation
+
+Unchanged: the brand stays one link and one Tab stop.
+
+#### Accessibility
+
+The mark in the app bar is decorative, so the brand link keeps its name, the project's name and ticket key. The SVG favicon switches colors with `prefers-color-scheme`. The marks meet 3:1 against their backgrounds in both themes. Nothing moves, so reduced motion needs nothing.
+
+#### Components and styling
+
+New: `BrandMark.vue` in `components/brand/`, the mark as an inline SVG whose colors come from the theme's tokens, used by `Brand.vue`. Reused: `Brand.vue`, `Flex`, `TicketKeyBadge`. The user approves the mark from the static mockup page before any file ships.
+
+#### Responsive layout
+
+At 1440 px the app bar shows the mark and the project name. At 390 px `Brand.vue` is hidden today, and stays hidden unless the approved mockup shows the mark alone there. The tab icon is the same at every width.
+
+#### Read-only board
+
+Unchanged: a viewer without write access sees the same mark.
+
+#### Empty, loading and error states
+
+The tab icon shows from the first paint. `Brand.vue` renders nothing until the project's details load, as today, and then shows the mark with the name.
+
+#### Live updates
+
+N/A: the mark is static.
+
+#### CLI, MCP and API parity
+
+N/A: the mark is a browser and README asset. The server serves the icon files from the web build with no new route.
+
+#### Bulk operations
+
+N/A: no action on tickets.
+
+#### Documentation
+
+DEV-0084's README rewrite shows the wordmark at its top, light or dark with GitHub's theme. The About page of DEV-0069 credits the mark's author.
+
+### Out of Scope
+
+- The system tray icons, drawn from the approved mark in DEV-0204.
+- The About page, help center entries and wiki pages, the rest of DEV-0069.
+- A web app manifest and install icons.
+- Color in the CLI's output (DEV-0091).
+
+### Additional information
+
+- Source: the user's list on 2026-11-26 of what must ship before going public: bulk operations, Diskette branding (logos, favicons, system tray icons) and the Settings revamp.
+- Design: the static mockup page of AC 1, approved by the user before the build.
+- Related: DEV-0069 (epic), DEV-0084 (README), DEV-0189 (going public).
+- Open questions: none.

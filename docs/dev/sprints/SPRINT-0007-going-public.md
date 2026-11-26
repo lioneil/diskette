@@ -7,6 +7,6 @@ end: 2026-12-06
 
 ## Goal
 
-Release as v0.1.0 with a license, CI on Linux, macOS and Windows, release builds with a version, an install script and a README a newcomer can follow; default the acting identity to the git user; write comments from the board; and chart the sprint's burndown and the velocity of past sprints.
+Get Diskette ready to go public: select several tickets on the board and the Planning page and move, archive, delete or retag them together; give Diskette its logo, favicons and system tray icons; revamp Settings with a sidebar of categories; sort each lane on its own from a lane menu; and paginate the Planning page's groups.
 
 ## Retro

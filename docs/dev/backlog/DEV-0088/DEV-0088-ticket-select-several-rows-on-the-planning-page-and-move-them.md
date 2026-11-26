@@ -7,9 +7,10 @@ labels: [web]
 points: 5
 parent: DEV-0017
 created: 2026-11-02T22:09:01+08:00
-updated: 2026-11-15T16:47:28+08:00
+updated: 2026-11-26T19:45:03+08:00
 links: {relates: [DEV-0089, DEV-0090, DEV-0053, DEV-0083, DEV-0085]}
 rank: 19960
+sprint: SPRINT-0007
 ---
 
 A writer selects several rows on the Planning page and moves them in one action: into a sprint or the Backlog, or to the top or bottom of their group. Requested by the user on 2026-11-02, who named the Planning page as the first place that needs bulk operations.

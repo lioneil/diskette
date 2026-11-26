@@ -6,11 +6,10 @@ reporter: lioneil
 points: 8
 parent: DEV-0017
 created: 2026-11-01T15:07:49+08:00
-updated: 2026-11-26T19:25:05+08:00
+updated: 2026-11-26T19:45:03+08:00
 rank: 24576
 labels: [v1]
 links: {blocks: [DEV-0056]}
-sprint: SPRINT-0007
 ---
 
 Show a burndown chart for the active sprint: the points remaining at the end of each day from its start to today, against an ideal line from the committed points to zero on its last day. The chart is on the Planning page's active sprint and, smaller, in the sprint chip's details. It is computed from the sprint file's scope lists and each ticket's `resolved` time.

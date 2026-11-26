@@ -5,11 +5,10 @@ priority: Low
 reporter: lioneil
 points: 3
 created: 2026-11-02T08:58:56+08:00
-updated: 2026-11-26T19:25:10+08:00
+updated: 2026-11-26T19:45:03+08:00
 rank: 24562
 parent: DEV-0173
 labels: [v1]
-sprint: SPRINT-0007
 ---
 
 `diskette init` writes a `.gitignore` inside the tickets folder (`docs/dev/.gitignore` by default) that ignores every ticket's `artifacts/`, `sdd/` and `progress/` folders at any depth, and diskette stops writing to the repository's root `.gitignore`. Requested by the user on 2026-11-02, and widened on 2026-11-05 after `diskette doc <CODE> progress` added its line back to the root `.gitignore` once the user had removed it.

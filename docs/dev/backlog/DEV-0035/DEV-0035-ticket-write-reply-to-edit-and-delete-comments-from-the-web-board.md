@@ -5,11 +5,10 @@ priority: Medium
 assignee: lioneil
 reporter: lioneil
 created: 2026-10-29T23:43:10+08:00
-updated: 2026-11-26T19:25:10+08:00
+updated: 2026-11-26T19:45:03+08:00
 rank: 24572
 labels: [v1]
 points: 8
-sprint: SPRINT-0007
 ---
 
 Let the web board post comments and replies, and let a comment's author edit or delete it, with the same operations added to the domain, the CLI and MCP.
