@@ -8,7 +8,7 @@
 
 ## Global constraints
 
-- Nothing on any page looks different. The only DOM changes allowed are the ones each task lists: `SettingsCard` gains a header element around its title and a body element with a column `Flex` inside, and `SprintGroup` gains a body element around its existing column `Flex`. Any other difference in an element, a class, a padding or a gap is a regression.
+- Nothing on any page looks different. The only DOM changes allowed are the ones each task lists: `SettingsCard` gains a header element around its title and a body element with a column `Flex` inside, and `SprintGroup` gains a body element around its existing column `Flex`. The moved elements also gain the parts' classes (`card-header`, `card-body`, `card-footer`), and the lane's foot gains `flex-justify-end`, which moves nothing since the foot is as tall as its buttons. Any other difference in an element, a class, a padding or a gap is a regression.
 - Source files, tests, comments and commit messages name no ticket code, phase, task, acceptance criterion or path under `docs/`. Write what the code does.
 - Commit subjects are Conventional Commits with no body unless a future reader needs one, and no trailer of any kind.
 - A new `Flex` that replaces markup with no gap passes `gap="none"`. No class, lint suppression or rule exception is added only to make lint pass.
@@ -28,7 +28,7 @@
   - Tests: `web/tests/makeLayoutProps.test.js` gains one case.
 - Modify: `CLAUDE.md`, Code grounding check 1: the factory list gains `makeTagProps` (`tag`) and reads `makeLayoutProps` (`tag` through `makeTagProps`, `gap`); the sentence on factories with no argument names `makeTagProps`, `makeLayoutProps` and `makeControlProps`.
 - Create: `web/src/components/containers/Card.vue`: a card, the bordered sheet with the card radius that every card on the board is built on.
-  - Props: `...makeTagProps()`, then `bgColor`, `border` and `rounded`, which no factory declares. Each restates the type `Sheet.vue` gives it, as `Toolbar.vue` restates `bgColor`: `bgColor` is `'surface' | 'surface-2' | 'bg' | 'sidebar' | 'primary-soft'`, default `'surface'`; `border` is `boolean | 't' | 'b' | 's' | 'e'` (`[Boolean, String]`), default `true`; `rounded` is Sheet's radius scale, `'none' | 'x-small' | 'icon-x-small' | 'control' | 'small' | 'button' | 'float' | 'default' | 'dialog' | 'x-large' | 'pill'`, default `'default'`. All four pass to the `Sheet`. The names are Vuetify's (`VCard` takes `tag`, `border` and `rounded`; `bgColor` is the board's name for a neutral fill).
+  - Props: `...makeTagProps()`, then `bgColor`, `border` and `rounded`, which no factory declares. Each restates the type `Sheet.vue` gives it, as `Toolbar.vue` restates `bgColor`: `bgColor` is `'surface' | 'surface-2' | 'bg' | 'sidebar' | 'primary-soft'`, default `'surface'`; `border` is `boolean | 't' | 'b' | 's' | 'e'` (`[Boolean, String]`), default `true`; `rounded` is Sheet's radius scale, `'none' | 'x-small' | 'icon-x-small' | 'control' | 'small' | 'button' | 'float' | 'default' | 'dialog' | 'x-large' | 'pill'`, default `'default'`. All four pass to the `Sheet`. Then `title`, `{ type: String, default: '' }`, `/** The title of the card, which the card draws in a \`CardHeader\` before its content. */`: with a title, `Card` draws `<CardHeader :id="titleId" :title="props.title" />` before its default slot, with `titleId` from `useId()`, and gives the slot `{ titleId }` (or `undefined` with no title), as `Modal.vue` draws `ModalHeader` from its `title` (added after the whole-ticket review, finding I1). The names are Vuetify's (`VCard` takes `tag`, `border` and `rounded`; `bgColor` is the board's name for a neutral fill).
   - Reuse: `Sheet.vue` draws the surface. `Modal.vue` is the family root it mirrors: a `Sheet` with fixed surface props and the parts in its default slot.
   - Tier and composition: a molecule shaped from the `Sheet` atom, in `containers/`. It renders no native element.
   - Classes: none. The `Sheet` gives the element its classes, and `Card` has no style of its own, so `local/no-unstyled-class` has nothing to check.
@@ -43,7 +43,7 @@
 
     ```css
     :where(.card-header) {
-      padding: 16px 18px 12px;
+      padding: var(--space-4) 18px var(--space-3);
     }
 
     .card-header-title {
@@ -53,7 +53,7 @@
 
     @media (max-width: 760px) {
       :where(.card-header) {
-        padding: 14px 14px 12px;
+        padding: 14px 14px var(--space-3);
       }
     }
     ```
@@ -69,11 +69,11 @@
 
     ```css
     :where(.card-body) {
-      padding: 0 18px 16px;
+      padding: 0 18px var(--space-4);
     }
 
     :where(.card-body:first-child) {
-      padding-top: 16px;
+      padding-top: var(--space-4);
     }
 
     @media (max-width: 760px) {
@@ -98,7 +98,7 @@
 
     ```css
     :where(.card-footer) {
-      padding: 0 18px 16px;
+      padding: 0 18px var(--space-4);
     }
 
     @media (max-width: 760px) {
@@ -110,7 +110,7 @@
 
   - Events and docs: no emits. A component JSDoc block that names the `Flex` options a card may pass.
   - Tests: `web/tests/Card.test.js`.
-- Modify: `web/src/components/settings/SettingsCard.vue`: the template becomes a `Card`, a `CardHeader` for the title and a `CardBody` for the slot. The `.settings-card-body` and `.settings-card-title` styles go, and with them the whole style block.
+- Modify: `web/src/components/settings/SettingsCard.vue`: the template becomes a `Card` with its `title`, which draws the `CardHeader`, and a `CardBody` for the slot, which passes on the `titleId` that `Card` gives it. The `.settings-card-body` and `.settings-card-title` styles go, and with them the whole style block and the component's own `useId`.
   - Reuse: `Card`, `CardHeader`, `CardBody`.
   - Tier and composition: a molecule of `Card`, its parts and a column `Flex` (`gap="default"`, the gap it has today), which keeps the slot's content a flex item: `ButtonGroup.vue` is `display: inline-flex`, and in a plain `Block` the Theme buttons would shrink to their content.
   - Classes: none left. `data-component="SettingsCard"` stays on the `Card`.
@@ -155,8 +155,8 @@ The factory and the four components, with their unit tests. Nothing uses the com
 - Produces: `makeTagProps(): { tag: { type: StringConstructor, default: 'div' } }`
 - Produces: `makeLayoutProps(): { tag: …, gap: { type: String, default: 'default' } }`, with `tag` from `makeTagProps()`
 
-- [ ] **Step 1: Write the tests.** In `web/tests/makeTagProps.test.js`: "declares tag", asserting `Object.keys(makeTagProps())` equals `['tag']`, `tag.type` is `String` and `tag.default` is `'div'`; "returns a fresh object each call", which sets `makeTagProps().tag = null` and asserts `makeTagProps().tag.default` is `'div'`. In `web/tests/makeLayoutProps.test.js`: "takes tag from makeTagProps", asserting `expect(makeLayoutProps().tag).toBe(makeTagProps().tag)`.
-- [ ] **Step 2: Run them, watch them fail.**
+- [x] **Step 1: Write the tests.** In `web/tests/makeTagProps.test.js`: "declares tag", asserting `Object.keys(makeTagProps())` equals `['tag']`, `tag.type` is `String` and `tag.default` is `'div'`; "returns a fresh object each call", which sets `makeTagProps().tag = null` and asserts `makeTagProps().tag.default` is `'div'`. In `web/tests/makeLayoutProps.test.js`: "takes tag from makeTagProps", asserting `expect(makeLayoutProps().tag).toBe(makeTagProps().tag)`.
+- [x] **Step 2: Run them, watch them fail.**
 
   ```
   cd /storage/development/lioneil/diskette/web
@@ -164,9 +164,9 @@ The factory and the four components, with their unit tests. Nothing uses the com
   ```
 
   With `makeTagProps.js` written first, in the shape of `makeLayoutProps.js` (a module constant, a JSDoc block, an arrow that returns a spread copy), expect "takes tag from makeTagProps" to fail on `toBe`, since `makeLayoutProps` still has its own `tag`; a missing-module error does not count. Show "returns a fresh object each call" can fail by making `makeTagProps` return `tagProps` itself, running it, and restoring the spread.
-- [ ] **Step 3: Implement.** `makeLayoutProps.js` drops its own `tag` and returns `{ ...makeTagProps(), ...layoutProps }`. Edit CLAUDE.md check 1: the factory list gains `makeTagProps` (`tag`) and reads `makeLayoutProps` (`tag` through `makeTagProps`, `gap`), and the sentence on factories with no argument names `makeTagProps`, `makeLayoutProps` and `makeControlProps`.
-- [ ] **Step 4: Run them, watch them pass.** The same command, then `npm run lint:js` for `local/props-shape`.
-- [ ] **Step 5: Commit.** `feat(web): add makeTagProps and spread it in makeLayoutProps`
+- [x] **Step 3: Implement.** `makeLayoutProps.js` drops its own `tag` and returns `{ ...makeTagProps(), ...layoutProps }`. Edit CLAUDE.md check 1: the factory list gains `makeTagProps` (`tag`) and reads `makeLayoutProps` (`tag` through `makeTagProps`, `gap`), and the sentence on factories with no argument names `makeTagProps`, `makeLayoutProps` and `makeControlProps`.
+- [x] **Step 4: Run them, watch them pass.** The same command, then `npm run lint:js` for `local/props-shape`.
+- [x] **Step 5: Commit.** `feat(web): add makeTagProps and spread it in makeLayoutProps`
 
 ### Task 2: Card, CardHeader, CardBody and CardFooter
 
@@ -191,7 +191,7 @@ The factory and the four components, with their unit tests. Nothing uses the com
 - Produces: `CardBody` prop `tag` (`'div'`); default slot.
 - Produces: `CardFooter`, no props; default slot.
 
-- [ ] **Step 1: Write the tests** in `web/tests/Card.test.js`, mounting with `createApp` and `h` into a happy-dom host as `web/tests/Modal.test.js` does:
+- [x] **Step 1: Write the tests** in `web/tests/Card.test.js`, mounting with `createApp` and `h` into a happy-dom host as `web/tests/Modal.test.js` does:
   - "draws a bordered sheet with the card radius": a bare `Card` renders a `div` whose classes include `sheet`, `sheet-bg-color-surface`, `sheet-border` and `sheet-rounded-default`.
   - "passes its surface props to the sheet": `{ tag: 'aside', bgColor: 'surface-2', border: false, rounded: 'none' }` renders an `aside` with `sheet-bg-color-surface-2`, no `sheet-border` and no class starting `sheet-rounded-`; `{ border: 'b' }` renders `sheet-border-bottom`.
   - "gives its attributes to the sheet's element": `aria-label`, `data-group` and `class` reach the `div`.
@@ -199,28 +199,28 @@ The factory and the four components, with their unit tests. Nothing uses the com
   - "lines its header up on the center with a small gap, unless the card says otherwise": a bare `CardHeader` has `flex-align-center`, `flex-row` and `flex-gap-small`; `{ align: 'start', direction: 'column', gap: 'default' }` gives `flex-align-start`, `flex-column`, `flex-gap-default` and none of the three defaults.
   - "renders the body in the element it is given": `CardBody` with `tag: 'form'` renders `form.card-body` holding the slot.
   - "ends the footer's items at the end": a bare `CardFooter` has `card-footer` and `flex-justify-end`; `{ direction: 'column', gap: 'x-small' }` gives `flex-column` and `flex-gap-x-small`.
-- [ ] **Step 2: Run them.**
+- [x] **Step 2: Run them.**
 
   ```
   npx vitest run tests/Card.test.js
   ```
 
   Show the breaking cases can fail: with the components written, give `Card`'s `Sheet` a literal `border` in place of `:border="props.border"`, and add `defineOptions({ inheritAttrs: false })` to `CardHeader`; run, see "passes its surface props to the sheet" and the `CardHeader` alignment case fail, and restore both files.
-- [ ] **Step 3: Implement** the four components as the Code grounding gives them: `Card` in the shape of `Modal.vue`'s `Sheet` with its props bound, `CardHeader` in the shape of `ModalHeader.vue`, `CardBody` in the shape of `ModalBody.vue`, `CardFooter` in the shape of `ModalFooter.vue`, each with the styles listed there.
-- [ ] **Step 4: Run them, watch them pass,** then lint the new files:
+- [x] **Step 3: Implement** the four components as the Code grounding gives them: `Card` in the shape of `Modal.vue`'s `Sheet` with its props bound, `CardHeader` in the shape of `ModalHeader.vue`, `CardBody` in the shape of `ModalBody.vue`, `CardFooter` in the shape of `ModalFooter.vue`, each with the styles listed there.
+- [x] **Step 4: Run them, watch them pass,** then lint the new files:
 
   ```
   npx vitest run tests/Card.test.js
   npm run lint
   ```
 
-- [ ] **Step 5: Commit.** `feat(web): add the Card, CardHeader, CardBody and CardFooter containers`
+- [x] **Step 5: Commit.** `feat(web): add the Card, CardHeader, CardBody and CardFooter containers`
 
 ### Testing
 
-- [ ] **Unit** · `web/tests/makeTagProps.test.js`: declares `tag`, fresh object each call. `web/tests/makeLayoutProps.test.js`: `tag` is `makeTagProps().tag`. `web/tests/Card.test.js`: the seven cases in Task 2.
-- [ ] **Feature** · N/A: no page uses the components until Phase 2.
-- [ ] **Verification** · Done when: the four components exist in `web/src/components/containers/` with JSDoc on their props and unit tests in `web/tests/`; `makeTagProps.js` declares `tag`, `makeLayoutProps` spreads it and CLAUDE.md check 1 names it. Run in `web/`:
+- [x] **Unit** · `web/tests/makeTagProps.test.js`: declares `tag`, fresh object each call. `web/tests/makeLayoutProps.test.js`: `tag` is `makeTagProps().tag`. `web/tests/Card.test.js`: the seven cases in Task 2.
+- [x] **Feature** · N/A: no page uses the components until Phase 2.
+- [x] **Verification** · Done when: the four components exist in `web/src/components/containers/` with JSDoc on their props and unit tests in `web/tests/`; `makeTagProps.js` declares `tag`, `makeLayoutProps` spreads it and CLAUDE.md check 1 names it. Run in `web/`:
 
   ```
   npm test
@@ -229,6 +229,8 @@ The factory and the four components, with their unit tests. Nothing uses the com
   ```
 
   Each exits 0.
+
+  *Verified 2026-11-26 at 9a00ba0: `npm test` 201 files, 2081 tests passed; `npm run lint` exit 0; `npm run lint:rules` 247 passed, 0 failed.*
 
 ##### Manual
 
@@ -253,7 +255,7 @@ Every bordered card on the board moves onto `Card` and its parts. Each task is o
 - Consumes: `Card` (`tag`, `bgColor`, `border`, `rounded`), `CardHeader` (`title`), `CardBody` (`tag`).
 - Produces: `SettingsCard` keeps its `title` prop and its default slot with `{ titleId }`, the title's id, or `undefined` with no title.
 
-- [ ] **Step 1: Implement.** The template becomes:
+- [x] **Step 1: Implement.** The template becomes:
 
   ```
   Card (data-component="SettingsCard")
@@ -264,14 +266,14 @@ Every bordered card on the board moves onto `Card` and its parts. Each task is o
   ```
 
   The `id` goes on the header, whose only text is the title, so `aria-labelledby="<titleId>"` on the Theme `ButtonGroup` still names it "Theme". Remove the style block. Update the component's JSDoc to say the card is a `Card` with a `CardHeader` for the title.
-- [ ] **Step 2: Update the tests** in `web/tests/SettingsModal.test.js`: `.settings-card-title` becomes `.card-header-title` (lines 62 and 203), and the Theme case expects the labelled element to have class `card-header` and text `Theme`.
-- [ ] **Step 3: Run them.**
+- [x] **Step 2: Update the tests** in `web/tests/SettingsModal.test.js`: `.settings-card-title` becomes `.card-header-title` (lines 62 and 203), and the Theme case expects the labelled element to have class `card-header` and text `Theme`.
+- [x] **Step 3: Run them.**
 
   ```
   npx vitest run tests/SettingsModal.test.js
   ```
 
-- [ ] **Step 4: Commit.** `refactor(web): build the Settings cards from Card`
+- [x] **Step 4: Commit.** `refactor(web): build the Settings cards from Card`
 
 Covered by: User Testing Guide steps 16 to 18.
 
@@ -291,7 +293,7 @@ Covered by: User Testing Guide steps 16 to 18.
 
 - Consumes: `Card` (`tag`, `bgColor`, `border`, `rounded`), `CardHeader` (`title`; `align`, `direction`, `gap` reach its `Flex`), `CardBody` (`tag`).
 
-- [ ] **Step 1: Implement.** `PlanningGroupHeader`'s root becomes `CardHeader align="start" class="planning-group-header"`, its children unchanged. `SprintGroup` and `BacklogGroup` change their `Sheet` to `Card tag="article"`, keeping every other attribute. `SprintGroup`'s body becomes:
+- [x] **Step 1: Implement.** `PlanningGroupHeader`'s root becomes `CardHeader align="start" class="planning-group-header"`, its children unchanged. `SprintGroup` and `BacklogGroup` change their `Sheet` to `Card tag="article"`, keeping every other attribute. `SprintGroup`'s body becomes:
 
   ```
   CardBody.sprint-group-body
@@ -302,13 +304,13 @@ Covered by: User Testing Guide steps 16 to 18.
   ```
 
   `PlanningMainWindow`'s skeleton `Sheet border rounded="default" class="planning-main-window-skeleton"` becomes `Card class="planning-main-window-skeleton"`. Remove the imports the change leaves unused.
-- [ ] **Step 2: Run the Planning suites.**
+- [x] **Step 2: Run the Planning suites.**
 
   ```
   npx vitest run tests/PlanningMainWindow.test.js tests/PlanningPage.test.js tests/PlanningRows.test.js tests/PlanningRow.test.js
   ```
 
-- [ ] **Step 3: Commit.** `refactor(web): build the Planning groups from Card`
+- [x] **Step 3: Commit.** `refactor(web): build the Planning groups from Card`
 
 Covered by: User Testing Guide steps 6 to 10.
 
@@ -326,14 +328,14 @@ Covered by: User Testing Guide steps 6 to 10.
 
 - Consumes: `Card` (`tag`, `bgColor`, `border`, `rounded`), `CardHeader` (default `align="center" gap="small"`), `CardBody` (`tag`).
 
-- [ ] **Step 1: Implement.** In `EpicsCard`, the `Sheet` becomes `Card` with the same `ref`, `tag`, `border`, `rounded`, `aria-label`, `aria-busy` and `class`; the `Block class="epics-card-scroll"` becomes `CardBody class="epics-card-scroll"`. In `EpicsHeader`, the root `Flex` becomes `CardHeader class="epics-header"`. Remove the imports the change leaves unused.
-- [ ] **Step 2: Run the Epics suites.**
+- [x] **Step 1: Implement.** In `EpicsCard`, the `Sheet` becomes `Card` with the same `ref`, `tag`, `border`, `rounded`, `aria-label`, `aria-busy` and `class`; the `Block class="epics-card-scroll"` becomes `CardBody class="epics-card-scroll"`. In `EpicsHeader`, the root `Flex` becomes `CardHeader class="epics-header"`. Remove the imports the change leaves unused.
+- [x] **Step 2: Run the Epics suites.**
 
   ```
   npx vitest run tests/EpicsCard.test.js tests/EpicsSheet.test.js tests/SearchHeader.test.js
   ```
 
-- [ ] **Step 3: Commit.** `refactor(web): build the Epics card from Card`
+- [x] **Step 3: Commit.** `refactor(web): build the Epics card from Card`
 
 Covered by: User Testing Guide steps 11 to 13.
 
@@ -350,7 +352,7 @@ Covered by: User Testing Guide steps 11 to 13.
 
 - Consumes: `Card` (`tag`, `bgColor`, `border`, `rounded`), `CardHeader` (`align`, `direction`, `gap` reach its `Flex`), `CardFooter` (`justify`, `direction`, `gap` reach its `Flex`).
 
-- [ ] **Step 1: Implement.** The lane becomes:
+- [x] **Step 1: Implement.** The lane becomes:
 
   ```
   Card (:id, tag="section", bg-color="surface-2", :aria-label, data-kanban-column, :data-collapsed, :class)
@@ -362,13 +364,13 @@ Covered by: User Testing Guide steps 11 to 13.
   ```
 
   Remove the imports the change leaves unused.
-- [ ] **Step 2: Run the board suites.**
+- [x] **Step 2: Run the board suites.**
 
   ```
   npx vitest run tests/KanbanColumn.test.js tests/KanbanCard.test.js tests/useCardMoveKeys.test.js tests/TicketContextMenu.test.js
   ```
 
-- [ ] **Step 3: Commit.** `refactor(web): build the board's lanes from Card`
+- [x] **Step 3: Commit.** `refactor(web): build the board's lanes from Card`
 
 Covered by: User Testing Guide steps 2 to 5.
 
@@ -386,22 +388,22 @@ Covered by: User Testing Guide steps 2 to 5.
 
 - Consumes: `Card` (`tag`, `bgColor`, `border`, `rounded`); `useComponentElement(component: Ref<ComponentPublicInstance | null>): ComputedRef<Element | undefined>`, which returns `component.value?.$el`.
 
-- [ ] **Step 1: Implement.** In `TicketsMainWindow`, the error and empty `Sheet border rounded="default"` become `Card`. In `DataTable`, the root `Sheet` becomes `Card ref="card"` with the same `class` and `v-bind="rootAttrs"`, `useTemplateRef('sheet')` becomes `useTemplateRef('card')` under the name `card`, and `useComponentElement(card)` replaces `useComponentElement(sheet)`. Remove the imports the change leaves unused.
-- [ ] **Step 2: Run the suites.**
+- [x] **Step 1: Implement.** In `TicketsMainWindow`, the error and empty `Sheet border rounded="default"` become `Card`. In `DataTable`, the root `Sheet` becomes `Card ref="card"` with the same `class` and `v-bind="rootAttrs"`, `useTemplateRef('sheet')` becomes `useTemplateRef('card')` under the name `card`, and `useComponentElement(card)` replaces `useComponentElement(sheet)`. Remove the imports the change leaves unused.
+- [x] **Step 2: Run the suites.**
 
   ```
   npx vitest run tests/TicketsMainWindow.test.js tests/DataTable.test.js tests/useDataTable.test.js
   ```
 
-- [ ] **Step 3: Commit.** `refactor(web): build the Tickets page's cards from Card`
+- [x] **Step 3: Commit.** `refactor(web): build the Tickets page's cards from Card`
 
 Covered by: User Testing Guide steps 19 to 22.
 
 ### Testing
 
-- [ ] **Unit** · the whole suite in `web/`, with `web/tests/SettingsModal.test.js` reading the new title class and every other suite unchanged.
-- [ ] **Feature** · N/A: the web board has no feature tests beyond the component suites; the browser check is the User Testing Guide.
-- [ ] **Verification** · Done when: the cards are built from the family, and the search finds no card sheet outside `Card.vue`; `make web-lint` and `npm test` pass. Run from the repository root:
+- [x] **Unit** · the whole suite in `web/`, with `web/tests/SettingsModal.test.js` reading the new title class and every other suite unchanged.
+- [x] **Feature** · N/A: the web board has no feature tests beyond the component suites; the browser check is the User Testing Guide.
+- [x] **Verification** · Done when: the cards are built from the family, and the search finds no card sheet outside `Card.vue`; `make web-lint` and `npm test` pass. Run from the repository root:
 
   ```
   grep -rn 'rounded="default"' web/src/components
@@ -413,9 +415,25 @@ Covered by: User Testing Guide steps 19 to 22.
 
   Expect the first search to print nothing, the second to print only the two `code` sheets (`planning-main-window-command` in `PlanningMainWindow.vue` and `tickets-main-window-command` in `TicketsMainWindow.vue`), and both checks to exit 0.
 
+  *Verified 2026-11-26 at 7b4f252: the first search printed nothing; the second printed only `TicketsMainWindow.vue:70` and `PlanningMainWindow.vue:100`, the two `code` sheets; `make web-lint` exit 0 (`lint:rules` 247 passed, 0 failed); `npm test` 201 files, 2081 tests passed.*
+
 ##### Manual
 
 N/A: the cards are meant to look the same, and happy-dom lays nothing out, so the proof is the user's side-by-side comparison in the User Testing Guide, which a subagent runs once before the hand-off to check its steps work.
+
+## Review fixes
+
+The whole-ticket review (Opus, 2026-11-26) found 0 Critical, 1 Important and 8 Minor issues. Fixed on this branch:
+
+- [x] I1: `Card` takes `title` and draws the `CardHeader`; `SettingsCard` passes its title to `Card`. Tests in `web/tests/Card.test.js`: "draws its title in a header the slot can name" and "draws no header without a title".
+- [x] M1: the parts write 12px as `var(--space-3)` and 16px as `var(--space-4)`. The scale has no 18px or 14px step, so those stay in pixels.
+- [x] M6: `CardBody`'s phone first-child rule has a comment with its reason, and its JSDoc covers a body after any element.
+- [x] M7: "takes tag from makeTagProps" mocks `makeTagProps` with a sentinel, so it survives a factory that copies each prop.
+- [x] M8: `web/tests/SettingsModal.test.js` asserts the untitled card's body is its card's first child, and the reports record failure runs for "declares tag" and the Theme labelling case.
+
+Moved to DEV-0166, which settles the factories' argument form: M2 (`CardHeader` and `CardFooter` pass `align`, `direction`, `gap` and `justify` to `Flex` untyped) and M3 (`Card` restates `Sheet`'s `bgColor`, `border` and `rounded`). M4 and M5 were already DEV-0166's.
+
+*Fixed in 759087c and verified 2026-11-26: `npm test` 201 files, 2084 tests passed; `npm run lint` exit 0; `lint:rules` 247 passed, 0 failed; the `rounded="default"` search printed nothing.*
 
 ## User Testing Guide
 
