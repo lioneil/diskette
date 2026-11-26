@@ -8,7 +8,7 @@ labels: [web]
 points: 5
 parent: DEV-0094
 created: 2026-11-17T13:26:29+08:00
-updated: 2026-11-21T09:45:22+08:00
+updated: 2026-11-26T08:42:26+08:00
 sprint: SPRINT-0006
 ---
 
@@ -26,7 +26,7 @@ Decide with the user at the start, and record the answers here:
 
 - Q1. `disabled` outside the form controls (the menu triggers, `NavRow`, `TypeGlyph`), which would otherwise receive `label`, `hint`, `errorMessages` and `hideDetails` they never draw. Recommended: a factory of its own for `disabled`, which `makeControlProps` spreads and the triggers spread alone. Vuetify 3.7.2 keeps `disabled` in `makeValidationProps` (inputs) and in `makeGroupItemProps` (`VBtn`, `VChip`).
 - Q2. A `label` that means an accessible name, a chip's text or a stat's caption (11 components). Recommended: CLAUDE.md lists the meaning each factory key has, and a prop with a different meaning takes a different name.
-- Q3. `tag` and `gap` outside `Flex` and `Grid`. Recommended: `tag` gets a factory of its own, as Vuetify's `makeTagProps`, which 49 Vuetify components spread; this departs from `structure.md`'s one factory per component family, so `structure.md` changes in `codrasil/coding` to match.
+- Q3. `tag` and `gap` outside `Flex` and `Grid`. Recommended: `tag` gets a factory of its own, as Vuetify's `makeTagProps`, which 49 Vuetify components spread; this departs from `structure.md`'s one factory per component family, so `structure.md` changes in `codrasil/coding` to match. **Decided 2026-11-26, in DEV-0179:** the user chose `makeTagProps`. DEV-0179 adds `web/src/props/makeTagProps.js` (`tag`, default `div`, no argument), `makeLayoutProps` spreads it, and `Card` and `CardBody` spread it; this task moves the other `tag` props onto it and changes `structure.md`.
 
 The factories' argument takes the form DEV-0167 settles for `makeItemsProps`; doing DEV-0167 first leaves one form to follow.
 
