@@ -18,7 +18,7 @@ import { useSearchShortcut } from '@/composables/useSearchShortcut.js';
  */
 const props = defineProps({
   /** The accessible name, which a caller writes as `aria-label`, given to its button and its field, and the field's placeholder when none is set. */
-  ariaLabel: { type: String, required: true },
+  ariaLabel: { type: String, default: '' },
   /** Text shown while the field is empty; the accessible name when empty. */
   placeholder: { type: String, default: '' },
   /** The key that opens the field, shown in the button's tooltip. Only "/" is bound here. */

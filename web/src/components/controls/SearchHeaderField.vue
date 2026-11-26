@@ -10,7 +10,7 @@ import { useSearchHeaderField } from '@/composables/useSearchHeaderField.js';
  */
 const props = defineProps({
   /** The accessible name, which a caller writes as `aria-label`, given to its search input. */
-  ariaLabel: { type: String, required: true },
+  ariaLabel: { type: String, default: '' },
   /** Text shown while the input is empty. */
   placeholder: { type: String, default: '' },
   /** Whether the header is closing: the input and the clear button fade out while the magnifier flies back. */

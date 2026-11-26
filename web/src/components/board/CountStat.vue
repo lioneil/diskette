@@ -8,7 +8,7 @@ defineProps({
   /** The number to show. */
   count: { type: Number, required: true },
   /** The accessible name, which a caller writes as `aria-label`, written as hidden text and shown as the tooltip, such as `3 comments`. */
-  ariaLabel: { type: String, required: true },
+  ariaLabel: { type: String, default: '' },
 });
 </script>
 
