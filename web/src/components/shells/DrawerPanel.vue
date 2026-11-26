@@ -1,6 +1,7 @@
 <script setup>
 import Sheet from '@/components/containers/Sheet.vue';
 import ResizeHandle from '@/components/controls/ResizeHandle.vue';
+import { makeTagProps } from '@/props/makeTagProps.js';
 
 /**
  * A drawer: a surface with a resize handle on its left edge for its own width and, when margin is given, one
@@ -8,8 +9,7 @@ import ResizeHandle from '@/components/controls/ResizeHandle.vue';
  * it; the slot holds the drawer's content.
  */
 defineProps({
-  /** The element the panel renders as. */
-  tag: { type: String, default: 'div' },
+  ...makeTagProps(),
   /** The width the left handle sets. */
   panel: { type: Object, required: true },
   /** The left handle's accessible name. */

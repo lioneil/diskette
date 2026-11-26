@@ -1,8 +1,9 @@
 <script setup>
+import { makeTagProps } from '@/props/makeTagProps.js';
+
 /** Text that a screen reader announces and the screen does not show. */
 const props = defineProps({
-  /** The element to render. */
-  tag: { type: String, default: 'span' },
+  ...makeTagProps({ tag: 'span' }),
 });
 </script>
 

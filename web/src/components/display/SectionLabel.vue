@@ -1,11 +1,12 @@
 <script setup>
+import { makeTagProps } from '@/props/makeTagProps.js';
+
 /**
  * The small uppercase label over a group of rows, as in the sidebar and the dialogs. It keeps the sans face when it
  * is a heading, where the global heading rule would otherwise set it in the serif.
  */
 defineProps({
-  /** The element it renders as: `p` by default, or a heading such as `h3` where it titles a section. */
-  tag: { type: String, default: 'p' },
+  ...makeTagProps({ tag: 'p' }),
 });
 </script>
 

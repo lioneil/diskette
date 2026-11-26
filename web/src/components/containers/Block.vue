@@ -1,7 +1,9 @@
 <script setup>
+import { makeTagProps } from '@/props/makeTagProps.js';
+
+/** A bare element with no styling of its own; `tag` picks the element it renders. */
 const props = defineProps({
-  /** The element to render, such as `section`, `nav` or `ul`. */
-  tag: { type: String, default: 'div' },
+  ...makeTagProps(),
 });
 </script>
 

@@ -3,6 +3,7 @@ import { computed } from 'vue';
 import Flex from '@/components/containers/Flex.vue';
 import Sheet from '@/components/containers/Sheet.vue';
 import { makeColorProps } from '@/props/makeColorProps.js';
+import { makeTagProps } from '@/props/makeTagProps.js';
 import { makeVariantProps } from '@/props/makeVariantProps.js';
 
 /**
@@ -14,8 +15,7 @@ import { makeVariantProps } from '@/props/makeVariantProps.js';
 const props = defineProps({
   ...makeColorProps(),
   ...makeVariantProps({ variant: 'solid' }),
-  /** The element to render, such as `header` or `div`. */
-  tag: { type: String, default: 'header' },
+  ...makeTagProps({ tag: 'header' }),
   /** The fill of a solid bar of the `default` color, from Sheet's neutral surfaces. A bar with a contextual color ignores it. */
   bgColor: {
     type: /** @type {import('vue').PropType<'surface' | 'surface-2' | 'bg' | 'sidebar'>} */ (String),

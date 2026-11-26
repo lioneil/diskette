@@ -1,13 +1,17 @@
 <script setup>
 import { useVariant } from '@/composables/useVariant.js';
 import { makeColorProps } from '@/props/makeColorProps.js';
+import { makeTagProps } from '@/props/makeTagProps.js';
 import { makeVariantProps } from '@/props/makeVariantProps.js';
 
+/**
+ * A surface with a fill, borders, rounded corners and a shadow, which other surfaces such as a banner, a modal and a
+ * popover are cut from.
+ */
 const props = defineProps({
   ...makeColorProps(),
   ...makeVariantProps({ variant: 'solid' }),
-  /** The element to render, such as `section`, `nav` or `aside`. */
-  tag: { type: String, default: 'div' },
+  ...makeTagProps(),
   /** The fill of a solid sheet of the `default` color. A sheet with a contextual color ignores it. */
   bgColor: {
     type: /** @type {import('vue').PropType<'surface' | 'surface-2' | 'bg' | 'sidebar' | 'primary-soft'>} */ (String),

@@ -1,11 +1,11 @@
 <script setup>
 import Block from '@/components/containers/Block.vue';
 import { useModal } from '@/composables/useModal.js';
+import { makeTagProps } from '@/props/makeTagProps.js';
 
 /** The scrolling body of a `Modal`. Attributes, such as a form's `@submit.prevent`, reach its element. */
 const props = defineProps({
-  /** The element to render, such as `form` for a body that submits. */
-  tag: { type: String, default: 'div' },
+  ...makeTagProps(),
 });
 const { flush } = useModal();
 </script>

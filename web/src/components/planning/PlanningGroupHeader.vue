@@ -3,12 +3,14 @@ import Button from '@/components/controls/Button.vue';
 import CardHeader from '@/components/containers/CardHeader.vue';
 import Flex from '@/components/containers/Flex.vue';
 import IconChevronDown from '@/components/icons/IconChevronDown.vue';
+import { makeTagProps } from '@/props/makeTagProps.js';
 
 /**
  * The heading of a Planning group: a chevron that collapses the group's rows, the group's name, a line for its badges
  * and tally, an optional hint, and an actions area on the right.
  */
 const props = defineProps({
+  ...makeTagProps({ tag: 'h2' }),
   /** The id of the heading, which the group names in its `aria-labelledby`. */
   id: { type: String, required: true },
   /** The group's name. */
@@ -19,8 +21,6 @@ const props = defineProps({
   controls: { type: String, required: true },
   /** The accessible name of the chevron. */
   label: { type: String, required: true },
-  /** The heading level; a group inside Closed sprints uses `h3`. */
-  tag: { type: /** @type {import('vue').PropType<'h2' | 'h3'>} */ (String), default: 'h2' },
 });
 
 /**

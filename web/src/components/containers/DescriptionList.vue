@@ -1,16 +1,12 @@
 <script setup>
 import { computed } from 'vue';
+import { makeGapProps } from '@/props/makeGapProps.js';
 
+/** A grid of terms and their details. */
 const props = defineProps({
+  ...makeGapProps({ gap: 'small' }),
   /** The `grid-template-columns` value that sets the term and details columns. */
   columns: { type: String, default: 'auto 1fr' },
-  /** The space between rows, on the size scale. */
-  gap: {
-    type: /** @type {import('vue').PropType<'none' | 'x-small' | 'small' | 'default' | 'large' | 'x-large'>} */ (
-      String
-    ),
-    default: 'small',
-  },
   /** The space between the term and details columns, on the size scale. */
   columnGap: {
     type: /** @type {import('vue').PropType<'none' | 'x-small' | 'small' | 'default' | 'large' | 'x-large'>} */ (
