@@ -168,18 +168,18 @@ Commit subjects: `fix(web): close the event stream while the browser hides the p
   - Case "opens a fresh stream and reloads when the page comes back from the back-forward cache": `start(() => 'ABC-0001')`, `fire('pagehide', { persisted: true })`, `fire('pageshow', { persisted: true })`: `sources` has length 2 and `sources[1].close` has not been called; then `handlers.onOpen()`: `load` was called with `{ fresh: true }`, `listSprints` once, `reloaded.value` is 1 and `refreshed.value` is 1.
   - Case "keeps the stream on a page show that is not from the back-forward cache": `fire('pageshow', { persisted: false })`: `sources` has length 1 and `sources[0].close` has not been called.
   - Record each `Failure seen` line. The third case passes before the fix; show it can fail by deleting the `if (event.persisted)` guard after the fix, running it, and restoring the guard. Show the first two can fail the same way once the fix is in, by deleting each `addEventListener` line in turn.
-- [ ] Review fixes, failing tests first, with the same command:
+- [x] Review fixes, failing tests first, with the same command:
   - The `start` helper runs `live.start(openCodeFn)` inside an `effectScope()` and returns the scope with the composable, so `onScopeDispose` has a scope and the output stays free of Vue warnings; the `document` and `window` stubs gain a `removeEventListener` spy each.
   - Case "opens a fresh stream and reloads when the page comes back from the back-forward cache" also asserts, after the two `fire` calls and before `handlers.onOpen()`, that `load` and `listSprints` have not been called, so a reload made before the new stream opens fails it. Show that assertion can fail with `onPageShow` calling `reloadAll()` before `retry()`, then restore it.
   - New case "closes the stream and removes its listeners when the scope that started it ends": `start()`, then `scope.stop()`: `sources[0].close` was called once; `document.removeEventListener` was called with `'visibilitychange'` and the function `addEventListener` got for it; `window.removeEventListener` was called with each of `'blur'`, `'focus'`, `'pagehide'` and `'pageshow'` and the function added for it; and a second `live.start()` in a new scope opens a second stream (`sources` has length 2).
   - Prove once, with Vue 3.5.44 as `web/package.json` pins it, that `onScopeDispose` called inside an `onMounted` hook runs when the component unmounts: a throwaway test file with `// @vitest-environment happy-dom` that mounts a component with `createApp`, calls `onScopeDispose(spy)` inside its `onMounted`, unmounts it and asserts `spy` was called. Run it, record the result, and delete the file.
-- [ ] Regression tests pass after the review fixes, from `web/`:
+- [x] Regression tests pass after the review fixes, from `web/`:
 
   ```
   npx vitest run tests/useLiveUpdates.test.js
   ```
 
-- [ ] Happy path still works after the review fixes, from `web/`, then from the repository root:
+- [x] Happy path still works after the review fixes, from `web/`, then from the repository root:
 
   ```
   npm test
@@ -189,11 +189,12 @@ Commit subjects: `fix(web): close the event stream while the browser hides the p
   go build ./cmd/diskette
   ```
 
-- [ ] Repro (VP-9 of DEV-0004's spec, AC 12): the scripted nine loads in headless Chrome on a build of this branch draw every load, the server's connections stay under six, and after Back a `window.mark` set on the eighth page before the ninth load still reads the same.
-- [ ] User Testing Guide rehearsed by a subagent, driven once with the broken steps re-driven.
+- [x] Repro (VP-9 of DEV-0004's spec, AC 12): the scripted nine loads in headless Chrome on a build of this branch draw every load, the server's connections stay under six, and after Back a `window.mark` set on the eighth page before the ninth load still reads the same. (2026-11-26, on `7d0e42c`; AC 12 of DEV-0004: pass (VP-9))
+- [x] User Testing Guide rehearsed by a subagent, driven once with the broken steps re-driven. (2026-11-26, on `7d0e42c`: 12 steps driven in headless Chrome 157, none failed; after Back `window.mark` read `'eight'`.)
 
 ## User Testing Guide
 
+*Rehearsed 2026-11-26: driven once, 0 steps corrected and re-driven.*
 *Needs you: nothing; every step runs in a shell and in Chrome.*
 
 ### Setup
@@ -278,3 +279,9 @@ Commit subjects: `fix(web): close the event stream while the browser hides the p
 - VP-9 in headless Chrome 157 over the DevTools protocol, one scratch project with one ticket per build:
   - this branch at `4e9d061`: the nine loads drew "One" in 79 to 293 ms, the server's established connections falling from 6 to 2; "Two" from `diskette new` appeared on the ninth page in 382 ms; Back opened `/board?l=8` with "Two" in 41 ms; "Three" appeared there in 413 ms.
   - `main` at `06a9c9a`: the sixth load drew nothing in 5000 ms and the seventh took 5202 ms, with 6 connections held.
+- The whole-ticket review (Opus) found no Critical issue, one Important and seven Minor. Important: the five listeners `start` adds were never removed, which the composables guide's "Clean up with `onScopeDispose`" requires; this plan had excused the two new ones by pointing at the three older ones. Fixed in `7d0e42c` for all five, test first, with the Minor findings on the JSDoc wrap, the helpers' JSDoc blocks, the misplaced test comment and the `pageshow` test; VP-9 and the guide gained the `window.mark` check, and the plan's commands moved into fenced blocks. Points raised from 2 to 3.
+  - Failure seen: useLiveUpdates.test.js, closes the stream and removes its listeners when the scope that started it ends: expected "vi.fn()" to be called 1 times, but got 0 times.
+  - Failure seen: useLiveUpdates.test.js, opens a fresh stream and reloads when the page comes back from the back-forward cache, with `onPageShow` calling `reloadAll()` before `retry()`: expected "vi.fn()" to not be called at all, but actually been called 1 times; restored.
+  - A throwaway happy-dom test with Vue 3.5.44 showed `onScopeDispose` called inside `onMounted` runs when the component unmounts; the file was deleted.
+  - Left as existing debt in `web/src/composables/useLiveUpdates.js`: the boolean names `started`, `wasDown` and `held`; no `@type` on `lastEvent`, `source` and `missed`; `//` comments on the older helpers; the `@returns` line lengths; and the test file's `async function start` declaration.
+- Fresh run at `7d0e42c`: `npm test` 201 files, 2088 tests passed; `npm run lint` exit 0; `npm run build` exit 0 (134 KB gzipped); `gofmt -l .` printed nothing; `go vet ./...` and `go build ./cmd/diskette` exit 0. VP-9 in headless Chrome 157: the nine loads drew "One" in 54 to 199 ms with the server's connections falling from 6 to 2; "Two" appeared on the ninth page in 908 ms; Back opened `/board?l=8` with "Two" in 32 ms and `window.mark` reading `eight`; "Three" appeared there in 470 ms.
