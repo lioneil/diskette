@@ -8,7 +8,7 @@ labels: [web]
 points: 8
 parent: DEV-0094
 created: 2026-11-17T13:26:29+08:00
-updated: 2026-11-26T13:05:44+08:00
+updated: 2026-11-26T13:12:36+08:00
 sprint: SPRINT-0006
 links: {blocks: [DEV-0188]}
 ---
@@ -26,7 +26,7 @@ CLAUDE.md's Code grounding check 1 says a prop that a factory declares comes fro
 **Decided 2026-11-26, the design approval:** a factory holds one shared concept, as Vuetify's `makeTagProps` does, and any component that draws the concept spreads it, whatever its family. A family factory is made of concept factories and its own keys. A component never receives a prop it does not draw.
 
 - Q1, `disabled` outside the form controls: `makeDisabledProps` (`disabled`), which `makeControlProps` spreads and every other component that draws `disabled` spreads alone: the menu triggers, `ControlField`, `SearchInput`, `NavRow`, `TypeGlyph`, `EpicsButton` and `PlanningToolbar`. `makeHintProps` (`hint`) does the same for `RadioOption` and `ControlDetails`.
-- Q2, a `label` with another meaning: a name says one meaning, after Vuetify. `label` is a form control's visible name, from `makeControlProps` only. `ariaLabel` (Vuetify's `VPagination`) is an accessible name with no visible text of its own, which a caller writes as `aria-label`; `<part>AriaLabel` (Vuetify's `nextAriaLabel`) names one part. `text` (Vuetify's `VBtn` and `VChip`) is visible text the component draws.
+- Q2, a `label` with another meaning: a name says one meaning, after Vuetify. `label` is a form control's visible name, from `makeControlProps` only. an accessible name with no visible text of its own is the `aria-label` attribute, which a component that also shows it or hands it to an inner element declares as `ariaLabel` (Vuetify's `VPagination`); `<part>AriaLabel` (Vuetify's `nextAriaLabel`) names one part. `text` (Vuetify's `VBtn` and `VChip`) is visible text the component draws.
 - Q3, `tag` and `gap` outside `Flex` and `Grid`: `makeTagProps` (`tag`), decided in DEV-0179, and `makeGapProps` (`gap`); `makeLayoutProps` is made of the two.
 - `RadioGroup`'s `label` is its legend, a form control's name, so it spreads `makeControlProps` and draws its hint and errors under the group, as Vuetify's `VRadioGroup` does.
 - Every factory takes plain defaults by prop name, the form DEV-0167 settled, set with `usePropDefaults`; a family factory passes its argument to its parts.
@@ -45,7 +45,8 @@ The props on main at `020f2fa`, by what each becomes:
 - `disabled` (10): `board/FilterPopover.vue`, `board/FilterSortMenu.vue`, `board/SortControl.vue`, `controls/ControlField.vue`, `controls/SearchInput.vue`, `controls/SelectButton.vue`, `epics/EpicsButton.vue`, `planning/PlanningToolbar.vue`, `sidebar/NavRow.vue`, `ticket/TypeGlyph.vue`.
 - `hint` (2): `controls/ControlDetails.vue`, `controls/RadioOption.vue`.
 - `label` from `makeControlProps` (1): `controls/RadioGroup.vue`.
-- `label` to `ariaLabel` (12): `board/CountStat.vue`, `containers/DropMenu.vue`, `controls/CloseButton.vue`, `controls/OverflowButton.vue`, `controls/ResizeHandle.vue`, `controls/SearchHeaderButton.vue`, `controls/SearchHeaderField.vue`, `controls/SearchInput.vue`, `controls/SelectButton.vue`, `shells/SearchHeader.vue`, `ticket/FieldChip.vue`, `ticket/TicketTypeMenu.vue`.
+- `label` to the `aria-label` attribute, with no prop (5): `controls/CloseButton.vue`, `controls/OverflowButton.vue`, `controls/ResizeHandle.vue`, `controls/SearchInput.vue`, `controls/SelectButton.vue`.
+- `label` to `ariaLabel`, which a caller also writes as `aria-label` (7): `board/CountStat.vue`, `containers/DropMenu.vue`, `controls/SearchHeaderButton.vue`, `controls/SearchHeaderField.vue`, `shells/SearchHeader.vue`, `ticket/FieldChip.vue`, `ticket/TicketTypeMenu.vue`.
 - `label` to `<part>AriaLabel` (2): `planning/PlanningGroupHeader.vue` (`toggleAriaLabel`), `shells/DrawerPanel.vue` (`handleAriaLabel`).
 - `label` to `text` (4): `board/FilterPopover.vue`, `board/SortControl.vue`, `ticket/LabelChip.vue`, `ticket/PriorityMark.vue`.
 

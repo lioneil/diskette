@@ -7,7 +7,7 @@ Every prop that a factory in `web/src/props/` declares comes from that factory, 
 - **One factory per shared concept.** A factory holds one concept that two or more components share, as Vuetify's `makeTagProps`, `makeBorderProps` and `makeRoundedProps` do, and any component that draws the concept spreads it, whatever its family. A family factory is made of concept factories and its own keys. Rejected: spreading a family factory and ignoring the keys a component does not draw, which hands a menu trigger `hint` and `errorMessages`; and a `pick` argument on the family factory, which no Vuetify factory has and which `local/props-shape` forbids (one parameter, the defaults).
 - **`disabled` and `hint` get factories of their own (Q1).** `makeDisabledProps` and `makeHintProps`, which `makeControlProps` spreads. Vuetify keeps `disabled` in `makeValidationProps` and `makeGroupItemProps`; neither family fits a menu trigger, so `disabled` gets a factory of its own.
 - **`tag` and `gap` get factories of their own (Q3).** `makeTagProps` (decided in DEV-0179) and `makeGapProps`; `makeLayoutProps` is made of the two.
-- **A name says one meaning, after Vuetify (Q2).** `label` is a form control's visible name; `ariaLabel` (Vuetify's `VPagination`) is an accessible name with no visible text of its own, which a caller writes as `aria-label`; `<part>AriaLabel` (Vuetify's `nextAriaLabel`) names one part of a component; `text` (Vuetify's `VBtn` and `VChip`) is visible text the component draws. Vue 3.5.44, the pinned version, binds an `aria-label` attribute to a declared `ariaLabel` prop (checked with `renderToString` on 2026-11-26).
+- **A name says one meaning, after Vuetify (Q2).** `label` is a form control's visible name; an accessible name with no visible text of its own is the `aria-label` attribute, which a component that only binds it to the element its attributes reach takes as a plain attribute, as the coding guide's "ARIA attributes pass through" has it, and which a component that also shows it as a tooltip or hidden text, or hands it to an inner element or a second one, declares as `ariaLabel` (Vuetify's `VPagination`), a prop Vue fills from the same `aria-label` attribute; `<part>AriaLabel` (Vuetify's `nextAriaLabel`) names one part of a component; `text` (Vuetify's `VBtn` and `VChip`) is visible text the component draws. Vue 3.5.44, the pinned version, binds an `aria-label` attribute to a declared `ariaLabel` prop, and a caller's `aria-label` overrides the one a component's root sets (both checked with `renderToString` on 2026-11-26).
 - **`RadioGroup` is a full form control.** Its `label` is its legend, a form control's name, so it spreads `makeControlProps` and draws its hint and errors under its options, as Vuetify's `VRadioGroup` does. It is not used on the board yet, so nothing visible changes.
 - **The rule reads the factories.** `local/props-from-factory` parses the files in `src/props/` for the keys each declares, so a new factory or key needs no config change. Rejected: a key map in `eslint.config.js`, which goes stale the day a factory gains a key.
 - **The surface props are out of scope.** `Card`, `Toolbar` and `DrawerPanel` restating `Sheet`'s `bgColor`, `border` and `rounded`, and `CardHeader` and `CardFooter` passing `Flex` options as attributes, moved to DEV-0188 when this ticket passed 8 points. That ticket adds their factories, which this rule then checks.
@@ -77,22 +77,22 @@ The JSDoc `@returns` of a family factory is the intersection of its parts' retur
 
 ### The sweep
 
-Each hand-written prop moves onto its factory, with any default it changed passed by name: `List` takes `makeLayoutProps({ tag: 'ul', gap: undefined })`, `Toolbar` takes `makeTagProps({ tag: 'header' })`, `DescriptionList` takes `makeGapProps({ gap: 'small' })` and `ButtonGroup` takes `makeGapProps({ gap: 'x-small' })`. `List`'s `tag` widens from `'ul' | 'ol'` to `String`, as Vuetify's `VList` takes it. The ticket lists each of the 43 props and what it becomes.
+Each hand-written prop moves onto its factory, with any default it changed passed by name: `List` takes `makeLayoutProps({ tag: 'ul', gap: undefined })`, `Toolbar` takes `makeTagProps({ tag: 'header' })`, `DescriptionList` takes `makeGapProps({ gap: 'small' })` and `ButtonGroup` takes `makeGapProps({ gap: 'x-small' })`. `PlanningGroupHeader` takes `makeTagProps({ tag: 'h2' })`. `List`'s `tag` widens from `'ul' | 'ol'` and `PlanningGroupHeader`'s from `'h2' | 'h3'` to `String`, as Vuetify's `VList` takes it, since a narrowed string default would also narrow every other caller's `tag` to that one literal. The ticket lists each of the 43 props and what it becomes.
 
 ### Prop names
 
 | Component | Before | After |
 |---|---|---|
-| `board/CountStat.vue` | `label` | `ariaLabel`, which its tooltip also shows |
-| `containers/DropMenu.vue` | `label` | `ariaLabel` |
-| `controls/CloseButton.vue` | `label` | `ariaLabel`, default `Close` |
-| `controls/OverflowButton.vue` | `label` | `ariaLabel` |
-| `controls/ResizeHandle.vue` | `label` | `ariaLabel` |
-| `controls/SearchHeaderButton.vue` | `label` | `ariaLabel` |
-| `controls/SearchHeaderField.vue` | `label` | `ariaLabel` |
-| `controls/SearchInput.vue` | `label` | `ariaLabel` |
-| `controls/SelectButton.vue` | `label` | `ariaLabel` |
-| `shells/SearchHeader.vue` | `label` | `ariaLabel` |
+| `board/CountStat.vue` | `label` | `ariaLabel`, which it writes as hidden text and its tooltip also shows |
+| `containers/DropMenu.vue` | `label` | `ariaLabel`, which it binds on its panel, an element its other attributes do not reach |
+| `controls/CloseButton.vue` | `label` | no prop: the `aria-label` attribute falls through to its root `Button`, which sets `Close` when the caller sets none |
+| `controls/OverflowButton.vue` | `label` | no prop: the `aria-label` attribute falls through to its root `Button` |
+| `controls/ResizeHandle.vue` | `label` | no prop: the `aria-label` attribute falls through to its root element |
+| `controls/SearchHeaderButton.vue` | `label` | `ariaLabel`, which its tooltip also shows |
+| `controls/SearchHeaderField.vue` | `label` | `ariaLabel`, which it hands to its inner `SearchInput` |
+| `controls/SearchInput.vue` | `label` | no prop: the `aria-label` attribute reaches the input through `useSplitAttrs` |
+| `controls/SelectButton.vue` | `label` | no prop: the `aria-label` attribute reaches the button through `useSplitAttrs` |
+| `shells/SearchHeader.vue` | `label` | `ariaLabel`, which it hands to its button and its field |
 | `ticket/FieldChip.vue` | `label` | `ariaLabel`, which its tooltip also shows |
 | `ticket/TicketTypeMenu.vue` | `label` | `ariaLabel`, which its tooltip also shows |
 | `planning/PlanningGroupHeader.vue` | `label` | `toggleAriaLabel` |
@@ -102,7 +102,7 @@ Each hand-written prop moves onto its factory, with any default it changed passe
 | `ticket/LabelChip.vue` | `label` | `text` |
 | `ticket/PriorityMark.vue` | `label` | `text` |
 
-Paths are under `web/src/components/`. Every caller and test changes with its component; a caller passing `aria-label` to a component that now declares `ariaLabel` keeps the same value.
+Paths are under `web/src/components/`. Every caller writes `aria-label` for each of the 12 accessible names, whether the component declares `ariaLabel` or takes the attribute, and every test changes with its component.
 
 ### `RadioGroup`
 
@@ -122,7 +122,7 @@ A key written after the factory's spread is reported the same way. Its spec file
 
 - CLAUDE.md check 1 lists every factory and the meaning of its keys, and gains the no-exception line; Lessons for agent briefs gains the same line.
 - Each factory's JSDoc states its concept and the meaning of its keys.
-- `structure.md` in `/storage/development/codrasil/coding` replaces "one `make<Family>Props.js` per component family" with one factory per shared concept and family factories made of them, and states the naming of `label`, `ariaLabel`, `<part>AriaLabel` and `text`; `install.sh` brings it to `docs/wiki/coding/`.
+- `structure.md` in `/storage/development/codrasil/coding` replaces "one `make<Family>Props.js` per component family" with one factory per shared concept and family factories made of them, and states the naming of `label`, `aria-label` and `ariaLabel`, `<part>AriaLabel` and `text`; `install.sh` brings it to `docs/wiki/coding/`.
 
 ## Verification Plan
 
@@ -164,4 +164,4 @@ A key written after the factory's spread is reported the same way. Its spec file
 
 ## Amendments
 
-None yet.
+- 2026-11-26, planning: the Prop names table changed for `CloseButton`, `OverflowButton`, `ResizeHandle`, `SearchInput` and `SelectButton` from "`ariaLabel`" to "no prop: the `aria-label` attribute reaches the element", and the Q2 decision says when a component declares `ariaLabel`. The coding guide's "ARIA attributes pass through" (`vue/components.md`) has a component add no prop for an `aria-*` attribute it only binds; callers write `aria-label` in both cases, so no caller differs from the approved design.
