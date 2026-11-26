@@ -63,32 +63,32 @@
   - Tests: `web/tests/Card.test.js`.
 - Create: `web/src/components/containers/CardBody.vue`: the body of a card.
   - Props: `...makeTagProps()`, passed to the `Block`.
-  - Reuse: `ModalBody.vue` is the part it mirrors: a `Block` root with its padding inside `:where()`. Vuetify's `.v-card-item + .v-card-text { padding-top: 0 }` is the source of the rule that closes the gap under a header.
+  - Reuse: `ModalBody.vue` is the part it mirrors: a `Block` root with its padding inside `:where()`. Its top padding applies only as the card's first child, as `ModalBody.vue` pads only `:where(.modal-body:last-child)`, so a body under a header starts at the header's 12px bottom padding. A sibling selector naming `.card-header` fails `local/class-name-prefix` and `local/no-shared-class`, since the class is `CardHeader`'s.
   - Tier and composition: a molecule of `Block`.
   - Classes: `card-body` on the `Block`. Styles:
 
     ```css
     :where(.card-body) {
-      padding: 16px 18px;
+      padding: 0 18px 16px;
     }
 
-    :where(.card-header + .card-body) {
-      padding-top: 0;
+    :where(.card-body:first-child) {
+      padding-top: 16px;
     }
 
     @media (max-width: 760px) {
       :where(.card-body) {
-        padding: 14px;
+        padding: 0 14px 14px;
       }
 
-      :where(.card-header + .card-body) {
-        padding-top: 0;
+      :where(.card-body:first-child) {
+        padding-top: 14px;
       }
     }
     ```
 
-    The header rule is written again inside the media query because both selectors have zero specificity, so the later one wins. Vue's scoped compiler, run on 2026-11-26, rewrites the second selector to `:where(.card-header + .card-body[data-v-…])`, so the header needs no scope attribute and the specificity stays zero.
-  - Events and docs: no emits. A component JSDoc block that says the body follows a `CardHeader` with no space added, and that a card's own class sets another padding. A JSDoc line on `tag` comes from the factory.
+    The first-child rule is written again inside the media query because both selectors have zero specificity, so the later one wins. A `v-if` header that renders nothing leaves a comment node, which `:first-child` does not count, so a `SettingsCard` with no title keeps 16px above its body.
+  - Events and docs: no emits. A component JSDoc block that says a body that is the card's first child has top padding and a body after a `CardHeader` starts under it with no space added, and that a card's own class sets another padding. A JSDoc line on `tag` comes from the factory.
   - Tests: `web/tests/Card.test.js`.
 - Create: `web/src/components/containers/CardFooter.vue`: the action row of a card.
   - Props: none. The root `Flex` is `justify="end"`, as `ModalFooter.vue` defaults; a card passes `justify`, `direction` or `gap` to it as fallthrough attributes, as with `CardHeader`.
@@ -131,6 +131,8 @@
 Layers for the whole ticket: web only. The server (`internal/`), the API, the CLI and the MCP tools serve the same data; nothing here reads or writes it.
 
 **Confidence notes.** The fallthrough of `align` to a root component and the scoped `:where()` rewrite were run on the pinned versions on 2026-11-26. The look of each card is proven only in a browser, since happy-dom lays nothing out; the User Testing Guide is that proof.
+
+**Amended 2026-11-26, during the build:** `CardBody`'s top padding moved from a `.card-header + .card-body` sibling rule to a `:first-child` rule, because the sibling rule names `CardHeader`'s class and fails `local/class-name-prefix` and `local/no-shared-class`. The padding each card renders is the same.
 
 ## Phase 1: the factory and the Card family
 
@@ -239,7 +241,7 @@ Every bordered card on the board moves onto `Card` and its parts. Each task is o
 ### Task 3: the Settings cards
 
 **Kind:** peripheral (markup)
-**Breaking cases:** the Theme card's three buttons must still share the card's width at 390 px (targets the inline-flex `ButtonGroup` shrinking outside a flex column); the This board card, with no title, must keep 16px above its list (targets the header rule applied with no header).
+**Breaking cases:** the Theme card's three buttons must still share the card's width at 390 px (targets the inline-flex `ButtonGroup` shrinking outside a flex column); the This board card, with no title, must keep 16px above its list (targets the first-child rule missing a body whose `v-if` header rendered nothing).
 
 **Files:**
 
