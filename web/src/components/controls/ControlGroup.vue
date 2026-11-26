@@ -1,12 +1,15 @@
 <script setup>
+import { makeDisabledProps } from '@/props/makeDisabledProps.js';
+
 const props = defineProps({
   /** The name of the group, read by assistive technology. */
   legend: { type: String, required: true },
+  ...makeDisabledProps(),
 });
 </script>
 
 <template>
-  <fieldset class="control-group">
+  <fieldset class="control-group" :disabled="props.disabled">
     <legend class="control-group-legend">{{ props.legend }}</legend>
     <slot />
   </fieldset>

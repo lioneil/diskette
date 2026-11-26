@@ -8,13 +8,14 @@ let app;
 const root = document.body.appendChild(document.createElement('div'));
 
 // Mounts a group labelled "Pick one" with options a (given hint) and b, bound to choice.
-function render(hint, choice = ref('a')) {
+function render(hint, choice = ref('a'), groupProps = ref({})) {
   app = createApp({
     render: () =>
       h(
         RadioGroup,
         {
           label: 'Pick one',
+          ...groupProps.value,
           modelValue: choice.value,
           'onUpdate:modelValue': (v) => (choice.value = v),
         },
@@ -25,7 +26,7 @@ function render(hint, choice = ref('a')) {
       ),
   });
   app.mount(root);
-  return { choice, inputs: [...root.querySelectorAll('input[type="radio"]')] };
+  return { choice, groupProps, inputs: [...root.querySelectorAll('input[type="radio"]')] };
 }
 
 afterEach(() => app?.unmount());
@@ -51,6 +52,33 @@ describe('RadioGroup', () => {
     await nextTick();
     expect(choice.value).toBe('b');
     expect(inputs[1].checked).toBe(true);
+  });
+});
+
+describe('RadioGroup as a form control', () => {
+  it('shows its hint under the options and describes the group with it', () => {
+    render(undefined, ref('a'), ref({ hint: 'Applies to this browser' }));
+    const fieldset = root.querySelector('fieldset');
+    const hint = document.getElementById(fieldset.getAttribute('aria-describedby'));
+    expect(hint.textContent.trim()).toBe('Applies to this browser');
+  });
+
+  it('shows its errors in place of the hint', () => {
+    render(undefined, ref('a'), ref({ hint: 'Applies to this browser', errorMessages: ['Pick a theme'] }));
+    const fieldset = root.querySelector('fieldset');
+    const described = document.getElementById(fieldset.getAttribute('aria-describedby'));
+    expect(described.textContent).toContain('Pick a theme');
+    expect(root.textContent).not.toContain('Applies to this browser');
+  });
+
+  it('disables every option while disabled', async () => {
+    const groupProps = ref({});
+    render(undefined, ref('a'), groupProps);
+    const fieldset = root.querySelector('fieldset');
+    expect(fieldset.disabled).toBe(false);
+    groupProps.value = { disabled: true };
+    await nextTick();
+    expect(fieldset.disabled).toBe(true);
   });
 });
 
