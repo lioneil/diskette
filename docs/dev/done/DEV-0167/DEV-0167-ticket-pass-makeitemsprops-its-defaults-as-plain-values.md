@@ -8,10 +8,11 @@ labels: [web]
 points: 3
 parent: DEV-0094
 created: 2026-11-17T13:26:29+08:00
-updated: 2026-11-26T11:35:31+08:00
+updated: 2026-11-26T11:54:32+08:00
 sprint: SPRINT-0006
 links: {blocks: [DEV-0166]}
 rank: 159744
+resolved: 2026-11-26T11:54:32+08:00
 ---
 
 ### Summary
