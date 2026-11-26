@@ -16,6 +16,8 @@ committed:
   - {code: DEV-0182, points: 5}
   - {code: DEV-0203, points: 2}
   - {code: DEV-0204, points: 2}
+added:
+  - {code: DEV-0205, points: 5, at: "2026-11-27T01:37:09+08:00"}
 ---
 
 ## Goal
