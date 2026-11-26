@@ -99,20 +99,20 @@ The props folder gains the concept factories and the family factories become com
   Gap = 'none' | 'x-small' | 'small' | 'default' | 'large' | 'x-large'
   ```
 
-- [ ] **Step 1: Write the tests.**
+- [x] **Step 1: Write the tests.**
   - `makeTagProps.test.js` adds `it('takes a default by name')`: `makeTagProps({ tag: 'section' }).tag.default` is `'section'` and `.type` is `String`; and `it('ignores a default it does not declare')`: `Object.keys(makeTagProps({ gap: 'small' }))` equals `['tag']`.
   - `makeGapProps.test.js` (new), mirroring `makeTagProps.test.js`: `it('declares gap')` (keys `['gap']`, `type` `String`, default `'default'`), `it('takes a default by name')` (`makeGapProps({ gap: 'x-small' }).gap.default` is `'x-small'`), `it('returns a fresh object each call')`.
   - `makeLayoutProps.test.js`: drop the `vi.mock` of `makeTagProps` and the sentinel. Cases: `it('declares tag and gap')` (keys `['tag', 'gap']` in that order, defaults `'div'` and `'default'`), `it('passes each default to the factory that declares it')` (`makeLayoutProps({ tag: 'ul', gap: 'small' })` gives `tag.default` `'ul'` and `gap.default` `'small'`), `it('keeps a default of undefined')` (`makeLayoutProps({ tag: 'ul', gap: undefined })` has `'gap'` in its keys and `gap.default` `undefined`), `it('returns a fresh object each call')`.
-- [ ] **Step 2: Run them, watch them fail:**
+- [x] **Step 2: Run them, watch them fail:**
 
   ```
   npx vitest run tests/makeTagProps.test.js tests/makeGapProps.test.js tests/makeLayoutProps.test.js
   ```
 
   The `makeTagProps` default case fails on `expected 'div' to be 'section'`; `makeGapProps.test.js` fails on its import (a missing file is not a watched failure, so also see the `makeLayoutProps` default case fail on `expected 'div' to be 'ul'`).
-- [ ] **Step 3: Implement.** `makeTagProps.js` and the new `makeGapProps.js` follow `makeColorProps.js`: the module-level props object with a JSDoc comment on its key, `const { applyDefaults } = usePropDefaults();`, and the exported arrow taking `defaults`. Each factory's JSDoc names its concept and says which components spread it: `makeTagProps`, "The `tag` prop, the element a component renders, shared by every component that renders a chosen element."; `makeGapProps`, "The `gap` prop, the space between a component's children on the size scale, shared by every component that spaces its children." `makeLayoutProps.js` keeps no props object of its own and returns `{ ...makeTagProps(defaults), ...makeGapProps(defaults) }`; its JSDoc says it is the family factory of `Flex`, `Grid` and `List`, made of `makeTagProps` and `makeGapProps`, and that it passes `defaults` to both.
-- [ ] **Step 4: Run them, watch them pass:** the same command, all green; then `npm run lint:js` and `npm run lint:types` exit 0 (Flex and Grid still spread `makeLayoutProps()`).
-- [ ] **Step 5: Commit:**
+- [x] **Step 3: Implement.** `makeTagProps.js` and the new `makeGapProps.js` follow `makeColorProps.js`: the module-level props object with a JSDoc comment on its key, `const { applyDefaults } = usePropDefaults();`, and the exported arrow taking `defaults`. Each factory's JSDoc names its concept and says which components spread it: `makeTagProps`, "The `tag` prop, the element a component renders, shared by every component that renders a chosen element."; `makeGapProps`, "The `gap` prop, the space between a component's children on the size scale, shared by every component that spaces its children." `makeLayoutProps.js` keeps no props object of its own and returns `{ ...makeTagProps(defaults), ...makeGapProps(defaults) }`; its JSDoc says it is the family factory of `Flex`, `Grid` and `List`, made of `makeTagProps` and `makeGapProps`, and that it passes `defaults` to both.
+- [x] **Step 4: Run them, watch them pass:** the same command, all green; then `npm run lint:js` and `npm run lint:types` exit 0 (Flex and Grid still spread `makeLayoutProps()`).
+- [x] **Step 5: Commit:**
 
   ```
   git add web/src/props web/tests
@@ -142,19 +142,19 @@ The props folder gains the concept factories and the family factories become com
     => typeof controlProps & ReturnType<typeof makeDisabledProps> & ReturnType<typeof makeHintProps>
   ```
 
-- [ ] **Step 1: Write the tests.**
+- [x] **Step 1: Write the tests.**
   - `makeDisabledProps.test.js` and `makeHintProps.test.js` (new), mirroring `makeTagProps.test.js`: the one key with its type and default (`Boolean`, `false`; `String`, `''`), a default by name, a fresh object each call.
   - `makeControlProps.test.js`: the first case checks the five keys with `expect(Object.keys(props)).toEqual(expect.arrayContaining(['label', 'hint', 'errorMessages', 'hideDetails', 'disabled']))` and `toHaveLength(5)`, with the same five defaults it asserts today; add `it('passes each default to the factory that declares it')` with the breaking case above.
-- [ ] **Step 2: Run them, watch them fail:**
+- [x] **Step 2: Run them, watch them fail:**
 
   ```
   npx vitest run tests/makeDisabledProps.test.js tests/makeHintProps.test.js tests/makeControlProps.test.js
   ```
 
   The new `makeControlProps` case fails on `expected false to be true` for `disabled.default`, since the factory takes no argument today.
-- [ ] **Step 3: Implement.** `makeDisabledProps.js` and `makeHintProps.js` follow `makeColorProps.js`. JSDoc: `makeDisabledProps`, "The `disabled` prop, shared by every component that can be disabled: the form controls through `makeControlProps`, and on its own a menu trigger, a nav row or a glyph button."; `makeHintProps`, "The `hint` prop, help text under a control that describes it, shared by the form controls through `makeControlProps` and on its own by a radio option and the details line." `makeControlProps.js` keeps `label`, `errorMessages` and `hideDetails` with their JSDoc in `controlProps`, and returns `{ ...applyDefaults(controlProps, defaults), ...makeDisabledProps(defaults), ...makeHintProps(defaults) }`. Its JSDoc says it is the family factory of the form controls, that `label` is a form control's visible name, and that a component which draws only `disabled` or `hint` spreads that factory alone.
-- [ ] **Step 4: Run them, watch them pass:** the same command; then `npm test` (every control test still passes) and `npm run lint:types` exit 0.
-- [ ] **Step 5: Commit:**
+- [x] **Step 3: Implement.** `makeDisabledProps.js` and `makeHintProps.js` follow `makeColorProps.js`. JSDoc: `makeDisabledProps`, "The `disabled` prop, shared by every component that can be disabled: the form controls through `makeControlProps`, and on its own a menu trigger, a nav row or a glyph button."; `makeHintProps`, "The `hint` prop, help text under a control that describes it, shared by the form controls through `makeControlProps` and on its own by a radio option and the details line." `makeControlProps.js` keeps `label`, `errorMessages` and `hideDetails` with their JSDoc in `controlProps`, and returns `{ ...applyDefaults(controlProps, defaults), ...makeDisabledProps(defaults), ...makeHintProps(defaults) }`. Its JSDoc says it is the family factory of the form controls, that `label` is a form control's visible name, and that a component which draws only `disabled` or `hint` spreads that factory alone.
+- [x] **Step 4: Run them, watch them pass:** the same command; then `npm test` (every control test still passes) and `npm run lint:types` exit 0.
+- [x] **Step 5: Commit:**
 
   ```
   git add web/src/props web/tests
@@ -163,9 +163,9 @@ The props folder gains the concept factories and the family factories become com
 
 ### Testing
 
-- [ ] **Unit** · `web/tests/makeTagProps.test.js`, `makeGapProps.test.js`, `makeLayoutProps.test.js`, `makeDisabledProps.test.js`, `makeHintProps.test.js`, `makeControlProps.test.js`: each factory's keys and defaults, a default by name, `undefined` kept, a fresh object each call, a family factory passing each default to its part.
-- [ ] **Feature** · N/A: nothing spreads the new factories until Phase 2; `npm test` shows every existing control unchanged.
-- [ ] **Verification** · Spec VP-1: the factory tests pass in `npm test`, and `ls web/src/props` lists exactly `makeColorProps.js makeControlProps.js makeDisabledProps.js makeGapProps.js makeHintProps.js makeItemsProps.js makeLayoutProps.js makeTagProps.js makeVariantProps.js`.
+- [x] **Unit** · `web/tests/makeTagProps.test.js`, `makeGapProps.test.js`, `makeLayoutProps.test.js`, `makeDisabledProps.test.js`, `makeHintProps.test.js`, `makeControlProps.test.js`: each factory's keys and defaults, a default by name, `undefined` kept, a fresh object each call, a family factory passing each default to its part.
+- [x] **Feature** · N/A: nothing spreads the new factories until Phase 2; `npm test` shows every existing control unchanged.
+- [x] **Verification** · Spec VP-1: the factory tests pass in `npm test`, and `ls web/src/props` lists exactly `makeColorProps.js makeControlProps.js makeDisabledProps.js makeGapProps.js makeHintProps.js makeItemsProps.js makeLayoutProps.js makeTagProps.js makeVariantProps.js`. Held at `e8e7d94`: AC-1: pass (VP-1); AC-2: pass (VP-1); AC-3: pass (VP-1); AC-4: pass (VP-1). `npm test` 204 files passed, `npm run lint` exit 0, `npm run lint:rules` 248 pass 0 fail, `ls src/props` lists the nine factories.
 
 ##### Manual *(covers VP-1)*
 
@@ -194,8 +194,8 @@ Every hand-written prop moves onto its factory or takes its new name, with every
 
 - Consumes: `makeTagProps(defaults?: { tag?: string })`, `makeGapProps(defaults?: { gap?: Gap })`, `makeLayoutProps(defaults?: { tag?: string, gap?: Gap })`.
 
-- [ ] **Step 1: Move each prop.** Delete each hand-written `tag` or `gap` key with its JSDoc, import the factory from `@/props/…`, and put the spread first in `defineProps`: `Block`, `ModalBody`, `Sheet`, `DrawerPanel` take `...makeTagProps()`; `Toolbar` `...makeTagProps({ tag: 'header' })`; `SectionLabel` `...makeTagProps({ tag: 'p' })`; `VisuallyHidden` `...makeTagProps({ tag: 'span' })`; `PlanningGroupHeader` `...makeTagProps({ tag: 'h2' })`; `List` `...makeLayoutProps({ tag: 'ul', gap: undefined })`; `DescriptionList` `...makeGapProps({ gap: 'small' })`; `ButtonGroup` `...makeGapProps({ gap: 'x-small' })`. `List`'s component comment gains the sentence its `gap` JSDoc held: "With no `gap`, the items flow as a plain list." A component with no comment block above `defineProps` gets one for it.
-- [ ] **Step 2: Check:**
+- [x] **Step 1: Move each prop.** Delete each hand-written `tag` or `gap` key with its JSDoc, import the factory from `@/props/…`, and put the spread first in `defineProps`: `Block`, `ModalBody`, `Sheet`, `DrawerPanel` take `...makeTagProps()`; `Toolbar` `...makeTagProps({ tag: 'header' })`; `SectionLabel` `...makeTagProps({ tag: 'p' })`; `VisuallyHidden` `...makeTagProps({ tag: 'span' })`; `PlanningGroupHeader` `...makeTagProps({ tag: 'h2' })`; `List` `...makeLayoutProps({ tag: 'ul', gap: undefined })`; `DescriptionList` `...makeGapProps({ gap: 'small' })`; `ButtonGroup` `...makeGapProps({ gap: 'x-small' })`. `List`'s component comment gains the sentence its `gap` JSDoc held: "With no `gap`, the items flow as a plain list." A component with no comment block above `defineProps` gets one for it.
+- [x] **Step 2: Check:**
 
   ```
   npm test
@@ -204,7 +204,7 @@ Every hand-written prop moves onto its factory or takes its new name, with every
   ```
 
   All exit 0. A `vue-tsc` error on a caller that relied on `List`'s or `PlanningGroupHeader`'s narrowed `tag` is fixed at the caller, never with a cast.
-- [ ] **Step 3: Commit:**
+- [x] **Step 3: Commit:**
 
   ```
   git add web/src/components
@@ -224,8 +224,8 @@ Every hand-written prop moves onto its factory or takes its new name, with every
 
 - Consumes: `makeDisabledProps(defaults?: { disabled?: boolean })`, `makeHintProps(defaults?: { hint?: string })`.
 
-- [ ] **Step 1: Move each prop.** Each of the ten replaces `disabled: { type: Boolean, default: false }` and its JSDoc with `...makeDisabledProps()`; `ControlDetails` and `RadioOption` replace `hint` with `...makeHintProps()`. The spread goes after the existing factory spreads, before the component's own keys.
-- [ ] **Step 2: Check:**
+- [x] **Step 1: Move each prop.** Each of the ten replaces `disabled: { type: Boolean, default: false }` and its JSDoc with `...makeDisabledProps()`; `ControlDetails` and `RadioOption` replace `hint` with `...makeHintProps()`. The spread goes after the existing factory spreads, before the component's own keys.
+- [x] **Step 2: Check:**
 
   ```
   npm test
@@ -234,7 +234,7 @@ Every hand-written prop moves onto its factory or takes its new name, with every
   ```
 
   All exit 0.
-- [ ] **Step 3: Commit:**
+- [x] **Step 3: Commit:**
 
   ```
   git add web/src/components
@@ -266,21 +266,21 @@ Every hand-written prop moves onto its factory or takes its new name, with every
 
 - Produces: `RadioGroup` props `label` (required, the legend), `hint`, `errorMessages`, `hideDetails`, `disabled`; `ControlGroup` prop `disabled`.
 
-- [ ] **Step 1: Write the tests** in `RadioGroup.test.js`, mounting a group with two `RadioOption` children as the file does today:
+- [x] **Step 1: Write the tests** in `RadioGroup.test.js`, mounting a group with two `RadioOption` children as the file does today:
   - `it('shows its hint under the options and describes the group with it')`: with `hint: 'Applies to this browser'`, the text shows and the `fieldset`'s `aria-describedby` equals the hint element's `id`.
   - `it('shows its errors in place of the hint')`: with the hint and `errorMessages: ['Pick a theme']`, the error text shows, the hint does not, and `aria-describedby` equals the error element's `id`.
   - `it('disables every option while disabled')`: set `disabled: true` with `setProps` after mount; both radio inputs report `element.disabled === true`, read through the `fieldset`'s `disabled` attribute.
   - The existing `label` case keeps its `required` legend.
-- [ ] **Step 2: Run them, watch them fail:**
+- [x] **Step 2: Run them, watch them fail:**
 
   ```
   npx vitest run tests/RadioGroup.test.js
   ```
 
   Each new case fails on its assertion (the hint text is not found; `aria-describedby` is `undefined`; `disabled` is `false`).
-- [ ] **Step 3: Implement.** `ControlGroup.vue` spreads `...makeDisabledProps()` beside `legend` and binds `:disabled="props.disabled"` on its `fieldset`. `RadioGroup.vue` replaces its `label` key with `...makeControlProps()`. Its `label` loses `required` and defaults to `''`, as every other control's `label` from `makeControlProps` does; the component's comment says a group always takes a label, its legend. It wires `useControlHint`, `useErrorMessages`, `useControlDetails` and `useDescribedBy` as `Switch.vue` does, passes `:disabled` and `:aria-describedby="describedBy"` to `ControlGroup`, and draws `ControlDetails` after the slot with the props `TextField.vue` passes it (`messages`, `error-id`, `hint`, `hint-id`, `invalid`, `shows-hint`, `reserved`), inside `v-if="hasDetails"`.
-- [ ] **Step 4: Run them, watch them pass:** the same command; then `npm test` and `npm run lint:types` exit 0.
-- [ ] **Step 5: Commit:**
+- [x] **Step 3: Implement.** `ControlGroup.vue` spreads `...makeDisabledProps()` beside `legend` and binds `:disabled="props.disabled"` on its `fieldset`. `RadioGroup.vue` replaces its `label` key with `...makeControlProps()`. Its `label` loses `required` and defaults to `''`, as every other control's `label` from `makeControlProps` does; the component's comment says a group always takes a label, its legend. It wires `useControlHint`, `useErrorMessages`, `useControlDetails` and `useDescribedBy` as `Switch.vue` does, passes `:disabled` and `:aria-describedby="describedBy"` to `ControlGroup`, and draws `ControlDetails` after the slot with the props `TextField.vue` passes it (`messages`, `error-id`, `hint`, `hint-id`, `invalid`, `shows-hint`, `reserved`), inside `v-if="hasDetails"`.
+- [x] **Step 4: Run them, watch them pass:** the same command; then `npm test` and `npm run lint:types` exit 0.
+- [x] **Step 5: Commit:**
 
   ```
   git add web/src/components/controls web/tests/RadioGroup.test.js
@@ -301,20 +301,20 @@ Every hand-written prop moves onto its factory or takes its new name, with every
 - Modify: every caller a search for `<Name` finds, for each name above
 - Test: `web/tests/FilterPopover.test.js`, `FieldChip.test.js`, `TicketTypeMenu.test.js`, `SearchHeader.test.js`, `BoardToolbar.test.js`, `SearchInput.test.js`, `useSearchInput.test.js`, `DropMenu.test.js`, `TicketContextMenu.test.js`, `usePriorityMark.test.js`, and any other test a search for these component names finds
 
-- [ ] **Step 1: Rename the props.**
+- [x] **Step 1: Rename the props.**
   - `text`: the key `label` becomes `text` with the same type, default or `required`; each `props.label` or template `label` reading it becomes `text`. JSDoc: FilterPopover, "The menu's name, drawn on its button."; SortControl, "The current choice, drawn on the button."; LabelChip, "The label's name, drawn on the chip, which also picks its tint."; PriorityMark, "Text written beside the icon in the same color."
   - `<part>AriaLabel`: `PlanningGroupHeader`'s `label` becomes `toggleAriaLabel` ("The accessible name of the chevron that shows and hides the rows."), `DrawerPanel`'s becomes `handleAriaLabel` ("The accessible name of the left resize handle."). DrawerPanel then passes it to `ResizeHandle` as `:aria-label`.
   - `ariaLabel`: the key `label` becomes `ariaLabel`; its JSDoc starts "The accessible name, which a caller writes as `aria-label`," and goes on with what the component also does with it: CountStat, "written as hidden text and shown as the tooltip."; DropMenu, "bound on the menu's panel; the panel has none when empty."; SearchHeaderButton, "also shown, with the shortcut, as the tooltip."; SearchHeaderField, "given to its search input."; SearchHeader, "given to its button and its field, and the field's placeholder when none is set."; FieldChip, "written as hidden text and shown, with the shortcut, as the tooltip, such as `Priority: High`."; TicketTypeMenu, "shown, with the shortcut, as the tooltip, such as `Type: Bug`." Every internal read of `label` becomes `ariaLabel`, and a child that took the old `label` prop takes `:aria-label` (SearchHeader to SearchHeaderButton and SearchHeaderField; SearchHeaderField to SearchInput; FieldChip and TicketTypeMenu to DropMenu where they pass it).
   - No prop: delete the `label` key and its JSDoc, and the `:aria-label="props.label"` binding. CloseButton's root `Button` takes the static attribute `aria-label="Close"`, which a caller's `aria-label` overrides (Vue puts fallthrough attributes over the root's own). OverflowButton and ResizeHandle let the caller's attribute fall through to their root. SearchInput and SelectButton already bind `v-bind="elementAttrs"` on the `input` and the `button`, so the attribute reaches them; remove only the explicit binding. Each component's comment block says the caller names it with `aria-label`.
-- [ ] **Step 2: Update every caller.** For each component, find its callers and change the attribute: `label`/`:label` to `text`/`:text`, `toggle-aria-label`, `handle-aria-label`, or `aria-label`/`:aria-label`, keeping the value. Find them with:
+- [x] **Step 2: Update every caller.** For each component, find its callers and change the attribute: `label`/`:label` to `text`/`:text`, `toggle-aria-label`, `handle-aria-label`, or `aria-label`/`:aria-label`, keeping the value. Find them with:
 
   ```
   cd /storage/development/lioneil/diskette/web
   grep -rln -E "<(FilterPopover|SortControl|LabelChip|PriorityMark|PlanningGroupHeader|DrawerPanel|CountStat|DropMenu|SearchHeaderButton|SearchHeaderField|SearchHeader|FieldChip|TicketTypeMenu|CloseButton|OverflowButton|ResizeHandle|SearchInput|SelectButton)\b" src
   ```
 
-- [ ] **Step 3: Update the tests.** Each test that mounts one of these components with `label` in `props` or `attrs`, or in an `h()` call, passes the new name. No expected string changes: a test that asserts an accessible name, a tooltip or a text keeps its expected value.
-- [ ] **Step 4: Search for a missed caller.** This prints each renamed component tag that still carries a `label` attribute; it must print nothing:
+- [x] **Step 3: Update the tests.** Each test that mounts one of these components with `label` in `props` or `attrs`, or in an `h()` call, passes the new name. No expected string changes: a test that asserts an accessible name, a tooltip or a text keeps its expected value.
+- [x] **Step 4: Search for a missed caller.** This prints each renamed component tag that still carries a `label` attribute; it must print nothing:
 
   ```
   cd /storage/development/lioneil/diskette/web
@@ -330,7 +330,7 @@ Every hand-written prop moves onto its factory or takes its new name, with every
   ```
 
   The `grep` lists only item data (`{ label: … }` inside `items`), never a component prop.
-- [ ] **Step 5: Check:**
+- [x] **Step 5: Check:**
 
   ```
   npm test
@@ -338,7 +338,7 @@ Every hand-written prop moves onto its factory or takes its new name, with every
   ```
 
   Both exit 0.
-- [ ] **Step 6: Commit:**
+- [x] **Step 6: Commit:**
 
   ```
   git add web/src web/tests
@@ -711,7 +711,7 @@ Each step compares the branch's board on port 17700 (after) with the board built
 ## Confidence notes
 
 - Factories: high. The value form, `applyDefaults` and the factory tests exist from the previous factory change; composition relies on `applyDefaults` mapping only declared keys (`web/src/composables/usePropDefaults.js`, `Object.entries(props).map`).
-- `aria-label` binding: high. Vue 3.5.44 fills a declared `ariaLabel` prop from `aria-label`, and a caller's `aria-label` overrides a root's own; both were run with `renderToString` while planning.
+- `aria-label` binding: high. Vue 3.5.44 fills a declared `ariaLabel` prop from `aria-label`, and a caller's `aria-label` overrides a root's own; both were run with `renderToString` while planning. `vue-tsc` does not make the same mapping: it type-checks `aria-label` as the native attribute, so each `ariaLabel` prop defaults to `''` (found at the Phase 2 boundary, 15 errors).
 - The rule's parsing: high. `vue-eslint-parser` 10.4.2's `parseForESLint` parsed `src/props/makeLayoutProps.js` while planning; the rest of the rule is untested until Task 7.
 - The caller search in Task 6 Step 4 is a regex over templates and can miss a tag whose attributes hold a `>`; the User Testing Guide and the whole-ticket review are the backstop.
 - Untested while planning: every code block in this plan; each is checked by its task's run.

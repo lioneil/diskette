@@ -102,7 +102,7 @@ Each hand-written prop moves onto its factory, with any default it changed passe
 | `ticket/LabelChip.vue` | `label` | `text` |
 | `ticket/PriorityMark.vue` | `label` | `text` |
 
-Paths are under `web/src/components/`. Every caller writes `aria-label` for each of the 12 accessible names, whether the component declares `ariaLabel` or takes the attribute, and every test changes with its component.
+Paths are under `web/src/components/`. Every caller writes `aria-label` for each of the 12 accessible names, whether the component declares `ariaLabel` or takes the attribute, and every test changes with its component. Each `ariaLabel` prop defaults to `''`: `vue-tsc` reads a caller's `aria-label` as the native attribute and never as the `ariaLabel` prop, so a `required` one fails the type check at every caller.
 
 ### `RadioGroup`
 
@@ -165,3 +165,4 @@ A key written after the factory's spread is reported the same way. Its spec file
 ## Amendments
 
 - 2026-11-26, planning: the Prop names table changed for `CloseButton`, `OverflowButton`, `ResizeHandle`, `SearchInput` and `SelectButton` from "`ariaLabel`" to "no prop: the `aria-label` attribute reaches the element", and the Q2 decision says when a component declares `ariaLabel`. The coding guide's "ARIA attributes pass through" (`vue/components.md`) has a component add no prop for an `aria-*` attribute it only binds; callers write `aria-label` in both cases, so no caller differs from the approved design.
+- 2026-11-26, implementation: Design's Prop names, the seven `ariaLabel` props changed from `required` to a default of `''`. `vue-tsc`, as pinned, type-checks a caller's `aria-label` as the native attribute and reported 15 "Property 'ariaLabel' is missing" errors; Vue 3.5.44 still fills the prop from the attribute at runtime, so no accessible name changes.
