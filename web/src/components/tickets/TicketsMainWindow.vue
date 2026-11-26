@@ -2,6 +2,7 @@
 import { useTemplateRef } from 'vue';
 import FadeTransition from '@/components/animations/FadeTransition.vue';
 import Block from '@/components/containers/Block.vue';
+import Card from '@/components/containers/Card.vue';
 import Scrim from '@/components/containers/Scrim.vue';
 import Sheet from '@/components/containers/Sheet.vue';
 import Button from '@/components/controls/Button.vue';
@@ -45,15 +46,15 @@ useTicketsDrawerFocus(table);
   <Block class="tickets-main-window">
     <TicketsHeader />
     <Block class="tickets-main-window-column">
-      <Sheet v-if="state === 'error'" border rounded="default">
+      <Card v-if="state === 'error'">
         <EmptyState title="Cannot load the tickets." role="alert">
           <template #actions>
             <Button variant="solid" :disabled="isWorking" :aria-busy="isWorking" @click="retry">Retry</Button>
           </template>
         </EmptyState>
-      </Sheet>
+      </Card>
 
-      <Sheet v-else-if="state === 'empty'" border rounded="default">
+      <Card v-else-if="state === 'empty'">
         <EmptyState :title="canWrite ? 'No tickets yet.' : undefined">
           <template #art>
             <IllustrationTickets class="tickets-main-window-art" />
@@ -71,7 +72,7 @@ useTicketsDrawerFocus(table);
             </Sheet>
           </template>
         </EmptyState>
-      </Sheet>
+      </Card>
 
       <template v-else>
         <Block v-if="archived && archiveError" class="tickets-main-window-banner">
